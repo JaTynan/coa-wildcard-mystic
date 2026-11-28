@@ -55,8 +55,9 @@
     <p class="eyebrow">Wildcard</p>
     <h1>Abilities and talents</h1>
     <p class="lede">Everything a Wildcard character can roll, from every class. Hover over one, or tap it, for its
-    tooltip, and press Add to put it in your build (or Start with, for one of your four starting abilities). The bar
-    at the top counts your essence and what is left; <a href="planner.html">My build</a> sums it all up.</p>
+    tooltip, and press Add to put it in your build: your four starting abilities first, then your six ability cards and
+    six talent cards, then lucky rolls. The bar at the top counts them; <a href="planner.html">My build</a> sums it all
+    up.</p>
   </header>
   <div id="build-bar"></div>
   <div class="stack">
@@ -70,8 +71,8 @@
       </div>
       <div class="scroll">
         <table>
-          <thead><tr><th>Name</th><th>From level</th><th>Essence</th><th>Card</th><th>Your build</th></tr></thead>
-          <tbody id="rows"><tr><td colspan="5" class="note">Loading...</td></tr></tbody>
+          <thead><tr><th>Name</th><th>From level</th><th>Card</th><th>Your build</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="4" class="note">Loading...</td></tr></tbody>
         </table>
       </div>
       <p class="note" id="count" style="margin-top:12px"></p>
@@ -103,8 +104,7 @@ function inKind(e) { return kind === "abilities" ? !e.talent : e.talent; }
 function facts(e) {
   const where = [e.talent ? "Talent" : e.fromTalent ? "Ability (from a talent tree)" : "Ability",
                  className(e.class).replace(" (any class)", "") + (e.tab && e.tab !== e.class ? " · " + e.tab : "")];
-  const list = [where.join(" · "), "Can be rolled from level " + Math.max(e.level, e.talent ? data.talentStart : 1) +
-                " · " + e.cost + (e.talent ? " talent essence" : " ability essence")];
+  const list = [where.join(" · "), "Can come up from level " + Math.max(e.level, e.talent ? data.talentStart : 1)];
   if (e.starter) list.push("Can be one of your four starting abilities");
   if (e.card) list.push(e.card + " skill card");
   return list;
@@ -121,43 +121,27 @@ function tabs() {
   }
 }
 
-// The Add / Start with buttons for one entry.
+// One Add button per entry. It goes where there is room: a starting ability (if it can be one), else a card, else a
+// lucky roll; the label says which. Once in the build, the button says where and removes it.
+const PLACE_LABEL = { starter: "Starting ability", card: "Card", lucky: "Lucky roll" };
 function pickCell(e) {
-  const cell = el("td", { class: "pickcell" });
+  const cell = el("td", { class: "pickcell", "data-label": "Your build" });
   const ops = Wildcard.build.ops;
-  const change = (op) => {
-    if (!rules) { bar.say("The limits are still loading. Try again in a moment."); return; }
-    Wildcard.build.change(bar, op);
-  };
-  if (ops.has(build, e.id)) {
-    const starter = build.starters.includes(e.id);
+  if (!rules) return cell;
+  const place = ops.placeOf(build, e.id);
+  if (place) {
     const b = Wildcard.build.button(true);
-    b.textContent = starter ? "✓ Starting ability" : "✓ In build";
-    b.onclick = () => change((x) => ops.removeEntry(x, e.id));
+    b.textContent = "✓ " + PLACE_LABEL[place];
+    b.onclick = () => Wildcard.build.change(bar, (x) => ops.removeEntry(x, e.id));
     cell.append(b);
     return cell;
   }
-  if (e.talent) {
-    const b = Wildcard.build.button(false, "Add");
-    b.onclick = () => change((x) => ops.addTalent(x, rules, e.id, (e.tip.ranks || []).length || 1));
-    cell.append(b);
-    return cell;
-  }
-  if (e.starter && build.starters.includes(0)) {
-    const start = Wildcard.build.button(false, "Start with");
-    start.classList.add("quiet");
-    start.title = "One of your four starting abilities";
-    start.onclick = () => change((x) => ops.addAbility(x, rules, e.id, true));
-    cell.append(start, " ");
-  }
-  const add = Wildcard.build.button(false, e.tame && tameChosen() ? "Swap pet" : "Add");
-  add.onclick = () => change((x) => ops.addAbility(x, rules, e.id, false));
+  const next = ops.nextPlace(build, rules, e.id);
+  const add = Wildcard.build.button(false, "Add as " + PLACE_LABEL[next].toLowerCase());
+  if (next === "lucky") add.classList.add("quiet");
+  add.onclick = () => Wildcard.build.change(bar, (x) => ops.add(x, rules, e.id, next, (e.tip.ranks || []).length || 1));
   cell.append(add);
   return cell;
-}
-
-function tameChosen() {
-  return [...build.starters, ...build.abilities].some((id) => rules && rules.entries[id] && rules.entries[id][1] & 4);
 }
 
 function show() {
@@ -192,33 +176,27 @@ function show() {
     if (marks.childNodes.length) label.append(marks);
     body.append(el("tr", {}, el("td", { class: "name" }, entry),
       el("td", { class: "num", "data-label": "From level" }, Math.max(e.level, e.talent ? data.talentStart : 1)),
-      el("td", { class: "num", "data-label": "Essence" }, e.cost), tags, pickCell(e)));
+      tags, pickCell(e)));
   }
-  if (!list.length) body.append(el("tr", {}, el("td", { colspan: "5", class: "note" }, "Nothing matches.")));
+  if (!list.length) body.append(el("tr", {}, el("td", { colspan: "4", class: "note" }, "Nothing matches.")));
   $("count").textContent = list.length + (list.length === 1 ? " match" : " matches") +
     (list.length > 500 ? " (the first 500 shown; search or pick a class to narrow it)" : "") + ".";
 }
 
 function showRules() {
-  const top = data.budget[data.budget.length - 1] || [60, 0, 0];
-  const at60 = data.budget.find((b) => b[0] === data.level) || top;
-  const firstTalent = data.budget.find((b) => b[2] > 0);
   const weights = Object.entries(data.cardWeights || {});
   const total = weights.reduce((sum, [, w]) => sum + w, 0);
   const starters = data.entries.filter((e) => e.starter).length;
+  const slots = Wildcard.build.slots;
   const items = [
-    ["Starting abilities", `You start with ${data.startingAbilities}, chosen with starter cards (two normal, two golden; ` +
-      `every character has them). ${starters} abilities can be a starter.`],
-    ["Ability essence", `Each level gives some; at level ${at60[0]} you have ${at60[1]}. Most abilities cost 2, so a ` +
-      `level ${at60[0]} character has about ${Math.floor(at60[1] / 2)} abilities, the starting four included.`],
-    ["Talent essence", `${at60[2]} at level ${at60[0]}, the first at level ${firstTalent ? firstTalent[0] : 11}. Each talent ` +
-      `costs 1 whatever its rank; a rolled talent comes at a random rank.`],
-    ["Rolls", "When you have essence to spend, you roll from what your level allows: an ability or talent can only " +
-      "come up once you have reached the level shown in the table."],
+    ["Starting abilities", `You start with ${slots.starting}, chosen with starter cards (every character has them). ` +
+      `${starters} abilities can be a starting ability.`],
+    ["Ability cards", `${slots.abilityCards} abilities you choose with skill cards (three normal, three golden).`],
+    ["Talent cards", `${slots.talentCards} talents you choose with skill cards (three normal, three golden).`],
+    ["Lucky rolls", "Then as many abilities and talents as you are lucky enough to roll. A rolled talent comes at a " +
+      "random rank, and nothing comes up before the level shown in the table."],
     ["Pets", "Only one way to tame a pet: Tame Beast, Dominate Undead, Enslave Demon, Tether Elemental or Tame " +
       "Dragonkin."],
-    ["Skill cards", `Put a card in a slot and your next roll gives you that ability or talent. Three ability card ` +
-      `slots (open at level 1, 25 and 40), three golden ones, and three of each for talents.`],
     ["Where cards come from", `Any enemy that gives experience can drop a normal card (${(data.cardDropPerMille / 10)}% ` +
       `a kill${total ? ": " + weights.map(([q, w]) => `${q} ${Math.round(w * 100 / total)}%`).join(", ") : ""}). ` +
       "Golden cards come from card packs and Darkmoon tickets. No card is tied to a place or an enemy; some Mystic " +

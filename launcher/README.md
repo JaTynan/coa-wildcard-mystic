@@ -26,7 +26,7 @@ password; the client itself stays on the VM and the seedbox.
   Mystic Enchants, Tameable pets, Racials, Abilities and talents, and My build pages: what each enchant, pet
   ability, racial, Wildcard ability and talent does, worked out from the client's own spell data (our client patch's
   copy) as the game shows it, and its icon read from the client's archives. `tooltips/wildcard_planner.py` reads the
-  Wildcard pool, the essence each level gives and the starting choices from the server's DBC files exactly as the
+  Wildcard pool and the starting choices from the server's DBC files exactly as the
   world server does, so the limits are the game's; `build-rules.json` is the small copy of them that every page's "Your build" bar
   checks as players add picks (the build itself is kept in the player's browser). My build's example builds (`site/builds.json`) are
   the builds our bots aim for, copied by hand from SQUID's source with `scripts/bot_builds.py` when the pinned

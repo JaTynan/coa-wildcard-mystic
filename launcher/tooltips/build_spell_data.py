@@ -14,10 +14,11 @@ Writes, into the site folder:
                 in, any tooltips it embeds, for an enchant how many copies one character may slot, and for a
                 worldforged enchant where it comes from
   build-rules.json
-                the limits every page's "Your build" bar checks: essence by level, each entry's cost and kind, the
-                enchant caps and each enchant's quality, copies allowed and whether it is a rare worldforged one
+                what every page's "Your build" bar checks: each ability and talent's kind (talent, can be a starting
+                ability, a way to tame a pet), the enchant caps and each enchant's quality, copies allowed and whether
+                it is a rare worldforged one
   wildcard-tooltips.json
-                the Wildcard ability and talent pool, the essence each level gives and the starting choices, as the
+                the Wildcard ability and talent pool and the starting choices, as the
                 world server reads them (wildcard_planner.py), each entry with its tooltip (a talent: one per rank)
   icons\\*.png   the icons those use, read from the game client's archives and turned into PNG
 
@@ -210,7 +211,7 @@ def build_rules(wildcard, listed, enchants):
     entries, tames, tame_names = {}, {}, {}
     for entry in wildcard["entries"]:
         flags = (1 if entry["talent"] else 0) | (2 if entry.get("starter") else 0) | (4 if entry.get("tame") else 0)
-        entries[entry["id"]] = [entry["cost"], flags]
+        entries[entry["id"]] = flags
         if entry.get("tame"):
             tame_names[entry["id"]] = entry["name"]
             for prefix, category in TAME_CATEGORIES.items():
@@ -222,8 +223,7 @@ def build_rules(wildcard, listed, enchants):
         if item["quality"] in QUALITY_INDEX:
             spells[item["spell"]] = [QUALITY_INDEX[item["quality"]], tip.get("limit", 1),
                                      1 if tip.get("source") and tip["source"] != "hidden" else 0]
-    return {"budget": wildcard["budget"], "talentStart": wildcard["talentStart"], "caps": CAPS, "entries": entries,
-            "tames": tames, "tameNames": tame_names, "enchants": spells}
+    return {"caps": CAPS, "entries": entries, "tames": tames, "tameNames": tame_names, "enchants": spells}
 
 
 def icon_paths(tip, found):

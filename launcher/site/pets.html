@@ -98,13 +98,14 @@ let rules = null;
 Wildcard.build.rules().then((r) => { rules = r; if (data) showRows(); }).catch(() => {});
 Wildcard.build.onChange((b) => { build = b; if (data) showRows(); });
 
-// Choosing a family puts the way to tame that kind of pet in the build (in place of any other) and remembers the family.
+// Choosing a family puts the way to tame that kind of pet in the build (in place of any other, else where there is
+// room: a starting ability, an ability card or a lucky roll) and remembers the family.
 function choosePet(family) {
   const tame = rules.tames[family.category];
   Wildcard.build.change(bar, (b) => {
     const ops = Wildcard.build.ops;
     if (!ops.has(b, tame)) {
-      const reason = ops.addAbility(b, rules, tame, false);
+      const reason = ops.add(b, rules, tame);
       if (reason) return reason;
     }
     b.family = family.id;

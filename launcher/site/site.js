@@ -294,21 +294,25 @@ const Wildcard = (() => {
 
 
   // ---- The build a player is putting together, shared by every page (kept in this browser) ------------------------
-  // Pages add and remove picks here; the bar at the top of each page shows what is chosen and what is left, and
-  // planner.html ("My build") is the overview. build-rules.json (made on the server each night) holds the limits:
-  // essence by level, each entry's cost, the enchant caps and each enchant's quality.
+  // A Wildcard character has 4 starting abilities, 6 ability cards and 6 talent cards it chooses, and then whatever
+  // abilities and talents it is lucky enough to roll. Pages add and remove picks here; the bar at the top of each page
+  // shows what is chosen and what is left, and planner.html ("My build") is the overview. build-rules.json (made on
+  // the server each night) says what each entry is, the enchant caps and each enchant's quality.
   const BUILD_KEY = "wildcard-build";
   const QUALITY_NAMES = ["Uncommon", "Rare", "Epic", "Legendary"];
+  const SLOTS = { starting: 4, abilityCards: 6, talentCards: 6 };
+  const TALENT = 1, STARTER = 2, TAME = 4;
   const buildListeners = [];
   let rulesPromise = null;
 
   function blankBuild() {
-    return { name: "", level: 60, race: "", family: 0, familyName: "", starters: [0, 0, 0, 0], abilities: [], talents: [],
-             enchants: [] };
+    return { name: "", race: "", family: 0, familyName: "", starters: [0, 0, 0, 0], abilities: [], talents: [],
+             luckyAbilities: [], luckyTalents: [], enchants: [] };
   }
 
   function encodeBuild(b) {
-    const compact = { n: b.name, l: b.level, r: b.race, f: b.family, fn: b.familyName || "", s: b.starters, a: b.abilities, t: b.talents, e: b.enchants };
+    const compact = { n: b.name, r: b.race, f: b.family, fn: b.familyName || "", s: b.starters, a: b.abilities,
+                      t: b.talents, xa: b.luckyAbilities, xt: b.luckyTalents, e: b.enchants };
     const bytes = new TextEncoder().encode(JSON.stringify(compact));
     return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
@@ -318,12 +322,13 @@ const Wildcard = (() => {
       const raw = atob(String(text).replace(/-/g, "+").replace(/_/g, "/"));
       const c = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, (ch) => ch.charCodeAt(0))));
       const nums = (list) => (Array.isArray(list) ? list : []).map(Number).filter((n) => n > 0);
-      const starters = (Array.isArray(c.s) ? c.s : []).slice(0, 4).map((n) => Number(n) || 0);
-      while (starters.length < 4) starters.push(0);
-      return { name: String(c.n || "").slice(0, 40), level: Math.min(60, Math.max(1, Number(c.l) || 60)),
-               race: String(c.r || ""), family: Number(c.f) || 0, familyName: String(c.fn || "").slice(0, 40), starters, abilities: nums(c.a),
-               talents: (Array.isArray(c.t) ? c.t : []).filter((t) => Array.isArray(t) && Number(t[0]) > 0)
-                 .map((t) => [Number(t[0]), Number(t[1]) || 1]),
+      const ranked = (list) => (Array.isArray(list) ? list : []).filter((t) => Array.isArray(t) && Number(t[0]) > 0)
+        .map((t) => [Number(t[0]), Number(t[1]) || 1]);
+      const starters = (Array.isArray(c.s) ? c.s : []).slice(0, SLOTS.starting).map((n) => Number(n) || 0);
+      while (starters.length < SLOTS.starting) starters.push(0);
+      return { name: String(c.n || "").slice(0, 40), race: String(c.r || ""), family: Number(c.f) || 0,
+               familyName: String(c.fn || "").slice(0, 40), starters, abilities: nums(c.a).slice(0, SLOTS.abilityCards),
+               talents: ranked(c.t).slice(0, SLOTS.talentCards), luckyAbilities: nums(c.xa), luckyTalents: ranked(c.xt),
                enchants: nums(c.e) };
     } catch (error) {
       return null;
@@ -352,18 +357,18 @@ const Wildcard = (() => {
     return rulesPromise;
   }
 
-  // What the build uses and has, at its level. rules: build-rules.json.
+  function flagsOf(rules, id) { return (rules.entries || {})[id] || 0; }
+  function abilityIds(b) { return [...b.starters.filter(Boolean), ...b.abilities, ...b.luckyAbilities]; }
+
+  // What the build has. rules: build-rules.json.
   function buildCounts(b, rules) {
-    let row = [0, 0, 0];
-    for (const r of rules.budget) if (r[0] <= b.level) row = r;
-    const cost = (id) => (rules.entries[id] || [2])[0];
-    const chosen = [...b.starters.filter(Boolean), ...b.abilities];
-    const counts = { level: b.level, abilityHave: row[1], talentHave: row[2], starters: b.starters.filter(Boolean).length,
-                     abilitySpent: chosen.reduce((sum, id) => sum + cost(id), 0), talents: b.talents.length,
-                     enchants: b.enchants.length, quality: { Uncommon: 0, Rare: 0, Epic: 0, Legendary: 0 }, worldforged: 0,
-                     tame: chosen.find((id) => ((rules.entries[id] || [0, 0])[1] & 4)) || 0 };
+    const counts = { starters: b.starters.filter(Boolean).length, abilityCards: b.abilities.length,
+                     talentCards: b.talents.length, luckyAbilities: b.luckyAbilities.length,
+                     luckyTalents: b.luckyTalents.length, enchants: b.enchants.length,
+                     quality: { Uncommon: 0, Rare: 0, Epic: 0, Legendary: 0 }, worldforged: 0,
+                     tame: abilityIds(b).find((id) => flagsOf(rules, id) & TAME) || 0 };
     for (const spell of b.enchants) {
-      const info = rules.enchants[spell];
+      const info = (rules.enchants || {})[spell];
       if (!info) continue;
       counts.quality[QUALITY_NAMES[info[0]]]++;
       if (info[2]) counts.worldforged++;
@@ -371,15 +376,31 @@ const Wildcard = (() => {
     return counts;
   }
 
+  // Where an entry sits in the build: "starter", "card", "lucky" or "".
+  function placeOf(b, id) {
+    if (b.starters.includes(id)) return "starter";
+    if (b.abilities.includes(id) || b.talents.some(([t]) => t === id)) return "card";
+    if (b.luckyAbilities.includes(id) || b.luckyTalents.some(([t]) => t === id)) return "lucky";
+    return "";
+  }
+
+  // Where Add would put an entry: a starting slot (starter-card abilities), then a card slot, then a lucky roll.
+  function nextPlace(b, rules, id) {
+    const flags = flagsOf(rules, id);
+    if (flags & TALENT) return b.talents.length < SLOTS.talentCards ? "card" : "lucky";
+    if (flags & STARTER && b.starters.includes(0)) return "starter";
+    return b.abilities.length < SLOTS.abilityCards ? "card" : "lucky";
+  }
+
   // Changing the build: each returns "" when done, or the reason it was refused, in plain words.
   const buildOps = {
-    toggleEnchant(b, rules, spell, name) {
+    toggleEnchant(b, rules, spell) {
       const index = b.enchants.lastIndexOf(spell);
-      const info = rules.enchants[spell] || [0, 1, 0];
+      const info = (rules.enchants || {})[spell] || [0, 1, 0];
       const copies = b.enchants.filter((s) => s === spell).length;
       if (index >= 0 && copies >= info[1]) { b.enchants.splice(index, 1); return ""; }
       const c = buildCounts(b, rules);
-      const caps = rules.caps;
+      const caps = rules.caps || { Slots: 17, Legendary: 1, Epic: 3, RareWorldforged: 3 };
       const quality = QUALITY_NAMES[info[0]];
       if (c.enchants >= caps.Slots) return `All ${caps.Slots} enchant slots are full. Remove one first.`;
       if (caps[quality] && c.quality[quality] >= caps[quality])
@@ -390,43 +411,46 @@ const Wildcard = (() => {
       return "";
     },
     removeEnchant(b, spell) { const i = b.enchants.lastIndexOf(spell); if (i >= 0) b.enchants.splice(i, 1); return ""; },
-    // asStarter: put it in a starting slot (starter-card abilities only).
-    addAbility(b, rules, id, asStarter) {
-      const info = rules.entries[id];
-      if (!info || info[1] & 1) return "That is not an ability.";
-      const c = buildCounts(b, rules);
-      if (b.starters.includes(id) || b.abilities.includes(id)) return "It is already in your build.";
-      let replaced = 0;
-      if (info[1] & 4 && c.tame) replaced = c.tame;
-      const freed = replaced ? (rules.entries[replaced] || [2])[0] : 0;
-      if (c.abilitySpent - freed + info[0] > c.abilityHave)
-        return `Not enough ability essence: it costs ${info[0]} and you have ${c.abilityHave - c.abilitySpent} left at level ${b.level}.`;
-      if (asStarter) {
-        if (!(info[1] & 2)) return "Only abilities with a starter card can be a starting ability.";
-        if (!b.starters.includes(0) && !b.starters.includes(replaced)) return "All four starting slots are taken. Remove one first.";
+    // place: "starter", "card", "lucky", or nothing for wherever there is room (nextPlace).
+    add(b, rules, id, place, rank) {
+      if (placeOf(b, id)) return "It is already in your build.";
+      const flags = flagsOf(rules, id);
+      place = place || nextPlace(b, rules, id);
+      if (flags & TALENT) {
+        if (place === "starter") return "Starting abilities are abilities, not talents.";
+        if (place === "card" && b.talents.length >= SLOTS.talentCards)
+          return `All ${SLOTS.talentCards} talent cards are used. Remove one, or add it as a lucky roll.`;
+        (place === "card" ? b.talents : b.luckyTalents).push([id, rank || 1]);
+        return "";
       }
-      if (replaced) buildOps.removeEntry(b, replaced);
-      if (asStarter) b.starters[b.starters.indexOf(0)] = id; else b.abilities.push(id);
-      if (replaced) { b.family = 0; b.familyName = ""; }
-      return "";
-    },
-    addTalent(b, rules, id, rank) {
-      const info = rules.entries[id];
-      if (!info || !(info[1] & 1)) return "That is not a talent.";
-      if (b.talents.some(([t]) => t === id)) return "It is already in your build.";
-      const c = buildCounts(b, rules);
-      if (c.talents + 1 > c.talentHave) return `Not enough talent essence: level ${b.level} gives ${c.talentHave}, all used.`;
-      b.talents.push([id, rank || 1]);
+      if (place === "starter" && !(flags & STARTER)) return "Only abilities with a starter card can be a starting ability.";
+      // One way to tame a pet: a new one takes the old one's place.
+      const old = flags & TAME ? abilityIds(b).find((a) => flagsOf(rules, a) & TAME) : 0;
+      if (old) {
+        const oldPlace = placeOf(b, old);
+        buildOps.removeEntry(b, old);
+        b.family = 0;
+        b.familyName = "";
+        if (!place || place === oldPlace || (place === "starter" && !b.starters.includes(0))) place = oldPlace;
+      }
+      if (place === "starter" && !b.starters.includes(0)) return "All four starting abilities are chosen. Remove one first.";
+      if (place === "card" && b.abilities.length >= SLOTS.abilityCards)
+        return `All ${SLOTS.abilityCards} ability cards are used. Remove one, or add it as a lucky roll.`;
+      if (place === "starter") b.starters[b.starters.indexOf(0)] = id;
+      else (place === "card" ? b.abilities : b.luckyAbilities).push(id);
       return "";
     },
     removeEntry(b, id) {
       const i = b.starters.indexOf(id);
       if (i >= 0) b.starters[i] = 0;
       b.abilities = b.abilities.filter((a) => a !== id);
+      b.luckyAbilities = b.luckyAbilities.filter((a) => a !== id);
       b.talents = b.talents.filter(([t]) => t !== id);
+      b.luckyTalents = b.luckyTalents.filter(([t]) => t !== id);
       return "";
     },
-    has(b, id) { return b.starters.includes(id) || b.abilities.includes(id) || b.talents.some(([t]) => t === id); },
+    has(b, id) { return !!placeOf(b, id); },
+    placeOf, nextPlace,
   };
 
   // The bar at the top of a page: what the build has and what is left, and a link to the overview.
@@ -439,35 +463,32 @@ const Wildcard = (() => {
       let rules;
       try { rules = await buildRules(); } catch (error) { bar.hidden = true; return; }
       const c = buildCounts(b, rules);
-      const left = (have, used) => have >= used ? `${have - used} left` : `${used - have} over the limit`;
+      const caps = rules.caps;
       const tameName = c.tame ? (rules.tameNames || {})[c.tame] || "chosen" : "";
+      const lucky = c.luckyAbilities + c.luckyTalents;
       const parts = {
         race: ["Race", b.race || "none yet", !!b.race],
         pet: ["Pet", c.tame ? (b.familyName ? `${b.familyName} (${tameName})` : tameName) : "none (optional)", !!c.tame],
-        abilities: ["Starting abilities", `${c.starters} of 4`, c.starters === 4],
-        essence: ["Ability essence", `${c.abilitySpent} of ${c.abilityHave} · ${left(c.abilityHave, c.abilitySpent)}`, false,
-                  c.abilitySpent > c.abilityHave],
-        talents: ["Talents", `${c.talents} of ${c.talentHave} · ${left(c.talentHave, c.talents)}`, false, c.talents > c.talentHave],
-        enchants: ["Mystic Enchants", `${c.enchants} of ${rules.caps.Slots} · Legendary ${c.quality.Legendary}/${rules.caps.Legendary}` +
-          ` · Epic ${c.quality.Epic}/${rules.caps.Epic} · worldforged ${c.worldforged}/${rules.caps.RareWorldforged}`, false,
-          c.enchants > rules.caps.Slots],
+        starting: ["Starting abilities", `${c.starters} of ${SLOTS.starting}`, c.starters === SLOTS.starting],
+        abilityCards: ["Ability cards", `${c.abilityCards} of ${SLOTS.abilityCards}`, c.abilityCards === SLOTS.abilityCards],
+        talentCards: ["Talent cards", `${c.talentCards} of ${SLOTS.talentCards}`, c.talentCards === SLOTS.talentCards],
+        lucky: ["Lucky rolls", lucky ? `${c.luckyAbilities} abilit${c.luckyAbilities === 1 ? "y" : "ies"}, ` +
+          `${c.luckyTalents} talent${c.luckyTalents === 1 ? "" : "s"}` : "none (as many as you roll)", false],
+        enchants: ["Mystic Enchants", `${c.enchants} of ${caps.Slots} · Legendary ${c.quality.Legendary}/${caps.Legendary}` +
+          ` · Epic ${c.quality.Epic}/${caps.Epic} · worldforged ${c.worldforged}/${caps.RareWorldforged}`, c.enchants === caps.Slots],
       };
-      const order = { race: ["race", "pet", "abilities", "essence", "talents", "enchants"],
-                      pet: ["pet", "race", "abilities", "essence", "talents", "enchants"],
-                      abilities: ["abilities", "essence", "talents", "race", "pet", "enchants"],
-                      enchants: ["enchants", "race", "pet", "abilities", "essence", "talents"] }[focus] ||
-                    ["race", "pet", "abilities", "essence", "talents", "enchants"];
+      const all = ["race", "pet", "starting", "abilityCards", "talentCards", "lucky", "enchants"];
+      const first = { race: ["race"], pet: ["pet"], abilities: ["starting", "abilityCards", "talentCards", "lucky"],
+                      enchants: ["enchants"] }[focus] || [];
       const items = el("div", { class: "build-items" });
-      for (const key of order) {
-        const [label, value, done, over] = parts[key];
-        const main = order.indexOf(key) < (focus === "abilities" ? 3 : 1);
-        items.append(el("span", { class: "build-item" + (main ? " main" : "") + (over ? " over" : "") + (done ? " done" : "") },
+      for (const key of [...first, ...all.filter((k) => !first.includes(k))]) {
+        const [label, value, done] = parts[key];
+        items.append(el("span", { class: "build-item" + (first.includes(key) ? " main" : "") + (done ? " done" : "") },
           el("span", { class: "build-label" }, label), " ", el("b", {}, value)));
       }
       bar.textContent = "";
-      bar.append(el("div", { class: "build-head" }, el("b", {}, "Your build" + (b.name ? ": " + b.name : "") +
-        (b.level !== 60 ? ` (level ${b.level})` : "")), el("a", { href: "planner.html", class: "build-link" }, "See my build →")),
-        items, message);
+      bar.append(el("div", { class: "build-head" }, el("b", {}, "Your build" + (b.name ? ": " + b.name : "")),
+        el("a", { href: "planner.html", class: "build-link" }, "See my build →")), items, message);
     }
     bar.say = (text) => {
       message.textContent = text;
@@ -500,5 +521,6 @@ const Wildcard = (() => {
   return { el, status, onStatus, refresh, players, bots, renderEvent, changes, tooltips, icon, tipCard, attachTip,
            build: { blank: blankBuild, encode: encodeBuild, decode: decodeBuild, load: loadBuild, save: saveBuild,
                     rules: buildRules, counts: buildCounts, ops: buildOps, bar: buildBar, change: changeBuild,
-                    onChange: (f) => buildListeners.push(f), button: pickButton } };
+                    onChange: (f) => buildListeners.push(f), button: pickButton, slots: SLOTS,
+                    flags: { TALENT, STARTER, TAME } } };
 })();
