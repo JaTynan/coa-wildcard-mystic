@@ -12,7 +12,7 @@ or by hand after changing the client (for example after a client update in the m
                      line "Changelog: <text>" replaces its title there; "Changelog: skip" leaves it out.
   - enchant-tooltips*.json, pet-tooltips.json, racial-tooltips.json, wildcard-tooltips.json and icons\   what each
                      Mystic Enchant, pet ability, racial, Wildcard ability and talent does, and its icon, for the Mystic
-                     Enchants, Tameable pets, Racials, Abilities and talents, and Build planner pages: made by tooltips\build_spell_data.py with the server's
+                     Enchants, Tameable pets, Racials, Abilities and talents, and My build pages: made by tooltips\build_spell_data.py with the server's
                      Python, from the server's spell data and the client's archives. If that fails the site keeps the
                      last ones, and the pages still work without them.
 #>

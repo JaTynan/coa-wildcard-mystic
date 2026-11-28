@@ -39,6 +39,11 @@
   .differs b { color: var(--text); font-weight: 600; }
   dl.legend { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; margin: 0; }
   dl.legend dd { margin: 0; color: var(--muted); font-size: 15px; }
+  label.mine { font-weight: 400; margin: 0; color: var(--muted); font-size: 15px; display: flex; gap: 6px; align-items: center; }
+  label.mine input { width: auto; margin: 0; }
+  td.pickcell { white-space: nowrap; text-align: right; }
+  td.pickcell .copies { color: var(--good); font-weight: 700; font-size: 14px; margin: 0 8px; }
+  td.pickcell button:disabled { opacity: .4; cursor: default; }
   @media (max-width: 720px) {
     thead { display: none; }
     tr, td { display: block; }
@@ -55,20 +60,23 @@
     <h1>Enchant status</h1>
     <p class="lede">Many Mystic Enchants needed fixing on Wildcard. This table shows where each one stands, from
     Legendary to Uncommon, so you can plan a build around enchants that work. Hover over an enchant, or tap it, to see
-    what it does. Put a build together on the <a href="planner.html">Build planner</a>.</p>
+    what it does, and press Add to put it in your build. The bar at the top counts what you have chosen and what is
+    left; <a href="planner.html">My build</a> sums it all up.</p>
     <p class="note" id="caps"></p>
   </header>
+  <div id="build-bar"></div>
   <div class="stack">
     <section class="panel">
       <div class="tabs" id="quality" role="group" aria-label="Quality"></div>
       <div class="tabs" id="status" role="group" aria-label="Status"></div>
       <div class="tools">
         <input type="search" id="search" placeholder="Search an enchant or what it does" aria-label="Search">
+        <label class="mine"><input type="checkbox" id="mine"> Only what is in my build</label>
       </div>
       <div class="scroll">
         <table>
-          <thead><tr><th>Enchant</th><th>Status</th><th>Notes</th></tr></thead>
-          <tbody id="rows"><tr><td colspan="3" class="note">Loading...</td></tr></tbody>
+          <thead><tr><th>Enchant</th><th>Status</th><th>Notes</th><th>Your build</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="4" class="note">Loading...</td></tr></tbody>
         </table>
       </div>
       <p class="note" id="count" style="margin-top:12px"></p>
@@ -99,6 +107,13 @@ const TIP_FILES = ["enchant-tooltips.json", "enchant-tooltips-rare.json", "encha
 let data = null;
 let tips = {};
 let sources = {};
+// The build this browser is putting together (shared with the other pages) and its limits.
+const bar = Wildcard.build.bar("enchants");
+document.getElementById("build-bar").replaceWith(bar);
+let build = Wildcard.build.load();
+let rules = { enchants: {}, caps: { Slots: 17, Legendary: 1, Epic: 3, RareWorldforged: 3 }, budget: [], entries: {} };
+Wildcard.build.rules().then((r) => { rules = r; }).catch(() => {});
+Wildcard.build.onChange((b) => { build = b; if (data) showRows(); });
 let quality = "All";
 let status = "all";
 
@@ -139,8 +154,17 @@ function showRows() {
   const body = $("rows");
   body.textContent = "";
   const words = $("search").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const mine = $("mine").checked;
   const list = data.enchants.filter((e) => inQuality(e) && (status === "all" || e.status === status) &&
+    (!mine || build.enchants.includes(e.spell)) &&
     words.every((w) => e.name.toLowerCase().includes(w) || (tips[e.spell] && tips[e.spell].search.includes(w))));
+  // A search lists name matches first (exact, then starting with it, then containing it), then tooltip matches.
+  if (words.length) {
+    const typed = words.join(" ");
+    const score = (e) => { const n = e.name.toLowerCase();
+      return n === typed ? 0 : n.startsWith(typed) ? 1 : words.every((w) => n.includes(w)) ? 2 : 3; };
+    list.sort((a, b) => score(a) - score(b));
+  }
   for (const e of list.slice(0, 600)) {
     const row = el("tr");
     const name = el("td", { class: "name" });
@@ -161,12 +185,35 @@ function showRows() {
       differs.append(el("b", {}, "Differs from its tooltip: "), document.createTextNode(e.differs));
       notes.append(differs);
     }
-    row.append(name, badge, notes);
+    const chosen = build.enchants.filter((s) => s === e.spell).length;
+    const limit = tip ? tip.limit : 1;
+    const add = () => Wildcard.build.change(bar, (b) => Wildcard.build.ops.toggleEnchant(b, rules, e.spell));
+    const remove = () => Wildcard.build.change(bar, (b) => Wildcard.build.ops.removeEnchant(b, e.spell));
+    const picks = [];
+    if (chosen && limit > 1) {
+      // Enchants a character may slot more than once: − count +.
+      const less = Wildcard.build.button(false, "−");
+      less.classList.add("quiet");
+      less.setAttribute("aria-label", "One fewer " + e.name);
+      less.onclick = remove;
+      const more = Wildcard.build.button(false, "+");
+      more.setAttribute("aria-label", "One more " + e.name);
+      more.disabled = chosen >= limit;
+      more.onclick = add;
+      picks.push(less, el("span", { class: "copies" }, `✓ ${chosen} of ${limit}`), more);
+    } else {
+      const pick = Wildcard.build.button(chosen > 0, "Add");
+      pick.onclick = chosen ? remove : add;
+      picks.push(pick);
+    }
+    const pickCell = el("td", { class: "pickcell", "data-label": "Your build" });
+    pickCell.append(...picks);
+    row.append(name, badge, notes, pickCell);
     body.append(row);
   }
   if (!list.length) {
     const row = el("tr");
-    row.append(el("td", { colspan: "3", class: "note" }, "No enchant matches."));
+    row.append(el("td", { colspan: "4", class: "note" }, "No enchant matches."));
     body.append(row);
   }
   $("count").textContent = list.length + (list.length === 1 ? " enchant" : " enchants") +
@@ -212,6 +259,7 @@ function textOf(tip) {
 }
 
 $("search").addEventListener("input", showRows);
+$("mine").addEventListener("change", showRows);
 load();
 </script>
 </body>

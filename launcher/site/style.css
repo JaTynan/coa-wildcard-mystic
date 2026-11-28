@@ -193,3 +193,31 @@ nav.top a:hover, nav.top a[aria-current] { color: var(--gold); }
 .tip-where { margin-top: 8px; color: #7ad97a; font-style: italic; }
 .tip-where b { font-style: normal; font-weight: 600; }
 .tip-limit { margin-top: 8px; color: var(--muted); }
+
+/* The build bar on the browse pages, and the Add buttons */
+.build-bar { position: sticky; top: 8px; z-index: 30; background: var(--panel); border: 1px solid var(--gold);
+             border-radius: 12px; padding: 10px 14px; margin: 0 0 16px; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+.build-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 4px; }
+.build-link { color: var(--gold); font-weight: 700; white-space: nowrap; }
+.build-items { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+.build-item { color: var(--muted); }
+.build-item b { color: var(--text); font-weight: 600; }
+.build-item.main { font-size: 16px; }
+.build-item.main b { color: var(--gold); }
+.build-item.done b { color: var(--good); }
+.build-item.over b { color: var(--bad); }
+.build-label { white-space: nowrap; }
+.build-message { color: var(--bad); font-size: 14px; font-weight: 600; }
+.build-message:not(.shown) { display: none; }
+button.pick { font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; color: #141418; background: var(--gold);
+              border: 1px solid var(--gold); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
+button.pick:hover { filter: brightness(1.08); }
+button.pick.chosen { background: transparent; color: var(--good); border-color: var(--good); }
+button.pick.chosen:hover::after { content: " (remove)"; font-weight: 400; color: var(--muted); }
+button.pick.quiet { background: transparent; color: var(--gold); }
+@media (max-width: 720px) {
+  /* On a phone the bar shows only what this page is about; the rest is on My build. */
+  .build-bar { padding: 8px 12px; top: 4px; }
+  .build-item:not(.main) { display: none; }
+  .build-item.main { font-size: 15px; }
+}

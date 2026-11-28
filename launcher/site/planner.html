@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Build planner</title>
+<title>My build</title>
 <link rel="stylesheet" href="style.css">
 <script src="site.js"></script>
 <style>
@@ -76,11 +76,12 @@
 <body data-page="planner">
 <main>
   <header class="page-head">
-    <p class="eyebrow">Build planner</p>
-    <h1>Plan a Wildcard character</h1>
-    <p class="lede">Pick a race, a pet if you want one, your four starting abilities, then the abilities, talents and
-    Mystic Enchants you are aiming for. The planner keeps to the server's limits and the overview sums it up. Copy the
-    link to share a build.</p>
+    <p class="eyebrow">My build</p>
+    <h1>Your Wildcard build</h1>
+    <p class="lede">Everything you add on the <a href="racials.html">Racials</a>, <a href="pets.html">Tameable pets</a>,
+    <a href="wildcard.html">Abilities and talents</a> and <a href="enchants.html">Mystic Enchants</a> pages comes
+    together here, within the server's limits. You can also add and remove things below. Copy the link to share
+    the build.</p>
   </header>
   <div class="layout">
     <div class="stack">
@@ -167,9 +168,7 @@ const D = { pool: null, byId: new Map(), races: [], enchants: [], enchantBySpell
             caps: { Legendary: 1, Epic: 3, RareWorldforged: 3, Slots: 17 }, pets: null, petTips: {}, examples: [] };
 let B = blank();
 
-function blank() {
-  return { name: "", level: 60, race: "", family: 0, starters: [0, 0, 0, 0], abilities: [], talents: [], enchants: [] };
-}
+function blank() { return Wildcard.build.blank(); }
 
 // ---- the rules ---------------------------------------------------------------------------------------------------
 
@@ -365,7 +364,7 @@ function renderPet() {
   if (D.pets && category)
     for (const f of D.pets.families.filter((f) => f.category === category && f.tameable))
       family.append(el("option", { value: String(f.id) }, f.name));
-  if (!tame || ![...family.options].some((o) => o.value === String(B.family))) B.family = 0;
+  if (D.pets && (!tame || ![...family.options].some((o) => o.value === String(B.family)))) { B.family = 0; B.familyName = ""; }
   family.value = String(B.family);
   $("pet-note").textContent = tame ? `${tame.name} costs ${tame.cost} ability essence; it is in your ` +
     (B.starters.includes(tame.id) ? "starting abilities." : "abilities.") +
@@ -516,40 +515,27 @@ function renderSummary(result) {
 
 // ---- saving and sharing: the build lives in the address (#b=...) and this browser --------------------------------
 
-function encode() {
-  const compact = { n: B.name, l: B.level, r: B.race, f: B.family, s: B.starters, a: B.abilities, t: B.talents, e: B.enchants };
-  const bytes = new TextEncoder().encode(JSON.stringify(compact));
-  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
+function encode() { return Wildcard.build.encode(B); }
 
+// A shared or saved build, keeping only what still exists.
 function decode(text) {
-  try {
-    const raw = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
-    const c = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, (ch) => ch.charCodeAt(0))));
-    const ids = (list) => (Array.isArray(list) ? list : []).map(Number).filter((id) => D.byId.has(id));
-    const starters = (Array.isArray(c.s) ? c.s : []).slice(0, 4).map((id) => D.byId.has(Number(id)) ? Number(id) : 0);
-    while (starters.length < 4) starters.push(0);
-    return { name: String(c.n || "").slice(0, 40), level: Math.min(60, Math.max(1, Number(c.l) || 60)), race: String(c.r || ""),
-             family: Number(c.f) || 0, starters, abilities: ids(c.a),
-             talents: (Array.isArray(c.t) ? c.t : []).filter((t) => Array.isArray(t) && D.byId.has(Number(t[0])))
-               .map((t) => [Number(t[0]), Number(t[1]) || 1]),
-             enchants: (Array.isArray(c.e) ? c.e : []).map(Number).filter((s) => D.enchantBySpell.has(s)) };
-  } catch (error) {
-    return null;
-  }
+  const b = Wildcard.build.decode(text);
+  if (!b) return null;
+  b.starters = b.starters.map((id) => D.byId.has(id) ? id : 0);
+  b.abilities = b.abilities.filter((id) => D.byId.has(id));
+  b.talents = b.talents.filter(([id]) => D.byId.has(id));
+  if (D.enchantBySpell.size) b.enchants = b.enchants.filter((s) => D.enchantBySpell.has(s));
+  return b;
 }
 
 function save() {
-  const code = encode();
-  history.replaceState(null, "", "#b=" + code);
-  try { localStorage.setItem("wildcard-build", code); } catch (error) { /* private browsing */ }
+  history.replaceState(null, "", "#b=" + encode());
+  Wildcard.build.save(B);
 }
 
 function restore() {
   const fromLink = location.hash.startsWith("#b=") ? decode(location.hash.slice(3)) : null;
-  let stored = null;
-  try { stored = localStorage.getItem("wildcard-build"); } catch (error) { /* private browsing */ }
-  return fromLink || (stored && decode(stored)) || blank();
+  return fromLink || decode(Wildcard.build.encode(Wildcard.build.load())) || blank();
 }
 
 // ---- loading -----------------------------------------------------------------------------------------------------
@@ -638,9 +624,15 @@ function setUp() {
     }
     if (id && !chosenAbilityIds().includes(id)) B.abilities.push(id);
     B.family = 0;
+    B.familyName = "";
     render();
   };
-  $("family").onchange = () => { B.family = Number($("family").value) || 0; render(); };
+  $("family").onchange = () => {
+    B.family = Number($("family").value) || 0;
+    const f = D.pets && D.pets.families.find((x) => x.id === B.family);
+    B.familyName = f ? f.name : "";
+    render();
+  };
   $("level").onchange = () => { B.level = Math.min(60, Math.max(1, Number($("level").value) || 60)); render(); };
   $("name").oninput = () => { B.name = $("name").value; $("o-title").textContent = B.name || "Overview"; save(); };
   const label = (e) => [e.tip.icon, e.name, (e.talent ? "Talent" : "Ability") + " · " + className(e.class) +

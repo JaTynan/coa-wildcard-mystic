@@ -13,6 +13,9 @@ Writes, into the site folder:
                 tameable pet family's ability (by name): name, icon, requirements, the tooltip with its numbers filled
                 in, any tooltips it embeds, for an enchant how many copies one character may slot, and for a
                 worldforged enchant where it comes from
+  build-rules.json
+                the limits every page's "Your build" bar checks: essence by level, each entry's cost and kind, the
+                enchant caps and each enchant's quality, copies allowed and whether it is a rare worldforged one
   wildcard-tooltips.json
                 the Wildcard ability and talent pool, the essence each level gives and the starting choices, as the
                 world server reads them (wildcard_planner.py), each entry with its tooltip (a talent: one per rank)
@@ -196,6 +199,33 @@ def wildcard_pool(dbc, server, spells, renderer):
             len(weights.split(",")) == 5 else {}, "entries": out}
 
 
+# Which pet families (the pets page's categories) each way to tame a pet gives, by the start of its name.
+TAME_CATEGORIES = {"Tame Beast": "Beast", "Dominate Undead": "Undead", "Enslave Demon": "Demon",
+                   "Tether Elemental": "Elemental", "Tame Dragonkin": "Dragonkin"}
+QUALITY_INDEX = {"Uncommon": 0, "Rare": 1, "Epic": 2, "Legendary": 3}
+
+
+def build_rules(wildcard, listed, enchants):
+    """build-rules.json's content: small enough for every page to load."""
+    entries, tames, tame_names = {}, {}, {}
+    for entry in wildcard["entries"]:
+        flags = (1 if entry["talent"] else 0) | (2 if entry.get("starter") else 0) | (4 if entry.get("tame") else 0)
+        entries[entry["id"]] = [entry["cost"], flags]
+        if entry.get("tame"):
+            tame_names[entry["id"]] = entry["name"]
+            for prefix, category in TAME_CATEGORIES.items():
+                if entry["name"].startswith(prefix):
+                    tames[category] = entry["id"]
+    spells = {}
+    for item in listed:
+        tip = enchants.get(str(item["spell"]), {})
+        if item["quality"] in QUALITY_INDEX:
+            spells[item["spell"]] = [QUALITY_INDEX[item["quality"]], tip.get("limit", 1),
+                                     1 if tip.get("source") and tip["source"] != "hidden" else 0]
+    return {"budget": wildcard["budget"], "talentStart": wildcard["talentStart"], "caps": CAPS, "entries": entries,
+            "tames": tames, "tameNames": tame_names, "enchants": spells}
+
+
 def icon_paths(tip, found):
     if tip.get("icon_path"):
         found.add(tip["icon_path"])
@@ -349,6 +379,7 @@ def main():
     write_json(site / "pet-tooltips.json", dict(common, tooltips=pets))
     write_json(site / "racial-tooltips.json", dict(common, races=races))
     write_json(site / "wildcard-tooltips.json", dict(common, **wildcard))
+    write_json(site / "build-rules.json", dict(common, **build_rules(wildcard, listed, enchants)))
     no_icon = sum(1 for t in every_tip if not t["icon"])
     print(f"Spell tooltips: {len(enchants)} enchants, {len(pets)} pet abilities, {len(racial_tips)} racials, "
           f"{len(pool_tips)} Wildcard abilities and talents, "

@@ -12,7 +12,7 @@ const Wildcard = (() => {
     ["pets", "pets.html", "Tameable pets"],
     ["wildcard", "wildcard.html", "Abilities and talents"],
     ["enchants", "enchants.html", "Mystic Enchants"],
-    ["planner", "planner.html", "Build planner"],
+    ["planner", "planner.html", "My build"],
     ["changes", "changes.html", "Changes"],
   ];
 
@@ -292,5 +292,213 @@ const Wildcard = (() => {
     setInterval(tick, 1000);
   });
 
-  return { el, status, onStatus, refresh, players, bots, renderEvent, changes, tooltips, icon, tipCard, attachTip };
+
+  // ---- The build a player is putting together, shared by every page (kept in this browser) ------------------------
+  // Pages add and remove picks here; the bar at the top of each page shows what is chosen and what is left, and
+  // planner.html ("My build") is the overview. build-rules.json (made on the server each night) holds the limits:
+  // essence by level, each entry's cost, the enchant caps and each enchant's quality.
+  const BUILD_KEY = "wildcard-build";
+  const QUALITY_NAMES = ["Uncommon", "Rare", "Epic", "Legendary"];
+  const buildListeners = [];
+  let rulesPromise = null;
+
+  function blankBuild() {
+    return { name: "", level: 60, race: "", family: 0, familyName: "", starters: [0, 0, 0, 0], abilities: [], talents: [],
+             enchants: [] };
+  }
+
+  function encodeBuild(b) {
+    const compact = { n: b.name, l: b.level, r: b.race, f: b.family, fn: b.familyName || "", s: b.starters, a: b.abilities, t: b.talents, e: b.enchants };
+    const bytes = new TextEncoder().encode(JSON.stringify(compact));
+    return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeBuild(text) {
+    try {
+      const raw = atob(String(text).replace(/-/g, "+").replace(/_/g, "/"));
+      const c = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, (ch) => ch.charCodeAt(0))));
+      const nums = (list) => (Array.isArray(list) ? list : []).map(Number).filter((n) => n > 0);
+      const starters = (Array.isArray(c.s) ? c.s : []).slice(0, 4).map((n) => Number(n) || 0);
+      while (starters.length < 4) starters.push(0);
+      return { name: String(c.n || "").slice(0, 40), level: Math.min(60, Math.max(1, Number(c.l) || 60)),
+               race: String(c.r || ""), family: Number(c.f) || 0, familyName: String(c.fn || "").slice(0, 40), starters, abilities: nums(c.a),
+               talents: (Array.isArray(c.t) ? c.t : []).filter((t) => Array.isArray(t) && Number(t[0]) > 0)
+                 .map((t) => [Number(t[0]), Number(t[1]) || 1]),
+               enchants: nums(c.e) };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function loadBuild() {
+    let text = null;
+    try { text = localStorage.getItem(BUILD_KEY); } catch (error) { /* private browsing */ }
+    return (text && decodeBuild(text)) || blankBuild();
+  }
+
+  function saveBuild(b) {
+    try { localStorage.setItem(BUILD_KEY, encodeBuild(b)); } catch (error) { /* private browsing */ }
+    for (const listener of buildListeners) listener(b);
+  }
+
+  function buildRules() {
+    if (!rulesPromise) {
+      rulesPromise = fetch("build-rules.json", { cache: "no-store" }).then((r) => {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      });
+      rulesPromise.catch(() => { rulesPromise = null; });
+    }
+    return rulesPromise;
+  }
+
+  // What the build uses and has, at its level. rules: build-rules.json.
+  function buildCounts(b, rules) {
+    let row = [0, 0, 0];
+    for (const r of rules.budget) if (r[0] <= b.level) row = r;
+    const cost = (id) => (rules.entries[id] || [2])[0];
+    const chosen = [...b.starters.filter(Boolean), ...b.abilities];
+    const counts = { level: b.level, abilityHave: row[1], talentHave: row[2], starters: b.starters.filter(Boolean).length,
+                     abilitySpent: chosen.reduce((sum, id) => sum + cost(id), 0), talents: b.talents.length,
+                     enchants: b.enchants.length, quality: { Uncommon: 0, Rare: 0, Epic: 0, Legendary: 0 }, worldforged: 0,
+                     tame: chosen.find((id) => ((rules.entries[id] || [0, 0])[1] & 4)) || 0 };
+    for (const spell of b.enchants) {
+      const info = rules.enchants[spell];
+      if (!info) continue;
+      counts.quality[QUALITY_NAMES[info[0]]]++;
+      if (info[2]) counts.worldforged++;
+    }
+    return counts;
+  }
+
+  // Changing the build: each returns "" when done, or the reason it was refused, in plain words.
+  const buildOps = {
+    toggleEnchant(b, rules, spell, name) {
+      const index = b.enchants.lastIndexOf(spell);
+      const info = rules.enchants[spell] || [0, 1, 0];
+      const copies = b.enchants.filter((s) => s === spell).length;
+      if (index >= 0 && copies >= info[1]) { b.enchants.splice(index, 1); return ""; }
+      const c = buildCounts(b, rules);
+      const caps = rules.caps;
+      const quality = QUALITY_NAMES[info[0]];
+      if (c.enchants >= caps.Slots) return `All ${caps.Slots} enchant slots are full. Remove one first.`;
+      if (caps[quality] && c.quality[quality] >= caps[quality])
+        return `You already have ${caps[quality]} ${quality} enchant${caps[quality] === 1 ? "" : "s"}, the most allowed.`;
+      if (info[2] && c.worldforged >= caps.RareWorldforged)
+        return `You already have ${caps.RareWorldforged} rare worldforged enchants, the most allowed.`;
+      b.enchants.push(spell);
+      return "";
+    },
+    removeEnchant(b, spell) { const i = b.enchants.lastIndexOf(spell); if (i >= 0) b.enchants.splice(i, 1); return ""; },
+    // asStarter: put it in a starting slot (starter-card abilities only).
+    addAbility(b, rules, id, asStarter) {
+      const info = rules.entries[id];
+      if (!info || info[1] & 1) return "That is not an ability.";
+      const c = buildCounts(b, rules);
+      if (b.starters.includes(id) || b.abilities.includes(id)) return "It is already in your build.";
+      let replaced = 0;
+      if (info[1] & 4 && c.tame) replaced = c.tame;
+      const freed = replaced ? (rules.entries[replaced] || [2])[0] : 0;
+      if (c.abilitySpent - freed + info[0] > c.abilityHave)
+        return `Not enough ability essence: it costs ${info[0]} and you have ${c.abilityHave - c.abilitySpent} left at level ${b.level}.`;
+      if (asStarter) {
+        if (!(info[1] & 2)) return "Only abilities with a starter card can be a starting ability.";
+        if (!b.starters.includes(0) && !b.starters.includes(replaced)) return "All four starting slots are taken. Remove one first.";
+      }
+      if (replaced) buildOps.removeEntry(b, replaced);
+      if (asStarter) b.starters[b.starters.indexOf(0)] = id; else b.abilities.push(id);
+      if (replaced) { b.family = 0; b.familyName = ""; }
+      return "";
+    },
+    addTalent(b, rules, id, rank) {
+      const info = rules.entries[id];
+      if (!info || !(info[1] & 1)) return "That is not a talent.";
+      if (b.talents.some(([t]) => t === id)) return "It is already in your build.";
+      const c = buildCounts(b, rules);
+      if (c.talents + 1 > c.talentHave) return `Not enough talent essence: level ${b.level} gives ${c.talentHave}, all used.`;
+      b.talents.push([id, rank || 1]);
+      return "";
+    },
+    removeEntry(b, id) {
+      const i = b.starters.indexOf(id);
+      if (i >= 0) b.starters[i] = 0;
+      b.abilities = b.abilities.filter((a) => a !== id);
+      b.talents = b.talents.filter(([t]) => t !== id);
+      return "";
+    },
+    has(b, id) { return b.starters.includes(id) || b.abilities.includes(id) || b.talents.some(([t]) => t === id); },
+  };
+
+  // The bar at the top of a page: what the build has and what is left, and a link to the overview.
+  // focus: which part this page is about ("race", "pet", "abilities", "enchants"), shown first.
+  function buildBar(focus) {
+    const bar = el("aside", { class: "build-bar", "aria-live": "polite" });
+    const message = el("div", { class: "build-message" });
+    let timer = null;
+    async function draw(b) {
+      let rules;
+      try { rules = await buildRules(); } catch (error) { bar.hidden = true; return; }
+      const c = buildCounts(b, rules);
+      const left = (have, used) => have >= used ? `${have - used} left` : `${used - have} over the limit`;
+      const tameName = c.tame ? (rules.tameNames || {})[c.tame] || "chosen" : "";
+      const parts = {
+        race: ["Race", b.race || "none yet", !!b.race],
+        pet: ["Pet", c.tame ? (b.familyName ? `${b.familyName} (${tameName})` : tameName) : "none (optional)", !!c.tame],
+        abilities: ["Starting abilities", `${c.starters} of 4`, c.starters === 4],
+        essence: ["Ability essence", `${c.abilitySpent} of ${c.abilityHave} · ${left(c.abilityHave, c.abilitySpent)}`, false,
+                  c.abilitySpent > c.abilityHave],
+        talents: ["Talents", `${c.talents} of ${c.talentHave} · ${left(c.talentHave, c.talents)}`, false, c.talents > c.talentHave],
+        enchants: ["Mystic Enchants", `${c.enchants} of ${rules.caps.Slots} · Legendary ${c.quality.Legendary}/${rules.caps.Legendary}` +
+          ` · Epic ${c.quality.Epic}/${rules.caps.Epic} · worldforged ${c.worldforged}/${rules.caps.RareWorldforged}`, false,
+          c.enchants > rules.caps.Slots],
+      };
+      const order = { race: ["race", "pet", "abilities", "essence", "talents", "enchants"],
+                      pet: ["pet", "race", "abilities", "essence", "talents", "enchants"],
+                      abilities: ["abilities", "essence", "talents", "race", "pet", "enchants"],
+                      enchants: ["enchants", "race", "pet", "abilities", "essence", "talents"] }[focus] ||
+                    ["race", "pet", "abilities", "essence", "talents", "enchants"];
+      const items = el("div", { class: "build-items" });
+      for (const key of order) {
+        const [label, value, done, over] = parts[key];
+        const main = order.indexOf(key) < (focus === "abilities" ? 3 : 1);
+        items.append(el("span", { class: "build-item" + (main ? " main" : "") + (over ? " over" : "") + (done ? " done" : "") },
+          el("span", { class: "build-label" }, label), " ", el("b", {}, value)));
+      }
+      bar.textContent = "";
+      bar.append(el("div", { class: "build-head" }, el("b", {}, "Your build" + (b.name ? ": " + b.name : "") +
+        (b.level !== 60 ? ` (level ${b.level})` : "")), el("a", { href: "planner.html", class: "build-link" }, "See my build →")),
+        items, message);
+    }
+    bar.say = (text) => {
+      message.textContent = text;
+      message.classList.toggle("shown", !!text);
+      clearTimeout(timer);
+      if (text) timer = setTimeout(() => { message.textContent = ""; message.classList.remove("shown"); }, 6000);
+    };
+    buildListeners.push(draw);
+    draw(loadBuild());
+    window.addEventListener("storage", (event) => { if (event.key === BUILD_KEY) draw(loadBuild()); });
+    return bar;
+  }
+
+  // Apply op(build) to the saved build; tell the bar if it was refused. Returns true when it changed.
+  function changeBuild(bar, op) {
+    const b = loadBuild();
+    const reason = op(b);
+    if (reason) { if (bar) bar.say(reason); return false; }
+    saveBuild(b);
+    if (bar) bar.say("");
+    return true;
+  }
+
+  // A toggle button for a pick: "Add" / "✓ In build".
+  function pickButton(chosen, label = "Add") {
+    return el("button", { type: "button", class: "pick" + (chosen ? " chosen" : ""), "aria-pressed": String(chosen) },
+      chosen ? "✓ In build" : label);
+  }
+
+  return { el, status, onStatus, refresh, players, bots, renderEvent, changes, tooltips, icon, tipCard, attachTip,
+           build: { blank: blankBuild, encode: encodeBuild, decode: decodeBuild, load: loadBuild, save: saveBuild,
+                    rules: buildRules, counts: buildCounts, ops: buildOps, bar: buildBar, change: changeBuild,
+                    onChange: (f) => buildListeners.push(f), button: pickButton } };
 })();
