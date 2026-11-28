@@ -496,6 +496,14 @@ modules\playerbots.conf | AiPlayerbot.CoaEconomy.CraftOrders.Enable = 0
 modules\playerbots.conf | AiPlayerbot.CoaEconomy.Market.Enable = 0
 # Bot personalities (was 1).
 modules\playerbots.conf | AiPlayerbot.CoaSoul.Enable = 0
+# Bot rebuilds and refreshes capped at one per world tick (29 Nov, James: "Include it in the next testing, I can't
+# afford to wait two weeks"; was 0, no cap). SQUID 3.0's own note: each costs about 70 ms on the world thread, and
+# several in one tick took a tick past 500 ms; 1 is the author's suggested value. All bots log in together when the
+# first player enters, so their refresh timers bunch: 30 to 60 in one 20-second pass would be the 2 to 4 s freezes.
+# CoA Live off (E3) did not touch this code. A bot over the cap gets the same rebuild a tick or two later, so players
+# see no difference. Prediction: fewer 2 s+ freezes even if the average stays. Proposed to stay at 1 when the others
+# come back on; to end it, 0.
+modules\playerbots.conf | AiPlayerbot.CoaLive.HeavyRefreshPerTick = 1
 # Lag experiment E5 (27 Nov, James: "Yes"). James ran 1,250 bots without these freezes before the 19 Nov update;
 # the console history agrees (player-online tick median 326 ms and 1% of 2 s+ before, 1,020 ms and 10% after, with
 # fewer bots). That update moved SQUID's bots from 2.9.4 to 3.0, which added 287 settings, many of them new
