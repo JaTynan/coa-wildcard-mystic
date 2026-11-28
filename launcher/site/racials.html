@@ -18,6 +18,8 @@
   .tools input[type=checkbox] { width: auto; margin: 0; }
   .races { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
   .race h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; }
+  .race-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .race.chosen { border-color: var(--good); }
   .race .faction { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 12px; }
   .race .faction.alliance { color: #7fb2ff; }
   .race .faction.horde { color: #ff7a6b; }
@@ -39,8 +41,10 @@
     <p class="eyebrow">Racials</p>
     <h1>Race abilities</h1>
     <p class="lede">Every race on Wildcard has one signature passive of its own, and some stock racials work differently
-    here. Pick a race with them in mind. Hover over an ability, or tap it, for the full tooltip.</p>
+    here. Pick a race with them in mind, and press Choose to make it your build's race. Hover over an ability, or tap it,
+    for the full tooltip.</p>
   </header>
+  <div id="build-bar"></div>
   <div class="stack">
     <section class="panel">
       <div class="tabs" id="tabs" role="group" aria-label="Faction"></div>
@@ -68,6 +72,11 @@ const el = Wildcard.el;
 const FACTIONS = ["All", "Alliance", "Horde"];
 let data = null;
 let faction = "All";
+// The build this browser is putting together (shared with the other pages): one race.
+const bar = Wildcard.build.bar("race");
+$("build-bar").replaceWith(bar);
+let build = Wildcard.build.load();
+Wildcard.build.onChange((b) => { build = b; if (data) show(); });
 
 function plain(tip) {
   return (tip.lines || []).map((line) => line.map(([text]) => text).join("")).join(" ");
@@ -90,8 +99,12 @@ function show() {
   let shown = 0;
   for (const race of data.races) {
     if (faction !== "All" && race.faction !== faction) continue;
-    const card = el("section", { class: "card race" },
-      el("h2", {}, Wildcard.icon(race.icon, 40), race.race),
+    const chosen = build.race === race.race;
+    const pick = Wildcard.build.button(chosen, "Choose");
+    if (chosen) pick.textContent = "✓ Your race";
+    pick.onclick = () => Wildcard.build.change(bar, (b) => { b.race = chosen ? "" : race.race; return ""; });
+    const card = el("section", { class: "card race" + (chosen ? " chosen" : "") },
+      el("div", { class: "race-head" }, el("h2", {}, Wildcard.icon(race.icon, 40), race.race), pick),
       el("p", { class: "faction " + race.faction.toLowerCase() }, race.faction));
     for (const tip of race.racials) {
       if (!all && !tip.kind) continue;

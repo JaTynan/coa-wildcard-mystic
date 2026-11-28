@@ -10,7 +10,9 @@ const Wildcard = (() => {
     ["leaderboards", "leaderboards.html", "Leaderboards"],
     ["racials", "racials.html", "Racials"],
     ["pets", "pets.html", "Tameable pets"],
+    ["wildcard", "wildcard.html", "Abilities and talents"],
     ["enchants", "enchants.html", "Mystic Enchants"],
+    ["planner", "planner.html", "My build"],
     ["changes", "changes.html", "Changes"],
   ];
 
@@ -214,15 +216,20 @@ const Wildcard = (() => {
     });
   }
 
-  // A tooltip card. extra: { quality: "legendary", limit: 1 }
+  // A tooltip card. extra: { quality: "legendary", qualityLabel, limit: 1, rank: 2 (a talent's rank), facts: [..],
+  // source: "where it comes from" }
   function tipCard(tip, extra = {}) {
+    const ranks = tip.ranks || [];
+    const rank = ranks.length ? Math.min(Math.max(extra.rank || ranks.length, 1), ranks.length) : 0;
     const card = el("div", { class: "tip-card" },
       el("div", { class: "tip-head" }, icon(tip.icon, 40),
-        el("div", {}, el("div", { class: "tip-name " + (extra.quality || "") }, tip.name),
-          extra.qualityLabel ? el("div", { class: "tip-sub" }, extra.qualityLabel) : null)));
+        el("div", {}, el("div", { class: "tip-name " + (extra.quality || "") }, extra.name || tip.name),
+          extra.qualityLabel ? el("div", { class: "tip-sub" }, extra.qualityLabel) : null,
+          rank ? el("div", { class: "tip-sub" }, `Rank ${rank} of ${ranks.length}`) : null)));
+    for (const fact of extra.facts || []) card.append(el("div", { class: "tip-sub" }, fact));
     for (const name of tip.req || []) card.append(el("div", { class: "tip-req" }, "Requires " + name));
     for (const name of tip.unlock || []) card.append(el("div", { class: "tip-req" }, "Unlocked by " + name));
-    card.append(el("div", { class: "tip-body" }, tipLines(tip.lines || [])));
+    card.append(el("div", { class: "tip-body" }, tipLines(rank ? ranks[rank - 1] : tip.lines || [])));
     if (extra.subsLabel && (tip.subs || []).length) card.append(el("div", { class: "tip-sub tip-embed" }, extra.subsLabel));
     for (const sub of tip.subs || []) {
       card.append(el("div", { class: extra.subsLabel ? "tip-embed flat" : "tip-embed" },
@@ -231,7 +238,8 @@ const Wildcard = (() => {
     }
     if (tip.change) card.append(el("div", { class: "tip-change" }, el("b", {}, "Changed on Wildcard: "), tip.change));
     if (tip.note) card.append(el("div", { class: "tip-change" }, tip.note));
-    if (tip.where) card.append(el("div", { class: "tip-where" }, el("b", {}, "Where to find it: "), tip.where));
+    if (tip.where) card.append(el("div", { class: "tip-where" }, el("b", {}, "Ascension's hint: "), tip.where));
+    if (extra.source) card.append(el("div", { class: "tip-change" }, extra.source));
     if (extra.limit) card.append(el("div", { class: "tip-limit" },
       extra.limit === 1 ? "One per character" : "Up to " + extra.limit + " per character"));
     return card;
@@ -284,5 +292,235 @@ const Wildcard = (() => {
     setInterval(tick, 1000);
   });
 
-  return { el, status, onStatus, refresh, players, bots, renderEvent, changes, tooltips, icon, tipCard, attachTip };
+
+  // ---- The build a player is putting together, shared by every page (kept in this browser) ------------------------
+  // A Wildcard character has 4 starting abilities, 6 ability cards and 6 talent cards it chooses, and then whatever
+  // abilities and talents it is lucky enough to roll. Pages add and remove picks here; the bar at the top of each page
+  // shows what is chosen and what is left, and planner.html ("My build") is the overview. build-rules.json (made on
+  // the server each night) says what each entry is, the enchant caps and each enchant's quality.
+  const BUILD_KEY = "wildcard-build";
+  const QUALITY_NAMES = ["Uncommon", "Rare", "Epic", "Legendary"];
+  const SLOTS = { starting: 4, abilityCards: 6, talentCards: 6 };
+  const TALENT = 1, STARTER = 2, TAME = 4;
+  const buildListeners = [];
+  let rulesPromise = null;
+
+  function blankBuild() {
+    return { name: "", race: "", family: 0, familyName: "", starters: [0, 0, 0, 0], abilities: [], talents: [],
+             luckyAbilities: [], luckyTalents: [], enchants: [] };
+  }
+
+  function encodeBuild(b) {
+    const compact = { n: b.name, r: b.race, f: b.family, fn: b.familyName || "", s: b.starters, a: b.abilities,
+                      t: b.talents, xa: b.luckyAbilities, xt: b.luckyTalents, e: b.enchants };
+    const bytes = new TextEncoder().encode(JSON.stringify(compact));
+    return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeBuild(text) {
+    try {
+      const raw = atob(String(text).replace(/-/g, "+").replace(/_/g, "/"));
+      const c = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, (ch) => ch.charCodeAt(0))));
+      const nums = (list) => (Array.isArray(list) ? list : []).map(Number).filter((n) => n > 0);
+      const ranked = (list) => (Array.isArray(list) ? list : []).filter((t) => Array.isArray(t) && Number(t[0]) > 0)
+        .map((t) => [Number(t[0]), Number(t[1]) || 1]);
+      const starters = (Array.isArray(c.s) ? c.s : []).slice(0, SLOTS.starting).map((n) => Number(n) || 0);
+      while (starters.length < SLOTS.starting) starters.push(0);
+      return { name: String(c.n || "").slice(0, 40), race: String(c.r || ""), family: Number(c.f) || 0,
+               familyName: String(c.fn || "").slice(0, 40), starters, abilities: nums(c.a).slice(0, SLOTS.abilityCards),
+               talents: ranked(c.t).slice(0, SLOTS.talentCards), luckyAbilities: nums(c.xa), luckyTalents: ranked(c.xt),
+               enchants: nums(c.e) };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function loadBuild() {
+    let text = null;
+    try { text = localStorage.getItem(BUILD_KEY); } catch (error) { /* private browsing */ }
+    return (text && decodeBuild(text)) || blankBuild();
+  }
+
+  function saveBuild(b) {
+    try { localStorage.setItem(BUILD_KEY, encodeBuild(b)); } catch (error) { /* private browsing */ }
+    for (const listener of buildListeners) listener(b);
+  }
+
+  function buildRules() {
+    if (!rulesPromise) {
+      rulesPromise = fetch("build-rules.json", { cache: "no-store" }).then((r) => {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      });
+      rulesPromise.catch(() => { rulesPromise = null; });
+    }
+    return rulesPromise;
+  }
+
+  function flagsOf(rules, id) { return (rules.entries || {})[id] || 0; }
+  function abilityIds(b) { return [...b.starters.filter(Boolean), ...b.abilities, ...b.luckyAbilities]; }
+
+  // What the build has. rules: build-rules.json.
+  function buildCounts(b, rules) {
+    const counts = { starters: b.starters.filter(Boolean).length, abilityCards: b.abilities.length,
+                     talentCards: b.talents.length, luckyAbilities: b.luckyAbilities.length,
+                     luckyTalents: b.luckyTalents.length, enchants: b.enchants.length,
+                     quality: { Uncommon: 0, Rare: 0, Epic: 0, Legendary: 0 }, worldforged: 0,
+                     tame: abilityIds(b).find((id) => flagsOf(rules, id) & TAME) || 0 };
+    for (const spell of b.enchants) {
+      const info = (rules.enchants || {})[spell];
+      if (!info) continue;
+      counts.quality[QUALITY_NAMES[info[0]]]++;
+      if (info[2]) counts.worldforged++;
+    }
+    return counts;
+  }
+
+  // Where an entry sits in the build: "starter", "card", "lucky" or "".
+  function placeOf(b, id) {
+    if (b.starters.includes(id)) return "starter";
+    if (b.abilities.includes(id) || b.talents.some(([t]) => t === id)) return "card";
+    if (b.luckyAbilities.includes(id) || b.luckyTalents.some(([t]) => t === id)) return "lucky";
+    return "";
+  }
+
+  // Where Add would put an entry: a starting slot (starter-card abilities), then a card slot, then a lucky roll.
+  function nextPlace(b, rules, id) {
+    const flags = flagsOf(rules, id);
+    if (flags & TALENT) return b.talents.length < SLOTS.talentCards ? "card" : "lucky";
+    if (flags & STARTER && b.starters.includes(0)) return "starter";
+    return b.abilities.length < SLOTS.abilityCards ? "card" : "lucky";
+  }
+
+  // Changing the build: each returns "" when done, or the reason it was refused, in plain words.
+  const buildOps = {
+    toggleEnchant(b, rules, spell) {
+      const index = b.enchants.lastIndexOf(spell);
+      const info = (rules.enchants || {})[spell] || [0, 1, 0];
+      const copies = b.enchants.filter((s) => s === spell).length;
+      if (index >= 0 && copies >= info[1]) { b.enchants.splice(index, 1); return ""; }
+      const c = buildCounts(b, rules);
+      const caps = rules.caps || { Slots: 17, Legendary: 1, Epic: 3, RareWorldforged: 3 };
+      const quality = QUALITY_NAMES[info[0]];
+      if (c.enchants >= caps.Slots) return `All ${caps.Slots} enchant slots are full. Remove one first.`;
+      if (caps[quality] && c.quality[quality] >= caps[quality])
+        return `You already have ${caps[quality]} ${quality} enchant${caps[quality] === 1 ? "" : "s"}, the most allowed.`;
+      if (info[2] && c.worldforged >= caps.RareWorldforged)
+        return `You already have ${caps.RareWorldforged} rare worldforged enchants, the most allowed.`;
+      b.enchants.push(spell);
+      return "";
+    },
+    removeEnchant(b, spell) { const i = b.enchants.lastIndexOf(spell); if (i >= 0) b.enchants.splice(i, 1); return ""; },
+    // place: "starter", "card", "lucky", or nothing for wherever there is room (nextPlace).
+    add(b, rules, id, place, rank) {
+      if (placeOf(b, id)) return "It is already in your build.";
+      const flags = flagsOf(rules, id);
+      place = place || nextPlace(b, rules, id);
+      if (flags & TALENT) {
+        if (place === "starter") return "Starting abilities are abilities, not talents.";
+        if (place === "card" && b.talents.length >= SLOTS.talentCards)
+          return `All ${SLOTS.talentCards} talent cards are used. Remove one, or add it as a lucky roll.`;
+        (place === "card" ? b.talents : b.luckyTalents).push([id, rank || 1]);
+        return "";
+      }
+      if (place === "starter" && !(flags & STARTER)) return "Only abilities with a starter card can be a starting ability.";
+      // One way to tame a pet: a new one takes the old one's place.
+      const old = flags & TAME ? abilityIds(b).find((a) => flagsOf(rules, a) & TAME) : 0;
+      if (old) {
+        const oldPlace = placeOf(b, old);
+        buildOps.removeEntry(b, old);
+        b.family = 0;
+        b.familyName = "";
+        if (!place || place === oldPlace || (place === "starter" && !b.starters.includes(0))) place = oldPlace;
+      }
+      if (place === "starter" && !b.starters.includes(0)) return "All four starting abilities are chosen. Remove one first.";
+      if (place === "card" && b.abilities.length >= SLOTS.abilityCards)
+        return `All ${SLOTS.abilityCards} ability cards are used. Remove one, or add it as a lucky roll.`;
+      if (place === "starter") b.starters[b.starters.indexOf(0)] = id;
+      else (place === "card" ? b.abilities : b.luckyAbilities).push(id);
+      return "";
+    },
+    removeEntry(b, id) {
+      const i = b.starters.indexOf(id);
+      if (i >= 0) b.starters[i] = 0;
+      b.abilities = b.abilities.filter((a) => a !== id);
+      b.luckyAbilities = b.luckyAbilities.filter((a) => a !== id);
+      b.talents = b.talents.filter(([t]) => t !== id);
+      b.luckyTalents = b.luckyTalents.filter(([t]) => t !== id);
+      return "";
+    },
+    has(b, id) { return !!placeOf(b, id); },
+    placeOf, nextPlace,
+  };
+
+  // The bar at the top of a page: what the build has and what is left, and a link to the overview.
+  // focus: which part this page is about ("race", "pet", "abilities", "enchants"), shown first.
+  function buildBar(focus) {
+    const bar = el("aside", { class: "build-bar", "aria-live": "polite" });
+    const message = el("div", { class: "build-message" });
+    let timer = null;
+    async function draw(b) {
+      let rules;
+      try { rules = await buildRules(); } catch (error) { bar.hidden = true; return; }
+      const c = buildCounts(b, rules);
+      const caps = rules.caps;
+      const tameName = c.tame ? (rules.tameNames || {})[c.tame] || "chosen" : "";
+      const lucky = c.luckyAbilities + c.luckyTalents;
+      const parts = {
+        race: ["Race", b.race || "none yet", !!b.race],
+        pet: ["Pet", c.tame ? (b.familyName ? `${b.familyName} (${tameName})` : tameName) : "none (optional)", !!c.tame],
+        starting: ["Starting abilities", `${c.starters} of ${SLOTS.starting}`, c.starters === SLOTS.starting],
+        abilityCards: ["Ability cards", `${c.abilityCards} of ${SLOTS.abilityCards}`, c.abilityCards === SLOTS.abilityCards],
+        talentCards: ["Talent cards", `${c.talentCards} of ${SLOTS.talentCards}`, c.talentCards === SLOTS.talentCards],
+        lucky: ["Lucky rolls", lucky ? `${c.luckyAbilities} abilit${c.luckyAbilities === 1 ? "y" : "ies"}, ` +
+          `${c.luckyTalents} talent${c.luckyTalents === 1 ? "" : "s"}` : "none (as many as you roll)", false],
+        enchants: ["Mystic Enchants", `${c.enchants} of ${caps.Slots} · Legendary ${c.quality.Legendary}/${caps.Legendary}` +
+          ` · Epic ${c.quality.Epic}/${caps.Epic} · worldforged ${c.worldforged}/${caps.RareWorldforged}`, c.enchants === caps.Slots],
+      };
+      const all = ["race", "pet", "starting", "abilityCards", "talentCards", "lucky", "enchants"];
+      const first = { race: ["race"], pet: ["pet"], abilities: ["starting", "abilityCards", "talentCards", "lucky"],
+                      enchants: ["enchants"] }[focus] || [];
+      const items = el("div", { class: "build-items" });
+      for (const key of [...first, ...all.filter((k) => !first.includes(k))]) {
+        const [label, value, done] = parts[key];
+        items.append(el("span", { class: "build-item" + (first.includes(key) ? " main" : "") + (done ? " done" : "") },
+          el("span", { class: "build-label" }, label), " ", el("b", {}, value)));
+      }
+      bar.textContent = "";
+      bar.append(el("div", { class: "build-head" }, el("b", {}, "Your build" + (b.name ? ": " + b.name : "")),
+        el("a", { href: "planner.html", class: "build-link" }, "See my build →")), items, message);
+    }
+    bar.say = (text) => {
+      message.textContent = text;
+      message.classList.toggle("shown", !!text);
+      clearTimeout(timer);
+      if (text) timer = setTimeout(() => { message.textContent = ""; message.classList.remove("shown"); }, 6000);
+    };
+    buildListeners.push(draw);
+    draw(loadBuild());
+    window.addEventListener("storage", (event) => { if (event.key === BUILD_KEY) draw(loadBuild()); });
+    return bar;
+  }
+
+  // Apply op(build) to the saved build; tell the bar if it was refused. Returns true when it changed.
+  function changeBuild(bar, op) {
+    const b = loadBuild();
+    const reason = op(b);
+    if (reason) { if (bar) bar.say(reason); return false; }
+    saveBuild(b);
+    if (bar) bar.say("");
+    return true;
+  }
+
+  // A toggle button for a pick: "Add" / "✓ In build".
+  function pickButton(chosen, label = "Add") {
+    return el("button", { type: "button", class: "pick" + (chosen ? " chosen" : ""), "aria-pressed": String(chosen) },
+      chosen ? "✓ In build" : label);
+  }
+
+  return { el, status, onStatus, refresh, players, bots, renderEvent, changes, tooltips, icon, tipCard, attachTip,
+           build: { blank: blankBuild, encode: encodeBuild, decode: decodeBuild, load: loadBuild, save: saveBuild,
+                    rules: buildRules, counts: buildCounts, ops: buildOps, bar: buildBar, change: changeBuild,
+                    onChange: (f) => buildListeners.push(f), button: pickButton, slots: SLOTS,
+                    flags: { TALENT, STARTER, TAME } } };
 })();
