@@ -234,7 +234,8 @@ SPELLS = {
                          [(MOD_DAMAGE_PERCENT_TAKEN, 2, ALL_SCHOOLS)], {4: HIDDEN}),
     AMBUSH: ('Ambush',
              'Builds while you are stealthed, a stack every 0.8 sec up to 20: each stack makes your next ability cost '
-             '1% less and deal or heal 5% more. Shadowmeld gives 10 stacks at once.',
+             '1% less and deal or heal 5% more (an area spell: its first target). Casting Shadowmeld gives 10 stacks '
+             'at once. Fades 15 sec after stealth ends.',
              'Per stack, your next ability costs 1% less and deals or heals 5% more.',
              3701, 20, [(MOD_DAMAGE_PERCENT_DONE, 5, ALL_SCHOOLS), (MOD_HEALING_DONE_PERCENT, 5, 0),
                         (MOD_POWER_COST_PCT, -1, ALL_SCHOOLS)],
@@ -313,8 +314,9 @@ SPELLS = {
     BOOK_AMBUSH: ('Ambush',
                   'Stealth (Shadowmeld or a class stealth) builds Ambush, a stack every 0.8 sec up to 20: each stack '
                   'makes your next ability cost 1% less and deal or heal 5% more (10 stacks: 50% more; 20: 100% more). '
-                  'Shadowmeld gives 10 stacks at once. Standing still out of combat for 15 sec slips you into '
-                  'Shadowmeld without using its cooldown.',
+                  'Casting Shadowmeld gives 10 stacks at once. Unused stacks fade 15 sec after stealth ends. Standing '
+                  'still out of combat for 15 sec slips you into Shadowmeld without using its cooldown (not in '
+                  'battlegrounds or arenas); stacks then build from none.',
                   '', 3701, 0, [(DUMMY, 0, 0)], {4: BOOK_PASSIVE}),
     BOOK_VOODOO: ('Voodoo Regeneration',
                   'Health regenerates 50% faster out of combat. In combat, regenerate 0.3% of maximum health per '

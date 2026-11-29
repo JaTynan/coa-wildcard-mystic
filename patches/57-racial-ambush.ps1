@@ -2,7 +2,8 @@
 # (Shadowmeld, Stealth, Prowl, Vanish): one stack every 0.8 sec, up to 20. Each stack makes your next ability deal or
 # heal 5% more and cost 1% less, so 10 stacks (8 sec) is the old figure (50% more, 10% cheaper) and 20 stacks (16 sec)
 # doubles it. Casting Shadowmeld gives 10 stacks at once. A Night Elf player who stands still out of combat for 15 sec
-# slips into Shadowmeld by itself (without using its cooldown), and stacks then build from nothing. Stealthing in
+# slips into Shadowmeld by itself (without using its cooldown; not in battlegrounds or arenas), and stacks then build
+# from nothing. Unused stacks fade 15 sec after stealth ends (balance-reviewer, 30 November). Stealthing in
 # combat gives little unless you disengage. The buff is our spell 9990004 (sql/enchants/150-custom-spells.sql and the
 # client patch, client-patch/custom_spells.py); its one charge is used up by the next ability that hits (spell_proc
 # row in the same SQL file), whatever the stacks. The 20 sec Ambush Recharging debuff (9990059) is no longer applied.
@@ -44,6 +45,7 @@ public:
     static constexpr uint8 MeldStacks = 10;        // Shadowmeld: half at once
     static constexpr uint32 StackMs = 800;
     static constexpr uint32 StillMs = 15000;       // standing still out of combat before the automatic Shadowmeld
+    static constexpr uint32 FadeMs = 15000;        // after stealth ends, unused stacks fade
 
     static void AddStacks(Player* player, uint8 count)
     {
@@ -73,9 +75,10 @@ public:
         bool const moved = std::fabs(x - player->WcmeAmbushX) > 0.05f || std::fabs(y - player->WcmeAmbushY) > 0.05f ||
             std::fabs(z - player->WcmeAmbushZ) > 0.05f;
         player->WcmeAmbushX = x; player->WcmeAmbushY = y; player->WcmeAmbushZ = z;
+        // Not in battlegrounds or arenas: stealth would drop a carried flag and hide a node defender for free.
         if (moved || stealthed || !player->IsAlive() || player->IsInCombat() || player->IsMounted() ||
             player->GetVehicle() || player->IsInFlight() || player->IsNonMeleeSpellCast(false) ||
-            player->GetSession()->IsBot())
+            player->GetSession()->IsBot() || player->GetMap()->IsBattlegroundOrArena())
         {
             player->WcmeAmbushStillMs = 0;
             return;
@@ -105,12 +108,26 @@ public:
         UpdateStill(player, diff, stealthed);
         if (!stealthed)
         {
+            // Leaving stealth: what was built fades 15 sec later if no ability uses it, so it can't be carried
+            // from fight to fight (and start-room stacks go at the arena gates with the other short buffs).
+            if (player->WcmeAmbushStealthed)
+                if (Aura* ready = player->GetAura(Ready))
+                {
+                    ready->SetMaxDuration(int32(FadeMs));
+                    ready->SetDuration(int32(FadeMs));
+                }
             player->WcmeAmbushStealthed = false;
             player->WcmeAmbushAutoMeld = false;
             return;
         }
         if (!player->WcmeAmbushStealthed)
         {
+            // Back in stealth: it lasts again until used.
+            if (Aura* ready = player->GetAura(Ready))
+            {
+                ready->SetMaxDuration(-1);
+                ready->SetDuration(-1);
+            }
             player->WcmeAmbushStackTimer = 0;
             if (!player->WcmeAmbushAutoMeld && player->HasAura(Shadowmeld))
                 AddStacks(player, MeldStacks);
