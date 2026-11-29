@@ -4,7 +4,8 @@
 # and +2% haste, and 1% more damage taken (2% until 30 November). The buffs are our spells 9990002 (stacks = enemies), 9990003 (Rush, stacks =
 # kills) and hidden 9990056 (Rush's damage taken, kept at Rush's stacks). Blood Fury also adds a stack of Rush and starts
 # its 15 sec again (James, 20 November), and while Blood Fury lasts Bloodrush stays on out of combat, at the most enemies
-# it counted and at least one, and Rush doesn't run down: its 15 sec start when Blood Fury ends (James, 30 November:
+# it counted and at least one, and Rush doesn't run down: its 15 sec start when the hold ends. The hold is Blood Fury's
+# first 10 sec (Wildcard characters' copy lasts 10 sec; some class copies last 15) (James, 30 November:
 # "so it can be used to keep moving between long pulls as well as just for burst"): sql/enchants/150-custom-spells.sql and the client patch
 # (client-patch/custom_spells.py). Run by the build from the workspace root, after 40-battlegrounds.ps1, whose script
 # loader this registers in. Throws if an anchor is gone. Listed in CHANGES.md. Racials.Bloodrush = 0 turns it off.
@@ -16,7 +17,7 @@ $file = 'core/src/server/game/Entities/Player/Player.h'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
 $anchor = "public:`n    explicit Player(WorldSession* session);`n"
 if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw 'Core changed: the Player constructor in Player.h was not found' }
-Set-Content $file $text.Replace($anchor, $anchor + "    uint32 WcmeBloodFurySpell = 0; // the Blood Fury last cast, while it may still be on (patch 56)`n") -NoNewline
+Set-Content $file $text.Replace($anchor, $anchor + "    uint32 WcmeBloodFurySpell = 0; // the Blood Fury last cast, while it may still be on (patch 56)`n    uint32 WcmeBloodFuryMs = 0;    // what is left of its 10 sec hold`n") -NoNewline
 }
 
 Write-Host "Patch: Bloodrush for Orcs (Racials.Bloodrush)"
@@ -63,19 +64,21 @@ public:
         return uint8(std::min<uint32>(enemies, 5));
     }
 
-    void OnPlayerUpdate(Player* player, uint32 /*diff*/) override
+    void OnPlayerUpdate(Player* player, uint32 diff) override
     {
         if (player->getRace() != RACE_ORC)
             return;
-        if (!Applies(player))
+        player->WcmeBloodFuryMs = player->WcmeBloodFuryMs > diff ? player->WcmeBloodFuryMs - diff : 0;
+        bool const applies = Applies(player); // one setting read per update
+        if (!applies)
             for (uint32 spell : {Rush, Reckless})
                 if (player->HasAura(spell))
                     player->RemoveAurasDueToSpell(spell);
         FollowRush(player);
-        uint8 enemies = (Applies(player) && player->IsAlive() && player->IsInCombat()) ? Enemies(player) : 0;
+        uint8 enemies = (applies && player->IsAlive() && player->IsInCombat()) ? Enemies(player) : 0;
         Aura* aura = player->GetAura(Stacks);
         // Blood Fury keeps Bloodrush on: never fewer stacks than it had, and at least one.
-        if (Applies(player) && player->IsAlive() && BloodFury(player))
+        if (applies && player->IsAlive() && BloodFury(player))
             enemies = std::max<uint8>({ enemies, uint8(aura ? aura->GetStackAmount() : 0), uint8(1) });
         if (!enemies)
         {
@@ -102,10 +105,12 @@ public:
         }
     }
 
-    // Is the Blood Fury this player last cast still on them? One aura lookup, only after a cast.
+    // Is the Blood Fury this player last cast still on them, within its first 10 sec? One aura lookup, only after a
+    // cast. Some copies last 15 sec; the hold is 10 sec for all (the length balance-reviewer assessed).
+    static constexpr uint32 HoldMs = 10000;
     static bool BloodFury(Player* player)
     {
-        if (player->WcmeBloodFurySpell && !player->HasAura(player->WcmeBloodFurySpell))
+        if (player->WcmeBloodFurySpell && (!player->WcmeBloodFuryMs || !player->HasAura(player->WcmeBloodFurySpell)))
             player->WcmeBloodFurySpell = 0;
         return player->WcmeBloodFurySpell != 0;
     }
@@ -118,11 +123,12 @@ public:
         if (IsBloodFury(spell->GetSpellInfo()->Id))
         {
             player->WcmeBloodFurySpell = spell->GetSpellInfo()->Id;
+            player->WcmeBloodFuryMs = HoldMs;
             Kill(player);
             // Rush doesn't run down while Blood Fury lasts: its 15 sec start when Blood Fury ends.
             if (Aura* rush = player->GetAura(Rush))
             {
-                int32 const hold = RushTime + std::max(0, spell->GetSpellInfo()->GetDuration());
+                int32 const hold = RushTime + std::clamp(spell->GetSpellInfo()->GetDuration(), 0, int32(HoldMs));
                 rush->SetMaxDuration(hold);
                 rush->SetDuration(hold);
             }
