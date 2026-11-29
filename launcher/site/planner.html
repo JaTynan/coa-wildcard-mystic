@@ -10,7 +10,7 @@
   /* Build planner only */
   main { max-width: 1200px; }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: 18px; align-items: start; }
-  .overview { position: sticky; top: 12px; }
+  .overview { position: sticky; top: calc(var(--header-h, 0px) + 12px); }
   @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .overview { position: static; } }
   h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   h2 small { font-size: 14px; font-weight: 400; color: var(--muted); }

@@ -8,7 +8,7 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-[id] { scroll-margin-top: 84px; }  /* anchors land below the sticky header */
+[id] { scroll-margin-top: calc(var(--header-h, 61px) + 23px); }  /* anchors land below the sticky header (site.js sets --header-h) */
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
        -webkit-font-smoothing: antialiased; }
 main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 72px; }
@@ -198,7 +198,7 @@ nav.top a:hover, nav.top a[aria-current] { color: var(--gold); }
 .tip-limit { margin-top: 8px; color: var(--muted); }
 
 /* The build bar on the browse pages, and the Add buttons */
-.build-bar { position: sticky; top: 8px; z-index: 30; background: var(--panel); border: 1px solid var(--gold);
+.build-bar { position: sticky; top: calc(var(--header-h, 0px) + 8px); z-index: 30; background: var(--panel); border: 1px solid var(--gold);
              border-radius: 12px; padding: 10px 14px; margin: 0 0 16px; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
 .build-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 4px; }
 .build-link { color: var(--gold); font-weight: 700; white-space: nowrap; }
@@ -220,7 +220,7 @@ button.pick.chosen:hover::after { content: " (remove)"; font-weight: 400; color:
 button.pick.quiet { background: transparent; color: var(--gold); }
 @media (max-width: 720px) {
   /* On a phone the bar shows only what this page is about; the rest is on My build. */
-  .build-bar { padding: 8px 12px; top: 4px; }
+  .build-bar { padding: 8px 12px; top: calc(var(--header-h, 0px) + 4px); }
   .build-item:not(.main) { display: none; }
   .build-item.main { font-size: 15px; }
 }
