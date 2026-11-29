@@ -30,6 +30,25 @@ Only while bots are online: mornings with nobody on run at 4 to 8 ms.
 | 29 Nov | Performance monitor on | table of slow bot work | LOST: written at 1:12 pm, then emptied when the server restarted. Patch night now keeps a copy (#320). To be run again after the baseline result |
 | 29 Nov evening (brought forward a day: James ran patch night at 1:11 pm, all 31 settings confirmed applied) | Baseline: economy, souls, CoA World, CoA Live and bot chat off; stock 4,000; rebuilds and refreshes capped at 1 per tick (#314, #315) | cap: fewer 2 s+ freezes. Features off: average back towards 33 to 40 ms | read out Monday 7 am |
 
+## First read of the baseline (29 Nov, 1:26 to 2:18 pm, one player, 53 minutes)
+
+| | Average tick | Minutes with a 0.5 s tick | Minutes with a 2 s tick | Worst |
+|---|---|---|---|---|
+| First 20 minutes (bots logging in) | 28 ms | 25% | 20% (4 freezes, 2.1 to 2.9 s) | 2.9 s |
+| After login (33 minutes) | 44 ms | 6% | 0% | 0.74 s |
+| 28 Nov evening, for comparison | 54 ms | 97% | 17% | 5.2 s |
+
+- The 2 s freezes in normal play are gone in this sample, so the cause is among what the baseline switched off
+  or capped. Which one is not known: the cap and the features went in together.
+- The average after login (44 ms) is not lower than before the baseline. Still above the 33 ms of the 1,250-bot days.
+- Bot login is its own problem. For the 12 minutes bots were logging in, MySQL jumped to 66 to 100% of a core
+  every 40 seconds exactly (15 times, 1:26:59 to 1:38:41), and all four 2 s freezes fall in minutes with such a
+  burst. After login: no bursts, no 2 s freezes. That points at a database job the bot manager runs on a timer
+  while it is still bringing bots online, waited for on the world thread. Not yet traced to a line of code.
+- Still unexplained: a 0.2 to 0.4 s tick in about a third of minutes after login, and three ticks of 0.5 to 0.75 s.
+
+A short afternoon sample with one player. The evening session of 29 Nov is the real test.
+
 ## Suspects, most likely first (none proven)
 
 1. Bot rebuilds and refreshes with no per-tick cap (about 70 ms each by the author's note). Capped 30 Nov.
