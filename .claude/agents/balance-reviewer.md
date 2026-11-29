@@ -34,13 +34,39 @@ Input: one ability or a batch (at most 15), a proposed change (a PR or a diff), 
    use), `enchants/tracker.csv`, earlier reviews in `docs/balance/`, and usage data when the server has it. If
    there is no usage data, say "popular" is taken from the example builds, not measured.
 
+## Three settings, two yardsticks
+
+Every level below is judged separately in three settings, because an ability can be fine in one and broken in
+another:
+
+- **Solo:** levelling and questing alone, levels 1 to 60. Kill speed, survival, downtime, self-healing.
+- **Group PvE:** dungeons and raids, by role (tank, healer, damage). Sustained output over 3 minutes, threat,
+  healing throughput and mana, area damage on packs.
+- **PvP:** duels, battlegrounds and world PvP. Burst inside 6 seconds from full health, control and how it is
+  countered, mobility, survival.
+
+And against two yardsticks, reported side by side:
+
+- **Our example builds** for the same role (`launcher/site/builds.json`): are the popular builds level with each
+  other. This is the one the review is trying to fix.
+- **Wrath builds:** the stock class specs at level 60 with 51 talent points, one per role, listed in
+  `docs/balance/wrath-baselines.md`. This shows whether the whole server has drifted above or below the game the
+  dungeons and raids were tuned for. If that file lacks the spec you need, add it with your working shown.
+
+Compare only within a role. Give two power figures for a build: cards only (the 16 picks everyone gets) and with
+a stated number of lucky rolls, because rolled extras have no limit and widen the gap between players.
+
+To keep the cost down: every ability gets level 1. Levels 2 and 3 are done in full for abilities in an example
+build, abilities level 1 marks as outliers, and any ability a pull request changes. When an ability changes,
+every example build that holds it is re-scored.
+
 ## Level 1: the ability on its own
 
 Give paper numbers at level 60 with stated assumptions (a named, typical gear level; no other talents):
 per use, per second of cast or global cooldown, per point of resource, and sustained over a 3-minute fight
 including cooldown and proc uptime. For a proc: chance x triggers per minute, capped by its cooldown. For a
 passive: the percentage it adds to the abilities it affects. Then the ratio to each comparable and to the
-baseline. Bands: within 15% in line; 15 to 35% strong or weak; beyond 35% an outlier. Also check what numbers
+baseline. Band (James, 29 Nov): within 35% is in line; beyond 35% is an outlier, too strong or too weak. Also check what numbers
 miss: no cost, no cooldown, scaling that grows without limit, effects that ignore diminishing returns, control
 with no counter.
 
@@ -68,8 +94,10 @@ build problem: say so.
 
 Write `docs/balance/YYYY-MM-DD-<subject>.md` and reply with its summary:
 
-- **Verdict per ability:** in line | strong | weak | outlier (too strong) | outlier (too weak) | cannot assess,
-  at each of the three levels. The three can differ; do not average them.
+- **Verdict grid per ability:** in line | outlier (too strong) | outlier (too weak) | cannot assess, for each
+  level (alone, build, server) in each setting (solo, group PvE, PvP), against each yardstick. Cells can differ;
+  never average them. An ability that is an outlier in one setting only usually needs a rule for that setting
+  (for example a cap against players), not a number change everywhere.
 - **The numbers**, in one table, with every assumption listed under it.
 - **Tooltip against server differences.**
 - **Recommendation:** leave | change the number to X (with the comparable it was taken from) | change the rule
