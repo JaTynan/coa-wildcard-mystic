@@ -35,3 +35,32 @@ Edit-Core $file $ranks ($ranks + $copies) 'RIPOSTE_RANKS'
 
 $check = "                return OwnsAny(COUNTERATTACK_RANKS, hasSpell) || OwnsAny(RIPOSTE_RANKS, hasSpell);`n"
 Edit-Core $file $check "                return OwnsAny(COUNTERATTACK_RANKS, hasSpell) || OwnsAny(RIPOSTE_RANKS, hasSpell) ||`n                    OwnsAny(WCME_PARRY_COPIES, hasSpell);`n" 'the Counterattack and Riposte check'
+
+# A parry sets the hunter parry state (Counterattack, Riposte and these copies) or the defense state (Revenge,
+# Payback, the Revenge copies and the Riposte copies that use it), never both. A Wildcard hero (not a real Hunter)
+# on the hunter rule now gets both, so owning a Counter copy doesn't switch off Revenge on parries (patch-reviewer).
+Write-Host "Patch: a Wildcard hero's parry lights both the hunter parry and the defense abilities"
+$unit = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$parry = @'
+                    if (IsClass(CLASS_HUNTER, CLASS_CONTEXT_ABILITY_REACTIVE))
+                    {
+                        ModifyAuraState(AURA_STATE_HUNTER_PARRY, true);
+                        StartReactiveTimer(REACTIVE_HUNTER_PARRY);
+                    }
+
+'@
+$both = @'
+                    if (IsClass(CLASS_HUNTER, CLASS_CONTEXT_ABILITY_REACTIVE))
+                    {
+                        ModifyAuraState(AURA_STATE_HUNTER_PARRY, true);
+                        StartReactiveTimer(REACTIVE_HUNTER_PARRY);
+                        // Wildcard (patch 13): a hero who isn't a real Hunter keeps the defense state too.
+                        if (IsPlayer() && getClass() != CLASS_HUNTER)
+                        {
+                            ModifyAuraState(AURA_STATE_DEFENSE, true);
+                            StartReactiveTimer(REACTIVE_DEFENSE);
+                        }
+                    }
+
+'@
+Edit-Core $unit $parry $both 'the parry branch in Unit::ProcSkillsAndReactives'
