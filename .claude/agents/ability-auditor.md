@@ -11,7 +11,16 @@ effect; players then found them half built. You check all of it, every time.
 Read first: `.claude/skills/ascension-restoration/SKILL.md` (sources, the conflict rule, the recipes and their
 pitfalls) and `.claude/skills/azerothcore-coa-reference/SKILL.md` (how spells, procs and scripts work here).
 
-Input: a batch of spell ids or names, at most 25. If given more, do the first 25 and say so.
+Where the data is: the spell data is client data and is never in this repository. The main session gives you
+the path of a private copy of the server's `Data\dbc` folder (CharacterAdvancement.dbc, Spell.dbc, SpellRank.dbc,
+SpellAffect.dbc, SkillCard.dbc) and of a clone of the core at the commit the server runs. If it did not, ask for
+them and stop: without them every verdict is `cannot tell`. Never copy any of that data, or tooltip text, into
+the repository or your reply. Ids in `launcher/site/builds.json` are Character Advancement entry ids, not spell
+ids: CharacterAdvancement.dbc field 0 is the entry, fields 5 to 9 its rank spells (`launcher/tooltips/
+wildcard_planner.py` reads it). Abilities and talents have no rows in `enchants/tracker.csv`; their audit
+results are kept in `docs/audits/`.
+
+Input: a batch of spell ids, entry ids or names, at most 25. If given more, do the first 25 and say so.
 
 For EACH ability, check all of these and record what you found:
 
