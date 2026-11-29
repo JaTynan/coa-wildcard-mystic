@@ -228,8 +228,8 @@ Chosen by James in game on 20 November, themed on what each moment does. The ser
 had their built-in sound swapped, so the client patch adds silent copies of them, and a looping visual for the Ambush
 hands (`client-patch/visuals.py`, kits and visual 9990101 onwards).
 
-Since 29 November the sounds in the Sound column are heard only by the player whose racial it is; the effects still show to
-everyone nearby (the core's sound packet is not positional, so nearby players heard every racial sound at full volume).
+Since 30 November the sounds in the Sound column are heard by the player and their group only; the effects still show to
+everyone nearby (the core's sound packet is not positional, so everyone in sight heard every racial sound at full volume).
 
 | Moment | Effect (kit) | Sound |
 |---|---|---|
@@ -242,7 +242,7 @@ everyone nearby (the core's sound packet is not positional, so nearby players he
 | Undead: the ghoul rises | necromancy summon (258020); the ghoul loops Dark Banish (visual 9652, no more transform) | its own |
 | Undead: the ghoul's killing blow revives | Unholy Presence (10297) | its own |
 | Undead: Grave Defiance starts | necromantic empowerment (165101) | its own |
-| Gnome: Overclock step 10 | spark nova (2432), shown to the Gnome only since 29 Nov (its own sound is loud) | its own |
+| Gnome: Overclock step 10 | spark nova (2432), shown to the Gnome and their group only since 30 Nov (its own sound is loud) | its own |
 | Gnome: Overclock resets after the peak | none | electrical zap (126580) |
 | Gnome: Escape Artist | rocket boots ignition (1168); the speed buff loops their trail (visual 1223) | its own |
 | Blood Elf: 10 Arcane Hunger stacks | arcane gathering (1852) | Clarity of Will (40754) |

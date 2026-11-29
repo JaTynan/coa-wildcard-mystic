@@ -81,11 +81,26 @@ foreach ($anchor in @($include, $register, $loader)) {
 }
 $class = @'
 // Wildcard: the racials' effects and sounds (docs/race-kits.md, chosen in game by James on 20 November). A spell
-// visual kit plays on the unit for everyone nearby, and a sound beside it; 0 skips either. The sound is heard only by
-// the player it is for (29 Nov, James: the Night Elf and Gnome sounds were heard across the whole area; the core's
-// sound packet is not positional, so everyone in sight heard it at full volume).
+// visual kit plays on the unit for everyone nearby, and a sound beside it; 0 skips either. The sound is heard by the
+// player and their group only (30 Nov, James: "group can hear and see that is fine, just not the entire zone"; the
+// core's sound packet is not positional, so everyone in sight heard it at full volume).
 namespace WcmeFx
 {
+    // To the player and the members of their group on the same map; to the player alone without a group.
+    inline void SendToGroup(Player* player, WorldPacket const* data)
+    {
+        Group* group = player->GetGroup();
+        if (!group)
+        {
+            player->SendDirectMessage(data);
+            return;
+        }
+        for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
+            if (Player* member = ref->GetSource())
+                if (member == player || member->IsInMap(player))
+                    member->SendDirectMessage(data);
+    }
+
     inline void Play(Unit* unit, uint32 kit, uint32 sound = 0)
     {
         if (!unit)
@@ -94,18 +109,22 @@ namespace WcmeFx
             unit->SendPlaySpellVisual(kit);
         if (sound)
             if (Player* player = unit->ToPlayer())
-                unit->PlayDirectSound(sound, player);
+            {
+                WorldPacket data(SMSG_PLAY_SOUND, 4);
+                data << uint32(sound);
+                SendToGroup(player, &data);
+            }
     }
 
-    // A visual kit shown to that player only, for a kit with a loud sound of its own.
-    inline void PlaySelf(Player* player, uint32 kit)
+    // A visual kit shown to the player and their group only, for a kit with a loud sound of its own.
+    inline void PlayGroup(Player* player, uint32 kit)
     {
         if (!player || !kit)
             return;
         WorldPacket data(SMSG_PLAY_SPELL_VISUAL, 8 + 4);
         data << player->GetGUID();
         data << uint32(kit);
-        player->SendDirectMessage(&data);
+        SendToGroup(player, &data);
     }
 }
 
