@@ -141,6 +141,14 @@ function pickCell(e) {
   if (next === "lucky") add.classList.add("quiet");
   add.onclick = () => Wildcard.build.change(bar, (x) => ops.add(x, rules, e.id, next, (e.tip.ranks || []).length || 1));
   cell.append(add);
+  if (next === "starter") {
+    // It could also be a card or a lucky roll: offer that here, not only on My build.
+    const other = build.abilities.length < Wildcard.build.slots.abilityCards ? "card" : "lucky";
+    const second = Wildcard.build.button(false, "or as " + PLACE_LABEL[other].toLowerCase());
+    second.classList.add("quiet");
+    second.onclick = () => Wildcard.build.change(bar, (x) => ops.add(x, rules, e.id, other, 1));
+    cell.append(" ", second);
+  }
   return cell;
 }
 

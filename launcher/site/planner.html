@@ -146,6 +146,7 @@
     <aside class="overview">
       <section class="panel">
         <h2 id="o-title">Overview</h2>
+        <p class="note" id="shared-offer" hidden style="margin:0 0 10px"></p>
         <div class="sum" id="summary"><p class="note">Loading...</p></div>
         <ul class="problems" id="problems"></ul>
         <div class="actions">
@@ -448,10 +449,10 @@ function renderSummary(result) {
 
 // ---- saving and sharing: the build lives in this browser (shared with the other pages) and in the address --------
 
-function save() {
-  history.replaceState(null, "", "#b=" + W.encode(B));
-  W.save(B);
-}
+// The build is kept in this browser only. The address holds a build only in a link someone shared, and it is
+// read once: an old tab or the Back button must never bring an older build back over newer picks.
+function save() { W.save(B); }
+function shareLink() { return location.href.split("#")[0] + "#b=" + W.encode(B); }
 
 // A shared or saved build, keeping only what still exists.
 function clean(b) {
@@ -463,9 +464,28 @@ function clean(b) {
   return b;
 }
 
+function isEmpty(b) {
+  return !b.race && !b.name && !b.enchants.length && !b.starters.some(Boolean) &&
+    !b.abilities.length && !b.talents.length && !b.luckyAbilities.length && !b.luckyTalents.length;
+}
+
 function restore() {
   const fromLink = location.hash.startsWith("#b=") ? clean(W.decode(location.hash.slice(3))) : null;
-  return fromLink || clean(W.load()) || W.blank();
+  const mine = clean(W.load()) || W.blank();
+  if (location.hash) history.replaceState(null, "", location.href.split("#")[0]);
+  if (!fromLink || W.encode(fromLink) === W.encode(mine)) return mine;
+  if (isEmpty(mine)) return fromLink;
+  // A shared build, and this browser already has one: ask before replacing it.
+  const offer = $("shared-offer");
+  offer.hidden = false;
+  offer.textContent = "";
+  const use = el("button", { type: "button" }, "Replace mine with it");
+  const keep = el("button", { type: "button" }, "Keep mine");
+  use.onclick = () => { B = fromLink; offer.hidden = true; render(); };
+  keep.onclick = () => { offer.hidden = true; };
+  offer.append(el("b", {}, "This link holds a shared build" + (fromLink.name ? `: ${fromLink.name}. ` : ". ")),
+    "You already have a build of your own here. ", use, " ", keep);
+  return mine;
 }
 
 // An example build: starter-card abilities first into the starting slots, then ability cards, then lucky rolls;
@@ -574,7 +594,7 @@ function setUp() {
                 test: (e, value) => e.quality === value },
               { label: "Status", options: [["", "Any status"], ["works", "Not known broken"]],
                 test: (e, value) => value !== "works" || e.status !== "broken" }],
-    items: () => D.enchants, choose: (e) => apply((b) => W.ops.toggleEnchant(b, D.rules, e.spell)) });
+    items: () => D.enchants, choose: (e) => apply((b) => W.ops.addEnchant(b, D.rules, e.spell)) });
   // The builds our bots aim for (builds.json).
   const examples = D.examples.filter((ex) => [...ex.core, ...ex.support].some((id) => D.byId.has(id)));
   if (examples.length) {
@@ -598,8 +618,8 @@ function setUp() {
   $("copy").onclick = async () => {
     save();
     $("copied").style.color = "";
-    try { await navigator.clipboard.writeText(location.href); $("copied").textContent = "Link copied."; }
-    catch (error) { $("copied").textContent = "Copy this page's address to share the build."; }
+    try { await navigator.clipboard.writeText(shareLink()); $("copied").textContent = "Link copied."; }
+    catch (error) { $("copied").textContent = "Copy this link to share the build: " + shareLink(); }
   };
   $("clear").onclick = () => { B = W.blank(); render(); };
 }
