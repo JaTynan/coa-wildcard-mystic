@@ -81,7 +81,9 @@ foreach ($anchor in @($include, $register, $loader)) {
 }
 $class = @'
 // Wildcard: the racials' effects and sounds (docs/race-kits.md, chosen in game by James on 20 November). A spell
-// visual kit plays on the unit for everyone nearby, and a sound beside it; 0 skips either.
+// visual kit plays on the unit for everyone nearby, and a sound beside it; 0 skips either. The sound is heard only by
+// the player it is for (29 Nov, James: the Night Elf and Gnome sounds were heard across the whole area; the core's
+// sound packet is not positional, so everyone in sight heard it at full volume).
 namespace WcmeFx
 {
     inline void Play(Unit* unit, uint32 kit, uint32 sound = 0)
@@ -91,7 +93,19 @@ namespace WcmeFx
         if (kit)
             unit->SendPlaySpellVisual(kit);
         if (sound)
-            unit->PlayDirectSound(sound);
+            if (Player* player = unit->ToPlayer())
+                unit->PlayDirectSound(sound, player);
+    }
+
+    // A visual kit shown to that player only, for a kit with a loud sound of its own.
+    inline void PlaySelf(Player* player, uint32 kit)
+    {
+        if (!player || !kit)
+            return;
+        WorldPacket data(SMSG_PLAY_SPELL_VISUAL, 8 + 4);
+        data << player->GetGUID();
+        data << uint32(kit);
+        player->SendDirectMessage(&data);
     }
 }
 

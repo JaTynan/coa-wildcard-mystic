@@ -95,7 +95,7 @@ public:
         player->WcmeOverclockTimer -= StepTime;
         SetSteps(player, player->WcmeOverclockSteps + 1);
         if (player->WcmeOverclockSteps >= MaxSteps)
-            WcmeFx::Play(player, 2432); // step 10: a spark nova
+            WcmeFx::PlaySelf(player, 2432); // step 10: a spark nova, shown to the Gnome only (its sound is loud)
         // Each step tops up 1% of every resource the player has.
         for (Powers power : {POWER_MANA, POWER_RAGE, POWER_ENERGY, POWER_RUNIC_POWER})
             if (uint32 const max = player->GetMaxPower(power))
