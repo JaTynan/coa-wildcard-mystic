@@ -27,7 +27,8 @@ wildcard-build-and-env); the full pre-merge check set is listed in the skill wil
 Runs from any folder. Exit code 0 = PASS, 1 = FAIL, 2 = could not run.
 
 Usage:
-  preflight.py [release]            release tag such as server-0.261119.114, or "latest" (the default)
+  preflight.py [release]            "running" (the default: the release in server-release.txt, which the server
+                                    runs), a release tag such as server-0.261119.114, or "latest" (CoA's newest)
     --repo DIR         this repository (default: found from this file's place in it)
     --patches DIR      use this copy of patches/ instead of <repo>/patches (for experiments)
     --stop-after NN    run the scripts up to and including NN-*.ps1, then stop (you cannot skip earlier ones:
@@ -391,7 +392,7 @@ def lint(workspace, repos):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], add_help=True,
                                      formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
-    parser.add_argument("release", nargs="?", default="latest")
+    parser.add_argument("release", nargs="?", default="running")
     parser.add_argument("--repo")
     parser.add_argument("--patches")
     parser.add_argument("--stop-after", metavar="NN")
