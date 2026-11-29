@@ -225,9 +225,9 @@ SPELLS = {
                 'Damage increased by $s1%. One stack per enemy in combat with you.',
                 6200, 5, [(MOD_DAMAGE_PERCENT_DONE, 2, ALL_SCHOOLS)]),  # achievement_bg_interruptx_flagcapture_attempts_1game
     BLOODRUSH_SPEED: ('Rush',
-                      'Each killing blow (and Blood Fury) adds a stack, up to 5, for 15 sec: 10% more movement speed on foot and 2% more '
+                      'Each killing blow (and Blood Fury) adds a stack, up to 5, for 15 sec (Blood Fury holds the timer while it lasts): 10% more movement speed on foot and 2% more '
                       'haste per stack, and 1% more damage taken. Each kill starts the 15 sec again.',
-                      'Movement speed increased by $s1% and haste by $s2%. Damage taken increased by 2% per stack. '
+                      'Movement speed increased by $s1% and haste by $s2%. Damage taken increased by 1% per stack. '
                       'Another killing blow adds a stack and starts the 15 sec again.',
                       516, 5, [(MOD_SPEED_ALWAYS, 10, 0), (HASTE_ALL, 2, 0)], {131: VISUAL_DEATH_WISH}),  # Ability_Rogue_Sprint
     BLOODRUSH_RECKLESS: ('Rush', 'Damage taken increased by 1% per stack of Rush.', '', 516, 5,
@@ -307,8 +307,9 @@ SPELLS = {
     BOOK_BLOODRUSH: ('Bloodrush',
                      'Relentless but reckless. For each enemy in combat with you, +2% damage, up to 5 enemies, gone '
                      'when combat ends. Each killing blow adds a stack of Rush, up to 5, for 15 sec (each kill starts '
-                     'the 15 sec again): per stack, 10% more movement speed on foot and 2% more haste, but you take 2% '
-                     'more damage. Blood Fury adds a stack too, and keeps Bloodrush going while it lasts.',
+                     'the 15 sec again): per stack, 10% more movement speed on foot and 2% more haste, but you take 1% '
+                     'more damage. Blood Fury adds a stack too, and while it lasts Bloodrush stays on (at least one '
+                     'stack) and Rush doesn\'t run down.',
                      '', 6200, 0, [(DUMMY, 0, 0)], {4: BOOK_PASSIVE}),
     BOOK_AMBUSH: ('Ambush',
                   'Entering stealth (Shadowmeld or a class stealth) readies your next ability: it costs 10% less and '

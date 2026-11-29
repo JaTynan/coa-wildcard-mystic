@@ -4,8 +4,8 @@
 # and +2% haste, and 1% more damage taken (2% until 30 November). The buffs are our spells 9990002 (stacks = enemies), 9990003 (Rush, stacks =
 # kills) and hidden 9990056 (Rush's damage taken, kept at Rush's stacks). Blood Fury also adds a stack of Rush and starts
 # its 15 sec again (James, 20 November), and while Blood Fury lasts Bloodrush stays on out of combat, at the most enemies
-# it counted and at least one (James, 30 November: "so it can be used to keep moving between long pulls as well as just
-# for burst"): sql/enchants/150-custom-spells.sql and the client patch
+# it counted and at least one, and Rush doesn't run down: its 15 sec start when Blood Fury ends (James, 30 November:
+# "so it can be used to keep moving between long pulls as well as just for burst"): sql/enchants/150-custom-spells.sql and the client patch
 # (client-patch/custom_spells.py). Run by the build from the workspace root, after 40-battlegrounds.ps1, whose script
 # loader this registers in. Throws if an anchor is gone. Listed in CHANGES.md. Racials.Bloodrush = 0 turns it off.
 $ErrorActionPreference = 'Stop'
@@ -119,6 +119,13 @@ public:
         {
             player->WcmeBloodFurySpell = spell->GetSpellInfo()->Id;
             Kill(player);
+            // Rush doesn't run down while Blood Fury lasts: its 15 sec start when Blood Fury ends.
+            if (Aura* rush = player->GetAura(Rush))
+            {
+                int32 const hold = RushTime + std::max(0, spell->GetSpellInfo()->GetDuration());
+                rush->SetMaxDuration(hold);
+                rush->SetDuration(hold);
+            }
         }
     }
 
@@ -148,8 +155,10 @@ private:
             WcmeFx::Play(killer, 4010); // Death Wish's red flash; the Rush buff then wears its looping red hands
         else if (had < MaxRush && aura->GetStackAmount() >= MaxRush)
             WcmeFx::Play(killer, 9990102, 306097); // full Rush: Bloodlust's head burst (silent copy), the modern war shout
-        aura->SetMaxDuration(RushTime);
-        aura->SetDuration(RushTime);
+        // A fresh 15 sec, but never shorter than what is left (Blood Fury's hold).
+        int32 const left = std::max(RushTime, aura->GetDuration());
+        aura->SetMaxDuration(std::max(left, aura->GetMaxDuration()));
+        aura->SetDuration(left);
         FollowRush(killer);
     }
 
