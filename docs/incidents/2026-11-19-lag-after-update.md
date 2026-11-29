@@ -28,7 +28,9 @@ Only while bots are online: mornings with nobody on run at 4 to 8 ms.
 | 26 Nov (E3) | CoA Live off | freezes fall | no: the 10 and 20 s CPU beats went, freezes stayed (18%) |
 | 28 Nov (E5) | CoA World systems off | freezes fall | no: 17%, average 54 ms |
 | 29 Nov | Performance monitor on | table of slow bot work | LOST: written at 1:12 pm, then emptied when the server restarted. Patch night now keeps a copy (#320). To be run again after the baseline result |
-| 29 Nov evening (brought forward a day: James ran patch night at 1:11 pm, all 31 settings confirmed applied) | Baseline: economy, souls, CoA World, CoA Live and bot chat off; stock 4,000; rebuilds and refreshes capped at 1 per tick (#314, #315) | cap: fewer 2 s+ freezes. Features off: average back towards 33 to 40 ms | read out Monday 7 am |
+| 29 Nov evening (brought forward a day: James ran patch night at 1:11 pm, all 31 settings confirmed applied) | Baseline: economy, souls, CoA World, CoA Live and bot chat off; stock 4,000; rebuilds and refreshes capped at 1 per tick (#314, #315) | cap: fewer 2 s+ freezes. Features off: average back towards 33 to 40 ms | **yes**: 2 s+ freezes on 1.3% of player-online minutes (was 17%), median per-minute worst 38 ms (was 1,405), average 20 ms (was 54) |
+| 30 Nov evening | Same settings; build82 installed that morning (the showcase talents and new cards C++) | like 29 Nov if build82 adds no cost | read out Tuesday 7 am |
+| 1 Dec evening (PR to merge) | Bot economy back on; everything else still off, cap at 1 | economy the cause: 2 s+ freezes above 5% | |
 
 ## First read of the baseline (29 Nov, 1:26 to 2:18 pm, one player, 53 minutes)
 
@@ -48,6 +50,22 @@ Only while bots are online: mornings with nobody on run at 4 to 8 ms.
 - Still unexplained: a 0.2 to 0.4 s tick in about a third of minutes after login, and three ticks of 0.5 to 0.75 s.
 
 A short afternoon sample with one player. The evening session of 29 Nov is the real test.
+
+## Baseline evening (29 Nov, 16:00 to 03:00, one player, 452 player-online minutes)
+
+| | 2 s+ freeze minutes | 1 s+ minutes | Median worst per minute | Average tick | Worst |
+|---|---|---|---|---|---|
+| 29 Nov evening (baseline) | 1.3% (6) | 2.9% | 38 ms | 20 ms | 2.8 s |
+| 28 Nov evening (E5) | 17% | 80% | 1,405 ms | 54 ms | 5.2 s |
+
+- The baseline fixed the freezes and the average (20 ms is below the 33 ms of the 1,250-bot days). The cause is among
+  what it turned off or capped: the bot economy, bot souls, CoA World, CoA Live, bot chat, the smaller stock, or
+  the rebuild cap. They come back one at a time, the economy first.
+- From 20:00 the median worst per minute rose from about 27 ms to about 220 ms and stayed there, and all six 2 s
+  freezes are after 20:00. Something changed then (a zone move, a dungeon, more bots near the player); still a
+  tenth of E5's level. Not yet explained.
+- The monitor night did not happen: the by-hand patch night at 1:11 pm on 29 Nov brought the baseline forward and
+  turned the monitor off. Its morning table (no player) was emptied by the restart; patch night keeps a copy now.
 
 ## Suspects, most likely first (none proven)
 
