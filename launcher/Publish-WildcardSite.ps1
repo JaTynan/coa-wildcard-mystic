@@ -90,6 +90,21 @@ Copy-Item (Join-Path $PSScriptRoot 'WildcardLauncher.ps1') $Site -Force
 Copy-Item (Join-Path $PSScriptRoot 'WildcardLauncher.py') $Site -Force
 # The whole site folder: the pages, their shared site.js and style.css, and images.
 Copy-Item (Join-Path $PSScriptRoot 'site\*') $Site -Recurse -Force
+# Cloudflare keeps .js and .css files for four hours but never the pages, so after an update a new page ran with the
+# old site.js and style.css (29 Nov: the Mystic Enchants page stuck on "Loading..."). Each page now asks for them by
+# a name that changes with their content (site.js?v=<hash>), so a new page always gets the files it was written for.
+$versions = @{}
+foreach ($asset in 'site.js', 'style.css') {
+    $versions[$asset] = (Get-FileHash (Join-Path $Site $asset) -Algorithm MD5).Hash.Substring(0, 10).ToLower()
+}
+$stampAsset = [System.Text.RegularExpressions.MatchEvaluator] {
+    param($m) '{0}="{1}?v={2}"' -f $m.Groups[1].Value, $m.Groups[2].Value, $versions[$m.Groups[2].Value]
+}
+foreach ($page in Get-ChildItem $Site -Filter *.html) {
+    $html = [IO.File]::ReadAllText($page.FullName)
+    $stamped = [regex]::Replace($html, '(href|src)="(site\.js|style\.css)(?:\?v=[0-9a-f]+)?"', $stampAsset)
+    if ($stamped -ne $html) { [IO.File]::WriteAllText($page.FullName, $stamped, (New-Object System.Text.UTF8Encoding($false))) }
+}
 
 # ---------------------------------------------------------------- tooltips and icons (a failure keeps the last ones)
 $python = Join-Path $Server 'Runtime\python\python.exe'
