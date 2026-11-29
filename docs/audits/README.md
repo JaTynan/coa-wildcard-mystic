@@ -38,7 +38,7 @@ description's clauses all have an effect behind them, whether a passive talent r
 version of an ability as well as the original, original abilities the core handles by family and not by id, and
 anything that only shows in a fight. The audit showed how much that matters (below).
 
-## Stage 2: the audit (1,061 of 2,874 done on 29 Nov)
+## Stage 2: the audit (1,611 of 2,874 done on 30 Nov)
 
 The `ability-auditor` agent takes batches of 25, eight checks each, and writes one verdict per entry, with the
 deciding evidence, the fix recipe, the in-game test and anything for James in the ledger's last columns.
@@ -51,6 +51,21 @@ deciding evidence, the fix recipe, the in-game test and anything for James in th
 
 The sample found faults in 54% of the custom entries the scan had cleared and 24% of the original ones, so the
 sample was not enough: the remaining 1,813 are being audited in full (73 batches).
+
+Running total on 30 Nov, all groups (batches 001 to 066):
+
+| Kind | Audited | Complete (untested) | Partial | Broken | Doubled | Cannot tell |
+|---|---|---|---|---|---|---|
+| Original Wrath | 384 | 295 | 67 | 15 | 2 | 5 |
+| Custom (CoA) | 1,227 | 525 | 475 | 217 | 3 | 7 |
+| All | 1,611 | 820 | 542 | 232 | 5 | 12 |
+
+Faults that keep coming back: "next X" buffs with no charge or consume rule, so they last their full duration; proc
+auras with flags and no `spell_proc` row (fire on every hit) or no flags at all (never fire); custom abilities whose
+description gives an attack power or spell power term with no coefficient row; rules and scripts bound only to the
+stock id (Riposte's aura state, Killing Spree) so the CoA copy misses out; and refresh effects (effect 173 with no
+second value) that set a damage-over-time effect to 1 sec instead of extending it (Perforation). The enchant tracker's
+"working (audit)" is wrong for many of the same spells.
 
 Nothing here is verified: every verdict is read from data and code, and "complete (untested)" still needs its
 in-game test.
