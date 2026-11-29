@@ -10,7 +10,7 @@
   main { max-width: 860px; }
   .day { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 18px 0; border-top: 1px solid var(--line); }
   .day:first-child { border-top: 0; padding-top: 0; }
-  .day h2 { font-size: 15px; color: var(--gold); margin: 2px 0 0; position: sticky; top: 76px; align-self: start; }
+  .day h2 { font-size: 15px; color: var(--gold); margin: 2px 0 0; position: sticky; top: calc(var(--header-h, 61px) + 15px); align-self: start; }
   .day ul { margin: 0; }
   .day li { margin: 0 0 6px; }
   @media (max-width: 620px) { .day { grid-template-columns: 1fr; gap: 6px; } .day h2 { position: static; } }

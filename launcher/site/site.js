@@ -41,8 +41,13 @@ const Wildcard = (() => {
         el("a", { class: "brand", href: "./" }, el("span", { class: "mark", "aria-hidden": "true" }, "W"), "Wildcard"),
         nav, pill));
     document.body.prepend(header);
-    const current = nav.querySelector("[aria-current]");
-    if (current) current.scrollIntoView({ block: "nearest", inline: "center" });
+    // The header's height changes with the window (its links wrap), so the things that stick below it, and the
+    // place a section link lands, follow --header-h. 0 where the header does not stick (a phone).
+    const measure = () => document.documentElement.style.setProperty("--header-h",
+      (getComputedStyle(header).position === "sticky" ? Math.ceil(header.getBoundingClientRect().height) : 0) + "px");
+    measure();
+    window.addEventListener("resize", measure);
+    if (window.ResizeObserver) new ResizeObserver(measure).observe(header);
     document.body.append(el("footer", { class: "site-footer" },
       el("div", { class: "inner" },
         el("span", {}, "Wildcard: James's World of Warcraft server."),
