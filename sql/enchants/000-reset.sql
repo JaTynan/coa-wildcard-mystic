@@ -5,6 +5,8 @@ CREATE TABLE IF NOT EXISTS `wcme_backup_spell_linked_spell` AS SELECT * FROM `sp
 CREATE TABLE IF NOT EXISTS `wcme_backup_spell_proc` AS SELECT * FROM `spell_proc`;
 CREATE TABLE IF NOT EXISTS `wcme_owned` (`tbl` VARCHAR(32) NOT NULL, `id` INT NOT NULL, PRIMARY KEY (`tbl`, `id`));
 DELETE FROM `spell_linked_spell` WHERE `comment` LIKE 'WCME:%';
+-- Cast conditions of ours (file 187 onward).
+DELETE FROM `conditions` WHERE `Comment` LIKE 'WCME:%';
 DELETE `s` FROM `spell_dbc` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_dbc' AND `o`.`id` = `s`.`ID`;
 DELETE `p` FROM `spell_proc` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_proc' AND `o`.`id` = `p`.`SpellId`;
 -- Tables read by the patched world server (from the build with the teach/override change); this repo owns
