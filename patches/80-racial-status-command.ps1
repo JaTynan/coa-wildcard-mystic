@@ -15,7 +15,7 @@ $loader = "void AddSC_AscensionAdventurerCache()`n{`n"
 foreach ($anchor in @($include, $register, $loader)) {
     if (-not $text.Contains($anchor)) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no: $($anchor.Split("`n")[0])" }
 }
-foreach ($needed in @('WcmePlainsrunningBonus', 'WcmeMomentumTier', 'WcmeOverclockSteps', 'WcmeRadiantStacks', 'WcmeAmbushCooldown')) {
+foreach ($needed in @('WcmePlainsrunningBonus', 'WcmeMomentumTier', 'WcmeOverclockSteps', 'WcmeRadiantStacks', 'WcmeAmbushStackTimer')) {
     if (-not $text.Contains($needed)) { throw "A racial patch did not run before this one: no $needed in AscensionAdventurerCache.cpp" }
 }
 $class = @'
@@ -119,13 +119,14 @@ private:
             }
             case RACE_NIGHTELF:
             {
-                if (player->HasAura(9990004))
-                    Say(handler, "Ambush: ready. Your next ability costs 10% less and deals or heals 50% more.");
+                if (Aura const* ready = player->GetAura(9990004))
+                {
+                    uint32 const stacks = ready->GetStackAmount();
+                    Say(handler, "Ambush: " + std::to_string(stacks) + " of 20 stacks. Your next ability costs " +
+                        std::to_string(stacks) + "% less and deals or heals " + std::to_string(stacks * 5) + "% more.");
+                }
                 else
-                    Say(handler, "Ambush: not ready. Enter stealth to ready it.");
-                if (player->WcmeAmbushCooldown)
-                    Say(handler, "Entering stealth again readies it in " + Time((player->WcmeAmbushCooldown + 999) / 1000) +
-                        ".");
+                    Say(handler, "Ambush: no stacks. Stealth builds a stack every 0.8 sec; Shadowmeld gives 10 at once.");
                 break;
             }
             case RACE_TROLL:
