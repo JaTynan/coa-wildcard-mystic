@@ -38,7 +38,7 @@ description's clauses all have an effect behind them, whether a passive talent r
 version of an ability as well as the original, original abilities the core handles by family and not by id, and
 anything that only shows in a fight. The audit showed how much that matters (below).
 
-## Stage 2: the audit (1,911 of 2,874 done on 30 Nov)
+## Stage 2: the audit (2,111 of 2,874 done on 30 Nov)
 
 The `ability-auditor` agent takes batches of 25, eight checks each, and writes one verdict per entry, with the
 deciding evidence, the fix recipe, the in-game test and anything for James in the ledger's last columns.
@@ -52,13 +52,13 @@ deciding evidence, the fix recipe, the in-game test and anything for James in th
 The sample found faults in 54% of the custom entries the scan had cleared and 24% of the original ones, so the
 sample was not enough: the remaining 1,813 are being audited in full (73 batches).
 
-Running total on 30 Nov, all groups (batches 001 to 078):
+Running total on 30 Nov, all groups (batches 001 to 086, and a re-check of empty class masks):
 
 | Kind | Audited | Complete (untested) | Partial | Broken | Doubled | Cannot tell |
 |---|---|---|---|---|---|---|
-| Original Wrath | 384 | 295 | 67 | 15 | 2 | 5 |
-| Custom (CoA) | 1,527 | 616 | 628 | 272 | 3 | 8 |
-| All | 1,911 | 911 | 695 | 287 | 5 | 13 |
+| Original Wrath | 447 | 343 | 77 | 19 | 2 | 6 |
+| Custom (CoA) | 1,664 | 668 | 684 | 300 | 3 | 9 |
+| All | 2,111 | 1011 | 761 | 319 | 5 | 15 |
 
 Faults that keep coming back: "next X" buffs with no charge or consume rule, so they last their full duration; proc
 auras with flags and no `spell_proc` row (fire on every hit) or no flags at all (never fire); custom abilities whose
@@ -66,6 +66,12 @@ description gives an attack power or spell power term with no coefficient row; r
 stock id (Riposte's parry state, Killing Spree, "must be behind", the healing-reduction group, the cooldown-shortening effect) so the CoA copy misses out; and refresh effects (effect 173 with no
 second value) that set a damage-over-time effect to 1 sec instead of extending it (Perforation). The enchant tracker's
 "working (audit)" is wrong for many of the same spells.
+
+An empty class mask on a modifier (with no SpellAffect.dbc row) does not mean "applies to nothing": in this core it
+applies to every spell of that class (`SpellInfo.cpp`, `IsAffected`). 18 entries in the pool have one, among them the
+"Reach" talents (Holy, Shadow, Grim, Elemental, Nature's, Destructive and Medivh's Reach, Flame Throwing), which add
+2/4/6 to the first value of every spell of the class where extra range was meant, and Tidal Force, which drops every
+shaman direct heal and damage to zero for its 20 sec.
 
 Nothing here is verified: every verdict is read from data and code, and "complete (untested)" still needs its
 in-game test.
