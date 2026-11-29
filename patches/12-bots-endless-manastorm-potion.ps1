@@ -1,12 +1,14 @@
-# Bots never used their Endless Manastorm Potion (James, 30 November: "Bots are not using their Endless Manastorm
-# Potions, that should keep them topped off for resources"). The potion is a learned spell (254440: 25% of maximum
-# health and 20% of mana, with the core's charges), not an item, and SQUID's potion actions only look for items: with
-# no potion in its bags a bot's "mana potion" and "healing potion" were never even possible. Now both actions cast the
-# spell first when the bot knows it, it is off cooldown and the bot is in an instance (Manastorm floors are instances;
-# the core still refuses it anywhere else or with no charge left, and the bot then falls back to its potion items).
-# The bot uses it when it already would drink a potion: mana at medium in combat, or health critical with no
-# healthstone. Run by the build from the workspace root, after the modules are checked out. Throws if an anchor is
-# gone. Listed in CHANGES.md.
+# Bots never drank their Manastorm potion (James, 30 November: "Bots are not using their Endless Manastorm Potions,
+# that should keep them topped off for resources"). The core puts item 254041 in every party member's bags when a
+# Manastorm run starts, bots included (AscensionManastorm.cpp, GiveStarterItems), and takes it away when the run ends.
+# Its spell, 254440, restores a percentage of maximum health and of mana ("heal percent" and "energize percent"
+# effects). SQUID's potion search (FindPotionVisitor) only accepts the plain heal and energize effects, so a bot's
+# "healing potion" and "mana potion" actions never found it. Now, when that search finds nothing, both look for item
+# 254041 by its id. The bot drinks it when it already would drink a potion (mana at medium in combat, or health
+# critical with no healthstone), through the normal item use, so the core's own Manastorm, charge and cooldown checks
+# apply as for a player. The search itself is left alone: it also decides which potions bots are stocked with.
+# Run by the build from the workspace root, after the modules are checked out. Throws if the anchor is gone.
+# Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
@@ -15,42 +17,22 @@ function Edit-Core($file, $anchor, $replacement, $what) {
     Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
 }
 
-Write-Host "Patch: bots drink their Endless Manastorm Potion"
-$h = 'core/modules/mod-playerbots/src/Ai/Base/Actions/UseItemAction.h'
-$cpp = 'core/modules/mod-playerbots/src/Ai/Base/Actions/UseItemAction.cpp'
+Write-Host "Patch: bots drink the Manastorm potion"
+$anchor = @'
+    if (text == "healing potion")
+    {
+        FindPotionVisitor visitor(bot, SPELL_EFFECT_HEAL);
+        IterateItems(&visitor, ITERATE_ITEMS_IN_BAGS);
+        found.insert(visitor.GetResult().begin(), visitor.GetResult().end());
+    }
 
-foreach ($name in @('Healing', 'Mana')) {
-    $label = $name.ToLower()
-    $ctor = "    Use${name}Potion(PlayerbotAI* botAI) : UseItemAction(botAI, `"$label potion`") {}`n`n    bool isUseful() override;`n"
-    Edit-Core $h $ctor ($ctor + "    bool isPossible() override;   // Wildcard (patch 12)`n    bool Execute(Event event) override;`n") "the Use${name}Potion class"
-}
-
-Edit-Core $cpp "#include `"UseItemAction.h`"`n" "#include `"UseItemAction.h`"`n#include `"Map.h`"`n" 'the UseItemAction.h include'
-
-$anchor = "bool UseHealingPotion::isUseful() { return AI_VALUE2(bool, `"combat`", `"self target`"); }`n"
-$code = @'
-
-// Wildcard (patch 12): the Endless Manastorm Potion is a learned spell with charges, not an item. Ready means worth
-// trying: known, off cooldown, in an instance (the core refuses it outside Manastorm or with no charge left).
-static constexpr uint32 WcmeEndlessPotion = 254440;
-
-static bool WcmeEndlessPotionReady(Player* bot)
-{
-    Map const* map = bot->FindMap();
-    return map && map->IsDungeon() && bot->HasSpell(WcmeEndlessPotion) && !bot->HasSpellCooldown(WcmeEndlessPotion);
-}
-
-static bool WcmeDrinkEndlessPotion(Player* bot)
-{
-    return WcmeEndlessPotionReady(bot) && bot->CastSpell(bot, WcmeEndlessPotion, false) == SPELL_CAST_OK;
-}
-
-bool UseHealingPotion::isPossible() { return UseItemAction::isPossible() || WcmeEndlessPotionReady(bot); }
-
-bool UseHealingPotion::Execute(Event event) { return WcmeDrinkEndlessPotion(bot) || UseItemAction::Execute(event); }
-
-bool UseManaPotion::isPossible() { return UseItemAction::isPossible() || WcmeEndlessPotionReady(bot); }
-
-bool UseManaPotion::Execute(Event event) { return WcmeDrinkEndlessPotion(bot) || UseItemAction::Execute(event); }
 '@
-Edit-Core $cpp $anchor ($anchor + $code) 'UseHealingPotion::isUseful'
+$replacement = $anchor + @'
+    // Wildcard (patch 12): the Manastorm potion (item 254041, only in bags during a run) restores a percentage of
+    // health and mana, which the potion search above doesn't recognise.
+    if ((text == "healing potion" || text == "mana potion") && found.empty())
+        if (Item* potion = bot->GetItemByEntry(254041))
+            found.insert(potion);
+
+'@
+Edit-Core 'core/modules/mod-playerbots/src/Ai/Base/Actions/InventoryAction.cpp' $anchor $replacement 'the healing potion lookup in InventoryAction::parseItems'
