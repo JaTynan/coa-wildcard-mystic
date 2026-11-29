@@ -15,7 +15,7 @@ change management himself. This page is the fix. It applies to every session tha
 James should never have to ask "what changed?", "what next?", "is that really finished?" or "was that tested?".
 If he does, a rule below was broken: say which, and fix the gap.
 
-## Five standing rules
+## Six standing rules
 
 1. **Nothing is "done" or "working" until the verifier says what it is.** Before any hand-off, `work-verifier`
    checks the claim. Reports use its status words only: verified, checked, live untested, unverified, incomplete,
@@ -29,7 +29,10 @@ If he does, a rule below was broken: say which, and fix the gap.
    after every test night with the result and the next step.
 4. **Abilities are audited whole.** `ability-auditor` checks every effect, rank, version and binding before an
    ability, talent or enchant is listed as anything better than unverified. In-game tests decide "verified".
-5. **Change control runs itself.** Every pull request carries the risk block from `change-risk-analyst`.
+5. **Balance changes get an independent review.** Before any change to an ability's or talent's numbers is
+   merged, `balance-reviewer` assesses it on its own, inside a build and across the server, and its report goes
+   in `docs/balance/`. It advises; the design decision is James's, and his rulings go in the rulebook.
+6. **Change control runs itself.** Every pull request carries the risk block from `change-risk-analyst`.
    LOW and MEDIUM changes arrive ready to merge with their evidence; James's attention is asked for on HIGH
    changes and hard stops, with the decision needed stated in one sentence.
 

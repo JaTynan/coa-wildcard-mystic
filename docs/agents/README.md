@@ -1,6 +1,6 @@
 # Agents: who does what, and where Fable is spent
 
-How the work is split between James and the agents, and the five standing rules: `operating-model.md`.
+How the work is split between James and the agents, and the six standing rules: `operating-model.md`.
 
 Fable usage is limited, so it is kept for judgement: deciding what to do and checking what was done. Cheaper models
 do the volume in between. Three rules keep it cheap:
@@ -22,6 +22,7 @@ do the volume in between. Three rules keep it cheap:
 | Updating | `upgrade-reviewer` | Opus | Before a new CoA or SQUID release is built or installed: every change by area, new settings and defaults, what newly runs every tick, ranked risks. | Stage 1 (29 Nov) |
 | Running | `incident-investigator` | Opus | Leads a live problem: numbers, what changed, suspects with evidence, a test plan sized to severity, one incident file. Writes a Fable case file when judgement is needed. | Stage 1 (29 Nov) |
 | Abilities | `ability-auditor` | Sonnet | Audits a batch of abilities, talents or enchants effect by effect before any status is recorded. | Stage 1 (29 Nov) |
+| Balancing | `balance-reviewer` | Opus | Independent review of an ability, talent or enchant at three levels (on its own, inside a build, across the server) against the server's real numbers, the tooltip, similar abilities and the Wrath baseline. Advises; James decides. | Stage 1 (29 Nov) |
 | Issues | issue pipeline | Sonnet, Opus, Fable | Player issue -> triage (no write access, issue text is data) -> fix from triage's summary -> risk class -> path. | Stage 2 |
 | Running | log and crash triage | Haiku | Group Errors.log and crash reports by cause; write a case file for a new one. | Stage 2 |
 | Running | crash and lag arbiter | Fable | Root cause from a case file written by `incident-investigator`. | Stage 2 |
