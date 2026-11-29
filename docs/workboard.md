@@ -5,7 +5,7 @@ is waiting on James. Order is priority order. Last updated 29 Nov 2026.
 
 | # | Stream | State | Next step (lead session) | Waiting on James |
 |---|---|---|---|---|
-| 1 | Lag since the 19 Nov update | Baseline night runs 30 Nov with the refresh cap (#314, #315). Incident file: `docs/incidents/2026-11-19-lag-after-update.md` | Mon 7 am: read the monitor table. Tue 7 am: baseline result against both predictions, next night's change proposed as a ready PR | Merge the nightly PR |
+| 1 | Lag since the 19 Nov update | Baseline with the refresh cap went live 29 Nov 1:15 pm (patch night run by hand; settings confirmed in the log). The monitor table was lost at the restart (#320 fixes that). Incident file: `docs/incidents/2026-11-19-lag-after-update.md` | Mon 7 am: baseline result against both predictions, next night's change proposed as a ready PR | Play as normal tonight; merge the nightly PR |
 | 2 | Agents and standing rules | PR #316 open, not yet run | After merge: first runs of `work-verifier` and `ability-auditor`, fix what they show in the agents themselves | Merge #316 |
 | 3 | Builds target the running release | PR #313 open | Pre-flight against the running release once merged | Merge #313 after the baseline result |
 | 4 | Ability and talent review | Earlier passes recorded statuses without a full check | `ability-auditor` over the example builds' core abilities first, then class by class; tracker statuses corrected to the verifier's words | In-game tests when a batch is ready |

@@ -18,6 +18,9 @@ The result is the client's own data and is not published: copy it into the clien
 import os
 import sys
 
+# The server's Python does not put a script's own folder on its search path (the first automatic rebuild, 29 Nov,
+# failed with "No module named 'dbc'"), so add it, as rebuild_client_patch.py does.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dbc import Dbc, write_dbc
 from mpqwrite import write_mpq
 import custom_spells

@@ -184,7 +184,14 @@ function DumpBotPerformance {
         if ($result.Code -or $result.Text.Trim()) { Log "The bot performance table was not confirmed: $($result.Text.Trim())" 'WARN'; return }
         Start-Sleep -Seconds 5
         $written = (Test-Path $perfLog) -and (Get-Item $perfLog).Length -gt $before -and (Select-String -Path $perfLog -Pattern 'TOTAL BOT' -SimpleMatch -Quiet)
-        if ($written) { Log "Bot performance table written to $perfLog." }
+        if ($written) {
+            # The world server empties Playerbots.log when it starts again (the table of 29 Nov was lost that way),
+            # so keep a copy beside the performance counters before the stop.
+            $kept = Join-Path $core ("Logs\perf\bot-performance-{0}.log" -f (Get-Date -Format 'yyyy-MM-dd_HHmm'))
+            New-Item -ItemType Directory -Force -Path (Split-Path $kept) | Out-Null
+            Copy-Item $perfLog $kept -Force
+            Log "Bot performance table written to $perfLog and kept as $kept."
+        }
         else { Log "Asked for the bot performance table, but $perfLog shows no new table." 'WARN' }
     } catch { Log "Could not ask for the bot performance table: $_" 'WARN' }
 }

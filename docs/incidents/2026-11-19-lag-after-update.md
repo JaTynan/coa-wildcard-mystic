@@ -1,6 +1,6 @@
 # Incident: lag and freezes since the 19 Nov update
 
-Status: OPEN. Last updated 29 Nov 2026. Owner: the lead session. Full review of the update:
+Status: OPEN. Last updated 29 Nov 2026, 1:30 pm. Owner: the lead session. Full review of the update:
 the report "CoA bots 2.9.4 to 3.0: what changed and the lag suspects" (James has it); commit list sent with it.
 
 ## The problem in numbers
@@ -27,8 +27,8 @@ Only while bots are online: mornings with nobody on run at 4 to 8 ms.
 | 25 Nov (E1) | Bot manager pass every 30 s | fewer long ticks | no: freezes 26% |
 | 26 Nov (E3) | CoA Live off | freezes fall | no: the 10 and 20 s CPU beats went, freezes stayed (18%) |
 | 28 Nov (E5) | CoA World systems off | freezes fall | no: 17%, average 54 ms |
-| 29 Nov | Performance monitor on | table of slow bot work | read out Monday 7 am |
-| 30 Nov | Baseline: economy, souls, CoA World, CoA Live and bot chat off; stock 4,000; rebuilds and refreshes capped at 1 per tick (#314, #315) | cap: fewer 2 s+ freezes. Features off: average back towards 33 to 40 ms | read out Tuesday 7 am |
+| 29 Nov | Performance monitor on | table of slow bot work | LOST: written at 1:12 pm, then emptied when the server restarted. Patch night now keeps a copy (#320). To be run again after the baseline result |
+| 29 Nov evening (brought forward a day: James ran patch night at 1:11 pm, all 31 settings confirmed applied) | Baseline: economy, souls, CoA World, CoA Live and bot chat off; stock 4,000; rebuilds and refreshes capped at 1 per tick (#314, #315) | cap: fewer 2 s+ freezes. Features off: average back towards 33 to 40 ms | read out Monday 7 am |
 
 ## Suspects, most likely first (none proven)
 
