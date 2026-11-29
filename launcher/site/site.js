@@ -342,16 +342,22 @@ const Wildcard = (() => {
   }
 
   function saveBuild(b) {
+    // A remembered pet family goes when the taming ability does.
+    if (rulesNow && (b.family || b.familyName) && !abilityIds(b).some((a) => flagsOf(rulesNow, a) & TAME)) {
+      b.family = 0;
+      b.familyName = "";
+    }
     try { localStorage.setItem(BUILD_KEY, encodeBuild(b)); } catch (error) { /* private browsing */ }
     for (const listener of buildListeners) listener(b);
   }
 
+  let rulesNow = null;  // the rules once they have loaded, for the checks that cannot wait
   function buildRules() {
     if (!rulesPromise) {
       rulesPromise = fetch("build-rules.json", { cache: "no-store" }).then((r) => {
         if (!r.ok) throw new Error(r.status);
         return r.json();
-      });
+      }).then((rules) => { rulesNow = rules; return rules; });
       rulesPromise.catch(() => { rulesPromise = null; });
     }
     return rulesPromise;
@@ -394,11 +400,18 @@ const Wildcard = (() => {
 
   // Changing the build: each returns "" when done, or the reason it was refused, in plain words.
   const buildOps = {
+    // Add, or take out when every allowed copy is already in (the Add button on the enchants page).
     toggleEnchant(b, rules, spell) {
       const index = b.enchants.lastIndexOf(spell);
       const info = (rules.enchants || {})[spell] || [0, 1, 0];
+      if (index >= 0 && b.enchants.filter((s) => s === spell).length >= info[1]) { b.enchants.splice(index, 1); return ""; }
+      return buildOps.addEnchant(b, rules, spell);
+    },
+    // Add only: never takes one out.
+    addEnchant(b, rules, spell) {
+      const info = (rules.enchants || {})[spell] || [0, 1, 0];
       const copies = b.enchants.filter((s) => s === spell).length;
-      if (index >= 0 && copies >= info[1]) { b.enchants.splice(index, 1); return ""; }
+      if (copies >= info[1]) return info[1] > 1 ? `You already have all ${info[1]} copies of it.` : "It is already in your build.";
       const c = buildCounts(b, rules);
       const caps = rules.caps || { Slots: 17, Legendary: 1, Epic: 3, RareWorldforged: 3 };
       const quality = QUALITY_NAMES[info[0]];
@@ -461,24 +474,30 @@ const Wildcard = (() => {
     let timer = null;
     async function draw(b) {
       let rules;
-      try { rules = await buildRules(); } catch (error) { bar.hidden = true; return; }
+      try { rules = await buildRules(); } catch (error) {
+        bar.textContent = "";
+        bar.append(el("div", { class: "build-head" }, el("b", {}, "Your build"),
+          el("span", { class: "build-label" }, "The build tools are unavailable right now. Try again in a minute.")));
+        return;
+      }
       const c = buildCounts(b, rules);
       const caps = rules.caps;
       const tameName = c.tame ? (rules.tameNames || {})[c.tame] || "chosen" : "";
       const lucky = c.luckyAbilities + c.luckyTalents;
+      const left = (have, most) => `${have} of ${most}` + (have < most ? ` · ${most - have} left` : " · full");
       const parts = {
         race: ["Race", b.race || "none yet", !!b.race],
         pet: ["Pet", c.tame ? (b.familyName ? `${b.familyName} (${tameName})` : tameName) : "none (optional)", !!c.tame],
-        starting: ["Starting abilities", `${c.starters} of ${SLOTS.starting}`, c.starters === SLOTS.starting],
-        abilityCards: ["Ability cards", `${c.abilityCards} of ${SLOTS.abilityCards}`, c.abilityCards === SLOTS.abilityCards],
-        talentCards: ["Talent cards", `${c.talentCards} of ${SLOTS.talentCards}`, c.talentCards === SLOTS.talentCards],
+        starting: ["Starting abilities", left(c.starters, SLOTS.starting), c.starters === SLOTS.starting],
+        abilityCards: ["Ability cards", left(c.abilityCards, SLOTS.abilityCards), c.abilityCards === SLOTS.abilityCards],
+        talentCards: ["Talent cards", left(c.talentCards, SLOTS.talentCards), c.talentCards === SLOTS.talentCards],
         lucky: ["Lucky rolls", lucky ? `${c.luckyAbilities} abilit${c.luckyAbilities === 1 ? "y" : "ies"}, ` +
           `${c.luckyTalents} talent${c.luckyTalents === 1 ? "" : "s"}` : "none (as many as you roll)", false],
-        enchants: ["Mystic Enchants", `${c.enchants} of ${caps.Slots} · Legendary ${c.quality.Legendary}/${caps.Legendary}` +
+        enchants: ["Mystic Enchants", `${left(c.enchants, caps.Slots)} · Legendary ${c.quality.Legendary}/${caps.Legendary}` +
           ` · Epic ${c.quality.Epic}/${caps.Epic} · worldforged ${c.worldforged}/${caps.RareWorldforged}`, c.enchants === caps.Slots],
       };
       const all = ["race", "pet", "starting", "abilityCards", "talentCards", "lucky", "enchants"];
-      const first = { race: ["race"], pet: ["pet"], abilities: ["starting", "abilityCards", "talentCards", "lucky"],
+      const first = { race: ["race"], pet: ["pet", "starting"], abilities: ["starting", "abilityCards", "talentCards", "lucky"],
                       enchants: ["enchants"] }[focus] || [];
       const items = el("div", { class: "build-items" });
       for (const key of [...first, ...all.filter((k) => !first.includes(k))]) {

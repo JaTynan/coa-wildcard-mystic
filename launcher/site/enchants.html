@@ -111,8 +111,8 @@ let sources = {};
 const bar = Wildcard.build.bar("enchants");
 document.getElementById("build-bar").replaceWith(bar);
 let build = Wildcard.build.load();
-let rules = { enchants: {}, caps: { Slots: 17, Legendary: 1, Epic: 3, RareWorldforged: 3 }, budget: [], entries: {} };
-Wildcard.build.rules().then((r) => { rules = r; }).catch(() => {});
+let rules = null;  // no picking until the limits have loaded: without them nothing would be refused
+Wildcard.build.rules().then((r) => { rules = r; if (data) showRows(); }).catch(() => {});
 Wildcard.build.onChange((b) => { build = b; if (data) showRows(); });
 let quality = "All";
 let status = "all";
@@ -207,7 +207,7 @@ function showRows() {
       picks.push(pick);
     }
     const pickCell = el("td", { class: "pickcell", "data-label": "Your build" });
-    pickCell.append(...picks);
+    if (rules) pickCell.append(...picks);
     row.append(name, badge, notes, pickCell);
     body.append(row);
   }
