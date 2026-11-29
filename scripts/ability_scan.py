@@ -23,10 +23,11 @@ def load(name):
 spell,ss=load('Spell.dbc')
 rank_rows,_=load('SpellRank.dbc') if (DBC/'SpellRank.dbc').exists() else ({},None)
 # SpellRank.dbc: find chains: rows hold (id, first, ...ranks?) -- layout unknown, so build chains by trying: each row lists spell ids
-chain_of={}
+# SpellRank.dbc rows are (id, first spell of the chain, spell, rank number)
+by_first=collections.defaultdict(set)
 for r in rank_rows.values():
-    ids=[x for x in r[1:] if x in spell]
-    for x in ids: chain_of.setdefault(x,set()).update(ids)
+    if r[1] in spell and r[2] in spell: by_first[r[1]].update((r[1],r[2]))
+chain_of={x:ids for ids in by_first.values() for x in ids}
 bind=collections.defaultdict(set)
 for l in open('ssn.txt'):
     a,b=l.strip().split(',',1); bind[int(a)].add(b)
@@ -86,7 +87,7 @@ for e in entries:
     if cls=='data only' and stock: risk=4
     tally[(cls,'stock' if stock else 'custom')]+=1
     why='; '.join(dict.fromkeys([m for k,m in notes if k in('MISSING','EMPTY')]+hook+[m for k,m in notes if k=='NEEDS']))[:300]
-    rows.append({'entry':e['id'],'name':e['name'],'kind':e['kind'],'class':e['class'],'tab':e['tab'],'level':e['level'],'first_spell':e['spells'][0],'ranks':len(ids),'stock':'yes' if stock else 'no','scan':cls,'priority':risk,'code':codeby or '','why':why,'audit':'','audit_date':'','audit_note':''})
+    rows.append({'entry':e['id'],'name':e['name'],'kind':e['kind'],'class':e['class'],'tab':e['tab'],'level':e['level'],'first_spell':e['spells'][0],'ranks':len(ids),'stock':'yes' if stock else 'no','scan':cls,'priority':risk,'code':codeby or '','why':why,'audit':'','audit_date':'','audit_note':'','fix':'','test':'','for_james':''})
 rows.sort(key=lambda r:(r['priority'],r['class'],r['tab'],r['name']))
 w=csv.DictWriter(open('ability-ledger.csv','w',newline=''),fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 print(len(rows),'entries'); 

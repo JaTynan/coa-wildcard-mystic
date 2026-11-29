@@ -17,7 +17,8 @@ the single record: nothing is "reviewed" unless its row says so.
 | `priority` | 1 = audit first, 4 = last. |
 | `code` | Where the scan found code or data for it, if anywhere. |
 | `why` | The scan's reason, in its own words. |
-| `audit`, `audit_date`, `audit_note` | The `ability-auditor` agent's verdict, once it has one: complete (untested), partial, broken, doubled, cannot tell. In-game results are recorded as `tested <date>`. |
+| `audit`, `audit_date`, `audit_note` | The `ability-auditor` agent's verdict, once it has one: complete (untested), partial, broken, doubled, cannot tell, and the deciding evidence. In-game results are recorded as `tested <date>`. |
+| `fix`, `test`, `for_james` | The recipe that would fix it, the in-game test, and anything that needs James's decision or a record that disagrees. |
 
 ## Stage 1: the scan (done, all 2,874)
 
@@ -25,24 +26,34 @@ the single record: nothing is "reviewed" unless its row says so.
 
 | `scan` | Count | Meaning |
 |---|---|---|
-| missing | 12 | A spell it needs is not in the server's data. |
+| missing | 11 | A spell it needs is not in the server's data. |
 | hook | 3 | It casts a hook spell that casts more spells with no condition (how Flamestrike gave everyone a heal and a shield). |
-| needs code, none found | 141 | It has an effect that only works with server code, and no binding or mention of it was found. |
-| needs code, found | 993 | The same, and something mentions it. That does not prove it is complete. |
-| data only | 1,725 | Every effect is plain data (793 of them original Wrath spells). |
+| needs code, none found | 171 | It has an effect that only works with server code, and no binding or mention of it was found. |
+| needs code, found | 519 | The same, and something mentions it. That does not prove it is complete. |
+| data only | 2,170 | Every effect is plain data (948 of them original Wrath spells). |
 
-What the scan cannot see: whether the numbers are right, whether a passive talent reaches the Conquest of Azeroth
-version of an ability as well as the original, original abilities the core handles by family and not by id (so some
-"none found" rows are false alarms), and anything that only shows in a fight.
+The first scan misread the rank table and joined unrelated abilities into one chain; an auditor caught it and the
+counts above are from the corrected scan. What the scan cannot see: whether the numbers are right, whether a
+description's clauses all have an effect behind them, whether a passive talent reaches the Conquest of Azeroth
+version of an ability as well as the original, original abilities the core handles by family and not by id, and
+anything that only shows in a fight. The audit showed how much that matters (below).
 
-## Stage 2: the audit (in progress)
+## Stage 2: the audit (1,061 of 2,874 done on 29 Nov)
 
-The `ability-auditor` agent takes batches of 25, eight checks each, and writes one verdict per entry.
+The `ability-auditor` agent takes batches of 25, eight checks each, and writes one verdict per entry, with the
+deciding evidence, the fix recipe, the in-game test and anything for James in the ledger's last columns.
 
-1. Priority 1: 156 entries, 7 batches. Started 29 Nov.
-2. Priority 2: 993 entries, 40 batches.
-3. Priority 3 (932 custom, data only) and 4 (793 original, data only): a one-in-ten sample of each, widened if the
-   sample finds faults.
+| Group | Audited | Complete (untested) | Partial | Broken | Doubled | Cannot tell |
+|---|---|---|---|---|---|---|
+| Flagged by the scan | 856 of 856 | 473 | 236 | 135 | 5 | 7 |
+| Scan-cleared, one-in-ten sample, custom | 111 | 51 | 48 | 11 | 0 | 1 |
+| Scan-cleared, one-in-ten sample, original Wrath | 94 | 71 | 19 | 3 | 0 | 1 |
+
+The sample found faults in 54% of the custom entries the scan had cleared and 24% of the original ones, so the
+sample was not enough: the remaining 1,813 are being audited in full (73 batches).
+
+Nothing here is verified: every verdict is read from data and code, and "complete (untested)" still needs its
+in-game test.
 
 ## Stage 3: review with James
 
