@@ -104,8 +104,11 @@ public:
             player->WcmeAmbushAutoMeld = false;
             return;
         }
-        bool const stealthed = player->IsAlive() && player->HasAuraType(SPELL_AURA_MOD_STEALTH);
+        bool stealthed = player->IsAlive() && player->HasAuraType(SPELL_AURA_MOD_STEALTH);
         UpdateStill(player, diff, stealthed);
+        // Read again: the automatic Shadowmeld may have just started, and this update must see it while its flag is
+        // still set (otherwise the next update would take it for a cast Shadowmeld and give 10 stacks).
+        stealthed = player->IsAlive() && player->HasAuraType(SPELL_AURA_MOD_STEALTH);
         if (!stealthed)
         {
             // Leaving stealth: what was built fades 15 sec later if no ability uses it, so it can't be carried
