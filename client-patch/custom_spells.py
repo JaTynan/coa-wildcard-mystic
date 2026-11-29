@@ -83,7 +83,7 @@ PROSPECT_FISHING = 9990053         # +3% running and swim speed per stack
 PROSPECT_WATER_BREATHING = 9990054  # hidden: with 3 stacks of the fishing buff
 BOOK_PROSPECTOR = 9990055          # its spellbook entry
 # Orc Bloodrush's Rush (patches/56-racial-bloodrush.ps1): BLOODRUSH_SPEED's stacks
-BLOODRUSH_RECKLESS = 9990056       # hidden: 2% more damage taken per stack of Rush (kept at Rush's stacks)
+BLOODRUSH_RECKLESS = 9990056       # hidden: 1% more damage taken per stack of Rush (kept at Rush's stacks)
 # Blood Elf Arcane Hunger (patches/75-racial-arcane-hunger.ps1): after Arcane Torrent
 # Tauren Plainsrunning (patches/54-racial-plainsrunning.ps1): what group members near a running Tauren get
 PLAINSRUNNING_HERD = 9990058       # stacks: the bonus running speed in percent (the server sets it)
@@ -226,12 +226,12 @@ SPELLS = {
                 6200, 5, [(MOD_DAMAGE_PERCENT_DONE, 2, ALL_SCHOOLS)]),  # achievement_bg_interruptx_flagcapture_attempts_1game
     BLOODRUSH_SPEED: ('Rush',
                       'Each killing blow (and Blood Fury) adds a stack, up to 5, for 15 sec: 10% more movement speed on foot and 2% more '
-                      'haste per stack, and 2% more damage taken. Each kill starts the 15 sec again.',
+                      'haste per stack, and 1% more damage taken. Each kill starts the 15 sec again.',
                       'Movement speed increased by $s1% and haste by $s2%. Damage taken increased by 2% per stack. '
                       'Another killing blow adds a stack and starts the 15 sec again.',
                       516, 5, [(MOD_SPEED_ALWAYS, 10, 0), (HASTE_ALL, 2, 0)], {131: VISUAL_DEATH_WISH}),  # Ability_Rogue_Sprint
-    BLOODRUSH_RECKLESS: ('Rush', 'Damage taken increased by 2% per stack of Rush.', '', 516, 5,
-                         [(MOD_DAMAGE_PERCENT_TAKEN, 2, ALL_SCHOOLS)], {4: HIDDEN}),
+    BLOODRUSH_RECKLESS: ('Rush', 'Damage taken increased by 1% per stack of Rush.', '', 516, 5,
+                         [(MOD_DAMAGE_PERCENT_TAKEN, 1, ALL_SCHOOLS)], {4: HIDDEN}),
     AMBUSH: ('Ambush',
              'Entering stealth readies your next ability: it costs 10% less and deals or heals 50% more. At most once '
              'every 20 sec.',
@@ -308,7 +308,7 @@ SPELLS = {
                      'Relentless but reckless. For each enemy in combat with you, +2% damage, up to 5 enemies, gone '
                      'when combat ends. Each killing blow adds a stack of Rush, up to 5, for 15 sec (each kill starts '
                      'the 15 sec again): per stack, 10% more movement speed on foot and 2% more haste, but you take 2% '
-                     'more damage. Blood Fury adds a stack too.',
+                     'more damage. Blood Fury adds a stack too, and keeps Bloodrush going while it lasts.',
                      '', 6200, 0, [(DUMMY, 0, 0)], {4: BOOK_PASSIVE}),
     BOOK_AMBUSH: ('Ambush',
                   'Entering stealth (Shadowmeld or a class stealth) readies your next ability: it costs 10% less and '
