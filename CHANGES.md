@@ -30,7 +30,7 @@ for good by deleting its part from the script.
 | `71-jump-multiplier-points.ps1` | Spells that make Chain Heal or Chain Lightning "lose X% less per jump" (Tidal Force, Overflowing, Transcendental Embrace, Booming Thunder, The Water Duke's Stolen Totem) now do that; the core had been adding the X straight onto the multiplier, so each jump healed or hit many times harder than the last. | — |
 | `10-mod-ollama-chat-fit.ps1` | Makes the AI chat module compile on the CoA core | always on |
 | | Less bot chat in raids and dungeons (direct answers to players kept) | `OllamaChat.RaidChatterPct`, `OllamaChat.DungeonChatterPct` |
-| `12-bots-endless-manastorm-potion.ps1` | Bots drink the Manastorm potion (item 254041, given to the party at the start of a run) when they would drink a potion: mana at medium in combat, or health critical with no healthstone. The bot potion search didn't recognise its percentage heal and mana (30 Nov) | always on |
+| `12-bots-endless-manastorm-potion.ps1` | Bots drink the Manastorm potion (item 254041, given to the party at the start of a run) first, while it has a charge, when they would drink a potion: mana at medium in combat, or health critical with no healthstone. The bot potion search didn't recognise its percentage heal and mana (30 Nov) | always on |
 | `20-bots.ps1` | Bots level near real players | `AiPlayerbot.WildcardLevelNearPlayersPct` |
 | | Bots without a resurrection raise dead group members after a fight | always on |
 | | Bots fight by faction (team), not race, so cross-faction battlegrounds work | always on |
