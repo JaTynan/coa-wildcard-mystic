@@ -106,8 +106,8 @@ worldserver.conf | Battleground.InsigniaGoldPerLevel = 100
 # War Stomp adds 30% for 5 sec past the cap and can be cast on the move (read at server start). 0 = off.
 worldserver.conf | Racials.Plainsrunning = 1
 # Orc Bloodrush (race kits): +2% damage per enemy in combat with you (up to 5); each killing blow adds a stack of Rush
-# (up to 5, 15 sec, each kill restarts it): +10% speed on foot and +2% haste per stack, and 2% more damage taken.
-# 0 = off.
+# (up to 5, 15 sec, each kill restarts it): +10% speed on foot and +2% haste per stack, and 1% more damage taken (2%
+# until 30 Nov). For 10 sec after Blood Fury, Bloodrush stays on (at least one stack) and Rush doesn't run down. 0 = off.
 worldserver.conf | Racials.Bloodrush = 1
 # Night Elf Ambush (race kits): entering stealth readies your next ability, 10% cheaper and 50% more damage or
 # healing; at most once every 20 sec. 0 = off.
@@ -124,7 +124,8 @@ worldserver.conf | Racials.RadiantPresence = 1
 # Undead Grave Defiance (race kits): below 35% health, up to +30% damage and healing (more the lower you are), for up
 # to 15 sec, then 45 sec before it can start again. A hit that would kill you raises you as a ghoul for 10 sec instead
 # (30% less damage and healing, can't die or be healed); a killing blow brings you back at 20% health, otherwise you
-# die. Once every 10 min, 2 min less per Cannibalize; not from falling, lava, drowning or your duel opponent. 0 = off.
+# die. Rising takes 20 Grave Feast charges, one per Cannibalize tick (21 Nov); not from falling, lava, drowning or your
+# duel opponent. It also switches the quicker Cannibalize: 2.5 sec, 4% health a tick, then Gorged (30 Nov). 0 = off.
 worldserver.conf | Racials.GraveDefiance = 1
 # Human Spellsword (race kits): for power (attack power against spell power), critical strike and hit (melee and
 # ranged against spell), the weaker side is raised 30% of the way towards the stronger; each skipped while the build
@@ -300,7 +301,11 @@ worldserver.conf | GroupXP.Manastorm = "1.8 2.6 3.3 4.0"
 # Dungeons and raids lowered on 22 Nov (James, issue #234: a full group was earning about 12.5x the stock kill XP
 # while prestiging, 3 x 2.5 x 1.67; he wants about 8x, so 5+ is 1.6 and the smaller groups come down in step; was
 # "1.4 1.8 2.2 2.5"). Each factor is the share of one full kill that every member gets.
-worldserver.conf | GroupXP.Dungeon = "0.9 1.15 1.4 1.6"
+# Raised on 29 Nov (James: at level 52 a 5-player dungeon gave about 800 XP a kill against 2,000 in Manastorm, "dungeons
+# should be 1500xp at least"; was "0.9 1.15 1.4 1.6"). 800 x 3.0 / 1.6 = 1,500 for a full group; the smaller groups
+# are raised by the same factor (x1.875). Above the 22 Nov cap: a prestiging full group now gets about 15x the stock
+# kill XP (was about 8x). Raids use this setting too, so they rise by the same factor.
+worldserver.conf | GroupXP.Dungeon = "1.7 2.15 2.6 3.0"
 worldserver.conf | GroupXP.Battleground = "1.4 1.8 2.2 2.5"
 # Bonus rolls: weapons and armour (rings, necklaces and trinkets too) looted (blue and up), given by quests (blue and
 # up), crafted or from caches (green and up) have a 1 in 4 chance of a bonus, and 1 in 4 of those get a second. Each bonus is a gem
@@ -637,6 +642,13 @@ modules\playerbots.conf | AiPlayerbot.BroadcastChanceQuestAccepted = 600
 modules\playerbots.conf | AiPlayerbot.BroadcastChanceQuestTurnedIn = 1500
 modules\playerbots.conf | AiPlayerbot.BroadcastChanceQuestUpdateComplete = 150
 modules\playerbots.conf | AiPlayerbot.BroadcastChanceSuggestQuest = 1500
+# Bot loot announcements in Zone chat (29 Nov, James: a bot announced Scroll of Fortune XI, XII, XIII, XIV and XV one
+# after another). Scrolls of Fortune are Legendary and come several at a time, and Legendary and Artifact loot was
+# announced at the maximum chance (30000 of 30000, SQUID's default). Now about 1 in 10 for Legendary and Artifact
+# (was 30000) and 1 in 3 for Epic (was 30000); Rare and below keep SQUID's defaults. 0 turns one off.
+modules\playerbots.conf | AiPlayerbot.BroadcastChanceLootingItemEpic = 10000
+modules\playerbots.conf | AiPlayerbot.BroadcastChanceLootingItemLegendary = 3000
+modules\playerbots.conf | AiPlayerbot.BroadcastChanceLootingItemArtifact = 3000
 # More bots: 1,000 (SQUID's notes: 500 fit comfortably in 16 GB, 5,000 ran in about 9 GB). New bots are created
 # and log in gradually after the first start. Watch World speed in the manager; lower these if it drops.
 # 1,000 bots kept one core busy while the other seven idled (21% CPU, 30 ms a tick, 7 Nov). Maps (each continent,

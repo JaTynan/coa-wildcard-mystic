@@ -9,8 +9,10 @@
 # 20, kept through death and logout), all used up when you rise; each tick of a Cannibalize channel adds one (5 for a
 # full channel, fewer if interrupted), so about four full channels between rises (James, 21 November; it replaces the
 # 10-minute Grave Hunger debuff 9990030 and Cannibalize taking 2 min off it, 20 November).
-# Cannibalize is quicker (James, 21 November): a 2.5 sec channel (was 10) healing 2% of maximum health every half
-# second (and 2% of mana, rage, energy and runic power each tick), and a channel that runs to the end leaves Gorged (9990062): 30% of maximum health over 10 sec that moving and
+# Cannibalize is quicker (James, 21 November): a 2.5 sec channel (was 10) healing 4% of maximum health every half
+# second (2% until 30 November, when James asked for more of it up front; and 2% of mana, rage, energy and runic power
+# each tick), and a channel that runs to the end leaves Gorged (9990062): 20% of maximum health over 10 sec (30% until
+# 30 November) that moving and
 # fighting don't break. Something to do between pulls. The cooldown stays 2 min.
 # Not from falling, lava, drowning or fatigue (self damage), not from your duel opponent (the duel ends at 1 health as
 # usual), and not in a vehicle. A battleground flag carrier drops the flag on rising. The spells are in sql/enchants/150-custom-spells.sql and the client patch
@@ -49,7 +51,7 @@ namespace WcmeGraveDefiance
     constexpr uint32 RetiredCooldown = 9990030;   // the old 10 min Grave Hunger debuff: taken off where still worn
     constexpr uint32 Feast = 9990061;             // Grave Feast: stacks = charges to rise
     constexpr uint32 FeastNeeded = 20;            // rising takes (and uses) this many; also the most you can hold
-    constexpr uint32 Gorged = 9990062;            // after a full Cannibalize: 30% of maximum health over 10 sec
+    constexpr uint32 Gorged = 9990062;            // after a full Cannibalize: 20% of maximum health over 10 sec
 
     inline uint32 Charges(Player* player)
     {
@@ -306,7 +308,7 @@ $text = $text.Replace($register, $register + "    new wcme_grave_defiance();`n  
 Set-Content $file $text -NoNewline
 }
 
-# ---- Cannibalize's channel: 2.5 sec, 2% every half second (the setting is read at server start)
+# ---- Cannibalize's channel: 2.5 sec, 4% every half second (the setting is read at server start)
 Write-Host "Patch: a quicker Cannibalize"
 & {
 $file = 'core/src/server/game/Spells/SpellInfoCorrections.cpp'
@@ -315,14 +317,14 @@ $anchor = "void SpellMgr::LoadSpellInfoCorrections()`n{`n    uint32 oldMSTime = 
 if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw 'CoA changed: LoadSpellInfoCorrections was not found' }
 $fix = @'
 
-    // Wildcard: Undead Grave Defiance (docs/race-kits.md): Cannibalize's channel lasts 2.5 sec and heals 2% of maximum
+    // Wildcard: Undead Grave Defiance (docs/race-kits.md): Cannibalize's channel lasts 2.5 sec and heals 4% of maximum
     // health every half second; a full channel then leaves Gorged (spell_wcme_cannibalize).
     if (sConfigMgr->GetOption<bool>("Racials.GraveDefiance", true))
         ApplySpellFix({ 20578 }, [](SpellInfo* spellInfo)
         {
             spellInfo->DurationEntry = sSpellDurationStore.LookupEntry(66); // 2.5 sec
             spellInfo->Effects[EFFECT_0].Amplitude = 500;
-            spellInfo->Effects[EFFECT_0].BasePoints = 1; // 2% (the die adds 1)
+            spellInfo->Effects[EFFECT_0].BasePoints = 3; // 4% (the die adds 1): most of the healing up front
         });
 '@
 if (-not $text.Contains("#include `"Config.h`"`n")) {
