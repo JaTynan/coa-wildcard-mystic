@@ -238,9 +238,9 @@ SPELLS = {
              'or a group member the enemy is attacking; none cut when it is attacking you). Casting Shadowmeld gives 10 '
              'stacks at once. Fades 15 sec after stealth ends.',
              'Your next abilities deal or heal more and cause less threat: up to 5 stacks each, 5% per stack.',
-             3701, 20, [(MOD_DAMAGE_PERCENT_DONE, 5, ALL_SCHOOLS), (MOD_HEALING_DONE_PERCENT, 5, 0),
+             3701, 20, [(MOD_DAMAGE_PERCENT_DONE, 0, ALL_SCHOOLS), (MOD_HEALING_DONE_PERCENT, 0, 0),
                         (MOD_THREAT, 0, ALL_SCHOOLS)],
-             {34: NEXT_ABILITY, 35: 100, 131: VISUAL_AMBUSH_READY}),  # achievement_profession_fishing_findfish; the server spends the stacks
+             {131: VISUAL_AMBUSH_READY}),  # achievement_profession_fishing_findfish; the server sets the effects when it spends stacks
     AMBUSH_RECHARGING: ('Ambush Recharging',
                         'Ambush was readied recently: entering stealth won\'t ready it again until this runs out.',
                         'Entering stealth won\'t ready Ambush again until this runs out.',
@@ -530,7 +530,7 @@ RANKS = {spell: 'Racial Passive' for spell in (BOOK_PLAINSRUNNING, BOOK_BLOODRUS
                                                BOOK_ARCANE_HUNGER, BOOK_PROSPECTOR)}
 
 # Rows we used to add and still delete, so servers that ran an older file lose them
-RETIRED_PROCS = [ABYSSAL_HUNGER]
+RETIRED_PROCS = [ABYSSAL_HUNGER, AMBUSH]  # Ambush: the server spends its stacks at the cast since 30 Nov
 RETIRED_SCRIPTS = ['spell_wcme_abyssal_hunger']
 # Comment lines at the end of the SQL file
 NOTES = ["-- Abyssal Hunger (9990020) keeps its spell row (the client patch has it) but nothing applies it since review 2026-11-18:",
@@ -539,15 +539,13 @@ NOTES = ["-- Abyssal Hunger (9990020) keeps its spell row (the client patch has 
 # spell_script_names rows: id -> script (in the server patch named next to the spell)
 SCRIPTS = {
     BARRIER_SHIELD: 'spell_wcme_manaforged_barrier',  # patches/60-manaforged-barrier.ps1
-    20578: 'spell_wcme_cannibalize',
-    AMBUSH: 'spell_wcme_ambush',  # spends up to 5 stacks per ability (patches/57-racial-ambush.ps1)  # Cannibalize's channel: Grave Feast charges and Gorged (patches/72-racial-grave-defiance.ps1)
+    20578: 'spell_wcme_cannibalize',  # Cannibalize's channel: Grave Feast charges and Gorged (patches/72-racial-grave-defiance.ps1)
 }
 
 # spell_proc rows (charges used up by the next ability): id -> (ProcFlags, SpellTypeMask, SpellPhaseMask, Charges)
 PROCS = {
     # Used by the next ability that lands, whatever it does: damage and heals, and also spells that only apply an aura
     # (Renew, Corruption: they would otherwise keep the +50% on every cast, and buffs can't be told apart from them).
-    AMBUSH: (NEXT_ABILITY, 7, 2, 0),  # no charges: spell_wcme_ambush spends up to 5 stacks per ability
 }
 
 STRINGS = {136: 0, 170: 1, 187: 2}  # enUS name, description, aura text (index into the tuple above)
@@ -608,13 +606,15 @@ def sql(fields=234):
     out.append("INSERT INTO `spell_dbc` VALUES")
     out.append(",\n".join("(" + ", ".join(value(c, v, i) for c, v in enumerate(row(i, fields))) + ")" for i in ids) + ";")
     procs = sorted(PROCS)
-    out.append("INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES " + ", ".join(f"('spell_proc', {i})" for i in procs) + ";")
+    if procs:
+        out.append("INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES " + ", ".join(f"('spell_proc', {i})" for i in procs) + ";")
     out.append("DELETE FROM `spell_proc` WHERE `SpellId` IN (" + ", ".join(map(str, sorted(procs + RETIRED_PROCS))) + ");")
-    out.append("INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, "
-               "`SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, "
-               "`DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES")
-    out.append(",\n".join(f"({i}, 0, 0, 0, 0, 0, {f}, {s}, {ph}, 0, 0, 0, 0, 100, 0, {c})"
-                          for i, (f, s, ph, c) in ((i, PROCS[i]) for i in procs)) + ";")
+    if procs:
+        out.append("INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, "
+                   "`SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, "
+                   "`DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES")
+        out.append(",\n".join(f"({i}, 0, 0, 0, 0, 0, {f}, {s}, {ph}, 0, 0, 0, 0, 100, 0, {c})"
+                              for i, (f, s, ph, c) in ((i, PROCS[i]) for i in procs)) + ";")
     scripts = sorted(SCRIPTS)
     out.append("DELETE FROM `spell_script_names` WHERE `ScriptName` IN (" +
                ", ".join(f"'{name}'" for name in [SCRIPTS[i] for i in scripts] + RETIRED_SCRIPTS) + ");")

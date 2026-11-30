@@ -5,10 +5,10 @@
 # threat goes to them (like a short Misdirection); otherwise half the threat is simply cut. Heals get the cut only.
 # Casting Shadowmeld gives 10 stacks at once, and Shadowmeld's cooldown is 1 min for everyone (Night Elves are the only
 # race with it). A Night Elf player who stands still out of combat for 15 sec slips into Shadowmeld by itself, without
-# its cooldown, and stacks then build from none; also in battlegrounds, but not while carrying a flag. Unused stacks
-# fade 15 sec after stealth ends. Auto-attacks, poisons and procs get no bonus (the spell_proc row and the effects'
-# masks limit it to abilities). The buff is our spell 9990004 (sql/enchants/150-custom-spells.sql and the client patch,
-# client-patch/custom_spells.py), with the aura script spell_wcme_ambush bound there. Run by the build from the
+# its cooldown, and stacks then build from none; also in battlegrounds, but not while carrying a flag, nor in arenas. Unused stacks
+# fade 15 sec after stealth ends. Procs and poisons get no bonus; auto-attacks share it only during the 1.5 sec window
+# after a boosted ability. Abilities that neither deal damage nor heal don't spend stacks. The buff is our spell
+# 9990004 (sql/enchants/150-custom-spells.sql and the client patch, client-patch/custom_spells.py). Run by the build from the
 # workspace root, after 40-battlegrounds.ps1 and 54-racial-plainsrunning.ps1. Throws if an anchor is gone. Listed in
 # CHANGES.md. Racials.Ambush = 0 turns it off.
 $ErrorActionPreference = 'Stop'
@@ -20,7 +20,7 @@ $file = 'core/src/server/game/Entities/Player/Player.h'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
 $anchor = "public:`n    explicit Player(WorldSession* session);`n"
 if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw 'Core changed: the Player constructor in Player.h was not found' }
-$add = "    bool WcmeAmbushStealthed = false;`n    bool WcmeAmbushAutoMeld = false;`n    uint32 WcmeAmbushStackTimer = 0;`n    uint32 WcmeAmbushStillMs = 0;`n    float WcmeAmbushX = 0.0f, WcmeAmbushY = 0.0f, WcmeAmbushZ = 0.0f;`n    int32 WcmeAmbushThreat = 0;      // the buff's threat effect for the ability being cast (0 or -50)`n    uint32 WcmeAmbushRedirectMs = 0; // time left on the threat hand-off`n    uint32 WcmeAmbushSpentMs = 0;    // when stacks were last spent, and on which spell (one spend per cast)`n    uint32 WcmeAmbushSpentSpell = 0;`n"
+$add = "    bool WcmeAmbushStealthed = false;`n    uint32 WcmeAmbushStackTimer = 0;`n    uint32 WcmeAmbushStillMs = 0;`n    float WcmeAmbushX = 0.0f, WcmeAmbushY = 0.0f, WcmeAmbushZ = 0.0f;`n    uint32 WcmeAmbushActiveMs = 0;   // time left on the boost of the ability just cast`n    bool WcmeAmbushEmpty = false;    // the last stacks were spent: the buff goes when the boost ends`n"
 Set-Content $file $text.Replace($anchor, $anchor + $add) -NoNewline
 }
 
@@ -35,45 +35,81 @@ foreach ($anchor in @($register, $loader)) {
 }
 $class = @'
 // Wildcard: Night Elf Ambush (docs/race-kits.md).
+// How it works: the buff 9990004 holds the stacks; its damage, healing and threat effects are 0 except for a short
+// window after the player casts an ability that deals damage or heals. At that cast the stacks are spent (up to 5)
+// and the effects are set (5% per stack spent; threat 0 or -50%, or a 50% hand-off). The window covers the ability's
+// own hit, including a projectile in flight; auto-attacks inside it share the boost, which is the price of not
+// tracking each hit. Triggered spells (procs, poisons) never open a window.
 namespace WcmeAmbush
 {
-    constexpr uint32 Ready = 9990004;      // up to 20 stacks; each ability spends up to 5
+    constexpr uint32 Ready = 9990004;      // up to 20 stacks
     constexpr uint32 Recharging = 9990059; // no longer applied; cleared when the racial is off
     constexpr uint8 MaxStacks = 20;
     constexpr uint8 MeldStacks = 10;        // Shadowmeld: half at once
     constexpr uint8 SpendStacks = 5;        // per ability
     constexpr int32 PerStack = 5;           // % damage or healing per stack spent
     constexpr int32 ThreatCut = -50;        // % threat on a boosted ability, unless the enemy is attacking you
-    constexpr uint32 HandOffPct = 50;       // % of that ability's threat passed to the pet or group member being attacked
+    constexpr uint32 HandOffPct = 50;       // % of threat passed to the pet or group member being attacked
     constexpr uint32 StackMs = 1200;
     constexpr uint32 StillMs = 15000;       // standing still out of combat before the automatic Shadowmeld
     constexpr uint32 FadeMs = 15000;        // after stealth ends, unused stacks fade
-    constexpr uint32 HandOffMs = 2000;      // long enough for a projectile to land
+    constexpr uint32 BoostMs = 1500;        // the window for the ability's hit (a projectile in flight included)
 
     inline bool IsShadowmeld(uint32 id) { return id == 58984 || id == 59002 || id == 1158984; }
-    inline bool HasShadowmeld(Player* player)
+
+    // Does the ability deal damage or heal? (Buffs, marks and crowd control don't spend stacks.)
+    inline bool DealsOrHeals(SpellInfo const* info)
     {
-        return player->HasAura(58984) || player->HasAura(59002) || player->HasAura(1158984);
+        for (SpellEffectInfo const& effect : info->Effects)
+        {
+            switch (effect.Effect)
+            {
+                case SPELL_EFFECT_SCHOOL_DAMAGE: case SPELL_EFFECT_HEALTH_LEECH: case SPELL_EFFECT_HEAL:
+                case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL: case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+                case SPELL_EFFECT_WEAPON_DAMAGE: case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+                    return true;
+                case SPELL_EFFECT_APPLY_AURA: case SPELL_EFFECT_PERSISTENT_AREA_AURA:
+                    if (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE || effect.ApplyAuraName == SPELL_AURA_PERIODIC_HEAL ||
+                        effect.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH)
+                        return true;
+                    break;
+                default:
+                    break;
+            }
+        }
+        return false;
     }
 
-    // The buff's effects for its current stacks: damage and healing for the stacks the next ability will spend
-    // (the core would multiply the spell's per-stack value by all the stacks), and the threat set for this cast.
-    inline void SetAmounts(Player* player, Aura* ready)
+    inline bool IsHeal(SpellInfo const* info)
     {
-        int32 const spend = std::min<int32>(SpendStacks, ready->GetStackAmount());
+        return info->HasEffect(SPELL_EFFECT_HEAL) || info->HasAura(SPELL_AURA_PERIODIC_HEAL);
+    }
+
+    // The buff's effects: the boost while a window is open, otherwise 0.
+    inline void SetAmounts(Aura* ready, int32 boost, int32 threat)
+    {
         if (AuraEffect* damage = ready->GetEffect(EFFECT_0))
-            damage->ChangeAmount(PerStack * spend);
+            damage->ChangeAmount(boost);
         if (AuraEffect* healing = ready->GetEffect(EFFECT_1))
-            healing->ChangeAmount(PerStack * spend);
-        if (AuraEffect* threat = ready->GetEffect(EFFECT_2))
-            threat->ChangeAmount(player->WcmeAmbushThreat);
+            healing->ChangeAmount(boost);
+        if (AuraEffect* effect = ready->GetEffect(EFFECT_2))
+            effect->ChangeAmount(threat);
     }
 
-    inline void ClearHandOff(Player* player)
+    // Close the window: effects back to 0, hand-off cleared, the buff removed if its stacks were all spent.
+    inline void EndBoost(Player* player)
     {
-        if (player->WcmeAmbushRedirectMs)
+        if (player->WcmeAmbushActiveMs)
             player->GetThreatMgr().UnregisterRedirectThreat(Ready);
-        player->WcmeAmbushRedirectMs = 0;
+        player->WcmeAmbushActiveMs = 0;
+        if (Aura* ready = player->GetAura(Ready))
+        {
+            if (player->WcmeAmbushEmpty)
+                ready->Remove();
+            else
+                SetAmounts(ready, 0, 0);
+        }
+        player->WcmeAmbushEmpty = false;
     }
 }
 
@@ -86,6 +122,15 @@ public:
     {
         using namespace WcmeAmbush;
         Aura* ready = player->GetAura(Ready);
+        if (ready && player->WcmeAmbushEmpty)
+        {
+            // Spent but still open: the new stacks replace the last one.
+            player->WcmeAmbushEmpty = false;
+            ready->SetStackAmount(std::min<uint8>(MaxStacks, count));
+            if (!player->WcmeAmbushActiveMs)
+                SetAmounts(ready, 0, 0);
+            return;
+        }
         uint8 have = ready ? ready->GetStackAmount() : 0;
         if (have >= MaxStacks)
             return;
@@ -100,7 +145,8 @@ public:
         uint8 const want = uint8(std::min<uint32>(MaxStacks, uint32(have) + count));
         if (want != have)
             ready->SetStackAmount(want);
-        SetAmounts(player, ready);
+        if (!player->WcmeAmbushActiveMs)
+            SetAmounts(ready, 0, 0);
         if (want >= MaxStacks)
             WcmeFx::Play(player, 0, 6346); // the wisp's "yes", at full strength; the buff wears the starlight hands
     }
@@ -111,7 +157,8 @@ public:
         return player->HasAura(23333) || player->HasAura(23335) || player->HasAura(34976);
     }
 
-    // The automatic Shadowmeld, for players (bots stand still often and have their own stealth logic).
+    // The automatic Shadowmeld, for players (bots stand still often and have their own stealth logic). Not in arenas:
+    // the start room would give everyone a free stealth before the gates.
     static void UpdateStill(Player* player, uint32 diff, bool stealthed)
     {
         float const x = player->GetPositionX(), y = player->GetPositionY(), z = player->GetPositionZ();
@@ -120,7 +167,7 @@ public:
         player->WcmeAmbushX = x; player->WcmeAmbushY = y; player->WcmeAmbushZ = z;
         if (moved || stealthed || !player->IsAlive() || player->IsInCombat() || player->IsMounted() ||
             player->GetVehicle() || player->IsInFlight() || player->IsNonMeleeSpellCast(false) ||
-            player->GetSession()->IsBot() || CarriesFlag(player))
+            player->GetSession()->IsBot() || player->InArena() || CarriesFlag(player))
         {
             player->WcmeAmbushStillMs = 0;
             return;
@@ -129,41 +176,56 @@ public:
         if (player->WcmeAmbushStillMs < WcmeAmbush::StillMs)
             return;
         player->WcmeAmbushStillMs = 0;
-        if (player->AddAura(58984, player))
-            player->WcmeAmbushAutoMeld = true;
+        player->AddAura(58984, player);
     }
 
-    // Before a boosted ability lands: decide its threat from whom the enemy is attacking.
     void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
     {
         using namespace WcmeAmbush;
-        if (!spell || spell->IsTriggered() || player->getRace() != RACE_NIGHTELF)
+        if (!spell || spell->IsTriggered() || player->getRace() != RACE_NIGHTELF ||
+            !sConfigMgr->GetOption<bool>("Racials.Ambush", true))
             return;
+        SpellInfo const* info = spell->GetSpellInfo();
+        // Casting Shadowmeld gives 10 stacks, stealthed already or not.
+        if (IsShadowmeld(info->Id))
+        {
+            AddStacks(player, MeldStacks);
+            return;
+        }
         Aura* ready = player->GetAura(Ready);
+        if (!ready || player->WcmeAmbushEmpty || !DealsOrHeals(info))
+            return;
+        EndBoost(player); // a window still open from the ability before
+        ready = player->GetAura(Ready);
         if (!ready)
             return;
-        ClearHandOff(player);
-        player->WcmeAmbushThreat = 0;
+        uint8 const have = ready->GetStackAmount();
+        uint8 const spend = std::min<uint8>(SpendStacks, have);
+        // Threat: the enemy attacking you, normal; attacking your pet or a group member, half to them; else cut.
+        int32 threat = 0;
         Unit* target = spell->m_targets.GetUnitTarget();
-        if (target && target != player && target->IsCreature() && player->IsValidAttackTarget(target))
+        if (IsHeal(info))
+            threat = ThreatCut;
+        else if (target && target != player && target->IsCreature() && player->IsValidAttackTarget(target))
         {
             Unit* victim = target->GetVictim();
             if (victim != player)
             {
                 Player* owner = victim ? victim->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
-                bool const ours = owner && (owner == player || player->IsInSameRaidWith(owner));
-                if (ours)
-                {
+                if (owner && (owner == player || player->IsInSameRaidWith(owner)))
                     player->GetThreatMgr().RegisterRedirectThreat(Ready, victim->GetGUID(), HandOffPct);
-                    player->WcmeAmbushRedirectMs = HandOffMs;
-                }
                 else
-                    player->WcmeAmbushThreat = ThreatCut;
+                    threat = ThreatCut;
             }
         }
-        else if (spell->GetSpellInfo()->HasEffect(SPELL_EFFECT_HEAL) || spell->GetSpellInfo()->HasAura(SPELL_AURA_PERIODIC_HEAL))
-            player->WcmeAmbushThreat = ThreatCut; // heals: the cut only
-        SetAmounts(player, ready);
+        else if (!target)
+            threat = ThreatCut; // an area ability with no target: the cut
+        if (have > spend)
+            ready->SetStackAmount(have - spend);
+        else
+            player->WcmeAmbushEmpty = true; // keep the buff for its effects until the window ends
+        SetAmounts(ready, PerStack * spend, threat);
+        player->WcmeAmbushActiveMs = BoostMs;
     }
 
     void OnPlayerUpdate(Player* player, uint32 diff) override
@@ -171,39 +233,34 @@ public:
         using namespace WcmeAmbush;
         if (player->getRace() != RACE_NIGHTELF)
             return;
-        if (player->WcmeAmbushRedirectMs)
+        if (player->WcmeAmbushActiveMs)
         {
-            if (player->WcmeAmbushRedirectMs > diff)
-                player->WcmeAmbushRedirectMs -= diff;
+            if (player->WcmeAmbushActiveMs > diff)
+                player->WcmeAmbushActiveMs -= diff;
             else
-                ClearHandOff(player);
+                EndBoost(player);
         }
         if (!sConfigMgr->GetOption<bool>("Racials.Ambush", true))
         {
+            EndBoost(player);
             for (uint32 spell : {Ready, Recharging})
                 if (player->HasAura(spell))
                     player->RemoveAurasDueToSpell(spell);
-            ClearHandOff(player);
             player->WcmeAmbushStealthed = false;
-            player->WcmeAmbushAutoMeld = false;
             return;
         }
-        bool stealthed = player->IsAlive() && player->HasAuraType(SPELL_AURA_MOD_STEALTH);
+        bool const stealthed = player->IsAlive() && player->HasAuraType(SPELL_AURA_MOD_STEALTH);
         UpdateStill(player, diff, stealthed);
-        // Read again: the automatic Shadowmeld may have just started, and this update must see it while its flag is
-        // still set (otherwise the next update would take it for a cast Shadowmeld and give 10 stacks).
-        stealthed = player->IsAlive() && player->HasAuraType(SPELL_AURA_MOD_STEALTH);
         if (!stealthed)
         {
-            // Leaving stealth: what was built fades 15 sec later if no ability uses it.
-            if (player->WcmeAmbushStealthed)
-                if (Aura* ready = player->GetAura(Ready))
+            // Out of stealth: what was built fades 15 sec later if no ability uses it (also after a relog).
+            if (Aura* ready = player->GetAura(Ready))
+                if (ready->GetMaxDuration() < 0 && !player->WcmeAmbushEmpty)
                 {
                     ready->SetMaxDuration(int32(FadeMs));
                     ready->SetDuration(int32(FadeMs));
                 }
             player->WcmeAmbushStealthed = false;
-            player->WcmeAmbushAutoMeld = false;
             return;
         }
         if (!player->WcmeAmbushStealthed)
@@ -215,8 +272,6 @@ public:
                 ready->SetDuration(-1);
             }
             player->WcmeAmbushStackTimer = 0;
-            if (!player->WcmeAmbushAutoMeld && HasShadowmeld(player))
-                AddStacks(player, MeldStacks);
         }
         player->WcmeAmbushStealthed = true;
         player->WcmeAmbushStackTimer += diff;
@@ -228,43 +283,9 @@ public:
     }
 };
 
-// The buff's proc (spell_proc row in 150-custom-spells.sql: damaging or healing abilities, on hit): spends up to 5
-// stacks, once per cast even when an area ability hits several targets.
-class spell_wcme_ambush : public AuraScript
-{
-    PrepareAuraScript(spell_wcme_ambush);
-
-    void HandleProc(ProcEventInfo& eventInfo)
-    {
-        using namespace WcmeAmbush;
-        Player* player = GetTarget()->ToPlayer();
-        SpellInfo const* spell = eventInfo.GetSpellInfo();
-        if (!player || !spell)
-            return;
-        uint32 const now = getMSTime();
-        if (player->WcmeAmbushSpentSpell == spell->Id && getMSTimeDiff(player->WcmeAmbushSpentMs, now) < 300)
-            return;
-        player->WcmeAmbushSpentSpell = spell->Id;
-        player->WcmeAmbushSpentMs = now;
-        uint8 const have = GetStackAmount();
-        if (have <= SpendStacks)
-        {
-            Remove();
-            return;
-        }
-        SetStackAmount(have - SpendStacks);
-        SetAmounts(player, GetAura());
-    }
-
-    void Register() override
-    {
-        AfterProc += AuraProcFn(spell_wcme_ambush::HandleProc);
-    }
-};
-
 '@
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
-$text = $text.Replace($register, $register + "    new wcme_ambush();`n    RegisterSpellScript(spell_wcme_ambush);`n")
+$text = $text.Replace($register, $register + "    new wcme_ambush();`n")
 Set-Content $file $text -NoNewline
 }
 
