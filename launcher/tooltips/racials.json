@@ -8,7 +8,7 @@
      "changed": {"20594": "Stronger: the buff lasts 10 sec (was 8) and gives +20% armour and resistance to every magic school, about 8% less spell damage taken. 2 min cooldown."}},
     {"race": "Night Elf", "faction": "Alliance", "skill": 126, "icon": "Interface\\Icons\\Achievement_Character_Nightelf_Male",
      "signature": 9990015, "buffs": [9990004, 9990059],
-     "note": {"58984": "Entering Shadowmeld readies Ambush."}},
+     "note": {"58984": "Casting Shadowmeld gives 10 stacks of Elune's Veil; its cooldown is 1 min."}},
     {"race": "Gnome", "faction": "Alliance", "skill": 753, "icon": "Interface\\Icons\\Achievement_Character_Gnome_Male",
      "signature": 9990045, "buffs": [9990040, 9990042, 9990044],
      "changed": {"20589": "Also gives 60% more movement speed for 3 sec (Overclock)."},

@@ -87,7 +87,7 @@ BLOODRUSH_RECKLESS = 9990056       # hidden: 1% more damage taken per stack of R
 # Blood Elf Arcane Hunger (patches/75-racial-arcane-hunger.ps1): after Arcane Torrent
 # Tauren Plainsrunning (patches/54-racial-plainsrunning.ps1): what group members near a running Tauren get
 PLAINSRUNNING_HERD = 9990058       # stacks: the bonus running speed in percent (the server sets it)
-# Night Elf Ambush (patches/57-racial-ambush.ps1): its 20 sec, shown
+# Night Elf Elune's Veil, formerly Ambush (patches/57-racial-ambush.ps1): its 20 sec, shown
 AMBUSH_RECHARGING = 9990059        # debuff while Ambush can't be readied again (the server sets the duration)
 # Tauren War Stomp (patches/54-racial-plainsrunning.ps1): moving while it casts
 PLAINSRUNNING_STOMPING = 9990060   # hidden: 80% slower while War Stomp casts
@@ -232,8 +232,8 @@ SPELLS = {
                       516, 5, [(MOD_SPEED_ALWAYS, 10, 0), (HASTE_ALL, 2, 0)], {131: VISUAL_DEATH_WISH}),  # Ability_Rogue_Sprint
     BLOODRUSH_RECKLESS: ('Rush', 'Damage taken increased by 1% per stack of Rush.', '', 516, 5,
                          [(MOD_DAMAGE_PERCENT_TAKEN, 1, ALL_SCHOOLS)], {4: HIDDEN}),
-    AMBUSH: ('Ambush',
-             'Builds while you are stealthed, a stack every 1.2 sec up to 20. Each ability that deals damage or heals '
+    AMBUSH: ("Elune's Veil",
+             'Elune\'s light gathers while you are stealthed, a stack every 1.2 sec up to 20. Each ability that deals damage or heals '
              'spends up to 5 stacks: 5% more damage or healing per stack spent, and half the threat (passed to your pet '
              'or a group member the enemy is attacking; none cut when it is attacking you). Casting Shadowmeld gives 10 '
              'stacks at once. Fades 15 sec after stealth ends.',
@@ -313,10 +313,11 @@ SPELLS = {
                      'more damage. Blood Fury adds a stack too, and while it lasts Bloodrush stays on (at least one '
                      'stack) and Rush doesn\'t run down.',
                      '', 6200, 0, [(DUMMY, 0, 0)], {4: BOOK_PASSIVE}),
-    BOOK_AMBUSH: ('Ambush',
-                  'Stealth (Shadowmeld or a class stealth) builds Ambush, a stack every 1.2 sec up to 20 (24 sec). Each '
+    BOOK_AMBUSH: ("Elune's Veil",
+                  'While you are veiled in shadow (Shadowmeld or a class stealth), Elune\'s light gathers: a stack every '
+                  '1.2 sec up to 20 (24 sec). Each '
                   'ability that deals damage or heals spends up to 5: 5% more per stack spent (+25% for 5), so a full '
-                  'Ambush powers your next 4 abilities. They cause half the threat, passed to your pet or a group member '
+                  'Elune\'s Veil powers your next 4 abilities. They cause half the threat, passed to your pet or a group member '
                   'the enemy is attacking; full threat against an enemy attacking you. Casting Shadowmeld gives 10 stacks '
                   'at once, and its cooldown is 1 min. Unused stacks fade 15 sec after stealth ends. Standing still out '
                   'of combat for 15 sec slips you into Shadowmeld without using its cooldown (not while carrying a flag); '
