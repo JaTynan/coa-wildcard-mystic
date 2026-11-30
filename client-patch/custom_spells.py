@@ -92,7 +92,7 @@ AMBUSH_RECHARGING = 9990059        # debuff while Ambush can't be readied again 
 # Tauren War Stomp (patches/54-racial-plainsrunning.ps1): moving while it casts
 PLAINSRUNNING_STOMPING = 9990060   # hidden: 80% slower while War Stomp casts
 GRAVE_FEAST = 9990061              # stacks: Cannibalize charges; rising as a ghoul takes all 20 (the server adds them)
-GORGED = 9990062                   # after a full Cannibalize: 3% of maximum health a second for 10 sec
+GORGED = 9990062                   # after a full Cannibalize: 2% of maximum health a second for 10 sec
 OBS_MOD_HEALTH = 20                # aura: heal a percent of maximum health each tick
 # Tauren Juggernaut (patches/54-racial-plainsrunning.ps1): tiers by how full Plainsrunning is (the server keeps them)
 MOMENTUM = 9990063                 # a third: stuns, fears and roots 15% shorter
@@ -361,9 +361,9 @@ SPELLS = {
                   'Charges to rise as a ghoul: rising takes all 20. Each Cannibalize tick adds one.',
                   146, 20, [(DUMMY, 0, 0)], {4: 0x80000000 | NO_IMMUNITIES, 7: KEPT_THROUGH_DEATH}),  # Cannibalize's icon
     GORGED: ('Gorged',
-             'Regenerating 3% of maximum health every second for 10 sec, after a full Cannibalize.',
+             'Regenerating 2% of maximum health every second for 10 sec, after a full Cannibalize.',
              'Regenerating $s1% of maximum health every second.',
-             146, 0, [(OBS_MOD_HEALTH, 3, 0)], {40: 1, 98: 1000}),  # 10 sec, a tick every second
+             146, 0, [(OBS_MOD_HEALTH, 2, 0)], {40: 1, 98: 1000}),  # 10 sec, a tick every second
     BOOK_SPELLSWORD: ('Spellsword',
                       'The experimenter\'s race. For power (attack power against spell power), critical strike chance '
                       '(melee and ranged against spell) and hit chance (melee and ranged against spell), your weaker side '
