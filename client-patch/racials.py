@@ -72,6 +72,8 @@ TEXTS.update(spell_texts.TEXTS)
 # instead of 2, every player copy CoA keeps.
 COOLDOWNS = {spell: 60000 for spell in (28730, 50613, 814286, 814287, 814288, 814289, 814290, 814291, 814292, 1125046,
                                         1125047, 1128730, 1150613)}
+# Night Elf Ambush (patches/57-racial-ambush.ps1): Shadowmeld 1 min instead of 2, every player copy.
+COOLDOWNS.update({spell: 60000 for spell in (58984, 59002, 1158984)})
 
 
 def off_gcd(row):

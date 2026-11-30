@@ -233,13 +233,14 @@ SPELLS = {
     BLOODRUSH_RECKLESS: ('Rush', 'Damage taken increased by 2% per stack of Rush.', '', 516, 5,
                          [(MOD_DAMAGE_PERCENT_TAKEN, 2, ALL_SCHOOLS)], {4: HIDDEN}),
     AMBUSH: ('Ambush',
-             'Builds while you are stealthed, a stack every 0.8 sec up to 20: each stack makes your next ability cost '
-             '1% less and deal or heal 5% more (an area spell: its first target). Casting Shadowmeld gives 10 stacks '
-             'at once. Fades 15 sec after stealth ends.',
-             'Per stack, your next ability costs 1% less and deals or heals 5% more.',
+             'Builds while you are stealthed, a stack every 1.2 sec up to 20. Each ability that deals damage or heals '
+             'spends up to 5 stacks: 5% more damage or healing per stack spent, and half the threat (passed to your pet '
+             'or a group member the enemy is attacking; none cut when it is attacking you). Casting Shadowmeld gives 10 '
+             'stacks at once. Fades 15 sec after stealth ends.',
+             'Your next abilities deal or heal more and cause less threat: up to 5 stacks each, 5% per stack.',
              3701, 20, [(MOD_DAMAGE_PERCENT_DONE, 5, ALL_SCHOOLS), (MOD_HEALING_DONE_PERCENT, 5, 0),
-                        (MOD_POWER_COST_PCT, -1, ALL_SCHOOLS)],
-             {34: NEXT_ABILITY, 35: 100, 36: 1, 131: VISUAL_AMBUSH_READY}),  # achievement_profession_fishing_findfish; one charge
+                        (MOD_THREAT, 0, ALL_SCHOOLS)],
+             {34: NEXT_ABILITY, 35: 100, 131: VISUAL_AMBUSH_READY}),  # achievement_profession_fishing_findfish; the server spends the stacks
     AMBUSH_RECHARGING: ('Ambush Recharging',
                         'Ambush was readied recently: entering stealth won\'t ready it again until this runs out.',
                         'Entering stealth won\'t ready Ambush again until this runs out.',
@@ -312,11 +313,13 @@ SPELLS = {
                      'more damage. Blood Fury adds a stack too.',
                      '', 6200, 0, [(DUMMY, 0, 0)], {4: BOOK_PASSIVE}),
     BOOK_AMBUSH: ('Ambush',
-                  'Stealth (Shadowmeld or a class stealth) builds Ambush, a stack every 0.8 sec up to 20: each stack '
-                  'makes your next ability cost 1% less and deal or heal 5% more (10 stacks: 50% more; 20: 100% more). '
-                  'Casting Shadowmeld gives 10 stacks at once. Unused stacks fade 15 sec after stealth ends. Standing '
-                  'still out of combat for 15 sec slips you into Shadowmeld without using its cooldown (not in '
-                  'battlegrounds or arenas); stacks then build from none.',
+                  'Stealth (Shadowmeld or a class stealth) builds Ambush, a stack every 1.2 sec up to 20 (24 sec). Each '
+                  'ability that deals damage or heals spends up to 5: 5% more per stack spent (+25% for 5), so a full '
+                  'Ambush powers your next 4 abilities. They cause half the threat, passed to your pet or a group member '
+                  'the enemy is attacking; full threat against an enemy attacking you. Casting Shadowmeld gives 10 stacks '
+                  'at once, and its cooldown is 1 min. Unused stacks fade 15 sec after stealth ends. Standing still out '
+                  'of combat for 15 sec slips you into Shadowmeld without using its cooldown (not while carrying a flag); '
+                  'stacks then build from none.',
                   '', 3701, 0, [(DUMMY, 0, 0)], {4: BOOK_PASSIVE}),
     BOOK_VOODOO: ('Voodoo Regeneration',
                   'Health regenerates 50% faster out of combat. In combat, regenerate 0.3% of maximum health per '
@@ -536,14 +539,15 @@ NOTES = ["-- Abyssal Hunger (9990020) keeps its spell row (the client patch has 
 # spell_script_names rows: id -> script (in the server patch named next to the spell)
 SCRIPTS = {
     BARRIER_SHIELD: 'spell_wcme_manaforged_barrier',  # patches/60-manaforged-barrier.ps1
-    20578: 'spell_wcme_cannibalize',  # Cannibalize's channel: Grave Feast charges and Gorged (patches/72-racial-grave-defiance.ps1)
+    20578: 'spell_wcme_cannibalize',
+    AMBUSH: 'spell_wcme_ambush',  # spends up to 5 stacks per ability (patches/57-racial-ambush.ps1)  # Cannibalize's channel: Grave Feast charges and Gorged (patches/72-racial-grave-defiance.ps1)
 }
 
 # spell_proc rows (charges used up by the next ability): id -> (ProcFlags, SpellTypeMask, SpellPhaseMask, Charges)
 PROCS = {
     # Used by the next ability that lands, whatever it does: damage and heals, and also spells that only apply an aura
     # (Renew, Corruption: they would otherwise keep the +50% on every cast, and buffs can't be told apart from them).
-    AMBUSH: (NEXT_ABILITY, 7, 2, 1),
+    AMBUSH: (NEXT_ABILITY, 7, 2, 0),  # no charges: spell_wcme_ambush spends up to 5 stacks per ability
 }
 
 STRINGS = {136: 0, 170: 1, 187: 2}  # enUS name, description, aura text (index into the tuple above)
