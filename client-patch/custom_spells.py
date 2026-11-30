@@ -233,12 +233,14 @@ SPELLS = {
     BLOODRUSH_RECKLESS: ('Rush', 'Damage taken increased by 1% per stack of Rush.', '', 516, 5,
                          [(MOD_DAMAGE_PERCENT_TAKEN, 1, ALL_SCHOOLS)], {4: HIDDEN}),
     AMBUSH: ('Ambush',
-             'Entering stealth readies your next ability: it costs 10% less and deals or heals 50% more. At most once '
-             'every 20 sec.',
-             'Your next ability costs 10% less and deals or heals 50% more.',
-             3701, 0, [(MOD_DAMAGE_PERCENT_DONE, 50, ALL_SCHOOLS), (MOD_HEALING_DONE_PERCENT, 50, 0),
-                       (MOD_POWER_COST_PCT, -10, ALL_SCHOOLS)],
-             {34: NEXT_ABILITY, 35: 100, 36: 1, 131: VISUAL_AMBUSH_READY}),  # achievement_profession_fishing_findfish; one charge
+             'Builds while you are stealthed, a stack every 1.2 sec up to 20. Each ability that deals damage or heals '
+             'spends up to 5 stacks: 5% more damage or healing per stack spent, and half the threat (passed to your pet '
+             'or a group member the enemy is attacking; none cut when it is attacking you). Casting Shadowmeld gives 10 '
+             'stacks at once. Fades 15 sec after stealth ends.',
+             'Your next abilities deal or heal more and cause less threat: up to 5 stacks each, 5% per stack.',
+             3701, 20, [(MOD_DAMAGE_PERCENT_DONE, 0, ALL_SCHOOLS), (MOD_HEALING_DONE_PERCENT, 0, 0),
+                        (MOD_THREAT, 0, ALL_SCHOOLS)],
+             {4: 0, 131: VISUAL_AMBUSH_READY}),  # achievement_profession_fishing_findfish; the server sets the effects when it spends stacks; right-click cancels it
     AMBUSH_RECHARGING: ('Ambush Recharging',
                         'Ambush was readied recently: entering stealth won\'t ready it again until this runs out.',
                         'Entering stealth won\'t ready Ambush again until this runs out.',
@@ -312,8 +314,13 @@ SPELLS = {
                      'stack) and Rush doesn\'t run down.',
                      '', 6200, 0, [(DUMMY, 0, 0)], {4: BOOK_PASSIVE}),
     BOOK_AMBUSH: ('Ambush',
-                  'Entering stealth (Shadowmeld or a class stealth) readies your next ability: it costs 10% less and '
-                  'deals or heals 50% more. At most once every 20 sec (Ambush Recharging shows the wait).',
+                  'Stealth (Shadowmeld or a class stealth) builds Ambush, a stack every 1.2 sec up to 20 (24 sec). Each '
+                  'ability that deals damage or heals spends up to 5: 5% more per stack spent (+25% for 5), so a full '
+                  'Ambush powers your next 4 abilities. They cause half the threat, passed to your pet or a group member '
+                  'the enemy is attacking; full threat against an enemy attacking you. Casting Shadowmeld gives 10 stacks '
+                  'at once, and its cooldown is 1 min. Unused stacks fade 15 sec after stealth ends. Standing still out '
+                  'of combat for 15 sec slips you into Shadowmeld without using its cooldown (not while carrying a flag); '
+                  'stacks then build from none.',
                   '', 3701, 0, [(DUMMY, 0, 0)], {4: BOOK_PASSIVE}),
     BOOK_VOODOO: ('Voodoo Regeneration',
                   'Health regenerates 50% faster out of combat. In combat, regenerate 0.3% of maximum health per '
@@ -524,7 +531,7 @@ RANKS = {spell: 'Racial Passive' for spell in (BOOK_PLAINSRUNNING, BOOK_BLOODRUS
                                                BOOK_ARCANE_HUNGER, BOOK_PROSPECTOR)}
 
 # Rows we used to add and still delete, so servers that ran an older file lose them
-RETIRED_PROCS = [ABYSSAL_HUNGER]
+RETIRED_PROCS = [ABYSSAL_HUNGER, AMBUSH]  # Ambush: the server spends its stacks at the cast since 30 Nov
 RETIRED_SCRIPTS = ['spell_wcme_abyssal_hunger']
 # Comment lines at the end of the SQL file
 NOTES = ["-- Abyssal Hunger (9990020) keeps its spell row (the client patch has it) but nothing applies it since review 2026-11-18:",
@@ -540,7 +547,6 @@ SCRIPTS = {
 PROCS = {
     # Used by the next ability that lands, whatever it does: damage and heals, and also spells that only apply an aura
     # (Renew, Corruption: they would otherwise keep the +50% on every cast, and buffs can't be told apart from them).
-    AMBUSH: (NEXT_ABILITY, 7, 2, 1),
 }
 
 STRINGS = {136: 0, 170: 1, 187: 2}  # enUS name, description, aura text (index into the tuple above)
@@ -601,13 +607,15 @@ def sql(fields=234):
     out.append("INSERT INTO `spell_dbc` VALUES")
     out.append(",\n".join("(" + ", ".join(value(c, v, i) for c, v in enumerate(row(i, fields))) + ")" for i in ids) + ";")
     procs = sorted(PROCS)
-    out.append("INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES " + ", ".join(f"('spell_proc', {i})" for i in procs) + ";")
+    if procs:
+        out.append("INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES " + ", ".join(f"('spell_proc', {i})" for i in procs) + ";")
     out.append("DELETE FROM `spell_proc` WHERE `SpellId` IN (" + ", ".join(map(str, sorted(procs + RETIRED_PROCS))) + ");")
-    out.append("INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, "
-               "`SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, "
-               "`DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES")
-    out.append(",\n".join(f"({i}, 0, 0, 0, 0, 0, {f}, {s}, {ph}, 0, 0, 0, 0, 100, 0, {c})"
-                          for i, (f, s, ph, c) in ((i, PROCS[i]) for i in procs)) + ";")
+    if procs:
+        out.append("INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, "
+                   "`SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, "
+                   "`DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES")
+        out.append(",\n".join(f"({i}, 0, 0, 0, 0, 0, {f}, {s}, {ph}, 0, 0, 0, 0, 100, 0, {c})"
+                              for i, (f, s, ph, c) in ((i, PROCS[i]) for i in procs)) + ";")
     scripts = sorted(SCRIPTS)
     out.append("DELETE FROM `spell_script_names` WHERE `ScriptName` IN (" +
                ", ".join(f"'{name}'" for name in [SCRIPTS[i] for i in scripts] + RETIRED_SCRIPTS) + ");")
