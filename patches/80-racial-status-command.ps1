@@ -111,7 +111,7 @@ private:
                     std::to_string(2 * Stacks(player, 9990002)) + "% damage).");
                 if (uint32 const rush = Stacks(player, 9990003))
                     Say(handler, "Rush: " + std::to_string(rush) + " stacks (+" + std::to_string(10 * rush) + "% speed, +" +
-                        std::to_string(2 * rush) + "% haste, " + std::to_string(2 * rush) + "% more damage taken), " +
+                        std::to_string(2 * rush) + "% haste, " + std::to_string(rush) + "% more damage taken), " +
                         Time(Seconds(player, 9990003)) + " left unless you kill again.");
                 else
                     Say(handler, "Rush: none. A killing blow or Blood Fury adds a stack.");
