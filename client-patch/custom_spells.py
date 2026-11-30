@@ -240,7 +240,7 @@ SPELLS = {
              'Your next abilities deal or heal more and cause less threat: up to 5 stacks each, 5% per stack.',
              3701, 20, [(MOD_DAMAGE_PERCENT_DONE, 0, ALL_SCHOOLS), (MOD_HEALING_DONE_PERCENT, 0, 0),
                         (MOD_THREAT, 0, ALL_SCHOOLS)],
-             {131: VISUAL_AMBUSH_READY}),  # achievement_profession_fishing_findfish; the server sets the effects when it spends stacks
+             {4: 0, 131: VISUAL_AMBUSH_READY}),  # achievement_profession_fishing_findfish; the server sets the effects when it spends stacks; right-click cancels it
     AMBUSH_RECHARGING: ('Ambush Recharging',
                         'Ambush was readied recently: entering stealth won\'t ready it again until this runs out.',
                         'Entering stealth won\'t ready Ambush again until this runs out.',

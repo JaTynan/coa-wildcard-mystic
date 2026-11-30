@@ -79,14 +79,15 @@ Spirit's five buffs and their time left; Plainsrunning's speed and charge, and R
   - The damage taken is a separate hidden aura kept at Rush's stacks, because a harmful effect inside Rush would show
     Rush as a debuff; it's put back if something removes it (Divine Shield, say) while Rush lasts.
 - Night Elf Ambush: `patches/57-racial-ambush.ps1` (`Racials.Ambush`). Buff 9990004 holds up to 20 stacks; its
-  damage, healing and threat effects are 0 except for a 1.5 sec window after the player casts an ability that deals
+  damage, healing and threat effects are 0 except for a 2.5 sec window after the player casts an ability that deals
   damage or heals (not a triggered spell). At that cast the server spends up to 5 stacks and sets the effects: 5% per
   stack spent; threat 0 against an enemy attacking you, a 50% threat redirect for the window to a pet or group member
   the enemy is attacking (the core's Misdirection mechanism), or -50% otherwise (and for heals and untargeted area
   abilities, unless enemies are attacking you). A channel's window lasts the whole channel. Abilities that do
   their damage only through dummy or script effects aren't recognised and don't spend stacks; those that trigger a
-  damaging or healing spell are (one level). The buff isn't saved at logout. Auto-attacks inside the window share
-  the boost. Casting Shadowmeld gives 10 stacks even when already
+  damaging or healing spell are (one level). The buff isn't saved at logout and can be cancelled with a right-click
+  (a tank who doesn't want it). A new boosted ability keeps an open window open (a bolt may still be flying).
+  Auto-attacks and procs inside the window share the boost. Casting Shadowmeld gives 10 stacks even when already
   stealthed; the automatic Shadowmeld is applied as an aura, so it neither starts the cooldown nor gives stacks.
   Shadowmeld's cooldown is 1 min (server spell fix and client patch). No spell_proc row since this rework. Ambush
   Recharging (9990059) is no longer applied.

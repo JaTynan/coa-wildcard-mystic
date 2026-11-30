@@ -6,7 +6,7 @@
 # Casting Shadowmeld gives 10 stacks at once, and Shadowmeld's cooldown is 1 min for everyone (Night Elves are the only
 # race with it). A Night Elf player who stands still out of combat for 15 sec slips into Shadowmeld by itself, without
 # its cooldown, and stacks then build from none; also in battlegrounds, but not while carrying a flag, nor in arenas. Unused stacks
-# fade 15 sec after stealth ends. Procs and poisons get no bonus; auto-attacks share it only during the 1.5 sec window
+# fade 15 sec after stealth ends. Procs and poisons get no bonus; auto-attacks share it only during the 2.5 sec window
 # after a boosted ability. Abilities that neither deal damage nor heal don't spend stacks. The buff is our spell
 # 9990004 (sql/enchants/150-custom-spells.sql and the client patch, client-patch/custom_spells.py). Run by the build from the
 # workspace root, after 40-battlegrounds.ps1 and 54-racial-plainsrunning.ps1. Throws if an anchor is gone. Listed in
@@ -38,8 +38,8 @@ $class = @'
 // How it works: the buff 9990004 holds the stacks; its damage, healing and threat effects are 0 except for a short
 // window after the player casts an ability that deals damage or heals. At that cast the stacks are spent (up to 5)
 // and the effects are set (5% per stack spent; threat 0 or -50%, or a 50% hand-off). The window covers the ability's
-// own hit, including a projectile in flight; auto-attacks inside it share the boost, which is the price of not
-// tracking each hit. Triggered spells (procs, poisons) never open a window.
+// own hit, including a bolt in flight; auto-attacks and procs inside it share the boost, which is the price of not
+// tracking each hit. Triggered spells (procs, poisons) never open a window themselves.
 namespace WcmeAmbush
 {
     constexpr uint32 Ready = 9990004;      // up to 20 stacks
@@ -53,7 +53,7 @@ namespace WcmeAmbush
     constexpr uint32 StackMs = 1200;
     constexpr uint32 StillMs = 15000;       // standing still out of combat before the automatic Shadowmeld
     constexpr uint32 FadeMs = 15000;        // after stealth ends, unused stacks fade
-    constexpr uint32 BoostMs = 1500;        // the window for the ability's hit (a projectile in flight included)
+    constexpr uint32 BoostMs = 2500;        // the window for the ability's hit (a bolt from 40 yd included)
 
     inline bool IsShadowmeld(uint32 id) { return id == 58984 || id == 59002 || id == 1158984; }
 
@@ -223,10 +223,9 @@ public:
             EndBoost(player); // the last stacks went on the ability before: this one gets nothing
             return;
         }
-        EndBoost(player); // a window still open from the ability before
-        ready = player->GetAura(Ready);
-        if (!ready)
-            return;
+        // A window still open from the ability before stays open (its bolt may still be flying); only its hand-off goes.
+        if (player->WcmeAmbushActiveMs)
+            player->GetThreatMgr().UnregisterRedirectThreat(Ready);
         uint8 const have = ready->GetStackAmount();
         uint8 const spend = std::min<uint8>(SpendStacks, have);
         // Threat: the enemy attacking you, normal; attacking your pet or a group member, half to them; else cut.
