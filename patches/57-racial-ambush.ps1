@@ -20,7 +20,7 @@ $file = 'core/src/server/game/Entities/Player/Player.h'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
 $anchor = "public:`n    explicit Player(WorldSession* session);`n"
 if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw 'Core changed: the Player constructor in Player.h was not found' }
-$add = "    bool WcmeAmbushStealthed = false;`n    uint32 WcmeAmbushStackTimer = 0;`n    uint32 WcmeAmbushStillMs = 0;`n    float WcmeAmbushX = 0.0f, WcmeAmbushY = 0.0f, WcmeAmbushZ = 0.0f;`n    uint32 WcmeAmbushActiveMs = 0;   // time left on the boost of the ability just cast`n    bool WcmeAmbushEmpty = false;    // the last stacks were spent: the buff goes when the boost ends`n    int32 WcmeAmbushBoost = 0;       // the open window's damage and healing, and its threat effect`n    int32 WcmeAmbushBoostThreat = 0;`n"
+$add = "    bool WcmeAmbushStealthed = false;`n    uint32 WcmeAmbushStackTimer = 0;`n    uint32 WcmeAmbushStillMs = 0;`n    float WcmeAmbushX = 0.0f, WcmeAmbushY = 0.0f, WcmeAmbushZ = 0.0f;`n    uint32 WcmeAmbushActiveMs = 0;   // time left on the boost of the ability just cast`n    bool WcmeAmbushEmpty = false;    // the last stacks were spent: the buff goes when the boost ends`n    int32 WcmeAmbushBoost = 0;       // the open window's damage and healing, and its threat effect`n    int32 WcmeAmbushBoostThreat = 0;`n    bool WcmeAmbushChannel = false;  // the open window is a channel's`n"
 Set-Content $file $text.Replace($anchor, $anchor + $add) -NoNewline
 }
 
@@ -133,6 +133,7 @@ namespace WcmeAmbush
         player->WcmeAmbushEmpty = false;
         player->WcmeAmbushBoost = 0;
         player->WcmeAmbushBoostThreat = 0;
+        player->WcmeAmbushChannel = false;
     }
 }
 
@@ -254,8 +255,10 @@ public:
         player->WcmeAmbushBoost = PerStack * spend;
         player->WcmeAmbushBoostThreat = threat;
         SetAmounts(ready, player->WcmeAmbushBoost, threat);
-        // A channel keeps the boost for its whole length, so its ticks are covered.
-        player->WcmeAmbushActiveMs = info->IsChanneled() ? std::max<uint32>(BoostMs, uint32(std::max(0, info->GetDuration())) + 500) : BoostMs;
+        // A channel keeps the boost while it lasts (at most 10 sec), so its ticks are covered; it ends with the channel.
+        player->WcmeAmbushChannel = info->IsChanneled();
+        player->WcmeAmbushActiveMs = player->WcmeAmbushChannel ?
+            std::min<uint32>(10000, std::max<uint32>(BoostMs, uint32(std::max(0, info->GetDuration())) + 500)) : BoostMs;
     }
 
     void OnPlayerUpdate(Player* player, uint32 diff) override
@@ -265,6 +268,12 @@ public:
             return;
         if (player->WcmeAmbushActiveMs)
         {
+            // A channel that stopped early (moved, interrupted, cancelled): half a second more for its last tick.
+            if (player->WcmeAmbushChannel && !player->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+            {
+                player->WcmeAmbushChannel = false;
+                player->WcmeAmbushActiveMs = std::min<uint32>(player->WcmeAmbushActiveMs, 500);
+            }
             if (player->WcmeAmbushActiveMs > diff)
                 player->WcmeAmbushActiveMs -= diff;
             else
