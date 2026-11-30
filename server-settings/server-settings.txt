@@ -641,6 +641,13 @@ modules\playerbots.conf | AiPlayerbot.BroadcastChanceQuestAccepted = 600
 modules\playerbots.conf | AiPlayerbot.BroadcastChanceQuestTurnedIn = 1500
 modules\playerbots.conf | AiPlayerbot.BroadcastChanceQuestUpdateComplete = 150
 modules\playerbots.conf | AiPlayerbot.BroadcastChanceSuggestQuest = 1500
+# Bot loot announcements in Zone chat (29 Nov, James: a bot announced Scroll of Fortune XI, XII, XIII, XIV and XV one
+# after another). Scrolls of Fortune are Legendary and come several at a time, and Legendary and Artifact loot was
+# announced at the maximum chance (30000 of 30000, SQUID's default). Now about 1 in 10 for Legendary and Artifact
+# (was 30000) and 1 in 3 for Epic (was 30000); Rare and below keep SQUID's defaults. 0 turns one off.
+modules\playerbots.conf | AiPlayerbot.BroadcastChanceLootingItemEpic = 10000
+modules\playerbots.conf | AiPlayerbot.BroadcastChanceLootingItemLegendary = 3000
+modules\playerbots.conf | AiPlayerbot.BroadcastChanceLootingItemArtifact = 3000
 # More bots: 1,000 (SQUID's notes: 500 fit comfortably in 16 GB, 5,000 ran in about 9 GB). New bots are created
 # and log in gradually after the first start. Watch World speed in the manager; lower these if it drops.
 # 1,000 bots kept one core busy while the other seven idled (21% CPU, 30 ms a tick, 7 Nov). Maps (each continent,
