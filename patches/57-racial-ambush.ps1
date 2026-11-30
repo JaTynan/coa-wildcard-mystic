@@ -6,7 +6,7 @@
 # Casting Shadowmeld gives 10 stacks at once, and Shadowmeld's cooldown is 1 min for everyone (Night Elves are the only
 # race with it). A Night Elf player who stands still out of combat for 15 sec slips into Shadowmeld by itself, without
 # its cooldown, and stacks then build from none; also in battlegrounds, but not while carrying a flag, nor in arenas. Unused stacks
-# fade 15 sec after stealth ends. Procs and poisons get no bonus; auto-attacks share it only during the 2.5 sec window
+# fade 15 sec after stealth ends. Procs and poisons never spend stacks; they and auto-attacks share the boost only during the 2.5 sec window
 # after a boosted ability. Abilities that neither deal damage nor heal don't spend stacks. The buff is our spell
 # 9990004 (sql/enchants/150-custom-spells.sql and the client patch, client-patch/custom_spells.py). Run by the build from the
 # workspace root, after 40-battlegrounds.ps1 and 54-racial-plainsrunning.ps1. Throws if an anchor is gone. Listed in
