@@ -20,7 +20,7 @@ $file = 'core/src/server/game/Entities/Player/Player.h'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
 $anchor = "public:`n    explicit Player(WorldSession* session);`n"
 if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw 'Core changed: the Player constructor in Player.h was not found' }
-$add = "    bool WcmeAmbushStealthed = false;`n    uint32 WcmeAmbushStackTimer = 0;`n    uint32 WcmeAmbushStillMs = 0;`n    float WcmeAmbushX = 0.0f, WcmeAmbushY = 0.0f, WcmeAmbushZ = 0.0f;`n    uint32 WcmeAmbushActiveMs = 0;   // time left on the boost of the ability just cast`n    bool WcmeAmbushEmpty = false;    // the last stacks were spent: the buff goes when the boost ends`n"
+$add = "    bool WcmeAmbushStealthed = false;`n    uint32 WcmeAmbushStackTimer = 0;`n    uint32 WcmeAmbushStillMs = 0;`n    float WcmeAmbushX = 0.0f, WcmeAmbushY = 0.0f, WcmeAmbushZ = 0.0f;`n    uint32 WcmeAmbushActiveMs = 0;   // time left on the boost of the ability just cast`n    bool WcmeAmbushEmpty = false;    // the last stacks were spent: the buff goes when the boost ends`n    int32 WcmeAmbushBoost = 0;       // the open window's damage and healing, and its threat effect`n    int32 WcmeAmbushBoostThreat = 0;`n"
 Set-Content $file $text.Replace($anchor, $anchor + $add) -NoNewline
 }
 
@@ -57,8 +57,9 @@ namespace WcmeAmbush
 
     inline bool IsShadowmeld(uint32 id) { return id == 58984 || id == 59002 || id == 1158984; }
 
-    // Does the ability deal damage or heal? (Buffs, marks and crowd control don't spend stacks.)
-    inline bool DealsOrHeals(SpellInfo const* info)
+    // Does the ability deal damage or heal, itself or through a spell it triggers (one level)? Buffs, marks and crowd
+    // control don't spend stacks. Abilities driven only by dummy or script effects aren't recognised (docs/race-kits.md).
+    inline bool DealsOrHeals(SpellInfo const* info, bool follow = true)
     {
         for (SpellEffectInfo const& effect : info->Effects)
         {
@@ -66,12 +67,30 @@ namespace WcmeAmbush
             {
                 case SPELL_EFFECT_SCHOOL_DAMAGE: case SPELL_EFFECT_HEALTH_LEECH: case SPELL_EFFECT_HEAL:
                 case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL: case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
-                case SPELL_EFFECT_WEAPON_DAMAGE: case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+                case SPELL_EFFECT_WEAPON_DAMAGE: case SPELL_EFFECT_NORMALIZED_WEAPON_DMG: case SPELL_EFFECT_POWER_BURN:
+                case SPELL_EFFECT_HEAL_MAX_HEALTH: case SPELL_EFFECT_HEAL_MECHANICAL: case SPELL_EFFECT_HEAL_PCT:
                     return true;
+                case SPELL_EFFECT_TRIGGER_SPELL: case SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE: case SPELL_EFFECT_TRIGGER_MISSILE:
+                    if (follow && effect.TriggerSpell)
+                        if (SpellInfo const* triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell))
+                            if (DealsOrHeals(triggered, false))
+                                return true;
+                    break;
                 case SPELL_EFFECT_APPLY_AURA: case SPELL_EFFECT_PERSISTENT_AREA_AURA:
-                    if (effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE || effect.ApplyAuraName == SPELL_AURA_PERIODIC_HEAL ||
-                        effect.ApplyAuraName == SPELL_AURA_PERIODIC_LEECH)
-                        return true;
+                    switch (effect.ApplyAuraName)
+                    {
+                        case SPELL_AURA_PERIODIC_DAMAGE: case SPELL_AURA_PERIODIC_HEAL: case SPELL_AURA_PERIODIC_LEECH:
+                        case SPELL_AURA_PERIODIC_DAMAGE_PERCENT: case SPELL_AURA_OBS_MOD_HEALTH:
+                            return true;
+                        case SPELL_AURA_PERIODIC_TRIGGER_SPELL: case SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE:
+                            if (follow && effect.TriggerSpell)
+                                if (SpellInfo const* triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell))
+                                    if (DealsOrHeals(triggered, false))
+                                        return true;
+                            break;
+                        default:
+                            break;
+                    }
                     break;
                 default:
                     break;
@@ -82,7 +101,9 @@ namespace WcmeAmbush
 
     inline bool IsHeal(SpellInfo const* info)
     {
-        return info->HasEffect(SPELL_EFFECT_HEAL) || info->HasAura(SPELL_AURA_PERIODIC_HEAL);
+        return info->HasEffect(SPELL_EFFECT_HEAL) || info->HasEffect(SPELL_EFFECT_HEAL_PCT) ||
+            info->HasEffect(SPELL_EFFECT_HEAL_MAX_HEALTH) || info->HasAura(SPELL_AURA_PERIODIC_HEAL) ||
+            info->HasAura(SPELL_AURA_OBS_MOD_HEALTH);
     }
 
     // The buff's effects: the boost while a window is open, otherwise 0.
@@ -110,6 +131,8 @@ namespace WcmeAmbush
                 SetAmounts(ready, 0, 0);
         }
         player->WcmeAmbushEmpty = false;
+        player->WcmeAmbushBoost = 0;
+        player->WcmeAmbushBoostThreat = 0;
     }
 }
 
@@ -127,8 +150,7 @@ public:
             // Spent but still open: the new stacks replace the last one.
             player->WcmeAmbushEmpty = false;
             ready->SetStackAmount(std::min<uint8>(MaxStacks, count));
-            if (!player->WcmeAmbushActiveMs)
-                SetAmounts(ready, 0, 0);
+            SetAmounts(ready, player->WcmeAmbushBoost, player->WcmeAmbushBoostThreat);
             return;
         }
         uint8 have = ready ? ready->GetStackAmount() : 0;
@@ -136,6 +158,7 @@ public:
             return;
         if (!ready)
         {
+            player->WcmeAmbushEmpty = false; // a spent buff that already expired
             ready = player->AddAura(Ready, player);
             if (!ready)
                 return;
@@ -145,8 +168,7 @@ public:
         uint8 const want = uint8(std::min<uint32>(MaxStacks, uint32(have) + count));
         if (want != have)
             ready->SetStackAmount(want);
-        if (!player->WcmeAmbushActiveMs)
-            SetAmounts(ready, 0, 0);
+        SetAmounts(ready, player->WcmeAmbushBoost, player->WcmeAmbushBoostThreat); // keeps an open window's boost
         if (want >= MaxStacks)
             WcmeFx::Play(player, 0, 6346); // the wisp's "yes", at full strength; the buff wears the starlight hands
     }
@@ -193,8 +215,13 @@ public:
             return;
         }
         Aura* ready = player->GetAura(Ready);
-        if (!ready || player->WcmeAmbushEmpty || !DealsOrHeals(info))
+        if (!ready || !DealsOrHeals(info))
             return;
+        if (player->WcmeAmbushEmpty)
+        {
+            EndBoost(player); // the last stacks went on the ability before: this one gets nothing
+            return;
+        }
         EndBoost(player); // a window still open from the ability before
         ready = player->GetAura(Ready);
         if (!ready)
@@ -218,14 +245,17 @@ public:
                     threat = ThreatCut;
             }
         }
-        else if (!target)
-            threat = ThreatCut; // an area ability with no target: the cut
+        else if (!target && player->getAttackers().empty())
+            threat = ThreatCut; // an area ability with no target: the cut, unless enemies are attacking you
         if (have > spend)
             ready->SetStackAmount(have - spend);
         else
             player->WcmeAmbushEmpty = true; // keep the buff for its effects until the window ends
-        SetAmounts(ready, PerStack * spend, threat);
-        player->WcmeAmbushActiveMs = BoostMs;
+        player->WcmeAmbushBoost = PerStack * spend;
+        player->WcmeAmbushBoostThreat = threat;
+        SetAmounts(ready, player->WcmeAmbushBoost, threat);
+        // A channel keeps the boost for its whole length, so its ticks are covered.
+        player->WcmeAmbushActiveMs = info->IsChanneled() ? std::max<uint32>(BoostMs, uint32(std::max(0, info->GetDuration())) + 500) : BoostMs;
     }
 
     void OnPlayerUpdate(Player* player, uint32 diff) override
@@ -298,13 +328,20 @@ $anchor = "void SpellMgr::LoadSpellInfoCorrections()`n{`n    uint32 oldMSTime = 
 if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw 'CoA changed: LoadSpellInfoCorrections was not found' }
 $fix = @'
 
-    // Wildcard: Night Elf Ambush (docs/race-kits.md): Shadowmeld's cooldown is 1 min. Spell data loads once at server
-    // start, so the setting is read then.
+    // Wildcard: Night Elf Ambush (docs/race-kits.md): Shadowmeld's cooldown is 1 min, and the Ambush buff isn't saved.
+    // Spell data loads once at server start, so the setting is read then.
     if (sConfigMgr->GetOption<bool>("Racials.Ambush", true))
+    {
         ApplySpellFix({ 58984, 59002, 1158984 }, [](SpellInfo* spellInfo)
         {
             spellInfo->RecoveryTime = 60000;
         });
+        // The Ambush buff isn't saved: its boost window and stacks don't survive a logout.
+        ApplySpellFix({ 9990004 }, [](SpellInfo* spellInfo)
+        {
+            spellInfo->AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
+        });
+    }
 '@
 if (-not $text.Contains("#include `"Config.h`"`n")) {
     $first = "#include `"SpellMgr.h`"`n"

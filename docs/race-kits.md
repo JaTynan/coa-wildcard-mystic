@@ -83,7 +83,10 @@ Spirit's five buffs and their time left; Plainsrunning's speed and charge, and R
   damage or heals (not a triggered spell). At that cast the server spends up to 5 stacks and sets the effects: 5% per
   stack spent; threat 0 against an enemy attacking you, a 50% threat redirect for the window to a pet or group member
   the enemy is attacking (the core's Misdirection mechanism), or -50% otherwise (and for heals and untargeted area
-  abilities). Auto-attacks inside the window share the boost. Casting Shadowmeld gives 10 stacks even when already
+  abilities, unless enemies are attacking you). A channel's window lasts the whole channel. Abilities that do
+  their damage only through dummy or script effects aren't recognised and don't spend stacks; those that trigger a
+  damaging or healing spell are (one level). The buff isn't saved at logout. Auto-attacks inside the window share
+  the boost. Casting Shadowmeld gives 10 stacks even when already
   stealthed; the automatic Shadowmeld is applied as an aura, so it neither starts the cooldown nor gives stacks.
   Shadowmeld's cooldown is 1 min (server spell fix and client patch). No spell_proc row since this rework. Ambush
   Recharging (9990059) is no longer applied.
