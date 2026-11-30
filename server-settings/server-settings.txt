@@ -109,7 +109,7 @@ worldserver.conf | Racials.Plainsrunning = 1
 # (up to 5, 15 sec, each kill restarts it): +10% speed on foot and +2% haste per stack, and 1% more damage taken (2%
 # until 30 Nov). For 10 sec after Blood Fury, Bloodrush stays on (at least one stack) and Rush doesn't run down. 0 = off.
 worldserver.conf | Racials.Bloodrush = 1
-# Night Elf Ambush (race kits; reworked 30 Nov, James): stealth builds up to 20 stacks, one every 1.2 sec; each
+# Night Elf Elune's Veil (race kits; reworked 30 Nov and renamed from Ambush, James; the setting keeps its name): stealth builds up to 20 stacks, one every 1.2 sec; each
 # damaging or healing ability spends up to 5 for 5% more per stack and half the threat (passed to your pet or a group
 # member the enemy is attacking); Shadowmeld gives 10. Also makes Shadowmeld's cooldown 1 min (read at server start).
 # 0 = off.

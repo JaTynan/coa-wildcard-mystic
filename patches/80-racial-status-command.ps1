@@ -123,11 +123,11 @@ private:
                 {
                     uint32 const stacks = ready->GetStackAmount();
                     uint32 const next = std::min<uint32>(5, stacks);
-                    Say(handler, "Ambush: " + std::to_string(stacks) + " of 20 stacks. Your next ability deals or heals " +
+                    Say(handler, "Elune's Veil: " + std::to_string(stacks) + " of 20 stacks. Your next ability deals or heals " +
                         std::to_string(next * 5) + "% more, with half the threat.");
                 }
                 else
-                    Say(handler, "Ambush: no stacks. Stealth builds a stack every 1.2 sec; Shadowmeld gives 10 at once.");
+                    Say(handler, "Elune's Veil: no stacks. Stealth builds a stack every 1.2 sec; Shadowmeld gives 10 at once.");
                 break;
             }
             case RACE_TROLL:
