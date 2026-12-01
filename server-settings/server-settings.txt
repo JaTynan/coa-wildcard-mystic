@@ -727,8 +727,8 @@ modules\coa.conf | CoA.MysticEnchants.SkipMissingSpells = 1
 # Same idea: checked at every startup, an enchant rolls again once given behaviour. Known limit: about 70
 # enchants that work through hard-coded C++ checks look the same and are left out too.
 modules\coa.conf | CoA.MysticEnchants.SkipDudSpells = 1
-# Ascension's stack limits (2 Dec, James; patches/15-mystic-enchant-ascension-stacks.ps1): 265 enchants whose Spell.dbc
-# stack amount is 1 (247 Uncommon, 18 Rare) stack to 3, as Ascension's own list gives. 0 = the Spell.dbc values.
+# Ascension's stack limits (2 Dec, James; patches/15-mystic-enchant-ascension-stacks.ps1): 247 enchants whose Spell.dbc
+# stack amount is 1 stack to 3, as Ascension's own list gives (18 left out, see the patch). 0 = the Spell.dbc values.
 # Read at server start; needs the build with patch 15. Copies already slotted stay if it is turned off.
 modules\coa.conf | CoA.MysticEnchants.AscensionStacks = 1
 
