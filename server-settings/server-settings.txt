@@ -37,9 +37,10 @@ modules\wildcard.conf | Wildcard.TalentRankRolls = 2
 modules\wildcard.conf | Wildcard.FreeScrolls = 0
 # Tank threat (2 Dec, James; patches/17-stock-tank-stance-threat.ps1; player report #347): CoA's data left Defensive
 # Stance, Bear Form, Frost Presence and Righteous Fury with no threat bonus, so tanks in them (bots included) generated
-# DPS-level threat. Threat in those stances is multiplied by this times Rate.Threat.TankStance (2): 2.07 = Ascension's
-# Bear Form +107%, about 4x in all. 0 = off. Read at the first threat after start; needs the build with patch 17.
-modules\wildcard.conf | Wildcard.StockTankStanceThreat = 2.07
+# DPS-level threat. Threat in those stances is multiplied by this times Rate.Threat.TankStance (2): 2.5 = 5x in all, the
+# middle of CoA's own tank stances (balance review, 2 Dec; 2.07 would be Wrath's 2.07x doubled). Mana-forged Barrier gets
+# only the rate. 0 = off. Read at the first threat after start; needs the build with patch 17.
+modules\wildcard.conf | Wildcard.StockTankStanceThreat = 2.5
 # Moving interrupts casts (2 Dec, James; patches/16-moving-interrupts-casts.ps1; player report #348): CoA's spell data
 # lost the "interrupted by movement" flag on 19 class abilities with a cast time (Fireball, Lightning Bolt, Healing Wave,
 # Immolate and others), so they could be cast while running. 1 = restore it (stock rule), 0 = CoA's data. Read at server

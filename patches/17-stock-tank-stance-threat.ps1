@@ -5,8 +5,10 @@
 # +400%. CoA's own class tank stances (807725-807736) give +120% to +360% and are doubled again by Rate.Threat.TankStance
 # (ThreatManager::CalculateModifiedThreat), which only recognises those 12 spells. Here a player in Defensive Stance,
 # Bear or Dire Bear Form, Frost Presence or Righteous Fury (and not in a CoA tank stance) gets
-# Wildcard.StockTankStanceThreat (default 2.07, Ascension's Bear Form +107%) times Rate.Threat.TankStance (2), about 4x,
-# the low end of CoA's own tanks. 0 or less turns it off. The form check is one field read; Frost Presence and Righteous
+# Wildcard.StockTankStanceThreat (default 2.5, balance review 2 Dec) times Rate.Threat.TankStance (2): 5x, the median of
+# CoA's all-school tank stances (Heart of the Mountain). Mana-forged Barrier (patch 60), which already has +160% threat
+# from Magic, gets only the rate (2x). Defensive Stance is confirmed by aura, because Gladiator Stance (a damage stance
+# from a Legendary enchant) uses the same form. 0 or less turns it off. The form check is one field read; Frost Presence and Righteous
 # Fury are confirmed by aura only while in their CoA forms (11 and 24). The setting is read once, at the first threat.
 # Run by the build from the workspace root. Throws if the anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -29,7 +31,8 @@ static bool WcmeInStockTankStance(Unit const* unit)
 {
     switch (uint32(unit->GetShapeshiftForm()))
     {
-        case FORM_DEFENSIVESTANCE:
+        case FORM_DEFENSIVESTANCE: // Gladiator Stance (1180851, a damage stance) shares this form
+            return unit->HasAura(71) || unit->HasAura(1100071);
         case FORM_BEAR:
         case FORM_DIREBEAR:
             return true;
@@ -37,6 +40,8 @@ static bool WcmeInStockTankStance(Unit const* unit)
             return unit->HasAura(48263);
         case 24: // CoA's form for Righteous Fury
             return unit->HasAura(25780);
+        case 20: // Mana-forged Barrier (patch 60): it has its own +160% Magic threat, so only the rate is added (see below)
+            return unit->HasAura(701463);
         default:
             return false;
     }
@@ -44,7 +49,7 @@ static bool WcmeInStockTankStance(Unit const* unit)
 
 static float WcmeStockTankStanceThreat()
 {
-    static float const value = sConfigMgr->GetOption<float>("Wildcard.StockTankStanceThreat", 2.07f);
+    static float const value = sConfigMgr->GetOption<float>("Wildcard.StockTankStanceThreat", 2.5f);
     return value;
 }
 
@@ -56,7 +61,7 @@ $new = @'
     if (victimMgr._inTankStance)
         threat *= sWorld->getRate(RATE_THREAT_TANK_STANCE);
     else if (victim->IsPlayer() && WcmeStockTankStanceThreat() > 0.0f && WcmeInStockTankStance(victim)) // Wildcard (patch 17)
-        threat *= WcmeStockTankStanceThreat() * sWorld->getRate(RATE_THREAT_TANK_STANCE);
+        threat *= (victim->GetShapeshiftForm() == 20 ? 1.0f : WcmeStockTankStanceThreat()) * sWorld->getRate(RATE_THREAT_TANK_STANCE);
 
 '@
 Edit-Core $file $old $new 'the tank stance threat rate in CalculateModifiedThreat'
