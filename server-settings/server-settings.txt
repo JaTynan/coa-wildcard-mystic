@@ -727,6 +727,10 @@ modules\coa.conf | CoA.MysticEnchants.SkipMissingSpells = 1
 # Same idea: checked at every startup, an enchant rolls again once given behaviour. Known limit: about 70
 # enchants that work through hard-coded C++ checks look the same and are left out too.
 modules\coa.conf | CoA.MysticEnchants.SkipDudSpells = 1
+# Ascension's stack limits (2 Dec, James; patches/15-mystic-enchant-ascension-stacks.ps1): 265 enchants whose Spell.dbc
+# stack amount is 1 (247 Uncommon, 18 Rare) stack to 3, as Ascension's own list gives. 0 = the Spell.dbc values.
+# Read at server start; needs the build with patch 15. Copies already slotted stay if it is turned off.
+modules\coa.conf | CoA.MysticEnchants.AscensionStacks = 1
 
 # ---------------------------------------------------------------- AI chat for bots (mod-ollama-chat, builds from 5 Nov)
 # Ollama on trundle (10.59.10.10, fixed in UniFi) with gemma3:12b (7 Nov; llama3.1:8b chatter was flat). Random chatter tuned for players who have
