@@ -34,6 +34,11 @@ modules\wildcard.conf | Wildcard.AbilityPool = "classic"
 modules\wildcard.conf | Wildcard.TalentRankRolls = 2
 # Pete Arr (free, unlimited Scrolls of Fortune beside Silas Darkmoon) is off (8 Nov): no free items here. With this
 # off the server does not spawn him at all; Scrolls of Fortune come only the normal way.
+# Moving interrupts casts (2 Dec, James; patches/16-moving-interrupts-casts.ps1; player report #348): CoA's spell data
+# lost the "interrupted by movement" flag on 19 class abilities with a cast time (Fireball, Lightning Bolt, Healing Wave,
+# Immolate and others), so they could be cast while running. 1 = restore it (stock rule), 0 = CoA's data. Read at server
+# start; needs the build with patch 16. Cast-while-moving talents and enchants still work either way.
+modules\wildcard.conf | Wildcard.MovingInterruptsCasts = 1
 modules\wildcard.conf | Wildcard.FreeScrolls = 0
 # Rolls that fit your build (2 Dec, James; balance review 2 Dec): talents for abilities you did not have came up, and
 # "named in the talent's tooltip", the most reliable fit, carried about 1% of the synergy points on 1,620 logged talent
