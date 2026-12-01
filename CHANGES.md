@@ -35,6 +35,7 @@ for good by deleting its part from the script.
 | `15-mystic-enchant-ascension-stacks.ps1` | 247 Mystic Enchants (threat modifiers and 7 others) can be slotted up to 3 times, as on Ascension, instead of once (2 Dec) | `CoA.MysticEnchants.AscensionStacks` |
 | `12-bots-endless-manastorm-potion.ps1` | Bots drink the Manastorm potion (item 254041, given to the party at the start of a run) first, while it has a charge, when they would drink a potion: mana at medium in combat, or health critical with no healthstone. The bot potion search didn't recognise its percentage heal and mana (30 Nov) | always on |
 | `11-mystic-enchant-bots-skip-queue.ps1` | Mystic Enchant buttons work on every character: requests are queued per account, and an alt bot on your own account could take them; bots now never do | always on |
+| `16-moving-interrupts-casts.ps1` | Moving interrupts the casts of Fireball, Lightning Bolt, Healing Wave, Immolate and 15 other class abilities again, as in stock (player report #348, 2 Dec). Cast-while-moving talents and enchants still work | `Wildcard.MovingInterruptsCasts` |
 | `20-bots.ps1` | Bots level near real players | `AiPlayerbot.WildcardLevelNearPlayersPct` |
 | | Bots without a resurrection raise dead group members after a fight | always on |
 | | Bots fight by faction (team), not race, so cross-faction battlegrounds work | always on |
