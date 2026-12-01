@@ -6,7 +6,7 @@
 # Defensive Stance included, and Shield Block, which needs Defensive Stance, could never be cast. Here Defensive Stance,
 # Bear and Dire Bear Form, Frost Presence, Righteous Fury and Mana-forged Barrier (and CoA's copies of the first three)
 # count as threat stances, as patch 17 treats them. Damage and healer bots, which already take threat stances off, now
-# also leave these. Always on. Run by the build from the workspace root. Throws if the anchor is gone. Listed in CHANGES.md.
+# also leave these. Bots of an original class are left to their own class logic (CoaTankOnlySpell). Always on. Run by the build from the workspace root. Throws if the anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
@@ -21,7 +21,14 @@ $file = 'core/modules/mod-playerbots/src/Ai/Class/Coa/CoaAiObjectContext.cpp'
 $anchor = "bool RaisesThreat(SpellInfo const* info, uint8 depth = 0)`n{`n"
 $add = @'
     // Wildcard (patch 18): the stock tank stances, whose threat bonus CoA's data dropped (core patch 17 adds it back).
-    switch (info->Id)
+    if (WcmeStockTankStance(info->Id))
+        return true;
+'@
+$helper = @'
+// Wildcard (patch 18): the stock tank stances (and CoA's copies) and Mana-forged Barrier.
+static bool WcmeStockTankStance(uint32 id)
+{
+    switch (id)
     {
         case 71: case 1100071:      // Defensive Stance
         case 5487: case 1105487:    // Bear Form
@@ -31,7 +38,20 @@ $add = @'
         case 701463:                // Mana-forged Barrier
             return true;
         default:
-            break;
+            return false;
     }
+}
+
 '@
-Edit-Core $file $anchor ($anchor + $add) 'RaisesThreat in CoaAiObjectContext.cpp'
+Edit-Core $file $anchor ($helper + $anchor + $add) 'RaisesThreat in CoaAiObjectContext.cpp'
+
+# A bot of an original class (not a Wildcard Hero) is never a tank to GetCoaRole, and CoaTankOnlySpell keeps a
+# non-tank from casting any spell RaisesThreat accepts: leave the stock stances to such bots' own class logic.
+$guardAnchor = "    // A spell of the bot's own raising its threat (a tank stance, Righteous Fury), kit or not.`n"
+$guard = @'
+    // Wildcard (patch 18): a bot of an original class keeps casting the stock tank stances its own class logic picks.
+    if (!IsWildcardHeroBot(bot) && WcmeStockTankStance(info->Id))
+        return taunt;
+'@
+Edit-Core $file $guardAnchor ($guard + $guardAnchor) 'the threat check in CoaTankOnlySpell'
+
