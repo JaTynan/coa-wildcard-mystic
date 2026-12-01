@@ -1,16 +1,21 @@
 # Work board
 
 The lead session keeps this current. One line per stream: where it is, what happens next, and what (if anything)
-is waiting on James. Order is priority order. Last updated 29 Nov 2026.
+is waiting on James. Order is priority order. Last updated 2 Dec 2026.
 
 | # | Stream | State | Next step (lead session) | Waiting on James |
 |---|---|---|---|---|
-| 1 | Lag since the 19 Nov update | Baseline with the refresh cap went live 29 Nov 1:15 pm (patch night run by hand; settings confirmed in the log). The monitor table was lost at the restart (#320 fixes that). Incident file: `docs/incidents/2026-11-19-lag-after-update.md` | Mon 7 am: baseline result against both predictions, next night's change proposed as a ready PR | Play as normal tonight; merge the nightly PR |
-| 2 | Agents and standing rules | PR #316 open, not yet run | After merge: first runs of `work-verifier` and `ability-auditor`, fix what they show in the agents themselves | Merge #316 |
-| 3 | Builds target the running release | PR #313 open | Pre-flight against the running release once merged | Merge #313 after the baseline result |
-| 4 | Ability and talent review | Earlier passes recorded statuses without a full check | `ability-auditor` over the example builds' core abilities first, then class by class; tracker statuses corrected to the verifier's words | In-game tests when a batch is ready |
-| 5 | Balance pass | Reviewer defined (35% band; solo, group PvE, PvP; example and Wrath builds). Starts after stream 4 has audited the same abilities | Stand-alone check of the example builds' core abilities, then the outlier list for James | Decisions on outliers |
-| 6 | Website | Build tools merged (#312), not independently checked | `work-verifier` on #312; fix gaps it finds | Nothing |
+| 1 | Lag since the 19 Nov update | Settings baseline holding: 2 s+ freezes fell from 17% of player minutes (28 Nov) to about 1% (29 and 30 Nov). The typical worst freeze per minute still rises to about 210-220 ms in the late evening, not explained. Bot economy back on 2 Dec 3:30 am (#336). The synergy settings (#350) went live the same night; they are roll logic only. Incident file: `docs/incidents/2026-11-19-lag-after-update.md` | Thu 7 am: readout of Wed evening against the baseline; then the next settings group as a ready PR, one a night | Play as normal; merge the nightly PR |
+| 2 | VM crash 30 Nov (MySQL error 1450, whole VM at 100% CPU) | Cause unknown. Per-process performance counters are back on since 1 Dec | Read the counters if it recurs; 7 Dec optimisation review | Event Viewer, 30 Nov 1:05-1:12 pm (Resource-Exhaustion-Detector, ID 2004) when convenient |
+| 3 | Wildcard rolls | #350 (synergy 62 / related 0 / tooltip 40) live 2 Dec; #351 (talent rank best of two) merged, in the build of 2 Dec night, live 3 Dec 3:30 am | After a day of play: talent split per 80 rolls against the prediction (27 tooltip-named, 25 linked, 7 tag, 21 none, 30 random); after 3 Dec: full-rank shares (3-rank about 56%) | Nothing |
+| 4 | Ability and talent audit | 2,111 of 2,874 audited (#330). Paused for usage: batches 112-117 remain (112-114 restart from scratch) | Resume after the usage reset; then class-by-class review and grouped fixes (false spell-modifier links included, which also skew rolls) | In-game tests when a batch is ready |
+| 5 | Player-reported issues | #343-#349 added by hand 1 Dec (no in-game pipeline yet) | `ability-auditor` on them after the usage reset | Nothing |
+| 6 | Small agreed changes | #352 permanent Mystic Altar in Stormwind and Orgrimmar; #341 item 1 (enchant reveal favours the build 33% to 60%, a small patch) | #352: SQL once positions arrive. #341 item 1: patch after the roll changes settle | `.gps` at the two altar spots |
+| 7 | Balance pass | Reviewer in use (racials, roll changes). Class-by-class pass waits for the audit | Outlier list after stream 4 | Decisions on outliers |
+| 8 | Website | Build tools merged (#312), not independently checked | `work-verifier` on #312 after the usage reset | Nothing |
+
+Parked ideas (after stability and core abilities): #339 dungeon heirlooms, #340 prestige essence, #341 items 2-3
+(dungeon enchant farming, auction house scroll share), #342 level 70.
 
 Rules for this board: lag keeps first call on any night's test slot. Balance never runs ahead of the audit: a
 number is not tuned before it is known to work. One decision at a time goes to James, the most blocking first.
