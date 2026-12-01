@@ -492,15 +492,19 @@ worldserver.conf | Logger.playerbots=4,PlayerbotsPerf
 # cause is in SQUID 3.0's own code or the core, which no switch reaches: next is AiBudgetMs, SQUID's own per-map AI
 # time cap (off by default), then a deeper split. Players see no bot economy, bot chatter or personalities that
 # evening, and a smaller auction house. To end it: set each line back as its comment says.
-# Bot economy (was 1): the house buyer that buys listings (likely why copper ore ran out), bots listing and selling
-# at the auction house and from their bags, crafting bots and craft orders, and the market price tracker. The
-# auction house bot itself stays on, so the houses keep their stock.
-modules\playerbots.conf | AiPlayerbot.CoaEconomy.Buyer.Enable = 0
-modules\playerbots.conf | AiPlayerbot.CoaEconomy.BotAuctions.Enable = 0
-modules\playerbots.conf | AiPlayerbot.CoaEconomy.RpgSell.Enable = 0
-modules\playerbots.conf | AiPlayerbot.CoaEconomy.Artisans.Enable = 0
-modules\playerbots.conf | AiPlayerbot.CoaEconomy.CraftOrders.Enable = 0
-modules\playerbots.conf | AiPlayerbot.CoaEconomy.Market.Enable = 0
+# Baseline result (29 Nov evening, one player, 16:00-03:00): 2 s+ freezes on 1.3% of player-online minutes (E5: 17%),
+# median per-minute worst 38 ms (E5: 1,405 ms), average 20 ms (E5: 54 ms). The cause is among what this block turned
+# off or capped. Step 1 of bringing them back (1 Dec): the bot economy below is on again; everything else stays off and
+# the cap stays at 1. Prediction: if the economy is the cause, 2 s freezes come back above 5% of minutes; otherwise the
+# evening looks like 29 Nov and CoaSoul comes back next.
+# Bot economy (back on 1 Dec): the house buyer that buys listings (likely why copper ore ran out), bots listing and
+# selling at the auction house and from their bags, crafting bots and craft orders, and the market price tracker.
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.Buyer.Enable = 1
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.BotAuctions.Enable = 1
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.RpgSell.Enable = 1
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.Artisans.Enable = 1
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.CraftOrders.Enable = 1
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.Market.Enable = 1
 # Bot personalities (was 1).
 modules\playerbots.conf | AiPlayerbot.CoaSoul.Enable = 0
 # Bot rebuilds and refreshes capped at one per world tick (29 Nov, James: "Include it in the next testing, I can't
