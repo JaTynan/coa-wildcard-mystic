@@ -31,15 +31,17 @@ modules\wildcard.conf | Wildcard.AbilityPool = "classic"
 # Pete Arr (free, unlimited Scrolls of Fortune beside Silas Darkmoon) is off (8 Nov): no free items here. With this
 # off the server does not spawn him at all; Scrolls of Fortune come only the normal way.
 modules\wildcard.conf | Wildcard.FreeScrolls = 0
-# Rolls that fit your build (2 Dec, James): on 1,620 logged talent rolls, "related across classes" (any other class's
-# ability of the same school and effect, +2 for each one you hold) gave 60% of the synergy points, so talents for
-# abilities you do not have came up, and "named in the talent's tooltip" gave 2%. Target per 80 rolls: about 30 that
-# clearly fit, 20 that partly fit, 30 random. Related 0 (off), tooltip 3 to 10, chance 65% to 60% (the rest are random);
-# link 3, specialization 2, school 1 unchanged. Applies at every start; LogRolls (on) writes each roll's reason to
-# Server.log ("Wildcard level 60 roll of ...") to check the split. Defaults were 65 / 3 / 2 / 2 / 1 / 3.
-modules\wildcard.conf | Wildcard.Synergy.ChancePercent = 60
+# Rolls that fit your build (2 Dec, James; balance review 2 Dec): talents for abilities you did not have came up, and
+# "named in the talent's tooltip", the most reliable fit, carried about 1% of the synergy points on 1,620 logged talent
+# rolls (weapon school tags, which a weapon ability gives for all seven schools, carried most). Target per 80 talent
+# rolls: about 30 that clearly fit, 20 that partly fit, 30 random. Related across classes 2 to 0, tooltip 3 to 40,
+# chance 65% to 62% (the rest draw evenly from the pool); link 3, specialization 2, school 1 unchanged, because school
+# tags also steer ability rolls. These weights apply to ability rolls too. Estimate per 80: 27 named in the tooltip, 25
+# linked only, 7 tag only, 21 no fit, 30 random. Applies at every start; LogRolls (on) writes each roll's reason to
+# Server.log ("Wildcard level 60 roll of ...") to check it. Defaults were 65 / 3 / 2 / 2 / 1 / 3.
+modules\wildcard.conf | Wildcard.Synergy.ChancePercent = 62
 modules\wildcard.conf | Wildcard.Synergy.RelatedWeight = 0
-modules\wildcard.conf | Wildcard.Synergy.TooltipWeight = 10
+modules\wildcard.conf | Wildcard.Synergy.TooltipWeight = 40
 # Class skills from the Wildcard trainer cost nothing (8 Nov; needs the build with the FreeClassTraining patch).
 modules\wildcard.conf | Wildcard.FreeClassTraining = 1
 # Your Wildcard Hero bots train from the same list and at the same (free) prices as a Hero player (22 Nov, James,
