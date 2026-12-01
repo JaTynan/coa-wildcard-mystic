@@ -7,7 +7,9 @@
 # moving (Fire Walk With Me for Scorch, for example) are checked before the flag, so they keep working. James chose to
 # restore the stock rule; the balance of moving and casting stays open on #348. Wildcard.MovingInterruptsCasts (default 1;
 # 0 = CoA's data) is read at server start. CoA's own Wildcard abilities without the flag (25) are left as they are.
-# Run by the build from the workspace root. Throws if the anchor is gone. Listed in CHANGES.md.
+# Corrections after this anchor run in reverse script order, so this block runs after patches 52, 54 and 57: a later
+# correction that clears the movement flag on one of these ids would be undone here (none does today; 54 clears it only
+# for War Stomp). Run by the build from the workspace root. Throws if the anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
