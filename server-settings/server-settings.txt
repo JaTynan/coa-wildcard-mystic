@@ -28,6 +28,10 @@ worldserver.conf | PlayerStart.CustomSpells = 1
 # Which classes' abilities Wildcard rolls draw from: all, classic (original classes) or coa (CoA classes).
 # Needs the patched world server (patches/wildcard-ability-pool.patch); builds already rolled are kept.
 modules\wildcard.conf | Wildcard.AbilityPool = "classic"
+# Talent rank (2 Dec, James; patches/14-wildcard-talent-rank-best-of-two.ps1): a rolled talent's rank is drawn this many
+# times and the highest kept. 2: full rank 56% for a 3-rank talent, 36% for a 5-rank one. 1 = stock (one draw); at most
+# 5. Read at every roll; needs the build with patch 14 (an older build ignores it).
+modules\wildcard.conf | Wildcard.TalentRankRolls = 2
 # Pete Arr (free, unlimited Scrolls of Fortune beside Silas Darkmoon) is off (8 Nov): no free items here. With this
 # off the server does not spawn him at all; Scrolls of Fortune come only the normal way.
 modules\wildcard.conf | Wildcard.FreeScrolls = 0
