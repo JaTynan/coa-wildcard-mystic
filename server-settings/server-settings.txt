@@ -31,6 +31,10 @@ modules\wildcard.conf | Wildcard.AbilityPool = "classic"
 # Pete Arr (free, unlimited Scrolls of Fortune beside Silas Darkmoon) is off (8 Nov): no free items here. With this
 # off the server does not spawn him at all; Scrolls of Fortune come only the normal way.
 modules\wildcard.conf | Wildcard.FreeScrolls = 0
+# Talent rank (2 Dec, James; patches/14-wildcard-talent-rank-best-of-two.ps1): a rolled talent's rank is drawn this many
+# times and the highest kept. 2: full rank 56% for a 3-rank talent, 36% for a 5-rank one. 1 = stock (one draw); at most
+# 5. Read at every roll; needs the build with patch 14 (an older build ignores it).
+modules\wildcard.conf | Wildcard.TalentRankRolls = 2
 # Class skills from the Wildcard trainer cost nothing (8 Nov; needs the build with the FreeClassTraining patch).
 modules\wildcard.conf | Wildcard.FreeClassTraining = 1
 # Your Wildcard Hero bots train from the same list and at the same (free) prices as a Hero player (22 Nov, James,
