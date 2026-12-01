@@ -6,8 +6,9 @@
 # (ThreatManager::CalculateModifiedThreat), which only recognises those 12 spells. Here a player in Defensive Stance,
 # Bear or Dire Bear Form, Frost Presence or Righteous Fury (and not in a CoA tank stance) gets
 # Wildcard.StockTankStanceThreat (default 2.5, balance review 2 Dec) times Rate.Threat.TankStance (2): 5x, the median of
-# CoA's all-school tank stances (Heart of the Mountain). Mana-forged Barrier (patch 60), which already has +160% threat
-# from Magic, gets only the rate (2x). Defensive Stance is confirmed by aura, because Gladiator Stance (a damage stance
+# CoA's all-school tank stances (Heart of the Mountain). Mana-forged Barrier (patch 60, +160% Magic threat) and Dark
+# Apotheosis (990224, Legendary enchant 980056's permanent tank Metamorphosis, +210% non-Physical) keep their own bonus
+# and get only the rate (2x); plain Metamorphosis, a damage cooldown in the same form, gets nothing. Defensive Stance is confirmed by aura, because Gladiator Stance (a damage stance
 # from a Legendary enchant) uses the same form. 0 or less turns it off. The form check is one field read; Frost Presence and Righteous
 # Fury are confirmed by aura only while in their CoA forms (11 and 24). The setting is read once, at the first threat.
 # Run by the build from the workspace root. Throws if the anchor is gone. Listed in CHANGES.md.
@@ -42,6 +43,8 @@ static bool WcmeInStockTankStance(Unit const* unit)
             return unit->HasAura(25780);
         case 20: // Mana-forged Barrier (patch 60): it has its own +160% Magic threat, so only the rate is added (see below)
             return unit->HasAura(701463);
+        case FORM_METAMORPHOSIS: // Dark Apotheosis (990224), the permanent tank Metamorphosis: its own +210% non-Physical
+            return unit->HasAura(990224); // threat, so only the rate. Plain Metamorphosis (a damage cooldown) gets nothing.
         default:
             return false;
     }
@@ -61,7 +64,8 @@ $new = @'
     if (victimMgr._inTankStance)
         threat *= sWorld->getRate(RATE_THREAT_TANK_STANCE);
     else if (victim->IsPlayer() && WcmeStockTankStanceThreat() > 0.0f && WcmeInStockTankStance(victim)) // Wildcard (patch 17)
-        threat *= (victim->GetShapeshiftForm() == 20 ? 1.0f : WcmeStockTankStanceThreat()) * sWorld->getRate(RATE_THREAT_TANK_STANCE);
+        threat *= (victim->GetShapeshiftForm() == 20 || victim->GetShapeshiftForm() == FORM_METAMORPHOSIS ? 1.0f : WcmeStockTankStanceThreat()) *
+            sWorld->getRate(RATE_THREAT_TANK_STANCE);
 
 '@
 Edit-Core $file $old $new 'the tank stance threat rate in CalculateModifiedThreat'
