@@ -117,3 +117,9 @@ def values(row):
     for col, value in VALUES[row[0]].items():
         row[col] = value
     return tuple(row)
+
+
+# Not a race kit: the Epic Booming Thunder's buff (272586, +25% per stack on the next Earth Shock) stacks to 5, not 25
+# (James, 2 Dec 2026; the server side is sql/enchants/203-booming-thunder.sql). CumulativeAura is field 49.
+CUMULATIVE_AURA = 49
+VALUES[272586] = {CUMULATIVE_AURA: 5}
