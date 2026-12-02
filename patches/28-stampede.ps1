@@ -46,6 +46,9 @@ static bool WildcardStampedeMarkCounts(AuraEffect const* aurEff, Unit const* att
         return false;
     if (attacker->IsPet() && attacker->GetOwnerGUID() == aurEff->GetCasterGUID())
         return true;
+    // An enslaved or charmed creature counts as the pet too (as in patch 23), never a vehicle.
+    if (attacker->IsCreature() && !attacker->IsVehicle() && attacker->GetCharmerGUID() == aurEff->GetCasterGUID())
+        return true;
     return aurEff->GetId() == 1180068 && attacker->GetGUID() == aurEff->GetCasterGUID();
 }
 
@@ -93,7 +96,11 @@ public:
         if (!spellInfo || (spellInfo->Id != 290065 && spellInfo->Id != 1180065) || !attacker || damage <= 0)
             return;
         Player* player = attacker->ToPlayer();
-        Pet* pet = player ? player->GetPet() : nullptr;
+        Unit* pet = player ? player->GetPet() : nullptr;
+        if (!pet && player) // an enslaved or charmed creature counts as the pet too (as in patch 23), never a vehicle
+            if (Unit* charm = player->GetCharm(); charm && charm->IsCreature() && !charm->IsVehicle() &&
+                charm->GetCharmerGUID() == player->GetGUID())
+                pet = charm;
         if (pet && (pet->HasAura(19574) || pet->HasAura(1119574) || pet->HasAura(1219574)))
             damage += damage / 2;
     }
