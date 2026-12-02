@@ -11,7 +11,8 @@
 # 4. Necromancer's Touch counted only demons, undead and ghouls. Any permanent pet now counts, as before for the rest.
 # 5. Soul Harvest's pet share worked only for the Mystic Enchant copy. The talent itself (86395) now shares it too, the pet
 #    gets the all-schools version (the talent's own raises magic damage only and pets mostly hit in melee), and an
-#    enslaved creature (beast, demon, undead, dragonkin or elemental; never a player or a vehicle) counts. Companion SQL: sql/enchants/191-soul-harvest-pet.sql binds the script to 86395.
+#    enslaved creature (beast, demon, undead, dragonkin or elemental; never a player or a vehicle) counts. Its duration
+#    now also counts enemies with your Shadow Word: Pain or Devouring Plague, as the tooltip says (James, 2 Dec). Companion SQL: sql/enchants/191-soul-harvest-pet.sql binds the script to 86395.
 # Setting: Wildcard.PetTalentsAllKinds (1 = on, 0 = stock) for parts 1 and 2, read once at the first check after start.
 # Builds on mystic-enchants-scripts.patch (WcmeEnchantScripts.cpp). Works with or without patch 22.
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
@@ -121,3 +122,18 @@ Edit-Core $enchants "        if (Player* player = owner->ToPlayer())`n          
         if (pet)
                 if (Aura* petAura = owner->AddAura(1436395, pet))
 '@ 'the pet share in Soul Harvest''s HandleApply'
+
+Edit-Core $enchants @'
+        for (AuraEffect const* dot : enemy->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+            if (dot->GetCasterGUID() == warlock->GetGUID() &&
+                WcmeNamedAny(dot->GetSpellInfo(), { "Corruption", "Curse of Agony", "Immolate" }))
+                return true;
+'@ @'
+        // Wildcard (patch 23): Shadow Word: Pain and Devouring Plague count too, as the tooltip says (Devouring Plague
+        // is a leech, not a periodic damage aura).
+        for (AuraType const type : { SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_LEECH })
+            for (AuraEffect const* dot : enemy->GetAuraEffectsByType(type))
+                if (dot->GetCasterGUID() == warlock->GetGUID() && WcmeNamedAny(dot->GetSpellInfo(),
+                    { "Corruption", "Curse of Agony", "Immolate", "Shadow Word: Pain", "Devouring Plague" }))
+                    return true;
+'@ 'the afflicted check in Soul Harvest (spell_wcme_soul_harvest::Afflicted)'

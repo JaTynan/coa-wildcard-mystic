@@ -220,11 +220,8 @@ Follow-ups (not blockers):
   the same rule list. Leave Endurance Training's numbers as they are (+15% health, the stock Wrath value).
 - **The zero-mask hazard:** ask `ability-auditor` to list every aura 107/108 effect that has a zero mask and no
   SpellAffect row in Wildcard-reachable spells. Each one changes its whole spell family on this core.
-- Pack Tactics' PvP part (+75% pet damage against players, -40% taken at 5 stacks) predates this patch and is the
-  only pet number here beyond the band in PvP. It needs its own review before any change.
-  - If James adopts the ruling proposed in the patch 22 review (judge pet talents by the character's total), it is
-    in line.
-  - If not, it would need a PvP cap, not a cut everywhere.
+- Pack Tactics' PvP part: re-reviewed at James's request; see "Revised: Pack Tactics in PvP" below. Verdict now **watch**, not a
+  follow-up review: no change to its damage.
 
 The ruling proposed in the patch 22 review is still unconfirmed and still decides several cells here: *pet-boosting
 talents are judged by the character's total output, not the pet's alone*.
@@ -250,3 +247,65 @@ In-game test to confirm:
      outside the windows).
 5. Master of Ghouls ghoul with Pack Tactics: hit with a combo-point builder 5 times. The ghoul shows 5 stacks of
    275097. With Necromancer's Touch, the target shows 10 stacks of 275966 within about 20 s of ghoul melee.
+
+## Revised: Pack Tactics in PvP (re-review, 2 Dec, at James's request)
+
+James asked for Pack Tactics to be judged against other talents of the **same rarity in the Wildcard pool**, counting
+uptime, stack loss and the pet's counters, rather than against Wrath. This section replaces the PvP "outlier (too strong)
+on the pet" cells above.
+
+**Card and mechanics (from `SkillCard.dbc`, `Spell.dbc`, core):**
+- **Rarity and cost.** Pack Tactics (275089) is an **Epic** talent card (normal and golden). It takes one of the six
+  talent card slots.
+- **How stacks build.** Each hit from a listed combo-point builder (CoA enchant-proc row for 275089; 100%, no cooldown)
+  casts 275097 on the pet. The pet check is `PackTacticsPet`, `AscensionWildcardReconstruction.cpp:483`.
+- **What a stack does.** It lasts 10 s, stacks to 5 and refreshes on each builder hit. It cannot be dispelled
+  (dispel type 0).
+- **At 5 stacks:** the pet does +25% damage to creatures and +75% to players, and takes 40% less damage from all
+  sources.
+- **How stacks are lost.**
+  - After 10 s with no builder hit (you are crowd-controlled, kited or out of melee range).
+  - When the pet dies or is dismissed.
+  - The bonus does nothing while the pet is crowd-controlled or kited.
+- **What it needs.** The build must spend its global cooldowns on combo-point builders, so it only suits a melee
+  build that keeps a pet out.
+
+**Realistic PvP uptime (paper):**
+- From a standing start it takes 5 global cooldowns to reach 5 stacks. Across a 6 s opener the pet averages about 3
+  stacks, so +45% against players, not +75%.
+- In a longer fight, assume 5 stacks for about 70% of the time. Being crowd-controlled, kited or switching targets
+  resets or pauses it. That averages about +52% pet damage against players.
+
+| Talent (all Epic cards) | What it does | Character gain, PvP (paper) |
+|---|---|---|
+| **Pack Tactics** (275089) | Pet +75% vs players at 5 stacks, -40% damage taken | Pet 1/6 of output: about +7.5% in a 6 s burst, +9% sustained. Heavy pet build (pet 1/3): about +15% burst, +17% sustained. Zero if the pet is dead, crowd-controlled or kited |
+| Double-clawed (273703) | Rip and Rake periodic damage +60%, 3 s longer | Bleeds are about 35-40% of a feral build's damage: about +20% sustained, +8-10% in a 6 s burst (bleeds ramp slowly) |
+| Accelerated Ascension (273255) | Holy Fire damage over time +100%, cooldown 5 s shorter | Holy Fire is about 20-25% of an Ascendant's damage: about +12-20% |
+| Raging Onslaught (275920) | Raging Blow +40%, chance to refund a charge | Raging Blow is about 25-30% of the build's damage: about +10-12% |
+| Cloudburst (281437) | Thunderstorm damage +100%, more mana back | Thunderstorm is a small share (5-10%): about +5-10% |
+
+Notes:
+- The strongest Epic damage talents I found are single-ability multipliers of +40% to +100%. They are worth roughly
+  +10-20% to a build that leans on that ability.
+- I did not find a plain "+300% damage" modifier in the talent data at any rarity. The largest straight percentage is
+  Righteous Fire (965412, Rare): +150% to Holy Fire's damage over time. If James has a specific +300% talent in mind,
+  its id would add it to this set; such talents may come from a script, not from the spell data.
+- The ability shares in the table are estimates, not measured. No usage data exists.
+
+**James's counter point holds.** A pet build loses the whole bonus when the pet dies, is crowd-controlled or is
+kited, and it needs the owner in melee range using builders. None of the four peers has a counter like that.
+
+**Revised verdict: fine on damage; watch the pet's damage reduction.**
+- At realistic uptime the PvP damage gain (+8-17% for the character) sits inside the range of the best Epic peers
+  (+10-20%). By James's yardstick it is in line.
+- One thing to watch: at 5 stacks the pet takes 40% less damage, which makes it about 1.67 times as hard to kill.
+  That weakens the "kill the pet" counter James relies on.
+- No change recommended now. If battleground logs show pets that cannot be killed, the smallest fix is a rule
+  against players for the damage-taken part only (for example -4% per stack from players), not a cut to its damage.
+
+Confidence: low to medium. The mechanics come from data and code; uptime and ability shares are assumptions.
+
+Test: in a duel, run a combo-point build with a pet against a player. Record from the combat log:
+- the stack count over time;
+- the pet's damage to the player at 0 and at 5 stacks;
+- how long the pet survives focused fire with and without the buff.
