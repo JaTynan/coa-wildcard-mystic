@@ -10,6 +10,13 @@
 #    same spells (the 11xxxxx/12xxxxx class versions, the Aroy versions and the Mystic Enchant versions), which kept
 #    their beast-only or demon-only limits, plus CoA's beast-only copies of Mend Pet, Eyes of the Beast and Unrelenting
 #    Wrath, and the demon-only Demonic Influence pet buffs and the spell that clears them.
+# 3. (3 Dec, pet tooltip audit) No pet learned its family passives. The core builds each family's passive list from
+#    the family skill lines and skips any passive with a spell level (DBCStores.cpp, stock data has 0 there); in CoA's
+#    Spell.dbc every family passive has spell level 1 (the tamed pet passives 01-10, the warlock demon passives, the
+#    undead ones, the hunter pet scaling 34902-34904), so the lists came out empty for every family but one. So pets
+#    never had their damage, crit, armour and speed passives, and every talent that works through them (Unleashed
+#    Fury, Ferocity, Frenzy, Endurance Training, Demonic Tactics, Unholy Power, Serpent's Swiftness's cast speed and
+#    others) had nothing to change. Level 1 now counts as no level, as stock intends.
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -59,3 +66,8 @@ $fix = @'
     });
 '@
 Edit-Core $fixes $anchor ($anchor + $fix) 'LoadSpellInfoCorrections'
+
+# 3. Family passives with spell level 1 load.
+Edit-Core 'core/src/server/game/DataStores/DBCStores.cpp' "                if (spellEntry->SpellLevel)`n" `
+    "                if (spellEntry->SpellLevel > 1) // Wildcard (patch 19): CoA gives every family passive level 1`n" `
+    'the spell level check on family passives in LoadDBCStores'
