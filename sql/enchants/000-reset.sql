@@ -38,10 +38,14 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` LIKE 'spell\_wcme\_%';
 DELETE `l` FROM `coa_mystic_enchant_aura_link` `l` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'aura_link' AND `o`.`id` = `l`.`enchant_spell`;
 -- Extra rules we add to the core's own Mystic Enchant rule table (file 170): marked by a comment starting WCME:.
 DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%';
+-- Bonus rules we add to the core's Mystic Enchant bonus table (file 194): marked by a comment starting WCME:.
+DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%';
 -- Bindings to the core's own scripts that we add (files 173 and 178), listed in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_mage_living_bomb') AND `o`.`id` = `s`.`spell_id`;
 -- Spell power and attack power coefficients we add (file 178), listed in wcme_owned as spell_bonus_data.
 DELETE `b` FROM `spell_bonus_data` `b` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_bonus_data' AND `o`.`id` = `b`.`entry`;
+-- Pet auras we add (file 195), listed in wcme_owned as spell_pet_auras.
+DELETE `p` FROM `spell_pet_auras` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_pet_auras' AND `o`.`id` = `p`.`spell`;
 -- Mystic Enchant cards we add or switch on (file 184, written by client-patch/custom_cards.py), read by the patched
 -- world server at start-up (LoadExtraCards in patches/mystic-enchants-wildcard.patch); and their scroll items, listed
 -- in wcme_owned as item_template (and their item_dbc rows, as item_dbc).
