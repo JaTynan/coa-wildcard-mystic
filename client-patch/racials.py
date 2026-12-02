@@ -45,28 +45,53 @@ TEXTS.update({spell: {170: STONEFORM_TEXT, 187: STONEFORM_BUFF} for spell in (65
 EFFECT_BASE_POINTS, DURATION = 80, 40
 VALUES = {1165116: {EFFECT_BASE_POINTS: 19, DURATION: 1}, 65116: {DURATION: 1}, 1120594: {RECOVERY_TIME: 120000}}
 
+# Not a race kit: every Stone Shard has Earth Shock's shared 6 sec shock cooldown (James, 2 Dec 2026; the server side is
+# sql/enchants/205-stone-shard-cooldown.sql). The Stone Shard enchant's copy (983049-983058) had none and CoA's copy
+# (1588938, 1588940-1588948) its own 16 sec one; both join the shock category 19.
+CATEGORY, CATEGORY_RECOVERY_TIME = 1, 30
+VALUES.update({spell: {CATEGORY: 19, RECOVERY_TIME: 0, CATEGORY_RECOVERY_TIME: 6000}
+               for spell in [*range(983049, 983059), 1588938, *range(1588940, 1588949)]})
+# Their descriptions say so (our wording; CoA's copy used to say it does not share the shock cooldown).
+STONE_SHARD_ENCHANT_TEXT = ('An instant shard of stone hits the target for $s2 Nature damage, with a very short '
+                            'global cooldown. Shares the 6 sec cooldown of your other shocks and counts as Earth '
+                            'Shock.')
+STONE_SHARD_COA_TEXT = ('An instant shard of stone hits the target for ${($PL*0.5+$m2)+($AP*0.2242)+($SP*0.345)} '
+                        'Nature damage, with a very short global cooldown.\n\nShares the 6 sec cooldown of your other '
+                        'shocks and counts as Earth Shock. Your Frost, Fire and Nature spells have a 25% chance to '
+                        'reset that cooldown.')
+TEXTS.update({spell: {170: STONE_SHARD_ENCHANT_TEXT} for spell in range(983049, 983059)})
+TEXTS.update({spell: {170: STONE_SHARD_COA_TEXT} for spell in [1588938, *range(1588940, 1588949)]})
+
 # Troll: the stock Regeneration passive (20555 and CoA's copy 1120555) is hidden, since Voodoo Regeneration replaces it
 # (patches/58-racial-voodoo-regeneration.ps1 already takes its effect away): "do not display" keeps it out of the
 # spellbook, so only Voodoo Regeneration shows there, with the same icon.
 ATTRIBUTES, DO_NOT_DISPLAY = 4, 0x80
 VALUES.update({spell: {ATTRIBUTES: 0x50 | DO_NOT_DISPLAY} for spell in (20555, 1120555)})
 
-# Undead Cannibalize (patches/72-racial-grave-defiance.ps1): a 2.5 sec channel (duration 66) healing 2% every half
-# second (amplitude 500, base points 1), then Gorged; each tick is a Grave Feast charge.
+# Undead Cannibalize (patches/72-racial-grave-defiance.ps1): a 2.5 sec channel (duration 66) healing 4% every half
+# second (amplitude 500, base points 3; 2% until 30 November), then Gorged; each tick is a Grave Feast charge.
 AMPLITUDE = 98
-VALUES[20578] = {DURATION: 66, AMPLITUDE: 500, EFFECT_BASE_POINTS: 1}
-CANNIBALIZE_TEXT = ('Feed on a nearby Humanoid or Undead corpse for 2.5 sec, regenerating 2% of total health, mana, '
-                    'rage, energy and runic power every 0.5 sec. Feeding to the end leaves you Gorged: 3% of total health every second for 10 sec, which '
+VALUES[20578] = {DURATION: 66, AMPLITUDE: 500, EFFECT_BASE_POINTS: 3}
+CANNIBALIZE_TEXT = ('Feed on a nearby Humanoid or Undead corpse for 2.5 sec, regenerating 4% of total health and 2% '
+                    'of mana, rage, energy and runic power every 0.5 sec. Feeding to the end leaves you Gorged: 2% of '
+                    'total health every second for 10 sec, which '
                     'moving and fighting don\'t interrupt. Any movement, action or damage taken stops the feeding. '
                     'Each tick of feeding adds a charge of Grave Feast.')
 TEXTS.update({spell: {170: CANNIBALIZE_TEXT} for spell in (20577, 1120577)})
-TEXTS[20578] = {187: 'Restoring $s1% of total health and resources every $t1 sec.'}
+TEXTS[20578] = {187: 'Restoring $s1% of total health and 2% of resources every $t1 sec.'}
+
+# Texts for other spells, so their tooltips say what the server does (client-patch/spell_texts.py).
+import spell_texts  # noqa: E402
+assert not set(spell_texts.TEXTS) & set(TEXTS), 'a spell has texts in both racials.py and spell_texts.py'
+TEXTS.update(spell_texts.TEXTS)
 
 # Racial cooldowns changed by the race kits (the server makes the same change at start-up, while the racial's setting
 # is on): spell -> cooldown in ms. Blood Elf Arcane Hunger (patches/75-racial-arcane-hunger.ps1): Arcane Torrent 1 min
 # instead of 2, every player copy CoA keeps.
 COOLDOWNS = {spell: 60000 for spell in (28730, 50613, 814286, 814287, 814288, 814289, 814290, 814291, 814292, 1125046,
                                         1125047, 1128730, 1150613)}
+# Night Elf Ambush (patches/57-racial-ambush.ps1): Shadowmeld 1 min instead of 2, every player copy.
+COOLDOWNS.update({spell: 60000 for spell in (58984, 59002, 1158984)})
 
 
 def off_gcd(row):
@@ -109,3 +134,9 @@ def values(row):
     for col, value in VALUES[row[0]].items():
         row[col] = value
     return tuple(row)
+
+
+# Not a race kit: the Epic Booming Thunder's buff (272586, +25% per stack on the next Earth Shock) stacks to 5, not 25
+# (James, 2 Dec 2026; the server side is sql/enchants/203-booming-thunder.sql). CumulativeAura is field 49.
+CUMULATIVE_AURA = 49
+VALUES[272586] = {CUMULATIVE_AURA: 5}
