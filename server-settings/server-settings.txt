@@ -46,6 +46,11 @@ modules\wildcard.conf | Wildcard.StockTankStanceThreat = 2.5
 # Immolate and others), so they could be cast while running. 1 = restore it (stock rule), 0 = CoA's data. Read at server
 # start; needs the build with patch 16. Cast-while-moving talents and enchants still work either way.
 modules\wildcard.conf | Wildcard.MovingInterruptsCasts = 1
+# Pet talents reach every pet kind (2 Dec, James; patches/22-pet-talents-all-kinds.ps1; pet audit group 3): Bestial
+# Discipline, Ferocity, Frenzy, Unleashed Fury and Demonic Tactics change the passives of tamed demons, undead, elementals
+# and dragonkin and of warlock demons too, as the client's SpellAffect list names them, not only beasts. 1 = on, 0 = stock.
+# Read at the first check after start; needs the build with patch 22. Talents apply when the pet is next summoned.
+modules\wildcard.conf | Wildcard.PetTalentsAllKinds = 1
 # Rolls that fit your build (2 Dec, James; balance review 2 Dec): talents for abilities you did not have came up, and
 # "named in the talent's tooltip", the most reliable fit, carried about 1% of the synergy points on 1,620 logged talent
 # rolls (weapon school tags, which a weapon ability gives for all seven schools, carried most). Target per 80 talent
