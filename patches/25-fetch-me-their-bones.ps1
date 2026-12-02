@@ -3,9 +3,10 @@
 # your pet charge your current target if it is within 20 yards of it and deal 400% of its attack damage to it and the
 # enemies near it (Fetch!, 1587368). Only the Kill Command cooldown part worked: nothing cast Fetch!. This adds a small
 # script: when you cast Kill Command (34026 or CoA's 1134026) with the talent, your pet (any kind) casts Fetch! on your
-# selected target if the target is alive, attackable and within 20 yards of the pet, and the pet is not stunned, feared
-# or confused; the pet then keeps attacking that target (James, 2 Dec). The Mystic Enchant versions are left for the enchant work: 1587364 promises 300% to the target only plus
-# a Beastmaster's Gambit bonus, and 1587369 is a Kill Shot trigger; neither matches Fetch!.
+# selected target if the target is alive, attackable and within 20 yards of the pet, and the pet is not stunned, feared,
+# confused or already jumping or charging; the pet then keeps attacking that target (James, 2 Dec). The Mystic Enchant
+# versions are left for the enchant work: 1587364 promises 300% to the target only plus a Beastmaster's Gambit bonus,
+# and 1587369 is a Kill Shot trigger; neither matches Fetch!.
 # Builds on mystic-enchants-scripts.patch (WcmeEnchantScripts.cpp).
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -36,7 +37,7 @@ public:
             return;
         Pet* pet = player->GetPet();
         Unit* target = player->GetSelectedUnit();
-        if (!pet || !pet->IsAlive() || !pet->IsInWorld() || pet->HasUnitState(UNIT_STATE_CONTROLLED) || !target ||
+        if (!pet || !pet->IsAlive() || !pet->IsInWorld() || pet->HasUnitState(UNIT_STATE_LOST_CONTROL) || !target ||
             !target->IsAlive() || !pet->IsValidAttackTarget(target) || !pet->IsWithinDistInMap(target, 20.0f))
             return;
         // James, 2 Dec: the pet keeps attacking the target it charged (as the pet Attack command does), rather than
