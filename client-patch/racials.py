@@ -45,6 +45,13 @@ TEXTS.update({spell: {170: STONEFORM_TEXT, 187: STONEFORM_BUFF} for spell in (65
 EFFECT_BASE_POINTS, DURATION = 80, 40
 VALUES = {1165116: {EFFECT_BASE_POINTS: 19, DURATION: 1}, 65116: {DURATION: 1}, 1120594: {RECOVERY_TIME: 120000}}
 
+# Not a race kit: every Stone Shard has Earth Shock's shared 6 sec shock cooldown (James, 2 Dec 2026; the server side is
+# sql/enchants/205-stone-shard-cooldown.sql). The Stone Shard enchant's copy (983049-983058) had none and CoA's copy
+# (1588938, 1588940-1588948) its own 16 sec one; both join the shock category 19.
+CATEGORY, CATEGORY_RECOVERY_TIME = 1, 30
+VALUES.update({spell: {CATEGORY: 19, RECOVERY_TIME: 0, CATEGORY_RECOVERY_TIME: 6000}
+               for spell in [*range(983049, 983059), 1588938, *range(1588940, 1588949)]})
+
 # Troll: the stock Regeneration passive (20555 and CoA's copy 1120555) is hidden, since Voodoo Regeneration replaces it
 # (patches/58-racial-voodoo-regeneration.ps1 already takes its effect away): "do not display" keeps it out of the
 # spellbook, so only Voodoo Regeneration shows there, with the same icon.
