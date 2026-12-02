@@ -237,7 +237,9 @@ def _build(server):
     # rule that writes it, client-patch/pet_families.py beside this folder.
     try:
         import sys
-        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "client-patch"))
+        rules = str(Path(__file__).resolve().parent.parent / "client-patch")
+        if rules not in sys.path:
+            sys.path.insert(0, rules)
         import pet_families
         for family in families.values():
             if not family["tree"] and family["category"] != "Beast":
