@@ -10,6 +10,8 @@
 #    of 290060 is meant for the caster's pet only, and the Reborn mark (1180068) for the caster and the pet. Only these
 #    two marks change: every other aura of that kind keeps the core's rule. The pet's auto attacks count too.
 # 3. The herd deals 50% more damage while the caster's pet has Bestial Wrath (19574, or CoA's 1119574 and 1219574).
+# 4. Each enemy takes at most 8 hits from one herd (James, 2 Dec: "Stampede capped at 8"). Companion SQL binds
+#    spell_wcme_stampede_hit_cap to 290065 and 1180065.
 # Builds on mystic-enchants-scripts.patch (WcmeEnchantScripts.cpp).
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -20,7 +22,7 @@ function Edit-Core($file, $anchor, $replacement, $what) {
     Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
 }
 
-Write-Host "Patch: Stampede's herd runs and hits, its mark counts for the pet, and Bestial Wrath adds 50%"
+Write-Host "Patch: Stampede's herd runs and hits (at most 8 times per enemy), its mark counts for the pet, and Bestial Wrath adds 50%"
 
 # 1. The handler's row in the table of summoned effects.
 Edit-Core 'core/src/server/coa/AscensionSummonedEffects.h' "    Still(290063, 841091),`n" `
@@ -97,8 +99,75 @@ public:
     }
 };
 
+// Stampede hit cap (James, 2 Dec 2026: "Stampede capped at 8"; balance review of the pet audit): the herd casts its
+// hit (290065, Reborn 1180065) every 0.2 sec for 8 sec, so a large creature, a target against a wall or one running
+// with the herd could take all 40 hits. Each enemy now takes at most 8 hits from one herd. The herd creature casts the
+// hit, so its GUID marks one cast of Stampede. Map threads can run two herds at once, hence the lock.
+class spell_wcme_stampede_hit_cap : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_stampede_hit_cap);
+
+    static constexpr uint8 HIT_CAP = 8;
+    static constexpr uint32 FORGET_MS = 30000; // a herd lives 8 sec
+
+    struct Herd
+    {
+        uint32 seen = 0;
+        std::unordered_map<ObjectGuid, uint8> hits;
+    };
+
+    static std::mutex& Lock() { static std::mutex lock; return lock; }
+    static std::unordered_map<ObjectGuid, Herd>& Herds() { static std::unordered_map<ObjectGuid, Herd> herds; return herds; }
+
+    void Filter(std::list<WorldObject*>& targets)
+    {
+        Unit* herd = GetCaster();
+        if (!herd)
+            return;
+        std::lock_guard<std::mutex> guard(Lock());
+        auto found = Herds().find(herd->GetGUID());
+        if (found == Herds().end())
+            return;
+        auto const& hits = found->second.hits;
+        targets.remove_if([&hits](WorldObject* target)
+        {
+            auto hit = hits.find(target->GetGUID());
+            return hit != hits.end() && hit->second >= HIT_CAP;
+        });
+    }
+
+    void Count(SpellEffIndex /*effIndex*/)
+    {
+        Unit* herd = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!herd || !target)
+            return;
+        uint32 const now = uint32(GameTime::GetGameTimeMS().count());
+        std::lock_guard<std::mutex> guard(Lock());
+        auto& herds = Herds();
+        if (herds.size() > 32)
+            for (auto it = herds.begin(); it != herds.end();)
+                it = (now - it->second.seen > FORGET_MS) ? herds.erase(it) : std::next(it);
+        Herd& entry = herds[herd->GetGUID()];
+        entry.seen = now;
+        uint8& count = entry.hits[target->GetGUID()];
+        if (count < HIT_CAP)
+            ++count;
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_stampede_hit_cap::Filter, EFFECT_ALL, TARGET_UNIT_DEST_AREA_ENEMY);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_stampede_hit_cap::Count, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 void AddSC_WcmeEnchantScripts()
 {
     new wcme_stampede_bestial_wrath(); // patch 28
+    RegisterSpellScript(spell_wcme_stampede_hit_cap); // patch 28
 
 '@ 'the start of AddSC_WcmeEnchantScripts'
+
+# 4. The hit cap needs std::mutex.
+Edit-Core 'core/src/server/coa/WcmeEnchantScripts.cpp' "#include <map>`n" "#include <map>`n#include <mutex>`n" 'the <map> include in WcmeEnchantScripts.cpp'

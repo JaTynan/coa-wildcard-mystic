@@ -7,3 +7,8 @@
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('core_script', 290064);
 DELETE FROM `spell_script_names` WHERE `spell_id` = 290064 AND `ScriptName` = 'aura_ascension_summoned_effect_tick';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (290064, 'aura_ascension_summoned_effect_tick');
+-- The hit cap (James, 2 Dec 2026: "Stampede capped at 8"): at most 8 hits per enemy from one herd, for the Wildcard hit
+-- (290065) and the Reborn twin's (1180065). The script is in patches/28-stampede.ps1; 000-reset removes spell_wcme_ rows.
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (290065, 1180065) AND `ScriptName` = 'spell_wcme_stampede_hit_cap';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (290065, 'spell_wcme_stampede_hit_cap'),
+    (1180065, 'spell_wcme_stampede_hit_cap');
