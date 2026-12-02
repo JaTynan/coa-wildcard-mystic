@@ -20,9 +20,10 @@ Write-Host "Patch: pet talents and abilities reach every permanent pet"
 
 $pet = 'core/src/server/game/Entities/Pet/Pet.cpp'
 Edit-Core $pet "            else`n                return IsAscensionClass(owner->getClass());`n" @'
-            else if (owner->getClass() == CLASS_HERO) // Wildcard (patch 19): a Hero's demons, ghoul and water elemental
-                return GetCreatureTemplate()->type == CREATURE_TYPE_DEMON || GetCreatureTemplate()->type == CREATURE_TYPE_UNDEAD ||
-                    GetStockPetEntry(GetEntry()) == NPC_WATER_ELEMENTAL_PERM;
+            else if (owner->getClass() == CLASS_HERO) // Wildcard (patch 19): a Hero's demons, ghoul and water elemental,
+                return !isTemporarySummoned() &&      // never a timed summon (James: temporary pets are excluded)
+                    (GetCreatureTemplate()->type == CREATURE_TYPE_DEMON || GetCreatureTemplate()->type == CREATURE_TYPE_UNDEAD ||
+                    GetStockPetEntry(GetEntry()) == NPC_WATER_ELEMENTAL_PERM);
             else
                 return IsAscensionClass(owner->getClass());
 
