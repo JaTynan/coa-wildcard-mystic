@@ -6,7 +6,7 @@
 # spells with Lightning Bolt's class mask, so no Nature spell counted; nothing counted stacks and nothing cast the
 # collar. This adds two scripts. The talent's: each damaging Nature spell you cast (not periodic ticks or triggered
 # spells, one stack per cast however many targets it hits) adds a stack of Charged; Earth Shock with 5 stacks instead
-# casts the collar on your pet (any kind) and removes the stacks. With no living pet, the stacks are kept. The pulse's:
+# casts the collar on your pet (any kind, an enslaved creature included) and removes the stacks. With no living pet, the stacks are kept. The pulse's:
 # adds the pet's weapon damage, which the pulse's data leaves out, to each enemy it hits.
 # Companion SQL: sql/enchants/197-tesla-coil-collar.sql (proc rule and bindings).
 # Builds on mystic-enchants-scripts.patch (WcmeEnchantScripts.cpp).
@@ -39,7 +39,7 @@ class spell_wcme_tesla_coil_collar : public AuraScript
         SpellInfo const* spell = eventInfo.GetSpellInfo();
         return spell && GetTarget()->ToPlayer() && eventInfo.GetActor() == GetTarget() &&
             (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST) &&
-            (spell->GetSchoolMask() & SPELL_SCHOOL_MASK_NATURE) && WcmeDealsDamage(spell);
+            (spell->GetSchoolMask() & SPELL_SCHOOL_MASK_NATURE) && WcmeDealsAnyDamage(spell);
     }
 
     void HandleProc(ProcEventInfo& eventInfo)
@@ -49,7 +49,12 @@ class spell_wcme_tesla_coil_collar : public AuraScript
         if (WcmeNamed(eventInfo.GetSpellInfo(), "Earth Shock"))
             if (Aura* charged = player->GetAura(CHARGED); charged && charged->GetStackAmount() >= 5)
             {
-                Pet* pet = player->GetPet();
+                // The tooltip's pet list includes enslaved demons and dominated undead (charms), which the collar's
+                // pet targeting also reaches; never a player or a vehicle.
+                Unit* pet = player->GetPet();
+                if (!pet)
+                    if (Unit* charm = player->GetCharm(); charm && charm->IsCreature() && !charm->IsVehicle())
+                        pet = charm;
                 if (pet && pet->IsAlive() && pet->IsInWorld())
                 {
                     player->CastSpell(player, COLLAR, true);
