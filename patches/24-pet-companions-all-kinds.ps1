@@ -48,7 +48,8 @@ Edit-Core 'core/src/server/game/Entities/Unit/Unit.cpp' "        damage += Calcu
 # tamed beasts; that effect is removed, so the hook below is the one cost for every pet, and the talents join it.
 Edit-Core $enchants "                if (WcmeHasAnyAura(owner, { 81418, 81419, 81420, 81421, 81422 }))`n" @'
                 if (WcmeHasAnyAura(owner, { 81418, 81419, 81420, 81421, 81422, // Wildcard (patch 24): the talents too
-                    281958, 281963, 281968, 281973, 281978, 1581425, 1581445, 1581465, 1581485, 1581505 }))
+                    281958, 281963, 281968, 281973, 281978, 1581425, 1581445, 1581465, 1581485, 1581505 }) &&
+                    !attacker->ToPet()->isTemporarySummoned()) // a temporary pet gets no school change, so no cost
 
 '@ 'the Companions'' 10% cost in the melee damage hook'
 
