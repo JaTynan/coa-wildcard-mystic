@@ -53,11 +53,12 @@ VALUES.update({spell: {CATEGORY: 19, RECOVERY_TIME: 0, CATEGORY_RECOVERY_TIME: 6
                for spell in [*range(983049, 983059), 1588938, *range(1588940, 1588949)]})
 # Their descriptions say so (our wording; CoA's copy used to say it does not share the shock cooldown).
 STONE_SHARD_ENCHANT_TEXT = ('An instant shard of stone hits the target for $s2 Nature damage, with a very short '
-                            'global cooldown. Shares the 6 sec cooldown of your other shocks and counts as Earth Shock.')
+                            'global cooldown. Shares the 6 sec cooldown of your other shocks and counts as Earth '
+                            'Shock.')
 STONE_SHARD_COA_TEXT = ('An instant shard of stone hits the target for ${($PL*0.5+$m2)+($AP*0.2242)+($SP*0.345)} '
                         'Nature damage, with a very short global cooldown.\n\nShares the 6 sec cooldown of your other '
-                        'shocks and counts as Earth Shock. Your Frost, Fire and Nature spells have a 25% chance to reset '
-                        'that cooldown.')
+                        'shocks and counts as Earth Shock. Your Frost, Fire and Nature spells have a 25% chance to '
+                        'reset that cooldown.')
 TEXTS.update({spell: {170: STONE_SHARD_ENCHANT_TEXT} for spell in range(983049, 983059)})
 TEXTS.update({spell: {170: STONE_SHARD_COA_TEXT} for spell in [1588938, *range(1588940, 1588949)]})
 
