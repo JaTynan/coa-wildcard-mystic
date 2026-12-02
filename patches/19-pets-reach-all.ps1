@@ -6,7 +6,10 @@
 #    summoned demon, undead or the permanent water elemental as permanent, as a warlock, death knight or mage would.
 # 2. Spells whose data names only some creature types now accept any pet: Intimidation, Bestial Wrath, Spirit Bond's
 #    and Kindred Spirits rank 1's pet auras, Soul Link, Unholy Frenzy, Ghoul Frenzy, Dark Domination, Dark Pact and
-#    Demonic Synergy's buffs (TargetCreatureType 0, the pattern stock uses for Dismiss Pet).
+#    Demonic Synergy's buffs (TargetCreatureType 0, the pattern stock uses for Dismiss Pet), and the CoA copies of the
+#    same spells (the 11xxxxx/12xxxxx class versions, the Aroy versions and the Mystic Enchant versions), which kept
+#    their beast-only or demon-only limits, plus CoA's beast-only copies of Mend Pet, Eyes of the Beast and Unrelenting
+#    Wrath, and the demon-only Demonic Influence pet buffs and the spell that clears them.
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -35,16 +38,21 @@ $fix = @'
 
     // Wildcard (patch 19): these pet spells accept every permanent pet, not only the creature types their data names.
     ApplySpellFix({
-        19577,                                      // Intimidation
-        19574, 619574,                              // Bestial Wrath
-        19579, 24529,                               // Spirit Bond pet auras
-        57447,                                      // Kindred Spirits rank 1 pet aura
-        19028,                                      // Soul Link
-        91232,                                      // Unholy Frenzy
-        63560,                                      // Ghoul Frenzy
-        285158,                                     // Dark Domination
+        19577, 1119577, 1219577, 619577,            // Intimidation (and CoA's copies)
+        19574, 619574, 1119574, 1219574,            // Bestial Wrath
+        19579, 24529, 1119579, 1124529,             // Spirit Bond pet auras
+        57447, 1157447,                             // Kindred Spirits rank 1 pet aura
+        19028, 1119028, 1219028, 1469028, 619028,   // Soul Link
+        91232, 1441232,                             // Unholy Frenzy
+        63560, 1163560, 1263560,                    // Ghoul Frenzy
+        285158, 983221, 1589139,                    // Dark Domination
         18220, 18221, 18937, 18938, 27265, 59092,   // Dark Pact
-        283399, 283400                              // Demonic Synergy buffs
+        1118220, 1118937, 1118938, 1127265, 1159092, 1218220, 618220, // Dark Pact (CoA copies)
+        283399, 283400, 965655, 965656,             // Demonic Synergy buffs
+        818058, 1100136, 1103111, 1103661, 1103662, 1113542, 1113543, 1113544, 1127046, 1148989, 1148990, 600136, // Mend Pet copies
+        965289, 984913, 1570349,                    // Unrelenting Wrath copies (beast or beast+dragonkin)
+        1101002,                                    // Eyes of the Beast copy
+        272727, 272729, 965314, 1570975, 272726     // Demonic Influence pet buffs and their clean-up
         }, [](SpellInfo* spellInfo)
     {
         spellInfo->TargetCreatureType = 0;

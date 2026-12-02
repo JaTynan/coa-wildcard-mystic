@@ -137,8 +137,8 @@ worldserver.conf | Battleground.InsigniaGoldPerLevel = 100
 # War Stomp adds 30% for 5 sec past the cap and can be cast on the move (read at server start). 0 = off.
 worldserver.conf | Racials.Plainsrunning = 1
 # Orc Bloodrush (race kits): +2% damage per enemy in combat with you (up to 5); each killing blow adds a stack of Rush
-# (up to 5, 15 sec, each kill restarts it): +10% speed on foot and +2% haste per stack, and 1% more damage taken (2%
-# until 30 Nov). For 10 sec after Blood Fury, Bloodrush stays on (at least one stack) and Rush doesn't run down. 0 = off.
+# (up to 5, each stack its own 15 sec since 2 Dec): +10% speed on foot and +2% haste per stack, and 1% more damage
+# taken. Blood Fury adds one stack, and for 10 sec after it Bloodrush stays on (at least one stack). 0 = off.
 worldserver.conf | Racials.Bloodrush = 1
 # Night Elf Elune's Veil (race kits; reworked 30 Nov and renamed from Ambush, James; the setting keeps its name): stealth builds up to 20 stacks, one every 1.2 sec; each
 # damaging or healing ability spends up to 5 for 5% more per stack and half the threat (passed to your pet or a group

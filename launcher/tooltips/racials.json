@@ -18,7 +18,7 @@
      "changed": {"59542": "No longer on the global cooldown, and fills Radiant Presence's Light to 5 at once."}},
     {"race": "Orc", "faction": "Horde", "skill": 125, "icon": "Interface\\Icons\\Achievement_Character_Orc_Male",
      "signature": 9990014, "buffs": [9990002, 9990003],
-     "changed": {"33697": "Also adds a stack of Rush (Bloodrush). While it lasts, Bloodrush stays on and Rush doesn't run down."}},
+     "changed": {"33697": "Also adds a stack of Rush (Bloodrush). While it lasts, Bloodrush stays on."}},
     {"race": "Undead", "faction": "Horde", "skill": 220, "icon": "Interface\\Icons\\Achievement_Character_Undead_Male",
      "signature": 9990031, "buffs": [9990027, 9990028, 9990029, 9990061, 9990062],
      "changed": {"7744": "No longer on the global cooldown.",

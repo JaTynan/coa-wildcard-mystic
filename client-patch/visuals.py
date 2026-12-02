@@ -11,6 +11,7 @@ byte for byte the same as the server's copies). Client data, so they stay out of
 import struct
 
 KIT_SOUND = 15        # SpellVisualKit: SoundID
+KIT_START_ANIM, KIT_ANIM = 1, 2  # SpellVisualKit: StartAnimID, AnimID (0xFFFFFFFF = none)
 VISUAL_STATE_KIT = 4  # SpellVisual: StateKit
 VISUAL_MISSILE_ATTACHMENT = 16
 
@@ -20,6 +21,10 @@ SILENT_KITS = {
     9990102: (6799, "Orc full Rush: Bloodlust's head burst, the server adds the modern war shout (306097)"),
     9990103: (833217, "Night Elf Ambush ready: Starsurge's starlight hands, the server adds the wisp's \"yes\" (6346)"),
 }
+# Kits worn as a buff's looping look (a visual's state kit) must not carry a body animation: the client keeps playing
+# it for as long as the buff lasts. Starsurge's hands kit (833217) plays the directed spell-cast animation (51), so the
+# Elune's Veil buff held the character in a casting pose (James, 2 Dec). The copy keeps the hands and drops the pose.
+STILL_KITS = {9990103}
 # New visual -> {column: value}, the rest zero.
 NEW_VISUALS = {
     # The Ambush buff's look: the silent starlight hands while it lasts (missile attachment -1, as visuals without a
@@ -54,6 +59,8 @@ def build(visual_path, kit_path, visual_out='SpellVisual.dbc', kit_out='SpellVis
         assert new not in kits, f'kit {new} is taken'
         rec = list(kits[source])
         rec[0], rec[KIT_SOUND] = new, 0
+        if new in STILL_KITS:
+            rec[KIT_START_ANIM] = rec[KIT_ANIM] = 0xFFFFFFFF
         kits[new] = rec
     _write(kit_out, fields, kits, strings)
     vfields, visuals, vstrings = _read(visual_path)
