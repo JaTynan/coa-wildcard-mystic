@@ -50,6 +50,8 @@ modules\wildcard.conf | Wildcard.MovingInterruptsCasts = 1
 # Discipline, Ferocity, Frenzy, Unleashed Fury and Demonic Tactics change the passives of tamed demons, undead, elementals
 # and dragonkin and of warlock demons too, as the client's SpellAffect list names them, not only beasts. 1 = on, 0 = stock.
 # Read at the first check after start; needs the build with patch 22. Talents apply when the pet is next summoned.
+# The same setting turns on patch 38 (3 Dec, James): Ravenous Dead, Glyph of the Ghoul, Fel Vitality and Unholy Power
+# reach every permanent pet, not just the ghoul or the warlock demons; Death Pact may sacrifice any pet of your own.
 modules\wildcard.conf | Wildcard.PetTalentsAllKinds = 1
 # Rolls that fit your build (2 Dec, James; balance review 2 Dec): talents for abilities you did not have came up, and
 # "named in the talent's tooltip", the most reliable fit, carried about 1% of the synergy points on 1,620 logged talent
