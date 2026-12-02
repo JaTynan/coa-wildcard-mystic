@@ -31,7 +31,9 @@ bool WcmeNamed(SpellInfo const* spell, char const* name)
         return false;
     if (std::strcmp(spell->SpellName[0], name) == 0)
         return true;
-    // Stone Shard counts as Earth Shock (patch 33).
-    return std::strcmp(name, "Earth Shock") == 0 && std::strcmp(spell->SpellName[0], "Stone Shard") == 0;
+    // Stone Shard counts as Earth Shock (patch 33), when it has a cooldown: the copy with none (983049-983058, taught by
+    // the Stone Shard enchant) would fire Earth Shock effects twice a second.
+    return std::strcmp(name, "Earth Shock") == 0 && std::strcmp(spell->SpellName[0], "Stone Shard") == 0 &&
+        (spell->RecoveryTime || spell->CategoryRecoveryTime);
 }
 '@ 'WcmeNamed in WcmeEnchantScripts.cpp'
