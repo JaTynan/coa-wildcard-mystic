@@ -14,6 +14,9 @@
 #   caster" rule rank 1 loses; and it could sacrifice only an undead pet. Now every rank prefers your own undead
 #   (the Raise Dead ghoul) and, with none in range, takes any pet of your own. Bots keep the stock rule (undead only), so
 #   their rotation never sacrifices a tamed pet or demon for the heal.
+# - Night of the Dead: the ghoul's area damage reduction (62137, 90%) was overwritten with the talent's third effect,
+#   which on this server is +1/+2% damage, leaving the ghoul with 1-2% reduction instead of 90%. It now keeps the 90%
+#   (James, 3 Dec: go ahead without an in-game read). Always on: it removes a fault, not a feature.
 # Setting: Wildcard.PetTalentsAllKinds (1 = on, 0 = stock), the same as patch 22, read once.
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -146,3 +149,9 @@ Edit-Core $file "        targetList.clear();`n        if (target)`n" @'
         if (target)
 
 '@ 'the Death Pact target choice'
+
+# Night of the Dead no longer overwrites the ghoul's area damage reduction with an unrelated value.
+$nod = "aur->GetEffect(0)->SetAmount(-aurEff->GetSpellInfo()->Effects[EFFECT_2].CalcValue());"
+$keep = "{ (void)aurEff; } // Wildcard (patch 38): keep 62137's 90%; this talent's effect 2 is +1/2% damage here"
+Edit-Core 'core/src/server/game/Entities/Pet/Pet.cpp' $nod $keep 'the Night of the Dead avoidance in Pet::InitStatsForLevel'
+Edit-Core "$spells/spell_dk.cpp" $nod $keep 'the Night of the Dead avoidance in the Raise Ally ghoul script'
