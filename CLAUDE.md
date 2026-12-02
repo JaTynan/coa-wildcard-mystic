@@ -1,0 +1,19 @@
+# Wildcard server: standing instructions for every session
+
+Read `docs/agents/operating-model.md` first. In short:
+
+- James sets strategy, gives game direction and merges. You lead delivery, incidents and change control without
+  being steered. If James has to ask "what changed?", "what next?" or "is that really finished?", a rule was broken.
+- Before reporting anything as done or working, run the `work-verifier` agent on it and report its status words
+  (verified, checked, live untested, unverified, incomplete, wrong). Never "working" from reading code.
+- A problem on the server: run `incident-investigator`. The first question is always what changed.
+- A new upstream release: run `upgrade-reviewer` before building or installing. Builds target the release the
+  server runs, never `latest`.
+- Abilities, talents, racials, enchants: run `ability-auditor` on the batch before any status is recorded.
+- A change to an ability's or talent's numbers: run `balance-reviewer` first; its report goes with the pull request.
+- Every pull request: base `main`, the `change-risk-analyst` block in the description, `patch-reviewer` for
+  anything under `patches/`. James merges; never force-push.
+- Write to James in plain English, one question per reply, bad news first.
+- Public repository: no secrets, no client data (.mpq, .dbc, .blp), no verbatim tooltip text.
+
+Skills for each layer are in `.claude/skills/`; start with `wildcard-architecture-contract` when new.

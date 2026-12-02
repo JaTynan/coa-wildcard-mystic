@@ -8,7 +8,7 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-[id] { scroll-margin-top: 84px; }  /* anchors land below the sticky header */
+[id] { scroll-margin-top: calc(var(--header-h, 61px) + 23px); }  /* anchors land below the sticky header (site.js sets --header-h) */
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
        -webkit-font-smoothing: antialiased; }
 main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 72px; }
@@ -19,14 +19,15 @@ a { color: var(--gold); text-underline-offset: 2px; }
 .site-header { position: sticky; top: 0; z-index: 10; background: rgba(20, 20, 24, .86);
                backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
                border-bottom: 1px solid var(--line); }
-.site-header .inner { max-width: 1120px; margin: 0 auto; padding: 0 20px; height: 60px; display: flex;
+.site-header .inner { max-width: 1120px; margin: 0 auto; padding: 8px 20px; min-height: 60px; display: flex;
                       align-items: center; gap: 22px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 800;
          letter-spacing: .5px; font-size: 18px; white-space: nowrap; }
 .brand .mark { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: #141418;
                background: linear-gradient(135deg, #f3cd6a, #c98f1c); font-size: 16px; font-weight: 900; }
-.site-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; min-width: 0; }
-.site-nav::-webkit-scrollbar { display: none; }
+/* The links wrap onto a second line when they do not fit (29 Nov: with ten pages the last ones had scrolled out of
+   sight behind the status pill, with no sign that they were there). */
+.site-nav { display: flex; flex-wrap: wrap; gap: 2px 4px; flex: 1 1 auto; min-width: 0; }
 .site-nav a { color: var(--muted); text-decoration: none; font-size: 15px; padding: 6px 12px; border-radius: 8px;
               white-space: nowrap; }
 .site-nav a:hover { color: var(--text); background: var(--panel-2); }
@@ -37,7 +38,9 @@ a { color: var(--gold); text-underline-offset: 2px; }
 .pill b { color: var(--text); font-weight: 600; }
 .site-header .pill { flex: 0 0 auto; }
 @media (max-width: 860px) {
-  .site-header .inner { height: auto; flex-wrap: wrap; padding-top: 10px; padding-bottom: 6px; gap: 6px 14px; }
+  /* On a phone the wrapped links take several lines, so the header scrolls away with the page instead of sticking. */
+  .site-header { position: static; }
+  .site-header .inner { flex-wrap: wrap; padding-top: 10px; padding-bottom: 6px; gap: 6px 14px; }
   .site-nav { order: 3; flex-basis: 100%; margin: 0 -8px; }
   .site-header .pill { margin-left: auto; }
 }
@@ -163,4 +166,61 @@ nav.top a:hover, nav.top a[aria-current] { color: var(--gold); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .button { transition: none; }
+}
+
+/* Spell tooltips (Mystic Enchants and Tameable pets pages), drawn like the game's own */
+.spell-icon { border-radius: 6px; border: 1px solid #000; box-shadow: 0 0 0 1px #4a4a55; vertical-align: middle;
+              background: #000; flex: none; }
+.has-tip { cursor: help; }
+.tip-float { position: fixed; z-index: 50; width: min(380px, calc(100vw - 16px)); max-height: calc(100vh - 16px);
+             overflow-y: auto; pointer-events: none; border-radius: 8px; }
+.tip-float.pinned { pointer-events: auto; }
+.tip-card { background: rgba(8, 10, 24, .97); border: 1px solid #5a5a70; border-radius: 8px; padding: 10px 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .5); font-size: 14px; line-height: 1.45; color: #ffd100; }
+.tip-card p { margin: 0; }
+.tip-card p.gap { height: .6em; }
+.tip-head { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+.tip-head.small { gap: 7px; margin-bottom: 3px; }
+.tip-name { color: #fff; font-weight: 700; font-size: 15px; line-height: 1.25; }
+.tip-name.legendary { color: #ff9f40; }
+.tip-name.epic { color: #c9a0ff; }
+.tip-name.rare { color: #4da3ff; }
+.tip-name.uncommon { color: #5fd35f; }
+.tip-sub { color: var(--muted); font-size: 13px; }
+.tip-req { color: #fff; }
+.tip-note { color: #9d9da8; }
+.tip-embed { margin-top: 8px; padding-top: 8px; border-top: 1px solid #2c2c40; }
+.tip-embed.flat { border-top: 0; padding-top: 0; margin-top: 6px; }
+.tip-change { margin-top: 8px; color: #8fd0ff; }
+.tip-change b { font-weight: 600; }
+.tip-where { margin-top: 8px; color: #7ad97a; font-style: italic; }
+.tip-where b { font-style: normal; font-weight: 600; }
+.tip-limit { margin-top: 8px; color: var(--muted); }
+
+/* The build bar on the browse pages, and the Add buttons */
+.build-bar { position: sticky; top: calc(var(--header-h, 0px) + 8px); z-index: 30; background: var(--panel); border: 1px solid var(--gold);
+             border-radius: 12px; padding: 10px 14px; margin: 0 0 16px; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+.build-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 4px; }
+.build-link { color: var(--gold); font-weight: 700; white-space: nowrap; }
+.build-items { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+.build-item { color: var(--muted); }
+.build-item b { color: var(--text); font-weight: 600; }
+.build-item.main { font-size: 16px; }
+.build-item.main b { color: var(--gold); }
+.build-item.done b { color: var(--good); }
+.build-item.over b { color: var(--bad); }
+.build-label { white-space: nowrap; }
+.build-message { color: var(--bad); font-size: 14px; font-weight: 600; }
+.build-message:not(.shown) { display: none; }
+button.pick { font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; color: #141418; background: var(--gold);
+              border: 1px solid var(--gold); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
+button.pick:hover { filter: brightness(1.08); }
+button.pick.chosen { background: transparent; color: var(--good); border-color: var(--good); }
+button.pick.chosen:hover::after { content: " (remove)"; font-weight: 400; color: var(--muted); }
+button.pick.quiet { background: transparent; color: var(--gold); }
+@media (max-width: 720px) {
+  /* On a phone the bar shows only what this page is about; the rest is on My build. */
+  .build-bar { padding: 8px 12px; top: calc(var(--header-h, 0px) + 4px); }
+  .build-item:not(.main) { display: none; }
+  .build-item.main { font-size: 15px; }
 }

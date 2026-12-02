@@ -1592,6 +1592,1034 @@ $text = $text.Replace($register, $register + "    WcmeSpellBlockChanceBonus = &W
 Set-Content $file $text -NoNewline
 }
 
+# ---- Showcase talents, batch 1 (docs/bot-builds/showcase-audit.md): Raging Onslaught, Master of Kunai, Toss and Throw.
+# Their data needs code: see sql/enchants/175-talent-code-showcase-1.sql, which binds these scripts and gives the
+# rest of the fixes. James, 28 Nov 2026: restore the showcase builds' talents.
+Write-Host "Patch: Raging Onslaught refunds a Raging Blow charge; Master of Kunai and Toss and Throw do their whole tooltip"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: Raging Onslaught (275920). A Raging Blow cast has the talent's own 20% chance to refund its charge. The
+// core spends one Rage! charge (954881) after the cast (spell_hero_warrior_spend_rage_charge, AfterCast); this proc
+// runs on the cast phase, before that, so the charge added here is the one the cast then spends. Casting Rage! again
+// would reset its charges instead, so the charge is added directly. Bound in sql 175.
+class spell_wcme_raging_onslaught : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_raging_onslaught);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && spell->Id == 954836 && GetTarget()->HasAura(954881);
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        if (Aura* charges = GetTarget()->GetAura(954881))
+            charges->SetCharges(charges->GetCharges() + 1);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_raging_onslaught::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_raging_onslaught::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// Wildcard: Master of Kunai's Kunai (277477) raises the damage of your next Deadly Throw by its stacks; that Deadly
+// Throw uses them up. Ascension's server removed the stacks; here, after a Deadly Throw hits, the thrower's Kunai on
+// that target goes. Bound in sql 175 to every rogue Deadly Throw (stock and CoA ranks). The stacks themselves are
+// data (sql 176 gives the Master of Kunai buff its trigger, once this build is installed).
+class spell_wcme_kunai_consume : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_kunai_consume);
+
+    void HandleAfterHit()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (caster && target)
+            target->RemoveAurasDueToSpell(277477, caster->GetGUID());
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_kunai_consume::HandleAfterHit);
+    }
+};
+
+// Wildcard: two Shuriken Toss talents, checked when a player casts Shuriken Toss (before its spell modifiers and their
+// charges are used up, so the third cast of Toss and Throw still counts).
+// Shuriken Toss here means the ids carrying the class flag Toss and Throw's cost reduction uses (so each counted
+// cast also uses one of its three charges); 1569626, which has no class flags and is not on the talent list, is
+// left out.
+// - Master of Kunai (talent 277475): Shuriken Toss cuts Adrenaline Rush's cooldown by 4 sec (its helper 277479),
+//   for the stock spell (13750) and the CoA copy (1113750) alike.
+// - Toss and Throw (buff 277456): each of its three Shuriken Tosses gives one more combo point (34071) to the target.
+//   The buff's own proc is left without a trigger on purpose: as a proc it would also use up one of the three charges
+//   the cost reduction uses, and the buff would end after two throws.
+class wcme_shuriken_toss_talents : public PlayerScript
+{
+public:
+    wcme_shuriken_toss_talents() : PlayerScript("wcme_shuriken_toss_talents", { PLAYERHOOK_ON_SPELL_CAST }) { }
+
+    void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
+    {
+        if (!player || !spell || !spell->GetSpellInfo())
+            return;
+        static std::unordered_set<uint32> const shurikenToss = { 954835, 955223, 955224, 955225, 955226, 955227, 955228,
+            2304835 };
+        if (!shurikenToss.contains(spell->GetSpellInfo()->Id))
+            return;
+        if (player->HasAura(277475))
+            for (uint32 adrenalineRush : { 13750u, 1113750u })
+                if (player->HasSpellCooldown(adrenalineRush))
+                    player->ModifySpellCooldown(adrenalineRush, -4000);
+        if (player->HasAura(277456))
+            if (Unit* target = spell->m_targets.GetUnitTarget())
+                player->CastSpell(target, 34071, true);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_raging_onslaught);`n    RegisterSpellScript(spell_wcme_kunai_consume);`n    new wcme_shuriken_toss_talents();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Showcase talents, batch 2 (docs/bot-builds/showcase-audit.md): Blades of Blood, Swirling Maelstrom.
+# sql/enchants/177-talent-code-showcase-2.sql binds the Whirlwind script. James, 28 Nov 2026: restore the showcase
+# builds' talents.
+Write-Host "Patch: Blades of Blood widens Whirlwind and applies Rend; Swirling Maelstrom stacks from spending Maelstrom Weapon"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: Blades of Blood (talent 285895). Charge or Colossus Smash gives its 3-sec buff 285899 (the core's rule);
+// while it lasts, Whirlwind hits 5 more targets and puts your Rend on each enemy it hits. The buff's own data asks for
+// both with a spell modifier our core lacks (34) and a placeholder, so this script does them. The target limit is
+// raised before the targets are chosen (BeforeCast runs before SelectSpellTargets in Spell::_cast); Rend is the
+// highest rank you know, stock or CoA, and is applied by the main-hand Whirlwind only. Whether the buff is up is read
+// once, before the cast, and kept for the hits. Bound in sql 177 to Whirlwind only, not Bladestorm's Whirlwind ticks.
+class spell_wcme_blades_of_blood_whirlwind : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_blades_of_blood_whirlwind);
+
+    static constexpr uint32 BLADES_OF_BLOOD_BUFF = 285899;
+
+    bool _empowered = false;
+
+    void HandleBeforeCast()
+    {
+        Unit* caster = GetCaster();
+        _empowered = caster && caster->HasAura(BLADES_OF_BLOOD_BUFF);
+        if (!_empowered)
+            return;
+        if (uint32 const limit = GetSpellInfo()->MaxAffectedTargets)
+            GetSpell()->SetSpellValue(SPELLVALUE_MAX_TARGETS, int32(limit + 5));
+    }
+
+    void HandleAfterHit()
+    {
+        static std::unordered_set<uint32> const mainHand = { 1680, 1101680 };
+        if (!_empowered || !mainHand.contains(GetSpellInfo()->Id))
+            return;
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetHitUnit();
+        if (!player || !target || !target->IsAlive())
+            return;
+        static constexpr std::array<uint32, 20> rend = { 772, 6546, 6547, 6548, 11572, 11573, 11574, 25208, 46845,
+            47465, 1100772, 1106546, 1106547, 1106548, 1111572, 1111573, 1111574, 1125208, 1146845, 1147465 };
+        uint32 best = 0;
+        uint32 bestLevel = 0;
+        for (uint32 spellId : rend)
+            if (player->HasSpell(spellId))
+                if (SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId))
+                    if (!best || info->SpellLevel >= bestLevel)
+                    {
+                        best = spellId;
+                        bestLevel = info->SpellLevel;
+                    }
+        if (best)
+            player->CastSpell(target, best, true);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_blades_of_blood_whirlwind::HandleBeforeCast);
+        AfterHit += SpellHitFn(spell_wcme_blades_of_blood_whirlwind::HandleAfterHit);
+    }
+};
+
+// Wildcard: Swirling Maelstrom (Mystic Enchant 984616). Spending five Maelstrom Weapon stacks always gives a Swirling
+// Maelstrom stack (984617). Its Lava Lash and Stormstrike part is data (sql 171). A Maelstrom Weapon buff is used up by
+// the spell it speeds up in one of two ways: one with a spell_proc row (stock 53817) by the proc system, which uses its
+// only charge and removes it in the default mode (Aura::ConsumeProcCharges); one without, by Player::RemoveSpellMods,
+// which removes it as expired while time remains. A buff that simply timed out is removed as expired with no time
+// left, and keeps its charge, so neither test matches it.
+class wcme_swirling_maelstrom : public UnitScript
+{
+public:
+    wcme_swirling_maelstrom() : UnitScript("wcme_swirling_maelstrom", true, { UNITHOOK_ON_AURA_REMOVE }) { }
+
+    void OnAuraRemove(Unit* unit, AuraApplication* application, AuraRemoveMode mode) override
+    {
+        if (!unit || !application || !unit->IsPlayer())
+            return;
+        Aura const* aura = application->GetBase();
+        uint32 const id = aura->GetId();
+        if (id != 53817 && id != 853817 && id != 1253817)
+            return;
+        bool const spentByProc = mode == AURA_REMOVE_BY_DEFAULT && aura->IsUsingCharges() && aura->GetCharges() == 0;
+        bool const spentBySpellMod = mode == AURA_REMOVE_BY_EXPIRE && aura->GetDuration() > 0;
+        if (!(spentByProc || spentBySpellMod) || aura->GetStackAmount() < 5 || !unit->HasAura(984616))
+            return;
+        unit->CastSpell(unit, 984617, true);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_blades_of_blood_whirlwind);`n    new wcme_swirling_maelstrom();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Showcase talents, batch 3 (docs/bot-builds/showcase-audit.md): Blooming Growth, Gul'dan's Chosen, Shadow Shot,
+# Time Bomb. sql/enchants/179-talent-code-showcase-3.sql binds the scripts and gives Time Bomb its proc row.
+# James, 28 Nov 2026: restore the showcase builds' talents.
+Write-Host "Patch: Blooming Growth spreads Regrowth; Gul'dan's Chosen keeps Backdraft and Molten Core; Shadow Shot applies Corruption; Time Bomb stores and detonates"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: Blooming Growth (talent and Mystic Enchant 272214). A critical direct heal from Regrowth puts that
+// Regrowth's heal over time, 10% weaker, on up to 3 other party or raid members within 20 yards of the healed ally.
+// The spell data fires on every helpful spell and casts a placeholder heal (272215, 6 per tick), so this script picks
+// the event and sets the amount. The amount is the Regrowth's own per-tick value, which already holds the caster's
+// healing bonus (taken when the heal over time was applied, AuraEffect::CalculateAmount); 272215 is applied and then
+// given 90% of it, so the bonus is not counted twice. Party members are taken in group order.
+class spell_wcme_blooming_growth : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_blooming_growth);
+
+    static constexpr uint32 SPREAD_HOT = 272215;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        HealInfo const* heal = eventInfo.GetHealInfo();
+        return spell && heal && heal->GetHeal() && heal->GetTarget() && spell->SpellFamilyName == SPELLFAMILY_DRUID &&
+            (spell->SpellFamilyFlags[0] & 0x40) && spell->HasEffect(SPELL_EFFECT_HEAL) &&
+            (eventInfo.GetHitMask() & PROC_HIT_CRITICAL);
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Player* caster = GetTarget()->ToPlayer();
+        Unit* healed = eventInfo.GetHealInfo()->GetTarget();
+        uint32 const regrowth = eventInfo.GetSpellInfo()->Id;
+        if (!caster || !healed)
+            return;
+        int32 perTick = 0;
+        for (AuraEffect const* hot : healed->GetAuraEffectsByType(SPELL_AURA_PERIODIC_HEAL))
+            if (hot->GetId() == regrowth && hot->GetCasterGUID() == caster->GetGUID())
+                perTick = CalculatePct(hot->GetAmount(), 90);
+        Group* group = caster->GetGroup();
+        if (perTick <= 0 || !group)
+            return;
+        uint8 spread = 0;
+        for (GroupReference* ref = group->GetFirstMember(); ref && spread < 3; ref = ref->next())
+        {
+            Player* member = ref->GetSource();
+            if (!member || member == healed || !member->IsAlive() || !member->IsInMap(healed) ||
+                !member->IsWithinDistInMap(healed, 20.0f))
+                continue;
+            if (Aura* aura = caster->AddAura(SPREAD_HOT, member))
+                if (AuraEffect* effect = aura->GetEffect(EFFECT_0))
+                {
+                    effect->ChangeAmount(perTick);
+                    ++spread;
+                }
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_blooming_growth::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_blooming_growth::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// Wildcard: Gul'dan's Chosen (talent 277150). While its buff 277151 lasts, Backdraft and Molten Core are not used up.
+// The core's own rule gives the buff; the buff is a placeholder. Every version of the Backdraft and Molten Core buffs
+// has a proc entry (a spell_proc row, or one the core makes from the spell's proc flags), so their charges go only
+// through the proc system (Player::RemoveSpellMods skips spells with a proc entry). Refusing the proc while the
+// buff is up keeps the charge; the cast-time, cost and crit modifiers still apply. Bound in sql 179 to those buffs.
+class spell_wcme_guldans_chosen_keep : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_guldans_chosen_keep);
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return !GetTarget()->HasAura(277151);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_guldans_chosen_keep::CheckProc);
+    }
+};
+
+// Wildcard: Shadow Shot (talent 276811; ranks 2-8 are 276828-276834) also applies your Corruption, the highest rank you know, stock or CoA. Its
+// damage needs no script: it carries Steady Shot's class flag, so the core's Steady Shot code handles it.
+class spell_wcme_shadow_shot : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_shadow_shot);
+
+    void HandleAfterHit()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        Unit* target = GetHitUnit();
+        if (!player || !target || !target->IsAlive())
+            return;
+        static constexpr std::array<uint32, 20> corruption = { 172, 6222, 6223, 7648, 11671, 11672, 25311, 27216,
+            47812, 47813, 1100172, 1106222, 1106223, 1107648, 1111671, 1111672, 1125311, 1127216, 1147812, 1147813 };
+        uint32 best = 0;
+        uint32 bestLevel = 0;
+        for (uint32 spellId : corruption)
+            if (player->HasSpell(spellId))
+                if (SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId))
+                    if (!best || info->SpellLevel >= bestLevel)
+                    {
+                        best = spellId;
+                        bestLevel = info->SpellLevel;
+                    }
+        if (best)
+            player->CastSpell(target, best, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_shadow_shot::HandleAfterHit);
+    }
+};
+
+// Wildcard: Time Bomb (talent 284591). The bomb on the enemy stores 50% of the Arcane damage its caster deals to that
+// enemy, and when it runs out the caster's explosion (982483, area) deals the stored amount around the enemy. Both of
+// its effects are placeholders. Its spell_proc row (sql 179) lets the bomb's aura see Arcane damage it takes, including
+// damage from triggered spells; only damage from the bomb's own caster is stored. Dispelled or dying, it does not go
+// off: the tooltip names only the end of the duration.
+class spell_wcme_time_bomb : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_time_bomb);
+
+    static constexpr uint32 EXPLOSION = 982483;
+
+    uint32 _stored = 0;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        Unit const* actor = eventInfo.GetActor();
+        return damage && damage->GetDamage() && actor && actor->GetGUID() == GetCasterGUID() &&
+            (damage->GetSchoolMask() & SPELL_SCHOOL_MASK_ARCANE) &&
+            !(eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == EXPLOSION);
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        _stored = uint32(std::min<uint64>(uint64(_stored) + CalculatePct(eventInfo.GetDamageInfo()->GetDamage(), 50), INT32_MAX));
+    }
+
+    void HandleRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE || !_stored)
+            return;
+        Unit* caster = GetCaster();
+        SpellInfo const* explosion = sSpellMgr->GetSpellInfo(EXPLOSION);
+        if (!caster || !explosion || !caster->IsInMap(GetTarget()))
+            return;
+        SpellCastTargets targets;
+        targets.SetDst(*GetTarget());
+        CustomSpellValues values;
+        values.AddSpellMod(SPELLVALUE_BASE_POINT0, int32(_stored));
+        caster->CastSpell(targets, explosion, &values, TRIGGERED_FULL_MASK, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_time_bomb::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_time_bomb::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_time_bomb::HandleRemove, EFFECT_1, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Wildcard: Time Bomb's other part: Arcane Barrage that deals damage takes 8 sec off Time Bomb's cooldown (284592, an
+// effect the core already handles), once per cast. Bound in sql 179 to every version of Arcane Barrage.
+class spell_wcme_time_bomb_barrage : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_time_bomb_barrage);
+
+    bool _done = false;
+
+    void HandleAfterHit()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (_done || !player || GetHitDamage() <= 0 || !player->HasSpell(284591))
+            return;
+        _done = true;
+        player->CastSpell(player, 284592, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_time_bomb_barrage::HandleAfterHit);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_blooming_growth);`n    RegisterSpellScript(spell_wcme_guldans_chosen_keep);`n    RegisterSpellScript(spell_wcme_shadow_shot);`n    RegisterSpellScript(spell_wcme_time_bomb);`n    RegisterSpellScript(spell_wcme_time_bomb_barrage);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Showcase talents, batch 4 (docs/bot-builds/showcase-audit.md): Preservation (Prayer of Preservation build).
+# sql/enchants/180-talent-code-showcase-4.sql binds the scripts, gives Preservation its proc row and fixes its data.
+# James, 28 Nov 2026: restore the showcase builds' talents.
+Write-Host "Patch: Preservation from Prayer of Preservation, used up by your next direct heal on that ally"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: Preservation (talent 276273). Each heal of your Prayer of Preservation on an injured ally gives that ally
+// Preservation (276259) for 10 sec: your heals crit it 20% more often (aura 308 in sql 180's copy of 276259), and your
+// next direct heal on it uses it up to heal 3 other allies near it (276258), give it Shield of Preservation (276257)
+// and take 3 sec off Prayer of Preservation's cooldown. All of it was placeholders. Prayer of Preservation's ranks are
+// not one rank chain in our data, so the cooldown is cut here on every version you have on cooldown. Each version of
+// the channel's heal grants it (stock S10 276261-276267 and the two other copies); none of them uses it up.
+static thread_local ObjectGuid WcmePreservationHolder;
+
+static bool WcmeIsPrayerOfPreservationHeal(uint32 spellId)
+{
+    return (spellId >= 276261 && spellId <= 276267) || (spellId >= 888581 && spellId <= 888587) ||
+        (spellId >= 1576676 && spellId <= 1576682);
+}
+
+class spell_wcme_preservation_grant : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_preservation_grant);
+
+    bool _injured = false;
+
+    // Set from the heal effect only: the channel's other effects pick other units (the caster, a second area pick),
+    // which must not get Preservation. Health here is still the value before this heal.
+    void HandleHeal(SpellEffIndex /*effIndex*/)
+    {
+        Unit* target = GetHitUnit();
+        _injured = target && !target->IsFullHealth();
+    }
+
+    void HandleAfterHit()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (_injured && caster && target && target->IsAlive() && caster->HasAura(276273))
+            caster->AddAura(276259, target);
+        _injured = false;
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_preservation_grant::HandleHeal, EFFECT_0, SPELL_EFFECT_HEAL);
+        AfterHit += SpellHitFn(spell_wcme_preservation_grant::HandleAfterHit);
+    }
+};
+
+class spell_wcme_preservation : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_preservation);
+
+    static constexpr uint32 EXTRA_HEAL = 276258;
+    static constexpr uint32 SHIELD = 276257;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        HealInfo const* heal = eventInfo.GetHealInfo();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit const* actor = eventInfo.GetActor();
+        return heal && heal->GetHeal() && spell && actor && actor->GetGUID() == GetCasterGUID() &&
+            spell->Id != EXTRA_HEAL && !WcmeIsPrayerOfPreservationHeal(spell->Id);
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        SpellInfo const* extraHeal = sSpellMgr->GetSpellInfo(EXTRA_HEAL);
+        if (!caster || !extraHeal || !caster->IsInMap(target))
+            return;
+        SpellCastTargets targets;
+        targets.SetDst(*target);
+        WcmePreservationHolder = target->GetGUID();
+        caster->CastSpell(targets, extraHeal, nullptr, TRIGGERED_FULL_MASK, nullptr, aurEff);
+        WcmePreservationHolder.Clear();
+        caster->CastSpell(target, SHIELD, true, nullptr, aurEff);
+        if (Player* player = caster->ToPlayer())
+        {
+            static constexpr std::array<uint32, 21> prayer = { 276250, 276251, 276252, 276253, 276254, 276255, 276256,
+                888571, 888572, 888573, 888574, 888575, 888576, 888577,
+                1576669, 1576670, 1576671, 1576672, 1576673, 1576674, 1576675 };
+            for (uint32 spellId : prayer)
+                if (player->HasSpellCooldown(spellId))
+                    player->ModifySpellCooldown(spellId, -3000);
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_preservation::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_preservation::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+// Preservation's extra heal (276258) heals 3 allies other than the one whose Preservation was used.
+class spell_wcme_preservation_heal : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_preservation_heal);
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        if (!WcmePreservationHolder)
+            return;
+        ObjectGuid const holder = WcmePreservationHolder;
+        targets.remove_if([holder](WorldObject const* target) { return target->GetGUID() == holder; });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_preservation_heal::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_preservation_heal::FilterTargets, EFFECT_1, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_preservation_grant);`n    RegisterSpellScript(spell_wcme_preservation);`n    RegisterSpellScript(spell_wcme_preservation_heal);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Showcase talents, batch 5 (docs/bot-builds/showcase-audit.md): Heavyweight (Titan's Grip Crush build).
+# sql/enchants/181-talent-code-showcase-5.sql gives the stack buff its effects, Ready to Strike its charge, and binds
+# the script. James, 28 Nov 2026: Heroic Strike resets the stacks; auto attacks do not.
+Write-Host "Patch: Heavyweight stacks (2 from Overpower and Execute), Ready to Strike at 6, Heroic Strike resets, Thunder Clap aftershock"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: Heavyweight (talent 273378). The core's rule gives one stack of Heavyweight (273379; 3% slower swings and
+// 4% more Physical damage per stack, from sql 181's copy) for each Slam, Overpower or Execute. This adds:
+// - a second stack for Overpower and Execute (added before the core's rule runs, in the same cast);
+// - Heroic Strike removes the stacks (James, 28 Nov: Heroic Strike resets them, auto attacks do not; the tooltip's
+//   "auto attacks reset" line would make 6 stacks unreachable);
+// - Thunder Clap with Ready to Strike (273381) up casts its aftershock (273384, 275% weapon damage around you) and
+//   uses Ready to Strike up. Mortal Strike uses it up through its proc row (sql 181).
+class wcme_heavyweight_casts : public PlayerScript
+{
+public:
+    wcme_heavyweight_casts() : PlayerScript("wcme_heavyweight_casts", { PLAYERHOOK_ON_SPELL_CAST }) { }
+
+    void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
+    {
+        if (!player || !spell || !spell->GetSpellInfo())
+            return;
+        static std::unordered_set<uint32> const doubleStack = { 7384, 1107384, 5308, 5309, 20658, 20660, 20661, 20662,
+            25234, 25236, 47470, 47471, 1105308, 1120658, 1120660, 1120661, 1120662, 1125234, 1125236, 1147470, 1147471 };
+        static std::unordered_set<uint32> const heroicStrike = { 78, 284, 285, 1608, 11564, 11565, 11566, 11567, 25286,
+            29707, 30324, 47449, 47450, 1100078, 1100284, 1100285, 1101608, 1111564, 1111565, 1111566, 1111567, 1125286,
+            1129707, 1130324, 1147449, 1147450 };
+        static std::unordered_set<uint32> const thunderClap = { 6343, 8198, 8204, 8205, 11580, 11581, 25264, 47501, 47502,
+            1106343, 1108198, 1108204, 1108205, 1111580, 1111581, 1125264, 1147501, 1147502 };
+        uint32 const id = spell->GetSpellInfo()->Id;
+        if (doubleStack.contains(id))
+        {
+            if (player->HasAura(273378))
+                player->CastSpell(player, 273379, true);
+        }
+        else if (heroicStrike.contains(id))
+        {
+            if (player->HasAura(273378))
+                player->RemoveAurasDueToSpell(273379);
+        }
+        else if (thunderClap.contains(id) && player->HasAura(273381))
+        {
+            if (SpellInfo const* aftershock = sSpellMgr->GetSpellInfo(273384))
+            {
+                SpellCastTargets targets;
+                targets.SetDst(*player);
+                player->CastSpell(targets, aftershock, nullptr, TRIGGERED_FULL_MASK);
+            }
+            player->RemoveAurasDueToSpell(273381);
+        }
+    }
+};
+
+// Heavyweight's stack buff gives Ready to Strike when it reaches its most stacks (6), once per climb: staying at 6
+// does not give it again; losing the stacks and building them back does.
+class spell_wcme_heavyweight_stacks : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_heavyweight_stacks);
+
+    uint8 _lastStacks = 0;
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        uint8 const stacks = GetStackAmount();
+        uint8 const max = uint8(GetSpellInfo()->StackAmount);
+        if (max && stacks >= max && _lastStacks < max)
+            GetTarget()->CastSpell(GetTarget(), 273381, true);
+        _lastStacks = stacks;
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_heavyweight_stacks::HandleApply, EFFECT_0, SPELL_AURA_MOD_MELEE_HASTE, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_heavyweight_casts();`n    RegisterSpellScript(spell_wcme_heavyweight_stacks);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Showcase talents, batch 6 (docs/bot-builds/showcase-audit.md): Divine Concord's extra stack, Glaive Toss with
+# Kunai and Toss and Throw, and Toss and Throw against monsters. sql/enchants/183-talent-code-showcase-6.sql binds them.
+# James, 28 Nov 2026: restore the showcase builds' talents.
+Write-Host "Patch: Divine Concord stacks; Kunai and Toss and Throw on Glaive Toss; Toss and Throw vs monsters"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: Divine Concord (talent 277860). When Arcane Blast uses the Arcane Blast Art of War buff (984293, given by
+// sql 182's aura link), the buff's cleanup (984295) runs; with Divine Concord that also grants one more Arcane Blast
+// stack, or, while Harnessed Energy (283732 or 1585523) is up, one more Harnessed Energy charge instead. The charge is
+// added past the buff's usual most, as the tooltip says "additional".
+class spell_wcme_divine_concord_bonus : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_divine_concord_bonus);
+
+    void HandleAfterCast()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player || !player->HasAura(277860))
+            return;
+        // The cleanup runs while Arcane Blast hits its target, before Arcane Blast puts its own stack on you, so the
+        // extra stack is added just after (as the core's own spell_mage scripts defer aura changes).
+        player->m_Events.AddEventAtOffset([player]()
+        {
+            for (uint32 harnessedEnergy : { 283732u, 1585523u })
+                if (Aura* aura = player->GetAura(harnessedEnergy))
+                {
+                    if (aura->IsUsingCharges())
+                        aura->SetCharges(aura->GetCharges() + 1);
+                    return;
+                }
+            for (uint32 arcaneBlast : { 36032u, 1136032u })
+                if (Aura* aura = player->GetAura(arcaneBlast))
+                {
+                    aura->ModStackAmount(1);
+                    return;
+                }
+        }, 1ms);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_divine_concord_bonus::HandleAfterCast);
+    }
+};
+
+// Wildcard: Glaive Toss with the rogue talents Master of Kunai (277475) and Toss and Throw (277455). Glaive Toss is a
+// hunter-family spell, so their rogue-family modifiers never reach it. Bound in sql 183 to each glaive's damage spell
+// (two per cast). With Toss and Throw's buff (277456) up when the glaives are thrown: they deal 100% more damage to
+// monsters (the buff's second value; its modifier type, 38, does not exist in this core), and the second glaive gives
+// a combo point and uses one of the buff's three charges. Kunai (277477, your stacks on the enemy) adds 70% damage per
+// stack against monsters and 5% against players (its own two values), and the second glaive to hit uses them up.
+class spell_wcme_glaive_toss_ninja : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_glaive_toss_ninja);
+
+    static constexpr uint32 TOSS_AND_THROW = 277456;
+    static constexpr uint32 KUNAI = 277477;
+    static constexpr uint32 COMBO_POINT = 34071;
+
+    bool _tossAndThrow = false;
+
+    static bool IsSecondGlaive(uint32 spellId)
+    {
+        return spellId == 954825 || (spellId >= 955279 && spellId <= 955284) || spellId == 2304825;
+    }
+
+    void HandleBeforeCast()
+    {
+        Unit* caster = GetCaster();
+        _tossAndThrow = caster && caster->HasAura(TOSS_AND_THROW);
+    }
+
+    void HandleAfterCast()
+    {
+        Unit* caster = GetCaster();
+        if (!_tossAndThrow || !caster || !IsSecondGlaive(GetSpellInfo()->Id))
+            return;
+        if (Unit* target = GetExplTargetUnit())
+            caster->CastSpell(target, COMBO_POINT, true);
+        if (Aura* aura = caster->GetAura(TOSS_AND_THROW))
+            aura->ModCharges(-1);
+    }
+
+    void HandleOnHit()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        int32 const damage = GetHitDamage();
+        if (!caster || !target || damage <= 0)
+            return;
+        bool const monster = !target->IsControlledByPlayer();
+        float multiplier = 1.0f;
+        if (_tossAndThrow && monster)
+            multiplier *= 2.0f;
+        if (Aura const* kunai = target->GetAura(KUNAI, caster->GetGUID()))
+            multiplier *= 1.0f + (monster ? 0.70f : 0.05f) * float(kunai->GetStackAmount());
+        if (multiplier != 1.0f)
+            SetHitDamage(int32(float(damage) * multiplier));
+    }
+
+    void HandleAfterHit()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (caster && target && IsSecondGlaive(GetSpellInfo()->Id))
+            target->RemoveAurasDueToSpell(KUNAI, caster->GetGUID());
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_glaive_toss_ninja::HandleBeforeCast);
+        AfterCast += SpellCastFn(spell_wcme_glaive_toss_ninja::HandleAfterCast);
+        OnHit += SpellHitFn(spell_wcme_glaive_toss_ninja::HandleOnHit);
+        AfterHit += SpellHitFn(spell_wcme_glaive_toss_ninja::HandleAfterHit);
+    }
+};
+
+// Wildcard: Toss and Throw (277455) on Shuriken Toss: with its buff (277456) up, Shuriken Toss deals 100% more damage
+// to monsters (modifier type 38 in its data does not exist in this core). The buff is read before the cast uses its
+// charge (BeforeCast runs before Player::RemoveSpellMods in Spell::_cast), so the third toss keeps the bonus.
+class spell_wcme_shuriken_toss_monsters : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_shuriken_toss_monsters);
+
+    bool _tossAndThrow = false;
+
+    void HandleBeforeCast()
+    {
+        Unit* caster = GetCaster();
+        _tossAndThrow = caster && caster->HasAura(277456);
+    }
+
+    void HandleOnHit()
+    {
+        Unit* target = GetHitUnit();
+        if (_tossAndThrow && target && !target->IsControlledByPlayer() && GetHitDamage() > 0)
+            SetHitDamage(GetHitDamage() * 2);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_shuriken_toss_monsters::HandleBeforeCast);
+        OnHit += SpellHitFn(spell_wcme_shuriken_toss_monsters::HandleOnHit);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_divine_concord_bonus);`n    RegisterSpellScript(spell_wcme_glaive_toss_ninja);`n    RegisterSpellScript(spell_wcme_shuriken_toss_monsters);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Custom Mystic Enchant cards, batch 2 (client-patch/custom_cards.py): the three Arcane talents James approved as
+# cards on 28 Nov, Arcane Crusade (Legendary), Arcanesworn and Arcane Divinity (Epic). Their spell data only names the
+# effects (placeholders and procs nothing fires), so these scripts do them. sql/enchants/186-custom-card-effects-2.sql
+# binds them and changes Arcane Crusade's own effects.
+Write-Host "Patch: Arcane Crusade, Arcanesworn and Arcane Divinity (custom Mystic Enchant cards)"
+& {
+# Arcane Divinity changes a cast's school; the Spell class keeps it protected, so it gets a setter.
+$spellHeader = 'core/src/server/game/Spells/Spell.h'
+$headerText = (Get-Content $spellHeader -Raw) -replace "`r`n", "`n"
+$getter = "    [[nodiscard]] SpellSchoolMask GetSpellSchoolMask() const { return m_spellSchoolMask; }`n"
+if (([regex]::Matches($headerText, [regex]::Escape($getter))).Count -ne 1) { throw "Core changed: Spell::GetSpellSchoolMask was not found exactly once in $spellHeader" }
+Set-Content $spellHeader $headerText.Replace($getter, $getter + "    void WcmeSetSpellSchoolMask(SpellSchoolMask mask) { m_spellSchoolMask = mask; }   // Wildcard: Arcane Divinity (patch 55)`n") -NoNewline
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: the Arcane cards (custom Mystic Enchants). Shared helpers.
+namespace WcmeArcaneCards
+{
+    constexpr uint32 ARCANE_CRUSADE = 277880;
+    constexpr uint32 ARCANESWORN = 277850;
+    constexpr uint32 ARCANE_DIVINITY = 275462;
+    constexpr uint32 MISSILE_BARRAGE = 44401;           // the buff: next Arcane Missiles faster
+    constexpr uint32 ARCANESWORN_STRIKE = 277851;       // 75% off-hand weapon damage as Arcane to up to 3 enemies
+    constexpr uint32 MISSILE_BARRAGE_BUFFS[] = { 44401, 1144401, 1244401 };
+    constexpr uint32 MISSILE_BARRAGE_TALENT[] = { 44404, 54486, 54488, 54489, 54490, 1144404, 1154486, 1154488, 1154489,
+        1154490, 1244404, 1254486, 1254488, 1254489, 1254490 };
+    constexpr uint32 DIVINE_ILLUMINATION[] = { 31842, 1131842, 1231842, 1575125 };
+    constexpr uint32 AVENGING_WRATH[] = { 31884, 66011, 984325, 1131884 };
+    // Every Arcane Missiles channel (stock and CoA ranks), so its cooldown covers each rank the player knows.
+    constexpr uint32 ARCANE_MISSILES[] = { 5143, 5144, 5145, 5146, 8416, 8417, 10211, 10212, 25345, 27075, 38699, 38704,
+        42843, 42846, 1105143, 1105144, 1105145, 1108416, 1108417, 1110211, 1110212, 1125345, 1127075, 1138699, 1138704,
+        1142843, 1142846 };
+
+    bool KnowsMissileBarrage(Unit const* unit)
+    {
+        for (uint32 talent : MISSILE_BARRAGE_TALENT)
+            if (unit->HasAura(talent))
+                return true;
+        return false;
+    }
+
+    // Against players and their pets the cards' damage bonuses are smaller, as the tooltips say.
+    bool AgainstPlayer(Unit const* target)
+    {
+        return target && target->IsControlledByPlayer();
+    }
+}
+
+// Arcane Crusade (277880), Arcane Missiles' damage: 150% more (30% against players). Bound to each rank's missile.
+// (The faster channel is the card's own two modifiers, sql 186.)
+class spell_wcme_arcane_crusade_missiles : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_arcane_crusade_missiles);
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !caster->HasAura(WcmeArcaneCards::ARCANE_CRUSADE) || GetHitDamage() <= 0)
+            return;
+        SetHitDamage(int32(GetHitDamage() * (WcmeArcaneCards::AgainstPlayer(GetHitUnit()) ? 1.3f : 2.5f)));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_arcane_crusade_missiles::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// Arcane Crusade, Arcane Missiles itself: a 12 sec cooldown, on every rank the player knows (cooldowns are kept per
+// spell, so a lower rank would otherwise be free). Bound to each rank's channel.
+class spell_wcme_arcane_crusade_channel : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_arcane_crusade_channel);
+
+    void HandleAfterCast()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player || !player->HasAura(WcmeArcaneCards::ARCANE_CRUSADE) || GetSpell()->IsTriggered())
+            return;
+        for (uint32 missiles : WcmeArcaneCards::ARCANE_MISSILES)
+            if (missiles == GetSpellInfo()->Id || player->HasSpell(missiles))
+                player->AddSpellCooldown(missiles, 0, 12000, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_arcane_crusade_channel::HandleAfterCast);
+    }
+};
+
+// Arcane Crusade, Arcane Barrage: 100% more damage (30% against players), and a 35% chance on each cast to grant
+// Missile Barrage if you know the Missile Barrage talent.
+class spell_wcme_arcane_crusade_barrage : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_arcane_crusade_barrage);
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !caster->HasAura(WcmeArcaneCards::ARCANE_CRUSADE) || GetHitDamage() <= 0)
+            return;
+        SetHitDamage(int32(GetHitDamage() * (WcmeArcaneCards::AgainstPlayer(GetHitUnit()) ? 1.3f : 2.0f)));
+    }
+
+    void HandleAfterCast()
+    {
+        Unit* caster = GetCaster();
+        if (caster && !GetSpell()->IsTriggered() && caster->HasAura(WcmeArcaneCards::ARCANE_CRUSADE) &&
+            WcmeArcaneCards::KnowsMissileBarrage(caster) && roll_chance_i(35))
+            caster->CastSpell(caster, WcmeArcaneCards::MISSILE_BARRAGE, true);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_arcane_crusade_barrage::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterCast += SpellCastFn(spell_wcme_arcane_crusade_barrage::HandleAfterCast);
+    }
+};
+
+// Arcane Crusade, Arcane Explosion: a second explosion, and a Missile Barrage charge if you know the talent. The second
+// explosion is a free copy of the same rank; being triggered, it does not explode again.
+class spell_wcme_arcane_crusade_explosion : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_arcane_crusade_explosion);
+
+    void HandleAfterCast()
+    {
+        Unit* caster = GetCaster();
+        if (!caster || GetSpell()->IsTriggered() || !caster->HasAura(WcmeArcaneCards::ARCANE_CRUSADE))
+            return;
+        caster->CastSpell(caster, GetSpellInfo()->Id, TRIGGERED_FULL_MASK);
+        if (WcmeArcaneCards::KnowsMissileBarrage(caster))
+            caster->CastSpell(caster, WcmeArcaneCards::MISSILE_BARRAGE, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_arcane_crusade_explosion::HandleAfterCast);
+    }
+};
+
+// Arcane Divinity (275462): while Divine Illumination is up, Arcane Blast, Arcane Missiles and Arcane Barrage deal
+// Divine damage (Holy and Arcane together). The hit becomes Holy and Arcane (resistances, absorbs and the combat log
+// see both), and it is raised to the Holy damage bonus when that is higher than the Arcane one (the "best of either
+// school" rule Ascension uses for mixed-school damage). Bound to Arcane Blast, each Arcane Missiles missile and Arcane
+// Barrage. Known limit: the crit chance becomes the Holy one (the core takes the first school of a mixed hit for a
+// player's spell crit), so an Arcane-only crit bonus does not count while it lasts.
+class spell_wcme_arcane_divinity : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_arcane_divinity);
+
+    bool _divine = false;
+
+    void HandleBeforeCast()
+    {
+        Unit* caster = GetCaster();
+        _divine = false;
+        if (!caster || !caster->HasAura(WcmeArcaneCards::ARCANE_DIVINITY))
+            return;
+        for (uint32 illumination : WcmeArcaneCards::DIVINE_ILLUMINATION)
+            if (caster->HasAura(illumination))
+            {
+                _divine = true;
+                GetSpell()->WcmeSetSpellSchoolMask(SpellSchoolMask(SPELL_SCHOOL_MASK_HOLY | SPELL_SCHOOL_MASK_ARCANE));
+                return;
+            }
+    }
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!_divine || !caster || GetHitDamage() <= 0)
+            return;
+        float const holy = caster->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_SCHOOL_MASK_HOLY);
+        float const arcane = caster->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_SCHOOL_MASK_ARCANE);
+        if (arcane > 0.0f && holy > arcane)
+            SetHitDamage(int32(GetHitDamage() * holy / arcane));
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_arcane_divinity::HandleBeforeCast);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_arcane_divinity::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// Arcanesworn (277850): Crusader Strike and Divine Storm use up Missile Barrage to strike with Arcanesworn (277851:
+// 75% of your off-hand weapon damage as Arcane to up to 3 enemies at the target) and take 10 sec off Avenging Wrath and
+// 4 sec off Divine Illumination. Once per cast (Divine Storm hits several enemies). Bound to every Crusader Strike and
+// Divine Storm.
+class spell_wcme_arcanesworn : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_arcanesworn);
+
+    void HandleAfterCast()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player || !player->HasAura(WcmeArcaneCards::ARCANESWORN))
+            return;
+        bool used = false;
+        for (uint32 barrage : WcmeArcaneCards::MISSILE_BARRAGE_BUFFS)
+            if (player->HasAura(barrage))
+            {
+                player->RemoveAurasDueToSpell(barrage);
+                used = true;
+                break;
+            }
+        if (!used)
+            return;
+        Unit* target = GetExplTargetUnit();
+        if (!target || !target->IsAlive() || !player->IsValidAttackTarget(target))
+            target = player->GetVictim();
+        if (target && target->IsAlive())
+            player->CastSpell(target, WcmeArcaneCards::ARCANESWORN_STRIKE, true);
+        for (uint32 wrath : WcmeArcaneCards::AVENGING_WRATH)
+            if (player->HasSpellCooldown(wrath))
+                player->ModifySpellCooldown(wrath, -10000);
+        for (uint32 illumination : WcmeArcaneCards::DIVINE_ILLUMINATION)
+            if (player->HasSpellCooldown(illumination))
+                player->ModifySpellCooldown(illumination, -4000);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_arcanesworn::HandleAfterCast);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_arcane_crusade_missiles);`n    RegisterSpellScript(spell_wcme_arcane_crusade_channel);`n    RegisterSpellScript(spell_wcme_arcane_crusade_barrage);`n    RegisterSpellScript(spell_wcme_arcane_crusade_explosion);`n    RegisterSpellScript(spell_wcme_arcane_divinity);`n    RegisterSpellScript(spell_wcme_arcanesworn);`n")
+Set-Content $file $text -NoNewline
+}
+
 # ---- Talent companion scripts, part 10 (Spider Bomb Factory)
 Write-Host "Patch: Spider Bomb Factory (Ascension Tinker build: factory, spider bombs)"
 & {
@@ -1610,7 +2638,7 @@ $class = @'
 #include "ScriptedCreature.h"
 
 // Spider Bomb Factory (289200, an Ascension Tinker build in the Wildcard pool): builds a factory in front of you for
-// 20 sec; meanwhile damaging spells and abilities send 2 Spider Bombs from it to your target, which detonate for
+// 20 sec; meanwhile damaging spells and abilities send a Spider Bomb from it to your target, which detonate for
 // Fire damage, at most once every 4 sec. The spell summons creature 289203, which our world data lacked, and the
 // rest ran in Ascension's code. The core's own Tinker factory and bombs work for Tinkers only (their scripts drop
 // anyone else), so these are copies with scripts of their own: 289203 copies the CoA factory (467073), 289204 the
