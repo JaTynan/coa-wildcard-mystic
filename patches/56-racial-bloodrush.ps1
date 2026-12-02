@@ -146,6 +146,9 @@ private:
         auto& timers = killer->WcmeRushMs;
         if (!killer->HasAura(Rush))
             timers.fill(0); // something removed Rush: start counting again
+        else if (Aura const* saved = killer->GetAura(Rush); !Count(timers))
+            // Rush came back from a relog without its timers: give each saved stack what the buff has left.
+            std::fill_n(timers.begin(), std::min<uint8>(saved->GetStackAmount(), MaxRush), uint32(std::max(saved->GetDuration(), 1)));
         uint8 const had = Count(timers);
         *std::min_element(timers.begin(), timers.end()) = uint32(RushTime); // an empty slot, or the oldest stack
         if (!Show(killer))

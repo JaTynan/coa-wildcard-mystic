@@ -112,7 +112,7 @@ private:
                 if (uint32 const rush = Stacks(player, 9990003))
                     Say(handler, "Rush: " + std::to_string(rush) + " stacks (+" + std::to_string(10 * rush) + "% speed, +" +
                         std::to_string(2 * rush) + "% haste, " + std::to_string(rush) + "% more damage taken), " +
-                        Time(Seconds(player, 9990003)) + " left unless you kill again.");
+                        "the last stack ends in " + Time(Seconds(player, 9990003)) + "; each stack lasts its own 15 sec.");
                 else
                     Say(handler, "Rush: none. A killing blow or Blood Fury adds a stack.");
                 break;
