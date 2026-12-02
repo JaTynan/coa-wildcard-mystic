@@ -4,8 +4,8 @@
 # 1. No stat sharing for non-beast tames. Pets learn their passives from their family's skill line; undead get CoA's
 #    copy of the hunter scaling aura (80258), whose effects are all 0 and which no script reads, and tamed demons,
 #    elementals and dragonkin get none. Every tamed pet now gets the working hunter pet scaling auras (34902-34904 and
-#    61017 for hit and expertise) when its stats are set, as the core already does for the water elemental. A beast that
-#    already has them keeps one copy.
+#    61017 for hit and expertise) when it learns its family passives (after them, so a beast that learns these keeps one
+#    copy, and after the pet has its owner, which the scaling reads).
 # 2. Undead, demon, elemental and dragonkin tames can never be fed (their families have no diet), so they stayed
 #    unhappy for ever and did 75% damage (a happy pet does 125%). A Hero's tamed pets are now always happy, as CoA
 #    already does for its Primalist (Wildwalker) class.
@@ -25,14 +25,28 @@ function Edit-Core($file, $anchor, $replacement, $what) {
 Write-Host "Patch: tamed pets of every kind take their owner's stats, and a Hero's tames are always happy"
 
 $pet = 'core/src/server/game/Entities/Pet/Pet.cpp'
-Edit-Core $pet "                SetUInt32Value(UNIT_FIELD_PETNEXTLEVELEXP, uint32(sObjectMgr->GetXPForLevel(petlevel)* sWorld->getRate(RATE_XP_PET_NEXT_LEVEL)));`n                break;`n" `
-    ("                SetUInt32Value(UNIT_FIELD_PETNEXTLEVELEXP, uint32(sObjectMgr->GetXPForLevel(petlevel)* sWorld->getRate(RATE_XP_PET_NEXT_LEVEL)));`n" +
-     "                // Wildcard (patch 34): every tame shares its owner's stats, not only beasts whose skill line teaches it.`n" +
-     "                for (uint32 scaling : { uint32(SPELL_HUNTER_PET_SCALING_01), uint32(SPELL_HUNTER_PET_SCALING_02),`n" +
-     "                        uint32(SPELL_HUNTER_PET_SCALING_03), uint32(SPELL_HUNTER_PET_SCALING_04) })`n" +
-     "                    if (!HasAura(scaling))`n" +
-     "                        AddAura(scaling, this);`n" +
-     "                break;`n") 'the hunter pet branch of Guardian::InitStatsForLevel'
+Edit-Core $pet "void Pet::LearnPetPassives()`n{`n" @'
+void Pet::LearnPetPassives()
+{
+    // Wildcard (patch 34): every tame shares its owner's stats, not only beasts whose skill line teaches the scaling
+    // auras. Added when this function ends, by any of its returns: after the family passives (so a beast keeps one
+    // copy of each) and, when a pet is loaded, after it has its owner (the scaling reads the owner) and before its
+    // health is restored.
+    struct WcmeTameScaling
+    {
+        Pet* pet;
+        ~WcmeTameScaling()
+        {
+            if (pet->getPetType() != HUNTER_PET)
+                return;
+            for (uint32 scaling : { uint32(SPELL_HUNTER_PET_SCALING_01), uint32(SPELL_HUNTER_PET_SCALING_02),
+                    uint32(SPELL_HUNTER_PET_SCALING_03), uint32(SPELL_HUNTER_PET_SCALING_04) })
+                if (!pet->HasAura(scaling))
+                    pet->AddAura(scaling, pet);
+        }
+    } wcmeTameScaling{ this };
+
+'@ 'the start of Pet::LearnPetPassives'
 Edit-Core $pet '                if (getPetType() == HUNTER_PET && GetOwner()->getClass() == CLASS_WILDWALKER)' `
     '                if (getPetType() == HUNTER_PET && (GetOwner()->getClass() == CLASS_WILDWALKER || GetOwner()->getClass() == CLASS_HERO)) // Wildcard: patch 34' `
     'the always-happy rule in Pet::Update'
