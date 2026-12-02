@@ -5,7 +5,7 @@
 #    copy of the hunter scaling aura (80258), whose effects are all 0 and which no script reads, and tamed demons,
 #    elementals and dragonkin get none. Every tamed pet now gets the working hunter pet scaling auras (34902-34904 and
 #    61017 for hit and expertise) when it learns its family passives (after them, so a beast that learns these keeps one
-#    copy, and after the pet has its owner, which the scaling reads).
+#    copy; a loaded pet already has its owner, a fresh tame gets its share at the 2 sec recalculation).
 # 2. Undead, demon, elemental and dragonkin tames can never be fed (their families have no diet), so they stayed
 #    unhappy for ever and did 75% damage (a happy pet does 125%). A Hero's tamed pets are now always happy, as CoA
 #    already does for its Primalist (Wildwalker) class.
@@ -31,7 +31,8 @@ void Pet::LearnPetPassives()
     // Wildcard (patch 34): every tame shares its owner's stats, not only beasts whose skill line teaches the scaling
     // auras. Added when this function ends, by any of its returns: after the family passives (so a beast keeps one
     // copy of each) and, when a pet is loaded, after it has its owner (the scaling reads the owner) and before its
-    // health is restored.
+    // health is restored. A fresh tame has no owner yet here: its share applies at the scripts' 2 sec recalculation,
+    // as a stock hunter's new beast does.
     struct WcmeTameScaling
     {
         Pet* pet;
