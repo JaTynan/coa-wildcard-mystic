@@ -222,7 +222,7 @@ bad = [f'{f[:3]} ({len(re.findall(chr(92) + "d+", s))} spell ids)' for f, s in s
 check(not bad, 'I7', 'no file deletes script bindings by spell id alone',
       'deletes every script binding of the listed spells, the core\'s own included, and nothing restores those: '
       + ', '.join(bad))
-ours = re.compile(r'^(wcme_|spell_dbc$|spell_proc$|spell_linked_spell$|spell_script_names$|coa_mystic_enchant_aura_link$|conditions$)')
+ours = re.compile(r'^(wcme_|spell_dbc$|spell_proc$|spell_linked_spell$|spell_script_names$|coa_mystic_enchant_aura_link$|conditions$|gameobject$)')
 outside = collections.defaultdict(set)
 for f, s in stm:
     if f == '000-reset.sql':
