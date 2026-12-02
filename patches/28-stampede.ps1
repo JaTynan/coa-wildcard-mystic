@@ -116,6 +116,7 @@ class spell_wcme_stampede_hit_cap : public SpellScript
 
     static constexpr uint8 HIT_CAP = 8;
     static constexpr uint32 FORGET_MS = 30000; // a herd lives 8 sec
+    static constexpr uint32 STALE_MS = 10000;  // counts older than this belong to a herd that has gone
 
     struct Herd
     {
@@ -133,8 +134,8 @@ class spell_wcme_stampede_hit_cap : public SpellScript
             return;
         std::lock_guard<std::mutex> guard(Lock());
         auto found = Herds().find(herd->GetGUID());
-        if (found == Herds().end())
-            return;
+        if (found == Herds().end() || uint32(GameTime::GetGameTimeMS().count()) - found->second.seen > STALE_MS)
+            return; // no hits yet, or an old herd whose GUID came round again
         auto const& hits = found->second.hits;
         targets.remove_if([&hits](WorldObject* target)
         {
@@ -156,6 +157,8 @@ class spell_wcme_stampede_hit_cap : public SpellScript
             for (auto it = herds.begin(); it != herds.end();)
                 it = (now - it->second.seen > FORGET_MS) ? herds.erase(it) : std::next(it);
         Herd& entry = herds[herd->GetGUID()];
+        if (now - entry.seen > STALE_MS)
+            entry.hits.clear(); // a new herd with an old herd's GUID
         entry.seen = now;
         uint8& count = entry.hits[target->GetGUID()];
         if (count < HIT_CAP)
