@@ -1,0 +1,53 @@
+# Pet talents and abilities reach every permanent pet (James, 2 Dec 2026: "all pets benefit from all pet talents and
+# abilities where possible", overriding beast-only or demon-only tooltips; temporary pets excluded). Pet audit of 2 Dec:
+# 1. A Wildcard Hero's summoned pets (warlock demons, the Master of Ghouls ghoul, the permanent water elemental) were not
+#    permanent pets (Pet::IsPermanentPetFor: the class checks answer no for class 10), so CastPetAuras skipped them and
+#    pet-talent auras such as Focused Fire, Kindred Spirits and Spirit Bond never reached them. A Hero now counts a
+#    summoned demon, undead or the permanent water elemental as permanent, as a warlock, death knight or mage would.
+# 2. Spells whose data names only some creature types now accept any pet: Intimidation, Bestial Wrath, Spirit Bond's
+#    and Kindred Spirits rank 1's pet auras, Soul Link, Unholy Frenzy, Ghoul Frenzy, Dark Domination, Dark Pact and
+#    Demonic Synergy's buffs (TargetCreatureType 0, the pattern stock uses for Dismiss Pet).
+# Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
+$ErrorActionPreference = 'Stop'
+
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+Write-Host "Patch: pet talents and abilities reach every permanent pet"
+
+$pet = 'core/src/server/game/Entities/Pet/Pet.cpp'
+Edit-Core $pet "            else`n                return IsAscensionClass(owner->getClass());`n" @'
+            else if (owner->getClass() == CLASS_HERO) // Wildcard (patch 19): a Hero's demons, ghoul and water elemental,
+                return !isTemporarySummoned() &&      // never a timed summon (James: temporary pets are excluded)
+                    (GetCreatureTemplate()->type == CREATURE_TYPE_DEMON || GetCreatureTemplate()->type == CREATURE_TYPE_UNDEAD ||
+                    GetStockPetEntry(GetEntry()) == NPC_WATER_ELEMENTAL_PERM);
+            else
+                return IsAscensionClass(owner->getClass());
+
+'@ 'the fallback in Pet::IsPermanentPetFor'
+
+$fixes = 'core/src/server/game/Spells/SpellInfoCorrections.cpp'
+$anchor = "void SpellMgr::LoadSpellInfoCorrections()`n{`n    uint32 oldMSTime = getMSTime();`n"
+$fix = @'
+
+    // Wildcard (patch 19): these pet spells accept every permanent pet, not only the creature types their data names.
+    ApplySpellFix({
+        19577,                                      // Intimidation
+        19574, 619574,                              // Bestial Wrath
+        19579, 24529,                               // Spirit Bond pet auras
+        57447,                                      // Kindred Spirits rank 1 pet aura
+        19028,                                      // Soul Link
+        91232,                                      // Unholy Frenzy
+        63560,                                      // Ghoul Frenzy
+        285158,                                     // Dark Domination
+        18220, 18221, 18937, 18938, 27265, 59092,   // Dark Pact
+        283399, 283400                              // Demonic Synergy buffs
+        }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->TargetCreatureType = 0;
+    });
+'@
+Edit-Core $fixes $anchor ($anchor + $fix) 'LoadSpellInfoCorrections'
