@@ -17,7 +17,7 @@ do the volume in between. Three rules keep it cheap:
 |---|---|---|---|---|
 | Every change | `change-risk-analyst` | Opus | Scores likelihood x impact and names the path: automatic, James merges, or Fable review. Fable classifies when its confidence is low. | Stage 1 |
 | Running | `patch-night-checker` | Haiku | After each patch night: log, settings report, server warnings, downtime. Reports only what is new or wrong. | Stage 1 |
-| Reviewing | `patch-reviewer` | Fable | Independent review of HIGH-risk PRs (and any PR changing `patches/`), from the diff and the description only. | Stage 1 |
+| Reviewing | `patch-reviewer` | Opus, or Fable when `change-risk.md` ("Which model reviews") says so | Independent review of HIGH-risk PRs (and any PR changing `patches/`), from the diff and the description only. Ability, talent, enchant and pet fixes go to Opus. | Stage 1 |
 | Every hand-off | `work-verifier` | Opus | Independent check before anything is reported as done or working; returns the status the evidence supports. | Stage 1 (29 Nov) |
 | Updating | `upgrade-reviewer` | Opus | Before a new CoA or SQUID release is built or installed: every change by area, new settings and defaults, what newly runs every tick, ranked risks. | Stage 1 (29 Nov) |
 | Running | `incident-investigator` | Opus | Leads a live problem: numbers, what changed, suspects with evidence, a test plan sized to severity, one incident file. Writes a Fable case file when judgement is needed. | Stage 1 (29 Nov) |
@@ -36,7 +36,7 @@ extra safety measures there and may refuse or water the work down.
 
 ## Budget
 
-A starting split of Fable usage: 40% patch review, 30% balance, 20% diagnosis, 10% reserve. Move it after a month
+A starting split of Fable usage (ability and pet patch reviews went to Opus on 3 Dec 2026): 40% patch review, 30% balance, 20% diagnosis, 10% reserve. Move it after a month
 according to the ledger.
 
 ## Where things are

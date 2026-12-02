@@ -46,15 +46,28 @@ Total 6-8 = **low (1)**, 9-12 = **medium (2)**, 13-18 = **high (3)**.
 The analyst states its confidence in its own scoring:
 - **High:** every check scored from evidence.
 - **Low:** any check it could not score from evidence, or a total within one point of a band edge, or two checks
-  where it hesitated between scores. Low confidence sends the classification itself to Fable (a case file).
+  where it hesitated between scores. Low confidence sends the classification itself to Fable (a case file), but only
+  when the class would change if the hesitations went the other way. If the class holds either way, the analyst
+  classifies with high confidence and lists the hesitations as evidence (Fable's own ruling, 3 Dec 2026).
 
 ## Paths
 | Class | Phase 1 (now) | Phase 2 (fully automatic, once the ledger supports it) |
 |---|---|---|
 | LOW | Automatic: fix, Opus analyst agrees, build and smoke test, merge, installed at the next nightly restart, checked at 4:37 am, rolled back if the check fails. One automatic change per night. | Same. |
 | MEDIUM | Fix and Opus review automatic; **James merges**. | Automatic after the Opus review, the build and the smoke test. |
-| HIGH | Fix, then **Fable review**; **James merges**. | Automatic only with a Fable "merge" verdict, the build, the smoke test and a staged rollout. Hard stops never become automatic. |
+| HIGH | Fix, then a review (Opus or Fable, see "Which model reviews" below); **James merges**. | Automatic only with a Fable "merge" verdict, the build, the smoke test and a staged rollout. Hard stops never become automatic. |
 | Low confidence | **Fable classifies** (case file), then the path for its class. | Same. |
+
+### Which model reviews a HIGH change (James, 3 Dec 2026)
+A C++ patch scores L1 = 3, so almost every ability fix comes out HIGH from the kind of change alone. That does not make
+it hard to judge. **Opus** reviews a HIGH change when all of these hold:
+- no hard stop applies;
+- it changes how abilities, talents, racials, enchants, pets or items behave, and nothing else;
+- it does not change the world update loop, map or bot scheduling, the database layer, patch night or the build.
+
+**Fable** reviews everything else that is HIGH: anything on a hard stop (Opus instead for stops 1, 3 and 4, as
+before), lag, crash or core-loop work, and any change where the Opus reviewer or the analyst asks for Fable in
+writing, with the reason.
 
 Standard changes (pre-approved, always LOW without scoring): a value change to a setting already in
 `server-settings.txt`, within the range its comment states; an enchant SQL fix re-applying an existing pattern;
