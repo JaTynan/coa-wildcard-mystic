@@ -8,8 +8,8 @@
 #    and Kindred Spirits rank 1's pet auras, Soul Link, Unholy Frenzy, Ghoul Frenzy, Dark Domination, Dark Pact and
 #    Demonic Synergy's buffs (TargetCreatureType 0, the pattern stock uses for Dismiss Pet), and the CoA copies of the
 #    same spells (the 11xxxxx/12xxxxx class versions, the Aroy versions and the Mystic Enchant versions), which kept
-#    their beast-only or demon-only limits, plus CoA's beast-only copies of Mend Pet and Eyes of the Beast and the
-#    demon-only Demonic Influence pet buffs.
+#    their beast-only or demon-only limits, plus CoA's beast-only copies of Mend Pet, Eyes of the Beast and Unrelenting
+#    Wrath, and the demon-only Demonic Influence pet buffs and the spell that clears them.
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -49,9 +49,10 @@ $fix = @'
         18220, 18221, 18937, 18938, 27265, 59092,   // Dark Pact
         1118220, 1118937, 1118938, 1127265, 1159092, 1218220, 618220, // Dark Pact (CoA copies)
         283399, 283400, 965655, 965656,             // Demonic Synergy buffs
-        818058, 1100136, 1103111, 1103661, 1103662, 1113542, 1113543, 1113544, 1127046, 1148989, 1148990, // Mend Pet copies
+        818058, 1100136, 1103111, 1103661, 1103662, 1113542, 1113543, 1113544, 1127046, 1148989, 1148990, 600136, // Mend Pet copies
+        965289, 984913, 1570349,                    // Unrelenting Wrath copies (beast or beast+dragonkin)
         1101002,                                    // Eyes of the Beast copy
-        272727, 272729, 965314, 1570975             // Demonic Influence pet buffs
+        272727, 272729, 965314, 1570975, 272726     // Demonic Influence pet buffs and their clean-up
         }, [](SpellInfo* spellInfo)
     {
         spellInfo->TargetCreatureType = 0;
