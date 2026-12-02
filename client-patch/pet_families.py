@@ -99,7 +99,9 @@ class Families:
             name = self.string(rec[10])
             tree = tree_for(name)
             if tree is None:
-                raise SystemExit(f'No pet talent tree rule for family {rec[0]} ({name}): add one to RULES')
+                # Never stop the nightly client rebuild over a new family: it gets Ferocity until a rule names it.
+                print(f'pet_families: no rule for family {rec[0]} ({name}), given Ferocity', file=sys.stderr)
+                tree = FEROCITY
             result.append((i, rec, name, tree))
         return result
 
