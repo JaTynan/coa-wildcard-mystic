@@ -1,7 +1,8 @@
 # Pet talents and abilities reach every permanent pet, part 2 (James, 2 Dec 2026: "all pets benefit from all pet talents
 # and abilities where possible", temporary pets excluded; pet audit of 2 Dec, fix group 4):
 # 1. Improved Demonic Tactics gave its crit only to warlock demons (their crit passive 35695). It now also raises the crit
-#    passive of beasts and of tamed demons, undead, elementals and dragonkin.
+#    passive of beasts and of tamed demons, undead, elementals and dragonkin. Their passive splits melee and spell crit:
+#    on CoA's ranks the share lands on melee crit only (the talent's modifier is positional).
 # 2. Tenacious Companion changed only the beast health and damage passives. It now changes the same passives of tamed
 #    demons, undead, elementals and dragonkin.
 #    (1 and 2 use the same spell-modifier check as patch 22, and the same setting.)
@@ -10,7 +11,7 @@
 # 4. Necromancer's Touch counted only demons, undead and ghouls. Any permanent pet now counts, as before for the rest.
 # 5. Soul Harvest's pet share worked only for the Mystic Enchant copy. The talent itself (86395) now shares it too, the pet
 #    gets the all-schools version (the talent's own raises magic damage only and pets mostly hit in melee), and an
-#    enslaved demon counts. Companion SQL: sql/enchants/191-soul-harvest-pet.sql binds the script to 86395.
+#    enslaved creature (beast, demon, undead, dragonkin or elemental; never a player or a vehicle) counts. Companion SQL: sql/enchants/191-soul-harvest-pet.sql binds the script to 86395.
 # Setting: Wildcard.PetTalentsAllKinds (1 = on, 0 = stock) for parts 1 and 2, read once at the first check after start.
 # Builds on mystic-enchants-scripts.patch (WcmeEnchantScripts.cpp). Works with or without patch 22.
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
@@ -26,6 +27,7 @@ Write-Host "Patch: Improved Demonic Tactics, Tenacious Companion, Pack Tactics, 
 
 # 1 and 2: the spell-modifier check.
 $affect = 'core/src/server/coa/AscensionProfessionSpellAffect.cpp'
+Edit-Core $affect "#include <unordered_set>`n" "#include <unordered_map>`n#include <unordered_set>`n#include <vector>`n" 'the unordered_set include'
 if (-not ((Get-Content $affect -Raw).Contains("#include `"Config.h`""))) {
     Edit-Core $affect "#include `"DBCStores.h`"`n" "#include `"Config.h`"`n#include `"DBCStores.h`"`n" 'the DBCStores include'
 }
@@ -97,7 +99,7 @@ Edit-Core $enchants "            if (WcmeNamedAny(made, { `"Dominate Undead`", `
 # 5: Soul Harvest.
 Edit-Core $enchants "        Unit* owner = GetTarget();`n        if (owner->IsPet())`n            return;`n        int32 duration = 6000;" @'
         Unit* owner = GetTarget();
-        if (owner->IsPet() || owner->IsCharmed())
+        if (owner->IsPet() || (owner->IsCreature() && owner->IsCharmed()))
             return;
         int32 duration = 6000;
 '@ 'the start of Soul Harvest''s HandleApply'
@@ -105,8 +107,15 @@ Edit-Core $enchants "        if (Player* player = owner->ToPlayer())`n          
         // Wildcard (patch 23): the talent (86395) shares too, the pet gets the all-schools copy 1436395, and an enslaved
         // demon counts as the pet.
         Unit* pet = owner->ToPlayer() ? static_cast<Unit*>(owner->ToPlayer()->GetPet()) : nullptr;
-        if (!pet && owner->GetCharm() && owner->GetCharm()->GetCharmerGUID() == owner->GetGUID())
-            pet = owner->GetCharm();
+        if (!pet)
+            if (Unit* charm = owner->GetCharm(); charm && charm->IsCreature() && !charm->IsVehicle() &&
+                charm->GetCharmerGUID() == owner->GetGUID())
+                switch (charm->GetCreatureType())
+                {
+                    case CREATURE_TYPE_BEAST: case CREATURE_TYPE_DEMON: case CREATURE_TYPE_UNDEAD:
+                    case CREATURE_TYPE_DRAGONKIN: case CREATURE_TYPE_ELEMENTAL: pet = charm; break;
+                    default: break;
+                }
         if (pet)
                 if (Aura* petAura = owner->AddAura(1436395, pet))
 '@ 'the pet share in Soul Harvest''s HandleApply'
