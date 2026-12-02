@@ -1,10 +1,11 @@
 # Orc signature racial: Bloodrush (docs/race-kits.md). Relentless but reckless. For each enemy in combat with you, +2%
-# damage, up to 5 enemies, gone out of combat. Each killing blow adds a stack of Rush, up to 5, lasting 15 sec in or out
-# of combat (each kill starts the 15 sec again): per stack +10% movement speed on foot (on top of Sprint and the like)
+# damage, up to 5 enemies, gone out of combat. Each killing blow adds a stack of Rush, up to 5, and each stack lasts its
+# own 15 sec in or out of combat (James, 2 December: each kill tracked separately, so holding 5 needs a kill every 3 sec;
+# at 5, a kill renews the oldest stack): per stack +10% movement speed on foot (on top of Sprint and the like)
 # and +2% haste, and 1% more damage taken (2% until 30 November). The buffs are our spells 9990002 (stacks = enemies), 9990003 (Rush, stacks =
-# kills) and hidden 9990056 (Rush's damage taken, kept at Rush's stacks). Blood Fury also adds a stack of Rush and starts
-# its 15 sec again (James, 20 November), and while Blood Fury lasts Bloodrush stays on out of combat, at the most enemies
-# it counted and at least one, and Rush doesn't run down: its 15 sec start when the hold ends. The hold is Blood Fury's
+# kills) and hidden 9990056 (Rush's damage taken, kept at Rush's stacks). Blood Fury also adds one stack of Rush, timed like
+# a kill's (James, 2 December; from 20 November to 2 December it also paused Rush), and while Blood Fury lasts Bloodrush
+# stays on out of combat, at the most enemies it counted and at least one. The hold is Blood Fury's
 # first 10 sec (Wildcard characters' copy lasts 10 sec; some class copies last 15) (James, 30 November:
 # "so it can be used to keep moving between long pulls as well as just for burst"): sql/enchants/150-custom-spells.sql and the client patch
 # (client-patch/custom_spells.py). Run by the build from the workspace root, after 40-battlegrounds.ps1, whose script
@@ -17,7 +18,7 @@ $file = 'core/src/server/game/Entities/Player/Player.h'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
 $anchor = "public:`n    explicit Player(WorldSession* session);`n"
 if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw 'Core changed: the Player constructor in Player.h was not found' }
-Set-Content $file $text.Replace($anchor, $anchor + "    uint32 WcmeBloodFurySpell = 0; // the Blood Fury last cast, while it may still be on (patch 56)`n    uint32 WcmeBloodFuryMs = 0;    // what is left of its 10 sec hold`n") -NoNewline
+Set-Content $file $text.Replace($anchor, $anchor + "    uint32 WcmeBloodFurySpell = 0; // the Blood Fury last cast, while it may still be on (patch 56)`n    uint32 WcmeBloodFuryMs = 0;    // what is left of its 10 sec hold`n    std::array<uint32, 5> WcmeRushMs{}; // what is left of each Rush stack, 0 = none (patch 56)`n") -NoNewline
 }
 
 Write-Host "Patch: Bloodrush for Orcs (Racials.Bloodrush)"
@@ -74,6 +75,7 @@ public:
             for (uint32 spell : {Rush, Reckless})
                 if (player->HasAura(spell))
                     player->RemoveAurasDueToSpell(spell);
+        RunDown(player, diff);
         FollowRush(player);
         uint8 enemies = (applies && player->IsAlive() && player->IsInCombat()) ? Enemies(player) : 0;
         Aura* aura = player->GetAura(Stacks);
@@ -115,7 +117,7 @@ public:
         return player->WcmeBloodFurySpell != 0;
     }
 
-    // Blood Fury adds a stack of Rush, as a kill does.
+    // Blood Fury adds one stack of Rush, as a kill does.
     void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
     {
         if (!spell || spell->IsTriggered())
@@ -125,13 +127,6 @@ public:
             player->WcmeBloodFurySpell = spell->GetSpellInfo()->Id;
             player->WcmeBloodFuryMs = HoldMs;
             Kill(player);
-            // Rush doesn't run down while Blood Fury lasts: its 15 sec start when Blood Fury ends.
-            if (Aura* rush = player->GetAura(Rush))
-            {
-                int32 const hold = RushTime + std::clamp(spell->GetSpellInfo()->GetDuration(), 0, int32(HoldMs));
-                rush->SetMaxDuration(hold);
-                rush->SetDuration(hold);
-            }
         }
     }
 
@@ -143,29 +138,71 @@ public:
     }
 
 private:
-    // One more stack of Rush (up to 5), and a fresh 15 sec.
+    // One more stack of Rush with its own 15 sec; at 5 stacks the oldest is renewed instead.
     static void Kill(Player* killer)
     {
         if (!killer || !Applies(killer) || !killer->IsAlive())
             return;
-        Aura* aura = killer->GetAura(Rush);
-        bool const first = !aura;
-        uint8 const had = aura ? aura->GetStackAmount() : 0;
-        if (!aura)
-            aura = killer->AddAura(Rush, killer);
-        else if (aura->GetStackAmount() < MaxRush)
-            aura->SetStackAmount(aura->GetStackAmount() + 1);
-        if (!aura)
+        auto& timers = killer->WcmeRushMs;
+        if (!killer->HasAura(Rush))
+            timers.fill(0); // something removed Rush: start counting again
+        else if (Aura const* saved = killer->GetAura(Rush); !Count(timers))
+            // Rush came back from a relog without its timers: give each saved stack what the buff has left.
+            std::fill_n(timers.begin(), std::min<uint8>(saved->GetStackAmount(), MaxRush), uint32(std::max(saved->GetDuration(), 1)));
+        uint8 const had = Count(timers);
+        *std::min_element(timers.begin(), timers.end()) = uint32(RushTime); // an empty slot, or the oldest stack
+        if (!Show(killer))
             return;
-        if (first)
+        if (!had)
             WcmeFx::Play(killer, 4010); // Death Wish's red flash; the Rush buff then wears its looping red hands
-        else if (had < MaxRush && aura->GetStackAmount() >= MaxRush)
+        else if (had < MaxRush && Count(timers) >= MaxRush)
             WcmeFx::Play(killer, 9990102, 306097); // full Rush: Bloodlust's head burst (silent copy), the modern war shout
-        // A fresh 15 sec, but never shorter than what is left (Blood Fury's hold).
-        int32 const left = std::max(RushTime, aura->GetDuration());
-        aura->SetMaxDuration(std::max(left, aura->GetMaxDuration()));
-        aura->SetDuration(left);
         FollowRush(killer);
+    }
+
+    static uint8 Count(std::array<uint32, 5> const& timers)
+    {
+        return uint8(std::count_if(timers.begin(), timers.end(), [](uint32 ms) { return ms != 0; }));
+    }
+
+    // Each stack runs down on its own; Rush shows the count, and its timer shows when the last stack ends.
+    static void RunDown(Player* player, uint32 diff)
+    {
+        auto& timers = player->WcmeRushMs;
+        uint8 const had = Count(timers);
+        if (!had)
+            return;
+        if (!player->HasAura(Rush) || !player->IsAlive())
+        {
+            timers.fill(0); // removed (death, a dispel, the setting turned off)
+            return;
+        }
+        for (uint32& ms : timers)
+            ms = ms > diff ? ms - diff : 0;
+        if (Count(timers) != had)
+            Show(player);
+    }
+
+    // Puts Rush at the number of live stacks, lasting until the last one ends; removes it at none.
+    static bool Show(Player* player)
+    {
+        auto const& timers = player->WcmeRushMs;
+        uint8 const stacks = Count(timers);
+        Aura* aura = player->GetAura(Rush);
+        if (!stacks)
+        {
+            if (aura)
+                player->RemoveAura(aura);
+            return false;
+        }
+        if (!aura && !(aura = player->AddAura(Rush, player)))
+            return false;
+        if (aura->GetStackAmount() != stacks)
+            aura->SetStackAmount(stacks);
+        int32 const last = int32(*std::max_element(timers.begin(), timers.end()));
+        aura->SetMaxDuration(std::max(last, aura->GetMaxDuration()));
+        aura->SetDuration(last);
+        return true;
     }
 
     // The damage taken rides on its own hidden aura (a harmful effect would make Rush show as a debuff), kept at Rush's
