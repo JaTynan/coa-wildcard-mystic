@@ -6,8 +6,10 @@
 # these talents have one, so only beasts gained anything. Demonic Tactics is the other way round: ranks 1-3 read the
 # list (beasts and tamed kinds) but the list leaves out the warlock demons' crit passive 35695, and ranks 4-5 reach only
 # 35695. This patch adds a script that honours the listed passives for these talents only, and adds 35695 for Demonic
-# Tactics, so every rank reaches beasts, tamed kinds and warlock demons. Only the first effect of each talent is widened
+# Tactics, so every rank reaches beasts, tamed kinds and warlock demons. Unleashed Fury's list also names the warlock
+# demons' damage passives (18727-18730, 30147), so it now raises their damage too. Only the first effect of each talent is widened
 # (Unleashed Fury's second effect and Bestial Discipline's Intimidation cost are left as they were).
+# Companion SQL: sql/enchants/190-pet-frenzy-crit-only.sql keeps Frenzy's copies on crits only, like the beast passive.
 # Setting: Wildcard.PetTalentsAllKinds (1 = on, 0 = stock), read once at the first check after start.
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -65,6 +67,7 @@ public:
 };
 
 class ascension_khazgoroths_blessing : public AllSpellScript
+
 '@
 Edit-Core $file "class ascension_khazgoroths_blessing : public AllSpellScript`n" $class 'the Khazgoroth''s Blessing class'
 
