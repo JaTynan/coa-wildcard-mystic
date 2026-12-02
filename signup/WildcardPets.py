@@ -233,6 +233,17 @@ def _build(server):
                 families[int(row[0])]["tree"] = TREES.get(int(row[1]), "")
     except (RuntimeError, ValueError):
         pass
+    # Before the server has applied file 206 (patch night restarts this service first), take the tree from the same
+    # rule that writes it, client-patch/pet_families.py beside this folder.
+    try:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "client-patch"))
+        import pet_families
+        for family in families.values():
+            if not family["tree"] and family["category"] != "Beast":
+                family["tree"] = TREES.get(pet_families.tree_for(family["name"]), "")
+    except ImportError:
+        pass
 
     where = {}
     for entry, map_id, x, y, count in (row[:5] for row in spawns if len(row) >= 5):
