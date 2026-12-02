@@ -2,17 +2,116 @@
 
 Reviewer: `balance-reviewer` (independent; did not write the change). Date: 2 Dec 2026. Advice only.
 
-Change reviewed: commit d5b69d4. `sql/enchants/192-companion-talents.sql` binds `spell_wcme_companion` to the talents
+Change reviewed: commit d5b69d4, then re-checked at 654c303 (section below). `sql/enchants/192-companion-talents.sql` binds `spell_wcme_companion` to the talents
 Mystic, Smoldering, Glacial, Voltaic and Adumbral Companion (281958, 281963, 281968, 281973, 281978) and their
 twins (1581425, 1581445, 1581465, 1581485, 1581505). `patches/24-pet-companions-all-kinds.ps1` widens the script
 from tamed pets to any permanent pet and, on removal, puts back the pet template's own school instead of physical.
 
-**Verdict: ADJUST. Do not merge as it stands.** The binding is right and matches James's stance (2 Dec: all pets
-benefit from all pet talents where possible). But a school change does far more than the change's author assumed,
-because of how the core works out a pet's non-physical auto-attack damage. One problem with that is already live
-today through the Mystic Enchant versions.
+**Verdict (re-checked 2 Dec 2026, after commit 654c303): OK to merge once two things are settled. Neither changes
+how the talent itself plays.** (a) James answers the enchant-scope question (point 3 below). (b) The enchants'
+-10% probably counting twice on tamed beasts is fixed, or tested and found not to happen. The talent, with no
+cost, is now in line solo and in groups without Curse of the Elements. It is outside the band (too strong) in groups
+with Curse of the Elements and in PvP against plate. Watch those two rather than change a number now.
 
 All figures are paper estimates from reading the code and data. None has been measured in game.
+
+## Re-check after commit 654c303
+
+What 654c303 changes (read from the patch text, not built or tested). In `Unit::CalculateMeleeDamage`, a pet's
+non-physical main-hand hit now uses `CalculateDamage(..., addTotalPct = true)`, which returns the stored damage
+from `Guardian::UpdateDamagePhysical` (happiness included), divided by the pet's main-hand `TOTAL_PCT`.
+`MeleeDamageBonusDone` then multiplies in that school's own percentage bonuses. `Remove` now puts physical back on
+hunter pets and the template school on everything else, as `Pet::InitStatsForLevel` does.
+
+**The arithmetic checks out.** `TOTAL_PCT` on `UNIT_MOD_DAMAGE_MAINHAND` is written only by
+`Unit::UpdateDamagePctDoneMods` (`Unit.cpp:13581-13617`). It is the product of the pet's damage-done percentage
+auras that include the physical school. Outside boss and training-dummy scripts, nothing else in the core writes it.
+So dividing it out and letting `MeleeDamageBonusDone` add back the auras that match the new school counts every
+bonus once:
+- Tamed beasts: Tamed Pet Passive 8875 is one aura covering all seven schools (where Unleashed Fury lands), so the
+  same multiplier comes back. Happiness stays.
+- Demons: their passives 18727-18730 and 30147 carry two auras of equal amount, one physical-only and one for all
+  magic schools. Unholy Power on this server is an all-effects modifier, so it raises both, and the same multiplier
+  comes back. A warlock talent that raised only the physical aura would be lost on a converted demon. I did not
+  check every one.
+- Elite tames: the stored damage contains no template `DamageModifier`, so the 15-26x case is gone. The weapon
+  damage is counted once.
+
+**Talent value per pet kind, with the fix.** The base damage is now the same in both schools, so the talent is
+worth exactly the mitigation difference for every pet kind:
+
+| Setting | Auto attacks, converted vs physical | Pet damage (auto attacks 65-70% of it) | vs Unleashed Fury +25% |
+|---|---|---|---|
+| Solo, level 60 mob (armour 3,750 against 12% resistance) | 1.48x | +31% to +34% | 1.24-1.35: in line, Felguard at the edge |
+| Raid boss 63, Sunder and Faerie Fire up, no Curse of the Elements | 1.38x | +25% to +27% | about 1.0-1.1: in line |
+| Raid boss 63, no armour debuffs | 1.61x | +40% to +43% | 1.6-1.7: outlier (too strong) |
+| Raid boss 63, Curse of the Elements rank 3 up | 1.78x | +51% to +55% | about 2.1: outlier (too strong) |
+| PvP, plate (6,000 armour), 0 or 60 school resistance | 2.09x or 1.78x | +51% to +76% | outlier (too strong) |
+| PvP, cloth (1,500 armour) | 1.27x or 1.08x | +5% to +19% | in line |
+
+These are the same for a happy tamed beast, a Felguard, a Voidwalker, a ghoul and a water elemental, give or take
+physical-only bonuses. If the pet does 30% of its owner's damage, the talent adds about +9-10% to the owner's total
+output solo. Per pet kind, before the fix and after:
+
+| Pet | Before 654c303, solo | After, solo |
+|---|---|---|
+| Tamed beast, happy | 1.74x | 1.48x |
+| Felguard / Voidwalker | 2.3-2.4x | 1.48x |
+| Elite tame (DamageModifier 15-26) | about 27x | 1.48x |
+
+**Pets whose template school is already non-physical.** These now take the new path too, Companion or not. The
+change is confined to `IsPet()`. Guardians are not covered: the Fire Elemental (575, fire, modifier 2.4), the Greater
+Fire Elemental (15438) and the Shadowfiend (19668, shadow; summon category 2 maps to `UNIT_MASK_GUARDIAN` in
+`Object.cpp:2248`) are all unaffected. Among real pets in the AzerothCore base data (templates listed in
+`pet_levelstats`), none has a non-physical template school. Water Elemental 510 has school 0 there, so nothing
+changes for it. If CoA's own database gives the water elemental frost melee, the result is still neutral: its
+`pet_levelstats` weapon damage is 0, so the old creature formula and the new stored damage both come to attack
+power / 14 x 2.0, and only the percentage bonuses are counted differently, each once. CoA classes whose minions use
+`Creature::UpdateDamagePhysical` (Necromancer and Tinker, and spell 290444) store the creature formula already. For
+them, stored damage divided by `TOTAL_PCT` equals the old `addTotalPct = false` result, so they are also neutral.
+I could not check CoA's own world database; if a custom real pet there has a non-physical school and a weapon
+damage above 0, it loses the old double weapon damage. That would be a correction, not a nerf.
+
+**The -10% double count: still open, now narrowed.** The fix does not touch it. Effect 1 of 81418-81422 is a -10
+all-effects modifier for hunter spells with family mask 0x2000000. The only spells matching that mask are Tamed Pet
+Passive 8875 and its twin 1108875. So it lowers 8875's all-school damage aura to -10% on tamed beasts only, and
+`MeleeDamageBonusDone` applies that to the converted hit. The hook in `wcme_epic_batch2_hooks::ModifyMeleeDamage`
+then takes another 10% for any pet:
+- tamed beast with a Companion enchant: x0.90 x 0.90 = **0.81 (-19%)**, provided 8875 picked up the owner's modifier
+  when it was applied (certain after the pet is resummoned; uncertain if the enchant is slotted with the pet out);
+- demon, ghoul or elemental with the enchant: 8875 does not apply, so **0.90 (-10%)**, as intended.
+
+The smallest fix is for the author to choose: either skip the hook's 10% for pets that have 8875, or blank effect 1
+of 81418-81422 and keep the hook. In-game test 5 below settles whether the double count happens.
+
+**What still stands from the first pass:** point 3 (the 2819xx enchants entering the Epic rolls at no cost; with
+James). The stacking notes stand. The tooltip notes stand, except that the server is no longer stronger than the
+tooltip on base damage. Points 1 and 2 are fixed in 654c303 on paper; tests 1-4 below now check the fix, with new
+predictions.
+
+Revised predictions for the in-game test (replacing those in tests 1-3 and 4):
+- Tests 1 and 2: converted hits before mitigation (damage plus resisted) about 1.0x the physical ones, for a
+  beast and for a Felguard alike.
+- Test 3: an elite tame about 1.0x.
+- Test 4: a Core Hound goes back to physical when the Companion is removed.
+
+Revised grid (after 654c303). Against our example builds every cell is still "cannot assess": no example build
+uses pet auto attacks. Against Wrath:
+
+| Level | Solo | Group PvE | PvP |
+|---|---|---|---|
+| Alone | in line | in line without Curse of the Elements; outlier (too strong) with it | in line against cloth; outlier (too strong) against plate |
+| Build | in line (+9-10% to the owner's output) | as alone | as alone |
+| Server | in line | in line; no pet builds among bots or example builds | watch plate targets; a PvP rule if it shows up in play |
+
+Confidence: medium. The fix was read, not built or run. Low on CoA's own world-data values.
+
+## First pass (d5b69d4), kept for the record
+
+**First-pass verdict: ADJUST. Do not merge as it stands.** The binding is right and matches James's stance (2 Dec:
+all pets benefit from all pet talents where possible). But a school change does far more than the change's author
+assumed, because of how the core works out a pet's non-physical auto-attack damage. One problem with that is
+already live today through the Mystic Enchant versions.
 
 ## Bad news first
 

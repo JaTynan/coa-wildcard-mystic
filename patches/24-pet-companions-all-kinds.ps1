@@ -5,7 +5,7 @@
 # it to the Wildcard talents too. This patch lets the script work on any permanent pet, not only a tamed one (warlock
 # demons, the Master of Ghouls ghoul, the Eternal Water elemental), and puts a pet's own attack school back when the
 # talent goes (physical for a tamed pet, as the core does on summon; before, always physical). The enchants' 10% damage
-# cost is unchanged; the talents have none.
+# cost is unchanged (it no longer counts twice on tamed beasts); the talents have none.
 # It also fixes the damage of a pet whose auto attack is not physical (any Companion, enchant or talent): the core then
 # worked the hit out with the plain creature formula (weapon damage counted twice, the creature's template damage
 # multiplier, no happiness bonus), so a converted pet hit 1.1 to 1.6 times harder and an elite tame up to about 18 times.
@@ -41,3 +41,11 @@ Edit-Core 'core/src/server/game/Entities/Unit/Unit.cpp' "        damage += Calcu
             damage += CalculateDamage(damageInfo->attackType, false, addPctMods, itemDamagesMask, damageInfo->target);
 
 '@ 'the melee damage roll in Unit::CalculateMeleeDamage'
+
+# The Companion enchants' 10% cost counted twice on tamed beasts: once through the enchant's own modifier on the beast
+# damage passive (8875 / 1108875) and once in this hook (0.9 x 0.9). The hook now skips pets that carry that passive.
+Edit-Core $enchants "                if (WcmeHasAnyAura(owner, { 81418, 81419, 81420, 81421, 81422 }))`n" @'
+                if (WcmeHasAnyAura(owner, { 81418, 81419, 81420, 81421, 81422 }) &&
+                    !attacker->HasAura(8875) && !attacker->HasAura(1108875)) // Wildcard (patch 24): not twice
+
+'@ 'the Companions'' 10% cost in the melee damage hook'
