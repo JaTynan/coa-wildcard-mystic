@@ -5,7 +5,8 @@
 # it to the Wildcard talents too. This patch lets the script work on any permanent pet, not only a tamed one (warlock
 # demons, the Master of Ghouls ghoul, the Eternal Water elemental), and puts a pet's own attack school back when the
 # talent goes (physical for a tamed pet, as the core does on summon; before, always physical). The enchants' 10% damage
-# cost is unchanged (it no longer counts twice on tamed beasts); the talents have none.
+# cost now applies to the talents too and is taken once, on auto attacks, for every pet (James, 2 Dec; it used to count
+# twice on tamed beasts). The WildcardEnchants addon adds a tooltip line saying so.
 # It also fixes the damage of a pet whose auto attack is not physical (any Companion, enchant or talent): the core then
 # worked the hit out with the plain creature formula (weapon damage counted twice, the creature's template damage
 # multiplier, no happiness bonus), so a converted pet hit 1.1 to 1.6 times harder and an elite tame up to about 18 times.
@@ -42,10 +43,26 @@ Edit-Core 'core/src/server/game/Entities/Unit/Unit.cpp' "        damage += Calcu
 
 '@ 'the melee damage roll in Unit::CalculateMeleeDamage'
 
-# The Companion enchants' 10% cost counted twice on tamed beasts: once through the enchant's own modifier on the beast
-# damage passive (8875 / 1108875) and once in this hook (0.9 x 0.9). The hook now skips pets that carry that passive.
+# James, 2 Dec: every Companion, talent or enchant, costs the same 10% of the pet's auto-attack damage, and the tooltips
+# say so. The enchants also cut the beast damage passive by 10% (their second effect), which counted the cost twice on
+# tamed beasts; that effect is removed, so the hook below is the one cost for every pet, and the talents join it.
 Edit-Core $enchants "                if (WcmeHasAnyAura(owner, { 81418, 81419, 81420, 81421, 81422 }))`n" @'
-                if (WcmeHasAnyAura(owner, { 81418, 81419, 81420, 81421, 81422 }) &&
-                    !attacker->HasAura(8875) && !attacker->HasAura(1108875)) // Wildcard (patch 24): not twice
+                if (WcmeHasAnyAura(owner, { 81418, 81419, 81420, 81421, 81422, // Wildcard (patch 24): the talents too
+                    281958, 281963, 281968, 281973, 281978, 1581425, 1581445, 1581465, 1581485, 1581505 }))
 
 '@ 'the Companions'' 10% cost in the melee damage hook'
+
+Edit-Core 'core/src/server/game/Spells/SpellInfoCorrections.cpp' "void SpellMgr::LoadSpellInfoCorrections()`n{`n    uint32 oldMSTime = getMSTime();`n" @'
+void SpellMgr::LoadSpellInfoCorrections()
+{
+    uint32 oldMSTime = getMSTime();
+
+    // Wildcard (patch 24): the Companion enchants' own -10% on the beast damage passive is dropped; their 10% cost is
+    // taken once, on auto attacks, by the Companions hook in WcmeEnchantScripts.cpp, the same for every pet and talent.
+    ApplySpellFix({ 81418, 81419, 81420, 81421, 81422 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->Effects[EFFECT_1].Effect = 0;
+        spellInfo->Effects[EFFECT_1].ApplyAuraName = SPELL_AURA_NONE;
+    });
+
+'@ 'the start of SpellMgr::LoadSpellInfoCorrections'
