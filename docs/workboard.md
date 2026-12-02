@@ -1,7 +1,7 @@
 # Work board
 
 The lead session keeps this current. One line per stream: where it is, what happens next, and what (if anything)
-is waiting on James. Order is priority order. Last updated 2 Dec 2026.
+is waiting on James. Order is priority order. Last updated 3 Dec 2026.
 
 | # | Stream | State | Next step (lead session) | Waiting on James |
 |---|---|---|---|---|
