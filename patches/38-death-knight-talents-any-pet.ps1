@@ -12,7 +12,8 @@
 #   (damage over time).
 # - Death Pact: ranks 2 and 3 had no script (sql/enchants/210-death-pact-ranks.sql binds it) and kept the "not the
 #   caster" rule rank 1 loses; and it could sacrifice only an undead pet. Now every rank prefers your own undead
-#   (the Raise Dead ghoul) and, with none in range, takes any pet of your own.
+#   (the Raise Dead ghoul) and, with none in range, takes any pet of your own. Bots keep the stock rule (undead only), so
+#   their rotation never sacrifices a tamed pet or demon for the heal.
 # Setting: Wildcard.PetTalentsAllKinds (1 = on, 0 = stock), the same as patch 22, read once.
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -105,7 +106,7 @@ public:
             1118769, 1118770, 1118771, 1118772, 1118773, 1209458, 1209459, 1209460, 1209461, 1209462,
             1218769, 1218770, 1218771, 1218772, 1218773, 1318773};
         static std::unordered_set<uint32> const passives = {
-            8875,                                                           // beast
+            8875, 1108875,                                                  // beast, and CoA's copy
             80247, 80265, 93546, 93598, 93677, 104490, 106932, 109380};     // tamed demon, undead, elemental, dragonkin
         if (!mod || !talents.count(affectSpell->Id) || !passives.count(checkSpell->Id))
             return true;
@@ -129,10 +130,11 @@ Edit-Core 'core/src/server/game/Spells/SpellInfoCorrections.cpp' "    ApplySpell
     "    ApplySpellFix({ 48743, 48843, 48844 }, [](SpellInfo* spellInfo) // Wildcard (patch 38): every rank`n" 'the Death Pact spell fix'
 $file = "$spells/spell_dk.cpp"
 Edit-Core $file "                            undeadPet->GetCreatureType() == CREATURE_TYPE_UNDEAD &&`n" `
-    "                            (undeadPet->GetCreatureType() == CREATURE_TYPE_UNDEAD || undeadPet->IsPet()) && // Wildcard (patch 38)`n" `
+    "                            (undeadPet->GetCreatureType() == CREATURE_TYPE_UNDEAD || (undeadPet->IsPet() && !player->IsBot())) && // Wildcard (patch 38): bots keep stock`n" `
     'the Death Pact cast check'
 Edit-Core $file "        targetList.clear();`n        if (target)`n" @'
-        if (!target) // Wildcard (patch 38): no undead of yours in range, so any pet of yours
+        Player const* wcmePlayer = GetCaster()->ToPlayer();
+        if (!target && wcmePlayer && !wcmePlayer->IsBot()) // Wildcard (patch 38): no undead of yours in range, so any pet of yours (not for bots)
             for (WorldObject* object : targetList)
                 if (Unit* unit = object->ToUnit(); unit && unit->GetOwnerGUID() == GetCaster()->GetGUID() && unit->IsPet())
                 {
