@@ -3,7 +3,9 @@
 # (275102), whose auto attacks should strike 5 nearby enemies for 20% of the damage dealt. The buff arrived on the pet
 # but did nothing: it is a proc aura with no spell to cast and no script. This adds the script: while the buff is on the
 # pet (any kind), each auto attack that deals damage also hits up to 5 other enemies within 8 yards of its target for
-# 20% of that damage (physical, the buff's own school). Companion SQL: sql/enchants/196-crimson-claws.sql binds it.
+# 20% of that damage (physical, the buff's own school). It also enforces the tooltip's once-every-15-sec limit, which
+# the server ignored (the cooldown aura 275098 was simply recast on every success). Companion SQL:
+# sql/enchants/196-crimson-claws.sql binds both scripts.
 # Builds on mystic-enchants-scripts.patch (WcmeEnchantScripts.cpp).
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -53,8 +55,28 @@ class spell_wcme_crimson_claws : public AuraScript
     }
 };
 
+// Crimson Claws' 15 sec limit (275098, the cooldown aura the talent casts on you, which also sends the pet into its
+// frenzy; patch 26): the core did not enforce it, so every successful roll (one per enemy Crimson Tempest hit) recast
+// it and refreshed the frenzy. The cast now fails quietly while you still have 275098.
+class spell_wcme_crimson_claws_limit : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_crimson_claws_limit);
+
+    SpellCastResult CheckCast()
+    {
+        Unit* caster = GetCaster();
+        return caster && caster->HasAura(GetSpellInfo()->Id) ? SPELL_FAILED_DONT_REPORT : SPELL_CAST_OK;
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_crimson_claws_limit::CheckCast);
+    }
+};
+
 void AddSC_WcmeEnchantScripts()
 {
     RegisterSpellScript(spell_wcme_crimson_claws); // patch 26
+    RegisterSpellScript(spell_wcme_crimson_claws_limit); // patch 26
 
 '@ 'the start of AddSC_WcmeEnchantScripts'
