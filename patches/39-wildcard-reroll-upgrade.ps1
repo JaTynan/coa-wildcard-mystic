@@ -5,9 +5,10 @@
 # A reroll is what the server already counts per spec (AddRerolls): a talent unlearned with a Scroll of Fortune, or a
 # talent skipped during a rapid roll. Each time that count passes a multiple of Wildcard.TalentRerollUpgradeEvery, one
 # of the active spec's talents below full rank, picked at random, goes up one rank: the old rank's spell is removed,
-# the new one learned, the slot saved, the talent list re-sent and a chat line names the talent and its new rank.
+# the new one learned, action buttons moved to it, the slot saved, the talent list re-sent and a chat line names the
+# talent and its new rank.
 # Nothing happens if every kept talent is at full rank. 0 = off. Read at each reroll (a player action); bots that
-# reroll get it too. Abilities are unchanged.
+# reroll would get it too (none do today). Abilities are unchanged.
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -49,7 +50,17 @@ void WcmeRerollUpgrade(Player* player, uint32 added)
         std::vector<std::uint32_t> const spells = RankSpellsOf(slot.EntryId);
         player->removeSpell(spells[slot.Rank - 1], SPEC_MASK_ALL, false);
         ++slot.Rank;
-        RevealLearnedEntry(player, slot); // learns the new rank's spell
+        player->learnSpell(spells[slot.Rank - 1]); // no reveal packet: that is a roll result to the client
+        bool rebound = false; // an active talent's action buttons follow it to the new rank
+        for (uint8 button = 0; button < MAX_ACTION_BUTTONS; ++button)
+            if (ActionButton const* action = player->GetActionButton(button))
+                if (action->GetType() == ACTION_BUTTON_SPELL && action->GetAction() == spells[slot.Rank - 2])
+                {
+                    player->addActionButton(button, spells[slot.Rank - 1], ACTION_BUTTON_SPELL);
+                    rebound = true;
+                }
+        if (rebound)
+            player->SendActionButtons(1);
         changed = true;
         SpellInfo const* info = sSpellMgr->GetSpellInfo(spells[slot.Rank - 1]);
         ChatHandler(player->GetSession()).PSendSysMessage("Talent reroll {}: {} rose to rank {} of {}.", after,
@@ -70,12 +81,14 @@ char const* RapidRollAbilities(Player* player, Request const& request)
 
 '@ 'the start of RapidRollAbilities'
 
-Edit-Core $file "    sScriptMgr->OnPlayerCoAProgress(player, CoAProgressEvent::WildcardScrollUnlearned, talent ? 1 : 0);`n" @'
-    sScriptMgr->OnPlayerCoAProgress(player, CoAProgressEvent::WildcardScrollUnlearned, talent ? 1 : 0);
+Edit-Core $file "        SendKnownEntries(player, slots);`n    return result;`n}`n" @'
+        SendKnownEntries(player, slots);
     if (talent)
-        WcmeRerollUpgrade(player, 1); // Wildcard (patch 39)
+        WcmeRerollUpgrade(player, 1); // Wildcard (patch 39): after the caller's own list send, so the new rank shows
+    return result;
+}
 
-'@ 'the scroll unlearn progress event in UnlearnWithScroll'
+'@ 'the end of UnlearnWithScroll'
 
 Edit-Core $file "    sScriptMgr->OnPlayerCoAProgress(player, CoAProgressEvent::WildcardRapidRolled, rapid.Rolled->EntryId);`n" @'
     if (talent)
