@@ -2,7 +2,7 @@
 # elemental family gets a different buff that also has a general fallback for enslaved elementals"; pet audit group 7).
 # The shaman talent (423785, 423822-423825) is a copy of Master Demonologist's layout with no rows, so it did nothing.
 # Companion SQL sql/enchants/202-power-of-the-elements.sql gives each rank a pet-0 row with its "other elementals" buff
-# (420140-420144), which the core casts on any permanent pet (and an enslaved creature). This script swaps that buff for
+# (420140-420144), which the core casts on any permanent pet. This script swaps that buff for
 # the element's own when the pet is an elemental of that element, by creature family (CreatureFamily.dbc 301-343):
 #   Fire 420100+rank: Fire, Magma, Bound/Unbound Fire, Fire Revenant, Fire Ascendant, Pandaren Fire Spirit
 #   Water 420110+rank: Water, Ice, Steam, Bound/Unbound Water, Water/Sea/Ice Revenant, Water/Ice Ascendant, Pandaren Water
