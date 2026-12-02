@@ -4,7 +4,7 @@
 # enemies near it (Fetch!, 1587368). Only the Kill Command cooldown part worked: nothing cast Fetch!. This adds a small
 # script: when you cast Kill Command (34026 or CoA's 1134026) with the talent, your pet (any kind) casts Fetch! on your
 # selected target if the target is alive, attackable and within 20 yards of the pet, and the pet is not stunned, feared
-# or confused. The Mystic Enchant versions are left for the enchant work: 1587364 promises 300% to the target only plus
+# or confused; the pet then keeps attacking that target (James, 2 Dec). The Mystic Enchant versions are left for the enchant work: 1587364 promises 300% to the target only plus
 # a Beastmaster's Gambit bonus, and 1587369 is a Kill Shot trigger; neither matches Fetch!.
 # Builds on mystic-enchants-scripts.patch (WcmeEnchantScripts.cpp).
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
@@ -39,6 +39,18 @@ public:
         if (!pet || !pet->IsAlive() || !pet->IsInWorld() || pet->HasUnitState(UNIT_STATE_CONTROLLED) || !target ||
             !target->IsAlive() || !pet->IsValidAttackTarget(target) || !pet->IsWithinDistInMap(target, 20.0f))
             return;
+        // James, 2 Dec: the pet keeps attacking the target it charged (as the pet Attack command does), rather than
+        // running back to its old target. The charge takes over the movement until it lands, then the pet chases.
+        if (CharmInfo* charmInfo = pet->GetCharmInfo(); charmInfo && pet->IsAIEnabled)
+        {
+            pet->AttackStop();
+            charmInfo->SetIsCommandAttack(true);
+            charmInfo->SetIsAtStay(false);
+            charmInfo->SetIsFollowing(false);
+            charmInfo->SetIsCommandFollow(false);
+            charmInfo->SetIsReturning(false);
+            pet->AI()->AttackStart(target);
+        }
         pet->CastSpell(target, 1587368, true);
     }
 };
