@@ -44,7 +44,8 @@ public:
             19598, 19599, 19600,                // Ferocity
             19621, 19622, 19623,                // Frenzy
             19616, 19617, 19618, 19619, 19620,  // Unleashed Fury
-            30242, 30245, 30246, 30247, 30248}; // Demonic Tactics
+            30242, 30245, 30246, 30247, 30248,  // Demonic Tactics
+            919616, 930242};                    // the Mystic Enchant copies of Unleashed Fury and Demonic Tactics (3 Dec)
         if (!mod || !talents.count(affectSpell->Id))
             return true;
         static bool const enabled = sConfigMgr->GetOption<bool>("Wildcard.PetTalentsAllKinds", true);
@@ -60,6 +61,15 @@ public:
                     result.insert(PairKey(entry->ModifierSpellID, uint32(entry->AffectedSpellID)));
             for (uint32 rank : {30242u, 30245u, 30246u, 30247u, 30248u})
                 result.insert(PairKey(rank, 35695)); // Demonic Tactics -> warlock demons' crit passive
+            // The enchant copies reach what their stock talent reaches (3 Dec: their own SpellAffect rows name the
+            // beast passive only, or nothing).
+            std::vector<std::pair<uint32, uint32>> const copies = {{919616, 19616}, {930242, 30242}};
+            std::unordered_set<uint64> extra;
+            for (auto const& [copy, stock] : copies)
+                for (uint64 key : result)
+                    if (uint32(key >> 32) == stock)
+                        extra.insert(PairKey(copy, uint32(key & 0xFFFFFFFF)));
+            result.insert(extra.begin(), extra.end());
             return result;
         }();
         return !pairs.count(PairKey(affectSpell->Id, checkSpell->Id)); // false = this passive is affected
