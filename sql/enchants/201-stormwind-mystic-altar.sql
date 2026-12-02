@@ -4,7 +4,9 @@
 -- (AltarNearby in AscensionMysticEnchant.cpp); applying, buying, reforging and disenchanting enchants all need that.
 -- The object is the Ancient Enchanting Altar (80148), the same one the core already places out in the world
 -- (rev_20261006_00_ancient_enchanting_altars.sql), so its look and size are known to work. World data only; read at
--- server start. Guid 9750001 is in a range no core file uses. Safe to run again: the row is deleted and re-added.
+-- server start. Guid 9750001 is in a range no core file uses. Listed in wcme_owned as gameobject, so 000-reset removes it first and
+-- deleting this file removes the altar. Safe to run again.
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('gameobject', 9750001);
 DELETE FROM `gameobject` WHERE `guid` = 9750001;
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `position_x`, `position_y`,
     `position_z`, `orientation`, `rotation0`, `rotation1`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`,
