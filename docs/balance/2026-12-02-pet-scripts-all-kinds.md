@@ -309,3 +309,12 @@ Test: in a duel, run a combo-point build with a pet against a player. Record fro
 - the stack count over time;
 - the pet's damage to the player at 0 and at 5 stacks;
 - how long the pet survives focused fire with and without the buff.
+
+## Wrath baseline rows (pet part)
+
+To add to docs/balance/wrath-baselines.md once #361 is merged (kept here to avoid a merge conflict with #361's rows):
+
+| Role | Class and spec | Talents (51 points) | Sustained output, 3 min | Burst, 6 s | Added on | Worked out in |
+|---|---|---|---|---|---|---|
+| Ranged damage (pet part) | Hunter, Beast Mastery | Ferocity 5/5, Unleashed Fury 5/5, Frenzy 5/5 (pet factor only; player output not yet estimated) | Pet factor 1.62 (Cunning pet with Spider's Bite 1.83), paper | not estimated | 2 Dec 2026 | 2026-12-02-pet-talents-all-kinds.md, 2026-12-02-pet-scripts-all-kinds.md |
+| Caster (pet part) | Warlock, Demonology (Felguard) | Unholy Power 5/5, Demonic Tactics 5/5, Improved Demonic Tactics 3/3 (pet factor only) | Pet factor 1.43, paper | not estimated | 2 Dec 2026 | 2026-12-02-pet-talents-all-kinds.md |
