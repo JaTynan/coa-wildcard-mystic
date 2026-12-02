@@ -11,6 +11,12 @@
 #    already does for its Primalist (Wildwalker) class.
 # 3. The scaling reads the owner's ranged attack power only, and a Hero's ranged attack power is just Agility, so a
 #    Strength or caster Hero gave the pet almost nothing. For a Hero it now reads the higher of melee and ranged.
+# 4. (3 Dec, James: "Enslaved, if temporary should get the pet bonuses"; niche, kept simple.) A creature a player charms
+#    (Enslave Demon, Dominate Undead and other charm spells; not possession, not vehicles) is not a pet to the core, so
+#    it took no share of its master's stats. While charmed it now carries the same scaling auras, and the scaling
+#    script reads the charmer as the owner; the auras go when the charm ends. With patch 38 the death knight and
+#    warlock talents feed it too. Pet talent trees and family passives stay with real pets. Setting:
+#    Wildcard.PetTalentsAllKinds (the pet-widening switch of patches 22 and 38), read once; parts 1-3 are always on.
 # The tamed creature's own template stats stay ignored (stock: every tame uses the generic pet level stats; letting
 # elite stats through made tames hit up to 18 times harder, patch 24's review).
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
@@ -62,3 +68,41 @@ Edit-Core $hunter '            amount = CalculatePct(std::max<int32>(0, owner->G
      "            if (owner->getClass() == CLASS_HERO) // Wildcard (patch 34): as the attack power above`n" +
      "                ownerAP = std::max(ownerAP, owner->GetTotalAttackPowerValue(BASE_ATTACK));`n" +
      "            amount = CalculatePct(std::max<int32>(0, int32(ownerAP)), modifier);") 'the owner attack power in spell_hun_generic_scaling::CalculateSPAmount'
+
+# 4. Charmed creatures.
+$unit = 'core/src/server/game/Entities/Unit/Unit.cpp'
+Edit-Core $unit "    AddUnitState(UNIT_STATE_CHARMED);`n" @'
+    AddUnitState(UNIT_STATE_CHARMED);
+
+    // Wildcard (patch 34): a creature a player charms takes the pet share of its master's stats while charmed.
+    static bool const wcmeCharmScaling = sConfigMgr->GetOption<bool>("Wildcard.PetTalentsAllKinds", true);
+    if (wcmeCharmScaling && type == CHARM_TYPE_CHARM && charmer->IsPlayer() && IsCreature() && !IsPet())
+        for (uint32 scaling : {34902u, 34903u, 34904u, 61017u})
+            if (!HasAura(scaling))
+                AddAura(scaling, this);
+
+'@ 'the charmed state in Unit::SetCharmedBy'
+
+Edit-Core $unit "    CharmType type;`n    if (HasUnitState(UNIT_STATE_POSSESSED))`n" @'
+    // Wildcard (patch 34): the charm's pet scaling goes with it.
+    if (IsCreature() && !IsPet() && charmer && charmer->IsPlayer())
+        for (uint32 scaling : {34902u, 34903u, 34904u, 61017u})
+            RemoveAurasDueToSpell(scaling);
+
+    CharmType type;
+    if (HasUnitState(UNIT_STATE_POSSESSED))
+
+'@ 'the charm type in Unit::RemoveCharmedBy'
+
+# The hunter scaling script reads the charmer as the owner of a charmed creature (a pet's owner is its charmer-or-owner).
+$file = 'core/src/server/scripts/Spells/spell_hunter.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$start = $text.IndexOf("class spell_hun_generic_scaling : public AuraScript`n")
+if ($start -lt 0) { throw "Core changed: spell_hun_generic_scaling was not found in $file" }
+$end = $text.IndexOf("`n};`n", $start)
+$body = $text.Substring($start, $end - $start)
+$old = 'GetUnitOwner()->GetOwner()'
+$count = ([regex]::Matches($body, [regex]::Escape($old))).Count
+if ($count -ne 4) { throw "Core changed: spell_hun_generic_scaling no longer reads its owner in exactly 4 places in $file ($count)" }
+$body = $body.Replace($old, 'GetUnitOwner()->GetCharmerOrOwner() /* Wildcard (patch 34) */')
+Set-Content $file ($text.Substring(0, $start) + $body + $text.Substring($end)) -NoNewline

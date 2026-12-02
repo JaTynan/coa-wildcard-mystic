@@ -56,7 +56,8 @@ modules\wildcard.conf | Wildcard.MovingInterruptsCasts = 1
 # and dragonkin and of warlock demons too, as the client's SpellAffect list names them, not only beasts. 1 = on, 0 = stock.
 # Read at the first check after start; needs the build with patch 22. Talents apply when the pet is next summoned.
 # The same setting turns on patch 38 (3 Dec, James): Ravenous Dead, Glyph of the Ghoul, Fel Vitality and Unholy Power
-# reach every permanent pet, not just the ghoul or the warlock demons; Death Pact falls back to any pet of your own when no undead of yours is near.
+# reach every permanent pet, not just the ghoul or the warlock demons; and (patch 34, part 4) an enslaved or charmed
+# creature takes the pet share of its master's stats while charmed; Death Pact falls back to any pet of your own when no undead of yours is near.
 # Also switches patch 35 (3 Dec): Serpent's Swiftness hastes tamed undead, demons, treants, mechanicals, elementals and
 # dragonkin, not only beasts.
 modules\wildcard.conf | Wildcard.PetTalentsAllKinds = 1
