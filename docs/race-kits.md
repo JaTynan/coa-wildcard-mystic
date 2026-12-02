@@ -250,7 +250,7 @@ everyone nearby (the core's sound packet is not positional, so everyone in sight
 | Tauren: Plainsrunning reaches full speed; War Stomp's boost | yellow shout disc (4641) | its drum |
 | Orc: first Rush stack | red flash (4010); the buff loops red hands (visual 4599) | its own |
 | Orc: 5 Rush stacks | head burst, silent copy (9990102 of 6799) | war shout (306097) |
-| Night Elf: Ambush ready | buff loops starlight hands (visual 9990101, silent copy of kit 833217) | wisp's "yes" (6346) |
+| Night Elf: Ambush ready | buff loops starlight hands (visual 9990101, silent copy of kit 833217 without its cast pose) | wisp's "yes" (6346) |
 | Troll: Voodoo Regeneration burst | lifebloom, silent copy (9990101 of 10583) | Nature Resistance (3331) |
 | Draenei: 5 Light | Beacon of Light burst (2459) | its own |
 | Undead: the ghoul rises | necromancy summon (258020); the ghoul loops Dark Banish (visual 9652, no more transform) | its own |
