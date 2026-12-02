@@ -6,8 +6,9 @@
 # of 2 Dec) and fails with "You do not have a pet" otherwise. When cast, the pet grips up to 8 of the nearest enemy
 # monsters within 15 yards of it that it can see and attack, using the core's own Death Grip pull (49560: the monster
 # jumps to the spot in front of the pet and is taunted by it for a moment). Players, anything a player owns or
-# controls, world and dungeon bosses, creatures flagged immune to knockback and creatures immune to grips are left
-# where they are; a neutral monster is only pulled if it is already fighting.
+# controls, world and dungeon bosses, creatures flagged immune to knockback, rooted creatures and creatures immune to
+# grips are left where they are; a neutral monster is only pulled if it is already fighting. A stunned, feared or
+# confused pet cannot grip.
 # Companion SQL: sql/enchants/199-abominations-limb.sql binds the script to 288830.
 # Builds on mystic-enchants-scripts.patch (WcmeEnchantScripts.cpp).
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
@@ -48,7 +49,11 @@ class spell_wcme_abominations_limb : public SpellScript
 
     SpellCastResult CheckPet()
     {
-        return PermanentPet(GetCaster()) ? SPELL_CAST_OK : SPELL_FAILED_NO_PET;
+        Pet* pet = PermanentPet(GetCaster());
+        if (!pet)
+            return SPELL_FAILED_NO_PET;
+        // A stunned, feared or confused pet cannot grip (as patch 25 does for Fetch!).
+        return pet->HasUnitState(UNIT_STATE_LOST_CONTROL) ? SPELL_FAILED_DONT_REPORT : SPELL_CAST_OK;
     }
 
     void HandleGrip(SpellEffIndex /*effIndex*/)
@@ -67,7 +72,7 @@ class spell_wcme_abominations_limb : public SpellScript
             Creature* monster = enemy->ToCreature();
             if (!monster || monster->GetCharmerOrOwnerPlayerOrPlayerItself() || monster->isWorldBoss() ||
                 monster->IsDungeonBoss() || monster->IsImmuneToKnockback() || monster->IsInEvadeMode() ||
-                monster->HasUnitState(UNIT_STATE_JUMPING) || monster->IsImmunedToSpellEffect(grip, EFFECT_0) ||
+                monster->HasUnitState(UNIT_STATE_JUMPING | UNIT_STATE_ROOT) || monster->IsImmunedToSpellEffect(grip, EFFECT_0) ||
                 !pet->IsWithinLOSInMap(monster) ||
                 !(monster->IsHostileTo(pet) || monster->IsInCombatWith(pet) || monster->IsInCombatWith(player)))
                 continue;
