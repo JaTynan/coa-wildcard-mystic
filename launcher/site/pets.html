@@ -25,6 +25,9 @@
   td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
   tr.none td { color: var(--muted); }
   td.family { font-weight: 700; color: var(--gold); white-space: nowrap; }
+  .tagword.tree-ferocity { color: #e8705a; border-color: #e8705a; }
+  .tagword.tree-tenacity { color: #6fb0e8; border-color: #6fb0e8; }
+  .tagword.tree-cunning { color: #9fd86a; border-color: #9fd86a; }
   .chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .chip { background: var(--field); border-radius: 6px; padding: 2px 8px 2px 3px; font-size: 14px; white-space: nowrap;
           display: inline-flex; align-items: center; gap: 6px; }
@@ -53,7 +56,8 @@
     <h1>Tameable pets</h1>
     <p class="lede">Every pet family you can tame on Wildcard: beasts, undead, demons, elementals, dragonkin and
     mechanicals. Each family lists its abilities and one creature you can tame for it, with where to find it. Press
-    Choose to make one your build's pet (a build has one, or none).</p>
+    Choose to make one your build's pet (a build has one, or none). The talent tree column shows which pet talents
+    each family can learn.</p>
   </header>
   <div id="build-bar"></div>
   <div class="stack">
@@ -65,8 +69,8 @@
       </div>
       <div class="scroll">
         <table>
-          <thead><tr><th>Family</th><th>Abilities</th><th>Tame one</th><th>Where</th><th>Your pet</th></tr></thead>
-          <tbody id="rows"><tr><td colspan="4" class="note">Loading...</td></tr></tbody>
+          <thead><tr><th>Family</th><th>Talent tree</th><th>Abilities</th><th>Tame one</th><th>Where</th><th>Your pet</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="6" class="note">Loading...</td></tr></tbody>
         </table>
       </div>
       <p class="note" id="count" style="margin-top:12px"></p>
@@ -74,6 +78,11 @@
     <section class="panel">
       <h2>Reading the table</h2>
       <ul class="note">
+        <li>Every pet family has a pet talent tree, chosen by what the creature is:
+          <span class="tagword tree-ferocity">Ferocity</span> pets hit hard (damage),
+          <span class="tagword tree-tenacity">Tenacity</span> pets take hits (they can tank for you), and
+          <span class="tagword tree-cunning">Cunning</span> pets bring tricks and control (good in PvP). Your pet
+          earns talent points from level 20. Type a tree's name in the search box to list every family that uses it.</li>
         <li>Hover over an ability, or tap it, for what it does (numbers are for its strongest rank). Italic ones are passive.</li>
         <li><span class="tagword elite">Elite</span> creatures are tougher; <span class="tagword exotic">Exotic</span> ones need the ability to tame exotic pets.</li>
         <li>"Tame one" is one example: the lowest-level ordinary creature of that family out in the world. Most
@@ -145,7 +154,7 @@ function tag(kind, word) {
 
 function matches(family, words) {
   if (!words) return true;
-  const hay = [family.name, ...family.abilities.map((a) => a.name),
+  const hay = [family.name, family.tree || "", ...family.abilities.map((a) => a.name),
                family.example ? family.example.name + " " + family.example.where : ""].join(" ").toLowerCase();
   return words.split(/\s+/).every((w) => hay.includes(w));
 }
@@ -174,6 +183,9 @@ function showRows() {
     const row = el("tr", family.example ? {} : { class: "none" });
     const name = el("td", { class: "family" }, family.name);
     if (words) name.append(el("div", { class: "where" }, family.category));
+    const tree = el("td", { "data-label": "Talent tree" });
+    if (family.tree) tree.append(tag("tree-" + family.tree.toLowerCase(), family.tree));
+    else tree.append(el("span", { class: "note" }, "None"));
     const abilities = el("td", { "data-label": "Abilities" });
     const chips = el("div", { class: "chips" });
     for (const ability of family.abilities) {
@@ -201,12 +213,12 @@ function showRows() {
       tame.textContent = family.tameable ? "None spawned in the world" : "Nothing tameable yet";
       where.textContent = "-";
     }
-    row.append(name, abilities, tame, where, petCell(family));
+    row.append(name, tree, abilities, tame, where, petCell(family));
     body.append(row);
   }
   if (!list.length) {
     const row = el("tr");
-    row.append(el("td", { colspan: "5", class: "note" }, "No family matches."));
+    row.append(el("td", { colspan: "6", class: "note" }, "No family matches."));
     body.append(row);
   }
   $("count").textContent = list.length + (list.length === 1 ? " family" : " families") +
@@ -219,7 +231,7 @@ async function load() {
     if (!reply.ok) throw new Error(reply.status);
     data = await reply.json();
   } catch (error) {
-    $("rows").innerHTML = '<tr><td colspan="5" class="note">The pet list is unavailable right now. Try again in a minute.</td></tr>';
+    $("rows").innerHTML = '<tr><td colspan="6" class="note">The pet list is unavailable right now. Try again in a minute.</td></tr>';
     return;
   }
   const wanted = decodeURIComponent(location.hash.slice(1));
