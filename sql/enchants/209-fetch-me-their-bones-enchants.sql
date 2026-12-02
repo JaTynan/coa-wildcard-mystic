@@ -14,12 +14,12 @@
 --    Strike, Mongoose Bite, Counterattack or Wing Clip cuts Kill Command's cooldown by 2 sec. Its spell data has no
 --    trigger conditions and no rule, so it never fired. It gets a spell_proc row like the other two, the core's rule
 --    script, and a rule listing every rank and copy of those six abilities in our spell data. Its trigger 979787
---    already cuts both Kill Commands. Its second promise (a further 5% to Kill Command's bonus per stack) has no
---    working effect in its spell data and is left for James.
+--    already cuts both Kill Commands. Its second promise (a further 5% to Kill Command's bonus per stack) is
+--    scoped to Kill Command by file 211.
 -- 1587371 is a free id in our spell data and the client's; the client shows it as an unknown spell in the combat log.
 -- 1587365 and 284455 are hidden trigger spells, so no tooltip changes.
--- Not done: 1587364's extra damage against targets with Beastmaster's Gambit (needs a decision; Open Wound is never
--- applied). Data only; read at server start. 1587371 needs the build with patches/37 to be cast. Safe to run again:
+-- 1587364's extra damage against targets with Beastmaster's Gambit's Open Wound is done in patches/37 (3 Dec).
+-- Data only; read at server start. 1587371 needs the build with patches/37 to be cast. Safe to run again:
 -- 000-reset removes owned spell_dbc, spell_proc and script rows and every WCME: rule. Not tested in game.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_dbc', 1587371), ('spell_dbc', 1587365), ('spell_dbc', 284455),
 ('spell_proc', 979786), ('core_script', 979786);
