@@ -3,15 +3,16 @@
 # - Ravenous Dead and Glyph of the Ghoul raise the share of the owner's stats a pet gets, but only the Raise Dead ghoul
 #   read them (spell_dk_pet_scaling). Now hunter-style pets (tames, a Hero's tamed demons, undead, elementals and
 #   dragonkin: spell_hun_generic_scaling, stamina and attack power), warlock demons (stamina) and the water elemental
-#   (stamina) get the same relative boost: rank 3 Ravenous Dead +60% of the share, the glyph +40% of the share.
+#   (stamina) get a boost relative to their own share: rank 3 Ravenous Dead +60% of it, the glyph +40% of it (the
+#   ghoul gets the glyph as 40 flat points). The boosts multiply: all three on a tame take its stamina share 45 -> 131%.
 # - Fel Vitality raised only warlock demons' stamina (through their own passives). Tames have no such passive, so it now
 #   raises their stamina share by the talent's amount too (rank 3: +30% of the share).
 # - Unholy Power raised only warlock demons' melee damage (their passives). It now raises the damage passive of every
 #   tamed kind too, as Unleashed Fury does (patch 22). Like Unleashed Fury it also reaches that passive's second effect
 #   (damage over time).
 # - Death Pact: ranks 2 and 3 had no script (sql/enchants/210-death-pact-ranks.sql binds it) and kept the "not the
-#   caster" rule rank 1 loses; and it could sacrifice only an undead pet. Now any of your own pets, or any of your
-#   own undead, can be sacrificed, by every rank.
+#   caster" rule rank 1 loses; and it could sacrifice only an undead pet. Now every rank prefers your own undead
+#   (the Raise Dead ghoul) and, with none in range, takes any pet of your own.
 # Setting: Wildcard.PetTalentsAllKinds (1 = on, 0 = stock), the same as patch 22, read once.
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -29,7 +30,7 @@ $spells = 'core/src/server/scripts/Spells'
 # The shared helper, a header of our own next to the scripts that include it.
 $header = @'
 // Wildcard (patch 38): the death knight's Ravenous Dead and Glyph of the Ghoul raise any permanent pet's share of its
-// owner's stats by the same relative amount they give the ghoul; Fel Vitality raises a pet's stamina share when the pet
+// owner's stats, relative to that share; Fel Vitality raises a pet's stamina share when the pet
 // has no passive of its own for it. Wildcard.PetTalentsAllKinds = 0: stock.
 #ifndef WCME_PET_SHARES_H
 #define WCME_PET_SHARES_H
@@ -82,7 +83,7 @@ Edit-Core $file "        // by default warlock pet inherits 75% of stamina and 3
 $file = "$spells/spell_mage.cpp"
 Edit-Core $file "#include `"SpellScriptLoader.h`"`n" "#include `"SpellScriptLoader.h`"`n#include `"WcmePetShares.h`"`n" 'the SpellScriptLoader include of spell_mage.cpp'
 Edit-Core $file "            amount = CalculatePct(std::max<int32>(0, owner->GetStat(stat)), 30);`n" `
-    "            int32 modifier = 30;`n            if (stat == STAT_STAMINA)`n                WcmePetShareBonus(owner, modifier, true); // Wildcard (patch 38)`n            amount = CalculatePct(std::max<int32>(0, owner->GetStat(stat)), modifier);`n" `
+    "            int32 modifier = 30;`n            if (stat == STAT_STAMINA)`n                WcmePetShareBonus(owner, modifier, false); // Wildcard (patch 38)`n            amount = CalculatePct(std::max<int32>(0, owner->GetStat(stat)), modifier);`n" `
     'the stat share in the mage pet scaling'
 
 # Unholy Power reaches every tamed kind's damage passive.
@@ -127,6 +128,16 @@ $file = "$spells/spell_dk.cpp"
 Edit-Core $file "                            undeadPet->GetCreatureType() == CREATURE_TYPE_UNDEAD &&`n" `
     "                            (undeadPet->GetCreatureType() == CREATURE_TYPE_UNDEAD || undeadPet->IsPet()) && // Wildcard (patch 38)`n" `
     'the Death Pact cast check'
-Edit-Core $file "                if (unit->GetOwnerGUID() == GetCaster()->GetGUID() && unit->GetCreatureType() == CREATURE_TYPE_UNDEAD)`n" `
-    "                if (unit->GetOwnerGUID() == GetCaster()->GetGUID() && (unit->GetCreatureType() == CREATURE_TYPE_UNDEAD || unit->IsPet())) // Wildcard (patch 38)`n" `
-    'the Death Pact target filter'
+Edit-Core $file "        targetList.clear();`n        if (target)`n" @'
+        if (!target) // Wildcard (patch 38): no undead of yours in range, so any pet of yours
+            for (WorldObject* object : targetList)
+                if (Unit* unit = object->ToUnit(); unit && unit->GetOwnerGUID() == GetCaster()->GetGUID() && unit->IsPet())
+                {
+                    target = unit;
+                    break;
+                }
+
+        targetList.clear();
+        if (target)
+
+'@ 'the Death Pact target choice'
