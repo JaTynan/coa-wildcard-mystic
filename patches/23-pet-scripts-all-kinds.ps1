@@ -3,8 +3,8 @@
 # 1. Improved Demonic Tactics gave its crit only to warlock demons (their crit passive 35695). It now also raises the crit
 #    passive of beasts and of tamed demons, undead, elementals and dragonkin. Their passive splits melee and spell crit:
 #    on CoA's ranks the share lands on melee crit only (the talent's modifier is positional).
-# 2. Tenacious Companion changed only the beast health and damage passives. It now changes the same passives of tamed
-#    demons, undead, elementals and dragonkin.
+# 2. Tenacious Companion (a health-for-damage trade) and Endurance Training (pet health) changed only the beast passives.
+#    They now change the same passives of tamed demons, undead, elementals and dragonkin.
 #    (1 and 2 use the same spell-modifier check as patch 22, and the same setting.)
 # 3. Pack Tactics buffed only a tamed pet or a demon. Any permanent pet now counts (the Master of Ghouls ghoul, the
 #    Glyph of Eternal Water elemental).
@@ -23,7 +23,7 @@ function Edit-Core($file, $anchor, $replacement, $what) {
     Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
 }
 
-Write-Host "Patch: Improved Demonic Tactics, Tenacious Companion, Pack Tactics, Necromancer's Touch and Soul Harvest reach every permanent pet"
+Write-Host "Patch: Improved Demonic Tactics, Tenacious Companion, Endurance Training, Pack Tactics, Necromancer's Touch and Soul Harvest reach every permanent pet"
 
 # 1 and 2: the spell-modifier check.
 $affect = 'core/src/server/coa/AscensionProfessionSpellAffect.cpp'
@@ -33,7 +33,7 @@ if (-not ((Get-Content $affect -Raw).Contains("#include `"Config.h`""))) {
 }
 
 $class = @'
-// Wildcard (patch 23): Improved Demonic Tactics and Tenacious Companion change the matching passive of every pet kind,
+// Wildcard (patch 23): Improved Demonic Tactics, Tenacious Companion and Endurance Training change the matching passive of every pet kind,
 // not only the warlock demons' crit passive or the beasts' passives. Wildcard.PetTalentsAllKinds = 0: stock.
 class wcme_pet_passives_all_kinds : public GlobalScript
 {
@@ -55,6 +55,8 @@ public:
                 // Tenacious Companion, health: passive 03 of tamed demons, undead, elementals and dragonkin
                 {{970087, 970088, 970089, 970090, 970091, 1210390, 1210391, 1210392, 1210393, 1210394},
                     flag96(0x8000000, 0, 0), {80245, 80263, 106930, 109378}},
+                // Endurance Training: the same health passive 03 of the tamed kinds
+                {{19583, 19584, 19585, 19586, 19587}, flag96(0x8000000, 0, 0), {80245, 80263, 106930, 109378}},
                 // Tenacious Companion, damage: passive 01 of the same kinds
                 {{970087, 1210390, 1210391, 1210392, 1210393, 1210394}, flag96(0x2000000, 0, 0),
                     {80247, 80265, 106932, 109380}}};
