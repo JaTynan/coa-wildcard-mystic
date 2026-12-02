@@ -20,10 +20,12 @@ Write-Host "Patch: Booming Thunder's lightning strike at 8 stacks (Earth Shock a
 Edit-Core 'core/src/server/coa/WcmeEnchantScripts.cpp' "void AddSC_WcmeEnchantScripts()`n{`n" @'
 // Booming Thunder (Legendary 1570759; patch 32): Earth Shock or Stone Shard cast with 8 or more stacks of the buff
 // (1570760) puts the Flame Shock periodic effect on the target.
-class wcme_booming_thunder_strike : public AllSpellScript
+// The player cast hook runs before the spell's effects and before the shock uses the buff up (the all-spell cast hook
+// runs after, when the buff is already gone).
+class wcme_booming_thunder_strike : public PlayerScript
 {
 public:
-    wcme_booming_thunder_strike() : AllSpellScript("wcme_booming_thunder_strike", {ALLSPELLHOOK_ON_CAST}) { }
+    wcme_booming_thunder_strike() : PlayerScript("wcme_booming_thunder_strike", {PLAYERHOOK_ON_SPELL_CAST}) { }
 
     static constexpr uint32 BUFF = 1570760;
     static constexpr uint8 STACKS_NEEDED = 8;
@@ -39,8 +41,9 @@ public:
         return 8050;
     }
 
-    void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override
+    void OnPlayerSpellCast(Player* caster, Spell* spell, bool /*skipCheck*/) override
     {
+        SpellInfo const* spellInfo = spell ? spell->GetSpellInfo() : nullptr;
         if (!spell || !caster || !spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_SHAMAN ||
             !(spellInfo->SpellFamilyFlags[0] & 0x100000) || !spellInfo->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE))
             return;

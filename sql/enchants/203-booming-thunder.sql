@@ -1,6 +1,6 @@
 -- Booming Thunder (Legendary Mystic Enchant 1570759; player report via James, 2 Dec 2026, "Stone Shard not working"
 -- with it): Lightning Bolt and Chain Lightning hits stack a buff (1570760) that makes your next Earth Shock hit harder
--- and crit more. The buff had no charges, so the shock never used it up: it just ran its 8 sec while every shock in that
+-- and crit more. The buff had no charges, so the shock never used it up: it just ran its 15 sec while every shock in that
 -- time got the bonus. Our copy gives it one charge, as the other Booming Thunder's buff (965306) has, so the next Earth
 -- Shock (or Stone Shard, which shares Earth Shock's class flag) takes the bonus and ends the buff. Otherwise the copy is
 -- the client's row unchanged (strings blanked but the name). The lightning strike at 8 or more stacks is in
