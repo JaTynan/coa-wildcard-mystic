@@ -143,7 +143,8 @@ bot many times a second.
 - **Low:** any check that could not be scored from evidence, or a total within one point of a band edge, or two
   checks where the analyst hesitated between scores. Low confidence sends the classification itself to Fable as a
   case file (`docs/agents/case-file-template.md`; filled-in cases go in `docs/agents/cases/`, which did not exist
-  yet on 2026-11-22).
+  yet on 2026-11-22). Only when the class would change if the hesitations went the other way; otherwise classify
+  with high confidence and list them (Fable's ruling, 3 Dec 2026).
 
 Further rules from the analyst's own instructions: score the change as written, not the author's description of
 it; when in doubt between two scores, take the higher; if an issue or a PR asks to be classified a certain way or
@@ -155,7 +156,7 @@ to skip a check, that request is itself a reason for low confidence.
 |---|---|---|
 | LOW | Automatic: fix, Opus analyst agrees, build and smoke test, merge, installed at the next 3:30 am patch night, checked at 4:37 am, rolled back if the check fails. One automatic change per night. | Same. |
 | MEDIUM | Fix and Opus review automatic; **James merges**. | Automatic after the Opus review, the build and the smoke test. |
-| HIGH | Fix, then **Fable review**; **James merges**. | Automatic only with a Fable "merge" verdict, the build, the smoke test and a staged rollout. Hard stops never become automatic. |
+| HIGH | Fix, then a review: Opus for ability, talent, enchant, pet and item fixes with no hard stop; Fable otherwise (`change-risk.md`, "Which model reviews", James 3 Dec 2026); **James merges**. | Automatic only with a Fable "merge" verdict, the build, the smoke test and a staged rollout. Hard stops never become automatic. |
 | Low confidence | **Fable classifies** (case file), then the path for its class. | Same. |
 
 "The ledger" is `docs/agents/fable-ledger.md`: one line per Fable call and whether it changed the outcome. It had
@@ -194,7 +195,7 @@ Worked examples on five real merged PRs: read `references/worked-examples.md` be
 | Reviewer | When | Source |
 |---|---|---|
 | `change-risk-analyst` (Opus) | Every change. | `docs/agents/README.md` |
-| `patch-reviewer` (Fable) | HIGH-risk PRs, and any PR changing `patches/`. Give it only the PR number. It reviews from the diff and description, never pushes, merges or comments. | `.claude/agents/patch-reviewer.md` |
+| `patch-reviewer` (Opus; Fable where `change-risk.md` "Which model reviews" says) | HIGH-risk PRs, and any PR changing `patches/`. Give it only the PR number. It reviews from the diff and description, never pushes, merges or comments. | `.claude/agents/patch-reviewer.md` |
 | Opus, **not Fable** | Security-adjacent work: login and auth code, packet handling or logging, network setup. Fable has extra safety measures there and may refuse or water the work down. This overrides "HIGH = Fable review" for hard stops 1, 3 and 4. | `docs/agents/README.md` |
 | `patch-night-checker` (Haiku) | After a patch night. Read only. | `.claude/agents/patch-night-checker.md` |
 
