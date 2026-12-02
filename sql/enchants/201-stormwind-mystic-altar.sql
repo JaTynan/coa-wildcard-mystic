@@ -9,7 +9,7 @@
 -- wcme_owned as gameobject (and marked WCME: in Comment), so 000-reset removes them first and deleting this file
 -- removes the altars. Safe to run again.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('gameobject', 9750001), ('gameobject', 9750002);
-DELETE FROM `gameobject` WHERE `guid` IN (9750001, 9750002);
+DELETE FROM `gameobject` WHERE `guid` IN (9750001, 9750002) AND `Comment` LIKE 'WCME:%';
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `position_x`, `position_y`,
     `position_z`, `orientation`, `rotation0`, `rotation1`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`,
     `state`, `ScriptName`, `VerifiedBuild`, `Comment`) VALUES
