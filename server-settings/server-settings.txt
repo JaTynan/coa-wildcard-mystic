@@ -28,9 +28,50 @@ worldserver.conf | PlayerStart.CustomSpells = 1
 # Which classes' abilities Wildcard rolls draw from: all, classic (original classes) or coa (CoA classes).
 # Needs the patched world server (patches/wildcard-ability-pool.patch); builds already rolled are kept.
 modules\wildcard.conf | Wildcard.AbilityPool = "classic"
+# Talent rank (2 Dec, James; patches/14-wildcard-talent-rank-best-of-two.ps1): a rolled talent's rank is drawn this many
+# times and the highest kept. 2: full rank 56% for a 3-rank talent, 36% for a 5-rank one. 1 = stock (one draw); at most
+# 5. Read at every roll; needs the build with patch 14 (an older build ignores it).
+modules\wildcard.conf | Wildcard.TalentRankRolls = 2
+# Reroll upgrade (3 Dec, James; patches/39-wildcard-reroll-upgrade.ps1): every this many talent rerolls (a talent
+# unlearned with a Scroll of Fortune, or skipped in a rapid roll; counted per spec) also raise one random kept talent
+# below full rank by one rank, as a bonus on top of the reroll. 0 = off. Read at every reroll; needs the build with
+# patch 39 (an older build ignores it).
+modules\wildcard.conf | Wildcard.TalentRerollUpgradeEvery = 10
 # Pete Arr (free, unlimited Scrolls of Fortune beside Silas Darkmoon) is off (8 Nov): no free items here. With this
 # off the server does not spawn him at all; Scrolls of Fortune come only the normal way.
 modules\wildcard.conf | Wildcard.FreeScrolls = 0
+# Tank threat (2 Dec, James; patches/17-stock-tank-stance-threat.ps1; player report #347): CoA's data left Defensive
+# Stance, Bear Form, Frost Presence and Righteous Fury with no threat bonus, so tanks in them (bots included) generated
+# DPS-level threat. Threat in those stances is multiplied by this times Rate.Threat.TankStance (2): 2.5 = 5x in all, the
+# middle of CoA's own tank stances (balance review, 2 Dec; 2.07 would be Wrath's 2.07x doubled). Mana-forged Barrier and
+# Dark Apotheosis get only the rate. 0 = off. Read at the first threat after start; needs the build with patch 17.
+modules\wildcard.conf | Wildcard.StockTankStanceThreat = 2.5
+# Moving interrupts casts (2 Dec, James; patches/16-moving-interrupts-casts.ps1; player report #348): CoA's spell data
+# lost the "interrupted by movement" flag on 19 class abilities with a cast time (Fireball, Lightning Bolt, Healing Wave,
+# Immolate and others), so they could be cast while running. 1 = restore it (stock rule), 0 = CoA's data. Read at server
+# start; needs the build with patch 16. Cast-while-moving talents and enchants still work either way.
+modules\wildcard.conf | Wildcard.MovingInterruptsCasts = 1
+# Pet talents reach every pet kind (2 Dec, James; patches/22-pet-talents-all-kinds.ps1; pet audit group 3): Bestial
+# Discipline, Ferocity, Frenzy, Unleashed Fury and Demonic Tactics change the passives of tamed demons, undead, elementals
+# and dragonkin and of warlock demons too, as the client's SpellAffect list names them, not only beasts. 1 = on, 0 = stock.
+# Read at the first check after start; needs the build with patch 22. Talents apply when the pet is next summoned.
+# The same setting turns on patch 38 (3 Dec, James): Ravenous Dead, Glyph of the Ghoul, Fel Vitality and Unholy Power
+# reach every permanent pet, not just the ghoul or the warlock demons; and (patch 34, part 4) an enslaved or charmed
+# creature takes the pet share of its master's stats while charmed; Death Pact falls back to any pet of your own when no undead of yours is near.
+# Also switches patch 35 (3 Dec): Serpent's Swiftness hastes tamed undead, demons, treants, mechanicals, elementals and
+# dragonkin, not only beasts.
+modules\wildcard.conf | Wildcard.PetTalentsAllKinds = 1
+# Rolls that fit your build (2 Dec, James; balance review 2 Dec): talents for abilities you did not have came up, and
+# "named in the talent's tooltip", the most reliable fit, carried about 1% of the synergy points on 1,620 logged talent
+# rolls (weapon school tags, which a weapon ability gives for all seven schools, carried most). Target per 80 talent
+# rolls: about 30 that clearly fit, 20 that partly fit, 30 random. Related across classes 2 to 0, tooltip 3 to 40,
+# chance 65% to 62% (the rest draw evenly from the pool); link 3, specialization 2, school 1 unchanged, because school
+# tags also steer ability rolls. These weights apply to ability rolls too. Estimate per 80: 27 named in the tooltip, 25
+# linked only, 7 tag only, 21 no fit, 30 random. Applies at every start; LogRolls (on) writes each roll's reason to
+# Server.log ("Wildcard level 60 roll of ...") to check it. Defaults were 65 / 3 / 2 / 2 / 1 / 3.
+modules\wildcard.conf | Wildcard.Synergy.ChancePercent = 62
+modules\wildcard.conf | Wildcard.Synergy.RelatedWeight = 0
+modules\wildcard.conf | Wildcard.Synergy.TooltipWeight = 40
 # Class skills from the Wildcard trainer cost nothing (8 Nov; needs the build with the FreeClassTraining patch).
 modules\wildcard.conf | Wildcard.FreeClassTraining = 1
 # Your Wildcard Hero bots train from the same list and at the same (free) prices as a Hero player (22 Nov, James,
@@ -106,11 +147,13 @@ worldserver.conf | Battleground.InsigniaGoldPerLevel = 100
 # War Stomp adds 30% for 5 sec past the cap and can be cast on the move (read at server start). 0 = off.
 worldserver.conf | Racials.Plainsrunning = 1
 # Orc Bloodrush (race kits): +2% damage per enemy in combat with you (up to 5); each killing blow adds a stack of Rush
-# (up to 5, 15 sec, each kill restarts it): +10% speed on foot and +2% haste per stack, and 2% more damage taken.
-# 0 = off.
+# (up to 5, each stack its own 15 sec since 2 Dec): +10% speed on foot and +2% haste per stack, and 1% more damage
+# taken. Blood Fury adds one stack, and for 10 sec after it Bloodrush stays on (at least one stack). 0 = off.
 worldserver.conf | Racials.Bloodrush = 1
-# Night Elf Ambush (race kits): entering stealth readies your next ability, 10% cheaper and 50% more damage or
-# healing; at most once every 20 sec. 0 = off.
+# Night Elf Elune's Veil (race kits; reworked 30 Nov and renamed from Ambush, James; the setting keeps its name): stealth builds up to 20 stacks, one every 1.2 sec; each
+# damaging or healing ability spends up to 5 for 5% more per stack and half the threat (passed to your pet or a group
+# member the enemy is attacking); Shadowmeld gives 10. Also makes Shadowmeld's cooldown 1 min (read at server start).
+# 0 = off.
 worldserver.conf | Racials.Ambush = 1
 # Troll Voodoo Regeneration (race kits, replaces the stock Regeneration passive): +50% health regeneration out of
 # combat; 0.3% of maximum health per second in combat (half while the burst is on cooldown); below 35% health, 28% of
@@ -124,7 +167,8 @@ worldserver.conf | Racials.RadiantPresence = 1
 # Undead Grave Defiance (race kits): below 35% health, up to +30% damage and healing (more the lower you are), for up
 # to 15 sec, then 45 sec before it can start again. A hit that would kill you raises you as a ghoul for 10 sec instead
 # (30% less damage and healing, can't die or be healed); a killing blow brings you back at 20% health, otherwise you
-# die. Once every 10 min, 2 min less per Cannibalize; not from falling, lava, drowning or your duel opponent. 0 = off.
+# die. Rising takes 20 Grave Feast charges, one per Cannibalize tick (21 Nov); not from falling, lava, drowning or your
+# duel opponent. It also switches the quicker Cannibalize: 2.5 sec, 4% health a tick, then Gorged (30 Nov). 0 = off.
 worldserver.conf | Racials.GraveDefiance = 1
 # Human Spellsword (race kits): for power (attack power against spell power), critical strike and hit (melee and
 # ranged against spell), the weaker side is raised 30% of the way towards the stronger; each skipped while the build
@@ -300,7 +344,11 @@ worldserver.conf | GroupXP.Manastorm = "1.8 2.6 3.3 4.0"
 # Dungeons and raids lowered on 22 Nov (James, issue #234: a full group was earning about 12.5x the stock kill XP
 # while prestiging, 3 x 2.5 x 1.67; he wants about 8x, so 5+ is 1.6 and the smaller groups come down in step; was
 # "1.4 1.8 2.2 2.5"). Each factor is the share of one full kill that every member gets.
-worldserver.conf | GroupXP.Dungeon = "0.9 1.15 1.4 1.6"
+# Raised on 29 Nov (James: at level 52 a 5-player dungeon gave about 800 XP a kill against 2,000 in Manastorm, "dungeons
+# should be 1500xp at least"; was "0.9 1.15 1.4 1.6"). 800 x 3.0 / 1.6 = 1,500 for a full group; the smaller groups
+# are raised by the same factor (x1.875). Above the 22 Nov cap: a prestiging full group now gets about 15x the stock
+# kill XP (was about 8x). Raids use this setting too, so they rise by the same factor.
+worldserver.conf | GroupXP.Dungeon = "1.7 2.15 2.6 3.0"
 worldserver.conf | GroupXP.Battleground = "1.4 1.8 2.2 2.5"
 # Bonus rolls: weapons and armour (rings, necklaces and trinkets too) looted (blue and up), given by quests (blue and
 # up), crafted or from caches (green and up) have a 1 in 4 chance of a bonus, and 1 in 4 of those get a second. Each bonus is a gem
@@ -401,13 +449,15 @@ modules\mod_ahbot.conf | AuctionHouseBot.Buyer.Enabled = true
 # Stock (21 Nov): 12,000 listings per auction house, up from 4,000 (11 Nov), which still felt like a dead server.
 # Min = Max so the bot keeps each house topped up to the same number; 600 new listings a minute fills a house in
 # about 20 minutes after a restart. If searches start to lag, lower this first.
+# Back to 4,000 for the lag baseline night (30 Nov, James; see "Lag baseline night"). The listings above 4,000 stay
+# until they expire; the bot only stops adding new ones. To end it: 12000 on all six lines.
 modules\mod_ahbot.conf | AuctionHouseBot.ItemsPerCycle = 600
-modules\mod_ahbot.conf | AuctionHouseBot.Alliance.MinItems = 12000
-modules\mod_ahbot.conf | AuctionHouseBot.Alliance.MaxItems = 12000
-modules\mod_ahbot.conf | AuctionHouseBot.Horde.MinItems = 12000
-modules\mod_ahbot.conf | AuctionHouseBot.Horde.MaxItems = 12000
-modules\mod_ahbot.conf | AuctionHouseBot.Neutral.MinItems = 12000
-modules\mod_ahbot.conf | AuctionHouseBot.Neutral.MaxItems = 12000
+modules\mod_ahbot.conf | AuctionHouseBot.Alliance.MinItems = 4000
+modules\mod_ahbot.conf | AuctionHouseBot.Alliance.MaxItems = 4000
+modules\mod_ahbot.conf | AuctionHouseBot.Horde.MinItems = 4000
+modules\mod_ahbot.conf | AuctionHouseBot.Horde.MaxItems = 4000
+modules\mod_ahbot.conf | AuctionHouseBot.Neutral.MinItems = 4000
+modules\mod_ahbot.conf | AuctionHouseBot.Neutral.MaxItems = 4000
 #
 # Prices (8 Nov). Buyout = item sell price x quality x category-quality, +/- a little. Rares and epics were going for
 # about their vendor price and raid bags for 1g, which made the Auction House the easiest way to gear. Now about
@@ -449,7 +499,94 @@ modules\mod_ahbot.conf | AuctionHouseBot.DisabledCustomItemIDs = 22459-22460,230
 # evening the pass runs every 30 seconds: if the beat moves to 30 seconds the bot manager is the cause, if it stays
 # at 20 it is not. Side effect: bots come online and swap in more slowly after you log in. To end the experiment
 # set this back to 20; deleting the line leaves 30 in the config file on the server.
-modules\playerbots.conf | AiPlayerbot.RandomBotUpdateInterval = 30
+modules\playerbots.conf | AiPlayerbot.RandomBotUpdateInterval = 20
+# E1 result (25 Nov evening, value confirmed live): the 20-second beat weakened and part of it moved to 30 seconds,
+# but the long ticks did not fall (2-second-plus freezes in 26% of player-online records, 15% the evening before).
+# The bot manager's timing is not the main cause. Left at 30 for now so the next experiment differs from the 25 Nov
+# evening by one setting only (James: one change at a time).
+# Lag experiment E3 (25 Nov, James). SQUID's CoA Live (bots typing in channels, greetings, chat timers) runs timers
+# on the world thread; the next suspect for the beat. Off for ONE evening: if the long ticks fall, CoA Live is the
+# cause; if not, it is not. Side effect: no bot chatter in channels that evening. To end the experiment set this
+# back to 1; deleting the line leaves 0 in the config file on the server.
+# E3 result (26 Nov evening, confirmed live): the 10- and 20-second CPU beats went away (CoA Live caused them) and
+# the bot manager's 30-second beat stood out, but the 2-second-plus freezes stayed (18% of player-online records, 15%
+# on 24 Nov, worst 4.5 s). CoA Live is not the cause of the freezes. Held off for one more evening during E4.
+# Off again for the baseline night (30 Nov, below).
+modules\playerbots.conf | AiPlayerbot.CoaLive.Enable = 0
+
+# Monitor night (29 Nov, James: "Yes"): E5 is over and its systems are back on (the lines below), so the table shows
+# the slow bot operations in the normal state. SQUID's performance monitor on for ONE day, its table logged to its own
+# file (Core\Logs\Playerbots.log); patch night asks for the table just before the 3:30 am stop (PR #286). The
+# monitor adds a little load of its own, so no other experiment runs that day. To end it: PerfMonEnabled = 0 (the
+# logger lines can stay; with the monitor off nothing writes the table).
+# Ended 30 Nov: the 3:30 am run asks the running server for the table before it stops, then starts it with this off.
+modules\playerbots.conf | AiPlayerbot.PerfMonEnabled = 0
+worldserver.conf | Appender.PlayerbotsPerf=2,4,0,Playerbots.log,w
+worldserver.conf | Logger.playerbots=4,PlayerbotsPerf
+# Lag baseline night (30 Nov, James: "turn off lots of features and slowly bring them back online until we find
+# the issue"). The 19 Nov update (SQUID 2.9.4 to 3.0, with CoA's living world, economy, souls and chat) is when the
+# lag began; the bot-activity settings are the same as when 1,250 bots and 4 players ran well. So for ONE evening
+# every 3.0 feature that can be switched off is off at once, together with our own AI chat and the bigger auction
+# house stock: the CoaWorld systems (as in E5) and CoA Live (as in E3) further down, and the lines here.
+# Prediction, written before the evening: if the freezes and the 45-60 ms average go (back towards 33-40 ms, no 2 s
+# freezes), the cause is among these, and they come back one a night, the economy first. If nothing changes, the
+# cause is in SQUID 3.0's own code or the core, which no switch reaches: next is AiBudgetMs, SQUID's own per-map AI
+# time cap (off by default), then a deeper split. Players see no bot economy, bot chatter or personalities that
+# evening, and a smaller auction house. To end it: set each line back as its comment says.
+# Baseline result (29 Nov evening, one player, 16:00-03:00): 2 s+ freezes on 1.3% of player-online minutes (E5: 17%),
+# median per-minute worst 38 ms (E5: 1,405 ms), average 20 ms (E5: 54 ms). The cause is among what this block turned
+# off or capped. Step 1 of bringing them back (1 Dec): the bot economy below is on again; everything else stays off and
+# the cap stays at 1. Prediction: if the economy is the cause, 2 s freezes come back above 5% of minutes; otherwise the
+# evening looks like 29 Nov and CoaSoul comes back next.
+# Bot economy (back on 1 Dec): the house buyer that buys listings (likely why copper ore ran out), bots listing and
+# selling at the auction house and from their bags, crafting bots and craft orders, and the market price tracker.
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.Buyer.Enable = 1
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.BotAuctions.Enable = 1
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.RpgSell.Enable = 1
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.Artisans.Enable = 1
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.CraftOrders.Enable = 1
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.Market.Enable = 1
+# Bot personalities (was 1).
+modules\playerbots.conf | AiPlayerbot.CoaSoul.Enable = 0
+# Bot rebuilds and refreshes capped at one per world tick (29 Nov, James: "Include it in the next testing, I can't
+# afford to wait two weeks"; was 0, no cap). SQUID 3.0's own note: each costs about 70 ms on the world thread, and
+# several in one tick took a tick past 500 ms; 1 is the author's suggested value. All bots log in together when the
+# first player enters, so their refresh timers bunch: 30 to 60 in one 20-second pass would be the 2 to 4 s freezes.
+# CoA Live off (E3) did not touch this code. A bot over the cap gets the same rebuild a tick or two later, so players
+# see no difference. Prediction: fewer 2 s+ freezes even if the average stays. Proposed to stay at 1 when the others
+# come back on; to end it, 0.
+modules\playerbots.conf | AiPlayerbot.CoaLive.HeavyRefreshPerTick = 1
+# Lag experiment E5 (27 Nov, James: "Yes"). James ran 1,250 bots without these freezes before the 19 Nov update;
+# the console history agrees (player-online tick median 326 ms and 1% of 2 s+ before, 1,020 ms and 10% after, with
+# fewer bots). That update moved SQUID's bots from 2.9.4 to 3.0, which added 287 settings, many of them new
+# "living world" systems on by default that run only while a real player is online. Over 10 suspects, so halves
+# (James: binary search above 10). First half: the CoaWorld systems below, off for ONE evening. Bots back to 750,
+# CoA Live back on and the manager back to every 20 s (E1, E3 and E4 are over). If the freezes go, the cause is in
+# this half (split it next); if not, the other half (CoaEconomy, CoaSoul and smaller 3.0 features) is next.
+# Players see no invasions, gathering rushes, simulated dungeons, world PvP events or bot guild life that evening.
+# To end it: set each back to 1 (deleting a line leaves 0 in the config file on the server).
+# E5 result (28 Nov evening): no better (2 s freezes on 17% of player-online minutes, average 54 ms). Back on 29 Nov
+# for the monitor night; off again for the baseline night (30 Nov, above).
+modules\playerbots.conf | AiPlayerbot.CoaWorld.Density.Enable = 0
+modules\playerbots.conf | AiPlayerbot.CoaWorld.Invasions.Enable = 0
+modules\playerbots.conf | AiPlayerbot.CoaWorld.ResourceRush.Enable = 0
+modules\playerbots.conf | AiPlayerbot.CoaWorld.DungeonSim.Enable = 0
+modules\playerbots.conf | AiPlayerbot.CoaWorld.WorldPvp.Enable = 0
+modules\playerbots.conf | AiPlayerbot.CoaWorld.CapitalRaid.Enable = 0
+modules\playerbots.conf | AiPlayerbot.CoaWorld.Guilds.Enable = 0
+modules\playerbots.conf | AiPlayerbot.CoaWorld.Travel.Enable = 0
+modules\playerbots.conf | AiPlayerbot.CoaWorld.Events.Enable = 0
+modules\playerbots.conf | AiPlayerbot.CoaWorld.Leveling.Enable = 0
+# Same half, added 27 Nov after reading SQUID 3.0's code: Leveling.Enable turns off only the teleport filter;
+# the area guard (CoaWorldAreaTooHigh, called while bots pick quest and travel spots) has its own switch. Both look
+# up the zone and area of every candidate spot on the world thread, which can load map data from disk the first
+# time each spot is seen after a restart (SQUID's own comment on the same lookup in RandomTeleport: up to 128 ms a
+# call). To end it: 1.
+modules\playerbots.conf | AiPlayerbot.CoaWorld.Leveling.AreaGuard = 0
+modules\playerbots.conf | AiPlayerbot.CoaWorld.Recovery.Enable = 0
+# Kept on for the baseline night: it is a performance option (slower AI in bot-only battlegrounds), not a feature.
+modules\playerbots.conf | AiPlayerbot.CoaWorld.BotOnlyBgPace.Enable = 1
+modules\playerbots.conf | AiPlayerbot.CoaWorld.StateFile.Enable = 0
 # Measuring only. The world server records how long one pass of its game loop took, once a minute, every time (it
 # used to sample every 5 minutes and only above 100 ms), with the time of day, in Logs\Timing.log. That file is
 # appended to, not replaced, so it keeps the history across restarts (about 100 KB a day). The lines still go to
@@ -552,6 +689,13 @@ modules\playerbots.conf | AiPlayerbot.BroadcastChanceQuestAccepted = 600
 modules\playerbots.conf | AiPlayerbot.BroadcastChanceQuestTurnedIn = 1500
 modules\playerbots.conf | AiPlayerbot.BroadcastChanceQuestUpdateComplete = 150
 modules\playerbots.conf | AiPlayerbot.BroadcastChanceSuggestQuest = 1500
+# Bot loot announcements in Zone chat (29 Nov, James: a bot announced Scroll of Fortune XI, XII, XIII, XIV and XV one
+# after another). Scrolls of Fortune are Legendary and come several at a time, and Legendary and Artifact loot was
+# announced at the maximum chance (30000 of 30000, SQUID's default). Now about 1 in 10 for Legendary and Artifact
+# (was 30000) and 1 in 3 for Epic (was 30000); Rare and below keep SQUID's defaults. 0 turns one off.
+modules\playerbots.conf | AiPlayerbot.BroadcastChanceLootingItemEpic = 10000
+modules\playerbots.conf | AiPlayerbot.BroadcastChanceLootingItemLegendary = 3000
+modules\playerbots.conf | AiPlayerbot.BroadcastChanceLootingItemArtifact = 3000
 # More bots: 1,000 (SQUID's notes: 500 fit comfortably in 16 GB, 5,000 ran in about 9 GB). New bots are created
 # and log in gradually after the first start. Watch World speed in the manager; lower these if it drops.
 # 1,000 bots kept one core busy while the other seven idled (21% CPU, 30 ms a tick, 7 Nov). Maps (each continent,
@@ -569,6 +713,11 @@ worldserver.conf | CharacterDatabase.SynchThreads = 2
 worldserver.conf | LoginDatabase.WorkerThreads = 2
 # 1,000 bots (9 Nov, was 1,250): lag spikes with 3 players on (95% under 74 ms, 99% 147 ms, worst 1.3 s).
 # 750 bots (21 Nov, James, while the spikes are worked through): 2 players on, median 36 ms but worst ticks of 2-5 s.
+# Lag experiment E4 (27 Nov; James away, mandate for one-line reversible lag settings): 500 bots for ONE evening.
+# E1 and E3 cleared the bot manager's timing and CoA Live of the long ticks (2-second-plus freezes in 15%, 27% and
+# 18% of player-online records on 24, 25 and 26 Nov). The freezes come in bursts while the player is active, which
+# fits too many bots awake around the player (H5). If they fall clearly below 15%, bot load is the lever; if not,
+# it is not. The interval (30) and CoA Live (off) stay as on 26 Nov so this is the only difference. To end it: 750.
 modules\playerbots.conf | AiPlayerbot.MinRandomBots = 750
 modules\playerbots.conf | AiPlayerbot.MaxRandomBots = 750
 # Capitals felt empty: bots pick a city visit three times as often (bank, auction house, trainers; 10-30 minutes).
@@ -604,11 +753,16 @@ modules\coa.conf | CoA.MysticEnchants.SkipMissingSpells = 1
 # Same idea: checked at every startup, an enchant rolls again once given behaviour. Known limit: about 70
 # enchants that work through hard-coded C++ checks look the same and are left out too.
 modules\coa.conf | CoA.MysticEnchants.SkipDudSpells = 1
+# Ascension's stack limits (2 Dec, James; patches/15-mystic-enchant-ascension-stacks.ps1): 247 enchants whose Spell.dbc
+# stack amount is 1 stack to 3, as Ascension's own list gives (18 left out, see the patch). 0 = the Spell.dbc values.
+# Read at server start; needs the build with patch 15. Copies already slotted stay if it is turned off.
+modules\coa.conf | CoA.MysticEnchants.AscensionStacks = 1
 
 # ---------------------------------------------------------------- AI chat for bots (mod-ollama-chat, builds from 5 Nov)
 # Ollama on trundle (10.59.10.10, fixed in UniFi) with gemma3:12b (7 Nov; llama3.1:8b chatter was flat). Random chatter tuned for players who have
 # played WoW since vanilla: old memes, Wildcard dice and enchants, Blizzard jokes, and bots that suspect they are AI.
-modules\mod_ollama_chat.conf | OllamaChat.Enable = 1
+# Off for the lag baseline night (30 Nov, see "Lag baseline night"): no AI chat from bots that evening. To end it: 1.
+modules\mod_ollama_chat.conf | OllamaChat.Enable = 0
 modules\mod_ollama_chat.conf | OllamaChat.Url = http://10.59.10.10:11434/api/generate
 modules\mod_ollama_chat.conf | OllamaChat.Model = gemma3:12b
 # One style guide for every line (ambient chatter, replies, events): how real players type, words to avoid, example voice.

@@ -83,16 +83,16 @@ PROSPECT_FISHING = 9990053         # +3% running and swim speed per stack
 PROSPECT_WATER_BREATHING = 9990054  # hidden: with 3 stacks of the fishing buff
 BOOK_PROSPECTOR = 9990055          # its spellbook entry
 # Orc Bloodrush's Rush (patches/56-racial-bloodrush.ps1): BLOODRUSH_SPEED's stacks
-BLOODRUSH_RECKLESS = 9990056       # hidden: 2% more damage taken per stack of Rush (kept at Rush's stacks)
+BLOODRUSH_RECKLESS = 9990056       # hidden: 1% more damage taken per stack of Rush (kept at Rush's stacks)
 # Blood Elf Arcane Hunger (patches/75-racial-arcane-hunger.ps1): after Arcane Torrent
 # Tauren Plainsrunning (patches/54-racial-plainsrunning.ps1): what group members near a running Tauren get
 PLAINSRUNNING_HERD = 9990058       # stacks: the bonus running speed in percent (the server sets it)
-# Night Elf Ambush (patches/57-racial-ambush.ps1): its 20 sec, shown
+# Night Elf Elune's Veil, formerly Ambush (patches/57-racial-ambush.ps1): its 20 sec, shown
 AMBUSH_RECHARGING = 9990059        # debuff while Ambush can't be readied again (the server sets the duration)
 # Tauren War Stomp (patches/54-racial-plainsrunning.ps1): moving while it casts
 PLAINSRUNNING_STOMPING = 9990060   # hidden: 80% slower while War Stomp casts
 GRAVE_FEAST = 9990061              # stacks: Cannibalize charges; rising as a ghoul takes all 20 (the server adds them)
-GORGED = 9990062                   # after a full Cannibalize: 3% of maximum health a second for 10 sec
+GORGED = 9990062                   # after a full Cannibalize: 2% of maximum health a second for 10 sec
 OBS_MOD_HEALTH = 20                # aura: heal a percent of maximum health each tick
 # Tauren Juggernaut (patches/54-racial-plainsrunning.ps1): tiers by how full Plainsrunning is (the server keeps them)
 MOMENTUM = 9990063                 # a third: stuns, fears and roots 15% shorter
@@ -225,20 +225,22 @@ SPELLS = {
                 'Damage increased by $s1%. One stack per enemy in combat with you.',
                 6200, 5, [(MOD_DAMAGE_PERCENT_DONE, 2, ALL_SCHOOLS)]),  # achievement_bg_interruptx_flagcapture_attempts_1game
     BLOODRUSH_SPEED: ('Rush',
-                      'Each killing blow (and Blood Fury) adds a stack, up to 5, for 15 sec: 10% more movement speed on foot and 2% more '
-                      'haste per stack, and 2% more damage taken. Each kill starts the 15 sec again.',
-                      'Movement speed increased by $s1% and haste by $s2%. Damage taken increased by 2% per stack. '
-                      'Another killing blow adds a stack and starts the 15 sec again.',
+                      'Each killing blow (and Blood Fury) adds a stack, up to 5, and each stack lasts its own 15 sec: 10% more movement '
+                      'speed on foot and 2% more haste per stack, and 1% more damage taken. At 5 stacks a kill renews the oldest.',
+                      'Movement speed increased by $s1% and haste by $s2%. Damage taken increased by 1% per stack. '
+                      'Each stack lasts its own 15 sec; another killing blow adds one.',
                       516, 5, [(MOD_SPEED_ALWAYS, 10, 0), (HASTE_ALL, 2, 0)], {131: VISUAL_DEATH_WISH}),  # Ability_Rogue_Sprint
-    BLOODRUSH_RECKLESS: ('Rush', 'Damage taken increased by 2% per stack of Rush.', '', 516, 5,
-                         [(MOD_DAMAGE_PERCENT_TAKEN, 2, ALL_SCHOOLS)], {4: HIDDEN}),
-    AMBUSH: ('Ambush',
-             'Entering stealth readies your next ability: it costs 10% less and deals or heals 50% more. At most once '
-             'every 20 sec.',
-             'Your next ability costs 10% less and deals or heals 50% more.',
-             3701, 0, [(MOD_DAMAGE_PERCENT_DONE, 50, ALL_SCHOOLS), (MOD_HEALING_DONE_PERCENT, 50, 0),
-                       (MOD_POWER_COST_PCT, -10, ALL_SCHOOLS)],
-             {34: NEXT_ABILITY, 35: 100, 36: 1, 131: VISUAL_AMBUSH_READY}),  # achievement_profession_fishing_findfish; one charge
+    BLOODRUSH_RECKLESS: ('Rush', 'Damage taken increased by 1% per stack of Rush.', '', 516, 5,
+                         [(MOD_DAMAGE_PERCENT_TAKEN, 1, ALL_SCHOOLS)], {4: HIDDEN}),
+    AMBUSH: ("Elune's Veil",
+             'Elune\'s light gathers while you are stealthed, a stack every 1.2 sec up to 20. Each ability that deals damage or heals '
+             'spends up to 5 stacks: 5% more damage or healing per stack spent, and half the threat (passed to your pet '
+             'or a group member the enemy is attacking; none cut when it is attacking you). Casting Shadowmeld gives 10 '
+             'stacks at once. Fades 15 sec after stealth ends.',
+             'Your next abilities deal or heal more and cause less threat: up to 5 stacks each, 5% per stack.',
+             3701, 20, [(MOD_DAMAGE_PERCENT_DONE, 0, ALL_SCHOOLS), (MOD_HEALING_DONE_PERCENT, 0, 0),
+                        (MOD_THREAT, 0, ALL_SCHOOLS)],
+             {4: 0, 131: VISUAL_AMBUSH_READY}),  # achievement_profession_fishing_findfish; the server sets the effects when it spends stacks; right-click cancels it
     AMBUSH_RECHARGING: ('Ambush Recharging',
                         'Ambush was readied recently: entering stealth won\'t ready it again until this runs out.',
                         'Entering stealth won\'t ready Ambush again until this runs out.',
@@ -306,13 +308,19 @@ SPELLS = {
                          '', 3542, 0, [(DUMMY, 0, 0)], {4: BOOK_PASSIVE}),
     BOOK_BLOODRUSH: ('Bloodrush',
                      'Relentless but reckless. For each enemy in combat with you, +2% damage, up to 5 enemies, gone '
-                     'when combat ends. Each killing blow adds a stack of Rush, up to 5, for 15 sec (each kill starts '
-                     'the 15 sec again): per stack, 10% more movement speed on foot and 2% more haste, but you take 2% '
-                     'more damage. Blood Fury adds a stack too.',
+                     'when combat ends. Each killing blow adds a stack of Rush, up to 5, each lasting its own 15 '
+                     'sec: per stack, 10% more movement speed on foot and 2% more haste, but you take 1% more damage. '
+                     'Blood Fury adds a stack too, and while it lasts Bloodrush stays on (at least one stack).',
                      '', 6200, 0, [(DUMMY, 0, 0)], {4: BOOK_PASSIVE}),
-    BOOK_AMBUSH: ('Ambush',
-                  'Entering stealth (Shadowmeld or a class stealth) readies your next ability: it costs 10% less and '
-                  'deals or heals 50% more. At most once every 20 sec (Ambush Recharging shows the wait).',
+    BOOK_AMBUSH: ("Elune's Veil",
+                  'While you are veiled in shadow (Shadowmeld or a class stealth), Elune\'s light gathers: a stack every '
+                  '1.2 sec up to 20 (24 sec). Each '
+                  'ability that deals damage or heals spends up to 5: 5% more per stack spent (+25% for 5), so a full '
+                  'Elune\'s Veil powers your next 4 abilities. They cause half the threat, passed to your pet or a group member '
+                  'the enemy is attacking; full threat against an enemy attacking you. Casting Shadowmeld gives 10 stacks '
+                  'at once, and its cooldown is 1 min. Unused stacks fade 15 sec after stealth ends. Standing still out '
+                  'of combat for 15 sec slips you into Shadowmeld without using its cooldown (not while carrying a flag); '
+                  'stacks then build from none.',
                   '', 3701, 0, [(DUMMY, 0, 0)], {4: BOOK_PASSIVE}),
     BOOK_VOODOO: ('Voodoo Regeneration',
                   'Health regenerates 50% faster out of combat. In combat, regenerate 0.3% of maximum health per '
@@ -361,9 +369,9 @@ SPELLS = {
                   'Charges to rise as a ghoul: rising takes all 20. Each Cannibalize tick adds one.',
                   146, 20, [(DUMMY, 0, 0)], {4: 0x80000000 | NO_IMMUNITIES, 7: KEPT_THROUGH_DEATH}),  # Cannibalize's icon
     GORGED: ('Gorged',
-             'Regenerating 3% of maximum health every second for 10 sec, after a full Cannibalize.',
+             'Regenerating 2% of maximum health every second for 10 sec, after a full Cannibalize.',
              'Regenerating $s1% of maximum health every second.',
-             146, 0, [(OBS_MOD_HEALTH, 3, 0)], {40: 1, 98: 1000}),  # 10 sec, a tick every second
+             146, 0, [(OBS_MOD_HEALTH, 2, 0)], {40: 1, 98: 1000}),  # 10 sec, a tick every second
     BOOK_SPELLSWORD: ('Spellsword',
                       'The experimenter\'s race. For power (attack power against spell power), critical strike chance '
                       '(melee and ranged against spell) and hit chance (melee and ranged against spell), your weaker side '
@@ -523,7 +531,7 @@ RANKS = {spell: 'Racial Passive' for spell in (BOOK_PLAINSRUNNING, BOOK_BLOODRUS
                                                BOOK_ARCANE_HUNGER, BOOK_PROSPECTOR)}
 
 # Rows we used to add and still delete, so servers that ran an older file lose them
-RETIRED_PROCS = [ABYSSAL_HUNGER]
+RETIRED_PROCS = [ABYSSAL_HUNGER, AMBUSH]  # Ambush: the server spends its stacks at the cast since 30 Nov
 RETIRED_SCRIPTS = ['spell_wcme_abyssal_hunger']
 # Comment lines at the end of the SQL file
 NOTES = ["-- Abyssal Hunger (9990020) keeps its spell row (the client patch has it) but nothing applies it since review 2026-11-18:",
@@ -539,7 +547,6 @@ SCRIPTS = {
 PROCS = {
     # Used by the next ability that lands, whatever it does: damage and heals, and also spells that only apply an aura
     # (Renew, Corruption: they would otherwise keep the +50% on every cast, and buffs can't be told apart from them).
-    AMBUSH: (NEXT_ABILITY, 7, 2, 1),
 }
 
 STRINGS = {136: 0, 170: 1, 187: 2}  # enUS name, description, aura text (index into the tuple above)
@@ -600,13 +607,15 @@ def sql(fields=234):
     out.append("INSERT INTO `spell_dbc` VALUES")
     out.append(",\n".join("(" + ", ".join(value(c, v, i) for c, v in enumerate(row(i, fields))) + ")" for i in ids) + ";")
     procs = sorted(PROCS)
-    out.append("INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES " + ", ".join(f"('spell_proc', {i})" for i in procs) + ";")
+    if procs:
+        out.append("INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES " + ", ".join(f"('spell_proc', {i})" for i in procs) + ";")
     out.append("DELETE FROM `spell_proc` WHERE `SpellId` IN (" + ", ".join(map(str, sorted(procs + RETIRED_PROCS))) + ");")
-    out.append("INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, "
-               "`SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, "
-               "`DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES")
-    out.append(",\n".join(f"({i}, 0, 0, 0, 0, 0, {f}, {s}, {ph}, 0, 0, 0, 0, 100, 0, {c})"
-                          for i, (f, s, ph, c) in ((i, PROCS[i]) for i in procs)) + ";")
+    if procs:
+        out.append("INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, "
+                   "`SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, "
+                   "`DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES")
+        out.append(",\n".join(f"({i}, 0, 0, 0, 0, 0, {f}, {s}, {ph}, 0, 0, 0, 0, 100, 0, {c})"
+                              for i, (f, s, ph, c) in ((i, PROCS[i]) for i in procs)) + ";")
     scripts = sorted(SCRIPTS)
     out.append("DELETE FROM `spell_script_names` WHERE `ScriptName` IN (" +
                ", ".join(f"'{name}'" for name in [SCRIPTS[i] for i in scripts] + RETIRED_SCRIPTS) + ");")

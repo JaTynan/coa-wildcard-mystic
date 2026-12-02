@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Look up the exact source commits of one CF-Server-Manager server release.
 
-Usage: resolve_release.py <release tag | latest>
+Usage: resolve_release.py <release tag | running | latest>
+
+  running   the release named in server-release.txt: the one the game server runs (the default for builds and the
+            pre-flight)
+  latest    the newest release CoA has published, whether or not the server runs it
 
 The build repository (changelog/history.json) and the manager (src/data/server-history.json) list every
 server release, with the exact commit of each part. Building from those commits gives
@@ -12,6 +16,7 @@ Writes the commits to $GITHUB_OUTPUT (when set) and prints them.
 import json
 import os
 import sys
+from pathlib import Path
 import urllib.request
 
 # The build repository's list is updated first; the manager's copy can lag a release behind.
@@ -25,10 +30,27 @@ NEEDED = {
 }
 
 
+def running_release():
+    """The release in server-release.txt: its first line that is not blank or a # comment."""
+    path = Path(__file__).resolve().parent.parent / "server-release.txt"
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError as error:
+        sys.exit(f"Could not read {path}: {error}")
+    for line in lines:
+        line = line.strip()
+        if line and not line.startswith("#"):
+            return line
+    sys.exit(f"{path} names no release.")
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     wanted = sys.argv[1].strip()
+    if wanted in ("", "running"):
+        wanted = running_release()
+        print(f"The server runs {wanted} (server-release.txt).")
     by_tag = {}
     for url in HISTORIES:
         try:

@@ -479,7 +479,8 @@ def parse_reset(statements, report, path):
         join = re.search(r"JOIN\s+`?wcme_owned`?\s+`?(\w+)`?\s+ON\s+(.*)$", mask, re.I | re.S)
         if join:
             key = re.search(r"`?tbl`?\s*=\s*'([^']*)'", raw)
-            column = re.search(r"=\s*`?\w+`?\s*\.\s*`?(\w+)`?\s*$", mask.strip())
+            # The id column is the last "= alias.column" before an optional trailing WHERE guard (gameobject: WCME:).
+            column = re.search(r"=\s*`?\w+`?\s*\.\s*`?(\w+)`?\s*(?:WHERE\b.*)?$", mask.strip(), re.I | re.S)
             if key and column:
                 owned[table] = (key.group(1), column.group(1))
             continue

@@ -1,0 +1,8 @@
+# The CF-Server-Manager server release the game server runs. The nightly build and the patch pre-flight use this
+# release by default, so our patches are built and checked for the core actually installed, never for a newer CoA
+# release nobody has chosen (James, 29 Nov 2026: the last core update cost a week of work).
+#
+# Change it only when James updates the manager to a new release, in the same pull request as any patch fixes that
+# release needs. Changing it starts a build for the new release the next night.
+# Check: patch-night.log names the installed core every night ("The manager's installed core is ...").
+server-0.261119.114
