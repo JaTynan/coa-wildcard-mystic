@@ -25,6 +25,10 @@ FEROCITY, TENACITY, CUNNING = 0, 1, 2
 NAMES = {FEROCITY: 'Ferocity', TENACITY: 'Tenacity', CUNNING: 'Cunning'}
 TALENT_TYPE = 8            # CreatureFamily.dbc field: the pet talent tree, -1 for none
 SKILL_LINE_2 = 6           # the family's pet skill line: what tames it
+CATEGORY = 9               # CreatureFamily.dbc field the client's Talent.dbc masks gate some talents by (Dash, Charge)
+# The client hides those talents unless the family's category is in the talent's mask; a beast category of the same
+# tree shows them: Cat (Ferocity), Bear (Tenacity), Spider (Cunning). Client only: the server does not read the mask.
+CLIENT_CATEGORY = {0: 5, 1: 1, 2: 17}
 TAMED_KINDS = {37: 'undead', 36: 'demon', 862: 'elemental', 1006: 'dragonkin', 1041: 'mechanical'}
 
 # Words in a family's name, checked in this order: the first match decides.
@@ -111,6 +115,7 @@ def client_dbc(data):
     families = Families(data)
     for i, _, _, tree in families.changes():
         struct.pack_into('<i', families.data, 20 + i * families.size + 4 * TALENT_TYPE, tree)
+        struct.pack_into('<i', families.data, 20 + i * families.size + 4 * CATEGORY, CLIENT_CATEGORY[tree])
     return bytes(families.data)
 
 
@@ -125,7 +130,8 @@ def sql(data):
         '-- mechanicals) with its pet talent tree set (0 Ferocity, 1 Tenacity, 2 Cunning; the rule is the family\'s name, see',
         '-- pet_families.py) instead of none, so those pets earn and spend pet talent points like beasts. The client gets the',
         '-- same change in patch-ZZW.MPQ (patch night rebuilds it), so the pet talent tab opens. Data only; read at server',
-        '-- start. Safe to run again; 000-reset removes creaturefamily_dbc rows listed in wcme_owned first.',
+        '-- start. Safe to run again; 000-reset removes creaturefamily_dbc rows listed in wcme_owned first. Each row holds',
+        '-- the whole DBC row of today, so after a CoA update regenerate this file from the new CreatureFamily.dbc.',
         'INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ' + ', '.join(f"('creaturefamily_dbc', {i})" for i in ids) + ';',
         'DELETE FROM `creaturefamily_dbc` WHERE `ID` IN (' + ', '.join(map(str, ids)) + ');',
         'INSERT INTO `creaturefamily_dbc` VALUES',
