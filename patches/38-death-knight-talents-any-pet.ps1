@@ -100,7 +100,10 @@ public:
     bool OnIsAffectedBySpellModCheck(SpellInfo const* affectSpell, SpellInfo const* checkSpell,
         SpellModifier const* mod) override
     {
-        static std::unordered_set<uint32> const talents = {18769, 18770, 18771, 18772, 18773}; // Unholy Power
+        static std::unordered_set<uint32> const talents = { // Unholy Power: stock ranks and CoA's copies
+            18769, 18770, 18771, 18772, 18773, 918769, 918770, 918771, 918772, 918773,
+            1118769, 1118770, 1118771, 1118772, 1118773, 1209458, 1209459, 1209460, 1209461, 1209462,
+            1218769, 1218770, 1218771, 1218772, 1218773, 1318773};
         static std::unordered_set<uint32> const passives = {
             8875,                                                           // beast
             80247, 80265, 93546, 93598, 93677, 104490, 106932, 109380};     // tamed demon, undead, elemental, dragonkin
