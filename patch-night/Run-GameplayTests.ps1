@@ -45,7 +45,7 @@ $headers = @{ 'User-Agent' = 'coa-patch-night' }
 # nothing here but kept so the folder matches the core's). Checkers and the core's 4,700 scenarios are not needed:
 # our own checks.json (no checkers) and clock_policy.json (no exclusive scenarios) go next to them.
 $runnerFiles = 'batch.py', 'run.py', 'world_cache.py', 'catalog.py', 'verification.py', 'workflow.py'
-$testSchema = '^coa_test_[0-9a-f]{12}_(auth|characters|world)$'
+$testSchema = '^coa_test_[0-9a-f]{12}_(auth|characters|world|playerbots)$'
 
 function Say([string] $message) { Write-Output "Gameplay tests: $message" }
 
@@ -131,14 +131,48 @@ function Runner([string] $short) {
     return $folder
 }
 
+function SetOrAdd([string] $text, [string] $key, [string] $value) {
+    # Sets "key = value", adding the line when the conf lacks it, so a renamed or missing line cannot leave it on.
+    $pattern = '(?m)^\s*' + [regex]::Escape($key) + '\s*=.*$'
+    if ($text -match $pattern) { return [regex]::Replace($text, $pattern, "$key = $value") }
+    return $text.TrimEnd() + "`r`n$key = $value`r`n"
+}
+
 function TestModules([string] $target) {
     # The live module configs, with SQUID's bots and the AI chat off: the tests need neither, and 750 bots would
-    # only slow the test server and load the live bot database.
+    # only slow the test server. Fable review (3 Dec): AiPlayerbot.Enabled = 0 does not stop SQUID's economy
+    # scripts, which write to the bot database; so the test server gets an empty copy of the bot database's tables
+    # (coa_test_<id>_playerbots, dropped with the others) and every economy and world switch is set to 0 as well.
+    # Fails closed: a conf that still does not say the bots are off stops the run.
     New-Item -ItemType Directory -Force -Path $target | Out-Null
+    $botSchema = 'coa_test_' + (-join ((1..12) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })) + '_playerbots'
+    $off = 'AiPlayerbot.Enabled', 'OllamaChat.Enable', 'AiPlayerbot.CoaEconomy.AuctionClock.Enable',
+        'AiPlayerbot.CoaEconomy.Artisans.Enable', 'AiPlayerbot.CoaEconomy.Market.Enable',
+        'AiPlayerbot.CoaEconomy.CraftOrders.Enable', 'AiPlayerbot.CoaEconomy.Buyer.Enable',
+        'AiPlayerbot.CoaEconomy.BotAuctions.Enable', 'AiPlayerbot.CoaEconomy.RpgSell.Enable',
+        'AiPlayerbot.CoaWorld.Guilds.Enable', 'AiPlayerbot.CoaWorld.ServerFirst.Enable'
     foreach ($file in Get-ChildItem $modules -Filter *.conf -File) {
         $text = [IO.File]::ReadAllText($file.FullName)
-        $text = $text -replace '(?m)^(\s*AiPlayerbot\.Enabled\s*=\s*)\d+', '${1}0'
-        $text = $text -replace '(?m)^(\s*OllamaChat\.Enable\s*=\s*)\d+', '${1}0'
+        if ($file.Name -eq 'playerbots.conf') {
+            foreach ($key in $off) { if ($key -ne 'OllamaChat.Enable') { $text = SetOrAdd $text $key '0' } }
+            $info = [regex]::Match($text, '(?m)^\s*PlayerbotsDatabaseInfo\s*=\s*"([^"]*)"')
+            if (-not $info.Success) { throw 'playerbots.conf has no PlayerbotsDatabaseInfo; not running against the live bot database.' }
+            $fields = $info.Groups[1].Value.Split(';')
+            if ($fields.Count -lt 5) { throw 'PlayerbotsDatabaseInfo is not host;port;user;password;database.' }
+            $live = $fields[4]
+            $null = Sql "CREATE DATABASE ``$botSchema``;"
+            $ErrorActionPreference = 'Continue'
+            $schema = & $dump "--defaults-file=$ini" --no-data --skip-triggers $live 2>$null
+            if ($LASTEXITCODE) { throw "could not read the structure of $live." }
+            $null = ($schema | Out-String) | & $mysql "--defaults-file=$ini" $botSchema 2>&1
+            if ($LASTEXITCODE) { throw "could not create the empty bot database $botSchema." }
+            $ErrorActionPreference = 'Stop'
+            $fields[4] = $botSchema
+            $text = $text.Remove($info.Groups[1].Index, $info.Groups[1].Length).Insert($info.Groups[1].Index, ($fields -join ';'))
+            Say "the test server uses an empty copy of the bot database ($botSchema)."
+            if ($text -notmatch '(?m)^AiPlayerbot\.Enabled = 0\r?$') { throw 'the bots could not be switched off in the test copy of playerbots.conf.' }
+        }
+        if ($text -match '(?m)^\s*OllamaChat\.Enable\s*=') { $text = SetOrAdd $text 'OllamaChat.Enable' '0' }
         [IO.File]::WriteAllText((Join-Path $target $file.Name), $text)
     }
 }
@@ -185,8 +219,8 @@ try {
     $out = Join-Path $root ('results\' + $start.ToString('yyyy-MM-dd_HHmm'))
     if (Test-Path $out) { Remove-Item $out -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $out | Out-Null
+    DropLeftoverSchemas   # first: TestModules makes this run's empty bot database
     TestModules (Join-Path $out 'module-source')
-    DropLeftoverSchemas
 
     # Simulated clock: one test server runs the scenarios side by side, with one copy of the world. Fresh
     # databases: tonight's SQL changed the world, so a world kept from an earlier night would be stale.
@@ -207,7 +241,9 @@ try {
     $waitMs = [math]::Max(0, [int] ($deadline - (Get-Date)).TotalMilliseconds)
     $finished = $proc.WaitForExit($waitMs)
     if (-not $finished) {
+        $ErrorActionPreference = 'Continue'   # taskkill writes to stderr for a child that has just exited
         & taskkill.exe /PID $proc.Id /T /F 2>&1 | Out-Null
+        $ErrorActionPreference = 'Stop'
         Say "stopped at the time limit ($([int] ((Get-Date) - $start).TotalMinutes) minutes); results are incomplete."
     }
     StopTestServers
@@ -220,7 +256,7 @@ try {
     $cases = @($lines | Where-Object { $_ -match '^(PASS|FAIL)\s' })
     $verdict = @($lines | Where-Object { $_ -match '^GAMEPLAY\s' } | Select-Object -Last 1)
     $minutes = [math]::Round(((Get-Date) - $start).TotalMinutes, 1)
-    $summary = if ($verdict.Count) { $verdict[0] } elseif ($finished) { "the runner ended with code $($proc.ExitCode) and no verdict; see batch-errors.txt" } else { 'no verdict (time limit)' }
+    $summary = if ($verdict.Count) { $verdict[0] } elseif ($finished) { $why = @(Get-Content (Join-Path $out 'batch-errors.txt') -ErrorAction SilentlyContinue | Where-Object { "$_".Trim() } | Select-Object -Last 1); "the runner ended with code $($proc.ExitCode) and no verdict ($(if ($why.Count) { $why[0] } else { 'no error text' })); see batch-errors.txt" } else { 'no verdict (time limit)' }
     foreach ($case in $cases) { Say "  $case" }
     Say "$summary ($minutes min; $out)."
     @("$(Get-Date -Format 'yyyy-MM-dd HH:mm')  $summary ($minutes min)") + $cases + @("Folder: $out") |

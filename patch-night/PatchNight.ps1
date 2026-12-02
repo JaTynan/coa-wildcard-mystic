@@ -943,7 +943,7 @@ if (WorldRunning) {
     }
 }
 function Announce([int] $minutes) {
-    $text = if ($minutes -eq 1) { 'the server restarts in 1 minute. Find a safe spot! It is back within 5 minutes.' } else { "the server restarts in $minutes minutes for maintenance and is back within 5 minutes." }
+    $text = if ($minutes -eq 1) { 'the server restarts in 1 minute. Find a safe spot! It is back within an hour.' } else { "the server restarts in $minutes minutes for maintenance and is back within an hour." }
     Ra "announce Nightly restart: $text" | Out-Null
     $script:announced = $true
 }
