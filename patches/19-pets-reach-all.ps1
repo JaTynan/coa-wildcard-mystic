@@ -10,6 +10,15 @@
 #    same spells (the 11xxxxx/12xxxxx class versions, the Aroy versions and the Mystic Enchant versions), which kept
 #    their beast-only or demon-only limits, plus CoA's beast-only copies of Mend Pet, Eyes of the Beast and Unrelenting
 #    Wrath, and the demon-only Demonic Influence pet buffs and the spell that clears them.
+# 3. (3 Dec, pet tooltip audit) No pet learned its family passives. The core builds each family's passive list from
+#    the family skill lines and skips any passive with a spell level (DBCStores.cpp, stock data has 0 there); in CoA's
+#    Spell.dbc every family passive has spell level 1 (the tamed pet passives 01-10, the warlock demon passives, the
+#    undead ones, the hunter pet scaling 34902-34904), so the lists came out empty for every family but one. So pets
+#    never had their damage, crit, armour and speed passives, and every talent that works through them (Unleashed
+#    Fury, Ferocity, Frenzy, Endurance Training, Demonic Tactics, Unholy Power, Serpent's Swiftness's cast speed and
+#    others) had nothing to change, and warlock demons never took their owner's stats (their scaling auras 34947 and
+#    34956-34958 come only from the family list). Level 1 now counts as no level, as stock intends. CoA's 90% area
+#    avoidance passives stay out, because the core already gives the ghoul and summoned demons their own.
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -59,3 +68,11 @@ $fix = @'
     });
 '@
 Edit-Core $fixes $anchor ($anchor + $fix) 'LoadSpellInfoCorrections'
+
+# 3. Family passives with spell level 1 load.
+Edit-Core 'core/src/server/game/DataStores/DBCStores.cpp' "                if (spellEntry->SpellLevel)`n" `
+    ("                // Wildcard (patch 19): CoA gives every family passive level 1. CoA's 90% area avoidance passives`n" +
+     "                // (80252 undead, 80199 demon) are left out: the core already gives the ghoul and the summoned demons`n" +
+     "                // their own (62137, 32233), and the two multiply to 99%.`n" +
+     "                if (spellEntry->SpellLevel > 1 || spellEntry->Id == 80252 || spellEntry->Id == 80199)`n") `
+    'the spell level check on family passives in LoadDBCStores'
