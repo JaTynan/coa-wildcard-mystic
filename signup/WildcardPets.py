@@ -28,6 +28,10 @@ CATEGORIES = {270: "Beast", 36: "Demon", 37: "Undead", 862: "Elemental", 1006: "
 CATEGORY_ORDER = ["Beast", "Undead", "Demon", "Elemental", "Dragonkin", "Mechanical"]
 OPEN_WORLD = (0, 1, 530, 571)  # Eastern Kingdoms, Kalimdor, Outland, Northrend
 TYPE_FLAG_TAMEABLE, TYPE_FLAG_EXOTIC = 0x1, 0x10000
+# The hunter pet talent tree a family's pets get (CreatureFamily.dbc field 8; -1 = none). The server's creaturefamily_dbc
+# table overrides the DBC (sql/enchants/206 gives every tamed family a tree, client-patch/pet_families.py), so the page
+# reads that table too.
+TREES = {0: "Ferocity", 1: "Tenacity", 2: "Cunning"}
 SPELL_ATTR0_PASSIVE, SPELL_ATTR0_HIDDEN = 0x40, 0x80
 GRID = 533.3333333
 
@@ -187,7 +191,8 @@ def _build(server):
     for row in families_rows:
         category = CATEGORIES.get(row[6])
         if category and row[5]:
-            families[row[0]] = {"id": row[0], "name": family_text(row[10]), "category": category, "skill": row[5]}
+            families[row[0]] = {"id": row[0], "name": family_text(row[10]), "category": category, "skill": row[5],
+                                "tree": TREES.get(struct.unpack("<i", struct.pack("<I", row[8]))[0], "")}
     by_skill = {}
     for row in abilities_rows:
         by_skill.setdefault(row[1], []).append(row[2])
@@ -220,6 +225,27 @@ def _build(server):
         f"SELECT MIN(c2.guid) AS g, COUNT(*) AS n FROM `{database}`.creature c2 JOIN `{database}`.creature_template t "
         f"ON t.entry = c2.id WHERE t.family <> 0 AND (t.type_flags & {TYPE_FLAG_TAMEABLE}) <> 0 "
         f"GROUP BY c2.id, c2.map) m ON m.g = c.guid"))
+
+    # Talent trees the server's creaturefamily_dbc table sets over the DBC (our file 206). A failure keeps the DBC's.
+    try:
+        for row in _query(server, f"SELECT ID, PetTalentType FROM `{database}`.creaturefamily_dbc"):
+            if len(row) >= 2 and int(row[0]) in families:
+                families[int(row[0])]["tree"] = TREES.get(int(row[1]), "")
+    except (RuntimeError, ValueError):
+        pass
+    # Before the server has applied file 206 (patch night restarts this service first), take the tree from the same
+    # rule that writes it, client-patch/pet_families.py beside this folder.
+    try:
+        import sys
+        rules = str(Path(__file__).resolve().parent.parent / "client-patch")
+        if rules not in sys.path:
+            sys.path.insert(0, rules)
+        import pet_families
+        for family in families.values():
+            if not family["tree"] and family["category"] != "Beast":
+                family["tree"] = TREES.get(pet_families.tree_for(family["name"]), "")
+    except ImportError:
+        pass
 
     where = {}
     for entry, map_id, x, y, count in (row[:5] for row in spawns if len(row) >= 5):
