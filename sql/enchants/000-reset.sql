@@ -61,5 +61,6 @@ CREATE TABLE IF NOT EXISTS `wcme_spellaffect_dbc` (`ID` INT UNSIGNED NOT NULL, `
     `AffectedSpellID` INT UNSIGNED NOT NULL, PRIMARY KEY (`ID`));
 DELETE FROM `wcme_spellaffect_dbc`;
 -- World objects we place (file 201: Mystic altars), listed in wcme_owned as gameobject; deleting the file removes them.
-DELETE `g` FROM `gameobject` `g` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'gameobject' AND `o`.`id` = `g`.`guid`;
+DELETE `g` FROM `gameobject` `g` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'gameobject' AND `o`.`id` = `g`.`guid`
+    WHERE `g`.`Comment` LIKE 'WCME:%';
 DELETE FROM `wcme_owned`;
