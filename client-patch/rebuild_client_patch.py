@@ -9,8 +9,9 @@ racials_off_gcd.py with every option the current client patch uses:
                                  added; racials_off_gcd.py rebuilds the rest of it from that, the same every time)
   --icons                        the icons already in the current patch-ZZW.MPQ (ours: rend_icons.py, regen_icons.py)
   SpellIcon.dbc, --charges,      the client's own copies: the newest copy in any archive other than patch-ZZW.MPQ
-  --visuals, --cards
-  (MysticEnchant.dbc, Item.dbc, SpellCharges.dbc, SpellChargesCategory.dbc, SpellVisual.dbc, SpellVisualKit.dbc)
+  --visuals, --cards, --families
+  (MysticEnchant.dbc, Item.dbc, SpellCharges.dbc, SpellChargesCategory.dbc, SpellVisual.dbc, SpellVisualKit.dbc,
+   CreatureFamily.dbc)
 
 Then it checks the result reads back: every file the old patch had is still there, Spell.dbc has at least as many
 spells, and every card in custom_cards.py is in MysticEnchant.dbc. Exit code 0 and one line on success; anything
@@ -36,7 +37,7 @@ import custom_cards  # noqa: E402
 
 PATCH = 'patch-ZZW.MPQ'
 CLIENT_TABLES = ['SpellIcon', 'SpellCharges', 'SpellChargesCategory', 'SpellVisual', 'SpellVisualKit', 'MysticEnchant',
-                 'Item']
+                 'Item', 'CreatureFamily']
 
 
 def client_copy(archives, name):
@@ -99,7 +100,8 @@ def main():
                    '--icons', str(work / 'icons'),
                    '--charges', str(work / 'base-SpellCharges.dbc'), str(work / 'base-SpellChargesCategory.dbc'),
                    '--visuals', str(work / 'base-SpellVisual.dbc'), str(work / 'base-SpellVisualKit.dbc'),
-                   '--cards', str(work / 'base-MysticEnchant.dbc'), str(work / 'base-Item.dbc')]
+                   '--cards', str(work / 'base-MysticEnchant.dbc'), str(work / 'base-Item.dbc'),
+                   '--families', str(work / 'base-CreatureFamily.dbc')]
         # The builder imports its neighbours (dbc, mpqwrite, custom_spells ...) from its own folder; the scratch folder
         # it runs in holds only the DBC files this script wrote.
         run = subprocess.run(command, cwd=work, capture_output=True, text=True, timeout=30 * 60)
