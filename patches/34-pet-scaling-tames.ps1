@@ -13,8 +13,10 @@
 #    Strength or caster Hero gave the pet almost nothing. For a Hero it now reads the higher of melee and ranged.
 # 4. (3 Dec, James: "Enslaved, if temporary should get the pet bonuses"; niche, kept simple.) A creature a player charms
 #    (Enslave Demon, Dominate Undead and other charm spells; not possession, not vehicles) is not a pet to the core, so
-#    it took no share of its master's stats. While charmed it now carries the same scaling auras, and the scaling
-#    script reads the charmer as the owner; the auras go when the charm ends. With patch 38 the death knight and
+#    it took no share of its master's stats. While charmed it now carries the scaling auras 34902-34904 (armour,
+#    resistances, attack and spell power from the master; the script reads the charmer as the owner) and gets 45% of
+#    the master's stamina as health (a plain creature turns no stamina into health, so it is added directly, once, at
+#    the start of the charm). Only what was added is taken off when the charm ends. With patch 38 the death knight and
 #    warlock talents feed it too. Pet talent trees and family passives stay with real pets. Setting:
 #    Wildcard.PetTalentsAllKinds (the pet-widening switch of patches 22 and 38), read once; parts 1-3 are always on.
 # The tamed creature's own template stats stay ignored (stock: every tame uses the generic pet level stats; letting
@@ -70,6 +72,15 @@ Edit-Core $hunter '            amount = CalculatePct(std::max<int32>(0, owner->G
      "            amount = CalculatePct(std::max<int32>(0, int32(ownerAP)), modifier);") 'the owner attack power in spell_hun_generic_scaling::CalculateSPAmount'
 
 # 4. Charmed creatures.
+$unith = 'core/src/server/game/Entities/Unit/Unit.h'
+Edit-Core $unith "    ~Unit() override;`n" @'
+    ~Unit() override;
+
+    uint8 WcmeCharmAuras = 0;      // Wildcard (patch 34): which of the charm scaling auras we added (bit per aura)
+    float WcmeCharmHealth = 0.0f;  // Wildcard (patch 34): health added for the charm
+
+'@ 'the Unit destructor declaration'
+
 $unit = 'core/src/server/game/Entities/Unit/Unit.cpp'
 Edit-Core $unit "    AddUnitState(UNIT_STATE_CHARMED);`n" @'
     AddUnitState(UNIT_STATE_CHARMED);
@@ -77,17 +88,37 @@ Edit-Core $unit "    AddUnitState(UNIT_STATE_CHARMED);`n" @'
     // Wildcard (patch 34): a creature a player charms takes the pet share of its master's stats while charmed.
     static bool const wcmeCharmScaling = sConfigMgr->GetOption<bool>("Wildcard.PetTalentsAllKinds", true);
     if (wcmeCharmScaling && type == CHARM_TYPE_CHARM && charmer->IsPlayer() && IsCreature() && !IsPet())
-        for (uint32 scaling : {34902u, 34903u, 34904u, 61017u})
-            if (!HasAura(scaling))
-                AddAura(scaling, this);
+    {
+        static uint32 const scaling[] = {34902, 34903, 34904};
+        for (uint8 index = 0; index < 3; ++index)
+            if (!HasAura(scaling[index]) && AddAura(scaling[index], this))
+                WcmeCharmAuras |= uint8(1 << index);
+        WcmeCharmHealth = CalculatePct(std::max(0.0f, charmer->GetStat(STAT_STAMINA)), 45) * 10.0f;
+        if (WcmeCharmHealth > 0.0f)
+        {
+            HandleStatFlatModifier(UNIT_MOD_HEALTH, TOTAL_VALUE, WcmeCharmHealth, true);
+            UpdateMaxHealth();
+        }
+    }
 
 '@ 'the charmed state in Unit::SetCharmedBy'
 
 Edit-Core $unit "    CharmType type;`n    if (HasUnitState(UNIT_STATE_POSSESSED))`n" @'
-    // Wildcard (patch 34): the charm's pet scaling goes with it.
-    if (IsCreature() && !IsPet() && charmer && charmer->IsPlayer())
-        for (uint32 scaling : {34902u, 34903u, 34904u, 61017u})
-            RemoveAurasDueToSpell(scaling);
+    // Wildcard (patch 34): take off only what the charm added.
+    if (WcmeCharmAuras)
+    {
+        static uint32 const scaling[] = {34902, 34903, 34904};
+        for (uint8 index = 0; index < 3; ++index)
+            if (WcmeCharmAuras & (1 << index))
+                RemoveAurasDueToSpell(scaling[index]);
+        WcmeCharmAuras = 0;
+    }
+    if (WcmeCharmHealth > 0.0f)
+    {
+        HandleStatFlatModifier(UNIT_MOD_HEALTH, TOTAL_VALUE, WcmeCharmHealth, false);
+        UpdateMaxHealth();
+        WcmeCharmHealth = 0.0f;
+    }
 
     CharmType type;
     if (HasUnitState(UNIT_STATE_POSSESSED))
