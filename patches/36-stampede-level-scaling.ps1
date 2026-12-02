@@ -1,8 +1,8 @@
 # Stampede's hit scales with level (James, 3 Dec 2026: "Resolve the stampede not scaling with level"; balance review of
 # PR #373). The core scales the base damage of the spells in its table AscensionScalingBaseSpells by the caster's (or
 # the summon's owner's) level, about x0.5 at 40, x1.0 at 60 and x1.6 at 80. CoA's Reborn Stampede hit (1180065) is in
-# the table; the Wildcard one (290065) is not, so it hit for a flat 225 at every level. Its first effect (the damage) now
-# scales the same way, from its own 225 base: about 120 at level 40, 220 at 60, 360 at 80.
+# the table; the Wildcard one (290065) is not, so it hit for 225 to 259 at every level. Its first effect (the damage) now
+# scales the same way, from that base: about 125 at level 40, 240 at 60, 390 at 80 (softer than before below 60).
 # Run by the build from the workspace root. Throws if the anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
