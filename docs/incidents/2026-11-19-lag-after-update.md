@@ -124,7 +124,7 @@ microseconds.
 | Suspect | For | Against | Test |
 |---|---|---|---|
 | Bots awake near the player (the main load) | 4 ms with bots asleep, 37 to 44 ms awake, same build | not a cause by itself: 1,250 bots ran at 33 ms before 19 Nov | bring the features still off back in halves (below) and watch the average |
-| Bot economy (freezes) | 5.3% on 2 Dec against 3.9% the day before | one night, 1 to 3 players, within noise; average unchanged | a second night with it on; above 5% again, one night off |
+| Bot economy (freezes) | 5.3% on 2 Dec against 3.9% the day before | one night, 1 to 3 players, within noise; average unchanged | none: switched off for good on 4 Dec (#405) |
 | Build 82/83 code | it was the obvious change | no step in the table; code adds nothing per tick | none needed; `Racials.Ambush = 0` would test Elune's Veil if new evidence points there |
 
 Ruled out: build 82 and 83 as the cause of the higher average or of the freezes.
@@ -133,7 +133,9 @@ Ruled out: build 82 and 83 as the cause of the higher average or of the freezes.
 
 - From now on every evening is read only over minutes with bots awake (average tick above about 10 ms), and the
   number of players is shown next to it.
-- Economy stays on one more night (second reading). If freezes stay at 5% or below, bring back the first half of
-  what is still off: the CoA World systems and CoA Live (both cleared of the freezes in E3 and E5). Prediction:
+- Changed the same morning: James turned the bot economy off for good ("I prefer having no economy to constant
+  gameplay interruptions from lag", #405), because the freezes with it on were noticeable in play. So the economy
+  is not tested again; the next evening with it off is the new baseline. Then bring back the first half of what is
+  still off: the CoA World systems and CoA Live (both cleared of the freezes in E3 and E5). Prediction:
   freezes stay at or below 5% and the average stays at or below about 45 ms. Above that, that half holds the cause
   and is split. Then the second half: souls, AI chat and the 12,000 stock.
