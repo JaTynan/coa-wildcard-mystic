@@ -69,9 +69,6 @@ DELETE `c` FROM `creaturefamily_dbc` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'c
 -- World objects we place (file 201: Mystic altars), listed in wcme_owned as gameobject; deleting the file removes them.
 DELETE `g` FROM `gameobject` `g` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'gameobject' AND `o`.`id` = `g`.`guid`
     WHERE `g`.`Comment` LIKE 'WCME:%';
--- Spell groups and their stack rules (file 218: all-damage talents that do not stack), and custom spell attributes
--- (file 218: Colossus Smash ignores armor), listed in wcme_owned as spell_group and spell_custom_attr.
-DELETE `g` FROM `spell_group` `g` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_group' AND `o`.`id` = `g`.`id`;
-DELETE `r` FROM `spell_group_stack_rules` `r` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_group' AND `o`.`id` = `r`.`group_id`;
+-- Custom spell attributes (file 218: Colossus Smash ignores armor), listed in wcme_owned as spell_custom_attr.
 DELETE `c` FROM `spell_custom_attr` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_custom_attr' AND `o`.`id` = `c`.`spell_id`;
 DELETE FROM `wcme_owned`;

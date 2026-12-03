@@ -8,14 +8,22 @@
 -- 2. Black Arrow (3674, 3675, 63668-63672): each tick gains 10% of spell power and 10% of ranged attack power, as the
 --    tooltip's per-tick formula says (the core gave 2% of ranged attack power per tick and no spell power).
 --    Replaces the core's rows for those ranks.
--- 3. Missile Barrage (44404 and its ranks): any Arcane direct damage spell or ability can grant the buff, at the talent
---    rank's own chance; Fire and Frost stay on the companions of file 142, so Fireball and Frostbolt no longer roll
---    twice. Replaces the core's proc row -44404. The core's script on it keeps its Arcane Thunder check; patch 55
---    removes its "Arcane Blast always, everything else half" rule (needs the build; until then other Arcane spells
---    proc at half the chance).
--- 4. Beacon of Light: any direct heal its caster casts on someone in range copies to the Beacon, not only Holy Light,
---    Flash of Light, Holy Shock and Lay on Hands. Replaces the core's proc row 53651 (its family filter is dropped;
---    the rest is the core's own row).
+-- 3. Missile Barrage (44404 and its ranks): one roll per cast, as the tooltip means. Any Arcane direct damage spell or
+--    ability that hits can grant the buff, at the talent rank's own chance; Fire and Frost stay on file 142's
+--    companions (854480-854482), so Fireball and Frostbolt never roll twice. The talent's row and the companions' rows
+--    now fire on the cast instead of on each target hit (Arcane Explosion on five enemies rolled about 92% of the time
+--    at rank 3; now 40%). Replaces the core's proc row -44404 and file 142's rows for the three companions. Patch 55
+--    (needs the build) adds the "direct damage that hits an enemy" check for all of them, removes the core script's
+--    "Arcane Blast always, everything else half" rule, and makes a spell that is Arcane and Fire or Frost (Spellfrost
+--    Bolt) roll only on the Arcane row. Until the build: one roll per cast already, but at the stock script's half
+--    chance for spells other than Arcane Blast, any Arcane spell cast at an enemy counts (Polymorph and Slow too) and
+--    a two-school spell rolls on both rows.
+-- 4. Beacon of Light: any direct magic heal its caster casts on someone in range copies to the Beacon, not only Holy
+--    Light, Flash of Light, Holy Shock and Lay on Hands; heals from items (potions, healthstones) never copy. The copy
+--    is 25% of the heal, as Beacon of Light's tooltip (53563) says; the Light's Beacon helper (53651) carried 40%.
+--    James 2026-12-03: Beacon copies 25% as the tooltip says. Replaces the core's proc row 53651 (family filter
+--    dropped, proc on heals taken from a magic spell only, item casts excluded) and owns a server copy of 53651 with
+--    the 25%.
 -- 5. Hammer of the Righteous (53595): 4 times main-hand damage per second, as the tooltip says (the data gave 3; the
 --    CoA copy 1153595 already gives 4).
 -- 6. Halo: its "healing taken from the caster" aura is made a healing aura (the data used a damage-from-caster
@@ -27,28 +35,29 @@
 --    (760193). The caster's proc aura (760188) had no proc settings, so it never fired; the action table now fires
 --    it when the target carries your Gloomblade (760187). The extra damage gains 7.79% of attack power and of spell
 --    power, from the tooltip.
--- 8. Enhanced Weapon Mastery, Unending Fury, Answered Prayers, Blessed Weapons, Blood Gorged and Blood Presence: their
---    all-damage increases do not stack; only the highest counts (one spell group, the core's "same effect" rule, as
---    the core did for the critical damage talents). Their other effects are untouched.
--- 9. Unending Fury rank 3: while Bloodrage's rage-over-time buff is on you, Fear durations on you are 30% shorter (the
+-- 8. Unending Fury rank 3: while Bloodrage's rage-over-time buff is on you, Fear durations on you are 30% shorter (the
 --    unused helper 954114, granted through the aura link table while the buff lasts).
--- 10. Dark Apotheosis: the form's helper (275587) no longer cuts all armor from gear; its shield-armor effect is
+-- 9. Dark Apotheosis: the form's helper (275587) no longer cuts all armor from gear; its shield-armor effect is
 --    removed (shields cannot be worn in the form). Its block removal and the form's threat are untouched.
--- 11. Colossus Smash (86361, 93924-93928): the armor bypass debuff now helps all of the caster's attacks, auto attacks
+-- 10. Colossus Smash (86361, 93924-93928): the armor bypass debuff now helps all of the caster's attacks, auto attacks
 --    included (it named Colossus Smash only), and the smash itself ignores armor (custom attribute).
 --
 -- Already fixed, nothing added here: Chaos Bolt and Soul Fire (the core's rev_20261023_96 gives 0.69 spell power plus
 -- 0.4485 and 0.45 attack power, as their tooltips say).
 --
+-- Left as it is on purpose: the all-damage talents (Enhanced Weapon Mastery, Unending Fury, Answered Prayers, Blessed
+-- Weapons, Blood Gorged, Blood Presence) keep adding up. James 2026-12-03: all-damage talents stack by design.
+--
 -- Rows the reset cannot put back (sql/enchants/000-reset.sql removes ours, not the core's originals): Black Arrow's
--- bonus rows for 3674 and 63668-63672, the proc rows -44404 and 53651. To undo, delete this file and write the core's
+-- bonus rows for 3674 and 63668-63672, the proc rows -44404 and 53651. The full core rows are in
+-- enchants/core-proc-row-replacements.csv. To undo, delete this file and write the core's
 -- rows back in a new file. Data only for this file: no build. Safe to run again: 000-reset removes everything here
 -- first. Not tested in game: unverified until a player report or an automated test.
 
 -- Rebuilt spells (R8): the server's own copy of each spell with one value changed (strings left empty keep the
 -- client data's strings).
 CREATE TEMPORARY TABLE `wcme_new_spell` (`id` INT NOT NULL PRIMARY KEY);
-INSERT INTO `wcme_new_spell` VALUES (53595), (954879), (954875), (955004), (955005), (955006), (955007), (955008),
+INSERT INTO `wcme_new_spell` VALUES (53595), (53651), (954879), (954875), (955004), (955005), (955006), (955007), (955008),
 (955013), (955014), (955015), (955016), (275587), (86361), (93924), (93925), (93926), (93927), (93928);
 DELETE FROM `wcme_new_spell` WHERE `id` IN (SELECT `ID` FROM `spell_dbc`);
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) SELECT 'spell_dbc', `id` FROM `wcme_new_spell`;
@@ -56,6 +65,7 @@ DROP TEMPORARY TABLE `wcme_new_spell`;
 -- 53595: effect 3 base 3 (4 times weapon damage per second). 954879: effect 1 spell list = Halo's heals.
 -- 954875, 955004-955008, 955013-955016: effect 2 aura 283 (healing taken from the caster) instead of 271.
 -- 275587: effect 2 (base armor -101%, meant for shields) removed. 86361, 93924-93928: effect 2's spell list cleared.
+-- 53651 (below, after this statement): effect 1 base 24, a 25% copy (was 39, 40%).
 INSERT IGNORE INTO `spell_dbc` VALUES
 (53595, 0, 0, 0, 327680, 512, 1073741824, 0, 262144, 0, 256, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 6000, 0, 0, 0, 0, 0, 101, 0, 60, 40, 40, 0, 0, 0, 0, 0, 0, 2, 35.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 41105, 0, 2, 0, 0, 1, 1, 1, 0.0, 0.0, 0.0, 0, 119, 3, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11927, 0, 3023, 0, 0, 'Hammer of the Righteous', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 6, 133, 1500, 0, 10, 0, 262144, 0, 0, 2, 2, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
 (954879, 0, 0, 0, 256, 268435456, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 0, 327, 0, 0, 0, 0, 0, 13, 0.0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 1, 1, 1, 0.0, 0.0, 0.0, 19, -1, -1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 108, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 33554432, 0, 0, 0, 0, 0, 0, 0, 0, 5687, 0, 0, 'Halo stacks', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 15, 133, 1500, 0, 6, 0, 0, 0, 0, 1, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
@@ -77,15 +87,27 @@ INSERT IGNORE INTO `spell_dbc` VALUES
 (93927, 3, 0, 0, 327696, 134218240, 4096, 1152, 0, 0, 33554432, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 30000, 30000, 0, 0, 0, 0, 0, 0, 78, 70, 70, 32, 1, 150, 0, 0, 0, 2, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 31, 6, 121, 1, 1, 1, 0.0, 0.0, 0.0, 149, 29, -1, 0, 0, 0, 6, 6, 6, 0, 0, 0, 0, 0, 0, 0, 338, 0, 0, 0, 0, 0.0, 0.0, 0.0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20207, 0, 6067, 0, 0, 'Colossus Smash', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 133, 1500, 0, 4, 0, 0, 8388608, 0, 2, 2, 0, 1.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
 (93928, 3, 0, 0, 327696, 134218240, 4096, 1152, 0, 0, 33554432, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 30000, 30000, 0, 0, 0, 0, 0, 0, 0, 80, 80, 32, 1, 150, 0, 0, 0, 2, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 31, 6, 121, 1, 1, 1, 0.0, 0.0, 0.0, 149, 29, -1, 0, 0, 0, 6, 6, 6, 0, 0, 0, 0, 0, 0, 0, 338, 0, 0, 0, 0, 0.0, 0.0, 0.0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20207, 0, 6067, 0, 0, 'Colossus Smash', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 133, 1500, 0, 4, 0, 0, 8388608, 0, 2, 2, 0, 1.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
 
+-- Light's Beacon (53651) with the 25% copy; everything else is the client data's.
+INSERT IGNORE INTO `spell_dbc` VALUES
+(53651, 0, 0, 0, 2282029440, 1024, 1073741828, 67108992, 557056, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 35360, 100, 0, 0, 60, 60, 21, 0, 0, 0, 0, 0, 14, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 128, 0, 0, 1, 0, 0, 0.0, 0.0, 0.0, 24, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 48, 0, 0, 4, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 3223355392, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3032, 0, 0, 'Light''s Beacon', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0.0, 1.0, 0.0, 0, 0);
+
 -- Proc rows.
-INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', -44404), ('spell_proc', 53651), ('spell_proc', 760188);
-DELETE FROM `spell_proc` WHERE `SpellId` IN (-44404, 53651, 760188);
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', -44404), ('spell_proc', 53651), ('spell_proc', 760188),
+('spell_proc', 854480), ('spell_proc', 854481), ('spell_proc', 854482);
+DELETE FROM `spell_proc` WHERE `SpellId` IN (-44404, 53651, 760188, 854480, 854481, 854482);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
--- Missile Barrage: Arcane school, any spell family; damage done by spells and abilities; on hit; chance 0 = each rank's
--- own chance from the spell data. Triggered spells (Arcane Missiles' bolts) cannot proc it.
-(-44404, 64, 0, 0, 0, 0, 69904, 1, 2, 0, 0, 0, 0, 0, 0, 0),
--- Light's Beacon: the core's row without its family filter (any heal, triggered heals such as Holy Shock's included).
-(53651, 0, 0, 0, 0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 0, 0),
+-- Missile Barrage: Arcane school, any spell family; spells and abilities cast at an enemy; on the cast (one roll per
+-- cast); chance 0 = each rank's own chance from the spell data. Triggered spells (Arcane Missiles' bolts) have no cast
+-- event, so they cannot proc it. Patch 55's check keeps direct damage spells that hit an enemy.
+(-44404, 64, 0, 0, 0, 0, 69904, 1, 1, 0, 0, 0, 0, 0, 0, 0),
+-- Light's Beacon: the core's row without its family filter; heals taken from a magic-class spell (32768), triggered
+-- heals such as Holy Shock's included (2), heals cast from an item never (256).
+(53651, 0, 0, 0, 0, 0, 32768, 2, 0, 0, 258, 0, 0, 0, 0, 0),
+-- Missile Barrage's Fire and Frost companions (file 142's rows, which fired on each target hit): on the cast instead,
+-- the rest unchanged; the action table still picks Fire or Frost and rolls 7 / 14 / 20%.
+(854480, 0, 0, 0, 0, 0, 69904, 1, 1, 0, 0, 0, 0, 100, 0, 0),
+(854481, 0, 0, 0, 0, 0, 69904, 1, 1, 0, 0, 0, 0, 100, 0, 0),
+(854482, 0, 0, 0, 0, 0, 69904, 1, 1, 0, 0, 0, 0, 100, 0, 0),
 -- Gloomblade's caster aura: melee abilities done, on hit, with damage; the action rule below checks the target.
 (760188, 0, 0, 0, 0, 0, 16, 1, 2, 0, 0, 0, 0, 100, 0, 0);
 
@@ -120,16 +142,6 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('aura_link', 56930);
 DELETE FROM `coa_mystic_enchant_aura_link` WHERE `enchant_spell` = 56930;
 INSERT INTO `coa_mystic_enchant_aura_link` (`enchant_spell`, `aura`, `grant_spell`, `comment`) VALUES
 (56930, '29131 1129131 1569254', 954114, 'WCME: Unending Fury rank 3: shorter Fears while Bloodrage lasts');
-
--- The all-damage talents that do not stack: one group, only the strongest all-damage increase counts.
-INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_group', 9029082);
-DELETE FROM `spell_group` WHERE `id` = 9029082;
-INSERT INTO `spell_group` (`id`, `spell_id`) VALUES
--- First ranks only: the core adds the later ranks of each chain itself (and refuses a later rank listed here).
-(9029082, 29082), (9029082, 56927), (9029082, 18160), (9029082, 20196), (9029082, 50096), (9029082, 48266);
-DELETE FROM `spell_group_stack_rules` WHERE `group_id` = 9029082;
-INSERT INTO `spell_group_stack_rules` (`group_id`, `stack_rule`, `description`) VALUES
-(9029082, 3, 'WCME: all-damage talents (Enhanced Weapon Mastery, Unending Fury and the rest): only the highest counts');
 
 -- Colossus Smash ignores armor on its own hit.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_custom_attr', 86361), ('spell_custom_attr', 93924),

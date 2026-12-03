@@ -1,14 +1,20 @@
-spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status
-55441,Glyph of Mana Tide,0x55550,0,0x5400,0,100,reviewed: chance same; narrows to Mana Tide Totem; no doubling
-1180480,Soul Erosion,0x55550,0,0x40000,100,8,"fixed: ours removed, core row restored"
-1181360,Stormbound Instinct,0x15550,0,0x10038,100,100,chance same; core rule still sees its casts
-1181400,Blazing Flame,0x15550,0,0x15510,100,100,"reviewed: chance same, no doubling (buff does not stack)"
-1544910,Wraithweaver: Shadow Orbs,0x55550,0,0x50000,100,20,fixed: core row restored; our Mind Blast part moved to a hook
-1570700,Shadow Visions,0x55550,0,0x50000,0,100,reviewed: chance same; our fragment-building removed
-276302,Relentless Reflexes,87376 (finish phase),100,87312 (cast phase),0,100,"fixed: ours removed, core row restored"
-282040,Blind Rage,340 (hit: miss),100,340 (hit: miss/dodge/parry),0,100,fixed: core row restored (result unchanged)
-285100,Hellish Pursuit,332116,100,262144,0,100,fixed: core row restored (result unchanged)
-979137,Starburst Barrage,0x10000,100,87312,0,100,fixed: core row restored; Starsurge fill-in added
-1587050,Rush of Blood,0x15510,100,87312,0,100,"fixed: ours removed (double energy), core row restored"
--44404,Missile Barrage,0x0,0,0x11110,0,14,"replaced 3 Dec (file 218): core row named Fireball, Frostbolt, Arcane Blast, Arcane Barrage, Frostfire Bolt; ours any Arcane direct damage at the rank's chance"
-53651,Light's Beacon,0x0,0,0x0,0,100,"replaced 3 Dec (file 218): core row limited to Holy Light, Flash of Light, Holy Shock, Lay on Hands; ours any heal"
+spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_row
+55441,Glyph of Mana Tide,0x55550,0,0x5400,0,100,reviewed: chance same; narrows to Mana Tide Totem; no doubling,
+1180480,Soul Erosion,0x55550,0,0x40000,100,8,"fixed: ours removed, core row restored",
+1181360,Stormbound Instinct,0x15550,0,0x10038,100,100,chance same; core rule still sees its casts,
+1181400,Blazing Flame,0x15550,0,0x15510,100,100,"reviewed: chance same, no doubling (buff does not stack)",
+1544910,Wraithweaver: Shadow Orbs,0x55550,0,0x50000,100,20,fixed: core row restored; our Mind Blast part moved to a hook,
+1570700,Shadow Visions,0x55550,0,0x50000,0,100,reviewed: chance same; our fragment-building removed,
+276302,Relentless Reflexes,87376 (finish phase),100,87312 (cast phase),0,100,"fixed: ours removed, core row restored",
+282040,Blind Rage,340 (hit: miss),100,340 (hit: miss/dodge/parry),0,100,fixed: core row restored (result unchanged),
+285100,Hellish Pursuit,332116,100,262144,0,100,fixed: core row restored (result unchanged),
+979137,Starburst Barrage,0x10000,100,87312,0,100,fixed: core row restored; Starsurge fill-in added,
+1587050,Rush of Blood,0x15510,100,87312,0,100,"fixed: ours removed (double energy), core row restored",
+-44404,Missile Barrage,0x0,0,0x11110 (cast phase),0,14,"replaced 3 Dec (file 218): core row named Fireball, Frostbolt, Arcane Blast, Arcane Barrage, Frostfire Bolt; ours any Arcane direct damage that hits, one roll per cast, at the rank's chance (patch 55 check)","spell_proc (-44404,0,3,536870945,36864,0,0,1,2,0,0,0,0,0,0,0)"
+53651,Light's Beacon,0x0,0,0x8000,0,100,"replaced 3 Dec (file 218): core row limited to Holy Light, Flash of Light, Holy Shock, Lay on Hands; ours any heal taken from a magic spell, item casts excluded (attributes 0x102)","spell_proc (53651,0,10,3221258240,65536,0,0,2,0,0,2,0,0,0,0,0)"
+3674,Black Arrow rank 1 (spell_bonus_data),,,,,,replaced 3 Dec (file 218): core gave 2% of ranged attack power per tick; ours 10% of spell power and 10% of ranged attack power per tick,"spell_bonus_data (3674,0,0,0,0.02)"
+63668,Black Arrow rank 3 (spell_bonus_data),,,,,,replaced 3 Dec (file 218): core gave 2% of ranged attack power per tick; ours 10% of spell power and 10% of ranged attack power per tick,"spell_bonus_data (63668,0,0,0,0.02)"
+63669,Black Arrow rank 4 (spell_bonus_data),,,,,,replaced 3 Dec (file 218): core gave 2% of ranged attack power per tick; ours 10% of spell power and 10% of ranged attack power per tick,"spell_bonus_data (63669,0,0,0,0.02)"
+63670,Black Arrow rank 5 (spell_bonus_data),,,,,,replaced 3 Dec (file 218): core gave 2% of ranged attack power per tick; ours 10% of spell power and 10% of ranged attack power per tick,"spell_bonus_data (63670,0,0,0,0.02)"
+63671,Black Arrow rank 6 (spell_bonus_data),,,,,,replaced 3 Dec (file 218): core gave 2% of ranged attack power per tick; ours 10% of spell power and 10% of ranged attack power per tick,"spell_bonus_data (63671,0,0,0,0.02)"
+63672,Black Arrow rank 7 (spell_bonus_data),,,,,,replaced 3 Dec (file 218): core gave 2% of ranged attack power per tick; ours 10% of spell power and 10% of ranged attack power per tick,"spell_bonus_data (63672,0,0,0,0.02)"

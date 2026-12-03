@@ -2863,7 +2863,7 @@ Set-Content $file $text -NoNewline
 # 2026: fix every clause the tooltip promises. The data half and the list of every fix is in
 # sql/enchants/218-wave1-c-ability-data.sql; the script bindings for this section are in
 # sql/enchants/219-wave1-c-ability-scripts.sql. Each edit below says which tooltip clause it adds.
-Write-Host "Patch: fix wave 1 C (Chain Heal party jumps, Execute, Sinister Strike, Hemorrhage, Aimed Shot, Missile Barrage, Ironfur, Cat Form)"
+Write-Host "Patch: fix wave 1 C (Chain Heal party jumps, Execute, Sinister Strike, Hemorrhage, Aimed Shot, Missile Barrage once per cast, Ironfur, Cat Form)"
 & {
 function Edit-Core($file, $anchor, $replacement, $what) {
     $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
@@ -2964,9 +2964,71 @@ Edit-Core $file $anchor ($anchor + @'
 
 '@) 'the script weapon multiplier in Spell::EffectWeaponDmg'
 
-# Missile Barrage: any Arcane direct damage spell or ability may grant the buff, at the talent rank's own chance (the
-# proc row in sql/enchants/218 picks the Arcane school). The stock rule gave Arcane Blast a full roll and everything
-# else half; the Arcane Thunder check above it stays. Arcane Missiles never procs it.
+# Missile Barrage: one roll per cast, as the tooltip means. The proc rows in sql/enchants/218 (the talent's -44404 and
+# file 142's Fire and Frost companions 854480-854482) fire on the cast, not on each target hit, so Arcane Explosion on
+# five enemies rolls once. The shared check below keeps "direct damage that hits": the spell must have a direct damage
+# effect and at least one enemy target must be hit (the core works out hits before the cast event). A spell that is
+# Arcane and Fire or Frost (Spellfrost Bolt) rolls only on the Arcane row: the companion skips anything with Arcane in
+# its school. The talent rolls the rank's own chance (the stock "Arcane Blast always, everything else half" rule is
+# removed; the Arcane Thunder check above it stays). Arcane Missiles never procs it.
+$file = 'core/src/server/scripts/Spells/spell_mage.cpp'
+$anchor = "// -44404 - Missile Barrage`nclass spell_mage_missile_barrage : public AuraScript`n"
+Edit-Core $file $anchor (@'
+// Wildcard (patch 55, fix wave 1 C): Missile Barrage's per-cast check, for the talent and its Fire and Frost companions.
+// True on the cast event of a spell with a direct damage effect that hits at least one target other than the caster;
+// never for Arcane Missiles.
+static bool WcmeMissileBarrageCastHits(ProcEventInfo& eventInfo)
+{
+    SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+    Spell const* spell = eventInfo.GetProcSpell();
+    if (!spellInfo || !spell || !(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST))
+        return false;
+    if (spellInfo->SpellFamilyName == SPELLFAMILY_MAGE && (spellInfo->SpellFamilyFlags[0] & 0x800))
+        return false;
+    bool direct = false;
+    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+    {
+        switch (effect.Effect)
+        {
+            case SPELL_EFFECT_SCHOOL_DAMAGE:
+            case SPELL_EFFECT_WEAPON_DAMAGE:
+            case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+            case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+            case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+                direct = true;
+                break;
+            default:
+                break;
+        }
+    }
+    if (!direct)
+        return false;
+    Unit const* actor = eventInfo.GetActor();
+    for (TargetInfo const& target : *spell->GetUniqueTargetInfo())
+        if (target.missCondition == SPELL_MISS_NONE && (!actor || target.targetGUID != actor->GetGUID()))
+            return true;
+    return false;
+}
+
+// Wildcard (patch 55, fix wave 1 C): Missile Barrage's Fire and Frost companions (854480-854482, file 142), bound in
+// sql/enchants/219 next to the action-table script. Once per cast; spells with Arcane in their school roll on the
+// talent's own row instead, so a two-school spell never rolls twice.
+class spell_wcme_missile_barrage_companion : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_missile_barrage_companion);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return !(eventInfo.GetSchoolMask() & SPELL_SCHOOL_MASK_ARCANE) && WcmeMissileBarrageCastHits(eventInfo);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_missile_barrage_companion::CheckProc);
+    }
+};
+
+'@ + $anchor) 'the Missile Barrage script heading in spell_mage.cpp'
 $anchor = @'
         // Arcane Blast - full proc chance (100%)
         // Arcane Blast spell family flags: 0x20000000
@@ -2977,11 +3039,13 @@ $anchor = @'
         return roll_chance_i(50);
 
 '@
-Edit-Core 'core/src/server/scripts/Spells/spell_mage.cpp' $anchor @'
-        // Wildcard (patch 55): every Arcane direct damage spell rolls the talent's own chance; never Arcane Missiles.
-        return !(spellInfo->SpellFamilyName == SPELLFAMILY_MAGE && (spellInfo->SpellFamilyFlags[0] & 0x800));
+Edit-Core $file $anchor @'
+        // Wildcard (patch 55): one roll per cast of a direct damage spell that hits, at the talent's own chance.
+        return WcmeMissileBarrageCastHits(eventInfo);
 
 '@ 'the Arcane Blast rule in spell_mage_missile_barrage'
+$anchor = "    RegisterSpellScript(spell_mage_missile_barrage);`n"
+Edit-Core $file $anchor ($anchor + "    RegisterSpellScript(spell_wcme_missile_barrage_companion); // Wildcard (patch 55, fix wave 1 C)`n") 'the Missile Barrage registration in AddSC_mage_spell_scripts'
 
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 $register = "    new world_pvp_kill_xp();`n"
