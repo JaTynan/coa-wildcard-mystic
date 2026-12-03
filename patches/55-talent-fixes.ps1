@@ -2858,3 +2858,247 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterCreatureAI(npc_wcme_spider_bomb_factory);`n    RegisterCreatureAI(npc_wcme_spider_bomb);`n    RegisterSpellScript(spell_wcme_spider_bomb_factory_bombs);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 1, group C (3 Dec 2026): class abilities and talents the website's example builds use. James, 3 Dec
+# 2026: fix every clause the tooltip promises. The data half and the list of every fix is in
+# sql/enchants/218-wave1-c-ability-data.sql; the script bindings for this section are in
+# sql/enchants/219-wave1-c-ability-scripts.sql. Each edit below says which tooltip clause it adds.
+Write-Host "Patch: fix wave 1 C (Chain Heal party jumps, Execute, Sinister Strike, Hemorrhage, Aimed Shot, Missile Barrage, Ironfur, Cat Form)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+# Chain Heal: cast on a member of the caster's party or raid, the heal jumps only to other members (the stock target
+# check lets it jump to any friendly player). Only Chain Heal's copies (Shaman family flag 0x100) follow the rule.
+$anchor = "    tempTargets.remove(target);`n"
+Edit-Core 'core/src/server/game/Spells/Spell.cpp' $anchor ($anchor + @'
+    // Wildcard (patch 55, Chain Heal): cast on a party or raid member, the heal jumps only to party or raid members.
+    if (isChainHeal && m_spellInfo->SpellFamilyName == SPELLFAMILY_SHAMAN && (m_spellInfo->SpellFamilyFlags[0] & 0x100))
+        if (Unit* wcmeCaster = m_caster->ToUnit())
+            if (Player* wcmeOwner = wcmeCaster->GetCharmerOrOwnerPlayerOrPlayerItself())
+                if (wcmeOwner->GetGroup())
+                    if (Unit* wcmeFirst = target->ToUnit())
+                        if (wcmeFirst->IsInRaidWith(wcmeCaster))
+                            tempTargets.remove_if([wcmeCaster](WorldObject* object)
+                            {
+                                Unit* unit = object->ToUnit();
+                                return !unit || !unit->IsInRaidWith(wcmeCaster);
+                            });
+
+'@) 'the start of the chain target search in Spell::SearchChainTargets'
+
+# Execute: the tooltip's damage is the base plus 30% of attack power plus spell power (the stock script adds 20% of
+# attack power only). Spell power is the highest of the caster's magic schools, as the client shows $SP. The rage
+# conversion is unchanged.
+$file = 'core/src/server/scripts/Spells/spell_warrior.cpp'
+$anchor = "// -5308 - Execute`n"
+Edit-Core $file $anchor (@'
+// Wildcard (patch 55): the spell power in Execute's tooltip formula, the highest of the magic schools.
+static float WcmeExecuteSpellPower(Unit* caster)
+{
+    int32 best = 0;
+    for (uint8 school = SPELL_SCHOOL_HOLY; school < MAX_SPELL_SCHOOL; ++school)
+        best = std::max(best, caster->SpellBaseDamageBonusDone(SpellSchoolMask(1 << school)));
+    return float(best);
+}
+
+'@ + $anchor) 'the Execute script heading in spell_warrior.cpp'
+$anchor = "rageUsed * spellInfo->Effects[effIndex].DamageMultiplier + caster->GetTotalAttackPowerValue(BASE_ATTACK) * 0.2f);"
+Edit-Core $file $anchor "rageUsed * spellInfo->Effects[effIndex].DamageMultiplier + (caster->GetTotalAttackPowerValue(BASE_ATTACK) + WcmeExecuteSpellPower(caster)) * 0.3f); // Wildcard (patch 55): tooltip formula" 'the Execute damage formula in spell_warr_execute'
+
+# Weapon strikes (Spell::EffectWeaponDmg):
+# - Sinister Strike: 85% of weapon damage with a two-handed weapon (the flat bonus is not cut).
+# - Hemorrhage: 175% of its weapon damage with a dagger (stock: +50%) and 85% with a two-hander.
+# - Aimed Shot ranks 2-9 and Flamebound Shot: the tooltip's 20% of ranged attack power, which weapon shots never got.
+# Only the copies whose tooltip has the clause are listed (read from our client spell data, 3 Dec 2026).
+$file = 'core/src/server/game/Spells/SpellEffects.cpp'
+$anchor = "    bool normalized = false;`n"
+Edit-Core $file $anchor ($anchor + @'
+    // Wildcard (patch 55, fix wave 1 C): tooltip clauses the stock formula lacks.
+    float wcmeWeaponOnlyPct = 100.0f;
+    bool wcmeNoDaggerBonus = false;
+    if (Player* wcmePlayer = m_caster->ToPlayer())
+    {
+        static std::array<uint32, 18> const wcmeSinisterStrike = { 1752, 1757, 1758, 1759, 1760, 8621, 11293, 11294,
+            26861, 26862, 48637, 48638, 365069, 992875, 992876, 1402258, 1411794, 2572050 };
+        static std::array<uint32, 6> const wcmeHemorrhage = { 16511, 16512, 17347, 17348, 26864, 48660 };
+        static std::array<uint32, 19> const wcmeAimedShot = { 20900, 20901, 20902, 20903, 20904, 27065, 49049, 49050,
+            901705, 911705, 904780, 904781, 904782, 904783, 904784, 904785, 904786, 904787, 904788 };
+        auto const wcmeListed = [id = m_spellInfo->Id](auto const& list)
+        {
+            for (uint32 listed : list)
+                if (listed == id)
+                    return true;
+            return false;
+        };
+        Item const* wcmeMainHand = wcmePlayer->GetWeaponForAttack(BASE_ATTACK, true);
+        bool const wcmeTwoHander = wcmeMainHand && wcmeMainHand->GetTemplate()->InventoryType == INVTYPE_2HWEAPON;
+        if (wcmeListed(wcmeSinisterStrike))
+        {
+            if (wcmeTwoHander)
+                wcmeWeaponOnlyPct = 85.0f;
+        }
+        else if (wcmeListed(wcmeHemorrhage))
+        {
+            wcmeNoDaggerBonus = true;
+            Item const* wcmeWeapon = wcmePlayer->GetWeaponForAttack(m_attackType, true);
+            if (wcmeWeapon && wcmeWeapon->GetTemplate()->SubClass == ITEM_SUBCLASS_WEAPON_DAGGER)
+                wcmeWeaponOnlyPct = 175.0f;
+            else if (wcmeTwoHander)
+                wcmeWeaponOnlyPct = 85.0f;
+        }
+        else if (wcmeListed(wcmeAimedShot))
+            spell_bonus += int32(m_caster->GetTotalAttackPowerValue(RANGED_ATTACK) * 0.2f);
+    }
+
+'@) 'the start of the spell modifiers in Spell::EffectWeaponDmg'
+$anchor = "                            if (item->GetTemplate()->SubClass == ITEM_SUBCLASS_WEAPON_DAGGER)`n                                AddPct(totalDamagePercentMod, 50.0f);`n"
+Edit-Core $file $anchor ("                            if (!wcmeNoDaggerBonus && item->GetTemplate()->SubClass == ITEM_SUBCLASS_WEAPON_DAGGER) // Wildcard (patch 55): not Hemorrhage`n                                AddPct(totalDamagePercentMod, 50.0f);`n") 'the dagger bonus of Fan of Knives, Hemorrhage and Ghostly Strike in Spell::EffectWeaponDmg'
+$anchor = "    weaponDamagePercentMod *= m_scriptWeaponDamageMultiplier;`n"
+Edit-Core $file $anchor ($anchor + @'
+    if (wcmeWeaponOnlyPct != 100.0f)
+        ApplyPct(weaponDamage, wcmeWeaponOnlyPct); // Wildcard (patch 55): the weapon part only, before flat bonuses
+
+'@) 'the script weapon multiplier in Spell::EffectWeaponDmg'
+
+# Missile Barrage: any Arcane direct damage spell or ability may grant the buff, at the talent rank's own chance (the
+# proc row in sql/enchants/218 picks the Arcane school). The stock rule gave Arcane Blast a full roll and everything
+# else half; the Arcane Thunder check above it stays. Arcane Missiles never procs it.
+$anchor = @'
+        // Arcane Blast - full proc chance (100%)
+        // Arcane Blast spell family flags: 0x20000000
+        if (spellInfo->SpellFamilyFlags[0] & 0x20000000)
+            return true;
+
+        // Other spells - 50% proc chance
+        return roll_chance_i(50);
+
+'@
+Edit-Core 'core/src/server/scripts/Spells/spell_mage.cpp' $anchor @'
+        // Wildcard (patch 55): every Arcane direct damage spell rolls the talent's own chance; never Arcane Missiles.
+        return !(spellInfo->SpellFamilyName == SPELLFAMILY_MAGE && (spellInfo->SpellFamilyFlags[0] & 0x800));
+
+'@ 'the Arcane Blast rule in spell_mage_missile_barrage'
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: Ironfur (760100, fix wave 1 C). The tooltip: a base 4% damage reduction plus 4% more per active
+// application, each application with its own duration. The core turns the press into one more stack of 760101 with a
+// shared timer and never applies the base 4% (760120). This casts 760120 and one of the three application timers
+// (760102-760104, "ironfur 1-3"; each lasts as long as an application and triggers 760101), and keeps 760101's stacks
+// equal to the timers still running. With all three running, the one closest to ending is renewed.
+namespace WcmeIronfur
+{
+    constexpr uint32 STACKS = 760101;
+    constexpr uint32 BASE = 760120;
+    constexpr uint32 TIMERS[] = { 760102, 760103, 760104 };
+
+    uint8 CountTimers(Unit const* unit, uint32 ignore)
+    {
+        uint8 count = 0;
+        for (uint32 timer : TIMERS)
+            if (timer != ignore && unit->HasAura(timer, unit->GetGUID()))
+                ++count;
+        return count;
+    }
+}
+
+class spell_wcme_ironfur : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_ironfur);
+
+    void HandleLaunch(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        uint32 pick = 0;
+        int32 least = 0x7FFFFFFF;
+        for (uint32 timer : WcmeIronfur::TIMERS)
+        {
+            Aura const* running = caster->GetAura(timer, caster->GetGUID());
+            if (!running)
+            {
+                pick = timer;
+                break;
+            }
+            if (running->GetDuration() < least)
+            {
+                least = running->GetDuration();
+                pick = timer;
+            }
+        }
+        caster->CastSpell(caster, WcmeIronfur::BASE, true);
+        caster->CastSpell(caster, pick, true);
+        if (Aura* stacks = caster->GetAura(WcmeIronfur::STACKS, caster->GetGUID()))
+            if (uint8 const count = WcmeIronfur::CountTimers(caster, 0))
+                stacks->SetStackAmount(count);
+    }
+
+    void PreventTargetTrigger(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunch += SpellEffectFn(spell_wcme_ironfur::HandleLaunch, EFFECT_0, SPELL_EFFECT_ANY);
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_ironfur::PreventTargetTrigger, EFFECT_0, SPELL_EFFECT_ANY);
+    }
+};
+
+class spell_wcme_ironfur_timer : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_ironfur_timer);
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        uint8 const left = WcmeIronfur::CountTimers(target, GetId());
+        if (!left)
+        {
+            target->RemoveAurasDueToSpell(WcmeIronfur::STACKS, target->GetGUID());
+            target->RemoveAurasDueToSpell(WcmeIronfur::BASE, target->GetGUID());
+        }
+        else if (Aura* stacks = target->GetAura(WcmeIronfur::STACKS, target->GetGUID()))
+            stacks->SetStackAmount(left);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_ironfur_timer::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Wildcard: Cat Form (768, fix wave 1 C). The tooltip gives attack power equal to the level plus 25% of Agility. The
+// level part comes from Cat Form's passive (3025); a Wildcard Hero's attack power formula has no Cat Form term, so the
+// 25% of Agility is added here, in Cat Form only and for Heroes only (a Druid's own formula already counts Agility).
+class wcme_cat_form_agility : public PlayerScript
+{
+public:
+    wcme_cat_form_agility() : PlayerScript("wcme_cat_form_agility", { PLAYERHOOK_ON_AFTER_UPDATE_ATTACK_POWER_AND_DAMAGE }) { }
+
+    void OnPlayerAfterUpdateAttackPowerAndDamage(Player* player, float& /*level*/, float& /*base*/, float& attPowerMod,
+        float& /*multiplier*/, bool ranged) override
+    {
+        if (ranged || !player || player->getClass() != CLASS_HERO || player->GetShapeshiftForm() != FORM_CAT)
+            return;
+        attPowerMod += player->GetStat(STAT_AGILITY) * 0.25f;
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_ironfur);`n    RegisterSpellScript(spell_wcme_ironfur_timer);`n    new wcme_cat_form_agility();`n")
+Set-Content $file $text -NoNewline
+}

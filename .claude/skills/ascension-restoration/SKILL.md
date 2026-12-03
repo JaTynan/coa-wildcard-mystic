@@ -280,8 +280,8 @@ The contract:
    - **(b) A core row changed in place (1 file):** `026` (ORs a bit into the core's `spell_proc` row -44445).
    - **(c) Core rows removed, or replaced by a row we own, so deleting the file does not bring the stock row
      back:** `027` (deletes the core's script binding `aura_wildcard_nether_portal`; also owns 1181360), `140`
-     (owns the stock Backdraft row -47258), and the replaced core `spell_proc` rows in `005` (55441), `018`
-     (1570700), `020` (1181400).
+     (owns the stock Backdraft row -47258), the replaced core `spell_proc` rows in `005` (55441), `018`
+     (1570700), `020` (1181400), and `218` (core `spell_proc` -44404 and 53651, Black Arrow's `spell_bonus_data`).
    - **Not on the list:** `013` (its `UPDATE spell_proc` hits row 282881, which `007` inserts and owns).
    To undo one of these, write the reverse statement in a new file. One-off copies of the original tables are
    kept as `wcme_backup_spell_linked_spell` and `wcme_backup_spell_proc`. Prefer inserts you own; where a core row

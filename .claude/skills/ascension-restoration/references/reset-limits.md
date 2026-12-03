@@ -47,6 +47,7 @@ nothing re-inserts the core's, so the spell ends up with no row at all.
 | `005-twin-procs.sql` | `spell_proc` 55441 (Glyph of Mana Tide) | Core row replaced by ours and owned. |
 | `018-enchant-scripts-2.sql` | `spell_proc` 1570700 (Shadow Visions) | Same. |
 | `020-quick-legendaries.sql` | `spell_proc` 1181400 (Blazing Flame) | Same. |
+| `218-wave1-c-ability-data.sql` | `spell_proc` -44404 (Missile Barrage, every rank) and 53651 (Light's Beacon); `spell_bonus_data` 3674, 63668-63672 (Black Arrow) | The core's rows (base `spell_proc.sql` and `updates/db_world/2026_02_18_01.sql`, `2026_02_27_05.sql`; base `spell_bonus_data.sql`) are owned, deleted and replaced by ours. Added 3 Dec 2026 (fix wave 1, group C). |
 
 That 55441, 1181360, 1181400 and 1570700 had a core row is recorded in `enchants/core-proc-row-replacements.csv`
 (columns `core_flags`, `core_chance`; status "reviewed", still ours). They are not in the core's base SQL file at
