@@ -69,4 +69,15 @@ DELETE `c` FROM `creaturefamily_dbc` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'c
 -- World objects we place (file 201: Mystic altars), listed in wcme_owned as gameobject; deleting the file removes them.
 DELETE `g` FROM `gameobject` `g` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'gameobject' AND `o`.`id` = `g`.`guid`
     WHERE `g`.`Comment` LIKE 'WCME:%';
+-- Threat rows we add (file 221), listed in wcme_owned as spell_threat.
+DELETE `t` FROM `spell_threat` `t` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_threat' AND `o`.`id` = `t`.`entry`;
+-- Core rows a later file changes in place (file 221: spell_proc and spell_bonus_data). That file first saves the core's
+-- row here; this puts the saved row back and empties the copy, so deleting the file brings the core's row back at the
+-- next start. The copy is taken again each start from the restored row.
+CREATE TABLE IF NOT EXISTS `wcme_core_spell_proc` LIKE `spell_proc`;
+CREATE TABLE IF NOT EXISTS `wcme_core_spell_bonus_data` LIKE `spell_bonus_data`;
+REPLACE INTO `spell_proc` SELECT * FROM `wcme_core_spell_proc`;
+DELETE FROM `wcme_core_spell_proc`;
+REPLACE INTO `spell_bonus_data` SELECT * FROM `wcme_core_spell_bonus_data`;
+DELETE FROM `wcme_core_spell_bonus_data`;
 DELETE FROM `wcme_owned`;
