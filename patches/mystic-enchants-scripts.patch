@@ -1,9 +1,9 @@
 diff --git a/src/server/coa/WcmeEnchantScripts.cpp b/src/server/coa/WcmeEnchantScripts.cpp
 new file mode 100644
-index 00000000..bba8e909
+index 00000000..886a1078
 --- /dev/null
 +++ b/src/server/coa/WcmeEnchantScripts.cpp
-@@ -0,0 +1,14554 @@
+@@ -0,0 +1,14555 @@
 +/*
 + * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license: https://github.com/azerothcore/azerothcore-wotlk/blob/master/LICENSE-AGPL3
 + */
@@ -6434,8 +6434,8 @@ index 00000000..bba8e909
 +};
 +
 +// Dragon Roar Dummy (954251, from Dragon Warrior's Dragon Roar): the stun (954255) only with 3 Dragon Fury stacks.
-+// The trigger effect runs when the spell is launched at its target, so the check is made there (a check in the hit
-+// step came after the stun had already been cast; fix wave 1 A, 3 Dec 2026).
++// The stun is an area spell around the caster, so the core casts it in the launch step; the check is made in both
++// launch steps (a check in the hit step came after the stun had already been cast; fix wave 1 A, 3 Dec 2026).
 +class spell_wcme_dragon_roar_stun : public SpellScript
 +{
 +    PrepareSpellScript(spell_wcme_dragon_roar_stun);
@@ -6448,6 +6448,7 @@ index 00000000..bba8e909
 +
 +    void Register() override
 +    {
++        OnEffectLaunch += SpellEffectFn(spell_wcme_dragon_roar_stun::HandleStun, EFFECT_1, SPELL_EFFECT_TRIGGER_SPELL);
 +        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_dragon_roar_stun::HandleStun, EFFECT_1, SPELL_EFFECT_TRIGGER_SPELL);
 +    }
 +};

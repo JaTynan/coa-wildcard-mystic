@@ -2973,12 +2973,6 @@ void HealBeacon(Unit* priest)
     priest->HealBySpell(heal);
 }
 
-bool HasBeacon(Unit const* priest)
-{
-    std::lock_guard<std::mutex> guard(Lock);
-    return Beacon.find(priest->GetGUID()) != Beacon.end();
-}
-
 // Evoker: plays back the remembered casts at the player's target, in the order they were cast, a fifth of a second
 // apart. Fireball and Frostfire Bolt are cast again (triggered: no cost, no cast time). Arcane Missiles' missiles
 // need the channel's own target, so each missile of the channel is dealt as its own hit instead.
@@ -3100,18 +3094,13 @@ class spell_wcme_w1a_grove_ranger : public AuraScript
 };
 
 // Slice and Ice (274120): while it lasts, critical Sinister Strikes and Eviscerates cast Ice Lance (984432) at the
-// target if you know Ice Lance, and your own (not triggered) Ice Lance criticals restore energy over 8 sec (274128).
+// target if you know Ice Lance. (Your own Ice Lance criticals restoring energy is in the spell hooks below, so the proc
+// row can name the two rogue strikes only.)
 class spell_wcme_w1a_slice_and_ice : public AuraScript
 {
     PrepareAuraScript(spell_wcme_w1a_slice_and_ice);
 
     static constexpr uint32 ICE_LANCE = 984432;
-    static constexpr uint32 WINTERS_VITALITY = 274128;
-
-    static bool Strike(SpellInfo const* spell)
-    {
-        return spell->SpellFamilyName == SPELLFAMILY_ROGUE && (spell->SpellFamilyFlags[0] & 0x20002); // Sinister Strike, Eviscerate
-    }
 
     bool CheckProc(ProcEventInfo& eventInfo)
     {
@@ -3119,28 +3108,45 @@ class spell_wcme_w1a_slice_and_ice : public AuraScript
         Player const* player = GetTarget()->ToPlayer();
         if (!spell || !player || !eventInfo.GetActionTarget() || !(eventInfo.GetHitMask() & PROC_HIT_CRITICAL))
             return false;
-        if (Strike(spell))
-            return WcmeW1a::KnowsAny(player, { 30455, 30483, 30484, 300908, 300909, 42913, 42914, 1130455, 1130456, 1130457,
+        return spell->SpellFamilyName == SPELLFAMILY_ROGUE && (spell->SpellFamilyFlags[0] & 0x20002) && // Sinister Strike, Eviscerate
+            WcmeW1a::KnowsAny(player, { 30455, 30483, 30484, 300908, 300909, 42913, 42914, 1130455, 1130456, 1130457,
                 1142913, 1142914, 1142915, 1142916 });
-        Spell const* cast = eventInfo.GetProcSpell();
-        return spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[0] & 0x20000) && spell->Id != ICE_LANCE &&
-            cast && !cast->IsTriggered();
     }
 
     void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
-        Unit* owner = GetTarget();
-        if (Strike(eventInfo.GetSpellInfo()))
-            owner->CastSpell(eventInfo.GetActionTarget(), ICE_LANCE, true);
-        else
-            owner->CastSpell(owner, WINTERS_VITALITY, true);
+        GetTarget()->CastSpell(eventInfo.GetActionTarget(), ICE_LANCE, true);
     }
 
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_wcme_w1a_slice_and_ice::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_wcme_w1a_slice_and_ice::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// Medicinal Sting's heal (276921): the tooltip heals one ally near the stung target, so of the allies in range only
+// the one with the lowest health (by percent) is healed. Its data row (sql 212) allows one target.
+class spell_wcme_w1a_medicinal_heal : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w1a_medicinal_heal);
+
+    void PickOne(std::list<WorldObject*>& targets)
+    {
+        Unit* lowest = nullptr;
+        for (WorldObject* object : targets)
+            if (Unit* unit = object->ToUnit(); unit && unit->IsAlive() &&
+                (!lowest || unit->GetHealthPct() < lowest->GetHealthPct()))
+                lowest = unit;
+        targets.clear();
+        if (lowest)
+            targets.push_back(lowest);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_w1a_medicinal_heal::PickOne, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
     }
 };
 
@@ -3280,20 +3286,38 @@ class spell_wcme_w1a_dragon_roar_stun : public SpellScript
 {
     PrepareSpellScript(spell_wcme_w1a_dragon_roar_stun);
 
+    bool _decided = false;
+    bool _stun = false;
+
+    // The stun (271901) is an area spell around the caster, so the core casts it in the launch step with no target;
+    // both launch hooks are registered (as group B's Dragon Warrior script does) and the choice is made once.
     void HandleStun(SpellEffIndex effIndex)
     {
         Unit* caster = GetCaster();
         if (!caster)
             return;
-        bool const full = caster->GetAuraCount(WcmeW1a::DRAGON_FURY) >= 3 || caster->GetAuraCount(WcmeW1a::DRAGON_FURY_ENCHANT) >= 3;
-        if (!full)
+        if (!_decided)
+        {
+            _decided = true;
+            uint32 used = 0;
+            if (caster->GetAuraCount(WcmeW1a::DRAGON_FURY) >= 3)
+                used = WcmeW1a::DRAGON_FURY;
+            else if (caster->GetAuraCount(WcmeW1a::DRAGON_FURY_ENCHANT) >= 3)
+                used = WcmeW1a::DRAGON_FURY_ENCHANT;
+            _stun = used != 0;
+            // The stacks that gave the stun are used up; Dragon Warrior's own stacks go with any roar (its "next Dragon
+            // Roar"). Half a second later, so the roar's own damage still gets their bonus.
+            uint32 const spent = used ? used : (caster->HasAura(WcmeW1a::DRAGON_FURY) ? WcmeW1a::DRAGON_FURY : 0);
+            if (spent)
+                caster->m_Events.AddEventAtOffset([caster, spent]() { caster->RemoveAurasDueToSpell(spent); }, 500ms);
+        }
+        if (!_stun)
             PreventHitDefaultEffect(effIndex);
-        if (caster->HasAura(WcmeW1a::DRAGON_FURY))
-            caster->m_Events.AddEventAtOffset([caster]() { caster->RemoveAurasDueToSpell(WcmeW1a::DRAGON_FURY); }, 500ms);
     }
 
     void Register() override
     {
+        OnEffectLaunch += SpellEffectFn(spell_wcme_w1a_dragon_roar_stun::HandleStun, EFFECT_1, SPELL_EFFECT_TRIGGER_SPELL);
         OnEffectLaunchTarget += SpellEffectFn(spell_wcme_w1a_dragon_roar_stun::HandleStun, EFFECT_1, SPELL_EFFECT_TRIGGER_SPELL);
     }
 };
@@ -3346,6 +3370,7 @@ public:
 // - Holy Ascension (273252): an instant Smite grants Ascended (273269).
 // - Wind Rager: casting Lava Lash uses up every Volcanic Tempest stack (274835), as its tooltip says; its bonus against
 //   monsters is in the unit hooks.
+// - Slice and Ice (274120): your own critical Ice Lance restores energy (274128).
 // - Focused Burst (284079 and its missile 284084): a critical hit sets off Piercing Shots, if you have it, as the
 //   core's own Piercing Shots script does for Aimed Shot (Focused Burst has no class flags for its proc row to match).
 class wcme_w1a_spell_hooks : public AllSpellScript
@@ -3393,11 +3418,19 @@ public:
     {
         if (!spell || !target || !critical || !damage || missInfo != SPELL_MISS_NONE)
             return;
-        uint32 const id = spell->GetSpellInfo()->Id;
-        if (id != 284079 && id != 284084)
-            return;
+        SpellInfo const* info = spell->GetSpellInfo();
         Unit* caster = spell->GetCaster();
         if (!caster || !caster->IsPlayer())
+            return;
+        // Slice and Ice: your own (not triggered) critical Ice Lance restores energy over 8 sec (Winter's Vitality).
+        if (info->SpellFamilyName == SPELLFAMILY_MAGE && (info->SpellFamilyFlags[0] & 0x20000) && info->Id != 984432 &&
+            !spell->IsTriggered() && caster->HasAura(274120))
+        {
+            caster->CastSpell(caster, 274128, true);
+            return;
+        }
+        uint32 const id = info->Id;
+        if (id != WcmeW1a::FOCUSED_BURST && id != WcmeW1a::FOCUSED_BURST_MISSILE)
             return;
         AuraEffect const* piercing = nullptr;
         for (uint32 rank : { 53234u, 53237u, 53238u, 1153234u, 1153237u, 1153238u, 953234u, 953237u, 953238u, 1253234u, 1253237u, 1253238u })
@@ -3534,17 +3567,13 @@ public:
             WcmeW1a::HealBeacon(attacker);
     }
 
-    // The core passes (healer, target) for a direct heal and (target, healer) for a periodic one; Shadow Mend's heal
-    // is a direct heal, cast by the priest. The swap covers the other order.
-    void ModifyHealReceived(Unit* first, Unit* second, uint32& heal, SpellInfo const* spell) override
+    // The core passes (healer, target) for a direct heal (Unit::HealBySpell) and (target, healer) for a periodic one.
+    // Shadow Mend's heal (276996) is a direct heal cast by the priest, so the first unit is the healer.
+    void ModifyHealReceived(Unit* healer, Unit* target, uint32& heal, SpellInfo const* spell) override
     {
-        if (!first || !second || !heal || first == second || !spell || spell->SpellFamilyName != SPELLFAMILY_PRIEST ||
-            !WcmeW1a::Named(spell, "Shadow Mend"))
+        if (!healer || !target || !heal || healer == target || !spell || spell->SpellFamilyName != SPELLFAMILY_PRIEST ||
+            !WcmeW1a::Named(spell, "Shadow Mend") || spell->HasAura(SPELL_AURA_PERIODIC_HEAL))
             return;
-        Unit* healer = first;
-        Unit* target = second;
-        if (!healer->HasAura(WcmeW1a::VAMPIRE_LORD) && !WcmeW1a::HasBeacon(healer))
-            std::swap(healer, target);
         if (!healer->IsPlayer())
             return;
         if (healer->HasAura(WcmeW1a::VAMPIRE_LORD))
@@ -3564,6 +3593,6 @@ public:
 
 '@
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
-$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w1a_frost_evoked);`n    RegisterSpellScript(spell_wcme_w1a_grove_ranger);`n    RegisterSpellScript(spell_wcme_w1a_slice_and_ice);`n    RegisterSpellScript(spell_wcme_w1a_beacon_of_shadow);`n    RegisterSpellScript(spell_wcme_w1a_devour_mind_extend);`n    RegisterSpellScript(spell_wcme_w1a_combo_dot);`n    RegisterSpellScript(spell_wcme_w1a_align);`n    RegisterSpellScript(spell_wcme_w1a_dragon_roar_stun);`n    RegisterSpellScript(spell_wcme_w1a_serpent_form);`n    new wcme_w1a_spell_hooks();`n    new wcme_w1a_unit_hooks();`n    new wcme_w1a_player_hooks();`n")
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w1a_frost_evoked);`n    RegisterSpellScript(spell_wcme_w1a_grove_ranger);`n    RegisterSpellScript(spell_wcme_w1a_slice_and_ice);`n    RegisterSpellScript(spell_wcme_w1a_beacon_of_shadow);`n    RegisterSpellScript(spell_wcme_w1a_devour_mind_extend);`n    RegisterSpellScript(spell_wcme_w1a_combo_dot);`n    RegisterSpellScript(spell_wcme_w1a_align);`n    RegisterSpellScript(spell_wcme_w1a_dragon_roar_stun);`n    RegisterSpellScript(spell_wcme_w1a_serpent_form);`n    RegisterSpellScript(spell_wcme_w1a_medicinal_heal);`n    new wcme_w1a_spell_hooks();`n    new wcme_w1a_unit_hooks();`n    new wcme_w1a_player_hooks();`n")
 Set-Content $file $text -NoNewline
 }
