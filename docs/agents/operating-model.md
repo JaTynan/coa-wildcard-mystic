@@ -15,7 +15,7 @@ change management himself. This page is the fix. It applies to every session tha
 James should never have to ask "what changed?", "what next?", "is that really finished?" or "was that tested?".
 If he does, a rule below was broken: say which, and fix the gap.
 
-## Six standing rules
+## Seven standing rules
 
 1. **Nothing is "done" or "working" until the verifier says what it is.** Before any hand-off, `work-verifier`
    checks the claim. Reports use its status words only: verified, checked, live untested, unverified, incomplete,
@@ -35,6 +35,10 @@ If he does, a rule below was broken: say which, and fix the gap.
 6. **Change control runs itself.** Every pull request carries the risk block from `change-risk-analyst`.
    LOW and MEDIUM changes arrive ready to merge with their evidence; James's attention is asked for on HIGH
    changes and hard stops, with the decision needed stated in one sentence.
+
+7. **Reviews are batched and paid for once.** Rules 1, 5 and 6 say what must be checked, not how many agents do
+   it. `review-budget.md` in this folder says how: one combined review per pull request, one fix round, one
+   verification. Added 3 Dec 2026 after one day of layered reviews used a week of usage.
 
 ## What reaches James, and in what shape
 

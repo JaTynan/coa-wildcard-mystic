@@ -400,6 +400,20 @@ file stopped here at the first missing dependency (`boost/container/flat_map.hpp
 MySQL and OpenSSL headers plus a CMake configure, and would still not be MSVC. Two commit messages claim a local
 syntax check (273d36d, e0cc2f5) without recording how it was done.
 
+**PRACTICE since 3 Dec 2026 (fix wave 1):** a syntax-only check that does work on the kept pre-flight workspace:
+`g++ -std=gnu++20 -fsyntax-only -w -include src/common/Logging/Log.h <-I for every dir under src and deps> <file>`,
+run in `core/`, leaving out `src/tools` (its mmaps `Config.h` shadows the real one) and `deps/jemalloc` (its MSVC
+headers break a non-Windows compile). Plain `-std=c++20` stops in `Errors.h`. It catches typos, wrong names and
+wrong signatures; it is still not MSVC, not a link and not a build. Delete the kept workspace afterwards by its
+exact path (disk is tight, and other sessions may have their own `/tmp/wildcard-preflight-*` running).
+
+**Lesson from fix wave 1 (Shockwave, Dragon Roar, Steward of Eternity):** a script that blocks a trigger-spell effect
+(`SPELL_EFFECT_TRIGGER_SPELL`, `..._WITH_VALUE`) must hook `OnEffectLaunch`, and also `OnEffectLaunchTarget` when the
+effect has a unit target. `Spell::EffectTriggerSpell` runs only in those two modes; when the triggered spell is an
+area or cone spell (`NeedsToBeTriggeredByCaster` false) it is cast in the plain launch step, before any per-target
+step, so a hit-step or launch-target-only gate never blocks anything. Load-time `SpellInfo` corrections can use a
+`GlobalScript` with `GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR` in patch 55, as the core's Shadow Crash does.
+
 The loop while writing:
 
 1. `preflight.py latest --keep --workspace /tmp/wc` once. Read the upstream code under `/tmp/wc/core`.

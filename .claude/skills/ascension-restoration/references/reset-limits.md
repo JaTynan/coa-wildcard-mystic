@@ -33,6 +33,7 @@ Deleting the file leaves its change in the database (or in the MySQL server).
 | File | Statement | Why the reset misses it |
 |---|---|---|
 | `026-medium-legendaries-3-extras.sql` | `UPDATE spell_proc SET SpellFamilyMask0 = SpellFamilyMask0 \| 0x400000 WHERE SpellId = -44445` | Row -44445 is the core's own (it is in the core's base `spell_proc.sql`) and is not in `wcme_owned`. The bit stays set after the file is deleted. |
+| `221-wave1-d-ability-data.sql` | Plain `UPDATE`s of one column each: `spell_bonus_data` 2061 `ap_bonus`, 1978 `ap_dot_bonus`; `spell_proc` 17941 `SpellFamilyMask1 \| 0x10`; `spell_proc` -18094 and -1118094 `ProcFlags` | Core rows, not in `wcme_owned`. The values stay after the file is deleted; the core's values are in `enchants/core-proc-row-replacements.csv`. A save-and-restore design was tried in #393 and dropped: a stale copy could undo a later core migration for good (core migrations are applied once, by the Manager, at install). Added 3 Dec 2026. |
 
 ## (c) Core rows removed, or replaced by a row we own
 
@@ -47,6 +48,7 @@ nothing re-inserts the core's, so the spell ends up with no row at all.
 | `005-twin-procs.sql` | `spell_proc` 55441 (Glyph of Mana Tide) | Core row replaced by ours and owned. |
 | `018-enchant-scripts-2.sql` | `spell_proc` 1570700 (Shadow Visions) | Same. |
 | `020-quick-legendaries.sql` | `spell_proc` 1181400 (Blazing Flame) | Same. |
+| `218-wave1-c-ability-data.sql` | `spell_proc` -44404 (Missile Barrage, every rank) and 53651 (Light's Beacon); `spell_bonus_data` 3674, 63668-63672 (Black Arrow) | The core's rows (base `spell_proc.sql` and `updates/db_world/2026_02_18_01.sql`, `2026_02_27_05.sql`; base `spell_bonus_data.sql`) are owned, deleted and replaced by ours. Added 3 Dec 2026 (fix wave 1, group C). |
 
 That 55441, 1181360, 1181400 and 1570700 had a core row is recorded in `enchants/core-proc-row-replacements.csv`
 (columns `core_flags`, `core_chance`; status "reviewed", still ours). They are not in the core's base SQL file at
@@ -76,3 +78,15 @@ grep -n "('spell_proc', 55441)\|('spell_proc', 1570700)\|('spell_proc', 1181400)
 cat enchants/core-proc-row-replacements.csv
 python3 -I .claude/skills/ascension-restoration/scripts/enchant_sql_lint.py     # its NOTE lines list the statements to read by hand
 ```
+
+
+## Other reset coverage added in fix wave 1 (3 Dec 2026)
+
+- `000-reset` clears owned `spell_threat` rows (`wcme_owned` tbl `spell_threat`; files 212, 215, 221) and owned
+  `spell_custom_attr` rows (file 218). The enchant SQL lint models only `spell_dbc` and `spell_proc`.
+- Bindings to the core's own scripts that we add are listed in `wcme_owned` as `core_script` and named in the
+  reset's list (files 173, 178, 198, 209, 210, 212, 219). The lint reports a "duplicate key on run 2" for these;
+  a real database run does not.
+- The live database is MySQL 8.4.9 in strict mode; this sandbox only has MariaDB. A `spell_dbc` row copied from the
+  client must write negative values in unsigned columns (`Attributes*`, `EffectSpellClassMask*`) as their unsigned
+  32-bit form, or the file stops at that row with ERROR 1264 and patch night logs only a WARN (file 211, 3-4 Dec).

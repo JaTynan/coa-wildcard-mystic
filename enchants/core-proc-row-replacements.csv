@@ -1,12 +1,27 @@
-spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status
-55441,Glyph of Mana Tide,0x55550,0,0x5400,0,100,reviewed: chance same; narrows to Mana Tide Totem; no doubling
-1180480,Soul Erosion,0x55550,0,0x40000,100,8,"fixed: ours removed, core row restored"
-1181360,Stormbound Instinct,0x15550,0,0x10038,100,100,chance same; core rule still sees its casts
-1181400,Blazing Flame,0x15550,0,0x15510,100,100,"reviewed: chance same, no doubling (buff does not stack)"
-1544910,Wraithweaver: Shadow Orbs,0x55550,0,0x50000,100,20,fixed: core row restored; our Mind Blast part moved to a hook
-1570700,Shadow Visions,0x55550,0,0x50000,0,100,reviewed: chance same; our fragment-building removed
-276302,Relentless Reflexes,87376 (finish phase),100,87312 (cast phase),0,100,"fixed: ours removed, core row restored"
-282040,Blind Rage,340 (hit: miss),100,340 (hit: miss/dodge/parry),0,100,fixed: core row restored (result unchanged)
-285100,Hellish Pursuit,332116,100,262144,0,100,fixed: core row restored (result unchanged)
-979137,Starburst Barrage,0x10000,100,87312,0,100,fixed: core row restored; Starsurge fill-in added
-1587050,Rush of Blood,0x15510,100,87312,0,100,"fixed: ours removed (double energy), core row restored"
+spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_row
+55441,Glyph of Mana Tide,0x55550,0,0x5400,0,100,reviewed: chance same; narrows to Mana Tide Totem; no doubling,
+1180480,Soul Erosion,0x55550,0,0x40000,100,8,"fixed: ours removed, core row restored",
+1181360,Stormbound Instinct,0x15550,0,0x10038,100,100,chance same; core rule still sees its casts,
+1181400,Blazing Flame,0x15550,0,0x15510,100,100,"reviewed: chance same, no doubling (buff does not stack)",
+1544910,Wraithweaver: Shadow Orbs,0x55550,0,0x50000,100,20,fixed: core row restored; our Mind Blast part moved to a hook,
+1570700,Shadow Visions,0x55550,0,0x50000,0,100,reviewed: chance same; our fragment-building removed,
+276302,Relentless Reflexes,87376 (finish phase),100,87312 (cast phase),0,100,"fixed: ours removed, core row restored",
+282040,Blind Rage,340 (hit: miss),100,340 (hit: miss/dodge/parry),0,100,fixed: core row restored (result unchanged),
+285100,Hellish Pursuit,332116,100,262144,0,100,fixed: core row restored (result unchanged),
+979137,Starburst Barrage,0x10000,100,87312,0,100,fixed: core row restored; Starsurge fill-in added,
+1587050,Rush of Blood,0x15510,100,87312,0,100,"fixed: ours removed (double energy), core row restored",
+-44404,Missile Barrage,0x0,0,0x11110 (cast phase),0,14,"replaced 3 Dec (file 218): core row named Fireball, Frostbolt, Arcane Blast, Arcane Barrage, Frostfire Bolt; ours any Arcane direct damage that hits, one roll per cast, at the rank's chance (patch 55 check)","spell_proc (-44404,0,3,536870945,36864,0,0,1,2,0,0,0,0,0,0,0)"
+-1144404,Missile Barrage (CoA copy),0x0,0,0x0 (cast phase),0,14,"replaced 3 Dec (file 218): same family filter and spell-data flags as the core (Arcane Blast, Arcane Barrage, Fireball, Frostbolt, Frostfire Bolt), moved from the hit to the cast so the patch 55 cast-only check accepts it; patch 55 keeps its tooltip's half chance for all but Arcane Blast","spell_proc (-1144404,0,3,536870945,36864,0,0,1,2,0,0,0,0,0,0,0)"
+53651,Light's Beacon,0x0,0,0x8000,0,100,"replaced 3 Dec (file 218): core row limited to Holy Light, Flash of Light, Holy Shock, Lay on Hands; ours any heal taken from a magic spell, item casts excluded (attributes 0x102)","spell_proc (53651,0,10,3221258240,65536,0,0,2,0,0,2,0,0,0,0,0)"
+1567799,Light's Beacon (CoA copy),,,0x8000,0,100,"added 3 Dec (file 218): no core row before (the helper of Beacon of Light 1567798 never copied); same row as our 53651, script bound in file 219",
+3674,Black Arrow rank 1 (spell_bonus_data),,,,,,replaced 3 Dec (file 218): core gave 2% of ranged attack power per tick; ours 10% of spell power and 10% of ranged attack power per tick,"spell_bonus_data (3674,0,0,0,0.02,'Hunter - Black Arrow($RAP*0.1 / number of ticks)')"
+63668,Black Arrow rank 3 (spell_bonus_data),,,,,,replaced 3 Dec (file 218): core gave 2% of ranged attack power per tick; ours 10% of spell power and 10% of ranged attack power per tick,"spell_bonus_data (63668,0,0,0,0.02,'Hunter - Black Arrow($RAP*0.1 / number of ticks)')"
+63669,Black Arrow rank 4 (spell_bonus_data),,,,,,replaced 3 Dec (file 218): core gave 2% of ranged attack power per tick; ours 10% of spell power and 10% of ranged attack power per tick,"spell_bonus_data (63669,0,0,0,0.02,'Hunter - Black Arrow($RAP*0.1 / number of ticks)')"
+63670,Black Arrow rank 5 (spell_bonus_data),,,,,,replaced 3 Dec (file 218): core gave 2% of ranged attack power per tick; ours 10% of spell power and 10% of ranged attack power per tick,"spell_bonus_data (63670,0,0,0,0.02,'Hunter - Black Arrow($RAP*0.1 / number of ticks)')"
+63671,Black Arrow rank 6 (spell_bonus_data),,,,,,replaced 3 Dec (file 218): core gave 2% of ranged attack power per tick; ours 10% of spell power and 10% of ranged attack power per tick,"spell_bonus_data (63671,0,0,0,0.02,'Hunter - Black Arrow($RAP*0.1 / number of ticks)')"
+63672,Black Arrow rank 7 (spell_bonus_data),,,,,,replaced 3 Dec (file 218): core gave 2% of ranged attack power per tick; ours 10% of spell power and 10% of ranged attack power per tick,"spell_bonus_data (63672,0,0,0,0.02,'Hunter - Black Arrow($RAP*0.1 / number of ticks)')"
+17941,Shadow Trance (Nightfall's buff),0x10000,0,0x10000,0,100,"changed in place by sql 221 (fix wave 1 D): SpellFamilyMask1 core 0x0, ours 0x10 so Seed of Corruption uses the charge; no other column touched; reset does not undo it: revert file sets SpellFamilyMask1 = 0",
+-18094,Nightfall (both ranks),0x0,0,0x40000,0,4,"changed in place by sql 221 (fix wave 1 D): ProcFlags core 0 (use each rank's spell data; rank 2 adds direct magic hits), ours 0x40000 (periodic damage only); reset does not undo it: revert file sets ProcFlags = 0",
+2061,Flash Heal (spell_bonus_data),,,,,,"changed in place by sql 221 (fix wave 1 D): spell_bonus_data ap_bonus core 0, ours 0.072; direct_bonus (0.8057) and comments untouched; reset does not undo it: revert file sets ap_bonus = 0",
+1978,Serpent Sting (spell_bonus_data),,,,,,"changed in place by sql 221 (fix wave 1 D): spell_bonus_data ap_dot_bonus core 0.04, ours 0.06; other columns untouched; reset does not undo it: revert file sets ap_dot_bonus = 0.04",
+-1118094,Reborn Nightfall (both ranks),0x0,0,0x40000,0,4,"changed in place by sql 221 (fix wave 1 D): the core copied the -18094 row in rev_20261008_29; ProcFlags core 0, ours 0x40000 (periodic damage only); reset does not undo it: revert file sets ProcFlags = 0",
