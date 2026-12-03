@@ -1,9 +1,9 @@
 diff --git a/src/server/coa/WcmeEnchantScripts.cpp b/src/server/coa/WcmeEnchantScripts.cpp
 new file mode 100644
-index 00000000..886a1078
+index 0000000..b06e9e1
 --- /dev/null
 +++ b/src/server/coa/WcmeEnchantScripts.cpp
-@@ -0,0 +1,14555 @@
+@@ -0,0 +1,14558 @@
 +/*
 + * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license: https://github.com/azerothcore/azerothcore-wotlk/blob/master/LICENSE-AGPL3
 + */
@@ -9551,6 +9551,9 @@ index 00000000..886a1078
 +
 +    void Register() override
 +    {
++        // Effect 142 runs in the launch step (and per target in the launch-target step), not the hit step: prevent it there.
++        OnEffectLaunch += SpellEffectFn(spell_wcme_steward_spell::PreventBurn, EFFECT_1, SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE);
++        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_steward_spell::PreventBurn, EFFECT_1, SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE);
 +        OnEffectHit += SpellEffectFn(spell_wcme_steward_spell::PreventBurn, EFFECT_1, SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE);
 +        OnEffectHitTarget += SpellEffectFn(spell_wcme_steward_spell::PreventBurn, EFFECT_1, SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE);
 +    }
