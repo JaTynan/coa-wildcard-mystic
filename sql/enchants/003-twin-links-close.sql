@@ -64,7 +64,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (84379, 1582341, 2, 'WCME: Armor of Faith uses twin 1582341 (scripted, tooltip 0.04 alike)'),
 (965294, 1570523, 2, 'WCME: Ice Barrage uses twin 1570523 (scripted, tooltip 0.03 alike)'),
 (283770, 1585634, 2, 'WCME: Critical Cycles uses twin 1585634 (scripted, tooltip 0.03 alike)'),
-(271706, 953308, 2, 'WCME: Evoker uses twin 953308 (standard, tooltip 0.03 alike)'),
 (284205, 979135, 2, 'WCME: Freezing Blood uses twin 979135 (standard, tooltip 0.02 alike)'),
 (86576, 271313, 2, 'WCME: Cryotherapist uses twin 271313 (scripted, tooltip 0.02 alike)'),
 (977782, 1585634, 2, 'WCME: Critical Cycles uses twin 1585634 (scripted, tooltip 0.02 alike)'),

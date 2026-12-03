@@ -2858,3 +2858,629 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterCreatureAI(npc_wcme_spider_bomb_factory);`n    RegisterCreatureAI(npc_wcme_spider_bomb);`n    RegisterSpellScript(spell_wcme_spider_bomb_factory_bombs);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 1, group A (3 Dec 2026; docs/audits/ability-ledger.csv, abilities and talents of the website's example
+# builds): Evoker, Grove Ranger, Slice and Ice, Beacon of Shadow, Devour Mind, Disembowel and Serpent Venom scaling,
+# Align, Dragon Roar's stun, Holy Ascension's Ascended, Wind Rager and Booming Thunder against monsters, Lightning
+# Blade, Disembowel's Mutilate bonus, Deconstruct with a two-hander, Vampire Lord, and Focused Burst with Piercing
+# Shots. sql/enchants/213-wave1a-scripts.sql binds the spell scripts and gives the procs their rows; the two hook
+# classes need no rows. Each part's comment says what it does.
+Write-Host "Patch: fix wave 1 group A (Evoker, Grove Ranger, Slice and Ice, Beacon of Shadow, Vampire Lord and others)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 1, group A (3 Dec 2026; abilities and talents of the website's example builds, docs/audits/
+// ability-ledger.csv). sql/enchants/213-wave1a-scripts.sql binds the spell scripts; the hooks need no rows.
+#include "AllSpellScript.h"
+#include "Item.h"
+#include "ObjectAccessor.h"
+#include "Player.h"
+#include "SpellMgr.h"
+#include "UnitScript.h"
+#include <cstring>
+#include <deque>
+#include <mutex>
+#include <unordered_map>
+
+namespace WcmeW1a
+{
+constexpr uint32 EVOKER_TALENT = 271706;       // Evoker: chance (effect 1) and how many casts it remembers (effect 2)
+constexpr uint32 ARCANE_EVOKED = 271710;
+constexpr uint32 FROST_EVOKED = 271712;
+constexpr uint32 FIRE_EVOKED = 271713;
+constexpr uint32 EVOKER_BUFF = 271714;
+constexpr uint32 MISSILE_BARRAGE = 44401;
+constexpr uint32 BRAIN_FREEZE = 57761;
+constexpr uint32 GROVE_RANGER_BUFF = 276891;
+constexpr uint32 GROVE_RANGER_HELPER = 276930;
+constexpr uint32 HOLY_ASCENSION = 273252;
+constexpr uint32 ASCENDED = 273269;
+constexpr uint32 VOLCANIC_TEMPEST = 274835;
+constexpr uint32 BOOMING_THUNDER_BUFF = 272586;
+constexpr uint32 LIGHTNING_BLADE_DEBUFF = 275049;
+constexpr uint32 VAMPIRE_LORD = 276963;
+constexpr uint32 VAMPIRIC_ESSENCE = 276953;
+constexpr uint32 VAMPIRE_SEAR_HEAL = 276955;
+constexpr uint32 BEACON_OF_SHADOW = 276960;
+constexpr uint32 BEACON_HEAL = 276950;
+constexpr uint32 PIERCING_SHOTS_DOT = 63468;
+constexpr uint32 DRAGON_FURY = 271896;
+constexpr uint32 DRAGON_FURY_ENCHANT = 954253;
+
+std::mutex Lock;                                                    // the maps below are shared by map threads
+std::unordered_map<ObjectGuid, ObjectGuid> Beacon;                  // priest -> their Beacon of Shadow ally
+std::unordered_map<ObjectGuid, std::deque<uint32>> EvokedCasts;     // mage -> casts that used Missile Barrage or Brain Freeze
+std::unordered_map<ObjectGuid, TimePoint> SearReady;                // priest -> when Mind Sear may next spend Essence
+
+bool Named(SpellInfo const* spell, char const* name)
+{
+    return spell && spell->SpellName[0] && std::strcmp(spell->SpellName[0], name) == 0;
+}
+
+// Adds stacks to an aura on the unit itself (up to the aura's own limit).
+void AddStacks(Unit* unit, uint32 spellId, uint8 stacks)
+{
+    if (Aura* aura = unit->GetAura(spellId))
+        aura->ModStackAmount(stacks);
+    else if (Aura* added = unit->AddAura(spellId, unit); added && stacks > 1)
+        added->SetStackAmount(std::min<uint32>(stacks, std::max<uint32>(1, added->GetSpellInfo()->StackAmount)));
+}
+
+bool KnowsAny(Player const* player, std::initializer_list<uint32> spells)
+{
+    for (uint32 spell : spells)
+        if (player->HasSpell(spell) || player->HasAura(spell))
+            return true;
+    return false;
+}
+
+// Beacon of Shadow: heals the priest's Beacon ally (within 60 yards) for the Beacon heal's base amount plus 4% of
+// the priest's Shadow spell power, as the tooltip gives it.
+void HealBeacon(Unit* priest)
+{
+    ObjectGuid ally;
+    {
+        std::lock_guard<std::mutex> guard(Lock);
+        auto const itr = Beacon.find(priest->GetGUID());
+        if (itr == Beacon.end())
+            return;
+        ally = itr->second;
+    }
+    Unit* target = ObjectAccessor::GetUnit(*priest, ally);
+    SpellInfo const* info = sSpellMgr->GetSpellInfo(BEACON_HEAL);
+    if (!info || !target || !target->IsAlive() || !target->IsInMap(priest) || target->GetDistance(priest) > 60.0f ||
+        !target->HasAura(BEACON_OF_SHADOW, priest->GetGUID()))
+        return;
+    int32 const base = std::max(0, info->Effects[EFFECT_0].CalcValue(priest));
+    uint32 amount = uint32(base + 0.04004f * std::max(0, priest->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_SHADOW)));
+    amount = target->SpellHealingBonusTaken(priest, info, amount, HEAL);
+    if (!amount)
+        return;
+    HealInfo heal(priest, target, amount, info, info->GetSchoolMask());
+    priest->HealBySpell(heal);
+}
+
+bool HasBeacon(Unit const* priest)
+{
+    std::lock_guard<std::mutex> guard(Lock);
+    return Beacon.find(priest->GetGUID()) != Beacon.end();
+}
+
+// Evoker: plays back the remembered casts at the player's target, in the order they were cast, a fifth of a second
+// apart. Fireball and Frostfire Bolt are cast again (triggered: no cost, no cast time). Arcane Missiles' missiles
+// need the channel's own target, so each missile of the channel is dealt as its own hit instead.
+void ReplayEvokedCasts(Player* player, Unit* fallback)
+{
+    std::deque<uint32> casts;
+    {
+        std::lock_guard<std::mutex> guard(Lock);
+        auto const itr = EvokedCasts.find(player->GetGUID());
+        if (itr == EvokedCasts.end() || itr->second.empty())
+            return;
+        casts.swap(itr->second);
+    }
+    Unit* target = player->GetSelectedUnit();
+    if (!target || !player->IsValidAttackTarget(target))
+        target = fallback;
+    if (!target || !player->IsValidAttackTarget(target))
+        return;
+    ObjectGuid const victimGuid = target->GetGUID();
+    uint32 delay = 200;
+    for (uint32 spellId : casts)
+    {
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
+        if (!info)
+            continue;
+        uint32 missile = 0;
+        uint32 count = 1;
+        for (SpellEffectInfo const& effect : info->Effects)
+            if (effect.ApplyAuraName == SPELL_AURA_PERIODIC_TRIGGER_SPELL && effect.TriggerSpell && effect.Amplitude)
+            {
+                missile = effect.TriggerSpell;
+                count = uint32(std::max<int32>(1, info->GetMaxDuration() / int32(effect.Amplitude)));
+                break;
+            }
+        for (uint32 n = 0; n < count; ++n, delay += 200)
+            player->m_Events.AddEventAtOffset([player, victimGuid, spellId, missile]()
+            {
+                Unit* victim = ObjectAccessor::GetUnit(*player, victimGuid);
+                if (!victim || !victim->IsAlive() || !player->IsValidAttackTarget(victim))
+                    return;
+                if (!missile)
+                {
+                    player->CastSpell(victim, spellId, true);
+                    return;
+                }
+                SpellInfo const* hit = sSpellMgr->GetSpellInfo(missile);
+                if (!hit)
+                    return;
+                uint32 damage = uint32(std::max(0, hit->Effects[EFFECT_0].CalcValue(player)));
+                damage = player->SpellDamageBonusDone(victim, hit, damage, SPELL_DIRECT_DAMAGE, EFFECT_0);
+                damage = victim->SpellDamageBonusTaken(player, hit, damage, SPELL_DIRECT_DAMAGE);
+                SpellNonMeleeDamage log(player, victim, hit, hit->GetSchoolMask());
+                player->CalculateSpellDamageTaken(&log, int32(damage), hit);
+                player->SendSpellNonMeleeDamageLog(&log);
+                player->DealSpellDamage(&log, false);
+            }, Milliseconds(delay));
+    }
+}
+}
+
+// Evoker (talent 271706), part 1: Frost Evoked (271712) gives an Evoker stack (271714) on each Frostbolt cast
+// (spell_proc row in sql 213). Each stack gained rolls the talent's chance (15%) to play back the remembered casts.
+class spell_wcme_w1a_frost_evoked : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w1a_frost_evoked);
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Aura const* before = owner->GetAura(WcmeW1a::EVOKER_BUFF);
+        uint8 const had = before ? before->GetStackAmount() : 0;
+        owner->CastSpell(owner, WcmeW1a::EVOKER_BUFF, true);
+        Aura const* after = owner->GetAura(WcmeW1a::EVOKER_BUFF);
+        if (!after || after->GetStackAmount() <= had)
+            return;
+        Player* player = owner->ToPlayer();
+        AuraEffect const* talent = owner->GetAuraEffect(WcmeW1a::EVOKER_TALENT, EFFECT_1);
+        if (player && talent && roll_chance_i(talent->GetAmount()))
+            WcmeW1a::ReplayEvokedCasts(player, eventInfo.GetActionTarget());
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_w1a_frost_evoked::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// Grove Ranger (talent 276890): its buff (276891, up to 2 stacks) brings its helper (276930: Healing Touch heals more
+// and hits one more target, Healing Touch and Regrowth cost less) with the same number of stacks, and both go when
+// the buff goes. The hooks below use the buff up on Wild Growth, Healing Touch or Regrowth.
+class spell_wcme_w1a_grove_ranger : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w1a_grove_ranger);
+
+    void Sync(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* owner = GetTarget();
+        uint8 const stacks = GetStackAmount();
+        Aura* helper = owner->GetAura(WcmeW1a::GROVE_RANGER_HELPER);
+        if (!helper)
+            helper = owner->AddAura(WcmeW1a::GROVE_RANGER_HELPER, owner);
+        if (helper && helper->GetStackAmount() != stacks)
+            helper->SetStackAmount(stacks);
+    }
+
+    void Remove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(WcmeW1a::GROVE_RANGER_HELPER);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_w1a_grove_ranger::Sync, EFFECT_0, SPELL_AURA_ADD_FLAT_MODIFIER,
+            AURA_EFFECT_HANDLE_CHANGE_AMOUNT_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_w1a_grove_ranger::Remove, EFFECT_0, SPELL_AURA_ADD_FLAT_MODIFIER,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Slice and Ice (274120): while it lasts, critical Sinister Strikes and Eviscerates cast Ice Lance (984432) at the
+// target if you know Ice Lance, and your own (not triggered) Ice Lance criticals restore energy over 8 sec (274128).
+class spell_wcme_w1a_slice_and_ice : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w1a_slice_and_ice);
+
+    static constexpr uint32 ICE_LANCE = 984432;
+    static constexpr uint32 WINTERS_VITALITY = 274128;
+
+    static bool Strike(SpellInfo const* spell)
+    {
+        return spell->SpellFamilyName == SPELLFAMILY_ROGUE && (spell->SpellFamilyFlags[0] & 0x20002); // Sinister Strike, Eviscerate
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Player const* player = GetTarget()->ToPlayer();
+        if (!spell || !player || !eventInfo.GetActionTarget() || !(eventInfo.GetHitMask() & PROC_HIT_CRITICAL))
+            return false;
+        if (Strike(spell))
+            return WcmeW1a::KnowsAny(player, { 30455, 30483, 30484, 300908, 300909, 42913, 42914, 1130455, 1130456, 1130457,
+                1142913, 1142914, 1142915, 1142916 });
+        Spell const* cast = eventInfo.GetProcSpell();
+        return spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[0] & 0x20000) && spell->Id != ICE_LANCE &&
+            cast && !cast->IsTriggered();
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        if (Strike(eventInfo.GetSpellInfo()))
+            owner->CastSpell(eventInfo.GetActionTarget(), ICE_LANCE, true);
+        else
+            owner->CastSpell(owner, WINTERS_VITALITY, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_w1a_slice_and_ice::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_w1a_slice_and_ice::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// Beacon of Shadow (276960): cannot be cast on yourself, and only one ally at a time is your Beacon. The heals it
+// gives are in the hooks below (Mind Flay damage, Shadow Mend heals on others).
+class spell_wcme_w1a_beacon_of_shadow : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w1a_beacon_of_shadow);
+
+    SpellCastResult CheckCast()
+    {
+        Unit* target = GetExplTargetUnit();
+        return target && target != GetCaster() ? SPELL_CAST_OK : SPELL_FAILED_BAD_TARGETS;
+    }
+
+    void HandleAfterHit()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || target == caster)
+            return;
+        ObjectGuid previous;
+        {
+            std::lock_guard<std::mutex> guard(WcmeW1a::Lock);
+            ObjectGuid& slot = WcmeW1a::Beacon[caster->GetGUID()];
+            previous = slot;
+            slot = target->GetGUID();
+        }
+        if (previous && previous != target->GetGUID())
+            if (Unit* old = ObjectAccessor::GetUnit(*caster, previous))
+                old->RemoveAurasDueToSpell(WcmeW1a::BEACON_OF_SHADOW, caster->GetGUID());
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_w1a_beacon_of_shadow::CheckCast);
+        AfterHit += SpellHitFn(spell_wcme_w1a_beacon_of_shadow::HandleAfterHit);
+    }
+};
+
+// Devour Mind (285133 ranks): each half-second tick of the channel casts 285134, whose placeholder now adds its value
+// (2 sec) to your Devour Mind disease (287860 ranks) on the target.
+class spell_wcme_w1a_devour_mind_extend : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w1a_devour_mind_extend);
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetOriginalCaster() ? GetOriginalCaster() : GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+        for (AuraEffect* effect : target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_LEECH))
+            if (effect->GetCasterGUID() == caster->GetGUID() && WcmeW1a::Named(effect->GetSpellInfo(), "Devour Mind"))
+            {
+                Aura* aura = effect->GetBase();
+                int32 const duration = aura->GetDuration() + GetEffectValue();
+                if (duration > aura->GetMaxDuration())
+                    aura->SetMaxDuration(duration);
+                aura->SetDuration(duration);
+                break;
+            }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_w1a_devour_mind_extend::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// Disembowel (273872 ranks) and Serpent Venom (275658 ranks): the attack power and spell power part of each tick, which
+// the data lacks. Disembowel: 0.54% of (attack power + spell power) times combo points squared; Serpent Venom: 1.536%
+// of it per combo point. Worked out when the finisher lands, while the combo points are still there (as Rip does).
+class spell_wcme_w1a_combo_dot : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w1a_combo_dot);
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = false;
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        uint8 const points = caster->GetComboPoints();
+        if (!points)
+            return;
+        float const power = caster->GetTotalAttackPowerValue(BASE_ATTACK) +
+            float(std::max(0, caster->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask())));
+        float const perPoint = WcmeW1a::Named(GetSpellInfo(), "Disembowel") ? 0.0054f * points : 0.01536f;
+        amount += int32(power * perPoint * points);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_w1a_combo_dot::CalcAmount, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+// Align (276343 and its copies): the energy drain (276351) only when you know Temporal Distortion or Eternity, as the
+// tooltip says; and aligning an ally with your Time-bound on them gives one more Temporal Distortion stack (276346)
+// when you have the Temporal Distortion talent (the action table in sql 007 gives the first).
+class spell_wcme_w1a_align : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w1a_align);
+
+    void HandleDrain(SpellEffIndex effIndex)
+    {
+        Player const* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player || !WcmeW1a::KnowsAny(player, { 276361, 276362, 276347, 1576907, 1576911, 1576935, 986166, 986167 }))
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void HandleAfterHit()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || !caster->HasAura(276361))
+            return;
+        if (target->HasAura(276360, caster->GetGUID()) || target->HasAura(986161, caster->GetGUID()))
+            caster->CastSpell(caster, 276346, true);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunch += SpellEffectFn(spell_wcme_w1a_align::HandleDrain, EFFECT_1, SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE);
+        AfterHit += SpellHitFn(spell_wcme_w1a_align::HandleAfterHit);
+    }
+};
+
+// Dragon Roar (271895 ranks): its hidden helper (271899) stuns every time; Dragon Warrior's Dragon Fury (271896, or the
+// enchant's 954253) says the stun comes only at its 3 stacks. The roar uses the stacks up (half a second later, so the
+// roar's own damage still gets their bonus).
+class spell_wcme_w1a_dragon_roar_stun : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w1a_dragon_roar_stun);
+
+    void HandleStun(SpellEffIndex effIndex)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        bool const full = caster->GetAuraCount(WcmeW1a::DRAGON_FURY) >= 3 || caster->GetAuraCount(WcmeW1a::DRAGON_FURY_ENCHANT) >= 3;
+        if (!full)
+            PreventHitDefaultEffect(effIndex);
+        if (caster->HasAura(WcmeW1a::DRAGON_FURY))
+            caster->m_Events.AddEventAtOffset([caster]() { caster->RemoveAurasDueToSpell(WcmeW1a::DRAGON_FURY); }, 500ms);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_w1a_dragon_roar_stun::HandleStun, EFFECT_1, SPELL_EFFECT_TRIGGER_SPELL);
+    }
+};
+
+// Spell hooks:
+// - Evoker: remembers your last casts (up to the talent's 10) of Arcane Missiles that used Missile Barrage and of
+//   Fireball or Frostfire Bolt that used Brain Freeze, for Frost Evoked to play back.
+// - Grove Ranger: Wild Growth, Healing Touch or Regrowth uses up the buff (and its helper), once the spell has done its
+//   work.
+// - Holy Ascension (273252): an instant Smite grants Ascended (273269).
+// - Wind Rager: casting Lava Lash uses up every Volcanic Tempest stack (274835), as its tooltip says; its bonus against
+//   monsters is in the unit hooks.
+// - Focused Burst (284079 and its missile 284084): a critical hit sets off Piercing Shots, if you have it, as the
+//   core's own Piercing Shots script does for Aimed Shot (Focused Burst has no class flags for its proc row to match).
+class wcme_w1a_spell_hooks : public AllSpellScript
+{
+public:
+    wcme_w1a_spell_hooks() : AllSpellScript("wcme_w1a_spell_hooks", { ALLSPELLHOOK_ON_PREPARE, ALLSPELLHOOK_ON_CAST,
+        ALLSPELLHOOK_ON_HIT_RESULT }) { }
+
+    void OnSpellPrepare(Spell* spell, Unit* caster, SpellInfo const* info) override
+    {
+        if (!spell || !caster || !info || !caster->IsPlayer() || info->SpellFamilyName != SPELLFAMILY_MAGE ||
+            spell->IsTriggered())
+            return;
+        AuraEffect const* talent = caster->GetAuraEffect(WcmeW1a::EVOKER_TALENT, EFFECT_2);
+        if (!talent)
+            return;
+        bool const used = (WcmeW1a::Named(info, "Arcane Missiles") && caster->HasAura(WcmeW1a::MISSILE_BARRAGE)) ||
+            ((WcmeW1a::Named(info, "Fireball") || WcmeW1a::Named(info, "Frostfire Bolt")) && caster->HasAura(WcmeW1a::BRAIN_FREEZE));
+        if (!used)
+            return;
+        std::size_t const keep = std::size_t(std::clamp(talent->GetAmount(), 1, 30));
+        std::lock_guard<std::mutex> guard(WcmeW1a::Lock);
+        std::deque<uint32>& casts = WcmeW1a::EvokedCasts[caster->GetGUID()];
+        casts.push_back(info->Id);
+        while (casts.size() > keep)
+            casts.pop_front();
+    }
+
+    void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* info, bool /*skipCheck*/) override
+    {
+        if (!spell || !caster || !info || !caster->IsPlayer())
+            return;
+        flag96 const& flags = info->SpellFamilyFlags;
+        if (info->SpellFamilyName == SPELLFAMILY_DRUID && ((flags[0] & 0x60) || (flags[1] & 0x4000000)) &&
+            caster->HasAura(WcmeW1a::GROVE_RANGER_BUFF))
+            caster->RemoveAurasDueToSpell(WcmeW1a::GROVE_RANGER_BUFF);
+        else if (info->SpellFamilyName == SPELLFAMILY_PRIEST && (flags[0] & 0x80) && spell->GetCastTime() <= 0 &&
+            caster->HasAura(WcmeW1a::HOLY_ASCENSION))
+            caster->CastSpell(caster, WcmeW1a::ASCENDED, true);
+        else if (info->SpellFamilyName == SPELLFAMILY_SHAMAN && (flags[2] & 0x4) && caster->HasAura(WcmeW1a::VOLCANIC_TEMPEST))
+            caster->RemoveAurasDueToSpell(WcmeW1a::VOLCANIC_TEMPEST);
+    }
+
+    void OnSpellHitResult(Spell* spell, Unit* target, uint8 missInfo, uint32 damage, uint32 /*healing*/, bool critical) override
+    {
+        if (!spell || !target || !critical || !damage || missInfo != SPELL_MISS_NONE)
+            return;
+        uint32 const id = spell->GetSpellInfo()->Id;
+        if (id != 284079 && id != 284084)
+            return;
+        Unit* caster = spell->GetCaster();
+        if (!caster || !caster->IsPlayer())
+            return;
+        AuraEffect const* piercing = nullptr;
+        for (uint32 rank : { 53234u, 53237u, 53238u, 1153234u, 1153237u, 1153238u, 953234u, 953237u, 953238u, 1253234u, 1253237u, 1253238u })
+            if ((piercing = caster->GetAuraEffect(rank, EFFECT_0)))
+                break;
+        SpellInfo const* dot = sSpellMgr->GetSpellInfo(WcmeW1a::PIERCING_SHOTS_DOT);
+        if (!piercing || !dot || dot->GetMaxTicks() <= 0)
+            return;
+        int32 const perTick = int32(CalculatePct(int64(damage), piercing->GetAmount()) / dot->GetMaxTicks());
+        if (perTick > 0)
+            target->CastDelayedSpellWithPeriodicAmount(caster, WcmeW1a::PIERCING_SHOTS_DOT, SPELL_AURA_PERIODIC_DAMAGE, perTick);
+    }
+};
+
+// Unit hooks:
+// - Booming Thunder (272586) and Wind Rager's Volcanic Tempest (274835): their "against monsters" bonus (spell modifier
+//   type 38, which the core ignores) on Earth Shock and Lava Lash when the target is not a player or a player's pet.
+// - Lightning Blade (275049): its Thunder Clap bonus is +100% against monsters and +40% against players; the core
+//   applied both everywhere. The one that does not fit the target is taken back out.
+// - Disembowel: Mutilate deals 20% more to a target bleeding from your Disembowel (Mutilate's own bonus for poisons).
+// - Deconstruct: 80% of its weapon damage with a two-handed weapon.
+// - Vampire Lord (276963): each tick of a Shadow damage-over-time spell of yours gives a stack of Vampiric Essence
+//   (276953), Mind Flay ticks two; each Shadow Mend heal on someone else gives one. Each Mind Sear tick (once per tick,
+//   not per enemy hit) with 3 or more stacks casts its group heal (276955), which spends the 3 stacks itself.
+// - Beacon of Shadow: each Mind Flay tick and each Shadow Mend heal on someone else heals your Beacon ally.
+// - Evoker: Arcane Evoked or Fire Evoked used up (not expired) gives a stack of Frost Evoked (271712).
+class wcme_w1a_unit_hooks : public UnitScript
+{
+public:
+    wcme_w1a_unit_hooks() : UnitScript("wcme_w1a_unit_hooks", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN,
+        UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK, UNITHOOK_MODIFY_HEAL_RECEIVED, UNITHOOK_ON_AURA_REMOVE }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spell) override
+    {
+        if (!target || !attacker || !spell || damage <= 0 || target == attacker || !attacker->IsPlayer())
+            return;
+        int64 value = damage;
+        if (spell->SpellFamilyName == SPELLFAMILY_SHAMAN && !target->IsControlledByPlayer())
+        {
+            for (AuraEffect const* effect : attacker->GetAuraEffectsByType(SPELL_AURA_ADD_PCT_MODIFIER))
+                if ((effect->GetId() == WcmeW1a::BOOMING_THUNDER_BUFF || effect->GetId() == WcmeW1a::VOLCANIC_TEMPEST) &&
+                    effect->GetMiscValue() == 38 && effect->IsAffectedOnSpell(spell))
+                    value = value * (100 + effect->GetAmount()) / 100;
+        }
+        else if (spell->SpellFamilyName == SPELLFAMILY_WARRIOR)
+        {
+            if (Aura const* blade = target->GetAura(WcmeW1a::LIGHTNING_BLADE_DEBUFF, attacker->GetGUID()))
+            {
+                AuraEffect const* monsters = blade->GetEffect(EFFECT_0);
+                AuraEffect const* players = blade->GetEffect(EFFECT_1);
+                if (monsters && players && monsters->IsAffectedOnSpell(spell))
+                    value = value * 100 / (100 + (target->IsControlledByPlayer() ? monsters : players)->GetAmount());
+            }
+            if (WcmeW1a::Named(spell, "Deconstruct"))
+                if (Item const* weapon = attacker->ToPlayer()->GetWeaponForAttack(BASE_ATTACK, true))
+                    if (weapon->GetTemplate()->InventoryType == INVTYPE_2HWEAPON)
+                        value = value * 80 / 100;
+        }
+        else if (spell->SpellFamilyName == SPELLFAMILY_ROGUE && (spell->SpellFamilyFlags[1] & 0x6) && WcmeW1a::Named(spell, "Mutilate"))
+        {
+            for (AuraEffect const* dot : target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+                if (dot->GetCasterGUID() == attacker->GetGUID() && WcmeW1a::Named(dot->GetSpellInfo(), "Disembowel"))
+                {
+                    value = value * 120 / 100;
+                    break;
+                }
+        }
+        else if (spell->SpellFamilyName == SPELLFAMILY_PRIEST && WcmeW1a::Named(spell, "Mind Sear") && attacker->HasAura(WcmeW1a::VAMPIRE_LORD))
+        {
+            Aura const* essence = attacker->GetAura(WcmeW1a::VAMPIRIC_ESSENCE);
+            if (essence && essence->GetStackAmount() >= 3)
+            {
+                TimePoint const now = GameTime::Now();
+                bool ready = false;
+                {
+                    std::lock_guard<std::mutex> guard(WcmeW1a::Lock);
+                    TimePoint& next = WcmeW1a::SearReady[attacker->GetGUID()];
+                    if (now >= next)
+                    {
+                        next = now + 500ms;
+                        ready = true;
+                    }
+                }
+                if (ready)
+                    attacker->CastSpell(attacker, WcmeW1a::VAMPIRE_SEAR_HEAL, true);
+            }
+        }
+        damage = int32(std::clamp<int64>(value, 0, INT32_MAX));
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spell) override
+    {
+        if (!target || !attacker || !spell || !damage || target == attacker || !attacker->IsPlayer() ||
+            spell->SpellFamilyName != SPELLFAMILY_PRIEST || !(spell->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW))
+            return;
+        bool const flay = WcmeW1a::Named(spell, "Mind Flay");
+        if (attacker->HasAura(WcmeW1a::VAMPIRE_LORD))
+            WcmeW1a::AddStacks(attacker, WcmeW1a::VAMPIRIC_ESSENCE, flay ? 2 : 1);
+        if (flay)
+            WcmeW1a::HealBeacon(attacker);
+    }
+
+    // The core passes (healer, target) for a direct heal and (target, healer) for a periodic one; Shadow Mend's heal
+    // is a direct heal, cast by the priest. The swap covers the other order.
+    void ModifyHealReceived(Unit* first, Unit* second, uint32& heal, SpellInfo const* spell) override
+    {
+        if (!first || !second || !heal || first == second || !spell || spell->SpellFamilyName != SPELLFAMILY_PRIEST ||
+            !WcmeW1a::Named(spell, "Shadow Mend"))
+            return;
+        Unit* healer = first;
+        Unit* target = second;
+        if (!healer->HasAura(WcmeW1a::VAMPIRE_LORD) && !WcmeW1a::HasBeacon(healer))
+            std::swap(healer, target);
+        if (!healer->IsPlayer())
+            return;
+        if (healer->HasAura(WcmeW1a::VAMPIRE_LORD))
+            WcmeW1a::AddStacks(healer, WcmeW1a::VAMPIRIC_ESSENCE, 1);
+        WcmeW1a::HealBeacon(healer);
+    }
+
+    void OnAuraRemove(Unit* unit, AuraApplication* aurApp, AuraRemoveMode mode) override
+    {
+        if (!unit || !aurApp || mode != AURA_REMOVE_BY_DEFAULT)
+            return;
+        uint32 const id = aurApp->GetBase()->GetId();
+        if ((id == WcmeW1a::ARCANE_EVOKED || id == WcmeW1a::FIRE_EVOKED) && unit->HasAura(WcmeW1a::EVOKER_TALENT))
+            unit->m_Events.AddEventAtOffset([unit]() { WcmeW1a::AddStacks(unit, WcmeW1a::FROST_EVOKED, 1); }, 1ms);
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w1a_frost_evoked);`n    RegisterSpellScript(spell_wcme_w1a_grove_ranger);`n    RegisterSpellScript(spell_wcme_w1a_slice_and_ice);`n    RegisterSpellScript(spell_wcme_w1a_beacon_of_shadow);`n    RegisterSpellScript(spell_wcme_w1a_devour_mind_extend);`n    RegisterSpellScript(spell_wcme_w1a_combo_dot);`n    RegisterSpellScript(spell_wcme_w1a_align);`n    RegisterSpellScript(spell_wcme_w1a_dragon_roar_stun);`n    new wcme_w1a_spell_hooks();`n    new wcme_w1a_unit_hooks();`n")
+Set-Content $file $text -NoNewline
+}
