@@ -13,8 +13,7 @@
 -- its startup log, Ironfur works as before (shared timer, no base 4%), the companions keep only the action table and
 -- the CoA Light's Beacon binding does nothing (the stock script looks for Beacon 53563 and returns).
 -- Safe to run again: 000-reset removes every spell_wcme_ binding, and the Light's Beacon binding is deleted before it
--- is added. 000-reset does not remove that one binding (its list of core-script bindings is not edited here): to undo
--- it, delete the row by hand or in a new file. Not tested in game: unverified until a player report or an automated
+-- is added; it is listed in wcme_owned as core_script, so 000-reset removes it (as for file 210). Not tested in game: unverified until a player report or an automated
 -- test.
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (760100, 'spell_wcme_ironfur'),
