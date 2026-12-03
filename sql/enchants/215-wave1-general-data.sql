@@ -30,7 +30,8 @@
 --   with the core's Lightning Shield row as the model. Proc flags set to the being-hit bits only (139944: melee,
 --   ranged and spell attacks taken): the spell's own flags (139964) also hold the wearer's own melee swings and
 --   melee abilities, and the tooltip strikes back only when the wearer is hit. Creatures-only damage reduction:
---   patch 55.
+--   patch 55. The CoA copy 1578581-1578591 (its own rank chain, same flags) gets the same row. It has no
+--   SkillLineAbility row, so it may never reach players.
 -- Voice of Bwonsamdi 280920: your periodic damage now sets off Trapped Spirits (280921) at the ticking enemy, as the
 --   Witch Doctor version does. It never fired (no proc flags). Outlier: the tooltip gives no chance or cooldown and
 --   the Witch Doctor version has none; assumed at most once a second so fast-ticking damage cannot spam it.
@@ -62,12 +63,14 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) SELECT 'spell_bonus_data', `entry`
 INSERT IGNORE INTO `spell_bonus_data` SELECT * FROM `wcme_new_bonus`;
 DROP TEMPORARY TABLE `wcme_new_bonus`;
 
--- Proc rules: One With The Light, Thunder Hide (every rank), Voice of Bwonsamdi.
-INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 275358), ('spell_proc', -277080), ('spell_proc', 280920);
-DELETE FROM `spell_proc` WHERE `SpellId` IN (275358, -277080, 280920);
+-- Proc rules: One With The Light, Thunder Hide (every rank, and every rank of CoA copy 1578581), Voice of Bwonsamdi.
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 275358), ('spell_proc', -277080), ('spell_proc', -1578581),
+    ('spell_proc', 280920);
+DELETE FROM `spell_proc` WHERE `SpellId` IN (275358, -277080, -1578581, 280920);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (275358, 0, 10, 0, 425984, 0, 16, 1, 2, 0, 0, 0, 0, 100, 1000, 0),
 (-277080, 0, 0, 0, 0, 0, 139944, 1, 0, 0, 2, 0, 0, 0, 3000, 0),
+(-1578581, 0, 0, 0, 0, 0, 139944, 1, 0, 0, 2, 0, 0, 0, 3000, 0),
 (280920, 0, 0, 0, 0, 0, 262144, 1, 2, 0, 0, 0, 0, 100, 1000, 0);
 
 -- Links: Devil's Ignition's cooldown cut, Serpent Strike's combo point and buff (cast with each rank), One With The

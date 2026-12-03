@@ -3390,7 +3390,8 @@ class spell_wcme_dragon_warrior_roar : public SpellScript
 // One With The Light (275358): its Holy strike (275359) comes only from Crusader Strike and Divine Storm. The proc
 // row's Paladin mask (sql 215) also names Hammer of the Righteous (0x40000 in the second mask word), which a CoA
 // Crusader Strike (975170) shares, so the mask cannot drop it: every Hammer of the Righteous (stock 53595 and the CoA
-// copies, found by name at load into WcmeHammerOfTheRighteous) is turned away here by its first rank.
+// copies, found at load into WcmeHammerOfTheRighteous: every spell whose name contains Hammer of the Righteous, so
+// renamed copies such as 653595 count too) is turned away here by id or first rank.
 static std::unordered_set<uint32> WcmeHammerOfTheRighteous;
 
 class spell_wcme_one_with_the_light : public AuraScript
@@ -3413,7 +3414,7 @@ class spell_wcme_one_with_the_light : public AuraScript
 
 // Damage hooks for three of the fixes above. Each returns at its first check for everyone it does not concern.
 // - Time-bind (276344 and its CoA copy 1576859): adds each hit the bound ally takes to the bond's running total.
-// - Thunder Hide (277080 and its 10 later ranks): its damage reduction is only against creatures, as the tooltip
+// - Thunder Hide (277080 and its CoA copy 1578581, 11 ranks each): its damage reduction is only against creatures, as the tooltip
 //   says. The core honours the "creatures only" marker only for one tuning aura, so against players and their pets
 //   the reduction is taken back out here.
 // - One With The Light (275358, through 275369): physical damage done is 30% lower against players and their pets,
@@ -3442,8 +3443,11 @@ public:
         if (!attacker->IsControlledByPlayer())
             return damage;
         for (AuraEffect const* effect : target->GetAuraEffectsByType(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN))
-            if (effect->GetSpellInfo()->GetFirstRankSpell()->Id == 277080 && effect->GetAmount() < 0 && effect->GetAmount() > -100)
+        {
+            uint32 const first = effect->GetSpellInfo()->GetFirstRankSpell()->Id;
+            if ((first == 277080 || first == 1578581) && effect->GetAmount() < 0 && effect->GetAmount() > -100)
                 damage = damage * 100 / (100 + effect->GetAmount());
+        }
         if (physical && target->IsControlledByPlayer() && attacker->HasAura(275369))
             damage = damage * 70 / 85;
         return damage;
@@ -3496,7 +3500,7 @@ public:
         char const* name = info->SpellName[0];
         if (!name || !name[0])
             return;
-        if (std::strcmp(name, "Hammer of the Righteous") == 0)
+        if (std::strstr(name, "Hammer of the Righteous"))
             WcmeHammerOfTheRighteous.insert(info->Id);
         else if (std::strcmp(name, "Rockbiter Weapon") == 0)
             for (SpellEffectInfo const& effect : info->Effects)
