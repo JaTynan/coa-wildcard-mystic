@@ -3,9 +3,11 @@
 -- WITH THAT VERSION OF patches/55-talent-fixes.ps1 (and of mystic-enchants-scripts.patch, for the enchant Dragon Roar
 -- gate below). Until that build is installed the server only logs the unknown script names and the scripted parts do
 -- nothing. Patch night applies sql/enchants before every start, so these rows also go live on a night the build
--- fails. Slice and Ice's proc row is limited to Sinister Strike and Eviscerate criticals (rogue class flags), so on a
--- server without the build it can only cast Ice Lance on those, without the "if you know Ice Lance" check; with the
--- build its script adds that check. The Ice Lance energy part is in the build's spell hooks, not this row. The data
+-- fails. Slice and Ice's proc row uses the rogue class flags of Sinister Strike and Eviscerate (no tighter mask
+-- exists). Other rogue abilities share those flags (Disembowel, Pistol Shot, Thrust, Panache, the elemental Strikes and
+-- Finishes), so on a server without the build a critical hit from any of them casts Ice Lance, without the "if you
+-- know Ice Lance" check. With the build the script allows only Sinister Strike and Eviscerate (by name, every rank and
+-- copy) and adds the check. The Ice Lance energy part is in the build's spell hooks, not this row. The data
 -- part is in 212-wave1a-data-fixes.sql. Sources: our client spell data (Spell.dbc) and each spell's own tooltip. Paraphrased.
 --
 -- Evoker (271706): Frost Evoked (271712) grants Evoker (271714) on each Frostbolt cast (row below); each stack gained
@@ -25,7 +27,8 @@
 -- Distortion stack when the ally has your Time-bound.
 -- Dragon Roar: the stun helper 271899 stuns only at 3 stacks of Dragon Fury. Fix wave 1 group B (PR #395) owns the
 -- stun for Dragon Roar 271895 and 271912-271916 (its script stops them casting 271899 and casts the stun itself at 3
--- stacks); this gate covers the other copy that casts 271899 (993053) and gives the same result if B is not built.
+-- stacks); this gate covers the other copy that casts 271899 (993053). Without B's change it also runs for those
+-- ranks: they then stun at 3 stacks of either the talent's Dragon Fury or the enchant's (954253).
 -- The stun is an area spell, which the core casts in the launch step; both gates (ours, and the Dragon Warrior
 -- enchant's spell_wcme_dragon_roar_stun on 954251 in mystic-enchants-scripts.patch) now check in both launch steps.
 -- Ours uses up whichever Dragon Fury stacks gave the stun (the talent's 271896 or the enchant's 954253).

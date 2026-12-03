@@ -2910,6 +2910,7 @@ constexpr uint32 VAMPIRIC_ESSENCE = 276953;
 constexpr uint32 VAMPIRE_SEAR_HEAL = 276955;
 constexpr uint32 BEACON_OF_SHADOW = 276960;
 constexpr uint32 BEACON_HEAL = 276950;
+constexpr uint32 SHADOW_MEND_HEAL = 276996;
 constexpr uint32 PIERCING_SHOTS_DOT = 63468;
 constexpr uint32 DRAGON_FURY = 271896;
 constexpr uint32 DRAGON_FURY_ENCHANT = 954253;
@@ -3108,7 +3109,11 @@ class spell_wcme_w1a_slice_and_ice : public AuraScript
         Player const* player = GetTarget()->ToPlayer();
         if (!spell || !player || !eventInfo.GetActionTarget() || !(eventInfo.GetHitMask() & PROC_HIT_CRITICAL))
             return false;
-        return spell->SpellFamilyName == SPELLFAMILY_ROGUE && (spell->SpellFamilyFlags[0] & 0x20002) && // Sinister Strike, Eviscerate
+        // The proc row's class flags also match other rogue strikes and finishers that share them (Disembowel, Pistol
+        // Shot, Thrust, Panache, the elemental Strikes and Finishes), so the two abilities are picked by name: every
+        // rank and copy of Sinister Strike and Eviscerate.
+        return spell->SpellFamilyName == SPELLFAMILY_ROGUE &&
+            (WcmeW1a::Named(spell, "Sinister Strike") || WcmeW1a::Named(spell, "Eviscerate")) &&
             WcmeW1a::KnowsAny(player, { 30455, 30483, 30484, 300908, 300909, 42913, 42914, 1130455, 1130456, 1130457,
                 1142913, 1142914, 1142915, 1142916 });
     }
@@ -3281,7 +3286,8 @@ class spell_wcme_w1a_align : public SpellScript
 // the roar's own damage still gets their bonus). Ownership with fix wave 1 group B: B's spell_wcme_dragon_warrior_roar
 // (bound to Dragon Roar 271895 and 271912-271916) stops those ranks from casting 271899 at all and casts the stun
 // itself at 3 stacks, so this gate never runs for them. It covers the other copy that casts 271899 (993053, an
-// enchant's Dragon Roar), and every rank if B's change is not in the build; the result is the same either way.
+// enchant's Dragon Roar). Without B's change it also runs for those ranks: then they stun at 3 stacks of either the
+// talent's Dragon Fury or the Dragon Warrior enchant's (954253), and use up the stacks that gave the stun.
 class spell_wcme_w1a_dragon_roar_stun : public SpellScript
 {
     PrepareSpellScript(spell_wcme_w1a_dragon_roar_stun);
@@ -3348,7 +3354,21 @@ class spell_wcme_w1a_serpent_form : public AuraScript
 class wcme_w1a_player_hooks : public PlayerScript
 {
 public:
-    wcme_w1a_player_hooks() : PlayerScript("wcme_w1a_player_hooks", { PLAYERHOOK_ON_AFTER_UPDATE_ATTACK_POWER_AND_DAMAGE }) { }
+    wcme_w1a_player_hooks() : PlayerScript("wcme_w1a_player_hooks", { PLAYERHOOK_ON_AFTER_UPDATE_ATTACK_POWER_AND_DAMAGE,
+        PLAYERHOOK_ON_LOGOUT }) { }
+
+    // The four per-player maps of this section forget a player who logs out.
+    void OnPlayerLogout(Player* player) override
+    {
+        if (!player)
+            return;
+        ObjectGuid const guid = player->GetGUID();
+        std::lock_guard<std::mutex> guard(WcmeW1a::Lock);
+        WcmeW1a::Beacon.erase(guid);
+        WcmeW1a::EvokedCasts.erase(guid);
+        WcmeW1a::SearReady.erase(guid);
+        WcmeW1a::FocusedBurstHits.erase(guid);
+    }
 
     void OnPlayerAfterUpdateAttackPowerAndDamage(Player* player, float& level, float& baseAttackPower, float& attackPowerMod,
         float& /*attackPowerMultiplier*/, bool ranged) override
@@ -3558,8 +3578,9 @@ public:
     void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spell) override
     {
         if (!target || !attacker || !spell || !damage || target == attacker || !attacker->IsPlayer() ||
-            spell->SpellFamilyName != SPELLFAMILY_PRIEST || !(spell->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW))
-            return;
+            spell->SpellFamilyName != SPELLFAMILY_PRIEST || !(spell->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW) ||
+            spell->HasAura(SPELL_AURA_PERIODIC_HEAL) || spell->HasAura(SPELL_AURA_OBS_MOD_HEALTH))
+            return; // the core also calls this hook for heal ticks; the tooltip counts damage ticks only
         bool const flay = WcmeW1a::Named(spell, "Mind Flay");
         if (attacker->HasAura(WcmeW1a::VAMPIRE_LORD))
             WcmeW1a::AddStacks(attacker, WcmeW1a::VAMPIRIC_ESSENCE, flay ? 2 : 1);
@@ -3568,11 +3589,11 @@ public:
     }
 
     // The core passes (healer, target) for a direct heal (Unit::HealBySpell) and (target, healer) for a periodic one.
-    // Shadow Mend's heal (276996) is a direct heal cast by the priest, so the first unit is the healer.
+    // Shadow Mend's heal (276996, the heal every rank of the Shadow Mend 276995 the two tooltips mean casts) is a direct
+    // heal cast by the priest, so the first unit is the healer. Other spells named Shadow Mend do not count.
     void ModifyHealReceived(Unit* healer, Unit* target, uint32& heal, SpellInfo const* spell) override
     {
-        if (!healer || !target || !heal || healer == target || !spell || spell->SpellFamilyName != SPELLFAMILY_PRIEST ||
-            !WcmeW1a::Named(spell, "Shadow Mend") || spell->HasAura(SPELL_AURA_PERIODIC_HEAL))
+        if (!healer || !target || !heal || healer == target || !spell || spell->Id != WcmeW1a::SHADOW_MEND_HEAL)
             return;
         if (!healer->IsPlayer())
             return;
