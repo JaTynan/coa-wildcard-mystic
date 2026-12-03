@@ -1658,6 +1658,45 @@ class spell_wcme_kunai_consume : public SpellScript
     }
 };
 
+// Wildcard: Master of Kunai's buff (277476) puts a Kunai stack (277477) on each enemy a Shuriken Toss hits (sql 176
+// gives the buff its trigger). Shadow Dagger shares Shuriken Toss's class flag, so the trigger alone would count it
+// too; the tooltip names Shuriken Toss only (James, 3 Dec: "do not leave our functions or features").
+class spell_wcme_master_of_kunai_stacks : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_master_of_kunai_stacks);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        static std::unordered_set<uint32> const shurikenToss = { 954835, 955223, 955224, 955225, 955226, 955227, 955228,
+            2304835 };
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && shurikenToss.contains(spell->Id);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_master_of_kunai_stacks::CheckProc);
+    }
+};
+
+// Wildcard: Master of Kunai's buff (277476) also gives Shuriken Toss 2 more targets through the same class flag, which
+// Shadow Dagger shares; the tooltip names Shuriken Toss (and Glaive Toss, handled in its own script), so Shadow Dagger
+// keeps its own target count.
+class wcme_master_of_kunai_targets : public GlobalScript
+{
+public:
+    wcme_master_of_kunai_targets() : GlobalScript("wcme_master_of_kunai_targets", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* /*affectSpell*/, SpellInfo const* checkSpell, SpellModifier const* mod,
+        bool& affected) override
+    {
+        static std::unordered_set<uint32> const shadowDagger = { 284570, 982466, 982499, 982500, 982501, 982502, 982503,
+            982504, 1587629, 1587633 };
+        if (affected && mod && mod->spellId == 277476 && checkSpell && shadowDagger.contains(checkSpell->Id))
+            affected = false;
+    }
+};
+
 // Wildcard: two Shuriken Toss talents, checked when a player casts Shuriken Toss (before its spell modifiers and their
 // charges are used up, so the third cast of Toss and Throw still counts).
 // Shuriken Toss here means the ids carrying the class flag Toss and Throw's cost reduction uses (so each counted
@@ -1693,7 +1732,7 @@ public:
 
 '@
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
-$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_raging_onslaught);`n    RegisterSpellScript(spell_wcme_kunai_consume);`n    new wcme_shuriken_toss_talents();`n")
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_raging_onslaught);`n    RegisterSpellScript(spell_wcme_kunai_consume);`n    RegisterSpellScript(spell_wcme_master_of_kunai_stacks);`n    new wcme_master_of_kunai_targets();`n    new wcme_shuriken_toss_talents();`n")
 Set-Content $file $text -NoNewline
 }
 
