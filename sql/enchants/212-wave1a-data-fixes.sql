@@ -17,8 +17,8 @@
 -- Templar of Flame (272101): the core's rule names only the stock Judgements; rule 200 adds the CoA versions (1120271,
 -- 1153407, 1153408), as file 170 does for other talents.
 -- Shadow Infusion (285942): Death and Decay is cast on the ground, so the core's cast rule put the debuff on you. Rule
--- 201 puts it on each enemy Death and Decay's damage (52212, 1152212) hits. The core's own rule is left as it ships:
--- it still puts a harmless copy on you when you cast Death and Decay.
+-- 201 puts it on each enemy Death and Decay's damage (52212, 1152212) hits. The core's own rule is left as it ships;
+-- the copy it put on you is taken off by the build's hook (file 213), and until then it does nothing harmful.
 -- Beam of Hatred (278000 ranks): a passive held while you know it (278002, wcme_spell_companion) takes 3 sec off every
 -- rank's cooldown when you cast Soul Fire or Chaos Bolt (action table; the spells are picked by the proc row's class
 -- flags). Ranks 2-6 lacked rank 1's grant of Hatred Unleashed (278296) after a full channel; our copies add it.
@@ -26,13 +26,16 @@
 -- Medicinal Sting (276885 ranks): a passive held while you know it (276889) heals allies within 30 yards of the
 -- target each time the sting ticks (276921, made an instant heal: its own data was a periodic heal with no duration),
 -- and Chimera Shot on a stung target sends the Medicinal Pulse (276881). Spell power and attack power scaling from the
--- tooltip for the sting, the heal and the pulse. The CoA copy (1578163 ranks) has its own helper spells and is not
--- changed here.
+-- tooltip for the sting, the heal and the pulse. The CoA copy (1578163 ranks) gets the same through its own helpers:
+-- passive 1578164 heals up to 5 allies within 15 yards of the target each tick (1578176, made an instant heal), with
+-- 0.95% of healing power plus 1.877% of attack power; its sting ticks scale as the other's. (Its tooltip names no
+-- Chimera Shot pulse; it is already single-target in the data.)
 -- Prayer of Preservation (276250 ranks and its CoA copy 1576669 ranks): the last heal of the channel is 70% stronger,
 -- with the Legendary's script (spell_wcme_prayer_of_preservation_hot, already in the build). Each heal tick scales with
 -- 4.823% of healing power plus 1% of attack power, as the tooltip gives it (the data had 100% of spell power).
 -- Serpent Form (275656): Poisonous Strikes (275705) on every auto attack while in the form (linked 275679 with an auto
 -- attack proc row), with its spell power and attack power scaling.
+-- (Its attack power from the tooltip, level plus 25% of Agility, is in the build, file 213.)
 -- Shadow Waste Bolt (284492 ranks): 44.2% of spell power plus 28.7% of attack power; Waste (284505) ticks for 22.5%
 -- and 14.6%, and 4.5 per level (our copy; the other two copies of Waste already have 4.5).
 -- Stormhammer (273955 ranks): rank 1 60% of spell power plus 40% of attack power, ranks 2-6 50% and 32.5%; high threat
@@ -50,7 +53,7 @@
 
 -- Spell data copies, only where the core has no row of its own.
 CREATE TEMPORARY TABLE `wcme_new_spell` (`id` INT NOT NULL PRIMARY KEY);
-INSERT INTO `wcme_new_spell` VALUES (271713), (278296), (278235), (278236), (278237), (278238), (278239), (276921), (284505);
+INSERT INTO `wcme_new_spell` VALUES (271713), (278296), (278235), (278236), (278237), (278238), (278239), (276921), (284505), (1578176);
 DELETE FROM `wcme_new_spell` WHERE `id` IN (SELECT `ID` FROM `spell_dbc`);
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) SELECT 'spell_dbc', `id` FROM `wcme_new_spell`;
 DROP TEMPORARY TABLE `wcme_new_spell`;
@@ -63,18 +66,20 @@ INSERT IGNORE INTO `spell_dbc` VALUES
 (278238, 3823, 1, 0, 65536, 16388, 524288, 0, 0, 8704, 0, 0, 2097152, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 60000, 60000, 15, 0, 31788, 0, 101, 0, 76, 68, 68, 28, 0, 0, 0, 0, 0, 4, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 6, 6, 1, 0, 1, 0.0, 0.0, 0.0, -1, 0, 0, 0, 0, 0, 0, 1, 6, 0, 0, 0, 0, 0, 0, 0, 23, 23, 0, 5000, 500, 0.0, 0.0, 1.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 278296, 278168, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 231081, 0, 2356, 0, 0, 'Beam of Hatred', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 20, 133, 1500, 0, 5, 0, 0, 0, 0, 1, 1, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 36, 0, 0, 0, 0.0, 0.0, 0.0, 182, 0),
 (278239, 3823, 1, 0, 65536, 16388, 524288, 0, 0, 8704, 0, 0, 2097152, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 60000, 60000, 15, 0, 31788, 0, 101, 0, 0, 78, 78, 28, 0, 0, 0, 0, 0, 4, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 6, 6, 1, 0, 1, 0.0, 0.0, 0.0, -1, 0, 0, 0, 0, 0, 0, 1, 6, 0, 0, 0, 0, 0, 0, 0, 23, 23, 0, 5000, 500, 0.0, 0.0, 1.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 278296, 278169, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 231081, 0, 2356, 0, 0, 'Beam of Hatred', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 20, 133, 1500, 0, 5, 0, 0, 0, 0, 1, 1, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 36, 0, 0, 0, 0.0, 0.0, 0.0, 182, 0),
 (276921, 0, 0, 0, 327680, 0, 4, 67371136, 0, 512, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 80, 1, 0, 0, 0, 0, 0, 0, 0, 13, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 10, 0, 0, 1, 0, 1, 1.23, 0.0, 0.0, 4, 0, -1, 0, 0, 0, 31, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 1000, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99524, 0, 64108, 64108, 50, 'Medicinal Sting Heal', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 9, 16384, 0, 0, 5, 3, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
+(1578176, 0, 0, 0, 327680, 0, 4, 67371136, 0, 512, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 80, 1, 0, 0, 0, 0, 0, 0, 0, 13, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 10, 0, 0, 1, 0, 1, 1.23, 0.0, 0.0, 4, 0, -1, 0, 0, 0, 31, 0, 0, 0, 0, 0, 18, 0, 0, 0, 0, 0, 0, 1000, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99524, 0, 64108, 64108, 50, 'Medicinal Sting Heal', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 9, 16384, 0, 0, 5, 1, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
 (284505, 0, 3, 0, 327680, 0, 1074266116, 67109376, 1048576, 0, 0, 33554432, 136314880, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 8, 0, 0, 0, 100, 0, 80, 1, 0, 32, 0, 0, 0, 0, 0, 6, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 1, 1, 1, 4.5, 0.0, 0.0, 1, -1, -1, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 2000, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20468, 0, 53012, 53012, 0, 'Waste', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 9, 133, 0, 0, 5, 0, 1073741824, 0, 0, 1, 2, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 40, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
 
 -- Proc rows.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 273252), ('spell_proc', 270032), ('spell_proc', 278002),
-('spell_proc', 276889), ('spell_proc', 275679);
-DELETE FROM `spell_proc` WHERE `SpellId` IN (273252, 270032, 278002, 276889, 275679);
+('spell_proc', 276889), ('spell_proc', 275679), ('spell_proc', 1578164);
+DELETE FROM `spell_proc` WHERE `SpellId` IN (273252, 270032, 278002, 276889, 275679, 1578164);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (273252, 0, 6, 1048576, 0, 0, 262144, 1, 0, 0, 0, 0, 0, 15, 0, 0),
 (270032, 0, 0, 0, 0, 0, 16, 1, 2, 0, 0, 0, 0, 100, 5000, 0),
 (278002, 0, 5, 0, 131200, 0, 65536, 0, 1, 0, 0, 0, 0, 100, 0, 0),
 (276889, 0, 0, 0, 0, 0, 262400, 1, 2, 0, 0, 0, 0, 100, 0, 0),
-(275679, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 100, 0, 0);
+(275679, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 100, 0, 0),
+(1578164, 0, 0, 0, 0, 0, 262144, 1, 0, 0, 0, 0, 0, 100, 0, 0);
 
 -- Links: Swashbuckler: Matched Blows to its scripted twin; Serpent Form's auto attack passive.
 DELETE FROM `spell_linked_spell` WHERE `type` = 2 AND ((`spell_trigger` = 281597 AND `spell_effect` = 81219) OR
@@ -91,7 +96,7 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
 (285942, 0, 201, 'damage', 0, '52212 1152212', 100, 0, '', '', '', '', '', 0, 0, 'WCME: Shadow Infusion: the debuff on each enemy Death and Decay damages');
 
 -- Passives held while the ability is known.
-DELETE FROM `wcme_spell_companion` WHERE `passive_spell` IN (278002, 276889);
+DELETE FROM `wcme_spell_companion` WHERE `passive_spell` IN (278002, 276889, 1578164);
 INSERT INTO `wcme_spell_companion` (`ability_spell`, `passive_spell`, `flags`, `comment`) VALUES
 (278000, 278002, 0, 'Beam of Hatred: Soul Fire and Chaos Bolt cut its cooldown'),
 (278235, 278002, 0, 'Beam of Hatred: Soul Fire and Chaos Bolt cut its cooldown'),
@@ -110,22 +115,36 @@ INSERT INTO `wcme_spell_companion` (`ability_spell`, `passive_spell`, `flags`, `
 (276916, 276889, 0, 'Medicinal Sting: its ticks heal allies near the target'),
 (276917, 276889, 0, 'Medicinal Sting: its ticks heal allies near the target'),
 (276918, 276889, 0, 'Medicinal Sting: its ticks heal allies near the target'),
-(276919, 276889, 0, 'Medicinal Sting: its ticks heal allies near the target');
+(276919, 276889, 0, 'Medicinal Sting: its ticks heal allies near the target'),
+(1578163, 1578164, 0, 'Medicinal Sting (CoA copy): its ticks heal 5 allies near the target'),
+(1578165, 1578164, 0, 'Medicinal Sting (CoA copy): its ticks heal 5 allies near the target'),
+(1578166, 1578164, 0, 'Medicinal Sting (CoA copy): its ticks heal 5 allies near the target'),
+(1578167, 1578164, 0, 'Medicinal Sting (CoA copy): its ticks heal 5 allies near the target'),
+(1578168, 1578164, 0, 'Medicinal Sting (CoA copy): its ticks heal 5 allies near the target'),
+(1578169, 1578164, 0, 'Medicinal Sting (CoA copy): its ticks heal 5 allies near the target'),
+(1578170, 1578164, 0, 'Medicinal Sting (CoA copy): its ticks heal 5 allies near the target'),
+(1578171, 1578164, 0, 'Medicinal Sting (CoA copy): its ticks heal 5 allies near the target'),
+(1578172, 1578164, 0, 'Medicinal Sting (CoA copy): its ticks heal 5 allies near the target'),
+(1578173, 1578164, 0, 'Medicinal Sting (CoA copy): its ticks heal 5 allies near the target'),
+(1578174, 1578164, 0, 'Medicinal Sting (CoA copy): its ticks heal 5 allies near the target'),
+(1578175, 1578164, 0, 'Medicinal Sting (CoA copy): its ticks heal 5 allies near the target');
 
 -- Action rows for those passives (spell_wcme_enchant_action).
-DELETE FROM `wcme_enchant_action` WHERE `enchant_spell` IN (278002, 276889);
+DELETE FROM `wcme_enchant_action` WHERE `enchant_spell` IN (278002, 276889, 1578164);
 INSERT INTO `wcme_enchant_action` (`enchant_spell`, `rule`, `spells`, `school_mask`, `target_aura`, `requires_aura`, `chance`, `cooldown_ms`, `action`, `action_spells`, `amount`, `comment`) VALUES
 (278002, 0, '', 0, '', '', 100, 0, 'reduce_cooldown', '278000 278235 278236 278237 278238 278239', 3000, 'Beam of Hatred: Soul Fire or Chaos Bolt (proc row class flags) takes 3 sec off every rank'),
 (276889, 0, '276885 276909 276910 276911 276912 276913 276914 276915 276916 276917 276918 276919', 0, '', '', 100, 0, 'cast_target', '276921', 0, 'Medicinal Sting: each tick heals allies near the target'),
-(276889, 1, '53209 1153209 1253209', 0, '276885 276909 276910 276911 276912 276913 276914 276915 276916 276917 276918 276919', '', 100, 0, 'cast_target', '276881', 0, 'Medicinal Sting: Chimera Shot on a stung target sends the Medicinal Pulse');
+(276889, 1, '53209 1153209 1253209', 0, '276885 276909 276910 276911 276912 276913 276914 276915 276916 276917 276918 276919', '', 100, 0, 'cast_target', '276881', 0, 'Medicinal Sting: Chimera Shot on a stung target sends the Medicinal Pulse'),
+(1578164, 0, '1578163 1578165 1578166 1578167 1578168 1578169 1578170 1578171 1578172 1578173 1578174 1578175', 0, '', '', 100, 0, 'cast_target', '1578176', 0, 'Medicinal Sting (CoA copy): each tick heals 5 allies near the target');
 
 -- Bindings to scripts already in the build (spell_wcme_ ones are cleared by 000-reset; the core's Deconstruct script
 -- is listed in wcme_owned as core_script, which 000-reset clears too).
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (278002, 276889, 276250, 276251, 276252, 276253, 276254, 276255, 276256, 1576669, 1576670, 1576671, 1576672, 1576673, 1576674, 1576675)
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (278002, 276889, 1578164, 276250, 276251, 276252, 276253, 276254, 276255, 276256, 1576669, 1576670, 1576671, 1576672, 1576673, 1576674, 1576675)
     AND `ScriptName` LIKE 'spell\_wcme\_%';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (278002, 'spell_wcme_enchant_action'),
 (276889, 'spell_wcme_enchant_action'),
+(1578164, 'spell_wcme_enchant_action'),
 (276250, 'spell_wcme_prayer_of_preservation_hot'),
 (276251, 'spell_wcme_prayer_of_preservation_hot'),
 (276252, 'spell_wcme_prayer_of_preservation_hot'),
@@ -220,6 +239,19 @@ INSERT INTO `wcme_new_bonus` VALUES
 (276919, 0, 0.066, 0, 0.066, 'WCME: Medicinal Sting'),
 (276921, 0.051, 0, 0.102, 0, 'WCME: Medicinal Sting heal'),
 (276881, 0.15, 0, 0.3, 0, 'WCME: Medicinal Pulse'),
+(1578163, 0, 0.066, 0, 0.066, 'WCME: Medicinal Sting (CoA copy)'),
+(1578165, 0, 0.066, 0, 0.066, 'WCME: Medicinal Sting (CoA copy)'),
+(1578166, 0, 0.066, 0, 0.066, 'WCME: Medicinal Sting (CoA copy)'),
+(1578167, 0, 0.066, 0, 0.066, 'WCME: Medicinal Sting (CoA copy)'),
+(1578168, 0, 0.066, 0, 0.066, 'WCME: Medicinal Sting (CoA copy)'),
+(1578169, 0, 0.066, 0, 0.066, 'WCME: Medicinal Sting (CoA copy)'),
+(1578170, 0, 0.066, 0, 0.066, 'WCME: Medicinal Sting (CoA copy)'),
+(1578171, 0, 0.066, 0, 0.066, 'WCME: Medicinal Sting (CoA copy)'),
+(1578172, 0, 0.066, 0, 0.066, 'WCME: Medicinal Sting (CoA copy)'),
+(1578173, 0, 0.066, 0, 0.066, 'WCME: Medicinal Sting (CoA copy)'),
+(1578174, 0, 0.066, 0, 0.066, 'WCME: Medicinal Sting (CoA copy)'),
+(1578175, 0, 0.066, 0, 0.066, 'WCME: Medicinal Sting (CoA copy)'),
+(1578176, 0.0095, 0, 0.01877, 0, 'WCME: Medicinal Sting heal (CoA copy)'),
 (276261, 0.04823, 0, 0.01, 0, 'WCME: Prayer of Preservation heal'),
 (276262, 0.04823, 0, 0.01, 0, 'WCME: Prayer of Preservation heal'),
 (276263, 0.04823, 0, 0.01, 0, 'WCME: Prayer of Preservation heal'),

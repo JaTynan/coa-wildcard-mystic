@@ -2862,9 +2862,10 @@ Set-Content $file $text -NoNewline
 # ---- Fix wave 1, group A (3 Dec 2026; docs/audits/ability-ledger.csv, abilities and talents of the website's example
 # builds): Evoker, Grove Ranger, Slice and Ice, Beacon of Shadow, Devour Mind, Disembowel and Serpent Venom scaling,
 # Align, Dragon Roar's stun, Holy Ascension's Ascended, Wind Rager and Booming Thunder against monsters, Lightning
-# Blade, Disembowel's Mutilate bonus, Deconstruct with a two-hander, Vampire Lord, and Focused Burst with Piercing
-# Shots. sql/enchants/213-wave1a-scripts.sql binds the spell scripts and gives the procs their rows; the two hook
-# classes need no rows. Each part's comment says what it does.
+# Blade, Disembowel's Mutilate bonus, Deconstruct with a two-hander, Vampire Lord, Focused Burst (Piercing Shots and
+# its 10% loss per hit), Serpent Form's attack power and Shadow Infusion's self-copy. sql/enchants/213-wave1a-scripts.sql
+# binds the spell scripts and gives the procs their rows; the three hook classes need no rows. Each part's comment
+# says what it does.
 Write-Host "Patch: fix wave 1 group A (Evoker, Grove Ranger, Slice and Ice, Beacon of Shadow, Vampire Lord and others)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
@@ -2912,11 +2913,17 @@ constexpr uint32 BEACON_HEAL = 276950;
 constexpr uint32 PIERCING_SHOTS_DOT = 63468;
 constexpr uint32 DRAGON_FURY = 271896;
 constexpr uint32 DRAGON_FURY_ENCHANT = 954253;
+constexpr uint32 SERPENT_FORM = 275656;
+constexpr uint32 SHADOW_INFUSION_DEBUFF = 285945;
+constexpr uint32 FOCUSED_BURST = 284079;
+constexpr uint32 FOCUSED_BURST_MISSILE = 284084;
 
 std::mutex Lock;                                                    // the maps below are shared by map threads
 std::unordered_map<ObjectGuid, ObjectGuid> Beacon;                  // priest -> their Beacon of Shadow ally
 std::unordered_map<ObjectGuid, std::deque<uint32>> EvokedCasts;     // mage -> casts that used Missile Barrage or Brain Freeze
 std::unordered_map<ObjectGuid, TimePoint> SearReady;                // priest -> when Mind Sear may next spend Essence
+struct BurstHits { TimePoint Start; uint8 Hits = 0; };
+std::unordered_map<ObjectGuid, BurstHits> FocusedBurstHits;         // hunter -> hits of the current Focused Burst
 
 bool Named(SpellInfo const* spell, char const* name)
 {
@@ -3263,9 +3270,12 @@ class spell_wcme_w1a_align : public SpellScript
     }
 };
 
-// Dragon Roar (271895 ranks): its hidden helper (271899) stuns every time; Dragon Warrior's Dragon Fury (271896, or the
-// enchant's 954253) says the stun comes only at its 3 stacks. The roar uses the stacks up (half a second later, so the
-// roar's own damage still gets their bonus).
+// Dragon Roar's hidden stun helper (271899): it stunned every time; Dragon Warrior's Dragon Fury (271896, or the
+// enchant's 954253) says the stun comes only at its 3 stacks, and the roar uses the stacks up (half a second later, so
+// the roar's own damage still gets their bonus). Ownership with fix wave 1 group B: B's spell_wcme_dragon_warrior_roar
+// (bound to Dragon Roar 271895 and 271912-271916) stops those ranks from casting 271899 at all and casts the stun
+// itself at 3 stacks, so this gate never runs for them. It covers the other copy that casts 271899 (993053, an
+// enchant's Dragon Roar), and every rank if B's change is not in the build; the result is the same either way.
 class spell_wcme_w1a_dragon_roar_stun : public SpellScript
 {
     PrepareSpellScript(spell_wcme_w1a_dragon_roar_stun);
@@ -3285,6 +3295,46 @@ class spell_wcme_w1a_dragon_roar_stun : public SpellScript
     void Register() override
     {
         OnEffectLaunchTarget += SpellEffectFn(spell_wcme_w1a_dragon_roar_stun::HandleStun, EFFECT_1, SPELL_EFFECT_TRIGGER_SPELL);
+    }
+};
+
+// Serpent Form (275656): it puts you in cat form, and the core's attack power formula for cat form is the druid's
+// (twice Strength, plus Agility, plus the feral weapon bonus) for classes that count as druids for stats, and nothing
+// at all for a Wildcard Hero (class 10 matches no class in that formula). The tooltip gives the form's own bonus: your
+// level plus 25% of Agility. While Serpent Form is on, a druid-like class keeps only its out-of-form base (twice
+// Strength) and everyone gets the tooltip's bonus on top. The aura script makes the server work attack power out again
+// when the form starts and ends.
+class spell_wcme_w1a_serpent_form : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w1a_serpent_form);
+
+    void Refresh(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Player* player = GetTarget()->ToPlayer())
+            player->UpdateAttackPowerAndDamage(false);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_w1a_serpent_form::Refresh, EFFECT_0, SPELL_AURA_MOD_SHAPESHIFT, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_w1a_serpent_form::Refresh, EFFECT_0, SPELL_AURA_MOD_SHAPESHIFT, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class wcme_w1a_player_hooks : public PlayerScript
+{
+public:
+    wcme_w1a_player_hooks() : PlayerScript("wcme_w1a_player_hooks", { PLAYERHOOK_ON_AFTER_UPDATE_ATTACK_POWER_AND_DAMAGE }) { }
+
+    void OnPlayerAfterUpdateAttackPowerAndDamage(Player* player, float& level, float& baseAttackPower, float& attackPowerMod,
+        float& /*attackPowerMultiplier*/, bool ranged) override
+    {
+        if (ranged || !player || player->GetShapeshiftForm() != FORM_CAT || !player->HasAura(WcmeW1a::SERPENT_FORM))
+            return;
+        if (player->IsClass(CLASS_DRUID, CLASS_CONTEXT_STATS))
+            baseAttackPower = std::max(0.0f, player->GetStat(STAT_STRENGTH) * 2.0f - 20.0f) *
+                player->GetPctModifierValue(UNIT_MOD_ATTACK_POWER, BASE_PCT);
+        attackPowerMod += level + player->GetStat(STAT_AGILITY) * 0.25f;
     }
 };
 
@@ -3374,18 +3424,52 @@ public:
 //   not per enemy hit) with 3 or more stacks casts its group heal (276955), which spends the 3 stacks itself.
 // - Beacon of Shadow: each Mind Flay tick and each Shadow Mend heal on someone else heals your Beacon ally.
 // - Evoker: Arcane Evoked or Fire Evoked used up (not expired) gives a stack of Frost Evoked (271712).
+// - Focused Burst: each later hit of one burst deals 10% less.
+// - Shadow Infusion: no copy of its debuff on yourself.
 class wcme_w1a_unit_hooks : public UnitScript
 {
 public:
     wcme_w1a_unit_hooks() : UnitScript("wcme_w1a_unit_hooks", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN,
-        UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK, UNITHOOK_MODIFY_HEAL_RECEIVED, UNITHOOK_ON_AURA_REMOVE }) { }
+        UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK, UNITHOOK_MODIFY_HEAL_RECEIVED, UNITHOOK_ON_AURA_APPLY,
+        UNITHOOK_ON_AURA_REMOVE }) { }
+
+    // Shadow Infusion: the core's rule casts the debuff when you cast Death and Decay, a spell aimed at the ground, so
+    // it landed on you. A copy on yourself from yourself is taken off at once; the enemies hit get theirs from rule 201
+    // (sql 212).
+    void OnAuraApply(Unit* unit, Aura* aura) override
+    {
+        if (!unit || !aura || aura->GetId() != WcmeW1a::SHADOW_INFUSION_DEBUFF || aura->GetCasterGUID() != unit->GetGUID())
+            return;
+        unit->m_Events.AddEventAtOffset([unit]()
+        {
+            unit->RemoveAurasDueToSpell(WcmeW1a::SHADOW_INFUSION_DEBUFF, unit->GetGUID());
+        }, 1ms);
+    }
 
     void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spell) override
     {
         if (!target || !attacker || !spell || damage <= 0 || target == attacker || !attacker->IsPlayer())
             return;
         int64 value = damage;
-        if (spell->SpellFamilyName == SPELLFAMILY_SHAMAN && !target->IsControlledByPlayer())
+        if (spell->Id == WcmeW1a::FOCUSED_BURST || spell->Id == WcmeW1a::FOCUSED_BURST_MISSILE)
+        {
+            // Focused Burst: each hit of one burst deals 10% less than the one before (100%, 90%, 80%), as its missile
+            // helper's text says. A burst is the cast's own hit and the missiles that follow within 2 sec.
+            TimePoint const now = GameTime::Now();
+            uint8 earlier = 0;
+            {
+                std::lock_guard<std::mutex> guard(WcmeW1a::Lock);
+                WcmeW1a::BurstHits& burst = WcmeW1a::FocusedBurstHits[attacker->GetGUID()];
+                if (spell->Id == WcmeW1a::FOCUSED_BURST || now - burst.Start > 2s)
+                {
+                    burst.Start = now;
+                    burst.Hits = 0;
+                }
+                earlier = burst.Hits++;
+            }
+            value = value * std::max(0, 100 - 10 * int32(earlier)) / 100;
+        }
+        else if (spell->SpellFamilyName == SPELLFAMILY_SHAMAN && !target->IsControlledByPlayer())
         {
             for (AuraEffect const* effect : attacker->GetAuraEffectsByType(SPELL_AURA_ADD_PCT_MODIFIER))
                 if ((effect->GetId() == WcmeW1a::BOOMING_THUNDER_BUFF || effect->GetId() == WcmeW1a::VOLCANIC_TEMPEST) &&
@@ -3478,9 +3562,8 @@ public:
     }
 };
 
-
 '@
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
-$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w1a_frost_evoked);`n    RegisterSpellScript(spell_wcme_w1a_grove_ranger);`n    RegisterSpellScript(spell_wcme_w1a_slice_and_ice);`n    RegisterSpellScript(spell_wcme_w1a_beacon_of_shadow);`n    RegisterSpellScript(spell_wcme_w1a_devour_mind_extend);`n    RegisterSpellScript(spell_wcme_w1a_combo_dot);`n    RegisterSpellScript(spell_wcme_w1a_align);`n    RegisterSpellScript(spell_wcme_w1a_dragon_roar_stun);`n    new wcme_w1a_spell_hooks();`n    new wcme_w1a_unit_hooks();`n")
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w1a_frost_evoked);`n    RegisterSpellScript(spell_wcme_w1a_grove_ranger);`n    RegisterSpellScript(spell_wcme_w1a_slice_and_ice);`n    RegisterSpellScript(spell_wcme_w1a_beacon_of_shadow);`n    RegisterSpellScript(spell_wcme_w1a_devour_mind_extend);`n    RegisterSpellScript(spell_wcme_w1a_combo_dot);`n    RegisterSpellScript(spell_wcme_w1a_align);`n    RegisterSpellScript(spell_wcme_w1a_dragon_roar_stun);`n    RegisterSpellScript(spell_wcme_w1a_serpent_form);`n    new wcme_w1a_spell_hooks();`n    new wcme_w1a_unit_hooks();`n    new wcme_w1a_player_hooks();`n")
 Set-Content $file $text -NoNewline
 }
