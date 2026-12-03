@@ -188,6 +188,11 @@ function HasClientKeys {
 }
 
 try {
+    # A run killed outright (a reboot, the 45-minute stop) skips both clean-ups: remove any test copy of
+    # worldserver.conf (it holds database logins) that an earlier run left in its results folder. First, so a night
+    # that skips the run still sweeps.
+    Get-ChildItem (Join-Path $root 'results') -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+        Remove-Item (Join-Path $_.FullName 'config-source') -Recurse -Force -ErrorAction SilentlyContinue }
     $start = Get-Date
     $limit = [datetime]::ParseExact($NotAfter, 'HH:mm', $null)
     if ($limit -lt $start) { Say "skipped: it is past $NotAfter."; exit 0 }
@@ -215,10 +220,6 @@ try {
     if ($script:downloaded) { Say "downloaded the test runner for core $script:downloaded." }
     Prune (Join-Path $root 'runner') 3
     Prune (Join-Path $root 'results') 13
-    # A run killed outright (a reboot, a kill) skips both clean-ups: remove any test copy of worldserver.conf (it holds
-    # database logins) that an earlier run left in its results folder.
-    Get-ChildItem (Join-Path $root 'results') -Directory -ErrorAction SilentlyContinue | ForEach-Object {
-        Remove-Item (Join-Path $_.FullName 'config-source') -Recurse -Force -ErrorAction SilentlyContinue }
 
     $out = Join-Path $root ('results\' + $start.ToString('yyyy-MM-dd_HHmm'))
     if (Test-Path $out) { Remove-Item $out -Recurse -Force }
