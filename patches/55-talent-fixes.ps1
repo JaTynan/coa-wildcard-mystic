@@ -5880,7 +5880,16 @@ public:
                     attacker->m_Events.AddEventAtOffset([attacker, guid]()
                     {
                         if (Unit* victim = ObjectAccessor::GetUnit(*attacker, guid))
-                            victim->RemoveAurasByType(SPELL_AURA_FEATHER_FALL);
+                        {
+                            // Slow Fall and other cast feather falls only: a passive one (an item or racial) would
+                            // stay gone until relog (patch review, 4 Dec).
+                            std::vector<uint32> spells;
+                            for (AuraEffect const* eff : victim->GetAuraEffectsByType(SPELL_AURA_FEATHER_FALL))
+                                if (!eff->GetSpellInfo()->IsPassive())
+                                    spells.push_back(eff->GetId());
+                            for (uint32 id : spells)
+                                victim->RemoveAurasDueToSpell(id);
+                        }
                     }, 1ms);
                 }
             }
