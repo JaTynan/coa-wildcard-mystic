@@ -538,14 +538,17 @@ worldserver.conf | Logger.playerbots=4,PlayerbotsPerf
 # off or capped. Step 1 of bringing them back (1 Dec): the bot economy below is on again; everything else stays off and
 # the cap stays at 1. Prediction: if the economy is the cause, 2 s freezes come back above 5% of minutes; otherwise the
 # evening looks like 29 Nov and CoaSoul comes back next.
-# Bot economy (back on 1 Dec): the house buyer that buys listings (likely why copper ore ran out), bots listing and
-# selling at the auction house and from their bags, crafting bots and craft orders, and the market price tracker.
-modules\playerbots.conf | AiPlayerbot.CoaEconomy.Buyer.Enable = 1
-modules\playerbots.conf | AiPlayerbot.CoaEconomy.BotAuctions.Enable = 1
-modules\playerbots.conf | AiPlayerbot.CoaEconomy.RpgSell.Enable = 1
-modules\playerbots.conf | AiPlayerbot.CoaEconomy.Artisans.Enable = 1
-modules\playerbots.conf | AiPlayerbot.CoaEconomy.CraftOrders.Enable = 1
-modules\playerbots.conf | AiPlayerbot.CoaEconomy.Market.Enable = 1
+# Bot economy (back on 1 Dec; off again 4 Dec, James: "I prefer having no economy to constant gameplay interruptions
+# from lag"): the house buyer that buys listings (likely why copper ore ran out), bots listing and selling at the
+# auction house and from their bags, crafting bots and craft orders, and the market price tracker. With it on, 2 s+
+# freezes were 3.9% of player-online minutes (1 Dec, off) then 5.3% and 4.8% (2-3 Dec, on), and James noticed them in
+# play. It stays off; the lag test continues with the other features. To bring it back: each line to 1.
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.Buyer.Enable = 0
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.BotAuctions.Enable = 0
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.RpgSell.Enable = 0
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.Artisans.Enable = 0
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.CraftOrders.Enable = 0
+modules\playerbots.conf | AiPlayerbot.CoaEconomy.Market.Enable = 0
 # Bot personalities (was 1).
 modules\playerbots.conf | AiPlayerbot.CoaSoul.Enable = 0
 # Bot rebuilds and refreshes capped at one per world tick (29 Nov, James: "Include it in the next testing, I can't
