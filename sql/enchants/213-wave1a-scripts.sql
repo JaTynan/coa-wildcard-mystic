@@ -4,10 +4,10 @@
 -- gate below). Until that build is installed the server only logs the unknown script names and the scripted parts do
 -- nothing. Patch night applies sql/enchants before every start, so these rows also go live on a night the build
 -- fails. Slice and Ice's proc row uses the rogue class flags of Sinister Strike and Eviscerate (no tighter mask
--- exists). Other rogue abilities share those flags (Disembowel, Pistol Shot, Thrust, Panache, the elemental Strikes and
--- Finishes), so on a server without the build a critical hit from any of them casts Ice Lance, without the "if you
--- know Ice Lance" check. With the build the script allows only Sinister Strike and Eviscerate (by name, every rank and
--- copy) and adds the check. The Ice Lance energy part is in the build's spell hooks, not this row. The data
+-- exists). Other rogue abilities share those flags (Disembowel, Pistol Shot, Thrust, Panache, Stab, Knightly, Talon and Slaying Strike,
+-- Sinister Intent, Dark Intent, Sinister Flurry, the elemental Strikes and Finishes), so on a server without the build a critical hit from any of them casts Ice Lance, without the "if you
+-- know Ice Lance" check. With the build the script allows only Sinister Strike and Eviscerate (by exact name, every rank
+-- and copy the row's flags accept) and adds the check. The Ice Lance energy part is in the build's spell hooks, not this row. The data
 -- part is in 212-wave1a-data-fixes.sql. Sources: our client spell data (Spell.dbc) and each spell's own tooltip. Paraphrased.
 --
 -- Evoker (271706): Frost Evoked (271712) grants Evoker (271714) on each Frostbolt cast (row below); each stack gained
@@ -32,6 +32,7 @@
 -- The stun is an area spell, which the core casts in the launch step; both gates (ours, and the Dragon Warrior
 -- enchant's spell_wcme_dragon_roar_stun on 954251 in mystic-enchants-scripts.patch) now check in both launch steps.
 -- Ours uses up whichever Dragon Fury stacks gave the stun (the talent's 271896 or the enchant's 954253).
+-- A roar with fewer than 3 stacks still uses up the talent's Dragon Fury (its tooltip ties it to the next roar).
 -- Serpent Form (275656): attack power from the tooltip (level plus 25% of Agility) instead of the cat form formula.
 -- Hooks with no rows (in the same section): Holy Ascension's Ascended on instant Smites, Booming Thunder and Volcanic
 -- Tempest against monsters, Volcanic Tempest used up by Lava Lash, Lightning Blade's Thunder Clap bonus, Disembowel's

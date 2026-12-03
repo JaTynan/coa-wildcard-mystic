@@ -3110,8 +3110,9 @@ class spell_wcme_w1a_slice_and_ice : public AuraScript
         if (!spell || !player || !eventInfo.GetActionTarget() || !(eventInfo.GetHitMask() & PROC_HIT_CRITICAL))
             return false;
         // The proc row's class flags also match other rogue strikes and finishers that share them (Disembowel, Pistol
-        // Shot, Thrust, Panache, the elemental Strikes and Finishes), so the two abilities are picked by name: every
-        // rank and copy of Sinister Strike and Eviscerate.
+        // Shot, Thrust, Panache, Stab, Knightly, Talon and Slaying Strike, Sinister Intent, Dark Intent, Sinister Flurry,
+        // the elemental Strikes and Finishes), so the two abilities are picked by exact name: every rank and copy whose
+        // class flags the proc row accepts (2572050 has none, so it never reaches here).
         return spell->SpellFamilyName == SPELLFAMILY_ROGUE &&
             (WcmeW1a::Named(spell, "Sinister Strike") || WcmeW1a::Named(spell, "Eviscerate")) &&
             WcmeW1a::KnowsAny(player, { 30455, 30483, 30484, 300908, 300909, 42913, 42914, 1130455, 1130456, 1130457,
@@ -3287,7 +3288,8 @@ class spell_wcme_w1a_align : public SpellScript
 // (bound to Dragon Roar 271895 and 271912-271916) stops those ranks from casting 271899 at all and casts the stun
 // itself at 3 stacks, so this gate never runs for them. It covers the other copy that casts 271899 (993053, an
 // enchant's Dragon Roar). Without B's change it also runs for those ranks: then they stun at 3 stacks of either the
-// talent's Dragon Fury or the Dragon Warrior enchant's (954253), and use up the stacks that gave the stun.
+// talent's Dragon Fury or the Dragon Warrior enchant's (954253), and use up the stacks that gave the stun; a roar
+// with fewer than 3 stacks still uses up the talent's Dragon Fury (its tooltip ties it to the next Dragon Roar).
 class spell_wcme_w1a_dragon_roar_stun : public SpellScript
 {
     PrepareSpellScript(spell_wcme_w1a_dragon_roar_stun);
