@@ -7,7 +7,8 @@
 --   Shadow Crash 273455 (3.5 and 2.275, shared between the enemies hit), Dark Intent's two hits 275496 and 275503 (0.1
 --   each: the talent's own tooltip), Devil's Ignition 274357 and its ranks (0.398 and 0.259; replaces the data's 0.857
 --   spell power only), Fel Infused Weapon's hit 276075 (0.05 each), Ground Slam 276115 and ranks (0.4 each), Shadow
---   Artillery 276816 and ranks (0.4 on the hit, 0.03 per tick, of spell power and of ranged attack power), Shadow Mend's
+--   Artillery 276816 and ranks (0.4 on the hit, 0.03 per tick, of spell power and of ranged attack power: patch 55
+--   makes the core read ranged attack power for it; before that build it reads melee attack power), Shadow Mend's
 --   heal 276996 (0.064 per tick), Storm Smash 277079 and ranks (0.2475 each), Trapped Spirits 280921 (Voice of
 --   Bwonsamdi, 0.1 each), Wrath of the Plague's disease 284745 (0.05 and 0.0325 per tick), Dragon Charge's cone 271902
 --   (0.1 each). Ranked spells take the first rank's row (the core looks it up through the rank chain).
@@ -21,11 +22,15 @@
 --   Serpent Form (982401); a linked cast ignores that, as the tooltip names no form. Check with James if it should.
 -- One With The Light 275358: its Holy strike (275359) now comes only from Crusader Strike and Divine Storm (every
 --   version that carries their class flags), at most once a second so Divine Storm's several hits fire it once; it
---   fired on every melee ability. While it is on, physical damage done is 15% lower (275369, which nothing applied;
---   rebuilt in file 216 without its dead 30-second trigger of a spell that does not exist). Against players the cut is
---   30% (patch 55). Cast it to turn it on, click the buff off to turn it off.
+--   fired on every melee ability. Hammer of the Righteous shares a class flag with a CoA Crusader Strike, so the mask
+--   still names it; the script in patch 55 (bound in 217) turns it away. While it is on, physical damage done is 15%
+--   lower (275369, which nothing applied; rebuilt in file 216 without its dead 30-second trigger of a spell that does
+--   not exist). Against players the cut is 30% (patch 55). Cast it to turn it on, click the buff off to turn it off.
 -- Thunder Hide 277080 (11 ranks): at most one strike back every 3 sec (the tooltip's limit; every hit used a charge),
---   with the core's Lightning Shield row as the model. Creatures-only damage reduction: patch 55.
+--   with the core's Lightning Shield row as the model. Proc flags set to the being-hit bits only (139944: melee,
+--   ranged and spell attacks taken): the spell's own flags (139964) also hold the wearer's own melee swings and
+--   melee abilities, and the tooltip strikes back only when the wearer is hit. Creatures-only damage reduction:
+--   patch 55.
 -- Voice of Bwonsamdi 280920: your periodic damage now sets off Trapped Spirits (280921) at the ticking enemy, as the
 --   Witch Doctor version does. It never fired (no proc flags). Outlier: the tooltip gives no chance or cooldown and
 --   the Witch Doctor version has none; assumed at most once a second so fast-ticking damage cannot spam it.
@@ -62,7 +67,7 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 275358), ('s
 DELETE FROM `spell_proc` WHERE `SpellId` IN (275358, -277080, 280920);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (275358, 0, 10, 0, 425984, 0, 16, 1, 2, 0, 0, 0, 0, 100, 1000, 0),
-(-277080, 0, 0, 0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 3000, 0),
+(-277080, 0, 0, 0, 0, 0, 139944, 1, 0, 0, 2, 0, 0, 0, 3000, 0),
 (280920, 0, 0, 0, 0, 0, 262144, 1, 2, 0, 0, 0, 0, 100, 1000, 0);
 
 -- Links: Devil's Ignition's cooldown cut, Serpent Strike's combo point and buff (cast with each rank), One With The

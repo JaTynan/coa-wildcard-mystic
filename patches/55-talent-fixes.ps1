@@ -2915,24 +2915,13 @@ class spell_wcme_carnage_incarnate : public AuraScript
 
 // Upheaval (276116): deals its second value (125%) more damage while the off-hand weapon carries Rockbiter Weapon.
 // The spell already hits with the off-hand weapon. Rockbiter is recognised by the temporary enchantment on the
-// weapon: every enchantment any spell named Rockbiter Weapon applies (all ranks, stock and CoA), found once.
+// weapon: every enchantment any spell named Rockbiter Weapon applies (all ranks, stock and CoA), collected at load.
+// Filled once at server start by wcme_wave1b_spell_data (below), as each spell loads; only read afterwards.
+static std::unordered_set<uint32> WcmeRockbiterEnchants;
+
 static bool WcmeIsRockbiterEnchant(uint32 enchant)
 {
-    static std::unordered_set<uint32> const rockbiter = []()
-    {
-        std::unordered_set<uint32> ids;
-        for (uint32 id = 0; id < sSpellMgr->GetSpellInfoStoreSize(); ++id)
-        {
-            SpellInfo const* info = sSpellMgr->GetSpellInfo(id);
-            if (!info || !info->SpellName[0] || std::strcmp(info->SpellName[0], "Rockbiter Weapon") != 0)
-                continue;
-            for (SpellEffectInfo const& effect : info->Effects)
-                if (effect.Effect == SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY && effect.MiscValue > 0)
-                    ids.insert(uint32(effect.MiscValue));
-        }
-        return ids;
-    }();
-    return enchant && rockbiter.count(enchant);
+    return enchant && WcmeRockbiterEnchants.count(enchant);
 }
 
 class spell_wcme_upheaval : public SpellScript
@@ -2961,9 +2950,10 @@ class spell_wcme_upheaval : public SpellScript
 // Lava Sweep (271579): with Flametongue on the main-hand weapon, the primary target takes the second value (25%)
 // more. The core's Reborn script (spell_ascension_reborn_lava_sweep) does a different version of this spell, so it
 // is not reused. Flametongue is found the way the core finds it: a Shaman Flametongue aura cast from that weapon.
-class spell_wcme_lava_sweep : public SpellScript
+// Named _flametongue because spell_wcme_lava_sweep is the enchant's aura script (mystic-enchants-scripts.patch, sql 034).
+class spell_wcme_lava_sweep_flametongue : public SpellScript
 {
-    PrepareSpellScript(spell_wcme_lava_sweep);
+    PrepareSpellScript(spell_wcme_lava_sweep_flametongue);
 
     static bool HasFlametongue(Player* player, Item const* weapon)
     {
@@ -2992,7 +2982,7 @@ class spell_wcme_lava_sweep : public SpellScript
 
     void Register() override
     {
-        OnHit += SpellHitFn(spell_wcme_lava_sweep::HandleHit);
+        OnHit += SpellHitFn(spell_wcme_lava_sweep_flametongue::HandleHit);
     }
 };
 
@@ -3120,7 +3110,7 @@ class spell_wcme_flurry_of_blows : public AuraScript
     }
 };
 
-// Time-bind (276344) and Synchronize (276345): their energy cost (the second effect's value: 30 and 70) is paid only
+// Time-bind (276344, CoA 1576859) and Synchronize (276345): their energy cost (the second effect's value: 30 and 70) is paid only
 // by a player who knows Temporal Distortion or Eternity (276361, 276362, or their CoA versions 1576907, 1576935).
 // The data burned the energy on every cast, and a power burn also deals damage; the script drains it instead.
 class spell_wcme_chrono_energy : public SpellScript
@@ -3151,7 +3141,7 @@ class spell_wcme_chrono_energy : public SpellScript
     }
 };
 
-// Time-bind (276344): the bond counts the damage the ally takes while it lasts (wcme_wave1b_hooks keeps the total in
+// Time-bind (276344, and its CoA copy 1576859 with the same effects): the bond counts the damage the ally takes while it lasts (wcme_wave1b_hooks keeps the total in
 // the bond's own placeholder effect). When the bond runs its full time, Time-bound (276360) heals the second value
 // (30%) of that damage back over its duration; its spell power coefficient is in sql 215. Only one ally at a time:
 // the spell is made single-target in wcme_wave1b_spell_data.
@@ -3309,8 +3299,9 @@ class spell_wcme_living_lightning_fork : public SpellScript
 };
 
 // Shield Strike (274264 and its 11 later ranks): a finishing move whose spell power and attack power part grows with
-// the square of the combo points spent: points x points x 2.2% of (spell power + attack power), as each line of the
-// tooltip gives. The base and the per-point damage come from the data; the combo points are read before the core
+// the square of the combo points spent: points x points x a share of (spell power + attack power), as each rank's
+// tooltip gives: 2.2% at rank 1 (274264), 1.6% at ranks 2-12. The strike is Physical, so gear spell power adds about
+// nothing; attack power carries it. The base and the per-point damage come from the data; the combo points are read before the core
 // clears them at the end of the cast.
 class spell_wcme_shield_strike : public SpellScript
 {
@@ -3325,7 +3316,8 @@ class spell_wcme_shield_strike : public SpellScript
             return;
         float const power = float(caster->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask())) +
             caster->GetTotalAttackPowerValue(BASE_ATTACK);
-        int64 const bonus = int64(float(points) * float(points) * 0.022f * std::max(0.0f, power));
+        float const share = GetSpellInfo()->Id == 274264 ? 0.022f : 0.016f;
+        int64 const bonus = int64(float(points) * float(points) * share * std::max(0.0f, power));
         SetHitDamage(int32(std::min<int64>(INT32_MAX, damage + bonus)));
     }
 
@@ -3394,8 +3386,32 @@ class spell_wcme_dragon_warrior_roar : public SpellScript
     }
 };
 
+// One With The Light (275358): its Holy strike (275359) comes only from Crusader Strike and Divine Storm. The proc
+// row's Paladin mask (sql 215) also names Hammer of the Righteous (0x40000 in the second mask word), which a CoA
+// Crusader Strike (975170) shares, so the mask cannot drop it: every Hammer of the Righteous (stock 53595 and the CoA
+// copies, found by name at load into WcmeHammerOfTheRighteous) is turned away here by its first rank.
+static std::unordered_set<uint32> WcmeHammerOfTheRighteous;
+
+class spell_wcme_one_with_the_light : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_one_with_the_light);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell)
+            return false;
+        return !WcmeHammerOfTheRighteous.count(spell->Id) && !WcmeHammerOfTheRighteous.count(spell->GetFirstRankSpell()->Id);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_one_with_the_light::CheckProc);
+    }
+};
+
 // Damage hooks for three of the fixes above. Each returns at its first check for everyone it does not concern.
-// - Time-bind (276344): adds each hit the bound ally takes to the bond's running total.
+// - Time-bind (276344 and its CoA copy 1576859): adds each hit the bound ally takes to the bond's running total.
 // - Thunder Hide (277080 and its 10 later ranks): its damage reduction is only against creatures, as the tooltip
 //   says. The core honours the "creatures only" marker only for one tuning aura, so against players and their pets
 //   the reduction is taken back out here.
@@ -3409,12 +3425,15 @@ public:
 
     void OnDamage(Unit* /*attacker*/, Unit* victim, uint32& damage) override
     {
-        if (!victim || !damage || !victim->HasAura(276344))
+        if (!victim || !damage)
             return;
-        auto bonds = victim->GetAppliedAuras().equal_range(276344);
-        for (auto itr = bonds.first; itr != bonds.second; ++itr)
-            if (AuraEffect* bond = itr->second->GetBase()->GetEffect(EFFECT_0))
-                bond->SetAmount(int32(std::min<int64>(INT32_MAX, int64(bond->GetForcedAmount()) + damage)));
+        for (uint32 id : { 276344u, 1576859u })
+        {
+            auto bonds = victim->GetAppliedAuras().equal_range(id);
+            for (auto itr = bonds.first; itr != bonds.second; ++itr)
+                if (AuraEffect* bond = itr->second->GetBase()->GetEffect(EFFECT_0))
+                    bond->SetAmount(int32(std::min<int64>(INT32_MAX, int64(bond->GetForcedAmount()) + damage)));
+        }
     }
 
     static int64 Scaled(int64 damage, Unit* target, Unit* attacker, bool physical)
@@ -3444,6 +3463,9 @@ public:
 
     void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo) override
     {
+        // The core calls this hook for heal-over-time ticks too (HandlePeriodicHealAurasTick): neither rule touches heals.
+        if (spellInfo && (spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) || spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH)))
+            return;
         if (target && attacker && damage && target != attacker)
             damage = uint32(std::min<int64>(UINT32_MAX, Scaled(damage, target, attacker,
                 spellInfo && (spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL))));
@@ -3452,7 +3474,11 @@ public:
 
 // Spell data the tooltips need and the data lacks, set as the spells load.
 // - Javelin (274278) is armor-piercing.
-// - Time-bind (276344) is on one ally at a time: a new bond replaces the old one.
+// - Time-bind (276344, CoA 1576859) is on one ally at a time: a new bond replaces the old one.
+// - Shadow Artillery (276816, 276859-276864) takes its attack power part from ranged attack power, as its tooltip
+//   says; the core otherwise uses melee attack power for a magic spell. The coefficients are in sql 215.
+// - Upheaval's Rockbiter enchantments and One With The Light's Hammer of the Righteous spells are collected here, at
+//   load, so no map thread walks the spell store.
 class wcme_wave1b_spell_data : public GlobalScript
 {
 public:
@@ -3462,14 +3488,25 @@ public:
     {
         if (info->Id == 274278)
             info->AttributesCu |= SPELL_ATTR0_CU_IGNORE_ARMOR;
-        if (info->Id == 276344)
+        if (info->Id == 276344 || info->Id == 1576859)
             info->AttributesEx5 |= SPELL_ATTR5_LIMIT_N;
+        if (info->Id == 276816 || (info->Id >= 276859 && info->Id <= 276864))
+            info->UseRangedAttackPowerForDamage = true;
+        char const* name = info->SpellName[0];
+        if (!name || !name[0])
+            return;
+        if (std::strcmp(name, "Hammer of the Righteous") == 0)
+            WcmeHammerOfTheRighteous.insert(info->Id);
+        else if (std::strcmp(name, "Rockbiter Weapon") == 0)
+            for (SpellEffectInfo const& effect : info->Effects)
+                if (effect.Effect == SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY && effect.MiscValue > 0)
+                    WcmeRockbiterEnchants.insert(uint32(effect.MiscValue));
     }
 };
 
 '@
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
-$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_carnage_incarnate);`n    RegisterSpellScript(spell_wcme_upheaval);`n    RegisterSpellScript(spell_wcme_lava_sweep);`n    RegisterSpellScript(spell_wcme_dragon_charge);`n    RegisterSpellScript(spell_wcme_dragon_charge_cone);`n    RegisterSpellScript(spell_wcme_flurry_of_blows);`n    RegisterSpellScript(spell_wcme_chrono_energy);`n    RegisterSpellScript(spell_wcme_time_bind_bond);`n    RegisterSpellScript(spell_wcme_synchronize_targets);`n    RegisterSpellScript(spell_wcme_synchronize_stall);`n    RegisterSpellScript(spell_wcme_hammer_the_gap);`n    RegisterSpellScript(spell_wcme_living_lightning_fork);`n    RegisterSpellScript(spell_wcme_shield_strike);`n    RegisterSpellScript(spell_wcme_fel_infused_attack);`n    RegisterSpellScript(spell_wcme_dragon_warrior_roar);`n    new wcme_wave1b_hooks();`n    new wcme_wave1b_spell_data();`n")
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_carnage_incarnate);`n    RegisterSpellScript(spell_wcme_upheaval);`n    RegisterSpellScript(spell_wcme_lava_sweep_flametongue);`n    RegisterSpellScript(spell_wcme_dragon_charge);`n    RegisterSpellScript(spell_wcme_dragon_charge_cone);`n    RegisterSpellScript(spell_wcme_flurry_of_blows);`n    RegisterSpellScript(spell_wcme_chrono_energy);`n    RegisterSpellScript(spell_wcme_time_bind_bond);`n    RegisterSpellScript(spell_wcme_synchronize_targets);`n    RegisterSpellScript(spell_wcme_synchronize_stall);`n    RegisterSpellScript(spell_wcme_hammer_the_gap);`n    RegisterSpellScript(spell_wcme_living_lightning_fork);`n    RegisterSpellScript(spell_wcme_shield_strike);`n    RegisterSpellScript(spell_wcme_fel_infused_attack);`n    RegisterSpellScript(spell_wcme_dragon_warrior_roar);`n    RegisterSpellScript(spell_wcme_one_with_the_light);`n    new wcme_wave1b_hooks();`n    new wcme_wave1b_spell_data();`n")
 Set-Content $file $text -NoNewline
 }
 
