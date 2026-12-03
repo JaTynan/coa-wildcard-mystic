@@ -11,6 +11,8 @@ do the volume in between. Three rules keep it cheap:
    others can apply, into the matching context pack, so the same question is never paid for twice.
 3. **Every Fable call gets a line in `fable-ledger.md`**: what it was for and whether it changed the outcome.
 
+How reviews are batched so they are paid for once: `review-budget.md`.
+
 ## Roles
 
 | Area | Agent | Model | Job | Status |

@@ -10,7 +10,6 @@ INSERT INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('aura_link', 274179),
 ('aura_link', 275463),
 ('aura_link', 276551),
-('aura_link', 281602),
 ('aura_link', 283031),
 ('aura_link', 283042),
 ('aura_link', 299944),
@@ -153,13 +152,12 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 -- core's, so both are gone and the core's row is put back at the end of this file (review 2026-11-18).
 -- Omen of Doom (1988300) is gone too: the core casts its buff on druid Clearcasting with the buff's own duration, while
 -- this link watched every class's Clearcasting and took the buff away as soon as Clearcasting was used.
-DELETE FROM `coa_mystic_enchant_aura_link` WHERE `enchant_spell` IN (283042, 283031, 272255, 272256, 281602, 281597, 299988, 271547, 276551, 272247, 275463, 299944, 271680, 1988300, 274179, 410400, 271679);
+DELETE FROM `coa_mystic_enchant_aura_link` WHERE `enchant_spell` IN (283042, 283031, 272255, 272256, 281597, 299988, 271547, 276551, 272247, 275463, 299944, 271680, 1988300, 274179, 410400, 271679);
 INSERT INTO `coa_mystic_enchant_aura_link` (`enchant_spell`, `aura`, `grant_spell`, `comment`) VALUES
 (283042, '47383 71162 71165 276071 276083 276090 901085 984094 984181 997178 1147383 1171162 1171165 1247383 1271162 1271165 1576331 1576332 1576333 1576356 1576360 1576362 1576363 2140849 2142772', 283040, 'WCME: Mind Core: gaining Molten Core grants Mind Core'),
 (283031, '16880 16886 26091 61345 61346 116886 283216 285538 816886 861346 861347 916880 961345 961346 1116880 1116886 1161345 1161346 1209306 1209307 1209308 1209309 1209310 1216880 1216886 1261345 1261346 1361346 1590195 1590197 1590198', 283033, 'WCME: Natural Destruction: Nature''s Grace also grants Natural Destruction'),
 (272255, '48518 48520 1148518', 272250, 'WCME: Total Lunar Eclipse: Lunar Eclipse raises Arcane damage'),
 (272256, '48517 48519 1148517', 272251, 'WCME: Total Solar Eclipse: Solar Eclipse raises Nature crit'),
-(281602, '277029 997450', 281603, 'WCME: Swashbuckler: Flurry of Blows: melee haste while Swashbuckling'),
 (299988, '31801 42463 120128 355260 355261 365122 992965 992969 1131801 1142463', 299989, 'WCME: Vengeful Plague: Blood Plague damage while Seal of Vengeance is active'),
 (276551, '18093 63243 63244 93018 520019 520826 805482 805486 965601 1007113 1118093 1163243 1163244 1218093 1263243 1263244', 276548, 'WCME: Pyroclasmic Shadows: Shadow Bolt and Chaos Bolt boost while Pyroclasm is active'),
 (272247, '48517 48518 48519 48520 1148517 1148518', 48389, 'WCME: Lunar Frenzy: entering an Eclipse grants Owlkin Frenzy'),

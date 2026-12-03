@@ -69,6 +69,9 @@ it hard to judge. **Opus** reviews a HIGH change when all of these hold:
 before), lag, crash or core-loop work, and any change where the Opus reviewer or the analyst asks for Fable in
 writing, with the reason.
 
+One review run does it all for these pull requests: the reviewer writes the risk block and a ballpark balance view in
+the same report (`../review-budget.md`).
+
 Standard changes (pre-approved, always LOW without scoring): a value change to a setting already in
 `server-settings.txt`, within the range its comment states; an enchant SQL fix re-applying an existing pattern;
 addon text. Add to this list only with James's OK.
