@@ -221,13 +221,23 @@ try {
     New-Item -ItemType Directory -Force -Path $out | Out-Null
     DropLeftoverSchemas   # first: TestModules makes this run's empty bot database
     TestModules (Join-Path $out 'module-source')
+    # The scenarios are written for level 80 characters, Death Knights included, as the core's own tests are. The
+    # live realm caps at 60 (server-settings.txt) and asks for a level 55 character before a Death Knight, so the
+    # first run (4 Dec) refused every character ("Invalid player level", creation result 59). The test server gets
+    # its own copy of worldserver.conf with the cap at 80 and no level requirement; the live file is not touched.
+    $testConfig = Join-Path $out 'config-source\worldserver.conf'
+    New-Item -ItemType Directory -Force -Path (Split-Path $testConfig) | Out-Null
+    $worldText = [IO.File]::ReadAllText($config)
+    $worldText = SetOrAdd $worldText 'MaxPlayerLevel' '80'
+    $worldText = SetOrAdd $worldText 'CharacterCreating.MinLevelForHeroicCharacter' '0'
+    [IO.File]::WriteAllText($testConfig, $worldText)
 
     # Simulated clock: one test server runs the scenarios side by side, with one copy of the world. Fresh
     # databases: tonight's SQL changed the world, so a world kept from an earlier night would be stale.
     # External migrations: the live config has Updates.EnableDatabases = 0, so the harness keeps it at 0.
     $batch = Join-Path $runner 'apps\coa-gameplay-test\batch.py'
     $arguments = @('-B', "`"$(Join-Path $runner 'launch.py')`"", "`"$batch`"",
-                   '--worldserver', "`"$exe`"", '--config', "`"$config`"", '--mysql', "`"$mysql`"", '--mysqldump', "`"$dump`"",
+                   '--worldserver', "`"$exe`"", '--config', "`"$testConfig`"", '--mysql', "`"$mysql`"", '--mysqldump', "`"$dump`"",
                    '--modules-config-dir', "`"$(Join-Path $out 'module-source')`"", '--output', "`"$(Join-Path $out 'batch')`"",
                    '--clock', 'simulated', '--jobs', '1', '--fresh-databases', '--external-db-migrations', '--scenario')
     $arguments += @($files | ForEach-Object { "`"$($_.FullName)`"" })
@@ -250,6 +260,7 @@ try {
     StopTestQueries
     RemoveCredentials $out
     Remove-Item (Join-Path $out 'module-source') -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item (Join-Path $out 'config-source') -Recurse -Force -ErrorAction SilentlyContinue   # holds database logins
     DropLeftoverSchemas
 
     $lines = @(Get-Content $stdout -ErrorAction SilentlyContinue)
@@ -264,6 +275,7 @@ try {
 } catch {
     Say "could not run: $($_.Exception.Message)"
     try { StopTestServers; StopTestQueries; if ($out) { RemoveCredentials $out } } catch { }
+    try { if ($out) { Remove-Item (Join-Path $out 'config-source') -Recurse -Force -ErrorAction SilentlyContinue } } catch { }
     try { DropLeftoverSchemas } catch { }
 }
 exit 0
