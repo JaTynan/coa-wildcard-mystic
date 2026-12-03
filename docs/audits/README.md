@@ -19,6 +19,7 @@ the single record: nothing is "reviewed" unless its row says so.
 | `why` | The scan's reason, in its own words. |
 | `audit`, `audit_date`, `audit_note` | The `ability-auditor` agent's verdict, once it has one: complete (untested), partial, broken, doubled, cannot tell, and the deciding evidence. In-game results are recorded as `tested <date>`. |
 | `fix`, `test`, `for_james` | The recipe that would fix it, the in-game test, and anything that needs James's decision or a record that disagrees. |
+| `builds`, `bot_builds` | How many example builds on the website (`launcher/site/builds.json`) use it, counting its core and support picks, and how many bot build documents name its entry id. Used to rank the fix batches: the builds players copy come first. |
 
 ## Stage 1: the scan (done, all 2,874)
 
