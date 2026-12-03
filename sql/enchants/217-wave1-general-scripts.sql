@@ -8,8 +8,8 @@
 --   Swashbuckler: Flurry of Blows 281602: 30% melee haste while Swashbuckling (281603). Its aura link in 007 is gone.
 --   Time-bind 276344 and its CoA copy 1576859: heals back 30% of the damage taken during the bond; one ally at a
 --     time; energy cost only with Temporal Distortion or Eternity known.
---   Synchronize 276345: heals only your Aligned or Time-bound allies, holds your Aligned durations while channelling;
---     energy cost only with Temporal Distortion or Eternity known.
+--   Synchronize 276345 and its CoA copy 1576880 (heal 1576881): heals only your Aligned or Time-bound allies,
+--     holds your Aligned durations while channelling; energy cost only with Temporal Distortion or Eternity known.
 --   Hammer the Gap 277019 and ranks: more damage per Sunder Armor stack (7%, or 5% at ranks 7-8).
 --   Living Lightning 271153 and ranks: forks into its Chain Lightning strike.
 --   Shield Strike 274264 and ranks: spell power and attack power part grows with the square of the combo points.
@@ -40,9 +40,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (271902, 'spell_wcme_dragon_charge_cone'),
 (281602, 'spell_wcme_flurry_of_blows'),
 (276344, 'spell_wcme_chrono_energy'), (1576859, 'spell_wcme_chrono_energy'), (276345, 'spell_wcme_chrono_energy'),
+(1576880, 'spell_wcme_chrono_energy'),
 (276344, 'spell_wcme_time_bind_bond'), (1576859, 'spell_wcme_time_bind_bond'),
-(276350, 'spell_wcme_synchronize_targets'),
-(276345, 'spell_wcme_synchronize_stall'),
+(276350, 'spell_wcme_synchronize_targets'), (1576881, 'spell_wcme_synchronize_targets'),
+(276345, 'spell_wcme_synchronize_stall'), (1576880, 'spell_wcme_synchronize_stall'),
 (277019, 'spell_wcme_hammer_the_gap'), (277053, 'spell_wcme_hammer_the_gap'), (277054, 'spell_wcme_hammer_the_gap'),
 (277055, 'spell_wcme_hammer_the_gap'), (277056, 'spell_wcme_hammer_the_gap'), (277057, 'spell_wcme_hammer_the_gap'),
 (277058, 'spell_wcme_hammer_the_gap'), (277059, 'spell_wcme_hammer_the_gap'),

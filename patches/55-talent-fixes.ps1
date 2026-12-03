@@ -3110,8 +3110,9 @@ class spell_wcme_flurry_of_blows : public AuraScript
     }
 };
 
-// Time-bind (276344, CoA 1576859) and Synchronize (276345): their energy cost (the second effect's value: 30 and 70) is paid only
-// by a player who knows Temporal Distortion or Eternity (276361, 276362, or their CoA versions 1576907, 1576935).
+// Time-bind (276344, CoA 1576859) and Synchronize (276345, CoA 1576880): their energy cost (the second effect's
+// value: 30 and 70) is paid only by a player who knows Temporal Distortion or Eternity (276361, 276362, or their CoA
+// versions 1576907, 1576935).
 // The data burned the energy on every cast, and a power burn also deals damage; the script drains it instead.
 class spell_wcme_chrono_energy : public SpellScript
 {
@@ -3177,8 +3178,8 @@ class spell_wcme_time_bind_bond : public AuraScript
     }
 };
 
-// Synchronize's heal (276350): heals only allies who carry your Aligned (276349, CoA 1576838), Time-bind bond (276344,
-// 1576859) or Time-bound (276360).
+// Synchronize's heal (276350, and 1576881 from the CoA copy 1576880, same targets): heals only allies who carry your
+// Aligned (276349, CoA 1576838), Time-bind bond (276344, 1576859) or Time-bound (276360).
 class spell_wcme_synchronize_targets : public SpellScript
 {
     PrepareSpellScript(spell_wcme_synchronize_targets);
@@ -3199,8 +3200,8 @@ class spell_wcme_synchronize_targets : public SpellScript
     }
 };
 
-// Synchronize's channel (276345): while it channels, every tick gives each of your Aligned buffs within 40 yards back
-// the time the tick took, so their duration stands still.
+// Synchronize's channel (276345, CoA 1576880, same effects): while it channels, every tick gives each of your Aligned
+// buffs within 40 yards back the time the tick took, so their duration stands still.
 class spell_wcme_synchronize_stall : public AuraScript
 {
     PrepareAuraScript(spell_wcme_synchronize_stall);
