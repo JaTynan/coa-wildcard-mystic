@@ -5546,3 +5546,223 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    new wcme_hero_stat_paths();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 2, batch 02 (4 Dec 2026; docs/audits/ability-ledger.csv rows 37242, 42436, 137864 and 138314): Taste of
+# Success's damage bonus, Tracking Mastery, Wind Gate and its Evacuate, Build: Spider Bomb. The data half and the list
+# of every fix is in sql/enchants/228-wave2-02-ability-data.sql; sql/enchants/229-wave2-02-scripts.sql binds the
+# spell scripts; the player hooks need no rows. Each part's comment says which tooltip clause it adds.
+Write-Host "Patch: fix wave 2 batch 02 (Taste of Success damage, Tracking Mastery, Wind Gate and Evacuate, Build: Spider Bomb)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+if (-not $text.Contains("struct npc_wcme_spider_bomb ")) { throw "Patch 55's Spider Bomb Factory section did not run: npc_wcme_spider_bomb is missing" }
+$class = @'
+// Wildcard: fix wave 2, batch 02 (4 Dec 2026). sql/enchants/229-wave2-02-scripts.sql binds the spell scripts; the
+// player hooks need no rows.
+#include "DynamicObject.h"
+#include "MotionMaster.h"
+#include "MovementTypedefs.h"
+#include "Player.h"
+#include "PlayerScript.h"
+#include "ScriptMgr.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
+#include "SpellScript.h"
+#include "TemporarySummon.h"
+#include <array>
+#include <utility>
+
+namespace WcmeW2b02
+{
+constexpr uint32 TASTE_OF_SUCCESS = 282170;
+constexpr uint32 WIND_GATE = 280125;
+constexpr uint32 WIND_GATE_EVACUATE = 280126;
+constexpr uint32 WIND_GATE_PULL = 280127;     // its jump speed (misc value) and range
+constexpr uint32 TRACKING_MASTERY = 801494;
+constexpr uint32 SPIDER_BOMB = 289204;        // the bomb of the Spider Bomb Factory section (npc_wcme_spider_bomb)
+
+// The stock Track spells and the level each needs (their own base level in our client data).
+constexpr std::array<std::pair<uint32, uint8>, 8> TRACKS = {{ {1494, 1}, {19883, 10}, {19884, 18}, {19885, 24},
+    {19880, 26}, {19878, 32}, {19882, 40}, {19879, 50} }};
+
+// Wind Gate's tooltip lets its owner cast Wind Gate: Evacuate, which no pool card teaches: whoever knows Wind Gate
+// learns Evacuate. Only adds: a player who later loses Wind Gate keeps Evacuate, which then has no gate to work with
+// (removing saved spells by rule is a hard stop). The core's own Wind Gate (504401) is the Stormbringer class's.
+void TeachEvacuate(Player* player)
+{
+    if (player->HasSpell(WIND_GATE) && !player->HasSpell(WIND_GATE_EVACUATE))
+        player->learnSpell(WIND_GATE_EVACUATE);
+}
+
+// Tracking Mastery: CoA's draft-mode wording of its tooltip (the one that fits Wildcard's draft) teaches every listed
+// Track spell when the player reaches its level. Its other wording (gained from any Track spell, unlocks at class
+// points) belongs to CoA's class-point system, which Wildcard does not use.
+void GrantTracks(Player* player)
+{
+    if (!player->HasSpell(TRACKING_MASTERY))
+        return;
+    uint8 const level = player->GetLevel();
+    for (auto const& [spell, required] : TRACKS)
+        if (level >= required && !player->HasSpell(spell))
+            player->learnSpell(spell);
+}
+}
+
+// Taste of Success (282170): Victory Rush deals 30% more damage to monsters and 10% more to players. The talent's own
+// modifier uses a type our core does not have (it was ignored). Bound to the three Victory Rush copies; runs on hit,
+// after the core's own Victory Rush script has added its spell power part.
+class spell_wcme_taste_of_success : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_taste_of_success);
+
+    void HandleHit()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || GetHitDamage() <= 0 || !caster->HasAura(WcmeW2b02::TASTE_OF_SUCCESS))
+            return;
+        bool const player = target->GetCharmerOrOwnerPlayerOrPlayerItself() != nullptr;
+        SetHitDamage(int32(GetHitDamage() * (player ? 1.10f : 1.30f)));
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_wcme_taste_of_success::HandleHit);
+    }
+};
+
+// Wind Gate (280125): the gate is the spell's own ground effect (its summon of a creature no data holds is removed in
+// file 228). One gate per player: a new cast takes the old one away.
+class spell_wcme_wind_gate : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_wind_gate);
+
+    void RemoveOldGate()
+    {
+        if (Unit* caster = GetCaster())
+            while (caster->RemoveDynObject(WcmeW2b02::WIND_GATE)) { }
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_wind_gate::RemoveOldGate);
+    }
+};
+
+// Wind Gate: Evacuate (280126): pulls a party or raid member (not yourself) to your gate, the way the pull spell
+// 280127 would from the gate's spot (the same jump speed and range, measured from the gate, in its line of sight).
+// The cast fails with no gate or a target out of its reach.
+class spell_wcme_wind_gate_evacuate : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_wind_gate_evacuate);
+
+    static DynamicObject* Gate(Unit* caster, Unit* target)
+    {
+        SpellInfo const* pull = sSpellMgr->GetSpellInfo(WcmeW2b02::WIND_GATE_PULL);
+        if (!caster || !target || target == caster || !pull || !target->IsAlive() || !target->IsInWorld() ||
+            target->IsInFlight() || target->GetVehicle() || target->GetTransport() || !target->IsInRaidWith(caster))
+            return nullptr;
+        if (Player* ally = target->ToPlayer(); ally && ally->IsBeingTeleported())
+            return nullptr;
+        DynamicObject* gate = caster->GetDynObject(WcmeW2b02::WIND_GATE);
+        if (!gate || !gate->IsInWorld() || gate->GetMap() != target->GetMap() || !gate->IsWithinLOSInMap(target) ||
+            !gate->IsWithinDistInMap(target, pull->GetMaxRange(true)))
+            return nullptr;
+        return gate;
+    }
+
+    SpellCastResult CheckGate()
+    {
+        return Gate(GetCaster(), GetExplTargetUnit()) ? SPELL_CAST_OK : SPELL_FAILED_BAD_TARGETS;
+    }
+
+    void Pull(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* target = GetHitUnit();
+        DynamicObject* gate = Gate(GetCaster(), target);
+        SpellInfo const* pull = sSpellMgr->GetSpellInfo(WcmeW2b02::WIND_GATE_PULL);
+        if (!gate || !pull)
+            return;
+        int32 const speed = pull->Effects[EFFECT_0].MiscValue;
+        float const speedXY = speed > 0 ? speed * 0.1f : 30.0f;
+        float const speedZ = target->GetDistance(gate) / speedXY * 0.5f * Movement::gravity;
+        target->GetMotionMaster()->MoveJump(gate->GetPositionX(), gate->GetPositionY(), gate->GetPositionZ() + 1.0f,
+            speedXY, speedZ);
+        if (Player* ally = target->ToPlayer())
+            sScriptMgr->AnticheatSetUnderACKmount(ally);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_wind_gate_evacuate::CheckGate);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_wind_gate_evacuate::Pull, EFFECT_0, SPELL_EFFECT_SCRIPT_EFFECT);
+    }
+};
+
+// Build: Spider Bomb (289180, 289300-289302): sends a Spider Bomb at your target, which runs to it and detonates. The
+// spell's effect only named Ascension's code. The bomb is the Spider Bomb Factory section's (creature 289204, made in
+// file 154), whose explosion uses this tooltip's own formula (base + 28.85% of attack power + 15% of Fire spell power).
+class spell_wcme_build_spider_bomb : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_build_spider_bomb);
+
+    void Build(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        Unit* target = GetExplTargetUnit();
+        if (!player || !target || !player->IsValidAttackTarget(target))
+            return;
+        Position position = player->GetPosition();
+        player->MovePositionToFirstCollision(position, 1.5f, 0.0f);
+        if (TempSummon* bomb = player->SummonCreature(WcmeW2b02::SPIDER_BOMB, position, TEMPSUMMON_TIMED_DESPAWN, 15000))
+            if (bomb->AI())
+                bomb->AI()->SetGUID(target->GetGUID(), 1);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_wcme_build_spider_bomb::Build, EFFECT_1, SPELL_EFFECT_SCRIPT_EFFECT);
+    }
+};
+
+// Wind Gate teaches Evacuate, and Tracking Mastery hands out the Track spells. Login, level-up and learning a spell
+// only: nothing on the world tick. Both only add spells.
+class wcme_w2b02_player_hooks : public PlayerScript
+{
+public:
+    wcme_w2b02_player_hooks() : PlayerScript("wcme_w2b02_player_hooks", { PLAYERHOOK_ON_LOGIN,
+        PLAYERHOOK_ON_LEVEL_CHANGED, PLAYERHOOK_ON_LEARN_SPELL }) { }
+
+    void OnPlayerLogin(Player* player) override
+    {
+        WcmeW2b02::TeachEvacuate(player);
+        WcmeW2b02::GrantTracks(player);
+    }
+
+    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override
+    {
+        WcmeW2b02::GrantTracks(player);
+    }
+
+    void OnPlayerLearnSpell(Player* player, uint32 spellId) override
+    {
+        if (spellId == WcmeW2b02::WIND_GATE)
+            WcmeW2b02::TeachEvacuate(player);
+        else if (spellId == WcmeW2b02::TRACKING_MASTERY)
+            WcmeW2b02::GrantTracks(player);
+    }
+
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_taste_of_success);`n    RegisterSpellScript(spell_wcme_wind_gate);`n    RegisterSpellScript(spell_wcme_wind_gate_evacuate);`n    RegisterSpellScript(spell_wcme_build_spider_bomb);`n    new wcme_w2b02_player_hooks();`n")
+Set-Content $file $text -NoNewline
+}
