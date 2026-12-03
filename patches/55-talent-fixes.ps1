@@ -5174,9 +5174,10 @@ Set-Content $file $text -NoNewline
 #   specialization's stored path is not Duality (on learning a path and at login), and given back to a Hero left with
 #   no path and none stored. This removes a saved spell from existing characters.
 # The tooltips give no ratios; the per-class formulas are copied from the stock classes. The paths' aura text speaks of
-# one extra attack power per point, which is what the stock formulas give over a caster's one per Strength. The open numbers (the bonus
-# Strength, Agility and spell power grants, and Agility's critical strike damage) are not invented here. No SQL.
-Write-Host "Patch: Wildcard Hero stat paths (attack power, parry, Path of Duality spell power, crits and swing timer; a chosen path replaces the starter Duality)"
+# one extra attack power per point, which is what the stock formulas give over a caster's one per Strength. The bonus Strength,
+# Agility, Intellect, Spirit, spell power and healing have no number anywhere; a 5% placeholder (James, 3 Dec 2026) is
+# in the "Path bonus" part below. Agility's critical strike damage is still open. No SQL.
+Write-Host "Patch: Wildcard Hero stat paths (attack power, parry, Path of Duality spell power, crits and swing timer; a chosen path replaces the starter Duality; 5% placeholder path bonus)"
 & {
 function Edit-Core($file, $anchor, $replacement, $what) {
     $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
@@ -5276,6 +5277,133 @@ $file = 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp'
 $anchor = 'if ((GetId() == 84866 || GetId() == 820054) && target->IsPlayer() &&'
 Edit-Core $file $anchor 'if ((GetId() == 84866 || GetId() == 820054 || GetId() == 129243) && target->IsPlayer() &&' 'the spell power refresh in AuraEffect::HandleAuraDummy'
 
+# Path bonus (James 2026-12-03: 5% placeholder bonus; no hard number exists). The path tooltips promise a "bonus"
+# stat and give no number. A Wildcard Hero (class 10) holding a path gets, while it holds it:
+# - Path of Strength (84864): +5% Strength. Path of Agility (84865): +5% Agility.
+# - Path of Intelligence (84866): +5% Intellect, +5% Spirit, +5% spell power (damage and healing).
+# - Path of Healing (84867): +5% Intellect, +5% Spirit, +5% healing done.
+# - Path of Duality (129243): nothing; its tooltip names no bonus stat.
+# No data spell is used: every passive in Spell.dbc that carries only the needed 5% aura is also a talent, racial,
+# item or spellbook spell (Talent.dbc, SkillLineAbility.dbc), so a Hero could hold it already; linking it would merge
+# with that copy (no stacking) and strip it when the path goes. Instead:
+# - Stats: the core works out a stat's total percent from the auras (137) in one place; the path factor is multiplied
+#   into that product there, and WcmeHeroRefreshPathStats recomputes it when the path changes (wcme_hero_stat_paths'
+#   Refresh, called on learning or forgetting a path, at login, and when the starter Duality is removed or given back).
+#   The value is always set from scratch, so it cannot be applied twice.
+# - Spell power: after Path of Intelligence's "spell power from items and effects is doubled", so the order is
+#   (everything counted) x2, then x1.05: the 5% is 5% of the final figure (2.1x), never 5% that is then doubled.
+# - Healing done: multiplied in with the healing done percent auras (136), at the three places the core uses them, so
+#   it follows exactly the stock aura's path (direct heals, heals over time per tick, Swiftmend).
+$file = 'core/src/server/game/Entities/Unit/Unit.h'
+$anchor = "class Unit : public WorldObject`n{`n"
+Edit-Core $file $anchor (@'
+// Wildcard (patch 55, Hero path bonus): see Unit.cpp.
+class Unit;
+float WcmeHeroPathStatFactor(Unit const* unit, uint8 stat);
+void WcmeHeroRefreshPathStats(Unit* unit);
+float WcmeHeroHealingDoneFactor(Unit const* unit);
+
+'@ + $anchor) 'the class Unit declaration in Unit.h'
+
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$anchor = "void Unit::UpdateStatBuffMod(Stats stat)`n{`n"
+Edit-Core $file $anchor (@'
+// Wildcard (patch 55, Hero path bonus; James 2026-12-03: 5% placeholder, the tooltips give no number). The factor a
+// Wildcard Hero's path puts on a stat's total percent: 1.05 for the path's stats while the Hero holds it, else 1.
+float WcmeHeroPathStatFactor(Unit const* unit, uint8 stat)
+{
+    Player const* player = unit ? unit->ToPlayer() : nullptr;
+    if (!player || player->getClass() != CLASS_HERO)
+        return 1.0f;
+    switch (stat)
+    {
+        case STAT_STRENGTH:
+            return player->HasAura(84864) ? 1.05f : 1.0f;
+        case STAT_AGILITY:
+            return player->HasAura(84865) ? 1.05f : 1.0f;
+        case STAT_INTELLECT:
+        case STAT_SPIRIT:
+            return (player->HasAura(84866) || player->HasAura(84867)) ? 1.05f : 1.0f;
+        default:
+            return 1.0f;
+    }
+}
+
+// Sets each stat's total percent again from the auras and the path factor, as AuraEffect::HandleModTotalPercentStat
+// does (the path spells are dummy auras, so a path change recomputes nothing by itself).
+void WcmeHeroRefreshPathStats(Unit* unit)
+{
+    if (!unit)
+        return;
+    for (uint8 i = STAT_STRENGTH; i < MAX_STATS; ++i)
+    {
+        if (i == STAT_STAMINA)
+            continue;
+        int32 const stat = i;
+        float const amount = unit->GetTotalAuraMultiplier(SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE, [stat](AuraEffect const* aurEff)
+        {
+            return aurEff->GetMiscValue() == stat || aurEff->GetMiscValue() == -1;
+        }) * WcmeHeroPathStatFactor(unit, i);
+        UnitMods const unitMod = UnitMods(UNIT_MOD_STAT_START + i);
+        if (unit->GetPctModifierValue(unitMod, TOTAL_PCT) == amount)
+            continue;
+        unit->SetStatPctModifier(unitMod, TOTAL_PCT, amount);
+        unit->UpdateStatBuffMod(Stats(i));
+    }
+}
+
+// Path of Healing (84867): +5% healing done for a Wildcard Hero, applied wherever the healing done percent auras are.
+float WcmeHeroHealingDoneFactor(Unit const* unit)
+{
+    Player const* player = unit ? unit->ToPlayer() : nullptr;
+    return (player && player->getClass() == CLASS_HERO && player->HasAura(84867)) ? 1.05f : 1.0f;
+}
+
+'@ + $anchor) 'the start of Unit::UpdateStatBuffMod'
+$anchor = "        if (aurEff->GetMiscValue() == -1 || aurEff->GetMiscValue() == stat)`n            return true;`n        return false;`n    });`n`n    modPos *= factor;`n"
+Edit-Core $file $anchor $anchor.Replace("    modPos *= factor;`n", "    factor *= WcmeHeroPathStatFactor(this, uint8(stat)); // Wildcard (patch 55): Hero path bonus, shown as bonus stat`n    modPos *= factor;`n") 'the stat percent factor in Unit::UpdateStatBuffMod'
+
+$anchor = "        if (HasAura(84866))`n            DoneAdvertisedBenefit = int32(std::clamp<int64>(int64(DoneAdvertisedBenefit) * 2,`n                std::numeric_limits<int32>::min(), std::numeric_limits<int32>::max()));`n"
+Edit-Core $file $anchor (@'
+        if (HasAura(84866))
+        {
+            DoneAdvertisedBenefit = int32(std::clamp<int64>(int64(DoneAdvertisedBenefit) * 2,
+                std::numeric_limits<int32>::min(), std::numeric_limits<int32>::max()));
+            // Wildcard (patch 55, Hero path bonus): +5% spell power for a Hero, after the doubling (2.1x in all).
+            if (getClass() == CLASS_HERO)
+                DoneAdvertisedBenefit = int32(std::clamp<int64>(int64(DoneAdvertisedBenefit) * 105 / 100,
+                    std::numeric_limits<int32>::min(), std::numeric_limits<int32>::max()));
+        }
+
+'@.TrimEnd("`n") + "`n") 'the Path of Intelligence doubling in Unit::SpellBaseDamageBonusDone'
+
+$anchor = "        if (HasAura(84866))`n            AdvertisedBenefit = int32(std::clamp<int64>(int64(AdvertisedBenefit) * 2,`n                std::numeric_limits<int32>::min(), std::numeric_limits<int32>::max()));`n"
+Edit-Core $file $anchor (@'
+        if (HasAura(84866))
+        {
+            AdvertisedBenefit = int32(std::clamp<int64>(int64(AdvertisedBenefit) * 2,
+                std::numeric_limits<int32>::min(), std::numeric_limits<int32>::max()));
+            // Wildcard (patch 55, Hero path bonus): +5% spell power for a Hero, after the doubling (2.1x in all).
+            if (getClass() == CLASS_HERO)
+                AdvertisedBenefit = int32(std::clamp<int64>(int64(AdvertisedBenefit) * 105 / 100,
+                    std::numeric_limits<int32>::min(), std::numeric_limits<int32>::max()));
+        }
+
+'@.TrimEnd("`n") + "`n") 'the Path of Intelligence doubling in Unit::SpellBaseHealingBonusDone'
+
+$anchor = "        DoneTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT);`n"
+Edit-Core $file $anchor "        DoneTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT) * WcmeHeroHealingDoneFactor(this); // Wildcard (patch 55): Path of Healing`n" 'the healing done percent in Unit::SpellPctHealingModsDone'
+
+$file = 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp'
+$anchor = "            damage = int32(float(damage) * caster->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT));`n"
+Edit-Core $file $anchor "            damage = int32(float(damage) * caster->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT) *`n                WcmeHeroHealingDoneFactor(caster)); // Wildcard (patch 55): Path of Healing`n" 'the healing done percent in the periodic heal tick'
+$anchor = "                return (aurEff->GetMiscValue() == i || aurEff->GetMiscValue() == -1);`n            });`n"
+Edit-Core $file $anchor ($anchor + "            amount *= WcmeHeroPathStatFactor(target, uint8(i)); // Wildcard (patch 55): Hero path bonus`n") 'the stat percent product in AuraEffect::HandleModTotalPercentStat'
+
+$file = 'core/src/server/game/Spells/SpellEffects.cpp'
+$anchor = "                tickheal = int32(float(tickheal) * auraCaster->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT));`n"
+Edit-Core $file $anchor "                tickheal = int32(float(tickheal) * auraCaster->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT) *`n                    WcmeHeroHealingDoneFactor(auraCaster)); // Wildcard (patch 55): Path of Healing`n" 'the healing done percent in Swiftmend'
+
 # Attack power by path, and a fresh count when the path changes (the path spells are dummy auras, so learning or
 # forgetting one updates nothing by itself).
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
@@ -5371,6 +5499,7 @@ public:
             return;
         DropStarterDuality(player);
         RestoreStarterDuality(player);
+        Refresh(player);  // the path bonus (stat percents are not saved)
     }
 
 private:
@@ -5402,6 +5531,7 @@ private:
 
     static void Refresh(Player* player)
     {
+        WcmeHeroRefreshPathStats(player);  // the path bonus, first: the stats feed the rest
         player->UpdateAttackPowerAndDamage(false);
         player->UpdateAttackPowerAndDamage(true);
         player->UpdateRating(CR_PARRY);
