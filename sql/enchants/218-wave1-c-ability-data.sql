@@ -16,14 +16,27 @@
 --    (needs the build) adds the "direct damage that hits an enemy" check for all of them, removes the core script's
 --    "Arcane Blast always, everything else half" rule, and makes a spell that is Arcane and Fire or Frost (Spellfrost
 --    Bolt) roll only on the Arcane row. Until the build: one roll per cast already, but at the stock script's half
---    chance for spells other than Arcane Blast, any Arcane spell cast at an enemy counts (Polymorph and Slow too) and
---    a two-school spell rolls on both rows.
+--    chance for spells other than Arcane Blast, any Arcane spell cast at an enemy counts (Polymorph and Slow too), a
+--    two-school spell rolls on both rows, and Arcane Missiles' channel (ranks 5143 to 42846, and copies) can roll on
+--    the cast that spends the buff: its cast event carries a flag inside 69904, and the row cannot leave it out
+--    cheaply (a family filter would also drop every non-Mage Arcane spell). Patch 55's check removes it.
+--    The CoA copy (-1144404: ranks 1144404, 1154486, 1154488; the core binds the same script to it) has its own
+--    tooltip: Arcane Blast at the full chance, Arcane Barrage, Fireball, Frostbolt and Frostfire Bolt at half. Its
+--    core row fired on the hit, which patch 55's cast-only check would refuse, so it never procced after the build.
+--    Our row keeps the core's family filter and moves it to the cast; patch 55 keeps the half rule for those ids.
+--    Arcane Missiles is outside that family filter, before and after the build.
 -- 4. Beacon of Light: any direct magic heal its caster casts on someone in range copies to the Beacon, not only Holy
 --    Light, Flash of Light, Holy Shock and Lay on Hands; heals from items (potions, healthstones) never copy. The copy
 --    is 25% of the heal, as Beacon of Light's tooltip (53563) says; the Light's Beacon helper (53651) carried 40%.
 --    James 2026-12-03: Beacon copies 25% as the tooltip says. Replaces the core's proc row 53651 (family filter
 --    dropped, proc on heals taken from a magic spell only, item casts excluded) and owns a server copy of 53651 with
---    the 25%.
+--    the 25%. The NPC copy 653563 also uses 53651, but the core script only counts a Beacon from 53563 (or 1153563),
+--    so 653563 copies nothing; left as it is.
+--    The CoA copy, Beacon of Light 1567798, never copied anything: its helper Light's Beacon (1567799, the same layout
+--    as 53651) had no proc row and no script. It gets the same proc row as 53651 here; sql 219 binds the core's Light's
+--    Beacon script to it and patch 55 (needs the build) makes that script look for 1567798. The copy stays at 40%, the
+--    Beacon's own amount, as 1567798's tooltip says. Until the build the binding does nothing (the stock script looks
+--    for 53563 and returns).
 -- 5. Hammer of the Righteous (53595): 4 times main-hand damage per second, as the tooltip says (the data gave 3; the
 --    CoA copy 1153595 already gives 4).
 -- 6. Halo: its "healing taken from the caster" aura is made a healing aura (the data used a damage-from-caster
@@ -49,8 +62,8 @@
 -- Weapons, Blood Gorged, Blood Presence) keep adding up. James 2026-12-03: all-damage talents stack by design.
 --
 -- Rows the reset cannot put back (sql/enchants/000-reset.sql removes ours, not the core's originals): Black Arrow's
--- bonus rows for 3674 and 63668-63672, the proc rows -44404 and 53651. The full core rows are in
--- enchants/core-proc-row-replacements.csv. To undo, delete this file and write the core's
+-- bonus rows for 3674 and 63668-63672, the proc rows -44404, -1144404 and 53651 (1567799 had none). The full core
+-- rows are in enchants/core-proc-row-replacements.csv. To undo, delete this file and write the core's
 -- rows back in a new file. Data only for this file: no build. Safe to run again: 000-reset removes everything here
 -- first. Not tested in game: unverified until a player report or an automated test.
 
@@ -92,17 +105,23 @@ INSERT IGNORE INTO `spell_dbc` VALUES
 (53651, 0, 0, 0, 2282029440, 1024, 1073741828, 67108992, 557056, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 35360, 100, 0, 0, 60, 60, 21, 0, 0, 0, 0, 0, 14, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 128, 0, 0, 1, 0, 0, 0.0, 0.0, 0.0, 24, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 48, 0, 0, 4, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 3223355392, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3032, 0, 0, 'Light''s Beacon', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0.0, 1.0, 0.0, 0, 0);
 
 -- Proc rows.
-INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', -44404), ('spell_proc', 53651), ('spell_proc', 760188),
-('spell_proc', 854480), ('spell_proc', 854481), ('spell_proc', 854482);
-DELETE FROM `spell_proc` WHERE `SpellId` IN (-44404, 53651, 760188, 854480, 854481, 854482);
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', -44404), ('spell_proc', -1144404),
+('spell_proc', 53651), ('spell_proc', 1567799), ('spell_proc', 760188), ('spell_proc', 854480), ('spell_proc', 854481), ('spell_proc', 854482);
+DELETE FROM `spell_proc` WHERE `SpellId` IN (-44404, -1144404, 53651, 1567799, 760188, 854480, 854481, 854482);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 -- Missile Barrage: Arcane school, any spell family; spells and abilities cast at an enemy; on the cast (one roll per
 -- cast); chance 0 = each rank's own chance from the spell data. Triggered spells (Arcane Missiles' bolts) have no cast
--- event, so they cannot proc it. Patch 55's check keeps direct damage spells that hit an enemy.
+-- event, so they cannot proc it. Patch 55's check keeps direct damage spells that hit an enemy. Until the build,
+-- Arcane Missiles' own channel (ranks 5143 to 42846, and copies) can roll on the cast that spends the buff (item 3).
 (-44404, 64, 0, 0, 0, 0, 69904, 1, 1, 0, 0, 0, 0, 0, 0, 0),
+-- Missile Barrage, CoA copy: the core's row (Mage family: Arcane Blast, Arcane Barrage, Fireball, Frostbolt, Frostfire
+-- Bolt; the spell data's own proc flags) on the cast instead of the hit, so patch 55's cast-only check accepts it.
+(-1144404, 0, 3, 536870945, 36864, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0),
 -- Light's Beacon: the core's row without its family filter; heals taken from a magic-class spell (32768), triggered
 -- heals such as Holy Shock's included (2), heals cast from an item never (256).
 (53651, 0, 0, 0, 0, 0, 32768, 2, 0, 0, 258, 0, 0, 0, 0, 0),
+-- Light's Beacon, CoA copy (1567799, helper of Beacon of Light 1567798): the same row as 53651. It had no row.
+(1567799, 0, 0, 0, 0, 0, 32768, 2, 0, 0, 258, 0, 0, 0, 0, 0),
 -- Missile Barrage's Fire and Frost companions (file 142's rows, which fired on each target hit): on the cast instead,
 -- the rest unchanged; the action table still picks Fire or Frost and rolls 7 / 14 / 20%.
 (854480, 0, 0, 0, 0, 0, 69904, 1, 1, 0, 0, 0, 0, 100, 0, 0),

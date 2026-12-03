@@ -2863,7 +2863,7 @@ Set-Content $file $text -NoNewline
 # 2026: fix every clause the tooltip promises. The data half and the list of every fix is in
 # sql/enchants/218-wave1-c-ability-data.sql; the script bindings for this section are in
 # sql/enchants/219-wave1-c-ability-scripts.sql. Each edit below says which tooltip clause it adds.
-Write-Host "Patch: fix wave 1 C (Chain Heal party jumps, Execute, Sinister Strike, Hemorrhage, Aimed Shot, Missile Barrage once per cast, Ironfur, Cat Form)"
+Write-Host "Patch: fix wave 1 C (Chain Heal party jumps, Execute, Sinister Strike, Hemorrhage, Aimed Shot, Missile Barrage once per cast, CoA Beacon of Light, Ironfur, Cat Form)"
 & {
 function Edit-Core($file, $anchor, $replacement, $what) {
     $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
@@ -2970,7 +2970,10 @@ Edit-Core $file $anchor ($anchor + @'
 # effect and at least one enemy target must be hit (the core works out hits before the cast event). A spell that is
 # Arcane and Fire or Frost (Spellfrost Bolt) rolls only on the Arcane row: the companion skips anything with Arcane in
 # its school. The talent rolls the rank's own chance (the stock "Arcane Blast always, everything else half" rule is
-# removed; the Arcane Thunder check above it stays). Arcane Missiles never procs it.
+# removed; the Arcane Thunder check above it stays). Arcane Missiles never procs it. The core binds the same script to
+# the CoA copy (-1144404, ranks 1144404, 1154486, 1154488), whose tooltip names Arcane Blast at the full chance and
+# Arcane Barrage, Fireball, Frostbolt and Frostfire Bolt at half: its row in sql/enchants/218 keeps the core's family
+# filter on the cast, and the check below keeps the half rule for those three ids only.
 $file = 'core/src/server/scripts/Spells/spell_mage.cpp'
 $anchor = "// -44404 - Missile Barrage`nclass spell_mage_missile_barrage : public AuraScript`n"
 Edit-Core $file $anchor (@'
@@ -3041,11 +3044,41 @@ $anchor = @'
 '@
 Edit-Core $file $anchor @'
         // Wildcard (patch 55): one roll per cast of a direct damage spell that hits, at the talent's own chance.
-        return WcmeMissileBarrageCastHits(eventInfo);
+        if (!WcmeMissileBarrageCastHits(eventInfo))
+            return false;
+        // The CoA copy (1144404, 1154486, 1154488) keeps its own tooltip's rule: Arcane Blast at the full chance, its
+        // other named spells (Arcane Barrage, Fireball, Frostbolt, Frostfire Bolt) at half.
+        switch (GetId())
+        {
+            case 1144404:
+            case 1154486:
+            case 1154488:
+                return (spellInfo->SpellFamilyFlags[0] & 0x20000000) || roll_chance_i(50);
+            default:
+                return true;
+        }
 
 '@ 'the Arcane Blast rule in spell_mage_missile_barrage'
 $anchor = "    RegisterSpellScript(spell_mage_missile_barrage);`n"
 Edit-Core $file $anchor ($anchor + "    RegisterSpellScript(spell_wcme_missile_barrage_companion); // Wildcard (patch 55, fix wave 1 C)`n") 'the Missile Barrage registration in AddSC_mage_spell_scripts'
+
+# Beacon of Light, CoA copy (1567798): its helper Light's Beacon (1567799, the same layout as 53651) never copied a
+# heal, because it had no proc row and no script. sql/enchants/218 gives it 53651's proc row and sql/enchants/219 binds
+# the core's Light's Beacon script to it. That script looks for the stock Beacon (53563, or its 1153563 copy) on both
+# the healed ally and the Beacon; for 1567799 it now looks for 1567798. The copy share is the Beacon's own 40%, passed
+# to the helper by the linked aura, as 1567798's tooltip says.
+$file = 'core/src/server/scripts/Spells/spell_paladin.cpp'
+$anchor = "    PrepareAuraScript(spell_pal_light_s_beacon);`n"
+Edit-Core $file $anchor ($anchor + @'
+
+    // Wildcard (patch 55, fix wave 1 C): the Beacon this helper belongs to; the CoA Beacon of Light (1567798) has its
+    // own helper, 1567799.
+    uint32 WcmeBeaconAura() const { return GetId() == 1567799 ? 1567798 : SPELL_PALADIN_BEACON_OF_LIGHT_AURA; }
+'@) 'the Light''s Beacon script heading in spell_paladin.cpp'
+$anchor = "        if (GetTarget()->HasAura(SPELL_PALADIN_BEACON_OF_LIGHT_AURA, eventInfo.GetActor()->GetGUID()))`n            return false;`n"
+Edit-Core $file $anchor "        if (GetTarget()->HasAura(WcmeBeaconAura(), eventInfo.GetActor()->GetGUID())) // Wildcard (patch 55)`n            return false;`n" 'the no-double-heal check in spell_pal_light_s_beacon'
+$anchor = "        if (!beaconTarget || !beaconTarget->HasAura(SPELL_PALADIN_BEACON_OF_LIGHT_AURA, eventInfo.GetActor()->GetGUID()))`n"
+Edit-Core $file $anchor "        if (!beaconTarget || !beaconTarget->HasAura(WcmeBeaconAura(), eventInfo.GetActor()->GetGUID())) // Wildcard (patch 55)`n" 'the Beacon check in spell_pal_light_s_beacon'
 
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 $register = "    new world_pvp_kill_xp();`n"
