@@ -5548,10 +5548,11 @@ Set-Content $file $text -NoNewline
 }
 
 # ---- Fix wave 2, batch 02 (4 Dec 2026; docs/audits/ability-ledger.csv rows 37242, 42436, 137864 and 138314): Taste of
-# Success's damage bonus, Tracking Mastery, Wind Gate and its Evacuate, Build: Spider Bomb. The data half and the list
-# of every fix is in sql/enchants/228-wave2-02-ability-data.sql; sql/enchants/229-wave2-02-scripts.sql binds the
-# spell scripts; the player hooks need no rows. Each part's comment says which tooltip clause it adds.
-Write-Host "Patch: fix wave 2 batch 02 (Taste of Success damage, Tracking Mastery, Wind Gate and Evacuate, Build: Spider Bomb)"
+# Success's damage bonus, Tracking Mastery, Wind Gate and its Evacuate, Build: Spider Bomb, Xorothian Sigil's party
+# cast. The data half and the list of every fix is in sql/enchants/228-wave2-02-ability-data.sql;
+# sql/enchants/229-wave2-02-scripts.sql binds the spell scripts; the player hooks need no rows. Each part's comment
+# says which tooltip clause it adds.
+Write-Host "Patch: fix wave 2 batch 02 (Taste of Success damage, Tracking Mastery, Wind Gate and Evacuate, Build: Spider Bomb, Xorothian Sigil)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
@@ -5585,6 +5586,7 @@ constexpr uint32 WIND_GATE_EVACUATE = 280126;
 constexpr uint32 WIND_GATE_PULL = 280127;     // its jump speed (misc value) and range
 constexpr uint32 TRACKING_MASTERY = 801494;
 constexpr uint32 SPIDER_BOMB = 289204;        // the bomb of the Spider Bomb Factory section (npc_wcme_spider_bomb)
+constexpr uint32 XOROTHIAN_SIGIL_BUFF = 302555; // the class sigil buff; the core removes it by this id after a deflect
 
 // The stock Track spells and the level each needs (their own base level in our client data).
 constexpr std::array<std::pair<uint32, uint8>, 8> TRACKS = {{ {1494, 1}, {19883, 10}, {19884, 18}, {19885, 24},
@@ -5705,6 +5707,28 @@ class spell_wcme_wind_gate_evacuate : public SpellScript
     }
 };
 
+// Xorothian Sigil (280380): effect 0 is a dummy on each party member within 20 yd (file 228); each one gets the class
+// sigil buff, cast by the caster on that ally, as the core does for the Knight of Xoroth copy (801061). A trigger
+// effect would not do: the buff targets its own caster, so it would land on the caster only.
+class spell_wcme_xorothian_sigil : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_xorothian_sigil);
+
+    void Sigil(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* ally = GetHitUnit();
+        if (!caster || !ally)
+            return;
+        caster->CastSpell(ally, WcmeW2b02::XOROTHIAN_SIGIL_BUFF, true);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_xorothian_sigil::Sigil, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
 // Build: Spider Bomb (289180, 289300-289302): sends a Spider Bomb at your target, which runs to it and detonates. The
 // spell's effect only named Ascension's code. The bomb is the Spider Bomb Factory section's (creature 289204, made in
 // file 154), whose explosion uses this tooltip's own formula (base + 28.85% of attack power + 15% of Fire spell power).
@@ -5763,6 +5787,6 @@ public:
 
 '@
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
-$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_taste_of_success);`n    RegisterSpellScript(spell_wcme_wind_gate);`n    RegisterSpellScript(spell_wcme_wind_gate_evacuate);`n    RegisterSpellScript(spell_wcme_build_spider_bomb);`n    new wcme_w2b02_player_hooks();`n")
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_taste_of_success);`n    RegisterSpellScript(spell_wcme_wind_gate);`n    RegisterSpellScript(spell_wcme_wind_gate_evacuate);`n    RegisterSpellScript(spell_wcme_build_spider_bomb);`n    RegisterSpellScript(spell_wcme_xorothian_sigil);`n    new wcme_w2b02_player_hooks();`n")
 Set-Content $file $text -NoNewline
 }

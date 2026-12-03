@@ -15,6 +15,7 @@
 --   spell_wcme_wind_gate on Wind Gate 280125: one gate at a time.
 --   spell_wcme_wind_gate_evacuate on Wind Gate: Evacuate 280126: pulls the ally to the gate.
 --   spell_wcme_build_spider_bomb on Build: Spider Bomb, all four ranks (289180, 289300-289302): sends the bomb.
+--   spell_wcme_xorothian_sigil on Xorothian Sigil 280380: casts the sigil buff 302555 on each party member it hits.
 -- Safe to run again: 000-reset empties wcme_enchant_action and removes every spell_wcme_ binding; the deletes below do
 -- the same for these rows. Not tested in game: unverified.
 DELETE FROM `wcme_enchant_action` WHERE `enchant_spell` IN (285510, 1590069, 986090);
@@ -31,10 +32,10 @@ INSERT INTO `wcme_enchant_action` (`enchant_spell`, `rule`, `spells`, `school_ma
 (986090, 2, '8050 8052 8053 10447 10448 25457 29228 49232 49233 55613 58971 150122 377473 1108050 1108052 1108053 1110447 1110448 1125457 1129228 1149232 1149233 1155613 1158971 1408550 1408553', 0, '', '863372', 100, 0, 'cast_self', '986093', 0, 'WCME: Echoing Power enchant: with Booming Echoes rank 3, Flame Shock gives Echoing Flame');
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (285510, 1590069, 986090) AND `ScriptName` = 'spell_wcme_enchant_action';
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_wcme_taste_of_success', 'spell_wcme_wind_gate',
-    'spell_wcme_wind_gate_evacuate', 'spell_wcme_build_spider_bomb');
+    'spell_wcme_wind_gate_evacuate', 'spell_wcme_build_spider_bomb', 'spell_wcme_xorothian_sigil');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (285510, 'spell_wcme_enchant_action'), (1590069, 'spell_wcme_enchant_action'), (986090, 'spell_wcme_enchant_action'),
 (34428, 'spell_wcme_taste_of_success'), (634428, 'spell_wcme_taste_of_success'), (1134428, 'spell_wcme_taste_of_success'),
 (280125, 'spell_wcme_wind_gate'), (280126, 'spell_wcme_wind_gate_evacuate'),
 (289180, 'spell_wcme_build_spider_bomb'), (289300, 'spell_wcme_build_spider_bomb'), (289301, 'spell_wcme_build_spider_bomb'),
-(289302, 'spell_wcme_build_spider_bomb');
+(289302, 'spell_wcme_build_spider_bomb'), (280380, 'spell_wcme_xorothian_sigil');
