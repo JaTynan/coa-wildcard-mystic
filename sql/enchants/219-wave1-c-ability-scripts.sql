@@ -24,3 +24,4 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 
 DELETE FROM `spell_script_names` WHERE `spell_id` = 1567799 AND `ScriptName` = 'spell_pal_light_s_beacon';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (1567799, 'spell_pal_light_s_beacon');
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('core_script', 1567799);
