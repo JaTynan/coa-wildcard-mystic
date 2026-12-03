@@ -1,6 +1,8 @@
 -- Batch 8 (needs the build with wcme_enchant_teach). Enchants that teach a broken spell, or transform an ability
 -- into one, now teach a working spell of the same name instead. A transform adds the new ability next to the old
 -- one rather than replacing it.
+-- Dragon Charge (852206) and Lava Sweep (852201) no longer teach a namesake (3 Dec 2026, taught-spell doubles option
+-- 1): their own spells (271897, 271579) now do their whole tooltips (patch 55, sql 217).
 INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
 (983635, 983636, 'Aftershock: teaches working Tectonic Shockwave 983636 (transform)'),
 (954081, 954082, 'Deconstruction: teaches working Deconstruct 954082 (transform)'),
@@ -33,7 +35,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (851995, 903244, 'Burning Slam: teaches working Burning Slam 903244 (teaches, instead of broken 903120)'),
 (852310, 278407, 'Conduit: teaches working Conduit 278407 (teaches, instead of broken 278408)'),
 (852452, 275448, 'Divine Missiles: teaches working Divine Missiles 275448 (teaches, instead of broken 275434)'),
-(852206, 271902, 'Dragon Charge: teaches working Dragon Charge 271902 (teaches, instead of broken 271897)'),
 (852440, 290242, 'Feral Frenzy: teaches working Feral Frenzy 290242 (teaches, instead of broken 290241)'),
 (852322, 281847, 'Fire Storm: teaches working Fire Storm 281847 (teaches, instead of broken 281840)'),
 (1398255, 1154648, 'Focus Magic: teaches working Focus Magic 1154648 (teaches, instead of broken 1504646)'),
@@ -42,7 +43,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (852320, 281809, 'Hailstorm: teaches working Hailstorm 281809 (teaches, instead of broken 281800)'),
 (852239, 978656, 'Ice Shock: teaches working Ice Shock 978656 (teaches, instead of broken 274680)'),
 (852199, 271324, 'Icy Penance: teaches working Icy Penance 271324 (teaches, instead of broken 271341)'),
-(852201, 1568910, 'Lava Sweep: teaches working Lava Sweep 1568910 (teaches, instead of broken 271579)'),
 (852243, 275051, 'Lightning Blade: teaches working Lightning Blade 275051 (teaches, instead of broken 275047)'),
 (852321, 281829, 'Rain of Arrows: teaches working Rain of Arrows 281829 (teaches, instead of broken 281823)'),
 (851994, 903243, 'Shadow Slam: teaches working Shadow Slam 903243 (teaches, instead of broken 903110)'),
