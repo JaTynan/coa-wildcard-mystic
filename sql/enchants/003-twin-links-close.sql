@@ -8,6 +8,8 @@
 -- Shadow Siphon (852174) no longer links twin 1180660: the core teaches its own spell (Shadow Siphon 913222, a Death
 -- Strike that heals 5% per disease), which it now scripts, so players had both. Cauterize (850093), Frost Shot (851989) and
 -- Hammerstorm (852412) have the same double, but their own spells still need code; their links go once that is done.
+-- Fix wave 2 (4 Dec 2026): Primal Frenzy (283541) no longer links twin 1584951 (armour penetration, a text its own tooltip
+-- does not have); file 234 limits its own Rip and Rake buff chance instead.
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
 (283140, 1583677, 2, 'WCME: Mass Killing Spree uses twin 1583677 (standard, tooltip 0.69 alike)'),
 (118123, 55440, 2, 'WCME: Glyph of Healing Wave uses twin 55440 (scripted, tooltip 0.68 alike)'),
@@ -17,7 +19,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (118033, 54824, 2, 'WCME: Glyph of Swiftmend uses twin 54824 (standard, tooltip 0.62 alike)'),
 (281402, 1579878, 2, 'WCME: Pack Alpha uses twin 1579878 (standard, tooltip 0.61 alike)'),
 (282093, 1581956, 2, 'WCME: Frugal Disposition uses twin 1581956 (scripted, tooltip 0.56 alike)'),
-(283541, 1584951, 2, 'WCME: Primal Frenzy uses twin 1584951 (scripted, tooltip 0.53 alike)'),
 (81139, 1579878, 2, 'WCME: Pack Alpha uses twin 1579878 (standard, tooltip 0.51 alike)'),
 (81472, 270561, 2, 'WCME: Dominant Word: Shield uses twin 270561 (standard, tooltip 0.51 alike)'),
 (979761, 1591090, 2, 'WCME: Focal Point uses twin 1591090 (standard, tooltip 0.47 alike)'),

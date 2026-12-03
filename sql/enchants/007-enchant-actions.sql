@@ -152,10 +152,12 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 -- core's, so both are gone and the core's row is put back at the end of this file (review 2026-11-18).
 -- Omen of Doom (1988300) is gone too: the core casts its buff on druid Clearcasting with the buff's own duration, while
 -- this link watched every class's Clearcasting and took the buff away as soon as Clearcasting was used.
+-- Fix wave 2 (4 Dec 2026): Natural Destruction (283031 and its copy 410400) watched the always-on Nature's Grace
+-- talents too (16880, 61345, 61346 and their copies), so its buff never went away; both lists now name the buffs only.
 DELETE FROM `coa_mystic_enchant_aura_link` WHERE `enchant_spell` IN (283042, 283031, 272255, 272256, 281597, 299988, 271547, 276551, 272247, 275463, 299944, 271680, 1988300, 274179, 410400, 271679);
 INSERT INTO `coa_mystic_enchant_aura_link` (`enchant_spell`, `aura`, `grant_spell`, `comment`) VALUES
 (283042, '47383 71162 71165 276071 276083 276090 901085 984094 984181 997178 1147383 1171162 1171165 1247383 1271162 1271165 1576331 1576332 1576333 1576356 1576360 1576362 1576363 2140849 2142772', 283040, 'WCME: Mind Core: gaining Molten Core grants Mind Core'),
-(283031, '16880 16886 26091 61345 61346 116886 283216 285538 816886 861346 861347 916880 961345 961346 1116880 1116886 1161345 1161346 1209306 1209307 1209308 1209309 1209310 1216880 1216886 1261345 1261346 1361346 1590195 1590197 1590198', 283033, 'WCME: Natural Destruction: Nature''s Grace also grants Natural Destruction'),
+(283031, '16886 26091 116886 285538 816886 1116886 1216886 1590195 1590197 1590198', 283033, 'WCME: Natural Destruction: Nature''s Grace also grants Natural Destruction'),
 (272255, '48518 48520 1148518', 272250, 'WCME: Total Lunar Eclipse: Lunar Eclipse raises Arcane damage'),
 (272256, '48517 48519 1148517', 272251, 'WCME: Total Solar Eclipse: Solar Eclipse raises Nature crit'),
 (299988, '31801 42463 120128 355260 355261 365122 992965 992969 1131801 1142463', 299989, 'WCME: Vengeful Plague: Blood Plague damage while Seal of Vengeance is active'),
@@ -165,7 +167,7 @@ INSERT INTO `coa_mystic_enchant_aura_link` (`enchant_spell`, `aura`, `grant_spel
 (299944, '48518 48520 1148518', 299945, 'WCME: Lunar Marksmanship: Arcane Shot boost during Lunar Eclipse'),
 (271680, '48517 48519 1148517', 271675, 'WCME: Wrath of the Sun: Wrath boost during Solar Eclipse'),
 (274179, '44544 74396 271943 815051 844544 954021 965296 983963 997633 1144544 1174396 1244544', 274171, 'WCME: Fingers of Death: gaining Fingers of Frost grants Fingers of Death'),
-(410400, '16880 16886 26091 61345 61346 116886 283216 285538 816886 861346 861347 916880 961345 961346 1116880 1116886 1161345 1161346 1209306 1209307 1209308 1209309 1209310 1216880 1216886 1261345 1261346 1361346 1590195 1590197 1590198', 410401, 'WCME: Natural Destruction: Nature''s Grace also grants Natural Destruction'),
+(410400, '16886 26091 116886 285538 816886 1116886 1216886 1590195 1590197 1590198', 410401, 'WCME: Natural Destruction: Nature''s Grace also grants Natural Destruction'),
 (271679, '16880 16886 26091 61345 61346 116886 283216 285538 816886 861346 861347 916880 961345 961346 1116880 1116886 1161345 1161346 1209306 1209307 1209308 1209309 1209310 1216880 1216886 1261345 1261346 1361346 1590195 1590197 1590198', 271670, 'WCME: Druidic Storm: Lightning damage boost while Nature''s Grace is active (the longer Nature''s Grace is not done)');
 -- The core's own proc row for Relentless Reflexes, as it ships (not owned, so the reset leaves it).
 REPLACE INTO `spell_proc` (`SpellId`, `ProcFlags`, `SpellPhaseMask`, `Chance`, `AttributesMask`) VALUES
