@@ -10,9 +10,12 @@ Read `docs/agents/operating-model.md` first. In short:
 - A new upstream release: run `upgrade-reviewer` before building or installing. Builds target the release the
   server runs, never `latest`.
 - Abilities, talents, racials, enchants: run `ability-auditor` on the batch before any status is recorded.
-- A change to an ability's or talent's numbers: run `balance-reviewer` first; its report goes with the pull request.
-- Every pull request: base `main`, the `change-risk-analyst` block in the description, `patch-reviewer` for
-  anything under `patches/`. James merges; never force-push.
+- A change to an ability's or talent's numbers needs a balance view before merge: inside the combined
+  `patch-reviewer` report for a fix, a separate `balance-reviewer` report when the number change is the point.
+- Every pull request: base `main`, a change-risk block in the description (from `patch-reviewer` when it reviews
+  the pull request, otherwise from `change-risk-analyst`), `patch-reviewer` for anything under `patches/`. James merges; never force-push.
+- Reviews are batched (`docs/agents/review-budget.md`): one combined review per pull request, one fix round, one
+  `work-verifier` run at the end. Keep pull requests small; never hand an agent the whole ledger or patch 55.
 - Write to James in plain English, one question per reply, bad news first.
 - Public repository: no secrets, no client data (.mpq, .dbc, .blp), no verbatim tooltip text.
 

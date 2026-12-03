@@ -2,6 +2,8 @@
 -- While the enchant is active the player knows that spell, as with the twin.
 -- Shadow Crash (273458) was removed in review 2026-11-18: the core already does its own effect (AscensionShadowfuryShadowCrash),
 -- and the twin's spell (1572039) is a different ability the enchant's text never mentions.
+-- Carnage Incarnate (852264) no longer teaches its twin's spell 1576573 (3 Dec 2026, taught-spell doubles option 1):
+-- its own Carnage Incarnate (276203) now does its whole tooltip (patch 55, sql 217).
 INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
 (983165, 1589093, 'Absolute Zero teaches Absolute Zero, as twin 1591127 does'),
 (982545, 1587933, 'Arcanist''s Explosion teaches Arcanist''s Explosion, as twin 1591112 does'),
@@ -88,7 +90,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (1573649, 278067, 'Cremation teaches Cremation, as twin 852304 does'),
 (1180002, 277847, 'Shadow Blades teaches Shadow Blades, as twin 852294 does'),
 (977967, 911800, 'Shadow Counter teaches Shadow Counter, as twin 852138 does'),
-(852264, 1576573, 'Carnage Incarnate teaches Carnage Incarnate, as twin 1590982 does'),
 (851992, 1569208, 'Locust Shot teaches Locust Shot, as twin 1590908 does'),
 (852414, 997010, 'Quick Draw teaches Quick Draw, as twin 997009 does'),
 (852370, 1587522, 'Saber Slash teaches Saber Slash, as twin 1591073 does'),
