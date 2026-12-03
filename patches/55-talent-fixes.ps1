@@ -5360,6 +5360,8 @@ float WcmeHeroHealingDoneFactor(Unit const* unit)
 }
 
 '@ + $anchor) 'the start of Unit::UpdateStatBuffMod'
+$anchor = "        if (aurEff->GetMiscValue() == -1 || aurEff->GetMiscValue() == stat)`n            return true;`n        return false;`n    });`n`n    modPos *= factor;`n"
+Edit-Core $file $anchor $anchor.Replace("    modPos *= factor;`n", "    factor *= WcmeHeroPathStatFactor(this, uint8(stat)); // Wildcard (patch 55): Hero path bonus, shown as bonus stat`n    modPos *= factor;`n") 'the stat percent factor in Unit::UpdateStatBuffMod'
 
 $anchor = "        if (HasAura(84866))`n            DoneAdvertisedBenefit = int32(std::clamp<int64>(int64(DoneAdvertisedBenefit) * 2,`n                std::numeric_limits<int32>::min(), std::numeric_limits<int32>::max()));`n"
 Edit-Core $file $anchor (@'
