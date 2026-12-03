@@ -12,7 +12,9 @@ A change that touches any of these always waits for James:
 4. Secrets, tokens, `signup-settings.json`, or anything that reads or logs them.
 5. Patch night itself, the build workflow, the installer, or rollback.
 6. The agents' own instructions, permissions, context packs or this matrix.
-7. Deleting or rewriting character, account or guild data (rows in the characters or auth databases).
+7. Deleting or rewriting character, account or guild data (rows in the characters or auth databases). This includes
+   server code that removes saved spells, items or progress from existing characters by its own rule; code that only
+   adds does not count (Fable ruling on #393, 3 Dec 2026).
 8. The change came from a player issue and asks for something for that player (their account, character or items).
 
 ## Step 2: impact (if it goes wrong, how bad?). Score each 1-3; **impact = the highest score**
