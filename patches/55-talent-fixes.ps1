@@ -4090,6 +4090,8 @@ constexpr uint32 PIERCING_SHOTS_DOT = 63468;
 constexpr uint32 DRAGON_FURY = 271896;
 constexpr uint32 DRAGON_FURY_ENCHANT = 954253;
 constexpr uint32 SERPENT_FORM = 275656;
+constexpr uint32 SERPENT_FORM_COA = 1575377;     // CoA's copy, same tooltip
+constexpr uint32 SERPENT_FORM_ENCHANT = 982401;  // the Mystic Enchant's Cat Form look-alike (982400); its text names no attack power
 constexpr uint32 SHADOW_INFUSION_DEBUFF = 285945;
 constexpr uint32 FOCUSED_BURST = 284079;
 constexpr uint32 FOCUSED_BURST_MISSILE = 284084;
@@ -4512,8 +4514,11 @@ class spell_wcme_w1a_dragon_roar_stun : public SpellScript
 // bonus: your level plus 25% of Agility. The level part comes from Cat Form's passive (3025), which the core applies
 // for any cat-form shapeshift, Serpent Form included; this hook adds the 25% of Agility, and the Hero Cat Form hook
 // (fix wave 1 C) stands aside while Serpent Form is on so it is not added twice. While Serpent Form is on, a druid-like
-// class keeps only its out-of-form base (twice Strength). The aura script makes the server work attack power out again
-// when the form starts and ends.
+// class keeps only its out-of-form base (twice Strength). CoA's copy (1575377) has the same tooltip and is treated the
+// same. The Mystic Enchant's form (982401) replaces Cat Form and its text names no attack power, so it keeps Cat Form's
+// rule: the core's cat form formula stays, and only a Hero gets the 25% of Agility (what the Hero Cat Form hook gives in
+// Cat Form). The aura script, bound to all three in sql/enchants/224-serpent-form-copies.sql (275656 in
+// 213), makes the server work attack power out again when the form starts and ends.
 class spell_wcme_w1a_serpent_form : public AuraScript
 {
     PrepareAuraScript(spell_wcme_w1a_serpent_form);
@@ -4553,9 +4558,14 @@ public:
     void OnPlayerAfterUpdateAttackPowerAndDamage(Player* player, float& /*level*/, float& baseAttackPower, float& attackPowerMod,
         float& /*attackPowerMultiplier*/, bool ranged) override
     {
-        if (ranged || !player || player->GetShapeshiftForm() != FORM_CAT || !player->HasAura(WcmeW1a::SERPENT_FORM))
+        if (ranged || !player || player->GetShapeshiftForm() != FORM_CAT)
             return;
-        if (player->IsClass(CLASS_DRUID, CLASS_CONTEXT_STATS))
+        bool const tooltipForm = player->HasAura(WcmeW1a::SERPENT_FORM) || player->HasAura(WcmeW1a::SERPENT_FORM_COA);
+        if (!tooltipForm && !player->HasAura(WcmeW1a::SERPENT_FORM_ENCHANT))
+            return;
+        if (!tooltipForm && player->getClass() != CLASS_HERO)
+            return;
+        if (tooltipForm && player->IsClass(CLASS_DRUID, CLASS_CONTEXT_STATS))
             baseAttackPower = std::max(0.0f, player->GetStat(STAT_STRENGTH) * 2.0f - 20.0f) *
                 player->GetPctModifierValue(UNIT_MOD_ATTACK_POWER, BASE_PCT);
         // The level part is Cat Form's passive (3025), already counted.
@@ -5120,8 +5130,9 @@ class spell_wcme_ironfur_timer : public AuraScript
 // Wildcard: Cat Form (768, fix wave 1 C). The tooltip gives attack power equal to the level plus 25% of Agility. The
 // level part comes from Cat Form's passive (3025); a Wildcard Hero's attack power formula has no Cat Form term (its
 // stat path's base, from the Hero stat paths section, is kept as it is), so the 25% of Agility is added here, in Cat
-// Form only and for Heroes only (a Druid's own formula already counts Agility). Serpent Form (275656) is also cat form
-// and adds its own 25% of Agility (fix wave 1 A), so this one stands aside while Serpent Form is on.
+// Form only and for Heroes only (a Druid's own formula already counts Agility). Serpent Form (275656, CoA's 1575377 and
+// the Mystic Enchant's 982401) is also cat form and its hook adds the 25% of Agility (fix wave 1 A), so this one stands
+// aside while any of the three is on.
 class wcme_cat_form_agility : public PlayerScript
 {
 public:
@@ -5131,7 +5142,7 @@ public:
         float& /*multiplier*/, bool ranged) override
     {
         if (ranged || !player || player->getClass() != CLASS_HERO || player->GetShapeshiftForm() != FORM_CAT ||
-            player->HasAura(275656))
+            player->HasAura(275656) || player->HasAura(1575377) || player->HasAura(982401))
             return;
         attPowerMod += player->GetStat(STAT_AGILITY) * 0.25f;
     }
@@ -5158,10 +5169,14 @@ Set-Content $file $text -NoNewline
 #   also count 129243. Intellect adds melee and ranged critical strike chance at the rate it gives spell crit, and Agility adds
 #   spell crit at the rate it gives melee crit.
 # - Path of Intelligence and Path of Healing: unchanged (the core does their spell power parts).
+# - A chosen path wins over the starter Duality: every Hero learns 129243 from the starting kit and kept it after
+#   choosing another path, so both stacked. Duality is now removed when the Hero holds another path and its active
+#   specialization's stored path is not Duality (on learning a path and at login), and given back to a Hero left with
+#   no path and none stored. This removes a saved spell from existing characters.
 # The tooltips give no ratios; the per-class formulas are copied from the stock classes. The paths' aura text speaks of
 # one extra attack power per point, which is what the stock formulas give over a caster's one per Strength. The open numbers (the bonus
 # Strength, Agility and spell power grants, and Agility's critical strike damage) are not invented here. No SQL.
-Write-Host "Patch: Wildcard Hero stat paths (attack power, parry, Path of Duality spell power, crits and swing timer)"
+Write-Host "Patch: Wildcard Hero stat paths (attack power, parry, Path of Duality spell power, crits and swing timer; a chosen path replaces the starter Duality)"
 & {
 function Edit-Core($file, $anchor, $replacement, $what) {
     $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
@@ -5277,14 +5292,29 @@ $class = @'
 // Rogue melee and Hunter ranged ones. Path of Duality's attack power comes from the core's own helpers (820056/820057),
 // and Path of Intelligence and Path of Healing keep the caster-like base. Bots hold paths too; every hook returns on the
 // class test first.
+// Starter Duality: every new Hero learns Path of Duality (129243) from the starting kit while its stored path stays 0, so
+// picking another path later left both spells (the core removes only the stored path's spell), and Duality's attack
+// power, spell power and crits stacked on the chosen path. A chosen path now wins: when a Hero holds Strength,
+// Agility, Intelligence or Healing and its active specialization's stored path is not Duality (18149), 129243 is
+// removed, as the core's own path swap removes the old path. Checked when a path is learned (a choice, an archetype
+// build or a specialization swap) and at login (characters that already hold both). Heroes who chose Duality, and
+// Heroes who have not chosen (no other path), keep it; a Hero left with no path while its active specialization has
+// none stored (a swap back to an unchosen specialization at once, a prestige at the next login) gets the starter
+// Duality back, as a new Hero has it. Removing 129243 also removes
+// its attack power helpers (820056/820057, by its aura script) and its weapon bonus spells (the core's forget hook).
 class wcme_hero_stat_paths : public PlayerScript
 {
 public:
     wcme_hero_stat_paths() : PlayerScript("wcme_hero_stat_paths", { PLAYERHOOK_ON_BEFORE_UPDATE_ATTACK_POWER_AND_DAMAGE,
-        PLAYERHOOK_ON_AFTER_UPDATE_ATTACK_POWER_AND_DAMAGE, PLAYERHOOK_ON_LEARN_SPELL, PLAYERHOOK_ON_FORGOT_SPELL }) { }
+        PLAYERHOOK_ON_AFTER_UPDATE_ATTACK_POWER_AND_DAMAGE, PLAYERHOOK_ON_LEARN_SPELL, PLAYERHOOK_ON_FORGOT_SPELL,
+        PLAYERHOOK_ON_LOGIN }) { }
 
     static constexpr uint32 STRENGTH_PATH = 84864;
     static constexpr uint32 AGILITY_PATH = 84865;
+    static constexpr uint32 INTELLECT_PATH = 84866;
+    static constexpr uint32 HEALING_PATH = 84867;
+    static constexpr uint32 DUALITY_PATH = 129243;
+    static constexpr uint32 DUALITY_ENTRY = 18149;  // PRIMARY_STAT_PATHS: Path of Duality's stored value
 
     void OnPlayerBeforeUpdateAttackPowerAndDamage(Player* player, float& level, float& val2, bool ranged) override
     {
@@ -5313,21 +5343,62 @@ public:
 
     void OnPlayerLearnSpell(Player* player, uint32 spellId) override
     {
-        Refresh(player, spellId);
+        if (!player || player->getClass() != CLASS_HERO || !IsPath(spellId))
+            return;
+        if (spellId != DUALITY_PATH)
+            DropStarterDuality(player);
+        Refresh(player);
     }
 
     void OnPlayerForgotSpell(Player* player, uint32 spellId) override
     {
-        Refresh(player, spellId);
+        if (!player || player->getClass() != CLASS_HERO || !IsPath(spellId))
+            return;
+        // A swap to a specialization with no stored path leaves the Hero with none: the starter Duality comes back.
+        if (spellId != DUALITY_PATH)
+            RestoreStarterDuality(player);
+        Refresh(player);
     }
 
-private:
-    static void Refresh(Player* player, uint32 spellId)
+    // Login: a Hero that holds both loses the starter Duality; one left with no path and none stored (after a prestige,
+    // which forgets the path) gets it back.
+    void OnPlayerLogin(Player* player) override
     {
         if (!player || player->getClass() != CLASS_HERO)
             return;
-        if (spellId != STRENGTH_PATH && spellId != AGILITY_PATH && spellId != 84866 && spellId != 84867 && spellId != 129243)
-            return;
+        DropStarterDuality(player);
+        RestoreStarterDuality(player);
+    }
+
+private:
+    static bool IsPath(uint32 spellId)
+    {
+        return spellId == STRENGTH_PATH || spellId == AGILITY_PATH || spellId == INTELLECT_PATH || spellId == HEALING_PATH ||
+            spellId == DUALITY_PATH;
+    }
+
+    static bool HoldsOtherPath(Player const* player)
+    {
+        return player->HasSpell(STRENGTH_PATH) || player->HasSpell(AGILITY_PATH) || player->HasSpell(INTELLECT_PATH) ||
+            player->HasSpell(HEALING_PATH);
+    }
+
+    // The stored path is read for the active specialization, as the core's own path swap does.
+    static void DropStarterDuality(Player* player)
+    {
+        if (player->HasSpell(DUALITY_PATH) && HoldsOtherPath(player) && AscensionWildcard::PrimaryStat(player) != DUALITY_ENTRY)
+            player->removeSpell(DUALITY_PATH, SPEC_MASK_ALL, false);
+    }
+
+    static void RestoreStarterDuality(Player* player)
+    {
+        if (!player->HasSpell(DUALITY_PATH) && !HoldsOtherPath(player) && !AscensionWildcard::PrimaryStat(player) &&
+            AscensionWildcard::IsWildcardHero(player))  // the Heroes the starting kit is for
+            player->learnSpell(DUALITY_PATH);
+    }
+
+    static void Refresh(Player* player)
+    {
         player->UpdateAttackPowerAndDamage(false);
         player->UpdateAttackPowerAndDamage(true);
         player->UpdateRating(CR_PARRY);
