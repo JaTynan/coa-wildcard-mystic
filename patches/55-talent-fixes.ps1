@@ -2968,6 +2968,7 @@ foreach ($anchor in @($register, $loader)) {
     if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
 }
 $class = @'
+#include "AscensionWildcard.h"
 // Wildcard: Invocation (986067), the Mana-forged Barrier channel. Its data has the pushback and stun immunity and the
 // damage pulse; the rest sat in 886067, which nothing applied: 35% less damage taken, and a record of the damage taken.
 // While the channel lasts the mage has 886067; when it ends, 30% (886067's second amount) of the damage recorded comes
@@ -3153,11 +3154,16 @@ class spell_wcme_shockwave_gate : public SpellScript
 // Wildcard: Poison Mastery (2842, the Wildcard pool entry 42435). Its text promises that the essential rogue poisons
 // unlock by themselves, at no extra cost, once the character reaches their requirement. Ascension did that through its
 // character advancement data, which on this realm unlocks nothing. Here a Wildcard hero (class 10) who knows 2842 learns
-// each essential poison at the level its spell data gives. Each poison this grants is marked in a character setting;
-// when 2842 is no longer known, or the level is below a poison's requirement (unlearnt, a card reset, prestige: checked
-// at login, level change and on learning or forgetting 2842) only the marked poisons are taken away, so one learnt from its own card stays. The setting's name
-// starts with "core." because the core saves only those settings while optional player settings are off (the default).
-// Other classes are left alone: 2842 is also the stock rogue's Poisons skill.
+// each essential poison at the level its spell data gives. Each poison this grants is marked in a character setting,
+// and only marked poisons are ever taken away: when 2842 is no longer known or the level is below a poison's
+// requirement (unlearnt, a card reset, prestige; checked at login, level change and on learning or forgetting 2842).
+// A poison the player has from anywhere else is never marked, or loses its mark:
+// - learnt by any other path (a card, a trainer, a GM): the learn hook clears the mark unless this sync is the learner;
+// - held as a card in the active specialization (the Wildcard advancement entry whose ranks include the poison): checked
+//   at login and again just before any removal, because buying a card for a poison already known learns nothing and so
+//   fires no hook.
+// The setting's name starts with "core." because the core saves only those settings while optional player settings are
+// off (the default). Other classes are left alone: 2842 is also the stock rogue's Poisons skill.
 static constexpr std::array<std::pair<uint32, uint8>, 6> WcmeEssentialPoisons = { {
     { 208679, 16 },  // Instant Poison
     { 203408, 20 },  // Crippling Poison
@@ -3167,26 +3173,56 @@ static constexpr std::array<std::pair<uint32, uint8>, 6> WcmeEssentialPoisons = 
     { 26785, 60 },   // Anesthetic Poison
 } };
 static std::string const WcmePoisonMasterySetting = "core.wcme.poison_mastery";
+static thread_local bool WcmePoisonMasteryLearning = false; // true only while this sync calls learnSpell
 
-static void WcmeSyncPoisonMastery(Player* player)
+static bool WcmePoisonMarked(Player const* player, uint32 index)
+{
+    PlayerSettingVector const* marks = player->FindPlayerSettings(WcmePoisonMasterySetting);
+    return marks && index < marks->size() && (*marks)[index].value;
+}
+
+// Does a Wildcard card the character holds in the active specialization teach this spell?
+static bool WcmePoisonFromCard(Player const* player, uint32 spell)
+{
+    std::vector<uint32> held;
+    for (AscensionWildcard::Slot const& slot : AscensionWildcard::Slots(player))
+        held.push_back(slot.EntryId);
+    for (AscensionCoATalentState::KnownEntry const& known : AscensionWildcard::KnownEntries(player))
+        held.push_back(known.EntryId);
+    if (held.empty())
+        return false;
+    for (AscensionWildcard::Entry const& entry : AscensionWildcard::LoadedTables().Entries)
+        if (std::find(held.begin(), held.end(), entry.EntryId) != held.end() &&
+            std::find(entry.RankSpells.begin(), entry.RankSpells.end(), spell) != entry.RankSpells.end())
+            return true;
+    return false;
+}
+
+static void WcmeSyncPoisonMastery(Player* player, bool checkCards)
 {
     if (!player)
         return;
     bool const holds = player->getClass() == CLASS_HERO && player->HasSpell(2842);
-    PlayerSettingVector const* marks = player->FindPlayerSettings(WcmePoisonMasterySetting);
-    if (!holds && !marks) // the usual case for every character without the talent: nothing read or written
+    if (!holds && !player->FindPlayerSettings(WcmePoisonMasterySetting)) // the usual case: nothing read or written
         return;
     for (uint32 i = 0; i < WcmeEssentialPoisons.size(); ++i)
     {
         auto const& [spell, level] = WcmeEssentialPoisons[i];
-        marks = player->FindPlayerSettings(WcmePoisonMasterySetting);
-        bool const granted = marks && i < marks->size() && (*marks)[i].value;
+        bool granted = WcmePoisonMarked(player, i);
+        // A marked poison the player also holds as a card is theirs: drop the mark (at login, and before removing).
         bool const wanted = holds && player->GetLevel() >= level;
+        if (granted && (checkCards || !wanted) && WcmePoisonFromCard(player, spell))
+        {
+            player->UpdatePlayerSetting(WcmePoisonMasterySetting, i, 0);
+            granted = false;
+        }
         if (wanted)
         {
             if (!player->HasSpell(spell) && sSpellMgr->GetSpellInfo(spell))
             {
+                WcmePoisonMasteryLearning = true;
                 player->learnSpell(spell);
+                WcmePoisonMasteryLearning = false;
                 if (player->HasSpell(spell)) // marked only when the learn really took
                     player->UpdatePlayerSetting(WcmePoisonMasterySetting, i, 1);
             }
@@ -3206,20 +3242,29 @@ public:
     wcme_poison_mastery() : PlayerScript("wcme_poison_mastery",
         { PLAYERHOOK_ON_LOGIN, PLAYERHOOK_ON_LEVEL_CHANGED, PLAYERHOOK_ON_LEARN_SPELL, PLAYERHOOK_ON_FORGOT_SPELL }) { }
 
-    void OnPlayerLogin(Player* player) override { WcmeSyncPoisonMastery(player); }
+    void OnPlayerLogin(Player* player) override { WcmeSyncPoisonMastery(player, true); }
 
-    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override { WcmeSyncPoisonMastery(player); }
+    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override { WcmeSyncPoisonMastery(player, false); }
 
     void OnPlayerLearnSpell(Player* player, uint32 spellId) override
     {
         if (spellId == 2842)
-            WcmeSyncPoisonMastery(player);
+        {
+            WcmeSyncPoisonMastery(player, false);
+            return;
+        }
+        if (WcmePoisonMasteryLearning || !player)
+            return;
+        // Learnt by another path: the poison is the player's own now, never ours to take back.
+        for (uint32 i = 0; i < WcmeEssentialPoisons.size(); ++i)
+            if (WcmeEssentialPoisons[i].first == spellId && WcmePoisonMarked(player, i))
+                player->UpdatePlayerSetting(WcmePoisonMasterySetting, i, 0);
     }
 
     void OnPlayerForgotSpell(Player* player, uint32 spellId) override
     {
         if (spellId == 2842)
-            WcmeSyncPoisonMastery(player);
+            WcmeSyncPoisonMastery(player, false);
     }
 };
 
