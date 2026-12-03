@@ -246,6 +246,7 @@ unmerged draft of this change used.
 `222-wave1-d-script-bindings.sql`: the script bindings for patch 55's fix wave 1 D section (Invocation, Shield of Righteousness's heal, Mind Flay's slow, the Shockwave gate);
 needs the build with that section.
 `224-serpent-form-copies.sql`: binds patch 55's Serpent Form attack power script to CoA's copy (1575377) and the Mystic Enchant's form (982401), as file 213 does for 275656 (needs the build with the Hero stat paths section).
+`231-wave2-proc-rules-01.sql` (fix wave 2, proc pattern batch 1, 4 Dec; data only, no build): Whirl of Rage gives Bloodrage only from Whirlwind damage (once a second), and Enrage only if you have the Enrage talent, instead of on every warrior melee special; Draconic Slam's buff is used up by the next Slam; Fingers of Death fires Shadow Lance only from Ice Lance, not any three spells; Celestial Replenishment restores mana only when an Eclipse triggers, as its Epic twin does, not on every harmful spell.
 
 `016-dead-triggers.sql`: 33 Legendary enchants whose trigger never fired now work: 31 fire from the abilities their
 tooltip names (through the enchant action table; missing chances and sequences are best guesses, marked in each
