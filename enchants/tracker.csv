@@ -1,5 +1,5 @@
 spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,notes
-283565,A Quick Death,Epic,202097,needs-code,leftover,verified,"linked to working twin, own duplicate effect removed (spell_dbc)",965317,004-twin-links-dedup.sql,2026-10-31 pass: Execute grants the haste buff; tooltip shows the twin text,
+283565,A Quick Death,Epic,202097,needs-code,leftover,unverified,own haste stack from Execute or Kill Shot (action table); twin path replaced by #410,,234-wave2-data-01.sql,"not tested since #410 (the 2026-10-31 pass was through twin 965317, whose link #410 removed)",
 84589,Big Brain Big Muscles,Epic,1176167,needs-code,modifier on a placeholder,verified,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,"2026-10-31 pass: both buffs (Surging from Physical, Growing from Moonfire)",
 118331,Glyph of Ice Block,Uncommon,202755,needs-code,modifier on a placeholder,verified,linked to working twin,56372,001-twin-links.sql,2026-10-31 pass: Ice Block resets Frost Nova,
 283200,Scorched Ground,Epic,202062,needs-code,other placeholder,verified,"linked to twin; twin given proc settings (spell_proc): fires when Living Bomb explodes, once every 8 sec",911162,005-twin-procs.sql,"2026-10-31 pass: applied at the altar, twin present after relog, Living Bomb explosion leaves the fire patch",
@@ -143,7 +143,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1318095,Nightfall,Rare,1013775,needs-code,proc on a placeholder,live,linked to working twin,918094,003-twin-links-close.sql,,
 81139,Pack Alpha,Epic,1175943,needs-code,proc on a placeholder,live,linked to working twin,1579878,003-twin-links-close.sql,,
 986075,Power Loop,Epic,132661,needs-code,proc on a placeholder,live,linked to working twin,1590006,003-twin-links-close.sql,,
-283541,Primal Frenzy,Epic,202094,needs-code,proc on a placeholder,live,linked to working twin,1584951,003-twin-links-close.sql,,
+283541,Primal Frenzy,Epic,202094,needs-code,proc on a placeholder,unverified,"own buff chance on Rip and Rake damage only, 15% (spell_proc); twin path replaced by #410",,234-wave2-data-01.sql,,
 1358425,Relentless Strikes,Rare,1013972,needs-code,proc on a placeholder,live,linked to working twin,914179,003-twin-links-close.sql,,
 914156,Ruthlessness,Rare,1175700,needs-code,proc on a placeholder,live,linked to working twin,1314161,003-twin-links-close.sql,,
 272524,Shadow Visions,Epic,200849,needs-code,proc on a placeholder,live,linked to working twin,1570700,001-twin-links.sql,,
