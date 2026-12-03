@@ -243,8 +243,8 @@ coefficients, Shadow Trance's proc rule, and the proc rules of Nightfall and its
 the core values recorded in `enchants/core-proc-row-replacements.csv`. The reset clears our `spell_threat` rows and drops four tables an
 unmerged draft of this change used.
 `222-wave1-d-script-bindings.sql`: the script bindings for patch 55's fix wave 1 D section (Invocation, Shield of Righteousness's heal, Mind Flay's slow, the Shockwave gate);
-`224-serpent-form-copies.sql`: binds patch 55's Serpent Form attack power script to CoA's copy (1575377) and the Mystic Enchant's form (982401), as file 213 does for 275656 (needs the build with the Hero stat paths section).
 needs the build with that section.
+`224-serpent-form-copies.sql`: binds patch 55's Serpent Form attack power script to CoA's copy (1575377) and the Mystic Enchant's form (982401), as file 213 does for 275656 (needs the build with the Hero stat paths section).
 
 `016-dead-triggers.sql`: 33 Legendary enchants whose trigger never fired now work: 31 fire from the abilities their
 tooltip names (through the enchant action table; missing chances and sequences are best guesses, marked in each

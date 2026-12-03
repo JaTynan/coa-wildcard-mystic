@@ -5299,7 +5299,8 @@ $class = @'
 // removed, as the core's own path swap removes the old path. Checked when a path is learned (a choice, an archetype
 // build or a specialization swap) and at login (characters that already hold both). Heroes who chose Duality, and
 // Heroes who have not chosen (no other path), keep it; a Hero left with no path while its active specialization has
-// none stored (a swap back to an unchosen specialization at once, a prestige at the next login) gets the starter
+// none stored (at once on a swap from a Strength, Agility, Intelligence or Healing specialization;
+// at the next login after a swap from a Duality specialization or a prestige) gets the starter
 // Duality back, as a new Hero has it. Removing 129243 also removes
 // its attack power helpers (820056/820057, by its aura script) and its weapon bonus spells (the core's forget hook).
 class wcme_hero_stat_paths : public PlayerScript
@@ -5354,7 +5355,9 @@ public:
     {
         if (!player || player->getClass() != CLASS_HERO || !IsPath(spellId))
             return;
-        // A swap to a specialization with no stored path leaves the Hero with none: the starter Duality comes back.
+        // A swap to a specialization with no stored path leaves the Hero with none: the starter Duality comes back. Not
+        // when Duality itself is being forgotten: re-learning it inside its own forget hook would be undone by the core's
+        // "removed" packet that follows; the login check gives it back instead.
         if (spellId != DUALITY_PATH)
             RestoreStarterDuality(player);
         Refresh(player);
