@@ -40,8 +40,8 @@ DELETE `l` FROM `coa_mystic_enchant_aura_link` `l` JOIN `wcme_owned` `o` ON `o`.
 DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%';
 -- Bonus rules we add to the core's Mystic Enchant bonus table (file 194): marked by a comment starting WCME:.
 DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%';
--- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210 and 212), listed in wcme_owned as core_script.
-DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_wildcard_deconstruct') AND `o`.`id` = `s`.`spell_id`;
+-- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212 and 219), listed in wcme_owned as core_script.
+DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon') AND `o`.`id` = `s`.`spell_id`;
 -- Spell power and attack power coefficients we add (file 178), listed in wcme_owned as spell_bonus_data.
 DELETE `b` FROM `spell_bonus_data` `b` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_bonus_data' AND `o`.`id` = `b`.`entry`;
 -- Pet auras we add (file 195), listed in wcme_owned as spell_pet_auras.
@@ -74,4 +74,6 @@ DELETE `t` FROM `spell_threat` `t` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_t
 -- One-off clean-up: an unmerged draft of file 221 kept saved copies of core rows in these tables. Never used live;
 -- dropped here so nothing is left behind if they were ever created. Safe to run every time.
 DROP TABLE IF EXISTS `wcme_core_spell_proc`, `wcme_wrote_spell_proc`, `wcme_core_spell_bonus_data`, `wcme_wrote_spell_bonus_data`;
+-- Custom spell attributes (file 218: Colossus Smash ignores armor), listed in wcme_owned as spell_custom_attr.
+DELETE `c` FROM `spell_custom_attr` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_custom_attr' AND `o`.`id` = `c`.`spell_id`;
 DELETE FROM `wcme_owned`;
