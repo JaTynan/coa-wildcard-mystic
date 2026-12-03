@@ -3072,7 +3072,9 @@ class spell_wcme_shield_of_righteousness_heal : public SpellScript
 // Wildcard: Mind Flay (15407, 17311-17314, 18807, 25387, 48155, 48156) slows its target by 50% (Mind Flay Slow 815408),
 // which nothing applied. The slow goes on with the channel's aura on the target (effect 0) and comes off with it, so
 // it lasts exactly as long as the channel. A plain aura link would also slow the priest: Mind Flay puts an aura on the
-// caster too. Bound in sql/enchants/222.
+// caster too. Bound in sql/enchants/222 to the 9 ranks a Wildcard character can learn. The other copies whose text
+// promises the slow (1367311-1398156, 1581166-1581174, 984536, 255776) are in no advancement entry, enchant, teach
+// table or override (checked 3 Dec 2026), so no player can have them; they are not bound.
 class spell_wcme_mind_flay_slow : public AuraScript
 {
     PrepareAuraScript(spell_wcme_mind_flay_slow);
@@ -3185,7 +3187,8 @@ static void WcmeSyncPoisonMastery(Player* player)
             if (!player->HasSpell(spell) && sSpellMgr->GetSpellInfo(spell))
             {
                 player->learnSpell(spell);
-                player->UpdatePlayerSetting(WcmePoisonMasterySetting, i, 1);
+                if (player->HasSpell(spell)) // marked only when the learn really took
+                    player->UpdatePlayerSetting(WcmePoisonMasterySetting, i, 1);
             }
         }
         else if (granted)

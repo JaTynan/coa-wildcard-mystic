@@ -71,39 +71,7 @@ DELETE `g` FROM `gameobject` `g` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'gameobjec
     WHERE `g`.`Comment` LIKE 'WCME:%';
 -- Threat rows we add (file 221), listed in wcme_owned as spell_threat.
 DELETE `t` FROM `spell_threat` `t` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_threat' AND `o`.`id` = `t`.`entry`;
--- Core rows a later file changes in place (file 221: spell_proc and spell_bonus_data). That file saves the core's row
--- (wcme_core_*) and then what it wrote (wcme_wrote_*). Here each column goes back to the saved core value only while the
--- live column still holds exactly what we wrote; a column something else changed since (a core migration) keeps the
--- new value, and so do the columns we never touched. Both copies are then emptied, so deleting file 221 brings the core rows back at the next start. Explicit columns throughout, so
--- a column the core adds later does not break this.
-CREATE TABLE IF NOT EXISTS `wcme_core_spell_proc` (`SpellId` INT NOT NULL, `SchoolMask` TINYINT UNSIGNED NOT NULL, `SpellFamilyName` SMALLINT UNSIGNED NOT NULL, `SpellFamilyMask0` INT UNSIGNED NOT NULL, `SpellFamilyMask1` INT UNSIGNED NOT NULL, `SpellFamilyMask2` INT UNSIGNED NOT NULL, `ProcFlags` INT UNSIGNED NOT NULL, `SpellTypeMask` INT UNSIGNED NOT NULL, `SpellPhaseMask` INT UNSIGNED NOT NULL, `HitMask` INT UNSIGNED NOT NULL, `AttributesMask` INT UNSIGNED NOT NULL, `DisableEffectsMask` INT UNSIGNED NOT NULL, `ProcsPerMinute` FLOAT NOT NULL, `Chance` FLOAT NOT NULL, `Cooldown` INT UNSIGNED NOT NULL, `Charges` TINYINT UNSIGNED NOT NULL, PRIMARY KEY (`SpellId`));
-CREATE TABLE IF NOT EXISTS `wcme_wrote_spell_proc` (`SpellId` INT NOT NULL, `SchoolMask` TINYINT UNSIGNED NOT NULL, `SpellFamilyName` SMALLINT UNSIGNED NOT NULL, `SpellFamilyMask0` INT UNSIGNED NOT NULL, `SpellFamilyMask1` INT UNSIGNED NOT NULL, `SpellFamilyMask2` INT UNSIGNED NOT NULL, `ProcFlags` INT UNSIGNED NOT NULL, `SpellTypeMask` INT UNSIGNED NOT NULL, `SpellPhaseMask` INT UNSIGNED NOT NULL, `HitMask` INT UNSIGNED NOT NULL, `AttributesMask` INT UNSIGNED NOT NULL, `DisableEffectsMask` INT UNSIGNED NOT NULL, `ProcsPerMinute` FLOAT NOT NULL, `Chance` FLOAT NOT NULL, `Cooldown` INT UNSIGNED NOT NULL, `Charges` TINYINT UNSIGNED NOT NULL, PRIMARY KEY (`SpellId`));
-CREATE TABLE IF NOT EXISTS `wcme_core_spell_bonus_data` (`entry` INT UNSIGNED NOT NULL, `direct_bonus` FLOAT NOT NULL, `dot_bonus` FLOAT NOT NULL, `ap_bonus` FLOAT NOT NULL, `ap_dot_bonus` FLOAT NOT NULL, `comments` VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL, PRIMARY KEY (`entry`));
-CREATE TABLE IF NOT EXISTS `wcme_wrote_spell_bonus_data` (`entry` INT UNSIGNED NOT NULL, `direct_bonus` FLOAT NOT NULL, `dot_bonus` FLOAT NOT NULL, `ap_bonus` FLOAT NOT NULL, `ap_dot_bonus` FLOAT NOT NULL, `comments` VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL, PRIMARY KEY (`entry`));
-UPDATE `spell_proc` `l` JOIN `wcme_wrote_spell_proc` `w` ON `w`.`SpellId` = `l`.`SpellId` JOIN `wcme_core_spell_proc` `c` ON `c`.`SpellId` = `l`.`SpellId`
-SET `l`.`SchoolMask` = IF(`l`.`SchoolMask` <=> `w`.`SchoolMask`, `c`.`SchoolMask`, `l`.`SchoolMask`),
-    `l`.`SpellFamilyName` = IF(`l`.`SpellFamilyName` <=> `w`.`SpellFamilyName`, `c`.`SpellFamilyName`, `l`.`SpellFamilyName`),
-    `l`.`SpellFamilyMask0` = IF(`l`.`SpellFamilyMask0` <=> `w`.`SpellFamilyMask0`, `c`.`SpellFamilyMask0`, `l`.`SpellFamilyMask0`),
-    `l`.`SpellFamilyMask1` = IF(`l`.`SpellFamilyMask1` <=> `w`.`SpellFamilyMask1`, `c`.`SpellFamilyMask1`, `l`.`SpellFamilyMask1`),
-    `l`.`SpellFamilyMask2` = IF(`l`.`SpellFamilyMask2` <=> `w`.`SpellFamilyMask2`, `c`.`SpellFamilyMask2`, `l`.`SpellFamilyMask2`),
-    `l`.`ProcFlags` = IF(`l`.`ProcFlags` <=> `w`.`ProcFlags`, `c`.`ProcFlags`, `l`.`ProcFlags`),
-    `l`.`SpellTypeMask` = IF(`l`.`SpellTypeMask` <=> `w`.`SpellTypeMask`, `c`.`SpellTypeMask`, `l`.`SpellTypeMask`),
-    `l`.`SpellPhaseMask` = IF(`l`.`SpellPhaseMask` <=> `w`.`SpellPhaseMask`, `c`.`SpellPhaseMask`, `l`.`SpellPhaseMask`),
-    `l`.`HitMask` = IF(`l`.`HitMask` <=> `w`.`HitMask`, `c`.`HitMask`, `l`.`HitMask`),
-    `l`.`AttributesMask` = IF(`l`.`AttributesMask` <=> `w`.`AttributesMask`, `c`.`AttributesMask`, `l`.`AttributesMask`),
-    `l`.`DisableEffectsMask` = IF(`l`.`DisableEffectsMask` <=> `w`.`DisableEffectsMask`, `c`.`DisableEffectsMask`, `l`.`DisableEffectsMask`),
-    `l`.`ProcsPerMinute` = IF(`l`.`ProcsPerMinute` <=> `w`.`ProcsPerMinute`, `c`.`ProcsPerMinute`, `l`.`ProcsPerMinute`),
-    `l`.`Chance` = IF(`l`.`Chance` <=> `w`.`Chance`, `c`.`Chance`, `l`.`Chance`),
-    `l`.`Cooldown` = IF(`l`.`Cooldown` <=> `w`.`Cooldown`, `c`.`Cooldown`, `l`.`Cooldown`),
-    `l`.`Charges` = IF(`l`.`Charges` <=> `w`.`Charges`, `c`.`Charges`, `l`.`Charges`);
-DELETE FROM `wcme_core_spell_proc`;
-DELETE FROM `wcme_wrote_spell_proc`;
-UPDATE `spell_bonus_data` `l` JOIN `wcme_wrote_spell_bonus_data` `w` ON `w`.`entry` = `l`.`entry` JOIN `wcme_core_spell_bonus_data` `c` ON `c`.`entry` = `l`.`entry`
-SET `l`.`direct_bonus` = IF(`l`.`direct_bonus` <=> `w`.`direct_bonus`, `c`.`direct_bonus`, `l`.`direct_bonus`),
-    `l`.`dot_bonus` = IF(`l`.`dot_bonus` <=> `w`.`dot_bonus`, `c`.`dot_bonus`, `l`.`dot_bonus`),
-    `l`.`ap_bonus` = IF(`l`.`ap_bonus` <=> `w`.`ap_bonus`, `c`.`ap_bonus`, `l`.`ap_bonus`),
-    `l`.`ap_dot_bonus` = IF(`l`.`ap_dot_bonus` <=> `w`.`ap_dot_bonus`, `c`.`ap_dot_bonus`, `l`.`ap_dot_bonus`),
-    `l`.`comments` = IF(BINARY `l`.`comments` <=> BINARY `w`.`comments`, `c`.`comments`, `l`.`comments`);
-DELETE FROM `wcme_core_spell_bonus_data`;
-DELETE FROM `wcme_wrote_spell_bonus_data`;
+-- One-off clean-up: an unmerged draft of file 221 kept saved copies of core rows in these tables. Never used live;
+-- dropped here so nothing is left behind if they were ever created. Safe to run every time.
+DROP TABLE IF EXISTS `wcme_core_spell_proc`, `wcme_wrote_spell_proc`, `wcme_core_spell_bonus_data`, `wcme_wrote_spell_bonus_data`;
 DELETE FROM `wcme_owned`;

@@ -21,23 +21,19 @@
 --    millisecond off the cooldown), because the core reads only 0 as "reset". Our copies of the six spells carry 0;
 --    everything else in them is the server's own data.
 --
--- Core rows changed in place (1, 2, 5): this file saves the core's row, changes it, then saves what it wrote. At the
--- next start 000-reset puts each column back to the saved core value only while the live column still holds exactly
--- what we wrote, so a later core change to any column survives and a stale core value is never written back. Patch
--- night applies our SQL before the world server starts (PatchNight.ps1, ApplyEnchantFixes). On the live server the
--- core's own database updater is off: the Manager applies core migrations once, at install, so a migration lands on top
--- of our change; the next reset keeps the migration's columns, and this file then saves that row as the core's and
--- applies its change again (a migration to the very column we set still yields to this file while it exists).
+-- Core rows changed in place (1, 2, 5), as files 013 and 026 do: plain UPDATEs of only the columns this file changes,
+-- the same result however often they run. 000-reset does NOT undo them: deleting this file leaves the changes in place.
+-- To remove the fix, add a small revert file that sets those columns back to the core values recorded in
+-- enchants/core-proc-row-replacements.csv (Flash Heal ap_bonus 0, Serpent Sting ap_dot_bonus 0.04, Shadow Trance
+-- SpellFamilyMask1 0, Nightfall rank chain ProcFlags 0). If the core ever drops one of these rows, its UPDATE matches
+-- nothing and silently does nothing.
 --
--- Safe to run again: 000-reset restores or drops the saved core rows and removes the owned rows and WCME: links first.
+-- Safe to run again: the UPDATEs are repeatable, and 000-reset removes the owned rows and spell_wcme_ bindings first.
 
--- 1, 2. Coefficients: save the core rows, change them, then save what we wrote.
-INSERT IGNORE INTO `wcme_core_spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`)
-SELECT `entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments` FROM `spell_bonus_data` WHERE `entry` IN (2061, 1978);
+-- 1, 2. Coefficients: only the attack power columns.
+-- (Each UPDATE does nothing if the core no longer has the row.)
 UPDATE `spell_bonus_data` SET `ap_bonus` = 0.072 WHERE `entry` = 2061;
 UPDATE `spell_bonus_data` SET `ap_dot_bonus` = 0.06 WHERE `entry` = 1978;
-REPLACE INTO `wcme_wrote_spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`)
-SELECT `entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments` FROM `spell_bonus_data` WHERE `entry` IN (2061, 1978);
 
 -- 3. Invocation: threat of the pulses, and the record's proc rule.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_threat', 986069), ('spell_proc', 886067);
@@ -47,13 +43,10 @@ DELETE FROM `spell_proc` WHERE `SpellId` = 886067;
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (886067, 0, 0, 0, 0, 0, 0x001A22A8, 1, 2, 0, 2, 1, 0, 100, 0, 0);
 
--- 5. Nightfall and Shadow Trance: save the core rows, change them, then save what we wrote.
-INSERT IGNORE INTO `wcme_core_spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`)
-SELECT `SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges` FROM `spell_proc` WHERE `SpellId` IN (17941, -18094);
+-- 5. Nightfall and Shadow Trance: one column each.
+-- (Each UPDATE does nothing if the core no longer has the row.)
 UPDATE `spell_proc` SET `SpellFamilyMask1` = `SpellFamilyMask1` | 0x10 WHERE `SpellId` = 17941;
 UPDATE `spell_proc` SET `ProcFlags` = 0x40000 WHERE `SpellId` = -18094;
-REPLACE INTO `wcme_wrote_spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`)
-SELECT `SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges` FROM `spell_proc` WHERE `SpellId` IN (17941, -18094);
 
 -- 6. Sundering: the server's rows with the reset value (third effect: base points -1, one die side, so 0).
 CREATE TEMPORARY TABLE `wcme_new_spell` (`id` INT NOT NULL PRIMARY KEY);
