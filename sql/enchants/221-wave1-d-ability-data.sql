@@ -16,17 +16,18 @@
 -- 5. Nightfall (18094, 18095): Shadow Trance (17941) promises an instant Seed of Corruption too, but its charge rule named
 --    Shadow Bolt only, so a Seed never used it up: Seed's class flag added. Nightfall rank 2 also fired from direct
 --    shadow hits (its data adds that event; rank 1 has only periodic damage): both ranks now fire from periodic damage
---    only, as the text says. Both are core rows changed in place (see below).
+--    only, as the text says; the Reborn Nightfall chain (-1118094, a copy of the -18094 row the core made in rev_20261008_29)
+--    gets the same. These are core rows changed in place (see below).
 -- 6. Sundering (760121, 760396-760399, and the talent copy 271588): the Lava Burst reset was a value of 1 (one
 --    millisecond off the cooldown), because the core reads only 0 as "reset". Our copies of the six spells carry 0;
 --    everything else in them is the server's own data.
 --
--- Core rows changed in place (1, 2, 5), as files 013 and 026 do: plain UPDATEs of only the columns this file changes,
+-- Core rows changed in place (1, 2, 5), as file 026 does: plain UPDATEs of only the columns this file changes,
 -- the same result however often they run. 000-reset does NOT undo them: deleting this file leaves the changes in place.
 -- To remove the fix, add a small revert file that sets those columns back to the core values recorded in
 -- enchants/core-proc-row-replacements.csv (Flash Heal ap_bonus 0, Serpent Sting ap_dot_bonus 0.04, Shadow Trance
--- SpellFamilyMask1 0, Nightfall rank chain ProcFlags 0). If the core ever drops one of these rows, its UPDATE matches
--- nothing and silently does nothing.
+-- SpellFamilyMask1 0, Nightfall ProcFlags 0 for both -18094 and the Reborn chain -1118094). If the core ever drops one
+-- of these rows, its UPDATE matches nothing and silently does nothing.
 --
 -- Safe to run again: the UPDATEs are repeatable, and 000-reset removes the owned rows and spell_wcme_ bindings first.
 
@@ -46,7 +47,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 -- 5. Nightfall and Shadow Trance: one column each.
 -- (Each UPDATE does nothing if the core no longer has the row.)
 UPDATE `spell_proc` SET `SpellFamilyMask1` = `SpellFamilyMask1` | 0x10 WHERE `SpellId` = 17941;
-UPDATE `spell_proc` SET `ProcFlags` = 0x40000 WHERE `SpellId` = -18094;
+UPDATE `spell_proc` SET `ProcFlags` = 0x40000 WHERE `SpellId` IN (-18094, -1118094);
 
 -- 6. Sundering: the server's rows with the reset value (third effect: base points -1, one die side, so 0).
 CREATE TEMPORARY TABLE `wcme_new_spell` (`id` INT NOT NULL PRIMARY KEY);

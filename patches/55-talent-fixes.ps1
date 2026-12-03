@@ -3073,9 +3073,10 @@ class spell_wcme_shield_of_righteousness_heal : public SpellScript
 // Wildcard: Mind Flay (15407, 17311-17314, 18807, 25387, 48155, 48156) slows its target by 50% (Mind Flay Slow 815408),
 // which nothing applied. The slow goes on with the channel's aura on the target (effect 0) and comes off with it, so
 // it lasts exactly as long as the channel. A plain aura link would also slow the priest: Mind Flay puts an aura on the
-// caster too. Bound in sql/enchants/222 to the 9 ranks a Wildcard character can learn. The other copies whose text
-// promises the slow (1367311-1398156, 1581166-1581174, 984536, 255776) are in no advancement entry, enchant, teach
-// table or override (checked 3 Dec 2026), so no player can have them; they are not bound.
+// caster too. Bound in sql/enchants/222 to every copy whose text promises the slow and whose data lacks it: the 9 stock
+// ranks, CoA's 984536, 1367311-1398156 and 1581166-1581174, and 992851 and 255776 (the last ones are in no advancement
+// entry or enchant we found, so binding them only closes the gap). The Reborn ranks (1115407 and the rest), 1215407 and
+// 1465407-1498156 already slow with their own second effect and are not bound; the ASC dungeon copies are creature spells.
 class spell_wcme_mind_flay_slow : public AuraScript
 {
     PrepareAuraScript(spell_wcme_mind_flay_slow);
@@ -3159,7 +3160,7 @@ class spell_wcme_shockwave_gate : public SpellScript
 // requirement (unlearnt, a card reset, prestige; checked at login, level change and on learning or forgetting 2842).
 // A poison the player has from anywhere else is never marked, or loses its mark:
 // - learnt by any other path (a card, a trainer, a GM): the learn hook clears the mark unless this sync is the learner;
-// - held as a card in the active specialization (the Wildcard advancement entry whose ranks include the poison): checked
+// - held as a card in any specialization (the Wildcard advancement entry whose ranks include the poison): checked
 //   at login and again just before any removal, because buying a card for a poison already known learns nothing and so
 //   fires no hook.
 // The setting's name starts with "core." because the core saves only those settings while optional player settings are
@@ -3181,14 +3182,17 @@ static bool WcmePoisonMarked(Player const* player, uint32 index)
     return marks && index < marks->size() && (*marks)[index].value;
 }
 
-// Does a Wildcard card the character holds in the active specialization teach this spell?
+// Does a Wildcard card the character holds, in any specialization, teach this spell? Every specialization's cards are
+// the character settings "core.wildcard" and "core.wildcard.specN" (AscensionWildcard::Slots(player, spec)); the core
+// loads all "core." settings at login whatever the player-settings option says, so inactive specializations are in
+// memory too.
 static bool WcmePoisonFromCard(Player const* player, uint32 spell)
 {
     std::vector<uint32> held;
-    for (AscensionWildcard::Slot const& slot : AscensionWildcard::Slots(player))
-        held.push_back(slot.EntryId);
-    for (AscensionCoATalentState::KnownEntry const& known : AscensionWildcard::KnownEntries(player))
-        held.push_back(known.EntryId);
+    for (uint32 spec = 0; spec < AscensionWildcard::SPECIALIZATION_COUNT; ++spec)
+        for (AscensionWildcard::Slot const& slot : AscensionWildcard::Slots(player, spec))
+            if (slot.EntryId)
+                held.push_back(slot.EntryId);
     if (held.empty())
         return false;
     for (AscensionWildcard::Entry const& entry : AscensionWildcard::LoadedTables().Entries)

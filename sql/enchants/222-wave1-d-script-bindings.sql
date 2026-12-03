@@ -11,8 +11,9 @@
 -- 3. Shockwave (46968): only one of its two halves fires: Seismic Shockwave (846969) when empowered by 3 stacks of
 --    Seismic Shockwave or Tooth and Nail, or by Nail; the plain wave (846968) otherwise. Without this both fire, two
 --    stuns and, with patch 55's damage fix, double damage.
--- 4. Mind Flay (all 9 ranks): slows its target by 50% (Mind Flay Slow 815408) for as long as the channel's aura is on
---    the target; the priest is not slowed.
+-- 4. Mind Flay: slows its target by 50% (Mind Flay Slow 815408) for as long as the channel's aura is on the target; the
+--    priest is not slowed. Every copy whose text promises the slow and whose data lacks it: the 9 stock ranks, 984536,
+--    1367311-1398156, 1581166-1581174, 992851 and 255776. The Reborn and 1215407 / 1465407 copies slow by themselves.
 --
 -- Safe to run again: 000-reset removes every spell_wcme_ binding first.
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
@@ -28,4 +29,24 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (18807, 'spell_wcme_mind_flay_slow'),
 (25387, 'spell_wcme_mind_flay_slow'),
 (48155, 'spell_wcme_mind_flay_slow'),
-(48156, 'spell_wcme_mind_flay_slow');
+(48156, 'spell_wcme_mind_flay_slow'),
+(984536, 'spell_wcme_mind_flay_slow'),
+(992851, 'spell_wcme_mind_flay_slow'),
+(255776, 'spell_wcme_mind_flay_slow'),
+(1367311, 'spell_wcme_mind_flay_slow'),
+(1367312, 'spell_wcme_mind_flay_slow'),
+(1367313, 'spell_wcme_mind_flay_slow'),
+(1367314, 'spell_wcme_mind_flay_slow'),
+(1368807, 'spell_wcme_mind_flay_slow'),
+(1375387, 'spell_wcme_mind_flay_slow'),
+(1398155, 'spell_wcme_mind_flay_slow'),
+(1398156, 'spell_wcme_mind_flay_slow'),
+(1581166, 'spell_wcme_mind_flay_slow'),
+(1581167, 'spell_wcme_mind_flay_slow'),
+(1581168, 'spell_wcme_mind_flay_slow'),
+(1581169, 'spell_wcme_mind_flay_slow'),
+(1581170, 'spell_wcme_mind_flay_slow'),
+(1581171, 'spell_wcme_mind_flay_slow'),
+(1581172, 'spell_wcme_mind_flay_slow'),
+(1581173, 'spell_wcme_mind_flay_slow'),
+(1581174, 'spell_wcme_mind_flay_slow');
