@@ -3528,3 +3528,508 @@ if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Co
 $text = $text.Replace($anchor, "                if ((*itr)->IsAffectedOnSpell(GetSpellInfo()) && ((*itr)->GetId() != 284744 || GetId() == 284745)) // Wildcard: Wrath of the Plague (patch 55)`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 1, group D (3 Dec 2026): abilities and talents used by the website's example builds
+# docs/audits/ability-ledger.csv rows for each. James: fix every clause the tooltip promises; tooltip first. Data halves
+# and script bindings are in sql/enchants/221-wave1-d-ability-data.sql and 222-wave1-d-script-bindings.sql. Core edits:
+#   Haunt: the heal when it ends is capped at 20% of the warlock's maximum health.
+#   Chimera Shot: the Serpent Sting part deals 90% of the sting's total damage (the core had 40%).
+#   Windfury Weapon: the extra attack power comes from the highest rank the shaman knows (stock always read rank 1's 46)
+#     and is turned into damage at 14 attack power per point of DPS, times weapon speed, as stock 3.3.5 does.
+#   Exorcism: always a critical strike on Undead and Demons for the CoA ranks too (the core tested only category 19).
+#   Shockwave: the two halves it triggers (846968, Seismic 846969) deal their attack-power damage (the core read it only
+#     for 46968 itself), and so does the Reborn copy (1146968); a script lets only one half fire (see the class below).
+#   Devastate: 80% of its weapon percentage while a two-handed weapon is in the main hand (Devastate's ids only).
+#   Rend: its bleed can critically strike while one two-handed weapon is wielded (nothing in the off hand; Rend's ids only).
+# Scripts (AscensionAdventurerCache.cpp): Invocation, Shield of Righteousness's heal, Mind Flay's slow, the Shockwave gate, Poison Mastery,
+# and one damage hook for Runic Focus rank 5, Brain Freeze / Cool Down and Dire Bear Form in PvP.
+Write-Host "Patch: fix wave 1 D (Haunt cap, Chimera Shot 90%, Windfury AP, Exorcism crits, Shockwave, Devastate, Rend crits, Invocation, Mind Flay slow, Poison Mastery and more)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+$spells = 'core/src/server/scripts/Spells'
+$game = 'core/src/server/game'
+
+$haunt = "            int32 amount = aurEff->GetAmount();`n            uint32 const heal = sSpellMgr->GetSpellTwinSource(GetId()) != GetId() ? SPELL_WARLOCK_HAUNT_HEAL_REBORN :`n"
+Edit-Core "$spells/spell_warlock.cpp" $haunt ($haunt.Replace("GetAmount();`n", "GetAmount();`n            // Wildcard (patch 55): the tooltip caps the heal at 20% of the warlock's maximum health.`n            amount = std::min<int32>(amount, int32(caster->CountPctFromMaxHealth(20)));`n")) 'the heal amount in spell_warl_haunt_aura::HandleRemove'
+
+Edit-Core "$spells/spell_hunter.cpp" "                        ApplyPct(basePoint, TickCount * 40);`n" `
+    "                        ApplyPct(basePoint, TickCount * 90); // Wildcard (patch 55): 90% as the tooltip says (stock 40%)`n" `
+    'the Serpent Sting share in spell_hun_chimera_shot'
+
+Edit-Core "$spells/spell_shaman.cpp" @'
+        SpellInfo const* windfurySpellInfo = sSpellMgr->GetSpellInfo(SPELL_SHAMAN_WINDFURY_WEAPON_R1);
+        int32 bonus = windfurySpellInfo ? windfurySpellInfo->Effects[EFFECT_1].CalcValue(player) : 0;
+        bonus = int32(bonus * player->GetAttackTime(mainHand ? BASE_ATTACK : OFF_ATTACK) / 1000.f);
+'@ @'
+        // Wildcard (patch 55): the extra attack power comes from the highest Windfury Weapon rank the shaman knows
+        // (stock always read rank 1: 46), and is turned into damage as stock 3.3.5 does: 14 attack power per point of
+        // DPS, times the weapon's speed. Every rank applies the same passive (33757), so the rank is read from the
+        // spellbook, not from the proc aura.
+        SpellInfo const* windfurySpellInfo = sSpellMgr->GetSpellInfo(SPELL_SHAMAN_WINDFURY_WEAPON_R1);
+        for (SpellInfo const* rank = windfurySpellInfo ? windfurySpellInfo->GetNextRankSpell() : nullptr; rank;
+            rank = rank->GetNextRankSpell())
+            if (player->HasSpell(rank->Id))
+                windfurySpellInfo = rank;
+        int32 bonus = windfurySpellInfo ? std::max(0, windfurySpellInfo->Effects[EFFECT_1].CalcValue(player)) : 0;
+        bonus = int32(bonus / 14.0f * player->GetAttackTime(mainHand ? BASE_ATTACK : OFF_ATTACK) / 1000.f);
+'@ 'the extra attack power in spell_sha_windfury_weapon::HandleProc'
+
+Edit-Core "$game/Entities/Unit/Unit.cpp" "                            else if (spellProto->GetCategory() == 19)`n" `
+    "                            else if (spellProto->GetCategory() == 19 || spellProto->GetFirstRankSpell()->Id == 879) // Wildcard (patch 55): CoA ranks are category 1246`n" `
+    'the Exorcism check in Unit::SpellTakenCritChance'
+
+Edit-Core "$game/Spells/SpellEffects.cpp" "                    else if (m_spellInfo->Id == 46968)`n" `
+    "                    else if (m_spellInfo->Id == 46968 || m_spellInfo->Id == 846968 || m_spellInfo->Id == 846969 ||`n                        m_spellInfo->Id == 1146968) // Wildcard (patch 55): the halves it triggers, and the Reborn copy`n" `
+    'the Shockwave attack power branch in Spell::EffectSchoolDMG'
+
+Edit-Core "$game/Spells/SpellEffects.cpp" "    weaponDamagePercentMod *= m_scriptWeaponDamageMultiplier;`n" @'
+    weaponDamagePercentMod *= m_scriptWeaponDamageMultiplier;
+
+    // Wildcard (patch 55): Devastate deals 80% of its weapon percentage while a two-handed weapon is in the main hand.
+    // Named by id (stock ranks, CoA's ranks 2-5, the Reborn copies): other spells share its class flag.
+    auto const wcmeIsDevastate = [](uint32 id)
+    {
+        for (uint32 devastate : { 20243u, 302035u, 302036u, 302037u, 302038u, 30016u, 30022u, 47497u, 47498u, 830016u,
+            1120243u, 1130016u, 1130022u, 1147497u, 1147498u, 1220243u })
+            if (id == devastate)
+                return true;
+        return false;
+    };
+    if (m_spellInfo->SpellFamilyName == SPELLFAMILY_WARRIOR &&
+        (wcmeIsDevastate(m_spellInfo->Id) || wcmeIsDevastate(m_spellInfo->GetFirstRankSpell()->Id)))
+        if (Player* player = m_caster->ToPlayer())
+            if (Item* weapon = player->GetWeaponForAttack(BASE_ATTACK, true))
+                if (weapon->GetTemplate()->InventoryType == INVTYPE_2HWEAPON)
+                    weaponDamagePercentMod *= 0.8f;
+
+'@ 'the weapon damage multiplier in Spell::EffectWeaponDmg'
+
+$rupture = "                // Rupture - since 3.3.3 can crit`n                case SPELLFAMILY_ROGUE:`n"
+Edit-Core "$game/Spells/Auras/SpellAuraEffects.cpp" $rupture (@'
+                // Wildcard (patch 55): Rend can crit while one two-handed weapon is wielded (nothing in the off hand).
+                // Named by id (stock ranks and the Reborn copies): other spells share Rend's class flag.
+                case SPELLFAMILY_WARRIOR:
+                {
+                    bool rend = false;
+                    for (uint32 id : { GetSpellInfo()->Id, GetSpellInfo()->GetFirstRankSpell()->Id })
+                        for (uint32 rendId : { 772u, 6546u, 6547u, 6548u, 11572u, 11573u, 11574u, 25208u, 46845u, 47465u,
+                            1100772u, 1106546u, 1106547u, 1106548u, 1111572u, 1111573u, 1111574u, 1125208u, 1146845u, 1147465u })
+                            if (id == rendId)
+                                rend = true;
+                    if (rend)
+                        if (Item* weapon = modOwner->GetWeaponForAttack(BASE_ATTACK, true))
+                            if (weapon->GetTemplate()->InventoryType == INVTYPE_2HWEAPON &&
+                                !modOwner->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND))
+                                critChance = modOwner->SpellDoneCritChance(nullptr, GetSpellInfo(), GetSpellInfo()->GetSchoolMask(), BASE_ATTACK, true);
+                    break;
+                }
+
+'@ + $rupture) 'the Rupture case in AuraEffect::CalcPeriodicCritChance'
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+#include "AscensionWildcard.h"
+// Wildcard: Invocation (986067), the Mana-forged Barrier channel. Its data has the pushback and stun immunity and the
+// damage pulse; the rest sat in 886067, which nothing applied: 35% less damage taken, and a record of the damage taken.
+// While the channel lasts the mage has 886067; when it ends, 30% (886067's second amount) of the damage recorded comes
+// back as mana over Invoked Power's 10 seconds (986068, one share a second). Bound in sql/enchants/222.
+class spell_wcme_invocation : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_invocation);
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Unit* target = GetTarget())
+            if (sSpellMgr->GetSpellInfo(886067))
+                target->AddAura(886067, target);
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Unit* target = GetTarget())
+            target->RemoveAurasDueToSpell(886067);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_invocation::HandleApply, EFFECT_0, SPELL_AURA_REDUCE_PUSHBACK, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_invocation::HandleRemove, EFFECT_0, SPELL_AURA_REDUCE_PUSHBACK, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 886067's record: every hit taken while it is up (its proc rule is in sql/enchants/221) adds the damage; when it goes,
+// the mana comes back through 986068.
+class spell_wcme_invocation_record : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_invocation_record);
+
+    uint64 _recorded = 0;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo* damage = eventInfo.GetDamageInfo();
+        return damage && damage->GetDamage() > 0;
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        if (DamageInfo* damage = eventInfo.GetDamageInfo())
+            _recorded += damage->GetDamage();
+    }
+
+    void HandleRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        SpellInfo const* power = sSpellMgr->GetSpellInfo(986068);
+        uint64 const recorded = _recorded;
+        _recorded = 0;
+        if (!target || !target->IsInWorld() || !target->IsAlive() || !power || !recorded || aurEff->GetAmount() <= 0)
+            return;
+        int32 const amplitude = std::max<int32>(1, int32(power->Effects[EFFECT_0].Amplitude));
+        int32 const ticks = std::max<int32>(1, power->GetMaxDuration() / amplitude);
+        int32 perTick = int32(std::min<uint64>(recorded * uint64(aurEff->GetAmount()) / 100 / uint64(ticks), 0x7FFFFFFF));
+        if (perTick > 0)
+            target->CastCustomSpell(target, 986068, &perTick, nullptr, nullptr, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_invocation_record::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_invocation_record::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_invocation_record::HandleRemove, EFFECT_1, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Wildcard: Shield of Righteousness (53600, the version whose text promises it) also heals the paladin "based on spell
+// damage"; its first effect is a placeholder with no handler. The tooltip gives no number: half of the paladin's Holy
+// spell power, an educated guess listed for James. Only when the strike lands (the damage effect's hit handler runs
+// only on a hit), once per cast. Bound in sql/enchants/222.
+class spell_wcme_shield_of_righteousness_heal : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_shield_of_righteousness_heal);
+
+    bool _healed = false;
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (_healed || !caster || !caster->IsAlive() || !GetHitUnit() || GetHitUnit() == caster)
+            return;
+        _healed = true;
+        uint32 const heal = uint32(std::max<int32>(0, caster->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY)) / 2);
+        if (!heal)
+            return;
+        HealInfo healInfo(caster, caster, heal, GetSpellInfo(), SPELL_SCHOOL_MASK_HOLY);
+        caster->HealBySpell(healInfo);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_shield_of_righteousness_heal::HandleHit, EFFECT_1, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// Wildcard: Mind Flay (15407, 17311-17314, 18807, 25387, 48155, 48156) slows its target by 50% (Mind Flay Slow 815408),
+// which nothing applied. The slow goes on with the channel's aura on the target (effect 0) and comes off with it, so
+// it lasts exactly as long as the channel. A plain aura link would also slow the priest: Mind Flay puts an aura on the
+// caster too. Bound in sql/enchants/222 to every copy whose text promises the slow and whose data lacks it: the 9 stock
+// ranks, CoA's 984536, 1367311-1398156 and 1581166-1581174, and 992851 and 255776 (the last ones are in no advancement
+// entry or enchant we found, so binding them only closes the gap). The Reborn ranks (1115407 and the rest), 1215407 and
+// 1465407-1498156 already slow with their own second effect and are not bound; the ASC dungeon copies are creature spells.
+class spell_wcme_mind_flay_slow : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_mind_flay_slow);
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (caster && target && caster != target && sSpellMgr->GetSpellInfo(815408))
+            caster->AddAura(815408, target);
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Unit* target = GetTarget())
+            target->RemoveAura(815408, GetCasterGUID());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_mind_flay_slow::HandleApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_mind_flay_slow::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Wildcard: Shockwave (46968) triggers both of its halves every time: 846968 (the plain wave) and 846969 (Seismic
+// Shockwave: wider, a 4 second stun). Only one should fire: the Seismic one when the warrior has 3 stacks of Seismic
+// Shockwave (talent buff 282303, enchant buff 1582590) or of Tooth and Nail (84452), or the Nail buff (954628), whose
+// texts all describe that empowered wave; the plain one otherwise. Decided once per cast. Bound in sql/enchants/222.
+class spell_wcme_shockwave_gate : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_shockwave_gate);
+
+    int8 _empowered = -1;
+
+    bool Empowered()
+    {
+        if (_empowered < 0)
+        {
+            _empowered = 0;
+            if (Unit* caster = GetCaster())
+            {
+                if (caster->HasAura(954628))
+                    _empowered = 1;
+                for (uint32 buff : { 282303u, 1582590u, 84452u })
+                    if (Aura const* aura = caster->GetAura(buff))
+                        if (aura->GetStackAmount() >= 3)
+                            _empowered = 1;
+            }
+        }
+        return _empowered == 1;
+    }
+
+    void HandlePlain(SpellEffIndex effIndex)
+    {
+        if (Empowered())
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void HandleSeismic(SpellEffIndex effIndex)
+    {
+        if (!Empowered())
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        // 46968 targets the caster, so the trigger runs at launch; the target hooks are kept for safety.
+        OnEffectLaunch += SpellEffectFn(spell_wcme_shockwave_gate::HandlePlain, EFFECT_0, SPELL_EFFECT_TRIGGER_SPELL);
+        OnEffectLaunch += SpellEffectFn(spell_wcme_shockwave_gate::HandleSeismic, EFFECT_1, SPELL_EFFECT_TRIGGER_SPELL);
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_shockwave_gate::HandlePlain, EFFECT_0, SPELL_EFFECT_TRIGGER_SPELL);
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_shockwave_gate::HandleSeismic, EFFECT_1, SPELL_EFFECT_TRIGGER_SPELL);
+    }
+};
+
+// Wildcard: Poison Mastery (2842, the Wildcard pool entry 42435). Its text promises that the essential rogue poisons
+// unlock by themselves, at no extra cost, once the character reaches their requirement. Ascension did that through its
+// character advancement data, which on this realm unlocks nothing. Here a Wildcard hero (class 10) who knows 2842 learns
+// each essential poison at the level its spell data gives. Each poison this grants is marked in a character setting,
+// and only marked poisons are ever taken away: when 2842 is no longer known or the level is below a poison's
+// requirement (unlearnt, a card reset, prestige; checked at login, level change and on learning or forgetting 2842).
+// A poison the player has from anywhere else is never marked, or loses its mark:
+// - learnt by any other path (a card, a trainer, a GM): the learn hook clears the mark unless this sync is the learner;
+// - held as a card in any specialization (the Wildcard advancement entry whose ranks include the poison): checked
+//   at login and again just before any removal, because buying a card for a poison already known learns nothing and so
+//   fires no hook.
+// The setting's name starts with "core." because the core saves only those settings while optional player settings are
+// off (the default). Other classes are left alone: 2842 is also the stock rogue's Poisons skill.
+static constexpr std::array<std::pair<uint32, uint8>, 6> WcmeEssentialPoisons = { {
+    { 208679, 16 },  // Instant Poison
+    { 203408, 20 },  // Crippling Poison
+    { 205761, 24 },  // Mind-numbing Poison
+    { 202823, 30 },  // Deadly Poison
+    { 2013219, 32 }, // Wound Poison
+    { 26785, 60 },   // Anesthetic Poison
+} };
+static std::string const WcmePoisonMasterySetting = "core.wcme.poison_mastery";
+static thread_local bool WcmePoisonMasteryLearning = false; // true only while this sync calls learnSpell
+
+static bool WcmePoisonMarked(Player const* player, uint32 index)
+{
+    PlayerSettingVector const* marks = player->FindPlayerSettings(WcmePoisonMasterySetting);
+    return marks && index < marks->size() && (*marks)[index].value;
+}
+
+// Does a Wildcard card the character holds, in any specialization, teach this spell? Every specialization's cards are
+// the character settings "core.wildcard" and "core.wildcard.specN" (AscensionWildcard::Slots(player, spec)); the core
+// loads all "core." settings at login whatever the player-settings option says, so inactive specializations are in
+// memory too.
+static bool WcmePoisonFromCard(Player const* player, uint32 spell)
+{
+    std::vector<uint32> held;
+    for (uint32 spec = 0; spec < AscensionWildcard::SPECIALIZATION_COUNT; ++spec)
+        for (AscensionWildcard::Slot const& slot : AscensionWildcard::Slots(player, spec))
+            if (slot.EntryId)
+                held.push_back(slot.EntryId);
+    if (held.empty())
+        return false;
+    for (AscensionWildcard::Entry const& entry : AscensionWildcard::LoadedTables().Entries)
+        if (std::find(held.begin(), held.end(), entry.EntryId) != held.end() &&
+            std::find(entry.RankSpells.begin(), entry.RankSpells.end(), spell) != entry.RankSpells.end())
+            return true;
+    return false;
+}
+
+static void WcmeSyncPoisonMastery(Player* player, bool checkCards)
+{
+    if (!player)
+        return;
+    bool const holds = player->getClass() == CLASS_HERO && player->HasSpell(2842);
+    if (!holds && !player->FindPlayerSettings(WcmePoisonMasterySetting)) // the usual case: nothing read or written
+        return;
+    for (uint32 i = 0; i < WcmeEssentialPoisons.size(); ++i)
+    {
+        auto const& [spell, level] = WcmeEssentialPoisons[i];
+        bool granted = WcmePoisonMarked(player, i);
+        // A marked poison the player also holds as a card is theirs: drop the mark (at login, and before removing).
+        bool const wanted = holds && player->GetLevel() >= level;
+        if (granted && (checkCards || !wanted) && WcmePoisonFromCard(player, spell))
+        {
+            player->UpdatePlayerSetting(WcmePoisonMasterySetting, i, 0);
+            granted = false;
+        }
+        if (wanted)
+        {
+            if (!player->HasSpell(spell) && sSpellMgr->GetSpellInfo(spell))
+            {
+                WcmePoisonMasteryLearning = true;
+                player->learnSpell(spell);
+                WcmePoisonMasteryLearning = false;
+                if (player->HasSpell(spell)) // marked only when the learn really took
+                    player->UpdatePlayerSetting(WcmePoisonMasterySetting, i, 1);
+            }
+        }
+        else if (granted)
+        {
+            if (player->HasSpell(spell))
+                player->removeSpell(spell, SPEC_MASK_ALL, false);
+            player->UpdatePlayerSetting(WcmePoisonMasterySetting, i, 0);
+        }
+    }
+}
+
+class wcme_poison_mastery : public PlayerScript
+{
+public:
+    wcme_poison_mastery() : PlayerScript("wcme_poison_mastery",
+        { PLAYERHOOK_ON_LOGIN, PLAYERHOOK_ON_LEVEL_CHANGED, PLAYERHOOK_ON_LEARN_SPELL, PLAYERHOOK_ON_FORGOT_SPELL }) { }
+
+    void OnPlayerLogin(Player* player) override { WcmeSyncPoisonMastery(player, true); }
+
+    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override { WcmeSyncPoisonMastery(player, false); }
+
+    void OnPlayerLearnSpell(Player* player, uint32 spellId) override
+    {
+        if (spellId == 2842)
+        {
+            WcmeSyncPoisonMastery(player, false);
+            return;
+        }
+        if (WcmePoisonMasteryLearning || !player)
+            return;
+        // Learnt by another path: the poison is the player's own now, never ours to take back.
+        for (uint32 i = 0; i < WcmeEssentialPoisons.size(); ++i)
+            if (WcmeEssentialPoisons[i].first == spellId && WcmePoisonMarked(player, i))
+                player->UpdatePlayerSetting(WcmePoisonMasterySetting, i, 0);
+    }
+
+    void OnPlayerForgotSpell(Player* player, uint32 spellId) override
+    {
+        if (spellId == 2842)
+            WcmeSyncPoisonMastery(player, false);
+    }
+};
+
+// Wildcard: three damage rules the core's data cannot express, in one hook on every hit. Each entry point first
+// returns on cheap tests (a form, an aura-type list, a spell family) so the usual hit costs a few field reads.
+// - Runic Focus rank 5 (61762): aura 276 (more damage done to targets with a mechanic), which the core never reads:
+//   4% more damage to targets with a disease (mechanic 22). Any aura 276 counts, for the schools in its misc value B.
+// - Brain Freeze (44546, 44548, 44549) and the enchant Cool Down (982031): class script 982031, which nothing read:
+//   Arcane Missiles and Frostbolt (whichever the effect names) deal 2/4/6% more to a target with the mage's Fireball
+//   damage over time on it. Direct hits only.
+// - Dire Bear Form (9634, and Reborn 1109634: both shift to form 8, FORM_DIREBEAR): 15% more damage taken from players
+//   and their pets (the tooltip's PvP clause).
+class wcme_wave1d_damage : public UnitScript
+{
+public:
+    wcme_wave1d_damage() : UnitScript("wcme_wave1d_damage", true,
+        { UNITHOOK_MODIFY_MELEE_DAMAGE, UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    static float Multiplier(Unit* target, Unit* attacker, SpellInfo const* spellInfo, bool bear, bool mechanic, bool brainFreeze)
+    {
+        float mod = 1.0f;
+        if (mechanic)
+        {
+            uint32 const school = spellInfo ? uint32(spellInfo->GetSchoolMask()) : uint32(SPELL_SCHOOL_MASK_NORMAL);
+            for (AuraEffect const* aurEff : attacker->GetAuraEffectsByType(SPELL_AURA_MOD_DAMAGE_DONE_FOR_MECHANIC))
+            {
+                int32 const mech = aurEff->GetMiscValue();
+                if (mech > 0 && mech < MAX_MECHANIC && aurEff->GetAmount() &&
+                    (uint32(aurEff->GetMiscValueB()) & school) && target->HasAuraWithMechanic(1ULL << mech))
+                    AddPct(mod, aurEff->GetAmount());
+            }
+        }
+        if (brainFreeze)
+            for (AuraEffect const* aurEff : attacker->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS))
+                if (aurEff->GetMiscValue() == 982031 && aurEff->GetAmount() > 0 && aurEff->IsAffectedOnSpell(spellInfo) &&
+                    target->GetAuraEffect(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_MAGE, 0x1, 0, 0, attacker->GetGUID()))
+                    AddPct(mod, aurEff->GetAmount());
+        if (bear && target->IsCharmedOwnedByPlayerOrPlayer() && attacker->IsCharmedOwnedByPlayerOrPlayer() &&
+            !attacker->IsFriendlyTo(target))
+            mod *= 1.15f;
+        return mod;
+    }
+
+    void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
+    {
+        if (!damage || !target || !attacker || target == attacker)
+            return;
+        bool const bear = target->GetShapeshiftForm() == FORM_DIREBEAR;
+        bool const mechanic = attacker->HasAuraType(SPELL_AURA_MOD_DAMAGE_DONE_FOR_MECHANIC);
+        if (!bear && !mechanic)
+            return;
+        float const m = Multiplier(target, attacker, nullptr, bear, mechanic, false);
+        if (m != 1.0f)
+            damage = uint32(damage * m);
+    }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage <= 0 || !target || !attacker || target == attacker)
+            return;
+        bool const bear = target->GetShapeshiftForm() == FORM_DIREBEAR;
+        bool const mechanic = attacker->HasAuraType(SPELL_AURA_MOD_DAMAGE_DONE_FOR_MECHANIC);
+        bool const brainFreeze = spellInfo && spellInfo->SpellFamilyName == SPELLFAMILY_MAGE &&
+            attacker->HasAuraType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
+        if (!bear && !mechanic && !brainFreeze)
+            return;
+        float const m = Multiplier(target, attacker, spellInfo, bear, mechanic, brainFreeze);
+        if (m != 1.0f)
+            damage = int32(damage * m);
+    }
+
+    // The core calls this hook for heal-over-time ticks too (HandlePeriodicHealAurasTick): skip them first, with the same
+    // test as wcme_wave1b_hooks, so neither damage hook can touch a heal.
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo) override
+    {
+        if (spellInfo && (spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) || spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH)))
+            return;
+        if (!damage || !target || !attacker || target == attacker)
+            return;
+        bool const bear = target->GetShapeshiftForm() == FORM_DIREBEAR;
+        bool const mechanic = attacker->HasAuraType(SPELL_AURA_MOD_DAMAGE_DONE_FOR_MECHANIC);
+        if (!bear && !mechanic)
+            return;
+        float const m = Multiplier(target, attacker, spellInfo, bear, mechanic, false);
+        if (m != 1.0f)
+            damage = uint32(damage * m);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_invocation);`n    RegisterSpellScript(spell_wcme_invocation_record);`n    RegisterSpellScript(spell_wcme_shield_of_righteousness_heal);`n    RegisterSpellScript(spell_wcme_shockwave_gate);`n    RegisterSpellScript(spell_wcme_mind_flay_slow);`n    new wcme_poison_mastery();`n    new wcme_wave1d_damage();`n")
+Set-Content $file $text -NoNewline
+}

@@ -69,6 +69,9 @@ DELETE `c` FROM `creaturefamily_dbc` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'c
 -- World objects we place (file 201: Mystic altars), listed in wcme_owned as gameobject; deleting the file removes them.
 DELETE `g` FROM `gameobject` `g` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'gameobject' AND `o`.`id` = `g`.`guid`
     WHERE `g`.`Comment` LIKE 'WCME:%';
--- Threat rows we add (file 215), listed in wcme_owned as spell_threat.
+-- Threat rows we add (files 215 and 221), listed in wcme_owned as spell_threat.
 DELETE `t` FROM `spell_threat` `t` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_threat' AND `o`.`id` = `t`.`entry`;
+-- One-off clean-up: an unmerged draft of file 221 kept saved copies of core rows in these tables. Never used live;
+-- dropped here so nothing is left behind if they were ever created. Safe to run every time.
+DROP TABLE IF EXISTS `wcme_core_spell_proc`, `wcme_wrote_spell_proc`, `wcme_core_spell_bonus_data`, `wcme_wrote_spell_bonus_data`;
 DELETE FROM `wcme_owned`;
