@@ -67,6 +67,7 @@
                      border-radius: 10px; padding: 8px 12px; cursor: pointer; }
   .examples button:hover { border-color: var(--accent); }
   .examples .what { color: var(--muted); font-size: 13px; display: block; }
+  .examples .how { margin: 0 0 var(--space-2); padding-left: var(--space-6); font-size: 14px; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .actions .button { padding: 7px 14px; font-size: 15px; }
   .chosen .move { padding: 3px 6px; font-size: 13px; }
@@ -91,7 +92,7 @@
     <div class="stack">
       <section class="panel" id="examples-panel" hidden>
         <details>
-          <summary><b>Example builds</b> <span class="note">the builds our bots aim for; open to choose one</span></summary>
+          <summary><b>Example builds</b> <span class="note">the builds our bots aim for, and builds players share; open to choose one</span></summary>
           <p class="note" style="margin:10px 0">Each is the heart of a build: the abilities and talents it is made of
           and the ones that feed it. Loading one keeps your race and enchants; fill in the rest.</p>
           <div class="examples" id="examples"></div>
@@ -609,8 +610,10 @@ function setUp() {
       for (const ex of examples.filter((x) => x.role === role.value)) {
         const core = ex.core.map(entry).filter(Boolean);
         const b = el("button", { type: "button" }, el("b", {}, ex.name), el("span", { class: "what" }, core.map((e) => e.name).join(", ")));
+        if (ex.by) b.append(el("span", { class: "what" }, "Player build by " + ex.by));
         b.onclick = () => { B = fromExample(ex); render(); window.scrollTo(0, 0); };
         list.append(b);
+        if (ex.how) list.append(el("ol", { class: "how" }, ex.how.map((step) => el("li", {}, step))));
       }
     };
     role.onchange = show;

@@ -4,7 +4,8 @@ Status: draft, 28 Nov 2026. Caster 7 of 8 (`raid-coverage.md`). Format and rules
 is live. Matches the bot module's named build **Cryomancer** (Frostbolt, Frost Bomb, Ice Lance, Summon Water Elemental, Deep
 Freeze).
 
-Role: ranged damage, with control (freezes) and good area damage.
+Role: ranged damage, with control (freezes) and good area damage. For the frost healer that players call "Cryomancer",
+see `cryotherapist.md`.
 
 **Source note.** No good Season 9 or 10 frost guide was found. Following James's rule (28 Nov), the core is the original
 3.3.5 frost mage rotation, which the bot module's Cryomancer picks already match. A Season 9 play session (S3) adds the
