@@ -1,9 +1,9 @@
 diff --git a/src/server/coa/WcmeEnchantScripts.cpp b/src/server/coa/WcmeEnchantScripts.cpp
 new file mode 100644
-index 0000000..6578c4e
+index 0000000..61673ef
 --- /dev/null
 +++ b/src/server/coa/WcmeEnchantScripts.cpp
-@@ -0,0 +1,14567 @@
+@@ -0,0 +1,14605 @@
 +/*
 + * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license: https://github.com/azerothcore/azerothcore-wotlk/blob/master/LICENSE-AGPL3
 + */
@@ -14330,6 +14330,43 @@ index 0000000..6578c4e
 +    static inline thread_local bool _inner = false;
 +};
 +
++// Festering Rot (custom card 9990006, spell 9990069; sql/enchants/238-festering-rot.sql): each stack of Festering
++// (9990070) the attacker put on the target makes that attacker's disease and bleed ticks 10% stronger. Read at every
++// tick, so new stacks raise DoTs already running and stacks that fall off lower them.
++namespace
++{
++constexpr uint32 WCME_FESTERING = 9990070;
++constexpr uint32 WCME_FESTERING_PCT_PER_STACK = 10;
++}
++
++class wcme_festering_rot : public UnitScript
++{
++public:
++    wcme_festering_rot() : UnitScript("wcme_festering_rot", true, { UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
++
++    static bool IsDiseaseOrBleed(SpellInfo const* spellInfo)
++    {
++        return spellInfo->Dispel == DISPEL_DISEASE ||
++            (spellInfo->GetAllEffectsMechanicMask() & (1ULL << MECHANIC_BLEED));
++    }
++
++    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
++        SpellInfo const* spellInfo) override
++    {
++        if (!target || !attacker || !spellInfo || !damage || target == attacker)
++            return;
++        if (!IsDiseaseOrBleed(spellInfo))
++            return;
++        if (spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) || spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH))
++            return;
++        Aura const* festering = target->GetAura(WCME_FESTERING, attacker->GetGUID());
++        if (!festering)
++            return;
++        uint64 const pct = 100 + uint64(WCME_FESTERING_PCT_PER_STACK) * festering->GetStackAmount();
++        damage = uint32(std::min<uint64>(UINT32_MAX, uint64(damage) * pct / 100));
++    }
++};
++
 +void AddSC_WcmeEnchantScripts()
 +{
 +    new wcme_epic_batch67_spells();
@@ -14379,6 +14416,7 @@ index 0000000..6578c4e
 +    new wcme_rage_cap();
 +    new wcme_blooming_mods();
 +    new wcme_kit_target_mods();
++    new wcme_festering_rot();
 +    new wcme_mana_fiend_regen();
 +    new wcme_kit5_hooks();
 +    new wcme_kit6_hooks();
