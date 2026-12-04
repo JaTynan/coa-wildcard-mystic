@@ -2,6 +2,9 @@
    and join.jtlab.cc (sign-up, which serves this same file). The header and footer on wildcard.jtlab.cc come from
    site.js. Page files only add rules for things that exist on that page alone. */
 :root {
+  /* The site is already dark: browsers' own dark modes (Brave's Night mode, Dark Reader, Chrome's auto dark) must
+     leave it alone. Each page also says so with <meta name="color-scheme"> and <meta name="darkreader-lock">. */
+  color-scheme: dark;
   /* The Dusk terminal palette (github.com/JLSteenwyk/terminal-color-schemes, dusk), James 4 Dec: twilight indigo,
      lavender as the main colour, peach-gold second, sage green and rose for good and bad. Panels, lines and muted text
      are steps between Dusk's own colours (proposed), chosen so every text colour reads at 6:1 or better on a panel.
