@@ -2,6 +2,8 @@
 
 Seventeen skills for working on James's Wildcard server (`JaTynan/coa-wildcard-mystic`). Each lives in
 `.claude/skills/NAME/SKILL.md`, with longer material in its `references/` folder and tools in `scripts/`.
+Since 4 Dec 2026 each `SKILL.md` is a short front page with an index; each section is its own file in
+`references/sections/` (read only the one you need). Sizes are kept by `tools/agents/budget_check.py`.
 Written 2026-11-22. This page is an index only: if it disagrees with a skill, the skill wins; fix this page.
 It is not a skill itself (no frontmatter, never loaded automatically).
 

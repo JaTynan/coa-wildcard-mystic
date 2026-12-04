@@ -7,6 +7,7 @@ agents trawling"). Standard library plus the system MariaDB; nothing here touche
 |---|---|
 | `wcme_index.py` | Build a local fact index once (`build --dbc <client dbc folder> --core <core checkout>`, about 90 s; `refresh` after a pull, about 1 s), then `card <entry>`, `where <spell>`, `name "<name>"`, `related <spell>` (triggers both ways, linking rows, scripts, class-mask changers), `similar <spell>` (built the same way, with triage), `symbol <name>` (C++ defined / bound / used), `stats` (is it paying for itself). Output is capped; see playbook section 6. |
 | `sqlcheck.py` | `--core <core> <sql files>`: a throwaway MariaDB in strict mode proves the files run twice the same and that `000-reset` takes back what they add. Seconds, not a 170k-token replay. `--all` replays every file. |
+| `budget_check.py` | Words in everything agents load (CLAUDE.md, skill front pages and sections, agent files, context packs) against a budget; exit 1 if over. Run it in any PR that edits those. Rules: `docs/agents/review-budget.md`. |
 | `pick.py` | Pick the next fix batch from the ledger by triage call (`--call DATA-PROC --count 25 --out /tmp/b.csv`). |
 
 Inputs a new session needs:
