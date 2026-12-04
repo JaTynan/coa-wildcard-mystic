@@ -1,0 +1,56 @@
+# Patch pre-flight: proves in about two minutes that every patches/*.patch and NN-*.ps1 still applies to the
+# release the server runs (server-release.txt), so a broken patch is found before the 3.5 hour build, not during it.
+# Added 4 Dec 2026 (James) after a merge into the wave 2 batch 02 branch left patch 55 writing PowerShell into C++.
+# It checks the pull request merged with main, so a bad merge shows here too. It does not prove that the code
+# compiles, links, starts or behaves: only build-worldserver.yml and the server show that.
+# Make it required under Settings > Branches > main: "Patches apply to the pinned sources".
+# Safety: "pull_request", never "pull_request_target"; read-only token, no secrets; upstream code is cloned and
+# patched, never built or run; the release input goes through an environment variable.
+name: Patch pre-flight
+
+on:
+  pull_request:
+    paths:
+      - 'patches/**'
+      - 'scripts/resolve_release.py'
+      - 'server-release.txt'
+      - '.github/workflows/build-worldserver.yml'
+      - '.github/workflows/patch-preflight.yml'
+      - '.claude/skills/wildcard-patch-authoring/scripts/**'
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Manager server release to check against, "running" (server-release.txt), a tag such as server-0.261119.114, or "latest"'
+        default: running
+
+permissions:
+  contents: read
+
+concurrency:
+  group: patch-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preflight:
+    name: Patches apply to the pinned sources
+    runs-on: ubuntu-latest        # has git, python3 and PowerShell 7 (pwsh) preinstalled
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7 # the same major version build-worldserver.yml uses
+
+      - name: Pre-flight (clone the pinned sources, apply every patch and script as the build does)
+        env:
+          RELEASE: ${{ inputs.release || 'running' }}
+        run: |
+          set -o pipefail
+          python3 -I .claude/skills/wildcard-patch-authoring/scripts/preflight.py "$RELEASE" \
+            --no-cache --json "$RUNNER_TEMP/preflight.json" | tee "$RUNNER_TEMP/preflight.txt"
+
+      - name: Put the report on the run's summary page
+        if: always()
+        run: |
+          {
+            echo '```'
+            cat "$RUNNER_TEMP/preflight.txt" 2>/dev/null || echo 'The pre-flight wrote no report.'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
