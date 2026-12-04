@@ -12,7 +12,8 @@ economy settings?") and, if the caller has one, the core checkout path.
 
 1. First run the fact index, if `~/.cache/wcme-index.sqlite` exists:
    `python3 -I tools/agents/wcme_index.py symbol <name>` for a function, class or script name;
-   `python3 -I tools/agents/wcme_index.py where <spell id>` for a spell id. If it answers, report those lines.
+   `python3 -I tools/agents/wcme_index.py where <spell id>` for a spell id of 4 or more digits (shorter ids are
+   not indexed: search for those by name). If it answers, report those lines.
 2. Otherwise search with `rg -n` (fixed strings `-F` where you can), narrowest folder first: `docs/agents/context/`,
    then `sql/enchants/`, `patches/`, `server-settings/`, `patch-night/`, then the core's `src/server/` and
    `modules/`. Skip `data/sql/old` and `data/sql/archive` in the core. Never read a whole file over 300 lines; read at

@@ -251,7 +251,8 @@ def connect(check=True):
 class Out:
     """Caps output at --limit lines, says what it left out, and logs the lookup for "stats"."""
     def __init__(self, args):
-        self.limit, self.full, self.n, self.cut, self.args = args.limit, args.full, 0, 0, args
+        self.limit = args.limit or (120 if args.cmd == 'card' else 40)
+        self.full, self.n, self.cut, self.args = args.full, 0, 0, args
 
     def __call__(self, *parts):
         for line in ' '.join(str(p) for p in parts).split('\n'):
@@ -489,11 +490,10 @@ def main():
     sub = ap.add_subparsers(dest='cmd', required=True)
     b = sub.add_parser('build'); b.add_argument('--dbc', required=True); b.add_argument('--core'); b.set_defaults(fn=build)
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument('--limit', type=int, default=40, help='most lines to print (default 40)')
+    common.add_argument('--limit', type=int, help='most lines to print (default 40; card 120)')
     common.add_argument('--full', action='store_true', help='print everything')
     common.add_argument('--each', type=int, default=8, help='most items per section (default 8)')
     c = sub.add_parser('card', parents=[common]); c.add_argument('key'); c.add_argument('--max', type=int, default=25)
-    c.set_defaults(limit=120)
     c.add_argument('--refs', type=int, default=12); c.set_defaults(fn=card)
     for cmd, fn in (('where', where), ('related', related), ('similar', similar), ('symbol', symbol)):
         x = sub.add_parser(cmd, parents=[common]); x.add_argument('key'); x.set_defaults(fn=fn)
