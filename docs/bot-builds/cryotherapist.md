@@ -23,27 +23,24 @@ Archetype and our client spell data; the order is mostly **guess**.
 James played this as "Cryomancer" and shared the build that works for him (S4). It replaces the earlier guesses.
 
 - **Frozen Light** goes on the tank before the pull.
-- A direct holy heal (**Circle of Healing** or **Prayer of Healing**) builds **Fingers of Light**, which raises the
-  chance of the next **Fingers of Frost**, so one is cast before combat.
-- **Frostbolt** is then spammed. Frostbolt crits give **Spirit Frost** (up to 5 stacks); **Prayer of Healing** and
-  **Greater Heal** spend stacks to halve their cast time, and **Cryotherapist** turns the Frostbolt damage into
-  healing.
-- The stacks are spent on fast Prayer of Healing or Greater Heal, with Circle of Healing woven in. Those heals build
+- A direct holy heal (**Circle of Healing** or **Prayer of Healing**) builds **Fingers of Light** (talent 36465): each
+  stack raises the chance of the next **Fingers of Frost** by 10%, up to 5 stacks. Cast one before combat.
+- **Frostbolt** is then spammed. With the **Spirit Frost** talent (36467), every other Frostbolt, Frostfire Bolt or
+  Ice Lance cast gives a charge (up to 5, 20 sec). A charge makes **Greater Heal** instant and halves the cast time of
+  **Prayer of Healing**. **Cryotherapist** heals a nearby ally on each Frostbolt hit.
+- The charges are spent on Prayer of Healing or Greater Heal, with Circle of Healing woven in. Those heals build
   Fingers of Light again, and the cycle repeats.
-- **Penance and Icy Penance are never cast**: Icy Penance spends a Spirit Frost stack and heals for almost nothing (S4).
+- **Penance is never cast** (S4): it spends the charges and heals for almost nothing.
 
-### Where the effects come from (client spell data, 4 Dec 2026)
+### Where the effects come from (talent list and client spell data, 4 Dec 2026)
 
-- **Spirit Frost** (92753, granted through 302504) and **Fingers of Light** (92768, granted through 302501 to 302503)
-  belong to an **older Cryotherapist**, spell 997125. It needs Penance, turns Penance into Icy Penance, teaches Frozen
-  Light, gives Spirit Frost on Frostbolt and Ice Lance crits and Fingers of Light on direct holy heals. That explains
-  why Penance is in James's build.
-- Our talent list and Mystic Enchants offer only the **newer Cryotherapist** (talent entry 36463, spell 271313;
-  enchants 86576 and 271313), which heals off frost damage and grants neither aura. No Mystic Enchant, item set
-  (Vestments of the Oracle, Cenarion Regalia) or core script references Spirit Frost or Fingers of Light.
+- **Spirit Frost** and **Fingers of Light** are Cryotherapist talents on our list (entries 36467 and 36465, spells
+  271323 and 271317). An earlier draft of this page said they were missing; that was wrong.
 - **Fingers of Frost** itself (74396) comes only from the mage talent Fingers of Frost (entry 40863) or effects that
-  say "if known". Fingers of Light only raises its chance, so without that talent nothing in this build gives it.
-- So the cycle cannot happen with what our server offers. **Live untested**: check in game for a Spirit Frost buff.
+  say "if known". Fingers of Light only raises its chance, so without that talent this build never gets Fingers of
+  Frost. Spirit Frost does not need it.
+- **Cryotherapy**, the heal over time, is applied only by Deep Freeze, so Frozen Light (which boosts Cryotherapy) does
+  little in a build without Deep Freeze.
 
 ## 3. The build itself (S4)
 
@@ -52,7 +49,7 @@ James played this as "Cryomancer" and shared the build that works for him (S4). 
 | Starting slots (level 1) | Frostbolt, Greater Heal, Mage Armor, Life Tap |
 | Ability cards | Penance (James is not sure it is needed; never cast), Circle of Healing, Prayer of Mending, Flametongue Weapon (Earthliving Weapon is fine too) |
 | Lucky rolls | Cone of Cold, Tremor Totem, Halo, Cleanse, Cleansing Totem, Prayer of Healing |
-| Talent | Cryotherapist |
+| Talents | Cryotherapist, Spirit Frost, Fingers of Light |
 | Gear | Oracle's Vestments 5 set and Cenarion 3 set |
 
 The website's Build planner lists it as the player build "Cryomancer healer" (`PLAYER_BUILDS` in
@@ -77,12 +74,14 @@ The website's Build planner lists it as the player build "Cryomancer healer" (`P
 | H4 | Prayer of Mending is ready **and** not on anyone | Prayer of Mending on the tank | S4; order **guess** |
 | H5 | A member about to die **and** no stacks | Greater Heal | **guess** |
 | H6 | Always (with an enemy in range) | Frostbolt | S4 |
-| Never | | Penance, Icy Penance | S4 |
+| H5b | Icy Penance is ready **and** several members hurt, if it does not spend Spirit Frost | Icy Penance | **guess**, see open points |
+| Never | | Penance | S4 |
 
 ## 5. Open points
 
 | Point | How to settle it |
 |---|---|
 | Bots still roll and cast Icy Penance: the pinned SQUID pick table has it as a core part of build "Cryotherapist", and bots are not steered to Mage Armor, Life Tap, Circle of Healing, Prayer of Mending or Frozen Light | A patch that changes the "Cryotherapist" picks in `CoaWildcardPicks.cpp` (Icy Penance below 0, the S4 parts at 4) and stops the bot casting Penance; needs `patch-reviewer` and a build |
-| Bring back the older Cryotherapist (997125) with Spirit Frost and Fingers of Light? | James's call: it is a whole retired version, not a missing link in the current one |
+| Add the mage talent Fingers of Frost, so Fingers of Light has something to raise? | James's call; Deep Freeze is the payoff (heals 5 and applies Cryotherapy) |
+| Does Icy Penance spend Spirit Frost charges on our version? | The current Spirit Frost tooltip does not say so (the older one did); check in game. If not, Icy Penance on cooldown is cheap group healing |
 | The Frozen Light Mystic Enchant scroll (852198) is broken: it teaches a broken spell (tracker) | Not needed for this build: Frozen Light comes from the talent list |
