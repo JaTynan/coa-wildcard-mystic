@@ -1,9 +1,9 @@
 diff --git a/src/server/coa/WcmeEnchantScripts.cpp b/src/server/coa/WcmeEnchantScripts.cpp
 new file mode 100644
-index 0000000..b0e86bc
+index 0000000..714e2ca
 --- /dev/null
 +++ b/src/server/coa/WcmeEnchantScripts.cpp
-@@ -0,0 +1,14682 @@
+@@ -0,0 +1,14687 @@
 +/*
 + * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license: https://github.com/azerothcore/azerothcore-wotlk/blob/master/LICENSE-AGPL3
 + */
@@ -14330,40 +14330,45 @@ index 0000000..b0e86bc
 +    static inline thread_local bool _inner = false;
 +};
 +
-+// Festering Rot (custom card 9990006, spell 9990069; sql/enchants/238-festering-rot.sql): each stack of Festering
-+// (9990070) the attacker put on the target makes that attacker's disease and bleed ticks 10% stronger. Read at every
-+// tick, so new stacks raise DoTs already running and stacks that fall off lower them.
++// Virulent Harvest (custom card 9990006, spell 9990069): each tick of the holder's damage over time effects first gains
++// 0.5% per stack of the holder's Virulence buff (9990070), then adds a stack (up to 200; the buff's own 5 sec is
++// renewed by each stack).
 +namespace
 +{
-+constexpr uint32 WCME_FESTERING = 9990070;
-+constexpr uint32 WCME_FESTERING_PCT_PER_STACK = 10;
++constexpr uint32 WCME_VIRULENT_HARVEST = 9990069;
++constexpr uint32 WCME_VIRULENCE = 9990070;
 +}
 +
-+class wcme_festering_rot : public UnitScript
++class wcme_virulent_harvest : public UnitScript
 +{
 +public:
-+    wcme_festering_rot() : UnitScript("wcme_festering_rot", true, { UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
++    wcme_virulent_harvest()
++        : UnitScript("wcme_virulent_harvest", true, { UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
 +
-+    static bool IsDiseaseOrBleed(SpellInfo const* spellInfo)
++    static bool IsDamageOverTime(SpellInfo const* spellInfo)
 +    {
-+        return spellInfo->Dispel == DISPEL_DISEASE ||
-+            (spellInfo->GetAllEffectsMechanicMask() & (1ULL << MECHANIC_BLEED));
++        if (spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) || spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH))
++            return false;
++        return spellInfo->HasAura(SPELL_AURA_PERIODIC_DAMAGE) || spellInfo->HasAura(SPELL_AURA_PERIODIC_LEECH) ||
++            spellInfo->HasAura(SPELL_AURA_PERIODIC_DAMAGE_PERCENT);
 +    }
 +
 +    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
 +        SpellInfo const* spellInfo) override
 +    {
-+        if (!target || !attacker || !spellInfo || !damage || target == attacker)
++        if (!target || !attacker || !spellInfo || !damage || target == attacker || !attacker->IsPlayer())
 +            return;
-+        if (!IsDiseaseOrBleed(spellInfo))
++        if (!attacker->HasAura(WCME_VIRULENT_HARVEST) || !IsDamageOverTime(spellInfo))
 +            return;
-+        if (spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) || spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH))
-+            return;
-+        Aura const* festering = target->GetAura(WCME_FESTERING, attacker->GetGUID());
-+        if (!festering)
-+            return;
-+        uint64 const pct = 100 + uint64(WCME_FESTERING_PCT_PER_STACK) * festering->GetStackAmount();
-+        damage = uint32(std::min<uint64>(UINT32_MAX, uint64(damage) * pct / 100));
++        Aura* virulence = attacker->GetAura(WCME_VIRULENCE);
++        if (virulence)
++        {
++            uint64 const halfPct = 200 + uint64(virulence->GetStackAmount());
++            damage = uint32(std::min<uint64>(UINT32_MAX, uint64(damage) * halfPct / 200));
++            virulence->ModStackAmount(1);
++        }
++        else
++            attacker->AddAura(WCME_VIRULENCE, attacker);
 +    }
 +};
 +
@@ -14492,7 +14497,7 @@ index 0000000..b0e86bc
 +    new wcme_rage_cap();
 +    new wcme_blooming_mods();
 +    new wcme_kit_target_mods();
-+    new wcme_festering_rot();
++    new wcme_virulent_harvest();
 +    RegisterSpellScript(spell_wcme_feeding_frenzy);
 +    new wcme_mana_fiend_regen();
 +    new wcme_kit5_hooks();

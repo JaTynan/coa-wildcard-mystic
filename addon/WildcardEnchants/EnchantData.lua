@@ -6448,6 +6448,6 @@ WildcardEnchantsData = {
 	{277850,4,0,512},  -- Arcanesworn (custom_cards.py)
 	{275462,4,0,512},  -- Arcane Divinity (custom_cards.py)
 	{277880,5,0,512},  -- Arcane Crusade (custom_cards.py)
-	{9990069,4,0,512},  -- Festering Rot (custom_cards.py)
+	{9990069,4,0,512},  -- Virulent Harvest (custom_cards.py)
 	{9990071,4,0,512},  -- Feeding Frenzy (custom_cards.py)
 }

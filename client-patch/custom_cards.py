@@ -38,7 +38,7 @@ CARDS = [
     (9990003, 277850, 9990003, EPIC, WILDCARD, 'Arcanesworn', 'patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
     (9990004, 275462, 9990004, EPIC, WILDCARD, 'Arcane Divinity', 'patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
     (9990005, 277880, 9990005, LEGENDARY, WILDCARD, 'Arcane Crusade', 'patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
-    (9990006, 9990069, 9990006, EPIC, WILDCARD, 'Festering Rot', 'mystic-enchants-scripts.patch, sql/enchants/238-festering-rot.sql'),
+    (9990006, 9990069, 9990006, EPIC, WILDCARD, 'Virulent Harvest', 'mystic-enchants-scripts.patch (wcme_virulent_harvest)'),
     (9990007, 9990071, 9990007, EPIC, WILDCARD, 'Feeding Frenzy', 'mystic-enchants-scripts.patch (spell_wcme_feeding_frenzy)'),
 ]
 WEIGHT = 100.0

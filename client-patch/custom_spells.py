@@ -101,14 +101,12 @@ JUGGERNAUT = 9990065               # full: 40% shorter (its guard below: damage 
 UNSTOPPABLE_GUARD = 9990066        # hidden: 5% less damage taken, immune to slows
 JUGGERNAUT_GUARD = 9990067         # hidden: 10% less damage taken, immune to slows and roots
 IMPACT = 9990068                   # full: the next damaging attack or spell deals 30% more (the server adds the knockback and its cost)
-# Festering Rot (Mystic Enchant card, client-patch/custom_cards.py; the damage is spell_wcme_festering_rot's hook in
-# mystic-enchants-scripts.patch, the proc rate is in sql/enchants/238-festering-rot.sql)
-FESTERING_ROT = 9990069            # the card: auto attacks have a chance (per minute, so weapon speed doesn't matter) to add Festering
-FESTERING = 9990070                # debuff on the enemy, one per attacker: stacks = 10% more damage from that attacker's diseases and bleeds
-STACKS_PER_CASTER = 0x80           # AttributesEx3 (column 7): each attacker keeps their own Festering on the target
-PROC_TRIGGER_SPELL = 42            # aura type: cast the spell in the trigger column (116) on a proc
-AUTO_ATTACKS = 0x4                 # proc flags: melee auto attacks only (procs per minute then really ignores weapon speed)
-LASTS_30_SEC, COMBAT_RANGE, ENEMY = 9, 2, 6  # duration index, range index, effect target
+# Virulent Harvest (Mystic Enchant card, client-patch/custom_cards.py): wcme_virulent_harvest in mystic-enchants-scripts.patch
+# gives a stack of Virulence for each tick of your damage over time effects and makes them stronger per stack
+VIRULENT_HARVEST = 9990069            # the card: a passive marker the server script looks for
+VIRULENCE = 9990070                # buff on you: stacks = 0.5% more damage over time damage each, up to 200 (+100%)
+VIRULENCE_MAX_STACKS = 200
+LASTS_5_SEC = 28                   # duration index: each tick renews it, so it ends 5 sec after your DoTs stop
 # Feeding Frenzy (Mystic Enchant card, client-patch/custom_cards.py; spell_wcme_feeding_frenzy in
 # mystic-enchants-scripts.patch counts your DoTs every second and sets the pet buff's stacks)
 FEEDING_FRENZY_CARD = 9990071      # the card: a hidden 1 sec pulse the server script runs on
@@ -531,17 +529,18 @@ SPELLS = {
                     'Healing taken reduced by 30%.',
                     3836, 0, [(MOD_HEALING_PCT, -30, 0)], {4: PASSIVE}),  # hidden like a passive
 }
-SPELLS[FESTERING_ROT] = ('Festering Rot',
-                         'Your melee auto attacks have a chance to make the target fester, about 10 times a minute whatever '
-                         'your weapon speed. Each stack of Festering makes your diseases and bleeds deal 10% more damage '
-                         'to that target, up to 10 stacks. Festering lasts 30 sec, and each new stack renews it.',
-                         '', 1766, 0, [(PROC_TRIGGER_SPELL, 0, 0)],  # Ebon Plaguebringer's icon
-                         {4: PASSIVE, 34: AUTO_ATTACKS, 35: 100, 116: FESTERING})
-SPELLS[FESTERING] = ('Festering',
-                     'Diseases and bleeds from the attacker who applied it deal 10% more damage per stack.',
-                     'Diseases and bleeds from the caster deal $s1% more damage to you per stack.',
-                     264, 10, [(DUMMY, 10, 0)],  # Crypt Fever's icon; the server reads the stacks
-                     {4: 0x80000000 | DEBUFF, 7: STACKS_PER_CASTER, 40: LASTS_30_SEC, 46: COMBAT_RANGE, 86: ENEMY})
+SPELLS[VIRULENT_HARVEST] = ('Virulent Harvest',
+                         'Each tick of your damage over time effects gives you a stack of Virulence, up to 200. Each '
+                         'stack makes your damage over time effects deal 0.5% more damage (100% at 200 stacks). '
+                         'Virulence lasts 5 sec, and each tick renews it: spread your damage over time effects to '
+                         'build it faster.',
+                         '', 1766, 0, [(DUMMY, 0, 0)],  # Ebon Plaguebringer's icon
+                         {4: PASSIVE})
+SPELLS[VIRULENCE] = ('Virulence',
+                     'Damage over time effects deal 0.5% more damage per stack.',
+                     'Your damage over time effects deal 0.5% more damage per stack. Each tick of them adds a stack.',
+                     264, VIRULENCE_MAX_STACKS, [(DUMMY, 0, 0)],  # Crypt Fever's icon; the server reads the stacks
+                     {40: LASTS_5_SEC})
 SPELLS[FEEDING_FRENZY_CARD] = ('Feeding Frenzy',
                                'Your pet feeds on the rot you spread: it deals 5% more damage and attacks 5% faster for '
                                'each of your damage over time effects on each enemy within 30 yards, up to 100% more '
