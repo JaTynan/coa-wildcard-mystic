@@ -11,14 +11,15 @@ game. The bot module's own build "Bulwark" (Bulwark, Thunder Clap, Shield Slam, 
   nothing for it.
 - **Emanate** is now the Emanating Light Epic enchant: broken in the tracker. The Critical Block enchant is missing.
   Warrior Taunt is not on our list.
-- **Stances are exclusive forms** (Spell.dbc stance mask): Defensive Stance is form 18 and Righteous Fury form 24.
+- **Stances are exclusive forms** (Spell.dbc stance mask): Defensive Stance is form 18 and Righteous Fury form 24. A
+  stance mask only restricts a spell when its "not need shapeshift" attribute (AttributesEx2 0x80000) is off: Summon
+  Voidwalker, Molten Armor and Inner Fire have it on, so they work in either stance.
 
 | Needs | Abilities, talents and enchants |
 |---|---|
 | Defensive Stance | Bulwark, Shield Slam, Revenge, Improved Defensive Stance, Critical Block, Damage Shield, Shield Mastery |
 | Righteous Fury | Holy Shield, Shield of Righteousness, Redoubt, Ardent Defender, Touched by the Light |
 | Holy Shield | Crimson Champion and Baleful Hammer enchants |
-| Another form (22 or 28) | Summon Voidwalker, Molten Armor (22), Inner Fire (28): cannot be cast in either tank stance, to check in game |
 | Either | Hammer of the Righteous, Consecration, Thunder Clap, Shield Block, Shield Wall, Divine Protection, Barkskin, Avenger's Shield, Shield Specialization, Sword and Board, Anticipation, Firm Grip, Weapon Expertise |
 
 ## Bulwark tank (Defensive Stance)
@@ -28,7 +29,7 @@ game. The bot module's own build "Bulwark" (Bulwark, Thunder Clap, Shield Slam, 
 | Starting | Defensive Stance, Shield Block, Thunder Clap, Charge |
 | Ability cards | Shield Slam, Revenge, Hammer of the Righteous, Consecration (dungeons) or Barkskin (raids), Shield Wall, Divine Protection |
 | Talent cards | Shield Specialization, Improved Defensive Stance, Critical Block, Shield Mastery, Damage Shield, Sword and Board |
-| Lucky | Anticipation, Improved Revenge, Firm Grip, Gag Order, Weapon Expertise, Soul Link (only with a Voidwalker, see above) |
+| Lucky | Anticipation, Improved Revenge, Firm Grip, Gag Order, Weapon Expertise, Soul Link (with a Voidwalker) |
 | Enchants | Bulwark; Crackling Thunder, Blunt Force Trauma; Precision, Shield Mastery; Taunting Shield Slam, Natural Disaster |
 
 Rotation: Charge, Bulwark, then Shield Slam > Revenge > Hammer of the Righteous; Bulwark on cooldown or for big hits;
