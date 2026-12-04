@@ -1,6 +1,7 @@
 # Wildcard server: standing instructions for every session
 
-Read `docs/agents/operating-model.md` first. In short:
+Read `docs/agents/operating-model.md` first, then the open GitHub issue labelled `handoff` (where the last session
+stopped: `gh api 'repos/JaTynan/coa-wildcard-mystic/issues?labels=handoff'`). In short:
 
 - James sets strategy, gives game direction and merges. You lead delivery, incidents and change control without
   being steered. If James has to ask "what changed?", "what next?" or "is that really finished?", a rule was broken.
@@ -10,6 +11,8 @@ Read `docs/agents/operating-model.md` first. In short:
 - A new upstream release: run `upgrade-reviewer` before building or installing. Builds target the release the
   server runs, never `latest`.
 - Abilities, talents, racials, enchants: run `ability-auditor` on the batch before any status is recorded.
+- Fixing abilities or talents: follow `docs/agents/context/ability-fix-playbook.md`; look facts up with
+  `tools/agents/wcme_index.py card` and `docs/agents/context/mechanics-map.md` before searching code.
 - A change to an ability's or talent's numbers needs a balance view before merge: inside the combined
   `patch-reviewer` report for a fix, a separate `balance-reviewer` report when the number change is the point.
 - Every pull request: base `main`, a change-risk block in the description (from `patch-reviewer` when it reviews
