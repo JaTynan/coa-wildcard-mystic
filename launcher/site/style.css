@@ -2,6 +2,9 @@
    and join.jtlab.cc (sign-up, which serves this same file). The header and footer on wildcard.jtlab.cc come from
    site.js. Page files only add rules for things that exist on that page alone. */
 :root {
+  /* The site is already dark: browsers' own dark modes (Brave's Night mode, Dark Reader, Chrome's auto dark) must
+     leave it alone. Each page also says so with <meta name="color-scheme"> and <meta name="darkreader-lock">. */
+  color-scheme: dark;
   /* The Dusk terminal palette (github.com/JLSteenwyk/terminal-color-schemes, dusk), James 4 Dec: twilight indigo,
      lavender as the main colour, peach-gold second, sage green and rose for good and bad. Panels, lines and muted text
      are steps between Dusk's own colours (proposed), chosen so every text colour reads at 6:1 or better on a panel.
@@ -51,7 +54,8 @@ a:hover { color: var(--bright); }
         background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
         text-decoration: none; }
 .pill b { color: var(--text); font-weight: 600; }
-.site-header .pill { flex: 0 0 auto; }
+/* Room for "Online · 12 playing" from the start, so the links do not move when the status arrives. */
+.site-header .pill { flex: 0 0 auto; min-width: 11.5em; justify-content: center; }
 @media (max-width: 860px) {
   /* On a phone the wrapped links take several lines, so the header scrolls away with the page instead of sticking. */
   .site-header { position: static; }
