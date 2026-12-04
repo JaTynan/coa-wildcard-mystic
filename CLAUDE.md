@@ -12,7 +12,8 @@ stopped: `gh api 'repos/JaTynan/coa-wildcard-mystic/issues?labels=handoff'`). In
   server runs, never `latest`.
 - Abilities, talents, racials, enchants: run `ability-auditor` on the batch before any status is recorded.
 - Fixing abilities or talents: follow `docs/agents/context/ability-fix-playbook.md`; look facts up with
-  `tools/agents/wcme_index.py card` and `docs/agents/context/mechanics-map.md` before searching code.
+  `tools/agents/wcme_index.py` (card, related, similar, symbol) and `docs/agents/context/mechanics-map.md`, then the
+  `locator` agent, before searching code yourself.
 - A change to an ability's or talent's numbers needs a balance view before merge: inside the combined
   `patch-reviewer` report for a fix, a separate `balance-reviewer` report when the number change is the point.
 - Every pull request: base `main`, a change-risk block in the description (from `patch-reviewer` when it reviews

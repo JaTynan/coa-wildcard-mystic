@@ -5,7 +5,7 @@ agents trawling"). Standard library plus the system MariaDB; nothing here touche
 
 | Script | Use |
 |---|---|
-| `wcme_index.py` | Build a local fact index once (`build --dbc <client dbc folder> --core <core checkout>`), then `card <entry>`, `where <spell>`, `name "<name>"`. A card replaces most greps for one entry. |
+| `wcme_index.py` | Build a local fact index once (`build --dbc <client dbc folder> --core <core checkout>`, about 90 s; `refresh` after a pull, about 1 s), then `card <entry>`, `where <spell>`, `name "<name>"`, `related <spell>` (triggers both ways, linking rows, scripts, class-mask changers), `similar <spell>` (built the same way, with triage), `symbol <name>` (C++ defined / bound / used), `stats` (is it paying for itself). Output is capped; see playbook section 6. |
 | `sqlcheck.py` | `--core <core> <sql files>`: a throwaway MariaDB in strict mode proves the files run twice the same and that `000-reset` takes back what they add. Seconds, not a 170k-token replay. `--all` replays every file. |
 | `pick.py` | Pick the next fix batch from the ledger by triage call (`--call DATA-PROC --count 25 --out /tmp/b.csv`). |
 
@@ -14,6 +14,9 @@ Inputs a new session needs:
   already staged at `/mnt/user-data/uploads/CoA Server/Data/dbc`;
 - the core at the release the server runs: `.claude/skills/wildcard-patch-authoring/scripts/preflight.py running --keep`
   leaves it in `/tmp/wildcard-preflight-*/core` (delete the workspace when done).
+
+When the index cannot answer a "where" question, use the `locator` agent (`.claude/agents/locator.md`, Haiku): it
+returns only `file:line` lines.
 
 Cards print client tooltip text: read it, never paste it into the repository.
 How these fit the fix workflow: `docs/agents/context/ability-fix-playbook.md` and `mechanics-map.md`.
