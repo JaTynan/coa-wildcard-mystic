@@ -6450,4 +6450,5 @@ WildcardEnchantsData = {
 	{277880,5,0,512},  -- Arcane Crusade (custom_cards.py)
 	{9990069,4,0,512},  -- Virulent Harvest (custom_cards.py)
 	{9990071,4,0,512},  -- Feeding Frenzy (custom_cards.py)
+	{9990073,4,0,512},  -- Accelerated Decay (custom_cards.py)
 }

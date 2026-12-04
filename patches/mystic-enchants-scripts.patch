@@ -1,9 +1,9 @@
 diff --git a/src/server/coa/WcmeEnchantScripts.cpp b/src/server/coa/WcmeEnchantScripts.cpp
 new file mode 100644
-index 0000000..714e2ca
+index 0000000..46972ae
 --- /dev/null
 +++ b/src/server/coa/WcmeEnchantScripts.cpp
-@@ -0,0 +1,14687 @@
+@@ -0,0 +1,14820 @@
 +/*
 + * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license: https://github.com/azerothcore/azerothcore-wotlk/blob/master/LICENSE-AGPL3
 + */
@@ -14448,6 +14448,136 @@ index 0000000..714e2ca
 +    }
 +};
 +
++// Death Knight Gargoyle links and Accelerated Decay (sql/enchants/238-dk-enchant-code.sql).
++namespace
++{
++constexpr uint32 WCME_GARGOYLE_ENTRY = 27829;
++constexpr uint32 WCME_GARGOYLES_WRATH = 288946;
++constexpr uint32 WCME_GRAVEBOUND_MARK = 288984;
++constexpr uint32 WCME_ACCELERATED_DECAY_COOLDOWN = 9990074;
++constexpr uint8 WCME_ACCELERATED_DECAY_TICKS = 2;
++
++Unit* WcmeActiveGargoyle(Unit* owner)
++{
++    for (Unit* minion : owner->m_Controlled)
++        if (minion && minion->GetEntry() == WCME_GARGOYLE_ENTRY && minion->IsAlive())
++            return minion;
++    return nullptr;
++}
++}
++
++// Unholy Commander (288945): each Grave Coil hit has your active Gargoyle cast Gargoyle's Wrath at the target.
++class spell_wcme_unholy_commander : public AuraScript
++{
++    PrepareAuraScript(spell_wcme_unholy_commander);
++
++    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
++    {
++        PreventDefaultAction();
++        Unit* owner = GetTarget();
++        Unit* target = eventInfo.GetActionTarget();
++        if (!target || target == owner || !target->IsAlive())
++            return;
++        if (Unit* gargoyle = WcmeActiveGargoyle(owner))
++            gargoyle->CastSpell(target, WCME_GARGOYLES_WRATH, true, nullptr, nullptr, owner->GetGUID());
++    }
++
++    void Register() override
++    {
++        OnEffectProc += AuraEffectProcFn(spell_wcme_unholy_commander::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
++    }
++};
++
++// Gravebound Assault's mark (288984): the marking death knight's Gargoyle, and Unholy Commander's Gargoyle's Wrath
++// (credited to the death knight), deal the mark's percentage more damage to the target.
++class wcme_gravebound_gargoyle : public UnitScript
++{
++public:
++    wcme_gravebound_gargoyle() : UnitScript("wcme_gravebound_gargoyle", true,
++        { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_MELEE_DAMAGE }) { }
++
++    static uint32 Marked(Unit* target, Unit* attacker, uint32 damage, SpellInfo const* spellInfo)
++    {
++        if (!target || !attacker || !damage)
++            return damage;
++        ObjectGuid marker;
++        if (attacker->IsCreature() && attacker->GetEntry() == WCME_GARGOYLE_ENTRY)
++            marker = attacker->GetOwnerGUID();
++        else if (spellInfo && spellInfo->Id == WCME_GARGOYLES_WRATH)
++            marker = attacker->GetGUID();
++        else
++            return damage;
++        Aura const* mark = target->GetAura(WCME_GRAVEBOUND_MARK, marker);
++        AuraEffect const* bonus = mark ? mark->GetEffect(EFFECT_0) : nullptr;
++        if (!bonus || bonus->GetAmount() <= 0)
++            return damage;
++        return uint32(std::min<uint64>(UINT32_MAX, uint64(damage) * (100 + uint64(bonus->GetAmount())) / 100));
++    }
++
++    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
++    {
++        if (damage > 0)
++            damage = int32(std::min<uint32>(INT32_MAX, Marked(target, attacker, uint32(damage), spellInfo)));
++    }
++
++    void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
++    {
++        damage = Marked(target, attacker, damage, nullptr);
++    }
++};
++
++// Accelerated Decay (custom card 9990008, spell 9990073): a Scourge Strike hit makes each of the holder's damage over
++// time effects on the target tick twice at once (only ticks still due) and takes two tick intervals off its duration.
++// Ground effects (owned by their area, shared by every target in it) and permanent effects are left alone. Once every
++// 10 sec.
++class spell_wcme_accelerated_decay : public AuraScript
++{
++    PrepareAuraScript(spell_wcme_accelerated_decay);
++
++    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
++    {
++        PreventDefaultAction();
++        Unit* owner = GetTarget();
++        Unit* target = eventInfo.GetActionTarget();
++        if (!target || target == owner || !target->IsAlive() || owner->HasAura(WCME_ACCELERATED_DECAY_COOLDOWN))
++            return;
++        std::vector<AuraEffect*> dots;
++        for (AuraType type :
++            { SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_LEECH, SPELL_AURA_PERIODIC_DAMAGE_PERCENT })
++            for (AuraEffect* effect : target->GetAuraEffectsByType(type))
++                if (effect->GetCasterGUID() == owner->GetGUID() && effect->GetAmplitude() > 0 &&
++                    effect->GetBase()->GetOwner() == target && !effect->GetBase()->IsPermanent() &&
++                    effect->GetBase()->GetDuration() > 0)
++                    dots.push_back(effect);
++        if (dots.empty())
++            return;
++        owner->AddAura(WCME_ACCELERATED_DECAY_COOLDOWN, owner);
++        std::vector<Aura*> shortened;
++        for (uint8 tick = 0; tick < WCME_ACCELERATED_DECAY_TICKS; ++tick)
++            for (AuraEffect* effect : dots)
++            {
++                Aura* aura = effect->GetBase();
++                if (!target->IsAlive() || aura->IsRemoved() || aura->GetDuration() <= tick * effect->GetAmplitude())
++                    continue;
++                if (AuraApplication* application = aura->GetApplicationOfTarget(target->GetGUID()))
++                    effect->PeriodicTick(application, owner);
++            }
++        for (AuraEffect* effect : dots)
++        {
++            Aura* aura = effect->GetBase();
++            if (aura->IsRemoved() || std::find(shortened.begin(), shortened.end(), aura) != shortened.end())
++                continue;
++            shortened.push_back(aura);
++            aura->SetDuration(std::max(0, aura->GetDuration() - WCME_ACCELERATED_DECAY_TICKS * effect->GetAmplitude()));
++        }
++    }
++
++    void Register() override
++    {
++        OnEffectProc += AuraEffectProcFn(spell_wcme_accelerated_decay::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
++    }
++};
++
 +void AddSC_WcmeEnchantScripts()
 +{
 +    new wcme_epic_batch67_spells();
@@ -14499,6 +14629,9 @@ index 0000000..714e2ca
 +    new wcme_kit_target_mods();
 +    new wcme_virulent_harvest();
 +    RegisterSpellScript(spell_wcme_feeding_frenzy);
++    RegisterSpellScript(spell_wcme_unholy_commander);
++    new wcme_gravebound_gargoyle();
++    RegisterSpellScript(spell_wcme_accelerated_decay);
 +    new wcme_mana_fiend_regen();
 +    new wcme_kit5_hooks();
 +    new wcme_kit6_hooks();
