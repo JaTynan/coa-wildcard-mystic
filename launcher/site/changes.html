@@ -13,6 +13,8 @@
   .day h2 { font-size: 15px; color: var(--gold); margin: 2px 0 0; position: sticky; top: calc(var(--header-h, 61px) + 15px); align-self: start; }
   .day ul { margin: 0; }
   .day li { margin: 0 0 6px; }
+  .day h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 0 6px; }
+  .day h3:first-child { margin-top: 2px; }
   @media (max-width: 620px) { .day { grid-template-columns: 1fr; gap: 6px; } .day h2 { position: static; } }
 </style>
 <script src="site.js"></script>
@@ -28,13 +30,20 @@
   <section class="card" id="days"><p class="note">Loading...</p></section>
 </main>
 <script>
-const { el } = Wildcard;
+const { el, changeItem } = Wildcard;
 const box = document.getElementById("days");
 Wildcard.changes().then((days) => {
   box.textContent = "";
   if (!days.length) { box.append(el("p", { class: "note" }, "Nothing new in the last week.")); return; }
   for (const day of days) {
-    box.append(el("div", { class: "day" }, el("h2", {}, day.label), el("ul", {}, day.items.map((item) => el("li", {}, item)))));
+    const body = el("div", {});
+    for (const section of day.sections) {
+      if (section.heading) body.append(el("h3", { class: "change-section " + section.type }, section.heading));
+      body.append(el("ul", {}, section.items.map(changeItem)));
+    }
+    if (day.hidden) body.append(el("p", { class: "note" },
+      `Plus ${day.hidden} behind-the-scenes change${day.hidden === 1 ? "" : "s"} (tools and documents).`));
+    box.append(el("div", { class: "day" }, el("h2", {}, day.label), body));
   }
 }, () => { box.innerHTML = '<p class="note">The change list is not available right now.</p>'; });
 </script>

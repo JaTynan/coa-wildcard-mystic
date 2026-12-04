@@ -224,3 +224,16 @@ button.pick.quiet { background: transparent; color: var(--gold); }
   .build-item:not(.main) { display: none; }
   .build-item.main { font-size: 15px; }
 }
+
+/* Patch notes (Changes page and the home page's What's new): section colours by type, then the highlights inside a
+   change. The fallbacks keep the older palette working. */
+.change-section { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.change-section.new { color: var(--good); }
+.change-section.balance { color: var(--gold); }
+.change-section.fix { color: var(--accent, var(--gold)); }
+.change-section.known { color: var(--bad); }
+.change-subject { font-weight: 700; color: var(--accent, var(--gold)); }
+.change-num { font-weight: 700; color: var(--text); }
+.change-new { font-weight: 700; color: var(--gold); white-space: nowrap; }
+.change-old { color: var(--muted); white-space: nowrap; }
+.change-note { margin: 2px 0 0; font-style: italic; }

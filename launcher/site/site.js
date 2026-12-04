@@ -170,17 +170,45 @@ const Wildcard = (() => {
     }
   }
 
-  // The changelog the publish step writes next to the pages: the last week of changes, by day.
+  // The changelog the publish step writes next to the pages: the last week of changes, by day, then by type
+  // (sections). An older changelog.json has plain text items only; they become one untitled section.
   let changesPromise = null;
+  const list = (x) => (Array.isArray(x) ? x : (x ? [x] : []));
   function changes() {
     if (!changesPromise) {
       changesPromise = fetch("changelog.json", { cache: "no-store" }).then((r) => r.json()).then((log) => {
-        const days = Array.isArray(log.days) ? log.days : (log.days ? [log.days] : []);
-        return days.map((day) => ({ label: day.label || day.date,
-          items: (Array.isArray(day.items) ? day.items : (day.items ? [day.items] : [])).map((i) => i.text) }));
+        return list(log.days).map((day) => {
+          const sections = day.sections ? list(day.sections).map((s) => ({ type: s.type, heading: s.heading,
+            items: list(s.items).map((i) => ({ subject: i.subject || i.text, detail: i.detail || "", note: i.note || "",
+                                              change: i.change || null })) }))
+            : [{ type: "", heading: "", items: list(day.items).map((i) => ({ subject: i.text, detail: "", note: "" })) }];
+          return { label: day.label || day.date, sections, hidden: day.behindTheScenes || 0,
+                   items: sections.flatMap((s) => s.items.map((i) => Object.assign({ type: s.type, heading: s.heading }, i))) };
+        });
       });
     }
     return changesPromise;
+  }
+
+  // One change as a list item, highlighted the way patch notes are: the ability or system in the accent colour, numbers
+  // in bold, and for a balance change the new value highlighted with an arrow and the old value muted.
+  function withNumbers(text) {
+    const parts = String(text).split(/(\d+(?:\.\d+)?%?)/);
+    return parts.map((part, i) => (i % 2 ? el("b", { class: "change-num" }, part) : part));
+  }
+  function changeItem(item) {
+    const li = el("li", { class: "change" });
+    if (item.detail || item.change) li.append(el("b", { class: "change-subject" }, item.subject), ": ");
+    else li.append(...withNumbers(item.subject));
+    const c = item.change;
+    if (c && c.before && c.after) {
+      const arrow = c.direction === "up" ? "\u25B2 " : c.direction === "down" ? "\u25BC " : "";
+      const verb = c.direction === "up" ? " increased to " : c.direction === "down" ? " reduced to " : " now ";
+      li.append(c.stat || "", verb, el("span", { class: "change-new" }, arrow + c.after), " ",
+                el("span", { class: "change-old" }, "(was " + c.before + ")"));
+    } else if (item.detail) li.append(...withNumbers(item.detail));
+    if (item.note) li.append(el("div", { class: "note change-note" }, "Developer's note: " + item.note));
+    return li;
   }
 
   // Spell tooltips, as the game shows them: enchant-tooltips.json and pet-tooltips.json, with icons/<name>.png.
@@ -542,7 +570,7 @@ const Wildcard = (() => {
       chosen ? "✓ In build" : label);
   }
 
-  return { el, status, onStatus, refresh, players, bots, renderEvent, changes, tooltips, icon, tipCard, attachTip,
+  return { el, status, onStatus, refresh, players, bots, renderEvent, changes, changeItem, tooltips, icon, tipCard, attachTip,
            build: { blank: blankBuild, encode: encodeBuild, decode: decodeBuild, load: loadBuild, save: saveBuild,
                     rules: buildRules, counts: buildCounts, ops: buildOps, bar: buildBar, change: changeBuild,
                     onChange: (f) => buildListeners.push(f), button: pickButton, slots: SLOTS,

@@ -122,7 +122,7 @@ Evidence: one line per score that is not 1
 - Cannot be undone: <what is already changed, and what limits the damage>.
 
 Needs: <a new build | the next patch night only | a client patch rebuild | nothing>
-Changelog: <a plain line for players | skip>
+Changelog: <type>: <subject> | <what changed>   (one line per player-facing change, or "Changelog: skip")
 ```
 
 Notes:
@@ -131,8 +131,19 @@ Notes:
   enchant by name or id into `enchants/<tier>-notes.md`.
 - Get the risk block from the `change-risk-analyst` agent, or fill it in by the matrix yourself and say you did.
   Never write a class to get a PR through: "score the change as written".
-- The `Changelog:` line must start at the beginning of its own line. Leave it out when the title already is the
-  player line.
+- `Changelog:` lines feed the website's patch notes, grouped by type in this order. One short line per change,
+  each at the start of its own line:
+  - `new: <feature> | <what it does, and how to get it>`
+  - `balance: <ability> | <what changed> | <before> -> <after> | <why, optional>` (shown as "increased to 30% (was
+    20%)" with the why as a developer's note)
+  - `fix: <ability or system> | <what it does now>`
+  - `server: <what changed> | <what players notice>`, `site: <page or launcher> | <what changed>`,
+    `known: <issue> | <workaround>`
+  - `internal: <anything>` for tools, docs and agent work: counted on the site, not listed.
+  Without a typed line the site guesses the type from the title, so add one for every player-facing PR.
+  The site does the highlighting: the subject in the accent colour, numbers in bold, a balance change's new value
+  highlighted with an arrow and the old value muted. So put the ability's exact name first, keep numbers as digits
+  with their unit (`30%`, `8 sec`), and write no Markdown or colour codes in the line.
 - Keep the description free of anything private: it is public the moment the PR is opened.
 - James merges. A description never authorises a merge.
 
