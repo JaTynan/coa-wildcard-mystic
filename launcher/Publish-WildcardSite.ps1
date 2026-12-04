@@ -155,13 +155,22 @@ function Get-ChangelogEntries([string] $Title, [string] $Body) {
     $result
 }
 
-# "increased to 30% (was 20%)" when both sides are numbers, else "now X (was Y)".
-function Format-BeforeAfter([string] $Before, [string] $After) {
+# "up" or "down" when both sides are numbers that differ, else "".
+function Get-ChangeDirection([string] $Before, [string] $After) {
     $b = 0.0; $a = 0.0
     $culture = [Globalization.CultureInfo]::InvariantCulture
     $bOk = [double]::TryParse(($Before -replace '[^0-9.\-]', ''), [Globalization.NumberStyles]::Float, $culture, [ref] $b)
     $aOk = [double]::TryParse(($After -replace '[^0-9.\-]', ''), [Globalization.NumberStyles]::Float, $culture, [ref] $a)
-    if ($bOk -and $aOk -and $a -ne $b) { return "$(if ($a -gt $b) { 'increased' } else { 'reduced' }) to $After (was $Before)" }
+    if ($bOk -and $aOk -and $a -ne $b) { return $(if ($a -gt $b) { 'up' } else { 'down' }) }
+    ''
+}
+
+# "increased to 30% (was 20%)" when both sides are numbers, else "now X (was Y)".
+function Format-BeforeAfter([string] $Before, [string] $After) {
+    switch (Get-ChangeDirection $Before $After) {
+        'up' { return "increased to $After (was $Before)" }
+        'down' { return "reduced to $After (was $Before)" }
+    }
     "now $After (was $Before)"
 }
 
@@ -169,9 +178,11 @@ function New-ChangelogEntry([string] $Type, [string] $Text, [string] $Title) {
     if (-not $Type) { $Type = Get-ChangelogType $Title }
     $parts = @($Text -split '[ \t]*\|[ \t]*' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     $subject = if ($parts.Count) { $parts[0] } else { $Text.Trim() }
-    $detail = ''; $note = ''
+    $detail = ''; $note = ''; $change = $null
     if ($Type -eq 'balance' -and $parts.Count -ge 3 -and $parts[2] -match '^(?<before>.+?)[ \t]*(->|\u2192)[ \t]*(?<after>.+)$') {
-        $detail = "$($parts[1]) $(Format-BeforeAfter $Matches.before $Matches.after)"
+        $before = $Matches.before; $after = $Matches.after
+        $detail = "$($parts[1]) $(Format-BeforeAfter $before $after)"
+        $change = [pscustomobject] @{ stat = $parts[1]; before = $before; after = $after; direction = (Get-ChangeDirection $before $after) }
         if ($parts.Count -ge 4) { $note = $parts[3] }
     }
     elseif ($parts.Count -ge 2) { $detail = ($parts[1..($parts.Count - 1)] -join '; ') }
@@ -181,7 +192,7 @@ function New-ChangelogEntry([string] $Type, [string] $Text, [string] $Title) {
         if ($lead -match '^(?i)(fix|fixes)\b|\bbatch\b|\bwave\b') { $subject = $rest }
         else { $subject = $lead; $detail = $rest }
     }
-    [pscustomobject] @{ type = $Type; subject = $subject.TrimEnd('.'); detail = $detail.TrimEnd('.'); note = $note }
+    [pscustomobject] @{ type = $Type; subject = $subject.TrimEnd('.'); detail = $detail.TrimEnd('.'); note = $note; change = $change }
 }
 
 function Get-ChangelogType([string] $Title) {
@@ -215,7 +226,8 @@ try {
         $parsed = @(Get-ChangelogEntries ([string] $pull.title) ([string] $pull.body))
         foreach ($entry in $parsed) {
             $entries.Add([pscustomobject] @{ merged = $merged; type = $entry.type; subject = $entry.subject
-                                             detail = $entry.detail; note = $entry.note; number = [int] $pull.number })
+                                             detail = $entry.detail; note = $entry.note; change = $entry.change
+                                             number = [int] $pull.number })
         }
     }
     $days = New-Object Collections.Generic.List[object]
@@ -228,7 +240,7 @@ try {
             $ofType = @($shown | Where-Object { $_.type -eq $type })
             if (-not $ofType.Count) { continue }
             $items = @($ofType | ForEach-Object {
-                [pscustomobject] @{ subject = $_.subject; detail = $_.detail; note = $_.note; number = $_.number
+                [pscustomobject] @{ subject = $_.subject; detail = $_.detail; note = $_.note; change = $_.change; number = $_.number
                                     text = $(if ($_.detail) { "$($_.subject): $($_.detail)" } else { $_.subject }) } })
             $sections.Add([pscustomobject] @{ type = $type; heading = $changelogTypes[$type]; items = $items })
         }

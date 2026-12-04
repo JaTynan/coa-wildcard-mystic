@@ -15,7 +15,6 @@
   .day li { margin: 0 0 6px; }
   .day h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 0 6px; }
   .day h3:first-child { margin-top: 2px; }
-  .change-note { margin: 2px 0 0; font-style: italic; }
   @media (max-width: 620px) { .day { grid-template-columns: 1fr; gap: 6px; } .day h2 { position: static; } }
 </style>
 <script src="site.js"></script>
@@ -39,7 +38,7 @@ Wildcard.changes().then((days) => {
   for (const day of days) {
     const body = el("div", {});
     for (const section of day.sections) {
-      if (section.heading) body.append(el("h3", {}, section.heading));
+      if (section.heading) body.append(el("h3", { class: "change-section " + section.type }, section.heading));
       body.append(el("ul", {}, section.items.map(changeItem)));
     }
     if (day.hidden) body.append(el("p", { class: "note" },

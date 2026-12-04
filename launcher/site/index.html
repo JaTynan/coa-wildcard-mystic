@@ -190,7 +190,7 @@ Wildcard.changes().then((days) => {
   const items = day.items;
   for (const item of items.slice(0, 5)) {
     const li = Wildcard.changeItem(item);
-    if (item.heading) li.prepend(el("span", { class: "note" }, item.heading + " · "));
+    if (item.heading) li.prepend(el("span", { class: "change-section " + item.type }, item.heading), " ");
     news.append(li);
   }
   if (items.length > 5) news.append(el("li", { class: "note" }, `and ${items.length - 5} more`));

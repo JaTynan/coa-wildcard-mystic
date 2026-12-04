@@ -179,7 +179,8 @@ const Wildcard = (() => {
       changesPromise = fetch("changelog.json", { cache: "no-store" }).then((r) => r.json()).then((log) => {
         return list(log.days).map((day) => {
           const sections = day.sections ? list(day.sections).map((s) => ({ type: s.type, heading: s.heading,
-            items: list(s.items).map((i) => ({ subject: i.subject || i.text, detail: i.detail || "", note: i.note || "" })) }))
+            items: list(s.items).map((i) => ({ subject: i.subject || i.text, detail: i.detail || "", note: i.note || "",
+                                              change: i.change || null })) }))
             : [{ type: "", heading: "", items: list(day.items).map((i) => ({ subject: i.text, detail: "", note: "" })) }];
           return { label: day.label || day.date, sections, hidden: day.behindTheScenes || 0,
                    items: sections.flatMap((s) => s.items.map((i) => Object.assign({ type: s.type, heading: s.heading }, i))) };
@@ -189,10 +190,23 @@ const Wildcard = (() => {
     return changesPromise;
   }
 
-  // One change as a list item: the subject (in bold when a detail follows), then what changed, then any developer note.
+  // One change as a list item, highlighted the way patch notes are: the ability or system in the accent colour, numbers
+  // in bold, and for a balance change the new value highlighted with an arrow and the old value muted.
+  function withNumbers(text) {
+    const parts = String(text).split(/(\d+(?:\.\d+)?%?)/);
+    return parts.map((part, i) => (i % 2 ? el("b", { class: "change-num" }, part) : part));
+  }
   function changeItem(item) {
-    const li = el("li", {}, item.detail ? el("b", {}, item.subject) : item.subject);
-    if (item.detail) li.append(": " + item.detail);
+    const li = el("li", { class: "change" });
+    if (item.detail || item.change) li.append(el("b", { class: "change-subject" }, item.subject), ": ");
+    else li.append(...withNumbers(item.subject));
+    const c = item.change;
+    if (c && c.before && c.after) {
+      const arrow = c.direction === "up" ? "\u25B2 " : c.direction === "down" ? "\u25BC " : "";
+      const verb = c.direction === "up" ? " increased to " : c.direction === "down" ? " reduced to " : " now ";
+      li.append(c.stat || "", verb, el("span", { class: "change-new" }, arrow + c.after), " ",
+                el("span", { class: "change-old" }, "(was " + c.before + ")"));
+    } else if (item.detail) li.append(...withNumbers(item.detail));
     if (item.note) li.append(el("div", { class: "note change-note" }, "Developer's note: " + item.note));
     return li;
   }
