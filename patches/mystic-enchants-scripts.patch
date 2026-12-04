@@ -1,9 +1,9 @@
 diff --git a/src/server/coa/WcmeEnchantScripts.cpp b/src/server/coa/WcmeEnchantScripts.cpp
 new file mode 100644
-index 0000000..385ecf1
+index 0000000..46972ae
 --- /dev/null
 +++ b/src/server/coa/WcmeEnchantScripts.cpp
-@@ -0,0 +1,14809 @@
+@@ -0,0 +1,14820 @@
 +/*
 + * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license: https://github.com/azerothcore/azerothcore-wotlk/blob/master/LICENSE-AGPL3
 + */
@@ -14488,39 +14488,48 @@ index 0000000..385ecf1
 +    }
 +};
 +
-+// Gravebound Assault's mark (288984): the marking death knight's Gargoyle deals the mark's percentage more damage to
-+// the target.
++// Gravebound Assault's mark (288984): the marking death knight's Gargoyle, and Unholy Commander's Gargoyle's Wrath
++// (credited to the death knight), deal the mark's percentage more damage to the target.
 +class wcme_gravebound_gargoyle : public UnitScript
 +{
 +public:
 +    wcme_gravebound_gargoyle() : UnitScript("wcme_gravebound_gargoyle", true,
 +        { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_MELEE_DAMAGE }) { }
 +
-+    static uint32 Marked(Unit* target, Unit* attacker, uint32 damage)
++    static uint32 Marked(Unit* target, Unit* attacker, uint32 damage, SpellInfo const* spellInfo)
 +    {
-+        if (!target || !attacker || !damage || attacker->GetEntry() != WCME_GARGOYLE_ENTRY || !attacker->IsCreature())
++        if (!target || !attacker || !damage)
 +            return damage;
-+        Aura const* mark = target->GetAura(WCME_GRAVEBOUND_MARK, attacker->GetOwnerGUID());
++        ObjectGuid marker;
++        if (attacker->IsCreature() && attacker->GetEntry() == WCME_GARGOYLE_ENTRY)
++            marker = attacker->GetOwnerGUID();
++        else if (spellInfo && spellInfo->Id == WCME_GARGOYLES_WRATH)
++            marker = attacker->GetGUID();
++        else
++            return damage;
++        Aura const* mark = target->GetAura(WCME_GRAVEBOUND_MARK, marker);
 +        AuraEffect const* bonus = mark ? mark->GetEffect(EFFECT_0) : nullptr;
 +        if (!bonus || bonus->GetAmount() <= 0)
 +            return damage;
 +        return uint32(std::min<uint64>(UINT32_MAX, uint64(damage) * (100 + uint64(bonus->GetAmount())) / 100));
 +    }
 +
-+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* /*spellInfo*/) override
++    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
 +    {
 +        if (damage > 0)
-+            damage = int32(std::min<uint32>(INT32_MAX, Marked(target, attacker, uint32(damage))));
++            damage = int32(std::min<uint32>(INT32_MAX, Marked(target, attacker, uint32(damage), spellInfo)));
 +    }
 +
 +    void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
 +    {
-+        damage = Marked(target, attacker, damage);
++        damage = Marked(target, attacker, damage, nullptr);
 +    }
 +};
 +
 +// Accelerated Decay (custom card 9990008, spell 9990073): a Scourge Strike hit makes each of the holder's damage over
-+// time effects on the target tick twice at once and takes two tick intervals off its duration. Once every 10 sec.
++// time effects on the target tick twice at once (only ticks still due) and takes two tick intervals off its duration.
++// Ground effects (owned by their area, shared by every target in it) and permanent effects are left alone. Once every
++// 10 sec.
 +class spell_wcme_accelerated_decay : public AuraScript
 +{
 +    PrepareAuraScript(spell_wcme_accelerated_decay);
@@ -14536,7 +14545,9 @@ index 0000000..385ecf1
 +        for (AuraType type :
 +            { SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_LEECH, SPELL_AURA_PERIODIC_DAMAGE_PERCENT })
 +            for (AuraEffect* effect : target->GetAuraEffectsByType(type))
-+                if (effect->GetCasterGUID() == owner->GetGUID() && effect->GetAmplitude() > 0)
++                if (effect->GetCasterGUID() == owner->GetGUID() && effect->GetAmplitude() > 0 &&
++                    effect->GetBase()->GetOwner() == target && !effect->GetBase()->IsPermanent() &&
++                    effect->GetBase()->GetDuration() > 0)
 +                    dots.push_back(effect);
 +        if (dots.empty())
 +            return;
@@ -14546,7 +14557,7 @@ index 0000000..385ecf1
 +            for (AuraEffect* effect : dots)
 +            {
 +                Aura* aura = effect->GetBase();
-+                if (!target->IsAlive() || aura->IsRemoved())
++                if (!target->IsAlive() || aura->IsRemoved() || aura->GetDuration() <= tick * effect->GetAmplitude())
 +                    continue;
 +                if (AuraApplication* application = aura->GetApplicationOfTarget(target->GetGUID()))
 +                    effect->PeriodicTick(application, owner);
