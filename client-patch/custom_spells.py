@@ -109,6 +109,12 @@ STACKS_PER_CASTER = 0x80           # AttributesEx3 (column 7): each attacker kee
 PROC_TRIGGER_SPELL = 42            # aura type: cast the spell in the trigger column (116) on a proc
 AUTO_ATTACKS = 0x4                 # proc flags: melee auto attacks only (procs per minute then really ignores weapon speed)
 LASTS_30_SEC, COMBAT_RANGE, ENEMY = 9, 2, 6  # duration index, range index, effect target
+# Feeding Frenzy (Mystic Enchant card, client-patch/custom_cards.py; spell_wcme_feeding_frenzy in
+# mystic-enchants-scripts.patch counts your DoTs every second and sets the pet buff's stacks)
+FEEDING_FRENZY_CARD = 9990071      # the card: a hidden 1 sec pulse the server script runs on
+FEEDING_FRENZY = 9990072           # on your pet: stacks = your DoTs on enemies within 30 yards, 5% damage and attack speed each
+PERIODIC_DUMMY, MOD_MELEE_HASTE = 226, 138  # aura types
+ONE_SECOND = 1000                  # effect amplitude in ms (column 98)
 MECHANIC_IMMUNITY, MECHANIC_DURATION_MOD = 77, 232  # aura types; misc = the mechanic
 MECHANIC_FEAR, MECHANIC_ROOT, MECHANIC_SNARE, MECHANIC_STUN = 5, 7, 11, 12
 ICON_DEADLY_MOMENTUM, ICON_BULL_RUSH, ICON_IRON_JUGGERNAUT, ICON_OX_CHARGE = 5808, 5722, 5480, 5337
@@ -534,6 +540,17 @@ SPELLS[FESTERING] = ('Festering',
                      'Diseases and bleeds from the caster deal $s1% more damage to you per stack.',
                      264, 10, [(DUMMY, 10, 0)],  # Crypt Fever's icon; the server reads the stacks
                      {4: 0x80000000 | DEBUFF, 7: STACKS_PER_CASTER, 40: LASTS_30_SEC, 46: COMBAT_RANGE, 86: ENEMY})
+SPELLS[FEEDING_FRENZY_CARD] = ('Feeding Frenzy',
+                               'Your pet feeds on the rot you spread: it deals 5% more damage and attacks 5% faster for '
+                               'each of your damage over time effects on each enemy within 30 yards, up to 100%.',
+                               '', 221, 0, [(PERIODIC_DUMMY, 0, 0)],  # Raise Dead's icon
+                               {4: PASSIVE, 98: ONE_SECOND})
+SPELLS[FEEDING_FRENZY] = ('Feeding Frenzy',
+                          '5% more damage and attack speed for each of the owner\'s damage over time effects on nearby '
+                          'enemies.',
+                          'Damage and attack speed increased by $s1%. One stack for each of your owner\'s damage over '
+                          'time effects on enemies within 30 yards.',
+                          108, 20, [(MOD_DAMAGE_PERCENT_DONE, 5, ALL_SCHOOLS), (MOD_MELEE_HASTE, 5, 0)])  # Ghoul Frenzy's icon
 SPELLS[APOSTATE_HOLY_FIRE_HIT] = ('Flames of the Apostate', 'Holy Fire has 6% more chance to hit.', '', 4828, 0,
                                   [(ADD_FLAT_MODIFIER, 6, SPELLMOD_RESIST_MISS_CHANCE)],
                                   {4: HIDDEN, 122: 0x100000, 208: 6})  # Holy Fire's class mask (Priest)
@@ -559,6 +576,7 @@ NOTES = ["-- Abyssal Hunger (9990020) keeps its spell row (the client patch has 
 # spell_script_names rows: id -> script (in the server patch named next to the spell)
 SCRIPTS = {
     BARRIER_SHIELD: 'spell_wcme_manaforged_barrier',  # patches/60-manaforged-barrier.ps1
+    FEEDING_FRENZY_CARD: 'spell_wcme_feeding_frenzy',  # mystic-enchants-scripts.patch
     20578: 'spell_wcme_cannibalize',  # Cannibalize's channel: Grave Feast charges and Gorged (patches/72-racial-grave-defiance.ps1)
 }
 

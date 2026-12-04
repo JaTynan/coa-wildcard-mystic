@@ -1,9 +1,9 @@
 diff --git a/src/server/coa/WcmeEnchantScripts.cpp b/src/server/coa/WcmeEnchantScripts.cpp
 new file mode 100644
-index 0000000..61673ef
+index 0000000..11729aa
 --- /dev/null
 +++ b/src/server/coa/WcmeEnchantScripts.cpp
-@@ -0,0 +1,14605 @@
+@@ -0,0 +1,14678 @@
 +/*
 + * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license: https://github.com/azerothcore/azerothcore-wotlk/blob/master/LICENSE-AGPL3
 + */
@@ -14367,6 +14367,78 @@ index 0000000..61673ef
 +    }
 +};
 +
++// Feeding Frenzy (custom card 9990007, spell 9990071): every second, the owner's pet gets one stack of 9990072
++// (5% damage and attack speed) for each of the owner's damage over time auras on each enemy within 30 yards, up to 20.
++// No pet, out of combat or no DoTs: the buff goes.
++namespace
++{
++constexpr uint32 WCME_FEEDING_FRENZY = 9990072;
++constexpr uint32 WCME_FEEDING_FRENZY_MAX_STACKS = 20;
++constexpr float WCME_FEEDING_FRENZY_RADIUS = 30.0f;
++}
++
++class spell_wcme_feeding_frenzy : public AuraScript
++{
++    PrepareAuraScript(spell_wcme_feeding_frenzy);
++
++    static uint32 DotsOn(Unit* enemy, ObjectGuid owner)
++    {
++        std::vector<Aura const*> dots;
++        for (AuraType type :
++            { SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_LEECH, SPELL_AURA_PERIODIC_DAMAGE_PERCENT })
++            for (AuraEffect const* effect : enemy->GetAuraEffectsByType(type))
++                if (effect->GetCasterGUID() == owner &&
++                    std::find(dots.begin(), dots.end(), effect->GetBase()) == dots.end())
++                    dots.push_back(effect->GetBase());
++        return uint32(dots.size());
++    }
++
++    uint32 CountDots(Unit* owner) const
++    {
++        uint32 count = 0;
++        for (Unit* enemy : WcmeEnemiesNear(owner, owner, WCME_FEEDING_FRENZY_RADIUS, 40))
++        {
++            count += DotsOn(enemy, owner->GetGUID());
++            if (count >= WCME_FEEDING_FRENZY_MAX_STACKS)
++                return WCME_FEEDING_FRENZY_MAX_STACKS;
++        }
++        return count;
++    }
++
++    void Feed(AuraEffect const* /*aurEff*/)
++    {
++        Unit* owner = GetTarget();
++        Unit* pet = owner->GetGuardianPet();
++        if (!pet)
++            return;
++        uint32 const stacks = pet->IsAlive() && owner->IsInCombat() ? CountDots(owner) : 0;
++        Aura* frenzy = pet->GetAura(WCME_FEEDING_FRENZY);
++        if (!stacks)
++        {
++            if (frenzy)
++                frenzy->Remove();
++            return;
++        }
++        if (!frenzy)
++            frenzy = pet->AddAura(WCME_FEEDING_FRENZY, pet);
++        if (frenzy && frenzy->GetStackAmount() != stacks)
++            frenzy->SetStackAmount(uint8(stacks));
++    }
++
++    void Starve(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
++    {
++        if (Unit* pet = GetTarget()->GetGuardianPet())
++            pet->RemoveAurasDueToSpell(WCME_FEEDING_FRENZY);
++    }
++
++    void Register() override
++    {
++        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_feeding_frenzy::Feed, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
++        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_feeding_frenzy::Starve, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY,
++            AURA_EFFECT_HANDLE_REAL);
++    }
++};
++
 +void AddSC_WcmeEnchantScripts()
 +{
 +    new wcme_epic_batch67_spells();
@@ -14417,6 +14489,7 @@ index 0000000..61673ef
 +    new wcme_blooming_mods();
 +    new wcme_kit_target_mods();
 +    new wcme_festering_rot();
++    RegisterSpellScript(spell_wcme_feeding_frenzy);
 +    new wcme_mana_fiend_regen();
 +    new wcme_kit5_hooks();
 +    new wcme_kit6_hooks();
