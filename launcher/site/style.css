@@ -2,25 +2,25 @@
    and join.jtlab.cc (sign-up, which serves this same file). The header and footer on wildcard.jtlab.cc come from
    site.js. Page files only add rules for things that exist on that page alone. */
 :root {
-  /* Night-sky base with a gold primary and an arcane violet second accent (palette proposed 4 Dec, for James to
-     confirm). Every page takes its colours from these names. */
-  --bg: #0a0d16; --panel: #111727; --panel-2: #182035; --line: #232c44; --line-strong: #36405e; --field: #151c2e;
-  --text: #e9edf7; --muted: #96a2bf; --gold: #f0b93a; --gold-soft: rgba(240, 185, 58, .14);
-  --gold-line: rgba(240, 185, 58, .38); --on-gold: #120d02; --arcane: #8b6cff; --arcane-text: #b6a4ff;
-  --hero-tint: #221a3f; --good: #6fdc8c; --bad: #ff7a6b; --wait: #96a2bf; --radius: 14px;
+  /* Night-sky base, purple as the main colour (James, 4 Dec: "I prefer purple as a main colour") and gold as the
+     second accent. Every page takes its colours from these names. */
+  --bg: #0a0b16; --panel: #13142a; --panel-2: #1b1c38; --line: #262849; --line-strong: #3a3c66; --field: #171832;
+  --text: #ecebf7; --muted: #9c9cc0; --accent: #a77bff; --accent-soft: rgba(167, 123, 255, .16);
+  --accent-line: rgba(167, 123, 255, .45); --on-accent: #ffffff; --gold: #f0b93a;
+  --hero-tint: #2a1a4f; --good: #6fdc8c; --bad: #ff7a6b; --wait: #9c9cc0; --radius: 14px;
   --shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 10px 30px rgba(0, 0, 0, .35);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 [id] { scroll-margin-top: calc(var(--header-h, 61px) + 23px); }  /* anchors land below the sticky header (site.js sets --header-h) */
 body { margin: 0; color: var(--text); background: var(--bg);
-       background-image: radial-gradient(1100px 560px at 12% -8%, rgba(139, 108, 255, .16), transparent 62%),
+       background-image: radial-gradient(1100px 560px at 12% -8%, rgba(139, 92, 255, .22), transparent 62%),
                          radial-gradient(900px 480px at 100% -4%, rgba(240, 185, 58, .07), transparent 60%);
        background-attachment: fixed; font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
        -webkit-font-smoothing: antialiased; }
 main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 72px; }
-a { color: var(--gold); text-underline-offset: 2px; }
-:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
 /* Site header (built by site.js) */
 .site-header { position: sticky; top: 0; z-index: 10; background: rgba(10, 13, 22, .86);
@@ -30,15 +30,15 @@ a { color: var(--gold); text-underline-offset: 2px; }
                       align-items: center; gap: 22px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 800;
          letter-spacing: .5px; font-size: 18px; white-space: nowrap; }
-.brand .mark { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--on-gold);
-               background: linear-gradient(135deg, #f7d77a, #c98f1c); font-size: 16px; font-weight: 900; }
+.brand .mark { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--on-accent);
+               background: linear-gradient(135deg, #c4a3ff, #7a4fe0); font-size: 16px; font-weight: 900; }
 /* The links wrap onto a second line when they do not fit (29 Nov: with ten pages the last ones had scrolled out of
    sight behind the status pill, with no sign that they were there). */
 .site-nav { display: flex; flex-wrap: wrap; gap: 2px 4px; flex: 1 1 auto; min-width: 0; }
 .site-nav a { color: var(--muted); text-decoration: none; font-size: 15px; padding: 6px 12px; border-radius: 8px;
               white-space: nowrap; }
 .site-nav a:hover { color: var(--text); background: var(--panel-2); }
-.site-nav a[aria-current="page"] { color: var(--gold); background: var(--gold-soft); }
+.site-nav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
 .pill { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); white-space: nowrap;
         background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
         text-decoration: none; }
@@ -60,7 +60,7 @@ a { color: var(--gold); text-underline-offset: 2px; }
 
 /* Page heading */
 .page-head { margin: 0 0 24px; }
-.eyebrow { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: var(--arcane-text); margin: 0 0 6px; }
+.eyebrow { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: var(--gold); margin: 0 0 6px; }
 
 /* Headings and text */
 h1 { color: var(--text); font-size: 40px; font-weight: 800; line-height: 1.12; margin: 0 0 8px; letter-spacing: -.5px;
@@ -84,8 +84,8 @@ ol:last-child, ul:last-child { margin-bottom: 0; }
 /* Filter tabs (Mystic Enchants, Abilities and talents, Racials, Tameable pets) */
 .tabs button { font: inherit; font-size: 15px; color: var(--text); background: var(--field); border: 1px solid var(--line-strong);
                border-radius: 999px; padding: 5px 14px; cursor: pointer; }
-.tabs button:hover { border-color: var(--gold-line); }
-.tabs button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); font-weight: 700; }
+.tabs button:hover { border-color: var(--accent-line); }
+.tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
 .tabs button span { opacity: .7; font-weight: 400; margin-left: 4px; }
 .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
 .card-head h2 { margin: 0; }
@@ -99,12 +99,12 @@ ol:last-child, ul:last-child { margin-bottom: 0; }
 @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
 
 /* Buttons */
-.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--gold); color: var(--on-gold);
-          font: inherit; font-weight: 700; padding: 11px 22px; border-radius: 10px; border: 2px solid var(--gold);
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--accent); color: var(--on-accent);
+          font: inherit; font-weight: 700; padding: 11px 22px; border-radius: 10px; border: 2px solid var(--accent);
           text-decoration: none; cursor: pointer; transition: filter .15s, transform .15s; }
 .button:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .button:disabled { opacity: .6; cursor: default; transform: none; }
-.button.quiet { background: transparent; color: var(--gold); }
+.button.quiet { background: transparent; color: var(--accent); }
 .button.big { font-size: 17px; padding: 13px 26px; }
 .button + p { margin-top: 14px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -114,7 +114,7 @@ label { display: block; font-weight: 600; margin: 0 0 4px; }
 .hint { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
 input { width: 100%; font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--line-strong);
         border-radius: 8px; padding: 9px 11px; margin: 0 0 16px; }
-input:focus { outline: 2px solid var(--gold); border-color: transparent; }
+input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 
 /* Status colours */
 .good, .up { color: var(--good); }
@@ -136,17 +136,17 @@ input:focus { outline: 2px solid var(--gold); border-color: transparent; }
 .ranked li:first-child { border-top: 0; }
 .ranked li::before { content: counter(rank); color: var(--muted); font-size: 13px; min-width: 18px; text-align: right;
                      font-variant-numeric: tabular-nums; }
-.ranked li:nth-child(1)::before { color: var(--gold); font-weight: 800; }
+.ranked li:nth-child(1)::before { color: var(--accent); font-weight: 800; }
 .ranked .name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ranked .value { color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ranked .value { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Small chips */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { background: var(--field); border-radius: 999px; padding: 2px 10px; font-size: 14px; white-space: nowrap; }
-.chip b { color: var(--gold); }
+.chip b { color: var(--accent); }
 
 /* The weekly event (home and server pages, built by site.js) */
-.event-name { font-size: 22px; font-weight: 800; color: var(--gold); margin: 0 0 2px; line-height: 1.25; }
+.event-name { font-size: 22px; font-weight: 800; color: var(--accent); margin: 0 0 2px; line-height: 1.25; }
 .countdown { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0 0 14px; }
 .countdown strong { font-size: 20px; font-variant-numeric: tabular-nums; }
 .countdown span { color: var(--muted); font-size: 14px; }
@@ -156,22 +156,22 @@ input:focus { outline: 2px solid var(--gold); border-color: transparent; }
 .timeline { display: flex; gap: 4px; margin: 4px 0 18px; }
 .week { flex: 1 1 0; min-width: 0; }
 .week .bar { position: relative; height: 8px; border-radius: 4px; background: var(--line); }
-.week .fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--gold); opacity: .4; }
-.week.now .bar { background: var(--gold-soft); }
+.week .fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--accent); opacity: .4; }
+.week.now .bar { background: var(--accent-soft); }
 .week .pin { position: absolute; top: -5px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px;
-             background: var(--gold); box-shadow: 0 0 0 3px var(--panel); }
+             background: var(--accent); box-shadow: 0 0 0 3px var(--panel); }
 .week b { display: block; margin-top: 8px; font-size: 14px; line-height: 1.3; }
-.week.now b { color: var(--gold); }
+.week.now b { color: var(--accent); }
 .week small { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
 @media (max-width: 520px) { .timeline { flex-wrap: wrap; row-gap: 14px; } .week { flex: 1 1 calc(50% - 4px); } }
 
 details { margin-top: 16px; }
-summary { cursor: pointer; color: var(--gold); font-weight: 600; }
+summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 
 /* The older top navigation, still used by the sign-up page */
 nav.top { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0 0 28px; font-size: 15px; }
 nav.top a { color: var(--muted); text-decoration: none; }
-nav.top a:hover, nav.top a[aria-current] { color: var(--gold); }
+nav.top a:hover, nav.top a[aria-current] { color: var(--accent); }
 
 @media (max-width: 720px) {
   main { padding: 24px 16px 56px; }
@@ -213,26 +213,26 @@ nav.top a:hover, nav.top a[aria-current] { color: var(--gold); }
 .tip-limit { margin-top: 8px; color: var(--muted); }
 
 /* The build bar on the browse pages, and the Add buttons */
-.build-bar { position: sticky; top: calc(var(--header-h, 0px) + 8px); z-index: 30; background: var(--panel); border: 1px solid var(--gold);
+.build-bar { position: sticky; top: calc(var(--header-h, 0px) + 8px); z-index: 30; background: var(--panel); border: 1px solid var(--accent);
              border-radius: 12px; padding: 10px 14px; margin: 0 0 16px; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
 .build-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 4px; }
-.build-link { color: var(--gold); font-weight: 700; white-space: nowrap; }
+.build-link { color: var(--accent); font-weight: 700; white-space: nowrap; }
 .build-items { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
 .build-item { color: var(--muted); }
 .build-item b { color: var(--text); font-weight: 600; }
 .build-item.main { font-size: 16px; }
-.build-item.main b { color: var(--gold); }
+.build-item.main b { color: var(--accent); }
 .build-item.done b { color: var(--good); }
 .build-item.over b { color: var(--bad); }
 .build-label { white-space: nowrap; }
 .build-message { color: var(--bad); font-size: 14px; font-weight: 600; }
 .build-message:not(.shown) { display: none; }
-button.pick { font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; color: var(--on-gold); background: var(--gold);
-              border: 1px solid var(--gold); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
+button.pick { font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; color: var(--on-accent); background: var(--accent);
+              border: 1px solid var(--accent); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
 button.pick:hover { filter: brightness(1.08); }
 button.pick.chosen { background: transparent; color: var(--good); border-color: var(--good); }
 button.pick.chosen:hover::after { content: " (remove)"; font-weight: 400; color: var(--muted); }
-button.pick.quiet { background: transparent; color: var(--gold); }
+button.pick.quiet { background: transparent; color: var(--accent); }
 @media (max-width: 720px) {
   /* On a phone the bar shows only what this page is about; the rest is on My build. */
   .build-bar { padding: 8px 12px; top: calc(var(--header-h, 0px) + 4px); }
