@@ -115,6 +115,11 @@ PERIODIC_DUMMY, MOD_MELEE_HASTE = 226, 138  # aura types
 ONE_SECOND = 1000                  # effect amplitude in ms (column 98)
 LASTS_3_SEC = 27                   # duration index: the script renews the pet buff every second, so it ends soon after
                                    # the card or the pet's owner stops feeding it (it is saved with the pet)
+# Accelerated Decay (Mystic Enchant card, client-patch/custom_cards.py; spell_wcme_accelerated_decay in
+# mystic-enchants-scripts.patch, its Scourge Strike proc in sql/enchants/238-dk-enchant-code.sql)
+ACCELERATED_DECAY = 9990073        # the card: Scourge Strike makes your DoTs on the target tick twice at once
+ACCELERATED_DECAY_COOLDOWN = 9990074  # hidden: 10 sec between uses
+LASTS_10_SEC = 1                   # duration index
 MECHANIC_IMMUNITY, MECHANIC_DURATION_MOD = 77, 232  # aura types; misc = the mechanic
 MECHANIC_FEAR, MECHANIC_ROOT, MECHANIC_SNARE, MECHANIC_STUN = 5, 7, 11, 12
 ICON_DEADLY_MOMENTUM, ICON_BULL_RUSH, ICON_IRON_JUGGERNAUT, ICON_OX_CHARGE = 5808, 5722, 5480, 5337
@@ -554,6 +559,13 @@ SPELLS[FEEDING_FRENZY] = ('Feeding Frenzy',
                           'time effects on enemies within 30 yards.',
                           108, 20, [(MOD_DAMAGE_PERCENT_DONE, 5, ALL_SCHOOLS), (MOD_MELEE_HASTE, 5, 0)],  # Ghoul Frenzy's icon
                           {9: HIDE_DURATION, 40: LASTS_3_SEC})
+SPELLS[ACCELERATED_DECAY] = ('Accelerated Decay',
+                             'Scourge Strike makes each of your damage over time effects on the target deal two ticks '
+                             'at once, taking that time off its duration. Once every 10 sec.',
+                             '', 3141, 0, [(DUMMY, 0, 0)],  # Blood Plague's icon
+                             {4: PASSIVE})
+SPELLS[ACCELERATED_DECAY_COOLDOWN] = ('Accelerated Decay', 'Accelerated Decay can\'t be used again yet.', '', 3141, 0,
+                                      [(DUMMY, 0, 0)], {4: HIDDEN, 40: LASTS_10_SEC})
 SPELLS[APOSTATE_HOLY_FIRE_HIT] = ('Flames of the Apostate', 'Holy Fire has 6% more chance to hit.', '', 4828, 0,
                                   [(ADD_FLAT_MODIFIER, 6, SPELLMOD_RESIST_MISS_CHANCE)],
                                   {4: HIDDEN, 122: 0x100000, 208: 6})  # Holy Fire's class mask (Priest)
@@ -580,6 +592,7 @@ NOTES = ["-- Abyssal Hunger (9990020) keeps its spell row (the client patch has 
 SCRIPTS = {
     BARRIER_SHIELD: 'spell_wcme_manaforged_barrier',  # patches/60-manaforged-barrier.ps1
     FEEDING_FRENZY_CARD: 'spell_wcme_feeding_frenzy',  # mystic-enchants-scripts.patch
+    ACCELERATED_DECAY: 'spell_wcme_accelerated_decay',  # mystic-enchants-scripts.patch
     20578: 'spell_wcme_cannibalize',  # Cannibalize's channel: Grave Feast charges and Gorged (patches/72-racial-grave-defiance.ps1)
 }
 
