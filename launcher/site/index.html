@@ -15,7 +15,7 @@
   .hero .lede { margin-bottom: 22px; }
   .hero .fine { margin-top: 12px; }
   .status-card { display: flex; flex-direction: column; gap: 16px;
-                 background: linear-gradient(160deg, #262119 0%, var(--panel) 55%); }
+                 background: linear-gradient(160deg, var(--hero-tint) 0%, var(--panel) 60%); }
   .status-card .more { margin-top: auto; }
   .big-state { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 800; margin: 0; }
   .big-state .dot { width: 12px; height: 12px; }
@@ -28,7 +28,7 @@
   .steps li { margin: 0; counter-increment: step; position: relative; padding-left: 52px; }
   .steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 36px; height: 36px;
                       border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--gold);
-                      background: var(--gold-soft); border: 1px solid rgba(230, 180, 60, .35); }
+                      background: var(--gold-soft); border: 1px solid var(--gold-line); }
   .steps b { display: block; margin-bottom: 2px; }
   .steps p { color: var(--muted); font-size: 15px; margin: 0; }
   .news { list-style: none; padding: 0; margin: 0; }
