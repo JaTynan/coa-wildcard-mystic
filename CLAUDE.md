@@ -22,5 +22,7 @@ stopped: `gh api 'repos/JaTynan/coa-wildcard-mystic/issues?labels=handoff'`). In
   `work-verifier` run at the end. Keep pull requests small; never hand an agent the whole ledger or patch 55.
 - Write to James in plain English, one question per reply, bad news first.
 - Public repository: no secrets, no client data (.mpq, .dbc, .blp), no verbatim tooltip text.
+- Website changes (`launcher/site/`, the sign-up page) follow `docs/website-guidelines.md`: colour roles, layout,
+  accessibility, caching and the changelog format.
 
 Skills for each layer are in `.claude/skills/`; start with `wildcard-architecture-contract` when new.

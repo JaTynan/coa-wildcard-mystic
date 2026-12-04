@@ -1,0 +1,74 @@
+# Website guidelines (wildcard.jtlab.cc and join.jtlab.cc)
+
+Read this before changing anything under `launcher/site/` or the page in `signup/WildcardSignup.py`. These rules are
+James's decisions from the 4 Dec 2026 redesign (PRs 417 to 421) plus what went wrong that day. Change them only
+when James agrees, and update this file in the same pull request.
+
+## Theme: Dusk, one job per colour
+
+Every colour comes from the names in `:root` in `style.css`. Don't put hex values in pages.
+
+| Name | Job | Use it for | Don't use it for |
+| --- | --- | --- | --- |
+| `--text`, `--bright` | Reading | Body text, headings, change subjects | |
+| `--muted` | Secondary text | Notes, captions, inactive links | Anything a player must read to act |
+| `--accent` (lavender) | Things you click | Links, buttons, the current page, `summary`, focus on inputs | Headings, numbers, labels, plain text |
+| `--gold` | Small headings and labels | Eyebrows, day headings, names, step numbers, the top rank | Long text |
+| `--blue` | Numbers and values | Stats, settings values, counts, numbers in change notes | Links (they would look clickable) |
+| `--sunset` | New | "New" headings and tags | Errors |
+| `--good`, `--bad` | Good and bad | Online and offline, confirmed, known issues | Decoration |
+
+- Text should be neutral off-white. Lavender text everywhere was too much (James, 4 Dec), so colour marks a role and
+  never fills a whole paragraph.
+- Use at most three colours in one card. If a fourth seems needed, one of the roles above is being misused.
+- Contrast is at least 4.5:1 for text on `--panel` and `--bg` (aim for 6:1), and 3:1 for borders and icons that carry
+  meaning. Check a new colour with any contrast checker before adding it to `:root`.
+- Keep the dark-only declarations: `color-scheme: dark` in `:root`, and `<meta name="color-scheme" content="dark">` plus
+  `<meta name="darkreader-lock">` in every page's `<head>`. Without them, Brave's Night mode and Chromium's auto dark
+  repaint the site on some loads.
+
+## Layout
+
+- Content width is one number, 1,120 px, for `main`, the header and the footer.
+- Spacing uses `--space-1` to `--space-7` (4, 8, 12, 16, 24, 32, 48 px), and corners use `--radius` and
+  `--radius-sm`. No one-off pixel values.
+- A page's own `<style>` holds only rules for things that exist on that page alone. Anything two pages share goes in
+  `style.css`.
+- Phones: check the page at 375 px wide. Nothing should scroll sideways, and grids drop to one column (reuse the existing
+  `@media` breakpoints, mostly 900, 860, 720, 620 and 520 px).
+
+## Behaviour and accessibility
+
+- The header is built by `Wildcard.header()` from an inline script right after `<body>`. Every new page needs that
+  line, and `site.js` belongs in `<head>`. Building it later makes the page jump on every load.
+- Nothing may move after the page first draws. Give anything filled in later (status pill, counts, tables) its space
+  up front, with a minimum width or height or a "Loading..." line of the same size.
+- Tap targets are at least 44 px high for buttons and 36 px for links in lists. Keep `:focus-visible` rings (gold
+  outline). Never remove an outline without replacing it.
+- Animation: small transitions only, and nothing that runs on its own. Everything respects `prefers-reduced-motion`
+  (the rule in `style.css` covers transitions; check any new animation against it).
+- Text goes in with `textContent` or `el()`, never `innerHTML` with data. Tooltips and changelog text come from
+  generated files.
+- Every page works without the generated JSON: show "not available right now", never a blank card.
+
+## Caching and publishing
+
+- Publish (`launcher/Publish-WildcardSite.ps1`) stamps `site.js` and `style.css` with `?v=<hash>`. Pages link them as
+  plain `site.js` and `style.css`, and Publish adds the rest. Don't add version numbers by hand.
+- Pages and JSON go out with `Cache-Control: no-cache` (Publish writes it into `web.config`). `/client/`, `site.js` and
+  `style.css` keep their own caching. If a new kind of file needs different caching, change it there, not in the page.
+- After a site change, check it the next morning in a fresh browser: `curl -I https://wildcard.jtlab.cc/<page>`
+  shows `Cache-Control: no-cache`, and nothing jumps on load.
+
+## Changelog (What's new and the Changes page)
+
+- Each PR body can carry one or more `Changelog:` lines. The templates are above the changelog code in
+  `Publish-WildcardSite.ps1`, and the types are `new`, `balance`, `fix`, `server`, `site`, `known` and `internal`
+  (`internal` is only counted). `Changelog: skip` leaves the PR out. Without a typed line,
+  the type and subject come from the PR title, so write titles players can read.
+- Write for players: name the ability or system first, then what it does now, in plain words. No PR numbers, file
+  names or code.
+- A balance change gives the before and after (`<before> -> <after>`), so the page can show the new value highlighted
+  with an arrow and the old one muted. Numbers in any entry are drawn in `--blue`.
+- Section colours: New `--sunset`, Balance changes `--gold`, Bug fixes `--blue`, Known issues `--bad`, Server and
+  Website `--muted`.
