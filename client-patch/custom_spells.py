@@ -101,6 +101,12 @@ JUGGERNAUT = 9990065               # full: 40% shorter (its guard below: damage 
 UNSTOPPABLE_GUARD = 9990066        # hidden: 5% less damage taken, immune to slows
 JUGGERNAUT_GUARD = 9990067         # hidden: 10% less damage taken, immune to slows and roots
 IMPACT = 9990068                   # full: the next damaging attack or spell deals 30% more (the server adds the knockback and its cost)
+# Virulent Harvest (Mystic Enchant card, client-patch/custom_cards.py): wcme_virulent_harvest in mystic-enchants-scripts.patch
+# gives a stack of Virulence for each tick of your damage over time effects and makes them stronger per stack
+VIRULENT_HARVEST = 9990069            # the card: a passive marker the server script looks for
+VIRULENCE = 9990070                # buff on you: stacks = 0.5% more damage over time damage each, up to 200 (+100%)
+VIRULENCE_MAX_STACKS = 200
+LASTS_5_SEC = 28                   # duration index: each tick renews it, so it ends 5 sec after your DoTs stop
 MECHANIC_IMMUNITY, MECHANIC_DURATION_MOD = 77, 232  # aura types; misc = the mechanic
 MECHANIC_FEAR, MECHANIC_ROOT, MECHANIC_SNARE, MECHANIC_STUN = 5, 7, 11, 12
 ICON_DEADLY_MOMENTUM, ICON_BULL_RUSH, ICON_IRON_JUGGERNAUT, ICON_OX_CHARGE = 5808, 5722, 5480, 5337
@@ -515,6 +521,18 @@ SPELLS = {
                     'Healing taken reduced by 30%.',
                     3836, 0, [(MOD_HEALING_PCT, -30, 0)], {4: PASSIVE}),  # hidden like a passive
 }
+SPELLS[VIRULENT_HARVEST] = ('Virulent Harvest',
+                         'Each tick of your damage over time effects gives you a stack of Virulence, up to 200. Each '
+                         'stack makes your damage over time effects deal 0.5% more damage (100% at 200 stacks). '
+                         'Virulence lasts 5 sec, and each tick renews it: spread your damage over time effects to '
+                         'build it faster.',
+                         '', 1766, 0, [(DUMMY, 0, 0)],  # Ebon Plaguebringer's icon
+                         {4: PASSIVE})
+SPELLS[VIRULENCE] = ('Virulence',
+                     'Damage over time effects deal 0.5% more damage per stack.',
+                     'Your damage over time effects deal 0.5% more damage per stack. Each tick of them adds a stack.',
+                     264, VIRULENCE_MAX_STACKS, [(DUMMY, 0, 0)],  # Crypt Fever's icon; the server reads the stacks
+                     {40: LASTS_5_SEC})
 SPELLS[APOSTATE_HOLY_FIRE_HIT] = ('Flames of the Apostate', 'Holy Fire has 6% more chance to hit.', '', 4828, 0,
                                   [(ADD_FLAT_MODIFIER, 6, SPELLMOD_RESIST_MISS_CHANCE)],
                                   {4: HIDDEN, 122: 0x100000, 208: 6})  # Holy Fire's class mask (Priest)
