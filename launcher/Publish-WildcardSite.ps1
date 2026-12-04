@@ -108,6 +108,33 @@ foreach ($page in Get-ChildItem $Site -Filter *.html) {
     $stamped = [regex]::Replace($html, '(href|src)="(site\.js|style\.css)(?:\?v=[0-9a-f]+)?"', $stampAsset)
     if ($stamped -ne $html) { [IO.File]::WriteAllText($page.FullName, $stamped, (New-Object System.Text.UTF8Encoding($false))) }
 }
+# The pages themselves went out with no Cache-Control at all, so a browser kept an old page for hours on a guess of
+# its own (4 Dec: after the Dusk redesign, the Changes page still showed the old page, old colours and old list
+# layout, while Home looked new). Every response now tells the browser to check for a newer copy first (no-cache: an
+# unchanged page still comes back as a quick "not modified"). The client folder, site.js and style.css keep their
+# current caching: the client files are large, and the pages ask for site.js and style.css by a versioned name.
+$webConfig = Join-Path $Site 'web.config'
+[xml] $iisConfig = if (Test-Path $webConfig) { Get-Content $webConfig -Raw } else { '<?xml version="1.0" encoding="UTF-8"?><configuration />' }
+$iisBefore = $iisConfig.OuterXml
+function Set-ClientCache([System.Xml.XmlElement] $Parent, [string] $Mode) {
+    $node = $Parent
+    foreach ($name in 'system.webServer', 'staticContent', 'clientCache') {
+        $child = $node.SelectSingleNode($name)
+        if (-not $child) { $child = $node.AppendChild($iisConfig.CreateElement($name)) }
+        $node = $child
+    }
+    $node.SetAttribute('cacheControlMode', $Mode)
+}
+Set-ClientCache $iisConfig.DocumentElement 'DisableCache'
+foreach ($path in 'client', 'site.js', 'style.css') {
+    $location = $iisConfig.DocumentElement.SelectSingleNode("location[@path='$path']")
+    if (-not $location) {
+        $location = $iisConfig.DocumentElement.AppendChild($iisConfig.CreateElement('location'))
+        $location.SetAttribute('path', $path)
+    }
+    Set-ClientCache $location 'NoControl'
+}
+if ($iisConfig.OuterXml -ne $iisBefore) { $iisConfig.Save($webConfig) }
 
 # ---------------------------------------------------------------- tooltips and icons (a failure keeps the last ones)
 $python = Join-Path $Server 'Runtime\python\python.exe'
