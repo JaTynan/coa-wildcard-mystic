@@ -170,17 +170,31 @@ const Wildcard = (() => {
     }
   }
 
-  // The changelog the publish step writes next to the pages: the last week of changes, by day.
+  // The changelog the publish step writes next to the pages: the last week of changes, by day, then by type
+  // (sections). An older changelog.json has plain text items only; they become one untitled section.
   let changesPromise = null;
+  const list = (x) => (Array.isArray(x) ? x : (x ? [x] : []));
   function changes() {
     if (!changesPromise) {
       changesPromise = fetch("changelog.json", { cache: "no-store" }).then((r) => r.json()).then((log) => {
-        const days = Array.isArray(log.days) ? log.days : (log.days ? [log.days] : []);
-        return days.map((day) => ({ label: day.label || day.date,
-          items: (Array.isArray(day.items) ? day.items : (day.items ? [day.items] : [])).map((i) => i.text) }));
+        return list(log.days).map((day) => {
+          const sections = day.sections ? list(day.sections).map((s) => ({ type: s.type, heading: s.heading,
+            items: list(s.items).map((i) => ({ subject: i.subject || i.text, detail: i.detail || "", note: i.note || "" })) }))
+            : [{ type: "", heading: "", items: list(day.items).map((i) => ({ subject: i.text, detail: "", note: "" })) }];
+          return { label: day.label || day.date, sections, hidden: day.behindTheScenes || 0,
+                   items: sections.flatMap((s) => s.items.map((i) => Object.assign({ type: s.type, heading: s.heading }, i))) };
+        });
       });
     }
     return changesPromise;
+  }
+
+  // One change as a list item: the subject (in bold when a detail follows), then what changed, then any developer note.
+  function changeItem(item) {
+    const li = el("li", {}, item.detail ? el("b", {}, item.subject) : item.subject);
+    if (item.detail) li.append(": " + item.detail);
+    if (item.note) li.append(el("div", { class: "note change-note" }, "Developer's note: " + item.note));
+    return li;
   }
 
   // Spell tooltips, as the game shows them: enchant-tooltips.json and pet-tooltips.json, with icons/<name>.png.
@@ -542,7 +556,7 @@ const Wildcard = (() => {
       chosen ? "✓ In build" : label);
   }
 
-  return { el, status, onStatus, refresh, players, bots, renderEvent, changes, tooltips, icon, tipCard, attachTip,
+  return { el, status, onStatus, refresh, players, bots, renderEvent, changes, changeItem, tooltips, icon, tipCard, attachTip,
            build: { blank: blankBuild, encode: encodeBuild, decode: decodeBuild, load: loadBuild, save: saveBuild,
                     rules: buildRules, counts: buildCounts, ops: buildOps, bar: buildBar, change: changeBuild,
                     onChange: (f) => buildListeners.push(f), button: pickButton, slots: SLOTS,

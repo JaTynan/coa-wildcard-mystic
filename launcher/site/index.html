@@ -185,9 +185,14 @@ Wildcard.changes().then((days) => {
     news.append(el("li", { class: "note" }, "Nothing new in the last week."));
     return;
   }
-  $("news-day").textContent = days[0].label;
-  const items = days[0].items;
-  for (const item of items.slice(0, 5)) news.append(el("li", {}, item));
+  const day = days.find((d) => d.items.length) || days[0];
+  $("news-day").textContent = day.label;
+  const items = day.items;
+  for (const item of items.slice(0, 5)) {
+    const li = Wildcard.changeItem(item);
+    if (item.heading) li.prepend(el("span", { class: "note" }, item.heading + " · "));
+    news.append(li);
+  }
   if (items.length > 5) news.append(el("li", { class: "note" }, `and ${items.length - 5} more`));
 }, () => { $("news").innerHTML = '<li class="note">The change list is not available right now.</li>'; });
 
