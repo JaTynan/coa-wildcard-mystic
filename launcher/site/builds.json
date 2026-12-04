@@ -711,6 +711,101 @@
     40933,
     41838
    ]
+  },
+  {
+   "name": "Cryomancer healer",
+   "role": "Healer",
+   "by": "James",
+   "core": [
+    40008,
+    40127,
+    42044,
+    40093,
+    40901,
+    40840,
+    40264,
+    42048,
+    40010,
+    40207,
+    42019,
+    40161,
+    40208,
+    40043,
+    36463,
+    36467,
+    36465
+   ],
+   "support": [],
+   "how": [
+    "Talents: Cryotherapist, Spirit Frost and Fingers of Light. Gear: Oracle's Vestments 5 set and Cenarion 3 set. Earthliving Weapon works in place of Flametongue.",
+    "Put Frozen Light on the tank.",
+    "Before the pull, cast Circle of Healing or Prayer of Healing to build Fingers of Light (a better chance of Fingers of Frost, if you know it).",
+    "Then spam Frostbolt. Every other Frostbolt gives a Spirit Frost charge, up to 5: Greater Heal becomes instant and Prayer of Healing casts in half the time.",
+    "Spend the charges on Prayer of Healing or Greater Heal as needed, and weave in Circle of Healing. The heals build Fingers of Light again, so repeat.",
+    "Never cast Penance: it eats the charges and heals for almost nothing."
+   ]
+  },
+  {
+   "name": "Bulwark tank (Defensive Stance)",
+   "role": "Tank",
+   "by": "James",
+   "core": [
+    42069,
+    40137,
+    40187,
+    42038,
+    40245,
+    40192,
+    40999,
+    40247,
+    40070,
+    40031,
+    40675,
+    40703,
+    40897,
+    40705,
+    41027,
+    40880
+   ],
+   "support": [],
+   "how": [
+    "Bulwark comes from the Bulwark Legendary enchant, so it needs no card. Other enchants: Crackling Thunder, Blunt Force Trauma, Precision, Shield Mastery, Taunting Shield Slam, Natural Disaster.",
+    "Shield Slam, Revenge, Bulwark and most talents here only work in Defensive Stance. Holy Shield, Redoubt and Crimson Champion need Righteous Fury, so they are in the other tank build.",
+    "Stats: Stamina, Strength, block value, dodge, parry. Reach 8% hit and get close to 26 expertise.",
+    "Dungeons: Consecration for area threat. Raids: swap it for Barkskin.",
+    "Pull with Charge, then Bulwark. Shield Slam, then Revenge, then Hammer of the Righteous; Bulwark again on cooldown or for big hits. Thunder Clap and Consecration on packs."
+   ]
+  },
+  {
+   "name": "Righteous Fury shield tank",
+   "role": "Tank",
+   "by": "James",
+   "core": [
+    40246,
+    40247,
+    40187,
+    40137,
+    40653,
+    40999,
+    40288,
+    40785,
+    40031,
+    40070,
+    40647,
+    40783,
+    40668,
+    40683,
+    40675,
+    40998
+   ],
+   "support": [],
+   "how": [
+    "Enchants: Crimson Champion; Baleful Hammer, Crackling Thunder; Precision, Redoubt; Natural Disaster.",
+    "Holy Shield, Shield of Righteousness, Redoubt, Ardent Defender and Touched by the Light only work in Righteous Fury, and Crimson Champion and Baleful Hammer need Holy Shield. Shield Slam and Revenge do not work here.",
+    "Stats: Stamina, Strength, block value, dodge, parry. Reach 8% hit and get close to 26 expertise.",
+    "Keep Holy Shield up: Hammer of the Righteous adds 4 charges with Baleful Hammer. Then Shield of Righteousness, Avenger's Shield to pull, Consecration and Thunder Clap on packs.",
+    "Divine Protection and Shield Wall are the cooldowns."
+   ]
   }
  ]
 }
