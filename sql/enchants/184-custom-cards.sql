@@ -9,7 +9,7 @@ INSERT INTO `wcme_mystic_enchant` (`id`, `spell`, `item`, `weight`, `quality`, `
 (9990003, 277850, 9990003, 100.0, 4, 0, 1, 512, 'Arcanesworn: patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
 (9990004, 275462, 9990004, 100.0, 4, 0, 1, 512, 'Arcane Divinity: patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
 (9990005, 277880, 9990005, 100.0, 5, 0, 1, 512, 'Arcane Crusade: patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
-(9990006, 9990069, 9990006, 100.0, 4, 0, 1, 512, 'Festering Rot: mystic-enchants-scripts.patch, sql/enchants/238-festering-rot.sql');
+(9990006, 9990069, 9990006, 100.0, 4, 0, 1, 512, 'Festering Rot: mystic-enchants-scripts.patch (wcme_festering_rot)');
 -- Each new card's scroll: a copy of a Wildcard scroll of the same quality, renamed. INSERT IGNORE leaves an
 -- item that already has the number alone (the card then rolls as that item: check the number is free).
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('item_template', 9990001), ('item_dbc', 9990001), ('item_template', 9990002), ('item_dbc', 9990002), ('item_template', 9990003), ('item_dbc', 9990003), ('item_template', 9990004), ('item_dbc', 9990004), ('item_template', 9990005), ('item_dbc', 9990005), ('item_template', 9990006), ('item_dbc', 9990006);

@@ -101,14 +101,12 @@ JUGGERNAUT = 9990065               # full: 40% shorter (its guard below: damage 
 UNSTOPPABLE_GUARD = 9990066        # hidden: 5% less damage taken, immune to slows
 JUGGERNAUT_GUARD = 9990067         # hidden: 10% less damage taken, immune to slows and roots
 IMPACT = 9990068                   # full: the next damaging attack or spell deals 30% more (the server adds the knockback and its cost)
-# Festering Rot (Mystic Enchant card, client-patch/custom_cards.py; the damage is spell_wcme_festering_rot's hook in
-# mystic-enchants-scripts.patch, the proc rate is in sql/enchants/238-festering-rot.sql)
-FESTERING_ROT = 9990069            # the card: auto attacks have a chance (per minute, so weapon speed doesn't matter) to add Festering
-FESTERING = 9990070                # debuff on the enemy, one per attacker: stacks = 10% more damage from that attacker's diseases and bleeds
-STACKS_PER_CASTER = 0x80           # AttributesEx3 (column 7): each attacker keeps their own Festering on the target
-PROC_TRIGGER_SPELL = 42            # aura type: cast the spell in the trigger column (116) on a proc
-AUTO_ATTACKS = 0x4                 # proc flags: melee auto attacks only (procs per minute then really ignores weapon speed)
-LASTS_30_SEC, COMBAT_RANGE, ENEMY = 9, 2, 6  # duration index, range index, effect target
+# Festering Rot (Mystic Enchant card, client-patch/custom_cards.py): wcme_festering_rot in mystic-enchants-scripts.patch
+# gives a stack of Festering for each tick of your damage over time effects and makes them stronger per stack
+FESTERING_ROT = 9990069            # the card: a passive marker the server script looks for
+FESTERING = 9990070                # buff on you: stacks = 0.5% more damage over time damage each, up to 200 (+100%)
+FESTERING_MAX_STACKS = 200
+LASTS_5_SEC = 28                   # duration index: each tick renews it, so it ends 5 sec after your DoTs stop
 MECHANIC_IMMUNITY, MECHANIC_DURATION_MOD = 77, 232  # aura types; misc = the mechanic
 MECHANIC_FEAR, MECHANIC_ROOT, MECHANIC_SNARE, MECHANIC_STUN = 5, 7, 11, 12
 ICON_DEADLY_MOMENTUM, ICON_BULL_RUSH, ICON_IRON_JUGGERNAUT, ICON_OX_CHARGE = 5808, 5722, 5480, 5337
@@ -524,16 +522,17 @@ SPELLS = {
                     3836, 0, [(MOD_HEALING_PCT, -30, 0)], {4: PASSIVE}),  # hidden like a passive
 }
 SPELLS[FESTERING_ROT] = ('Festering Rot',
-                         'Your melee auto attacks have a chance to make the target fester, about 10 times a minute whatever '
-                         'your weapon speed. Each stack of Festering makes your diseases and bleeds deal 10% more damage '
-                         'to that target, up to 10 stacks. Festering lasts 30 sec, and each new stack renews it.',
-                         '', 1766, 0, [(PROC_TRIGGER_SPELL, 0, 0)],  # Ebon Plaguebringer's icon
-                         {4: PASSIVE, 34: AUTO_ATTACKS, 35: 100, 116: FESTERING})
+                         'Each tick of your damage over time effects gives you a stack of Festering, up to 200. Each '
+                         'stack makes your damage over time effects deal 0.5% more damage (100% at 200 stacks). '
+                         'Festering lasts 5 sec, and each tick renews it: spread your damage over time effects to '
+                         'build it faster.',
+                         '', 1766, 0, [(DUMMY, 0, 0)],  # Ebon Plaguebringer's icon
+                         {4: PASSIVE})
 SPELLS[FESTERING] = ('Festering',
-                     'Diseases and bleeds from the attacker who applied it deal 10% more damage per stack.',
-                     'Diseases and bleeds from the caster deal $s1% more damage to you per stack.',
-                     264, 10, [(DUMMY, 10, 0)],  # Crypt Fever's icon; the server reads the stacks
-                     {4: 0x80000000 | DEBUFF, 7: STACKS_PER_CASTER, 40: LASTS_30_SEC, 46: COMBAT_RANGE, 86: ENEMY})
+                     'Damage over time effects deal 0.5% more damage per stack.',
+                     'Your damage over time effects deal 0.5% more damage per stack. Each tick of them adds a stack.',
+                     264, FESTERING_MAX_STACKS, [(DUMMY, 0, 0)],  # Crypt Fever's icon; the server reads the stacks
+                     {40: LASTS_5_SEC})
 SPELLS[APOSTATE_HOLY_FIRE_HIT] = ('Flames of the Apostate', 'Holy Fire has 6% more chance to hit.', '', 4828, 0,
                                   [(ADD_FLAT_MODIFIER, 6, SPELLMOD_RESIST_MISS_CHANCE)],
                                   {4: HIDDEN, 122: 0x100000, 208: 6})  # Holy Fire's class mask (Priest)
