@@ -2,6 +2,9 @@
 -- becomes a placeholder (spell_dbc), so the bonus is not doubled, and the twin is linked as in batches 1 and 3.
 -- Review 2026-11-18: Elemental Assassin (978229) no longer links twin 274673; file 046's scripts give its own Backstab
 -- buff (978642), and the twin's 274679 doubled the next Shock's bonus. Its placeholder stays.
+-- Fix wave 2 (4 Dec 2026): A Quick Death (283565) no longer links twin 965317 (Execute only, melee haste only); file 234
+-- gives its own melee and ranged haste stack from Execute or Kill Shot. Its placeholder below stays (the action table
+-- reads the dummy effect).
 INSERT INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_dbc', 118252),
 ('spell_dbc', 118030),
@@ -79,7 +82,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (118252, 56228, 2, 'WCME: Glyph of Immolate uses twin 56228 (standard), own copy of the effect removed'),
 (118030, 54821, 2, 'WCME: Glyph of Rake uses twin 54821 (scripted), own copy of the effect removed'),
 (81417, 281949, 2, 'WCME: Field Surgeon uses twin 281949 (scripted), own copy of the effect removed'),
-(283565, 965317, 2, 'WCME: A Quick Death uses twin 965317 (standard), own copy of the effect removed'),
 (954347, 283397, 2, 'WCME: Demonic Synergy uses twin 283397 (scripted), own copy of the effect removed'),
 (982838, 284950, 2, 'WCME: Ragefire Cleave uses twin 284950 (scripted), own copy of the effect removed'),
 (283559, 965303, 2, 'WCME: Sinister Flurry uses twin 965303 (standard), own copy of the effect removed'),

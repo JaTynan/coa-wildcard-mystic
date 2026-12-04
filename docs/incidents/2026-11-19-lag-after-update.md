@@ -1,6 +1,6 @@
 # Incident: lag and freezes since the 19 Nov update
 
-Status: OPEN. Last updated 29 Nov 2026, 1:30 pm. Owner: the lead session. Full review of the update:
+Status: OPEN. Last updated 4 Dec 2026. Owner: the lead session. Full review of the update:
 the report "CoA bots 2.9.4 to 3.0: what changed and the lag suspects" (James has it); commit list sent with it.
 
 ## The problem in numbers
@@ -29,8 +29,8 @@ Only while bots are online: mornings with nobody on run at 4 to 8 ms.
 | 28 Nov (E5) | CoA World systems off | freezes fall | no: 17%, average 54 ms |
 | 29 Nov | Performance monitor on | table of slow bot work | LOST: written at 1:12 pm, then emptied when the server restarted. Patch night now keeps a copy (#320). To be run again after the baseline result |
 | 29 Nov evening (brought forward a day: James ran patch night at 1:11 pm, all 31 settings confirmed applied) | Baseline: economy, souls, CoA World, CoA Live and bot chat off; stock 4,000; rebuilds and refreshes capped at 1 per tick (#314, #315) | cap: fewer 2 s+ freezes. Features off: average back towards 33 to 40 ms | **yes**: 2 s+ freezes on 1.3% of player-online minutes (was 17%), median per-minute worst 38 ms (was 1,405), average 20 ms (was 54) |
-| 30 Nov evening | Same settings; build82 installed that morning (the showcase talents and new cards C++) | like 29 Nov if build82 adds no cost | read out Tuesday 7 am |
-| 1 Dec evening (PR to merge) | Bot economy back on; everything else still off, cap at 1 | economy the cause: 2 s+ freezes above 5% | |
+| 30 Nov evening | Same settings; build82 installed that morning (the showcase talents and new cards C++) | like 29 Nov if build82 adds no cost | **yes**: average 36 ms, 2 s+ freezes 0.8% (124 minutes), same as 29 Nov's minutes with bots awake (see 4 Dec) |
+| 1 Dec evening (PR to merge) | Bot economy back on; everything else still off, cap at 1 | economy the cause: 2 s+ freezes above 5% | Economy went live 2 Dec, not 1 Dec. 1 Dec (build 83, economy still off): 3.9%, 41 ms. 2 Dec (economy on): 5.3%, 41 ms, 1 to 3 players. Not clearly above 5%; one night, within noise |
 
 ## First read of the baseline (29 Nov, 1:26 to 2:18 pm, one player, 53 minutes)
 
@@ -77,10 +77,65 @@ A short afternoon sample with one player. The evening session of 29 Nov is the r
 
 Ruled out as the cause of the freezes: CoA Live, the CoA World systems, the bot manager's timing.
 
-## Next step, already chosen
+## Next step (30 Nov; replaced by the 4 Dec one below)
 
 - Baseline clearly better: features come back in halves (economy first), cap stays at 1; a night with the cap at
   0 at the end shows what the cap alone did.
 - Freezes gone, average still high: bring the economy back first and watch the average.
 - No better: `CoaWorld.AiBudgetMs` at about 40, with `DpsTargetCache` and `TrainerDedup` in the same night, then
   review the parts not yet read: the CoA bot module, the core's own .95 to .114 changes, mod-dungeon-clear.
+
+## 4 Dec: did build 82 raise the average tick? (read of Timing.log to 4 Dec, 3 am)
+
+**Short answer: no. The 21 ms on 29 Nov was a measuring mistake.** From 2:50 pm to 7:56 pm on 29 Nov a player was
+online but the bots were not doing anything: the tick sat at 4 ms (the empty-server level) and the console log went
+almost silent, then filled with bot logins at 7:56 pm (a reading: the log has no times, it was lined up with
+Timing.log). Those five quiet hours pulled the evening's average down to 21 ms. Counting only minutes with bots
+awake, build 77 ran at the same speed as builds 82 and 83:
+
+| Period (player online, bots awake) | Build | Minutes | Average tick | 2 s+ freeze minutes | Worst |
+|---|---|---|---|---|---|
+| 29 Nov 1:20 to 2:50 pm | 77 | 84 | 42 ms | 4.8% | 2.9 s |
+| 29 Nov 7:56 pm to midnight | 77 | 216 | 37 ms | 2.8% | 2.8 s |
+| 30 Nov evening | 82 | 124 | 36 ms | 0.8% | 2.4 s |
+| 1 Dec | 83 | 466 | 41 ms | 3.9% | 3.0 s |
+| 2 Dec (economy on; 1 to 3 players) | 83 | 323 | 41 ms | 5.3% | 3.4 s |
+| 3 Dec, whole day | 84/86 | 271 | 44 ms (afternoon 43 to 52, evening 35) | 4.8% (evening alone 6 of 48) | 2.7 s |
+| 29 Nov 2:50 to 7:56 pm (bots asleep) | 77 | 306 | 4.5 ms | 0.3% | 2.4 s |
+
+Two earlier conclusions change. The baseline did not bring the average to 20 ms: it brought it from 54 ms (E5) to
+about 38 ms, which is inside its own prediction (33 to 40 ms). It did cut the freezes, from 17% to about 3%. Nothing
+since has made either clearly worse.
+
+**What went live 29 Nov to 1 Dec.** Settings: none between the 1:11 pm patch night on 29 Nov and 30 Nov (the
+baseline and the rebuild cap, #314 and #315, were already live on 29 Nov); 1 Dec added three loot-announcement
+chances, the dungeon XP raise and racial changes. SQL: one file for 30 Nov (187, Flamestrike), one for 1 Dec (188).
+Builds: 82 added the talent code (about 1,860 lines in patch 55) and the extra-cards loader; 83 added Elune's Veil,
+bot enchant queue, bot potion and parry copies. Core and bot module: the same commits in builds 77, 82 and 83, so no
+upstream release went live and no upgrade review is needed for this question.
+
+**Code read, ranked by how often it runs** (a reading, not measured): in build 82 the per-hit hooks (Rend and
+Rupture, Flare Strike, Fanaticism, Single-Minded Fury, Pack Leader) and the per-cast hooks (Shuriken Toss,
+Heavyweight) each leave on their first or second check unless the spell or talent matches; the new loaders run once at
+start-up. No grid searches, timers or per-tick work were added. In build 83, Elune's Veil runs on every update of every
+night elf, bots included, and reads its setting each time; that read was already there in build 77 and costs
+microseconds.
+
+| Suspect | For | Against | Test |
+|---|---|---|---|
+| Bots awake near the player (the main load) | 4 ms with bots asleep, 37 to 44 ms awake, same build | not a cause by itself: 1,250 bots ran at 33 ms before 19 Nov | bring the features still off back in halves (below) and watch the average |
+| Bot economy (freezes) | 5.3% on 2 Dec against 3.9% the day before | one night, 1 to 3 players, within noise; average unchanged | none: switched off for good on 4 Dec (#405) |
+| Build 82/83 code | it was the obvious change | no step in the table; code adds nothing per tick | none needed; `Racials.Ambush = 0` would test Elune's Veil if new evidence points there |
+
+Ruled out: build 82 and 83 as the cause of the higher average or of the freezes.
+
+## Next step, already chosen (4 Dec)
+
+- From now on every evening is read only over minutes with bots awake (average tick above about 10 ms), and the
+  number of players is shown next to it.
+- Changed the same morning: James turned the bot economy off for good ("I prefer having no economy to constant
+  gameplay interruptions from lag", #405), because the freezes with it on were noticeable in play. So the economy
+  is not tested again; the next evening with it off is the new baseline. Then bring back the first half of what is
+  still off: the CoA World systems and CoA Live (both cleared of the freezes in E3 and E5). Prediction:
+  freezes stay at or below 5% and the average stays at or below about 45 ms. Above that, that half holds the cause
+  and is split. Then the second half: souls, AI chat and the 12,000 stock.
