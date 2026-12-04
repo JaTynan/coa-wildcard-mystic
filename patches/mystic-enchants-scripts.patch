@@ -1,9 +1,9 @@
 diff --git a/src/server/coa/WcmeEnchantScripts.cpp b/src/server/coa/WcmeEnchantScripts.cpp
 new file mode 100644
-index 0000000..11729aa
+index 0000000..b0e86bc
 --- /dev/null
 +++ b/src/server/coa/WcmeEnchantScripts.cpp
-@@ -0,0 +1,14678 @@
+@@ -0,0 +1,14682 @@
 +/*
 + * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license: https://github.com/azerothcore/azerothcore-wotlk/blob/master/LICENSE-AGPL3
 + */
@@ -14369,7 +14369,8 @@ index 0000000..11729aa
 +
 +// Feeding Frenzy (custom card 9990007, spell 9990071): every second, the owner's pet gets one stack of 9990072
 +// (5% damage and attack speed) for each of the owner's damage over time auras on each enemy within 30 yards, up to 20.
-+// No pet, out of combat or no DoTs: the buff goes.
++// No pet, out of combat or no DoTs: the buff goes. It lasts 3 sec and is renewed here, because it is saved with the
++// pet and would otherwise outlive the card.
 +namespace
 +{
 +constexpr uint32 WCME_FEEDING_FRENZY = 9990072;
@@ -14421,8 +14422,11 @@ index 0000000..11729aa
 +        }
 +        if (!frenzy)
 +            frenzy = pet->AddAura(WCME_FEEDING_FRENZY, pet);
-+        if (frenzy && frenzy->GetStackAmount() != stacks)
++        if (!frenzy)
++            return;
++        if (frenzy->GetStackAmount() != stacks)
 +            frenzy->SetStackAmount(uint8(stacks));
++        frenzy->RefreshDuration();
 +    }
 +
 +    void Starve(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)

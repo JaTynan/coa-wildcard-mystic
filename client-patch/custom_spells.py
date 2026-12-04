@@ -115,6 +115,8 @@ FEEDING_FRENZY_CARD = 9990071      # the card: a hidden 1 sec pulse the server s
 FEEDING_FRENZY = 9990072           # on your pet: stacks = your DoTs on enemies within 30 yards, 5% damage and attack speed each
 PERIODIC_DUMMY, MOD_MELEE_HASTE = 226, 138  # aura types
 ONE_SECOND = 1000                  # effect amplitude in ms (column 98)
+LASTS_3_SEC = 27                   # duration index: the script renews the pet buff every second, so it ends soon after
+                                   # the card or the pet's owner stops feeding it (it is saved with the pet)
 MECHANIC_IMMUNITY, MECHANIC_DURATION_MOD = 77, 232  # aura types; misc = the mechanic
 MECHANIC_FEAR, MECHANIC_ROOT, MECHANIC_SNARE, MECHANIC_STUN = 5, 7, 11, 12
 ICON_DEADLY_MOMENTUM, ICON_BULL_RUSH, ICON_IRON_JUGGERNAUT, ICON_OX_CHARGE = 5808, 5722, 5480, 5337
@@ -542,7 +544,8 @@ SPELLS[FESTERING] = ('Festering',
                      {4: 0x80000000 | DEBUFF, 7: STACKS_PER_CASTER, 40: LASTS_30_SEC, 46: COMBAT_RANGE, 86: ENEMY})
 SPELLS[FEEDING_FRENZY_CARD] = ('Feeding Frenzy',
                                'Your pet feeds on the rot you spread: it deals 5% more damage and attacks 5% faster for '
-                               'each of your damage over time effects on each enemy within 30 yards, up to 100%.',
+                               'each of your damage over time effects on each enemy within 30 yards, up to 100% more '
+                               'of each.',
                                '', 221, 0, [(PERIODIC_DUMMY, 0, 0)],  # Raise Dead's icon
                                {4: PASSIVE, 98: ONE_SECOND})
 SPELLS[FEEDING_FRENZY] = ('Feeding Frenzy',
@@ -550,7 +553,8 @@ SPELLS[FEEDING_FRENZY] = ('Feeding Frenzy',
                           'enemies.',
                           'Damage and attack speed increased by $s1%. One stack for each of your owner\'s damage over '
                           'time effects on enemies within 30 yards.',
-                          108, 20, [(MOD_DAMAGE_PERCENT_DONE, 5, ALL_SCHOOLS), (MOD_MELEE_HASTE, 5, 0)])  # Ghoul Frenzy's icon
+                          108, 20, [(MOD_DAMAGE_PERCENT_DONE, 5, ALL_SCHOOLS), (MOD_MELEE_HASTE, 5, 0)],  # Ghoul Frenzy's icon
+                          {9: HIDE_DURATION, 40: LASTS_3_SEC})
 SPELLS[APOSTATE_HOLY_FIRE_HIT] = ('Flames of the Apostate', 'Holy Fire has 6% more chance to hit.', '', 4828, 0,
                                   [(ADD_FLAT_MODIFIER, 6, SPELLMOD_RESIST_MISS_CHANCE)],
                                   {4: HIDDEN, 122: 0x100000, 208: 6})  # Holy Fire's class mask (Priest)
