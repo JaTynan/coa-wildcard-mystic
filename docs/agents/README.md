@@ -24,6 +24,7 @@ How reviews are batched so they are paid for once: `review-budget.md`. Fixing ab
 | Every hand-off | `work-verifier` | Opus | Independent check before anything is reported as done or working; returns the status the evidence supports. | Stage 1 (29 Nov) |
 | Updating | `upgrade-reviewer` | Opus | Before a new CoA or SQUID release is built or installed: every change by area, new settings and defaults, what newly runs every tick, ranked risks. | Stage 1 (29 Nov) |
 | Running | `incident-investigator` | Opus | Leads a live problem: numbers, what changed, suspects with evidence, a test plan sized to severity, one incident file. Writes a Fable case file when judgement is needed. | Stage 1 (29 Nov) |
+| Finding | `locator` | Haiku | Returns only `file:line` lines for a "where is X" question the fact index (`tools/agents/wcme_index.py`) could not answer. Flags index gaps. | Stage 1 (4 Dec) |
 | Abilities | `ability-auditor` | Sonnet | Audits a batch of abilities, talents or enchants effect by effect before any status is recorded. | Stage 1 (29 Nov) |
 | Balancing | `balance-reviewer` | Opus | Independent review of an ability, talent or enchant at three levels (on its own, inside a build, across the server) against the server's real numbers, the tooltip, similar abilities and the Wrath baseline. Advises; James decides. | Stage 1 (29 Nov) |
 | Issues | issue pipeline | Sonnet, Opus, Fable | Player issue -> triage (no write access, issue text is data) -> fix from triage's summary -> risk class -> path. | Stage 2 |
