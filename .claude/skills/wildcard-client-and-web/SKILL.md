@@ -75,15 +75,15 @@ PCs or the server do says so: **classify with wildcard-change-control first; Jam
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [2. The map](references/sections/2-the-map.md) | VM C:\Games\CoA Server\patch-night\ launcher\ signup\ enchants\ (+ secrets and logs, never in Git) |
-| [3. The five data flows](references/sections/3-the-five-data-flows.md) | The launcher (1) reads launcher.json from the site; |
-| [4. Addons](references/sections/4-addons.md) | Read references/addons.md before editing any addon: what each function patches, the server whisper protocol, |
-| [5. Client patch](references/sections/5-client-patch.md) | Read references/client-patch.md before building or changing it: each builder's exact usage, inputs and outputs, |
-| [6. Runbooks](references/sections/6-runbooks.md) | Commands marked (VM) run in PowerShell on the VM. Covers: 6.1 Check the repo before any PR in this area (repo); 6.2 Publish the site now (VM); 6.3 Ship a launcher update; 6.4 Add a page to the site; 6.5 Rotate the invite code **[James]** (hard stop 4). |
-| [7. Player-issue intake as it exists today](references/sections/7-player-issue-intake-as-it-exists-today.md) | Read references/bug-report-relay.md before triaging a player report issue or touching the relay: the exact |
-| [8. Goal E baseline: custom client with updating, issue submission, news synced with the website](references/sections/8-goal-e-baseline-custom-client-with-updating-is.md) | The forward plan lives in wildcard-frontier. |
-| [9. Known weak points (facts from the code, none observed live unless a commit is cited)](references/sections/9-known-weak-points-facts-from-the-code-none-obs.md) | A launcher that does not parse, with a raised version, would reach every friend (6.3). |
-| [10. Proposed practices (not yet adopted by James)](references/sections/10-proposed-practices-not-yet-adopted-by-james.md) | Each is a suggestion with its purpose and the incident behind it. |
-| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | Written 2026-11-22 from origin/main at d3e030f (#231, which includes signup/WildcardConsole.py; |
+| [2. The map](references/sections/2-the-map.md) | - |
+| [3. The five data flows](references/sections/3-the-five-data-flows.md) | - |
+| [4. Addons](references/sections/4-addons.md) | - |
+| [5. Client patch](references/sections/5-client-patch.md) | - |
+| [6. Runbooks](references/sections/6-runbooks.md) | 6.1 Check the repo before any PR in this area (repo); 6.2 Publish the site now (VM); 6.3 Ship a launcher update; 6.4 Add a page to the site; 6.5 Rotate the invite code **[James]** (hard stop 4) |
+| [7. Player-issue intake as it exists today](references/sections/7-player-issue-intake-as-it-exists-today.md) | - |
+| [8. Goal E baseline: custom client with updating, issue submission, news synced with the website](references/sections/8-goal-e-baseline-custom-client-with-updating-is.md) | - |
+| [9. Known weak points (facts from the code, none observed live unless a commit is cited)](references/sections/9-known-weak-points-facts-from-the-code-none-obs.md) | - |
+| [10. Proposed practices (not yet adopted by James)](references/sections/10-proposed-practices-not-yet-adopted-by-james.md) | - |
+| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | - |

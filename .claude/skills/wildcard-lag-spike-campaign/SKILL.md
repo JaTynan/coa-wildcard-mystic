@@ -59,15 +59,15 @@ far-away bots to sleep after a long tick. Any other term:
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [What one day of data shows (22 Nov 2026, one player)](references/sections/what-one-day-of-data-shows-22-nov-2026-one-playe.md) | Full table, commands and caveats: references/evidence-2026-11-22.md. |
-| [Phase 0: safety and scope](references/sections/phase-0-safety-and-scope.md) | Incident that motivates them: 21-22 Nov, when bot count, auction stock, the build, the |
-| [Phase 1: establish the baseline](references/sections/phase-1-establish-the-baseline.md) | Do this at the start of every session, even if a baseline exists: one more evening may change the ranking. |
-| [Phase 2: characterise (decision tree)](references/sections/phase-2-characterise-decision-tree.md) | Each gives the command, what 22 Nov showed, and where to go. |
-| [Phase 3: hypotheses and experiments](references/sections/phase-3-hypotheses-and-experiments.md) | The menu, with mechanism (verified file and function), predictions, experiments, fix options and what must be |
-| [Wrong paths already tried (do not repeat without new evidence)](references/sections/wrong-paths-already-tried-do-not-repeat-without.md) | Path What happened Source |
-| [Phase 4: fix, validate, promote](references/sections/phase-4-fix-validate-promote.md) | Steps 1 and 3 are Proposed practice (not yet adopted by James). |
-| [Phase 5: if nothing discriminates, add instruments](references/sections/phase-5-if-nothing-discriminates-add-instruments.md) | Each is a change: classify first. |
-| [References](references/sections/references.md) | Authority for the lag exit metric; |
-| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | Written 2026-11-22 from the repository checkout fcfee51 (PR #232's head: 62a26e4, the #230 merge, plus two |
+| [What one day of data shows (22 Nov 2026, one player)](references/sections/what-one-day-of-data-shows-22-nov-2026-one-playe.md) | - |
+| [Phase 0: safety and scope](references/sections/phase-0-safety-and-scope.md) | - |
+| [Phase 1: establish the baseline](references/sections/phase-1-establish-the-baseline.md) | - |
+| [Phase 2: characterise (decision tree)](references/sections/phase-2-characterise-decision-tree.md) | - |
+| [Phase 3: hypotheses and experiments](references/sections/phase-3-hypotheses-and-experiments.md) | - |
+| [Wrong paths already tried (do not repeat without new evidence)](references/sections/wrong-paths-already-tried-do-not-repeat-without.md) | - |
+| [Phase 4: fix, validate, promote](references/sections/phase-4-fix-validate-promote.md) | - |
+| [Phase 5: if nothing discriminates, add instruments](references/sections/phase-5-if-nothing-discriminates-add-instruments.md) | - |
+| [References](references/sections/references.md) | - |
+| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | - |

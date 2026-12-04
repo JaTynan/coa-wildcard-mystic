@@ -58,17 +58,17 @@ came with PR #232, merged on 22 Nov 2026 (`0802d4f`), and are on `main`: what re
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [Words used here](references/sections/words-used-here.md) | Word Meaning |
-| [What a build is](references/sections/what-a-build-is.md) | The tag points at the commit of this repository that was Covers: resolve_release.py. |
-| [Triggers, and when a fix goes live](references/sections/triggers-and-when-a-fix-goes-live.md) | Concurrency group build-worldserver with cancel-in-progress: false. |
-| [The step sequence](references/sections/the-step-sequence.md) | Phase tells you how deep into the run a failure in that step appears. |
-| [Trigger and watch a build](references/sections/trigger-and-watch-a-build.md) | From the website: Actions tab, Build patched worldserver, Run workflow, pick the |
-| [The cost model](references/sections/the-cost-model.md) | Boost and MySQL folders (key winbuild-deps:boost-1.87.0:mysql-8.4.9). |
-| [Shift-left: catch it before the 3 hours](references/sections/shift-left-catch-it-before-the-3-hours.md) | Run these in order before pushing a change under patches/, before starting a build, and when Covers: check_patch_files.py; Syntax-only compile (candidate). |
-| [Proposals for the workflow](references/sections/proposals-for-the-workflow.md) | All of these change hard stop 5 files. |
-| [Recreate the environment](references/sections/recreate-the-environment.md) | The workflow file is the whole build machine. Covers: (a) The GitHub side; (b) A local Windows build (roadmap item 1); (c) Installing a built zip on the VM. |
-| [for-083 and main](references/sections/for-083-and-main.md) | The branch still exists (last commit 9 Nov) although the server has moved on; |
-| [After a new manager or CoA release](references/sections/after-a-new-manager-or-coa-release.md) | Read the resolver output for new keys or a "build |
-| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | Written 2026-11-22 from the repository at origin/main d3e030f (and PR #232's head fcfee51 |
+| [Words used here](references/sections/words-used-here.md) | - |
+| [What a build is](references/sections/what-a-build-is.md) | resolve_release.py |
+| [Triggers, and when a fix goes live](references/sections/triggers-and-when-a-fix-goes-live.md) | - |
+| [The step sequence](references/sections/the-step-sequence.md) | - |
+| [Trigger and watch a build](references/sections/trigger-and-watch-a-build.md) | - |
+| [The cost model](references/sections/the-cost-model.md) | - |
+| [Shift-left: catch it before the 3 hours](references/sections/shift-left-catch-it-before-the-3-hours.md) | check_patch_files.py; Syntax-only compile (candidate) |
+| [Proposals for the workflow](references/sections/proposals-for-the-workflow.md) | - |
+| [Recreate the environment](references/sections/recreate-the-environment.md) | (a) The GitHub side; (b) A local Windows build (roadmap item 1); (c) Installing a built zip on the VM |
+| [for-083 and main](references/sections/for-083-and-main.md) | - |
+| [After a new manager or CoA release](references/sections/after-a-new-manager-or-coa-release.md) | - |
+| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | - |

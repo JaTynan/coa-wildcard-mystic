@@ -80,16 +80,16 @@ in the repository and has not been executed on the VM as of 2026-11-22; way B is
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [2. The scripts](references/sections/2-the-scripts.md) | Python 3.8+, standard library only, pathlib paths (Windows and Linux). |
-| [3. Where the files are, and getting them](references/sections/3-where-the-files-are-and-getting-them.md) | The files live on the VM. |
-| [4. Inventory of diagnostic sources](references/sections/4-inventory-of-diagnostic-sources.md) | "Cost" is the cost of leaving it on. |
-| [5. Reading pass times: Timing.log and the World speed panel](references/sections/5-reading-pass-times-timing-log-and-the-world-sp.md) | 2026-11-22 14:49:03 Update time diff: 59ms with 1 players online <- the latest single pass; |
-| [6. Reading the Windows counters](references/sections/6-reading-the-windows-counters.md) | No adopted threshold for any counter - propose via wildcard-validation-and-qa. |
-| [7. Reading the slow query log](references/sections/7-reading-the-slow-query-log.md) | slow_query_summary.py groups statements by shape (values replaced by ? ). Read the columns like this: |
-| [8. Reading patch night, settings, errors, and live status](references/sections/8-reading-patch-night-settings-errors-and-live-s.md) | ---- patch night started ---- (or the Start-Server / Rebuild-bots variants) and |
-| [9. Measuring discipline](references/sections/9-measuring-discipline.md) | The full method (evidence bar, predicting numbers before running, trying to refute your own result) is in |
-| [10. Enchant tooling](references/sections/10-enchant-tooling.md) | These measure the Mystic Enchant data, not server speed. |
-| [11. What cannot be measured yet](references/sections/11-what-cannot-be-measured-yet.md) | Not recorded today: when within a minute a spike happened; |
-| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | Written 2026-11-22 from the repository at PR #232's head fcfee51 (which sits on 62a26e4, #230; |
+| [2. The scripts](references/sections/2-the-scripts.md) | - |
+| [3. Where the files are, and getting them](references/sections/3-where-the-files-are-and-getting-them.md) | - |
+| [4. Inventory of diagnostic sources](references/sections/4-inventory-of-diagnostic-sources.md) | - |
+| [5. Reading pass times: Timing.log and the World speed panel](references/sections/5-reading-pass-times-timing-log-and-the-world-sp.md) | - |
+| [6. Reading the Windows counters](references/sections/6-reading-the-windows-counters.md) | - |
+| [7. Reading the slow query log](references/sections/7-reading-the-slow-query-log.md) | - |
+| [8. Reading patch night, settings, errors, and live status](references/sections/8-reading-patch-night-settings-errors-and-live-s.md) | - |
+| [9. Measuring discipline](references/sections/9-measuring-discipline.md) | - |
+| [10. Enchant tooling](references/sections/10-enchant-tooling.md) | - |
+| [11. What cannot be measured yet](references/sections/11-what-cannot-be-measured-yet.md) | - |
+| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | - |

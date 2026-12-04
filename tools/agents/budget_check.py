@@ -20,6 +20,7 @@ BUDGETS = [
     ('CLAUDE.md', 400, 'standing instructions, loaded by every session'),
     ('.claude/skills/*/SKILL.md', 1300, 'skill front page: routing, start here, section index'),
     ('.claude/skills/*/references/sections/*.md', 2500, 'one skill section, read on demand'),
+    ('.claude/skills/*/references/*.md', 6000, 'skill reference file, read on demand or searched'),
     ('.claude/agents/*.md', 1500, 'agent instructions, loaded by every run of that agent'),
     ('docs/agents/context/*.md', 1200, 'context pack, read by agents for one job'),
     ('docs/agents/*.md', 1000, 'agent operating docs'),
@@ -29,6 +30,10 @@ BUDGETS = [
 EXCEPTIONS = {
     '.claude/skills/wildcard-debugging-playbook/SKILL.md':
         (2000, 'the first-five-minutes triage is the point of the skill and stays on the front page'),
+    '.claude/skills/wildcard-settings-and-flags/references/settings-catalogue.md':
+        (16000, 'generated catalogue of every setting: searched with grep, never read whole'),
+    '.claude/skills/wildcard-debugging-playbook/references/symptom-table.md':
+        (7500, 'symptom lookup table: searched with grep, never read whole'),
 }
 
 

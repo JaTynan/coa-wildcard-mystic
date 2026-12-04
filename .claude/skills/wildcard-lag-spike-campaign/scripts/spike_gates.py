@@ -269,7 +269,7 @@ def cmd_periodicity(args):
         by_minute[s["ts"].minute] = by_minute.get(s["ts"].minute, 0) + 1
     print("  " + "  ".join(f":{m:02d}x{c}" for m, c in sorted(by_minute.items())))
     print("\nReminder: each spike happened up to one window (about 500 x Mean ms) BEFORE its record's time,")
-    print("and periods at or below the record spacing cannot be seen. See SKILL.md, Gate A.")
+    print("and periods at or below the record spacing cannot be seen. See references/sections/phase-2-characterise-decision-tree.md, Gate A.")
 
 
 def cmd_sessions(args):
@@ -332,7 +332,7 @@ def cmd_sessions(args):
         print(f"  {str(p) + ('+' if p == 5 else ''):>8}  {n:>7}  {s:>6}  {100 * s / n:>22.1f}")
     print("\nRead it like this: a rate in the first rows several times the later rows = spikes cluster at")
     print("session start (bot logins) or after a restart. Flat rates = not a start-up effect. Rows with")
-    print("under ~30 records are too thin to read. Spikes with 0 players on: see SKILL.md (mass bot logout).")
+    print("under ~30 records are too thin to read. Spikes with 0 players on: see references/sections/phase-2-characterise-decision-tree.md (mass bot logout).")
 
 
 def read_perf(path):
@@ -555,7 +555,7 @@ def cmd_metric(args):
         print(f"  {day!s:>10} {len(rs):>7} {over:>8} {worst_max:>9} {worst_p99:>9} {ok95:>8.1f}  {verdict}")
     print(f"\nCurrent run of PASS evenings: {streak} (longest {best}). Evenings with no data do not break or extend a run.")
     print("A PASS only means no spike was SEEN: check the coverage line above. Below about 90% coverage,")
-    print("shorten RecordUpdateTimeDiffInterval first (SKILL.md, Phase 1 step 4).")
+    print("shorten RecordUpdateTimeDiffInterval first (references/sections/phase-1-establish-the-baseline.md, step 4).")
     if last_verdict is None:
         print(f"No evening with at least {args.min_records} such records: no verdict. (If play was outside "
               f"{lo}:00-{hi}:00, set --evening FROM_HOUR TO_HOUR; if one player, --min-players 1.)")

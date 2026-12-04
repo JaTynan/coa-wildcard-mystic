@@ -51,16 +51,16 @@ came with PR #232, merged on 22 Nov 2026 (`0802d4f`), and is on `main`: what res
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [1. The one-page model](references/sections/1-the-one-page-model.md) | GitHub main: server-settings/server-settings.txt (the only place a value is changed) |
-| [2. The file format (`server-settings/server-settings.txt`)](references/sections/2-the-file-format-server-settings-server-setting.md) | As of 2026-11-24 (ed97e40): 669 lines, of which 282 are not comments or blank: 279 settings plus 3 special lines (realm, Covers: Which config file each line targets (counts as of 2026-11-22); The three special lines (not config options). |
-| [3. The kit](references/sections/3-the-kit.md) | All four files live in server-settings/ in the repository and C:\Games\CoA Server\server-settings\ on the VM. Covers: When settings are applied; Two things that are written after the kit, by patch night itself. |
-| [4. Start-only or live?](references/sections/4-start-only-or-live.md) | .reload config (a GM console command) makes the world server read the config files again (upstream |
-| [5. How unknown and removed options are detected (`settings-report.txt`)](references/sections/5-how-unknown-and-removed-options-are-detected-s.md) | Location on the VM: C:\Games\CoA Server\server-settings\settings-report.txt. |
-| [6. The catalogue](references/sections/6-the-catalogue.md) | Read references/settings-catalogue.md when you need a specific option: its type, default in code, live value, Covers: Production or experimental; Mismatches found on 2026-11-22 (catalogue section 4). |
-| [7. Performance-relevant settings](references/sections/7-performance-relevant-settings.md) | Current values and where they came from. |
-| [8. Checklists](references/sections/8-checklists.md) | Every one of these changes server behaviour: classify with wildcard-change-control first, respect the hard Covers: 8a. Add a new setting (for a new or changed patch); 8b. Change a value; 8c. Retire a setting; 8d. Risk class of a settings change. |
-| [9. Known traps](references/sections/9-known-traps.md) | # Trap Story and evidence Guard |
-| [10. Other configuration that is not in server-settings.txt](references/sections/10-other-configuration-that-is-not-in-server-set.md) | Launcher settings, the secrets file on the VM, the AI chat template, MySQL settings applied as SQL, the scheduled |
-| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | Written 2026-11-22 from the repository at fcfee51, with upstream at the pins resolve_release.py latest printed |
+| [1. The one-page model](references/sections/1-the-one-page-model.md) | - |
+| [2. The file format (`server-settings/server-settings.txt`)](references/sections/2-the-file-format-server-settings-server-setting.md) | Which config file each line targets (counts as of 2026-11-22); The three special lines (not config options) |
+| [3. The kit](references/sections/3-the-kit.md) | When settings are applied; Two things that are written after the kit, by patch night itself |
+| [4. Start-only or live?](references/sections/4-start-only-or-live.md) | - |
+| [5. How unknown and removed options are detected (`settings-report.txt`)](references/sections/5-how-unknown-and-removed-options-are-detected-s.md) | - |
+| [6. The catalogue](references/sections/6-the-catalogue.md) | Production or experimental; Mismatches found on 2026-11-22 (catalogue section 4) |
+| [7. Performance-relevant settings](references/sections/7-performance-relevant-settings.md) | - |
+| [8. Checklists](references/sections/8-checklists.md) | 8a. Add a new setting (for a new or changed patch); 8b. Change a value; 8c. Retire a setting; 8d. Risk class of a settings change |
+| [9. Known traps](references/sections/9-known-traps.md) | - |
+| [10. Other configuration that is not in server-settings.txt](references/sections/10-other-configuration-that-is-not-in-server-set.md) | - |
+| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | - |

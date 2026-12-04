@@ -35,28 +35,28 @@ James merges. Analysis and read-only measurement need no classification.
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [When to use this skill](references/sections/when-to-use-this-skill.md) | Use it when there is a symptom with more than one possible cause, a number to choose or defend, a patch or case |
-| [Words used here](references/sections/words-used-here.md) | Term Meaning |
-| [The calculator](references/sections/the-calculator.md) | It reads nothing from the server. |
-| [Recipe 1. Proc rate and uptime](references/sections/recipe-1-proc-rate-and-uptime.md) | Never paste tooltip text into the repo. |
-| [Recipe 2. Double application](references/sections/recipe-2-double-application.md) | The core added the 20 straight onto the 0.8 multiplier (figures from the header of |
-| [Recipe 3. A number by analogy](references/sections/recipe-3-a-number-by-analogy.md) | The repo names this "the conflict rule" |
-| [Recipe 4. Tick capacity and throughput](references/sections/recipe-4-tick-capacity-and-throughput.md) | An idle server spins at about 250 ticks/s (docs/performance.md). |
-| [Recipe 5. Tail analysis](references/sections/recipe-5-tail-analysis.md) | The mean moves from 36 to 37.9 ms. |
-| [Recipe 6. Query cost](references/sections/recipe-6-query-cost.md) | The wait was still there at 08:31, when a temporary slow-query log over 1 s went in (cc145e5, PR #82). |
-| [Recipe 7. Growth arithmetic](references/sections/recipe-7-growth-arithmetic.md) | Divide growth by cycles: 21.8 MB over 16 writes would be 1.4 MB |
-| [Recipe 8. Overflow and units](references/sections/recipe-8-overflow-and-units.md) | The fix casts both sides to double (99f4fa7, PR #73). |
-| [Recipe 9. Differential diagnosis by layer swap](references/sections/recipe-9-differential-diagnosis-by-layer-swap.md) | Pick the swap that halves the list and costs least: settings and SQL cost |
-| [Recipes 10 and 11. Reading a diff for hot-path cost; rate and economy sums](references/sections/recipes-10-and-11-reading-a-diff-for-hot-path-co.md) | Full text, with the worked examples, at the end of references/worked-examples.md ("Recipe 10", "Recipe 11"). |
-| [What is doctrine and what is proposed](references/sections/what-is-doctrine-and-what-is-proposed.md) | DOCTRINE (written in README, CHANGES.md or docs on main , including the rows whose source is |
-| [B1. The evidence bar](references/sections/b1-the-evidence-bar.md) | A mechanism that needs a second story for any of these is not the cause. |
-| [B2. Predict the number before you run](references/sections/b2-predict-the-number-before-you-run.md) | The wake-radius change stated its theory ("each extra player costs a |
-| [B3. Assigned adversarial refutation](references/sections/b3-assigned-adversarial-refutation.md) | Proposed practice (not yet adopted by James) for everything else that claims a cause (a |
-| [B4. One change at a time, baseline first, reversible first](references/sections/b4-one-change-at-a-time-baseline-first-reversibl.md) | Proposed practice (not yet adopted by James). *Purpose:* be able to say which change did what. |
-| [B5 to B7. The idea lifecycle, where good ideas came from, patterns to avoid](references/sections/b5-to-b7-the-idea-lifecycle-where-good-ideas-cam.md) | All three are Proposed practice (not yet adopted by James) and live in full, with their evidence, in |
-| [B8. How this plugs into change control and the Fable budget](references/sections/b8-how-this-plugs-into-change-control-and-the-fa.md) | Likelihood totals 6 to 8 are low, 9 to 12 medium, 13 to 18 high. |
-| [Checklist before you claim a cause or propose a number](references/sections/checklist-before-you-claim-a-cause-or-propose-a.md) | [ ] One mechanism, written as a sentence that could be false |
-| [References](references/sections/references.md) | references/worked-examples.md : read when applying a recipe for the first time, or when you need the |
-| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | Written 2026-11-22 from the repository checkout fcfee51 (PR #232's head: 62a26e4, the #230 merge, plus two |
+| [When to use this skill](references/sections/when-to-use-this-skill.md) | - |
+| [Words used here](references/sections/words-used-here.md) | - |
+| [The calculator](references/sections/the-calculator.md) | - |
+| [Recipe 1. Proc rate and uptime](references/sections/recipe-1-proc-rate-and-uptime.md) | - |
+| [Recipe 2. Double application](references/sections/recipe-2-double-application.md) | - |
+| [Recipe 3. A number by analogy](references/sections/recipe-3-a-number-by-analogy.md) | - |
+| [Recipe 4. Tick capacity and throughput](references/sections/recipe-4-tick-capacity-and-throughput.md) | - |
+| [Recipe 5. Tail analysis](references/sections/recipe-5-tail-analysis.md) | - |
+| [Recipe 6. Query cost](references/sections/recipe-6-query-cost.md) | - |
+| [Recipe 7. Growth arithmetic](references/sections/recipe-7-growth-arithmetic.md) | - |
+| [Recipe 8. Overflow and units](references/sections/recipe-8-overflow-and-units.md) | - |
+| [Recipe 9. Differential diagnosis by layer swap](references/sections/recipe-9-differential-diagnosis-by-layer-swap.md) | - |
+| [Recipes 10 and 11. Reading a diff for hot-path cost; rate and economy sums](references/sections/recipes-10-and-11-reading-a-diff-for-hot-path-co.md) | - |
+| [What is doctrine and what is proposed](references/sections/what-is-doctrine-and-what-is-proposed.md) | - |
+| [B1. The evidence bar](references/sections/b1-the-evidence-bar.md) | - |
+| [B2. Predict the number before you run](references/sections/b2-predict-the-number-before-you-run.md) | - |
+| [B3. Assigned adversarial refutation](references/sections/b3-assigned-adversarial-refutation.md) | - |
+| [B4. One change at a time, baseline first, reversible first](references/sections/b4-one-change-at-a-time-baseline-first-reversibl.md) | - |
+| [B5 to B7. The idea lifecycle, where good ideas came from, patterns to avoid](references/sections/b5-to-b7-the-idea-lifecycle-where-good-ideas-cam.md) | - |
+| [B8. How this plugs into change control and the Fable budget](references/sections/b8-how-this-plugs-into-change-control-and-the-fa.md) | - |
+| [Checklist before you claim a cause or propose a number](references/sections/checklist-before-you-claim-a-cause-or-propose-a.md) | - |
+| [References](references/sections/references.md) | - |
+| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | - |

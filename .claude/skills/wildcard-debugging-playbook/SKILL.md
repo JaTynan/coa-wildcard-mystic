@@ -133,10 +133,10 @@ settings "on defaults" (only a change in their number matters).
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [Words used here](references/sections/words-used-here.md) | Actions from the same source plus patches/. |
-| [Discriminating experiments](references/sections/discriminating-experiments.md) | Each one splits two explanations with a single check. Covers: 1. Is it our patch, or CoA's own core?; 2. Is it a setting, or the build?; 3. Is the fix actually live?; 4. Is it the server, or the client (addon, client patch)?; 5. Is it data (SQL), or code?. |
-| [Traps that cost real time](references/sections/traps-that-cost-real-time.md) | The full stories are in wildcard-failure-archaeology. |
-| [Proposed practices (not yet adopted by James)](references/sections/proposed-practices-not-yet-adopted-by-james.md) | These are suggestions, not existing rules. |
-| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | Sources: git log --all --no-merges (commit subjects and bodies, 30 Oct to 22 Nov 2026), comments in |
+| [Words used here](references/sections/words-used-here.md) | - |
+| [Discriminating experiments](references/sections/discriminating-experiments.md) | 1. Is it our patch, or CoA's own core?; 2. Is it a setting, or the build?; 3. Is the fix actually live?; 4. Is it the server, or the client (addon, client patch)?; 5. Is it data (SQL), or code? |
+| [Traps that cost real time](references/sections/traps-that-cost-real-time.md) | - |
+| [Proposed practices (not yet adopted by James)](references/sections/proposed-practices-not-yet-adopted-by-james.md) | - |
+| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | - |

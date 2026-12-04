@@ -43,14 +43,14 @@ relying on that too: the repo moves at up to 30 merged PRs a day.
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [Words used here](references/sections/words-used-here.md) | Word Meaning |
-| [James's priority order (his decision)](references/sections/james-s-priority-order-his-decision.md) | The frontiers and the order of the first ten PRs below follow it: the lag campaign's measuring and its first |
-| [What is built and what is not (as of 2026-11-22)](references/sections/what-is-built-and-what-is-not-as-of-2026-11-22.md) | Read this table before believing any document that describes the pipeline. |
-| [The project's assets (what makes these frontiers reachable)](references/sections/the-project-s-assets-what-makes-these-frontiers.md) | Asset Why it matters Source |
-| [The frontiers](references/sections/the-frontiers.md) | Each has its own file with the same eight parts: goal and owner, where it stands, why it falls short, the asset, |
-| [Sequencing: what unlocks what (one page)](references/sections/sequencing-what-unlocks-what-one-page.md) | Lag campaign: measure-only step, then E1 (wildcard-lag-spike-campaign) ── first, before everything below Covers: Suggested order of the first ten PRs (Proposed practice, not yet adopted by James). |
-| [What NOT to start yet (Proposed practice, not yet adopted by James)](references/sections/what-not-to-start-yet-proposed-practice-not-yet.md) | Do not start Until Why |
-| [Scripts](references/sections/scripts.md) | This skill ships no scripts of its own (two prototypes were removed on 2026-11-22 as duplicates). |
-| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | Written 2026-11-22 from the repository at PR #232's head (fcfee51: 62a26e4, the #230 merge, plus two commits |
+| [Words used here](references/sections/words-used-here.md) | - |
+| [James's priority order (his decision)](references/sections/james-s-priority-order-his-decision.md) | - |
+| [What is built and what is not (as of 2026-11-22)](references/sections/what-is-built-and-what-is-not-as-of-2026-11-22.md) | - |
+| [The project's assets (what makes these frontiers reachable)](references/sections/the-project-s-assets-what-makes-these-frontiers.md) | - |
+| [The frontiers](references/sections/the-frontiers.md) | - |
+| [Sequencing: what unlocks what (one page)](references/sections/sequencing-what-unlocks-what-one-page.md) | Suggested order of the first ten PRs (Proposed practice, not yet adopted by James) |
+| [What NOT to start yet (Proposed practice, not yet adopted by James)](references/sections/what-not-to-start-yet-proposed-practice-not-yet.md) | - |
+| [Scripts](references/sections/scripts.md) | - |
+| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | - |

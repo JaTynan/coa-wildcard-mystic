@@ -65,15 +65,15 @@ changes how the server behaves, classify with `wildcard-change-control` first. J
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [1. Which doc do I update? (trigger -> doc)](references/sections/1-which-doc-do-i-update-trigger-doc.md) | Do the doc update in the same pull request as the change (PRACTICE: most history does this; |
-| [2. Generated files: do not edit by hand](references/sections/2-generated-files-do-not-edit-by-hand.md) | Regenerate the enchant notes (from the repository root, needs the gh command signed in, and a local branch named |
-| [3. House style (from the repository's own history)](references/sections/3-house-style-from-the-repository-s-own-history.md) | Evidence base: the 487 non-merge commits and 205 merged PRs on main, 30 Oct to 22 Nov 2026. Covers: Prose (docs, comments, PR text, messages to James); Commit messages; Pull request titles. |
-| [4. How a PR title reaches the website](references/sections/4-how-a-pr-title-reaches-the-website.md) | Verified by reading launcher/Publish-WildcardSite.ps1 (lines 76-109) and launcher/site/index.html, |
-| [5. Templates](references/sections/5-templates.md) | Read references/templates.md when you are about to write any of these. It holds the copy-paste text. |
-| [6. Public-repository rules](references/sections/6-public-repository-rules.md) | Each rule, where it is written, and why. Covers: Before every push. |
-| [7. What may be said in public](references/sections/7-what-may-be-said-in-public.md) | Not supported, use at your own risk, and |
-| [8. Upstream projects, and reporting bugs to them](references/sections/8-upstream-projects-and-reporting-bugs-to-them.md) | We take their code at pinned commits and lay our changes on top at build time. |
-| [9. Keeping the skills themselves right](references/sections/9-keeping-the-skills-themselves-right.md) | Before relying on a number or a line reference in a skill, run its command. |
-| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | Facts checked against the repository at fcfee51 (PR #232's head: 62a26e4, the #230 merge, plus two commits adding |
+| [1. Which doc do I update? (trigger -> doc)](references/sections/1-which-doc-do-i-update-trigger-doc.md) | - |
+| [2. Generated files: do not edit by hand](references/sections/2-generated-files-do-not-edit-by-hand.md) | - |
+| [3. House style (from the repository's own history)](references/sections/3-house-style-from-the-repository-s-own-history.md) | Prose (docs, comments, PR text, messages to James); Commit messages; Pull request titles |
+| [4. How a PR title reaches the website](references/sections/4-how-a-pr-title-reaches-the-website.md) | - |
+| [5. Templates](references/sections/5-templates.md) | - |
+| [6. Public-repository rules](references/sections/6-public-repository-rules.md) | Before every push |
+| [7. What may be said in public](references/sections/7-what-may-be-said-in-public.md) | - |
+| [8. Upstream projects, and reporting bugs to them](references/sections/8-upstream-projects-and-reporting-bugs-to-them.md) | - |
+| [9. Keeping the skills themselves right](references/sections/9-keeping-the-skills-themselves-right.md) | - |
+| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | - |

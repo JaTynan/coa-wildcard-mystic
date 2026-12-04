@@ -64,14 +64,14 @@ came with PR #232, merged on 22 Nov 2026 (`0802d4f`), and are on `main`: what re
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [Words used here](references/sections/words-used-here.md) | Word Meaning |
-| [The ways PatchNight.ps1 runs a restart](references/sections/the-ways-patchnight-ps1-runs-a-restart.md) | Every run downloads main, applies settings, SQL fixes, addons and the site, installs a new build when one matches Covers: What Register-PatchNight.ps1 registers. |
-| [Patch night in one page](references/sections/patch-night-in-one-page.md) | Full detail, with every log line quoted, is in references/patch-night-timeline.md. Covers: What "up on the right build" means, exactly; Failure handling at a glance. |
-| [When does my merged change go live?](references/sections/when-does-my-merged-change-go-live.md) | This table is the library's single home for the question; |
-| [Runbooks](references/sections/runbooks.md) | Recovery and rollback runbooks are in references/runbooks.md. Covers: Check last night's result (read-only); Run patch night now; Start the server by hand; Stop the server. |
-| [Talking to the server console (RA)](references/sections/talking-to-the-server-console-ra.md) | PatchNight.ps1 never opens a network connection to the console itself. |
-| [Healthy or wrong](references/sections/healthy-or-wrong.md) | Only a change in their number matters. Covers: The patch-night-checker report. |
-| [Known operational risks and gaps (as of 2026-11-22)](references/sections/known-operational-risks-and-gaps-as-of-2026-11-2.md) | Purpose: an OK outcome does not cover SQL or settings problems. |
-| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | Written 2026-11-22 from the checkout fcfee51 (PR #232's head on 62a26e4, #230) and origin/main at d3e030f |
+| [Words used here](references/sections/words-used-here.md) | - |
+| [The ways PatchNight.ps1 runs a restart](references/sections/the-ways-patchnight-ps1-runs-a-restart.md) | What Register-PatchNight.ps1 registers |
+| [Patch night in one page](references/sections/patch-night-in-one-page.md) | What "up on the right build" means, exactly; Failure handling at a glance |
+| [When does my merged change go live?](references/sections/when-does-my-merged-change-go-live.md) | - |
+| [Runbooks](references/sections/runbooks.md) | Check last night's result (read-only); Run patch night now; Start the server by hand; Stop the server |
+| [Talking to the server console (RA)](references/sections/talking-to-the-server-console-ra.md) | - |
+| [Healthy or wrong](references/sections/healthy-or-wrong.md) | The patch-night-checker report |
+| [Known operational risks and gaps (as of 2026-11-22)](references/sections/known-operational-risks-and-gaps-as-of-2026-11-2.md) | - |
+| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | - |

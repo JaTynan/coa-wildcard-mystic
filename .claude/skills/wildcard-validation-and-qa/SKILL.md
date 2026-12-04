@@ -58,20 +58,20 @@ Words used below, once:
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [Quick start: before you open a pull request](references/sections/quick-start-before-you-open-a-pull-request.md) | Exit code 0 = no errors, 1 = at least one error, 2 = the tool could not run. |
-| [1. The evidence ladder](references/sections/1-the-evidence-ladder.md) | Incident: build 57 passed worldserver.exe --version (rung 4) and stopped at |
-| [2. What practice has been (so you can tell it from the proposals)](references/sections/2-what-practice-has-been-so-you-can-tell-it-from.md) | Layer What history shows people did Source |
-| [3. Proposed acceptance thresholds (not yet adopted by James)](references/sections/3-proposed-acceptance-thresholds-not-yet-adopted.md) | Everything in this section is a proposal. |
-| [4. How this ties to L4 in the risk matrix](references/sections/4-how-this-ties-to-l4-in-the-risk-matrix.md) | Proposed reading of those three lines against what exists on 2026-11-22 (not yet adopted by James; |
-| [5. What is recorded as tested (the verified inventory)](references/sections/5-what-is-recorded-as-tested-the-verified-invent.md) | Much of this code is live and used daily, so much of it has been seen working; |
-| [6. How to test each layer today](references/sections/6-how-to-test-each-layer-today.md) | Step-by-step tables with the rung each step earns: references/how-to-test-each-layer.md (read it when you have |
-| [7. How to record a test result](references/sections/7-how-to-record-a-test-result.md) | Formats in practice: the first four results (31 Oct) are 2026-10-31 pass: Ice Block resets Frost Nova in Covers: Enchants (doctrine: "Write the result and date in the tracker's tested column"); Everything else (proposed, not yet adopted by James). |
-| [8. The smoke-test gap and the proposal](references/sections/8-the-smoke-test-gap-and-the-proposal.md) | Read references/smoke-test-spec.md before touching this area. |
-| [9. Regression inventory: incidents as checks](references/sections/9-regression-inventory-incidents-as-checks.md) | Proposed practice (not yet adopted by James): every incident becomes a row naming the cheapest check that would |
-| [10. How to add a test or a check](references/sections/10-how-to-add-a-test-or-a-check.md) | Error only for a written rule or a near-certain run-time failure; |
-| [11. The pre-merge check set](references/sections/11-the-pre-merge-check-set.md) | This is the library's one list of the check scripts and which is the authority for what. |
-| [12. Scripts in this skill](references/sections/12-scripts-in-this-skill.md) | All three are Python 3 standard library only, read-only, have --help, leave no __pycache__, and are safe to run anywhere, including on the VM |
-| [13. Reference files](references/sections/13-reference-files.md) | File Read it when |
-| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | Written 2026-11-22 against the checkout fcfee51 (PR #232's head: 62a26e4, the #230 merge, plus two commits adding |
+| [Quick start: before you open a pull request](references/sections/quick-start-before-you-open-a-pull-request.md) | - |
+| [1. The evidence ladder](references/sections/1-the-evidence-ladder.md) | - |
+| [2. What practice has been (so you can tell it from the proposals)](references/sections/2-what-practice-has-been-so-you-can-tell-it-from.md) | - |
+| [3. Proposed acceptance thresholds (not yet adopted by James)](references/sections/3-proposed-acceptance-thresholds-not-yet-adopted.md) | - |
+| [4. How this ties to L4 in the risk matrix](references/sections/4-how-this-ties-to-l4-in-the-risk-matrix.md) | - |
+| [5. What is recorded as tested (the verified inventory)](references/sections/5-what-is-recorded-as-tested-the-verified-invent.md) | - |
+| [6. How to test each layer today](references/sections/6-how-to-test-each-layer-today.md) | - |
+| [7. How to record a test result](references/sections/7-how-to-record-a-test-result.md) | Enchants (doctrine: "Write the result and date in the tracker's tested column"); Everything else (proposed, not yet adopted by James) |
+| [8. The smoke-test gap and the proposal](references/sections/8-the-smoke-test-gap-and-the-proposal.md) | - |
+| [9. Regression inventory: incidents as checks](references/sections/9-regression-inventory-incidents-as-checks.md) | - |
+| [10. How to add a test or a check](references/sections/10-how-to-add-a-test-or-a-check.md) | - |
+| [11. The pre-merge check set](references/sections/11-the-pre-merge-check-set.md) | - |
+| [12. Scripts in this skill](references/sections/12-scripts-in-this-skill.md) | - |
+| [13. Reference files](references/sections/13-reference-files.md) | - |
+| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | - |

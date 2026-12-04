@@ -46,19 +46,19 @@ Any term not explained here: `.claude/skills/azerothcore-coa-reference/reference
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [1. The model in one screen](references/sections/1-the-model-in-one-screen.md) | The build is .github/workflows/build-worldserver.yml, job build. |
-| [2. Before you write a patch](references/sections/2-before-you-write-a-patch.md) | Use the layer table in sibling skill |
-| [3. Anatomy of a patch script](references/sections/3-anatomy-of-a-patch-script.md) | $ErrorActionPreference = 'Stop' # every error ends the script, so the build stops Covers: The Edit-Core contract. |
-| [4. Choosing anchors](references/sections/4-choosing-anchors.md) | The anchor is the only thing tying your code to code that changes every week. |
-| [5. Order, numbers and names](references/sections/5-order-numbers-and-names.md) | No number is used twice on main. |
-| [6. Where new code goes](references/sections/6-where-new-code-goes.md) | Write a new header like this (script 96): Set-Content "$dir/Name.h" $header.Replace("rn", "n") -NoNewline. |
-| [7. The three things that ship with a patch](references/sections/7-the-three-things-that-ship-with-a-patch.md) | 55-talent-fixes.ps1 (the class spell_wcme_backdraft) is paired with sql/enchants/140-talent-fixes.sql; |
-| [8. Mandatory checklists](references/sections/8-mandatory-checklists.md) | Go through every list for every patch. |
-| [9. Pre-flight: prove it applies before you push](references/sections/9-pre-flight-prove-it-applies-before-you-push.md) | It compiles nothing and runs no |
-| [10. Porting after a core update](references/sections/10-porting-after-a-core-update.md) | A new manager release changes the commits scripts/resolve_release.py latest returns, and the daily build |
-| [11. The `*.patch` files](references/sections/11-the-patch-files.md) | Five ordinary git diff files against the core; |
-| [12. After the pre-flight passes](references/sections/12-after-the-pre-flight-passes.md) | 1. Open the pull request: what and why in plain words, the checklist answers, the pre-flight |
-| [13. Proposal: make the pre-flight a required check on pull requests](references/sections/13-proposal-make-the-pre-flight-a-required-check.md) | Motivation, stated exactly: the context pack's rule "test the script against the |
-| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | Written 2026-11-22 from: .github/workflows/build-worldserver.yml, all 56 patches/*.ps1 and 5 *.patch, |
+| [1. The model in one screen](references/sections/1-the-model-in-one-screen.md) | - |
+| [2. Before you write a patch](references/sections/2-before-you-write-a-patch.md) | - |
+| [3. Anatomy of a patch script](references/sections/3-anatomy-of-a-patch-script.md) | The Edit-Core contract |
+| [4. Choosing anchors](references/sections/4-choosing-anchors.md) | - |
+| [5. Order, numbers and names](references/sections/5-order-numbers-and-names.md) | - |
+| [6. Where new code goes](references/sections/6-where-new-code-goes.md) | - |
+| [7. The three things that ship with a patch](references/sections/7-the-three-things-that-ship-with-a-patch.md) | - |
+| [8. Mandatory checklists](references/sections/8-mandatory-checklists.md) | - |
+| [9. Pre-flight: prove it applies before you push](references/sections/9-pre-flight-prove-it-applies-before-you-push.md) | - |
+| [10. Porting after a core update](references/sections/10-porting-after-a-core-update.md) | - |
+| [11. The `*.patch` files](references/sections/11-the-patch-files.md) | - |
+| [12. After the pre-flight passes](references/sections/12-after-the-pre-flight-passes.md) | - |
+| [13. Proposal: make the pre-flight a required check on pull requests](references/sections/13-proposal-make-the-pre-flight-a-required-check.md) | - |
+| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | - |

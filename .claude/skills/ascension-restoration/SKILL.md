@@ -54,17 +54,17 @@ OPEN) are defined in `wildcard-change-control`, section 1. The risk matrix and h
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [Words used here](references/sections/words-used-here.md) | Word Meaning |
-| [1. The sourcing method](references/sections/1-the-sourcing-method.md) | Watch out: with the WildcardEnchants addon on, about 200 enchants show their twin's text Covers: Source hierarchy (strongest first); Conflict rule (James's decision); What counts as an outlier (stop and ask James); How to record a source and an assumption. |
-| [2. Current state](references/sections/2-current-state.md) | Mismatches found on 2026-11-22 (state them; |
-| [3. Decision tree: given a broken enchant, which recipe?](references/sections/3-decision-tree-given-a-broken-enchant-which-rec.md) | If it still misbehaves, look in the core-*-gaps.csv files Covers: The pitfalls that have actually bitten. |
-| [4. In-game test protocol](references/sections/4-in-game-test-protocol.md) | (including additem through the console) without his say-so: hard stops 1 (GM or console commands) and 2 (gives |
-| [5. SQL file conventions (`sql/enchants/`)](references/sections/5-sql-file-conventions-sql-enchants.md) | Numbering, as the 64 files stand on 2026-11-22 (no written rule; |
-| [6. When SQL is not enough](references/sections/6-when-sql-is-not-enough.md) | Before proposing new C++, check the doc's "Next candidates": most remaining groups are unlocked by one generic |
-| [7. Tracker discipline](references/sections/7-tracker-discipline.md) | (spell, name, quality, scroll item, audit, family, status, fix, twin, fix file, tested, notes). |
-| [8. A new batch, end to end](references/sections/8-a-new-batch-end-to-end.md) | Small batches: one recipe, one file. |
-| [9. Talents and racials](references/sections/9-talents-and-racials.md) | Talents are restored the same way, in patches/55-talent-fixes.ps1 plus sql/enchants/140-talent-fixes.sql |
-| [10. Remaining work](references/sections/10-remaining-work.md) | This table was written on 2026-11-01 and has not been |
-| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | Written 2026-11-22 from the checkout at fcfee51 (PR #232's head: 62a26e4, the #230 merge, plus two commits |
+| [Words used here](references/sections/words-used-here.md) | - |
+| [1. The sourcing method](references/sections/1-the-sourcing-method.md) | Source hierarchy (strongest first); Conflict rule (James's decision); What counts as an outlier (stop and ask James); How to record a source and an assumption |
+| [2. Current state](references/sections/2-current-state.md) | - |
+| [3. Decision tree: given a broken enchant, which recipe?](references/sections/3-decision-tree-given-a-broken-enchant-which-rec.md) | The pitfalls that have actually bitten |
+| [4. In-game test protocol](references/sections/4-in-game-test-protocol.md) | - |
+| [5. SQL file conventions (`sql/enchants/`)](references/sections/5-sql-file-conventions-sql-enchants.md) | - |
+| [6. When SQL is not enough](references/sections/6-when-sql-is-not-enough.md) | - |
+| [7. Tracker discipline](references/sections/7-tracker-discipline.md) | - |
+| [8. A new batch, end to end](references/sections/8-a-new-batch-end-to-end.md) | - |
+| [9. Talents and racials](references/sections/9-talents-and-racials.md) | - |
+| [10. Remaining work](references/sections/10-remaining-work.md) | - |
+| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | - |

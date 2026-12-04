@@ -39,18 +39,18 @@ defined in `wildcard-change-control`, section 1.
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [Reference files](references/sections/reference-files.md) | File Read this when |
-| [Open the pinned sources (read-only)](references/sections/open-the-pinned-sources-read-only.md) | The upstream code is not in this repository. |
-| [1. The model in twelve lines](references/sections/1-the-model-in-twelve-lines.md) | Changing any of it means a restart |
-| [2. The spell system in brief](references/sections/2-the-spell-system-in-brief.md) | Full detail, with column tables and code references: references/spell-system.md. |
-| [3. Our tables](references/sections/3-our-tables.md) | Details, columns and the reset rules: references/wcme-tables.md. |
-| [4. Server structure](references/sections/4-server-structure.md) | More, including the per-hook table: references/hooks-config-and-loop.md. |
-| [5. The update loop and why bots multiply cost](references/sections/5-the-update-loop-and-why-bots-multiply-cost.md) | MapMgr::Update -> each map on a worker thread (MapUpdate.Threads = 6 here) -> WAIT for all |
-| [6. CoA specifics and the module set](references/sections/6-coa-specifics-and-the-module-set.md) | Mystic Enchant code in the core: AscensionMysticEnchant.cpp (state, altar, applying auras), |
-| [7. Playerbots](references/sections/7-playerbots.md) | Cost settings (server-settings.txt:467-508): AiPlayerbot.MinRandomBots / MaxRandomBots = 750; |
-| [8. GM and console commands used on this project](references/sections/8-gm-and-console-commands-used-on-this-project.md) | Only commands evidenced in this repository or verified in the pinned core. |
-| [9. Client side](references/sections/9-client-side.md) | Fact Why it matters |
-| [10. Looks like stock AzerothCore knowledge, but is different here](references/sections/10-looks-like-stock-azerothcore-knowledge-but-is.md) | CoA classes are 12 to 32, and their enum names do not match their titles. |
-| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | Checked on 2026-11-22 against this repository at fcfee51 and the pinned sources of release |
+| [Reference files](references/sections/reference-files.md) | - |
+| [Open the pinned sources (read-only)](references/sections/open-the-pinned-sources-read-only.md) | - |
+| [1. The model in twelve lines](references/sections/1-the-model-in-twelve-lines.md) | - |
+| [2. The spell system in brief](references/sections/2-the-spell-system-in-brief.md) | - |
+| [3. Our tables](references/sections/3-our-tables.md) | - |
+| [4. Server structure](references/sections/4-server-structure.md) | - |
+| [5. The update loop and why bots multiply cost](references/sections/5-the-update-loop-and-why-bots-multiply-cost.md) | - |
+| [6. CoA specifics and the module set](references/sections/6-coa-specifics-and-the-module-set.md) | - |
+| [7. Playerbots](references/sections/7-playerbots.md) | - |
+| [8. GM and console commands used on this project](references/sections/8-gm-and-console-commands-used-on-this-project.md) | - |
+| [9. Client side](references/sections/9-client-side.md) | - |
+| [10. Looks like stock AzerothCore knowledge, but is different here](references/sections/10-looks-like-stock-azerothcore-knowledge-but-is.md) | - |
+| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | - |

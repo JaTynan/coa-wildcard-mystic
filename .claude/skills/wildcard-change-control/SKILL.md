@@ -74,14 +74,14 @@ change go live?".
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [2. Classify the change (DOCTRINE: PR #232, merged 22 Nov 2026)](references/sections/2-classify-the-change-doctrine-pr-232-merged-22.md) | Source: docs/agents/context/change-risk.md, reproduced here in full so this skill stands alone. Covers: Step 1: hard stops (any one = HIGH and never automatic, whatever the scores); Step 2: impact (if it goes wrong, how bad?). Score each 1-3; impact = the HIGHEST score; Step 3: likelihood (how likely is it to go wrong?). Score each 1-3 and ADD them; Step 4: the matrix; Step 5: confidence. |
-| [3. What of this is NOT BUILT YET (verified 2026-11-22)](references/sections/3-what-of-this-is-not-built-yet-verified-2026-11.md) | Do not tell anyone a step ran unless it exists. |
-| [4. The three sources of change and the route each takes](references/sections/4-the-three-sources-of-change-and-the-route-each.md) | Every route ends at the same gate: classify (section 2), then the path. Covers: 4.1 James asks (chat, or his own PR); 4.2 A player files an issue; 4.3 An agent proposes a technical change. |
-| [5. Branch, PR and merge rules](references/sections/5-branch-pr-and-merge-rules.md) | History follows the README: 205 PRs merged in 24 days, with |
-| [6. Non-negotiables, with the reason and the incident](references/sections/6-non-negotiables-with-the-reason-and-the-incide.md) | Each was checked in git history. Covers: Rollback authority. |
-| [7. Pre-merge checklist](references/sections/7-pre-merge-checklist.md) | Run through this for every PR. |
-| [8. What a reviewer (James) must see](references/sections/8-what-a-reviewer-james-must-see.md) | In the PR description, in plain English, in this order: |
-| [9. Proposed practices (not yet adopted by James)](references/sections/9-proposed-practices-not-yet-adopted-by-james.md) | That file also holds the index of every proposal made in the other skills |
-| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | Written 2026-11-22 from README.md, CHANGES.md, docs/agents/, .claude/agents/*.md, |
+| [2. Classify the change (DOCTRINE: PR #232, merged 22 Nov 2026)](references/sections/2-classify-the-change-doctrine-pr-232-merged-22.md) | Step 1: hard stops (any one = HIGH and never automatic, whatever the scores); Step 2: impact (if it goes wrong, how bad?). Score each 1-3; impact = the HIGHEST score; Step 3: likelihood (how likely is it to go wrong?). Score each 1-3 and ADD them; Step 4: the matrix; Step 5: confidence |
+| [3. What of this is NOT BUILT YET (verified 2026-11-22)](references/sections/3-what-of-this-is-not-built-yet-verified-2026-11.md) | - |
+| [4. The three sources of change and the route each takes](references/sections/4-the-three-sources-of-change-and-the-route-each.md) | 4.1 James asks (chat, or his own PR); 4.2 A player files an issue; 4.3 An agent proposes a technical change |
+| [5. Branch, PR and merge rules](references/sections/5-branch-pr-and-merge-rules.md) | - |
+| [6. Non-negotiables, with the reason and the incident](references/sections/6-non-negotiables-with-the-reason-and-the-incide.md) | Rollback authority |
+| [7. Pre-merge checklist](references/sections/7-pre-merge-checklist.md) | - |
+| [8. What a reviewer (James) must see](references/sections/8-what-a-reviewer-james-must-see.md) | - |
+| [9. Proposed practices (not yet adopted by James)](references/sections/9-proposed-practices-not-yet-adopted-by-james.md) | - |
+| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | - |

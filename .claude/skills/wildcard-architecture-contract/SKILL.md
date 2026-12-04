@@ -48,14 +48,14 @@ came with PR #232, merged on 22 Nov 2026 (`0802d4f`), and are on `main`: what re
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [1. Words used here](references/sections/1-words-used-here.md) | Word Meaning |
-| [2. The system on one page](references/sections/2-the-system-on-one-page.md) | UPSTREAM (not ours, pinned per manager release) GITHUB: JaTynan/coa-wildcard-mystic (PUBLIC) |
-| [3. From a merged pull request to a player's screen](references/sections/3-from-a-merged-pull-request-to-a-player-s-scree.md) | Know which one your change is on before you promise anyone a date. |
-| [4. Load-bearing decisions and why](references/sections/4-load-bearing-decisions-and-why.md) | Each of these holds something up. |
-| [5. Invariants](references/sections/5-invariants.md) | Each is a statement you can test. |
-| [6. Known violations as of 2026-11-22](references/sections/6-known-violations-as-of-2026-11-22.md) | Found by running the static check on the checkout of 2026-11-22 (it prints these as KNOWN, and exits 1 only for a |
-| [7. Known weak points](references/sections/7-known-weak-points.md) | Severity: High = can take the server down or expose something, with no automatic guard. |
-| [8. Boundaries: which layer does my change belong in?](references/sections/8-boundaries-which-layer-does-my-change-belong-i.md) | Pick the first row that fits. |
-| [9. Provenance and maintenance](references/sections/9-provenance-and-maintenance.md) | Written 2026-11-22 from the checkout at fcfee51 (PR #232's head on 62a26e4; |
+| [1. Words used here](references/sections/1-words-used-here.md) | - |
+| [2. The system on one page](references/sections/2-the-system-on-one-page.md) | - |
+| [3. From a merged pull request to a player's screen](references/sections/3-from-a-merged-pull-request-to-a-player-s-scree.md) | - |
+| [4. Load-bearing decisions and why](references/sections/4-load-bearing-decisions-and-why.md) | - |
+| [5. Invariants](references/sections/5-invariants.md) | - |
+| [6. Known violations as of 2026-11-22](references/sections/6-known-violations-as-of-2026-11-22.md) | - |
+| [7. Known weak points](references/sections/7-known-weak-points.md) | - |
+| [8. Boundaries: which layer does my change belong in?](references/sections/8-boundaries-which-layer-does-my-change-belong-i.md) | - |
+| [9. Provenance and maintenance](references/sections/9-provenance-and-maintenance.md) | - |

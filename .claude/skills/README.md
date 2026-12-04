@@ -81,7 +81,7 @@ Requests that look alike:
 | A value change to a setting already in `server-settings.txt`, **inside the range its comment states** | `wildcard-change-control` section 2 ("Standard changes"); `wildcard-settings-and-flags` section 8 | `repo_lint.py --only settings`; `settings_change_report.py` |
 | A setting whose comment states no range (the bot counts, for one) | Not a standard change: score it with `wildcard-change-control`; James merges | the same |
 | A new enchant SQL file using an existing recipe | `ascension-restoration` sections 3, 5 and 8; `wildcard-change-control` section 2 | `enchant_sql_lint.py`, `repo_lint.py --only sql` |
-| A C++ patch | `wildcard-patch-authoring` (all of it); `wildcard-change-control` section 2 | `preflight.py latest`, `check_patch_files.py`, `repo_lint.py` |
+| A C++ patch | `wildcard-patch-authoring` (all of it); `wildcard-change-control` section 2 | `preflight.py running`, `check_patch_files.py`, `repo_lint.py` |
 | Anything under `patch-night/`, `.github/`, `vm/`, `signup/`, `.claude/`, `docs/agents/` | `wildcard-change-control` section 2, step 1: these are hard stops and always wait for James | |
 
 Every PR also needs its text written to the house style: `wildcard-docs-and-publishing` sections 3 to 5.
@@ -90,7 +90,8 @@ skill-maintenance PR (hard stop 6).
 
 ## Reading order for a newcomer
 
-About an hour. Read the SKILL.md only; open reference files when a task needs them.
+About an hour. Read each SKILL.md front page; open a section file from its index only when the item below names
+that section, and other reference files when a task needs them.
 
 1. `wildcard-architecture-contract`: what the system is and what must not break.
 2. `wildcard-change-control`: sections 1 to 3 (what is doctrine, how to classify, what is not built).
@@ -169,8 +170,9 @@ diff /tmp/have.txt /tmp/listed.txt && echo "index matches the folders"
 # Every script named on this page exists
 grep -o '\.claude/skills/[a-z-]*/scripts/[a-z_]*\.py' .claude/skills/README.md | sort -u | xargs ls > /dev/null && echo "all scripts exist"
 # The section numbers quoted above still match
-grep -n "^### 4.2\|^### Standard changes" .claude/skills/wildcard-change-control/SKILL.md
-grep -n "^## 8\. Checklists" .claude/skills/wildcard-settings-and-flags/SKILL.md
-grep -n "^## 11\. The pre-merge check set" .claude/skills/wildcard-validation-and-qa/SKILL.md
-grep -n "^## 5\. SQL file conventions" .claude/skills/ascension-restoration/SKILL.md
+# (since 4 Dec 2026 sections live in references/sections/, one file each)
+grep -rn "^### 4.2\|^### Standard changes" .claude/skills/wildcard-change-control/references/sections/
+grep -rn "^## 8\. Checklists" .claude/skills/wildcard-settings-and-flags/references/sections/
+grep -rn "^## 11\. The pre-merge check set" .claude/skills/wildcard-validation-and-qa/references/sections/
+grep -rn "^## 5\. SQL file conventions" .claude/skills/ascension-restoration/references/sections/
 ```

@@ -30,14 +30,14 @@ the entry says "not known" and stops. It does not guess.
 Each section is its own file. "Section N" in other skills means the file whose title starts with N. Paths written
 in plain text inside a section (references/..., scripts/...) are relative to this skill folder.
 
-| Section | What it holds |
+| Section | Subsections |
 |---|---|
-| [When to use this skill](references/sections/when-to-use-this-skill.md) | Before you propose a fix, a setting change or an experiment: check whether it was tried, |
-| [How to use it (two minutes)](references/sections/how-to-use-it-two-minutes.md) | 1. Find the theme in the table below and open that one reference file. Do not |
-| [Words used in every file](references/sections/words-used-in-every-file.md) | Status words: fixed (a commit says so; |
-| [Index of entries](references/sections/index-of-entries.md) | ### Builds and core updates ( references/build-and-core-updates.md ) Covers: Builds and core updates (`references/build-and-core-updates.md`); Patch night and settings (`references/patch-night-and-settings.md`); Performance and bots (`references/performance-and-bots.md`); Enchants and spells (`references/enchants-and-spells.md`); Client, launcher, site (`references/client-launcher-site.md`). |
-| [Settled battles: do not re-fight these](references/sections/settled-battles-do-not-re-fight-these.md) | Each line is a thing that looks like a good idea and has a recorded outcome. |
-| [Open questions history leaves unanswered](references/sections/open-questions-history-leaves-unanswered.md) | Each is something a reader will want to know and the repository does not say. Covers: Lag spikes (the top priority); Enchants; Builds, patch night, client; Branches and process. |
-| [Patterns that repeat across themes](references/sections/patterns-that-repeat-across-themes.md) | These are observations from the entries, not rules. |
-| [How to add an entry](references/sections/how-to-add-an-entry.md) | Add an entry when an investigation closes, a fix is reverted, a test result is recorded, or an experiment ends |
-| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | Written 2026-11-22 from the repository alone, at origin/main = d3e030f (710 commits, 205 merged pull |
+| [When to use this skill](references/sections/when-to-use-this-skill.md) | - |
+| [How to use it (two minutes)](references/sections/how-to-use-it-two-minutes.md) | - |
+| [Words used in every file](references/sections/words-used-in-every-file.md) | - |
+| [Index of entries](references/sections/index-of-entries.md) | Builds and core updates (`references/build-and-core-updates.md`); Patch night and settings (`references/patch-night-and-settings.md`); Performance and bots (`references/performance-and-bots.md`); Enchants and spells (`references/enchants-and-spells.md`); Client, launcher, site (`references/client-launcher-site.md`) |
+| [Settled battles: do not re-fight these](references/sections/settled-battles-do-not-re-fight-these.md) | - |
+| [Open questions history leaves unanswered](references/sections/open-questions-history-leaves-unanswered.md) | Lag spikes (the top priority); Enchants; Builds, patch night, client; Branches and process |
+| [Patterns that repeat across themes](references/sections/patterns-that-repeat-across-themes.md) | - |
+| [How to add an entry](references/sections/how-to-add-an-entry.md) | - |
+| [Provenance and maintenance](references/sections/provenance-and-maintenance.md) | - |
