@@ -81,7 +81,7 @@ The website's Build planner lists it as the player build "Cryomancer healer" (`P
 
 | Point | How to settle it |
 |---|---|
-| Bots still roll and cast Icy Penance: the pinned SQUID pick table has it as a core part of build "Cryotherapist", and bots are not steered to Mage Armor, Life Tap, Circle of Healing, Prayer of Mending or Frozen Light | A patch that changes the "Cryotherapist" picks in `CoaWildcardPicks.cpp` (Icy Penance below 0, the S4 parts at 4) and stops the bot casting Penance; needs `patch-reviewer` and a build |
+| The pinned SQUID pick table for build "Cryotherapist" (Icy Penance as a core part) does not include Spirit Frost or Fingers of Light, and bots are not steered to Mage Armor, Life Tap, Circle of Healing, Prayer of Mending or Frozen Light | A patch that changes the "Cryotherapist" picks in `CoaWildcardPicks.cpp` (the S4 parts at 4; Icy Penance depends on the open point below) and stops the bot casting Penance; needs `patch-reviewer` and a build |
 | Add the mage talent Fingers of Frost, so Fingers of Light has something to raise? | James's call; Deep Freeze is the payoff (heals 5 and applies Cryotherapy) |
 | Does Icy Penance spend Spirit Frost charges on our version? | The current Spirit Frost tooltip does not say so (the older one did); check in game. If not, Icy Penance on cooldown is cheap group healing |
 | The Frozen Light Mystic Enchant scroll (852198) is broken: it teaches a broken spell (tracker) | Not needed for this build: Frozen Light comes from the talent list |
