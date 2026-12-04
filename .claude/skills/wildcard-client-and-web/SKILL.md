@@ -37,6 +37,7 @@ cited below are from `docs/agents/context/change-risk.md`, which came with PR #2
 | A friend cannot connect / the launcher is stuck / sign-up fails | 6.6, 6.7, 6.8 (read-only diagnosis) |
 | "My Report Bug never became an issue" | section 7 and `references/bug-report-relay.md` |
 | Any change under `launcher/`, `signup/`, `addon/`, `client-patch/` | section 1 (hard stops) first, then 6.1, then the runbook for it |
+| Any change to a website page, `style.css` or `site.js` | `docs/website-guidelines.md` (theme roles, layout, accessibility, caching, changelog) |
 | What a player report is asking for, and its risk class | `wildcard-change-control` (this skill only covers the relay) |
 
 Words used once and then assumed:
