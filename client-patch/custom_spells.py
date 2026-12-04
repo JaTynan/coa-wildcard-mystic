@@ -103,10 +103,11 @@ JUGGERNAUT_GUARD = 9990067         # hidden: 10% less damage taken, immune to sl
 IMPACT = 9990068                   # full: the next damaging attack or spell deals 30% more (the server adds the knockback and its cost)
 # Festering Rot (Mystic Enchant card, client-patch/custom_cards.py; the damage is spell_wcme_festering_rot's hook in
 # mystic-enchants-scripts.patch, the proc rate is in sql/enchants/238-festering-rot.sql)
-FESTERING_ROT = 9990069            # the card: melee hits have a chance (per minute, so weapon speed doesn't matter) to add Festering
-FESTERING = 9990070                # debuff on the enemy: stacks = 10% more damage from the caster's diseases and bleeds each
+FESTERING_ROT = 9990069            # the card: auto attacks have a chance (per minute, so weapon speed doesn't matter) to add Festering
+FESTERING = 9990070                # debuff on the enemy, one per attacker: stacks = 10% more damage from that attacker's diseases and bleeds
+STACKS_PER_CASTER = 0x80           # AttributesEx3 (column 7): each attacker keeps their own Festering on the target
 PROC_TRIGGER_SPELL = 42            # aura type: cast the spell in the trigger column (116) on a proc
-MELEE_HITS = 0x4 | 0x10            # proc flags: auto attacks and melee abilities
+AUTO_ATTACKS = 0x4                 # proc flags: melee auto attacks only (procs per minute then really ignores weapon speed)
 LASTS_30_SEC, COMBAT_RANGE, ENEMY = 9, 2, 6  # duration index, range index, effect target
 MECHANIC_IMMUNITY, MECHANIC_DURATION_MOD = 77, 232  # aura types; misc = the mechanic
 MECHANIC_FEAR, MECHANIC_ROOT, MECHANIC_SNARE, MECHANIC_STUN = 5, 7, 11, 12
@@ -523,16 +524,16 @@ SPELLS = {
                     3836, 0, [(MOD_HEALING_PCT, -30, 0)], {4: PASSIVE}),  # hidden like a passive
 }
 SPELLS[FESTERING_ROT] = ('Festering Rot',
-                         'Your melee attacks have a chance to make the target fester, about 10 times a minute whatever '
+                         'Your melee auto attacks have a chance to make the target fester, about 10 times a minute whatever '
                          'your weapon speed. Each stack of Festering makes your diseases and bleeds deal 10% more damage '
                          'to that target, up to 10 stacks. Festering lasts 30 sec, and each new stack renews it.',
                          '', 1766, 0, [(PROC_TRIGGER_SPELL, 0, 0)],  # Ebon Plaguebringer's icon
-                         {4: PASSIVE, 34: MELEE_HITS, 35: 100, 116: FESTERING})
+                         {4: PASSIVE, 34: AUTO_ATTACKS, 35: 100, 116: FESTERING})
 SPELLS[FESTERING] = ('Festering',
                      'Diseases and bleeds from the attacker who applied it deal 10% more damage per stack.',
                      'Diseases and bleeds from the caster deal $s1% more damage to you per stack.',
                      264, 10, [(DUMMY, 10, 0)],  # Crypt Fever's icon; the server reads the stacks
-                     {4: 0x80000000 | DEBUFF, 40: LASTS_30_SEC, 46: COMBAT_RANGE, 86: ENEMY})
+                     {4: 0x80000000 | DEBUFF, 7: STACKS_PER_CASTER, 40: LASTS_30_SEC, 46: COMBAT_RANGE, 86: ENEMY})
 SPELLS[APOSTATE_HOLY_FIRE_HIT] = ('Flames of the Apostate', 'Holy Fire has 6% more chance to hit.', '', 4828, 0,
                                   [(ADD_FLAT_MODIFIER, 6, SPELLMOD_RESIST_MISS_CHANCE)],
                                   {4: HIDDEN, 122: 0x100000, 208: 6})  # Holy Fire's class mask (Priest)
