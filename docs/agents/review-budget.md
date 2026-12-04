@@ -44,6 +44,21 @@ changes is how many agents run them and how much each one reads.
 
 Three or four runs for a pull request, against seven to ten in wave 1.
 
+## Keeping what agents load small (4 Dec 2026)
+
+Skills used to load whole (25-44 KB each). Each `SKILL.md` is now a front page (routing, start here, an index of
+sections with a line on what each holds), and each section is its own file in `references/sections/`, read only
+when needed. Front pages went from about 97,000 words in total to about 16,000, with no text removed.
+
+- A pull request that edits `CLAUDE.md`, a skill, an agent file or a context pack runs
+  `python3 -I tools/agents/budget_check.py` and stays within budget (front page 1,300 words, section 2,500, other
+  reference file 6,000, agent file 1,500, context pack 1,200, other docs/agents file 1,000, CLAUDE.md 400).
+- New material goes into the section file it belongs to; the front page only gains an index row. A section that
+  passes its budget is split in two along its `###` headings.
+- Correct, don't append: when a dated fact changes ("as of 2026-11-22"), replace the line and its date. A
+  correction added under an old line doubles the cost of reading both.
+- A budget is raised only with a reason in `budget_check.py`'s exception list and James's OK in the pull request.
+
 ## What does not change
 
 Every pull request still gets a code review, a risk block and a verifier status before James is told it is

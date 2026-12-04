@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static check of the architecture contract (the numbered invariants in SKILL.md).
+"""Static check of the architecture contract (the numbered invariants in references/sections/5-invariants.md).
 
 Usage:  python3 -I .claude/skills/wildcard-architecture-contract/scripts/check_contract.py [repo root] [--strict]
 
@@ -8,7 +8,7 @@ Reads the repository only (files and `git` history); changes nothing and needs n
 database. Python 3 standard library only. Each line is PASS, KNOWN, FAIL or INFO with the invariant number it
 belongs to. FAIL means the invariant does not hold as written today; it does not by itself mean the server is
 broken. KNOWN is a FAIL whose exact text is in the KNOWN_FAILS list below: the violations already understood and
-listed under "Known violations" in SKILL.md as of 2026-11-22. A known line whose text changes (one more file, one
+listed in references/sections/6-known-violations-as-of-2026-11-22.md as of 2026-11-22. A known line whose text changes (one more file, one
 more commit) becomes a FAIL again on purpose.
 
 Exit codes: 0 = no FAIL (KNOWN lines allowed); 1 = at least one FAIL, or with --strict at least one FAIL or KNOWN;
@@ -43,8 +43,8 @@ if not os.path.isfile(os.path.join(REPO, 'CHANGES.md')):
     sys.exit(2)
 fails = 0
 known = 0
-# Exact FAIL lines already understood (SKILL.md, "Known violations"; re-checked 2026-11-24: V1, V6 and V8 cleared). Compared as
-# "[invariant] text". Remove a line here when its violation is fixed; never add one without a V-row in SKILL.md.
+# Exact FAIL lines already understood (references/sections/6-known-violations-as-of-2026-11-22.md; re-checked 2026-11-24: V1, V6 and V8 cleared). Compared as
+# "[invariant] text". Remove a line here when its violation is fixed; never add one without a V-row in that section file.
 KNOWN_FAILS = {
     "[I3] README.md names missing patch files: ['mystic-enchants-skip-missing.patch']",
     '[I7] spell_proc rows written but not listed in wcme_owned, so 000-reset never removes them: 005: [282040, 285100]; 007: [276302, 979137]; 017: [1587050]; 020: [1180480]; 038: [1544910]',
@@ -348,5 +348,5 @@ addons = sorted(d for d in os.listdir(os.path.join(REPO, 'addon')) if os.path.is
 say('INFO', 'note', f'addons in the repo: {addons}; in the build zip: {packaged} (patch night copies all of them from main anyway)')
 
 print(f'\n{fails} FAIL line(s), {known} KNOWN line(s). FAIL = an invariant does not hold as written and is not on '
-      f'the known list; KNOWN = see SKILL.md, "Known violations".')
+      f'the known list; KNOWN = see references/sections/6-known-violations-as-of-2026-11-22.md.')
 sys.exit(1 if fails or (known and STRICT) else 0)

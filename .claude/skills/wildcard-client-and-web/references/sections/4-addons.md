@@ -1,0 +1,24 @@
+## 4. Addons
+
+<!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
+
+
+Read `references/addons.md` before editing any addon: what each function patches, the server whisper protocol,
+3.3.5 constraints, the freeze fix, the third-party pin rules, and the manual test list.
+
+| Addon | Version | Job |
+|---|---|---|
+| `WildcardEnchants` | 1.11 | Lets Wildcard characters use Mystic Enchants in the client |
+| `WildcardMastery` | 1.0 | Shows Profession Mastery; `/mastery` |
+| `WildcardCombatLogFix` | 1.0 | Un-sticks the combat log so damage meters work; `/clf` |
+| 11 third-party addons | pinned commits | Downloaded by patch night from their own repositories; their code is never in this repo |
+
+- Versions are declared only in each `.toc` (`## Version:`); no Lua file carries a version, so they cannot disagree.
+- **Every player needs WildcardEnchants**: the Ascension client hides the Mystic Enchant tab, fails its own rule
+  checks, returns an empty enchant list and keeps no slot record for Wildcard characters. The addon undoes those
+  four things; the server (`CoA.MysticEnchants.AllowWildcard = 1`) still checks every request.
+- `EnchantData.lua` (6,440 enchants) and `TooltipData.lua` (203 twin pairs) say "Generated" in their headers, but
+  **no generator is in this repository**. `TooltipData.lua` must change together with twin links in
+  `sql/enchants/`.
+- Route to players: merge -> next patch-night run copies `addon/*` to the master client -> site republished after
+  the start -> friend's next launcher start -> game restart or `/reload`.
