@@ -29,8 +29,11 @@ const Wildcard = (() => {
     return node;
   }
 
-  // Header and footer.
-  function chrome() {
+  // Header and footer. Each page builds its header from an inline script right after <body>, before any content is
+  // drawn (4 Dec: built on DOMContentLoaded, the page first drew without it, then the header arrived and pushed the
+  // title and everything else down, a jiggle and a flash on every load). The footer waits for the whole page.
+  function header() {
+    if (document.querySelector(".site-header")) return;
     const page = document.body.dataset.page;
     const nav = el("nav", { class: "site-nav", "aria-label": "Site" },
       PAGES.map(([id, href, label]) => el("a", { href, "aria-current": id === page ? "page" : null }, label)));
@@ -48,6 +51,8 @@ const Wildcard = (() => {
     measure();
     window.addEventListener("resize", measure);
     if (window.ResizeObserver) new ResizeObserver(measure).observe(header);
+  }
+  function footer() {
     document.body.append(el("footer", { class: "site-footer" },
       el("div", { class: "inner" },
         el("span", {}, "Wildcard: James's World of Warcraft server."),
@@ -319,7 +324,8 @@ const Wildcard = (() => {
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") hideTip(); });
 
   document.addEventListener("DOMContentLoaded", () => {
-    chrome();
+    header();
+    footer();
     onStatus(showPill);
     setInterval(refresh, 60000);
     setInterval(tick, 1000);
@@ -570,7 +576,7 @@ const Wildcard = (() => {
       chosen ? "✓ In build" : label);
   }
 
-  return { el, status, onStatus, refresh, players, bots, renderEvent, changes, changeItem, tooltips, icon, tipCard, attachTip,
+  return { el, header, status, onStatus, refresh, players, bots, renderEvent, changes, changeItem, tooltips, icon, tipCard, attachTip,
            build: { blank: blankBuild, encode: encodeBuild, decode: decodeBuild, load: loadBuild, save: saveBuild,
                     rules: buildRules, counts: buildCounts, ops: buildOps, bar: buildBar, change: changeBuild,
                     onChange: (f) => buildListeners.push(f), button: pickButton, slots: SLOTS,

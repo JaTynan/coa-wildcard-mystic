@@ -54,7 +54,8 @@ a:hover { color: var(--bright); }
         background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
         text-decoration: none; }
 .pill b { color: var(--text); font-weight: 600; }
-.site-header .pill { flex: 0 0 auto; }
+/* Room for "Online · 12 playing" from the start, so the links do not move when the status arrives. */
+.site-header .pill { flex: 0 0 auto; min-width: 11.5em; justify-content: center; }
 @media (max-width: 860px) {
   /* On a phone the wrapped links take several lines, so the header scrolls away with the page instead of sticking. */
   .site-header { position: static; }
