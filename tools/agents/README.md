@@ -1,0 +1,19 @@
+# Agent tools
+
+Small scripts that save agents from rediscovering facts (4 Dec 2026, James: "lists of where to look for things to save
+agents trawling"). Standard library plus the system MariaDB; nothing here touches the server.
+
+| Script | Use |
+|---|---|
+| `wcme_index.py` | Build a local fact index once (`build --dbc <client dbc folder> --core <core checkout>`), then `card <entry>`, `where <spell>`, `name "<name>"`. A card replaces most greps for one entry. |
+| `sqlcheck.py` | `--core <core> <sql files>`: a throwaway MariaDB in strict mode proves the files run twice the same and that `000-reset` takes back what they add. Seconds, not a 170k-token replay. `--all` replays every file. |
+| `pick.py` | Pick the next fix batch from the ledger by triage call (`--call DATA-PROC --count 25 --out /tmp/b.csv`). |
+
+Inputs a new session needs:
+- the client DBC folder: stage `C:\Games\CoA Server\Data\dbc` (or `F:\CoAClient\Data\...`) from the VM, or use the copy
+  already staged at `/mnt/user-data/uploads/CoA Server/Data/dbc`;
+- the core at the release the server runs: `.claude/skills/wildcard-patch-authoring/scripts/preflight.py running --keep`
+  leaves it in `/tmp/wildcard-preflight-*/core` (delete the workspace when done).
+
+Cards print client tooltip text: read it, never paste it into the repository.
+How these fit the fix workflow: `docs/agents/context/ability-fix-playbook.md` and `mechanics-map.md`.

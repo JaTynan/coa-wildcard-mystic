@@ -5553,6 +5553,28 @@ Set-Content $file $text -NoNewline
 # sql/enchants/229-wave2-02-scripts.sql binds the spell scripts; the player hooks need no rows. Each part's comment
 # says which tooltip clause it adds.
 Write-Host "Patch: fix wave 2 batch 02 (Taste of Success damage, Tracking Mastery, Wind Gate and Evacuate, Build: Spider Bomb, Xorothian Sigil)"
+# ---- Fix wave 2, batch 01 (4 Dec 2026; docs/audits/ability-ledger.csv): General talents that did nothing. James:
+# broken to working, ballpark balance, every clause of the tooltip. sql/enchants/225-wave2-01-data.sql gives the
+# procs their rows and sql/enchants/226-wave2-01-scripts.sql binds the scripts; the hook class needs no rows.
+# - Madness of the Old Gods (272960): every Tentacle of the Old Gods summon (every summon spell of that name: the
+#   General talent's, the enchants', the CoA Void Herald's) gives Madness of the Old Gods (272952, +5% damage).
+# - Electrified Grasp (273059, CoA 1571514): Stormbringer's Lightning Blast (273057, CoA 1571492) lays its slowing
+#   ground (273060 / 1571494) only for a holder of Electrified Grasp. It slowed for everyone before; the Stormbringer
+#   tooltips make the slow depend on Electrified Grasp.
+# - Goldrinn's Guile (275743, CoA 1575540): finishing moves have the talent's chance per combo point (5%, 20% in a
+#   Worgen Form; the data's per-combo-point values) to give the buff (275755 / CoA 1575542). Vampiric Touch cast
+#   with the General buff deals its 75% more (the data gives it to Mind Blast only).
+# - Goremaw's Bite (277924): damaging Rogue finishers have 3% per combo point to give Goremaw's Bite (277923). The
+#   next damaging Rogue finisher uses it up: the Shadow lash (277925, its data's proc) and the 5 combo points
+#   (277926) on the target a tenth of a second later, after the finisher has spent its own. The data's helper for
+#   those points (277927) puts them on the player, so it is not used.
+# - Swashbuckling Duelist (276668, 276667, CoA 1577694 and 1577714): Sinister Strike while Swashbuckling (one
+#   one-handed weapon, empty off hand, not shapeshifted) gives Swashbuckling Duelist (997054 / CoA 1577715); the
+#   next Mongoose Bite while Swashbuckling uses it up and fires its data's Pirate's Flurry.
+# - I Have The High Ground (281319, CoA 1579560), Duck Hunting (281358, CoA 1579726) and Spectre (281505, CoA
+#   1580157): the talents' own percentages, each stacking with the Mystic Enchant of the same name (James: all-damage
+#   talents stack). The "additional strike" of the first two is added to the hit itself (same total).
+Write-Host "Patch: fix wave 2 batch 01 (Madness of the Old Gods, Electrified Grasp, Goldrinn's Guile, Goremaw's Bite, Swashbuckling Duelist, High Ground, Duck Hunting, Spectre)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
@@ -5630,6 +5652,68 @@ class spell_wcme_taste_of_success : public SpellScript
             return;
         bool const player = target->GetCharmerOrOwnerPlayerOrPlayerItself() != nullptr;
         SetHitDamage(int32(GetHitDamage() * (player ? 1.10f : 1.30f)));
+$class = @'
+// Wildcard: fix wave 2, batch 01 (4 Dec 2026). sql/enchants/226-wave2-01-scripts.sql binds the scripts and
+// 225-wave2-01-data.sql gives the procs their rows; the hook class needs no rows.
+namespace WcmeW2b01
+{
+static bool Named(SpellInfo const* spell, char const* name)
+{
+    return spell && spell->SpellName[0] && std::strcmp(spell->SpellName[0], name) == 0;
+}
+
+// One one-handed weapon, an empty off-hand slot, not shapeshifted: as WcmeSwashbuckling in WcmeEnchantScripts.cpp.
+static bool Swashbuckling(Unit const* unit)
+{
+    Player const* player = unit ? unit->ToPlayer() : nullptr;
+    if (!player || player->GetShapeshiftForm() != FORM_NONE)
+        return false;
+    Item const* main = player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+    uint32 const type = main ? main->GetTemplate()->InventoryType : 0;
+    return (type == INVTYPE_WEAPON || type == INVTYPE_WEAPONMAINHAND) &&
+        !player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+}
+
+// A Rogue finishing move that deals damage, directly or over time.
+static bool DamagingRogueFinisher(SpellInfo const* spell)
+{
+    if (!spell || spell->SpellFamilyName != SPELLFAMILY_ROGUE || !spell->NeedsComboPoints())
+        return false;
+    for (SpellEffectInfo const& effect : spell->Effects)
+        if (effect.Effect == SPELL_EFFECT_SCHOOL_DAMAGE || effect.Effect == SPELL_EFFECT_WEAPON_DAMAGE ||
+            effect.Effect == SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL || effect.Effect == SPELL_EFFECT_WEAPON_PERCENT_DAMAGE ||
+            effect.Effect == SPELL_EFFECT_NORMALIZED_WEAPON_DMG || effect.ApplyAuraName == SPELL_AURA_PERIODIC_DAMAGE)
+            return true;
+    return false;
+}
+
+// Any spell named Worgen Form that changes the player's shape (the General ability and its copies).
+static bool InWorgenForm(Unit const* unit)
+{
+    for (AuraEffect const* effect : unit->GetAuraEffectsByType(SPELL_AURA_MOD_SHAPESHIFT))
+        if (Named(effect->GetSpellInfo(), "Worgen Form"))
+            return true;
+    return false;
+}
+
+static int32 AmountOf(Unit const* unit, uint32 spellId)
+{
+    AuraEffect const* effect = unit->GetAuraEffect(spellId, EFFECT_0);
+    return effect ? effect->GetAmount() : 0;
+}
+}
+
+// Madness of the Old Gods (272960): summoning a Tentacle of the Old Gods gives 272952. Bound to every summon spell of
+// a Tentacle (sql 226); the core's Whispers of the Old Gods rule may give the same buff, which only refreshes it.
+class spell_wcme_madness_old_gods_summon : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_madness_old_gods_summon);
+
+    void HandleAfterCast()
+    {
+        if (Unit* caster = GetCaster())
+            if (caster->HasAura(272960))
+                caster->CastSpell(caster, 272952, true);
     }
 
     void Register() override
@@ -5648,6 +5732,20 @@ class spell_wcme_wind_gate : public SpellScript
     {
         if (Unit* caster = GetCaster())
             while (caster->RemoveDynObject(WcmeW2b02::WIND_GATE)) { }
+        AfterCast += SpellCastFn(spell_wcme_madness_old_gods_summon::HandleAfterCast);
+    }
+};
+
+// Electrified Grasp (273059, CoA 1571514): Lightning Blast's third effect (the slowing ground) needs it.
+class spell_wcme_electrified_grasp_gate : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_electrified_grasp_gate);
+
+    void Gate(SpellEffIndex effIndex)
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !(caster->HasAura(273059) || caster->HasAura(1571514)))
+            PreventHitDefaultEffect(effIndex);
     }
 
     void Register() override
@@ -5698,6 +5796,66 @@ class spell_wcme_wind_gate_evacuate : public SpellScript
             speedXY, speedZ);
         if (Player* ally = target->ToPlayer())
             sScriptMgr->AnticheatSetUnderACKmount(ally);
+        OnEffectLaunch += SpellEffectFn(spell_wcme_electrified_grasp_gate::Gate, EFFECT_2, SPELL_EFFECT_TRIGGER_SPELL);
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_electrified_grasp_gate::Gate, EFFECT_2, SPELL_EFFECT_TRIGGER_SPELL);
+    }
+};
+
+// Goldrinn's Guile talent (275743, CoA 1575540): a finishing move rolls the first effect's chance per combo point
+// (the second effect's in a Worgen Form) and gives the buff. Proc row: cast phase, while the points are still held.
+class spell_wcme_goldrinns_guile_talent : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_goldrinns_guile_talent);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* actor = eventInfo.GetActor();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!actor || !spell || !spell->NeedsComboPoints())
+            return false;
+        uint8 const points = actor->GetComboPoints();
+        if (!points)
+            return false;
+        SpellEffIndex const index = WcmeW2b01::InWorgenForm(actor) ? EFFECT_1 : EFFECT_0;
+        return roll_chance_f(GetSpellInfo()->Effects[index].PointsPerComboPoint * points);
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(GetTarget(), GetId() == 1575540 ? 1575542 : 275755, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_goldrinns_guile_talent::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_goldrinns_guile_talent::HandleProc);
+    }
+};
+
+// Goldrinn's Guile buff (275755): its data's proc (2 combo points and 40 energy, 275754) runs as normal; a Vampiric
+// Touch it empowers also deals the third effect's 75% more, which the data gives to Mind Blast only. The proc row is
+// on the hit, after Vampiric Touch's aura is on the target.
+class spell_wcme_goldrinns_guile_buff : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_goldrinns_guile_buff);
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* actor = eventInfo.GetActor();
+        Unit* target = eventInfo.GetActionTarget();
+        if (!spell || !actor || !target || spell->SpellFamilyName != SPELLFAMILY_PRIEST ||
+            !WcmeW2b01::Named(spell, "Vampiric Touch"))
+            return;
+        Aura* touch = target->GetAura(spell->Id, actor->GetGUID());
+        if (!touch)
+            return;
+        int32 const bonus = GetSpellInfo()->Effects[EFFECT_2].CalcValue();
+        for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+            if (AuraEffect* effect = touch->GetEffect(i))
+                if (effect->GetAuraType() == SPELL_AURA_PERIODIC_DAMAGE)
+                    effect->ChangeAmount(effect->GetAmount() * (100 + bonus) / 100);
     }
 
     void Register() override
@@ -5721,6 +5879,30 @@ class spell_wcme_xorothian_sigil : public SpellScript
         if (!caster || !ally)
             return;
         caster->CastSpell(ally, WcmeW2b02::XOROTHIAN_SIGIL_BUFF, true);
+        OnProc += AuraProcFn(spell_wcme_goldrinns_guile_buff::HandleProc);
+    }
+};
+
+// Goremaw's Bite talent (277924): a damaging Rogue finisher rolls 3% per combo point (the first effect's per-point
+// value) and gives 277923. Proc row: hit phase, where the points are still held and the new buff cannot be used up
+// by the finisher that gave it.
+class spell_wcme_goremaws_bite_talent : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_goremaws_bite_talent);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* actor = eventInfo.GetActor();
+        if (!actor || !WcmeW2b01::DamagingRogueFinisher(eventInfo.GetSpellInfo()))
+            return false;
+        uint8 const points = actor->GetComboPoints();
+        return points && roll_chance_f(GetSpellInfo()->Effects[EFFECT_0].PointsPerComboPoint * points);
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(GetTarget(), 277923, true);
     }
 
     void Register() override
@@ -5748,6 +5930,39 @@ class spell_wcme_build_spider_bomb : public SpellScript
         if (TempSummon* bomb = player->SummonCreature(WcmeW2b02::SPIDER_BOMB, position, TEMPSUMMON_TIMED_DESPAWN, 15000))
             if (bomb->AI())
                 bomb->AI()->SetGUID(target->GetGUID(), 1);
+        DoCheckProc += AuraCheckProcFn(spell_wcme_goremaws_bite_talent::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_goremaws_bite_talent::HandleProc);
+    }
+};
+
+// Goremaw's Bite buff (277923): used up (one charge, sql 225) by the next damaging Rogue finisher. The first effect's
+// data proc casts the Shadow lash; the combo points (277926's amount) go on the target 100 ms later, once the
+// finisher has spent its own.
+class spell_wcme_goremaws_bite_buff : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_goremaws_bite_buff);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetActionTarget() && WcmeW2b01::DamagingRogueFinisher(eventInfo.GetSpellInfo());
+    }
+
+    void HandlePoints(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* actor = eventInfo.GetActor();
+        Unit* target = eventInfo.GetActionTarget();
+        SpellInfo const* gain = sSpellMgr->GetSpellInfo(277926);
+        if (!actor || !target || !gain)
+            return;
+        int8 const points = int8(gain->Effects[EFFECT_0].CalcValue());
+        ObjectGuid const guid = target->GetGUID();
+        actor->m_Events.AddEventAtOffset([actor, guid, points]()
+        {
+            if (Unit* victim = ObjectAccessor::GetUnit(*actor, guid))
+                if (victim->IsAlive())
+                    actor->AddComboPoints(victim, points);
+        }, 100ms);
     }
 
     void Register() override
@@ -5783,10 +5998,129 @@ public:
             WcmeW2b02::GrantTracks(player);
     }
 
+        DoCheckProc += AuraCheckProcFn(spell_wcme_goremaws_bite_buff::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_goremaws_bite_buff::HandlePoints, EFFECT_1, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// Swashbuckling Duelist talents (276668 and 276667; CoA 1577694 and 1577714): Sinister Strike while Swashbuckling
+// gives the buff (997054; CoA 1577715).
+class spell_wcme_swashbuckling_duelist : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_swashbuckling_duelist);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return WcmeW2b01::Named(eventInfo.GetSpellInfo(), "Sinister Strike") && WcmeW2b01::Swashbuckling(eventInfo.GetActor());
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        uint32 const buff = (GetId() == 1577694 || GetId() == 1577714) ? 1577715 : 997054;
+        GetTarget()->CastSpell(GetTarget(), buff, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_swashbuckling_duelist::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_swashbuckling_duelist::HandleProc);
+    }
+};
+
+// Swashbuckling Duelist buff (997054, CoA 1577715): the next Mongoose Bite while Swashbuckling uses it up (one charge,
+// sql 225); its data's proc fires Pirate's Flurry.
+class spell_wcme_swashbuckling_duelist_buff : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_swashbuckling_duelist_buff);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return WcmeW2b01::Named(eventInfo.GetSpellInfo(), "Mongoose Bite") && WcmeW2b01::Swashbuckling(eventInfo.GetActor());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_swashbuckling_duelist_buff::CheckProc);
+    }
+};
+
+// I Have The High Ground (281319, CoA 1579560): more damage on direct hits (abilities and auto attacks) while more
+// than 5 yards above the target. Duck Hunting (281358, CoA 1579726): more damage from abilities and Auto Shot on a
+// target more than 5 yards above you, and such a hit removes the target's Slow Fall. Spectre (281505, CoA 1580157):
+// more periodic damage while stealthed. Each uses its own aura's amount and stacks with the Mystic Enchant of the
+// same name. Players only; every check after that is a lookup by spell id.
+class wcme_wave2_b01_hooks : public UnitScript
+{
+public:
+    wcme_wave2_b01_hooks() : UnitScript("wcme_wave2_b01_hooks", true, { UNITHOOK_MODIFY_MELEE_DAMAGE,
+        UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    static int32 HighGroundPct(Unit const* target, Unit const* attacker)
+    {
+        if (attacker->GetPositionZ() <= target->GetPositionZ() + 5.0f)
+            return 0;
+        return WcmeW2b01::AmountOf(attacker, 281319) + WcmeW2b01::AmountOf(attacker, 1579560);
+    }
+
+    void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
+    {
+        if (!target || !attacker || !damage || target == attacker || !attacker->IsPlayer())
+            return;
+        if (int32 const pct = HighGroundPct(target, attacker))
+            damage = uint32(std::min<int64>(UINT32_MAX, int64(damage) * (100 + pct) / 100));
+    }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* /*spellInfo*/) override
+    {
+        if (!target || !attacker || damage <= 0 || target == attacker || !attacker->IsPlayer())
+            return;
+        int32 pct = HighGroundPct(target, attacker);
+        if (target->GetPositionZ() > attacker->GetPositionZ() + 5.0f)
+        {
+            int32 const duck = WcmeW2b01::AmountOf(attacker, 281358) + WcmeW2b01::AmountOf(attacker, 1579726);
+            if (duck)
+            {
+                pct += duck;
+                if (target->HasAuraType(SPELL_AURA_FEATHER_FALL))
+                {
+                    ObjectGuid const guid = target->GetGUID();
+                    attacker->m_Events.AddEventAtOffset([attacker, guid]()
+                    {
+                        if (Unit* victim = ObjectAccessor::GetUnit(*attacker, guid))
+                        {
+                            // Slow Fall and other cast feather falls only: a passive one (an item or racial) would
+                            // stay gone until relog (patch review, 4 Dec).
+                            std::vector<uint32> spells;
+                            for (AuraEffect const* eff : victim->GetAuraEffectsByType(SPELL_AURA_FEATHER_FALL))
+                                if (!eff->GetSpellInfo()->IsPassive())
+                                    spells.push_back(eff->GetId());
+                            for (uint32 id : spells)
+                                victim->RemoveAurasDueToSpell(id);
+                        }
+                    }, 1ms);
+                }
+            }
+        }
+        if (pct)
+            damage = int32(std::min<int64>(INT32_MAX, int64(damage) * (100 + pct) / 100));
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo) override
+    {
+        if (!target || !attacker || !damage || target == attacker || !attacker->IsPlayer() || !attacker->HasStealthAura())
+            return;
+        // The core calls this hook for heal-over-time ticks too: Spectre is damage only.
+        if (spellInfo && (spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) || spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH)))
+            return;
+        if (int32 const pct = WcmeW2b01::AmountOf(attacker, 281505) + WcmeW2b01::AmountOf(attacker, 1580157))
+            damage = uint32(std::min<int64>(UINT32_MAX, int64(damage) * (100 + pct) / 100));
+    }
 };
 
 '@
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_taste_of_success);`n    RegisterSpellScript(spell_wcme_wind_gate);`n    RegisterSpellScript(spell_wcme_wind_gate_evacuate);`n    RegisterSpellScript(spell_wcme_build_spider_bomb);`n    RegisterSpellScript(spell_wcme_xorothian_sigil);`n    new wcme_w2b02_player_hooks();`n")
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_madness_old_gods_summon);`n    RegisterSpellScript(spell_wcme_electrified_grasp_gate);`n    RegisterSpellScript(spell_wcme_goldrinns_guile_talent);`n    RegisterSpellScript(spell_wcme_goldrinns_guile_buff);`n    RegisterSpellScript(spell_wcme_goremaws_bite_talent);`n    RegisterSpellScript(spell_wcme_goremaws_bite_buff);`n    RegisterSpellScript(spell_wcme_swashbuckling_duelist);`n    RegisterSpellScript(spell_wcme_swashbuckling_duelist_buff);`n    new wcme_wave2_b01_hooks();`n")
 Set-Content $file $text -NoNewline
 }
