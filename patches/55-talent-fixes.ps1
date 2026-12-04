@@ -5553,28 +5553,6 @@ Set-Content $file $text -NoNewline
 # sql/enchants/229-wave2-02-scripts.sql binds the spell scripts; the player hooks need no rows. Each part's comment
 # says which tooltip clause it adds.
 Write-Host "Patch: fix wave 2 batch 02 (Taste of Success damage, Tracking Mastery, Wind Gate and Evacuate, Build: Spider Bomb, Xorothian Sigil)"
-# ---- Fix wave 2, batch 01 (4 Dec 2026; docs/audits/ability-ledger.csv): General talents that did nothing. James:
-# broken to working, ballpark balance, every clause of the tooltip. sql/enchants/225-wave2-01-data.sql gives the
-# procs their rows and sql/enchants/226-wave2-01-scripts.sql binds the scripts; the hook class needs no rows.
-# - Madness of the Old Gods (272960): every Tentacle of the Old Gods summon (every summon spell of that name: the
-#   General talent's, the enchants', the CoA Void Herald's) gives Madness of the Old Gods (272952, +5% damage).
-# - Electrified Grasp (273059, CoA 1571514): Stormbringer's Lightning Blast (273057, CoA 1571492) lays its slowing
-#   ground (273060 / 1571494) only for a holder of Electrified Grasp. It slowed for everyone before; the Stormbringer
-#   tooltips make the slow depend on Electrified Grasp.
-# - Goldrinn's Guile (275743, CoA 1575540): finishing moves have the talent's chance per combo point (5%, 20% in a
-#   Worgen Form; the data's per-combo-point values) to give the buff (275755 / CoA 1575542). Vampiric Touch cast
-#   with the General buff deals its 75% more (the data gives it to Mind Blast only).
-# - Goremaw's Bite (277924): damaging Rogue finishers have 3% per combo point to give Goremaw's Bite (277923). The
-#   next damaging Rogue finisher uses it up: the Shadow lash (277925, its data's proc) and the 5 combo points
-#   (277926) on the target a tenth of a second later, after the finisher has spent its own. The data's helper for
-#   those points (277927) puts them on the player, so it is not used.
-# - Swashbuckling Duelist (276668, 276667, CoA 1577694 and 1577714): Sinister Strike while Swashbuckling (one
-#   one-handed weapon, empty off hand, not shapeshifted) gives Swashbuckling Duelist (997054 / CoA 1577715); the
-#   next Mongoose Bite while Swashbuckling uses it up and fires its data's Pirate's Flurry.
-# - I Have The High Ground (281319, CoA 1579560), Duck Hunting (281358, CoA 1579726) and Spectre (281505, CoA
-#   1580157): the talents' own percentages, each stacking with the Mystic Enchant of the same name (James: all-damage
-#   talents stack). The "additional strike" of the first two is added to the hit itself (same total).
-Write-Host "Patch: fix wave 2 batch 01 (Madness of the Old Gods, Electrified Grasp, Goldrinn's Guile, Goremaw's Bite, Swashbuckling Duelist, High Ground, Duck Hunting, Spectre)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
@@ -5652,6 +5630,197 @@ class spell_wcme_taste_of_success : public SpellScript
             return;
         bool const player = target->GetCharmerOrOwnerPlayerOrPlayerItself() != nullptr;
         SetHitDamage(int32(GetHitDamage() * (player ? 1.10f : 1.30f)));
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_wcme_taste_of_success::HandleHit);
+    }
+};
+
+// Wind Gate (280125): the gate is the spell's own ground effect (its summon of a creature no data holds is removed in
+// file 228). One gate per player: a new cast takes the old one away.
+class spell_wcme_wind_gate : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_wind_gate);
+
+    void RemoveOldGate()
+    {
+        if (Unit* caster = GetCaster())
+            while (caster->RemoveDynObject(WcmeW2b02::WIND_GATE)) { }
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_wind_gate::RemoveOldGate);
+    }
+};
+
+// Wind Gate: Evacuate (280126): pulls a party or raid member (not yourself) to your gate, the way the pull spell
+// 280127 would from the gate's spot (the same jump speed and range, measured from the gate, in its line of sight).
+// The cast fails with no gate or a target out of its reach.
+class spell_wcme_wind_gate_evacuate : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_wind_gate_evacuate);
+
+    static DynamicObject* Gate(Unit* caster, Unit* target)
+    {
+        SpellInfo const* pull = sSpellMgr->GetSpellInfo(WcmeW2b02::WIND_GATE_PULL);
+        if (!caster || !target || target == caster || !pull || !target->IsAlive() || !target->IsInWorld() ||
+            target->IsInFlight() || target->GetVehicle() || target->GetTransport() || !target->IsInRaidWith(caster))
+            return nullptr;
+        if (Player* ally = target->ToPlayer(); ally && ally->IsBeingTeleported())
+            return nullptr;
+        DynamicObject* gate = caster->GetDynObject(WcmeW2b02::WIND_GATE);
+        if (!gate || !gate->IsInWorld() || gate->GetMap() != target->GetMap() || !gate->IsWithinLOSInMap(target) ||
+            !gate->IsWithinDistInMap(target, pull->GetMaxRange(true)))
+            return nullptr;
+        return gate;
+    }
+
+    SpellCastResult CheckGate()
+    {
+        return Gate(GetCaster(), GetExplTargetUnit()) ? SPELL_CAST_OK : SPELL_FAILED_BAD_TARGETS;
+    }
+
+    void Pull(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* target = GetHitUnit();
+        DynamicObject* gate = Gate(GetCaster(), target);
+        SpellInfo const* pull = sSpellMgr->GetSpellInfo(WcmeW2b02::WIND_GATE_PULL);
+        if (!gate || !pull)
+            return;
+        int32 const speed = pull->Effects[EFFECT_0].MiscValue;
+        float const speedXY = speed > 0 ? speed * 0.1f : 30.0f;
+        float const speedZ = target->GetDistance(gate) / speedXY * 0.5f * Movement::gravity;
+        target->GetMotionMaster()->MoveJump(gate->GetPositionX(), gate->GetPositionY(), gate->GetPositionZ() + 1.0f,
+            speedXY, speedZ);
+        if (Player* ally = target->ToPlayer())
+            sScriptMgr->AnticheatSetUnderACKmount(ally);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_wind_gate_evacuate::CheckGate);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_wind_gate_evacuate::Pull, EFFECT_0, SPELL_EFFECT_SCRIPT_EFFECT);
+    }
+};
+
+// Xorothian Sigil (280380): effect 0 is a dummy on each party member within 20 yd (file 228); each one gets the class
+// sigil buff, cast by the caster on that ally, as the core does for the Knight of Xoroth copy (801061). A trigger
+// effect would not do: the buff targets its own caster, so it would land on the caster only.
+class spell_wcme_xorothian_sigil : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_xorothian_sigil);
+
+    void Sigil(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* ally = GetHitUnit();
+        if (!caster || !ally)
+            return;
+        caster->CastSpell(ally, WcmeW2b02::XOROTHIAN_SIGIL_BUFF, true);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_xorothian_sigil::Sigil, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// Build: Spider Bomb (289180, 289300-289302): sends a Spider Bomb at your target, which runs to it and detonates. The
+// spell's effect only named Ascension's code. The bomb is the Spider Bomb Factory section's (creature 289204, made in
+// file 154), whose explosion uses this tooltip's own formula (base + 28.85% of attack power + 15% of Fire spell power).
+class spell_wcme_build_spider_bomb : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_build_spider_bomb);
+
+    void Build(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        Unit* target = GetExplTargetUnit();
+        if (!player || !target || !player->IsValidAttackTarget(target))
+            return;
+        Position position = player->GetPosition();
+        player->MovePositionToFirstCollision(position, 1.5f, 0.0f);
+        if (TempSummon* bomb = player->SummonCreature(WcmeW2b02::SPIDER_BOMB, position, TEMPSUMMON_TIMED_DESPAWN, 15000))
+            if (bomb->AI())
+                bomb->AI()->SetGUID(target->GetGUID(), 1);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_wcme_build_spider_bomb::Build, EFFECT_1, SPELL_EFFECT_SCRIPT_EFFECT);
+    }
+};
+
+// Wind Gate teaches Evacuate, and Tracking Mastery hands out the Track spells. Login, level-up and learning a spell
+// only: nothing on the world tick. Both only add spells.
+class wcme_w2b02_player_hooks : public PlayerScript
+{
+public:
+    wcme_w2b02_player_hooks() : PlayerScript("wcme_w2b02_player_hooks", { PLAYERHOOK_ON_LOGIN,
+        PLAYERHOOK_ON_LEVEL_CHANGED, PLAYERHOOK_ON_LEARN_SPELL }) { }
+
+    void OnPlayerLogin(Player* player) override
+    {
+        WcmeW2b02::TeachEvacuate(player);
+        WcmeW2b02::GrantTracks(player);
+    }
+
+    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override
+    {
+        WcmeW2b02::GrantTracks(player);
+    }
+
+    void OnPlayerLearnSpell(Player* player, uint32 spellId) override
+    {
+        if (spellId == WcmeW2b02::WIND_GATE)
+            WcmeW2b02::TeachEvacuate(player);
+        else if (spellId == WcmeW2b02::TRACKING_MASTERY)
+            WcmeW2b02::GrantTracks(player);
+    }
+
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_taste_of_success);`n    RegisterSpellScript(spell_wcme_wind_gate);`n    RegisterSpellScript(spell_wcme_wind_gate_evacuate);`n    RegisterSpellScript(spell_wcme_build_spider_bomb);`n    RegisterSpellScript(spell_wcme_xorothian_sigil);`n    new wcme_w2b02_player_hooks();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Fix wave 2, batch 01 (4 Dec 2026; docs/audits/ability-ledger.csv): General talents that did nothing. James:
+# broken to working, ballpark balance, every clause of the tooltip. sql/enchants/225-wave2-01-data.sql gives the
+# procs their rows and sql/enchants/226-wave2-01-scripts.sql binds the scripts; the hook class needs no rows.
+# - Madness of the Old Gods (272960): every Tentacle of the Old Gods summon (every summon spell of that name: the
+#   General talent's, the enchants', the CoA Void Herald's) gives Madness of the Old Gods (272952, +5% damage).
+# - Electrified Grasp (273059, CoA 1571514): Stormbringer's Lightning Blast (273057, CoA 1571492) lays its slowing
+#   ground (273060 / 1571494) only for a holder of Electrified Grasp. It slowed for everyone before; the Stormbringer
+#   tooltips make the slow depend on Electrified Grasp.
+# - Goldrinn's Guile (275743, CoA 1575540): finishing moves have the talent's chance per combo point (5%, 20% in a
+#   Worgen Form; the data's per-combo-point values) to give the buff (275755 / CoA 1575542). Vampiric Touch cast
+#   with the General buff deals its 75% more (the data gives it to Mind Blast only).
+# - Goremaw's Bite (277924): damaging Rogue finishers have 3% per combo point to give Goremaw's Bite (277923). The
+#   next damaging Rogue finisher uses it up: the Shadow lash (277925, its data's proc) and the 5 combo points
+#   (277926) on the target a tenth of a second later, after the finisher has spent its own. The data's helper for
+#   those points (277927) puts them on the player, so it is not used.
+# - Swashbuckling Duelist (276668, 276667, CoA 1577694 and 1577714): Sinister Strike while Swashbuckling (one
+#   one-handed weapon, empty off hand, not shapeshifted) gives Swashbuckling Duelist (997054 / CoA 1577715); the
+#   next Mongoose Bite while Swashbuckling uses it up and fires its data's Pirate's Flurry.
+# - I Have The High Ground (281319, CoA 1579560), Duck Hunting (281358, CoA 1579726) and Spectre (281505, CoA
+#   1580157): the talents' own percentages, each stacking with the Mystic Enchant of the same name (James: all-damage
+#   talents stack). The "additional strike" of the first two is added to the hit itself (same total).
+Write-Host "Patch: fix wave 2 batch 01 (Madness of the Old Gods, Electrified Grasp, Goldrinn's Guile, Goremaw's Bite, Swashbuckling Duelist, High Ground, Duck Hunting, Spectre)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
 $class = @'
 // Wildcard: fix wave 2, batch 01 (4 Dec 2026). sql/enchants/226-wave2-01-scripts.sql binds the scripts and
 // 225-wave2-01-data.sql gives the procs their rows; the hook class needs no rows.
@@ -5718,20 +5887,6 @@ class spell_wcme_madness_old_gods_summon : public SpellScript
 
     void Register() override
     {
-        OnHit += SpellHitFn(spell_wcme_taste_of_success::HandleHit);
-    }
-};
-
-// Wind Gate (280125): the gate is the spell's own ground effect (its summon of a creature no data holds is removed in
-// file 228). One gate per player: a new cast takes the old one away.
-class spell_wcme_wind_gate : public SpellScript
-{
-    PrepareSpellScript(spell_wcme_wind_gate);
-
-    void RemoveOldGate()
-    {
-        if (Unit* caster = GetCaster())
-            while (caster->RemoveDynObject(WcmeW2b02::WIND_GATE)) { }
         AfterCast += SpellCastFn(spell_wcme_madness_old_gods_summon::HandleAfterCast);
     }
 };
@@ -5750,52 +5905,6 @@ class spell_wcme_electrified_grasp_gate : public SpellScript
 
     void Register() override
     {
-        BeforeCast += SpellCastFn(spell_wcme_wind_gate::RemoveOldGate);
-    }
-};
-
-// Wind Gate: Evacuate (280126): pulls a party or raid member (not yourself) to your gate, the way the pull spell
-// 280127 would from the gate's spot (the same jump speed and range, measured from the gate, in its line of sight).
-// The cast fails with no gate or a target out of its reach.
-class spell_wcme_wind_gate_evacuate : public SpellScript
-{
-    PrepareSpellScript(spell_wcme_wind_gate_evacuate);
-
-    static DynamicObject* Gate(Unit* caster, Unit* target)
-    {
-        SpellInfo const* pull = sSpellMgr->GetSpellInfo(WcmeW2b02::WIND_GATE_PULL);
-        if (!caster || !target || target == caster || !pull || !target->IsAlive() || !target->IsInWorld() ||
-            target->IsInFlight() || target->GetVehicle() || target->GetTransport() || !target->IsInRaidWith(caster))
-            return nullptr;
-        if (Player* ally = target->ToPlayer(); ally && ally->IsBeingTeleported())
-            return nullptr;
-        DynamicObject* gate = caster->GetDynObject(WcmeW2b02::WIND_GATE);
-        if (!gate || !gate->IsInWorld() || gate->GetMap() != target->GetMap() || !gate->IsWithinLOSInMap(target) ||
-            !gate->IsWithinDistInMap(target, pull->GetMaxRange(true)))
-            return nullptr;
-        return gate;
-    }
-
-    SpellCastResult CheckGate()
-    {
-        return Gate(GetCaster(), GetExplTargetUnit()) ? SPELL_CAST_OK : SPELL_FAILED_BAD_TARGETS;
-    }
-
-    void Pull(SpellEffIndex effIndex)
-    {
-        PreventHitDefaultEffect(effIndex);
-        Unit* target = GetHitUnit();
-        DynamicObject* gate = Gate(GetCaster(), target);
-        SpellInfo const* pull = sSpellMgr->GetSpellInfo(WcmeW2b02::WIND_GATE_PULL);
-        if (!gate || !pull)
-            return;
-        int32 const speed = pull->Effects[EFFECT_0].MiscValue;
-        float const speedXY = speed > 0 ? speed * 0.1f : 30.0f;
-        float const speedZ = target->GetDistance(gate) / speedXY * 0.5f * Movement::gravity;
-        target->GetMotionMaster()->MoveJump(gate->GetPositionX(), gate->GetPositionY(), gate->GetPositionZ() + 1.0f,
-            speedXY, speedZ);
-        if (Player* ally = target->ToPlayer())
-            sScriptMgr->AnticheatSetUnderACKmount(ally);
         OnEffectLaunch += SpellEffectFn(spell_wcme_electrified_grasp_gate::Gate, EFFECT_2, SPELL_EFFECT_TRIGGER_SPELL);
         OnEffectLaunchTarget += SpellEffectFn(spell_wcme_electrified_grasp_gate::Gate, EFFECT_2, SPELL_EFFECT_TRIGGER_SPELL);
     }
@@ -5860,25 +5969,6 @@ class spell_wcme_goldrinns_guile_buff : public AuraScript
 
     void Register() override
     {
-        OnCheckCast += SpellCheckCastFn(spell_wcme_wind_gate_evacuate::CheckGate);
-        OnEffectHitTarget += SpellEffectFn(spell_wcme_wind_gate_evacuate::Pull, EFFECT_0, SPELL_EFFECT_SCRIPT_EFFECT);
-    }
-};
-
-// Xorothian Sigil (280380): effect 0 is a dummy on each party member within 20 yd (file 228); each one gets the class
-// sigil buff, cast by the caster on that ally, as the core does for the Knight of Xoroth copy (801061). A trigger
-// effect would not do: the buff targets its own caster, so it would land on the caster only.
-class spell_wcme_xorothian_sigil : public SpellScript
-{
-    PrepareSpellScript(spell_wcme_xorothian_sigil);
-
-    void Sigil(SpellEffIndex /*effIndex*/)
-    {
-        Unit* caster = GetCaster();
-        Unit* ally = GetHitUnit();
-        if (!caster || !ally)
-            return;
-        caster->CastSpell(ally, WcmeW2b02::XOROTHIAN_SIGIL_BUFF, true);
         OnProc += AuraProcFn(spell_wcme_goldrinns_guile_buff::HandleProc);
     }
 };
@@ -5907,29 +5997,6 @@ class spell_wcme_goremaws_bite_talent : public AuraScript
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_wcme_xorothian_sigil::Sigil, EFFECT_0, SPELL_EFFECT_DUMMY);
-    }
-};
-
-// Build: Spider Bomb (289180, 289300-289302): sends a Spider Bomb at your target, which runs to it and detonates. The
-// spell's effect only named Ascension's code. The bomb is the Spider Bomb Factory section's (creature 289204, made in
-// file 154), whose explosion uses this tooltip's own formula (base + 28.85% of attack power + 15% of Fire spell power).
-class spell_wcme_build_spider_bomb : public SpellScript
-{
-    PrepareSpellScript(spell_wcme_build_spider_bomb);
-
-    void Build(SpellEffIndex effIndex)
-    {
-        PreventHitDefaultEffect(effIndex);
-        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
-        Unit* target = GetExplTargetUnit();
-        if (!player || !target || !player->IsValidAttackTarget(target))
-            return;
-        Position position = player->GetPosition();
-        player->MovePositionToFirstCollision(position, 1.5f, 0.0f);
-        if (TempSummon* bomb = player->SummonCreature(WcmeW2b02::SPIDER_BOMB, position, TEMPSUMMON_TIMED_DESPAWN, 15000))
-            if (bomb->AI())
-                bomb->AI()->SetGUID(target->GetGUID(), 1);
         DoCheckProc += AuraCheckProcFn(spell_wcme_goremaws_bite_talent::CheckProc);
         OnProc += AuraProcFn(spell_wcme_goremaws_bite_talent::HandleProc);
     }
@@ -5967,37 +6034,6 @@ class spell_wcme_goremaws_bite_buff : public AuraScript
 
     void Register() override
     {
-        OnEffectHit += SpellEffectFn(spell_wcme_build_spider_bomb::Build, EFFECT_1, SPELL_EFFECT_SCRIPT_EFFECT);
-    }
-};
-
-// Wind Gate teaches Evacuate, and Tracking Mastery hands out the Track spells. Login, level-up and learning a spell
-// only: nothing on the world tick. Both only add spells.
-class wcme_w2b02_player_hooks : public PlayerScript
-{
-public:
-    wcme_w2b02_player_hooks() : PlayerScript("wcme_w2b02_player_hooks", { PLAYERHOOK_ON_LOGIN,
-        PLAYERHOOK_ON_LEVEL_CHANGED, PLAYERHOOK_ON_LEARN_SPELL }) { }
-
-    void OnPlayerLogin(Player* player) override
-    {
-        WcmeW2b02::TeachEvacuate(player);
-        WcmeW2b02::GrantTracks(player);
-    }
-
-    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override
-    {
-        WcmeW2b02::GrantTracks(player);
-    }
-
-    void OnPlayerLearnSpell(Player* player, uint32 spellId) override
-    {
-        if (spellId == WcmeW2b02::WIND_GATE)
-            WcmeW2b02::TeachEvacuate(player);
-        else if (spellId == WcmeW2b02::TRACKING_MASTERY)
-            WcmeW2b02::GrantTracks(player);
-    }
-
         DoCheckProc += AuraCheckProcFn(spell_wcme_goremaws_bite_buff::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_wcme_goremaws_bite_buff::HandlePoints, EFFECT_1, SPELL_AURA_PROC_TRIGGER_SPELL);
     }
@@ -6120,7 +6156,6 @@ public:
 
 '@
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
-$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_taste_of_success);`n    RegisterSpellScript(spell_wcme_wind_gate);`n    RegisterSpellScript(spell_wcme_wind_gate_evacuate);`n    RegisterSpellScript(spell_wcme_build_spider_bomb);`n    RegisterSpellScript(spell_wcme_xorothian_sigil);`n    new wcme_w2b02_player_hooks();`n")
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_madness_old_gods_summon);`n    RegisterSpellScript(spell_wcme_electrified_grasp_gate);`n    RegisterSpellScript(spell_wcme_goldrinns_guile_talent);`n    RegisterSpellScript(spell_wcme_goldrinns_guile_buff);`n    RegisterSpellScript(spell_wcme_goremaws_bite_talent);`n    RegisterSpellScript(spell_wcme_goremaws_bite_buff);`n    RegisterSpellScript(spell_wcme_swashbuckling_duelist);`n    RegisterSpellScript(spell_wcme_swashbuckling_duelist_buff);`n    new wcme_wave2_b01_hooks();`n")
 Set-Content $file $text -NoNewline
 }

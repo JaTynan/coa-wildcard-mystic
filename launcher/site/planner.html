@@ -8,14 +8,13 @@
 <script src="site.js"></script>
 <style>
   /* Build planner only */
-  main { max-width: 1200px; }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: 18px; align-items: start; }
   .overview { position: sticky; top: calc(var(--header-h, 0px) + 12px); }
   @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .overview { position: static; } }
   h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   h2 small { font-size: 14px; font-weight: 400; color: var(--muted); }
   h2 small.over { color: var(--bad); font-weight: 700; }
-  select, .field { font: inherit; color: var(--text); background: var(--field); border: 1px solid #42424c; border-radius: 8px;
+  select, .field { font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--line-strong); border-radius: 8px;
                    padding: 7px 10px; }
   .row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
   .row label { margin: 0; font-weight: 400; color: var(--muted); display: flex; gap: 8px; align-items: center; }
@@ -24,8 +23,8 @@
   .picker input { margin: 0; }
   .picker .tools { display: flex; gap: 8px; flex-wrap: wrap; }
   .picker .tools input { flex: 1 1 220px; }
-  .results { position: absolute; left: 0; right: 0; z-index: 20; background: var(--panel); border: 1px solid #44444e;
-             border-radius: 10px; margin-top: 4px; max-height: 360px; overflow-y: auto; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  .results { position: absolute; left: 0; right: 0; z-index: 20; background: var(--panel); border: 1px solid var(--line-strong);
+             border-radius: 10px; margin-top: 4px; max-height: 360px; overflow-y: auto; box-shadow: 0 8px 24px rgba(0, 0, 0, .55); }
   .results button { display: flex; width: 100%; gap: 10px; align-items: center; text-align: left; font: inherit; color: var(--text);
                     background: none; border: 0; border-bottom: 1px solid var(--line); padding: 7px 10px; cursor: pointer; }
   .results button:hover, .results button:focus-visible { background: var(--panel-2); }
@@ -40,11 +39,11 @@
   .chosen .warn { color: var(--bad); font-size: 13px; display: block; }
   .chosen .hint { color: #8fb8ff; font-size: 13px; display: block; }
   .chosen select { padding: 3px 6px; font-size: 14px; }
-  .x { font: inherit; background: none; border: 1px solid #44444e; color: var(--muted); border-radius: 6px; padding: 1px 8px;
+  .x { font: inherit; background: none; border: 1px solid var(--line-strong); color: var(--muted); border-radius: 6px; padding: 1px 8px;
        cursor: pointer; }
   .x:hover { color: var(--text); border-color: var(--muted); }
   .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-top: 8px; }
-  .slot { border: 1px dashed #44444e; border-radius: 10px; padding: 8px; min-height: 52px; display: flex; gap: 8px; align-items: center; }
+  .slot { border: 1px dashed var(--line-strong); border-radius: 10px; padding: 8px; min-height: 52px; display: flex; gap: 8px; align-items: center; }
   .slot.filled { border-style: solid; }
   .slot .info { flex: 1; min-width: 0; }
   .slot .what { color: var(--muted); font-size: 13px; display: block; }
@@ -56,15 +55,15 @@
   .problems.ok { color: var(--good); list-style: none; padding: 0; }
   .badge { display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 0 6px;
            border: 1px solid currentColor; margin-left: 6px; }
-  .badge.confirmed { color: var(--good); } .badge.restored { color: var(--gold); } .badge.feedback { color: #8fb8ff; }
+  .badge.confirmed { color: var(--good); } .badge.restored { color: var(--accent); } .badge.feedback { color: #8fb8ff; }
   .badge.broken { color: var(--bad); }
-  .common { color: #e6e6ea; } .uncommon { color: #5fd35f; } .rare { color: #4da3ff; } .epic { color: #c9a0ff; }
+  .common { color: var(--text); } .uncommon { color: #5fd35f; } .rare { color: #4da3ff; } .epic { color: #c9a0ff; }
   .legendary { color: #ff9f40; }
   .examples { display: grid; gap: 8px; }
   details summary { cursor: pointer; font-size: 17px; }
-  .examples button { font: inherit; text-align: left; color: var(--text); background: var(--field); border: 1px solid #44444e;
+  .examples button { font: inherit; text-align: left; color: var(--text); background: var(--field); border: 1px solid var(--line-strong);
                      border-radius: 10px; padding: 8px 12px; cursor: pointer; }
-  .examples button:hover { border-color: var(--gold); }
+  .examples button:hover { border-color: var(--accent); }
   .examples .what { color: var(--muted); font-size: 13px; display: block; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .actions .button { padding: 7px 14px; font-size: 15px; }

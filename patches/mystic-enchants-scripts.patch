@@ -1,9 +1,9 @@
 diff --git a/src/server/coa/WcmeEnchantScripts.cpp b/src/server/coa/WcmeEnchantScripts.cpp
 new file mode 100644
-index 0000000..b06e9e1
+index 0000000..6578c4e
 --- /dev/null
 +++ b/src/server/coa/WcmeEnchantScripts.cpp
-@@ -0,0 +1,14558 @@
+@@ -0,0 +1,14567 @@
 +/*
 + * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license: https://github.com/azerothcore/azerothcore-wotlk/blob/master/LICENSE-AGPL3
 + */
@@ -11368,7 +11368,16 @@ index 0000000..b06e9e1
 +            attacker->m_Events.AddEventAtOffset([attacker, guid]()
 +            {
 +                if (Unit* victim = ObjectAccessor::GetUnit(*attacker, guid))
-+                    victim->RemoveAurasByType(SPELL_AURA_FEATHER_FALL);
++                {
++                    // Slow Fall and other cast feather falls only: a passive one (an item or racial) would stay
++                    // gone until relog (same rule as the Duck Hunting talent in patch 55).
++                    std::vector<uint32> spells;
++                    for (AuraEffect const* eff : victim->GetAuraEffectsByType(SPELL_AURA_FEATHER_FALL))
++                        if (!eff->GetSpellInfo()->IsPassive())
++                            spells.push_back(eff->GetId());
++                    for (uint32 id : spells)
++                        victim->RemoveAurasDueToSpell(id);
++                }
 +            }, 1ms);
 +        }
 +        if (WcmeNamed(spellInfo, "Killing Spree") && !WcmeInExtraStrike && (WcmeHasBleedFrom(target, nullptr) ||

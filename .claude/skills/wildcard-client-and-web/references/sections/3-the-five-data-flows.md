@@ -22,8 +22,10 @@ cache 30 s) and `/api/pets` (built at start, cached 6 h). Both read the live ser
 `server info`, config files, the databases (read only), DBC and map files.
 
 **D. Recent changes.** The publisher asks GitHub for merged pull requests of the last 7 days and writes
-`changelog.json` by day. A PR's line is its title; a line `Changelog: <text>` in the PR body replaces it, and
-`Changelog: skip` hides the PR. Players read PR titles, so write them for players.
+`changelog.json` by day, then by type (New, Balance changes, Bug fixes, Server, Website and launcher, Known issues).
+Typed `Changelog: <type>: <subject> | <what changed>` lines in the PR body set the entries (templates: the
+docs-and-publishing skill, `references/templates.md`); without one the title is used and its type guessed.
+`Changelog: skip` hides the PR; `internal` entries are only counted.
 
 **E. Report Bug.** The in-game window sends the report to the world server (a CoA core feature), which writes a
 file into `C:\Games\CoA Server\BugReports`; a thread in the sign-up service turns each file into a public GitHub
