@@ -141,6 +141,9 @@ Notes:
     `known: <issue> | <workaround>`
   - `internal: <anything>` for tools, docs and agent work: counted on the site, not listed.
   Without a typed line the site guesses the type from the title, so add one for every player-facing PR.
+  The site does the highlighting: the subject in the accent colour, numbers in bold, a balance change's new value
+  highlighted with an arrow and the old value muted. So put the ability's exact name first, keep numbers as digits
+  with their unit (`30%`, `8 sec`), and write no Markdown or colour codes in the line.
 - Keep the description free of anything private: it is public the moment the PR is opened.
 - James merges. A description never authorises a merge.
 
