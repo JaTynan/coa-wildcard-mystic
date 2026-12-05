@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
+<title>Wildcard addons</title>
+<link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
+<style>
+  /* Addons page only */
+  .addons { list-style: none; padding: 0; margin: 0; }
+  .addons li { padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+  .addons li:first-child { border-top: 0; padding-top: 0; }
+  .addons b { display: block; color: var(--gold); font-weight: 600; }
+  .addons span { display: block; }
+  .addons .note { margin-top: var(--space-1); }
+</style>
+</head>
+<body data-page="addons">
+<script>Wildcard.header();</script>
+<main>
+  <header class="page-head">
+    <p class="eyebrow">Guide</p>
+    <h1>Addons</h1>
+    <p class="lede">The game comes with a few addons the server needs, switched on, and a set of popular optional
+      ones, switched off. Turn on the optional ones you want; the launcher keeps all of them up to date.</p>
+  </header>
+  <div class="stack">
+
+  <section class="panel" id="turn-on">
+    <h2>Turning an addon on</h2>
+    <ol>
+      <li>On the character screen, click <strong>AddOns</strong> in the bottom left corner.</li>
+      <li>At the top, choose the character to change, or <strong>All</strong> for every character.</li>
+      <li>Tick the addons you want and click <strong>Okay</strong>. They load when you enter the world.</li>
+    </ol>
+    <p class="note">An addon marked "Out of date" needs <strong>Load out of date AddOns</strong> ticked in the same
+      window. In the game, type <code>/reload</code> after changing an addon's own settings if it asks you to.</p>
+  </section>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="core-title">
+      <h2 id="core-title">Always on</h2>
+      <p class="note">The server relies on these. Leave them ticked.</p>
+      <ul class="addons">
+        <li><b>Wildcard Mystic Enchants</b><span>Opens the Mystic Enchant collection for Wildcard characters, so you
+          can browse, learn and apply enchants.</span></li>
+        <li><b>Wildcard Mastery</b><span>Shows Profession Mastery past skill 300 in the Skills tab. Type
+          <code>/mastery</code>.</span></li>
+        <li><b>Wildcard Combat Log Fix</b><span>Unsticks the combat log when lots of bots are around, so damage
+          meters keep counting.</span></li>
+        <li><b>CoA Companions</b><span>Controls your companion bots.</span></li>
+        <li><b>SquidBots Lite</b><span>A small bar of bot orders, role badges on party frames, and group-finder bot
+          offers.</span></li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="optional-title">
+      <h2 id="optional-title">Optional</h2>
+      <p class="note">Off until you turn them on. Each has its own settings window or slash command once loaded.</p>
+      <ul class="addons">
+        <li><b>DragonUI</b><span>Replaces the action bars, unit frames and minimap with a modern look. Its options
+          load with it.</span></li>
+        <li><b>Details!</b><span>Damage and healing meter, with plugins for threat, deaths, encounters and timelines.
+          Turn on Details first, then any plugins you want.</span></li>
+        <li><b>Omen</b><span>Threat meter for groups.</span></li>
+        <li><b>Mik's Scrolling Battle Text</b><span>Scrolling combat numbers and alerts around your character.</span></li>
+        <li><b>AtlasLoot</b><span>Browse what every boss and instance drops. Tick AtlasLoot_Cache too.</span></li>
+        <li><b>Clique</b><span>Click-casting on unit frames, handy for healers.</span></li>
+        <li><b>Decursive</b><span>Shows who in your group has a debuff you can remove, and removes it in a click.</span></li>
+        <li><b>OmniBar</b><span>Tracks enemy players' cooldowns.</span></li>
+        <li><b>MoveAnything</b><span>Move, resize or hide almost any part of the game's interface.</span></li>
+        <li><b>Action Bar Saver</b><span>Save your action bars and load them again on another character or
+          build.</span></li>
+        <li><b>SuperDuperMacro</b><span>Longer macros than the game allows. Needs <strong>Load out of date
+          AddOns</strong>.</span></li>
+      </ul>
+    </section>
+  </div>
+
+  </div>
+</main>
+</body>
+</html>

@@ -300,6 +300,7 @@ function FetchRepo {
             if (Test-Path $pinsFile) {
                 (Get-Content $pinsFile -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $pins[$_.Name] = $_.Value }
             }
+            $optional = @()
             foreach ($line in Get-Content $thirdParty) {
                 if ($line -match '^\s*(#|$)') { continue }
                 $parts = @($line -split '\|' | ForEach-Object { $_.Trim() })
@@ -307,6 +308,7 @@ function FetchRepo {
                 $source = $parts[0]; $commit = $parts[1]
                 $folders = @($parts[2] -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
                 $targets = @($folders | ForEach-Object { ($_ -split '=')[0].Trim() })
+                $optional += $targets
                 $missing = @($targets | Where-Object { -not (Test-Path (Join-Path $addons $_)) })
                 if ($pins[$source] -eq $commit -and $missing.Count -eq 0) { continue }
                 try {
@@ -334,6 +336,25 @@ function FetchRepo {
                 }
             }
             $pins | ConvertTo-Json | Set-Content $pinsFile
+            # Third-party addons are optional, so each ships switched off: a new character starts with only the Wildcard
+            # and bot addons ticked, and players turn the rest on themselves (the site's Addons page). The client keeps
+            # a choice a player already made in their own WTF folder, which this does not touch. An options folder that
+            # loads on demand stays on: switched off, its addon could not open it.
+            foreach ($target in $optional) {
+                $toc = Join-Path $addons "$target\$target.toc"
+                if (-not (Test-Path $toc)) { continue }
+                try {
+                    $text = [IO.File]::ReadAllText($toc)
+                    if ($text -match '(?im)^##\s*DefaultState:\s*disabled\s*$') { continue }
+                    if ($text -match '(?im)^##\s*LoadOnDemand:\s*1') { continue }
+                    $newline = if ($text -match "`r`n") { "`r`n" } else { "`n" }
+                    $text = [regex]::Replace($text, '(?im)^##\s*DefaultState:.*\r?\n?', '')
+                    [IO.File]::WriteAllText($toc, "## DefaultState: disabled$newline$text", (New-Object Text.UTF8Encoding $false))
+                    Log "Set the $target addon to start switched off."
+                } catch {
+                    Log "Could not set the $target addon to start switched off: $($_.Exception.Message)" 'WARN'
+                }
+            }
         }
         # Mystic Enchant fixes (SQL), applied to the world database before every start.
         $fixes = Join-Path $repoRoot 'sql\enchants'
