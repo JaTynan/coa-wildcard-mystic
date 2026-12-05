@@ -46,6 +46,18 @@ foreach ($anchor in @($field, $open, $reply)) {
 # own request still opens the pack when the client sends none, but a refusal of it is no longer sent to the client.
 $text = $text.Replace($field, $field + "    bool OpenedFromBag = false;`n")
 $text = $text.Replace($open, "            open.Count = 1;`n            open.OpenedFromBag = true;`n            Enqueue(player, open);`n")
-$text = $text.Replace($reply, "    if (!result || (request.OpenedFromBag && result != PURCHASE_SEALED_CARD_OK))`n        return;`n    response << result;`n")
+$quiet = @'
+    if (!result)
+        return;
+    if (request.OpenedFromBag && result != PURCHASE_SEALED_CARD_OK)
+    {
+        LOG_INFO("coa", "Wildcard pack use by {} already opened by the client: {} not sent", player->GetName(),
+            result);
+        return;
+    }
+    response << result;
+
+'@
+$text = $text.Replace($reply, $quiet.Replace("`r`n", "`n"))
 Set-Content $file $text -NoNewline
 }
