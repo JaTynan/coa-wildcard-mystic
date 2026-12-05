@@ -342,12 +342,16 @@ function FetchRepo {
             foreach ($target in $optional) {
                 $toc = Join-Path $addons "$target\$target.toc"
                 if (-not (Test-Path $toc)) { continue }
-                $text = [IO.File]::ReadAllText($toc)
-                if ($text -match '(?im)^##\s*DefaultState:\s*disabled\s*$') { continue }
-                $newline = if ($text -match "`r`n") { "`r`n" } else { "`n" }
-                $text = [regex]::Replace($text, '(?im)^##\s*DefaultState:.*\r?\n?', '')
-                [IO.File]::WriteAllText($toc, "## DefaultState: Disabled$newline$text", (New-Object Text.UTF8Encoding $false))
-                Log "Set the $target addon to start switched off."
+                try {
+                    $text = [IO.File]::ReadAllText($toc)
+                    if ($text -match '(?im)^##\s*DefaultState:\s*disabled\s*$') { continue }
+                    $newline = if ($text -match "`r`n") { "`r`n" } else { "`n" }
+                    $text = [regex]::Replace($text, '(?im)^##\s*DefaultState:.*\r?\n?', '')
+                    [IO.File]::WriteAllText($toc, "## DefaultState: Disabled$newline$text", (New-Object Text.UTF8Encoding $false))
+                    Log "Set the $target addon to start switched off."
+                } catch {
+                    Log "Could not set the $target addon to start switched off: $($_.Exception.Message)" 'WARN'
+                }
             }
         }
         # Mystic Enchant fixes (SQL), applied to the world database before every start.
