@@ -1,5 +1,5 @@
 # Third-party addons that patch night installs into the server's client folder (F:\CoAClient\Interface\AddOns), so the
-# launcher gives them to every player. Each is optional: patch night sets "## DefaultState: Disabled" in its .toc, so a
+# launcher gives them to every player. Each is optional: patch night sets "## DefaultState: disabled" in its .toc (not in a load-on-demand options folder), so a
 # new character starts with it off and players turn it on (launcher/site/addons.html lists them; add a new one there
 # too). Their code is never kept in this repository.
 # One per line:  owner/repository | commit | folders

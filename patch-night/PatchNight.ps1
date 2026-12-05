@@ -338,16 +338,18 @@ function FetchRepo {
             $pins | ConvertTo-Json | Set-Content $pinsFile
             # Third-party addons are optional, so each ships switched off: a new character starts with only the Wildcard
             # and bot addons ticked, and players turn the rest on themselves (the site's Addons page). The client keeps
-            # a choice a player already made in their own WTF folder, which this does not touch.
+            # a choice a player already made in their own WTF folder, which this does not touch. An options folder that
+            # loads on demand stays on: switched off, its addon could not open it.
             foreach ($target in $optional) {
                 $toc = Join-Path $addons "$target\$target.toc"
                 if (-not (Test-Path $toc)) { continue }
                 try {
                     $text = [IO.File]::ReadAllText($toc)
                     if ($text -match '(?im)^##\s*DefaultState:\s*disabled\s*$') { continue }
+                    if ($text -match '(?im)^##\s*LoadOnDemand:\s*1') { continue }
                     $newline = if ($text -match "`r`n") { "`r`n" } else { "`n" }
                     $text = [regex]::Replace($text, '(?im)^##\s*DefaultState:.*\r?\n?', '')
-                    [IO.File]::WriteAllText($toc, "## DefaultState: Disabled$newline$text", (New-Object Text.UTF8Encoding $false))
+                    [IO.File]::WriteAllText($toc, "## DefaultState: disabled$newline$text", (New-Object Text.UTF8Encoding $false))
                     Log "Set the $target addon to start switched off."
                 } catch {
                     Log "Could not set the $target addon to start switched off: $($_.Exception.Message)" 'WARN'
