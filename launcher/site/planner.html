@@ -367,6 +367,8 @@ function formsOf(kind, id) {
   return { abilities: e && !e.talent ? [id] : [], talents: e && e.talent ? [id] : [], enchants: kind === "enchant" ? [id] : [] };
 }
 
+function detailOf(kind, id) { const e = kind === "entry" ? entry(id) : null; return e ? className(e.class) : ""; }
+
 function inBuild(kind, id) { return kind === "entry" ? W.ops.has(B, id) : B.enchants.includes(id); }
 
 function topRank(id) { const e = entry(id); return e ? (e.tip.ranks || []).length || 1 : 1; }
@@ -384,14 +386,22 @@ function addForm(b, kind, id) {
 // Marks on a pick in the build: the other forms are buttons that swap the pick for that form (a full part of the
 // build sends the new form to the planning list instead).
 function swapMarks(kind, id) {
-  return W.formMarks(D.rules, W.forms(D.rules, kind, id), { kind, id }, { nameOf, onPick: (toKind, toId) => apply((b) => {
+  return W.formMarks(D.rules, W.forms(D.rules, kind, id), { kind, id }, { nameOf, detailOf, onPick: (toKind, toId) => apply((b) => {
     if (inBuild(toKind, toId)) return "That form is already in your build.";
+    const before = W.encode(b);
     const place = kind === "entry" ? W.ops.placeOf(b, id) : "";
     if (kind === "entry") W.ops.removeEntry(b, id); else W.ops.removeEnchant(b, id);
-    if (toKind === "enchant") return W.ops.addEnchant(b, D.rules, toId);
     const target = entry(toId);
     const keep = place === "lucky" || (place === "starter" && target && target.starter && !target.talent) ? place : buildPlace(b, toId);
-    return W.ops.add(b, D.rules, toId, keep, topRank(toId));
+    const reason = toKind === "enchant" ? W.ops.addEnchant(b, D.rules, toId) : W.ops.add(b, D.rules, toId, keep, topRank(toId));
+    if (!reason && !b.note) return "";
+    // No room for the new form: keep the old pick where it was, and plan the new one.
+    const note = b.note;
+    Object.assign(b, W.decode(before));
+    if (toKind === "enchant") { if (!b.planEnchants.includes(toId)) b.planEnchants.push(toId); }
+    else if (!b.plan.includes(toId)) b.plan.push(toId);
+    b.note = reason || note.replace("It is on your planning list.", `${nameOf(kind, id)} stays, and the other form is on your planning list.`);
+    return "";
   }) });
 }
 
@@ -446,7 +456,7 @@ function groupIcon(g) { return iconOnly(groupIconName(g), (n) => groupTip(n, g))
 
 // Every form as a button that moves the pick into the build (forms already in it are marked).
 function planMarks(g) {
-  const marks = W.formMarks(D.rules, g.forms, null, { nameOf, onPick: (kind, id) => apply((b) => {
+  const marks = W.formMarks(D.rules, g.forms, null, { nameOf, detailOf, onPick: (kind, id) => apply((b) => {
     if (inBuild(kind, id)) return "That form is already in your build.";
     const reason = addForm(b, kind, id);
     if (reason || b.note) return reason;
@@ -548,7 +558,7 @@ function renderIdeas() {
     plan.onclick = () => apply((b) => planGroup(b, g));
     return el("li", {}, groupTip(el("span", {}, Wildcard.icon(groupIconName(g), 32)), g),
       el("div", { class: "info" }, el("b", {}, g.name), el("span", { class: "what" }, groupWhat(g)), why,
-        W.formMarks(D.rules, g.forms, null, { nameOf, always: true, inBuild,
+        W.formMarks(D.rules, g.forms, null, { nameOf, detailOf, always: true, inBuild,
           onPick: (kind, id) => apply((b) => addForm(b, kind, id)) })), plan);
   });
   if (!rows.length) rows.push(el("li", { class: "empty" }, pickedGroups().length ? "No ideas for these picks yet." :
@@ -825,12 +835,12 @@ function setUp() {
   const label = (e) => [e.tip.icon, e.name, (e.talent ? "Talent" : "Ability") + " · " + className(e.class) +
     " · from level " + Math.max(e.level, e.talent ? D.pool.talentStart : 1)];
   const free = (e) => !W.ops.has(B, e.id);
-  const marks = (kind, id) => W.formMarks(D.rules, W.forms(D.rules, kind, id), { kind, id }, { nameOf });
+  const marks = (kind, id) => W.formMarks(D.rules, W.forms(D.rules, kind, id), { kind, id }, { nameOf, detailOf });
   const entryLabel = (e) => [...label(e), marks("entry", e.id)];
   buildGroups();
   const inPlan = (g) => g.entries.some((e) => B.plan.includes(e.id)) || g.enchants.some((e) => B.planEnchants.includes(e.spell));
   picker($("plan-picker"), { placeholder: "Search abilities, talents and enchants",
-    label: (g) => [groupIconName(g), g.name, groupWhat(g), W.formMarks(D.rules, g.forms, null, { always: true, inBuild })],
+    label: (g) => [groupIconName(g), g.name, groupWhat(g), W.formMarks(D.rules, g.forms, null, { always: true, inBuild, detailOf })],
     filters: [{ label: "Kind", options: [["", "Every kind"], ["a", "Abilities"], ["t", "Talents"], ["e", "Mystic Enchants"],
                                          ["m", "In more than one form"]],
                 test: (g, v) => v === "a" ? g.forms.abilities.length > 0 : v === "t" ? g.forms.talents.length > 0 :

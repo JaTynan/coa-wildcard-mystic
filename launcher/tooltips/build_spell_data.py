@@ -229,11 +229,12 @@ def build_rules(wildcard, listed, enchants):
 
 
 def name_key(name):
-    return re.sub(r"[^a-z0-9]", "", name.lower())
+    return " ".join(name.lower().split())
 
 
 def forms(entries, listed):
-    """The same pick in more than one form: abilities, talents and enchants that share a name (Shadow Mend the
+    """The same pick in more than one form: abilities, talents and enchants with the same name, letter case and spacing
+    aside (Cat-a-clysm and Cataclysm stay apart) (Shadow Mend the
     ability and the Rare enchant, Ambidextrous the Legendary and the Uncommon enchant). [[entry ids], [enchant
     spells]] for each name with at least two."""
     groups = {}

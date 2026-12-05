@@ -644,7 +644,8 @@ const Wildcard = (() => {
   // other forms buttons that move the pick there, except forms inBuild(kind, id) says are already in the build.
   // always: marks for a pick that comes in one form only, too.
   const FORM_LABEL = { ability: "Ability", talent: "Talent" };
-  function formMarks(rules, forms, current, { onPick = null, nameOf = null, inBuild = null, always = false } = {}) {
+  // detailOf(kind, id): text that tells apart two forms of one kind (the class of each of two talents named Deflection).
+  function formMarks(rules, forms, current, { onPick = null, nameOf = null, inBuild = null, always = false, detailOf = null } = {}) {
     const box = el("span", { class: "forms" });
     if (!forms) return box;
     const items = [...forms.abilities.map((id) => ["ability", "entry", id]), ...forms.talents.map((id) => ["talent", "entry", id]),
@@ -653,7 +654,9 @@ const Wildcard = (() => {
     if (items.length < (always ? 1 : 2)) return box;
     for (const [form, kind, id] of items) {
       const quality = form === "enchant" ? QUALITY_NAMES[((rules.enchants || {})[id] || [0])[0]] : "";
-      const label = form === "enchant" ? quality + " enchant" : FORM_LABEL[form];
+      const twins = form === "ability" ? forms.abilities.length : form === "talent" ? forms.talents.length : 0;
+      const detail = twins > 1 && detailOf ? detailOf(kind, id) : "";
+      const label = form === "enchant" ? quality + " enchant" : FORM_LABEL[form] + (detail ? " · " + detail : "");
       const there = !!(inBuild && inBuild(kind, id));
       const mine = there || (current && current.kind === kind && current.id === id);
       const title = (nameOf ? nameOf(kind, id) + ": " : "") + (form === "enchant" ? quality + " Mystic Enchant" : label);
