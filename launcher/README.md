@@ -14,7 +14,9 @@ password; the client itself stays on the VM and the seedbox.
 - **The launcher** (`WildcardLauncher.ps1`, started by `Start Wildcard.cmd`) is a small window with a progress bar and
   a Play button. It reads `launcher.json`, updates itself if there is a newer launcher, downloads and unpacks the
   archive on first run (resuming if interrupted), compares the client with `manifest.json` and downloads only the
-  files that differ, and sets `realmList` in `WTF\Config.wtf` to the server. If the site is unreachable, Play still
+  files that differ, and sets `realmList` in `WTF\Config.wtf` to the server. On an install it unpacked itself (marker
+  `launcher-fresh-install`), it also starts the third-party addons in `optionalAddons` switched off; existing
+  installs are never changed. If the site is unreachable, Play still
   works with what is installed.
 - **Publishing** (`Publish-WildcardSite.ps1`) writes the site on the VM: `launcher.json`, `manifest.json` (every
   client file with size and MD5; `WTF`, `Cache`, `Logs`, `Errors` and `Screenshots` are left out), the launcher and

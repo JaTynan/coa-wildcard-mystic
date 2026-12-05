@@ -5,7 +5,8 @@ Wildcard launcher: keeps a friend's copy of the client up to date with James's s
   2. Updates itself if the site has a newer launcher.
   3. First run: downloads the whole client (one archive, from the seedbox), resuming if interrupted, and unpacks it.
   4. Every run: compares the client with the site's manifest and downloads only the files that differ. A file
-     whose size and modified time match the manifest is taken as current; others are checked by MD5.
+     whose size and modified time match the manifest is taken as current; others are checked by MD5. On an
+     install this launcher unpacked itself, the optional addons (launcher.json optionalAddons) start switched off.
   5. Points the game at the server (realmList in WTF\Config.wtf and realmlist.wtf in each Data\<locale>
      folder, which the game reads first), then the Play button starts it.
 
@@ -13,7 +14,7 @@ If the site cannot be reached, the game can still be started with whatever is in
 Every step and error goes to launcher.log next to this file (the Log button opens it), and the window says
 whether the game server itself is reachable.
 #>
-$LauncherVersion = 5
+$LauncherVersion = 6
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -21,6 +22,7 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $here = $PSScriptRoot
 $clientDir = Join-Path $here 'CoAClient'
 $stateFile = Join-Path $here 'launcher-state.json'
+$freshInstallFile = Join-Path $here 'launcher-fresh-install'
 $siteFile = Join-Path $here 'launcher-site.txt'
 $secretFile = Join-Path $here 'launcher-secret.json'
 $logFile = Join-Path $here 'launcher.log'
@@ -247,6 +249,34 @@ function Local-Hash($state, [string] $relative, $expected = $null) {
     return $hash
 }
 
+function Start-AddonsOff($state, $files, $optionalAddons) {
+    $latin1 = [Text.Encoding]::GetEncoding(28591)
+    $entries = @{}
+    foreach ($file in $files) { $entries[($file.path -replace '/', '\').ToLowerInvariant()] = $file }
+    foreach ($name in @($optionalAddons)) {
+        if (-not $name) { continue }
+        $entry = $entries["interface\addons\$name\$name.toc".ToLowerInvariant()]
+        if (-not $entry) { continue }
+        $path = Join-Path $clientDir $entry.path
+        if (-not (Test-Path -LiteralPath $path) -or -not $state[$entry.path] -or $state[$entry.path].md5 -ne $entry.md5) { continue }
+        try {
+            $text = $latin1.GetString([IO.File]::ReadAllBytes($path))
+            if ($text.StartsWith([string] [char] 0xEF + [char] 0xBB + [char] 0xBF)) { $text = $text.Substring(3) }
+            if ($text -match '(?im)^##\s*LoadOnDemand:\s*1') { continue }
+            if ($text -notmatch '(?im)^##\s*DefaultState:\s*disabled\s*$') {
+                $newline = if ($text -match "`r`n") { "`r`n" } else { "`n" }
+                $text = [regex]::Replace($text, '(?im)^##\s*DefaultState:.*\r?\n?', '')
+                [IO.File]::WriteAllBytes($path, $latin1.GetBytes("## DefaultState: disabled$newline$text"))
+                Log "$name starts switched off on this new install"
+            }
+            $item = Get-Item -LiteralPath $path
+            $state[$entry.path] = [pscustomobject] @{ stamp = "$($item.Length)|$($item.LastWriteTimeUtc.Ticks)"; md5 = $entry.md5 }
+        } catch {
+            Log "Could not switch $name off by default: $($_.Exception.Message)"
+        }
+    }
+}
+
 function Set-Realm([string] $realm) {
     $wtf = Join-Path $clientDir 'WTF'
     New-Item -ItemType Directory -Force -Path $wtf | Out-Null
@@ -275,6 +305,7 @@ function Update-Self($info) {
 
 function Install-Client($info) {
     if (Test-Path (Join-Path $clientDir 'Ascension.exe')) { return }
+    if (-not (Test-Path (Join-Path $clientDir 'WTF\Account'))) { New-Item -ItemType File -Force -Path $freshInstallFile | Out-Null }
     $archive = Join-Path $here 'CoAClient.tar'
     $drive = (Get-Item $here).PSDrive
     $need = [long] $info.clientArchiveBytes * 2 + 5GB
@@ -294,7 +325,7 @@ function Install-Client($info) {
     Log 'Unpacked the game.'
 }
 
-function Sync-Client {
+function Sync-Client($optionalAddons) {
     Step "Checking for updates from $site..."
     $manifest = Get-Json "$site/manifest.json"
     $state = Read-State
@@ -347,6 +378,7 @@ function Sync-Client {
         if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force; Log "Removed $gone" }
         $state.Remove($gone)
     }
+    if (Test-Path $freshInstallFile) { Start-AddonsOff $state $files $optionalAddons }
     Save-State $state
     if ($failed.Count) {
         throw ("{0} file(s) could not be downloaded, first {1}: see the log; tell James" -f $failed.Count, $failed[0])
@@ -403,7 +435,7 @@ $form.Add_Shown({
         if (Update-Self $info) { $form.Close(); return }
         Install-Client $info
         if (Test-Path (Join-Path $clientDir 'Ascension.exe')) { Set-Realm $info.realm }
-        $changed = Sync-Client
+        $changed = Sync-Client @($info.optionalAddons)
         if ($changed) { Ready "Up to date ($changed file(s) updated). Have fun!" } else { Ready 'Up to date. Have fun!' }
     }
     catch {

@@ -87,6 +87,7 @@ $linuxVersion = [int] ((Select-String -Path (Join-Path $PSScriptRoot 'WildcardLa
     clientArchiveBytes = [long] $config.clientArchiveBytes
     launcherVersion = $launcherVersion
     linuxLauncherVersion = $linuxVersion
+    optionalAddons = @($config.optionalAddons)
 } | ConvertTo-Json | Set-Content (Join-Path $Site 'launcher.json') -Encoding UTF8
 
 Copy-Item (Join-Path $PSScriptRoot 'WildcardLauncher.ps1') $Site -Force

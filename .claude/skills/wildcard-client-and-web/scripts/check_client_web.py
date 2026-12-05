@@ -181,6 +181,7 @@ def check_addons(repo):
     pins = addon_root / "third-party-addons.txt"
     if pins.exists():
         good = bad = 0
+        folders = []
         for line in read(pins).splitlines():
             if re.match(r"^\s*(#|$)", line):
                 continue
@@ -191,8 +192,15 @@ def check_addons(repo):
                 say("fail", f"third-party-addons.txt line would be skipped by patch night: {line[:80]}")
             else:
                 good += 1
+                folders += [part.split("=")[0].strip() for part in parts[2].split(",") if part.strip()]
         if not bad:
             say("ok", f"third-party-addons.txt: {good} addon source(s), each pinned to a full 40-character commit")
+        optional = json.loads(read(repo / "launcher" / "launcher-settings.json")).get("optionalAddons", [])
+        if sorted(optional) == sorted(folders):
+            say("ok", f"launcher-settings.json optionalAddons lists the {len(folders)} third-party addon folders")
+        else:
+            say("fail", "launcher-settings.json optionalAddons differs from third-party-addons.txt: missing "
+                f"{sorted(set(folders) - set(optional))}, extra {sorted(set(optional) - set(folders))}")
 
 
 def check_custom_spells(repo):
