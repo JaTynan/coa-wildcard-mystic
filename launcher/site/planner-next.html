@@ -211,13 +211,22 @@ function act(op, said) {
   if (reason) { B = W.decode(before); toast(reason, true); return false; }
   const note = B.note || "";
   delete B.note;
+  nameTyped = false;
   undo.push(before);
   if (undo.length > 30) undo.shift();
   toast(note || said || "", false, true);
   render();
   return true;
 }
-function undoLast() { if (!undo.length) return; B = W.decode(undo.pop()); toast("Undone."); render(); }
+let nameTyped = false;
+function undoLast() {
+  if (!undo.length) return;
+  const name = B.name;
+  B = W.decode(undo.pop());
+  if (nameTyped) B.name = name;
+  toast("Undone.");
+  render();
+}
 
 let toastTimer = null;
 function toast(text, bad = false, canUndo = false) {
@@ -615,10 +624,23 @@ function dropZone(node, part) {
     const [kind, id] = suited(from, Number(raw), part);
     const old = from === kind && Number(raw) === id ? null : [from, Number(raw)];
     act((b) => {
+      const before = W.encode(b);
       const reason = place(b, kind, id, part);
-      if (!reason && old && (old[0] === "entry" ? W.ops.has(b, old[1]) : b.enchants.includes(old[1])))
+      if (reason) return reason;
+      if (b.note) {
+        // No room there: everything stays where it was, and the dropped pick waits on the planning list.
+        const note = b.note;
+        Object.assign(b, W.decode(before));
+        if (!inBuild(kind, id)) {
+          if (kind === "enchant") { if (!b.planEnchants.includes(id)) b.planEnchants.push(id); }
+          else if (!b.plan.includes(id)) b.plan.push(id);
+        }
+        b.note = note.replace("It is on your planning list.", inBuild(kind, id) ? "It stays where it was." : "It is on your planning list.");
+        return "";
+      }
+      if (old && (old[0] === "entry" ? W.ops.has(b, old[1]) : b.enchants.includes(old[1])))
         if (old[0] === "entry") W.ops.removeEntry(b, old[1]); else W.ops.removeEnchant(b, old[1]);
-      return reason;
+      return "";
     }, `${nameOf(kind, id)} placed.`);
   });
 }
@@ -796,7 +818,7 @@ function setUp() {
     const old = W.counts(B, D.rules).tame;
     act((b) => (id ? W.ops.add(b, D.rules, id) : old ? W.ops.removeEntry(b, old) : ""));
   };
-  $("name").oninput = () => { B.name = $("name").value; W.save(B); };
+  $("name").oninput = () => { B.name = $("name").value; nameTyped = true; W.save(B); };
   let timer = null;
   $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { S.q = $("q").value; S.shown = PAGE; finder(); }, 120); });
   $("q").addEventListener("keydown", (event) => { if (event.key === "Escape") { $("q").value = ""; S.q = ""; finder(); } });
