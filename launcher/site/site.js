@@ -6,7 +6,6 @@ const Wildcard = (() => {
   const PAGES = [
     ["home", "./", "Home"],
     ["how-to-play", "how-to-play.html", "How to play"],
-    ["addons", "addons.html", "Addons"],
     ["server", "server.html", "Server"],
     ["leaderboards", "leaderboards.html", "Leaderboards"],
     ["racials", "racials.html", "Racials"],
