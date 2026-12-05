@@ -93,6 +93,13 @@ MikScrollingBattleText, MoveAnything, Omen, OmniBar, SuperDuperMacro). One line 
 - Their code is never kept in this repository; patch night downloads each at its pinned commit from GitHub.
 - A branch name instead of a commit is rejected (the line is skipped with a WARN in `patch-night.log`).
 - A folder is installed only if it contains `<Folder>.toc`.
+- Optional on new installs only: every listed folder is also in `launcher/launcher-settings.json` `optionalAddons`
+  (checked by `check_client_web.py`), which Publish copies into `launcher.json`. A launcher that unpacks the game
+  itself writes `launcher-fresh-install` next to it, and on every update after that puts `## DefaultState: disabled`
+  at the top of each listed `<Folder>.toc` (load-on-demand options folders skipped) and records it as current, so it
+  is not downloaded again until its pin changes. Existing installs never get the marker and are never changed: the
+  game keeps no saved choice for these addons (an existing character's `AddOns.txt` lists only the Ascension addons,
+  checked 5 Dec 2026), so a server-side DefaultState would switch them off for everyone (#429, reverted in #432).
 - One is downloaded again only when its pin changes or a folder is missing from the client; the installed pins are
   remembered in `patch-night\third-party-addons.json` on the VM.
 - Before changing a pin: read what changed between the two commits in that repository. The file's header records

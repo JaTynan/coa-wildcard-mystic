@@ -3,5 +3,32 @@
   "realm": "wow.jtlab.cc",
   "clientArchiveUrl": "",
   "clientArchiveBytes": 46456369152,
-  "remove": []
+  "remove": [],
+  "optionalAddons": [
+    "DragonUI",
+    "DragonUI_Options",
+    "Details",
+    "Details_3DModelsPaths",
+    "Details_ChartViewer",
+    "Details_Compare2",
+    "Details_DataStorage",
+    "Details_DeathGraphs",
+    "Details_EncounterDetails",
+    "Details_RaidCheck",
+    "Details_Streamer",
+    "Details_TargetCaller",
+    "Details_TimeLine",
+    "Details_TinyThreat",
+    "ActionBarSaver",
+    "AtlasLoot",
+    "AtlasLoot_Cache",
+    "Clique",
+    "Decursive",
+    "MikScrollingBattleText",
+    "MSBTOptions",
+    "MoveAnything",
+    "Omen",
+    "OmniBar",
+    "SuperDuperMacro"
+  ]
 }

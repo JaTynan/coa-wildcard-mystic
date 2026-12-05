@@ -7,7 +7,8 @@ The same job as the Windows launcher (WildcardLauncher.ps1), from a terminal, wi
   2. Updates itself if the site has a newer Linux launcher.
   3. First run: downloads the whole client (one archive, from the seedbox), resuming if interrupted, and unpacks it.
   4. Every run: compares the client with the site's manifest and downloads only the files that differ. A file whose
-     size and modified time match the manifest is taken as current; others are checked by MD5.
+     size and modified time match the manifest is taken as current; others are checked by MD5. On an install this
+     launcher unpacked itself, the optional addons (launcher.json "optionalAddons") start switched off.
   5. Points the game at the server (realmList in WTF/Config.wtf and realmlist.wtf in each Data/<locale> folder).
   6. Says whether the game server answers, and with --play starts the game with your own command (Wine, Bottles...).
 
@@ -44,11 +45,12 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-LAUNCHER_VERSION = 6
+LAUNCHER_VERSION = 7
 
 HERE = Path(__file__).resolve().parent
 CLIENT = HERE / "CoAClient"
 STATE_FILE = HERE / "launcher-state.json"
+FRESH_INSTALL_FILE = HERE / "launcher-fresh-install"
 SETTINGS_FILE = HERE / "launcher-linux.json"
 LOG_FILE = HERE / "launcher.log"
 SITE_FILE = HERE / "launcher-site.txt"
@@ -229,6 +231,7 @@ def update_self(info):
 def install_client(info):
     if (CLIENT / "Ascension.exe").exists():
         return
+    FRESH_INSTALL_FILE.touch()
     archive = HERE / "CoAClient.tar"
     need = int(info.get("clientArchiveBytes") or 0) * 2 + 5 * GB
     free = shutil.disk_usage(HERE).free
@@ -255,7 +258,7 @@ def install_client(info):
     say("Unpacked the game.")
 
 
-def sync_client():
+def sync_client(optional_addons):
     say(f"Checking for updates from {site()}...")
     manifest = get_json(f"{site()}/manifest.json")
     files = [entry for entry in manifest.get("files", [])
@@ -304,11 +307,37 @@ def sync_client():
             path.unlink()
             log(f"Removed {gone}")
         state.pop(gone, None)
+    if FRESH_INSTALL_FILE.exists():
+        start_addons_off(state, files, optional_addons)
     save_state(state)
     if failed:
         raise RuntimeError(f"{len(failed)} file(s) could not be downloaded, first {failed[0]}: see launcher.log; "
                            "tell James")
     return len(stale)
+
+
+def start_addons_off(state, files, optional_addons):
+    entries = {entry["path"].replace("\\", "/").lower(): entry for entry in files}
+    for name in optional_addons:
+        entry = entries.get(f"interface/addons/{name}/{name}.toc".lower())
+        path = local_path(entry["path"]) if entry else None
+        if not path or not path.is_file():
+            continue
+        try:
+            data = path.read_bytes()
+            if data.startswith(b"\xef\xbb\xbf"):
+                data = data[3:]
+            if re.search(rb"(?im)^##\s*LoadOnDemand:\s*1", data):
+                continue
+            if not re.search(rb"(?im)^##\s*DefaultState:\s*disabled\s*$", data):
+                newline = b"\r\n" if b"\r\n" in data else b"\n"
+                data = re.sub(rb"(?im)^##\s*DefaultState:.*\r?\n?", b"", data)
+                path.write_bytes(b"## DefaultState: disabled" + newline + data)
+                log(f"{name} starts switched off on this new install")
+            info = path.stat()
+            state[entry["path"]] = {"stamp": f"{info.st_size}|{info.st_mtime_ns}", "md5": entry["md5"]}
+        except OSError as error:
+            log(f"Could not switch {name} off by default: {error}")
 
 
 def set_realm(realm):
@@ -814,7 +843,7 @@ def run(options):
         info = get_json(f"{site()}/launcher.json")
         update_self(info)
         install_client(info)
-        changed = sync_client()
+        changed = sync_client(info.get("optionalAddons") or [])
         say(f"Up to date ({changed} file(s) updated). Have fun!" if changed else "Up to date. Have fun!")
         (HERE / "launcher-last-update").touch()
     except RuntimeError as error:
