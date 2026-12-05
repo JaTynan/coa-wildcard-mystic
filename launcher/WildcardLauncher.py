@@ -231,7 +231,8 @@ def update_self(info):
 def install_client(info):
     if (CLIENT / "Ascension.exe").exists():
         return
-    FRESH_INSTALL_FILE.touch()
+    if not (CLIENT / "WTF" / "Account").exists():
+        FRESH_INSTALL_FILE.touch()
     archive = HERE / "CoAClient.tar"
     need = int(info.get("clientArchiveBytes") or 0) * 2 + 5 * GB
     free = shutil.disk_usage(HERE).free
@@ -321,7 +322,7 @@ def start_addons_off(state, files, optional_addons):
     for name in optional_addons:
         entry = entries.get(f"interface/addons/{name}/{name}.toc".lower())
         path = local_path(entry["path"]) if entry else None
-        if not path or not path.is_file():
+        if not path or not path.is_file() or (state.get(entry["path"]) or {}).get("md5") != entry["md5"]:
             continue
         try:
             data = path.read_bytes()

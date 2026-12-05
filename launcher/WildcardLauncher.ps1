@@ -250,6 +250,7 @@ function Local-Hash($state, [string] $relative, $expected = $null) {
 }
 
 function Start-AddonsOff($state, $files, $optionalAddons) {
+    $latin1 = [Text.Encoding]::GetEncoding(28591)
     $entries = @{}
     foreach ($file in $files) { $entries[($file.path -replace '/', '\').ToLowerInvariant()] = $file }
     foreach ($name in @($optionalAddons)) {
@@ -257,14 +258,15 @@ function Start-AddonsOff($state, $files, $optionalAddons) {
         $entry = $entries["interface\addons\$name\$name.toc".ToLowerInvariant()]
         if (-not $entry) { continue }
         $path = Join-Path $clientDir $entry.path
-        if (-not (Test-Path -LiteralPath $path)) { continue }
+        if (-not (Test-Path -LiteralPath $path) -or -not $state[$entry.path] -or $state[$entry.path].md5 -ne $entry.md5) { continue }
         try {
-            $text = [IO.File]::ReadAllText($path)
+            $text = $latin1.GetString([IO.File]::ReadAllBytes($path))
+            if ($text.StartsWith([string] [char] 0xEF + [char] 0xBB + [char] 0xBF)) { $text = $text.Substring(3) }
             if ($text -match '(?im)^##\s*LoadOnDemand:\s*1') { continue }
             if ($text -notmatch '(?im)^##\s*DefaultState:\s*disabled\s*$') {
                 $newline = if ($text -match "`r`n") { "`r`n" } else { "`n" }
                 $text = [regex]::Replace($text, '(?im)^##\s*DefaultState:.*\r?\n?', '')
-                [IO.File]::WriteAllText($path, "## DefaultState: disabled$newline$text", (New-Object Text.UTF8Encoding $false))
+                [IO.File]::WriteAllBytes($path, $latin1.GetBytes("## DefaultState: disabled$newline$text"))
                 Log "$name starts switched off on this new install"
             }
             $item = Get-Item -LiteralPath $path
@@ -303,7 +305,7 @@ function Update-Self($info) {
 
 function Install-Client($info) {
     if (Test-Path (Join-Path $clientDir 'Ascension.exe')) { return }
-    New-Item -ItemType File -Force -Path $freshInstallFile | Out-Null
+    if (-not (Test-Path (Join-Path $clientDir 'WTF\Account'))) { New-Item -ItemType File -Force -Path $freshInstallFile | Out-Null }
     $archive = Join-Path $here 'CoAClient.tar'
     $drive = (Get-Item $here).PSDrive
     $need = [long] $info.clientArchiveBytes * 2 + 5GB
