@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
+<title>Build planner (preview)</title>
+<link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
+<style>
+  main { padding-top: var(--space-5); }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); flex-wrap: wrap;
+          margin: 0 0 var(--space-4); }
+  .head h1 { font-size: 28px; margin: 0; }
+  .head .note { margin: 0; }
+  .bench { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: var(--space-5); align-items: start; }
+
+  .tabs { display: flex; gap: var(--space-1); flex-wrap: wrap; margin: 0 0 var(--space-3); }
+  .tabs button span { margin-left: 6px; }
+  .finder { min-height: 70vh; }
+  .searchbar { display: flex; gap: var(--space-2); }
+  .searchbar input { margin: 0; font-size: 17px; padding: 11px 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: var(--space-3) 0 0; }
+  .chips .label { color: var(--gold); font-size: 13px; font-weight: 700; margin-right: 2px; }
+  .chip { font: inherit; font-size: 14px; color: var(--text); background: var(--field); border: 1px solid var(--line-strong);
+          border-radius: 999px; padding: 4px 12px; min-height: 34px; cursor: pointer; white-space: nowrap; }
+  .chip:hover { border-color: var(--accent-line); }
+  .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .chips select, .chips input { font: inherit; font-size: 14px; color: var(--text); background: var(--field); width: auto;
+          border: 1px solid var(--line-strong); border-radius: 999px; padding: 4px 10px; min-height: 34px; margin: 0; }
+  .chips input { width: 92px; }
+  .filterbox > summary { display: none; list-style: none; }
+  .filterbox > summary::-webkit-details-marker { display: none; }
+  @media (max-width: 700px) { .filterbox > summary { display: inline-flex; align-items: center; margin-top: var(--space-3); color: var(--accent); } }
+  .focus { display: none; align-items: center; justify-content: space-between; gap: var(--space-3); margin: var(--space-3) 0 0;
+           padding: var(--space-2) var(--space-3); border: 1px solid var(--gold); border-radius: var(--radius-sm); }
+  .focus.shown { display: flex; }
+  .focus b { color: var(--gold); }
+  .meta { display: flex; justify-content: space-between; gap: var(--space-3); align-items: baseline; margin: var(--space-4) 0 var(--space-2);
+          color: var(--muted); font-size: 14px; min-height: 22px; }
+  .linkish { font: inherit; font-size: 14px; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer;
+             text-decoration: underline; text-underline-offset: 3px; }
+  .group-title { color: var(--gold); font-size: 13px; font-weight: 700; margin: var(--space-4) 0 var(--space-1); }
+
+  .results { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .result { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--space-3); align-items: start;
+            padding: var(--space-2); border-radius: var(--radius-sm); }
+  .result:hover { background: var(--panel-2); }
+  .result.taken { opacity: .55; }
+  .result .name { font-weight: 700; color: var(--bright); }
+  .result .name mark { background: none; color: var(--gold); }
+  .result .where { color: var(--muted); font-size: 13px; }
+  .result .line { color: var(--text); font-size: 14px; line-height: 1.45; margin: 2px 0 4px; display: -webkit-box;
+                  -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .result .why { color: var(--muted); font-size: 13px; }
+  .result .why b { color: var(--text); font-weight: 600; }
+  .addrow { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; margin-top: 4px; }
+  .addrow .lead { color: var(--muted); font-size: 12px; margin-right: 2px; }
+  .side { display: flex; flex-direction: column; gap: var(--space-1); align-items: flex-end; }
+  .small { font: inherit; font-size: 13px; color: var(--accent); background: none; border: 1px solid var(--accent-line);
+           border-radius: var(--radius-sm); padding: 3px 10px; min-height: 30px; cursor: pointer; white-space: nowrap; }
+  .small:hover { background: var(--accent-soft); color: var(--bright); }
+  .small.done { color: var(--good); border-color: var(--good); }
+  .more { margin: var(--space-3) 0 0; }
+  [draggable="true"] { cursor: grab; }
+
+  .examples { display: grid; gap: var(--space-2); }
+  .example { border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: var(--space-3); }
+  .example h3 { margin: 0; font-size: 16px; color: var(--bright); }
+  .example .icons { display: flex; flex-wrap: wrap; gap: 3px; margin: var(--space-2) 0; }
+  .example ol { margin: var(--space-2) 0 0; padding-left: var(--space-5); font-size: 14px; }
+
+  .sheet { position: sticky; top: calc(var(--header-h, 0px) + 12px); max-height: calc(100vh - var(--header-h, 0px) - 24px);
+           overflow-y: auto; padding: 0; }
+  .sheet-bar { display: none; }
+  .sheet-body { padding: var(--space-4); }
+  .sheet .who { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+  .sheet .who input, .sheet .who select { margin: 0; font: inherit; font-size: 14px; color: var(--text); background: var(--field);
+           border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 6px 8px; width: 100%; }
+  .sheet .who .wide { grid-column: 1 / -1; }
+  .status { margin: var(--space-3) 0 0; font-size: 13px; color: var(--bad); }
+  .status.ok { color: var(--good); }
+  .part { margin: var(--space-4) 0 0; border-radius: var(--radius-sm); }
+  .part.drop { outline: 2px dashed var(--accent); outline-offset: 3px; }
+  .part h3 { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-1); font-size: 13px;
+             color: var(--gold); }
+  .part h3 small { color: var(--blue); font-weight: 600; font-size: 13px; }
+  .part h3 small.full { color: var(--good); }
+  .slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .slot { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: var(--space-2); align-items: center;
+          padding: 3px 4px; border-radius: 6px; min-height: 34px; }
+  .slot:hover { background: var(--panel-2); }
+  .slot .nm { font-size: 14px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .slot .nm small { color: var(--muted); }
+  .slot .forms { margin-top: 1px; }
+  .slot .acts { display: flex; gap: 2px; align-items: center; }
+  .slot select { font: inherit; font-size: 12px; color: var(--text); background: var(--field); border: 1px solid var(--line-strong);
+                 border-radius: 6px; padding: 1px 2px; }
+  .slot .x { font: inherit; font-size: 13px; background: none; border: 1px solid transparent; color: var(--muted);
+             border-radius: 6px; padding: 0 6px; min-height: 26px; cursor: pointer; }
+  .slot .x:hover { color: var(--text); border-color: var(--line-strong); }
+  .slot.empty { grid-template-columns: 1fr; }
+  .slot.empty button { font: inherit; font-size: 13px; text-align: left; color: var(--muted); background: none; cursor: pointer;
+                       border: 1px dashed var(--line-strong); border-radius: 6px; padding: 5px 8px; }
+  .slot.empty button:hover, .slot.empty button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+  .nm.uncommon { color: #5fd35f; } .nm.rare { color: #4da3ff; } .nm.epic { color: #c9a0ff; } .nm.legendary { color: #ff9f40; }
+  .caps { color: var(--muted); font-size: 12px; margin: 0 0 4px; }
+  .actions { display: flex; gap: var(--space-2); margin-top: var(--space-4); flex-wrap: wrap; }
+  .actions .button { padding: 7px 14px; font-size: 14px; }
+
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 60; display: none; gap: var(--space-3);
+           align-items: center; background: var(--panel-2); border: 1px solid var(--accent-line); border-radius: var(--radius-sm);
+           padding: 8px 14px; box-shadow: var(--shadow); max-width: min(560px, calc(100vw - 24px)); font-size: 14px; }
+  .toast.shown { display: flex; }
+  .toast.bad { border-color: var(--bad); }
+
+  @media (max-width: 900px) {
+    .bench { grid-template-columns: 1fr; }
+    main { padding-bottom: 96px; }
+    .sheet { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 40; max-height: 82vh; border-radius: var(--radius) var(--radius) 0 0;
+             transform: translateY(calc(100% - 58px)); transition: transform .2s ease; overflow: hidden; display: flex; flex-direction: column; }
+    .sheet.open { transform: none; }
+    .sheet-bar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); width: 100%; min-height: 58px;
+                 font: inherit; font-size: 13px; color: var(--text); background: var(--panel-2); border: 0; border-bottom: 1px solid var(--line);
+                 padding: 8px 14px; cursor: pointer; text-align: left; }
+    .sheet-bar b { color: var(--blue); }
+    .sheet-body { overflow-y: auto; }
+    .toast { bottom: 72px; }
+  }
+  @media (max-width: 520px) { .result { grid-template-columns: 34px minmax(0, 1fr); } .side { grid-column: 2; flex-direction: row; } }
+</style>
+</head>
+<body data-page="planner">
+<script>Wildcard.header();</script>
+<main>
+  <div class="head">
+    <h1>Build planner <span class="note">preview</span></h1>
+    <p class="note">Find what you like on the left; your build stays on the right. <a href="planner.html">Back to the current planner</a></p>
+  </div>
+  <div class="bench">
+    <section class="card finder" aria-label="Find abilities, talents and enchants">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div id="search-view">
+        <div class="searchbar">
+          <input type="search" id="q" placeholder="Search by name or what it does: Frostbolt, bleed, shield..." autocomplete="off"
+                 aria-label="Search abilities, talents and enchants">
+        </div>
+        <details class="filterbox" id="filterbox" open>
+          <summary class="chip" id="filter-summary">Filters</summary>
+          <div class="chips" id="kinds"></div>
+          <div class="chips" id="filters"></div>
+        </details>
+        <div class="focus" id="focus"><span id="focus-text"></span><button type="button" class="linkish" id="focus-off">Show everything</button></div>
+      </div>
+      <div class="meta"><span id="count">Loading...</span><button type="button" class="linkish" id="clear-filters" hidden>Clear filters</button></div>
+      <div id="list"></div>
+    </section>
+    <aside class="card sheet" id="sheet" aria-label="Your build">
+      <button type="button" class="sheet-bar" id="sheet-bar" aria-expanded="false"></button>
+      <div class="sheet-body">
+        <div class="who">
+          <input class="wide" id="name" maxlength="40" placeholder="Name your build" aria-label="Build name">
+          <select id="race" aria-label="Race"></select>
+          <select id="tame" aria-label="Pet"></select>
+        </div>
+        <p class="status" id="status"></p>
+        <div id="parts"></div>
+        <div class="actions">
+          <button type="button" class="button" id="copy">Copy link</button>
+          <button type="button" class="button quiet" id="undo" disabled>Undo</button>
+          <button type="button" class="button quiet" id="clear">Start again</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button type="button" class="linkish" id="toast-undo">Undo</button></div>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const el = Wildcard.el;
+const W = Wildcard.build;
+const QUALITIES = ["Legendary", "Epic", "Rare", "Uncommon"];
+const CLASS_NAMES = { DeathKnight: "Death Knight" };
+const PAGE = 60;
+const D = { pool: null, byId: new Map(), rules: null, enchants: [], enchantBySpell: new Map(), tips: {}, sources: {},
+            races: [], examples: [], groups: [], groupOf: new Map() };
+const S = { tab: "search", q: "", kind: "", klass: "", tree: "", qualities: new Set(), starter: false, working: false,
+            fits: false, multi: false, level: "", focus: null, shown: PAGE, role: "" };
+let B = W.blank();
+const undo = [];
+
+const className = (c) => CLASS_NAMES[c] || c;
+const entry = (id) => D.byId.get(id);
+const nameOf = (kind, id) => { const x = kind === "entry" ? entry(id) : D.enchantBySpell.get(id); return x ? x.name : ""; };
+const detailOf = (kind, id) => { const e = kind === "entry" ? entry(id) : null; return e ? className(e.class) : ""; };
+const inBuild = (kind, id) => kind === "entry" ? W.ops.has(B, id) : B.enchants.includes(id);
+const topRank = (id) => { const e = entry(id); return e ? (e.tip.ranks || []).length || 1 : 1; };
+const textOf = (tip) => { const parts = [tip.name, ...(tip.req || [])];
+  for (const line of tip.lines || []) for (const [t] of line) parts.push(t); return parts.join(" "); };
+const firstLine = (tip) => { if (!tip) return ""; const words = [];
+  for (const line of tip.lines || []) { for (const [t] of line) words.push(t); if (words.join("").length > 160) break; }
+  return words.join("").replace(/\s+/g, " ").trim(); };
+
+// ---- changing the build: every change can be undone, and a pick that does not fit goes to the planning list ----
+
+function act(op, said) {
+  const before = W.encode(B);
+  const reason = op(B);
+  if (reason) { B = W.decode(before); toast(reason, true); return false; }
+  const note = B.note || "";
+  delete B.note;
+  nameTyped = false;
+  undo.push(before);
+  if (undo.length > 30) undo.shift();
+  toast(note || said || "", false, true);
+  render();
+  return true;
+}
+let nameTyped = false;
+function undoLast() {
+  if (!undo.length) return;
+  const name = B.name;
+  B = W.decode(undo.pop());
+  if (nameTyped) B.name = name;
+  toast("Undone.");
+  render();
+}
+
+let toastTimer = null;
+function toast(text, bad = false, canUndo = false) {
+  const t = $("toast");
+  if (!text) { t.classList.remove("shown"); return; }
+  $("toast-text").textContent = text;
+  $("toast-undo").hidden = !canUndo;
+  t.classList.toggle("bad", bad);
+  t.classList.add("shown");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("shown"), 5000);
+}
+
+function buildPlace(b, id) {
+  const e = entry(id);
+  if (S.focus && S.focus.part === "starter" && e && e.starter && !e.talent) return "starter";
+  return e && !e.talent && e.starter && b.starters.includes(0) ? "starter" : "card";
+}
+function addForm(b, kind, id) {
+  return kind === "entry" ? W.ops.add(b, D.rules, id, buildPlace(b, id), topRank(id)) : W.ops.addEnchant(b, D.rules, id);
+}
+function planGroup(b, g) {
+  if (g.entries.length) return W.ops.add(b, D.rules, g.entries[0].id, "plan");
+  if (!b.planEnchants.includes(g.enchants[0].spell)) b.planEnchants.push(g.enchants[0].spell);
+  return "";
+}
+function unplan(b, g) {
+  b.plan = b.plan.filter((p) => !g.entries.some((e) => e.id === p));
+  b.planEnchants = b.planEnchants.filter((s) => !g.enchants.some((e) => e.spell === s));
+  return "";
+}
+// The form of a dragged pick that suits the part it is dropped on (a talent card takes the pick's talent form).
+function suited(kind, id, part) {
+  const g = groupOf(kind, id);
+  if (!g) return [kind, id];
+  const f = g.forms;
+  const pickEnchant = () => f.enchants.slice().sort((x, y) => QUALITIES.indexOf((D.enchantBySpell.get(x) || {}).quality) -
+    QUALITIES.indexOf((D.enchantBySpell.get(y) || {}).quality)).find((sp) => roomFor(D.enchantBySpell.get(sp) || {})) || f.enchants[0];
+  if (part === "enchants" && kind !== "enchant" && f.enchants.length) return ["enchant", pickEnchant()];
+  if (part === "talents" && !(kind === "entry" && entry(id).talent) && f.talents.length) return ["entry", f.talents[0]];
+  if ((part === "abilities" || part === "starter") && !(kind === "entry" && !entry(id).talent) && f.abilities.length) return ["entry", f.abilities[0]];
+  if (part === "lucky" && kind === "enchant" && (f.abilities.length || f.talents.length)) return ["entry", (f.abilities[0] || f.talents[0])];
+  return [kind, id];
+}
+
+// Drop a pick (kind, id) on a part of the build.
+function place(b, kind, id, part) {
+  if (kind === "enchant") {
+    if (part === "plan") return W.ops.planEnchant(b, id);
+    if (part === "enchants") return b.enchants.includes(id) ? "" : W.ops.addEnchant(b, D.rules, id);
+    return "Enchants go in the Mystic Enchants part.";
+  }
+  if (part === "enchants") return "Only enchants go there. Use its ✦ mark to swap it for an enchant.";
+  if (part === "plan") return W.ops.planEntry(b, id);
+  const e = entry(id);
+  if (part === "talents" && !e.talent) return "Only talents go in talent cards.";
+  if (part === "abilities" && e.talent) return "Only abilities go in ability cards.";
+  if (W.ops.placeOf(b, id) === ({ starter: "starter", lucky: "lucky" }[part] || "card")) return "";
+  W.ops.removeEntry(b, id);
+  return W.ops.add(b, D.rules, id, part === "abilities" || part === "talents" ? "card" : part, topRank(id));
+}
+function swapTo(b, kind, id, toKind, toId) {
+  if (inBuild(toKind, toId)) return "That form is already in your build.";
+  const before = W.encode(b);
+  const was = kind === "entry" ? W.ops.placeOf(b, id) : "";
+  if (kind === "entry") W.ops.removeEntry(b, id); else W.ops.removeEnchant(b, id);
+  const target = entry(toId);
+  const keep = was === "lucky" || (was === "starter" && target && target.starter && !target.talent) ? was : buildPlace(b, toId);
+  const reason = toKind === "enchant" ? W.ops.addEnchant(b, D.rules, toId) : W.ops.add(b, D.rules, toId, keep, topRank(toId));
+  if (!reason && !b.note) return "";
+  const note = b.note;
+  Object.assign(b, W.decode(before));
+  if (toKind === "enchant") { if (!b.planEnchants.includes(toId)) b.planEnchants.push(toId); }
+  else if (!b.plan.includes(toId)) b.plan.push(toId);
+  b.note = reason || note.replace("It is on your planning list.", `${nameOf(kind, id)} stays, and the other form is on your planning list.`);
+  return "";
+}
+
+// ---- the picks: every ability, talent and enchant, one group per name (build-rules.json "forms") ---------------
+
+function formsOf(kind, id) {
+  const forms = W.forms(D.rules, kind, id);
+  if (forms) return forms;
+  const e = kind === "entry" ? entry(id) : null;
+  return { abilities: e && !e.talent ? [id] : [], talents: e && e.talent ? [id] : [], enchants: kind === "enchant" ? [id] : [] };
+}
+function buildGroups() {
+  const add = (kind, id) => {
+    if (D.groupOf.has(kind + id)) return;
+    const forms = formsOf(kind, id);
+    const g = { forms, entries: [...forms.abilities, ...forms.talents].map(entry).filter(Boolean),
+                enchants: forms.enchants.map((s) => D.enchantBySpell.get(s)).filter(Boolean) };
+    if (!g.entries.length && !g.enchants.length) return;
+    g.name = (g.entries[0] || g.enchants[0]).name;
+    g.lower = g.name.toLowerCase();
+    g.classes = new Set(g.entries.map((e) => e.class));
+    g.trees = new Set(g.entries.map((e) => e.tab));
+    g.qualities = new Set(g.enchants.map((e) => e.quality));
+    g.level = g.entries.length ? Math.min(...g.entries.map((e) => Math.max(e.level, e.talent ? D.pool.talentStart : 1))) : 0;
+    g.starter = g.entries.some((e) => e.starter && !e.talent);
+    for (const e of g.entries) D.groupOf.set("entry" + e.id, g);
+    for (const e of g.enchants) D.groupOf.set("enchant" + e.spell, g);
+    D.groups.push(g);
+  };
+  for (const e of D.pool.entries) add("entry", e.id);
+  for (const e of D.enchants) add("enchant", e.spell);
+  D.groups.sort((a, b) => a.name.localeCompare(b.name));
+  searchText();
+}
+function searchText() {
+  for (const g of D.groups) {
+    g.search = [...g.entries.map((e) => e.search), ...g.enchants.map((e) => e.search)].join(" ");
+    const tip = g.entries.length ? g.entries[0].tip : D.tips[g.enchants[0].spell];
+    g.line = firstLine(tip);
+    g.icon = tip ? tip.icon : "";
+    g.working = g.entries.length > 0 || g.enchants.some((e) => e.status !== "broken");
+  }
+}
+const groupOf = (kind, id) => D.groupOf.get(kind + id);
+const taken = (g) => g.entries.some((e) => W.ops.has(B, e.id)) || g.enchants.some((e) => B.enchants.includes(e.spell));
+const planned = (g) => g.entries.some((e) => B.plan.includes(e.id)) || g.enchants.some((e) => B.planEnchants.includes(e.spell));
+function tipFor(node, g) {
+  if (g.entries.length) {
+    const e = g.entries[0];
+    Wildcard.attachTip(node, () => Wildcard.tipCard(e.tip, { name: e.name, facts: [(e.talent ? "Talent" : "Ability") + " · " +
+      className(e.class) + (e.tab && e.tab !== e.class ? " · " + e.tab : ""), "From level " + Math.max(e.level, e.talent ? D.pool.talentStart : 1)] }));
+  } else {
+    const e = g.enchants[0], tip = D.tips[e.spell];
+    if (tip) Wildcard.attachTip(node, () => Wildcard.tipCard(tip, { quality: e.quality.toLowerCase(),
+      qualityLabel: e.quality + " Mystic Enchant", limit: tip.limit, source: D.sources[tip.source] }));
+  }
+  return node;
+}
+
+// ---- ideas: picks whose tooltips name what you chose, and picks your choices name ----------------------------
+
+const ideaCache = { key: "", list: [] };
+function mentions(text, name) {
+  let at = text.indexOf(name);
+  while (at >= 0) {
+    if (!/[a-z0-9]/.test(text[at - 1] || "") && !/[a-z0-9]/.test(text[at + name.length] || "")) return true;
+    at = text.indexOf(name, at + 1);
+  }
+  return false;
+}
+function pickedGroups() {
+  const keys = [...B.starters.filter(Boolean), ...B.abilities, ...B.luckyAbilities, ...B.talents.map(([id]) => id),
+    ...B.luckyTalents.map(([id]) => id), ...B.plan].map((id) => "entry" + id).concat([...B.enchants, ...B.planEnchants].map((s) => "enchant" + s));
+  return [...new Set(keys.map((k) => D.groupOf.get(k)).filter(Boolean))];
+}
+function ideas() {
+  const picked = pickedGroups();
+  const key = picked.map((g) => g.name).join("|") + "#" + Object.keys(D.tips).length;
+  if (key === ideaCache.key) return ideaCache.list;
+  const chosen = new Set(picked);
+  const names = picked.map((g) => [g, g.lower]).filter(([, n]) => n.length >= 4);
+  const list = [];
+  for (const g of D.groups) {
+    if (chosen.has(g)) continue;
+    const theyName = names.filter(([, n]) => mentions(g.search, n)).map(([p]) => p);
+    const namedBy = g.lower.length >= 4 ? picked.filter((p) => mentions(p.search, g.lower)) : [];
+    if (!theyName.length && !namedBy.length) continue;
+    list.push({ g, theyName, namedBy, score: 3 * namedBy.length + 2 * theyName.length +
+      (g.qualities.has("Legendary") || g.qualities.has("Epic") ? 1 : 0) });
+  }
+  list.sort((a, b) => b.score - a.score || a.g.name.localeCompare(b.g.name));
+  ideaCache.key = key;
+  ideaCache.list = list;
+  return list;
+}
+const listNames = (gs) => gs.slice(0, 3).map((g) => g.name).join(", ") + (gs.length > 3 ? ` and ${gs.length - 3} more` : "");
+
+// ---- the finder (left) -------------------------------------------------------------------------------------------
+
+function tabs() {
+  const n = pickedGroups().length ? ideas().length : 0;
+  const box = $("tabs");
+  box.textContent = "";
+  for (const [key, label, count] of [["search", "Search", null], ["ideas", "Ideas for you", n], ["examples", "Example builds", D.examples.length]]) {
+    const b = el("button", { type: "button", class: "chip", role: "tab", "aria-selected": String(S.tab === key), "aria-pressed": String(S.tab === key) },
+      label, count === null ? null : el("span", { class: "note" }, count));
+    b.onclick = () => { S.tab = key; S.shown = PAGE; finder(); };
+    box.append(b);
+  }
+  $("search-view").hidden = S.tab !== "search";
+}
+
+function chip(label, pressed, onclick, title) {
+  const b = el("button", { type: "button", class: "chip", "aria-pressed": String(pressed), title }, label);
+  b.onclick = () => { onclick(); S.shown = PAGE; finder(); };
+  return b;
+}
+
+function filters() {
+  const kinds = $("kinds");
+  kinds.textContent = "";
+  kinds.append(el("span", { class: "label" }, "Show"));
+  for (const [k, label] of [["", "Everything"], ["a", "◆ Abilities"], ["t", "▲ Talents"], ["e", "✦ Enchants"]])
+    kinds.append(chip(label, S.kind === k, () => { S.kind = k; S.focus = null; }));
+  const box = $("filters");
+  box.textContent = "";
+  const classes = [...new Set(D.pool.entries.map((e) => e.class))].sort((a, b) => className(a).localeCompare(className(b)));
+  const klass = el("select", { "aria-label": "Class" }, el("option", { value: "" }, "Any class"),
+    ...classes.map((c) => el("option", { value: c }, className(c))));
+  klass.value = S.klass;
+  klass.onchange = () => { S.klass = klass.value; S.tree = ""; S.shown = PAGE; finder(); };
+  const trees = [...new Set(D.pool.entries.filter((e) => !S.klass || e.class === S.klass).map((e) => e.tab).filter(Boolean))].sort();
+  const tree = el("select", { "aria-label": "Talent tree" }, el("option", { value: "" }, "Any tree"), ...trees.map((t) => el("option", { value: t }, t)));
+  tree.value = S.tree;
+  tree.disabled = !S.klass;
+  tree.onchange = () => { S.tree = tree.value; S.shown = PAGE; finder(); };
+  const level = el("input", { type: "number", min: "1", max: "80", placeholder: "Level", "aria-label": "Available by level", value: S.level });
+  level.onchange = () => { S.level = level.value; S.shown = PAGE; finder(); };
+  box.append(el("span", { class: "label" }, "Filter"), klass, tree, level,
+    chip("Can start with", S.starter, () => { S.starter = !S.starter; }, "Abilities that can be one of your four starting abilities"),
+    chip("Known working", S.working, () => { S.working = !S.working; }, "Leave out enchants known not to work yet"),
+    chip("Works with my build", S.fits, () => { S.fits = !S.fits; }, "Mentions your picks, or your picks mention it"),
+    chip("More than one form", S.multi, () => { S.multi = !S.multi; }, "Comes as more than one of ability, talent and enchant"));
+  if (S.kind === "e") {
+    box.append(el("span", { class: "label" }, "Quality"));
+    for (const q of QUALITIES) box.append(chip(q, S.qualities.has(q), () => { if (S.qualities.has(q)) S.qualities.delete(q); else S.qualities.add(q); }));
+  }
+  const focus = $("focus");
+  focus.classList.toggle("shown", !!S.focus);
+  $("focus-text").textContent = "";
+  if (S.focus) $("focus-text").append("Filling ", el("b", {}, S.focus.label), ": showing what fits there.");
+  const any = S.q || S.kind || S.klass || S.qualities.size || S.starter || S.working || S.fits || S.multi || S.level;
+  const active = [S.kind, S.klass, S.tree, S.starter, S.working, S.fits, S.multi, S.level].filter(Boolean).length + S.qualities.size;
+  $("filter-summary").textContent = active ? `Filters (${active} on)` : "Filters";
+  $("clear-filters").hidden = !any;
+}
+
+function matches(g, words) {
+  if (S.kind === "a" && !g.forms.abilities.length) return false;
+  if (S.kind === "t" && !g.forms.talents.length) return false;
+  if (S.kind === "e" && !g.enchants.length) return false;
+  if (S.klass && !g.classes.has(S.klass)) return false;
+  if (S.tree && !g.trees.has(S.tree)) return false;
+  if (S.qualities.size && ![...S.qualities].some((q) => g.qualities.has(q))) return false;
+  if (S.starter && !g.starter) return false;
+  if (S.working && !g.working) return false;
+  if (S.multi && g.entries.length + g.enchants.length < 2) return false;
+  if (S.level && g.level > Number(S.level)) return false;
+  if (S.fits && !ideas().some((i) => i.g === g)) return false;
+  if (S.focus && S.focus.test && !S.focus.test(g)) return false;
+  return words.every((w) => g.search.includes(w));
+}
+
+function highlight(name, typed) {
+  const at = typed ? name.toLowerCase().indexOf(typed) : -1;
+  if (at < 0) return [name];
+  return [name.slice(0, at), el("mark", {}, name.slice(at, at + typed.length)), name.slice(at + typed.length)];
+}
+
+function resultRow(g, typed, why) {
+  const where = [...g.classes].map(className).join(", ") + (g.trees.size === 1 && [...g.trees][0] && ![...g.classes].includes([...g.trees][0]) ? " · " + [...g.trees][0] : "") +
+    (g.level > 1 ? " · from level " + g.level : "");
+  const marks = W.formMarks(D.rules, g.forms, null, { nameOf, detailOf, inBuild, always: true,
+    onPick: (kind, id) => act((b) => addForm(b, kind, id), `${nameOf(kind, id)} added.`) });
+  const isPlanned = planned(g);
+  const plan = el("button", { type: "button", class: "small" + (isPlanned ? " done" : ""), "aria-pressed": String(isPlanned) },
+    isPlanned ? "✓ Planned" : "Plan");
+  plan.onclick = () => act((b) => (isPlanned ? unplan(b, g) : planGroup(b, g)), isPlanned ? `${g.name} taken off the planning list.` : `${g.name} is on your planning list.`);
+  const icon = tipFor(el("span", {}, Wildcard.icon(g.icon, 36)), g);
+  const info = el("div", {}, el("div", { class: "name" }, ...highlight(g.name, typed)),
+    el("div", { class: "where" }, where || "Mystic Enchant"), g.line ? el("div", { class: "line" }, g.line) : null, why || null,
+    el("div", { class: "addrow" }, el("span", { class: "lead" }, "Add as"), marks));
+  const li = el("li", { class: "result" + (taken(g) ? " taken" : ""), draggable: "true" }, icon, info, el("div", { class: "side" }, plan));
+  li.addEventListener("dragstart", (event) => {
+    const [kind, id] = g.entries.length ? ["entry", g.entries[0].id] : ["enchant", g.enchants[0].spell];
+    event.dataTransfer.setData("text/plain", kind + ":" + id);
+  });
+  return li;
+}
+
+function finder() {
+  tabs();
+  const box = $("list");
+  box.textContent = "";
+  if (S.tab === "examples") return examples(box);
+  if (S.tab === "ideas") {
+    const list = pickedGroups().length ? ideas() : [];
+    $("count").textContent = list.length ? `${list.length} picks that go with your build, best first.` :
+      "Add or plan something and ideas that go with it show up here.";
+    $("clear-filters").hidden = true;
+    const ul = el("ul", { class: "results" });
+    for (const { g, theyName, namedBy } of list.slice(0, S.shown)) {
+      const why = el("div", { class: "why" });
+      if (namedBy.length) why.append("Named by your ", el("b", {}, listNames(namedBy)), theyName.length ? ". " : "");
+      if (theyName.length) why.append("Mentions your ", el("b", {}, listNames(theyName)));
+      ul.append(resultRow(g, "", why));
+    }
+    box.append(ul);
+    return moreButton(box, list.length);
+  }
+  filters();
+  const typed = S.q.trim().toLowerCase();
+  const words = typed.split(/\s+/).filter(Boolean);
+  const found = D.groups.filter((g) => matches(g, words));
+  const byName = words.length ? found.filter((g) => words.every((w) => g.lower.includes(w))) : found;
+  const byText = words.length ? found.filter((g) => !words.every((w) => g.lower.includes(w))) : [];
+  if (words.length) byName.sort((a, b) => (a.lower === typed ? 0 : a.lower.startsWith(typed) ? 1 : 2) -
+    (b.lower === typed ? 0 : b.lower.startsWith(typed) ? 1 : 2) || a.name.localeCompare(b.name));
+  $("count").textContent = found.length ? `${found.length} pick${found.length === 1 ? "" : "s"}` +
+    (words.length ? `: ${byName.length} by name, ${byText.length} that mention it` : "") : "Nothing matches. Try fewer filters.";
+  let left = S.shown;
+  for (const [title, list] of [[words.length ? "Names" : "", byName], [`Mentions “${typed}”`, byText]]) {
+    if (!list.length || left <= 0) continue;
+    if (title && words.length) box.append(el("div", { class: "group-title" }, title));
+    const ul = el("ul", { class: "results" });
+    for (const g of list.slice(0, left)) ul.append(resultRow(g, typed));
+    left -= list.length;
+    box.append(ul);
+  }
+  moreButton(box, found.length);
+}
+
+function moreButton(box, total) {
+  if (total <= S.shown) return;
+  const more = el("button", { type: "button", class: "button quiet more" }, `Show ${Math.min(PAGE, total - S.shown)} more of ${total - S.shown}`);
+  more.onclick = () => { S.shown += PAGE; finder(); };
+  box.append(more);
+}
+
+function examples(box) {
+  $("clear-filters").hidden = true;
+  const list = D.examples.filter((ex) => [...ex.core, ...ex.support].some((id) => D.byId.has(id)));
+  $("count").textContent = list.length ? "Builds our bots aim for, and builds players share. Loading one keeps your race and enchants, and Undo brings yours back." :
+    "No example builds right now.";
+  const roles = [...new Set(list.map((ex) => ex.role))];
+  if (!S.role || !roles.includes(S.role)) S.role = roles[0] || "";
+  const row = el("div", { class: "chips" }, ...roles.map((r) => chip(r, S.role === r, () => { S.role = r; })));
+  const grid = el("div", { class: "examples" });
+  for (const ex of list.filter((x) => x.role === S.role)) {
+    const core = [...ex.core, ...ex.support].map(entry).filter(Boolean);
+    const load = el("button", { type: "button", class: "small" }, "Load this build");
+    load.onclick = () => act((b) => { const nb = fromExample(ex); Object.keys(b).forEach((k) => delete b[k]); Object.assign(b, nb); return ""; },
+      `Loaded ${ex.name}.`);
+    grid.append(el("div", { class: "example" }, el("div", { class: "head" }, el("h3", {}, ex.name), load),
+      ex.by ? el("div", { class: "note" }, "Player build by " + ex.by) : null,
+      el("div", { class: "icons" }, core.map((e) => tipFor(el("span", {}, Wildcard.icon(e.tip.icon, 28)), groupOf("entry", e.id) || { entries: [e], enchants: [] }))),
+      el("div", { class: "note" }, ex.core.map(entry).filter(Boolean).map((e) => e.name).join(", ")),
+      ex.how ? el("ol", {}, ex.how.map((s) => el("li", {}, s))) : null));
+  }
+  box.append(row, grid);
+}
+
+function fromExample(ex) {
+  const build = W.blank();
+  build.name = ex.name;
+  build.race = B.race;
+  build.enchants = B.enchants.slice();
+  build.planEnchants = B.planEnchants.slice();
+  for (const id of [...ex.core, ...ex.support]) {
+    if (!entry(id)) continue;
+    W.ops.add(build, D.rules, id, W.ops.nextPlace(build, D.rules, id) === "plan" ? "lucky" : undefined, topRank(id));
+  }
+  delete build.note;
+  return build;
+}
+
+// ---- the build sheet (right) --------------------------------------------------------------------------------------
+
+const FOCUS = {
+  starter: { label: "a starting ability", test: (g) => g.starter, kind: "a" },
+  abilities: { label: "an ability card", test: (g) => g.forms.abilities.length > 0, kind: "a" },
+  talents: { label: "a talent card", test: (g) => g.forms.talents.length > 0, kind: "t" },
+  enchants: { label: "an enchant slot", test: (g) => g.enchants.some((e) => roomFor(e)), kind: "e" },
+};
+function roomFor(e) {
+  const c = W.counts(B, D.rules), caps = D.rules.caps;
+  if (c.enchants >= caps.Slots) return false;
+  if (caps[e.quality] && c.quality[e.quality] >= caps[e.quality]) return false;
+  return true;
+}
+function setFocus(part) {
+  S.focus = S.focus && S.focus.part === part ? null : Object.assign({ part }, FOCUS[part]);
+  S.tab = "search";
+  S.kind = S.focus ? S.focus.kind : "";
+  S.shown = PAGE;
+  $("sheet").classList.remove("open");
+  render();
+  $("q").focus({ preventScroll: true });
+  document.querySelector(".finder").scrollIntoView({ block: "start" });
+}
+
+function dropZone(node, part) {
+  node.addEventListener("dragover", (event) => { event.preventDefault(); node.classList.add("drop"); });
+  node.addEventListener("dragleave", () => node.classList.remove("drop"));
+  node.addEventListener("drop", (event) => {
+    event.preventDefault();
+    node.classList.remove("drop");
+    const [from, raw] = event.dataTransfer.getData("text/plain").split(":");
+    if (!from || !raw) return;
+    const [kind, id] = suited(from, Number(raw), part);
+    const old = from === kind && Number(raw) === id ? null : [from, Number(raw)];
+    act((b) => {
+      const before = W.encode(b);
+      const reason = place(b, kind, id, part);
+      if (reason) return reason;
+      if (b.note) {
+        // No room there: everything stays where it was, and the dropped pick waits on the planning list.
+        const note = b.note;
+        Object.assign(b, W.decode(before));
+        if (!inBuild(kind, id)) {
+          if (kind === "enchant") { if (!b.planEnchants.includes(id)) b.planEnchants.push(id); }
+          else if (!b.plan.includes(id)) b.plan.push(id);
+        }
+        b.note = note.replace("It is on your planning list.", inBuild(kind, id) ? "It stays where it was." : "It is on your planning list.");
+        return "";
+      }
+      if (old && (old[0] === "entry" ? W.ops.has(b, old[1]) : b.enchants.includes(old[1])))
+        if (old[0] === "entry") W.ops.removeEntry(b, old[1]); else W.ops.removeEnchant(b, old[1]);
+      return "";
+    }, `${nameOf(kind, id)} placed.`);
+  });
+}
+
+function slotRow(kind, id, extra = []) {
+  const g = groupOf(kind, id);
+  const name = nameOf(kind, id);
+  const node = el("li", { class: "slot", draggable: "true" });
+  node.addEventListener("dragstart", (event) => event.dataTransfer.setData("text/plain", kind + ":" + id));
+  const icon = g ? tipFor(el("span", {}, Wildcard.icon(kind === "entry" ? entry(id).tip.icon : (D.tips[id] || {}).icon, 24)), g) : el("span");
+  const q = kind === "enchant" ? (D.enchantBySpell.get(id) || {}).quality : "";
+  const marks = W.formMarks(D.rules, W.forms(D.rules, kind, id), { kind, id }, { nameOf, detailOf,
+    onPick: (toKind, toId) => act((b) => swapTo(b, kind, id, toKind, toId), `Swapped for the ${nameOf(toKind, toId)} ${toKind === "enchant" ? "enchant" : "pick"}.`) });
+  const x = el("button", { type: "button", class: "x", "aria-label": "Remove " + name, title: "Remove" }, "×");
+  x.onclick = () => act((b) => (kind === "entry" ? W.ops.removeEntry(b, id) : W.ops.removeEnchant(b, id)), `${name} removed.`);
+  node.append(icon, el("div", {}, el("div", { class: "nm " + (q ? q.toLowerCase() : "") }, name), marks),
+    el("div", { class: "acts" }, ...extra, x));
+  return node;
+}
+
+function moveSelect(id) {
+  const e = entry(id);
+  const now = W.ops.placeOf(B, id);
+  const options = [...(e.starter && !e.talent ? [["starter", "Start"]] : []), ["card", "Card"], ["lucky", "Lucky"], ["plan", "Plan"]];
+  const s = el("select", { "aria-label": "Where " + e.name + " goes" }, options.map(([v, t]) => el("option", { value: v }, t)));
+  s.value = now;
+  s.onchange = () => act((b) => place(b, "entry", id, s.value === "card" ? (e.talent ? "talents" : "abilities") : s.value), `${e.name} moved.`);
+  return s;
+}
+function rankSelect(pair) {
+  const e = entry(pair[0]);
+  const ranks = (e.tip.ranks || []).length;
+  if (ranks < 2) return null;
+  const s = el("select", { "aria-label": "Rank of " + e.name }, Array.from({ length: ranks }, (_, i) => el("option", { value: String(i + 1) }, "R" + (i + 1))));
+  s.value = String(Math.min(pair[1] || ranks, ranks));
+  s.onchange = () => act((b) => { const p = [...b.talents, ...b.luckyTalents].find(([t]) => t === pair[0]); if (p) p[1] = Number(s.value); return ""; });
+  return s;
+}
+
+function part(key, title, count, rows, empties) {
+  const node = el("section", { class: "part" });
+  node.append(el("h3", {}, title, count ? el("small", { class: count.full ? "full" : "" }, count.text) : null));
+  const ul = el("ul", { class: "slots" }, rows);
+  if (empties > 0) {
+    const b = el("button", { type: "button", "aria-pressed": String(!!(S.focus && S.focus.part === key)) },
+      "+ Choose " + FOCUS[key].label + (empties > 1 ? ` (${empties} left)` : ""));
+    b.onclick = () => setFocus(key);
+    ul.append(el("li", { class: "slot empty" }, b));
+  }
+  node.append(ul);
+  dropZone(node, key);
+  return node;
+}
+
+function sheet() {
+  const c = W.counts(B, D.rules), caps = D.rules.caps, slots = W.slots;
+  $("name").value = B.name;
+  $("race").value = B.race;
+  const tame = c.tame;
+  $("tame").value = tame ? String(tame) : "";
+  const box = $("parts");
+  box.textContent = "";
+  const of = (have, most) => ({ text: `${have} of ${most}`, full: have >= most });
+  box.append(part("starter", "Starting abilities", of(c.starters, slots.starting),
+    B.starters.filter(Boolean).map((id) => slotRow("entry", id, [moveSelect(id)])), slots.starting - c.starters));
+  box.append(part("abilities", "Ability cards", of(c.abilityCards, slots.abilityCards),
+    B.abilities.map((id) => slotRow("entry", id, [moveSelect(id)])), slots.abilityCards - c.abilityCards));
+  box.append(part("talents", "Talent cards", of(c.talentCards, slots.talentCards),
+    B.talents.map((p) => slotRow("entry", p[0], [rankSelect(p), moveSelect(p[0])])), slots.talentCards - c.talentCards));
+  const ench = part("enchants", "Mystic Enchants", of(c.enchants, caps.Slots),
+    B.enchants.slice().sort((a, b) => QUALITIES.indexOf((D.enchantBySpell.get(a) || {}).quality) - QUALITIES.indexOf((D.enchantBySpell.get(b) || {}).quality))
+      .map((s) => { const p = el("button", { type: "button", class: "x", title: "Move to planning" }, "Plan");
+        p.onclick = () => act((b) => W.ops.planEnchant(b, s), `${nameOf("enchant", s)} moved to planning.`); return slotRow("enchant", s, [p]); }),
+    c.enchants < caps.Slots ? 1 : 0);
+  ench.querySelector("h3").after(el("p", { class: "caps" }, `Legendary ${c.quality.Legendary}/${caps.Legendary} · Epic ${c.quality.Epic}/${caps.Epic} · ` +
+    `rare worldforged ${c.worldforged}/${caps.RareWorldforged}`));
+  box.append(ench);
+  const lucky = [...B.luckyAbilities.map((id) => slotRow("entry", id, [moveSelect(id)])),
+    ...B.luckyTalents.map((p) => slotRow("entry", p[0], [rankSelect(p), moveSelect(p[0])]))];
+  const luckyPart = part("lucky", "Lucky rolls", { text: lucky.length ? String(lucky.length) : "hopes, no limit", full: false }, lucky, 0);
+  if (!lucky.length) luckyPart.append(el("p", { class: "caps" }, "Drag abilities or talents here that you hope to roll."));
+  box.append(luckyPart);
+  const plans = [...B.plan.map((id) => slotRow("entry", id, [moveSelect(id)])), ...B.planEnchants.map((s) => {
+    const add = el("button", { type: "button", class: "x", title: "Add to the build" }, "Add");
+    add.onclick = () => act((b) => W.ops.addEnchant(b, D.rules, s), `${nameOf("enchant", s)} added.`);
+    return slotRow("enchant", s, [add]); })];
+  const planPart = part("plan", "Planning · not in the build", { text: plans.length ? `${plans.length} to sort` : "no limit", full: false }, plans, 0);
+  if (!plans.length) planPart.append(el("p", { class: "caps" }, "Use Plan on anything you like, then move it into the build when you decide."));
+  box.append(planPart);
+
+  const problems = [];
+  if (!B.race) problems.push("pick a race");
+  if (c.starters < slots.starting) problems.push(`${slots.starting - c.starters} starting to choose`);
+  if (c.abilityCards < slots.abilityCards) problems.push(`${slots.abilityCards - c.abilityCards} ability card${slots.abilityCards - c.abilityCards === 1 ? "" : "s"} to choose`);
+  if (c.talentCards < slots.talentCards) problems.push(`${slots.talentCards - c.talentCards} talent card${slots.talentCards - c.talentCards === 1 ? "" : "s"} to choose`);
+  const status = $("status");
+  status.className = "status" + (problems.length ? "" : " ok");
+  status.textContent = problems.length ? "Still to do: " + problems.join(", ") + "." : "Complete, and within every limit.";
+  const bar = $("sheet-bar");
+  bar.textContent = "";
+  bar.append(el("span", {}, el("b", {}, B.name || "Your build"), " · Start ", el("b", {}, `${c.starters}/4`), " · Cards ",
+    el("b", {}, `${c.abilityCards}/6`), " · Talents ", el("b", {}, `${c.talentCards}/6`), " · Enchants ", el("b", {}, `${c.enchants}/${caps.Slots}`),
+    plans.length ? ` · ${plans.length} planned` : ""), el("span", { "aria-hidden": "true" }, $("sheet").classList.contains("open") ? "▼" : "▲"));
+  $("undo").disabled = !undo.length;
+}
+
+function render() {
+  if (S.focus) {
+    const c = W.counts(B, D.rules);
+    const full = { starter: c.starters >= W.slots.starting, abilities: c.abilityCards >= W.slots.abilityCards,
+                   talents: c.talentCards >= W.slots.talentCards, enchants: c.enchants >= D.rules.caps.Slots }[S.focus.part];
+    if (full) { S.focus = null; S.kind = ""; }
+  }
+  sheet();
+  finder();
+  W.save(B);
+}
+
+// ---- loading ---------------------------------------------------------------------------------------------------------
+
+function clean(b) {
+  if (!b) return null;
+  b.starters = b.starters.map((id) => (D.byId.has(id) ? id : 0));
+  for (const k of ["abilities", "luckyAbilities", "plan"]) b[k] = b[k].filter((id) => D.byId.has(id));
+  for (const k of ["talents", "luckyTalents"]) b[k] = b[k].filter(([id]) => D.byId.has(id));
+  if (D.enchantBySpell.size) for (const k of ["enchants", "planEnchants"]) b[k] = b[k].filter((s) => D.enchantBySpell.has(s));
+  return b;
+}
+
+async function load() {
+  try {
+    [D.pool, D.rules] = await Promise.all([Wildcard.tooltips("wildcard-tooltips.json"), W.rules()]);
+  } catch (error) {
+    $("count").textContent = "The build data is unavailable right now. Try again in a minute.";
+    return;
+  }
+  for (const e of D.pool.entries) { e.search = (e.name + " " + textOf(e.tip) + " " + e.class + " " + e.tab).toLowerCase(); D.byId.set(e.id, e); }
+  const [races, status, examples] = await Promise.allSettled([Wildcard.tooltips("racial-tooltips.json"),
+    fetch("enchant-status.json", { cache: "no-store" }).then((r) => r.json()), fetch("builds.json", { cache: "no-store" }).then((r) => r.json())]);
+  if (races.status === "fulfilled") D.races = races.value.races || [];
+  if (status.status === "fulfilled") D.enchants = status.value.enchants || [];
+  if (examples.status === "fulfilled") D.examples = examples.value.builds || [];
+  for (const e of D.enchants) { e.search = e.name.toLowerCase(); D.enchantBySpell.set(e.spell, e); }
+  buildGroups();
+  setUp();
+  const fromLink = location.hash.startsWith("#b=") ? clean(W.decode(location.hash.slice(3))) : null;
+  if (location.hash) history.replaceState(null, "", location.href.split("#")[0]);
+  B = clean(W.load()) || W.blank();
+  if (fromLink) { undo.push(W.encode(B)); B = fromLink; toast("Loaded the shared build. Undo brings yours back.", false, true); }
+  render();
+  window.addEventListener("storage", (event) => { if (event.key === "wildcard-build") { B = clean(W.load()); render(); } });
+  for (const file of ["enchant-tooltips.json", "enchant-tooltips-rare.json", "enchant-tooltips-uncommon.json"]) {
+    try {
+      const t = await Wildcard.tooltips(file);
+      Object.assign(D.sources, t.sources || {});
+      for (const [spell, tip] of Object.entries(t.tooltips || {})) {
+        D.tips[spell] = tip;
+        const e = D.enchantBySpell.get(Number(spell));
+        if (e) e.search = (e.name + " " + textOf(tip) + " " + (D.sources[tip.source] || "")).toLowerCase();
+      }
+      searchText();
+      render();
+    } catch (error) { /* names only */ }
+  }
+}
+
+function setUp() {
+  if (matchMedia("(max-width: 700px)").matches) $("filterbox").open = false;
+  $("race").append(el("option", { value: "" }, "Race"), ...["Alliance", "Horde"].map((f) => el("optgroup", { label: f },
+    D.races.filter((r) => r.faction === f).map((r) => el("option", { value: r.race }, r.race)))));
+  $("race").onchange = () => act((b) => { b.race = $("race").value; return ""; });
+  $("tame").append(el("option", { value: "" }, "No pet"), ...D.pool.entries.filter((e) => e.tame).map((e) => el("option", { value: String(e.id) }, e.name)));
+  $("tame").onchange = () => {
+    const id = Number($("tame").value) || 0;
+    const old = W.counts(B, D.rules).tame;
+    act((b) => (id ? W.ops.add(b, D.rules, id) : old ? W.ops.removeEntry(b, old) : ""));
+  };
+  $("name").oninput = () => { B.name = $("name").value; nameTyped = true; W.save(B); };
+  let timer = null;
+  $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { S.q = $("q").value; S.shown = PAGE; finder(); }, 120); });
+  $("q").addEventListener("keydown", (event) => { if (event.key === "Escape") { $("q").value = ""; S.q = ""; finder(); } });
+  $("clear-filters").onclick = () => { Object.assign(S, { q: "", kind: "", klass: "", tree: "", starter: false, working: false, fits: false,
+    multi: false, level: "", focus: null, shown: PAGE }); S.qualities.clear(); $("q").value = ""; finder(); sheet(); };
+  $("focus-off").onclick = () => { S.focus = null; S.kind = ""; render(); };
+  $("undo").onclick = undoLast;
+  $("toast-undo").onclick = () => { undoLast(); $("toast").classList.remove("shown"); };
+  $("clear").onclick = () => act((b) => { const nb = W.blank(); Object.keys(b).forEach((k) => delete b[k]); Object.assign(b, nb); return ""; }, "Started again.");
+  $("copy").onclick = async () => {
+    const link = location.href.split("#")[0] + "#b=" + W.encode(B);
+    try { await navigator.clipboard.writeText(link); toast("Link copied."); } catch (error) { toast("Copy this link: " + link); }
+  };
+  $("sheet-bar").onclick = () => { const open = $("sheet").classList.toggle("open"); $("sheet-bar").setAttribute("aria-expanded", String(open)); sheet(); };
+  document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "z" && !/INPUT|SELECT/.test(document.activeElement.tagName)) { event.preventDefault(); undoLast(); }
+    if (event.key === "/" && document.activeElement.tagName !== "INPUT") { event.preventDefault(); S.tab = "search"; finder(); $("q").focus(); }
+  });
+}
+
+load();
+}
+</script>
+</body>
+</html>
