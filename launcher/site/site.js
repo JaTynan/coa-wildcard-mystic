@@ -372,7 +372,8 @@ const Wildcard = (() => {
       return { name: String(c.n || "").slice(0, 40), race: String(c.r || ""), family: Number(c.f) || 0,
                familyName: String(c.fn || "").slice(0, 40), starters, abilities: nums(c.a).slice(0, SLOTS.abilityCards),
                talents: ranked(c.t).slice(0, SLOTS.talentCards), luckyAbilities: nums(c.xa), luckyTalents: ranked(c.xt),
-               enchants: nums(c.e), plan: [...new Set(nums(c.p))], planEnchants: [...new Set(nums(c.pe))] };
+               enchants: nums(c.e), plan: [...new Set(nums(c.p))].slice(0, 200),
+               planEnchants: [...new Set(nums(c.pe))].slice(0, 200) };
     } catch (error) {
       return null;
     }
