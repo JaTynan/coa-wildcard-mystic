@@ -254,8 +254,10 @@ worldserver.conf | PlayTimeRewards.CasePercent = 25
 #   PvP: triple honour, XP from world PvP kills, Battleground Spoils.
 #   Professions: triple profession XP, herbs/ore/skins/fish per node or catch, profession skill-ups.
 #   Quests: triple quest XP, quest gold, Adventurer's caches from quests, reputation.
-#   Dungeons: triple XP from kills, reputation, the random dungeon cache and Mystic Scrolls from bosses, inside dungeons
-#   and raids.
+#   Dungeons: triple reputation, the random dungeon cache and Mystic Scrolls from bosses, inside dungeons and raids;
+#   kill XP x1.5 since 5 Dec (James: with group XP, prestige, Aura of Experience and heirlooms all multiplying, a
+#   boosted full group went from about 30x stock kill XP to about 90x in event week and levelled 1 to 60 in about ten
+#   minutes; he wants 30x outside the event and 45x in it).
 worldserver.conf | WeekendBonus.Enabled = 1
 worldserver.conf | WeekendBonus.Days = "0,1,2,3,4,5,6"
 worldserver.conf | WeekendBonus.Rotation = "PvP,Professions,Quests,Dungeons"
@@ -276,7 +278,7 @@ worldserver.conf | WeekendBonus.Quests.QuestMoneyRate = 3
 worldserver.conf | WeekendBonus.Quests.QuestCacheRate = 3
 worldserver.conf | WeekendBonus.Quests.ReputationRate = 3
 worldserver.conf | WeekendBonus.Dungeons.Title = "Pull-a-palooza"
-worldserver.conf | WeekendBonus.Dungeons.DungeonXPRate = 3
+worldserver.conf | WeekendBonus.Dungeons.DungeonXPRate = 1.5
 worldserver.conf | WeekendBonus.Dungeons.DungeonReputationRate = 3
 worldserver.conf | WeekendBonus.Dungeons.DungeonCacheRate = 3
 # Mystic Scrolls from dungeon and raid bosses (21 Nov, James; patches/91-weekly-event-mystic-scrolls.ps1).
