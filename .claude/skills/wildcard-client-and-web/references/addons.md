@@ -93,6 +93,10 @@ MikScrollingBattleText, MoveAnything, Omen, OmniBar, SuperDuperMacro). One line 
 - Their code is never kept in this repository; patch night downloads each at its pinned commit from GitHub.
 - A branch name instead of a commit is rejected (the line is skipped with a WARN in `patch-night.log`).
 - A folder is installed only if it contains `<Folder>.toc`.
+- Every listed folder ships switched off: patch night puts `## DefaultState: Disabled` at the top of its
+  `<Folder>.toc` on every run (log line `Set the <Folder> addon to start switched off.`). New characters start with
+  only our addons and the bot addons on; a choice a player already made stays in their own `WTF` folder. The
+  site's Addons page (`launcher/site/addons.html`) lists them with how to turn one on: add a new addon there too.
 - One is downloaded again only when its pin changes or a folder is missing from the client; the installed pins are
   remembered in `patch-night\third-party-addons.json` on the VM.
 - Before changing a pin: read what changed between the two commits in that repository. The file's header records
