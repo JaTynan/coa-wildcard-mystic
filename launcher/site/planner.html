@@ -72,6 +72,16 @@
   .actions .button { padding: 7px 14px; font-size: 15px; }
   .chosen .move { padding: 3px 6px; font-size: 13px; }
   .pagelinks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chosen .forms, .slot .forms, .results .forms, .ideas .forms { display: flex; margin-top: var(--space-1); }
+  .part { margin: var(--space-3) 0 0; }
+  .ideas { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; }
+  .ideas li { display: flex; gap: 10px; align-items: center; padding: 5px 6px; border-radius: 8px; }
+  .ideas li:hover { background: var(--panel-2); }
+  .ideas .info { flex: 1; min-width: 0; }
+  .ideas .info b { display: block; }
+  .ideas .what, .ideas .why { color: var(--muted); font-size: 13px; display: block; }
+  .ideas .why b { display: inline; color: var(--text); font-weight: 600; }
+  .empty { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
   .pagelinks a { font-size: 14px; }
 </style>
 
@@ -85,8 +95,9 @@
     <p class="lede">Everything you choose on the <a href="racials.html">Racials</a>, <a href="pets.html">Tameable
     pets</a>, <a href="wildcard.html">Abilities and talents</a> and <a href="enchants.html">Mystic Enchants</a> pages
     comes together here. A Wildcard character has 4 starting abilities, 6 ability cards and 6 talent cards it chooses,
-    then whatever it is lucky enough to roll. You can add, move and remove things here too, and copy the link to share
-    the build.</p>
+    then whatever it is lucky enough to roll. Find what you like first: gather anything on your planning list, with no
+    limit, then move the picks you want into your build. Anything that would go past a limit waits on the planning
+    list. Copy the link to share the build.</p>
   </header>
   <div class="layout">
     <div class="stack">
@@ -98,6 +109,24 @@
           <div class="examples" id="examples"></div>
         </details>
       </section>
+      <p class="eyebrow part">1 · Find what you like</p>
+      <section class="panel" id="planning-panel">
+        <h2>Planning <small id="plan-count"></small></h2>
+        <p class="note" style="margin:0">Search every ability, talent and Mystic Enchant at once and gather what you
+        like here. Many come in more than one form: <span class="form-glyph ability" aria-hidden="true">◆</span> Ability,
+        <span class="form-glyph talent" aria-hidden="true">▲</span> Talent or
+        <span class="form-glyph epic" aria-hidden="true">✦</span> enchant. Click a form to move the pick into that
+        part of your build.</p>
+        <div class="picker" id="plan-picker"></div>
+        <ul class="chosen" id="plan"></ul>
+      </section>
+      <section class="panel" id="ideas-panel">
+        <h2>You may be interested in <small id="ideas-count"></small></h2>
+        <p class="note" style="margin:0">Abilities, talents and enchants that mention what you have picked, or that
+        your picks mention.</p>
+        <ul class="ideas" id="ideas"></ul>
+      </section>
+      <p class="eyebrow part">2 · Make your build</p>
       <section class="panel">
         <h2>Name</h2>
         <input class="field" id="name" maxlength="40" placeholder="My build" style="max-width:320px;margin:0">
@@ -168,14 +197,14 @@ const W = Wildcard.build;
 const QUALITY_ORDER = ["Legendary", "Epic", "Rare", "Uncommon"];
 const STATUS = { confirmed: "Confirmed", restored: "Restored", feedback: "Waiting on feedback", broken: "Not working yet" };
 const CLASS_NAMES = { DeathKnight: "Death Knight" };
-const PLACE_LABEL = { starter: "Starting ability", card: "Card", lucky: "Lucky roll" };
+const PLACE_LABEL = { starter: "Starting ability", card: "Card", lucky: "Lucky roll", plan: "Planning" };
 // Which pet families each way to tame a pet gives (the pets page's categories).
 const TAME_CATEGORY = { "Tame Beast": "Beast", "Dominate Undead": "Undead", "Enslave Demon": "Demon",
                         "Tether Elemental": "Elemental", "Tame Dragonkin": "Dragonkin" };
 
 const D = { pool: null, byId: new Map(), races: [], enchants: [], enchantBySpell: new Map(), tips: {}, sources: {},
             rules: { caps: { Legendary: 1, Epic: 3, RareWorldforged: 3, Slots: 17 }, entries: {}, enchants: {} },
-            pets: null, petTips: {}, examples: [] };
+            pets: null, petTips: {}, examples: [], groups: [], groupOf: new Map() };
 let B = W.blank();
 
 function className(name) { return CLASS_NAMES[name] || name; }
@@ -184,7 +213,9 @@ function entry(id) { return D.byId.get(id); }
 // Change the build with a site.js operation; a refusal is shown under the overview.
 function apply(op) {
   const reason = op(B);
-  $("copied").textContent = reason || "";
+  const note = B.note || "";
+  delete B.note;
+  $("copied").textContent = reason || note;
   $("copied").style.color = reason ? "var(--bad)" : "";
   if (!reason) render();
 }
@@ -241,7 +272,7 @@ function removeButton(name, onclick) {
 // A select that moves an entry between starting ability, card and lucky roll.
 function moveSelect(e) {
   const place = W.ops.placeOf(B, e.id);
-  const places = e.talent ? ["card", "lucky"] : (e.starter ? ["starter", "card", "lucky"] : ["card", "lucky"]);
+  const places = e.talent ? ["card", "lucky", "plan"] : (e.starter ? ["starter", "card", "lucky", "plan"] : ["card", "lucky", "plan"]);
   const s = el("select", { class: "move", "aria-label": "Where " + e.name + " comes from" },
     places.map((p) => el("option", { value: p }, PLACE_LABEL[p])));
   s.value = place;
@@ -270,7 +301,7 @@ function rankSelect(pair, e) {
 function entryRow(e, rank, extra = []) {
   const info = el("div", { class: "info" }, el("b", {}, e.name),
     el("span", { class: "what" }, (e.talent ? "Talent" : "Ability") + " · " + className(e.class) +
-      (e.tame ? " · pet" : "")));
+      (e.tame ? " · pet" : "")), swapMarks("entry", e.id));
   return el("li", {}, entryTip(el("span", {}, Wildcard.icon(e.tip.icon, 32)), e, rank), info, ...extra.filter(Boolean),
     moveSelect(e), removeButton(e.name, () => apply((b) => W.ops.removeEntry(b, e.id))));
 }
@@ -300,8 +331,9 @@ function picker(box, { placeholder, items, label, filters = [], choose }) {
       .sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name)).slice(0, 40).map(([, item]) => item);
     results.textContent = "";
     for (const item of found) {
-      const [icon, name, what] = label(item);
-      const b = el("button", { type: "button" }, Wildcard.icon(icon, 28), el("span", {}, name, el("div", { class: "what" }, what)));
+      const [icon, name, what, extra] = label(item);
+      const b = el("button", { type: "button" }, Wildcard.icon(icon, 28),
+        el("span", {}, name, el("div", { class: "what" }, what), extra || null));
       b.addEventListener("mousedown", (event) => event.preventDefault());
       b.onclick = () => { choose(item); input.value = ""; results.hidden = true; };
       results.append(b);
@@ -321,6 +353,219 @@ function classFilter() {
            test: (e, value) => e.class === value };
 }
 
+// ---- one pick in its forms: an ability, a talent and enchants of the same name (build-rules.json "forms") -------
+
+function nameOf(kind, id) {
+  const item = kind === "entry" ? entry(id) : D.enchantBySpell.get(id);
+  return item ? item.name : "";
+}
+
+function formsOf(kind, id) {
+  const forms = W.forms(D.rules, kind, id);
+  if (forms) return forms;
+  const e = kind === "entry" ? entry(id) : null;
+  return { abilities: e && !e.talent ? [id] : [], talents: e && e.talent ? [id] : [], enchants: kind === "enchant" ? [id] : [] };
+}
+
+function detailOf(kind, id) { const e = kind === "entry" ? entry(id) : null; return e ? className(e.class) : ""; }
+
+function inBuild(kind, id) { return kind === "entry" ? W.ops.has(B, id) : B.enchants.includes(id); }
+
+function topRank(id) { const e = entry(id); return e ? (e.tip.ranks || []).length || 1 : 1; }
+
+// Where a pick goes when it moves into the build: a free starting slot for a starter-card ability, else a card.
+function buildPlace(b, id) {
+  const e = entry(id);
+  return e && !e.talent && e.starter && b.starters.includes(0) ? "starter" : "card";
+}
+
+function addForm(b, kind, id) {
+  return kind === "entry" ? W.ops.add(b, D.rules, id, buildPlace(b, id), topRank(id)) : W.ops.addEnchant(b, D.rules, id);
+}
+
+// Marks on a pick in the build: the other forms are buttons that swap the pick for that form (a full part of the
+// build sends the new form to the planning list instead).
+function swapMarks(kind, id) {
+  return W.formMarks(D.rules, W.forms(D.rules, kind, id), { kind, id }, { nameOf, detailOf, onPick: (toKind, toId) => apply((b) => {
+    if (inBuild(toKind, toId)) return "That form is already in your build.";
+    const before = W.encode(b);
+    const place = kind === "entry" ? W.ops.placeOf(b, id) : "";
+    if (kind === "entry") W.ops.removeEntry(b, id); else W.ops.removeEnchant(b, id);
+    const target = entry(toId);
+    const keep = place === "lucky" || (place === "starter" && target && target.starter && !target.talent) ? place : buildPlace(b, toId);
+    const reason = toKind === "enchant" ? W.ops.addEnchant(b, D.rules, toId) : W.ops.add(b, D.rules, toId, keep, topRank(toId));
+    if (!reason && !b.note) return "";
+    // No room for the new form: keep the old pick where it was, and plan the new one.
+    const note = b.note;
+    Object.assign(b, W.decode(before));
+    if (toKind === "enchant") { if (!b.planEnchants.includes(toId)) b.planEnchants.push(toId); }
+    else if (!b.plan.includes(toId)) b.plan.push(toId);
+    b.note = reason || note.replace("It is on your planning list.", `${nameOf(kind, id)} stays, and the other form is on your planning list.`);
+    return "";
+  }) });
+}
+
+function planButton(name, onclick) {
+  const x = el("button", { type: "button", class: "x", title: "Move to planning", "aria-label": "Move " + name + " to planning" }, "Plan");
+  x.onclick = onclick;
+  return x;
+}
+
+// Every ability, talent and enchant, one group per pick (its forms together), for the planning search and the ideas.
+function buildGroups() {
+  D.groups = [];
+  D.groupOf = new Map();
+  const add = (kind, id) => {
+    const key = kind + id;
+    if (D.groupOf.has(key)) return;
+    const forms = formsOf(kind, id);
+    const group = { forms, entries: [...forms.abilities, ...forms.talents].map(entry).filter(Boolean),
+                    enchants: forms.enchants.map((s) => D.enchantBySpell.get(s)).filter(Boolean) };
+    group.name = (group.entries[0] || group.enchants[0]).name;
+    for (const e of group.entries) D.groupOf.set("entry" + e.id, group);
+    for (const e of group.enchants) D.groupOf.set("enchant" + e.spell, group);
+    D.groups.push(group);
+  };
+  for (const e of D.pool.entries) add("entry", e.id);
+  for (const e of D.enchants) add("enchant", e.spell);
+  D.groups.sort((a, b) => a.name.localeCompare(b.name));
+  searchGroups();
+}
+
+function searchGroups() {
+  for (const g of D.groups) g.search = [...g.entries.map((e) => e.search), ...g.enchants.map((e) => e.search)].join(" ");
+}
+
+function groupIconName(g) {
+  if (g.entries.length) return g.entries[0].tip.icon;
+  const tip = D.tips[g.enchants[0].spell];
+  return tip ? tip.icon : "";
+}
+
+function groupWhat(g) {
+  const classes = [...new Set(g.entries.map((e) => className(e.class)))];
+  return classes.length ? classes.join(", ") : "Mystic Enchant";
+}
+
+function groupTip(node, g) {
+  if (g.entries.length) return entryTip(node, g.entries[0]);
+  return enchantTip(node, g.enchants[0]);
+}
+
+function groupIcon(g) { return iconOnly(groupIconName(g), (n) => groupTip(n, g)); }
+
+// Every form as a button that moves the pick into the build (forms already in it are marked).
+function planMarks(g) {
+  const marks = W.formMarks(D.rules, g.forms, null, { nameOf, detailOf, onPick: (kind, id) => apply((b) => {
+    if (inBuild(kind, id)) return "That form is already in your build.";
+    const reason = addForm(b, kind, id);
+    if (reason || b.note) return reason;
+    b.plan = b.plan.filter((p) => !g.forms.abilities.includes(p) && !g.forms.talents.includes(p));
+    b.planEnchants = b.planEnchants.filter((s) => !g.forms.enchants.includes(s));
+    return "";
+  }), always: true, inBuild });
+  return marks;
+}
+
+function planGroups() {
+  const seen = new Set();
+  const list = [];
+  for (const key of [...B.plan.map((id) => "entry" + id), ...B.planEnchants.map((s) => "enchant" + s)]) {
+    const g = D.groupOf.get(key);
+    if (g && !seen.has(g)) { seen.add(g); list.push(g); }
+  }
+  return list;
+}
+
+function renderPlan() {
+  const groups = planGroups();
+  $("plan-count").textContent = groups.length ? `${groups.length} to sort, no limit` : "no limit";
+  const rows = groups.map((g) => el("li", {}, groupTip(el("span", {}, Wildcard.icon(groupIconName(g), 32)), g),
+    el("div", { class: "info" }, el("b", {}, g.name), el("span", { class: "what" }, groupWhat(g)), planMarks(g)),
+    removeButton(g.name, () => apply((b) => {
+      b.plan = b.plan.filter((p) => !g.forms.abilities.includes(p) && !g.forms.talents.includes(p));
+      b.planEnchants = b.planEnchants.filter((s) => !g.forms.enchants.includes(s));
+      return "";
+    }))));
+  if (!rows.length) rows.push(el("li", { class: "empty" }, "Nothing yet. Search above, or use Plan on any pick."));
+  renderList("plan", rows);
+}
+
+function planGroup(b, g) {
+  if (g.entries.some((e) => W.ops.has(b, e.id)) || g.enchants.some((e) => b.enchants.includes(e.spell)))
+    return "It is already in your build.";
+  if (g.entries.length) return W.ops.add(b, D.rules, g.entries[0].id, "plan");
+  if (!b.planEnchants.includes(g.enchants[0].spell)) b.planEnchants.push(g.enchants[0].spell);
+  return "";
+}
+
+// ---- ideas: picks whose tooltips name what you have, and picks your tooltips name ---------------------------------
+
+const ideaCache = { key: "", list: [] };
+
+function mentions(text, name) {
+  let at = text.indexOf(name);
+  while (at >= 0) {
+    const before = text[at - 1], after = text[at + name.length];
+    if (!/[a-z0-9]/.test(before || "") && !/[a-z0-9]/.test(after || "")) return true;
+    at = text.indexOf(name, at + 1);
+  }
+  return false;
+}
+
+function pickedGroups() {
+  const keys = [...B.starters.filter(Boolean), ...B.abilities, ...B.luckyAbilities, ...B.talents.map(([id]) => id),
+    ...B.luckyTalents.map(([id]) => id), ...B.plan].map((id) => "entry" + id)
+    .concat([...B.enchants, ...B.planEnchants].map((s) => "enchant" + s));
+  return [...new Set(keys.map((k) => D.groupOf.get(k)).filter(Boolean))];
+}
+
+function ideas() {
+  const picked = pickedGroups();
+  const key = picked.map((g) => g.name).join("|") + "#" + Object.keys(D.tips).length;
+  if (key === ideaCache.key) return ideaCache.list;
+  const chosen = new Set(picked);
+  const names = picked.map((g) => [g, g.name.toLowerCase()]).filter(([, n]) => n.length >= 4);
+  const scored = [];
+  for (const g of D.groups) {
+    if (chosen.has(g)) continue;
+    const own = g.name.toLowerCase();
+    const theyName = names.filter(([, n]) => mentions(g.search, n)).map(([p]) => p);
+    const namedBy = own.length >= 4 ? picked.filter((p) => mentions(p.search, own)) : [];
+    if (!theyName.length && !namedBy.length) continue;
+    const top = g.enchants.some((e) => e.quality === "Legendary" || e.quality === "Epic") ? 1 : 0;
+    scored.push({ g, theyName, namedBy, score: 3 * namedBy.length + 2 * theyName.length + top });
+  }
+  scored.sort((a, b) => b.score - a.score || a.g.name.localeCompare(b.g.name));
+  ideaCache.key = key;
+  ideaCache.list = scored.slice(0, 8);
+  return ideaCache.list;
+}
+
+function listNames(groups) {
+  const names = groups.slice(0, 3).map((g) => g.name);
+  return names.join(", ") + (groups.length > 3 ? ` and ${groups.length - 3} more` : "");
+}
+
+function renderIdeas() {
+  const list = pickedGroups().length ? ideas() : [];
+  $("ideas-count").textContent = list.length ? `${list.length} ideas` : "";
+  const rows = list.map(({ g, theyName, namedBy }) => {
+    const why = el("span", { class: "why" });
+    if (namedBy.length) why.append("Named by your ", el("b", {}, listNames(namedBy)), theyName.length ? ". " : "");
+    if (theyName.length) why.append("Mentions your ", el("b", {}, listNames(theyName)));
+    const plan = el("button", { type: "button", class: "x", "aria-label": "Plan " + g.name }, "Plan");
+    plan.onclick = () => apply((b) => planGroup(b, g));
+    return el("li", {}, groupTip(el("span", {}, Wildcard.icon(groupIconName(g), 32)), g),
+      el("div", { class: "info" }, el("b", {}, g.name), el("span", { class: "what" }, groupWhat(g)), why,
+        W.formMarks(D.rules, g.forms, null, { nameOf, detailOf, always: true, inBuild,
+          onPick: (kind, id) => apply((b) => addForm(b, kind, id)) })), plan);
+  });
+  if (!rows.length) rows.push(el("li", { class: "empty" }, pickedGroups().length ? "No ideas for these picks yet." :
+    "Pick an ability, talent or enchant and ideas that go with it show up here."));
+  renderList("ideas", rows);
+}
+
 // ---- rendering ---------------------------------------------------------------------------------------------------
 
 function render() {
@@ -334,6 +579,8 @@ function render() {
   renderList("lucky", [...B.luckyAbilities.filter(entry).map((id) => entryRow(entry(id))),
     ...B.luckyTalents.filter(([id]) => entry(id)).map((pair) => entryRow(entry(pair[0]), pair[1], [rankSelect(pair, entry(pair[0]))]))]);
   renderEnchants(result.c);
+  renderPlan();
+  renderIdeas();
   const c = result.c;
   $("race-count").textContent = B.race ? "" : "one";
   $("starter-count").textContent = `${c.starters} of ${W.slots.starting}`;
@@ -395,7 +642,8 @@ function renderStarters() {
     const e = entry(id);
     const slot = el("div", { class: "slot" + (e ? " filled" : "") });
     if (e) slot.append(entryTip(el("span", {}, Wildcard.icon(e.tip.icon, 32)), e),
-      el("div", { class: "info" }, el("b", {}, e.name), el("span", { class: "what" }, className(e.class))),
+      el("div", { class: "info" }, el("b", {}, e.name), el("span", { class: "what" }, className(e.class)), swapMarks("entry", id)),
+      planButton(e.name, () => apply((b) => W.ops.planEntry(b, id))),
       removeButton(e.name, () => apply((b) => W.ops.removeEntry(b, id))));
     else slot.append(el("span", { class: "note" }, `Starting ability ${i + 1}`));
     box.append(slot);
@@ -413,7 +661,9 @@ function renderEnchants(c) {
       el("span", { class: "badge " + e.status }, STATUS[e.status])), el("span", { class: "what" }, e.quality +
       (tip && tip.source && tip.source !== "hidden" ? " · worldforged" : "")));
     if (e.status === "broken") info.append(el("span", { class: "warn" }, e.note || "Known not to work yet."));
+    info.append(swapMarks("enchant", spell));
     box.append(el("li", {}, enchantTip(el("span", {}, Wildcard.icon(tip ? tip.icon : "", 32)), e), info,
+      planButton(e.name, () => apply((b) => W.ops.planEnchant(b, spell))),
       removeButton(e.name, () => { B.enchants.splice(index, 1); render(); })));
   });
   const caps = D.rules.caps;
@@ -443,6 +693,7 @@ function renderSummary(result) {
     group(q + " enchants", list.map((e) => iconOnly(D.tips[e.spell] ? D.tips[e.spell].icon : "", (n) => enchantTip(n, e))));
   }
   if (race) group("Racials", race.racials.map((tip) => iconOnly(tip.icon, (n) => Wildcard.attachTip(n, () => Wildcard.tipCard(tip)))));
+  group("Planning · not in the build", planGroups().map((g) => groupIcon(g)));
   const problems = $("problems");
   problems.textContent = "";
   problems.className = "problems" + (result.problems.length ? "" : " ok");
@@ -463,13 +714,18 @@ function clean(b) {
   b.starters = b.starters.map((id) => D.byId.has(id) ? id : 0);
   for (const key of ["abilities", "luckyAbilities"]) b[key] = b[key].filter((id) => D.byId.has(id));
   for (const key of ["talents", "luckyTalents"]) b[key] = b[key].filter(([id]) => D.byId.has(id));
-  if (D.enchantBySpell.size) b.enchants = b.enchants.filter((s) => D.enchantBySpell.has(s));
+  b.plan = b.plan.filter((id) => D.byId.has(id) && !W.ops.has(b, id));
+  if (D.enchantBySpell.size) {
+    b.enchants = b.enchants.filter((s) => D.enchantBySpell.has(s));
+    b.planEnchants = b.planEnchants.filter((s) => D.enchantBySpell.has(s));
+  }
   return b;
 }
 
 function isEmpty(b) {
   return !b.race && !b.name && !b.enchants.length && !b.starters.some(Boolean) &&
-    !b.abilities.length && !b.talents.length && !b.luckyAbilities.length && !b.luckyTalents.length;
+    !b.abilities.length && !b.talents.length && !b.luckyAbilities.length && !b.luckyTalents.length &&
+    !b.plan.length && !b.planEnchants.length;
 }
 
 function restore() {
@@ -500,7 +756,8 @@ function fromExample(ex) {
   build.enchants = B.enchants.slice();
   for (const id of [...ex.core, ...ex.support]) {
     const e = entry(id);
-    if (e) W.ops.add(build, D.rules, id, undefined, (e.tip.ranks || []).length || 1);
+    if (e) W.ops.add(build, D.rules, id, W.ops.nextPlace(build, D.rules, id) === "plan" ? "lucky" : undefined,
+      (e.tip.ranks || []).length || 1);
   }
   return build;
 }
@@ -549,6 +806,7 @@ async function load() {
         const e = D.enchantBySpell.get(Number(spell));
         if (e) e.search = (e.name + " " + textOf(tip) + " " + (D.sources[tip.source] || "")).toLowerCase();
       }
+      searchGroups();
       render();
     } catch (error) { /* names and statuses only */ }
   }
@@ -577,22 +835,36 @@ function setUp() {
   const label = (e) => [e.tip.icon, e.name, (e.talent ? "Talent" : "Ability") + " · " + className(e.class) +
     " · from level " + Math.max(e.level, e.talent ? D.pool.talentStart : 1)];
   const free = (e) => !W.ops.has(B, e.id);
-  picker($("starter-picker"), { placeholder: "Add a starting ability", label, filters: [classFilter()],
+  const marks = (kind, id) => W.formMarks(D.rules, W.forms(D.rules, kind, id), { kind, id }, { nameOf, detailOf });
+  const entryLabel = (e) => [...label(e), marks("entry", e.id)];
+  buildGroups();
+  const inPlan = (g) => g.entries.some((e) => B.plan.includes(e.id)) || g.enchants.some((e) => B.planEnchants.includes(e.spell));
+  picker($("plan-picker"), { placeholder: "Search abilities, talents and enchants",
+    label: (g) => [groupIconName(g), g.name, groupWhat(g), W.formMarks(D.rules, g.forms, null, { always: true, inBuild, detailOf })],
+    filters: [{ label: "Kind", options: [["", "Every kind"], ["a", "Abilities"], ["t", "Talents"], ["e", "Mystic Enchants"],
+                                         ["m", "In more than one form"]],
+                test: (g, v) => v === "a" ? g.forms.abilities.length > 0 : v === "t" ? g.forms.talents.length > 0 :
+                  v === "e" ? g.forms.enchants.length > 0 : g.entries.length + g.enchants.length > 1 },
+              { label: "Class", options: classFilter().options, test: (g, v) => g.entries.some((e) => e.class === v) }],
+    items: () => D.groups.filter((g) => !inPlan(g)),
+    choose: (g) => apply((b) => planGroup(b, g)) });
+  picker($("starter-picker"), { placeholder: "Add a starting ability", label: entryLabel, filters: [classFilter()],
     items: () => D.pool.entries.filter((e) => e.starter && free(e)),
     choose: (e) => apply((b) => W.ops.add(b, D.rules, e.id, "starter")) });
-  picker($("ability-picker"), { placeholder: "Add an ability card", label, filters: [classFilter()],
+  picker($("ability-picker"), { placeholder: "Add an ability card", label: entryLabel, filters: [classFilter()],
     items: () => D.pool.entries.filter((e) => !e.talent && free(e)),
     choose: (e) => apply((b) => W.ops.add(b, D.rules, e.id, "card")) });
-  picker($("talent-picker"), { placeholder: "Add a talent card", label, filters: [classFilter()],
+  picker($("talent-picker"), { placeholder: "Add a talent card", label: entryLabel, filters: [classFilter()],
     items: () => D.pool.entries.filter((e) => e.talent && free(e)),
     choose: (e) => apply((b) => W.ops.add(b, D.rules, e.id, "card", (e.tip.ranks || []).length || 1)) });
-  picker($("lucky-picker"), { placeholder: "Add a lucky roll (ability or talent)", label,
+  picker($("lucky-picker"), { placeholder: "Add a lucky roll (ability or talent)", label: entryLabel,
     filters: [classFilter(), { label: "Kind", options: [["", "Abilities and talents"], ["a", "Abilities"], ["t", "Talents"]],
       test: (e, v) => (v === "t") === e.talent }],
     items: () => D.pool.entries.filter(free),
     choose: (e) => apply((b) => W.ops.add(b, D.rules, e.id, "lucky", (e.tip.ranks || []).length || 1)) });
   picker($("enchant-picker"), { placeholder: "Add a Mystic Enchant",
-    label: (e) => [D.tips[e.spell] ? D.tips[e.spell].icon : "", e.name, e.quality + " · " + STATUS[e.status]],
+    label: (e) => [D.tips[e.spell] ? D.tips[e.spell].icon : "", e.name, e.quality + " · " + STATUS[e.status],
+      marks("enchant", e.spell)],
     filters: [{ label: "Quality", options: [["", "Every quality"], ...QUALITY_ORDER.map((q) => [q, q])],
                 test: (e, value) => e.quality === value },
               { label: "Status", options: [["", "Any status"], ["works", "Not known broken"]],

@@ -119,15 +119,16 @@ function tabs() {
   }
 }
 
-// One Add button per entry. It goes where there is room: a starting ability (if it can be one), else a card, else a
-// lucky roll; the label says which. Once in the build, the button says where and removes it.
-const PLACE_LABEL = { starter: "Starting ability", card: "Card", lucky: "Lucky roll" };
+// One Add button per entry. It goes where there is room: a starting ability (if it can be one), else a card, else the
+// planning list; the label says which. Plan puts it on the planning list (My build) without filling a slot. Once
+// placed, the button says where and takes it out.
+const PLACE_LABEL = { starter: "Starting ability", card: "Card", lucky: "Lucky roll", plan: "Planning" };
 function pickCell(e) {
   const cell = el("td", { class: "pickcell", "data-label": "Your build" });
   const ops = Wildcard.build.ops;
   if (!rules) return cell;
   const place = ops.placeOf(build, e.id);
-  if (place) {
+  if (place && place !== "plan") {
     const b = Wildcard.build.button(true);
     b.textContent = "✓ " + PLACE_LABEL[place];
     b.onclick = () => Wildcard.build.change(bar, (x) => ops.removeEntry(x, e.id));
@@ -135,18 +136,23 @@ function pickCell(e) {
     return cell;
   }
   const next = ops.nextPlace(build, rules, e.id);
-  const add = Wildcard.build.button(false, "Add as " + PLACE_LABEL[next].toLowerCase());
-  if (next === "lucky") add.classList.add("quiet");
-  add.onclick = () => Wildcard.build.change(bar, (x) => ops.add(x, rules, e.id, next, (e.tip.ranks || []).length || 1));
-  cell.append(add);
-  if (next === "starter") {
-    // It could also be a card or a lucky roll: offer that here, not only on My build.
-    const other = build.abilities.length < Wildcard.build.slots.abilityCards ? "card" : "lucky";
-    const second = Wildcard.build.button(false, "or as " + PLACE_LABEL[other].toLowerCase());
-    second.classList.add("quiet");
-    second.onclick = () => Wildcard.build.change(bar, (x) => ops.add(x, rules, e.id, other, 1));
-    cell.append(" ", second);
+  const rank = (e.tip.ranks || []).length || 1;
+  if (next !== "plan") {
+    const add = Wildcard.build.button(false, "Add as " + PLACE_LABEL[next].toLowerCase());
+    add.onclick = () => Wildcard.build.change(bar, (x) => ops.add(x, rules, e.id, next, rank));
+    cell.append(add, " ");
   }
+  if (next === "starter" && build.abilities.length < Wildcard.build.slots.abilityCards) {
+    // It could also be a card: offer that here, not only on My build.
+    const second = Wildcard.build.button(false, "or as card");
+    second.classList.add("quiet");
+    second.onclick = () => Wildcard.build.change(bar, (x) => ops.add(x, rules, e.id, "card", rank));
+    cell.append(second, " ");
+  }
+  const plan = Wildcard.build.button(place === "plan", "Plan");
+  if (place === "plan") plan.textContent = "✓ Planning"; else plan.classList.add("quiet");
+  plan.onclick = () => Wildcard.build.change(bar, (x) => place === "plan" ? ops.removeEntry(x, e.id) : ops.add(x, rules, e.id, "plan"));
+  cell.append(plan);
   return cell;
 }
 
@@ -179,6 +185,7 @@ function show() {
     if (e.starter) marks.append(el("span", { class: "tagword starter" }, "Starter"));
     if (e.tame) marks.append(el("span", { class: "tagword pet" }, "Pet"));
     if (e.fromTalent) marks.append(el("span", { class: "tagword from-talent" }, "Talent tree"));
+    if (rules) marks.append(Wildcard.build.formMarks(rules, Wildcard.build.forms(rules, "entry", e.id), { kind: "entry", id: e.id }));
     if (marks.childNodes.length) label.append(marks);
     body.append(el("tr", {}, el("td", { class: "name" }, entry),
       el("td", { class: "num", "data-label": "From level" }, Math.max(e.level, e.talent ? data.talentStart : 1)),
