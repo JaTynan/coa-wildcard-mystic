@@ -574,9 +574,9 @@ modules\playerbots.conf | AiPlayerbot.CoaSoul.Enable = 0
 # come back on; to end it, 0.
 modules\playerbots.conf | AiPlayerbot.CoaLive.HeavyRefreshPerTick = 1
 # Level brackets checked hourly, not every 5 minutes (5 Dec, James chose hourly over off). Timing.log since 1 Dec:
-# 21 of 26 steady 2 s+ ticks fall on a 5-minute grid from server start, the bracket pass. Each pass rebuilds a few
-# over-represented bots from level 1, about 1 s each on the world thread for a Wildcard Hero, and HeavyRefreshPerTick
-# does not cap that path. Prediction: the 5-minute spikes go; one batch of rebuild spikes an hour remains.
+# 21 of 26 steady 2 s+ ticks fall on a 5-minute grid from server start, the bracket pass. The pass queues
+# over-represented bots, and the next 15 s step rebuilds up to 5 of them from level 1 in one tick, about 1 s each on
+# the world thread for a Wildcard Hero (HeavyRefreshPerTick does not cap that step). Prediction: the 5-minute spikes go; one batch of rebuild spikes an hour remains.
 # To undo, 300.
 modules\playerbots.conf | AiPlayerbot.LevelBrackets.CheckFrequency = 3600
 # Lag experiment E5 (27 Nov, James: "Yes"). James ran 1,250 bots without these freezes before the 19 Nov update;

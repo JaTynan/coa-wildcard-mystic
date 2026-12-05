@@ -154,12 +154,13 @@ awake (average above 10 ms), the first 30 minutes after the first player arrives
   uptime (20% expected by chance); of the 26 at 1.8 s or more, 21. Clock minutes show no pattern, so the timer counts
   from start, not from the hour.
 - **What runs then:** SQUID's level brackets (`AiPlayerbot.LevelBrackets.Enabled = 1`, `CheckFrequency = 300`,
-  `FlaggedProcessLimit = 5`, `FreshStart = 1`; `RandomBotLevelMgr::RunLevelBracketsDistribution`). The pass queues bots
-  from over-full brackets (level 60 holds about 50% of bots against 35% wanted) and rebuilds them with
-  `PlayerbotFactory::Randomize`, mostly from level 1. Server.log shows "Wildcard starting abilities" and runs of 10
+  `FlaggedProcessLimit = 5`, `FreshStart = 1`; `RandomBotLevelMgr`). The pass only counts bots and queues those in
+  over-full brackets (level 60 holds about 50% of bots against 35% wanted). A separate step every 15 s
+  (`CheckFlaggedFrequency`) rebuilds up to 5 queued bots in one tick with `PlayerbotFactory::Randomize`, mostly from
+  level 1. With a short queue they all go in the first step after the pass, so the rebuilds land on the 5-minute beat. Server.log shows "Wildcard starting abilities" and runs of 10
   or more "Wildcard level roll" lines for one bot in the same minutes as the spikes (5 Dec 21:43, 21:53, 22:08, 22:13,
   22:23): one rebuild of a Wildcard Hero is about 1 s on the world thread. `CoaLive.HeavyRefreshPerTick` (#314) caps
-  another path and does not touch this one. SQUID turned brackets on by default on 18 Sep (commit c89c6714), so
+  another path; this one is capped only by `FlaggedProcessLimit`. SQUID turned brackets on by default on 18 Sep (commit c89c6714), so
   most likely they arrived with the 19 Nov update (not checked against 2.9.4).
 - **Hourly:** no separate hourly beat in Timing.log, which sees only about a third of each minute. Not ruled out.
 - The login stretch is the bot login problem above; the same rebuild lines fill those minutes too.
