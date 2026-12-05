@@ -1,6 +1,7 @@
 # Bot build: Arcane Gunslinger (ranged)
 
-Status: draft, 28 Nov 2026; player build from a Season 9 guide added 5 Dec 2026 (section 6). Ranged slot 1 of 2 (`raid-coverage.md`). Format and rules as in `plague-caster.md`. Nothing
+Status: draft, 28 Nov 2026; player build from a Season 9 guide added 5 Dec 2026 (section 6). Ranged slot 1 of 2
+(`raid-coverage.md`). Format and rules as in `plague-caster.md`. Nothing
 here is live. The bot module also has a named build **Arcane Gunslinger**.
 
 Role: ranged damage, single target, from a gun. A hunter and arcane mage hybrid (duality path). Carries Arcane
@@ -72,16 +73,19 @@ Arcane Blast stacks and Time Bomb make it hit harder.
 
 ### What changes for Wildcard
 
-- **The Arcane Gunslinger Legendary enchant (978227) carries the core.** Auto Shot and Arcane Shot give Arcane
-  Gunslinger and Arcane Shelling, and with Missile Barrage each missile cuts Arcane Bullet's cooldown by 3 seconds.
-  That frees two talent cards (Arcane Gunslinger, Arcane Shelling).
+- **The Arcane Gunslinger Legendary enchant (978227) stands in for the talent.** Its full text (Auto Shot also
+  gives stacks, Arcane Shelling, missiles cut Arcane Bullet's cooldown by 3 seconds while Agility is allocated) is not
+  live: `sql/enchants/004-twin-links-dedup.sql` links it to the Epic version (274586) and removes its own effect, so
+  on our server only Arcane Shot gives Arcane Gunslinger. That still saves the Arcane Gunslinger talent card;
+  Arcane Shelling stays a talent.
 - **Shot Weaving, Rune-etched Bullets and Deadly Aim as Epic enchants:** same names as the talents, so the planner
   treats them as one pick. Our Deadly Aim enchant also resets Multi-Shot.
 - **Plain Arcane Missiles, not Shadow Missiles:** S3 used Shadow Missiles for the Dark Magician talent, which we do
   not have. Arcane damage also feeds Time Bomb.
 - **No equivalent:** Dark Magician, Dark Hunting, Infused Arcane Shot (our Infused Shot is a different effect).
-  S3's Point of No Escape is our Rare enchant (Black Arrow +2%), not the talent (ours works on traps only).
-- **25 points, 6 talent cards:** the build uses 12 points. The rest can go to lucky talent rolls.
+  S3's Point of No Escape is left out: the talent is broken (ledger, CODE-IDS) and the ledger says the Rare enchant
+  (953298) has the same gap, though the tracker lists it as working.
+- **25 points, 6 talent cards:** the build uses 10 points. The rest can go to lucky talent rolls.
 
 ### The build
 
@@ -89,8 +93,8 @@ Arcane Blast stacks and Time Bomb make it hit harder.
 |---|---|
 | Starting abilities | Arcane Shot, Arcane Missiles, Auto Shot, Aspect of the Hawk |
 | Ability cards | Arcane Bullet, Arcane Barrage, Arcane Blast, Time Bomb, Black Arrow, Multi-Shot |
-| Talent cards (12 points) | Missile Barrage 3, Barrage Overload, Arcane Reloading, Piercing Shots 3, Trick Shots, Arcane Concentration 3 |
-| Enchants | Arcane Gunslinger (Legendary); Shot Weaving, Rune-etched Bullets, Deadly Aim (Epic); 3 Point of No Escape, 3 Missile Barrage, 3 Arcane Empowerment, Precision, Balance of Power, Celestial Focus, one free |
+| Talent cards (10 points) | Missile Barrage 3, Arcane Shelling, Barrage Overload, Arcane Reloading, Piercing Shots 3, Trick Shots |
+| Enchants | Arcane Gunslinger (Legendary); Shot Weaving, Rune-etched Bullets, Deadly Aim (Epic); 3 Missile Barrage, 3 Arcane Empowerment, 3 Ferocious Inspiration, Precision, Balance of Power, Celestial Focus, Glyph of Arcane Barrage |
 | Lucky rolls worth keeping | Hunter's Mark, Arcane Orb, Life Tap |
 | Stats | Agility (with a gun), Intellect, attack power, spell power |
 
@@ -114,9 +118,11 @@ The engine is only partly there; expect lower damage than S3 until wave 2 reache
 | Deadly Aim (talent) | Partial: the damage bonus works, the cooldown reset does not. The Epic enchant is a different spell, working by audit |
 | Barrage Overload | Partial: scripts bound to the stock spells only (CODE-IDS) |
 | Rune-etched Bullets | Partial: the buff has no charges (DATA-PROC) |
-| Shot Weaving | Partial: the shots do not scale with power, and the Agility path haste does nothing (CODE-NEW) |
+| Shot Weaving | Partial: the shots do not scale with power, and the Agility path haste does nothing (CODE-NEW). The site's enchant page still says broken |
 | Trick Shots (talent) | Partial: every Multi-Shot grants it, even on one target |
 | Piercing Shots | Partial: Arcane Shot does not trigger it; Arcane Bullet should (same class mask as Aimed Shot) |
-| Arcane Shelling (talent) | Partial: the buff misses Aimed Shot. The Legendary enchant's version names Arcane Bullet |
+| Arcane Gunslinger (Legendary) | Works as the Epic only (see above); tracker audit `needs-code`, awaiting an in-game test |
+| Arcane Shelling (talent) | Partial: the buff misses Aimed Shot, so Arcane Bullet gets no bonus yet (DATA-LINK) |
+| Arcane Blast | Partial: the stacks are never removed by other Arcane casts (DATA-PROC) |
 | Arcane Aiming, Mental Quickness | Broken: left out |
 | Arcane Orb | Partial (damage scaling rows missing) |

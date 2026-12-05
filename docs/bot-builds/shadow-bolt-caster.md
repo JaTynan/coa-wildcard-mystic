@@ -75,6 +75,7 @@ S1 spends about 60 talent points and takes every buff in the game. Wildcard at l
 | Point | How to settle it |
 |---|---|
 | Ruin is partial: crit damage is lower than the tooltip at ranks 1 to 4, and the capstone's x4 above 75% health is missing (ledger) | Already on the wave 2 list (CODE-NEW) |
+| Shadow and Flame and Backdraft are partial in the ledger, but only for Hand of Gul'dan (rank 2) and Beam of Hatred, which this build does not use | Nothing needed for this build |
 | Does Shadow Crash from Pure Shadow fire? Shadowfury's own hook is turned off in the core, and the enchant is "working" by audit only | Test in game with 10 stacks |
 | Do Precision and Balance of Power stack with each other? | Test in game (hit chance on the character sheet) |
 | Stat scaling: on build 87 several classes got little from stats (project notes) | Recheck spell power on Shadow Bolt and Shadowburn hits |

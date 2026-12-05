@@ -78,14 +78,14 @@ PLAYER_BUILDS = [
              'Corruption spreads Corruption), then Shadowburn and Shadowfury.']},
     {'name': 'Arcane Gunslinger (Arcane Bullet)', 'role': 'Ranged', 'by': 'Project Ascension Hub, adapted for Wildcard',
      'core': [40158, 40164, 40309, 42054, 50036, 40857, 40255, 37517, 40613, 40139,
-              41006, 36973, 36723, 40970, 37473, 40340],
+              41006, 36725, 36973, 36723, 40970, 37473],
      'support': [],
-     'how': ['Talents: Missile Barrage 3, Barrage Overload, Arcane Reloading, Piercing Shots 3, Trick Shots, Arcane '
-             'Concentration 3.',
-             'Enchants: Arcane Gunslinger (Legendary: Arcane Gunslinger and Arcane Shelling from Auto Shot and Arcane '
-             'Shot, missiles cut Arcane Bullet\'s cooldown); Shot Weaving, Rune-etched Bullets, Deadly Aim (Epic); 3 '
-             'Point of No Escape, 3 Missile Barrage, 3 Arcane Empowerment, Precision, Balance of Power, Celestial '
-             'Focus, one free.',
+     'how': ['Talents (10 of 25 points): Missile Barrage 3, Arcane Shelling, Barrage Overload, Arcane Reloading, '
+             'Piercing Shots 3, Trick Shots.',
+             'Enchants: Arcane Gunslinger (Legendary; on our server it works like the Epic, so Arcane Shot gives '
+             'Arcane Gunslinger and you need no talent card for it); Shot Weaving, Rune-etched Bullets, Deadly Aim '
+             '(Epic); 3 Missile Barrage, 3 Arcane Empowerment, 3 Ferocious Inspiration, Precision, Balance of Power, '
+             'Celestial Focus, Glyph of Arcane Barrage.',
              'Stats: Agility first (with a gun), then Intellect, attack power and spell power.',
              'Opener: Hunter\'s Mark if you rolled it, Black Arrow, Arcane Shot, then Arcane Bullet.',
              'Loop: Arcane Bullet, then Arcane Missiles with Missile Barrage. If Arcane Bullet is still cooling down, '
