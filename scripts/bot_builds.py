@@ -59,6 +59,41 @@ PLAYER_BUILDS = [
              'Keep Holy Shield up: Hammer of the Righteous adds 4 charges with Baleful Hammer. Then Shield of '
              'Righteousness, Avenger\'s Shield to pull, Consecration and Thunder Clap on packs.',
              'Divine Protection and Shield Wall are the cooldowns.']},
+    {'name': 'Shadow Bolt support caster', 'role': 'Caster', 'by': 'a community video guide, adapted for Wildcard',
+     'core': [40050, 40019, 40093, 40087, 40554, 40722, 40204, 42061, 40463, 40249,
+              40552, 40558, 40723, 40551, 40893, 40454, 40097, 40575],
+     'support': [],
+     'how': ['Talents (22 of 25 points): Improved Shadow Bolt 5, Ruin 5, Shadow and Flame 3, Bane 3, Backdraft 3, '
+             'Darkness 3. Spend the last 3 on a lucky Shadow Mastery; Curse of the Elements is the best lucky ability.',
+             'Enchants: Pure Shadow (Legendary); Dusk Till Dawn, Mindburn, Growing Corruption (Epic); 3 Fierce Mind, '
+             '3 Improved Shadow Bolt, 3 Focused Shadow Bolt, Precision, Balance of Power, Celestial Focus, Glyph of '
+             'Shadow. Mindburn needs Darkness at rank 3.',
+             'Stats: spell power, then Spirit (Fel Armor, Fierce Mind and Glyph of Shadow turn it into spell power), '
+             'Intellect, crit, haste.',
+             'Before the pull: Fel Armor, Shadowform, Mark of the Wild. Open with Corruption and three Shadow Bolts.',
+             'Mind Blast whenever it is ready: Backdraft makes the next 3 Shadow Bolts cast 30% faster.',
+             'Shadowburn on cooldown once Dusk Till Dawn has 3 to 5 stacks: it hits 3 targets and spreads Corruption. '
+             'Mindburn then resets Mind Blast, so Mind Blast straight after.',
+             'Shadowfury when Pure Shadow has 10 stacks, for Shadow Crash. Packs: Seed of Corruption (Growing '
+             'Corruption spreads Corruption), then Shadowburn and Shadowfury.']},
+    {'name': 'Arcane Gunslinger (Arcane Bullet)', 'role': 'Ranged', 'by': 'Project Ascension Hub, adapted for Wildcard',
+     'core': [40158, 40164, 40309, 42054, 50036, 40857, 40255, 37517, 40613, 40139,
+              41006, 36973, 36723, 40970, 37473, 40340],
+     'support': [],
+     'how': ['Talents: Missile Barrage 3, Barrage Overload, Arcane Reloading, Piercing Shots 3, Trick Shots, Arcane '
+             'Concentration 3.',
+             'Enchants: Arcane Gunslinger (Legendary: Arcane Gunslinger and Arcane Shelling from Auto Shot and Arcane '
+             'Shot, missiles cut Arcane Bullet\'s cooldown); Shot Weaving, Rune-etched Bullets, Deadly Aim (Epic); 3 '
+             'Point of No Escape, 3 Missile Barrage, 3 Arcane Empowerment, Precision, Balance of Power, Celestial '
+             'Focus, one free.',
+             'Stats: Agility first (with a gun), then Intellect, attack power and spell power.',
+             'Opener: Hunter\'s Mark if you rolled it, Black Arrow, Arcane Shot, then Arcane Bullet.',
+             'Loop: Arcane Bullet, then Arcane Missiles with Missile Barrage. If Arcane Bullet is still cooling down, '
+             'Arcane Barrage at full Arcane Gunslinger stacks, otherwise Arcane Shot.',
+             'Rune-etched Bullets up: instant Arcane Blast first, then Arcane Bullet. Time Bomb just before that '
+             'combo.',
+             'Three or more targets: Multi-Shot before Arcane Bullet or Arcane Shot. Recast Black Arrow when it '
+             'drops.']},
 ]
 ROLES = {'Tank': 'Tank', 'Heal': 'Healer', 'Melee': 'Melee', 'Ranged': 'Ranged', 'Caster': 'Caster'}
 

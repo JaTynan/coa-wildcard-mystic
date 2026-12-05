@@ -1,6 +1,6 @@
 # Bot build: Arcane Gunslinger (ranged)
 
-Status: draft, 28 Nov 2026. Ranged slot 1 of 2 (`raid-coverage.md`). Format and rules as in `plague-caster.md`. Nothing
+Status: draft, 28 Nov 2026; player build from a Season 9 guide added 5 Dec 2026 (section 6). Ranged slot 1 of 2 (`raid-coverage.md`). Format and rules as in `plague-caster.md`. Nothing
 here is live. The bot module also has a named build **Arcane Gunslinger**.
 
 Role: ranged damage, single target, from a gun. A hunter and arcane mage hybrid (duality path). Carries Arcane
@@ -12,6 +12,8 @@ Empowerment and Trueshot Aura for the raid.
 |---|---|---|
 | S1 | Video "FINALLY a Build I Like! Arcane Gunslinger Project Ascension Season 10's Darkmoon Wildcard Server", HVLN Plays, Season 10, https://www.youtube.com/watch?v=dH2nhP9LoSw (transcript read 28 Nov) | Primary: a full Season 10 guide |
 | S2 | Our client spell data: every ability below exists ("Rune-Edged Bullets" is "Runed Bullets") | Mechanics |
+| S3 | Video "Arcane Gunslinger", Season 9, Halen, Project Ascension Hub (transcript passed on by James, 5 Dec 2026) | The Arcane Bullet version in section 6 |
+| S4 | Our live site data, `docs/audits/ability-ledger.csv` and `enchants/tracker.csv`, 5 Dec 2026 | What each pick does and whether it works here |
 
 ## 2. How the build works
 
@@ -59,3 +61,62 @@ all of them count).
 | Point | How to settle it |
 |---|---|
 | A demon pet on a bot (needed for Demonic Pact) | The bot module's pet handling for Heroes |
+| Bots do not know the Arcane Bullet version (section 6) | A pick table change in SQUID's `CoaWildcardPicks.cpp` (`patches/`, `patch-reviewer`, a build), after the broken parts below are fixed |
+
+## 6. Player build: Arcane Bullet (S3, adapted for Wildcard)
+
+The website's Build planner lists it as "Arcane Gunslinger (Arcane Bullet)" (`PLAYER_BUILDS` in
+`scripts/bot_builds.py`). The goal is to fire **Arcane Bullet** (an Aimed Shot copy that scales with ranged attack
+power) as often and as hard as possible: missiles, auto shots and Deadly Aim cut its cooldown, and Arcane Shelling,
+Arcane Blast stacks and Time Bomb make it hit harder.
+
+### What changes for Wildcard
+
+- **The Arcane Gunslinger Legendary enchant (978227) carries the core.** Auto Shot and Arcane Shot give Arcane
+  Gunslinger and Arcane Shelling, and with Missile Barrage each missile cuts Arcane Bullet's cooldown by 3 seconds.
+  That frees two talent cards (Arcane Gunslinger, Arcane Shelling).
+- **Shot Weaving, Rune-etched Bullets and Deadly Aim as Epic enchants:** same names as the talents, so the planner
+  treats them as one pick. Our Deadly Aim enchant also resets Multi-Shot.
+- **Plain Arcane Missiles, not Shadow Missiles:** S3 used Shadow Missiles for the Dark Magician talent, which we do
+  not have. Arcane damage also feeds Time Bomb.
+- **No equivalent:** Dark Magician, Dark Hunting, Infused Arcane Shot (our Infused Shot is a different effect).
+  S3's Point of No Escape is our Rare enchant (Black Arrow +2%), not the talent (ours works on traps only).
+- **25 points, 6 talent cards:** the build uses 12 points. The rest can go to lucky talent rolls.
+
+### The build
+
+| Part | Picks |
+|---|---|
+| Starting abilities | Arcane Shot, Arcane Missiles, Auto Shot, Aspect of the Hawk |
+| Ability cards | Arcane Bullet, Arcane Barrage, Arcane Blast, Time Bomb, Black Arrow, Multi-Shot |
+| Talent cards (12 points) | Missile Barrage 3, Barrage Overload, Arcane Reloading, Piercing Shots 3, Trick Shots, Arcane Concentration 3 |
+| Enchants | Arcane Gunslinger (Legendary); Shot Weaving, Rune-etched Bullets, Deadly Aim (Epic); 3 Point of No Escape, 3 Missile Barrage, 3 Arcane Empowerment, Precision, Balance of Power, Celestial Focus, one free |
+| Lucky rolls worth keeping | Hunter's Mark, Arcane Orb, Life Tap |
+| Stats | Agility (with a gun), Intellect, attack power, spell power |
+
+### Rotation (S3)
+
+1. Hunter's Mark if rolled, Black Arrow, Arcane Shot (starts Arcane Shelling and may give Rune-etched Bullets).
+2. Arcane Bullet, then Arcane Missiles while Missile Barrage is up. Cast Arcane Bullet straight after the missiles:
+   the missiles in flight still cut its new cooldown.
+3. Arcane Bullet still cooling down: Arcane Barrage at full Arcane Gunslinger stacks, otherwise Arcane Shot.
+4. Rune-etched Bullets up: instant Arcane Blast, then Arcane Bullet. Put Time Bomb on just before that combo.
+5. Three or more targets: Multi-Shot before Arcane Bullet or Arcane Shot (Trick Shots makes it ricochet). Arcane
+   Barrage hitting several targets also cuts Time Bomb's cooldown.
+
+### What does not work yet (S4)
+
+The engine is only partly there; expect lower damage than S3 until wave 2 reaches these.
+
+| Pick | State on our server |
+|---|---|
+| Arcane Reloading (talent) | Talent audit: broken, no proc row (DATA-ACTION). The enchant tracker lists the same spell as working: test in game |
+| Deadly Aim (talent) | Partial: the damage bonus works, the cooldown reset does not. The Epic enchant is a different spell, working by audit |
+| Barrage Overload | Partial: scripts bound to the stock spells only (CODE-IDS) |
+| Rune-etched Bullets | Partial: the buff has no charges (DATA-PROC) |
+| Shot Weaving | Partial: the shots do not scale with power, and the Agility path haste does nothing (CODE-NEW) |
+| Trick Shots (talent) | Partial: every Multi-Shot grants it, even on one target |
+| Piercing Shots | Partial: Arcane Shot does not trigger it; Arcane Bullet should (same class mask as Aimed Shot) |
+| Arcane Shelling (talent) | Partial: the buff misses Aimed Shot. The Legendary enchant's version names Arcane Bullet |
+| Arcane Aiming, Mental Quickness | Broken: left out |
+| Arcane Orb | Partial (damage scaling rows missing) |
