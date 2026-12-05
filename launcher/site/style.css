@@ -247,6 +247,21 @@ nav.top a:hover, nav.top a[aria-current] { color: var(--accent); }
 .build-label { white-space: nowrap; }
 .build-message { color: var(--bad); font-size: 14px; font-weight: 600; }
 .build-message:not(.shown) { display: none; }
+.build-message.info { color: var(--text); font-weight: 400; }
+/* The forms a pick comes in (Ability, Talent, an enchant of each quality). A pressed mark is the form shown; a
+   button moves the pick to that form. */
+.forms { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); vertical-align: middle; }
+.forms:empty { display: none; }
+.form { display: inline-flex; align-items: center; gap: var(--space-1); font: inherit; font-size: 12px; line-height: 1.4;
+        white-space: nowrap; color: var(--muted); background: none; border: 1px solid var(--line-strong);
+        border-radius: var(--radius-sm); padding: 1px 7px; }
+.form.mine { color: var(--text); background: var(--panel-2); }
+button.form { color: var(--accent); border-color: var(--accent-line); cursor: pointer; min-height: 26px; }
+button.form:hover { color: var(--bright); background: var(--accent-soft); }
+@media (pointer: coarse) { button.form { min-height: 36px; padding: 4px 10px; } }
+.form-glyph { font-size: 11px; color: var(--bright); }
+.form-glyph.uncommon { color: #5fd35f; } .form-glyph.rare { color: #4da3ff; } .form-glyph.epic { color: #c9a0ff; }
+.form-glyph.legendary { color: #ff9f40; }
 button.pick { font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; color: var(--on-accent); background: var(--accent);
               border: 1px solid var(--accent); border-radius: 8px; padding: 4px 12px; cursor: pointer; }
 button.pick:hover { filter: brightness(1.08); }

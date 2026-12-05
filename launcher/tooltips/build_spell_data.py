@@ -16,7 +16,8 @@ Writes, into the site folder:
   build-rules.json
                 what every page's "Your build" bar checks: each ability and talent's kind (talent, can be a starting
                 ability, a way to tame a pet), the enchant caps and each enchant's quality, copies allowed and whether
-                it is a rare worldforged one
+                it is a rare worldforged one, and the picks that come in more than one form (an ability, a talent or
+                an enchant with the same name)
   wildcard-tooltips.json
                 the Wildcard ability and talent pool and the starting choices, as the
                 world server reads them (wildcard_planner.py), each entry with its tooltip (a talent: one per rank)
@@ -223,7 +224,27 @@ def build_rules(wildcard, listed, enchants):
         if item["quality"] in QUALITY_INDEX:
             spells[item["spell"]] = [QUALITY_INDEX[item["quality"]], tip.get("limit", 1),
                                      1 if tip.get("source") and tip["source"] != "hidden" else 0]
-    return {"caps": CAPS, "entries": entries, "tames": tames, "tameNames": tame_names, "enchants": spells}
+    return {"caps": CAPS, "entries": entries, "tames": tames, "tameNames": tame_names, "enchants": spells,
+            "forms": forms(wildcard["entries"], listed)}
+
+
+def name_key(name):
+    return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
+def forms(entries, listed):
+    """The same pick in more than one form: abilities, talents and enchants that share a name (Shadow Mend the
+    ability and the Rare enchant, Ambidextrous the Legendary and the Uncommon enchant). [[entry ids], [enchant
+    spells]] for each name with at least two."""
+    groups = {}
+    for entry in entries:
+        groups.setdefault(name_key(entry["name"]), ([], []))[0].append(entry["id"])
+    for item in listed:
+        if item["quality"] in QUALITY_INDEX:
+            group = groups.setdefault(name_key(item["name"]), ([], []))
+            if item["spell"] not in group[1]:
+                group[1].append(item["spell"])
+    return [[ids, spells] for ids, spells in groups.values() if len(ids) + len(spells) > 1]
 
 
 def icon_paths(tip, found):

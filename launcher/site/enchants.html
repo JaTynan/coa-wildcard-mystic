@@ -183,7 +183,9 @@ function showRows() {
       differs.append(el("b", {}, "Differs from its tooltip: "), document.createTextNode(e.differs));
       notes.append(differs);
     }
+    if (rules) label.append(Wildcard.build.formMarks(rules, Wildcard.build.forms(rules, "enchant", e.spell), { kind: "enchant", id: e.spell }));
     const chosen = build.enchants.filter((s) => s === e.spell).length;
+    const planned = build.planEnchants.includes(e.spell);
     const limit = tip ? tip.limit : 1;
     const add = () => Wildcard.build.change(bar, (b) => Wildcard.build.ops.toggleEnchant(b, rules, e.spell));
     const remove = () => Wildcard.build.change(bar, (b) => Wildcard.build.ops.removeEnchant(b, e.spell));
@@ -203,6 +205,13 @@ function showRows() {
       const pick = Wildcard.build.button(chosen > 0, "Add");
       pick.onclick = chosen ? remove : add;
       picks.push(pick);
+    }
+    if (!chosen) {
+      const plan = Wildcard.build.button(planned, "Plan");
+      if (planned) plan.textContent = "✓ Planning"; else plan.classList.add("quiet");
+      plan.onclick = () => Wildcard.build.change(bar, (b) => planned ? Wildcard.build.ops.removeEnchant(b, e.spell)
+        : Wildcard.build.ops.planEnchant(b, e.spell));
+      picks.push(document.createTextNode(" "), plan);
     }
     const pickCell = el("td", { class: "pickcell", "data-label": "Your build" });
     if (rules) pickCell.append(...picks);
