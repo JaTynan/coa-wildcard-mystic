@@ -166,7 +166,9 @@ awake (average above 10 ms), the first 30 minutes after the first player arrives
 - The login stretch is the bot login problem above; the same rebuild lines fill those minutes too.
 - Also seen, not a cause: `RandomBotPrintStatsInterval = 300` prints bot stats on the same beat; its loop is cheap.
 
-**Test (James chose hourly over off, 5 Dec):** `AiPlayerbot.LevelBrackets.CheckFrequency = 3600`. Prediction: over
+**Test (James chose hourly over off, 5 Dec):** `AiPlayerbot.LevelBrackets.CheckFrequency = 3600`, and
+`FlaggedProcessLimit = 1` so the queued rebuilds go one per 15 s step instead of up to 5 in one tick. Prediction: over
 minutes after the login stretch, 1 s+ ticks fall from 7% to 3% or less and no longer gather on the 5-minute marks;
-a cluster of rebuild spikes once an hour of uptime remains. If they do not fall, brackets are not the cause, and the
+after each hourly pass, spikes of about 1 s (one rebuild each) 15 s apart until the queue is empty, none above
+about 1.5 s. If they do not fall, brackets are not the cause, and the
 next step is `LevelBrackets.Enabled = 0` for one evening or the spike-only Timing.log (Phase 1 of the campaign skill).
