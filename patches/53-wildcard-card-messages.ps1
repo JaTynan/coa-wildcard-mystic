@@ -27,3 +27,25 @@ $add = @'
 '@
 Set-Content $file $text.Replace($anchor, $anchor + $add.Replace("`r`n", "`n")) -NoNewline
 }
+
+# ---- Opening a sealed card pack shows no false "Not enough currency" message
+Write-Host "Patch: Opening a sealed card pack does not show a currency refusal"
+& {
+$file = 'core/src/server/coa/AscensionWildcard.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$field = "    bool RollAbility = false;`n"
+$open = "            open.Count = 1;`n            Enqueue(player, open);`n"
+$reply = "    if (!result)`n        return;`n    response << result;`n"
+foreach ($anchor in @($field, $open, $reply)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw 'CoA changed: the sealed card pack open request in AscensionWildcard.cpp was not found' }
+}
+# Using a pack from the bags opens it twice: the client sends its own open request (CMSG 0x66A with the pack's
+# type), and the server's spell hook queues a second one. The client's request opens the pack; the server's then
+# finds no pack left and answers PURCHASE_SEALED_CARD_NO_TOKEN, which the client shows as "Not enough currency for
+# purchasing Skill Cards" (James, 6 December; Server.log shows an OK then a NO_TOKEN for every pack). The server's
+# own request still opens the pack when the client sends none, but a refusal of it is no longer sent to the client.
+$text = $text.Replace($field, $field + "    bool OpenedFromBag = false;`n")
+$text = $text.Replace($open, "            open.Count = 1;`n            open.OpenedFromBag = true;`n            Enqueue(player, open);`n")
+$text = $text.Replace($reply, "    if (!result || (request.OpenedFromBag && result != PURCHASE_SEALED_CARD_OK))`n        return;`n    response << result;`n")
+Set-Content $file $text -NoNewline
+}
