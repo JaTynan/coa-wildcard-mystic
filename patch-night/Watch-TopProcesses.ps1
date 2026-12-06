@@ -9,6 +9,7 @@
 # which a typeperf wildcard list does not guarantee.
 #
 # CpuPercent is the share of the whole VM (all cores together, like Processor(_Total)), not of one core.
+# A process shows 0% in the sample where it first appears; one that lives under 15 s shows only by handles or pool.
 param(
     [Parameter(Mandatory = $true)] [string] $Out,
     [int] $Seconds = 15,
@@ -29,11 +30,12 @@ while ($true) {
     $rows = @()
     foreach ($p in @(Get-Process -ErrorAction SilentlyContinue)) {
         if ($p.Id -eq 0) { continue } # Idle: the free CPU, not a process
-        # Protected processes may not give their CPU time or start time: counted as 0 rather than left out.
-        $cpu = 0.0
-        if ($p.TotalProcessorTime) { $cpu = $p.TotalProcessorTime.TotalSeconds }
+        # Protected processes may refuse their CPU time or start time: CPU counted as 0 rather than left out.
         # Id and start time, so a process id Windows reuses within one sample does not compare two processes.
-        $key = '{0}|{1}' -f $p.Id, $(if ($p.StartTime) { $p.StartTime.Ticks } else { '' })
+        $key = "$($p.Id)|"
+        try { $key += $p.StartTime.Ticks } catch { }
+        $cpu = 0.0
+        try { $cpu = [double] $p.TotalProcessorTime.TotalSeconds } catch { }
         $next[$key] = $cpu
         $percent = 0.0
         if ($last.ContainsKey($key) -and $elapsed -gt 0) {
