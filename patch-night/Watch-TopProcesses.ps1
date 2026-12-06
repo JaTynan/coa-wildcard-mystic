@@ -28,13 +28,16 @@ while ($true) {
     $next = @{}
     $rows = @()
     foreach ($p in @(Get-Process -ErrorAction SilentlyContinue)) {
-        # Protected processes may not give their CPU time: counted as 0 rather than left out.
+        if ($p.Id -eq 0) { continue } # Idle: the free CPU, not a process
+        # Protected processes may not give their CPU time or start time: counted as 0 rather than left out.
         $cpu = 0.0
         if ($p.TotalProcessorTime) { $cpu = $p.TotalProcessorTime.TotalSeconds }
-        $next[$p.Id] = $cpu
+        # Id and start time, so a process id Windows reuses within one sample does not compare two processes.
+        $key = '{0}|{1}' -f $p.Id, $(if ($p.StartTime) { $p.StartTime.Ticks } else { '' })
+        $next[$key] = $cpu
         $percent = 0.0
-        if ($last.ContainsKey($p.Id) -and $elapsed -gt 0) {
-            $percent = [math]::Round(100.0 * ($cpu - $last[$p.Id]) / ($elapsed * $cores), 1)
+        if ($last.ContainsKey($key) -and $elapsed -gt 0) {
+            $percent = [math]::Max(0.0, [math]::Round(100.0 * ($cpu - $last[$key]) / ($elapsed * $cores), 1))
         }
         $rows += [pscustomobject]@{
             Name = $p.ProcessName; Id = $p.Id; Cpu = $percent; Handles = $p.HandleCount
