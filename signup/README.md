@@ -45,5 +45,11 @@ To switch it on, add a GitHub token to `signup-settings.json`:
    `JaTynan/coa-wildcard-mystic`. Permissions: Issues, Read and write. Pick a long expiry.
 2. Add `"githubToken": "github_pat_..."` to `signup-settings.json` and save. It is picked up within 30 seconds.
 
-Without a token, reports wait in the folder and go out once it is added. A player can send one report every 2 minutes.
+Without a token, reports wait in the folder and go out once it is added. A report GitHub rejects for its content is
+set aside as `BugReports\sent\<name>.refused` so the others still go out.
+
+The manager points the world server at its own folder (`BugReport\reports`, sent to the CoA developers' repository),
+so patch night sets the environment variable `AC_CO_ABUG_REPORT_SPOOL_DIRECTORY` to `BugReports`, which beats every
+config file. After the first patch night with it, close and reopen the manager once so starts from its window use it
+too. A player can send one report every 2 minutes.
 

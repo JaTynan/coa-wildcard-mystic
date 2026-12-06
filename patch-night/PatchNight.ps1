@@ -878,6 +878,22 @@ function RunGameplayTests {
     $script:testSeconds = [int] ((Get-Date) - $testsFrom).TotalSeconds
 }
 
+# The Report Bug window's spool folder. The manager rewrites Core\configs\modules\coa_bugreport.conf at every start,
+# pointing the world server at BugReport\reports, where its own relay posts reports to the upstream CoA repository.
+# An AC_ environment variable beats every config file, so the world server writes to our BugReports folder instead,
+# which the sign-up service sends to our repository. Set for this user too, so a start from the manager window
+# (once the manager has been reopened) uses it as well. The world server only uses the folder if it exists.
+$bugReportVariable = 'AC_CO_ABUG_REPORT_SPOOL_DIRECTORY'
+function PointBugReportsAtWildcard {
+    $spool = Join-Path $Server 'BugReports'
+    New-Item -ItemType Directory -Force -Path $spool | Out-Null
+    [Environment]::SetEnvironmentVariable($bugReportVariable, $spool, 'Process')
+    if ([Environment]::GetEnvironmentVariable($bugReportVariable, 'User') -ne $spool) {
+        [Environment]::SetEnvironmentVariable($bugReportVariable, $spool, 'User')
+        Log "Bug reports: $bugReportVariable set for this user, so the world server writes reports to $spool."
+    }
+}
+
 function StartAndCheck([string] $expected) {
     $started = Get-Date
     Log 'Starting the server (this waits until the world is up, up to 25 minutes)...'
@@ -887,8 +903,7 @@ function StartAndCheck([string] $expected) {
     if ($db.Code) { Log "start-mysql reported a problem: $($db.Text)" 'WARN' } else { EnsureWildcardBotNames; ApplyEnchantFixes; PrepareOllamaChat; SkipUnusedAuctionItems; RepriceAuctionsWhenPricesChange; EnsureCharacterSpellIndexes; AllowCrossFactionFriends; RunGameplayTests }
     # From here: the gameplay tests above can take minutes, and the checks below time the world's own start.
     $started = Get-Date
-    # The Report Bug window's spool folder (CoABugReport.SpoolDirectory); the world server only uses it if it exists.
-    New-Item -ItemType Directory -Force -Path (Join-Path $Server 'BugReports') | Out-Null
+    PointBugReportsAtWildcard
     $result = Launcher 'start-all' '' 60
     if ($result.Code) { Log "start-all reported a problem: $($result.Text)" 'WARN'; return $false }
     RestoreRealmAddress
@@ -908,6 +923,9 @@ function StartAndCheck([string] $expected) {
                 Start-Sleep -Seconds 60
                 if (-not (WorldRunning)) { Log 'The world server stopped within a minute of starting.' 'WARN'; return $false }
                 Log "Server is up on core $running."
+                if ($text -notmatch "environment variable '$bugReportVariable'") {
+                    Log "Bug reports: Server.log does not show $bugReportVariable in use; in-game reports may go to the manager's relay." 'WARN'
+                }
                 ReportConfigWarnings $text
                 StartDiagnostics
                 # After the world is up, so its checksum pass over 43 GB does not compete with the world loading.
@@ -959,8 +977,7 @@ if ($RebuildWildcardBots) {
     $text = [IO.File]::ReadAllText($botsConf) -replace '(?m)^(\s*AiPlayerbot\.Enabled\s*=\s*)1', '${1}0'
     [IO.File]::WriteAllText($botsConf, $text)
     Log 'Starting the server with the bots switched off...'
-    # The Report Bug window's spool folder (CoABugReport.SpoolDirectory); the world server only uses it if it exists.
-    New-Item -ItemType Directory -Force -Path (Join-Path $Server 'BugReports') | Out-Null
+    PointBugReportsAtWildcard
     $result = Launcher 'start-all' '' 60
     if ($result.Code) { Finish "The server did not start: $($result.Text)" 1 }
     $deadline = (Get-Date).AddMinutes(20)
