@@ -247,15 +247,30 @@ $new = @'
             bonusPacks.push_back(CARD_PACKS[random(std::uint32_t(CARD_PACKS.size()))].Item);
     }
 '@
+$helpers = @'
+std::uint32_t FreePackBarSize()
+{
+    return std::max<std::uint32_t>(1, sConfigMgr->GetOption<uint32>("Wildcard.FreePackBarSize", BONUS_PACK_PROGRESS));
+}
+
+std::uint32_t DuplicateTickets()
+{
+    return std::clamp<std::uint32_t>(sConfigMgr->GetOption<uint32>("Wildcard.DuplicateTickets", 1), 1, 10);
+}
+
+'@
+$sealed = "char const* PurchaseSealedCards(Player* player, Request const& request)`n"
 $ticket = "        ++(golden ? claim.GoldenTickets : claim.Tickets);`n"
 $payload = "    AppendUInt32(payload, collection.BonusProgress);`n"
-foreach ($anchor in @($ticket, $payload)) {
+foreach ($anchor in @($sealed, $ticket, $payload)) {
     if (([regex]::Matches($text, [regex]::Escape($anchor)).Count) -ne 1) { throw "CoA changed: AscensionWildcard.cpp has no single: $($anchor.Split("`n")[0])" }
 }
 # A duplicate gives Wildcard.DuplicateTickets Darkmoon Tickets (1 when unset, at most 10); a new card still gives one.
-# The client shows the bar as a share of 100 points, so it is sent scaled to the bar's length.
+# The client shows the bar as a share of 100 points, so it is sent scaled to the bar's length, below full (a bar
+# saved above a shortened length empties at the next duplicate).
+$text = $text.Replace($sealed, $helpers.Replace("`r`n", "`n") + $sealed)
 $text = $text.Replace($ticket, "        (golden ? claim.GoldenTickets : claim.Tickets) +=`n            collection.Collected.contains(claimed.Card) ? DuplicateTickets() : 1;`n")
-$text = $text.Replace($payload, "    AppendUInt32(payload, std::uint32_t(std::uint64_t(collection.BonusProgress) * BONUS_PACK_PROGRESS /`n        FreePackBarSize()));`n")
+$text = $text.Replace($payload, "    AppendUInt32(payload, std::uint32_t(std::min<std::uint64_t>(BONUS_PACK_PROGRESS - 1,`n        std::uint64_t(collection.BonusProgress) * BONUS_PACK_PROGRESS / FreePackBarSize())));`n")
 Set-Content $file $text.Replace($old, $new.Replace("`r`n", "`n")) -NoNewline
 }
 
@@ -287,16 +302,6 @@ foreach ($anchor in @($include, $purchase, $items, $register)) {
 $open = @'
 constexpr char OPEN_ALL_CARD_PACKS[] = "WILDCARD_OPEN_ALL_CARD_PACKS";
 constexpr uint32 OPEN_ALL_CARD_PACKS_LIMIT = 5000;
-
-std::uint32_t FreePackBarSize()
-{
-    return std::max<std::uint32_t>(1, sConfigMgr->GetOption<uint32>("Wildcard.FreePackBarSize", BONUS_PACK_PROGRESS));
-}
-
-std::uint32_t DuplicateTickets()
-{
-    return std::clamp<std::uint32_t>(sConfigMgr->GetOption<uint32>("Wildcard.DuplicateTickets", 1), 1, 10);
-}
 
 bool IsGoldenCard(uint32 card)
 {
