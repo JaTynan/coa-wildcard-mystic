@@ -1,8 +1,8 @@
 # Player build: Shadow Bolt support caster (caster)
 
 Status: draft, 5 Dec 2026. Adapted from a full-game video guide that James passed on; nothing here is tested on our
-server. The website's Build planner lists it as the player build "Shadow Bolt support caster" (`PLAYER_BUILDS` in
-`scripts/bot_builds.py`). No bot build uses it yet.
+server. The website's Build planner lists it as the player build "Shadowseer" (`PLAYER_BUILDS` in
+`scripts/bot_builds.py`), in place of the bot build of the same name. No bot build uses it yet.
 
 Role: single-target and pack damage from Shadow Bolt and Shadowburn, with a few party buffs.
 

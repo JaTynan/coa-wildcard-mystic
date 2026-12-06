@@ -13,17 +13,6 @@
    "support": []
   },
   {
-   "name": "Bulwark",
-   "role": "Tank",
-   "core": [
-    36772,
-    40187,
-    40245,
-    40881
-   ],
-   "support": []
-  },
-  {
    "name": "Swashbuckler",
    "role": "Tank",
    "core": [
@@ -263,21 +252,6 @@
     36868
    ],
    "support": []
-  },
-  {
-   "name": "Cryotherapist",
-   "role": "Healer",
-   "core": [
-    40008,
-    40127,
-    36468,
-    40043,
-    36463
-   ],
-   "support": [
-    40256,
-    40276
-   ]
   },
   {
    "name": "Tree of Wrath",
@@ -583,15 +557,6 @@
    ]
   },
   {
-   "name": "Arcane Gunslinger",
-   "role": "Ranged",
-   "core": [
-    36722,
-    40158
-   ],
-   "support": []
-  },
-  {
    "name": "Evoker",
    "role": "Caster",
    "core": [
@@ -616,17 +581,6 @@
     40150,
     40926,
     42031
-   ],
-   "support": []
-  },
-  {
-   "name": "Shadowseer",
-   "role": "Caster",
-   "core": [
-    40050,
-    40019,
-    40554,
-    36632
    ],
    "support": []
   },
@@ -713,7 +667,7 @@
    ]
   },
   {
-   "name": "Cryomancer healer",
+   "name": "Cryotherapist",
    "role": "Healer",
    "by": "James",
    "core": [
@@ -746,7 +700,7 @@
    ]
   },
   {
-   "name": "Bulwark tank (Defensive Stance)",
+   "name": "Bulwark (Defensive Stance)",
    "role": "Tank",
    "by": "James",
    "core": [
@@ -808,7 +762,7 @@
    ]
   },
   {
-   "name": "Shadow Bolt support caster",
+   "name": "Shadowseer",
    "role": "Caster",
    "by": "a community video guide, adapted for Wildcard",
    "core": [

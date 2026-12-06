@@ -11,7 +11,8 @@ Only names and Character Advancement entry ids are copied: "core" are the entrie
 "support" the ones that feed it (2 or 3). Entries a build avoids (below 0) are left out.
 
 PLAYER_BUILDS are builds players have worked out and shared. They are kept here, added after the bot builds, and
-carry "by" and "how" (the rotation, shown under the build on the planner).
+carry "by" and "how" (the rotation, shown under the build on the planner). SUPERSEDED_BOT_BUILDS are bot builds left
+off the website because a player build replaces them there; the bots still aim for them.
 """
 import json
 import re
@@ -21,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'launcher' / 'site' / 'builds.json'
 PLAYER_BUILDS = [
-    {'name': 'Cryomancer healer', 'role': 'Healer', 'by': 'James',
+    {'name': 'Cryotherapist', 'role': 'Healer', 'by': 'James',
      'core': [40008, 40127, 42044, 40093, 40901, 40840, 40264, 42048, 40010, 40207, 42019, 40161, 40208, 40043,
               36463, 36467, 36465],
      'support': [],
@@ -35,7 +36,7 @@ PLAYER_BUILDS = [
              'Spend the charges on Prayer of Healing or Greater Heal as needed, and weave in Circle of Healing. The '
              'heals build Fingers of Light again, so repeat.',
              'Never cast Penance: it eats the charges and heals for almost nothing.']},
-    {'name': 'Bulwark tank (Defensive Stance)', 'role': 'Tank', 'by': 'James',
+    {'name': 'Bulwark (Defensive Stance)', 'role': 'Tank', 'by': 'James',
      'core': [42069, 40137, 40187, 42038, 40245, 40192, 40999, 40247, 40070, 40031,
               40675, 40703, 40897, 40705, 41027, 40880],
      'support': [],
@@ -59,7 +60,7 @@ PLAYER_BUILDS = [
              'Keep Holy Shield up: Hammer of the Righteous adds 4 charges with Baleful Hammer. Then Shield of '
              'Righteousness, Avenger\'s Shield to pull, Consecration and Thunder Clap on packs.',
              'Divine Protection and Shield Wall are the cooldowns.']},
-    {'name': 'Shadow Bolt support caster', 'role': 'Caster', 'by': 'a community video guide, adapted for Wildcard',
+    {'name': 'Shadowseer', 'role': 'Caster', 'by': 'a community video guide, adapted for Wildcard',
      'core': [40050, 40019, 40093, 40087, 40554, 40722, 40204, 42061, 40463, 40249,
               40552, 40558, 40723, 40551, 40893, 40454, 40097, 40575],
      'support': [],
@@ -95,6 +96,7 @@ PLAYER_BUILDS = [
              'Three or more targets: Multi-Shot before Arcane Bullet or Arcane Shot. Recast Black Arrow when it '
              'drops.']},
 ]
+SUPERSEDED_BOT_BUILDS = {'Cryotherapist', 'Bulwark', 'Arcane Gunslinger', 'Shadowseer'}
 ROLES = {'Tank': 'Tank', 'Heal': 'Healer', 'Melee': 'Melee', 'Ranged': 'Ranged', 'Caster': 'Caster'}
 
 
@@ -121,7 +123,11 @@ def main():
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     source = Path(sys.argv[1])
-    builds = parse(source.read_text(encoding='utf-8')) + PLAYER_BUILDS
+    bot_builds = parse(source.read_text(encoding='utf-8'))
+    missing = SUPERSEDED_BOT_BUILDS - {build['name'] for build in bot_builds}
+    if missing:
+        raise SystemExit(f'Superseded bot builds not found: {", ".join(sorted(missing))}')
+    builds = [build for build in bot_builds if build['name'] not in SUPERSEDED_BOT_BUILDS] + PLAYER_BUILDS
     OUT.write_text(json.dumps({'source': 'SQUID mod-playerbots, CoaWildcardPicks.cpp', 'builds': builds},
                               indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
     print(f'{len(builds)} builds written to {OUT.relative_to(ROOT)}')
