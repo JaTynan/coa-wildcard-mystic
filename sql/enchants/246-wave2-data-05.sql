@@ -9,8 +9,8 @@
 --  3. Coldstrike Marksmanship (277522): only a critical strike of direct Frost damage grants the buff (277500); each Hunter shot that
 --     uses its +20% (the buff's own class flags) uses up the buff. Partly fixed: a recast resets charges, so the buff is one charge
 --     at a time (the DBC's 6 charges would give 6 shots per crit); building up to 6 charges needs code.
---  4. Coldshot (277525): only Hunter shots (auto shot and ranged-class Hunter spells) grant Frostbreak (277528); the next Ray of
---     Frost uses it up (its class flag, and only when the cast time reduction was really applied).
+--  4. Coldshot (277525): only Hunter shots (auto shot and ranged-class Hunter spells) grant Frostbreak (277528). Partly fixed:
+--     Ray of Frost is an instant channel, so a cast time cut never applies to it and nothing can use the buff up in data.
 --  5. Stormforged Edge (277607): the next Stormstrike (or Wind Strike and the other strike spells that share its flag) uses up the
 --     buff (277608). The weapon hits Stormstrike throws are triggered and cannot use it up first; the cast does, after they land.
 --  6. I'm a Fan of Knives (277612): the next Fan of Knives (or another spell with its flag) uses up the buff (277613). Partly fixed:
@@ -26,7 +26,8 @@
 --     while Voidblade is on, and fires on the combo point builders its mask names. Partly fixed: the Dark Intent clause (277941) and
 --     'not refreshable at max stacks' are not done.
 -- 11. Thunderburst (278226): Thunder Clap and Execute (every rank) now give the bolt (278227) at the spell's own 35%; the bolt gets the
---     20% spell power and 20% attack power parts, and extra threat (1.5 times, as Storm Smash in file 215).
+--     20% spell power and 20% attack power parts, and extra threat (1.5 times, as Storm Smash in file 215). Execute's damage is
+--     a triggered spell, so the row allows triggered spells.
 -- 12. Rune-etched Bullets (278250): the next Arcane Blast uses up the instant cast buff (278251), as its text says.
 -- 13. Boundless Salvation (278343): its second effect is added in file 247 (a copy of the first, naming 278348), so a Holy Light heal
 --     now takes 5 sec more off Tyr's Deliverance as well. The core's rule for the first effect (every direct Holy heal) is untouched.
@@ -44,7 +45,8 @@
 -- 20. Arcane Synergy (282080): the next Starfire uses up the stacks (282081). Astral Flare, which shares Starfire's flag, is covered.
 -- 21. On the Hunt (282164): no change. File 193 already gives the pet buff (Mend Pet landing and each tick).
 -- 22. Lunar Explosion (282355): the next Arcane Explosion uses up the buff (282356).
--- 23. Hammerdin (282983): Paladin damage (melee, ranged and magic hits, not damage over time, not triggered spells) now has its own
+-- 23. Hammerdin (282983): Paladin damage (melee, ranged and magic hits such as Hammer of Wrath, not damage over time, not triggered spells,
+--     so Judgement's triggered damage does not count) now has its own
 --     20% to cast Hammer from the Heavens and cut Hour of Judgement; the hammer (282987) gets 9.1% spell power and attack power.
 -- 24. Transcendental Embrace (283192): only a critical heal of Healing Wave, Lesser Healing Wave, Regrowth or Healing Touch (every
 --     rank and CoA copy) grants the buff (283193) now (rule 200 plus a binding in file 248). The buff's one next Chain Heal
@@ -60,7 +62,6 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_proc', 277522),
 ('spell_proc', 277500),
 ('spell_proc', 277525),
-('spell_proc', 277528),
 ('spell_proc', 277608),
 ('spell_proc', 277613),
 ('spell_proc', 277721),
@@ -84,7 +85,7 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_bonus_data', 281370),
 ('spell_bonus_data', 282987),
 ('spell_threat', 278227);
-DELETE FROM `spell_proc` WHERE `SpellId` IN (277496, 277497, 277522, 277500, 277525, 277528, 277608, 277613, 277721, 277938, 277937, 278226, 278251, 281330, 281369, 281591, 281719, 282081, 282356, 282983, 283192, 283193, 283209, 1583876);
+DELETE FROM `spell_proc` WHERE `SpellId` IN (277496, 277497, 277522, 277500, 277525, 277608, 277613, 277721, 277938, 277937, 278226, 278251, 281330, 281369, 281591, 281719, 282081, 282356, 282983, 283192, 283193, 283209, 1583876);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`,
     `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`,
     `Cooldown`, `Charges`) VALUES
@@ -93,13 +94,12 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (277522, 16, 0, 0x0, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
 (277500, 0, 9, 0x71a00, 0x80820001, 0x4093c1, 0x15550, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
 (277525, 0, 9, 0x0, 0x0, 0x0, 0x140, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
-(277528, 0, 3, 0x8, 0x0, 0x0, 0x15400, 0x7, 0x1, 0x0, 0x8, 0, 0, 100, 0, 1),
 (277608, 0, 11, 0x0, 0x10, 0x0, 0x10, 0x7, 0x2, 0x0, 0x0, 0, 0, 100, 0, 1),
 (277613, 0, 8, 0x0, 0x40000, 0x0, 0x15510, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
 (277721, 0, 6, 0x10000000, 0x0, 0x0, 0x15400, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
 (277938, 32, 0, 0x0, 0x0, 0x0, 0x15400, 0x7, 0x1, 0x0, 0x0, 0, 0, 0, 0, 0),
 (277937, 0, 8, 0x2600010e, 0x0, 0x0, 0x110, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
-(278226, 0, 4, 0x20000080, 0x0, 0x0, 0x110, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
+(278226, 0, 4, 0x20000080, 0x0, 0x0, 0x110, 0x1, 0x2, 0x0, 0x2, 0, 0, 0, 0, 0),
 (278251, 0, 3, 0x20000000, 0x0, 0x0, 0x15400, 0x7, 0x1, 0x0, 0x8, 0, 0, 100, 0, 1),
 (281330, 0, 11, 0x80000000, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x0, 0x0, 1, 0, 0, 0, 0),
 (281369, 4, 0, 0x0, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 8000, 0),
@@ -107,7 +107,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (281719, 0, 0, 0x0, 0x0, 0x0, 0x15400, 0x7, 0x1, 0x0, 0x0, 0, 0, 100, 0, 1),
 (282081, 0, 7, 0x4, 0x0, 0x0, 0x15400, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
 (282356, 0, 3, 0x1000, 0x0, 0x0, 0x15400, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
-(282983, 0, 10, 0x0, 0x0, 0x0, 0x11010, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
+(282983, 0, 10, 0x0, 0x0, 0x0, 0x11110, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
 (283192, 0, 0, 0x0, 0x0, 0x0, 0x15550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0),
 (283193, 0, 11, 0x100, 0x0, 0x0, 0x15510, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
 (283209, 0, 0, 0x0, 0x0, 0x0, 0x14, 0x0, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
