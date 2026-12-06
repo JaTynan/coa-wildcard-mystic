@@ -39,7 +39,8 @@
 --     core's script checks. Replaces the core's row (restored by 000-reset).
 -- 18. Centered (284380 and Rank 4 copy 979758): only direct Holy heals grant the buff, by school on the proc row.
 -- 19. Rapid Shatter (284396 and copy 1587176): a Frostbolt cast now grants Shatter (284397 / 1587177), and the next Mage spell that
---     benefits from it (not Frostbolt) uses it up (one charge, cast phase). The buff still lasts its full 10 sec: the text gives no window.
+--     benefits from it (not Frostbolt) uses it up (one charge, cast phase). The buff ends when the Frostbolt lands (rule engine: a
+--     cast rule grants it, a hit rule removes it), so the window is the bolt's flight time and grows with range (James, 6 Dec).
 -- 20. Zephyr (284414): the extra Windfury strikes now come only at 10 stacks of Wrath of Al'Akir and use the stacks up. The core's rules
 --     on the first two effects could not be refined, so file 250 drops the second effect and moves the strike to the third (whose
 --     core rule needs 13 stacks, which the buff cannot reach once its stack limit is 10, as the text says; it was 30).
@@ -115,8 +116,8 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (284374, 0, 0, 0x0, 0x0, 0x0, 0x11110, 0x7, 0x2, 0x4, 0x2, 6, 0, 100, 0, 0),
 (284380, 2, 0, 0x0, 0x0, 0x0, 0x4400, 0x2, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
 (979758, 2, 0, 0x0, 0x0, 0x0, 0x4400, 0x2, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
-(284396, 0, 3, 0x20, 0x0, 0x0, 0x10000, 0x7, 0x1, 0x0, 0x0, 0, 0, 100, 0, 0),
-(1587176, 0, 3, 0x20, 0x0, 0x0, 0x10000, 0x7, 0x1, 0x0, 0x0, 0, 0, 100, 0, 0),
+(284396, 0, 3, 0x20, 0x0, 0x0, 0x10000, 0x7, 0x3, 0xfff, 0x0, 0, 0, 100, 0, 0),
+(1587176, 0, 3, 0x20, 0x0, 0x0, 0x10000, 0x7, 0x3, 0xfff, 0x0, 0, 0, 100, 0, 0),
 (284397, 0, 0, 0x0, 0x0, 0x0, 0x15400, 0x7, 0x1, 0x0, 0x8, 0, 0, 100, 0, 1),
 (1587177, 0, 0, 0x0, 0x0, 0x0, 0x15400, 0x7, 0x1, 0x0, 0x8, 0, 0, 100, 0, 1),
 (284469, 0, 4, 0x0, 0x0, 0x800000, 0x10, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
@@ -125,10 +126,14 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (982211, 0, 4, 0x20000000, 0x0, 0x0, 0x110, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 1),
 (284484, 0, 0, 0x0, 0x0, 0x0, 0x110, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0),
 (284528, 0, 9, 0x4, 0x0, 0x20000, 0x10100, 0x7, 0x2, 0x0, 0xa, 0, 0, 100, 0, 1);
-DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND `enchant_spell` IN (283302, 283422, 284198, 284261, 284269, 284414, 284484, 979119, 979210, 1586675);
+DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND `enchant_spell` IN (283302, 283422, 284198, 284261, 284269, 284396, 284414, 284484, 979119, 979210, 1586675, 1587176);
 INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
     `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`, `chance_per_combo`,
     `comment`) VALUES
+(284396, 0, 200, 'cast', 0, '', 100, 0, '', '', '', '', '', 0, 0, 'WCME: Rapid Shatter: casting Frostbolt grants Shatter'),
+(284396, 0, 201, 'hit', 0, '', 100, 0, '', '', '', '284397', '', 0, 0, 'WCME: Rapid Shatter: Shatter ends when the Frostbolt lands'),
+(1587176, 0, 200, 'cast', 0, '', 100, 0, '', '', '', '', '', 0, 0, 'WCME: Rapid Shatter: casting Frostbolt grants Shatter'),
+(1587176, 0, 201, 'hit', 0, '', 100, 0, '', '', '', '1587177', '', 0, 0, 'WCME: Rapid Shatter: Shatter ends when the Frostbolt lands'),
 (283302, 0, 200, 'direct_damage', 4, '', 100, 0, '11129 1111129', '', 'stacks:283304<1', '', '283304', 0, 0, 'WCME: Combusting Shots: direct Fire damage while Combustion is active grants the buff when it is not up'),
 (283302, 1, 200, 'direct_damage', 4, '', 100, 0, '11129 1111129', '', 'stacks:283304>=1', '', '283305', 0, 0, 'WCME: Combusting Shots: direct Fire damage while Combustion is active adds 3 sec to the buff'),
 (283422, 2, 200, 'damage', 2, '', 100, 3000, '', '', '', '', '283425', 0, 0, 'WCME: Swift Avenger: Holy damage takes 3 sec off Avenger Shield, at most once every 3 sec (third effect added in file 250)'),
