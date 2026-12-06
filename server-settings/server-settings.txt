@@ -173,7 +173,8 @@ worldserver.conf | Racials.RadiantPresence = 1
 # to 15 sec, then a 1 min debuff before it can start again. A hit that would kill you raises you as a ghoul for 10 sec
 # instead (30% less damage and healing, can't die or be healed); a killing blow brings you back with health equal to
 # your Grave Feast stacks in percent, otherwise you die. Each Cannibalize tick adds 2 stacks (10 a full channel), up to
-# 100; rising needs 10 and uses them all (6 Dec); not from falling, lava, drowning or your duel opponent. It also switches the quicker Cannibalize: 2.5 sec, 4% health a tick, then Gorged (30 Nov). 0 = off.
+# 100; rising needs 10 and uses them all (6 Dec); not from falling, lava, drowning or your duel opponent. It also
+# switches the quicker Cannibalize: 2.5 sec, 4% health a tick, then Gorged (30 Nov). 0 = off.
 worldserver.conf | Racials.GraveDefiance = 1
 # Human Spellsword (race kits): for power (attack power against spell power), critical strike and hit (melee and
 # ranged against spell), the weaker side is raised 30% of the way towards the stronger; each skipped while the build

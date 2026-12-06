@@ -128,7 +128,8 @@ Spirit's five buffs and their time left; Plainsrunning's speed and charge, and R
     health (one corpse 10%, two 20% as before, ten full), and the ghoul's end uses them all either way. Stacks read
     as percent, not flat health: 10 to 100 health would be nothing at level 60, and two corpses for 20% matches the
     old revive. The same day the low-health bonus's cooldown (9990028) became a 1 min debuff that can't be cancelled
-    (was a 45 sec buff, which could be clicked off to start the bonus again).
+    (was a 45 sec buff; the server already refused a right-click, but joining an arena stripped it, so the bonus could
+    start again; as a debuff it survives that, and it now counts down while you are logged off).
   - The rise happens when a hit would kill you, after absorbs (Cheat Death, Ardent Defender and the like save
     first). Nobody gets kill credit until the ghoul really dies; then whoever landed the last killing hit does.
   - The ghoul stays at 1 health: it can't die from damage and can't be healed (so a ghoul at full health can't die by

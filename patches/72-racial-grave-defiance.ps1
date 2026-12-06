@@ -1,8 +1,8 @@
 # Undead signature racial: Grave Defiance (docs/race-kits.md).
 # Below 35% health you deal and heal more, rising evenly to +30% at 1% health (about +13% at 20%, +22% at 10%): buff
 # 9990027, whose stack count is the bonus in percent. It lasts up to 15 sec at a time; when it ends (time up, healed
-# above 35%, or rising as a ghoul) it can't start again for 1 min (marker 9990028, a debuff that can't be cancelled, so
-# it can't be clicked off to start the bonus again; it was a 45 sec buff until 6 December).
+# above 35%, or rising as a ghoul) it can't start again for 1 min (marker 9990028, a debuff that can't be cancelled and
+# is kept through death, so joining an arena no longer strips it as it did the 45 sec buff it was until 6 December).
 # When a hit would kill you, you rise as a ghoul for 10 sec instead (9990029: Raise Ally's ghoul model, 30% less damage
 # and healing done). The ghoul can't die and can't be healed: it stays at 1 health. A killing blow by the ghoul on an
 # enemy worth experience or honor brings you back with health equal to your Grave Feast stacks, in percent of maximum
