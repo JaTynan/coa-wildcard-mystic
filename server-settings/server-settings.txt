@@ -849,6 +849,8 @@ modules\mod_ollama_chat.conf | OllamaChat.GestureChance = 20
 modules\mod_ollama_chat.conf | OllamaChat.EmoteReplyChance = 90
 # In-game Report Bug window: reports ticked Public are saved to this folder, and the sign-up service turns each one into
 # an issue on our GitHub repository (needs githubToken in signup-settings.json; see signup/README.md). 0 = off.
+# The manager overrides SpoolDirectory in modules\coa_bugreport.conf; patch night's AC_CO_ABUG_REPORT_SPOOL_DIRECTORY
+# environment variable puts it back to this folder.
 worldserver.conf | CoABugReport.Enable = 1
 worldserver.conf | CoABugReport.SpoolDirectory = "C:\Games\CoA Server\BugReports"
 worldserver.conf | CoABugReport.CooldownSeconds = 120

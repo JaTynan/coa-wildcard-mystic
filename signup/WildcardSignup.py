@@ -507,11 +507,12 @@ def report_issue(path):
     # No @mentions or #links from player text: it would notify people or link unrelated issues.
     quiet = lambda value: value.replace("@", "@\u200b").replace("#", "#\u200b")
     sent = time.strftime("%Y-%m-%d %H:%M", time.localtime(path.stat().st_mtime))
-    report, _, context = body.partition("### Server context")
-    report = quiet(report)
+    # The server adds its context block at the end; a heading the player typed earlier stays in the quoted part.
+    head, found, context = body.rpartition("### Server context")
+    report = quiet(head if found else body)
     issue = (f"Sent from the in-game **Report Bug** window on {sent} (server time).\n\n"
              + "\n".join("> " + line for line in report.strip().splitlines())
-             + ("\n\n### Server context" + context if context else "")
+             + ("\n\n### Server context" + quiet(context) if found else "")
              + f"\n\n<!-- wildcard-report:{path.stem} -->\n")
     return {"title": "[Player report] " + quiet(title)[:200], "body": issue, "labels": ["player report"]}
 
@@ -539,6 +540,11 @@ def relay_reports(spool):
             with urllib.request.urlopen(request, timeout=30) as response:
                 number = json.loads(response.read(65536)).get("number")
         except urllib.error.HTTPError as error:
+            if error.code in (400, 422):
+                # GitHub will never accept this one; set it aside so the reports behind it still go out.
+                path.replace(done / (path.stem + ".refused"))
+                log(f"Bug report {path.stem}: GitHub rejected its content ({error.code}), moved to sent as .refused")
+                continue
             log(f"Bug report {path.stem}: GitHub refused it ({error.code}); check githubToken. Will retry.")
             return
         except (OSError, ValueError) as error:
