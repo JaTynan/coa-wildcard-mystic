@@ -6163,9 +6163,10 @@ Set-Content $file $text -NoNewline
 # ---- Fix wave 2, code batch 03 (6 Dec 2026; docs/audits/ability-ledger.csv): the parts of four entries that data batch 03
 # (sql/enchants/239-241) could not reach. sql/enchants/242-wave2-code-03-scripts.sql binds the scripts; the hook class
 # needs no rows.
-# - Twilight Eruption (998840): Lava Burst damage extends every rank and copy of your own Vampiric Touch and Unstable
-#   Affliction on the target by the helper's second value (998843, 1 sec). The rule in 239 still fires the helper; this
-#   script replaces both of the helper's effects, which named one rank each and also matched other casters' auras.
+# - Twilight Eruption (998840): its data and its helper's (998843) stay as shipped (James, 7 Dec). Mind Blast or Haunt
+#   damage (the core's rule) cuts Lava Burst's cooldown (998844) instead of casting the helper; a script on Lava Burst
+#   extends every rank and copy of your own Vampiric Touch and Unstable Affliction on the target by the helper's second
+#   value (1 sec).
 # - Felblade (276067; CoA 984168 and its ranks, 1576328): casting any Chaos Bolt or Fel Cleave finishes the cooldown of
 #   every Felblade copy you have (James, 6 Dec: the CoA copy's own 4 sec design may be overridden).
 # - Sharpened Blade (272359; the enchant's 1570440, CoA Deadly Bite's 983798): the next Savage Blade deals the buff's
@@ -6173,8 +6174,8 @@ Set-Content $file $text -NoNewline
 #   ignores), and uses it up. The enchant's buff uses the General talent's monster number, which its tooltip names (its
 #   own data says 40%), and its own player number; CoA Deadly Bite's keeps its own 40%, which its tooltip names. Holding
 #   two, the larger one counts.
-# - Demonic Influence (272728): each time it gives the pet its buff (only in Metamorphosis, the rule in 239), your Wild
-#   Imps get the same buff.
+# - Demonic Influence (272728; the Mystic Enchant's 1570974): each time it gives the pet its buff (only in Metamorphosis,
+#   the rules in 239 and 242), your other demons (summoned demons and Wild Imps) get the same buff.
 Write-Host "Patch: fix wave 2 code batch 03 (Twilight Eruption, Felblade, Sharpened Blade, Demonic Influence)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
@@ -6200,27 +6201,48 @@ static constexpr uint32 GeneralSharpenedBlade = 272359;
 static constexpr uint32 EnchantSharpenedBlade = 1570440;
 static constexpr int32 SpellModDamageVsMonsters = 38;
 static constexpr int32 SpellModDamageVsPlayers = 36;
+static constexpr uint32 TwilightEruption = 998840;
+static constexpr uint32 TwilightEruptionHelper = 998843;
+static constexpr uint32 TwilightEruptionCooldownCut = 998844;
 }
 
-// Twilight Eruption helper (998843): its second effect's value is added to the caster's own Vampiric Touch and Unstable
-// Affliction (any rank or copy that deals damage over time) on the target. The first effect is the same extension
-// for the other spell in the data, so it only stands down.
+// Twilight Eruption (998840), whose own data and its helper 998843's stay as shipped. Bound next to the core's rule
+// script, whose Mind Blast and Haunt rule decides whether the effect procs: the proc cuts Lava Burst's cooldown (998844)
+// in place of the helper the data names, which would set the target's Vampiric Touch to one second.
+class spell_wcme_twilight_eruption_cut : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_twilight_eruption_cut);
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        if (owner)
+            owner->CastSpell(owner, WcmeW2c03::TwilightEruptionCooldownCut, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_twilight_eruption_cut::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// Lava Burst (every rank a player can learn): when its caster has Twilight Eruption and it deals damage, the caster's
+// own Vampiric Touch and Unstable Affliction (any rank or copy that deals damage over time) on the target last longer by
+// the helper 998843's second value (1 sec).
 class spell_wcme_twilight_eruption_extend : public SpellScript
 {
     PrepareSpellScript(spell_wcme_twilight_eruption_extend);
 
-    void StandDown(SpellEffIndex effIndex)
+    void HandleAfterHit()
     {
-        PreventHitDefaultEffect(effIndex);
-    }
-
-    void Extend(SpellEffIndex effIndex)
-    {
-        PreventHitDefaultEffect(effIndex);
         Unit* caster = GetCaster();
         Unit* target = GetHitUnit();
-        int32 const ms = GetEffectValue();
-        if (!caster || !target || ms <= 0)
+        SpellInfo const* helper = sSpellMgr->GetSpellInfo(WcmeW2c03::TwilightEruptionHelper);
+        if (!caster || !target || !helper || GetHitDamage() <= 0 || !caster->HasAura(WcmeW2c03::TwilightEruption))
+            return;
+        int32 const ms = helper->Effects[EFFECT_1].CalcValue(caster);
+        if (ms <= 0)
             return;
         for (auto const& [id, application] : target->GetAppliedAuras())
         {
@@ -6239,8 +6261,7 @@ class spell_wcme_twilight_eruption_extend : public SpellScript
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_wcme_twilight_eruption_extend::StandDown, EFFECT_0, SPELL_EFFECT_ASCENSION_REFRESH_AURA);
-        OnEffectHitTarget += SpellEffectFn(spell_wcme_twilight_eruption_extend::Extend, EFFECT_1, SPELL_EFFECT_ASCENSION_REFRESH_AURA);
+        AfterHit += SpellHitFn(spell_wcme_twilight_eruption_extend::HandleAfterHit);
     }
 };
 
@@ -6266,9 +6287,9 @@ class spell_wcme_felblade_reset : public SpellScript
     }
 };
 
-// Demonic Influence (272728): bound next to the core's rule script (sql 241), whose Metamorphosis rule decides whether
-// the effect procs at all. When it does, the pet's buff (the effect's trigger spell) also goes on every Wild Imp you
-// control, or is renewed there.
+// Demonic Influence (272728, and the Mystic Enchant's 1570974): bound next to the core's rule script, whose Metamorphosis
+// rule decides whether the effect procs at all. When it does, the pet's buff (the effect's trigger spell) also goes on
+// every other demon you control (summoned demons and Wild Imps), or is renewed there.
 class spell_wcme_demonic_influence_imps : public AuraScript
 {
     PrepareAuraScript(spell_wcme_demonic_influence_imps);
@@ -6281,7 +6302,8 @@ class spell_wcme_demonic_influence_imps : public AuraScript
             return;
         for (Unit* minion : owner->m_Controlled)
         {
-            if (!minion || !minion->IsAlive() || minion->GetTypeId() != TYPEID_UNIT || minion->GetName() != "Wild Imp")
+            if (!minion || !minion->IsAlive() || minion->GetTypeId() != TYPEID_UNIT ||
+                minion->GetCreatureType() != CREATURE_TYPE_DEMON)
                 continue;
             if (Aura* aura = minion->GetAura(buff, owner->GetGUID()))
                 aura->RefreshDuration();
@@ -6339,6 +6361,6 @@ public:
 
 '@
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
-$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_twilight_eruption_extend);`n    RegisterSpellScript(spell_wcme_felblade_reset);`n    RegisterSpellScript(spell_wcme_demonic_influence_imps);`n    new wcme_wave2_c03_hooks();`n")
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_twilight_eruption_cut);`n    RegisterSpellScript(spell_wcme_twilight_eruption_extend);`n    RegisterSpellScript(spell_wcme_felblade_reset);`n    RegisterSpellScript(spell_wcme_demonic_influence_imps);`n    new wcme_wave2_c03_hooks();`n")
 Set-Content $file $text -NoNewline
 }

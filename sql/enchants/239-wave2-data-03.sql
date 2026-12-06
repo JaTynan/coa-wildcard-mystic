@@ -25,9 +25,8 @@
 --  8. Deadly Brew (51625 ranks 1 and 2): Deadly Poison is added to the poisons that can give Crippling Poison, Wound Poison
 --     stays (James, 6 Dec; the client patch's tooltip text names it), and the tooltip's 1 sec internal cooldown is added. The
 --     CoA copy (1151625) has its own tooltip (Instant, Wound, Mind-Numbing) and its own core row, so it is left alone.
---  9. Twilight Eruption (998840): Mind Blast or Haunt damage now cuts Lava Burst's cooldown (998844) and Lava Burst damage
---     extends Vampiric Touch and Unstable Affliction (998843, additive, rebuilt in file 240). Until the build with patch 55
---     code batch 03 only rank 1 is extended; that build's script on 998843 (file 242) extends every rank and copy instead.
+--  9. Twilight Eruption (998840): no data rule here any more (James, 7 Dec: keep the spell and its helper as shipped). The
+--     fix is code: patch 55 code batch 03, bound in file 242.
 -- 10. Icy Onslaught (299101): the damage reduction (299102) is now given when the empowered Rune Strike hits (hit phase: its
 --     damage modifier is applied only when the strike hits); the proc row also takes over using up the empowerment.
 -- 11. Revengeful Sentinel (299131): the Shield Wall cooldown cut (299132) now happens when the empowered Revenge hits; the proc
@@ -115,7 +114,6 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
 (274421, 0, 201, 'damage', 0, '2818 2819 2823 2824 11353 11354 11355 11356 25349 25351 26967 26968 27186 27187 57969 57970 57972 57973 123110 123111 123112 123113 123114 123115 123116 123117 123118 144887 202823 202824 372238 594302 984583 1102818 1102819 1102823 1102824 1111353 1111354 1111355 1111356 1125349 1125351 1126967 1126968 1127186 1127187 1157969 1157970 1157972 1157973 2011355 2011356 2025351 2026967 2027186 2057972 2057973 2060011 2060012 2060013 2060014 2060015 2060016 2060017 2060018 2060019', 100, 0, '', '', '', '', '274428', 0, 0, 'WCME: Blood Bane: Deadly Poison damage grants Venom Coated Blade'),
 (272762, 1, 200, 'damage', 0, '50796 50865 50866 59170 59171 59172 69576 71108 802057 991941 992781 1150796 1159170 1159171 1159172 1169576 1171108 1250796 2572042', 100, 0, '', '', '', '', '', 0, 0, 'WCME: Wild Felfire: only Chaos Bolt damage calls down the fiery rain'),
 (272728, 0, 200, 'hit', 0, '', 100, 0, '47241 54817 54879 59672 59673 61610 980638 1147241 1154817 1154879 1159672 1159673 1161610 1247241 1259672 1259673', '', '', '', '', 0, 0, 'WCME: Demonic Influence: only while in Metamorphosis'),
-(998840, 1, 200, 'damage', 0, '51505 51559 60043 954954 954955 954956 954957 1151505 1160043', 100, 0, '', '', '', '', '', 0, 0, 'WCME: Twilight Eruption: Lava Burst damage extends Vampiric Touch and Unstable Affliction'),
 (274083, 0, 200, 'cast', 0, '1100331 1100403 1100421 1101064 1108004 1151514', 100, 0, '', '', 'stacks:53817>=5', '', '', 0, 0, 'WCME: Encroaching Storm: the CoA Lightning Bolt, Chain Lightning and Healing Wave ids the core rule lacks');
 DELETE FROM `wcme_enchant_action` WHERE `enchant_spell` IN (271985, 276308) OR (`enchant_spell` = 273713 AND `rule` = 1);
 INSERT INTO `wcme_enchant_action` (`enchant_spell`, `rule`, `spells`, `school_mask`, `target_aura`, `requires_aura`, `chance`,
