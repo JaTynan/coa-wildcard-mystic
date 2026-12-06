@@ -69,14 +69,14 @@ ATTRIBUTES, DO_NOT_DISPLAY = 4, 0x80
 VALUES.update({spell: {ATTRIBUTES: 0x50 | DO_NOT_DISPLAY} for spell in (20555, 1120555)})
 
 # Undead Cannibalize (patches/72-racial-grave-defiance.ps1): a 2.5 sec channel (duration 66) healing 4% every half
-# second (amplitude 500, base points 3; 2% until 30 November), then Gorged; each tick is a Grave Feast charge.
+# second (amplitude 500, base points 3; 2% until 30 November), then Gorged; each tick is two Grave Feast charges.
 AMPLITUDE = 98
 VALUES[20578] = {DURATION: 66, AMPLITUDE: 500, EFFECT_BASE_POINTS: 3}
 CANNIBALIZE_TEXT = ('Feed on a nearby Humanoid or Undead corpse for 2.5 sec, regenerating 4% of total health and 2% '
                     'of mana, rage, energy and runic power every 0.5 sec. Feeding to the end leaves you Gorged: 2% of '
                     'total health every second for 10 sec, which '
                     'moving and fighting don\'t interrupt. Any movement, action or damage taken stops the feeding. '
-                    'Each tick of feeding adds a charge of Grave Feast.')
+                    'Each tick of feeding adds two stacks of Grave Feast (10 for a full feed).')
 TEXTS.update({spell: {170: CANNIBALIZE_TEXT} for spell in (20577, 1120577)})
 TEXTS[20578] = {187: 'Restoring $s1% of total health and 2% of resources every $t1 sec.'}
 
