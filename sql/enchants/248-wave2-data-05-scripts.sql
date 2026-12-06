@@ -14,3 +14,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (283209, 'spell_ascension_mystic_enchant_proc'),
 (1583876, 'spell_ascension_mystic_enchant_proc'),
 (281591, 'spell_ascension_mystic_enchant_proc');
+-- Fix wave 2, code batch 05 (7 Dec 2026, in patch 55): Coldstrike Marksmanship's buff (277500) and I'm a Fan of Knives' buff
+-- (277613) gain one charge per proc, up to 6 and 3. Needs the build with that section; until then the name is unknown and only
+-- logged, and each proc gives one charge as above. 000-reset removes every spell_wcme_ binding.
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_charge_stack';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(277500, 'spell_wcme_charge_stack'),
+(277613, 'spell_wcme_charge_stack');

@@ -55,6 +55,12 @@ PRESERVATION_BUFF = ('Heals from the priest who gave it are 20% more likely to b
 DEADLY_BREW_TEXT = ('Applying Instant, Deadly, Wound or Mind-Numbing Poison has a $h% chance to also apply Crippling '
                     'Poison, at most once a second.')
 
+# Flamekeeper 281376 (and Mystic Enchant copy 1579788) and Battle Cultist: Firebrand 281515 (copy 1580177): only melee
+# ability crits set them off, not auto attacks. James, 7 Dec 2026: keep it that way and say so in the tooltip.
+FLAMEKEEPER_TEXT = 'Critical strikes with your melee abilities refresh your Fireball and Pyroblast effects on the target.'
+FIREBRAND_TEXT = 'Critical strikes with your melee abilities refresh your Immolate and Shadowflame effects on the target.'
+FIREBRAND_COPY_TEXT = 'Critical strikes with your melee abilities refresh your Immolate effect on the target.'
+
 TEXTS = {
     273023: {170: CREATION_TEXT},
     273025: {170: MENDING_TEXT},
@@ -62,5 +68,9 @@ TEXTS = {
     276259: {170: PRESERVATION_TEXT, 187: PRESERVATION_BUFF},
     51625: {170: DEADLY_BREW_TEXT},
     51626: {170: DEADLY_BREW_TEXT},
+    281376: {170: FLAMEKEEPER_TEXT},
+    1579788: {170: FLAMEKEEPER_TEXT},
+    281515: {170: FIREBRAND_TEXT},
+    1580177: {170: FIREBRAND_COPY_TEXT},
 }
 TEXTS.update({bomb: {170: frost_bomb_text(explosion, wave, level)} for bomb, explosion, wave, level in FROST_BOMB_RANKS})

@@ -7,14 +7,15 @@
 --     'next Multi-Shot' says. Core rule engine, rule 200 on the first effect. The school Multi-Shots (Blazing, Glacial and the
 --     like) are magic spells, so the core's rule that gives stacks matches them first: they add a stack instead of using them.
 --  3. Coldstrike Marksmanship (277522): only a critical strike of direct Frost damage grants the buff (277500); each Hunter shot that
---     uses its +20% (the buff's own class flags) uses up the buff. Partly fixed: a recast resets charges, so the buff is one charge
---     at a time (the DBC's 6 charges would give 6 shots per crit); building up to 6 charges needs code.
---  4. Coldshot (277525): only Hunter shots (auto shot and ranged-class Hunter spells) grant Frostbreak (277528). Partly fixed:
---     Ray of Frost is an instant channel, so a cast time cut never applies to it and nothing can use the buff up in data.
+--     uses its +20% (the buff's own class flags) uses one charge. Each proc gives one charge; with the build that has patch 55
+--     code batch 05 (binding in file 248) the charges add up to 6, as the tooltip says.
+--  4. Coldshot (277525): only Hunter shots (auto shot and ranged-class Hunter spells) grant Frostbreak (277528). Frostbreak now
+--     shortens the next Ray of Frost's channel and tick time alike (rebuilt in file 247; James, 7 Dec: same ticks, shorter
+--     channel), and that Ray of Frost uses it up.
 --  5. Stormforged Edge (277607): the next Stormstrike (or Wind Strike and the other strike spells that share its flag) uses up the
 --     buff (277608). The weapon hits Stormstrike throws are triggered and cannot use it up first; the cast does, after they land.
---  6. I'm a Fan of Knives (277612): the next Fan of Knives (or another spell with its flag) uses up the buff (277613). Partly fixed:
---     one charge per proc, so the 'max 3 charges' stacking is not done (a recast resets charges; it needs code).
+--  6. I'm a Fan of Knives (277612): the next Fan of Knives (or another spell with its flag) uses a charge of the buff (277613):
+--     one charge per proc; with the build that has patch 55 code batch 05 (file 248) the charges add up to 3, as the tooltip says.
 --  7. Renewing Light (277720): Circle of Healing (its class flag) uses up every stack of the buff (277721) in one cast.
 --  8. Shadow Blades (277847): the extra hit (277848) now has the 0.3 spell power and 0.195 attack power parts its tooltip gives, and
 --     the melee combo point builders the first action row left out (Thrust, Eclipse Strike, the Strike and pierce families,
@@ -62,6 +63,7 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_proc', 277522),
 ('spell_proc', 277500),
 ('spell_proc', 277525),
+('spell_proc', 277528),
 ('spell_proc', 277608),
 ('spell_proc', 277613),
 ('spell_proc', 277721),
@@ -85,7 +87,7 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_bonus_data', 281370),
 ('spell_bonus_data', 282987),
 ('spell_threat', 278227);
-DELETE FROM `spell_proc` WHERE `SpellId` IN (277496, 277497, 277522, 277500, 277525, 277608, 277613, 277721, 277938, 277937, 278226, 278251, 281330, 281369, 281591, 281719, 282081, 282356, 282983, 283192, 283193, 283209, 1583876);
+DELETE FROM `spell_proc` WHERE `SpellId` IN (277496, 277497, 277522, 277500, 277525, 277528, 277608, 277613, 277721, 277938, 277937, 278226, 278251, 281330, 281369, 281591, 281719, 282081, 282356, 282983, 283192, 283193, 283209, 1583876);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`,
     `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`,
     `Cooldown`, `Charges`) VALUES
@@ -94,6 +96,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (277522, 16, 0, 0x0, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
 (277500, 0, 9, 0x71a00, 0x80820001, 0x4093c1, 0x15550, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
 (277525, 0, 9, 0x0, 0x0, 0x0, 0x140, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
+(277528, 0, 3, 0x8, 0x0, 0x0, 0x10000, 0x7, 0x2, 0x0, 0x0, 0, 0, 100, 0, 1),
 (277608, 0, 11, 0x0, 0x10, 0x0, 0x10, 0x7, 0x2, 0x0, 0x0, 0, 0, 100, 0, 1),
 (277613, 0, 8, 0x0, 0x40000, 0x0, 0x15510, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
 (277721, 0, 6, 0x10000000, 0x0, 0x0, 0x15400, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
