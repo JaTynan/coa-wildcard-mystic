@@ -1,4 +1,5 @@
 # F8. Goal D: retention features chosen by evidence
+<!-- checked: 2026-11-22 5d3179d -->
 
 Everything under "First three steps", "Milestone" and "Wrong paths" is a **Proposed practice (not yet adopted by James)**.
 Facts were checked on 2026-11-22. Classify every step with `wildcard-change-control` first.

@@ -1,4 +1,5 @@
 ## 4. Inventory of diagnostic sources
+<!-- checked: 2026-11-24 d6cbd6a -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

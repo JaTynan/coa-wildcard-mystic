@@ -1,4 +1,5 @@
 # repo_lint.py: every check, what it protects, and what it cannot see
+<!-- checked: 2026-11-22 5d3179d -->
 
 Read this when a finding needs explaining, when you want to add a check, or when someone asks "would the lint have
 caught X?".

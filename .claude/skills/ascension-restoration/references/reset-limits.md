@@ -1,4 +1,5 @@
 # SQL files that `000-reset.sql` cannot undo
+<!-- checked: 2026-12-04 eb6ea6b -->
 
 Read this before deleting, reverting or reordering any file named here, and before writing a new file that touches
 a table or row the core ships. This is the one home for the list; other skills point here.

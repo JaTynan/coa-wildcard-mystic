@@ -1,10 +1,11 @@
 ---
 name: ascension-restoration
-description: Digital-archaeology method and runbook for restoring Ascension's Mystic Enchants, talents and racials on the Wildcard realm. Covers the source hierarchy and conflict rule (client tooltip first), the restoration state with dated counts, the decision tree from a broken enchant to a proven recipe (twin link, school pair, teach table, action table, aura link, rebuilt spell, proc rules), sql/enchants conventions (numbering, WCME marker, wcme_owned, 000-reset, safe to run twice), the tracker and notes files, the per-batch checklist and in-game test commands. Load it when a player or James says "this enchant does nothing", "it procs on every hit", "this talent or racial is broken", "the tooltip says X but it does Y"; when asked to fix, audit, research, test or document an enchant, talent or racial; when writing or reviewing a file in sql/enchants; or when updating enchants/tracker.csv. If it is not yet clear the fault is in the enchant data, start with wildcard-debugging-playbook.
+description: Fix, audit, test or record a Mystic Enchant, talent or racial on the Wildcard realm - source rules, the recipe decision tree, sql/enchants conventions, tracker, in-game tests. Use for "this enchant, talent or racial is broken".
 ---
 
 
 # Ascension restoration: Mystic Enchants, talents and racials
+<!-- checked: 2026-12-04 eb6ea6b -->
 
 **Priority first.** James's order of work is (1) lag spikes, (2) pipeline, testing and validation, (3) broken
 enchants **last**. Do enchant work when it is asked for, or when nothing in (1) or (2) is waiting. A complete,

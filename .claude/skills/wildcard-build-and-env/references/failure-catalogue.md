@@ -1,4 +1,5 @@
 # Build failure catalogue and tag history
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Read this when a build has failed, when you are about to start one and want to know what has
 gone wrong before, or when someone asks why a release has so many builds.

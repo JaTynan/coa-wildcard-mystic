@@ -1,4 +1,5 @@
 ## 4. How this ties to L4 in the risk matrix
+<!-- checked: 2026-11-24 12cf7ac -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

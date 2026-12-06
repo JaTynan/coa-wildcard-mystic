@@ -1,4 +1,5 @@
 ## 3. What of this is NOT BUILT YET (verified 2026-11-22)
+<!-- checked: 2026-12-03 a79a567 -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

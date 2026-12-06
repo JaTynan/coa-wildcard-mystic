@@ -1,6 +1,6 @@
 ---
 name: ability-auditor
-description: In-depth audit of abilities, talents, racials or Mystic Enchants on the Wildcard realm, one batch at a time (a class, a card set, a list of spell ids). For each one it checks every effect against the server's data and code and returns a verdict with evidence. Use before any ability, talent or enchant is listed as working or fixed, when a player says one is broken, and to work through a class or tier end to end. Audits only; never writes fixes.
+description: Audits a batch of abilities, talents, racials or Mystic Enchants effect by effect against server data and code; returns a verdict with evidence each. Use before any is listed as working or fixed. Audits only.
 model: sonnet
 tools: Read, Grep, Glob, Bash
 ---

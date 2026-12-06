@@ -1,4 +1,5 @@
 ## 2. The system on one page
+<!-- checked: 2026-12-04 eb6ea6b -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

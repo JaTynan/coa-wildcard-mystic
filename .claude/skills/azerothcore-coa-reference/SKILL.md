@@ -1,10 +1,11 @@
 ---
 name: azerothcore-coa-reference
-description: Domain reference for the game server behind this repository - AzerothCore 3.3.5a, the Conquest of Azeroth (CoA) fork and SQUID's Playerbots, on the Wildcard realm. Explains the spell system (Spell.dbc vs spell_dbc, effects, auras, procs, proc flags, spell_proc columns and AttributesMask 2, spell_linked_spell type 2, SpellAffect and class family flags, spell scripts and spell_script_names), every wcme_ table, the CoA enchant tables, the three databases, the config API sConfigMgr GetOption, the script hooks the repository's patches use, the world update loop, map threads and diff, why per-tick code is costly, Hero class 10 versus CoA classes 12-32, bot guards such as IsBot and IsRealPlayer, GM and console commands, the client MPQ and addon side, and a glossary. Load it when a task mentions any of those terms, when asked "what does this table or column do" or "where does this code run", or before reviewing a patch or enchant SQL. It explains; it holds no fix recipes.
+description: How AzerothCore 3.3.5a, the CoA fork and the bots work inside - spells, procs, spell_proc, wcme_ tables, databases, config, script hooks, update loop, glossary. Use for "what does this table do" or "where does this run". No fix recipes.
 ---
 
 
 # AzerothCore and CoA, as they apply to this server
+<!-- checked: 2026-11-24 12cf7ac -->
 
 This is the background a capable engineer lacks on day one here: how the game server works **in the places this
 repository touches**, with the file that proves each statement. It is a reference, not a procedure. Nothing in it

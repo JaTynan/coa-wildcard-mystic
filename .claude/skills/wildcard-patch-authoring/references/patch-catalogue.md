@@ -1,4 +1,5 @@
 # Patch catalogue (as of 2026-11-22, `origin/main` `d3e030f`, release server-0.261119.114)
+<!-- checked: 2026-11-22 5d3179d -->
 
 Read this when you need to know which script owns a file, which helper style a script uses, or what an existing
 script depends on, before adding to it or anchoring near it. Regenerate the facts with the commands at the end;

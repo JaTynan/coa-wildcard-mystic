@@ -1,4 +1,5 @@
 # Worked examples: the full working
+<!-- checked: 2026-11-24 d6cbd6a -->
 
 One section per recipe in `SKILL.md`. Each gives the observation, the sum, what the mechanism predicted, what
 was done, and the evidence. Hashes are commits on `origin/main` unless a branch is named. Read a commit with

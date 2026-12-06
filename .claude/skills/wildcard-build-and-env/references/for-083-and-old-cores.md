@@ -1,4 +1,5 @@
 # for-083, and building for a core older than main's
+<!-- checked: 2026-11-22 5d3179d -->
 
 Read this when the server is on an older manager release than `main`'s patches were written for, when someone
 proposes a second build branch, or when you need the `for-083` story. Facts as of 2026-11-22. The incident

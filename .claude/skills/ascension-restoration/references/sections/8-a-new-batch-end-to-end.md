@@ -1,4 +1,5 @@
 ## 8. A new batch, end to end
+<!-- checked: 2026-12-04 eb6ea6b -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

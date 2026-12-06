@@ -1,4 +1,5 @@
 # Weak-point traces: what the code does in each failure
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Read this when you need to reason about what patch night, the build or the installer will do in a situation that has
 gone wrong, or before proposing a change to any of them. Every trace is a reading of the scripts at `origin/main` `d3e030f` (the same files as in the PR #232 checkout `fcfee51`)

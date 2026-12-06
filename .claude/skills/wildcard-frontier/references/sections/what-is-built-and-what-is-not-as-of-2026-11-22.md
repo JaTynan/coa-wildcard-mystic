@@ -1,4 +1,5 @@
 ## What is built and what is not (as of 2026-11-22)
+<!-- checked: 2026-11-24 95df351 -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

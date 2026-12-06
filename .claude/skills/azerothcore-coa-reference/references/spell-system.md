@@ -1,4 +1,5 @@
 # The spell system, as this project uses it
+<!-- checked: 2026-11-24 12cf7ac -->
 
 Read this when you have to understand or review anything that touches a spell: an enchant fix in `sql/enchants/`,
 a `spell_wcme_*` script, a proc that fires too often or never, or a modifier that changes the wrong ability.

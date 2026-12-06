@@ -1,4 +1,5 @@
 ## 9. Known weak points (facts from the code, none observed live unless a commit is cited)
+<!-- checked: 2026-12-04 427c234 -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

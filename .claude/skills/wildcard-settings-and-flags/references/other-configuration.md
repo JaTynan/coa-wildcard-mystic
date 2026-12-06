@@ -1,4 +1,5 @@
 # Configuration that is not in server-settings.txt
+<!-- checked: 2026-11-24 95df351 -->
 
 Read this when a value you are looking for is not a line of `server-settings/server-settings.txt`: it says where
 that kind of configuration lives and which skill owns it. As of 2026-11-22.

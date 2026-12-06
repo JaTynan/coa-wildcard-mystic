@@ -1,4 +1,5 @@
 # Smoke test: the gap, and a design proposal
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 **Status: Design proposal (NOT BUILT YET, needs James's OK).** Patch night, the build workflow, the installer and
 rollback are hard stop 5 in docs/agents/context/change-risk.md: nothing in this file may be implemented, merged or
