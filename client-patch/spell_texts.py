@@ -52,8 +52,8 @@ PRESERVATION_BUFF = ('Heals from the priest who gave it are 20% more likely to b
 
 # Deadly Brew 51625 and 51626 (sql/enchants/239-wave2-data-03.sql). James, 6 Dec 2026: Wound Poison keeps setting it
 # off, so the tooltip names it with the other three poisons.
-DEADLY_BREW_TEXT = ('When you apply Instant, Deadly, Wound or Mind-Numbing poison to a target, you have a $h% chance to '
-                    'apply Crippling poison. This can happen at most once every 1 sec.')
+DEADLY_BREW_TEXT = ('Applying Instant, Deadly, Wound or Mind-Numbing Poison has a $h% chance to also apply Crippling '
+                    'Poison, at most once a second.')
 
 TEXTS = {
     273023: {170: CREATION_TEXT},

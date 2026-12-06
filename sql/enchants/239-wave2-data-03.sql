@@ -23,7 +23,7 @@
 --  7. Lava Flows (51480 ranks 1 to 3): the haste buff (965564-6) now comes on Flame Shock or Lava Burst casts only (one row for
 --     every rank; the dispel haste is the core's own script and is left alone).
 --  8. Deadly Brew (51625 ranks 1 and 2): Deadly Poison is added to the poisons that can give Crippling Poison, Wound Poison
---     stays (James, 6 Dec; the addon's tooltip note names it), and the tooltip's 1 sec internal cooldown is added. The
+--     stays (James, 6 Dec; the client patch's tooltip text names it), and the tooltip's 1 sec internal cooldown is added. The
 --     CoA copy (1151625) has its own tooltip (Instant, Wound, Mind-Numbing) and its own core row, so it is left alone.
 --  9. Twilight Eruption (998840): Mind Blast or Haunt damage now cuts Lava Burst's cooldown (998844) and Lava Burst damage
 --     extends Vampiric Touch and Unstable Affliction (998843, additive, rebuilt in file 240). Until the build with patch 55
