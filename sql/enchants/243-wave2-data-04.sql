@@ -27,15 +27,18 @@
 --     helpers name Last Stand 12975 only (a spell effect holds one id), so the CoA Last Stand copies get the buff and the
 --     bonus Victory Rush damage but their cooldown cut is not done.
 -- 12. Goldrinn's Fury (275739): Cat abilities (the class flags its own effect names) now apply Arugal's Gift (275740), and the
---     DoT gets the tooltip's attack power and spell power shares (8% each per tick). Rake and Rip ticks are not done: a proc
---     row cannot limit periodic events to two spells.
--- 13. Arugal's Tainted Arcanum's debuff (275797): every periodic tick on the target now uses one of its 10 charges.
+--     DoT gets the tooltip's attack power and spell power shares (8% each per tick). Rake and Rip ticks apply it too: the
+--     row's class flags also filter periodic ticks (they also catch the CoA cat bleeds that share those flags).
+-- 13. Arugal's Tainted Arcanum's debuff (275797): each Curse of Agony or Unstable Affliction tick on the target (the debuff's
+--     own class flags) uses one of its 10 charges; other damage over time no longer burns them.
 -- 14. Teachings of Arugal (275798): not done. The core's rule on its only effect matches every Shadow cast first, so a cast-time
 --     condition cannot be added by data, and Arugal's Fury (275804) needs a second effect on the talent.
 -- 15. Raging Onslaught (275920): no change. Its proc row is in file 176 and the build with its script is installed.
 -- 16. Gurubashi Tactics (275921): now needs an ability that costs rage (the proc row's rage-cost check), has the 4 sec internal
 --     cooldown, and leaves out Raging Blow (its class flag is the only one left out of the row's warrior flag mask). Warrior
---     abilities only: a Rage ability with no class flags at all, or of another class (Maul), does not count.
+--     abilities only: a Rage ability with no class flags at all, or of another class (Maul), does not count. Partly fixed:
+--     each proc recasts Rage!, and a recast resets its charges, so stored charges can still be lost. Adding one charge
+--     at a time needs code (a script like the core's Raging Onslaught one).
 -- 17. Harvest Essence (275962): not done. The core's rule matches every Shadow cast first (no cast-time condition possible), and
 --     using up stacks with Drain Life while casting the Drain Soul and Drained helpers needs code or a rebuilt talent.
 -- 18. Bitter Cold (276007): its sunder armour proc (276010 effect 2) now has a proc row (the spell's own 20%, Frost damage).
@@ -86,13 +89,13 @@ DELETE FROM `spell_proc` WHERE `SpellId` IN (274423, 274425, 274426, 274427, 274
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`,
     `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`,
     `Cooldown`, `Charges`) VALUES
-(274423, 0, 0, 0, 0, 0, 0x40000, 0x1, 0x0, 0x0, 0x0, 0, 0, 100, 0, 0),
+(274423, 0, 0, 0, 0, 0, 0x40000, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
 (274425, 0, 8, 0x2000000, 0, 0, 0x10, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
 (274426, 0, 0, 0, 0, 0, 0x55550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0),
 (274427, 0, 4, 0x2200004, 0, 0, 0x10, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
 (274468, 0, 11, 0, 0x10, 0x4, 0x10, 0x7, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
 (274588, 0, 0, 0, 0, 0, 0x55550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0),
-(274640, 0, 0, 0, 0, 0, 0x40000, 0x1, 0x0, 0x0, 0x0, 0, 0, 100, 0, 0),
+(274640, 0, 0, 0, 0, 0, 0x40000, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
 (274644, 0, 3, 0x400000, 0, 0, 0x10000, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
 (274643, 0, 5, 0, 0x800000, 0, 0x10000, 0x7, 0x2, 0x0, 0x0, 0, 0, 100, 0, 1),
 (274737, 0, 5, 0x4, 0x800000, 0, 0x10000, 0x7, 0x2, 0x0, 0x0, 0, 0, 100, 0, 1),
@@ -100,8 +103,8 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (274987, 0, 0, 0, 0, 0, 0x55550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0),
 (274990, 0, 7, 0, 0, 0x80000, 0x10000, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
 (275092, 0, 0, 0, 0, 0, 0x10110, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
-(275739, 0, 7, 0x839000, 0x480, 0x240420, 0x10, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
-(275797, 0, 0, 0, 0, 0, 0x80000, 0x1, 0x0, 0x0, 0x2, 0, 0, 100, 0, 0),
+(275739, 0, 7, 0x839000, 0x480, 0x240420, 0x40010, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
+(275797, 0, 5, 0x400, 0x100, 0, 0x80000, 0x1, 0x0, 0x0, 0x2, 0, 0, 100, 0, 0),
 (275921, 0, 4, 0xFFFFFFFF, 0xFFFFFFFF, 0xFDFFFFFF, 0x10, 0x1, 0x2, 0x0, 0x4, 0, 0, 100, 4000, 0),
 (276010, 16, 0, 0, 0, 0, 0x10110, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
 (276364, 0, 0, 0, 0, 0, 0x4400, 0x0, 0x1, 0x0, 0x0, 0, 0, 100, 0, 0),
