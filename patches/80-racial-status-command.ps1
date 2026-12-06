@@ -164,7 +164,10 @@ private:
                     Say(handler, "Grave Defiance: can start again in " + Time(wait) + ".");
                 else
                     Say(handler, "Grave Defiance: ready (below 35% health).");
-                if (uint32 const charges = Stacks(player, 9990061); charges >= 10)
+                if (uint32 const charges = Stacks(player, 9990061); player->HasAura(9990029))
+                    Say(handler, "Risen as a ghoul: a killing blow brings you back at " +
+                        std::to_string(std::clamp<uint32>(charges, 10, 100)) + "% health.");
+                else if (charges >= 10)
                     Say(handler, "Rising as a ghoul: ready, back at " + std::to_string(charges) +
                         "% health after a killing blow (Grave Feast " + std::to_string(charges) + " of 100).");
                 else
