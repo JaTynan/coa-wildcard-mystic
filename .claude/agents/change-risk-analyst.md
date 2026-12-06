@@ -1,6 +1,6 @@
 ---
 name: change-risk-analyst
-description: Classifies a proposed change to the Wildcard server (a PR, or a fix planned for a player issue) as LOW, MEDIUM or HIGH risk with the likelihood x impact matrix, and names the path it must take (automatic, James merges, or Fable review). Use before any change is merged or deployed. Scores only; never fixes, merges or deploys.
+description: Classifies a proposed change as LOW, MEDIUM or HIGH risk and names its path (automatic, James merges, Fable review). Use before a change is merged or deployed. Scores only.
 model: opus
 tools: Read, Grep, Glob, Bash
 ---

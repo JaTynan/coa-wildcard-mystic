@@ -1,6 +1,6 @@
 ---
 name: patch-reviewer
-description: Independent review of a pull request that changes the server's C++ patches (anything under patches/). For ability, talent, enchant, pet and item PRs it also returns the risk block and a ballpark balance view in the same report. Use once per PR before James merges it. Give it only the PR number. Not for settings, scripts, addons or documentation, which do not need this model.
+description: Independent review of one PR that changes patches/. For ability, talent, enchant, pet and item PRs it also returns the risk block and a ballpark balance view. Use once per PR; give it only the PR number.
 model: opus
 tools: Read, Grep, Glob, Bash
 ---

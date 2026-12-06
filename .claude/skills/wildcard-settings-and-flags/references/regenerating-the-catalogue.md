@@ -1,4 +1,5 @@
 # Regenerating the settings catalogue (skill maintenance only)
+<!-- checked: 2026-11-22 5d3179d -->
 
 Read this when `references/settings-catalogue.md` has to be rebuilt: after a batch of settings or patch changes,
 in a skill-maintenance pull request of its own (editing `.claude/skills/` is hard stop 6: HIGH, James merges).

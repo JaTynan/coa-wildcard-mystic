@@ -1,4 +1,5 @@
 # Talents, racials and the open issues
+<!-- checked: 2026-11-25 f6e7650 -->
 
 Read this when the broken thing is a talent or a racial rather than a Mystic Enchant, or when you pick up one of
 issues #148-#151 (fixed 23-24 Nov). Checked on 2026-11-22, updated 2026-11-24, against the checkout `fcfee51` (PR #232's head on `62a26e4`; `origin/main`

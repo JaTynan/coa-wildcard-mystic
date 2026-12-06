@@ -1,4 +1,5 @@
 # A local Windows build, derived from the workflow
+<!-- checked: 2026-11-22 5d3179d -->
 
 Read this when James asks to start roadmap item 1 (building on the Windows VM), or when you
 need to know exactly what toolchain the GitHub build uses.

@@ -1,4 +1,5 @@
 # F11. Sustainability: upstream, a dead game's data, and surviving core updates
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Everything under "First three steps", "Milestone" and "Wrong paths" is a **Proposed practice (not yet adopted by James)**.
 Facts were checked on 2026-11-22. Classify every step with `wildcard-change-control` first.

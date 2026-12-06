@@ -1,4 +1,5 @@
 ## 8. Checklists
+<!-- checked: 2026-11-24 d0ae2bd -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

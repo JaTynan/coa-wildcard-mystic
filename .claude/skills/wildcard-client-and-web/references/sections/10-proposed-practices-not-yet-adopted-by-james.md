@@ -1,4 +1,5 @@
 ## 10. Proposed practices (not yet adopted by James)
+<!-- checked: 2026-12-04 427c234 -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

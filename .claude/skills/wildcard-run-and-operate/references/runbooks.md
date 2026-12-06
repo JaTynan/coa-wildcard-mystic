@@ -1,4 +1,5 @@
 # Recovery and rollback runbooks
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Read from the repository on 2026-11-22 (checkout `fcfee51`, PR #232's head; `patch-night/` and `vm/` are identical
 on `origin/main` `d3e030f`). Hard-stop numbers are from `docs/agents/context/change-risk.md`, which is DOCTRINE (PR #232, merged 22 Nov 2026). None of these procedures was executed on the VM that

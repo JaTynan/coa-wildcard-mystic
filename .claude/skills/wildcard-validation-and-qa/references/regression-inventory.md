@@ -1,4 +1,5 @@
 # Regression inventory: turning each past incident into a check
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Read this when you are choosing what check to build next, or when a new incident happens and you want to add it
 the same way.

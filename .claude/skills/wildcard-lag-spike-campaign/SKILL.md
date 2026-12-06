@@ -1,10 +1,11 @@
 ---
 name: wildcard-lag-spike-campaign
-description: Decision-gated campaign for the Wildcard world server's lag spikes, the owner's first priority (long game-loop ticks of 0.3 to 5 seconds; root cause unknown as of 22 Nov 2026). Holds what the first day of instrument data showed (a 20-second beat in the world server's CPU only while a player is online; a separate bot-login ramp), the ranked hypotheses with one experiment and written prediction each, branches ruled out, wrong paths already tried, the proposed exit metric (its single home), the bot ladder, and spike_gates.py, which runs each gate on Timing.log and the Windows counter CSV. Load it FIRST when someone says "the server is lagging", "rubber-banding", "it stutters" or "it froze for a few seconds"; when asked "why does it lag", "can bots go back up" or "what next for performance"; and before changing any bot, map-thread, auction-bot, database or logging setting for performance reasons. It uses the log parsers in wildcard-diagnostics-and-tooling. Not for a crash or a server that will not start.
+description: Load first for "the server is lagging", stutter, rubber-banding or freezes - evidence so far, ranked hypotheses with experiments, ruled-out branches, exit metric, spike_gates.py. Also before any performance setting change.
 ---
 
 
 # Lag spike campaign
+<!-- checked: 2026-11-24 12cf7ac -->
 
 **State of knowledge, as of 2026-11-22.** The root cause is **UNKNOWN**. The diagnostics merged on 21 Nov
 (#225, commit 9ba9f45) have produced **one day** of data (22 Nov, 08:56-16:32, **one** real player from 14:36).

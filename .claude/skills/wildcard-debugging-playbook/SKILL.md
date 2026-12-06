@@ -1,10 +1,11 @@
 ---
 name: wildcard-debugging-playbook
-description: Triage and symptom lookup for the Wildcard private WoW server (CoA AzerothCore fork). Load it first whenever something is broken or behaving oddly and the layer at fault is not yet known - a failed GitHub build (anchor "Core changed", "SQUID changed", compile or CreateProcess errors), the world server not starting or crashing ("Duplicate blank sub-command"), patch night failing or falling back to the official server, a setting that does not take effect, SQL or database errors (MySQL 1046, slow character list), a Mystic Enchant that never fires, fires on every hit or applies twice, addon or tooltip faults, client crashes, bots frozen or spamming whispers, launcher or download site errors, sign-up or website pages blank. Gives a first-five-minutes triage with the file to read per layer, a 90-row symptom, cause, check and fix table citing commits and PRs, experiments that split competing explanations, and traps that cost real time. Not for lag or tick-time problems.
+description: Load first when something is broken and the layer at fault is unknown - build, server start, patch night, settings, SQL, enchants, addons, bots, launcher, site. First-five-minutes triage and a symptom table. Not for lag.
 ---
 
 
 # Wildcard debugging playbook
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Use this when something is wrong and you do not know why yet. It tells you **which layer is broken, how to prove
 it, and what was done the last time it happened**. Every row comes from this repository's own history: commit

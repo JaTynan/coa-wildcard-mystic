@@ -1,6 +1,6 @@
 ---
 name: upgrade-reviewer
-description: Reviews what changed between two releases of the server's upstream code (the CoA core, SQUID's bots, the CoA bot module, mod-dungeon-clear) and writes a report of every change by area, every new setting with its default, everything that newly runs on the world thread, and a ranked list of risks. Use BEFORE any new release is built or installed, and as the first step of any incident that began after an upgrade. Read only; never builds, installs or merges.
+description: Reviews what changed between two upstream releases - changes by area, new settings, what newly runs on the world thread, ranked risks. Use before a release is built or installed. Read only.
 model: opus
 tools: Read, Grep, Glob, Bash, Write
 ---

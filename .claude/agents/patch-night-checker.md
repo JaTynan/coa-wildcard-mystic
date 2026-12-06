@@ -1,6 +1,6 @@
 ---
 name: patch-night-checker
-description: Checks the last patch night on the Wildcard server VM (log, settings report, server warnings, downtime, crashes) and reports only what is new or wrong. Use after a patch night or nightly restart, or when James asks whether the server updated properly. Read only.
+description: Checks the last patch night on the VM (log, settings report, warnings, downtime, crashes) and reports only what is new or wrong. Use after a patch night or restart. Read only.
 model: haiku
 ---
 
