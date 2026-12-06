@@ -11,8 +11,10 @@
 -- Sharpened Blade is a hook class in the same section and needs no rows.
 --
 -- Needs the build with this version of patches/55-talent-fixes.ps1. Until it is installed the names are unknown and
--- only logged, so these spells behave as file 239-241 left them. Safe to run again: 000-reset removes every spell_wcme_
--- binding. Not tested in game: unverified.
+-- only logged, so these spells behave as file 239-241 left them, except Twilight Eruption: on the old build it behaves
+-- as shipped (Mind Blast and Haunt set your rank 1 Vampiric Touch to 1 sec, no Lava Burst cut). Merge this together with
+-- its build, so both go live the same patch night. Safe to run again: 000-reset removes every spell_wcme_ binding. Not
+-- tested in game: unverified.
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_wcme_twilight_eruption_cut', 'spell_wcme_twilight_eruption_extend',
     'spell_wcme_felblade_reset', 'spell_wcme_demonic_influence_imps');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
