@@ -6170,8 +6170,9 @@ Set-Content $file $text -NoNewline
 #   every Felblade copy you have (James, 6 Dec: the CoA copy's own 4 sec design may be overridden).
 # - Sharpened Blade (272359; the enchant's 1570440, CoA Deadly Bite's 983798): the next Savage Blade deals the buff's
 #   percentages more per stack, one against monsters and one against players or their pets (modifier kinds the core
-#   ignores), and uses it up. The enchant's buff uses the General talent's numbers, which its tooltip names (its own data
-#   says 40%); CoA Deadly Bite's keeps its own 40%, which its tooltip names. Holding two, the larger one counts.
+#   ignores), and uses it up. The enchant's buff uses the General talent's monster number, which its tooltip names (its
+#   own data says 40%), and its own player number; CoA Deadly Bite's keeps its own 40%, which its tooltip names. Holding
+#   two, the larger one counts.
 # - Demonic Influence (272728): each time it gives the pet its buff (only in Metamorphosis, the rule in 239), your Wild
 #   Imps get the same buff.
 Write-Host "Patch: fix wave 2 code batch 03 (Twilight Eruption, Felblade, Sharpened Blade, Demonic Influence)"
@@ -6298,7 +6299,7 @@ class spell_wcme_demonic_influence_imps : public AuraScript
 // Sharpened Blade (272359; 983798 and 1570440 are the same buff for CoA's Deadly Bite and the enchant): the next Savage
 // Blade deals the buff's percentage modifier of kind 38 more against a monster, or of kind 36 against a player or a
 // player's pet (the core ignores both kinds), per stack, and uses the buff up. The enchant's buff takes the General
-// buff's numbers, as its tooltip does; with two buffs up the larger amount counts. Players only, Hunter spells
+// buff's monster number, as its tooltip does, and keeps its own player number; with two buffs up the larger counts. Players only, Hunter spells
 // with Savage Blade's family flag only; the aura lookups and the name come after those.
 class wcme_wave2_c03_hooks : public UnitScript
 {
@@ -6319,7 +6320,7 @@ public:
             Aura* aura = attacker->GetAura(buff);
             if (!aura || !WcmeW2c03::Named(spellInfo, "Savage Blade"))
                 continue;
-            SpellInfo const* numbers = buff == WcmeW2c03::EnchantSharpenedBlade ?
+            SpellInfo const* numbers = buff == WcmeW2c03::EnchantSharpenedBlade && kind == WcmeW2c03::SpellModDamageVsMonsters ?
                 sSpellMgr->GetSpellInfo(WcmeW2c03::GeneralSharpenedBlade) : aura->GetSpellInfo();
             if (numbers)
                 for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
