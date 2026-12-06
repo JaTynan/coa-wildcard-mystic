@@ -188,15 +188,26 @@ if (-not $text.Contains($include)) { throw 'Core changed: LootHandler.cpp no lon
 if (([regex]::Matches($text, [regex]::Escape($old))).Count -ne 1) { throw 'Core changed: the opened-container clean-up in DoLootRelease was not found' }
 # A Case of Fortune is a loot container: the core only removes it once every scroll has been taken from the
 # window, and otherwise keeps the case with the rest of its loot saved, so used cases piled up in the stack.
-# Now, when the loot window of a case closes, one case is always removed; any scroll not taken is mailed.
+# Now, when the loot window of a case closes, one case is always removed; any scroll not taken goes to the bags, or
+# to the mailbox when it does not fit. A case holds 20 scrolls but the client's loot window shows only 18, so the last
+# two were always left behind and, before the bags were tried, always mailed (James, 6 December).
 $new = @'
         else if ((pItem->GetEntry() == 1278048 || pItem->GetEntry() == 1278049 || pItem->GetEntry() == 98453 ||
             pItem->GetEntry() == 98454 || pItem->GetEntry() == 98465 || pItem->GetEntry() == 98466) &&
             proto->HasFlag(ITEM_FLAG_HAS_LOOT) && sConfigMgr->GetOption<bool>("Wildcard.CasesOfFortuneConsumed", false))
         {
             for (LootItem const& left : pItem->loot.items)
-                if (!left.is_looted && left.itemid && left.count)
+            {
+                if (left.is_looted || !left.itemid || !left.count)
+                    continue;
+                ItemPosCountVec dest;
+                Item* stored = player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, left.itemid, left.count) == EQUIP_ERR_OK ?
+                    player->StoreNewItem(dest, left.itemid, true) : nullptr;
+                if (stored)
+                    player->SendNewItem(stored, left.count, true, false);
+                else
                     player->SendItemRetrievalMail(left.itemid, left.count);
+            }
             sLootItemStorage->RemoveStoredLoot(pItem->GetGUID());
             pItem->m_lootGenerated = false;
             pItem->loot.clear();
