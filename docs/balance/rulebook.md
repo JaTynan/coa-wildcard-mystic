@@ -16,4 +16,5 @@ issue, which did not record their dates. Decisions that are not about balance: `
 | by 6 Dec 2026 | Beacon copies 25%. Medicinal Sting is single-target. Savage Blade throws the melee weapon. Power Word: Shield keeps 0.8068. | Those abilities |
 | by 6 Dec 2026 | Hero path bonus is 5% (placeholder). | Hero paths |
 | by 6 Dec 2026 | Virulent Harvest stays at 0.5% a stack; Feeding Frenzy keeps both halves. | Death knight disease builds |
+| 6 Dec 2026 | When James keeps a behaviour a tooltip leaves out, the tooltip is corrected (client patch `spell_texts.py`, our own words). Mystic Enchant copies follow their tooltip's numbers over their own data. | Every fix |
 | 5 Dec 2026 | For weak builds, uplift existing abilities, talents and enchants or add a few targeted enablers, not generic damage boosts. | Every balance proposal |
