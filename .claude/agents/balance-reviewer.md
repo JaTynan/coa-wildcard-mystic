@@ -1,6 +1,6 @@
 ---
 name: balance-reviewer
-description: Independent balance review of abilities, talents and Mystic Enchants on the Wildcard realm at three levels - one ability on its own, its effect inside a build, and its effect on the whole server. Compares what the tooltip says, what the code and database actually do, similar existing abilities and the Wrath of the Lich King baseline. Use before any change to an ability's or talent's numbers is merged, when reviewing a popular build's power level, and for the full ability and talent review. Advises only; never changes numbers.
+description: Independent balance review of an ability, talent or enchant - on its own, inside a build, across the server. Use before a number change is merged or to review a build's power. Advises only.
 model: opus
 tools: Read, Grep, Glob, Bash, Write
 ---

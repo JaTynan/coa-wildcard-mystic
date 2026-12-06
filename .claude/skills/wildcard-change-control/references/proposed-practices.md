@@ -1,4 +1,5 @@
 # Proposed practices (not yet adopted by James)
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Read this when James asks for process suggestions, when you are about to suggest a new rule, or when one of the
 incidents below repeats.

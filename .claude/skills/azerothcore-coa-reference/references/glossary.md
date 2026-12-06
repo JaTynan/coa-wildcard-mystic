@@ -1,4 +1,5 @@
 # Glossary: every term a newcomer meets on this project
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Plain-English definitions, each tied to where the term shows up in this repository or in the pinned sources.
 `core:` means a path in the pinned CoA core (`Corfirean/azerothcore-wotlk-coa`), `squid:` a path in the pinned

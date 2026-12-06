@@ -1,4 +1,5 @@
 # Symptom lookup table (every row is a real failure or a message the repo's own scripts print)
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 How to read a row:
 

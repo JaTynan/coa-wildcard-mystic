@@ -1,4 +1,5 @@
 ## Traps that cost real time
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

@@ -49,6 +49,8 @@ according to the ledger.
 - `docs/agents/context/` one-page context packs. An agent reads its pack first instead of exploring the repository.
 - `docs/agents/case-file-template.md` the form every Fable case uses; filled-in cases go in `docs/agents/cases/`.
 - `docs/agents/fable-ledger.md` the ledger.
+- `docs/agents/brief-template.md` the form every agent brief uses: inputs, what not to load, a one-line verdict.
+- `docs/agents/decisions.md` what James has decided (balance rulings: `docs/balance/rulebook.md`). One home each.
 
 Never in a case file, a context pack or the ledger: secrets, Ascension client data, or verbatim client tooltip text
 (describe what a tooltip says in your own words). This repository is public.

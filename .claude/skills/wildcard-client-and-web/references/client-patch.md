@@ -1,4 +1,5 @@
 # The client patch (`patch-ZZW.MPQ`) and its builders
+<!-- checked: 2026-11-22 5d3179d -->
 
 Read from `client-patch/*.py`, `docs/enchant-restoration.md` ("Client patch") and `docs/race-kits.md` on 2026-11-22.
 The builders were not run here: they need files from the game client, which are never in this repository. What was

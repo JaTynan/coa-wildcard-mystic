@@ -1,4 +1,5 @@
 # Idea lifecycles, where ideas came from, and patterns to avoid
+<!-- checked: 2026-11-22 5d3179d -->
 
 Evidence for sections B5, B6 and B7 of the method; their full text is at the end of this file (moved from
 `SKILL.md`). Hashes are on `origin/main` unless a branch is named. As of

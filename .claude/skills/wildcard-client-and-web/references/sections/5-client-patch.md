@@ -1,4 +1,5 @@
 ## 5. Client patch
+<!-- checked: 2026-12-04 427c234 -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

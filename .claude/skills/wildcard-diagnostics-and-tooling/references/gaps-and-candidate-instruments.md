@@ -1,4 +1,5 @@
 # What cannot be measured today, and candidate instruments
+<!-- checked: 2026-11-22 5d3179d -->
 
 Read this when the existing logs cannot answer your question (which map, which bot, which query burst, which
 thread) and you are about to propose a new measurement.

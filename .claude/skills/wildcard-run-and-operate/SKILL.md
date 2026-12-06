@@ -1,10 +1,11 @@
 ---
 name: wildcard-run-and-operate
-description: How the Wildcard server on the Windows VM is run day to day. Covers the daily patch night (patch-night/PatchNight.ps1 function by function, with the log lines to search for; one scheduled task at 3:30 am since 23 Nov 2026) and the by-hand run, Start-Server.cmd, the installer and Restore-Official.cmd, the VM file map, the go-live table (when a merged setting, SQL file, addon, script or C++ patch reaches players), rollback runbooks (build, settings, SQL, official server, VM snapshot), Rebuild-WildcardBots.cmd, the RA console bridge, and what a healthy run looks like. Load it when asked "did the server update last night", "why did it not restart", "when will my merged change be live", "how do I start, stop, restart, install or roll back the server", "what do I do after a manager Update click or a Windows reboot", "where is that file or log on the VM", or before touching anything under C:\Games\CoA Server. Who may roll back is decided in wildcard-change-control; this skill holds the procedure.
+description: Run the server on the Windows VM - patch night, start, install, restore, rollback runbooks, VM file map, when a merged change goes live. Use for "did it update last night", "when is my change live", "where is that file".
 ---
 
 
 # Wildcard: run and operate
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Everything here was read from this repository on 2026-11-22: the checkout `fcfee51` (PR #232's head, which sits on
 `62a26e4`, the #230 merge) and `origin/main` at `d3e030f` (#231); `patch-night/`, `vm/` and `server-settings/` are

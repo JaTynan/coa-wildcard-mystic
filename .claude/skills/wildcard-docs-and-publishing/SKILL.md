@@ -1,10 +1,11 @@
 ---
 name: wildcard-docs-and-publishing
-description: Writing and publishing rules for the public Wildcard server repository (JaTynan/coa-wildcard-mystic). Covers the docs of record (README, CHANGES.md, docs/, enchants/ trackers and notes, docs/agents/), which change must update which doc, house style for commit messages, PR titles and plain-English docs, how a PR title becomes the website's "What's new" line and the "Changelog:" override, templates (CHANGES row, commit, PR description with risk block, enchant note, incident review, upstream bug report), public-repo rules (no secrets, no client data, no verbatim tooltip text, third-party addons as pinned downloads, licences and credits), and the pre-push check public_repo_check.py. Load it at the moment of writing a commit message, PR title or description, a doc, CHANGES.md row, release note, website text or a bug report to CoA or SQUID; when asked "which doc do I update" or "can this go in a public repo"; and before editing a skill or agent instruction. Not needed to make the change itself.
+description: Writing rules for the public repo - which doc a change updates, commit, PR title and changelog style, templates, no secrets or client data. Use when writing a commit, PR text, doc or CHANGES.md row, or editing a skill or agent file.
 ---
 
 
 # Wildcard: docs and publishing
+<!-- checked: 2026-11-24 95df351 -->
 
 Use this skill whenever you are about to **write something a person will read** (a doc, a commit message, a pull
 request, a website line, a bug report to another project) or **publish something** (push to this repository).

@@ -1,4 +1,5 @@
 # Docs of record: every doc and data file
+<!-- checked: 2026-11-24 95df351 -->
 
 Checked against the repository at `fcfee51` on 2026-11-22. "Readers" says who or what depends on the file, which tells
 you how careful an edit must be: a file a script reads can break that script.

@@ -1,4 +1,5 @@
 ## 2. Classify the change (DOCTRINE: PR #232, merged 22 Nov 2026)
+<!-- checked: 2026-12-06 f3307f1 -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

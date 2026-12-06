@@ -1,4 +1,5 @@
 # Lag: the evidence timeline (7 to 22 Nov 2026)
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Everything the repository records about world-server speed, in date order, with the source of each number.
 All times are Sydney. "Tick" = one pass of the world server's game loop; the manager's "World speed" panel and

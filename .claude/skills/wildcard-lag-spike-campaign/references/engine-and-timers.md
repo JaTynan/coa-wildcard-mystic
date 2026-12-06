@@ -1,4 +1,5 @@
 # The engine facts the campaign rests on
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Read from the pinned sources on 2026-11-22 (never built or run): core `Corfirean/azerothcore-wotlk-coa` at
 `c3f2fd4b`, SQUID bots `Zyth45/mod-playerbots` v3.0 at `4ef5ed9e`, `Zyth45/mod-dungeon-clear` at `6efb59ea`,

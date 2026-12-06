@@ -1,10 +1,11 @@
 ---
 name: wildcard-settings-and-flags
-description: Every configuration axis of the Wildcard server. Covers server-settings/server-settings.txt (line format, which config file each line targets, the realm guard), the settings kit (Apply-ServerSettings.ps1, Apply-Settings.cmd, Save-Current.cmd, Save-From-CoA-Realm.cmd), when settings are applied (every start), settings-report.txt and its Missing property and Bad value warnings, and a generated catalogue of every option the patches add (CoA.MysticEnchants.*, Wildcard.*, Racials.*, WeekendBonus.*, AiPlayerbot.Wildcard*, OllamaChat.*Pct) with code default, live value, patch and first build, plus upstream options set on purpose (bot counts, bot chat, rates) and the performance settings with their history. Load it for "add a setting", "change the XP rate", "turn that feature off", "what does this setting do", "why did the value reset itself", when settings-report lists unknown names, or when a settings PR needs a risk class. For a performance experiment load wildcard-lag-spike-campaign first.
+description: Every setting - server-settings.txt format, the settings kit, settings-report.txt warnings, and a catalogue of each option the patches add. Use for "add or change a setting", "what does this setting do", "why did it reset".
 ---
 
 
 # Wildcard settings and flags
+<!-- checked: 2026-11-24 d0ae2bd -->
 
 Checked on 2026-11-22 at `fcfee51` (PR #232: `62a26e4`, the #230 merge, plus two commits adding `.claude/agents/`
 and `docs/agents/`) and at `origin/main` `d3e030f` (#231, which adds only `signup/WildcardConsole.py` and three

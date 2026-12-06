@@ -1,10 +1,11 @@
 ---
 name: wildcard-diagnostics-and-tooling
-description: How to MEASURE the Wildcard server instead of eyeballing it. Inventory of every diagnostic file on the VM (Timing.log, Logs/perf Windows counter CSVs, mysql-slow.log, console-history.txt, patch-night.log, settings-report.txt, Server.log, Errors.log, console logs, squidbot run logs), exact line formats, what each number means, and how the manager's World speed panel relates to Timing.log. Ships tested Python parsers (timing_summary, perf_csv_summary, slow_query_summary, patch_night_summary, errors_log_groups) and a reference run on the logs of 22 Nov 2026. Load when asked "how laggy is it, in numbers", "compare before and after", "what does this log line mean", "summarise last night's patch-night log", "which queries are slow", to record numbers in docs/performance.md, or to propose a new instrument. This skill reads and measures only. For WHY the server lags or what to try next, load wildcard-lag-spike-campaign first; for a fault that is not slowness, wildcard-debugging-playbook.
+description: Measure the server - every log and counter file on the VM, line formats, and tested parsers (Timing.log, perf CSVs, slow queries, patch-night log, Errors.log). Use for "how laggy, in numbers" or "what does this log line mean".
 ---
 
 
 # Wildcard diagnostics and tooling
+<!-- checked: 2026-11-24 d6cbd6a -->
 
 Use this skill to turn "it feels laggy" into numbers, and to compare two numbers honestly.
 

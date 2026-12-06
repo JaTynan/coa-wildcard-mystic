@@ -1,10 +1,11 @@
 ---
 name: wildcard-validation-and-qa
-description: Evidence, testing and validation for the Wildcard (CoA / AzerothCore 3.3.5a) server repository coa-wildcard-mystic. Load this when a task needs to decide whether a change is proven enough to merge or go live; when scoring L4 "proof before going live" in the risk matrix; when asked "has this been tested?" or "what is verified?"; to run the pre-merge check set before a pull request (all nine check scripts and which is the authority for what); when testing a setting, an SQL file, a C++ patch, an addon, the client patch, the launcher or the sign-up service; when recording an in-game test result in the tracker; when designing the smoke test, the 4:37 am check or automatic rollback (NOT BUILT YET, design proposal inside); or when turning a past incident into a regression check. Covers the evidence ladder, proposed acceptance thresholds, the tested inventory, per-layer test steps and how to add a check.
+description: What counts as proven - evidence ladder, pre-merge check scripts, per-layer test steps, tested inventory, how to add a check. Use for "has this been tested", before a PR, or when recording an in-game test result.
 ---
 
 
 # Wildcard validation and QA
+<!-- checked: 2026-11-24 12cf7ac -->
 
 This skill answers one question: **what proof do we have, and what proof do we need, before a change goes live?**
 

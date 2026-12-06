@@ -1,4 +1,5 @@
 # Components in detail
+<!-- checked: 2026-11-24 95df351 -->
 
 Everything here was read from the code on 2026-11-22 (`origin/main` at `d3e030f`, #231). Nothing was re-checked on the VM
 that day: paths on the VM come from the scripts' defaults.
