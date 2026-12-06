@@ -44,7 +44,14 @@ NOT_CHECKED = (
 
 TICK = re.compile(r'`([^`\s]+)`')
 LINK = re.compile(r'\[[^\]]*\]\(([^)\s]+)\)')
-PLACEHOLDER = re.compile(r'[<>{}*$|]|\.\.\.|NNN|NN-|__pycache__|\bNAME\b|\bSKILL\b|\bSCRIPT\b|\bPATH\b|X\b|YYYY')
+PLACEHOLDER = re.compile(r'[<>{}*$|]|\.\.\.|NNN|NN-|YYYY|__pycache__')
+PLACEHOLDER_SEGMENT = re.compile(r'(NAME|SKILL|SCRIPT|PATH-TO-SCRIPT|X)(\.[a-z0-9]+)?')
+
+
+def has_placeholder(token):
+    if PLACEHOLDER.search(token):
+        return True
+    return any(PLACEHOLDER_SEGMENT.fullmatch(part) and part != 'SKILL.md' for part in token.split('/'))
 
 
 def candidates(text):
@@ -68,7 +75,7 @@ def clean(token):
 
 
 def looks_like_repo_path(token, is_link):
-    if not token or PLACEHOLDER.search(token) or '://' in token or '\\' in token or token.startswith(('/', '~', '-')):
+    if not token or has_placeholder(token) or '://' in token or '\\' in token or token.startswith(('/', '~', '-')):
         return False
     if is_link:
         return not token.startswith('mailto:')

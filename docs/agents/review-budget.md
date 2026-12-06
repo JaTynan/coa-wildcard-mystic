@@ -63,7 +63,8 @@ when needed. Front pages went from about 97,000 words in total to about 16,000, 
 - The same pull request runs `path_check.py` (every path named exists), `skills_index.py --check` (the skills table
   is generated from the descriptions) and `stale_check.py --unstamped` (every skill page has its `checked:` line).
 - Before trusting an old page, run `stale_check.py --skill <name>`: it lists the files that changed since the page
-  was last read against the repository. Move a stamp only after that re-read.
+  was last read against the repository. Move a stamp only after that re-read. The first stamps (6 Dec) are each
+  page's last edit, not a re-read.
 - One home per fact: James's decisions live in `decisions.md` and `docs/balance/rulebook.md`; link, never copy.
 - A budget is raised only with a reason in `budget_check.py`'s exception list and James's OK in the pull request.
 

@@ -15,7 +15,8 @@ the last commit to every repository path the page names.
 
 Rules: re-read a page against the files listed before trusting a claim on it; when you have, correct it and set its
 stamp to today's date and the commit you read. Never move a stamp without the re-read. Generated pages and history
-pages (GENERATED, HISTORY) carry no stamp. It needs git history back to the oldest stamp; a shallow clone says so.
+pages (GENERATED, HISTORY) carry no stamp. The first stamps (6 Dec 2026) are each page's last content change, not
+a re-read, so treat any page listed here as unread since then. It needs git history back to the oldest stamp; a shallow clone says so.
 """
 import re
 import subprocess
