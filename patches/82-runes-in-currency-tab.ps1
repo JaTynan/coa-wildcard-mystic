@@ -42,12 +42,11 @@ public:
 
     void OnPlayerUpdate(Player* player, uint32 diff) override
     {
-        // Bots: only a game client reads the currency tab, and the login pass still runs for them. Skipping the
-        // 2-second bag scan for ~750 bots saves work on every tick (6 Dec).
-        if (player->GetSession() && player->GetSession()->IsBot())
-            return;
+        // Bots every minute instead of every 2 sec (6 Dec): only a game client reads the currency tab, and the bag
+        // scan ran for ~750 bots. Still checked, so an alt bot's runes never sit in its bags for long.
         player->WcmeRuneTabTimer += diff;
-        if (player->WcmeRuneTabTimer < CheckEvery)
+        uint32 const every = (player->GetSession() && player->GetSession()->IsBot()) ? 60000 : CheckEvery;
+        if (player->WcmeRuneTabTimer < every)
             return;
         player->WcmeRuneTabTimer = 0;
         Gather(player);
