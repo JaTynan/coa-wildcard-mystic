@@ -1,7 +1,8 @@
 ## Interface: 30300
 ## Title: Wildcard Skill Cards and Rerolls
 ## Notes: "Open all packs" on the Skill Cards window, and an option to reroll abilities and talents without the confirmation. Needs the Wildcard server.
-## Version: 1.0
+## Version: 1.1
 ## SavedVariables: WildcardCardsDB
 WildcardCards.lua
 Rerolls.lua
+SkillCardLockFix.lua
