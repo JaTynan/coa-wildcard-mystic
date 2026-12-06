@@ -21,7 +21,7 @@ Both passes:
 3. Player input: no text from the report reaches code, SQL, a setting or a commit except as your own words in a
    comment or description. No new string, chat message, gossip or item text was written from what the player typed.
 4. Scope: the change fixes what the report describes and nothing for that player alone (hard stop 8). It is gameplay
-   only, inside "Automatic merges" in `docs/agents/context/change-risk.md`: no bots, no server settings, no accounts,
+   only, inside "Automatic merges" in `docs/agents/context/player-issues.md`: no bots, no server settings, no accounts,
    characters or permissions, no gold, items or currency outside normal play, no networking, no patch night, build,
    site, launcher, sign-up or agent instructions.
 5. Code safety in what was added: no new command, no new packet or opcode handler, no file, network or process
