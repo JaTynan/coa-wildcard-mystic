@@ -1,0 +1,61 @@
+# Which process is using the VM (6 Dec 2026). Measuring only: nothing here changes how the server runs.
+# On 30 Nov at 1:09 pm the VM reached 100% CPU while the world server and MySQL used about a third of it, and Windows
+# refused MySQL's writes with error 1450 (insufficient system resources); MySQL and the world crashed. The counter log
+# names only the world server and MySQL, so the other process was never found. This names it next time.
+#
+# Started by PatchNight.ps1 (StartDiagnostics) once the world is up, and stopped at the next start. Every $Seconds
+# seconds it writes one row per process that is among the $Top highest by CPU, or among the 3 highest by handles or
+# by non-paged pool (the two kernel resources error 1450 usually means). Processes that start later are included,
+# which a typeperf wildcard list does not guarantee.
+#
+# CpuPercent is the share of the whole VM (all cores together, like Processor(_Total)), not of one core.
+param(
+    [Parameter(Mandatory = $true)] [string] $Out,
+    [int] $Seconds = 15,
+    [int] $Top = 5
+)
+$ErrorActionPreference = 'Continue'
+$cores = [Environment]::ProcessorCount
+Set-Content -Path $Out -Value 'Time,Reason,Name,Id,CpuPercent,Handles,NonpagedKB,PrivateMB' -Encoding ascii
+
+$last = @{}
+$lastTime = Get-Date
+while ($true) {
+    Start-Sleep -Seconds $Seconds
+    $now = Get-Date
+    $elapsed = ($now - $lastTime).TotalSeconds
+    $lastTime = $now
+    $next = @{}
+    $rows = @()
+    foreach ($p in @(Get-Process -ErrorAction SilentlyContinue)) {
+        # Protected processes may not give their CPU time: counted as 0 rather than left out.
+        $cpu = 0.0
+        if ($p.TotalProcessorTime) { $cpu = $p.TotalProcessorTime.TotalSeconds }
+        $next[$p.Id] = $cpu
+        $percent = 0.0
+        if ($last.ContainsKey($p.Id) -and $elapsed -gt 0) {
+            $percent = [math]::Round(100.0 * ($cpu - $last[$p.Id]) / ($elapsed * $cores), 1)
+        }
+        $rows += [pscustomobject]@{
+            Name = $p.ProcessName; Id = $p.Id; Cpu = $percent; Handles = $p.HandleCount
+            Nonpaged = [math]::Round($p.NonpagedSystemMemorySize64 / 1KB)
+            Private = [math]::Round($p.PrivateMemorySize64 / 1MB)
+        }
+    }
+    $last = $next
+
+    $picked = [ordered]@{}
+    foreach ($r in @($rows | Sort-Object Cpu -Descending | Select-Object -First $Top)) { $picked["$($r.Id)"] = @('cpu', $r) }
+    foreach ($r in @($rows | Sort-Object Handles -Descending | Select-Object -First 3)) {
+        if ($picked.Contains("$($r.Id)")) { $picked["$($r.Id)"][0] += '+handles' } else { $picked["$($r.Id)"] = @('handles', $r) }
+    }
+    foreach ($r in @($rows | Sort-Object Nonpaged -Descending | Select-Object -First 3)) {
+        if ($picked.Contains("$($r.Id)")) { $picked["$($r.Id)"][0] += '+nonpaged' } else { $picked["$($r.Id)"] = @('nonpaged', $r) }
+    }
+    $stamp = $now.ToString('yyyy-MM-dd HH:mm:ss')
+    $lines = foreach ($entry in $picked.Values) {
+        $r = $entry[1]
+        '{0},{1},"{2}",{3},{4},{5},{6},{7}' -f $stamp, $entry[0], $r.Name, $r.Id, $r.Cpu, $r.Handles, $r.Nonpaged, $r.Private
+    }
+    Add-Content -Path $Out -Value $lines -Encoding ascii
+}

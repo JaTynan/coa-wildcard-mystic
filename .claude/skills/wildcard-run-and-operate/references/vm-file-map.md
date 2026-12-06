@@ -54,6 +54,7 @@ address). `RestoreRealmAddress` reads it when `server-settings.txt` has no `real
 | `Core\Logs\console-history.txt` | One-time extract of start banners and slow-update lines from the old 3 GB console log | `SaveConsoleHistory` |
 | `Core\Logs\perf\perf-<yyyy-MM-dd_HHmm>.csv` | Windows counters every 5 seconds, one file per start, kept 14 days | `StartDiagnostics` (typeperf) |
 | `Core\Logs\perf\counters.txt` | The counter list given to typeperf | `StartDiagnostics` |
+| `Core\Logs\perf\top-<yyyy-MM-dd_HHmm>.csv` | Busiest processes every 15 s (CPU share of the VM, handles, non-paged pool), any process; kept 14 days | `StartDiagnostics` (`Watch-TopProcesses.ps1`) |
 | `Core\Logs\Timing.log` | World update time once a minute (`Appender.Timing` in `server-settings.txt`) | World server |
 | `Core\Logs\mysql-slow.log` | Queries over 0.5 s (`sql/enchants/095-slow-query-log.sql`) | MySQL |
 | `Core\Crashes\` | One `.txt` and `.dmp` per crash, named with the core revision and date | World server |
