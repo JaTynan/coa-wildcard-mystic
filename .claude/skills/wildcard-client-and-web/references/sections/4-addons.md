@@ -11,6 +11,7 @@ Read `references/addons.md` before editing any addon: what each function patches
 | `WildcardEnchants` | 1.11 | Lets Wildcard characters use Mystic Enchants in the client |
 | `WildcardMastery` | 1.0 | Shows Profession Mastery; `/mastery` |
 | `WildcardCombatLogFix` | 1.0 | Un-sticks the combat log so damage meters work; `/clf` |
+| `WildcardCards` | 1.0 | "Open all packs" button on the Skill Cards window's Card Packs and Cards tab (sends `.openpacks`, patch 30) |
 | 11 third-party addons | pinned commits | Downloaded by patch night from their own repositories; their code is never in this repo |
 
 - Versions are declared only in each `.toc` (`## Version:`); no Lua file carries a version, so they cannot disagree.

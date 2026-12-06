@@ -246,3 +246,155 @@ $new = @'
 '@
 Set-Content $file $text.Replace($old, $new.Replace("`r`n", "`n")) -NoNewline
 }
+
+# ---- Open all card packs: every sealed card pack, and every free pack its duplicates give, in one go (always on)
+Write-Host "Patch: Open all card packs (the WildcardCards button, or .openpacks)"
+& {
+$file = 'core/src/server/coa/AscensionWildcard.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$include = "#include `"Chat.h`"`n"
+$purchase = @'
+char const* PurchaseSealedCards(Player* player, Request const& request)
+{
+    if (!IsWildcardHero(player))
+        return "PURCHASE_SEALED_CARD_RANDOM_MODE_NOT_ENABLED";
+
+'@
+$items = "class AscensionWildcardItems final : public AllItemScript`n"
+$register = "    new AscensionWildcard::AscensionWildcardItems();`n"
+foreach ($anchor in @($include, $purchase, $items, $register)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor.Replace("`r`n", "`n")))).Count -ne 1) { throw "CoA changed: AscensionWildcard.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+# After a prestige James had about 70 packs; their duplicates gave 30 more, those gave 15, and so on, each round
+# opened and revealed by hand: an hour of clicking (6 December). One request now opens every pack in the bags and
+# every free pack the duplicates give, until none are left. Duplicates are collected at once (tickets, card
+# progress, the free-pack bar) and only cards new to the collection are left pending, so the client's own mass
+# reveal screen shows them. The client's PURCHASE_SEALED_CARD_OK answer starts that screen, after the WildcardCards
+# addon has told it how many packs were opened (from the summary line). Capped at 5000 packs a request.
+$open = @'
+constexpr char OPEN_ALL_CARD_PACKS[] = "WILDCARD_OPEN_ALL_CARD_PACKS";
+constexpr uint32 OPEN_ALL_CARD_PACKS_LIMIT = 5000;
+
+bool IsGoldenCard(uint32 card)
+{
+    auto const info = Loaded.Cards.find(card);
+    return info != Loaded.Cards.end() &&
+        (info->second.Type == SKILL_CARD_DEFAULT_GOLDEN || info->second.Type == SKILL_CARD_TALENT_GOLDEN);
+}
+
+char const* OpenAllCardPacks(Player* player)
+{
+    uint32 const account = player->GetSession()->GetAccountId();
+    std::lock_guard<std::mutex> lock(CollectionLock);
+    CardCollection& collection = CachedCollection(account);
+    if (!collection.Pending.empty())
+        return "PURCHASE_SEALED_CARD_UNCLAIMED_CARDS";
+
+    std::array<uint32, CARD_PACKS.size()> owned{};
+    std::array<uint32, CARD_PACKS.size()> waiting{};
+    std::array<uint32, CARD_PACKS.size()> opened{};
+    std::array<uint32, CARD_PACKS.size()> bonus{};
+    for (std::size_t type = 0; type < CARD_PACKS.size(); ++type)
+        owned[type] = waiting[type] = player->GetItemCount(CARD_PACKS[type].Item);
+
+    uint32 total = 0;
+    uint32 tickets = 0;
+    uint32 goldenTickets = 0;
+    std::vector<uint32> fresh;
+    std::set<uint32> touched;
+    for (bool any = true; any && total < OPEN_ALL_CARD_PACKS_LIMIT;)
+    {
+        any = false;
+        for (std::size_t type = 0; type < CARD_PACKS.size(); ++type)
+            for (; waiting[type] && total < OPEN_ALL_CARD_PACKS_LIMIT; --waiting[type], ++opened[type], ++total)
+            {
+                any = true;
+                for (uint32 card : OpenCardPack(Loaded, CARD_PACKS[type].Cards, RandomBelowBound))
+                {
+                    if (!collection.Collected.contains(card))
+                    {
+                        fresh.push_back(card);
+                        continue;
+                    }
+                    ++(IsGoldenCard(card) ? goldenTickets : tickets);
+                    touched.insert(card);
+                    for (uint32 pack : CollectCard(Loaded, collection, card, RandomBelowBound))
+                        for (std::size_t given = 0; given < CARD_PACKS.size(); ++given)
+                            if (CARD_PACKS[given].Item == pack)
+                            {
+                                ++waiting[given];
+                                ++bonus[given];
+                            }
+                }
+            }
+    }
+    if (!total)
+        return "PURCHASE_SEALED_CARD_NO_TOKEN";
+
+    for (std::size_t type = 0; type < CARD_PACKS.size(); ++type)
+    {
+        uint32 const fromBags = std::min(owned[type], opened[type]);
+        if (fromBags)
+            player->DestroyItemCount(CARD_PACKS[type].Item, fromBags, true);
+        if (uint32 const left = owned[type] + bonus[type] - opened[type] - (owned[type] - fromBags))
+            player->AddItem(CARD_PACKS[type].Item, left);
+    }
+    if (!touched.empty())
+    {
+        CharacterDatabaseTransaction transaction = CharacterDatabase.BeginTransaction();
+        AppendCollected(transaction, account, collection, std::vector<uint32>(touched.begin(), touched.end()));
+        CharacterDatabase.CommitTransaction(transaction);
+    }
+    if (tickets)
+        player->AddItem(DARKMOON_TICKET_ITEM, tickets);
+    if (goldenTickets)
+        player->AddItem(GOLDEN_DARKMOON_TICKET_ITEM, goldenTickets);
+
+    std::set<uint32> const newCards(fresh.begin(), fresh.end());
+    ChatHandler(player->GetSession()).PSendSysMessage("Opened {} card packs: {} new cards to reveal, {} duplicates "
+        "collected ({} Darkmoon Tickets, {} Golden Darkmoon Tickets).", total, newCards.size(), tickets + goldenTickets,
+        tickets, goldenTickets);
+    if (!fresh.empty())
+        QueuePendingCards(player, collection, fresh);
+    LOG_INFO("coa", "Wildcard open all card packs by {}: {} packs, {} cards pending, {} duplicates", player->GetName(),
+        total, fresh.size(), tickets + goldenTickets);
+    return PURCHASE_SEALED_CARD_OK.data();
+}
+
+
+'@
+$dispatch = "    if (request.CardType == OPEN_ALL_CARD_PACKS)`n        return OpenAllCardPacks(player);`n"
+$command = @'
+class AscensionWildcardOpenAllCardPacks final : public CommandScript
+{
+public:
+    AscensionWildcardOpenAllCardPacks() : CommandScript("AscensionWildcardOpenAllCardPacks") { }
+
+    Acore::ChatCommands::ChatCommandTable GetCommands() const override
+    {
+        using namespace Acore::ChatCommands;
+        static ChatCommandTable commands = { { "openpacks", HandleOpenPacks, SEC_PLAYER, Console::No } };
+        return commands;
+    }
+
+private:
+    static bool HandleOpenPacks(ChatHandler* handler)
+    {
+        Player* player = handler->GetPlayer();
+        if (!player)
+            return false;
+        Request open{ CMSG_PURCHASE_SEALED_CARD };
+        open.CardType = OPEN_ALL_CARD_PACKS;
+        Enqueue(player, open);
+        return true;
+    }
+};
+
+
+'@
+$text = $text.Replace($include, $include + "#include `"CommandScript.h`"`n")
+$text = $text.Replace($purchase, $open + $purchase + $dispatch)
+$text = $text.Replace($items, $command + $items)
+$text = $text.Replace($register, $register + "    new AscensionWildcard::AscensionWildcardOpenAllCardPacks();`n")
+Set-Content $file $text -NoNewline
+}

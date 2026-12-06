@@ -1,0 +1,5 @@
+## Interface: 30300
+## Title: Wildcard Skill Cards
+## Notes: Adds an "Open all packs" button to the Card Packs and Cards tab of the Skill Cards window. Needs the Wildcard server.
+## Version: 1.0
+WildcardCards.lua

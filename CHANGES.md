@@ -9,7 +9,7 @@ quietly undo it.
 | Code | `patches/` (`*.patch` files and `NN-name.ps1` scripts) | Each build, on a clean copy of CoA's code for that release. A patch that no longer fits stops the build and names itself. |
 | Settings | `server-settings/server-settings.txt` | Every server start (patch night writes them into the config files). |
 | Database | `sql/enchants/` | Every server start (safe to run again). |
-| Client addon | `addon/WildcardEnchants` | Shipped to players by the launcher. |
+| Client addon | `addon/WildcardEnchants`, `addon/WildcardCards` | Shipped to players by the launcher. |
 
 ## Code patches
 
@@ -69,6 +69,7 @@ for good by deleting its part from the script.
 | | Every duplicate card fills the free-pack bar, not only rank 1 duplicates | `Wildcard.AllDuplicatesFillPackBar` |
 | | A full free-pack bar gives one of each sealed card pack, not one at random | `Wildcard.FreePackBarGivesAllPacks` |
 | | A Case of Fortune is used up once opened: one case goes when its loot window closes, and any scroll not taken goes to the bags, or the mailbox if they are full (cases used to pile up; the client shows only 18 of a case's 20 scrolls) | `Wildcard.CasesOfFortuneConsumed` |
+| | Open all card packs: the WildcardCards addon's button on the Card Packs and Cards tab (or `.openpacks`) opens every sealed card pack in the bags and every free pack their duplicates give, until none are left; duplicates are collected at once and only new cards wait in the window's reveal screen (James, 6 Dec) | always on |
 | `40-battlegrounds.ps1` (battlegrounds and PvP) | Spirit guides raise every ghost beside them at each wave, and take a stuck "Waiting to Resurrect" off anyone already alive, and never raise (fully heal) someone already alive | always on |
 | | Battleground Spoils at the end of each battleground (3 for a win, 1 for a loss), opened like the rare Adventurer's Cache | `Battleground.SpoilsEnabled`, `Battleground.SpoilsForWin`, `Battleground.SpoilsForLoss` |
 | | Honourable world PvP kills give XP (killer and group nearby; same victim once per 5 minutes) | `WorldPvP.KillXPPercentOfLevel`, `WorldPvP.KillXPSameVictimSeconds` |
