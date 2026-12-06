@@ -68,6 +68,7 @@ for good by deleting its part from the script.
 | | The free-pack bar updates when a duplicate card is revealed (was only at login) | always on |
 | | Every duplicate card fills the free-pack bar, not only rank 1 duplicates | `Wildcard.AllDuplicatesFillPackBar` |
 | | A full free-pack bar gives one of each sealed card pack, not one at random | `Wildcard.FreePackBarGivesAllPacks` |
+| | The free-pack bar's length and the Darkmoon Tickets a duplicate skill card gives are settings: 150 points and 2 tickets, so 100 packs give back about 50, not 75 (James, 6 Dec) | `Wildcard.FreePackBarSize`, `Wildcard.DuplicateTickets` |
 | | A Case of Fortune is used up once opened: one case goes when its loot window closes, and any scroll not taken goes to the bags, or the mailbox if they are full (cases used to pile up; the client shows only 18 of a case's 20 scrolls) | `Wildcard.CasesOfFortuneConsumed` |
 | | Open all card packs: the WildcardCards addon's button on the Card Packs and Cards tab (or `.openpacks`) opens every sealed card pack in the bags and every free pack their duplicates give; duplicates of owned cards are collected at once and new cards wait in the window's reveal screen (free packs from their extra copies come when revealed, so a second click can be needed) (James, 6 Dec) | always on |
 | `40-battlegrounds.ps1` (battlegrounds and PvP) | Spirit guides raise every ghost beside them at each wave, and take a stuck "Waiting to Resurrect" off anyone already alive, and never raise (fully heal) someone already alive | always on |

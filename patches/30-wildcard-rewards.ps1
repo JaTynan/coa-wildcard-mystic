@@ -220,8 +220,9 @@ $text = $text.Replace($include, $include + "#include `"Config.h`"`n")
 Set-Content $file $text.Replace($old, $new.Replace("`r`n", "`n") + $old) -NoNewline
 }
 
-# ---- A full free-pack bar gives one of each sealed card pack (Wildcard.FreePackBarGivesAllPacks, off when unset)
-Write-Host "Patch: A full free-pack bar gives one of each sealed card pack (Wildcard.FreePackBarGivesAllPacks)"
+# ---- A full free-pack bar gives one of each sealed card pack (Wildcard.FreePackBarGivesAllPacks, off when unset);
+# its length and the tickets a duplicate gives are settings (Wildcard.FreePackBarSize, Wildcard.DuplicateTickets)
+Write-Host "Patch: Free-pack bar packs, length and duplicate tickets (Wildcard.FreePackBarGivesAllPacks, FreePackBarSize, DuplicateTickets)"
 & {
 $file = 'core/src/server/coa/AscensionWildcard.cpp'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
@@ -232,10 +233,12 @@ $old = @'
 $old = $old.Replace("`r`n", "`n")
 if (([regex]::Matches($text, [regex]::Escape($old))).Count -ne 1) { throw 'CoA changed: the free-pack reward in CollectCard was not found' }
 # Each full bar gave one sealed card pack picked at random. As on live, it now gives one of each: Ability, Talent,
-# Golden Ability and Golden Talent.
+# Golden Ability and Golden Talent. Four packs for every 100 points gave back about 75 packs for every 100 opened
+# (James, 6 December), so the bar's length is a setting too (Wildcard.FreePackBarSize, 100 when unset).
 $new = @'
     bool const allPacks = sConfigMgr->GetOption<bool>("Wildcard.FreePackBarGivesAllPacks", false);
-    for (; collection.BonusProgress >= BONUS_PACK_PROGRESS; collection.BonusProgress -= BONUS_PACK_PROGRESS)
+    std::uint32_t const bar = FreePackBarSize();
+    for (; collection.BonusProgress >= bar; collection.BonusProgress -= bar)
     {
         if (allPacks)
             for (CardPack const& pack : CARD_PACKS)
@@ -244,6 +247,15 @@ $new = @'
             bonusPacks.push_back(CARD_PACKS[random(std::uint32_t(CARD_PACKS.size()))].Item);
     }
 '@
+$ticket = "        ++(golden ? claim.GoldenTickets : claim.Tickets);`n"
+$payload = "    AppendUInt32(payload, collection.BonusProgress);`n"
+foreach ($anchor in @($ticket, $payload)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor)).Count) -ne 1) { throw "CoA changed: AscensionWildcard.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+# A duplicate gives Wildcard.DuplicateTickets Darkmoon Tickets (1 when unset, at most 10); a new card still gives one.
+# The client shows the bar as a share of 100 points, so it is sent scaled to the bar's length.
+$text = $text.Replace($ticket, "        (golden ? claim.GoldenTickets : claim.Tickets) +=`n            collection.Collected.contains(claimed.Card) ? DuplicateTickets() : 1;`n")
+$text = $text.Replace($payload, "    AppendUInt32(payload, std::uint32_t(std::uint64_t(collection.BonusProgress) * BONUS_PACK_PROGRESS /`n        FreePackBarSize()));`n")
 Set-Content $file $text.Replace($old, $new.Replace("`r`n", "`n")) -NoNewline
 }
 
@@ -275,6 +287,16 @@ foreach ($anchor in @($include, $purchase, $items, $register)) {
 $open = @'
 constexpr char OPEN_ALL_CARD_PACKS[] = "WILDCARD_OPEN_ALL_CARD_PACKS";
 constexpr uint32 OPEN_ALL_CARD_PACKS_LIMIT = 5000;
+
+std::uint32_t FreePackBarSize()
+{
+    return std::max<std::uint32_t>(1, sConfigMgr->GetOption<uint32>("Wildcard.FreePackBarSize", BONUS_PACK_PROGRESS));
+}
+
+std::uint32_t DuplicateTickets()
+{
+    return std::clamp<std::uint32_t>(sConfigMgr->GetOption<uint32>("Wildcard.DuplicateTickets", 1), 1, 10);
+}
 
 bool IsGoldenCard(uint32 card)
 {
@@ -314,6 +336,7 @@ char const* OpenAllCardPacks(Player* player, std::array<uint32, CARD_PACKS.size(
     uint32 total = 0;
     uint32 tickets = 0;
     uint32 goldenTickets = 0;
+    uint32 duplicates = 0;
     std::vector<uint32> fresh;
     std::set<uint32> touched;
     for (bool any = true; any && total < OPEN_ALL_CARD_PACKS_LIMIT;)
@@ -330,7 +353,8 @@ char const* OpenAllCardPacks(Player* player, std::array<uint32, CARD_PACKS.size(
                         fresh.push_back(card);
                         continue;
                     }
-                    ++(IsGoldenCard(card) ? goldenTickets : tickets);
+                    (IsGoldenCard(card) ? goldenTickets : tickets) += DuplicateTickets();
+                    ++duplicates;
                     touched.insert(card);
                     for (uint32 pack : CollectCard(Loaded, collection, card, RandomBelowBound))
                         for (std::size_t given = 0; given < CARD_PACKS.size(); ++given)
@@ -366,12 +390,12 @@ char const* OpenAllCardPacks(Player* player, std::array<uint32, CARD_PACKS.size(
 
     std::set<uint32> const newCards(fresh.begin(), fresh.end());
     ChatHandler(player->GetSession()).PSendSysMessage("Opened {} card packs: {} new cards to reveal, {} duplicates "
-        "collected ({} Darkmoon Tickets, {} Golden Darkmoon Tickets).", total, newCards.size(), tickets + goldenTickets,
-        tickets, goldenTickets);
+        "collected ({} Darkmoon Tickets, {} Golden Darkmoon Tickets).", total, newCards.size(), duplicates, tickets,
+        goldenTickets);
     if (!fresh.empty())
         QueuePendingCards(player, collection, fresh);
     LOG_INFO("coa", "Wildcard open all card packs by {}: {} packs, {} cards pending, {} duplicates", player->GetName(),
-        total, fresh.size(), tickets + goldenTickets);
+        total, fresh.size(), duplicates);
     return PURCHASE_SEALED_CARD_OK.data();
 }
 
