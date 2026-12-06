@@ -573,6 +573,15 @@ modules\playerbots.conf | AiPlayerbot.CoaSoul.Enable = 0
 # see no difference. Prediction: fewer 2 s+ freezes even if the average stays. Proposed to stay at 1 when the others
 # come back on; to end it, 0.
 modules\playerbots.conf | AiPlayerbot.CoaLive.HeavyRefreshPerTick = 1
+# Level brackets checked hourly, not every 5 minutes (5 Dec, James chose hourly over off). Timing.log since 1 Dec:
+# 21 of 26 steady 2 s+ ticks fall on a 5-minute grid from server start, the bracket pass. The pass queues
+# over-represented bots, and the next 15 s step rebuilds up to 5 of them from level 1 in one tick, about 1 s each on
+# the world thread for a Wildcard Hero (HeavyRefreshPerTick does not cap that step). Prediction: the 5-minute spikes go; one batch of rebuild spikes an hour remains.
+# To undo, 300.
+modules\playerbots.conf | AiPlayerbot.LevelBrackets.CheckFrequency = 3600
+# One queued bot rebuilt per 15 s step instead of up to 5 in one tick (5 Dec, James: a steadier stream). One rebuild
+# still costs about 1 s; this stops several landing in the same tick. To undo, 5.
+modules\playerbots.conf | AiPlayerbot.LevelBrackets.FlaggedProcessLimit = 1
 # Lag experiment E5 (27 Nov, James: "Yes"). James ran 1,250 bots without these freezes before the 19 Nov update;
 # the console history agrees (player-online tick median 326 ms and 1% of 2 s+ before, 1,020 ms and 10% after, with
 # fewer bots). That update moved SQUID's bots from 2.9.4 to 3.0, which added 287 settings, many of them new

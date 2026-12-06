@@ -1,6 +1,6 @@
 # Incident: lag and freezes since the 19 Nov update
 
-Status: OPEN. Last updated 4 Dec 2026. Owner: the lead session. Full review of the update:
+Status: OPEN. Last updated 5 Dec 2026. Owner: the lead session. Full review of the update:
 the report "CoA bots 2.9.4 to 3.0: what changed and the lag suspects" (James has it); commit list sent with it.
 
 ## The problem in numbers
@@ -139,3 +139,36 @@ Ruled out: build 82 and 83 as the cause of the higher average or of the freezes.
   still off: the CoA World systems and CoA Live (both cleared of the freezes in E3 and E5). Prediction:
   freezes stay at or below 5% and the average stays at or below about 45 ms. Above that, that half holds the cause
   and is split. Then the second half: souls, AI chat and the 12,000 stock.
+
+## 5 Dec: the steady spikes follow the level bracket pass (Timing.log and Server.log, 1 to 5 Dec)
+
+James: 2 s spikes about every hour and 1 s spikes every few minutes. Read over minutes with a player on and bots
+awake (average above 10 ms), the first 30 minutes after the first player arrives counted apart as the login stretch.
+
+| | Minutes | 1 s+ ticks | 2 s+ ticks |
+|---|---|---|---|
+| Login stretch (first 30 min) | 410 | | 64 (16%) |
+| After it | 1,357 | 97 (7%) | 20 (1.5%) |
+
+- **A 5-minute beat from server start.** Of the 97 steady 1 s+ ticks, 65 fall in the minute of a 5-minute mark of
+  uptime (20% expected by chance); of the 26 at 1.8 s or more, 21. Clock minutes show no pattern, so the timer counts
+  from start, not from the hour.
+- **What runs then:** SQUID's level brackets (`AiPlayerbot.LevelBrackets.Enabled = 1`, `CheckFrequency = 300`,
+  `FlaggedProcessLimit = 5`, `FreshStart = 1`; `RandomBotLevelMgr`). The pass only counts bots and queues those in
+  over-full brackets (level 60 holds about 50% of bots against 35% wanted). A separate step every 15 s
+  (`CheckFlaggedFrequency`) rebuilds up to 5 queued bots in one tick with `PlayerbotFactory::Randomize`, mostly from
+  level 1. With a short queue they all go in the first step after the pass, so the rebuilds land on the 5-minute beat. Server.log shows "Wildcard starting abilities" and runs of 10
+  or more "Wildcard level roll" lines for one bot in the same minutes as the spikes (5 Dec 21:43, 21:53, 22:08, 22:13,
+  22:23): one rebuild of a Wildcard Hero is about 1 s on the world thread. `CoaLive.HeavyRefreshPerTick` (#314) caps
+  another path; this one is capped only by `FlaggedProcessLimit`. SQUID turned brackets on by default on 18 Sep (commit c89c6714), so
+  most likely they arrived with the 19 Nov update (not checked against 2.9.4).
+- **Hourly:** no separate hourly beat in Timing.log, which sees only about a third of each minute. Not ruled out.
+- The login stretch is the bot login problem above; the same rebuild lines fill those minutes too.
+- Also seen, not a cause: `RandomBotPrintStatsInterval = 300` prints bot stats on the same beat; its loop is cheap.
+
+**Test (James chose hourly over off, 5 Dec):** `AiPlayerbot.LevelBrackets.CheckFrequency = 3600`, and
+`FlaggedProcessLimit = 1` so the queued rebuilds go one per 15 s step instead of up to 5 in one tick. Prediction: over
+minutes after the login stretch, 1 s+ ticks fall from 7% to 3% or less and no longer gather on the 5-minute marks;
+after each hourly pass, spikes of about 1 s (one rebuild each) 15 s apart until the queue is empty, none above
+about 1.5 s. If they do not fall, brackets are not the cause, and the
+next step is `LevelBrackets.Enabled = 0` for one evening or the spike-only Timing.log (Phase 1 of the campaign skill).
