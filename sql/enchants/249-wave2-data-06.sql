@@ -8,7 +8,7 @@
 --     it when it is (two rules, one per effect). The helper's stray Starborn cooldown effect is dropped in file 250.
 --  3. Natural Synergy (283325 and the Rank 4 buff 954039): the buff now has one charge, spent when you cast Regrowth (cast phase: the
 --     direct heal and crit are worked out before it is spent). The Regrowth heal over time is not boosted, as the text says direct healing.
---  4. Swift Avenger (283422): Holy damage now takes 3 sec off Avenger's Shield, at most once a second. The talent gets a third effect
+--  4. Swift Avenger (283422): Holy damage now takes 3 sec off Avenger's Shield, at most once every 3 sec. The talent gets a third effect
 --     for it (file 250); the cut (283425) also names CoA's Avenger's Shield (1131935), as the core's rule for the speed part already does.
 --  5. Deadly Leap (283483): the core's kill rule already casts the helper (283484); the helper is rebuilt in file 250 to reset Heroic
 --     Leap's cooldown (its class flag), instead of an empty dummy. Known gap: the Heroic Leap a Mystic Enchant teaches (1398360) has
@@ -131,7 +131,7 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
     `comment`) VALUES
 (283302, 0, 200, 'direct_damage', 4, '', 100, 0, '11129 1111129', '', 'stacks:283304<1', '', '283304', 0, 0, 'WCME: Combusting Shots: direct Fire damage while Combustion is active grants the buff when it is not up'),
 (283302, 1, 200, 'direct_damage', 4, '', 100, 0, '11129 1111129', '', 'stacks:283304>=1', '', '283305', 0, 0, 'WCME: Combusting Shots: direct Fire damage while Combustion is active adds 3 sec to the buff'),
-(283422, 2, 200, 'damage', 2, '', 100, 1000, '', '', '', '', '283425', 0, 0, 'WCME: Swift Avenger: Holy damage takes 3 sec off Avenger Shield, at most once a second (third effect added in file 250)'),
+(283422, 2, 200, 'damage', 2, '', 100, 3000, '', '', '', '', '283425', 0, 0, 'WCME: Swift Avenger: Holy damage takes 3 sec off Avenger Shield, at most once every 3 sec (third effect added in file 250)'),
 (284261, 0, 200, 'direct_damage', 0, '23922 23923 23924 23925 25258 30356 47487 47488 53600 61411 1123922 1123923 1123924 1123925 1125258 1130356 1147487 1147488 1153600 1161411', 100, 0, '', '', '', '284261', '284263', 0, 0, 'WCME: Wind Slam: Shield Slam or Shield of Righteousness uses the buff up and slams nearby targets'),
 (284414, 2, 200, 'damage', 0, '28 25504 33750 285755 1125504 1133750', 100, 0, '', '', 'stacks:284415>=10', '284415', '284416', 0, 0, 'WCME: Zephyr: at 10 stacks a Windfury hit casts the extra strikes and uses the stacks up (third effect, file 250)'),
 (284484, 0, 200, 'direct_damage', 0, '5308 5309 19306 19308 20647 20658 20660 20661 20662 20909 20910 25234 25236 27067 47470 47471 48998 48999 86361 93924 93925 93926 93927 93928 272358 272368 272369 272370 272371 272372 272373 983797 983818 983819 983820 983821 983822 983823 1105308 1119306 1120647 1120658 1120660 1120661 1120662 1120909 1120910 1125234 1125236 1127067 1147470 1147471 1148998 1148999 1186361 1570439', 100, 0, '', '', '', '', '284485', 0, 0, 'WCME: Raptor''s Fury: Colossus Smash, Counterattack, Execute or Savage Blade damage resets Raptor Strike'),
