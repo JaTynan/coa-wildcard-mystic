@@ -50,10 +50,17 @@ PRESERVATION_TEXT = ('Heals from the priest who gave it are 20% more likely to b
 PRESERVATION_BUFF = ('Heals from the priest who gave it are 20% more likely to be critical. That priest\'s next direct heal '
                      'on you heals 3 other allies nearby, shields you and shortens Prayer of Preservation\'s cooldown.')
 
+# Deadly Brew 51625 and 51626 (sql/enchants/239-wave2-data-03.sql). James, 6 Dec 2026: Wound Poison keeps setting it
+# off, so the tooltip names it with the other three poisons.
+DEADLY_BREW_TEXT = ('When you apply Instant, Deadly, Wound or Mind-Numbing poison to a target, you have a $h% chance to '
+                    'apply Crippling poison. This can happen at most once every 1 sec.')
+
 TEXTS = {
     273023: {170: CREATION_TEXT},
     273025: {170: MENDING_TEXT},
     273026: {170: DIVINES_TEXT, 187: DIVINES_BUFF},
     276259: {170: PRESERVATION_TEXT, 187: PRESERVATION_BUFF},
+    51625: {170: DEADLY_BREW_TEXT},
+    51626: {170: DEADLY_BREW_TEXT},
 }
 TEXTS.update({bomb: {170: frost_bomb_text(explosion, wave, level)} for bomb, explosion, wave, level in FROST_BOMB_RANKS})
