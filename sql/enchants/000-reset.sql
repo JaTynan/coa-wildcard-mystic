@@ -9,6 +9,8 @@ DELETE FROM `spell_linked_spell` WHERE `comment` LIKE 'WCME:%';
 DELETE FROM `conditions` WHERE `Comment` LIKE 'WCME:%';
 DELETE `s` FROM `spell_dbc` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_dbc' AND `o`.`id` = `s`.`ID`;
 DELETE `p` FROM `spell_proc` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_proc' AND `o`.`id` = `p`.`SpellId`;
+-- Core proc rows that files replace (file 249: Power Overwhelming, Shadow Strikes, An Honest Mistake): put back from the backup above.
+INSERT IGNORE INTO `spell_proc` SELECT * FROM `wcme_backup_spell_proc` WHERE `SpellId` IN (283578, 284347, 284374);
 -- Tables read by the patched world server (from the build with the teach/override change); this repo owns
 -- them outright, so they are emptied and refilled by the files after this one.
 CREATE TABLE IF NOT EXISTS `wcme_enchant_teach` (`enchant_spell` INT UNSIGNED NOT NULL, `taught_spell` INT UNSIGNED NOT NULL,
