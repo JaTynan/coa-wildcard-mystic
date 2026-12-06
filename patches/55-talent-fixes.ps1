@@ -6169,7 +6169,9 @@ Set-Content $file $text -NoNewline
 # - Felblade (276067; CoA 984168 and its ranks, 1576328): casting any Chaos Bolt or Fel Cleave finishes the cooldown of
 #   every Felblade copy you have (James, 6 Dec: the CoA copy's own 4 sec design may be overridden).
 # - Sharpened Blade (272359; the enchant's 1570440, CoA Deadly Bite's 983798): the next Savage Blade deals the buff's
-#   own percentages more, one against monsters and one against players (modifier kinds the core ignores), and uses it up.
+#   percentages more per stack, one against monsters and one against players or their pets (modifier kinds the core
+#   ignores), and uses it up. The enchant's buff uses the General talent's numbers, which its tooltip names (its own data
+#   says 40%); CoA Deadly Bite's keeps its own 40%, which its tooltip names. Holding two, the larger one counts.
 # - Demonic Influence (272728): each time it gives the pet its buff (only in Metamorphosis, the rule in 239), your Wild
 #   Imps get the same buff.
 Write-Host "Patch: fix wave 2 code batch 03 (Twilight Eruption, Felblade, Sharpened Blade, Demonic Influence)"
@@ -6193,6 +6195,8 @@ static bool Named(SpellInfo const* spell, char const* name)
 
 static constexpr std::array<uint32, 7> Felblades = { 276067, 984168, 984187, 984188, 984189, 984190, 1576328 };
 static constexpr std::array<uint32, 3> SharpenedBlades = { 272359, 983798, 1570440 };
+static constexpr uint32 GeneralSharpenedBlade = 272359;
+static constexpr uint32 EnchantSharpenedBlade = 1570440;
 static constexpr int32 SpellModDamageVsMonsters = 38;
 static constexpr int32 SpellModDamageVsPlayers = 36;
 }
@@ -6292,8 +6296,9 @@ class spell_wcme_demonic_influence_imps : public AuraScript
 };
 
 // Sharpened Blade (272359; 983798 and 1570440 are the same buff for CoA's Deadly Bite and the enchant): the next Savage
-// Blade deals the buff's percentage modifier of kind 38 more against a monster, or of kind 36 against a player (the
-// core ignores both kinds; their amounts already count the stacks), and uses the buff up. Players only, Hunter spells
+// Blade deals the buff's percentage modifier of kind 38 more against a monster, or of kind 36 against a player or a
+// player's pet (the core ignores both kinds), per stack, and uses the buff up. The enchant's buff takes the General
+// buff's numbers, as its tooltip does; with two buffs up the larger amount counts. Players only, Hunter spells
 // with Savage Blade's family flag only; the aura lookups and the name come after those.
 class wcme_wave2_c03_hooks : public UnitScript
 {
@@ -6305,7 +6310,8 @@ public:
         if (!target || !attacker || !spellInfo || damage <= 0 || target == attacker || !attacker->IsPlayer() ||
             spellInfo->SpellFamilyName != SPELLFAMILY_HUNTER || !(spellInfo->SpellFamilyFlags[0] & 0x80000))
             return;
-        int32 const kind = target->IsPlayer() ? WcmeW2c03::SpellModDamageVsPlayers : WcmeW2c03::SpellModDamageVsMonsters;
+        int32 const kind = target->GetCharmerOrOwnerPlayerOrPlayerItself() ? WcmeW2c03::SpellModDamageVsPlayers :
+            WcmeW2c03::SpellModDamageVsMonsters;
         int32 pct = 0;
         bool used = false;
         for (uint32 buff : WcmeW2c03::SharpenedBlades)
@@ -6313,10 +6319,12 @@ public:
             Aura* aura = attacker->GetAura(buff);
             if (!aura || !WcmeW2c03::Named(spellInfo, "Savage Blade"))
                 continue;
-            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
-                if (AuraEffect const* effect = aura->GetEffect(i))
-                    if (effect->GetAuraType() == SPELL_AURA_ADD_PCT_MODIFIER && effect->GetMiscValue() == kind)
-                        pct += effect->GetAmount();
+            SpellInfo const* numbers = buff == WcmeW2c03::EnchantSharpenedBlade ?
+                sSpellMgr->GetSpellInfo(WcmeW2c03::GeneralSharpenedBlade) : aura->GetSpellInfo();
+            if (numbers)
+                for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+                    if (numbers->Effects[i].ApplyAuraName == SPELL_AURA_ADD_PCT_MODIFIER && numbers->Effects[i].MiscValue == kind)
+                        pct = std::max(pct, numbers->Effects[i].CalcValue(attacker) * int32(aura->GetStackAmount()));
             used = true;
         }
         if (!used)
