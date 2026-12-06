@@ -42,8 +42,11 @@ public:
 
     void OnPlayerUpdate(Player* player, uint32 /*diff*/) override
     {
+        // Bots first: Interval() reads two settings, and this runs for every player on every tick (6 Dec).
+        if (!player->GetSession() || player->GetSession()->IsBot())
+            return;
         uint32 const interval = Interval();
-        if (!interval || !player->GetSession() || player->GetSession()->IsBot())
+        if (!interval)
             return;
         uint32 const now = player->GetTotalPlayedTime() / interval;
         {

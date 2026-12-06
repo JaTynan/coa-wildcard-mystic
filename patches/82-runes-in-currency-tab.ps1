@@ -42,6 +42,10 @@ public:
 
     void OnPlayerUpdate(Player* player, uint32 diff) override
     {
+        // Bots: only a game client reads the currency tab, and the login pass still runs for them. Skipping the
+        // 2-second bag scan for ~750 bots saves work on every tick (6 Dec).
+        if (player->GetSession() && player->GetSession()->IsBot())
+            return;
         player->WcmeRuneTabTimer += diff;
         if (player->WcmeRuneTabTimer < CheckEvery)
             return;
