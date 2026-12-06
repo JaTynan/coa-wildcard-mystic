@@ -9,7 +9,7 @@ quietly undo it.
 | Code | `patches/` (`*.patch` files and `NN-name.ps1` scripts) | Each build, on a clean copy of CoA's code for that release. A patch that no longer fits stops the build and names itself. |
 | Settings | `server-settings/server-settings.txt` | Every server start (patch night writes them into the config files). |
 | Database | `sql/enchants/` | Every server start (safe to run again). |
-| Client addon | `addon/WildcardEnchants`, `addon/WildcardCards` (open all card packs; "Don't ask again" on the reroll confirmation, `/wcreroll` to undo) | Shipped to players by the launcher. |
+| Client addon | `addon/WildcardEnchants`, `addon/WildcardCards` (open all card packs; "Don't ask again" on the reroll confirmation, `/wcreroll` to undo; no UI error while rerolling after a skill card is used) | Shipped to players by the launcher. |
 
 ## Code patches
 
