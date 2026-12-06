@@ -267,9 +267,10 @@ foreach ($anchor in @($include, $purchase, $items, $register)) {
 }
 # After a prestige James had about 70 packs; their duplicates gave 30 more, those gave 15, and so on, each round
 # opened and revealed by hand: an hour of clicking (6 December). One request now opens every pack in the bags and
-# every free pack the duplicates give, until none are left. Duplicates are collected at once (tickets, card
-# progress, the free-pack bar) and only cards new to the collection are left pending, so the client's own mass
-# reveal screen shows them. The client's PURCHASE_SEALED_CARD_OK answer starts that screen, after the WildcardCards
+# every free pack the duplicates give, until none are left. Duplicates of collected cards are collected at once
+# (tickets, card progress, the free-pack bar); every copy of a card new to the collection is left pending, so the
+# client's own mass reveal screen shows it, and free packs from those copies arrive in the bags when revealed.
+# Tickets and leftover packs that do not fit go to the mailbox. The client's PURCHASE_SEALED_CARD_OK answer starts that screen, after the WildcardCards
 # addon has told it how many packs were opened (from the summary line). Capped at 5000 packs a request.
 $open = @'
 constexpr char OPEN_ALL_CARD_PACKS[] = "WILDCARD_OPEN_ALL_CARD_PACKS";
@@ -282,7 +283,21 @@ bool IsGoldenCard(uint32 card)
         (info->second.Type == SKILL_CARD_DEFAULT_GOLDEN || info->second.Type == SKILL_CARD_TALENT_GOLDEN);
 }
 
-char const* OpenAllCardPacks(Player* player)
+void GiveOrMail(Player* player, uint32 item, uint32 count)
+{
+    uint32 missing = 0;
+    ItemPosCountVec destination;
+    player->CanStoreNewItem(NULL_BAG, NULL_SLOT, destination, item, count, &missing);
+    Item* stored = missing < count && !destination.empty() ? player->StoreNewItem(destination, item, true) : nullptr;
+    if (stored)
+        player->SendNewItem(stored, count - missing, true, false);
+    else
+        missing = count;
+    if (missing)
+        player->SendItemRetrievalMail(item, missing);
+}
+
+char const* OpenAllCardPacks(Player* player, std::array<uint32, CARD_PACKS.size()>& opened)
 {
     uint32 const account = player->GetSession()->GetAccountId();
     std::lock_guard<std::mutex> lock(CollectionLock);
@@ -292,7 +307,6 @@ char const* OpenAllCardPacks(Player* player)
 
     std::array<uint32, CARD_PACKS.size()> owned{};
     std::array<uint32, CARD_PACKS.size()> waiting{};
-    std::array<uint32, CARD_PACKS.size()> opened{};
     std::array<uint32, CARD_PACKS.size()> bonus{};
     for (std::size_t type = 0; type < CARD_PACKS.size(); ++type)
         owned[type] = waiting[type] = player->GetItemCount(CARD_PACKS[type].Item);
@@ -337,7 +351,7 @@ char const* OpenAllCardPacks(Player* player)
         if (fromBags)
             player->DestroyItemCount(CARD_PACKS[type].Item, fromBags, true);
         if (uint32 const left = owned[type] + bonus[type] - opened[type] - (owned[type] - fromBags))
-            player->AddItem(CARD_PACKS[type].Item, left);
+            GiveOrMail(player, CARD_PACKS[type].Item, left);
     }
     if (!touched.empty())
     {
@@ -346,9 +360,9 @@ char const* OpenAllCardPacks(Player* player)
         CharacterDatabase.CommitTransaction(transaction);
     }
     if (tickets)
-        player->AddItem(DARKMOON_TICKET_ITEM, tickets);
+        GiveOrMail(player, DARKMOON_TICKET_ITEM, tickets);
     if (goldenTickets)
-        player->AddItem(GOLDEN_DARKMOON_TICKET_ITEM, goldenTickets);
+        GiveOrMail(player, GOLDEN_DARKMOON_TICKET_ITEM, goldenTickets);
 
     std::set<uint32> const newCards(fresh.begin(), fresh.end());
     ChatHandler(player->GetSession()).PSendSysMessage("Opened {} card packs: {} new cards to reveal, {} duplicates "
@@ -363,7 +377,20 @@ char const* OpenAllCardPacks(Player* player)
 
 
 '@
-$dispatch = "    if (request.CardType == OPEN_ALL_CARD_PACKS)`n        return OpenAllCardPacks(player);`n"
+$dispatch = @'
+    if (request.CardType == OPEN_ALL_CARD_PACKS)
+    {
+        std::array<uint32, CARD_PACKS.size()> opened{};
+        char const* result = OpenAllCardPacks(player, opened);
+        if (std::string_view(result) == PURCHASE_SEALED_CARD_OK)
+            for (std::size_t type = 0; type < CARD_PACKS.size(); ++type)
+                if (opened[type])
+                    sScriptMgr->OnPlayerCoAProgress(player, CoAProgressEvent::WildcardCardPackOpened,
+                        CARD_PACKS[type].Item);
+        return result;
+    }
+
+'@
 $command = @'
 class AscensionWildcardOpenAllCardPacks final : public CommandScript
 {
