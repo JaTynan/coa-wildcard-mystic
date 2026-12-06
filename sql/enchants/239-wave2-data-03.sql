@@ -24,14 +24,14 @@
 --  9. Twilight Eruption (998840): Mind Blast or Haunt damage now cuts Lava Burst's cooldown (998844) and Lava Burst damage
 --     extends Vampiric Touch and Unstable Affliction (998843, additive, rebuilt in file 240). Only rank 1 of those two is
 --     extended (the helper names one spell id per effect); the other ranks need code.
--- 10. Icy Onslaught (299101): the damage reduction (299102) is now given when the empowered Rune Strike is cast; the proc
---     row also takes over using up the empowerment.
+-- 10. Icy Onslaught (299101): the damage reduction (299102) is now given when the empowered Rune Strike hits (hit phase: its
+--     damage modifier is applied only when the strike hits); the proc row also takes over using up the empowerment.
 -- 11. Revengeful Sentinel (299131): the Shield Wall cooldown cut (299132) now happens when the empowered Revenge hits; the proc
 --     row also takes over using up the empowerment.
 -- 12. Purification By Light (270766): now has a proc chance (33%, the same-named Legendary's; the tooltip gives none) on
 --     direct weapon damage melee, ranged and spell hits. The helpers' scaling is in file 240.
--- 13. Spell Slinger (270804): the Arcane Burst now fires only on mage spells you cast (it fired on any cast while Arcane
---     Clearcasting was up and left Clearcasting up), not on triggered casts.
+-- 13. Spell Slinger (270804): no row. The core already fires the Arcane Burst when Clearcasting is used up
+--     (spell_mage_clearcasting) and removed this spell's own proc row on purpose; a row here would add a burst per cast.
 -- 14. Cleansing Flames of the Apostate (271210): its buff Flames of the Apostate (271206) now heals three nearby allies on
 --     Pyroblast direct damage (271201) and one on Pyroblast periodic damage (271197). Scaling in file 240.
 -- 15. Unrelenting Wrath (272318): casting it also cuts Frenzy Shot's cooldown (helper 272322, a cast link). The lesser
@@ -45,7 +45,8 @@
 --     on any melee ability before).
 -- 20. Twilight Paragon (273752): Paragon of Darkness (273750) now makes Mind Flay, Mind Sear and Penance deal Twilight
 --     Torment (273751). Scaling for it and for Twilight Treason (273756) is in file 240.
--- 21. Holy Spirit (273921): the buff is used up by the next Holy Shock (one charge, as Howl of Winter is).
+-- 21. Holy Spirit (273921): the buff is used up by the next Holy Shock (one charge, as Howl of Winter is). Holy Shock's
+--     heal and damage are triggered by 20473, so the row allows triggered spells.
 -- 22. Encroaching Storm (274083): the core's rule lists stock spells only; rule 200 adds the six CoA ids its gaps file lists.
 --     The Air Ascendance cut is rebuilt in file 240.
 -- 23. Phalanx Strike (274318): its buff (274266) also raises Shield Slam now (file 240).
@@ -61,7 +62,6 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_proc', -51480),
 ('spell_proc', -51625),
 ('spell_proc', 270766),
-('spell_proc', 270804),
 ('spell_proc', 271206),
 ('spell_proc', 271985),
 ('spell_proc', 272360),
@@ -74,21 +74,20 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_proc', 276308),
 ('spell_proc', 299101),
 ('spell_proc', 299131);
-DELETE FROM `spell_proc` WHERE `SpellId` IN (-9452, 9452, 26016, -51480, -51625, 270766, 270804, 271206, 271985, 272360, 272809, 273713, 273750, 273921, 274421, 275865, 276308, 299101, 299131);
+DELETE FROM `spell_proc` WHERE `SpellId` IN (-9452, 9452, 26016, -51480, -51625, 270766, 271206, 271985, 272360, 272809, 273713, 273750, 273921, 274421, 275865, 276308, 299101, 299131);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`,
     `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`,
     `Cooldown`, `Charges`) VALUES
 (275865, 0, 0, 0x0, 0x0, 0x0, 0x15550, 0x0, 0x1, 0x0, 0x0, 0, 0, 100, 0, 0),
 (276308, 0, 0, 0x0, 0x0, 0x0, 0x15550, 0x0, 0x4, 0x0, 0x0, 0, 0, 20, 0, 0),
 (271985, 0, 8, 0x200, 0x0, 0x0, 0x10, 0x0, 0x1, 0x0, 0x0, 0, 0, 100, 0, 0),
-(273713, 0, 0, 0x0, 0x0, 0x0, 0x40010, 0x1, 0x0, 0x0, 0x0, 0, 0, 0, 0, 0),
+(273713, 0, 0, 0x0, 0x0, 0x0, 0x40010, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
 (272809, 0, 0, 0x0, 0x0, 0x0, 0x15550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0),
 (273750, 0, 0, 0x0, 0x0, 0x0, 0x55550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0),
-(299101, 0, 15, 0x0, 0x20000000, 0x0, 0x10, 0x7, 0x1, 0x0, 0x8, 0, 0, 100, 0, 1),
+(299101, 0, 15, 0x0, 0x20000000, 0x0, 0x10, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
 (299131, 0, 4, 0x400, 0x0, 0x0, 0x10, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
-(273921, 0, 0, 0x0, 0x0, 0x0, 0x15510, 0x7, 0x4, 0x0, 0x8, 0, 0, 100, 0, 1),
+(273921, 0, 0, 0x0, 0x0, 0x0, 0x15510, 0x7, 0x4, 0x0, 0xA, 0, 0, 100, 0, 1),
 (270766, 0, 0, 0x0, 0x0, 0x0, 0x10110, 0x1, 0x2, 0x0, 0x0, 0, 0, 33, 0, 0),
-(270804, 0, 3, 0x0, 0x0, 0x0, 0x15550, 0x0, 0x1, 0x0, 0x0, 0, 0, 0, 0, 0),
 (272360, 0, 0, 0x0, 0x0, 0x0, 0x55550, 0x0, 0x3, 0x0, 0x2, 0, 0, 50, 0, 0),
 (274421, 0, 0, 0x0, 0x0, 0x0, 0x55550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0),
 (271206, 0, 0, 0x0, 0x0, 0x0, 0x55550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0),
