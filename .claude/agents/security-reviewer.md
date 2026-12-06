@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: Security gate for an automatic player-report fix on the Wildcard realm. Pass 1 runs on the opened pull request (was player input kept out, is the change gameplay only); pass 2 is a final sense check of the finished head, by a fresh instance that did not run pass 1, just before an automatic merge. Returns merge or hold with reasons. Read only; never fixes, comments or merges.
+description: Security gate for an automatic player-report fix - pass 1 on the opened PR, pass 2 by a fresh instance on the final head before an automatic merge. Returns merge or hold. Read only.
 model: opus
 tools: Read, Grep, Glob, Bash
 ---

@@ -1,4 +1,5 @@
 # Server structure: processes, config, script hooks and the update loop
+<!-- checked: 2026-11-22 5d3179d -->
 
 Read this when you need to know where a piece of patch code runs, how often, on which thread, and what a setting
 read costs there. It is the background for the checklist items "a setting read on a hot path" and "code written

@@ -1,4 +1,5 @@
 # Reading the pre-flight's output
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Read this when a pre-flight run says FAIL, or when you need to know exactly what a PASS does and does not prove.
 Every excerpt below is real output from 2026-11-22 (Linux, git 2.43, PowerShell 7.4.6, release

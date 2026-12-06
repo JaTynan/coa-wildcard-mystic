@@ -1,7 +1,9 @@
 # Balance rulebook
 
 Rulings James has made on balance, each dated, so the same question is not asked twice. The `balance-reviewer`
-agent reads this before every review and applies it.
+agent reads this before every review and applies it. This is the only home for these rulings: the handoff issue
+and other documents link here and do not repeat them. Rows marked "by 6 Dec 2026" were moved from the handoff
+issue, which did not record their dates. Decisions that are not about balance: `docs/agents/decisions.md`.
 
 | Date | Ruling | Applies to |
 |---|---|---|
@@ -9,3 +11,10 @@ agent reads this before every review and applies it.
 | 29 Nov 2026 | Aim of the ability and talent review: bring the popular builds into line with each other in power. | All abilities and talents |
 | 29 Nov 2026 | Band: within 35% of the comparison is in line; beyond 35% is an outlier. | Every review |
 | 29 Nov 2026 | Balance is judged separately for solo play, group PvE and PvP, against both our example builds and the Wrath builds. | Every review |
+| by 6 Dec 2026 | All-damage talents stack with each other. | Talents |
+| by 6 Dec 2026 | The tooltip wins. Losing a free bonus the tooltip does not promise is fine. | Every fix |
+| by 6 Dec 2026 | Beacon copies 25%. Medicinal Sting is single-target. Savage Blade throws the melee weapon. Power Word: Shield keeps 0.8068. | Those abilities |
+| by 6 Dec 2026 | Hero path bonus is 5% (placeholder). | Hero paths |
+| by 6 Dec 2026 | Virulent Harvest stays at 0.5% a stack; Feeding Frenzy keeps both halves. | Death knight disease builds |
+| 6 Dec 2026 | When James keeps a behaviour a tooltip leaves out, the tooltip is corrected (client patch `spell_texts.py`, our own words). Mystic Enchant copies follow their tooltip's numbers over their own data. | Every fix |
+| 5 Dec 2026 | For weak builds, uplift existing abilities, talents and enchants or add a few targeted enablers, not generic damage boosts. | Every balance proposal |

@@ -1,6 +1,6 @@
 ---
 name: work-verifier
-description: Independent check of finished work before it is reported to James as done, working, fixed or verified. Give it the claim and where the work is (a PR number, files, a tracker row); it tries to break the claim and returns the status the evidence supports. Use before every hand-off, before any tracker or history file is set to a status, and whenever a summary says something works. Checks only; never fixes.
+description: Independent check of finished work before it is reported as done or working - give it the claim and where the work is; returns the status the evidence supports. Use before every hand-off. Checks only.
 model: opus
 tools: Read, Grep, Glob, Bash
 ---

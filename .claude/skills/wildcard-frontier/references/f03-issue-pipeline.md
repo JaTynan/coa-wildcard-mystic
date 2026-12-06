@@ -1,4 +1,5 @@
 # F3. Goal A: player issue to triage to fix to risk class to overnight patch
+<!-- checked: 2026-11-24 95df351 -->
 
 Everything under "First three steps", "Milestone", "Wrong paths" and the design tables is a **Proposed practice (not yet adopted by James)**. Facts were checked on 2026-11-22. Classify every step with `wildcard-change-control` first.
 

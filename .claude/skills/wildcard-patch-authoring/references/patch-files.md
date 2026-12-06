@@ -1,4 +1,5 @@
 # The `*.patch` files: what they are and how to regenerate one
+<!-- checked: 2026-11-22 5d3179d -->
 
 Read this when one of the five `patches/*.patch` files has to change (most often
 `mystic-enchants-scripts.patch`, when an enchant script is added or edited), or when the pre-flight says a

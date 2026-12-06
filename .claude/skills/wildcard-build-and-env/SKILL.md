@@ -1,10 +1,11 @@
 ---
 name: wildcard-build-and-env
-description: How the patched Wildcard world server is built on GitHub Actions, and how to stop a 3½ hour build failing late. Covers build-worldserver.yml step by step (what fails where, with the error text), scripts/resolve_release.py and the pinned commits, release tags wcme-server-X-buildN, the automatic rebuild rule (a build whenever patches/ changed) and the rebuild tick box, starting and watching a build, the catalogue of past build failures, quick pre-push checks (check_patch_files.py, which_build.py), proposed workflow improvements, the for-083 branch story, and what to do after a new CoA or manager release. Load it when "the build failed" at any step ("Apply our patches", "Configure", "Build worldserver", "Publish as a release"), before starting a build, when asked "is my fix in a build yet" or "why did the nightly build do nothing", when a new manager release appears, or before touching .github, scripts/resolve_release.py or vm/. If the failed step is "Apply our patch scripts" (a moved anchor), fix it with wildcard-patch-authoring.
+description: How the patched world server is built on GitHub Actions and how to stop a 3.5 hour build failing late - workflow steps, release tags, past failures, pre-push checks. Use for "the build failed" or "is my fix in a build yet".
 ---
 
 
 # Wildcard build and environment
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Builds are the most expensive routine event in this project. One takes about 3½ hours on GitHub
 (builds 61 to 74: 3h30 to 3h45, one outlier at 6h11; README.md's "about 1.5-3 hours" is out of

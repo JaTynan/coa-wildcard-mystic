@@ -1,10 +1,11 @@
 ---
 name: wildcard-architecture-contract
-description: START HERE when new to James's Wildcard WoW server project (coa-wildcard-mystic). The whole system on one page (GitHub repo, Actions build, releases, the Windows VM, CF-Server-Manager, world and auth servers, MySQL, patch night, settings kit, SQL fixes, addons, client patch, launcher, site, sign-up and status services, Ollama bot chat), the load-bearing design decisions and why they were made, the numbered invariants that must keep holding with a check for each (check_contract.py), known violations and weak points with severity, and a decision table for which layer a change belongs in. Load it when asked "I am new, where do I start", "how does this all fit together", "which layer does this belong in", "why is it built this way", "is it safe to change how patch night, the build, the SQL reset or the settings kit works", or before designing or reviewing a change that crosses layers. Not a how-to for any single layer; for the date a merged change goes live, load wildcard-run-and-operate.
+description: START HERE when new to the Wildcard server project. The whole system on one page, the design decisions and why, the invariants that must hold, and which layer a change belongs in. Use before a change that crosses layers.
 ---
 
 
 # Wildcard architecture contract
+<!-- checked: 2026-12-04 eb6ea6b -->
 
 What the system is, why it is shaped this way, and what must stay true. Read it before you change anything that
 touches more than one layer. Facts are from the checkout at `fcfee51` (PR #232's head: `62a26e4`, the #230 merge,

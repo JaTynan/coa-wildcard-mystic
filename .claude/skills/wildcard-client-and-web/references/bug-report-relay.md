@@ -1,4 +1,5 @@
 # The in-game Report Bug relay, exactly as built
+<!-- checked: 2026-12-06 224f212 -->
 
 Sources read on 2026-11-22: `signup/WildcardSignup.py` lines 479-557 (the relay, merged in PR #147, commit
 `eb2b3a2`, 14 Nov), `server-settings/server-settings.txt` lines 598-602, `patch-night/PatchNight.ps1` lines 701-702,

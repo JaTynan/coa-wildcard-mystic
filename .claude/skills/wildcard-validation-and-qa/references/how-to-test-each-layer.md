@@ -1,4 +1,5 @@
 # How to test each layer today, step by step
+<!-- checked: 2026-11-24 d0ae2bd -->
 
 Read this when you have a change in hand and need to know exactly what to run to earn each rung of the evidence
 ladder (the ladder itself is in SKILL.md). "Today" means with what exists on 2026-11-22: no test suite, no smoke

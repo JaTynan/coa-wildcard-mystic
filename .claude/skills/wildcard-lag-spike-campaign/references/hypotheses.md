@@ -1,4 +1,5 @@
 # The hypothesis menu
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Ranked on 2026-11-22 by how well each fits the one day of data in `evidence-2026-11-22.md` (A1-A14 there) plus the
 history in `timeline.md`. **None is proven.** A rank is a prior for choosing the next experiment, nothing more.

@@ -1,4 +1,5 @@
 # Reference run: the real logs of 22 November 2026
+<!-- checked: 2026-11-22 5d3179d -->
 
 Read this when you need a known example of what each script finds on the real server's files, or one day to
 compare a later day against.

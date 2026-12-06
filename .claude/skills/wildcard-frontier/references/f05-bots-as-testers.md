@@ -1,4 +1,5 @@
 # F5. Bots and the console as testers
+<!-- checked: 2026-11-22 5d3179d -->
 
 Everything under "First three steps", "Milestone" and "Wrong paths" is a **Proposed practice (not yet adopted by James)**.
 Facts were checked on 2026-11-22 against the repository and the pinned upstream sources (core `c3f2fd4b`, SQUID

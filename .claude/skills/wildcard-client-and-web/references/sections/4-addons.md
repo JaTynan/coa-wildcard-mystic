@@ -1,4 +1,5 @@
 ## 4. Addons
+<!-- checked: 2026-12-06 2863fde -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

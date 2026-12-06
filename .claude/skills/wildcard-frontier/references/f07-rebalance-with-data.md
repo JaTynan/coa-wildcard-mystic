@@ -1,4 +1,5 @@
 # F7. Goal C: re-balancing Wildcard and Mystic Enchants with data
+<!-- checked: 2026-11-22 5d3179d -->
 
 Everything under "First three steps", "Milestone", "Wrong paths" and the cost template is a **Proposed practice (not yet adopted by James)**. Facts were checked on 2026-11-22. Table definitions come from the pinned core's SQL files;
 **whether each table holds useful rows on the live server was not checked**. Classify every step with

@@ -1,4 +1,5 @@
 ## 3. The five data flows
+<!-- checked: 2026-12-04 b655cbf -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 
