@@ -39,7 +39,7 @@ APOSTATE_HOLY_FIRE_HIT = 9990026  # Cauterizing Flames: Flames of the Apostate g
 SPELLMOD_RESIST_MISS_CHANCE = 16
 # Undead Grave Defiance (patches/72-racial-grave-defiance.ps1)
 GRAVE_DEFIANCE = 9990027           # below 35% health: stacks = bonus damage and healing in percent
-GRAVE_DEFIANCE_COOLDOWN = 9990028  # 45 sec after the bonus ends
+GRAVE_DEFIANCE_COOLDOWN = 9990028  # a debuff for 1 min after the bonus ends
 GRAVE_GHOUL = 9990029              # risen as a ghoul for 10 sec
 GRAVE_GHOUL_COOLDOWN = 9990030     # retired (21 November): the old 10 min debuff, kept so worn copies load and go
 BOOK_GRAVE_DEFIANCE = 9990031      # its spellbook entry
@@ -91,7 +91,7 @@ PLAINSRUNNING_HERD = 9990058       # stacks: the bonus running speed in percent 
 AMBUSH_RECHARGING = 9990059        # debuff while Ambush can't be readied again (the server sets the duration)
 # Tauren War Stomp (patches/54-racial-plainsrunning.ps1): moving while it casts
 PLAINSRUNNING_STOMPING = 9990060   # hidden: 80% slower while War Stomp casts
-GRAVE_FEAST = 9990061              # stacks: Cannibalize charges; rising as a ghoul takes all 20 (the server adds them)
+GRAVE_FEAST = 9990061              # stacks: Cannibalize charges, up to 100; rising needs 10, revives at stacks % health
 GORGED = 9990062                   # after a full Cannibalize: 2% of maximum health a second for 10 sec
 OBS_MOD_HEALTH = 20                # aura: heal a percent of maximum health each tick
 # Tauren Juggernaut (patches/54-racial-plainsrunning.ps1): tiers by how full Plainsrunning is (the server keeps them)
@@ -355,38 +355,42 @@ SPELLS = {
                    '', ICON_BANNER_DRAENEI, 0, [(DUMMY, 0, 0)], {4: BOOK_PASSIVE}),
     BOOK_GRAVE_DEFIANCE: ('Grave Defiance',
                           'Below 35% health, you deal and heal more, rising evenly to 30% more at 1% health (about 13% '
-                          'at 20%, 22% at 10%). It lasts up to 15 sec, then can\'t start again for 45 sec. When a hit '
+                          'at 20%, 22% at 10%). It lasts up to 15 sec, then can\'t start again for 1 min. When a hit '
                           'would kill you, you rise as a ghoul for 10 sec instead, dealing and healing 30% less; the '
                           'ghoul can\'t die or be healed. A killing blow on an enemy worth experience or honor brings '
-                          'you back at 20% health; otherwise you die when it ends. Rising takes 20 charges of Grave '
-                          'Feast, all used up: each tick of Cannibalize adds one (5 for a full channel). Not from '
-                          'falling, lava or drowning, or against your duel opponent.',
+                          'you back with health equal to your Grave Feast stacks, in percent; otherwise you die when '
+                          'it ends. Rising needs at least 10 stacks of Grave Feast and uses them all: each tick of '
+                          'Cannibalize adds two (10 for a full channel), up to 100. Not from falling, lava or '
+                          'drowning, or against your duel opponent.',
                           '', 4153, 0, [(DUMMY, 0, 0)], {4: BOOK_PASSIVE}),
     # Grave Defiance's buffs (the server sets every timer)
     GRAVE_DEFIANCE: ('Grave Defiance',
                      'Below 35% health, damage and healing done increased by up to 30% as your health falls. Lasts up '
-                     'to 15 sec, then can\'t start again for 45 sec.',
+                     'to 15 sec, then can\'t start again for 1 min.',
                      'Damage and healing done increased. The number is the bonus in percent.',
                      4153, 30, [(MOD_DAMAGE_PERCENT_DONE, 1, ALL_SCHOOLS), (MOD_HEALING_DONE_PERCENT, 1, 0)]),  # achievement_boss_devourerofsouls
     GRAVE_DEFIANCE_COOLDOWN: ('Grave Defiance (cooldown)',
                               'Grave Defiance has ended and can\'t start again until this runs out.',
                               'Grave Defiance can\'t start again until this runs out.',
-                              13716, 0, [(DUMMY, 0, 0)], {7: KEPT_THROUGH_DEATH}),  # inv_helmet_168
+                              13716, 0, [(DUMMY, 0, 0)],
+                              {4: 0x80000000 | DEBUFF | NO_IMMUNITIES, 7: KEPT_THROUGH_DEATH}),  # inv_helmet_168
     GRAVE_GHOUL: ('Risen Ghoul',
                   'Risen as a ghoul: damage and healing done reduced by 30%, and you can\'t die or be healed. A killing '
-                  'blow on an enemy worth experience or honor brings you back at 20% health; otherwise you die when '
-                  'this ends.',
-                  'Risen as a ghoul. Land a killing blow to come back at 20% health, or die when this ends. Damage '
-                  'and healing done reduced by 30%.',
+                  'blow on an enemy worth experience or honor brings you back with health equal to your Grave Feast '
+                  'stacks, in percent; otherwise you die when this ends.',
+                  'Risen as a ghoul. Land a killing blow to come back with health equal to your Grave Feast stacks in '
+                  'percent, or die when this ends. Damage and healing done reduced by 30%.',
                   3254, 0, [(MOD_DAMAGE_PERCENT_DONE, -30, ALL_SCHOOLS), (MOD_HEALING_DONE_PERCENT, -30, 0)],
                   {4: 0x80000000 | NO_IMMUNITIES, 131: VISUAL_DARK_BANISH}),  # achievement_dungeon_coablackdragonflight
     GRAVE_GHOUL_COOLDOWN: ('Grave Hunger', 'No longer used.', '', 3254, 0, [(DUMMY, 0, 0)],
                            {4: 0x80000000 | DEBUFF | NO_IMMUNITIES | HIDDEN, 7: KEPT_THROUGH_DEATH}),
     GRAVE_FEAST: ('Grave Feast',
-                  'Charges to rise as a ghoul when a hit would kill you: rising takes all 20. Each tick of '
-                  'Cannibalize adds one (5 for a full channel). Kept through death.',
-                  'Charges to rise as a ghoul: rising takes all 20. Each Cannibalize tick adds one.',
-                  146, 20, [(DUMMY, 0, 0)], {4: 0x80000000 | NO_IMMUNITIES, 7: KEPT_THROUGH_DEATH}),  # Cannibalize's icon
+                  'Stacks to rise as a ghoul when a hit would kill you: rising needs at least 10 and uses them all, '
+                  'and a killing blow by the ghoul brings you back with this many percent of your health. Each tick '
+                  'of Cannibalize adds two (10 for a full channel), up to 100. Kept through death.',
+                  'Rise as a ghoul with 10 or more, and come back with this many percent of your health. Each '
+                  'Cannibalize tick adds two.',
+                  146, 100, [(DUMMY, 0, 0)], {4: 0x80000000 | NO_IMMUNITIES, 7: KEPT_THROUGH_DEATH}),  # Cannibalize's icon
     GORGED: ('Gorged',
              'Regenerating 2% of maximum health every second for 10 sec, after a full Cannibalize.',
              'Regenerating $s1% of maximum health every second.',
