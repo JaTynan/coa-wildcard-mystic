@@ -6159,3 +6159,177 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_madness_old_gods_summon);`n    RegisterSpellScript(spell_wcme_electrified_grasp_gate);`n    RegisterSpellScript(spell_wcme_goldrinns_guile_talent);`n    RegisterSpellScript(spell_wcme_goldrinns_guile_buff);`n    RegisterSpellScript(spell_wcme_goremaws_bite_talent);`n    RegisterSpellScript(spell_wcme_goremaws_bite_buff);`n    RegisterSpellScript(spell_wcme_swashbuckling_duelist);`n    RegisterSpellScript(spell_wcme_swashbuckling_duelist_buff);`n    new wcme_wave2_b01_hooks();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 2, code batch 03 (6 Dec 2026; docs/audits/ability-ledger.csv): the parts of four entries that data batch 03
+# (sql/enchants/239-241) could not reach. sql/enchants/242-wave2-code-03-scripts.sql binds the scripts; the hook class
+# needs no rows.
+# - Twilight Eruption (998840): Lava Burst damage extends every rank and copy of your own Vampiric Touch and Unstable
+#   Affliction on the target by the helper's second value (998843, 1 sec). The rule in 239 still fires the helper; this
+#   script replaces both of the helper's effects, which named one rank each and also matched other casters' auras.
+# - Felblade (276067; CoA 984168 and its ranks, 1576328): casting any Chaos Bolt or Fel Cleave finishes the cooldown of
+#   every Felblade copy you have (James, 6 Dec: the CoA copy's own 4 sec design may be overridden).
+# - Sharpened Blade (272359; the enchant's 1570440, CoA Deadly Bite's 983798): the next Savage Blade deals the buff's
+#   own percentages more, one against monsters and one against players (modifier kinds the core ignores), and uses it up.
+# - Demonic Influence (272728): each time it gives the pet its buff (only in Metamorphosis, the rule in 239), your Wild
+#   Imps get the same buff.
+Write-Host "Patch: fix wave 2 code batch 03 (Twilight Eruption, Felblade, Sharpened Blade, Demonic Influence)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 03 (6 Dec 2026). sql/enchants/242-wave2-code-03-scripts.sql binds the scripts; the
+// hook class needs no rows.
+namespace WcmeW2c03
+{
+static bool Named(SpellInfo const* spell, char const* name)
+{
+    return spell && spell->SpellName[0] && std::strcmp(spell->SpellName[0], name) == 0;
+}
+
+static constexpr std::array<uint32, 7> Felblades = { 276067, 984168, 984187, 984188, 984189, 984190, 1576328 };
+static constexpr std::array<uint32, 3> SharpenedBlades = { 272359, 983798, 1570440 };
+static constexpr int32 SpellModDamageVsMonsters = 38;
+static constexpr int32 SpellModDamageVsPlayers = 36;
+}
+
+// Twilight Eruption helper (998843): its second effect's value is added to the caster's own Vampiric Touch and Unstable
+// Affliction (any rank or copy that deals damage over time) on the target. The first effect is the same extension
+// for the other spell in the data, so it only stands down.
+class spell_wcme_twilight_eruption_extend : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_twilight_eruption_extend);
+
+    void StandDown(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Extend(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        int32 const ms = GetEffectValue();
+        if (!caster || !target || ms <= 0)
+            return;
+        for (auto const& [id, application] : target->GetAppliedAuras())
+        {
+            Aura* aura = application->GetBase();
+            SpellInfo const* info = aura->GetSpellInfo();
+            if (aura->GetCasterGUID() != caster->GetGUID() || aura->GetDuration() <= 0 ||
+                !(WcmeW2c03::Named(info, "Vampiric Touch") || WcmeW2c03::Named(info, "Unstable Affliction")) ||
+                !(info->HasAura(SPELL_AURA_PERIODIC_DAMAGE) || info->HasAura(SPELL_AURA_PERIODIC_LEECH)))
+                continue;
+            int32 const duration = int32(std::min<int64>(INT32_MAX, int64(aura->GetDuration()) + ms));
+            if (duration > aura->GetMaxDuration())
+                aura->SetMaxDuration(duration);
+            aura->SetDuration(duration);
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_twilight_eruption_extend::StandDown, EFFECT_0, SPELL_EFFECT_ASCENSION_REFRESH_AURA);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_twilight_eruption_extend::Extend, EFFECT_1, SPELL_EFFECT_ASCENSION_REFRESH_AURA);
+    }
+};
+
+// Felblade: bound to every Chaos Bolt and Fel Cleave a player can cast (sql 242); the cast finishes the cooldown of
+// each Felblade copy the player has.
+class spell_wcme_felblade_reset : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_felblade_reset);
+
+    void HandleAfterCast()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player)
+            return;
+        for (uint32 felblade : WcmeW2c03::Felblades)
+            if (player->HasSpellCooldown(felblade))
+                player->RemoveSpellCooldown(felblade, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_felblade_reset::HandleAfterCast);
+    }
+};
+
+// Demonic Influence (272728): bound next to the core's rule script (sql 241), whose Metamorphosis rule decides whether
+// the effect procs at all. When it does, the pet's buff (the effect's trigger spell) also goes on every Wild Imp you
+// control, or is renewed there.
+class spell_wcme_demonic_influence_imps : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_demonic_influence_imps);
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        Unit* owner = GetTarget();
+        uint32 const buff = aurEff->GetSpellInfo()->Effects[aurEff->GetEffIndex()].TriggerSpell;
+        if (!owner || !buff)
+            return;
+        for (Unit* minion : owner->m_Controlled)
+        {
+            if (!minion || !minion->IsAlive() || minion->GetTypeId() != TYPEID_UNIT || minion->GetName() != "Wild Imp")
+                continue;
+            if (Aura* aura = minion->GetAura(buff, owner->GetGUID()))
+                aura->RefreshDuration();
+            else
+                owner->AddAura(buff, minion);
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_demonic_influence_imps::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// Sharpened Blade (272359; 983798 and 1570440 are the same buff for CoA's Deadly Bite and the enchant): the next Savage
+// Blade deals the buff's percentage modifier of kind 38 more against a monster, or of kind 36 against a player (the
+// core ignores both kinds; their amounts already count the stacks), and uses the buff up. Players only, Hunter spells
+// with Savage Blade's family flag only; the aura lookups and the name come after those.
+class wcme_wave2_c03_hooks : public UnitScript
+{
+public:
+    wcme_wave2_c03_hooks() : UnitScript("wcme_wave2_c03_hooks", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (!target || !attacker || !spellInfo || damage <= 0 || target == attacker || !attacker->IsPlayer() ||
+            spellInfo->SpellFamilyName != SPELLFAMILY_HUNTER || !(spellInfo->SpellFamilyFlags[0] & 0x80000))
+            return;
+        int32 const kind = target->IsPlayer() ? WcmeW2c03::SpellModDamageVsPlayers : WcmeW2c03::SpellModDamageVsMonsters;
+        int32 pct = 0;
+        bool used = false;
+        for (uint32 buff : WcmeW2c03::SharpenedBlades)
+        {
+            Aura* aura = attacker->GetAura(buff);
+            if (!aura || !WcmeW2c03::Named(spellInfo, "Savage Blade"))
+                continue;
+            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+                if (AuraEffect const* effect = aura->GetEffect(i))
+                    if (effect->GetAuraType() == SPELL_AURA_ADD_PCT_MODIFIER && effect->GetMiscValue() == kind)
+                        pct += effect->GetAmount();
+            used = true;
+        }
+        if (!used)
+            return;
+        for (uint32 buff : WcmeW2c03::SharpenedBlades)
+            attacker->RemoveAurasDueToSpell(buff);
+        if (pct > 0)
+            damage = int32(std::min<int64>(INT32_MAX, int64(damage) * (100 + pct) / 100));
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_twilight_eruption_extend);`n    RegisterSpellScript(spell_wcme_felblade_reset);`n    RegisterSpellScript(spell_wcme_demonic_influence_imps);`n    new wcme_wave2_c03_hooks();`n")
+Set-Content $file $text -NoNewline
+}

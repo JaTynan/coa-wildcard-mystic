@@ -6,7 +6,7 @@
 --     A player who also has Blood for the Blood God (983070) already gets the buff from that enchant's own script, so the
 --     rule holds back then (condition stacks:983070=0): one buff, no double hit (James, 6 Dec).
 --  2. Felblade (276067): only the spell power and attack power shares are fixed (file 240). The cooldown reset on Chaos
---     Bolt and Fel Cleave needs a helper passive the tables do not have: not done.
+--     Bolt and Fel Cleave is code (patch 55, code batch 03; bindings in file 242).
 --  3. Forbidden Dance (271997): the buff it grants (271985) now throws the Shadow Dagger (271987) on every Ambush while
 --     it is up (action table; the proc row on the buff limits it to Ambush).
 --  4. Traumatic Wounds (273713): Claw, Shred, Ravage, Mangle (Cat) and Bloodthirst damage now extends Rip and Rake (273717).
@@ -26,8 +26,8 @@
 --     stays (James, 6 Dec; the addon's tooltip note names it), and the tooltip's 1 sec internal cooldown is added. The
 --     CoA copy (1151625) has its own tooltip (Instant, Wound, Mind-Numbing) and its own core row, so it is left alone.
 --  9. Twilight Eruption (998840): Mind Blast or Haunt damage now cuts Lava Burst's cooldown (998844) and Lava Burst damage
---     extends Vampiric Touch and Unstable Affliction (998843, additive, rebuilt in file 240). Only rank 1 of those two is
---     extended (the helper names one spell id per effect); the other ranks need code.
+--     extends Vampiric Touch and Unstable Affliction (998843, additive, rebuilt in file 240). Until the build with patch 55
+--     code batch 03 only rank 1 is extended; that build's script on 998843 (file 242) extends every rank and copy instead.
 -- 10. Icy Onslaught (299101): the damage reduction (299102) is now given when the empowered Rune Strike hits (hit phase: its
 --     damage modifier is applied only when the strike hits); the proc row also takes over using up the empowerment.
 -- 11. Revengeful Sentinel (299131): the Shield Wall cooldown cut (299132) now happens when the empowered Revenge hits; the proc
@@ -41,8 +41,8 @@
 -- 15. Unrelenting Wrath (272318): casting it also cuts Frenzy Shot's cooldown (helper 272322, a cast link). The lesser
 --     Beast Within clause is not done: its helper (984398) is empty and nothing says what it should be.
 -- 16. Sharpened Blade (272360): it now fires only on Deadly Bite damage (it fired on any melee ability), at 50%. Its buff's
---     damage bonuses use modifier kinds the core ignores (file not changed): partly fixed.
--- 17. Demonic Influence (272728): the pet buff is now given only while you are in Metamorphosis. Wild Imps are not covered.
+--     damage bonuses use modifier kinds the core ignores: they are code (patch 55, code batch 03).
+-- 17. Demonic Influence (272728): the pet buff is now given only while you are in Metamorphosis. Wild Imps: code batch 03.
 -- 18. Wild Felfire (272762): the fiery rain now comes only from Chaos Bolt damage (every Chaos Bolt rank and copy) instead of
 --     every harmful spell hit. Scaling in file 240.
 -- 19. Assuaging Shadows (272809): casting Shadow Dance now releases the Shadow Nova (damage 272806 and slow 272810; it fired

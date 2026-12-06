@@ -6,6 +6,8 @@
 -- Phalanx Strike (274266): a second effect gives Shield Slam the same percent as Javelin, as helper 274320 holds it.
 -- Twilight Eruption: 998840's first effect now triggers Lava Burst's cooldown cut (998844) and a copy of it as second effect
 --   triggers the extension (998843), which is made additive (MiscValueB 1) so it adds a second instead of setting it.
+--   With the build that has patch 55 code batch 03, a script on 998843 (file 242) replaces both of its effects; this
+--   row then only keeps the helper's targeting and value.
 -- Spell power and attack power shares come from the tooltips, only where the core has no row of its own (guarded insert):
 --   Felblade 276067, Purification By Light 270767 / 270768, Cleansing Flames 271201 / 271197, Wild Felfire 272772, Twilight
 --   Torment 273751, Twilight Treason 273756.
