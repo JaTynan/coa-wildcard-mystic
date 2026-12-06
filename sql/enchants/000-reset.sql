@@ -9,6 +9,8 @@ DELETE FROM `spell_linked_spell` WHERE `comment` LIKE 'WCME:%';
 DELETE FROM `conditions` WHERE `Comment` LIKE 'WCME:%';
 DELETE `s` FROM `spell_dbc` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_dbc' AND `o`.`id` = `s`.`ID`;
 DELETE `p` FROM `spell_proc` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_proc' AND `o`.`id` = `p`.`SpellId`;
+-- Core rows that file 239 replaces or removes (Deadly Brew -51625, Vindication chain -9452) come back from the one-off backup.
+INSERT IGNORE INTO `spell_proc` SELECT * FROM `wcme_backup_spell_proc` WHERE `SpellId` IN (-9452, -51625);
 -- Tables read by the patched world server (from the build with the teach/override change); this repo owns
 -- them outright, so they are emptied and refilled by the files after this one.
 CREATE TABLE IF NOT EXISTS `wcme_enchant_teach` (`enchant_spell` INT UNSIGNED NOT NULL, `taught_spell` INT UNSIGNED NOT NULL,
@@ -40,8 +42,8 @@ DELETE `l` FROM `coa_mystic_enchant_aura_link` `l` JOIN `wcme_owned` `o` ON `o`.
 DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%';
 -- Bonus rules we add to the core's Mystic Enchant bonus table (file 194): marked by a comment starting WCME:.
 DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%';
--- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212 and 219), listed in wcme_owned as core_script.
-DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon',
+-- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241 and 254), listed in wcme_owned as core_script.
+DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage') AND `o`.`id` = `s`.`spell_id`;
 -- Core and base proc rows that file 252 replaces (Dreadnaught, Second Sunrise, The Art of War, Juggernaut, Improved Consecration,
 -- Bloodbath), put back with the values the core ships, so removing file 252 restores them.

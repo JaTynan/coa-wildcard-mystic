@@ -153,7 +153,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 983730,Spot Weakness,Epic,100097,needs-code,proc on a placeholder,live,linked to working twin,285387,003-twin-links-close.sql,,
 84510,Unbounded Spell Slinger,Legendary,1176111,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",1568060,004-twin-links-dedup.sql,,
 977711,Unstable Void,Epic,1178609,needs-code,proc on a placeholder,live,linked to working twin,1585375,003-twin-links-close.sql,,
-276308,Violent Combo,Uncommon,201292,needs-code,proc on a placeholder,live,linked to twin; twin given proc settings (spell_proc): fires when Shield Slam hits,1576793,005-twin-procs.sql,,
+276308,Violent Combo,Uncommon,201292,needs-code,proc on a placeholder,unverified,"20% chance on Rogue and Druid finishing moves to give 2 combo points (spell_proc + action table); Shield Slam twin path replaced by wave 2 data batch 03",,239-wave2-data-03.sql,,
 965445,Whispers of the Old Gods,Legendary,1178520,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",272950,004-twin-links-dedup.sql,,
 850093,Cauterize,Epic,405111,teaches-needs-code,teaches a broken spell,live,linked to working twin,1181410,003-twin-links-close.sql,,
 851989,Frost Shot,Rare,404449,teaches-needs-code,teaches a broken spell,live,linked to working twin,982145,003-twin-links-close.sql,,
