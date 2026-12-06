@@ -44,7 +44,8 @@ Wrath of the Lich King behaviour says, or tweaks a number; a missing vendor item
 
 The agent merges when every gate passes, no hard stop applies, and the change is in scope, whatever its class from
 the matrix: the matrix in `change-risk.md` still goes in the pull request for the record. Any hold, any hard stop, anything out of scope
-or any failed check sends it to James. At most five automatic merges per player per day (James: "We find entire builds are broken so might be multiple
+or any failed check sends it to James. At most ten fix pull requests a day in total, automatic or not, to keep usage down (James, 6 Dec); confirmed reports
+over that wait for the next run, most players affected first. Within that, at most five automatic merges per player per day (James: "We find entire builds are broken so might be multiple
 talents that need fixing"), each its own small pull request; one report about a broken build may need several.
 Count a player's reports by the account number at the start of the hidden marker, without quoting it or looking it up.
 Notify James on each: assign him the pull request, comment on the player's issue with the pull request link and
@@ -70,6 +71,7 @@ may revert an automatic merge that breaks the build or the 4:37 am check.
    5. Wait for green checks. Then run a fresh `security-reviewer`, pass 2, on the head commit, with pass 1's findings.
    6. Merge when both passes say merge and every gate holds; otherwise assign James and say what held it.
    Stop starting new C++ fixes after about 7 pm Sydney; SQL fixes can merge until patch night.
+   Stop after ten fix pull requests in a day, counting earlier runs that day.
 5. Update the handoff issue: one line per automatic merge under "Automatic merges", and each pull request waiting
    for James under "Needs James".
 6. Finish with a short summary: issues read, verdicts, pull requests merged, pull requests waiting for James.
