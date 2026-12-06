@@ -1,4 +1,5 @@
 # Diagnostic file formats: exact shapes and where each comes from
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Read this when a parser stops matching, when you write a new parser, or when you need to know what one number in
 a log really means. Every shape below was checked two ways on 2026-11-22: against the code that writes it, and

@@ -1,4 +1,5 @@
 # What is recorded as tested, 2026-11-22
+<!-- checked: 2026-11-22 5d3179d -->
 
 Read this when someone asks "has X been tested?" or "how much of this is proven?". Every number here comes from
 `scripts/tested_inventory.py` run against commit `fcfee51` on 2026-11-22; re-run it rather than trusting this page

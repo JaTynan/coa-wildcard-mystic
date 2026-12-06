@@ -1,4 +1,5 @@
 # VM file map
+<!-- checked: 2026-11-22 5d3179d -->
 
 **From the repo; not re-verified on the VM on 2026-11-22.** Every path below was read from a script or document in
 this repository (checkout `fcfee51`, PR #232's head; the files described are identical on `origin/main` `d3e030f`). Paths use the script defaults: server `C:\Games\CoA Server`, client

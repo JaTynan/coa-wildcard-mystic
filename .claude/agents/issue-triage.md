@@ -1,6 +1,6 @@
 ---
 name: issue-triage
-description: Triages one player report (a GitHub issue labelled "player report") on the Wildcard realm - what the player saw, what it maps to (ability, talent, enchant, quest, zone), whether it is already fixed, a duplicate or not enough to act on, and what kind of fix it would need. Use from the daily player-issue run, one issue per call. Read only; never comments, labels, fixes or classifies risk.
+description: Triages one player report issue - what was seen, what it maps to, whether fixed, duplicate or unclear, and the kind of fix needed. Use from the daily player-issue run, one issue per call. Read only.
 model: sonnet
 tools: Read, Grep, Glob, Bash
 ---

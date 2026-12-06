@@ -1,10 +1,11 @@
 ---
 name: wildcard-analysis-and-method
-description: First-principles analysis recipes and the research method for the Wildcard server (CoA / AzerothCore 3.3.5a, about 750 bots). Load when a task needs to prove a cause or justify a number before changing anything ("prove it before changing it", "is this number justified") - proc rate and buff uptime arithmetic, an effect applied twice, a number chosen by analogy with a similar ability, tick budget and bot capacity, why averages hide spikes, a query that scans a whole table, a file or counter that grows or overflows, finding which layer owns a bug by swapping one, reading a patch diff for per-tick cost, drop-rate and XP sums. Also for turning a hunch into an accepted change - writing the prediction down before running, the evidence bar, one change at a time, a reviewer told to break the claim, preparing a Fable case file, retiring a failed idea in writing. Each recipe has a worked example from this repository. Not for running measuring tools, the lag campaign or acceptance thresholds.
+description: Recipes to prove a cause or justify a number before a change (proc and uptime sums, tick budget, double application, which layer owns a bug) and the research method - prediction first, evidence bar, Fable case files.
 ---
 
 
 # Wildcard: analysis recipes and research method
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 **Purpose.** Stop two failures that cost this project the most: a change shipped on a guess that later has to be
 undone, and a 3½ hour build spent to learn something a sum on paper would have told you. Part A is eleven

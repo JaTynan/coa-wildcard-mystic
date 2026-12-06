@@ -1,10 +1,11 @@
 ---
 name: wildcard-client-and-web
-description: Everything James's friends touch on the Wildcard WoW server - the Windows and Linux launchers, the download site and its manifest (wildcard.jtlab.cc), Publish-WildcardSite and Setup-WildcardSite, the sign-up service (join.jtlab.cc, invite code, human check), the status, leaderboards, pets and Recent changes pages, the in-game Report Bug to GitHub issue relay, the client addons (WildcardEnchants, WildcardMastery, WildcardCombatLogFix, pinned third-party addons), the client patch patch-ZZW.MPQ and its builders, and the realm address. Load it when "a friend cannot connect", "the launcher is stuck", "sign-up fails", "the site or What's new box is stale", "my Report Bug never became an issue"; before changing anything under launcher/, signup/, addon/ or client-patch/, publishing the site or rebuilding the client patch; or when assessing goal E (custom client with updating, issue submission, news). Triage of what a player report asks for belongs to wildcard-change-control.
+description: What players touch - launchers, download site, sign-up, status pages, Report Bug relay, client addons, client patch. Use for "cannot connect", "launcher stuck", "sign-up fails", or before changing launcher/, signup/, addon/, client-patch/.
 ---
 
 
 # Wildcard: the friends-facing surface (client and web)
+<!-- checked: 2026-12-04 427c234 -->
 
 All facts were read from the repository at `origin/main` `d3e030f` on 2026-11-22. **Nothing was re-checked on the VM
 that day**: VM paths and behaviour come from the scripts, their defaults and commit messages. Where a claim could not

@@ -1,4 +1,5 @@
 # F2. A self-proving overnight deploy
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Everything under "First three steps", "Milestone" and "Wrong paths" is a **Proposed practice (not yet adopted by James)**.
 Facts were checked on 2026-11-22. Every step here touches patch night or rollback, which is **hard stop 5**: HIGH,

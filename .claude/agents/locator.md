@@ -1,6 +1,6 @@
 ---
 name: locator
-description: Finds where something is in the Wildcard repository, the CoA core or the bot modules, and returns only file:line references with a short reason each - never file contents or explanations. Use when the fact index (tools/agents/wcme_index.py card, related, similar, symbol) did not answer a "where is X" question. Cheap; read only.
+description: Returns only file:line references for a "where is X" question the fact index (tools/agents/wcme_index.py) did not answer. Cheap; read only.
 model: haiku
 tools: Read, Grep, Glob, Bash
 ---

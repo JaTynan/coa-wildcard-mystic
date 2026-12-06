@@ -1,4 +1,5 @@
 # Proven recipes, step by step
+<!-- checked: 2026-11-23 2213634 -->
 
 Read this when the decision tree in `SKILL.md` has named a recipe and you are about to write the SQL.
 Every recipe below has a real file in `sql/enchants/` to copy the shape from. Facts were checked against the

@@ -1,4 +1,5 @@
 ## What NOT to start yet (Proposed practice, not yet adopted by James)
+<!-- checked: 2026-11-24 95df351 -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

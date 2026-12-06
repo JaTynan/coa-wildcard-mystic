@@ -128,6 +128,11 @@ modules\wildcard.conf | Wildcard.AllDuplicatesFillPackBar = 1
 # A full free-pack bar gives one of each sealed card pack (Ability, Talent, Golden Ability, Golden Talent) instead of
 # one at random (11 Nov; needs the build with the patch).
 modules\wildcard.conf | Wildcard.FreePackBarGivesAllPacks = 1
+# The free-pack bar takes 150 points instead of 100, and a duplicate skill card gives 2 Darkmoon Tickets instead of 1
+# (6 Dec, James; needs the build with patch 30). 100 packs opened gave about 75 back, so prestiges meant an hour of
+# opening packs. A full bar still gives all four packs. Set 100 and 1 for the old amounts.
+modules\wildcard.conf | Wildcard.FreePackBarSize = 150
+modules\wildcard.conf | Wildcard.DuplicateTickets = 2
 # Manastorm caches open straight into the bags, one cache per use (10 Nov; needs the build with the patch): no loot
 # window, the empty cache is removed, stacked caches stay usable, a full bag sends the rest to the mailbox, and the
 # Scrolls of Fortune inside count straight away (ScrollsStraightToCurrency above).
@@ -382,6 +387,10 @@ worldserver.conf | BonusStats.ManastormCaches = 0
 # Same rate for everyone: Dynamic XP adds nothing and players cannot pick their own (.xp)
 modules\dynamicxp.conf | Dynamic.XP.Preset = 1
 modules\dynamicxp.conf | Dynamic.XP.Preset.PlayerChoice = 0
+# No ".xp" chat reminder at login or every 40 minutes (6 Dec, James: it advertised rates players cannot pick; trials
+# cover a different pace).
+modules\dynamicxp.conf | Dynamic.XP.Reminder.Enable = 0
+modules\dynamicxp.conf | Dynamic.XP.Reminder.Interval = 0
 
 # ---------------------------------------------------------------- Cross-faction play (9 Nov)
 # Alliance and Horde can be friends, group (dungeons, raids, Manastorm), share guilds, talk, whisper, mail and trade,

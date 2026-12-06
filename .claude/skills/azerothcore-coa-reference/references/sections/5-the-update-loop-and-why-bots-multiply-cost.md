@@ -1,4 +1,5 @@
 ## 5. The update loop and why bots multiply cost
+<!-- checked: 2026-11-24 12cf7ac -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

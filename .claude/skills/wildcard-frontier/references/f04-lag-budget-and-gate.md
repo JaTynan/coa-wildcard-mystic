@@ -1,4 +1,5 @@
 # F4. Lag: a performance budget and a regression gate
+<!-- checked: 2026-11-22 5d3179d -->
 
 Everything under "First three steps", "Milestone" and "Wrong paths" is a **Proposed practice (not yet adopted by
 James)**.

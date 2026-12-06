@@ -1,4 +1,5 @@
 # Public-repository checks
+<!-- checked: 2026-11-24 95df351 -->
 
 The repository `JaTynan/coa-wildcard-mystic` is public. This page has the pre-push checklist, the checks as commands,
 and what they found on 2026-11-22.

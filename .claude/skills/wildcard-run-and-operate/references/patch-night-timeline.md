@@ -1,4 +1,5 @@
 # Patch night, phase by phase
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Read from `patch-night/PatchNight.ps1` on 2026-11-22 (checkout `fcfee51`, PR #232's head; the script is identical on `origin/main` `d3e030f`; 989 lines). Line numbers refer to that
 version. Log lines in code font are copied from the script so you can search for them. Capitalised words such as REV, TAG, PATH and N

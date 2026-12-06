@@ -1,4 +1,5 @@
 # Templates
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Four forms. The case file is doctrine (`docs/agents/case-file-template.md`); the other three are
 **Proposed practice (not yet adopted by James)**: use them in PR descriptions and issues, where they cost

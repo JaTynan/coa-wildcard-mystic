@@ -1,4 +1,5 @@
 # Every `wcme_*` database table, and the rules for rows we add to core tables
+<!-- checked: 2026-11-23 2213634 -->
 
 Read this when you meet a `wcme_` name in SQL or C++ and need to know what it is, which database it lives in,
 who creates it, who reads it and when a change to it takes effect. Regenerate the list at any time with:

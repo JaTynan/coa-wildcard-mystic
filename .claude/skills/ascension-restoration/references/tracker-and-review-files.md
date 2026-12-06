@@ -1,4 +1,5 @@
 # The record files: tracker, checklist, notes, history, review lists
+<!-- checked: 2026-11-22 5d3179d -->
 
 Read this when you are about to update a record after a fix or a test, or need to know which file answers a
 question. All paths are under `enchants/` unless stated. Values and counts were derived from the files on
@@ -16,7 +17,7 @@ question. All paths are under `enchants/` unless stated. Values and counts were 
 | The method text at the top of the notes | `legendary-notes-header.md`, `epic-notes-header.md` | hand |
 | Every Legendary on the archived builder against our copies | `legendary-reference.md` (170 on the site, 199 copies here) | status column refreshed by the generator |
 | Does the core already handle this enchant? | `core-overlap-review.csv` | hand |
-| The plan, recipes and lessons | `../docs/enchant-restoration.md` | hand |
+| The plan, recipes and lessons | `docs/enchant-restoration.md` | hand |
 
 ## tracker.csv
 

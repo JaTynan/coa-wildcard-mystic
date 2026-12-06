@@ -1,4 +1,5 @@
 ## 7. What may be said in public
+<!-- checked: 2026-11-24 95df351 -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

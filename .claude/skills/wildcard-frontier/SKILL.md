@@ -1,10 +1,11 @@
 ---
 name: wildcard-frontier
-description: ADVANCED. Open problems where James's Wildcard server project (coa-wildcard-mystic) can advance - eleven frontiers covering the lag budget, minutes-not-hours C++ feedback, a self-proving overnight deploy with rollback, the player-issue-to-automatic-fix pipeline (goal A), bots as testers, completing Mystic Enchant restoration (B), data-driven re-balancing (C), retention features (D), the custom launcher (E), no-behaviour-change technical reviews, and sustainability. For each - what exists today with evidence, what blocks it, the project's asset, the first three small PRs in this repo with a risk-class estimate, and a falsifiable milestone. Load when asked "what should we build next" or "what is not built yet", how to plan or sequence the roadmap, how to make the LOW automatic path real, how to speed up or pre-check builds, how to design the issue pipeline, telemetry, balance review, retention measures or launcher work. Everything forward-looking here is a proposal until James OKs it.
+description: ADVANCED. Open problems and proposals - lag budget, fast C++ feedback, self-proving deploy, issue pipeline, bots as testers, balance by data, retention, launcher. Use for "what should we build next" and roadmap planning.
 ---
 
 
 # Wildcard frontier: where the project can advance, and the first steps
+<!-- checked: 2026-11-24 95df351 -->
 
 **Status of this document.** Every forward-looking item below is a **Proposed practice (not yet adopted by James)**;
 the designs are **design proposals (NOT BUILT YET, need James's OK)**. The facts under "Where the project stands"

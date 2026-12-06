@@ -1,4 +1,5 @@
 ## 13. Proposal: make the pre-flight a required check on pull requests
+<!-- checked: 2026-12-04 eb6ea6b -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 
