@@ -1,10 +1,11 @@
 ---
 name: wildcard-patch-authoring
-description: Writing, changing, porting and pre-flighting the server C++ patches of coa-wildcard-mystic - the patches/NN-name.ps1 scripts and *.patch files the 3½ hour build applies to the CoA core and the bot modules. Load it before creating or editing anything under patches/, before pushing a branch that touches patches/, when the build stops at the step "Apply our patch scripts" or "Apply our patches", when a build log says "Core changed", "CoA changed", "SQUID changed", "was not found exactly once" or "no longer fits release", when a new CoA core release needs the patches re-anchored, or when mystic-enchants-scripts.patch must be regenerated. Covers the Edit-Core contract, choosing anchors, script order and numbering, where new code goes, the bots / Wildcard Hero class 10 / null / database / Windows-compile checklists, the CHANGES.md row, setting line and SQL companion, and scripts/preflight.py, which proves in about a minute, with no build, that every patch applies to the pinned sources.
+description: Write, change, port or pre-flight the C++ patches under patches/. Use before editing patches/, when a build stops at "Apply our patch scripts" or says "Core changed", or after a new core release. Includes preflight.py.
 ---
 
 
 # Wildcard patch authoring
+<!-- checked: 2026-12-04 eb6ea6b -->
 
 A **patch** here is C++ that we add to somebody else's source code at build time. Nothing under `patches/` is
 compiled as it stands: the build checks out CoA's code for one release, lays our edits on top, and compiles the

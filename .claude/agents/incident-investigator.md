@@ -1,6 +1,6 @@
 ---
 name: incident-investigator
-description: Leads the investigation of a live problem on the Wildcard server (lag, freezes, crashes, a system that stopped working) and returns ranked suspects with evidence and a test plan sized to how bad it is for players. Use as soon as James or a player reports a problem that is not explained in five minutes, and again after each test night to update the incident file. Read only on the server; never changes settings or merges.
+description: Leads a live server problem (lag, freezes, crashes) - ranked suspects with evidence and a test plan sized to severity. Use when a problem is not explained in five minutes, and after each test night. Read only.
 model: opus
 tools: Read, Grep, Glob, Bash, Write
 ---

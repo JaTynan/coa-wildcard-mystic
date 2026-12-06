@@ -1,10 +1,11 @@
 ---
 name: wildcard-change-control
-description: Change control for James's Wildcard server repo (coa-wildcard-mystic) - the gate every change passes. How a change is classified (eight hard stops, impact and likelihood checks, the LOW/MEDIUM/HIGH matrix), which path it takes (automatic, James merges, Fable review), the route for each of the three sources of change (James asks, a player issue, an agent-proposed technical change), branch, PR and merge rules, rollback authority, the non-negotiables with their incidents, the pre-merge checklist, and the register of proposed practices. Load it before opening, reviewing or merging any PR; before any step that changes server behaviour (settings, SQL, patches, addons, patch night, sign-up, launcher); FIRST when "a player reported a bug" or a GitHub issue needs triage; when asked "is this safe to merge", "what risk is this", "who approves this", "can this go in tonight", "who may roll this back"; and before proposing a new process or rule. It classifies only; the fix is in the skill for that layer.
+description: The gate every change passes - hard stops, LOW/MEDIUM/HIGH risk, who approves, PR and merge rules, rollback authority. Use before opening, reviewing or merging a PR, and first for a player bug report. Classifies only.
 ---
 
 
 # Wildcard change control
+<!-- checked: 2026-12-03 a79a567 -->
 
 Facts here are as of 2026-11-22. Checked at `fcfee51` (PR #232's head: `62a26e4`, the #230 merge, plus two commits
 adding `.claude/agents/` and `docs/agents/`) and at `origin/main` `d3e030f` (#231, which adds only

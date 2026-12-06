@@ -21,7 +21,8 @@ changes is how many agents run them and how much each one reads.
    and then on the changed lines only (give it the two commit ids).
 4. **Fresh agents, short briefs.** Do not resume an author agent more than once: each resume carries its whole
    history and costs more than the last. Start a new agent with the numbered list, the branch, the files and the
-   rules. A brief names the files and line ranges to read.
+   rules. A brief is a copy of `brief-template.md`: the files and line ranges to read, what not to load, and a
+   one-line verdict first.
 5. **Nobody reads the whole ledger or the whole of patch 55.** Give an agent its own ledger rows (grep by id) and
    its own section of a patch. The lead session prepares that extract; it is cheaper than every agent finding it.
 6. **Small pull requests.** At most about 10 abilities or about 300 added lines of C++ each. Wave 1 groups had 20
@@ -57,6 +58,13 @@ when needed. Front pages went from about 97,000 words in total to about 16,000, 
   passes its budget is split in two along its `###` headings.
 - Correct, don't append: when a dated fact changes ("as of 2026-11-22"), replace the line and its date. A
   correction added under an old line doubles the cost of reading both.
+- Descriptions count too (6 Dec 2026): every session loads the description of every skill and agent, used or not.
+  Each is at most 250 characters: what it is for and when to load it. Detail belongs on the front page.
+- The same pull request runs `path_check.py` (every path named exists), `skills_index.py --check` (the skills table
+  is generated from the descriptions) and `stale_check.py --unstamped` (every skill page has its `checked:` line).
+- Before trusting an old page, run `stale_check.py --skill <name>`: it lists the files that changed since the page
+  was last read against the repository. Move a stamp only after that re-read.
+- One home per fact: James's decisions live in `decisions.md` and `docs/balance/rulebook.md`; link, never copy.
 - A budget is raised only with a reason in `budget_check.py`'s exception list and James's OK in the pull request.
 
 ## What does not change

@@ -1,4 +1,5 @@
 # Proposed workflow improvements
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Read this before suggesting any change to how builds are made.
 

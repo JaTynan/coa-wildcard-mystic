@@ -1,4 +1,5 @@
 # Templates
+<!-- checked: 2026-12-04 eab1c33 -->
 
 Copy, fill in, delete the hints. Text in `<angle brackets>` is for you to replace.
 

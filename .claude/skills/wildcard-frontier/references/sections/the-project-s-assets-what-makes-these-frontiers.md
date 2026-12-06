@@ -1,4 +1,5 @@
 ## The project's assets (what makes these frontiers reachable)
+<!-- checked: 2026-11-24 95df351 -->
 
 <!-- Moved verbatim from SKILL.md on 2026-12-04 (skill slimming). -->
 

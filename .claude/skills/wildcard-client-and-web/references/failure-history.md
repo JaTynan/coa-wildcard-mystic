@@ -1,4 +1,5 @@
 # Failure history of the friends-facing surface
+<!-- checked: 2026-11-22 5d3179d -->
 
 Every row is from a commit message or diff in this repository (read 2026-11-22). "Lesson" is the reusable part.
 To read any of them in full: `git show <hash>`.

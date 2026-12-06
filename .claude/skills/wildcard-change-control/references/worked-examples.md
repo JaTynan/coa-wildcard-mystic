@@ -1,4 +1,5 @@
 # Worked classifications of five real merged PRs
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 Read this before your first classification, or when unsure how a check is scored.
 

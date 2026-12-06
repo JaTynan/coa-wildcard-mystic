@@ -1,4 +1,5 @@
 # CoA specifics, the module set, playerbots, and the client
+<!-- checked: 2026-11-22 5d3179d -->
 
 Read this when you need to know which piece of software a behaviour belongs to (the CoA core, a CoA module,
 SQUID's bots, the client) before you decide where a fix can go, or when a bot does something a player-only

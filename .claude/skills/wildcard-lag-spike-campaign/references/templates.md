@@ -1,4 +1,5 @@
 # Templates for the campaign
+<!-- checked: 2026-11-24 3ea4d6a -->
 
 ## 1. Campaign log
 

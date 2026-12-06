@@ -1,4 +1,5 @@
 # F9. Goal E: the custom launcher with updates, issue submission and news
+<!-- checked: 2026-11-24 95df351 -->
 
 Everything under "First three steps", "Milestone" and "Wrong paths" is a **Proposed practice (not yet adopted by James)**.
 Facts were checked on 2026-11-22. Classify every step with `wildcard-change-control` first. How the launcher, site

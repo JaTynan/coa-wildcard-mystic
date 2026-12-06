@@ -1,4 +1,5 @@
 # Addons: what each does, how they talk to the server, how to test
+<!-- checked: 2026-12-06 2863fde -->
 
 Read from `addon/` and `patch-night/PatchNight.ps1` on 2026-11-22. An addon is a folder of Lua scripts the game
 client loads from `Interface\AddOns\<Name>\`; its `<Name>.toc` file lists the scripts and holds the version.
