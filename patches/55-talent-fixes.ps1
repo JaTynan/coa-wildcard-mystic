@@ -6364,3 +6364,68 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_twilight_eruption_cut);`n    RegisterSpellScript(spell_wcme_twilight_eruption_extend);`n    RegisterSpellScript(spell_wcme_felblade_reset);`n    RegisterSpellScript(spell_wcme_demonic_influence_imps);`n    new wcme_wave2_c03_hooks();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 2, code batch 05 (7 Dec 2026; James's answers on data batch 05): the buffs of Coldstrike Marksmanship
+# (277500, holds 6 charges) and I'm a Fan of Knives (277613, max 3 charges) gain one charge each time they proc, up to
+# their tooltip's maximum, instead of a recast setting the buff back to one charge. sql/enchants/248-wave2-data-05-scripts.sql
+# binds it.
+Write-Host "Patch: fix wave 2 code batch 05 (charge stacking)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 05 (7 Dec 2026). A charge buff bound here gains one charge per application, up to
+// its tooltip's maximum; the proc row's single charge is only the first application's.
+namespace WcmeW2c05
+{
+static uint8 MostCharges(uint32 spellId)
+{
+    switch (spellId)
+    {
+        case 277500: return 6;
+        case 277613: return 3;
+        default: return 1;
+    }
+}
+}
+
+class spell_wcme_charge_stack : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_charge_stack);
+
+    uint8 _before = 0;
+
+    void HandleBeforeHit(SpellMissInfo missInfo)
+    {
+        Unit* target = GetHitUnit();
+        Aura* aura = target && missInfo == SPELL_MISS_NONE ? target->GetAura(GetSpellInfo()->Id) : nullptr;
+        _before = aura ? aura->GetCharges() : 0;
+    }
+
+    void HandleAfterHit()
+    {
+        Unit* target = GetHitUnit();
+        Aura* aura = target ? target->GetAura(GetSpellInfo()->Id) : nullptr;
+        uint8 const most = WcmeW2c05::MostCharges(GetSpellInfo()->Id);
+        if (!aura || !_before)
+            return;
+        aura->SetCharges(uint8(std::min<uint32>(most, uint32(_before) + 1u)));
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_wcme_charge_stack::HandleBeforeHit);
+        AfterHit += SpellHitFn(spell_wcme_charge_stack::HandleAfterHit);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_charge_stack);`n")
+Set-Content $file $text -NoNewline
+}
