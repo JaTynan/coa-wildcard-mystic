@@ -382,6 +382,10 @@ worldserver.conf | BonusStats.ManastormCaches = 0
 # Same rate for everyone: Dynamic XP adds nothing and players cannot pick their own (.xp)
 modules\dynamicxp.conf | Dynamic.XP.Preset = 1
 modules\dynamicxp.conf | Dynamic.XP.Preset.PlayerChoice = 0
+# No ".xp" chat reminder at login or every 40 minutes (6 Dec, James: it advertised rates players cannot pick; trials
+# cover a different pace).
+modules\dynamicxp.conf | Dynamic.XP.Reminder.Enable = 0
+modules\dynamicxp.conf | Dynamic.XP.Reminder.Interval = 0
 
 # ---------------------------------------------------------------- Cross-faction play (9 Nov)
 # Alliance and Horde can be friends, group (dungeons, raids, Manastorm), share guilds, talk, whisper, mail and trade,
