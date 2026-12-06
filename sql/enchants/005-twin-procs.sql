@@ -3,6 +3,8 @@
 -- Review 2026-11-18: Blind Rage (282040) uses the core's own row again (its skill-card repairs fire it on misses); ours
 -- hid it without changing what happened, since the core's script only lets true misses through. Hellish Pursuit (285100)
 -- likewise: the core's skill-card rule fires it on Hellfire damage; ours only narrowed it to Hellfire's ticks.
+-- 6 Dec 2026: Violent Combo (276308) no longer links to 1576793 (file 239 gives it its own finisher rule); 1576793 keeps
+-- its proc row for its own Mystic Enchant copy.
 INSERT INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_dbc', 81100),
 ('spell_dbc', 983065),
@@ -30,7 +32,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (954641, 1584647, 2, 'WCME: Scattered Burst uses twin 1584647, made to fire when Scatter Shot hits'),
 (281347, 1579665, 2, 'WCME: By Fire Be Purged uses twin 1579665, made to fire when Fire Nova deals damage, once every 20 sec'),
 (983065, 285100, 2, 'WCME: Hellish Pursuit uses twin 285100 (the core fires it on Hellfire damage)'),
-(276308, 1576793, 2, 'WCME: Violent Combo uses twin 1576793, made to fire when Shield Slam hits'),
 (283200, 911162, 2, 'WCME: Scorched Ground uses twin 911162, made to fire when Living Bomb explodes, once every 8 sec');
 -- The core's own proc row for Blind Rage (skill-card repairs), as it ships (not owned, so the reset leaves it).
 REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES

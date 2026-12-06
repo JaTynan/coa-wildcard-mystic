@@ -157,7 +157,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 005,983065,Hellish Pursuit,132645,twin,.aura 983065; .list auras shows 285100; .lookup spell id 983065 for the tooltip,Hellfire deals damage sets it off,
 005,954641,Scattered Burst,132131,twin,.aura 954641; .list auras shows 1584647; .lookup spell id 954641 for the tooltip,Scatter Shot hits sets it off,
 005,283449,Scattered Burst,202085,twin,.aura 283449; .list auras shows 1584647; .lookup spell id 283449 for the tooltip,Scatter Shot hits sets it off,
-005,276308,Violent Combo,201292,twin,.aura 276308; .list auras shows 1576793; .lookup spell id 276308 for the tooltip,Shield Slam hits sets it off,
+239,276308,Violent Combo,201292,proc,.aura 276308; use Eviscerate about 10 times on a target dummy,About 1 in 5 finishers adds 2 combo points to the target; Shield Slam no longer sets it off,unverified: twin path replaced by wave 2 data batch 03
 006,983165,Absolute Zero,132651,teach,".aura 983165, open your spellbook (once per family: .additem 132651 and use the altar instead)",the taught spell is in your spellbook and works,pass: spell taught and works (2 Nov)
 006,982545,Arcanist's Explosion,132580,teach,".aura 982545, open your spellbook (once per family: .additem 132580 and use the altar instead)",the taught spell is in your spellbook and works,pass
 006,832617,Astral Storm,1178410,teach,".aura 832617, open your spellbook (once per family: .additem 1178410 and use the altar instead)",the taught spell is in your spellbook and works,works; tooltip numbers broken. Enemies hit out of combat vanish briefly and return with Astral Realm (likely its design)
