@@ -2,7 +2,8 @@
 
 Status: James's builds, 4 Dec 2026, worked out from a Season-era Bulwark video (links dead, transcript only) and
 checked against our data. Both are on the Build planner (`PLAYER_BUILDS` in `scripts/bot_builds.py`). Not tested in
-game. The bot module's own build "Bulwark" (Bulwark, Thunder Clap, Shield Slam, Shockwave) is separate and unchanged.
+game. The bot module's own build "Bulwark" (Bulwark, Thunder Clap, Shield Slam, Shockwave) is separate and unchanged;
+the planner shows "Bulwark (Defensive Stance)" in its place.
 
 ## What changed since the video
 
@@ -22,7 +23,7 @@ game. The bot module's own build "Bulwark" (Bulwark, Thunder Clap, Shield Slam, 
 | Holy Shield | Crimson Champion and Baleful Hammer enchants |
 | Either | Hammer of the Righteous, Consecration, Thunder Clap, Shield Block, Shield Wall, Divine Protection, Barkskin, Avenger's Shield, Shield Specialization, Sword and Board, Anticipation, Firm Grip, Weapon Expertise |
 
-## Bulwark tank (Defensive Stance)
+## Bulwark (Defensive Stance)
 
 | Part | Picks, best first |
 |---|---|
