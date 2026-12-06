@@ -44,7 +44,9 @@ Wrath of the Lich King behaviour says, or tweaks a number; a missing vendor item
 
 The agent merges when every gate passes, no hard stop applies, and the change is in scope, whatever its class from
 the matrix: the matrix in `change-risk.md` still goes in the pull request for the record. Any hold, any hard stop, anything out of scope
-or any failed check sends it to James. At most three automatic merges a day, each its own small pull request.
+or any failed check sends it to James. At most five automatic merges per player per day (James: "We find entire builds are broken so might be multiple
+talents that need fixing"), each its own small pull request; one report about a broken build may need several.
+Count a player's reports by the account number at the start of the hidden marker, without quoting it or looking it up.
 Notify James on each: assign him the pull request, comment on the player's issue with the pull request link and
 when it goes live, and add a line under "Automatic merges" on the handoff issue. James, or the agent that merged it,
 may revert an automatic merge that breaks the build or the 4:37 am check.
