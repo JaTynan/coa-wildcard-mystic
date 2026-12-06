@@ -713,14 +713,14 @@ modules\playerbots.conf | AiPlayerbot.BotActiveAloneForceWhenInZone = 1
 modules\playerbots.conf | AiPlayerbot.BotActiveAloneForceWhenInRadius = 300
 # Bots move into the zones players are levelling in
 modules\playerbots.conf | AiPlayerbot.RandomBotConcentrateInPlayerZone = 1
-# Bots log in when the first player does and out 2 hours after the last one leaves
+# Bots log in when the first player does and out 20 minutes after the last one leaves
 modules\playerbots.conf | AiPlayerbot.DisabledWithoutRealPlayer = 1
-# 2 hours, not SQUID's 5 minutes (6 Dec, lag test). Every return after a break of over 5 minutes logged all 750 bots
-# back in, and the first 30 minutes after a player arrives had 2 s+ freezes in 16% of minutes (1 to 5 Dec) against
-# 1.5% after. With nobody on, the bots stay logged in but mostly asleep (only forced or 5% rotation bots run AI).
-# Prediction: the login stretch shows up only after a server start or a break of over 2 hours; "Logout all bots due
-# no real player session." appears in Playerbots.log far less often. To undo, delete this line (default 300).
-modules\playerbots.conf | AiPlayerbot.DisabledWithoutRealPlayerLogoutDelay = 7200
+# 20 minutes, not SQUID's 5 (6 Dec, lag test; James chose 20 minutes over 2 hours: enough to step away and come back
+# without the full bot login). Every return after a break of over 5 minutes logged all 750 bots back in, and the first
+# 30 minutes after a player arrives had 2 s+ freezes in 16% of minutes (1 to 5 Dec) against 1.5% after.
+# Prediction: no login stretch after a break of under 20 minutes; "Logout all bots due no real player session." appears
+# in Playerbots.log less often. To undo, delete this line (default 300).
+modules\playerbots.conf | AiPlayerbot.DisabledWithoutRealPlayerLogoutDelay = 1200
 # SQUID's own canned lines back on (chat felt dead without them), with the quest ones cut to about a tenth so they do
 # not flood General as before ("just accepted [quest], let's do this!").
 modules\playerbots.conf | AiPlayerbot.RandomBotTalk = 1
