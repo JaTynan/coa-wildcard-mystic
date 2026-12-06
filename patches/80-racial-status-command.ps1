@@ -164,10 +164,12 @@ private:
                     Say(handler, "Grave Defiance: can start again in " + Time(wait) + ".");
                 else
                     Say(handler, "Grave Defiance: ready (below 35% health).");
-                if (uint32 const charges = Stacks(player, 9990061); charges >= 20)
-                    Say(handler, "Rising as a ghoul: ready (Grave Feast 20 of 20).");
+                if (uint32 const charges = Stacks(player, 9990061); charges >= 10)
+                    Say(handler, "Rising as a ghoul: ready, back at " + std::to_string(charges) +
+                        "% health after a killing blow (Grave Feast " + std::to_string(charges) + " of 100).");
                 else
-                    Say(handler, "Rising as a ghoul: Grave Feast " + std::to_string(charges) + " of 20 (each Cannibalize tick adds one).");
+                    Say(handler, "Rising as a ghoul: Grave Feast " + std::to_string(charges) +
+                        " of the 10 needed (each Cannibalize tick adds two).");
                 break;
             }
             case RACE_HUMAN:

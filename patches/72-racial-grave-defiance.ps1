@@ -1,14 +1,17 @@
 # Undead signature racial: Grave Defiance (docs/race-kits.md).
 # Below 35% health you deal and heal more, rising evenly to +30% at 1% health (about +13% at 20%, +22% at 10%): buff
 # 9990027, whose stack count is the bonus in percent. It lasts up to 15 sec at a time; when it ends (time up, healed
-# above 35%, or rising as a ghoul) it can't start again for 45 sec (marker 9990028).
+# above 35%, or rising as a ghoul) it can't start again for 1 min (marker 9990028, a debuff that can't be cancelled, so
+# it can't be clicked off to start the bonus again; it was a 45 sec buff until 6 December).
 # When a hit would kill you, you rise as a ghoul for 10 sec instead (9990029: Raise Ally's ghoul model, 30% less damage
 # and healing done). The ghoul can't die and can't be healed: it stays at 1 health. A killing blow by the ghoul on an
-# enemy worth experience or honor brings you back at 20% health; otherwise you die when it ends, credited to whoever
-# dealt the killing hit. Rising takes 20 charges of Grave Feast (9990061, a buff whose stack count is the charges, up to
-# 20, kept through death and logout), all used up when you rise; each tick of a Cannibalize channel adds one (5 for a
-# full channel, fewer if interrupted), so about four full channels between rises (James, 21 November; it replaces the
-# 10-minute Grave Hunger debuff 9990030 and Cannibalize taking 2 min off it, 20 November).
+# enemy worth experience or honor brings you back with health equal to your Grave Feast stacks, in percent of maximum
+# health; otherwise you die when it ends, credited to whoever dealt the killing hit. Grave Feast (9990061) is a buff
+# whose stack count is the charges, up to 100, kept through death and logout. Each tick of a Cannibalize channel adds
+# two (10 for a full channel, one corpse eaten; fewer if interrupted). Rising needs at least 10 and uses them all when
+# the ghoul ends, so feeding on more corpses first brings you back with more health: 10% for one, 100% for ten (James,
+# 6 December: "invest more get more"; until then 20 charges at one a tick and back at 20% health, from 21 November,
+# which replaced the 10-minute Grave Hunger debuff 9990030 and Cannibalize taking 2 min off it, 20 November).
 # Cannibalize is quicker (James, 21 November): a 2.5 sec channel (was 10) healing 4% of maximum health every half
 # second (2% until 30 November, when James asked for more of it up front; and 2% of mana, rage, energy and runic power
 # each tick), and a channel that runs to the end leaves Gorged (9990062): 20% of maximum health over 10 sec (30% until
@@ -46,11 +49,14 @@ $class = @'
 namespace WcmeGraveDefiance
 {
     constexpr uint32 Defiance = 9990027;          // the low-health bonus; stacks = percent
-    constexpr uint32 DefianceCooldown = 9990028;  // 45 sec after the bonus ends
+    constexpr uint32 DefianceCooldown = 9990028;  // a debuff for 1 min after the bonus ends
+    constexpr int32 DefianceCooldownMs = 60000;
     constexpr uint32 Ghoul = 9990029;             // risen: Raise Ally's ghoul, 30% less damage and healing done
     constexpr uint32 RetiredCooldown = 9990030;   // the old 10 min Grave Hunger debuff: taken off where still worn
-    constexpr uint32 Feast = 9990061;             // Grave Feast: stacks = charges to rise
-    constexpr uint32 FeastNeeded = 20;            // rising takes (and uses) this many; also the most you can hold
+    constexpr uint32 Feast = 9990061;             // Grave Feast: stacks = charges to rise, and the health on revival
+    constexpr uint32 FeastNeeded = 10;            // rising takes at least this many (one full Cannibalize)
+    constexpr uint32 FeastMax = 100;              // the most you can hold: back at full health
+    constexpr uint32 FeastPerTick = 2;            // each Cannibalize tick: 10 for a full channel
     constexpr uint32 Gorged = 9990062;            // after a full Cannibalize: 20% of maximum health over 10 sec
 
     inline uint32 Charges(Player* player)
@@ -59,13 +65,13 @@ namespace WcmeGraveDefiance
         return feast ? feast->GetStackAmount() : 0;
     }
 
-    // More Grave Feast charges, up to what rising takes.
+    // More Grave Feast charges, up to the most you can hold. None while risen: the ghoul spends what it rose with.
     inline void AddCharges(Player* player, uint32 gained)
     {
-        if (!gained || !player->IsAlive() || player->getRace() != RACE_UNDEAD_PLAYER ||
+        if (!gained || !player->IsAlive() || player->getRace() != RACE_UNDEAD_PLAYER || player->HasAura(Ghoul) ||
             !sConfigMgr->GetOption<bool>("Racials.GraveDefiance", true))
             return;
-        uint32 const charges = std::min(FeastNeeded, Charges(player) + gained);
+        uint32 const charges = std::min(FeastMax, Charges(player) + gained);
         Aura* feast = player->GetAura(Feast);
         if (!feast)
             feast = player->AddAura(Feast, player);
@@ -87,13 +93,13 @@ namespace WcmeGraveDefiance
         }
     }
 
-    // Ends the low-health bonus and starts its 45 sec cooldown.
+    // Ends the low-health bonus and starts its 1 min cooldown.
     inline void EndDefiance(Player* player)
     {
         player->RemoveAurasDueToSpell(Defiance);
         player->WcmeGraveActive = false;
         if (player->IsAlive())
-            Lasting(player, DefianceCooldown, 45000);
+            Lasting(player, DefianceCooldown, DefianceCooldownMs);
     }
 
     // +1% at 35% health rising evenly to +30% at 1% (about +13% at 20%, +22% at 10%).
@@ -128,8 +134,10 @@ public:
         }
         else if (player->WcmeGhoulActive)
         {
-            // Time ran out (or something removed it) without a killing blow: the death the ghoul held off.
+            // Time ran out (or something removed it) without a killing blow: the death the ghoul held off. Either way
+            // the ghoul has spent its Grave Feast.
             player->WcmeGhoulActive = false;
+            player->RemoveAurasDueToSpell(Feast);
             bool const revived = player->WcmeGhoulRevived;
             ObjectGuid const killerGuid = player->WcmeGhoulKiller;
             player->WcmeGhoulRevived = false;
@@ -156,7 +164,7 @@ public:
             // Its 15 sec ran out (or death removed it).
             player->WcmeGraveActive = false;
             if (player->IsAlive())
-                Lasting(player, DefianceCooldown, 45000);
+                Lasting(player, DefianceCooldown, DefianceCooldownMs);
             return;
         }
         if (defiance && (ghoul || !player->IsAlive() || !player->HealthBelowPct(35)))
@@ -189,20 +197,22 @@ public:
 
 private:
     // A killing blow by the ghoul on an enemy worth experience or honor (not critters, totems, pets or gray enemies)
-    // brings the player back at 20% health.
+    // brings the player back with health equal to their Grave Feast stacks, in percent of maximum health.
     static void Revive(Player* killer, Unit* killed)
     {
         using namespace WcmeGraveDefiance;
         if (!killer || !killed || !killer->HasAura(Ghoul) || !killer->isHonorOrXPTarget(killed))
             return;
+        uint32 const healthPct = std::clamp(Charges(killer), FeastNeeded, FeastMax);
         killer->WcmeGhoulRevived = true;
         killer->RemoveAurasDueToSpell(Ghoul);
+        killer->RemoveAurasDueToSpell(Feast);
         WcmeFx::Play(killer, 10297); // back to life: Unholy Presence
-        killer->SetHealth(std::max<uint32>(1, killer->CountPctFromMaxHealth(20)));
+        killer->SetHealth(std::max<uint32>(1, killer->CountPctFromMaxHealth(healthPct)));
     }
 };
 
-// Wildcard: Cannibalize's channel (20578): each tick is a Grave Feast charge for an Undead; one that runs to the end
+// Wildcard: Cannibalize's channel (20578): each tick is two Grave Feast charges for an Undead; one that runs to the end
 // leaves Gorged, the healing that carries on while moving and fighting. The last tick can fall at the very moment the
 // channel ends, so an ended channel tops the charges up to its full count.
 class spell_wcme_cannibalize : public AuraScript
@@ -214,7 +224,7 @@ class spell_wcme_cannibalize : public AuraScript
         Player* player = GetTarget()->ToPlayer();
         if (!player)
             return;
-        WcmeGraveDefiance::AddCharges(player, 1);
+        WcmeGraveDefiance::AddCharges(player, WcmeGraveDefiance::FeastPerTick);
         // Every tick restores 2% of each resource too, not just health.
         for (Powers power : { POWER_MANA, POWER_RAGE, POWER_ENERGY, POWER_RUNIC_POWER })
             if (uint32 const max = player->GetMaxPower(power))
@@ -227,7 +237,7 @@ class spell_wcme_cannibalize : public AuraScript
         if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE || !GetTarget()->IsAlive())
             return;
         if (Player* player = GetTarget()->ToPlayer())
-            WcmeGraveDefiance::AddCharges(player,
+            WcmeGraveDefiance::AddCharges(player, WcmeGraveDefiance::FeastPerTick *
                 uint32(std::max<int32>(0, effect->GetTotalTicks() - int32(effect->GetTickNumber()))));
         GetTarget()->AddAura(WcmeGraveDefiance::Gorged, GetTarget());
     }
@@ -287,8 +297,8 @@ public:
         // A battleground flag carrier drops the flag, as at death: an unkillable carrier would be a sure capture.
         if (Battleground* bg = player->GetBattleground())
             bg->EventPlayerDroppedFlag(player);
+        // Grave Feast stays until the ghoul ends: its stacks are the health to come back with.
         Lasting(player, Ghoul, 10000);
-        player->RemoveAurasDueToSpell(Feast); // rising uses every charge
         WcmeFx::Play(player, 258020); // the rise: a necromancy summon; the ghoul buff wears Dark Banish
         return health - 1;
     }
