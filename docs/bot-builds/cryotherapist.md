@@ -52,8 +52,8 @@ James played this as "Cryomancer" and shared the build that works for him (S4). 
 | Talents | Cryotherapist, Spirit Frost, Fingers of Light |
 | Gear | Oracle's Vestments 5 set and Cenarion 3 set |
 
-The website's Build planner lists it as the player build "Cryomancer healer" (`PLAYER_BUILDS` in
-`scripts/bot_builds.py`).
+The website's Build planner lists it as the player build "Cryotherapist" (`PLAYER_BUILDS` in
+`scripts/bot_builds.py`), in place of the bot build of the same name (`SUPERSEDED_BOT_BUILDS`).
 
 ## 4. The decision list
 
