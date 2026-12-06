@@ -67,9 +67,9 @@ all of them count).
 ## 6. Player build: Arcane Bullet (S3, adapted for Wildcard)
 
 The website's Build planner lists it as "Arcane Gunslinger (Arcane Bullet)" (`PLAYER_BUILDS` in
-`scripts/bot_builds.py`). The goal is to fire **Arcane Bullet** (an Aimed Shot copy that scales with ranged attack
-power) as often and as hard as possible: missiles, auto shots and Deadly Aim cut its cooldown, and Arcane Shelling,
-Arcane Blast stacks and Time Bomb make it hit harder.
+`scripts/bot_builds.py`), in place of the bot build "Arcane Gunslinger". The goal is to fire **Arcane Bullet** (an
+Aimed Shot copy that scales with ranged attack power) as often and as hard as possible: missiles, auto shots and
+Deadly Aim cut its cooldown, and Arcane Shelling, Arcane Blast stacks and Time Bomb make it hit harder.
 
 ### What changes for Wildcard
 
