@@ -16,11 +16,9 @@ A change that touches any of these always waits for James:
    server code that removes saved spells, items or progress from existing characters by its own rule; code that only
    adds does not count (Fable ruling on #393, 3 Dec 2026).
 8. The change came from a player issue and asks for something for that player (their account, character or items).
-9. New functionality: a new feature, system, setting, card, ability or command, as opposed to making an existing one
-   work as its tooltip says or changing its numbers (James, 6 Dec 2026).
-10. Bots or the server as a whole: SQUID's or CoA's bot modules and their settings, the world update loop, map or bot
-    scheduling, the database layer, performance settings, rates (XP, drops, gold) and anything that is not one
-    ability, talent, racial, enchant, pet or item (James, 6 Dec 2026).
+9. New functionality: a new feature, system, card, ability or command, not a fix or a number change (James, 6 Dec).
+10. Bots, server settings, the world loop, scheduling, the database layer, performance, rates and infrastructure
+    (James, 6 Dec). Gameplay content is not "the server": see `player-issues.md`.
 
 ## Step 2: impact (if it goes wrong, how bad?). Score each 1-3; **impact = the highest score**
 | Check | 1 | 2 | 3 |
@@ -60,9 +58,9 @@ The analyst states its confidence in its own scoring:
 ## Paths
 | Class | Phase 1 (now) | Phase 2 (fully automatic, once the ledger supports it) |
 |---|---|---|
-| LOW | Automatic: fix, review, checks green, the agent merges and notifies James (see "Automatic merges" below). | Same, plus the build, the smoke test and the 4:37 am check with rollback. |
+| LOW | Automatic: fix, review, checks green, the agent merges and notifies James (`player-issues.md`). | Same, plus the build, the smoke test and the 4:37 am check with rollback. |
 | MEDIUM | Same as LOW (James, 6 Dec 2026). | Same. |
-| HIGH | Fix, then a review (Opus or Fable, see "Which model reviews" below); **James merges**. | Automatic only with a Fable "merge" verdict, the build, the smoke test and a staged rollout. Hard stops never become automatic. |
+| HIGH | Fix, then a review (Opus or Fable, see "Which model reviews" below); **James merges**, except a player-report fix through every gate in `player-issues.md`. | Automatic only with a Fable "merge" verdict, the build, the smoke test and a staged rollout. Hard stops never become automatic. |
 | Low confidence | **Fable classifies** (case file), then the path for its class. | Same. |
 
 ### Which model reviews a HIGH change (James, 3 Dec 2026)
@@ -80,25 +78,7 @@ One review run does it all for these pull requests: the reviewer writes the risk
 the same report (`../review-budget.md`).
 
 ### Automatic merges (James, 6 Dec 2026)
-James: "low and medium risk changes able to be created and merged without my intervention as long as I am notified.
-Small code based mechanics changes where an ability is functionally broken, and number tweaks are fine without my
-approval. New functionality and changes to bots or the server should require approval."
-
-So an agent merges a pull request itself when all of these hold:
-- no hard stop applies (1 to 10);
-- it is a fix for one ability, talent, racial, enchant, pet or item that is functionally broken (does not do what its
-  tooltip says), or a number tweak to one of them;
-- the class is LOW or MEDIUM, **or** it is HIGH only because it is server C++ (L1 = 3) and it meets every condition
-  for an Opus review in "Which model reviews" above;
-- its review (`patch-reviewer` for `patches/`, otherwise `change-risk-analyst`) has high confidence and no open
-  finding, and `balance-reviewer` signed off a number tweak;
-- every check on the pull request is green (`patch-preflight` for `patches/`);
-- for C++, it is merged before the evening build starts (about 8:30 pm Sydney); later, it waits for the next day.
-
-At most three automatic merges a day, each its own small pull request. Notify James on each: assign him the pull
-request, comment on the player's issue with the pull request link and when it goes live, and add a line under
-"Automatic merges" on the handoff issue. Anything else, including a HIGH that is not C++-only, waits for James.
-James, or the agent that merged it, may revert an automatic merge that breaks the build or the 4:37 am check.
+In-scope player-report fixes that pass every gate in `player-issues.md` merge without James.
 
 Standard changes (pre-approved, always LOW without scoring): a value change to a setting already in
 `server-settings.txt`, within the range its comment states; an enchant SQL fix re-applying an existing pattern;

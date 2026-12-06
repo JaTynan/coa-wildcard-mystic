@@ -9,6 +9,7 @@ agents trawling"). Standard library plus the system MariaDB; nothing here touche
 | `sqlcheck.py` | `--core <core> <sql files>`: a throwaway MariaDB in strict mode proves the files run twice the same and that `000-reset` takes back what they add. Seconds, not a 170k-token replay. `--all` replays every file. |
 | `budget_check.py` | Words in everything agents load (CLAUDE.md, skill front pages and sections, agent files, context packs) against a budget; exit 1 if over. Run it in any PR that edits those. Rules: `docs/agents/review-budget.md`. |
 | `pick.py` | Pick the next fix batch from the ledger by triage call (`--call DATA-PROC --count 25 --out /tmp/b.csv`). |
+| `player_fix_scope.py` | `--base origin/main --head HEAD --issue <n>`: the mechanical gate for an automatic player-report fix: gameplay paths only, no bot, server or account code, no SQL outside the world database, no player text copied into the diff. Exit 1 on any finding. |
 
 Inputs a new session needs:
 - the client DBC folder: stage `C:\Games\CoA Server\Data\dbc` (or `F:\CoAClient\Data\...`) from the VM, or use the copy

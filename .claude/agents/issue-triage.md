@@ -21,11 +21,15 @@ numbers. Never quote or look up the hidden marker's account number.
 3. Already fixed? Compare the core revision in the context block with `server-release.txt`, and look for a merged pull
    request or `CHANGES.md` row that names it. Duplicate? Search open and closed `player report` issues for the same
    thing.
+   For world fixes, "enough information" means: the NPC, object, item or quest by name or id, the zone (or the
+   context block's map and position), what is wrong and what it should be. "An NPC is in the ground" with a position
+   is enough; "a quest is broken" with no name is not.
 4. Decide one verdict: `confirmed defect` (the evidence shows it does not do what its tooltip or the game says),
    `already fixed`, `duplicate of #n`, `needs info` (say exactly what is missing), `works as designed` (cite the
    standing decision in the handoff issue or the tooltip) or `uncertain`.
-5. For a confirmed defect, name the fix kind: setting, enchant SQL, C++ patch (which script), addon, client patch,
-   or new functionality / bots / server-wide (those wait for James whatever the size).
+5. For a confirmed defect, name the fix kind: world SQL (quest, vendor, spawn, creature script, item), enchant SQL,
+   C++ patch (which script), addon, client patch, or new functionality / bots / server-wide (those wait for James
+   whatever the size).
 
 Reply in exactly this shape, nothing before or after:
 

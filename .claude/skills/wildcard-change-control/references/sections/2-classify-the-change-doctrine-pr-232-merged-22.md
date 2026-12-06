@@ -4,8 +4,8 @@
 
 
 Updated 6 Dec 2026 in `docs/agents/context/change-risk.md` and not copied here: hard stops 9 (new functionality) and 10
-(bots or the server as a whole), and the "Automatic merges" path for LOW, MEDIUM and C++-only ability fixes. Read
-that file for them.
+(bots or the server as a whole). The automatic merge path for player-report fixes is in
+`docs/agents/context/player-issues.md`.
 
 Source: `docs/agents/context/change-risk.md`, reproduced here in full so this skill stands alone. If the two ever
 differ, the file in the repo wins; fix this skill.

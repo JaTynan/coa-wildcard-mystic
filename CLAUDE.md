@@ -18,7 +18,7 @@ stopped: `gh api 'repos/JaTynan/coa-wildcard-mystic/issues?labels=handoff'`). In
   `patch-reviewer` report for a fix, a separate `balance-reviewer` report when the number change is the point.
 - Every pull request: base `main`, a change-risk block in the description (from `patch-reviewer` when it reviews
   the pull request, otherwise from `change-risk-analyst`), `patch-reviewer` for anything under `patches/`. James merges,
-  except the fixes and number tweaks under "Automatic merges" in `docs/agents/context/change-risk.md`, which an
+  except the fixes and number tweaks under "Automatic merges" in `docs/agents/context/player-issues.md`, which an
   agent merges and reports to James. Never force-push.
 - Player reports (issues labelled `player report`) are triaged by the daily run in `docs/agents/context/player-issues.md`.
 - Reviews are batched (`docs/agents/review-budget.md`): one combined review per pull request, one fix round, one
