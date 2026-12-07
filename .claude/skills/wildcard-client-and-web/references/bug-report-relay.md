@@ -40,6 +40,17 @@ and patch night warns when that line is missing. A start from the manager window
 manager was opened after patch night first set it. Proof of a working path: a report shows up in
 `BugReports\sent` and as an issue, and `BugReport\reports` stays empty.
 
+## What the player sees after Submit (fixed 7 Dec 2026)
+
+The client's Help UI (`Ascension_HelpUI\BugReport\BugReportFrameMixin.lua` and `BugReport.xml`, in the client's
+`patch-B.MPQ`) showed `github.com/jealous-sound/azerothcore-wotlk-coa/issues/<report number>`: the upstream repository
+and the server's report number (game time in seconds), not an issue number, which does not exist yet when the server
+answers. `client-patch/bug_report_ui.py` now rewrites both files into `patch-ZZW.MPQ` at each client patch rebuild:
+the window, the chat line and the Copy button give `github.com/JaTynan/coa-wildcard-mystic/issues?q=<report number>`,
+and the Open button copies that link (it went to Ascension's website). The relay writes `Report number: <n>` into
+every issue so that search finds it. If the client's text changes, the builder leaves the files out and logs
+`Bug report window: ... left out`.
+
 ## Server side (CoA core)
 
 | Setting (in `server-settings.txt`) | Value | Meaning |
