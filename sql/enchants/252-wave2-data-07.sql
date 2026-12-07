@@ -43,7 +43,7 @@
 --     Not done: the next Mortal Strike applying Rend needs code.
 -- 19. Spellblade (812575-812577): melee auto attacks and melee abilities, each rank with its own chance; ranks 2 and 3 never fired.
 -- 20. Improved Consecration (410000-410002): one burst per Consecration cast instead of one per tick per enemy. Replaces the core's
---     rows (restored by 000-reset). The extra threat clause gives no number: not done.
+--     rows (restored by 000-reset). Its burst (410003) causes 40% more threat (James, 7 Dec; the text gives no number).
 -- 21. Bloodbath (954814 and ranks 2-5, copies 1901024-1901027): every rank now procs (the core's rank 1 row becomes a rank chain,
 --     restored by 000-reset), and the rank 2-5 bleeds get the core's spreading script (file 254) and the same 2.6% attack power part.
 -- 22. Courage of Elune (965215): Swipe (Bear) counts as well as Maul and Mangle (Bear).
@@ -281,3 +281,12 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (901021, 0, 0, 0, 0.026, 'WCME: Bloodbath ranks 2-5: total bleed before division across ticks, as rank 1'),
 (901022, 0, 0, 0, 0.026, 'WCME: Bloodbath ranks 2-5: total bleed before division across ticks, as rank 1'),
 (901023, 0, 0, 0, 0.026, 'WCME: Bloodbath ranks 2-5: total bleed before division across ticks, as rank 1');
+-- Improved Consecration's burst (410003) causes 40% more threat (James, 7 Dec: the text names extra threat with no number),
+-- only where the core has no row of its own.
+CREATE TEMPORARY TABLE `wcme_new_threat` (`entry` INT UNSIGNED NOT NULL PRIMARY KEY, `flatMod` INT, `pctMod` FLOAT NOT NULL,
+    `apPctMod` FLOAT NOT NULL);
+INSERT INTO `wcme_new_threat` VALUES (410003, 0, 1.4, 0);
+DELETE FROM `wcme_new_threat` WHERE `entry` IN (SELECT `entry` FROM `spell_threat`);
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) SELECT 'spell_threat', `entry` FROM `wcme_new_threat`;
+INSERT IGNORE INTO `spell_threat` SELECT * FROM `wcme_new_threat`;
+DROP TEMPORARY TABLE `wcme_new_threat`;
