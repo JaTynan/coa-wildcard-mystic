@@ -35,7 +35,10 @@ public:
     void OnPlayerUpdate(Player* player, uint32 diff) override
     {
         player->WcmeScrollRedeemTimer += diff;
-        if (player->WcmeScrollRedeemTimer < 2000)
+        // Bots every minute instead of every 2 sec (6 Dec): nobody waits on a bot's scroll count, and the bag scan
+        // ran for ~750 bots.
+        uint32 const every = (player->GetSession() && player->GetSession()->IsBot()) ? 60000 : 2000;
+        if (player->WcmeScrollRedeemTimer < every)
             return;
         player->WcmeScrollRedeemTimer = 0;
         Redeem(player);
