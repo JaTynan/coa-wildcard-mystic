@@ -472,7 +472,7 @@ index 3a4c13e2..0325671a 100644
      if (character.Knows(spell))
          return DISENCHANT_ALREADY_KNOWN_ENCHANTMENT;
 diff --git a/src/server/coa/AscensionMysticEnchantRules.h b/src/server/coa/AscensionMysticEnchantRules.h
-index d63c87ec..91b66ee2 100644
+index d63c87ec..76b2d6a4 100644
 --- a/src/server/coa/AscensionMysticEnchantRules.h
 +++ b/src/server/coa/AscensionMysticEnchantRules.h
 @@ -298,6 +298,7 @@ struct Character
@@ -490,7 +490,7 @@ index d63c87ec..91b66ee2 100644
 +    // CoA.MysticEnchants.AllowWildcard: Wildcard characters may use Mystic Enchants, ignoring essence investment.
 +    [[nodiscard]] bool WildcardBlocked() const { return Wildcard() && !WildcardAllowed; }
 +    // Wildcard characters are all Heroes and may use any class's cards (prestige Legendary picks included).
-+    [[nodiscard]] bool ClassLockIgnored() const { return Wildcard() && WildcardAllowed; }
++    [[nodiscard]] bool ClassLockIgnored() const { return Wildcard() && WildcardAllowed && Class == HERO_CLASS; }
  };
  
  using Slots = std::array<std::uint32_t, SLOT_COUNT>;
