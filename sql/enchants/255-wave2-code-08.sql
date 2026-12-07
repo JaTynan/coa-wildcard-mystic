@@ -7,7 +7,8 @@
 --   Stealth (1784) and Mass Invisibility (760052): using them removes your own invulnerabilities (Divine Shield, Ice Block,
 --     Hand of Protection and the like).
 --   Guardian Spirit (47788 and every spell on the core's script): the save stops at most 15% of the target's maximum health
---     of the killing blow (core script edit, no rows).
+--     of the killing blow; the rest lands after its 50% heal, and it saves only if the target then survives (core script
+--     edit, no rows).
 --   Stormborn (274078): the cone fires once per Stormstrike cast, not once per weapon hit. The core's rule 0 gets the same
 --     500 ms cooldown as our rule 200 (file 178), so the second hand's hit cannot fire it again.
 --   Duelist (281341): your Taunt on a player plants a dueling flag where they stand (281342, 15 sec). If they move more than

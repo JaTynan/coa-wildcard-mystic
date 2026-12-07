@@ -6463,12 +6463,13 @@ Edit-Core 'core/src/server/scripts/Spells/spell_priest.cpp' $guardian (@'
         if (dmgInfo.GetDamage() < target->GetHealth())
             return;
 
-        // Wildcard (patch 55): the tooltip caps the save at 15% of the target's maximum health.
+        // Wildcard (patch 55): the tooltip caps the save at 15% of the target's maximum health; the rest of the blow
+        // lands after the spirit's heal, and only a blow that would still kill refuses the save.
+        int32 healAmount = int32(target->CountPctFromMaxHealth(healPct));
         uint32 const saved = std::min<uint32>(dmgInfo.GetDamage(), target->CountPctFromMaxHealth(15));
-        if (dmgInfo.GetDamage() - saved >= target->GetHealth())
+        if (dmgInfo.GetDamage() - saved >= target->GetHealth() + uint32(std::max(healAmount, 0)))
             return;
 
-        int32 healAmount = int32(target->CountPctFromMaxHealth(healPct));
         // remove the aura now, we don't want 40% healing bonus
         Remove(AURA_REMOVE_BY_ENEMY_SPELL);
         target->CastCustomSpell(target, SPELL_PRIEST_GUARDIAN_SPIRIT_HEAL, &healAmount, nullptr, nullptr, true);
@@ -6590,14 +6591,14 @@ class spell_wcme_duelist_taunt : public SpellScript
 };
 
 // The dueling flag (281342): the flag stands where the target was. Once the target is more than 15 yards from it, the
-// taunter's Cowardice slows them until the flag ends.
+// taunter's Cowardice slows them until the flag ends (a refreshed flag carries the slow with it; a snare immunity at the
+// moment they leave only delays it).
 class spell_wcme_dueling_flag : public AuraScript
 {
     PrepareAuraScript(spell_wcme_dueling_flag);
 
     Position _flag;
     uint32 _mapId = 0;
-    bool _fled = false;
 
     void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
@@ -6609,11 +6610,15 @@ class spell_wcme_dueling_flag : public AuraScript
     {
         Unit* target = GetTarget();
         Unit* caster = GetCaster();
-        if (_fled || !caster || target->GetMapId() != _mapId ||
-            target->GetExactDist2d(_flag.GetPositionX(), _flag.GetPositionY()) <= WcmeW2c08::DuelingFlagYards)
+        if (!caster || target->GetMapId() != _mapId)
             return;
-        _fled = true;
-        if (Aura* slow = caster->AddAura(WcmeW2c08::Cowardice, target))
+        Aura* slow = target->GetAura(WcmeW2c08::Cowardice, caster->GetGUID());
+        if (!slow && target->GetExactDist2d(_flag.GetPositionX(), _flag.GetPositionY()) <= WcmeW2c08::DuelingFlagYards)
+            return;
+        bool const fresh = !slow;
+        if (fresh)
+            slow = caster->AddAura(WcmeW2c08::Cowardice, target);
+        if (slow && (fresh || slow->GetDuration() + 500 < GetDuration()))
         {
             slow->SetMaxDuration(GetDuration());
             slow->SetDuration(GetDuration());
