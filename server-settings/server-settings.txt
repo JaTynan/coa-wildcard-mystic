@@ -779,7 +779,7 @@ worldserver.conf | Logger.module.coa_challenges = 3,Console Server
 worldserver.conf | Logger.wcme.alts = 4,Server
 
 # ---------------------------------------------------------------- Wildcard Mystic Enchants
-# Needs the patched world server (Install.cmd); the official one ignores it
+# Needs the patched world server (Install.cmd); the official one ignores it. Also lets Wildcard Heroes apply any class's cards (PR 465)
 modules\coa.conf | CoA.MysticEnchants.AllowWildcard = 1
 # Enchants whose spell the server lacks (about 1,200, mostly Uncommon) are left out of scroll rolls.
 # Checked at every startup, not a list: an enchant rolls again once its spell is added (Spell.dbc or
