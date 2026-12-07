@@ -387,10 +387,15 @@ index 6194c286..b3dde3ac 100644
      new AscensionMysticEnchant::AscensionMysticEnchantScrollDrops();
      RegisterSpellScriptWithArgs(AscensionMysticEnchant::spell_ascension_unidentified_mystic_scroll,
 diff --git a/src/server/coa/AscensionMysticEnchantRules.cpp b/src/server/coa/AscensionMysticEnchantRules.cpp
-index 3a4c13e2..c853547f 100644
+index 3a4c13e2..0325671a 100644
 --- a/src/server/coa/AscensionMysticEnchantRules.cpp
 +++ b/src/server/coa/AscensionMysticEnchantRules.cpp
-@@ -205,7 +205,7 @@ void CheckEnchant(Catalog const& catalog, Character const& character, Slots cons
+@@ -201,11 +201,11 @@ void CheckEnchant(Catalog const& catalog, Character const& character, Slots cons
+         errors.push_back(APPLY_REQUIRED_TE_INVESTMENT);
+     if (character.Level < enchant->RequiredLevel)
+         errors.push_back(APPLY_TOO_LOW_LEVEL);
+-    if (!ClassAllowed(*enchant, character.Class))
++    if (!character.ClassLockIgnored() && !ClassAllowed(*enchant, character.Class))
          errors.push_back(APPLY_BAD_CLASS);
      if (!RealmAllows(*enchant, character.RealmGates))
          errors.push_back(APPLY_BAD_REALM);
@@ -427,16 +432,28 @@ index 3a4c13e2..c853547f 100644
              errors.push_back(COLLECTION_REFORGE_DISABLED_IN_WILDCARD);
      }
      else
-@@ -729,7 +732,7 @@ std::string QualityTier(std::uint32_t quality)
+@@ -677,7 +680,7 @@ std::vector<std::uint32_t> CheckCollectionReforgeSlot(Catalog const& catalog, Ch
+             targets.push_back(enchant);
+     if (!CollectionReforgeCharge(character, targets, true).Affordable)
+         errors.push_back(COLLECTION_REFORGE_NO_MONEY);
+-    if (!ClassAllowed(*target, character.Class))
++    if (!character.ClassLockIgnored() && !ClassAllowed(*target, character.Class))
+         errors.push_back(COLLECTION_REFORGE_BAD_CLASS);
+     if (!character.Knows(target->Spell))
+         errors.push_back(COLLECTION_REFORGE_NOT_KNOWN_ENCHANTMENT);
+@@ -729,8 +732,9 @@ std::string QualityTier(std::uint32_t quality)
  bool GuideFits(Catalog const& catalog, Character const& character, Slots const& slots, std::uint32_t spell)
  {
      Enchant const* enchant = catalog.FindSpell(spell);
 -    if (!enchant || !character.Knows(spell) || !RealmAllows(*enchant, character.RealmGates) || character.Wildcard() ||
+-        !ClassAllowed(*enchant, character.Class) || character.Level < enchant->RequiredLevel ||
 +    if (!enchant || !character.Knows(spell) || !RealmAllows(*enchant, character.RealmGates) || character.WildcardBlocked() ||
-         !ClassAllowed(*enchant, character.Class) || character.Level < enchant->RequiredLevel ||
++        (!character.ClassLockIgnored() && !ClassAllowed(*enchant, character.Class)) ||
++        character.Level < enchant->RequiredLevel ||
          !InvestmentMet(character, *enchant, false) || !InvestmentMet(character, *enchant, true))
          return false;
-@@ -899,7 +902,7 @@ std::uint32_t CheckReforgeItem(Catalog const& catalog, Character const& characte
+     std::uint32_t const quality = QualityOf(*enchant, character.Class);
+@@ -899,7 +903,7 @@ std::uint32_t CheckReforgeItem(Catalog const& catalog, Character const& characte
          return REFORGE_NOT_WHILE_CASTING;
      if (IsConquestOfAzerothClass(character.Class))
          return REFORGE_BAD_CLASS;
@@ -445,7 +462,7 @@ index 3a4c13e2..c853547f 100644
          return REFORGE_DISABLED_IN_WILDCARD;
      return REFORGE_OK;
  }
-@@ -952,7 +955,7 @@ std::uint32_t CheckDisenchant(Catalog const& catalog, Character const& character
+@@ -952,7 +956,7 @@ std::uint32_t CheckDisenchant(Catalog const& catalog, Character const& character
          return DISENCHANT_BAD_ENCHANTMENT;
      if (!RealmAllows(*enchant, character.RealmGates))
          return DISENCHANT_BAD_REALM;
@@ -455,7 +472,7 @@ index 3a4c13e2..c853547f 100644
      if (character.Knows(spell))
          return DISENCHANT_ALREADY_KNOWN_ENCHANTMENT;
 diff --git a/src/server/coa/AscensionMysticEnchantRules.h b/src/server/coa/AscensionMysticEnchantRules.h
-index d63c87ec..31420287 100644
+index d63c87ec..91b66ee2 100644
 --- a/src/server/coa/AscensionMysticEnchantRules.h
 +++ b/src/server/coa/AscensionMysticEnchantRules.h
 @@ -298,6 +298,7 @@ struct Character
@@ -466,17 +483,19 @@ index d63c87ec..31420287 100644
      bool BagSpace = true;
      std::uint32_t UnlockTokens = 0;
      std::uint32_t Runes = 0;
-@@ -311,6 +312,8 @@ struct Character
+@@ -311,6 +312,10 @@ struct Character
      [[nodiscard]] bool Fusion() const;
      [[nodiscard]] bool Knows(std::uint32_t spell) const;
      [[nodiscard]] bool Wildcard() const { return (GameModes & WILDCARD_MODE) != 0; }
 +    // CoA.MysticEnchants.AllowWildcard: Wildcard characters may use Mystic Enchants, ignoring essence investment.
 +    [[nodiscard]] bool WildcardBlocked() const { return Wildcard() && !WildcardAllowed; }
++    // Wildcard characters are all Heroes and may use any class's cards (prestige Legendary picks included).
++    [[nodiscard]] bool ClassLockIgnored() const { return Wildcard() && WildcardAllowed; }
  };
  
  using Slots = std::array<std::uint32_t, SLOT_COUNT>;
 diff --git a/src/server/coa/conf/coa.conf.dist b/src/server/coa/conf/coa.conf.dist
-index cb8869f0..1509579c 100644
+index 563de82f..d55989d6 100644
 --- a/src/server/coa/conf/coa.conf.dist
 +++ b/src/server/coa/conf/coa.conf.dist
 @@ -40,6 +40,13 @@ CoA.AllowRemoteClients = 0
@@ -493,7 +512,7 @@ index cb8869f0..1509579c 100644
  # Client lab probe relay: the admin command .labprobe whispers read-only CoaProbe requests to an
  # online lab character as addon messages and collects the chunked answers the addon whispers back.
  # Accepted only for accounts whose name starts with CoA.ProbeRelay.AccountPrefix (case-insensitive).
-@@ -186,6 +193,26 @@ CoA.AppearanceCatalogPerCategory = 500
+@@ -185,6 +192,26 @@ CoA.AppearanceCatalogPerCategory = 500
  # Custom Ascension-only entries still require matching server item/spell templates to deliver.
  CoA.UnlockAllVanity = 1
  
