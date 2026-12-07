@@ -510,7 +510,9 @@ def report_issue(path):
     # The server adds its context block at the end; a heading the player typed earlier stays in the quoted part.
     head, found, context = body.rpartition("### Server context")
     report = quiet(head if found else body)
-    issue = (f"Sent from the in-game **Report Bug** window on {sent} (server time).\n\n"
+    # The number the game showed the player; its Report Bug window links to a search for it.
+    number = int(path.stem.split("-", 1)[1], 16)
+    issue = (f"Sent from the in-game **Report Bug** window on {sent} (server time). Report number: {number}\n\n"
              + "\n".join("> " + line for line in report.strip().splitlines())
              + ("\n\n### Server context" + quiet(context) if found else "")
              + f"\n\n<!-- wildcard-report:{path.stem} -->\n")

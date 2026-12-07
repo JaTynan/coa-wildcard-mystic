@@ -34,14 +34,16 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import mpqread as wildcard_mpq  # noqa: E402
 import custom_cards  # noqa: E402
+import bug_report_ui  # noqa: E402
+from mpqwrite import write_mpq  # noqa: E402
 
 PATCH = 'patch-ZZW.MPQ'
 CLIENT_TABLES = ['SpellIcon', 'SpellCharges', 'SpellChargesCategory', 'SpellVisual', 'SpellVisualKit', 'MysticEnchant',
                  'Item', 'CreatureFamily']
 
 
-def client_copy(archives, name):
-    """The client's own copy of DBFilesClient\\<name>, from the first archive (other than our patch) that has it."""
+def client_file(archives, name):
+    """The client's own copy of a file, from the first archive (other than our patch) that has it, or None."""
     for path in archives:
         if path.name.lower() == PATCH.lower():
             continue
@@ -50,11 +52,21 @@ def client_copy(archives, name):
         except (OSError, ValueError):
             continue
         try:
-            data = archive.read(f'DBFilesClient\\{name}')
+            data = archive.read(name)
+        except wildcard_mpq.UnreadableFile:
+            data = None
         finally:
             archive.close()
         if data is not None:
             return data
+    return None
+
+
+def client_copy(archives, name):
+    """The client's own copy of DBFilesClient\\<name>, from the first archive (other than our patch) that has it."""
+    data = client_file(archives, f'DBFilesClient\\{name}')
+    if data is not None:
+        return data
     raise SystemExit(f'No archive other than {PATCH} has DBFilesClient\\{name}.dbc')
 
 
@@ -107,6 +119,17 @@ def main():
         run = subprocess.run(command, cwd=work, capture_output=True, text=True, timeout=30 * 60)
         if run.returncode != 0:
             raise SystemExit('racials_off_gcd.py failed: ' + (run.stderr or run.stdout).strip().splitlines()[-1])
+
+        ui_files, ui_notes = bug_report_ui.files(lambda name: client_file(archives, name))
+        for note in ui_notes:
+            print('Bug report window: ' + note)
+        if ui_files:
+            built = wildcard_mpq.Archive(new_path)
+            names = [name for name in listing(built) if name.lower() != '(listfile)']
+            kept = [(name, built.read(name)) for name in names
+                    if name.lower() not in {ui.lower() for ui, _ in ui_files}]
+            built.close()
+            write_mpq(str(new_path), kept + ui_files)
 
         # Check the result before it goes anywhere.
         built = wildcard_mpq.Archive(new_path)
