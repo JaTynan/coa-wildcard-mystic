@@ -6429,3 +6429,239 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_charge_stack);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 2, code batch 08 (7 Dec 2026; James's decisions of 7 Dec): sql/enchants/255-wave2-code-08.sql binds the
+# scripts and holds the data they need.
+# - Elemental Immolate (274734 and its ranks): the tooltip's spell power and attack power shares, times the square of the
+#   combo points, except that 1 point counts as 2 (half of what 2 points give). File 255 sets its table coefficients to 0.
+# - Stealth (1784) and Mass Invisibility (760052): using them removes your own invulnerabilities.
+# - Guardian Spirit (the core's spell_pri_guardian_spirit): the save stops at most 15% of the target's maximum health of
+#   the killing blow; a blow that would still kill leaves the spirit in place.
+# - Duelist (281341): Taunt on a player plants a dueling flag (281342) where they stand; leaving 15 yards of it slows
+#   them (Cowardice, 128) until the flag ends.
+# - Air Elemental Totem: the greater air elemental (300183) casts Lightning Bolt (20824) every 3 sec (its row in the
+#   core's table of summoned effects) and Chain Lightning (12058) at most every 9 sec.
+Write-Host "Patch: fix wave 2 code batch 08 (Elemental Immolate, Stealth, Guardian Spirit, Duelist, Air Elemental Totem)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$guardian = @'
+        if (dmgInfo.GetDamage() < target->GetHealth())
+            return;
+
+        int32 healAmount = int32(target->CountPctFromMaxHealth(healPct));
+        // remove the aura now, we don't want 40% healing bonus
+        Remove(AURA_REMOVE_BY_ENEMY_SPELL);
+        target->CastCustomSpell(target, SPELL_PRIEST_GUARDIAN_SPIRIT_HEAL, &healAmount, nullptr, nullptr, true);
+        absorbAmount = dmgInfo.GetDamage();
+'@
+Edit-Core 'core/src/server/scripts/Spells/spell_priest.cpp' $guardian (@'
+        if (dmgInfo.GetDamage() < target->GetHealth())
+            return;
+
+        // Wildcard (patch 55): the tooltip caps the save at 15% of the target's maximum health.
+        uint32 const saved = std::min<uint32>(dmgInfo.GetDamage(), target->CountPctFromMaxHealth(15));
+        if (dmgInfo.GetDamage() - saved >= target->GetHealth())
+            return;
+
+        int32 healAmount = int32(target->CountPctFromMaxHealth(healPct));
+        // remove the aura now, we don't want 40% healing bonus
+        Remove(AURA_REMOVE_BY_ENEMY_SPELL);
+        target->CastCustomSpell(target, SPELL_PRIEST_GUARDIAN_SPIRIT_HEAL, &healAmount, nullptr, nullptr, true);
+        absorbAmount = saved;
+'@) 'the killing-blow save in spell_pri_guardian_spirit::Absorb'
+
+Edit-Core 'core/src/server/coa/AscensionSummonedEffects.h' "    Timed(32987, 300183, Behaviour::Attack, 0, 0),`n" `
+    "    Timed(32987, 300183, Behaviour::Attack, 20824, 3000), // Wildcard: patch 55`n" `
+    'the Greater Air Elemental row (32987, 300183)'
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 08 (7 Dec 2026, James's decisions). sql/enchants/255-wave2-code-08.sql binds the
+// scripts.
+namespace WcmeW2c08
+{
+static constexpr uint32 Cowardice = 128;
+static constexpr float DuelingFlagYards = 15.0f;
+static constexpr uint32 DuelistTalent = 281341;
+static constexpr uint32 DuelingFlag = 281342;
+static constexpr uint32 GreaterAirElemental = 300183;
+static constexpr uint32 ElementalChainLightning = 12058;
+static constexpr uint32 ElementalChainLightningMs = 9000;
+
+// The tooltip's combo point factor (points squared), except that 1 point counts as 2: half of what 2 points give.
+static float ImmolateUnits(Unit* caster)
+{
+    uint32 const points = std::min<uint32>(caster->GetComboPoints(), 5);
+    return points == 1 ? 2.0f : float(points * points);
+}
+
+static int32 ImmolateBonus(Unit* caster, SpellInfo const* spell, float spellPowerShare, float attackPowerShare)
+{
+    float const spellPower = float(caster->SpellBaseDamageBonusDone(spell->GetSchoolMask()));
+    float const attackPower = caster->GetTotalAttackPowerValue(BASE_ATTACK);
+    return int32(ImmolateUnits(caster) * (spellPower * spellPowerShare + attackPower * attackPowerShare));
+}
+}
+
+// Elemental Immolate, the hit: 0.9% spell power and 0.6% attack power per unit, before the usual damage modifiers.
+class spell_wcme_elemental_immolate_hit : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_elemental_immolate_hit);
+
+    void HandleLaunchTarget(SpellEffIndex /*effIndex*/)
+    {
+        if (Unit* caster = GetCaster())
+            SetEffectValue(GetEffectValue() + WcmeW2c08::ImmolateBonus(caster, GetSpellInfo(), 0.009f, 0.006f));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_elemental_immolate_hit::HandleLaunchTarget, EFFECT_1,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// Elemental Immolate, each tick: 0.45% spell power and 0.3% attack power per unit.
+class spell_wcme_elemental_immolate_tick : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_elemental_immolate_tick);
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
+    {
+        if (Unit* caster = GetCaster())
+        {
+            canBeRecalculated = false;
+            amount += WcmeW2c08::ImmolateBonus(caster, GetSpellInfo(), 0.0045f, 0.003f);
+        }
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_elemental_immolate_tick::CalculateAmount, EFFECT_0,
+            SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+// Stealth and Mass Invisibility: using them removes the caster's invulnerabilities.
+class spell_wcme_strip_invulnerability : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_strip_invulnerability);
+
+    void HandleCast()
+    {
+        if (Unit* caster = GetCaster())
+            caster->RemoveAurasWithMechanic((1ULL << MECHANIC_IMMUNE_SHIELD) | (1ULL << MECHANIC_INVULNERABILITY));
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_wcme_strip_invulnerability::HandleCast);
+    }
+};
+
+// Taunt (every copy a player can learn): with Duelist, taunting a player plants the dueling flag on them.
+class spell_wcme_duelist_taunt : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_duelist_taunt);
+
+    void HandleAfterHit()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (caster && target && target->IsPlayer() && caster->HasAura(WcmeW2c08::DuelistTalent))
+            caster->CastSpell(target, WcmeW2c08::DuelingFlag, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_duelist_taunt::HandleAfterHit);
+    }
+};
+
+// The dueling flag (281342): the flag stands where the target was. Once the target is more than 15 yards from it, the
+// taunter's Cowardice slows them until the flag ends.
+class spell_wcme_dueling_flag : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_dueling_flag);
+
+    Position _flag;
+    uint32 _mapId = 0;
+    bool _fled = false;
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        _flag = GetTarget()->GetPosition();
+        _mapId = GetTarget()->GetMapId();
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Unit* target = GetTarget();
+        Unit* caster = GetCaster();
+        if (_fled || !caster || target->GetMapId() != _mapId ||
+            target->GetExactDist2d(_flag.GetPositionX(), _flag.GetPositionY()) <= WcmeW2c08::DuelingFlagYards)
+            return;
+        _fled = true;
+        if (Aura* slow = caster->AddAura(WcmeW2c08::Cowardice, target))
+        {
+            slow->SetMaxDuration(GetDuration());
+            slow->SetDuration(GetDuration());
+        }
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(WcmeW2c08::Cowardice, GetCasterGUID());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_dueling_flag::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_dueling_flag::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_dueling_flag::HandleRemove, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Lightning Bolt (20824), the greater air elemental's attack: at most every 9 sec it also casts Chain Lightning at the
+// same target, for its owner like the bolt. Other creatures' bolts are untouched.
+class spell_wcme_air_elemental_bolt : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_air_elemental_bolt);
+
+    void HandleAfterCast()
+    {
+        Creature* elemental = GetCaster() ? GetCaster()->ToCreature() : nullptr;
+        Unit* target = GetExplTargetUnit();
+        if (!elemental || elemental->GetEntry() != WcmeW2c08::GreaterAirElemental || !target ||
+            elemental->HasSpellCooldown(WcmeW2c08::ElementalChainLightning))
+            return;
+        elemental->AddSpellCooldown(WcmeW2c08::ElementalChainLightning, 0, WcmeW2c08::ElementalChainLightningMs);
+        Unit* owner = GetOriginalCaster();
+        elemental->CastSpell(target, WcmeW2c08::ElementalChainLightning, true, nullptr, nullptr,
+            owner ? owner->GetGUID() : ObjectGuid::Empty);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_air_elemental_bolt::HandleAfterCast);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_elemental_immolate_hit);`n    RegisterSpellScript(spell_wcme_elemental_immolate_tick);`n    RegisterSpellScript(spell_wcme_strip_invulnerability);`n    RegisterSpellScript(spell_wcme_duelist_taunt);`n    RegisterSpellScript(spell_wcme_dueling_flag);`n    RegisterSpellScript(spell_wcme_air_elemental_bolt);`n")
+Set-Content $file $text -NoNewline
+}

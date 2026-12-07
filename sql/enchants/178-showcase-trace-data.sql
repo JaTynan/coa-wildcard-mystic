@@ -63,10 +63,12 @@ DELETE FROM `spell_linked_spell` WHERE `spell_trigger` = 275495 AND `spell_effec
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
 (275495, 275502, 2, 'WCME: Master of Shadows also gives its Shadow crit part');
 
--- Stormborn: the core's rule again, with every version of Elemental Mastery and Shamanistic Rage.
+-- Stormborn: the core's rule again, with every version of Elemental Mastery and Shamanistic Rage. The cone fires once
+-- per Stormstrike cast (James, 7 Dec 2026): a 500 ms cooldown stops the second hand's hit (or a copy that hits twice)
+-- from firing it again.
 DELETE FROM `coa_mystic_enchant_proc` WHERE `enchant_spell` IN (274078) AND `comment` LIKE 'WCME:%';
 INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`, `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`, `chance_per_combo`, `comment`) VALUES
-(274078, 0, 200, 'damage', 0, '17364 17373 17374 17375 17376 17377 17378 17379 32175 32539 32540 32541 32542 32543 32544 32545 254097 254098 254754 255923 277110 355290 901604 901605 965436 965695 997755 1117364 1132175 1132176 1217364 1232175 1232176 1578592 1578593 1578594', 100, 0, '16166 64701 1116166 1164701 1216166 1264701 30823 1130823 1230823', '', '', '', '', 0, 0, 'WCME: Stormborn: every version of Elemental Mastery and Shamanistic Rage (core rule 0/0 names the stock buffs only)');
+(274078, 0, 200, 'damage', 0, '17364 17373 17374 17375 17376 17377 17378 17379 32175 32539 32540 32541 32542 32543 32544 32545 254097 254098 254754 255923 277110 355290 901604 901605 965436 965695 997755 1117364 1132175 1132176 1217364 1232175 1232176 1578592 1578593 1578594', 100, 500, '16166 64701 1116166 1164701 1216166 1264701 30823 1130823 1230823', '', '', '', '', 0, 0, 'WCME: Stormborn: every version of Elemental Mastery and Shamanistic Rage (core rule 0/0 names the stock buffs only); once per Stormstrike cast');
 
 -- Frost Bomb: the core's Living Bomb script on every rank.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
