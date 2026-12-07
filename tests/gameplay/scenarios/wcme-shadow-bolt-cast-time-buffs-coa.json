@@ -1,0 +1,358 @@
+{
+  "schema": 1,
+  "name": "CoA Shadow Bolt cast-time buffs make it faster (player report, 7 Dec 2026)",
+  "contract": [
+    "A player saw Backdraft and Molten Core make Shadow Bolt cast slower (5.9 s on the cast bar).",
+    "Each buff's cast-time modifier is negative and names Shadow Bolt's class flag (Warlock 0x1), which every",
+    "Shadow Bolt and Shadow Waste Bolt carries, so with the buff CoA Shadow Bolt 1111661's calculated and real cast time",
+    "must be shorter than without it, never longer. One version per scenario: each real cast costs 15% of base mana",
+    "and the hero cannot be refilled above its maximum. Checked for a Wildcard Hero, with and without Gul'dan's Chosen."
+  ],
+  "timeout_ms": 120000,
+  "players": [
+    {
+      "id": "hero",
+      "race": 1,
+      "class": 10,
+      "level": 60,
+      "spell_hit_rating": 10000,
+      "allow_regeneration": false
+    }
+  ],
+  "creatures": [
+    {
+      "id": "enemy",
+      "owner": "hero",
+      "entry": 36,
+      "level": 60,
+      "health": 100000000,
+      "distance": 10,
+      "reaction": 0,
+      "stationary": true
+    }
+  ],
+  "steps": [
+    {
+      "action": "wait",
+      "ms": 5000
+    },
+    {
+      "action": "learn",
+      "actor": "hero",
+      "spell": 1111661
+    },
+    {
+      "action": "snapshot",
+      "label": "hero mana at start",
+      "actor": "hero",
+      "metric": "power",
+      "save_as": "mana_start"
+    },
+    {
+      "action": "snapshot",
+      "label": "hero max mana",
+      "actor": "hero",
+      "metric": "max_power",
+      "save_as": "max_mana"
+    },
+    {
+      "action": "snapshot",
+      "label": "CoA Shadow Bolt 1111661 cast time with no buff",
+      "actor": "hero",
+      "metric": "spell_cast_time_ms",
+      "spell": 1111661,
+      "save_as": "base"
+    },
+    {
+      "action": "cast",
+      "actor": "hero",
+      "spell": 1111661,
+      "target": "enemy"
+    },
+    {
+      "action": "wait",
+      "ms": 100
+    },
+    {
+      "action": "snapshot",
+      "label": "CoA Shadow Bolt 1111661 real cast with no buff",
+      "actor": "hero",
+      "metric": "cast_remaining_ms",
+      "spell": 1111661,
+      "save_as": "real"
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: CoA Shadow Bolt 1111661 cast started",
+      "actor": "hero",
+      "metric": "cast_remaining_ms",
+      "spell": 1111661,
+      "min": 500
+    },
+    {
+      "action": "wait",
+      "ms": 4000
+    },
+    {
+      "action": "set_aura",
+      "label": "Backdraft rank 3 (54277) on",
+      "actor": "hero",
+      "spell": 54277,
+      "stacks": 1
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: Backdraft rank 3 (54277) is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 54277,
+      "equals": 1,
+      "within_ms": 2000
+    },
+    {
+      "action": "assert",
+      "label": "Backdraft rank 3 (54277): CoA Shadow Bolt 1111661 calculated cast time is shorter",
+      "actor": "hero",
+      "metric": "spell_cast_time_ms",
+      "spell": 1111661,
+      "relative_to": "base",
+      "min": -1500,
+      "max": -1,
+      "within_ms": 1000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "hero",
+      "spell": 1111661
+    },
+    {
+      "action": "cast",
+      "actor": "hero",
+      "spell": 1111661,
+      "target": "enemy"
+    },
+    {
+      "action": "wait",
+      "ms": 100
+    },
+    {
+      "action": "assert",
+      "label": "Backdraft rank 3 (54277): CoA Shadow Bolt 1111661 real cast is shorter than without the buff",
+      "actor": "hero",
+      "metric": "cast_remaining_ms",
+      "spell": 1111661,
+      "relative_to": "real",
+      "min": -1600,
+      "max": -50
+    },
+    {
+      "action": "wait",
+      "ms": 4000
+    },
+    {
+      "action": "set_aura",
+      "actor": "hero",
+      "spell": 54277,
+      "stacks": 0
+    },
+    {
+      "action": "set_aura",
+      "label": "CoA Backdraft rank 3 (1154277) on",
+      "actor": "hero",
+      "spell": 1154277,
+      "stacks": 1
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: CoA Backdraft rank 3 (1154277) is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 1154277,
+      "equals": 1,
+      "within_ms": 2000
+    },
+    {
+      "action": "assert",
+      "label": "CoA Backdraft rank 3 (1154277): CoA Shadow Bolt 1111661 calculated cast time is shorter",
+      "actor": "hero",
+      "metric": "spell_cast_time_ms",
+      "spell": 1111661,
+      "relative_to": "base",
+      "min": -1500,
+      "max": -1,
+      "within_ms": 1000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "hero",
+      "spell": 1111661
+    },
+    {
+      "action": "cast",
+      "actor": "hero",
+      "spell": 1111661,
+      "target": "enemy"
+    },
+    {
+      "action": "wait",
+      "ms": 100
+    },
+    {
+      "action": "assert",
+      "label": "CoA Backdraft rank 3 (1154277): CoA Shadow Bolt 1111661 real cast is shorter than without the buff",
+      "actor": "hero",
+      "metric": "cast_remaining_ms",
+      "spell": 1111661,
+      "relative_to": "real",
+      "min": -1600,
+      "max": -50
+    },
+    {
+      "action": "wait",
+      "ms": 4000
+    },
+    {
+      "action": "set_aura",
+      "actor": "hero",
+      "spell": 1154277,
+      "stacks": 0
+    },
+    {
+      "action": "set_aura",
+      "label": "Molten Core (1576331, names Shadow Bolt) on",
+      "actor": "hero",
+      "spell": 1576331,
+      "stacks": 1
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: Molten Core (1576331, names Shadow Bolt) is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 1576331,
+      "equals": 1,
+      "within_ms": 2000
+    },
+    {
+      "action": "assert",
+      "label": "Molten Core (1576331, names Shadow Bolt): CoA Shadow Bolt 1111661 calculated cast time is shorter",
+      "actor": "hero",
+      "metric": "spell_cast_time_ms",
+      "spell": 1111661,
+      "relative_to": "base",
+      "min": -1500,
+      "max": -1,
+      "within_ms": 1000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "hero",
+      "spell": 1111661
+    },
+    {
+      "action": "cast",
+      "actor": "hero",
+      "spell": 1111661,
+      "target": "enemy"
+    },
+    {
+      "action": "wait",
+      "ms": 100
+    },
+    {
+      "action": "assert",
+      "label": "Molten Core (1576331, names Shadow Bolt): CoA Shadow Bolt 1111661 real cast is shorter than without the buff",
+      "actor": "hero",
+      "metric": "cast_remaining_ms",
+      "spell": 1111661,
+      "relative_to": "real",
+      "min": -1600,
+      "max": -50
+    },
+    {
+      "action": "wait",
+      "ms": 4000
+    },
+    {
+      "action": "set_aura",
+      "actor": "hero",
+      "spell": 1576331,
+      "stacks": 0
+    },
+    {
+      "action": "set_aura",
+      "label": "buff 277151 on",
+      "actor": "hero",
+      "spell": 277151,
+      "stacks": 1
+    },
+    {
+      "action": "set_aura",
+      "label": "Backdraft rank 3 (54277) with Gul'dan's Chosen buff 277151 on",
+      "actor": "hero",
+      "spell": 54277,
+      "stacks": 1
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: Backdraft rank 3 (54277) with Gul'dan's Chosen buff 277151 is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 54277,
+      "equals": 1,
+      "within_ms": 2000
+    },
+    {
+      "action": "assert",
+      "label": "Backdraft rank 3 (54277) with Gul'dan's Chosen buff 277151: CoA Shadow Bolt 1111661 calculated cast time is shorter",
+      "actor": "hero",
+      "metric": "spell_cast_time_ms",
+      "spell": 1111661,
+      "relative_to": "base",
+      "min": -1500,
+      "max": -1,
+      "within_ms": 1000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "hero",
+      "spell": 1111661
+    },
+    {
+      "action": "cast",
+      "actor": "hero",
+      "spell": 1111661,
+      "target": "enemy"
+    },
+    {
+      "action": "wait",
+      "ms": 100
+    },
+    {
+      "action": "assert",
+      "label": "Backdraft rank 3 (54277) with Gul'dan's Chosen buff 277151: CoA Shadow Bolt 1111661 real cast is shorter than without the buff",
+      "actor": "hero",
+      "metric": "cast_remaining_ms",
+      "spell": 1111661,
+      "relative_to": "real",
+      "min": -1600,
+      "max": -50
+    },
+    {
+      "action": "wait",
+      "ms": 4000
+    },
+    {
+      "action": "set_aura",
+      "actor": "hero",
+      "spell": 54277,
+      "stacks": 0
+    },
+    {
+      "action": "set_aura",
+      "actor": "hero",
+      "spell": 277151,
+      "stacks": 0
+    }
+  ]
+}

@@ -30,7 +30,7 @@ on the scheduled patch night, in a throwaway test world server, before the live 
 | `wcme-improved-kick-energy` | a Kick that interrupts a hostile mage's Frostbolt gives 40 energy | sql 152, PR #274 |
 | `wcme-corrupted-bear-paw` | over 20 sec of bear melee, Corrupted Paw deals 20-30% of the melee damage | sql 147, PR #270 |
 | `wcme-fierce-block-multiplier` | 800 Fierce Blows without and 800 with Righteous Fury: blocked about 1.6 times as often (bounds 1.35-1.9) | sql 153, PRs #275 and #279 |
-| `wcme-shadow-bolt-cast-time-buffs` | Backdraft (stock and CoA), Molten Core 1576331 and Backdraft with Gul'dan's Chosen make stock Shadow Bolt, CoA Shadow Bolt and Shadow Waste Bolt cast faster, calculated and real, for a Hero; a player saw them cast slower (7 Dec) | PR #468 (reproduction, no fix yet) |
+| `wcme-shadow-bolt-cast-time-buffs-stock`, `-coa`, `-waste` | Backdraft (stock and CoA), Molten Core 1576331 and Backdraft with Gul'dan's Chosen make stock Shadow Bolt, CoA Shadow Bolt and Shadow Waste Bolt cast faster, calculated and real, for a Hero; a player saw them cast slower (7 Dec). One version per scenario so five real casts fit in a full mana bar | PR #468, split in this PR (reproduction, no fix yet) |
 
 The four `sql 151` rows measure the change itself: they read the value before learning the talent and check the difference
 after, so they do not depend on the exact base numbers in our data. Each also checks one similar spell that must not
