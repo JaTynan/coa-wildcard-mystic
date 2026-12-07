@@ -6467,7 +6467,9 @@ Edit-Core 'core/src/server/scripts/Spells/spell_priest.cpp' $guardian (@'
         // lands after the spirit's heal, and only a blow that would still kill refuses the save.
         int32 healAmount = int32(target->CountPctFromMaxHealth(healPct));
         uint32 const saved = std::min<uint32>(dmgInfo.GetDamage(), target->CountPctFromMaxHealth(15));
-        if (dmgInfo.GetDamage() - saved >= target->GetHealth() + uint32(std::max(healAmount, 0)))
+        uint32 const healed = std::min<uint32>(target->GetMaxHealth(),
+            target->GetHealth() + uint32(std::max(healAmount, 0)));
+        if (dmgInfo.GetDamage() - saved >= healed)
             return;
 
         // remove the aura now, we don't want 40% healing bonus
