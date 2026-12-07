@@ -40,10 +40,12 @@ local function Patch()
 	end)
 end
 
--- Objections that do not apply to Wildcard: the Wildcard block itself, and the
--- essence investment requirements (Wildcard builds come from rolls, not trees;
--- the server ignores them for Wildcard characters too).
-local WILDCARD_ONLY = { "_DISABLED_IN_WILDCARD$", "_REQUIRED_AE_INVESTMENT$", "_REQUIRED_TE_INVESTMENT$" }
+-- Objections that do not apply to Wildcard: the Wildcard block itself, the
+-- essence investment requirements (Wildcard builds come from rolls, not trees)
+-- and the card's class (every Wildcard character is a Hero and may use any
+-- class's cards, such as a prestige Legendary pick). The server ignores them
+-- for Wildcard characters too.
+local WILDCARD_ONLY = { "_DISABLED_IN_WILDCARD$", "_REQUIRED_AE_INVESTMENT$", "_REQUIRED_TE_INVESTMENT$", "_BAD_CLASS$" }
 
 local function WildcardOnly(errorStr)
 	for _, pattern in ipairs(WILDCARD_ONLY) do
