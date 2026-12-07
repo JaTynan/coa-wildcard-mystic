@@ -11,6 +11,14 @@ DELETE `s` FROM `spell_dbc` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_dbc'
 DELETE `p` FROM `spell_proc` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_proc' AND `o`.`id` = `p`.`SpellId`;
 -- Core rows that file 239 replaces or removes (Deadly Brew -51625, Vindication chain -9452) come back from the one-off backup.
 INSERT IGNORE INTO `spell_proc` SELECT * FROM `wcme_backup_spell_proc` WHERE `SpellId` IN (-9452, -51625);
+-- Core proc rows that file 249 replaces (Power Overwhelming, Shadow Strikes, An Honest Mistake), put back with the core's
+-- own values: the backup above was taken before the core added them, so it cannot restore them.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(283578, 0, 0, 0, 0, 0, 0x10000, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
+(284347, 0, 0, 0, 0, 0, 0x55550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0),
+(284374, 0, 0, 0, 0, 0, 0x11110, 0x7, 0x2, 0x1, 0x2, 6, 0, 100, 0, 0);
 -- Tables read by the patched world server (from the build with the teach/override change); this repo owns
 -- them outright, so they are emptied and refilled by the files after this one.
 CREATE TABLE IF NOT EXISTS `wcme_enchant_teach` (`enchant_spell` INT UNSIGNED NOT NULL, `taught_spell` INT UNSIGNED NOT NULL,
