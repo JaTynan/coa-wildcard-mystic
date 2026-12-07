@@ -6464,17 +6464,21 @@ Edit-Core 'core/src/server/scripts/Spells/spell_priest.cpp' $guardian (@'
             return;
 
         // Wildcard (patch 55): the tooltip caps the save at 15% of the target's maximum health; the rest of the blow
-        // lands after the spirit's heal, and only a blow that would still kill refuses the save.
-        int32 healAmount = int32(target->CountPctFromMaxHealth(healPct));
+        // lands after the spirit's heal, and only a blow that would still kill refuses the save. The heal ignores
+        // healing modifiers (James, 7 Dec), so Mortal Strike and the like cannot shrink it.
+        uint32 const healAmount = target->CountPctFromMaxHealth(healPct);
         uint32 const saved = std::min<uint32>(dmgInfo.GetDamage(), target->CountPctFromMaxHealth(15));
-        uint32 const healed = std::min<uint32>(target->GetMaxHealth(),
-            target->GetHealth() + uint32(std::max(healAmount, 0)));
+        uint32 const healed = std::min<uint32>(target->GetMaxHealth(), target->GetHealth() + healAmount);
         if (dmgInfo.GetDamage() - saved >= healed)
             return;
 
-        // remove the aura now, we don't want 40% healing bonus
         Remove(AURA_REMOVE_BY_ENEMY_SPELL);
-        target->CastCustomSpell(target, SPELL_PRIEST_GUARDIAN_SPIRIT_HEAL, &healAmount, nullptr, nullptr, true);
+        if (SpellInfo const* heal = sSpellMgr->GetSpellInfo(SPELL_PRIEST_GUARDIAN_SPIRIT_HEAL))
+        {
+            HealInfo healInfo(target, target, healAmount, heal, heal->GetSchoolMask());
+            healInfo.SetEffectiveHeal(uint32(Unit::DealHeal(target, target, healAmount)));
+            target->SendHealSpellLog(healInfo);
+        }
         absorbAmount = saved;
 '@) 'the killing-blow save in spell_pri_guardian_spirit::Absorb'
 
