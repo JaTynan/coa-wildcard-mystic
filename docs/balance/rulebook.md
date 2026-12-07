@@ -17,5 +17,7 @@ issue, which did not record their dates. Decisions that are not about balance: `
 | by 6 Dec 2026 | Hero path bonus is 5% (placeholder). | Hero paths |
 | by 6 Dec 2026 | Virulent Harvest stays at 0.5% a stack; Feeding Frenzy keeps both halves. | Death knight disease builds |
 | 6 Dec 2026 | When James keeps a behaviour a tooltip leaves out, the tooltip is corrected (client patch `spell_texts.py`, our own words). Mystic Enchant copies follow their tooltip's numbers over their own data. | Every fix |
+| 7 Dec 2026 | Hero is the only class, so there are no class restrictions: a talent or enchant may use any class's spells, and energy, rage and mana gains apply to every Hero. | Every fix |
+| 7 Dec 2026 | Follow the tooltip even against stock behaviour; a cap or change the tooltip does not have waits for the balance pass, unless egregious. Where a tooltip promises extra threat with no number, use 40%. | Every fix |
 | 5 Dec 2026 | For weak builds, uplift existing abilities, talents and enchants or add a few targeted enablers, not generic damage boosts. | Every balance proposal |
 | 6 Dec 2026 | Undead Grave Defiance: its cooldown is a 1 min debuff that can't be cancelled. Cannibalize gives 10 Grave Feast stacks per corpse, up to 100; the ghoul's revive brings you back with health equal to the stacks in percent; rising needs 10. Joining an arena still clears Grave Feast. | Undead racial |
