@@ -548,7 +548,8 @@ modules\playerbots.conf | AiPlayerbot.CoaLive.Enable = 0
 # rows time each step of a bot rebuild (the Wildcard draft is in PlayerbotFactory_Spells2), which decides between
 # ready-made bot builds and gear and a rebuild split over several ticks. The fresh-start teleport after a rebuild is
 # not in those rows. To end it: 0.
-modules\playerbots.conf | AiPlayerbot.PerfMonEnabled = 1
+# Ended 10 Dec: the 3:30 am run saves the table from the monitor day (9 Dec), then starts with this off.
+modules\playerbots.conf | AiPlayerbot.PerfMonEnabled = 0
 worldserver.conf | Appender.PlayerbotsPerf=2,4,0,Playerbots.log,w
 worldserver.conf | Logger.playerbots=4,PlayerbotsPerf
 # Lag baseline night (30 Nov, James: "turn off lots of features and slowly bring them back online until we find
