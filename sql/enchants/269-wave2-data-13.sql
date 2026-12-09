@@ -41,6 +41,9 @@
 --     explicit lists that already include Drain Soul).
 -- 25. King of the Jungle (40923): rank 3 and its CoA copy hold a hidden helper (1190022, file 270) with the 0.5 s cut of the Cat Form and
 --     Bear Form global cooldown.
+-- 26. Corrupted Maelstrom Weapon (custom Epic card 1576284; James, 9 Dec): its stacks (1576264) also cut plain Chaos Bolt's cast
+--     time by 34% each, so 3 stacks make it instant, as for Pure Chaos Bolt (file 185). The damage part and the spend already cover
+--     it through the shared warlock flag. Ranks 1-6 and the CoA ranks 1-4; the tooltip is reworded in the client patch.
 -- Safe to run again: 000-reset removes every owned spell_proc row, spell_bonus_data row and aura link, the bonus and action rows, and every
 -- WCME: link. No core row is replaced. Not tested in game: unverified.
 
@@ -131,3 +134,16 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (285329, 0.26813, 0, 0.054, 0, 'WCME: Downpour heal (tooltip: 0.26813 bonus healing, 0.054 AP)'),
 (285330, 0.26813, 0, 0.054, 0, 'WCME: Downpour heal (tooltip: 0.26813 bonus healing, 0.054 AP)'),
 (1589425, 0.26813, 0, 0.054, 0, 'WCME: Downpour heal (tooltip: 0.26813 bonus healing, 0.054 AP)');
+
+DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 960280 AND 960289;
+INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES
+(960280, 1576264, 50796),
+(960281, 1576264, 50865),
+(960282, 1576264, 50866),
+(960283, 1576264, 59170),
+(960284, 1576264, 59171),
+(960285, 1576264, 59172),
+(960286, 1576264, 1150796),
+(960287, 1576264, 1159170),
+(960288, 1576264, 1159171),
+(960289, 1576264, 1159172);
