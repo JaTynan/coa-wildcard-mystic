@@ -13,7 +13,7 @@ its date; a decision that has its own page keeps it and gets one pointer row her
 | by 6 Dec 2026 | Leveling: about 30x a stock solo kill as the baseline, 45x in the Dungeons event; revisit after the broken skills and talents are fixed. | |
 | by 6 Dec 2026 | Epic and Legendary scrolls are never listed at the Auctioneer. | |
 | 5 Dec 2026 | Optional addons go off on fresh installs only; existing installs never change. | |
-| 6 Dec 2026 | Agent usage: no new fix batch is started once James's weekly or session usage reaches 80%; the batch in progress is finished. In the week of 6 Dec (87%), batches run only when James asks, at most 10 entries each, until Thursday. | |
+| 9 Dec 2026 | Agent usage: no new fix batch is started once James's weekly or session usage reaches 80%; the batch in progress is finished. James reported the weekly reset on 9 Dec, so the 6 Dec week's 10-entry cap no longer applies. | |
 
 Balance rulings (what an ability should do, bands, build power): `docs/balance/rulebook.md`.
 Rows marked "by 6 Dec 2026" were moved from the handoff issue, which did not record their dates.
