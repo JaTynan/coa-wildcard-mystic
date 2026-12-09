@@ -10,7 +10,7 @@ Sources: forum notes checked against our ledger and Fel Corruption notes (10 Dec
 
 ## How it plays
 - A single two-handed weapon: Fel Infused Weapon does 15% more with one.
-- Metamorphosis on cooldown, Felblade whenever it's ready.
+- Metamorphosis on cooldown, Felblade whenever it's ready. Fel Corruption lets Molten Core boost Chaos Bolt and Felblade.
 - Fel Cleave on cooldown, Chaos Bolt as the filler: both cut Felblade's cooldown.
 
 ## Heads up

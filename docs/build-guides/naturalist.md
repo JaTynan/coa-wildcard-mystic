@@ -14,4 +14,4 @@ Sources: Wowhead WotLK resto druid guide and James's planner build, checked agai
 - Swiftmend on a low target with a heal over time on them, then Lesser Healing Wave.
 
 ## Heads up
-- Revitalize, Healing Garden and Covering Crown don't fully work yet, so leave them out for now.
+- Revitalize, Healing Garden and Covering Crown are popular picks that don't fully work yet, so leave them out for now.

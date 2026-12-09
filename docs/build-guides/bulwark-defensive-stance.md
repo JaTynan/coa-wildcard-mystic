@@ -4,7 +4,7 @@ Stats: Stamina > Strength > Block value > Dodge and parry > Hit (8%) and experti
 Start with: Defensive Stance, Shield Block, Thunder Clap, Charge
 Key talents: Shield Specialization, Shield Mastery, Improved Defensive Stance, Damage Shield
 Worth exploring: Consecration, Divine Protection, Sword and Board, Critical Block
-Enchants: Crackling Thunder
+Enchants: Bulwark, Crackling Thunder
 Try: Consecration for packs, Barkskin for raids. Which suits your content?
 Sources: James's player build (full steps below), Tommyruin video (2020)
 

@@ -14,5 +14,5 @@ Sources: forum notes checked against our Bloodsail Captain Legendary and ledger 
 - Spare combo points go into Panache. Mocking Blow before big hits for En Garde!
 
 ## Heads up
-- Ghostly Blow (Epic enchant) is broken.
+- Forum guides suggest the Ghostly Blow enchant: skip it for now, it's broken.
 - Take the Warrior Puncture talent, not the Cat Form Puncture ability.

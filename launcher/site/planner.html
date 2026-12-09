@@ -631,14 +631,14 @@ function fromExample(ex) {
   build.planEnchants = B.planEnchants.slice();
   const g = ex.guide || {};
   for (const id of g.start || []) if (entry(id) && build.starters.includes(0)) W.ops.add(build, D.rules, id, "starter", topRank(id));
-  for (const id of [...ex.core, ...ex.support]) {
-    if (!entry(id) || W.ops.placeOf(build, id)) continue;
-    W.ops.add(build, D.rules, id, W.ops.nextPlace(build, D.rules, id) === "plan" ? "lucky" : undefined, topRank(id));
-  }
   for (const id of g.talents || []) {
     if (!entry(id) || W.ops.placeOf(build, id)) continue;
     if (W.ops.nextPlace(build, D.rules, id) === "plan") build.plan.push(id);
     else W.ops.add(build, D.rules, id, undefined, topRank(id));
+  }
+  for (const id of [...ex.core, ...ex.support]) {
+    if (!entry(id) || W.ops.placeOf(build, id)) continue;
+    W.ops.add(build, D.rules, id, W.ops.nextPlace(build, D.rules, id) === "plan" ? "lucky" : undefined, topRank(id));
   }
   for (const id of g.explore || []) if (entry(id) && !W.ops.placeOf(build, id)) build.plan.push(id);
   for (const spell of g.enchants || []) if (D.enchantBySpell.has(spell) && !build.enchants.includes(spell) && !build.planEnchants.includes(spell))

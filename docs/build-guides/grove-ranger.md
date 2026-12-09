@@ -14,5 +14,5 @@ Sources: Opto and Nordic Boomerchef Gaming videos (2024), forum notes checked ag
 - Blooming Shot hits five times harder once it has fully bloomed, and hunter shots speed that up.
 
 ## Heads up
-- Skip the Munitions Expert enchant for now: it's broken.
+- Forum guides suggest the Munitions Expert enchant: skip it for now, it's broken.
 - Grove Medicine's Chimera Shot pulse was just fixed and hasn't been tested in game.

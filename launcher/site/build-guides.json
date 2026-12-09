@@ -16,7 +16,7 @@
    ],
    "talents": [
     40363,
-    40850,
+    40392,
     40959
    ],
    "tips": [
@@ -34,7 +34,8 @@
    "enchants": [],
    "try": "Ghostly Strike gives parry with a single two-hander. How much parry do you need before Riposte feels constant?",
    "watch": [
-    "Undaunted doesn't fully work yet: its Last Stand effect casts nothing."
+    "Skip the Undaunted talent card for now: its Last Stand effect casts nothing. Last Stand itself works.",
+    "Deflection only partly works."
    ]
   },
   "Swashbuckler": {
@@ -76,7 +77,7 @@
    ],
    "try": "Flurry of Blows needs two other Swashbuckler picks. Which two suit you?",
    "watch": [
-    "Ghostly Blow (Epic enchant) is broken.",
+    "Forum guides suggest the Ghostly Blow enchant: skip it for now, it's broken.",
     "Take the Warrior Puncture talent, not the Cat Form Puncture ability.",
     "Improved Slice and Dice only partly works."
    ]
@@ -201,8 +202,8 @@
    ],
    "try": "Carnage Incarnate's bone shell lasts twice as long in Bear Form. When is the best moment to pop it?",
    "watch": [
-    "Shadow Swipe (Bear) only partly works.",
-    "Survival Instincts only partly works."
+    "These only partly work: Shadow Swipe (Bear) and Survival Instincts.",
+    "Tainted Swipe was just fixed and hasn't been tested in game yet."
    ]
   },
   "Templar of Flame": {
@@ -240,7 +241,8 @@
    "try": "Blast Wave and Dragon's Breath cool down faster in the Judgement window. Is either worth a card?",
    "watch": [
     "Explosive Retribution: the instant Flamestrike works, the +30% damage doesn't yet.",
-    "Flame On! partly works: Pyroblast doesn't add stacks."
+    "Flame On! partly works: Pyroblast doesn't add stacks.",
+    "Blaze Ward was just fixed and hasn't been tested in game yet."
    ]
   },
   "Demoniac": {
@@ -283,10 +285,7 @@
    ],
    "try": "You can't use a shield in Dark Apotheosis. What keeps you alive instead?",
    "watch": [
-    "Backlash only partly works.",
-    "Soul Leech only partly works.",
-    "Shadowflame only partly works.",
-    "Conflagrate only partly works."
+    "These only partly work: Backlash, Soul Leech, Shadowflame and Conflagrate."
    ]
   },
   "Mystic Knight": {
@@ -352,7 +351,7 @@
    "tips": [
     "Righteous Fury on. Every block gives a Crimson Champion charge and burns the attacker.",
     "At 3 charges: Shield of Righteousness hits up to five enemies, Avenger's Shield raises block value, Power Word: Shield cuts damage taken.",
-    "Holy Shield and Righteous Fury go together. Defensive Stance abilities don't work here."
+    "Holy Shield needs Righteous Fury, and Shield Slam needs Defensive Stance: you can't have both, so spend charges without Shield Slam."
    ],
    "explore": [
     40653,
@@ -478,15 +477,15 @@
     40243,
     40583,
     40167,
-    40387,
-    37330
+    40387
    ],
-   "enchants": [],
+   "enchants": [
+    81399,
+    283279
+   ],
    "try": "The Legendary makes Mangle reset Bloodthirst. Is Bloodthirst worth a card in bear form?",
    "watch": [
-    "Shadow Swipe (Bear) only partly works.",
-    "Survival Instincts only partly works.",
-    "Bloodthirst only partly works."
+    "These only partly work: Shadow Swipe (Bear), Survival Instincts and Bloodthirst."
    ]
   },
   "Beast of Nightmare": {
@@ -529,11 +528,7 @@
    "try": "The Legendary lets instant Shadow Bolts fire without leaving form. How often do Nightfall and Backlash proc for you?",
    "watch": [
     "Take the Corrupted Bear Form Legendary or talent card. The Epic enchant is broken.",
-    "Shadow Swipe (Bear) only partly works.",
-    "Backlash only partly works.",
-    "Survival Instincts only partly works.",
-    "Maledictive Assault only partly works.",
-    "Soul Leech only partly works."
+    "These only partly work: Shadow Swipe (Bear), Backlash, Survival Instincts, Maledictive Assault and Soul Leech."
    ]
   },
   "Thunderpaw": {
@@ -618,7 +613,8 @@
    ],
    "try": "Tranquility or Lifebloom for your sixth card: which do you miss more?",
    "watch": [
-    "Revitalize, Healing Garden and Covering Crown don't fully work yet, so leave them out for now."
+    "Revitalize, Healing Garden and Covering Crown are popular picks that don't fully work yet, so leave them out for now.",
+    "Tree of Life applies part of its effect twice for now, so expect it to get weaker."
    ]
   },
   "Dawnkeeper": {
@@ -784,7 +780,8 @@
    ],
    "try": "Regrowth crits spread Blooming Growth. How much crit do you need for it to fire reliably?",
    "watch": [
-    "Mending Tide only partly works."
+    "Mending Tide only partly works.",
+    "Tree of Life applies part of its effect twice for now, so expect it to get weaker."
    ]
   },
   "Grove Keeper": {
@@ -989,7 +986,7 @@
    ],
    "try": "Chimera Shot refreshes the sting. Does it earn a card over another heal?",
    "watch": [
-    "Skip the Munitions Expert enchant for now: it's broken.",
+    "Forum guides suggest the Munitions Expert enchant: skip it for now, it's broken.",
     "Grove Medicine's Chimera Shot pulse was just fixed and hasn't been tested in game."
    ]
   },
@@ -1101,7 +1098,8 @@
    ],
    "try": "Thrust uses Sinister Strike's bonuses. Which rogue talents make it hit harder?",
    "watch": [
-    "Effects that don't work with Titan's Grip don't work with Hoplite either."
+    "Effects that don't work with Titan's Grip don't work with Hoplite either.",
+    "Hunger For Blood was just fixed and hasn't been tested in game yet."
    ]
   },
   "Warden": {
@@ -1139,8 +1137,8 @@
    "enchants": [],
    "try": "Every bite adds to the same bleed. How high can you keep it?",
    "watch": [
-    "Counterattack only partly works.",
-    "Disengage: the ability card doesn't fully work yet."
+    "Disengage doesn't work yet.",
+    "Counterattack only partly works."
    ]
   },
   "Heavyweight": {
@@ -1179,8 +1177,9 @@
    "try": "Execute gives 2 stacks. How often can Sudden Death keep it in your loop?",
    "watch": [
     "Heavyweight has not been tested in game since its rework.",
-    "Skip Counterpoise for now: its talent card doesn't work yet.",
-    "Focused Rage only partly works."
+    "Video guides suggest Counterpoise: skip its talent card for now, it doesn't work yet.",
+    "Video guides use Focused Rage to make Heroic Strike cheap. It only partly works here.",
+    "A Quick Death was just fixed and hasn't been tested in game yet."
    ]
   },
   "Dragon Warrior": {
@@ -1283,7 +1282,7 @@
     40955
    ],
    "tips": [
-    "One one-handed weapon and an empty off hand.",
+    "Take the Defias Gunslinger Legendary: it turns Sinister Strike into Pistol Shot and adds Pirate's Flurry. One one-hander, empty off hand.",
     "Pistol Shot for Gunslinger's Strike and combo points, Slice and Dice up.",
     "Mongoose Bite with Gunslinger's Strike up, then Raptor Strike."
    ],
@@ -1296,13 +1295,13 @@
     40139
    ],
    "enchants": [
+    997047,
     283806
    ],
    "try": "Pistol Shot uses Sinister Strike's bonuses. Which ones are worth chasing?",
    "watch": [
     "Leave Mortal Shots out: it gives far more crit damage than it should and will be fixed.",
-    "Blade Flurry only partly works.",
-    "Killing Spree only partly works."
+    "These only partly work: Blade Flurry and Killing Spree."
    ]
   },
   "Gutripper": {
@@ -1340,7 +1339,9 @@
    ],
    "enchants": [],
    "try": "Execute is a warrior skill. Does mixing in rage feel worth it, or do you stay with energy?",
-   "watch": []
+   "watch": [
+    "Hunger For Blood was just fixed and hasn't been tested in game yet."
+   ]
   },
   "Wind Rager": {
    "plays": "A storm berserker. Stormstrike and Whirlwind cut each other's cooldowns, so you swap between them nonstop.",
@@ -1419,7 +1420,8 @@
    ],
    "try": "Dark Intent and the Legendary both add shadow damage. Do spell power items pay off?",
    "watch": [
-    "Master of Shadows: take the Legendary enchant or talent card. The Epic enchant is broken."
+    "Master of Shadows: take the Legendary enchant or talent card. The Epic enchant is broken.",
+    "Stealth was just fixed and hasn't been tested in game yet."
    ]
   },
   "Druid of the Fang": {
@@ -1461,9 +1463,7 @@
    "try": "Poisons scale your auto attacks. How much do rogue poison talents add?",
    "watch": [
     "Tainted Swipe is broken: skip it.",
-    "Feral Aggression only partly works.",
-    "Venomous Fury only partly works.",
-    "Berserk only partly works."
+    "These only partly work: Feral Aggression, Venomous Fury and Berserk."
    ]
   },
   "Crusader": {
@@ -1580,10 +1580,7 @@
    ],
    "try": "The database calls this build very hard. What makes it click for you?",
    "watch": [
-    "Feral Aggression only partly works.",
-    "Charred Bite only partly works.",
-    "Cat-a-clysm only partly works.",
-    "Berserk only partly works."
+    "These only partly work: Feral Aggression, Charred Bite, Cat-a-clysm and Berserk."
    ]
   },
   "Storm Giant": {
@@ -1628,9 +1625,10 @@
   "Firelord": {
    "plays": "A fire shaman fighter. Flametongue on, Lava Sweep hits everything in front of you, and fire spells fill the gaps.",
    "stats": [
-    "Intellect and spell power",
+    "Attack power",
     "Hit",
-    "Crit"
+    "Crit",
+    "Spell power"
    ],
    "start": [
     41029,
@@ -1647,7 +1645,7 @@
    "tips": [
     "Flametongue Weapon on: Lava Sweep's main target takes 25% more.",
     "Lava Sweep on packs, Flame Shock and Lava Burst on single targets, Magma Totem for area damage.",
-    "A caster that melees: Intellect and spell power do the heavy lifting."
+    "Lava Sweep is weapon damage, so attack power comes first. The Molten Earth version leans on spell power instead."
    ],
    "explore": [
     40202,
@@ -1686,7 +1684,7 @@
    ],
    "tips": [
     "A single two-handed weapon: Fel Infused Weapon does 15% more with one.",
-    "Metamorphosis on cooldown, Felblade whenever it's ready.",
+    "Metamorphosis on cooldown, Felblade whenever it's ready. Fel Corruption lets Molten Core boost Chaos Bolt and Felblade.",
     "Fel Cleave on cooldown, Chaos Bolt as the filler: both cut Felblade's cooldown."
    ],
    "explore": [
@@ -1704,7 +1702,8 @@
    "try": "Fel Cleave hits 5 targets. Is it worth pressing on a single target too?",
    "watch": [
     "Felborne and Abiding Fel Energy are Legendaries, like Fel Corruption, so you can only have one.",
-    "Conflagrate's instant hit works, its damage over time doesn't yet."
+    "Conflagrate's instant hit works, its damage over time doesn't yet.",
+    "Felblade was just fixed and hasn't been tested in game yet."
    ]
   },
   "Marksman": {
@@ -1739,7 +1738,9 @@
     40975,
     40626
    ],
-   "enchants": [],
+   "enchants": [
+    979740
+   ],
    "try": "With the Legendary, Slice and Dice also speeds up your shots. Is it worth the finisher?",
    "watch": [
     "Leave Mortal Shots out: it gives far more crit damage than it should and will be fixed.",
@@ -1783,7 +1784,8 @@
    ],
    "try": "Each hunter shot takes 10.5 seconds off Disengage. How often can you get airborne?",
    "watch": [
-    "Disengage doesn't fully work yet."
+    "Disengage doesn't fully work yet.",
+    "Piercing Shots was just fixed and hasn't been tested in game yet."
    ]
   },
   "Locust Ranger": {
@@ -1839,7 +1841,7 @@
    "talents": [
     36915,
     40566,
-    40602,
+    40567,
     37428,
     36831
    ],
@@ -2239,14 +2241,12 @@
     40897
    ],
    "enchants": [
+    1590962,
     1585080
    ],
    "try": "Consecration for packs, Barkskin for raids. Which suits your content?",
    "watch": [
-    "Improved Defensive Stance only partly works.",
-    "Sword and Board only partly works.",
-    "Critical Block only partly works.",
-    "Revenge only partly works."
+    "These only partly work: Improved Defensive Stance, Sword and Board, Critical Block and Revenge."
    ]
   },
   "Righteous Fury shield tank": {
@@ -2292,9 +2292,8 @@
    "try": "Baleful Hammer turns Hammer of the Righteous into Holy Shield charges. How much does that save you?",
    "watch": [
     "Redoubt was just fixed so it only works on blocks; not tested in game yet.",
-    "Ardent Defender only partly works.",
-    "Anticipation only partly works.",
-    "Touched by the Light: the talent card doesn't fully work yet."
+    "Touched by the Light doesn't work yet.",
+    "These only partly work: Ardent Defender and Anticipation."
    ]
   },
   "Shadowseer": {
@@ -2338,9 +2337,7 @@
    ],
    "try": "Fel Armor turns Spirit into spell power. How far does stacking Spirit go?",
    "watch": [
-    "Ruin only partly works.",
-    "Shadow and Flame only partly works.",
-    "Backdraft only partly works."
+    "These only partly work: Ruin, Shadow and Flame and Backdraft."
    ]
   },
   "Arcane Gunslinger (Arcane Bullet)": {
@@ -2359,7 +2356,6 @@
    "talents": [
     41006,
     40970,
-    36725,
     36973
    ],
    "tips": [
@@ -2378,7 +2374,8 @@
    "try": "Arcane Barrage at full stacks or another Arcane Shot: which fills Arcane Bullet's cooldown better?",
    "watch": [
     "The Arcane Gunslinger Legendary works like the Epic here, so Arcane Shelling and the Arcane Bullet cooldown cut aren't live.",
-    "Barrage Overload only partly works."
+    "Barrage Overload only partly works.",
+    "Just fixed, not tested in game yet: Piercing Shots, Arcane Blast, Trick Shots and Arcane Reloading."
    ]
   }
  }

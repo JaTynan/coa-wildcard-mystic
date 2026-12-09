@@ -18,8 +18,9 @@ Names are looked up in docs/audits/ability-ledger.csv (abilities and talents) an
 "Two-Handed Weapon Specialization (Warrior)"; an enchant name shared by several qualities takes the quality.
 
 "Heads up" lines are written in the guide file, and the script adds one for every pick in the guide or the build's core
-that the ledger lists as broken or partly working (unless a fix is in a pull request or it is already fine), and every
-enchant the status file lists as broken. A written line that names the pick replaces the automatic one.
+that the ledger lists as broken, partly working or doubled (a fixed one, triage IN-PR, says it is untested; ALREADY-OK
+says nothing), and every enchant the status file lists as broken. A written line that names the pick replaces the
+automatic one. Every example build needs a guide: --check fails if one has none.
 
 Guide file layout (the order of the lines does not matter; "Start with" holds at most 4, "How it plays" at most 3):
 
@@ -55,7 +56,6 @@ OUT = ROOT / 'launcher' / 'site' / 'build-guides.json'
 FIELDS = {'plays': 'Plays', 'stats': 'Stats', 'start': 'Start with', 'talents': 'Key talents',
           'explore': 'Worth exploring', 'enchants': 'Enchants', 'try': 'Try', 'sources': 'Sources'}
 SECTIONS = {'how it plays': 'tips', 'heads up': 'watch'}
-SETTLED = {'IN-PR', 'ALREADY-OK'}
 CLASS_NAMES = {'DeathKnight': 'Death Knight'}
 QUALITIES = ['Legendary', 'Epic', 'Rare', 'Uncommon']
 LIMITS = {'start': 4, 'tips': 3, 'plays': 1}
@@ -153,12 +153,26 @@ def names(value, separator=','):
     return [part.strip() for part in (value or '').split(separator) if part.strip()]
 
 
-def problem_note(row):
+def problem_kind(row):
     audit = row['audit'].split(' (')[0]
-    if row['triage'] in SETTLED or audit not in ('broken', 'partial'):
+    if audit == 'doubled':
+        return 'doubled'
+    if audit not in ('broken', 'partial') or row['triage'] == 'ALREADY-OK':
         return ''
-    card = 'talent card' if row['kind'] == 'Talent' else 'ability card'
-    return f"{row['name']}: the {card} doesn't fully work yet." if audit == 'broken' else f"{row['name']} only partly works."
+    return 'fixed' if row['triage'] == 'IN-PR' else audit
+
+
+PROBLEM_LINES = {
+    'broken': ("{} doesn't work yet.", "These don't work yet: {}."),
+    'partial': ('{} only partly works.', 'These only partly work: {}.'),
+    'fixed': ("{} was just fixed and hasn't been tested in game yet.", "Just fixed, not tested in game yet: {}."),
+    'doubled': ('{} applies part of its effect twice for now, so expect it to get weaker.',
+                'These apply part of their effect twice for now, so expect them to get weaker: {}.'),
+}
+
+
+def join_names(names):
+    return names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
 
 
 def build(starters):
@@ -202,12 +216,15 @@ def build(starters):
                 problems.append(f'{where}: {row["name"]} cannot be a starting ability')
         watch = list(g['watch'])
         core = [by_id[i] for i in builds[name]['core'] + builds[name]['support'] if i in by_id]
-        seen = set()
+        grouped = {kind: [] for kind in PROBLEM_LINES}
         for row in [*start, *talents, *explore, *core]:
-            note = problem_note(row)
-            if note and row['id'] not in seen and not any(key(row['name']) in key(line) for line in watch):
-                watch.append(note)
-            seen.add(row['id'])
+            kind = problem_kind(row)
+            if kind and row['name'] not in grouped[kind] and not any(key(row['name']) in key(line) for line in watch):
+                grouped[kind].append(row['name'])
+        for kind, found in grouped.items():
+            if found:
+                one, many = PROBLEM_LINES[kind]
+                watch.append(one.format(found[0]) if len(found) == 1 else many.format(join_names(found)))
         for e in chosen:
             if e['status'] == 'broken' and not any(key(e['name']) in key(line) for line in watch):
                 watch.append(f"{e['name']} ({e['quality']} enchant) doesn't work yet.")
@@ -230,7 +247,8 @@ def main():
     for problem in problems:
         print('problem:', problem, file=sys.stderr)
     if missing:
-        print(f'{len(missing)} example builds have no guide: {", ".join(missing)}', file=sys.stderr)
+        problems.append(f'{len(missing)} example builds have no guide: {", ".join(missing)}')
+        print('problem:', problems[-1], file=sys.stderr)
     text = json.dumps(data, indent=1, ensure_ascii=False) + '\n'
     if args.check:
         current = OUT.read_text(encoding='utf-8') if OUT.exists() else ''

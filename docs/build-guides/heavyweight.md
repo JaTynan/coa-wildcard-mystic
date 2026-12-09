@@ -14,5 +14,5 @@ Sources: Opto, Nico Entertainment and Gosh videos (Season 7), Pergreger (Season 
 
 ## Heads up
 - Heavyweight has not been tested in game since its rework.
-- Skip Counterpoise for now: its talent card doesn't work yet.
-- Focused Rage only partly works.
+- Video guides suggest Counterpoise: skip its talent card for now, it doesn't work yet.
+- Video guides use Focused Rage to make Heroic Strike cheap. It only partly works here.

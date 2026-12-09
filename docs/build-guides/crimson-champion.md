@@ -11,7 +11,7 @@ Sources: our core picks and the Crimson Champion enchant; Arkondus videos (2021)
 ## How it plays
 - Righteous Fury on. Every block gives a Crimson Champion charge and burns the attacker.
 - At 3 charges: Shield of Righteousness hits up to five enemies, Avenger's Shield raises block value, Power Word: Shield cuts damage taken.
-- Holy Shield and Righteous Fury go together. Defensive Stance abilities don't work here.
+- Holy Shield needs Righteous Fury, and Shield Slam needs Defensive Stance: you can't have both, so spend charges without Shield Slam.
 
 ## Heads up
 - Redoubt was just fixed so it only works on blocks; not tested in game yet.
