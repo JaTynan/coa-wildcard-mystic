@@ -7,7 +7,7 @@ How fix wave 2 works since 4 Dec 2026 (James asked for cheaper investigation wit
 
 `docs/audits/ability-ledger.csv` columns `triage` and `triage_detail` hold what fix each entry needs. The calls were made
 by a cheaper model from the audit notes and the spell data (4 Dec, 1,185 entries); about 3 in 4 data calls held when an
-Opus fixer checked them. A fixer always confirms the call before writing anything; a wrong call is skipped with one line.
+Opus fixer checked them. A fixer always confirms the call before writing anything; a wrong data call goes to the paired code PR with one line.
 
 | Call | Means | Batch it how |
 |---|---|---|
@@ -36,7 +36,7 @@ Re-triage with `docs/agents/context/ability-fix-playbook.md` section 4 when the 
 - Do not edit the ledger in the batch; the lead updates the rows after the merge.
 - Paired code PR (James, 9 Dec): the entries the data batch finds need C++ go into a code PR opened with it (about
   10, its own patch 55 section), not back to the ledger as skipped. The data author writes each one's hook and design
-  in its report so the code author starts from it.
+  in its report so the code author starts from it. The data PR may merge first; the code PR follows with the build.
 
 ## 3. Checks, scoped
 
