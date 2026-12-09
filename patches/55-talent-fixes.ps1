@@ -6946,6 +6946,7 @@ public:
             return;
         bool const tick = _lastTick.amount == &heal && _lastTick.spell == spellInfo && _lastTick.target == first &&
             _lastTick.healer == second;
+        _lastTick = {};
         Unit* healer = tick ? second : first;
         Unit* target = tick ? first : second;
         if (WcmeW2c12::BlessedHandsApplies(healer, target))
