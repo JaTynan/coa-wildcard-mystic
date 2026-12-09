@@ -182,7 +182,19 @@ function DumpBotPerformance {
         # answers nothing (the table goes to the log), so any reply text is an error. 2 minutes at most.
         $result = Launcher 'ra-once' 'playerbots pmon' 2
         if ($result.Code -or $result.Text.Trim()) { Log "The bot performance table was not confirmed: $($result.Text.Trim())" 'WARN'; return }
-        Start-Sleep -Seconds 5
+        # The world writes the table line by line for several seconds after the command returns: the copy of 10 Dec,
+        # taken after a fixed 5 s, stopped partway through it. Wait until the log has grown and then not changed for
+        # three checks in a row, 2 minutes at most.
+        $deadline = (Get-Date).AddMinutes(2)
+        $lastLength = $before
+        $steady = 0
+        while ((Get-Date) -lt $deadline -and $steady -lt 3) {
+            Start-Sleep -Seconds 2
+            $length = if (Test-Path $perfLog) { (Get-Item $perfLog).Length } else { 0 }
+            if ($length -gt $before -and $length -eq $lastLength) { $steady++ } else { $steady = 0 }
+            $lastLength = $length
+        }
+        if ($steady -lt 3) { Log "The bot performance table was still being written after 2 minutes; keeping what is there." 'WARN' }
         $written = (Test-Path $perfLog) -and (Get-Item $perfLog).Length -gt $before -and (Select-String -Path $perfLog -Pattern 'TOTAL BOT' -SimpleMatch -Quiet)
         if ($written) {
             # The world server empties Playerbots.log when it starts again (the table of 29 Nov was lost that way),
