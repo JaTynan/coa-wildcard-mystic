@@ -1,0 +1,71 @@
+{
+ "guides": {
+  "Templar of Flame": {
+   "plays": "A fire tank. Each Judgement opens a short window of instant Flamestrikes, and fire damage holds the pack.",
+   "stats": ["Stamina", "Spell power", "Hit", "Parry and dodge"],
+   "start": [41990, 40247, 42067, 40134],
+   "tips": ["Mana-forged Barrier and Seal of Fervor up before the pull.",
+            "Judgement, then Flamestrike while the window is open, Consecration under the pack.",
+            "Strong on packs, light on a single boss."],
+   "explore": [37377, 36560, 42130, 36530, 40319, 40769, 40152],
+   "enchants": [],
+   "try": "Blast Wave and Dragon's Breath cool down faster in the Judgement window. Is either worth a card?",
+   "watch": ["Explosive Retribution: the instant Flamestrike works, the +30% damage doesn't yet.",
+             "Flame On! partly works: Pyroblast doesn't add stacks."]
+  },
+  "Grove Ranger": {
+   "plays": "A hunter who heals. Hunter shots build Grove Ranger stacks that you spend on fast, big heals.",
+   "stats": ["Agility", "Ranged attack power (your heals scale with it)", "Hit"],
+   "start": [40158, 40166, 42054, 40293],
+   "tips": ["Keep Medicinal Sting on the toughest enemy: each tick heals the lowest ally near it.",
+            "Spend Grove Ranger stacks on Wild Growth when several are hurt, Healing Touch for one.",
+            "Blooming Shot hits five times harder once it has fully bloomed, and hunter shots speed that up."],
+   "explore": [36921, 40818, 40975, 40212],
+   "enchants": [84625],
+   "try": "Chimera Shot refreshes the sting. Does it earn a card over another heal?",
+   "watch": ["Skip the Munitions Expert enchant for now: it's broken.",
+             "Grove Medicine's Chimera Shot pulse was just fixed and hasn't been tested in game."]
+  },
+  "Heavyweight": {
+   "plays": "A two-handed warrior. Overpower, Execute and Slam stack Heavyweight, and at 6 stacks Mortal Strike lands hard.",
+   "stats": ["Strength and attack power", "Hit", "Expertise", "Haste"],
+   "start": [40063, 40096, 42038, 40006],
+   "tips": ["Overpower and Execute give 2 stacks, Slam gives 1.",
+            "At 6 stacks you are Ready to Strike: Mortal Strike next.",
+            "On this server Heroic Strike resets your stacks and auto attacks don't, so video guides get this backwards."],
+   "explore": [41015, 40712, 40870, 40363, 40711, 37342, 37383],
+   "enchants": [],
+   "try": "Execute gives 2 stacks. How often can Sudden Death keep it in your loop?",
+   "watch": ["Heavyweight has not been tested in game since its rework.",
+             "Skip Counterpoise for now: its talent card doesn't work yet.",
+             "Focused Rage only partly works."]
+  },
+  "Locust Ranger": {
+   "plays": "A poison and nature hunter. Steady Shot on a stung target sets off Wild Quiver, with Wrath and Chimera Shot between.",
+   "stats": ["Agility", "Attack power", "Hit"],
+   "start": [40124, 40293, 43009, 40165],
+   "tips": ["Serpent Sting first: Steady Shot on a stung target triggers Wild Quiver.",
+            "Chimera Shot on cooldown, Wrath and Locust Shot in the gaps.",
+            "Recast damage over time only on a new target."],
+   "explore": [36498, 40972, 40156, 40287, 36877],
+   "enchants": [283053],
+   "try": "Plague Swarm or a second sting: which does more for you?",
+   "watch": ["The Wild Wrath and Expunge talent cards don't work yet. The Wild Wrath Epic enchant does.",
+             "Insect Swarm only partly works."]
+  },
+  "Plague Caster": {
+   "plays": "A nature and shadow caster. Wrath builds Harbinger of Plague, so Haunt splashes up to 10 enemies.",
+   "stats": ["Spirit", "Hit", "Spell power"],
+   "start": [40165, 41921],
+   "tips": ["Shadowform and Fel Armor or Molten Armor before the pull.",
+            "Keep Haunt up so Wrath spreads Wrath of the Plague. Plague Swarm and Devour Mind on cooldown.",
+            "Wrath is the filler. Mind Flay if mana runs short."],
+   "explore": [37048, 41102, 40456, 40933, 42061, 42062, 40334],
+   "enchants": [],
+   "try": "Video guides stack Spirit. Does spell power do as well with your gear?",
+   "watch": ["Nature's Grace: take the enchant, the talent card doesn't work yet.",
+             "Icy Touch only partly works.",
+             "Plague Swarm: the ability card works, the enchant is broken."]
+  }
+ }
+}
