@@ -8,7 +8,7 @@
 --  4. Overloaded Blade (36760): file 276 gives the damage part of Storm Blade the Stormstrike flag.
 --  5. Puncture (36808): 8 ranks take 0.012 SP and AP (hit) and 0.072 each tick (poison).
 --  6. Ripping Tempest (36819): file 276 puts the Crimson Tempest flag on the two 40% parts.
---  7. Endless Flames (36887): file 276 adds the effect the client's Pyroclasm rows read.
+--  7. Endless Flames (36887): file 276 adds the effect the client's Pyroclasm rows read; three rows name the CoA Pyroclasm ranks.
 --  8. Widowmaker (36984): file 276 limits Widowhail's damage-taken part to Black Arrow and Black Widow Strike.
 --  9. Rejuvenating Swiftness (36991): file 276 makes the +40% a Rejuvenation modifier.
 -- 10. Flourishing Tranquility (36994): a second helper (1190060, file 276) for Wild Growth, Riptide and Earthliving, linked to the first.
@@ -21,22 +21,23 @@
 --     a hidden helper's text (the spellbook text does not promise it).
 -- 16. Redeeming Verdict (37084): file 276 makes Stay of Execution's second effect the healing-received aura (7 ranks).
 -- 17. Perforation (37146): file 276 makes the helper add a second to Garrote.
--- 18. Everlasting Fire (37149): a proc row limits it to the five named abilities; file 276 makes the helper add instead of set.
+-- 18. Everlasting Fire (37149): file 276 makes the helper add instead of set. The proc row limiting it to the five named abilities is
+--     in the paired code PR (their flags also cover Hammer of the Righteous and others, so it needs a check by spell).
 -- 19. Ice Age (37169): the hit takes 0.0965 SP and 0.0627 AP; file 276 sets the freeze to 4 s.
 -- 20. Mass Hysteria (37171): file 276 gives ranks 2 and 3 (and the Reborn copies) the radius of rank 1.
 -- 21. Healing Garden (37196): file 276 makes the helper add to the three heal-over-time durations, on allies.
 -- 22. Field Surgery (37202): the tick takes 0.04125 SP and 0.01 AP (the row replaces the client's own factor of 1.0).
--- 23. Pious Strikes (37214): the explosion takes 0.0848 SP and 0.0551 AP (damage and healing). NOT done: the no-threat clause (not in
---     the spellbook text).
+-- 23. Pious Strikes (37214): the explosion takes 0.0848 SP and 0.0551 AP (damage and healing) and causes no threat
+--     (spell_threat row), as its text says.
 -- 24. Consuming Flames (37235): file 276 sets the Fire crit penalty to 5% and adds a 15% modifier on Ignite's damage over time, named
---     in wcme_spellaffect_dbc below.
+--     in wcme_spellaffect_dbc below. It reaches CoA Ignite only: stock Ignite ignores caster modifiers, so the paired code PR adds it.
 -- 25. Burst of Thorns (37247): skipped. Thornscale already scales with level (22 armor and 1.5 mana regeneration per level).
 -- Safe to run again: 000-reset removes every owned spell_proc row and spell_bonus_data row, every WCME: link and all of
 -- wcme_spellaffect_dbc. No core row is replaced. Not tested in game: unverified.
 
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
-('spell_proc', 281571),
+('spell_threat', 282013),
 ('spell_bonus_data', 274476),
 ('spell_bonus_data', 274478),
 ('spell_bonus_data', 274732),
@@ -79,16 +80,17 @@ DELETE FROM `spell_linked_spell` WHERE `comment` LIKE 'WCME:%' AND `spell_trigge
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
 (277711, 1190060, 0, 'WCME: Flourishing Tranquility: the first helper also casts the one for Wild Growth, Riptide and Earthliving');
 
-DELETE FROM `spell_proc` WHERE `SpellId` IN (281571);
-INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`,
-    `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`,
-    `Cooldown`, `Charges`) VALUES
-(281571, 0, 10, 0x800000, 0x68082, 0x0, 0x15550, 0x0, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0);
+DELETE FROM `spell_threat` WHERE `entry` IN (282013);
+INSERT INTO `spell_threat` (`entry`, `flatMod`, `pctMod`, `apPctMod`) VALUES
+(282013, 0, 0, 0);
 
-DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 960290 AND 960291;
+DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 960290 AND 960294;
 INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES
 (960290, 282113, 12654),
-(960291, 282113, 1112654);
+(960291, 282113, 1112654),
+(960292, 276545, 1118093),
+(960293, 276545, 1163243),
+(960294, 276545, 1163244);
 
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (274476, 274478, 274732, 274743, 274744, 274745, 274746, 274747, 274748, 274749, 274750, 274751, 274752, 274753, 274754, 274755, 275662, 275706, 275699, 275700, 275701, 275702, 275703, 275704, 278240, 278266, 278267, 278268, 278269, 278270, 278271, 278272, 278342, 278341, 281696, 281951, 282013);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
