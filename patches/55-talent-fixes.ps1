@@ -7416,3 +7416,124 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    new wcme_w2c15_unit_hooks();`n    RegisterSpellScript(spell_wcme_w2c15_everlasting_fire);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 2, code batch 16 (9 Dec 2026; the code parts data batch 16 left out): sql/enchants/280-wave2-code-16.sql
+# binds the scripts and holds Megafrost's coefficient rows.
+# - Blood Rain (37266, debuff 282341): the damage-taken increase counts for the caster's bleeds of every class (any spell
+#   with the bleed mechanic on the spell or an effect), not only Rend, which its warrior class mask named.
+# - Megafrost (37543, 284822-284827): each combo point spent adds 0.0325 of spell power and 0.0195 of attack power to
+#   the damage; file 280's rows switch off the Spell.dbc coefficient.
+# - Temporal Rift (37534, 284758-284767) and Arcane Explosion (Temporal Rift) (982612-982621): rank n explodes with
+#   its own explosion 982623 + n - 1, as each rank's text says, not always the rank 1 explosion.
+# - Screams of the Past (37511, 284547 and 284549-284551): the caster's own Psychic Trauma (284553) neither wears down
+#   nor breaks the fear; other damage still does.
+# - Unstable Evocation (37475, Mystic Enchant 979715): while its holder channels Evocation (12051, CoA 1112051) they
+#   hold 1190061 (immune to silence and interrupts); it goes when the channel ends.
+Write-Host "Patch: fix wave 2 code batch 16 (Blood Rain bleeds, Megafrost combo scaling, Temporal Rift ranks, Screams of the Past fear, Unstable Evocation immunity)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$familyAnchor = "    // Check family name and EffectClassMask`n    if (!spell->IsAffected(m_spellInfo->SpellFamilyName, m_spellInfo->Effects[m_effIndex].SpellClassMask))`n"
+Edit-Core 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' $familyAnchor (@'
+    // Wildcard (patch 55): Blood Rain's debuff raises the caster's bleeds of every class, not only Rend.
+    if (m_spellInfo->Id == 282341 && GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER)
+        return (spell->GetAllEffectsMechanicMask() & (1ULL << MECHANIC_BLEED)) != 0;
+
+'@ + $familyAnchor) 'the family mask test in AuraEffect::IsAffectedOnSpell'
+
+foreach ($rank in 1..9) {
+    foreach ($first in @(284758, 982612)) {
+        $row = "    Ranked($($first + $rank), 840039, Behaviour::Expire, $(956020 + $rank), "
+        Edit-Core 'core/src/server/coa/AscensionSummonedEffects.h' ($row + "982623),`n") ($row + "$(982623 + $rank)),`n") "Temporal Rift rank $($rank + 1) ($($first + $rank)) in the summoned effects table"
+    }
+}
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 16 (9 Dec 2026). sql/enchants/280-wave2-code-16.sql binds these scripts.
+// Megafrost: each combo point spent adds 0.0325 of spell power and 0.0195 of attack power.
+class spell_wcme_w2c16_megafrost : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c16_megafrost);
+
+    void AddComboScaling(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        uint8 const points = caster->GetComboPoints();
+        if (!points)
+            return;
+        float const perPoint = 0.0325f * float(caster->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask())) +
+            0.0195f * caster->GetTotalAttackPowerValue(BASE_ATTACK);
+        if (perPoint > 0.0f)
+            SetEffectValue(GetEffectValue() + int32(perPoint * points));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_w2c16_megafrost::AddComboScaling, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// Screams of the Past: the caster's own Psychic Trauma does not wear down or break the fear.
+class spell_wcme_w2c16_screams_of_the_past : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c16_screams_of_the_past);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* actor = eventInfo.GetActor();
+        return !spell || spell->Id != 284553 || !actor || actor->GetGUID() != GetCasterGUID();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_w2c16_screams_of_the_past::CheckProc);
+    }
+};
+
+// Unstable Evocation (Mystic Enchant 979715): immune to silence and interrupts while channeling Evocation.
+class spell_wcme_w2c16_unstable_evocation : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c16_unstable_evocation);
+
+    void GrantImmunity(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        if (target && target->HasAura(979715))
+            target->CastSpell(target, 1190061, true);
+    }
+
+    void EndImmunity(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Unit* target = GetTarget())
+            target->RemoveAurasDueToSpell(1190061, target->GetGUID());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_w2c16_unstable_evocation::GrantImmunity, EFFECT_0, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_w2c16_unstable_evocation::EndImmunity, EFFECT_0, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c16_megafrost);`n    RegisterSpellScript(spell_wcme_w2c16_screams_of_the_past);`n    RegisterSpellScript(spell_wcme_w2c16_unstable_evocation);`n")
+Set-Content $file $text -NoNewline
+}
