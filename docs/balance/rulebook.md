@@ -20,6 +20,7 @@ issue, which did not record their dates. Decisions that are not about balance: `
 | 7 Dec 2026 | Hero is the only class, so there are no class restrictions: a talent or enchant may use any class's spells, and energy, rage and mana gains apply to every Hero. | Every fix |
 | 7 Dec 2026 | Follow the tooltip even against stock behaviour; a cap or change the tooltip does not have waits for the balance pass, unless egregious. Where a tooltip promises extra threat with no number, use 40%. | Every fix |
 | 9 Dec 2026 | Molten Mind's threat clause is 25% less threat (75% of normal). Heavy Arms may also hit the abilities that share Slam's flag. | Those abilities (#478) |
+| 9 Dec 2026 | Starburst keeps its tooltip's ramp of +100% damage per tick (about 1.8 times Blizzard per second at full length); the stored extension is used up by each channel. | Starburst (#481) |
 | 9 Dec 2026 | Seal of Light stays the Wrath version (heal 15% of attack power plus 15% of spell power, no 2 sec lockout); its tooltip is corrected to match. | Seal of Light (#476) |
 | 9 Dec 2026 | Lifeblood heals on hits taken with a 1 sec cooldown. Freezing Blood counts rogue-family abilities only. Hammer of Storms is only its damage-grants-a-buff part (Lightning Bolt, Chain Lightning, Stormstrike); ignore the helper's other text. Arcane Blast's stack buff stays as it is. | Those abilities (#475) |
 | 5 Dec 2026 | For weak builds, uplift existing abilities, talents and enchants or add a few targeted enablers, not generic damage boosts. | Every balance proposal |
