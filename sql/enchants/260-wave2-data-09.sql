@@ -16,7 +16,7 @@
 --     never happened. Melee and the other done-hit flags (as the CoA Blood Frenzy copy has) now count; the combo point abilities'
 --     class flags and the critical hit requirement stay. Replaces the core's row (restored by 000-reset).
 --  5. Natural Alacrity (17116): the charge is used by any spell the instant-cast effect applies to (the proc's class flags are now
---     the modifier's own). Before, Entangling Roots, Starsurge and Flourish went instant without using the charge, so the buff never
+--     the modifier's own). Before, Starsurge and Flourish went instant without using the charge, so the buff never
 --     ended. Replaces the core's row (restored by 000-reset).
 --  6. Improved Aspect of the Hawk (Aspect of the Hawk 13165 chain, Aspect of the Dragonhawk 61846 chain): the Quick Shots proc
 --     also comes from melee and ranged abilities, not only Auto Shot. Replaces two core rows (restored by 000-reset). Not covered:
@@ -26,7 +26,7 @@
 --  8. Redoubt (20127 chain): the strength and damage reduction buff comes from blocking an attack, partial or full (it fired on any
 --     hit). Not changed: the talent only works in Righteous Fury form (client data; the text does not say so). The CoA copy keeps
 --     its own text (any damaging attack).
---  9. Reckoning (20177 chain): being hit and also having a melee attack dodged, parried, missed or blocked starts the stacks (it
+--  9. Reckoning (20177 chain): being hit, and also dodging, parrying, being missed by or blocking a melee attack, starts the stacks (it
 --     needed a normal or critical hit). Replaces the core's row (restored by 000-reset). The helper's 1 sec lockout shared with
 --     other extra attack talents is not enforced by the core and stays so. The CoA copy keeps its own text (any damaging attack).
 -- 10. Sanctified Light (rank 3 buff 20362): the +100% critical effect from Blinding Light is used up by the next Holy Light, Flash
