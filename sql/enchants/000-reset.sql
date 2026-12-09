@@ -147,6 +147,6 @@ DELETE `t` FROM `spell_threat` `t` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_t
 DROP TABLE IF EXISTS `wcme_core_spell_proc`, `wcme_wrote_spell_proc`, `wcme_core_spell_bonus_data`, `wcme_wrote_spell_bonus_data`;
 -- Custom spell attributes (file 218: Colossus Smash ignores armor), listed in wcme_owned as spell_custom_attr.
 DELETE `c` FROM `spell_custom_attr` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_custom_attr' AND `o`.`id` = `c`.`spell_id`;
--- Spell group rows we add (file 286: Stormbound Shot in group 1061), listed in wcme_owned as spell_group.
+-- Spell group rows we add to group 1061 (files 286 and 288: Stormbound Shot, Storm Sever, Shadow Sever), listed in wcme_owned as spell_group.
 DELETE `g` FROM `spell_group` `g` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_group' AND `o`.`id` = `g`.`spell_id` AND `g`.`id` = 1061;
 DELETE FROM `wcme_owned`;
