@@ -7329,12 +7329,33 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
 Set-Content $file $text -NoNewline
 }
 
-# ---- Fix wave 2, code batch 15 (9 Dec 2026; the code part data batch 15 left out): no SQL binding (a unit hook).
+# ---- Fix wave 2, code batch 15 (9 Dec 2026; the code parts data batch 15 left out): sql/enchants/277-wave2-code-15.sql
+# binds the Everlasting Fire script and holds its proc row.
 # - Agonizing Coil (37018, talent 277904 and its +1100000 copy): Death Coil (warlock family flag 0x80000, stock and CoA
 #   ranks) deals 25% more damage to players, on top of the 200% modifier in sql/enchants/276-wave2-data-15-spells.sql.
 #   Death Coil is a health leech, so the caster's heal grows with it, as the tooltip's share of damage dealt says.
-Write-Host "Patch: fix wave 2 code batch 15 (Agonizing Coil against players)"
+# - Everlasting Fire (37149, 281571): only Crusader Strike, Divine Storm, Exorcism, Hammer of Wrath and the Judgement casts
+#   (stock and CoA) add to Holy Fire, once per Judgement (the cast, not the judgement damage spell it triggers).
+# - Consuming Flames (37235, 282113): stock Ignite (12654) ignores caster modifiers, so its damage over time takes the
+#   percentage in 282113's third effect (15) where it is cast; CoA Ignite (1112654) takes file 276's modifier instead.
+Write-Host "Patch: fix wave 2 code batch 15 (Agonizing Coil against players, Everlasting Fire abilities, Consuming Flames Ignite)"
 & {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$twinAnchor = "        spellId = sSpellMgr->GetSpellTwinFor(spellId, twin);`n    AuraEffect* aurEff = nullptr;`n"
+Edit-Core 'core/src/server/game/Entities/Unit/Unit.cpp' $twinAnchor ("        spellId = sSpellMgr->GetSpellTwinFor(spellId, twin);`n" + @'
+    // Wildcard (patch 55): Consuming Flames raises stock Ignite, which ignores caster modifiers.
+    if (spellId == 12654 && caster->HasAura(282113))
+        if (SpellInfo const* consumingFlames = sSpellMgr->GetSpellInfo(282113))
+            AddPct(addAmount, consumingFlames->Effects[EFFECT_2].CalcValue());
+    AuraEffect* aurEff = nullptr;
+
+'@) 'the twin choice in CastDelayedSpellWithPeriodicAmount'
+
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
 $register = "    new world_pvp_kill_xp();`n"
@@ -7343,7 +7364,8 @@ foreach ($anchor in @($register, $loader)) {
     if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
 }
 $class = @'
-// Wildcard: fix wave 2, code batch 15 (9 Dec 2026). Agonizing Coil: Death Coil deals 25% more damage to players.
+// Wildcard: fix wave 2, code batch 15 (9 Dec 2026). sql/enchants/277-wave2-code-15.sql binds the Everlasting Fire script.
+// Agonizing Coil: Death Coil deals 25% more damage to players.
 class wcme_w2c15_unit_hooks : public UnitScript
 {
 public:
@@ -7359,8 +7381,37 @@ public:
     }
 };
 
+// Everlasting Fire: only the five abilities its tooltip names, and a Judgement once (its cast).
+class spell_wcme_w2c15_everlasting_fire : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c15_everlasting_fire);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell)
+            return false;
+        switch (spell->GetFirstRankSpell()->Id)
+        {
+            case 35395: case 1135395:
+            case 53385: case 54762: case 54763: case 54764: case 54765: case 54766: case 54767: case 1153385:
+            case 879: case 1100879:
+            case 24275: case 1124275:
+            case 20271: case 53408: case 53407: case 1120271: case 1153408: case 1153407:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_w2c15_everlasting_fire::CheckProc);
+    }
+};
+
 '@
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
-$text = $text.Replace($register, $register + "    new wcme_w2c15_unit_hooks();`n")
+$text = $text.Replace($register, $register + "    new wcme_w2c15_unit_hooks();`n    RegisterSpellScript(spell_wcme_w2c15_everlasting_fire);`n")
 Set-Content $file $text -NoNewline
 }
