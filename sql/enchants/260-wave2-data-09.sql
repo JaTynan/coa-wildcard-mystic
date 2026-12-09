@@ -57,9 +57,9 @@
 --     damage row (rank 3 keeps its skill card script).
 -- 22. Seal of Justice (20164): the stun proc has its 10 sec lockout. Replaces the core's row (restored by 000-reset). The CoA copy
 --     has its own row.
--- 23. Seal of Light (20165): the heal proc has its 2 sec lockout, and the heal (20167) takes 4.95% of bonus healing and no attack
---     power, as the tooltip says (it took 15% of spell power and 15% of attack power). Replaces the core's proc and bonus rows
---     (restored by 000-reset). The CoA copy has its own rows.
+-- 23. Seal of Light (20165): the heal proc has its 2 sec lockout. Replaces the core's proc row (restored by 000-reset). The CoA copy
+--     has its own rows. Not changed here: the heal's coefficient (20167) differs from the tooltip; that is a number change for
+--     James (see the PR).
 -- Safe to run again: 000-reset removes every owned spell_proc and spell_bonus_data row (restoring the core rows this file replaces)
 -- and every companion row. Not tested in game: unverified.
 
@@ -87,8 +87,7 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_proc', -53234),
 ('spell_proc', -53256),
 ('spell_proc', 20164),
-('spell_proc', 20165),
-('spell_bonus_data', 20167);
+('spell_proc', 20165);
 DELETE FROM `spell_proc` WHERE `SpellId` IN (16219, 986108, 986109, 16949, -16952, 17116, -13165, -61846, -20060, -20127, -20177, 20362, -31124, -34753, -34950, -63730, -48483, -48506, -51634, -53234, -53256, 20164, 20165);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`,
     `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`,
@@ -120,6 +119,3 @@ DELETE FROM `wcme_spell_companion` WHERE `ability_spell` = 16219 AND `passive_sp
 INSERT INTO `wcme_spell_companion` (`ability_spell`, `passive_spell`, `flags`, `comment`) VALUES
 (16219, 986108, 0, 'Tidal Mastery rank 3: Lesser Healing Wave crits lengthen Tidal Force'),
 (16219, 986109, 0, 'Tidal Mastery rank 3: Chain Heal crits lengthen Tidal Force');
-DELETE FROM `spell_bonus_data` WHERE `entry` IN (20167);
-INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(20167, 0.0495, 0, 0, 0, 'WCME: Seal of Light heal (tooltip: 4.95% of bonus healing)');

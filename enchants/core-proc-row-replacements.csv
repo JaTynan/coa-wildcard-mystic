@@ -51,4 +51,3 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -53256,Cobra Strikes,0x0,0,0x0,0,,"replaced 9 Dec (file 260): family masks cleared so any melee or ranged ability crit counts; restored by 000-reset",
 20164,Seal of Justice,0x0,0,0x0,0,,"replaced 9 Dec (file 260): Cooldown 10000; restored by 000-reset",
 20165,Seal of Light,0x0,0,0x0,0,,"replaced 9 Dec (file 260): Cooldown 2000; restored by 000-reset",
-20167,Seal of Light heal (spell_bonus_data),,,,,,"replaced 9 Dec (file 260): direct_bonus 0.0495 and ap_bonus 0 (core 0.15 and 0.15) as the tooltip says; restored by 000-reset",
