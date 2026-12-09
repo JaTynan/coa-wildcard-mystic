@@ -7204,3 +7204,127 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c13_armor_of_faith);`n    RegisterSpellScript(spell_wcme_w2c13_mass_killing_spree);`n    RegisterSpellScript(spell_wcme_w2c13_frostflame_shock);`n    RegisterSpellScript(spell_wcme_w2c13_forked_lightning);`n    new wcme_w2c13_unit_hooks();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 2, code batch 14 (9 Dec 2026; the code parts data batch 14 left out): sql/enchants/274-wave2-code-14.sql
+# binds the scripts and holds the Engaging Shots rules.
+# - Doomhammer's Fury (36484): Molten Mana (271587) restores mana equal to the percentage of attack power in the first effect
+#   of 417701, as its tooltip says (40 when the server has no 417701).
+# - Engaging Shots (36536): the Mystic Enchant proc rules learn two conditions, target_player (a player or something a player
+#   controls) and target_not_player, so the Disengage cut is 1 sec against monsters (272139) and 0.5 sec against players
+#   (272144).
+# - Deathbringer (36607, Reborn copy 1571534): area and multi-target spells no longer trigger the extra Shadow damage.
+Write-Host "Patch: fix wave 2 code batch 14 (Molten Mana, Engaging Shots player cut, Deathbringer single target)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$procs = 'core/src/server/coa/AscensionMysticEnchantProcs.cpp'
+Edit-Core $procs "        TargetOutOfCombat`n    };`n" "        TargetOutOfCombat,`n        TargetPlayer,`n        TargetNotPlayer`n    };`n" 'the Condition::Kind enum'
+$outOfCombat = @'
+    if (text == "target_out_of_combat")
+    {
+        condition.What = Condition::Kind::TargetOutOfCombat;
+        return condition;
+    }
+'@
+Edit-Core $procs $outOfCombat ($outOfCombat + @'
+    // Wildcard (patch 55): rules that differ against players (Engaging Shots).
+    if (text == "target_player" || text == "target_not_player")
+    {
+        condition.What = text == "target_player" ? Condition::Kind::TargetPlayer : Condition::Kind::TargetNotPlayer;
+        return condition;
+    }
+'@) 'the target_out_of_combat case in ParseCondition'
+$holdsOutOfCombat = "        case Condition::Kind::TargetOutOfCombat:`n            return target && !target->IsInCombat();`n"
+Edit-Core $procs $holdsOutOfCombat ($holdsOutOfCombat + @'
+        case Condition::Kind::TargetPlayer:
+            return target && target->IsControlledByPlayer();
+        case Condition::Kind::TargetNotPlayer:
+            return !target || !target->IsControlledByPlayer();
+'@) 'the TargetOutOfCombat case in Holds'
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 14 (9 Dec 2026). sql/enchants/274-wave2-code-14.sql binds the scripts.
+namespace WcmeW2c14
+{
+static constexpr uint32 MoltenManaSource = 417701;
+static constexpr int32 MoltenManaFallbackPct = 40;
+
+static int32 MoltenManaPct()
+{
+    SpellInfo const* source = sSpellMgr->GetSpellInfo(MoltenManaSource);
+    return source ? source->Effects[EFFECT_0].CalcValue() : MoltenManaFallbackPct;
+}
+
+static bool TargetsOneEnemy(SpellInfo const* spellInfo)
+{
+    if (spellInfo->IsAffectingArea())
+        return false;
+    for (SpellEffectInfo const& effect : spellInfo->Effects)
+        if (effect.IsEffect() && effect.ChainTarget > 1)
+            return false;
+    return true;
+}
+
+static bool HitsOneEnemy(Spell const* spell, Unit const* caster)
+{
+    if (!spell)
+        return true;
+    std::list<TargetInfo> const* targets = spell->GetUniqueTargetInfo();
+    return std::count_if(targets->begin(), targets->end(),
+        [caster](TargetInfo const& target) { return target.targetGUID != caster->GetGUID(); }) <= 1;
+}
+}
+
+// Molten Mana: mana equal to a share of attack power (417701's first effect).
+class spell_wcme_w2c14_molten_mana : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c14_molten_mana);
+
+    void HandleEnergize(SpellEffIndex /*effIndex*/)
+    {
+        if (Unit* caster = GetCaster())
+            SetEffectValue(int32(CalculatePct(caster->GetTotalAttackPowerValue(BASE_ATTACK), WcmeW2c14::MoltenManaPct())));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_w2c14_molten_mana::HandleEnergize, EFFECT_0,
+            SPELL_EFFECT_ENERGIZE);
+    }
+};
+
+// Deathbringer: single-target spells and abilities only.
+class spell_wcme_w2c14_deathbringer : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c14_deathbringer);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* actor = eventInfo.GetActor();
+        return spell && actor && WcmeW2c14::TargetsOneEnemy(spell) &&
+            WcmeW2c14::HitsOneEnemy(eventInfo.GetProcSpell(), actor);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_w2c14_deathbringer::CheckProc);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c14_molten_mana);`n    RegisterSpellScript(spell_wcme_w2c14_deathbringer);`n")
+Set-Content $file $text -NoNewline
+}
