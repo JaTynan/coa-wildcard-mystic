@@ -6720,7 +6720,7 @@ $brand = "        speed = std::min(speed, 1.0f); // Crusader's Brand caps runnin
 Edit-Core 'core/src/server/game/Entities/Unit/Unit.cpp' $brand ($brand + @'
 
     // Wildcard (patch 55): Avatar fixes run speed at its own value; nothing raises or lowers it.
-    if (mtype == MOVE_RUN && IsPlayer())
+    if (mtype == MOVE_RUN && IsPlayer() && !IsMounted())
         for (AuraEffect const* fixed : GetAuraEffectsByType(SPELL_AURA_MOD_MINIMUM_SPEED))
             if (fixed->GetId() == 886380 || fixed->GetId() == 86380)
             {
@@ -6927,22 +6927,42 @@ class spell_wcme_w2c12_ancient_form : public AuraScript
     }
 };
 
-// Blessed Hands capstone. The core passes (healer, target) for a direct heal and (target, healer) for a heal tick, so
-// both orders are tried.
+// Blessed Hands capstone. The core passes (healer, target) for a direct heal and (target, healer) for a heal tick; a
+// tick is announced first through ModifyPeriodicDamageAurasTick with the same units and heal variable.
 class wcme_w2c12_unit_hooks : public UnitScript
 {
 public:
-    wcme_w2c12_unit_hooks() : UnitScript("wcme_w2c12_unit_hooks", true, { UNITHOOK_MODIFY_HEAL_RECEIVED }) { }
+    wcme_w2c12_unit_hooks() : UnitScript("wcme_w2c12_unit_hooks", true,
+        { UNITHOOK_MODIFY_HEAL_RECEIVED, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
 
-    void ModifyHealReceived(Unit* first, Unit* second, uint32& heal, SpellInfo const* /*spellInfo*/) override
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo) override
     {
-        if (!heal || !first || !second)
+        _lastTick = { target, attacker, spellInfo, &damage };
+    }
+
+    void ModifyHealReceived(Unit* first, Unit* second, uint32& heal, SpellInfo const* spellInfo) override
+    {
+        if (!heal || !first || !second || first == second)
             return;
-        if (WcmeW2c12::BlessedHandsApplies(first, second) ||
-            (first != second && WcmeW2c12::BlessedHandsApplies(second, first)))
+        bool const tick = _lastTick.amount == &heal && _lastTick.spell == spellInfo && _lastTick.target == first &&
+            _lastTick.healer == second;
+        Unit* healer = tick ? second : first;
+        Unit* target = tick ? first : second;
+        if (WcmeW2c12::BlessedHandsApplies(healer, target))
             heal = uint32(std::min<uint64>(UINT32_MAX, uint64(heal) * (100 + WcmeW2c12::BlessedHandsPct) / 100));
     }
+
+private:
+    struct Tick
+    {
+        Unit const* target = nullptr;
+        Unit const* healer = nullptr;
+        SpellInfo const* spell = nullptr;
+        uint32 const* amount = nullptr;
+    };
+    static thread_local Tick _lastTick;
 };
+thread_local wcme_w2c12_unit_hooks::Tick wcme_w2c12_unit_hooks::_lastTick;
 
 '@
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
