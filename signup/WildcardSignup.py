@@ -484,7 +484,8 @@ def handler_for(options):
 # moves it into "sent". It needs githubToken in signup-settings.json: a fine-grained token for the repository with
 # Issues read and write. Without one, reports wait in the folder. The issue's
 # hidden marker carries the report's file name, which starts with the account number (kept on purpose, to go back to
-# the player); account and character names are not sent.
+# the player); the account name is not sent. The character's name is in the details the Report Bug window adds
+# (client-patch/bug_report_ui.py), and the installed server build is added to the server's context block.
 REPORT_FILE = re.compile(r"[1-9][0-9]{0,9}-[0-9a-f]{16}")
 
 
@@ -494,6 +495,14 @@ def raw_settings():
     except (OSError, ValueError):
         return {}
     return data if isinstance(data, dict) else {}
+
+
+def server_build(server):
+    try:
+        tag = (server / "Core" / "worldserver.patched-release.txt").read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+    return "\nWildcard build: " + tag if re.fullmatch(r"[\w.-]{1,80}", tag) else ""
 
 
 def report_issue(path):
@@ -514,7 +523,7 @@ def report_issue(path):
     number = int(path.stem.split("-", 1)[1], 16)
     issue = (f"Sent from the in-game **Report Bug** window on {sent} (server time). Report number: {number}\n\n"
              + "\n".join("> " + line for line in report.strip().splitlines())
-             + ("\n\n### Server context" + quiet(context) if found else "")
+             + ("\n\n### Server context" + quiet(context).rstrip() + server_build(path.parent.parent) if found else "")
              + f"\n\n<!-- wildcard-report:{path.stem} -->\n")
     return {"title": "[Player report] " + quiet(title)[:200], "body": issue, "labels": ["player report"]}
 
