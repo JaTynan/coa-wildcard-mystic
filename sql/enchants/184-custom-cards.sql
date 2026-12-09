@@ -4,14 +4,14 @@
 -- 000-reset empties wcme_mystic_enchant and removes the scroll items listed in wcme_owned first.
 INSERT INTO `wcme_mystic_enchant` (`id`, `spell`, `item`, `weight`, `quality`, `required_level`, `realms`, `class_mask`, `comment`) VALUES
 (1235411, 1571194, 403833, 100.0, 4, 0, 1, 513, 'Echoing Warcry: sql/enchants/185-custom-card-effects-1.sql'),
-(9990001, 275043, 9990001, 100.0, 4, 0, 1, 512, 'Assault and Battery: sql/enchants/185-custom-card-effects-1.sql'),
-(9990002, 1576284, 9990002, 100.0, 4, 0, 1, 512, 'Corrupted Maelstrom Weapon: sql/enchants/185-custom-card-effects-1.sql'),
-(9990003, 277850, 9990003, 100.0, 4, 0, 1, 512, 'Arcanesworn: patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
-(9990004, 275462, 9990004, 100.0, 4, 0, 1, 512, 'Arcane Divinity: patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
-(9990005, 277880, 9990005, 100.0, 5, 0, 1, 512, 'Arcane Crusade: patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
-(9990006, 9990069, 9990006, 100.0, 4, 0, 1, 512, 'Virulent Harvest: mystic-enchants-scripts.patch (wcme_virulent_harvest)'),
-(9990007, 9990071, 9990007, 100.0, 4, 0, 1, 512, 'Feeding Frenzy: mystic-enchants-scripts.patch (spell_wcme_feeding_frenzy)'),
-(9990008, 9990073, 9990008, 100.0, 4, 0, 1, 512, 'Accelerated Decay: mystic-enchants-scripts.patch, sql/enchants/238-dk-enchant-code.sql');
+(1725430, 275043, 9990001, 100.0, 4, 0, 1, 512, 'Assault and Battery: sql/enchants/185-custom-card-effects-1.sql'),
+(1725431, 1576284, 9990002, 100.0, 4, 0, 1, 512, 'Corrupted Maelstrom Weapon: sql/enchants/185-custom-card-effects-1.sql'),
+(1725432, 277850, 9990003, 100.0, 4, 0, 1, 512, 'Arcanesworn: patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
+(1725433, 275462, 9990004, 100.0, 4, 0, 1, 512, 'Arcane Divinity: patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
+(1725434, 277880, 9990005, 100.0, 5, 0, 1, 512, 'Arcane Crusade: patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
+(1725435, 9990069, 9990006, 100.0, 4, 0, 1, 512, 'Virulent Harvest: mystic-enchants-scripts.patch (wcme_virulent_harvest)'),
+(1725436, 9990071, 9990007, 100.0, 4, 0, 1, 512, 'Feeding Frenzy: mystic-enchants-scripts.patch (spell_wcme_feeding_frenzy)'),
+(1725437, 9990073, 9990008, 100.0, 4, 0, 1, 512, 'Accelerated Decay: mystic-enchants-scripts.patch, sql/enchants/238-dk-enchant-code.sql');
 -- Each new card's scroll: a copy of a Wildcard scroll of the same quality, renamed. INSERT IGNORE leaves an
 -- item that already has the number alone (the card then rolls as that item: check the number is free).
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('item_template', 9990001), ('item_dbc', 9990001), ('item_template', 9990002), ('item_dbc', 9990002), ('item_template', 9990003), ('item_dbc', 9990003), ('item_template', 9990004), ('item_dbc', 9990004), ('item_template', 9990005), ('item_dbc', 9990005), ('item_template', 9990006), ('item_dbc', 9990006), ('item_template', 9990007), ('item_dbc', 9990007), ('item_template', 9990008), ('item_dbc', 9990008);
