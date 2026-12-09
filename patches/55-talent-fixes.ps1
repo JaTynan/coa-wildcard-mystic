@@ -6676,3 +6676,297 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_elemental_immolate_hit);`n    RegisterSpellScript(spell_wcme_elemental_immolate_tick);`n    RegisterSpellScript(spell_wcme_strip_invulnerability);`n    RegisterSpellScript(spell_wcme_duelist_taunt);`n    RegisterSpellScript(spell_wcme_dueling_flag);`n    RegisterSpellScript(spell_wcme_air_elemental_bolt);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 2, code batch 12 (9 Dec 2026; the code parts data batches 8-11 left out): sql/enchants/266-wave2-code-12.sql
+# binds the scripts.
+# - Fear Ward (6346, Reborn 1106346): only a spell with a mechanic the ward stops (fear, horror, turn) uses it up.
+# - Freezing Blood (284205): a Cold Blood used up by Mutilate now casts Cold Blood's "consumed" buff (530920) as its tooltip
+#   says, which also grants Freezing Blood through its rule.
+# - Poised Reinforcement (280416): blocks below 20% health count even when they stop all the damage.
+# - Blessed Hands (rank 3, 853661): your heals on a target of your Hand spell heal 15% more while the Hand is up.
+# - Mending Tide (272657): each Mending Tides heal (272661) applies Mending Chains (272660); the one-target limit is the
+#   spell's own (single-target attribute in the client data).
+# - Divine Infusion (286266, copies 955143 and 1590838): the buffed target knocks up enemy players around it.
+# - Faerie Blink (282949, 1583151, 92426): each target hit by its volley cuts its cooldown by 2 sec (3 sec, monsters only,
+#   for the stock 92426).
+# - Ancient of Lore and Ancient of War (281260, 805105, 281261): party members who get the form's aura get Ancient Weariness
+#   (281263, 10 min), and Weariness from another caster's form keeps them out of the aura.
+# - Avatar (886380, stock 86380): run speed is fixed at the aura's 80%.
+Write-Host "Patch: fix wave 2 code batch 12 (Fear Ward, Freezing Blood, Poised Reinforcement, Blessed Hands, Mending Tide, Divine Infusion, Faerie Blink, Ancient forms, Avatar)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$mutilate = @'
+        if (!script || !script->WasUsedByMutilate())
+            return;
+
+        cb->Remove();
+    }
+'@
+Edit-Core 'core/src/server/scripts/Spells/spell_rogue.cpp' $mutilate (@'
+        if (!script || !script->WasUsedByMutilate())
+            return;
+
+        cb->Remove();
+        caster->CastSpell(caster, 530920, true); // Wildcard (patch 55): Cold Blood's "consumed" buff, as on any other use
+    }
+'@) 'the Cold Blood removal in spell_rog_mutilate::HandleAfterCast'
+
+$brand = "        speed = std::min(speed, 1.0f); // Crusader's Brand caps running at normal speed.`n"
+Edit-Core 'core/src/server/game/Entities/Unit/Unit.cpp' $brand ($brand + @'
+
+    // Wildcard (patch 55): Avatar fixes run speed at its own value; nothing raises or lowers it.
+    if (mtype == MOVE_RUN && IsPlayer() && !IsMounted())
+        for (AuraEffect const* fixed : GetAuraEffectsByType(SPELL_AURA_MOD_MINIMUM_SPEED))
+            if (fixed->GetId() == 886380 || fixed->GetId() == 86380)
+            {
+                speed = float(fixed->GetAmount()) / 100.0f;
+                break;
+            }
+
+'@) 'the end of Unit::UpdateSpeed (Crusader''s Brand cap)'
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 12 (9 Dec 2026). sql/enchants/266-wave2-code-12.sql binds the scripts.
+namespace WcmeW2c12
+{
+static constexpr uint32 BlessedHandsCapstone = 853661;
+static constexpr uint32 BlessedHandsPct = 15;
+static constexpr uint32 MendingChains = 272660;
+static constexpr uint32 AncientWeariness = 281263;
+
+static bool HasOwnHand(Unit* target, ObjectGuid paladin)
+{
+    for (auto const& [id, app] : target->GetAppliedAuras())
+    {
+        Aura const* aura = app->GetBase();
+        if (aura->GetCasterGUID() == paladin && aura->GetSpellInfo()->GetSpellSpecific() == SPELL_SPECIFIC_HAND)
+            return true;
+    }
+    return false;
+}
+
+static bool BlessedHandsApplies(Unit* healer, Unit* target)
+{
+    return healer->IsPlayer() && healer->HasAura(BlessedHandsCapstone) && HasOwnHand(target, healer->GetGUID());
+}
+
+static uint32 DivineInfusionKnockUp(uint32 buff)
+{
+    switch (buff)
+    {
+        case 286266: return 286268;
+        case 955143: return 955145;
+        case 1590838: return 1590840;
+        default: return 0;
+    }
+}
+}
+
+// Fear Ward: only a spell the ward stops by mechanic takes its charge, not any harmful spell the target is immune to.
+class spell_wcme_w2c12_fear_ward : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c12_fear_ward);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell)
+            return false;
+        uint64 warded = 0;
+        for (SpellEffectInfo const& effect : GetSpellInfo()->Effects)
+            if (effect.ApplyAuraName == SPELL_AURA_MECHANIC_IMMUNITY && effect.MiscValue > 0 && effect.MiscValue < 64)
+                warded |= 1ULL << effect.MiscValue;
+        return (spell->GetAllEffectsMechanicMask() & warded) != 0;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_w2c12_fear_ward::CheckProc);
+    }
+};
+
+// Poised Reinforcement (280416): a block while below 20% health, full blocks included, grants the block value buff.
+class spell_wcme_w2c12_poised_reinforcement : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c12_poised_reinforcement);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return (eventInfo.GetHitMask() & (PROC_HIT_BLOCK | PROC_HIT_FULL_BLOCK)) && GetTarget()->HealthBelowPct(20);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_w2c12_poised_reinforcement::CheckProc);
+    }
+};
+
+// Mending Tides heal (272661): every unit it heals gets the shaman's Mending Chains.
+class spell_wcme_w2c12_mending_tides_heal : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c12_mending_tides_heal);
+
+    void HandleHeal(SpellEffIndex /*effIndex*/)
+    {
+        Unit* shaman = GetOriginalCaster() ? GetOriginalCaster() : GetCaster();
+        if (Unit* target = GetHitUnit(); shaman && target)
+            shaman->AddAura(WcmeW2c12::MendingChains, target);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_w2c12_mending_tides_heal::HandleHeal, EFFECT_0,
+            SPELL_EFFECT_HEAL);
+    }
+};
+
+// Divine Infusion (every learnable copy): when the buff lands, its target casts the knock-up around itself.
+class spell_wcme_w2c12_divine_infusion : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c12_divine_infusion);
+
+    void HandleApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        if (uint32 const knockUp = WcmeW2c12::DivineInfusionKnockUp(GetId()))
+            GetTarget()->CastSpell(GetTarget(), knockUp, true, nullptr, aurEff, GetCasterGUID());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_w2c12_divine_infusion::HandleApply, EFFECT_0,
+            SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Divine Infusion knock-up: players only, as the tooltip says.
+class spell_wcme_w2c12_divine_infusion_knockup : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c12_divine_infusion_knockup);
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        targets.remove_if([](WorldObject const* target) { return !target->IsPlayer(); });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(
+            spell_wcme_w2c12_divine_infusion_knockup::FilterTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
+    }
+};
+
+// Faerie Volley: each target hit cuts the cooldown of the Faerie Blink that cast it.
+class spell_wcme_w2c12_faerie_volley : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c12_faerie_volley);
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Player* caster = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+        switch (GetSpellInfo()->Id)
+        {
+            case 282952: caster->ModifySpellCooldown(282949, -2000); break;
+            case 1583154: caster->ModifySpellCooldown(1583151, -2000); break;
+            case 92429:
+                if (!target->IsCharmedOwnedByPlayerOrPlayer())
+                    caster->ModifySpellCooldown(92426, -3000);
+                break;
+            default: break;
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_w2c12_faerie_volley::HandleHit, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// Ancient of Lore / Ancient of War: the form's party aura brands the members it reaches with Ancient Weariness, and a
+// member branded by another caster's form does not get it. The caster is neither branded nor kept out.
+class spell_wcme_w2c12_ancient_form : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c12_ancient_form);
+
+    bool CheckAreaTarget(Unit* target)
+    {
+        if (target == GetUnitOwner())
+            return true;
+        auto const [begin, end] = target->GetAppliedAuras().equal_range(WcmeW2c12::AncientWeariness);
+        return std::none_of(begin, end, [this](auto const& entry)
+            { return entry.second->GetBase()->GetCasterGUID() != GetCasterGUID(); });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        if (caster && GetTarget() != caster)
+            caster->AddAura(WcmeW2c12::AncientWeariness, GetTarget());
+    }
+
+    void Register() override
+    {
+        DoCheckAreaTarget += AuraCheckAreaTargetFn(spell_wcme_w2c12_ancient_form::CheckAreaTarget);
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_w2c12_ancient_form::HandleApply, EFFECT_0, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Blessed Hands capstone. The core passes (healer, target) for a direct heal and (target, healer) for a heal tick; a
+// tick is announced first through ModifyPeriodicDamageAurasTick with the same units and heal variable.
+class wcme_w2c12_unit_hooks : public UnitScript
+{
+public:
+    wcme_w2c12_unit_hooks() : UnitScript("wcme_w2c12_unit_hooks", true,
+        { UNITHOOK_MODIFY_HEAL_RECEIVED, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo) override
+    {
+        _lastTick = { target, attacker, spellInfo, &damage };
+    }
+
+    void ModifyHealReceived(Unit* first, Unit* second, uint32& heal, SpellInfo const* spellInfo) override
+    {
+        if (!heal || !first || !second || first == second)
+            return;
+        bool const tick = _lastTick.amount == &heal && _lastTick.spell == spellInfo && _lastTick.target == first &&
+            _lastTick.healer == second;
+        _lastTick = {};
+        Unit* healer = tick ? second : first;
+        Unit* target = tick ? first : second;
+        if (WcmeW2c12::BlessedHandsApplies(healer, target))
+            heal = uint32(std::min<uint64>(UINT32_MAX, uint64(heal) * (100 + WcmeW2c12::BlessedHandsPct) / 100));
+    }
+
+private:
+    struct Tick
+    {
+        Unit const* target = nullptr;
+        Unit const* healer = nullptr;
+        SpellInfo const* spell = nullptr;
+        uint32 const* amount = nullptr;
+    };
+    static thread_local Tick _lastTick;
+};
+thread_local wcme_w2c12_unit_hooks::Tick wcme_w2c12_unit_hooks::_lastTick;
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c12_fear_ward);`n    RegisterSpellScript(spell_wcme_w2c12_poised_reinforcement);`n    RegisterSpellScript(spell_wcme_w2c12_mending_tides_heal);`n    RegisterSpellScript(spell_wcme_w2c12_divine_infusion);`n    RegisterSpellScript(spell_wcme_w2c12_divine_infusion_knockup);`n    RegisterSpellScript(spell_wcme_w2c12_faerie_volley);`n    RegisterSpellScript(spell_wcme_w2c12_ancient_form);`n    new wcme_w2c12_unit_hooks();`n")
+Set-Content $file $text -NoNewline
+}
