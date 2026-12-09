@@ -1,7 +1,7 @@
 # Divine Sentinel
 Plays: A holy-powered melee paladin. One With The Light swaps some physical damage for holy damage on Crusader Strike and Divine Storm.
 Stats: Hit > Spell power and Strength > Crit
-Start with: Crusader Strike, Seal of Righteousness, Judgement of Light, Blessing of Might
+Start with: Crusader Strike, Judgement of Light, Consecration, Concentration Aura
 Key talents: One With The Light, Sanctity of Battle, Crusade, Seals of the Pure
 Worth exploring: Holy Fire, Execution Sentence, Avenging Wrath, The Art of War, Righteous Vengeance
 Try: Spell power or Strength: which lifts your Crusader Strike more?

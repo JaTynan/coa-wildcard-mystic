@@ -11,7 +11,7 @@ Run by hand from the repository root after changing a guide, the ability ledger 
   python3 -I scripts/build_guides.py --check          (checks the guides and that the JSON is up to date; no writing)
 
 --tooltips is the live site's wildcard-tooltips.json (F:\\wildcard-site on the VM). It decides which abilities can be
-starting abilities; without it the ledger's level 1 class abilities stand in, and the script says so.
+starting abilities; without it the ledger's level 1 abilities stand in (a few of those can't start), and the script says so.
 
 Names are looked up in docs/audits/ability-ledger.csv (abilities and talents) and launcher/site/enchant-status.json
 (enchants). A name shared by several entries takes its class in brackets, for example
@@ -197,7 +197,7 @@ def build(starters):
             problems.append(f'{where}: {len(start)} starting abilities, at most {LIMITS["start"]}')
         for row in start:
             eligible = row['id'] in starters if starters is not None else (
-                row['level'] == '1' and row['class'] != 'General' and row['kind'] == 'Ability')
+                row['level'] == '1' and row['kind'] == 'Ability')
             if not eligible:
                 problems.append(f'{where}: {row["name"]} cannot be a starting ability')
         watch = list(g['watch'])
@@ -225,7 +225,7 @@ def main():
     args = parser.parse_args()
     starters = load_starters(args.tooltips)
     if starters is None:
-        print('No --tooltips: level 1 class abilities stand in for starting abilities.', file=sys.stderr)
+        print('No --tooltips: level 1 abilities stand in for starting abilities.', file=sys.stderr)
     data, problems, missing = build(starters)
     for problem in problems:
         print('problem:', problem, file=sys.stderr)

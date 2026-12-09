@@ -1,7 +1,7 @@
 # Dawnkeeper
 Plays: A Beacon healer. Holy Light on your Beacon target splashes onto allies around them and keeps Beacon going.
 Stats: Spell power > Crit > Intellect
-Start with: Holy Light, Judgement of Light, Blessing of Wisdom, Devotion Aura
+Start with: Holy Light, Judgement of Light, Concentration Aura, Devotion Aura
 Key talents: Growing Light, Healing Light, Good Fortune, Dawning Light, Holy Power
 Worth exploring: Beacon of Light, Flash of Light, Prayer of Healing, Holy Shock, Prayer of Mending, Divine Illumination
 Enchants: Concentrated Holy Light
