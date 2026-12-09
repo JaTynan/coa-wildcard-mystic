@@ -7,10 +7,10 @@
 --     +25% to Lightning Bolt, Chain Lightning and Stormstrike), and the core's rule already does that. The cooldown cut and the
 --     threat that only the helper spell 273958 describes stay unwired, as that text is a different design.
 --  2. Freezing Blood (284205): follows its own text now. Consuming Cold Blood grants the buff (the rule watches the "Cold Blooded"
---     spell Cold Blood casts when it is used up), and while the buff is up every damaging melee or ranged ability adds 10% of its
---     damage as Frost damage (the buff becomes a dummy aura the rule engine reads, file 258; the extra hit is Frost now). The link
+--     spell Cold Blood casts when it is used up), and while the buff is up every damaging rogue melee or ranged ability adds 10% of its
+--     damage as Frost damage (the buff becomes a dummy aura the rule engine reads, file 258). The link
 --     to the unrelated twin 979135 (a Cold Blood cooldown design) is removed. Not covered: the Reborn Cold Blood (1114177), which
---     has no "consumed" spell.
+--     has no "consumed" spell, and a Cold Blood used up by Mutilate (a script removes it without the "consumed" cast).
 --  3. Living Seed (48496, 48499, 48500 and the CoA copies 1148496, 1148499, 1148500): critical Lesser Healing Wave heals plant the
 --     seed too, with the rank's own chance. Three unused client spells (748496, 748499, 748500) are held as passives by the talent
 --     ranks and carry a Lesser Healing Wave row and the druid script.
@@ -29,14 +29,14 @@
 --     grants the Obliterate buff (289004), which is used up by the next Obliterate.
 -- 11. Spiked Reinforcement (280405, equip spell 280406): blocks now set off the spike (same rule the Guardian twin uses), and the
 --     damage gets its 5% attack power part.
--- 12. Poised Reinforcement (280415, equip spell 280416): a block while below 20% health grants the block value buff. Fully absorbed
---     blows (no damage left) do not count.
--- 13. Twisted Seal (280610 and the Cultist copy 525065): a deflected harmful spell now silences its caster (the proc never had
---     flags). Only the silence effect can proc.
+-- 12. Poised Reinforcement (280415, equip spell 280416): a block while below 20% health grants the block value buff. Not covered: a
+--     block that stops all the damage does not count (the rule engine has no hit-taken event without damage).
+-- 13. Twisted Seal (280610): a deflected harmful spell now silences its caster (the proc never had flags). Only the silence effect
+--     can proc. The Cultist copy 525065 already works through the core's own row and script, so it is left alone.
 -- 14. Lifeblood (280830): every hit taken (melee, ranged, spell, periodic) casts Rejuvenating Venom centred on you.
 -- 15. Fear Ward (6346): the ward is used up by the first Fear it stops (proc flags 0x22000, immune hit, one charge), as the Reborn
 --     copy does. Replaces the core's row (restored by 000-reset).
--- 16. Arcane Blast (36032): the stack buff is removed when you cast Arcane Explosion, Arcane Missiles or Arcane Barrage (it had no
+-- 16. Arcane Blast (36032): the stack buff is removed when you cast Arcane Explosion, Arcane Missiles (the channel) or Arcane Barrage (it had no
 --     proc chance, so nothing ever removed it). Replaces the core's row (restored by 000-reset).
 -- 17. Impact (64343): the stun buff now fires on your next Fire Blast and is used up by it. Replaces the core's row (restored by
 --     000-reset).
@@ -44,11 +44,11 @@
 --     000-reset).
 -- 19. Sweeping Strikes (12328): no change. The core's own migration (rev_20261003_30) already gives it proc flags and removes the
 --     stock script that blocked it, and the strike's weapon damage already scales with attack power.
--- 20. Weapon Mastery (20504, 20505): the crit stack builds when an attack is dodged or blocked (not on every hit), 50% for both
+-- 20. Weapon Mastery (20504, 20505): the crit stack builds when an attack is dodged or blocked, full blocks included (not on every hit), 50% for both
 --     ranks.
 -- 21. Enrage (12317 ranks): the chain row hid the core's rank 5 row (the loader keeps the first row it meets for a spell), so the
 --     capstone's 5 sec limit never applied. The chain row becomes four rank rows with the same values (restored by 000-reset).
--- 22. Shredding Blows (12319 ranks, buff ranks 12966-12968): ranged critical hits count too, and ranged attacks use the charges.
+-- 22. Shredding Blows (12319 ranks, buff ranks 12966-12968): ranged critical hits count too, and melee and ranged attacks and abilities use the charges.
 --     The chain row for the buff is replaced by explicit rows (its two Flurry-like neighbours keep the core's values).
 -- 23. Setup (13983 ranks): dodges and parries add the combo point (the core row had dodge and full resist); once per second as
 --     before. The Reborn copies keep their own text (dodge or full resist) and their own rows. The Ghostly Strike duration clause
@@ -77,7 +77,6 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_proc', 280406),
 ('spell_proc', 280416),
 ('spell_proc', 280610),
-('spell_proc', 525065),
 ('spell_proc', 280830),
 ('spell_proc', 6346),
 ('spell_proc', 36032),
@@ -101,12 +100,12 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_proc', -14156),
 ('spell_proc', -14892),
 ('spell_bonus_data', 280407);
-DELETE FROM `spell_proc` WHERE `SpellId` IN (284205, 284210, 748496, 748499, 748500, 288841, 288842, 288935, 288940, 288960, 288980, 288989, 289003, 289004, 280406, 280416, 280610, 525065, 280830, 6346, 36032, 64343, -12289, 20504, 20505, -12317, 12317, 13045, 13046, 13047, -12319, -12966, 12966, 12967, 12968, 12969, 12970, -13983, -14156, -14892);
+DELETE FROM `spell_proc` WHERE `SpellId` IN (284205, 284210, 748496, 748499, 748500, 288841, 288842, 288935, 288940, 288960, 288980, 288989, 289003, 289004, 280406, 280416, 280610, 280830, 6346, 36032, 64343, -12289, 20504, 20505, -12317, 12317, 13045, 13046, 13047, -12319, -12966, 12966, 12967, 12968, 12969, 12970, -13983, -14156, -14892);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`,
     `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`,
     `Cooldown`, `Charges`) VALUES
 (284205, 0, 0, 0x0, 0x0, 0x0, 0x15400, 0x7, 0x1, 0x0, 0x2, 0, 0, 100, 0, 0),
-(284210, 0, 0, 0x0, 0x0, 0x0, 0x110, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
+(284210, 0, 8, 0x0, 0x0, 0x0, 0x110, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
 (748496, 0, 11, 0x80, 0x0, 0x0, 0x0, 0x0, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
 (748499, 0, 11, 0x80, 0x0, 0x0, 0x0, 0x0, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
 (748500, 0, 11, 0x80, 0x0, 0x0, 0x0, 0x0, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
@@ -122,22 +121,21 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (280406, 0, 0, 0x0, 0x0, 0x0, 40, 0x1, 0x0, 8256, 0x0, 0, 0, 100, 0, 0),
 (280416, 0, 0, 0x0, 0x0, 0x0, 40, 0x1, 0x0, 8256, 0x0, 0, 0, 100, 0, 0),
 (280610, 0, 0, 0x0, 0x0, 0x0, 0x22000, 0x0, 0x0, 0x200, 0x0, 5, 0, 100, 0, 0),
-(525065, 0, 0, 0x0, 0x0, 0x0, 0x22000, 0x0, 0x0, 0x200, 0x0, 5, 0, 100, 0, 0),
 (280830, 0, 0, 0x0, 0x0, 0x0, 0xA22A8, 0x0, 0x0, 0x0, 0x0, 6, 0, 100, 0, 0),
 (6346, 0, 0, 0x0, 0x0, 0x0, 0x22000, 0x0, 0x0, 0x100, 0x0, 0, 0, 100, 0, 1),
-(36032, 0, 3, 0x201000, 0x8000, 0x0, 0x10000, 0x0, 0x1, 0x0, 0x0, 0, 0, 100, 0, 1),
+(36032, 0, 3, 0x1800, 0x8000, 0x0, 0x10000, 0x0, 0x1, 0x0, 0x0, 0, 0, 100, 0, 1),
 (64343, 0, 3, 0x2, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 0, 1),
 (-12289, 0, 4, 0x2, 0x0, 0x0, 0x0, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 10000, 0),
-(20504, 0, 0, 0x0, 0x0, 0x0, 0x14, 0x0, 0x2, 0x50, 0x0, 0, 0, 50, 0, 0),
-(20505, 0, 0, 0x0, 0x0, 0x0, 0x14, 0x0, 0x2, 0x50, 0x0, 0, 0, 50, 0, 0),
+(20504, 0, 0, 0x0, 0x0, 0x0, 0x14, 0x0, 0x2, 0x2050, 0x0, 0, 0, 50, 0, 0),
+(20505, 0, 0, 0x0, 0x0, 0x0, 0x14, 0x0, 0x2, 0x2050, 0x0, 0, 0, 50, 0, 0),
 (12317, 0, 0, 0x0, 0x0, 0x0, 0x226A8, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
 (13045, 0, 0, 0x0, 0x0, 0x0, 0x226A8, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
 (13046, 0, 0, 0x0, 0x0, 0x0, 0x226A8, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
 (13047, 0, 0, 0x0, 0x0, 0x0, 0x226A8, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
 (-12319, 0, 0, 0x0, 0x0, 0x0, 0x154, 0x1, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
-(12966, 0, 0, 0x0, 0x0, 0x0, 0x154, 0x0, 0x0, 0x0, 0x0, 0, 0, 0, 0, 0),
-(12967, 0, 0, 0x0, 0x0, 0x0, 0x154, 0x0, 0x0, 0x0, 0x0, 0, 0, 0, 0, 0),
-(12968, 0, 0, 0x0, 0x0, 0x0, 0x154, 0x0, 0x0, 0x0, 0x0, 0, 0, 0, 0, 0),
+(12966, 0, 0, 0x0, 0x0, 0x0, 0x154, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
+(12967, 0, 0, 0x0, 0x0, 0x0, 0x154, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
+(12968, 0, 0, 0x0, 0x0, 0x0, 0x154, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
 (12969, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0, 0, 0, 0, 0),
 (12970, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0, 0, 0, 0, 0),
 (-13983, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x30, 0x0, 0, 0, 0, 1000, 0),

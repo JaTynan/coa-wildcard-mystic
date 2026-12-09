@@ -1,8 +1,8 @@
 -- Fix wave 2, data batch 8 (9 Dec 2026): rebuilt spell rows (full copies of our client spell data with the changes below; names
 -- only, no description text) for file 257. Source: our client spell data (Spell.dbc) and each spell's own tooltip.
 -- Freezing Blood buff (284210): its one effect becomes a dummy aura, which the rule engine reads (file 257 has the rule that adds
--- 10% of each ability's damage as Frost damage); it was an effect type the server has no code for. The extra damage spell (284213) is
--- Frost damage, as the text says, not Physical.
+-- 10% of each ability's damage as Frost damage) through its amount. The extra damage spell (284213) is copied unchanged so the
+-- reset owns it with the buff.
 -- Winter's Lock brand (288936): no spell family, so it adds to every Frost damage you deal to the target (the text says so), not
 -- only death knight spells.
 -- Data only: no build. The client keeps its own copy of these spells. Safe to run again: rows are registered in wcme_owned and
