@@ -197,7 +197,7 @@ with a player on and bots awake, the first 30 minutes after the first player cou
 large ticks above.
 
 **Monitor day (9 Dec, #437): table cut off.** Patch night kept `perf\bot-performance-2026-12-10_0400.log`, but the
-copy stops partway through the bot-engine section, before any `PlayerbotFactory_*` row: it was taken 5 s after the
+copy stops partway through the bot-engine section and holds no `PlayerbotFactory_*` row: it was taken 5 s after the
 request, while the world was still writing, and Playerbots.log was emptied at the restart. What did survive: no bot
 action averages over 0.5 ms; the slowest single runs were `coa attack` 47 ms, `use trinket` 62 ms and one unnamed
 row cut at 2,556 ms. Patch night now waits for the table's last row, 2 minutes at most (#487). The rebuild
