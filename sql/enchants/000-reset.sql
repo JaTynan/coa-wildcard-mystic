@@ -50,6 +50,8 @@ DELETE `l` FROM `coa_mystic_enchant_aura_link` `l` JOIN `wcme_owned` `o` ON `o`.
 DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%';
 -- The core's Stormborn rule, whose cooldown file 255 sets (once per Stormstrike cast), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `cooldown_ms` = 0 WHERE `enchant_spell` = 274078 AND `effect` = 0 AND `rule` = 0;
+-- The core's Engaging Shots rule (file 274 limits it to targets that are not players), as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 272141 AND `effect` = 0 AND `rule` = 0;
 -- Bonus rules we add to the core's Mystic Enchant bonus table (file 194): marked by a comment starting WCME:.
 DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%';
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241 and 254), listed in wcme_owned as core_script.
