@@ -146,6 +146,9 @@ def main():
         missing = [card[5] for card in custom_cards.CARDS if card[1] not in spells]
         if missing:
             raise SystemExit('The new MysticEnchant.dbc lacks: ' + ', '.join(missing))
+        ids = [struct.unpack_from('<I', cards, 20 + i * size)[0] for i in range(count)]
+        if len(set(ids)) != len(ids):
+            raise SystemExit('The new MysticEnchant.dbc repeats a card id')
         built.close()
         shutil.copyfile(new_path, args.out)
         print(f'Client patch rebuilt: {new_spells} spells, {len(custom_cards.CARDS)} custom cards, '
