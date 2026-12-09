@@ -33,7 +33,8 @@
 --     block that stops all the damage does not count (the rule engine has no hit-taken event without damage).
 -- 13. Twisted Seal (280610): a deflected harmful spell now silences its caster (the proc never had flags). Only the silence effect
 --     can proc. The Cultist copy 525065 already works through the core's own row and script, so it is left alone.
--- 14. Lifeblood (280830): every hit taken (melee, ranged, spell, periodic) casts Rejuvenating Venom centred on you.
+-- 14. Lifeblood (280830): a hit taken (melee, ranged, spell, periodic) casts Rejuvenating Venom centred on you, at most once a second
+--     (James, 9 Dec).
 -- 15. Fear Ward (6346): the ward is used up by the first Fear it stops (proc flags 0x22000, immune hit, one charge), as the Reborn
 --     copy does. Replaces the core's row (restored by 000-reset).
 -- 16. Arcane Blast (36032): the stack buff is removed when you cast Arcane Explosion, Arcane Missiles (the channel) or Arcane Barrage (it had no
@@ -121,7 +122,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (280406, 0, 0, 0x0, 0x0, 0x0, 40, 0x1, 0x0, 8256, 0x0, 0, 0, 100, 0, 0),
 (280416, 0, 0, 0x0, 0x0, 0x0, 40, 0x1, 0x0, 8256, 0x0, 0, 0, 100, 0, 0),
 (280610, 0, 0, 0x0, 0x0, 0x0, 0x22000, 0x0, 0x0, 0x200, 0x0, 5, 0, 100, 0, 0),
-(280830, 0, 0, 0x0, 0x0, 0x0, 0xA22A8, 0x0, 0x0, 0x0, 0x0, 6, 0, 100, 0, 0),
+(280830, 0, 0, 0x0, 0x0, 0x0, 0xA22A8, 0x0, 0x0, 0x0, 0x0, 6, 0, 100, 1000, 0),
 (6346, 0, 0, 0x0, 0x0, 0x0, 0x22000, 0x0, 0x0, 0x100, 0x0, 0, 0, 100, 0, 1),
 (36032, 0, 3, 0x1800, 0x8000, 0x0, 0x10000, 0x0, 0x1, 0x0, 0x0, 0, 0, 100, 0, 1),
 (64343, 0, 3, 0x2, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 0, 1),
