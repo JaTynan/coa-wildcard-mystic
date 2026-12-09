@@ -7328,3 +7328,39 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c14_molten_mana);`n    RegisterSpellScript(spell_wcme_w2c14_deathbringer);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 2, code batch 15 (9 Dec 2026; the code part data batch 15 left out): no SQL binding (a unit hook).
+# - Agonizing Coil (37018, talent 277904 and its +1100000 copy): Death Coil (warlock family flag 0x80000, stock and CoA
+#   ranks) deals 25% more damage to players, on top of the 200% modifier in sql/enchants/276-wave2-data-15-spells.sql.
+#   Death Coil is a health leech, so the caster's heal grows with it, as the tooltip's share of damage dealt says.
+Write-Host "Patch: fix wave 2 code batch 15 (Agonizing Coil against players)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 15 (9 Dec 2026). Agonizing Coil: Death Coil deals 25% more damage to players.
+class wcme_w2c15_unit_hooks : public UnitScript
+{
+public:
+    wcme_w2c15_unit_hooks() : UnitScript("wcme_w2c15_unit_hooks", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage <= 0 || !target || !attacker || !spellInfo || !target->IsPlayer() ||
+            spellInfo->SpellFamilyName != SPELLFAMILY_WARLOCK || !(spellInfo->SpellFamilyFlags[0] & 0x80000) ||
+            !attacker->HasAura(277904))
+            return;
+        damage = int32(std::min<int64>(INT32_MAX, int64(damage) * 125 / 100));
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_w2c15_unit_hooks();`n")
+Set-Content $file $text -NoNewline
+}
