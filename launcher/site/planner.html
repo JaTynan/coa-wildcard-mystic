@@ -609,13 +609,16 @@ function guideRow(label, ...content) {
 
 function guide(g) {
   const starts = (g.start || []).map((id) => pickChip("entry", id)).filter(Boolean);
+  const talents = (g.talents || []).map((id) => pickChip("entry", id)).filter(Boolean);
   const explore = [...(g.explore || []).map((id) => pickChip("entry", id)), ...(g.enchants || []).map((sp) => pickChip("enchant", sp))].filter(Boolean);
   return el("div", { class: "guide" },
     g.stats && g.stats.length ? guideRow("Stats", el("span", { class: "stats" }, g.stats.join("  ›  "))) : null,
     starts.length ? guideRow("Start with", el("div", { class: "picks" }, ...starts),
       starts.length < 4 ? el("span", { class: "note" }, `The other ${4 - starts.length} are up to you.`) : null) : null,
+    talents.length ? guideRow("Key talents", el("div", { class: "picks" }, ...talents)) : null,
     g.tips && g.tips.length ? guideRow("How it plays", el("ul", {}, g.tips.map((t) => el("li", {}, t)))) : null,
-    explore.length ? guideRow("Worth exploring", el("div", { class: "picks" }, ...explore)) : null,
+    explore.length ? guideRow("Worth exploring", el("div", { class: "picks" }, ...explore),
+      el("span", { class: "note" }, "Loading the build puts these on your planning list.")) : null,
     g.try ? guideRow("Try", el("span", {}, g.try)) : null,
     g.watch && g.watch.length ? guideRow("Heads up", el("ul", { class: "watch" }, g.watch.map((t) => el("li", {}, t)))) : null);
 }
@@ -626,10 +629,20 @@ function fromExample(ex) {
   build.race = B.race;
   build.enchants = B.enchants.slice();
   build.planEnchants = B.planEnchants.slice();
+  const g = ex.guide || {};
+  for (const id of g.start || []) if (entry(id) && build.starters.includes(0)) W.ops.add(build, D.rules, id, "starter", topRank(id));
   for (const id of [...ex.core, ...ex.support]) {
-    if (!entry(id)) continue;
+    if (!entry(id) || W.ops.placeOf(build, id)) continue;
     W.ops.add(build, D.rules, id, W.ops.nextPlace(build, D.rules, id) === "plan" ? "lucky" : undefined, topRank(id));
   }
+  for (const id of g.talents || []) {
+    if (!entry(id) || W.ops.placeOf(build, id)) continue;
+    if (W.ops.nextPlace(build, D.rules, id) === "plan") build.plan.push(id);
+    else W.ops.add(build, D.rules, id, undefined, topRank(id));
+  }
+  for (const id of g.explore || []) if (entry(id) && !W.ops.placeOf(build, id)) build.plan.push(id);
+  for (const spell of g.enchants || []) if (D.enchantBySpell.has(spell) && !build.enchants.includes(spell) && !build.planEnchants.includes(spell))
+    build.planEnchants.push(spell);
   delete build.note;
   return build;
 }
