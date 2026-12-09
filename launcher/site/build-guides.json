@@ -1,5 +1,94 @@
 {
  "guides": {
+  "Swashbuckler": {
+   "plays": "A pirate tank with one sword and an empty off hand. Hammer the Gap builds combo points, Blurred Blade counter-attacks, Panache spends.",
+   "stats": [
+    "Stamina",
+    "Agility",
+    "Parry",
+    "Hit"
+   ],
+   "start": [
+    42069,
+    40187,
+    42081,
+    40132
+   ],
+   "talents": [
+    37152,
+    40364,
+    40744,
+    40958,
+    40357
+   ],
+   "tips": [
+    "Defensive Stance, a one-hander and nothing in the off hand. No shield.",
+    "With the Legendary, Devastate is Hammer the Gap, Eviscerate is Panache and Slice and Dice is Blurred Blade. Keep Blurred Blade up.",
+    "Spare combo points go into Panache. Mocking Blow before big hits for En Garde!"
+   ],
+   "explore": [
+    40054,
+    40370,
+    40852,
+    37200,
+    37153
+   ],
+   "enchants": [
+    997127,
+    1585080
+   ],
+   "try": "Flurry of Blows needs two other Swashbuckler picks. Which two suit you?",
+   "watch": [
+    "Ghostly Blow (Epic enchant) is broken.",
+    "Take the Warrior Puncture talent, not the Cat Form Puncture ability.",
+    "Improved Slice and Dice only partly works."
+   ]
+  },
+  "Carnage Incarnate": {
+   "plays": "A bleed bear. Keep bleeds on everything, and Carnage Incarnate encases you in bones that heal you and hurt nearby enemies.",
+   "stats": [
+    "Stamina",
+    "Agility",
+    "Armor",
+    "Hit"
+   ],
+   "start": [
+    42083,
+    40196,
+    40063,
+    138055
+   ],
+   "talents": [
+    40529,
+    40920,
+    40714,
+    40354,
+    41024
+   ],
+   "tips": [
+    "Bear Form. Lacerate and Rend on the target, Mangle on cooldown: it makes bleeds hit harder.",
+    "Swipe the pack to spread threat. Maul when you have spare rage.",
+    "Carnage Incarnate when a pull gets heavy: it heals you and splits damage across nearby enemies."
+   ],
+   "explore": [
+    40822,
+    40265,
+    40168,
+    40241,
+    40583,
+    37330
+   ],
+   "enchants": [
+    1590982,
+    977916,
+    1589878
+   ],
+   "try": "Carnage Incarnate's bone shell lasts twice as long in Bear Form. When is the best moment to pop it?",
+   "watch": [
+    "Shadow Swipe (Bear) only partly works.",
+    "Survival Instincts only partly works."
+   ]
+  },
   "Templar of Flame": {
    "plays": "A fire tank. Each Judgement opens a short window of instant Flamestrikes, and fire damage holds the pack.",
    "stats": [
@@ -36,6 +125,52 @@
    "watch": [
     "Explosive Retribution: the instant Flamestrike works, the +30% damage doesn't yet.",
     "Flame On! partly works: Pyroblast doesn't add stacks."
+   ]
+  },
+  "Demoniac": {
+   "plays": "A demon-form fire tank. Dark Apotheosis greatly raises your threat, and fire spells hold the pack.",
+   "stats": [
+    "Stamina",
+    "Armor and dodge",
+    "Spell power",
+    "Hit"
+   ],
+   "start": [
+    38634,
+    40019,
+    40023,
+    40093
+   ],
+   "talents": [
+    40726,
+    40589,
+    40594,
+    40842,
+    40724
+   ],
+   "tips": [
+    "Dark Apotheosis on: no shield, but much more threat, plus its own taunt.",
+    "Incinerate as the main spell; an instant one on every Backlash proc.",
+    "Hellfire and Shadowflame for packs once threat is steady. Hellfire hurts you too."
+   ],
+   "explore": [
+    40251,
+    40121,
+    41964,
+    41912,
+    40559,
+    40601,
+    40891
+   ],
+   "enchants": [
+    81299
+   ],
+   "try": "You can't use a shield in Dark Apotheosis. What keeps you alive instead?",
+   "watch": [
+    "Backlash only partly works.",
+    "Soul Leech only partly works.",
+    "Shadowflame only partly works.",
+    "Conflagrate only partly works."
    ]
   },
   "Mystic Knight": {
@@ -119,6 +254,303 @@
     "Redoubt was just fixed so it only works on blocks; not tested in game yet."
    ]
   },
+  "Stormguard": {
+   "plays": "A lightning tank. Thunder Clap powers up your Lightning Bolt and Chain Lightning, and Stormhammer throws big threat.",
+   "stats": [
+    "Stamina",
+    "Block value",
+    "Spell power",
+    "Hit"
+   ],
+   "start": [
+    40187,
+    40025,
+    40137,
+    40020
+   ],
+   "talents": [
+    40729,
+    40942,
+    40491,
+    40675,
+    40744
+   ],
+   "tips": [
+    "Thunder Clap, then Chain Lightning or Lightning Bolt while they hit harder.",
+    "Each of those cuts Stormhammer's cooldown. Throw Stormhammer whenever it's ready.",
+    "Lightning Shield always up. Shield Block for big hits."
+   ],
+   "explore": [
+    40027,
+    40376,
+    40377,
+    40999,
+    37338
+   ],
+   "enchants": [
+    977928
+   ],
+   "try": "Hammer of the Righteous also powers up your lightning. Is it better than Thunder Clap for you?",
+   "watch": [
+    "Casting leaves you unable to block or dodge. No enchant fixes that on our server yet."
+   ]
+  },
+  "Plague Bearer": {
+   "plays": "A disease bear. Mangle spreads Rabies, and Ironfur and Frenzied Regeneration keep you standing.",
+   "stats": [
+    "Stamina",
+    "Agility",
+    "Armor",
+    "Hit"
+   ],
+   "start": [
+    42083,
+    40196,
+    138055,
+    40029
+   ],
+   "talents": [
+    36403,
+    41024,
+    41023,
+    40638
+   ],
+   "tips": [
+    "Bear Form. Mangle on cooldown: it applies Rabies.",
+    "Swipe the pack for threat. Maul with spare rage.",
+    "Ironfur and Frenzied Regeneration for big hits, Survival Instincts in emergencies."
+   ],
+   "explore": [
+    41291,
+    40243,
+    40583,
+    40167,
+    40387,
+    37330
+   ],
+   "enchants": [],
+   "try": "The Legendary makes Mangle reset Bloodthirst. Is Bloodthirst worth a card in bear form?",
+   "watch": [
+    "Shadow Swipe (Bear) only partly works.",
+    "Survival Instincts only partly works.",
+    "Bloodthirst only partly works."
+   ]
+  },
+  "Beast of Nightmare": {
+   "plays": "A shadow bear. Corrupted Bear Form adds high-threat shadow damage to your attacks, and Corruption ticks on everything.",
+   "stats": [
+    "Stamina",
+    "Agility",
+    "Spell power",
+    "Hit"
+   ],
+   "start": [
+    42083,
+    40019,
+    40050,
+    138055
+   ],
+   "talents": [
+    36472,
+    40566,
+    40842,
+    41024,
+    41023
+   ],
+   "tips": [
+    "Corrupted Bear Form: less physical damage, high-threat shadow damage on every hit.",
+    "With the Legendary, Maul and Mangle apply Corruption and Swipe drains life from corrupted targets.",
+    "Instant Shadow Bolts on Nightfall or Backlash procs hit up to two extra targets."
+   ],
+   "explore": [
+    40822,
+    40196,
+    40583,
+    40167,
+    36470,
+    40724
+   ],
+   "enchants": [
+    99634
+   ],
+   "try": "The Legendary lets instant Shadow Bolts fire without leaving form. How often do Nightfall and Backlash proc for you?",
+   "watch": [
+    "Take the Corrupted Bear Form Legendary or talent card. The Epic enchant is broken.",
+    "Shadow Swipe (Bear) only partly works.",
+    "Backlash only partly works.",
+    "Survival Instincts only partly works.",
+    "Maledictive Assault only partly works.",
+    "Soul Leech only partly works."
+   ]
+  },
+  "Thunderpaw": {
+   "plays": "A thunder bear. Bear attacks build Volatile Discharge, and Voltaic Bite turns it into Chain Lightning and Thunder Hide charges.",
+   "stats": [
+    "Agility",
+    "Stamina",
+    "Dodge"
+   ],
+   "start": [
+    42083,
+    40196,
+    138053,
+    40029
+   ],
+   "talents": [
+    41024,
+    41023,
+    40638,
+    40364
+   ],
+   "tips": [
+    "Bear Form and Thunder Hide.",
+    "Storm Smash and Swipe on the pack, Mangle and Maul to build Discharge.",
+    "Voltaic Bite at 3 or more stacks: Chain Lightning hits, then the stacks become Thunder Hide charges."
+   ],
+   "explore": [
+    36935,
+    36934,
+    36936,
+    40027,
+    40822,
+    40243,
+    40167
+   ],
+   "enchants": [
+    1585080,
+    91032
+   ],
+   "try": "Voltaic Bite at 3 or more stacks fires Chain Lightning. Do you hold for 6 or bite at 3?",
+   "watch": [
+    "Storm Swipe (Bear) only partly works."
+   ]
+  },
+  "Naturalist": {
+   "plays": "A classic tree healer. Keep heals over time rolling on the tank and the group, and spot-heal the spikes.",
+   "stats": [
+    "Spirit",
+    "Spell power",
+    "Haste",
+    "Intellect"
+   ],
+   "start": [
+    40064,
+    40166,
+    40087,
+    40029
+   ],
+   "talents": [
+    40537,
+    40542,
+    40512,
+    36542
+   ],
+   "tips": [
+    "Rejuvenation and Regrowth on the tank all the time.",
+    "Wild Growth when three or more are hurt, never on a full group.",
+    "Swiftmend on a low target with a heal over time on them, then Lesser Healing Wave."
+   ],
+   "explore": [
+    40212,
+    40919,
+    40547,
+    40266,
+    40817,
+    40250,
+    40059
+   ],
+   "enchants": [
+    965280,
+    283327
+   ],
+   "try": "Tranquility or Lifebloom for your sixth card: which do you miss more?",
+   "watch": [
+    "Revitalize, Healing Garden and Covering Crown don't fully work yet, so leave them out for now."
+   ]
+  },
+  "Dawnkeeper": {
+   "plays": "A Beacon healer. Holy Light on your Beacon target splashes onto allies around them and keeps Beacon going.",
+   "stats": [
+    "Spell power",
+    "Crit",
+    "Intellect"
+   ],
+   "start": [
+    40047,
+    42060,
+    42099,
+    42040
+   ],
+   "talents": [
+    36425,
+    40660,
+    37441,
+    37470,
+    40681
+   ],
+   "tips": [
+    "Beacon of Light on the tank.",
+    "Holy Light on the Beacon target: it heals up to 3 allies near them for 20% and stacks Growing Light.",
+    "Prayer of Healing when three or more are hurt, Holy Shock for someone far from the tank."
+   ],
+   "explore": [
+    40995,
+    40231,
+    40043,
+    40669,
+    40264,
+    40780
+   ],
+   "enchants": [
+    87286
+   ],
+   "try": "The splash only helps people near the tank. How does your group's positioning change it?",
+   "watch": [
+    "Holy Power is a crit talent here, not a resource.",
+    "Light of Dawn picks its targets at random for now.",
+    "Blessing of Wisdom only partly works."
+   ]
+  },
+  "Eternal Caretaker": {
+   "plays": "A holy priest healer. Circle of Healing, Halo and Prayer of Mending cover the group while Greater Heal holds the tank.",
+   "stats": [
+    "Crit",
+    "Intellect",
+    "Spirit",
+    "Spell power"
+   ],
+   "start": [
+    40127,
+    40018,
+    40091,
+    40038
+   ],
+   "talents": [
+    40899,
+    40450,
+    36604,
+    40443
+   ],
+   "tips": [
+    "Renew and Prayer of Mending on the tank before the pull.",
+    "Circle of Healing and Halo on cooldown when the group takes damage.",
+    "Greater Heal for the tank, Flash Heal for emergencies."
+   ],
+   "explore": [
+    40128,
+    40840,
+    42019,
+    40264,
+    36394,
+    40428,
+    36857
+   ],
+   "enchants": [],
+   "try": "Halo or Holy Supernova for burst group healing: which lands better in your groups?",
+   "watch": [
+    "Holy Supernova only partly works."
+   ]
+  },
   "Sacred Sentinel": {
    "plays": "A holy group healer. Prayer of Preservation heals 5 at once and marks them so your Holy Light heals them harder.",
    "stats": [
@@ -161,6 +593,217 @@
     "The Preservation Epic enchant is broken; the talent card is the one to take."
    ]
   },
+  "Tide Mender": {
+   "plays": "A Riptide healer. Riptide puts Mending Tide on the tank, healing everyone near them, while Earth Shield soaks.",
+   "stats": [
+    "Crit",
+    "Intellect",
+    "Spirit",
+    "Spell power"
+   ],
+   "start": [
+    40021,
+    40020,
+    40064,
+    40166
+   ],
+   "talents": [
+    36407,
+    36577,
+    40537,
+    36542,
+    40948
+   ],
+   "tips": [
+    "Earth Shield on the tank. Riptide on cooldown on the tank, so Mending Tide never drops.",
+    "Regrowth on the Riptide target: Low Tide's crit spreads Blooming Growth.",
+    "Chain Heal for spread damage, Healing Wave as the filler."
+   ],
+   "explore": [
+    40950,
+    40080,
+    40738,
+    40212,
+    40817,
+    42082
+   ],
+   "enchants": [
+    979240
+   ],
+   "try": "Regrowth crits spread Blooming Growth. How much crit do you need for it to fire reliably?",
+   "watch": [
+    "Mending Tide only partly works."
+   ]
+  },
+  "Grove Keeper": {
+   "plays": "A nature healer. Overflow makes every cast heal splash onto a second ally, and Tranquility saves the group.",
+   "stats": [
+    "Haste",
+    "Spirit",
+    "Spell power",
+    "Intellect"
+   ],
+   "start": [
+    40166,
+    40021,
+    40064,
+    40020
+   ],
+   "talents": [
+    36626,
+    40537,
+    40479,
+    40542
+   ],
+   "tips": [
+    "Earth Shield on the tank, Water Shield on you.",
+    "Healing Touch as the main heal: Overflow heals another ally nearby for 30% as well.",
+    "Chain Heal and Healing Rain for group damage, Tranquility for the worst moments."
+   ],
+   "explore": [
+    40059,
+    40080,
+    40738,
+    42023,
+    41294,
+    40284,
+    40218
+   ],
+   "enchants": [],
+   "try": "Video guides cut Tranquility's cooldown to 20 seconds, which our Overflow doesn't do. What else could make it a regular heal?",
+   "watch": [
+    "Nature's Grace (the haste proc) doesn't fully work yet."
+   ]
+  },
+  "Hierophant": {
+   "plays": "A Renew healer. Blanket the group in Renew, then Flash Heal and Greater Heal radiate to everyone you've Renewed.",
+   "stats": [
+    "Haste",
+    "Intellect",
+    "Crit",
+    "Spirit"
+   ],
+   "start": [
+    40018,
+    40127,
+    40091,
+    40038
+   ],
+   "talents": [
+    37400,
+    37441,
+    40447,
+    40681
+   ],
+   "tips": [
+    "Renew on everyone, tank first, and keep it rolling.",
+    "Flash Heal or Greater Heal on a Renewed ally: the Holy Radiance enchant spreads part of it to all your Renewed allies.",
+    "Penance or Power Word: Shield when the tank spikes."
+   ],
+   "explore": [
+    40128,
+    40901,
+    40264,
+    40840,
+    40002,
+    40428
+   ],
+   "enchants": [
+    1571400
+   ],
+   "try": "Holy Radiance only reaches Renewed allies. How many Renews can your mana keep up?",
+   "watch": [
+    "Holy Radiance: take the Legendary enchant. The talent card doesn't work yet."
+   ]
+  },
+  "Steward of Eternity": {
+   "plays": "A time healer. Align, Time-bind and Synchronize build Temporal Distortion, and Eternity bursts out when your energy runs dry.",
+   "stats": [
+    "Spirit",
+    "Spell power",
+    "Crit"
+   ],
+   "start": [
+    40211,
+    40018,
+    40164,
+    40093
+   ],
+   "talents": [
+    36868,
+    36869,
+    41006,
+    40810,
+    40513
+   ],
+   "tips": [
+    "Time-bind on the tank all the time: it soaks part of each hit and heals it back when it ends.",
+    "Align hurt allies to mark them, then Synchronize: it heals only marked allies.",
+    "Let energy run out at 15 or more stacks. Eternity fires by itself, it isn't a button."
+   ],
+   "explore": [
+    40264,
+    42044,
+    40218,
+    42019,
+    40428,
+    37496
+   ],
+   "enchants": [
+    986162
+   ],
+   "try": "Eternity grows with every stack. Can you time it to land when the group needs it most?",
+   "watch": [
+    "Aligned with Time and Impeccable Timing don't fully work yet, so leave them out for now.",
+    "Check in game that Moonfire and Arcane Missiles talents reach Align and Synchronize before counting on them.",
+    "Eternity only partly works."
+   ]
+  },
+  "Tree of Wrath": {
+   "plays": "A nature healer who fights. Heal crits strike your Lightning Rod target, and Living Lightning heals then hits an enemy.",
+   "stats": [
+    "Crit",
+    "Intellect",
+    "Haste",
+    "Spell power",
+    "Hit"
+   ],
+   "start": [
+    40021,
+    40025,
+    40020,
+    40064
+   ],
+   "talents": [
+    37587,
+    36407,
+    36752,
+    40948,
+    40479
+   ],
+   "tips": [
+    "Tree of Wrath form. Lightning Bolt is instant with a 6-second cooldown: keep Lightning Rod on the main enemy.",
+    "Living Lightning on cooldown on a hurt ally near enemies: it heals, then strikes.",
+    "Healing Wave as the main heal. Its crits throw a free Lightning Bolt at the Rod target."
+   ],
+   "explore": [
+    36455,
+    40950,
+    40200,
+    40027,
+    40483,
+    42082
+   ],
+   "enchants": [
+    86438,
+    1589255
+   ],
+   "try": "Crit heals cut Living Lightning's cooldown. How far can crit carry it?",
+   "watch": [
+    "With the Legendary, Chain Heal becomes Living Lightning, so you don't need a Chain Heal card.",
+    "Nature's Swiftness only partly works."
+   ]
+  },
   "Grove Ranger": {
    "plays": "A hunter who heals. Hunter shots build Grove Ranger stacks that you spend on fast, big heals.",
    "stats": [
@@ -197,6 +840,47 @@
     "Skip the Munitions Expert enchant for now: it's broken.",
     "Grove Medicine's Chimera Shot pulse was just fixed and hasn't been tested in game."
    ]
+  },
+  "Fire Sage": {
+   "plays": "A fire healer. Cauterizing Fire hurts and heals at once, and Flames of the Apostate powers up Holy Fire and Circle of Healing.",
+   "stats": [
+    "Haste",
+    "Crit",
+    "Intellect",
+    "Spell power"
+   ],
+   "start": [
+    36459,
+    40018,
+    40038,
+    40091
+   ],
+   "talents": [
+    40320,
+    40513,
+    40681,
+    37301
+   ],
+   "tips": [
+    "Cauterizing Fire on the enemy keeps Flames of the Apostate up.",
+    "With Flames up: Holy Fire on cooldown heals you and up to 4 allies nearby. Circle of Healing heals more and burns enemies near the healed.",
+    "Flamestrike on packs to stack Radiant Kindling, then Circle of Healing spends it."
+   ],
+   "explore": [
+    40222,
+    40840,
+    40133,
+    40264,
+    40223,
+    40428,
+    37496
+   ],
+   "enchants": [
+    86460,
+    93979
+   ],
+   "try": "Holy Fire's heal reaches allies within 10 yards. Where's the best spot to stand?",
+   "watch": []
   },
   "Vampire Lord": {
    "plays": "A shadow healer. Your shadow damage over time builds Vampiric Essence, and Mind Sear turns it into group heals.",
@@ -691,6 +1375,54 @@
     "Sword and Board only partly works.",
     "Critical Block only partly works.",
     "Revenge only partly works."
+   ]
+  },
+  "Righteous Fury shield tank": {
+   "plays": "A paladin shield tank. Holy Shield and Righteous Fury talents carry it, and Avenger's Shield pulls packs.",
+   "stats": [
+    "Stamina",
+    "Strength",
+    "Block value",
+    "Dodge and parry",
+    "Hit (8%) and expertise"
+   ],
+   "start": [
+    40246,
+    40247,
+    40288,
+    40187
+   ],
+   "talents": [
+    40668,
+    40647,
+    40783,
+    40675,
+    40683
+   ],
+   "tips": [
+    "Keep Holy Shield up. With Baleful Hammer, Hammer of the Righteous adds 4 charges.",
+    "Avenger's Shield to pull, Shield of Righteousness on cooldown, Consecration and Thunder Clap on packs.",
+    "Shield Slam and Revenge don't work in Righteous Fury."
+   ],
+   "explore": [
+    40653,
+    40785,
+    40999,
+    40031,
+    40070,
+    40290
+   ],
+   "enchants": [
+    977727,
+    1585146,
+    1585080
+   ],
+   "try": "Baleful Hammer turns Hammer of the Righteous into Holy Shield charges. How much does that save you?",
+   "watch": [
+    "Redoubt was just fixed so it only works on blocks; not tested in game yet.",
+    "Ardent Defender only partly works.",
+    "Anticipation only partly works.",
+    "Touched by the Light: the talent card doesn't fully work yet."
    ]
   },
   "Arcane Gunslinger (Arcane Bullet)": {

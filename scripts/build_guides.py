@@ -96,6 +96,8 @@ def split_qualifier(name):
 
 def resolve_entry(name, entries, where, problems, kinds):
     base, qualifier = split_qualifier(name)
+    if [row for row in entries.get(key(name), []) if row['kind'] in kinds]:
+        base, qualifier = name, ''
     found = [row for row in entries.get(key(base), []) if row['kind'] in kinds]
     if qualifier:
         found = [row for row in found if key(CLASS_NAMES.get(row['class'], row['class'])) == key(qualifier)
