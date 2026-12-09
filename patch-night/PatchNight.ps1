@@ -183,19 +183,17 @@ function DumpBotPerformance {
         $result = Launcher 'ra-once' 'playerbots pmon' 2
         if ($result.Code -or $result.Text.Trim()) { Log "The bot performance table was not confirmed: $($result.Text.Trim())" 'WARN'; return }
         # The world writes the table line by line for several seconds after the command returns: the copy of 10 Dec,
-        # taken after a fixed 5 s, stopped partway through it. Wait until the log has grown and then not changed for
-        # three checks in a row, 2 minutes at most.
+        # taken after a fixed 5 s, stopped partway through it. Wait for the table's last row, the sum of the "Total"
+        # group (SQUID PerfMonitor::PrintStats prints its groups in a fixed order and that one last), 2 minutes at most.
+        $lastRow = '-\s+Total\s+:\s+Total\s*$'
         $deadline = (Get-Date).AddMinutes(2)
-        $lastLength = $before
-        $steady = 0
-        while ((Get-Date) -lt $deadline -and $steady -lt 3) {
+        $complete = $false
+        while (-not $complete -and (Get-Date) -lt $deadline) {
             Start-Sleep -Seconds 2
-            $length = if (Test-Path $perfLog) { (Get-Item $perfLog).Length } else { 0 }
-            if ($length -gt $before -and $length -eq $lastLength) { $steady++ } else { $steady = 0 }
-            $lastLength = $length
+            $complete = (Test-Path $perfLog) -and (Get-Item $perfLog).Length -gt $before -and (Select-String -Path $perfLog -Pattern $lastRow -Quiet)
         }
-        if ($steady -lt 3) { Log "The bot performance table was still being written after 2 minutes; keeping what is there." 'WARN' }
         $written = (Test-Path $perfLog) -and (Get-Item $perfLog).Length -gt $before -and (Select-String -Path $perfLog -Pattern 'TOTAL BOT' -SimpleMatch -Quiet)
+        if ($written -and -not $complete) { Log 'The bot performance table has no last row after 2 minutes; keeping the part that was written.' 'WARN' }
         if ($written) {
             # The world server empties Playerbots.log when it starts again (the table of 29 Nov was lost that way),
             # so keep a copy beside the performance counters before the stop.

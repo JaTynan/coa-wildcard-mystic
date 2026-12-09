@@ -200,5 +200,5 @@ large ticks above.
 copy stops partway through the bot-engine section, before any `PlayerbotFactory_*` row: it was taken 5 s after the
 request, while the world was still writing, and Playerbots.log was emptied at the restart. What did survive: no bot
 action averages over 0.5 ms; the slowest single runs were `coa attack` 47 ms, `use trinket` 62 ms and one unnamed
-row cut at 2,556 ms. Patch night now waits until the log stops growing (claude/bot-perf-table-wait). The rebuild
+row cut at 2,556 ms. Patch night now waits for the table's last row, 2 minutes at most (#487). The rebuild
 timing comes either from per-step log lines in the build-pool patch or from a second monitor day (James to choose).
