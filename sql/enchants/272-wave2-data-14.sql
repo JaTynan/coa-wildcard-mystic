@@ -6,23 +6,23 @@
 --  2. Tundra Stalker (41078): file 273 sets the script number the core reads for the Frost Fever bonus (ranks 1-5; the CoA copies had it).
 --  3. Rage of Rivendare (41098): file 273 sets the script number the core reads for the Blood Plague bonus (ranks 1-5; CoA copies had it).
 --  4. Mark of Blood (41971): file 273 drops the Frost Presence requirement (rulebook 7 Dec: the tooltip wins). The CoA copy had none.
---  5. Divine Missiles (42121): the tick spells (13 ranks) take the tooltip's 0.128565 SP and 0.0835673 AP; file 273 uncrosses ranks 4 and 5.
+--  5. Divine Missiles (42121): the tick spells (13 ranks) take the spellbook tooltip's 0.12 SP and 0.078 AP; file 273 uncrosses ranks 4 and 5.
 --  6. Neltharion's Legacy (11539): ranks 1-5 take the tooltip's four coefficients; the Reborn copy (990280-990286) takes its own text's.
 --  7. Conductive Affliction (16595): Vampiric Touch now gets the bonus through a second helper (1190040, file 273) applied with the first
 --     (link); both helpers use up a charge on each tick of their own spell. NOT done: one shared pool of 10 charges (each helper has 10).
 --  8. Holy Supernova (36394): file 273 makes the heal helpers cleanse poison, not curse. The other Holy Supernova (81191-81199) is untouched.
---  9. Prophetic Focus (36424): file 273 sets the Inner Focus base cooldown to 3 minutes and cuts the CoA Inner Focus too (1114751).
+--  9. Prophetic Focus (36424): file 273 sets the Inner Focus base cooldown to 3 minutes and cuts both CoA Inner Focus copies too (1114751, 1464751).
 -- 10. Rooted in Storm (36456): file 273 removes the two undescribed modifier effects (+500 on every shaman spell, +3% healing).
 -- 11. Maledictive Assault (36470): file 273 lets the 13 CoA Shadow Bolt ranks be cast in Bear Form like the stock spell.
 -- 12. Doomhammer's Fury (36484): the damage clauses are real modifiers (file 273, 13%, Pyroblast and Lava Burst) and each buff is spent
 --     by its own spells only (proc rows), so a stack of Maelstrom Weapon is no longer made by every harmful spell. NOT done: the mana
 --     amount of Molten Mana (code).
 -- 13. Sunburst (36491): all 8 ranks take 0.588 SP and 0.3822 AP. The Reborn copy 1569053 has its own text and is not touched.
--- 14. Tidecaller's Blessing (36506, Reborn copy 1569326): the grant only fires on direct Nature heals and needs Path of Healing; the
+-- 14. Tidecaller's Blessing (36506, Reborn copy 1569326): the grant fires on direct Nature heals (Reborn: Healing Wave only, as its text says) and needs Path of Healing; the
 --     buff is spent by Wild Growth and passes its value to the Wild Growth bonus (proc rows). NOT done: a stack count (the data gives none).
 -- 15. Explosive Retribution (36530): skipped. The Firestarter buff it grants already holds its 30% damage bonus (file 267).
--- 16. Engaging Shots (36536): file 273 makes the talent cast the 1 s cut; a rule adds the 44 CoA shot ids the core rule missed. NOT done:
---     the 0.5 s cut against players (code).
+-- 16. Engaging Shots (36536): file 273 makes the talent cast the 1 s cut; a rule adds the 48 CoA shot ids the core rule missed. NOT done:
+--     the 0.5 s cut against players (code PR), and CoA Disengage 1100781 (the client helper names stock Disengage only).
 -- 17. Blooming Power (36543): the buff 272217 has one charge, spent by the Regrowth it strengthens (proc row).
 -- 18. Flame On! (36560): Pyroblast joins the trigger mask (file 273); the Fire Blast / Meteor buff 272397 has one charge (proc row).
 -- 19. Natural Energy (36570): a proc row limits it to Mutilate critical hits; file 273 adds the instant energy to the helper.
@@ -108,12 +108,12 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (272551, 0, 8, 0x0, 0x6, 0x0, 0x10, 0x1, 0x2, 0x2, 0x2, 0, 0, 100, 0, 0),
 (271819, 8, 0, 0x0, 0x0, 0x0, 0x4000, 0x2, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
 (271815, 0, 7, 0x0, 0x4000000, 0x0, 0x4400, 0x0, 0x1, 0x0, 0x0, 0, 0, 100, 0, 1),
-(1569326, 8, 0, 0x0, 0x0, 0x0, 0x4000, 0x2, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
+(1569326, 0, 11, 0x40, 0x0, 0x0, 0x4000, 0x2, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
 (1569305, 0, 7, 0x0, 0x4000000, 0x0, 0x4400, 0x0, 0x1, 0x0, 0x0, 0, 0, 100, 0, 1);
 
 DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND `enchant_spell` IN (272141, 273424);
 INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`, `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`, `chance_per_combo`, `comment`) VALUES
-(272141, 0, 200, 'cast', 0, '1102643 1103044 1103674 1114281 1114282 1114283 1114284 1114285 1114286 1114287 1114288 1114289 1114290 1119434 1120900 1120901 1120902 1120903 1120904 1125294 1127019 1127021 1127065 1134490 1149044 1149045 1149047 1149048 1149049 1149050 1153209 1153301 1153351 1156641 1160051 1160052 1160053 1161005 1161006 1163668 1163669 1163670 1163671 1163672', 100, 1000, '', '', '', '', '', 0, 0, 'WCME: Engaging Shots: the CoA copies of its trigger shots (core rule 0/0 lists only the stock ids)'),
+(272141, 0, 200, 'cast', 0, '1102643 1103044 1103674 1114281 1114282 1114283 1114284 1114285 1114286 1114287 1114288 1114289 1114290 1119434 1120900 1120901 1120902 1120903 1120904 1125294 1127019 1127021 1127065 1134490 1149044 1149045 1149047 1149048 1149049 1149050 1153209 1153301 1153351 1156641 1160051 1160052 1160053 1161005 1161006 1163668 1163669 1163670 1163671 1163672 1156644 1156645 1156646 1156647', 100, 1000, '', '', '', '', '', 0, 0, 'WCME: Engaging Shots: the CoA copies of its trigger shots (core rule 0/0 lists only the stock ids)'),
 (273424, 0, 200, 'cast', 0, '1101064 1110622 1110623 1125422 1125423 1155458 1155459', 100, 0, '273420', '', '', '', '', 0, 0, 'WCME: Overflowing Grace: the CoA copies of Chain Heal (core rule 0/0 lists only the stock ids)');
 
 DELETE FROM `coa_mystic_enchant_bonus` WHERE `enchant_spell` IN (273885) AND `comment` LIKE 'WCME:%';
@@ -131,19 +131,19 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (275448, 275449, 275450, 275451, 275452, 275453, 275454, 275455, 275456, 275457, 275458, 275459, 275460, 278005, 278006, 278007, 278008, 278009, 990280, 990281, 990282, 990283, 990284, 990285, 990286, 271676, 271683, 271684, 271685, 271686, 271687, 271688, 271689, 272624, 273089);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(275448, 0.128565, 0, 0.0835673, 0, 'WCME: Divine Missiles tick (tooltip: 0.128565 SP, 0.0835673 AP)'),
-(275449, 0.128565, 0, 0.0835673, 0, 'WCME: Divine Missiles tick (tooltip: 0.128565 SP, 0.0835673 AP)'),
-(275450, 0.128565, 0, 0.0835673, 0, 'WCME: Divine Missiles tick (tooltip: 0.128565 SP, 0.0835673 AP)'),
-(275451, 0.128565, 0, 0.0835673, 0, 'WCME: Divine Missiles tick (tooltip: 0.128565 SP, 0.0835673 AP)'),
-(275452, 0.128565, 0, 0.0835673, 0, 'WCME: Divine Missiles tick (tooltip: 0.128565 SP, 0.0835673 AP)'),
-(275453, 0.128565, 0, 0.0835673, 0, 'WCME: Divine Missiles tick (tooltip: 0.128565 SP, 0.0835673 AP)'),
-(275454, 0.128565, 0, 0.0835673, 0, 'WCME: Divine Missiles tick (tooltip: 0.128565 SP, 0.0835673 AP)'),
-(275455, 0.128565, 0, 0.0835673, 0, 'WCME: Divine Missiles tick (tooltip: 0.128565 SP, 0.0835673 AP)'),
-(275456, 0.128565, 0, 0.0835673, 0, 'WCME: Divine Missiles tick (tooltip: 0.128565 SP, 0.0835673 AP)'),
-(275457, 0.128565, 0, 0.0835673, 0, 'WCME: Divine Missiles tick (tooltip: 0.128565 SP, 0.0835673 AP)'),
-(275458, 0.128565, 0, 0.0835673, 0, 'WCME: Divine Missiles tick (tooltip: 0.128565 SP, 0.0835673 AP)'),
-(275459, 0.128565, 0, 0.0835673, 0, 'WCME: Divine Missiles tick (tooltip: 0.128565 SP, 0.0835673 AP)'),
-(275460, 0.128565, 0, 0.0835673, 0, 'WCME: Divine Missiles tick (tooltip: 0.128565 SP, 0.0835673 AP)'),
+(275448, 0.12, 0, 0.078, 0, 'WCME: Divine Missiles tick (spellbook tooltip: 0.12 SP, 0.078 AP)'),
+(275449, 0.12, 0, 0.078, 0, 'WCME: Divine Missiles tick (spellbook tooltip: 0.12 SP, 0.078 AP)'),
+(275450, 0.12, 0, 0.078, 0, 'WCME: Divine Missiles tick (spellbook tooltip: 0.12 SP, 0.078 AP)'),
+(275451, 0.12, 0, 0.078, 0, 'WCME: Divine Missiles tick (spellbook tooltip: 0.12 SP, 0.078 AP)'),
+(275452, 0.12, 0, 0.078, 0, 'WCME: Divine Missiles tick (spellbook tooltip: 0.12 SP, 0.078 AP)'),
+(275453, 0.12, 0, 0.078, 0, 'WCME: Divine Missiles tick (spellbook tooltip: 0.12 SP, 0.078 AP)'),
+(275454, 0.12, 0, 0.078, 0, 'WCME: Divine Missiles tick (spellbook tooltip: 0.12 SP, 0.078 AP)'),
+(275455, 0.12, 0, 0.078, 0, 'WCME: Divine Missiles tick (spellbook tooltip: 0.12 SP, 0.078 AP)'),
+(275456, 0.12, 0, 0.078, 0, 'WCME: Divine Missiles tick (spellbook tooltip: 0.12 SP, 0.078 AP)'),
+(275457, 0.12, 0, 0.078, 0, 'WCME: Divine Missiles tick (spellbook tooltip: 0.12 SP, 0.078 AP)'),
+(275458, 0.12, 0, 0.078, 0, 'WCME: Divine Missiles tick (spellbook tooltip: 0.12 SP, 0.078 AP)'),
+(275459, 0.12, 0, 0.078, 0, 'WCME: Divine Missiles tick (spellbook tooltip: 0.12 SP, 0.078 AP)'),
+(275460, 0.12, 0, 0.078, 0, 'WCME: Divine Missiles tick (spellbook tooltip: 0.12 SP, 0.078 AP)'),
 (278005, 0.107, 0.0667, 0.06955, 0.043355, 'WCME: Neltharion''s Legacy (tooltip: 0.107 SP and 0.06955 AP direct, 0.0667 SP and 0.043355 AP over time)'),
 (278006, 0.107, 0.0667, 0.06955, 0.043355, 'WCME: Neltharion''s Legacy (tooltip: 0.107 SP and 0.06955 AP direct, 0.0667 SP and 0.043355 AP over time)'),
 (278007, 0.107, 0.0667, 0.06955, 0.043355, 'WCME: Neltharion''s Legacy (tooltip: 0.107 SP and 0.06955 AP direct, 0.0667 SP and 0.043355 AP over time)'),
