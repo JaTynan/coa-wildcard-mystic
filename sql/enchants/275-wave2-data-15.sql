@@ -30,7 +30,8 @@
 -- 23. Pious Strikes (37214): the explosion takes 0.0848 SP and 0.0551 AP (damage and healing) and causes no threat
 --     (spell_threat row), as its text says.
 -- 24. Consuming Flames (37235): file 276 sets the Fire crit penalty to 5% and adds a 15% modifier on Ignite's damage over time, named
---     in wcme_spellaffect_dbc below. It reaches CoA Ignite only: stock Ignite ignores caster modifiers, so the paired code PR adds it.
+--     in wcme_spellaffect_dbc below; the Mystic Enchant copies 81519 and 1582064 get the same. It reaches CoA Ignite only: stock
+--     Ignite ignores caster modifiers, so the paired code PR adds it.
 -- 25. Burst of Thorns (37247): skipped. Thornscale already scales with level (22 armor and 1.5 mana regeneration per level).
 -- Safe to run again: 000-reset removes every owned spell_proc row and spell_bonus_data row, every WCME: link and all of
 -- wcme_spellaffect_dbc. No core row is replaced. Not tested in game: unverified.
@@ -84,13 +85,17 @@ DELETE FROM `spell_threat` WHERE `entry` IN (282013);
 INSERT INTO `spell_threat` (`entry`, `flatMod`, `pctMod`, `apPctMod`) VALUES
 (282013, 0, 0, 0);
 
-DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 960290 AND 960294;
+DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 960290 AND 960298;
 INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES
 (960290, 282113, 12654),
 (960291, 282113, 1112654),
 (960292, 276545, 1118093),
 (960293, 276545, 1163243),
-(960294, 276545, 1163244);
+(960294, 276545, 1163244),
+(960295, 81519, 12654),
+(960296, 81519, 1112654),
+(960297, 1582064, 12654),
+(960298, 1582064, 1112654);
 
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (274476, 274478, 274732, 274743, 274744, 274745, 274746, 274747, 274748, 274749, 274750, 274751, 274752, 274753, 274754, 274755, 275662, 275706, 275699, 275700, 275701, 275702, 275703, 275704, 278240, 278266, 278267, 278268, 278269, 278270, 278271, 278272, 278342, 278341, 281696, 281951, 282013);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
