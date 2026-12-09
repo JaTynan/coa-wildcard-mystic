@@ -29,18 +29,20 @@ TEMPLATE_SCROLL = {EPIC: 1175751, LEGENDARY: 1175930}
 TEMPLATE_ITEM_ROW = {EPIC: (0, 6, -1, 8, 24653, 0, 0), LEGENDARY: (0, 6, -1, 8, 137561, 0, 0)}
 
 # id (the client's MysticEnchant.dbc ID), spell, scroll item, quality, class mask, name, where its effect is.
-# IDs and items from 9990001 are free in the client's MysticEnchant.dbc (highest 1725429) and Item.dbc (highest 9200851).
+# New card IDs follow straight on from the client's highest MysticEnchant.dbc ID (1725429): with IDs from 9990001 their
+# scrolls never showed in the enchant window's scroll list (issue #466). Scroll items from 9990001 are free in Item.dbc
+# (highest 9200851).
 CARDS = [
     # An Ascension card that the client has but offers on no realm, and only to Warriors: offered to Wildcard.
     (1235411, 1571194, 403833, EPIC, 0x1 | WILDCARD, 'Echoing Warcry', 'sql/enchants/185-custom-card-effects-1.sql'),
-    (9990001, 275043, 9990001, EPIC, WILDCARD, 'Assault and Battery', 'sql/enchants/185-custom-card-effects-1.sql'),
-    (9990002, 1576284, 9990002, EPIC, WILDCARD, 'Corrupted Maelstrom Weapon', 'sql/enchants/185-custom-card-effects-1.sql'),
-    (9990003, 277850, 9990003, EPIC, WILDCARD, 'Arcanesworn', 'patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
-    (9990004, 275462, 9990004, EPIC, WILDCARD, 'Arcane Divinity', 'patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
-    (9990005, 277880, 9990005, LEGENDARY, WILDCARD, 'Arcane Crusade', 'patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
-    (9990006, 9990069, 9990006, EPIC, WILDCARD, 'Virulent Harvest', 'mystic-enchants-scripts.patch (wcme_virulent_harvest)'),
-    (9990007, 9990071, 9990007, EPIC, WILDCARD, 'Feeding Frenzy', 'mystic-enchants-scripts.patch (spell_wcme_feeding_frenzy)'),
-    (9990008, 9990073, 9990008, EPIC, WILDCARD, 'Accelerated Decay', 'mystic-enchants-scripts.patch, sql/enchants/238-dk-enchant-code.sql'),
+    (1725430, 275043, 9990001, EPIC, WILDCARD, 'Assault and Battery', 'sql/enchants/185-custom-card-effects-1.sql'),
+    (1725431, 1576284, 9990002, EPIC, WILDCARD, 'Corrupted Maelstrom Weapon', 'sql/enchants/185-custom-card-effects-1.sql'),
+    (1725432, 277850, 9990003, EPIC, WILDCARD, 'Arcanesworn', 'patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
+    (1725433, 275462, 9990004, EPIC, WILDCARD, 'Arcane Divinity', 'patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
+    (1725434, 277880, 9990005, LEGENDARY, WILDCARD, 'Arcane Crusade', 'patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
+    (1725435, 9990069, 9990006, EPIC, WILDCARD, 'Virulent Harvest', 'mystic-enchants-scripts.patch (wcme_virulent_harvest)'),
+    (1725436, 9990071, 9990007, EPIC, WILDCARD, 'Feeding Frenzy', 'mystic-enchants-scripts.patch (spell_wcme_feeding_frenzy)'),
+    (1725437, 9990073, 9990008, EPIC, WILDCARD, 'Accelerated Decay', 'mystic-enchants-scripts.patch, sql/enchants/238-dk-enchant-code.sql'),
 ]
 WEIGHT = 100.0
 EXISTING_ITEMS = {403833}  # scrolls the client and the server already have; no copy is made
