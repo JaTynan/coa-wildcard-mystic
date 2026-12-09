@@ -555,8 +555,9 @@ worldserver.conf | Logger.playerbots=4,PlayerbotsPerf
 
 # Cheap bot rebuilds (9 Dec, James; patches/21-bot-build-pool.ps1, needs the build with it): a full rebuild of a
 # Wildcard bot (a level-bracket move, a new bot) copies one of up to this many pooled variants of its archetype and
-# build instead of drafting roll by roll. A build drafts one more variant at each rebuild until it has this many;
-# the pool is drafted again after every restart. 0 = off (the old draft). Read at server start.
+# build instead of drafting roll by roll. A build's first rebuild drafts a variant, then one rebuild in four drafts
+# another until it has this many; the pool is drafted again after every restart. 0 = off (the old draft). Read at
+# server start.
 modules\playerbots.conf | AiPlayerbot.WildcardBuildPool = 8
 # Each full rebuild logs its build, gear and total time (patch 21) to Core\Logs\Rebuilds.log, timestamped, kept
 # across restarts. Compare the build time of "pool copy" lines with "draft" ones.

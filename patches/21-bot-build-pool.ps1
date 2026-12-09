@@ -9,8 +9,8 @@
 # (RollStartingAbilities and RollLevelEntry, the realm's synergy settings), each roll the best of a few draws for the
 # build. A variant fixes the build's core picks; the rest come from the draws, so two bots of one build differ in a
 # few slots (James, 9 Dec). The pool lives in memory: it is drafted again after every restart, so new abilities join
-# it by themselves. While a build has fewer variants than the setting, its next rebuild drafts one more (one quick
-# draft without saves); after that a rebuild picks one at random and writes it in one save. 0 = off, the old draft.
+# it by themselves. A build's first rebuild drafts a variant (one draft without saves); later ones copy a random
+# variant in one save, and while it has fewer than the setting one rebuild in four drafts another. 0 = off.
 #
 # Every full rebuild also logs its time per step to the `playerbots.rebuild` logger (Rebuilds.log): the build step
 # (pool copy or draft), gear and the whole rebuild, so the next step (gear the same way, or not) rests on numbers.
@@ -148,8 +148,9 @@ void LearnDrafted(std::unordered_set<uint32>& known, AscensionWildcard::Slot con
         known.insert((*ranks)[slot.Rank - 1]);
 }
 
-// One variant: starting abilities picked for the build among many draws, as DraftWildcardBuild does, then every roll
-// the best of a few draws by the build's weights, so its core picks come up as often as the dice allow.
+// One variant: starting abilities picked for the build among batches of draws until they have what the archetype
+// cannot do without (at most STARTER_DRAWS, as DraftWildcardBuild), then every roll the best of a few draws by the
+// score misfit rerolls use, so the build's core picks come up as often as the dice allow and off-style rolls rarely.
 PooledBuild DraftPooledBuild(WildcardArchetype archetype, uint8 build)
 {
     AscensionWildcard::Tables const& tables = AscensionWildcard::LoadedTables();
@@ -159,10 +160,19 @@ PooledBuild DraftPooledBuild(WildcardArchetype archetype, uint8 build)
     AscensionWildcard::SpellFilter const available = [&known](uint32 spellId)
     { return AscensionWildcard::CanDraft(spellId, known); };
 
-    std::vector<std::vector<AscensionWildcard::Slot>> starters;
-    for (uint32 draw = 0; draw < POOL_STARTER_DRAWS; ++draw)
-        starters.push_back(AscensionWildcard::RollStartingAbilities({}, random, available));
-    std::vector<AscensionWildcard::Slot> slots = starters[PickStarters(starters, archetype, build)];
+    std::vector<AscensionWildcard::Slot> slots;
+    for (uint32 drawn = 0; drawn < STARTER_DRAWS; drawn += POOL_STARTER_DRAWS)
+    {
+        std::vector<std::vector<AscensionWildcard::Slot>> starters;
+        if (!slots.empty())
+            starters.push_back(slots);
+        for (uint32 draw = 0; draw < POOL_STARTER_DRAWS; ++draw)
+            starters.push_back(AscensionWildcard::RollStartingAbilities({}, random, available));
+        slots = starters[PickStarters(starters, archetype, build)];
+        StarterFit const fit = FitOf(slots, archetype, build);
+        if (std::get<0>(fit) && std::get<1>(fit))
+            break;
+    }
 
     PooledBuild pooled;
     for (AscensionWildcard::Slot const& slot : slots)
@@ -181,7 +191,7 @@ PooledBuild DraftPooledBuild(WildcardArchetype archetype, uint8 build)
                     AscensionWildcard::RollLevelEntry(tables, slots, level, 0, random, available, {}, synergy);
                 if (!drawn)
                     break;
-                int32 const weight = WildcardPickWeight(drawn->EntryId, archetype, build);
+                int32 const weight = ArchetypeScore(drawn->EntryId, archetype, build);
                 if (!best || weight > bestWeight)
                 {
                     best = drawn;
@@ -197,11 +207,12 @@ PooledBuild DraftPooledBuild(WildcardArchetype archetype, uint8 build)
     return pooled;
 }
 
-// A copy of a pooled build of the bot's archetype and build for its level, written over its old build; a build with
-// fewer variants than the setting drafts one more first. False when the pool is off or not in a full rebuild.
+// A copy of a pooled build of the bot's archetype and build for its level, written over its old build. A build with
+// no variant drafts one; one with fewer than the setting drafts another at one rebuild in four, so copies start from
+// the first variant. False when the pool is off, not in a full rebuild, or for a self-found bot, which keeps its own.
 bool DraftFromPool(Player* bot, CoaRole target, WildcardArchetype& archetype, uint8& build)
 {
-    if (!BuildPoolActive || !BuildPoolSize())
+    if (!BuildPoolActive || !BuildPoolSize() || PlayerbotFactory::IsSelfFoundBot(bot))
         return false;
 
     archetype = ArchetypeOf(target, DpsStyleOf(bot));
@@ -213,7 +224,7 @@ bool DraftFromPool(Player* bot, CoaRole target, WildcardArchetype& archetype, ui
     {
         std::lock_guard<std::mutex> lock(BuildPoolLock);
         std::vector<PooledBuild> const& variants = BuildPool[key];
-        if (variants.size() >= BuildPoolSize())
+        if (!variants.empty() && (variants.size() >= BuildPoolSize() || urand(1, 4) > 1))
             chosen = variants[urand(0, variants.size() - 1)];
     }
     if (chosen.empty())
@@ -233,7 +244,14 @@ bool DraftFromPool(Player* bot, CoaRole target, WildcardArchetype& archetype, ui
     if (slots.empty())
         return false;
 
-    ResetWildcardBuild(bot);
+    // The reset clears the stat path, which TargetRoleOf reads: the role is kept for the path taken after it.
+    {
+        std::lock_guard<std::mutex> lock(BuildStateLock);
+        ChosenRoles.insert_or_assign(bot->GetGUID().GetCounter(), target);
+    }
+    std::vector<AscensionWildcard::Slot> const old = AscensionWildcard::Slots(bot);
+    if (std::any_of(old.begin(), old.end(), [](AscensionWildcard::Slot const& slot) { return slot.EntryId; }))
+        ResetWildcardBuild(bot);
     AscensionWildcard::ApplyDraftedSlots(bot, slots);
     BuildPoolSource = drafted ? "pool draft" : "pool copy";
     return true;
