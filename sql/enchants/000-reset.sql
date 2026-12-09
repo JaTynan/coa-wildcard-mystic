@@ -54,7 +54,7 @@ UPDATE `coa_mystic_enchant_proc` SET `cooldown_ms` = 0 WHERE `enchant_spell` = 2
 DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%';
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241 and 254), listed in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_vindication',
-    'aura_ascension_wildcard_bloodbath_damage') AND `o`.`id` = `s`.`spell_id`;
+    'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed') AND `o`.`id` = `s`.`spell_id`;
 -- Core and base proc rows that file 252 replaces (Dreadnaught, Second Sunrise, The Art of War, Juggernaut, Improved Consecration,
 -- Bloodbath), put back with the values the core ships, so removing file 252 restores them.
 INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
@@ -68,6 +68,27 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 (410001, 0, 10, 32, 0, 0, 262144, 1, 2, 0, 0, 0, 0, 100, 0, 0),
 (410002, 0, 10, 32, 0, 0, 262144, 1, 2, 0, 0, 0, 0, 100, 0, 0),
 (954814, 1, 0, 0, 0, 0, 16, 1, 2, 3, 0, 0, 0, 100, 0, 0);
+-- Core proc rows that file 257 replaces (Fear Ward, Arcane Blast, Impact, Improved Hamstring, Enrage, Shredding Blows, Flurry's chain
+-- row, Setup, Ruthlessness, Inspiration), put back with the values the core ships, so removing file 257 restores them.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(6346, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x100, 0x0, 0, 0, 0, 0, 0),
+(36032, 0, 3, 0x1000, 0x8000, 0x0, 0x0, 0x0, 0x1, 0x0, 0x0, 0, 0, 0, 0, 0),
+(64343, 0, 3, 0x2, 0x0, 0x0, 0x0, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
+(-12289, 0, 4, 0x2, 0x0, 0x0, 0x0, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
+(-12319, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
+(-12966, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0, 0, 0, 0, 0),
+(-13983, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x18, 0x0, 0, 0, 0, 1000, 0),
+(-14156, 0, 8, 0x3E0000, 0x9, 0x0, 0x0, 0x0, 0x4, 0x0, 0x0, 0, 0, 0, 0, 0),
+(-14892, 0, 6, 0x10001E00, 0x10004, 0x0, 0x0, 0x0, 0x2, 0x2, 0x2, 0, 0, 0, 0, 0);
+-- Enrage's chain row: the core's migration 20261022_70 replaces the base row, so this one overwrites it.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-12317, 0, 0, 0x0, 0x0, 0x0, 0x226A8, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0);
+-- The core's Runic Contagion rule (file 257 makes it cast the Rune Strike enabler), as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `trigger_spells` = '' WHERE `enchant_spell` = 288975 AND `effect` = 0 AND `rule` = 0;
 -- Spell power and attack power coefficients we add (file 178), listed in wcme_owned as spell_bonus_data.
 DELETE `b` FROM `spell_bonus_data` `b` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_bonus_data' AND `o`.`id` = `b`.`entry`;
 -- Pet auras we add (file 195), listed in wcme_owned as spell_pet_auras.
