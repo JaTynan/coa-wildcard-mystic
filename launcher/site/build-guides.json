@@ -38,6 +38,129 @@
     "Flame On! partly works: Pyroblast doesn't add stacks."
    ]
   },
+  "Mystic Knight": {
+   "plays": "An arcane tank. Mana-forged Barrier turns magic damage into threat, and melee hits refill your mana.",
+   "stats": [
+    "Stamina",
+    "Block value",
+    "Intellect",
+    "Strength"
+   ],
+   "start": [
+    41990,
+    40247,
+    42040,
+    40187
+   ],
+   "talents": [
+    42133,
+    42403,
+    41042,
+    40675,
+    40809
+   ],
+   "tips": [
+    "Mana-forged Barrier is a stance: stay in it. One-hander and shield.",
+    "Eldritch Wrath on cooldown for threat and to weaken enemies. Deconstruct at high Sunder stacks.",
+    "Keep swinging: Eldritch Weapon's hits return mana. Consecration for packs."
+   ],
+   "explore": [
+    36383,
+    40715,
+    40940,
+    40095,
+    42044
+   ],
+   "enchants": [
+    81116
+   ],
+   "try": "Deconstruct grows with Sunder stacks. How fast can you stack them?",
+   "watch": [
+    "Redoubt needs Righteous Fury, so it doesn't work inside Mana-forged Barrier.",
+    "Arcane Shielding's mana return in the Barrier has no code yet."
+   ]
+  },
+  "Crimson Champion": {
+   "plays": "A paladin shield tank. Blocks build Crimson Champion charges, and your big shield abilities spend 3 at a time.",
+   "stats": [
+    "Stamina",
+    "Block value",
+    "Strength",
+    "Hit"
+   ],
+   "start": [
+    40246,
+    40288,
+    42040,
+    42060
+   ],
+   "talents": [
+    40992,
+    40647
+   ],
+   "tips": [
+    "Righteous Fury on. Every block gives a Crimson Champion charge and burns the attacker.",
+    "At 3 charges: Shield of Righteousness hits up to five enemies, Avenger's Shield raises block value, Power Word: Shield cuts damage taken.",
+    "Holy Shield and Righteous Fury go together. Defensive Stance abilities don't work here."
+   ],
+   "explore": [
+    40653,
+    40785,
+    40999,
+    42024,
+    40031
+   ],
+   "enchants": [
+    977727,
+    1585080
+   ],
+   "try": "Avenger's Shield or Power Word: Shield: which charge spend keeps you alive longer?",
+   "watch": [
+    "Redoubt was just fixed so it only works on blocks; not tested in game yet."
+   ]
+  },
+  "Sacred Sentinel": {
+   "plays": "A holy group healer. Prayer of Preservation heals 5 at once and marks them so your Holy Light heals them harder.",
+   "stats": [
+    "Spirit",
+    "Haste",
+    "Crit",
+    "Spell power",
+    "Intellect"
+   ],
+   "start": [
+    40047,
+    40018,
+    40091
+   ],
+   "talents": [
+    36858,
+    40778,
+    40660,
+    40681
+   ],
+   "tips": [
+    "Beacon of Light on the tank before the pull.",
+    "Prayer of Preservation when the group is stacked, then Holy Light on the players it marked.",
+    "Holy Shock and Prayer of Mending to top up while you move."
+   ],
+   "explore": [
+    40669,
+    40995,
+    40655,
+    40840,
+    40264,
+    40231
+   ],
+   "enchants": [
+    986033,
+    954050
+   ],
+   "try": "Prayer of Preservation with Divine Favor adds a shield. How often can you line them up?",
+   "watch": [
+    "The Preservation Epic enchant is broken; the talent card is the one to take."
+   ]
+  },
   "Grove Ranger": {
    "plays": "A hunter who heals. Hunter shots build Grove Ranger stacks that you spend on fast, big heals.",
    "stats": [
@@ -73,6 +196,76 @@
    "watch": [
     "Skip the Munitions Expert enchant for now: it's broken.",
     "Grove Medicine's Chimera Shot pulse was just fixed and hasn't been tested in game."
+   ]
+  },
+  "Vampire Lord": {
+   "plays": "A shadow healer. Your shadow damage over time builds Vampiric Essence, and Mind Sear turns it into group heals.",
+   "stats": [
+    "Spell power",
+    "Hit",
+    "Spirit"
+   ],
+   "start": [
+    40042
+   ],
+   "talents": [
+    36928,
+    40911,
+    40841
+   ],
+   "tips": [
+    "Beacon of Shadow on the tank: your Mind Flay damage and Shadow Mend heals also heal them.",
+    "Keep shadow damage over time on targets. Each tick gives Vampiric Essence (Mind Flay gives 2), up to 30.",
+    "Mind Sear spends 3 stacks a tick to heal up to 5 allies. Shadow Mend for one."
+   ],
+   "explore": [
+    41914,
+    40151,
+    40806,
+    40463,
+    220
+   ],
+   "enchants": [],
+   "try": "Mind Flay heals your Beacon, Mind Sear heals the group. What mix keeps everyone up?",
+   "watch": [
+    "Mind Sear deals some extra damage it shouldn't. It still heals, and a fix is queued."
+   ]
+  },
+  "Hoplite": {
+   "plays": "A polearm and shield warrior. Thrust builds combo points, Shield Strike spends them, and Javelin and Colossus Smash burst.",
+   "stats": [
+    "Strength",
+    "Crit",
+    "Armor penetration",
+    "Hit"
+   ],
+   "start": [
+    42077,
+    42038,
+    40006,
+    40063
+   ],
+   "talents": [
+    40393,
+    40963,
+    40675
+   ],
+   "tips": [
+    "Needs the Hoplite Legendary, a polearm and a shield. Battle Stance gives Phalanx Stance and the Hoplite abilities.",
+    "Thrust for combo points, Shield Strike to finish: it also cuts Bloodrage's cooldown.",
+    "Javelin and Colossus Smash together for burst."
+   ],
+   "explore": [
+    40141,
+    40956,
+    42081
+   ],
+   "enchants": [
+    978217
+   ],
+   "try": "Thrust uses Sinister Strike's bonuses. Which rogue talents make it hit harder?",
+   "watch": [
+    "Effects that don't work with Titan's Grip don't work with Hoplite either."
    ]
   },
   "Heavyweight": {
@@ -115,6 +308,125 @@
     "Focused Rage only partly works."
    ]
   },
+  "Wind Rager": {
+   "plays": "A storm berserker. Stormstrike and Whirlwind cut each other's cooldowns, so you swap between them nonstop.",
+   "stats": [
+    "Strength and attack power",
+    "Crit",
+    "Hit",
+    "Haste"
+   ],
+   "start": [
+    41029,
+    42038,
+    40063,
+    42081
+   ],
+   "talents": [
+    36739,
+    40489,
+    40706,
+    40381,
+    41017
+   ],
+   "tips": [
+    "Stormstrike cuts Whirlwind's cooldown, Whirlwind cuts Stormstrike's: alternate them.",
+    "Each hit with either one makes your next Lava Lash hit harder, up to 2 stacks.",
+    "Keep Slice and Dice up. Death Wish or Bladestorm for big pulls."
+   ],
+   "explore": [
+    42050,
+    40709,
+    41877,
+    40876,
+    40872
+   ],
+   "enchants": [],
+   "try": "Both abilities stack a bonus for Lava Lash. Is Lava Lash worth a starting slot?",
+   "watch": [
+    "With the Wind Rager Legendary, Titan's Grip lowers your damage by a further 8%."
+   ]
+  },
+  "Divine Sentinel": {
+   "plays": "A holy-powered melee paladin. One With The Light swaps some physical damage for holy damage on Crusader Strike and Divine Storm.",
+   "stats": [
+    "Hit",
+    "Spell power and Strength",
+    "Crit"
+   ],
+   "start": [
+    40848,
+    42104,
+    42060,
+    42098
+   ],
+   "talents": [
+    36786,
+    40791,
+    40786,
+    40665
+   ],
+   "tips": [
+    "Turn on One With The Light: Crusader Strike and Divine Storm gain holy damage that scales with spell power.",
+    "Keep Holy Fire on the target, Execution Sentence on cooldown.",
+    "Crusader Strike and Divine Storm in between."
+   ],
+   "explore": [
+    40222,
+    42025,
+    40259,
+    40990,
+    40988
+   ],
+   "enchants": [],
+   "try": "Spell power or Strength: which lifts your Crusader Strike more?",
+   "watch": [
+    "The Art of War was just fixed; not tested in game yet.",
+    "Seal of Righteousness only partly works.",
+    "Blessing of Might only partly works."
+   ]
+  },
+  "Firelord": {
+   "plays": "A fire shaman fighter. Flametongue on, Lava Sweep hits everything in front of you, and fire spells fill the gaps.",
+   "stats": [
+    "Intellect and spell power",
+    "Hit",
+    "Crit"
+   ],
+   "start": [
+    41029,
+    40134,
+    42079,
+    40201
+   ],
+   "talents": [
+    40466,
+    40494,
+    40941,
+    40730
+   ],
+   "tips": [
+    "Flametongue Weapon on: Lava Sweep's main target takes 25% more.",
+    "Lava Sweep on packs, Flame Shock and Lava Burst on single targets, Magma Totem for area damage.",
+    "A caster that melees: Intellect and spell power do the heavy lifting."
+   ],
+   "explore": [
+    40202,
+    41915,
+    42092,
+    41295,
+    36575,
+    40101
+   ],
+   "enchants": [
+    1590905,
+    965307
+   ],
+   "try": "Molten Earth leaves fire pools under Lava Lash. Does it suit you better than Lava Sweep?",
+   "watch": [
+    "Molten Earth only partly works."
+   ]
+  },
   "Locust Ranger": {
    "plays": "A poison and nature hunter. Steady Shot on a stung target sets off Wild Quiver, with Wrath and Chimera Shot between.",
    "stats": [
@@ -152,6 +464,121 @@
     "Insect Swarm only partly works."
    ]
   },
+  "Dark Ranger": {
+   "plays": "A shadow archer. Shadow Bolts fire Dark Arrows that speed up Black Arrow, with Shadow Artillery for packs.",
+   "stats": [
+    "Agility and spell power",
+    "Crit",
+    "Hit"
+   ],
+   "start": [
+    40050,
+    40019,
+    40093,
+    41932
+   ],
+   "talents": [
+    36915,
+    40566,
+    40602,
+    37428,
+    36831
+   ],
+   "tips": [
+    "Shadowform on. Corruption, then Shadow Bolt: each Dark Arrow cuts Black Arrow's cooldown by 1 second.",
+    "Black Arrow on cooldown, Blood Arrow for damage and healing.",
+    "Packs: Death and Decay, Wave of Despair, then Shadow Artillery."
+   ],
+   "explore": [
+    37317,
+    41919,
+    40463,
+    40934,
+    36916,
+    36918
+   ],
+   "enchants": [],
+   "try": "Necromancer's Touch needs a pet. Is an undead or demon pet worth the slot?",
+   "watch": []
+  },
+  "Cryomancer": {
+   "plays": "A frost mage. Frostbolt and Ice Lance in between, then Deep Freeze and Frost Bomb for burst and packs.",
+   "stats": [
+    "Spell power",
+    "Hit",
+    "Crit",
+    "Haste"
+   ],
+   "start": [
+    40008,
+    40016,
+    40094,
+    42039
+   ],
+   "talents": [
+    40333,
+    40326,
+    40864,
+    40325
+   ],
+   "tips": [
+    "Frostbolt as the main spell, Ice Lance while moving or on frozen targets.",
+    "Frost Bomb on a pack's main target: it bursts and slows everything nearby when it ends.",
+    "Deep Freeze on a frozen target for burst."
+   ],
+   "explore": [
+    40334,
+    40337,
+    40774,
+    40338
+   ],
+   "enchants": [],
+   "try": "Videos play this kit as a healer with Cryotherapist. Could your frost damage heal too?",
+   "watch": [
+    "Fingers of Frost and Shatter don't fully work yet, so Deep Freeze has fewer frozen targets to hit.",
+    "Ice Shards only partly works."
+   ]
+  },
+  "Fel Apostate": {
+   "plays": "A destruction warlock. Soul Fire is your main spell, with Backdraft and Gul'dan's Chosen making it faster.",
+   "stats": [
+    "Spirit",
+    "Hit",
+    "Spell power"
+   ],
+   "start": [
+    40019,
+    40023,
+    40093,
+    40050
+   ],
+   "talents": [
+    40893,
+    36940,
+    38465,
+    40936,
+    40885
+   ],
+   "tips": [
+    "Fel Armor and Molten Armor up. Corruption on the target.",
+    "Mind Blast to start Backdraft, then Soul Fire. When Gul'dan's Chosen procs, chain Soul Fires.",
+    "Beam of Hatred and Rain of Fire on packs."
+   ],
+   "explore": [
+    40204,
+    40862,
+    40891,
+    42061,
+    42062,
+    40896
+   ],
+   "enchants": [],
+   "try": "Videos stack Spirit with Fel Armor. Does that beat plain spell power for you?",
+   "watch": [
+    "Gul'dan's Chosen: take the talent card. The Epic enchant is broken.",
+    "Backdraft only partly works."
+   ]
+  },
   "Plague Caster": {
    "plays": "A nature and shadow caster. Wrath builds Harbinger of Plague, so Haunt splashes up to 10 enemies.",
    "stats": [
@@ -187,6 +614,121 @@
     "Nature's Grace: take the enchant, the talent card doesn't work yet.",
     "Icy Touch only partly works.",
     "Plague Swarm: the ability card works, the enchant is broken."
+   ]
+  },
+  "Cryotherapist": {
+   "plays": "A frost healer. Your Frostbolts heal the group, and Spirit Frost charges make your big heals instant.",
+   "stats": [
+    "Spell power",
+    "Haste",
+    "Spirit",
+    "Intellect"
+   ],
+   "start": [
+    40008,
+    40127,
+    40093
+   ],
+   "talents": [
+    36463,
+    36467,
+    36465
+   ],
+   "tips": [
+    "Frozen Light on the tank, then spam Frostbolt: each hit heals a nearby ally.",
+    "Every other Frostbolt gives a Spirit Frost charge: spend them on instant Greater Heal or quick Prayer of Healing.",
+    "Never cast Penance: it eats the charges and heals for almost nothing."
+   ],
+   "explore": [
+    36464,
+    36468,
+    40867,
+    40256,
+    36466
+   ],
+   "enchants": [],
+   "try": "Icy Penance heals 3. Does it beat Circle of Healing for you?",
+   "watch": []
+  },
+  "Bulwark (Defensive Stance)": {
+   "plays": "A warrior shield tank built on the Bulwark Legendary, with Shield Slam and Revenge doing the work.",
+   "stats": [
+    "Stamina",
+    "Strength",
+    "Block value",
+    "Dodge and parry",
+    "Hit (8%) and expertise"
+   ],
+   "start": [
+    42069,
+    40137,
+    40187,
+    42038
+   ],
+   "talents": [
+    40675,
+    40705,
+    40703,
+    41027
+   ],
+   "tips": [
+    "Charge in, then Bulwark. Shield Slam, Revenge, Hammer of the Righteous, Bulwark again on cooldown.",
+    "Thunder Clap and Consecration on packs.",
+    "Shield Slam, Revenge and most of these talents only work in Defensive Stance."
+   ],
+   "explore": [
+    40247,
+    40031,
+    40880,
+    40897
+   ],
+   "enchants": [
+    1585080
+   ],
+   "try": "Consecration for packs, Barkskin for raids. Which suits your content?",
+   "watch": [
+    "Improved Defensive Stance only partly works.",
+    "Sword and Board only partly works.",
+    "Critical Block only partly works.",
+    "Revenge only partly works."
+   ]
+  },
+  "Arcane Gunslinger (Arcane Bullet)": {
+   "plays": "An arcane gunner. Arcane Shot builds Gunslinger stacks, Arcane Bullet is the big hit, and Missile Barrage procs fill in.",
+   "stats": [
+    "Agility",
+    "Intellect",
+    "Attack power and spell power"
+   ],
+   "start": [
+    40158,
+    40164,
+    42054,
+    40088
+   ],
+   "talents": [
+    41006,
+    40970,
+    36725,
+    36973
+   ],
+   "tips": [
+    "Black Arrow and Arcane Shot, then Arcane Bullet on cooldown.",
+    "Arcane Missiles on Missile Barrage. Arcane Barrage at full Gunslinger stacks while Arcane Bullet cools down.",
+    "Three or more targets: Multi-Shot before Arcane Bullet."
+   ],
+   "explore": [
+    37517,
+    40613,
+    40139,
+    40255,
+    37473
+   ],
+   "enchants": [],
+   "try": "Arcane Barrage at full stacks or another Arcane Shot: which fills Arcane Bullet's cooldown better?",
+   "watch": [
+    "The Arcane Gunslinger Legendary works like the Epic here, so Arcane Shelling and the Arcane Bullet cooldown cut aren't live.",
+    "Barrage Overload only partly works."
    ]
   }
  }
