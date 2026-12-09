@@ -9,7 +9,7 @@
 --  2. Hand of Protection (1022): holds the silence and interrupt immunity (1023) and the stun removal (1024) on its target.
 --     Not covered: the Reborn copies 1101022, 1105599, 1110278.
 --  3. Holy Wrath (2812-48817, all 8 ranks): casts the stun helper 965672 (no damage of its own, Undead and Demons only).
---  4. Molten Shields (11094, 13043): each rank holds a cooldown cut on Shadow Ward (file 268, Warlock flag; same 2 and 4 seconds).
+--  4. Molten Shields (11094, 13043): each rank holds a cooldown cut on Shadow Ward (file 268; named targets, Shadow Ward ranks and copies only).
 --     Not covered: the Reborn copies 1111094, 1113043 and the enchant ranks.
 --  5. Improved Revenge (12797, 12799): each rank holds its Devastate follow-up. Not covered: Reborn 1112797, 1112799.
 --  6. Camouflage (13975, 14062, 14063): each rank holds a Prowl copy of the speed and cooldown cuts (file 268).
@@ -22,15 +22,15 @@
 -- 11. Demonic Aegis (30143-30145): while Dark Apotheosis is up, each rank holds the armour effect of the form helper (a copy, 1190012).
 -- 12. Sanctified Retribution (31869): holds the party damage aura 731869. Not done: rank 2 (831869) and the Reborn copy 1131869.
 -- 13. Firestarter (44442, 44443): the Flamestrike buff 54741 holds the damage bonus 854741 (file 268 gives it no length of its own).
--- 14. Strength of Arms (46865, 46866): each rank holds its Mortal Strike follow-up; the proc rows are generated from the spell data.
+-- 14. Strength of Arms (46865, 46866): both ranks hold the rank 1 follow-up their tooltips quote; the proc rows are generated from the spell data.
 --     Not covered: Reborn 1146865, 1146866.
 -- 15. Primal Precision (48410, rank 2): holds the cooldown capstone 48413 with a proc row on finishing moves (Rip, Ferocious Bite, Maim,
 --     Savage Roar); the cooldown cut helper 48414 loses the cut on a spell the tooltip does not name (file 268).
 -- 16. Shadow Dance (51713): also holds a Druid copy of its stealth-limit effect for Pounce and Ravage. Not covered: Reborn 1151713.
 -- 17. Heavy Arms (285377): holds the 1 second lockout cutter for Bloodthirst and Whirlwind (285378) and for Counterattack and Mongoose
---     Bite (a Hunter copy, 1190020), each with a proc row on casting them.
+--     Bite (a Hunter copy, 1190020), each with a proc row on hitting with them.
 -- 18. Starburst (284221-284232): every rank now holds the extension passive 284219 (damaging casts) and the ramp passive 284218 (its own
---     ticks), each with a proc row, and starts a channel without the previous ramp. The ramp's modifier is repaired in file 268.
+--     ticks), each with a proc row; each channel starts without the previous ramp and uses up the stored extension. The ramp's modifier is repaired in file 268.
 --     Not covered: the twin 979139.
 -- 19. Demon Hide (915929-915931): while Dark Apotheosis is up, each rank holds the health effect of the form helper (a copy, 1190011).
 -- Safe to run again: 000-reset removes every owned spell_proc row and aura link, the emptied companion and spell-affect tables, and every
@@ -79,7 +79,7 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (31869, 731869, 2, 'WCME: Sanctified Retribution holds its party damage aura'),
 (54741, 854741, 2, 'WCME: Firestarter buff holds its Flamestrike damage bonus'),
 (46865, 965689, 2, 'WCME: Strength of Arms rank 1 holds its Mortal Strike follow-up'),
-(46866, 965690, 2, 'WCME: Strength of Arms rank 2 holds its Mortal Strike follow-up'),
+(46866, 965689, 2, 'WCME: Strength of Arms rank 2 holds the same follow-up as rank 1 (its tooltip quotes rank 1)'),
 (48410, 48413, 2, 'WCME: Primal Precision rank 2 holds its cooldown capstone'),
 (51713, 1190017, 2, 'WCME: Shadow Dance also lifts the stealth limit on Pounce and Ravage'),
 (13975, 1190014, 2, 'WCME: Camouflage holds its Prowl half'),
@@ -90,15 +90,25 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (285377, 285378, 2, 'WCME: Heavy Arms holds the lockout cutter for Warrior abilities'),
 (285377, 1190020, 2, 'WCME: Heavy Arms holds the lockout cutter for Hunter abilities'),
 (284221, -284217, 0, 'WCME: Starburst starts each channel without the previous ramp'),
+(284221, -284220, 0, 'WCME: Starburst uses up its stored extension'),
 (284224, -284217, 0, 'WCME: Starburst starts each channel without the previous ramp'),
+(284224, -284220, 0, 'WCME: Starburst uses up its stored extension'),
 (284225, -284217, 0, 'WCME: Starburst starts each channel without the previous ramp'),
+(284225, -284220, 0, 'WCME: Starburst uses up its stored extension'),
 (284226, -284217, 0, 'WCME: Starburst starts each channel without the previous ramp'),
+(284226, -284220, 0, 'WCME: Starburst uses up its stored extension'),
 (284227, -284217, 0, 'WCME: Starburst starts each channel without the previous ramp'),
+(284227, -284220, 0, 'WCME: Starburst uses up its stored extension'),
 (284228, -284217, 0, 'WCME: Starburst starts each channel without the previous ramp'),
+(284228, -284220, 0, 'WCME: Starburst uses up its stored extension'),
 (284229, -284217, 0, 'WCME: Starburst starts each channel without the previous ramp'),
+(284229, -284220, 0, 'WCME: Starburst uses up its stored extension'),
 (284230, -284217, 0, 'WCME: Starburst starts each channel without the previous ramp'),
+(284230, -284220, 0, 'WCME: Starburst uses up its stored extension'),
 (284231, -284217, 0, 'WCME: Starburst starts each channel without the previous ramp'),
-(284232, -284217, 0, 'WCME: Starburst starts each channel without the previous ramp');
+(284231, -284220, 0, 'WCME: Starburst uses up its stored extension'),
+(284232, -284217, 0, 'WCME: Starburst starts each channel without the previous ramp'),
+(284232, -284220, 0, 'WCME: Starburst uses up its stored extension');
 
 DELETE FROM `coa_mystic_enchant_aura_link` WHERE `enchant_spell` IN (915929, 915930, 915931, 30143, 30144, 30145);
 INSERT INTO `coa_mystic_enchant_aura_link` (`enchant_spell`, `aura`, `grant_spell`, `comment`) VALUES
@@ -115,8 +125,8 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
     `Cooldown`, `Charges`) VALUES
 (284218, 0, 3, 0x1000, 0x0, 0x0, 0x11110, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 250, 0),
 (284219, 0, 0, 0x0, 0x0, 0x0, 0x11110, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 100, 0),
-(285378, 0, 4, 0x0, 0x404, 0x0, 0x10, 0x0, 0x1, 0x0, 0x0, 0, 0, 100, 0, 0),
-(1190020, 0, 9, 0x0, 0x80000, 0x2000000, 0x10, 0x0, 0x1, 0x0, 0x0, 0, 0, 100, 0, 0),
+(285378, 0, 4, 0x0, 0x404, 0x0, 0x10, 0x0, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
+(1190020, 0, 9, 0x0, 0x80000, 0x2000000, 0x10, 0x0, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
 (48413, 0, 7, 0x800000, 0x10000080, 0x0, 0x1410, 0x0, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0);
 
 DELETE FROM `wcme_spell_companion` WHERE `passive_spell` IN (284218, 284219);
@@ -142,11 +152,35 @@ INSERT INTO `wcme_spell_companion` (`ability_spell`, `passive_spell`, `flags`, `
 (284232, 284218, 0, 'Starburst rank 10: ramp per tick'),
 (284232, 284219, 0, 'Starburst rank 10: channel extension');
 
-DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 960250 AND 960255;
+DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 960250 AND 960279;
 INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES
 (960250, 915929, 1190011),
 (960251, 915930, 1190011),
 (960252, 915931, 1190011),
 (960253, 30143, 1190012),
 (960254, 30144, 1190012),
-(960255, 30145, 1190012);
+(960255, 30145, 1190012),
+(960256, 1190018, 6229),
+(960257, 1190018, 11739),
+(960258, 1190018, 11740),
+(960259, 1190018, 28610),
+(960260, 1190018, 47890),
+(960261, 1190018, 47891),
+(960262, 1190018, 1106229),
+(960263, 1190018, 1111739),
+(960264, 1190018, 1111740),
+(960265, 1190018, 1128610),
+(960266, 1190018, 1147890),
+(960267, 1190018, 1147891),
+(960268, 1190019, 6229),
+(960269, 1190019, 11739),
+(960270, 1190019, 11740),
+(960271, 1190019, 28610),
+(960272, 1190019, 47890),
+(960273, 1190019, 47891),
+(960274, 1190019, 1106229),
+(960275, 1190019, 1111739),
+(960276, 1190019, 1111740),
+(960277, 1190019, 1128610),
+(960278, 1190019, 1147890),
+(960279, 1190019, 1147891);
