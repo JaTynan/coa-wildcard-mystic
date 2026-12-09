@@ -6970,3 +6970,237 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c12_fear_ward);`n    RegisterSpellScript(spell_wcme_w2c12_poised_reinforcement);`n    RegisterSpellScript(spell_wcme_w2c12_mending_tides_heal);`n    RegisterSpellScript(spell_wcme_w2c12_divine_infusion);`n    RegisterSpellScript(spell_wcme_w2c12_divine_infusion_knockup);`n    RegisterSpellScript(spell_wcme_w2c12_faerie_volley);`n    RegisterSpellScript(spell_wcme_w2c12_ancient_form);`n    new wcme_w2c12_unit_hooks();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 2, code batch 13 (9 Dec 2026; the code parts data batch 13 left out): sql/enchants/271-wave2-code-13.sql
+# binds the scripts.
+# - Armor of Faith (282208): your Greater Heal or Flash Heal on an ally with Weakened Soul gives them Armor of Faith (282209,
+#   the client's own buff); the next damage they take heals them for 35% of that heal, 10% when a player dealt the damage.
+# - Mass Killing Spree (283140): each Killing Spree hit (57841, CoA 1157841) also deals weapon damage (helper 1190030, the hit
+#   without its off-hand follow-up) to up to 5 other enemies within 10 yards of the target, nearest first.
+# - Critical Cycles (283770): periodic Nature damage while Solar Eclipse is up and periodic Arcane damage while Lunar Eclipse is
+#   up deal the percentage of 283772 / 283773 more.
+# - Frostflame Shock! (272446): a Frostflame Shock cast while the Brain Freeze helper (272448) is held uses up Brain Freeze.
+# - Forked Lightning (37118, aura 1579747): each second the fork hits the target and one other enemy within 10 yards of it,
+#   and only while such an enemy is there.
+Write-Host "Patch: fix wave 2 code batch 13 (Armor of Faith, Mass Killing Spree, Critical Cycles, Frostflame Shock!, Forked Lightning)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 13 (9 Dec 2026). sql/enchants/271-wave2-code-13.sql binds the scripts.
+namespace WcmeW2c13
+{
+static constexpr uint32 ArmorOfFaith = 282208;
+static constexpr uint32 ArmorOfFaithBuff = 282209;
+static constexpr uint32 ArmorOfFaithPct = 35;
+static constexpr uint32 ArmorOfFaithPlayerPct = 10;
+static constexpr uint32 PriestGreaterOrFlashHeal = 0x1800;
+static constexpr std::array<uint32, 3> WeakenedSoul = { 6788, 1106788, 1585529 };
+static constexpr uint32 MassKillingSpree = 283140;
+static constexpr uint32 MassKillingSpreeHit = 1190030;
+static constexpr std::size_t MassKillingSpreeTargets = 5;
+static constexpr float MassKillingSpreeYards = 10.0f;
+static constexpr uint32 CriticalCycles = 283770;
+static constexpr uint32 CriticalCyclesSolar = 283772;
+static constexpr uint32 CriticalCyclesLunar = 283773;
+static constexpr std::array<uint32, 2> SolarEclipse = { 48517, 1148517 };
+static constexpr std::array<uint32, 2> LunarEclipse = { 48518, 1148518 };
+static constexpr uint32 FrostflameBrainFreeze = 272448;
+static constexpr std::array<uint32, 6> BrainFreeze = { 57761, 1157761, 1257761, 1579137, 1579163, 301119 };
+static constexpr uint32 ForkedLightningDamage = 1579748;
+static constexpr float ForkedLightningYards = 10.0f;
+
+template <std::size_t N>
+static bool HasAnyAura(Unit const* unit, std::array<uint32, N> const& ids)
+{
+    return std::any_of(ids.begin(), ids.end(), [unit](uint32 id) { return unit->HasAura(id); });
+}
+
+static std::list<Unit*> OtherEnemiesNear(Unit* center, Unit* caster, float yards)
+{
+    std::list<Unit*> units;
+    Acore::AnyUnfriendlyUnitInObjectRangeCheck check(center, caster, yards);
+    Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(center, units, check);
+    Cell::VisitObjects(center, searcher, yards);
+    units.remove_if([center, caster](Unit* unit)
+        { return unit == center || !caster->IsValidAttackTarget(unit) || !center->IsWithinLOSInMap(unit); });
+    return units;
+}
+
+static bool IsArmorOfFaithHeal(SpellInfo const* spell)
+{
+    return spell->SpellFamilyName == SPELLFAMILY_PRIEST && (spell->SpellFamilyFlags[0] & PriestGreaterOrFlashHeal) &&
+        spell->HasEffect(SPELL_EFFECT_HEAL) && !spell->HasAura(SPELL_AURA_PERIODIC_HEAL);
+}
+
+static bool IsPeriodicDamage(SpellInfo const* spell)
+{
+    return (spell->HasAura(SPELL_AURA_PERIODIC_DAMAGE) || spell->HasAura(SPELL_AURA_PERIODIC_DAMAGE_PERCENT) ||
+        spell->HasAura(SPELL_AURA_PERIODIC_LEECH)) && !spell->HasAura(SPELL_AURA_PERIODIC_HEAL);
+}
+
+static uint32 CriticalCyclesPct(Unit const* caster, SpellInfo const* spell)
+{
+    uint32 helper = 0;
+    if ((spell->GetSchoolMask() & SPELL_SCHOOL_MASK_NATURE) && HasAnyAura(caster, SolarEclipse))
+        helper = CriticalCyclesSolar;
+    else if ((spell->GetSchoolMask() & SPELL_SCHOOL_MASK_ARCANE) && HasAnyAura(caster, LunarEclipse))
+        helper = CriticalCyclesLunar;
+    if (!helper || !caster->HasAura(CriticalCycles))
+        return 0;
+    SpellInfo const* info = sSpellMgr->GetSpellInfo(helper);
+    return info ? uint32(std::max(info->Effects[EFFECT_0].CalcValue(), 0)) : 0;
+}
+}
+
+// Armor of Faith buff (282209): its first damage taken heals the holder for a share of the heal it stored.
+class spell_wcme_w2c13_armor_of_faith : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c13_armor_of_faith);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        return damage && damage->GetDamage() > 0;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        Unit* attacker = eventInfo.GetActor();
+        bool const byPlayer = attacker && attacker->GetCharmerOrOwnerPlayerOrPlayerItself();
+        uint32 const heal = CalculatePct(uint32(std::max(aurEff->GetAmount(), 0)),
+            byPlayer ? WcmeW2c13::ArmorOfFaithPlayerPct : WcmeW2c13::ArmorOfFaithPct);
+        if (!heal || !target->IsAlive())
+            return;
+        Unit* healer = GetCaster() ? GetCaster() : target;
+        HealInfo healInfo(healer, target, heal, GetSpellInfo(), GetSpellInfo()->GetSchoolMask());
+        healer->HealBySpell(healInfo);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_w2c13_armor_of_faith::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_w2c13_armor_of_faith::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// Killing Spree hit (57841, 1157841): with Mass Killing Spree, the helper hit lands on up to 5 other enemies near the target.
+class spell_wcme_w2c13_mass_killing_spree : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c13_mass_killing_spree);
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* rogue = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!rogue || !target || GetSpellInfo()->Id == WcmeW2c13::MassKillingSpreeHit ||
+            !rogue->HasAura(WcmeW2c13::MassKillingSpree))
+            return;
+        std::list<Unit*> others = WcmeW2c13::OtherEnemiesNear(target, rogue, WcmeW2c13::MassKillingSpreeYards);
+        others.sort(Acore::ObjectDistanceOrderPred(target));
+        if (others.size() > WcmeW2c13::MassKillingSpreeTargets)
+            others.resize(WcmeW2c13::MassKillingSpreeTargets);
+        for (Unit* enemy : others)
+            rogue->CastSpell(enemy, WcmeW2c13::MassKillingSpreeHit, true);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_w2c13_mass_killing_spree::HandleHit, EFFECT_0,
+            SPELL_EFFECT_NORMALIZED_WEAPON_DMG);
+    }
+};
+
+// Frostflame Shock: a cast made free by the Brain Freeze helper uses up one Brain Freeze; the aura link then drops the helper.
+class spell_wcme_w2c13_frostflame_shock : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c13_frostflame_shock);
+
+    void HandleAfterCast()
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !caster->HasAura(WcmeW2c13::FrostflameBrainFreeze))
+            return;
+        for (uint32 id : WcmeW2c13::BrainFreeze)
+            if (Aura* buff = caster->GetAura(id))
+            {
+                if (buff->IsUsingCharges())
+                    buff->DropCharge();
+                else
+                    buff->Remove();
+                return;
+            }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_w2c13_frostflame_shock::HandleAfterCast);
+    }
+};
+
+// Forked Lightning fork (1579747): each tick strikes the target and one other enemy near it, and nothing when it stands alone.
+class spell_wcme_w2c13_forked_lightning : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c13_forked_lightning);
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        Unit* shaman = GetCaster();
+        Unit* target = GetTarget();
+        if (!shaman)
+            return;
+        std::list<Unit*> nearby = WcmeW2c13::OtherEnemiesNear(target, shaman, WcmeW2c13::ForkedLightningYards);
+        if (nearby.empty())
+            return;
+        Unit* fork = Acore::Containers::SelectRandomContainerElement(nearby);
+        shaman->CastSpell(target, WcmeW2c13::ForkedLightningDamage, true, nullptr, aurEff);
+        shaman->CastSpell(fork, WcmeW2c13::ForkedLightningDamage, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_w2c13_forked_lightning::HandlePeriodic, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+// Armor of Faith grant (a direct heal passes healer, target) and Critical Cycles (a damage tick passes target, caster).
+class wcme_w2c13_unit_hooks : public UnitScript
+{
+public:
+    wcme_w2c13_unit_hooks() : UnitScript("wcme_w2c13_unit_hooks", true,
+        { UNITHOOK_MODIFY_HEAL_RECEIVED, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    void ModifyPeriodicDamageAurasTick(Unit* /*target*/, Unit* attacker, uint32& damage, SpellInfo const* spellInfo) override
+    {
+        if (!damage || !attacker || !spellInfo || !WcmeW2c13::IsPeriodicDamage(spellInfo))
+            return;
+        if (uint32 const pct = WcmeW2c13::CriticalCyclesPct(attacker, spellInfo))
+            damage = uint32(std::min<uint64>(UINT32_MAX, uint64(damage) * (100 + pct) / 100));
+    }
+
+    void ModifyHealReceived(Unit* healer, Unit* target, uint32& heal, SpellInfo const* spellInfo) override
+    {
+        if (!heal || !healer || !target || !spellInfo || !WcmeW2c13::IsArmorOfFaithHeal(spellInfo) ||
+            !healer->HasAura(WcmeW2c13::ArmorOfFaith) || !WcmeW2c13::HasAnyAura(target, WcmeW2c13::WeakenedSoul) ||
+            !healer->IsFriendlyTo(target))
+            return;
+        if (Aura* armor = healer->AddAura(WcmeW2c13::ArmorOfFaithBuff, target))
+            if (AuraEffect* stored = armor->GetEffect(EFFECT_0))
+                stored->SetAmount(int32(std::min<uint32>(heal, uint32(INT32_MAX))));
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c13_armor_of_faith);`n    RegisterSpellScript(spell_wcme_w2c13_mass_killing_spree);`n    RegisterSpellScript(spell_wcme_w2c13_frostflame_shock);`n    RegisterSpellScript(spell_wcme_w2c13_forked_lightning);`n    new wcme_w2c13_unit_hooks();`n")
+Set-Content $file $text -NoNewline
+}
