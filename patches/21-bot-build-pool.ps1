@@ -3,7 +3,9 @@
 # abilities, every roll of every level one by one (each saved and logged), then up to 8 rerolls of misfits, each
 # followed by a full draft again. That costs about 1 s a rebuild (5 Dec finding; the 9 Dec monitor table was cut off).
 #
-# Now a full rebuild (PlayerbotFactory::Randomize, not a level-up) copies a pooled build instead. Each archetype and
+# Now a full rebuild (PlayerbotFactory::Randomize, not a level-up) of a bot with no build left (a new bot, or one moved
+# below the level of its rolls, where the old code drafted everything) copies a pooled build instead. A bot moved up
+# keeps its rolls, starting abilities included, as before. Each archetype and
 # build of SQUID's table (CoaWildcardPicks.cpp, the example builds on the website) keeps up to
 # AiPlayerbot.WildcardBuildPool variants, drafted the way a bot levels from 1 to 80 with the server's own roll rules
 # (RollStartingAbilities and RollLevelEntry, the realm's synergy settings), each roll the best of a few draws for the
@@ -70,8 +72,7 @@ bool CanDraft(std::uint32_t spellId, std::unordered_set<std::uint32_t> const& kn
         ((spell->Stances & (1u << (FORM_DIREBEAR - 1))) && knownSpells.count(DIRE_BEAR_FORM_SPELL));
 }
 
-// Wildcard (patch 21): a build drafted elsewhere, written as the player's rolls in one save. The caller has cleared
-// the old build (PrestigeSpecialization), as a fresh draft has.
+// Wildcard (patch 21): a build drafted elsewhere, written in one save as the rolls of a player who has none.
 void ApplyDraftedSlots(Player* player, std::vector<Slot> const& slots)
 {
     uint32 const spec = ActiveSpec(player);
@@ -209,10 +210,15 @@ PooledBuild DraftPooledBuild(WildcardArchetype archetype, uint8 build)
 
 // A copy of a pooled build of the bot's archetype and build for its level, written over its old build. A build with
 // no variant drafts one; one with fewer than the setting drafts another at one rebuild in four, so copies start from
-// the first variant. False when the pool is off, not in a full rebuild, or for a self-found bot, which keeps its own.
+// the first variant. Only for a bot with no build left, where the old code drafted everything from scratch (a new bot,
+// or one moved below the level of its rolls): a bot moved up keeps its rolls, starting abilities included, and rolls
+// the new ones as before. False when the pool is off, not in a full rebuild, or for a self-found bot.
 bool DraftFromPool(Player* bot, CoaRole target, WildcardArchetype& archetype, uint8& build)
 {
     if (!BuildPoolActive || !BuildPoolSize() || PlayerbotFactory::IsSelfFoundBot(bot))
+        return false;
+    std::vector<AscensionWildcard::Slot> const old = AscensionWildcard::Slots(bot);
+    if (std::any_of(old.begin(), old.end(), [](AscensionWildcard::Slot const& slot) { return slot.EntryId; }))
         return false;
 
     archetype = ArchetypeOf(target, DpsStyleOf(bot));
@@ -244,14 +250,11 @@ bool DraftFromPool(Player* bot, CoaRole target, WildcardArchetype& archetype, ui
     if (slots.empty())
         return false;
 
-    // The reset clears the stat path, which TargetRoleOf reads: the role is kept for the path taken after it.
+    // The stat path is set again after the copy, from the role: it is kept for that, as RedraftWildcardBot does.
     {
         std::lock_guard<std::mutex> lock(BuildStateLock);
         ChosenRoles.insert_or_assign(bot->GetGUID().GetCounter(), target);
     }
-    std::vector<AscensionWildcard::Slot> const old = AscensionWildcard::Slots(bot);
-    if (std::any_of(old.begin(), old.end(), [](AscensionWildcard::Slot const& slot) { return slot.EntryId; }))
-        ResetWildcardBuild(bot);
     AscensionWildcard::ApplyDraftedSlots(bot, slots);
     BuildPoolSource = drafted ? "pool draft" : "pool copy";
     return true;

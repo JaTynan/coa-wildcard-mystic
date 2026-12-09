@@ -62,7 +62,7 @@ for good by deleting its part from the script.
 | | Bots in War Mode or High Risk attack Mercenaries of their own faction | always on |
 | | Some random bots travel in groups (50% solo, 30% pairs, 15% fours, 5% fives) | `AiPlayerbot.WildcardGroupSoloPct` and the shares after it; `AiPlayerbot.RandomBotGroupNearby` |
 | | Bot leaders invite only member bots, never real players | always on |
-| `21-bot-build-pool.ps1` | Bot rebuilds are cheap: a Wildcard bot moved to a new level bracket (or newly made) copies one of a few pooled versions of its build instead of rolling every ability and talent again, which should end the stall of about a second each one caused. Bots of one build share its core picks and differ in a few slots; the pool is redrafted after every restart, so new abilities join it. Each rebuild's step times go to `Rebuilds.log` | `AiPlayerbot.WildcardBuildPool` |
+| `21-bot-build-pool.ps1` | Bot rebuilds are cheap: a Wildcard bot moved down a level bracket (or newly made) copies one of a few pooled versions of its build instead of rolling every ability and talent again (a bot moved up keeps its build, as before), which should end the stall of about a second each one caused. Bots of one build share its core picks and differ in a few slots; the pool is redrafted after every restart, so new abilities join it. Each rebuild's step times go to `Rebuilds.log` | `AiPlayerbot.WildcardBuildPool` |
 | `30-wildcard-rewards.ps1` | Free class training at the Wildcard trainer | `Wildcard.FreeClassTraining` |
 | | Skill card drops weighted by quality | `Wildcard.CardDropQualityWeights`, `Wildcard.CardDropChancePerMille` |
 | | Scrolls of Fortune count straight away instead of filling bags | `Wildcard.ScrollsStraightToCurrency` |
