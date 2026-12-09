@@ -1,0 +1,352 @@
+# Cheap bot rebuilds (James, 9 Dec 2026; thread "Make bot rebuilds cheap", handoff #412 lag item). Each level-bracket
+# rebuild of a Wildcard Hero bot drafted its whole build from scratch on the world thread: 1,024 draws of starting
+# abilities, every roll of every level one by one (each saved and logged), then up to 8 rerolls of misfits, each
+# followed by a full draft again. That costs about 1 s a rebuild (5 Dec finding; the 9 Dec monitor table was cut off).
+#
+# Now a full rebuild (PlayerbotFactory::Randomize, not a level-up) copies a pooled build instead. Each archetype and
+# build of SQUID's table (CoaWildcardPicks.cpp, the example builds on the website) keeps up to
+# AiPlayerbot.WildcardBuildPool variants, drafted the way a bot levels from 1 to 80 with the server's own roll rules
+# (RollStartingAbilities and RollLevelEntry, the realm's synergy settings), each roll the best of a few draws for the
+# build. A variant fixes the build's core picks; the rest come from the draws, so two bots of one build differ in a
+# few slots (James, 9 Dec). The pool lives in memory: it is drafted again after every restart, so new abilities join
+# it by themselves. While a build has fewer variants than the setting, its next rebuild drafts one more (one quick
+# draft without saves); after that a rebuild picks one at random and writes it in one save. 0 = off, the old draft.
+#
+# Every full rebuild also logs its time per step to the `playerbots.rebuild` logger (Rebuilds.log): the build step
+# (pool copy or draft), gear and the whole rebuild, so the next step (gear the same way, or not) rests on numbers.
+#
+# Needs 20-bots.ps1 first (runs before 22-99; 43 and 44 anchor on DraftWildcardBuild and TakeDueWildcardPath, left
+# whole here). Settings in server-settings.txt. Run by the build from the workspace root. Listed in CHANGES.md.
+$ErrorActionPreference = 'Stop'
+
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+function Edit-Squid($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "SQUID changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+Write-Host "Patch: bot rebuilds copy a pooled Wildcard build (AiPlayerbot.WildcardBuildPool) and log their step times"
+
+# 1. Core: what a draft outside a player needs, and writing a drafted build in one go.
+$header = 'core/src/server/coa/AscensionWildcard.h'
+Edit-Core $header @'
+void DraftBuild(Player* player, StarterPick const& pickStarters = {}, std::uint32_t starterDraws = 1);
+'@ @'
+void DraftBuild(Player* player, StarterPick const& pickStarters = {}, std::uint32_t starterDraws = 1);
+// Wildcard (patch 21): the bots' pooled builds are drafted without a player, then written in one go.
+SynergySettings DraftSynergy();
+bool CanDraft(std::uint32_t spellId, std::unordered_set<std::uint32_t> const& knownSpells);
+void ApplyDraftedSlots(Player* player, std::vector<Slot> const& slots);
+'@ 'the DraftBuild declaration in AscensionWildcard.h'
+
+$source = 'core/src/server/coa/AscensionWildcard.cpp'
+Edit-Core $source @'
+void DraftBuild(Player* player, StarterPick const& pickStarters, std::uint32_t starterDraws)
+{
+'@ @'
+// Wildcard (patch 21): the synergy settings a roll uses, for a draft made without a player.
+SynergySettings DraftSynergy()
+{
+    return CurrentSynergy();
+}
+
+// Wildcard (patch 21): CanTake for a draft without a player: the spells it has learned stand in for the player's.
+bool CanDraft(std::uint32_t spellId, std::unordered_set<std::uint32_t> const& knownSpells)
+{
+    SpellInfo const* spell = sSpellMgr->GetSpellInfo(spellId);
+    if (!spell || knownSpells.count(spellId) || !InAbilityPool(spellId))
+        return false;
+    if (!spell->Stances || (spell->Stances & ~FERAL_FORM_MASK) ||
+        spell->CheckShapeshift(FORM_NONE) == SPELL_CAST_OK)
+        return true;
+    return ((spell->Stances & (1u << (FORM_CAT - 1))) && knownSpells.count(CAT_FORM_SPELL)) ||
+        ((spell->Stances & (1u << (FORM_BEAR - 1))) && knownSpells.count(BEAR_FORM_SPELL)) ||
+        ((spell->Stances & (1u << (FORM_DIREBEAR - 1))) && knownSpells.count(DIRE_BEAR_FORM_SPELL));
+}
+
+// Wildcard (patch 21): a build drafted elsewhere, written as the player's rolls in one save. The caller has cleared
+// the old build (PrestigeSpecialization), as a fresh draft has.
+void ApplyDraftedSlots(Player* player, std::vector<Slot> const& slots)
+{
+    uint32 const spec = ActiveSpec(player);
+    ClearSetting(player, SpecSettingSource(SLOTS_SETTING, spec));
+    Save(player, spec, slots);
+    for (auto const& [entryId, spellId] : RankSpells(slots, PrimaryStat(player, spec)))
+        if (!player->HasSpell(spellId))
+            player->learnSpell(spellId);
+    SendKnownEntries(player, slots);
+}
+
+void DraftBuild(Player* player, StarterPick const& pickStarters, std::uint32_t starterDraws)
+{
+'@ 'the DraftBuild definition in AscensionWildcard.cpp'
+
+# 2. SQUID: the pool, used by DraftWildcardBuild while a full rebuild runs.
+$wcHeader = 'core/modules/mod-playerbots/src/Ai/Class/Coa/CoaWildcard.h'
+Edit-Squid $wcHeader @'
+bool CoaBotCasts(SpellInfo const* info);
+'@ @'
+bool CoaBotCasts(SpellInfo const* info);
+
+// Wildcard (patch 21): while one lives on this thread, DraftWildcardBuild gives a random bot a copy of a pooled build
+// of its archetype and build (AiPlayerbot.WildcardBuildPool) instead of drafting one roll by roll.
+class WildcardBuildPoolScope
+{
+public:
+    explicit WildcardBuildPoolScope(bool active);
+    ~WildcardBuildPoolScope();
+    WildcardBuildPoolScope(WildcardBuildPoolScope const&) = delete;
+    WildcardBuildPoolScope& operator=(WildcardBuildPoolScope const&) = delete;
+
+    // "pool copy", "pool draft" or "draft": how the last build of this scope was made.
+    static char const* LastSource();
+
+private:
+    bool previous;
+};
+'@ 'the CoaBotCasts declaration in CoaWildcard.h'
+
+$wc = 'core/modules/mod-playerbots/src/Ai/Class/Coa/CoaWildcard.cpp'
+Edit-Squid $wc @'
+// Rolls of a higher level than the bot has: it was rebuilt at a lower level.
+'@ @'
+// Wildcard (patch 21): pooled builds. A variant is one draft of a bot levelling from 1 to POOL_MAX_LEVEL, each roll
+// with the level it came due at, so the build of any level is the rolls due by then.
+constexpr uint32 POOL_MAX_LEVEL = 80;
+constexpr uint32 POOL_STARTER_DRAWS = 64;
+constexpr uint32 POOL_ROLL_DRAWS = 4;
+
+struct PooledRoll
+{
+    AscensionWildcard::Slot slot;
+    uint32 level;
+};
+
+using PooledBuild = std::vector<PooledRoll>;
+
+std::mutex BuildPoolLock;
+std::unordered_map<uint32, std::vector<PooledBuild>> BuildPool;
+thread_local bool BuildPoolActive = false;
+thread_local char const* BuildPoolSource = "draft";
+
+uint32 BuildPoolSize()
+{
+    static uint32 const size = sConfigMgr->GetOption<uint32>("AiPlayerbot.WildcardBuildPool", 0);
+    return size;
+}
+
+void LearnDrafted(std::unordered_set<uint32>& known, AscensionWildcard::Slot const& slot)
+{
+    std::vector<uint32> const* ranks = RankSpellsOf(slot.EntryId);
+    if (ranks && slot.Rank >= 1 && slot.Rank <= ranks->size())
+        known.insert((*ranks)[slot.Rank - 1]);
+}
+
+// One variant: starting abilities picked for the build among many draws, as DraftWildcardBuild does, then every roll
+// the best of a few draws by the build's weights, so its core picks come up as often as the dice allow.
+PooledBuild DraftPooledBuild(WildcardArchetype archetype, uint8 build)
+{
+    AscensionWildcard::Tables const& tables = AscensionWildcard::LoadedTables();
+    AscensionWildcard::SynergySettings const synergy = AscensionWildcard::DraftSynergy();
+    AscensionWildcard::RandomBelow const random = [](uint32 bound) { return urand(0, bound - 1); };
+    std::unordered_set<uint32> known;
+    AscensionWildcard::SpellFilter const available = [&known](uint32 spellId)
+    { return AscensionWildcard::CanDraft(spellId, known); };
+
+    std::vector<std::vector<AscensionWildcard::Slot>> starters;
+    for (uint32 draw = 0; draw < POOL_STARTER_DRAWS; ++draw)
+        starters.push_back(AscensionWildcard::RollStartingAbilities({}, random, available));
+    std::vector<AscensionWildcard::Slot> slots = starters[PickStarters(starters, archetype, build)];
+
+    PooledBuild pooled;
+    for (AscensionWildcard::Slot const& slot : slots)
+    {
+        pooled.push_back({ slot, 1 });
+        LearnDrafted(known, slot);
+    }
+    for (uint32 level = 1; level <= POOL_MAX_LEVEL; ++level)
+        for (uint32 roll = 0; roll < AscensionWildcard::DRAFT_ROLL_LIMIT; ++roll)
+        {
+            std::optional<AscensionWildcard::Slot> best;
+            int32 bestWeight = 0;
+            for (uint32 draw = 0; draw < POOL_ROLL_DRAWS; ++draw)
+            {
+                std::optional<AscensionWildcard::Slot> const drawn =
+                    AscensionWildcard::RollLevelEntry(tables, slots, level, 0, random, available, {}, synergy);
+                if (!drawn)
+                    break;
+                int32 const weight = WildcardPickWeight(drawn->EntryId, archetype, build);
+                if (!best || weight > bestWeight)
+                {
+                    best = drawn;
+                    bestWeight = weight;
+                }
+            }
+            if (!best)
+                break;
+            AscensionWildcard::Place(slots, *best);
+            pooled.push_back({ *best, level });
+            LearnDrafted(known, *best);
+        }
+    return pooled;
+}
+
+// A copy of a pooled build of the bot's archetype and build for its level, written over its old build; a build with
+// fewer variants than the setting drafts one more first. False when the pool is off or not in a full rebuild.
+bool DraftFromPool(Player* bot, CoaRole target, WildcardArchetype& archetype, uint8& build)
+{
+    if (!BuildPoolActive || !BuildPoolSize())
+        return false;
+
+    archetype = ArchetypeOf(target, DpsStyleOf(bot));
+    build = WildcardBuildFor(bot->GetGUID().GetCounter(), archetype, {});
+    uint32 const key = (uint32(archetype) << 8) | build;
+
+    PooledBuild chosen;
+    bool drafted = false;
+    {
+        std::lock_guard<std::mutex> lock(BuildPoolLock);
+        std::vector<PooledBuild> const& variants = BuildPool[key];
+        if (variants.size() >= BuildPoolSize())
+            chosen = variants[urand(0, variants.size() - 1)];
+    }
+    if (chosen.empty())
+    {
+        chosen = DraftPooledBuild(archetype, build);
+        drafted = true;
+        std::lock_guard<std::mutex> lock(BuildPoolLock);
+        std::vector<PooledBuild>& variants = BuildPool[key];
+        if (variants.size() < BuildPoolSize())
+            variants.push_back(chosen);
+    }
+
+    std::vector<AscensionWildcard::Slot> slots;
+    for (PooledRoll const& roll : chosen)
+        if (roll.level <= bot->GetLevel())
+            slots.push_back(roll.slot);
+    if (slots.empty())
+        return false;
+
+    ResetWildcardBuild(bot);
+    AscensionWildcard::ApplyDraftedSlots(bot, slots);
+    BuildPoolSource = drafted ? "pool draft" : "pool copy";
+    return true;
+}
+
+// Rolls of a higher level than the bot has: it was rebuilt at a lower level.
+'@ 'the BuildAboveLevel comment in CoaWildcard.cpp'
+
+Edit-Squid $wc @'
+    CoaRole const target = TargetRoleOf(bot);
+    WildcardArchetype const starterArchetype = DraftArchetypeOf(bot, target);
+    uint8 const starterBuild = WildcardBuildFor(bot->GetGUID().GetCounter(), starterArchetype, StarterEntriesOf(bot));
+    AscensionWildcard::DraftBuild(bot,
+        [starterArchetype, starterBuild](std::vector<std::vector<AscensionWildcard::Slot>> const& candidates)
+        { return PickStarters(candidates, starterArchetype, starterBuild); },
+        STARTER_DRAWS);
+    WildcardArchetype const archetype = DraftArchetypeOf(bot, target);
+    uint8 const build = WildcardBuildFor(bot->GetGUID().GetCounter(), archetype, StarterEntriesOf(bot));
+    RerollMisfits(bot, archetype, build);
+    TrainRanks(bot);
+'@ @'
+    CoaRole const target = TargetRoleOf(bot);
+    WildcardArchetype archetype = WildcardArchetype::Melee;
+    uint8 build = NO_WILDCARD_BUILD;
+    BuildPoolSource = "draft";
+    if (!DraftFromPool(bot, target, archetype, build))
+    {
+        WildcardArchetype const starterArchetype = DraftArchetypeOf(bot, target);
+        uint8 const starterBuild =
+            WildcardBuildFor(bot->GetGUID().GetCounter(), starterArchetype, StarterEntriesOf(bot));
+        AscensionWildcard::DraftBuild(bot,
+            [starterArchetype, starterBuild](std::vector<std::vector<AscensionWildcard::Slot>> const& candidates)
+            { return PickStarters(candidates, starterArchetype, starterBuild); },
+            STARTER_DRAWS);
+        archetype = DraftArchetypeOf(bot, target);
+        build = WildcardBuildFor(bot->GetGUID().GetCounter(), archetype, StarterEntriesOf(bot));
+        RerollMisfits(bot, archetype, build);
+    }
+    TrainRanks(bot);
+'@ 'the draft in DraftWildcardBuild in CoaWildcard.cpp'
+
+Edit-Squid $wc @'
+bool TakeDueWildcardPath(Player const* bot)
+{
+'@ @'
+WildcardBuildPoolScope::WildcardBuildPoolScope(bool active) : previous(BuildPoolActive)
+{
+    BuildPoolActive = active;
+    BuildPoolSource = "draft";
+}
+
+WildcardBuildPoolScope::~WildcardBuildPoolScope()
+{
+    BuildPoolActive = previous;
+}
+
+char const* WildcardBuildPoolScope::LastSource()
+{
+    return BuildPoolSource;
+}
+
+bool TakeDueWildcardPath(Player const* bot)
+{
+'@ 'the start of TakeDueWildcardPath in CoaWildcard.cpp'
+
+# 3. SQUID: a full rebuild uses the pool and logs its step times.
+$factory = 'core/modules/mod-playerbots/src/Bot/Factory/PlayerbotFactory.cpp'
+Edit-Squid $factory @'
+#include "PlayerbotFactory.h"
+'@ @'
+#include "PlayerbotFactory.h"
+
+#include <chrono>
+'@ 'the PlayerbotFactory.h include in PlayerbotFactory.cpp'
+
+Edit-Squid $factory @'
+    CoaQuietAchievements::Scope quietAchievements(bot);
+'@ @'
+    CoaQuietAchievements::Scope quietAchievements(bot);
+    // Wildcard (patch 21): a full rebuild copies a pooled build and logs how long each step took.
+    WildcardBuildPoolScope buildPool(!incremental);
+    using RebuildClock = std::chrono::steady_clock;
+    auto const rebuildStart = RebuildClock::now();
+    auto const msSince = [](RebuildClock::time_point from)
+    { return std::chrono::duration_cast<std::chrono::milliseconds>(RebuildClock::now() - from).count(); };
+    long long buildMs = 0;
+    long long gearMs = 0;
+'@ 'the achievement scope at the start of PlayerbotFactory::Randomize'
+
+Edit-Squid $factory @'
+    // A Wildcard Hero rolls its build up to the new level instead, before its gear is picked for it.
+    DraftWildcardBuild(bot);
+'@ @'
+    // A Wildcard Hero rolls its build up to the new level instead, before its gear is picked for it.
+    auto const buildStart = RebuildClock::now();
+    DraftWildcardBuild(bot);
+    buildMs = msSince(buildStart);
+'@ 'the Wildcard draft in PlayerbotFactory::Randomize'
+
+Edit-Squid $factory @'
+        InitEquipment(incremental, incremental ? false : sPlayerbotAIConfig.twoRoundsGearInit);
+'@ @'
+        auto const gearStart = RebuildClock::now();
+        InitEquipment(incremental, incremental ? false : sPlayerbotAIConfig.twoRoundsGearInit);
+        gearMs = msSince(gearStart);
+'@ 'the gear step in PlayerbotFactory::Randomize'
+
+Edit-Squid $factory @'
+    LOG_DEBUG("playerbots", "Initialization Done.");
+'@ @'
+    LOG_DEBUG("playerbots", "Initialization Done.");
+    if (!incremental && IsWildcardHeroBot(bot))
+        LOG_INFO("playerbots.rebuild", "Rebuild of {} to level {} (from {}): build {} ms ({}), gear {} ms, total {} ms",
+                 bot->GetName(), bot->GetLevel(), oldLevel, buildMs, WildcardBuildPoolScope::LastSource(), gearMs,
+                 msSince(rebuildStart));
+'@ 'the end of PlayerbotFactory::Randomize'
