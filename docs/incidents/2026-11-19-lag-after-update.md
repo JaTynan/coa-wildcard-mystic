@@ -1,6 +1,6 @@
 # Incident: lag and freezes since the 19 Nov update
 
-Status: OPEN. Last updated 5 Dec 2026. Owner: the lead session. Full review of the update:
+Status: OPEN. Last updated 8 Dec 2026. Owner: the lead session. Full review of the update:
 the report "CoA bots 2.9.4 to 3.0: what changed and the lag suspects" (James has it); commit list sent with it.
 
 ## The problem in numbers
@@ -172,3 +172,26 @@ minutes after the login stretch, 1 s+ ticks fall from 7% to 3% or less and no lo
 after each hourly pass, spikes of about 1 s (one rebuild each) 15 s apart until the queue is empty, none above
 about 1.5 s. If they do not fall, brackets are not the cause, and the
 next step is `LevelBrackets.Enabled = 0` for one evening or the spike-only Timing.log (Phase 1 of the campaign skill).
+
+## 8 Dec: result of the bracket test (#436, live from the 7 Dec 3:30 am patch night)
+
+Patch night logged both settings as set (`CheckFrequency = 3600`, `FlaggedProcessLimit = 1`). Read as on 5 Dec: minutes
+with a player on and bots awake, the first 30 minutes after the first player counted apart.
+
+| Period | Steady minutes | 1 s+ | 2 s+ | Average tick | Players |
+|---|---|---|---|---|---|
+| 1 to 7 Dec, before | 2,287 | 147 (6.4%) | 38 (1.7%) | 43 ms | mostly 1, some 2 to 3 |
+| 7 Dec, test day | 462 | 11 (2.4%) | 4 (0.9%) | 41 ms | 1 (352 min), 2 (102), 3 (8) |
+
+- **Prediction met on its two counts.** 1 s+ minutes fell from 6.4% to 2.4% (prediction: 3% or less), and they no
+  longer gather on the 5-minute marks of uptime: 2 of 11 on a mark, against 100 of 147 before.
+- **Not met: the worst ticks.** The prediction said none above about 1.5 s; the day had 4.6 s (15:29), 3.3 s (16:44
+  and 17:04) and 2.3 s (22:36). None of them has a bot rebuild ("Wildcard starting abilities", roll runs) in its
+  minute of the console log, so they are not the brackets. What those minutes do have: bursts of "Wrong area flag"
+  (up to 493 lines in the 4.6 s minute, bots in places their map data does not know) and many bots joining and leaving
+  groups with content scaling re-sending their view of the world. A reading, not a cause.
+- One day, mostly one player: a small sample. Kept as is; the brackets settings stay.
+- Login stretch: 67 minutes, 7 with a 2 s+ tick (85 of 515 before), too few to compare.
+
+**Next:** the monitor day (#437). Its table times every slow bot action, not only rebuilds, so it also covers the
+large ticks above.
