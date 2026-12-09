@@ -5,6 +5,6 @@
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('core_script', 285549);
-DELETE FROM `spell_script_names` WHERE `spell_id` = 285549 AND `ScriptName` = 'spell_ascension_mystic_enchant_proc';
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (285549) AND `ScriptName` = 'spell_ascension_mystic_enchant_proc';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (285549, 'spell_ascension_mystic_enchant_proc');

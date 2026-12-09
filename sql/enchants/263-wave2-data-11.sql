@@ -1,8 +1,7 @@
--- Fix wave 2, data batch 11 (9 Dec 2026): linked spells, aura links, proc rows, companions, rule rows, spell-affect rows, cast conditions
+-- Fix wave 2, data batch 11 (9 Dec 2026): linked spells, aura links, proc rows, companions, rule rows, cast conditions
 -- and coefficients for 25 talents and abilities the audit found broken or half working. Data only: every table here is read at server start
--- (no build), except the spell-affect rows (entry 11), which the build with the spell-affect loader reads. New and rebuilt spell rows are
--- in file 264, the rule engine binding in file 265. Sources: each spell's own tooltip and data in our client spell data (Spell.dbc) and the
--- core's migrations; the triage notes were only a start. Entries 5, 15, 19, 21 and 22 are skipped (not data); 3, 6, 9, 10, 13, 24 are partly done.
+-- (no build). New and rebuilt spell rows are in file 264, the rule engine binding in file 265. Sources: each spell's own tooltip and data in our client spell data (Spell.dbc) and the
+-- core's migrations; the triage notes were only a start. Entries 5, 15, 16, 19, 21 and 22 are skipped (not data); 3, 6, 9, 10, 13, 24 are partly done.
 --  1. Volcanic Shamanism (278027): the Lava Burst bonus (760003) now exists while Flame Ascendance (760000) is up (aura link watching the
 --     buff, removed with it; the bonus lost its own 10 s length in file 264). The Reborn Flame Ascendance (2110000) is not covered.
 --  2. Mana Leech (281766, enchant rank 81303): the "less damage" clause is a hidden passive (1190001, file 264) held with the talent, a
@@ -21,18 +20,19 @@
 --     for Hunter melee and ranged ability casts (33%). NOT done: Rapid Killing (284878); what triggers it is not in the data.
 -- 10. Heavy Arms (285377): the Slam lockout was started by any warrior melee ability; now only by the Slam class flag (a proc row).
 --     NOT done: the 1 s cut per Bloodthirst, Counterattack, Mongoose Bite or Whirlwind (two families; needs a rule per ability list).
--- 11. Ursoc's Rage (285453): Enrage (5229, 1105229) now grants the Ironfur cost buff (285454) while it is up. That buff has no class mask, so
---     the spell-affect rows name Ironfur (760100, 2110100) as the only spells it changes. NOT done: the Enrage cooldown cut for the
+-- 11. Ursoc's Rage (285453): Enrage (5229, 1105229) now grants the Ironfur cost buff (285454) while it is up (the client's own
+--     spell-affect rows already limit it to Ironfur). NOT done: the Enrage cooldown cut for the
 --     other Enrage copies (code).
 -- 12. Shield Finesse (285548): the Shield Wall half: the talent holds its helper (285549), which has a proc row, a rule (Shield Wall
---     871 and 1100871) and the rule engine binding (file 265). The helper's trigger resets Shield Block as the text says.
+--     871 and 1100871) and the rule engine binding (file 265). The helper's trigger resets stock Shield Block as the text says. Not covered: the CoA
+--     Shield Block copy (1102565), which the reset effect does not reach.
 -- 13. Mechanical Arm (285647-285660): each cast now casts the Maelstrom Weapon helper (285648), only for a caster who knows Maelstrom Weapon
 --     (cast condition, every rank of the stock and CoA talent). Coefficients 0.135 spell power and attack power per the tooltip.
 -- 14. Lunar Aspiration (285802-285816, twin 997154-997167): each cast now also casts the existing combo point helper (285803 / 997153).
 --     Rank 1-14 of the first get the tooltip's four coefficients; the twin's text has none, so it only gets the combo point.
 -- 15. Divine Infusion: skipped. The knock-up helper (286268) is centred on its caster, but the buff sits on the friendly target.
--- 16. Demon Hide (915929-915931): the form's own helper 275586 (the Demon Hide, Dark Apotheosis and other talents modify it through the
---     spell-affect table) was never applied; the form now holds it (base values are zero, so only the talents' numbers show).
+-- 16. Demon Hide (915929-915931): skipped. Holding the form's helper 275586 would also switch on Demonic Aegis's up to +200% base armour
+--     through the client's spell-affect rows, which no tooltip promises; it needs a rebuilt helper or a decision.
 -- 17. Shadowflame Claws (915932-915934): while Dark Apotheosis is up, each rank holds a clean Shadowflame-only helper (1190003-1190005).
 -- 18. Avatar (886380, stock 86380): immune to roots (1190006). The fixed 80% speed (aura 305 is only a floor) is not covered (code).
 -- 19. From Life Comes Death (280200): skipped. The Venomancer twin is class-gated in code (a Hero never gets mushrooms), and the
@@ -91,7 +91,7 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_bonus_data', 285815),
 ('spell_bonus_data', 285816);
 
-DELETE FROM `spell_linked_spell` WHERE `comment` LIKE 'WCME:%' AND `spell_trigger` IN (81303, 86380, 92426, 275585, 280255, 280800, 281260, 281766, 282949, 283904, 284429, 284579, 284631, 284632, 284633, 284634, 284635, 284636, 284637, 285548, 285647, 285652, 285653, 285654, 285655, 285656, 285657, 285658, 285659, 285660, 285802, 285804, 285805, 285806, 285807, 285808, 285809, 285810, 285811, 285812, 285813, 285814, 285815, 285816, 289040, 886380, 977900, 978700, 982477, 997154, 997155, 997156, 997157, 997158, 997159, 997160, 997161, 997162, 997163, 997164, 997165, 997166, 997167, 1583151, 1587280, 1587655);
+DELETE FROM `spell_linked_spell` WHERE `comment` LIKE 'WCME:%' AND `spell_trigger` IN (81303, 86380, 92426, 280255, 280800, 281260, 281766, 282949, 283904, 284429, 284579, 284631, 284632, 284633, 284634, 284635, 284636, 284637, 285548, 285647, 285652, 285653, 285654, 285655, 285656, 285657, 285658, 285659, 285660, 285802, 285804, 285805, 285806, 285807, 285808, 285809, 285810, 285811, 285812, 285813, 285814, 285815, 285816, 289040, 886380, 977900, 978700, 982477, 997154, 997155, 997156, 997157, 997158, 997159, 997160, 997161, 997162, 997163, 997164, 997165, 997166, 997167, 1583151, 1587280, 1587655);
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
 (281766, 1190001, 2, 'WCME: Mana Leech talent holds the Mana Burn damage cut'),
 (81303, 1190001, 2, 'WCME: Mana Leech enchant rank holds the Mana Burn damage cut'),
@@ -151,7 +151,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (997165, 997153, 0, 'WCME: Lunar Aspiration (twin) awards a combo point'),
 (997166, 997153, 0, 'WCME: Lunar Aspiration (twin) awards a combo point'),
 (997167, 997153, 0, 'WCME: Lunar Aspiration (twin) awards a combo point'),
-(275585, 275586, 2, 'WCME: Dark Apotheosis holds its talent modifier helper'),
 (886380, 1190006, 2, 'WCME: Avatar is immune to roots'),
 (86380, 1190006, 2, 'WCME: Avatar (stock) is immune to roots'),
 (280255, 1190007, 0, 'WCME: Cavalry Charge also gives the raid root and slow immunity'),
@@ -196,10 +195,6 @@ INSERT INTO `wcme_spell_companion` (`ability_spell`, `passive_spell`, `flags`, `
 (286193, 284877, 0, 'Bone Arrow rank 7: ability casts have a chance to restore a charge'),
 (286194, 284877, 0, 'Bone Arrow rank 8: ability casts have a chance to restore a charge');
 
-DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` IN (960300, 960301);
-INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES
-(960300, 285454, 760100),
-(960301, 285454, 2110100);
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 17 AND `SourceEntry` = 285648 AND `Comment` LIKE 'WCME:%';
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`,

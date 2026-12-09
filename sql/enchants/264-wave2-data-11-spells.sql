@@ -4,8 +4,8 @@
 --   Mana Burn class flag by 30%, which is what Mana Burn turns burned mana into damage with.
 -- 1190002: hidden passive for "Stealth" (the crate): roots the caster, as the text says (no legs).
 -- 1190003-1190005: hidden passives for Shadowflame Claws ranks 1-3: only the extra Shadowflame damage (+33, +66, +100 percent on the
---   Shadowflame class flag) of the client's own helpers 901177-901179, without their other effects (a flat modifier that hit every warlock
---   spell, and a second threat bonus the talent already has).
+--   Shadowflame class flag) of the client's own helpers 901177-901179, without their other effects (a flat modifier on the Dark Apotheosis
+--   helper, and a second threat bonus the talent already has).
 -- 1190006: hidden passive for Avatar: immunity to roots.
 -- 1190007: a copy of Cavalry Charge with no cooldown, and with two effects that give the raid immunity to roots and slows.
 -- 1190008: hidden passive for Voidborne: stun immunity.
