@@ -116,6 +116,34 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
 DELETE `b` FROM `spell_bonus_data` `b` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_bonus_data' AND `o`.`id` = `b`.`entry`;
 -- Pet auras we add (file 195), listed in wcme_owned as spell_pet_auras.
 DELETE `p` FROM `spell_pet_auras` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_pet_auras' AND `o`.`id` = `p`.`spell`;
+-- Core pet aura rows of Master Demonologist (23785 and its four higher ranks) that file 261 adds a row beside: the delete above
+-- removes every row of an owned spell, so the core's five family rows come back here.
+INSERT IGNORE INTO `spell_pet_auras` (`spell`, `effectId`, `pet`, `aura`) VALUES
+(23785, 0, 416, 23759),
+(23785, 0, 417, 23762),
+(23785, 0, 1860, 23760),
+(23785, 0, 1863, 23761),
+(23785, 0, 17252, 35702),
+(23822, 0, 416, 23826),
+(23822, 0, 417, 23837),
+(23822, 0, 1860, 23841),
+(23822, 0, 1863, 23833),
+(23822, 0, 17252, 35703),
+(23823, 0, 416, 23827),
+(23823, 0, 417, 23838),
+(23823, 0, 1860, 23842),
+(23823, 0, 1863, 23834),
+(23823, 0, 17252, 35704),
+(23824, 0, 416, 23828),
+(23824, 0, 417, 23839),
+(23824, 0, 1860, 23843),
+(23824, 0, 1863, 23835),
+(23824, 0, 17252, 35705),
+(23825, 0, 416, 23829),
+(23825, 0, 417, 23840),
+(23825, 0, 1860, 23844),
+(23825, 0, 1863, 23836),
+(23825, 0, 17252, 35706);
 -- Mystic Enchant cards we add or switch on (file 184, written by client-patch/custom_cards.py), read by the patched
 -- world server at start-up (LoadExtraCards in patches/mystic-enchants-wildcard.patch); and their scroll items, listed
 -- in wcme_owned as item_template (and their item_dbc rows, as item_dbc).
