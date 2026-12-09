@@ -1,4 +1,4 @@
--- Fix wave 2, data batch 9 (9 Dec 2026): proc rows, two companion passives and one heal coefficient for 23 talents and
+-- Fix wave 2, data batch 9 (9 Dec 2026): proc rows and two companion passives for 23 talents and
 -- abilities the audit found broken or half working. Data only: every table here is read at server start (no build).
 -- Sources: each spell's own tooltip and data in our client spell data (Spell.dbc), the talent rank chains and the core's migrations
 -- (pending ones included); the triage notes were only a start. Three entries need nothing (2, 11, 21 below).
