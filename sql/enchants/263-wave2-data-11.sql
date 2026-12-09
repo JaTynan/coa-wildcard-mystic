@@ -12,7 +12,7 @@
 --     listener (283906 / 977903) was never held and had no proc row. Both are now linked to the talent and fire on casting Divine Storm.
 --  5. Starburst: skipped. The ramp and extension passives name Starfire with melee flags (built for another ability); a design call.
 --  6. Molten Mind (284429, 978700, 1587280): the spell crit damage helper (284430 / 978706 / 1587281) is now held with the ability.
---     NOT done: the threat clause. The threat spell is a positive amount (it would raise threat), and no number is given in the text.
+--     Its threat clause: James, 9 Dec: 25% less threat (75% of normal), from a hidden passive (1190010, file 264) held the same way.
 --  7. "Stealth" (284579, 1587655, 982477): the crate is now rooted by a hidden helper (1190002, file 264) held with the form.
 --  8. Poison Rain (rank 1-7 hit spells 284631-284637): every hit now applies Catalyst (284624) to its target (hit link), and the damage
 --     takes the tooltip's 0.16 spell power and 0.12 attack power shares. The Rogue-style twin (982507, Catalyst 983910) is not covered.
@@ -103,6 +103,9 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (284429, 284430, 2, 'WCME: Molten Mind holds its spell crit damage helper'),
 (978700, 978706, 2, 'WCME: Molten Mind (copy) holds its spell crit damage helper'),
 (1587280, 1587281, 2, 'WCME: Molten Mind (CoA copy) holds its spell crit damage helper'),
+(284429, 1190010, 2, 'WCME: Molten Mind holds its 25% threat cut'),
+(978700, 1190010, 2, 'WCME: Molten Mind (copy) holds its 25% threat cut'),
+(1587280, 1190010, 2, 'WCME: Molten Mind (CoA copy) holds its 25% threat cut'),
 (284579, 1190002, 2, 'WCME: Stealth crate is rooted'),
 (1587655, 1190002, 2, 'WCME: Stealth crate is rooted'),
 (982477, 1190002, 2, 'WCME: Stealth crate is rooted'),
