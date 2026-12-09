@@ -69,11 +69,12 @@ SEAL_OF_LIGHT_TEXT = ('Fills you with holy light. Your melee auto attacks have a
                       '${$20167m1+0.15*$AP+0.15*$BH}. Only one Seal can be active at a time.\n\n'
                       'Judging this Seal deals ${1+0.25*$SP+0.16*$AP} Holy damage to an enemy.')
 
-# Corrupted Maelstrom Weapon 1576264 (custom Epic card 1576284). James, 9 Dec 2026: plain Chaos Bolt also casts faster per
-# stack, like Pure Chaos Bolt (sql/enchants/269-wave2-data-13.sql). The 10% against players is not built (file 185).
-CORRUPTED_MAELSTROM_TEXT = ('Your next Chaos Bolt, Chaos Burn or Chaos Meteor deals $s1% more direct damage, and your next Pure '
-                            'Chaos Bolt $1576263s1% more. Chaos Bolt and Pure Chaos Bolt also cast $s2% faster. Stacks up to $u '
-                            'times. Lasts $d.')
+# Corrupted Maelstrom Weapon 1576264 (custom Epic card 1576284). James, 9 Dec 2026: plain Chaos Bolt also casts
+# faster per stack, like Pure Chaos Bolt (sql/enchants/269-wave2-data-13.sql). The 10% against players is not
+# built (file 185).
+CORRUPTED_MAELSTROM_TEXT = ('Your next Chaos Bolt, Chaos Burn or Chaos Meteor deals $s1% more direct damage, '
+                            'and your next Pure Chaos Bolt $1576263s1% more. Chaos Bolt and Pure Chaos Bolt '
+                            'also cast $s2% faster. Stacks up to $u times. Lasts $d.')
 
 TEXTS = {
     273023: {170: CREATION_TEXT},
