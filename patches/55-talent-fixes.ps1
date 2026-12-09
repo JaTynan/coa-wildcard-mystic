@@ -7482,7 +7482,7 @@ class spell_wcme_w2c16_megafrost : public SpellScript
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_wcme_w2c16_megafrost::AddComboScaling, EFFECT_0,
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_w2c16_megafrost::AddComboScaling, EFFECT_0,
             SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
