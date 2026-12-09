@@ -7299,7 +7299,7 @@ class spell_wcme_w2c14_molten_mana : public SpellScript
 
     void Register() override
     {
-        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_w2c14_molten_mana::HandleEnergize, EFFECT_0,
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_w2c14_molten_mana::HandleEnergize, EFFECT_0,
             SPELL_EFFECT_ENERGIZE);
     }
 };

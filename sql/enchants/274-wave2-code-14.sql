@@ -1,7 +1,7 @@
 -- Fix wave 2, code batch 14 (9 Dec 2026): the code parts that data batch 14 (files 272 and 273) left out. Switches on the scripts
 -- in patches/55-talent-fixes.ps1, section "Fix wave 2, code batch 14":
 --   Doomhammer's Fury (36484): Molten Mana (271587, cast by the buffs 271580 and 271586) restores mana equal to the percentage of
---     attack power in 417701's first effect (40), read when the server has 417701. The Reborn copy (1568911-1568913) is untouched.
+--     attack power in 417701's first effect (40), read when the server has 417701. The Reborn copies 430824, 1568913 and 1568938 get the same.
 --   Engaging Shots (36536): the Disengage cut is 1 sec against monsters (272139) and 0.5 sec against players and what they
 --     control (272144), with the two conditions the patch adds to the Mystic Enchant proc rules. The core rule 0 (stock shots)
 --     gets target_not_player; rule 201 (the CoA shots, file 272's rule 200, which this file replaces) casts the 1 sec cut and
@@ -21,5 +21,6 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_wcme_w2c14_molten_mana', 'spell_wcme_w2c14_deathbringer');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(271587, 'spell_wcme_w2c14_molten_mana'),
+(271587, 'spell_wcme_w2c14_molten_mana'), (430824, 'spell_wcme_w2c14_molten_mana'), (1568913, 'spell_wcme_w2c14_molten_mana'),
+(1568938, 'spell_wcme_w2c14_molten_mana'),
 (273088, 'spell_wcme_w2c14_deathbringer'), (1571534, 'spell_wcme_w2c14_deathbringer');
