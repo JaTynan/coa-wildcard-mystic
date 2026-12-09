@@ -61,6 +61,14 @@ FLAMEKEEPER_TEXT = 'Critical strikes with your melee abilities refresh your Fire
 FIREBRAND_TEXT = 'Critical strikes with your melee abilities refresh your Immolate and Shadowflame effects on the target.'
 FIREBRAND_COPY_TEXT = 'Critical strikes with your melee abilities refresh your Immolate effect on the target.'
 
+# Seal of Light 20165. Its tooltip gave a heal of about 5% of healing power, at most once every 2 sec; the server heals
+# for the heal spell's base points plus 15% of attack power and 15% of healing power (core spell_bonus_data 20167),
+# about 10 times a minute with no lockout, as in Wrath. James, 9 Dec 2026: keep the Wrath version and fix the tooltip.
+# The judgement line uses the core's 54158 coefficients (25% of spell power, 16% of attack power).
+SEAL_OF_LIGHT_TEXT = ('Fills you with holy light. Your melee auto attacks have a chance to heal you for '
+                      '${$20167m1+0.15*$AP+0.15*$BH}. Only one Seal can be active at a time.\n\n'
+                      'Judging this Seal deals ${1+0.25*$SP+0.16*$AP} Holy damage to an enemy.')
+
 TEXTS = {
     273023: {170: CREATION_TEXT},
     273025: {170: MENDING_TEXT},
@@ -72,5 +80,6 @@ TEXTS = {
     1579788: {170: FLAMEKEEPER_TEXT},
     281515: {170: FIREBRAND_TEXT},
     1580177: {170: FIREBRAND_COPY_TEXT},
+    20165: {170: SEAL_OF_LIGHT_TEXT},
 }
 TEXTS.update({bomb: {170: frost_bomb_text(explosion, wave, level)} for bomb, explosion, wave, level in FROST_BOMB_RANKS})
