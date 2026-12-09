@@ -89,8 +89,34 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
 (-12317, 0, 0, 0x0, 0x0, 0x0, 0x226A8, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0);
 -- The core's Runic Contagion rule (file 257 makes it cast the Rune Strike enabler), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `trigger_spells` = '' WHERE `enchant_spell` = 288975 AND `effect` = 0 AND `rule` = 0;
+-- Core proc rows that file 260 replaces (Primal Fury's Blood Frenzy, Natural Alacrity, Aspect of the Hawk and Dragonhawk, Reckoning,
+-- Blade Twisting, Holy Concentration, Go for the Throat, Serendipity, Infected Wounds, Earth and Moon, Focused Attacks, Piercing
+-- Shots, Cobra Strikes, Seal of Justice, Seal of Light), put back with the values the core ships (migrations applied; REPLACE,
+-- because several migrations change the base rows).
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-16952, 0, 7, 0x39000, 0x400, 0x40000, 0x0, 0x0, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
+(17116, 0, 7, 0x10000861, 0x2000020, 0x8000, 0x0, 0x7, 0x1, 0x0, 0x8, 0, 0, 0, 0, 0),
+(-13165, 0, 0, 0x0, 0x0, 0x0, 0x40, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
+(-61846, 0, 0, 0x0, 0x0, 0x0, 0x40, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
+(-20177, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x0, 0x0, 0x0, 0, 0, 0, 0, 0),
+(-31124, 0, 0, 0x0, 0x0, 0x0, 0x10, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
+(-34753, 0, 6, 0x1800, 0x4, 0x1000, 0x0, 0x0, 0x2, 0x2, 0x2, 0, 0, 0, 1, 0),
+(-34950, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
+(-63730, 0, 6, 0x800, 0x4, 0x0, 0x0, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 100, 0),
+(-48483, 0, 7, 0x8800, 0x440, 0x0, 0x0, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
+(-48506, 0, 7, 0x5, 0x0, 0x0, 0x0, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
+(-51634, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x2, 0x2, 0x2, 0, 0, 0, 0, 0),
+(-53234, 0, 9, 0x20000, 0x1, 0x1, 0x0, 0x0, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
+(-53256, 0, 9, 0x800, 0x800001, 0x0, 0x0, 0x0, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
+(20164, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x2, 0x0, 0x0, 0, 5, 0, 0, 0),
+(20165, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x2, 0x0, 0x0, 0, 10, 0, 0, 0);
 -- Spell power and attack power coefficients we add (file 178), listed in wcme_owned as spell_bonus_data.
 DELETE `b` FROM `spell_bonus_data` `b` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_bonus_data' AND `o`.`id` = `b`.`entry`;
+-- The core's Seal of Light heal coefficient (file 260 replaces it), put back after the owned rows are removed above.
+INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(20167, 0.15, 0, 0.15, 0, 'Paladin - Seal of Light Proc');
 -- Pet auras we add (file 195), listed in wcme_owned as spell_pet_auras.
 DELETE `p` FROM `spell_pet_auras` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_pet_auras' AND `o`.`id` = `p`.`spell`;
 -- Mystic Enchant cards we add or switch on (file 184, written by client-patch/custom_cards.py), read by the patched
