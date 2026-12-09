@@ -7331,13 +7331,14 @@ Set-Content $file $text -NoNewline
 
 # ---- Fix wave 2, code batch 15 (9 Dec 2026; the code parts data batch 15 left out): sql/enchants/277-wave2-code-15.sql
 # binds the Everlasting Fire script and holds its proc row.
-# - Agonizing Coil (37018, talent 277904 and its +1100000 copy): Death Coil (warlock family flag 0x80000, stock and CoA
-#   ranks) deals 25% more damage to players, on top of the 200% modifier in sql/enchants/276-wave2-data-15-spells.sql.
+# - Agonizing Coil (37018, talent 277904): Death Coil (warlock family flag 0x80000, every rank of the 6789 chain)
+#   deals 25% more damage to players, on top of the 200% modifier in sql/enchants/276-wave2-data-15-spells.sql.
 #   Death Coil is a health leech, so the caster's heal grows with it, as the tooltip's share of damage dealt says.
 # - Everlasting Fire (37149, 281571): only Crusader Strike, Divine Storm, Exorcism, Hammer of Wrath and the Judgement casts
 #   (stock and CoA) add to Holy Fire, once per Judgement (the cast, not the judgement damage spell it triggers).
-# - Consuming Flames (37235, 282113): stock Ignite (12654) ignores caster modifiers, so its damage over time takes the
-#   percentage in 282113's third effect (15) where it is cast; CoA Ignite (1112654) takes file 276's modifier instead.
+# - Consuming Flames (37235, 282113, and the Mystic Enchant copies 81519 and 1582064): stock Ignite (12654) ignores caster
+#   modifiers, so its damage over time takes the percentage in 282113's third effect (15) where it is cast, once whichever
+#   copies are held; CoA Ignite (1112654) takes file 276's modifiers instead.
 Write-Host "Patch: fix wave 2 code batch 15 (Agonizing Coil against players, Everlasting Fire abilities, Consuming Flames Ignite)"
 & {
 function Edit-Core($file, $anchor, $replacement, $what) {
@@ -7349,7 +7350,7 @@ function Edit-Core($file, $anchor, $replacement, $what) {
 $twinAnchor = "        spellId = sSpellMgr->GetSpellTwinFor(spellId, twin);`n    AuraEffect* aurEff = nullptr;`n"
 Edit-Core 'core/src/server/game/Entities/Unit/Unit.cpp' $twinAnchor ("        spellId = sSpellMgr->GetSpellTwinFor(spellId, twin);`n" + @'
     // Wildcard (patch 55): Consuming Flames raises stock Ignite, which ignores caster modifiers.
-    if (spellId == 12654 && caster->HasAura(282113))
+    if (spellId == 12654 && (caster->HasAura(282113) || caster->HasAura(81519) || caster->HasAura(1582064)))
         if (SpellInfo const* consumingFlames = sSpellMgr->GetSpellInfo(282113))
             AddPct(addAmount, consumingFlames->Effects[EFFECT_2].CalcValue());
     AuraEffect* aurEff = nullptr;
