@@ -14,6 +14,7 @@ its date; a decision that has its own page keeps it and gets one pointer row her
 | by 6 Dec 2026 | Leveling: about 30x a stock solo kill as the baseline, 45x in the Dungeons event; revisit after the broken skills and talents are fixed. | |
 | by 6 Dec 2026 | Epic and Legendary scrolls are never listed at the Auctioneer. | |
 | 5 Dec 2026 | Optional addons go off on fresh installs only; existing installs never change. | |
+| 10 Dec 2026 | Website example builds are guidelines, not full builds (stats, starting abilities, key talents, a few picks to explore, known problems), so players can experiment and own the build. Bot builds stay separate and prescriptive. One standard at-a-glance format for every build. | `docs/website-guidelines.md`, "Example build guides" |
 | 9 Dec 2026 | Agent usage: no new fix batch is started once James's weekly or session usage reaches 80%; the batch in progress is finished. James reported the weekly reset on 9 Dec, so the 6 Dec week's 10-entry cap no longer applies. | |
 
 Balance rulings (what an ability should do, bands, build power): `docs/balance/rulebook.md`.

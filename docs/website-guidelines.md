@@ -72,3 +72,20 @@ Every colour comes from the names in `:root` in `style.css`. Don't put hex value
   with an arrow and the old one muted. Numbers in any entry are drawn in `--blue`.
 - Section colours: New `--sunset`, Balance changes `--gold`, Bug fixes `--blue`, Known issues `--bad`, Server and
   Website `--muted`.
+
+## Example build guides (My build page)
+
+James's decision (10 Dec 2026): the example builds on the website are guidelines, not full builds, so players have room
+to experiment and own the build. The bots' builds stay separate and prescriptive (`scripts/bot_builds.py`).
+
+- Every guide has the same parts, in this order: a one-line description of how it plays, stats in priority order,
+  up to 4 starting abilities (only ones that can start), key talents, at most 3 "How it plays" tips, "Worth
+  exploring" picks, one open "Try" question, and "Heads up" for known problems. No full rotations or full card lists.
+- "Load this build" fills the starting slots, the core picks and key talents. Worth exploring picks and enchants
+  go on the planning list.
+- Never recommend a pick our records mark broken without saying so. The generator adds a heads-up line for every
+  broken or partly working pick from the ability ledger and enchant statuses.
+- Guides are written by name in `docs/build-guides/<build>.md` (layout in `scripts/build_guides.py`) and follow
+  our server's data where videos or forum guides disagree. Run `python3 -I scripts/build_guides.py --tooltips
+  <site>/wildcard-tooltips.json` after changing a guide, the ledger or enchant statuses, and commit
+  `launcher/site/build-guides.json` with it. `--check` checks without writing.
