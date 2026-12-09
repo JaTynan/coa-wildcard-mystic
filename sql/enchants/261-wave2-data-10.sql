@@ -2,12 +2,12 @@
 -- conditions and attack power coefficients for 25 talents and abilities the audit found broken or half working. Data only: every table
 -- here is read at server start (no build), except the spell-affect rows, which the build with the spell-affect loader reads. Rebuilt
 -- and new spell rows are in file 262. Sources: each spell's own tooltip and data in our client spell data (Spell.dbc) and the core's
--- migrations; the triage notes were only a start. Entries 9 and 21 need no change; 13, 15, 18 and 22 are skipped (not data).
+-- migrations; the triage notes were only a start. Entries 9, 10, 14 and 21 need no change; 13, 15, 18 and 22 are skipped (not data).
 --  1. Totem Master: Fire (281999): the world server's hook that gives the Fire totem 15% of your health looks for the enchant's aura
 --     81445, which the talent never had. The talent now holds a hidden helper (1181445, file 262) that carries only that health
 --     effect and none of the enchant's modifiers (linking the enchant itself would double the mana cost and Magma duration changes).
 --     The lookup for 81445 also finds the helper. Not covered: the Reborn twin 1581586 already has its own hook.
---  2. Unstoppable Force (283222): the Slam hook looks for the enchant's aura 911167, which is an identical empty aura, so the talent
+--  2. Unstoppable Force (283222): the Slam hook looks for the enchant's aura 911167, an empty aura (the talent has one extra unused dummy effect), so the talent
 --     holds it while it is learned (type 2 link, no doubling).
 --  3. High Winds (283355): same pattern, the Cyclone hook looks for 954126 (identical empty aura).
 --  4. Void Teleportation (283417): same pattern, the Void Shift hook looks for 954626.
@@ -19,26 +19,22 @@
 --     ones (this also fixes the stock enchant 81145, which file 003 already links to the twin).
 --  7. Hammerstorm (285444-285458): Hammer of Wrath now works on any target while the ability is up (file 262). The ability still needs
 --     the stock Righteous Fury form; the CoA Righteous Fury has no form and cannot cast it (not data). The other "Hammerstorm"
---     (1589810) is a different design and is left alone.
+--     (1589810) is a different design and is left alone. Server side only: the client keeps its own copy of
+--     Hammer of Wrath's health check and may still refuse the cast above 20% health; test in game.
 --  8. Quick Draw (285612, 286042-286048): the hidden passive 285610 that restores a charge when you cast Mongoose Bite or
 --     Counterattack was never given to anyone. Each rank now holds it (companion rows, build with the companion code) and its proc
---     row fires on casts of those two abilities (every rank and CoA copy; the class flags are unique to them, Raptor Strike shares
---     only the first one and is excluded). The enchant twin 997010 (another ability with the same tooltip) is not covered.
+--     row fires on casts of those two abilities (every rank and CoA copy; Raptor Strike is excluded). Wyrm Bite and the Counter abilities (Flame, Frost, Storm,
+--     Shadow, Dawn, Aether Counter) share the class flags and restore a charge too. The enchant twin 997010 (another ability with the same tooltip) is not covered.
 --  9. Defensive Mindset (101436): no change. Nothing in the data or the core ever applies the stance-exit debuff 800071, so the talent's
 --     text (leaving Defensive Stance no longer applies it) is already true.
--- 10. Swift Shadows (272814): its cooldown reset needs a Shadow Mark on the target, which only the legendary Assuaging Shadows enchant
---     (965334) applied. The talent Assuaging Shadows (272809) releases its Shadow Nova through a rule that casts 272810, so that cast
---     now also applies the mark (cast link). This goes beyond the talent's own text; it is the only way the two talents work
---     together. Marks carry the 5 charges of the spell (players get 3 from the enchant's script); the talent's script does not spend
---     them, so the mark lasts its 8 sec.
+-- 10. Swift Shadows (272814): no change. Its cooldown reset needs a Shadow Mark, which only the legendary Assuaging Shadows
+--     enchant (965334) applies; neither talent's text promises marks, so the talent pair is left as the tooltips describe.
 -- 11. Blurred Blade (277030, rank 2): rank 2 now applies the parry follow-up and damage-taken companion rank 1 already applies.
 -- 12. Sniper (281475): the stand-still script is bound to the enchant's aura 81166 and tests that id; the talent holds that aura.
 -- 13. Demonic Circle: Summon (48018): skipped. The Teleport half is a separate spell that nothing teaches; the teach table works for
 --     Mystic Enchants only and the ability is not one (a spell_learn_spell row is not covered by the reset).
--- 14. Master Demonologist (23785 and ranks): Enslaved Demons (any pet that is not one of the five families) get the 92629-92633
---     damage and damage taken auras, like the CoA copies already have in the core. These ranks also give the same aura to every
---     other pet of yours (hunter pets, elementals); the table cannot name only enslaved demons. The core rows of these five spells
---     are put back by 000-reset (the reset removes every row of an owned spell).
+-- 14. Master Demonologist (23785 and ranks): no change. File 200 already gives the fallback (pet 0) rows 92629-92633, so
+--     enslaved demons already get the auras.
 -- 15. Blessed Hands (53660/53661/853661): skipped. The capstone (healing done to the Hand target) is not in the companions
 --     853662-853665; those are an unrelated mana cost and cooldown design. A per-target healing bonus needs code.
 -- 16. Improved Icy Touch (49175, 50031, 51456): Frost Fever (55095) never carried its slow (a separate spell, 55139, which the talent
@@ -71,15 +67,10 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_bonus_data', 277913),
 ('spell_bonus_data', 277914),
 ('spell_bonus_data', 277915),
-('spell_pet_auras', 23785),
-('spell_pet_auras', 23822),
-('spell_pet_auras', 23823),
-('spell_pet_auras', 23824),
-('spell_pet_auras', 23825),
 ('spell_pet_auras', 701521),
 ('aura_link', 276068);
 
-DELETE FROM `spell_linked_spell` WHERE `comment` LIKE 'WCME:%' AND `spell_trigger` IN (281999, 283222, 283355, 283417, 283434, 284833, 272810, 277030, 281475, 55095, 277900, 277913, 277914, 277915);
+DELETE FROM `spell_linked_spell` WHERE `comment` LIKE 'WCME:%' AND `spell_trigger` IN (281999, 283222, 283355, 283417, 283434, 284833, 277030, 281475, 55095, 277900, 277913, 277914, 277915);
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
 (281999, 1181445, 2, 'WCME: Totem Master: Fire talent holds the health-only helper the Fire totem hook looks for'),
 (283222, 911167, 2, 'WCME: Unstoppable Force talent holds the enchant aura the Slam hook looks for'),
@@ -87,7 +78,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (283417, 954626, 2, 'WCME: Void Teleportation talent holds the enchant aura the Void Shift hook looks for'),
 (283434, 954636, 2, 'WCME: Timed Charge talent holds the enchant aura the Alter Time hook looks for'),
 (284833, 1588250, 2, 'WCME: Inferno talent holds the scripted twin enchant'),
-(272810, 832713, 0, 'WCME: Assuaging Shadows talent: its Shadow Nova also puts Shadow Mark on nearby enemies (Swift Shadows)'),
 (277030, 277043, 2, 'WCME: Blurred Blade rank 2 applies its parry follow-up and damage-taken companion'),
 (281475, 81166, 2, 'WCME: Sniper talent holds the enchant aura the stand-still script is bound to'),
 (55095, 55139, 2, 'WCME: Frost Fever applies its attack speed slow (Improved Icy Touch)'),
@@ -119,13 +109,8 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
     `Cooldown`, `Charges`) VALUES
 (285610, 0, 9, 0x0, 0x80000, 0x2000000, 0x10, 0x0, 0x1, 0x0, 0x0, 0, 0, 100, 0, 0);
 
-DELETE FROM `spell_pet_auras` WHERE `spell` IN (23785, 23822, 23823, 23824, 23825, 701521) AND `pet` = 0;
+DELETE FROM `spell_pet_auras` WHERE `spell` IN (701521) AND `pet` = 0;
 INSERT INTO `spell_pet_auras` (`spell`, `effectId`, `pet`, `aura`) VALUES
-(23785, 0, 0, 92629),
-(23822, 0, 0, 92630),
-(23823, 0, 0, 92631),
-(23824, 0, 0, 92632),
-(23825, 0, 0, 92633),
 (701521, 0, 0, 701531);
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 17 AND `SourceEntry` IN (853239, 853240, 853241) AND `Comment` LIKE 'WCME:%';
