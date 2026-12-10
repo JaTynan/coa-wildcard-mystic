@@ -708,6 +708,11 @@ modules\mod_dungeon_clear.conf | DungeonClear.SmartRest = 1
 modules\mod_dungeon_clear.conf | DungeonClear.SmartRestHealthPct = 50
 modules\mod_dungeon_clear.conf | DungeonClear.SmartRestHealerManaPct = 40
 modules\mod_dungeon_clear.conf | DungeonClear.SmartRestDpsManaPct = 20
+# Shorter trash rests (11 Dec, James: "normal fights are ok to keep going at 60% mana"; patches/A4-dungeon-clear-trash-
+# rest.ps1): once a rest starts (a trigger above, the player counts too), the party now waits for 60% mana instead of
+# 90% before the next trash pull. Health still rests to full. Before a boss pull it still drinks to 90%, and raids keep
+# 90%. 90 = as before. Does nothing until a build with patch A4 is installed. Read at server start.
+modules\mod_dungeon_clear.conf | DungeonClear.SmartRestManaReleasePct = 60
 # Starts by itself (21 Nov, James; patches/90-dungeon-clear-auto-start.ps1): once the party's tank bot is in a
 # dungeon with you, the run starts and a chat line says how to turn it off (dc off) and on (dc on). 0 = only by hand.
 modules\mod_dungeon_clear.conf | DungeonClear.AutoStart = 1
@@ -730,6 +735,14 @@ modules\playerbots.conf | AiPlayerbot.CoaRulesetHighRiskPct = 35
 modules\playerbots.conf | AiPlayerbot.CoaRulesetWarModePct = 65
 # Bots in an outdoor PvP zone spend more time at its capture points (default 10).
 modules\playerbots.conf | AiPlayerbot.RpgStatusProbWeight.OutdoorPvp = 30
+# Party bots react faster (11 Dec, James: bots in his party felt slow to follow and act; patches/A3-party-bots-react-
+# faster.ps1). Bots in a real player's party (not a raid, not a battleground or arena) skip SQUID's load-spreading
+# wait of up to 0.2 s after each step, take a step every WildcardPartyReactDelay ms (other bots keep ReactDelay, 100),
+# and out of combat follow with the game's continuous follow instead of hopping to spots near where the player was.
+# About 4 bots per player, so next to no tick cost. Off: WildcardPartyPace = 0. Delay range 20 to 100. Does nothing
+# until a build with patch A3 is installed. Read at server start.
+modules\playerbots.conf | AiPlayerbot.WildcardPartyPace = 1
+modules\playerbots.conf | AiPlayerbot.WildcardPartyReactDelay = 50
 # Bots in groups (13 Nov): half the random bots travel alone, 30% in pairs, 15% in groups of four and 5% in groups of
 # five (shares of bots; SQUID's split was 20% solo, 60% members, 20% leaders). A leader invites member bots of its level
 # (within 2) that are close by; members follow it and fight with it. Bot leaders never invite real players. Groups of
