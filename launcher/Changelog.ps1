@@ -1,0 +1,247 @@
+<#
+The changelog the site's What's new box and Changes page show: the last week of merged pull requests, laid out the
+way large live games write hotfix notes. Each day lists areas in a fixed order (abilities and talents split by class,
+Mystic Enchants, items, dungeons, bots, the interface, the website, the server, known issues), one short sentence per
+change, and balance changes as before and after. Dot-sourced by Publish-WildcardSite.ps1; works in Windows PowerShell
+5.1 and PowerShell 7.
+
+A PR body line sets an entry, one line per change (a PR may have several):
+  Changelog: <type>: [<area or class>] <subject> | <what changed>
+Types and their templates:
+  new      Changelog: new: [<area>] <feature> | <what it does, and how to get it>
+  balance  Changelog: balance: [<class>] <ability> | <what changed> | <before> -> <after> | <why (optional developer note)>
+  fix      Changelog: fix: [<class>] <ability or system> | <what it does now, starting lower case: "now ...", "no longer ...">
+  server   Changelog: server: <what changed> | <what players notice>
+  site     Changelog: site: <page or launcher> | <what changed>
+  known    Changelog: known: <issue> | <workaround, if any>
+  internal Changelog: internal: <anything>   (tools, docs, agent work: counted, not listed)
+"Changelog: skip" leaves the PR out. The [area or class] tag is optional: a class (Death Knight, Druid, Hunter, Mage,
+Paladin, Priest, Rogue, Shaman, Warlock, Warrior, or General for Wildcard's own abilities) files the entry under
+Abilities and talents for that class, as the ability ledger's class column says; an area name or one of its short
+names below files it there, and "<area> / <group>" adds a group heading (for example "Dungeons / Molten Core").
+Without a tag the area comes from the type and a few words in the subject. A second [tag] right after it is a
+condition shown in italics before the change, such as [With the next server build] for code that waits for a build.
+
+changelog-notes.txt beside this script replaces the lines of a merged PR whose body predates this layout or needs a
+correction: a line "#<number>" starts that PR's block, and each line after it is written as after "Changelog: ".
+#>
+
+$changelogTypes = [ordered] @{ new = 'New'; balance = 'Balance changes'; fix = 'Bug fixes'; server = 'Server'
+                               site = 'Website and launcher'; known = 'Known issues'; internal = 'Behind the scenes' }
+
+$changelogAreas = [ordered] @{
+    new = 'New'; abilities = 'Abilities and talents'; enchants = 'Mystic Enchants'; items = 'Items and cards'
+    dungeons = 'Dungeons and raids'; world = 'World and quests'; bots = 'Bots'; interface = 'Interface and addons'
+    site = 'Website and launcher'; server = 'Server'; known = 'Known issues'
+}
+
+$changelogAreaNames = @{
+    'new' = 'new'; 'abilities' = 'abilities'; 'abilities and talents' = 'abilities'; 'talents' = 'abilities'
+    'mystic enchants' = 'enchants'; 'enchants' = 'enchants'; 'enchant' = 'enchants'
+    'items' = 'items'; 'items and cards' = 'items'; 'cards' = 'items'; 'card packs' = 'items'
+    'dungeons' = 'dungeons'; 'dungeons and raids' = 'dungeons'; 'raids' = 'dungeons'; 'dungeon' = 'dungeons'; 'raid' = 'dungeons'
+    'world' = 'world'; 'world and quests' = 'world'; 'quests' = 'world'; 'quest' = 'world'
+    'bots' = 'bots'; 'bot' = 'bots'
+    'interface' = 'interface'; 'interface and addons' = 'interface'; 'addons' = 'interface'; 'ui' = 'interface'
+    'website' = 'site'; 'site' = 'site'; 'launcher' = 'site'; 'website and launcher' = 'site'
+    'server' = 'server'; 'known' = 'known'; 'known issues' = 'known'
+}
+
+$changelogClasses = [ordered] @{
+    'death knight' = 'Death Knight'; 'deathknight' = 'Death Knight'; 'druid' = 'Druid'; 'hunter' = 'Hunter'
+    'mage' = 'Mage'; 'paladin' = 'Paladin'; 'priest' = 'Priest'; 'rogue' = 'Rogue'; 'shaman' = 'Shaman'
+    'warlock' = 'Warlock'; 'warrior' = 'Warrior'; 'any class' = 'General'; 'general' = 'General'
+    'wildcard' = 'General'; 'racials' = 'Racials'; 'racial' = 'Racials'
+}
+$changelogClassOrder = @('', 'Death Knight', 'Druid', 'Hunter', 'Mage', 'Paladin', 'Priest', 'Rogue', 'Shaman',
+                         'Warlock', 'Warrior', 'General', 'Racials')
+
+function Get-ChangelogNotes([string] $Path) {
+    $notes = @{}
+    if (-not $Path -or -not (Test-Path $Path)) { return $notes }
+    $current = $null
+    foreach ($raw in Get-Content $Path -Encoding UTF8) {
+        $line = $raw.Trim()
+        if (-not $line) { continue }
+        if ($line -match '^#(?<number>\d+)\b') {
+            $current = [int] $Matches.number
+            $notes[$current] = New-Object Collections.Generic.List[string]
+            continue
+        }
+        if ($line.StartsWith('#') -or $null -eq $current) { continue }
+        $notes[$current].Add($line)
+    }
+    $notes
+}
+
+function Get-ChangelogEntries([string] $Title, [string] $Body, [string[]] $Lines = $null) {
+    if ($null -eq $Lines) {
+        $Lines = @([regex]::Matches($Body, '(?m)^Changelog:[ \t]*(.+?)[ \t]*\r?$') | ForEach-Object { $_.Groups[1].Value })
+    }
+    if ($Lines | Where-Object { $_ -ieq 'skip' }) { return }
+    $result = New-Object Collections.Generic.List[object]
+    foreach ($line in $Lines) {
+        $type = $null
+        if ($line -match '^(?<type>[A-Za-z]+):[ \t]*(?<rest>.+)$' -and $changelogTypes.Contains($Matches.type.ToLower())) {
+            $type = $Matches.type.ToLower(); $line = $Matches.rest
+        }
+        $result.Add((New-ChangelogEntry $type $line $Title))
+    }
+    if (-not $result.Count) { $result.Add((New-ChangelogEntry $null $Title $Title)) }
+    $result
+}
+
+# "up" or "down" when the first number on each side differs, else "".
+function Get-ChangeDirection([string] $Before, [string] $After) {
+    $culture = [Globalization.CultureInfo]::InvariantCulture
+    $b = [regex]::Match($Before, '-?\d+(\.\d+)?'); $a = [regex]::Match($After, '-?\d+(\.\d+)?')
+    if (-not $b.Success -or -not $a.Success) { return '' }
+    $bValue = [double]::Parse($b.Value, $culture); $aValue = [double]::Parse($a.Value, $culture)
+    if ($aValue -eq $bValue) { return '' }
+    if ($aValue -gt $bValue) { 'up' } else { 'down' }
+}
+
+# "increased to 30% (was 20%)" when both sides are numbers, else "now X (was Y)".
+function Format-BeforeAfter([string] $Before, [string] $After) {
+    switch (Get-ChangeDirection $Before $After) {
+        'up' { return "increased to $After (was $Before)" }
+        'down' { return "reduced to $After (was $Before)" }
+    }
+    "now $After (was $Before)"
+}
+
+# The area and group a [tag] names, or $null when the tag is neither a class nor an area.
+function Resolve-ChangelogTag([string] $Tag) {
+    $parts = @($Tag -split '[ \t]*/[ \t]*' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    if (-not $parts.Count) { return $null }
+    $key = $parts[0].ToLower()
+    if ($changelogClasses.Contains($key)) { return @{ area = 'abilities'; group = $changelogClasses[$key] } }
+    if ($changelogAreaNames.ContainsKey($key)) {
+        $group = ''
+        if ($parts.Count -ge 2) { $group = ($parts[1..($parts.Count - 1)] -join ' / ') }
+        return @{ area = $changelogAreaNames[$key]; group = $group }
+    }
+    $null
+}
+
+function Get-ChangelogArea([string] $Type, [string] $Text) {
+    switch ($Type) {
+        'new' { return 'new' }
+        'site' { return 'site' }
+        'known' { return 'known' }
+    }
+    switch -Regex ($Text) {
+        '(?i)\bmystic enchant|\benchants?\b' { return 'enchants' }
+        '(?i)\b(card packs?|cards?|scrolls?|items?|darkmoon|tickets?)\b' { return 'items' }
+        '(?i)\b(dungeons?|raids?|molten core|instances?)\b' { return 'dungeons' }
+        '(?i)\b(quests?|capitals?|cities|auction)\b' { return 'world' }
+        '(?i)\bbots?\b' { return 'bots' }
+        '(?i)\b(addons?|report bug|window|interface|reroll)\b' { return 'interface' }
+    }
+    if ($Type -eq 'server') { return 'server' }
+    'abilities'
+}
+
+function New-ChangelogEntry([string] $Type, [string] $Text, [string] $Title) {
+    if (-not $Type) { $Type = Get-ChangelogType $Title }
+    $Text = $Text.Trim()
+    $where = $null; $condition = ''
+    if ($Text -match '^\[(?<tag>[^\]]+)\][ \t]*(?<rest>.+)$') {
+        $where = Resolve-ChangelogTag $Matches.tag
+        if ($where) { $Text = $Matches.rest }
+    }
+    if ($Text -match '^\[(?<condition>[^\]]+)\][ \t]*(?<rest>.+)$') { $condition = $Matches.condition; $Text = $Matches.rest }
+    $parts = @($Text -split '[ \t]*\|[ \t]*' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $subject = if ($parts.Count) { $parts[0] } else { $Text }
+    $detail = ''; $note = ''; $change = $null
+    if ($Type -eq 'balance' -and $parts.Count -ge 3 -and $parts[2] -match '^(?<before>.+?)[ \t]*(->|→)[ \t]*(?<after>.+)$') {
+        $before = $Matches.before; $after = $Matches.after
+        $detail = "$($parts[1]) $(Format-BeforeAfter $before $after)"
+        $change = [pscustomobject] @{ stat = $parts[1]; before = $before; after = $after; direction = (Get-ChangeDirection $before $after) }
+        if ($parts.Count -ge 4) { $note = $parts[3] }
+    }
+    elseif ($parts.Count -ge 2) { $detail = ($parts[1..($parts.Count - 1)] -join '; ') }
+    elseif ($subject -match '^(?<lead>[^:]{2,60}?):[ \t]+(?<rest>.+)$') {
+        $lead = $Matches.lead; $rest = $Matches.rest
+        # A title such as "Fix wave 2 batch 02: Taste of Success, ..." keeps only what follows the internal label.
+        if ($lead -match '^(?i)(fix|fixes)\b|\bbatch\b|\bwave\b') { $subject = $rest }
+        else { $subject = $lead; $detail = $rest.Substring(0, 1).ToUpper() + $rest.Substring(1) }
+    }
+    if (-not $where) { $where = @{ area = (Get-ChangelogArea $Type "$subject $detail"); group = '' } }
+    if (-not $detail) { $subject = $subject.TrimEnd('.') }
+    [pscustomobject] @{ type = $Type; area = $where.area; group = $where.group; subject = $subject
+                        detail = $detail.TrimEnd('.'); note = $note; change = $change; condition = $condition }
+}
+
+function Get-ChangelogType([string] $Title) {
+    switch -Regex ($Title) {
+        '^(?i)(docs?|ledger|agents?|skills?|slim|tools?|handoff|lag incident|gameplay tests?|cheaper agent|ci|tests?)\b' { return 'internal' }
+        '(?i)\b(review|reviews|opus|fable|audit|ledger|agent|pre-?flight)\b' { return 'internal' }
+        '(?i)\b(website|site|launcher|sign-?up)\b|^(?i)pet tooltips\b' { return 'site' }
+        '(?i)\b(balance|nerf|buff)\b' { return 'balance' }
+        '^(?i)(fix|repair)' { return 'fix' }
+        '(?i)\b(bots?|lag|restart|patch night|server|xp rate|weekend)\b' { return 'server' }
+        '^(?i)(new|add|adds|added)\b' { return 'new' }
+    }
+    'fix'
+}
+
+function Get-ChangelogText($Entry) {
+    $text = if (-not $Entry.detail) { $Entry.subject }
+            elseif ($Entry.detail -cmatch '^[a-z]') { "$($Entry.subject) $($Entry.detail)" }
+            else { "$($Entry.subject): $($Entry.detail)" }
+    if ($Entry.condition) { $text = "[$($Entry.condition)] $text" }
+    $text
+}
+
+# Pulls: GitHub's closed pull requests (number, title, body, merged_at). Returns the changelog object.
+function New-WildcardChangelog($Pulls, [int] $Days = 7, [hashtable] $Notes = @{}, [datetime] $Now = (Get-Date)) {
+    $since = $Now.Date.AddDays(1 - $Days)
+    $entries = New-Object Collections.Generic.List[object]
+    foreach ($pull in $Pulls) {
+        if (-not $pull.merged_at) { continue }
+        # Windows PowerShell may already have turned the date into a DateTime; otherwise parse GitHub's ISO text.
+        $merged = if ($pull.merged_at -is [datetime]) { $pull.merged_at.ToLocalTime() }
+                  else { [DateTimeOffset]::Parse([string] $pull.merged_at, [Globalization.CultureInfo]::InvariantCulture).ToLocalTime().DateTime }
+        if ($merged -lt $since) { continue }
+        $number = [int] $pull.number
+        $lines = $null
+        if ($Notes.ContainsKey($number)) { $lines = [string[]] $Notes[$number].ToArray() }
+        foreach ($entry in @(Get-ChangelogEntries ([string] $pull.title) ([string] $pull.body) $lines)) {
+            $entry | Add-Member -NotePropertyName merged -NotePropertyValue $merged
+            $entry | Add-Member -NotePropertyName number -NotePropertyValue $number
+            $entries.Add($entry)
+        }
+    }
+    $dayList = New-Object Collections.Generic.List[object]
+    foreach ($group in ($entries | Sort-Object merged | Group-Object { $_.merged.ToString('yyyy-MM-dd') } | Sort-Object Name -Descending)) {
+        $first = $group.Group[0].merged
+        $shown = @($group.Group | Where-Object { $_.type -ne 'internal' })
+        $sections = New-Object Collections.Generic.List[object]
+        foreach ($area in $changelogAreas.Keys) {
+            $inArea = @($shown | Where-Object { $_.area -eq $area })
+            if (-not $inArea.Count) { continue }
+            $names = @($inArea | ForEach-Object { $_.group } | Select-Object -Unique)
+            if ($area -eq 'abilities') {
+                $names = @($changelogClassOrder | Where-Object { $names -contains $_ }) + @($names | Where-Object { $changelogClassOrder -notcontains $_ })
+            }
+            elseif ($names -contains '') { $names = @('') + @($names | Where-Object { $_ -ne '' }) }
+            $groups = New-Object Collections.Generic.List[object]
+            foreach ($name in $names) {
+                $ofGroup = @($inArea | Where-Object { $_.group -eq $name })
+                if ($area -eq 'abilities') { $ofGroup = @($ofGroup | Sort-Object subject) }
+                $items = @($ofGroup | ForEach-Object {
+                    [pscustomobject] @{ type = $_.type; subject = $_.subject; detail = $_.detail; note = $_.note
+                                        change = $_.change; condition = $_.condition; number = $_.number; text = (Get-ChangelogText $_) } })
+                $groups.Add([pscustomobject] @{ heading = $name; items = $items })
+            }
+            $sections.Add([pscustomobject] @{ type = $area; heading = $changelogAreas[$area]; groups = $groups.ToArray()
+                                              items = @($groups | ForEach-Object { $_.items }) })
+        }
+        $flat = @($sections | ForEach-Object { $_.items })
+        $dayList.Add([pscustomobject] @{ date = $group.Name; label = $first.ToString('dddd d MMMM'); sections = $sections.ToArray()
+                                         items = $flat; behindTheScenes = ($group.Group.Count - $shown.Count) })
+    }
+    [pscustomobject] @{ generated = $Now.ToUniversalTime().ToString('o'); days = $dayList.ToArray()
+                        count = @($entries | Where-Object { $_.type -ne 'internal' }).Count }
+}
