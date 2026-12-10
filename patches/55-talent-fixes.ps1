@@ -7638,3 +7638,203 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c17_mayhem);`n    RegisterSpellScript(spell_wcme_w2c17_tectonic_shockwave);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 2, code batch 22 (10 Dec 2026; the code parts data batch 22 left out): sql/enchants/294-wave2-code-22.sql
+# binds the Ember Touch script.
+# - Rocket Launcher (138310, damage spell 289146) and Snapseed (138333, 289330-289336): the attack power share of their
+#   spell_bonus_data rows (sql/enchants/292-wave2-data-22.sql) reads ranged attack power, as their tooltips say; the core
+#   otherwise reads melee attack power for them.
+# - Ember Touch (138340, 289415-289423): the heal adds half the caster's Spirit, before healing bonuses and crit.
+# - Cold Blood (40421, 14177): its damage helper 530921 (+20%, sql/enchants/293-wave2-data-22-spells.sql) gives 10% against
+#   players, as the tooltip says: a direct hit on a player by a spell in the helper's mask is scaled by 110/120.
+Write-Host "Patch: fix wave 2 code batch 22 (Rocket Launcher and Snapseed ranged attack power, Ember Touch Spirit, Cold Blood against players)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 22 (10 Dec 2026). sql/enchants/294-wave2-code-22.sql binds the Ember Touch script.
+// Rocket Launcher's damage spell and Snapseed's ranks take their attack power share from ranged attack power.
+class wcme_w2c22_spell_data : public GlobalScript
+{
+public:
+    wcme_w2c22_spell_data() : GlobalScript("wcme_w2c22_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == 289146 || (info->Id >= 289330 && info->Id <= 289336))
+            info->UseRangedAttackPowerForDamage = true;
+    }
+};
+
+// Cold Blood: its damage helper 530921 gives 10% (not its 20%) against players.
+class wcme_w2c22_unit_hooks : public UnitScript
+{
+public:
+    wcme_w2c22_unit_hooks() : UnitScript("wcme_w2c22_unit_hooks", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage <= 0 || !target || !attacker || !spellInfo || !target->IsPlayer())
+            return;
+        AuraEffect const* helper = attacker->GetAuraEffect(530921, EFFECT_1);
+        if (!helper || helper->GetAmount() <= 10 || !helper->IsAffectedOnSpell(spellInfo))
+            return;
+        damage = int32(std::min<int64>(INT32_MAX, int64(damage) * 110 / (100 + helper->GetAmount())));
+    }
+};
+
+// Ember Touch: the heal adds half the caster's Spirit.
+class spell_wcme_w2c22_ember_touch : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c22_ember_touch);
+
+    void AddSpirit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        float const spirit = 0.5f * caster->GetStat(STAT_SPIRIT);
+        if (spirit > 0.0f)
+            SetEffectValue(GetEffectValue() + int32(spirit));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_w2c22_ember_touch::AddSpirit, EFFECT_0, SPELL_EFFECT_HEAL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_w2c22_spell_data();`n    new wcme_w2c22_unit_hooks();`n    RegisterSpellScript(spell_wcme_w2c22_ember_touch);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Fix wave 2, code batch 23 (10 Dec 2026; the code parts data batch 23 left out). No SQL file: the Improved Blessing
+# of Might script is already bound (core SQL, -20042) and the other two parts are core edits.
+# - Intensity (40541, 17106-17108): its mana gains (817080, 835358, 835359) give 10/20/30% of base mana, as the text
+#   says, not 10/20/30 mana. CoA's copy (1117106-1117108) gives rage through its own spells and is unchanged.
+# - Divine Fury (40584, 18530, 18531, 18533-18535): the damage taken increase on the caster's Holy Fire (14914,
+#   15261-15267, 25384, 48134, 48135) counts for all the caster's damage of its schools, auto attacks included, not
+#   only priest spells. CoA's Holy Fire copies (1114914 and its ranks) have no such debuff.
+# - Improved Blessing of Might (40641, 20042, 20045): each rank casts the Shared Might helpers its own trigger fields
+#   name (rank 2: 1190073 and 1190074, sql/enchants/296-wave2-data-23-spells.sql), not always rank 1's; a target keeps
+#   only one rank's helper.
+Write-Host "Patch: fix wave 2 code batch 23 (Intensity base mana, Divine Fury for all damage, Improved Blessing of Might rank 2)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$glyph = "        case 68082:                                         // Glyph of Seal of Command`n"
+Edit-Core 'core/src/server/game/Spells/SpellEffects.cpp' $glyph ("        case 817080: case 835358: case 835359:              // Wildcard (patch 55): Intensity`n" + $glyph) 'the base mana percent energize case in Spell::EffectEnergize'
+$powerGate = "SPELLFAMILY_POTION`n            && !m_spellInfo->HasAttribute(SPELL_ATTR7_ONLY_IN_SPELLBOOK_UNTIL_LEARNED))`n"
+Edit-Core 'core/src/server/game/Spells/SpellEffects.cpp' $powerGate ("SPELLFAMILY_POTION`n            && !m_spellInfo->HasAttribute(SPELL_ATTR7_ONLY_IN_SPELLBOOK_UNTIL_LEARNED)`n            && m_spellInfo->Id != 817080 && m_spellInfo->Id != 835358 && m_spellInfo->Id != 835359)`n") 'the power type gate in Spell::EffectEnergize (Intensity gives mana in Bear Form)'
+
+$holyFireIds = @(14914, 15261, 15262, 15263, 15264, 15265, 15266, 15267, 25384, 48134, 48135)
+$holyFireLine1 = ($holyFireIds[0..5] | ForEach-Object { "case $($_):" }) -join ' '
+$holyFireLine2 = ($holyFireIds[6..10] | ForEach-Object { "case $($_):" }) -join ' '
+
+$familyAnchor = "    // Check family name and EffectClassMask`n    if (!spell->IsAffected(m_spellInfo->SpellFamilyName, m_spellInfo->Effects[m_effIndex].SpellClassMask))`n"
+Edit-Core 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' $familyAnchor (@"
+    // Wildcard (patch 55): Holy Fire's debuff (Divine Fury) raises all the caster's damage of its schools.
+    if (GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER)
+        switch (m_spellInfo->Id)
+        {
+            $holyFireLine1
+            $holyFireLine2
+                return true;
+            default:
+                break;
+        }
+
+"@ + $familyAnchor) 'the family mask test in AuraEffect::IsAffectedOnSpell'
+
+$unit = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$melee = "            return WildcardIsStampedeMark(aurEff) && WildcardStampedeMarkCounts(aurEff, attacker) &&`n                (aurEff->GetMiscValue() & damageSchoolMask);`n"
+Edit-Core $unit $melee (@"
+            if (!(aurEff->GetMiscValue() & damageSchoolMask))
+                return false;
+            if (WildcardIsStampedeMark(aurEff))
+                return WildcardStampedeMarkCounts(aurEff, attacker);
+            // Wildcard (patch 55): Holy Fire's debuff (Divine Fury) counts for the caster's auto attacks too.
+            switch (aurEff->GetId())
+            {
+                $holyFireLine1
+                $holyFireLine2
+                    return attacker && attacker->GetGUID() == aurEff->GetCasterGUID();
+                default:
+                    return false;
+            }
+
+"@) 'the auto attack damage-from-caster check (patch 28) in Unit::MeleeDamageBonusTaken'
+
+$paladin = 'core/src/server/coa/AscensionHeroPaladin.cpp'
+$handlers = @'
+    void HandleAlly(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* paladin = GetTarget();
+        Unit* ally = eventInfo.GetProcTarget();
+        if (Unit* previous = ObjectAccessor::GetUnit(*paladin, _ally))
+            if (previous != ally)
+                previous->RemoveAurasDueToSpell(SharedMightAlly, paladin->GetGUID());
+        _ally = ally->GetGUID();
+        paladin->CastSpell(ally, SharedMightAlly, true, nullptr, aurEff);
+    }
+
+    void HandleSelf(AuraEffect const* aurEff, ProcEventInfo&)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(GetTarget(), SharedMightSelf, true, nullptr, aurEff);
+    }
+
+'@
+Edit-Core $paladin $handlers @'
+    // Wildcard (patch 55): each rank casts the helper its own trigger field names (rank 2: 1190073 ally,
+    // 1190074 self); a target keeps only one rank's helper.
+    static constexpr uint32 SharedMightAllyRankTwo = 1190073;
+    static constexpr uint32 SharedMightSelfRankTwo = 1190074;
+
+    void GiveSharedMight(Unit* target, AuraEffect const* aurEff, uint32 rankOne, uint32 rankTwo)
+    {
+        Unit* paladin = GetTarget();
+        uint32 shared = aurEff->GetSpellInfo()->Effects[aurEff->GetEffIndex()].TriggerSpell;
+        if (!shared)
+            shared = rankOne;
+        for (uint32 spell : { rankOne, rankTwo })
+            if (spell != shared)
+                target->RemoveAurasDueToSpell(spell, paladin->GetGUID());
+        paladin->CastSpell(target, shared, true, nullptr, aurEff);
+    }
+
+    void HandleAlly(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* paladin = GetTarget();
+        Unit* ally = eventInfo.GetProcTarget();
+        if (Unit* previous = ObjectAccessor::GetUnit(*paladin, _ally))
+            if (previous != ally)
+            {
+                previous->RemoveAurasDueToSpell(SharedMightAlly, paladin->GetGUID());
+                previous->RemoveAurasDueToSpell(SharedMightAllyRankTwo, paladin->GetGUID());
+            }
+        _ally = ally->GetGUID();
+        GiveSharedMight(ally, aurEff, SharedMightAlly, SharedMightAllyRankTwo);
+    }
+
+    void HandleSelf(AuraEffect const* aurEff, ProcEventInfo&)
+    {
+        PreventDefaultAction();
+        GiveSharedMight(GetTarget(), aurEff, SharedMightSelf, SharedMightSelfRankTwo);
+    }
+
+'@ 'the Shared Might handlers in aura_hero_paladin_improved_blessing_of_might'
+}

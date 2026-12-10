@@ -121,6 +121,35 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
 (20164, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x2, 0x0, 0x0, 0, 5, 0, 0, 0);
 -- Spell power and attack power coefficients we add (file 178), listed in wcme_owned as spell_bonus_data.
 DELETE `b` FROM `spell_bonus_data` `b` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_bonus_data' AND `o`.`id` = `b`.`entry`;
+-- Core bonus rows that file 292 replaces (Revenge, Immolation Trap, Explosive Trap), put back as the core ships them, so removing
+-- file 292 restores them.
+INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(6572,0,0,0.31,0,'Warrior - Revenge'),
+(6574,0,0,0.31,0,'Warrior - Revenge'),
+(7379,0,0,0.31,0,'Warrior - Revenge'),
+(11600,0,0,0.31,0,'Warrior - Revenge'),
+(11601,0,0,0.31,0,'Warrior - Revenge'),
+(13797,0,0,0,0.02,'Hunter - Immolation Trap($RAP*0.1 / number of ticks)'),
+(13812,0,0,0.1,0.1,'Hunter - Explosive Trap Effect'),
+(14298,0,0,0,0.02,'Hunter - Immolation Trap($RAP*0.1 / number of ticks)'),
+(14299,0,0,0,0.02,'Hunter - Immolation Trap($RAP*0.1 / number of ticks)'),
+(14300,0,0,0,0.02,'Hunter - Immolation Trap($RAP*0.1 / number of ticks)'),
+(14301,0,0,0,0.02,'Hunter - Immolation Trap($RAP*0.1 / number of ticks)'),
+(14314,0,0,0.1,0.1,'Hunter - Explosive Trap Effect'),
+(14315,0,0,0.1,0.1,'Hunter - Explosive Trap Effect'),
+(25269,0,0,0.31,0,'Warrior - Revenge'),
+(25288,0,0,0.31,0,'Warrior - Revenge'),
+(27024,0,0,0,0.02,'Hunter - Immolation Trap($RAP*0.1 / number of ticks)'),
+(27026,0,0,0.1,0.1,'Hunter - Explosive Trap Effect'),
+(30357,0,0,0.31,0,'Warrior - Revenge'),
+(49053,0,0,0,0.02,'Hunter - Immolation Trap($RAP*0.1 / number of ticks)'),
+(49054,0,0,0,0.02,'Hunter - Immolation Trap($RAP*0.1 / number of ticks)'),
+(49064,0,0,0.1,0.1,'Hunter - Explosive Trap Effect'),
+(49065,0,0,0.1,0.1,'Hunter - Explosive Trap Effect'),
+(57823,0,0,0.31,0,'Warrior - Revenge');
+-- Spell groups we add (file 292: Anticipation, Dual Wield, Blade Flurry and Sweeping Strikes), ids 2190001-2190003.
+DELETE FROM `spell_group` WHERE `id` IN (2190001, 2190002, 2190003);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190001, 2190002, 2190003);
 -- Pet auras we add (file 195), listed in wcme_owned as spell_pet_auras.
 DELETE `p` FROM `spell_pet_auras` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_pet_auras' AND `o`.`id` = `p`.`spell`;
 -- Mystic Enchant cards we add or switch on (file 184, written by client-patch/custom_cards.py), read by the patched
