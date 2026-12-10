@@ -226,4 +226,9 @@ UPDATE `item_template` SET `Quality` = 6 WHERE `entry` IN (97913, 97914, 97915, 
     97937, 97938, 97939, 97940, 97941, 97942, 97943, 97944, 97945, 97946, 97947, 97948, 97949, 97950, 97951, 97952,
     752026, 752027, 752028, 752029, 752039, 752040, 752041, 752042, 752043, 752044, 752045, 752046, 1101244, 1111244,
     1121244, 1131244, 1141244, 1151244, 1161244, 1171244);
+-- Stack sizes that file 309 raises (bigger stacks), back to the sizes kept on its first run.
+CREATE TABLE IF NOT EXISTS `wcme_backup_item_stack` (`entry` INT UNSIGNED NOT NULL, `stackable` INT NOT NULL,
+    PRIMARY KEY (`entry`));
+UPDATE `item_template` `t` JOIN `wcme_backup_item_stack` `b` ON `b`.`entry` = `t`.`entry`
+SET `t`.`stackable` = `b`.`stackable`;
 DELETE FROM `wcme_owned`;
