@@ -61,6 +61,11 @@ FLAMEKEEPER_TEXT = 'Critical strikes with your melee abilities refresh your Fire
 FIREBRAND_TEXT = 'Critical strikes with your melee abilities refresh your Immolate and Shadowflame effects on the target.'
 FIREBRAND_COPY_TEXT = 'Critical strikes with your melee abilities refresh your Immolate effect on the target.'
 
+# Counterattack 19306, 19308, 20909, 20910, 27067, 48998, 48999. The tooltip gave 0.6 of (attack power plus spell power), about twice
+# Revenge; James, 10 Dec 2026: use 0.3 of each (file 295 spell_bonus_data), so the tooltip gives 0.3.
+COUNTERATTACK_TEXT = ('A strike you can use after you parry an attack. It deals ${($AP+$SP)*0.3+$m1} damage and roots the '
+                      'target for $d.\n\n@ext:Counterattack cannot be blocked, dodged or parried.:ext@')
+
 # Seal of Light 20165. Its tooltip gave a heal of about 5% of healing power, at most once every 2 sec; the server heals
 # for the heal spell's base points plus 15% of attack power and 15% of healing power (core spell_bonus_data 20167),
 # about 10 times a minute with no lockout, as in Wrath. James, 9 Dec 2026: keep the Wrath version and fix the tooltip.
@@ -89,6 +94,7 @@ FLARE_STRIKE_COPY_TEXT = (FLARE_STRIKE_BASE + '\n\n@ext:Volley modifiers also ap
 
 TEXTS = {
     273023: {170: CREATION_TEXT},
+    **{spell: {170: COUNTERATTACK_TEXT} for spell in (19306, 19308, 20909, 20910, 27067, 48998, 48999)},
     273025: {170: MENDING_TEXT},
     273026: {170: DIVINES_TEXT, 187: DIVINES_BUFF},
     276259: {170: PRESERVATION_TEXT, 187: PRESERVATION_BUFF},
