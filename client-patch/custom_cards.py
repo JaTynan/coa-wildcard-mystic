@@ -46,6 +46,11 @@ CARDS = [
 ]
 WEIGHT = 100.0
 EXISTING_ITEMS = {403833}  # scrolls the client and the server already have; no copy is made
+# Stock cards whose scroll item the client's Item.dbc types as something else, so the enchant window's scroll list and
+# right-click skip it: item -> card spell. Each becomes a consumable item-enhancement scroll (class 0, subclass 6,
+# material 8) like every other scroll; sql/enchants/307-soul-of-ascension-scroll.sql does the same on the server.
+# 9200838 (Icy Onslaught) is typed as an orange reagent, "Soul of Ascension" (James, 10 Dec 2026).
+SCROLL_TYPE_FIXES = {9200838: 299100}
 
 
 def new_scrolls():
@@ -138,6 +143,9 @@ def client_dbcs(mystic_enchant, item):
             copy[0] = scroll
             items.append(copy)
             by_item[scroll] = copy
+    for scroll in SCROLL_TYPE_FIXES:
+        row = by_item[scroll]
+        row[1], row[2], row[4] = 0, 6, 8
     items.sort(key=lambda r: r[0])
     return mystic, _pack(items, item_fields, item_strings)
 
