@@ -7537,3 +7537,104 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c16_megafrost);`n    RegisterSpellScript(spell_wcme_w2c16_screams_of_the_past);`n    RegisterSpellScript(spell_wcme_w2c16_unstable_evocation);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 2, code batch 17 (9 Dec 2026; the code parts data batch 17 left out): sql/enchants/283-wave2-code-17.sql
+# binds the scripts and holds Mayhem's coefficient rows.
+# - Mayhem (37563, 285018 and 285020-285024; twin 982941-982946; Reborn 1588745-1588750, all with the same text): each
+#   combo point spent adds 0.1495 of spell power and 0.097175 of attack power; file 283's rows switch off the Spell.dbc
+#   coefficient.
+# - Vampiric Bite (37659, 285759 and 285761-285765; Reborn 1590429-1590433): its periodic damage can critically strike,
+#   as each rank's text says, with no condition.
+# - Tectonic Shockwave (37603, damage spell 285340; twins 983636 and 1589596): each enemy hit grants the caster one stack
+#   of its Tectonic Echo (285344, 983637, 1589597).
+Write-Host "Patch: fix wave 2 code batch 17 (Mayhem combo scaling, Vampiric Bite periodic crit, Tectonic Shockwave echo per enemy hit)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$critAnchor = "            switch (GetSpellInfo()->SpellFamilyName)`n            {`n                // Wildcard (patch 55): Rend can crit"
+Edit-Core 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' $critAnchor ((@'
+            // Wildcard (patch 55): Vampiric Bite's periodic damage can crit (its ranks and the Reborn copies).
+            switch (GetId())
+            {
+                case 285759: case 285761: case 285762: case 285763: case 285764: case 285765:
+                case 1590429: case 1590430: case 1590431: case 1590432: case 1590433:
+                    critChance = modOwner->SpellDoneCritChance(nullptr, GetSpellInfo(), GetSpellInfo()->GetSchoolMask(), BASE_ATTACK, true);
+                    break;
+                default:
+                    break;
+            }
+
+'@) + $critAnchor) 'the family switch (after the Rend case was added) in AuraEffect::CalcPeriodicCritChance'
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 17 (9 Dec 2026). sql/enchants/283-wave2-code-17.sql binds these scripts.
+// Mayhem: each combo point spent adds 0.1495 of spell power and 0.097175 of attack power.
+class spell_wcme_w2c17_mayhem : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c17_mayhem);
+
+    void AddComboScaling(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        uint8 const points = caster->GetComboPoints();
+        if (!points)
+            return;
+        float const perPoint = 0.1495f * float(caster->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask())) +
+            0.097175f * caster->GetTotalAttackPowerValue(BASE_ATTACK);
+        if (perPoint > 0.0f)
+            SetEffectValue(GetEffectValue() + int32(perPoint * points));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_w2c17_mayhem::AddComboScaling, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// Tectonic Shockwave: each enemy hit grants the caster one stack of Tectonic Echo.
+class spell_wcme_w2c17_tectonic_shockwave : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c17_tectonic_shockwave);
+
+    void GrantEcho(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !GetHitUnit())
+            return;
+        uint32 echo = 0;
+        switch (GetSpellInfo()->Id)
+        {
+            case 285340: echo = 285344; break;
+            case 983636: echo = 983637; break;
+            case 1589596: echo = 1589597; break;
+            default: return;
+        }
+        caster->CastSpell(caster, echo, true);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_w2c17_tectonic_shockwave::GrantEcho, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c17_mayhem);`n    RegisterSpellScript(spell_wcme_w2c17_tectonic_shockwave);`n")
+Set-Content $file $text -NoNewline
+}
