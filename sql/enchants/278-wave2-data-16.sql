@@ -12,7 +12,8 @@
 --  7. Venom Belch (37291): 8 ranks take 0.06 SP and AP per tick.
 --  8. Twilight Shock (37306): 10 ranks take the spellbook tooltip's 0.32 SP, 0.21 AP, and 0.017 SP, 0.01 AP per tick.
 --     Not covered: the skill-line copies 285989-285996 (their text gives no coefficients).
---  9. Flare Strike (37311): the five arrow rain spells take 1.4 SP and ranged AP.
+--  9. Flare Strike (37311): the five arrow rain spells take 0.7 SP and 0.7 ranged AP (James, 10 Dec: the balance review's
+--     Volley level, half the tooltip's 1.4; client-patch/spell_texts.py corrects the tooltip).
 -- 10. Impeccable Timing (37329): file 279 makes the talent grant its 3 s buff every 10 s; a proc row, the core's rule engine and a rule list
 --     the named casts that give Missile Barrage while the buff is up.
 -- 11. Ethereal Tricks (37427): file 279 adds a second effect so the client's own spell-affect row reaches Thief of Fate.
@@ -201,11 +202,11 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (283126, 0.32, 0.017, 0.21, 0.01, 'WCME: Twilight Shock (spellbook tooltip: 0.32 SP, 0.21 AP hit; 0.017 SP, 0.01 AP per tick)'),
 (283127, 0.32, 0.017, 0.21, 0.01, 'WCME: Twilight Shock (spellbook tooltip: 0.32 SP, 0.21 AP hit; 0.017 SP, 0.01 AP per tick)'),
 (283128, 0.32, 0.017, 0.21, 0.01, 'WCME: Twilight Shock (spellbook tooltip: 0.32 SP, 0.21 AP hit; 0.017 SP, 0.01 AP per tick)'),
-(417802, 1.4, 0, 1.4, 0, 'WCME: Flare Strike arrow rain (tooltip: 1.4 of spell power and ranged attack power)'),
-(417816, 1.4, 0, 1.4, 0, 'WCME: Flare Strike arrow rain (tooltip: 1.4 of spell power and ranged attack power)'),
-(417817, 1.4, 0, 1.4, 0, 'WCME: Flare Strike arrow rain (tooltip: 1.4 of spell power and ranged attack power)'),
-(417818, 1.4, 0, 1.4, 0, 'WCME: Flare Strike arrow rain (tooltip: 1.4 of spell power and ranged attack power)'),
-(417819, 1.4, 0, 1.4, 0, 'WCME: Flare Strike arrow rain (tooltip: 1.4 of spell power and ranged attack power)'),
+(417802, 0.7, 0, 0.7, 0, 'WCME: Flare Strike arrow rain (0.7 SP and RAP, James 10 Dec; tooltip corrected)'),
+(417816, 0.7, 0, 0.7, 0, 'WCME: Flare Strike arrow rain (0.7 SP and RAP, James 10 Dec; tooltip corrected)'),
+(417817, 0.7, 0, 0.7, 0, 'WCME: Flare Strike arrow rain (0.7 SP and RAP, James 10 Dec; tooltip corrected)'),
+(417818, 0.7, 0, 0.7, 0, 'WCME: Flare Strike arrow rain (0.7 SP and RAP, James 10 Dec; tooltip corrected)'),
+(417819, 0.7, 0, 0.7, 0, 'WCME: Flare Strike arrow rain (0.7 SP and RAP, James 10 Dec; tooltip corrected)'),
 (284191, 0.3, 0, 0.3, 0, 'WCME: Elemental Anomaly hit (tooltip: 0.3 SP, 0.3 AP)'),
 (284297, 0.06435, 0, 0.13, 0, 'WCME: Circle of Reconciliation heal (tooltip: 0.06435 healing power, 0.13 AP)'),
 (284295, 0, 0, 0, 0, 'WCME: Unstable Evocation blast (tooltip: 0 SP, 0 AP)'),
