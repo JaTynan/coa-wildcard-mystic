@@ -5,12 +5,15 @@
 -- passive aura, it is a copy of the core's invisible stalker (18814, flags: trigger) with the aura as its first spell. The core's
 -- TriggerAI casts that spell on the creature when it is summoned, with the summoner as the original caster, and a trigger with a
 -- spell takes its summoner's faction and level (TemporarySummon.cpp:219). The aura's periodic casts come from the creature, because
--- the triggered spells have no explicit unit target (SpellInfo::NeedsToBeTriggeredByCaster).
+-- the triggered spells have no explicit unit target (SpellInfo::NeedsToBeTriggeredByCaster). Trigger creatures always use the
+-- invisible model (ObjectMgr::ChooseDisplayId), so these summons are not seen. Whether party auras and heals from them reach the
+-- summoner's party depends on the summon property giving them an owner (not checked offline): unverified.
 --  1. Creeping Frost (285207; enchant copies 983300 and 1589234): creature 840038 now exists and holds 983303 (three slows that grow
 --     in radius). The talent never fired: a proc row makes Deep Freeze (stock 44572 and ranks, CoA 1144572, one class flag) cast the
 --     summon. All three spells share the creature.
 --  2. Caltrops (280745): creature 280746 holds 280747 (the periodic damage and slow). Enchant copy 850138 is another spell.
 --  3. My Greatest Invention! (281290): creature 281294 holds 281291 (the periodic heal). The Tinker twin (560744) has its own creature.
+--     File 303 makes the heal aura last as long as the 9 second summon (it ended after 6).
 --  4. Bear Attack (281383): code (the bears must fight).
 --  5. Maggot Trap (285854): code (trap object and fighting maggots).
 --  6. Incessant Screams (290190): creature 840115 holds a new helper (1190084, file 303): after 4 seconds it casts Psychic Scream
@@ -18,7 +21,8 @@
 --  7. Air Ascendance (954831, Reborn copy 2304831): the transform points at the existing Greater Air Elemental (300183), whose model
 --     is a fitting elemental form (file 303). A new hidden helper (1190085, held while the form lasts) resets Stormstrike when a Shaman
 --     Shock, Lightning Bolt or Chain Lightning is cast. NOT done: the extra Elemental damage on Stormstrike (the text gives no number).
---  8. Unstable Chronoglass (280145): creature 280146 holds 280147 (the spell redirect, 3 charges).
+--  8. Unstable Chronoglass (280145): NOT done. Its redirect aura targets the caster's owner, so a held aura can never send a spell to
+--     the glass: needs code (a spell magnet hook, as the Witch Doctor's totems have).
 --  9. Sun Gate (280155): code.
 -- 10. Falcon's Call (280160): code (a falcon per enemy). The slow already works.
 -- 11. Primal Totem (280315): creature 280316 holds 280317 (the stat aura for party and raid).
@@ -27,8 +31,8 @@
 -- 14. Phoenix Egg (280580): creature 280581 holds 280583 (the periodic heal).
 -- 15. Deathball (289170): code (the Tinker device script is class-bound).
 -- 16. Build: Spider Bomb Factory (289200): already done by file 154 (creatures 289203 and 289204 and the proc row).
--- 17. Conjure Refreshment (42951, 42952): file 303 points ranks 1 and 2 at the existing Conjured Mana Biscuit (34062), the item the
---     rank 1 table already conjures. Items 8096 and 8097 stay missing (only vendor rows name them).
+-- 17. Conjure Refreshment (42951, 42952): NOT done. Items 8096 and 8097 are missing and no existing conjured food and drink fits
+--     levels 40 and 60 (Conjured Mana Biscuit needs level 65); needs new item rows.
 -- 18. Ritual of Refreshment (43602, CoA 1143987): game objects 186163 (portal, completes with the rank 2 table spell 43600) and 186161
 --     (table) are copies of the rank 1 pair 186162 and 186160.
 -- 19. Totem of Wrath (30709): creature 18111 is a copy of 17539 holding the rank 2 aura (57684) and 30708. CoA ranks 1157720-2 name other
@@ -42,7 +46,7 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_proc', 1589234),
 ('spell_proc', 1190085);
 CREATE TEMPORARY TABLE `wcme_new_creature` (`id` INT NOT NULL PRIMARY KEY);
-INSERT INTO `wcme_new_creature` VALUES (840038), (280746), (281294), (280316), (280146), (280581), (840115), (18111);
+INSERT INTO `wcme_new_creature` VALUES (840038), (280746), (281294), (280316), (280581), (840115), (18111);
 DELETE FROM `wcme_new_creature` WHERE `id` IN (SELECT `entry` FROM `creature_template`);
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) SELECT 'creature_template', `id` FROM `wcme_new_creature`;
 DROP TEMPORARY TABLE `wcme_new_creature`;
@@ -62,8 +66,6 @@ UPDATE `wcme_tmp_creature_template` SET `entry` = 281294, `name` = 'My Greatest 
 INSERT IGNORE INTO `creature_template` SELECT * FROM `wcme_tmp_creature_template` WHERE `entry` IN (SELECT `id` FROM `wcme_owned` WHERE `tbl` = 'creature_template');
 UPDATE `wcme_tmp_creature_template` SET `entry` = 280316, `name` = 'Primal Totem';
 INSERT IGNORE INTO `creature_template` SELECT * FROM `wcme_tmp_creature_template` WHERE `entry` IN (SELECT `id` FROM `wcme_owned` WHERE `tbl` = 'creature_template');
-UPDATE `wcme_tmp_creature_template` SET `entry` = 280146, `name` = 'Unstable Chronoglass';
-INSERT IGNORE INTO `creature_template` SELECT * FROM `wcme_tmp_creature_template` WHERE `entry` IN (SELECT `id` FROM `wcme_owned` WHERE `tbl` = 'creature_template');
 UPDATE `wcme_tmp_creature_template` SET `entry` = 280581, `name` = 'Phoenix Egg';
 INSERT IGNORE INTO `creature_template` SELECT * FROM `wcme_tmp_creature_template` WHERE `entry` IN (SELECT `id` FROM `wcme_owned` WHERE `tbl` = 'creature_template');
 UPDATE `wcme_tmp_creature_template` SET `entry` = 840115, `name` = 'Incessant Screams';
@@ -80,8 +82,6 @@ UPDATE `wcme_tmp_creature_template_model` SET `CreatureID` = 281294;
 INSERT IGNORE INTO `creature_template_model` SELECT * FROM `wcme_tmp_creature_template_model` WHERE `CreatureID` IN (SELECT `id` FROM `wcme_owned` WHERE `tbl` = 'creature_template');
 UPDATE `wcme_tmp_creature_template_model` SET `CreatureID` = 280316;
 INSERT IGNORE INTO `creature_template_model` SELECT * FROM `wcme_tmp_creature_template_model` WHERE `CreatureID` IN (SELECT `id` FROM `wcme_owned` WHERE `tbl` = 'creature_template');
-UPDATE `wcme_tmp_creature_template_model` SET `CreatureID` = 280146;
-INSERT IGNORE INTO `creature_template_model` SELECT * FROM `wcme_tmp_creature_template_model` WHERE `CreatureID` IN (SELECT `id` FROM `wcme_owned` WHERE `tbl` = 'creature_template');
 UPDATE `wcme_tmp_creature_template_model` SET `CreatureID` = 280581;
 INSERT IGNORE INTO `creature_template_model` SELECT * FROM `wcme_tmp_creature_template_model` WHERE `CreatureID` IN (SELECT `id` FROM `wcme_owned` WHERE `tbl` = 'creature_template');
 UPDATE `wcme_tmp_creature_template_model` SET `CreatureID` = 840115;
@@ -95,7 +95,6 @@ INSERT INTO `wcme_tmp_creature_template_spell` (`CreatureID`, `Index`, `Spell`, 
 (280746, 0, 280747, 12340),
 (281294, 0, 281291, 12340),
 (280316, 0, 280317, 12340),
-(280146, 0, 280147, 12340),
 (280581, 0, 280583, 12340),
 (840115, 0, 1190084, 12340);
 INSERT IGNORE INTO `creature_template_spell` SELECT * FROM `wcme_tmp_creature_template_spell` WHERE `CreatureID` IN (SELECT `id` FROM `wcme_owned` WHERE `tbl` = 'creature_template');
