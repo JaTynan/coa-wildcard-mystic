@@ -10,7 +10,8 @@
 -- to run again.
 -- James moved the Stormwind altar in game on 10 Dec (the spawned altar overlapped everything); its position here is the
 -- one he saved. An in-game move saves the row again without its Comment, so the deletes here and in 000-reset go by
--- guid alone (Comment stays WCME: as a label). A later in-game move lasts only until the next start unless this file is updated.
+-- guid alone (Comment stays WCME: as a label). A later in-game move lasts only until the next start unless this file
+-- is updated.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('gameobject', 9750001), ('gameobject', 9750002);
 DELETE FROM `gameobject` WHERE `guid` IN (9750001, 9750002);
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `position_x`, `position_y`,
