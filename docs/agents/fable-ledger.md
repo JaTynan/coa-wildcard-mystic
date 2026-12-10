@@ -7,3 +7,4 @@ cheaper agent or the author had before the call.
 |---|---|---|---|---|
 | 2026-12-09 | patch-reviewer (Fable, hard stop 10) | #490 | Bot build pool: cheap rebuilds and Rebuilds.log | Yes: merge after fixes (roll scoring, starter fit, pool fill rule, role kept in combat); all applied |
 | 2026-12-10 | patch-reviewer (Fable, hard stop 10) | #520 | Pooled bot gear: rebuilds copy a gear set instead of searching | Yes: merge after fixes (realm self-found guard; kept pieces filtered out of the pool; fallback searches counted in the log); all applied |
+| 2026-12-11 | patch-reviewer (Fable, hard stop 10) | #525 | Party bots react faster (no stagger, 50 ms steps, MoveFollow) and Dungeon Clear trash-rest bars | Yes: merge after fixes (follow cleared in combat, sitting and casting; no water/flying follow; no duplicate follow; raid by map check); all applied |
