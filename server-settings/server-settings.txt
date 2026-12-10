@@ -758,6 +758,9 @@ modules\playerbots.conf | AiPlayerbot.WildcardGroupFivePct = 5
 # Bots online cost the tick; awake share barely does. SmartScale stays on: past 50 ms ticks it puts far bots back to
 # sleep, all of them past 200 ms. Was 50 (#519), 5 before; undo: 50.
 modules\playerbots.conf | AiPlayerbot.BotActiveAlone = 70
+# SmartScale named here (11 Dec): without a line, a local edit to 0 (10-11 Dec night test) survived patch night.
+# On: past 50 ms ticks it puts far bots back to sleep. Undo: remove these lines.
+modules\playerbots.conf | AiPlayerbot.botActiveAloneSmartScale = 1
 # Wake bots near players, not whole zones (8 Nov): with two players questing in different zones, each zone woke all its
 # bots and the world update slowed (95% under 62-72 ms, spikes to 485). Only bots within 300 yards of a real player
 # (view distance is 100) stay fully awake; the far side of a zone sleeps until someone gets close, so each extra
