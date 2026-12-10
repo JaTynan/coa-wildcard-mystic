@@ -7638,3 +7638,79 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c17_mayhem);`n    RegisterSpellScript(spell_wcme_w2c17_tectonic_shockwave);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 2, code batch 22 (10 Dec 2026; the code parts data batch 22 left out): sql/enchants/294-wave2-code-22.sql
+# binds the Ember Touch script.
+# - Rocket Launcher (138310, damage spell 289146) and Snapseed (138333, 289330-289336): the attack power share of their
+#   spell_bonus_data rows (sql/enchants/292-wave2-data-22.sql) reads ranged attack power, as their tooltips say; the core
+#   otherwise reads melee attack power for them.
+# - Ember Touch (138340, 289415-289423): the heal adds half the caster's Spirit, before healing bonuses and crit.
+# - Cold Blood (40421, 14177): its damage helper 530921 (+20%, sql/enchants/293-wave2-data-22-spells.sql) gives 10% against
+#   players, as the tooltip says: a direct hit on a player by a spell in the helper's mask is scaled by 110/120.
+Write-Host "Patch: fix wave 2 code batch 22 (Rocket Launcher and Snapseed ranged attack power, Ember Touch Spirit, Cold Blood against players)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 22 (10 Dec 2026). sql/enchants/294-wave2-code-22.sql binds the Ember Touch script.
+// Rocket Launcher's damage spell and Snapseed's ranks take their attack power share from ranged attack power.
+class wcme_w2c22_spell_data : public GlobalScript
+{
+public:
+    wcme_w2c22_spell_data() : GlobalScript("wcme_w2c22_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == 289146 || (info->Id >= 289330 && info->Id <= 289336))
+            info->UseRangedAttackPowerForDamage = true;
+    }
+};
+
+// Cold Blood: its damage helper 530921 gives 10% (not its 20%) against players.
+class wcme_w2c22_unit_hooks : public UnitScript
+{
+public:
+    wcme_w2c22_unit_hooks() : UnitScript("wcme_w2c22_unit_hooks", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage <= 0 || !target || !attacker || !spellInfo || !target->IsPlayer())
+            return;
+        AuraEffect const* helper = attacker->GetAuraEffect(530921, EFFECT_1);
+        if (!helper || helper->GetAmount() <= 10 || !helper->IsAffectedOnSpell(spellInfo))
+            return;
+        damage = int32(std::min<int64>(INT32_MAX, int64(damage) * 110 / (100 + helper->GetAmount())));
+    }
+};
+
+// Ember Touch: the heal adds half the caster's Spirit.
+class spell_wcme_w2c22_ember_touch : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c22_ember_touch);
+
+    void AddSpirit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        float const spirit = 0.5f * caster->GetStat(STAT_SPIRIT);
+        if (spirit > 0.0f)
+            SetEffectValue(GetEffectValue() + int32(spirit));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_w2c22_ember_touch::AddSpirit, EFFECT_0, SPELL_EFFECT_HEAL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_w2c22_spell_data();`n    new wcme_w2c22_unit_hooks();`n    RegisterSpellScript(spell_wcme_w2c22_ember_touch);`n")
+Set-Content $file $text -NoNewline
+}
