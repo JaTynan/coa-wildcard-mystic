@@ -100,7 +100,7 @@ REPOS = {
 GIT_CHECKOUT_CONFIG = ["-c", "core.autocrlf=false", "-c", "core.eol=crlf", "-c", "core.symlinks=false",
                        "-c", "core.hooksPath=/dev/null", "-c", "advice.detachedHead=false"]
 
-SCRIPT_NAME = re.compile(r"^(\d\d)-[a-z0-9]+(?:-[a-z0-9]+)*\.ps1$")
+SCRIPT_NAME = re.compile(r"^(\d\d|[A-Z]\d)-[a-z0-9]+(?:-[a-z0-9]+)*\.ps1$")
 
 DRIVER = r'''
 # Written by preflight.py. The loop is the workflow step "Apply our patch scripts", with a report per script.
@@ -412,8 +412,9 @@ def main():
     if args.only:
         raise Setup("--only is not offered: a script cannot be run without the ones before it (later scripts "
                     "anchor on text earlier ones insert). Use --stop-after NN.")
-    if args.stop_after and not re.fullmatch(r"\d\d", args.stop_after):
-        raise Setup("--stop-after takes the two digits a script name starts with, for example --stop-after 55")
+    if args.stop_after and not re.fullmatch(r"\d\d|[A-Z]\d", args.stop_after):
+        raise Setup("--stop-after takes the two characters a script name starts with, for example --stop-after 55 "
+                    "or --stop-after A0")
 
     repo = Path(args.repo).resolve() if args.repo else Path(__file__).resolve().parents[4]
     if not (repo / WORKFLOW).is_file() or not (repo / "scripts/resolve_release.py").is_file():
@@ -451,7 +452,8 @@ def main():
     for script in script_files:
         named = SCRIPT_NAME.match(script.name)
         if not named:
-            problems.append(f"{script.name}: not named NN-lower-case-words.ps1; its place in the order is not certain")
+            problems.append(f"{script.name}: not named NN-lower-case-words.ps1 (or A0-... after 99); its place in the order "
+                            "is not certain")
         elif named.group(1) in seen:
             problems.append(f"{script.name} and {seen[named.group(1)]} share the number {named.group(1)}; "
                             "their order then depends on the rest of the name")

@@ -140,3 +140,18 @@ def values(row):
 # (James, 2 Dec 2026; the server side is sql/enchants/203-booming-thunder.sql). CumulativeAura is field 49.
 CUMULATIVE_AURA = 49
 VALUES[272586] = {CUMULATIVE_AURA: 5}
+
+# Not a race kit: the single-target class buffs that patches/A0-raid-wide-buffs.ps1 makes raid-wide last 60 min
+# (duration 42) instead of 30, so their tooltips say so (James, 10 Dec 2026, WoW Forever style quality of life).
+BUFF_DURATIONS = [
+    1126, 5232, 6756, 5234, 8907, 9884, 9885, 26990, 48469,  # Mark of the Wild
+    1243, 1244, 1245, 2791, 10937, 10938, 25389, 48161,  # Power Word: Fortitude
+    1459, 1460, 1461, 10156, 10157, 27126, 42995,  # Arcane Intellect
+    14752, 14818, 14819, 27841, 25312, 48073,  # Divine Spirit
+    976, 10957, 10958, 25433, 48169,  # Shadow Protection
+    19740, 19834, 19835, 19836, 19837, 19838, 25291, 27140, 48931, 48932,  # Blessing of Might
+    19742, 19850, 19852, 19853, 19854, 25290, 27142, 48935, 48936,  # Blessing of Wisdom
+    20217, 20911,  # Blessing of Kings, Blessing of Sanctuary
+]
+assert not set(BUFF_DURATIONS) & set(VALUES), 'a buff already has values in VALUES'
+VALUES.update({spell: {DURATION: 42} for spell in BUFF_DURATIONS})
