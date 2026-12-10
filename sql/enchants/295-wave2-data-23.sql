@@ -26,8 +26,8 @@
 -- 14. Unholy Power (40598, enchant 918769): each rank also raises Wild Imp Firebolt damage by the same percent as its own effect.
 --     Not covered: copies 1209458-1209462 and 1218769-1218773 (cannot be obtained).
 -- 15. Survival Tactics (40608, CoA 1119286, 1119287): the resist cut now reaches the Immolation Trap effect spell (file 296).
--- 16. Counterattack (40611, 7 ranks): 0.6 attack power and 0.6 spell power, as the tooltip's formula gives (about 2.5x the core: question
---     for James). Replaces the core's rows (listed in enchants/core-proc-row-replacements.csv).
+-- 16. Counterattack (40611, 7 ranks): 0.3 attack power and 0.3 spell power (James, 10 Dec: Revenge level, half the tooltip's 0.6;
+--     client-patch/spell_texts.py corrects the tooltip). Replaces the core's rows (listed in enchants/core-proc-row-replacements.csv).
 -- 17. Mortal Shots (40623): the five ranks are now a crit damage modifier on the ranged shots (the Mystic Enchant copy's mask), not an
 --     all-school crit damage aura that also raised melee and spells. Auto Shot is not in that mask. The core adds hunter flag 0x4000 to
 --     that mask (SpellInfoCorrections), so Serpent Sting, Cobra Fang and the Medicinal Sting heal gain the crit bonus too.
@@ -70,13 +70,13 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (19306, 19308, 20909, 20910, 27067, 48998, 48999);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(19306, 0.6, 0, 0.6, 0, 'WCME: Counterattack (tooltip: 0.6 of attack power plus 0.6 of spell power)'),
-(19308, 0.6, 0, 0.6, 0, 'WCME: Counterattack (tooltip: 0.6 of attack power plus 0.6 of spell power)'),
-(20909, 0.6, 0, 0.6, 0, 'WCME: Counterattack (tooltip: 0.6 of attack power plus 0.6 of spell power)'),
-(20910, 0.6, 0, 0.6, 0, 'WCME: Counterattack (tooltip: 0.6 of attack power plus 0.6 of spell power)'),
-(27067, 0.6, 0, 0.6, 0, 'WCME: Counterattack (tooltip: 0.6 of attack power plus 0.6 of spell power)'),
-(48998, 0.6, 0, 0.6, 0, 'WCME: Counterattack (tooltip: 0.6 of attack power plus 0.6 of spell power)'),
-(48999, 0.6, 0, 0.6, 0, 'WCME: Counterattack (tooltip: 0.6 of attack power plus 0.6 of spell power)');
+(19306, 0.3, 0, 0.3, 0, 'WCME: Counterattack (0.3 AP + 0.3 SP, Revenge level; James 10 Dec, tooltip corrected)'),
+(19308, 0.3, 0, 0.3, 0, 'WCME: Counterattack (0.3 AP + 0.3 SP, Revenge level; James 10 Dec, tooltip corrected)'),
+(20909, 0.3, 0, 0.3, 0, 'WCME: Counterattack (0.3 AP + 0.3 SP, Revenge level; James 10 Dec, tooltip corrected)'),
+(20910, 0.3, 0, 0.3, 0, 'WCME: Counterattack (0.3 AP + 0.3 SP, Revenge level; James 10 Dec, tooltip corrected)'),
+(27067, 0.3, 0, 0.3, 0, 'WCME: Counterattack (0.3 AP + 0.3 SP, Revenge level; James 10 Dec, tooltip corrected)'),
+(48998, 0.3, 0, 0.3, 0, 'WCME: Counterattack (0.3 AP + 0.3 SP, Revenge level; James 10 Dec, tooltip corrected)'),
+(48999, 0.3, 0, 0.3, 0, 'WCME: Counterattack (0.3 AP + 0.3 SP, Revenge level; James 10 Dec, tooltip corrected)');
 
 DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 960496 AND 960509;
 INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES
