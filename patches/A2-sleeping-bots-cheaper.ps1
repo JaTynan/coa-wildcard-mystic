@@ -4,12 +4,13 @@
 #     near it, its group, a queue, an instance or combat) in the open world no longer keeps the creatures and objects
 #     around it updating: it marks no cells and does not count as a viewer. When it wakes, it refreshes what it sees,
 #     so the creatures near it start updating again at once.
-#  2. AiPlayerbot.CoaWorld.SleepingBotPaceMs (0 = off, up to 5000): such a bot, standing still out of combat (not
+#  2. AiPlayerbot.CoaWorld.SleepingBotPaceMs (0 = off, up to 2000): such a bot, standing still out of combat (not
 #     moving, casting, flying or teleporting, and alive), runs its whole update once every so many milliseconds with
 #     the time it waited, instead of every tick. Combat or movement brings it back to every tick at once.
 #  3. AiPlayerbot.CoaWorld.BotWakeRange (yards, 0 = the map's visibility range as before): an awake bot keeps
 #     creatures and objects updating only within this range, instead of everything it can see.
-# Real players and self-bots are never touched. Run by the build from the workspace root. Throws if an anchor is gone.
+# Only bots with no real player as master (random bots); real players, self-bots and alt bots are never touched.
+# Run by the build from the workspace root. Throws if an anchor is gone.
 # Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -41,8 +42,39 @@ Edit-Core $file $ctor ($ctor + @'
 
 '@) 'the Player constructor declaration'
 
-# Map: paced update for sleeping bots, and no cell marking for them.
+# Map: paced update for sleeping bots (both player loops), and no cell marking for them.
 $file = 'core/src/server/game/Maps/Map.cpp'
+$mapUpdate = "void Map::Update(const uint32 t_diff, const uint32 s_diff, bool  /*thread*/)`n"
+Edit-Core $file $mapUpdate (@'
+// Wildcard (patch A2): a sleeping bot standing idle in the open world updates every WcmeBotPaceMs.
+static void WcmeUpdatePlayer(Player* player, uint32 diff)
+{
+    if (player->WcmeBotPaceMs && !player->IsInCombat() && !player->isMoving() && player->movespline->Finalized() &&
+        !player->IsBeingTeleported() && !player->IsInFlight() && !player->HasUnitState(UNIT_STATE_CASTING) &&
+        player->IsAlive())
+    {
+        player->WcmeBotPaceWaitMs += diff;
+        if (player->WcmeBotPaceWaitMs < player->WcmeBotPaceMs)
+            return;
+        diff = player->WcmeBotPaceWaitMs;
+    }
+    else
+        diff += player->WcmeBotPaceWaitMs;
+    player->WcmeBotPaceWaitMs = 0;
+    player->Update(diff);
+}
+
+'@ + $mapUpdate) 'the Map::Update definition'
+
+$sessionLoop = @'
+            if (!t_diff)
+                player->Update(s_diff);
+'@
+Edit-Core $file $sessionLoop @'
+            if (!t_diff)
+                WcmeUpdatePlayer(player, s_diff);
+'@ 'the update between full ticks in Map::Update'
+
 $loop = @'
         player->Update(s_diff);
 
@@ -52,25 +84,7 @@ $loop = @'
 
 '@
 Edit-Core $file $loop @'
-        // Wildcard (patch A2): a sleeping bot standing idle in the open world updates every WcmeBotPaceMs.
-        if (player->WcmeBotPaceMs && !player->IsInCombat() && !player->isMoving() && player->movespline->Finalized() &&
-            !player->IsBeingTeleported() && !player->IsInFlight() &&
-            !player->HasUnitState(UNIT_STATE_CASTING) && player->IsAlive())
-        {
-            player->WcmeBotPaceWaitMs += s_diff;
-            if (player->WcmeBotPaceWaitMs >= player->WcmeBotPaceMs)
-            {
-                uint32 const waited = player->WcmeBotPaceWaitMs;
-                player->WcmeBotPaceWaitMs = 0;
-                player->Update(waited);
-            }
-        }
-        else
-        {
-            uint32 const waited = player->WcmeBotPaceWaitMs;
-            player->WcmeBotPaceWaitMs = 0;
-            player->Update(s_diff + waited);
-        }
+        WcmeUpdatePlayer(player, s_diff);
 
         if (_updatableObjectListRecheckTimer.Passed())
         {
@@ -128,8 +142,8 @@ Edit-Core $file $seen ($viewers + @'
 $file = 'core/src/server/game/Entities/Player/PlayerUpdates.cpp'
 $add = "    GetMap()->AddObjectToPendingUpdateList(target);`n"
 Edit-Core $file $add @'
-    // Wildcard (patch A2): what a sleeping bot sees does not start updating.
-    if (!WcmeBotWakesNothing)
+    // Wildcard (patch A2): only what a bot keeps awake starts updating.
+    if (WcmeWakes(target))
         GetMap()->AddObjectToPendingUpdateList(target);
 
 '@ 'the update list add in Player::UpdateVisibilityOf'
@@ -151,8 +165,8 @@ Edit-Core $file $read ($read + @'
     // Wildcard (patch A2)
     coaSleepingBotsWakeNothing = sConfigMgr->GetOption<bool>("AiPlayerbot.CoaWorld.SleepingBotsWakeNothing", false);
     coaSleepingBotPaceMs = sConfigMgr->GetOption<uint32>("AiPlayerbot.CoaWorld.SleepingBotPaceMs", 0);
-    if (coaSleepingBotPaceMs > 5000)
-        coaSleepingBotPaceMs = 5000;
+    if (coaSleepingBotPaceMs > 2000)
+        coaSleepingBotPaceMs = 2000;
     coaBotWakeRange = sConfigMgr->GetOption<float>("AiPlayerbot.CoaWorld.BotWakeRange", 0.0f);
     if (coaBotWakeRange < 0.0f)
         coaBotWakeRange = 0.0f;
@@ -171,19 +185,25 @@ $after = @'
             CoaLeaveInstance::OnUpdate(player);
 '@
 Edit-Core $file $after (@'
-        // Wildcard (patch A2): a random bot asleep in the open world wakes nothing and runs at the sleeping pace.
-        if (botAI != nullptr && botAI->GetMaster() != player)
+        // Wildcard (patch A2): a bot with no real player as master (random bots), asleep in the open world, wakes
+        // nothing and runs at the sleeping pace; awake, it wakes only BotWakeRange. Others keep stock values.
+        if (botAI != nullptr)
         {
+            Player* const master = botAI->GetMaster();
+            bool const covered = master != player && (master == nullptr || !IsRealPlayer(master));
             Map* const map = player->GetMap();
-            bool const sleeping = !botAI->IsActivityAllowedCached() && !botAI->coaForcedActive &&
+            bool const sleeping = covered && !botAI->IsActivityAllowedCached() && !botAI->coaForcedActive &&
                                   !player->IsInCombat() && !player->IsBeingTeleported() && map && !map->Instanceable();
             bool const wakesNothing = sleeping && sPlayerbotAIConfig.coaSleepingBotsWakeNothing;
-            bool const wokeUp = player->WcmeBotWakesNothing && !wakesNothing;
+            float const wakeRange = covered ? sPlayerbotAIConfig.coaBotWakeRange : 0.0f;
+            bool const seesMore = (player->WcmeBotWakesNothing && !wakesNothing) ||
+                                  (player->WcmeBotWakeRange > 0.0f &&
+                                   (wakeRange <= 0.0f || wakeRange > player->WcmeBotWakeRange));
             player->WcmeBotWakesNothing = wakesNothing;
             player->WcmeBotPaceMs = sleeping ? sPlayerbotAIConfig.coaSleepingBotPaceMs : 0;
-            player->WcmeBotWakeRange = sPlayerbotAIConfig.coaBotWakeRange;
-            if (wokeUp)
-                player->UpdateObjectVisibility(false);
+            player->WcmeBotWakeRange = wakeRange;
+            if (seesMore)
+                player->UpdateObjectVisibility(true);
         }
 
 '@ + $after) 'SQUID changed: the end of OnPlayerAfterUpdate in Playerbots.cpp'
