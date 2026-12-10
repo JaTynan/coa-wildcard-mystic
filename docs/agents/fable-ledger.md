@@ -5,3 +5,4 @@ cheaper agent or the author had before the call.
 
 | Date | Role | Case or PR | What it was for | Changed the outcome? |
 |---|---|---|---|---|
+| 2026-12-09 | patch-reviewer (Fable, hard stop 10) | #490 | Bot build pool: cheap rebuilds and Rebuilds.log | Yes: merge after fixes (roll scoring, starter fit, pool fill rule, role kept in combat); all applied |
