@@ -71,8 +71,8 @@ grouped by area, a short plain description of each change.
   (`internal` is only counted). `Changelog: skip` leaves the PR out. A batch PR lists every changed entry, never one
   "25 more talents" summary. A merged PR's lines are corrected or backfilled in `launcher/changelog-notes.txt`.
 - The Changes page shows each day by area in a fixed order, abilities and talents under their class (the ability
-  ledger's class; General for Wildcard's own), sorted by name, with a jump list of areas and counts. A class with
-  more than 8 changes that day starts folded, showing its name and count (James, 10 Dec). The home page's
+  ledger's class; General for Wildcard's own), sorted by name, with a jump list of areas and counts. A list with
+  more than 25 changes shows its first 25, then a button for the rest (James, 10 Dec). The home page's
   What's new shows one line per area: short areas in full, long ones as a count and the first names.
 - Write for players: name the ability or system first, then what it does now, in plain words ("now scales with
   spell power", not coefficients). No PR numbers, file names, ids or code. A change that waits for a build carries
