@@ -7735,6 +7735,8 @@ function Edit-Core($file, $anchor, $replacement, $what) {
 
 $glyph = "        case 68082:                                         // Glyph of Seal of Command`n"
 Edit-Core 'core/src/server/game/Spells/SpellEffects.cpp' $glyph ("        case 817080: case 835358: case 835359:              // Wildcard (patch 55): Intensity`n" + $glyph) 'the base mana percent energize case in Spell::EffectEnergize'
+$powerGate = "SPELLFAMILY_POTION`n            && !m_spellInfo->HasAttribute(SPELL_ATTR7_ONLY_IN_SPELLBOOK_UNTIL_LEARNED))`n"
+Edit-Core 'core/src/server/game/Spells/SpellEffects.cpp' $powerGate ("SPELLFAMILY_POTION`n            && !m_spellInfo->HasAttribute(SPELL_ATTR7_ONLY_IN_SPELLBOOK_UNTIL_LEARNED)`n            && m_spellInfo->Id != 817080 && m_spellInfo->Id != 835358 && m_spellInfo->Id != 835359)`n") 'the power type gate in Spell::EffectEnergize (Intensity gives mana in Bear Form)'
 
 $holyFireIds = @(14914, 15261, 15262, 15263, 15264, 15265, 15266, 15267, 25384, 48134, 48135)
 $holyFireLine1 = ($holyFireIds[0..5] | ForEach-Object { "case $($_):" }) -join ' '
