@@ -141,7 +141,7 @@ def values(row):
 CUMULATIVE_AURA = 49
 VALUES[272586] = {CUMULATIVE_AURA: 5}
 
-# Not a race kit: the single-target class buffs that patches/A0-raid-wide-buffs.ps1 makes raid-wide last 60 min
+# Not a race kit: the single-target class buffs that patches/A0-raid-wide-buffs.ps1 changes last 60 min
 # (duration 42) instead of 30, so their tooltips say so (James, 10 Dec 2026, WoW Forever style quality of life).
 BUFF_DURATIONS = [
     1126, 5232, 6756, 5234, 8907, 9884, 9885, 26990, 48469,  # Mark of the Wild

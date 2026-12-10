@@ -33,8 +33,9 @@ modules\wildcard.conf | Wildcard.AbilityPool = "classic"
 # 5. Read at every roll; needs the build with patch 14 (an older build ignores it).
 modules\wildcard.conf | Wildcard.TalentRankRolls = 2
 # Raid-wide, longer class buffs (10 Dec, James; patches/A0-raid-wide-buffs.ps1): Mark of the Wild, Power Word:
-# Fortitude, Arcane Intellect, Divine Spirit, Shadow Protection and the Blessings of Might, Wisdom, Kings and Sanctuary
-# reach the caster's whole raid (not only the party) and last 60 min (not 30). 0 = as before. Read at server start.
+# Fortitude, Arcane Intellect, Divine Spirit and Shadow Protection reach the caster's whole raid (not only the party);
+# they and the Blessings of Might, Wisdom, Kings and Sanctuary last 60 min (not 30). The Blessings keep party reach.
+# 0 = as before. Read at server start.
 modules\wildcard.conf | Wildcard.RaidWideBuffs = 1
 # Reroll upgrade (3 Dec, James; patches/39-wildcard-reroll-upgrade.ps1): every this many talent rerolls (a talent
 # unlearned with a Scroll of Fortune, or skipped in a rapid roll; counted per spec) also raise one random kept talent
