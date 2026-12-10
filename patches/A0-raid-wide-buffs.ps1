@@ -9,8 +9,8 @@
 # Moonkin and Trueshot Aura were already raid-wide, so they are untouched. Nothing new stacks: each buff only reaches
 # further and lasts longer. Setting Wildcard.RaidWideBuffs (1 on, 0 = as before), read once at server start with the
 # spell data. The client patch shows 60 min in the tooltips (client-patch/racials.py, BUFF_DURATIONS). First script
-# after 99 (James, 10 Dec: A0, A1 ... sort after 99). Run by the build from the workspace root. Throws if the anchor is gone.
-# Listed in CHANGES.md.
+# after 99 (James, 10 Dec: A0, A1 ... sort after 99). Run by the build from the workspace root. Throws if the anchor
+# is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
