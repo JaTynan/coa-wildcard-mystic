@@ -562,8 +562,14 @@ worldserver.conf | Logger.playerbots=4,PlayerbotsPerf
 # another until it has this many; the pool is drafted again after every restart. 0 = off (the old draft). Read at
 # server start.
 modules\playerbots.conf | AiPlayerbot.WildcardBuildPool = 8
+# Pooled gear (10 Dec, James: "can't we pre-bake gear"; patch 21 part 4, needs the build with it): a full rebuild of a
+# random Wildcard bot (5+) copies one of up to this many gear sets that bots of its stat path, style, level, faction
+# and PvP spec got from the regular search, instead of searching again; a piece it cannot wear is searched alone. A
+# kind's first rebuild searches and records; while it has fewer sets, one rebuild in four searches again. Redone after
+# every restart. 0 = off. Read at server start.
+modules\playerbots.conf | AiPlayerbot.WildcardGearPool = 8
 # Each full rebuild logs its build, gear and total time (patch 21) to Core\Logs\Rebuilds.log, timestamped, kept
-# across restarts. Compare the build time of "pool copy" lines with "draft" ones.
+# across restarts. Compare the build and gear times of "pool copy" lines with "draft"/"search" ones.
 worldserver.conf | Appender.Rebuilds=2,4,1,Rebuilds.log,a
 worldserver.conf | Logger.playerbots.rebuild=4,Rebuilds
 # Lag baseline night (30 Nov, James: "turn off lots of features and slowly bring them back online until we find
