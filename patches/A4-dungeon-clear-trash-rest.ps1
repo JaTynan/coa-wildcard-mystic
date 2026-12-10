@@ -4,8 +4,8 @@
 # SmartRestDpsManaPct, SmartRestHealerManaPct), then holds it until everyone has full health and 90% mana: a fixed bar
 # in DcSmartRestDecision. Now the mana bar for a trash rest is DungeonClear.SmartRestManaReleasePct (default 90 = as
 # before; Wildcard sets 60). Before a boss pull the party still tops mana up to 90%, and raids keep 90% everywhere
-# (the setting's raid layer). Health still rests to full. The bar never goes under the highest mana trigger + 5, so a
-# release can't re-trigger at once. Read with the other Dungeon Clear settings. Run by the build from the workspace
+# (checked on the leader's map). Health still rests to full. The bar never goes under the highest mana trigger + 5,
+# so a release can't re-trigger at once. Read with the other Dungeon Clear settings. Run by the build from the workspace
 # root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -22,7 +22,7 @@ $anchor = '    { "SmartRestHealerManaPct", DcType::UInt,  40,   0, 100,  true  }
 Edit-Core "$dc/Settings/DcSettingsRegistry.h" $anchor ($anchor + @'
 
     // Wildcard (patch A4): the mana a trash rest waits for; boss pulls and raids keep 90.
-    { "SmartRestManaReleasePct", DcType::UInt, 90,   0, 100,  false, kDcNoHeroic, 90 },
+    { "SmartRestManaReleasePct", DcType::UInt, 90,   0, 100,  false },
 '@) 'the SmartRestHealerManaPct row'
 
 $anchor = '        std::uint32_t maxRestMs = 0;       // timeout failsafe; 0 = never time out'
@@ -55,7 +55,7 @@ Edit-Core "$dc/Util/DcSmartRest.cpp" $anchor ($anchor + @'
             in.dpsManaTriggerPct > in.healerManaTriggerPct ? in.dpsManaTriggerPct : in.healerManaTriggerPct;
         if (release < highestTrigger + 5.0f)
             release = highestTrigger + 5.0f;
-        if (release > DcSmartRestDecision::kManaReleasePct)
+        if (release > DcSmartRestDecision::kManaReleasePct || (leader->GetMap() && leader->GetMap()->IsRaid()))
             release = DcSmartRestDecision::kManaReleasePct;
         in.manaReleasePct = release;
 '@) 'the maxRestMs line in BuildInputs'
