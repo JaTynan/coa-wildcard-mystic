@@ -154,7 +154,7 @@ function New-ChangelogEntry([string] $Type, [string] $Text, [string] $Title) {
     $parts = @($Text -split '[ \t]*\|[ \t]*' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     $subject = if ($parts.Count) { $parts[0] } else { $Text }
     $detail = ''; $note = ''; $change = $null
-    if ($Type -eq 'balance' -and $parts.Count -ge 3 -and $parts[2] -match '^(?<before>.+?)[ \t]*(->|→)[ \t]*(?<after>.+)$') {
+    if ($Type -eq 'balance' -and $parts.Count -ge 3 -and $parts[2] -match '^(?<before>.+?)[ \t]*(->|\u2192)[ \t]*(?<after>.+)$') {
         $before = $Matches.before; $after = $Matches.after
         $detail = "$($parts[1]) $(Format-BeforeAfter $before $after)"
         $change = [pscustomobject] @{ stat = $parts[1]; before = $before; after = $after; direction = (Get-ChangeDirection $before $after) }

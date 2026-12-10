@@ -34,8 +34,10 @@ fix: [Death Knight] Spell Deflection | can be learned again in any stance
 fix: [Death Knight] Nerves of Cold Steel | no longer stacks with Dual Wield Mastery
 fix: [Mage] Medivh's Reach | now adds range to the spells it names
 fix: [Paladin] Greater Blessing of Wisdom | now targets a whole class in your raid
-fix: [General] Elemental Fury, Ruin, Spell Power, Burnout and Runic Focus | now raise spell critical damage by 20/23/27/30% per rank, as their tooltips say
-fix: [General] Critical damage talents | Only the strongest one counts when you hold several
+fix: [Shaman] Elemental Fury | now raises spell critical damage by 20/23/27/30% per rank, as its tooltip says
+fix: [Warlock] Ruin | now raises spell critical damage by 20/23/27/30% per rank, as its tooltip says
+fix: [Mage] Spell Power and Burnout | now raise spell critical damage by 20/23/27/30% per rank, as their tooltips say
+fix: [Death Knight] Runic Focus | now raises spell critical damage by 20/23/27/30% per rank, as its tooltip says
 
 #505
 fix: [Warlock] [With the next server build] Shadow Embrace | now applied by Drain Life and Drain Soul ticks
@@ -49,7 +51,7 @@ fix: [Warlock] Shadow Embrace | ranks 2 to 5 now increase periodic damage, and a
 fix: [Priest] Surge of Light | now grants its free, instant Smite or Flash Heal
 fix: [Priest] Empowered Healing | rank 1 now includes Binding Heal
 fix: [Priest] Pain Suppression | now gives 60% dispel resistance
-balance: [Priest] Shadow Power | spell critical damage, ranks 1 to 4 | 150% -> 180-195%
+balance: [Priest] Shadow Power | critical damage, ranks 1 to 4 | 150% -> 180-195% | Now counts spell critical strikes only; melee and ranged attacks no longer gain it.
 fix: [Druid] Wrath of Cenarius | rank 1 now boosts Wrath
 fix: [Druid] Tree of Life | mana cost reduction now applies only in Tree of Life form
 fix: [Hunter] Master Marksman | cost reduction now includes Kill Shot
@@ -75,7 +77,7 @@ fix: [Shaman] Convection | rank 2 no longer reduces Thunderstorm's cost
 fix: [Shaman] Nature's Swiftness | now also makes Chain Heal instant
 fix: [Shaman] Purification | no longer stacks with Spiritual Healing and Gift of Nature; the highest applies
 fix: [Druid] Nature's Grace | rank 3 no longer grants Natural Destruction
-balance: [Druid] Vengeance | spell critical damage, ranks 1 to 4 | 150% -> 180-195%
+balance: [Druid] Vengeance | critical damage, ranks 1 to 4 | 150% -> 180-195% | Now counts spell critical strikes only; melee and ranged attacks no longer gain it.
 fix: [Druid] Omen of Clarity | Clearcasting now makes free only the spells that use it up
 fix: [Druid] Subtlety | rank 2 now includes Nature's Grasp
 fix: [Warlock] Devastation | now increases Beam of Hatred's critical strike chance
@@ -430,7 +432,7 @@ server: [Bots] Busier capitals | Bots now visit capital cities more often and st
 fix: [Interface] Report Bug window | is shorter: it fills in your character, client version and server build, and no longer asks for a location
 
 #472
-fix: [Mystic Enchants] Custom Mystic Enchant cards | Arcanesworn and the other custom cards can now be applied from their scrolls
+fix: [Mystic Enchants] Custom Mystic Enchant cards | Arcanesworn and the other custom cards should now apply from their scrolls
 
 #471
 skip
@@ -461,7 +463,7 @@ fix: [General] [With the next server build] Duelist | Taunting a player slows th
 fix: [Shaman] [With the next server build] Air Elemental Totem | The elemental now casts Lightning Bolt and Chain Lightning
 
 #462
-server: [Bots] [With the next server build] Bot performance | Bots do less work each server tick, trimming a little lag
+server: [Bots] [With the next server build] Bot performance | Bots do a little less work each server tick
 
 #460
 site: My build | Example builds tidied: Cryotherapist, Bulwark and Shadowseer are the detailed builds, and the older short versions are gone
@@ -548,7 +550,7 @@ fix: [General] Transcendental Embrace | now triggers on healing critical strikes
 fix: [General] One with the Forest | now triggers on critical strikes in Bear Form and reduces Barkskin's cooldown
 
 #451
-fix: [Items] [With the next server build] Skill card packs | The free-pack bar fills a third faster, and each duplicate card gives 2 Darkmoon Tickets
+fix: [Items] [With the next server build] Skill card packs | The free-pack bar now needs 150 points, so free packs come more slowly, and each duplicate card gives 2 Darkmoon Tickets
 
 #450
 fix: [Interface] Card window | no more error when rerolling after using a skill card

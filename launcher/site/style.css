@@ -283,7 +283,7 @@ button.pick.quiet { background: transparent; color: var(--accent); }
 .change-section.site, .change-section.server { color: var(--muted); }
 .change-subject { font-weight: 700; color: var(--bright); }
 .change-num { font-weight: 700; color: var(--blue); }
-.change-new { font-weight: 700; color: var(--gold); white-space: nowrap; }
+.change-new { font-weight: 700; color: var(--gold); }
 .change-old { color: var(--muted); white-space: nowrap; }
 .change-note { margin: 2px 0 0; font-style: italic; }
 .change-when { color: var(--muted); }
