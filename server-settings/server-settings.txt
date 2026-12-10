@@ -708,10 +708,12 @@ modules\mod_dungeon_clear.conf | DungeonClear.SmartRest = 1
 modules\mod_dungeon_clear.conf | DungeonClear.SmartRestHealthPct = 50
 modules\mod_dungeon_clear.conf | DungeonClear.SmartRestHealerManaPct = 40
 modules\mod_dungeon_clear.conf | DungeonClear.SmartRestDpsManaPct = 20
-# Shorter trash rests (11 Dec, James: "normal fights are ok to keep going at 60% mana"; patches/A4-dungeon-clear-trash-
-# rest.ps1): once a rest starts (a trigger above, the player counts too), the party now waits for 60% mana instead of
-# 90% before the next trash pull. Health still rests to full. Before a boss pull it still drinks to 90%, and raids keep
-# 90%. 90 = as before. Does nothing until a build with patch A4 is installed. Read at server start.
+# Shorter trash rests in normal dungeons (11 Dec, James: "normal fights are ok to keep going at 60% mana", "80%
+# health is also ok for normal dungeon pulls"; patches/A4-dungeon-clear-trash-rest.ps1): once a rest starts (a trigger
+# above; the player counts too), the party waits for 80% health and 60% mana before the next trash pull, instead of
+# full health and 90% mana. Heroic and mythic dungeons, raids and boss pulls still wait for full health and 90% mana.
+# 100 and 90 = as before. Does nothing until a build with patch A4 is installed. Read at server start.
+modules\mod_dungeon_clear.conf | DungeonClear.SmartRestHealthReleasePct = 80
 modules\mod_dungeon_clear.conf | DungeonClear.SmartRestManaReleasePct = 60
 # Starts by itself (21 Nov, James; patches/90-dungeon-clear-auto-start.ps1): once the party's tank bot is in a
 # dungeon with you, the run starts and a chat line says how to turn it off (dc off) and on (dc on). 0 = only by hand.

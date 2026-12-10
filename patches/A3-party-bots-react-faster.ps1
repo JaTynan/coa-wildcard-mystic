@@ -32,13 +32,13 @@ Edit-Core "$src/PlayerbotAIConfig.h" $anchor ($anchor + @'
     uint32 wildcardPartyReactDelay;
 '@) 'the fastReactInBG member'
 
-$anchor = '    fastReactInBG = sConfigMgr->GetOption<bool>("AiPlayerbot.FastReactInBG", true);'
+$anchor = '        pvpProhibitedAreaIds);'
 Edit-Core "$src/PlayerbotAIConfig.cpp" $anchor ($anchor + @'
 
     wildcardPartyPace = sConfigMgr->GetOption<bool>("AiPlayerbot.WildcardPartyPace", true);
     wildcardPartyReactDelay = std::clamp<uint32>(
         sConfigMgr->GetOption<uint32>("AiPlayerbot.WildcardPartyReactDelay", 50), 20, std::max<uint32>(20, reactDelay));
-'@) 'the FastReactInBG option'
+'@) 'the end of the pvpProhibitedAreaIds read'
 
 $anchor = '    bool IsBotAI() const;'
 Edit-Core "$src/Bot/Engine/PlayerbotAIBase.h" $anchor ($anchor + @'
@@ -104,6 +104,9 @@ uint32 PlayerbotAI::GetReactDelay()
     uint32 base = sPlayerbotAIConfig.reactDelay;  // Default 100(ms)
 '@ 'the start of PlayerbotAI::GetReactDelay'
 
+$anchor = '#include "Transport.h"'
+Edit-Core "$src/Ai/Base/Actions/FollowActions.cpp" $anchor ($anchor + "`n#include `"TargetedMovementGenerator.h`"") 'the Transport include in FollowActions.cpp'
+
 $anchor = @'
         MovementPriority priority = botAI->GetState() == BOT_STATE_COMBAT ? MovementPriority::MOVEMENT_COMBAT : MovementPriority::MOVEMENT_NORMAL;
         moved = MoveTo(loc.GetMapId(), loc.GetPositionX(), loc.GetPositionY(), loc.GetPositionZ(), false, false, false,
@@ -115,8 +118,9 @@ Edit-Core "$src/Ai/Base/Actions/FollowActions.cpp" $anchor @'
         if (botAI->coaPartyPace && leader && !bot->IsInCombat() && botAI->GetState() != BOT_STATE_COMBAT &&
             !bot->IsInWater() && !leader->IsInWater() && !bot->IsFlying() && !leader->IsFlying())
         {
-            Unit* const following = bot->GetMotionMaster()->GetCurrentMovementGeneratorType() == FOLLOW_MOTION_TYPE
-                                        ? ServerFacade::instance().GetChaseTarget(bot)
+            MotionMaster* const motion = bot->GetMotionMaster();
+            Unit* const following = motion->GetCurrentMovementGeneratorType() == FOLLOW_MOTION_TYPE
+                                        ? static_cast<FollowMovementGenerator<Player> const*>(motion->top())->GetTarget()
                                         : nullptr;
             moved = following != leader && Follow(leader);
         }
