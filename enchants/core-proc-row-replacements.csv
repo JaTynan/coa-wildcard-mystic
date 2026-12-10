@@ -56,6 +56,7 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -51634,Focused Attacks,0x0,0,0x10014,0,,"replaced 9 Dec (file 260): offensive spell crits added (flag 0x10000); restored by 000-reset",
 -53234,Piercing Shots,0x0,0,0x0,0,,"replaced 9 Dec (file 260): masks cover all six named shots; restored by 000-reset",
 -53256,Cobra Strikes,0x0,0,0x0,0,,"replaced 9 Dec (file 260): family masks cleared so any melee or ranged ability crit counts; restored by 000-reset",
+-63373,Frozen Power,0x10000,0,0x10010,0,,"replaced 10 Dec (file 300): any Frost damage spell (school 0x10, family masks cleared, melee-class spells added) and Cooldown 10000 (the tooltip's 10 seconds); restored by 000-reset",
 20164,Seal of Justice,0x0,0,0x0,0,,"replaced 9 Dec (file 260): Cooldown 10000; restored by 000-reset",
 6572,Revenge (spell_bonus_data),,,,,,replaced 10 Dec (file 292): core gave 0.31 of attack power; ours 0.19, as the tooltip says,"spell_bonus_data (6572,0,0,0.31,0,'Warrior - Revenge')"
 6574,Revenge (spell_bonus_data),,,,,,replaced 10 Dec (file 292): core gave 0.31 of attack power; ours 0.19, as the tooltip says,"spell_bonus_data (6574,0,0,0.31,0,'Warrior - Revenge')"
