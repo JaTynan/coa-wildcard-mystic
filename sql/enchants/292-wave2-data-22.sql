@@ -12,7 +12,8 @@
 --  6. Corrupt Mind (138346, 289473; the enchant teaches the same spell): each target hit also gets Mind Rot (289475), including the first target.
 --     The text bounces to two more enemies; the root and fear are unchanged. Whether damage ends the effect is not checked.
 --  7. Water Breathing (40014, 131): file 293 sends the swim speed to the same friendly target as the breathing.
---  8. Fade (40039, 586): file 293 adds the 30% shorter stun duration that the buff text promises (the spellbook description does not).
+--  8. Fade (40039, 586): file 293 adds the 30% shorter stun duration that the buff text promises; client-patch/spell_texts.py adds it
+--     to the spellbook text (James, 10 Dec).
 --  9. Divine Shield (40048, 642): file 293 makes the 50% damage cut cover every school (it covered Holy only). It also switches on the
 --     50% healing cut that the buff text names (the effect was in the row with no effect type).
 -- 10. Disengage (40066, 781): file 293 removes the second effect, which gave every hunter the Paratrooper legendary kit. Paratrooper stays
@@ -24,7 +25,8 @@
 -- 14. Revenge (40192, 9 ranks): attack power share 0.19 instead of the core's 0.31. Replaces the core's rows (restored by 000-reset).
 -- 15. Immolation Trap (40219, 8 tick spells): 0.20 ranged attack power per tick, as the tooltip's formula gives (the core had 0.02).
 --     Replaces the core's rows. The CoA copies (1113797 and so on) have their own text and rows.
--- 16. Explosive Trap (40220, 6 effect spells): 0.25 ranged attack power on the hit and 0.15 a tick over 10 ticks (1.5 in all). Replaces
+-- 16. Explosive Trap (40220, 6 effect spells): 0.25 ranged attack power on the hit and 0.1 a tick over 10 ticks (1.0 in all; the
+--     tooltip said 1.5, James chose the balance review's 1.0 on 10 Dec and client-patch/spell_texts.py corrects the tooltip). Replaces
 --     the core's rows. The CoA copies have their own text.
 -- 17. Flight Form (40268, rank 2 Swift Flight Form 40120): file 293 adds the Outland and Northrend only flag that rank 1 has.
 -- 18. Arcane Mind (40341, 11232, 12500, 12501): each rank holds a hidden helper (1190070-1190072, file 293) that lengthens Alter Time by
@@ -134,12 +136,12 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (27024, 0, 0, 0, 0.2, 'WCME: Immolation Trap tick (tooltip: 0.20 RAP per tick)'),
 (49053, 0, 0, 0, 0.2, 'WCME: Immolation Trap tick (tooltip: 0.20 RAP per tick)'),
 (49054, 0, 0, 0, 0.2, 'WCME: Immolation Trap tick (tooltip: 0.20 RAP per tick)'),
-(13812, 0, 0, 0.25, 0.15, 'WCME: Explosive Trap (tooltip: 0.25 RAP on the hit, 1.5 RAP over 10 ticks)'),
-(14314, 0, 0, 0.25, 0.15, 'WCME: Explosive Trap (tooltip: 0.25 RAP on the hit, 1.5 RAP over 10 ticks)'),
-(14315, 0, 0, 0.25, 0.15, 'WCME: Explosive Trap (tooltip: 0.25 RAP on the hit, 1.5 RAP over 10 ticks)'),
-(27026, 0, 0, 0.25, 0.15, 'WCME: Explosive Trap (tooltip: 0.25 RAP on the hit, 1.5 RAP over 10 ticks)'),
-(49064, 0, 0, 0.25, 0.15, 'WCME: Explosive Trap (tooltip: 0.25 RAP on the hit, 1.5 RAP over 10 ticks)'),
-(49065, 0, 0, 0.25, 0.15, 'WCME: Explosive Trap (tooltip: 0.25 RAP on the hit, 1.5 RAP over 10 ticks)');
+(13812, 0, 0, 0.25, 0.1, 'WCME: Explosive Trap (0.25 RAP hit, 1.0 RAP over 10 ticks; James 10 Dec, tooltip corrected)'),
+(14314, 0, 0, 0.25, 0.1, 'WCME: Explosive Trap (0.25 RAP hit, 1.0 RAP over 10 ticks; James 10 Dec, tooltip corrected)'),
+(14315, 0, 0, 0.25, 0.1, 'WCME: Explosive Trap (0.25 RAP hit, 1.0 RAP over 10 ticks; James 10 Dec, tooltip corrected)'),
+(27026, 0, 0, 0.25, 0.1, 'WCME: Explosive Trap (0.25 RAP hit, 1.0 RAP over 10 ticks; James 10 Dec, tooltip corrected)'),
+(49064, 0, 0, 0.25, 0.1, 'WCME: Explosive Trap (0.25 RAP hit, 1.0 RAP over 10 ticks; James 10 Dec, tooltip corrected)'),
+(49065, 0, 0, 0.25, 0.1, 'WCME: Explosive Trap (0.25 RAP hit, 1.0 RAP over 10 ticks; James 10 Dec, tooltip corrected)');
 
 DELETE FROM `spell_group` WHERE `id` IN (2190001, 2190002, 2190003);
 INSERT INTO `spell_group` (`id`, `spell_id`) VALUES

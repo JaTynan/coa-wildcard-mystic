@@ -87,6 +87,16 @@ FLARE_STRIKE_TEXT = (FLARE_STRIKE_BASE + '\n\n@ext:Volley modifiers also apply t
 FLARE_STRIKE_COPY_TEXT = (FLARE_STRIKE_BASE + '\n\n@ext:Volley modifiers also apply to it. It deals double damage to '
                           'the target of your Hunter\'s Mark.:ext@')
 
+# Explosive Trap 13813, 14316, 14317, 27025, 49066, 49067. The tooltip gave 1.5 of ranged attack power for the burn; James, 10 Dec
+# 2026: follow the balance review and use 1.0 (file 292, spell_bonus_data 0.1 a tick on the six effect spells).
+EXPLOSIVE_TRAP_TEXT = ('Places a fire trap that explodes when an enemy comes near, dealing ${$RAP*0.25+$13812m1} to '
+                       '${$RAP*0.25+$13812M1} Fire damage and burning every enemy within $13812a1 yards for '
+                       '${$13812m2*10+$RAP*1.0} more Fire damage over $13812d. The trap lasts $13813d. Only one trap can be '
+                       'active at a time.')
+# Fade 586: the buff's text promises 30% shorter stuns and file 293 grants it; the spellbook text now says so too (James, 10 Dec).
+FADE_TEXT = ('Fade out, reducing all your threat for $d. While faded, Stun effects on you last 30% less.\n\n'
+             '@ext:This ability is usable while shapeshifted.:ext@')
+
 TEXTS = {
     273023: {170: CREATION_TEXT},
     273025: {170: MENDING_TEXT},
@@ -101,6 +111,8 @@ TEXTS = {
     20165: {170: SEAL_OF_LIGHT_TEXT},
     1576264: {170: CORRUPTED_MAELSTROM_TEXT},
     417801: {170: FLARE_STRIKE_COPY_TEXT},
+    586: {170: FADE_TEXT},
 }
 TEXTS.update({bomb: {170: frost_bomb_text(explosion, wave, level)} for bomb, explosion, wave, level in FROST_BOMB_RANKS})
 TEXTS.update({spell: {170: FLARE_STRIKE_TEXT} for spell in range(283151, 283156)})
+TEXTS.update({spell: {170: EXPLOSIVE_TRAP_TEXT} for spell in (13813, 14316, 14317, 27025, 49066, 49067)})
