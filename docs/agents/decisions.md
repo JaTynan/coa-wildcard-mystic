@@ -6,6 +6,7 @@ its date; a decision that has its own page keeps it and gets one pointer row her
 
 | Date | Decision | Home, if it has one |
 |---|---|---|
+| 10 Dec 2026 | Patch scripts after 99 are named A0-, A1- ... A9-, then B0-: they sort after 99 and nothing is renamed. | `.claude/skills/wildcard-patch-authoring/references/sections/5-order-numbers-and-names.md` |
 | 10 Dec 2026 | For the wave 2 ability and talent review round only: Fable (claude-fable-5-2) makes the balance and tooltip calls in place of James, and after a final conflict check (mergeable, CI green, no other file owns the same rows) the data PRs and their paired code PRs merge automatically, code after its data. Fable's calls are recorded in docs/balance/rulebook.md and listed in each PR; merged code PRs that need a build are listed in the handoff issue. |
 | 6 Dec 2026 | James merges every pull request, except the automatic merges for player-reported gameplay fixes. | `docs/agents/context/player-issues.md`, "Automatic merges" |
 | by 6 Dec 2026 | Only one thread at a time changes the repository (pull requests, SQL, patches, the ledger, the handoff issue). Other threads do read-only work. | |
