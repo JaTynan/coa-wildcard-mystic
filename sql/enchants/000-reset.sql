@@ -220,4 +220,10 @@ UPDATE `item_template` SET `class` = 15, `subclass` = 1, `SoundOverrideSubclass`
     `AllowableClass` = -1, `AllowableRace` = -1, `ItemLevel` = 4, `RequiredLevel` = 1, `maxcount` = 0, `stackable` = 1000,
     `bonding` = 1
 WHERE `entry` = 9200838;
+-- Scrolls of Fortune (file 308: made white) back to the core's Artifact quality.
+UPDATE `item_template` SET `Quality` = 6 WHERE `entry` IN (97913, 97914, 97915, 97916, 97917, 97918, 97919, 97920,
+    97921, 97922, 97923, 97924, 97925, 97926, 97927, 97928, 97929, 97930, 97931, 97932, 97933, 97934, 97935, 97936,
+    97937, 97938, 97939, 97940, 97941, 97942, 97943, 97944, 97945, 97946, 97947, 97948, 97949, 97950, 97951, 97952,
+    752026, 752027, 752028, 752029, 752039, 752040, 752041, 752042, 752043, 752044, 752045, 752046, 1101244, 1111244,
+    1121244, 1131244, 1141244, 1151244, 1161244, 1171244);
 DELETE FROM `wcme_owned`;
