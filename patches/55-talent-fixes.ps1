@@ -7890,3 +7890,151 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c24_shadow_embrace_drain);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 2, code batch 26 (10 Dec 2026; the code parts data batch 26 left out): sql/enchants/305-wave2-code-26.sql
+# binds the scripts and makes the creatures 43283 and 280522 (with the summoned effects script) and 280165.
+# - Bear Attack (37122; talent 281383, enchants 81126 and 1579836): the three bears of each summon (281384, 81127,
+#   1579837; creature 43283, a Brown Bear copy) fight the caster's target, and their melee damage follows the caster's
+#   level like the core's other level-damage summons.
+# - Gravebound Champion (138230, 280520): the champion (creature 280522, a copy of the Necromancer's 500482) is summoned
+#   as a guardian of the caster's level and holds 280521, which sends half the damage its owner takes to it.
+# - Sun Gate (137869, 280155): leaves the Sun Cleric's gate (creature 50331) and blinks the caster forward, removing
+#   roots; allies use the gate as they do the Sun Cleric's (802161).
+# - Harvesting Grounds (138229, 280695): an enemy leaving the ground is jumped back to its centre, as the Reaper's copy
+#   (705413) does; the summon of the creature 280696, which never existed, is skipped.
+# - Falcon's Call (137870, 280160) needs no code: its falcon per enemy works once file 305 makes creature 280165.
+Write-Host "Patch: fix wave 2 code batch 26 (Bear Attack bears, Gravebound Champion, Sun Gate, Harvesting Grounds pull-back)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$fungarian = "    Timed(1580417, 43286, Behaviour::Attack, 0, 0, 1580397),`n"
+Edit-Core 'core/src/server/coa/AscensionSummonedEffects.h' $fungarian ($fungarian + @'
+    Timed(281384, 43283, Behaviour::Attack, 0, 0), // Wildcard: patch 55, Bear Attack
+    Timed(81127, 43283, Behaviour::Attack, 0, 0), // Wildcard: patch 55, Bear Attack
+    Timed(1579837, 43283, Behaviour::Attack, 0, 0), // Wildcard: patch 55, Bear Attack
+    Timed(280520, 280522, Behaviour::Attack, 0, 0, 280521), // Wildcard: patch 55, Gravebound Champion
+
+'@) 'the Fungarian row (1580417, 43286) in the summoned effects table'
+
+$levelDamage = "constexpr std::array<uint32, 3> AscensionLevelDamageSummons = {`n"
+Edit-Core 'core/src/server/game/Entities/Pet/AscensionLevelDamageSummons.h' $levelDamage (@'
+constexpr std::array<uint32, 5> AscensionLevelDamageSummons = {
+    43283, // Wildcard (patch 55): Bear Attack's bears
+    280522, // Wildcard (patch 55): Gravebound Champion
+
+'@) 'the level-damage summon list'
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 26 (10 Dec 2026). sql/enchants/305-wave2-code-26.sql binds these scripts.
+#include "AscensionSunCleric.h"
+#include "DBCStores.h"
+#include "DynamicObject.h"
+#include "Map.h"
+#include "MotionMaster.h"
+
+class spell_wcme_w2c26_sun_gate : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c26_sun_gate);
+
+    void OpenGate(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        if (Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr)
+            AscensionSunCleric::SunGate(player);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_wcme_w2c26_sun_gate::OpenGate, EFFECT_0, SPELL_EFFECT_SUMMON);
+    }
+};
+
+// The champion is summoned with the ally guardian properties (61), so it takes its owner's level and stats.
+class spell_wcme_w2c26_gravebound_champion : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c26_gravebound_champion);
+
+    void SummonChampion(SpellEffIndex effIndex)
+    {
+        Unit* caster = GetCaster();
+        WorldLocation const* destination = GetHitDest();
+        SummonPropertiesEntry const* guardian = sSummonPropertiesStore.LookupEntry(61);
+        if (!caster || !destination || !guardian)
+            return;
+        PreventHitDefaultEffect(effIndex);
+        int32 duration = GetSpellInfo()->GetDuration();
+        if (Player* modOwner = caster->GetSpellModOwner())
+            modOwner->ApplySpellMod(GetSpellInfo()->Id, SPELLMOD_DURATION, duration);
+        caster->GetMap()->SummonCreature(uint32(GetSpellInfo()->Effects[effIndex].MiscValue), *destination, guardian,
+            uint32(std::max<int32>(duration, 0)), caster, GetSpellInfo()->Id);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_wcme_w2c26_gravebound_champion::SummonChampion, EFFECT_0,
+            SPELL_EFFECT_SUMMON);
+    }
+};
+
+class spell_wcme_w2c26_harvesting_grounds : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c26_harvesting_grounds);
+
+    void SkipMissingCreature(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_wcme_w2c26_harvesting_grounds::SkipMissingCreature, EFFECT_1,
+            SPELL_EFFECT_SUMMON);
+    }
+};
+
+// The pull-back of the Reaper's Harvesting Grounds (aura_ascension_reaper_harvesting_grounds), for the general copy.
+class spell_wcme_w2c26_harvesting_grounds_aura : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c26_harvesting_grounds_aura);
+
+    void PullBack(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Aura* aura = GetAura();
+        Unit* target = GetTarget();
+        Unit* caster = GetCaster();
+        if (aura->GetType() != DYNOBJ_AURA_TYPE || aura->IsRemoved() || aura->GetDuration() <= 0 || !target ||
+            !target->IsAlive() || !caster || caster->IsFriendlyTo(target) || target->IsImmuneToForcedMovement())
+            return;
+        DynamicObject* ground = aura->GetDynobjOwner();
+        if (!ground || !ground->IsInWorld() || !ground->IsInMap(target) || !ground->InSamePhase(target) ||
+            ground->IsWithinDistInMap(target, ground->GetRadius()))
+            return;
+        target->GetMotionMaster()->MoveJump(ground->GetPositionX(), ground->GetPositionY(), ground->GetPositionZ(),
+            20.0f, 5.0f);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_w2c26_harvesting_grounds_aura::PullBack, EFFECT_0,
+            SPELL_AURA_MOD_MELEE_RANGED_HASTE, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c26_sun_gate);`n" +
+    "    RegisterSpellScript(spell_wcme_w2c26_gravebound_champion);`n" +
+    "    RegisterSpellAndAuraScriptPair(spell_wcme_w2c26_harvesting_grounds, spell_wcme_w2c26_harvesting_grounds_aura);`n")
+Set-Content $file $text -NoNewline
+}
