@@ -14,6 +14,9 @@
 # it by themselves. A build's first rebuild drafts a variant (one draft without saves); later ones copy a random
 # variant in one save, and while it has fewer than the setting one rebuild in four drafts another. 0 = off.
 #
+# Gear is pooled the same way (part 4, AiPlayerbot.WildcardGearPool): sets of what the regular search gave bots of
+# the same stat path, style, level and faction, copied on later rebuilds.
+#
 # Every full rebuild also logs its time per step to the `playerbots.rebuild` logger (Rebuilds.log): the build step
 # (pool copy or draft), gear and the whole rebuild, so the next step (gear the same way, or not) rests on numbers.
 #
@@ -342,6 +345,7 @@ Edit-Squid $factory @'
     { return std::chrono::duration_cast<std::chrono::milliseconds>(RebuildClock::now() - from).count(); };
     long long buildMs = 0;
     long long gearMs = 0;
+    std::string gearSource = "search";
 '@ 'the achievement scope at the start of PlayerbotFactory::Randomize'
 
 Edit-Squid $factory @'
@@ -358,7 +362,14 @@ Edit-Squid $factory @'
         InitEquipment(incremental, incremental ? false : sPlayerbotAIConfig.twoRoundsGearInit);
 '@ @'
         auto const gearStart = RebuildClock::now();
-        InitEquipment(incremental, incremental ? false : sPlayerbotAIConfig.twoRoundsGearInit);
+        uint32 gearSearched = 0;
+        bool const gearCopied = !incremental && EquipPooledGear(gearSearched);
+        if (gearCopied)
+            gearSource = gearSearched ? "pool copy, " + std::to_string(gearSearched) + " searched" : "pool copy";
+        else
+            InitEquipment(incremental, incremental ? false : sPlayerbotAIConfig.twoRoundsGearInit);
+        if (!incremental && !gearCopied && PoolGear())
+            gearSource = "search, pooled";
         gearMs = msSince(gearStart);
 '@ 'the gear step in PlayerbotFactory::Randomize'
 
@@ -367,7 +378,158 @@ Edit-Squid $factory @'
 '@ @'
     LOG_DEBUG("playerbots", "Initialization Done.");
     if (!incremental && IsWildcardHeroBot(bot))
-        LOG_INFO("playerbots.rebuild", "Rebuild of {} to level {} (from {}): build {} ms ({}), gear {} ms, total {} ms",
+        LOG_INFO("playerbots.rebuild", "Rebuild of {} to level {} (from {}): build {} ms ({}), gear {} ms ({}), total {} ms",
                  bot->GetName(), bot->GetLevel(), oldLevel, buildMs, WildcardBuildPoolScope::LastSource(), gearMs,
-                 msSince(rebuildStart));
+                 gearSource, msSince(rebuildStart));
 '@ 'the end of PlayerbotFactory::Randomize'
+
+# 4. SQUID: pooled gear (James, 10 Dec: "can't we pre-bake gear"). A full rebuild of a random Wildcard bot copies one of
+# up to AiPlayerbot.WildcardGearPool gear sets that bots of the same stat path, fighting style, level, faction, PvP
+# spec and gear limits ended up wearing after the regular search, instead of searching the item tables again. A set
+# grows the same way as the builds: the first rebuild of a kind searches and records, later ones copy a random set,
+# and one in four searches again while there are fewer sets than the setting. A piece the bot cannot wear (a weapon its
+# build cannot use, say) is searched for that slot alone. 0 = off.
+$factoryHeader = 'core/modules/mod-playerbots/src/Bot/Factory/PlayerbotFactory.h'
+Edit-Squid $factoryHeader @'
+    void InitEquipment(bool incremental, bool second_chance = false, int32 onlySlot = -1);
+'@ @'
+    void InitEquipment(bool incremental, bool second_chance = false, int32 onlySlot = -1);
+    // Wildcard (patch 21): a full rebuild of a random Wildcard bot wears a pooled gear set (EquipPooledGear, false when
+    // none is taken; `searched` counts the slots it had to search alone) or adds what the search gave it to the pool
+    // (PoolGear, true when it did).
+    bool EquipPooledGear(uint32& searched);
+    bool PoolGear();
+'@ 'the InitEquipment declaration in PlayerbotFactory.h'
+
+Edit-Squid $factory @'
+void PlayerbotFactory::InitEquipment(bool incremental, bool second_chance, int32 onlySlot)
+{
+'@ @'
+// Wildcard (patch 21): pooled gear sets, by what decides the search's result for a Hero.
+namespace
+{
+struct PooledPiece
+{
+    uint8 slot;
+    uint32 item;
+    int32 randomProperty;
+};
+
+using PooledGear = std::vector<PooledPiece>;
+using GearPoolKey = std::tuple<uint8, uint8, uint32, uint32, bool, bool, uint32, uint32>;
+
+std::mutex GearPoolLock;
+std::map<GearPoolKey, std::vector<PooledGear>> GearPool;
+
+uint32 GearPoolSize()
+{
+    static uint32 const size = sConfigMgr->GetOption<uint32>("AiPlayerbot.WildcardGearPool", 0);
+    return size;
+}
+
+bool UsesGearPool(Player* bot)
+{
+    return GearPoolSize() && IsWildcardHeroBot(bot) && sRandomPlayerbotMgr.IsRandomBot(bot) &&
+           !PlayerbotFactory::IsSelfFoundBot(bot) && !PlayerbotFactory::SelfFoundAt(bot->GetLevel()) &&
+           bot->GetLevel() >= 5;
+}
+
+GearPoolKey GearPoolKeyOf(Player* bot, uint32 itemQuality, uint32 gearScoreLimit)
+{
+    return { GetWildcardPrimaryStats(bot), uint8(GetWildcardStyle(bot)), bot->GetLevel(), uint32(bot->GetTeamId()),
+             sRandomPlayerbotMgr.IsSpecPvp(bot->GetGUID().GetCounter(), bot->getClass()), bot->CanTitanGrip(),
+             itemQuality, gearScoreLimit };
+}
+}
+
+bool PlayerbotFactory::EquipPooledGear(uint32& searched)
+{
+    if (!UsesGearPool(bot))
+        return false;
+
+    PooledGear chosen;
+    {
+        std::lock_guard<std::mutex> lock(GearPoolLock);
+        auto const found = GearPool.find(GearPoolKeyOf(bot, itemQuality, gearScoreLimit));
+        if (found == GearPool.end() || found->second.empty() ||
+            (found->second.size() < GearPoolSize() && urand(1, 4) == 1))
+            return false;
+        chosen = found->second[urand(0, found->second.size() - 1)];
+    }
+
+    for (PooledPiece const& piece : chosen)
+    {
+        Item* oldItem = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, piece.slot);
+        if (oldItem && oldItem->GetEntry() == piece.item)
+            continue;
+        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(piece.item);
+        uint16 dest;
+        if (!proto || !CanEquipItem(proto) || !CanEquipUnseenItem(piece.slot, dest, piece.item))
+        {
+            InitEquipment(false, false, piece.slot);
+            ++searched;
+            continue;
+        }
+        if (oldItem)
+        {
+            WorldPacket packet(CMSG_AUTOSTORE_BAG_ITEM, 3);
+            packet << oldItem->GetBagSlot() << oldItem->GetSlot() << uint8(NULL_BAG);
+            WorldPackets::Item::AutoStoreBagItem nicePacket(std::move(packet));
+            nicePacket.Read();
+            bot->GetSession()->HandleAutoStoreBagItemOpcode(nicePacket);
+            if (bot->GetItemByPos(INVENTORY_SLOT_BAG_0, piece.slot))
+                continue;
+            if (!CanEquipUnseenItem(piece.slot, dest, piece.item))
+                continue;
+        }
+        if (Item* equipped = bot->EquipNewItem(dest, piece.item, true))
+            SetRandomProperty(bot, equipped, piece.randomProperty);
+        bot->AutoUnequipOffhandIfNeed();
+    }
+    return true;
+}
+
+bool PlayerbotFactory::PoolGear()
+{
+    if (!UsesGearPool(bot))
+        return false;
+
+    // Only what the search could have chosen: a piece kept from before (a looted drop above the quality limit, a weapon
+    // the build no longer uses) stays this bot's own.
+    PooledGear gear;
+    for (int32 slot : initSlotsOrder)
+        if (Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+        {
+            ItemTemplate const* proto = item->GetTemplate();
+            bool const armorSlot = slot == EQUIPMENT_SLOT_HEAD || slot == EQUIPMENT_SLOT_SHOULDERS ||
+                                   slot == EQUIPMENT_SLOT_CHEST || slot == EQUIPMENT_SLOT_WAIST ||
+                                   slot == EQUIPMENT_SLOT_LEGS || slot == EQUIPMENT_SLOT_FEET ||
+                                   slot == EQUIPMENT_SLOT_WRISTS || slot == EQUIPMENT_SLOT_HANDS;
+            if (proto->Quality > itemQuality || (proto->Class == ITEM_CLASS_WEAPON && !CanEquipWeapon(proto)) ||
+                (proto->Class == ITEM_CLASS_ARMOR && armorSlot && !CanEquipArmor(proto)))
+                continue;
+            gear.push_back({ uint8(slot), item->GetEntry(), item->GetItemRandomPropertyId() });
+        }
+    if (gear.empty())
+        return false;
+
+    std::lock_guard<std::mutex> lock(GearPoolLock);
+    std::vector<PooledGear>& sets = GearPool[GearPoolKeyOf(bot, itemQuality, gearScoreLimit)];
+    if (sets.size() >= GearPoolSize())
+        return false;
+    sets.push_back(std::move(gear));
+    return true;
+}
+
+void PlayerbotFactory::InitEquipment(bool incremental, bool second_chance, int32 onlySlot)
+{
+'@ 'the InitEquipment definition in PlayerbotFactory.cpp'
+
+Edit-Squid $factory @'
+#include <chrono>
+'@ @'
+#include <chrono>
+#include <map>
+#include <mutex>
+#include <tuple>
+'@ 'the chrono include added above in PlayerbotFactory.cpp'
