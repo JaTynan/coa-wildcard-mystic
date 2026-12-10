@@ -7838,3 +7838,55 @@ Edit-Core $paladin $handlers @'
 
 '@ 'the Shared Might handlers in aura_hero_paladin_improved_blessing_of_might'
 }
+
+# ---- Fix wave 2, code batch 24 (10 Dec 2026; the code part data batch 24 left out): sql/enchants/299-wave2-code-24.sql
+# binds the script.
+# - Shadow Embrace (40793, talent ranks 32385, 32387, 32392-32394): each tick of Drain Life (689 and its ranks to 47857;
+#   CoA copy 1100689 and its ranks) and Drain Soul (1120 and its ranks to 47855; CoA copy 1101120 and its ranks) applies
+#   the caster's rank debuff (32386, 32388-32391; stacks to 3 from its own row), as the tooltip says. The debuff lands at
+#   the start of the tick, so that tick already counts it. CoA's Shadow Embrace (1132385 and its ranks) names only
+#   Shadow Bolt and Haunt and is not covered.
+Write-Host "Patch: fix wave 2 code batch 24 (Shadow Embrace from Drain Life and Drain Soul ticks)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 24 (10 Dec 2026). sql/enchants/299-wave2-code-24.sql binds it to Drain Life and
+// Drain Soul (stock and CoA chains). Each tick applies the caster's Shadow Embrace rank debuff to the target.
+class spell_wcme_w2c24_shadow_embrace_drain : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c24_shadow_embrace_drain);
+
+    void ApplyShadowEmbrace(AuraEffect const* /*aurEff*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (!caster || !target || !target->IsAlive() || target->IsImmunedToDamage(caster, GetSpellInfo()))
+            return;
+        static constexpr std::array<std::pair<uint32, uint32>, 5> ranks = { {
+            { 32394, 32391 }, { 32393, 32390 }, { 32392, 32389 }, { 32387, 32388 }, { 32385, 32386 } } };
+        for (auto const& [talent, debuff] : ranks)
+            if (AuraEffect const* rank = caster->GetAuraEffect(talent, EFFECT_0))
+            {
+                caster->CastSpell(target, debuff, true, nullptr, rank);
+                return;
+            }
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_w2c24_shadow_embrace_drain::ApplyShadowEmbrace, EFFECT_ALL,
+            SPELL_AURA_ANY);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c24_shadow_embrace_drain);`n")
+Set-Content $file $text -NoNewline
+}
