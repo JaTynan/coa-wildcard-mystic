@@ -345,7 +345,7 @@ Edit-Squid $factory @'
     { return std::chrono::duration_cast<std::chrono::milliseconds>(RebuildClock::now() - from).count(); };
     long long buildMs = 0;
     long long gearMs = 0;
-    char const* gearSource = "search";
+    std::string gearSource = "search";
 '@ 'the achievement scope at the start of PlayerbotFactory::Randomize'
 
 Edit-Squid $factory @'
@@ -362,9 +362,10 @@ Edit-Squid $factory @'
         InitEquipment(incremental, incremental ? false : sPlayerbotAIConfig.twoRoundsGearInit);
 '@ @'
         auto const gearStart = RebuildClock::now();
-        bool const gearCopied = !incremental && EquipPooledGear();
+        uint32 gearSearched = 0;
+        bool const gearCopied = !incremental && EquipPooledGear(gearSearched);
         if (gearCopied)
-            gearSource = "pool copy";
+            gearSource = gearSearched ? "pool copy, " + std::to_string(gearSearched) + " searched" : "pool copy";
         else
             InitEquipment(incremental, incremental ? false : sPlayerbotAIConfig.twoRoundsGearInit);
         if (!incremental && !gearCopied && PoolGear())
@@ -394,8 +395,9 @@ Edit-Squid $factoryHeader @'
 '@ @'
     void InitEquipment(bool incremental, bool second_chance = false, int32 onlySlot = -1);
     // Wildcard (patch 21): a full rebuild of a random Wildcard bot wears a pooled gear set (EquipPooledGear, false when
-    // none is taken) or adds what the search gave it to the pool (PoolGear, true when it did).
-    bool EquipPooledGear();
+    // none is taken; `searched` counts the slots it had to search alone) or adds what the search gave it to the pool
+    // (PoolGear, true when it did).
+    bool EquipPooledGear(uint32& searched);
     bool PoolGear();
 '@ 'the InitEquipment declaration in PlayerbotFactory.h'
 
@@ -428,7 +430,8 @@ uint32 GearPoolSize()
 bool UsesGearPool(Player* bot)
 {
     return GearPoolSize() && IsWildcardHeroBot(bot) && sRandomPlayerbotMgr.IsRandomBot(bot) &&
-           !PlayerbotFactory::IsSelfFoundBot(bot) && bot->GetLevel() >= 5;
+           !PlayerbotFactory::IsSelfFoundBot(bot) && !PlayerbotFactory::SelfFoundAt(bot->GetLevel()) &&
+           bot->GetLevel() >= 5;
 }
 
 GearPoolKey GearPoolKeyOf(Player* bot, uint32 itemQuality, uint32 gearScoreLimit)
@@ -439,7 +442,7 @@ GearPoolKey GearPoolKeyOf(Player* bot, uint32 itemQuality, uint32 gearScoreLimit
 }
 }
 
-bool PlayerbotFactory::EquipPooledGear()
+bool PlayerbotFactory::EquipPooledGear(uint32& searched)
 {
     if (!UsesGearPool(bot))
         return false;
@@ -464,6 +467,7 @@ bool PlayerbotFactory::EquipPooledGear()
         if (!proto || !CanEquipItem(proto) || !CanEquipUnseenItem(piece.slot, dest, piece.item))
         {
             InitEquipment(false, false, piece.slot);
+            ++searched;
             continue;
         }
         if (oldItem)
@@ -490,10 +494,22 @@ bool PlayerbotFactory::PoolGear()
     if (!UsesGearPool(bot))
         return false;
 
+    // Only what the search could have chosen: a piece kept from before (a looted drop above the quality limit, a weapon
+    // the build no longer uses) stays this bot's own.
     PooledGear gear;
     for (int32 slot : initSlotsOrder)
         if (Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+        {
+            ItemTemplate const* proto = item->GetTemplate();
+            bool const armorSlot = slot == EQUIPMENT_SLOT_HEAD || slot == EQUIPMENT_SLOT_SHOULDERS ||
+                                   slot == EQUIPMENT_SLOT_CHEST || slot == EQUIPMENT_SLOT_WAIST ||
+                                   slot == EQUIPMENT_SLOT_LEGS || slot == EQUIPMENT_SLOT_FEET ||
+                                   slot == EQUIPMENT_SLOT_WRISTS || slot == EQUIPMENT_SLOT_HANDS;
+            if (proto->Quality > itemQuality || (proto->Class == ITEM_CLASS_WEAPON && !CanEquipWeapon(proto)) ||
+                (proto->Class == ITEM_CLASS_ARMOR && armorSlot && !CanEquipArmor(proto)))
+                continue;
             gear.push_back({ uint8(slot), item->GetEntry(), item->GetItemRandomPropertyId() });
+        }
     if (gear.empty())
         return false;
 
