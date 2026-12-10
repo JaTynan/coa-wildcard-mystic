@@ -91,6 +91,12 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
 (-12317, 0, 0, 0x0, 0x0, 0x0, 0x226A8, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0);
 -- The core's Runic Contagion rule (file 257 makes it cast the Rune Strike enabler), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `trigger_spells` = '' WHERE `enchant_spell` = 288975 AND `effect` = 0 AND `rule` = 0;
+-- Core proc row that file 297 replaces (Shadow Embrace chain: every direct-damage Shadow spell, not only Shadow Bolt and Haunt), put back as
+-- the core ships it.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-32385, 0, 5, 0x1, 0x40000, 0x0, 0x0, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0);
 -- Core proc rows that file 260 replaces (Primal Fury's Blood Frenzy, Natural Alacrity, Aspect of the Hawk and Dragonhawk, Reckoning,
 -- Blade Twisting, Holy Concentration, Go for the Throat, Serendipity, Infected Wounds, Earth and Moon, Focused Attacks, Piercing
 -- Shots, Cobra Strikes, Seal of Justice, Seal of Light), put back with the values the core ships (migrations applied; REPLACE,

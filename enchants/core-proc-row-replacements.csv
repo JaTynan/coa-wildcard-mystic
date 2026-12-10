@@ -41,6 +41,7 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -61846,Aspect of the Dragonhawk (Improved Aspect of the Hawk),0x40,0,0x150,0,,"replaced 9 Dec (file 260): melee and ranged abilities added to Auto Shot; restored by 000-reset",
 -20177,Reckoning,0x0,0,0x0,0,,"replaced 9 Dec (file 260): HitMask hit, miss, dodge, parry and block (core: normal and crit only); restored by 000-reset",
 -31124,Blade Twisting,0x10,0,0x10,0,,"replaced 9 Dec (file 260): SpellTypeMask damage or no damage so Shiv and Grappling Hook Follow-Up can proc; restored by 000-reset",
+-32385,Shadow Embrace,0x0,0,0x10000,0,,"replaced 10 Dec (file 297): any direct-damage Shadow spell counts, not only Shadow Bolt and Haunt; restored by 000-reset",
 -34753,Holy Concentration,0x0,0,0x14000,0,,"replaced 9 Dec (file 260): Smite and Holy Fire added to masks and the damage flag; restored by 000-reset",
 -34950,Go for the Throat,0x0,0,0x0,0,,"replaced 9 Dec (file 260): Cooldown 2000; restored by 000-reset",
 -63730,Serendipity,0x0,0,0x0,0,,"replaced 9 Dec (file 260): Smite and Renew added to the mask; restored by 000-reset",
