@@ -552,6 +552,17 @@ modules\playerbots.conf | AiPlayerbot.CoaLive.Enable = 0
 modules\playerbots.conf | AiPlayerbot.PerfMonEnabled = 0
 worldserver.conf | Appender.PlayerbotsPerf=2,4,0,Playerbots.log,w
 worldserver.conf | Logger.playerbots=4,PlayerbotsPerf
+
+# Cheap bot rebuilds (9 Dec, James; patches/21-bot-build-pool.ps1, needs the build with it): a full rebuild of a
+# Wildcard bot with no build left (a new bot, a move below its rolls' level) copies one of up to this many pooled variants of its archetype and
+# build instead of drafting roll by roll. A build's first rebuild drafts a variant, then one rebuild in four drafts
+# another until it has this many; the pool is drafted again after every restart. 0 = off (the old draft). Read at
+# server start.
+modules\playerbots.conf | AiPlayerbot.WildcardBuildPool = 8
+# Each full rebuild logs its build, gear and total time (patch 21) to Core\Logs\Rebuilds.log, timestamped, kept
+# across restarts. Compare the build time of "pool copy" lines with "draft" ones.
+worldserver.conf | Appender.Rebuilds=2,4,1,Rebuilds.log,a
+worldserver.conf | Logger.playerbots.rebuild=4,Rebuilds
 # Lag baseline night (30 Nov, James: "turn off lots of features and slowly bring them back online until we find
 # the issue"). The 19 Nov update (SQUID 2.9.4 to 3.0, with CoA's living world, economy, souls and chat) is when the
 # lag began; the bot-activity settings are the same as when 1,250 bots and 4 players ran well. So for ONE evening

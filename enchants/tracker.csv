@@ -2526,7 +2526,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81253,Conservation,Epic,1175981,standard,,working (audit),,,,,
 281632,Conservation,Epic,201948,standard,,working (audit),,,,,
 414080,Consumed by Fire,Legendary,1178400,standard,,working (audit),,,,,
-81519,Consuming Flames,Epic,1176066,standard,,working (audit),,,,,
+81519,Consuming Flames,Epic,1176066,standard,,unverified,"Fire crit penalty 5% and Ignite damage over time +15% (spell row rebuilt, wcme_spellaffect_dbc on CoA Ignite; stock Ignite in code, patch 55 code batch 15)",,276-wave2-data-15-spells.sql,,"the 2026-11 audit said working; the row actually had a 12% penalty and no Ignite part"
 930060,Contagion,Rare,1175821,standard,,working (audit),,,,,
 81185,Contagious,Epic,1175959,standard,,working (audit),,,,,
 977788,Continued Power,Epic,1178630,standard,,working (audit),,,,,
