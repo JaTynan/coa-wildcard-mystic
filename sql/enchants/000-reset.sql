@@ -97,6 +97,11 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
     `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (-32385, 0, 5, 0x1, 0x40000, 0x0, 0x0, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0);
+-- Core proc row that file 300 replaces (Frozen Power, cooldown 10 seconds), put back as the core ships it.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-63373, 0, 11, 0x80000000, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0);
 -- Core proc rows that file 260 replaces (Primal Fury's Blood Frenzy, Natural Alacrity, Aspect of the Hawk and Dragonhawk, Reckoning,
 -- Blade Twisting, Holy Concentration, Go for the Throat, Serendipity, Infected Wounds, Earth and Moon, Focused Attacks, Piercing
 -- Shots, Cobra Strikes, Seal of Justice, Seal of Light), put back with the values the core ships (migrations applied; REPLACE,
@@ -150,6 +155,9 @@ INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap
 -- Spell groups we add (file 292: Anticipation, Dual Wield, Blade Flurry and Sweeping Strikes), ids 2190001-2190003.
 DELETE FROM `spell_group` WHERE `id` IN (2190001, 2190002, 2190003);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190001, 2190002, 2190003);
+-- Spell group we add (file 300: Nerves of Cold Steel with Dual Wield Mastery), id 2190006.
+DELETE FROM `spell_group` WHERE `id` IN (2190006);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190006);
 -- Pet auras we add (file 195), listed in wcme_owned as spell_pet_auras.
 DELETE `p` FROM `spell_pet_auras` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_pet_auras' AND `o`.`id` = `p`.`spell`;
 -- Mystic Enchant cards we add or switch on (file 184, written by client-patch/custom_cards.py), read by the patched
