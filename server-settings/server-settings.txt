@@ -594,7 +594,8 @@ worldserver.conf | Appender.Rebuilds=2,4,1,Rebuilds.log,a
 worldserver.conf | Logger.playerbots.rebuild=4,Rebuilds
 # Bot timing log (11 Dec, James: track logins and the 2.6 s buff freeze; patch A3, needs the build with it):
 # every bot login (load and setup ms) and every bot buff run of 100 ms or more (spell, target, group size) go to
-# Core\Logs\BotTiming.log, timestamped, kept across restarts. Remove these two lines to stop it.
+# Core\Logs\BotTiming.log, timestamped, kept across restarts. To stop it, set the Logger line to 0,BotTiming (deleting
+# it sends the lines to Playerbots.log).
 worldserver.conf | Appender.BotTiming=2,4,1,BotTiming.log,a
 worldserver.conf | Logger.playerbots.timing=4,BotTiming
 # Lag baseline night (30 Nov, James: "turn off lots of features and slowly bring them back online until we find

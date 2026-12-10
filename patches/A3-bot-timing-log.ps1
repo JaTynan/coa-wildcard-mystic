@@ -6,9 +6,11 @@
 # - every bot login: the time to load it into the world (the core's login from the database, on the world thread) and
 #   the time of the bot setup that follows (PlayerbotHolder::OnBotLogin, run later from the bot operation queue);
 # - every "coa buff" run of 100 ms or more: its total time, the time of the cast it tried, the spell, the target, how
-#   many buffs and stances the bot knows and how many group members were near.
+#   many buffs and stances the bot knows and how many group members were near, plus how many casts the run tried in
+#   all and their total time (the rest of the run is the checks before them).
 #
-# Logging only: no behaviour changes. With the logger off (no Logger.playerbots.timing line) nothing is written.
+# Logging only: no behaviour changes. Logger.playerbots.timing=0 turns it off (deleting the line would send it to
+# Playerbots.log, the parent logger).
 # Needs 20-bots.ps1 first (it adds the CoA bot code these anchors are in). Settings in server-settings.txt. Run by the
 # build from the workspace root. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -37,9 +39,9 @@ Edit-Squid $mgr @'
     sRandomPlayerbotMgr.OnPlayerLogin(bot);
     auto op = std::make_unique<OnBotLoginOperation>(bot->GetGUID(), masterAccountId);
 '@ @'
-    sRandomPlayerbotMgr.OnPlayerLogin(bot);
     LOG_INFO("playerbots.timing", "Bot login {} (level {}, map {}): loaded in {} ms", bot->GetName(),
              bot->GetLevel(), bot->GetMapId(), GetMSTimeDiffToNow(loginLoadStart));
+    sRandomPlayerbotMgr.OnPlayerLogin(bot);
     auto op = std::make_unique<OnBotLoginOperation>(bot->GetGUID(), masterAccountId);
 '@ 'the queued OnBotLoginOperation in HandlePlayerBotLoginCallback'
 
@@ -92,6 +94,8 @@ struct SlowBuffRun
     uint32 spellId = 0;
     std::string target = "none";
     uint32 castMs = 0;
+    uint32 castCalls = 0;
+    uint32 castMsTotal = 0;
 
     explicit SlowBuffRun(Player* bot) : bot(bot) {}
 
@@ -100,6 +104,8 @@ struct SlowBuffRun
         uint32 const castStart = getMSTime();
         bool const cast = botAI->CastSpell(id, member);
         castMs = GetMSTimeDiffToNow(castStart);
+        ++castCalls;
+        castMsTotal += castMs;
         spellId = id;
         target = member == bot ? "self" : member->GetName();
         return cast;
@@ -111,8 +117,9 @@ struct SlowBuffRun
         if (totalMs < ThresholdMs)
             return;
         LOG_INFO("playerbots.timing", "Slow coa buff: {} (level {}, map {}) took {} ms; cast of spell {} on {} "
-                 "took {} ms; {} buffs and stances known, {} group members near", bot->GetName(), bot->GetLevel(),
-                 bot->GetMapId(), totalMs, spellId, target, castMs, buffs, members);
+                 "took {} ms; {} casts tried in {} ms; {} buffs and stances known, {} group members near",
+                 bot->GetName(), bot->GetLevel(), bot->GetMapId(), totalMs, spellId, target, castMs, castCalls,
+                 castMsTotal, buffs, members);
     }
 };
 
