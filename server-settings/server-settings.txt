@@ -748,7 +748,7 @@ modules\playerbots.conf | AiPlayerbot.WildcardGroupFivePct = 5
 # Away from real players only 5% of bots are awake (was 15%); bots in a player's zone or within 150 yards stay
 # fully active. Lets the far world sleep so the zones with players get the CPU (7 Nov, 1,250 bots).
 # 70% of far bots awake (11 Dec, James, with 600 online below). Night test 10-11 Dec, empty server, SmartScale off:
-# ~630 online with 45% / 80% awake (~445 / ~540 awake bots) ran 35 / 38 ms average, 2,000 online with ~185 awake 109 ms.
+# ~630 online with 45% / 80% awake (~445 / ~540 awake bots) ran 35 / 38 ms average; 2,000 online, ~185 awake: 109.
 # Bots online cost the tick; awake share barely does. SmartScale stays on: past 50 ms ticks it puts far bots back to
 # sleep, all of them past 200 ms. Was 50 (#519), 5 before; undo: 50.
 modules\playerbots.conf | AiPlayerbot.BotActiveAlone = 70
@@ -804,7 +804,8 @@ worldserver.conf | LoginDatabase.WorkerThreads = 2
 # fits too many bots awake around the player (H5). If they fall clearly below 15%, bot load is the lever; if not,
 # it is not. The interval (30) and CoA Live (off) stay as on 26 Nov so this is the only difference. To end it: 750.
 # 600 bots (11 Dec, James): fewer online, most of them awake (BotActiveAlone 70 above), from the 10-11 Dec night test.
-# Next: a 2,000-character pool with these 600 online in rotation (Density), once builds and gear are prebaked. Undo: 750.
+# Next: a 2,000-character pool with these 600 online in rotation (Density), once builds and gear are prebaked.
+# Undo: 750.
 modules\playerbots.conf | AiPlayerbot.MinRandomBots = 600
 modules\playerbots.conf | AiPlayerbot.MaxRandomBots = 600
 # Capitals felt empty: bots pick a city visit more often (bank, auction house, trainers). 16 Nov: 10 -> 30.
