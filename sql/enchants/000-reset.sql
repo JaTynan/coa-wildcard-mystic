@@ -214,4 +214,10 @@ INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap
 -- Spell groups we add (file 295: healing and all-damage talents that do not stack), ids 2190004-2190005.
 DELETE FROM `spell_group` WHERE `id` IN (2190004, 2190005);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190004, 2190005);
+-- Item 9200838 (file 307: Icy Onslaught's scroll) back to the core's values (pending migration 20261005_01).
+UPDATE `item_template` SET `class` = 15, `subclass` = 1, `SoundOverrideSubclass` = -1, `name` = 'Soul of Ascension',
+    `Quality` = 5, `Flags` = 131072, `FlagsExtra` = 0, `BuyPrice` = 0, `SellPrice` = 0, `InventoryType` = 0,
+    `AllowableClass` = -1, `AllowableRace` = -1, `ItemLevel` = 4, `RequiredLevel` = 1, `maxcount` = 0, `stackable` = 1000,
+    `bonding` = 1
+WHERE `entry` = 9200838;
 DELETE FROM `wcme_owned`;
