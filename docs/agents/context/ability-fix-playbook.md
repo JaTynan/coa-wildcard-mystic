@@ -34,6 +34,9 @@ Re-triage with `docs/agents/context/ability-fix-playbook.md` section 4 when the 
   own section, preflight PASS and the syntax check (wildcard-patch-authoring).
 - The PR table has one row per entry: entry, before, change, copies covered, needs build, test, "triage right?".
 - Do not edit the ledger in the batch; the lead updates the rows after the merge.
+- Patch notes: one `Changelog:` line per changed entry, tagged with its ledger class, in plain player words
+  (`fix: [Warlock] Backdraft | now also shortens Beam of Hatred`). Code PRs add `[With the next server build]`.
+  Format in `docs/website-guidelines.md`; no summary line.
 - Paired code PR (James, 9 Dec): the entries the data batch finds need C++ go into a code PR opened with it (about
   10, its own patch 55 section), not back to the ledger as skipped. The data author writes each one's hook and design
   in its report so the code author starts from it. The data PR may merge first; the code PR follows with the build.

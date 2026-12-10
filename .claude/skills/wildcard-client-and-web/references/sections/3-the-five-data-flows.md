@@ -23,9 +23,11 @@ cache 30 s) and `/api/pets` (built at start, cached 6 h). Both read the live ser
 `server info`, config files, the databases (read only), DBC and map files.
 
 **D. Recent changes.** The publisher asks GitHub for merged pull requests of the last 7 days and writes
-`changelog.json` by day, then by type (New, Balance changes, Bug fixes, Server, Website and launcher, Known issues).
-Typed `Changelog: <type>: <subject> | <what changed>` lines in the PR body set the entries (templates: the
+`changelog.json` by day, then by area (New, Abilities and talents by class, Mystic Enchants, Items, Dungeons, World,
+Bots, Interface, Website, Server, Known issues), one dot point per change (`launcher/Changelog.ps1`). Typed
+`Changelog: <type>: [<class or area>] <subject> | <what changed>` lines in the PR body set the entries (templates: the
 docs-and-publishing skill, `references/templates.md`); without one the title is used and its type guessed.
+`launcher/changelog-notes.txt` replaces a merged PR's lines.
 `Changelog: skip` hides the PR; `internal` entries are only counted.
 
 **E. Report Bug.** The in-game window sends the report to the world server (a CoA core feature), which writes a

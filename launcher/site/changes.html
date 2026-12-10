@@ -8,15 +8,29 @@
 <title>Wildcard changes</title>
 <link rel="stylesheet" href="style.css">
 <style>
-  /* Changes only */
-  .day { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 18px 0; border-top: 1px solid var(--line); }
+  /* Changes only: hotfix-notes layout, day, then area, then class or group, one dot point per change. */
+  .day { padding: 22px 0; border-top: 1px solid var(--line); }
   .day:first-child { border-top: 0; padding-top: 0; }
-  .day h2 { font-size: 15px; color: var(--gold); margin: 2px 0 0; position: sticky; top: calc(var(--header-h, 61px) + 15px); align-self: start; }
-  .day ul { margin: 0; }
-  .day li { margin: 0 0 6px; }
-  .day h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 0 6px; }
-  .day h3:first-child { margin-top: 2px; }
-  @media (max-width: 620px) { .day { grid-template-columns: 1fr; gap: 6px; } .day h2 { position: static; } }
+  .day > h2 { font-size: 22px; margin: 0 0 4px; }
+  .day .jump { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 6px; font-size: 14px; }
+  .day .jump a { color: var(--muted); text-decoration: none; }
+  .day .jump a:hover { color: var(--accent); }
+  .day .jump b { color: var(--text); font-weight: 600; }
+  .area { margin: 18px 0 0; }
+  .area > h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; margin: 0 0 6px; padding: 0 0 6px;
+               border-bottom: 1px solid var(--line); }
+  .area h4 { font-size: 15px; color: var(--bright); margin: 12px 0 4px; }
+  .area ul { margin: 0; padding-left: 22px; max-width: 80ch; }
+  .area li { margin: 0 0 6px; }
+  .area li::marker { color: var(--muted); }
+  .area details.group { margin: 4px 0; }
+  .area details.group > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 8px;
+                                  padding: 6px 0; }
+  .area details.group > summary::-webkit-details-marker { display: none; }
+  .area details.group > summary::before { content: "\25B8"; color: var(--accent); width: 1em; }
+  .area details.group[open] > summary::before { content: "\25BE"; }
+  .area details.group > summary h4 { display: inline; margin: 0; }
+  .area details.group > summary:hover h4 { color: var(--accent); }
 </style>
 <script src="site.js"></script>
 </head>
@@ -26,27 +40,48 @@
   <header class="page-head">
     <p class="eyebrow">Changes</p>
     <h1>What's changed</h1>
-    <p class="lede">Everything that went live in the last week, newest first. Changes arrive with the nightly restart
-      at 4:00 am (Sydney time), sometimes sooner.</p>
+    <p class="lede">Everything that went live in the last week, newest first, grouped by area. Changes arrive with the
+      nightly restart at 4:00 am (Sydney time), sometimes sooner.</p>
   </header>
   <section class="card" id="days"><p class="note">Loading...</p></section>
 </main>
 <script>
 const { el, changeItem } = Wildcard;
 const box = document.getElementById("days");
+const count = (n, one, many) => n + " " + (n === 1 ? one : many);
+// James, 10 Dec: a class with more changes than this starts folded, showing its name and count.
+const COLLAPSE_OVER = 8;
 Wildcard.changes().then((days) => {
   box.textContent = "";
   if (!days.length) { box.append(el("p", { class: "note" }, "Nothing new in the last week.")); return; }
-  for (const day of days) {
-    const body = el("div", {});
-    for (const section of day.sections) {
-      if (section.heading) body.append(el("h3", { class: "change-section " + section.type }, section.heading));
-      body.append(el("ul", {}, section.items.map(changeItem)));
-    }
+  days.forEach((day, d) => {
+    const body = el("div", { class: "day" }, el("h2", {}, day.label));
+    const jump = el("nav", { class: "jump", "aria-label": "Areas changed on " + day.label });
+    day.sections.forEach((section, s) => {
+      const id = "d" + d + "-" + (section.type || s);
+      const area = el("section", { class: "area", id });
+      if (section.heading) {
+        area.append(el("h3", { class: "change-section " + section.type }, section.heading));
+        jump.append(el("a", { href: "#" + id }, el("b", {}, section.heading), " " + section.items.length));
+      }
+      for (const group of section.groups) {
+        const list = el("ul", {}, group.items.map(changeItem));
+        if (group.heading && group.items.length > COLLAPSE_OVER) {
+          area.append(el("details", { class: "group" },
+            el("summary", {}, el("h4", {}, group.heading), " ", el("span", { class: "note" },
+              count(group.items.length, "change", "changes"))), list));
+          continue;
+        }
+        if (group.heading) area.append(el("h4", {}, group.heading));
+        area.append(list);
+      }
+      body.append(area);
+    });
+    if (day.sections.length > 1) body.children[0].after(jump);
     if (day.hidden) body.append(el("p", { class: "note" },
-      `Plus ${day.hidden} behind-the-scenes change${day.hidden === 1 ? "" : "s"} (tools and documents).`));
-    box.append(el("div", { class: "day" }, el("h2", {}, day.label), body));
-  }
+      `Plus ${count(day.hidden, "behind-the-scenes change", "behind-the-scenes changes")} (tools and documents).`));
+    box.append(body);
+  });
 }, () => { box.innerHTML = '<p class="note">The change list is not available right now.</p>'; });
 </script>
 </body>

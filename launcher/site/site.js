@@ -176,44 +176,53 @@ const Wildcard = (() => {
     }
   }
 
-  // The changelog the publish step writes next to the pages: the last week of changes, by day, then by type
-  // (sections). An older changelog.json has plain text items only; they become one untitled section.
+  // The changelog the publish step writes next to the pages (launcher/Changelog.ps1): the last week of changes, by
+  // day, then by area (sections), then by class or group. Older changelog.json files have sections without groups, or
+  // plain text items only; they become one untitled group.
   let changesPromise = null;
   const list = (x) => (Array.isArray(x) ? x : (x ? [x] : []));
+  const changeEntry = (i) => ({ type: i.type || "", subject: i.subject || i.text, detail: i.detail || "",
+                                note: i.note || "", change: i.change || null, condition: i.condition || "" });
   function changes() {
     if (!changesPromise) {
       changesPromise = fetch("changelog.json", { cache: "no-store" }).then((r) => r.json()).then((log) => {
         return list(log.days).map((day) => {
           const sections = day.sections ? list(day.sections).map((s) => ({ type: s.type, heading: s.heading,
-            items: list(s.items).map((i) => ({ subject: i.subject || i.text, detail: i.detail || "", note: i.note || "",
-                                              change: i.change || null })) }))
-            : [{ type: "", heading: "", items: list(day.items).map((i) => ({ subject: i.text, detail: "", note: "" })) }];
+            groups: s.groups ? list(s.groups).map((g) => ({ heading: g.heading || "", items: list(g.items).map(changeEntry) }))
+                             : [{ heading: "", items: list(s.items).map(changeEntry) }] }))
+            : [{ type: "", heading: "", groups: [{ heading: "", items: list(day.items).map((i) => changeEntry({ text: i.text || i })) }] }];
+          for (const s of sections) s.items = s.groups.flatMap((g) => g.items.map((i) => Object.assign({ group: g.heading }, i)));
           return { label: day.label || day.date, sections, hidden: day.behindTheScenes || 0,
-                   items: sections.flatMap((s) => s.items.map((i) => Object.assign({ type: s.type, heading: s.heading }, i))) };
+                   items: sections.flatMap((s) => s.items.map((i) => Object.assign({ area: s.type, heading: s.heading }, i))) };
         });
       });
     }
     return changesPromise;
   }
 
-  // One change as a list item, highlighted the way patch notes are: the ability or system in the accent colour, numbers
-  // in bold, and for a balance change the new value highlighted with an arrow and the old value muted.
+  // One change as a dot point, written the way hotfix notes are: a plain sentence, the ability or system first in
+  // bold, numbers in blue, and for a balance change the new value highlighted with an arrow and the old one muted.
   function withNumbers(text) {
     const parts = String(text).split(/(\d+(?:\.\d+)?%?)/);
     return parts.map((part, i) => (i % 2 ? el("b", { class: "change-num" }, part) : part));
   }
+  const sentenceEnd = (text) => (/[.!?)]$/.test(text) ? "" : ".");
   function changeItem(item) {
-    const li = el("li", { class: "change" });
-    if (item.detail || item.change) li.append(el("b", { class: "change-subject" }, item.subject), ": ");
-    else li.append(...withNumbers(item.subject));
+    const li = el("li", { class: "change" + (item.type ? " " + item.type : "") });
     const c = item.change;
+    if (item.condition) li.append(el("i", { class: "change-when" }, "[" + item.condition + "]"), " ");
     if (c && c.before && c.after) {
       const arrow = c.direction === "up" ? "\u25B2 " : c.direction === "down" ? "\u25BC " : "";
       const verb = c.direction === "up" ? " increased to " : c.direction === "down" ? " reduced to " : " now ";
-      li.append(c.stat || "", verb, el("span", { class: "change-new" }, arrow + c.after), " ",
-                el("span", { class: "change-old" }, "(was " + c.before + ")"));
-    } else if (item.detail) li.append(...withNumbers(item.detail));
-    if (item.note) li.append(el("div", { class: "note change-note" }, "Developer's note: " + item.note));
+      li.append(el("b", { class: "change-subject" }, item.subject), " ", c.stat || "", verb,
+                el("span", { class: "change-new" }, arrow + c.after), " ",
+                el("span", { class: "change-old" }, "(was " + c.before + ")"), ".");
+    } else if (item.detail) {
+      const joined = /^[a-z]/.test(item.detail);
+      li.append(el("b", { class: "change-subject" }, item.subject), joined ? " " : ": ", ...withNumbers(item.detail),
+                sentenceEnd(item.detail));
+    } else li.append(...withNumbers(item.subject), sentenceEnd(item.subject));
+    if (item.note) li.append(el("div", { class: "note change-note" }, "Developers' notes: " + item.note));
     return li;
   }
 
