@@ -747,10 +747,11 @@ modules\playerbots.conf | AiPlayerbot.WildcardGroupFivePct = 5
 # Bots far from any player mostly idle (bots in your zone, within 150 yards or in combat stay active)
 # Away from real players only 5% of bots are awake (was 15%); bots in a player's zone or within 150 yards stay
 # fully active. Lets the far world sleep so the zones with players get the CPU (7 Nov, 1,250 bots).
-# Awake-bot round 1 (11 Dec, James): 50% of far bots awake instead of 5%, to see what more awake bots cost with players
-# on (10 Dec: sleeping bots cost almost as much as awake ones, ~37 ms at 750). SmartScale stays on: past 50 ms ticks it
-# puts far bots back to sleep, all of them past 200 ms. Next round 100 if the tick holds; undo: 5.
-modules\playerbots.conf | AiPlayerbot.BotActiveAlone = 50
+# 70% of far bots awake (11 Dec, James, with 600 online below). Night test 10-11 Dec, empty server, SmartScale off:
+# ~630 online with 45% / 80% awake (~445 / ~540 awake bots) ran 35 / 38 ms average; 2,000 online, ~185 awake: 109.
+# Bots online cost the tick; awake share barely does. SmartScale stays on: past 50 ms ticks it puts far bots back to
+# sleep, all of them past 200 ms. Was 50 (#519), 5 before; undo: 50.
+modules\playerbots.conf | AiPlayerbot.BotActiveAlone = 70
 # Wake bots near players, not whole zones (8 Nov): with two players questing in different zones, each zone woke all its
 # bots and the world update slowed (95% under 62-72 ms, spikes to 485). Only bots within 300 yards of a real player
 # (view distance is 100) stay fully awake; the far side of a zone sleeps until someone gets close, so each extra
@@ -802,8 +803,11 @@ worldserver.conf | LoginDatabase.WorkerThreads = 2
 # 18% of player-online records on 24, 25 and 26 Nov). The freezes come in bursts while the player is active, which
 # fits too many bots awake around the player (H5). If they fall clearly below 15%, bot load is the lever; if not,
 # it is not. The interval (30) and CoA Live (off) stay as on 26 Nov so this is the only difference. To end it: 750.
-modules\playerbots.conf | AiPlayerbot.MinRandomBots = 750
-modules\playerbots.conf | AiPlayerbot.MaxRandomBots = 750
+# 600 bots (11 Dec, James): fewer online, most of them awake (BotActiveAlone 70 above), from the 10-11 Dec night test.
+# Next: a 2,000-character pool with these 600 online in rotation (Density), once builds and gear are prebaked.
+# Undo: 750.
+modules\playerbots.conf | AiPlayerbot.MinRandomBots = 600
+modules\playerbots.conf | AiPlayerbot.MaxRandomBots = 600
 # Capitals felt empty: bots pick a city visit more often (bank, auction house, trainers). 16 Nov: 10 -> 30.
 # 9 Dec (James): still about 10 bots in Stormwind. Away from players 5% of bots are awake, so each picks a new
 # activity about every 20 minutes; at 30 of about 170 weight a free Alliance bot visited a city every ~2 hours,
