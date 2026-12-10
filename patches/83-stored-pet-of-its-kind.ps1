@@ -44,7 +44,7 @@ Edit-Core 'core/src/server/game/Entities/Pet/Pet.h' $getInfo ($getInfo + @'
     // stable slots (true when they do, or when that pet is not a tamed one) ...
     static bool WcmeRoomToBringBack(Player const* owner, uint32 creatureId);
     // ... and go there before it comes back: the pet out first, then the stored ones. False (with "too many pets")
-    // only when the pet out is tamed and no slot is free.
+    // when they don't fit; then nothing moves.
     static bool WcmeMakeRoomToBringBack(Player* owner, uint32 creatureId);
 
 '@) 'Pet::GetLoadPetInfo in Pet.h'
@@ -133,6 +133,11 @@ bool Pet::WcmeMakeRoomToBringBack(Player* owner, uint32 creatureId)
     uint32 const wanted = stable ? WcmeTamedPetNumber(*stable, creatureId) : 0;
     if (!wanted)
         return true;
+    if (!WcmeRoomToBringBack(owner, creatureId))
+    {
+        owner->SendTameFailure(PET_TAME_TOO_MANY);
+        return false;
+    }
     auto const moveTo = [owner](uint32 petNumber, std::size_t slot)
     {
         CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_CHAR_PET_SLOT_BY_ID);
