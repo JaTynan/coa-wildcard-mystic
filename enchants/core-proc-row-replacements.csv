@@ -50,3 +50,9 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -53234,Piercing Shots,0x0,0,0x0,0,,"replaced 9 Dec (file 260): masks cover all six named shots; restored by 000-reset",
 -53256,Cobra Strikes,0x0,0,0x0,0,,"replaced 9 Dec (file 260): family masks cleared so any melee or ranged ability crit counts; restored by 000-reset",
 20164,Seal of Justice,0x0,0,0x0,0,,"replaced 9 Dec (file 260): Cooldown 10000; restored by 000-reset",
+19306,Counterattack rank 1 (spell_bonus_data),,,,,,"replaced 10 Dec (file 295): core gave 20% of attack power; ours 60% of attack power and 60% of spell power, as the tooltip says","spell_bonus_data (19306,0,0,0.2,0,'Hunter - Counterattack')"
+20909,Counterattack rank 2 (spell_bonus_data),,,,,,"replaced 10 Dec (file 295): core gave 20% of attack power; ours 60% of attack power and 60% of spell power, as the tooltip says","spell_bonus_data (20909,0,0,0.2,0,'Hunter - Counterattack')"
+20910,Counterattack rank 3 (spell_bonus_data),,,,,,"replaced 10 Dec (file 295): core gave 20% of attack power; ours 60% of attack power and 60% of spell power, as the tooltip says","spell_bonus_data (20910,0,0,0.2,0,'Hunter - Counterattack')"
+27067,Counterattack rank 4 (spell_bonus_data),,,,,,"replaced 10 Dec (file 295): core gave 20% of attack power; ours 60% of attack power and 60% of spell power, as the tooltip says","spell_bonus_data (27067,0,0,0.2,0,'Hunter - Counterattack')"
+48998,Counterattack rank 5 (spell_bonus_data),,,,,,"replaced 10 Dec (file 295): core gave 20% of attack power; ours 60% of attack power and 60% of spell power, as the tooltip says","spell_bonus_data (48998,0,0,0.2,0,'Hunter - Counterattack')"
+48999,Counterattack rank 6 (spell_bonus_data),,,,,,"replaced 10 Dec (file 295): core gave 20% of attack power; ours 60% of attack power and 60% of spell power, as the tooltip says","spell_bonus_data (48999,0,0,0.2,0,'Hunter - Counterattack')"

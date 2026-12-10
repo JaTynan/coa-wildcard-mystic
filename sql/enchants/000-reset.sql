@@ -149,4 +149,15 @@ DROP TABLE IF EXISTS `wcme_core_spell_proc`, `wcme_wrote_spell_proc`, `wcme_core
 DELETE `c` FROM `spell_custom_attr` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_custom_attr' AND `o`.`id` = `c`.`spell_id`;
 -- Spell group rows we add to group 1061 (files 286 and 288: Stormbound Shot, Storm Sever, Shadow Sever), listed in wcme_owned as spell_group.
 DELETE `g` FROM `spell_group` `g` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_group' AND `o`.`id` = `g`.`spell_id` AND `g`.`id` = 1061;
+-- Core bonus rows that file 295 replaces (Counterattack), put back as the core ships them, so removing file 295 restores them.
+INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(19306,0,0,0.2,0,'Hunter - Counterattack'),
+(20909,0,0,0.2,0,'Hunter - Counterattack'),
+(20910,0,0,0.2,0,'Hunter - Counterattack'),
+(27067,0,0,0.2,0,'Hunter - Counterattack'),
+(48998,0,0,0.2,0,'Hunter - Counterattack'),
+(48999,0,0,0.2,0,'Hunter - Counterattack');
+-- Spell groups we add (file 295: healing and all-damage talents that do not stack), ids 2190004-2190005.
+DELETE FROM `spell_group` WHERE `id` IN (2190004, 2190005);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190004, 2190005);
 DELETE FROM `wcme_owned`;
