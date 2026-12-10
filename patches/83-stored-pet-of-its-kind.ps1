@@ -10,8 +10,9 @@
 #   mechanical: Revive Mechanical 91638; giant: Revive Giant 91643
 # (for the creature kinds, any pet whose creature is of that type, tamed with Enslave Demon or Dominate Undead or
 # summoned). With none of its kind the cast fails with "you have no pet". A dead pet of another kind that is out goes
-# back to the stored list first (a tamed one to a free stable slot). The core deletes every tamed pet left outside the
-# stable once another becomes current, so before a revive the other tamed pets waiting outside go to free stable slots.
+# back to the stored list first. The core deletes every tamed pet left outside the stable once another tamed pet
+# becomes current, so when a tamed pet is brought back the other tamed pets (the one out included) go to free stable
+# slots first, and with too few free slots the cast fails with "too many pets" and nothing moves.
 # A pet brought back keeps its name.
 # The family calls of the taming module (Call Pet, Summon Demon, Raise Undead, ...) pick a live pet before a dead one
 # and one outside the stable before a stabled one, and bring a dead one out as the current pet before saying it is
@@ -38,10 +39,13 @@ Edit-Core 'core/src/server/game/Entities/Pet/Pet.h' $getInfo ($getInfo + @'
     static Optional<uint32> WcmeStoredPetFor(Player const* owner, uint32 spellId);
     // Wildcard: loads that stored pet (health in percent, 0 for as saved); false if it couldn't be loaded.
     static bool WcmeBringBack(Player* owner, uint32 creatureId, uint32 healthPct);
-    // Wildcard: the first free stable slot, if any.
-    static Optional<std::size_t> WcmeFreeStableSlot(PetStable const& stable);
-    // Wildcard: moves the tamed pets outside the stable, other than the one of keepCreatureId, to free stable slots.
-    static void WcmeStableOthers(Player* owner, uint32 keepCreatureId);
+    // Wildcard: the core deletes every tamed pet left outside the stable once another tamed pet becomes current. So
+    // when the stored pet of creatureId is a tamed one, the other tamed pets outside the stable must fit in free
+    // stable slots (true when they do, or when that pet is not a tamed one) ...
+    static bool WcmeRoomToBringBack(Player const* owner, uint32 creatureId);
+    // ... and go there before it comes back: the pet out first, then the stored ones. False (with "too many pets")
+    // only when the pet out is tamed and no slot is free.
+    static bool WcmeMakeRoomToBringBack(Player* owner, uint32 creatureId);
 
 '@) 'Pet::GetLoadPetInfo in Pet.h'
 
@@ -90,7 +94,7 @@ Optional<uint32> Pet::WcmeStoredPetFor(Player const* owner, uint32 spellId)
     return latest ? latest->CreatureId : 0u;
 }
 
-Optional<std::size_t> Pet::WcmeFreeStableSlot(PetStable const& stable)
+static Optional<std::size_t> WcmeFreeStableSlot(PetStable const& stable)
 {
     for (std::size_t slot = 0; slot < stable.MaxStabledPets && slot < stable.StabledPets.size(); ++slot)
         if (!stable.StabledPets[slot])
@@ -98,11 +102,37 @@ Optional<std::size_t> Pet::WcmeFreeStableSlot(PetStable const& stable)
     return {};
 }
 
-void Pet::WcmeStableOthers(Player* owner, uint32 keepCreatureId)
+static uint32 WcmeTamedPetNumber(PetStable const& stable, uint32 creatureId)
+{
+    PetStable::PetInfo const* wanted = Pet::GetLoadPetInfo(stable, creatureId, 0, false).first;
+    return wanted && wanted->Type == HUNTER_PET ? wanted->PetNumber : 0;
+}
+
+bool Pet::WcmeRoomToBringBack(Player const* owner, uint32 creatureId)
+{
+    PetStable const* stable = owner->GetPetStable();
+    uint32 const wanted = stable ? WcmeTamedPetNumber(*stable, creatureId) : 0;
+    if (!wanted)
+        return true;
+    std::size_t waiting = 0;
+    if (stable->CurrentPet && stable->CurrentPet->Type == HUNTER_PET && stable->CurrentPet->PetNumber != wanted)
+        ++waiting;
+    for (PetStable::PetInfo const& pet : stable->UnslottedPets)
+        if (pet.Type == HUNTER_PET && pet.PetNumber != wanted)
+            ++waiting;
+    std::size_t free = 0;
+    for (std::size_t slot = 0; slot < stable->MaxStabledPets && slot < stable->StabledPets.size(); ++slot)
+        if (!stable->StabledPets[slot])
+            ++free;
+    return waiting <= free;
+}
+
+bool Pet::WcmeMakeRoomToBringBack(Player* owner, uint32 creatureId)
 {
     PetStable* stable = owner->GetPetStable();
-    if (!stable)
-        return;
+    uint32 const wanted = stable ? WcmeTamedPetNumber(*stable, creatureId) : 0;
+    if (!wanted)
+        return true;
     auto const moveTo = [owner](uint32 petNumber, std::size_t slot)
     {
         CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_CHAR_PET_SLOT_BY_ID);
@@ -111,26 +141,32 @@ void Pet::WcmeStableOthers(Player* owner, uint32 keepCreatureId)
         stmt->SetData(2, petNumber);
         CharacterDatabase.Execute(stmt);
     };
-    bool kept = false;
-    if (stable->CurrentPet && !owner->GetPet())
+
+    if (Pet* out = owner->GetPet(); out && out->getPetType() == HUNTER_PET)
     {
-        if (stable->CurrentPet->CreatureId == keepCreatureId)
-            kept = true;
-        else if (stable->CurrentPet->Type == HUNTER_PET)
-            if (Optional<std::size_t> const slot = WcmeFreeStableSlot(*stable))
-            {
-                moveTo(stable->CurrentPet->PetNumber, *slot);
-                stable->StabledPets[*slot] = std::move(stable->CurrentPet);
-                stable->CurrentPet.reset();
-            }
+        Optional<std::size_t> const slot = WcmeFreeStableSlot(*stable);
+        if (!slot || !stable->CurrentPet || stable->CurrentPet->PetNumber != out->GetCharmInfo()->GetPetNumber())
+        {
+            owner->SendTameFailure(PET_TAME_TOO_MANY);
+            return false;
+        }
+        owner->RemovePet(out, PetSaveMode(PET_SAVE_FIRST_STABLE_SLOT + *slot), false);
+        stable->StabledPets[*slot] = std::move(stable->CurrentPet);
+        stable->CurrentPet.reset();
     }
+    else if (!out && stable->CurrentPet && stable->CurrentPet->Type == HUNTER_PET &&
+             stable->CurrentPet->PetNumber != wanted)
+        if (Optional<std::size_t> const slot = WcmeFreeStableSlot(*stable))
+        {
+            moveTo(stable->CurrentPet->PetNumber, *slot);
+            stable->StabledPets[*slot] = std::move(stable->CurrentPet);
+            stable->CurrentPet.reset();
+        }
+
     for (auto pet = stable->UnslottedPets.begin(); pet != stable->UnslottedPets.end();)
     {
-        Optional<std::size_t> slot;
-        if (!kept && pet->CreatureId == keepCreatureId)
-            kept = true;
-        else if (pet->Type == HUNTER_PET)
-            slot = WcmeFreeStableSlot(*stable);
+        Optional<std::size_t> const slot = pet->Type == HUNTER_PET && pet->PetNumber != wanted ?
+            WcmeFreeStableSlot(*stable) : Optional<std::size_t>();
         if (!slot)
         {
             ++pet;
@@ -140,6 +176,7 @@ void Pet::WcmeStableOthers(Player* owner, uint32 keepCreatureId)
         stable->StabledPets[*slot] = std::move(*pet);
         pet = stable->UnslottedPets.erase(pet);
     }
+    return true;
 }
 
 bool Pet::WcmeBringBack(Player* owner, uint32 creatureId, uint32 healthPct)
@@ -163,6 +200,11 @@ Edit-Core 'core/src/server/game/Spells/Spell.cpp' $check @'
                             {
                                 if (!*stored)
                                     return SPELL_FAILED_NO_PET;
+                                if (!Pet::WcmeRoomToBringBack(playerCaster, *stored))
+                                {
+                                    playerCaster->SendTameFailure(PET_TAME_TOO_MANY);
+                                    return SPELL_FAILED_DONT_REPORT;
+                                }
                                 storedEntry = *stored;
                             }
                         std::pair<PetStable::PetInfo const*, PetSaveMode> info = Pet::GetLoadPetInfo(*playerCaster->GetPetStable(), storedEntry, 0, false);
@@ -173,8 +215,16 @@ Edit-Core 'core/src/server/game/Spells/Spell.cpp' $check @'
 $reviveCheck = "                        PetStable& petStable = playerCaster->GetOrInitPetStable();`n"
 Edit-Core 'core/src/server/game/Spells/Spell.cpp' $reviveCheck ($reviveCheck + @'
                         // Wildcard: a pet-returning spell brings back a pet of its own kind (patch 83).
-                        if (Optional<uint32> const stored = Pet::WcmeStoredPetFor(playerCaster, m_spellInfo->Id); stored && !*stored)
-                            return SPELL_FAILED_NO_PET;
+                        if (Optional<uint32> const stored = Pet::WcmeStoredPetFor(playerCaster, m_spellInfo->Id))
+                        {
+                            if (!*stored)
+                                return SPELL_FAILED_NO_PET;
+                            if (!Pet::WcmeRoomToBringBack(playerCaster, *stored))
+                            {
+                                playerCaster->SendTameFailure(PET_TAME_TOO_MANY);
+                                return SPELL_FAILED_DONT_REPORT;
+                            }
+                        }
 
 '@) 'the revive pet check in Spell::CheckCast'
 
@@ -187,6 +237,8 @@ Edit-Core 'core/src/server/game/Spells/SpellEffects.cpp' $effect (@'
         if (Optional<uint32> const stored = Pet::WcmeStoredPetFor(owner, m_spellInfo->Id))
         {
             if (!*stored)
+                return;
+            if (!Pet::WcmeMakeRoomToBringBack(owner, *stored))
                 return;
             petentry = *stored;
             storedPick = true;
@@ -212,27 +264,12 @@ Edit-Core 'core/src/server/game/Spells/SpellEffects.cpp' $revive (@'
     {
         if (!*stored)
             return;
+        if (Pet* out = player->GetPet(); out && out->IsAlive())
+            return;
+        if (!Pet::WcmeMakeRoomToBringBack(player, *stored))
+            return;
         if (Pet* out = player->GetPet())
-        {
-            if (out->IsAlive())
-                return;
-            if (out->getPetType() != HUNTER_PET)
-                player->RemovePet(out, PET_SAVE_NOT_IN_SLOT, false); // a dead pet of another kind goes back to the list
-            else if (Optional<std::size_t> const slot = Pet::WcmeFreeStableSlot(*player->GetPetStable()))
-            {
-                // a tamed one to the stable: the core deletes tamed pets left outside it
-                PetStable& stable = *player->GetPetStable();
-                player->RemovePet(out, PetSaveMode(PET_SAVE_FIRST_STABLE_SLOT + *slot), false);
-                stable.StabledPets[*slot] = std::move(stable.CurrentPet);
-                stable.CurrentPet.reset();
-            }
-            else
-            {
-                player->SendTameFailure(PET_TAME_TOO_MANY);
-                return;
-            }
-        }
-        Pet::WcmeStableOthers(player, *stored);
+            player->RemovePet(out, PET_SAVE_NOT_IN_SLOT, false); // a dead pet of another kind goes back to the list
         Pet::WcmeBringBack(player, *stored, uint32(damage));
         return;
     }
