@@ -23,14 +23,9 @@
   .area ul { margin: 0; padding-left: 22px; max-width: 80ch; }
   .area li { margin: 0 0 6px; }
   .area li::marker { color: var(--muted); }
-  .area details.group { margin: 4px 0; }
-  .area details.group > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 8px;
-                                  padding: 6px 0; }
-  .area details.group > summary::-webkit-details-marker { display: none; }
-  .area details.group > summary::before { content: "\25B8"; color: var(--accent); width: 1em; }
-  .area details.group[open] > summary::before { content: "\25BE"; }
-  .area details.group > summary h4 { display: inline; margin: 0; }
-  .area details.group > summary:hover h4 { color: var(--accent); }
+  .area .more-items { font: inherit; font-size: 14px; color: var(--accent); background: none; border: 0; padding: 2px 0 8px 22px;
+                      cursor: pointer; }
+  .area .more-items:hover { color: var(--bright); text-decoration: underline; }
 </style>
 <script src="site.js"></script>
 </head>
@@ -49,8 +44,8 @@
 const { el, changeItem } = Wildcard;
 const box = document.getElementById("days");
 const count = (n, one, many) => n + " " + (n === 1 ? one : many);
-// James, 10 Dec: a class with more changes than this starts folded, showing its name and count.
-const COLLAPSE_OVER = 8;
+// James, 10 Dec: a list longer than this shows its first SHOWN changes, then a button for the rest.
+const SHOWN = 25;
 Wildcard.changes().then((days) => {
   box.textContent = "";
   if (!days.length) { box.append(el("p", { class: "note" }, "Nothing new in the last week.")); return; }
@@ -65,15 +60,17 @@ Wildcard.changes().then((days) => {
         jump.append(el("a", { href: "#" + id }, el("b", {}, section.heading), " " + section.items.length));
       }
       for (const group of section.groups) {
-        const list = el("ul", {}, group.items.map(changeItem));
-        if (group.heading && group.items.length > COLLAPSE_OVER) {
-          area.append(el("details", { class: "group" },
-            el("summary", {}, el("h4", {}, group.heading), " ", el("span", { class: "note" },
-              count(group.items.length, "change", "changes"))), list));
-          continue;
-        }
         if (group.heading) area.append(el("h4", {}, group.heading));
+        const items = group.items.map(changeItem);
+        const list = el("ul", {}, items);
         area.append(list);
+        if (items.length <= SHOWN) continue;
+        const hidden = items.slice(SHOWN);
+        hidden.forEach((li) => { li.hidden = true; });
+        const more = el("button", { type: "button", class: "more-items" },
+          `Show ${count(hidden.length, "more change", "more changes")}` + (group.heading ? ` for ${group.heading}` : ""));
+        more.onclick = () => { hidden.forEach((li) => { li.hidden = false; }); more.remove(); };
+        area.append(more);
       }
       body.append(area);
     });
