@@ -489,6 +489,15 @@ modules\mod_ahbot.conf | AuctionHouseBot.PriceMultiplier.CategoryContainer.Quali
 modules\mod_ahbot.conf | AuctionHouseBot.PriceMultiplier.CategoryContainer.QualityEpic = 60
 modules\mod_ahbot.conf | AuctionHouseBot.PriceMinimumCenterBase.Container = 10000
 #
+# Stack sizes (10 Dec, James; sql/enchants/309-bigger-stacks.sql): trade goods now stack to 200 and potions, food,
+# scrolls, bandages and reagents to 100, but the bot keeps listing stacks of at most 20, as before (0 = as large as
+# the item allows). Spell reagents (Arcane Powder and the like) are the bot's Misc class; the few Misc items that
+# already stacked above 20 are now listed in stacks of up to 20 too. Read at server start.
+modules\mod_ahbot.conf | AuctionHouseBot.ListingStack.MaxStackSize.Consumable = 20
+modules\mod_ahbot.conf | AuctionHouseBot.ListingStack.MaxStackSize.Reagent = 20
+modules\mod_ahbot.conf | AuctionHouseBot.ListingStack.MaxStackSize.TradeGood = 20
+modules\mod_ahbot.conf | AuctionHouseBot.ListingStack.MaxStackSize.Misc = 20
+#
 # Nothing above the level cap (10 Nov): the bot only lists items whose required level (to equip or use) is 60 or
 # lower. Items with no required level, like most trade goods, are caught by patch night instead (21 Nov): it adds
 # every Burning Crusade and Wrath item (Outland and Northrend cloth, ore, herbs, gems, potions, recipes and gear) to
