@@ -4,9 +4,9 @@ The server makes the same change (patches/A1-shapeshift-quality-of-life.ps1); th
 client itself refuses a spell marked "not while shapeshifted" before asking the server.
 
 ITEM_SPELLS: the use spells of stock items that carried that mark (from the core's base item_template, spell trigger
-on use; left out: mounts, shapeshifts, transformations, and the eight class spells players also learn as abilities,
-such as Fireball and Anesthetic Poison): scrolls, enchanting scrolls and weapon oils, poisons, quest items, keys and
-engineering gadgets. Potions, food, drink, bandages and herb gathering never had the mark. Opening,
+on use; left out: mounts, vehicles, shapeshifts, transformations, and the eight class spells players also learn as
+abilities, such as Fireball and Anesthetic Poison): scrolls, enchanting scrolls and weapon oils, poisons, quest
+items, keys and engineering gadgets. Potions, food, drink, bandages and herb gathering never had the mark. Opening,
 mining, skinning and lockpicking spells are found in the data by their effect (open lock 33, skinning 95).
 """
 
@@ -15,7 +15,7 @@ ATTRIBUTES = 4
 EFFECTS = (71, 72, 73)
 AURAS = (95, 96, 97)
 OPEN_LOCK, SKINNING = 33, 95
-FORM_CHANGING_AURAS = {32, 36, 56, 78, 207}  # mounted speed, shapeshift, transform, mounted, flight speed
+FORM_CHANGING_AURAS = {32, 36, 56, 78, 207, 236}  # mounted speed, shapeshift, transform, mounted, flight speed, vehicle
 
 ITEM_SPELLS = frozenset((
     700, 1090, 1538, 2823, 2824, 3407, 3408, 3670, 3678, 4239, 4982, 5099, 5107, 5140, 5166, 5206, 5316, 5761, 6234,
@@ -63,8 +63,8 @@ ITEM_SPELLS = frozenset((
     44635, 45149, 45441, 45731, 45759, 45807, 45932, 45933, 46149, 46567, 46578, 46594, 46700, 47005, 47051, 47058,
     47103, 47256, 47291, 47412, 47672, 47766, 47898, 47899, 47900, 47901, 47965, 47978, 47998, 48001, 48002, 48003,
     48004, 48005, 48006, 48099, 48100, 48101, 48102, 48103, 48104, 48129, 48221, 48234, 48235, 48236, 48238, 48239,
-    48240, 48242, 48244, 48290, 48359, 48401, 48625, 48719, 49512, 49890, 50426, 51355, 51404, 51640, 53075, 53078,
-    53079, 53279, 53286, 53287, 53355, 53371, 53753, 54406, 54530, 54536, 54669, 54903, 54933, 55197, 55525, 55705,
+    48240, 48242, 48244, 48359, 48401, 48625, 48719, 49512, 49890, 50426, 51355, 51404, 51640, 53075, 53078,
+    53079, 53279, 53286, 53287, 53355, 53371, 53753, 54406, 54530, 54536, 54669, 54903, 55197, 55525, 55705,
     57310, 57311, 57312, 57313, 57314, 57315, 57316, 57317, 57489, 57683, 57686, 57729, 57760, 57768, 57939, 57957,
     57967, 57968, 57972, 57973, 57977, 57978, 58069, 58073, 58074, 58075, 58076, 58077, 58115, 58448, 58449, 58450,
     58451, 58452, 58453, 58493, 59286, 59619, 59621, 59625, 59953, 59956, 59957, 59958, 59959, 59962, 59964, 59966,

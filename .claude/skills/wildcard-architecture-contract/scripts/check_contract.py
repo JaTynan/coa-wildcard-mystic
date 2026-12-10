@@ -117,17 +117,17 @@ missing = [p for p in patches if p not in changes and
            not (p.startswith('mystic-enchants-') and p.endswith('.patch') and 'mystic-enchants-*.patch' in changes)]
 check(not missing, 'I3', f'all {len(patches)} files in patches/ have a CHANGES.md row',
       f'no CHANGES.md row for: {", ".join(missing)}')
-named = set(re.findall(r'`((?:\d\d-[a-z0-9-]+\.ps1)|(?:[a-z-]+\.patch))`', changes))
+named = set(re.findall(r'`((?:(?:\d\d|[A-Z]\d)-[a-z0-9-]+\.ps1)|(?:[a-z-]+\.patch))`', changes))
 ghost = sorted(named - set(patches))
 check(not ghost, 'I3', 'CHANGES.md names no patch file that is gone', f'CHANGES.md names missing files: {ghost}')
 readme_named = set(re.findall(r'patches/([\w.-]+\.(?:patch|ps1))', rd('README.md')))
 ghost = sorted(readme_named - set(patches))
 check(not ghost, 'I3', 'README.md names no patch file that is gone', f'README.md names missing patch files: {ghost}')
 
-numbers = collections.Counter(re.match(r'\d+', p).group(0) for p in scripts if re.match(r'\d+-', p))
-unnumbered = [p for p in scripts if not re.match(r'\d\d-', p)]
+numbers = collections.Counter(re.match(r'\d\d|[A-Z]\d', p).group(0) for p in scripts if re.match(r'(\d\d|[A-Z]\d)-', p))
+unnumbered = [p for p in scripts if not re.match(r'(\d\d|[A-Z]\d)-', p)]
 dupes = [n for n, c in numbers.items() if c > 1]
-check(not dupes and not unnumbered, 'I2', f'{len(scripts)} patch scripts, each with its own two-digit number',
+check(not dupes and not unnumbered, 'I2', f'{len(scripts)} patch scripts, each with its own number (two digits, or A0 ... after 99)',
       f'duplicate numbers {dupes}, unnumbered {unnumbered}')
 weak, nostop = [], []
 for p in scripts:
