@@ -7,7 +7,7 @@
 #   the time of the bot setup that follows (PlayerbotHolder::OnBotLogin, run later from the bot operation queue);
 # - every "coa buff" run of 100 ms or more: its total time, the time of the cast it tried, the spell, the target, how
 #   many buffs and stances the bot knows and how many group members were near, plus how many casts the run tried in
-#   all and their total time (the rest of the run is the checks before them).
+#   all and their total time, the cast checks (StrictCheck) and their total time, and the time before the group loop.
 #
 # Logging only: no behaviour changes. Logger.playerbots.timing=0 turns it off (deleting the line would send it to
 # Playerbots.log, the parent logger).
@@ -96,6 +96,9 @@ struct SlowBuffRun
     uint32 castMs = 0;
     uint32 castCalls = 0;
     uint32 castMsTotal = 0;
+    uint32 checkCalls = 0;
+    uint32 checkMsTotal = 0;
+    uint32 prepMs = 0;
 
     explicit SlowBuffRun(Player* bot) : bot(bot) {}
 
@@ -111,15 +114,24 @@ struct SlowBuffRun
         return cast;
     }
 
+    SpellCastResult TimedCheck(Player* caster, SpellInfo const* info, Player* member)
+    {
+        uint32 const checkStart = getMSTime();
+        SpellCastResult const result = StrictCheck(caster, info, member);
+        ++checkCalls;
+        checkMsTotal += GetMSTimeDiffToNow(checkStart);
+        return result;
+    }
+
     ~SlowBuffRun()
     {
         uint32 const totalMs = GetMSTimeDiffToNow(start);
         if (totalMs < ThresholdMs)
             return;
         LOG_INFO("playerbots.timing", "Slow coa buff: {} (level {}, map {}) took {} ms; cast of spell {} on {} "
-                 "took {} ms; {} casts tried in {} ms; {} buffs and stances known, {} group members near",
-                 bot->GetName(), bot->GetLevel(), bot->GetMapId(), totalMs, spellId, target, castMs, castCalls,
-                 castMsTotal, buffs, members);
+                 "took {} ms; {} casts tried in {} ms; {} checks in {} ms; {} ms before the group loop; {} buffs and "
+                 "stances known, {} group members near", bot->GetName(), bot->GetLevel(), bot->GetMapId(), totalMs,
+                 spellId, target, castMs, castCalls, castMsTotal, checkCalls, checkMsTotal, prepMs, buffs, members);
     }
 };
 
@@ -146,11 +158,12 @@ Edit-Squid $context @'
         std::vector<Player*> const group = NearbyGroup(bot);
         slow.buffs = spells.size();
         slow.members = group.size();
+        slow.prepMs = GetMSTimeDiffToNow(slow.start);
 '@ 'the nearby group in CoaBuffAction::Execute'
 
 Edit-Squid $context @'
                 if (StrictCheck(bot, spell.info, member) == SPELL_CAST_OK && botAI->CastSpell(spell.info->Id, member))
 '@ @'
-                if (StrictCheck(bot, spell.info, member) == SPELL_CAST_OK &&
+                if (slow.TimedCheck(bot, spell.info, member) == SPELL_CAST_OK &&
                     slow.TimedCast(botAI, spell.info->Id, member))
 '@ 'the buff cast in CoaBuffAction::Execute'
