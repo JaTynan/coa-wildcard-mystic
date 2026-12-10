@@ -22,7 +22,7 @@ $dc = 'core/modules/mod-dungeon-clear/src/Ai/Dungeon/DungeonClear'
 $anchor = '    { "SmartRestHealerManaPct", DcType::UInt,  40,   0, 100,  true  },'
 Edit-Core "$dc/Settings/DcSettingsRegistry.h" $anchor ($anchor + @'
 
-    // Wildcard (patch A4): the health and mana a normal dungeon's trash rest waits for.
+    // Wildcard (patch A5): the health and mana a normal dungeon's trash rest waits for.
     { "SmartRestHealthReleasePct", DcType::UInt, 100, 0, 100, false },
     { "SmartRestManaReleasePct",   DcType::UInt,  90, 0, 100, false },
 '@) 'the SmartRestHealerManaPct row'
@@ -30,8 +30,8 @@ Edit-Core "$dc/Settings/DcSettingsRegistry.h" $anchor ($anchor + @'
 $anchor = '        std::uint32_t maxRestMs = 0;       // timeout failsafe; 0 = never time out'
 Edit-Core "$dc/Util/DcSmartRestDecision.h" $anchor ($anchor + @'
 
-        float         hpReleasePct = kReleasePct;        // Wildcard (patch A4): trash-rest health bar
-        float         manaReleasePct = kManaReleasePct;  // Wildcard (patch A4): trash-rest mana bar
+        float         hpReleasePct = kReleasePct;        // Wildcard (patch A5): trash-rest health bar
+        float         manaReleasePct = kManaReleasePct;  // Wildcard (patch A5): trash-rest mana bar
 '@) 'the maxRestMs input'
 
 $anchor = @'
@@ -65,7 +65,7 @@ Edit-Core "$dc/Util/DcSmartRestDecision.cpp" $anchor @'
 $anchor = '        in.maxRestMs = DC_SMART_REST_MAX_MS;'
 Edit-Core "$dc/Util/DcSmartRest.cpp" $anchor ($anchor + @'
 
-        // Wildcard (patch A4): in a normal dungeon, trash rests end at these bars, kept 5 above their triggers.
+        // Wildcard (patch A5): in a normal dungeon, trash rests end at these bars, kept 5 above their triggers.
         // Heroic and mythic dungeons, raids and boss pulls keep full health and 90% mana.
         Map* const map = leader->GetMap();
         if (map && !map->IsRaid() && map->GetDifficulty() == DUNGEON_DIFFICULTY_NORMAL)

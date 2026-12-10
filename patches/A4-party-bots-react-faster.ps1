@@ -27,7 +27,7 @@ $src = 'core/modules/mod-playerbots/src'
 $anchor = '    bool fastReactInBG;'
 Edit-Core "$src/PlayerbotAIConfig.h" $anchor ($anchor + @'
 
-    // Wildcard (patch A3): bots in a real player's party (no raid, no battleground) react faster.
+    // Wildcard (patch A4): bots in a real player's party (no raid, no battleground) react faster.
     bool wildcardPartyPace;
     uint32 wildcardPartyReactDelay;
 '@) 'the fastReactInBG member'
@@ -43,7 +43,7 @@ Edit-Core "$src/PlayerbotAIConfig.cpp" $anchor ($anchor + @'
 $anchor = '    bool IsBotAI() const;'
 Edit-Core "$src/Bot/Engine/PlayerbotAIBase.h" $anchor ($anchor + @'
 
-    // Wildcard (patch A3): in a real player's party this AI step; no load-spreading stagger then.
+    // Wildcard (patch A4): in a real player's party this AI step; no load-spreading stagger then.
     bool coaPartyPace = false;
 '@) 'the IsBotAI declaration'
 
@@ -68,7 +68,7 @@ Edit-Core "$src/Bot/PlayerbotAI.cpp" $anchor @'
     if (!CanUpdateAI())
         return;
 
-    // Wildcard (patch A3): a bot in a real player's party reacts faster and follows smoothly. The continuous follow
+    // Wildcard (patch A4): a bot in a real player's party reacts faster and follows smoothly. The continuous follow
     // ends when it fights, sits (eating, drinking) or casts, so moving away never drags it off a spell or a drink.
     coaPartyPace = InRealPlayerParty();
     if (coaPartyPace && bot->GetMotionMaster()->GetCurrentMovementGeneratorType() == FOLLOW_MOTION_TYPE &&
@@ -113,7 +113,7 @@ $anchor = @'
                        true, priority, true);
 '@
 Edit-Core "$src/Ai/Base/Actions/FollowActions.cpp" $anchor @'
-        // Wildcard (patch A3): out of combat, on land, a bot in a real player's party keeps up with the game's
+        // Wildcard (patch A4): out of combat, on land, a bot in a real player's party keeps up with the game's
         // continuous follow; a follow already running is left alone.
         if (botAI->coaPartyPace && leader && !bot->IsInCombat() && botAI->GetState() != BOT_STATE_COMBAT &&
             !bot->IsInWater() && !leader->IsInWater() && !bot->IsFlying() && !leader->IsFlying())

@@ -592,6 +592,12 @@ modules\playerbots.conf | AiPlayerbot.WildcardGearPool = 8
 # across restarts. Compare the build and gear times of "pool copy" lines with "draft"/"search" ones.
 worldserver.conf | Appender.Rebuilds=2,4,1,Rebuilds.log,a
 worldserver.conf | Logger.playerbots.rebuild=4,Rebuilds
+# Bot timing log (11 Dec, James: track logins and the 2.6 s buff freeze; patch A3, needs the build with it):
+# every bot login (load and setup ms) and every bot buff run of 100 ms or more (spell, target, group size) go to
+# Core\Logs\BotTiming.log, timestamped, kept across restarts. To stop it, set the Logger line to 0,BotTiming (deleting
+# it sends the lines to Playerbots.log).
+worldserver.conf | Appender.BotTiming=2,4,1,BotTiming.log,a
+worldserver.conf | Logger.playerbots.timing=4,BotTiming
 # Lag baseline night (30 Nov, James: "turn off lots of features and slowly bring them back online until we find
 # the issue"). The 19 Nov update (SQUID 2.9.4 to 3.0, with CoA's living world, economy, souls and chat) is when the
 # lag began; the bot-activity settings are the same as when 1,250 bots and 4 players ran well. So for ONE evening
@@ -709,10 +715,10 @@ modules\mod_dungeon_clear.conf | DungeonClear.SmartRestHealthPct = 50
 modules\mod_dungeon_clear.conf | DungeonClear.SmartRestHealerManaPct = 40
 modules\mod_dungeon_clear.conf | DungeonClear.SmartRestDpsManaPct = 20
 # Shorter trash rests in normal dungeons (11 Dec, James: "normal fights are ok to keep going at 60% mana", "80%
-# health is also ok for normal dungeon pulls"; patches/A4-dungeon-clear-trash-rest.ps1): once a rest starts (a trigger
+# health is also ok for normal dungeon pulls"; patches/A5-dungeon-clear-trash-rest.ps1): once a rest starts (a trigger
 # above; the player counts too), the party waits for 80% health and 60% mana before the next trash pull, instead of
 # full health and 90% mana. Heroic and mythic dungeons, raids and boss pulls still wait for full health and 90% mana.
-# 100 and 90 = as before. Does nothing until a build with patch A4 is installed. Read at server start.
+# 100 and 90 = as before. Does nothing until a build with patch A5 is installed. Read at server start.
 modules\mod_dungeon_clear.conf | DungeonClear.SmartRestHealthReleasePct = 80
 modules\mod_dungeon_clear.conf | DungeonClear.SmartRestManaReleasePct = 60
 # Starts by itself (21 Nov, James; patches/90-dungeon-clear-auto-start.ps1): once the party's tank bot is in a
@@ -737,13 +743,13 @@ modules\playerbots.conf | AiPlayerbot.CoaRulesetHighRiskPct = 35
 modules\playerbots.conf | AiPlayerbot.CoaRulesetWarModePct = 65
 # Bots in an outdoor PvP zone spend more time at its capture points (default 10).
 modules\playerbots.conf | AiPlayerbot.RpgStatusProbWeight.OutdoorPvp = 30
-# Party bots react faster (11 Dec, James: bots in his party felt slow to follow and act; patches/A3-party-bots-react-
+# Party bots react faster (11 Dec, James: bots in his party felt slow to follow and act; patches/A4-party-bots-react-
 # faster.ps1). Bots in a real player's party (not a raid, not a battleground or arena) skip SQUID's load-spreading
 # wait of up to 0.2 s after each step, take a step every WildcardPartyReactDelay ms (other bots keep ReactDelay, 100),
 # and out of combat, on land, follow with the game's continuous follow (it stops while they fight, cast, eat or drink)
 # instead of hopping to spots near where the player was.
 # About 4 bots per player, so next to no tick cost. Off: WildcardPartyPace = 0. Delay range 20 to 100. Does nothing
-# until a build with patch A3 is installed. Read at server start.
+# until a build with patch A4 is installed. Read at server start.
 modules\playerbots.conf | AiPlayerbot.WildcardPartyPace = 1
 modules\playerbots.conf | AiPlayerbot.WildcardPartyReactDelay = 50
 # Bots in groups (13 Nov): half the random bots travel alone, 30% in pairs, 15% in groups of four and 5% in groups of
