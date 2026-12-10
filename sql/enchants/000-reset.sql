@@ -229,5 +229,6 @@ UPDATE `item_template` SET `Quality` = 6 WHERE `entry` IN (97913, 97914, 97915, 
 -- Stack sizes that file 309 raises (bigger stacks), back to the sizes kept on its first run.
 CREATE TABLE IF NOT EXISTS `wcme_backup_item_stack` (`entry` INT UNSIGNED NOT NULL, `stackable` INT NOT NULL,
     PRIMARY KEY (`entry`));
-UPDATE `item_template` `t` JOIN `wcme_backup_item_stack` `b` ON `b`.`entry` = `t`.`entry` SET `t`.`stackable` = `b`.`stackable`;
+UPDATE `item_template` `t` JOIN `wcme_backup_item_stack` `b` ON `b`.`entry` = `t`.`entry`
+SET `t`.`stackable` = `b`.`stackable`;
 DELETE FROM `wcme_owned`;

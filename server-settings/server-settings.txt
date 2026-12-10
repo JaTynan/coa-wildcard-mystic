@@ -491,8 +491,9 @@ modules\mod_ahbot.conf | AuctionHouseBot.PriceMinimumCenterBase.Container = 1000
 #
 # Stack sizes (10 Dec, James; sql/enchants/309-bigger-stacks.sql): trade goods now stack to 200 and potions, food,
 # scrolls, bandages and reagents to 100, but the bot keeps listing stacks of at most 20, as before (0 = as large as
-# the item allows). Spell reagents (Arcane Powder and the like) are the bot's Misc class; the few Misc items that
-# already stacked above 20 are now listed in stacks of up to 20 too. Read at server start.
+# the item allows). Spell reagents (Arcane Powder and the like) are the bot's Misc class. The few items in these four
+# classes that already stacked above 20 (about 30 stock ones) are now listed in stacks of up to 20 too. Read at
+# server start.
 modules\mod_ahbot.conf | AuctionHouseBot.ListingStack.MaxStackSize.Consumable = 20
 modules\mod_ahbot.conf | AuctionHouseBot.ListingStack.MaxStackSize.Reagent = 20
 modules\mod_ahbot.conf | AuctionHouseBot.ListingStack.MaxStackSize.TradeGood = 20

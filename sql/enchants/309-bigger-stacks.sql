@@ -10,7 +10,8 @@
 -- The auction house bot keeps listing stacks of at most 20 (server-settings.txt, ListingStack.MaxStackSize).
 -- The first run keeps each changed item's old size in wcme_backup_item_stack; 000-reset puts it back first, so the
 -- file is safe to run again and deleting it restores the old sizes (stacks players already hold above the old size
--- stay as they are). The backup is a snapshot: a later core change to one of these items' sizes is not picked up. Data only, read at server start. Not tested in game.
+-- stay as they are). The backup is a snapshot: a later core change to one of these items' sizes is not picked up.
+-- Data only, read at server start. Not tested in game.
 INSERT IGNORE INTO `wcme_backup_item_stack` (`entry`, `stackable`)
 SELECT `entry`, `stackable` FROM `item_template`
 WHERE `entry` <= 56806 AND `maxcount` = 0 AND `stackable` IN (5, 10, 20)
