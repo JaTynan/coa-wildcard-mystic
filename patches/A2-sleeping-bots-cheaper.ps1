@@ -160,7 +160,7 @@ Edit-Core $file $member ($member + @'
 '@) 'SQUID changed: the smart scale max level member in PlayerbotAIConfig.h'
 
 $file = 'core/modules/mod-playerbots/src/PlayerbotAIConfig.cpp'
-$read = "    botActiveAloneSmartScaleWhenMaxLevel = sConfigMgr->GetOption<uint32>(`"AiPlayerbot.botActiveAloneSmartScaleWhenMaxLevel`", 80);`n"
+$read = "ScaleWhenMaxLevel`", 80);`n"
 Edit-Core $file $read ($read + @'
     // Wildcard (patch A2)
     coaSleepingBotsWakeNothing = sConfigMgr->GetOption<bool>("AiPlayerbot.CoaWorld.SleepingBotsWakeNothing", false);

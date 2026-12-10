@@ -671,8 +671,9 @@ modules\playerbots.conf | AiPlayerbot.CoaWorld.BotOnlyBgPace.Enable = 1
 # awake or asleep. SleepingBotsWakeNothing 1: a random bot asleep in the open world stops keeping the creatures around
 # it updating. SleepingBotPaceMs: such a bot, standing still out of combat, updates every so many ms (test: 1000,
 # max 2000: food, drink and other ticking effects slow down above that).
-# BotWakeRange: an awake bot keeps creatures updating only within this many yards (test: 60; 0 = visibility range).
-# Suggested test values: 1, 1000, 60. Undo: 0, 0, 0.
+# BotWakeRange: an awake bot keeps creatures updating only within this many yards (0 = visibility range, about 100).
+# Cells are 66.7 yd blocks: 100 yd wakes about 16 cells round a bot, 66 about 9, 50 about 6.
+# Suggested test values: 1, 1000, 66 (then 50). Undo: 0, 0, 0.
 modules\playerbots.conf | AiPlayerbot.CoaWorld.SleepingBotsWakeNothing = 0
 modules\playerbots.conf | AiPlayerbot.CoaWorld.SleepingBotPaceMs = 0
 modules\playerbots.conf | AiPlayerbot.CoaWorld.BotWakeRange = 0
