@@ -6,11 +6,11 @@
 -- that. The object is the Ancient Enchanting Altar (80148), the same one the core already places out in the world
 -- (rev_20261006_00_ancient_enchanting_altars.sql), so its look and size are known to work. World data only; read at
 -- server start. Guids 9750001 onward are in a range no core file uses; the next altar takes the next guid. Listed in
--- wcme_owned as gameobject (and marked WCME: in Comment), so 000-reset removes them first and deleting this file
--- removes the altars. Safe to run again.
+-- wcme_owned as gameobject, so 000-reset removes them by guid first and deleting this file removes the altars. Safe
+-- to run again.
 -- James moved the Stormwind altar in game on 10 Dec (the spawned altar overlapped everything); its position here is the
 -- one he saved. An in-game move saves the row again without its Comment, so the deletes here and in 000-reset go by
--- guid alone. A later in-game move lasts only until the next start unless this file is updated.
+-- guid alone (Comment stays WCME: as a label). A later in-game move lasts only until the next start unless this file is updated.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('gameobject', 9750001), ('gameobject', 9750002);
 DELETE FROM `gameobject` WHERE `guid` IN (9750001, 9750002);
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `position_x`, `position_y`,
