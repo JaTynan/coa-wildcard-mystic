@@ -58,6 +58,10 @@ static bool wcEventKey = false;
 
 static void WildcardEnsureRandomBotEventKey()
 {
+    static bool tried = false;
+    if (tried)
+        return;
+    tried = true;
     auto hasKey = []()
     {
         return PlayerbotsDatabase.Query(
