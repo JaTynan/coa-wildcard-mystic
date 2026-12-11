@@ -178,12 +178,23 @@ function DumpBotPerformance {
     try {
         $perfLog = Join-Path $core 'Logs\Playerbots.log'
         $before = if (Test-Path $perfLog) { (Get-Item $perfLog).Length } else { 0 }
+        $lastRow = '-\s+Total\s+:\s+Total\s*$'
+        $rowsBefore = if (Test-Path $perfLog) { @(Select-String -Path $perfLog -Pattern $lastRow).Count } else { 0 }
         # The console runs the command on the world thread and queues it ahead of the shutdown. When it works it
         # answers nothing (the table goes to the log), so any reply text is an error. 2 minutes at most.
         $result = Launcher 'ra-once' 'playerbots pmon' 2
         if ($result.Code -or $result.Text.Trim()) { Log "The bot performance table was not confirmed: $($result.Text.Trim())" 'WARN'; return }
-        Start-Sleep -Seconds 5
+        # The world writes the table line by line for several seconds after the command returns: the copy of 10 Dec,
+        # taken after a fixed 5 s, stopped partway through it. Wait for the table's last row, the sum of the "Total"
+        # group (SQUID PerfMonitor::PrintStats prints its groups in a fixed order and that one last), 2 minutes at most.
+        $deadline = (Get-Date).AddMinutes(2)
+        $complete = $false
+        while (-not $complete -and (Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 2
+            $complete = (Test-Path $perfLog) -and @(Select-String -Path $perfLog -Pattern $lastRow).Count -gt $rowsBefore
+        }
         $written = (Test-Path $perfLog) -and (Get-Item $perfLog).Length -gt $before -and (Select-String -Path $perfLog -Pattern 'TOTAL BOT' -SimpleMatch -Quiet)
+        if ($written -and -not $complete) { Log 'The bot performance table has no last row after 2 minutes; keeping the part that was written.' 'WARN' }
         if ($written) {
             # The world server empties Playerbots.log when it starts again (the table of 29 Nov was lost that way),
             # so keep a copy beside the performance counters before the stop.
