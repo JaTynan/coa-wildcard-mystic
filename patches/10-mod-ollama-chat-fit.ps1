@@ -61,3 +61,27 @@ foreach ($edit in $edits) {
     Set-Content $file $text -NoNewline
 }
 }
+
+# ---- Bots say nothing about the items in OllamaChat.IgnoredItems (Bazaar Tokens by default)
+Write-Host "Patch: Bots say nothing about the items in OllamaChat.IgnoredItems (Bazaar Tokens by default)"
+& {
+# Bazaar Tokens (975001) come from most kills straight into the bags, so the "got item" event fired every few kills and
+# filled a dungeon's chat with token talk (James, 11 Dec). Comma-separated item ids; empty = comment on every item.
+$file = 'core/modules/mod-ollama-chat/src/mod-ollama-chat_events.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$include = '#include "Item.h"'
+$old = "    ItemTemplate const* tmpl = item->GetTemplate();`n"
+$new = $old + @'
+
+    std::string const ignoredItems = sConfigMgr->GetOption<std::string>("OllamaChat.IgnoredItems", "975001");
+    for (std::string const& ignored : SplitString(ignoredItems, ','))
+        if (ignored == std::to_string(tmpl->ItemId))
+            return;
+
+'@.Replace("`r`n", "`n").TrimEnd("`n") + "`n"
+foreach ($anchor in $include, $old) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw 'mod-ollama-chat changed: ChatOnLoot anchor not found' }
+}
+$text = $text.Replace($include, $include + "`n#include `"Config.h`"").Replace($old, $new)
+Set-Content $file $text -NoNewline
+}
