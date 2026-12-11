@@ -56,6 +56,10 @@ modules\wildcard.conf | Wildcard.FreeScrolls = 0
 # middle of CoA's own tank stances (balance review, 2 Dec; 2.07 would be Wrath's 2.07x doubled). Mana-forged Barrier and
 # Dark Apotheosis get only the rate. 0 = off. Read at the first threat after start; needs the build with patch 17.
 modules\wildcard.conf | Wildcard.StockTankStanceThreat = 2.5
+# Rage from runes (11 Dec, James, bug fix; patches/B7-hero-rune-rage.ps1): a Hero spending runes on a Death Knight
+# ability that lands gains that ability's stock runic power as rage, times this (1 = 10 rage for Icy Touch, 15 for
+# Scourge Strike). 0 = off (rage only from swings and damage taken). Read at the first rune spend; needs the build with B7.
+modules\wildcard.conf | Wildcard.HeroRuneRage = 1
 # Moving interrupts casts (2 Dec, James; patches/16-moving-interrupts-casts.ps1; player report #348): CoA's spell data
 # lost the "interrupted by movement" flag on 19 class abilities with a cast time (Fireball, Lightning Bolt, Healing Wave,
 # Immolate and others), so they could be cast while running. 1 = restore it (stock rule), 0 = CoA's data. Read at server
