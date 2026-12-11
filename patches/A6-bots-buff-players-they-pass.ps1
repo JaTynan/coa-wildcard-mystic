@@ -32,7 +32,7 @@ Edit-Core $file $anchor (@'
 '@ + "`n" + $anchor) 'the end of the CoA Live settings'
 
 $file = "$src/Ai/Coa/Social/CoaLiveConfig.cpp"
-$anchor = "        std::max<uint32>(1, sConfigMgr->GetOption<uint32>(`"AiPlayerbot.CoaLive.Social.InviteCooldownMinutes`", 60));`n"
+$anchor = "(`"AiPlayerbot.CoaLive.Social.InviteCooldownMinutes`", 60));`n"
 Edit-Core $file $anchor ($anchor + @'
     wildcardBuffStrangers = sConfigMgr->GetOption<bool>("AiPlayerbot.WildcardBuffStrangers", false);
     wildcardBuffStrangersWorldChancePct =
