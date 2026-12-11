@@ -3,8 +3,9 @@ Archetypes window (Character Advancement > Archetypes), from launcher/site/build
 
 The window is the core's Hero Architect board (AscensionBuildCreator.cpp). Its builds live in the characters
 database (coa_build_creator and its _spell and _enchant tables) and the world server reads them once at startup.
-Patch night runs the file against the active realm's characters database before every start (ApplyCharacterData),
-so a merged change shows in game after the next restart. The file is safe to run any number of times:
+Patch night runs the file against the Wildcard characters database before every start (ApplyCharacterData; never
+the CoA realm's, whose players use the core's builds), so a merged change shows in game after the next restart.
+The file is ASCII, runs in one transaction and is safe to run any number of times:
 
 - every build keeps one fixed id (a UUID made from its name), so players' upvotes and active builds survive;
 - an existing build keeps its entry number, a new one takes the next free number;
@@ -197,6 +198,7 @@ def render(rows):
            '-- Do not edit by hand. Runs against the active realm\'s characters database before every start.', '',
            SCHEMA]
     ids = ', '.join(quote(row['id']) for row in rows)
+    out.append('START TRANSACTION;\n')
     out.append(f'DELETE b, s, e, i FROM `coa_build_creator` b\n'
                f'LEFT JOIN `coa_build_creator_spell` s ON s.`entry` = b.`entry`\n'
                f'LEFT JOIN `coa_build_creator_enchant` e ON e.`entry` = b.`entry`\n'
@@ -234,7 +236,8 @@ def render(rows):
             out.append('INSERT INTO `coa_build_creator_enchant` (`entry`, `slot`, `enchant`, `stacks`, `level`, '
                        f'`flags`, `comment`) VALUES\n{enchants};')
         out.append('')
-    return '\n'.join(out)
+    out.append('COMMIT;')
+    return '\n'.join(out) + '\n'
 
 
 def main():
@@ -249,6 +252,10 @@ def main():
         print('\n'.join(problems), file=sys.stderr)
         return 1
     text = render(rows)
+    if not text.isascii():
+        print('The SQL must be ASCII: patch night sends it to mysql as ASCII. Remove the non-ASCII characters from '
+              'the guides.', file=sys.stderr)
+        return 1
     if args.check:
         if not OUT.exists() or OUT.read_text(encoding='utf-8') != text:
             print(f'{OUT.relative_to(ROOT)} is out of date: run python3 -I scripts/archetype_builds.py', file=sys.stderr)

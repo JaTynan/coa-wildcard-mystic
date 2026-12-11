@@ -444,7 +444,9 @@ function ApplyCharacterData {
     # The files are safe to run on every start (scripts/archetype_builds.py writes the example builds that way).
     $files = @(Get-ChildItem (Join-Path $here 'characters') -Filter *.sql -ErrorAction SilentlyContinue | Sort-Object Name)
     if (-not $files.Count) { return }
+    # Wildcard only: the example builds replace the core's CoA builds, which the CoA realm still uses.
     $db = DatabaseName 'CharacterDatabaseInfo' 'acore_characters'
+    if ($db -ne 'acore_characters_wildcard') { Log "Skipped the characters-database files: $db is not the Wildcard characters database."; return }
     $mysql = Join-Path $Server 'mysql\bin\mysql.exe'
     $ini = Join-Path $Server 'mysql\admin-client.ini'
     foreach ($file in $files) {

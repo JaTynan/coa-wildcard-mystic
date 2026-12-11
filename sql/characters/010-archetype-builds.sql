@@ -77,6 +77,8 @@ CREATE TABLE IF NOT EXISTS `coa_build_creator_active` (
   PRIMARY KEY (`guid`, `spec`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+START TRANSACTION;
+
 DELETE b, s, e, i FROM `coa_build_creator` b
 LEFT JOIN `coa_build_creator_spell` s ON s.`entry` = b.`entry`
 LEFT JOIN `coa_build_creator_enchant` e ON e.`entry` = b.`entry`
@@ -1592,3 +1594,5 @@ INSERT INTO `coa_build_creator_spell` (`entry`, `slot`, `spell`, `level`, `core`
 (@entry, 14, 274593, 20, 0, 1, 0, 0, 0, 'Core pick'),
 (@entry, 15, 274588, 20, 0, 1, 0, 0, 0, 'Core pick'),
 (@entry, 16, 284269, 20, 0, 1, 0, 0, 0, 'Core pick');
+
+COMMIT;
