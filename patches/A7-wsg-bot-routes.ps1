@@ -45,6 +45,7 @@ Edit-Core "$src/Ai/Base/Actions/BattleGroundTactics.h" $anchor ($anchor + @'
     uint32 wsRouteNext = 0;
     uint32 wsRouteInstance = 0;
     uint32 wsRouteDroppedAt = 0;  // getMSTime() when a route was given up as unwalkable; none is picked for 10 s
+    uint8 wsRouteFailedMoves = 0;  // refused moves in a row toward the same waypoint; the route is dropped at 3
 '@) 'the lastStep member of BGTactics'
 
 $anchor = '#include <mutex>'
@@ -167,7 +168,8 @@ Edit-Core "$src/Ai/Base/Actions/BattleGroundTactics.cpp" $anchor (@'
 
 $anchor = '                    if (rz == VMAP_INVALID_HEIGHT_VALUE)'
 Edit-Core "$src/Ai/Base/Actions/BattleGroundTactics.cpp" $anchor @'
-                    if (!sPlayerbotAIConfig.wildcardWsgRoutes ? rz == VMAP_INVALID_HEIGHT_VALUE : rz != VMAP_INVALID_HEIGHT_VALUE)
+                    if (sPlayerbotAIConfig.wildcardWsgRoutes ? rz != VMAP_INVALID_HEIGHT_VALUE
+                                                             : rz == VMAP_INVALID_HEIGHT_VALUE)
 '@.TrimEnd("`n") 'the height check in the Warsong Gulch SetSafePos'
 
 $anchor = 'uint8 BGTactics::StuckState(Battleground* bg)'
@@ -210,7 +212,8 @@ bool BGTactics::wsStartRoute(Position const& goal)
 
         uint8 const tunnel = alliance ? WSG_ROUTE_INTO_HORDE_TUNNEL : WSG_ROUTE_INTO_ALLIANCE_TUNNEL;
         uint8 const ramp = alliance ? WSG_ROUTE_INTO_HORDE_RAMP : WSG_ROUTE_INTO_ALLIANCE_RAMP;
-        bool const prefersTunnel = ((context->GetValue<uint32>("bg role")->Get() + bot->GetGUID().GetCounter()) & 1) == 0;
+        uint32 const role = context->GetValue<uint32>("bg role")->Get();
+        bool const prefersTunnel = ((role + bot->GetGUID().GetCounter()) & 1) == 0;
         choices.emplace_back(tunnel, prefersTunnel ? 70.0f : 30.0f);
         choices.emplace_back(ramp, prefersTunnel ? 30.0f : 70.0f);
     }
@@ -239,7 +242,7 @@ bool BGTactics::wsStartRoute(Position const& goal)
         weights.push_back(weight);
         total += weight;
     }
-    if (reachable.empty())
+    if (reachable.empty() || (!hasFlag && reachable.size() < choices.size()))
         return false;
 
     float roll = frand(0.0f, total);
@@ -249,6 +252,7 @@ bool BGTactics::wsStartRoute(Position const& goal)
 
     wsRoute = reachable[chosen].first;
     wsRouteNext = reachable[chosen].second;
+    wsRouteFailedMoves = 0;
     LOG_INFO("wcme.bg", "Warsong Gulch: {} ({}, {}) goes {}", bot->GetName(), alliance ? "Alliance" : "Horde",
              hasFlag ? "flag carrier" : "attacker", WsgRouteNames[wsRoute]);
     return true;
@@ -293,12 +297,22 @@ bool BGTactics::wsFollowRoute(Battleground* bg)
         return false;
     }
 
+    if (wsRouteNext < route.size() && bot->GetExactDist2d(route[wsRouteNext]) > 30.0f)
+    {
+        uint32 nearest = wsRouteNext;
+        for (uint32 index = wsRouteNext + 1; index < route.size(); ++index)
+            if (bot->GetExactDist2d(route[index]) < bot->GetExactDist2d(route[nearest]))
+                nearest = index;
+        wsRouteNext = nearest;
+    }
+
     uint32 const window = std::min<uint32>(wsRouteNext + 6, route.size());
     for (uint32 index = window; index-- > wsRouteNext;)
     {
         if (bot->GetExactDist2d(route[index]) < (IsWsgJumpTop(route, index) ? 3.5f : 8.0f))
         {
             wsRouteNext = index + 1;
+            wsRouteFailedMoves = 0;
             break;
         }
     }
@@ -336,6 +350,12 @@ bool BGTactics::wsFollowRoute(Battleground* bg)
         y += frand(-2.0f, 2.0f);
     }
     if (MoveTo(mapId, x, y, point.GetPositionZ()))
+    {
+        wsRouteFailedMoves = 0;
+        return true;
+    }
+
+    if (++wsRouteFailedMoves < 3)
         return true;
 
     wsRoute = WSG_ROUTE_NONE;
