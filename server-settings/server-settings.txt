@@ -662,10 +662,13 @@ modules\playerbots.conf | AiPlayerbot.WildcardGoals.BotGamesForRegulars = 1
 # flight path, flying mount or boat) that no hunter went after lately gets up to PerPlayer free player-hunter bots of the
 # other faction, within LevelRange levels and MaxDistance yards on the same map. They walk towards the player, who is
 # re-found every 30 s for HuntMinutes, then left alone for CooldownMinutes. A hunter stuck short of a player who stands
-# still is moved there by SQUID's stuck recovery after about 90 s. On arrival they roam and fight by the usual rules. Players get no warning. In
-# battlegrounds, up to BgBrawlersPerTeam hunters of each team go for an enemy player they can see within BgBrawlRange
-# yards instead of the objective, and play the objective when no one is in reach. 0 = off. Read at server start and on
-# .reload config.
+# still is moved there by SQUID's stuck recovery after about 90 s. On arrival they roam and fight by the usual rules.
+# Players get no warning. In battlegrounds, up to BgBrawlersPerTeam hunters of each team go for an enemy player they
+# can see within BgBrawlRange yards instead of the objective (checked when they stop between moves), and play the
+# objective when no one is in reach. Two separate off switches: WildcardHunters = 0 stops world hunting only,
+# BgBrawlersPerTeam = 0 stops the brawlers. Accepted values: PerPlayer 0-5, HuntMinutes 1-60, CooldownMinutes 1 or more,
+# MaxDistance 100-5000, BgBrawlersPerTeam 0-10, BgBrawlRange 30-300; values outside are clamped. Read at server start
+# and on .reload config.
 modules\playerbots.conf | AiPlayerbot.WildcardHunters = 1
 modules\playerbots.conf | AiPlayerbot.WildcardHunters.PerPlayer = 2
 modules\playerbots.conf | AiPlayerbot.WildcardHunters.HuntMinutes = 10
