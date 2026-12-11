@@ -627,9 +627,10 @@ modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.TownCooldownMinutes 
 # a bot on its own may ask a lone player within 3 levels to group: InviteChancePct once per bot and player every 10
 # minutes, at most one ask per player every InviteCooldownMinutes from all bots (0 = never ask). When the player accepts,
 # the bot follows them and hands them the lead. Emote back: bots answer a real player's emote with a gesture (never
-# another bot's emote, so no chain as on 7 Nov); an emote aimed at a bot is left to AI chat while that is on.
-# A bot passing within 10 yd of a real player of its faction may wave, nod, bow, salute or say hello: WaveChancePct once
-# per bot and player every 10 minutes, at most one gesture per player a minute (0 = no passing gestures). 0 = off.
+# another bot's emote, so no chain as on 7 Nov; at most 2 answers per player in 10 s); an emote aimed at a bot is left
+# to AI chat while that is on. A bot passing within 10 yd of a real player of its faction, one of them moving, may
+# wave, nod, bow, salute or say hello: WaveChancePct once per bot and player every 10 minutes, at most one gesture per
+# player a minute (every 5 minutes in a settlement; 0 = no passing gestures). 0 = off.
 # Read at server start and on .reload config (emote answers: when a bot logs in).
 modules\playerbots.conf | AiPlayerbot.WildcardGoodSamaritan = 1
 modules\playerbots.conf | AiPlayerbot.WildcardGoodSamaritan.InviteChancePct = 15
@@ -990,6 +991,8 @@ modules\coa.conf | CoA.MysticEnchants.AscensionStacks = 1
 # from 12 Dec on points here first. To turn off: 0.
 modules\mod_ollama_chat.conf | OllamaChat.Enable = 1
 modules\mod_ollama_chat.conf | OllamaChat.MaxQueueDepth = 16
+# Bots answer a player's emote aimed at them through AI chat (90% below); patch B2 leaves those to it while this is on.
+modules\mod_ollama_chat.conf | OllamaChat.EnableEmoteReactions = 1
 modules\mod_ollama_chat.conf | OllamaChat.Url = http://10.59.10.10:11434/api/generate
 modules\mod_ollama_chat.conf | OllamaChat.Model = gemma3:12b
 # One style guide for every line (ambient chatter, replies, events): how real players type, words to avoid, example voice.
