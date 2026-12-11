@@ -5,9 +5,11 @@
 #
 # Once a minute this writes to the `time.update` logger (Timing.log, next to the core's "Update time diff" lines):
 #
-# - one "Map timing:" summary line: game-loop passes in the minute, the world update's mean and max, the map phase
+# - two "Map timing, ...:" summary lines, one for all passes and one for the passes that gave a continent its full
+#   update (the heavy ones, about one in four): game-loop passes in the minute, the world update's mean and max, the map phase
 #   (MapMgr::Update), the part of it spent waiting for the map workers, the world thread's own work inside it
-#   (scheduling, DelayedUpdate) and outside it (bot logins, bot manager, sessions), and the slowest map job per pass;
+#   (scheduling, DelayedUpdate) and outside it (bot logins, bot manager, sessions), the slowest map job per pass, and
+#   all map jobs added up (if waiting is well above the slowest job, the workers queue and a split would not help);
 # - one "Map timing: map ..." line for each of the busiest maps (up to 8): mean and max time per pass, the mean of
 #   its full updates alone (a continent gets one every 4th pass or so; the others are light), how often it was the
 #   slowest job, and its players and bots at the last pass. Dungeon and battleground copies of one map add up under
@@ -60,10 +62,11 @@ public:
         return uint64_t(std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - start).count());
     }
 
-    void RecordMapJob(uint32_t mapId, bool instanceCopy, char const* name, uint32_t players, bool full, uint64_t us)
+    void RecordMapJob(uint32_t mapId, bool instanceCopy, bool worldMap, char const* name, uint32_t players, bool full,
+                      uint64_t us)
     {
         std::lock_guard<std::mutex> guard(_lock);
-        _passJobs.push_back({ Key(mapId, instanceCopy), name ? name : "", players, full, us });
+        _passJobs.push_back({ Key(mapId, instanceCopy), name ? name : "", players, full, worldMap, us });
     }
 
     void RecordMapPhase(uint64_t us) { _passMapPhaseUs = us; }
@@ -81,12 +84,18 @@ public:
             jobs.swap(_passJobs);
         }
 
+        bool continentPass = false;
+        uint64_t jobsUs = 0;
+        for (Job const& job : jobs)
+        {
+            continentPass = continentPass || (job.full && job.worldMap);
+            jobsUs += job.us;
+        }
+
         ++_passes;
-        _worldUs.Add(us);
-        _mapPhaseUs.Add(_passMapPhaseUs);
-        _waitUs.Add(_passWaitUs);
-        _insideUs.Add(_passMapPhaseUs > _passWaitUs ? _passMapPhaseUs - _passWaitUs : 0);
-        _outsideUs.Add(us > _passMapPhaseUs ? us - _passMapPhaseUs : 0);
+        _all.Add(us, _passMapPhaseUs, _passWaitUs, jobsUs);
+        if (continentPass)
+            _continent.Add(us, _passMapPhaseUs, _passWaitUs, jobsUs);
 
         std::map<uint64_t, uint64_t> passTotals;
         std::map<uint64_t, uint64_t> passFullTotals;
@@ -114,7 +123,9 @@ public:
         for (auto const& [key, total] : passFullTotals)
             _maps[key].fullPassUs.Add(total);
 
-        _slowestJobUs.Add(slowestUs);
+        _all.slowestJobUs.Add(slowestUs);
+        if (continentPass)
+            _continent.slowestJobUs.Add(slowestUs);
         if (!jobs.empty())
             ++_maps[slowestKey].slowestCount;
 
@@ -140,6 +151,27 @@ private:
         }
     };
 
+    struct PassSums
+    {
+        Sum worldUs;
+        Sum mapPhaseUs;
+        Sum waitUs;
+        Sum insideUs;
+        Sum outsideUs;
+        Sum jobsUs;
+        Sum slowestJobUs;
+
+        void Add(uint64_t world, uint64_t mapPhase, uint64_t wait, uint64_t jobs)
+        {
+            worldUs.Add(world);
+            mapPhaseUs.Add(mapPhase);
+            waitUs.Add(wait);
+            insideUs.Add(mapPhase > wait ? mapPhase - wait : 0);
+            outsideUs.Add(world > mapPhase ? world - mapPhase : 0);
+            jobsUs.Add(jobs);
+        }
+    };
+
     struct MapStats
     {
         std::string name;
@@ -156,6 +188,7 @@ private:
         char const* name;
         uint32_t players;
         bool full;
+        bool worldMap;
         uint64_t us;
     };
 
@@ -173,17 +206,26 @@ private:
 
     static double MeanMs(Sum const& sum, uint64_t passes) { return passes ? Ms(sum.total) / double(passes) : 0.0; }
 
+    void LogPasses(char const* kind, PassSums const& sums, double seconds)
+    {
+        uint64_t const passes = sums.worldUs.count;
+        LOG_INFO("time.update", "Map timing, {}: {} in {:.0f} s; world update mean {:.1f} ms (max {:.1f}); map phase "
+                 "mean {:.1f} ms (max {:.1f}), of which waiting for map workers {:.1f} ms (max {:.1f}) and world "
+                 "thread work {:.1f} ms (max {:.1f}); world thread outside maps mean {:.1f} ms (max {:.1f}); slowest "
+                 "map job mean {:.1f} ms (max {:.1f}); all map jobs added up mean {:.1f} ms (max {:.1f})",
+                 kind, passes, seconds, MeanMs(sums.worldUs, passes), Ms(sums.worldUs.peak),
+                 MeanMs(sums.mapPhaseUs, passes), Ms(sums.mapPhaseUs.peak), MeanMs(sums.waitUs, passes),
+                 Ms(sums.waitUs.peak), MeanMs(sums.insideUs, passes), Ms(sums.insideUs.peak),
+                 MeanMs(sums.outsideUs, passes), Ms(sums.outsideUs.peak), MeanMs(sums.slowestJobUs, passes),
+                 Ms(sums.slowestJobUs.peak), MeanMs(sums.jobsUs, passes), Ms(sums.jobsUs.peak));
+    }
+
     void Flush()
     {
         uint64_t const passes = _passes;
-        LOG_INFO("time.update", "Map timing: {} passes in {:.0f} s; world update mean {:.1f} ms (max {:.1f}); "
-                 "map phase mean {:.1f} ms (max {:.1f}), of which waiting for map workers {:.1f} ms (max {:.1f}) and world "
-                 "thread work {:.1f} ms (max {:.1f}); world thread outside maps mean {:.1f} ms (max {:.1f}); "
-                 "slowest map job mean {:.1f} ms (max {:.1f}); {} maps updated",
-                 passes, Ms(MicrosecondsSince(_windowStart)) / 1000.0, MeanMs(_worldUs, passes), Ms(_worldUs.peak),
-                 MeanMs(_mapPhaseUs, passes), Ms(_mapPhaseUs.peak), MeanMs(_waitUs, passes), Ms(_waitUs.peak),
-                 MeanMs(_insideUs, passes), Ms(_insideUs.peak), MeanMs(_outsideUs, passes), Ms(_outsideUs.peak),
-                 MeanMs(_slowestJobUs, passes), Ms(_slowestJobUs.peak), _maps.size());
+        double const seconds = Ms(MicrosecondsSince(_windowStart)) / 1000.0;
+        LogPasses("all passes", _all, seconds);
+        LogPasses("continent full-update passes", _continent, seconds);
 
         std::vector<std::pair<uint64_t, MapStats const*>> busiest;
         for (auto const& [key, stats] : _maps)
@@ -208,12 +250,8 @@ private:
         }
 
         _passes = 0;
-        _worldUs = {};
-        _mapPhaseUs = {};
-        _waitUs = {};
-        _insideUs = {};
-        _outsideUs = {};
-        _slowestJobUs = {};
+        _all = {};
+        _continent = {};
         _maps.clear();
         _windowStart = Clock::now();
     }
@@ -225,12 +263,8 @@ private:
     uint64_t _passMapPhaseUs = 0;
     uint64_t _passWaitUs = 0;
     uint64_t _passes = 0;
-    Sum _worldUs;
-    Sum _mapPhaseUs;
-    Sum _waitUs;
-    Sum _insideUs;
-    Sum _outsideUs;
-    Sum _slowestJobUs;
+    PassSums _all;
+    PassSums _continent;
     std::map<uint64_t, MapStats> _maps;
 };
 
@@ -252,9 +286,11 @@ Edit-Core $updater @'
         WcmeMapTiming::Clock::time_point const wcmeStart = WcmeMapTiming::Clock::now();
         m_map.Update(m_diff, s_diff);
         if (wcmeTiming.Enabled())
-            wcmeTiming.RecordMapJob(m_map.GetId(), m_map.GetInstanceId() != 0, m_map.GetMapName(),
-                                    m_map.GetPlayersCountExceptGMs(), m_diff != 0,
-                                    WcmeMapTiming::MicrosecondsSince(wcmeStart));
+        {
+            uint64_t const wcmeUs = WcmeMapTiming::MicrosecondsSince(wcmeStart);
+            wcmeTiming.RecordMapJob(m_map.GetId(), m_map.GetInstanceId() != 0, !m_map.Instanceable(),
+                                    m_map.GetMapName(), m_map.GetPlayersCountExceptGMs(), m_diff != 0, wcmeUs);
+        }
 '@ 'the map update in MapUpdateRequest::call'
 
 # 2. The world thread waiting for the map workers (both waits in MapMgr::Update: simulated time and normal).
