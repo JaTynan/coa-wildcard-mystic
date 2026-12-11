@@ -685,14 +685,34 @@ function StartDiagnostics {
       '\PhysicalDisk(_Total)\Current Disk Queue Length', '\PhysicalDisk(_Total)\% Idle Time',
       '\Process(worldserver)\% Processor Time', '\Process(worldserver)\Working Set',
       '\Process(worldserver)\Thread Count', '\Process(mysqld)\% Processor Time',
-      '\Process(mysqld)\Working Set') | Set-Content -Path $counters -Encoding ascii
+      '\Process(mysqld)\Working Set',
+      # 6 Dec: the kernel resources behind error 1450 (30 Nov crash), for the whole VM and for our two processes.
+      '\Memory\Pool Nonpaged Bytes', '\Memory\Pool Paged Bytes', '\Memory\Committed Bytes', '\Memory\Commit Limit',
+      '\Process(_Total)\Handle Count', '\Process(worldserver)\Handle Count', '\Process(worldserver)\Private Bytes',
+      '\Process(worldserver)\Pool Nonpaged Bytes', '\Process(mysqld)\Handle Count', '\Process(mysqld)\Private Bytes',
+      '\Process(mysqld)\Pool Nonpaged Bytes') | Set-Content -Path $counters -Encoding ascii
     $out = Join-Path $perfDir ('perf-{0}.csv' -f (Get-Date -Format 'yyyy-MM-dd_HHmm'))
     try {
         Start-Process -FilePath 'typeperf.exe' -WindowStyle Hidden `
             -ArgumentList @('-cf', "`"$counters`"", '-si', '5', '-f', 'CSV', '-o', "`"$out`"", '-y') | Out-Null
         Log "Performance counters: every 5 seconds to $out."
     } catch { Log "Could not start the performance counter log: $_" 'WARN' }
-    Get-ChildItem $perfDir -Filter 'perf-*.csv' -ErrorAction SilentlyContinue |
+    # 3. The busiest processes every 15 seconds (CPU, handles, non-paged pool), any process, so a repeat of the
+    #    30 Nov crash names what else was using the VM. top-<start>.csv next to the counter CSV, kept 14 days.
+    $watcher = Join-Path $here 'Watch-TopProcesses.ps1'
+    Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -like '*Watch-TopProcesses.ps1*' } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    if (Test-Path $watcher) {
+        $top = Join-Path $perfDir ('top-{0}.csv' -f (Get-Date -Format 'yyyy-MM-dd_HHmm'))
+        try {
+            Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden `
+                -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$watcher`"", '-Out', "`"$top`"") | Out-Null
+            Log "Busiest processes: every 15 seconds to $top."
+        } catch { Log "Could not start the busiest-process log: $_" 'WARN' }
+    }
+    Get-ChildItem $perfDir -Filter '*.csv' -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -like 'perf-*' -or $_.Name -like 'top-*' } |
         Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-14) } | Remove-Item -Force -ErrorAction SilentlyContinue
 
     SaveConsoleHistory (Join-Path $core 'Logs\world-console.log')
