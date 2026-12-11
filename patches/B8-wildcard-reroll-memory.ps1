@@ -8,9 +8,11 @@
 #     mechanic word ("Fear", "Silence", "Disarm") links a talent to an ability it does nothing for.
 # Now:
 #   - Wildcard.RerollMemory: the last N talents and the last N abilities you rerolled away with a Scroll of Fortune,
-#     per specialization, are not rolled again until they drop off that list (kept in player settings
-#     wcme.wildcard.rerolled.talents/.abilities, so it survives logout). A skill card for one of them still rolls it,
-#     and when the memory would leave nothing to roll, the roll ignores it. 0 = off.
+#     per specialization, are not rolled again until they drop off that list (player settings
+#     core.wildcard.rerolled.talents/.abilities: only core.* settings are saved, so it survives logout; a prestige
+#     clears it). A skill card for one of them still rolls it, rapid rolling skips them too (never the entries asked
+#     for) and remembers the last entry it skipped, and when the memory would leave nothing to roll, the roll ignores
+#     it. 0 = off.
 #   - Wildcard.Synergy.MaxSharePercent: in a synergy draw no entry takes more than this share of the draw; the share
 #     it loses goes to an even draw from the whole pool. 0 or 100 = off (the old draw, the same random numbers).
 # Bots never reroll with scrolls, so their drafts change only through the share cap. Read at each roll (a player action).
@@ -76,13 +78,16 @@ Edit-Core $source @'
         index = random(std::uint32_t(candidates.size()));
 '@ 'the synergy draw in RollLevelEntry'
 
-Edit-Core $source "char const* RollAbilities(Player* player, Request const& request)`n{`n" @'
+Edit-Core $source "char const* RapidRollAbilities(Player* player, Request const& request)`n{`n" @'
 // Wildcard (patch B8): the entries a Scroll of Fortune rerolled away, newest first, per specialization and kind.
 constexpr std::uint32_t REROLL_MEMORY_LIMIT = 30;
 
+constexpr char REROLLED_TALENTS_SETTING[] = "core.wildcard.rerolled.talents";
+constexpr char REROLLED_ABILITIES_SETTING[] = "core.wildcard.rerolled.abilities";
+
 std::string RerolledSource(Player const* player, bool talent)
 {
-    return SpecSource(player, talent ? "wcme.wildcard.rerolled.talents" : "wcme.wildcard.rerolled.abilities");
+    return SpecSource(player, talent ? REROLLED_TALENTS_SETTING : REROLLED_ABILITIES_SETTING);
 }
 
 std::uint32_t RerollMemory()
@@ -110,19 +115,22 @@ std::unordered_set<uint32> RecentlyRerolledSpells(Player const* player, std::vec
     std::unordered_set<uint32> spells;
     std::uint32_t const memory = RerollMemory();
     for (bool talent : { false, true })
+    {
+        std::string const source = RerolledSource(player, talent);
         for (std::size_t index = 0; index < memory; ++index)
-            if (uint32 const entryId = SettingAt(player, RerolledSource(player, talent), index))
+            if (uint32 const entryId = SettingAt(player, source, index))
                 if (std::none_of(carded.begin(), carded.end(),
                         [entryId](Slot const& card) { return card.EntryId == entryId; }))
                     if (std::vector<std::uint32_t> const ranks = RankSpellsOf(entryId); !ranks.empty())
                         spells.insert(ranks.front());
+    }
     return spells;
 }
 
-char const* RollAbilities(Player* player, Request const& request)
+char const* RapidRollAbilities(Player* player, Request const& request)
 {
 
-'@ 'the start of RollAbilities'
+'@ 'the start of RapidRollAbilities'
 
 Edit-Core $source @'
     std::optional<Slot> const rolled = RollLevelEntry(Loaded, slots, player->GetLevel(),
@@ -156,3 +164,48 @@ Edit-Core $source "    player->UpdatePlayerSetting(SpecSource(player, UNLEARNED_
     RememberReroll(player, entryId, talent); // Wildcard (patch B8)
 
 '@ 'the unlearned entry in UnlearnWithScroll'
+
+Edit-Core $source "        *trace = { synergyRoll ? RollSource::Synergy : RollSource::Random, weights[index], total,`n" @'
+        *trace = { synergyRoll ? RollSource::Synergy : RollSource::Random, weights[index], drawn, // patch B8
+
+'@ 'the roll trace in RollLevelEntry'
+
+Edit-Core $source @'
+    RapidRoll const rapid = AscensionWildcard::RollRapidly(Loaded, slots, level,
+        FirstSetting(player, SpecSource(player, UNLEARNED_SETTING)), request.Rapid, scrolls, RandomBelowBound,
+        [player](uint32 spellId) { return InAbilityPool(spellId) && CanTake(player, spellId); }, synergy, &trace);
+'@ @'
+    // Wildcard (patch B8): rapid rolls respect the reroll memory too, never for the entries asked for.
+    std::vector<Slot> desired;
+    for (std::uint32_t entryId : request.Rapid.DesiredIds)
+        desired.push_back(Slot{ entryId });
+    std::unordered_set<uint32> const recent = RecentlyRerolledSpells(player, desired);
+    auto const rollRapidly = [&](bool skipRecent)
+    {
+        return AscensionWildcard::RollRapidly(Loaded, slots, level,
+            FirstSetting(player, SpecSource(player, UNLEARNED_SETTING)), request.Rapid, scrolls, RandomBelowBound,
+            [player, &recent, skipRecent](uint32 spellId)
+            {
+                return InAbilityPool(spellId) && CanTake(player, spellId) && !(skipRecent && recent.contains(spellId));
+            },
+            synergy, &trace);
+    };
+    RapidRoll rapid = rollRapidly(true);
+    if (!rapid.Rolled && !recent.empty())
+        rapid = rollRapidly(false);
+
+'@ 'the rapid roll in RapidRollAbilities'
+
+Edit-Core $source "        player->UpdatePlayerSetting(SpecSource(player, UNLEARNED_SETTING), 0, rapid.LastSkipped);`n" @'
+        player->UpdatePlayerSetting(SpecSource(player, UNLEARNED_SETTING), 0, rapid.LastSkipped);
+    if (rapid.LastSkipped)
+        RememberReroll(player, rapid.LastSkipped, talent); // Wildcard (patch B8)
+
+'@ 'the last skipped entry in RapidRollAbilities'
+
+Edit-Core $source "    player->UpdatePlayerSetting(SpecSettingSource(CLAIMED_REWARDS_SETTING, spec), LEVELING_CLAIMS, 0);`n" @'
+    player->UpdatePlayerSetting(SpecSettingSource(CLAIMED_REWARDS_SETTING, spec), LEVELING_CLAIMS, 0);
+    for (char const* source : { REROLLED_TALENTS_SETTING, REROLLED_ABILITIES_SETTING }) // Wildcard (patch B8)
+        ClearSetting(player, SpecSettingSource(source, spec));
+
+'@ 'the setting reset in the prestige of a specialization'
