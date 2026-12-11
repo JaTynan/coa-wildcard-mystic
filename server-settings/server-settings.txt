@@ -644,8 +644,9 @@ modules\playerbots.conf | AiPlayerbot.CoaSoul.Enable = 1
 # A8-bot-goals.ps1, needs the build with it): every random bot gets a main goal and a second goal, fixed from its
 # character id. Shares of the main goal, in this order: leveller, social and city life, lore quester, battleground
 # regular, player hunter, crafter and trader. The main goal tilts how often the bot picks each activity, the second
-# goal by half. Player hunters (main goal) are always High Risk from level 15, so they wear PvP gear all the time, and
-# Wildcard Heroes among them play one of HunterBuilds when their archetype has one (Fable's picks, 11 Dec). With
+# goal by half. Player hunters (main goal) are always High Risk from level 15 (War Mode below), so they wear PvP gear
+# all the time; social and crafter bots are never High Risk (High Risk bots never visit a city). Hunters that are
+# Wildcard Heroes play one of HunterBuilds when their archetype has one (Fable's picks, 11 Dec). With
 # BotGamesForRegulars = 1, games of bots only take bots with a battleground goal or a hunter main goal; a battleground a
 # real player is queued for or playing in takes any bot. While goals are on, ".bot soul set" changes nothing a bot does.
 # Crafter bots visit trainers, vendors and the auction house but craft nothing while the bot economy is off.
@@ -775,9 +776,9 @@ worldserver.conf | HonorPointsAfterDuel = 10
 # Risk characters on sight (PvE characters are never attacked, as on Ascension) and fight flagged bots of the other
 # faction, so contested levelling zones (Hillsbrad: Tarren Mill and Southshore) see regular skirmishes.
 modules\playerbots.conf | AiPlayerbot.CoaRulesetForBots = 1
-# Player hunters (patch A8, 11 Dec) are always High Risk on top of this share, so with the build with A8 the realm has
-# about 41% High Risk. Once that build is installed, set 28 here and 72 for War Mode below: about 35% High Risk and 65%
-# War Mode again, with no PvE bots (listed in handoff #412).
+# With the build with patch A8 (11 Dec), player hunters (10%) are always High Risk and social and crafter bots (30%) are
+# never, so this share applies to the other 60%: 35 gives about 31% High Risk. Once that build is installed, set 42 here
+# and 58 for War Mode below: about 35% High Risk and 65% War Mode again, with no PvE bots (listed in handoff #412).
 modules\playerbots.conf | AiPlayerbot.CoaRulesetHighRiskPct = 35
 # Every bot flagged (13 Nov): 35% High Risk, 65% War Mode, no PvE bots (High Risk bots under level 15 stay PvE until
 # 15, as the core requires). Players choose whether to fight by their own ruleset: PvE characters are never attacked.

@@ -5,12 +5,14 @@
 # player hunter, crafter and trader (AiPlayerbot.WildcardGoals.Shares). The goals tilt how often the bot picks each
 # "new rpg" activity: the main goal fully, the second goal by half. While on, they replace the soul's own tilt and the
 # soul shows the archetype of the main goal (SQUID's souls, AiPlayerbot.CoaSoul.Enable). A bot whose main goal is player
-# hunter is always High Risk (from level 15, as the core requires), so it wears PvP gear all the time, and plays one of
-# the PvP builds of AiPlayerbot.WildcardGoals.HunterBuilds when it is a Wildcard Hero and its archetype has one (Fable's
-# picks, 11 Dec). While goals are on, ".bot soul set" changes nothing a bot does. Games of bots only take bots with a
-# battleground goal or a hunter's main goal (AiPlayerbot.WildcardGoals.BotGamesForRegulars); a battleground a real
-# player is queued for or playing in still takes any bot. Goals are looked up only when a bot picks an activity, rebuilds
-# or checks its ruleset, never every tick, and nothing is stored. The hunt-players activity is a later step.
+# hunter is always High Risk from level 15, as the core requires (War Mode below that), so it wears PvP gear all the
+# time. Social and crafter bots are never High Risk, because a High Risk bot never takes the city activity. A Wildcard
+# Hero hunter plays one of AiPlayerbot.WildcardGoals.HunterBuilds when its archetype has one (Fable's picks, 11 Dec).
+# While goals are on, ".bot soul set" changes nothing a bot does. Games of bots only take bots with a battleground goal
+# or a hunter's main goal (AiPlayerbot.WildcardGoals.BotGamesForRegulars); a battleground a real player is queued for or
+# playing in still takes any bot. Goals are worked out from a hash when a bot picks an activity, rebuilds, checks its
+# ruleset or looks at a battleground queue (about once a second while idle); nothing is stored. Hunting players across
+# zones and brawlers in battlegrounds are a later step.
 # Settings: AiPlayerbot.WildcardGoals (0 off), .Shares, .HunterBuilds, .BotGamesForRegulars. Read at server start and on
 # .reload config. Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -37,6 +39,7 @@ $header = @'
 #include "PlayerbotAIConfig.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -112,7 +115,7 @@ inline uint64_t Mix(uint64_t z)
     return z ^ (z >> 31);
 }
 
-inline uint8_t Pick(uint64_t z, std::vector<uint32_t> const& weights, uint8_t fallback)
+inline uint8_t Pick(uint64_t z, std::array<uint32_t, GOAL_COUNT> const& weights, uint8_t fallback)
 {
     uint32_t total = 0;
     for (uint32_t w : weights)
@@ -131,9 +134,10 @@ inline uint8_t Pick(uint64_t z, std::vector<uint32_t> const& weights, uint8_t fa
 
 inline Goals For(uint32_t guid)
 {
-    std::vector<uint32_t> shares = sPlayerbotAIConfig.wildcardGoalShares;
-    if (shares.size() != GOAL_COUNT)
-        shares = DefaultShares();
+    std::vector<uint32_t> const& configured = sPlayerbotAIConfig.wildcardGoalShares;
+    std::array<uint32_t, GOAL_COUNT> shares = {30, 20, 15, 15, 10, 10};
+    if (configured.size() == GOAL_COUNT)
+        std::copy(configured.begin(), configured.end(), shares.begin());
     uint64_t const z = Mix(uint64_t(guid) ^ 0x57434741ull);
     Goals goals;
     goals.main = Pick(z, shares, LEVELLER);
@@ -172,6 +176,21 @@ inline uint32_t RpgWeight(uint32_t guid, uint32_t status, int32_t configured)
 }
 
 inline bool IsHunter(uint32_t guid) { return Active() && For(guid).main == HUNTER; }
+
+// The ruleset bucket of a random bot: hunters High Risk from the core's minimum level and War Mode below it; social and
+// crafter bots War Mode, since a High Risk bot never takes the city activity; the rest keep their bucket.
+inline uint32_t RulesetBucket(uint32_t guid, uint32_t bucket, uint32_t level, uint32_t highRiskMinLevel,
+                              uint32_t highRiskPct)
+{
+    if (!Active())
+        return bucket;
+    uint8_t const main = For(guid).main;
+    if (main == HUNTER)
+        return level >= highRiskMinLevel ? 0 : highRiskPct;
+    if (main == SOCIAL || main == CRAFTER)
+        return bucket < highRiskPct ? highRiskPct : bucket;
+    return bucket;
+}
 
 inline bool PlaysBotGames(uint32_t guid)
 {
@@ -245,9 +264,9 @@ $anchor = "#include `"RandomPlayerbotMgr.h`"`n"
 Edit-Core $file $anchor ($anchor + "#include `"WildcardGoals.h`"`n") 'the RandomPlayerbotMgr include'
 $anchor = "    uint32 const bucket = (bot->GetGUID().GetCounter() * 2654435761u) % 100;`n"
 Edit-Core $file $anchor (@'
-    uint32 const bucket = WildcardGoals::IsHunter(bot->GetGUID().GetCounter())
-                              ? 0
-                              : (bot->GetGUID().GetCounter() * 2654435761u) % 100;
+    uint32 const bucket = WildcardGoals::RulesetBucket(bot->GetGUID().GetCounter(),
+                                                       (bot->GetGUID().GetCounter() * 2654435761u) % 100,
+                                                       bot->GetLevel(), COA_RULESET_HIGH_RISK_MIN_LEVEL, highRisk);
 '@ + "`n") 'the ruleset bucket in CoaApplyRuleset'
 
 $file = "$src/Ai/Class/Coa/CoaWildcardPicks.cpp"
