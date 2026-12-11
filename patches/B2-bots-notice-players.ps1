@@ -5,15 +5,15 @@
 # Two switches, each on its own:
 #   AiPlayerbot.WildcardGoodSamaritan: a free random bot on foot passing a real player of its faction (30 yd, not in a
 #   dungeon, battleground or arena) resurrects them when they lie dead and have not released, and helps when they are
-#   losing a fight (under half health, or two or more enemies on them): a heal under 60% health, else it attacks their
+#   losing a fight (under half health, or under 80% with two or more enemies on them): a heal under 60% health, else it attacks their
 #   enemy if it is no more than 5 levels below them. Out in the wild (never a city, town, inn or sanctuary), a bot on
 #   its own may ask a lone player within 3 levels to group (.InviteChancePct, once per bot and player every 10 minutes;
 #   at most one ask per player every .InviteCooldownMinutes from all bots). When the player accepts, the bot follows
 #   them and hands them the lead. While on, CoA Live's own raise, help and invite stand aside (its buff already does,
 #   for patch A6).
 #   AiPlayerbot.WildcardEmoteBack: bots answer a real player's emote with a gesture of their own (SQUID's answer table,
-#   without its canned lines; never another bot's emote, so no chain), unless AI chat (OllamaChat.Enable) is on, which
-#   already answers emotes. A bot passing within 10 yd of a real player of its faction may wave, nod, bow, salute or
+#   without its canned lines; never another bot's emote, so no chain). An emote aimed at the bot is left to AI chat
+#   when OllamaChat.Enable and OllamaChat.EnableEmoteReactions are on, as that answers those itself. A bot passing within 10 yd of a real player of its faction may wave, nod, bow, salute or
 #   say hello at them (.WaveChancePct, once per bot and player every 10 minutes; at most one gesture per player a
 #   minute from all bots).
 # Needs patch A6 (it builds on A6's pass and anchors on A6's lines). Only bots in a zone with a real player look, about
@@ -54,13 +54,9 @@ Edit-Core $file $anchor ($anchor + @'
 '@) "A6's buff cooldown setting"
 
 $file = "$src/Ai/Base/Strategy/EmoteStrategy.cpp"
-$anchor = "#include `"Playerbots.h`"`n"
-Edit-Core $file $anchor ($anchor + "#include `"Config.h`"`n") 'the includes of EmoteStrategy.cpp'
-
 $anchor = "    if (sPlayerbotAIConfig.randomBotEmote)`n    {`n"
 Edit-Core $file $anchor (@'
-    if (sPlayerbotAIConfig.wildcardEmoteBack && !sPlayerbotAIConfig.randomBotEmote &&
-        !sConfigMgr->GetOption<bool>("OllamaChat.Enable", false, false))
+    if (sPlayerbotAIConfig.wildcardEmoteBack && !sPlayerbotAIConfig.randomBotEmote)
     {
         triggers.push_back(new TriggerNode("receive text emote", { NextAction("emote", 10.0f) }));
         triggers.push_back(new TriggerNode("receive emote", { NextAction("emote", 10.0f) }));
@@ -69,6 +65,17 @@ Edit-Core $file $anchor (@'
 '@ + $anchor) 'the RandomBotEmote triggers in EmoteStrategy::InitTriggers'
 
 $file = "$src/Ai/Base/Actions/EmoteAction.cpp"
+$anchor = "#include `"Playerbots.h`"`n"
+Edit-Core $file $anchor ($anchor + "#include `"Config.h`"`n") 'the includes of EmoteAction.cpp'
+
+$anchor = "        if (pSource && (pSource->GetGUID() != bot->GetGUID()) &&`n            ((urand(0, 1) && bot->HasInArc(static_cast<float>(M_PI), pSource, 10.0f)) ||`n"
+Edit-Core $file $anchor (@'
+        if (pSource && !sPlayerbotAIConfig.randomBotEmote && namlen > 1 &&
+            strstri(bot->GetName().c_str(), nam.c_str()) && sConfigMgr->GetOption<bool>("OllamaChat.Enable", false, false) &&
+            sConfigMgr->GetOption<bool>("OllamaChat.EnableEmoteReactions", true, false))
+            pSource = nullptr;
+'@ + "`n" + $anchor) 'the text emote answer test in EmoteAction::Execute'
+
 $anchor = "        return ReceiveEmote(pSource, emote, bot->InBattleground() ? false : urand(0, 1));`n"
 Edit-Core $file $anchor "        return ReceiveEmote(pSource, emote,`n                            sPlayerbotAIConfig.randomBotEmote && !bot->InBattleground() && urand(0, 1));`n" 'the emote answer in EmoteAction::Execute'
 
@@ -99,9 +106,9 @@ struct StrangerInvite
 std::vector<StrangerInvite> strangerInvites;                        // asks waiting for the world thread (under liveLock)
 std::unordered_map<uint64, std::pair<ObjectGuid, uint64>> askedBy;  // bot -> the player it asked, until (under liveLock)
 std::unordered_map<uint64, uint64> askedUntil;                      // player -> no bot asks them before (under liveLock)
-std::unordered_map<uint64, uint64> askDecidedUntil;                 // bot<<32 | player -> the roll holds until
-std::unordered_map<uint64, uint64> gesturedUntil;                   // player -> no bot gestures at them before
-std::unordered_map<uint64, uint64> gestureDecidedUntil;             // bot<<32 | player -> the roll holds until
+std::unordered_map<uint64, uint64> askDecidedUntil;                 // bot<<32 | player -> roll holds until (under liveLock)
+std::unordered_map<uint64, uint64> gesturedUntil;                   // player -> no bot gestures before (under liveLock)
+std::unordered_map<uint64, uint64> gestureDecidedUntil;             // bot<<32 | player -> roll holds until (under liveLock)
 
 template <typename Map>
 void Cap(Map& map)
@@ -178,7 +185,7 @@ bool HelpStrangerInTrouble(Player* bot, PlayerbotAI* botAI, Player* p, uint64 no
 {
     using CoaSocial::Act;
     uint32 const healthPct = static_cast<uint32>(p->GetHealthPct());
-    if (p->duel || !(healthPct < 50 || p->getAttackers().size() >= 2) || !SocialDue(Act::Help, p, nowS))
+    if (p->duel || !(healthPct < 50 || (healthPct < 80 && p->getAttackers().size() >= 2)) || !SocialDue(Act::Help, p, nowS))
         return false;
     bool done = healthPct < 60 && CoaCastOnAlly(botAI, p, CoaAllyCast::Heal);
     if (!done && bot->GetLevel() + CoaSocial::HELP_LEVEL_GAP >= p->GetLevel())
@@ -197,9 +204,13 @@ bool AskStrangerToGroup(Player* bot, Player* p, uint64 nowS)
 {
     uint32 const chance = sPlayerbotAIConfig.wildcardGoodSamaritanInviteChancePct;
     uint32 const gap = bot->GetLevel() > p->GetLevel() ? bot->GetLevel() - p->GetLevel() : p->GetLevel() - bot->GetLevel();
-    if (!chance || p->duel || p->GetGroup() || bot->GetGroup() || gap > CoaSocial::INVITE_LEVEL_GAP || InTown(p))
+    if (!chance || p->duel || p->GetGroup() || bot->GetGroup() || p->GetGroupInvite() || bot->GetGroupInvite() ||
+        gap > CoaSocial::INVITE_LEVEL_GAP || InTown(p))
         return false;
     std::lock_guard<std::mutex> guard(liveLock);
+    if (auto const asking = askedBy.find(bot->GetGUID().GetCounter());
+        asking != askedBy.end() && nowS < asking->second.second)
+        return false;
     if (Until(askedUntil, p, nowS) || !RollOncePerPair(askDecidedUntil, bot, p, chance, nowS))
         return false;
     Cap(askedUntil);
@@ -207,7 +218,13 @@ bool AskStrangerToGroup(Player* bot, Player* p, uint64 nowS)
     Cap(askedBy);
     askedBy[bot->GetGUID().GetCounter()] = {p->GetGUID(), nowS + InviteAnswerS};
     if (strangerInvites.size() < QUEUE_MAX)
-        strangerInvites.push_back({GameTime::GetGameTimeMS().count() + urand(2000, 6000), bot->GetGUID(), p->GetGUID()});
+    {
+        StrangerInvite invite;
+        invite.dueMs = uint64(GameTime::GetGameTimeMS().count()) + urand(2000, 6000);
+        invite.bot = bot->GetGUID();
+        invite.player = p->GetGUID();
+        strangerInvites.push_back(invite);
+    }
     return true;
 }
 
@@ -228,7 +245,7 @@ void PlayStrangerInvites(uint64 nowMs)
         Player* bot = ObjectAccessor::FindPlayer(invite.bot);
         Player* player = ObjectAccessor::FindPlayer(invite.player);
         if (!bot || !player || !bot->GetSession() || !bot->IsInWorld() || !player->IsInWorld() || bot->GetGroup() ||
-            player->GetGroup())
+            player->GetGroup() || bot->GetGroupInvite() || player->GetGroupInvite())
             continue;
         WorldPacket packet;
         packet << player->GetName();
