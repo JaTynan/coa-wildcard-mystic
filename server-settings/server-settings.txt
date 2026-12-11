@@ -598,6 +598,16 @@ worldserver.conf | Logger.playerbots.rebuild=4,Rebuilds
 # it sends the lines to Playerbots.log).
 worldserver.conf | Appender.BotTiming=2,4,1,BotTiming.log,a
 worldserver.conf | Logger.playerbots.timing=4,BotTiming
+# Bots buff the real players they pass (11 Dec, James: "like a digital high five"; patch A6, needs the build with it):
+# a free random bot on foot that passes a real player of its faction rolls once per player whether to cast one long
+# buff it knows that the player lacks. Out in the world it almost always does (WorldChancePct), in a city, town, inn or
+# sanctuary now and then (TownChancePct). After a buff, no bot buffs that player again for WorldCooldownMinutes (out
+# in the world) or TownCooldownMinutes (in a settlement). 0 = off. Read at server start and on .reload config.
+modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers = 1
+modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.WorldChancePct = 90
+modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.TownChancePct = 15
+modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.WorldCooldownMinutes = 3
+modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.TownCooldownMinutes = 15
 # Lag baseline night (30 Nov, James: "turn off lots of features and slowly bring them back online until we find
 # the issue"). The 19 Nov update (SQUID 2.9.4 to 3.0, with CoA's living world, economy, souls and chat) is when the
 # lag began; the bot-activity settings are the same as when 1,250 bots and 4 players ran well. So for ONE evening
