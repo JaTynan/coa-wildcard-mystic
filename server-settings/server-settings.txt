@@ -83,9 +83,9 @@ modules\wildcard.conf | Wildcard.Synergy.ChancePercent = 62
 modules\wildcard.conf | Wildcard.Synergy.RelatedWeight = 0
 modules\wildcard.conf | Wildcard.Synergy.TooltipWeight = 40
 # Pet owners' rolls lean toward pet talents and abilities (11 Dec, James; patches/B5-wildcard-pet-roll-weight.ps1):
-# each known permanent-pet ability (a taming, a warlock summon, Summon Water Elemental, Master of Ghouls) adds this
+# each known permanent-pet ability (a taming, a warlock summon, Raise Dead with Master of Ghouls) adds this
 # much, once, to each pet talent or ability it serves, as a "pet" reason in the roll log; a build with pet talents
-# and no pet leans the same way toward pet abilities. 20 is half a tooltip match, so a pet still has to compete with
+# and no pet leans the same way, once, toward pet abilities. 20 is half a tooltip match, so a pet still has to compete with
 # talents that name your abilities. Pet-only talents also need a pet owner in the build before they roll (talents that
 # also help you, such as Serpent's Swiftness, still roll). 0 = off (the old rolls). Read at start and on .reload config.
 modules\wildcard.conf | Wildcard.Synergy.PetWeight = 20

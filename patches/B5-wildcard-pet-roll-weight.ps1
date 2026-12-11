@@ -8,9 +8,10 @@
 # and abilities were linked to no pet at all, so they came up only in the random share of rolls.
 # Now a new synergy kind, "pet", adds Wildcard.Synergy.PetWeight for each pair of a known permanent-pet ability and a
 # candidate pet talent or ability, once per candidate however many pets the build has; while the build has no pet,
-# its pet talents pull the pet abilities the same way. Pet owners: Tame Beast Abilities, Dominate Undead, Tame
-# Dragonkin, Enslave Demon, Tether Elemental, Summon Imp, Voidwalker, Succubus, Felhunter and Felguard, Summon Water
-# Elemental, Master of Ghouls (the permanent ghoul). Pet talents that work on any
+# its pet talents pull each pet ability the same way, also once. Pet owners: Tame Beast Abilities, Dominate Undead, Tame
+# Dragonkin, Enslave Demon, Tether Elemental, Summon Imp, Voidwalker, Succubus, Felhunter and Felguard, and Raise Dead
+# only together with Master of Ghouls (the permanent ghoul). Summon Water Elemental is left out: without Glyph of
+# Eternal Water, which is never rolled, it is a timed summon, and patch 19 keeps those out. Pet talents that work on any
 # permanent pet (patch 19) pair with every owner; Improved Imp, Empowered Imp, Improved Succubus, Demonic Brutality,
 # Improved Felhunter, Master Summoner, Demonic Empowerment, Master Demonologist (its bonus depends on the demon) and
 # Dark Pact (it drains a demon's mana; tamed pets use focus) only with their own summons. A pair the tooltip links
@@ -87,8 +88,10 @@ struct OwnPetBoost
     std::array<std::uint32_t, 5> Owners;
 };
 
-constexpr std::array<std::uint32_t, 12> PET_OWNER_ENTRIES = { 40308, 41916, 41953, 41963, 42032, 40051, 42113,
-    42072, 42071, 42111, 40774, 41978 };
+constexpr std::array<std::uint32_t, 10> PET_OWNER_ENTRIES = { 40308, 41916, 41953, 41963, 42032, 40051, 42113,
+    42072, 42071, 42111 };
+constexpr std::uint32_t RAISE_DEAD_ENTRY = 41925;
+constexpr std::uint32_t MASTER_OF_GHOULS_ENTRY = 41978;
 
 constexpr std::array<std::uint32_t, 37> ANY_PET_BOOSTS = {
     40635, 40638, 40636, 40637, 40639, 40640, 40634, 40825, 40826, 40827, 40828, 40976, 41011, 40977, 40679, 40843,
@@ -122,8 +125,17 @@ bool IsPetBoostEntry(std::uint32_t entryId)
             [entryId](OwnPetBoost const& boost) { return boost.Entry == entryId; });
 }
 
-bool PetBoostServes(std::uint32_t boostId, std::uint32_t ownerId)
+template <typename Build>
+bool OwnsGhoul(Build const& build)
 {
+    return std::find(build.begin(), build.end(), RAISE_DEAD_ENTRY) != build.end() &&
+        std::find(build.begin(), build.end(), MASTER_OF_GHOULS_ENTRY) != build.end();
+}
+
+bool PetBoostServes(std::uint32_t boostId, std::uint32_t ownerId, bool ghoulOwned = false)
+{
+    if (ghoulOwned && ownerId == RAISE_DEAD_ENTRY)
+        return std::find(ANY_PET_BOOSTS.begin(), ANY_PET_BOOSTS.end(), boostId) != ANY_PET_BOOSTS.end();
     if (!ownerId || !IsPetOwnerEntry(ownerId))
         return false;
     if (std::find(ANY_PET_BOOSTS.begin(), ANY_PET_BOOSTS.end(), boostId) != ANY_PET_BOOSTS.end())
@@ -140,7 +152,10 @@ void VisitSynergy(
 
 Edit-Core $source "    auto const tags = tables.SynergyTags.find(candidate);`n    for (std::uint32_t known : build)`n" @'
     auto const tags = tables.SynergyTags.find(candidate);
-    bool const ownerKnown = std::any_of(build.begin(), build.end(), IsPetOwnerEntry); // Wildcard (patch B5)
+    // Wildcard (patch B5): pet weight once per candidate, and owners pulled only while the build has no pet.
+    bool const ghoulOwned = OwnsGhoul(build);
+    bool const ownerKnown = ghoulOwned || std::any_of(build.begin(), build.end(), IsPetOwnerEntry);
+    bool const petCandidate = synergy.PetWeight && (IsPetBoostEntry(candidate) || IsPetOwnerEntry(candidate));
     bool petScored = false;
     for (std::uint32_t known : build)
 
@@ -153,11 +168,10 @@ Edit-Core $source @'
 '@ @'
         if (mentioned != tables.Mentioned.end() && mentioned->second.contains(known))
             visit(SynergyReason{ known, SynergyKind::Tooltip, 0, synergy.TooltipWeight });
-        else if (synergy.PetWeight && ((!petScored && PetBoostServes(candidate, known)) ||
+        else if (petCandidate && !petScored && (PetBoostServes(candidate, known, ghoulOwned) ||
                      (!ownerKnown && PetBoostServes(known, candidate))))
         {
-            // Wildcard (patch B5): once per pet talent, and owners only while the build has no pet.
-            petScored = petScored || PetBoostServes(candidate, known);
+            petScored = true;
             visit(SynergyReason{ known, SynergyKind::Pet, 0, synergy.PetWeight });
         }
 
@@ -172,7 +186,7 @@ Edit-Core $source @'
             std::find(PET_TALENTS_ALSO_FOR_YOU.begin(), PET_TALENTS_ALSO_FOR_YOU.end(), entry.EntryId) ==
                 PET_TALENTS_ALSO_FOR_YOU.end();
         bool const petKnown = petTalent && std::any_of(known.begin(), known.end(),
-            [&entry](std::uint32_t id) { return PetBoostServes(entry.EntryId, id); });
+            [&entry, &known](std::uint32_t id) { return PetBoostServes(entry.EntryId, id, OwnsGhoul(known)); });
         return (!linkedTargets && !namedTargets && !petTalent) || (linkedTargets && anyKnown(links->second)) ||
             (namedTargets && anyKnown(mentioned->second)) || petKnown;
 '@ 'the talent target check in RollLevelEntry'
