@@ -655,6 +655,24 @@ modules\playerbots.conf | AiPlayerbot.WildcardGoals = 1
 modules\playerbots.conf | AiPlayerbot.WildcardGoals.Shares = "30,20,15,15,10,10"
 modules\playerbots.conf | AiPlayerbot.WildcardGoals.HunterBuilds = "Dragon Warrior,Master of Shadows,Hoplite,Dark Ranger,Paratrooper,Cryomancer,Stormcaller,Vampire Lord"
 modules\playerbots.conf | AiPlayerbot.WildcardGoals.BotGamesForRegulars = 1
+# Player hunters hunt players and brawl in battlegrounds (11 Dec, James: hunters "can be aggressive, no warning for
+# players"; battleground brawlers "If we can yes"; patches/B0-bot-hunters.ps1, needs the build with it and
+# WildcardGoals on). Every 30 s, each real player out in the open world who can be attacked (High Risk, or War Mode
+# without the PvE marker; not resting in a city or inn, not in a sanctuary, instance or on a flight path) that no hunter
+# went after lately gets up to PerPlayer free player-hunter bots of the other faction, within LevelRange levels and
+# MaxDistance yards on the same map. They walk towards the player, who is re-found every 30 s for HuntMinutes, then
+# left alone for CooldownMinutes. On arrival they roam and fight by the usual rules. Players get no warning. In
+# battlegrounds, up to BgBrawlersPerTeam hunters of each team go for an enemy player they can see within BgBrawlRange
+# yards instead of the objective, and play the objective when no one is in reach. 0 = off. Read at server start and on
+# .reload config.
+modules\playerbots.conf | AiPlayerbot.WildcardHunters = 1
+modules\playerbots.conf | AiPlayerbot.WildcardHunters.PerPlayer = 2
+modules\playerbots.conf | AiPlayerbot.WildcardHunters.HuntMinutes = 10
+modules\playerbots.conf | AiPlayerbot.WildcardHunters.CooldownMinutes = 15
+modules\playerbots.conf | AiPlayerbot.WildcardHunters.LevelRange = 5
+modules\playerbots.conf | AiPlayerbot.WildcardHunters.MaxDistance = 1500
+modules\playerbots.conf | AiPlayerbot.WildcardHunters.BgBrawlersPerTeam = 2
+modules\playerbots.conf | AiPlayerbot.WildcardHunters.BgBrawlRange = 150
 # Bot rebuilds and refreshes capped at one per world tick (29 Nov, James: "Include it in the next testing, I can't
 # afford to wait two weeks"; was 0, no cap). SQUID 3.0's own note: each costs about 70 ms on the world thread, and
 # several in one tick took a tick past 500 ms; 1 is the author's suggested value. All bots log in together when the
