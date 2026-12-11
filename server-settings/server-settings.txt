@@ -32,6 +32,16 @@ modules\wildcard.conf | Wildcard.AbilityPool = "classic"
 # times and the highest kept. 2: full rank 56% for a 3-rank talent, 36% for a 5-rank one. 1 = stock (one draw); at most
 # 5. Read at every roll; needs the build with patch 14 (an older build ignores it).
 modules\wildcard.conf | Wildcard.TalentRankRolls = 2
+# Raid-wide, longer class buffs (10 Dec, James; patches/A0-raid-wide-buffs.ps1): Mark of the Wild, Power Word:
+# Fortitude, Arcane Intellect, Divine Spirit and Shadow Protection reach the caster's whole raid (not only the party);
+# they and the Blessings of Might, Wisdom, Kings and Sanctuary last 60 min (not 30). The Blessings keep party reach.
+# 0 = as before. Read at server start.
+modules\wildcard.conf | Wildcard.RaidWideBuffs = 1
+# Shapeshift quality of life (10 Dec, James; patches/A1-shapeshift-quality-of-life.ps1): in druid forms and other
+# shapeshift forms, items marked "not while shapeshifted" (scrolls, poisons, quest items, keys, gadgets), mining,
+# lockpicking, skinning and opening work, and a flight master takes you out of the form instead of refusing. Mounts
+# and form-changing items stay blocked. 0 = as before. Read when such a use is tried.
+modules\wildcard.conf | Wildcard.ShapeshiftItems = 1
 # Reroll upgrade (3 Dec, James; patches/39-wildcard-reroll-upgrade.ps1): every this many talent rerolls (a talent
 # unlearned with a Scroll of Fortune, or skipped in a rapid roll; counted per spec) also raise one random kept talent
 # below full rank by one rank, as a bonus on top of the reroll. 0 = off. Read at every reroll; needs the build with
@@ -489,6 +499,16 @@ modules\mod_ahbot.conf | AuctionHouseBot.PriceMultiplier.CategoryContainer.Quali
 modules\mod_ahbot.conf | AuctionHouseBot.PriceMultiplier.CategoryContainer.QualityEpic = 60
 modules\mod_ahbot.conf | AuctionHouseBot.PriceMinimumCenterBase.Container = 10000
 #
+# Stack sizes (10 Dec, James; sql/enchants/309-bigger-stacks.sql): trade goods now stack to 200 and potions, food,
+# scrolls, bandages and reagents to 100, but the bot keeps listing stacks of at most 20, as before (0 = as large as
+# the item allows). Spell reagents (Arcane Powder and the like) are the bot's Misc class. The few items in these four
+# classes that already stacked above 20 (about 30 stock ones) are now listed in stacks of up to 20 too. Read at
+# server start.
+modules\mod_ahbot.conf | AuctionHouseBot.ListingStack.MaxStackSize.Consumable = 20
+modules\mod_ahbot.conf | AuctionHouseBot.ListingStack.MaxStackSize.Reagent = 20
+modules\mod_ahbot.conf | AuctionHouseBot.ListingStack.MaxStackSize.TradeGood = 20
+modules\mod_ahbot.conf | AuctionHouseBot.ListingStack.MaxStackSize.Misc = 20
+#
 # Nothing above the level cap (10 Nov): the bot only lists items whose required level (to equip or use) is 60 or
 # lower. Items with no required level, like most trade goods, are caught by patch night instead (21 Nov): it adds
 # every Burning Crusade and Wrath item (Outland and Northrend cloth, ore, herbs, gems, potions, recipes and gear) to
@@ -515,7 +535,10 @@ modules\mod_ahbot.conf | AuctionHouseBot.ListProportion.CategoryConsumable.Quali
 modules\mod_ahbot.conf | AuctionHouseBot.ListProportion.CategoryConsumable.QualityRare = 15
 modules\mod_ahbot.conf | AuctionHouseBot.ListingExpireTimeInSecondsMax = 13500
 modules\mod_ahbot.conf | AuctionHouseBot.ListProportion.ListMultipliedItemIDs = 2589:10,2592:10,4306:10,4338:10,14047:10,2318:10,2319:10,4234:10,4304:10,8170:10,2770:10,2771:10,2772:10,2775:10,2776:10,3858:10,7911:10,10620:10,2835:10,2836:10,2838:10,12365:10,7912:10,765:10,785:10,2447:10,2449:10,2450:10,2452:10,2453:10,3355:10,3356:10,3357:10,3358:10,3369:10,3818:10,3819:10,3820:10,3821:10,4625:10,8153:10,8831:10,8836:10,8838:10,8839:10,8845:10,8846:10,13463:10,13464:10,13465:10,13466:10,13467:10,13468:10,10938:10,10939:10,10940:10,10978:10,10998:10,11082:10,11084:10,11128:10,11134:10,11135:10,11138:10,11139:10,11174:10,11175:10,11177:10,11178:10,14343:10,16202:10,16203:10,16204:10,774:10,818:10,1206:10,1210:10,1529:10,1705:10,3864:10,7909:10,7910:10,12361:10,12364:10,12799:10,12800:10,118:5,858:5,929:5,2455:5,2456:5,3827:5,3928:5,6149:5,13443:5,13446:5,18253:5,38679:3,38766:3,38767:3,38768:3,38769:3,38770:3,38771:3,38772:3,38773:3,38774:3,38775:3,38776:3,38777:3,38778:3,38779:3,38780:3,38781:3,38782:3,38783:3,38784:3,38785:3,38786:3,38787:3,38788:3,38789:3,38790:3,38791:3,38792:3,38793:3,38794:3,38795:3,38796:3,38797:3,38798:3,38799:3,38800:3,38801:3,38802:3,38803:3,38804:3,38805:3,38806:3,38807:3,38808:3,38809:3,38810:3,38811:3,38812:3,38813:3,38814:3,38815:3,38816:3,38817:3,38818:3,38819:3,38820:3,38821:3,38822:3,38823:3,38824:3,38825:3,38826:3,38827:3,38828:3,38829:3,38830:3,38831:3,38832:3,38833:3,38834:3,38835:3,38836:3,38837:3,38839:3,38840:3,38841:3,38842:3,38843:3,38844:3,38845:3,38846:3,38847:3,38848:3,38849:3,45628:3,46504:3,46505:3,46506:3,46507:3,46508:3,201960:3,201961:3,201962:3,201963:3,201964:3,201965:3,201966:3,201967:3,201968:3,354267:3,354313:3,967760:3,967761:3,967762:3,967763:3,967764:3,967765:3,967775:3,967776:3,967777:3,967778:3,967779:3,967780:3,967781:3,967782:3,967783:3,967784:3,967785:3,967786:3,967787:3,967788:3,1204125:3,1204126:3,1204127:3,1204128:3,1204131:3,1204132:3,1204135:3,1204136:3,1204137:3,1204138:3,1204139:3,1204140:3,5498:2,5500:2,7971:2,11382:2,12363:2,13926:2,19774:2
-modules\mod_ahbot.conf | AuctionHouseBot.DisabledCustomItemIDs = 22459-22460,23094-23101,23103-23106,23108-23111,23113-23116,23118-23121,23436-23441,24027-24033,24035-24037,24039,24047-24048,24050-24062,24065-24067,25867-25868,25890,25893-25899,25901,27679,27777,27785-27786,27809,27812,27820,28118-28120,28123,28290,28360-28363,28556-28557,28595,30546-30556,30558-30560,30563-30564,30572-30575,30581-30585,30588-30594,30600-30608,31116-31118,31860-31869,32193-32231,32249,32409-32410,32634-32641,32735,32833,32836,33060,33131-33132,33135,33137-33144,33782,34142-34143,34220,34256,34627,34831,35315-35316,35318,35487-35489,35501,35503,35707,35758-35761,36783,36917-36920,36923-36934,37430,37503,37603,38292,38538,38545-38550,38838,38850-38875,38877-38915,38917-38942,38945-38951,38953-39005,39900,39905-39912,39914-39920,39927,39932-39938,39941-39948,39950-39968,39974-39978,39980-39986,39988-39992,39996-40003,40008-40011,40022-40031,40033,40037-40038,40040-40041,40043-40059,40085-40086,40088-40091,40094-40096,40098-40106,40111-40122,40129-40138,40140,40142-40143,40145-40169,40171-40182,40232,41266,41285,41307,41333-41335,41339,41375-41382,41385,41389,41395-41398,41400-41401,41429,41432-41450,41452,41454-41472,41474-41482,41484-41502,42701-42702,43987,44076,44078,44081-44082,44084,44087-44089,44449,44453,44455-44458,44463,44465-44467,44469-44470,44493,44497,44815,44946-44947,45054,45056,45060,45862,45879-45883,45987,46026,46098,46510,49110,50816,52070,52081-52096,52098,52100-52127,52130-52157,52159,52161-52182,52190-52195,52203-52209,52211-52220,52222-52236,52238-52250,52289,52291-52303,53141,53143,53145,54616,59478-59480,59489,59491,59493,59496,63696-63697,68356-68358,68660,68741,68779-68780,69922-69923,71806-71810,71817-71820,71822-71824,71826-71846,71848-71869,71871,71873-71878,76130-76137,76139-76141,76502,76504-76509,76511-76515,76517-76532,76534-76555,76557,76559-76576,76578-76598,76600-76621,76623,76625-76635,76640-76642,76644-76664,76666-76687,76689,76691-76696,76879,76884-76888,76890-76897,77130-77134,77136-77144,77154,77951-77952,88911-88922,88924-88928,88930-88931,88933-88952,88954-88955,88958-88963,88987,89674-89677,93705-93708,95344-95348,100545-100555,100559-100562,205062-205075,224509-224511,224515,233131,233133,238885,238893-238895,338890,354298,423160-423180,838873-838875,884036-884037,901400,901402,901404,901406,901408,911410,911412,911414,911416,911418,911420,911429,911431,1204129-1204130,1204133-1204134,1204141-1204144,1505062,1505064,1505066,1505068,1505070,1505072,1505074,1838875,2038948
+# Scrolls of Fortune (10 Dec): white since sql/enchants file 308, and the bot lists white consumables, so the 60
+# numbered scrolls (97913-97952, 752026-752029, 752039-752046, 1101244-1171244) are on the never-list: rerolls are not
+# for sale.
+modules\mod_ahbot.conf | AuctionHouseBot.DisabledCustomItemIDs = 22459-22460,23094-23101,23103-23106,23108-23111,23113-23116,23118-23121,23436-23441,24027-24033,24035-24037,24039,24047-24048,24050-24062,24065-24067,25867-25868,25890,25893-25899,25901,27679,27777,27785-27786,27809,27812,27820,28118-28120,28123,28290,28360-28363,28556-28557,28595,30546-30556,30558-30560,30563-30564,30572-30575,30581-30585,30588-30594,30600-30608,31116-31118,31860-31869,32193-32231,32249,32409-32410,32634-32641,32735,32833,32836,33060,33131-33132,33135,33137-33144,33782,34142-34143,34220,34256,34627,34831,35315-35316,35318,35487-35489,35501,35503,35707,35758-35761,36783,36917-36920,36923-36934,37430,37503,37603,38292,38538,38545-38550,38838,38850-38875,38877-38915,38917-38942,38945-38951,38953-39005,39900,39905-39912,39914-39920,39927,39932-39938,39941-39948,39950-39968,39974-39978,39980-39986,39988-39992,39996-40003,40008-40011,40022-40031,40033,40037-40038,40040-40041,40043-40059,40085-40086,40088-40091,40094-40096,40098-40106,40111-40122,40129-40138,40140,40142-40143,40145-40169,40171-40182,40232,41266,41285,41307,41333-41335,41339,41375-41382,41385,41389,41395-41398,41400-41401,41429,41432-41450,41452,41454-41472,41474-41482,41484-41502,42701-42702,43987,44076,44078,44081-44082,44084,44087-44089,44449,44453,44455-44458,44463,44465-44467,44469-44470,44493,44497,44815,44946-44947,45054,45056,45060,45862,45879-45883,45987,46026,46098,46510,49110,50816,52070,52081-52096,52098,52100-52127,52130-52157,52159,52161-52182,52190-52195,52203-52209,52211-52220,52222-52236,52238-52250,52289,52291-52303,53141,53143,53145,54616,59478-59480,59489,59491,59493,59496,63696-63697,68356-68358,68660,68741,68779-68780,69922-69923,71806-71810,71817-71820,71822-71824,71826-71846,71848-71869,71871,71873-71878,76130-76137,76139-76141,76502,76504-76509,76511-76515,76517-76532,76534-76555,76557,76559-76576,76578-76598,76600-76621,76623,76625-76635,76640-76642,76644-76664,76666-76687,76689,76691-76696,76879,76884-76888,76890-76897,77130-77134,77136-77144,77154,77951-77952,88911-88922,88924-88928,88930-88931,88933-88952,88954-88955,88958-88963,88987,89674-89677,93705-93708,95344-95348,100545-100555,100559-100562,205062-205075,224509-224511,224515,233131,233133,238885,238893-238895,338890,354298,423160-423180,838873-838875,884036-884037,901400,901402,901404,901406,901408,911410,911412,911414,911416,911418,911420,911429,911431,1204129-1204130,1204133-1204134,1204141-1204144,1505062,1505064,1505066,1505068,1505070,1505072,1505074,1838875,2038948,97913-97952,752026-752029,752039-752046,1101244,1111244,1121244,1131244,1141244,1151244,1161244,1171244
 
 # ---------------------------------------------------------------- Performance diagnosis (21 Nov)
 # Lag experiment E1 (23 Nov, James; docs: the lag-spike campaign skill). The bot manager's main pass runs every 20
@@ -552,6 +575,39 @@ modules\playerbots.conf | AiPlayerbot.CoaLive.Enable = 0
 modules\playerbots.conf | AiPlayerbot.PerfMonEnabled = 0
 worldserver.conf | Appender.PlayerbotsPerf=2,4,0,Playerbots.log,w
 worldserver.conf | Logger.playerbots=4,PlayerbotsPerf
+
+# Cheap bot rebuilds (9 Dec, James; patches/21-bot-build-pool.ps1, needs the build with it): a full rebuild of a
+# Wildcard bot with no build left (a new bot, a move below its rolls' level) copies one of up to this many pooled variants of its archetype and
+# build instead of drafting roll by roll. A build's first rebuild drafts a variant, then one rebuild in four drafts
+# another until it has this many; the pool is drafted again after every restart. 0 = off (the old draft). Read at
+# server start.
+modules\playerbots.conf | AiPlayerbot.WildcardBuildPool = 8
+# Pooled gear (10 Dec, James: "can't we pre-bake gear"; patch 21 part 4, needs the build with it): a full rebuild of a
+# random Wildcard bot (5+) copies one of up to this many gear sets that bots of its stat path, style, level, faction
+# and PvP spec got from the regular search, instead of searching again; a piece it cannot wear is searched alone. A
+# kind's first rebuild searches and records; while it has fewer sets, one rebuild in four searches again. Redone after
+# every restart. 0 = off. Read at server start.
+modules\playerbots.conf | AiPlayerbot.WildcardGearPool = 8
+# Each full rebuild logs its build, gear and total time (patch 21) to Core\Logs\Rebuilds.log, timestamped, kept
+# across restarts. Compare the build and gear times of "pool copy" lines with "draft"/"search" ones.
+worldserver.conf | Appender.Rebuilds=2,4,1,Rebuilds.log,a
+worldserver.conf | Logger.playerbots.rebuild=4,Rebuilds
+# Bot timing log (11 Dec, James: track logins and the 2.6 s buff freeze; patch A3, needs the build with it):
+# every bot login (load and setup ms) and every bot buff run of 100 ms or more (spell, target, group size) go to
+# Core\Logs\BotTiming.log, timestamped, kept across restarts. To stop it, set the Logger line to 0,BotTiming (deleting
+# it sends the lines to Playerbots.log).
+worldserver.conf | Appender.BotTiming=2,4,1,BotTiming.log,a
+worldserver.conf | Logger.playerbots.timing=4,BotTiming
+# Bots buff the real players they pass (11 Dec, James: "like a digital high five"; patch A6, needs the build with it):
+# a free random bot on foot that passes a real player of its faction rolls once per player whether to cast one long
+# buff it knows that the player lacks. Out in the world it almost always does (WorldChancePct), in a city, town, inn or
+# sanctuary now and then (TownChancePct). After a buff, no bot buffs that player again for WorldCooldownMinutes (out
+# in the world) or TownCooldownMinutes (in a settlement). 0 = off. Read at server start and on .reload config.
+modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers = 1
+modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.WorldChancePct = 90
+modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.TownChancePct = 15
+modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.WorldCooldownMinutes = 3
+modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.TownCooldownMinutes = 15
 # Lag baseline night (30 Nov, James: "turn off lots of features and slowly bring them back online until we find
 # the issue"). The 19 Nov update (SQUID 2.9.4 to 3.0, with CoA's living world, economy, souls and chat) is when the
 # lag began; the bot-activity settings are the same as when 1,250 bots and 4 players ran well. So for ONE evening
@@ -627,6 +683,16 @@ modules\playerbots.conf | AiPlayerbot.CoaWorld.Leveling.AreaGuard = 0
 modules\playerbots.conf | AiPlayerbot.CoaWorld.Recovery.Enable = 0
 # Kept on for the baseline night: it is a performance option (slower AI in bot-only battlegrounds), not a feature.
 modules\playerbots.conf | AiPlayerbot.CoaWorld.BotOnlyBgPace.Enable = 1
+# Cheaper sleeping bots (patch A2, 10 Dec, James). Off until tested: each bot online costs about 0.045 ms of tick,
+# awake or asleep. SleepingBotsWakeNothing 1: a random bot asleep in the open world stops keeping the creatures around
+# it updating. SleepingBotPaceMs: such a bot, standing still out of combat, updates every so many ms (test: 1000,
+# max 2000: food, drink and other ticking effects slow down above that).
+# BotWakeRange: an awake bot keeps creatures updating only within this many yards (0 = visibility range, about 100).
+# Cells are 66.7 yd blocks: 100 yd wakes about 16 cells round a bot, 66 about 9, 50 about 6.
+# Suggested test values: 1, 1000, 66 (then 50). Undo: 0, 0, 0.
+modules\playerbots.conf | AiPlayerbot.CoaWorld.SleepingBotsWakeNothing = 0
+modules\playerbots.conf | AiPlayerbot.CoaWorld.SleepingBotPaceMs = 0
+modules\playerbots.conf | AiPlayerbot.CoaWorld.BotWakeRange = 0
 modules\playerbots.conf | AiPlayerbot.CoaWorld.StateFile.Enable = 0
 # Measuring only. The world server records how long one pass of its game loop took, once a minute, every time (it
 # used to sample every 5 minutes and only above 100 ms), with the time of day, in Logs\Timing.log. That file is
@@ -668,6 +734,13 @@ modules\mod_dungeon_clear.conf | DungeonClear.SmartRest = 1
 modules\mod_dungeon_clear.conf | DungeonClear.SmartRestHealthPct = 50
 modules\mod_dungeon_clear.conf | DungeonClear.SmartRestHealerManaPct = 40
 modules\mod_dungeon_clear.conf | DungeonClear.SmartRestDpsManaPct = 20
+# Shorter trash rests in normal dungeons (11 Dec, James: "normal fights are ok to keep going at 60% mana", "80%
+# health is also ok for normal dungeon pulls"; patches/A5-dungeon-clear-trash-rest.ps1): once a rest starts (a trigger
+# above; the player counts too), the party waits for 80% health and 60% mana before the next trash pull, instead of
+# full health and 90% mana. Heroic and mythic dungeons, raids and boss pulls still wait for full health and 90% mana.
+# 100 and 90 = as before. Does nothing until a build with patch A5 is installed. Read at server start.
+modules\mod_dungeon_clear.conf | DungeonClear.SmartRestHealthReleasePct = 80
+modules\mod_dungeon_clear.conf | DungeonClear.SmartRestManaReleasePct = 60
 # Starts by itself (21 Nov, James; patches/90-dungeon-clear-auto-start.ps1): once the party's tank bot is in a
 # dungeon with you, the run starts and a chat line says how to turn it off (dc off) and on (dc on). 0 = only by hand.
 modules\mod_dungeon_clear.conf | DungeonClear.AutoStart = 1
@@ -690,6 +763,15 @@ modules\playerbots.conf | AiPlayerbot.CoaRulesetHighRiskPct = 35
 modules\playerbots.conf | AiPlayerbot.CoaRulesetWarModePct = 65
 # Bots in an outdoor PvP zone spend more time at its capture points (default 10).
 modules\playerbots.conf | AiPlayerbot.RpgStatusProbWeight.OutdoorPvp = 30
+# Party bots react faster (11 Dec, James: bots in his party felt slow to follow and act; patches/A4-party-bots-react-
+# faster.ps1). Bots in a real player's party (not a raid, not a battleground or arena) skip SQUID's load-spreading
+# wait of up to 0.2 s after each step, take a step every WildcardPartyReactDelay ms (other bots keep ReactDelay, 100),
+# and out of combat, on land, follow with the game's continuous follow (it stops while they fight, cast, eat or drink)
+# instead of hopping to spots near where the player was.
+# About 4 bots per player, so next to no tick cost. Off: WildcardPartyPace = 0. Delay range 20 to 100. Does nothing
+# until a build with patch A4 is installed. Read at server start.
+modules\playerbots.conf | AiPlayerbot.WildcardPartyPace = 1
+modules\playerbots.conf | AiPlayerbot.WildcardPartyReactDelay = 50
 # Bots in groups (13 Nov): half the random bots travel alone, 30% in pairs, 15% in groups of four and 5% in groups of
 # five (shares of bots; SQUID's split was 20% solo, 60% members, 20% leaders). A leader invites member bots of its level
 # (within 2) that are close by; members follow it and fight with it. Bot leaders never invite real players. Groups of
@@ -707,7 +789,14 @@ modules\playerbots.conf | AiPlayerbot.WildcardGroupFivePct = 5
 # Bots far from any player mostly idle (bots in your zone, within 150 yards or in combat stay active)
 # Away from real players only 5% of bots are awake (was 15%); bots in a player's zone or within 150 yards stay
 # fully active. Lets the far world sleep so the zones with players get the CPU (7 Nov, 1,250 bots).
-modules\playerbots.conf | AiPlayerbot.BotActiveAlone = 5
+# 70% of far bots awake (11 Dec, James, with 600 online below). Night test 10-11 Dec, empty server, SmartScale off:
+# ~630 online with 45% / 80% awake (~445 / ~540 awake bots) ran 35 / 38 ms average; 2,000 online, ~185 awake: 109.
+# Bots online cost the tick; awake share barely does. SmartScale stays on: past 50 ms ticks it puts far bots back to
+# sleep, all of them past 200 ms. Was 50 (#519), 5 before; undo: 50.
+modules\playerbots.conf | AiPlayerbot.BotActiveAlone = 70
+# SmartScale named here (11 Dec): without a line, a local edit to 0 (10-11 Dec night test) survived patch night.
+# On: past 50 ms ticks it puts far bots back to sleep. Undo: remove these lines.
+modules\playerbots.conf | AiPlayerbot.botActiveAloneSmartScale = 1
 # Wake bots near players, not whole zones (8 Nov): with two players questing in different zones, each zone woke all its
 # bots and the world update slowed (95% under 62-72 ms, spikes to 485). Only bots within 300 yards of a real player
 # (view distance is 100) stay fully awake; the far side of a zone sleeps until someone gets close, so each extra
@@ -730,13 +819,13 @@ modules\playerbots.conf | AiPlayerbot.BroadcastChanceQuestAccepted = 600
 modules\playerbots.conf | AiPlayerbot.BroadcastChanceQuestTurnedIn = 1500
 modules\playerbots.conf | AiPlayerbot.BroadcastChanceQuestUpdateComplete = 150
 modules\playerbots.conf | AiPlayerbot.BroadcastChanceSuggestQuest = 1500
-# Bot loot announcements in Zone chat (29 Nov, James: a bot announced Scroll of Fortune XI, XII, XIII, XIV and XV one
-# after another). Scrolls of Fortune are Legendary and come several at a time, and Legendary and Artifact loot was
-# announced at the maximum chance (30000 of 30000, SQUID's default). Now about 1 in 10 for Legendary and Artifact
-# (was 30000) and 1 in 3 for Epic (was 30000); Rare and below keep SQUID's defaults. 0 turns one off.
-modules\playerbots.conf | AiPlayerbot.BroadcastChanceLootingItemEpic = 10000
-modules\playerbots.conf | AiPlayerbot.BroadcastChanceLootingItemLegendary = 3000
-modules\playerbots.conf | AiPlayerbot.BroadcastChanceLootingItemArtifact = 3000
+# Bot loot announcements in Zone chat. 29 Nov: a bot announced Scroll of Fortune XI, XII, XIII, XIV and XV one after
+# another, because Scrolls of Fortune were Artifact quality and come several at a time, so Epic was cut to 1 in 3 and
+# Legendary and Artifact to about 1 in 10. 10 Dec (James): the scrolls are now white (sql/enchants file 308), so all
+# three are back at SQUID's default of 30000 (every time). 0 turns one off.
+modules\playerbots.conf | AiPlayerbot.BroadcastChanceLootingItemEpic = 30000
+modules\playerbots.conf | AiPlayerbot.BroadcastChanceLootingItemLegendary = 30000
+modules\playerbots.conf | AiPlayerbot.BroadcastChanceLootingItemArtifact = 30000
 # More bots: 1,000 (SQUID's notes: 500 fit comfortably in 16 GB, 5,000 ran in about 9 GB). New bots are created
 # and log in gradually after the first start. Watch World speed in the manager; lower these if it drops.
 # 1,000 bots kept one core busy while the other seven idled (21% CPU, 30 ms a tick, 7 Nov). Maps (each continent,
@@ -759,8 +848,11 @@ worldserver.conf | LoginDatabase.WorkerThreads = 2
 # 18% of player-online records on 24, 25 and 26 Nov). The freezes come in bursts while the player is active, which
 # fits too many bots awake around the player (H5). If they fall clearly below 15%, bot load is the lever; if not,
 # it is not. The interval (30) and CoA Live (off) stay as on 26 Nov so this is the only difference. To end it: 750.
-modules\playerbots.conf | AiPlayerbot.MinRandomBots = 750
-modules\playerbots.conf | AiPlayerbot.MaxRandomBots = 750
+# 600 bots (11 Dec, James): fewer online, most of them awake (BotActiveAlone 70 above), from the 10-11 Dec night test.
+# Next: a 2,000-character pool with these 600 online in rotation (Density), once builds and gear are prebaked.
+# Undo: 750.
+modules\playerbots.conf | AiPlayerbot.MinRandomBots = 600
+modules\playerbots.conf | AiPlayerbot.MaxRandomBots = 600
 # Capitals felt empty: bots pick a city visit more often (bank, auction house, trainers). 16 Nov: 10 -> 30.
 # 9 Dec (James): still about 10 bots in Stormwind. Away from players 5% of bots are awake, so each picks a new
 # activity about every 20 minutes; at 30 of about 170 weight a free Alliance bot visited a city every ~2 hours,

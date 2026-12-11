@@ -8,11 +8,11 @@ or by hand after changing the client (for example after a client update in the m
   - launcher.json    realm address, first-install archive link and size, current launcher version
   - manifest.json    every client file with its size, MD5 and modified time (personal folders left out)
   - WildcardLauncher.zip, WildcardLauncher.ps1, WildcardLauncher.py (Linux), and the site folder (index.html, how-to-play.html, server.html, leaderboards.html, pets.html, changes.html, site.js, style.css, images)
-  - changelog.json   the last week of merged pull requests, by day and by type, for the home page's "What's new" and the
-                     Changes page. A PR body line "Changelog: <type>: <subject> | <what changed>" sets an entry (one line
-                     per change; types new, balance, fix, server, site, known, internal; templates above the changelog code);
-                     "Changelog: skip" leaves the PR out.
-                     Without a typed line the type and subject come from the title. "internal" entries are only counted.
+  - changelog.json   the last week of merged pull requests, by day, then by area (abilities by class, enchants, items,
+                     bots, interface, site, server, known issues), for the home page's "What's new" and the Changes
+                     page. A PR body line "Changelog: <type>: [<class or area>] <subject> | <what changed>" sets an
+                     entry, one per change; Changelog.ps1 has the templates and the corrections file
+                     (changelog-notes.txt). "Changelog: skip" leaves the PR out.
   - enchant-tooltips*.json, pet-tooltips.json, racial-tooltips.json, wildcard-tooltips.json and icons\   what each
                      Mystic Enchant, pet ability, racial, Wildcard ability and talent does, and its icon, for the Mystic
                      Enchants, Tameable pets, Racials, Abilities and talents, and My build pages: made by tooltips\build_spell_data.py with the server's
@@ -155,130 +155,19 @@ try {
 catch { $tooltips = "Spell tooltips not refreshed: $($_.Exception.Message)" }
 
 # ---------------------------------------------------------------- changelog (a GitHub hiccup keeps the last one)
-# Patch-note layout as large live games write it: sections in a fixed order, one short line per change, balance
-# changes as before and after. Template of a typed PR body line, by type:
-#   new      Changelog: new: <feature> | <what it does, and how to get it>
-#   balance  Changelog: balance: <ability> | <what changed> | <before> -> <after> | <why (optional developer note)>
-#   fix      Changelog: fix: <ability or system> | <what it does now, or "Fixed an issue where ...">
-#   server   Changelog: server: <what changed> | <what players notice>
-#   site     Changelog: site: <page or launcher> | <what changed>
-#   known    Changelog: known: <issue> | <workaround, if any>
-#   internal Changelog: internal: <anything>   (tools, docs, agent work: counted, not listed)
-# One line per change; a PR may have several. "Changelog: skip" leaves the PR out.
-$changelogTypes = [ordered] @{ new = 'New'; balance = 'Balance changes'; fix = 'Bug fixes'; server = 'Server'
-                               site = 'Website and launcher'; known = 'Known issues'; internal = 'Behind the scenes' }
-
-function Get-ChangelogEntries([string] $Title, [string] $Body) {
-    $lines = @([regex]::Matches($Body, '(?m)^Changelog:[ \t]*(.+?)[ \t]*\r?$') | ForEach-Object { $_.Groups[1].Value })
-    if ($lines | Where-Object { $_ -ieq 'skip' }) { return }
-    $result = New-Object Collections.Generic.List[object]
-    foreach ($line in $lines) {
-        $type = $null
-        if ($line -match '^(?<type>[A-Za-z]+):[ \t]*(?<rest>.+)$' -and $changelogTypes.Contains($Matches.type.ToLower())) {
-            $type = $Matches.type.ToLower(); $line = $Matches.rest
-        }
-        $result.Add((New-ChangelogEntry $type $line $Title))
-    }
-    if (-not $result.Count) { $result.Add((New-ChangelogEntry $null $Title $Title)) }
-    $result
-}
-
-# "up" or "down" when both sides are numbers that differ, else "".
-function Get-ChangeDirection([string] $Before, [string] $After) {
-    $b = 0.0; $a = 0.0
-    $culture = [Globalization.CultureInfo]::InvariantCulture
-    $bOk = [double]::TryParse(($Before -replace '[^0-9.\-]', ''), [Globalization.NumberStyles]::Float, $culture, [ref] $b)
-    $aOk = [double]::TryParse(($After -replace '[^0-9.\-]', ''), [Globalization.NumberStyles]::Float, $culture, [ref] $a)
-    if ($bOk -and $aOk -and $a -ne $b) { return $(if ($a -gt $b) { 'up' } else { 'down' }) }
-    ''
-}
-
-# "increased to 30% (was 20%)" when both sides are numbers, else "now X (was Y)".
-function Format-BeforeAfter([string] $Before, [string] $After) {
-    switch (Get-ChangeDirection $Before $After) {
-        'up' { return "increased to $After (was $Before)" }
-        'down' { return "reduced to $After (was $Before)" }
-    }
-    "now $After (was $Before)"
-}
-
-function New-ChangelogEntry([string] $Type, [string] $Text, [string] $Title) {
-    if (-not $Type) { $Type = Get-ChangelogType $Title }
-    $parts = @($Text -split '[ \t]*\|[ \t]*' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-    $subject = if ($parts.Count) { $parts[0] } else { $Text.Trim() }
-    $detail = ''; $note = ''; $change = $null
-    if ($Type -eq 'balance' -and $parts.Count -ge 3 -and $parts[2] -match '^(?<before>.+?)[ \t]*(->|\u2192)[ \t]*(?<after>.+)$') {
-        $before = $Matches.before; $after = $Matches.after
-        $detail = "$($parts[1]) $(Format-BeforeAfter $before $after)"
-        $change = [pscustomobject] @{ stat = $parts[1]; before = $before; after = $after; direction = (Get-ChangeDirection $before $after) }
-        if ($parts.Count -ge 4) { $note = $parts[3] }
-    }
-    elseif ($parts.Count -ge 2) { $detail = ($parts[1..($parts.Count - 1)] -join '; ') }
-    elseif ($subject -match '^(?<lead>[^:]{2,60}?):[ \t]+(?<rest>.+)$') {
-        $lead = $Matches.lead; $rest = $Matches.rest
-        # A title such as "Fix wave 2 batch 02: Taste of Success, ..." keeps only what follows the internal label.
-        if ($lead -match '^(?i)(fix|fixes)\b|\bbatch\b|\bwave\b') { $subject = $rest }
-        else { $subject = $lead; $detail = $rest }
-    }
-    [pscustomobject] @{ type = $Type; subject = $subject.TrimEnd('.'); detail = $detail.TrimEnd('.'); note = $note; change = $change }
-}
-
-function Get-ChangelogType([string] $Title) {
-    switch -Regex ($Title) {
-        '^(?i)(docs?|ledger|agents?|skills?|slim|tools?|handoff|lag incident|gameplay tests?|cheaper agent|ci|tests?)\b' { return 'internal' }
-        '(?i)\b(review|reviews|opus|fable|audit|ledger|agent|pre-?flight)\b' { return 'internal' }
-        '(?i)\b(website|site|launcher|sign-?up)\b|^(?i)pet tooltips\b' { return 'site' }
-        '(?i)\b(balance|nerf|buff)\b' { return 'balance' }
-        '^(?i)(fix|repair)' { return 'fix' }
-        '(?i)\b(bots?|lag|restart|patch night|server|xp rate|weekend)\b' { return 'server' }
-        '^(?i)(new|add|adds|added)\b' { return 'new' }
-    }
-    'fix'
-}
-
+# Layout, line templates and the corrections file: Changelog.ps1.
+. (Join-Path $PSScriptRoot 'Changelog.ps1')
 $changeCount = 0
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 try {
-    $since = (Get-Date).Date.AddDays(1 - $ChangelogDays)
     # Windows PowerShell hands back a top-level JSON array as ONE object; assigning it directly (no @(), which would
     # nest it) keeps the array itself, so foreach sees each pull request.
     $pulls = Invoke-RestMethod -UseBasicParsing -Headers @{ 'User-Agent' = 'wildcard-site' } `
         -Uri "https://api.github.com/repos/$Repo/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=100"
-    $entries = New-Object Collections.Generic.List[object]
-    foreach ($pull in $pulls) {
-        if (-not $pull.merged_at) { continue }
-        # Windows PowerShell may already have turned the date into a DateTime; otherwise parse GitHub's ISO text.
-        $merged = if ($pull.merged_at -is [datetime]) { $pull.merged_at.ToLocalTime() }
-                  else { [DateTimeOffset]::Parse([string] $pull.merged_at, [Globalization.CultureInfo]::InvariantCulture).ToLocalTime().DateTime }
-        if ($merged -lt $since) { continue }
-        $parsed = @(Get-ChangelogEntries ([string] $pull.title) ([string] $pull.body))
-        foreach ($entry in $parsed) {
-            $entries.Add([pscustomobject] @{ merged = $merged; type = $entry.type; subject = $entry.subject
-                                             detail = $entry.detail; note = $entry.note; change = $entry.change
-                                             number = [int] $pull.number })
-        }
-    }
-    $days = New-Object Collections.Generic.List[object]
-    foreach ($group in ($entries | Sort-Object merged -Descending | Group-Object { $_.merged.ToString('yyyy-MM-dd') } | Sort-Object Name -Descending)) {
-        $first = $group.Group[0].merged
-        $shown = @($group.Group | Where-Object { $_.type -ne 'internal' })
-        $sections = New-Object Collections.Generic.List[object]
-        foreach ($type in $changelogTypes.Keys) {
-            if ($type -eq 'internal') { continue }
-            $ofType = @($shown | Where-Object { $_.type -eq $type })
-            if (-not $ofType.Count) { continue }
-            $items = @($ofType | ForEach-Object {
-                [pscustomobject] @{ subject = $_.subject; detail = $_.detail; note = $_.note; change = $_.change; number = $_.number
-                                    text = $(if ($_.detail) { "$($_.subject): $($_.detail)" } else { $_.subject }) } })
-            $sections.Add([pscustomobject] @{ type = $type; heading = $changelogTypes[$type]; items = $items })
-        }
-        $flat = @($sections | ForEach-Object { $_.items })
-        $days.Add([pscustomobject] @{ date = $group.Name; label = $first.ToString('dddd d MMMM'); sections = $sections.ToArray()
-                                      items = $flat; behindTheScenes = ($group.Group.Count - $shown.Count) })
-    }
-    $changeCount = @($entries | Where-Object { $_.type -ne 'internal' }).Count
-    $changelog = [pscustomobject] @{ generated = (Get-Date).ToUniversalTime().ToString('o'); days = $days.ToArray() }
-    ConvertTo-Json -InputObject $changelog -Depth 8 | Set-Content (Join-Path $Site 'changelog.json') -Encoding UTF8
+    $notes = Get-ChangelogNotes (Join-Path $PSScriptRoot 'changelog-notes.txt')
+    $changelog = New-WildcardChangelog $pulls $ChangelogDays $notes
+    $changeCount = $changelog.count
+    ConvertTo-Json -InputObject $changelog -Depth 10 | Set-Content (Join-Path $Site 'changelog.json') -Encoding UTF8
 }
 catch { $changeCount = -1; $changeError = $_.Exception.Message }
 $stage = Join-Path $env:TEMP 'wildcard-launcher'

@@ -1,0 +1,657 @@
+# Changelog lines for merged pull requests whose body predates the one-line-per-change layout (10 Dec 2026), or that
+# need a correction. "#<number>" starts a PR's block; each line after it is written as after "Changelog: " in a PR
+# body (templates in Changelog.ps1). A block replaces every Changelog line of that PR. Blocks for PRs older than the
+# changelog's week can be deleted.
+
+#509
+fix: [General] Bear Attack | now triggers at most once every 30 seconds instead of rolling on every hit
+
+#508
+fix: [General] [With the next server build] Bear Attack | summons bears that fight your target and deal damage based on your level
+fix: [General] [With the next server build] Gravebound Champion | summons an allied champion that takes half of the damage you take
+fix: [General] [With the next server build] Sun Gate | now opens its gate, blinks you and removes roots
+fix: [General] [With the next server build] Harvesting Grounds | now pulls enemies who leave the area back to its centre
+fix: [General] Falcon's Call | now summons its falcon
+
+#507
+fix: [General] Serpent Form | now turns you into a snake from the ability card, as the Mystic Enchant already did
+fix: [General] Creeping Frost | is now triggered by Deep Freeze
+fix: [General] Caltrops, My Greatest Invention!, Primal Totem, Phoenix Egg and Incessant Screams | now place their missing objects, which cast their effects
+fix: [General] My Greatest Invention! | heal now lasts the full 9 seconds
+fix: [Shaman] Air Ascendance | uses the Greater Air Elemental model, and Shocks, Lightning Bolt and Chain Lightning now reset Stormstrike
+fix: [Mage] Ritual of Refreshment | rank 2 now creates its portal and table
+fix: [Shaman] Totem of Wrath | rank 2 now places its totem
+
+#506
+fix: [Paladin] Swift Retribution | rank 3 now reaches the whole raid, like ranks 1 and 2
+fix: [Paladin] Judgements of the Pure | now also works with Judgement of Righteousness
+fix: [Hunter] T.N.T. | rank 1 now includes Explosive Trap's hit
+fix: [Shaman] Frozen Power | now roots from any Frost damage spell, with a 10 second cooldown
+fix: [Death Knight] Subversion | now reduces threat in Unholy Presence, as its tooltip says
+fix: [Death Knight] Black Ice | ranks 2 and 3 now increase Frost damage
+fix: [Death Knight] Merciless Combat | now affects Frost damage only
+fix: [Death Knight] Spell Deflection | can be learned again in any stance
+fix: [Death Knight] Nerves of Cold Steel | no longer stacks with Dual Wield Mastery
+fix: [Mage] Medivh's Reach | now adds range to the spells it names
+fix: [Paladin] Greater Blessing of Wisdom | now targets a whole class in your raid
+fix: [Shaman] Elemental Fury | now raises spell critical damage by 20/23/27/30% per rank, as its tooltip says
+fix: [Warlock] Ruin | now raises spell critical damage by 20/23/27/30% per rank, as its tooltip says
+fix: [Mage] Spell Power and Burnout | now raise spell critical damage by 20/23/27/30% per rank, as their tooltips say
+fix: [Death Knight] Runic Focus | now raises spell critical damage by 20/23/27/30% per rank, as its tooltip says
+
+#505
+fix: [Warlock] [With the next server build] Shadow Embrace | now applied by Drain Life and Drain Soul ticks
+
+#504
+fix: [Rogue] Sleight of Hand | rank 1 now reduces the chance to be critically hit by 2%
+fix: [Rogue] Heightened Senses | rank 2 now reduces all damage taken by 4%
+fix: [Mage] Arcane Empowerment | The party and raid damage bonus now reaches the whole raid (1, 2, 3%)
+fix: [Paladin] Pure of Heart | now also shortens poisons
+fix: [Warlock] Shadow Embrace | ranks 2 to 5 now increase periodic damage, and any direct Shadow spell applies it
+fix: [Priest] Surge of Light | now grants its free, instant Smite or Flash Heal
+fix: [Priest] Empowered Healing | rank 1 now includes Binding Heal
+fix: [Priest] Pain Suppression | now gives 60% dispel resistance
+balance: [Priest] Shadow Power | critical damage, ranks 1 to 4 | 150% -> 180-195% | Now counts spell critical strikes only; melee and ranged attacks no longer gain it.
+fix: [Druid] Wrath of Cenarius | rank 1 now boosts Wrath
+fix: [Druid] Tree of Life | mana cost reduction now applies only in Tree of Life form
+fix: [Hunter] Master Marksman | cost reduction now includes Kill Shot
+fix: [Hunter] Silencing Shot | now deals 75% weapon damage and interrupts monster casts for 3 seconds
+fix: [Warlock] Backlash | now speeds up Incinerate
+fix: [Rogue] Improved Slice and Dice | rank 2 ranged haste now matches its melee haste
+fix: [Warlock] Backdraft | now also shortens Beam of Hatred and the other channels it names
+fix: [Priest] Grace | now increases the healing the target receives from you
+fix: [Druid] Owlkin Frenzy | Starsurge and Hypnosis now keep their cast while it is up
+fix: [Druid] Improved Tree of Life | armor and healing bonuses now apply only in Tree of Life form
+fix: [Rogue] Blood Spatter | now increases Crimson Tempest's bleed
+fix: [Hunter] Improved Steady Shot | now also reduces Chimera Shot's cost
+fix: [Hunter] Sniper Training | standing-still damage bonus now reaches Black Arrow
+
+#503
+fix: [Druid] [With the next server build] Intensity | now restores 10/20/30% of base mana when you Enrage, including in Bear Form
+fix: [Priest] [With the next server build] Divine Fury | Holy Fire now increases all your damage against the target, auto attacks included
+fix: [Paladin] [With the next server build] Improved Blessing of Might | rank 2 now gives its full bonus
+
+#502
+fix: [Mage] Arcane Instability | ranks 2 and 3 now increase all magic damage, like rank 1
+fix: [Shaman] Convection | rank 2 no longer reduces Thunderstorm's cost
+fix: [Shaman] Nature's Swiftness | now also makes Chain Heal instant
+fix: [Shaman] Purification | no longer stacks with Spiritual Healing and Gift of Nature; the highest applies
+fix: [Druid] Nature's Grace | rank 3 no longer grants Natural Destruction
+balance: [Druid] Vengeance | critical damage, ranks 1 to 4 | 150% -> 180-195% | Now counts spell critical strikes only; melee and ranged attacks no longer gain it.
+fix: [Druid] Omen of Clarity | Clearcasting now makes free only the spells that use it up
+fix: [Druid] Subtlety | rank 2 now includes Nature's Grasp
+fix: [Warlock] Devastation | now increases Beam of Hatred's critical strike chance
+fix: [Warlock] Improved Imp | now increases Wild Imp Firebolt damage
+fix: [Warlock] Unholy Power | now increases Wild Imp Firebolt damage
+fix: [Hunter] Survival Tactics | resist reduction now includes Immolation Trap
+fix: [Hunter] Counterattack | now scales with 60% of attack power and spell power, as its tooltip says
+fix: [Hunter] Mortal Shots | now increases ranged shot critical damage only, not melee and spells
+fix: [Paladin] Improved Blessing of Might | Shared Might now scales with your level
+fix: [Paladin] Vengeance | rank 3 lost an effect its tooltip does not mention
+fix: [Paladin] Blessed Weapons | no longer stacks with other all-damage talents; the highest applies
+fix: [Paladin] Anticipation | ranks 1 and 2 lost a block value bonus their tooltips do not mention
+fix: [Shaman] Healing Grace | dispel resistance now includes Flame Shock
+fix: [Warrior] Improved Defensive Stance | now reduces the chance to be hit by spell critical strikes
+fix: [Warlock] Demonic Tactics | ranks 4 and 5 now include ranged critical strikes, and all ranks reach Wild Imp Firebolt
+fix: [Warlock] Shadow and Flame | rank 2 now includes Hand of Gul'dan, and all ranks boost Beam of Hatred
+
+#501
+fix: [General] [With the next server build] Rocket Launcher and Snapseed | now scale with ranged attack power
+fix: [General] [With the next server build] Ember Touch | now heals for an extra half of your Spirit
+fix: [Rogue] [With the next server build] Cold Blood | gives +10% damage against players and +20% against monsters
+
+#500
+fix: [General] Rocket Launcher | now scales with spell power and attack power (40% each)
+fix: [General] Witchblood Tonic and Pyro Tonic | now share a cooldown with the other tonics
+fix: [General] Snapseed | now scales with attack power
+fix: [General] Ember Touch | rank 1 no longer heals for far more than its tooltip says
+fix: [General] Corrupt Mind | now applies Mind Rot to every target hit
+fix: [Shaman] Water Breathing | now reaches your party
+fix: [Priest] Fade | now also stuns and slows nearby attackers, as its tooltip says
+fix: [Paladin] Divine Shield | now blocks damage of every school and halves your healing while it is up
+fix: [Hunter] Disengage | no longer triggers Paratrooper
+fix: [Paladin] Hammer of Justice | now works as its tooltip says
+fix: [Druid] Soothe Animal | now works on targets up to level 60
+fix: [Rogue] Evasion | now also reduces the chance to be hit by ranged attacks
+balance: [Warrior] Revenge | attack power scaling | 31% -> 19%
+balance: [Hunter] Immolation Trap | attack power per tick | 2% -> 20%
+balance: [Hunter] Explosive Trap | attack power on the hit | 0 -> 25%, plus 15% per tick
+fix: [Druid] Flight Form | now works as its tooltip says
+fix: [Mage] Arcane Mind | now lengthens your mage spells by 0.7/1.3/2 seconds
+fix: [Mage] Presence of Mind | no longer works on Polymorph or conjures, and now includes Blizzard
+fix: [General] Anticipation | The warrior, paladin, death knight and shaman versions no longer stack
+fix: [Rogue] Dual Wield Specialization | The copies no longer stack
+fix: [Rogue] Blade Flurry | The copies no longer stack
+fix: [Rogue] Lethality | now includes Instant Poison, Wound Poison and Kingsbane
+fix: [Rogue] Cold Blood | damage bonus now works
+fix: [Priest] Holy Focus | now increases spell critical strikes only, not melee and ranged
+
+#499
+fix: [General] Flame, Frost, Thunder, Void, Light and Spellwave | Each cone now scales with attack power (32%)
+fix: [General] Stormpierce | must now be used from behind the target
+fix: [General] Ignis Ultimatus | now scales with spell power (100% damage, 20% heal)
+fix: [General] Valkyr's Calling | now scales with spell power and attack power
+fix: [General] Foul Invocation | now gives immunity to sleep, charm and disease effects while it lasts
+fix: [General] Dragon Leap, Reverse Magic and Quake | now scale with spell power
+fix: [General] Arterial Bind | now casts its own heal, which scales with healing and attack power
+fix: [General] Pyroclysm | take-off now scales with spell power and attack power
+fix: [General] Seismic Wave | now scales with spell power and attack power, and shares Seismic Tremor's cooldown
+fix: [General] Blazing Flourish, Mountain Fury, Hoarfrost and Spirit Charge | now scale with spell power and attack power
+fix: [General] Pillar of Flame | now scales with spell power
+fix: [General] Earth's Embrace | heal now scales with spell power
+fix: [General] Speed Rune | now leaves its lingering rune behind you
+fix: [General] Grove Guardian | now scales with attack power and heals allies
+fix: [General] The Eye of the Storm | now roots for 4 seconds
+
+#498
+fix: [General] The Eye of the Storm | now scales with spell power and attack power, and its final hit deals its rank's damage
+fix: [General] Multi-Shot copies | rank 8 deals 65% weapon damage again
+fix: [General] Revenge copies | now scale with attack power only (19%)
+fix: [General] Shield Slam copies | now cause 40% extra threat
+fix: [General] Counter copies | now scale with attack power and spell power (39% each)
+fix: [General] Swipe (Bear) copies | now scale with attack power only
+
+#497
+fix: [General] Mauls, Slashes and Smashes | now cause 40% extra threat
+balance: [General] The Bites | spell power scaling | 100% -> 29% spell power and 29% attack power
+fix: [General] Time Out! | now restores a share of your maximum mana each tick, and direct damage ends the stasis
+fix: [General] Amphibimorph | damage now breaks the frog form, like Polymorph
+fix: [General] Sever | now scales with spell power and attack power
+
+#496
+fix: [Druid] Nature's Splendor | now adds 3, 6 and 2 seconds as its tooltip says, and includes Flourish
+fix: [Mage] Frozen Orb and Meteor | now scale with spell power and attack power
+fix: [Priest] Divine Star | heal now scales with spell power
+fix: [Priest] Mind Sear | no longer triggers Twilight Torment
+fix: [Warrior] Heroic Leap | now makes you immune to crowd control and slows during the leap
+fix: [Paladin] Blinding Light | no longer heals on its own
+fix: [Shaman] Windwalk Totem | Allies within 10 yards can no longer be slowed below normal speed
+fix: [Druid] Efflorescence | now increases the healing allies receive from your druid heals by 18%
+fix: [Warrior] Raging Blow | now needs an off-hand weapon
+balance: [General] Divine Blast and Divine Barrage | spell power scaling | 71% -> 32% spell power and 21% attack power
+fix: [General] Empowering Smite | is no longer used up by a single Smite
+fix: [General] Fragmented Glacier | now increases Arcane and Fire damage by 20% while Fingers of Frost is up
+fix: [General] Versatile Power | now increases critical strike chance on Expose Weakness only
+fix: [General] Ray of Frost | now slows the target instead of speeding it up
+fix: [General] Sanguine Pressure | bonus damage against bleeding targets now works
+fix: [General] Dusk, Dawn, Flame and Storm Rake | now scale like Rake
+fix: [General] Snowshred and Stormshred | must now be used from behind the target
+fix: [General] Light Maul | now causes 40% extra threat
+
+#495
+fix: [General] [With the next server build] Mayhem | bonus damage now grows with each combo point
+fix: [General] [With the next server build] Vampiric Bite | ticks can now critically strike
+fix: [General] [With the next server build] Tectonic Shockwave | Each enemy hit now grants an Echo stack
+
+#494
+fix: [General] Oil Dipped Arrow | now scales with spell power and ranged attack power
+fix: [General] Shredding Shot, Hell Scream and Curse of the Swamp Witch | ticks now scale with your power
+fix: [General] Primal Tide | buff now has one charge
+fix: [General] Tectonic Shockwave | now hits each enemy once per cast and scales with spell power and attack power
+fix: [General] Armor of Wrath | now reduces damage taken by 12% for 12 seconds after Hammer of Wrath
+balance: [General] Vampiric Bite | spell power per tick | 40% -> 12% spell power and 8% attack power
+fix: [General] Silence in the Library and Payback | now scale with spell power and attack power
+fix: [General] Emerald Visage | breath now scales with spell power
+balance: [General] Brand of the Pyromaniac | Wildcard Pyroblast bounce | 100% -> 70%
+fix: [General] Perilous Pain | now causes 40% extra threat
+balance: [General] Raging Lunge | targets | 8 -> 5
+fix: [General] Thrash (Bear) | now scales with attack power
+fix: [General] Phalanx Thrust | now deals 150% weapon damage
+fix: [Hunter] Primal Reflexes | now affects only the five spells it names
+balance: [Mage] Ice Shards | spell critical damage | 150% -> 180-200% (spells only)
+fix: [Priest] Searing Light | now increases Holy Shock and Exorcism damage by 3% per rank
+fix: [General] Nature's Reach, Shadow Reach, Grim Reach and Holy Reach | now add 2, 4 and 6 yards to the spells they name
+
+#493
+fix: [General] [With the next server build] Blood Rain | now increases damage from every bleed, not only Rend
+fix: [General] [With the next server build] Megafrost | bonus damage now grows with each combo point
+fix: [General] [With the next server build] Temporal Rift | Each rank now explodes for its own damage
+fix: [General] [With the next server build] Screams of the Past | Its own damage no longer breaks the fear
+fix: [Mage] [With the next server build] Unstable Evocation | You can no longer be interrupted or silenced while channelling Evocation
+
+#492
+fix: [General] Spartan Kick | now scales with spell power and attack power (50% each)
+balance: [General] Throw Weapon | stun | 2 seconds -> 1 second
+fix: [General] Nightmare Roots, Summon Void Zone, Hour of Judgement and Elemental Anomaly | now scale with spell power and attack power
+balance: [General] Venom Belch | spell power per tick | 100% -> 6%
+fix: [General] Twilight Shock | now scales with spell power and attack power, as its spellbook tooltip says
+balance: [General] Flare Strike | scaling | 0 -> 70% spell power and 70% ranged attack power | Half of the tooltip's 140%, which would have been far ahead of similar abilities. The tooltip now says 70%.
+fix: [General] Impeccable Timing | now grants its 3 second buff every 10 seconds, and named spells in it fire Missile Barrage
+fix: [General] Ethereal Tricks | now reaches Thief of Fate
+fix: [General] Guerilla Tactics | now includes Savage Blade
+fix: [General] Repentant Reconciliation | heal now scales with healing and attack power
+fix: [General] Unstable Evocation | You can no longer be interrupted or silenced while it lasts
+fix: [General] Rush of Blood | The no-positional bonus now applies against monsters only
+fix: [General] Screams of the Past | now silences instead of slowing, and Psychic Trauma scales with your power
+fix: [General] Razorlash, Mass Razorlash and Shadow Dagger | now scale with your power
+balance: [General] Disease Cloud | spell power per pulse | 100% -> 8%
+fix: [General] Temporal Rift | fuse is now 4 seconds, and the explosions scale with spell power and attack power
+fix: [General] Winterfall Firebreath and Earthborer Acid | now scale with your power
+
+#490
+server: [Bots] [With the next server build] Bot rebuilds | Bots that need a new build copy a ready-made one, which makes rebuilds much cheaper and should cut lag spikes
+
+#489
+fix: [General] Fire Watch, Explosive Charges, Puncture, Ice Age, Field Surgery and Pious Strikes | now scale with spell power and attack power
+balance: [General] Energy Bolt | spell power scaling | 57% -> 29% spell power and 19% attack power
+fix: [General] Overloaded Blade | Storm Blade now affects Stormstrike only
+fix: [General] Ripping Tempest | Both parts now affect Crimson Tempest
+fix: [General] Endless Flames | now lengthens Pyroclasm
+fix: [General] Widowmaker | now affects Black Arrow and Black Widow Strike only
+fix: [General] Rejuvenating Swiftness | +40% now applies to Rejuvenation only, not all healing
+fix: [General] Flourishing Tranquility | now also works with Wild Growth, Riptide and Earthliving
+fix: [General] Inevitable Vengeance | Haste and critical strike now apply to Holy Vengeance only
+fix: [General] Agonizing Coil | Death Coil now deals 200% more damage
+fix: [General] Zandalari Glaive | ranks 2 to 7 now deal 150% weapon damage, like rank 1
+fix: [General] Grove Shot | now scales with healing and ranged attack power
+fix: [General] Tyr's Deliverance | burst and pulse now scale with spell power
+fix: [General] Redeeming Verdict | Stay of Execution's 40% bonus now reaches heals
+fix: [General] Perforation | now adds 1 second to Garrote instead of setting it to 1 second
+fix: [General] Everlasting Fire | now adds 3 seconds to Holy Fire
+fix: [General] Mass Hysteria | ranks 2 and 3 now have rank 1's radius
+fix: [General] Healing Garden | now adds to all three heal-over-time spells on allies
+fix: [General] Consuming Flames | now increases Wildcard Ignite damage by 15%
+
+#488
+fix: [General] [With the next server build] Agonizing Coil | Death Coil deals 25% more damage to players
+fix: [General] [With the next server build] Everlasting Fire | Only Crusader Strike, Divine Storm, Exorcism, Hammer of Wrath and Judgement extend Holy Fire
+fix: [General] [With the next server build] Consuming Flames | now also increases stock Ignite damage by 15%
+
+#486
+fix: [Priest] Renewed Hope | critical strike bonus on Weakened Soul targets now works
+fix: [Death Knight] Tundra Stalker | damage bonus against Frost Fever targets now works
+fix: [Death Knight] Rage of Rivendare | damage bonus against Blood Plague targets now works
+fix: [Death Knight] Mark of Blood | no longer needs Frost Presence
+fix: [General] Divine Missiles, Neltharion's Legacy, Sunburst, Molten Earth and Deathbringer | now scale with spell power and attack power
+fix: [General] Conductive Affliction | now also increases Vampiric Touch damage by 35%
+fix: [General] Prophetic Focus | Inner Focus cooldown is now 3 minutes, and Smite and the others reduce it
+fix: [General] Rooted in Storm | lost a bonus its tooltip does not mention
+fix: [General] Maledictive Assault | Wildcard Shadow Bolt can now be cast in Bear Form
+fix: [General] Doomhammer's Fury | now increases Pyroblast and Lava Burst damage by 13%
+fix: [General] Tidecaller's Blessing | Direct Nature heals now grant it and Wild Growth uses it
+fix: [General] Engaging Shots | Shots now reduce Disengage's cooldown by 1 second
+fix: [General] Blooming Power | is now used up by the Regrowth it boosts
+fix: [General] Flame On! | Pyroblast now grants it, and Fire Blast or Meteor uses it
+fix: [General] Natural Energy | now triggers on Mutilate critical strikes only and gives 5 energy at once
+fix: [General] Righteous Zealot | level limit removed
+fix: [General] Overflowing Grace | Chain Heal now heals 1 extra target while it is up
+fix: [General] Blood and Guts | explosion now deals 30% more to monsters
+fix: [General] Cold Dark Thoughts | Mind Blast now deals 25% more damage
+
+#485
+fix: [General] [With the next server build] Molten Mana | now restores mana equal to 40% of your attack power
+fix: [General] [With the next server build] Engaging Shots | reduces Disengage's cooldown by 0.5 seconds against players
+fix: [General] [With the next server build] Deathbringer | now triggers from single-target spells only
+
+#483
+fix: [General] Frostflame Shock! | Brain Freeze now makes it free and instant
+fix: [General] Druid of the Flame | Claw, Mangle, Shred and Ravage now deal more against targets with your Ignite
+fix: [General] Cleanse In Flames | Paladin strikes and Holy Shock deal 25% more against targets with your Holy Fire
+fix: [General] Envenomed | Poisons now deal 10% more to bleeding targets
+fix: [General] Imposing Combo | now causes 40% extra threat
+fix: [Priest] Twisted Faith | Mind Flay bonus now counts once
+fix: [Shaman] Mental Dexterity | Intellect now gives hit rating, and rank 3 melee critical strike
+fix: [General] Cauterize | now removes one bleed
+fix: [General] Hammer of Kings, Scattered Burst and Downpour | now scale with your power
+fix: [General] Cataclysmic Power | Fireball and Incinerate deal 2% more per Fire damage-over-time effect of yours on the target
+fix: [General] Built up Thirst | Next Bloodthirst deals 20% more per combo point
+fix: [General] Clad in Frost | Ice Barrier and Icebound Fortitude now grant its buff, and Frost spells reduce Ice Barrier's cooldown
+fix: [General] Forked Lightning | now deals damage each second
+fix: [General] Rain of Arrows | now scales with ranged attack power
+fix: [General] Bloody Maelstrom | Heart Strike can now trigger the nova
+fix: [Mage] Shatter | critical strike bonus against frozen targets is now 17/34/50%
+fix: [Hunter] Trap Mastery | Snake Trap now releases 2, 4 or 6 extra snakes
+fix: [Warlock] Death's Embrace | bonus below 35% health now reaches every Warlock spell
+fix: [Druid] King of the Jungle | Cat and Bear Form global cooldown is now 1 second
+
+#482
+fix: [General] [With the next server build] Armor of Faith | Your Greater Heal or Flash Heal on an ally with Weakened Soul now stores part of the heal for their next hit taken
+fix: [General] [With the next server build] Mass Killing Spree | Killing Spree now also hits up to 5 nearby enemies
+fix: [General] [With the next server build] Critical Cycles | Eclipse now increases periodic Nature or Arcane damage by 60%
+fix: [General] [With the next server build] Frostflame Shock! | now uses up Brain Freeze
+fix: [General] [With the next server build] Forked Lightning | now also hits a second nearby enemy
+
+#481
+fix: [General] Holy Water Tonic | damage bonus against Undead and Demons now works
+fix: [Paladin] Hand of Protection | now also gives immunity to interrupts, silences and stuns
+fix: [Paladin] Holy Wrath | now stuns Undead and Demons
+fix: [Mage] Molten Shields | now reduces Shadow Ward's cooldown
+fix: [Warrior] Improved Revenge | Revenge can now stun
+fix: [Rogue] Camouflage | now works with Prowl
+fix: [Shaman] Improved Ghost Wolf | Ghost Wolf now reduces damage taken
+fix: [Druid] Insect Swarm | now lowers the target's hit chance while it lasts
+fix: [Hunter] Improved Aspect of the Monkey | rank 2 dodge bonus now works
+fix: [Shaman] Elemental Warding | now protects your pet too
+fix: [Warlock] Demonic Aegis | armor bonus in Dark Apotheosis now works
+fix: [Paladin] Sanctified Retribution | rank 1 now works
+fix: [Mage] Firestarter | Free Flamestrike now gets its damage bonus
+fix: [Warrior] Strength of Arms | Mortal Strike bonus now works
+fix: [Druid] Primal Precision | Finishers now reduce Berserk and Tiger's Fury cooldowns
+fix: [Rogue] Shadow Dance | Pounce and Ravage can now be used outside stealth
+fix: [General] Heavy Arms | Bloodthirst, Whirlwind, Counterattack and Mongoose Bite reduce Slam's lockout by 1 second
+fix: [General] Starburst | damage now ramps each tick and the channel extends, as its tooltip says
+fix: [Warlock] Demon Hide | health bonus in Dark Apotheosis now works
+
+#479
+fix: [Priest] [With the next server build] Fear Ward | is now used up only by fear and horror effects
+fix: [General] [With the next server build] Freezing Blood | Cold Blood used by Mutilate now grants its buff
+fix: [General] [With the next server build] Poised Reinforcement | Full blocks below 20% health now count
+fix: [Paladin] [With the next server build] Blessed Hands | rank 3 heals targets of your Hand spells for 15% more
+fix: [General] [With the next server build] Mending Tide | Mending Tides now applies Mending Chains
+fix: [General] [With the next server build] Divine Infusion | The buffed ally now knocks up nearby enemy players
+fix: [General] [With the next server build] Faerie Blink | Each volley target reduces Blink's cooldown by 2 seconds
+fix: [Warrior] [With the next server build] Avatar | run speed is now fixed at 80%
+
+#478
+fix: [General] Volcanic Shamanism | Flame Ascendance now grants the Lava Burst bonus
+fix: [General] Mana Leech | Mana Burn now deals 30% less damage, as its tooltip says
+fix: [General] Faerie Blink | Blink now fires the volley
+fix: [General] Ward of Light | Divine Storm now reduces periodic magic damage taken by 15%
+fix: [General] Molten Mind | now gives 5% spell critical strike and 25% less threat while up
+fix: [General] "Stealth" | now roots you, as its tooltip says
+fix: [General] Poison Rain | hits now apply Catalyst and scale with your power
+fix: [General] Bone Arrow | ability casts have a 33% chance to restore a charge
+fix: [General] Heavy Arms | Slam's lockout now comes from Slam only
+fix: [General] Ursoc's Rage | Enrage now reduces Ironfur's cost
+fix: [General] Shield Finesse | Shield Wall now resets Shield Block
+fix: [General] Mechanical Arm | now grants Maelstrom Weapon if you know it, and scales with your power
+fix: [General] Lunar Aspiration | Each cast now gives a combo point
+fix: [Warlock] Shadowflame Claws | Shadowflame bonus in Dark Apotheosis now works
+fix: [Warrior] Avatar | now gives root immunity while up
+fix: [General] Cavalry Charge | now gives your raid root and slow immunity
+fix: [General] Slither | now removes your roots and slows when cast
+fix: [General] Ancient of Lore | form now slows you, as its tooltip says
+fix: [General] Voidborne | now gives stun immunity while up
+
+#477
+fix: [General] Totem Master: Fire, Unstoppable Force, High Winds, Void Teleportation and Timed Charge | now work
+fix: [General] Inferno | now works with stock Hellfire
+fix: [General] Hammerstorm | Hammer of Wrath can now be used above 20% health (the game window may still refuse)
+fix: [General] Quick Draw | Mongoose Bite and Counterattack now restore a charge
+fix: [General] Blurred Blade | rank 2 now works
+fix: [General] Sniper | now works
+fix: [Death Knight] Improved Icy Touch | Frost Fever slow bonus now works
+fix: [Hunter] Perforating Shots | now needs the requirement its tooltip names
+fix: [Warlock] Summoner's Armor | Your pet now gets its critical strike and spell damage bonus
+fix: [General] Threatening Presence | now reduces damage taken by 2%
+fix: [General] Arcane Shelling | now boosts Aimed Shot and Arcane Barrage
+fix: [General] Fel Core | now boosts Chaos Bolt while Molten Core is up
+fix: [General] Entropy | now grants its buff and scales with spell power and attack power
+
+#476
+fix: [Shaman] Tidal Mastery | Healing Wave, Riptide, Lesser Healing Wave and Chain Heal critical strikes now extend Tidal Force
+fix: [Druid] Feral Instinct | now works with both Swipes and Ravage
+fix: [Druid] Primal Fury | Critical strikes in Cat Form now add a combo point
+fix: [Druid] Natural Alacrity | Starsurge and Flourish now use the charge
+fix: [Hunter] Improved Aspect of the Hawk | Melee and ranged abilities can now trigger Quick Shots
+fix: [Paladin] Deflection | now triggers on parries only
+fix: [Paladin] Redoubt | now triggers on blocks only
+fix: [Paladin] Reckoning | now also triggers on dodges, parries, misses and blocks
+fix: [Paladin] Sanctified Light | is now used up by your next Holy heal
+fix: [Rogue] Blade Twisting | Shiv and Follow-Up now daze
+fix: [Priest] Holy Concentration | Smite and Holy Fire critical strikes now count
+fix: [Hunter] Go for the Throat | now has a 2 second cooldown
+fix: [Priest] Serendipity | Smite and Renew now count
+fix: [Druid] Infected Wounds | now works with both Swipes
+fix: [Druid] Earth and Moon | now works with Starsurge
+fix: [Rogue] Focused Attacks | Offensive spell critical strikes now give energy
+fix: [Hunter] Piercing Shots | now works with all six shots it names
+fix: [Hunter] Cobra Strikes | Any hunter ability critical strike now triggers it
+fix: [Paladin] Seal of Justice | stun now has a 10 second cooldown
+fix: [Paladin] Seal of Light | Tooltip corrected: it heals for 15% of attack power and 15% of spell power, with no cooldown
+
+#475
+fix: [General] Freezing Blood | Using up Cold Blood now adds Frost damage to rogue abilities
+fix: [Druid] Living Seed | Lesser Healing Wave critical strikes now plant seeds
+fix: [Death Knight] Grave Ammunition | Auto Shot now uses the loaded buffs, and Blood Plague loads its ammo
+fix: [Death Knight] Winter's Lock | Chains of Ice now brands the target, increasing your Frost damage
+fix: [Death Knight] Runeblade Reflection | now triggers only from Blood, Heart, Rune and Death Strike and Obliterate
+fix: [Death Knight] Bloodletter's Rhythm | now stacks from Blood Strike only
+fix: [Death Knight] Runic Contagion | Disease ticks now make Rune Strike usable
+fix: [Death Knight] Shattering Rime | Wildcard Obliterates now count, and the next Howling Blast uses the buff
+fix: [Death Knight] Frozen Ruin | now triggers on critical strikes, and Frost Strike and Obliterate pass the buff
+fix: [General] Spiked Reinforcement | Blocking now deals spike damage
+fix: [General] Poised Reinforcement | Blocks below 20% health now grant block value
+fix: [General] Twisted Seal | Deflected spells now silence their caster
+fix: [General] Lifeblood | Taking a hit now heals you over time, at most once a second
+fix: [Priest] Fear Ward | is now used up after one immune effect
+fix: [Mage] Arcane Blast | stacks are now removed by Arcane Explosion, Arcane Missiles and Arcane Barrage
+fix: [Mage] Impact | Fire Blast now stuns
+fix: [Warrior] Improved Hamstring | now roots at most once every 10 seconds
+fix: [Warrior] Weapon Mastery | now triggers on dodges and blocks, 50% at both ranks
+fix: [Warrior] Enrage | rank 5's 5 second cooldown now works
+fix: [Warrior] Shredding Blows | Ranged critical strikes now count, and melee and ranged hits use the charges
+fix: [Rogue] Setup | now triggers on dodges and parries
+fix: [Rogue] Ruthlessness | now has a 2 second cooldown
+fix: [Priest] Inspiration | Prayer of Mending now triggers it
+
+#474
+server: [Bots] Busier capitals | Bots now visit capital cities more often and stay 20 to 45 minutes, so cities feel busier
+
+#473
+fix: [Interface] Report Bug window | is shorter: it fills in your character, client version and server build, and no longer asks for a location
+
+#472
+fix: [Mystic Enchants] Custom Mystic Enchant cards | Arcanesworn and the other custom cards should now apply from their scrolls
+
+#471
+skip
+
+#470
+skip
+
+#469
+skip
+
+#468
+fix: [General] Shadow Waste Bolt | now builds Pure Shadow and can grant Gul'dan's Chosen
+fix: [Mystic Enchants] Legendary Pure Shadow | stacks again
+
+#467
+fix: [Interface] Report Bug window | After you submit, the link now finds your report on our GitHub
+
+#465
+fix: [Mystic Enchants] [With the next server build] Prestige Legendary picks | Wildcard Heroes can now apply any class's Mystic Enchant cards, so prestige Legendary picks save and stay in their slots
+
+#464
+balance: [General] [With the next server build] Elemental Immolate | spell power scaling | 150% on the hit and every tick -> small shares that grow with combo points
+fix: [Rogue] [With the next server build] Stealth | now removes your own Divine Shield and similar immunities
+fix: [Mage] [With the next server build] Mass Invisibility | now removes your own Divine Shield and similar immunities
+fix: [Priest] [With the next server build] Guardian Spirit | The save now absorbs at most 15% of maximum health
+fix: [General] Stormborn | now triggers once per Stormstrike, not once per weapon hit
+fix: [General] [With the next server build] Duelist | Taunting a player slows them once they move 15 yards away, until the flag ends
+fix: [Shaman] [With the next server build] Air Elemental Totem | The elemental now casts Lightning Bolt and Chain Lightning
+
+#462
+server: [Bots] [With the next server build] Bot performance | Bots do a little less work each server tick
+
+#460
+site: My build | Example builds tidied: Cryotherapist, Bulwark and Shadowseer are the detailed builds, and the older short versions are gone
+
+#458
+site: My build | The new build planner: one search and filters beside a build sheet that stays in view, with drag and drop, undo and a phone layout
+
+#457
+skip
+
+#456
+fix: [General] The Shattering | now triggers from Shattering Throw only
+fix: [General] Fiery Bash | now also triggers from Shield Slam and Shield of Righteousness, and scales with your power
+fix: [General] Shield of the Emperor | now triggers from shield strikes and is used up by Avatar
+fix: [General] Stormgarde | now triggers from shield strikes while Lightning Shield is up, at most every 2 seconds
+fix: [General] Piercing Cleaver | is now used up by your next Execute
+fix: [General] Blood Hunting | now reduces one of its three cooldowns
+fix: [General] Explosive Entrance | Blink now triggers it
+fix: [General] Dreadnaught | now triggers at most once every 4 seconds
+fix: [General] Elemental Energy | now triggers from the three shocks only
+fix: [General] Second Sunrise | now counts direct heals only
+fix: [General] Melting Core | now triggers from periodic Fire damage (3%)
+fix: [General] Prayers of the Penitent | Prayer of Healing now releases the bolt
+fix: [General] Growing Earth | Healing Wave now uses the stacks
+fix: [General] Veil of Shadows | now applies Corrupting Shadows and scales with your power
+fix: [General] Tidewaters | now triggers from Renew, Rejuvenation and Riptide, once per ally every 8 seconds
+fix: [General] Ethereal Echostrike | Unfair Advantage now grants it, and Riposte uses it
+fix: [Paladin] The Art of War | now triggers from any direct Holy or Physical damage (50%, 6 second cooldown)
+fix: [Warrior] Juggernaut | now also works with Heroic Leap
+fix: [Mage] Spellblade | ranks 2 and 3 now work
+fix: [Paladin] Improved Consecration | burst now triggers once per cast and causes 40% extra threat
+fix: [Warrior] Bloodbath | ranks 2 to 5 now work, and the bleed scales with attack power
+fix: [General] Courage of Elune | now includes Swipe (Bear)
+fix: [General] Elemental Boon | now includes Lava Burst
+fix: [General] Black Ice Arsenal | is now used up by your next Frostbolt or Frostfire Bolt
+
+#455
+fix: [General] Tainted Swipe | Your next Swipe or Thrash infects and uses the buff
+fix: [General] Combusting Shots | Fire hits during Combustion grant and then extend the buff
+fix: [General] Natural Synergy | is now used up by one Regrowth
+fix: [General] Swift Avenger | Holy damage takes 3 seconds off Avenger's Shield, at most once every 3 seconds
+fix: [General] Deadly Leap | Kills now reset Heroic Leap
+fix: [General] Alembic | now has a 10 second cooldown
+fix: [General] Blaze Ward | now triggers on avoided attacks
+fix: [General] Deadly Aim | now resets Aimed Shot
+fix: [General] Power Overwhelming | Melee and ranged abilities now count too
+fix: [General] In Sword We Trust | Slam now grants it, and one Crusader Strike uses it
+fix: [General] Glacial Spike | now applies Frost Fever
+fix: [General] Sinister Transfusion | Your pet's buff now comes from combo point builders only
+fix: [General] Wind Slam | now triggers from Shield Slam and Shield of Righteousness, and scales with your power
+fix: [General] Trick Shots | now needs 3 targets hit
+fix: [General] Jab Cross | now has 2 charges
+fix: [General] Shadow Strikes | Bleed ticks and Auto Shot no longer trigger it
+fix: [General] An Honest Mistake | now triggers on misses
+fix: [General] Centered | now affects Holy spells only
+fix: [General] Rapid Shatter | Frostbolt now grants it, for the bolt's flight time
+fix: [General] Zephyr | now strikes at 10 stacks, then clears
+fix: [General] Shieldsmasher | is now used up by one Colossus Smash
+fix: [General] Mongoose Fury | is now used up by one Execute
+fix: [General] Raptor's Fury | All four named abilities now reset Raptor Strike
+fix: [General] Big Game Shot | Your next trap now uses the bonus
+
+#454
+skip
+
+#453
+fix: [Racials] [With the next server build] Grave Defiance | Its cooldown is now a 1 minute debuff that dispels and arenas do not remove
+fix: [Racials] [With the next server build] Cannibalize | Each corpse gives Grave Feast stacks that raise the health you come back with
+
+#452
+fix: [General] Icecrown Double-Tap | now triggers from Frost hits only, and Kill Shot uses its charges
+fix: [General] Magical Ammunition | Multi-Shot now uses the stacks
+fix: [General] Coldstrike Marksmanship | now triggers on Frost critical strikes, and hunter shots use it
+fix: [General] Coldshot | now triggers from hunter shots only
+fix: [General] Stormforged Edge, I'm a Fan of Knives, Rune-etched Bullets and Lunar Explosion | are now used up by one cast
+fix: [General] Renewing Light | Circle of Healing now uses the stacks
+fix: [General] Shadow Blades | extra hit now scales with your power and works with many more combo point builders
+fix: [General] Lava Surge | now resets every version of Lava Burst
+fix: [General] Voidblade, Thunderburst, Boomer, Northern Winds, Turning Tides and Hammerdin | now trigger
+fix: [General] Boundless Salvation | Holy Light cost reduction now works
+fix: [General] Wanding | Casting a non-wand spell now uses up the stacks
+fix: [General] Arcane Synergy | Starfire now uses the stacks
+fix: [General] Transcendental Embrace | now triggers on healing critical strikes only
+fix: [General] One with the Forest | now triggers on critical strikes in Bear Form and reduces Barkskin's cooldown
+
+#451
+fix: [Items] [With the next server build] Skill card packs | The free-pack bar now needs 150 points, so free packs come more slowly, and each duplicate card gives 2 Darkmoon Tickets
+
+#450
+fix: [Interface] Card window | no more error when rerolling after using a skill card
+
+#449
+fix: [General] Sanguine Strikes | Bleed damage grants it, and your next Hemorrhage uses it
+fix: [General] Toxic Strikes | Instant Poison grants it, and Slam, Overpower or Mortal Strike uses it
+fix: [General] Exploding Storm | now triggers from Stormstrike and Lava Lash only
+fix: [General] Arcane Reloading | now triggers from Arcane Missiles only
+fix: [General] Burst of Flames | Periodic Fire damage grants it, and your next Pyroblast uses it
+fix: [General] Midnight Flames and Elemental Destruction | are now used up by Conflagrate or Immolate
+fix: [General] Lunar Fire | now needs rank 3 of Eclipse and has a 30 second cooldown
+fix: [General] Astral Fusion | Wrath and Starfire now build it, and Starsurge uses it
+fix: [General] Focused Hunt | Your pet's abilities now trigger it
+fix: [General] Victorious Stand | Last Stand now grants it, and Victory Rush uses it
+fix: [General] Goldrinn's Fury | Cat abilities and bleed ticks now apply Arugal's Gift
+fix: [General] Arugal's Tainted Arcanum | now uses a charge each time Curse of Agony or Unstable Affliction ticks
+fix: [General] Gurubashi Tactics | now triggers from abilities that cost rage, at most every 4 seconds
+fix: [General] Bitter Cold | now triggers from Frost hits and scales with your power
+fix: [General] Borrowing Time | now triggers from Renew, Align and Synchronize only
+fix: [General] Tethered Power | Your pet's critical strikes now trigger it
+fix: [General] Grove Medicine | heal over time now scales with your power
+fix: [General] Leader of the Elements | now reduces Fire Elemental Totem's cooldown
+fix: [General] Stalker of the Frozen Wastes | now triggers from Frozen Orb only
+
+#448
+server: Chat | The .xp rate reminder no longer appears in chat
+
+#447
+skip
+
+#446
+fix: [General] [With the next server build] Twilight Eruption | now extends every rank of Vampiric Touch and Unstable Affliction
+fix: [General] [With the next server build] Felblade | Chaos Bolt and Fel Cleave now reset it
+fix: [General] [With the next server build] Sharpened Blade | now boosts your next Savage Blade
+fix: [General] [With the next server build] Demonic Influence | now also reaches Wild Imps
+
+#445
+fix: [General] Favour of the Soulflayer | Hunger For Blood with Bathe in Blood up now grants its buff
+fix: [General] Felblade | now scales with spell power and attack power
+fix: [General] Forbidden Dance | Ambush now throws the dagger
+fix: [General] Traumatic Wounds | Claw, Shred, Ravage, Mangle and Bloodthirst now apply it
+fix: [General] Violent Combo | Finishing moves have a 20% chance to give back 2 combo points
+fix: [Paladin] Vindication | Each rank now triggers at its own chance
+fix: [Shaman] Lava Flows | Flame Shock and Lava Burst now grant the haste
+fix: [Rogue] Deadly Brew | now works with Deadly Poison, with a 1 second cooldown
+fix: [General] Twilight Eruption | Lava Burst now triggers it
+fix: [General] Icy Onslaught | Rune Strike now uses the buff
+fix: [General] Revengeful Sentinel | Revenge now reduces Shield Wall's cooldown
+fix: [General] Purification By Light | now triggers, and scales with your power
+fix: [General] Cleansing Flames of the Apostate | Pyroblast now heals you
+fix: [General] Unrelenting Wrath | now resets Frenzy Shot
+fix: [General] Sharpened Blade | now triggers from Deadly Bite only
+fix: [General] Demonic Influence | now works in Metamorphosis only
+fix: [General] Wild Felfire | now triggers from Chaos Bolt only, and scales with your power
+fix: [General] Assuaging Shadows | Shadow Dance now slows and damages nearby enemies
+fix: [General] Twilight Paragon | Mind Flay, Mind Sear and Penance now trigger Torment
+fix: [General] Holy Spirit | is now used up by one Holy Shock
+fix: [General] Encroaching Storm | now reduces Air Ascendance's cooldown by 3 seconds
+fix: [General] Phalanx Strike | now also boosts Shield Slam
+fix: [General] Blood Bane | now triggers from Rend, Deep Wounds and Deadly Poison only
+
+#444
+skip
+
+#439
+new: [Interface] [With the next server build] Open all packs | One button opens every card pack you have, and rerolls can skip the confirmation (/wcreroll brings it back)
+
+#438
+fix: [Items] [With the next server build] Card packs | open without a currency error, and Case of Fortune scrolls go to your bags instead of the mailbox
+
+#436
+server: [Bots] Bot level checks | Bots now check their level hourly instead of every 5 minutes, which removed a regular lag spike
+
+#435
+balance: [Dungeons] Pull-a-palooza | dungeon kill XP | 3x -> 1.5x | Reputation, dungeon caches and Mystic Scrolls stay at 3x.
+
+#434
+site: My build | Two more player builds: a Shadow Bolt caster and an Arcane Bullet gunslinger
+
+#430
+site: My build | A planning list for everything you like, form icons to move picks between abilities, talents and enchants, and suggestions that go with your picks
+
+#429
+skip
+
+#437
+skip
+
+#428
+fix: [Mystic Enchants] Unholy Commander and Gravebound Assault | Gargoyle's Wrath and the Gargoyle mark now work
+new: [Mystic Enchants] Accelerated Decay | is a new Epic Mystic Enchant: Scourge Strike makes your damage over time effects on the target tick twice at once
+
+#427
+new: [Mystic Enchants] Feeding Frenzy | is a new Epic Mystic Enchant: your pet deals 5% more damage and attacks 5% faster for each of your damage over time effects on nearby enemies, up to 100%
+
+#426
+new: [Mystic Enchants] Virulent Harvest | is a new Epic Mystic Enchant: every tick of your damage over time effects adds a stack of Virulence, each making them deal 0.5% more damage, up to 200 stacks
+
+#425
+fix: [Death Knight] Sudden Doom | now triggers from any direct damage
+fix: [Death Knight] Grave Coil | now sets off Rimebound Shadow
+fix: [General] Gravebound Assault | now adds its 30% damage bonus
+fix: [Death Knight] Glyph of Disease and Glyph of the Ghoul | now work

@@ -62,13 +62,39 @@ Every colour comes from the names in `:root` in `style.css`. Don't put hex value
 
 ## Changelog (What's new and the Changes page)
 
-- Each PR body can carry one or more `Changelog:` lines. The templates are above the changelog code in
-  `Publish-WildcardSite.ps1`, and the types are `new`, `balance`, `fix`, `server`, `site`, `known` and `internal`
-  (`internal` is only counted). `Changelog: skip` leaves the PR out. Without a typed line,
-  the type and subject come from the PR title, so write titles players can read.
-- Write for players: name the ability or system first, then what it does now, in plain words. No PR numbers, file
-  names or code.
+James's decision (10 Dec 2026): patch notes follow the structure of a large live game's hotfix notes: dot points,
+grouped by area, a short plain description of each change.
+
+- Each PR body carries one `Changelog:` line per player-visible change, as
+  `<type>: [<class or area>] <subject> | <what changed>`. The templates and areas are at the top of
+  `launcher/Changelog.ps1`; the types are `new`, `balance`, `fix`, `server`, `site`, `known` and `internal`
+  (`internal` is only counted). `Changelog: skip` leaves the PR out. A batch PR lists every changed entry, never one
+  "25 more talents" summary. A merged PR's lines are corrected or backfilled in `launcher/changelog-notes.txt`.
+- The Changes page shows each day by area in a fixed order, abilities and talents under their class (the ability
+  ledger's class; General for Wildcard's own), sorted by name, with a jump list of areas and counts. A list with
+  more than 25 changes shows its first 25, then a button for the rest (James, 10 Dec). The home page's
+  What's new shows one line per area: short areas in full, long ones as a count and the first names.
+- Write for players: name the ability or system first, then what it does now, in plain words ("now scales with
+  spell power", not coefficients). No PR numbers, file names, ids or code. A change that waits for a build carries
+  the tag `[With the next server build]`, shown in italics.
 - A balance change gives the before and after (`<before> -> <after>`), so the page can show the new value highlighted
-  with an arrow and the old one muted. Numbers in any entry are drawn in `--blue`.
-- Section colours: New `--sunset`, Balance changes `--gold`, Bug fixes `--blue`, Known issues `--bad`, Server and
-  Website `--muted`.
+  with an arrow and the old one muted; the optional fourth part is a developers' note. Numbers in any entry are drawn
+  in `--blue`.
+- Area heading colours: New `--sunset`, Known issues `--bad`, Server and Website `--muted`, the rest `--gold`.
+
+## Example build guides (My build page)
+
+James's decision (10 Dec 2026): the example builds on the website are guidelines, not full builds, so players have room
+to experiment and own the build. The bots' builds stay separate and prescriptive (`scripts/bot_builds.py`).
+
+- Every guide has the same parts, in this order: a one-line description of how it plays, stats in priority order,
+  up to 4 starting abilities (only ones that can start), key talents, at most 3 "How it plays" tips, "Worth
+  exploring" picks, one open "Try" question, and "Heads up" for known problems. No full rotations or full card lists.
+- "Load this build" fills the starting slots, the core picks and key talents. Worth exploring picks and enchants
+  go on the planning list.
+- Never recommend a pick our records mark broken without saying so. The generator adds a heads-up line for every
+  broken or partly working pick from the ability ledger and enchant statuses.
+- Guides are written by name in `docs/build-guides/<build>.md` (layout in `scripts/build_guides.py`) and follow
+  our server's data where videos or forum guides disagree. Run `python3 -I scripts/build_guides.py --tooltips
+  <site>/wildcard-tooltips.json` after changing a guide, the ledger or enchant statuses, and commit
+  `launcher/site/build-guides.json` with it. `--check` checks without writing.

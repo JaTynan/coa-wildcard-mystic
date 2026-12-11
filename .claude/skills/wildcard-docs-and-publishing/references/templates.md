@@ -123,7 +123,7 @@ Evidence: one line per score that is not 1
 - Cannot be undone: <what is already changed, and what limits the damage>.
 
 Needs: <a new build | the next patch night only | a client patch rebuild | nothing>
-Changelog: <type>: <subject> | <what changed>   (one line per player-facing change, or "Changelog: skip")
+Changelog: <type>: [<class or area>] <subject> | <what changed>   (one line per player-facing change, or "Changelog: skip")
 ```
 
 Notes:
@@ -132,19 +132,29 @@ Notes:
   enchant by name or id into `enchants/<tier>-notes.md`.
 - Get the risk block from the `change-risk-analyst` agent, or fill it in by the matrix yourself and say you did.
   Never write a class to get a PR through: "score the change as written".
-- `Changelog:` lines feed the website's patch notes, grouped by type in this order. One short line per change,
-  each at the start of its own line:
-  - `new: <feature> | <what it does, and how to get it>`
-  - `balance: <ability> | <what changed> | <before> -> <after> | <why, optional>` (shown as "increased to 30% (was
-    20%)" with the why as a developer's note)
-  - `fix: <ability or system> | <what it does now>`
+- `Changelog:` lines feed the website's patch notes, laid out like a large live game's hotfix notes: each day by
+  area (New, Abilities and talents split by class, Mystic Enchants, Items and cards, Dungeons and raids, World and
+  quests, Bots, Interface and addons, Website and launcher, Server, Known issues), one dot point per change.
+  **One line per player-visible change**: a batch of 25 talents gets up to 25 lines, never one summary line. Each
+  line at the start of its own line, as `<type>: [<class or area>] <subject> | <what changed>`:
+  - `new: [<area>] <feature> | <what it does, and how to get it>`
+  - `balance: [<class>] <ability> | <what changed> | <before> -> <after> | <why, optional>` (shown as "increased to
+    30% (was 20%)" with the why as a developers' note)
+  - `fix: [<class>] <ability or system> | <what it does now>`
   - `server: <what changed> | <what players notice>`, `site: <page or launcher> | <what changed>`,
     `known: <issue> | <workaround>`
   - `internal: <anything>` for tools, docs and agent work: counted on the site, not listed.
-  Without a typed line the site guesses the type from the title, so add one for every player-facing PR.
-  The site does the highlighting: the subject in the accent colour, numbers in bold, a balance change's new value
-  highlighted with an arrow and the old value muted. So put the ability's exact name first, keep numbers as digits
-  with their unit (`30%`, `8 sec`), and write no Markdown or colour codes in the line.
+  The class is the ability ledger's `class` column (Death Knight, Druid, ..., Warrior, or General for Wildcard's own
+  abilities); `Racials` and the area names also work. A code change that waits for a build adds a second tag:
+  `fix: [Priest] [With the next server build] Fear Ward | ...`.
+  Wording: start "what changed" lower case when it continues the name ("Backdraft | now also shortens Beam of
+  Hatred"), capitalised when it is its own sentence ("Busier capitals | Bots now visit ..."). Plain player words:
+  "now scales with spell power and attack power", not coefficients, ids, files or rows. Leave out entries that
+  changed nothing. Without a typed line the site guesses the type from the title, so add one for every
+  player-facing PR. A merged PR's lines are corrected in `launcher/changelog-notes.txt`.
+  The site does the highlighting: the name in bold, numbers in blue, a balance change's new value highlighted with
+  an arrow and the old value muted. So put the ability's exact name first, keep numbers as digits with their unit
+  (`30%`, `8 sec`), and write no Markdown or colour codes in the line.
 - Keep the description free of anything private: it is public the moment the PR is opened.
 - James merges. A description never authorises a merge.
 

@@ -61,6 +61,11 @@ FLAMEKEEPER_TEXT = 'Critical strikes with your melee abilities refresh your Fire
 FIREBRAND_TEXT = 'Critical strikes with your melee abilities refresh your Immolate and Shadowflame effects on the target.'
 FIREBRAND_COPY_TEXT = 'Critical strikes with your melee abilities refresh your Immolate effect on the target.'
 
+# Counterattack 19306, 19308, 20909, 20910, 27067, 48998, 48999. The tooltip gave 0.6 of (attack power plus spell power), about twice
+# Revenge; James, 10 Dec 2026: use 0.3 of each (file 295 spell_bonus_data), so the tooltip gives 0.3.
+COUNTERATTACK_TEXT = ('A strike you can use after you parry an attack. It deals ${($AP+$SP)*0.3+$m1} damage and roots the '
+                      'target for $d.\n\n@ext:Counterattack cannot be blocked, dodged or parried.:ext@')
+
 # Seal of Light 20165. Its tooltip gave a heal of about 5% of healing power, at most once every 2 sec; the server heals
 # for the heal spell's base points plus 15% of attack power and 15% of healing power (core spell_bonus_data 20167),
 # about 10 times a minute with no lockout, as in Wrath. James, 9 Dec 2026: keep the Wrath version and fix the tooltip.
@@ -76,8 +81,20 @@ CORRUPTED_MAELSTROM_TEXT = ('Your next Chaos Bolt, Chaos Burn or Chaos Meteor de
                             'and your next Pure Chaos Bolt $1576263s1% more. Chaos Bolt and Pure Chaos Bolt '
                             'also cast $s2% faster. Stacks up to $u times. Lasts $d.')
 
+# Flare Strike 283151-283155 and the Mystic Enchant copy 417801. The tooltip gave 1.4 times (spell power plus ranged
+# attack power), about twice Volley per press. James, 10 Dec 2026: follow the balance review and use 0.7 of each
+# (file 278 spell_bonus_data on 417802 and 417816-417819), so the tooltip gives 0.7.
+FLARE_STRIKE_BASE = ('Reveals hidden and invisible enemies within $a yards of the target area for $d. When it ends, '
+                     'arrows rain down on the area for ${$417802ppl1+$417802m1+($SP+$RAP)*0.7} Physical damage. '
+                     'Enemies hit are slowed by $417105s1% and take $417105s2% more damage from you for $417105d.')
+FLARE_STRIKE_TEXT = (FLARE_STRIKE_BASE + '\n\n@ext:Volley modifiers also apply to it. It deals $283150s2% more damage '
+                     'to the target of your Hunter\'s Mark.:ext@')
+FLARE_STRIKE_COPY_TEXT = (FLARE_STRIKE_BASE + '\n\n@ext:Volley modifiers also apply to it. It deals double damage to '
+                          'the target of your Hunter\'s Mark.:ext@')
+
 TEXTS = {
     273023: {170: CREATION_TEXT},
+    **{spell: {170: COUNTERATTACK_TEXT} for spell in (19306, 19308, 20909, 20910, 27067, 48998, 48999)},
     273025: {170: MENDING_TEXT},
     273026: {170: DIVINES_TEXT, 187: DIVINES_BUFF},
     276259: {170: PRESERVATION_TEXT, 187: PRESERVATION_BUFF},
@@ -89,5 +106,7 @@ TEXTS = {
     1580177: {170: FIREBRAND_COPY_TEXT},
     20165: {170: SEAL_OF_LIGHT_TEXT},
     1576264: {170: CORRUPTED_MAELSTROM_TEXT},
+    417801: {170: FLARE_STRIKE_COPY_TEXT},
 }
 TEXTS.update({bomb: {170: frost_bomb_text(explosion, wave, level)} for bomb, explosion, wave, level in FROST_BOMB_RANKS})
+TEXTS.update({spell: {170: FLARE_STRIKE_TEXT} for spell in range(283151, 283156)})

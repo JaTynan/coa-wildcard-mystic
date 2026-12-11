@@ -189,15 +189,24 @@ Wildcard.changes().then((days) => {
     news.append(el("li", { class: "note" }, "Nothing new in the last week."));
     return;
   }
-  const day = days.find((d) => d.items.length) || days[0];
+  const d = Math.max(0, days.findIndex((x) => x.items.length));
+  const day = days[d];
   $("news-day").textContent = day.label;
-  const items = day.items;
-  for (const item of items.slice(0, 5)) {
-    const li = Wildcard.changeItem(item);
-    if (item.heading) li.prepend(el("span", { class: "change-section " + item.type }, item.heading), " ");
-    news.append(li);
-  }
-  if (items.length > 5) news.append(el("li", { class: "note" }, `and ${items.length - 5} more`));
+  // One line per area: a short area is shown in full, a long one as a count and its first names, linking to the day.
+  day.sections.forEach((section, s) => {
+    const href = "changes.html#d" + d + "-" + (section.type || s);
+    if (section.items.length <= 2) {
+      for (const item of section.items) {
+        const li = Wildcard.changeItem(item);
+        li.prepend(el("span", { class: "change-section " + section.type }, section.heading), " ");
+        news.append(li);
+      }
+      return;
+    }
+    const names = [...new Set(section.items.map((i) => i.subject))].slice(0, 4).join(", ");
+    news.append(el("li", {}, el("span", { class: "change-section " + section.type }, section.heading), " ",
+                   el("a", { href }, section.items.length + " changes"), ", including " + names + "."));
+  });
 }, () => { $("news").innerHTML = '<li class="note">The change list is not available right now.</li>'; });
 
 fetch("manifest.json", { cache: "no-store" }).then((r) => r.json()).then((manifest) => {

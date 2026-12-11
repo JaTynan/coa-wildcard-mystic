@@ -70,6 +70,18 @@
   .example h3 { margin: 0; font-size: 16px; color: var(--bright); }
   .example .icons { display: flex; flex-wrap: wrap; gap: 3px; margin: var(--space-2) 0; }
   .example ol { margin: var(--space-2) 0 0; padding-left: var(--space-5); font-size: 14px; }
+  .example .plays { margin: var(--space-1) 0 0; font-size: 14px; color: var(--text); }
+  .guide { display: grid; gap: var(--space-2); margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+  .grow { display: grid; grid-template-columns: 112px 1fr; gap: var(--space-3); align-items: baseline; font-size: 14px; }
+  .glabel { color: var(--gold); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .gbody ul { margin: 0; padding-left: var(--space-4); }
+  .gbody li + li { margin-top: 2px; }
+  .picks { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+  .pick { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 2px; border: 1px solid var(--line-strong);
+          border-radius: var(--radius-sm); font-size: 13px; color: var(--text); min-height: 28px; }
+  .watch li { color: var(--bad); }
+  .example .how { margin-top: var(--space-3); font-size: 14px; }
+  @media (max-width: 520px) { .grow { grid-template-columns: 1fr; gap: 2px; } }
 
   .sheet { position: sticky; top: calc(var(--header-h, 0px) + 12px); max-height: calc(100vh - var(--header-h, 0px) - 24px);
            overflow-y: auto; padding: 0; }
@@ -571,13 +583,44 @@ function examples(box) {
     const load = el("button", { type: "button", class: "small" }, "Load this build");
     load.onclick = () => act((b) => { const nb = fromExample(ex); Object.keys(b).forEach((k) => delete b[k]); Object.assign(b, nb); return ""; },
       `Loaded ${ex.name}.`);
-    grid.append(el("div", { class: "example" }, el("div", { class: "head" }, el("h3", {}, ex.name), load),
+    const g = ex.guide;
+    grid.append(el("div", { class: "example" + (g ? " guided" : "") }, el("div", { class: "head" }, el("h3", {}, ex.name), load),
       ex.by ? el("div", { class: "note" }, "Player build by " + ex.by) : null,
+      g ? el("p", { class: "plays" }, g.plays) : null,
       el("div", { class: "icons" }, core.map((e) => tipFor(el("span", {}, Wildcard.icon(e.tip.icon, 28)), groupOf("entry", e.id) || { entries: [e], enchants: [] }))),
       el("div", { class: "note" }, ex.core.map(entry).filter(Boolean).map((e) => e.name).join(", ")),
-      ex.how ? el("ol", {}, ex.how.map((s) => el("li", {}, s))) : null));
+      g ? guide(g) : null,
+      ex.how ? el("details", { class: "how" }, el("summary", {}, "The full build, step by step"), el("ol", {}, ex.how.map((s) => el("li", {}, s)))) : null));
   }
   box.append(row, grid);
+}
+
+function pickChip(kind, id) {
+  const g = groupOf(kind, id);
+  const x = kind === "entry" ? entry(id) : D.enchantBySpell.get(id);
+  if (!x) return null;
+  const icon = kind === "entry" ? x.tip.icon : (D.tips[id] || {}).icon;
+  return tipFor(el("span", { class: "pick" }, Wildcard.icon(icon, 20), x.name), g || { entries: kind === "entry" ? [x] : [], enchants: kind === "entry" ? [] : [x] });
+}
+
+function guideRow(label, ...content) {
+  return el("div", { class: "grow" }, el("span", { class: "glabel" }, label), el("div", { class: "gbody" }, ...content));
+}
+
+function guide(g) {
+  const starts = (g.start || []).map((id) => pickChip("entry", id)).filter(Boolean);
+  const talents = (g.talents || []).map((id) => pickChip("entry", id)).filter(Boolean);
+  const explore = [...(g.explore || []).map((id) => pickChip("entry", id)), ...(g.enchants || []).map((sp) => pickChip("enchant", sp))].filter(Boolean);
+  return el("div", { class: "guide" },
+    g.stats && g.stats.length ? guideRow("Stats", el("span", { class: "stats" }, g.stats.join("  ›  "))) : null,
+    starts.length ? guideRow("Start with", el("div", { class: "picks" }, ...starts),
+      starts.length < 4 ? el("span", { class: "note" }, `The other ${4 - starts.length} are up to you.`) : null) : null,
+    talents.length ? guideRow("Key talents", el("div", { class: "picks" }, ...talents)) : null,
+    g.tips && g.tips.length ? guideRow("How it plays", el("ul", {}, g.tips.map((t) => el("li", {}, t)))) : null,
+    explore.length ? guideRow("Worth exploring", el("div", { class: "picks" }, ...explore),
+      el("span", { class: "note" }, "Loading the build puts these on your planning list.")) : null,
+    g.try ? guideRow("Try", el("span", {}, g.try)) : null,
+    g.watch && g.watch.length ? guideRow("Heads up", el("ul", { class: "watch" }, g.watch.map((t) => el("li", {}, t)))) : null);
 }
 
 function fromExample(ex) {
@@ -586,10 +629,20 @@ function fromExample(ex) {
   build.race = B.race;
   build.enchants = B.enchants.slice();
   build.planEnchants = B.planEnchants.slice();
+  const g = ex.guide || {};
+  for (const id of g.start || []) if (entry(id) && build.starters.includes(0)) W.ops.add(build, D.rules, id, "starter", topRank(id));
+  for (const id of g.talents || []) {
+    if (!entry(id) || W.ops.placeOf(build, id)) continue;
+    if (W.ops.nextPlace(build, D.rules, id) === "plan") build.plan.push(id);
+    else W.ops.add(build, D.rules, id, undefined, topRank(id));
+  }
   for (const id of [...ex.core, ...ex.support]) {
-    if (!entry(id)) continue;
+    if (!entry(id) || W.ops.placeOf(build, id)) continue;
     W.ops.add(build, D.rules, id, W.ops.nextPlace(build, D.rules, id) === "plan" ? "lucky" : undefined, topRank(id));
   }
+  for (const id of g.explore || []) if (entry(id) && !W.ops.placeOf(build, id)) build.plan.push(id);
+  for (const spell of g.enchants || []) if (D.enchantBySpell.has(spell) && !build.enchants.includes(spell) && !build.planEnchants.includes(spell))
+    build.planEnchants.push(spell);
   delete build.note;
   return build;
 }
@@ -801,13 +854,16 @@ async function load() {
     return;
   }
   for (const e of D.pool.entries) { e.search = (e.name + " " + textOf(e.tip) + " " + e.class + " " + e.tab).toLowerCase(); D.byId.set(e.id, e); }
-  const [races, status, examples, pets] = await Promise.allSettled([Wildcard.tooltips("racial-tooltips.json"),
+  const [races, status, examples, pets, guides] = await Promise.allSettled([Wildcard.tooltips("racial-tooltips.json"),
     fetch("enchant-status.json", { cache: "no-store" }).then((r) => r.json()), fetch("builds.json", { cache: "no-store" }).then((r) => r.json()),
-    fetch("https://join.jtlab.cc/api/pets", { cache: "no-store" }).then((r) => r.json())]);
+    fetch("https://join.jtlab.cc/api/pets", { cache: "no-store" }).then((r) => r.json()),
+    fetch("build-guides.json", { cache: "no-store" }).then((r) => r.json())]);
   if (pets.status === "fulfilled") D.pets = pets.value;
   if (races.status === "fulfilled") D.races = races.value.races || [];
   if (status.status === "fulfilled") D.enchants = status.value.enchants || [];
   if (examples.status === "fulfilled") D.examples = examples.value.builds || [];
+  const guideOf = guides.status === "fulfilled" ? guides.value.guides || {} : {};
+  for (const ex of D.examples) ex.guide = ex.guide || guideOf[ex.name] || null;
   for (const e of D.enchants) { e.search = e.name.toLowerCase(); D.enchantBySpell.set(e.spell, e); }
   buildGroups();
   setUp();

@@ -50,6 +50,8 @@ DELETE `l` FROM `coa_mystic_enchant_aura_link` `l` JOIN `wcme_owned` `o` ON `o`.
 DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%';
 -- The core's Stormborn rule, whose cooldown file 255 sets (once per Stormstrike cast), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `cooldown_ms` = 0 WHERE `enchant_spell` = 274078 AND `effect` = 0 AND `rule` = 0;
+-- The core's Engaging Shots rule (file 274 limits it to targets that are not players), as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 272141 AND `effect` = 0 AND `rule` = 0;
 -- Bonus rules we add to the core's Mystic Enchant bonus table (file 194): marked by a comment starting WCME:.
 DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%';
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241 and 254), listed in wcme_owned as core_script.
@@ -89,6 +91,22 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
 (-12317, 0, 0, 0x0, 0x0, 0x0, 0x226A8, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0);
 -- The core's Runic Contagion rule (file 257 makes it cast the Rune Strike enabler), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `trigger_spells` = '' WHERE `enchant_spell` = 288975 AND `effect` = 0 AND `rule` = 0;
+-- Core proc row that file 297 replaces (Shadow Embrace chain: every direct-damage Shadow spell, not only Shadow Bolt and Haunt), put back as
+-- the core ships it.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-32385, 0, 5, 0x1, 0x40000, 0x0, 0x0, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0);
+-- Core proc row that file 300 replaces (Frozen Power, cooldown 10 seconds), put back as the core ships it.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-63373, 0, 11, 0x80000000, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0);
+-- Core proc row that file 306 replaces (Bear Attack, cooldown 30 seconds), put back as the core ships it.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(281383, 0, 0, 0x0, 0x0, 0x0, 0x15550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0);
 -- Core proc rows that file 260 replaces (Primal Fury's Blood Frenzy, Natural Alacrity, Aspect of the Hawk and Dragonhawk, Reckoning,
 -- Blade Twisting, Holy Concentration, Go for the Throat, Serendipity, Infected Wounds, Earth and Moon, Focused Attacks, Piercing
 -- Shots, Cobra Strikes, Seal of Justice, Seal of Light), put back with the values the core ships (migrations applied; REPLACE,
@@ -113,6 +131,38 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
 (20164, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x2, 0x0, 0x0, 0, 5, 0, 0, 0);
 -- Spell power and attack power coefficients we add (file 178), listed in wcme_owned as spell_bonus_data.
 DELETE `b` FROM `spell_bonus_data` `b` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_bonus_data' AND `o`.`id` = `b`.`entry`;
+-- Core bonus rows that file 292 replaces (Revenge, Immolation Trap, Explosive Trap), put back as the core ships them, so removing
+-- file 292 restores them.
+INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(6572,0,0,0.31,0,'Warrior - Revenge'),
+(6574,0,0,0.31,0,'Warrior - Revenge'),
+(7379,0,0,0.31,0,'Warrior - Revenge'),
+(11600,0,0,0.31,0,'Warrior - Revenge'),
+(11601,0,0,0.31,0,'Warrior - Revenge'),
+(13797,0,0,0,0.02,'Hunter - Immolation Trap($RAP*0.1 / number of ticks)'),
+(13812,0,0,0.1,0.1,'Hunter - Explosive Trap Effect'),
+(14298,0,0,0,0.02,'Hunter - Immolation Trap($RAP*0.1 / number of ticks)'),
+(14299,0,0,0,0.02,'Hunter - Immolation Trap($RAP*0.1 / number of ticks)'),
+(14300,0,0,0,0.02,'Hunter - Immolation Trap($RAP*0.1 / number of ticks)'),
+(14301,0,0,0,0.02,'Hunter - Immolation Trap($RAP*0.1 / number of ticks)'),
+(14314,0,0,0.1,0.1,'Hunter - Explosive Trap Effect'),
+(14315,0,0,0.1,0.1,'Hunter - Explosive Trap Effect'),
+(25269,0,0,0.31,0,'Warrior - Revenge'),
+(25288,0,0,0.31,0,'Warrior - Revenge'),
+(27024,0,0,0,0.02,'Hunter - Immolation Trap($RAP*0.1 / number of ticks)'),
+(27026,0,0,0.1,0.1,'Hunter - Explosive Trap Effect'),
+(30357,0,0,0.31,0,'Warrior - Revenge'),
+(49053,0,0,0,0.02,'Hunter - Immolation Trap($RAP*0.1 / number of ticks)'),
+(49054,0,0,0,0.02,'Hunter - Immolation Trap($RAP*0.1 / number of ticks)'),
+(49064,0,0,0.1,0.1,'Hunter - Explosive Trap Effect'),
+(49065,0,0,0.1,0.1,'Hunter - Explosive Trap Effect'),
+(57823,0,0,0.31,0,'Warrior - Revenge');
+-- Spell groups we add (file 292: Anticipation, Dual Wield, Blade Flurry and Sweeping Strikes), ids 2190001-2190003.
+DELETE FROM `spell_group` WHERE `id` IN (2190001, 2190002, 2190003);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190001, 2190002, 2190003);
+-- Spell group we add (file 300: Nerves of Cold Steel with Dual Wield Mastery), id 2190006.
+DELETE FROM `spell_group` WHERE `id` IN (2190006);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190006);
 -- Pet auras we add (file 195), listed in wcme_owned as spell_pet_auras.
 DELETE `p` FROM `spell_pet_auras` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_pet_auras' AND `o`.`id` = `p`.`spell`;
 -- Mystic Enchant cards we add or switch on (file 184, written by client-patch/custom_cards.py), read by the patched
@@ -136,8 +186,13 @@ DELETE FROM `wcme_spellaffect_dbc`;
 -- Creature family rows we replace (file 206: pet talent trees), listed in wcme_owned as creaturefamily_dbc.
 DELETE `c` FROM `creaturefamily_dbc` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creaturefamily_dbc' AND `o`.`id` = `c`.`ID`;
 -- World objects we place (file 201: Mystic altars), listed in wcme_owned as gameobject; deleting the file removes them.
-DELETE `g` FROM `gameobject` `g` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'gameobject' AND `o`.`id` = `g`.`guid`
-    WHERE `g`.`Comment` LIKE 'WCME:%';
+DELETE `g` FROM `gameobject` `g` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'gameobject' AND `o`.`id` = `g`.`guid`;
+-- Creatures and game objects we make (file 302), listed in wcme_owned as creature_template and gameobject_template.
+DELETE `c` FROM `creature_template_model` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creature_template' AND `o`.`id` = `c`.`CreatureID`;
+DELETE `c` FROM `creature_template_spell` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creature_template' AND `o`.`id` = `c`.`CreatureID`;
+DELETE `c` FROM `creature_template_addon` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creature_template' AND `o`.`id` = `c`.`entry`;
+DELETE `c` FROM `creature_template` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creature_template' AND `o`.`id` = `c`.`entry`;
+DELETE `g` FROM `gameobject_template` `g` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'gameobject_template' AND `o`.`id` = `g`.`entry`;
 -- Threat rows we add (files 212, 215 and 221), listed in wcme_owned as spell_threat.
 DELETE `t` FROM `spell_threat` `t` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_threat' AND `o`.`id` = `t`.`entry`;
 -- One-off clean-up: an unmerged draft of file 221 kept saved copies of core rows in these tables. Never used live;
@@ -145,4 +200,34 @@ DELETE `t` FROM `spell_threat` `t` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_t
 DROP TABLE IF EXISTS `wcme_core_spell_proc`, `wcme_wrote_spell_proc`, `wcme_core_spell_bonus_data`, `wcme_wrote_spell_bonus_data`;
 -- Custom spell attributes (file 218: Colossus Smash ignores armor), listed in wcme_owned as spell_custom_attr.
 DELETE `c` FROM `spell_custom_attr` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_custom_attr' AND `o`.`id` = `c`.`spell_id`;
+-- Spell group rows we add to group 1061 (files 286 and 288: Stormbound Shot, Storm Sever, Shadow Sever), listed in wcme_owned as spell_group.
+DELETE `g` FROM `spell_group` `g` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_group' AND `o`.`id` = `g`.`spell_id` AND `g`.`id` = 1061;
+-- Core bonus rows that file 295 replaces (Counterattack), put back as the core ships them, so removing file 295 restores them.
+INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(19306,0,0,0.2,0,'Hunter - Counterattack'),
+(20909,0,0,0.2,0,'Hunter - Counterattack'),
+(20910,0,0,0.2,0,'Hunter - Counterattack'),
+(27067,0,0,0.2,0,'Hunter - Counterattack'),
+(48998,0,0,0.2,0,'Hunter - Counterattack'),
+(48999,0,0,0.2,0,'Hunter - Counterattack');
+-- Spell groups we add (file 295: healing and all-damage talents that do not stack), ids 2190004-2190005.
+DELETE FROM `spell_group` WHERE `id` IN (2190004, 2190005);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190004, 2190005);
+-- Item 9200838 (file 307: Icy Onslaught's scroll) back to the core's values (pending migration 20261005_01).
+UPDATE `item_template` SET `class` = 15, `subclass` = 1, `SoundOverrideSubclass` = -1, `name` = 'Soul of Ascension',
+    `Quality` = 5, `Flags` = 131072, `FlagsExtra` = 0, `BuyPrice` = 0, `SellPrice` = 0, `InventoryType` = 0,
+    `AllowableClass` = -1, `AllowableRace` = -1, `ItemLevel` = 4, `RequiredLevel` = 1, `maxcount` = 0, `stackable` = 1000,
+    `bonding` = 1
+WHERE `entry` = 9200838;
+-- Scrolls of Fortune (file 308: made white) back to the core's Artifact quality.
+UPDATE `item_template` SET `Quality` = 6 WHERE `entry` IN (97913, 97914, 97915, 97916, 97917, 97918, 97919, 97920,
+    97921, 97922, 97923, 97924, 97925, 97926, 97927, 97928, 97929, 97930, 97931, 97932, 97933, 97934, 97935, 97936,
+    97937, 97938, 97939, 97940, 97941, 97942, 97943, 97944, 97945, 97946, 97947, 97948, 97949, 97950, 97951, 97952,
+    752026, 752027, 752028, 752029, 752039, 752040, 752041, 752042, 752043, 752044, 752045, 752046, 1101244, 1111244,
+    1121244, 1131244, 1141244, 1151244, 1161244, 1171244);
+-- Stack sizes that file 309 raises (bigger stacks), back to the sizes kept on its first run.
+CREATE TABLE IF NOT EXISTS `wcme_backup_item_stack` (`entry` INT UNSIGNED NOT NULL, `stackable` INT NOT NULL,
+    PRIMARY KEY (`entry`));
+UPDATE `item_template` `t` JOIN `wcme_backup_item_stack` `b` ON `b`.`entry` = `t`.`entry`
+SET `t`.`stackable` = `b`.`stackable`;
 DELETE FROM `wcme_owned`;

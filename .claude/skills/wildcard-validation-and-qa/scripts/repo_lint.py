@@ -121,7 +121,7 @@ def line_of(text, offset):
 
 
 # --------------------------------------------------------------------------------------------- patches
-PATCH_SCRIPT = re.compile(r"^(\d\d)-([a-z0-9]+(?:-[a-z0-9]+)*)\.ps1$")
+PATCH_SCRIPT = re.compile(r"^(\d\d|[A-Z]\d)-([a-z0-9]+(?:-[a-z0-9]+)*)\.ps1$")
 GETOPTION = re.compile(r"GetOption\s*<[^>]+>\s*\(\s*([^,)]{1,200})", re.S)
 LITERAL = re.compile(r'^`?"([^"`\\]+)`?"$')
 TERNARY = re.compile(r'^[^"`+]*\?\s*`?"([^"`\\]+)`?"\s*:\s*`?"([^"`\\]+)`?"$')
@@ -178,7 +178,7 @@ def check_patches(root, files, report):
     report.stats["patch_scripts"] = len(scripts)
     report.stats["patch_diffs"] = len(diffs)
     for path in others:
-        report.warning("patch-stray", path, "file in patches/ that is neither NN-name.ps1 nor *.patch; the build ignores it")
+        report.warning("patch-stray", path, "file in patches/ that is neither NN-name.ps1 (or A0-name.ps1) nor *.patch; the build ignores it")
 
     numbers = {}
     for path in scripts:
@@ -199,9 +199,10 @@ def check_patches(root, files, report):
             report.error("patch-number-dup", paths[1], "patch number %s is used by %d scripts (%s); their order then "
                          "depends on the rest of the name" % (number, len(paths), ", ".join(p.split("/")[1] for p in paths)))
     if numbers:
-        used = sorted(int(n) for n in numbers)
-        report.stats["patch_number_range"] = "%02d-%02d" % (used[0], used[-1])
-        report.stats["patch_next_free_number"] = next((n for n in range(used[-1] + 1, 100)), None)
+        used = sorted(numbers)
+        report.stats["patch_number_range"] = "%s-%s" % (used[0], used[-1])
+        names = ["%02d" % n for n in range(10, 100)] + [c + str(d) for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" for d in range(10)]
+        report.stats["patch_next_free_number"] = next((n for n in names[names.index(used[-1]) + 1:]), None)
 
     changes_path = os.path.join(root, "CHANGES.md")
     if not os.path.exists(changes_path):
@@ -222,7 +223,7 @@ def check_patches(root, files, report):
     known = {p.split("/", 1)[1] for p in scripts + diffs}
     for token in sorted(ticked):
         for piece in re.split(r"\s*\+\s*|\s*,\s*", token):
-            if re.match(r"^(\d\d-[A-Za-z0-9-]+\.ps1|[A-Za-z0-9-]+\.patch)$", piece) and piece not in known:
+            if re.match(r"^((?:\d\d|[A-Z]\d)-[A-Za-z0-9-]+\.ps1|[A-Za-z0-9-]+\.patch)$", piece) and piece not in known:
                 report.warning("changes-stale", "CHANGES.md", "names %s, which is not in patches/" % piece,
                                line_of(changes, changes.find(piece)))
 

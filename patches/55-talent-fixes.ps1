@@ -7204,3 +7204,837 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c13_armor_of_faith);`n    RegisterSpellScript(spell_wcme_w2c13_mass_killing_spree);`n    RegisterSpellScript(spell_wcme_w2c13_frostflame_shock);`n    RegisterSpellScript(spell_wcme_w2c13_forked_lightning);`n    new wcme_w2c13_unit_hooks();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Fix wave 2, code batch 14 (9 Dec 2026; the code parts data batch 14 left out): sql/enchants/274-wave2-code-14.sql
+# binds the scripts and holds the Engaging Shots rules.
+# - Doomhammer's Fury (36484): Molten Mana (271587) restores mana equal to the percentage of attack power in the first effect
+#   of 417701, as its tooltip says (40 when the server has no 417701).
+# - Engaging Shots (36536): the Mystic Enchant proc rules learn two conditions, target_player (a player or something a player
+#   controls) and target_not_player, so the Disengage cut is 1 sec against monsters (272139) and 0.5 sec against players
+#   (272144).
+# - Deathbringer (36607, Reborn copy 1571534): area and multi-target spells no longer trigger the extra Shadow damage.
+Write-Host "Patch: fix wave 2 code batch 14 (Molten Mana, Engaging Shots player cut, Deathbringer single target)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$procs = 'core/src/server/coa/AscensionMysticEnchantProcs.cpp'
+Edit-Core $procs "        TargetOutOfCombat`n    };`n" "        TargetOutOfCombat,`n        TargetPlayer,`n        TargetNotPlayer`n    };`n" 'the Condition::Kind enum'
+$outOfCombat = @'
+    if (text == "target_out_of_combat")
+    {
+        condition.What = Condition::Kind::TargetOutOfCombat;
+        return condition;
+    }
+'@
+Edit-Core $procs $outOfCombat ($outOfCombat + @'
+    // Wildcard (patch 55): rules that differ against players (Engaging Shots).
+    if (text == "target_player" || text == "target_not_player")
+    {
+        condition.What = text == "target_player" ? Condition::Kind::TargetPlayer : Condition::Kind::TargetNotPlayer;
+        return condition;
+    }
+'@) 'the target_out_of_combat case in ParseCondition'
+$holdsOutOfCombat = "        case Condition::Kind::TargetOutOfCombat:`n            return target && !target->IsInCombat();`n"
+Edit-Core $procs $holdsOutOfCombat ($holdsOutOfCombat + @'
+        case Condition::Kind::TargetPlayer:
+            return target && target->IsControlledByPlayer();
+        case Condition::Kind::TargetNotPlayer:
+            return !target || !target->IsControlledByPlayer();
+'@) 'the TargetOutOfCombat case in Holds'
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 14 (9 Dec 2026). sql/enchants/274-wave2-code-14.sql binds the scripts.
+namespace WcmeW2c14
+{
+static constexpr uint32 MoltenManaSource = 417701;
+static constexpr int32 MoltenManaFallbackPct = 40;
+
+static int32 MoltenManaPct()
+{
+    SpellInfo const* source = sSpellMgr->GetSpellInfo(MoltenManaSource);
+    return source ? source->Effects[EFFECT_0].CalcValue() : MoltenManaFallbackPct;
+}
+
+static bool TargetsOneEnemy(SpellInfo const* spellInfo)
+{
+    if (spellInfo->IsAffectingArea())
+        return false;
+    for (SpellEffectInfo const& effect : spellInfo->Effects)
+        if (effect.IsEffect() && effect.ChainTarget > 1)
+            return false;
+    return true;
+}
+
+static bool HitsOneEnemy(Spell const* spell, Unit const* caster)
+{
+    if (!spell)
+        return true;
+    std::list<TargetInfo> const* targets = spell->GetUniqueTargetInfo();
+    return std::count_if(targets->begin(), targets->end(),
+        [caster](TargetInfo const& target) { return target.targetGUID != caster->GetGUID(); }) <= 1;
+}
+}
+
+// Molten Mana: mana equal to a share of attack power (417701's first effect).
+class spell_wcme_w2c14_molten_mana : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c14_molten_mana);
+
+    void HandleEnergize(SpellEffIndex /*effIndex*/)
+    {
+        if (Unit* caster = GetCaster())
+            SetEffectValue(int32(CalculatePct(caster->GetTotalAttackPowerValue(BASE_ATTACK), WcmeW2c14::MoltenManaPct())));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_w2c14_molten_mana::HandleEnergize, EFFECT_0,
+            SPELL_EFFECT_ENERGIZE);
+    }
+};
+
+// Deathbringer: single-target spells and abilities only.
+class spell_wcme_w2c14_deathbringer : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c14_deathbringer);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* actor = eventInfo.GetActor();
+        return spell && actor && WcmeW2c14::TargetsOneEnemy(spell) &&
+            WcmeW2c14::HitsOneEnemy(eventInfo.GetProcSpell(), actor);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_w2c14_deathbringer::CheckProc);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c14_molten_mana);`n    RegisterSpellScript(spell_wcme_w2c14_deathbringer);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Fix wave 2, code batch 15 (9 Dec 2026; the code parts data batch 15 left out): sql/enchants/277-wave2-code-15.sql
+# binds the Everlasting Fire script and holds its proc row.
+# - Agonizing Coil (37018, talent 277904): Death Coil (warlock family flag 0x80000, every rank of the 6789 chain)
+#   deals 25% more damage to players, on top of the 200% modifier in sql/enchants/276-wave2-data-15-spells.sql.
+#   Death Coil is a health leech, so the caster's heal grows with it, as the tooltip's share of damage dealt says.
+# - Everlasting Fire (37149, 281571): only Crusader Strike, Divine Storm, Exorcism, Hammer of Wrath and the Judgement casts
+#   (stock and CoA) add to Holy Fire, once per Judgement (the cast, not the judgement damage spell it triggers).
+# - Consuming Flames (37235, 282113, and the Mystic Enchant copies 81519 and 1582064): stock Ignite (12654) ignores caster
+#   modifiers, so its damage over time takes the percentage in 282113's third effect (15) where it is cast, once whichever
+#   copies are held; CoA Ignite (1112654) takes file 276's modifiers instead.
+Write-Host "Patch: fix wave 2 code batch 15 (Agonizing Coil against players, Everlasting Fire abilities, Consuming Flames Ignite)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$twinAnchor = "        spellId = sSpellMgr->GetSpellTwinFor(spellId, twin);`n    AuraEffect* aurEff = nullptr;`n"
+Edit-Core 'core/src/server/game/Entities/Unit/Unit.cpp' $twinAnchor ("        spellId = sSpellMgr->GetSpellTwinFor(spellId, twin);`n" + @'
+    // Wildcard (patch 55): Consuming Flames raises stock Ignite, which ignores caster modifiers.
+    if (spellId == 12654 && (caster->HasAura(282113) || caster->HasAura(81519) || caster->HasAura(1582064)))
+        if (SpellInfo const* consumingFlames = sSpellMgr->GetSpellInfo(282113))
+            AddPct(addAmount, consumingFlames->Effects[EFFECT_2].CalcValue());
+    AuraEffect* aurEff = nullptr;
+
+'@) 'the twin choice in CastDelayedSpellWithPeriodicAmount'
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 15 (9 Dec 2026). sql/enchants/277-wave2-code-15.sql binds the Everlasting Fire script.
+// Agonizing Coil: Death Coil deals 25% more damage to players.
+class wcme_w2c15_unit_hooks : public UnitScript
+{
+public:
+    wcme_w2c15_unit_hooks() : UnitScript("wcme_w2c15_unit_hooks", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage <= 0 || !target || !attacker || !spellInfo || !target->IsPlayer() ||
+            spellInfo->SpellFamilyName != SPELLFAMILY_WARLOCK || !(spellInfo->SpellFamilyFlags[0] & 0x80000) ||
+            !attacker->HasAura(277904))
+            return;
+        damage = int32(std::min<int64>(INT32_MAX, int64(damage) * 125 / 100));
+    }
+};
+
+// Everlasting Fire: only the five abilities its tooltip names, and a Judgement once (its cast).
+class spell_wcme_w2c15_everlasting_fire : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c15_everlasting_fire);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell)
+            return false;
+        switch (spell->GetFirstRankSpell()->Id)
+        {
+            case 35395: case 1135395:
+            case 53385: case 54762: case 54763: case 54764: case 54765: case 54766: case 54767: case 1153385:
+            case 879: case 1100879:
+            case 24275: case 1124275:
+            case 20271: case 53408: case 53407: case 1120271: case 1153408: case 1153407:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_w2c15_everlasting_fire::CheckProc);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_w2c15_unit_hooks();`n    RegisterSpellScript(spell_wcme_w2c15_everlasting_fire);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Fix wave 2, code batch 16 (9 Dec 2026; the code parts data batch 16 left out): sql/enchants/280-wave2-code-16.sql
+# binds the scripts and holds Megafrost's coefficient rows.
+# - Blood Rain (37266, debuff 282341): the damage-taken increase counts for the caster's bleeds of every class (any spell
+#   with the bleed mechanic on the spell or an effect), not only Rend, which its warrior class mask named.
+# - Megafrost (37543, 284822-284827): each combo point spent adds 0.0325 of spell power and 0.0195 of attack power to
+#   the damage; file 280's rows switch off the Spell.dbc coefficient.
+# - Temporal Rift (37534, 284758-284767) and Arcane Explosion (Temporal Rift) (982612-982621): rank n explodes with
+#   its own explosion 982623 + n - 1, as each rank's text says, not always the rank 1 explosion.
+# - Screams of the Past (37511, 284547 and 284549-284551): the caster's own Psychic Trauma (284553) neither wears down
+#   nor breaks the fear; other damage still does.
+# - Unstable Evocation (37475, Mystic Enchant 979715): while its holder channels Evocation (12051, CoA 1112051) they
+#   hold 1190061 (immune to silence and interrupts); it goes when the channel ends.
+Write-Host "Patch: fix wave 2 code batch 16 (Blood Rain bleeds, Megafrost combo scaling, Temporal Rift ranks, Screams of the Past fear, Unstable Evocation immunity)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$familyAnchor = "    // Check family name and EffectClassMask`n    if (!spell->IsAffected(m_spellInfo->SpellFamilyName, m_spellInfo->Effects[m_effIndex].SpellClassMask))`n"
+Edit-Core 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' $familyAnchor (@'
+    // Wildcard (patch 55): Blood Rain's debuff raises the caster's bleeds of every class, not only Rend.
+    if (m_spellInfo->Id == 282341 && GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER)
+        return (spell->GetAllEffectsMechanicMask() & (1ULL << MECHANIC_BLEED)) != 0;
+
+'@ + $familyAnchor) 'the family mask test in AuraEffect::IsAffectedOnSpell'
+
+foreach ($rank in 1..9) {
+    foreach ($first in @(284758, 982612)) {
+        $row = "    Ranked($($first + $rank), 840039, Behaviour::Expire, $(956020 + $rank), "
+        Edit-Core 'core/src/server/coa/AscensionSummonedEffects.h' ($row + "982623),`n") ($row + "$(982623 + $rank)),`n") "Temporal Rift rank $($rank + 1) ($($first + $rank)) in the summoned effects table"
+    }
+}
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 16 (9 Dec 2026). sql/enchants/280-wave2-code-16.sql binds these scripts.
+// Megafrost: each combo point spent adds 0.0325 of spell power and 0.0195 of attack power.
+class spell_wcme_w2c16_megafrost : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c16_megafrost);
+
+    void AddComboScaling(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        uint8 const points = caster->GetComboPoints();
+        if (!points)
+            return;
+        float const perPoint = 0.0325f * float(caster->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask())) +
+            0.0195f * caster->GetTotalAttackPowerValue(BASE_ATTACK);
+        if (perPoint > 0.0f)
+            SetEffectValue(GetEffectValue() + int32(perPoint * points));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_w2c16_megafrost::AddComboScaling, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// Screams of the Past: the caster's own Psychic Trauma does not wear down or break the fear.
+class spell_wcme_w2c16_screams_of_the_past : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c16_screams_of_the_past);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* actor = eventInfo.GetActor();
+        return !spell || spell->Id != 284553 || !actor || actor->GetGUID() != GetCasterGUID();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_w2c16_screams_of_the_past::CheckProc);
+    }
+};
+
+// Unstable Evocation (Mystic Enchant 979715): immune to silence and interrupts while channeling Evocation.
+class spell_wcme_w2c16_unstable_evocation : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c16_unstable_evocation);
+
+    void GrantImmunity(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        if (target && target->HasAura(979715))
+            target->CastSpell(target, 1190061, true);
+    }
+
+    void EndImmunity(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Unit* target = GetTarget())
+            target->RemoveAurasDueToSpell(1190061, target->GetGUID());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_w2c16_unstable_evocation::GrantImmunity, EFFECT_0, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_w2c16_unstable_evocation::EndImmunity, EFFECT_0, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c16_megafrost);`n    RegisterSpellScript(spell_wcme_w2c16_screams_of_the_past);`n    RegisterSpellScript(spell_wcme_w2c16_unstable_evocation);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Fix wave 2, code batch 17 (9 Dec 2026; the code parts data batch 17 left out): sql/enchants/283-wave2-code-17.sql
+# binds the scripts and holds Mayhem's coefficient rows.
+# - Mayhem (37563, 285018 and 285020-285024; twin 982941-982946; Reborn 1588745-1588750, all with the same text): each
+#   combo point spent adds 0.1495 of spell power and 0.097175 of attack power; file 283's rows switch off the Spell.dbc
+#   coefficient.
+# - Vampiric Bite (37659, 285759 and 285761-285765; Reborn 1590429-1590433): its periodic damage can critically strike,
+#   as each rank's text says, with no condition.
+# - Tectonic Shockwave (37603, damage spell 285340; twins 983636 and 1589596): each enemy hit grants the caster one stack
+#   of its Tectonic Echo (285344, 983637, 1589597).
+Write-Host "Patch: fix wave 2 code batch 17 (Mayhem combo scaling, Vampiric Bite periodic crit, Tectonic Shockwave echo per enemy hit)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$critAnchor = "            switch (GetSpellInfo()->SpellFamilyName)`n            {`n                // Wildcard (patch 55): Rend can crit"
+Edit-Core 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' $critAnchor ((@'
+            // Wildcard (patch 55): Vampiric Bite's periodic damage can crit (its ranks and the Reborn copies).
+            switch (GetId())
+            {
+                case 285759: case 285761: case 285762: case 285763: case 285764: case 285765:
+                case 1590429: case 1590430: case 1590431: case 1590432: case 1590433:
+                    critChance = modOwner->SpellDoneCritChance(nullptr, GetSpellInfo(), GetSpellInfo()->GetSchoolMask(), BASE_ATTACK, true);
+                    break;
+                default:
+                    break;
+            }
+
+'@) + $critAnchor) 'the family switch (after the Rend case was added) in AuraEffect::CalcPeriodicCritChance'
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 17 (9 Dec 2026). sql/enchants/283-wave2-code-17.sql binds these scripts.
+// Mayhem: each combo point spent adds 0.1495 of spell power and 0.097175 of attack power.
+class spell_wcme_w2c17_mayhem : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c17_mayhem);
+
+    void AddComboScaling(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        uint8 const points = caster->GetComboPoints();
+        if (!points)
+            return;
+        float const perPoint = 0.1495f * float(caster->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask())) +
+            0.097175f * caster->GetTotalAttackPowerValue(BASE_ATTACK);
+        if (perPoint > 0.0f)
+            SetEffectValue(GetEffectValue() + int32(perPoint * points));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_w2c17_mayhem::AddComboScaling, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// Tectonic Shockwave: each enemy hit grants the caster one stack of Tectonic Echo.
+class spell_wcme_w2c17_tectonic_shockwave : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c17_tectonic_shockwave);
+
+    void GrantEcho(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !GetHitUnit())
+            return;
+        uint32 echo = 0;
+        switch (GetSpellInfo()->Id)
+        {
+            case 285340: echo = 285344; break;
+            case 983636: echo = 983637; break;
+            case 1589596: echo = 1589597; break;
+            default: return;
+        }
+        caster->CastSpell(caster, echo, true);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_w2c17_tectonic_shockwave::GrantEcho, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c17_mayhem);`n    RegisterSpellScript(spell_wcme_w2c17_tectonic_shockwave);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Fix wave 2, code batch 22 (10 Dec 2026; the code parts data batch 22 left out): sql/enchants/294-wave2-code-22.sql
+# binds the Ember Touch script.
+# - Rocket Launcher (138310, damage spell 289146) and Snapseed (138333, 289330-289336): the attack power share of their
+#   spell_bonus_data rows (sql/enchants/292-wave2-data-22.sql) reads ranged attack power, as their tooltips say; the core
+#   otherwise reads melee attack power for them.
+# - Ember Touch (138340, 289415-289423): the heal adds half the caster's Spirit, before healing bonuses and crit.
+# - Cold Blood (40421, 14177): its damage helper 530921 (+20%, sql/enchants/293-wave2-data-22-spells.sql) gives 10% against
+#   players, as the tooltip says: a direct hit on a player by a spell in the helper's mask is scaled by 110/120.
+Write-Host "Patch: fix wave 2 code batch 22 (Rocket Launcher and Snapseed ranged attack power, Ember Touch Spirit, Cold Blood against players)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 22 (10 Dec 2026). sql/enchants/294-wave2-code-22.sql binds the Ember Touch script.
+// Rocket Launcher's damage spell and Snapseed's ranks take their attack power share from ranged attack power.
+class wcme_w2c22_spell_data : public GlobalScript
+{
+public:
+    wcme_w2c22_spell_data() : GlobalScript("wcme_w2c22_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == 289146 || (info->Id >= 289330 && info->Id <= 289336))
+            info->UseRangedAttackPowerForDamage = true;
+    }
+};
+
+// Cold Blood: its damage helper 530921 gives 10% (not its 20%) against players.
+class wcme_w2c22_unit_hooks : public UnitScript
+{
+public:
+    wcme_w2c22_unit_hooks() : UnitScript("wcme_w2c22_unit_hooks", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage <= 0 || !target || !attacker || !spellInfo || !target->IsPlayer())
+            return;
+        AuraEffect const* helper = attacker->GetAuraEffect(530921, EFFECT_1);
+        if (!helper || helper->GetAmount() <= 10 || !helper->IsAffectedOnSpell(spellInfo))
+            return;
+        damage = int32(std::min<int64>(INT32_MAX, int64(damage) * 110 / (100 + helper->GetAmount())));
+    }
+};
+
+// Ember Touch: the heal adds half the caster's Spirit.
+class spell_wcme_w2c22_ember_touch : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c22_ember_touch);
+
+    void AddSpirit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        float const spirit = 0.5f * caster->GetStat(STAT_SPIRIT);
+        if (spirit > 0.0f)
+            SetEffectValue(GetEffectValue() + int32(spirit));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_w2c22_ember_touch::AddSpirit, EFFECT_0, SPELL_EFFECT_HEAL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_w2c22_spell_data();`n    new wcme_w2c22_unit_hooks();`n    RegisterSpellScript(spell_wcme_w2c22_ember_touch);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Fix wave 2, code batch 23 (10 Dec 2026; the code parts data batch 23 left out). No SQL file: the Improved Blessing
+# of Might script is already bound (core SQL, -20042) and the other two parts are core edits.
+# - Intensity (40541, 17106-17108): its mana gains (817080, 835358, 835359) give 10/20/30% of base mana, as the text
+#   says, not 10/20/30 mana. CoA's copy (1117106-1117108) gives rage through its own spells and is unchanged.
+# - Divine Fury (40584, 18530, 18531, 18533-18535): the damage taken increase on the caster's Holy Fire (14914,
+#   15261-15267, 25384, 48134, 48135) counts for all the caster's damage of its schools, auto attacks included, not
+#   only priest spells. CoA's Holy Fire copies (1114914 and its ranks) have no such debuff.
+# - Improved Blessing of Might (40641, 20042, 20045): each rank casts the Shared Might helpers its own trigger fields
+#   name (rank 2: 1190073 and 1190074, sql/enchants/296-wave2-data-23-spells.sql), not always rank 1's; a target keeps
+#   only one rank's helper.
+Write-Host "Patch: fix wave 2 code batch 23 (Intensity base mana, Divine Fury for all damage, Improved Blessing of Might rank 2)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$glyph = "        case 68082:                                         // Glyph of Seal of Command`n"
+Edit-Core 'core/src/server/game/Spells/SpellEffects.cpp' $glyph ("        case 817080: case 835358: case 835359:              // Wildcard (patch 55): Intensity`n" + $glyph) 'the base mana percent energize case in Spell::EffectEnergize'
+$powerGate = "SPELLFAMILY_POTION`n            && !m_spellInfo->HasAttribute(SPELL_ATTR7_ONLY_IN_SPELLBOOK_UNTIL_LEARNED))`n"
+Edit-Core 'core/src/server/game/Spells/SpellEffects.cpp' $powerGate ("SPELLFAMILY_POTION`n            && !m_spellInfo->HasAttribute(SPELL_ATTR7_ONLY_IN_SPELLBOOK_UNTIL_LEARNED)`n            && m_spellInfo->Id != 817080 && m_spellInfo->Id != 835358 && m_spellInfo->Id != 835359)`n") 'the power type gate in Spell::EffectEnergize (Intensity gives mana in Bear Form)'
+
+$holyFireIds = @(14914, 15261, 15262, 15263, 15264, 15265, 15266, 15267, 25384, 48134, 48135)
+$holyFireLine1 = ($holyFireIds[0..5] | ForEach-Object { "case $($_):" }) -join ' '
+$holyFireLine2 = ($holyFireIds[6..10] | ForEach-Object { "case $($_):" }) -join ' '
+
+$familyAnchor = "    // Check family name and EffectClassMask`n    if (!spell->IsAffected(m_spellInfo->SpellFamilyName, m_spellInfo->Effects[m_effIndex].SpellClassMask))`n"
+Edit-Core 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' $familyAnchor (@"
+    // Wildcard (patch 55): Holy Fire's debuff (Divine Fury) raises all the caster's damage of its schools.
+    if (GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER)
+        switch (m_spellInfo->Id)
+        {
+            $holyFireLine1
+            $holyFireLine2
+                return true;
+            default:
+                break;
+        }
+
+"@ + $familyAnchor) 'the family mask test in AuraEffect::IsAffectedOnSpell'
+
+$unit = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$melee = "            return WildcardIsStampedeMark(aurEff) && WildcardStampedeMarkCounts(aurEff, attacker) &&`n                (aurEff->GetMiscValue() & damageSchoolMask);`n"
+Edit-Core $unit $melee (@"
+            if (!(aurEff->GetMiscValue() & damageSchoolMask))
+                return false;
+            if (WildcardIsStampedeMark(aurEff))
+                return WildcardStampedeMarkCounts(aurEff, attacker);
+            // Wildcard (patch 55): Holy Fire's debuff (Divine Fury) counts for the caster's auto attacks too.
+            switch (aurEff->GetId())
+            {
+                $holyFireLine1
+                $holyFireLine2
+                    return attacker && attacker->GetGUID() == aurEff->GetCasterGUID();
+                default:
+                    return false;
+            }
+
+"@) 'the auto attack damage-from-caster check (patch 28) in Unit::MeleeDamageBonusTaken'
+
+$paladin = 'core/src/server/coa/AscensionHeroPaladin.cpp'
+$handlers = @'
+    void HandleAlly(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* paladin = GetTarget();
+        Unit* ally = eventInfo.GetProcTarget();
+        if (Unit* previous = ObjectAccessor::GetUnit(*paladin, _ally))
+            if (previous != ally)
+                previous->RemoveAurasDueToSpell(SharedMightAlly, paladin->GetGUID());
+        _ally = ally->GetGUID();
+        paladin->CastSpell(ally, SharedMightAlly, true, nullptr, aurEff);
+    }
+
+    void HandleSelf(AuraEffect const* aurEff, ProcEventInfo&)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(GetTarget(), SharedMightSelf, true, nullptr, aurEff);
+    }
+
+'@
+Edit-Core $paladin $handlers @'
+    // Wildcard (patch 55): each rank casts the helper its own trigger field names (rank 2: 1190073 ally,
+    // 1190074 self); a target keeps only one rank's helper.
+    static constexpr uint32 SharedMightAllyRankTwo = 1190073;
+    static constexpr uint32 SharedMightSelfRankTwo = 1190074;
+
+    void GiveSharedMight(Unit* target, AuraEffect const* aurEff, uint32 rankOne, uint32 rankTwo)
+    {
+        Unit* paladin = GetTarget();
+        uint32 shared = aurEff->GetSpellInfo()->Effects[aurEff->GetEffIndex()].TriggerSpell;
+        if (!shared)
+            shared = rankOne;
+        for (uint32 spell : { rankOne, rankTwo })
+            if (spell != shared)
+                target->RemoveAurasDueToSpell(spell, paladin->GetGUID());
+        paladin->CastSpell(target, shared, true, nullptr, aurEff);
+    }
+
+    void HandleAlly(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* paladin = GetTarget();
+        Unit* ally = eventInfo.GetProcTarget();
+        if (Unit* previous = ObjectAccessor::GetUnit(*paladin, _ally))
+            if (previous != ally)
+            {
+                previous->RemoveAurasDueToSpell(SharedMightAlly, paladin->GetGUID());
+                previous->RemoveAurasDueToSpell(SharedMightAllyRankTwo, paladin->GetGUID());
+            }
+        _ally = ally->GetGUID();
+        GiveSharedMight(ally, aurEff, SharedMightAlly, SharedMightAllyRankTwo);
+    }
+
+    void HandleSelf(AuraEffect const* aurEff, ProcEventInfo&)
+    {
+        PreventDefaultAction();
+        GiveSharedMight(GetTarget(), aurEff, SharedMightSelf, SharedMightSelfRankTwo);
+    }
+
+'@ 'the Shared Might handlers in aura_hero_paladin_improved_blessing_of_might'
+}
+
+# ---- Fix wave 2, code batch 24 (10 Dec 2026; the code part data batch 24 left out): sql/enchants/299-wave2-code-24.sql
+# binds the script.
+# - Shadow Embrace (40793, talent ranks 32385, 32387, 32392-32394): each tick of Drain Life (689 and its ranks to 47857;
+#   CoA copy 1100689 and its ranks) and Drain Soul (1120 and its ranks to 47855; CoA copy 1101120 and its ranks) applies
+#   the caster's rank debuff (32386, 32388-32391; stacks to 3 from its own row), as the tooltip says. The debuff lands at
+#   the start of the tick, so that tick already counts it. CoA's Shadow Embrace (1132385 and its ranks) names only
+#   Shadow Bolt and Haunt and is not covered.
+Write-Host "Patch: fix wave 2 code batch 24 (Shadow Embrace from Drain Life and Drain Soul ticks)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 24 (10 Dec 2026). sql/enchants/299-wave2-code-24.sql binds it to Drain Life and
+// Drain Soul (stock and CoA chains). Each tick applies the caster's Shadow Embrace rank debuff to the target.
+class spell_wcme_w2c24_shadow_embrace_drain : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c24_shadow_embrace_drain);
+
+    void ApplyShadowEmbrace(AuraEffect const* /*aurEff*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (!caster || !target || !target->IsAlive() || target->IsImmunedToDamage(caster, GetSpellInfo()))
+            return;
+        static constexpr std::array<std::pair<uint32, uint32>, 5> ranks = { {
+            { 32394, 32391 }, { 32393, 32390 }, { 32392, 32389 }, { 32387, 32388 }, { 32385, 32386 } } };
+        for (auto const& [talent, debuff] : ranks)
+            if (AuraEffect const* rank = caster->GetAuraEffect(talent, EFFECT_0))
+            {
+                caster->CastSpell(target, debuff, true, nullptr, rank);
+                return;
+            }
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_w2c24_shadow_embrace_drain::ApplyShadowEmbrace, EFFECT_ALL,
+            SPELL_AURA_ANY);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c24_shadow_embrace_drain);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Fix wave 2, code batch 26 (10 Dec 2026; the code parts data batch 26 left out): sql/enchants/305-wave2-code-26.sql
+# binds the scripts and makes the creatures 43283 and 280522 (with the summoned effects script) and 280165.
+# - Bear Attack (37122; talent 281383, enchants 81126 and 1579836): the three bears of each summon (281384, 81127,
+#   1579837; creature 43283, a Brown Bear copy) fight the caster's target, and their melee damage follows the caster's
+#   level like the core's other level-damage summons.
+# - Gravebound Champion (138230, 280520): the champion (creature 280522, a copy of the Necromancer's 500482) is summoned
+#   as a guardian of the caster's level and holds 280521, which sends half the damage its owner takes to it.
+# - Sun Gate (137869, 280155): leaves the Sun Cleric's gate (creature 50331) and blinks the caster forward, removing
+#   roots; allies use the gate as they do the Sun Cleric's (802161).
+# - Harvesting Grounds (138229, 280695): an enemy leaving the ground is jumped back to its centre, as the Reaper's copy
+#   (705413) does; the summon of the creature 280696, which never existed, is skipped.
+# - Falcon's Call (137870, 280160) needs no code: its falcon per enemy works once file 305 makes creature 280165.
+Write-Host "Patch: fix wave 2 code batch 26 (Bear Attack bears, Gravebound Champion, Sun Gate, Harvesting Grounds pull-back)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$fungarian = "    Timed(1580417, 43286, Behaviour::Attack, 0, 0, 1580397),`n"
+Edit-Core 'core/src/server/coa/AscensionSummonedEffects.h' $fungarian ($fungarian + @'
+    Timed(281384, 43283, Behaviour::Attack, 0, 0), // Wildcard: patch 55, Bear Attack
+    Timed(81127, 43283, Behaviour::Attack, 0, 0), // Wildcard: patch 55, Bear Attack
+    Timed(1579837, 43283, Behaviour::Attack, 0, 0), // Wildcard: patch 55, Bear Attack
+    Timed(280520, 280522, Behaviour::Attack, 0, 0, 280521), // Wildcard: patch 55, Gravebound Champion
+
+'@) 'the Fungarian row (1580417, 43286) in the summoned effects table'
+
+$levelDamage = "constexpr std::array<uint32, 3> AscensionLevelDamageSummons = {`n"
+Edit-Core 'core/src/server/game/Entities/Pet/AscensionLevelDamageSummons.h' $levelDamage (@'
+constexpr std::array<uint32, 5> AscensionLevelDamageSummons = {
+    43283, // Wildcard (patch 55): Bear Attack's bears
+    280522, // Wildcard (patch 55): Gravebound Champion
+
+'@) 'the level-damage summon list'
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: fix wave 2, code batch 26 (10 Dec 2026). sql/enchants/305-wave2-code-26.sql binds these scripts.
+#include "AscensionSunCleric.h"
+#include "DBCStores.h"
+#include "DynamicObject.h"
+#include "Map.h"
+#include "MotionMaster.h"
+
+class spell_wcme_w2c26_sun_gate : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c26_sun_gate);
+
+    void OpenGate(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        if (Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr)
+            AscensionSunCleric::SunGate(player);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_wcme_w2c26_sun_gate::OpenGate, EFFECT_0, SPELL_EFFECT_SUMMON);
+    }
+};
+
+// The champion is summoned with the ally guardian properties (61), so it takes its owner's level and stats.
+class spell_wcme_w2c26_gravebound_champion : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c26_gravebound_champion);
+
+    void SummonChampion(SpellEffIndex effIndex)
+    {
+        Unit* caster = GetCaster();
+        WorldLocation const* destination = GetHitDest();
+        SummonPropertiesEntry const* guardian = sSummonPropertiesStore.LookupEntry(61);
+        if (!caster || !destination || !guardian)
+            return;
+        PreventHitDefaultEffect(effIndex);
+        int32 duration = GetSpellInfo()->GetDuration();
+        if (Player* modOwner = caster->GetSpellModOwner())
+            modOwner->ApplySpellMod(GetSpellInfo()->Id, SPELLMOD_DURATION, duration);
+        caster->GetMap()->SummonCreature(uint32(GetSpellInfo()->Effects[effIndex].MiscValue), *destination, guardian,
+            uint32(std::max<int32>(duration, 0)), caster, GetSpellInfo()->Id);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_wcme_w2c26_gravebound_champion::SummonChampion, EFFECT_0,
+            SPELL_EFFECT_SUMMON);
+    }
+};
+
+class spell_wcme_w2c26_harvesting_grounds : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_w2c26_harvesting_grounds);
+
+    void SkipMissingCreature(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_wcme_w2c26_harvesting_grounds::SkipMissingCreature, EFFECT_1,
+            SPELL_EFFECT_SUMMON);
+    }
+};
+
+// The pull-back of the Reaper's Harvesting Grounds (aura_ascension_reaper_harvesting_grounds), for the general copy.
+class spell_wcme_w2c26_harvesting_grounds_aura : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_w2c26_harvesting_grounds_aura);
+
+    void PullBack(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Aura* aura = GetAura();
+        Unit* target = GetTarget();
+        Unit* caster = GetCaster();
+        if (aura->GetType() != DYNOBJ_AURA_TYPE || aura->IsRemoved() || aura->GetDuration() <= 0 || !target ||
+            !target->IsAlive() || !caster || caster->IsFriendlyTo(target) || target->IsImmuneToForcedMovement())
+            return;
+        DynamicObject* ground = aura->GetDynobjOwner();
+        if (!ground || !ground->IsInWorld() || !ground->IsInMap(target) || !ground->InSamePhase(target) ||
+            ground->IsWithinDistInMap(target, ground->GetRadius()))
+            return;
+        target->GetMotionMaster()->MoveJump(ground->GetPositionX(), ground->GetPositionY(), ground->GetPositionZ(),
+            20.0f, 5.0f);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_w2c26_harvesting_grounds_aura::PullBack, EFFECT_0,
+            SPELL_AURA_MOD_MELEE_RANGED_HASTE, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_w2c26_sun_gate);`n" +
+    "    RegisterSpellScript(spell_wcme_w2c26_gravebound_champion);`n" +
+    "    RegisterSpellAndAuraScriptPair(spell_wcme_w2c26_harvesting_grounds, spell_wcme_w2c26_harvesting_grounds_aura);`n")
+Set-Content $file $text -NoNewline
+}

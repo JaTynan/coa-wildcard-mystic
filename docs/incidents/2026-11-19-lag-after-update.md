@@ -196,9 +196,26 @@ with a player on and bots awake, the first 30 minutes after the first player cou
 **Next:** the monitor day (#437). Its table times every slow bot action, not only rebuilds, so it also covers the
 large ticks above.
 
-**Monitor day (9 Dec, #437): table cut off.** Patch night kept `perf\bot-performance-2026-12-10_0400.log`, but the
-copy stops partway through the bot-engine section and holds no `PlayerbotFactory_*` row: it was taken 5 s after the
-request, while the world was still writing, and Playerbots.log was emptied at the restart. What did survive: no bot
-action averages over 0.5 ms; the slowest single runs were `coa attack` 47 ms, `use trinket` 62 ms and one unnamed
-row cut at 2,556 ms. Patch night now waits for the table's last row, 2 minutes at most (#487). The rebuild
-timing comes either from per-step log lines in the build-pool patch or from a second monitor day (James to choose).
+## 10 Dec: what the monitor day showed (#437, 9 Dec; table in `Logs\perf\bot-performance-2026-12-10_0400.log`)
+
+Bad news first: the monitor day was the laggiest day since the brackets change, and its table did not time the
+rebuild steps it was meant to time.
+
+| Period | Steady minutes | 1 s+ | 2 s+ | Average tick |
+|---|---|---|---|---|
+| 8 Dec, no change | ~460 | 3.1% | 0.7% | 43 ms |
+| 9 Dec, monitor on, build 93 | 110 | 17.3% (19) | 2.7% (3) | 173 ms |
+
+- **The average tick quadrupled.** Each Timing.log record now covers more than 60 s (500 ticks at 173 ms), so records
+  repeat. Two things arrived the same night: the monitor (`PerfMonEnabled = 1`) and build 93. 10 Dec runs with the
+  monitor off and build 93 kept, which separates them.
+- **No rebuild rows.** The copy was cut off mid bot-engine section (5 s after `playerbots pmon`, while the world was
+  still writing), so no `PlayerbotFactory_*` row reached the file. #487 fixes the copy. The ready-made build pool (#490)
+  writes its own step times to `Rebuilds.log` instead.
+- **Slow bot actions it did catch** (maximum of one call): `coa buff` 2,556 ms (once in 59,555 calls; the average is
+  small), `invite guild` 675 ms, `random bot update` 556 ms (average 157 ms over 47 calls). `coa buff` at 2.6 s is
+  the size of the unexplained 2 to 4.6 s ticks of 7 Dec and is the next lead: it walks every known buff and stance
+  against every nearby group member.
+
+**Next:** read 10 Dec (monitor off). If the average is back near 43 ms, the monitor caused it and build 93 is clear;
+if not, build 93 is the suspect. Then find what made one `coa buff` call take 2.6 s.
