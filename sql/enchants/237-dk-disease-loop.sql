@@ -1,9 +1,7 @@
 -- Death knight disease loop (James, 4 Dec 2026): five links of the Grave Coil / Unholy Blight / Pestilence loop that did
 -- not do what their tooltips say. Data only; every table here is read at server start (no build). Sources: each
 -- spell's tooltip and data in our client spell data (Spell.dbc), the core's stock DK scripts and the audit ledger.
--- 1. Sudden Doom (-49018, every rank): procced only from Blood Strike and Heart Strike (the stock row's family mask).
---    Its tooltip says any direct damage ability or spell, so the family filter is gone: melee, ranged and spell damage
---    from abilities, on a hit. The free Grave Coil is a triggered cast, so it cannot proc Sudden Doom again.
+-- 1. Sudden Doom: its proc rows moved to file 310 (11 Dec 2026), which keeps this file's any-ability trigger.
 -- 2. Rimebound Shadow's buff (288833): nothing used it, so Grave Coil never set off the burst. Now the next Grave Coil
 --    (DK family flag 0x2000, every stock and hero rank) uses its one charge and fires the burst (288834), which gets
 --    the 36% spell power and 36% attack power its tooltip formula names.
@@ -18,12 +16,11 @@
 -- Safe to run again: 000-reset removes owned spell_proc and spell_bonus_data rows, WCME: links and WCME: bonus rules.
 -- Not tested in game: unverified.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
-('spell_proc', -49018), ('spell_proc', 288833), ('spell_bonus_data', 288834);
-DELETE FROM `spell_proc` WHERE `SpellId` IN (-49018, 288833);
+('spell_proc', 288833), ('spell_bonus_data', 288834);
+DELETE FROM `spell_proc` WHERE `SpellId` = 288833;
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`,
     `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`,
     `Cooldown`, `Charges`) VALUES
-(-49018, 0, 0, 0, 0, 0, 0x11110, 0x1, 0x2, 0x0, 0x0, 0x0, 0, 0, 0, 0),
 (288833, 0, 15, 0x2000, 0, 0, 0x11000, 0x7, 0x2, 0x0, 0x0, 0x0, 0, 100, 0, 1);
 DELETE FROM `spell_bonus_data` WHERE `entry` = 288834;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
