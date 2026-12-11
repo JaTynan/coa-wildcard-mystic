@@ -598,6 +598,16 @@ worldserver.conf | Logger.playerbots.rebuild=4,Rebuilds
 # it sends the lines to Playerbots.log).
 worldserver.conf | Appender.BotTiming=2,4,1,BotTiming.log,a
 worldserver.conf | Logger.playerbots.timing=4,BotTiming
+# Bots buff the real players they pass (11 Dec, James: "like a digital high five"; patch A6, needs the build with it):
+# a free random bot on foot that passes a real player of its faction rolls once per player whether to cast one long
+# buff it knows that the player lacks. Out in the world it almost always does (WorldChancePct), in a city, town, inn or
+# sanctuary now and then (TownChancePct). After a buff, no bot buffs that player again for WorldCooldownMinutes (out
+# in the world) or TownCooldownMinutes (in a settlement). 0 = off. Read at server start and on .reload config.
+modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers = 1
+modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.WorldChancePct = 90
+modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.TownChancePct = 15
+modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.WorldCooldownMinutes = 3
+modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.TownCooldownMinutes = 15
 # Lag baseline night (30 Nov, James: "turn off lots of features and slowly bring them back online until we find
 # the issue"). The 19 Nov update (SQUID 2.9.4 to 3.0, with CoA's living world, economy, souls and chat) is when the
 # lag began; the bot-activity settings are the same as when 1,250 bots and 4 players ran well. So for ONE evening
@@ -768,6 +778,9 @@ modules\playerbots.conf | AiPlayerbot.WildcardGroupFivePct = 5
 # Bots online cost the tick; awake share barely does. SmartScale stays on: past 50 ms ticks it puts far bots back to
 # sleep, all of them past 200 ms. Was 50 (#519), 5 before; undo: 50.
 modules\playerbots.conf | AiPlayerbot.BotActiveAlone = 70
+# SmartScale named here (11 Dec): without a line, a local edit to 0 (10-11 Dec night test) survived patch night.
+# On: past 50 ms ticks it puts far bots back to sleep. Undo: remove these lines.
+modules\playerbots.conf | AiPlayerbot.botActiveAloneSmartScale = 1
 # Wake bots near players, not whole zones (8 Nov): with two players questing in different zones, each zone woke all its
 # bots and the world update slowed (95% under 62-72 ms, spikes to 485). Only bots within 300 yards of a real player
 # (view distance is 100) stay fully awake; the far side of a zone sleeps until someone gets close, so each extra
