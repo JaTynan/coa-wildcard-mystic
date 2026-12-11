@@ -590,9 +590,10 @@ modules\playerbots.conf | AiPlayerbot.WildcardBuildPool = 8
 modules\playerbots.conf | AiPlayerbot.WildcardGearPool = 8
 # Rebuild experiments (11 Dec, James: queue them, test one at a time after patch 21's step timing is read; patch B3,
 # needs the build with it). Both off. AiPlayerbot.WildcardRebuildSkipSteps (not set = off) takes a comma list of
-# rebuild steps an existing random Wildcard bot's rebuild leaves out, e.g. Reputation,Guilds,Arenas (see the patch for
+# steps a bracket rebuild of an existing random Wildcard bot leaves out, e.g. Reputation,Arenas (exact names; see the patch for
 # the names and what each leaves missing). AiPlayerbot.WildcardRebuildMaxTickMs: the bracket check rebuilds only while
-# the last and average world tick are at or under this many ms. 0 = off. Rebuilds.log says why each bot was rebuilt
+# the last and average world tick are at or under this many ms; set it above the normal average or moves stop (the log
+# notes each wait). 0 = off. Rebuilds.log says why each bot was rebuilt
 # and what it skipped.
 modules\playerbots.conf | AiPlayerbot.WildcardRebuildMaxTickMs = 0
 # Each full rebuild logs its build, gear and total time (patch 21) to Core\Logs\Rebuilds.log, timestamped, kept

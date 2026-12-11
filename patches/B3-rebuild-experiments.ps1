@@ -3,17 +3,21 @@
 # it. James chose to queue experiments, each behind its own switch, to be tried one at a time once patch 21's step
 # timing (Rebuilds.log "steps ms") shows where the time goes. Both are off by default; with both off nothing changes
 # except the log line.
-#   AiPlayerbot.WildcardRebuildSkipSteps: a comma list of rebuild steps a full rebuild of an existing random Wildcard
-#   bot (not a new one: its old level above 1) leaves out. Names: Quests, Reputation, Spells3, Mounts, Bags, Ammo, Food,
-#   Potions, Reagents, Keys, Enchants, Consumable, Glyphs, Guilds, Arenas. Empty = off. Read at each rebuild. Careful:
+#   AiPlayerbot.WildcardRebuildSkipSteps: a comma list of rebuild steps a bracket-check rebuild of an existing random
+#   Wildcard bot (not a new one: its old level above 1) leaves out; logins, commands and recruits rebuild in full. Names: Quests, Reputation, Spells3, Mounts, Bags, Ammo, Food,
+#   Potions, Reagents, Keys, Enchants, Consumable, Glyphs, Guilds, Arenas (exact case; a wrong name skips nothing and
+#   the log says "skipped: none"). Empty = off. Read at each rebuild. Careful:
 #   the rebuild's reset empties the bags (ClearInventory) and gives new gear, so skipping Bags, Ammo, Food, Potions,
-#   Reagents, Keys or Consumable leaves the bot without them, and skipping Enchants leaves its new gear bare.
-#   Reputation, Guilds and Arenas keep what the bot had; Quests, Spells3, Mounts and Glyphs were not checked.
+#   Reagents, Keys or Consumable leaves the bot without them, skipping Enchants leaves its new gear bare, and skipping
+#   Quests leaves a 60+ bot without attunements (the reset wipes quest status). Reputation, Arenas, Spells3 and Glyphs
+#   keep what the bot had (a first move to 70+ misses the heroic-key standings; a guilded bot skipping Guilds loses
+#   its tabard); Mounts keeps the mount spells (riding skill not checked).
 #   AiPlayerbot.WildcardRebuildMaxTickMs: the bracket check's queue (RandomBotLevelMgr, every
 #   LevelBrackets.CheckFlaggedFrequency seconds) rebuilds only when the last world tick and the average of the last
-#   500 were both at or under this many ms; otherwise the queued bots wait for the next try. 0 = off.
-# The Rebuilds.log line also says why a bot was rebuilt ("bracket" for the bracket check, "other" for a login,
-# command or recruit) and which steps it skipped, so each switch's effect can be read from the log alone.
+#   500 were both at or under this many ms; otherwise the queued bots wait for the next try and Rebuilds.log notes
+#   the wait (at most once a minute). Set it above the server's normal average tick, or bracket moves stop. 0 = off.
+# The Rebuilds.log line also says why a bot was rebuilt ("bracket" for the bracket check, "level reset" for
+# ResetBotLevel, "other" for a login, command or recruit) and which steps it skipped, so each switch's effect can be read from the log alone.
 # Needs patch 21 (anchors on its step timing in PlayerbotFactory::Randomize). Run by the build from the workspace
 # root. Throws if an anchor is gone. Listed in CHANGES.md; settings documented in server-settings.txt (both off).
 $ErrorActionPreference = 'Stop'
@@ -42,6 +46,18 @@ class PlayerbotFactory
 {
 '@ 'the PlayerbotFactory class in PlayerbotFactory.h'
 
+foreach ($reset in @('levelToResetTo', 'levelToSkipTo')) {
+    Edit-Squid $levelMgr @"
+    PlayerbotFactory newFactory(player, $reset);
+    newFactory.Randomize(false);
+"@ @"
+    PlayerbotFactory newFactory(player, $reset);
+    WildcardRebuildReason = "level reset";
+    newFactory.Randomize(false);
+    WildcardRebuildReason = nullptr;
+"@ "the level reset rebuild to $reset in RandomBotLevelMgr.cpp"
+}
+
 Edit-Squid $levelMgr @'
     PlayerbotFactory newFactory(bot, newLevel);
     newFactory.Randomize(false);
@@ -59,7 +75,8 @@ Edit-Squid $factory @'
 '@ @'
     uint32 oldLevel = bot->GetLevel();
     std::string rebuildSkipList;
-    if (!incremental && oldLevel > 1 && IsWildcardHeroBot(bot) && sRandomPlayerbotMgr.IsRandomBot(bot))
+    if (!incremental && oldLevel > 1 && WildcardRebuildReason && std::string(WildcardRebuildReason) == "bracket" &&
+        IsWildcardHeroBot(bot) && sRandomPlayerbotMgr.IsRandomBot(bot))
     {
         std::string const skipSetting =
             sConfigMgr->GetOption<std::string>("AiPlayerbot.WildcardRebuildSkipSteps", "", false);
@@ -149,5 +166,16 @@ void RandomBotLevelMgr::ProcessPendingLevelResets()
     uint32 const rebuildMaxTickMs = sConfigMgr->GetOption<uint32>("AiPlayerbot.WildcardRebuildMaxTickMs", 0, false);
     if (rebuildMaxTickMs && (sWorldUpdateTime.GetLastUpdateTime() > rebuildMaxTickMs ||
                              sWorldUpdateTime.GetAverageUpdateTime() > rebuildMaxTickMs))
+    {
+        static uint32 lastWaitNote = 0;
+        uint32 const now = getMSTime();
+        if (!lastWaitNote || getMSTimeDiff(lastWaitNote, now) >= MINUTE * IN_MILLISECONDS)
+        {
+            lastWaitNote = now;
+            LOG_INFO("playerbots.rebuild", "Bracket rebuilds wait: {} queued, last tick {} ms, average {} ms, limit {} ms",
+                     _pendingLevelResets.size(), sWorldUpdateTime.GetLastUpdateTime(),
+                     sWorldUpdateTime.GetAverageUpdateTime(), rebuildMaxTickMs);
+        }
         return;
+    }
 '@ 'the start of RandomBotLevelMgr::ProcessPendingLevelResets'
