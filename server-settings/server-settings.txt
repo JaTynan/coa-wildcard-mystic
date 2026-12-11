@@ -634,8 +634,25 @@ modules\playerbots.conf | AiPlayerbot.CoaEconomy.RpgSell.Enable = 0
 modules\playerbots.conf | AiPlayerbot.CoaEconomy.Artisans.Enable = 0
 modules\playerbots.conf | AiPlayerbot.CoaEconomy.CraftOrders.Enable = 0
 modules\playerbots.conf | AiPlayerbot.CoaEconomy.Market.Enable = 0
-# Bot personalities (was 1).
-modules\playerbots.conf | AiPlayerbot.CoaSoul.Enable = 0
+# Bot personalities (was 1; off since the 30 Nov lag baseline night, never shown to cause lag). Back on 11 Dec
+# (James: "Souls on"): each random bot has a soul (lazy, quester, wanderer, trader or PvP) that tilts how often it
+# picks the city, resting, wandering, flights and outdoor PvP. Costs a lookup when a bot picks an activity, about every
+# 20 minutes per bot, and writes new souls in the background (at most 500 a minute). With AiPlayerbot.WildcardGoals on,
+# the goals below take over the tilt and the soul shows the main goal's archetype. To turn off, 0.
+modules\playerbots.conf | AiPlayerbot.CoaSoul.Enable = 1
+# Bot goals (11 Dec, James: "Bots should have personalities like players"; shares approved the same day; patches/
+# A8-bot-goals.ps1, needs the build with it): every random bot gets a main goal and a second goal, fixed from its
+# character id. Shares of the main goal, in this order: leveller, social and city life, lore quester, battleground
+# regular, player hunter, crafter and trader. The main goal tilts how often the bot picks each activity, the second
+# goal by half. Player hunters (main goal) are always High Risk from level 15, so they wear PvP gear all the time, and
+# play one of HunterBuilds when their archetype has one (Fable's picks, 11 Dec). With BotGamesForRegulars = 1, games of
+# bots only take bots with a battleground goal or a hunter main goal; a queue a real player waits in takes any bot.
+# Crafter bots visit trainers, vendors and the auction house but craft nothing while the bot economy is off.
+# 0 = off (SQUID's souls alone). Read at server start and on .reload config.
+modules\playerbots.conf | AiPlayerbot.WildcardGoals = 1
+modules\playerbots.conf | AiPlayerbot.WildcardGoals.Shares = "30,20,15,15,10,10"
+modules\playerbots.conf | AiPlayerbot.WildcardGoals.HunterBuilds = "Dragon Warrior,Master of Shadows,Hoplite,Dark Ranger,Paratrooper,Cryomancer,Stormcaller,Vampire Lord"
+modules\playerbots.conf | AiPlayerbot.WildcardGoals.BotGamesForRegulars = 1
 # Bot rebuilds and refreshes capped at one per world tick (29 Nov, James: "Include it in the next testing, I can't
 # afford to wait two weeks"; was 0, no cap). SQUID 3.0's own note: each costs about 70 ms on the world thread, and
 # several in one tick took a tick past 500 ms; 1 is the author's suggested value. All bots log in together when the
@@ -757,10 +774,13 @@ worldserver.conf | HonorPointsAfterDuel = 10
 # Risk characters on sight (PvE characters are never attacked, as on Ascension) and fight flagged bots of the other
 # faction, so contested levelling zones (Hillsbrad: Tarren Mill and Southshore) see regular skirmishes.
 modules\playerbots.conf | AiPlayerbot.CoaRulesetForBots = 1
-modules\playerbots.conf | AiPlayerbot.CoaRulesetHighRiskPct = 35
+# 11 Dec (patch A8; was 35 and 65): player hunters are always High Risk, on top of this share. 28 and 72 keep the realm
+# near 35% High Risk and 65% War Mode (28% of the bots, plus the hunters among the other 72%), with no PvE bots. Until
+# the build with A8 is installed, the split is 28/72.
+modules\playerbots.conf | AiPlayerbot.CoaRulesetHighRiskPct = 28
 # Every bot flagged (13 Nov): 35% High Risk, 65% War Mode, no PvE bots (High Risk bots under level 15 stay PvE until
 # 15, as the core requires). Players choose whether to fight by their own ruleset: PvE characters are never attacked.
-modules\playerbots.conf | AiPlayerbot.CoaRulesetWarModePct = 65
+modules\playerbots.conf | AiPlayerbot.CoaRulesetWarModePct = 72
 # Bots in an outdoor PvP zone spend more time at its capture points (default 10).
 modules\playerbots.conf | AiPlayerbot.RpgStatusProbWeight.OutdoorPvp = 30
 # Party bots react faster (11 Dec, James: bots in his party felt slow to follow and act; patches/A4-party-bots-react-
