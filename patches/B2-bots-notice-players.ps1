@@ -5,17 +5,19 @@
 # Two switches, each on its own:
 #   AiPlayerbot.WildcardGoodSamaritan: a free random bot on foot passing a real player of its faction (30 yd, not in a
 #   dungeon, battleground or arena) resurrects them when they lie dead and have not released, and helps when they are
-#   losing a fight (under half health, or under 80% with two or more enemies on them): a heal under 60% health, else it attacks their
-#   enemy if it is no more than 5 levels below them. Out in the wild (never a city, town, inn or sanctuary), a bot on
+#   losing a fight (under half health, or under 80% with two or more enemies on them): a heal under 60% health, else
+#   it attacks their enemy if it is no more than 5 levels below them. Out in the wild (never a city, town, inn or sanctuary), a bot on
 #   its own may ask a lone player within 3 levels to group (.InviteChancePct, once per bot and player every 10 minutes;
 #   at most one ask per player every .InviteCooldownMinutes from all bots). When the player accepts, the bot follows
 #   them and hands them the lead. While on, CoA Live's own raise, help and invite stand aside (its buff already does,
 #   for patch A6).
 #   AiPlayerbot.WildcardEmoteBack: bots answer a real player's emote with a gesture of their own (SQUID's answer table,
 #   without its canned lines; never another bot's emote, so no chain). An emote aimed at the bot is left to AI chat
-#   when OllamaChat.Enable and OllamaChat.EnableEmoteReactions are on, as that answers those itself. A bot passing within 10 yd of a real player of its faction may wave, nod, bow, salute or
-#   say hello at them (.WaveChancePct, once per bot and player every 10 minutes; at most one gesture per player a
-#   minute from all bots).
+#   when OllamaChat.Enable and OllamaChat.EnableEmoteReactions are on, as that answers those itself. At most 2 bots
+#   answer one player's emotes in 10 s, so a /wave in a crowded city gets a couple of answers, not dozens. A bot
+#   passing within 10 yd of a real player of its faction may wave, nod, bow, salute or say hello at them while one of
+#   them is moving (.WaveChancePct, once per bot and player every 10 minutes; at most
+#   one gesture per player a minute from all bots, every 5 minutes in a city, town, inn or sanctuary).
 # Needs patch A6 (it builds on A6's pass and anchors on A6's lines). Only bots in a zone with a real player look, about
 # every 5 s each, as for A6. Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -66,18 +68,62 @@ Edit-Core $file $anchor (@'
 
 $file = "$src/Ai/Base/Actions/EmoteAction.cpp"
 $anchor = "#include `"Playerbots.h`"`n"
-Edit-Core $file $anchor ($anchor + "#include `"Config.h`"`n") 'the includes of EmoteAction.cpp'
+Edit-Core $file $anchor ($anchor + "#include `"Config.h`"`n#include `"GameTime.h`"`n#include <mutex>`n#include <unordered_map>`n") 'the includes of EmoteAction.cpp'
+
+$anchor = "bool EmoteAction::Execute(Event event)`n{`n"
+Edit-Core $file $anchor (@'
+namespace
+{
+bool WildcardEmoteBackOnly() { return sPlayerbotAIConfig.wildcardEmoteBack && !sPlayerbotAIConfig.randomBotEmote; }
+
+bool AiChatAnswersAimedEmotes()
+{
+    return sConfigMgr->GetOption<bool>("OllamaChat.Enable", false, false) &&
+           sConfigMgr->GetOption<bool>("OllamaChat.EnableEmoteReactions", true, false);
+}
+
+bool WildcardEmoteAnswerAllowed(Player* source)
+{
+    constexpr uint32 AnswersPerWindow = 2;
+    constexpr uint64 WindowMs = 10 * IN_MILLISECONDS;
+    if (!source || !WildcardEmoteBackOnly())
+        return true;
+    static std::mutex answersLock;
+    static std::unordered_map<uint64, std::pair<uint64, uint32>> answers;  // player -> window start ms, answers
+    uint64 const nowMs = uint64(GameTime::GetGameTimeMS().count());
+    std::lock_guard<std::mutex> guard(answersLock);
+    if (answers.size() > 5000)
+        answers.clear();
+    auto& [windowStart, count] = answers[source->GetGUID().GetCounter()];
+    if (nowMs - windowStart >= WindowMs)
+    {
+        windowStart = nowMs;
+        count = 0;
+    }
+    if (count >= AnswersPerWindow)
+        return false;
+    ++count;
+    return true;
+}
+}  // namespace
+
+'@ + $anchor) 'the start of EmoteAction::Execute'
 
 $anchor = "        if (pSource && (pSource->GetGUID() != bot->GetGUID()) &&`n            ((urand(0, 1) && bot->HasInArc(static_cast<float>(M_PI), pSource, 10.0f)) ||`n"
 Edit-Core $file $anchor (@'
-        if (pSource && !sPlayerbotAIConfig.randomBotEmote && namlen > 1 &&
-            strstri(bot->GetName().c_str(), nam.c_str()) && sConfigMgr->GetOption<bool>("OllamaChat.Enable", false, false) &&
-            sConfigMgr->GetOption<bool>("OllamaChat.EnableEmoteReactions", true, false))
+        if (pSource && WildcardEmoteBackOnly() && namlen > 1 && strstri(bot->GetName().c_str(), nam.c_str()) &&
+            AiChatAnswersAimedEmotes())
             pSource = nullptr;
 '@ + "`n" + $anchor) 'the text emote answer test in EmoteAction::Execute'
 
+$anchor = "        if (pSource && pSource != bot && ServerFacade::instance().GetDistance2d(bot, pSource) < sPlayerbotAIConfig.farDistance &&`n"
+Edit-Core $file $anchor (@'
+        if (pSource && WildcardEmoteBackOnly() && pSource->GetTarget() == bot->GetGUID() && AiChatAnswersAimedEmotes())
+            pSource = nullptr;
+'@ + "`n" + $anchor) 'the emote answer test in EmoteAction::Execute'
+
 $anchor = "        return ReceiveEmote(pSource, emote, bot->InBattleground() ? false : urand(0, 1));`n"
-Edit-Core $file $anchor "        return ReceiveEmote(pSource, emote,`n                            sPlayerbotAIConfig.randomBotEmote && !bot->InBattleground() && urand(0, 1));`n" 'the emote answer in EmoteAction::Execute'
+Edit-Core $file $anchor "        return WildcardEmoteAnswerAllowed(pSource) &&`n               ReceiveEmote(pSource, emote, sPlayerbotAIConfig.randomBotEmote && !bot->InBattleground() && urand(0, 1));`n" 'the emote answer in EmoteAction::Execute'
 
 $file = "$src/Ai/Coa/Social/CoaLive.cpp"
 
@@ -94,6 +140,7 @@ Edit-Core $file $anchor (@'
 constexpr uint64 StrangerRollHoldsS = 10 * MINUTE;
 constexpr uint64 InviteAnswerS = 3 * MINUTE;
 constexpr uint64 GestureGapS = MINUTE;
+constexpr uint64 TownGestureGapS = 5 * MINUTE;
 constexpr float GestureRange = 10.0f;
 
 struct StrangerInvite
@@ -205,7 +252,7 @@ bool AskStrangerToGroup(Player* bot, Player* p, uint64 nowS)
     uint32 const chance = sPlayerbotAIConfig.wildcardGoodSamaritanInviteChancePct;
     uint32 const gap = bot->GetLevel() > p->GetLevel() ? bot->GetLevel() - p->GetLevel() : p->GetLevel() - bot->GetLevel();
     if (!chance || p->duel || p->GetGroup() || bot->GetGroup() || p->GetGroupInvite() || bot->GetGroupInvite() ||
-        gap > CoaSocial::INVITE_LEVEL_GAP || InTown(p))
+        bot->InBattlegroundQueue() || bot->IsUsingLfg() || gap > CoaSocial::INVITE_LEVEL_GAP || InTown(p))
         return false;
     std::lock_guard<std::mutex> guard(liveLock);
     if (auto const asking = askedBy.find(bot->GetGUID().GetCounter());
@@ -259,7 +306,7 @@ bool HelpStrangers(Player* bot, PlayerbotAI* botAI)
     if (!sPlayerbotAIConfig.wildcardGoodSamaritan)
         return false;
     uint64 const nowS = GameTime::GetGameTime().count();
-    if (HandLeadToAskedPlayer(bot, nowS))
+    if (bot->GetGroup() && HandLeadToAskedPlayer(bot, nowS))
         return true;
     if (!ZonePeopled(bot->GetZoneId()) || !IsRandom(bot) || !bot->IsAlive() || bot->IsInCombat() || bot->IsMounted() ||
         bot->IsInFlight() || bot->duel || bot->GetMap()->Instanceable() || botAI->HasGameClientMaster())
@@ -290,14 +337,15 @@ void GestureAtStrangers(Player* bot, PlayerbotAI* botAI)
     uint64 const nowS = GameTime::GetGameTime().count();
     for (Player* p : RealPlayersNear(bot, GestureRange))
     {
-        if (p->GetTeamId() != bot->GetTeamId() || !p->IsAlive() || p->IsInCombat())
+        if (p->GetTeamId() != bot->GetTeamId() || !p->IsAlive() || p->IsInCombat() || (!bot->isMoving() && !p->isMoving()))
             continue;
+        bool const town = InTown(p);
         {
             std::lock_guard<std::mutex> guard(liveLock);
             if (Until(gesturedUntil, p, nowS) || !RollOncePerPair(gestureDecidedUntil, bot, p, chance, nowS))
                 continue;
             Cap(gesturedUntil);
-            gesturedUntil[p->GetGUID().GetCounter()] = nowS + GestureGapS;
+            gesturedUntil[p->GetGUID().GetCounter()] = nowS + (town ? TownGestureGapS : GestureGapS);
         }
         if (!bot->isMoving())
             bot->SetFacingToObject(p);
