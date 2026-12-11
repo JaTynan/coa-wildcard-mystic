@@ -5,12 +5,14 @@
 # 1. Glyph of the Ghoul and Ravenous Dead give the attack power share their tooltips state. The glyph promises an
 #    additional 40% of the owner's stats; patch 38 applied it as 40% OF the 22% share (22 -> 31%). Now the glyph adds
 #    its amount as points (22 + 40 = 62%) and Ravenous Dead raises the result by its share boost (rank 3: x1.6), capped
-#    at 100% of the owner's attack power (about 99% with both). Attack power only: the stamina share keeps patch 38's
-#    rule, so pets do not out-tank players. The Raise Dead ghoul keeps its own script (it already adds the glyph as
-#    points). Setting: Wildcard.PetTalentsAllKinds, as patch 38.
+#    at 100% of the owner's attack power (about 99% with both; the order and cap are Fable's ruling of 11 Dec, which
+#    James chose). Attack power only: the stamina share keeps patch 38's rule, so pets do not out-tank players. The
+#    Raise Dead ghoul keeps its own script, which adds Ravenous Dead first and the glyph after (22 x 1.6 + 40 would be
+#    75% here). Setting: Wildcard.PetTalentsAllKinds, as patch 38.
 # 2. Every permanent pet (tames, warlock demons, the permanent ghoul and water elemental; not guardians, totems or
 #    charmed creatures) with a player owner uses the owner's melee crit chance (the higher of melee and ranged) as its
-#    base physical crit in place of the flat 5%; the pet's own crit talents and passives still add on top. It also
+#    base physical crit in place of the flat 5%; the pet's own crit talents and passives still add on top, and a crit
+#    aura both carry (Leader of the Pack and other party or raid buffs) counts once (PR 550 review). It also
 #    attacks faster by the owner's haste rating from gear (the higher of melee and ranged rating). Buffs are left out
 #    of the haste on purpose: party and raid haste buffs already reach the pet directly. The pet's character sheet
 #    keeps showing its base attack speed; the swings are faster. Setting: Wildcard.PetsInheritCritHaste, read once.
@@ -70,9 +72,14 @@ static Player const* WcmeInheritingPetOwner(Unit const* unit)
 
 static float WcmePetBaseMeleeCrit(Unit const* unit)
 {
-    if (Player const* owner = WcmeInheritingPetOwner(unit))
-        return std::max({5.0f, owner->GetFloatValue(PLAYER_CRIT_PERCENTAGE), owner->GetFloatValue(PLAYER_RANGED_CRIT_PERCENTAGE)});
-    return 5.0f;
+    Player const* owner = WcmeInheritingPetOwner(unit);
+    if (!owner)
+        return 5.0f;
+    float ownerCrit = std::max(owner->GetFloatValue(PLAYER_CRIT_PERCENTAGE), owner->GetFloatValue(PLAYER_RANGED_CRIT_PERCENTAGE));
+    for (AuraEffect const* shared : unit->GetAuraEffectsByType(SPELL_AURA_MOD_CRIT_PCT))
+        if (owner->HasAura(shared->GetId()))
+            ownerCrit -= shared->GetAmount();
+    return std::max(5.0f, ownerCrit);
 }
 
 static float WcmePetOwnerHasteFactor(Unit const* unit)
