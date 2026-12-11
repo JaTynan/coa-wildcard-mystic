@@ -5,7 +5,7 @@
 #     the player's update fields exist when the character is banned or belongs to another account; SQUID's
 #     OnDestructPlayer then read the GUID of that empty player and crashed the world server (access violation in
 #     Object::GetGuidValue). It now leaves at once for a player with no name, which only such a player has.
-#  2. No database deadlocks when many bots log in (SQUID 3.2.2, commit bdd74ded). Each bot's timers (the
+#  2. One statement per bot timer save (SQUID 3.2.2, commit bdd74ded, upstream's fix for database deadlocks). Each bot's timers (the
 #     playerbots_random_bots rows) were saved as a DELETE then an INSERT in one transaction, and hundreds of bots
 #     logging in together made those transactions deadlock on the table's indexes (MySQL error 1213). Now one
 #     INSERT ... ON DUPLICATE KEY UPDATE, on a table kept to one row per (owner, bot, event).
