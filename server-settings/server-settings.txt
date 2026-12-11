@@ -647,8 +647,8 @@ modules\playerbots.conf | AiPlayerbot.CoaSoul.Enable = 1
 # goal by half. Player hunters (main goal) are always High Risk from level 15 (War Mode below), so they wear PvP gear
 # all the time; social and crafter bots are never High Risk (High Risk bots never visit a city). Hunters that are
 # Wildcard Heroes play one of HunterBuilds when their archetype has one (Fable's picks, 11 Dec). With
-# BotGamesForRegulars = 1, games of bots only take bots with a battleground goal or a hunter main goal; a battleground a
-# real player is queued for or playing in takes any bot. While goals are on, ".bot soul set" changes nothing a bot does.
+# BotGamesForRegulars = 1, games of bots only take bots with a battleground goal or a hunter main goal (about 39%), with
+# the bot group such a bot leads; a battleground and bracket a real player is queued for or playing in takes any bot. While goals are on, ".bot soul set" changes nothing a bot does.
 # Crafter bots visit trainers, vendors and the auction house but craft nothing while the bot economy is off.
 # 0 = off (SQUID's souls alone). Read at server start and on .reload config.
 modules\playerbots.conf | AiPlayerbot.WildcardGoals = 1

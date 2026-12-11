@@ -9,8 +9,8 @@
 # time. Social and crafter bots are never High Risk, because a High Risk bot never takes the city activity. A Wildcard
 # Hero hunter plays one of AiPlayerbot.WildcardGoals.HunterBuilds when its archetype has one (Fable's picks, 11 Dec).
 # While goals are on, ".bot soul set" changes nothing a bot does. Games of bots only take bots with a battleground goal
-# or a hunter's main goal (AiPlayerbot.WildcardGoals.BotGamesForRegulars); a battleground a real player is queued for or
-# playing in still takes any bot. Goals are worked out from a hash when a bot picks an activity, rebuilds, checks its
+# or a hunter's main goal (AiPlayerbot.WildcardGoals.BotGamesForRegulars), with the bot group such a bot leads; a
+# battleground and bracket a real player is queued for or playing in still takes any bot. Goals are worked out from a hash when a bot picks an activity, rebuilds, checks its
 # ruleset or looks at a battleground queue (about once a second while idle); nothing is stored. Hunting players across
 # zones and brawlers in battlegrounds are a later step.
 # Settings: AiPlayerbot.WildcardGoals (0 off), .Shares, .HunterBuilds, .BotGamesForRegulars. Read at server start and on
