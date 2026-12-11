@@ -41,11 +41,12 @@ Edit-Core "$src/Ai/Base/Actions/BattleGroundTactics.h" $anchor ($anchor + @'
     // Wildcard (patch A7): the Warsong Gulch route this bot follows and its next waypoint.
     bool wsFollowRoute(Battleground* bg);
     bool wsStartRoute(Position const& goal);
+    bool wsHoldRoute();
     uint8 wsRoute = 0;
     uint32 wsRouteNext = 0;
     uint32 wsRouteInstance = 0;
     uint32 wsRouteDroppedAt = 0;  // getMSTime() when a route was given up as unwalkable; none is picked for 10 s
-    uint8 wsRouteFailedMoves = 0;  // refused moves in a row toward the same waypoint; the route is dropped at 3
+    uint32 wsRouteRefusedSince = 0;  // getMSTime() of the first of the refused moves in a row; dropped after 8 s
 '@) 'the lastStep member of BGTactics'
 
 $anchor = '#include <mutex>'
@@ -92,7 +93,11 @@ using WsgRoutePoints = std::vector<Position>;
 void AddWsgLeg(WsgRoutePoints& route, BattleBotPath const& path, bool reverse, size_t first = 0,
                size_t last = SIZE_MAX)
 {
+    if (path.empty())
+        return;
     last = std::min(last, path.size() - 1);
+    if (first > last)
+        return;
     for (size_t step = 0; step <= last - first; ++step)
     {
         BattleBotWaypoint const& point = path[reverse ? last - step : first + step];
@@ -100,11 +105,19 @@ void AddWsgLeg(WsgRoutePoints& route, BattleBotPath const& path, bool reverse, s
     }
 }
 
-std::array<WsgRoutePoints, WSG_ROUTE_COUNT> const& WsgRoutes()
+struct WsgRouteTable
 {
-    static std::array<WsgRoutePoints, WSG_ROUTE_COUNT> const routes = []
+    std::array<WsgRoutePoints, WSG_ROUTE_COUNT> routes;
+    std::array<uint32, WSG_ROUTE_COUNT> jumpTops;
+};
+
+WsgRouteTable const& WsgTable()
+{
+    static WsgRouteTable const table = []
     {
-        std::array<WsgRoutePoints, WSG_ROUTE_COUNT> built;
+        WsgRouteTable result;
+        result.jumpTops.fill(UINT32_MAX);
+        std::array<WsgRoutePoints, WSG_ROUTE_COUNT>& built = result.routes;
 
         AddWsgLeg(built[WSG_ROUTE_INTO_ALLIANCE_TUNNEL], vPath_WSG_AllianceTunnel_to_HordeTunnel, false);
         AddWsgLeg(built[WSG_ROUTE_INTO_ALLIANCE_TUNNEL], vPath_WSG_AllianceTunnel_to_AllianceFlagRoom, false);
@@ -126,6 +139,8 @@ std::array<WsgRoutePoints, WSG_ROUTE_COUNT> const& WsgRoutes()
         AddWsgLeg(built[WSG_ROUTE_OUT_OF_ALLIANCE_RAMP], vPath_WSG_HordeTunnel_to_HordeFlagRoom, false);
 
         AddWsgLeg(built[WSG_ROUTE_OUT_OF_ALLIANCE_GRAVEYARD], vPath_WSG_AllianceFlagRoom_to_AllianceGraveyard, false);
+        result.jumpTops[WSG_ROUTE_OUT_OF_ALLIANCE_GRAVEYARD] =
+            uint32(built[WSG_ROUTE_OUT_OF_ALLIANCE_GRAVEYARD].size()) + 1;
         AddWsgLeg(built[WSG_ROUTE_OUT_OF_ALLIANCE_GRAVEYARD], vPath_WSG_AllianceGraveyardJump, false);
         AddWsgLeg(built[WSG_ROUTE_OUT_OF_ALLIANCE_GRAVEYARD], vPath_WSG_AllianceGraveyardLower_to_HordeFlagRoom, false);
 
@@ -139,17 +154,29 @@ std::array<WsgRoutePoints, WSG_ROUTE_COUNT> const& WsgRoutes()
         AddWsgLeg(built[WSG_ROUTE_OUT_OF_HORDE_RAMP], vPath_WSG_AllianceTunnel_to_AllianceFlagRoom, false);
 
         AddWsgLeg(built[WSG_ROUTE_OUT_OF_HORDE_GRAVEYARD], vPath_WSG_HordeFlagRoom_to_HordeGraveyard, false);
+        result.jumpTops[WSG_ROUTE_OUT_OF_HORDE_GRAVEYARD] =
+            uint32(built[WSG_ROUTE_OUT_OF_HORDE_GRAVEYARD].size()) + 1;
         AddWsgLeg(built[WSG_ROUTE_OUT_OF_HORDE_GRAVEYARD], vPath_WSG_HordeGraveyardJump, false);
         AddWsgLeg(built[WSG_ROUTE_OUT_OF_HORDE_GRAVEYARD], vPath_WSG_HordeGraveyardLower_to_AllianceFlagRoom, false);
 
-        return built;
+        return result;
     }();
-    return routes;
+    return table;
+}
+
+std::array<WsgRoutePoints, WSG_ROUTE_COUNT> const& WsgRoutes()
+{
+    return WsgTable().routes;
+}
+
+uint32 WsgJumpTop(WsgRoutePoints const& route)
+{
+    return WsgTable().jumpTops[&route - WsgRoutes().data()];
 }
 
 bool IsWsgJumpTop(WsgRoutePoints const& route, uint32 index)
 {
-    return index + 1 < route.size() && route[index].GetPositionZ() - route[index + 1].GetPositionZ() > 12.0f;
+    return index == WsgJumpTop(route);
 }
 }
 
@@ -252,7 +279,7 @@ bool BGTactics::wsStartRoute(Position const& goal)
 
     wsRoute = reachable[chosen].first;
     wsRouteNext = reachable[chosen].second;
-    wsRouteFailedMoves = 0;
+    wsRouteRefusedSince = 0;
     LOG_INFO("wcme.bg", "Warsong Gulch: {} ({}, {}) goes {}", bot->GetName(), alliance ? "Alliance" : "Horde",
              hasFlag ? "flag carrier" : "attacker", WsgRouteNames[wsRoute]);
     return true;
@@ -291,7 +318,8 @@ bool BGTactics::wsFollowRoute(Battleground* bg)
     }
 
     WsgRoutePoints const& route = WsgRoutes()[wsRoute];
-    if (route.back().GetExactDist2d(goal) > 60.0f)
+    Position const ownGraveyard = bot->GetTeamId() == TEAM_ALLIANCE ? WS_GY_CAMPING_ALLIANCE : WS_GY_CAMPING_HORDE;
+    if (route.back().GetExactDist2d(goal) > 60.0f || bot->GetExactDist2d(ownGraveyard) < 40.0f)
     {
         wsRoute = WSG_ROUTE_NONE;
         return false;
@@ -306,13 +334,18 @@ bool BGTactics::wsFollowRoute(Battleground* bg)
         wsRouteNext = nearest;
     }
 
+    uint32 const jumpTop = WsgJumpTop(route);
+    if (jumpTop != UINT32_MAX && wsRouteNext > jumpTop &&
+        bot->GetPositionZ() > route[jumpTop + 1].GetPositionZ() + 6.0f && bot->GetExactDist2d(route[jumpTop]) < 60.0f)
+        wsRouteNext = jumpTop;
+
     uint32 const window = std::min<uint32>(wsRouteNext + 6, route.size());
     for (uint32 index = window; index-- > wsRouteNext;)
     {
         if (bot->GetExactDist2d(route[index]) < (IsWsgJumpTop(route, index) ? 3.5f : 8.0f))
         {
             wsRouteNext = index + 1;
-            wsRouteFailedMoves = 0;
+            wsRouteRefusedSince = 0;
             break;
         }
     }
@@ -334,7 +367,12 @@ bool BGTactics::wsFollowRoute(Battleground* bg)
     if (wsRouteNext > 0 && IsWsgJumpTop(route, wsRouteNext - 1) && bot->GetExactDist2d(route[wsRouteNext - 1]) < 3.5f)
     {
         Position const& landing = route[wsRouteNext];
-        return JumpTo(mapId, landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ());
+        if (JumpTo(mapId, landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ()))
+        {
+            wsRouteRefusedSince = 0;
+            return true;
+        }
+        return wsHoldRoute();
     }
 
     uint32 target = wsRouteNext;
@@ -351,15 +389,28 @@ bool BGTactics::wsFollowRoute(Battleground* bg)
     }
     if (MoveTo(mapId, x, y, point.GetPositionZ()))
     {
-        wsRouteFailedMoves = 0;
+        wsRouteRefusedSince = 0;
         return true;
     }
+    return wsHoldRoute();
+}
 
-    if (++wsRouteFailedMoves < 3)
+// Wildcard (patch A7): a refused move (rooted, waiting on its last move) keeps the route; after 8 s of refusals
+// while it could move, the route is given up as unwalkable.
+bool BGTactics::wsHoldRoute()
+{
+    if (!botAI->CanMove())
+        return true;
+
+    uint32 const now = getMSTime();
+    if (!wsRouteRefusedSince)
+        wsRouteRefusedSince = now;
+    if (getMSTimeDiff(wsRouteRefusedSince, now) < 8 * IN_MILLISECONDS)
         return true;
 
     wsRoute = WSG_ROUTE_NONE;
-    wsRouteDroppedAt = getMSTime();
+    wsRouteRefusedSince = 0;
+    wsRouteDroppedAt = now;
     return false;
 }
 
