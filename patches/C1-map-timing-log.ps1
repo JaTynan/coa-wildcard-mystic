@@ -31,7 +31,7 @@ $header = @'
 #ifndef WCME_MAP_TIMING_H
 #define WCME_MAP_TIMING_H
 
-// Wildcard (patch C0): per-map and world-thread timing, written once a minute to the time.update logger.
+// Wildcard (patch C1): per-map and world-thread timing, written once a minute to the time.update logger.
 
 #include "Config.h"
 #include "Log.h"
@@ -281,7 +281,7 @@ Edit-Core $updater @'
         m_map.Update(m_diff, s_diff);
 '@ @'
         METRIC_TIMER("map_update_time_diff", METRIC_TAG("map_id", std::to_string(m_map.GetId())));
-        // Wildcard (patch C0): time each map job for the map timing log.
+        // Wildcard (patch C1): time each map job for the map timing log.
         WcmeMapTiming& wcmeTiming = WcmeMapTiming::Instance();
         WcmeMapTiming::Clock::time_point const wcmeStart = WcmeMapTiming::Clock::now();
         m_map.Update(m_diff, s_diff);
@@ -310,7 +310,7 @@ void World::Update(uint32 diff)
 {
     METRIC_TIMER("world_update_time_total");
 '@ @'
-// Wildcard (patch C0): the world update's length for the map timing log, whichever way World::Update returns.
+// Wildcard (patch C1): the world update's length for the map timing log, whichever way World::Update returns.
 struct WcmeWorldUpdateTimer
 {
     WcmeMapTiming::Clock::time_point start = WcmeMapTiming::Clock::now();
