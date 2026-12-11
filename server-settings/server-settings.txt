@@ -957,9 +957,13 @@ modules\playerbots.conf | AiPlayerbot.MaxRandomBots = 600
 # activity about every 20 minutes; at 30 of about 170 weight a free Alliance bot visited a city every ~2 hours,
 # about 0.55 arrivals a minute in Stormwind x 20 minutes stay = ~11 there. 80 (36% of picks) and a 20-45 minute
 # stay aim at about 35. Bots in the player's zone stay awake, so the cost is a busy questing zone's. Undo: 30, 10, 30.
+# 11 Dec (James): shorter visits, many Stormwind bots looked AFK. Since 11 Dec 70% of far bots are awake (was 5%),
+# so bots pick activities far more often and more of them arrive. Stay 20-45 -> 5-15 minutes (average 32.5 -> 10),
+# about a third as many bots in a city at once, each one coming and going more. Check: Playerbots.log "Bots rpg
+# status" InCity. Undo: 20, 45.
 modules\playerbots.conf | AiPlayerbot.RpgStatusProbWeight.GoCity = 80
-modules\playerbots.conf | AiPlayerbot.CoaCityStayMinMinutes = 20
-modules\playerbots.conf | AiPlayerbot.CoaCityStayMaxMinutes = 45
+modules\playerbots.conf | AiPlayerbot.CoaCityStayMinMinutes = 5
+modules\playerbots.conf | AiPlayerbot.CoaCityStayMaxMinutes = 15
 # Bot levels near the real players: 70% of bots roll within 5 levels of a random online player when they are
 # created or re-randomised; the rest roll 1-60 as before (so newbies and 60s stay). Builds from 7 Nov on.
 modules\playerbots.conf | AiPlayerbot.WildcardLevelNearPlayersPct = 70
