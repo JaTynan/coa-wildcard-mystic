@@ -40,16 +40,17 @@ Steps:
      run stayed the same and the feature turned itself on.
    - What is really on depends on the live config files, not only on the `.conf.dist`: SQUID fills a missing key
      from its template value. Ask the main session for copies of the live `worldserver.conf` and
-     `modules\*.conf` config files from the server (a thread with server access can stage them). Without them, say in
-     the report that defaults were assumed for every key `server-settings.txt` does not set. Those files hold
-     database passwords and other secrets: read them outside the repository, quote only setting names and
-     values you need, and never copy a connection string, password or key into a report.
+     `modules\*.conf` config files from the server, with every line holding a password, database connection
+     string, token or key removed before they are staged (a thread with server access can stage them). Without
+     them, say in the report that defaults were assumed for every key `server-settings.txt` does not set. Read
+     them outside the repository, quote only the setting names and values you need, and never copy a connection
+     string, password or key into any file or reply.
 4. What runs where: find every new or changed world-thread hook (`OnUpdate`, `OnWorldUpdate`, auction house
    hooks), every per-player hook (`OnPlayerUpdate`, `OnPlayerBeforeUpdate`) and per-creature hook
    (`OnAllCreatureUpdate`), every step added to each bot's update, every new start-up scan or background timer,
    and every change to the bot manager's pass. Check what each feature's switch really stops: a feature can run
    outside the switch it seems to belong to (in the 11 Dec run, the capital-squares scan ran with
-   `CoaLive.Enable = 0`). For each: how often
+   `AiPlayerbot.CoaLive.Enable = 0`). For each: how often
    it runs, what it does, whether a setting switches it off, and whether it touches the database or scans a whole
    container. Read the code; do not guess from titles.
 5. Read the authors' own notes: changelogs, comments beside new settings, "suggested" values, warnings about cost.
@@ -57,12 +58,17 @@ Steps:
    say so. For a lag baseline to compare against, use the latest numbers in
    `docs/incidents/2026-11-19-lag-after-update.md` (average tick and 2 s freeze minutes with a player on).
 6. Our patches: run `python3 .claude/skills/wildcard-patch-authoring/scripts/preflight.py <new release>` and report which no longer fit.
-   - Run it on `main`, whatever branch is checked out: `git -C <repo> fetch origin main`, then
-     `git -C <repo> worktree add <scratch>/main origin/main` and run `preflight.py <new release> --repo
-     <scratch>/main`. Name the `origin/main` commit in the report. Remove the worktree afterwards.
-   - Open pull requests that change `patches/` count too: copy `<scratch>/main/patches` to `<scratch>/patches`, add
-     each open PR's scripts (`gh api repos/JaTynan/coa-wildcard-mystic/pulls?state=open`, then `pulls/N/files`), and
-     run again with `--repo <scratch>/main --patches <scratch>/patches`. Name the PRs included.
+   - Run it on `main`, whatever branch is checked out: `git clone --depth 1 --branch main
+     https://github.com/JaTynan/coa-wildcard-mystic <scratch>/main`, then run
+     `<scratch>/main/.claude/skills/wildcard-patch-authoring/scripts/preflight.py <new release>` from there. Name
+     the commit it ran on (`git -C <scratch>/main rev-parse --short HEAD`) in the report.
+   - Open pull requests that change `patches/` count too, but only those whose `head.repo.full_name` is
+     `JaTynan/coa-wildcard-mystic`. A script from a fork is never run: list such pull requests as not included.
+     List them with `gh api 'repos/JaTynan/coa-wildcard-mystic/pulls?state=open&per_page=100'`. Test each pull
+     request on its own on top of main (several of them edit the same script): copy `<scratch>/main/patches` to a
+     fresh `<scratch>/pr-N/patches`, apply that pull request's `patches/` files from `pulls/N/files` (fetch each at
+     the head commit with `contents/<path>?ref=<head sha>`; honour `removed` and `renamed`), and run the
+     pre-flight with `--patches <scratch>/pr-N/patches`. Name the pull requests included.
    - Sort failures into root failures and knock-ons. The lowest-numbered failure is always a root. A later failure
      is a knock-on only when the anchor it could not find is text that an earlier failed script would have
      inserted (read both scripts); otherwise it is a root of its own. Note which of our patches upstream has made
