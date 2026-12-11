@@ -14,7 +14,7 @@
 # Eternal Water, which is never rolled, it is a timed summon, and patch 19 keeps those out. Pet talents that work on any
 # permanent pet (patch 19) pair with every owner; Improved Imp, Empowered Imp, Improved Succubus, Demonic Brutality,
 # Improved Felhunter, Master Summoner, Demonic Empowerment, Master Demonologist (its bonus depends on the demon) and
-# Dark Pact (it drains a demon's mana; tamed pets use focus) only with their own summons. A pair the tooltip links
+# Dark Pact and Mana Feed (a demon's mana; tamed pets use focus) only with their own summons. A pair the tooltip links
 # already score is not scored twice. With talents needing a target (Wildcard.Synergy.TalentsNeedTarget), a pet talent
 # also counts a known pet owner as its target, and one with no other target needs a pet owner, so builds without a pet
 # no longer roll talents that do nothing for them; talents that also help the player (Serpent's Swiftness, Catlike
@@ -93,13 +93,13 @@ constexpr std::array<std::uint32_t, 10> PET_OWNER_ENTRIES = { 40308, 41916, 4195
 constexpr std::uint32_t RAISE_DEAD_ENTRY = 41925;
 constexpr std::uint32_t MASTER_OF_GHOULS_ENTRY = 41978;
 
-constexpr std::array<std::uint32_t, 37> ANY_PET_BOOSTS = {
+constexpr std::array<std::uint32_t, 36> ANY_PET_BOOSTS = {
     40635, 40638, 40636, 40637, 40639, 40640, 40634, 40825, 40826, 40827, 40828, 40976, 41011, 40977, 40679, 40843,
     40979, 40269, 40632, 40633, 40017, 40286, 40075, 37354,
-    40594, 40598, 40599, 40888, 40601, 40721, 40887, 40600, 40890, 40726,
+    40594, 40598, 40599, 40888, 40601, 40721, 40887, 40890, 40726,
     41052, 41985, 41913 };
 
-constexpr std::array<OwnPetBoost, 9> OWN_PET_BOOSTS = { {
+constexpr std::array<OwnPetBoost, 10> OWN_PET_BOOSTS = { {
     { 40588, { 40051 } },
     { 40935, { 40051 } },
     { 40595, { 42072 } },
@@ -108,7 +108,8 @@ constexpr std::array<OwnPetBoost, 9> OWN_PET_BOOSTS = { {
     { 40593, { 40051, 42113, 42072, 42071, 42111 } },
     { 40886, { 40051, 42113, 42072, 42071, 42111 } },
     { 40596, { 40051, 42113, 42072, 42071, 42111 } },
-    { 40573, { 40051, 42113, 42072, 42071, 42111 } } } };
+    { 40573, { 40051, 42113, 42072, 42071, 42111 } },
+    { 40600, { 40051, 42113, 42072, 42071, 42111 } } } };
 
 constexpr std::array<std::uint32_t, 8> PET_TALENTS_ALSO_FOR_YOU = { 40828, 40827, 40638, 40635, 40721, 40726, 40594,
     41052 };
