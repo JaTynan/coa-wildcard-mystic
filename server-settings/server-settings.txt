@@ -658,10 +658,11 @@ modules\playerbots.conf | AiPlayerbot.WildcardGoals.BotGamesForRegulars = 1
 # Player hunters hunt players and brawl in battlegrounds (11 Dec, James: hunters "can be aggressive, no warning for
 # players"; battleground brawlers "If we can yes"; patches/B0-bot-hunters.ps1, needs the build with it and
 # WildcardGoals on). Every 30 s, each real player out in the open world who can be attacked (High Risk, or War Mode
-# without the PvE marker; not resting in a city or inn, not in a sanctuary, instance or on a flight path) that no hunter
-# went after lately gets up to PerPlayer free player-hunter bots of the other faction, within LevelRange levels and
-# MaxDistance yards on the same map. They walk towards the player, who is re-found every 30 s for HuntMinutes, then
-# left alone for CooldownMinutes. On arrival they roam and fight by the usual rules. Players get no warning. In
+# without the PvE marker; level MinTargetLevel or more; not resting in a city or inn, not in a sanctuary, instance, on a
+# flight path, flying mount or boat) that no hunter went after lately gets up to PerPlayer free player-hunter bots of the
+# other faction, within LevelRange levels and MaxDistance yards on the same map. They walk towards the player, who is
+# re-found every 30 s for HuntMinutes, then left alone for CooldownMinutes. A hunter stuck short of a player who stands
+# still is moved there by SQUID's stuck recovery after about 90 s. On arrival they roam and fight by the usual rules. Players get no warning. In
 # battlegrounds, up to BgBrawlersPerTeam hunters of each team go for an enemy player they can see within BgBrawlRange
 # yards instead of the objective, and play the objective when no one is in reach. 0 = off. Read at server start and on
 # .reload config.
@@ -670,6 +671,7 @@ modules\playerbots.conf | AiPlayerbot.WildcardHunters.PerPlayer = 2
 modules\playerbots.conf | AiPlayerbot.WildcardHunters.HuntMinutes = 10
 modules\playerbots.conf | AiPlayerbot.WildcardHunters.CooldownMinutes = 15
 modules\playerbots.conf | AiPlayerbot.WildcardHunters.LevelRange = 5
+modules\playerbots.conf | AiPlayerbot.WildcardHunters.MinTargetLevel = 10
 modules\playerbots.conf | AiPlayerbot.WildcardHunters.MaxDistance = 1500
 modules\playerbots.conf | AiPlayerbot.WildcardHunters.BgBrawlersPerTeam = 2
 modules\playerbots.conf | AiPlayerbot.WildcardHunters.BgBrawlRange = 150

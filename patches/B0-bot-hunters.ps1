@@ -2,17 +2,20 @@
 # for players"; in battlegrounds "a small amount of bots less interested in objectives and more looking for fights",
 # "If we can yes"). Needs A8-bot-goals.ps1 (WildcardGoals.h and its settings), which runs first.
 # World: every 30 s the world thread lists the real players out in the open world who can be attacked (High Risk, or
-# War Mode without the PvE marker; not resting in a city or inn, not in a sanctuary, a PvP-prohibited zone, an instance
-# or on a flight path). For each one that no hunter has gone after lately, up to PerPlayer free player-hunter bots
-# (main goal player hunter, random, awake with the "new rpg" strategy, out of combat, not led by a real player, on the
-# same map, within LevelRange levels and MaxDistance yards, of the other faction or facing a free-for-all player) are
-# sent towards the player with SQUID's own "go grind" travel: they walk there, and the target's position is refreshed
-# every 30 s for HuntMinutes. Then the player is left alone for CooldownMinutes. On arrival they roam and fight whoever
-# they meet, by the usual rules. Players get no warning.
+# War Mode without the PvE marker; level MinTargetLevel or more; not resting in a city or inn, not in a sanctuary, a
+# PvP-prohibited zone, an instance, on a flight path, a flying mount or a boat). For each one that no hunter has gone
+# after lately, up to PerPlayer free player-hunter bots (main goal player hunter, random, awake with the "new rpg"
+# strategy, out of combat, not borrowed by a CoA World event, not led by a real player, on the same map, within
+# LevelRange levels and MaxDistance yards, of the other faction or facing a free-for-all player) are sent towards the
+# player with SQUID's own "go grind" travel. Every 30 s for HuntMinutes, a hunter still travelling, or wandering more
+# than 60 yards from the player, is sent to the player's new position. Then the player is left alone for
+# CooldownMinutes. Hunters roam and fight whoever they meet, by the usual rules. Players get no warning. A hunter that
+# cannot reach a player who stands still is moved there by SQUID's own stuck recovery after about 90 s.
 # Battlegrounds: up to BgBrawlersPerTeam player-hunter bots of each team (lowest character ids first) leave the
-# objective while an enemy player they can see is within BgBrawlRange yards and go for them; with no one in reach, and
-# while carrying a flag, they play the objective as before.
-# Settings: AiPlayerbot.WildcardHunters (0 off), .PerPlayer, .HuntMinutes, .CooldownMinutes, .LevelRange, .MaxDistance,
+# objective while an enemy player they can see is within BgBrawlRange yards and go for them; with no one in reach, with
+# no path to them, and while carrying a flag, they play the objective as before.
+# Settings: AiPlayerbot.WildcardHunters (0 off), .PerPlayer, .HuntMinutes, .CooldownMinutes, .LevelRange,
+# .MinTargetLevel, .MaxDistance,
 # .BgBrawlersPerTeam (0 off), .BgBrawlRange. Read at server start and on .reload config. Run by the build from the
 # workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -35,6 +38,7 @@ Edit-Core $file $anchor (@'
     uint32 wildcardHuntersHuntMinutes;
     uint32 wildcardHuntersCooldownMinutes;
     uint32 wildcardHuntersLevelRange;
+    uint32 wildcardHuntersMinTargetLevel;
     uint32 wildcardHuntersMaxDistance;
     uint32 wildcardHuntersBgBrawlersPerTeam;
     uint32 wildcardHuntersBgBrawlRange;
@@ -50,6 +54,7 @@ Edit-Core $file $anchor ($anchor + @'
     wildcardHuntersCooldownMinutes =
         std::max<uint32>(1, sConfigMgr->GetOption<uint32>("AiPlayerbot.WildcardHunters.CooldownMinutes", 15));
     wildcardHuntersLevelRange = sConfigMgr->GetOption<uint32>("AiPlayerbot.WildcardHunters.LevelRange", 5);
+    wildcardHuntersMinTargetLevel = sConfigMgr->GetOption<uint32>("AiPlayerbot.WildcardHunters.MinTargetLevel", 10);
     wildcardHuntersMaxDistance =
         std::clamp<uint32>(sConfigMgr->GetOption<uint32>("AiPlayerbot.WildcardHunters.MaxDistance", 1500), 100, 5000);
     wildcardHuntersBgBrawlersPerTeam =
@@ -82,8 +87,9 @@ namespace
 
     bool WildcardHuntable(Player* player)
     {
-        if (!IsHumanPlayer(player) || !player->IsAlive() || player->IsInFlight() || !player->IsPvP() ||
-            !WildcardPvpRuleset(player))
+        if (!IsHumanPlayer(player) || !player->IsAlive() || player->IsInFlight() || player->IsFlying() ||
+            player->GetTransport() || !player->IsPvP() || !WildcardPvpRuleset(player) ||
+            player->GetLevel() < sPlayerbotAIConfig.wildcardHuntersMinTargetLevel)
             return false;
         Map* map = player->GetMap();
         if (!map || map->Instanceable() || player->InBattleground() || player->InArena())
@@ -96,7 +102,10 @@ namespace
     bool WildcardCanHunt(Player* bot, PlayerbotAI* botAI, Player* target)
     {
         if (!bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat() || bot->IsInFlight() || bot->InBattleground() ||
-            bot->InArena() || bot->GetMapId() != target->GetMapId() || !bot->GetMap() || bot->GetMap()->Instanceable())
+            bot->InArena() || bot->GetMapId() != target->GetMapId() || !bot->GetMap() || bot->GetMap()->Instanceable() ||
+            CoaWorld::IsBorrowedBot(bot->GetGUID()))
+            return false;
+        if (!botAI->IsActivityAllowedCached() && !botAI->coaForcedActive)
             return false;
         if (bot->GetGroup() && !bot->GetGroup()->IsLeader(bot->GetGUID()))
             return false;
@@ -135,7 +144,7 @@ namespace
             if (targets.empty())
                 return;
 
-            std::vector<std::pair<Player*, PlayerbotAI*>> free;
+            std::vector<std::pair<Player*, PlayerbotAI*>> freeHunters;
             std::vector<ObjectGuid> busy;
             for (auto const& [guid, hunt] : _hunts)
                 if (hunt.huntUntilMs > nowMs)
@@ -147,7 +156,7 @@ namespace
                 if (std::find(busy.begin(), busy.end(), bot->GetGUID()) != busy.end())
                     continue;
                 if (PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot))
-                    free.emplace_back(bot, botAI);
+                    freeHunters.emplace_back(bot, botAI);
             }
 
             for (Player* target : targets)
@@ -161,9 +170,9 @@ namespace
                 if (hunt.quietUntilMs > nowMs)
                     continue;
                 std::vector<std::pair<float, size_t>> candidates;
-                for (size_t i = 0; i < free.size(); ++i)
-                    if (free[i].first && WildcardCanHunt(free[i].first, free[i].second, target))
-                        candidates.emplace_back(free[i].first->GetExactDist2d(target), i);
+                for (size_t i = 0; i < freeHunters.size(); ++i)
+                    if (freeHunters[i].first && WildcardCanHunt(freeHunters[i].first, freeHunters[i].second, target))
+                        candidates.emplace_back(freeHunters[i].first->GetExactDist2d(target), i);
                 if (candidates.empty())
                     continue;
                 std::sort(candidates.begin(), candidates.end());
@@ -172,9 +181,9 @@ namespace
                 {
                     if (hunt.hunters.size() >= sPlayerbotAIConfig.wildcardHuntersPerPlayer)
                         break;
-                    free[index].second->rpgInfo.ChangeToGoGrind(WorldPosition(target));
-                    hunt.hunters.push_back(free[index].first->GetGUID());
-                    free[index].first = nullptr;
+                    freeHunters[index].second->rpgInfo.ChangeToGoGrind(WorldPosition(target));
+                    hunt.hunters.push_back(freeHunters[index].first->GetGUID());
+                    freeHunters[index].first = nullptr;
                 }
                 hunt.huntUntilMs = nowMs + uint64(sPlayerbotAIConfig.wildcardHuntersHuntMinutes) * MINUTE_MS;
                 hunt.quietUntilMs = hunt.huntUntilMs + uint64(sPlayerbotAIConfig.wildcardHuntersCooldownMinutes) * MINUTE_MS;
@@ -189,8 +198,10 @@ namespace
             {
                 Player* bot = ObjectAccessor::FindPlayer(guid);
                 PlayerbotAI* botAI = bot ? GET_PLAYERBOT_AI(bot) : nullptr;
-                if (!botAI || !bot->IsAlive() || bot->IsInCombat() || bot->GetMapId() != target->GetMapId() ||
-                    botAI->rpgInfo.GetStatus() != RPG_GO_GRIND)
+                if (!botAI || !bot->IsAlive() || bot->IsInCombat() || bot->GetMapId() != target->GetMapId())
+                    continue;
+                NewRpgStatus const status = botAI->rpgInfo.GetStatus();
+                if (status != RPG_GO_GRIND && (status != RPG_WANDER_RANDOM || bot->GetExactDist2d(target) < 60.0f))
                     continue;
                 botAI->rpgInfo.ChangeToGoGrind(WorldPosition(target));
             }
@@ -230,7 +241,8 @@ Edit-Core $file $anchor (@'
 static Player* WildcardBrawlTarget(Player* bot, Battleground* bg)
 {
     uint32 const perTeam = sPlayerbotAIConfig.wildcardHuntersBgBrawlersPerTeam;
-    if (!perTeam || !WildcardGoals::IsHunter(bot->GetGUID().GetCounter()) || !sRandomPlayerbotMgr.IsRandomBot(bot))
+    if (!perTeam || !bot->IsAlive() || !WildcardGoals::IsHunter(bot->GetGUID().GetCounter()) ||
+        !sRandomPlayerbotMgr.IsRandomBot(bot))
         return nullptr;
     if (bot->HasAura(BG_WS_SPELL_WARSONG_FLAG) || bot->HasAura(BG_WS_SPELL_SILVERWING_FLAG) ||
         bot->HasAura(BG_EY_NETHERSTORM_FLAG_SPELL))
@@ -266,6 +278,7 @@ static Player* WildcardBrawlTarget(Player* bot, Battleground* bg)
 $anchor = "        if (bgType == BATTLEGROUND_WS && wsFollowRoute(bg))`n"
 Edit-Core $file $anchor (@'
         if (Player* brawl = WildcardBrawlTarget(bot, bg))
-            return MoveTo(brawl->GetMapId(), brawl->GetPositionX(), brawl->GetPositionY(), brawl->GetPositionZ());
+            if (MoveTo(brawl->GetMapId(), brawl->GetPositionX(), brawl->GetPositionY(), brawl->GetPositionZ()))
+                return true;
 
 '@ + "`n" + $anchor) 'the route step in BGTactics::Execute'
