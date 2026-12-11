@@ -185,8 +185,8 @@ CREATE TABLE IF NOT EXISTS `wcme_spellaffect_dbc` (`ID` INT UNSIGNED NOT NULL, `
 DELETE FROM `wcme_spellaffect_dbc`;
 -- Creature family rows we replace (file 206: pet talent trees), listed in wcme_owned as creaturefamily_dbc.
 DELETE `c` FROM `creaturefamily_dbc` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creaturefamily_dbc' AND `o`.`id` = `c`.`ID`;
--- World objects we place (file 201: Mystic altars), listed in wcme_owned as gameobject; deleting the file removes them.
-DELETE `g` FROM `gameobject` `g` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'gameobject' AND `o`.`id` = `g`.`guid`;
+-- World objects we place (file 201: Mystic altars) are replaced by file 201 itself, so a run that stops part way
+-- never leaves them missing.
 -- Creatures and game objects we make (file 302), listed in wcme_owned as creature_template and gameobject_template.
 DELETE `c` FROM `creature_template_model` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creature_template' AND `o`.`id` = `c`.`CreatureID`;
 DELETE `c` FROM `creature_template_spell` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creature_template' AND `o`.`id` = `c`.`CreatureID`;

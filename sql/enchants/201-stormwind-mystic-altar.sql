@@ -6,13 +6,15 @@
 -- that. The object is the Ancient Enchanting Altar (80148), the same one the core already places out in the world
 -- (rev_20261006_00_ancient_enchanting_altars.sql), so its look and size are known to work. World data only; read at
 -- server start. Guids 9750001 onward are in a range no core file uses; the next altar takes the next guid. Listed in
--- wcme_owned as gameobject, so 000-reset removes them by guid first and deleting this file removes the altars. Safe
--- to run again.
+-- wcme_owned as gameobject. This file deletes and re-adds them by guid in one transaction, not 000-reset, so a patch
+-- night that stops before this file (11 Dec) leaves the altars standing. Removing an altar needs a file that deletes
+-- its guid. Safe to run again.
 -- James moved the Stormwind altar in game on 10 Dec (the spawned altar overlapped everything); its position here is the
--- one he saved. An in-game move saves the row again without its Comment, so the deletes here and in 000-reset go by
+-- one he saved. An in-game move saves the row again without its Comment, so the delete here goes by
 -- guid alone (Comment stays WCME: as a label). A later in-game move lasts only until the next start unless this file
 -- is updated.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('gameobject', 9750001), ('gameobject', 9750002);
+START TRANSACTION;
 DELETE FROM `gameobject` WHERE `guid` IN (9750001, 9750002);
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `position_x`, `position_y`,
     `position_z`, `orientation`, `rotation0`, `rotation1`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`,
@@ -21,3 +23,4 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, 
     1, '', NULL, 'WCME: permanent Mystic altar, Stormwind Trade District'),
 (9750002, 80148, 1, 1637, 10228, 1, 1, 1653.5858, -4431.4575, 17.235819, 1.4255133, 0, 0, 0.6539218, 0.7565621, 300, 0,
     1, '', NULL, 'WCME: permanent Mystic altar, Orgrimmar Valley of Strength');
+COMMIT;
