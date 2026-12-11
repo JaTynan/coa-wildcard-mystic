@@ -17,9 +17,10 @@
 #   500 were both at or under this many ms; otherwise the queued bots wait for the next try and Rebuilds.log notes
 #   the wait (at most once a minute). Set it above the server's normal average tick, or bracket moves stop. 0 = off.
 # The Rebuilds.log line also says why a bot was rebuilt ("bracket" for the bracket check, "level reset" for
-# ResetBotLevel, "other" for a login, command or recruit) and which steps it skipped, so each switch's effect can be read from the log alone.
+# ResetBotLevel, "other" for anything else:
+# a login, the periodic re-roll, a command, a recruit or dungeon-clear provisioning) and which steps it skipped, so each switch's effect can be read from the log alone.
 # Needs patch 21 (anchors on its step timing in PlayerbotFactory::Randomize). Run by the build from the workspace
-# root. Throws if an anchor is gone. Listed in CHANGES.md; settings documented in server-settings.txt (both off).
+# root. Throws if an anchor is gone. Listed in CHANGES.md; settings in server-settings.txt (both off).
 $ErrorActionPreference = 'Stop'
 
 function Edit-Squid($file, $anchor, $replacement, $what) {
@@ -39,7 +40,7 @@ Edit-Squid $factoryHeader @'
 class PlayerbotFactory
 {
 '@ @'
-// Wildcard (patch B3): why the current rebuild runs, for Rebuilds.log; null means a login, command or recruit.
+// Wildcard (patch B3): why the current rebuild runs, for Rebuilds.log; null means any other caller.
 inline thread_local char const* WildcardRebuildReason = nullptr;
 
 class PlayerbotFactory
