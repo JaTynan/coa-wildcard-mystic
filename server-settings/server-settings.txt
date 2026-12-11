@@ -683,6 +683,16 @@ modules\playerbots.conf | AiPlayerbot.CoaWorld.Leveling.AreaGuard = 0
 modules\playerbots.conf | AiPlayerbot.CoaWorld.Recovery.Enable = 0
 # Kept on for the baseline night: it is a performance option (slower AI in bot-only battlegrounds), not a feature.
 modules\playerbots.conf | AiPlayerbot.CoaWorld.BotOnlyBgPace.Enable = 1
+# Cheaper sleeping bots (patch A2, 10 Dec, James). Off until tested: each bot online costs about 0.045 ms of tick,
+# awake or asleep. SleepingBotsWakeNothing 1: a random bot asleep in the open world stops keeping the creatures around
+# it updating. SleepingBotPaceMs: such a bot, standing still out of combat, updates every so many ms (test: 1000,
+# max 2000: food, drink and other ticking effects slow down above that).
+# BotWakeRange: an awake bot keeps creatures updating only within this many yards (0 = visibility range, about 100).
+# Cells are 66.7 yd blocks: 100 yd wakes about 16 cells round a bot, 66 about 9, 50 about 6.
+# Suggested test values: 1, 1000, 66 (then 50). Undo: 0, 0, 0.
+modules\playerbots.conf | AiPlayerbot.CoaWorld.SleepingBotsWakeNothing = 0
+modules\playerbots.conf | AiPlayerbot.CoaWorld.SleepingBotPaceMs = 0
+modules\playerbots.conf | AiPlayerbot.CoaWorld.BotWakeRange = 0
 modules\playerbots.conf | AiPlayerbot.CoaWorld.StateFile.Enable = 0
 # Measuring only. The world server records how long one pass of its game loop took, once a minute, every time (it
 # used to sample every 5 minutes and only above 100 ms), with the time of day, in Logs\Timing.log. That file is
