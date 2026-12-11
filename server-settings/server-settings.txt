@@ -588,6 +588,15 @@ modules\playerbots.conf | AiPlayerbot.WildcardBuildPool = 8
 # kind's first rebuild searches and records; while it has fewer sets, one rebuild in four searches again. Redone after
 # every restart. 0 = off. Read at server start.
 modules\playerbots.conf | AiPlayerbot.WildcardGearPool = 8
+# Rebuild experiments (11 Dec, James: queue them, test one at a time after patch 21's step timing is read; patch B3,
+# needs the build with it). Both off. AiPlayerbot.WildcardRebuildSkipSteps (empty = off) takes a comma list of
+# steps a bracket rebuild of an existing random Wildcard bot leaves out, e.g. Reputation,Arenas (exact names; see the patch for
+# the names and what each leaves missing). AiPlayerbot.WildcardRebuildMaxTickMs: the bracket check rebuilds only while
+# the last and average world tick are at or under this many ms; set it above the normal average or moves stop (the log
+# notes each wait). 0 = off. Rebuilds.log says why each bot was rebuilt
+# and what it skipped.
+modules\playerbots.conf | AiPlayerbot.WildcardRebuildSkipSteps = ""
+modules\playerbots.conf | AiPlayerbot.WildcardRebuildMaxTickMs = 0
 # Each full rebuild logs its build, gear and total time (patch 21) to Core\Logs\Rebuilds.log, timestamped, kept
 # across restarts. Compare the build and gear times of "pool copy" lines with "draft"/"search" ones.
 worldserver.conf | Appender.Rebuilds=2,4,1,Rebuilds.log,a
