@@ -73,7 +73,7 @@ $include = '#include "Item.h"'
 $old = "    ItemTemplate const* tmpl = item->GetTemplate();`n"
 $new = $old + @'
 
-    std::string const ignoredItems = sConfigMgr->GetOption<std::string>("OllamaChat.IgnoredItems", "975001");
+    std::string const ignoredItems = sConfigMgr->GetOption<std::string>("OllamaChat.IgnoredItems", "975001", false);
     for (std::string const& ignored : SplitString(ignoredItems, ','))
         if (ignored == std::to_string(tmpl->ItemId))
             return;
