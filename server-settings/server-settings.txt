@@ -786,6 +786,10 @@ worldserver.conf | RecordUpdateTimeDiffInterval = 60000
 worldserver.conf | MinRecordUpdateTimeDiff = 0
 worldserver.conf | Appender.Timing = 2,4,1,Timing.log,a
 worldserver.conf | Logger.time.update = 4,Console Server Timing
+# Map timing (11 Dec, James; patches/C0-map-timing-log.ps1): once a minute Timing.log also gets "Map timing:" lines,
+# the world update split into the map phase and the world thread's own work, and the busiest maps with their time
+# per pass. Measuring only, for the continent-split decision. Read at start. 0 = off.
+worldserver.conf | MapTiming.IntervalMs = 60000
 
 # ---------------------------------------------------------------- Play with friends (home network)
 # The manager writes these when the server is shared; kept here so a start outside the manager keeps them.
