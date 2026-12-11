@@ -94,10 +94,10 @@ modules\wildcard.conf | Wildcard.Synergy.PetWeight = 20
 modules\wildcard.conf | Wildcard.Synergy.TalentsNeedTarget = 1
 modules\wildcard.conf | Wildcard.Synergy.LogRolls = 1
 # Rerolls stop bringing the same talents back (11 Dec, James; patches/B8-wildcard-reroll-memory.ps1). A talent or
-# ability you reroll away with a Scroll of Fortune is not rolled again for your next 20 rerolls of that kind
-# (James: "block them out for the next 20 rerolls"), per specialization; a skill card for it still rolls it.
-# 0 = off, at most 30.
-modules\wildcard.conf | Wildcard.RerollMemory = 20
+# ability you reroll away with a Scroll of Fortune (or skip in a rapid roll) is not rolled again until 30 more of
+# that kind have been rerolled away, per specialization (James: 20, then 30 as the pool is big; a prestige clears it).
+# A skill card for it still rolls it. Random bots' misfit rerolls use it too. 0 = off, at most 50.
+modules\wildcard.conf | Wildcard.RerollMemory = 30
 # In a synergy draw no single talent or ability takes more than this share; the rest goes to an even draw from the
 # pool, so one strong (or wrongly linked) talent cannot keep coming up. 0 or 100 = off. Read at each roll.
 modules\wildcard.conf | Wildcard.Synergy.MaxSharePercent = 15

@@ -8,14 +8,15 @@
 #     mechanic word ("Fear", "Silence", "Disarm") links a talent to an ability it does nothing for.
 # Now:
 #   - Wildcard.RerollMemory: the last N talents and the last N abilities you rerolled away with a Scroll of Fortune,
-#     per specialization, are not rolled again until they drop off that list (player settings
+#     per specialization, are not rolled at all (level-up rolls included) until they drop off that list (player settings
 #     core.wildcard.rerolled.talents/.abilities: only core.* settings are saved, so it survives logout; a prestige
-#     clears it). A skill card for one of them still rolls it, rapid rolling skips them too (never the entries asked
-#     for) and remembers the last entry it skipped, and when the memory would leave nothing to roll, the roll ignores
-#     it. 0 = off.
+#     clears it). A skill card for one of them still rolls it, rapid rolling skips them too (never the entries or tags
+#     asked for) and remembers every entry it skips, and when the memory would leave nothing to roll, the roll ignores
+#     it. Random bots reroll misfits through the same unlearn (CoaWildcard.cpp RerollMisfits), so their drafts keep
+#     those out too; a rebuild's prestige clears it. 0 = off, at most 50.
 #   - Wildcard.Synergy.MaxSharePercent: in a synergy draw no entry takes more than this share of the draw; the share
 #     it loses goes to an even draw from the whole pool. 0 or 100 = off (the old draw, the same random numbers).
-# Bots never reroll with scrolls, so their drafts change only through the share cap. Read at each roll (a player action).
+# Read at each roll (a player action, or a bot draft).
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -80,7 +81,7 @@ Edit-Core $source @'
 
 Edit-Core $source "char const* RapidRollAbilities(Player* player, Request const& request)`n{`n" @'
 // Wildcard (patch B8): the entries a Scroll of Fortune rerolled away, newest first, per specialization and kind.
-constexpr std::uint32_t REROLL_MEMORY_LIMIT = 30;
+constexpr std::uint32_t REROLL_MEMORY_LIMIT = 50;
 
 constexpr char REROLLED_TALENTS_SETTING[] = "core.wildcard.rerolled.talents";
 constexpr char REROLLED_ABILITIES_SETTING[] = "core.wildcard.rerolled.abilities";
@@ -179,7 +180,17 @@ Edit-Core $source @'
     std::vector<Slot> desired;
     for (std::uint32_t entryId : request.Rapid.DesiredIds)
         desired.push_back(Slot{ entryId });
-    std::unordered_set<uint32> const recent = RecentlyRerolledSpells(player, desired);
+    std::unordered_set<uint32> recent = RecentlyRerolledSpells(player, desired);
+    std::erase_if(recent, [&request](uint32 spellId)
+    {
+        auto const tags = Loaded.SpellTags.find(spellId);
+        return tags != Loaded.SpellTags.end() && std::any_of(tags->second.begin(), tags->second.end(),
+            [&request](std::uint32_t tag)
+            {
+                return std::find(request.Rapid.DesiredTags.begin(), request.Rapid.DesiredTags.end(), tag) !=
+                    request.Rapid.DesiredTags.end();
+            });
+    });
     auto const rollRapidly = [&](bool skipRecent)
     {
         return AscensionWildcard::RollRapidly(Loaded, slots, level,
@@ -198,10 +209,22 @@ Edit-Core $source @'
 
 Edit-Core $source "        player->UpdatePlayerSetting(SpecSource(player, UNLEARNED_SETTING), 0, rapid.LastSkipped);`n" @'
         player->UpdatePlayerSetting(SpecSource(player, UNLEARNED_SETTING), 0, rapid.LastSkipped);
-    if (rapid.LastSkipped)
-        RememberReroll(player, rapid.LastSkipped, talent); // Wildcard (patch B8)
+    for (std::uint32_t skippedEntry : rapid.Skipped)
+        RememberReroll(player, skippedEntry, talent); // Wildcard (patch B8)
 
 '@ 'the last skipped entry in RapidRollAbilities'
+
+Edit-Core 'core/src/server/coa/AscensionWildcard.h' "    std::uint32_t LastSkipped = 0;`n" @'
+    std::uint32_t LastSkipped = 0;
+    std::vector<std::uint32_t> Skipped; // Wildcard (patch B8): every entry a rapid roll passed over, in order
+
+'@ 'LastSkipped in RapidRoll'
+
+Edit-Core $source "        rapid.LastSkipped = entry->EntryId;`n" @'
+        rapid.LastSkipped = entry->EntryId;
+        rapid.Skipped.push_back(entry->EntryId); // Wildcard (patch B8)
+
+'@ 'the skipped entry in RollRapidly'
 
 Edit-Core $source "    player->UpdatePlayerSetting(SpecSettingSource(CLAIMED_REWARDS_SETTING, spec), LEVELING_CLAIMS, 0);`n" @'
     player->UpdatePlayerSetting(SpecSettingSource(CLAIMED_REWARDS_SETTING, spec), LEVELING_CLAIMS, 0);
