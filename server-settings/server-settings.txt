@@ -929,6 +929,12 @@ modules\playerbots.conf | AiPlayerbot.MaxRandomBots = 600
 modules\playerbots.conf | AiPlayerbot.RpgStatusProbWeight.GoCity = 80
 modules\playerbots.conf | AiPlayerbot.CoaCityStayMinMinutes = 20
 modules\playerbots.conf | AiPlayerbot.CoaCityStayMaxMinutes = 45
+# Bots stop turning up inside walls, on roofs and over the canal in the capitals (11 Dec, James saw it in Stormwind;
+# patches/B4-city-bots-safe-spots.ps1). A city visit's random spot near a bank, auction house or inn must stand on floor
+# in line of sight of that point (else the point itself is used), and the stuck-teleport a bot makes after 90 s without
+# progress waits while a real player could see it. 0 = as before. Does nothing until a build with patch B4 is
+# installed. Read at server start.
+modules\playerbots.conf | AiPlayerbot.WildcardSafeCitySpots = 1
 # Bot levels near the real players: 70% of bots roll within 5 levels of a random online player when they are
 # created or re-randomised; the rest roll 1-60 as before (so newbies and 60s stay). Builds from 7 Nov on.
 modules\playerbots.conf | AiPlayerbot.WildcardLevelNearPlayersPct = 70
@@ -950,6 +956,9 @@ worldserver.conf | Logger.module.coa_challenges = 3,Console Server
 worldserver.conf | Logger.wcme.alts = 4,Server
 # Warsong Gulch route picks (11 Dec, patch A7): one Server.log line per route a bot takes. Needs a build with A7.
 worldserver.conf | Logger.wcme.bg = 4,Server
+# City bot counts (11 Dec, patch B4): at most one Server.log line every 10 minutes with the city spots checked, those
+# that fell back to the fixed point, and the stuck-teleports made, made in view of a real player, or skipped.
+worldserver.conf | Logger.wcme.citybots = 4,Server
 
 # ---------------------------------------------------------------- Wildcard Mystic Enchants
 # Needs the patched world server (Install.cmd); the official one ignores it. Also lets Wildcard Heroes apply any class's cards (PR 465)
