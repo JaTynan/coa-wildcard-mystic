@@ -18,7 +18,8 @@
 # the same stat path, style, level and faction, copied on later rebuilds.
 #
 # Every full rebuild also logs its time per step to the `playerbots.rebuild` logger (Rebuilds.log): the build step
-# (pool copy or draft), gear and the whole rebuild, so the next step (gear the same way, or not) rests on numbers.
+# (pool copy or draft), gear and the whole rebuild, plus every other step's ms (part 5), so the next fix rests on
+# numbers.
 #
 # Needs 20-bots.ps1 first (runs before 22-99; 43 and 44 anchor on DraftWildcardBuild and TakeDueWildcardPath, left
 # whole here). Settings in server-settings.txt. Run by the build from the workspace root. Listed in CHANGES.md.
@@ -533,3 +534,61 @@ Edit-Squid $factory @'
 #include <mutex>
 #include <tuple>
 '@ 'the chrono include added above in PlayerbotFactory.cpp'
+
+# 5. SQUID: every step of a full rebuild is timed into the same Rebuilds.log line (James, 11 Dec: the build and gear
+# steps took about 35 ms of a 570 ms rebuild, so the rest has to be found). Each SQUID PerfMon step in Randomize
+# (PlayerbotFactory_Reset, _Talents, _Save and the rest) closes the previous step's clock and starts its own; the
+# untimed enchant and glyph calls get their own marks. Steps under 1 ms are left out of the line.
+Edit-Squid $factory @'
+    std::string gearSource = "search";
+'@ @'
+    std::string gearSource = "search";
+    std::string rebuildSteps;
+    char const* rebuildStepName = "Start";
+    auto rebuildStepStart = RebuildClock::now();
+    auto const rebuildMark = [&](char const* next)
+    {
+        long long const ms = msSince(rebuildStepStart);
+        if (ms > 0)
+            rebuildSteps += (rebuildSteps.empty() ? "" : ", ") + std::string(rebuildStepName) + " " + std::to_string(ms);
+        rebuildStepName = next;
+        rebuildStepStart = RebuildClock::now();
+    };
+    auto const rebuildStep = [&](char const* next)
+    {
+        rebuildMark(next);
+        return sPerfMonitor.start(PERF_MON_RNDBOT, std::string("PlayerbotFactory_") + next);
+    };
+'@ 'the gear source declared above in PlayerbotFactory::Randomize'
+
+$factoryText = (Get-Content $factory -Raw) -replace "`r`n", "`n"
+$randomizeStart = $factoryText.IndexOf('void PlayerbotFactory::Randomize(bool incremental)')
+$randomizeEnd = $factoryText.IndexOf("`n}`n", $randomizeStart)
+if ($randomizeStart -lt 0 -or $randomizeEnd -lt 0) { throw 'SQUID changed: PlayerbotFactory::Randomize was not found' }
+$randomizeBody = $factoryText.Substring($randomizeStart, $randomizeEnd - $randomizeStart)
+$stepPattern = 'sPerfMonitor\.start\(PERF_MON_RNDBOT, "PlayerbotFactory_(\w+)"\)'
+$stepCount = ([regex]::Matches($randomizeBody, $stepPattern)).Count
+if ($stepCount -lt 20) { throw "SQUID changed: only $stepCount PerfMon steps found in PlayerbotFactory::Randomize" }
+$randomizeBody = [regex]::Replace($randomizeBody, $stepPattern, 'rebuildStep("$1")')
+foreach ($mark in @(
+        @('    if (bot->GetLevel() >= sPlayerbotAIConfig.minEnchantingBotLevel)', 'Enchants'),
+        @('    LOG_DEBUG("playerbots", "Initializing glyphs...");', 'Glyphs'))) {
+    if (([regex]::Matches($randomizeBody, [regex]::Escape($mark[0]))).Count -ne 1) { throw "SQUID changed: the $($mark[1]) step was not found exactly once in PlayerbotFactory::Randomize" }
+    $randomizeBody = $randomizeBody.Replace($mark[0], "    rebuildMark(`"$($mark[1])`");`n" + $mark[0])
+}
+$factoryText = $factoryText.Substring(0, $randomizeStart) + $randomizeBody + $factoryText.Substring($randomizeEnd)
+Set-Content $factory $factoryText -NoNewline
+
+Edit-Squid $factory @'
+    if (!incremental && IsWildcardHeroBot(bot))
+        LOG_INFO("playerbots.rebuild", "Rebuild of {} to level {} (from {}): build {} ms ({}), gear {} ms ({}), total {} ms",
+                 bot->GetName(), bot->GetLevel(), oldLevel, buildMs, WildcardBuildPoolScope::LastSource(), gearMs,
+                 gearSource, msSince(rebuildStart));
+'@ @'
+    rebuildMark("End");
+    if (!incremental && IsWildcardHeroBot(bot))
+        LOG_INFO("playerbots.rebuild",
+                 "Rebuild of {} to level {} (from {}): build {} ms ({}), gear {} ms ({}), total {} ms; steps ms: {}",
+                 bot->GetName(), bot->GetLevel(), oldLevel, buildMs, WildcardBuildPoolScope::LastSource(), gearMs,
+                 gearSource, msSince(rebuildStart), rebuildSteps);
+'@ 'the rebuild log line in PlayerbotFactory::Randomize'
