@@ -794,6 +794,12 @@ modules\playerbots.conf | AiPlayerbot.RpgStatusProbWeight.OutdoorPvp = 30
 # until a build with patch A4 is installed. Read at server start.
 modules\playerbots.conf | AiPlayerbot.WildcardPartyPace = 1
 modules\playerbots.conf | AiPlayerbot.WildcardPartyReactDelay = 50
+# Warsong Gulch routes (11 Dec, James: bots all went in and out of a base the same way; patches/A7-wsg-bot-routes.ps1).
+# Attackers heading for the enemy flag take one of two ways in (tunnel, or flank and ramp), split by role; a flag
+# carrier takes one of three ways out (tunnel; ramp and far flank; ramp, graveyard and cliff jump), avoiding one with
+# enemies on it. Bots also spread around their roaming, graveyard-camping and hiding spots. 0 = SQUID's routing as
+# before. Does nothing until a build with patch A7 is installed. Read at server start.
+modules\playerbots.conf | AiPlayerbot.WildcardWsgRoutes = 1
 # Bots in groups (13 Nov): half the random bots travel alone, 30% in pairs, 15% in groups of four and 5% in groups of
 # five (shares of bots; SQUID's split was 20% solo, 60% members, 20% leaders). A leader invites member bots of its level
 # (within 2) that are close by; members follow it and fight with it. Bot leaders never invite real players. Groups of
@@ -902,6 +908,8 @@ worldserver.conf | Logger.module.coa_challenges = 3,Console Server
 # console). Random bots write nothing here. The settings report lists the name as unknown: loggers are read by their
 # "Logger." prefix, not by name.
 worldserver.conf | Logger.wcme.alts = 4,Server
+# Warsong Gulch route picks (11 Dec, patch A7): one Server.log line per route a bot takes. Needs a build with A7.
+worldserver.conf | Logger.wcme.bg = 4,Server
 
 # ---------------------------------------------------------------- Wildcard Mystic Enchants
 # Needs the patched world server (Install.cmd); the official one ignores it. Also lets Wildcard Heroes apply any class's cards (PR 465)
