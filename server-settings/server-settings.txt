@@ -76,6 +76,12 @@ modules\wildcard.conf | Wildcard.MovingInterruptsCasts = 1
 # Also switches patch 35 (3 Dec): Serpent's Swiftness hastes tamed undead, demons, treants, mechanicals, elementals and
 # dragonkin, not only beasts.
 modules\wildcard.conf | Wildcard.PetTalentsAllKinds = 1
+# Pets use their owner's crit and haste (11 Dec, James; patches/C0-pet-scaling-crit-haste.ps1; pet scaling plan step 2):
+# every permanent pet with a player owner takes the owner's crit chance (higher of melee and ranged) as its base physical
+# crit in place of 5%, and attacks faster by the owner's haste rating from gear. 1 = on, 0 = stock. Read once at the
+# first pet swing after start; needs the build with patch C0. (Step 1 of the same patch, the Glyph of the Ghoul and
+# Ravenous Dead attack power share, follows Wildcard.PetTalentsAllKinds above.)
+modules\wildcard.conf | Wildcard.PetsInheritCritHaste = 1
 # Rolls that fit your build (2 Dec, James; balance review 2 Dec): talents for abilities you did not have came up, and
 # "named in the talent's tooltip", the most reliable fit, carried about 1% of the synergy points on 1,620 logged talent
 # rolls (weapon school tags, which a weapon ability gives for all seven schools, carried most). Target per 80 talent
