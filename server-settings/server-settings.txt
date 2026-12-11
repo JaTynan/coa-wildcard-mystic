@@ -645,8 +645,9 @@ modules\playerbots.conf | AiPlayerbot.CoaSoul.Enable = 1
 # character id. Shares of the main goal, in this order: leveller, social and city life, lore quester, battleground
 # regular, player hunter, crafter and trader. The main goal tilts how often the bot picks each activity, the second
 # goal by half. Player hunters (main goal) are always High Risk from level 15, so they wear PvP gear all the time, and
-# play one of HunterBuilds when their archetype has one (Fable's picks, 11 Dec). With BotGamesForRegulars = 1, games of
-# bots only take bots with a battleground goal or a hunter main goal; a queue a real player waits in takes any bot.
+# Wildcard Heroes among them play one of HunterBuilds when their archetype has one (Fable's picks, 11 Dec). With
+# BotGamesForRegulars = 1, games of bots only take bots with a battleground goal or a hunter main goal; a battleground a
+# real player is queued for or playing in takes any bot. While goals are on, ".bot soul set" changes nothing a bot does.
 # Crafter bots visit trainers, vendors and the auction house but craft nothing while the bot economy is off.
 # 0 = off (SQUID's souls alone). Read at server start and on .reload config.
 modules\playerbots.conf | AiPlayerbot.WildcardGoals = 1
@@ -774,13 +775,13 @@ worldserver.conf | HonorPointsAfterDuel = 10
 # Risk characters on sight (PvE characters are never attacked, as on Ascension) and fight flagged bots of the other
 # faction, so contested levelling zones (Hillsbrad: Tarren Mill and Southshore) see regular skirmishes.
 modules\playerbots.conf | AiPlayerbot.CoaRulesetForBots = 1
-# 11 Dec (patch A8; was 35 and 65): player hunters are always High Risk, on top of this share. 28 and 72 keep the realm
-# near 35% High Risk and 65% War Mode (28% of the bots, plus the hunters among the other 72%), with no PvE bots. Until
-# the build with A8 is installed, the split is 28/72.
-modules\playerbots.conf | AiPlayerbot.CoaRulesetHighRiskPct = 28
+# Player hunters (patch A8, 11 Dec) are always High Risk on top of this share, so with the build with A8 the realm has
+# about 41% High Risk. Once that build is installed, set 28 here and 72 for War Mode below: about 35% High Risk and 65%
+# War Mode again, with no PvE bots (listed in handoff #412).
+modules\playerbots.conf | AiPlayerbot.CoaRulesetHighRiskPct = 35
 # Every bot flagged (13 Nov): 35% High Risk, 65% War Mode, no PvE bots (High Risk bots under level 15 stay PvE until
 # 15, as the core requires). Players choose whether to fight by their own ruleset: PvE characters are never attacked.
-modules\playerbots.conf | AiPlayerbot.CoaRulesetWarModePct = 72
+modules\playerbots.conf | AiPlayerbot.CoaRulesetWarModePct = 65
 # Bots in an outdoor PvP zone spend more time at its capture points (default 10).
 modules\playerbots.conf | AiPlayerbot.RpgStatusProbWeight.OutdoorPvp = 30
 # Party bots react faster (11 Dec, James: bots in his party felt slow to follow and act; patches/A4-party-bots-react-

@@ -6,9 +6,10 @@
 # "new rpg" activity: the main goal fully, the second goal by half. While on, they replace the soul's own tilt and the
 # soul shows the archetype of the main goal (SQUID's souls, AiPlayerbot.CoaSoul.Enable). A bot whose main goal is player
 # hunter is always High Risk (from level 15, as the core requires), so it wears PvP gear all the time, and plays one of
-# the PvP builds of AiPlayerbot.WildcardGoals.HunterBuilds when its archetype has one (Fable's picks, 11 Dec). Games of
-# bots only take bots with a battleground goal or a hunter's main goal (AiPlayerbot.WildcardGoals.BotGamesForRegulars);
-# a queue a real player waits in still takes any bot. Goals are looked up only when a bot picks an activity, rebuilds
+# the PvP builds of AiPlayerbot.WildcardGoals.HunterBuilds when it is a Wildcard Hero and its archetype has one (Fable's
+# picks, 11 Dec). While goals are on, ".bot soul set" changes nothing a bot does. Games of bots only take bots with a
+# battleground goal or a hunter's main goal (AiPlayerbot.WildcardGoals.BotGamesForRegulars); a battleground a real
+# player is queued for or playing in still takes any bot. Goals are looked up only when a bot picks an activity, rebuilds
 # or checks its ruleset, never every tick, and nothing is stored. The hunt-players activity is a later step.
 # Settings: AiPlayerbot.WildcardGoals (0 off), .Shares, .HunterBuilds, .BotGamesForRegulars. Read at server start and on
 # .reload config. Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
@@ -184,9 +185,9 @@ inline bool HunterBuild(char const* name)
     return name && std::find(names.begin(), names.end(), std::string(name)) != names.end();
 }
 
-inline CoaSoul::Soul Tint(CoaSoul::Soul soul, uint32_t guid)
+inline CoaSoul::Soul Tint(CoaSoul::Soul soul, uint32_t guid, bool randomBot)
 {
-    if (!Active())
+    if (!Active() || !randomBot)
         return soul;
     static uint8_t const archetypes[GOAL_COUNT] = {CoaSoul::QUESTER, CoaSoul::LAZY,  CoaSoul::WANDERER,
                                                    CoaSoul::PVP,     CoaSoul::PVP,   CoaSoul::TRADER};
@@ -230,9 +231,9 @@ $file = "$src/Ai/Coa/Social/CoaSoul.cpp"
 $anchor = "#include `"RandomPlayerbotMgr.h`"`n"
 Edit-Core $file $anchor ($anchor + "#include `"WildcardGoals.h`"`n") 'the RandomPlayerbotMgr include'
 $anchor = "            return it->second;`n    }`n    Soul const drawn = Draw(guid, weights);`n"
-Edit-Core $file $anchor ("            return WildcardGoals::Tint(it->second, guid);`n    }`n    Soul const drawn = Draw(guid, weights);`n") 'the kept soul in CoaSoul::Get'
+Edit-Core $file $anchor ("            return WildcardGoals::Tint(it->second, guid, sRandomPlayerbotMgr.IsRandomBot(guid));`n    }`n    Soul const drawn = Draw(guid, weights);`n") 'the kept soul in CoaSoul::Get'
 $anchor = "    return it->second;`n}`n`nuint32 RpgWeight("
-Edit-Core $file $anchor ("    return WildcardGoals::Tint(it->second, guid);`n}`n`nuint32 RpgWeight(") 'the drawn soul in CoaSoul::Get'
+Edit-Core $file $anchor ("    return WildcardGoals::Tint(it->second, guid, sRandomPlayerbotMgr.IsRandomBot(guid));`n}`n`nuint32 RpgWeight(") 'the drawn soul in CoaSoul::Get'
 $anchor = "    if (!Enabled() || !bot || !sRandomPlayerbotMgr.IsRandomBot(bot))`n        return uint32(configured);`n"
 Edit-Core $file $anchor (@'
     if (WildcardGoals::Active() && bot && sRandomPlayerbotMgr.IsRandomBot(bot))
@@ -273,10 +274,28 @@ Edit-Core $file $anchor (@'
 $file = "$src/Ai/Base/Actions/BattleGroundJoinAction.cpp"
 $anchor = "#include `"Playerbots.h`"`n"
 Edit-Core $file $anchor ($anchor + "#include `"WildcardGoals.h`"`n") 'the Playerbots include'
+$anchor = "bool BGJoinAction::shouldJoinBg(BattlegroundQueueTypeId queueTypeId, BattlegroundBracketId bracketId)`n{`n"
+Edit-Core $file $anchor (@'
+static bool WildcardGoalsKeepOutOfBotGame(Player* bot, BattlegroundQueueTypeId queueTypeId,
+                                          BattlegroundBracketId bracketId)
+{
+    if (!WildcardGoals::Active() || !sPlayerbotAIConfig.wildcardGoalBotGamesForRegulars ||
+        !sRandomPlayerbotMgr.IsRandomBot(bot) || WildcardGoals::PlaysBotGames(bot->GetGUID().GetCounter()))
+        return false;
+    BattlegroundInfo const& info = sRandomPlayerbotMgr.BattlegroundData[queueTypeId][bracketId];
+    return !info.bgAlliancePlayerCount && !info.bgHordePlayerCount;
+}
+
+'@ + "`n" + $anchor) 'the start of BGJoinAction::shouldJoinBg'
 $anchor = "    // Queues a real player waits in are filled above, as before.`n    if (LevelUnbalances(queueTypeId, bracketId))`n"
 Edit-Core $file $anchor (@'
-    if (WildcardGoals::Active() && sPlayerbotAIConfig.wildcardGoalBotGamesForRegulars &&
-        sRandomPlayerbotMgr.IsRandomBot(bot) && !WildcardGoals::PlaysBotGames(bot->GetGUID().GetCounter()))
+    if (WildcardGoalsKeepOutOfBotGame(bot, queueTypeId, bracketId))
         return false;
 
 '@ + "`n" + $anchor) 'the bot-only fill in BGJoinAction::shouldJoinBg'
+$anchor = "    // Not where a real player waits for the bot's faction: that queue fills as before.`n    if (!FactionMissing(queueTypeId) && LevelUnbalances(queueTypeId, bracketId))`n"
+Edit-Core $file $anchor (@'
+    if (!FactionMissing(queueTypeId) && WildcardGoalsKeepOutOfBotGame(bot, queueTypeId, bracketId))
+        return false;
+
+'@ + "`n" + $anchor) 'the bot-only fill in FreeBGJoinAction::shouldJoinBg'
