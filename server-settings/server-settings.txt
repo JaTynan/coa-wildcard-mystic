@@ -1031,6 +1031,10 @@ modules\mod_ollama_chat.conf | OllamaChat.DisableRepliesInCombat = 0
 # directly are never dropped. 100 = no change.
 modules\mod_ollama_chat.conf | OllamaChat.RaidChatterPct = 25
 modules\mod_ollama_chat.conf | OllamaChat.DungeonChatterPct = 50
+# Items bots never comment on (11 Dec, James; patches/10-mod-ollama-chat-fit.ps1): Bazaar Tokens (975001) arrive from
+# most kills, and nearly every AI line in a dungeon was about them. Comma-separated item ids, read each time an item is
+# stored; needs the build with this part of patch 10. Empty = comment on every item again.
+modules\mod_ollama_chat.conf | OllamaChat.IgnoredItems = 975001
 modules\mod_ollama_chat.conf | OllamaChat.RateLimit.ScopePerMinute = 20
 # Bot commands typed in say, party or raid (by hand or by SquidBots Lite's buttons) get no AI reply (21 Nov). The module's
 # own list, plus the commands it missed: co / nc with nothing after them ("co ?"), wcr, stats, mount, focus heal, repair,
