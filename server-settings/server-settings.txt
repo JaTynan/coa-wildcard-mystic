@@ -634,8 +634,27 @@ modules\playerbots.conf | AiPlayerbot.CoaEconomy.RpgSell.Enable = 0
 modules\playerbots.conf | AiPlayerbot.CoaEconomy.Artisans.Enable = 0
 modules\playerbots.conf | AiPlayerbot.CoaEconomy.CraftOrders.Enable = 0
 modules\playerbots.conf | AiPlayerbot.CoaEconomy.Market.Enable = 0
-# Bot personalities (was 1).
-modules\playerbots.conf | AiPlayerbot.CoaSoul.Enable = 0
+# Bot personalities (was 1; off since the 30 Nov lag baseline night, never shown to cause lag). Back on 11 Dec
+# (James: "Souls on"): each random bot has a soul (lazy, quester, wanderer, trader or PvP) that tilts how often it
+# picks the city, resting, wandering, flights and outdoor PvP. Costs a lookup when a bot picks an activity, about every
+# 20 minutes per bot, and writes new souls in the background (at most 500 a minute). With AiPlayerbot.WildcardGoals on,
+# the goals below take over the tilt and the soul shows the main goal's archetype. To turn off, 0.
+modules\playerbots.conf | AiPlayerbot.CoaSoul.Enable = 1
+# Bot goals (11 Dec, James: "Bots should have personalities like players"; shares approved the same day; patches/
+# A8-bot-goals.ps1, needs the build with it): every random bot gets a main goal and a second goal, fixed from its
+# character id. Shares of the main goal, in this order: leveller, social and city life, lore quester, battleground
+# regular, player hunter, crafter and trader. The main goal tilts how often the bot picks each activity, the second
+# goal by half. Player hunters (main goal) are always High Risk from level 15 (War Mode below), so they wear PvP gear
+# all the time; social and crafter bots are never High Risk (High Risk bots never visit a city). Hunters that are
+# Wildcard Heroes play one of HunterBuilds when their archetype has one (Fable's picks, 11 Dec). With
+# BotGamesForRegulars = 1, games of bots only take bots with a battleground goal or a hunter main goal (about 39%), with
+# the bot group such a bot leads; a battleground and bracket a real player is queued for or playing in takes any bot. While goals are on, ".bot soul set" changes nothing a bot does.
+# Crafter bots visit trainers, vendors and the auction house but craft nothing while the bot economy is off.
+# 0 = off (SQUID's souls alone). Read at server start and on .reload config.
+modules\playerbots.conf | AiPlayerbot.WildcardGoals = 1
+modules\playerbots.conf | AiPlayerbot.WildcardGoals.Shares = "30,20,15,15,10,10"
+modules\playerbots.conf | AiPlayerbot.WildcardGoals.HunterBuilds = "Dragon Warrior,Master of Shadows,Hoplite,Dark Ranger,Paratrooper,Cryomancer,Stormcaller,Vampire Lord"
+modules\playerbots.conf | AiPlayerbot.WildcardGoals.BotGamesForRegulars = 1
 # Bot rebuilds and refreshes capped at one per world tick (29 Nov, James: "Include it in the next testing, I can't
 # afford to wait two weeks"; was 0, no cap). SQUID 3.0's own note: each costs about 70 ms on the world thread, and
 # several in one tick took a tick past 500 ms; 1 is the author's suggested value. All bots log in together when the
@@ -757,6 +776,9 @@ worldserver.conf | HonorPointsAfterDuel = 10
 # Risk characters on sight (PvE characters are never attacked, as on Ascension) and fight flagged bots of the other
 # faction, so contested levelling zones (Hillsbrad: Tarren Mill and Southshore) see regular skirmishes.
 modules\playerbots.conf | AiPlayerbot.CoaRulesetForBots = 1
+# With the build with patch A8 (11 Dec), player hunters (10%) are always High Risk and social and crafter bots (30%) are
+# never, so this share applies to the other 60%: 35 gives about 31% High Risk. Once that build is installed, set 42 here
+# and 58 for War Mode below: about 35% High Risk and 65% War Mode again, with no PvE bots (listed in handoff #412).
 modules\playerbots.conf | AiPlayerbot.CoaRulesetHighRiskPct = 35
 # Every bot flagged (13 Nov): 35% High Risk, 65% War Mode, no PvE bots (High Risk bots under level 15 stay PvE until
 # 15, as the core requires). Players choose whether to fight by their own ruleset: PvE characters are never attacked.
