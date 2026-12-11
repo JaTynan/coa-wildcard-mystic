@@ -4,7 +4,8 @@
 # a building, on a roof or above the canal. A bot too far away to walk is teleported straight onto the spot, and a bot
 # that cannot reach a spot for 90 seconds is teleported onto it too, in full view of players. Now a city spot on the
 # bot's own map, in a grid already loaded, must stand on floor within 3 yards of the point's height, out of water, with
-# the point in line of sight; after four failed tries the fixed point itself is used. And the 90-second stuck-teleport
+# the point in line of sight; after four failed tries the fixed point itself is used (the check is skipped when SQUID
+# only asks whether a city visit is possible). And the 90-second stuck-teleport
 # is skipped while a real player is within view of the bot or of where it would land; the bot takes a random step
 # instead and goes idle when its activity times out. At most every 10 minutes Server.log (wcme.citybots) counts the
 # spots checked, the spots that fell back to the fixed point, the stuck-teleports made, those made in view of a real
@@ -120,6 +121,8 @@ Edit-Core $rpg $anchor (@'
 // Wildcard (patch B4): city spots that stand on floor in line of sight of the city's fixed point.
 namespace
 {
+thread_local bool wildcardCityAvailabilityOnly = false;
+
 bool WildcardStandableSpot(Map const* map, uint32 phaseMask, CityPoint const& point, float x, float y, float& z)
 {
     float const ground = map->GetHeight(phaseMask, x, y, point.z + WildcardEyeHeight, true, 10.0f);
@@ -167,7 +170,7 @@ $anchor = @'
 '@
 Edit-Core $rpg $anchor ($anchor + @'
     WildcardReportCityBots();
-    if (sPlayerbotAIConfig.wildcardSafeCitySpots)
+    if (sPlayerbotAIConfig.wildcardSafeCitySpots && !wildcardCityAvailabilityOnly)
         return WildcardCitySpot(bot, *point);
 '@) 'the city point pick in SelectRandomCityPos'
 
@@ -189,3 +192,14 @@ Edit-Core $rpg $anchor (@'
             ++wildcardStuckTeleportsSeen;
         AreaTableEntry const* entry = sAreaTableStore.LookupEntry(bot->GetZoneId());
 '@) 'the stuck-teleport in MoveFarTo'
+
+$anchor = '                   SelectRandomCityPos(bot) != WorldPosition();'
+Edit-Core $rpg $anchor @'
+                   [&]
+                   {
+                       wildcardCityAvailabilityOnly = true;
+                       bool const available = SelectRandomCityPos(bot) != WorldPosition();
+                       wildcardCityAvailabilityOnly = false;
+                       return available;
+                   }();
+'@.TrimEnd("`n") 'the city availability check in CheckRpgStatusAvailable'
