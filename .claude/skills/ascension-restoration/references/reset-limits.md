@@ -14,7 +14,7 @@ Nothing here was checked against the live database.
 and `coa_mystic_enchant_aura_link` listed in `wcme_owned`; `spell_script_names` rows named `spell_wcme_%`; and the
 whole content of our `wcme_*` tables. Anything else stays as the last run left it.
 
-## (a) Outside the reset's tables: 8 files
+## (a) Outside the reset's tables: 9 files
 
 Deleting the file leaves its change in the database (or in the MySQL server).
 
@@ -28,6 +28,7 @@ Deleting the file leaves its change in the database (or in the MySQL server).
 | `130-battleground-dampening.sql` | `spell_area` rows (deletes its own, then inserts) | The file cleans up after itself; the reset does not. |
 | `160-rune-currency.sql` | `currencytypes_dbc` row (delete then insert) and `item_template` in place | |
 | `161-wisdomball-tiraxis.sql` | `npc_vendor` row (delete then insert) | |
+| `201-stormwind-mystic-altar.sql` | `gameobject` rows 9750001-9750002, the Mystic altars (delete then insert, in one transaction) | Kept out of the reset on purpose (11 Dec 2026): a patch night that stopped after file 019 left both altars missing. Deleting the file leaves the altars standing; a new file that deletes the guids removes them. |
 
 ## (b) A core row changed in place: 1 file
 
