@@ -355,6 +355,15 @@ function FetchRepo {
             Copy-Item (Join-Path $fixes '*.sql') $local -Force
             Log "Downloaded $(@(Get-ChildItem $local -Filter *.sql).Count) Mystic Enchant fix file(s)."
         }
+        # Characters-database data (the Archetypes window's example builds), applied before every start.
+        $characterData = Join-Path $repoRoot 'sql\characters'
+        $localCharacterData = Join-Path $here 'characters'
+        if (Test-Path $characterData) {
+            if (Test-Path $localCharacterData) { Remove-Item $localCharacterData -Recurse -Force }
+            New-Item -ItemType Directory -Force -Path $localCharacterData | Out-Null
+            Copy-Item (Join-Path $characterData '*.sql') $localCharacterData -Force
+            Log "Downloaded $(@(Get-ChildItem $localCharacterData -Filter *.sql).Count) characters-database file(s)."
+        }
         # The friends' launcher and download site (published by PublishFriendsSite once Setup-WildcardSite has run).
         $launcher = Join-Path $repoRoot 'launcher'
         $localLauncher = Join-Path $here 'launcher'
@@ -427,6 +436,20 @@ function ApplyEnchantFixes {
     foreach ($file in $files) {
         $result = Invoke-Quiet $mysql @("--defaults-file=`"$ini`"", "--database=$db", '--batch') (Get-Content $file.FullName -Raw) 5
         if ($result.Code) { Log "Enchant fix $($file.Name) failed: $($result.Text)" 'WARN' } else { Log "Applied enchant fix $($file.Name) to $db." }
+    }
+}
+
+function ApplyCharacterData {
+    # Runs each file in patch-night\characters, in name order, against the active realm's characters database.
+    # The files are safe to run on every start (scripts/archetype_builds.py writes the example builds that way).
+    $files = @(Get-ChildItem (Join-Path $here 'characters') -Filter *.sql -ErrorAction SilentlyContinue | Sort-Object Name)
+    if (-not $files.Count) { return }
+    $db = DatabaseName 'CharacterDatabaseInfo' 'acore_characters'
+    $mysql = Join-Path $Server 'mysql\bin\mysql.exe'
+    $ini = Join-Path $Server 'mysql\admin-client.ini'
+    foreach ($file in $files) {
+        $result = Invoke-Quiet $mysql @("--defaults-file=`"$ini`"", "--database=$db", '--batch') (Get-Content $file.FullName -Raw) 5
+        if ($result.Code) { Log "Characters-database file $($file.Name) failed: $($result.Text)" 'WARN' } else { Log "Applied characters-database file $($file.Name) to $db." }
     }
 }
 
@@ -911,7 +934,7 @@ function StartAndCheck([string] $expected) {
     # Database first, so the Wildcard bot names can be checked before the world starts and creates bots.
     $db = Launcher 'start-mysql' '' 10
     if (-not (OnActiveRealm)) { return $false }
-    if ($db.Code) { Log "start-mysql reported a problem: $($db.Text)" 'WARN' } else { EnsureWildcardBotNames; ApplyEnchantFixes; PrepareOllamaChat; SkipUnusedAuctionItems; RepriceAuctionsWhenPricesChange; EnsureCharacterSpellIndexes; AllowCrossFactionFriends; RunGameplayTests }
+    if ($db.Code) { Log "start-mysql reported a problem: $($db.Text)" 'WARN' } else { EnsureWildcardBotNames; ApplyEnchantFixes; ApplyCharacterData; PrepareOllamaChat; SkipUnusedAuctionItems; RepriceAuctionsWhenPricesChange; EnsureCharacterSpellIndexes; AllowCrossFactionFriends; RunGameplayTests }
     # From here: the gameplay tests above can take minutes, and the checks below time the world's own start.
     $started = Get-Date
     PointBugReportsAtWildcard
