@@ -155,3 +155,12 @@ BUFF_DURATIONS = [
 ]
 assert not set(BUFF_DURATIONS) & set(VALUES), 'a buff already has values in VALUES'
 VALUES.update({spell: {DURATION: 42} for spell in BUFF_DURATIONS})
+
+# Not a race kit: Sudden Doom procs at 7/14/20% (proc chance, field 35) and Unholy Blight deals 120% of the Grave
+# Coil's damage (base points 119) (James, 11 Dec 2026; the server side is sql/enchants/310-sudden-doom-unholy-blight.sql).
+# Both tooltips read these numbers, so their texts stay as they are.
+PROC_CHANCE = 35
+SUDDEN_DOOM_AND_BLIGHT = {49018: {PROC_CHANCE: 7}, 49529: {PROC_CHANCE: 14}, 49530: {PROC_CHANCE: 20},
+                          49194: {EFFECT_BASE_POINTS: 119}}
+assert not set(SUDDEN_DOOM_AND_BLIGHT) & set(VALUES), 'Sudden Doom or Unholy Blight already has values in VALUES'
+VALUES.update(SUDDEN_DOOM_AND_BLIGHT)
