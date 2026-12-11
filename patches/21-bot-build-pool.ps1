@@ -18,7 +18,8 @@
 # the same stat path, style, level and faction, copied on later rebuilds.
 #
 # Every full rebuild also logs its time per step to the `playerbots.rebuild` logger (Rebuilds.log): the build step
-# (pool copy or draft), gear and the whole rebuild, so the next step (gear the same way, or not) rests on numbers.
+# (pool copy or draft), gear and the whole rebuild, plus every other step's ms (part 5), so the next fix rests on
+# numbers.
 #
 # Needs 20-bots.ps1 first (runs before 22-99; 43 and 44 anchor on DraftWildcardBuild and TakeDueWildcardPath, left
 # whole here). Settings in server-settings.txt. Run by the build from the workspace root. Listed in CHANGES.md.
@@ -533,3 +534,118 @@ Edit-Squid $factory @'
 #include <mutex>
 #include <tuple>
 '@ 'the chrono include added above in PlayerbotFactory.cpp'
+
+# 5. SQUID: every step of a full rebuild is timed into the same Rebuilds.log line (James, 11 Dec: the build and gear
+# steps took about 35 ms of a 570 ms rebuild, and the rest "does not make sense given the server resources"). A rebuild
+# runs on the world thread (RandomBotLevelMgr's WorldScript OnUpdate -> AdjustBotToRange -> Randomize), so every map
+# waits for it however many cores are idle. Each SQUID PerfMon step in Randomize (PlayerbotFactory_Reset, _Talents,
+# _Save and the rest) closes the previous step's clock and starts its own; the large Reset and Talents steps, pet
+# removal and the save itself get marks of their own. The line also gives the thread's CPU time for the whole rebuild:
+# far less CPU than wall time means it waited (database, locks, disk), not computed. Steps under 1 ms are left out.
+Edit-Squid $factory @'
+void PlayerbotFactory::Randomize(bool incremental)
+{
+'@ @'
+#ifdef _WIN32
+#ifndef _WINDOWS_
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#endif
+#else
+#include <time.h>
+#endif
+
+// Wildcard (patch 21): CPU time this thread has used, for the rebuild log (Windows counts it in scheduler ticks).
+static long long RebuildThreadCpuMs()
+{
+#ifdef _WIN32
+    FILETIME created, exited, kernel, user;
+    if (!GetThreadTimes(GetCurrentThread(), &created, &exited, &kernel, &user))
+        return 0;
+    ULARGE_INTEGER k, u;
+    k.LowPart = kernel.dwLowDateTime;
+    k.HighPart = kernel.dwHighDateTime;
+    u.LowPart = user.dwLowDateTime;
+    u.HighPart = user.dwHighDateTime;
+    return static_cast<long long>((k.QuadPart + u.QuadPart) / 10000);
+#else
+    timespec now{};
+    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &now);
+    return static_cast<long long>(now.tv_sec) * 1000 + now.tv_nsec / 1000000;
+#endif
+}
+
+void PlayerbotFactory::Randomize(bool incremental)
+{
+'@ 'the PlayerbotFactory::Randomize definition'
+
+Edit-Squid $factory @'
+    std::string gearSource = "search";
+'@ @'
+    std::string gearSource = "search";
+    long long const rebuildCpuStart = RebuildThreadCpuMs();
+    std::string rebuildSteps;
+    char const* rebuildStepName = "Start";
+    auto rebuildStepStart = RebuildClock::now();
+    auto const rebuildMark = [&](char const* next)
+    {
+        long long const ms = msSince(rebuildStepStart);
+        if (ms > 0)
+            rebuildSteps += (rebuildSteps.empty() ? "" : ", ") + std::string(rebuildStepName) + " " + std::to_string(ms);
+        rebuildStepName = next;
+        rebuildStepStart = RebuildClock::now();
+    };
+    auto const rebuildStep = [&](char const* next)
+    {
+        rebuildMark(next);
+        return sPerfMonitor.start(PERF_MON_RNDBOT, std::string("PlayerbotFactory_") + next);
+    };
+'@ 'the gear source declared above in PlayerbotFactory::Randomize'
+
+$factoryText = (Get-Content $factory -Raw) -replace "`r`n", "`n"
+$randomizeStart = $factoryText.IndexOf('void PlayerbotFactory::Randomize(bool incremental)')
+$randomizeEnd = $factoryText.IndexOf("`n}`n", $randomizeStart)
+if ($randomizeStart -lt 0 -or $randomizeEnd -lt 0) { throw 'SQUID changed: PlayerbotFactory::Randomize was not found' }
+$randomizeBody = $factoryText.Substring($randomizeStart, $randomizeEnd - $randomizeStart)
+$stepPattern = '(?m)^(\s*)pmo = sPerfMonitor\.start\(PERF_MON_RNDBOT, "PlayerbotFactory_(\w+)"\)'
+$stepCount = ([regex]::Matches($randomizeBody, $stepPattern)).Count
+if ($stepCount -lt 20) { throw "SQUID changed: only $stepCount PerfMon steps found in PlayerbotFactory::Randomize" }
+$randomizeBody = [regex]::Replace($randomizeBody, $stepPattern, '$1pmo = rebuildStep("$2")')
+$randomizeBody = $randomizeBody.Replace('PerfMonitorOperation* pmo = sPerfMonitor.start(PERF_MON_RNDBOT, "PlayerbotFactory_Reset")',
+    'PerfMonitorOperation* pmo = rebuildStep("Reset")')
+foreach ($mark in @(
+        @("        ClearSpells();`n", 'ClearSpells'),
+        @("        ResetQuests();`n", 'ResetQuests'),
+        @("            ClearAllItems();`n", 'ClearAllItems'),
+        @("    if (!selfFound)`n        ClearInventory();`n", 'ClearInventory'),
+        @("    bot->GiveLevel(level);`n", 'GiveLevel'),
+        @("    bot->InitStatsForLevel(true);`n    UnequipAboveLevel(bot);`n", 'InitStats'),
+        @("    CancelAuras();`n", 'CancelAuras'),
+        @("        PlayerbotRepository::instance().Reset(botAI);`n", 'StrategyReset'),
+        @("    if (bot->GetLevel() >= sPlayerbotAIConfig.minEnchantingBotLevel)`n", 'Enchants'),
+        @("    LOG_DEBUG(`"playerbots`", `"Initializing glyphs...`");`n", 'Glyphs'),
+        @("        bot->RemovePet(nullptr, PET_SAVE_AS_CURRENT, true);`n", 'PetRemove'),
+        @("    bot->SaveToDB(false, false);`n    LOG_DEBUG(`"playerbots`", `"Initialization Done.`");`n", 'SaveToDB'))) {
+    if (([regex]::Matches($randomizeBody, [regex]::Escape($mark[0]))).Count -ne 1) { throw "SQUID changed: the $($mark[1]) step was not found exactly once in PlayerbotFactory::Randomize" }
+    $indent = [regex]::Match($mark[0], '^ *').Value
+    $randomizeBody = $randomizeBody.Replace($mark[0], "$indent" + "rebuildMark(`"$($mark[1])`");`n" + $mark[0])
+}
+$factoryText = $factoryText.Substring(0, $randomizeStart) + $randomizeBody + $factoryText.Substring($randomizeEnd)
+Set-Content $factory $factoryText -NoNewline
+
+Edit-Squid $factory @'
+    if (!incremental && IsWildcardHeroBot(bot))
+        LOG_INFO("playerbots.rebuild", "Rebuild of {} to level {} (from {}): build {} ms ({}), gear {} ms ({}), total {} ms",
+                 bot->GetName(), bot->GetLevel(), oldLevel, buildMs, WildcardBuildPoolScope::LastSource(), gearMs,
+                 gearSource, msSince(rebuildStart));
+'@ @'
+    rebuildMark("End");
+    if (!incremental && IsWildcardHeroBot(bot))
+        LOG_INFO("playerbots.rebuild",
+                 "Rebuild of {} to level {} (from {}): build {} ms ({}), gear {} ms ({}), total {} ms (thread CPU {} ms); "
+                 "steps ms: {}",
+                 bot->GetName(), bot->GetLevel(), oldLevel, buildMs, WildcardBuildPoolScope::LastSource(), gearMs,
+                 gearSource, msSince(rebuildStart), RebuildThreadCpuMs() - rebuildCpuStart, rebuildSteps);
+'@ 'the rebuild log line in PlayerbotFactory::Randomize'
