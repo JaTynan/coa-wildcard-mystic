@@ -13,7 +13,8 @@
 #    charmed creatures) with a player owner uses the owner's melee crit chance (the higher of melee and ranged) as its
 #    base physical crit in place of the flat 5%; the pet's own crit talents and passives still add on top, and a crit
 #    aura both carry (Leader of the Pack and other party or raid buffs) counts once (PR 550 review). It also
-#    attacks faster by the owner's haste rating from gear (the higher of melee and ranged rating). Buffs are left out
+#    attacks faster by the owner's haste rating from gear (the higher of melee and ranged rating; not the permanent
+#    ghoul, whose scaling aura 51996 already copies the owner's whole haste). Buffs are left out
 #    of the haste on purpose: party and raid haste buffs already reach the pet directly. The pet's character sheet
 #    keeps showing its base attack speed; the swings are faster. Setting: Wildcard.PetsInheritCritHaste, read once.
 # Needs patch 34 (Hero attack power line) and patch 38 (WcmePetShares.h and its call in the attack power share).
@@ -76,14 +77,15 @@ static float WcmePetBaseMeleeCrit(Unit const* unit)
     if (!owner)
         return 5.0f;
     float ownerCrit = std::max(owner->GetFloatValue(PLAYER_CRIT_PERCENTAGE), owner->GetFloatValue(PLAYER_RANGED_CRIT_PERCENTAGE));
-    for (AuraEffect const* shared : unit->GetAuraEffectsByType(SPELL_AURA_MOD_CRIT_PCT))
-        if (owner->HasAura(shared->GetId()))
-            ownerCrit -= shared->GetAmount();
+    ownerCrit -= unit->GetTotalAuraModifier(SPELL_AURA_MOD_CRIT_PCT,
+        [owner](AuraEffect const* shared) { return owner->HasAura(shared->GetId()); });
     return std::max(5.0f, ownerCrit);
 }
 
 static float WcmePetOwnerHasteFactor(Unit const* unit)
 {
+    if (unit->HasAura(51996)) // the permanent ghoul already copies its owner's whole melee haste (spell_dk_pet_scaling)
+        return 1.0f;
     if (Player const* owner = WcmeInheritingPetOwner(unit))
     {
         float const haste = std::max(owner->GetRatingBonusValue(CR_HASTE_MELEE), owner->GetRatingBonusValue(CR_HASTE_RANGED));
