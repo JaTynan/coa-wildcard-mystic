@@ -1,0 +1,158 @@
+# Rerolls stop bringing the same talents back (James, 11 Dec 2026: "I rolled the same talent 6 times in 30 rerolls
+# when I had 0 spells that benefited from it", and core talents for his builds did not come up in 100 rerolls).
+# Two causes in RollLevelEntry (AscensionWildcard.cpp):
+#   - A Scroll of Fortune reroll excludes only the one entry it just removed (core.wildcard.unlearned, index 0), so the
+#     entry removed one reroll earlier is back in the pool at once and rerolls bounce between two or three entries.
+#   - 62% of rolls draw by synergy score, and one talent can hold most of it: a tooltip match is worth 40 (settings, 2
+#     Dec) against 1 to 3 for the other links, and the tooltip links are found by name in the tooltip text, so a
+#     mechanic word ("Fear", "Silence", "Disarm") links a talent to an ability it does nothing for.
+# Now:
+#   - Wildcard.RerollMemory: the last N talents and the last N abilities you rerolled away with a Scroll of Fortune,
+#     per specialization, are not rolled again until they drop off that list (kept in player settings
+#     wcme.wildcard.rerolled.talents/.abilities, so it survives logout). A skill card for one of them still rolls it,
+#     and when the memory would leave nothing to roll, the roll ignores it. 0 = off.
+#   - Wildcard.Synergy.MaxSharePercent: in a synergy draw no entry takes more than this share of the draw; the share
+#     it loses goes to an even draw from the whole pool. 0 or 100 = off (the old draw, the same random numbers).
+# Bots never reroll with scrolls, so their drafts change only through the share cap. Read at each roll (a player action).
+# Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
+$ErrorActionPreference = 'Stop'
+
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+Write-Host "Patch: Wildcard rerolls remember what you rerolled away; one entry's share of a synergy draw is capped"
+$source = 'core/src/server/coa/AscensionWildcard.cpp'
+
+Edit-Core $source @'
+    std::vector<std::uint32_t> const build(known.begin(), known.end());
+    std::vector<std::uint32_t> weights;
+    std::uint32_t total = 0;
+    for (Entry const* candidate : candidates)
+        total += weights.emplace_back(SynergyScore(tables, candidate->EntryId, build, synergy));
+    std::size_t index = 0;
+    bool const synergyRoll = total && random(100) < synergy.ChancePercent;
+    if (synergyRoll)
+    {
+        std::uint32_t roll = random(total);
+        while (roll >= weights[index])
+            roll -= weights[index++];
+    }
+    else
+        index = random(std::uint32_t(candidates.size()));
+'@ @'
+    std::vector<std::uint32_t> const build(known.begin(), known.end());
+    std::vector<std::uint32_t> weights;
+    std::uint32_t total = 0;
+    for (Entry const* candidate : candidates)
+        total += weights.emplace_back(SynergyScore(tables, candidate->EntryId, build, synergy));
+    // Wildcard (patch B8): no entry takes more than Wildcard.Synergy.MaxSharePercent of a synergy draw; the share it
+    // loses goes to an even draw from the whole pool.
+    std::uint32_t const drawn = total;
+    std::uint32_t const maxShare = std::min<std::uint32_t>(100,
+        sConfigMgr->GetOption<uint32>("Wildcard.Synergy.MaxSharePercent", 0));
+    if (maxShare && maxShare < 100 && total)
+    {
+        std::uint32_t const cap = std::max<std::uint32_t>(1, std::uint32_t(std::uint64_t(total) * maxShare / 100));
+        total = 0;
+        for (std::uint32_t& weight : weights)
+            total += weight = std::min(weight, cap);
+    }
+    std::size_t index = 0;
+    bool synergyRoll = total && random(100) < synergy.ChancePercent;
+    if (synergyRoll)
+    {
+        std::uint32_t roll = random(drawn);
+        synergyRoll = roll < total;
+        if (synergyRoll)
+            while (roll >= weights[index])
+                roll -= weights[index++];
+        else
+            index = random(std::uint32_t(candidates.size()));
+    }
+    else
+        index = random(std::uint32_t(candidates.size()));
+'@ 'the synergy draw in RollLevelEntry'
+
+Edit-Core $source "char const* RollAbilities(Player* player, Request const& request)`n{`n" @'
+// Wildcard (patch B8): the entries a Scroll of Fortune rerolled away, newest first, per specialization and kind.
+constexpr std::uint32_t REROLL_MEMORY_LIMIT = 30;
+
+std::string RerolledSource(Player const* player, bool talent)
+{
+    return SpecSource(player, talent ? "wcme.wildcard.rerolled.talents" : "wcme.wildcard.rerolled.abilities");
+}
+
+std::uint32_t RerollMemory()
+{
+    return std::min(REROLL_MEMORY_LIMIT, sConfigMgr->GetOption<uint32>("Wildcard.RerollMemory", 0));
+}
+
+void RememberReroll(Player* player, uint32 entryId, bool talent)
+{
+    std::uint32_t const memory = RerollMemory();
+    if (!memory || !entryId)
+        return;
+    std::string const source = RerolledSource(player, talent);
+    std::vector<uint32> kept{ entryId };
+    for (std::size_t index = 0; index < REROLL_MEMORY_LIMIT && kept.size() < memory; ++index)
+        if (uint32 const stored = SettingAt(player, source, index); stored && stored != entryId)
+            kept.push_back(stored);
+    for (std::size_t index = 0; index < REROLL_MEMORY_LIMIT; ++index)
+        if (index < kept.size() || SettingAt(player, source, index))
+            player->UpdatePlayerSetting(source, uint32(index), index < kept.size() ? kept[index] : 0);
+}
+
+std::unordered_set<uint32> RecentlyRerolledSpells(Player const* player, std::vector<Slot> const& carded)
+{
+    std::unordered_set<uint32> spells;
+    std::uint32_t const memory = RerollMemory();
+    for (bool talent : { false, true })
+        for (std::size_t index = 0; index < memory; ++index)
+            if (uint32 const entryId = SettingAt(player, RerolledSource(player, talent), index))
+                if (std::none_of(carded.begin(), carded.end(),
+                        [entryId](Slot const& card) { return card.EntryId == entryId; }))
+                    if (std::vector<std::uint32_t> const ranks = RankSpellsOf(entryId); !ranks.empty())
+                        spells.insert(ranks.front());
+    return spells;
+}
+
+char const* RollAbilities(Player* player, Request const& request)
+{
+
+'@ 'the start of RollAbilities'
+
+Edit-Core $source @'
+    std::optional<Slot> const rolled = RollLevelEntry(Loaded, slots, player->GetLevel(),
+        FirstSetting(player, SpecSource(player, UNLEARNED_SETTING)),
+        [](uint32 bound) { return urand(0, bound - 1); },
+        [player](uint32 spellId) { return InAbilityPool(spellId) && CanTake(player, spellId); },
+        CardedEntries(Loaded, cards, player->GetLevel()), synergy, &trace);
+'@ @'
+    // Wildcard (patch B8): what Scrolls of Fortune rerolled away lately is left out while anything else can roll.
+    std::vector<Slot> const carded = CardedEntries(Loaded, cards, player->GetLevel());
+    std::unordered_set<uint32> const recent = RecentlyRerolledSpells(player, carded);
+    auto const roll = [&](bool skipRecent)
+    {
+        return RollLevelEntry(Loaded, slots, player->GetLevel(),
+            FirstSetting(player, SpecSource(player, UNLEARNED_SETTING)),
+            [](uint32 bound) { return urand(0, bound - 1); },
+            [player, &recent, skipRecent](uint32 spellId)
+            {
+                return InAbilityPool(spellId) && CanTake(player, spellId) && !(skipRecent && recent.contains(spellId));
+            },
+            carded, synergy, &trace);
+    };
+    std::optional<Slot> rolled = roll(true);
+    if (!rolled && !recent.empty())
+        rolled = roll(false);
+
+'@ 'the roll in RollAbilities'
+
+Edit-Core $source "    player->UpdatePlayerSetting(SpecSource(player, UNLEARNED_SETTING), 0, entryId);`n" @'
+    player->UpdatePlayerSetting(SpecSource(player, UNLEARNED_SETTING), 0, entryId);
+    RememberReroll(player, entryId, talent); // Wildcard (patch B8)
+
+'@ 'the unlearned entry in UnlearnWithScroll'
