@@ -3,7 +3,7 @@
 # builds grow toward 10k: the owner multiplies with crit, haste and percentage bonuses, the pet took only 22% of the
 # owner's attack power.
 # 1. Glyph of the Ghoul and Ravenous Dead give the attack power share their tooltips state. The glyph promises an
-#    additional 40% of the owner's stats; patch 38 applied it as 40% OF the 22% share (22 -> 31%). Now the glyph adds
+#    additional 40% of the owner's stats; patch 38 applied it as 40% OF the 22% share (22 -> 30%). Now the glyph adds
 #    its amount as points (22 + 40 = 62%) and Ravenous Dead raises the result by its share boost (rank 3: x1.6), capped
 #    at 100% of the owner's attack power (about 99% with both; the order and cap are Fable's ruling of 11 Dec, which
 #    James chose). Attack power only: the stamina share keeps patch 38's rule, so pets do not out-tank players. The
@@ -13,7 +13,7 @@
 #    charmed creatures) with a player owner uses the owner's melee crit chance (the higher of melee and ranged) as its
 #    base physical crit in place of the flat 5%; the pet's own crit talents and passives still add on top, and a crit
 #    aura both carry (Leader of the Pack and other party or raid buffs) counts once (PR 550 review). It also
-#    attacks faster by the owner's haste rating from gear (the higher of melee and ranged rating; not the permanent
+#    attacks faster by the owner's haste rating (gear, enchants and rating procs; the higher of melee and ranged rating; not the permanent
 #    ghoul, whose scaling aura 51996 already copies the owner's whole haste). Buffs are left out
 #    of the haste on purpose: party and raid haste buffs already reach the pet directly. The pet's character sheet
 #    keeps showing its base attack speed; the swings are faster. Setting: Wildcard.PetsInheritCritHaste, read once.
@@ -84,10 +84,10 @@ static float WcmePetBaseMeleeCrit(Unit const* unit)
 
 static float WcmePetOwnerHasteFactor(Unit const* unit)
 {
-    if (unit->HasAura(51996)) // the permanent ghoul already copies its owner's whole melee haste (spell_dk_pet_scaling)
-        return 1.0f;
     if (Player const* owner = WcmeInheritingPetOwner(unit))
     {
+        if (unit->HasAura(51996)) // the permanent ghoul already copies its owner's whole melee haste (spell_dk_pet_scaling)
+            return 1.0f;
         float const haste = std::max(owner->GetRatingBonusValue(CR_HASTE_MELEE), owner->GetRatingBonusValue(CR_HASTE_RANGED));
         if (haste > 0.0f)
             return 100.0f / (100.0f + haste);
