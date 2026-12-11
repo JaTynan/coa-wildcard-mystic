@@ -58,7 +58,7 @@ modules\wildcard.conf | Wildcard.FreeScrolls = 0
 modules\wildcard.conf | Wildcard.StockTankStanceThreat = 2.5
 # Rage from runic power (11 Dec, James, bug fix; patches/B7-hero-runic-power-rage.ps1): every runic power gain also gives
 # a Hero (active power rage) the same amount as rage, times this: rune abilities that land (1 = 10 rage for Icy Touch,
-# 15 for Scourge Strike), Horn of Winter, Butchery, Chill of the Grave and other runic power effects. 0 = off (stock:
+# 15 for Scourge Strike) and runic power effects and regeneration (CoA's Butchery, Chill of the Grave copies). 0 = off (stock:
 # rage only from swings and damage taken). Read at the first runic power gain; needs the build with B7.
 modules\wildcard.conf | Wildcard.HeroRuneRage = 1
 # Moving interrupts casts (2 Dec, James; patches/16-moving-interrupts-casts.ps1; player report #348): CoA's spell data
