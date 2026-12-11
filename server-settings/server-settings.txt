@@ -608,6 +608,23 @@ modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.WorldChancePct = 90
 modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.TownChancePct = 15
 modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.WorldCooldownMinutes = 3
 modules\playerbots.conf | AiPlayerbot.WildcardBuffStrangers.TownCooldownMinutes = 15
+# Bots notice the real players around them (11 Dec, James chose these from the ideas round; patches/B2-bots-notice-
+# players.ps1, needs the build with it and with A6). Good Samaritan: a free random bot on foot that passes a real player
+# of its faction (30 yd, outside dungeons and battlegrounds) resurrects them when they lie dead and have not released,
+# and helps when they are losing a fight (under half health or two or more enemies): a heal under 60% health, else it
+# attacks their enemy if it is no more than 5 levels below them. Out in the wild (never a city, town, inn or sanctuary)
+# a bot on its own may ask a lone player within 3 levels to group: InviteChancePct once per bot and player every 10
+# minutes, at most one ask per player every InviteCooldownMinutes from all bots (0 = never ask). When the player accepts,
+# the bot follows them and hands them the lead. Emote back: bots answer a real player's emote with a gesture (never
+# another bot's emote, so no chain as on 7 Nov), unless AI chat (OllamaChat.Enable) is on, which answers emotes itself.
+# A bot passing within 10 yd of a real player of its faction may wave, nod, bow, salute or say hello: WaveChancePct once
+# per bot and player every 10 minutes, at most one gesture per player a minute (0 = no passing gestures). 0 = off.
+# Read at server start and on .reload config (emote answers: when a bot logs in).
+modules\playerbots.conf | AiPlayerbot.WildcardGoodSamaritan = 1
+modules\playerbots.conf | AiPlayerbot.WildcardGoodSamaritan.InviteChancePct = 15
+modules\playerbots.conf | AiPlayerbot.WildcardGoodSamaritan.InviteCooldownMinutes = 60
+modules\playerbots.conf | AiPlayerbot.WildcardEmoteBack = 1
+modules\playerbots.conf | AiPlayerbot.WildcardEmoteBack.WaveChancePct = 25
 # Lag baseline night (30 Nov, James: "turn off lots of features and slowly bring them back online until we find
 # the issue"). The 19 Nov update (SQUID 2.9.4 to 3.0, with CoA's living world, economy, souls and chat) is when the
 # lag began; the bot-activity settings are the same as when 1,250 bots and 4 players ran well. So for ONE evening
@@ -953,8 +970,13 @@ modules\coa.conf | CoA.MysticEnchants.AscensionStacks = 1
 # ---------------------------------------------------------------- AI chat for bots (mod-ollama-chat, builds from 5 Nov)
 # Ollama on trundle (10.59.10.10, fixed in UniFi) with gemma3:12b (7 Nov; llama3.1:8b chatter was flat). Random chatter tuned for players who have
 # played WoW since vanilla: old memes, Wildcard dice and enchants, Blizzard jokes, and bots that suspect they are AI.
-# Off for the lag baseline night (30 Nov, see "Lag baseline night"): no AI chat from bots that evening. To end it: 1.
-modules\mod_ollama_chat.conf | OllamaChat.Enable = 0
+# Off for the lag baseline night (30 Nov, see "Lag baseline night"); it was never brought back, though nothing since
+# has pointed at it. Back on 11 Dec (James chose it from the bot awareness ideas): bots answer when you talk to them,
+# comment on what happens near you and chat now and then, more calmly than before (below). The model runs on trundle,
+# so the VM only sends requests. Needs Ollama running on trundle; at most 4 requests wait at once, so a stopped trundle
+# cannot pile them up. To turn off: 0.
+modules\mod_ollama_chat.conf | OllamaChat.Enable = 1
+modules\mod_ollama_chat.conf | OllamaChat.MaxConcurrentQueries = 4
 modules\mod_ollama_chat.conf | OllamaChat.Url = http://10.59.10.10:11434/api/generate
 modules\mod_ollama_chat.conf | OllamaChat.Model = gemma3:12b
 # One style guide for every line (ambient chatter, replies, events): how real players type, words to avoid, example voice.
@@ -974,11 +996,12 @@ modules\mod_ollama_chat.conf | OllamaChat.NumPredict = 120
 # More chatter: at most about 10 players, so the world should not feel empty. Roughly 3-4x the module's defaults (7 Nov: a touch livelier).
 # 8 Nov: with bots only awake near players there are fewer bots around to talk, so each one chats a little more often
 # (every 10-35 s, was 15-50), up to 5 per player (was 3), and others join in more (25%, was 15%).
-modules\mod_ollama_chat.conf | OllamaChat.MinRandomInterval = 10
-modules\mod_ollama_chat.conf | OllamaChat.MaxRandomInterval = 35
+# 11 Dec, back on: calmer, with 600 bots mostly awake (every 30-90 s, was 10-35; up to 3 per player, was 5). Undo: 10, 35, 5.
+modules\mod_ollama_chat.conf | OllamaChat.MinRandomInterval = 30
+modules\mod_ollama_chat.conf | OllamaChat.MaxRandomInterval = 90
 modules\mod_ollama_chat.conf | OllamaChat.RandomChatterRealPlayerDistance = 400.0
 modules\mod_ollama_chat.conf | OllamaChat.RandomChatterBotCommentChance = 25
-modules\mod_ollama_chat.conf | OllamaChat.RandomChatterMaxBotsPerPlayer = 5
+modules\mod_ollama_chat.conf | OllamaChat.RandomChatterMaxBotsPerPlayer = 3
 modules\mod_ollama_chat.conf | OllamaChat.BotReplyChance.Say = 35
 modules\mod_ollama_chat.conf | OllamaChat.BotReplyChance.Channel = 8
 modules\mod_ollama_chat.conf | OllamaChat.BotReplyChance.Party = 35
