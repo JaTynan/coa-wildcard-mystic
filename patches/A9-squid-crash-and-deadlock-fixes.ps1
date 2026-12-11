@@ -9,10 +9,13 @@
 #     playerbots_random_bots rows) were saved as a DELETE then an INSERT in one transaction, and hundreds of bots
 #     logging in together made those transactions deadlock on the table's indexes (MySQL error 1213). Now one
 #     INSERT ... ON DUPLICATE KEY UPDATE, on a table kept to one row per (owner, bot, event).
-#     Upstream ships that key as a bot-database SQL update, which our build does not install. So the first save after
-#     each start checks for the key, and when it is missing removes duplicate rows (keeping the newest of each) and
-#     adds it, once; the key then stays for good. If adding it fails, saves keep the old DELETE then INSERT, as
-#     before, and the log says so. The start-up log line "Playerbots: random bot events written ..." says which.
+#     With one playerbots database worker (the default) those transactions already run one at a time, so here the
+#     gain is mainly one round trip instead of four per save during the login burst.
+#     Upstream ships that key as a bot-database SQL update, which our build does not install. So at start-up, before
+#     the world runs (RandomPlayerbotMgr::Init), the server checks for the key and, when it is missing, removes
+#     duplicate rows (keeping the newest of each) and adds it, once, waiting at most 10 s for a table lock; the key
+#     then stays for good. If adding it fails, saves keep the old DELETE then INSERT, as before. The start-up log
+#     line "Playerbots: random bot events written ..." says which.
 #     To undo on the database: ALTER TABLE playerbots_random_bots DROP KEY owner_bot_event (the old code works with
 #     or without it).
 #
@@ -46,7 +49,50 @@ Edit-Squid 'core/modules/mod-playerbots/src/Script/Playerbots.cpp' @'
         PlayerbotAI* botAI = PlayerbotsMgr::instance().GetPlayerbotAI(player);
 '@ 'the start of OnDestructPlayer'
 
-# 2. SetEventValue writes one statement once the table has its (owner, bot, event) key.
+# 2a. At start-up, before the world runs: the unique key owner_bot_event, added once if missing.
+Edit-Squid 'core/modules/mod-playerbots/src/Bot/RandomPlayerbotMgr.cpp' @'
+void RandomPlayerbotMgr::Init()
+{
+'@ @'
+static bool wcEventKey = false;
+
+static void WildcardEnsureRandomBotEventKey()
+{
+    auto hasKey = []()
+    {
+        return PlayerbotsDatabase.Query(
+                   "SELECT 1 FROM information_schema.statistics WHERE table_schema = DATABASE() AND "
+                   "table_name = 'playerbots_random_bots' AND index_name = 'owner_bot_event'") != nullptr;
+    };
+    wcEventKey = hasKey();
+    if (!wcEventKey)
+    {
+        PlayerbotsDatabase.DirectExecute("SET SESSION lock_wait_timeout = 10");
+        PlayerbotsDatabase.DirectExecute(
+            "DELETE r1 FROM playerbots_random_bots r1 JOIN playerbots_random_bots r2 ON r1.owner = r2.owner AND "
+            "r1.bot = r2.bot AND r1.event <=> r2.event AND r1.id < r2.id");
+        PlayerbotsDatabase.DirectExecute(
+            "ALTER TABLE playerbots_random_bots ADD UNIQUE KEY owner_bot_event (owner, bot, event)");
+        PlayerbotsDatabase.DirectExecute("SET SESSION lock_wait_timeout = DEFAULT");
+        wcEventKey = hasKey();
+    }
+    LOG_INFO("server.loading", "Playerbots: random bot events written {}", wcEventKey ?
+             "in one statement (unique key owner_bot_event)" :
+             "by DELETE then INSERT (the unique key owner_bot_event could not be added)");
+}
+
+void RandomPlayerbotMgr::Init()
+{
+'@ 'the start of RandomPlayerbotMgr::Init'
+
+Edit-Squid 'core/modules/mod-playerbots/src/Bot/RandomPlayerbotMgr.cpp' @'
+    PlayerbotsDatabase.Execute("DELETE FROM playerbots_random_bots WHERE event = 'add'");
+'@ @'
+    WildcardEnsureRandomBotEventKey();  // Wildcard (patch A9)
+    PlayerbotsDatabase.Execute("DELETE FROM playerbots_random_bots WHERE event = 'add'");
+'@ 'the add-event clean-up in RandomPlayerbotMgr::Init'
+
+# 2b. SetEventValue writes one statement once the table has its (owner, bot, event) key.
 Edit-Squid 'core/modules/mod-playerbots/src/Bot/RandomPlayerbotMgr.cpp' @'
                                          std::string const& data)
 {
@@ -81,33 +127,8 @@ Edit-Squid 'core/modules/mod-playerbots/src/Bot/RandomPlayerbotMgr.cpp' @'
 '@ @'
                                          std::string const& data)
 {
-    // Wildcard (patch A9, SQUID 3.2.2): one statement instead of a DELETE then an INSERT, which deadlocked (MySQL error
-    // 1213) when many bots logged in at once. Needs the unique key owner_bot_event, added here once if missing.
-    static std::once_flag wcEventKeyChecked;
-    static bool wcEventKey = false;
-    std::call_once(wcEventKeyChecked, []()
-    {
-        auto hasKey = []()
-        {
-            return PlayerbotsDatabase.Query(
-                       "SELECT 1 FROM information_schema.statistics WHERE table_schema = DATABASE() AND "
-                       "table_name = 'playerbots_random_bots' AND index_name = 'owner_bot_event'") != nullptr;
-        };
-        wcEventKey = hasKey();
-        if (!wcEventKey)
-        {
-            PlayerbotsDatabase.DirectExecute(
-                "DELETE r1 FROM playerbots_random_bots r1 JOIN playerbots_random_bots r2 ON r1.owner = r2.owner AND "
-                "r1.bot = r2.bot AND r1.event <=> r2.event AND r1.id < r2.id");
-            PlayerbotsDatabase.DirectExecute(
-                "ALTER TABLE playerbots_random_bots ADD UNIQUE KEY owner_bot_event (owner, bot, event)");
-            wcEventKey = hasKey();
-        }
-        LOG_INFO("server.loading", "Playerbots: random bot events written {}", wcEventKey ?
-                 "in one statement (unique key owner_bot_event)" :
-                 "by DELETE then INSERT (the unique key owner_bot_event could not be added)");
-    });
-
+    // Wildcard (patch A9, SQUID 3.2.2): one statement instead of a DELETE then an INSERT once the table has the unique
+    // key owner_bot_event (WildcardEnsureRandomBotEventKey, at start-up).
     if (!wcEventKey)
     {
         PlayerbotsDatabaseTransaction trans = PlayerbotsDatabase.BeginTransaction();
