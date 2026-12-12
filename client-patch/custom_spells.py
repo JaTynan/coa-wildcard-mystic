@@ -119,6 +119,9 @@ LASTS_3_SEC = 27                   # duration index: the script renews the pet b
 # mystic-enchants-scripts.patch, its Scourge Strike proc in sql/enchants/238-dk-enchant-code.sql)
 ACCELERATED_DECAY = 9990073        # the card: Scourge Strike makes your DoTs on the target tick twice at once
 ACCELERATED_DECAY_COOLDOWN = 9990074  # hidden: 10 sec between uses
+# Blighted Earth (Mystic Enchant card, client-patch/custom_cards.py; patches/C2-disease-pull-rework.ps1 reads it in the
+# stock Death and Decay script)
+BLIGHTED_EARTH = 9990075           # the card: Death and Decay gives enemies it hits your missing Blood Plague and Frost Fever
 LASTS_10_SEC = 1                   # duration index
 MECHANIC_IMMUNITY, MECHANIC_DURATION_MOD = 77, 232  # aura types; misc = the mechanic
 MECHANIC_FEAR, MECHANIC_ROOT, MECHANIC_SNARE, MECHANIC_STUN = 5, 7, 11, 12
@@ -570,6 +573,11 @@ SPELLS[ACCELERATED_DECAY] = ('Accelerated Decay',
                              {4: PASSIVE})
 SPELLS[ACCELERATED_DECAY_COOLDOWN] = ('Accelerated Decay', 'Accelerated Decay can\'t be used again yet.', '', 3141, 0,
                                       [(DUMMY, 0, 0)], {4: HIDDEN, 40: LASTS_10_SEC})
+SPELLS[BLIGHTED_EARTH] = ('Blighted Earth',
+                          'Your Death and Decay gives each enemy it hits your Blood Plague and Frost Fever, if it lacks '
+                          'them.',
+                          '', 264, 0, [(DUMMY, 0, 0)],  # Crypt Fever's icon
+                          {4: PASSIVE})
 SPELLS[APOSTATE_HOLY_FIRE_HIT] = ('Flames of the Apostate', 'Holy Fire has 6% more chance to hit.', '', 4828, 0,
                                   [(ADD_FLAT_MODIFIER, 6, SPELLMOD_RESIST_MISS_CHANCE)],
                                   {4: HIDDEN, 122: 0x100000, 208: 6})  # Holy Fire's class mask (Priest)
@@ -597,6 +605,8 @@ SCRIPTS = {
     BARRIER_SHIELD: 'spell_wcme_manaforged_barrier',  # patches/60-manaforged-barrier.ps1
     FEEDING_FRENZY_CARD: 'spell_wcme_feeding_frenzy',  # mystic-enchants-scripts.patch
     ACCELERATED_DECAY: 'spell_wcme_accelerated_decay',  # mystic-enchants-scripts.patch
+    52212: 'spell_wcme_blighted_earth',  # Blighted Earth: Death and Decay's damage (patches/C2-disease-pull-rework.ps1)
+    1152212: 'spell_wcme_blighted_earth',  # and CoA's copy of it
     20578: 'spell_wcme_cannibalize',  # Cannibalize's channel: Grave Feast charges and Gorged (patches/72-racial-grave-defiance.ps1)
 }
 
