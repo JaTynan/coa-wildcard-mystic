@@ -892,7 +892,7 @@ modules\playerbots.conf | AiPlayerbot.WildcardPartyReactDelay = 50
 modules\playerbots.conf | AiPlayerbot.WildcardWsgRoutes = 1
 # Battleground idle-bot log (12 Dec, James: Warsong Gulch bots stood still and did not fight back; patches/C8-bg-bots-
 # idle-log.ps1). A bot a real player has hit for 8 s in a battleground writes one Server.log line (wcme.bg) with
-# its last damage or heal, AI state, last action, target and movement. At most one line per bot a
+# its last damage or heal (-1 ms = none this episode), AI state, last action, target and movement. At most one line per bot a
 # minute. 0 = off. Diagnostic only. Does nothing until a build with patch C8 is installed. Read at server start.
 modules\playerbots.conf | AiPlayerbot.WildcardBgIdleLog = 1
 # Bots in groups (13 Nov): half the random bots travel alone, 30% in pairs, 15% in groups of four and 5% in groups of
