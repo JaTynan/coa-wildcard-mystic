@@ -795,8 +795,10 @@ modules\playerbots.conf | AiPlayerbot.CoaWorld.BotOnlyBgPace.Enable = 1
 # BotWakeRange: an awake bot keeps creatures updating only within this many yards (0 = visibility range, about 100).
 # Cells are 66.7 yd blocks: 100 yd wakes about 16 cells round a bot, 66 about 9, 50 about 6.
 # Suggested test values: 1, 1000, 66 (then 50). Undo: 0, 0, 0.
-modules\playerbots.conf | AiPlayerbot.CoaWorld.SleepingBotsWakeNothing = 0
-modules\playerbots.conf | AiPlayerbot.CoaWorld.SleepingBotPaceMs = 0
+# Test step 1 (13 Dec evening, James 12 Dec): the two sleeping-bot parts on, wake range still 0. Compared with the
+# 12 Dec evening on #522 (mean 33 ms, p95 ~64, 1.3% minutes 1 s+). Undo: 0, 0.
+modules\playerbots.conf | AiPlayerbot.CoaWorld.SleepingBotsWakeNothing = 1
+modules\playerbots.conf | AiPlayerbot.CoaWorld.SleepingBotPaceMs = 1000
 modules\playerbots.conf | AiPlayerbot.CoaWorld.BotWakeRange = 0
 modules\playerbots.conf | AiPlayerbot.CoaWorld.StateFile.Enable = 0
 # Measuring only. The world server records how long one pass of its game loop took, once a minute, every time (it
