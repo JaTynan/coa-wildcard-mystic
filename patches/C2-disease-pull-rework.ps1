@@ -8,8 +8,8 @@
 #   ids count, matched by name), so a tick never refreshes one; immune enemies are skipped.
 # - Pestilence spreads all diseases (compatibility): besides Blood Plague and Frost Fever, every other disease
 #   damage-over-time aura the caster has on the main target (dispel type Disease with a periodic damage or leech
-#   effect, such as Unholy Blight; never bleeds or Magic DoTs) is copied to each nearby enemy that lacks it, at the same
-#   tick amount, with a fresh duration. Player-controlled casters only. Setting Wildcard.PestilenceSpreadsAllDiseases.
+#   effect, such as Plague Swarm or Lichplague; Unholy Blight is not a disease in the data; never bleeds or Magic
+#   DoTs) is copied to each nearby enemy that lacks it, at the same tick amount, with a fresh duration. Player-controlled casters only. Setting Wildcard.PestilenceSpreadsAllDiseases.
 #   Pestilence still spreads only the stock Blood Plague and Frost Fever, as before; copies under other ids are skipped.
 # - Glyph of Scourge Strike extends all diseases (compatibility): the glyph's +3 s per Scourge Strike, up to 9 s (plus
 #   Epidemic) over the normal duration, now covers every disease damage-over-time aura of the caster's on the target,

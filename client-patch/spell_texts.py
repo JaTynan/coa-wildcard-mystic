@@ -98,7 +98,7 @@ FLARE_STRIKE_COPY_TEXT = (FLARE_STRIKE_BASE + '\n\n@ext:Volley modifiers also ap
 
 
 def pestilence_text(client_text):
-    return client_text + '\n\nAlso spreads your other diseases on the target, such as Unholy Blight.'
+    return client_text + '\n\nAlso spreads your other diseases on the target, such as Plague Swarm or Lichplague.'
 
 
 def glyph_of_scourge_strike_text(client_text):
