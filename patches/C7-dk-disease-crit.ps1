@@ -5,7 +5,9 @@
 #   periodic damage or leech) and Unholy Blight (50536, 1150536) can critically strike, when nothing else already
 #   lets it. Melee and ranged class diseases use your melee or ranged crit, magic class ones your spell crit for
 #   their school, as the core does for Blood Plague and Frost Fever; diseases with no damage class (several Frost
-#   Fever copies) use your spell crit for their school and crit for 150%, like a spell.
+#   Fever copies) use your spell crit for their school (Ascension school crit auras included) and crit for 150%, like
+#   a spell; a player target's resilience still lowers their chance. Unholy Blight's Reborn copy (1150536) was flagged
+#   cannot-crit; file 315 clears that.
 # Companion data PR: sql/enchants/315-rimebound-shadow-crit.sql (the Rimebound Shadow burst can crit).
 # Run by the build from the workspace root, after every earlier script. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -52,7 +54,8 @@ static float WcmeDiseaseCritChance(Player* owner, SpellInfo const* spellInfo)
         return 0.0f;
 
     float chance = (schoolMask & SPELL_SCHOOL_MASK_NORMAL) ? owner->GetFloatValue(PLAYER_CRIT_PERCENTAGE) :
-        owner->GetFloatValue(static_cast<uint16>(PLAYER_SPELL_CRIT_PERCENTAGE1) + GetFirstSchoolInMask(schoolMask));
+        owner->GetFloatValue(static_cast<uint16>(PLAYER_SPELL_CRIT_PERCENTAGE1) + GetFirstSchoolInMask(schoolMask)) +
+        owner->GetTotalAuraModifierByMiscMask(SPELL_AURA_ASCENSION_MOD_CRIT_CHANCE, schoolMask);
     owner->ApplySpellMod(spellInfo->Id, SPELLMOD_CRITICAL_CHANCE, chance);
     return chance;
 }
@@ -86,5 +89,7 @@ $replacement = @'
     // Wildcard (patch C7): a no-class disease keeps its chance (the core gives no crit taken to that class)
     if (target && critChance > 0.0f && GetSpellInfo()->DmgClass != SPELL_DAMAGE_CLASS_NONE)
         critChance = target->SpellTakenCritChance(caster, GetSpellInfo(), GetSpellInfo()->GetSchoolMask(), critChance, BASE_ATTACK, true);
+    else if (target && critChance > 0.0f && target->IsPlayer())
+        Unit::ApplyResilience(target, &critChance, nullptr, false, CR_CRIT_TAKEN_SPELL);
 '@
 Edit-Core $file $anchor $replacement 'the crit taken step in CalcPeriodicCritChance'
