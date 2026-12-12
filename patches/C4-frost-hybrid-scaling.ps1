@@ -1,15 +1,18 @@
 # Frost scales with attack power and spell power (James, 12 Dec 2026, "Frozen Conduit" as a base change): a Wildcard
 # Hero's frost build should work with physical or caster gear, so every player Frost spell and ability now scales
 # with both. A Frost-only damage spell (direct or over time) with a spell power coefficient and no attack power one
-# also gains attack power at the same coefficient (Frostbolt, Ice Lance, Cone of Cold, Frost Shock and other mage and
-# shaman frost); one with an attack power coefficient and no spell power one also gains spell power at the same
-# coefficient (Icy Touch, Howling Blast, Frost Fever). A spell that already has both, or neither, is unchanged; gear of
-# the spell's own stat deals what it did before. Players and bots alike (bots are players). Attack power modifiers such
-# as Impurity are not carried into the new spell power term. Weapon damage strikes (Frost Strike,
-# Obliterate) use the weapon path and are not touched. Attack power is the higher of melee and ranged, each with the
-# target's attacker bonus; the spell power side uses the same total spell power the spell's own coefficient uses.
-# Setting Wildcard.FrostHybridScaling: 1 = on, 0 = stock, read once. Run by the build from the workspace root after
-# the numeric patches. Throws if an anchor is gone. Listed in CHANGES.md.
+# also gains attack power at 65% of that coefficient (Frostbolt, Ice Lance, Cone of Cold, Frost Shock and other mage
+# and shaman frost). James chose "slightly lower attack power scaling"; 65% is the rate Ascension's own two-stat frost
+# spells such as Ice Age use. One with an attack power coefficient and no spell power one also gains spell power at
+# the same coefficient (Icy Touch, Howling Blast, Frost Fever). A spell that already has both, or neither, is
+# unchanged; gear of the spell's own stat deals what it did before. Players and bots alike (bots are players).
+# Attack power modifiers such as Impurity are not carried into the new spell power term. Weapon damage strikes (Frost
+# Strike, Obliterate) use the weapon path and are not touched. Attack power is the caster's higher of melee and
+# ranged, then that side's attacker bonus on the target, so Hunter's Mark does not lift a caster with no ranged attack
+# power. The spell power side uses the same total spell power the spell's own coefficient uses.
+# Settings, read once: Wildcard.FrostHybridScaling (1 = on, 0 = stock) and Wildcard.FrostHybridAttackPowerRate
+# (0.65). Run by the build from the workspace root after the numeric patches. Throws if an anchor is gone. Listed in
+# CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
@@ -65,11 +68,12 @@ $replacement = @'
             modOwner->ApplySpellMod(spellProto->Id, SPELLMOD_BONUS_MULTIPLIER, hybridCoeff);
             hybridCoeff /= 100.0f;
         }
-        float const meleePower = GetTotalAttackPowerValue(BASE_ATTACK) +
-            float(victim->GetTotalAuraModifier(SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS));
-        float const rangedPower = GetTotalAttackPowerValue(RANGED_ATTACK) +
-            float(victim->GetTotalAuraModifier(SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS));
-        DoneTotal += int32(std::max(meleePower, rangedPower) * hybridCoeff * CalculateLevelPenalty(spellProto) * stack);
+        static float const attackPowerRate = sConfigMgr->GetOption<float>("Wildcard.FrostHybridAttackPowerRate", 0.65f);
+        bool const ranged = GetTotalAttackPowerValue(RANGED_ATTACK) > GetTotalAttackPowerValue(BASE_ATTACK);
+        float const attackPower = GetTotalAttackPowerValue(ranged ? RANGED_ATTACK : BASE_ATTACK) +
+            float(victim->GetTotalAuraModifier(ranged ? SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS :
+                SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS));
+        DoneTotal += int32(attackPower * hybridCoeff * attackPowerRate * CalculateLevelPenalty(spellProto) * stack);
     }
     else if (wildcardFrostHybrid && wildcardApCoeff > 0.0f && coeff <= 0.0f)
         DoneTotal += int32(wildcardApCoeff * DoneAdvertisedBenefit);
