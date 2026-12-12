@@ -72,6 +72,10 @@ modules\wildcard.conf | Wildcard.GlyphOfScourgeStrikeAllDiseases = 1
 # bots; weapon strikes unchanged. 1 = on, 0 = stock. Read once after start; needs the build with C4.
 modules\wildcard.conf | Wildcard.FrostHybridScaling = 1
 modules\wildcard.conf | Wildcard.FrostHybridAttackPowerRate = 0.65
+# Death Knight spells in druid forms (James, 12 Dec; patches/C5-dk-spells-in-druid-forms.ps1): in Cat, Bear, Dire Bear
+# or Moonkin form, Death Knight spells that need no weapon can be cast. Weapon strikes and Frost Presence
+# still can't. Players and bots. 1 = on, 0 = as before. Read once after start; needs the build with C5 and the client patch.
+modules\wildcard.conf | Wildcard.DeathKnightSpellsInDruidForms = 1
 # Moving interrupts casts (2 Dec, James; patches/16-moving-interrupts-casts.ps1; player report #348): CoA's spell data
 # lost the "interrupted by movement" flag on 19 class abilities with a cast time (Fireball, Lightning Bolt, Healing Wave,
 # Immolate and others), so they could be cast while running. 1 = restore it (stock rule), 0 = CoA's data. Read at server
