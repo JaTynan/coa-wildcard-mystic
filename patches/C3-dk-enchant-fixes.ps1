@@ -13,8 +13,8 @@
 #   per stack (the 10% in its data's second effect, which no handler read), bound in sql/enchants/150-custom-spells.sql.
 # - Death Tap (taught by 852455, spell 288800): a bare dummy, so it did nothing. New script spell_wcme_death_tap costs
 #   the percent of maximum health in its second effect (10%; never the last point) and turns one
-#   ready rune into a Death Rune: its aura 288801 converts a Blood rune, and when none is ready the script converts a
-#   ready Frost or Unholy rune under the same aura, so it reverts when the aura ends. With no ready rune the cast fails
+#   ready rune into a Death Rune under its aura 288801 (whose own amount is 0, so the script does the converting),
+#   so it reverts when the aura ends. With no ready rune the cast fails
 #   and costs nothing. Bound in file 150.
 # Run by the build from the workspace root, after every earlier script. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
