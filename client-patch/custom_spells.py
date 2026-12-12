@@ -607,14 +607,14 @@ SPELLS[MISSILE_BATTERY] = ('Missile Battery',
                            {4: 0, 29: 120000, 34: TAKEN_HITS, 35: 100, 36: 20, 40: LASTS_30_SEC, 205: 133, 206: 1500})
 SPELLS[BATTERY_MISSILE] = ('Arcane Missile', 'Arcane damage from Missile Battery.', '', ICON_ARCANE_MISSILES, 0, [],
                            {4: 0, 40: 0, 46: RANGE_30_YARDS, 47: as_float(20.0), 71: SCHOOL_DAMAGE, 74: 1, 80: 209,
-                            86: TARGET_ENEMY, 131: VISUAL_ARCANE_MISSILE, 216: ONE, 225: ARCANE, 229: as_float(0.286)})
+                            86: TARGET_ENEMY, 131: VISUAL_ARCANE_MISSILE, 213: 1, 216: ONE, 225: ARCANE, 229: as_float(0.286)})
 SPELLS[OVERCHARGED_WARD] = ('Overcharged Ward',
                             'Damage soaked by your absorb shields charges your ward. Each 1000 absorbed releases a Ward '
                             'Detonation, dealing Arcane damage to all enemies within 10 yards. At most once every 2 sec.',
                             '', ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {4: PASSIVE})
 SPELLS[WARD_DETONATION] = ('Ward Detonation', 'Arcane damage to enemies around you.', '', ICON_ARCANE_EXPLOSION, 0, [],
                            {4: 0, 40: 0, 71: SCHOOL_DAMAGE, 74: 1, 80: 249, 86: TARGET_SOURCE, 89: TARGET_AREA_ENEMY,
-                            92: RADIUS_10_YARDS, 131: VISUAL_AEGIS_EXPLOSION, 216: ONE, 225: ARCANE,
+                            92: RADIUS_10_YARDS, 131: VISUAL_AEGIS_EXPLOSION, 213: 1, 216: ONE, 225: ARCANE,
                             229: as_float(0.25)})
 SPELLS[APOSTATE_HOLY_FIRE_HIT] = ('Flames of the Apostate', 'Holy Fire has 6% more chance to hit.', '', 4828, 0,
                                   [(ADD_FLAT_MODIFIER, 6, SPELLMOD_RESIST_MISS_CHANCE)],
