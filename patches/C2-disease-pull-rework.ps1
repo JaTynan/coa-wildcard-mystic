@@ -2,8 +2,9 @@
 # then Pestilence, before Death and Decay; dungeon packs died first. James: new mechanics go on Mystic Enchants; making
 # an ability work with every disease (Wildcard compatibility) may change the base ability. So:
 # - Blighted Earth, a new Epic Mystic Enchant (9990075, client-patch/custom_spells.py and custom_cards.py): while it is
-#   on, each time Death and Decay's damage (52212, spell_dk_death_and_decay) hits an enemy, that enemy gets the
-#   caster's Blood Plague and Frost Fever if it lacks them. A disease already there is left alone (copies under other
+#   on, each time Death and Decay's damage (stock 52212 or CoA's 1152212; new script spell_wcme_blighted_earth, bound
+#   in sql/enchants/150-custom-spells.sql) hits an enemy, that enemy gets the caster's Blood Plague and Frost Fever if
+#   it lacks them. A disease already there is left alone (copies under other
 #   ids count, matched by name), so a tick never refreshes one; immune enemies are skipped.
 # - Pestilence spreads all diseases (compatibility): besides Blood Plague and Frost Fever, every other disease
 #   damage-over-time aura the caster has on the main target (dispel type Disease with a periodic damage or leech
@@ -72,41 +73,40 @@ static bool HasWildcardDiseaseNamed(Unit* target, Unit* caster, SpellInfo const*
     return false;
 }
 
+// Wildcard (patch C2): 52212, 1152212 - Death and Decay's damage: with the Blighted Earth card, each enemy it hits gets
+// the caster's missing Blood Plague and Frost Fever (bound in sql/enchants/150-custom-spells.sql)
+class spell_wcme_blighted_earth : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_blighted_earth);
+
+    void HandleAfterHit()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || !caster->HasAura(WILDCARD_SPELL_BLIGHTED_EARTH) || !target->IsAlive() ||
+            !caster->IsControlledByPlayer() || !caster->IsValidAttackTarget(target))
+            return;
+
+        for (uint32 diseaseId : { uint32(SPELL_DK_BLOOD_PLAGUE), uint32(SPELL_DK_FROST_FEVER) })
+        {
+            SpellInfo const* diseaseInfo = sSpellMgr->GetSpellInfo(diseaseId);
+            if (diseaseInfo && !HasWildcardDiseaseNamed(target, caster, diseaseInfo) && !target->IsImmunedToSpell(diseaseInfo, caster))
+                caster->CastSpell(target, diseaseId, true);
+        }
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_blighted_earth::HandleAfterHit);
+    }
+};
+
 // -43265, 52212 - Death and Decay
 class spell_dk_death_and_decay : public SpellScript
 '@
 Edit-Core $file $anchor $replacement 'the Death and Decay script header'
 
-$anchor = @'
-        // Xinef: include AOE damage reducing auras
-        if (target)
-            damage = target->CalculateAOEDamageReduction(damage, GetSpellInfo()->SchoolMask, false);
-
-        SetHitDamage(damage);
-    }
-
-'@
-$replacement = @'
-        // Xinef: include AOE damage reducing auras
-        if (target)
-            damage = target->CalculateAOEDamageReduction(damage, GetSpellInfo()->SchoolMask, false);
-
-        SetHitDamage(damage);
-
-        // Wildcard (patch C2): with the Blighted Earth card, Death and Decay gives each enemy it hits the caster's missing diseases
-        if (caster->HasAura(WILDCARD_SPELL_BLIGHTED_EARTH) && target && target->IsAlive() && caster->IsControlledByPlayer() && caster->IsValidAttackTarget(target))
-        {
-            for (uint32 diseaseId : { uint32(SPELL_DK_BLOOD_PLAGUE), uint32(SPELL_DK_FROST_FEVER) })
-            {
-                SpellInfo const* diseaseInfo = sSpellMgr->GetSpellInfo(diseaseId);
-                if (diseaseInfo && !HasWildcardDiseaseNamed(target, caster, diseaseInfo) && !target->IsImmunedToSpell(diseaseInfo, caster))
-                    caster->CastSpell(target, diseaseId, true);
-            }
-        }
-    }
-
-'@
-Edit-Core $file $anchor $replacement 'the damage recalculation in spell_dk_death_and_decay'
+Edit-Core $file "    RegisterSpellAndAuraScriptPair(spell_dk_death_and_decay, spell_dk_death_and_decay_aura);`n" "    RegisterSpellAndAuraScriptPair(spell_dk_death_and_decay, spell_dk_death_and_decay_aura);`n    RegisterSpellScript(spell_wcme_blighted_earth);`n" 'the Death and Decay script registration'
 
 $anchor = @'
             // Frost Fever
