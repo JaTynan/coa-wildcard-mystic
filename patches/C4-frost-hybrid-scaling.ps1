@@ -4,7 +4,8 @@
 # also gains attack power at 65% of that coefficient (Frostbolt, Ice Lance, Cone of Cold, Frost Shock and other mage
 # and shaman frost). James chose "slightly lower attack power scaling"; 65% is the rate Ascension's own two-stat frost
 # spells such as Ice Age use. One with an attack power coefficient and no spell power one also gains spell power at
-# the same coefficient (Frost Fever; Icy Touch and Howling Blast already have both). A spell that already has both, or neither, is
+# the same coefficient (Frost Fever; Icy Touch and Howling Blast already have both). A spell that already has both,
+# or neither, is
 # unchanged; gear of the spell's own stat deals what it did before. Players and bots alike (bots are players).
 # Attack power modifiers such as Impurity are not carried into the new spell power term. Weapon damage strikes (Frost
 # Strike, Obliterate) use the weapon path and are not touched. Attack power is the caster's higher of melee and
