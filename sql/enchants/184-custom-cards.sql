@@ -13,7 +13,7 @@ INSERT INTO `wcme_mystic_enchant` (`id`, `spell`, `item`, `weight`, `quality`, `
 (1725436, 9990071, 9990007, 100.0, 4, 0, 1, 512, 'Feeding Frenzy: mystic-enchants-scripts.patch (spell_wcme_feeding_frenzy)'),
 (1725437, 9990073, 9990008, 100.0, 4, 0, 1, 512, 'Accelerated Decay: mystic-enchants-scripts.patch, sql/enchants/238-dk-enchant-code.sql'),
 (1725438, 9990075, 9990009, 100.0, 4, 0, 1, 512, 'Blighted Earth: patches/C2-disease-pull-rework.ps1'),
-(1725439, 9990076, 9990010, 100.0, 4, 0, 1, 512, 'Missile Battery: patches/D0-arcane-shield-enchants.ps1, sql/enchants/316-arcane-shield-enchants.sql'),
+(1725439, 9990076, 9990010, 100.0, 4, 0, 1, 512, 'Polarity Shift: patches/D0-arcane-shield-enchants.ps1, sql/enchants/316-arcane-shield-enchants.sql'),
 (1725440, 9990079, 9990011, 100.0, 4, 0, 1, 512, 'Arcane Reactor: patches/D0-arcane-shield-enchants.ps1, sql/enchants/316-arcane-shield-enchants.sql');
 -- Each new card's scroll: a copy of a Wildcard scroll of the same quality, renamed. INSERT IGNORE leaves an
 -- item that already has the number alone (the card then rolls as that item: check the number is free).
@@ -57,7 +57,7 @@ UPDATE `wcme_card_scroll` SET `entry` = 9990009, `name` = CONCAT(SUBSTRING_INDEX
 INSERT IGNORE INTO `item_template` SELECT * FROM `wcme_card_scroll`;
 DROP TEMPORARY TABLE IF EXISTS `wcme_card_scroll`;
 CREATE TEMPORARY TABLE `wcme_card_scroll` AS SELECT * FROM `item_template` WHERE `entry` = 1175751;
-UPDATE `wcme_card_scroll` SET `entry` = 9990010, `name` = CONCAT(SUBSTRING_INDEX(`name`, ': ', 1), ': Missile Battery');
+UPDATE `wcme_card_scroll` SET `entry` = 9990010, `name` = CONCAT(SUBSTRING_INDEX(`name`, ': ', 1), ': Polarity Shift');
 INSERT IGNORE INTO `item_template` SELECT * FROM `wcme_card_scroll`;
 DROP TEMPORARY TABLE IF EXISTS `wcme_card_scroll`;
 CREATE TEMPORARY TABLE `wcme_card_scroll` AS SELECT * FROM `item_template` WHERE `entry` = 1175751;

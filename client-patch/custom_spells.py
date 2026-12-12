@@ -122,14 +122,19 @@ ACCELERATED_DECAY_COOLDOWN = 9990074  # hidden: 10 sec between uses
 # Blighted Earth (Mystic Enchant card, client-patch/custom_cards.py; patches/C2-disease-pull-rework.ps1 reads it in the
 # stock Death and Decay script)
 BLIGHTED_EARTH = 9990075           # the card: Death and Decay gives enemies it hits your missing Blood Plague and Frost Fever
-# Missile Battery and Arcane Reactor (Mystic Enchant cards, client-patch/custom_cards.py; patches/D0-arcane-shield-enchants.ps1
+# Polarity Shift and Arcane Reactor (Mystic Enchant cards, client-patch/custom_cards.py; patches/D0-arcane-shield-enchants.ps1
 # and sql/enchants/316-arcane-shield-enchants.sql)
-MISSILE_BATTERY_CARD = 9990076     # the card: teaches Missile Battery (wcme_enchant_teach)
-MISSILE_BATTERY = 9990077          # the cooldown: 20 charges for 30 sec; each enemy hit on you fires one missile back
-BATTERY_MISSILE = 9990078          # the missile: Arcane damage, Arcane Missiles' look (stock rank 8 numbers)
+POLARITY_SHIFT_CARD = 9990076      # the card: teaches Polarity Shift (wcme_enchant_teach)
+POLARITY_SHIFT = 9990077           # the cooldown: 15 sec in Mana-forged Barrier, each enemy hit on you is answered
+POLARITY_MISSILE = 9990078         # its answer to ranged attacks and spells: Arcane Missiles' look (stock rank 8 numbers)
 ARCANE_REACTOR = 9990079           # the card: in Mana-forged Barrier, absorbed damage fills Containment
 REACTOR_VENT = 9990080             # at 10 Containment: Arcane damage within 10 yards, 2% mana back per enemy hit
 CONTAINMENT = 9990081              # shown: one stack per 5% of maximum health absorbed (the server sets the stacks)
+POLARITY_STRIKE = 9990082          # Polarity Shift's answer to melee hits
+COLLAPSE = 9990083                 # Polarity Shift ending: pulls enemies within 30 yards to you (not bosses)
+PULL_TOWARDS = 124                 # effect type
+STANCE_MANAFORGED_BARRIER = 1 << (20 - 1)  # stance mask: Mana-forged Barrier is form 20
+LASTS_15_SEC, RANGE_100_YARDS, RADIUS_30_YARDS = 8, 6, 10
 SCHOOL_DAMAGE, TARGET_ENEMY, TARGET_SOURCE, TARGET_AREA_ENEMY = 2, 6, 22, 15  # effect and target types
 ARCANE = 64
 LASTS_30_SEC, RANGE_30_YARDS, RADIUS_10_YARDS = 9, 4, 13
@@ -596,19 +601,31 @@ SPELLS[BLIGHTED_EARTH] = ('Blighted Earth',
                           'them.',
                           '', 264, 0, [(DUMMY, 0, 0)],  # Crypt Fever's icon
                           {4: PASSIVE})
-SPELLS[MISSILE_BATTERY_CARD] = ('Missile Battery',
-                                'Teaches Missile Battery: for 30 sec, each enemy that hits you is struck by an Arcane '
-                                'Missile, up to 20 missiles and once a second per enemy. 2 min cooldown.',
-                                '', ICON_ARCANE_MISSILES, 0, [(DUMMY, 0, 0)], {4: PASSIVE})
-SPELLS[MISSILE_BATTERY] = ('Missile Battery',
-                           'Stocks 20 Arcane Missiles for 30 sec. Each time an enemy hits you, one fires back at it, at '
-                           'most once a second per enemy.',
-                           'Each enemy that hits you is struck by an Arcane Missile.',
-                           ICON_ARCANE_MISSILES, 0, [(DUMMY, 0, 0)],
-                           {4: 0, 29: 120000, 34: TAKEN_HITS, 35: 100, 36: 20, 40: LASTS_30_SEC, 205: 133, 206: 1500})
-SPELLS[BATTERY_MISSILE] = ('Arcane Missile', 'Arcane damage from Missile Battery.', '', ICON_ARCANE_MISSILES, 0, [],
-                           {4: 0, 40: 0, 46: RANGE_30_YARDS, 47: as_float(20.0), 71: SCHOOL_DAMAGE, 74: 1, 80: 209,
-                            86: TARGET_ENEMY, 131: VISUAL_ARCANE_MISSILE, 213: 1, 216: ONE, 225: ARCANE, 229: as_float(0.286)})
+SPELLS[POLARITY_SHIFT_CARD] = ('Polarity Shift',
+                               'Teaches Polarity Shift: for 15 sec in Mana-forged Barrier, ranged attacks and spells '
+                               'that hit you fire an Arcane Missile back at the attacker, and melee hits are struck '
+                               'back. When it ends, nearby enemies are pulled to you and your Arcane Reactor vents. '
+                               '2 min cooldown.',
+                               '', ICON_ARCANE_MISSILES, 0, [(DUMMY, 0, 0)], {4: PASSIVE})
+SPELLS[POLARITY_SHIFT] = ('Polarity Shift',
+                          'Flips your Barrier for 15 sec: each enemy that hits you is answered, an Arcane Missile for '
+                          'ranged attacks and spells and Polarity Strike for melee, at most once a second per enemy. '
+                          'Each answer charges your Arcane Reactor. When it ends, enemies within 30 yards are pulled '
+                          'to you, and your reactor vents once, plus once for every 3 enemies pulled, up to 3 more.',
+                          'Hits on you are answered with Arcane damage.',
+                          ICON_ARCANE_MISSILES, 0, [(DUMMY, 0, 0)],
+                          {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 120000, 34: TAKEN_HITS, 35: 100,
+                           40: LASTS_15_SEC, 205: 133, 206: 1500})
+SPELLS[POLARITY_MISSILE] = ('Arcane Missile', 'Arcane damage from Polarity Shift.', '', ICON_ARCANE_MISSILES, 0, [],
+                            {4: 0, 40: 0, 46: RANGE_100_YARDS, 47: as_float(20.0), 71: SCHOOL_DAMAGE, 74: 1, 80: 209,
+                             86: TARGET_ENEMY, 131: VISUAL_ARCANE_MISSILE, 213: 1, 216: ONE, 225: ARCANE,
+                             229: as_float(0.286)})
+SPELLS[POLARITY_STRIKE] = ('Polarity Strike', 'Arcane damage from Polarity Shift.', '', ICON_ARCANE_MISSILES, 0, [],
+                           {4: 0, 40: 0, 46: RANGE_100_YARDS, 71: SCHOOL_DAMAGE, 74: 1, 80: 149, 86: TARGET_ENEMY,
+                            131: VISUAL_ARCANE_MISSILE, 213: 1, 216: ONE, 225: ARCANE, 229: as_float(0.2)})
+SPELLS[COLLAPSE] = ('Collapse', 'Pulls enemies within 30 yards to you.', '', ICON_ARCANE_EXPLOSION, 0, [],
+                    {4: 0, 40: 0, 71: PULL_TOWARDS, 74: 1, 86: TARGET_SOURCE, 89: TARGET_AREA_ENEMY,
+                     92: RADIUS_30_YARDS, 213: 1, 216: ONE, 225: ARCANE})
 SPELLS[ARCANE_REACTOR] = ('Arcane Reactor',
                           'While in Mana-forged Barrier, damage your shields absorb fills Containment: one stack per 5% '
                           'of your maximum health absorbed. At 10 stacks the reactor vents, dealing Arcane damage to all '
@@ -666,7 +683,8 @@ SCRIPTS = {
     288877: 'spell_wcme_breath_of_sindragosa',
     288878: 'spell_wcme_breath_of_sindragosa',
     288879: 'spell_wcme_breath_of_sindragosa',
-    MISSILE_BATTERY: 'spell_wcme_missile_battery',  # patches/D0-arcane-shield-enchants.ps1
+    POLARITY_SHIFT: 'spell_wcme_polarity_shift',  # patches/D0-arcane-shield-enchants.ps1
+    COLLAPSE: 'spell_wcme_polarity_collapse',  # patches/D0-arcane-shield-enchants.ps1
     ARCANE_REACTOR: 'spell_wcme_arcane_reactor',  # patches/D0-arcane-shield-enchants.ps1
     REACTOR_VENT: 'spell_wcme_reactor_vent',  # patches/D0-arcane-shield-enchants.ps1
     20578: 'spell_wcme_cannibalize',  # Cannibalize's channel: Grave Feast charges and Gorged (patches/72-racial-grave-defiance.ps1)

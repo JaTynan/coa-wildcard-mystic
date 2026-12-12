@@ -44,7 +44,7 @@ CARDS = [
     (1725436, 9990071, 9990007, EPIC, WILDCARD, 'Feeding Frenzy', 'mystic-enchants-scripts.patch (spell_wcme_feeding_frenzy)'),
     (1725437, 9990073, 9990008, EPIC, WILDCARD, 'Accelerated Decay', 'mystic-enchants-scripts.patch, sql/enchants/238-dk-enchant-code.sql'),
     (1725438, 9990075, 9990009, EPIC, WILDCARD, 'Blighted Earth', 'patches/C2-disease-pull-rework.ps1'),
-    (1725439, 9990076, 9990010, EPIC, WILDCARD, 'Missile Battery', 'patches/D0-arcane-shield-enchants.ps1, sql/enchants/316-arcane-shield-enchants.sql'),
+    (1725439, 9990076, 9990010, EPIC, WILDCARD, 'Polarity Shift', 'patches/D0-arcane-shield-enchants.ps1, sql/enchants/316-arcane-shield-enchants.sql'),
     (1725440, 9990079, 9990011, EPIC, WILDCARD, 'Arcane Reactor', 'patches/D0-arcane-shield-enchants.ps1, sql/enchants/316-arcane-shield-enchants.sql'),
 ]
 WEIGHT = 100.0
