@@ -17,6 +17,7 @@ AURAS = (95, 96, 97)
 OPEN_LOCK, SKINNING = 33, 95
 EQUIPPED_ITEM_CLASS, WEAPON = 68, 2
 FAMILY, DEATH_KNIGHT = 208, 15
+WEAPON_DAMAGE = {17, 31, 58, 121}  # weapon damage effects
 FORM_CHANGING_AURAS = {32, 36, 56, 78, 207, 236}  # mounted speed, shapeshift, transform, mounted, flight speed, vehicle
 
 ITEM_SPELLS = frozenset((
@@ -85,7 +86,8 @@ ITEM_SPELLS = frozenset((
 def death_knight_spell_without_weapon(row):
     """A Death Knight spell that needs no weapon: a Hero may cast it in a druid form (James, 12 Dec 2026; the server
     side, which allows only druid combat forms, is patches/C5-dk-spells-in-druid-forms.ps1)."""
-    return row[FAMILY] == DEATH_KNIGHT and row[EQUIPPED_ITEM_CLASS] != WEAPON
+    return (row[FAMILY] == DEATH_KNIGHT and row[EQUIPPED_ITEM_CLASS] != WEAPON
+            and not any(row[col] in WEAPON_DAMAGE for col in EFFECTS))
 
 
 def usable_in_forms(row):
