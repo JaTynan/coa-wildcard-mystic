@@ -15,7 +15,8 @@
 # The diseases are the caster's own (Crypt Fever, Ebon Plague, Wandering Plague and the rest see them as usual).
 # Applies to player-controlled casters of the stock spells (Heroes, their bots, Death Knights); creature Death Knights
 # keep stock behaviour. Blood Plague and Frost Fever copies under other ids (Reborn, crossover twins) count as those
-# diseases: Death and Decay matches them by name, Pestilence and Scourge Strike by the family flag the glyph uses. Each setting: 1 = on,
+# diseases: Death and Decay matches them by name, Pestilence and Scourge Strike by the family flag the glyph uses.
+# Pestilence spreads only the stock Blood Plague and Frost Fever (as before); copies under other ids are not spread. Each setting: 1 = on,
 # 0 = stock, read once. Run by the build from the workspace root, after patch 38 (which also edits spell_dk.cpp,
 # elsewhere). Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -30,7 +31,7 @@ Write-Host "Patch: disease pull rework (Death and Decay infects, Pestilence spre
 
 $file = 'core/src/server/scripts/Spells/spell_dk.cpp'
 
-Edit-Core $file "#include `"AreaDefines.h`"`n" "#include `"AreaDefines.h`"`n#include `"Config.h`"`n" 'the AreaDefines include of spell_dk.cpp'
+Edit-Core $file "#include `"AreaDefines.h`"`n" "#include `"AreaDefines.h`"`n#include `"Config.h`"`n#include <cstring>`n" 'the AreaDefines include of spell_dk.cpp'
 
 $anchor = @'
 // -43265, 52212 - Death and Decay
