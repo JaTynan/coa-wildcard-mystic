@@ -19,6 +19,10 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 (283578, 0, 0, 0, 0, 0, 0x10000, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
 (284347, 0, 0, 0, 0, 0, 0x55550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0),
 (284374, 0, 0, 0, 0, 0, 0x11110, 0x7, 0x2, 0x1, 0x2, 6, 0, 100, 0, 0);
+-- Core proc rows that file 314 replaces (Killing Machine: buff 51124 and talent ranks), from the one-off backup.
+INSERT IGNORE INTO `spell_proc` SELECT * FROM `wcme_backup_spell_proc` WHERE `SpellId` IN (51123, 51124, 51127, 51128, 51129, 51130);
+-- Core binding that file 314 removes (Vendetta rank 2, also covered by the core's all-ranks row).
+INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (50154, 'spell_dk_vendetta');
 -- Tables read by the patched world server (from the build with the teach/override change); this repo owns
 -- them outright, so they are emptied and refilled by the files after this one.
 CREATE TABLE IF NOT EXISTS `wcme_enchant_teach` (`enchant_spell` INT UNSIGNED NOT NULL, `taught_spell` INT UNSIGNED NOT NULL,
@@ -54,8 +58,8 @@ UPDATE `coa_mystic_enchant_proc` SET `cooldown_ms` = 0 WHERE `enchant_spell` = 2
 UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 272141 AND `effect` = 0 AND `rule` = 0;
 -- Bonus rules we add to the core's Mystic Enchant bonus table (file 194): marked by a comment starting WCME:.
 DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%';
--- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241 and 254), listed in wcme_owned as core_script.
-DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_vindication',
+-- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254 and 314), listed in wcme_owned as core_script.
+DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed') AND `o`.`id` = `s`.`spell_id`;
 -- Core and base proc rows that file 252 replaces (Dreadnaught, Second Sunrise, The Art of War, Juggernaut, Improved Consecration,
 -- Bloodbath), put back with the values the core ships, so removing file 252 restores them.
