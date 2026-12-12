@@ -15,6 +15,8 @@ ATTRIBUTES = 4
 EFFECTS = (71, 72, 73)
 AURAS = (95, 96, 97)
 OPEN_LOCK, SKINNING = 33, 95
+EQUIPPED_ITEM_CLASS, WEAPON = 68, 2
+FAMILY, DEATH_KNIGHT = 208, 15
 FORM_CHANGING_AURAS = {32, 36, 56, 78, 207, 236}  # mounted speed, shapeshift, transform, mounted, flight speed, vehicle
 
 ITEM_SPELLS = frozenset((
@@ -80,11 +82,19 @@ ITEM_SPELLS = frozenset((
 ))
 
 
+def death_knight_spell_without_weapon(row):
+    """A Death Knight spell that needs no weapon: a Hero may cast it in a druid form (James, 12 Dec 2026; the server
+    side, which allows only druid combat forms, is patches/C5-dk-spells-in-druid-forms.ps1)."""
+    return row[FAMILY] == DEATH_KNIGHT and row[EQUIPPED_ITEM_CLASS] != WEAPON
+
+
 def usable_in_forms(row):
-    """The row without the "not while shapeshifted" mark, for item use spells and opening or gathering spells."""
+    """The row without the "not while shapeshifted" mark, for item use spells, opening or gathering spells and Death
+    Knight spells that need no weapon."""
     if not row[ATTRIBUTES] & NOT_SHAPESHIFTED or any(row[col] in FORM_CHANGING_AURAS for col in AURAS):
         return row
-    if row[0] not in ITEM_SPELLS and not any(row[col] in (OPEN_LOCK, SKINNING) for col in EFFECTS):
+    if (row[0] not in ITEM_SPELLS and not any(row[col] in (OPEN_LOCK, SKINNING) for col in EFFECTS)
+            and not death_knight_spell_without_weapon(row)):
         return row
     row = list(row)
     row[ATTRIBUTES] &= ~NOT_SHAPESHIFTED
