@@ -610,6 +610,18 @@ SCRIPTS = {
     288800: 'spell_wcme_death_tap',  # Death Tap: health for a Death Rune (patch C3)
     52212: 'spell_wcme_blighted_earth',  # Blighted Earth: Death and Decay's damage (patches/C2-disease-pull-rework.ps1)
     1152212: 'spell_wcme_blighted_earth',  # and CoA's copy of it
+    288811: 'spell_wcme_soul_reaper',  # Soul Reaper: triple ticks below 35% and the haste on expiry (patches/C6-dk-ability-fixes.ps1)
+    288860: 'spell_wcme_soul_reaper',  # its ranks 2-7
+    288861: 'spell_wcme_soul_reaper',
+    288862: 'spell_wcme_soul_reaper',
+    288863: 'spell_wcme_soul_reaper',
+    288864: 'spell_wcme_soul_reaper',
+    288865: 'spell_wcme_soul_reaper',
+    288820: 'spell_wcme_breath_of_sindragosa',  # Breath of Sindragosa's pulse: +10% on your Frost Fever (patch C6)
+    288876: 'spell_wcme_breath_of_sindragosa',  # its ranks 2-5
+    288877: 'spell_wcme_breath_of_sindragosa',
+    288878: 'spell_wcme_breath_of_sindragosa',
+    288879: 'spell_wcme_breath_of_sindragosa',
     20578: 'spell_wcme_cannibalize',  # Cannibalize's channel: Grave Feast charges and Gorged (patches/72-racial-grave-defiance.ps1)
 }
 
