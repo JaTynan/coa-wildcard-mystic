@@ -697,7 +697,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 978202,White Walker,Legendary,1178673,needs-code,other placeholder,broken,,,,,
 982476,You're a Solid Crate,Epic,132433,needs-code,other placeholder,broken,,,,,
 285279,Adrenaline Junkie,Uncommon,202281,needs-code,proc on a placeholder,broken,,,,,
-299160,Aegis Overdrive,Epic,404171,needs-code,proc on a placeholder,broken,,,,,
+299160,Aegis Overdrive,Epic,404171,needs-code,proc on a placeholder,unverified,"patch C9: explosions on Mana Shield cast, end and 20% avoidance (scripted since #178) now need Mana-forged Barrier; needs the build (12 Dec 2026)",,patches/C9-aegis-overdrive-barrier.ps1,,
 1590974,Blood-Soaked Mutilation,Epic,201048,needs-code,proc on a placeholder,broken,,,,,
 979106,Cobra Combo,Epic,132273,needs-code,proc on a placeholder,broken,,,,,
 284148,Cobra Combo,Epic,202152,needs-code,proc on a placeholder,broken,,,,,
