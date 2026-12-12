@@ -1,8 +1,8 @@
 # Death Knight Mystic Enchant fixes (James chose "fix broken DK enchants", 12 Dec 2026; ability-auditor batch of 22).
 # Four enchants whose tooltips promise more than the code does. Tooltips win (docs/balance/rulebook.md).
 # - Glyph of Blood Strike (Mystic Enchant 118636, stock glyph 59332): the core added a fixed 20% to Blood Strike against
-#   a snared target. It now adds the glyph aura's own amount (the enchant's 45%); the stock glyph, whose amount is 0,
-#   keeps 20%.
+#   a snared target. With the Mystic Enchant copy it now adds that copy's own amount (45%); the stock glyph, whose
+#   amount is 0, keeps 20%.
 # - Rime Lash (taught by 852008, spell 907862, a Lava Lash copy): its +25% when the off-hand weapon carries Windfury was
 #   a dummy only Lava Lash's script reads, and that script tests Flametongue. New script spell_wcme_rime_lash checks
 #   for a Windfury Weapon aura cast by the equipped off-hand (bound in sql/enchants/150-custom-spells.sql).
@@ -10,11 +10,12 @@
 #   first Ebon Corruption stack, scaled by stacks; the tooltip gives it only once Ebon Corruption is at full stacks,
 #   so it now waits for full stacks and then deals the full amount. (2) Its Judgement (288850) was meant to deal more
 #   per Ebon Corruption stack but its data has no amount; new script spell_wcme_judgement_of_ebon_vengeance adds 10%
-#   per stack (Seal of Vengeance's figure), bound in sql/enchants/150-custom-spells.sql.
+#   per stack (the 10% in its data's second effect, which no handler read), bound in sql/enchants/150-custom-spells.sql.
 # - Death Tap (taught by 852455, spell 288800): a bare dummy, so it did nothing. New script spell_wcme_death_tap costs
-#   10% of maximum health (never the last point; the data carries no percent, so the number is ours) and turns one
+#   the percent of maximum health in its second effect (10%; never the last point) and turns one
 #   ready rune into a Death Rune: its aura 288801 converts a Blood rune, and when none is ready the script converts a
-#   ready Frost or Unholy rune under the same aura, so it reverts when the aura ends. Bound in file 150.
+#   ready Frost or Unholy rune under the same aura, so it reverts when the aura ends. With no ready rune the cast fails
+#   and costs nothing. Bound in file 150.
 # Run by the build from the workspace root, after every earlier script. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -35,10 +36,15 @@ $anchor = @'
 '@
 $replacement = @'
                     // Glyph of Blood Strike
-                    // Wildcard (patch C3): the glyph's own amount when it has one (the Mystic Enchant's 45%)
-                    if (AuraEffect const* bloodStrikeGlyph = m_caster->GetAuraEffectOfRankedSpellOrTwin(59332, EFFECT_0))
+                    // Wildcard (patch C3): the Mystic Enchant copy (118636) gives its own 45%, the stock glyph 20%
+                    if (m_caster->GetAuraEffectOfRankedSpellOrTwin(59332, EFFECT_0))
                         if (unitTarget->HasDecreaseSpeedAura())
-                            AddPct(totalDamagePercentMod, bloodStrikeGlyph->GetAmount() > 1 ? float(bloodStrikeGlyph->GetAmount()) : 20.0f);
+                        {
+                            float bloodStrikeGlyphPct = 20.0f;
+                            if (AuraEffect const* enchantGlyph = m_caster->GetAuraEffect(118636, EFFECT_0))
+                                bloodStrikeGlyphPct = std::max(bloodStrikeGlyphPct, float(enchantGlyph->GetAmount()));
+                            AddPct(totalDamagePercentMod, bloodStrikeGlyphPct);
+                        }
 '@
 Edit-Core $file $anchor $replacement 'the Glyph of Blood Strike bonus'
 
@@ -127,7 +133,7 @@ class spell_wcme_judgement_of_ebon_vengeance : public SpellScript
         if (Aura const* corruption = target->GetAura(SPELL_EBON_CORRUPTION, caster->GetGUID()))
         {
             int32 damage = GetHitDamage();
-            AddPct(damage, JUDGEMENT_PCT_PER_STACK * corruption->GetStackAmount());
+            AddPct(damage, GetSpellInfo()->Effects[EFFECT_1].CalcValue(caster) * corruption->GetStackAmount());
             SetHitDamage(damage);
         }
     }
@@ -146,9 +152,6 @@ void AddSC_AscensionWildcardSealOfEbonVengeance()
 '@
 Edit-Core $file $anchor $replacement 'the Seal of Ebon Vengeance registration'
 
-$anchor = "constexpr uint32 EBON_SEAL_FAMILY_FLAG1 = 0x00000800;`n"
-$replacement = "constexpr uint32 EBON_SEAL_FAMILY_FLAG1 = 0x00000800;`nconstexpr int32 JUDGEMENT_PCT_PER_STACK = 10;`n"
-Edit-Core $file $anchor $replacement 'the Ebon Vengeance family flag constant'
 
 $file = 'core/src/server/scripts/Spells/spell_dk.cpp'
 $anchor = @'
@@ -162,20 +165,36 @@ class spell_wcme_death_tap : public SpellScript
     PrepareSpellScript(spell_wcme_death_tap);
 
     static constexpr uint32 SPELL_DEATH_TAP_CONVERSION = 288801;
-    static constexpr int32 DEATH_TAP_HEALTH_PCT = 10;
 
     bool Load() override
     {
         return GetCaster()->IsPlayer();
     }
 
+    static bool HasReadyRune(Player const* player)
+    {
+        if (!player->IsClass(CLASS_DEATH_KNIGHT, CLASS_CONTEXT_ABILITY))
+            return false;
+        for (uint8 i = 0; i < MAX_RUNES; ++i)
+            if (player->GetCurrentRune(i) != RUNE_DEATH && !player->GetRuneCooldown(i))
+                return true;
+        return false;
+    }
+
+    SpellCastResult CheckCast()
+    {
+        Player const* caster = GetCaster()->ToPlayer();
+        return caster && HasReadyRune(caster) ? SPELL_CAST_OK : SPELL_FAILED_NO_POWER;
+    }
+
     void HandleDummy(SpellEffIndex /*effIndex*/)
     {
         Player* caster = GetCaster()->ToPlayer();
-        if (!caster || !caster->IsClass(CLASS_DEATH_KNIGHT, CLASS_CONTEXT_ABILITY))
+        if (!caster || !HasReadyRune(caster))
             return;
 
-        uint32 const cost = std::min<uint32>(caster->CountPctFromMaxHealth(DEATH_TAP_HEALTH_PCT), caster->GetHealth() - 1);
+        uint32 const cost = std::min<uint32>(caster->CountPctFromMaxHealth(GetSpellInfo()->Effects[EFFECT_1].CalcValue(caster)),
+            caster->GetHealth() - 1);
         caster->ModifyHealth(-int32(cost));
 
         auto deathRunes = [caster]()
@@ -203,6 +222,7 @@ class spell_wcme_death_tap : public SpellScript
 
     void Register() override
     {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_death_tap::CheckCast);
         OnEffectHitTarget += SpellEffectFn(spell_wcme_death_tap::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
