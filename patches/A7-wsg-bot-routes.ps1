@@ -7,8 +7,11 @@
 # the ramp, the graveyard and its cliff jump). Attackers split by role so they still travel in small groups; a flag
 # carrier rolls 35/35/30 and avoids a way out where enemies stand. A bot keeps its route through fights and only drops
 # it when it dies, its objective changes or it ends up far from the route. All routes are SQUID's own WSG waypoints.
+# A bot that gets no closer to its next waypoint for 6 s (a spot the navmesh cannot reach) gives the route up, logs
+# the waypoint under wcme.bg, and is moved by SQUID for 30 s (James, 12 Dec: bots stood still on the new routes).
 # Also: the random spread around a spot (midfield roam, graveyard camping, defenders' hiding spots) had its height
-# check backwards, so every bot stood on the same point.
+# check backwards, so every bot stood on the same point; a spread spot is now used only on the same level as the
+# spot, in its line of sight and on the navmesh.
 # Each route picked is logged under wcme.bg (Server.log). Setting AiPlayerbot.WildcardWsgRoutes (1 on, 0 = as before),
 # read at server start. Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -46,7 +49,12 @@ Edit-Core "$src/Ai/Base/Actions/BattleGroundTactics.h" $anchor ($anchor + @'
     uint32 wsRouteNext = 0;
     uint32 wsRouteInstance = 0;
     uint32 wsRouteDroppedAt = 0;  // getMSTime() when a route was given up as unwalkable; none is picked for 10 s
-    uint32 wsRouteRefusedSince = 0;  // getMSTime() of the first of the refused moves in a row; dropped after 8 s
+    uint32 wsRouteRefusedSince = 0;  // getMSTime() of the first of the refused moves in a row; dropped after 3 s
+    uint32 wsRouteLastStepAt = 0;     // getMSTime() of the last route step; a longer gap restarts the progress watch
+    uint32 wsRouteProgressAt = 0;     // getMSTime() the bot last got 3 yd closer to its next waypoint
+    uint32 wsRouteProgressIndex = 0;
+    float wsRouteBestDistance = 0.0f;
+    uint32 wsRoutePause = 0;          // ms SQUID moves the bot after a route is given up
 '@) 'the lastStep member of BGTactics'
 
 $anchor = '#include <mutex>'
@@ -178,6 +186,22 @@ bool IsWsgJumpTop(WsgRoutePoints const& route, uint32 index)
 {
     return index == WsgJumpTop(route);
 }
+
+bool IsWsgSpotReachable(Player* bot, Position const& origin, float x, float y, float z)
+{
+    if (z == VMAP_INVALID_HEIGHT_VALUE || std::fabs(z - origin.GetPositionZ()) > 6.0f)
+        return false;
+
+    float const eyes = 2.0f;
+    if (!bot->GetMap()->isInLineOfSight(origin.GetPositionX(), origin.GetPositionY(), origin.GetPositionZ() + eyes, x,
+                                        y, z + eyes, bot->GetPhaseMask(), LINEOFSIGHT_ALL_CHECKS,
+                                        VMAP::ModelIgnoreFlags::Nothing))
+        return false;
+
+    PathGenerator path(bot);
+    path.CalculatePath(x, y, z, false);
+    return !(path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY_END));
+}
 }
 
 '@ + $anchor) 'the AV attack objectives for the Horde'
@@ -195,7 +219,7 @@ Edit-Core "$src/Ai/Base/Actions/BattleGroundTactics.cpp" $anchor (@'
 
 $anchor = '                    if (rz == VMAP_INVALID_HEIGHT_VALUE)'
 Edit-Core "$src/Ai/Base/Actions/BattleGroundTactics.cpp" $anchor @'
-                    if (sPlayerbotAIConfig.wildcardWsgRoutes ? rz != VMAP_INVALID_HEIGHT_VALUE
+                    if (sPlayerbotAIConfig.wildcardWsgRoutes ? IsWsgSpotReachable(bot, origin, rx, ry, rz)
                                                              : rz == VMAP_INVALID_HEIGHT_VALUE)
 '@.TrimEnd("`n") 'the height check in the Warsong Gulch SetSafePos'
 
@@ -280,6 +304,7 @@ bool BGTactics::wsStartRoute(Position const& goal)
     wsRoute = reachable[chosen].first;
     wsRouteNext = reachable[chosen].second;
     wsRouteRefusedSince = 0;
+    wsRouteLastStepAt = 0;
     LOG_INFO("wcme.bg", "Warsong Gulch: {} ({}, {}) goes {}", bot->GetName(), alliance ? "Alliance" : "Horde",
              hasFlag ? "flag carrier" : "attacker", WsgRouteNames[wsRoute]);
     return true;
@@ -310,7 +335,7 @@ bool BGTactics::wsFollowRoute(Battleground* bg)
 
     if (wsRoute == WSG_ROUTE_NONE)
     {
-        if (wsRouteDroppedAt && getMSTimeDiff(wsRouteDroppedAt, getMSTime()) < 10 * IN_MILLISECONDS)
+        if (wsRouteDroppedAt && getMSTimeDiff(wsRouteDroppedAt, getMSTime()) < wsRoutePause)
             return false;
         wsRouteDroppedAt = 0;
         if (!wsStartRoute(goal))
@@ -360,6 +385,29 @@ bool BGTactics::wsFollowRoute(Battleground* bg)
     {
         wsRoute = WSG_ROUTE_NONE;
         wsRouteDroppedAt = getMSTime();
+        wsRoutePause = 10 * IN_MILLISECONDS;
+        return false;
+    }
+
+    uint32 const now = getMSTime();
+    float const distance = bot->GetExactDist2d(route[wsRouteNext]);
+    if (!wsRouteLastStepAt || getMSTimeDiff(wsRouteLastStepAt, now) > 2 * IN_MILLISECONDS ||
+        wsRouteProgressIndex != wsRouteNext || distance < wsRouteBestDistance - 3.0f || !botAI->CanMove())
+    {
+        wsRouteProgressIndex = wsRouteNext;
+        wsRouteBestDistance = distance;
+        wsRouteProgressAt = now;
+    }
+    wsRouteLastStepAt = now;
+    if (getMSTimeDiff(wsRouteProgressAt, now) > 6 * IN_MILLISECONDS)
+    {
+        Position const& stuckAt = route[wsRouteNext];
+        LOG_INFO("wcme.bg", "Warsong Gulch: {} stuck {:.0f} yd from waypoint {} ({:.1f}, {:.1f}, {:.1f}) going {}; "
+                 "route given up", bot->GetName(), distance, wsRouteNext, stuckAt.GetPositionX(),
+                 stuckAt.GetPositionY(), stuckAt.GetPositionZ(), WsgRouteNames[wsRoute]);
+        wsRoute = WSG_ROUTE_NONE;
+        wsRouteDroppedAt = now;
+        wsRoutePause = 30 * IN_MILLISECONDS;
         return false;
     }
 
@@ -384,8 +432,8 @@ bool BGTactics::wsFollowRoute(Battleground* bg)
     float y = point.GetPositionY();
     if (!IsWsgJumpTop(route, target))
     {
-        x += frand(-2.0f, 2.0f);
-        y += frand(-2.0f, 2.0f);
+        x += frand(-1.0f, 1.0f);
+        y += frand(-1.0f, 1.0f);
     }
     if (MoveTo(mapId, x, y, point.GetPositionZ()))
     {
@@ -395,7 +443,7 @@ bool BGTactics::wsFollowRoute(Battleground* bg)
     return wsHoldRoute();
 }
 
-// Wildcard (patch A7): a refused move (rooted, waiting on its last move) keeps the route; after 8 s of refusals
+// Wildcard (patch A7): a refused move (rooted, waiting on its last move) keeps the route; after 3 s of refusals
 // while it could move, the route is given up as unwalkable.
 bool BGTactics::wsHoldRoute()
 {
@@ -405,12 +453,13 @@ bool BGTactics::wsHoldRoute()
     uint32 const now = getMSTime();
     if (!wsRouteRefusedSince)
         wsRouteRefusedSince = now;
-    if (getMSTimeDiff(wsRouteRefusedSince, now) < 8 * IN_MILLISECONDS)
+    if (getMSTimeDiff(wsRouteRefusedSince, now) < 3 * IN_MILLISECONDS)
         return true;
 
     wsRoute = WSG_ROUTE_NONE;
     wsRouteRefusedSince = 0;
     wsRouteDroppedAt = now;
+    wsRoutePause = 10 * IN_MILLISECONDS;
     return false;
 }
 
