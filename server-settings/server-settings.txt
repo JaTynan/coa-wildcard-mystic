@@ -62,12 +62,10 @@ modules\wildcard.conf | Wildcard.StockTankStanceThreat = 2.5
 # rage only from swings and damage taken). Read at the first runic power gain; needs the build with B7.
 modules\wildcard.conf | Wildcard.HeroRuneRage = 1
 # Disease pull rework (12 Dec, James; patches/C2-disease-pull-rework.ps1). Each: 0 = stock, read once, needs the build with C2.
-# Death and Decay hits give the enemy your Blood Plague and Frost Fever if it lacks them (never refreshes one).
-modules\wildcard.conf | Wildcard.DeathAndDecayInfects = 1
 # Pestilence also spreads your other disease DoTs on the target (e.g. Unholy Blight; not bleeds or Magic DoTs).
 modules\wildcard.conf | Wildcard.PestilenceSpreadsAllDiseases = 1
-# Scourge Strike adds 3 s to all your disease DoTs on its target, up to 9 s (plus Epidemic) over their normal length.
-modules\wildcard.conf | Wildcard.ScourgeStrikeExtendsAllDiseases = 1
+# Glyph of Scourge Strike extends all your disease DoTs on the target, not only Blood Plague and Frost Fever.
+modules\wildcard.conf | Wildcard.GlyphOfScourgeStrikeAllDiseases = 1
 # Moving interrupts casts (2 Dec, James; patches/16-moving-interrupts-casts.ps1; player report #348): CoA's spell data
 # lost the "interrupted by movement" flag on 19 class abilities with a cast time (Fireball, Lightning Bolt, Healing Wave,
 # Immolate and others), so they could be cast while running. 1 = restore it (stock rule), 0 = CoA's data. Read at server

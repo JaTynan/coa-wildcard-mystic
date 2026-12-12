@@ -1,24 +1,21 @@
 # A disease Death Knight needed three global cooldowns to infect a pack (James, 12 Dec 2026): Icy Touch, Plague Strike,
-# then Pestilence, before Death and Decay; dungeon packs died first. James gave each disease ability one role:
-# - Death and Decay is the quick starter: each time its damage (52212, spell_dk_death_and_decay) hits an enemy, that
-#   enemy gets the caster's Blood Plague and Frost Fever if it lacks them. A disease already there is left alone, so a
-#   tick never refreshes or resets one; the next tick fills in whichever fell off.
-#   Setting Wildcard.DeathAndDecayInfects.
-# - Pestilence spreads all diseases: besides Blood Plague and Frost Fever, every other disease damage-over-time aura
-#   the caster has on the main target (dispel type Disease with a periodic damage or leech effect, such as Unholy
-#   Blight; never bleeds or Magic DoTs) is copied to each nearby enemy that lacks it, at the same tick amount, with a
-#   fresh duration. Setting Wildcard.PestilenceSpreadsAllDiseases.
-# - Scourge Strike extends all diseases: each hit adds 3 s to every disease damage-over-time aura of the caster's on
-#   the target, up to 9 s (plus Epidemic) over its normal duration, the rule Glyph of Scourge Strike uses. With that
-#   glyph, Blood Plague and Frost Fever are left to the glyph so they are not extended twice.
-#   Setting Wildcard.ScourgeStrikeExtendsAllDiseases.
-# The diseases are the caster's own (Crypt Fever, Ebon Plague, Wandering Plague and the rest see them as usual).
-# Applies to player-controlled casters of the stock spells (Heroes, their bots, Death Knights); creature Death Knights
-# keep stock behaviour. Blood Plague and Frost Fever copies under other ids (Reborn, crossover twins) count as those
-# diseases: Death and Decay matches them by name, Pestilence and Scourge Strike by the family flag the glyph uses.
-# Pestilence spreads only the stock Blood Plague and Frost Fever (as before); copies under other ids are not spread. Each setting: 1 = on,
-# 0 = stock, read once. Run by the build from the workspace root, after patch 38 (which also edits spell_dk.cpp,
-# elsewhere). Throws if an anchor is gone. Listed in CHANGES.md.
+# then Pestilence, before Death and Decay; dungeon packs died first. James: new mechanics go on Mystic Enchants; making
+# an ability work with every disease (Wildcard compatibility) may change the base ability. So:
+# - Blighted Earth, a new Epic Mystic Enchant (9990075, client-patch/custom_spells.py and custom_cards.py): while it is
+#   on, each time Death and Decay's damage (52212, spell_dk_death_and_decay) hits an enemy, that enemy gets the
+#   caster's Blood Plague and Frost Fever if it lacks them. A disease already there is left alone (copies under other
+#   ids count, matched by name), so a tick never refreshes one; immune enemies are skipped.
+# - Pestilence spreads all diseases (compatibility): besides Blood Plague and Frost Fever, every other disease
+#   damage-over-time aura the caster has on the main target (dispel type Disease with a periodic damage or leech
+#   effect, such as Unholy Blight; never bleeds or Magic DoTs) is copied to each nearby enemy that lacks it, at the same
+#   tick amount, with a fresh duration. Player-controlled casters only. Setting Wildcard.PestilenceSpreadsAllDiseases.
+#   Pestilence still spreads only the stock Blood Plague and Frost Fever, as before; copies under other ids are skipped.
+# - Glyph of Scourge Strike extends all diseases (compatibility): the glyph's +3 s per Scourge Strike, up to 9 s (plus
+#   Epidemic) over the normal duration, now covers every disease damage-over-time aura of the caster's on the target,
+#   each once, not only Blood Plague and Frost Fever. Setting Wildcard.GlyphOfScourgeStrikeAllDiseases. Its Mystic
+#   Enchant copy (118595) reaches the stock glyph through sql/enchants/312-glyph-of-scourge-strike.sql.
+# Settings: 1 = on, 0 = stock, read once. Run by the build from the workspace root, after patch 38 (which also edits
+# spell_dk.cpp, elsewhere). Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
@@ -27,18 +24,21 @@ function Edit-Core($file, $anchor, $replacement, $what) {
     Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
 }
 
-Write-Host "Patch: disease pull rework (Death and Decay infects, Pestilence spreads all, Scourge Strike extends all)"
+Write-Host "Patch: disease pull rework (Blighted Earth card, Pestilence spreads and Glyph of Scourge Strike extends all diseases)"
 
 $file = 'core/src/server/scripts/Spells/spell_dk.cpp'
 
-Edit-Core $file "#include `"AreaDefines.h`"`n" "#include `"AreaDefines.h`"`n#include `"Config.h`"`n#include <cstring>`n" 'the AreaDefines include of spell_dk.cpp'
+Edit-Core $file "#include `"AreaDefines.h`"`n" "#include `"AreaDefines.h`"`n#include `"Config.h`"`n#include <cstring>`n#include <set>`n#include <vector>`n" 'the AreaDefines include of spell_dk.cpp'
 
 $anchor = @'
 // -43265, 52212 - Death and Decay
 class spell_dk_death_and_decay : public SpellScript
 '@
 $replacement = @'
-// Wildcard (patch C2): a disease damage-over-time aura that Pestilence spreads and Scourge Strike extends
+// Wildcard (patch C2): the Blighted Earth Mystic Enchant (client-patch/custom_spells.py)
+constexpr uint32 WILDCARD_SPELL_BLIGHTED_EARTH = 9990075;
+
+// Wildcard (patch C2): a disease damage-over-time aura that Pestilence spreads and Glyph of Scourge Strike extends
 static bool IsWildcardDiseaseDot(SpellInfo const* spellInfo)
 {
     if (spellInfo->Dispel != DISPEL_DISEASE || spellInfo->IsPassive() || spellInfo->IsChanneled())
@@ -93,9 +93,8 @@ $replacement = @'
 
         SetHitDamage(damage);
 
-        // Wildcard (patch C2): Death and Decay gives each enemy it hits the caster's missing diseases
-        static bool const infects = sConfigMgr->GetOption<bool>("Wildcard.DeathAndDecayInfects", true);
-        if (infects && target && target->IsAlive() && caster->IsControlledByPlayer() && caster->IsValidAttackTarget(target))
+        // Wildcard (patch C2): with the Blighted Earth card, Death and Decay gives each enemy it hits the caster's missing diseases
+        if (caster->HasAura(WILDCARD_SPELL_BLIGHTED_EARTH) && target && target->IsAlive() && caster->IsControlledByPlayer() && caster->IsValidAttackTarget(target))
         {
             for (uint32 diseaseId : { uint32(SPELL_DK_BLOOD_PLAGUE), uint32(SPELL_DK_FROST_FEVER) })
             {
@@ -154,35 +153,31 @@ $replacement = @'
 Edit-Core $file $anchor $replacement 'the spread branch of spell_dk_pestilence'
 
 $anchor = @'
-            multiplier = disease_amt * unitTarget->GetDiseasesByCaster(caster->GetGUID(), mode) / 100.0f;
-            guid = unitTarget->GetGUID();
+        Unit::AuraEffectList const& mPeriodic = target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE);
+        for (Unit::AuraEffectList::const_iterator i = mPeriodic.begin(); i != mPeriodic.end(); ++i)
+        {
+            AuraEffect const* aurEff = *i;
+            SpellInfo const* spellInfo = aurEff->GetSpellInfo();
+            // Search Blood Plague and Frost Fever on target
+            if (spellInfo->SpellFamilyName == SPELLFAMILY_DEATHKNIGHT && (spellInfo->SpellFamilyFlags[2] & 0x2) &&
+                aurEff->GetCasterGUID() == caster->GetGUID())
+            {
 '@
 $replacement = @'
-            multiplier = disease_amt * unitTarget->GetDiseasesByCaster(caster->GetGUID(), mode) / 100.0f;
-            guid = unitTarget->GetGUID();
-
-            // Wildcard (patch C2): Scourge Strike extends every disease of the caster's on the target
-            static bool const extendsAll = sConfigMgr->GetOption<bool>("Wildcard.ScourgeStrikeExtendsAllDiseases", true);
-            if (extendsAll && caster->IsControlledByPlayer())
+        // Wildcard (patch C2): the glyph extends every disease damage-over-time aura of the caster's, once each
+        static bool const allDiseases = sConfigMgr->GetOption<bool>("Wildcard.GlyphOfScourgeStrikeAllDiseases", true);
+        std::set<Aura const*> extended;
+        std::vector<AuraEffect const*> periodic;
+        for (AuraType type : { SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_LEECH, SPELL_AURA_PERIODIC_DAMAGE_PERCENT })
+            for (AuraEffect const* effect : target->GetAuraEffectsByType(type))
+                periodic.push_back(effect);
+        for (std::vector<AuraEffect const*>::const_iterator i = periodic.begin(); i != periodic.end(); ++i)
+        {
+            AuraEffect const* aurEff = *i;
+            SpellInfo const* spellInfo = aurEff->GetSpellInfo();
+            bool const plagueOrFever = spellInfo->SpellFamilyName == SPELLFAMILY_DEATHKNIGHT && (spellInfo->SpellFamilyFlags[2] & 0x2);
+            if ((plagueOrFever || (allDiseases && IsWildcardDiseaseDot(spellInfo))) &&
+                aurEff->GetCasterGUID() == caster->GetGUID() && extended.insert(aurEff->GetBase()).second)
             {
-                bool const glyphed = caster->GetAuraEffectDummy(SPELL_DK_GLYPH_OF_SCOURGE_STRIKE) != nullptr;
-                int32 extraCap = 9000;
-                if (AuraEffect const* epidemic = caster->GetAuraEffect(SPELL_AURA_ADD_FLAT_MODIFIER, SPELLFAMILY_DEATHKNIGHT, DK_ICON_ID_EPIDEMIC, EFFECT_0))
-                    extraCap += epidemic->GetAmount();
-
-                for (auto const& [auraId, aurApp] : unitTarget->GetAppliedAuras())
-                {
-                    Aura* disease = aurApp->GetBase();
-                    SpellInfo const* diseaseInfo = disease->GetSpellInfo();
-                    if (disease->GetCasterGUID() != caster->GetGUID() || !IsWildcardDiseaseDot(diseaseInfo))
-                        continue;
-                    if (glyphed && IsWildcardPlagueOrFever(diseaseInfo))
-                        continue;
-                    if (disease->GetMaxDuration() <= 0 || disease->GetMaxDuration() >= diseaseInfo->GetMaxDuration() + extraCap)
-                        continue;
-                    disease->SetDuration(disease->GetDuration() + 3000);
-                    disease->SetMaxDuration(disease->GetMaxDuration() + 3000);
-                }
-            }
 '@
-Edit-Core $file $anchor $replacement 'the disease count in spell_dk_scourge_strike'
+Edit-Core $file $anchor $replacement 'the disease search in spell_dk_glyph_of_scourge_strike_script'

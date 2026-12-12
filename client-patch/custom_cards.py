@@ -43,6 +43,7 @@ CARDS = [
     (1725435, 9990069, 9990006, EPIC, WILDCARD, 'Virulent Harvest', 'mystic-enchants-scripts.patch (wcme_virulent_harvest)'),
     (1725436, 9990071, 9990007, EPIC, WILDCARD, 'Feeding Frenzy', 'mystic-enchants-scripts.patch (spell_wcme_feeding_frenzy)'),
     (1725437, 9990073, 9990008, EPIC, WILDCARD, 'Accelerated Decay', 'mystic-enchants-scripts.patch, sql/enchants/238-dk-enchant-code.sql'),
+    (1725438, 9990075, 9990009, EPIC, WILDCARD, 'Blighted Earth', 'patches/C2-disease-pull-rework.ps1'),
 ]
 WEIGHT = 100.0
 EXISTING_ITEMS = {403833}  # scrolls the client and the server already have; no copy is made
