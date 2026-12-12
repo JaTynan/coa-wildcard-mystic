@@ -397,7 +397,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180900,Shadow Funnel,Epic,201570,needs-code,leftover,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81422,Adumbral Companion,Epic,1176035,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901329,Arcane Calmness,Rare,1275809,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-288987,Blighted Edge,Uncommon,202936,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+288987,Blighted Edge,Uncommon,202936,needs-code,modifier on a placeholder,unverified,"bonus rules in file 313: Scourge Strike +15%, Shadow part +25% against your Unholy Blight (audit 12 Dec 2026)",,313-dk-enchant-bonus-rules.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 283428,Blinding Dispersion,Epic,202081,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901325,Calming Fire,Rare,1275813,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 966092,Dark Embrace,Rare,1178544,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -441,7 +441,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979727,Thunderstruck,Rare,1178736,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81445,Totem Master: Fire,Epic,1176039,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1581586,Totem Master: Fire,Epic,201482,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-288945,Unholy Commander,Uncommon,404434,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+288945,Unholy Commander,Uncommon,404434,needs-code,modifier on a placeholder,unverified,proc row in file 238 and Gargoyle script; needs the build (audit 12 Dec 2026),,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901330,Unthreatening Personality,Rare,1275808,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901323,Unthreatening Presence,Rare,1275815,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81421,Voltaic Companion,Epic,1176034,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -555,8 +555,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118531,Glyph of Bloodthirst,Uncommon,202819,needs-code,modifier on a placeholder,broken,,,,,
 55675,Glyph of Circle of Healing,Rare,554061,needs-code,modifier on a placeholder,broken,,,,,
 118174,Glyph of Circle of Healing,Uncommon,202656,needs-code,modifier on a placeholder,broken,,,,,
-118639,Glyph of Death Strike,Uncommon,202855,needs-code,modifier on a placeholder,broken,,,,,
-118824,Glyph of Disease,Uncommon,202920,needs-code,modifier on a placeholder,broken,,,,,
+118639,Glyph of Death Strike,Uncommon,202855,needs-code,modifier on a placeholder,working (audit),core enchant twin of 59336; the core adds 1% per runic power up to the cap (tooltip says rage) (audit 12 Dec 2026),,,,
+118824,Glyph of Disease,Uncommon,202920,needs-code,modifier on a placeholder,working (audit),core enchant twin of 63334 plus the file 237 link (audit 12 Dec 2026),,,,
 56246,Glyph of Felguard,Rare,554095,needs-code,modifier on a placeholder,broken,,,,,
 56369,Glyph of Fire Blast,Rare,554107,needs-code,modifier on a placeholder,broken,,,,,
 118322,Glyph of Fire Blast,Uncommon,202752,needs-code,modifier on a placeholder,broken,,,,,
@@ -566,10 +566,10 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118731,Glyph of Guardian Spirit,Uncommon,202886,needs-code,modifier on a placeholder,broken,,,,,
 56377,Glyph of Ice Lance,Rare,554115,needs-code,modifier on a placeholder,broken,,,,,
 118346,Glyph of Ice Lance,Uncommon,202761,needs-code,modifier on a placeholder,broken,,,,,
-118580,Glyph of Icebound Fortitude,Uncommon,202836,needs-code,modifier on a placeholder,broken,,,,,
+118580,Glyph of Icebound Fortitude,Uncommon,202836,needs-code,modifier on a placeholder,working (audit),"core enchant twin of 58625, read by the Icebound Fortitude script (audit 12 Dec 2026)",,,,
 55687,Glyph of Mind Flay,Rare,554073,needs-code,modifier on a placeholder,broken,,,,,
 118221,Glyph of Mind Flay,Uncommon,202669,needs-code,modifier on a placeholder,broken,,,,,
-118601,Glyph of Plague Strike,Uncommon,202843,needs-code,modifier on a placeholder,broken,,,,,
+118601,Glyph of Plague Strike,Uncommon,202843,needs-code,modifier on a placeholder,working (audit),"core enchant twin of stock glyph 58657, read by SpellEffects.cpp with the twin lookup (audit 12 Dec 2026)",,,,
 56819,Glyph of Preparation,Rare,554142,needs-code,modifier on a placeholder,broken,,,,,
 118438,Glyph of Preparation,Uncommon,202788,needs-code,modifier on a placeholder,broken,,,,,
 118595,Glyph of Scourge Strike,Uncommon,202841,needs-code,modifier on a placeholder,broken,,,,,
@@ -666,7 +666,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118165,Glyph of Power Word: Shield,Uncommon,202653,needs-code,other placeholder,broken,,,,,
 63326,Glyph of Vigilance,Rare,554262,needs-code,other placeholder,broken,,,,,
 118800,Glyph of Vigilance,Uncommon,202911,needs-code,other placeholder,broken,,,,,
-118623,Glyph of the Ghoul,Uncommon,202850,needs-code,other placeholder,broken,,,,,
+118623,Glyph of the Ghoul,Uncommon,202850,needs-code,other placeholder,working (audit),core enchant twin of 58686 plus the file 237 link (audit 12 Dec 2026),,,,
 978217,Hoplite,Legendary,1178685,needs-code,other placeholder,broken,,,,,
 271548,Immolating Backdraft,Uncommon,200743,needs-code,other placeholder,broken,,,,,
 997129,Lei Shen's Legacy,Legendary,134882,needs-code,other placeholder,broken,,,,,
@@ -759,7 +759,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 282004,Ursoc's Blessing,Epic,202005,needs-code,proc on a placeholder,broken,,,,,
 954057,Weapon Command,Epic,1178435,needs-code,proc on a placeholder,broken,,,,,
 283338,Weapon Command,Epic,202075,needs-code,proc on a placeholder,broken,,,,,
-852460,Abomination's Limb,Rare,404920,teaches-needs-code,teaches a broken spell,broken,,,,,
+852460,Abomination's Limb,Rare,404920,teaches-needs-code,teaches a broken spell,unverified,"script spell_wcme_abominations_limb (patch 29, file 199); needs the build (audit 12 Dec 2026)",,,,
 850142,Abyssal Ward,Epic,405029,teaches-needs-code,teaches a broken spell,broken,,,,,
 850068,Aether Mangle,Rare,200704,teaches-needs-code,teaches a broken spell,broken,,,,,
 852063,Aether Rupture,Rare,404523,teaches-needs-code,teaches a broken spell,broken,,,,,
@@ -819,7 +819,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997260,Knifestorm,Epic,132702,teaches-needs-code,teaches a broken spell,broken,,,,,
 852425,Knifestorm,Rare,404885,teaches-needs-code,teaches a broken spell,broken,,,,,
 1398259,Leap of Faith,Artifact,1300143,teaches-needs-code,teaches a broken spell,broken,,,,,
-850110,Lichplague,Epic,405008,teaches-needs-code,teaches a broken spell,broken,,,,,
+850110,Lichplague,Epic,405008,teaches-needs-code,teaches a broken spell,unverified,bonus rule in file 313: +20% per disease of yours on the target (audit 12 Dec 2026),,313-dk-enchant-bonus-rules.sql,,
 852090,Light Breaker,Rare,404550,teaches-needs-code,teaches a broken spell,broken,,,,,
 852071,Light Lash,Rare,404531,teaches-needs-code,teaches a broken spell,broken,,,,,
 1398181,Light of Dawn,Epic,200075,teaches-needs-code,teaches a broken spell,broken,,,,,
@@ -833,21 +833,21 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850124,Moonwell,Epic,405081,teaches-needs-code,teaches a broken spell,broken,,,,,
 850181,My Greatest Invention!,Epic,405093,teaches-needs-code,teaches a broken spell,broken,,,,,
 852014,Mystic Shot,Rare,404474,teaches-needs-code,teaches a broken spell,broken,,,,,
-852010,Obliterating Aether,Rare,404470,teaches-needs-code,teaches a broken spell,broken,,,,,
-852004,Obliterating Fire,Rare,404464,teaches-needs-code,teaches a broken spell,broken,,,,,
-852002,Obliterating Ice,Rare,404462,teaches-needs-code,teaches a broken spell,broken,,,,,
-852011,Obliterating Light,Rare,404471,teaches-needs-code,teaches a broken spell,broken,,,,,
-852005,Obliterating Storm,Rare,404465,teaches-needs-code,teaches a broken spell,broken,,,,,
-852003,Obliterating Void,Rare,404463,teaches-needs-code,teaches a broken spell,broken,,,,,
+852010,Obliterating Aether,Rare,404470,teaches-needs-code,teaches a broken spell,working (audit),taught spell shares Obliterate's family flag and effects; ledger complete (audit 12 Dec 2026),,,,
+852004,Obliterating Fire,Rare,404464,teaches-needs-code,teaches a broken spell,working (audit),taught spell shares Obliterate's family flag and effects; ledger complete (audit 12 Dec 2026),,,,
+852002,Obliterating Ice,Rare,404462,teaches-needs-code,teaches a broken spell,working (audit),taught spell shares Obliterate's family flag and effects; ledger complete (audit 12 Dec 2026),,,,
+852011,Obliterating Light,Rare,404471,teaches-needs-code,teaches a broken spell,working (audit),taught spell shares Obliterate's family flag and effects; ledger complete (audit 12 Dec 2026),,,,
+852005,Obliterating Storm,Rare,404465,teaches-needs-code,teaches a broken spell,working (audit),taught spell shares Obliterate's family flag and effects; ledger complete (audit 12 Dec 2026),,,,
+852003,Obliterating Void,Rare,404463,teaches-needs-code,teaches a broken spell,working (audit),taught spell shares Obliterate's family flag and effects; ledger complete (audit 12 Dec 2026),,,,
 852284,Panache,Rare,404744,teaches-needs-code,teaches a broken spell,broken,,,,,
-852271,Plague Swarm,Rare,404731,teaches-needs-code,teaches a broken spell,broken,,,,,
-852456,Plaguebringer,Rare,404916,teaches-needs-code,teaches a broken spell,broken,,,,,
+852271,Plague Swarm,Rare,404731,teaches-needs-code,teaches a broken spell,working (audit),Insect Swarm clones with tick coefficients in file 178 (audit 12 Dec 2026),,,,
+852456,Plaguebringer,Rare,404916,teaches-needs-code,teaches a broken spell,working (audit),core pending SQL links both diseases to the taught spell's hit (audit 12 Dec 2026),,,,
 1591022,Poison Bomb,Epic,200310,teaches-needs-code,teaches a broken spell,broken,,,,,
 852361,Poison Bomb,Rare,404821,teaches-needs-code,teaches a broken spell,broken,,,,,
 850122,Psychic Suppression,Epic,405119,teaches-needs-code,teaches a broken spell,broken,,,,,
 1398232,Recuperate,Artifact,200136,teaches-needs-code,teaches a broken spell,broken,,,,,
 852163,Righteous Execution,Rare,404623,teaches-needs-code,teaches a broken spell,broken,,,,,
-852092,Rime Breaker,Rare,404552,teaches-needs-code,teaches a broken spell,broken,,,,,
+852092,Rime Breaker,Rare,404552,teaches-needs-code,teaches a broken spell,working (audit),Devastate clone; Sunder applied through the twin lookup (audit 12 Dec 2026),,,,
 852008,Rime Lash,Rare,404468,teaches-needs-code,teaches a broken spell,broken,,,,,
 852295,Seal of Arcane Wrath,Rare,404755,teaches-needs-code,teaches a broken spell,broken,,,,,
 852461,Seal of Ebon Vengeance,Rare,404921,teaches-needs-code,teaches a broken spell,broken,,,,,
