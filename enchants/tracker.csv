@@ -279,7 +279,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1398174,Chosen of Elune,Legendary,200066,teaches-needs-code,teaches a broken spell,live,"teaches spell 278075, as its twin does (wcme_enchant_teach)",852305,006-teach-twins.sql,,
 852310,Conduit,Rare,404770,teaches-needs-code,teaches a broken spell,live,teaches working Conduit (278407) instead (teaches),,008-teach-namesakes.sql,,
 1573649,Cremation,Legendary,1013982,teaches-needs-code,teaches a broken spell,verified,"teaches spell 278067, as its twin does (wcme_enchant_teach)",852304,006-teach-twins.sql,2026-11-03,pass (with Living Bomb)
-852455,Death Tap,Rare,404915,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
+852455,Death Tap,Rare,404915,teaches-needs-code,teaches a broken spell,unverified,"patch C3: script on 288800, 10% max health for a Death Rune; needs the build (audit 12 Dec 2026)",,patches/C3-dk-enchant-fixes.ps1,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
 850090,Divine Charge,Epic,405110,teaches-needs-code,teaches a broken spell,live,teaches working Divine Charge (280262) instead (teaches),,008-teach-namesakes.sql,,
 852452,Divine Missiles,Rare,404912,teaches-needs-code,teaches a broken spell,live,teaches working Divine Missiles (275448) instead (teaches),,008-teach-namesakes.sql,,
 991022,Divine Steed,Artifact,201131,teaches-needs-code,teaches a broken spell,verified,the taught Divine Steed now mounts you and raises speed (effects of its buff spell),,013-action-fixes.sql,2026-11-02,"pass after 013: mount, speed and buff (2 Nov)"
@@ -550,7 +550,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 983240,Ghostly Blow,Epic,132658,needs-code,modifier on a placeholder,broken,,,,,
 56851,Glyph of Aspect of the Viper,Rare,554162,needs-code,modifier on a placeholder,broken,,,,,
 118495,Glyph of Aspect of the Viper,Uncommon,202808,needs-code,modifier on a placeholder,broken,,,,,
-118636,Glyph of Blood Strike,Uncommon,202854,needs-code,modifier on a placeholder,broken,,,,,
+118636,Glyph of Blood Strike,Uncommon,202854,needs-code,modifier on a placeholder,unverified,patch C3: uses the glyph's own 45% against snared targets; needs the build (audit 12 Dec 2026),,patches/C3-dk-enchant-fixes.ps1,,
 58369,Glyph of Bloodthirst,Rare,554174,needs-code,modifier on a placeholder,broken,,,,,
 118531,Glyph of Bloodthirst,Uncommon,202819,needs-code,modifier on a placeholder,broken,,,,,
 55675,Glyph of Circle of Healing,Rare,554061,needs-code,modifier on a placeholder,broken,,,,,
@@ -848,9 +848,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1398232,Recuperate,Artifact,200136,teaches-needs-code,teaches a broken spell,broken,,,,,
 852163,Righteous Execution,Rare,404623,teaches-needs-code,teaches a broken spell,broken,,,,,
 852092,Rime Breaker,Rare,404552,teaches-needs-code,teaches a broken spell,broken,,,,,
-852008,Rime Lash,Rare,404468,teaches-needs-code,teaches a broken spell,broken,,,,,
+852008,Rime Lash,Rare,404468,teaches-needs-code,teaches a broken spell,unverified,patch C3: Windfury off-hand bonus script on 907862; needs the build (audit 12 Dec 2026),,patches/C3-dk-enchant-fixes.ps1,,
 852295,Seal of Arcane Wrath,Rare,404755,teaches-needs-code,teaches a broken spell,broken,,,,,
-852461,Seal of Ebon Vengeance,Rare,404921,teaches-needs-code,teaches a broken spell,broken,,,,,
+852461,Seal of Ebon Vengeance,Rare,404921,teaches-needs-code,teaches a broken spell,unverified,"patch C3: melee bonus at full stacks, Judgement +10% per stack; needs the build (audit 12 Dec 2026)",,patches/C3-dk-enchant-fixes.ps1,,
 852250,Serpent Form,Rare,404710,teaches-needs-code,teaches a broken spell,broken,,,,,
 852064,Shadow Rupture,Rare,404524,teaches-needs-code,teaches a broken spell,broken,,,,,
 852277,Shadow Shot,Rare,404737,teaches-needs-code,teaches a broken spell,broken,,,,,
