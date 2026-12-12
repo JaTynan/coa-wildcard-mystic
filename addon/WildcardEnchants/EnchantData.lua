@@ -6453,5 +6453,5 @@ WildcardEnchantsData = {
 	{9990073,4,0,512},  -- Accelerated Decay (custom_cards.py)
 	{9990075,4,0,512},  -- Blighted Earth (custom_cards.py)
 	{9990076,4,0,512},  -- Missile Battery (custom_cards.py)
-	{9990079,4,0,512},  -- Overcharged Ward (custom_cards.py)
+	{9990079,4,0,512},  -- Arcane Reactor (custom_cards.py)
 }

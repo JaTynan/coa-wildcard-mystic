@@ -4,8 +4,9 @@
 # wcme_enchant_teach: sql/enchants/316-arcane-shield-enchants.sql.
 # - Missile Battery (Epic, 9990076): teaches Missile Battery (9990077, 2 min cooldown, 30 sec, 20 charges). Each enemy
 #   hit on you while it is up fires one Arcane Missile (9990078) back at the attacker, once a second per attacker.
-# - Overcharged Ward (Epic, 9990079): each 1000 damage your absorb shields soak sets off Ward Detonation (9990080,
-#   Arcane damage around you), at most once every 2 sec.
+# - Arcane Reactor (Epic, 9990079; James's pick of three designs): in Mana-forged Barrier, damage your shields soak
+#   fills Containment (9990081), one stack per 5% of maximum health absorbed; at 10 stacks Reactor Vent (9990080)
+#   hits enemies within 10 yards and gives back 2% of your maximum mana per enemy hit (up to 10).
 # Run by the build from the workspace root, after every earlier script. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -15,7 +16,7 @@ function Edit-Core($file, $anchor, $replacement, $what) {
     Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
 }
 
-Write-Host "Patch: Missile Battery and Overcharged Ward Mystic Enchants"
+Write-Host "Patch: Missile Battery and Arcane Reactor Mystic Enchants"
 
 $file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
 
@@ -58,45 +59,93 @@ class spell_wcme_missile_battery : public AuraScript
     std::unordered_map<ObjectGuid, TimePoint> _nextMissile;
 };
 
-// Wildcard (patch D0): Overcharged Ward (custom card, spell 9990079): damage that any absorb shield on you soaks up
-// (Mana Shield, Mana-forged Barrier, Power Word: Shield and the rest) charges the ward; each 1000 absorbed sets off Ward
-// Detonation (9990080, Arcane damage to enemies around you), at most once every 2 sec. At most 2000 is kept toward
-// the next one, so a single huge hit gives one detonation, not a burst of them.
-class spell_wcme_overcharged_ward : public AuraScript
+// Wildcard (patch D0): Arcane Reactor (custom card, spell 9990079): while you are in Mana-forged Barrier (701463),
+// damage your absorb shields soak fills Containment (9990081, shown): one stack per 5% of your maximum health
+// absorbed, up to 10. At 10 the reactor vents: Reactor Vent (9990080) deals Arcane damage to enemies within 10 yards
+// and gives back 2% of your maximum mana for each enemy it hits (spell_wcme_reactor_vent). Containment fades 30 sec
+// after the last absorb, and what was stored with it.
+class spell_wcme_arcane_reactor : public AuraScript
 {
-    PrepareAuraScript(spell_wcme_overcharged_ward);
+    PrepareAuraScript(spell_wcme_arcane_reactor);
 
-    static constexpr uint32 ABSORBED_PER_DETONATION = 1000;
+    static constexpr uint32 CONTAINMENT = 9990081;
+    static constexpr uint32 MAX_STACKS = 10;
 
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         DamageInfo* damage = eventInfo.GetDamageInfo();
-        return damage && damage->GetAbsorb() > 0;
+        return damage && damage->GetAbsorb() > 0 && GetTarget()->HasAura(701463);
     }
 
     void HandleProc(ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
-        _absorbed = std::min(_absorbed + eventInfo.GetDamageInfo()->GetAbsorb(), 2 * ABSORBED_PER_DETONATION);
-        if (_absorbed < ABSORBED_PER_DETONATION || GameTime::Now() < _nextDetonation)
+        Unit* owner = GetTarget();
+        if (!owner->HasAura(CONTAINMENT))
+            _absorbed = 0;
+        _absorbed += eventInfo.GetDamageInfo()->GetAbsorb();
+
+        uint64 const perStack = std::max<uint64>(1, owner->GetMaxHealth() / 20);
+        uint32 const stacks = uint32(std::min<uint64>(MAX_STACKS, _absorbed / perStack));
+        if (stacks >= MAX_STACKS)
+        {
+            _absorbed = 0;
+            owner->RemoveAurasDueToSpell(CONTAINMENT);
+            owner->CastSpell(owner, 9990080, true);
             return;
-        _absorbed -= ABSORBED_PER_DETONATION;
-        _nextDetonation = GameTime::Now() + 2s;
-        GetTarget()->CastSpell(GetTarget(), 9990080, true);
+        }
+        if (!stacks)
+            return;
+
+        Aura* containment = owner->GetAura(CONTAINMENT);
+        if (!containment)
+            containment = owner->AddAura(CONTAINMENT, owner);
+        if (containment)
+        {
+            containment->SetStackAmount(uint8(stacks));
+            containment->RefreshDuration();
+        }
     }
 
     void Register() override
     {
-        DoCheckProc += AuraCheckProcFn(spell_wcme_overcharged_ward::CheckProc);
-        OnProc += AuraProcFn(spell_wcme_overcharged_ward::HandleProc);
+        DoCheckProc += AuraCheckProcFn(spell_wcme_arcane_reactor::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_arcane_reactor::HandleProc);
     }
 
-    uint32 _absorbed = 0;
-    TimePoint _nextDetonation;
+    uint64 _absorbed = 0;
+};
+
+// Wildcard (patch D0): 9990080 - Reactor Vent: 2% of the caster's maximum mana back for each enemy it hits.
+class spell_wcme_reactor_vent : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_reactor_vent);
+
+    void CountTargets(std::list<WorldObject*>& targets)
+    {
+        _hits = uint32(targets.size());
+    }
+
+    void HandleAfterCast()
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !_hits || caster->GetMaxPower(POWER_MANA) == 0)
+            return;
+        uint32 const refund = CalculatePct(caster->GetMaxPower(POWER_MANA), 2) * std::min<uint32>(_hits, 10);
+        caster->EnergizeBySpell(caster, 9990080, refund, POWER_MANA);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_reactor_vent::CountTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
+        AfterCast += SpellCastFn(spell_wcme_reactor_vent::HandleAfterCast);
+    }
+
+    uint32 _hits = 0;
 };
 
 // Virulent Harvest (custom card 9990006, spell 9990069): each tick of the holder's damage over time effects first gains
 '@
 Edit-Core $file $anchor $replacement 'the Virulent Harvest comment'
 
-Edit-Core $file "    RegisterSpellScript(spell_wcme_aegis_overdrive);`n" "    RegisterSpellScript(spell_wcme_aegis_overdrive);`n    RegisterSpellScript(spell_wcme_missile_battery);`n    RegisterSpellScript(spell_wcme_overcharged_ward);`n" 'the Aegis Overdrive script registration'
+Edit-Core $file "    RegisterSpellScript(spell_wcme_aegis_overdrive);`n" "    RegisterSpellScript(spell_wcme_aegis_overdrive);`n    RegisterSpellScript(spell_wcme_missile_battery);`n    RegisterSpellScript(spell_wcme_arcane_reactor);`n    RegisterSpellScript(spell_wcme_reactor_vent);`n" 'the Aegis Overdrive script registration'

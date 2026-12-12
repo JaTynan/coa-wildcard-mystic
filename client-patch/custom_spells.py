@@ -122,13 +122,14 @@ ACCELERATED_DECAY_COOLDOWN = 9990074  # hidden: 10 sec between uses
 # Blighted Earth (Mystic Enchant card, client-patch/custom_cards.py; patches/C2-disease-pull-rework.ps1 reads it in the
 # stock Death and Decay script)
 BLIGHTED_EARTH = 9990075           # the card: Death and Decay gives enemies it hits your missing Blood Plague and Frost Fever
-# Missile Battery and Overcharged Ward (Mystic Enchant cards, client-patch/custom_cards.py; patches/D0-arcane-shield-enchants.ps1
+# Missile Battery and Arcane Reactor (Mystic Enchant cards, client-patch/custom_cards.py; patches/D0-arcane-shield-enchants.ps1
 # and sql/enchants/316-arcane-shield-enchants.sql)
 MISSILE_BATTERY_CARD = 9990076     # the card: teaches Missile Battery (wcme_enchant_teach)
 MISSILE_BATTERY = 9990077          # the cooldown: 20 charges for 30 sec; each enemy hit on you fires one missile back
 BATTERY_MISSILE = 9990078          # the missile: Arcane damage, Arcane Missiles' look (stock rank 8 numbers)
-OVERCHARGED_WARD = 9990079         # the card: each 1000 damage your absorb shields soak sets off Ward Detonation
-WARD_DETONATION = 9990080          # Arcane damage to enemies within 10 yards (Aegis Explosion's look)
+ARCANE_REACTOR = 9990079           # the card: in Mana-forged Barrier, absorbed damage fills Containment
+REACTOR_VENT = 9990080             # at 10 Containment: Arcane damage within 10 yards, 2% mana back per enemy hit
+CONTAINMENT = 9990081              # shown: one stack per 5% of maximum health absorbed (the server sets the stacks)
 SCHOOL_DAMAGE, TARGET_ENEMY, TARGET_SOURCE, TARGET_AREA_ENEMY = 2, 6, 22, 15  # effect and target types
 ARCANE = 64
 LASTS_30_SEC, RANGE_30_YARDS, RADIUS_10_YARDS = 9, 4, 13
@@ -608,14 +609,19 @@ SPELLS[MISSILE_BATTERY] = ('Missile Battery',
 SPELLS[BATTERY_MISSILE] = ('Arcane Missile', 'Arcane damage from Missile Battery.', '', ICON_ARCANE_MISSILES, 0, [],
                            {4: 0, 40: 0, 46: RANGE_30_YARDS, 47: as_float(20.0), 71: SCHOOL_DAMAGE, 74: 1, 80: 209,
                             86: TARGET_ENEMY, 131: VISUAL_ARCANE_MISSILE, 213: 1, 216: ONE, 225: ARCANE, 229: as_float(0.286)})
-SPELLS[OVERCHARGED_WARD] = ('Overcharged Ward',
-                            'Damage soaked by your absorb shields charges your ward. Each 1000 absorbed releases a Ward '
-                            'Detonation, dealing Arcane damage to all enemies within 10 yards. At most once every 2 sec.',
-                            '', ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {4: PASSIVE})
-SPELLS[WARD_DETONATION] = ('Ward Detonation', 'Arcane damage to enemies around you.', '', ICON_ARCANE_EXPLOSION, 0, [],
-                           {4: 0, 40: 0, 71: SCHOOL_DAMAGE, 74: 1, 80: 249, 86: TARGET_SOURCE, 89: TARGET_AREA_ENEMY,
-                            92: RADIUS_10_YARDS, 131: VISUAL_AEGIS_EXPLOSION, 213: 1, 216: ONE, 225: ARCANE,
-                            229: as_float(0.25)})
+SPELLS[ARCANE_REACTOR] = ('Arcane Reactor',
+                          'While in Mana-forged Barrier, damage your shields absorb fills Containment: one stack per 5% '
+                          'of your maximum health absorbed. At 10 stacks the reactor vents, dealing Arcane damage to all '
+                          'enemies within 10 yards and restoring 2% of your maximum mana for each enemy hit.',
+                          '', ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {4: PASSIVE})
+SPELLS[CONTAINMENT] = ('Containment', 'Stored energy. At 10 stacks the reactor vents.',
+                       'Absorbed damage stored. At 10 stacks your Arcane Reactor vents.',
+                       ICON_ARCANE_EXPLOSION, 10, [(DUMMY, 0, 0)], {40: LASTS_30_SEC})
+SPELLS[REACTOR_VENT] = ('Reactor Vent', 'Arcane damage to enemies around you, and mana back for each one hit.', '',
+                        ICON_ARCANE_EXPLOSION, 0, [],
+                        {4: 0, 40: 0, 71: SCHOOL_DAMAGE, 74: 1, 80: 399, 86: TARGET_SOURCE, 89: TARGET_AREA_ENEMY,
+                         92: RADIUS_10_YARDS, 131: VISUAL_AEGIS_EXPLOSION, 213: 1, 216: ONE, 225: ARCANE,
+                         229: as_float(0.5)})
 SPELLS[APOSTATE_HOLY_FIRE_HIT] = ('Flames of the Apostate', 'Holy Fire has 6% more chance to hit.', '', 4828, 0,
                                   [(ADD_FLAT_MODIFIER, 6, SPELLMOD_RESIST_MISS_CHANCE)],
                                   {4: HIDDEN, 122: 0x100000, 208: 6})  # Holy Fire's class mask (Priest)
@@ -661,7 +667,8 @@ SCRIPTS = {
     288878: 'spell_wcme_breath_of_sindragosa',
     288879: 'spell_wcme_breath_of_sindragosa',
     MISSILE_BATTERY: 'spell_wcme_missile_battery',  # patches/D0-arcane-shield-enchants.ps1
-    OVERCHARGED_WARD: 'spell_wcme_overcharged_ward',  # patches/D0-arcane-shield-enchants.ps1
+    ARCANE_REACTOR: 'spell_wcme_arcane_reactor',  # patches/D0-arcane-shield-enchants.ps1
+    REACTOR_VENT: 'spell_wcme_reactor_vent',  # patches/D0-arcane-shield-enchants.ps1
     20578: 'spell_wcme_cannibalize',  # Cannibalize's channel: Grave Feast charges and Gorged (patches/72-racial-grave-defiance.ps1)
 }
 

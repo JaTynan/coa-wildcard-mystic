@@ -14,7 +14,7 @@ INSERT INTO `wcme_mystic_enchant` (`id`, `spell`, `item`, `weight`, `quality`, `
 (1725437, 9990073, 9990008, 100.0, 4, 0, 1, 512, 'Accelerated Decay: mystic-enchants-scripts.patch, sql/enchants/238-dk-enchant-code.sql'),
 (1725438, 9990075, 9990009, 100.0, 4, 0, 1, 512, 'Blighted Earth: patches/C2-disease-pull-rework.ps1'),
 (1725439, 9990076, 9990010, 100.0, 4, 0, 1, 512, 'Missile Battery: patches/D0-arcane-shield-enchants.ps1, sql/enchants/316-arcane-shield-enchants.sql'),
-(1725440, 9990079, 9990011, 100.0, 4, 0, 1, 512, 'Overcharged Ward: patches/D0-arcane-shield-enchants.ps1, sql/enchants/316-arcane-shield-enchants.sql');
+(1725440, 9990079, 9990011, 100.0, 4, 0, 1, 512, 'Arcane Reactor: patches/D0-arcane-shield-enchants.ps1, sql/enchants/316-arcane-shield-enchants.sql');
 -- Each new card's scroll: a copy of a Wildcard scroll of the same quality, renamed. INSERT IGNORE leaves an
 -- item that already has the number alone (the card then rolls as that item: check the number is free).
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('item_template', 9990001), ('item_dbc', 9990001), ('item_template', 9990002), ('item_dbc', 9990002), ('item_template', 9990003), ('item_dbc', 9990003), ('item_template', 9990004), ('item_dbc', 9990004), ('item_template', 9990005), ('item_dbc', 9990005), ('item_template', 9990006), ('item_dbc', 9990006), ('item_template', 9990007), ('item_dbc', 9990007), ('item_template', 9990008), ('item_dbc', 9990008), ('item_template', 9990009), ('item_dbc', 9990009), ('item_template', 9990010), ('item_dbc', 9990010), ('item_template', 9990011), ('item_dbc', 9990011);
@@ -61,6 +61,6 @@ UPDATE `wcme_card_scroll` SET `entry` = 9990010, `name` = CONCAT(SUBSTRING_INDEX
 INSERT IGNORE INTO `item_template` SELECT * FROM `wcme_card_scroll`;
 DROP TEMPORARY TABLE IF EXISTS `wcme_card_scroll`;
 CREATE TEMPORARY TABLE `wcme_card_scroll` AS SELECT * FROM `item_template` WHERE `entry` = 1175751;
-UPDATE `wcme_card_scroll` SET `entry` = 9990011, `name` = CONCAT(SUBSTRING_INDEX(`name`, ': ', 1), ': Overcharged Ward');
+UPDATE `wcme_card_scroll` SET `entry` = 9990011, `name` = CONCAT(SUBSTRING_INDEX(`name`, ': ', 1), ': Arcane Reactor');
 INSERT IGNORE INTO `item_template` SELECT * FROM `wcme_card_scroll`;
 DROP TEMPORARY TABLE IF EXISTS `wcme_card_scroll`;
