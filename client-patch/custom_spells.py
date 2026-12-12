@@ -605,6 +605,9 @@ SCRIPTS = {
     BARRIER_SHIELD: 'spell_wcme_manaforged_barrier',  # patches/60-manaforged-barrier.ps1
     FEEDING_FRENZY_CARD: 'spell_wcme_feeding_frenzy',  # mystic-enchants-scripts.patch
     ACCELERATED_DECAY: 'spell_wcme_accelerated_decay',  # mystic-enchants-scripts.patch
+    907862: 'spell_wcme_rime_lash',  # Rime Lash's Windfury bonus (patches/C3-dk-enchant-fixes.ps1)
+    288850: 'spell_wcme_judgement_of_ebon_vengeance',  # its Judgement per Ebon Corruption stack (patch C3)
+    288800: 'spell_wcme_death_tap',  # Death Tap: health for a Death Rune (patch C3)
     52212: 'spell_wcme_blighted_earth',  # Blighted Earth: Death and Decay's damage (patches/C2-disease-pull-rework.ps1)
     1152212: 'spell_wcme_blighted_earth',  # and CoA's copy of it
     20578: 'spell_wcme_cannibalize',  # Cannibalize's channel: Grave Feast charges and Gorged (patches/72-racial-grave-defiance.ps1)
