@@ -49,7 +49,7 @@ Edit-Core "$src/Ai/Base/Actions/BattleGroundTactics.h" $anchor ($anchor + @'
     uint32 wsRouteNext = 0;
     uint32 wsRouteInstance = 0;
     uint32 wsRouteDroppedAt = 0;  // getMSTime() when a route was given up as unwalkable; none is picked for 10 s
-    uint32 wsRouteRefusedSince = 0;  // getMSTime() of the first of the refused moves in a row; dropped after 3 s
+    uint32 wsRouteRefusedSince = 0;  // getMSTime() of the first of the refused moves in a row; dropped after 8 s
     uint32 wsRouteLastStepAt = 0;     // getMSTime() of the last route step; a longer gap restarts the progress watch
     uint32 wsRouteProgressAt = 0;     // getMSTime() the bot last got 3 yd closer to its next waypoint
     uint32 wsRouteProgressIndex = 0;
@@ -443,7 +443,7 @@ bool BGTactics::wsFollowRoute(Battleground* bg)
     return wsHoldRoute();
 }
 
-// Wildcard (patch A7): a refused move (rooted, waiting on its last move) keeps the route; after 3 s of refusals
+// Wildcard (patch A7): a refused move (rooted, waiting on its last move) keeps the route; after 8 s of refusals
 // while it could move, the route is given up as unwalkable.
 bool BGTactics::wsHoldRoute()
 {
@@ -453,7 +453,7 @@ bool BGTactics::wsHoldRoute()
     uint32 const now = getMSTime();
     if (!wsRouteRefusedSince)
         wsRouteRefusedSince = now;
-    if (getMSTimeDiff(wsRouteRefusedSince, now) < 3 * IN_MILLISECONDS)
+    if (getMSTimeDiff(wsRouteRefusedSince, now) < 8 * IN_MILLISECONDS)
         return true;
 
     wsRoute = WSG_ROUTE_NONE;
