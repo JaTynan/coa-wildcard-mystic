@@ -11,11 +11,12 @@ INSERT INTO `wcme_mystic_enchant` (`id`, `spell`, `item`, `weight`, `quality`, `
 (1725434, 277880, 9990005, 100.0, 5, 0, 1, 512, 'Arcane Crusade: patches/55-talent-fixes.ps1, sql/enchants/186-custom-card-effects-2.sql'),
 (1725435, 9990069, 9990006, 100.0, 4, 0, 1, 512, 'Virulent Harvest: mystic-enchants-scripts.patch (wcme_virulent_harvest)'),
 (1725436, 9990071, 9990007, 100.0, 4, 0, 1, 512, 'Feeding Frenzy: mystic-enchants-scripts.patch (spell_wcme_feeding_frenzy)'),
-(1725437, 9990073, 9990008, 100.0, 4, 0, 1, 512, 'Accelerated Decay: mystic-enchants-scripts.patch, sql/enchants/238-dk-enchant-code.sql');
+(1725437, 9990073, 9990008, 100.0, 4, 0, 1, 512, 'Accelerated Decay: mystic-enchants-scripts.patch, sql/enchants/238-dk-enchant-code.sql'),
+(1725438, 9990075, 9990009, 100.0, 4, 0, 1, 512, 'Blighted Earth: patches/C2-disease-pull-rework.ps1');
 -- Each new card's scroll: a copy of a Wildcard scroll of the same quality, renamed. INSERT IGNORE leaves an
 -- item that already has the number alone (the card then rolls as that item: check the number is free).
-INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('item_template', 9990001), ('item_dbc', 9990001), ('item_template', 9990002), ('item_dbc', 9990002), ('item_template', 9990003), ('item_dbc', 9990003), ('item_template', 9990004), ('item_dbc', 9990004), ('item_template', 9990005), ('item_dbc', 9990005), ('item_template', 9990006), ('item_dbc', 9990006), ('item_template', 9990007), ('item_dbc', 9990007), ('item_template', 9990008), ('item_dbc', 9990008);
-INSERT IGNORE INTO `item_dbc` (`ID`, `ClassID`, `SubclassID`, `Sound_Override_Subclassid`, `Material`, `DisplayInfoID`, `InventoryType`, `SheatheType`) VALUES (9990001, 0, 6, -1, 8, 24653, 0, 0), (9990002, 0, 6, -1, 8, 24653, 0, 0), (9990003, 0, 6, -1, 8, 24653, 0, 0), (9990004, 0, 6, -1, 8, 24653, 0, 0), (9990005, 0, 6, -1, 8, 137561, 0, 0), (9990006, 0, 6, -1, 8, 24653, 0, 0), (9990007, 0, 6, -1, 8, 24653, 0, 0), (9990008, 0, 6, -1, 8, 24653, 0, 0);
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('item_template', 9990001), ('item_dbc', 9990001), ('item_template', 9990002), ('item_dbc', 9990002), ('item_template', 9990003), ('item_dbc', 9990003), ('item_template', 9990004), ('item_dbc', 9990004), ('item_template', 9990005), ('item_dbc', 9990005), ('item_template', 9990006), ('item_dbc', 9990006), ('item_template', 9990007), ('item_dbc', 9990007), ('item_template', 9990008), ('item_dbc', 9990008), ('item_template', 9990009), ('item_dbc', 9990009);
+INSERT IGNORE INTO `item_dbc` (`ID`, `ClassID`, `SubclassID`, `Sound_Override_Subclassid`, `Material`, `DisplayInfoID`, `InventoryType`, `SheatheType`) VALUES (9990001, 0, 6, -1, 8, 24653, 0, 0), (9990002, 0, 6, -1, 8, 24653, 0, 0), (9990003, 0, 6, -1, 8, 24653, 0, 0), (9990004, 0, 6, -1, 8, 24653, 0, 0), (9990005, 0, 6, -1, 8, 137561, 0, 0), (9990006, 0, 6, -1, 8, 24653, 0, 0), (9990007, 0, 6, -1, 8, 24653, 0, 0), (9990008, 0, 6, -1, 8, 24653, 0, 0), (9990009, 0, 6, -1, 8, 24653, 0, 0);
 DROP TEMPORARY TABLE IF EXISTS `wcme_card_scroll`;
 CREATE TEMPORARY TABLE `wcme_card_scroll` AS SELECT * FROM `item_template` WHERE `entry` = 1175751;
 UPDATE `wcme_card_scroll` SET `entry` = 9990001, `name` = CONCAT(SUBSTRING_INDEX(`name`, ': ', 1), ': Assault and Battery');
@@ -47,5 +48,9 @@ INSERT IGNORE INTO `item_template` SELECT * FROM `wcme_card_scroll`;
 DROP TEMPORARY TABLE IF EXISTS `wcme_card_scroll`;
 CREATE TEMPORARY TABLE `wcme_card_scroll` AS SELECT * FROM `item_template` WHERE `entry` = 1175751;
 UPDATE `wcme_card_scroll` SET `entry` = 9990008, `name` = CONCAT(SUBSTRING_INDEX(`name`, ': ', 1), ': Accelerated Decay');
+INSERT IGNORE INTO `item_template` SELECT * FROM `wcme_card_scroll`;
+DROP TEMPORARY TABLE IF EXISTS `wcme_card_scroll`;
+CREATE TEMPORARY TABLE `wcme_card_scroll` AS SELECT * FROM `item_template` WHERE `entry` = 1175751;
+UPDATE `wcme_card_scroll` SET `entry` = 9990009, `name` = CONCAT(SUBSTRING_INDEX(`name`, ': ', 1), ': Blighted Earth');
 INSERT IGNORE INTO `item_template` SELECT * FROM `wcme_card_scroll`;
 DROP TEMPORARY TABLE IF EXISTS `wcme_card_scroll`;
