@@ -68,7 +68,7 @@ modules\wildcard.conf | Wildcard.PestilenceSpreadsAllDiseases = 1
 modules\wildcard.conf | Wildcard.GlyphOfScourgeStrikeAllDiseases = 1
 # Frost spells scale with attack power and spell power (James, 12 Dec; patches/C4-frost-hybrid-scaling.ps1): a Frost spell
 # with only a spell power coefficient also gains attack power at that coefficient, and one with only an attack power
-# coefficient also gains spell power. Players only; weapon strikes unchanged. 1 = on, 0 = stock. Needs the build with C4.
+# coefficient also gains spell power. Players and bots; weapon strikes unchanged. 1 = on, 0 = stock. Needs the build with C4.
 modules\wildcard.conf | Wildcard.FrostHybridScaling = 1
 # Moving interrupts casts (2 Dec, James; patches/16-moving-interrupts-casts.ps1; player report #348): CoA's spell data
 # lost the "interrupted by movement" flag on 19 class abilities with a cast time (Fireball, Lightning Bolt, Healing Wave,

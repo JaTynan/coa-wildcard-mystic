@@ -3,8 +3,9 @@
 # with both. A Frost-only damage spell (direct or over time) with a spell power coefficient and no attack power one
 # also gains attack power at the same coefficient (Frostbolt, Ice Lance, Cone of Cold, Frost Shock and other mage and
 # shaman frost); one with an attack power coefficient and no spell power one also gains spell power at the same
-# coefficient (Icy Touch, Howling Blast, Frost Fever). A spell that already has both, or neither, is unchanged, so
-# pure attack power or pure spell power gear deals what it did before. Weapon damage strikes (Frost Strike,
+# coefficient (Icy Touch, Howling Blast, Frost Fever). A spell that already has both, or neither, is unchanged; gear of
+# the spell's own stat deals what it did before. Players and bots alike (bots are players). Attack power modifiers such
+# as Impurity are not carried into the new spell power term. Weapon damage strikes (Frost Strike,
 # Obliterate) use the weapon path and are not touched. Attack power is the higher of melee and ranged, each with the
 # target's attacker bonus; the spell power side uses the same total spell power the spell's own coefficient uses.
 # Setting Wildcard.FrostHybridScaling: 1 = on, 0 = stock, read once. Run by the build from the workspace root after
@@ -40,14 +41,14 @@ Edit-Core $file $anchor $replacement 'the fixed damage bonus comment of SpellDam
 $anchor = 'DoneTotal += int32(bonus->ap_dot_bonus * stack * ApCoeffMod * APbonus);'
 $replacement = @'
 DoneTotal += int32(bonus->ap_dot_bonus * stack * ApCoeffMod * APbonus);
-                wildcardApCoeff = bonus->ap_dot_bonus * stack * ApCoeffMod;
+                wildcardApCoeff = bonus->ap_dot_bonus * stack;
 '@
 Edit-Core $file $anchor $replacement 'the over-time attack power term of SpellDamageBonusDone'
 
 $anchor = 'DoneTotal += int32(apCoeff * stack * ApCoeffMod * APbonus);'
 $replacement = @'
 DoneTotal += int32(apCoeff * stack * ApCoeffMod * APbonus);
-                wildcardApCoeff = apCoeff * stack * ApCoeffMod;
+                wildcardApCoeff = apCoeff * stack;
 '@
 Edit-Core $file $anchor $replacement 'the direct attack power term of SpellDamageBonusDone'
 
