@@ -122,8 +122,10 @@ def movable(row):
 
 
 def text(spell, col, default):
-    """A stock spell's text: ours from TEXTS if listed, else the client's own."""
-    return TEXTS.get(spell, {}).get(col, default)
+    """A stock spell's text: ours from TEXTS if listed (a function of the client's text adds to it), else the
+    client's own."""
+    ours = TEXTS.get(spell, {}).get(col, default)
+    return ours(default) if callable(ours) else ours
 
 
 def values(row):

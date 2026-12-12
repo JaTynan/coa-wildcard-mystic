@@ -92,6 +92,24 @@ FLARE_STRIKE_TEXT = (FLARE_STRIKE_BASE + '\n\n@ext:Volley modifiers also apply t
 FLARE_STRIKE_COPY_TEXT = (FLARE_STRIKE_BASE + '\n\n@ext:Volley modifiers also apply to it. It deals double damage to '
                           'the target of your Hunter\'s Mark.:ext@')
 
+# Disease pull rework (patches/C2-disease-pull-rework.ps1), James, 12 Dec 2026: Death and Decay (43265, 49936-49938)
+# infects, Pestilence (50842) spreads every disease, Scourge Strike (55090, 55265, 55270, 55271) extends every disease.
+# Each line is added after the client's own text, which stays as it is.
+
+
+def death_and_decay_text(client_text):
+    return client_text + '\n\nEnemies it hits also get your Blood Plague and Frost Fever, if they lack them.'
+
+
+def pestilence_text(client_text):
+    return client_text + '\n\nAlso spreads your other diseases on the target, such as Unholy Blight.'
+
+
+def scourge_strike_text(client_text):
+    return (client_text + '\n\nEach hit extends all your diseases on the target by 3 sec, up to 9 sec past their '
+            'normal duration.')
+
+
 TEXTS = {
     273023: {170: CREATION_TEXT},
     **{spell: {170: COUNTERATTACK_TEXT} for spell in (19306, 19308, 20909, 20910, 27067, 48998, 48999)},
@@ -110,3 +128,6 @@ TEXTS = {
 }
 TEXTS.update({bomb: {170: frost_bomb_text(explosion, wave, level)} for bomb, explosion, wave, level in FROST_BOMB_RANKS})
 TEXTS.update({spell: {170: FLARE_STRIKE_TEXT} for spell in range(283151, 283156)})
+TEXTS.update({spell: {170: death_and_decay_text} for spell in (43265, 49936, 49937, 49938)})
+TEXTS[50842] = {170: pestilence_text}
+TEXTS.update({spell: {170: scourge_strike_text} for spell in (55090, 55265, 55270, 55271)})
