@@ -1,9 +1,11 @@
 # Battleground bots that do nothing when hit are logged (James, 12 Dec 2026: in Warsong Gulch "bots did not fight
 # back at all" while he killed them; the cause is not visible in the code or the logs). A diagnostic, no behaviour
-# change: when a real player has been hitting a bot in a battleground for 8 s and the bot has neither damaged nor
-# healed anyone since, one Server.log line under wcme.bg records what the bot was doing: alive, in combat, its AI
-# state, how long since its AI last ran and since its last action, that action's name, its target, unit state flags,
-# movement, whether it can move or is casting or mounted, and where it stands. At most one line per bot a minute.
+# change: when a real player has been hitting a bot in a battleground for 8 s (gaps under 15 s), one Server.log line
+# under wcme.bg records what the bot was doing: hits taken, how long since damage or healing was last credited to it,
+# alive, in combat, its AI state, whether its AI may act, how long since its AI last ran and since its last action,
+# that action's name, its target, unit state flags, movement, whether it can move or is casting or mounted, and where
+# it stands. At most one line per bot a minute. It does not skip bots that dealt damage: damage shields, ticking
+# effects and procs are credited to the bot too, so bots that fight show as lines with a recent last damage.
 # Bookkeeping only for bots a real player hit in the last 15 s; the AI tick and last-action times are two integer
 # stores per bot step.
 # Setting AiPlayerbot.WildcardBgIdleLog (1 on, 0 off), read at server start; Logger.wcme.bg routes it to Server.log.
@@ -56,7 +58,7 @@ Edit-Core "$src/Script/Playerbots.cpp" $anchor ($anchor + "`n#include `"Engine.h
 
 $anchor = 'void AddPlayerbotsScripts()'
 Edit-Core "$src/Script/Playerbots.cpp" $anchor (@'
-// Wildcard (patch C8): battleground bots that a real player hits for 8 s without them damaging or healing anyone.
+// Wildcard (patch C8): what a battleground bot is doing after a real player has been hitting it for 8 s.
 namespace
 {
 struct WildcardBgIdleWatch
@@ -65,6 +67,7 @@ struct WildcardBgIdleWatch
     uint32 lastHitAt = 0;
     uint32 lastActedAt = 0;
     uint32 loggedAt = 0;
+    uint32 hits = 0;
 };
 
 std::unordered_map<ObjectGuid, WildcardBgIdleWatch> WildcardBgIdleWatches;
@@ -95,7 +98,7 @@ void WildcardNoteBotActed(Unit* actor)
         it->second.lastActedAt = getMSTime();
 }
 
-void WildcardLogIdleBot(Player* bot, Unit* attacker, uint32 hitForMs)
+void WildcardLogIdleBot(Player* bot, Unit* attacker, uint32 hitForMs, uint32 hits, int64 actedAgo)
 {
     PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
     if (!botAI)
@@ -113,12 +116,14 @@ void WildcardLogIdleBot(Player* bot, Unit* attacker, uint32 hitForMs)
     char const* const state = botAI->GetState() < BOT_STATE_MAX ? states[botAI->GetState()] : "unknown";
 
     LOG_INFO("wcme.bg",
-             "Battleground idle bot: {} (class {}, level {}, {:.0f}% health) hit by {} for {} s without damaging or "
-             "healing: alive {}, in combat {}, AI state {}, AI step {} ms ago, last action {} {} ms ago, target {}, "
+             "Battleground idle bot: {} (class {}, level {}, {:.0f}% health) hit {} times by {} over {} s, last damage "
+             "or heal by it {} ms ago: alive {}, in combat {}, AI state {}, AI may act {}, AI step {} ms ago, "
+             "last action {} {} ms ago, target {}, "
              "unit state 0x{:X}, movement {}, can move {}, casting {}, mounted {}, {:.0f} yd from the attacker, "
              "map {} at ({:.1f}, {:.1f}, {:.1f})",
-             bot->GetName(), uint32(bot->getClass()), uint32(bot->GetLevel()), bot->GetHealthPct(), attacker->GetName(),
-             hitForMs / IN_MILLISECONDS, bot->IsAlive(), bot->IsInCombat(), state, tickAgo, lastAction, actionAgo,
+             bot->GetName(), uint32(bot->getClass()), uint32(bot->GetLevel()), bot->GetHealthPct(), hits,
+             attacker->GetName(), hitForMs / IN_MILLISECONDS, actedAgo, bot->IsAlive(), bot->IsInCombat(), state,
+             botAI->AllowActivity(), tickAgo, lastAction, actionAgo,
              target ? target->GetName() : std::string("none"), bot->GetUnitState(),
              uint32(bot->GetMotionMaster()->GetCurrentMovementGeneratorType()), botAI->CanMove(),
              bot->IsNonMeleeSpellCast(false), bot->IsMounted(), bot->GetDistance(attacker), bot->GetMapId(),
@@ -149,6 +154,8 @@ public:
 
         uint32 const now = getMSTime();
         uint32 hitFor = 0;
+        uint32 hits = 0;
+        int64 actedAgo = -1;
         {
             std::lock_guard<std::mutex> guard(WildcardBgIdleLock);
             WildcardBgIdleWatch& watch = WildcardBgIdleWatches[bot->GetGUID()];
@@ -156,15 +163,19 @@ public:
             {
                 watch.firstHitAt = now;
                 watch.lastActedAt = 0;
+                watch.hits = 0;
             }
             watch.lastHitAt = now;
+            ++watch.hits;
 
-            bool const acted = watch.lastActedAt != 0;
             bool const recentlyLogged = watch.loggedAt && getMSTimeDiff(watch.loggedAt, now) < 60 * IN_MILLISECONDS;
             hitFor = getMSTimeDiff(watch.firstHitAt, now);
-            if (acted || recentlyLogged || hitFor < 8 * IN_MILLISECONDS)
+            if (recentlyLogged || hitFor < 8 * IN_MILLISECONDS)
                 return;
             watch.loggedAt = now;
+            hits = watch.hits;
+            if (watch.lastActedAt)
+                actedAgo = int64(getMSTimeDiff(watch.lastActedAt, now));
 
             if (WildcardBgIdleWatches.size() > 2000)
             {
@@ -178,7 +189,7 @@ public:
             }
         }
 
-        WildcardLogIdleBot(bot, attacker, hitFor);
+        WildcardLogIdleBot(bot, attacker, hitFor, hits, actedAgo);
     }
 };
 }
