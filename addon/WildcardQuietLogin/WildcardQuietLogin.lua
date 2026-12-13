@@ -1,7 +1,8 @@
 -- A quiet login (James, 13 Dec 2026: "like 20 lines of addon spam" at every login). From the moment the UI loads
 -- until 20 seconds after you enter the world, lines that addons print and server notices are held back, except the
 -- weekly event, bot and player counts, party and group news, and anything that looks like an error or warning.
--- Channel join notices are always held.
+-- Channel join notices are always held. Only the main chat window is touched, never the combat log. An addon line
+-- printed in the same frame as a chat event slips through.
 -- Chat from people (say, whispers, party, guild, channels and so on) is never held. When the window closes, one line
 -- says how many were held; /loginmsgs shows them, /loginmsgs off turns the filter off for the account (on again with
 -- /loginmsgs on).
@@ -105,16 +106,14 @@ local function Hook(frame)
 			return original(self, text, ...)
 		end
 		if Holding() and type(text) == "string" and not Wanted(text) then
-			if self == DEFAULT_CHAT_FRAME then Hold(text) end
+			Hold(text)
 			return
 		end
 		return original(self, text, ...)
 	end
 end
 
-for i = 1, NUM_CHAT_WINDOWS do
-	Hook(_G["ChatFrame" .. i])
-end
+Hook(DEFAULT_CHAT_FRAME)
 
 local function Say(text)
 	local frame = DEFAULT_CHAT_FRAME

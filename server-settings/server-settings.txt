@@ -74,7 +74,7 @@ modules\wildcard.conf | Wildcard.FrostHybridScaling = 1
 modules\wildcard.conf | Wildcard.FrostHybridAttackPowerRate = 0.65
 # Who else is on (13 Dec, James; patches/D1-login-players-online.ps1): at login a real player gets one line naming the
 # other real players online (no bots). GMs show online on friends lists (stock shows a GM account offline always).
-# 1 on, 0 stock. Read at every login; needs the build with D1.
+# 1 on, 0 stock. Read at every login; needs the build with D1. The GM one is read at each friends-list update.
 modules\wildcard.conf | Wildcard.LoginPlayersOnline = 1
 modules\wildcard.conf | Wildcard.GMsOnFriendsList = 1
 # Death Knight spells in druid forms (James, 12 Dec; patches/C5-dk-spells-in-druid-forms.ps1): in Cat, Bear, Dire Bear

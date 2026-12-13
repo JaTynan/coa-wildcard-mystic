@@ -6,8 +6,8 @@
 # - Wildcard.GMsOnFriendsList: GM accounts show online on friends lists like anyone else. Stock AzerothCore always
 #   shows a GM account offline there, whatever the GM.* settings say. An invisible GM (.gm visible off) still shows
 #   offline to players below the GM's level.
-# Both read at every login (1 on, 0 off). Run by the build from the workspace root. Throws if an anchor is gone.
-# Listed in CHANGES.md.
+# Both read live (1 on, 0 off): the first at each login, the second at each friends-list update. Run by the build
+# from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
@@ -44,8 +44,9 @@ public:
             !sConfigMgr->GetOption<bool>("Wildcard.LoginPlayersOnline", true))
             return;
         std::vector<std::string> names;
-        for (auto const& [id, session] : sWorldSessionMgr->GetAllSessions())
+        for (auto const& entry : sWorldSessionMgr->GetAllSessions())
         {
+            WorldSession* session = entry.second;
             Player* other = session ? session->GetPlayer() : nullptr;
             if (!other || other == player || session->IsBot() || !other->IsInWorld() || !other->IsVisibleGloballyFor(player))
                 continue;
