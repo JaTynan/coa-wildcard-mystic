@@ -610,6 +610,12 @@ modules\playerbots.conf | AiPlayerbot.RandomBotUpdateInterval = 20
 # on 24 Nov, worst 4.5 s). CoA Live is not the cause of the freezes. Held off for one more evening during E4.
 # Off again for the baseline night (30 Nov, below).
 modules\playerbots.conf | AiPlayerbot.CoaLive.Enable = 0
+# Trainer de-duplication (13 Dec, James chose it from the rebuild step timing, PR #534): 71% of a bot rebuild
+# (median 595 ms, all CPU on the world thread) is spell learning, because a Wildcard Hero may train at every class
+# trainer and the bot walked every trainer creature's list, twice a rebuild. On: each trainer's list is read once a
+# round; the bots learn the same spells. Independent of CoaLive.Enable. Check: Rebuilds.log Spells1 and Spells2
+# medians (254 and 171 ms on 13 Dec) fall; undo: 0.
+modules\playerbots.conf | AiPlayerbot.CoaLive.TrainerDedup = 1
 
 # Monitor night (29 Nov, James: "Yes"): E5 is over and its systems are back on (the lines below), so the table shows
 # the slow bot operations in the normal state. SQUID's performance monitor on for ONE day, its table logged to its own
