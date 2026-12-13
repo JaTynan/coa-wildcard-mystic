@@ -50,10 +50,14 @@ CARDS = [
 WEIGHT = 100.0
 EXISTING_ITEMS = {403833}  # scrolls the client and the server already have; no copy is made
 # Stock cards whose scroll item the client's Item.dbc types as something else, so the enchant window's scroll list and
-# right-click skip it: item -> card spell. Each becomes a consumable item-enhancement scroll (class 0, subclass 6,
+# right-click skip it: item -> (card spell, quality, name). Each becomes a consumable item-enhancement scroll (class 0, subclass 6,
 # material 8) like every other scroll; sql/enchants/307-soul-of-ascension-scroll.sql does the same on the server.
 # 9200838 (Icy Onslaught) is typed as an orange reagent, "Soul of Ascension" (James, 10 Dec 2026).
-SCROLL_TYPE_FIXES = {9200838: 299100}
+SCROLL_TYPE_FIXES = {9200838: (299100, EPIC, 'Icy Onslaught')}
+# The client takes a scroll's name, quality, scroll flag and enchant tag (@re:<spell>:0@) from its ItemAddon.dbc, not
+# from the server: our new scrolls had no row there and 9200838's row is the reagent's, so neither listed (#466, #511).
+ITEM_ADDON_FIELDS = 48
+ITEM_ADDON_NAME, ITEM_ADDON_DESCRIPTION = 2, 19
 
 
 def new_scrolls():
@@ -151,6 +155,45 @@ def client_dbcs(mystic_enchant, item):
         row[1], row[2], row[4] = 0, 6, 8
     items.sort(key=lambda r: r[0])
     return mystic, _pack(items, item_fields, item_strings)
+
+
+def addon_scrolls():
+    return ([(item, spell, quality, name) for _, spell, item, quality, name in new_scrolls()] +
+            [(item, spell, quality, name) for item, (spell, quality, name) in SCROLL_TYPE_FIXES.items()])
+
+
+def client_item_addon(item_addon):
+    """The client's ItemAddon.dbc (bytes) with a scroll row for each new scroll and each SCROLL_TYPE_FIXES item: a copy
+    of a Wildcard scroll of the same quality, with the card's name and enchant tag."""
+    _, count, fields, size, strsize = struct.unpack_from('<4s4I', item_addon, 0)
+    if fields != ITEM_ADDON_FIELDS or size != fields * 4:
+        raise SystemExit(f'ItemAddon.dbc has {fields} fields, expected {ITEM_ADDON_FIELDS}')
+    base = 20 + count * size
+    records = bytearray(item_addon[20:base])
+    strings = bytearray(item_addon[base:base + strsize])
+    at_item = {struct.unpack_from('<I', records, i * size + 4)[0]: i for i in range(count)}
+    next_id = max(struct.unpack_from('<I', records, i * size)[0] for i in range(count)) + 1
+
+    def string(text):
+        strings.extend(text.encode('utf-8') + b'\0')
+        return len(strings) - len(text.encode('utf-8')) - 1
+
+    added = bytearray()
+    for item, spell, quality, name in addon_scrolls():
+        row = list(struct.unpack_from(f'<{fields}I', records, at_item[TEMPLATE_SCROLL[quality]] * size))
+        row[1] = item
+        row[ITEM_ADDON_NAME] = string(f'Mystic Scroll: {name}')
+        row[ITEM_ADDON_DESCRIPTION] = string(f'@re:{spell}:0@')
+        if item in at_item:
+            row[0] = struct.unpack_from('<I', records, at_item[item] * size)[0]
+            struct.pack_into(f'<{fields}I', records, at_item[item] * size, *row)
+        else:
+            row[0] = next_id
+            next_id += 1
+            added += struct.pack(f'<{fields}I', *row)
+    records += added
+    return (struct.pack('<4s4I', b'WDBC', count + len(added) // size, fields, size, len(strings)) + bytes(records) +
+            bytes(strings))
 
 
 if __name__ == '__main__':

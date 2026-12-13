@@ -9,13 +9,12 @@ racials_off_gcd.py with every option the current client patch uses:
                                  added; racials_off_gcd.py rebuilds the rest of it from that, the same every time)
   --icons                        the icons already in the current patch-ZZW.MPQ (ours: rend_icons.py, regen_icons.py)
   SpellIcon.dbc, --charges,      the client's own copies: the newest copy in any archive other than patch-ZZW.MPQ
-  --visuals, --cards, --families
-  (MysticEnchant.dbc, Item.dbc, SpellCharges.dbc, SpellChargesCategory.dbc, SpellVisual.dbc, SpellVisualKit.dbc,
-   CreatureFamily.dbc)
+  --visuals, --cards, --families, (MysticEnchant.dbc, Item.dbc, SpellCharges.dbc, SpellChargesCategory.dbc,
+  --item-addon                    SpellVisual.dbc, SpellVisualKit.dbc, CreatureFamily.dbc, ItemAddon.dbc)
 
 Then it checks the result reads back: every file the old patch had is still there, Spell.dbc has at least as many
-spells, and every card in custom_cards.py is in MysticEnchant.dbc. Exit code 0 and one line on success; anything
-else leaves the output unwritten (patch night keeps the old patch).
+spells, every card in custom_cards.py is in MysticEnchant.dbc, and every scroll of theirs has a tagged ItemAddon.dbc
+row. Exit code 0 and one line on success; anything else leaves the output unwritten (patch night keeps the old patch).
 
   python rebuild_client_patch.py --client F:\\CoAClient --out <new patch-ZZW.MPQ> [--work <scratch folder>]
 
@@ -39,7 +38,7 @@ from mpqwrite import write_mpq  # noqa: E402
 
 PATCH = 'patch-ZZW.MPQ'
 CLIENT_TABLES = ['SpellIcon', 'SpellCharges', 'SpellChargesCategory', 'SpellVisual', 'SpellVisualKit', 'MysticEnchant',
-                 'Item', 'CreatureFamily']
+                 'Item', 'CreatureFamily', 'ItemAddon']
 
 
 def client_file(archives, name):
@@ -113,7 +112,8 @@ def main():
                    '--charges', str(work / 'base-SpellCharges.dbc'), str(work / 'base-SpellChargesCategory.dbc'),
                    '--visuals', str(work / 'base-SpellVisual.dbc'), str(work / 'base-SpellVisualKit.dbc'),
                    '--cards', str(work / 'base-MysticEnchant.dbc'), str(work / 'base-Item.dbc'),
-                   '--families', str(work / 'base-CreatureFamily.dbc')]
+                   '--families', str(work / 'base-CreatureFamily.dbc'),
+                   '--item-addon', str(work / 'base-ItemAddon.dbc')]
         # The builder imports its neighbours (dbc, mpqwrite, custom_spells ...) from its own folder; the scratch folder
         # it runs in holds only the DBC files this script wrote.
         run = subprocess.run(command, cwd=work, capture_output=True, text=True, timeout=30 * 60)
@@ -149,6 +149,18 @@ def main():
         ids = [struct.unpack_from('<I', cards, 20 + i * size)[0] for i in range(count)]
         if len(set(ids)) != len(ids):
             raise SystemExit('The new MysticEnchant.dbc repeats a card id')
+        addon = built.read('DBFilesClient\\ItemAddon.dbc')
+        count, fields, size, strsize = struct.unpack_from('<4I', addon, 4)
+        texts = addon[20 + count * size:]
+        tagged = set()
+        for i in range(count):
+            item, = struct.unpack_from('<I', addon, 20 + i * size + 4)
+            tag = struct.unpack_from('<I', addon, 20 + i * size + 4 * custom_cards.ITEM_ADDON_DESCRIPTION)[0]
+            if texts[tag:tag + 4] == b'@re:':
+                tagged.add(item)
+        untagged = [name for item, _, _, name in custom_cards.addon_scrolls() if item not in tagged]
+        if untagged:
+            raise SystemExit('The new ItemAddon.dbc has no scroll row for: ' + ', '.join(untagged))
         built.close()
         shutil.copyfile(new_path, args.out)
         print(f'Client patch rebuilt: {new_spells} spells, {len(custom_cards.CARDS)} custom cards, '
