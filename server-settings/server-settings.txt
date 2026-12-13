@@ -927,6 +927,11 @@ modules\playerbots.conf | AiPlayerbot.BotActiveAlone = 70
 # SmartScale named here (11 Dec): without a line, a local edit to 0 (10-11 Dec night test) survived patch night.
 # On: past 50 ms ticks it puts far bots back to sleep. Undo: remove these lines.
 modules\playerbots.conf | AiPlayerbot.botActiveAloneSmartScale = 1
+# Lag limits raised (13 Dec, James): SmartScale judges lag by the single worst tick of the last 500 (~15 s). At
+# 50/200 a 200 ms spike switched the 70% rotation off: on 12 Dec it ran at ~7% (about 256 of 600 awake). 150/500
+# keeps ~72% on 12 Dec's ticks and still trims for real lag. Undo: 50, 200.
+modules\playerbots.conf | AiPlayerbot.botActiveAloneSmartScaleDiffLimitfloor = 150
+modules\playerbots.conf | AiPlayerbot.botActiveAloneSmartScaleDiffLimitCeiling = 500
 # Wake bots near players, not whole zones (8 Nov): with two players questing in different zones, each zone woke all its
 # bots and the world update slowed (95% under 62-72 ms, spikes to 485). Only bots within 300 yards of a real player
 # (view distance is 100) stay fully awake; the far side of a zone sleeps until someone gets close, so each extra
