@@ -25,9 +25,13 @@ foreach ($anchor in @($include, $register, $loader, $chance)) {
 # L x Growth (0.1)) points, about 1,700 in all. Saved per character in wcme_profession_mastery.
 #   Gathering (Mining, Herbalism, Skinning, Fishing; Jewelcrafting for prospecting, Inscription for milling): the
 #     materials from each node, skin, catch, prospect or mill rise in step to Mastery.GatherYieldMax (3x) at max level.
-#   Crafting (Blacksmithing, Leatherworking, Tailoring, Engineering): the bonus-roll chances on crafted gear (both the
-#     first and the second bonus) rise in step to Mastery.CraftRollMax (2x) at max level, from the crafter's best of
-#     those four professions.
+#   Crafting (Blacksmithing, Leatherworking, Tailoring, Engineering): earns Mastery, which raises the bonus-stat
+#     chances on gear made with that profession (see "Crafted gear bonus curve" below).
+# Crafted gear bonus curve: gear made from a profession recipe rolls 0 to 3 bonuses from the crafter's skill in that
+# profession. BonusStats.CraftCurve lists "skill chance1 chance2 chance3" points (the chance of at least 1, 2 and 3
+# bonuses, in percent), straight lines between them. From the last point up, Mastery in that profession moves the
+# chances to BonusStats.CraftMasteryChances at Mastery.MaxLevel. An empty curve keeps the old rule (ChancePercent and
+# SecondStatPercent, times Mastery.CraftRollMax). Gear created by other spells keeps the old rule too.
 # Level-ups are announced to the player; .mastery lists every Mastery; the WildcardMastery addon shows it in the Skills
 # tab and profession windows (sent as addon whispers). Bots never earn it.
 $class = @'
@@ -49,6 +53,11 @@ namespace WcmeMastery
     {
         return skill == SKILL_BLACKSMITHING || skill == SKILL_LEATHERWORKING || skill == SKILL_TAILORING ||
             skill == SKILL_ENGINEERING;
+    }
+
+    bool CraftsGear(uint32 skill)
+    {
+        return Crafting(skill) || skill == SKILL_JEWELCRAFTING || skill == SKILL_INSCRIPTION;
     }
 
     uint32 LevelFor(uint32 points)
@@ -128,6 +137,84 @@ namespace WcmeMastery
         return Scale(best, sConfigMgr->GetOption<float>("Mastery.CraftRollMax", 2.0f));
     }
 
+    std::unordered_map<uint32, uint32> const& RecipeSkills()
+    {
+        static std::unordered_map<uint32, uint32> const table = []
+        {
+            std::unordered_map<uint32, uint32> built;
+            for (uint32 row = 0; row < sSkillLineAbilityStore.GetNumRows(); ++row)
+            {
+                SkillLineAbilityEntry const* ability = sSkillLineAbilityStore.LookupEntry(row);
+                if (!ability || !CraftsGear(ability->SkillLine))
+                    continue;
+                SpellInfo const* spell = sSpellMgr->GetSpellInfo(ability->Spell);
+                if (!spell)
+                    continue;
+                for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+                    if ((spell->Effects[i].Effect == SPELL_EFFECT_CREATE_ITEM ||
+                        spell->Effects[i].Effect == SPELL_EFFECT_CREATE_ITEM_2) && spell->Effects[i].ItemType)
+                        built.emplace(spell->Effects[i].ItemType, ability->SkillLine);
+            }
+            return built;
+        }();
+        return table;
+    }
+
+    using Chances = std::array<float, 3>;
+
+    std::vector<std::pair<float, Chances>> CraftCurve()
+    {
+        std::vector<std::pair<float, Chances>> points;
+        std::istringstream in(sConfigMgr->GetOption<std::string>("BonusStats.CraftCurve", ""));
+        std::string entry;
+        while (std::getline(in, entry, ','))
+        {
+            std::istringstream fields(entry);
+            float skill = 0.0f;
+            Chances chances{};
+            if (fields >> skill >> chances[0] >> chances[1] >> chances[2])
+                points.emplace_back(skill, chances);
+        }
+        std::sort(points.begin(), points.end(), [](auto const& a, auto const& b) { return a.first < b.first; });
+        return points;
+    }
+
+    Chances CraftChances(std::vector<std::pair<float, Chances>> const& curve, float skill, uint32 level)
+    {
+        Chances chances = curve.back().second;
+        for (std::size_t i = 1; i < curve.size(); ++i)
+            if (skill < curve[i].first)
+            {
+                auto const& [from, low] = curve[i - 1];
+                auto const& [to, high] = curve[i];
+                float const t = skill <= from ? 0.0f : (skill - from) / (to - from);
+                for (std::size_t k = 0; k < chances.size(); ++k)
+                    chances[k] = low[k] + (high[k] - low[k]) * t;
+                break;
+            }
+        std::istringstream top(sConfigMgr->GetOption<std::string>("BonusStats.CraftMasteryChances", ""));
+        Chances best{};
+        if (Enabled() && skill >= curve.back().first && (top >> best[0] >> best[1] >> best[2]))
+        {
+            float const t = float(std::min(level, MaxLevel())) / float(std::max<uint32>(1, MaxLevel()));
+            for (std::size_t k = 0; k < chances.size(); ++k)
+                chances[k] += (best[k] - chances[k]) * t;
+        }
+        return chances;
+    }
+
+    int32 CraftedBonuses(Player* player, uint32 itemId)
+    {
+        auto const curve = CraftCurve();
+        auto const recipe = RecipeSkills().find(itemId);
+        if (curve.empty() || !player || recipe == RecipeSkills().end())
+            return -1;
+        Chances const chances = CraftChances(curve, float(player->GetPureSkillValue(recipe->second)),
+            Level(player, recipe->second));
+        float const roll = frand(0.0f, 100.0f);
+        return int32(std::count_if(chances.begin(), chances.end(), [roll](float chance) { return roll < chance; }));
+    }
+
     std::string SkillName(uint32 skill)
     {
         SkillLineEntry const* entry = sSkillLineStore.LookupEntry(skill);
@@ -136,6 +223,13 @@ namespace WcmeMastery
 
     std::string Describe(uint32 skill, uint32 level)
     {
+        if (Crafting(skill))
+            if (auto const curve = CraftCurve(); !curve.empty())
+            {
+                Chances const chances = CraftChances(curve, curve.back().first, level);
+                return Acore::StringFormat("crafted gear at full skill: {:.0f}% for 1 bonus stat, {:.0f}% for 2, {:.0f}% for 3",
+                    chances[0], chances[1], chances[2]);
+            }
         if (Crafting(skill))
             return Acore::StringFormat("bonus-roll chance x{:.2f} on crafted gear",
                 Scale(level, sConfigMgr->GetOption<float>("Mastery.CraftRollMax", 2.0f)));
@@ -381,13 +475,23 @@ public:
 };
 
 '@
-$text = $text.Replace($include, $include + "#include `"ChatCommand.h`"`n#include `"CommandScript.h`"`n#include `"DBCStores.h`"`n#include `"MiscScript.h`"`n#include `"WorldPacket.h`"`n#include `"WorldScript.h`"`n#include <utility>`n#include <cmath>`n#include <string>`n#include <unordered_map>`n`nnamespace WcmeMastery { float CraftBoost(Player* player); } // defined below`n")
+$text = $text.Replace($include, $include + "#include `"ChatCommand.h`"`n#include `"CommandScript.h`"`n#include `"DBCStores.h`"`n#include `"MiscScript.h`"`n#include `"WorldPacket.h`"`n#include `"WorldScript.h`"`n#include <utility>`n#include <cmath>`n#include <string>`n#include <unordered_map>`n#include `"SpellInfo.h`"`n#include `"SpellMgr.h`"`n#include <sstream>`n`nnamespace WcmeMastery { float CraftBoost(Player* player); int32 CraftedBonuses(Player* player, uint32 itemId); } // defined below`n")
 $text = $text.Replace($chance, @'
-        // Crafted gear: Profession Mastery (patches/51-profession-mastery.ps1) raises both chances.
-        float const boost = source == 1 ? WcmeMastery::CraftBoost(player) : 1.0f;
-        if (frand(0.0f, 100.0f) >= float(sConfigMgr->GetOption<uint32>("BonusStats.ChancePercent", 25)) * boost)
-            return;
-        uint32 const bonuses = frand(0.0f, 100.0f) < float(sConfigMgr->GetOption<uint32>("BonusStats.SecondStatPercent", 25)) * boost ? 2 : 1;
+        // Crafted gear: the skill curve and Profession Mastery (patches/51-profession-mastery.ps1) set the chances.
+        uint32 bonuses = 0;
+        if (int32 const curved = source == 1 ? WcmeMastery::CraftedBonuses(player, item->GetEntry()) : -1; curved >= 0)
+        {
+            if (!curved)
+                return;
+            bonuses = uint32(curved);
+        }
+        else
+        {
+            float const boost = source == 1 ? WcmeMastery::CraftBoost(player) : 1.0f;
+            if (frand(0.0f, 100.0f) >= float(sConfigMgr->GetOption<uint32>("BonusStats.ChancePercent", 25)) * boost)
+                return;
+            bonuses = frand(0.0f, 100.0f) < float(sConfigMgr->GetOption<uint32>("BonusStats.SecondStatPercent", 25)) * boost ? 2 : 1;
+        }
 '@.Replace("`r`n", "`n"))
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    new wcme_mastery_gathering();`n    new wcme_mastery_player();`n    new wcme_mastery_world();`n    new wcme_mastery_command();`n")
