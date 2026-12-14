@@ -33,3 +33,28 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_dbc', 965306);
 DELETE FROM `spell_dbc` WHERE `ID` = 965306;
 INSERT INTO `spell_dbc` VALUES
 (965306, 0, 1, 0, 0, 0, 1073741824, 67108864, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 100, 1, 0, 0, 0, 8, 0, 0, 0, 0, 0, 1, 0.0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 6, 6, 1, 1, 1, 0.0, 0.0, 0.0, 15, 2, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 108, 108, 108, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 38, 36, 15, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 1048576, 0, 0, 1048576, 0, 0, 1048576, 0, 0, 0, 0, 687, 0, 0, 'Booming Thunder', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 11, 0, 0, 0, 0, 0, 0, 0, 1.0, 0.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1.0, 0.0, 0.0, 0, 0);
+
+-- Legendary Arcane Gunslinger (978227, James 14 Dec 2026: "resolve the legendary arcane gunslinger issue"). It used only
+-- its twin, the talent 274586 (file 004): Arcane Shot gives the stacking Arcane Barrage buff 274590. Its own text adds:
+-- Auto Shot gives that buff too (at most once every 2 seconds from Auto Shot, as the CoA copy 1573778 says), and Arcane
+-- Shot gives Arcane Shelling (978629, 3 stacks: Arcane Barrage and Arcane Shot +20% against monsters and +5% against
+-- players per stack, Arcane Bullet +33% / +8% from 978872). The buff comes with this file; its damage bonus is patch
+-- 55's hook ("Ability review, batch 3"), because those modifier types are ignored by the core. The Agility clause is
+-- not here.
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
+('spell_proc', 978227),
+('core_script', 978227);
+DELETE FROM `spell_proc` WHERE `SpellId` IN (978227);
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`,
+    `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`,
+    `Cooldown`, `Charges`) VALUES
+(978227, 0, 0, 0x0, 0x0, 0x0, 0x15550, 0x0, 0x3, 0x0, 0x2, 0, 0, 100, 0, 0);
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (978227) AND `ScriptName` = 'spell_ascension_mystic_enchant_proc';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(978227, 'spell_ascension_mystic_enchant_proc');
+DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND `enchant_spell` IN (978227);
+INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
+    `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`, `chance_per_combo`,
+    `comment`) VALUES
+(978227, 0, 0, 'hit', 0, '75 1100075', 100, 2000, '', '', '', '', '274590', 0, 0, 'WCME: Arcane Gunslinger (Legendary): Auto Shot gives the Arcane Gunslinger buff, once every 2 sec'),
+(978227, 1, 0, 'cast', 0, '3044 14281 14282 14283 14284 14285 14286 14287 27019 49044 49045 1103044 1114281 1114282 1114283 1114284 1114285 1114286 1114287 1127019 1149044 1149045', 100, 0, '', '', '', '', '978629', 0, 0, 'WCME: Arcane Gunslinger (Legendary): Arcane Shot gives Arcane Shelling');
