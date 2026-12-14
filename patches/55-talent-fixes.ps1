@@ -8044,7 +8044,9 @@ Set-Content $file $text -NoNewline
 #   critically strikes; it rolled normal spell crit instead.
 # - Booming Thunder, Mystic Enchant copy (965305): its Earth Shock buff (965306) gives its damage bonus through
 #   spell modifier types 38 (against monsters) and 36 (against players), which the core ignores. Same idea as wave 1
-#   group A's hook for the talent's buff (272586), with the players' value too.
+#   group A's hook for the talent's buff (272586), with the players' value too. The Earth Shock that takes the bonus
+#   uses the buff up: only its crit damage part is a modifier the core spends, so a shock that did not crit left it
+#   on. It is removed a moment later, after that same hit has had its crit damage part.
 Write-Host "Patch: ability review batch 3 (Dark Intent crit hit, Booming Thunder enchant copy's Earth Shock bonus)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
@@ -8059,12 +8061,12 @@ $class = @'
 class wcme_rb3_dark_intent_crit : public AllSpellScript
 {
 public:
-    wcme_rb3_dark_intent_crit() : AllSpellScript("wcme_rb3_dark_intent_crit", { ALLSPELLHOOK_ON_CRIT_CHANCE }) { }
+    wcme_rb3_dark_intent_crit() : AllSpellScript("wcme_rb3_dark_intent_crit", { ALLSPELLHOOK_ON_CALCULATED_TARGET }) { }
 
-    void OnSpellCritChance(Spell* spell, Unit* /*target*/, float& chance) override
+    void OnSpellCalculatedTarget(Spell* spell, Unit* /*target*/, TargetInfo& targetInfo) override
     {
         if (spell && spell->GetSpellInfo()->Id == 275496)
-            chance = std::max(chance, 200.0f);
+            targetInfo.crit = true;
     }
 };
 
@@ -8082,8 +8084,13 @@ public:
         if (!buff)
             return;
         AuraEffect const* bonus = buff->GetEffect(target->IsControlledByPlayer() ? EFFECT_1 : EFFECT_0);
-        if (bonus && bonus->IsAffectedOnSpell(spell))
-            damage = damage * (100 + bonus->GetAmount()) / 100;
+        if (!bonus || !bonus->IsAffectedOnSpell(spell))
+            return;
+        damage = damage * (100 + bonus->GetAmount()) / 100;
+        attacker->m_Events.AddEventAtOffset([attacker]()
+        {
+            attacker->RemoveAurasDueToSpell(965306);
+        }, 1ms);
     }
 };
 
