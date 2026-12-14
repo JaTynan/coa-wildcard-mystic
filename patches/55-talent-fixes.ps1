@@ -8038,3 +8038,166 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellAndAuraScriptPair(spell_wcme_w2c26_harvesting_grounds, spell_wcme_w2c26_harvesting_grounds_aura);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 3 (14 Dec 2026; phase 1 re-read of the wave 1 fixes). No SQL file: both are global hooks.
+# - Dark Intent (275493): after a critical strike it casts its crit hit (275496), whose own text says it always
+#   critically strikes; it rolled normal spell crit instead.
+# - Booming Thunder, Mystic Enchant copy (965305): its Earth Shock buff (965306) gives its damage bonus through
+#   spell modifier types 38 (against monsters) and 36 (against players), which the core ignores. Same idea as wave 1
+#   group A's hook for the talent's buff (272586), with the players' value too. The Earth Shock that takes the bonus
+#   uses the buff up: only its crit damage part is a modifier the core spends, so a shock that did not crit left it
+#   on. It is removed a moment later, after that same hit has had its crit damage part.
+# - Arcane Gunslinger, Legendary (978227): sql/enchants/318 gives its Arcane Shelling buff (978629) from Arcane Shot.
+#   The buff's bonuses are modifier types 38 and 36 too, and its own class mask names only Arcane Barrage; the hook
+#   gives Arcane Barrage and Arcane Shot its per-stack values and Arcane Bullet those of 978872, which the text names.
+#   Its Agility clause (James 14 Dec 2026, Physical part at 25% of each hit): on the Path of Agility (84865), an
+#   Arcane Missiles cast under Missile Barrage (44401 or a CoA copy) gets helper 1190086 (sql/enchants/318): its channel and missile
+#   interval are 40% shorter than Missile Barrage's own, and while the helper lasts each missile hit adds 25% of its
+#   damage as Physical (helper 1190087) and takes 3 seconds off every Arcane Bullet cooldown.
+Write-Host "Patch: ability review batch 3 (Dark Intent crit hit, Booming Thunder enchant copy's Earth Shock bonus, Legendary Arcane Gunslinger)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: ability review batch 3 (14 Dec 2026). Global hooks; no bindings.
+class wcme_rb3_dark_intent_crit : public AllSpellScript
+{
+public:
+    wcme_rb3_dark_intent_crit() : AllSpellScript("wcme_rb3_dark_intent_crit", { ALLSPELLHOOK_ON_CALCULATED_TARGET }) { }
+
+    void OnSpellCalculatedTarget(Spell* spell, Unit* /*target*/, TargetInfo& targetInfo) override
+    {
+        if (spell && spell->GetSpellInfo()->Id == 275496)
+            targetInfo.crit = true;
+    }
+};
+
+class wcme_rb3_booming_thunder_enchant : public UnitScript
+{
+public:
+    wcme_rb3_booming_thunder_enchant() : UnitScript("wcme_rb3_booming_thunder_enchant", true,
+        { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spell) override
+    {
+        if (!target || !attacker || !spell || damage <= 0 || spell->SpellFamilyName != SPELLFAMILY_SHAMAN)
+            return;
+        Aura const* buff = attacker->GetAura(965306);
+        if (!buff)
+            return;
+        AuraEffect const* bonus = buff->GetEffect(target->IsControlledByPlayer() ? EFFECT_1 : EFFECT_0);
+        if (!bonus || !bonus->IsAffectedOnSpell(spell))
+            return;
+        damage = damage * (100 + bonus->GetAmount()) / 100;
+        attacker->m_Events.AddEventAtOffset([attacker]()
+        {
+            attacker->RemoveAurasDueToSpell(965306);
+        }, 1ms);
+    }
+};
+
+class wcme_rb3_arcane_shelling_legendary : public UnitScript
+{
+public:
+    wcme_rb3_arcane_shelling_legendary() : UnitScript("wcme_rb3_arcane_shelling_legendary", true,
+        { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spell) override
+    {
+        if (!target || !attacker || !spell || damage <= 0)
+            return;
+        std::string_view const name = spell->SpellName[LOCALE_enUS] ? spell->SpellName[LOCALE_enUS] : "";
+        bool const barrage = spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[1] & 0x8000) &&
+            name == "Arcane Barrage";
+        bool const arcaneShot = spell->SpellFamilyName == SPELLFAMILY_HUNTER && (spell->SpellFamilyFlags[0] & 0x800) &&
+            name == "Arcane Shot";
+        bool const bullet = spell->SpellFamilyName == SPELLFAMILY_HUNTER && (spell->SpellFamilyFlags[0] & 0x20000) &&
+            name == "Arcane Bullet";
+        if (!barrage && !arcaneShot && !bullet)
+            return;
+        Aura const* buff = attacker->GetAura(978629);
+        SpellInfo const* values = bullet ? sSpellMgr->GetSpellInfo(978872) : sSpellMgr->GetSpellInfo(978629);
+        if (!buff || !values)
+            return;
+        int32 const perStack = values->Effects[target->IsControlledByPlayer() ? EFFECT_1 : EFFECT_0].CalcValue();
+        damage = damage * (100 + perStack * int32(buff->GetStackAmount())) / 100;
+    }
+};
+
+class wcme_rb3_arcane_gunslinger_channel : public AllSpellScript
+{
+public:
+    wcme_rb3_arcane_gunslinger_channel() : AllSpellScript("wcme_rb3_arcane_gunslinger_channel",
+        { ALLSPELLHOOK_ON_PREPARE }) { }
+
+    void OnSpellPrepare(Spell* /*spell*/, Unit* caster, SpellInfo const* info) override
+    {
+        if (!info || !caster || !caster->IsPlayer() || info->SpellFamilyName != SPELLFAMILY_MAGE ||
+            !(info->SpellFamilyFlags[0] & 0x800) || !info->IsChanneled())
+            return;
+        caster->RemoveAurasDueToSpell(1190086);
+        if (!caster->HasAura(978227) || !caster->HasAura(84865))
+            return;
+        SpellInfo const* barrage = nullptr;
+        for (uint32 buff : { 44401u, 1144401u, 1244401u })
+            if (caster->HasAura(buff))
+                barrage = sSpellMgr->GetSpellInfo(buff);
+        if (!barrage)
+            return;
+        int32 const channel = std::max(0, info->GetDuration() + barrage->Effects[EFFECT_0].CalcValue());
+        int32 interval = 0;
+        for (SpellEffectInfo const& effect : info->Effects)
+            if (effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL))
+                interval = std::max(0, int32(effect.Amplitude) + barrage->Effects[EFFECT_1].CalcValue());
+        int32 channelCut = -channel * 40 / 100;
+        int32 intervalCut = -interval * 40 / 100;
+        caster->CastCustomSpell(caster, 1190086, &channelCut, &intervalCut, nullptr, true);
+    }
+};
+
+class wcme_rb3_arcane_gunslinger_missiles : public UnitScript
+{
+public:
+    wcme_rb3_arcane_gunslinger_missiles() : UnitScript("wcme_rb3_arcane_gunslinger_missiles", true,
+        { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spell) override
+    {
+        if (!target || !attacker || !spell || damage <= 0 || spell->SpellFamilyName != SPELLFAMILY_MAGE ||
+            !(spell->SpellFamilyFlags[0] & 0x200000) || !attacker->HasAura(1190086))
+            return;
+        Player* player = attacker->ToPlayer();
+        if (!player)
+            return;
+        int32 const physical = std::max(1, damage * 25 / 100);
+        ObjectGuid const victim = target->GetGUID();
+        attacker->m_Events.AddEventAtOffset([attacker, victim, physical]()
+        {
+            Unit* struck = ObjectAccessor::GetUnit(*attacker, victim);
+            int32 amount = physical;
+            if (struck && struck->IsAlive())
+                attacker->CastCustomSpell(struck, 1190087, &amount, nullptr, nullptr, true);
+        }, 1ms);
+        std::vector<uint32> bullets;
+        for (auto const& [id, cooldown] : player->GetSpellCooldownMap())
+        {
+            SpellInfo const* cooling = sSpellMgr->GetSpellInfo(id);
+            if (cooling && cooling->SpellName[LOCALE_enUS] &&
+                std::string_view(cooling->SpellName[LOCALE_enUS]) == "Arcane Bullet")
+                bullets.push_back(id);
+        }
+        for (uint32 id : bullets)
+            player->ModifySpellCooldown(id, -3000);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_rb3_dark_intent_crit();`n    new wcme_rb3_booming_thunder_enchant();`n    new wcme_rb3_arcane_shelling_legendary();`n    new wcme_rb3_arcane_gunslinger_channel();`n    new wcme_rb3_arcane_gunslinger_missiles();`n")
+Set-Content $file $text -NoNewline
+}
