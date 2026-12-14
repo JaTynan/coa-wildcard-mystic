@@ -8111,10 +8111,13 @@ public:
     {
         if (!target || !attacker || !spell || damage <= 0)
             return;
-        bool const barrage = spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[1] & 0x8000);
-        bool const arcaneShot = spell->SpellFamilyName == SPELLFAMILY_HUNTER && (spell->SpellFamilyFlags[0] & 0x800);
+        std::string_view const name = spell->SpellName[LOCALE_enUS] ? spell->SpellName[LOCALE_enUS] : "";
+        bool const barrage = spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[1] & 0x8000) &&
+            name == "Arcane Barrage";
+        bool const arcaneShot = spell->SpellFamilyName == SPELLFAMILY_HUNTER && (spell->SpellFamilyFlags[0] & 0x800) &&
+            name == "Arcane Shot";
         bool const bullet = spell->SpellFamilyName == SPELLFAMILY_HUNTER && (spell->SpellFamilyFlags[0] & 0x20000) &&
-            spell->SpellName[LOCALE_enUS] && std::string_view(spell->SpellName[LOCALE_enUS]) == "Arcane Bullet";
+            name == "Arcane Bullet";
         if (!barrage && !arcaneShot && !bullet)
             return;
         Aura const* buff = attacker->GetAura(978629);
