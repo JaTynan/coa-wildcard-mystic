@@ -4,7 +4,8 @@
 -- need are in patches/55-talent-fixes.ps1 and bound in file 217; rebuilt spell rows are in file 216.
 --
 -- Spell power and attack power coefficients from the tooltips, where the data had none (or a different one):
---   Shadow Crash 273455 (3.5 and 2.275, shared between the enemies hit), Dark Intent's two hits 275496 and 275503 (0.1
+--   Shadow Crash 273455 (0.2 and 0.13, shared between the enemies hit: the talent's tooltip; James 14 Dec, the
+--   damage spell's own text had 3.5 and 2.275), Dark Intent's two hits 275496 and 275503 (0.1
 --   each: the talent's own tooltip), Devil's Ignition 274357 and its ranks (0.398 and 0.259; replaces the data's 0.857
 --   spell power only), Fel Infused Weapon's hit 276075 (0.05 each), Ground Slam 276115 and ranks (0.4 each), Shadow
 --   Artillery 276816 and ranks (0.4 on the hit, 0.03 per tick, of spell power and of ranged attack power: patch 55
@@ -45,7 +46,7 @@
 CREATE TEMPORARY TABLE `wcme_new_bonus` (`entry` INT UNSIGNED NOT NULL PRIMARY KEY, `direct_bonus` FLOAT NOT NULL,
     `dot_bonus` FLOAT NOT NULL, `ap_bonus` FLOAT NOT NULL, `ap_dot_bonus` FLOAT NOT NULL, `comments` VARCHAR(255));
 INSERT INTO `wcme_new_bonus` VALUES
-(273455, 3.5, 0, 2.275, 0, 'WCME: Shadow Crash (enchant version)'),
+(273455, 0.2, 0, 0.13, 0, 'WCME: Shadow Crash (enchant version)'),
 (275496, 0.1, 0, 0.1, 0, 'WCME: Dark Intent crit hit'),
 (275503, 0.1, 0, 0.1, 0, 'WCME: Dark Intent hit'),
 (274357, 0.398328, 0, 0.258888, 0, 'WCME: Devil''s Ignition (all ranks)'),
