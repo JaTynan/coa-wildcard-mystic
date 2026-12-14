@@ -142,6 +142,9 @@ def values(row):
 # (James, 2 Dec 2026; the server side is sql/enchants/203-booming-thunder.sql). CumulativeAura is field 49.
 CUMULATIVE_AURA = 49
 VALUES[272586] = {CUMULATIVE_AURA: 5}
+# The Legendary Booming Thunder's buff (965306) stacks to 5 as well (James, 14 Dec 2026; server side in
+# sql/enchants/318-review-batch3-coefficients.sql).
+VALUES[965306] = {CUMULATIVE_AURA: 5}
 
 # Not a race kit: the single-target class buffs that patches/A0-raid-wide-buffs.ps1 changes last 60 min
 # (duration 42) instead of 30, so their tooltips say so (James, 10 Dec 2026, WoW Forever style quality of life).
