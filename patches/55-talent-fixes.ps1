@@ -8129,7 +8129,8 @@ public:
 class wcme_rb3_arcane_gunslinger_channel : public AllSpellScript
 {
 public:
-    wcme_rb3_arcane_gunslinger_channel() : AllSpellScript("wcme_rb3_arcane_gunslinger_channel", { ALLSPELLHOOK_CAN_PREPARE }) { }
+    wcme_rb3_arcane_gunslinger_channel() : AllSpellScript("wcme_rb3_arcane_gunslinger_channel",
+        { ALLSPELLHOOK_CAN_PREPARE }) { }
 
     bool CanPrepare(Spell* spell, SpellCastTargets const* /*targets*/, AuraEffect const* /*triggeredByAura*/) override
     {
@@ -8181,7 +8182,8 @@ public:
         for (auto const& [id, cooldown] : player->GetSpellCooldownMap())
         {
             SpellInfo const* cooling = sSpellMgr->GetSpellInfo(id);
-            if (cooling && cooling->SpellName[LOCALE_enUS] && std::string_view(cooling->SpellName[LOCALE_enUS]) == "Arcane Bullet")
+            if (cooling && cooling->SpellName[LOCALE_enUS] &&
+                std::string_view(cooling->SpellName[LOCALE_enUS]) == "Arcane Bullet")
                 bullets.push_back(id);
         }
         for (uint32 id : bullets)
