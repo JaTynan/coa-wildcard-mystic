@@ -11,7 +11,8 @@
 -- Seal of Fervor (272087): Judgement of Fervor (272096) burns for 10% of attack power plus 15% of spell power each
 -- second.
 -- Holy Ascension (273252): Surge of Light (33151) at 15% from Holy Fire's damage over time only. It had proc flags and
--- no row, so any direct magic damage set it off. (Ascended from instant Smites is in the build, file 213.)
+-- no row, so any direct magic damage set it off. Periodic ticks proc in the hit phase, so the row needs phase 2 (14 Dec 2026: with phase 0
+-- it could never fire, and the CoA Medicinal Sting heal below had the same fault). (Ascended from instant Smites is in the build, file 213.)
 -- Eldritch Weapon (270033): the weapon's aura (270032) had no proc row, so its explosion (270044, which also restores
 -- mana) never went off. Now: melee abilities that hit, at most once every 5 sec.
 -- Templar of Flame (272101): the core's rule names only the stock Judgements; rule 200 adds the CoA versions (1120271,
@@ -92,12 +93,12 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 273252), ('s
 ('spell_proc', 276889), ('spell_proc', 275679), ('spell_proc', 1578164);
 DELETE FROM `spell_proc` WHERE `SpellId` IN (273252, 270032, 278002, 276889, 275679, 1578164);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
-(273252, 0, 6, 1048576, 0, 0, 262144, 1, 0, 0, 0, 0, 0, 15, 0, 0),
+(273252, 0, 6, 1048576, 0, 0, 262144, 1, 2, 0, 0, 0, 0, 15, 0, 0),
 (270032, 0, 0, 0, 0, 0, 16, 1, 2, 0, 0, 0, 0, 100, 5000, 0),
 (278002, 0, 5, 0, 131200, 0, 65536, 0, 1, 0, 0, 0, 0, 100, 0, 0),
 (276889, 0, 0, 0, 0, 0, 262400, 1, 2, 0, 0, 0, 0, 100, 0, 0),
 (275679, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 100, 0, 0),
-(1578164, 0, 0, 0, 0, 0, 262144, 1, 0, 0, 0, 0, 0, 100, 0, 0);
+(1578164, 0, 0, 0, 0, 0, 262144, 1, 2, 0, 0, 0, 0, 100, 0, 0);
 
 -- Links: Swashbuckler: Matched Blows to its scripted twin; Serpent Form's auto attack passive.
 DELETE FROM `spell_linked_spell` WHERE `type` = 2 AND ((`spell_trigger` = 281597 AND `spell_effect` = 81219) OR
