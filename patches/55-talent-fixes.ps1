@@ -8051,7 +8051,7 @@ Set-Content $file $text -NoNewline
 #   The buff's bonuses are modifier types 38 and 36 too, and its own class mask names only Arcane Barrage; the hook
 #   gives Arcane Barrage and Arcane Shot its per-stack values and Arcane Bullet those of 978872, which the text names.
 #   Its Agility clause (James 14 Dec 2026, Physical part at 25% of each hit): on the Path of Agility (84865), an
-#   Arcane Missiles cast under Missile Barrage (44401) gets helper 1190086 (sql/enchants/318): its channel and missile
+#   Arcane Missiles cast under Missile Barrage (44401 or a CoA copy) gets helper 1190086 (sql/enchants/318): its channel and missile
 #   interval are 40% shorter than Missile Barrage's own, and while the helper lasts each missile hit adds 25% of its
 #   damage as Physical (helper 1190087) and takes 3 seconds off every Arcane Bullet cooldown.
 Write-Host "Patch: ability review batch 3 (Dark Intent crit hit, Booming Thunder enchant copy's Earth Shock bonus, Legendary Arcane Gunslinger)"
@@ -8130,19 +8130,22 @@ class wcme_rb3_arcane_gunslinger_channel : public AllSpellScript
 {
 public:
     wcme_rb3_arcane_gunslinger_channel() : AllSpellScript("wcme_rb3_arcane_gunslinger_channel",
-        { ALLSPELLHOOK_CAN_PREPARE }) { }
+        { ALLSPELLHOOK_ON_PREPARE }) { }
 
-    bool CanPrepare(Spell* spell, SpellCastTargets const* /*targets*/, AuraEffect const* /*triggeredByAura*/) override
+    void OnSpellPrepare(Spell* /*spell*/, Unit* caster, SpellInfo const* info) override
     {
-        SpellInfo const* info = spell ? spell->GetSpellInfo() : nullptr;
-        Unit* caster = spell ? spell->GetCaster() : nullptr;
         if (!info || !caster || !caster->IsPlayer() || info->SpellFamilyName != SPELLFAMILY_MAGE ||
             !(info->SpellFamilyFlags[0] & 0x800) || !info->IsChanneled())
-            return true;
+            return;
         caster->RemoveAurasDueToSpell(1190086);
-        SpellInfo const* barrage = sSpellMgr->GetSpellInfo(44401);
-        if (!barrage || !caster->HasAura(44401) || !caster->HasAura(978227) || !caster->HasAura(84865))
-            return true;
+        if (!caster->HasAura(978227) || !caster->HasAura(84865))
+            return;
+        SpellInfo const* barrage = nullptr;
+        for (uint32 buff : { 44401u, 1144401u, 1244401u })
+            if (caster->HasAura(buff))
+                barrage = sSpellMgr->GetSpellInfo(buff);
+        if (!barrage)
+            return;
         int32 const channel = std::max(0, info->GetDuration() + barrage->Effects[EFFECT_0].CalcValue());
         int32 interval = 0;
         for (SpellEffectInfo const& effect : info->Effects)
@@ -8151,7 +8154,6 @@ public:
         int32 channelCut = -channel * 40 / 100;
         int32 intervalCut = -interval * 40 / 100;
         caster->CastCustomSpell(caster, 1190086, &channelCut, &intervalCut, nullptr, true);
-        return true;
     }
 };
 
