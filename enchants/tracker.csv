@@ -126,7 +126,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 954347,Demonic Synergy,Epic,1175905,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",283397,004-twin-links-dedup.sql,,
 913715,Dual Wield Specialization,Rare,1175688,needs-code,proc on a placeholder,live,linked to working twin,1313852,003-twin-links-close.sql,,
 277049,En Garde!,Epic,201360,needs-code,proc on a placeholder,live,linked to working twin,1578501,003-twin-links-close.sql,,
-271706,Evoker,Epic,200749,needs-code,proc on a placeholder,live,linked to working twin,953308,003-twin-links-close.sql,,
+271706,Evoker,Epic,200749,needs-code,proc on a placeholder,unverified,"twin link removed; Evoked chain scripted in patch 55 wave 1 A, needs the build",953308,213-wave1a-scripts.sql,,
 979761,Focal Point,Epic,1178753,needs-code,proc on a placeholder,live,linked to working twin,1591090,003-twin-links-close.sql,,
 1328332,Frost Warding,Rare,1013853,needs-code,proc on a placeholder,live,linked to working twin,911189,003-twin-links-close.sql,,
 282093,Frugal Disposition,Epic,201681,needs-code,proc on a placeholder,live,linked to working twin,1581956,003-twin-links-close.sql,,
@@ -274,7 +274,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852013,Brilliant Slam,Rare,404473,teaches-needs-code,teaches a broken spell,live,teaches working Brilliant Slam (903247) instead (teaches),,008-teach-namesakes.sql,,
 851995,Burning Slam,Rare,404455,teaches-needs-code,teaches a broken spell,live,teaches working Burning Slam (903244) instead (teaches),,008-teach-namesakes.sql,,
 850138,Caltrops,Epic,405047,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
-852264,Carnage Incarnate,Rare,404724,teaches-needs-code,teaches a broken spell,live,"teaches spell 1576573, as its twin does (wcme_enchant_teach)",1590982,006-teach-twins.sql,,
+852264,Carnage Incarnate,Rare,404724,teaches-needs-code,teaches a broken spell,live,"teach of 1576573 removed (006, option 1); the spell it teaches is scripted in patch 55 wave 1 B, needs the build",1590982,006-teach-twins.sql,,
 850098,Champion of the Sun,Epic,405087,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
 1398174,Chosen of Elune,Legendary,200066,teaches-needs-code,teaches a broken spell,live,"teaches spell 278075, as its twin does (wcme_enchant_teach)",852305,006-teach-twins.sql,,
 852310,Conduit,Rare,404770,teaches-needs-code,teaches a broken spell,live,teaches working Conduit (278407) instead (teaches),,008-teach-namesakes.sql,,
@@ -284,7 +284,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852452,Divine Missiles,Rare,404912,teaches-needs-code,teaches a broken spell,live,teaches working Divine Missiles (275448) instead (teaches),,008-teach-namesakes.sql,,
 991022,Divine Steed,Artifact,201131,teaches-needs-code,teaches a broken spell,verified,the taught Divine Steed now mounts you and raises speed (effects of its buff spell),,013-action-fixes.sql,2026-11-02,"pass after 013: mount, speed and buff (2 Nov)"
 852442,Divine Steed,Rare,404902,teaches-needs-code,teaches a broken spell,live (after restart),the taught Divine Steed now mounts you and raises speed (effects of its buff spell),,013-action-fixes.sql,,"2 Nov: taught spell was a placeholder (buff icon, no speed, no mount)"
-852206,Dragon Charge,Rare,404666,teaches-needs-code,teaches a broken spell,live,teaches working Dragon Charge (271902) instead (teaches),,008-teach-namesakes.sql,,
+852206,Dragon Charge,Rare,404666,teaches-needs-code,teaches a broken spell,live,"no longer teaches 271902 (008); Dragon Charge scripted in patch 55 wave 1 B, needs the build",,008-teach-namesakes.sql,,
 1590910,Dragon Roar,Legendary,200179,teaches-needs-code,teaches a broken spell,live,teaches its own Dragon Roar 1569444 (Whirlwind reset scripted),,038-core-handlers-and-visuals.sql,,
 1398164,Enslave Demon,Legendary,200131,teaches-needs-code,teaches a broken spell,live,teaches working Enslave Demon (886) instead (teaches),,008-teach-namesakes.sql,,
 850143,Entropic Singularity,Epic,405003,teaches-needs-code,teaches a broken spell,live,teaches working Entropic Singularity (280791) instead (teaches),,008-teach-namesakes.sql,,
@@ -769,7 +769,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852164,Arcane Execution,Rare,404624,teaches-needs-code,teaches a broken spell,broken,,,,,
 852057,Arcane Finish,Rare,404517,teaches-needs-code,teaches a broken spell,broken,,,,,
 1182049,Astral Plane,Artifact,200109,teaches-needs-code,teaches a broken spell,broken,,,,,
-852281,Beacon of Shadow,Rare,404741,teaches-needs-code,teaches a broken spell,broken,,,,,
+852281,Beacon of Shadow,Rare,404741,teaches-needs-code,teaches a broken spell,unverified,"teaches 276960, scripted in patch 55 wave 1 A (sql 213); needs the build",,213-wave1a-scripts.sql,,
 852060,Blazing Finish,Rare,404520,teaches-needs-code,teaches a broken spell,broken,,,,,
 1398188,Blinding Light,Artifact,200084,teaches-needs-code,teaches a broken spell,broken,,,,,
 852283,Blurred Blade,Rare,404743,teaches-needs-code,teaches a broken spell,broken,,,,,
@@ -878,7 +878,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 92274,Totemic Shatter,Epic,131045,teaches-needs-code,teaches a broken spell,broken,,,,,
 852306,Touch of Elune,Rare,404766,teaches-needs-code,teaches a broken spell,broken,,,,,
 852367,Twisted Mind,Rare,404827,teaches-needs-code,teaches a broken spell,broken,,,,,
-852263,Upheaval,Rare,404723,teaches-needs-code,teaches a broken spell,broken,,,,,
+852263,Upheaval,Rare,404723,teaches-needs-code,teaches a broken spell,unverified,"teaches 276116, scripted in patch 55 wave 1 B (sql 217); needs the build",,217-wave1-general-scripts.sql,,
 852070,Void Lash,Rare,404530,teaches-needs-code,teaches a broken spell,broken,,,,,
 1398201,Void Shift,Artifact,200099,teaches-needs-code,teaches a broken spell,broken,,,,,
 850065,Void Spree,Rare,203497,teaches-needs-code,teaches a broken spell,broken,,,,,
@@ -4346,7 +4346,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982018,Hip Fire,Rare,1178789,standard,,working (audit),,,,,
 274231,Hippocratic Oath,Epic,201043,standard,,working (audit),,,,,
 850186,Hoarfrost,Epic,405130,teaches-ok,,working (audit),,,,,
-273252,Holy Ascension,Epic,200929,standard,,working (audit),,,,,
+273252,Holy Ascension,Epic,200929,standard,,unverified,proc row needs phase 2 to fire on Holy Fire ticks (re-read 14 Dec 2026); Ascended part needs the build,,212-wave1a-data-fixes.sql,,
 965858,Holy Ascension,Legendary,1178533,standard,,working (audit),,,,,
 1571664,Holy Ascension,Legendary,200606,standard,,working (audit),,,,,
 982114,Holy Avenger,Rare,1178880,standard,,working (audit),,,,,
