@@ -873,7 +873,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852347,Temporal Shield,Rare,404807,teaches-needs-code,teaches a broken spell,broken,,,,,
 982480,Time Bomb,Epic,132434,teaches-needs-code,teaches a broken spell,broken,,,,,
 852378,Time Bomb,Rare,404838,teaches-needs-code,teaches a broken spell,broken,,,,,
-852268,Time-bind,Rare,404728,teaches-needs-code,teaches a broken spell,unverified,"teaches 276344, scripted in patch 55 wave 1 B (needs the build); recasting on the same ally restarts the bond and drops its count (open, 14 Dec 2026)",,217-wave1-general-scripts.sql,,
+852268,Time-bind,Rare,404728,teaches-needs-code,teaches a broken spell,unverified,"teaches 276344, scripted in patch 55 wave 1 B (needs the build); recasting on the same ally restarts the bond, as James wants (14 Dec 2026)",,217-wave1-general-scripts.sql,,
 850081,Timeguard,Epic,405055,teaches-needs-code,teaches a broken spell,broken,,,,,
 92274,Totemic Shatter,Epic,131045,teaches-needs-code,teaches a broken spell,broken,,,,,
 852306,Touch of Elune,Rare,404766,teaches-needs-code,teaches a broken spell,broken,,,,,
