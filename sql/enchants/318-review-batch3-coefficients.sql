@@ -39,8 +39,10 @@ INSERT INTO `spell_dbc` VALUES
 -- Auto Shot gives that buff too (at most once every 2 seconds from Auto Shot, as the CoA copy 1573778 says), and Arcane
 -- Shot gives Arcane Shelling (978629, 3 stacks: Arcane Barrage and Arcane Shot +20% against monsters and +5% against
 -- players per stack, Arcane Bullet +33% / +8% from 978872). The buff comes with this file; its damage bonus is patch
--- 55's hook ("Ability review, batch 3"), because those modifier types are ignored by the core. The Agility clause is
--- not here.
+-- 55's hook ("Ability review, batch 3"), because those modifier types are ignored by the core. Its Agility clause is
+-- patch 55 too (James 14 Dec 2026: the Physical part is 25% of each missile hit), with two new hidden helpers below (not
+-- in the client; names only): 1190086 shortens a Missile Barrage Arcane Missiles channel and its missile interval (the
+-- hook sets both amounts, 3 sec), 1190087 is the Physical hit (no spell power, no crit, always hits).
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_proc', 978227),
 ('core_script', 978227);
@@ -58,3 +60,12 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
     `comment`) VALUES
 (978227, 0, 0, 'hit', 0, '75 1100075', 100, 2000, '', '', '', '', '274590', 0, 0, 'WCME: Arcane Gunslinger (Legendary): Auto Shot gives the Arcane Gunslinger buff, once every 2 sec'),
 (978227, 1, 0, 'cast', 0, '3044 14281 14282 14283 14284 14285 14286 14287 27019 49044 49045 1103044 1114281 1114282 1114283 1114284 1114285 1114286 1114287 1127019 1149044 1149045', 100, 0, '', '', '', '', '978629', 0, 0, 'WCME: Arcane Gunslinger (Legendary): Arcane Shot gives Arcane Shelling');
+
+CREATE TEMPORARY TABLE `wcme_new_spell` (`id` INT NOT NULL PRIMARY KEY);
+INSERT INTO `wcme_new_spell` VALUES (1190086), (1190087);
+DELETE FROM `wcme_new_spell` WHERE `id` IN (SELECT `ID` FROM `spell_dbc`);
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) SELECT 'spell_dbc', `id` FROM `wcme_new_spell`;
+DROP TEMPORARY TABLE `wcme_new_spell`;
+INSERT IGNORE INTO `spell_dbc` VALUES
+(1190086, 0, 1, 0, 2147811712, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 101, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 1, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 6, 0, 1, 1, 1, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 107, 107, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 1, 19, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 2048, 0, 0, 2048, 0, 0, 0, 0, 0, 0, 0, 1, 0, 100, 'Arcane Gunslinger', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 3, 0, 2, 8, 0, 1, 1, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
+(1190087, 0, 0, 0, 65536, 0, 1610612740, 537133568, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 8, 0, 0, 0, 101, 0, 8, 1, 1, 0, 0, 0, 0, 0, 0, 4, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 2, 0, 0, 0, 0, 0, 0.3, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 225, 0, 50, 'Arcane Gunslinger', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.157, 0.0, 0.0, 0, 0);

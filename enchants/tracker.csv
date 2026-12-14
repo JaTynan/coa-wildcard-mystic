@@ -8,7 +8,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965311,Endless Agony ,Legendary,1178491,needs-code,leftover,live,"linked to working twin, own duplicate effect removed (spell_dbc)",272691,004-twin-links-dedup.sql,,
 978709,Master of Arms,Epic,1178704,needs-code,leftover,live,linked to working twin,284000,003-twin-links-close.sql,,
 1585291,Sacred Unity,Epic,201232,needs-code,leftover,live,"linked to working twin, own duplicate effect removed (spell_dbc)",965411,004-twin-links-dedup.sql,,
-978227,Arcane Gunslinger,Legendary,1178692,needs-code,modifier on a placeholder,partly working,"linked to twin 274586 (Arcane Shot only); its Auto Shot trigger, Arcane Shelling and the Agility clause have no implementation (re-read 14 Dec 2026)",274586,004-twin-links-dedup.sql,,
+978227,Arcane Gunslinger,Legendary,1178692,needs-code,modifier on a placeholder,unverified,"twin 274586 for Arcane Shot; Auto Shot buff (2 s) and Arcane Shelling from file 318; Shelling bonus and the Agility clause (Physical 25%, James 14 Dec) by patch 55 review batch 3; needs the build",274586,004-twin-links-dedup.sql; 318-review-batch3-coefficients.sql; patches/55-talent-fixes.ps1,,
 84459,Battle Fervor,Legendary,1176104,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",270704,004-twin-links-dedup.sql,,
 979172,Bloody Maelstrom,Epic,132383,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",284252,004-twin-links-dedup.sql,,
 281347,By Fire Be Purged,Uncommon,201657,needs-code,modifier on a placeholder,live,"linked to twin; twin given proc settings (spell_proc): fires when Fire Nova deals damage, once every 20 sec",1579665,005-twin-procs.sql,,
