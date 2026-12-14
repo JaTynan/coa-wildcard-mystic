@@ -27,9 +27,9 @@ foreach ($anchor in @($include, $register, $loader, $chance)) {
 #     materials from each node, skin, catch, prospect or mill rise in step to Mastery.GatherYieldMax (3x) at max level.
 #   Crafting (Blacksmithing, Leatherworking, Tailoring, Engineering): earns Mastery, which raises the bonus-stat
 #     chances on gear made with that profession (see "Crafted gear bonus curve" below).
-# Crafted gear bonus curve: gear made from a profession recipe rolls 0 to 3 bonuses from the crafter's skill in that
-# profession. BonusStats.CraftCurve lists "skill chance1 chance2 chance3" points (the chance of at least 1, 2 and 3
-# bonuses, in percent), straight lines between them. From the last point up, Mastery in that profession moves the
+# Crafted gear bonus curve: gear made from a profession recipe loses its random "of the ..." affix and instead rolls
+# 0 to 4 bonuses from the crafter's skill in that profession. BonusStats.CraftCurve lists "skill chance1 chance2
+# chance3 [chance4]" points (the chance of at least 1, 2, 3 and 4 bonuses, in percent), straight lines between them. From the last point up, Mastery in that profession moves the
 # chances to BonusStats.CraftMasteryChances at Mastery.MaxLevel. An empty curve keeps the old rule (ChancePercent and
 # SecondStatPercent, times Mastery.CraftRollMax). Gear created by other spells keeps the old rule too.
 # Level-ups are announced to the player; .mastery lists every Mastery; the WildcardMastery addon shows it in the Skills
@@ -160,7 +160,7 @@ namespace WcmeMastery
         return table;
     }
 
-    using Chances = std::array<float, 3>;
+    using Chances = std::array<float, 4>;
 
     std::vector<std::pair<float, Chances>> CraftCurve()
     {
@@ -173,7 +173,10 @@ namespace WcmeMastery
             float skill = 0.0f;
             Chances chances{};
             if (fields >> skill >> chances[0] >> chances[1] >> chances[2])
+            {
+                fields >> chances[3];
                 points.emplace_back(skill, chances);
+            }
         }
         std::sort(points.begin(), points.end(), [](auto const& a, auto const& b) { return a.first < b.first; });
         return points;
@@ -196,6 +199,7 @@ namespace WcmeMastery
         Chances best{};
         if (Enabled() && skill >= curve.back().first && (top >> best[0] >> best[1] >> best[2]))
         {
+            top >> best[3];
             float const t = float(std::min(level, MaxLevel())) / float(std::max<uint32>(1, MaxLevel()));
             for (std::size_t k = 0; k < chances.size(); ++k)
                 chances[k] += (best[k] - chances[k]) * t;
@@ -227,8 +231,8 @@ namespace WcmeMastery
             if (auto const curve = CraftCurve(); !curve.empty())
             {
                 Chances const chances = CraftChances(curve, curve.back().first, level);
-                return Acore::StringFormat("crafted gear at full skill: {:.0f}% for 1 bonus stat, {:.0f}% for 2, {:.0f}% for 3",
-                    chances[0], chances[1], chances[2]);
+                return Acore::StringFormat("crafted gear at full skill: {:.0f}% for 1 bonus stat, {:.0f}% for 2, {:.0f}% for 3, {:.0f}% for 4",
+                    chances[0], chances[1], chances[2], chances[3]);
             }
         if (Crafting(skill))
             return Acore::StringFormat("bonus-roll chance x{:.2f} on crafted gear",
@@ -481,6 +485,14 @@ $text = $text.Replace($chance, @'
         uint32 bonuses = 0;
         if (int32 const curved = source == 1 ? WcmeMastery::CraftedBonuses(player, item->GetEntry()) : -1; curved >= 0)
         {
+            if (item->GetItemRandomPropertyId())
+            {
+                for (uint32 slot = PROP_ENCHANTMENT_SLOT_0; slot < MAX_ENCHANTMENT_SLOT; ++slot)
+                    item->SetEnchantment(EnchantmentSlot(slot), 0, 0, 0);
+                item->SetInt32Value(ITEM_FIELD_RANDOM_PROPERTIES_ID, 0);
+                item->SetUInt32Value(ITEM_FIELD_PROPERTY_SEED, 0);
+                item->SetState(ITEM_CHANGED, player);
+            }
             if (!curved)
                 return;
             bonuses = uint32(curved);
