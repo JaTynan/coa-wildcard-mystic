@@ -215,7 +215,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997242,Hydra's Venom,Epic,132701,needs-code,modifier on a placeholder,live,"teaches spell 1590575, as its twin does (wcme_enchant_teach)",1591162,006-teach-twins.sql,,
 417700,Lava Sweep,Legendary,1178406,needs-code,modifier on a placeholder,live,action: Flame Shock grants Doomhammer's Fury (Lava Sweep and Eruption are not done),,007-enchant-actions.sql,,
 956445,Paratrooper,Legendary,1178457,needs-code,modifier on a placeholder,live,"teaches spell 1569955, as its twin does (wcme_enchant_teach)",1590917,006-teach-twins.sql,,
-273458,Shadow Crash,Epic,200963,needs-code,modifier on a placeholder,live,"no teach (006 row removed); damage 273455 at the talent tooltip's 0.2 SP / 0.13 AP, shared between targets (215, 14 Dec 2026)",1572059,215-wave1-general-data.sql,,
+273458,Shadow Crash,Epic,200963,needs-code,modifier on a placeholder,unverified,"no teach (006 row removed); damage 273455 at the talent tooltip's 0.2 SP / 0.13 AP, shared between targets (215, 14 Dec 2026)",1572059,215-wave1-general-data.sql,,
 982330,Shadow Waste Bolt,Epic,132417,needs-code,modifier on a placeholder,live,"teaches spell 1587489, as its twin does (wcme_enchant_teach)",1591072,006-teach-twins.sql,,
 977928,Stormhammer,Legendary,1178656,needs-code,modifier on a placeholder,live,"teaches spell 273955, as its twin does (wcme_enchant_teach)",852224,006-teach-twins.sql,,
 277790,Talonshrike,Epic,202435,needs-code,modifier on a placeholder,live,action: Raptor Strike takes 4 sec off Fury of the Eagle,,007-enchant-actions.sql (part 1),,
