@@ -8038,3 +8038,57 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellAndAuraScriptPair(spell_wcme_w2c26_harvesting_grounds, spell_wcme_w2c26_harvesting_grounds_aura);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 3 (14 Dec 2026; phase 1 re-read of the wave 1 fixes). No SQL file: both are global hooks.
+# - Dark Intent (275493): after a critical strike it casts its crit hit (275496), whose own text says it always
+#   critically strikes; it rolled normal spell crit instead.
+# - Booming Thunder, Mystic Enchant copy (965305): its Earth Shock buff (965306) gives its damage bonus through
+#   spell modifier types 38 (against monsters) and 36 (against players), which the core ignores. Same idea as wave 1
+#   group A's hook for the talent's buff (272586), with the players' value too.
+Write-Host "Patch: ability review batch 3 (Dark Intent crit hit, Booming Thunder enchant copy's Earth Shock bonus)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: ability review batch 3 (14 Dec 2026). Global hooks; no bindings.
+class wcme_rb3_dark_intent_crit : public AllSpellScript
+{
+public:
+    wcme_rb3_dark_intent_crit() : AllSpellScript("wcme_rb3_dark_intent_crit", { ALLSPELLHOOK_ON_CRIT_CHANCE }) { }
+
+    void OnSpellCritChance(Spell* spell, Unit* /*target*/, float& chance) override
+    {
+        if (spell && spell->GetSpellInfo()->Id == 275496)
+            chance = std::max(chance, 200.0f);
+    }
+};
+
+class wcme_rb3_booming_thunder_enchant : public UnitScript
+{
+public:
+    wcme_rb3_booming_thunder_enchant() : UnitScript("wcme_rb3_booming_thunder_enchant", true,
+        { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spell) override
+    {
+        if (!target || !attacker || !spell || damage <= 0 || spell->SpellFamilyName != SPELLFAMILY_SHAMAN)
+            return;
+        Aura const* buff = attacker->GetAura(965306);
+        if (!buff)
+            return;
+        AuraEffect const* bonus = buff->GetEffect(target->IsControlledByPlayer() ? EFFECT_1 : EFFECT_0);
+        if (bonus && bonus->IsAffectedOnSpell(spell))
+            damage = damage * (100 + bonus->GetAmount()) / 100;
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_rb3_dark_intent_crit();`n    new wcme_rb3_booming_thunder_enchant();`n")
+Set-Content $file $text -NoNewline
+}
