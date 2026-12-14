@@ -444,12 +444,12 @@ worldserver.conf | Mastery.Growth = 0.1
 worldserver.conf | Mastery.GatherYieldMax = 3
 worldserver.conf | Mastery.CraftRollMax = 2
 # Crafted gear bonus curve (James 13-14 Dec): gear made from a profession recipe gets no random affix and rolls
-# bonuses from the crafter's skill in that profession instead of the flat 1 in 4. Each point is "skill, chance of at least 1, 2, 3 and 4 bonuses" in percent,
+# bonuses from the crafter's skill in that profession instead of the flat 1 in 4. Each point is "skill, chance of at least 1 to 5 bonuses" in percent,
 # with straight lines between: skill 1 50/0/0, 100 75/25/0, 200 100/50/0, 300 100/75/25. Past 300, Mastery in that
-# profession moves the chances to CraftMasteryChances (100/100/50/25) at Mastery 50. Empty CraftCurve = the old rule.
+# profession moves the chances to CraftMasteryChances (100/100/50/25/5) at Mastery 50. Empty CraftCurve = the old rule.
 # Needs the build with the patch.
-worldserver.conf | BonusStats.CraftCurve = "1 50 0 0 0, 100 75 25 0 0, 200 100 50 0 0, 300 100 75 25 0"
-worldserver.conf | BonusStats.CraftMasteryChances = "100 100 50 25"
+worldserver.conf | BonusStats.CraftCurve = "1 50 0 0 0 0, 100 75 25 0 0 0, 200 100 50 0 0 0, 300 100 75 25 0 0"
+worldserver.conf | BonusStats.CraftMasteryChances = "100 100 50 25 5"
 # Manastorm caches never roll (0): the perfect copy comes from bosses, quests, crafting and other caches.
 worldserver.conf | BonusStats.ManastormCaches = 0
 # Same rate for everyone: Dynamic XP adds nothing and players cannot pick their own (.xp)

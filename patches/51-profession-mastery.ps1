@@ -28,8 +28,8 @@ foreach ($anchor in @($include, $register, $loader, $chance)) {
 #   Crafting (Blacksmithing, Leatherworking, Tailoring, Engineering): earns Mastery, which raises the bonus-stat
 #     chances on gear made with that profession (see "Crafted gear bonus curve" below).
 # Crafted gear bonus curve: gear made from a profession recipe loses its random "of the ..." affix and instead rolls
-# 0 to 4 bonuses from the crafter's skill in that profession. BonusStats.CraftCurve lists "skill chance1 chance2
-# chance3 [chance4]" points (the chance of at least 1, 2, 3 and 4 bonuses, in percent), straight lines between them. From the last point up, Mastery in that profession moves the
+# 0 to 5 bonuses from the crafter's skill in that profession. BonusStats.CraftCurve lists "skill chance1 chance2
+# chance3 [chance4 chance5]" points (the chance of at least 1 to 5 bonuses, in percent), straight lines between them. From the last point up, Mastery in that profession moves the
 # chances to BonusStats.CraftMasteryChances at Mastery.MaxLevel. An empty curve keeps the old rule (ChancePercent and
 # SecondStatPercent, times Mastery.CraftRollMax). Gear created by other spells keeps the old rule too.
 # Level-ups are announced to the player; .mastery lists every Mastery; the WildcardMastery addon shows it in the Skills
@@ -160,7 +160,7 @@ namespace WcmeMastery
         return table;
     }
 
-    using Chances = std::array<float, 4>;
+    using Chances = std::array<float, 5>;
 
     std::vector<std::pair<float, Chances>> CraftCurve()
     {
@@ -174,7 +174,7 @@ namespace WcmeMastery
             Chances chances{};
             if (fields >> skill >> chances[0] >> chances[1] >> chances[2])
             {
-                fields >> chances[3];
+                fields >> chances[3] >> chances[4];
                 points.emplace_back(skill, chances);
             }
         }
@@ -199,7 +199,7 @@ namespace WcmeMastery
         Chances best{};
         if (Enabled() && skill >= curve.back().first && (top >> best[0] >> best[1] >> best[2]))
         {
-            top >> best[3];
+            top >> best[3] >> best[4];
             float const t = float(std::min(level, MaxLevel())) / float(std::max<uint32>(1, MaxLevel()));
             for (std::size_t k = 0; k < chances.size(); ++k)
                 chances[k] += (best[k] - chances[k]) * t;
@@ -231,8 +231,8 @@ namespace WcmeMastery
             if (auto const curve = CraftCurve(); !curve.empty())
             {
                 Chances const chances = CraftChances(curve, curve.back().first, level);
-                return Acore::StringFormat("crafted gear at full skill: {:.0f}% for 1 bonus stat, {:.0f}% for 2, {:.0f}% for 3, {:.0f}% for 4",
-                    chances[0], chances[1], chances[2], chances[3]);
+                return Acore::StringFormat("crafted gear at full skill: {:.0f}% for 1 bonus stat, {:.0f}% for 2, {:.0f}% for 3, {:.0f}% for 4, {:.0f}% for 5",
+                    chances[0], chances[1], chances[2], chances[3], chances[4]);
             }
         if (Crafting(skill))
             return Acore::StringFormat("bonus-roll chance x{:.2f} on crafted gear",
