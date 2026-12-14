@@ -2380,7 +2380,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81114,Boomer,Epic,1175935,standard,,working (audit),,,,,
 963370,Booming Echoes,Rare,1175916,standard,,working (audit),,,,,
 272585,Booming Thunder,Epic,200859,standard,,unverified,"its against-monsters Earth Shock bonus is applied by patch 55 wave 1 A (the core ignores that modifier); needs the build",,patches/55-talent-fixes.ps1,,
-965305,Booming Thunder,Legendary,1178488,standard,,unverified,"Earth Shock bonus of its buff 965306 (monsters and players) applied by patch 55 review batch 3; needs the build",,patches/55-talent-fixes.ps1,,
+965305,Booming Thunder,Legendary,1178488,standard,,unverified,"Earth Shock bonus of its buff 965306 (monsters and players) applied by patch 55 review batch 3; needs the build. Buff stacks to 5 like the talent (James 14 Dec, file 318)",,patches/55-talent-fixes.ps1,,
 1570759,Booming Thunder,Legendary,200559,standard,,working (audit),,,,,
 1312835,Booming Voice,Rare,1013642,standard,,working (audit),,,,,
 276364,Borrowing Time,Uncommon,201303,standard,,working (audit),,,,,

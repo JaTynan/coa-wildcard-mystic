@@ -25,3 +25,11 @@ DELETE FROM `wcme_new_bonus` WHERE `entry` IN (SELECT `entry` FROM `spell_bonus_
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) SELECT 'spell_bonus_data', `entry` FROM `wcme_new_bonus`;
 INSERT IGNORE INTO `spell_bonus_data` SELECT * FROM `wcme_new_bonus`;
 DROP TEMPORARY TABLE `wcme_new_bonus`;
+
+-- The Legendary Booming Thunder's Earth Shock buff (965306) stacks to 5, like the talent's buff 272586 (James, 14 Dec
+-- 2026: "Cap at 5 as well"; the client row allowed 26). Our copy changes only the stack limit (CumulativeAura) from the
+-- client's row; client-patch/racials.py makes the same change on the client.
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_dbc', 965306);
+DELETE FROM `spell_dbc` WHERE `ID` = 965306;
+INSERT INTO `spell_dbc` VALUES
+(965306, 0, 1, 0, 0, 0, 1073741824, 67108864, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 100, 1, 0, 0, 0, 8, 0, 0, 0, 0, 0, 1, 0.0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 6, 6, 1, 1, 1, 0.0, 0.0, 0.0, 15, 2, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 108, 108, 108, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 38, 36, 15, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 1048576, 0, 0, 1048576, 0, 0, 1048576, 0, 0, 0, 0, 687, 0, 0, 'Booming Thunder', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 11, 0, 0, 0, 0, 0, 0, 0, 1.0, 0.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1.0, 0.0, 0.0, 0, 0);
