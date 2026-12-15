@@ -3201,10 +3201,16 @@ class spell_wcme_synchronize_targets : public SpellScript
 };
 
 // Synchronize's channel (276345, CoA 1576880, same effects): while it channels, every tick gives each of your Aligned
-// buffs within 40 yards back the time the tick took, so their duration stands still.
+// buffs within 40 yards back the time the tick took, so their duration stands still. It heals every second, as its
+// tooltip says (ability review batch 5, 16 Dec 2026); the client data ticks every 0.8 sec, 5 heals instead of 4.
 class spell_wcme_synchronize_stall : public AuraScript
 {
     PrepareAuraScript(spell_wcme_synchronize_stall);
+
+    void TickEverySecond(AuraEffect const* /*aurEff*/, bool& /*isPeriodic*/, int32& amplitude)
+    {
+        amplitude = 1000;
+    }
 
     void Stall(AuraEffect const* aurEff)
     {
@@ -3222,6 +3228,7 @@ class spell_wcme_synchronize_stall : public AuraScript
 
     void Register() override
     {
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_wcme_synchronize_stall::TickEverySecond, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_synchronize_stall::Stall, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
     }
 };
