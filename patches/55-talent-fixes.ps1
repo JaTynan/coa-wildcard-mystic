@@ -8201,3 +8201,71 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    new wcme_rb3_dark_intent_crit();`n    new wcme_rb3_booming_thunder_enchant();`n    new wcme_rb3_arcane_shelling_legendary();`n    new wcme_rb3_arcane_gunslinger_channel();`n    new wcme_rb3_arcane_gunslinger_missiles();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 4 (15 Dec 2026; phase 1 re-read of the wave 1 fixes).
+# - Eldritch Weapon (270032): its mana restore (Eldritch Effusion, 270043) says it restores a percent of your missing
+#   mana; the core's percent energize always uses the maximum. Spell script spell_wcme_missing_mana_pct, bound to
+#   270043 only in sql/enchants/319 (other spells with the same data flag, stock Soul Leech among them, keep the core's
+#   rule).
+# - Grove Ranger (276890): its buff (276891) adds 2 Wild Growth targets per stack (modifier type 23), but the core's
+#   Wild Growth script sets a fixed 5 targets (6 with the glyph). The buff's own amount is added to that limit; the
+#   buff is still up while Wild Growth picks its targets (it goes on the cast hook afterwards).
+Write-Host "Patch: ability review batch 4 (Eldritch Weapon missing mana, Grove Ranger Wild Growth targets)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: ability review batch 4 (15 Dec 2026). Bound in sql/enchants/319.
+class spell_wcme_missing_mana_pct : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_missing_mana_pct);
+
+    void HandleEnergize(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* target = GetHitUnit();
+        int32 const misc = GetSpellInfo()->Effects[effIndex].MiscValue;
+        if (!target || !target->IsAlive() || misc < 0 || misc >= int32(MAX_POWERS))
+            return;
+        Powers const power = Powers(misc);
+        if (target->IsPlayer() && !target->CanReceivePowerFromSpell(power))
+            return;
+        uint32 const maxPower = target->GetMaxPower(power);
+        uint32 const current = target->GetPower(power);
+        if (current >= maxPower)
+            return;
+        uint32 const gain = CalculatePct(maxPower - current, GetEffectValue());
+        if (gain)
+            GetCaster()->EnergizeBySpell(target, GetSpellInfo()->Id, gain, power);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_missing_mana_pct::HandleEnergize, EFFECT_0,
+            SPELL_EFFECT_ENERGIZE_PCT);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_missing_mana_pct);`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/scripts/Spells/spell_druid.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$limit = "        uint32 const maxTargets = GetCaster()->HasAuraOrTwin(SPELL_DRUID_GLYPH_OF_WILD_GROWTH) ? 6 : 5;`n"
+if (([regex]::Matches($text, [regex]::Escape($limit))).Count -ne 1) { throw "Core changed: spell_druid.cpp has no single Wild Growth target limit" }
+$grove = @'
+        uint32 maxTargets = GetCaster()->HasAuraOrTwin(SPELL_DRUID_GLYPH_OF_WILD_GROWTH) ? 6 : 5;
+        // Wildcard: Grove Ranger's buff (276891) adds its Wild Growth targets.
+        if (AuraEffect const* grove = GetCaster()->GetAuraEffect(276891, EFFECT_0))
+            maxTargets += uint32(std::max(0, grove->GetAmount()));
+'@
+$text = $text.Replace($limit, $grove.Replace("`r`n", "`n") + "`n")
+Set-Content $file $text -NoNewline
+}
