@@ -1,5 +1,5 @@
 -- Ability review, batch 4 (15 Dec 2026; phase 1 re-read of the wave 1 fixes, James asked for the next 10).
--- 1. Eldritch Weapon (270032): its wave of Arcane damage (270044) is "high-threat" with no number: 40% more threat
+-- 1. Eldritch Weapon (270032): its wave of Arcane damage (270044; CoA copy 1566939) is "high-threat" with no number: 40% more threat
 --    (rulebook, 7 Dec). Its mana restore (270043) takes a percent of missing mana: the script binding below, also
 --    on the CoA enchant copy's restore (1566938) and the learnable Eldritch Effusion's (983708, 20%), which promise
 --    the same. The script is patch 55 "Ability review, batch 4" and needs the build (until then the core gives the
@@ -13,6 +13,7 @@ CREATE TEMPORARY TABLE `wcme_new_threat` (`entry` INT UNSIGNED NOT NULL PRIMARY 
     `apPctMod` FLOAT NOT NULL);
 INSERT INTO `wcme_new_threat` VALUES
 (270044, 0, 1.4, 0),
+(1566939, 0, 1.4, 0),
 (277019, 0, 1.4, 0),
 (277053, 0, 1.4, 0),
 (277054, 0, 1.4, 0),
