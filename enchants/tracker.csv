@@ -4256,7 +4256,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84707,Grove Corruptor,Epic,1176226,standard,,working (audit),,,,,
 850177,Grove Guardian,Epic,405060,teaches-ok,,working (audit),,,,,
 276886,Grove Medicine,Uncommon,202306,standard,,working (audit),,,,,
-276890,Grove Ranger,Epic,201358,standard,,working (audit),,,,,
+276890,Grove Ranger,Epic,201358,standard,,unverified,"Wild Growth extra targets per stack added by patch 55 review batch 4 (core script had a fixed limit); needs the build",,patches/55-talent-fixes.ps1,,
 997124,Grove Ranger,Legendary,134878,teaches-ok,,working (audit),,,,,
 276896,Grove Ranger's Agility,Epic,201357,standard,,working (audit),,,,,
 852308,Grove Shot,Rare,404768,teaches-ok,,working (audit),,,,,
