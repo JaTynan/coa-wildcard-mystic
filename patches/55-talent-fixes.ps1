@@ -3308,9 +3308,9 @@ class spell_wcme_living_lightning_fork : public SpellScript
 
 // Shield Strike (274264 and its 11 later ranks): a finishing move whose spell power and attack power part grows with
 // the square of the combo points spent: points x points x a share of (spell power + attack power), as each rank's
-// tooltip gives: 2.2% at rank 1 (274264), 1.6% at ranks 2-12. The strike is Physical, so gear spell power adds about
-// nothing; attack power carries it. The base and the per-point damage come from the data; the combo points are read before the core
-// clears them at the end of the cast.
+// tooltip gives: 2.2% at rank 1 (274264), 1.6% at ranks 2-12. Gear spell power counts too: the core adds base spell
+// power to every school, Physical included. The base and the per-point damage come from the data; the combo points are
+// read before the core clears them at the end of the cast.
 class spell_wcme_shield_strike : public SpellScript
 {
     PrepareSpellScript(spell_wcme_shield_strike);
