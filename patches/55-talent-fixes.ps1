@@ -8204,12 +8204,14 @@ Set-Content $file $text -NoNewline
 
 # ---- Ability review, batch 4 (15 Dec 2026; phase 1 re-read of the wave 1 fixes).
 # - Eldritch Weapon (270032): its mana restore (Eldritch Effusion, 270043) says it restores a percent of your missing
-#   mana; the core's percent energize always uses the maximum. Spell script spell_wcme_missing_mana_pct, bound to
-#   270043 only in sql/enchants/319 (other spells with the same data flag, stock Soul Leech among them, keep the core's
-#   rule).
+#   mana; the core's percent energize always uses the maximum. Spell script spell_wcme_missing_mana_pct, bound in
+#   sql/enchants/319 to 270043 and the two other Eldritch Effusion restores that promise missing mana (1566938,
+#   983708). Other spells with the same data flag, stock Soul Leech among them, keep the core's rule.
 # - Grove Ranger (276890): its buff (276891) adds 2 Wild Growth targets per stack (modifier type 23), but the core's
-#   Wild Growth script sets a fixed 5 targets (6 with the glyph). The buff's own amount is added to that limit; the
-#   buff is still up while Wild Growth picks its targets (it goes on the cast hook afterwards).
+#   Wild Growth script sets a fixed 5 targets (6 with the glyph). The buff's amount, and that of the Reborn enchant's
+#   stacks (997542, 1 per stack), is added to that limit; both are still up while Wild Growth picks its targets (they
+#   go on the cast hook and the cast proc afterwards). The CoA enchant copy's stacks (1578221) are left out: nothing
+#   removes them on use yet.
 Write-Host "Patch: ability review batch 4 (Eldritch Weapon missing mana, Grove Ranger Wild Growth targets)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
@@ -8262,9 +8264,10 @@ $limit = "        uint32 const maxTargets = GetCaster()->HasAuraOrTwin(SPELL_DRU
 if (([regex]::Matches($text, [regex]::Escape($limit))).Count -ne 1) { throw "Core changed: spell_druid.cpp has no single Wild Growth target limit" }
 $grove = @'
         uint32 maxTargets = GetCaster()->HasAuraOrTwin(SPELL_DRUID_GLYPH_OF_WILD_GROWTH) ? 6 : 5;
-        // Wildcard: Grove Ranger's buff (276891) adds its Wild Growth targets.
-        if (AuraEffect const* grove = GetCaster()->GetAuraEffect(276891, EFFECT_0))
-            maxTargets += uint32(std::max(0, grove->GetAmount()));
+        // Wildcard: Grove Ranger's stacks (talent 276891, Reborn enchant 997542) add their Wild Growth targets.
+        for (uint32 grove : { 276891u, 997542u })
+            if (AuraEffect const* stacks = GetCaster()->GetAuraEffect(grove, EFFECT_0))
+                maxTargets += uint32(std::max(0, stacks->GetAmount()));
 '@
 $text = $text.Replace($limit, $grove.Replace("`r`n", "`n") + "`n")
 Set-Content $file $text -NoNewline
