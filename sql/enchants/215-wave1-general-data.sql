@@ -36,8 +36,8 @@
 -- Voice of Bwonsamdi 280920: your periodic damage now sets off Trapped Spirits (280921) at the ticking enemy, as the
 --   Witch Doctor version does. It never fired (no proc flags). Outlier: the tooltip gives no chance or cooldown and
 --   the Witch Doctor version has none; assumed at most once a second so fast-ticking damage cannot spam it.
--- Storm Smash 277079 (9 ranks): extra threat. The tooltip gives no amount; copied from Swipe (Bear), 1.5 times the
---   damage as threat. Educated guess.
+-- Storm Smash 277079 (9 ranks): extra threat. The tooltip gives no amount, so 40% more threat (rulebook, 7 Dec 2026;
+--   ability review batch 5 replaced the 3 Dec guess of 1.5 times, copied from Swipe).
 --
 -- Data only: no build for this file. Safe to run again: 000-reset removes everything here first (owned spell_proc,
 -- spell_bonus_data and spell_threat rows; WCME: links). Not tested in game: unverified.
@@ -112,8 +112,8 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 CREATE TEMPORARY TABLE `wcme_new_threat` (`entry` INT UNSIGNED NOT NULL PRIMARY KEY, `flatMod` INT, `pctMod` FLOAT NOT NULL,
     `apPctMod` FLOAT NOT NULL);
 INSERT INTO `wcme_new_threat` VALUES
-(277079, 0, 1.5, 0), (277089, 0, 1.5, 0), (277090, 0, 1.5, 0), (277091, 0, 1.5, 0), (277092, 0, 1.5, 0),
-(277093, 0, 1.5, 0), (277094, 0, 1.5, 0), (277095, 0, 1.5, 0), (277096, 0, 1.5, 0);
+(277079, 0, 1.4, 0), (277089, 0, 1.4, 0), (277090, 0, 1.4, 0), (277091, 0, 1.4, 0), (277092, 0, 1.4, 0),
+(277093, 0, 1.4, 0), (277094, 0, 1.4, 0), (277095, 0, 1.4, 0), (277096, 0, 1.4, 0);
 DELETE FROM `wcme_new_threat` WHERE `entry` IN (SELECT `entry` FROM `spell_threat`);
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) SELECT 'spell_threat', `entry` FROM `wcme_new_threat`;
 INSERT IGNORE INTO `spell_threat` SELECT * FROM `wcme_new_threat`;
