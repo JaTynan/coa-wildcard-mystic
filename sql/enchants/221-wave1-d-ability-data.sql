@@ -9,9 +9,9 @@
 --    difference is listed for James (outlier). Changes the core row (see below).
 -- 2. Serpent Sting (1978, all ranks): the text scales the whole damage over time with 30% of ranged attack power; the
 --    core gave 20% (0.04 a tick over 5 ticks). Now 0.06 a tick. Changes the core row (see below).
--- 3. Invocation (986067): its pulses (986069) are meant to draw a lot of threat; no row did. Twice the usual threat, an
---    educated guess listed for James. The damage-taken record 886067 gets a proc rule: any damage taken, triggered
---    damage included; the script in patch 55 adds it up (bound in file 222).
+-- 3. Invocation (986067): its pulses (986069) are meant to draw a lot of threat; no row did. 40% more threat, the
+--    rulebook's value for a tooltip with no number (2x until the 16 Dec review). The damage-taken record 886067 gets
+--    a proc rule: any damage taken, triggered damage included; the script in patch 55 adds it up (bound in file 222).
 -- 4. (Mind Flay's slow is a script now: patch 55, bound in file 222. A link here would also have slowed the priest.)
 -- 5. Nightfall (18094, 18095): Shadow Trance (17941) promises an instant Seed of Corruption too, but its charge rule named
 --    Shadow Bolt only, so a Seed never used it up: Seed's class flag added. Nightfall rank 2 also fired from direct
@@ -39,7 +39,7 @@ UPDATE `spell_bonus_data` SET `ap_dot_bonus` = 0.06 WHERE `entry` = 1978;
 -- 3. Invocation: threat of the pulses, and the record's proc rule.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_threat', 986069), ('spell_proc', 886067);
 DELETE FROM `spell_threat` WHERE `entry` = 986069;
-INSERT INTO `spell_threat` (`entry`, `flatMod`, `pctMod`, `apPctMod`) VALUES (986069, 0, 2, 0);
+INSERT INTO `spell_threat` (`entry`, `flatMod`, `pctMod`, `apPctMod`) VALUES (986069, 0, 1.4, 0);
 DELETE FROM `spell_proc` WHERE `SpellId` = 886067;
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (886067, 0, 0, 0, 0, 0, 0x001A22A8, 1, 2, 0, 2, 1, 0, 100, 0, 0);

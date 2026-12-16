@@ -44,8 +44,8 @@
 -- (Its attack power from the tooltip, level plus 25% of Agility, is in the build, file 213.)
 -- Shadow Waste Bolt (284492 ranks): 44.2% of spell power plus 28.7% of attack power; Waste (284505) ticks for 22.5%
 -- and 14.6%, and 4.5 per level (our copy; the other two copies of Waste already have 4.5).
--- Stormhammer (273955 ranks): rank 1 60% of spell power plus 40% of attack power, ranks 2-6 50% and 32.5%; high threat
--- as Heroic Throw has it (150%).
+-- Stormhammer (273955 ranks): rank 1 60% of spell power plus 40% of attack power, ranks 2-6 50% and 32.5% (the
+-- Mystic Enchant copy's rank 1, 977929, 50% and 32.5% per its own tooltip); high threat, 40% more (rulebook).
 -- Dragon Roar (271895 ranks): 60% of spell power plus 60% of attack power; the copy 993053, 95% of each (its own
 -- tooltip). (The stun gate is in the build, file 213.)
 -- Deconstruct (283344 ranks): the core's script that grants Deconstruction was bound to rank 1 only; now every rank
@@ -329,7 +329,7 @@ INSERT INTO `wcme_new_bonus` VALUES
 (982344, 0, 0.225, 0, 0.146, 'WCME: Waste'),
 (1587502, 0, 0.225, 0, 0.146, 'WCME: Waste'),
 (273955, 0.6, 0, 0.4, 0, 'WCME: Stormhammer rank 1'),
-(977929, 0.6, 0, 0.4, 0, 'WCME: Stormhammer rank 1'),
+(977929, 0.5, 0, 0.325, 0, 'WCME: Stormhammer rank 1 (Mystic Enchant copy, its own tooltip)'),
 (273963, 0.5, 0, 0.325, 0, 'WCME: Stormhammer ranks 2-6'),
 (273964, 0.5, 0, 0.325, 0, 'WCME: Stormhammer ranks 2-6'),
 (273965, 0.5, 0, 0.325, 0, 'WCME: Stormhammer ranks 2-6'),
@@ -346,22 +346,22 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) SELECT 'spell_bonus_data', `entry`
 INSERT IGNORE INTO `spell_bonus_data` SELECT * FROM `wcme_new_bonus`;
 DROP TEMPORARY TABLE `wcme_new_bonus`;
 
--- Stormhammer's high threat, only where the core has no row of its own.
+-- Stormhammer's high threat (no number in the tooltip: the rulebook's 40%), only where the core has no row of its own.
 CREATE TEMPORARY TABLE `wcme_new_threat` (`entry` INT UNSIGNED NOT NULL PRIMARY KEY, `flatMod` INT, `pctMod` FLOAT NOT NULL,
     `apPctMod` FLOAT NOT NULL);
 INSERT INTO `wcme_new_threat` VALUES
-(273955, 0, 1.5, 0),
-(977929, 0, 1.5, 0),
-(273963, 0, 1.5, 0),
-(273964, 0, 1.5, 0),
-(273965, 0, 1.5, 0),
-(273966, 0, 1.5, 0),
-(273967, 0, 1.5, 0),
-(978019, 0, 1.5, 0),
-(978020, 0, 1.5, 0),
-(978021, 0, 1.5, 0),
-(978022, 0, 1.5, 0),
-(978023, 0, 1.5, 0);
+(273955, 0, 1.4, 0),
+(977929, 0, 1.4, 0),
+(273963, 0, 1.4, 0),
+(273964, 0, 1.4, 0),
+(273965, 0, 1.4, 0),
+(273966, 0, 1.4, 0),
+(273967, 0, 1.4, 0),
+(978019, 0, 1.4, 0),
+(978020, 0, 1.4, 0),
+(978021, 0, 1.4, 0),
+(978022, 0, 1.4, 0),
+(978023, 0, 1.4, 0);
 DELETE FROM `wcme_new_threat` WHERE `entry` IN (SELECT `entry` FROM `spell_threat`);
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) SELECT 'spell_threat', `entry` FROM `wcme_new_threat`;
 INSERT IGNORE INTO `spell_threat` SELECT * FROM `wcme_new_threat`;
