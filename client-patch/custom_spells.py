@@ -132,6 +132,8 @@ REACTOR_VENT = 9990080             # at 10 Containment: Arcane damage within 10 
 CONTAINMENT = 9990081              # shown: one stack per 5% of maximum health absorbed (the server sets the stacks)
 POLARITY_STRIKE = 9990082          # Polarity Shift's answer to melee hits
 COLLAPSE = 9990083                 # Polarity Shift ending: pulls enemies within 30 yards to you (not bosses)
+TWILIGHT_MAELSTROM_CARD = 9990084  # the card: weapon hits give Twilight Maelstrom (sql/enchants/324)
+TWILIGHT_MAELSTROM = 9990085       # stacks: 20% faster next Shadow or Holy damage spell each, up to 5 (instant)
 PULL_TOWARDS = 124                 # effect type
 STANCE_MANAFORGED_BARRIER = 1 << (20 - 1)  # stance mask: Mana-forged Barrier is form 20
 LASTS_15_SEC, RANGE_100_YARDS, RADIUS_30_YARDS = 8, 6, 10
@@ -642,6 +644,20 @@ SPELLS[REACTOR_VENT] = ('Reactor Vent', 'Arcane damage to enemies around you, an
 SPELLS[APOSTATE_HOLY_FIRE_HIT] = ('Flames of the Apostate', 'Holy Fire has 6% more chance to hit.', '', 4828, 0,
                                   [(ADD_FLAT_MODIFIER, 6, SPELLMOD_RESIST_MISS_CHANCE)],
                                   {4: HIDDEN, 122: 0x100000, 208: 6})  # Holy Fire's class mask (Priest)
+PROC_TRIGGER_SPELL, ADD_PCT_MODIFIER = 42, 108  # aura types
+WEAPON_HITS = 0x4 | 0x10 | 0x40 | 0x100  # melee and ranged auto attacks and abilities
+ICON_CORRUPTED_MAELSTROM = 4819
+SPELLS[TWILIGHT_MAELSTROM_CARD] = ('Twilight Maelstrom',
+                                   'Melee and ranged weapon hits sometimes grant Twilight Maelstrom: your next'
+                                   ' Shadow or Holy damage spell casts 20% faster per '
+                                   'stack, up to 5 stacks (instant at 5). Lasts 30 sec.',
+                                   '', ICON_CORRUPTED_MAELSTROM, 0, [(PROC_TRIGGER_SPELL, 0, 0)],
+                                   {4: PASSIVE, 34: WEAPON_HITS, 35: 100, 116: TWILIGHT_MAELSTROM})
+SPELLS[TWILIGHT_MAELSTROM] = ('Twilight Maelstrom',
+                              'Your next Shadow or Holy damage spell casts 20% faster per stack.',
+                              'Your next Shadow or Holy damage spell casts $s1% faster.',
+                              ICON_CORRUPTED_MAELSTROM, 5, [(ADD_PCT_MODIFIER, -20, SPELLMOD_CASTING_TIME)],
+                              {4: 0, 36: 1, 40: LASTS_30_SEC})
 for _spell, _schools in RESONANCE_PENALTY.items():
     SPELLS[_spell] = ('Resonance', 'Damage with the other elements reduced by 30%.', '', 4828, 0,
                       [(MOD_DAMAGE_PERCENT_DONE, -30, _schools)], {4: HIDDEN})
