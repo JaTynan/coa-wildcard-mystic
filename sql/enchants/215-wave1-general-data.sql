@@ -36,7 +36,8 @@
 -- Voice of Bwonsamdi 280920: your periodic damage now sets off Trapped Spirits (280921) at the ticking enemy, as the
 --   Witch Doctor version does. It never fired (no proc flags). The tooltip gives no chance or cooldown, so it copies
 --   the Witch Doctor version (801716): every periodic tick, triggered DoTs included, no cooldown (ability review
---   batch 6, 16 Dec 2026, replaced the 3 Dec guess of once a second).
+--   batch 6, 16 Dec 2026, replaced the 3 Dec guess of once a second). It is a 15 sec buff on a 5 min
+--   cooldown, so the burst is short.
 -- Storm Smash 277079 (9 ranks): extra threat. The tooltip gives no amount, so 40% more threat (rulebook, 7 Dec 2026;
 --   ability review batch 5 replaced the 3 Dec guess of 1.5 times, copied from Swipe).
 --
