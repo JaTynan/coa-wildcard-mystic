@@ -8421,8 +8421,8 @@ Set-Content $file $text -NoNewline
 # - Savage Defense: the shield (62606, from 62600 and the talent ranks 277401/277402) has no value in the client data,
 #   so the stock script (25% of attack power) absorbed nothing. It now absorbs 3% of maximum health plus the talent's
 #   share of attack power (8%) from each physical hit; the shield's 3 charges (file 328) end it, or the first hit from a
-#   player. A Savage Defense triggered by a crit against a player starts 862601 (8 sec), during which crits against
-#   players do not trigger it (spell_wcme_savage_defense_pvp). The Reborn shield (1162606) keeps the stock rule.
+#   player or a player's pet. A Savage Defense triggered by a crit against either starts 862601 (8 sec), during which
+#   crits against them do not trigger it (spell_wcme_savage_defense_pvp). The Reborn shield (1162606) keeps the stock rule.
 Write-Host "Patch: ability review batch 11 (Demonic Synergy on Wild Imps, Arcane Arrows charges, Savage Defense shield)"
 & {
 $file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
@@ -8497,7 +8497,7 @@ class spell_wcme_savage_defense_pvp : public AuraScript
     static bool AgainstPlayer(ProcEventInfo const& eventInfo)
     {
         Unit const* victim = eventInfo.GetActionTarget();
-        return victim && victim->IsPlayer();
+        return victim && victim->GetCharmerOrOwnerPlayerOrPlayerItself();
     }
 
     bool CheckProc(ProcEventInfo& eventInfo)
@@ -8539,7 +8539,7 @@ $wildcard = @'
     {
         Unit* target = GetTarget();
         // Wildcard (patch 55): 62606 has no value of its own. Per the talent: 3% of maximum health plus the talent's
-        // share of attack power from each of the shield's charges (file 328), one hit against a player.
+        // share of attack power from each of the shield's charges (file 328), one hit from a player or a player's pet.
         if (GetId() == 62606)
         {
             int32 healthPct = 0;
@@ -8553,7 +8553,7 @@ $wildcard = @'
                 }
             absorbAmount = uint32(CalculatePct(target->GetMaxHealth(), std::max(0, healthPct)) +
                 CalculatePct(target->GetTotalAttackPowerValue(BASE_ATTACK), std::max(0, attackPowerPct)));
-            if (dmgInfo.GetAttacker() && dmgInfo.GetAttacker()->IsPlayer())
+            if (dmgInfo.GetAttacker() && dmgInfo.GetAttacker()->GetCharmerOrOwnerPlayerOrPlayerItself())
                 aurEff->SetAmount(0);
             return;
         }
