@@ -28,9 +28,9 @@
 --  9. Primal Frenzy (283541): its own buff chance fires only on Rip and Rake damage (15%), as its text says. Its twin link
 --     to 1584951 (armour penetration, a different text) is removed from file 003.
 -- 10. A Quick Death (283565): Execute or Kill Shot now grants its own melee and ranged haste stack (283566) through the
---     action table. The twin link to 965317 (Execute only, melee haste only) is removed from file 004. Execute itself is a
---     dummy hit with no damage (its damage is the triggered 20647), so the row also takes no-damage hits (type 0x5,
---     review batch 11); before that only Kill Shot gave a stack.
+--     action table. The twin link to 965317 (Execute only, melee haste only) is removed from file 004. Execute's stack
+--     comes from its damage spell 20647 (triggered, but its data lets triggered hits proc), so the row takes damage hits
+--     only: adding no-damage hits would give a second stack from Execute's own dummy hit (review batch 11).
 -- 11. Arcane Arrows' buff (284903): its 10 charges are used by Auto Shot, each firing an Arcane Arrow (284902, rebuilt in
 --     file 235 as Arcane damage with the tooltip's level, spell power and attack power parts). Each Arcane Missiles hit
 --     adds one charge, up to 10 (spell_wcme_arcane_arrows_charge, file 328, review batch 11).
@@ -86,7 +86,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (283040, 0, 6, 0x2000, 0x0, 0x0, 0x10000, 0x7, 0x1, 0x0, 0x8, 0, 0, 100, 0, 1),
 (283399, 0, 0, 0x0, 0x0, 0x0, 0x11110, 0x1, 0x2, 0x2, 0x0, 0, 0, 100, 0, 1),
 (283541, 0, 7, 0x801000, 0x0, 0x0, 0x40010, 0x1, 0x2, 0x0, 0x0, 0, 0, 15, 0, 0),
-(283565, 0, 0, 0x0, 0x0, 0x0, 0x110, 0x5, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
+(283565, 0, 0, 0x0, 0x0, 0x0, 0x110, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0),
 (284903, 0, 0, 0x0, 0x0, 0x0, 0x40, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 0, 10),
 (277401, 0, 0, 0x0, 0x0, 0x0, 0x14, 0x1, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
 (277402, 0, 0, 0x0, 0x0, 0x0, 0x14, 0x1, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
