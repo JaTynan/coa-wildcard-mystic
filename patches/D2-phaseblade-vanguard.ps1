@@ -11,8 +11,8 @@
 #   75% of that weapon's base speed, doubled with one weapon (two-hander, or one-hander with a shield), so recharge per
 #   second of swinging is the same for every setup; each enemy Phase Lunge strikes takes 2 sec off. Damage that breaks the ward makes Phase Lunge ready. A landed auto
 #   attack can trigger Power Surge, at most once every 6 sec.
-# - Phase Lunge (9990090): dash 15 yards forward at 25 yards a second, striking up to 5 enemies in the path with both
-#   weapons (9990091, 9990092), swing both weapons at the end, and 0.8 sec later dash back striking again for half.
+# - Phase Lunge (9990090): dash 15 yards forward at 25 yards a second, striking up to 5 enemies in the path with your
+#   weapons (9990091, and 9990092 when dual wielding), swing them at the end, and 0.8 sec later dash back striking again for half.
 #   Phasing (9990093) makes attacks miss during each dash. Below 50% health its cooldown is 6 sec instead of 12.
 # - Twin Strikes (9990095), Phase Swap (9990096) and Disrupting Pulse (9990097) are taught by the card's script while
 #   it is on. Phase Swap interrupts only what a normal interrupt could, and moves only free-moving creatures (not
@@ -364,7 +364,7 @@ public:
     }
 };
 
-// 9990090 - Phase Lunge: out 15 yards striking the path, both weapons at the end, back after 0.8 sec striking for half.
+// 9990090 - Phase Lunge: out 15 yards striking the path, your weapons swing at the end, back after 0.8 sec striking for half.
 class spell_wcme_phase_lunge : public SpellScript
 {
     PrepareSpellScript(spell_wcme_phase_lunge);
@@ -444,7 +444,7 @@ class spell_wcme_phase_lunge : public SpellScript
     }
 };
 
-// 9990095 - Twin Strikes: both weapons swing at once (each counts as a landed auto attack for the ward).
+// 9990095 - Twin Strikes: your weapons (both when dual wielding) swing at once (each counts as a landed auto attack for the ward).
 class spell_wcme_twin_strikes : public SpellScript
 {
     PrepareSpellScript(spell_wcme_twin_strikes);
@@ -561,7 +561,7 @@ class spell_wcme_disrupting_pulse : public SpellScript
     SpellCastResult CheckCast()
     {
         Player* player = GetCaster()->ToPlayer();
-        return player && WcmeVanguard::Ready(player) ? SPELL_CAST_OK : SPELL_FAILED_EQUIPPED_ITEM_CLASS;
+        return player && WcmeVanguard::Ready(player) ? SPELL_CAST_OK : SPELL_FAILED_ONLY_SHAPESHIFT;
     }
 
     void HandleDummy(SpellEffIndex /*effIndex*/)
