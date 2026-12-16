@@ -95,6 +95,53 @@ PLAYER_BUILDS = [
              'combo.',
              'Three or more targets: Multi-Shot before Arcane Bullet or Arcane Shot. Recast Black Arrow when it '
              'drops.']},
+    {'name': 'Emberblade (Maelstrom fire hybrid)', 'role': 'Melee', 'by': 'our Maelstrom Weapon set (16 Dec 2026)',
+     'core': [40016, 40134, 41029, 40848, 40152, 42048, 37647, 40202, 41915, 42062,
+              40944, 40316, 40860, 40320, 40321, 40489],
+     'support': [],
+     'how': ['Maelstrom Weapon gives three stacks at once: Lightning Bolt and Lava Burst, Fire and Frost spells '
+             '(Fireball, Scorch, Flamestrike) and Pyroblast. Each is spent by its own spells.',
+             'Enchants: Doomhammer\'s Fury (Epic; Lava Lash gives more stacks), Lava Sweep (Legendary) if you roll it.',
+             'Stats: Strength and attack power with spell power; crit feeds Hot Streak, Ignite and Flurry. Two '
+             'one-handers for Lava Lash, Flametongue Weapon on the main hand.',
+             'Keep Flame Shock and Molten Armor up. Melee with Lava Lash, Crusader Strike and Mechanical Arm.',
+             'At 5 stacks: instant Fireball, then Lava Burst into Flame Shock. Hot Streak makes Pyroblast instant; '
+             'with 5 Pyroblast stacks it casts in about half the time anyway.',
+             'Fire Blast and Scorch while moving or to fish for Hot Streak crits.']},
+    {'name': 'Storm Archer', 'role': 'Ranged', 'by': 'our Maelstrom Weapon set (16 Dec 2026)',
+     'core': [40309, 40293, 40158, 40025, 40202, 41915, 40027, 40159, 40139, 42054,
+              37231, 36676, 40472, 40729, 40467, 40618],
+     'support': [],
+     'how': ['Enhanced Marksmanship gives Maelstrom Weapon from ranged attacks, no Maelstrom Weapon talent needed. '
+             'Take the Epic enchant if the talent does not roll.',
+             'Stats: Agility and ranged attack power with spell power and crit. A bow or gun.',
+             'Flame Shock first. Steady Shot and Arcane Shot build stacks.',
+             'At 5 stacks: Lava Burst into your Flame Shock (always a crit), or Chain Lightning on 3 or more enemies.',
+             'Elemental Mastery with Rapid Fire. Encroaching Storm brings Elemental Mastery back sooner at each '
+             '5-stack cast. Multi-Shot on packs.']},
+    {'name': 'Stormblade', 'role': 'Melee', 'by': 'our Maelstrom Weapon set (16 Dec 2026)',
+     'core': [40109, 40132, 42081, 40025, 37647, 41029, 40027, 42048, 42050, 40120,
+              40944, 37624, 40549, 40415, 40489, 40730],
+     'support': [],
+     'how': ['A rogue loop: weapon hits build Maelstrom Weapon, the instant Lightning Bolt gives 2 combo points '
+             '(Maelstrom Combo, once every 3 sec), finishers spend them.',
+             'Enchants: Power Loop (Epic; its finisher-to-stacks half is not working yet), Mechanical Arm if you want '
+             'the ability without a card.',
+             'Stats: Agility and attack power, then spell power, crit and haste. Two one-handers: Windfury Weapon on '
+             'the main hand, Flametongue Weapon on the off-hand.',
+             'Keep Slice and Dice up. Stormstrike, Mechanical Arm and Lava Lash on cooldown; Sinister Strike as filler.',
+             'At 5 stacks: Lightning Bolt (Chain Lightning on packs), then Eviscerate or Rupture at 5 combo points.']},
+    {'name': 'Stormforged Knight', 'role': 'Melee', 'by': 'our Maelstrom Weapon set (16 Dec 2026)',
+     'core': [41921, 41920, 41924, 40025, 41937, 37647, 40027, 41941, 41930, 41940,
+              40944, 43107, 41975, 41980, 41074, 40730],
+     'support': [],
+     'how': ['A frost death knight fed by Maelstrom Weapon: the instant Lightning Bolt at 5 stacks arms Runic '
+             'Maelstrom, and your next Obliterate or Frost Strike deals 75% more.',
+             'Enchants: Runic Maelstrom (Uncommon) if the talent does not roll; Mechanical Arm frees an ability card.',
+             'Stats: Strength and attack power, then spell power for Lightning Bolt, crit and haste. Frost Presence.',
+             'Icy Touch and Plague Strike, then Pestilence on packs. Obliterate; Howling Blast on Rime.',
+             'At 5 stacks: Lightning Bolt, then Obliterate or Frost Strike while the buff is up. Death Strike when '
+             'you need healing.']},
 ]
 SUPERSEDED_BOT_BUILDS = {'Cryotherapist', 'Bulwark', 'Arcane Gunslinger', 'Shadowseer'}
 ROLES = {'Tank': 'Tank', 'Heal': 'Healer', 'Melee': 'Melee', 'Ranged': 'Ranged', 'Caster': 'Caster'}
