@@ -473,6 +473,8 @@ class spell_wcme_phase_swap : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         if (!player || !WcmeVanguard::Ready(player))
             return SPELL_FAILED_EQUIPPED_ITEM_CLASS;
+        if (player->GetTransport())
+            return SPELL_FAILED_NOT_ON_TRANSPORT;
         if (player->HasAura(WcmeVanguard::Lunging) || !WcmeVanguard::CanMove(player))
             return SPELL_FAILED_DONT_REPORT;
         return SPELL_CAST_OK;
@@ -495,6 +497,8 @@ class spell_wcme_phase_swap : public SpellScript
 
     static void Interrupt(Unit* enemy)
     {
+        if (enemy->m_spellImmune[IMMUNITY_MECHANIC].count(MECHANIC_INTERRUPT))
+            return;
         for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
         {
             Spell* spell = enemy->GetCurrentSpell(type);
@@ -515,7 +519,7 @@ class spell_wcme_phase_swap : public SpellScript
     {
         Creature* creature = enemy->ToCreature();
         return creature && !WcmeVanguard::IsBoss(enemy) && !creature->IsTotem() && !creature->IsTrigger()
-            && !creature->IsPet() && !creature->GetOwnerGUID() && !creature->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED)
+            && !creature->IsPet() && !creature->GetOwnerGUID() && !creature->GetCharmerGUID() && !creature->GetTransport() && !creature->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED)
             && !creature->HasAuraType(SPELL_AURA_MOD_ROOT) && !creature->GetVehicle() && !creature->GetVehicleKit()
             && !creature->IsInFlight() && !creature->m_spellImmune[IMMUNITY_MECHANIC].count(MECHANIC_GRIP);
     }
