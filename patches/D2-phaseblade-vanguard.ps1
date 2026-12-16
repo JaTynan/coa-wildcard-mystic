@@ -7,8 +7,8 @@
 #   replaces it: ready (9990087) in the Barrier with any weapons, it fires when damage would leave you below 75% health
 #   (9990088, 4 sec). Firing eats your mana, up to 25% of maximum (James, 16 Dec: low mana, small ward, nothing left
 #   for abilities), and the ward stops the part of that hit under 75% and every later hit at 1 of that mana a point;
-#   what is left comes back when it ends. Ward Drained (9990089, 20 sec) follows; each landed auto attack takes off
-#   75% of that weapon's base speed, doubled with one weapon (two-hander, or one-hander with a shield), so recharge per
+#   what is left comes back when it ends. Ward Drained (9990089, 20 sec) follows; each landed auto attack or extra attack (Windfury and
+#   other triggered weapon strikes; in or out of the Barrier, James 17 Dec) takes off 75% of that weapon's base speed, doubled with one weapon (two-hander, or one-hander with a shield), so recharge per
 #   second of swinging is the same for every setup; each enemy Phase Lunge strikes takes 2 sec off. Damage that breaks the ward makes Phase Lunge ready. A landed auto
 #   attack can trigger Power Surge, at most once every 6 sec.
 # - Phase Lunge (9990090): dash 15 yards forward at 25 yards a second, striking up to 5 enemies in the path with your
@@ -72,7 +72,6 @@ namespace WcmeVanguard
     constexpr int32 WardThresholdPct = 75;
     constexpr int32 RechargePerHitMs = 2000;
     constexpr float RechargePerSwingOfSpeed = 0.75f;
-    constexpr uint32 UnarmedSpeedMs = 2000;
     constexpr float LungeDistance = 15.0f;
     constexpr float LungeSpeed = 25.0f;
     constexpr float LungePathWidth = 2.5f;
@@ -89,7 +88,7 @@ namespace WcmeVanguard
     inline int32 SwingRechargeMs(Player const* player, WeaponAttackType hand)
     {
         Item const* weapon = player->GetWeaponForAttack(hand, true);
-        uint32 const speed = weapon ? weapon->GetTemplate()->Delay : UnarmedSpeedMs;
+        uint32 const speed = weapon ? weapon->GetTemplate()->Delay : player->GetAttackTime(hand);
         float const hands = player->HasOffhandWeaponForAttack() ? 1.0f : 2.0f;
         return int32(speed * RechargePerSwingOfSpeed * hands);
     }
@@ -213,17 +212,26 @@ class spell_wcme_phaseblade_vanguard : public AuraScript
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         DamageInfo* damage = eventInfo.GetDamageInfo();
-        return damage && damage->GetDamage() > 0 && GetTarget()->IsPlayer();
+        if (!damage || damage->GetDamage() == 0 || !GetTarget()->IsPlayer())
+            return false;
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return !spell || IsExtraAttack(spell, eventInfo.GetProcSpell());
+    }
+
+    static bool IsExtraAttack(SpellInfo const* spell, Spell const* cast)
+    {
+        if (!cast || !cast->IsTriggered() || spell->Id == WcmeVanguard::Strike || spell->Id == WcmeVanguard::StrikeOffHand)
+            return false;
+        return spell->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE) || spell->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL)
+            || spell->HasEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG) || spell->HasEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE);
     }
 
     void HandleProc(ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
         Player* player = GetTarget()->ToPlayer();
-        if (!WcmeVanguard::Ready(player))
-            return;
         WcmeVanguard::Recharge(player, WcmeVanguard::SwingRechargeMs(player, eventInfo.GetDamageInfo()->GetAttackType()));
-        if (uint64(GameTime::GetGameTimeMS().count()) < _swingSurgeReady || !roll_chance_i(50))
+        if (!WcmeVanguard::Ready(player) || uint64(GameTime::GetGameTimeMS().count()) < _swingSurgeReady || !roll_chance_i(50))
             return;
         _swingSurgeReady = GameTime::GetGameTimeMS().count() + WcmeVanguard::SurgeFromSwingsMs;
         uint32 const missing = player->GetMaxPower(POWER_MANA) - player->GetPower(POWER_MANA);

@@ -7,12 +7,13 @@
 -- the rows listed in wcme_owned first, and so does this file for its own rows. Not tested in game: unverified.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 9990086), ('spell_threat', 9990091),
     ('spell_threat', 9990092);
--- The card's proc: each auto attack you land (normal or critical) takes 75% of that weapon's speed off Ward Drained (150% with one weapon) and can trigger Power Surge.
+-- The card's proc (20 = melee auto attacks 4 + melee spells 16; the script keeps only triggered weapon strikes such as
+-- Windfury, James 17 Dec): each auto attack or extra attack you land (normal or critical) takes 75% of that weapon's speed off Ward Drained (150% with one weapon) and can trigger Power Surge.
 DELETE FROM `spell_proc` WHERE `SpellId` = 9990086;
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`,
     `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`,
     `Chance`, `Cooldown`, `Charges`) VALUES
-(9990086, 0, 0, 0, 0, 0, 4, 1, 2, 3, 0, 2, 0, 100, 0, 0);
+(9990086, 0, 0, 0, 0, 0, 20, 1, 2, 3, 0, 2, 0, 100, 0, 0);
 -- Phase Lunge's strikes cause 100% extra threat.
 DELETE FROM `spell_threat` WHERE `entry` IN (9990091, 9990092);
 INSERT INTO `spell_threat` (`entry`, `flatMod`, `pctMod`, `apPctMod`) VALUES (9990091, 0, 2, 0), (9990092, 0, 2, 0);
