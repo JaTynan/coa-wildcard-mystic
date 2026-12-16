@@ -13,9 +13,10 @@
 # - Phase Lunge (9990090): dash 15 yards forward at 25 yards a second, striking up to 5 enemies in the path with both
 #   weapons (9990091, 9990092), swing both weapons at the end, and 0.8 sec later dash back striking again for half.
 #   Phasing (9990093) makes attacks miss during each dash. Below 50% health its cooldown is 6 sec instead of 12.
-# - Twin Strikes (9990095), Phase Swap (9990096), Disrupting Pulse (9990097: 9990098, or 9990099 on bosses) and
-#   Purging Beam (9990100, data only) are taught by the card's script while it is on. Phase Swap moves creatures only
-#   (players and bosses are interrupted); Disrupting Pulse pacifies creatures only (players and bosses get 9990099).
+# - Twin Strikes (9990095), Phase Swap (9990096) and Disrupting Pulse (9990097) are taught by the card's script while
+#   it is on. Phase Swap moves creatures only (players and bosses are interrupted). Disrupting Pulse (James's numbers,
+#   16 Dec) has 2 charges, each back in 90 sec, and gives enemies within 10 yards of the target 30% less chance to hit
+#   for 3 sec (9990098); the client's charge category 9002 matches (client-patch/custom_spells.py).
 # Run by the build from the workspace root, after every earlier script. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -64,8 +65,7 @@ namespace WcmeVanguard
     constexpr uint32 Phasing = 9990093;
     constexpr uint32 Lunging = 9990094;
     constexpr uint32 Disrupted = 9990098;
-    constexpr uint32 DisruptedBoss = 9990099;
-    constexpr std::array<uint32, 4> CardTeaches = {9990095, 9990096, 9990097, 9990100};
+    constexpr std::array<uint32, 3> CardTeaches = {9990095, 9990096, 9990097};
     constexpr uint32 WardCostPct = 25;
     constexpr int32 WardThresholdPct = 75;
     constexpr int32 RechargePerHitMs = 2000;
@@ -495,11 +495,21 @@ class spell_wcme_phase_swap : public SpellScript
     }
 };
 
-// 9990097 - Disrupting Pulse: creatures within 10 yards of the target can't melee for 4 sec (9990098); bosses and
-// players deal 30% less melee damage instead (9990099).
+// 9990097 - Disrupting Pulse: 2 charges, 90 sec each; enemies within 10 yards of the target get 30% less chance to hit
+// for 3 sec (9990098).
 class spell_wcme_disrupting_pulse : public SpellScript
 {
     PrepareSpellScript(spell_wcme_disrupting_pulse);
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        SpellInfo* info = const_cast<SpellInfo*>(spellInfo);
+        info->MaxCharges = 2;
+        info->ChargeRecoveryTime = 90000;
+        info->ChargeRecoveryKey = spellInfo->Id;
+        info->ChargeCategoryId = 9002;
+        return true;
+    }
 
     SpellCastResult CheckCast()
     {
@@ -521,7 +531,7 @@ class spell_wcme_disrupting_pulse : public SpellScript
             enemies.push_back(center);
         for (Unit* enemy : enemies)
             if (enemy->IsAlive() && player->IsValidAttackTarget(enemy))
-                player->AddAura(enemy->IsCreature() && !WcmeVanguard::IsBoss(enemy) ? WcmeVanguard::Disrupted : WcmeVanguard::DisruptedBoss, enemy);
+                player->AddAura(WcmeVanguard::Disrupted, enemy);
     }
 
     void Register() override

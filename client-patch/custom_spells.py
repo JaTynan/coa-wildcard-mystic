@@ -147,16 +147,14 @@ PHASING = 9990093                  # shown while dashing: attacks against you mi
 LUNGING = 9990094                  # hidden: the whole lunge (Twin Strikes waits for it)
 TWIN_STRIKES = 9990095             # both weapons swing at once
 PHASE_SWAP = 9990096               # swap places with an enemy, interrupting it
-DISRUPTING_PULSE = 9990097         # enemies near your target can't melee for 4 sec (bosses: 30% less melee damage)
-DISRUPTED = 9990098                # Disrupting Pulse on a normal enemy
-DISRUPTED_BOSS = 9990099           # Disrupting Pulse on a boss or a player
-PURGING_BEAM = 9990100             # Arcane damage every second for 8 sec (attack power: sql/enchants/325)
-VANGUARD_BIG_COOLDOWNS = 9990      # spell category: Disrupting Pulse and Purging Beam share a 90 sec cooldown
-WEAPON_PERCENT_DAMAGE, EFFECT_DUMMY, PERIODIC_DAMAGE, MOD_PACIFY = 31, 3, 3, 25
+DISRUPTING_PULSE = 9990097         # 2 charges, 90 sec each: enemies near your target lose 30% hit chance for 3 sec
+DISRUPTED = 9990098                # Disrupting Pulse's debuff
+DISRUPTING_PULSE_CHARGES = 9002    # spell charge category (the server sets the same in spell_wcme_disrupting_pulse)
+WEAPON_PERCENT_DAMAGE, EFFECT_DUMMY, MOD_HIT_CHANCE, MOD_SPELL_HIT_CHANCE = 31, 3, 54, 55
 MOD_ATTACKER_MELEE_HIT_CHANCE, MOD_ATTACKER_RANGED_HIT_CHANCE, MOD_ATTACKER_SPELL_HIT_CHANCE = 184, 185, 186
 REQUIRES_OFF_HAND = 0x01000000     # AttributesEx3 (column 7)
 TARGET_CASTER, RANGE_SELF, RANGE_MELEE, RANGE_20_YARDS, RANGE_40_YARDS = 1, 1, 2, 3, 5
-LASTS_4_SEC, LASTS_8_SEC, LASTS_20_SEC = 35, 31, 18
+LASTS_3_SEC_EXACT, LASTS_4_SEC, LASTS_20_SEC = 27, 35, 18
 GLOBAL_COOLDOWN = 133              # start recovery category (column 205)
 MELEE, MAGIC = 2, 1                # damage classes (column 213)
 ICON_BLINK, ICON_BLADE_FLURRY, ICON_SHADOWSTEP, ICON_PSYCHIC_SCREAM = 1499, 1477, 2363, 1488
@@ -693,7 +691,7 @@ SPELLS[VANGUARD_CARD] = ('Phaseblade Vanguard',
                           'left you get a small ward. It then needs 20 sec to recharge, and each auto attack you land '
                           'takes 2 sec off. If damage breaks the ward, Phase Lunge is ready again. Your landed auto '
                           'attacks can trigger Power Surge, once every 6 sec. Teaches Phase Lunge, Twin Strikes, Phase '
-                          'Swap, Disrupting Pulse and Purging Beam.',
+                          'Swap and Disrupting Pulse.',
                           '', ICON_BLINK, 0, [(DUMMY, 0, 0), (SCHOOL_ABSORB, -1, ALL_SCHOOLS)], {4: PASSIVE})
 SPELLS[VANGUARD_ARMED] = ('Overcharged Ward',
                           'The ward is ready.',
@@ -740,34 +738,25 @@ SPELLS[PHASE_SWAP] = ('Phase Swap',
                        74: 1, 86: TARGET_ENEMY, 131: VISUAL_BLINK, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
                        225: ARCANE})
 SPELLS[DISRUPTING_PULSE] = ('Disrupting Pulse',
-                            'Enemies within 10 yards of your target can\'t melee attack for 4 sec. Players and bosses '
-                            'deal 30% less melee damage for 4 sec instead. Shares a cooldown with Purging Beam.',
+                            'An Arcane pulse at your target: enemies within 10 yards of it have 30% less chance to hit '
+                            'with attacks and spells for 3 sec. 2 charges, each recharging in 90 sec.',
                             '', ICON_PSYCHIC_SCREAM, 0, [],
-                            {1: VANGUARD_BIG_COOLDOWNS, 4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 90000, 30: 90000,
-                             40: 0, 46: RANGE_30_YARDS, 71: EFFECT_DUMMY, 74: 1, 86: TARGET_ENEMY,
-                             131: VISUAL_AEGIS_EXPLOSION, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC, 225: ARCANE})
-SPELLS[DISRUPTED] = ('Disrupted', 'Can\'t melee attack.', 'Can\'t melee attack.', ICON_PSYCHIC_SCREAM, 0,
-                     [(MOD_PACIFY, 0, 0)], {4: DEBUFF, 40: LASTS_4_SEC})
-SPELLS[DISRUPTED_BOSS] = ('Disrupted', 'Melee damage reduced by 30%.', 'Melee damage reduced by 30%.',
-                          ICON_PSYCHIC_SCREAM, 0, [(MOD_DAMAGE_PERCENT_DONE, -30, PHYSICAL)],
-                          {4: DEBUFF, 40: LASTS_4_SEC})
-SPELLS[PURGING_BEAM] = ('Purging Beam',
-                        'A beam burns one enemy for Arcane damage every second for 8 sec while you keep fighting. '
-                        'Shares a cooldown with Disrupting Pulse.',
-                        'Arcane damage every second.',
-                        ICON_ARCANE_MISSILES, 0, [],
-                        {1: VANGUARD_BIG_COOLDOWNS, 4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 120000, 30: 90000,
-                         40: LASTS_8_SEC, 46: RANGE_40_YARDS, 71: 6, 74: 1, 80: 0, 86: TARGET_ENEMY, 95: PERIODIC_DAMAGE,
-                         98: ONE_SECOND, 131: VISUAL_ARCANE_MISSILE, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
-                         216: ONE, 225: ARCANE})
+                            {4: 0, 12: STANCE_MANAFORGED_BARRIER, 40: 0, 46: RANGE_40_YARDS, 71: EFFECT_DUMMY, 74: 1,
+                             86: TARGET_ENEMY, 131: VISUAL_AEGIS_EXPLOSION, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
+                             225: ARCANE})
+SPELLS[DISRUPTED] = ('Disrupted', 'Chance to hit with attacks and spells reduced by 30%.',
+                     'Chance to hit reduced by 30%.', ICON_PSYCHIC_SCREAM, 0,
+                     [(MOD_HIT_CHANCE, -30, 0), (MOD_SPELL_HIT_CHANCE, -30, ALL_SCHOOLS)],
+                     {4: DEBUFF, 40: LASTS_3_SEC_EXACT})
 for _spell, _schools in RESONANCE_PENALTY.items():
     SPELLS[_spell] = ('Resonance', 'Damage with the other elements reduced by 30%.', '', 4828, 0,
                       [(MOD_DAMAGE_PERCENT_DONE, -30, _schools)], {4: HIDDEN})
 
 # Spell charge categories the client shows for spells whose charges the server changes:
 # category -> (maximum, recovery ms), and spell -> category (SpellChargesCategory.dbc / SpellCharges.dbc).
-CHARGE_CATEGORIES = {9001: (3, 8000)}  # Dark Transfusion (spell_wcme_dark_transfusion)
-CHARGE_LINKS = {978640: 9001}
+CHARGE_CATEGORIES = {9001: (3, 8000),  # Dark Transfusion (spell_wcme_dark_transfusion)
+                     DISRUPTING_PULSE_CHARGES: (2, 90000)}  # Disrupting Pulse (spell_wcme_disrupting_pulse)
+CHARGE_LINKS = {978640: 9001, DISRUPTING_PULSE: DISRUPTING_PULSE_CHARGES}
 RANKS = {spell: 'Racial Passive' for spell in (BOOK_PLAINSRUNNING, BOOK_BLOODRUSH, BOOK_AMBUSH, BOOK_VOODOO, BOOK_RADIANT,
                                                BOOK_GRAVE_DEFIANCE, BOOK_SPELLSWORD, BOOK_OVERCLOCK,
                                                BOOK_ARCANE_HUNGER, BOOK_PROSPECTOR)}
