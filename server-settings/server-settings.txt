@@ -654,10 +654,11 @@ modules\playerbots.conf | AiPlayerbot.WildcardGearPool = 8
 # Smoother rebuilds (16 Dec, James: "smooth out the rare bursts then speed up strategy resets"; patch B9, needs the
 # build with it). An LFG ask in chat rebuilt every offered bot far from the player's level at once (7 in one tick,
 # a 3.7 s freeze on 11 Dec): now at most this many offered bots of one ask are rebuilt, the rest of the offers come
-# from bots already in level range (an ask may get fewer offers). 0 = no limit (before). Read at each config load.
+# from bots already in level range (an ask may get fewer offers; the player is told more are getting ready). Needs
+# CoaRecruitPreferNoRebuild = 1 to work. 0 = no limit (before). Read at each config load.
 modules\playerbots.conf | AiPlayerbot.CoaLfgRebuildsPerAsk = 1
-# Every recruit (LFG offers, recruit and raid commands) takes a bot that needs no rebuild before one on the player's
-# map. 0 = map first (before). Read at server start.
+# Every recruit (LFG offers, recruit and raid commands) takes a bot that needs no rebuild first, then one already of
+# the asked role, then one on the player's map. 0 = map first (before). Read at server start.
 modules\playerbots.conf | AiPlayerbot.CoaRecruitPreferNoRebuild = 1
 # The first full rebuild after a start launches one background thread that drafts every build's missing pool
 # variants (58 builds x WildcardBuildPool, about 3-4 min of one core); later rebuilds of bots moved down copy one

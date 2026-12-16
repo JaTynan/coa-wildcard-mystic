@@ -7,9 +7,11 @@
 #    level on the spot (PrepareCoaRecruit), all in the same tick, before the player has invited anyone. Recruiting
 #    also preferred a bot on the player's map over one already at the player's level.
 #      AiPlayerbot.CoaLfgRebuildsPerAsk: at most this many offered bots of one LFG ask are rebuilt; past it, only bots
-#      already in level range are offered (so an ask may get fewer offers). 0 = no limit (before).
+#      already in level range are offered (so an ask may get fewer offers, and a role left without one says more bots
+#      are getting ready). 0 = no limit (before). Works with CoaRecruitPreferNoRebuild = 1.
 #      AiPlayerbot.CoaRecruitPreferNoRebuild: when 1, every recruit (LFG offers, recruit and raid commands) picks a
-#      bot that needs no rebuild before a bot on the player's map. Read once at startup. 0 = before.
+#      bot that needs no rebuild first, then one already of the asked role (no redraft), then one on the player's map.
+#      Read once at startup. 0 = before (map first).
 #
 # 2. The slow strategy resets. StrategyReset took about 400 ms in half the rebuilds of bots moved down a bracket, and
 #    under 10 ms in the rest. ResetStrategies drafts the Wildcard build (AiFactory calls DraftWildcardBuild), so a bot
@@ -19,7 +21,9 @@
 #      AiPlayerbot.WildcardBuildPoolPrefill: when 1, the first full rebuild after a start launches one background
 #      thread that drafts every build's missing variants (58 builds x AiPlayerbot.WildcardBuildPool, about 3-4 min of
 #      one core, 20 ms pause between variants), so later rebuilds copy one. The draft reads only the loaded Wildcard
-#      tables and spell data; the thread stops when the world stops. Rebuilds.log notes its start and end.
+#      tables, spell data and the synergy settings (which now carry Wildcard.Synergy.MaxSharePercent and
+#      Wildcard.TalentRankRolls, read at config load, so no draft reads the config map a reload rewrites; the ability
+#      pool setting is atomic). The thread stops when the world stops and is joined at exit. Rebuilds.log notes its start and end.
 #      Read once at startup. 0 = before.
 #    The Rebuilds.log "build N ms" now counts every DraftWildcardBuild of the rebuild (the first one runs inside the
 #    StrategyReset step, so the two overlap), and the source in brackets is the first one's ("pool copy",
@@ -35,6 +39,12 @@ function Edit-Squid($file, $anchor, $replacement, $what) {
     Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
 }
 
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
 Write-Host "Patch: smoother bot rebuilds (AiPlayerbot.CoaLfgRebuildsPerAsk, CoaRecruitPreferNoRebuild, WildcardBuildPoolPrefill)"
 $src = 'core/modules/mod-playerbots/src'
 $spec = "$src/Ai/Class/Coa/CoaSpecialization.cpp"
@@ -43,6 +53,8 @@ $wildcardHeader = "$src/Ai/Class/Coa/CoaWildcard.h"
 $picks = "$src/Ai/Class/Coa/CoaWildcardPicks.cpp"
 $picksHeader = "$src/Ai/Class/Coa/CoaWildcardPicks.h"
 $factory = "$src/Bot/Factory/PlayerbotFactory.cpp"
+$coreWildcard = 'core/src/server/coa/AscensionWildcard.cpp'
+$coreWildcardHeader = 'core/src/server/coa/AscensionWildcard.h'
 
 # 1a. Recruits: a bot that needs no rebuild first.
 Edit-Squid $spec @'
@@ -63,6 +75,8 @@ Edit-Squid $spec @'
         bool better = !chosen;
         if (!better && ready != chosenReady)
             better = ready;
+        else if (!better && preferReady && fits != chosenFits)
+            better = fits;
         else if (!better && sameMap != chosenSameMap)
 '@ 'the recruit ranking in FindCoaRecruit'
 
@@ -94,6 +108,7 @@ Edit-Squid $spec @'
     auto offer = [&](CoaRole role, uint8 classId) -> uint32
 '@ @'
     uint32 rebuildsThisAsk = 0;
+    bool rebuildsCapped = false;
     auto offer = [&](CoaRole role, uint8 classId) -> uint32
 '@ 'the LFG offer lambda'
 
@@ -103,12 +118,76 @@ Edit-Squid $spec @'
 '@ @'
             bool const rebuilds = CoaRecruitNeedsRebuild(player, bot, settings.levelRange);
             if (rebuilds && settings.rebuildsPerAsk && rebuildsThisAsk >= settings.rebuildsPerAsk)
+            {
+                rebuildsCapped = true;
                 continue;
+            }
             rebuildsThisAsk += rebuilds ? 1 : 0;
 
             std::string reason;
             if (!PrepareCoaRecruit(player, bot, role, fits, settings.levelRange, reason))
 '@ 'the LFG offer PrepareCoaRecruit call'
+
+Edit-Squid $spec @'
+    for (CoaRole const role : wanted)
+    {
+        if (offer(role, 0))
+            continue;
+        if (CoaRecruitKeepsLevels(player))
+'@ @'
+    for (CoaRole const role : wanted)
+    {
+        rebuildsCapped = false;
+        if (offer(role, 0))
+            continue;
+        if (rebuildsCapped)
+            chat.PSendSysMessage("More {} bots are getting ready: ask again in a moment.", RoleName(role));
+        else if (CoaRecruitKeepsLevels(player))
+'@ 'the no-offer messages of an LFG ask'
+
+# 2-pre. The prefill thread must not read the config map (a reload rewrites it unlocked): the two settings the roll
+# reads per draw come with the synergy settings, copied under their lock, and the ability pool is atomic.
+Edit-Core $coreWildcardHeader @'
+    bool TalentsNeedTarget = true;
+    bool LogRolls = true;
+};
+'@ @'
+    bool TalentsNeedTarget = true;
+    bool LogRolls = true;
+    std::uint32_t MaxSharePercent = 0; // Wildcard (patch B9, setting of patch B8)
+    std::uint32_t TalentRankRolls = 2; // Wildcard (patch B9, setting of patch 14)
+};
+'@ 'SynergySettings in AscensionWildcard.h'
+
+Edit-Core $coreWildcard @'
+    settings.LogRolls = sConfigMgr->GetOption<bool>("Wildcard.Synergy.LogRolls", settings.LogRolls);
+'@ @'
+    settings.LogRolls = sConfigMgr->GetOption<bool>("Wildcard.Synergy.LogRolls", settings.LogRolls);
+    settings.MaxSharePercent = std::min<uint32>(100,
+        sConfigMgr->GetOption<uint32>("Wildcard.Synergy.MaxSharePercent", settings.MaxSharePercent));
+    settings.TalentRankRolls = std::clamp<uint32>(
+        sConfigMgr->GetOption<uint32>("Wildcard.TalentRankRolls", settings.TalentRankRolls), 1, 5);
+'@ 'LoadSynergySettings in AscensionWildcard.cpp'
+
+Edit-Core $coreWildcard @'
+    std::uint32_t const maxShare = std::min<std::uint32_t>(100,
+        sConfigMgr->GetOption<uint32>("Wildcard.Synergy.MaxSharePercent", 0));
+'@ @'
+    std::uint32_t const maxShare = std::min<std::uint32_t>(100, synergy.MaxSharePercent);
+'@ 'the synergy share cap read in RollLevelEntry (patch B8)'
+
+Edit-Core $coreWildcard @'
+        std::uint32_t const draws = std::clamp<std::uint32_t>(
+            sConfigMgr->GetOption<uint32>("Wildcard.TalentRankRolls", 2), 1, 5);
+'@ @'
+        std::uint32_t const draws = std::clamp<std::uint32_t>(synergy.TalentRankRolls, 1, 5);
+'@ 'the talent rank rolls read in RollLevelEntry (patch 14)'
+
+Edit-Core $coreWildcard @'
+AbilityPool Pool = AbilityPool::All;
+'@ @'
+std::atomic<AbilityPool> Pool{ AbilityPool::All };
+'@ 'the ability pool setting in AscensionWildcard.cpp'
 
 # 2a. The builds of the table, for the prefill.
 Edit-Squid $picksHeader @'
@@ -282,7 +361,17 @@ void StartBuildPoolPrefill()
         return;
     LOG_INFO("playerbots.rebuild", "Build pool prefill started: {} builds, up to {} variants each",
              uint32(WildcardBuildCount()), BuildPoolSize());
-    std::thread(PrefillBuildPool).detach();
+    // Joined at exit, before the spell store and the tables it reads are freed.
+    static struct Joiner
+    {
+        std::thread thread;
+        ~Joiner()
+        {
+            if (thread.joinable())
+                thread.join();
+        }
+    } prefill;
+    prefill.thread = std::thread(PrefillBuildPool);
 }
 
 bool DraftFromPool(Player* bot, CoaRole target, WildcardArchetype& archetype, uint8& build)
