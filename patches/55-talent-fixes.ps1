@@ -9083,7 +9083,7 @@ $edits += ,@(@'
             Cast(me,enemy,id);
             if (id == 802477)
 '@, @'
-            if (id == 500601 && spell == 289190)
+            if (id == 500601 && spell == 289190 && !Owner(player))
                 WildcardFirepot(player,enemy);
             else
                 Cast(me,enemy,id);
@@ -9111,7 +9111,7 @@ $edits += ,@(@'
             Cast(me,enemy,500601);
 '@, @'
         for (Unit* enemy : targets)
-            if (spell == 289190)
+            if (spell == 289190 && !Owner(player))
                 WildcardFirepot(player,enemy);
             else
                 Cast(me,enemy,500601);
@@ -9382,7 +9382,7 @@ $edits += ,@(@'
 '@, @'
         return 0.2f + 0.5f * GetHealthPct() / 100.0f;
     // Wildcard (patch 55): Defiance (280010) cuts damage taken by 10% at full health up to 40% near death.
-    if (HasAura(280010))
+    if (IsPlayer() && HasAura(280010))
         return 0.6f + 0.3f * GetHealthPct() / 100.0f;
     return 1.0f;
 }

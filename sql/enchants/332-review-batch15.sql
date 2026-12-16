@@ -40,11 +40,11 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 -- ability damage you deal, on hit) and rolls your Sword and Board talent's chance (spell_wcme_bloody_resets).
 -- Blood Drinker (283624), Blunt Force Trauma (283508), Defiance (280010) and Desperation (282063) need no rows: their
 -- code keys on the aura, inside scripts that are already bound (wcme_epic_batch3_spells, spell_warr_damage_shield,
--- spell_warr_bloodthirst) or in the core's damage-taken step.
+-- spell_warr_bloodthirst) or in the core's damage-taken step. Blunt Force Trauma's bleed gets a coefficient row below.
 -- Safe to run again: 000-reset removes spell_wcme_% bindings and owned spell_proc rows first. Not tested in game.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
-('spell_proc', 276300);
+('spell_proc', 276300), ('spell_bonus_data', 283510);
 DELETE FROM `spell_script_names` WHERE `spell_id` = 276300 AND `ScriptName` = 'spell_wcme_bloody_resets';
 DELETE FROM `spell_proc` WHERE `SpellId` = 276300;
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
@@ -53,3 +53,9 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (276300, 0, 0, 0, 0, 0, 16, 1, 2, 0, 0, 0, 0, 100, 0, 0);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (276300, 'spell_wcme_bloody_resets');
+
+-- Blunt Force Trauma's bleed (283510) had no coefficient row; its tooltip adds 4% of spell power and 4% of attack power
+-- per tick.
+DELETE FROM `spell_bonus_data` WHERE `entry` = 283510;
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(283510, 0, 0.04, 0, 0.04, 'WCME: Blunt Force Trauma bleed (tooltip: 4% spell power and 4% attack power per tick)');
