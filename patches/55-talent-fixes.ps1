@@ -8462,7 +8462,7 @@ class spell_wcme_arcane_arrows_charge : public SpellScript
 
     uint8 _chargesBefore = 0;
 
-    Aura* Buff() const
+    Aura* Buff()
     {
         Unit* target = GetHitUnit();
         Unit* caster = GetCaster();
