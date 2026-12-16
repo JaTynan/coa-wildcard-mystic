@@ -46,6 +46,7 @@ CARDS = [
     (1725438, 9990075, 9990009, EPIC, WILDCARD, 'Blighted Earth', 'patches/C2-disease-pull-rework.ps1'),
     (1725439, 9990076, 9990010, EPIC, WILDCARD, 'Polarity Shift', 'patches/D0-arcane-shield-enchants.ps1, sql/enchants/316-arcane-shield-enchants.sql'),
     (1725440, 9990079, 9990011, EPIC, WILDCARD, 'Arcane Reactor', 'patches/D0-arcane-shield-enchants.ps1, sql/enchants/316-arcane-shield-enchants.sql'),
+    (1725441, 9990084, 9990012, EPIC, WILDCARD, 'Twilight Maelstrom', 'sql/enchants/324-twilight-maelstrom.sql'),
 ]
 WEIGHT = 100.0
 EXISTING_ITEMS = {403833}  # scrolls the client and the server already have; no copy is made

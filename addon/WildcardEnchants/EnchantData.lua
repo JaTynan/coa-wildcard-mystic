@@ -6454,4 +6454,5 @@ WildcardEnchantsData = {
 	{9990075,4,0,512},  -- Blighted Earth (custom_cards.py)
 	{9990076,4,0,512},  -- Polarity Shift (custom_cards.py)
 	{9990079,4,0,512},  -- Arcane Reactor (custom_cards.py)
+	{9990084,4,0,512},  -- Twilight Maelstrom (custom_cards.py)
 }
