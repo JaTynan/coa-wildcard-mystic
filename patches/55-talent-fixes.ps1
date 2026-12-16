@@ -2738,6 +2738,7 @@ struct npc_wcme_spider_bomb : public ScriptedAI
     ObjectGuid _owner;
     ObjectGuid _target;
     uint32 _checkTimer = 200;
+    int32 _base = 0; // set by Build: Spider Bomb to its rank's explosion base; 0 keeps the CoA explosion's own
     bool _done = false;
 
     void IsSummonedBy(WorldObject* summoner) override
@@ -2760,6 +2761,12 @@ struct npc_wcme_spider_bomb : public ScriptedAI
             me->GetMotionMaster()->MoveFollow(target, 0.0f, 0.0f, MOTION_SLOT_ACTIVE, false, false);
     }
 
+    void SetData(uint32 type, uint32 value) override
+    {
+        if (type == 2)
+            _base = int32(value);
+    }
+
     void AttackStart(Unit* /*victim*/) override { }
 
     void Explode(Player* player)
@@ -2772,7 +2779,7 @@ struct npc_wcme_spider_bomb : public ScriptedAI
         enemies.remove_if([player](Unit* enemy) { return !enemy->IsAlive() || !player->IsValidAttackTarget(enemy); });
         if (explosion->MaxAffectedTargets && enemies.size() > explosion->MaxAffectedTargets)
             enemies.resize(explosion->MaxAffectedTargets);
-        int32 const amount = explosion->Effects[EFFECT_0].CalcValue() + // its base with the roll: 29
+        int32 const amount = (_base ? _base : explosion->Effects[EFFECT_0].CalcValue()) + // 29 with the roll, or the Build rank's
             int32(player->GetTotalAttackPowerValue(BASE_ATTACK) * 0.2885f) +
             int32(std::max(0, player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) * 0.15f);
         for (Unit* enemy : enemies)
@@ -5754,7 +5761,27 @@ class spell_wcme_build_spider_bomb : public SpellScript
         player->MovePositionToFirstCollision(position, 1.5f, 0.0f);
         if (TempSummon* bomb = player->SummonCreature(WcmeW2b02::SPIDER_BOMB, position, TEMPSUMMON_TIMED_DESPAWN, 15000))
             if (bomb->AI())
+            {
+                if (int32 const base = RankBase(player); base > 0)
+                    bomb->AI()->SetData(2, uint32(base));
                 bomb->AI()->SetGUID(target->GetGUID(), 1);
+            }
+    }
+
+    // Each rank's tooltip names its own explosion spell's base (60, 120, 220, 400), not the CoA explosion's 29.
+    int32 RankBase(Player* player)
+    {
+        uint32 explosion = 0;
+        switch (GetSpellInfo()->Id)
+        {
+            case 289180: explosion = 289181; break;
+            case 289300: explosion = 289306; break;
+            case 289301: explosion = 289307; break;
+            case 289302: explosion = 289308; break;
+            default: return 0;
+        }
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(explosion);
+        return info ? info->Effects[EFFECT_0].CalcValue(player) : 0;
     }
 
     void Register() override
