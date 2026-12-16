@@ -8411,3 +8411,156 @@ foreach ($edit in $edits) {
 }
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 11 (16 Dec 2026; phase 1 re-read of the wave 2 fixes in #410). Bound in sql/enchants/328.
+# - Demonic Synergy (283397): its pet buff (283399) targets the summoned demon only. When it lands there, every other
+#   living demon under the warlock's control (Wild Imps) gets the same buff, each with its own charge
+#   (spell_wcme_demonic_synergy_share). With no summoned demon the buff has no target and nobody gets it.
+# - Arcane Arrows (284901): each Arcane Missiles hit cast the buff (284903) again, which refreshed it to its full 10
+#   charges. Each cast now adds one charge to what was there, up to the maximum (spell_wcme_arcane_arrows_charge).
+# - Savage Defense: the shield (62606, from 62600 and the talent ranks 277401/277402) has no value in the client data,
+#   so the stock script (25% of attack power) absorbed nothing. It now absorbs 3% of maximum health plus the talent's
+#   share of attack power (8%) from each physical hit; the shield's 3 charges (file 328) end it, or the first hit from a
+#   player or a player's pet. A Savage Defense triggered by a crit against either starts 862601 (8 sec), during which
+#   crits against them do not trigger it (spell_wcme_savage_defense_pvp). The Reborn shield (1162606) keeps the stock rule.
+Write-Host "Patch: ability review batch 11 (Demonic Synergy on Wild Imps, Arcane Arrows charges, Savage Defense shield)"
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    RegisterSpellScript(spell_wcme_finisher_combo);`n"
+$loader = "void AddSC_WcmeEnchantScripts()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$classes = @'
+// Wildcard: ability review batch 11 (16 Dec 2026). Bound in sql/enchants/328.
+class spell_wcme_demonic_synergy_share : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_demonic_synergy_share);
+
+    void ShareWithDemons()
+    {
+        Unit* caster = GetCaster();
+        Unit* demon = GetHitUnit();
+        if (!caster || !demon)
+            return;
+        for (Unit* minion : caster->m_Controlled)
+            if (minion && minion != demon && minion->IsAlive() && minion->GetTypeId() == TYPEID_UNIT &&
+                minion->GetCreatureType() == CREATURE_TYPE_DEMON)
+                caster->AddAura(GetSpellInfo()->Id, minion);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_demonic_synergy_share::ShareWithDemons);
+    }
+};
+
+class spell_wcme_arcane_arrows_charge : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_arcane_arrows_charge);
+
+    uint8 _chargesBefore = 0;
+
+    Aura* Buff()
+    {
+        Unit* target = GetHitUnit();
+        Unit* caster = GetCaster();
+        return target && caster ? target->GetAura(GetSpellInfo()->Id, caster->GetGUID()) : nullptr;
+    }
+
+    void RememberCharges(SpellMissInfo /*missInfo*/)
+    {
+        Aura const* buff = Buff();
+        _chargesBefore = buff ? buff->GetCharges() : 0;
+    }
+
+    void AddOneCharge()
+    {
+        if (Aura* buff = Buff())
+            buff->SetCharges(std::min<uint8>(buff->CalcMaxCharges(), _chargesBefore + 1));
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_wcme_arcane_arrows_charge::RememberCharges);
+        AfterHit += SpellHitFn(spell_wcme_arcane_arrows_charge::AddOneCharge);
+    }
+};
+
+class spell_wcme_savage_defense_pvp : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_savage_defense_pvp);
+
+    static constexpr uint32 PLAYER_COOLDOWN = 862601;
+
+    static bool AgainstPlayer(ProcEventInfo const& eventInfo)
+    {
+        Unit const* victim = eventInfo.GetActionTarget();
+        return victim && victim->GetCharmerOrOwnerPlayerOrPlayerItself();
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return !AgainstPlayer(eventInfo) || !GetTarget()->HasAura(PLAYER_COOLDOWN);
+    }
+
+    void StartPlayerCooldown(ProcEventInfo& eventInfo)
+    {
+        if (AgainstPlayer(eventInfo))
+            GetTarget()->CastSpell(GetTarget(), PLAYER_COOLDOWN, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_savage_defense_pvp::CheckProc);
+        AfterProc += AuraProcFn(spell_wcme_savage_defense_pvp::StartPlayerCooldown);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $classes.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_demonic_synergy_share);`n" +
+    "    RegisterSpellScript(spell_wcme_arcane_arrows_charge);`n    RegisterSpellScript(spell_wcme_savage_defense_pvp);`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/scripts/Spells/spell_druid.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$absorb = @'
+    void Absorb(AuraEffect* aurEff, DamageInfo& /*dmgInfo*/, uint32& absorbAmount)
+    {
+        absorbAmount = uint32(CalculatePct(GetTarget()->GetTotalAttackPowerValue(BASE_ATTACK), absorbPct));
+        aurEff->SetAmount(0);
+    }
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($absorb))).Count -ne 1) { throw "Core changed: spell_druid.cpp has no single Savage Defense Absorb" }
+$wildcard = @'
+    void Absorb(AuraEffect* aurEff, DamageInfo& dmgInfo, uint32& absorbAmount)
+    {
+        Unit* target = GetTarget();
+        // Wildcard (patch 55): 62606 has no value of its own. Per the talent: 3% of maximum health plus the talent's
+        // share of attack power from each of the shield's charges (file 328), one hit from a player or a player's pet.
+        if (GetId() == 62606)
+        {
+            int32 healthPct = 0;
+            int32 attackPowerPct = 0;
+            for (uint32 source : { 277402u, 277401u, 62600u })
+                if (Aura const* talent = target->GetAura(source))
+                {
+                    attackPowerPct = talent->GetSpellInfo()->Effects[EFFECT_0].CalcValue(target);
+                    healthPct = talent->GetSpellInfo()->Effects[EFFECT_1].CalcValue(target);
+                    break;
+                }
+            absorbAmount = uint32(CalculatePct(target->GetMaxHealth(), std::max(0, healthPct)) +
+                CalculatePct(target->GetTotalAttackPowerValue(BASE_ATTACK), std::max(0, attackPowerPct)));
+            if (dmgInfo.GetAttacker() && dmgInfo.GetAttacker()->GetCharmerOrOwnerPlayerOrPlayerItself())
+                aurEff->SetAmount(0);
+            return;
+        }
+        absorbAmount = uint32(CalculatePct(target->GetTotalAttackPowerValue(BASE_ATTACK), absorbPct));
+        aurEff->SetAmount(0);
+    }
+'@
+$text = $text.Replace($absorb, $wildcard.Replace("`r`n", "`n"))
+Set-Content $file $text -NoNewline
+}
