@@ -10,13 +10,14 @@
 --    24%) is a share of missing mana by the tooltip, not of maximum mana. Both are bound to spell_wcme_missing_mana_pct
 --    (patch 55, review batch 4; until a build carries it the binding is ignored and the old share of maximum mana stays).
 -- 3. Frost Pulse (271934): the pulse (271937) got its spell power and attack power shares in #410, but its spell level
---    (10, below its max level 18) made the core's low-level penalty cut both to about an eighth at level 60 and above.
+--    (10, below its max level 18) made the core's low-level penalty cut both to about a sixth at level 60 (an eighth at 80).
 --    Our copy has spell level 0; its base damage is unchanged.
 -- 4. Holy Shatter (276466): the shatter hit (276473) had no spell power or attack power share (tooltip: about 21% of
 --    each) and grew 1.8 a level from level 20 instead of the tooltip's 4 for every level; our copy grows 4 a level from
 --    level 0. Its mark (Ice Prism 276460) raised the damage of every Mage spell from the caster, as its effect had no
---    class mask; our copy limits it to the shatter's family flag (0x200, which Cone of Cold shares; the tooltip says the
---    shatter scales with Cone of Cold modifiers).
+--    class mask; our copy limits it to the shatter's family flag 0x200. Known gap: that flag is shared by Cone of Cold
+--    and about 150 other Mage-family spells (Glacial Spike, Winds of Winter, Winterfall Firebreath, Shard Spray, ...),
+--    which still gain the mark's bonus; every family flag bit is taken, so limiting it to the shatter needs code.
 -- Data only: no build (except item 2's script, see above). Safe to run again: 000-reset removes every owned spell_dbc and
 -- spell_bonus_data row and every spell_wcme_ script binding.
 -- Not tested in game: unverified until a player report or an automated test.
