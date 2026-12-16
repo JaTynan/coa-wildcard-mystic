@@ -8279,3 +8279,108 @@ $grove = @'
 $text = $text.Replace($limit, $grove.Replace("`r`n", "`n") + "`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 8 (16 Dec 2026; phase 1 re-read of the wave 2 batch 1 fixes, #407).
+# - Whispers of the Old Gods: the summon script (spell_wcme_old_gods_madness, file 020) is bound to 272951, which is
+#   the summon of the plain Whispers talent (272950) as well as of the Legendary (965445, linked to it as a twin). So
+#   every Whispers talent holder also got the Legendary's Madness (965471, +8% Magic damage). It is now cast only for a
+#   holder of the Legendary; the Void Herald summon (1571328) is unchanged. File 323 turns off the core rule that gave
+#   the talent's Madness (272952) without the Madness talent.
+# - Companions (Smoldering, Glacial, Voltaic, Adumbral and the rest: talents, CoA copies and enchants, all on
+#   spell_wcme_companion): with two held, each one set the pet's school on its own 1 sec tick, so hits flipped between
+#   schools, and dropping one reset the pet to physical while the other was still held. Now only the first held in the
+#   script's list sets the school and shows its visual; dropping it hands over to the next at once.
+Write-Host "Patch: ability review batch 8 (Legendary Madness only for the Legendary, one Companion school at a time)"
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+        if (Unit* caster = GetCaster())
+            caster->CastSpell(caster, GetSpellInfo()->Id == 1571328 ? 1571329 : 965471, true);
+'@, @'
+        Unit* caster = GetCaster();
+        uint32 const summon = GetSpellInfo()->Id;
+        // Wildcard (patch 55): 272951 is also the Whispers talent's summon; only the Legendary (965445) gives its Madness.
+        if (caster && (summon == 1571328 || caster->HasAura(965445)))
+            caster->CastSpell(caster, summon == 1571328 ? 1571329 : 965471, true);
+'@, 'the Legendary Madness cast in spell_wcme_old_gods_madness')
+$edits += ,@(@'
+        return GetSpellInfo()->Effects[EFFECT_0].TriggerSpell;
+    }
+'@, @'
+        return GetSpellInfo()->Effects[EFFECT_0].TriggerSpell;
+    }
+
+    // Wildcard (patch 55): with several Companions held, only the first of this list sets the school and shows.
+    static constexpr std::array<uint32, 15> COMPANIONS = { 81418, 81419, 81420, 81421, 81422, 281958, 281963, 281968,
+        281973, 281978, 1581425, 1581445, 1581465, 1581485, 1581505 };
+
+    AuraEffect const* FirstCompanion(bool otherThanThis) const
+    {
+        for (uint32 id : COMPANIONS)
+            if (AuraEffect const* companion = GetTarget()->GetAuraEffect(id, EFFECT_0))
+                if (!otherThanThis || companion->GetBase() != GetAura())
+                    return companion;
+        return nullptr;
+    }
+
+    static uint32 VisualOf(AuraEffect const* companion)
+    {
+        return companion->GetSpellInfo()->Effects[EFFECT_0].TriggerSpell;
+    }
+'@, 'the visual helper in spell_wcme_companion')
+$edits += ,@(@'
+    void Tick(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        if (Creature* pet = HunterPet())
+        {
+            pet->SetMeleeDamageSchool(SpellSchools(aurEff->GetMiscValue()));
+'@, @'
+    void Tick(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        AuraEffect const* first = FirstCompanion(false);
+        if (first && first->GetBase() != GetAura())
+            return;
+        if (Creature* pet = HunterPet())
+        {
+            for (uint32 id : COMPANIONS)
+                if (SpellInfo const* other = sSpellMgr->GetSpellInfo(id))
+                    if (other->Effects[EFFECT_0].TriggerSpell != Visual())
+                        pet->RemoveAurasDueToSpell(other->Effects[EFFECT_0].TriggerSpell);
+            pet->SetMeleeDamageSchool(SpellSchools(aurEff->GetMiscValue()));
+'@, 'the school tick in spell_wcme_companion')
+$edits += ,@(@'
+    void Remove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Creature* pet = HunterPet())
+        {
+            pet->SetMeleeDamageSchool(pet->ToPet()
+'@, @'
+    void Remove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (AuraEffect const* next = FirstCompanion(true))
+        {
+            if (Creature* pet = HunterPet())
+            {
+                pet->SetMeleeDamageSchool(SpellSchools(next->GetMiscValue()));
+                if (VisualOf(next) != Visual())
+                    pet->RemoveAurasDueToSpell(Visual());
+                if (!pet->HasAura(VisualOf(next)))
+                    pet->AddAura(VisualOf(next), pet);
+            }
+            return;
+        }
+        if (Creature* pet = HunterPet())
+        {
+            pet->SetMeleeDamageSchool(pet->ToPet()
+'@, 'the school reset in spell_wcme_companion::Remove')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
