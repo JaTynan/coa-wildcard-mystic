@@ -14,7 +14,9 @@
 #   the pet. A dead copy stays down until Revive Pet brings your pet back to life, or you dismiss and call your pet.
 #   Swapping the stabled pet replaces the copy. A copy more than 60 yards away is summoned again beside you.
 # - Pet bar commands and stances (attack, follow, stay, passive, defensive, aggressive) reach the copies too
-#   (WorldSession::HandlePetAction). Abandon does not.
+#   (WorldSession::HandlePetAction). Abandon does not, except for a copy of the same creature as your pet, which the
+#   stock same-entry branch already includes (it is sent away and called back a second later). Copies run pet AI
+#   whatever script or SmartAI the wild creature has (CreatureAISelector).
 # - While a copy is out you have Divided Focus (9990102 for slot 1, 9990103 for slot 2): 30% less damage and healing
 #   done each, multiplied (both: 49% less). The number is spell data in client-patch/custom_spells.py.
 # - Real players only: the check returns at once for bots (a bot that rolls a card gets nothing, and no penalty).
@@ -83,6 +85,19 @@ $replacement = @'
 
 '@
 Edit-Core 'core/src/server/game/Entities/Unit/Unit.cpp' $anchor $replacement 'the pet bar handover in Unit::SetMinion'
+
+$anchor = "        // scriptname in db`n        if (CreatureAI* scriptedAI = sScriptMgr->GetCreatureAI(creature))`n"
+$replacement = @'
+        // Wildcard (patch D3): a stable companion runs pet AI, not the wild creature's script or SmartAI.
+        if (creature->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 9990099 ||
+            creature->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 9990100)
+            return ASSERT_NOTNULL(sCreatureAIRegistry->GetRegistryItem("PetAI"))->Create(creature);
+
+        // scriptname in db
+        if (CreatureAI* scriptedAI = sScriptMgr->GetCreatureAI(creature))
+
+'@
+Edit-Core 'core/src/server/game/AI/CreatureAISelector.cpp' $anchor $replacement 'the scripted AI choice in FactorySelector::SelectAI'
 
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 
