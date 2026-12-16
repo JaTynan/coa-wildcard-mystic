@@ -16,7 +16,7 @@
 # a bot saved in the shadow copy logs back in at the same place. Moves happen out of combat, out of duels, off
 # flights and boats; moves into the real map go nearest-first (SwapsInPerCheck a check), moves out SwapsPerCheck a
 # check. Grouped bots, and bots CoA World borrows for an event, stay in the real map (a grouped bot found in the copy
-# moves back at once, even dead or in combat, so a group never spans two map threads). Crow's Cache
+# moves back at the next check, even dead or in combat, unless it is on a flight or boat). Crow's Cache
 # spawns in the real map only. Once a minute Timing.log (logger time.update) gets one "Shadow layer:" line per map.
 #
 # Off by default: Wildcard.ShadowLayer.Enable = 0 (read once at start). Needs C1-map-timing-log.ps1 first (its
@@ -391,7 +391,10 @@ public:
             if (!session || !player->IsInWorld() || !player->FindMap() || !config.Covers(player->GetMapId()))
                 continue;
             if (session->IsBot())
-                bots.push_back(player);
+            {
+                if (sMapMgr->FindWcmeShadowMap(player->GetMapId()))
+                    bots.push_back(player);
+            }
             else
                 humans[player->GetMapId()].push_back(player->GetPosition());
         }
