@@ -48,6 +48,8 @@ CARDS = [
     (1725440, 9990079, 9990011, EPIC, WILDCARD, 'Arcane Reactor', 'patches/D0-arcane-shield-enchants.ps1, sql/enchants/316-arcane-shield-enchants.sql'),
     (1725441, 9990084, 9990012, EPIC, WILDCARD, 'Twilight Maelstrom', 'sql/enchants/324-twilight-maelstrom.sql'),
     (1725442, 9990086, 9990013, LEGENDARY, WILDCARD, 'Phaseblade Vanguard', 'patches/D2-phaseblade-vanguard.ps1, sql/enchants/327-phaseblade-vanguard.sql'),
+    (1725443, 9990099, 9990014, EPIC, WILDCARD, 'Second Companion', 'patches/D3-stable-companions.ps1'),
+    (1725444, 9990100, 9990015, EPIC, WILDCARD, 'Third Companion', 'patches/D3-stable-companions.ps1'),
 ]
 WEIGHT = 100.0
 EXISTING_ITEMS = {403833}  # scrolls the client and the server already have; no copy is made
