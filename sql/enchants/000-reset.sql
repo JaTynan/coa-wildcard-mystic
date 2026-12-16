@@ -21,6 +21,12 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 (284374, 0, 0, 0, 0, 0, 0x11110, 0x7, 0x2, 0x1, 0x2, 6, 0, 100, 0, 0);
 -- Core proc rows that file 314 replaces (Killing Machine: buff 51124 and talent ranks), from the one-off backup.
 INSERT IGNORE INTO `spell_proc` SELECT * FROM `wcme_backup_spell_proc` WHERE `SpellId` IN (51123, 51124, 51127, 51128, 51129, 51130);
+-- Core proc rows that file 328 replaces (Demonic Synergy 283397, Savage Defense's shield 62606), with the core's values.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(283397, 0, 0, 0, 0, 0, 0x55550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0),
+(62606, 0, 0, 0, 0, 0, 0x0, 0x0, 0x0, 0x403, 0x0, 0, 0, 0, 0, 0);
 -- Core binding that file 314 removes (Vendetta rank 2, also covered by the core's all-ranks row).
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (50154, 'spell_dk_vendetta');
 -- Tables read by the patched world server (from the build with the teach/override change); this repo owns
