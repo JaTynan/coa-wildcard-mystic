@@ -8690,7 +8690,8 @@ Set-Content $file $text -NoNewline
 #   entry-spell table, which had no rows for them, so they were never taught. Rows added (patch 43's copy in step).
 # - Flare, Storm, Void, Dawn and Aether Spree (913450/913456/913459/913462/913465): copies of Frost Spree with no script,
 #   so they did nothing. The Frost Spree script now strikes with the spell after the one it runs for (each Spree's
-#   Blitz, the next id), and file 330 binds it to the five copies.
+#   Blitz, the next id), and file 330 binds it to the five copies. The cast's first strike now lands once, not once
+#   per enemy in range (Frost Spree too), so a cast is 1 + 4 strikes as the tooltips say.
 Write-Host "Patch: ability review batch 13 (Mangle copies teaching, Spree copies)"
 & {
 $file = 'core/src/server/coa/AscensionWildcard.cpp'
@@ -8741,9 +8742,22 @@ $edits += ,@(@'
             FrostSpreeAssault(GetTarget(), target, GetId() + 1);
 '@, 'periodic assault')
 $edits += ,@(@'
+    void HandleDummy(SpellEffIndex)
+    {
+        if (Unit* target = GetHitUnit())
             FrostSpreeAssault(GetCaster(), target);
+    }
 '@, @'
-            FrostSpreeAssault(GetCaster(), target, GetSpellInfo()->Id + 1);
+    void HandleDummy(SpellEffIndex)
+    {
+        Unit* target = GetHitUnit();
+        if (!target || _assaulted)
+            return;
+        _assaulted = true;
+        FrostSpreeAssault(GetCaster(), target, GetSpellInfo()->Id + 1);
+    }
+
+    bool _assaulted = false;
 '@, 'first assault')
 foreach ($edit in $edits) {
     $anchor = $edit[0].Replace("`r`n", "`n")
