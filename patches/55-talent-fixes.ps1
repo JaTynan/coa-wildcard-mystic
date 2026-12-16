@@ -8752,3 +8752,76 @@ foreach ($edit in $edits) {
 }
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 14 (17 Dec 2026; priority-1 code rows: the Execution and thirst copies). Bound in sql/enchants/331.
+# - Burning, Frozen, Storming, Shadowy, Righteous and Arcane Execution (913060-913119, six chains of ten): copies of
+#   Execute with no script, and their damage spells (913474-913479) were never cast. spell_warr_execute now casts each
+#   chain's own damage spell at 65% of Execute's amount (the copies' tooltips), and file 331 binds the six chains.
+# - Bloodthirst and its copies Flamethirst, Hailthirst, Stormthirst, Duskthirst, Dawnthirst, Manathirst (910300-910400):
+#   each bleed of yours on the target adds 8% damage, up to 40% (the tooltips; read by nothing before). File 331 binds
+#   the six copies, which had no script, so they hit for their raw percent as flat damage and never healed.
+Write-Host "Patch: ability review batch 14 (Execution copies, thirst copies and Bloodthirst's bleed bonus)"
+& {
+$file = 'core/src/server/scripts/Spells/spell_warrior.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+    return float(best);
+}
+// -5308 - Execute
+'@, @'
+    return float(best);
+}
+
+// Wildcard (patch 55): the Execution copies cast their own damage spell, one per chain.
+static uint32 WcmeExecuteDamageSpell(SpellInfo const* spellInfo)
+{
+    uint32 const first = spellInfo->GetFirstRankSpell()->Id;
+    if (first >= 913060 && first <= 913110 && (first - 913060) % 10 == 0)
+        return 913474 + (first - 913060) / 10;
+    return SPELL_WARRIOR_EXECUTE;
+}
+
+static int32 WcmeBloodthirstBleedPct(Unit* caster, Unit* target)
+{
+    int32 bleeds = 0;
+    for (auto const& [id, app] : target->GetAppliedAuras())
+        if (app->GetBase()->GetCasterGUID() == caster->GetGUID() &&
+            (app->GetBase()->GetSpellInfo()->GetAllEffectsMechanicMask() & (1ULL << MECHANIC_BLEED)))
+            ++bleeds;
+    return std::min(bleeds, 5) * 8;
+}
+// -5308 - Execute
+'@, 'the Execute spell power helper')
+$edits += ,@(@'
+                    caster->SendSpellMiss(target, SPELL_WARRIOR_EXECUTE, missInfo);
+'@, @'
+                    caster->SendSpellMiss(target, WcmeExecuteDamageSpell(GetSpellInfo()), missInfo);
+'@, 'the Execute miss message')
+$edits += ,@(@'
+            caster->CastCustomSpell(target, SPELL_WARRIOR_EXECUTE, &bp, nullptr, nullptr, true, nullptr, nullptr, GetOriginalCaster()->GetGUID());
+'@, @'
+            uint32 const damageSpell = WcmeExecuteDamageSpell(spellInfo);
+            if (damageSpell != SPELL_WARRIOR_EXECUTE)
+                bp = CalculatePct(bp, 65);
+            caster->CastCustomSpell(target, damageSpell, &bp, nullptr, nullptr, true, nullptr, nullptr, GetOriginalCaster()->GetGUID());
+'@, 'the Execute damage cast')
+$edits += ,@(@'
+        ApplyPct(damage, GetCaster()->GetTotalAttackPowerValue(BASE_ATTACK));
+
+        if (Unit* target = GetHitUnit())
+        {
+'@, @'
+        ApplyPct(damage, GetCaster()->GetTotalAttackPowerValue(BASE_ATTACK));
+
+        if (Unit* target = GetHitUnit())
+        {
+            AddPct(damage, WcmeBloodthirstBleedPct(GetCaster(), target));
+'@, 'the Bloodthirst damage step')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: spell_warrior.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
