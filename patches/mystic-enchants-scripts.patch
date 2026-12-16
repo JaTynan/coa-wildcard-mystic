@@ -1,9 +1,9 @@
 diff --git a/src/server/coa/WcmeEnchantScripts.cpp b/src/server/coa/WcmeEnchantScripts.cpp
 new file mode 100644
-index 0000000..46972ae
+index 0000000..1f1ffc7
 --- /dev/null
 +++ b/src/server/coa/WcmeEnchantScripts.cpp
-@@ -0,0 +1,14820 @@
+@@ -0,0 +1,14823 @@
 +/*
 + * Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license: https://github.com/azerothcore/azerothcore-wotlk/blob/master/LICENSE-AGPL3
 + */
@@ -9157,11 +9157,13 @@ index 0000000..46972ae
 +// Serpent Form (982400): Cat Form shows as Serpent Form (982401), Claw as Serpent Strike (92366-92373), Rake as Puncture
 +// (997765-997771), Rip as Serpent Venom (997746-997754) and Ferocious Bite as Venomous Fury, each at your level's rank.
 +// In Serpent Form your auto attacks also deal Poisonous Strikes (92374, Instant Poison's modifiers apply), and Serpent
-+// Strike hits add its poison buff (92375).
++// Strike hits add its poison buff (92375). The Wildcard Serpent Strike (275655 and its ranks) brings its own copy of
++// that buff (275670), so it does not add this one as well.
 +class spell_wcme_serpent_form : public AuraScript
 +{
 +    PrepareAuraScript(spell_wcme_serpent_form);
 +
++    static constexpr uint32 WILDCARD_SERPENT_STRIKE = 275655;
 +    static constexpr std::array<uint32, 1> FORM = { 982401 };
 +    static constexpr std::array<uint32, 8> STRIKE = { 92366, 92367, 92368, 92369, 92370, 92371, 92372, 92373 };
 +    static constexpr std::array<uint32, 7> PUNCTURE = { 997765, 997766, 997767, 997768, 997769, 997770, 997771 };
@@ -9190,7 +9192,8 @@ index 0000000..46972ae
 +            return false;
 +        if (eventInfo.GetTypeMask() & PROC_FLAG_DONE_MELEE_AUTO_ATTACK)
 +            return GetTarget()->HasAura(982401);
-+        return WcmeNamed(eventInfo.GetSpellInfo(), "Serpent Strike");
++        SpellInfo const* spell = eventInfo.GetSpellInfo();
++        return WcmeNamed(spell, "Serpent Strike") && spell->GetFirstRankSpell()->Id != WILDCARD_SERPENT_STRIKE;
 +    }
 +
 +    void HandleProc(ProcEventInfo& eventInfo)
