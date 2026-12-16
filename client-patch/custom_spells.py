@@ -135,9 +135,9 @@ COLLAPSE = 9990083                 # Polarity Shift ending: pulls enemies within
 TWILIGHT_MAELSTROM_CARD = 9990084  # the card: weapon hits give Twilight Maelstrom (sql/enchants/324)
 TWILIGHT_MAELSTROM = 9990085       # stacks: 20% faster next Shadow or Holy damage spell each, up to 5 (instant)
 # Phaseblade Vanguard (Legendary card, client-patch/custom_cards.py; patches/D2-phaseblade-vanguard.ps1 and
-# sql/enchants/325-phaseblade-vanguard.sql): Mana-forged Barrier becomes a dual wield tank stance with a pre-paid ward
+# sql/enchants/327-phaseblade-vanguard.sql): Mana-forged Barrier becomes a dual wield tank stance with a pre-paid ward
 VANGUARD_CARD = 9990086            # the card: auto attacks shorten Ward Drained; the hidden absorb the ward works through
-VANGUARD_ARMED = 9990087           # shown: the ward is armed; its amount is the mana paid up front
+VANGUARD_ARMED = 9990087           # shown: the ward is ready to fire
 VANGUARD_WARD = 9990088            # shown, 4 sec: stops all damage at 1 mana a point from what was paid
 VANGUARD_DRAINED = 9990089         # debuff, 20 sec: the ward's cooldown, shortened by your hits
 PHASE_LUNGE = 9990090              # dash out, strike, dash back (the server moves you)
@@ -149,7 +149,7 @@ TWIN_STRIKES = 9990095             # both weapons swing at once
 PHASE_SWAP = 9990096               # swap places with an enemy, interrupting it
 DISRUPTING_PULSE = 9990097         # enemies near your target can't melee for 4 sec (bosses: 30% less melee damage)
 DISRUPTED = 9990098                # Disrupting Pulse on a normal enemy
-DISRUPTED_BOSS = 9990099           # Disrupting Pulse on a boss
+DISRUPTED_BOSS = 9990099           # Disrupting Pulse on a boss or a player
 PURGING_BEAM = 9990100             # Arcane damage every second for 8 sec (attack power: sql/enchants/325)
 VANGUARD_BIG_COOLDOWNS = 9990      # spell category: Disrupting Pulse and Purging Beam share a 90 sec cooldown
 WEAPON_PERCENT_DAMAGE, EFFECT_DUMMY, PERIODIC_DAMAGE, MOD_PACIFY = 31, 3, 3, 25
@@ -687,16 +687,17 @@ SPELLS[TWILIGHT_MAELSTROM] = ('Twilight Maelstrom',
                               {4: 0, 36: 1, 40: LASTS_30_SEC})
 SPELLS[VANGUARD_CARD] = ('Phaseblade Vanguard',
                           'Requires Mana-forged Barrier and a one-handed weapon in each hand. The Barrier no longer '
-                          'drains mana as you are hit. Instead Overcharged Ward takes 25% of your maximum mana up front '
-                          'to arm. When damage leaves you below 75% health, the armed ward stops all damage for 4 sec, '
-                          'spending 1 of that mana per point, and gives back what it did not spend. It then needs 20 '
-                          'sec to recharge, and each auto attack you land takes 2 sec off. If damage breaks the ward, '
-                          'Phase Lunge is ready again. Your landed auto attacks can trigger Power Surge. Teaches Phase '
-                          'Lunge, Twin Strikes, Phase Swap, Disrupting Pulse and Purging Beam.',
+                          'drains mana as you are hit. Instead, when damage would leave you below 75% health, '
+                          'Overcharged Ward eats your mana, up to 25% of your maximum, and stops all damage for 4 sec, '
+                          'spending 1 of that mana per point. It gives back what it did not spend. With little mana '
+                          'left you get a small ward. It then needs 20 sec to recharge, and each auto attack you land '
+                          'takes 2 sec off. If damage breaks the ward, Phase Lunge is ready again. Your landed auto '
+                          'attacks can trigger Power Surge, once every 6 sec. Teaches Phase Lunge, Twin Strikes, Phase '
+                          'Swap, Disrupting Pulse and Purging Beam.',
                           '', ICON_BLINK, 0, [(DUMMY, 0, 0), (SCHOOL_ABSORB, -1, ALL_SCHOOLS)], {4: PASSIVE})
 SPELLS[VANGUARD_ARMED] = ('Overcharged Ward',
-                          'The ward is armed with mana paid up front.',
-                          'Armed with $s1 mana. Below 75% health it stops all damage for 4 sec.',
+                          'The ward is ready.',
+                          'Ready. Below 75% health it eats up to 25% of your maximum mana and stops all damage for 4 sec.',
                           ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)])
 SPELLS[VANGUARD_WARD] = ('Overcharged Ward',
                          'Stops all damage, spending 1 mana per point from what was paid.',
@@ -708,7 +709,7 @@ SPELLS[VANGUARD_DRAINED] = ('Ward Drained',
                             'Overcharged Ward is recharging. Land hits to recharge it faster.',
                             ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {4: 0x80000000 | DEBUFF, 40: LASTS_20_SEC})
 SPELLS[PHASE_LUNGE] = ('Phase Lunge',
-                       'Dash up to 15 yards forward, striking every enemy in your path with both weapons. At the end '
+                       'Dash up to 15 yards forward, striking up to 5 enemies in your path with both weapons. At the end '
                        'both weapons swing at once, then after a moment you dash back to where you started, striking '
                        'again for half damage. Attacks against you miss while you dash. Each enemy struck takes 2 sec '
                        'off Ward Drained. Below 50% health the cooldown is 6 sec. Not while rooted.',
@@ -732,15 +733,15 @@ SPELLS[TWIN_STRIKES] = ('Twin Strikes',
                         {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 6000, 40: 0, 46: RANGE_MELEE, 71: EFFECT_DUMMY,
                          74: 1, 86: TARGET_ENEMY, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MELEE})
 SPELLS[PHASE_SWAP] = ('Phase Swap',
-                      'Swap places with an enemy, interrupting any spell it is casting. Bosses are interrupted but '
-                      'not moved.',
+                      'Swap places with an enemy, interrupting any spell it is casting. Players and bosses are '
+                      'interrupted but not moved.',
                       '', ICON_SHADOWSTEP, 0, [],
                       {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 20000, 40: 0, 46: RANGE_20_YARDS, 71: EFFECT_DUMMY,
                        74: 1, 86: TARGET_ENEMY, 131: VISUAL_BLINK, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
                        225: ARCANE})
 SPELLS[DISRUPTING_PULSE] = ('Disrupting Pulse',
-                            'Enemies within 10 yards of your target can\'t melee attack for 4 sec. Bosses deal 30% '
-                            'less melee damage for 4 sec instead. Shares a cooldown with Purging Beam.',
+                            'Enemies within 10 yards of your target can\'t melee attack for 4 sec. Players and bosses '
+                            'deal 30% less melee damage for 4 sec instead. Shares a cooldown with Purging Beam.',
                             '', ICON_PSYCHIC_SCREAM, 0, [],
                             {1: VANGUARD_BIG_COOLDOWNS, 4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 90000, 30: 90000,
                              40: 0, 46: RANGE_30_YARDS, 71: EFFECT_DUMMY, 74: 1, 86: TARGET_ENEMY,
