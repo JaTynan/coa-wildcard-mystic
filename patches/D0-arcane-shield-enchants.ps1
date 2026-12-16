@@ -5,8 +5,8 @@
 # - Polarity Shift (Epic, 9990076; James's merged design): teaches Polarity Shift (9990077, Mana-forged Barrier only,
 #   2 min cooldown, 15 sec). Ranged attacks and spells that hit you get an Arcane Missile (9990078) back at any
 #   distance, melee hits get Polarity Strike (9990082), once a second per attacker; each also charges Arcane Reactor.
-#   When it ends, Collapse (9990083) pulls enemies within 30 yards in (not bosses) and the Reactor vents once, plus
-#   once per 3 enemies pulled (up to 3 more). Trim the extra vents first if it plays too strong.
+#   When it ends, Collapse (9990083) pulls enemies within 30 yards in (not bosses) and the Reactor vents once, however
+#   many were pulled (James, 16 Dec 2026, after testing: the extra vents per 3 pulled were too strong).
 # - Arcane Reactor (Epic, 9990079; James's pick of three designs): in Mana-forged Barrier, damage your shields soak
 #   fills Containment (9990081), one stack per 5% of maximum health absorbed; at 10 stacks Reactor Vent (9990080)
 #   hits enemies within 10 yards and gives back 2% of your maximum mana per enemy hit (up to 10).
@@ -68,8 +68,8 @@ static void WcmeChargeReactor(Unit* owner, uint64 amount)
 // 15 sec). Each enemy hit on you is answered, at most once a second per attacker: ranged attacks and spells with an
 // Arcane Missile (9990078) at any distance, melee with Polarity Strike (9990082). With Arcane Reactor, each answered
 // hit also charges the reactor by 1% of your maximum health. When it ends the field collapses: Collapse (9990083)
-// pulls enemies within 30 yards to you (not bosses), then Reactor Vent goes off once, plus once more for each 3
-// enemies pulled, up to 3 more (spell_wcme_polarity_collapse). If it plays too strong, trim the extra vents first.
+// pulls enemies within 30 yards to you (not bosses), then Reactor Vent goes off once, however many were pulled
+// (spell_wcme_polarity_collapse).
 class spell_wcme_polarity_shift : public AuraScript
 {
     PrepareAuraScript(spell_wcme_polarity_shift);
@@ -114,38 +114,28 @@ class spell_wcme_polarity_shift : public AuraScript
     std::unordered_map<ObjectGuid, TimePoint> _nextAnswer;
 };
 
-// Wildcard (patch D0): 9990083 - Collapse: after the pull, one Reactor Vent plus one for each 3 enemies pulled (up to
-// 3 more), 0.5 sec apart so the enemies have landed.
+// Wildcard (patch D0): 9990083 - Collapse: after the pull, one Reactor Vent, 0.5 sec later so the enemies have landed.
+// One vent however many enemies were pulled (James, 16 Dec 2026).
 class spell_wcme_polarity_collapse : public SpellScript
 {
     PrepareSpellScript(spell_wcme_polarity_collapse);
-
-    void CountTargets(std::list<WorldObject*>& targets)
-    {
-        _pulled = uint32(targets.size());
-    }
 
     void HandleAfterCast()
     {
         Unit* caster = GetCaster();
         if (!caster)
             return;
-        uint32 const vents = 1 + std::min<uint32>(3, _pulled / 3);
-        for (uint32 i = 0; i < vents; ++i)
-            caster->m_Events.AddEventAtOffset([caster]()
-            {
-                if (caster->IsAlive())
-                    caster->CastSpell(caster, 9990080, true);
-            }, Milliseconds(500 * (i + 1)));
+        caster->m_Events.AddEventAtOffset([caster]()
+        {
+            if (caster->IsAlive())
+                caster->CastSpell(caster, 9990080, true);
+        }, 500ms);
     }
 
     void Register() override
     {
-        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_polarity_collapse::CountTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
         AfterCast += SpellCastFn(spell_wcme_polarity_collapse::HandleAfterCast);
     }
-
-    uint32 _pulled = 0;
 };
 
 // Wildcard (patch D0): Arcane Reactor (custom card, spell 9990079): while you are in Mana-forged Barrier (701463),
