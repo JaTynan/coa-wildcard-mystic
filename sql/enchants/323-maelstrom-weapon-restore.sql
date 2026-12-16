@@ -4,8 +4,9 @@
 -- Sweep 271589, Mechanical Arm 997081) also give the mage buff 853817 (Fireball, Frostbolt, Frostfire Bolt, Scorch,
 -- Flamestrike, Meteor) and the Pyroblast buff 853818 (-0.5 sec per stack). Each rank now gives all three on every
 -- proc, at the same procs per minute: a stack of each, each spent by its own spells.
--- 853818's first modifier (zero threat) named no spell, so with an empty class mask it matched every mage spell and an
--- instant mage hit (Fire Blast) used up the Pyroblast stacks. It now names Pyroblast's class flag only.
+-- 853818's first modifier (zero threat) named no spell. An empty class mask matches every mage spell, so a Fireball
+-- (the instant one from 853817 too) applied it and spent the Pyroblast stacks. It now names Pyroblast's class flag only.
+-- Procs per minute stay 2/4/6 (2026_02_24_06).
 -- Full copies of our client spell data with those changes (names only, no description text). The client keeps its
 -- own copy (tooltips unchanged). Data only: no build. Safe to run again: 000-reset removes the rows listed in
 -- wcme_owned first. Not tested in game: unverified.
