@@ -11,11 +11,12 @@
 #
 # The shadow copy: loads database spawns around its bots only (its grids load lazily; the real map's terrain, vmap and
 # mmap tiles are all loaded once at start, on the world thread, because they are shared and load without a lock),
-# never saves respawn times or an instance id to the database, has no boats or zeppelins, gets game event spawns like
-# the real map, and stays loaded until shutdown. Bots log in to the real map and the check moves the far ones out;
+# never saves respawn times or an instance id to the database, has no boats or zeppelins, gets a game event's spawns only
+# where its grids load after the event starts, and stays loaded until shutdown. Bots log in to the real map and the check moves the far ones out;
 # a bot saved in the shadow copy logs back in at the same place. Moves happen out of combat, out of duels, off
 # flights and boats; moves into the real map go nearest-first (SwapsInPerCheck a check), moves out SwapsPerCheck a
-# check. Bots grouped with a real player, and bots CoA World borrows for an event, stay in the real map. Crow's Cache
+# check. Grouped bots, and bots CoA World borrows for an event, stay in the real map (a grouped bot found in the copy
+# moves back at once, even dead or in combat, so a group never spans two map threads). Crow's Cache
 # spawns in the real map only. Once a minute Timing.log (logger time.update) gets one "Shadow layer:" line per map.
 #
 # Off by default: Wildcard.ShadowLayer.Enable = 0 (read once at start). Needs C1-map-timing-log.ps1 first (its
@@ -152,23 +153,11 @@ Edit-Core $mgrH @'
 '@ 'the scripted-private map store in MapMgr'
 
 $mgr = 'core/src/server/game/Maps/MapMgr.cpp'
-Edit-Core $mgr "#include `"MapMgr.h`"`n" "#include `"MapMgr.h`"`n#include `"Group.h`"`n#include `"WcmeShadowLayer.h`"`n" 'the MapMgr.h include'
+Edit-Core $mgr "#include `"MapMgr.h`"`n" "#include `"MapMgr.h`"`n#include `"WcmeShadowLayer.h`"`n" 'the MapMgr.h include'
 Edit-Core $mgr @'
 Map* MapMgr::CreateMap(uint32 id, Player* player)
 {
 '@ @'
-static bool WcmeGroupHasRealPlayer(Player* player)
-{
-    Group* group = player->GetGroup();
-    if (!group)
-        return false;
-    for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
-        if (Player* member = ref->GetSource())
-            if (!member->GetSession() || !member->GetSession()->IsBot())
-                return true;
-    return false;
-}
-
 Map* MapMgr::CreateMap(uint32 id, Player* player)
 {
 '@ 'the start of MapMgr::CreateMap'
@@ -180,7 +169,7 @@ Edit-Core $mgr @'
     // Wildcard (patch D4): a bot the swap check placed in the shadow layer enters the continent's shadow copy.
     if (entry && player && !entry->Instanceable() && player->WcmeInShadowLayer && !player->WcmeKeepInRealMap &&
         player->GetScriptedPrivateMapId() != id && player->GetSession() && player->GetSession()->IsBot() &&
-        !WcmeGroupHasRealPlayer(player))
+        !player->GetGroup())
     {
         if (Map* shadow = FindWcmeShadowMap(id))
             return shadow;
@@ -367,7 +356,8 @@ void AddSC_AscensionAdventurerCache()
 #include "Group.h"
 #include "MapMgr.h"
 #include "WcmeShadowLayer.h"
-#include "WorldSessionMgr.h"
+#include "ObjectAccessor.h"
+#include "WorldSession.h"
 #include <algorithm>
 #include <limits>
 #include <unordered_map>
@@ -395,10 +385,10 @@ public:
 
         std::unordered_map<uint32, std::vector<Position>> humans;
         std::vector<Player*> bots;
-        for (auto const& [accountId, session] : sWorldSessionMgr->GetAllSessions())
+        for (auto const& [guid, player] : ObjectAccessor::GetPlayers())
         {
-            Player* player = session ? session->GetPlayer() : nullptr;
-            if (!player || !player->IsInWorld() || !player->FindMap() || !config.Covers(player->GetMapId()))
+            WorldSession* session = player ? player->GetSession() : nullptr;
+            if (!session || !player->IsInWorld() || !player->FindMap() || !config.Covers(player->GetMapId()))
                 continue;
             if (session->IsBot())
                 bots.push_back(player);
@@ -413,6 +403,14 @@ public:
             bool const inShadow = bot->GetMap()->IsWcmeShadowLayer();
             Counts& counts = _counts[bot->GetMapId()];
             ++(inShadow ? counts.shadowSeen : counts.realSeen);
+            if (inShadow && !bot->IsAlive())
+                ++counts.ghostsSeen;
+            if (inShadow && (bot->GetGroup() || bot->WcmeKeepInRealMap))
+            {
+                if (CanMove(bot) && Swap(bot, false))
+                    ++counts.toReal;
+                continue;
+            }
             if (!CanSwap(bot))
                 continue;
 
@@ -420,7 +418,7 @@ public:
             bool const wantReal = distance < (inShadow ? config.swapInRange : config.swapOutRange);
             if (inShadow && wantReal)
                 toReal.emplace_back(distance, bot);
-            else if (!inShadow && !wantReal && toShadowMoves < config.swapsPerCheck && Swap(bot, true))
+            else if (!inShadow && !wantReal && !bot->GetGroup() && toShadowMoves < config.swapsPerCheck && Swap(bot, true))
             {
                 ++toShadowMoves;
                 ++counts.toShadow;
@@ -437,11 +435,14 @@ public:
         ++_checks;
         if (_logTimer >= 60000)
         {
-            for (auto const& [mapId, counts] : _counts)
-                LOG_INFO("time.update", "Shadow layer: map {}: about {} bots in the shadow copy and {} in the real map; "
-                         "{} moved to the real map and {} to the shadow copy in {} checks; {} real players",
-                         mapId, counts.shadowSeen / _checks, counts.realSeen / _checks, counts.toReal,
-                         counts.toShadow, _checks, humans[mapId].size());
+            for (uint32 mapId : config.maps)
+            {
+                Counts const& counts = _counts[mapId];
+                LOG_INFO("time.update", "Shadow layer: map {}: about {} bots in the shadow copy ({} dead) and {} in the "
+                         "real map; {} moved to the real map and {} to the shadow copy in {} checks; {} real players",
+                         mapId, counts.shadowSeen / _checks, counts.ghostsSeen / _checks, counts.realSeen / _checks,
+                         counts.toReal, counts.toShadow, _checks, humans[mapId].size());
+            }
             _counts.clear();
             _checks = 0;
             _logTimer = 0;
@@ -453,15 +454,20 @@ private:
     {
         uint64 shadowSeen = 0;
         uint64 realSeen = 0;
+        uint64 ghostsSeen = 0;
         uint32 toReal = 0;
         uint32 toShadow = 0;
     };
 
+    static bool CanMove(Player* bot)
+    {
+        return !bot->IsBeingTeleported() && !bot->IsInFlight() && !bot->GetTransport() &&
+               !bot->GetMap()->IsScriptedPrivateInstance() && bot->GetSession() && !bot->GetSession()->PlayerLogout();
+    }
+
     static bool CanSwap(Player* bot)
     {
-        return bot->IsAlive() && !bot->IsInCombat() && !bot->duel && !bot->IsBeingTeleported() &&
-               !bot->IsInFlight() && !bot->GetTransport() && !bot->GetMap()->IsScriptedPrivateInstance() &&
-               bot->GetSession() && !bot->GetSession()->PlayerLogout();
+        return CanMove(bot) && bot->IsAlive() && !bot->IsInCombat() && !bot->duel;
     }
 
     static bool Swap(Player* bot, bool toShadow)
@@ -534,6 +540,19 @@ Edit-Core 'core/src/server/coa/AscensionCrowsCache.cpp' @'
             return;
         std::lock_guard lock(mutex);
 '@ "the map check in Crow's Cache OnMapUpdate"
+
+# 5b. High Risk chests refresh on the real map's timer only (the shadow copy shares the map id key).
+Edit-Core 'core/src/server/coa/AscensionHighRisk.cpp' @'
+        if (!loaded || map->Instanceable())
+            return;
+        std::lock_guard<std::mutex> lock(mutex);
+        uint32& elapsed = refresh[map->GetId()];
+'@ @'
+        if (!loaded || map->Instanceable() || map->IsWcmeShadowLayer())
+            return;
+        std::lock_guard<std::mutex> lock(mutex);
+        uint32& elapsed = refresh[map->GetId()];
+'@ 'the map check in High Risk OnMapUpdate'
 
 # 6. A bot CoA World borrows for an event (gold rush, invasion, capital raid) stays in the real map, where the
 #    event spawns.
