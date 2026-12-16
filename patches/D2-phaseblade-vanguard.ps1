@@ -220,8 +220,10 @@ class spell_wcme_phaseblade_vanguard : public AuraScript
     {
         PreventDefaultAction();
         Player* player = GetTarget()->ToPlayer();
+        if (!WcmeVanguard::Ready(player))
+            return;
         WcmeVanguard::Recharge(player, WcmeVanguard::SwingRechargeMs(player, eventInfo.GetDamageInfo()->GetAttackType()));
-        if (!WcmeVanguard::Ready(player) || uint64(GameTime::GetGameTimeMS().count()) < _swingSurgeReady || !roll_chance_i(50))
+        if (uint64(GameTime::GetGameTimeMS().count()) < _swingSurgeReady || !roll_chance_i(50))
             return;
         _swingSurgeReady = GameTime::GetGameTimeMS().count() + WcmeVanguard::SurgeFromSwingsMs;
         uint32 const missing = player->GetMaxPower(POWER_MANA) - player->GetPower(POWER_MANA);

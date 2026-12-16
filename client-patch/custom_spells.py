@@ -135,7 +135,7 @@ COLLAPSE = 9990083                 # Polarity Shift ending: pulls enemies within
 TWILIGHT_MAELSTROM_CARD = 9990084  # the card: weapon hits give Twilight Maelstrom (sql/enchants/324)
 TWILIGHT_MAELSTROM = 9990085       # stacks: 20% faster next Shadow or Holy damage spell each, up to 5 (instant)
 # Phaseblade Vanguard (Legendary card, client-patch/custom_cards.py; patches/D2-phaseblade-vanguard.ps1 and
-# sql/enchants/327-phaseblade-vanguard.sql): Mana-forged Barrier becomes a dual wield tank stance with a pre-paid ward
+# sql/enchants/327-phaseblade-vanguard.sql): Mana-forged Barrier becomes a melee tank stance (any weapons) with a pre-paid ward
 VANGUARD_CARD = 9990086            # the card: auto attacks shorten Ward Drained; the hidden absorb the ward works through
 VANGUARD_ARMED = 9990087           # shown: the ward is ready to fire
 VANGUARD_WARD = 9990088            # shown, 4 sec: stops all damage at 1 mana a point from what was paid
@@ -145,7 +145,7 @@ LUNGE_STRIKE = 9990091             # main hand strike on each enemy in the lunge
 LUNGE_STRIKE_OFF_HAND = 9990092    # off hand strike on each enemy in the lunge's path
 PHASING = 9990093                  # shown while dashing: attacks against you miss
 LUNGING = 9990094                  # hidden: the whole lunge (Twin Strikes waits for it)
-TWIN_STRIKES = 9990095             # both weapons swing at once
+TWIN_STRIKES = 9990095             # your weapons swing at once
 PHASE_SWAP = 9990096               # swap places with an enemy, interrupting it
 DISRUPTING_PULSE = 9990097         # 2 charges, 90 sec each: enemies near your target lose 30% hit chance for 3 sec
 DISRUPTED = 9990098                # Disrupting Pulse's debuff
