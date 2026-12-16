@@ -19,7 +19,9 @@
 --     through the rule engine's amount_pct), so the next spell does not use it up.
 --  6. Natural Destruction (283031, and copy 410400): the always-on Nature's Grace talents are out of both watch lists in
 --     file 007; the granted buffs fire only on the critical strikes their text names, using a stack (283033: Fire
---     spells; 410401: Fireball or Pyroblast). The buff is held by Nature's Grace, so it ends when Nature's Grace ends (4 sec),
+--     spells; 410401: Fireball or Pyroblast; AttributesMask 0x10 since review batch 10, as 0x4 only asked for a mana cost
+--     and never used the buff up), so one Nature's Grace gives one haste burst. The buff is held by Nature's Grace, so it
+--     ends when Nature's Grace ends (4 sec),
 --     not after the 30 sec its tooltip gives.
 --  7. Mind Core's buff (283040): used by the next Mind Blast, which also takes 6 sec off Void Eruption (283049).
 --  8. Demonic Synergy's pet buff (283399): used up by the pet's next critical spell or ability.
@@ -73,8 +75,8 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (278099, 0, 3, 0x800000, 0x0, 0x0, 0x15400, 0x7, 0x1, 0x0, 0x8, 0, 0, 100, 0, 1),
 (278100, 0, 3, 0x4, 0x0, 0x0, 0x15400, 0x7, 0x1, 0x0, 0x8, 0, 0, 100, 0, 1),
 (278101, 0, 5, 0x0, 0x0, 0x2, 0x15400, 0x7, 0x2, 0x0, 0xa, 0, 0, 100, 0, 1),
-(283033, 4, 0, 0x0, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x2, 0x4, 0, 0, 100, 0, 0),
-(410401, 0, 3, 0x400001, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x2, 0x4, 0, 0, 100, 0, 0),
+(283033, 4, 0, 0x0, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x2, 0x10, 0, 0, 100, 0, 0),
+(410401, 0, 3, 0x400001, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x2, 0x10, 0, 0, 100, 0, 0),
 (283040, 0, 6, 0x2000, 0x0, 0x0, 0x10000, 0x7, 0x1, 0x0, 0x8, 0, 0, 100, 0, 1),
 (283399, 0, 0, 0x0, 0x0, 0x0, 0x11110, 0x1, 0x2, 0x2, 0x0, 0, 0, 100, 0, 1),
 (283541, 0, 7, 0x801000, 0x0, 0x0, 0x40010, 0x1, 0x2, 0x0, 0x0, 0, 0, 15, 0, 0),
