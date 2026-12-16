@@ -1,0 +1,586 @@
+# Phaseblade Vanguard (Legendary Mystic Enchant, card 1725442, spell 9990086; James, 16 Dec 2026): Mana-forged Barrier
+# becomes a dual wield tank stance. Design: https://claude.ai/artifact/Koeuj9EDrS66tWJhG3ezGR. Needs
+# 60-manaforged-barrier.ps1 (its WcmeManaforged namespace and Power Surge state). Spells and card:
+# client-patch/custom_spells.py and custom_cards.py; spell_proc, spell_bonus_data, spell_threat and
+# wcme_enchant_teach rows: sql/enchants/327-phaseblade-vanguard.sql.
+# - With the card and a weapon in each hand, the Barrier's mana absorb (9990009) is off. Overcharged Ward
+#   replaces it: ready (9990087) in the Barrier with two weapons, it fires when damage would leave you below 75% health
+#   (9990088, 4 sec). Firing eats your mana, up to 25% of maximum (James, 16 Dec: low mana, small ward, nothing left
+#   for abilities), and the ward stops the part of that hit under 75% and every later hit at 1 of that mana a point;
+#   what is left comes back when it ends. Ward Drained (9990089, 20 sec) follows; each landed auto attack and each
+#   enemy Phase Lunge strikes takes 2 sec off it. Damage that breaks the ward makes Phase Lunge ready. A landed auto
+#   attack can trigger Power Surge, at most once every 6 sec.
+# - Phase Lunge (9990090): dash 15 yards forward at 25 yards a second, striking up to 5 enemies in the path with both
+#   weapons (9990091, 9990092), swing both weapons at the end, and 0.8 sec later dash back striking again for half.
+#   Phasing (9990093) makes attacks miss during each dash. Below 50% health its cooldown is 6 sec instead of 12.
+# - Twin Strikes (9990095), Phase Swap (9990096) and Disrupting Pulse (9990097) are taught by the card's script while
+#   it is on. Phase Swap interrupts only what a normal interrupt could, and moves only free-moving creatures (not
+#   players, bosses, pets, totems, triggers, rooted or stunned creatures, or grip-immune ones). Disrupting Pulse (James's numbers,
+#   16 Dec) has 2 charges, each back in 90 sec, and gives enemies within 10 yards of the target 30% less chance to hit
+#   for 3 sec (9990098); the client's charge category 9002 matches (client-patch/custom_spells.py).
+# Run by the build from the workspace root, after every earlier script. Throws if an anchor is gone. Listed in CHANGES.md.
+$ErrorActionPreference = 'Stop'
+
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 60-manaforged-barrier.ps1 did not run): $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+Write-Host "Patch: Phaseblade Vanguard Legendary"
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+
+$anchor = @'
+            for (uint32 spell : {WcmeManaforged::Shield, WcmeManaforged::Penalty})
+                if (!player->HasAura(spell))
+                    player->AddAura(spell, player);
+'@
+$replacement = @'
+            // Wildcard (patch D2): Phaseblade Vanguard (9990086) replaces the Barrier's mana absorb with its ward.
+            bool const vanguard = player->HasAura(9990086) && player->HasOffhandWeaponForAttack();
+            if (vanguard && player->HasAura(WcmeManaforged::Shield))
+                player->RemoveAurasDueToSpell(WcmeManaforged::Shield);
+            for (uint32 spell : {WcmeManaforged::Shield, WcmeManaforged::Penalty})
+                if (!(vanguard && spell == WcmeManaforged::Shield) && !player->HasAura(spell))
+                    player->AddAura(spell, player);
+'@
+Edit-Core $file $anchor $replacement 'the Mana-forged Barrier stance auras loop'
+
+$anchor = "void AddSC_AscensionAdventurerCache()`n{`n"
+$replacement = @'
+// Wildcard: Phaseblade Vanguard, the dual wield Mana-forged Barrier Legendary (patches/D2-phaseblade-vanguard.ps1).
+#include "Creature.h"
+#include "MotionMaster.h"
+#include "ScriptMgr.h"
+
+namespace WcmeVanguard
+{
+    constexpr uint32 Card = 9990086;
+    constexpr uint32 Armed = 9990087;
+    constexpr uint32 Ward = 9990088;
+    constexpr uint32 Drained = 9990089;
+    constexpr uint32 Lunge = 9990090;
+    constexpr uint32 Strike = 9990091;
+    constexpr uint32 StrikeOffHand = 9990092;
+    constexpr uint32 Phasing = 9990093;
+    constexpr uint32 Lunging = 9990094;
+    constexpr uint32 Disrupted = 9990098;
+    constexpr std::array<uint32, 3> CardTeaches = {9990095, 9990096, 9990097};
+    constexpr uint32 WardCostPct = 25;
+    constexpr int32 WardThresholdPct = 75;
+    constexpr int32 RechargePerHitMs = 2000;
+    constexpr float LungeDistance = 15.0f;
+    constexpr float LungeSpeed = 25.0f;
+    constexpr float LungePathWidth = 2.5f;
+    constexpr uint32 LungePauseMs = 800;
+    constexpr size_t LungeMaxTargets = 5;
+    constexpr uint64 SurgeFromSwingsMs = 6000;
+
+    inline bool Ready(Player const* player)
+    {
+        return player->IsAlive() && player->HasAura(WcmeManaforged::Stance) && player->HasAura(WcmeManaforged::Penalty) &&
+            player->HasAura(Card) && player->HasOffhandWeaponForAttack();
+    }
+
+    inline bool IsBoss(Unit const* unit)
+    {
+        Creature const* creature = unit->ToCreature();
+        return creature && (creature->isWorldBoss() || creature->IsDungeonBoss());
+    }
+
+    inline void Recharge(Unit* unit, int32 ms)
+    {
+        Aura* drained = unit->GetAura(Drained);
+        if (!drained)
+            return;
+        int32 const left = drained->GetDuration() - ms;
+        if (left <= 0)
+            drained->Remove();
+        else
+            drained->SetDuration(left);
+    }
+
+    inline void Refund(Player* player, AuraEffect* effect)
+    {
+        if (effect && effect->GetAmount() > 0 && player->IsAlive())
+            player->ModifyPower(POWER_MANA, effect->GetAmount());
+    }
+
+    inline void Lasting(Unit* unit, uint32 spell, int32 duration)
+    {
+        unit->RemoveAurasDueToSpell(spell);
+        if (Aura* aura = unit->AddAura(spell, unit))
+        {
+            aura->SetMaxDuration(duration);
+            aura->SetDuration(duration);
+        }
+    }
+
+    inline bool OnSegment(Position const& from, Position const& to, Unit const* unit, float width)
+    {
+        float const dx = to.GetPositionX() - from.GetPositionX();
+        float const dy = to.GetPositionY() - from.GetPositionY();
+        float const lengthSq = dx * dx + dy * dy;
+        float t = 0.0f;
+        if (lengthSq > 0.0f)
+            t = std::clamp(((unit->GetPositionX() - from.GetPositionX()) * dx + (unit->GetPositionY() - from.GetPositionY()) * dy) / lengthSq, 0.0f, 1.0f);
+        float const px = from.GetPositionX() + t * dx - unit->GetPositionX();
+        float const py = from.GetPositionY() + t * dy - unit->GetPositionY();
+        float const reach = width + unit->GetCombatReach();
+        return px * px + py * py <= reach * reach && std::fabs(unit->GetPositionZ() - (from.GetPositionZ() + t * (to.GetPositionZ() - from.GetPositionZ()))) <= 5.0f;
+    }
+
+    inline std::vector<ObjectGuid> EnemiesOnPath(Player* player, Position const& from, Position const& to)
+    {
+        std::list<Unit*> nearby;
+        float const radius = from.GetExactDist2d(to.GetPositionX(), to.GetPositionY()) + 5.0f;
+        Acore::AnyUnfriendlyUnitInObjectRangeCheck check(player, player, radius);
+        Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(player, nearby, check);
+        Cell::VisitObjects(player, searcher, radius);
+        std::vector<Unit*> onPath;
+        for (Unit* unit : nearby)
+            if (unit->IsAlive() && player->IsValidAttackTarget(unit) && OnSegment(from, to, unit, LungePathWidth))
+                onPath.push_back(unit);
+        std::sort(onPath.begin(), onPath.end(), [&from](Unit const* a, Unit const* b) { return a->GetExactDist(&from) < b->GetExactDist(&from); });
+        std::vector<ObjectGuid> path;
+        for (Unit* unit : onPath)
+            if (path.size() < LungeMaxTargets)
+                path.push_back(unit->GetGUID());
+        return path;
+    }
+
+    inline void StrikePath(Player* player, std::vector<ObjectGuid> const& path, int32 weaponPct)
+    {
+        for (ObjectGuid const& guid : path)
+        {
+            Unit* enemy = ObjectAccessor::GetUnit(*player, guid);
+            if (!enemy || !enemy->IsAlive() || !player->IsValidAttackTarget(enemy))
+                continue;
+            player->CastCustomSpell(Strike, SPELLVALUE_BASE_POINT0, weaponPct, enemy, true);
+            if (player->HasOffhandWeaponForAttack())
+                player->CastCustomSpell(StrikeOffHand, SPELLVALUE_BASE_POINT0, weaponPct, enemy, true);
+            Recharge(player, RechargePerHitMs);
+        }
+    }
+
+    inline void SwingBoth(Player* player, Unit* enemy)
+    {
+        player->AttackerStateUpdate(enemy, BASE_ATTACK, true);
+        if (player->HasOffhandWeaponForAttack())
+            player->AttackerStateUpdate(enemy, OFF_ATTACK, true);
+        player->resetAttackTimer(BASE_ATTACK);
+        player->resetAttackTimer(OFF_ATTACK);
+    }
+
+    inline uint32 DashMs(Position const& from, Position const& to)
+    {
+        return uint32(from.GetExactDist(&to) / LungeSpeed * 1000.0f) + 100;
+    }
+
+    inline void Dash(Player* player, Position const& to)
+    {
+        player->GetMotionMaster()->MoveCharge(to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), LungeSpeed);
+        sScriptMgr->AnticheatSetUnderACKmount(player);
+    }
+
+    inline bool CanMove(Player const* player)
+    {
+        return player->IsAlive() && !player->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING) &&
+            !player->GetVehicle() && !player->IsInFlight();
+    }
+}
+
+// 9990086 - Phaseblade Vanguard: the card. Its hidden absorb (effect 1) is how Overcharged Ward stops damage; its proc
+// (effect 0, sql/enchants/327) shortens Ward Drained on each landed auto attack and can trigger Power Surge.
+class spell_wcme_phaseblade_vanguard : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_phaseblade_vanguard);
+
+    uint64 _swingSurgeReady = 0;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo* damage = eventInfo.GetDamageInfo();
+        return damage && damage->GetDamage() > 0 && GetTarget()->IsPlayer();
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Player* player = GetTarget()->ToPlayer();
+        WcmeVanguard::Recharge(player, WcmeVanguard::RechargePerHitMs);
+        if (!WcmeVanguard::Ready(player) || uint64(GameTime::GetGameTimeMS().count()) < _swingSurgeReady || !roll_chance_i(50))
+            return;
+        _swingSurgeReady = GameTime::GetGameTimeMS().count() + WcmeVanguard::SurgeFromSwingsMs;
+        uint32 const missing = player->GetMaxPower(POWER_MANA) - player->GetPower(POWER_MANA);
+        if (int32 const tick = int32(missing * 0.3f / 4.0f))
+            WcmeManaforged::Lasting(player, WcmeManaforged::Surge, 4000, tick);
+    }
+
+    void Absorb(AuraEffect* /*effect*/, DamageInfo& damageInfo, uint32& absorb)
+    {
+        absorb = 0;
+        _fromWard = false;
+        Player* player = GetTarget()->ToPlayer();
+        uint32 const damage = damageInfo.GetDamage();
+        if (!player || !damage)
+            return;
+
+        if (AuraEffect* ward = player->GetAuraEffect(WcmeVanguard::Ward, EFFECT_0))
+        {
+            absorb = std::min<uint32>(damage, uint32(std::max<int32>(0, ward->GetAmount())));
+            _fromWard = absorb > 0;
+            return;
+        }
+
+        if (!player->HasAura(WcmeVanguard::Armed) || !WcmeVanguard::Ready(player))
+            return;
+        uint32 const threshold = player->CountPctFromMaxHealth(WcmeVanguard::WardThresholdPct);
+        uint32 const health = player->GetHealth();
+        if (health > threshold && health - threshold > damage)
+            return;
+        int32 const pool = int32(std::min<uint32>(player->GetPower(POWER_MANA),
+            CalculatePct(player->GetMaxPower(POWER_MANA), WcmeVanguard::WardCostPct)));
+        if (pool <= 0)
+            return;
+
+        player->ModifyPower(POWER_MANA, -pool);
+        player->RemoveAurasDueToSpell(WcmeVanguard::Armed);
+        Aura* ward = player->AddAura(WcmeVanguard::Ward, player);
+        AuraEffect* wardEffect = ward ? ward->GetEffect(EFFECT_0) : nullptr;
+        if (!wardEffect)
+        {
+            player->ModifyPower(POWER_MANA, pool);
+            return;
+        }
+        wardEffect->ChangeAmount(pool);
+        player->AddAura(WcmeVanguard::Drained, player);
+        uint32 const underThreshold = health > threshold ? damage - (health - threshold) : damage;
+        absorb = std::min<uint32>(underThreshold, uint32(pool));
+        _fromWard = absorb > 0;
+    }
+
+    void AfterAbsorb(AuraEffect* /*effect*/, DamageInfo& /*damageInfo*/, uint32& absorbed)
+    {
+        if (!_fromWard)
+            return;
+        _fromWard = false;
+        Player* player = GetTarget()->ToPlayer();
+        AuraEffect* ward = player ? player->GetAuraEffect(WcmeVanguard::Ward, EFFECT_0) : nullptr;
+        if (!ward)
+            return;
+        int32 const left = ward->GetAmount() - int32(absorbed);
+        if (left > 0)
+        {
+            ward->ChangeAmount(left);
+            return;
+        }
+        ward->ChangeAmount(0);
+        ward->GetBase()->Remove(AURA_REMOVE_BY_ENEMY_SPELL);
+        player->RemoveSpellCooldown(WcmeVanguard::Lunge, true);
+    }
+
+    void HandleApply(AuraEffect const* /*effect*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Player* player = GetTarget()->ToPlayer())
+            for (uint32 spell : WcmeVanguard::CardTeaches)
+                if (!player->HasSpell(spell))
+                    player->learnSpell(spell, true);
+    }
+
+    void HandleRemove(AuraEffect const* /*effect*/, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        if (!player)
+            return;
+        player->RemoveAurasDueToSpell(WcmeVanguard::Armed);
+        player->RemoveAurasDueToSpell(WcmeVanguard::Ward);
+        player->RemoveAurasDueToSpell(WcmeVanguard::Drained);
+        for (uint32 spell : WcmeVanguard::CardTeaches)
+            player->removeSpell(spell, SPEC_MASK_ALL, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_phaseblade_vanguard::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_phaseblade_vanguard::HandleProc);
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_wcme_phaseblade_vanguard::Absorb, EFFECT_1);
+        AfterEffectAbsorb += AuraEffectAbsorbFn(spell_wcme_phaseblade_vanguard::AfterAbsorb, EFFECT_1);
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_phaseblade_vanguard::HandleApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_phaseblade_vanguard::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    bool _fromWard = false;
+};
+
+// 9990088 - Overcharged Ward: gives back the mana it did not spend when it ends.
+class spell_wcme_overcharged_ward : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_overcharged_ward);
+
+    void HandleRemove(AuraEffect const* effect, AuraEffectHandleModes /*mode*/)
+    {
+        if (Player* player = GetTarget()->ToPlayer())
+            WcmeVanguard::Refund(player, const_cast<AuraEffect*>(effect));
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_overcharged_ward::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Overcharged Ward is ready (9990087) in the Barrier with the card and two weapons once Ward Drained is gone.
+class wcme_phaseblade_vanguard : public PlayerScript
+{
+public:
+    wcme_phaseblade_vanguard() : PlayerScript("wcme_phaseblade_vanguard", {PLAYERHOOK_ON_UPDATE}) { }
+
+    void OnPlayerUpdate(Player* player, uint32 /*diff*/) override
+    {
+        if (!player->HasAura(WcmeVanguard::Card))
+            return;
+        bool const armed = player->HasAura(WcmeVanguard::Armed);
+        if (!WcmeVanguard::Ready(player))
+        {
+            if (armed)
+                player->RemoveAurasDueToSpell(WcmeVanguard::Armed);
+            return;
+        }
+        if (!armed && !player->HasAura(WcmeVanguard::Ward) && !player->HasAura(WcmeVanguard::Drained))
+            player->AddAura(WcmeVanguard::Armed, player);
+    }
+};
+
+// 9990090 - Phase Lunge: out 15 yards striking the path, both weapons at the end, back after 0.8 sec striking for half.
+class spell_wcme_phase_lunge : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_phase_lunge);
+
+    SpellCastResult CheckCast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || !WcmeVanguard::Ready(player))
+            return SPELL_FAILED_EQUIPPED_ITEM_CLASS;
+        if (player->HasAuraType(SPELL_AURA_MOD_ROOT) || player->HasUnitState(UNIT_STATE_ROOT))
+            return SPELL_FAILED_ROOTED;
+        if (player->GetTransport())
+            return SPELL_FAILED_NOT_ON_TRANSPORT;
+        if (player->HasAura(WcmeVanguard::Lunging) || !WcmeVanguard::CanMove(player))
+            return SPELL_FAILED_DONT_REPORT;
+        return SPELL_CAST_OK;
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player)
+            return;
+        Position const origin = player->GetPosition();
+        Position const target = player->GetFirstCollisionPosition(WcmeVanguard::LungeDistance, 0.0f);
+        std::vector<ObjectGuid> const path = WcmeVanguard::EnemiesOnPath(player, origin, target);
+        uint32 const dashMs = WcmeVanguard::DashMs(origin, target);
+        WcmeVanguard::Lasting(player, WcmeVanguard::Lunging, int32(dashMs * 2 + WcmeVanguard::LungePauseMs + 200));
+        WcmeVanguard::Lasting(player, WcmeVanguard::Phasing, int32(dashMs));
+        WcmeVanguard::Dash(player, target);
+
+        player->m_Events.AddEventAtOffset([player, path]()
+        {
+            if (!player->IsAlive())
+                return;
+            WcmeVanguard::StrikePath(player, path, 100);
+            Unit* enemy = player->GetSelectedUnit();
+            if (!enemy || !player->IsValidAttackTarget(enemy) || !player->IsWithinMeleeRange(enemy))
+                enemy = player->SelectNearbyTarget(nullptr, NOMINAL_MELEE_RANGE);
+            if (enemy && player->IsValidAttackTarget(enemy) && player->IsWithinMeleeRange(enemy))
+                WcmeVanguard::SwingBoth(player, enemy);
+        }, Milliseconds(dashMs));
+
+        player->m_Events.AddEventAtOffset([player, origin, target]()
+        {
+            if (!WcmeVanguard::CanMove(player) || player->GetExactDist(&origin) > WcmeVanguard::LungeDistance * 2.0f)
+                return;
+            Position back = origin;
+            if (!player->IsWithinLOS(origin.GetPositionX(), origin.GetPositionY(), origin.GetPositionZ()))
+                back = player->GetFirstCollisionPosition(player->GetExactDist2d(origin.GetPositionX(), origin.GetPositionY()),
+                    player->GetRelativeAngle(origin.GetPositionX(), origin.GetPositionY()));
+            Position const from = player->GetPosition();
+            std::vector<ObjectGuid> const returnPath = WcmeVanguard::EnemiesOnPath(player, from, back);
+            uint32 const returnMs = WcmeVanguard::DashMs(from, back);
+            WcmeVanguard::Lasting(player, WcmeVanguard::Phasing, int32(returnMs));
+            WcmeVanguard::Dash(player, back);
+            player->m_Events.AddEventAtOffset([player, returnPath]()
+            {
+                if (player->IsAlive())
+                    WcmeVanguard::StrikePath(player, returnPath, 50);
+            }, Milliseconds(returnMs));
+        }, Milliseconds(dashMs + WcmeVanguard::LungePauseMs));
+    }
+
+    void HandleAfterCast()
+    {
+        if (Player* player = GetCaster()->ToPlayer())
+            if (player->HealthBelowPct(50))
+                player->ModifySpellCooldown(WcmeVanguard::Lunge, -6000);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_phase_lunge::CheckCast);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_phase_lunge::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_wcme_phase_lunge::HandleAfterCast);
+    }
+};
+
+// 9990095 - Twin Strikes: both weapons swing at once (each counts as a landed auto attack for the ward).
+class spell_wcme_twin_strikes : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_twin_strikes);
+
+    SpellCastResult CheckCast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || !WcmeVanguard::Ready(player))
+            return SPELL_FAILED_EQUIPPED_ITEM_CLASS;
+        if (player->HasAura(WcmeVanguard::Lunging))
+            return SPELL_FAILED_DONT_REPORT;
+        return SPELL_CAST_OK;
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* enemy = GetHitUnit();
+        if (player && enemy && enemy->IsAlive())
+            WcmeVanguard::SwingBoth(player, enemy);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_twin_strikes::CheckCast);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_twin_strikes::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 9990096 - Phase Swap: swap places with a free-moving creature and interrupt what a normal interrupt could.
+class spell_wcme_phase_swap : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_phase_swap);
+
+    SpellCastResult CheckCast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || !WcmeVanguard::Ready(player))
+            return SPELL_FAILED_EQUIPPED_ITEM_CLASS;
+        if (player->GetTransport())
+            return SPELL_FAILED_NOT_ON_TRANSPORT;
+        if (player->HasAura(WcmeVanguard::Lunging) || !WcmeVanguard::CanMove(player))
+            return SPELL_FAILED_DONT_REPORT;
+        return SPELL_CAST_OK;
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* enemy = GetHitUnit();
+        if (!player || !enemy || !enemy->IsAlive())
+            return;
+        Interrupt(enemy);
+        if (!CanSwapWith(enemy))
+            return;
+        Position const mine = player->GetPosition();
+        Position const theirs = enemy->GetPosition();
+        player->NearTeleportTo(theirs.GetPositionX(), theirs.GetPositionY(), theirs.GetPositionZ(), player->GetOrientation());
+        enemy->NearTeleportTo(mine.GetPositionX(), mine.GetPositionY(), mine.GetPositionZ(), enemy->GetOrientation());
+    }
+
+    static void Interrupt(Unit* enemy)
+    {
+        if (enemy->m_spellImmune[IMMUNITY_MECHANIC].count(MECHANIC_INTERRUPT))
+            return;
+        for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+        {
+            Spell* spell = enemy->GetCurrentSpell(type);
+            if (!spell || !spell->IsInterruptable())
+                continue;
+            SpellInfo const* info = spell->m_spellInfo;
+            bool const casting = spell->getState() == SPELL_STATE_CASTING
+                || (spell->getState() == SPELL_STATE_PREPARING && spell->GetCastTime() > 0);
+            bool const flagged = type == CURRENT_GENERIC_SPELL
+                ? (info->InterruptFlags & SPELL_INTERRUPT_FLAG_INTERRUPT) != 0
+                : (info->ChannelInterruptFlags & CHANNEL_INTERRUPT_FLAG_INTERRUPT) != 0;
+            if (casting && flagged && info->PreventionType == SPELL_PREVENTION_TYPE_SILENCE)
+                enemy->InterruptSpell(type, false);
+        }
+    }
+
+    static bool CanSwapWith(Unit* enemy)
+    {
+        Creature* creature = enemy->ToCreature();
+        return creature && !WcmeVanguard::IsBoss(enemy) && !creature->IsTotem() && !creature->IsTrigger()
+            && !creature->IsPet() && !creature->GetOwnerGUID() && !creature->GetCharmerGUID() && !creature->GetTransport() && !creature->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED)
+            && !creature->HasAuraType(SPELL_AURA_MOD_ROOT) && !creature->GetVehicle() && !creature->GetVehicleKit()
+            && !creature->IsInFlight() && !creature->m_spellImmune[IMMUNITY_MECHANIC].count(MECHANIC_GRIP);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_phase_swap::CheckCast);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_phase_swap::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 9990097 - Disrupting Pulse: 2 charges, 90 sec each; enemies within 10 yards of the target get 30% less chance to hit
+// for 3 sec (9990098).
+class spell_wcme_disrupting_pulse : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_disrupting_pulse);
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        SpellInfo* info = const_cast<SpellInfo*>(spellInfo);
+        info->MaxCharges = 2;
+        info->ChargeRecoveryTime = 90000;
+        info->ChargeRecoveryKey = spellInfo->Id;
+        info->ChargeCategoryId = 9002;
+        return true;
+    }
+
+    SpellCastResult CheckCast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        return player && WcmeVanguard::Ready(player) ? SPELL_CAST_OK : SPELL_FAILED_EQUIPPED_ITEM_CLASS;
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* center = GetHitUnit();
+        if (!player || !center)
+            return;
+        std::list<Unit*> enemies;
+        Acore::AnyUnfriendlyUnitInObjectRangeCheck check(center, player, 10.0f);
+        Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(player, enemies, check);
+        Cell::VisitObjects(center, searcher, 10.0f);
+        if (std::find(enemies.begin(), enemies.end(), center) == enemies.end())
+            enemies.push_back(center);
+        for (Unit* enemy : enemies)
+            if (enemy->IsAlive() && player->IsValidAttackTarget(enemy))
+                player->AddAura(WcmeVanguard::Disrupted, enemy);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_disrupting_pulse::CheckCast);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_disrupting_pulse::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+
+'@
+Edit-Core $file $anchor $replacement 'the AddSC_AscensionAdventurerCache loader'
+
+Edit-Core $file "    RegisterSpellScript(spell_wcme_manaforged_barrier);`n" "    RegisterSpellScript(spell_wcme_manaforged_barrier);`n    new wcme_phaseblade_vanguard();`n    RegisterSpellScript(spell_wcme_phaseblade_vanguard);`n    RegisterSpellScript(spell_wcme_overcharged_ward);`n    RegisterSpellScript(spell_wcme_phase_lunge);`n    RegisterSpellScript(spell_wcme_twin_strikes);`n    RegisterSpellScript(spell_wcme_phase_swap);`n    RegisterSpellScript(spell_wcme_disrupting_pulse);`n" 'the Mana-forged Barrier script registration'
