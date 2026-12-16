@@ -16,11 +16,13 @@ INSERT INTO `wcme_mystic_enchant` (`id`, `spell`, `item`, `weight`, `quality`, `
 (1725439, 9990076, 9990010, 100.0, 4, 0, 1, 512, 'Polarity Shift: patches/D0-arcane-shield-enchants.ps1, sql/enchants/316-arcane-shield-enchants.sql'),
 (1725440, 9990079, 9990011, 100.0, 4, 0, 1, 512, 'Arcane Reactor: patches/D0-arcane-shield-enchants.ps1, sql/enchants/316-arcane-shield-enchants.sql'),
 (1725441, 9990084, 9990012, 100.0, 4, 0, 1, 512, 'Twilight Maelstrom: sql/enchants/324-twilight-maelstrom.sql'),
-(1725442, 9990086, 9990013, 100.0, 5, 0, 1, 512, 'Phaseblade Vanguard: patches/D2-phaseblade-vanguard.ps1, sql/enchants/327-phaseblade-vanguard.sql');
+(1725442, 9990086, 9990013, 100.0, 5, 0, 1, 512, 'Phaseblade Vanguard: patches/D2-phaseblade-vanguard.ps1, sql/enchants/327-phaseblade-vanguard.sql'),
+(1725443, 9990099, 9990014, 100.0, 4, 0, 1, 512, 'Second Companion: patches/D3-stable-companions.ps1'),
+(1725444, 9990100, 9990015, 100.0, 4, 0, 1, 512, 'Third Companion: patches/D3-stable-companions.ps1');
 -- Each new card's scroll: a copy of a Wildcard scroll of the same quality, renamed. INSERT IGNORE leaves an
 -- item that already has the number alone (the card then rolls as that item: check the number is free).
-INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('item_template', 9990001), ('item_dbc', 9990001), ('item_template', 9990002), ('item_dbc', 9990002), ('item_template', 9990003), ('item_dbc', 9990003), ('item_template', 9990004), ('item_dbc', 9990004), ('item_template', 9990005), ('item_dbc', 9990005), ('item_template', 9990006), ('item_dbc', 9990006), ('item_template', 9990007), ('item_dbc', 9990007), ('item_template', 9990008), ('item_dbc', 9990008), ('item_template', 9990009), ('item_dbc', 9990009), ('item_template', 9990010), ('item_dbc', 9990010), ('item_template', 9990011), ('item_dbc', 9990011), ('item_template', 9990012), ('item_dbc', 9990012), ('item_template', 9990013), ('item_dbc', 9990013);
-INSERT IGNORE INTO `item_dbc` (`ID`, `ClassID`, `SubclassID`, `Sound_Override_Subclassid`, `Material`, `DisplayInfoID`, `InventoryType`, `SheatheType`) VALUES (9990001, 0, 6, -1, 8, 24653, 0, 0), (9990002, 0, 6, -1, 8, 24653, 0, 0), (9990003, 0, 6, -1, 8, 24653, 0, 0), (9990004, 0, 6, -1, 8, 24653, 0, 0), (9990005, 0, 6, -1, 8, 137561, 0, 0), (9990006, 0, 6, -1, 8, 24653, 0, 0), (9990007, 0, 6, -1, 8, 24653, 0, 0), (9990008, 0, 6, -1, 8, 24653, 0, 0), (9990009, 0, 6, -1, 8, 24653, 0, 0), (9990010, 0, 6, -1, 8, 24653, 0, 0), (9990011, 0, 6, -1, 8, 24653, 0, 0), (9990012, 0, 6, -1, 8, 24653, 0, 0), (9990013, 0, 6, -1, 8, 137561, 0, 0);
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('item_template', 9990001), ('item_dbc', 9990001), ('item_template', 9990002), ('item_dbc', 9990002), ('item_template', 9990003), ('item_dbc', 9990003), ('item_template', 9990004), ('item_dbc', 9990004), ('item_template', 9990005), ('item_dbc', 9990005), ('item_template', 9990006), ('item_dbc', 9990006), ('item_template', 9990007), ('item_dbc', 9990007), ('item_template', 9990008), ('item_dbc', 9990008), ('item_template', 9990009), ('item_dbc', 9990009), ('item_template', 9990010), ('item_dbc', 9990010), ('item_template', 9990011), ('item_dbc', 9990011), ('item_template', 9990012), ('item_dbc', 9990012), ('item_template', 9990013), ('item_dbc', 9990013), ('item_template', 9990014), ('item_dbc', 9990014), ('item_template', 9990015), ('item_dbc', 9990015);
+INSERT IGNORE INTO `item_dbc` (`ID`, `ClassID`, `SubclassID`, `Sound_Override_Subclassid`, `Material`, `DisplayInfoID`, `InventoryType`, `SheatheType`) VALUES (9990001, 0, 6, -1, 8, 24653, 0, 0), (9990002, 0, 6, -1, 8, 24653, 0, 0), (9990003, 0, 6, -1, 8, 24653, 0, 0), (9990004, 0, 6, -1, 8, 24653, 0, 0), (9990005, 0, 6, -1, 8, 137561, 0, 0), (9990006, 0, 6, -1, 8, 24653, 0, 0), (9990007, 0, 6, -1, 8, 24653, 0, 0), (9990008, 0, 6, -1, 8, 24653, 0, 0), (9990009, 0, 6, -1, 8, 24653, 0, 0), (9990010, 0, 6, -1, 8, 24653, 0, 0), (9990011, 0, 6, -1, 8, 24653, 0, 0), (9990012, 0, 6, -1, 8, 24653, 0, 0), (9990013, 0, 6, -1, 8, 137561, 0, 0), (9990014, 0, 6, -1, 8, 24653, 0, 0), (9990015, 0, 6, -1, 8, 24653, 0, 0);
 DROP TEMPORARY TABLE IF EXISTS `wcme_card_scroll`;
 CREATE TEMPORARY TABLE `wcme_card_scroll` AS SELECT * FROM `item_template` WHERE `entry` = 1175751;
 UPDATE `wcme_card_scroll` SET `entry` = 9990001, `name` = CONCAT(SUBSTRING_INDEX(`name`, ': ', 1), ': Assault and Battery');
@@ -72,5 +74,13 @@ INSERT IGNORE INTO `item_template` SELECT * FROM `wcme_card_scroll`;
 DROP TEMPORARY TABLE IF EXISTS `wcme_card_scroll`;
 CREATE TEMPORARY TABLE `wcme_card_scroll` AS SELECT * FROM `item_template` WHERE `entry` = 1175930;
 UPDATE `wcme_card_scroll` SET `entry` = 9990013, `name` = CONCAT(SUBSTRING_INDEX(`name`, ': ', 1), ': Phaseblade Vanguard');
+INSERT IGNORE INTO `item_template` SELECT * FROM `wcme_card_scroll`;
+DROP TEMPORARY TABLE IF EXISTS `wcme_card_scroll`;
+CREATE TEMPORARY TABLE `wcme_card_scroll` AS SELECT * FROM `item_template` WHERE `entry` = 1175751;
+UPDATE `wcme_card_scroll` SET `entry` = 9990014, `name` = CONCAT(SUBSTRING_INDEX(`name`, ': ', 1), ': Second Companion');
+INSERT IGNORE INTO `item_template` SELECT * FROM `wcme_card_scroll`;
+DROP TEMPORARY TABLE IF EXISTS `wcme_card_scroll`;
+CREATE TEMPORARY TABLE `wcme_card_scroll` AS SELECT * FROM `item_template` WHERE `entry` = 1175751;
+UPDATE `wcme_card_scroll` SET `entry` = 9990015, `name` = CONCAT(SUBSTRING_INDEX(`name`, ': ', 1), ': Third Companion');
 INSERT IGNORE INTO `item_template` SELECT * FROM `wcme_card_scroll`;
 DROP TEMPORARY TABLE IF EXISTS `wcme_card_scroll`;

@@ -150,6 +150,14 @@ PHASE_SWAP = 9990096               # swap places with an enemy, interrupting it
 DISRUPTING_PULSE = 9990097         # 2 charges, 90 sec each: enemies near your target lose 30% hit chance for 3 sec
 DISRUPTED = 9990098                # Disrupting Pulse's debuff
 DISRUPTING_PULSE_CHARGES = 9002    # spell charge category (the server sets the same in spell_wcme_disrupting_pulse)
+# Second and Third Companion (Epic cards, client-patch/custom_cards.py; patches/D3-stable-companions.ps1): while your
+# pet is out, the pet in stable slot 1 (2) follows you as a guardian copy, and you deal and heal less
+SECOND_COMPANION = 9990099         # the card: stable slot 1
+THIRD_COMPANION = 9990100          # the card: stable slot 2
+SECOND_COMPANION_TOLL = 9990102    # shown while the slot 1 companion is out (9990101 is left free: a visual has that id)
+THIRD_COMPANION_TOLL = 9990103     # shown while the slot 2 companion is out
+COMPANION_TOLL_PCT = 30            # less damage and healing done per companion out (two multiply: 49% less)
+ICON_CALL_STABLED_PET, ICON_BESTIAL_WRATH = 1522, 1680
 WEAPON_PERCENT_DAMAGE, EFFECT_DUMMY, MOD_HIT_CHANCE, MOD_SPELL_HIT_CHANCE = 31, 3, 54, 55
 MOD_ATTACKER_MELEE_HIT_CHANCE, MOD_ATTACKER_RANGED_HIT_CHANCE, MOD_ATTACKER_SPELL_HIT_CHANCE = 184, 185, 186
 REQUIRES_OFF_HAND = 0x01000000     # AttributesEx3 (column 7)
@@ -748,6 +756,21 @@ SPELLS[DISRUPTED] = ('Disrupted', 'Chance to hit with attacks and spells reduced
                      'Chance to hit reduced by 30%.', ICON_PSYCHIC_SCREAM, 0,
                      [(MOD_HIT_CHANCE, -30, 0), (MOD_SPELL_HIT_CHANCE, -30, ALL_SCHOOLS)],
                      {4: DEBUFF, 40: LASTS_3_SEC_EXACT})
+for _card, _slot, _toll in ((SECOND_COMPANION, 'first', SECOND_COMPANION_TOLL), (THIRD_COMPANION, 'second', THIRD_COMPANION_TOLL)):
+    SPELLS[_card] = (('Second' if _card == SECOND_COMPANION else 'Third') + ' Companion',
+                     f'While your pet is out, the pet in your {_slot} stable slot follows you too and fights at your '
+                     f'side. It obeys your pet bar\'s commands and stances, and leaves, dies and comes back with your '
+                     f'pet: Call Pet, Dismiss Pet and Revive Pet work on both. It uses the abilities and talents it '
+                     f'had when you stabled it. While it is out you deal and heal {COMPANION_TOLL_PCT}% less.',
+                     '', ICON_CALL_STABLED_PET, 0, [(DUMMY, 0, 0)], {4: PASSIVE})
+    SPELLS[_toll] = ('Divided Focus',
+                     f'Damage and healing done reduced by {COMPANION_TOLL_PCT}% while a stable companion fights at '
+                     f'your side.',
+                     f'Damage and healing done reduced by {COMPANION_TOLL_PCT}%.',
+                     ICON_BESTIAL_WRATH, 0,
+                     [(MOD_DAMAGE_PERCENT_DONE, -COMPANION_TOLL_PCT, ALL_SCHOOLS),
+                      (MOD_HEALING_DONE_PERCENT, -COMPANION_TOLL_PCT, 0)],
+                     {4: 0x80000000 | DEBUFF})
 for _spell, _schools in RESONANCE_PENALTY.items():
     SPELLS[_spell] = ('Resonance', 'Damage with the other elements reduced by 30%.', '', 4828, 0,
                       [(MOD_DAMAGE_PERCENT_DONE, -30, _schools)], {4: HIDDEN})
