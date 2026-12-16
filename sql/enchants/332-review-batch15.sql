@@ -18,11 +18,11 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('core_script', 281261), ('core_script', 280080), ('core_script', 289190), ('core_script', 281120),
 ('spell_bonus_data', 280101);
 
-DELETE FROM `spell_script_names` WHERE (`spell_id` = 281261 AND `ScriptName` = 'aura_ascension_ancient_war')
-    OR (`spell_id` = 280080 AND `ScriptName` = 'aura_ascension_backtrack')
-    OR (`spell_id` = 289190 AND `ScriptName` = 'spell_ascension_tinker_ability')
-    OR (`spell_id` = 281120 AND `ScriptName` = 'spell_ascension_dimensional_divergence')
-    OR (`spell_id` = 280100 AND `ScriptName` = 'spell_wcme_bonds_of_justice');
+DELETE FROM `spell_script_names` WHERE `spell_id` = 281261 AND `ScriptName` = 'aura_ascension_ancient_war';
+DELETE FROM `spell_script_names` WHERE `spell_id` = 280080 AND `ScriptName` = 'aura_ascension_backtrack';
+DELETE FROM `spell_script_names` WHERE `spell_id` = 289190 AND `ScriptName` = 'spell_ascension_tinker_ability';
+DELETE FROM `spell_script_names` WHERE `spell_id` = 281120 AND `ScriptName` = 'spell_ascension_dimensional_divergence';
+DELETE FROM `spell_script_names` WHERE `spell_id` = 280100 AND `ScriptName` = 'spell_wcme_bonds_of_justice';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (281261, 'aura_ascension_ancient_war'),
 (280080, 'aura_ascension_backtrack'),
@@ -38,9 +38,10 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 -- batch 15 group B); only Bloody Resets needs rows here.
 -- Bloody Resets (276300): its passive aura now listens for your Hemorrhage and Ghostly Strike hits (spell_proc: melee
 -- ability damage you deal, on hit) and rolls your Sword and Board talent's chance (spell_wcme_bloody_resets).
--- Blood Drinker (283624), Blunt Force Trauma (283508), Defiance (280010) and Desperation (282063) need no rows: their
--- code keys on the aura, inside scripts that are already bound (wcme_epic_batch3_spells, spell_warr_damage_shield,
--- spell_warr_bloodthirst) or in the core's damage-taken step. Blunt Force Trauma's bleed gets a coefficient row below.
+-- Blood Drinker (283624), Blunt Force Trauma (283508), Defiance (280010) and Desperation (282063) need no bindings:
+-- their code keys on the aura, inside scripts that are already bound (wcme_epic_batch3_spells,
+-- spell_warr_damage_shield, spell_warr_bloodthirst) or in the core's damage-taken step. Blunt Force Trauma's bleed gets
+-- a coefficient row below.
 -- Safe to run again: 000-reset removes spell_wcme_% bindings and owned spell_proc rows first. Not tested in game.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
