@@ -8564,3 +8564,122 @@ $wildcard = @'
 $text = $text.Replace($absorb, $wildcard.Replace("`r`n", "`n"))
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 12 (16 Dec 2026; the last #410 rows, then the first priority-1 code rows).
+# - Adrenaline Junkie (285279, the Uncommon talent; the Epic 1589466 was already on this script): finishers have 4% per
+#   combo point (the talent's own number) to take 6 sec off Adrenaline Rush (stock and CoA, by name). Bound in
+#   sql/enchants/329, with its spell_proc row.
+# - Celestial Bane (57849/57850/57851): its two bonuses were read by nothing. Nature damage, direct and periodic, against
+#   a target with your Insect Swarm gains the rank's percent; Arcane spells against a target with your Moonfire gain
+#   the same percent of crit chance. Added to the Warcraft Reborn condition hooks (they test the talent first, then
+#   walk the target's auras).
+# - Aether Mangle (939000-939009, Mystic Enchant 850068): like Storm Mangle, the rank spell is only a book entry and the
+#   Cat and Bear spells (939020+, 939040+) come from the core's entry-spell table, which had no Aether rows, so they
+#   were never taught. Rows added (patch 43 keeps its copy of the table in step).
+Write-Host "Patch: ability review batch 12 (Adrenaline Junkie, Celestial Bane, Aether Mangle teaching)"
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+        if (!roll_chance_i((GetId() == 979080 || GetId() == 983475 ? 10 : 20) * points))
+'@, @'
+        if (!roll_chance_i((GetId() == 285279 ? 4 : GetId() == 979080 || GetId() == 983475 ? 10 : 20) * points))
+'@, 'the chance per combo point in spell_wcme_finisher_combo')
+$edits += ,@(@'
+            case 1589466:
+                WcmeCutCooldownByName(owner, "Adrenaline Rush", 12000);
+                break;
+'@, @'
+            case 1589466:
+                WcmeCutCooldownByName(owner, "Adrenaline Rush", 12000);
+                break;
+            case 285279:
+                WcmeCutCooldownByName(owner, "Adrenaline Rush", 6000);
+                break;
+'@, 'the Adrenaline Junkie case in spell_wcme_finisher_combo')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionWarcraftRebornConditions.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+    constexpr std::array<uint32, 3> IMPROVED_INSECT_SWARM = { 1157849, 1157850, 1157851 };
+'@, @'
+    constexpr std::array<uint32, 3> IMPROVED_INSECT_SWARM = { 1157849, 1157850, 1157851 };
+    constexpr std::array<uint32, 3> CELESTIAL_BANE = { 57851, 57850, 57849 };
+'@, 'Improved Insect Swarm ranks')
+$edits += ,@(@'
+    flag96 const INSECT_SWARM_FLAGS(0x00200000, 0, 0);
+'@, @'
+    flag96 const INSECT_SWARM_FLAGS(0x00200000, 0, 0);
+    flag96 const MOONFIRE_FLAGS(0x00000002, 0, 0);
+'@, 'Insect Swarm flags')
+$edits += ,@(@'
+        { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+'@, @'
+        { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    static int32 CelestialBaneVersus(Unit const* target, Unit const* attacker, SpellInfo const* spellInfo)
+    {
+        if (!(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_NATURE))
+            return 0;
+        int32 const bane = RankAmount(attacker, CELESTIAL_BANE, EFFECT_0);
+        return bane && HasOwnAura(target, attacker, SPELLFAMILY_DRUID, INSECT_SWARM_FLAGS) ? bane : 0;
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo) override
+    {
+        if (!target || !attacker || !spellInfo || !damage || !attacker->IsPlayer() || target == attacker ||
+            spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL))
+            return;
+        if (int32 const pct = CelestialBaneVersus(target, attacker, spellInfo))
+            AddPct(damage, pct);
+    }
+'@, 'damage hook list')
+$edits += ,@(@'
+            pct += RankAmount(attacker, IMPROVED_INSECT_SWARM, EFFECT_0);
+
+        if (pct)
+'@, @'
+            pct += RankAmount(attacker, IMPROVED_INSECT_SWARM, EFFECT_0);
+        pct += CelestialBaneVersus(target, attacker, spellInfo);
+
+        if (pct)
+'@, 'Improved Insect Swarm damage bonus')
+$edits += ,@(@'
+            chance += float(RankAmount(caster, POINT_OF_NO_ESCAPE, EFFECT_0));
+    }
+'@, @'
+            chance += float(RankAmount(caster, POINT_OF_NO_ESCAPE, EFFECT_0));
+        if (caster && target && caster->IsPlayer() && (spell->GetSpellInfo()->GetSchoolMask() & SPELL_SCHOOL_MASK_ARCANE))
+            if (int32 const bane = RankAmount(caster, CELESTIAL_BANE, EFFECT_1))
+                if (HasOwnAura(target, caster, SPELLFAMILY_DRUID, MOONFIRE_FLAGS))
+                    chance += float(bane);
+    }
+'@, 'Point of No Escape crit bonus')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionWarcraftRebornConditions.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionWildcard.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$size = "constexpr std::array<EntrySpells, 31> ENTRY_SPELLS = { {`n"
+$storm = "    { 850073, { 939300 } },`n"
+foreach ($anchor in @($size, $storm)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionWildcard.cpp has no single: $($anchor.Trim())" }
+}
+$aether = "    { 850068, { 939000 } },`n"
+foreach ($rank in 0..9) { $aether += "    { $(939000 + $rank), { $(939020 + $rank), $(939040 + $rank) } },`n" }
+$text = $text.Replace($size, $size.Replace('31', '42'))
+$text = $text.Replace($storm, $aether + $storm)
+Set-Content $file $text -NoNewline
+}
