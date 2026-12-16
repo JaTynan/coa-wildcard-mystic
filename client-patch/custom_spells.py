@@ -648,8 +648,8 @@ PROC_TRIGGER_SPELL, ADD_PCT_MODIFIER = 42, 108  # aura types
 WEAPON_HITS = 0x4 | 0x10 | 0x40 | 0x100  # melee and ranged auto attacks and abilities
 ICON_CORRUPTED_MAELSTROM = 4819
 SPELLS[TWILIGHT_MAELSTROM_CARD] = ('Twilight Maelstrom',
-                                   'When you deal damage with a melee or ranged weapon, you have a chance to gain '
-                                   'Twilight Maelstrom: your next Shadow or Holy damage spell casts 20% faster per '
+                                   'Melee and ranged weapon hits sometimes grant Twilight Maelstrom: your next'
+                                   ' Shadow or Holy damage spell casts 20% faster per '
                                    'stack, up to 5 stacks (instant at 5). Lasts 30 sec.',
                                    '', ICON_CORRUPTED_MAELSTROM, 0, [(PROC_TRIGGER_SPELL, 0, 0)],
                                    {4: PASSIVE, 34: WEAPON_HITS, 35: 100, 116: TWILIGHT_MAELSTROM})
