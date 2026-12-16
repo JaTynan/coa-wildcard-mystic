@@ -28,9 +28,12 @@
 --  9. Primal Frenzy (283541): its own buff chance fires only on Rip and Rake damage (15%), as its text says. Its twin link
 --     to 1584951 (armour penetration, a different text) is removed from file 003.
 -- 10. A Quick Death (283565): Execute or Kill Shot now grants its own melee and ranged haste stack (283566) through the
---     action table. The twin link to 965317 (Execute only, melee haste only) is removed from file 004.
+--     action table. The twin link to 965317 (Execute only, melee haste only) is removed from file 004. Execute's stack
+--     comes from its damage spell 20647 (triggered, but its data lets triggered hits proc), so the row takes damage hits
+--     only: adding no-damage hits would give a second stack from Execute's own dummy hit (review batch 11).
 -- 11. Arcane Arrows' buff (284903): its 10 charges are used by Auto Shot, each firing an Arcane Arrow (284902, rebuilt in
---     file 235 as Arcane damage with the tooltip's level, spell power and attack power parts).
+--     file 235 as Arcane damage with the tooltip's level, spell power and attack power parts). Each Arcane Missiles hit
+--     adds one charge, up to 10 (spell_wcme_arcane_arrows_charge, file 328, review batch 11).
 -- 12. Hunger For Blood (51662): also gives Blood Rush (863848, 30% movement speed for 5 sec).
 -- 13. Savage Defense (277401, 277402): fire only on melee critical strikes (hit mask crit, as stock 62600), no bleed ticks.
 -- 14. Divine Ferocity (299956): the buff (299957) is used by the next Divine Storm; the CoA Mongoose Bite and Counterattack
@@ -41,8 +44,10 @@
 -- 17. Will of Pa'ku (278650): Loa's Assault damage takes 1.5 sec off Ravager's cooldown (278653, which targets the caster),
 --     rule 200 on effect 0. Only the main-hand hit of each rank is listed (277551, 902139, 902231-902238, 1579334), so
 --     one cast gives one cut. The core's rule 0 on the same effect lists only Zandalari Glaive hits, so it never matches
---     Loa's Assault and the engine reaches this rule. The Windfury Weapon clause (Ravager while Windfury Weapon is on)
---     still needs code: Windfury Weapon is a weapon imbue, not an aura a rule can check.
+--     Loa's Assault and the engine reaches this rule. Casting Ravager (293180 ranks, Reborn 1143180) while Windfury
+--     Weapon is on (its passive 33757, or the CoA 1133757, both auras the rule can check) gives Pa'ku's Wrath (278654,
+--     rule 201, review batch 11): each of the next 6 Loa's Assault hits adds a 110% weapon damage strike (278655, which
+--     takes Windfury Attack's damage modifiers through its family flag); 278654's spell_proc row spends one per hit.
 -- Safe to run again: 000-reset removes every owned spell_proc, aura_link and spell_bonus_data row, every WCME: rule,
 -- link and action row. Not tested in game: unverified.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
@@ -63,9 +68,10 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_proc', 277402),
 ('spell_proc', 299957),
 ('spell_proc', 299023),
+('spell_proc', 278654),
 ('aura_link', 271665),
 ('spell_bonus_data', 271937);
-DELETE FROM `spell_proc` WHERE `SpellId` IN (278096, 278097, 278098, 278099, 278100, 278101, 283033, 410401, 283040, 283399, 283541, 283565, 284903, 277401, 277402, 299957, 299023);
+DELETE FROM `spell_proc` WHERE `SpellId` IN (278096, 278097, 278098, 278099, 278100, 278101, 283033, 410401, 283040, 283399, 283541, 283565, 284903, 277401, 277402, 299957, 299023, 278654);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`,
     `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`,
     `Cooldown`, `Charges`) VALUES
@@ -85,7 +91,8 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (277401, 0, 0, 0x0, 0x0, 0x0, 0x14, 0x1, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
 (277402, 0, 0, 0x0, 0x0, 0x0, 0x14, 0x1, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
 (299957, 0, 10, 0x0, 0x20000, 0x0, 0x10, 0x7, 0x1, 0x0, 0x8, 0, 0, 100, 0, 1),
-(299023, 0, 4, 0x0, 0x400, 0x0, 0x10, 0x7, 0x1, 0x0, 0x8, 0, 0, 100, 0, 1);
+(299023, 0, 4, 0x0, 0x400, 0x0, 0x10, 0x7, 0x1, 0x0, 0x8, 0, 0, 100, 0, 1),
+(278654, 0, 4, 0x200000, 0x0, 0x0, 0x10, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0);
 DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND `enchant_spell` IN (275427, 276466, 278093, 278098, 278650, 299956, 299968);
 INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
     `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`, `chance_per_combo`,
@@ -96,6 +103,7 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
 (278093, 1, 200, 'cast', 0, '1949 2120 2121 5740 6219 8422 8423 10215 10216 11113 11114 11677 11678 11683 11684 13018 13019 13020 13021 27086 27133 27212 27213 31661 31681 31712 33041 33042 33043 33933 42925 42926 42944 42945 42949 42950 47819 47820 47823 47897 61290 954958 954959 954960 954961 954962', 100, 0, '', '', '', '', '278096 278097 278098 278099 278100 278101', 0, 0, 'WCME: Fire Arsenal: one of the six empowerments at random (its randomiser effect is not run by the core)'),
 (278098, 0, 0, 'direct_damage', 0, '', 100, 0, '', '', '', '', '278103', 100, 0, 'WCME: Blast Wave Arsenal: Blast Wave damage ticks again over 6 sec'),
 (278650, 0, 200, 'damage', 0, '277551 902139 902231 902232 902233 902234 902235 902236 902237 902238 1579334', 100, 0, '', '', '', '', '278653', 0, 0, 'WCME: Will of Pa''ku: Loa''s Assault damage takes 1.5 sec off Ravager (main-hand hit only, once per cast)'),
+(278650, 0, 201, 'cast', 0, '293180 293217 293218 293219 293220 1143180', 100, 0, '33757 1133757', '', '', '', '278654', 0, 0, 'WCME: Will of Pa''ku: Ravager cast while Windfury Weapon is on gives Pa''ku''s Wrath'),
 (299956, 0, 200, 'cast', 0, '1101495 1114269 1114270 1114271 1119306 1120909 1120910 1127067 1136916 1148998 1148999 1153339', 100, 0, '', '', '', '', '', 0, 0, 'WCME: Divine Ferocity: the CoA Mongoose Bite and Counterattack ranks (core rule 0/0 lists stock only)'),
 (299968, 0, 200, 'damage', 0, '1495 1496 2973 14260 14261 14262 14263 14264 14265 14266 14269 14270 14271 14279 27014 31566 32915 36916 48995 48996 53339 63087 304263 355251 355252 355639 700036 831566 901004 1101495 1102973 1114260 1114261 1114262 1114263 1114264 1114265 1114266 1114269 1114270 1114271 1127014 1136916 1148995 1148996 1153339 1163087 3001495', 100, 0, '', '299969', '', '', '299971', 0, 0, 'WCME: Permafrost Wound: Mongoose Bite or Raptor Strike extends the bleed by 1 sec');
 DELETE FROM `coa_mystic_enchant_aura_link` WHERE `enchant_spell` = 271665;
