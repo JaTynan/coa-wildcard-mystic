@@ -9,10 +9,14 @@
 # Real players never enter a shadow copy. Everything that looks up "the" continent (world events, CoA Live, caravans,
 # boats, GM commands) keeps finding the real map, which is unchanged.
 #
-# The shadow copy: loads database spawns around its bots only (grids load lazily), never saves respawn times or an
-# instance id to the database, has no boats or zeppelins, and stays loaded until shutdown. A bot saved while in it
-# logs back in at the same place (instance id 0); bots log in to the shadow copy and come out within a second if a
-# player is near. Once a minute Timing.log (logger time.update) gets one "Shadow layer:" line per map.
+# The shadow copy: loads database spawns around its bots only (its grids load lazily; the real map's terrain, vmap and
+# mmap tiles are all loaded once at start, on the world thread, because they are shared and load without a lock),
+# never saves respawn times or an instance id to the database, has no boats or zeppelins, gets game event spawns like
+# the real map, and stays loaded until shutdown. Bots log in to the real map and the check moves the far ones out;
+# a bot saved in the shadow copy logs back in at the same place. Moves happen out of combat, out of duels, off
+# flights and boats; moves into the real map go nearest-first (SwapsInPerCheck a check), moves out SwapsPerCheck a
+# check. Bots grouped with a real player, and bots CoA World borrows for an event, stay in the real map. Crow's Cache
+# spawns in the real map only. Once a minute Timing.log (logger time.update) gets one "Shadow layer:" line per map.
 #
 # Off by default: Wildcard.ShadowLayer.Enable = 0 (read once at start). Needs C1-map-timing-log.ps1 first (its
 # include line in MapMgr.cpp is part of an anchor). Run by the build from the workspace root. Listed in CHANGES.md.
@@ -48,6 +52,7 @@ struct WcmeShadowLayerConfig
     float swapOutRange = 350.0f;
     uint32_t checkMs = 1000;
     uint32_t swapsPerCheck = 10;
+    uint32_t swapsInPerCheck = 30;
 
     static WcmeShadowLayerConfig const& Get()
     {
@@ -76,6 +81,8 @@ private:
                                          config.swapInRange + 50.0f);
         config.checkMs = (std::max)(sConfigMgr->GetOption<uint32_t>("Wildcard.ShadowLayer.CheckMs", 1000), 100u);
         config.swapsPerCheck = (std::max)(sConfigMgr->GetOption<uint32_t>("Wildcard.ShadowLayer.SwapsPerCheck", 10), 1u);
+        config.swapsInPerCheck = (std::max)(sConfigMgr->GetOption<uint32_t>("Wildcard.ShadowLayer.SwapsInPerCheck", 30),
+                                            1u);
         return config;
     }
 };
@@ -145,15 +152,35 @@ Edit-Core $mgrH @'
 '@ 'the scripted-private map store in MapMgr'
 
 $mgr = 'core/src/server/game/Maps/MapMgr.cpp'
-Edit-Core $mgr "#include `"MapMgr.h`"`n" "#include `"MapMgr.h`"`n#include `"WcmeShadowLayer.h`"`n" 'the MapMgr.h include'
+Edit-Core $mgr "#include `"MapMgr.h`"`n" "#include `"MapMgr.h`"`n#include `"Group.h`"`n#include `"WcmeShadowLayer.h`"`n" 'the MapMgr.h include'
+Edit-Core $mgr @'
+Map* MapMgr::CreateMap(uint32 id, Player* player)
+{
+'@ @'
+static bool WcmeGroupHasRealPlayer(Player* player)
+{
+    Group* group = player->GetGroup();
+    if (!group)
+        return false;
+    for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
+        if (Player* member = ref->GetSource())
+            if (!member->GetSession() || !member->GetSession()->IsBot())
+                return true;
+    return false;
+}
+
+Map* MapMgr::CreateMap(uint32 id, Player* player)
+{
+'@ 'the start of MapMgr::CreateMap'
 Edit-Core $mgr @'
     Map* m = CreateBaseMap(id);
 
     if (m && m->Instanceable())
 '@ @'
     // Wildcard (patch D4): a bot the swap check placed in the shadow layer enters the continent's shadow copy.
-    if (entry && player && !entry->Instanceable() && player->WcmeInShadowLayer &&
-        player->GetScriptedPrivateMapId() != id && player->GetSession() && player->GetSession()->IsBot())
+    if (entry && player && !entry->Instanceable() && player->WcmeInShadowLayer && !player->WcmeKeepInRealMap &&
+        player->GetScriptedPrivateMapId() != id && player->GetSession() && player->GetSession()->IsBot() &&
+        !WcmeGroupHasRealPlayer(player))
     {
         if (Map* shadow = FindWcmeShadowMap(id))
             return shadow;
@@ -180,7 +207,7 @@ void MapMgr::CreateWcmeShadowMaps()
 
     _wcmeShadowMapsCreated = true;
     WcmeShadowLayerConfig const& config = WcmeShadowLayerConfig::Get();
-    if (!config.enabled)
+    if (!config.enabled || GameTime::IsSimulated())
         return;
 
     for (uint32 mapId : config.maps)
@@ -192,7 +219,14 @@ void MapMgr::CreateWcmeShadowMaps()
             continue;
         }
 
+        // The real map's terrain, vmap and mmap tiles are shared and loaded without a lock; load every one now, on
+        // the world thread, so the shadow copy's thread never loads a tile while the real map's thread reads them.
+        // Grids are never unloaded while the server runs, so they stay.
         Map* parent = CreateBaseMap(mapId);
+        for (uint32 gridX = 0; gridX < MAX_NUMBER_OF_GRIDS; ++gridX)
+            for (uint32 gridY = 0; gridY < MAX_NUMBER_OF_GRIDS; ++gridY)
+                parent->EnsureGridCreated(GridCoord(gridX, gridY));
+
         Map* shadow = new Map(mapId, GenerateInstanceId(), REGULAR_DIFFICULTY, parent);
         shadow->SetWcmeShadowLayer();
         _wcmeShadowMaps[mapId] = shadow;
@@ -262,15 +296,51 @@ void MapMgr::UnloadAll()
 
 '@ 'the start of MapMgr::UnloadAll'
 
+$mgrH2 = 'core/src/server/game/Maps/MapMgr.h'
+Edit-Core $mgrH2 @'
+    for (auto& privatePair :
+        _scriptedPrivateWorldMaps)
+    {
+        worker(privatePair.second);
+    }
+}
+'@ @'
+    for (auto& privatePair :
+        _scriptedPrivateWorldMaps)
+    {
+        worker(privatePair.second);
+    }
+
+    for (auto& shadowPair : _wcmeShadowMaps)
+        worker(shadowPair.second);
+}
+'@ 'the private world maps in MapMgr::DoForAllMaps'
+Edit-Core $mgrH2 @'
+            worker(privatePair.second);
+        }
+    }
+}
+'@ @'
+            worker(privatePair.second);
+        }
+    }
+
+    auto shadowItr = _wcmeShadowMaps.find(mapId);
+    if (shadowItr != _wcmeShadowMaps.end())
+        worker(shadowItr->second);
+}
+'@ 'the private world maps in MapMgr::DoForAllMapsWithMapId'
+
 # 3. Player: which layer a bot belongs to, and no shadow instance id saved to the database.
 $playerH = 'core/src/server/game/Entities/Player/Player.h'
 Edit-Core $playerH @'
     explicit Player(WorldSession* session);
 '@ @'
     explicit Player(WorldSession* session);
-    // Wildcard (patch D4): a bot in the shadow layer enters a continent's shadow copy (bots only, set by the swap
-    // check; true so bots log in to the shadow copy and come out at once when a real player is near).
-    bool WcmeInShadowLayer = true;
+    // Wildcard (patch D4): a bot the swap check placed in the shadow layer enters a continent's shadow copy; a bot
+    // CoA World has borrowed for an event stays in the real map.
+    bool WcmeInShadowLayer = false;
+    bool WcmeKeepInRealMap = false;
 '@ 'the Player constructor declaration'
 $player = 'core/src/server/game/Entities/Player/Player.cpp'
 Edit-Core $player @'
@@ -298,7 +368,10 @@ void AddSC_AscensionAdventurerCache()
 #include "MapMgr.h"
 #include "WcmeShadowLayer.h"
 #include "WorldSessionMgr.h"
+#include <algorithm>
+#include <limits>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 // Wildcard (patch D4): once a second, bots near a real player (or grouped with one, or with a bot that is) move to
@@ -333,30 +406,33 @@ public:
                 humans[player->GetMapId()].push_back(player->GetPosition());
         }
 
-        uint32 swaps = 0;
+        std::vector<std::pair<float, Player*>> toReal;
+        uint32 toShadowMoves = 0;
         for (Player* bot : bots)
         {
-            Map* map = bot->GetMap();
-            bool const inShadow = map->IsWcmeShadowLayer();
+            bool const inShadow = bot->GetMap()->IsWcmeShadowLayer();
             Counts& counts = _counts[bot->GetMapId()];
             ++(inShadow ? counts.shadowSeen : counts.realSeen);
-            if (swaps >= config.swapsPerCheck || !CanSwap(bot))
+            if (!CanSwap(bot))
                 continue;
 
-            bool const wantReal = WantsReal(bot, humans, inShadow ? config.swapInRange : config.swapOutRange);
-            if (wantReal != inShadow || (!wantReal && bot->IsInCombat()))
-                continue;
-
-            bot->WcmeInShadowLayer = !wantReal;
-            if (bot->TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
-                                bot->GetOrientation(), 0, nullptr, true))
+            float const distance = RealPlayerDistance(bot, humans);
+            bool const wantReal = distance < (inShadow ? config.swapInRange : config.swapOutRange);
+            if (inShadow && wantReal)
+                toReal.emplace_back(distance, bot);
+            else if (!inShadow && !wantReal && toShadowMoves < config.swapsPerCheck && Swap(bot, true))
             {
-                ++swaps;
-                ++(wantReal ? counts.toReal : counts.toShadow);
+                ++toShadowMoves;
+                ++counts.toShadow;
             }
-            else
-                bot->WcmeInShadowLayer = inShadow;
         }
+
+        std::sort(toReal.begin(), toReal.end(), [](auto const& a, auto const& b) { return a.first < b.first; });
+        if (toReal.size() > config.swapsInPerCheck)
+            toReal.resize(config.swapsInPerCheck);
+        for (auto const& [distance, bot] : toReal)
+            if (Swap(bot, false))
+                ++_counts[bot->GetMapId()].toReal;
 
         ++_checks;
         if (_logTimer >= 60000)
@@ -383,37 +459,53 @@ private:
 
     static bool CanSwap(Player* bot)
     {
-        return bot->IsAlive() && !bot->IsBeingTeleported() && !bot->IsInFlight() && !bot->GetTransport() &&
-               !bot->GetMap()->IsScriptedPrivateInstance() && bot->GetSession() && !bot->GetSession()->PlayerLogout();
+        return bot->IsAlive() && !bot->IsInCombat() && !bot->duel && !bot->IsBeingTeleported() &&
+               !bot->IsInFlight() && !bot->GetTransport() && !bot->GetMap()->IsScriptedPrivateInstance() &&
+               bot->GetSession() && !bot->GetSession()->PlayerLogout();
     }
 
-    static bool NearHuman(Player* player, std::unordered_map<uint32, std::vector<Position>> const& humans, float range)
+    static bool Swap(Player* bot, bool toShadow)
     {
-        auto itr = humans.find(player->GetMapId());
-        if (itr == humans.end())
-            return false;
-        for (Position const& human : itr->second)
-            if (player->GetExactDist2d(human.GetPositionX(), human.GetPositionY()) < range)
-                return true;
+        bot->WcmeInShadowLayer = toShadow;
+        if (bot->TeleportTo(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+                            bot->GetOrientation(), 0, nullptr, true))
+            return true;
+        bot->WcmeInShadowLayer = !toShadow;
         return false;
     }
 
-    static bool WantsReal(Player* bot, std::unordered_map<uint32, std::vector<Position>> const& humans, float range)
+    static float NearestHuman(Player* player, std::unordered_map<uint32, std::vector<Position>> const& humans)
     {
+        float nearest = std::numeric_limits<float>::max();
+        auto itr = humans.find(player->GetMapId());
+        if (itr == humans.end())
+            return nearest;
+        for (Position const& human : itr->second)
+            nearest = (std::min)(nearest, player->GetExactDist2d(human.GetPositionX(), human.GetPositionY()));
+        return nearest;
+    }
+
+    // 0 when the bot must be in the real map (a real player in its group, or borrowed by CoA World); otherwise the
+    // distance from it, or from any bot of its group on the same map, to the nearest real player.
+    static float RealPlayerDistance(Player* bot, std::unordered_map<uint32, std::vector<Position>> const& humans)
+    {
+        if (bot->WcmeKeepInRealMap)
+            return 0.0f;
         Group* group = bot->GetGroup();
         if (!group)
-            return NearHuman(bot, humans, range);
+            return NearestHuman(bot, humans);
+        float nearest = NearestHuman(bot, humans);
         for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
         {
             Player* member = ref->GetSource();
-            if (!member)
+            if (!member || member == bot)
                 continue;
-            if (!member->GetSession() || !member->GetSession()->IsBot())
-                return true;
-            if (member->IsInWorld() && member->GetMapId() == bot->GetMapId() && NearHuman(member, humans, range))
-                return true;
+            if (!member->GetSession() || !member->GetSession()->IsBot() || member->WcmeKeepInRealMap)
+                return 0.0f;
+            if (member->IsInWorld() && member->GetMapId() == bot->GetMapId())
+                nearest = (std::min)(nearest, NearestHuman(member, humans));
         }
-        return false;
+        return nearest;
     }
 
     uint32 _checkTimer = 0;
@@ -431,3 +523,49 @@ Edit-Core $cache @'
     new world_pvp_kill_xp();
     new wcme_shadow_layer_swaps();
 '@ 'the world_pvp_kill_xp registration'
+
+# 5. Crow's Cache spawns its crow and chest in the real map only.
+Edit-Core 'core/src/server/coa/AscensionCrowsCache.cpp' @'
+        if (!enabled || map->Instanceable())
+            return;
+        std::lock_guard lock(mutex);
+'@ @'
+        if (!enabled || map->Instanceable() || map->IsWcmeShadowLayer())
+            return;
+        std::lock_guard lock(mutex);
+'@ "the map check in Crow's Cache OnMapUpdate"
+
+# 6. A bot CoA World borrows for an event (gold rush, invasion, capital raid) stays in the real map, where the
+#    event spawns.
+$borrow = 'core/modules/mod-playerbots/src/Ai/Coa/World/CoaWorldBots.cpp'
+function Edit-Squid($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "SQUID changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+Edit-Squid $borrow @'
+            g_borrowed[owner].push_back(borrowed);
+            g_borrowedSet.insert(borrowed.guid);
+'@ @'
+            g_borrowed[owner].push_back(borrowed);
+            g_borrowedSet.insert(borrowed.guid);
+            bot->WcmeKeepInRealMap = true;  // Wildcard (patch D4)
+'@ 'the borrow in SendOne'
+Edit-Squid $borrow @'
+            g_borrowedSet.erase(b.guid);
+            Player* bot = ObjectAccessor::FindPlayer(b.guid);
+'@ @'
+            g_borrowedSet.erase(b.guid);
+            Player* bot = ObjectAccessor::FindPlayer(b.guid);
+            if (bot)
+                bot->WcmeKeepInRealMap = false;  // Wildcard (patch D4)
+'@ 'the release in ReleaseBots'
+Edit-Squid $borrow @'
+        g_borrowedSet.erase(guid);
+        if (itr->second.empty())
+'@ @'
+        g_borrowedSet.erase(guid);
+        if (Player* forgotten = ObjectAccessor::FindPlayer(guid))
+            forgotten->WcmeKeepInRealMap = false;  // Wildcard (patch D4)
+        if (itr->second.empty())
+'@ 'the release in ForgetBot'
