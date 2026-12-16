@@ -3,7 +3,7 @@
 # 60-manaforged-barrier.ps1 (its WcmeManaforged namespace and Power Surge state). Spells and card:
 # client-patch/custom_spells.py and custom_cards.py; spell_proc, spell_bonus_data, spell_threat and
 # wcme_enchant_teach rows: sql/enchants/327-phaseblade-vanguard.sql.
-# - With the card and a one-handed weapon in each hand, the Barrier's mana absorb (9990009) is off. Overcharged Ward
+# - With the card and a weapon in each hand, the Barrier's mana absorb (9990009) is off. Overcharged Ward
 #   replaces it: ready (9990087) in the Barrier with two weapons, it fires when damage would leave you below 75% health
 #   (9990088, 4 sec). Firing eats your mana, up to 25% of maximum (James, 16 Dec: low mana, small ward, nothing left
 #   for abilities), and the ward stops the part of that hit under 75% and every later hit at 1 of that mana a point;
@@ -14,7 +14,8 @@
 #   weapons (9990091, 9990092), swing both weapons at the end, and 0.8 sec later dash back striking again for half.
 #   Phasing (9990093) makes attacks miss during each dash. Below 50% health its cooldown is 6 sec instead of 12.
 # - Twin Strikes (9990095), Phase Swap (9990096) and Disrupting Pulse (9990097) are taught by the card's script while
-#   it is on. Phase Swap moves creatures only (players and bosses are interrupted). Disrupting Pulse (James's numbers,
+#   it is on. Phase Swap interrupts only what a normal interrupt could, and moves only free-moving creatures (not
+#   players, bosses, pets, totems, triggers, rooted or stunned creatures, or grip-immune ones). Disrupting Pulse (James's numbers,
 #   16 Dec) has 2 charges, each back in 90 sec, and gives enemies within 10 yards of the target 30% less chance to hit
 #   for 3 sec (9990098); the client's charge category 9002 matches (client-patch/custom_spells.py).
 # Run by the build from the workspace root, after every earlier script. Throws if an anchor is gone. Listed in CHANGES.md.
@@ -196,6 +197,8 @@ class spell_wcme_phaseblade_vanguard : public AuraScript
 {
     PrepareAuraScript(spell_wcme_phaseblade_vanguard);
 
+    uint64 _swingSurgeReady = 0;
+
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         DamageInfo* damage = eventInfo.GetDamageInfo();
@@ -207,9 +210,9 @@ class spell_wcme_phaseblade_vanguard : public AuraScript
         PreventDefaultAction();
         Player* player = GetTarget()->ToPlayer();
         WcmeVanguard::Recharge(player, WcmeVanguard::RechargePerHitMs);
-        if (!WcmeVanguard::Ready(player) || uint64(GameTime::GetGameTimeMS().count()) < player->WcmeSurgeReady || !roll_chance_i(50))
+        if (!WcmeVanguard::Ready(player) || uint64(GameTime::GetGameTimeMS().count()) < _swingSurgeReady || !roll_chance_i(50))
             return;
-        player->WcmeSurgeReady = GameTime::GetGameTimeMS().count() + WcmeVanguard::SurgeFromSwingsMs;
+        _swingSurgeReady = GameTime::GetGameTimeMS().count() + WcmeVanguard::SurgeFromSwingsMs;
         uint32 const missing = player->GetMaxPower(POWER_MANA) - player->GetPower(POWER_MANA);
         if (int32 const tick = int32(missing * 0.3f / 4.0f))
             WcmeManaforged::Lasting(player, WcmeManaforged::Surge, 4000, tick);
@@ -362,6 +365,8 @@ class spell_wcme_phase_lunge : public SpellScript
             return SPELL_FAILED_EQUIPPED_ITEM_CLASS;
         if (player->HasAuraType(SPELL_AURA_MOD_ROOT) || player->HasUnitState(UNIT_STATE_ROOT))
             return SPELL_FAILED_ROOTED;
+        if (player->GetTransport())
+            return SPELL_FAILED_NOT_ON_TRANSPORT;
         if (player->HasAura(WcmeVanguard::Lunging) || !WcmeVanguard::CanMove(player))
             return SPELL_FAILED_DONT_REPORT;
         return SPELL_CAST_OK;
@@ -458,7 +463,7 @@ class spell_wcme_twin_strikes : public SpellScript
     }
 };
 
-// 9990096 - Phase Swap: swap places with an enemy and interrupt it; players and bosses are interrupted but not moved.
+// 9990096 - Phase Swap: swap places with a free-moving creature and interrupt what a normal interrupt could.
 class spell_wcme_phase_swap : public SpellScript
 {
     PrepareSpellScript(spell_wcme_phase_swap);
@@ -479,13 +484,40 @@ class spell_wcme_phase_swap : public SpellScript
         Unit* enemy = GetHitUnit();
         if (!player || !enemy || !enemy->IsAlive())
             return;
-        enemy->InterruptNonMeleeSpells(false);
-        if (!enemy->IsCreature() || WcmeVanguard::IsBoss(enemy) || enemy->GetVehicle() || enemy->GetVehicleKit() || enemy->IsInFlight())
+        Interrupt(enemy);
+        if (!CanSwapWith(enemy))
             return;
         Position const mine = player->GetPosition();
         Position const theirs = enemy->GetPosition();
         player->NearTeleportTo(theirs.GetPositionX(), theirs.GetPositionY(), theirs.GetPositionZ(), player->GetOrientation());
         enemy->NearTeleportTo(mine.GetPositionX(), mine.GetPositionY(), mine.GetPositionZ(), enemy->GetOrientation());
+    }
+
+    static void Interrupt(Unit* enemy)
+    {
+        for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+        {
+            Spell* spell = enemy->GetCurrentSpell(type);
+            if (!spell || !spell->IsInterruptable())
+                continue;
+            SpellInfo const* info = spell->m_spellInfo;
+            bool const casting = spell->getState() == SPELL_STATE_CASTING
+                || (spell->getState() == SPELL_STATE_PREPARING && spell->GetCastTime() > 0);
+            bool const flagged = type == CURRENT_GENERIC_SPELL
+                ? (info->InterruptFlags & SPELL_INTERRUPT_FLAG_INTERRUPT) != 0
+                : (info->ChannelInterruptFlags & CHANNEL_INTERRUPT_FLAG_INTERRUPT) != 0;
+            if (casting && flagged && info->PreventionType == SPELL_PREVENTION_TYPE_SILENCE)
+                enemy->InterruptSpell(type, false);
+        }
+    }
+
+    static bool CanSwapWith(Unit* enemy)
+    {
+        Creature* creature = enemy->ToCreature();
+        return creature && !WcmeVanguard::IsBoss(enemy) && !creature->IsTotem() && !creature->IsTrigger()
+            && !creature->IsPet() && !creature->GetOwnerGUID() && !creature->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED)
+            && !creature->HasAuraType(SPELL_AURA_MOD_ROOT) && !creature->GetVehicle() && !creature->GetVehicleKit()
+            && !creature->IsInFlight() && !creature->m_spellImmune[IMMUNITY_MECHANIC].count(MECHANIC_GRIP);
     }
 
     void Register() override

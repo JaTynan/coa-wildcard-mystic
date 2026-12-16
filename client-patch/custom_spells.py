@@ -684,7 +684,7 @@ SPELLS[TWILIGHT_MAELSTROM] = ('Twilight Maelstrom',
                               ICON_CORRUPTED_MAELSTROM, 5, [(ADD_PCT_MODIFIER, -20, SPELLMOD_CASTING_TIME)],
                               {4: 0, 36: 1, 40: LASTS_30_SEC})
 SPELLS[VANGUARD_CARD] = ('Phaseblade Vanguard',
-                          'Requires Mana-forged Barrier and a one-handed weapon in each hand. The Barrier no longer '
+                          'Requires Mana-forged Barrier and a weapon in each hand. The Barrier no longer '
                           'drains mana as you are hit. Instead, when damage would leave you below 75% health, '
                           'Overcharged Ward eats your mana, up to 25% of your maximum, and stops all damage for 4 sec, '
                           'spending 1 of that mana per point. It gives back what it did not spend. With little mana '
@@ -731,8 +731,8 @@ SPELLS[TWIN_STRIKES] = ('Twin Strikes',
                         {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 6000, 40: 0, 46: RANGE_MELEE, 71: EFFECT_DUMMY,
                          74: 1, 86: TARGET_ENEMY, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MELEE})
 SPELLS[PHASE_SWAP] = ('Phase Swap',
-                      'Swap places with an enemy, interrupting any spell it is casting. Players and bosses are '
-                      'interrupted but not moved.',
+                      'Swap places with an enemy, interrupting its spellcasting. Players, bosses and enemies '
+                      'that are rooted, stunned or cannot be moved are interrupted but stay put.',
                       '', ICON_SHADOWSTEP, 0, [],
                       {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 20000, 40: 0, 46: RANGE_20_YARDS, 71: EFFECT_DUMMY,
                        74: 1, 86: TARGET_ENEMY, 131: VISUAL_BLINK, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
