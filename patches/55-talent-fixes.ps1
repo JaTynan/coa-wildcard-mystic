@@ -8683,3 +8683,86 @@ $text = $text.Replace($size, $size.Replace('31', '42'))
 $text = $text.Replace($storm, $aether + $storm)
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 13 (17 Dec 2026; priority-1 code rows: the Mangle and Spree copies). Bound in sql/enchants/330.
+# - Dusk, Dawn, Flame and Frost Mangle (939060/939120/939180/939240, Mystic Enchants 850069-850072): like Aether Mangle
+#   (batch 12), the rank spell is only a book entry and the Cat (+20) and Bear (+40) spells come from the core's
+#   entry-spell table, which had no rows for them, so they were never taught. Rows added (patch 43's copy in step).
+# - Flare, Storm, Void, Dawn and Aether Spree (913450/913456/913459/913462/913465): copies of Frost Spree with no script,
+#   so they did nothing. The Frost Spree script now strikes with the spell after the one it runs for (each Spree's
+#   Blitz, the next id), and file 330 binds it to the five copies. The cast's first strike now lands once, not once
+#   per enemy in range (Frost Spree too), so a cast is 1 + 4 strikes as the tooltips say.
+Write-Host "Patch: ability review batch 13 (Mangle copies teaching, Spree copies)"
+& {
+$file = 'core/src/server/coa/AscensionWildcard.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$size = "constexpr std::array<EntrySpells, 42> ENTRY_SPELLS = { {`n"
+$storm = "    { 850073, { 939300 } },`n"
+foreach ($anchor in @($size, $storm)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionWildcard.cpp has no single: $($anchor.Trim())" }
+}
+$rows = ''
+foreach ($mangle in @(@(850069, 939060), @(850070, 939120), @(850071, 939180), @(850072, 939240))) {
+    $rows += "    { $($mangle[0]), { $($mangle[1]) } },`n"
+    foreach ($rank in 0..9) { $rows += "    { $($mangle[1] + $rank), { $($mangle[1] + 20 + $rank), $($mangle[1] + 40 + $rank) } },`n" }
+}
+$text = $text.Replace($size, $size.Replace('42', '86'))
+$text = $text.Replace($storm, $rows + $storm)
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionWildcardFrostSpree.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$validate = @'
+    bool Validate(SpellInfo const*) override
+    {
+        return ValidateSpellInfo({FrostBlitz});
+    }
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($validate))).Count -ne 2) { throw "Core changed: AscensionWildcardFrostSpree.cpp has not exactly two Frost Blitz Validate blocks" }
+$text = $text.Replace($validate, @'
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({spellInfo->Id + 1});
+    }
+'@.Replace("`r`n", "`n"))
+$edits = @()
+$edits += ,@(@'
+void FrostSpreeAssault(Unit* caster, Unit* target)
+'@, @'
+void FrostSpreeAssault(Unit* caster, Unit* target, uint32 blitz)
+'@, 'FrostSpreeAssault signature')
+$edits += ,@(@'
+    caster->CastSpell(target, FrostBlitz, true);
+'@, @'
+    caster->CastSpell(target, blitz, true);
+'@, 'Frost Blitz cast')
+$edits += ,@(@'
+            FrostSpreeAssault(GetTarget(), target);
+'@, @'
+            FrostSpreeAssault(GetTarget(), target, GetId() + 1);
+'@, 'periodic assault')
+$edits += ,@(@'
+    void HandleDummy(SpellEffIndex)
+    {
+        if (Unit* target = GetHitUnit())
+            FrostSpreeAssault(GetCaster(), target);
+    }
+'@, @'
+    void HandleDummy(SpellEffIndex)
+    {
+        Unit* target = GetHitUnit();
+        if (!target || _assaulted)
+            return;
+        _assaulted = true;
+        FrostSpreeAssault(GetCaster(), target, GetSpellInfo()->Id + 1);
+    }
+
+    bool _assaulted = false;
+'@, 'first assault')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionWildcardFrostSpree.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
