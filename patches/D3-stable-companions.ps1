@@ -2,11 +2,14 @@
 # 16 Dec 2026): a build that trades damage for more pets. While your pet is out, the pet in stable slot 1 (Second) or 2
 # (Third) follows you as a guardian copy. Spells and cards: client-patch/custom_spells.py and custom_cards.py (files
 # 150 and 184); no other SQL.
-# - The copy is a controllable guardian (summon category ally, type pet), so it never takes the pet slot and is never
+# - The copy is a controllable guardian (summon category ally, type pet, flag 0x200 so Map::SummonCreature makes a
+#   Guardian), so it never takes the pet slot (Minion::setDeathState's handover skips it too) and is never
 #   saved: the stable row is only read. It takes the stabled pet's creature, model and level (at most yours), hunter
 #   pet base stats, the hunter pet scaling auras (34902-34904, 61017: the same owner shares as your pet) and pet
 #   avoidance. Its learned spells are read once per summon from pet_spell (asynchronous): passives and talents are
-#   applied, and the abilities the stabled pet had on autocast (up to 4) are cast by its pet AI. Focus refills 6 a second.
+#   applied, and the abilities the stabled pet had on autocast (up to 4) are cast by its pet AI. The wild creature's own
+#   spells are cleared at summon. Focus refills 6 a second. Unit::SetMinion never hands the pet bar to a copy, and the
+#   check gives the bar back to the pet if anything else left it elsewhere.
 # - It comes and goes with your pet: Call Pet calls it, Dismiss Pet sends it away, mounting and flights hold it like
 #   the pet. A dead copy stays down until Revive Pet brings your pet back to life, or you dismiss and call your pet.
 #   Swapping the stabled pet replaces the copy. A copy more than 60 yards away is summoned again beside you.
@@ -55,6 +58,32 @@ $replacement = @'
 '@
 Edit-Core 'core/src/server/game/Handlers/PetHandler.cpp' $anchor $replacement 'the controlled units loop in WorldSession::HandlePetAction'
 
+$anchor = "                    if ((*itr)->IsAlive() && (*itr)->GetEntry() == GetEntry())`n"
+$replacement = @'
+                    // Wildcard (patch D3): a stable companion of the same creature never takes over the pet slot.
+                    if ((*itr)->IsAlive() && (*itr)->GetEntry() == GetEntry() &&
+                        (*itr)->GetUInt32Value(UNIT_CREATED_BY_SPELL) != 9990099 &&
+                        (*itr)->GetUInt32Value(UNIT_CREATED_BY_SPELL) != 9990100)
+
+'@
+Edit-Core 'core/src/server/game/Entities/Creature/TemporarySummon.cpp' $anchor $replacement 'the pet handover in Minion::setDeathState'
+
+$anchor = @'
+                    if (!(*itr)->HasUnitTypeMask(UNIT_MASK_CONTROLLABLE_GUARDIAN))
+                        continue;
+
+'@
+$replacement = @'
+                    if (!(*itr)->HasUnitTypeMask(UNIT_MASK_CONTROLLABLE_GUARDIAN))
+                        continue;
+                    // Wildcard (patch D3): the pet bar is never handed to a stable companion.
+                    if ((*itr)->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 9990099 ||
+                        (*itr)->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 9990100)
+                        continue;
+
+'@
+Edit-Core 'core/src/server/game/Entities/Unit/Unit.cpp' $anchor $replacement 'the pet bar handover in Unit::SetMinion'
+
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 
 $anchor = "void AddSC_AscensionAdventurerCache()`n{`n"
@@ -78,7 +107,7 @@ namespace WcmeCompanions
     constexpr int32 FocusPerCheck = 6;
     constexpr float LeashYards = 60.0f;
     constexpr float FollowAngles[2] = {float(M_PI), float(M_PI * 1.5)};
-    SummonPropertiesEntry const Properties = {0, SUMMON_CATEGORY_ALLY, 0, SUMMON_TYPE_PET, 0, 0};
+    SummonPropertiesEntry const Properties = {0, SUMMON_CATEGORY_ALLY, 0, SUMMON_TYPE_PET, 0, 0x200};
 
     inline bool IsCompanionSpell(uint32 spellId)
     {
@@ -105,6 +134,16 @@ namespace WcmeCompanions
         player->WcmeCompanionPetNumber[slot] = 0;
     }
 
+    void ForgetTemplateSpells(Creature* companion)
+    {
+        for (uint32 spellId : companion->m_spells)
+            if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId))
+                if (spellInfo->IsPassive())
+                    companion->RemoveAurasDueToSpell(spellId);
+        std::fill(std::begin(companion->m_spells), std::end(companion->m_spells), 0);
+        companion->GetCharmInfo()->InitCharmCreateSpells();
+    }
+
     void LearnStabledSpells(ObjectGuid playerGuid, ObjectGuid companionGuid, PreparedQueryResult result)
     {
         Player* player = ObjectAccessor::FindPlayer(playerGuid);
@@ -113,7 +152,6 @@ namespace WcmeCompanions
         Creature* companion = ObjectAccessor::GetCreature(*player, companionGuid);
         if (!companion || !companion->IsAlive() || !companion->GetCharmInfo())
             return;
-        std::fill(std::begin(companion->m_spells), std::end(companion->m_spells), 0);
         uint8 actives = 0;
         do
         {
@@ -131,6 +169,10 @@ namespace WcmeCompanions
                 companion->m_spells[actives++] = spellId;
         } while (result->NextRow());
         companion->GetCharmInfo()->InitCharmCreateSpells();
+        for (uint8 i = 0; i < actives; ++i)
+            if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(companion->m_spells[i]))
+                if (spellInfo->IsAutocastable())
+                    companion->GetCharmInfo()->ToggleCreatureAutocast(spellInfo, true);
     }
 
     void Summon(Player* player, Pet* pet, uint8 slot, PetStable::PetInfo const& info)
@@ -145,6 +187,7 @@ namespace WcmeCompanions
             return;
         }
         Guardian* companion = static_cast<Guardian*>(summon);
+        ForgetTemplateSpells(companion);
         uint8 const level = std::clamp<uint8>(info.Level, 1, player->GetLevel());
         if (level != companion->GetLevel())
             companion->InitStatsForLevel(level);
@@ -190,7 +233,13 @@ namespace WcmeCompanions
         bool const petAlive = petOut && pet->IsAlive();
         if ((petAlive && player->WcmeCompanionPetWasDead) || (!petOut && !player->GetTemporaryUnsummonedPetNumber()))
             player->WcmeCompanionDown[0] = player->WcmeCompanionDown[1] = false;
-        player->WcmeCompanionPetWasDead = petOut && !petAlive;
+        if (petOut)
+            player->WcmeCompanionPetWasDead = !petAlive;
+        if (petOut && !player->GetCharmGUID() && player->GetMinionGUID() != pet->GetGUID())
+        {
+            player->SetMinionGUID(pet->GetGUID());
+            player->PetSpellInitialize();
+        }
         bool const canSummon = petOut && player->IsAlive() && !player->IsInFlight() && !player->GetVehicle() &&
             !player->IsBeingTeleported();
 

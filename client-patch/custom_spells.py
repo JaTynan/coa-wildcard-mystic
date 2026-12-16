@@ -770,7 +770,7 @@ for _card, _slot, _toll in ((SECOND_COMPANION, 'first', SECOND_COMPANION_TOLL), 
                      ICON_BESTIAL_WRATH, 0,
                      [(MOD_DAMAGE_PERCENT_DONE, -COMPANION_TOLL_PCT, ALL_SCHOOLS),
                       (MOD_HEALING_DONE_PERCENT, -COMPANION_TOLL_PCT, 0)],
-                     {4: 0x80000000 | DEBUFF})
+                     {4: 0x80000000 | DEBUFF | NO_IMMUNITIES})  # Divine Shield and the like must not strip it
 for _spell, _schools in RESONANCE_PENALTY.items():
     SPELLS[_spell] = ('Resonance', 'Damage with the other elements reduced by 30%.', '', 4828, 0,
                       [(MOD_DAMAGE_PERCENT_DONE, -30, _schools)], {4: HIDDEN})
