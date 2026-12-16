@@ -638,7 +638,7 @@ SPELLS[POLARITY_SHIFT] = ('Polarity Shift',
                           'Flips your Barrier for 15 sec: each enemy that hits you is answered, an Arcane Missile for '
                           'ranged attacks and spells and Polarity Strike for melee, at most once a second per enemy. '
                           'Each answer charges your Arcane Reactor. When it ends, enemies within 30 yards are pulled '
-                          'to you, and your reactor vents once, plus once for every 3 enemies pulled, up to 3 more.',
+                          'to you and your reactor vents once.',
                           'Hits on you are answered with Arcane damage.',
                           ICON_ARCANE_MISSILES, 0, [(DUMMY, 0, 0)],
                           {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 120000, 34: TAKEN_HITS, 35: 100,
