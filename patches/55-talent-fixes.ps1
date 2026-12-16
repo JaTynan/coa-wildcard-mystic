@@ -2779,7 +2779,7 @@ struct npc_wcme_spider_bomb : public ScriptedAI
         enemies.remove_if([player](Unit* enemy) { return !enemy->IsAlive() || !player->IsValidAttackTarget(enemy); });
         if (explosion->MaxAffectedTargets && enemies.size() > explosion->MaxAffectedTargets)
             enemies.resize(explosion->MaxAffectedTargets);
-        int32 const amount = (_base ? _base : explosion->Effects[EFFECT_0].CalcValue()) + // its base with the roll: 29
+        int32 const amount = (_base ? _base : explosion->Effects[EFFECT_0].CalcValue()) + // 29 with the roll, or the Build rank's
             int32(player->GetTotalAttackPowerValue(BASE_ATTACK) * 0.2885f) +
             int32(std::max(0, player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) * 0.15f);
         for (Unit* enemy : enemies)
