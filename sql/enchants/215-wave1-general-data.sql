@@ -34,8 +34,9 @@
 --   patch 55. The CoA copy 1578581-1578591 (its own rank chain, same flags) gets the same row. It has no
 --   SkillLineAbility row, so it may never reach players.
 -- Voice of Bwonsamdi 280920: your periodic damage now sets off Trapped Spirits (280921) at the ticking enemy, as the
---   Witch Doctor version does. It never fired (no proc flags). Outlier: the tooltip gives no chance or cooldown and
---   the Witch Doctor version has none; assumed at most once a second so fast-ticking damage cannot spam it.
+--   Witch Doctor version does. It never fired (no proc flags). The tooltip gives no chance or cooldown, so it copies
+--   the Witch Doctor version (801716): every periodic tick, triggered DoTs included, no cooldown (ability review
+--   batch 6, 16 Dec 2026, replaced the 3 Dec guess of once a second).
 -- Storm Smash 277079 (9 ranks): extra threat. The tooltip gives no amount, so 40% more threat (rulebook, 7 Dec 2026;
 --   ability review batch 5 replaced the 3 Dec guess of 1.5 times, copied from Swipe).
 --
@@ -72,7 +73,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (275358, 0, 10, 0, 425984, 0, 16, 1, 2, 0, 0, 0, 0, 100, 1000, 0),
 (-277080, 0, 0, 0, 0, 0, 139944, 1, 0, 0, 2, 0, 0, 0, 3000, 0),
 (-1578581, 0, 0, 0, 0, 0, 139944, 1, 0, 0, 2, 0, 0, 0, 3000, 0),
-(280920, 0, 0, 0, 0, 0, 262144, 1, 2, 0, 0, 0, 0, 100, 1000, 0);
+(280920, 0, 0, 0, 0, 0, 262144, 1, 2, 0, 2, 0, 0, 100, 0, 0);
 
 -- Links: Devil's Ignition's cooldown cut, Serpent Strike's combo point and buff (cast with each rank), One With The
 -- Light's physical damage cut (on while it is on).
