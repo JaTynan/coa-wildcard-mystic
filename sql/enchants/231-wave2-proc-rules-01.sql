@@ -6,9 +6,12 @@
 --    same Whirlwind list as Titanic Mutilate in 015), at most once a second so a Whirlwind on many targets gives one.
 --    Enrage (14204) is cast only while you have the Enrage talent (stock or CoA ranks), as the tooltip's "if known".
 --    The action table stops at the first rule that matches, so the talent rule comes first and casts both spells.
--- 2. Draconic Slam's buff (271898): one charge, used only by the Slam it changes (AttributesMask 8, as 014 does).
+-- 2. Draconic Slam's buff (271898): one charge, used only by the Slam it changes (AttributesMask 8, as 014 does). It is
+--    used when the Slam finishes (review batch 10): Slam's damage is a second spell it casts, and a charge used at the
+--    cast removed the buff before that hit, so only the instant cast applied, never the extra damage.
 -- 3. Fingers of Death's buff (274171): fired Shadow Lance on any three spells; now only Ice Lance (mage family flag
---    0x20000, every stock and CoA rank). Its 3 charges come from the spell data and stay.
+--    0x20000, every stock and CoA rank). Its 3 charges come from the spell data and stay. Its second effect is off
+--    (review batch 10): file 007's action rule already gives Touch of Death (274172) on each Ice Lance, so it came twice.
 -- 4. Celestial Replenishment (talent 275263): restored mana on every harmful spell; now only when an Eclipse is
 --    triggered, through the core's rule script, exactly as its Epic twin 1574868 (core file rev_20261018_90).
 -- Safe to run again: 000-reset removes owned spell_proc and core_script rows, every action rule and every WCME: rule.
@@ -20,8 +23,8 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
     `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`,
     `Cooldown`, `Charges`) VALUES
 (271784, 0, 0, 0, 0, 0, 0x10, 0x1, 0x2, 0x0, 0x2, 0x6, 0, 100, 1000, 0),
-(271898, 0, 0, 0, 0, 0, 0x10010, 0x7, 0x1, 0x0, 0x8, 0x0, 0, 100, 0, 1),
-(274171, 0, 3, 0x20000, 0, 0, 0x10000, 0x1, 0x2, 0x0, 0x0, 0x0, 0, 100, 0, 3),
+(271898, 0, 0, 0, 0, 0, 0x10010, 0x7, 0x4, 0x0, 0x8, 0x0, 0, 100, 0, 1),
+(274171, 0, 3, 0x20000, 0, 0, 0x10000, 0x1, 0x2, 0x0, 0x0, 0x2, 0, 100, 0, 3),
 (275263, 0, 0, 0, 0, 0, 0x15550, 0x0, 0x3, 0x0, 0x2, 0x0, 0, 0, 0, 0);
 DELETE FROM `wcme_enchant_action` WHERE `enchant_spell` IN (271784);
 INSERT INTO `wcme_enchant_action` (`enchant_spell`, `rule`, `spells`, `school_mask`, `target_aura`, `requires_aura`, `chance`,
