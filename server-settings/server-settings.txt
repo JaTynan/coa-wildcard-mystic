@@ -651,6 +651,19 @@ modules\playerbots.conf | AiPlayerbot.WildcardBuildPool = 8
 # kind's first rebuild searches and records; while it has fewer sets, one rebuild in four searches again. Redone after
 # every restart. 0 = off. Read at server start.
 modules\playerbots.conf | AiPlayerbot.WildcardGearPool = 8
+# Smoother rebuilds (16 Dec, James: "smooth out the rare bursts then speed up strategy resets"; patch B9, needs the
+# build with it). An LFG ask in chat rebuilt every offered bot far from the player's level at once (7 in one tick,
+# a 3.7 s freeze on 11 Dec): now at most this many offered bots of one ask are rebuilt, the rest of the offers come
+# from bots already in level range (an ask may get fewer offers). 0 = no limit (before). Read at each config load.
+modules\playerbots.conf | AiPlayerbot.CoaLfgRebuildsPerAsk = 1
+# Every recruit (LFG offers, recruit and raid commands) takes a bot that needs no rebuild before one on the player's
+# map. 0 = map first (before). Read at server start.
+modules\playerbots.conf | AiPlayerbot.CoaRecruitPreferNoRebuild = 1
+# The first full rebuild after a start launches one background thread that drafts every build's missing pool
+# variants (58 builds x WildcardBuildPool, about 3-4 min of one core); later rebuilds of bots moved down copy one
+# instead of drafting it in about 0.4 s on the world thread. Rebuilds.log says when it starts and ends. 0 = off
+# (variants drafted on the world thread as rebuilds need them). Read at server start.
+modules\playerbots.conf | AiPlayerbot.WildcardBuildPoolPrefill = 1
 # Each full rebuild logs its build, gear and total time (patch 21) to Core\Logs\Rebuilds.log, timestamped, kept
 # across restarts. Compare the build and gear times of "pool copy" lines with "draft"/"search" ones.
 worldserver.conf | Appender.Rebuilds=2,4,1,Rebuilds.log,a
