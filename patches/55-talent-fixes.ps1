@@ -12713,8 +12713,10 @@ Set-Content $file $text -NoNewline
 #   kind (direct and over time, as the core's own Test of Faith reads them) and the Hero's own damage (spells, periodic
 #   ticks and melee swings) to targets below 50% health are raised by its amount (4/8/12%). The heal-only CoA, Reborn
 #   and enchant copies (1147558-1147560 and kin) keep the core's own handling.
-# - Mind Melt (talent 14910, 33371): its second effect had no reader. Every damaging periodic effect the Hero casts
-#   gets its amount (3/6%) added to its periodic crit chance, on top of whatever crit chance the effect already had.
+# - Mind Melt (talent 14910, 33371): its second effect had no reader. Every damaging periodic spell effect the Hero
+#   casts on another unit that can crit (magic class, not physical school, not flagged as unable to crit) gets its
+#   amount (3/6%) added to its periodic crit chance, on top of whatever chance it already had; when it had none, the
+#   target's resilience reduces the bonus as it would any spell crit. Bleeds, weapon and no-class DoTs are left out.
 # - Insatiable Blood (talent 102220): casting Hunger for Blood (51662 or the CoA copy 1151662) takes a further second
 #   (its effect 1) off the new cooldown for each of the caster's own bleed effects on the target.
 Write-Host "Patch: ability review batch 21 group A (Improved Flash Heal, Test of Faith, Mind Melt, Insatiable Blood)"
@@ -12786,12 +12788,27 @@ $anchor = @'
 bool AuraEffect::IsAffectedOnSpell(SpellInfo const* spell) const
 '@.Replace("`r`n", "`n")
 $replacement = @'
-    // Wildcard (patch 55): Mind Melt (14910, 33371) adds its amount to the caster's damaging periodic effects.
-    if (caster && caster->IsPlayer() && (GetAuraType() == SPELL_AURA_PERIODIC_DAMAGE ||
+    // Wildcard (patch 55): Mind Melt (14910, 33371) adds its amount to the caster's magic periodic damage that crits.
+    if (caster && caster->IsPlayer() && target != caster && GetSpellInfo()->DmgClass == SPELL_DAMAGE_CLASS_MAGIC &&
+        !GetSpellInfo()->HasAttribute(SPELL_ATTR2_CANT_CRIT) &&
+        !(GetSpellInfo()->GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL) && (GetAuraType() == SPELL_AURA_PERIODIC_DAMAGE ||
         GetAuraType() == SPELL_AURA_PERIODIC_LEECH || GetAuraType() == SPELL_AURA_PERIODIC_DAMAGE_PERCENT))
-        for (AuraEffect const* melt : caster->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS))
-            if (melt->GetMiscValue() == 14910)
-                critChance += melt->GetAmount();
+    {
+        float melt = 0.0f;
+        for (AuraEffect const* effect : caster->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS))
+            if (effect->GetMiscValue() == 14910)
+                melt += effect->GetAmount();
+        if (melt > 0.0f)
+        {
+            if (critChance <= 0.0f)
+            {
+                critChance = 0.0f;
+                if (target)
+                    Unit::ApplyResilience(target, &melt, nullptr, false, CR_CRIT_TAKEN_SPELL);
+            }
+            critChance += melt;
+        }
+    }
 
 '@.Replace("`r`n", "`n") + $anchor
 if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: SpellAuraEffects.cpp has no single end of AuraEffect::CalcPeriodicCritChance" }
@@ -12917,9 +12934,13 @@ Set-Content $file $text -NoNewline
 #   the main target is a player it is knocked back (954877). While a knocked-back target flies (954877, and the twins'
 #   1954877 and 2304877, which already knock any target back), each enemy of the warrior it touches is hit once by the
 #   matching impact spell (954902 / 1954902 / 2304902: small knockback and that copy's weapon damage). Touching means
-#   the bodies come within half a yard along the ground path flown since the last check (every 50 ms and on landing);
-#   height is ignored, and a target that does not move (immune to knockback) touches nothing. The impact spells now
-#   hit the touched enemy itself instead of an area of no size.
+#   the bodies come within half a yard along the ground path flown since the last check (every 50 ms while the flight
+#   aura lasts, and once more when it runs out, not when it is removed early); height is ignored, and a target that
+#   does not move (immune to knockback) touches nothing. The flight auras last about half a second longer than their
+#   knockback's flat-ground flight (954877 / 1954877: 18 yd/s across, 7 up, 0.73 sec, now 1.25 sec; 2304877: 13 up,
+#   1.35 sec, now 1.9 sec), so a drop to lower ground is still covered. The impact spells now hit the touched enemy
+#   itself instead of an area of no size, at up to 100 yards from the warrior (954902 / 1954902 had melee range, so a
+#   touched enemy beyond the warrior's reach took nothing). Each enemy is hit at most once per flight.
 Write-Host "Patch: ability review batch 21 group B (Mental Quickness, Soul Swap, Siegebreaker)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
@@ -12980,12 +13001,14 @@ struct SiegebreakerFlight
 {
     uint32 Flight;
     uint32 Impact;
+    uint32 FlightDurationIndex;
 };
 
 constexpr std::array<uint32, 5> SiegebreakerRanks = { 954876, 955126, 955127, 955128, 955129 };
 constexpr uint32 SiegebreakerKnockback = 954877;
 constexpr std::array<SiegebreakerFlight, 3> SiegebreakerFlights = { {
-    { 954877, 954902 }, { 1954877, 1954902 }, { 2304877, 2304902 } } };
+    { 954877, 954902, 568 }, { 1954877, 1954902, 568 }, { 2304877, 2304902, 489 } } };
+constexpr uint32 SiegebreakerImpactRangeIndex = 6;
 constexpr float SiegebreakerTouchYards = 0.5f;
 constexpr float SiegebreakerMinStepYards = 0.1f;
 
@@ -13074,6 +13097,7 @@ void Restore(Unit* caster, Unit* target, CopiedDot const& dot)
         if (!effect || !(dot.EffectMask & (1 << i)))
             continue;
         effect->ChangeAmount(dot.Effects[i].Amount);
+        effect->SetCanBeRecalculated(false);
         effect->SetCritChance(dot.Effects[i].CritChance);
         effect->SetPctMods(dot.Effects[i].PctMods);
         if (effect->IsPeriodic())
@@ -13113,14 +13137,20 @@ public:
             WcmeB21B::SiegebreakerRanks.end())
             info->Effects[EFFECT_0].RadiusEntry = sSpellRadiusStore.LookupEntry(EFFECT_RADIUS_8_YARDS);
         for (WcmeB21B::SiegebreakerFlight const& form : WcmeB21B::SiegebreakerFlights)
-            if (info->Id == form.Impact)
-                for (SpellEffectInfo& effect : info->Effects)
+        {
+            if (info->Id == form.Flight)
+                info->DurationEntry = sSpellDurationStore.LookupEntry(form.FlightDurationIndex);
+            if (info->Id != form.Impact)
+                continue;
+            info->RangeEntry = sSpellRangeStore.LookupEntry(WcmeB21B::SiegebreakerImpactRangeIndex);
+            for (SpellEffectInfo& effect : info->Effects)
                     if (effect.Effect)
-                    {
-                        effect.TargetA = SpellImplicitTargetInfo(TARGET_UNIT_TARGET_ENEMY);
-                        effect.TargetB = SpellImplicitTargetInfo(0);
-                        effect.RadiusEntry = nullptr;
-                    }
+                {
+                    effect.TargetA = SpellImplicitTargetInfo(TARGET_UNIT_TARGET_ENEMY);
+                    effect.TargetB = SpellImplicitTargetInfo(0);
+                    effect.RadiusEntry = nullptr;
+                }
+        }
     }
 };
 
@@ -13261,6 +13291,7 @@ class spell_wcme_b21b_siegebreaker_flight : public AuraScript
     PrepareAuraScript(spell_wcme_b21b_siegebreaker_flight);
 
     Position _last;
+    GuidSet _struck;
 
     void Launch(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
@@ -13275,7 +13306,8 @@ class spell_wcme_b21b_siegebreaker_flight : public AuraScript
 
     void Land(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
-        Sweep();
+        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE)
+            Sweep();
     }
 
     void Sweep()
@@ -13298,13 +13330,15 @@ class spell_wcme_b21b_siegebreaker_flight : public AuraScript
         Cell::VisitObjects(flier, searcher, searchYards);
         for (Unit* unit : nearby)
         {
-            if (unit == flier || unit == caster || !caster->IsValidAttackTarget(unit) ||
-                unit->GetAuraApplication(impact, caster->GetGUID()))
+            if (unit == flier || unit == caster || _struck.count(unit->GetGUID()) ||
+                !caster->IsValidAttackTarget(unit) || unit->GetAuraApplication(impact, caster->GetGUID()))
                 continue;
             float const contact = flierRadius + unit->GetFloatValue(UNIT_FIELD_BOUNDINGRADIUS) +
                 WcmeB21B::SiegebreakerTouchYards;
-            if (WcmeB21B::DistanceToPath(unit->GetPosition(), from, to) <= contact)
-                caster->CastSpell(unit, impact, true);
+            if (WcmeB21B::DistanceToPath(unit->GetPosition(), from, to) > contact)
+                continue;
+            _struck.insert(unit->GetGUID());
+            caster->CastSpell(unit, impact, true);
         }
     }
 

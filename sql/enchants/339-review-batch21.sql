@@ -30,7 +30,8 @@ INSERT INTO `spell_group_stack_rules` (`group_id`, `stack_rule`, `description`) 
 -- 3. Siegebreaker (chain 954876, 955126-955129): spell_wcme_b21b_siegebreaker knocks a player target back (954877).
 --    The flight auras 954877, 1954877 and 2304877 (the last two put on by the Siegebreaker copies 1954876 and 2304876,
 --    the second also taught by Mystic Enchant 1398223) are bound to spell_wcme_b21b_siegebreaker_flight: enemies the
---    flying target touches take that copy's impact spell. The cone radius is C++ (spell data at load).
+--    flying target touches take that copy's impact spell, once per flight. The cone radius, the impact spells' 100 yard
+--    range and the flight auras' longer duration are C++ (spell data at load).
 -- Power of the Elements (423785, 423822-423825) needs nothing new: file 202 and patch 31 already give each element's
 -- buff. Burning Rush (954806, 2304806) is held: nothing for it here.
 -- No 000-reset edits: every binding is a spell_wcme_ script and the spell_proc rows are listed in wcme_owned.
