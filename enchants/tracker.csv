@@ -477,7 +477,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1312677,Tactical Mastery,Rare,1013632,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1180019,Bane of Havoc,Legendary,200712,teaches-needs-code,teaches a broken spell,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1398206,Hand of Gul'dan,Legendary,200104,teaches-needs-code,teaches a broken spell,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1398207,Soul Swap,Artifact,200105,teaches-needs-code,teaches a broken spell,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+1398207,Soul Swap,Artifact,200105,teaches-needs-code,teaches a broken spell,unverified,"teaches Soul Swap, which copies your DoTs to Exhale's target since review batch 21; needs the build",,339-review-batch21.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1180140,Touch of Elune,Epic,200845,teaches-needs-code,teaches a broken spell,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81344,Fire Storm,Epic,1176011,needs-code,transform,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81327,Hailstorm,Epic,1176009,needs-code,transform,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -776,7 +776,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850194,Build: Firepot Drone,Epic,405024,teaches-needs-code,teaches a broken spell,unverified,"teaches 289190, which works for a Hero since review batch 15 (+ charges, finish); needs the build and client patch",,332-review-batch15.sql; 334-review-batch15-finish.sql; patches/55-talent-fixes.ps1,,
 850193,Build: Spider Bomb,Epic,405023,teaches-needs-code,teaches a broken spell,broken,,,,,
 852159,Burning Execution,Rare,404619,teaches-needs-code,teaches a broken spell,broken,,,,,
-1398212,Burning Rush,Artifact,200112,teaches-needs-code,teaches a broken spell,broken,,,,,
+1398212,Burning Rush,Artifact,200112,teaches-needs-code,teaches a broken spell,broken,held in review batch 21: Fire-while-moving needs a client patch design; the health drain is not built,,,,
 986100,Calibrate Aim,Epic,132663,teaches-needs-code,teaches a broken spell,broken,,,,,
 852313,Call Fungarians,Rare,404773,teaches-needs-code,teaches a broken spell,broken,,,,,
 850125,Celestial Form,Epic,405079,teaches-needs-code,teaches a broken spell,broken,,,,,
@@ -858,9 +858,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852162,Shadowy Execution,Rare,404622,teaches-needs-code,teaches a broken spell,broken,,,,,
 852062,Shocking Finish,Rare,404522,teaches-needs-code,teaches a broken spell,broken,,,,,
 850086,Shoulder The Burden,Epic,405108,teaches-needs-code,teaches a broken spell,unverified,"teaches 280215, which moves half the ally's threat since review batch 19; needs the build",,337-review-batch19.sql; patches/55-talent-fixes.ps1,,
-1398223,Siegebreaker,Artifact,200125,teaches-needs-code,teaches a broken spell,broken,,,,,
+1398223,Siegebreaker,Artifact,200125,teaches-needs-code,teaches a broken spell,unverified,"teaches Siegebreaker (2304876): 8 yd cone, knockback flight hits touched enemies since review batch 21; needs the build",,339-review-batch21.sql; patches/55-talent-fixes.ps1,,
 1398189,Smoke Bomb,Artifact,200085,teaches-needs-code,teaches a broken spell,broken,,,,,
-1398159,Soul Harvest,Legendary,200049,teaches-needs-code,teaches a broken spell,broken,,,,,
+1398159,Soul Harvest,Legendary,200049,teaches-needs-code,teaches a broken spell,unverified,teaches Soul Harvest 1436395 (scripted since file 191); review batch 21 adds the no-stack group with 86395,,191; 339-review-batch21.sql,,
 1398246,Soul Link,Epic,200152,teaches-needs-code,teaches a broken spell,broken,,,,,
 852093,Storm Breaker,Rare,404553,teaches-needs-code,teaches a broken spell,broken,,,,,
 850073,Storm Mangle,Rare,200967,teaches-needs-code,teaches a broken spell,broken,,,,,

@@ -12702,3 +12702,664 @@ $text = $text.Replace($start, $talent.Replace("`r`n", "`n") + $start)
 $text = $text.Replace($anchor, $replacement)
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 21 group A (17 Dec 2026; priority-1 code rows). Soul Harvest's no-stack group is in the
+# batch's sql/enchants rows; everything here finds its spells by id or misc value, so it needs no binding.
+# - Improved Flash Heal (talent 63504-63506, CoA copy 1163504-1163506): their crit bonus shares the class script value
+#   the core reads as Renewed Hope (needs Weakened Soul on the target). For these ids it now counts when the healed
+#   target is at or below 50% health. The mana cut, the capstone's Inner Focus cut (63506 -> 415011) and the Mystic
+#   Enchant copy's flat crit (963504) were already live.
+# - Test of Faith (talent 47558-47560): its class script value matched nothing, so neither half worked. Heals of any
+#   kind (direct and over time, as the core's own Test of Faith reads them) and the Hero's own damage (spells, periodic
+#   ticks and melee swings) to targets below 50% health are raised by its amount (4/8/12%). The heal-only CoA, Reborn
+#   and enchant copies (1147558-1147560 and kin) keep the core's own handling.
+# - Mind Melt (talent 14910, 33371): its second effect had no reader. Every damaging periodic spell effect the Hero
+#   casts on another unit that can crit (magic class, not physical school, not flagged as unable to crit) gets its
+#   amount (3/6%) added to its periodic crit chance, on top of whatever chance it already had; when it had none, the
+#   target's resilience reduces the bonus as it would any spell crit. Bleeds, weapon and no-class DoTs are left out.
+# - Insatiable Blood (talent 102220): casting Hunger for Blood (51662 or the CoA copy 1151662) takes a further second
+#   (its effect 1) off the new cooldown for each of the caster's own bleed effects on the target.
+Write-Host "Patch: ability review batch 21 group A (Improved Flash Heal, Test of Faith, Mind Melt, Insatiable Blood)"
+& {
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$critAnchor = @'
+                            case 7997: // Renewed Hope
+                            case 7998:
+                                if (HasAura(6788) || HasAura(sSpellMgr->GetSpellTwinFor(6788, (*i)->GetId())))
+'@.Replace("`r`n", "`n")
+$critReplacement = @'
+                            case 7997: // Renewed Hope
+                            case 7998:
+                                // Wildcard (patch 55): Improved Flash Heal shares 7997; its bonus needs the target at or
+                                // below 50% health.
+                                if ((*i)->GetId() == 63504 || (*i)->GetId() == 63505 || (*i)->GetId() == 63506 ||
+                                    (*i)->GetId() == 1163504 || (*i)->GetId() == 1163505 || (*i)->GetId() == 1163506)
+                                {
+                                    if (!HealthAbovePct(50))
+                                        crit_chance += (*i)->GetAmount();
+                                }
+                                else if (HasAura(6788) || HasAura(sSpellMgr->GetSpellTwinFor(6788, (*i)->GetId())))
+'@.Replace("`r`n", "`n")
+$healAnchor = @'
+    // done scripted mod (take it from owner)
+    Unit* owner = GetOwner() ? GetOwner() : this;
+    AuraEffectList const& mOverrideClassScript = owner->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
+    for (AuraEffectList::const_iterator i = mOverrideClassScript.begin(); i != mOverrideClassScript.end(); ++i)
+    {
+        if (!(*i)->IsAffectedOnSpell(spellProto))
+            continue;
+
+        switch ((*i)->GetMiscValue())
+        {
+            case   21: // Test of Faith
+'@.Replace("`r`n", "`n")
+$healReplacement = @'
+    // done scripted mod (take it from owner)
+    Unit* owner = GetOwner() ? GetOwner() : this;
+    AuraEffectList const& mOverrideClassScript = owner->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
+    // Wildcard (patch 55): Test of Faith (47558-47560) raises every heal on targets below 50% health.
+    if (victim && victim->HealthBelowPct(50))
+        for (AuraEffect const* faith : mOverrideClassScript)
+            if (faith->GetId() >= 47558 && faith->GetId() <= 47560)
+                AddPct(DoneTotalMod, faith->GetAmount());
+    for (AuraEffectList::const_iterator i = mOverrideClassScript.begin(); i != mOverrideClassScript.end(); ++i)
+    {
+        if (!(*i)->IsAffectedOnSpell(spellProto))
+            continue;
+
+        switch ((*i)->GetMiscValue())
+        {
+            case   21: // Test of Faith
+'@.Replace("`r`n", "`n")
+foreach ($anchor in @($critAnchor, $healAnchor)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: Unit.cpp has no single: $($anchor.Split("`n")[0].Trim())" }
+}
+$text = $text.Replace($critAnchor, $critReplacement).Replace($healAnchor, $healReplacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+    return std::max(0.0f, critChance);
+}
+
+bool AuraEffect::IsAffectedOnSpell(SpellInfo const* spell) const
+'@.Replace("`r`n", "`n")
+$replacement = @'
+    // Wildcard (patch 55): Mind Melt (14910, 33371) adds its amount to the caster's magic periodic damage that crits.
+    if (caster && caster->IsPlayer() && target != caster && GetSpellInfo()->DmgClass == SPELL_DAMAGE_CLASS_MAGIC &&
+        !GetSpellInfo()->HasAttribute(SPELL_ATTR2_CANT_CRIT) &&
+        !(GetSpellInfo()->GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL) && (GetAuraType() == SPELL_AURA_PERIODIC_DAMAGE ||
+        GetAuraType() == SPELL_AURA_PERIODIC_LEECH || GetAuraType() == SPELL_AURA_PERIODIC_DAMAGE_PERCENT))
+    {
+        float melt = 0.0f;
+        for (AuraEffect const* effect : caster->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS))
+            if (effect->GetMiscValue() == 14910)
+                melt += effect->GetAmount();
+        if (melt > 0.0f)
+        {
+            if (critChance <= 0.0f)
+            {
+                critChance = 0.0f;
+                if (target)
+                    Unit::ApplyResilience(target, &melt, nullptr, false, CR_CRIT_TAKEN_SPELL);
+            }
+            critChance += melt;
+        }
+    }
+
+'@.Replace("`r`n", "`n") + $anchor
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: SpellAuraEffects.cpp has no single end of AuraEffect::CalcPeriodicCritChance" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 21 group A (17 Dec 2026): Test of Faith damage, Insatiable Blood.
+namespace WcmeB21A
+{
+static constexpr uint32 TestOfFaithFirst = 47558;
+static constexpr uint32 TestOfFaithLast = 47560;
+static constexpr int32 TestOfFaithHealthPct = 50;
+static constexpr uint32 InsatiableBlood = 102220;
+static constexpr std::array<uint32, 2> HungerForBlood = { 51662, 1151662 };
+
+static int32 TestOfFaithPct(Unit const* attacker, Unit const* target)
+{
+    if (!attacker || !target || attacker == target || !attacker->IsPlayer())
+        return 0;
+    int32 pct = 0;
+    for (AuraEffect const* faith : attacker->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS))
+        if (faith->GetId() >= TestOfFaithFirst && faith->GetId() <= TestOfFaithLast)
+            pct += faith->GetAmount();
+    if (pct <= 0 || !target->HealthBelowPct(TestOfFaithHealthPct))
+        return 0;
+    return pct;
+}
+
+static uint32 OwnBleedsOn(Unit const* target, ObjectGuid caster)
+{
+    uint32 bleeds = 0;
+    for (auto const& [id, application] : target->GetAppliedAuras())
+    {
+        Aura const* aura = application->GetBase();
+        if (aura->GetCasterGUID() == caster &&
+            (aura->GetSpellInfo()->GetAllEffectsMechanicMask() & (1ULL << MECHANIC_BLEED)))
+            ++bleeds;
+    }
+    return bleeds;
+}
+}
+
+class wcme_b21a_unit_hooks : public UnitScript
+{
+public:
+    wcme_b21a_unit_hooks() : UnitScript("wcme_b21a_unit_hooks", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN,
+        UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK, UNITHOOK_MODIFY_MELEE_DAMAGE }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* /*spellInfo*/) override
+    {
+        if (damage <= 0)
+            return;
+        if (int32 const pct = WcmeB21A::TestOfFaithPct(attacker, target))
+            damage = int32(std::min<int64>(std::numeric_limits<int32>::max(), int64(damage) * (100 + pct) / 100));
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo) override
+    {
+        if (!damage || !spellInfo || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) ||
+            spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH))
+            return;
+        if (int32 const pct = WcmeB21A::TestOfFaithPct(attacker, target))
+            damage = uint32(std::min<uint64>(std::numeric_limits<uint32>::max(), uint64(damage) * (100 + pct) / 100));
+    }
+
+    void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
+    {
+        if (!damage)
+            return;
+        if (int32 const pct = WcmeB21A::TestOfFaithPct(attacker, target))
+            damage = uint32(std::min<uint64>(std::numeric_limits<uint32>::max(), uint64(damage) * (100 + pct) / 100));
+    }
+};
+
+class wcme_b21a_spell_hooks : public AllSpellScript
+{
+public:
+    wcme_b21a_spell_hooks() : AllSpellScript("wcme_b21a_spell_hooks", { ALLSPELLHOOK_ON_CAST }) { }
+
+    void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* info, bool /*skipCheck*/) override
+    {
+        if (!spell || !caster || !info || info->SpellFamilyName != SPELLFAMILY_ROGUE ||
+            std::find(WcmeB21A::HungerForBlood.begin(), WcmeB21A::HungerForBlood.end(), info->Id) ==
+                WcmeB21A::HungerForBlood.end())
+            return;
+        Player* player = caster->ToPlayer();
+        Unit* target = spell->m_targets.GetUnitTarget();
+        AuraEffect const* insatiable = caster->GetAuraEffect(WcmeB21A::InsatiableBlood, EFFECT_1);
+        if (!player || !target || !insatiable || insatiable->GetAmount() >= 0)
+            return;
+        if (uint32 const bleeds = WcmeB21A::OwnBleedsOn(target, caster->GetGUID()))
+            ModifyAscensionCooldown(player, info->Id, insatiable->GetAmount() * int32(bleeds), false);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b21a_unit_hooks();`n    new wcme_b21a_spell_hooks();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 21 group B (17 Dec 2026; priority-1 code rows). Bound in the batch's sql/enchants rows.
+# - Mental Quickness (Shaman talent 30812, 30813, 30814, 830815, 830816): a direct hit you deal that is physical gives
+#   Magical Quickness (830822, magic damage done up by the talent rank's amount, 2-10%, 6 sec); a direct hit of any
+#   other school gives Physical Quickness (840822, physical damage done, same amount). Gaining one removes the other.
+#   Only the highest rank the player holds acts.
+# - Soul Swap (954614; its Epic twin 2304614): casting it on a target takes a copy of your damage over time effects
+#   there (the twin: only Corruption, Curse of Agony and Unstable Affliction), with their current damage per tick, crit
+#   chance, stacks, remaining time and tick progress, and puts the 5 sec Exhale override (954615 / 2304615) on you.
+#   Soul Swap: Exhale (954853 / 2304853) puts those copies on its target and ends the override. It fails on the target
+#   the copies came from, and Soul Swap fails on a target with none of your damage over time effects (so the cooldown
+#   is not spent for nothing). The copies stay on the first target.
+# - Siegebreaker (954876, 955126-955129): its cone had no radius, so it hit almost nothing; it now reaches 8 yards. When
+#   the main target is a player it is knocked back (954877). While a knocked-back target flies (954877, and the twins'
+#   1954877 and 2304877, which already knock any target back), each enemy of the warrior it touches is hit once by the
+#   matching impact spell (954902 / 1954902 / 2304902: small knockback and that copy's weapon damage). Touching means
+#   the bodies come within half a yard along the ground path flown since the last check (every 50 ms while the flight
+#   aura lasts, and once more when it runs out, not when it is removed early); height is ignored, and a target that
+#   does not move (immune to knockback) touches nothing. The flight auras last about half a second longer than their
+#   knockback's flat-ground flight (954877 / 1954877: 18 yd/s across, 7 up, 0.73 sec, now 1.25 sec; 2304877: 13 up,
+#   1.35 sec, now 1.9 sec), so a drop to lower ground is still covered. The impact spells now hit the touched enemy
+#   itself instead of an area of no size, at up to 100 yards from the warrior (954902 / 1954902 had melee range, so a
+#   touched enemy beyond the warrior's reach took nothing). Each enemy is hit at most once per flight.
+Write-Host "Patch: ability review batch 21 group B (Mental Quickness, Soul Swap, Siegebreaker)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 21 group B (17 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB21B
+{
+constexpr std::array<uint32, 5> MentalQuicknessRanks = { 30812, 30813, 30814, 830815, 830816 };
+constexpr uint32 MagicalQuickness = 830822;
+constexpr uint32 PhysicalQuickness = 840822;
+
+struct SoulSwapForm
+{
+    uint32 Swap;
+    uint32 Exhale;
+    uint32 ExhaleOverride;
+    bool NamedDotsOnly;
+};
+
+constexpr std::array<SoulSwapForm, 2> SoulSwapForms = { {
+    { 954614, 954853, 954615, false },
+    { 2304614, 2304853, 2304615, true } } };
+constexpr std::array<char const*, 3> SoulSwapNamedDots = { "Corruption", "Curse of Agony", "Unstable Affliction" };
+constexpr char const* SoulSwapKey = "WcmeB21BSoulSwap";
+constexpr uint32 FamilyCountingTicksFromRemaining = 35;
+
+struct CopiedEffect
+{
+    int32 Amount = 0;
+    float CritChance = 0.0f;
+    float PctMods = 1.0f;
+    int32 PeriodicTimer = 0;
+};
+
+struct CopiedDot
+{
+    uint32 SpellId = 0;
+    uint8 EffectMask = 0;
+    uint8 Stacks = 1;
+    int32 MaxDuration = 0;
+    int32 Duration = 0;
+    std::array<CopiedEffect, MAX_SPELL_EFFECTS> Effects;
+};
+
+struct SoulSwapCopy : DataMap::Base
+{
+    ObjectGuid Source;
+    std::vector<CopiedDot> Dots;
+};
+
+struct SiegebreakerFlight
+{
+    uint32 Flight;
+    uint32 Impact;
+    uint32 FlightDurationIndex;
+};
+
+constexpr std::array<uint32, 5> SiegebreakerRanks = { 954876, 955126, 955127, 955128, 955129 };
+constexpr uint32 SiegebreakerKnockback = 954877;
+constexpr std::array<SiegebreakerFlight, 3> SiegebreakerFlights = { {
+    { 954877, 954902, 568 }, { 1954877, 1954902, 568 }, { 2304877, 2304902, 489 } } };
+constexpr uint32 SiegebreakerImpactRangeIndex = 6;
+constexpr float SiegebreakerTouchYards = 0.5f;
+constexpr float SiegebreakerMinStepYards = 0.1f;
+
+SoulSwapForm const* SoulSwapFormOf(uint32 spellId)
+{
+    for (SoulSwapForm const& form : SoulSwapForms)
+        if (form.Swap == spellId || form.Exhale == spellId)
+            return &form;
+    return nullptr;
+}
+
+bool IsDamageOverTime(Aura const* aura)
+{
+    SpellInfo const* info = aura->GetSpellInfo();
+    if (aura->IsPassive() || aura->GetType() != UNIT_AURA_TYPE || aura->GetDuration() <= 0 || info->IsChanneled())
+        return false;
+    for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+        if (AuraEffect const* effect = aura->GetEffect(i))
+            switch (effect->GetAuraType())
+            {
+                case SPELL_AURA_PERIODIC_DAMAGE:
+                case SPELL_AURA_PERIODIC_DAMAGE_PERCENT:
+                case SPELL_AURA_PERIODIC_LEECH:
+                    return true;
+                default:
+                    break;
+            }
+    return false;
+}
+
+bool IsSwappable(Aura const* aura, SoulSwapForm const& form)
+{
+    if (!IsDamageOverTime(aura))
+        return false;
+    if (!form.NamedDotsOnly)
+        return true;
+    char const* name = aura->GetSpellInfo()->SpellName[0];
+    return name && std::any_of(SoulSwapNamedDots.begin(), SoulSwapNamedDots.end(),
+        [name](char const* dot) { return std::strcmp(name, dot) == 0; });
+}
+
+std::vector<Aura const*> SwappableDots(Unit const* caster, Unit const* target, SoulSwapForm const& form)
+{
+    std::vector<Aura const*> dots;
+    for (auto const& [id, application] : target->GetAppliedAuras())
+        if (Aura const* aura = application->GetBase(); aura->GetCasterGUID() == caster->GetGUID() &&
+            IsSwappable(aura, form))
+            dots.push_back(aura);
+    return dots;
+}
+
+CopiedDot Snapshot(Aura const* aura)
+{
+    CopiedDot dot;
+    dot.SpellId = aura->GetId();
+    dot.EffectMask = aura->GetEffectMask();
+    dot.Stacks = aura->GetStackAmount();
+    dot.MaxDuration = aura->GetMaxDuration();
+    dot.Duration = aura->GetDuration();
+    for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+        if (AuraEffect const* effect = aura->GetEffect(i))
+            dot.Effects[i] = { effect->GetAmount(), effect->GetCritChance(), effect->GetPctMods(),
+                effect->GetPeriodicTimer() };
+    return dot;
+}
+
+void RestoreTickProgress(Unit* caster, Aura* copy, AuraEffect* effect, CopiedDot const& dot)
+{
+    bool const countsFromRemaining = copy->GetSpellInfo()->SpellFamilyName == FamilyCountingTicksFromRemaining;
+    copy->SetDuration(countsFromRemaining ? dot.Duration : dot.MaxDuration - dot.Duration);
+    effect->CalculatePeriodic(caster, false, true);
+    effect->SetPeriodicTimer(dot.Effects[effect->GetEffIndex()].PeriodicTimer);
+}
+
+void Restore(Unit* caster, Unit* target, CopiedDot const& dot)
+{
+    Aura* copy = caster->AddAura(dot.SpellId, target);
+    if (!copy)
+        return;
+    if (dot.Stacks > 1)
+        copy->SetStackAmount(dot.Stacks);
+    copy->SetMaxDuration(dot.MaxDuration);
+    for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+    {
+        AuraEffect* effect = copy->GetEffect(i);
+        if (!effect || !(dot.EffectMask & (1 << i)))
+            continue;
+        effect->ChangeAmount(dot.Effects[i].Amount);
+        effect->SetCanBeRecalculated(false);
+        effect->SetCritChance(dot.Effects[i].CritChance);
+        effect->SetPctMods(dot.Effects[i].PctMods);
+        if (effect->IsPeriodic())
+            RestoreTickProgress(caster, copy, effect, dot);
+    }
+    copy->SetDuration(dot.Duration);
+}
+
+float DistanceToPath(Position const& point, Position const& from, Position const& to)
+{
+    float const dx = to.GetPositionX() - from.GetPositionX();
+    float const dy = to.GetPositionY() - from.GetPositionY();
+    float const lengthSq = dx * dx + dy * dy;
+    float const along = lengthSq > 0.0f ? std::clamp(((point.GetPositionX() - from.GetPositionX()) * dx +
+        (point.GetPositionY() - from.GetPositionY()) * dy) / lengthSq, 0.0f, 1.0f) : 0.0f;
+    return std::hypot(point.GetPositionX() - (from.GetPositionX() + along * dx),
+        point.GetPositionY() - (from.GetPositionY() + along * dy));
+}
+
+uint32 SiegebreakerImpactOf(uint32 flight)
+{
+    for (SiegebreakerFlight const& form : SiegebreakerFlights)
+        if (form.Flight == flight)
+            return form.Impact;
+    return 0;
+}
+}
+
+class wcme_b21b_spell_data : public GlobalScript
+{
+public:
+    wcme_b21b_spell_data() : GlobalScript("wcme_b21b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (std::find(WcmeB21B::SiegebreakerRanks.begin(), WcmeB21B::SiegebreakerRanks.end(), info->Id) !=
+            WcmeB21B::SiegebreakerRanks.end())
+            info->Effects[EFFECT_0].RadiusEntry = sSpellRadiusStore.LookupEntry(EFFECT_RADIUS_8_YARDS);
+        for (WcmeB21B::SiegebreakerFlight const& form : WcmeB21B::SiegebreakerFlights)
+        {
+            if (info->Id == form.Flight)
+                info->DurationEntry = sSpellDurationStore.LookupEntry(form.FlightDurationIndex);
+            if (info->Id != form.Impact)
+                continue;
+            info->RangeEntry = sSpellRangeStore.LookupEntry(WcmeB21B::SiegebreakerImpactRangeIndex);
+            for (SpellEffectInfo& effect : info->Effects)
+                    if (effect.Effect)
+                {
+                    effect.TargetA = SpellImplicitTargetInfo(TARGET_UNIT_TARGET_ENEMY);
+                    effect.TargetB = SpellImplicitTargetInfo(0);
+                    effect.RadiusEntry = nullptr;
+                }
+        }
+    }
+};
+
+class spell_wcme_b21b_mental_quickness : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b21b_mental_quickness);
+
+    bool IsHighestRank() const
+    {
+        auto const own = std::find(WcmeB21B::MentalQuicknessRanks.begin(), WcmeB21B::MentalQuicknessRanks.end(),
+            GetId());
+        if (own == WcmeB21B::MentalQuicknessRanks.end())
+            return false;
+        Unit const* owner = GetTarget();
+        return std::none_of(own + 1, WcmeB21B::MentalQuicknessRanks.end(),
+            [owner](uint32 rank) { return owner->GetAuraApplication(rank) != nullptr; });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        if (!damage || damage->GetDamageType() == DOT || !(damage->GetDamage() + damage->GetAbsorb()))
+            return false;
+        return IsHighestRank();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        bool const physical = eventInfo.GetDamageInfo()->GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL;
+        uint32 const bonus = physical ? WcmeB21B::MagicalQuickness : WcmeB21B::PhysicalQuickness;
+        owner->RemoveAurasDueToSpell(physical ? WcmeB21B::PhysicalQuickness : WcmeB21B::MagicalQuickness);
+        int32 amount = aurEff->GetAmount();
+        owner->CastCustomSpell(owner, bonus, &amount, nullptr, nullptr, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b21b_mental_quickness::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b21b_mental_quickness::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+class spell_wcme_b21b_soul_swap : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b21b_soul_swap);
+
+    SpellCastResult CheckTarget()
+    {
+        WcmeB21B::SoulSwapForm const* form = WcmeB21B::SoulSwapFormOf(GetSpellInfo()->Id);
+        Unit const* target = GetExplTargetUnit();
+        if (!form || !target || WcmeB21B::SwappableDots(GetCaster(), target, *form).empty())
+            return SPELL_FAILED_BAD_TARGETS;
+        return SPELL_CAST_OK;
+    }
+
+    void Inhale(SpellEffIndex /*effIndex*/)
+    {
+        WcmeB21B::SoulSwapForm const* form = WcmeB21B::SoulSwapFormOf(GetSpellInfo()->Id);
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!form || !target)
+            return;
+        WcmeB21B::SoulSwapCopy* copy = caster->CustomData.GetDefault<WcmeB21B::SoulSwapCopy>(WcmeB21B::SoulSwapKey);
+        copy->Source = target->GetGUID();
+        copy->Dots.clear();
+        for (Aura const* dot : WcmeB21B::SwappableDots(caster, target, *form))
+            copy->Dots.push_back(WcmeB21B::Snapshot(dot));
+        if (!copy->Dots.empty())
+            caster->CastSpell(caster, form->ExhaleOverride, true);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_b21b_soul_swap::CheckTarget);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b21b_soul_swap::Inhale, EFFECT_0, SPELL_EFFECT_APPLY_AURA);
+    }
+};
+
+class spell_wcme_b21b_soul_swap_exhale : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b21b_soul_swap_exhale);
+
+    SpellCastResult CheckTarget()
+    {
+        WcmeB21B::SoulSwapForm const* form = WcmeB21B::SoulSwapFormOf(GetSpellInfo()->Id);
+        Unit* caster = GetCaster();
+        WcmeB21B::SoulSwapCopy const* copy = caster->CustomData.Get<WcmeB21B::SoulSwapCopy>(WcmeB21B::SoulSwapKey);
+        if (!form || !copy || copy->Dots.empty() || !caster->HasAura(form->ExhaleOverride))
+            return SPELL_FAILED_NOT_READY;
+        Unit const* target = GetExplTargetUnit();
+        if (!target || target->GetGUID() == copy->Source)
+            return SPELL_FAILED_BAD_TARGETS;
+        return SPELL_CAST_OK;
+    }
+
+    void Exhale(SpellEffIndex /*effIndex*/)
+    {
+        WcmeB21B::SoulSwapForm const* form = WcmeB21B::SoulSwapFormOf(GetSpellInfo()->Id);
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        WcmeB21B::SoulSwapCopy* copy = caster->CustomData.Get<WcmeB21B::SoulSwapCopy>(WcmeB21B::SoulSwapKey);
+        if (!form || !copy || !target || target->GetGUID() == copy->Source)
+            return;
+        std::vector<WcmeB21B::CopiedDot> const dots = std::move(copy->Dots);
+        caster->CustomData.Erase(WcmeB21B::SoulSwapKey);
+        caster->RemoveAurasDueToSpell(form->ExhaleOverride);
+        for (WcmeB21B::CopiedDot const& dot : dots)
+            WcmeB21B::Restore(caster, target, dot);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_b21b_soul_swap_exhale::CheckTarget);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b21b_soul_swap_exhale::Exhale, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+class spell_wcme_b21b_siegebreaker : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b21b_siegebreaker);
+
+    void KnockBackPlayer(SpellEffIndex /*effIndex*/)
+    {
+        if (Unit* target = GetHitUnit(); target && target->IsPlayer() && target->IsAlive())
+            GetCaster()->CastSpell(target, WcmeB21B::SiegebreakerKnockback, true);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b21b_siegebreaker::KnockBackPlayer, EFFECT_1, SPELL_EFFECT_DUMMY);
+    }
+};
+
+class spell_wcme_b21b_siegebreaker_flight : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b21b_siegebreaker_flight);
+
+    Position _last;
+    GuidSet _struck;
+
+    void Launch(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        _last = GetTarget()->GetPosition();
+    }
+
+    void Collide(AuraEffect const* /*aurEff*/)
+    {
+        PreventDefaultAction();
+        Sweep();
+    }
+
+    void Land(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE)
+            Sweep();
+    }
+
+    void Sweep()
+    {
+        Unit* caster = GetCaster();
+        Unit* flier = GetTarget();
+        Position const from = _last;
+        Position const to = flier->GetPosition();
+        _last = to;
+        uint32 const impact = WcmeB21B::SiegebreakerImpactOf(GetId());
+        float const travelled = from.GetExactDist2d(&to);
+        if (!caster || !impact || travelled < WcmeB21B::SiegebreakerMinStepYards || !flier->IsAlive() ||
+            !caster->IsInMap(flier))
+            return;
+        float const flierRadius = flier->GetFloatValue(UNIT_FIELD_BOUNDINGRADIUS);
+        float const searchYards = travelled + WcmeB21B::SiegebreakerTouchYards;
+        std::list<Unit*> nearby;
+        Acore::AnyUnfriendlyUnitInObjectRangeCheck check(flier, caster, searchYards);
+        Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(flier, nearby, check);
+        Cell::VisitObjects(flier, searcher, searchYards);
+        for (Unit* unit : nearby)
+        {
+            if (unit == flier || unit == caster || _struck.count(unit->GetGUID()) ||
+                !caster->IsValidAttackTarget(unit) || unit->GetAuraApplication(impact, caster->GetGUID()))
+                continue;
+            float const contact = flierRadius + unit->GetFloatValue(UNIT_FIELD_BOUNDINGRADIUS) +
+                WcmeB21B::SiegebreakerTouchYards;
+            if (WcmeB21B::DistanceToPath(unit->GetPosition(), from, to) > contact)
+                continue;
+            _struck.insert(unit->GetGUID());
+            caster->CastSpell(unit, impact, true);
+        }
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b21b_siegebreaker_flight::Launch, EFFECT_1,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b21b_siegebreaker_flight::Collide, EFFECT_1,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b21b_siegebreaker_flight::Land, EFFECT_1,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b21b_spell_data();`n" +
+    "    RegisterSpellScript(spell_wcme_b21b_mental_quickness);`n" +
+    "    RegisterSpellScript(spell_wcme_b21b_soul_swap);`n" +
+    "    RegisterSpellScript(spell_wcme_b21b_soul_swap_exhale);`n" +
+    "    RegisterSpellScript(spell_wcme_b21b_siegebreaker);`n" +
+    "    RegisterSpellScript(spell_wcme_b21b_siegebreaker_flight);`n")
+Set-Content $file $text -NoNewline
+}
