@@ -10105,6 +10105,8 @@ $edits += ,@(@'
         int32 damage = int32(sSpellMgr->AssertSpellInfo(500601)->Effects[EFFECT_0].CalcValue(me) * curve +
             .55f * std::max(0,player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) +
             .175f * player->GetTotalAttackPowerValue(RANGED_ATTACK));
+        if (enemy->IsAlive())
+            me->CastCustomSpell(enemy,500601,&damage,nullptr,nullptr,true,nullptr,nullptr,player->GetGUID());
 '@, @'
         float const fire = float(std::max(0,player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
         SpellInfo const* bomb = sSpellMgr->AssertSpellInfo(500601);
@@ -10112,6 +10114,9 @@ $edits += ,@(@'
         int32 damage = Owner(player) ? bomb->Effects[EFFECT_0].BasePoints + int32(.10f * fire / curve) :
             int32(bomb->Effects[EFFECT_0].CalcValue(me) * curve + .55f * fire +
                 .175f * player->GetTotalAttackPowerValue(RANGED_ATTACK));
+        if (enemy->IsAlive())
+            me->CastCustomSpell(enemy,500601,&damage,nullptr,nullptr,true,nullptr,nullptr,
+                Owner(player) ? ObjectGuid::Empty : player->GetGUID());
 '@, 'Firepot Drone damage formula')
 foreach ($edit in $edits) {
     $anchor = $edit[0].Replace("`r`n", "`n")
