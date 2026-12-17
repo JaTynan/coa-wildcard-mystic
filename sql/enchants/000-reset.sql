@@ -179,6 +179,9 @@ DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190001, 2190002, 219
 -- Spell group we add (file 300: Nerves of Cold Steel with Dual Wield Mastery), id 2190006.
 DELETE FROM `spell_group` WHERE `id` IN (2190006);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190006);
+-- Spell group we add (review batch 21 group A: Soul Harvest copies do not stack), id 2190007.
+DELETE FROM `spell_group` WHERE `id` IN (2190007);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190007);
 -- Pet auras we add (file 195), listed in wcme_owned as spell_pet_auras.
 DELETE `p` FROM `spell_pet_auras` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_pet_auras' AND `o`.`id` = `p`.`spell`;
 -- Mystic Enchant cards we add or switch on (file 184, written by client-patch/custom_cards.py), read by the patched
