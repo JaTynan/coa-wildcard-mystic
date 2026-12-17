@@ -22,7 +22,8 @@ results are kept in `docs/audits/`.
 
 Input: a batch of spell ids, entry ids or names, at most 25. If given more, do the first 25 and say so.
 
-For EACH ability, check all of these and record what you found:
+Report a partly fixed entry as a list of the clauses still missing, so the batch can finish or hold it
+(`docs/agents/context/complete-fix-gate.md`). For EACH ability, check all of these and record what you found:
 
 1. **What it should do**, in your own words, effect by effect, with the source (client data, the archive, the
    core's own version). Never copy tooltip text: this repository is public.
