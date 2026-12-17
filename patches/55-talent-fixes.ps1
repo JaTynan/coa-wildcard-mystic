@@ -13657,3 +13657,79 @@ $text = $text.Replace($register, $register + "    new wcme_b22d_feral_aggression
     "    RegisterSpellScript(spell_wcme_b22d_survival_instincts);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 23 group A (17 Dec 2026; priority-2 code rows). Bound in the batch's sql/enchants rows.
+# - The twelve Wildcard finisher copies of Eviscerate (Arcane, Ghostly, Holy, Blazing, Freezing and Shocking Finish,
+#   904840-904951) and of Rupture (Aether, Shadow, Dawn, Cinder, Glacial and Lightning Rupture, 904960-904988 and
+#   907000-907068) now get the (attack power + spell power) x combo points squared part of their damage, the same
+#   contract stock Eviscerate and Rupture carry (0.02 per hit, 0.0039 per tick). They had the stock attack-power-only
+#   fallback (finishes) or nothing at all (ruptures). The rupture chains also need spell_rog_rupture, which the
+#   batch's sql/enchants rows bind.
+# - Agile Coordination's pet buff (275091) gives the pet attack power equal to 15% of the owner's Agility; the aura had
+#   a flat 1.
+Write-Host "Patch: ability review batch 23 group A (Wildcard finisher copies, Agile Coordination)"
+& {
+$file = 'core/src/server/coa/AscensionHeroRogue.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$finishAnchor = "    if (IsAnyOf(EVISCERATE_RANKS, id) || IsAnyOf(ENVENOM_RANKS, id))`n"
+$ruptureAnchor = "    else if (IsAnyOf(RUPTURE_RANKS, id))`n"
+$contractAnchor = "void ApplyAscensionHeroRogueContracts(SpellInfo* spellInfo)`n"
+$register = "    RegisterSpellScript(spell_ascension_roll_the_bones);`n"
+foreach ($anchor in @($finishAnchor, $ruptureAnchor, $contractAnchor, $register)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionHeroRogue.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$helpers = @'
+// Wildcard (patch 55): ability review batch 23 group A (17 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB23A
+{
+static constexpr uint32 FinishFirst = 904840;
+static constexpr uint32 FinishChains = 6;
+static constexpr uint32 FinishRanks = 12;
+static constexpr std::array<uint32, 6> RuptureFirsts = { 904960, 904980, 907000, 907020, 907040, 907060 };
+static constexpr uint32 RuptureRanks = 9;
+static constexpr uint32 AgileCoordinationBuff = 275091;
+static constexpr float AgileCoordinationAgilityPct = 0.15f;
+
+static bool IsFinishRank(uint32 id)
+{
+    if (id < FinishFirst || id >= FinishFirst + FinishChains * 20)
+        return false;
+    return (id - FinishFirst) % 20 < FinishRanks;
+}
+
+static bool IsRuptureRank(uint32 id)
+{
+    for (uint32 first : RuptureFirsts)
+        if (id >= first && id < first + RuptureRanks)
+            return true;
+    return false;
+}
+}
+
+// Agile Coordination (275091 on the pet): attack power equal to 15% of the owner's Agility.
+class spell_wcme_b23a_agile_coordination : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b23a_agile_coordination);
+
+    void CalcAttackPower(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = false;
+        if (Unit* caster = GetCaster())
+            amount = int32(caster->GetStat(STAT_AGILITY) * WcmeB23A::AgileCoordinationAgilityPct);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b23a_agile_coordination::CalcAttackPower, EFFECT_0,
+            SPELL_AURA_ASCENSION_MOD_ATTACK_POWER_FLAT);
+    }
+};
+
+'@
+$text = $text.Replace($contractAnchor, $helpers.Replace("`r`n", "`n") + $contractAnchor)
+$text = $text.Replace($finishAnchor,
+    "    if (IsAnyOf(EVISCERATE_RANKS, id) || IsAnyOf(ENVENOM_RANKS, id) || WcmeB23A::IsFinishRank(id))`n")
+$text = $text.Replace($ruptureAnchor, "    else if (IsAnyOf(RUPTURE_RANKS, id) || WcmeB23A::IsRuptureRank(id))`n")
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b23a_agile_coordination);`n")
+Set-Content $file $text -NoNewline
+}
