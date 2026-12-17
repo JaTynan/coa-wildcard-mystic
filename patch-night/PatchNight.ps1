@@ -338,8 +338,8 @@ function FetchRepo {
                         $toc = Join-Path $to "$target.toc"
                         $tocText = [IO.File]::ReadAllText($toc)
                         if ($parts.Count -ge 4 -and $parts[3] -eq 'off' -and
-                            $tocText -notmatch '(?im)^##\s*LoadOnDemand:\s*1\s*$' -and
-                            $tocText -notmatch '(?im)^##\s*DefaultState:\s*disabled\s*$') {
+                            $tocText -notmatch '(?im)^##\s*LoadOnDemand:\s*1\s*$') {
+                            $tocText = $tocText -replace '(?im)^##\s*DefaultState:.*\r?\n?', ''
                             [IO.File]::WriteAllText($toc, "## DefaultState: disabled`r`n" + $tocText)
                         }
                     }

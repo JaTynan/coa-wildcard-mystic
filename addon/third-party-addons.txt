@@ -2,7 +2,7 @@
 # launcher gives them to every player. They are optional: on a new install the launcher starts them switched off, so
 # list every folder here in launcher/launcher-settings.json "optionalAddons" too, and on launcher/site/addons.html.
 # Their code is never kept in this repository.
-# One per line:  owner/repository | commit | folders
+# One per line:  owner/repository | commit | folders [| off]
 #   commit:  the exact commit to install, checked before it was added here (a branch name would take untested changes).
 #   folders: the addon folders in that repository to copy, comma separated. Name=. copies the repository's root as
 #            Name (an addon kept at the top of its repository).
