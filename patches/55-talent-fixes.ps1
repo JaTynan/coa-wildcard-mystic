@@ -14539,15 +14539,17 @@ Set-Content $file $text -NoNewline
 #   (283673) for a direct heal on your Earth Shield target, but nothing gave the shield its two charges back, and the
 #   two enchant copies had no rule at all (their Healing Wave or Healing Touch rules are data). spell_wcme_b26a_earths_
 #   blessing is bound to the three buffs (283673, 966063, 1585335): when one lands, your Earth Shield on that ally gets
-#   2 charges back, never above its maximum.
+#   2 charges back, never above its maximum. Earth Shield's own heal (379, 1100379) no longer counts for the talent
+#   (spell_wcme_b26a_earths_blessing_source on 283671), or each shield proc gave back more charges than it spent.
 # - Edge of Fury (276397): Killing Spree (51690, 1151690) no longer steps to each target while the talent is held; the
-#   strikes land from where the rogue stands (spell_rog_killing_spree_aura skips the teleport and the position jump).
+#   strikes land from where the rogue stands (spell_rog_killing_spree_aura skips the teleport and the position jump;
+#   also while its same-name toggle 985227 is on).
 #   Its buff 276391 also raises the CoA spree's strikes (1157841, 1157842), which lack the stock strikes' class flag
 #   (wcme_b26a_spell_mods), and spell_wcme_b26a_edge_of_fury_spree uses the buff up when a spree ends, as "your next
 #   Killing Spree" says. The Blind Revenge grant and the cooldown cut were already live (file 007 and effect 197).
 # - Entropic Singularity (280790, 800430): the zone slowed every enemy in it by the same 40%. spell_wcme_b26a_entropic_
 #   singularity recasts its slow every tick with a value from 40% at the zone's edge to 80% (the spell's first value)
-#   at its centre, by the enemy's distance to the zone.
+#   at its centre, by the enemy's distance to the zone (one point under, as the slow spell's data adds one).
 # - Eternity (276362): the hook in wcme_epic_batch67_spells gave Eternity whenever energy was 0 after the cast, even if
 #   it was 0 before (every Align at 0 energy), and Temporal Distortion did nothing for it. spell_wcme_b26a_eternity on
 #   the castable Align, Synchronize and Time-bind spells now needs energy before the cast and none after; it releases
@@ -14558,12 +14560,15 @@ Write-Host "Patch: ability review batch 26 group A (Earth's Blessing, Edge of Fu
 & {
 function Edit-Core($file, $anchor, $replacement, $what) {
     $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
-    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: $what was not found exactly once in $file"
+    }
     Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
 }
 
-$spree = @'
-                GetTarget()->CastSpell(target, sSpellMgr->GetSpellTwinFor(SPELL_ROGUE_KILLING_SPREE_TELEPORT, GetId()), true);
+$spreeTeleport = '                GetTarget()->CastSpell(target, ' +
+    'sSpellMgr->GetSpellTwinFor(SPELL_ROGUE_KILLING_SPREE_TELEPORT, GetId()), true);'
+$spree = $spreeTeleport + "`n" + @'
 
                 // xinef: ensure fast coordinates switch, dont wait for client to send opcode
                 WorldLocation const& dest = GetTarget()->ToPlayer()->GetTeleportDest();
@@ -14571,8 +14576,9 @@ $spree = @'
 
 '@
 Edit-Core 'core/src/server/scripts/Spells/spell_rogue.cpp' $spree (@'
-                // Wildcard (patch 55): with Edge of Fury (276397) the strikes land from where the rogue stands.
-                if (!GetTarget()->HasAura(276397))
+                // Wildcard (patch 55): with Edge of Fury (276397) or its toggle (985227) the strikes land from
+                // where the rogue stands.
+                if (!GetTarget()->HasAura(276397) && !GetTarget()->HasAura(985227))
                 {
                     GetTarget()->CastSpell(target,
                         sSpellMgr->GetSpellTwinFor(SPELL_ROGUE_KILLING_SPREE_TELEPORT, GetId()), true);
@@ -14585,8 +14591,9 @@ Edit-Core 'core/src/server/scripts/Spells/spell_rogue.cpp' $spree (@'
 '@) 'the teleport in spell_rog_killing_spree_aura::HandleEffectPeriodic'
 
 $enchants = 'core/src/server/coa/WcmeEnchantScripts.cpp'
-Edit-Core $enchants "// - Eternity (276362): an Align, Synchronize or Time-bind cast that leaves you at 0 energy gives Eternity (276347).`n" `
-    '' 'the Eternity line of the epic batches 6 and 7 header'
+$eternityHeader = '// - Eternity (276362): an Align, Synchronize or Time-bind cast that leaves you at 0 energy ' +
+    "gives Eternity (276347).`n"
+Edit-Core $enchants $eternityHeader '' 'the Eternity line of the epic batches 6 and 7 header'
 $eternityHook = @'
 
         if (caster->HasAura(276362) && WcmeNamedAny(info, { "Align", "Synchronize", "Time-bind" }))
@@ -14604,7 +14611,9 @@ $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
 $loader = "void AddSC_AscensionMysticEnchantMechanics()`n{`n"
 $register = "    RegisterSpellScript(spell_wcme_b25a_bloom);`n"
 foreach ($anchor in @($loader, $register)) {
-    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionMysticEnchantMechanics.cpp has no single: $($anchor.Split("`n")[0])" }
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: AscensionMysticEnchantMechanics.cpp has no single: $($anchor.Split("`n")[0])"
+    }
 }
 $classes = @'
 // Wildcard (patch 55): ability review batch 26 group A (18 Dec 2026). Its sql/enchants rows bind the spell scripts.
@@ -14613,6 +14622,7 @@ namespace WcmeB26A
 static constexpr uint8 EarthShieldChargesRestored = 2;
 static constexpr std::array<uint32, 11> EarthShields = { 974, 975, 32593, 32594, 49283, 49284, 1100974, 1132593,
     1132594, 1149283, 1149284 };
+static constexpr std::array<uint32, 2> EarthShieldHeals = { 379, 1100379 };
 static constexpr uint32 EdgeOfFury = 276391;
 static constexpr std::array<uint32, 2> CoaKillingSpreeStrikes = { 1157841, 1157842 };
 static constexpr uint32 EternityTalent = 276362;
@@ -14629,6 +14639,8 @@ static Aura* EarthShieldFrom(Unit const* ally, ObjectGuid caster)
             return aura;
     return nullptr;
 }
+
+static constexpr int32 SlowDieRoll = 1;
 
 static int32 PerStack(uint32 spellId, Unit* caster)
 {
@@ -14659,6 +14671,27 @@ class spell_wcme_b26a_earths_blessing : public SpellScript
     void Register() override
     {
         AfterHit += SpellHitFn(spell_wcme_b26a_earths_blessing::RestoreCharges);
+    }
+};
+
+// Earth's Blessing (283671): Earth Shield's own heal (379, 1100379) does not count, or the shield never runs out.
+class spell_wcme_b26a_earths_blessing_source : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b26a_earths_blessing_source);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell)
+            return true;
+        uint32 const source = sSpellMgr->GetSpellTwinSource(spell->Id);
+        return std::none_of(WcmeB26A::EarthShieldHeals.begin(), WcmeB26A::EarthShieldHeals.end(),
+            [spell, source](uint32 heal) { return spell->Id == heal || source == heal; });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b26a_earths_blessing_source::CheckProc);
     }
 };
 
@@ -14712,7 +14745,7 @@ class spell_wcme_b26a_entropic_singularity : public AuraScript
         float const closeness = radius > 0.0f ? 1.0f - std::min(1.0f, enemy->GetExactDist2d(zone) / radius) : 0.0f;
         int32 const edge = -aurEff->GetAmount();
         int32 const centre = std::max(edge, GetSpellInfo()->Effects[EFFECT_0].CalcValue(caster));
-        int32 slow = -(edge + int32(std::lround(float(centre - edge) * closeness)));
+        int32 slow = -(edge + int32(std::lround(float(centre - edge) * closeness))) - WcmeB26A::SlowDieRoll;
         caster->CastCustomSpell(enemy, GetSpellInfo()->Effects[aurEff->GetEffIndex()].TriggerSpell, &slow, nullptr,
             nullptr, true, nullptr, aurEff);
     }
@@ -14810,6 +14843,7 @@ class spell_wcme_b26a_eternity_mana : public SpellScript
 '@
 $text = $text.Replace($loader, $classes.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b26a_earths_blessing);`n" +
+    "    RegisterSpellScript(spell_wcme_b26a_earths_blessing_source);`n" +
     "    RegisterSpellScript(spell_wcme_b26a_edge_of_fury_spree);`n" +
     "    RegisterSpellScript(spell_wcme_b26a_entropic_singularity);`n" +
     "    RegisterSpellScript(spell_wcme_b26a_eternity);`n" +
@@ -14845,12 +14879,87 @@ Set-Content $file $text -NoNewline
 #   Tentacle of the Old Gods the caster controls (none: removed), and removes it when the channel ends; SQL points its
 #   modifiers at the tick spells. The tick spells (272958, 272965-272970) ignore the spell level penalty so their
 #   0.5 spell power share (SQL) is whole.
-Write-Host "Patch: ability review batch 26 group B (Flare Breaker, Frost Reserve, Frozen Flesh, Grasp of Darkness)"
+# - Gravebound Assault (288983; its mark 288984): Gargoyle's Wrath (288946) is cast by the Gargoyle for the death
+#   knight, so the mark's own damage-from-caster effect (its class mask names Gargoyle Strike and Gargoyle's Wrath)
+#   already adds 100% to it, and wcme_gravebound_gargoyle added another 100% on top (4 times the damage).
+#   wcme_gravebound_gargoyle now raises only the Gargoyle's own hits, which the mark cannot see (they are the pet's).
+Write-Host ("Patch: ability review batch 26 group B (Flare Breaker, Frost Reserve, Frozen Flesh, Grasp of Darkness, " +
+    "Gravebound Assault)")
 & {
 $file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
 $loader = "void AddSC_WcmeEnchantScripts()`n{`n"
-if (([regex]::Matches($text, [regex]::Escape($loader))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single: $($loader.Split("`n")[0])" }
+if (([regex]::Matches($text, [regex]::Escape($loader))).Count -ne 1) {
+    throw "Core changed: WcmeEnchantScripts.cpp has no single: $($loader.Split("`n")[0])"
+}
+$gravebound = @'
+// Gravebound Assault's mark (288984): the marking death knight's Gargoyle, and Unholy Commander's Gargoyle's Wrath
+// (credited to the death knight), deal the mark's percentage more damage to the target.
+class wcme_gravebound_gargoyle : public UnitScript
+{
+public:
+    wcme_gravebound_gargoyle() : UnitScript("wcme_gravebound_gargoyle", true,
+        { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_MELEE_DAMAGE }) { }
+
+    static uint32 Marked(Unit* target, Unit* attacker, uint32 damage, SpellInfo const* spellInfo)
+    {
+        if (!target || !attacker || !damage)
+            return damage;
+        ObjectGuid marker;
+        if (attacker->IsCreature() && attacker->GetEntry() == WCME_GARGOYLE_ENTRY)
+            marker = attacker->GetOwnerGUID();
+        else if (spellInfo && spellInfo->Id == WCME_GARGOYLES_WRATH)
+            marker = attacker->GetGUID();
+        else
+            return damage;
+'@
+$graveboundFixed = @'
+// Gravebound Assault's mark (288984): the marking death knight's Gargoyle deals the mark's percentage more damage to
+// the target. Gargoyle's Wrath, credited to the death knight, gets it from the mark's own class mask.
+class wcme_gravebound_gargoyle : public UnitScript
+{
+public:
+    wcme_gravebound_gargoyle() : UnitScript("wcme_gravebound_gargoyle", true,
+        { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_MELEE_DAMAGE }) { }
+
+    static uint32 Marked(Unit* target, Unit* attacker, uint32 damage)
+    {
+        if (!target || !attacker || !damage || !attacker->IsCreature() ||
+            attacker->GetEntry() != WCME_GARGOYLE_ENTRY)
+            return damage;
+        ObjectGuid const marker = attacker->GetOwnerGUID();
+'@
+$graveboundCalls = @'
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage > 0)
+            damage = int32(std::min<uint32>(INT32_MAX, Marked(target, attacker, uint32(damage), spellInfo)));
+    }
+
+    void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
+    {
+        damage = Marked(target, attacker, damage, nullptr);
+    }
+'@
+$graveboundCallsFixed = @'
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* /*spellInfo*/) override
+    {
+        if (damage > 0)
+            damage = int32(std::min<uint32>(INT32_MAX, Marked(target, attacker, uint32(damage))));
+    }
+
+    void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
+    {
+        damage = Marked(target, attacker, damage);
+    }
+'@
+foreach ($pair in @(@($gravebound, $graveboundFixed), @($graveboundCalls, $graveboundCallsFixed))) {
+    $anchor = $pair[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: wcme_gravebound_gargoyle in WcmeEnchantScripts.cpp was not found exactly once"
+    }
+    $text = $text.Replace($anchor, $pair[1].Replace("`r`n", "`n"))
+}
 $class = @'
 // Wildcard (patch 55): ability review batch 26 group B (18 Dec 2026). Its sql/enchants rows bind the spell scripts.
 namespace WcmeB26B

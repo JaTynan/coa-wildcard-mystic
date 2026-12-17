@@ -5,7 +5,10 @@
 --    1585335) are bound to spell_wcme_b26a_earths_blessing, which gives your Earth Shield on that ally 2 charges back,
 --    never above its maximum. The enchant copies 966061 and 1585333 had no proc row or rule: each gets a spell_proc row
 --    like 283671's, the core's rule script and a rule (direct heal with Healing Wave or Healing Touch, every rank and
---    CoA copy, on a target with your Earth Shield), as their own text names those two heals.
+--    CoA copy, on a target with your Earth Shield), as their own text names those two heals. The talent's rule takes
+--    any direct heal, which included Earth Shield's own heal (379, 1100379): each shield proc then gave back two
+--    charges for the one it spent. 283671 is bound to spell_wcme_b26a_earths_blessing_source, which leaves that heal
+--    out. The CoA Earth Shields (1100974 and ranks) match the target aura lists through the core's copy lookup.
 -- 2. Edge of Fury (276397): Killing Spree (51690, 1151690) is bound to spell_wcme_b26a_edge_of_fury_spree, which takes
 --    Edge of Fury (276391) away when the spree ends (the buff is for the next spree). Skipping the teleport and the CoA
 --    strikes' damage bonus are C++ only. The Blind Revenge grant stays in file 007.
@@ -14,10 +17,11 @@
 --    (file 008): the core already teaches 280790, which now works.
 -- 4. Eternity (276362): the castable Align, Synchronize and Time-bind spells (276343, 276344, 276345, the CoA copies
 --    1576837, 1576859, 1576880, 808000, 1122340, 1122342, 1122343 and Steward of Eternity's 986163, 986164, 986165)
---    are bound to spell_wcme_b26a_eternity: a cast that takes your energy from above 0 to 0 releases Temporal Distortion
---    into Eternity's healing wave 276354 (bound to spell_wcme_b26a_eternity_wave: 25% more per stack) and Eternity
---    276347 (2 sec plus 0.6 sec per stack). Its mana pulse 276352 (spell_wcme_b26a_eternity_mana) restores 5% of
---    missing mana.
+--    are bound to spell_wcme_b26a_eternity: a cast that takes your energy from above 0 to 0 releases Temporal
+--    Distortion into Eternity's healing wave 276354 (bound to spell_wcme_b26a_eternity_wave: 25% more per stack)
+--    and Eternity 276347 (2 sec plus 0.6 sec per stack). Its mana pulse 276352 (spell_wcme_b26a_eternity_mana)
+--    restores 5% of missing mana. Steward of Eternity's spells drain their energy in its hit-phase proc, before the
+--    cast ends, so a holder of both still gets the talent's Eternity when they empty the bar.
 -- Until the build with patch 55's batch 26 group A section, the binding names do not exist: the core logs them at
 -- start; Earth's Blessing's enchant copies then give their buff but no charges, Killing Spree still teleports, the
 -- slow stays at 40%, and Eternity is still given by the old hook. Safe to run again: 000-reset removes owned spell_proc
@@ -41,10 +45,18 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 DELETE FROM `coa_mystic_enchant_proc` WHERE `enchant_spell` IN (966061, 1585333) AND `comment` LIKE 'WCME:%';
 INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
     `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `comment`) VALUES
-(966061, 1, 200, 'direct_heal', 0, '331 332 547 913 939 959 8005 10395 10396 25357 25391 25396 49272 49273 1100331 1100332 1100547 1100913 1100939 1100959 1108005 1110395 1110396 1125357 1125391 1125396 1149272 1149273 5185 5186 5187 5188 5189 6778 8903 9758 9888 9889 25297 26978 26979 48377 48378 605185 1105185 1105186 1105187 1105188 1105189 1106778 1108903 1109758 1109888 1109889 1125297 1126978 1126979 1148377 1148378',
+(966061, 1, 200, 'direct_heal', 0,
+    '331 332 547 913 939 959 8005 10395 10396 25357 25391 25396 49272 49273 1100331 1100332 1100547 1100913 '
+    '1100939 1100959 1108005 1110395 1110396 1125357 1125391 1125396 1149272 1149273 5185 5186 5187 5188 5189 6778 '
+    '8903 9758 9888 9889 25297 26978 26979 48377 48378 605185 1105185 1105186 1105187 1105188 1105189 1106778 '
+    '1108903 1109758 1109888 1109889 1125297 1126978 1126979 1148377 1148378',
     100, 0, '', '974 975 32593 32594 49283 49284', '', '',
     'WCME: Earth''s Blessing (enchant 3632), Healing Wave or Healing Touch on your Earth Shield target'),
-(1585333, 1, 200, 'direct_heal', 0, '331 332 547 913 939 959 8005 10395 10396 25357 25391 25396 49272 49273 1100331 1100332 1100547 1100913 1100939 1100959 1108005 1110395 1110396 1125357 1125391 1125396 1149272 1149273 5185 5186 5187 5188 5189 6778 8903 9758 9888 9889 25297 26978 26979 48377 48378 605185 1105185 1105186 1105187 1105188 1105189 1106778 1108903 1109758 1109888 1109889 1125297 1126978 1126979 1148377 1148378',
+(1585333, 1, 200, 'direct_heal', 0,
+    '331 332 547 913 939 959 8005 10395 10396 25357 25391 25396 49272 49273 1100331 1100332 1100547 1100913 '
+    '1100939 1100959 1108005 1110395 1110396 1125357 1125391 1125396 1149272 1149273 5185 5186 5187 5188 5189 6778 '
+    '8903 9758 9888 9889 25297 26978 26979 48377 48378 605185 1105185 1105186 1105187 1105188 1105189 1106778 '
+    '1108903 1109758 1109888 1109889 1125297 1126978 1126979 1148377 1148378',
     100, 0, '', '974 975 32593 32594 49283 49284', '', '',
     'WCME: Earth''s Blessing (enchant 1235961), Healing Wave or Healing Touch on your Earth Shield target');
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (283673, 966063, 1585335) AND
@@ -53,6 +65,8 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (283673, 'spell_wcme_b26a_earths_blessing'),
 (966063, 'spell_wcme_b26a_earths_blessing'),
 (1585335, 'spell_wcme_b26a_earths_blessing');
+DELETE FROM `spell_script_names` WHERE `spell_id` = 283671 AND `ScriptName` = 'spell_wcme_b26a_earths_blessing_source';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (283671, 'spell_wcme_b26a_earths_blessing_source');
 
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (51690, 1151690) AND
     `ScriptName` = 'spell_wcme_b26a_edge_of_fury_spree';
@@ -175,12 +189,21 @@ DELETE FROM `coa_mystic_enchant_proc` WHERE `enchant_spell` = 1582381 AND `effec
 INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
     `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`,
     `chance_per_combo`, `comment`) VALUES
-(1582381, 0, 200, 'direct_damage', 0, '44572 44665 44666 44667 44668 58534 71757 71790 71791 71792 71793 844572 992797 1144572 1155572 1155573 1158534 1171757 1171758 1244572',
+(1582381, 0, 200, 'direct_damage', 0,
+    '44572 44665 44666 44667 44668 58534 71757 71790 71791 71792 71793 844572 992797 1144572 1155572 1155573 1158534 '
+    '1171757 1171758 1244572',
     100, 0, '', '', '', '', '57761', 0, 0, 'WCME: Frozen Flesh (Epic), Deep Freeze damage gives Brain Freeze');
 
 DELETE FROM `spell_dbc` WHERE `ID` = 272963;
 INSERT INTO `spell_dbc` VALUES
-(272963, 0, 0, 0, 0, 0, 0, 0, 0, 1024, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 1, 0.0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 6, 0, 1, 1, 0, 0.0, 0.0, 0.0, 14, 14, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 108, 108, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4924, 0, 0, 'Forbidden Power', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 1.0, 0, 0);
+(272963, 0, 0, 0, 0, 0, 0, 0, 0, 1024, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
+    100, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 1, 0.0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0,
+    0, 6, 6, 0, 1, 1, 0, 0.0, 0.0, 0.0, 14, 14, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 108, 108, 0, 0, 0, 0, 0.0,
+    0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4924, 0,
+    0, 'Forbidden Power', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '',
+    '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '',
+    '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 7, 0, 0,
+    0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 1.0, 0, 0);
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (272958, 272965, 272966, 272967, 272968, 272969, 272970);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (272958, 0.5, 0, 0.3, 0, 'Grasp of Darkness rank 1 tick: 0.5 spell power and 0.3 attack power'),
