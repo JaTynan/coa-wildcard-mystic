@@ -1,17 +1,18 @@
 # Phaseblade Vanguard (Legendary Mystic Enchant, card 1725442, spell 9990086; James, 16 Dec 2026): Mana-forged Barrier
-# becomes a dual wield tank stance. Design: https://claude.ai/artifact/Koeuj9EDrS66tWJhG3ezGR. Needs
+# becomes a melee tank stance for any weapons (dual wield at first; any weapons, James 17 Dec). Design: https://claude.ai/artifact/Koeuj9EDrS66tWJhG3ezGR. Needs
 # 60-manaforged-barrier.ps1 (its WcmeManaforged namespace and Power Surge state). Spells and card:
 # client-patch/custom_spells.py and custom_cards.py; spell_proc, spell_bonus_data, spell_threat and
 # wcme_enchant_teach rows: sql/enchants/327-phaseblade-vanguard.sql.
-# - With the card and a weapon in each hand, the Barrier's mana absorb (9990009) is off. Overcharged Ward
-#   replaces it: ready (9990087) in the Barrier with two weapons, it fires when damage would leave you below 75% health
+# - With the card, the Barrier's mana absorb (9990009) is off. Overcharged Ward
+#   replaces it: ready (9990087) in the Barrier with any weapons, it fires when damage would leave you below 75% health
 #   (9990088, 4 sec). Firing eats your mana, up to 25% of maximum (James, 16 Dec: low mana, small ward, nothing left
 #   for abilities), and the ward stops the part of that hit under 75% and every later hit at 1 of that mana a point;
-#   what is left comes back when it ends. Ward Drained (9990089, 20 sec) follows; each landed auto attack and each
-#   enemy Phase Lunge strikes takes 2 sec off it. Damage that breaks the ward makes Phase Lunge ready. A landed auto
+#   what is left comes back when it ends. Ward Drained (9990089, 20 sec) follows; each landed auto attack or extra attack (Windfury and
+#   other triggered weapon strikes; in or out of the Barrier, James 17 Dec) takes off 75% of that weapon's base speed, doubled with one weapon (two-hander, or one-hander with a shield), so recharge per
+#   second of swinging is the same for every setup; each enemy Phase Lunge strikes takes 2 sec off. Damage that breaks the ward makes Phase Lunge ready. A landed auto
 #   attack can trigger Power Surge, at most once every 6 sec.
-# - Phase Lunge (9990090): dash 15 yards forward at 25 yards a second, striking up to 5 enemies in the path with both
-#   weapons (9990091, 9990092), swing both weapons at the end, and 0.8 sec later dash back striking again for half.
+# - Phase Lunge (9990090): dash 15 yards forward at 25 yards a second, striking up to 5 enemies in the path with your
+#   weapons (9990091, and 9990092 when dual wielding), swing them at the end, and 0.8 sec later dash back striking again for half.
 #   Phasing (9990093) makes attacks miss during each dash. Below 50% health its cooldown is 6 sec instead of 12.
 # - Twin Strikes (9990095), Phase Swap (9990096) and Disrupting Pulse (9990097) are taught by the card's script while
 #   it is on. Phase Swap interrupts only what a normal interrupt could, and moves only free-moving creatures (not
@@ -38,7 +39,7 @@ $anchor = @'
 '@
 $replacement = @'
             // Wildcard (patch D2): Phaseblade Vanguard (9990086) replaces the Barrier's mana absorb with its ward.
-            bool const vanguard = player->HasAura(9990086) && player->HasOffhandWeaponForAttack();
+            bool const vanguard = player->HasAura(9990086);
             if (vanguard && player->HasAura(WcmeManaforged::Shield))
                 player->RemoveAurasDueToSpell(WcmeManaforged::Shield);
             for (uint32 spell : {WcmeManaforged::Shield, WcmeManaforged::Penalty})
@@ -49,7 +50,7 @@ Edit-Core $file $anchor $replacement 'the Mana-forged Barrier stance auras loop'
 
 $anchor = "void AddSC_AscensionAdventurerCache()`n{`n"
 $replacement = @'
-// Wildcard: Phaseblade Vanguard, the dual wield Mana-forged Barrier Legendary (patches/D2-phaseblade-vanguard.ps1).
+// Wildcard: Phaseblade Vanguard, the melee Mana-forged Barrier Legendary (patches/D2-phaseblade-vanguard.ps1).
 #include "Creature.h"
 #include "MotionMaster.h"
 #include "ScriptMgr.h"
@@ -70,6 +71,7 @@ namespace WcmeVanguard
     constexpr uint32 WardCostPct = 25;
     constexpr int32 WardThresholdPct = 75;
     constexpr int32 RechargePerHitMs = 2000;
+    constexpr float RechargePerSwingOfSpeed = 0.75f;
     constexpr float LungeDistance = 15.0f;
     constexpr float LungeSpeed = 25.0f;
     constexpr float LungePathWidth = 2.5f;
@@ -80,7 +82,15 @@ namespace WcmeVanguard
     inline bool Ready(Player const* player)
     {
         return player->IsAlive() && player->HasAura(WcmeManaforged::Stance) && player->HasAura(WcmeManaforged::Penalty) &&
-            player->HasAura(Card) && player->HasOffhandWeaponForAttack();
+            player->HasAura(Card);
+    }
+
+    inline int32 SwingRechargeMs(Player const* player, WeaponAttackType hand)
+    {
+        Item const* weapon = player->GetWeaponForAttack(hand, true);
+        uint32 const speed = weapon ? weapon->GetTemplate()->Delay : player->GetAttackTime(hand);
+        float const hands = player->HasOffhandWeaponForAttack() ? 1.0f : 2.0f;
+        return int32(speed * RechargePerSwingOfSpeed * hands);
     }
 
     inline bool IsBoss(Unit const* unit)
@@ -202,14 +212,25 @@ class spell_wcme_phaseblade_vanguard : public AuraScript
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         DamageInfo* damage = eventInfo.GetDamageInfo();
-        return damage && damage->GetDamage() > 0 && GetTarget()->IsPlayer();
+        if (!damage || damage->GetDamage() == 0 || !GetTarget()->IsPlayer())
+            return false;
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return !spell || IsExtraAttack(spell, eventInfo.GetProcSpell());
     }
 
-    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    static bool IsExtraAttack(SpellInfo const* spell, Spell const* cast)
+    {
+        if (!cast || !cast->IsTriggered() || spell->Id == WcmeVanguard::Strike || spell->Id == WcmeVanguard::StrikeOffHand)
+            return false;
+        return spell->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE) || spell->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL)
+            || spell->HasEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG) || spell->HasEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE);
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
         Player* player = GetTarget()->ToPlayer();
-        WcmeVanguard::Recharge(player, WcmeVanguard::RechargePerHitMs);
+        WcmeVanguard::Recharge(player, WcmeVanguard::SwingRechargeMs(player, eventInfo.GetDamageInfo()->GetAttackType()));
         if (!WcmeVanguard::Ready(player) || uint64(GameTime::GetGameTimeMS().count()) < _swingSurgeReady || !roll_chance_i(50))
             return;
         _swingSurgeReady = GameTime::GetGameTimeMS().count() + WcmeVanguard::SurgeFromSwingsMs;
@@ -331,7 +352,7 @@ class spell_wcme_overcharged_ward : public AuraScript
     }
 };
 
-// Overcharged Ward is ready (9990087) in the Barrier with the card and two weapons once Ward Drained is gone.
+// Overcharged Ward is ready (9990087) in the Barrier with the card once Ward Drained is gone.
 class wcme_phaseblade_vanguard : public PlayerScript
 {
 public:
@@ -353,7 +374,7 @@ public:
     }
 };
 
-// 9990090 - Phase Lunge: out 15 yards striking the path, both weapons at the end, back after 0.8 sec striking for half.
+// 9990090 - Phase Lunge: out 15 yards striking the path, your weapons swing at the end, back after 0.8 sec striking for half.
 class spell_wcme_phase_lunge : public SpellScript
 {
     PrepareSpellScript(spell_wcme_phase_lunge);
@@ -362,7 +383,7 @@ class spell_wcme_phase_lunge : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         if (!player || !WcmeVanguard::Ready(player))
-            return SPELL_FAILED_EQUIPPED_ITEM_CLASS;
+            return SPELL_FAILED_ONLY_SHAPESHIFT;
         if (player->HasAuraType(SPELL_AURA_MOD_ROOT) || player->HasUnitState(UNIT_STATE_ROOT))
             return SPELL_FAILED_ROOTED;
         if (player->GetTransport())
@@ -433,7 +454,7 @@ class spell_wcme_phase_lunge : public SpellScript
     }
 };
 
-// 9990095 - Twin Strikes: both weapons swing at once (each counts as a landed auto attack for the ward).
+// 9990095 - Twin Strikes: your weapons (both when dual wielding) swing at once (each counts as a landed auto attack for the ward).
 class spell_wcme_twin_strikes : public SpellScript
 {
     PrepareSpellScript(spell_wcme_twin_strikes);
@@ -442,7 +463,7 @@ class spell_wcme_twin_strikes : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         if (!player || !WcmeVanguard::Ready(player))
-            return SPELL_FAILED_EQUIPPED_ITEM_CLASS;
+            return SPELL_FAILED_ONLY_SHAPESHIFT;
         if (player->HasAura(WcmeVanguard::Lunging))
             return SPELL_FAILED_DONT_REPORT;
         return SPELL_CAST_OK;
@@ -472,7 +493,7 @@ class spell_wcme_phase_swap : public SpellScript
     {
         Player* player = GetCaster()->ToPlayer();
         if (!player || !WcmeVanguard::Ready(player))
-            return SPELL_FAILED_EQUIPPED_ITEM_CLASS;
+            return SPELL_FAILED_ONLY_SHAPESHIFT;
         if (player->GetTransport())
             return SPELL_FAILED_NOT_ON_TRANSPORT;
         if (player->HasAura(WcmeVanguard::Lunging) || !WcmeVanguard::CanMove(player))
@@ -550,7 +571,7 @@ class spell_wcme_disrupting_pulse : public SpellScript
     SpellCastResult CheckCast()
     {
         Player* player = GetCaster()->ToPlayer();
-        return player && WcmeVanguard::Ready(player) ? SPELL_CAST_OK : SPELL_FAILED_EQUIPPED_ITEM_CLASS;
+        return player && WcmeVanguard::Ready(player) ? SPELL_CAST_OK : SPELL_FAILED_ONLY_SHAPESHIFT;
     }
 
     void HandleDummy(SpellEffIndex /*effIndex*/)

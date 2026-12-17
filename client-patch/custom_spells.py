@@ -135,7 +135,7 @@ COLLAPSE = 9990083                 # Polarity Shift ending: pulls enemies within
 TWILIGHT_MAELSTROM_CARD = 9990084  # the card: weapon hits give Twilight Maelstrom (sql/enchants/324)
 TWILIGHT_MAELSTROM = 9990085       # stacks: 20% faster next Shadow or Holy damage spell each, up to 5 (instant)
 # Phaseblade Vanguard (Legendary card, client-patch/custom_cards.py; patches/D2-phaseblade-vanguard.ps1 and
-# sql/enchants/327-phaseblade-vanguard.sql): Mana-forged Barrier becomes a dual wield tank stance with a pre-paid ward
+# sql/enchants/327-phaseblade-vanguard.sql): Mana-forged Barrier becomes a melee tank stance (any weapons) with a pre-paid ward
 VANGUARD_CARD = 9990086            # the card: auto attacks shorten Ward Drained; the hidden absorb the ward works through
 VANGUARD_ARMED = 9990087           # shown: the ward is ready to fire
 VANGUARD_WARD = 9990088            # shown, 4 sec: stops all damage at 1 mana a point from what was paid
@@ -145,7 +145,7 @@ LUNGE_STRIKE = 9990091             # main hand strike on each enemy in the lunge
 LUNGE_STRIKE_OFF_HAND = 9990092    # off hand strike on each enemy in the lunge's path
 PHASING = 9990093                  # shown while dashing: attacks against you miss
 LUNGING = 9990094                  # hidden: the whole lunge (Twin Strikes waits for it)
-TWIN_STRIKES = 9990095             # both weapons swing at once
+TWIN_STRIKES = 9990095             # your weapons swing at once
 PHASE_SWAP = 9990096               # swap places with an enemy, interrupting it
 DISRUPTING_PULSE = 9990097         # 2 charges, 90 sec each: enemies near your target lose 30% hit chance for 3 sec
 DISRUPTED = 9990098                # Disrupting Pulse's debuff
@@ -692,12 +692,12 @@ SPELLS[TWILIGHT_MAELSTROM] = ('Twilight Maelstrom',
                               ICON_CORRUPTED_MAELSTROM, 5, [(ADD_PCT_MODIFIER, -20, SPELLMOD_CASTING_TIME)],
                               {4: 0, 36: 1, 40: LASTS_30_SEC})
 SPELLS[VANGUARD_CARD] = ('Phaseblade Vanguard',
-                          'Requires Mana-forged Barrier and a weapon in each hand. The Barrier no longer '
+                          'Requires Mana-forged Barrier; works with any weapons. The Barrier no longer '
                           'drains mana as you are hit. Instead, when damage would leave you below 75% health, '
                           'Overcharged Ward eats your mana, up to 25% of your maximum, and stops all damage for 4 sec, '
                           'spending 1 of that mana per point. It gives back what it did not spend. With little mana '
-                          'left you get a small ward. It then needs 20 sec to recharge, and each auto attack you land '
-                          'takes 2 sec off. If damage breaks the ward, Phase Lunge is ready again. Your landed auto '
+                          'left you get a small ward. It then needs 20 sec to recharge. Each auto attack or extra attack (such as Windfury) you land takes '
+                          'off 75% of that weapon\'s speed, or 150% if you hold one weapon. If damage breaks the ward, Phase Lunge is ready again. Your landed auto '
                           'attacks can trigger Power Surge, once every 6 sec. Teaches Phase Lunge, Twin Strikes, Phase '
                           'Swap and Disrupting Pulse.',
                           '', ICON_BLINK, 0, [(DUMMY, 0, 0), (SCHOOL_ABSORB, -1, ALL_SCHOOLS)], {4: PASSIVE})
@@ -710,13 +710,13 @@ SPELLS[VANGUARD_WARD] = ('Overcharged Ward',
                          'Stopping all damage. $s1 mana left.',
                          ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {40: LASTS_4_SEC, 131: VISUAL_POWER_WORD_SHIELD})
 SPELLS[VANGUARD_DRAINED] = ('Ward Drained',
-                            'Overcharged Ward is recharging. Each auto attack you land, and each enemy Phase Lunge '
-                            'strikes, takes 2 sec off.',
+                            'Overcharged Ward is recharging. Each auto attack or extra attack you land takes off 75% of that weapon\'s '
+                            'speed (150% with one weapon), and each enemy Phase Lunge strikes takes 2 sec off.',
                             'Overcharged Ward is recharging. Land hits to recharge it faster.',
                             ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {4: 0x80000000 | DEBUFF, 40: LASTS_20_SEC})
 SPELLS[PHASE_LUNGE] = ('Phase Lunge',
-                       'Dash up to 15 yards forward, striking up to 5 enemies in your path with both weapons. At the end '
-                       'both weapons swing at once, then after a moment you dash back to where you started, striking '
+                       'Dash up to 15 yards forward, striking up to 5 enemies in your path with your weapons. At the end '
+                       'your weapons swing at once, then after a moment you dash back to where you started, striking '
                        'again for half damage. Attacks against you miss while you dash. Each enemy struck takes 2 sec '
                        'off Ward Drained. Below 50% health the cooldown is 6 sec. Not while rooted.',
                        '', ICON_BLINK, 0, [],
@@ -733,8 +733,8 @@ SPELLS[PHASING] = ('Phasing', 'Attacks against you miss while you dash.', 'Attac
                                    (MOD_ATTACKER_SPELL_HIT_CHANCE, -100, ALL_SCHOOLS)], {9: HIDE_DURATION})
 SPELLS[LUNGING] = ('Phase Lunge', 'Lunging.', '', ICON_BLINK, 0, [(DUMMY, 0, 0)], {4: HIDDEN})
 SPELLS[TWIN_STRIKES] = ('Twin Strikes',
-                        'Swing both weapons at once. Each hit counts as an auto attack, so a clean Twin Strikes takes '
-                        '4 sec off Ward Drained. Not while lunging.',
+                        'Swing your weapons at once (both, when dual wielding). Each hit counts as an auto attack '
+                        'and recharges Overcharged Ward. Not while lunging.',
                         '', ICON_BLADE_FLURRY, 0, [],
                         {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 6000, 40: 0, 46: RANGE_MELEE, 71: EFFECT_DUMMY,
                          74: 1, 86: TARGET_ENEMY, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MELEE})
