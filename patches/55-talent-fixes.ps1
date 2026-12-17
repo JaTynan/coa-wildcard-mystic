@@ -12087,3 +12087,618 @@ $text = $text.Replace($register, $register + "    new wcme_b19f_spell_data();`n 
     "    RegisterSpellScript(spell_wcme_b19f_mass_entanglement);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 20 group G (17 Dec 2026; priority-1 code rows). Bound in the batch's sql/enchants rows.
+# - Stormcloak (280110, Mystic Enchant 850080 teaches it) and Sunwell (280645, Mystic Enchant 850127) need no C++:
+#   Stormcloak is bound to the core's aura_ascension_stormcloak, Sunwell links its periodic dispel aura (280646).
+# - Temporal Shield (283386; Pain Suppression's transform 954268 from Mystic Enchant 954267; copy 1584443): counts the
+#   damage taken while the shield is up; when it runs its full duration, 75% of that is healed at once. Dispelled,
+#   cancelled or broken by death, it restores nothing.
+# - Timeguard (280120, Mystic Enchant 850081): the next 3 direct hits that would take the ally below 35% health (its
+#   effect 1) deal 40% less (its effect 2); the guard ends after the third. The class copy's extra 20%-of-health clause
+#   (spell_ascension_timeguard) is not on this tooltip, so it is not used.
+# - Touch of Elune (278080, Mystic Enchant 852306): one mark per caster (a new mark moves it). While it is up, each
+#   Wrath, Starfire or Starsurge the caster casts at another target is cast again, free and instant, at the marked enemy
+#   (alive, attackable, in the spell's range and line of sight). The +15% damage and critical strike buff (278081)
+#   already comes from the mark's own effect 1.
+Write-Host "Patch: ability review batch 20 group G (Temporal Shield, Timeguard, Touch of Elune)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 20 group G (17 Dec 2026). Its sql/enchants rows bind the aura scripts.
+namespace WcmeB20G
+{
+static constexpr uint32 Timeguard = 280120;
+static constexpr uint32 TimeguardCharges = 3;
+static constexpr uint64 TemporalShieldRestorePct = 75;
+static constexpr uint32 TouchOfElune = 278080;
+static constexpr std::array<char const*, 3> TouchOfEluneSpells = { "Wrath", "Starfire", "Starsurge" };
+
+static bool IsTouchOfEluneSpell(SpellInfo const* info)
+{
+    if (info->SpellFamilyName != SPELLFAMILY_DRUID || !info->SpellName[0])
+        return false;
+    for (char const* name : TouchOfEluneSpells)
+        if (std::strcmp(info->SpellName[0], name) == 0)
+            return true;
+    return false;
+}
+
+static Unit* TouchOfEluneMark(Unit* caster)
+{
+    for (Aura* aura : caster->GetSingleCastAuras())
+        if (aura->GetId() == TouchOfElune)
+            return aura->GetUnitOwner();
+    return nullptr;
+}
+}
+
+class wcme_b20g_spell_data : public GlobalScript
+{
+public:
+    wcme_b20g_spell_data() : GlobalScript("wcme_b20g_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == WcmeB20G::Timeguard)
+            info->ProcCharges = WcmeB20G::TimeguardCharges;
+        if (info->Id == WcmeB20G::TouchOfElune)
+            info->AttributesEx5 |= SPELL_ATTR5_LIMIT_N;
+    }
+};
+
+class wcme_b20g_spell_hooks : public AllSpellScript
+{
+public:
+    wcme_b20g_spell_hooks() : AllSpellScript("wcme_b20g_spell_hooks", { ALLSPELLHOOK_ON_CAST }) { }
+
+    void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* info, bool /*skipCheck*/) override
+    {
+        if (!spell || !caster || !info || info->SpellFamilyName != SPELLFAMILY_DRUID || spell->IsTriggered() ||
+            !WcmeB20G::IsTouchOfEluneSpell(info))
+            return;
+        Unit* marked = WcmeB20G::TouchOfEluneMark(caster);
+        if (!marked || marked == spell->m_targets.GetUnitTarget() || !marked->IsAlive() ||
+            !caster->IsValidAttackTarget(marked) ||
+            !caster->IsWithinDistInMap(marked, info->GetMaxRange(false, caster, spell)) ||
+            !caster->IsWithinLOSInMap(marked))
+            return;
+        caster->CastSpell(marked, info->Id, true);
+    }
+};
+
+// Temporal Shield (283386, 954268, 1584443): heals 75% of the damage taken while it was up, if it runs its full time.
+class spell_wcme_b20g_temporal_shield : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b20g_temporal_shield);
+
+    uint64 _taken = 0;
+
+    void CountDamage(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        if (DamageInfo const* damage = eventInfo.GetDamageInfo())
+            _taken += damage->GetDamage();
+    }
+
+    void Restore(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE || !_taken || !target->IsAlive())
+            return;
+        uint32 const amount = uint32(std::min<uint64>(_taken * WcmeB20G::TemporalShieldRestorePct / 100,
+            uint64(std::numeric_limits<int32>::max())));
+        HealInfo heal(target, target, amount, GetSpellInfo(), GetSpellInfo()->GetSchoolMask());
+        target->HealBySpell(heal);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b20g_temporal_shield::CountDamage, EFFECT_1, SPELL_AURA_DUMMY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b20g_temporal_shield::Restore, EFFECT_1, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Timeguard (280120): each direct hit that would leave the ally below effect 1's health percent deals effect 2's
+// percent less, for 3 hits.
+class spell_wcme_b20g_timeguard : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b20g_timeguard);
+
+    void Unbounded(AuraEffect const* /*aurEff*/, int32& amount, bool& recalculate)
+    {
+        amount = -1;
+        recalculate = false;
+    }
+
+    void Absorb(AuraEffect* /*aurEff*/, DamageInfo& damage, uint32& absorb)
+    {
+        absorb = 0;
+        Unit* target = GetTarget();
+        AuraEffect const* floorPct = GetEffect(EFFECT_1);
+        AuraEffect const* reduction = GetEffect(EFFECT_2);
+        if (!floorPct || !reduction)
+            return;
+        if (damage.GetDamageType() != DIRECT_DAMAGE && damage.GetDamageType() != SPELL_DIRECT_DAMAGE)
+            return;
+        uint64 const incoming = damage.GetDamage();
+        uint64 const floorHealth = uint64(target->GetMaxHealth()) * uint64(std::clamp(floorPct->GetAmount(), 0, 100)) /
+            100;
+        if (!incoming || uint64(target->GetHealth()) >= incoming + floorHealth)
+            return;
+        absorb = uint32(std::min<uint64>(incoming * uint64(std::clamp(reduction->GetAmount(), 0, 100)) / 100,
+            uint64(std::numeric_limits<int32>::max())));
+        if (absorb)
+            GetAura()->DropCharge();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b20g_timeguard::Unbounded, EFFECT_0,
+            SPELL_AURA_SCHOOL_ABSORB);
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_wcme_b20g_timeguard::Absorb, EFFECT_0);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b20g_spell_data();`n    new wcme_b20g_spell_hooks();`n" +
+    "    RegisterSpellScript(spell_wcme_b20g_temporal_shield);`n    RegisterSpellScript(spell_wcme_b20g_timeguard);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 20 group H (17 Dec 2026; priority-1 code rows). Bound in the batch's sql/enchants file.
+# - Umbral Wounds (299000; talent and Mystic Enchant 4839): in Shadowform, Deep Wounds (stock and Bronzebeard copies,
+#   spell_warr_deep_wounds) puts its Shadowstrike twin (299001: no bleed mechanic, school Physical and Shadow, armor
+#   ignored) on the target in place of the bleed (12721). Switching form carries the other one's remaining damage over.
+# - Wraith (chains 284732, 284753, 284754, 284735-284737; 982593-982596; 1588003, 1588005-1588007): the damage the
+#   direct hit actually deals (after crits, armor and absorbs; 100%, effect 1) is stored on the haunt; when the haunt
+#   ends, is dispelled or its target dies, it heals the rogue for the stored amount (healing reductions apply). A hit
+#   that kills heals at once. Each chain gets its tooltip's attack power and spell power share per combo point (the
+#   284732 chain per point, the other two per point squared, their Shadow ticks too).
+# - Wraith, Epic Mystic Enchant 982592: Ghastly Wraith (982598, put on the target by the enchant's own chance per
+#   combo point) raises the rogue's Warlock Shadow damage over time and Shadow or Physical melee ability damage on
+#   that target by its amount (10%).
+# - Point of No Escape (53298/53299, the copies Wildcard teaches; Bronzebeard 1153298/1153299 already worked): its
+#   crit bonus on targets held by your Frost Trap, Freezing Trap or Freezing Arrow now counts for these ids too, and
+#   for auto attacks as well as abilities. Its Mystic Enchant (953298) gives its own tooltip's clause: your damage on
+#   targets held by your Black Arrow, Counterattack, Concussive Shot, Frost Trap, Freezing Trap or Freezing Arrow is
+#   raised by its amount (3%).
+# - Draconic Knowledge (talent 435691-435693): while your tamed Dragonkin pet is out it puts an aspect bonus on you
+#   from its Intellect (Bronze haste rating, Blue mana per 5 sec, Red crit rating, Green healing, Black attack power,
+#   any other spell damage; per rank as the tooltip), through helpers 1190104-1190108 cast by the dragon (owner area
+#   auras: gone when the dragon is). The dragon's check runs only while the owner has a rank. The Mystic Enchant copy
+#   (1435693) keeps its own handler; both can run together.
+Write-Host "Patch: ability review batch 20 group H (Umbral Wounds, Wraith, Point of No Escape, Draconic Knowledge)"
+& {
+$file = 'core/src/server/scripts/Spells/spell_warrior.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+            target->CastDelayedSpellWithPeriodicAmount(caster, SPELL_WARRIOR_DEEP_WOUNDS_RANK_PERIODIC, SPELL_AURA_PERIODIC_DAMAGE, damage, EFFECT_0);
+'@.Replace("`r`n", "`n")
+$replacement = @'
+            // Wildcard (patch 55): Umbral Wounds (299000), in Shadowform it is Shadowstrike damage (299001), no bleed.
+            // Switching form moves the other one's remaining damage over, so only one runs on the target.
+            uint32 bleed = SPELL_WARRIOR_DEEP_WOUNDS_RANK_PERIODIC;
+            if (uint32 const twin = SpellMgr::GetRunningScriptTwin())
+                bleed = sSpellMgr->GetSpellTwinFor(bleed, twin);
+            bool const umbral = caster->GetShapeshiftForm() == FORM_SHADOW && caster->HasAura(299000);
+            uint32 const periodic = umbral ? 299001 : SPELL_WARRIOR_DEEP_WOUNDS_RANK_PERIODIC;
+            if (AuraEffect const* other = target->GetAuraEffect(umbral ? bleed : 299001, EFFECT_0, caster->GetGUID()))
+            {
+                if (other->GetTotalTicks() > 0)
+                    damage += other->GetOldAmount() * std::max<int32>(other->GetTotalTicks() -
+                        int32(other->GetTickNumber()), 0) / other->GetTotalTicks();
+                target->RemoveAurasDueToSpell(other->GetId(), caster->GetGUID());
+            }
+            target->CastDelayedSpellWithPeriodicAmount(caster, periodic, SPELL_AURA_PERIODIC_DAMAGE, damage, EFFECT_0);
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: spell_warrior.cpp has no single Deep Wounds periodic cast" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: ability review batch 20 group H (17 Dec 2026). sql/enchants binds the Wraith aura script to every Wraith
+// rank chain; the rest finds its spells by id.
+namespace WcmeB20H
+{
+constexpr uint32 UmbralWounds = 299001;
+constexpr uint32 WraithPhysical = 284732;
+constexpr std::array<uint32, 2> WraithShadow = { 982593, 1588003 };
+constexpr uint32 GhastlyWraith = 982598;
+
+struct WraithScaling
+{
+    float DirectSpellPower;
+    float DirectAttackPower;
+    float TickSpellPower;
+    float TickAttackPower;
+    bool Squared;
+};
+
+constexpr WraithScaling WraithPhysicalScaling = { 0.09f, 0.057f, 0.0f, 0.0f, false };
+constexpr WraithScaling WraithShadowScaling = { 0.0225f, 0.014625f, 0.0024f, 0.00156f, true };
+
+WraithScaling const* WraithScalingOf(SpellInfo const* info)
+{
+    if (!info || info->SpellFamilyName != SPELLFAMILY_WARLOCK)
+        return nullptr;
+    uint32 const first = sSpellMgr->GetFirstSpellInChain(info->Id);
+    if (first == WraithPhysical)
+        return &WraithPhysicalScaling;
+    if (std::find(WraithShadow.begin(), WraithShadow.end(), first) != WraithShadow.end())
+        return &WraithShadowScaling;
+    return nullptr;
+}
+
+float WraithSpellPower(Unit* caster, SpellInfo const* info)
+{
+    if (SpellSchoolMask const magic = SpellSchoolMask(info->GetSchoolMask() & SPELL_SCHOOL_MASK_MAGIC))
+        return float(caster->SpellBaseDamageBonusDone(magic));
+    int32 best = 0;
+    for (uint8 school = SPELL_SCHOOL_HOLY; school < MAX_SPELL_SCHOOL; ++school)
+        best = std::max(best, caster->SpellBaseDamageBonusDone(SpellSchoolMask(1 << school)));
+    return float(best);
+}
+
+void HealRogue(Unit* rogue, SpellInfo const* info, uint32 amount)
+{
+    if (!rogue || !rogue->IsAlive() || !amount)
+        return;
+    uint32 const heal = rogue->SpellHealingBonusTaken(rogue, info, amount, HEAL);
+    HealInfo healInfo(rogue, rogue, heal, info, info->GetSchoolMask());
+    rogue->HealBySpell(healInfo);
+}
+
+int32 GhastlyWraithPct(Unit const* target, Unit const* attacker)
+{
+    if (!target || !attacker || target == attacker)
+        return 0;
+    AuraEffect const* ghastly = target->GetAuraEffect(GhastlyWraith, EFFECT_2, attacker->GetGUID());
+    return ghastly ? std::max(0, ghastly->GetAmount()) : 0;
+}
+}
+
+class wcme_b20h_spell_data : public GlobalScript
+{
+public:
+    wcme_b20h_spell_data() : GlobalScript("wcme_b20h_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == WcmeB20H::UmbralWounds)
+            info->AttributesCu |= SPELL_ATTR0_CU_IGNORE_ARMOR;
+        if (WcmeB20H::WraithScalingOf(info))
+            for (uint8 effect : { EFFECT_0, EFFECT_2 })
+                info->Effects[effect].BonusMultiplier = 0.0f;
+    }
+};
+
+class wcme_b20h_wraith_scaling : public UnitScript
+{
+public:
+    wcme_b20h_wraith_scaling() : UnitScript("wcme_b20h_wraith_scaling", true,
+        { UNITHOOK_MODIFY_SPELL_EFFECT_BASE_VALUE, UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN,
+          UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    void ModifySpellEffectBaseValue(Unit const* caster, SpellInfo const* info, uint8 index, float& value) override
+    {
+        if (!caster || !caster->IsPlayer() || (index != EFFECT_0 && index != EFFECT_2))
+            return;
+        WcmeB20H::WraithScaling const* scaling = WcmeB20H::WraithScalingOf(info);
+        if (!scaling || (index == EFFECT_0 ? !info->Effects[index].IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) :
+            !info->Effects[index].IsAura(SPELL_AURA_PERIODIC_DAMAGE)))
+            return;
+        uint8 const points = caster->GetComboPoints();
+        if (!points)
+            return;
+        Unit* rogue = const_cast<Unit*>(caster);
+        float const factor = scaling->Squared ? float(points) * float(points) : float(points);
+        float const spellPower = index == EFFECT_0 ? scaling->DirectSpellPower : scaling->TickSpellPower;
+        float const attackPower = index == EFFECT_0 ? scaling->DirectAttackPower : scaling->TickAttackPower;
+        value += factor * (spellPower * WcmeB20H::WraithSpellPower(rogue, info) +
+            attackPower * rogue->GetTotalAttackPowerValue(BASE_ATTACK));
+    }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage <= 0 || !spellInfo || spellInfo->DmgClass != SPELL_DAMAGE_CLASS_MELEE ||
+            !(spellInfo->GetSchoolMask() & (SPELL_SCHOOL_MASK_NORMAL | SPELL_SCHOOL_MASK_SHADOW)))
+            return;
+        if (int32 const pct = WcmeB20H::GhastlyWraithPct(target, attacker))
+            AddPct(damage, pct);
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
+        SpellInfo const* spellInfo) override
+    {
+        if (!damage || !spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_WARLOCK ||
+            !(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW) || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) ||
+            spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH))
+            return;
+        if (int32 const pct = WcmeB20H::GhastlyWraithPct(target, attacker))
+            AddPct(damage, pct);
+    }
+};
+
+class wcme_b20h_wraith_hits : public AllSpellScript
+{
+public:
+    wcme_b20h_wraith_hits() : AllSpellScript("wcme_b20h_wraith_hits", { ALLSPELLHOOK_ON_HIT_RESULT }) { }
+
+    void OnSpellHitResult(Spell* spell, Unit* target, uint8 missInfo, uint32 damage, uint32 /*healing*/,
+        bool /*critical*/) override
+    {
+        if (!spell || !target || missInfo != SPELL_MISS_NONE || !damage)
+            return;
+        SpellInfo const* info = spell->GetSpellInfo();
+        Unit* rogue = spell->GetCaster();
+        if (!rogue || !WcmeB20H::WraithScalingOf(info))
+            return;
+        int32 const share = int32(std::min<uint64>(uint64(damage) * uint64(std::max(0,
+            info->Effects[EFFECT_1].CalcValue(rogue))) / 100, uint64(std::numeric_limits<int32>::max())));
+        if (AuraEffect* haunt = target->GetAuraEffect(info->Id, EFFECT_1, rogue->GetGUID()))
+            haunt->SetAmount(int32(std::min<int64>(int64(std::max(0, haunt->GetAmount())) + share,
+                std::numeric_limits<int32>::max())));
+        else if (!target->IsAlive())
+            WcmeB20H::HealRogue(rogue, info, uint32(share));
+    }
+};
+
+class spell_wcme_b20h_wraith : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b20h_wraith);
+
+    bool _started = false;
+
+    void StartEmpty(AuraEffect const* aurEff, int32& amount, bool& canBeRecalculated)
+    {
+        amount = _started ? aurEff->GetAmount() : 0;
+        _started = true;
+        canBeRecalculated = false;
+    }
+
+    void HealOnEnd(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        if (aurEff->GetAmount() > 0)
+            WcmeB20H::HealRogue(GetCaster(), GetSpellInfo(), uint32(aurEff->GetAmount()));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b20h_wraith::StartEmpty, EFFECT_1,
+            SPELL_AURA_DUMMY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b20h_wraith::HealOnEnd, EFFECT_1, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b20h_spell_data();`n    new wcme_b20h_wraith_scaling();`n" +
+    "    new wcme_b20h_wraith_hits();`n    RegisterSpellScript(spell_wcme_b20h_wraith);`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionWarcraftRebornConditions.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$ranks = "    constexpr std::array<uint32, 2> POINT_OF_NO_ESCAPE = { 1153298, 1153299 };`n"
+$loader = "void AddAscensionWarcraftRebornConditionScripts()`n{`n"
+foreach ($anchor in @($ranks, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionWarcraftRebornConditions.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: ability review batch 20 group H (17 Dec 2026). Point of No Escape on auto attacks, and its Mystic Enchant
+// (953298), whose own clause is damage on targets held by the hunter's traps, Black Arrow, Counterattack or Concussive
+// Shot.
+namespace WcmeB20H
+{
+constexpr uint32 PointOfNoEscapeEnchant = 953298;
+constexpr std::array<std::string_view, 6> PointOfNoEscapeEnchantHolds = { "Frost Trap Aura", "Freezing Trap Effect",
+    "Freezing Arrow Effect", "Black Arrow", "Counterattack", "Concussive Shot" };
+
+bool HeldForEnchant(Unit const* target, Unit const* hunter)
+{
+    for (auto const& [id, application] : target->GetAppliedAuras())
+    {
+        Aura const* aura = application->GetBase();
+        SpellInfo const* info = aura->GetSpellInfo();
+        if (aura->GetCasterGUID() == hunter->GetGUID() && info->SpellFamilyName == SPELLFAMILY_HUNTER &&
+            info->SpellName[0] && std::find(PointOfNoEscapeEnchantHolds.begin(), PointOfNoEscapeEnchantHolds.end(),
+            std::string_view(info->SpellName[0])) != PointOfNoEscapeEnchantHolds.end())
+            return true;
+    }
+    return false;
+}
+
+int32 EnchantPct(Unit const* target, Unit const* attacker)
+{
+    if (!target || !attacker || target == attacker || !attacker->IsPlayer())
+        return 0;
+    AuraEffect const* enchant = attacker->GetAuraEffect(PointOfNoEscapeEnchant, EFFECT_0);
+    return enchant && enchant->GetAmount() > 0 && HeldForEnchant(target, attacker) ? enchant->GetAmount() : 0;
+}
+}
+
+class wcme_b20h_point_of_no_escape : public UnitScript
+{
+public:
+    wcme_b20h_point_of_no_escape() : UnitScript("wcme_b20h_point_of_no_escape", true,
+        { UNITHOOK_ON_BEFORE_ROLL_MELEE_OUTCOME_AGAINST, UNITHOOK_MODIFY_MELEE_DAMAGE,
+          UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    void OnBeforeRollMeleeOutcomeAgainst(Unit const* attacker, Unit const* victim, WeaponAttackType, int32&, int32&,
+        int32&, int32&, int32& critChance, int32&, int32&, int32&, int32&) override
+    {
+        if (!attacker || !victim || attacker == victim || !attacker->IsPlayer())
+            return;
+        if (int32 const pct = RankAmount(attacker, POINT_OF_NO_ESCAPE, EFFECT_0);
+            pct && HasOwnAura(victim, attacker, SPELLFAMILY_HUNTER, TRAP_EFFECT_FLAGS))
+            critChance += pct * 100;
+    }
+
+    void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
+    {
+        if (!damage)
+            return;
+        if (int32 const pct = WcmeB20H::EnchantPct(target, attacker))
+            AddPct(damage, pct);
+    }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* /*spellInfo*/) override
+    {
+        if (damage <= 0)
+            return;
+        if (int32 const pct = WcmeB20H::EnchantPct(target, attacker))
+            AddPct(damage, pct);
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
+        SpellInfo const* spellInfo) override
+    {
+        if (!damage || !spellInfo || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) ||
+            spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH))
+            return;
+        if (int32 const pct = WcmeB20H::EnchantPct(target, attacker))
+            AddPct(damage, pct);
+    }
+};
+
+'@
+$text = $text.Replace($ranks, "    constexpr std::array<uint32, 4> POINT_OF_NO_ESCAPE = { 1153298, 1153299, 53298, 53299 };`n")
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader + "    new wcme_b20h_point_of_no_escape();`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$start = "void StartMinionBehaviour(Creature* minion, Player* owner)`n{`n"
+$anchor = @'
+    else if (minion->IsPet() && minion->GetCreatureTemplate()->type == CREATURE_TYPE_DRAGONKIN &&
+        owner->HasAura(SPELL_DRACONIC_KNOWLEDGE))
+        minion->m_Events.AddEventAtOffset(new MinionBehaviourEvent(minion, SPELL_DRACONIC_KNOWLEDGE,
+            DRACONIC_KNOWLEDGE_REFRESH, DraconicKnowledge), MINION_FIRST_TICK);
+}
+'@.Replace("`r`n", "`n")
+$replacement = @'
+    else if (minion->IsPet() && minion->GetCreatureTemplate()->type == CREATURE_TYPE_DRAGONKIN)
+    {
+        if (owner->HasAura(SPELL_DRACONIC_KNOWLEDGE))
+            minion->m_Events.AddEventAtOffset(new MinionBehaviourEvent(minion, SPELL_DRACONIC_KNOWLEDGE,
+                DRACONIC_KNOWLEDGE_REFRESH, DraconicKnowledge), MINION_FIRST_TICK);
+        if (WcmeB20HDraconicRank(owner) >= 0)
+            minion->m_Events.AddEventAtOffset(new WcmeB20HDraconicTalentEvent(minion), MINION_FIRST_TICK);
+    }
+}
+'@.Replace("`r`n", "`n")
+foreach ($a in @($start, $anchor)) {
+    if (([regex]::Matches($text, [regex]::Escape($a))).Count -ne 1) { throw "Core changed: AscensionMysticEnchantMechanics.cpp has no single: $($a.Split("`n")[0])" }
+}
+$talent = @'
+// Wildcard: ability review batch 20 group H (17 Dec 2026). Draconic Knowledge, the talent (435691-435693): the tamed
+// dragon puts its aspect's bonus on the owner (owner area auras 1190104-1190108, sql/enchants rows). The dragon's
+// 5 sec check starts only when its owner has a rank, and stops once the owner has none.
+struct WcmeB20HDraconicAspect
+{
+    std::string_view Prefix;
+    uint32 Helper;
+    SpellEffIndex Effect;
+    std::array<int32, 3> Pct;
+};
+
+constexpr std::array<uint32, 3> WCME_B20H_DRACONIC_RANKS = { 435691, 435692, 435693 };
+constexpr uint32 WCME_B20H_DRACONIC_SPELL_POWER = 1190107;
+constexpr std::array<uint32, 5> WCME_B20H_DRACONIC_HELPERS = { 1190104, 1190105, 1190106,
+    WCME_B20H_DRACONIC_SPELL_POWER, 1190108 };
+constexpr std::array<WcmeB20HDraconicAspect, 6> WCME_B20H_DRACONIC_ASPECTS = { {
+    { "Bronze", 1190104, EFFECT_0, { 4, 8, 12 } },
+    { "Blue", 1190105, EFFECT_0, { 8, 16, 24 } },
+    { "Red", 1190106, EFFECT_0, { 5, 10, 15 } },
+    { "Green", WCME_B20H_DRACONIC_SPELL_POWER, EFFECT_0, { 5, 10, 15 } },
+    { "Black", 1190108, EFFECT_0, { 7, 13, 20 } },
+    { "", WCME_B20H_DRACONIC_SPELL_POWER, EFFECT_1, { 5, 10, 15 } } } };
+
+WcmeB20HDraconicAspect const& WcmeB20HDraconicAspectOf(Creature const* dragon)
+{
+    CreatureFamilyEntry const* family = sCreatureFamilyStore.LookupEntry(dragon->GetCreatureTemplate()->family);
+    std::string_view const name = family && family->Name[LOCALE_enUS] ? family->Name[LOCALE_enUS] : "";
+    for (WcmeB20HDraconicAspect const& aspect : WCME_B20H_DRACONIC_ASPECTS)
+        if (name.starts_with(aspect.Prefix))
+            return aspect;
+    return WCME_B20H_DRACONIC_ASPECTS.back();
+}
+
+int32 WcmeB20HDraconicRank(Player const* owner)
+{
+    for (int32 rank = int32(WCME_B20H_DRACONIC_RANKS.size()) - 1; rank >= 0; --rank)
+        if (owner->HasAura(WCME_B20H_DRACONIC_RANKS[rank]))
+            return rank;
+    return -1;
+}
+
+void WcmeB20HDraconicStop(Creature* dragon)
+{
+    for (uint32 helper : WCME_B20H_DRACONIC_HELPERS)
+        if (dragon->HasAura(helper))
+            dragon->RemoveAurasDueToSpell(helper);
+}
+
+void WcmeB20HDraconicTalent(Creature* dragon, Player* owner, int32 rank)
+{
+    WcmeB20HDraconicAspect const& aspect = WcmeB20HDraconicAspectOf(dragon);
+    int32 const amount = std::max(1, int32(CalculatePct(dragon->GetStat(STAT_INTELLECT), aspect.Pct[rank])));
+    AuraEffect const* current = owner->GetAuraEffect(aspect.Helper, aspect.Effect, dragon->GetGUID());
+    if (current && current->GetAmount() == amount)
+        return;
+    int32 bp0 = aspect.Effect == EFFECT_0 ? amount : 0;
+    int32 bp1 = aspect.Effect == EFFECT_1 ? amount : 0;
+    dragon->CastCustomSpell(dragon, aspect.Helper, &bp0,
+        aspect.Helper == WCME_B20H_DRACONIC_SPELL_POWER ? &bp1 : nullptr, nullptr, true);
+}
+
+class WcmeB20HDraconicTalentEvent final : public BasicEvent
+{
+public:
+    explicit WcmeB20HDraconicTalentEvent(Creature* dragon) : _dragon(dragon) { }
+
+    bool Execute(uint64, uint32) override
+    {
+        Player* owner = _dragon->GetCharmerOrOwnerPlayerOrPlayerItself();
+        if (!owner)
+            return true;
+        int32 const rank = WcmeB20HDraconicRank(owner);
+        if (rank < 0)
+        {
+            WcmeB20HDraconicStop(_dragon);
+            return true;
+        }
+        if (_dragon->IsAlive() && owner->IsInMap(_dragon))
+            WcmeB20HDraconicTalent(_dragon, owner, rank);
+        _dragon->m_Events.AddEventAtOffset(new WcmeB20HDraconicTalentEvent(_dragon), DRACONIC_KNOWLEDGE_REFRESH);
+        return true;
+    }
+
+private:
+    Creature* _dragon;
+};
+
+'@
+$text = $text.Replace($start, $talent.Replace("`r`n", "`n") + $start)
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
