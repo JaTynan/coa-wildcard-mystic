@@ -10035,3 +10035,132 @@ if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Co
 $text = $text.Replace($anchor, $replacement)
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 15 finish (17 Dec 2026; closing what batch 15 left: Ancient of Lore's slow reached party
+# members and either Ancient form's end took the other's slow, a Tinker-subclass Hero's Firepot Drone used the class
+# 45% spell power instead of the tooltip's 55%, Firepot Drone's charges had no client category, and the Epic
+# Desperation (81503) did another enchant's effect). Bound in sql/enchants/334.
+# - Ancient of Lore (281260) and Ancient of War (281261): the form script keeps the 50% slow (281262) on you only;
+#   the slow stays while either Wildcard form is still up (file 263's aura link, which also slowed every party member in
+#   reach, is gone).
+# - Build: Firepot Drone (289190): every bomb and the explosion deal base x level curve + 55% fire spell power + 17.5%
+#   ranged attack power, also for a Hero whose Tinker subclass makes the class scaling apply; 3 charges, one back every
+#   10 sec, in client charge category 9003 (client-patch/custom_spells.py adds the same) so the button shows them.
+# - Desperation, Epic enchant (81503): Bloodthirst deals up to 33% more damage by your missing health.
+Write-Host "Patch: ability review batch 15 finish (Ancient forms' slow, Firepot Drone, Epic Desperation)"
+& {
+$file = 'core/src/server/coa/AscensionPrimalistAncientWar.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+    WildcardAncientOfWar = 281261,
+'@, @'
+    WildcardAncientOfWar = 281261,
+    WildcardAncientOfLore = 281260,
+'@, 'Wildcard Ancient of War id')
+$edits += ,@(@'
+    uint32 Movement() const { return GetId() == WildcardAncientOfWar ? WildcardAncientMovement : AncientMovement; }
+'@, @'
+    uint32 Movement() const { return GetId() == AncientOfWar ? AncientMovement : WildcardAncientMovement; }
+
+    uint32 OtherWildcardForm() const
+    {
+        return GetId() == WildcardAncientOfWar ? WildcardAncientOfLore :
+            GetId() == WildcardAncientOfLore ? WildcardAncientOfWar : 0;
+    }
+'@, 'Ancient form movement choice')
+$edits += ,@(@'
+    void Remove(AuraEffect const*, AuraEffectHandleModes)
+    {
+        GetTarget()->RemoveAurasDueToSpell(Movement(), GetCasterGUID());
+'@, @'
+    void Remove(AuraEffect const*, AuraEffectHandleModes)
+    {
+        if (uint32 const other = OtherWildcardForm(); other && GetTarget()->HasAura(other, GetCasterGUID()))
+            return;
+        GetTarget()->RemoveAurasDueToSpell(Movement(), GetCasterGUID());
+'@, 'Ancient form slow removal')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionPrimalistAncientWar.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionTinkerSummons.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+            if (id == 500601 && spell == 289190 && !Owner(player))
+'@, @'
+            if (id == 500601 && spell == 289190)
+'@, 'Firepot Drone explosion branch')
+$edits += ,@(@'
+            if (spell == 289190 && !Owner(player))
+'@, @'
+            if (spell == 289190)
+'@, 'Firepot Drone bomb branch')
+$edits += ,@(@'
+        int32 damage = int32(sSpellMgr->AssertSpellInfo(500601)->Effects[EFFECT_0].CalcValue(me) * curve +
+            .55f * std::max(0,player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) +
+            .175f * player->GetTotalAttackPowerValue(RANGED_ATTACK));
+'@, @'
+        float const fire = float(std::max(0,player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
+        SpellInfo const* bomb = sSpellMgr->AssertSpellInfo(500601);
+        // Wildcard (patch 55): with Tinker mechanics the class scaling adds curve, 45% fire SP and 17.5% RAP itself.
+        int32 damage = Owner(player) ? bomb->Effects[EFFECT_0].BasePoints + int32(.10f * fire / curve) :
+            int32(bomb->Effects[EFFECT_0].CalcValue(me) * curve + .55f * fire +
+                .175f * player->GetTotalAttackPowerValue(RANGED_ATTACK));
+'@, 'Firepot Drone damage formula')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionTinkerSummons.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionClassMechanics.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+    // Wildcard (patch 55): Build: Firepot Drone's 3 charges and 10 sec recharge when the client charge table lacks it.
+    if (spellInfo->Id == 289190 && !spellInfo->MaxCharges)
+    {
+        spellInfo->MaxCharges = 3;
+        spellInfo->ChargeRecoveryTime = 10000;
+        spellInfo->ChargeRecoveryKey = 289190;
+    }
+'@.Replace("`r`n", "`n")
+$replacement = @'
+    // Wildcard (patch 55): Build: Firepot Drone's 3 charges, 10 sec recharge, client charge category 9003.
+    if (spellInfo->Id == 289190)
+    {
+        spellInfo->MaxCharges = 3;
+        spellInfo->ChargeRecoveryTime = 10000;
+        spellInfo->ChargeRecoveryKey = 289190;
+        spellInfo->ChargeCategoryId = 9003;
+    }
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionClassMechanics.cpp has no single Firepot Drone charge step" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/scripts/Spells/spell_warrior.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+            if (GetCaster()->HasAura(282063) && std::strcmp(GetSpellInfo()->SpellName[0], "Bloodthirst") == 0)
+            {
+'@.Replace("`r`n", "`n")
+$replacement = @'
+            // Wildcard (patch 55): Desperation, Epic enchant (81503): up to 33% more damage by missing health.
+            if (GetCaster()->HasAura(81503) && std::strcmp(GetSpellInfo()->SpellName[0], "Bloodthirst") == 0)
+                damage += int32(float(damage) * 33.0f * (100.0f - GetCaster()->GetHealthPct()) / 10000.0f);
+            if (GetCaster()->HasAura(282063) && std::strcmp(GetSpellInfo()->SpellName[0], "Bloodthirst") == 0)
+            {
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: spell_warrior.cpp has no single Desperation check in Bloodthirst" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}

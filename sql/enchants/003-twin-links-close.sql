@@ -10,6 +10,8 @@
 -- Hammerstorm (852412) have the same double, but their own spells still need code; their links go once that is done.
 -- Fix wave 2 (4 Dec 2026): Primal Frenzy (283541) no longer links twin 1584951 (armour penetration, a text its own tooltip
 -- does not have); file 234 limits its own Rip and Rake buff chance instead.
+-- Batch 15 finish (17 Dec 2026): Desperation (81503) no longer links twin 1581832 (healing taken and damage on low-health
+-- targets, a text its own tooltip does not have); patch 55 does its own Bloodthirst bonus by missing health.
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
 (283140, 1583677, 2, 'WCME: Mass Killing Spree uses twin 1583677 (standard, tooltip 0.69 alike)'),
 (118123, 55440, 2, 'WCME: Glyph of Healing Wave uses twin 55440 (scripted, tooltip 0.68 alike)'),
@@ -38,7 +40,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (276006, 1576167, 2, 'WCME: Clad in Frost uses twin 1576167 (standard, tooltip 0.35 alike)'),
 (852412, 984307, 2, 'WCME: Hammerstorm uses twin 984307 (standard, tooltip 0.33 alike)'),
 (81497, 270631, 2, 'WCME: Atonement uses twin 270631 (scripted, tooltip 0.33 alike)'),
-(81503, 1581832, 2, 'WCME: Desperation uses twin 1581832 (standard, tooltip 0.32 alike)'),
 (851989, 982145, 2, 'WCME: Frost Shot uses twin 982145 (standard, tooltip 0.32 alike)'),
 (274209, 1573136, 2, 'WCME: Dark Surgeon uses twin 1573136 (standard, tooltip 0.28 alike)'),
 (277049, 1578501, 2, 'WCME: En Garde! uses twin 1578501 (standard, tooltip 0.28 alike)'),

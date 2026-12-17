@@ -778,8 +778,9 @@ for _spell, _schools in RESONANCE_PENALTY.items():
 # Spell charge categories the client shows for spells whose charges the server changes:
 # category -> (maximum, recovery ms), and spell -> category (SpellChargesCategory.dbc / SpellCharges.dbc).
 CHARGE_CATEGORIES = {9001: (3, 8000),  # Dark Transfusion (spell_wcme_dark_transfusion)
-                     DISRUPTING_PULSE_CHARGES: (2, 90000)}  # Disrupting Pulse (spell_wcme_disrupting_pulse)
-CHARGE_LINKS = {978640: 9001, DISRUPTING_PULSE: DISRUPTING_PULSE_CHARGES}
+                     DISRUPTING_PULSE_CHARGES: (2, 90000),  # Disrupting Pulse (spell_wcme_disrupting_pulse)
+                     9003: (3, 10000)}  # Build: Firepot Drone (patch 55 sets the same on the server)
+CHARGE_LINKS = {978640: 9001, DISRUPTING_PULSE: DISRUPTING_PULSE_CHARGES, 289190: 9003}
 RANKS = {spell: 'Racial Passive' for spell in (BOOK_PLAINSRUNNING, BOOK_BLOODRUSH, BOOK_AMBUSH, BOOK_VOODOO, BOOK_RADIANT,
                                                BOOK_GRAVE_DEFIANCE, BOOK_SPELLSWORD, BOOK_OVERCLOCK,
                                                BOOK_ARCANE_HUNGER, BOOK_PROSPECTOR)}
