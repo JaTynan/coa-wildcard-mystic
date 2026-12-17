@@ -14533,3 +14533,610 @@ $general = @'
 $text = $text.Replace($steed, $steed + $general.Replace("`r`n", "`n") + "`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 26 group A (18 Dec 2026; priority-2 code rows). Bound in the batch's sql/enchants rows.
+# - Earth's Blessing (283671, Mystic Enchants 966061 and 1585333): the core's rule already gave the ally the buff
+#   (283673) for a direct heal on your Earth Shield target, but nothing gave the shield its two charges back, and the
+#   two enchant copies had no rule at all (their Healing Wave or Healing Touch rules are data). spell_wcme_b26a_earths_
+#   blessing is bound to the three buffs (283673, 966063, 1585335): when one lands, your Earth Shield on that ally gets
+#   2 charges back, never above its maximum.
+# - Edge of Fury (276397): Killing Spree (51690, 1151690) no longer steps to each target while the talent is held; the
+#   strikes land from where the rogue stands (spell_rog_killing_spree_aura skips the teleport and the position jump).
+#   Its buff 276391 also raises the CoA spree's strikes (1157841, 1157842), which lack the stock strikes' class flag
+#   (wcme_b26a_spell_mods), and spell_wcme_b26a_edge_of_fury_spree uses the buff up when a spree ends, as "your next
+#   Killing Spree" says. The Blind Revenge grant and the cooldown cut were already live (file 007 and effect 197).
+# - Entropic Singularity (280790, 800430): the zone slowed every enemy in it by the same 40%. spell_wcme_b26a_entropic_
+#   singularity recasts its slow every tick with a value from 40% at the zone's edge to 80% (the spell's first value)
+#   at its centre, by the enemy's distance to the zone.
+# - Eternity (276362): the hook in wcme_epic_batch67_spells gave Eternity whenever energy was 0 after the cast, even if
+#   it was 0 before (every Align at 0 energy), and Temporal Distortion did nothing for it. spell_wcme_b26a_eternity on
+#   the castable Align, Synchronize and Time-bind spells now needs energy before the cast and none after; it releases
+#   the Temporal Distortion stacks (276346): the healing wave 276354 (spell_wcme_b26a_eternity_wave: 25% more per stack,
+#   276353's value) and Eternity 276347 for its 2 sec plus 0.6 sec per stack (276373's value). Eternity's mana pulse
+#   276352 restores 5% of missing mana, not of maximum mana (spell_wcme_b26a_eternity_mana).
+Write-Host "Patch: ability review batch 26 group A (Earth's Blessing, Edge of Fury, Entropic Singularity, Eternity)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$spree = @'
+                GetTarget()->CastSpell(target, sSpellMgr->GetSpellTwinFor(SPELL_ROGUE_KILLING_SPREE_TELEPORT, GetId()), true);
+
+                // xinef: ensure fast coordinates switch, dont wait for client to send opcode
+                WorldLocation const& dest = GetTarget()->ToPlayer()->GetTeleportDest();
+                GetTarget()->ToPlayer()->UpdatePosition(dest, true);
+
+'@
+Edit-Core 'core/src/server/scripts/Spells/spell_rogue.cpp' $spree (@'
+                // Wildcard (patch 55): with Edge of Fury (276397) the strikes land from where the rogue stands.
+                if (!GetTarget()->HasAura(276397))
+                {
+                    GetTarget()->CastSpell(target,
+                        sSpellMgr->GetSpellTwinFor(SPELL_ROGUE_KILLING_SPREE_TELEPORT, GetId()), true);
+
+                    // xinef: ensure fast coordinates switch, dont wait for client to send opcode
+                    WorldLocation const& dest = GetTarget()->ToPlayer()->GetTeleportDest();
+                    GetTarget()->ToPlayer()->UpdatePosition(dest, true);
+                }
+
+'@) 'the teleport in spell_rog_killing_spree_aura::HandleEffectPeriodic'
+
+$enchants = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+Edit-Core $enchants "// - Eternity (276362): an Align, Synchronize or Time-bind cast that leaves you at 0 energy gives Eternity (276347).`n" `
+    '' 'the Eternity line of the epic batches 6 and 7 header'
+$eternityHook = @'
+
+        if (caster->HasAura(276362) && WcmeNamedAny(info, { "Align", "Synchronize", "Time-bind" }))
+            caster->m_Events.AddEventAtOffset([caster]()
+            {
+                if (caster->IsAlive() && caster->GetPower(POWER_ENERGY) == 0)
+                    caster->CastSpell(caster, 276347, true);
+            }, 1ms);
+
+'@
+Edit-Core $enchants $eternityHook '' 'the Eternity hook in wcme_epic_batch67_spells::OnSpellCast'
+
+$file = 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$loader = "void AddSC_AscensionMysticEnchantMechanics()`n{`n"
+$register = "    RegisterSpellScript(spell_wcme_b25a_bloom);`n"
+foreach ($anchor in @($loader, $register)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionMysticEnchantMechanics.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$classes = @'
+// Wildcard (patch 55): ability review batch 26 group A (18 Dec 2026). Its sql/enchants rows bind the spell scripts.
+namespace WcmeB26A
+{
+static constexpr uint8 EarthShieldChargesRestored = 2;
+static constexpr std::array<uint32, 11> EarthShields = { 974, 975, 32593, 32594, 49283, 49284, 1100974, 1132593,
+    1132594, 1149283, 1149284 };
+static constexpr uint32 EdgeOfFury = 276391;
+static constexpr std::array<uint32, 2> CoaKillingSpreeStrikes = { 1157841, 1157842 };
+static constexpr uint32 EternityTalent = 276362;
+static constexpr uint32 Eternity = 276347;
+static constexpr uint32 EternityWave = 276354;
+static constexpr uint32 TemporalDistortion = 276346;
+static constexpr uint32 EternityHealingPerStack = 276353;
+static constexpr uint32 EternityTimePerStack = 276373;
+
+static Aura* EarthShieldFrom(Unit const* ally, ObjectGuid caster)
+{
+    for (uint32 shield : EarthShields)
+        if (Aura* aura = ally->GetAura(shield, caster))
+            return aura;
+    return nullptr;
+}
+
+static int32 PerStack(uint32 spellId, Unit* caster)
+{
+    return sSpellMgr->AssertSpellInfo(spellId)->Effects[EFFECT_0].CalcValue(caster);
+}
+}
+
+// Earth's Blessing buffs (283673, 966063, 1585335): your Earth Shield on the ally gets 2 charges back, up to its most.
+class spell_wcme_b26a_earths_blessing : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b26a_earths_blessing);
+
+    void RestoreCharges()
+    {
+        Unit* caster = GetCaster();
+        Unit* ally = GetHitUnit();
+        if (!caster || !ally)
+            return;
+        Aura* shield = WcmeB26A::EarthShieldFrom(ally, caster->GetGUID());
+        if (!shield)
+            return;
+        uint32 const most = shield->CalcMaxCharges(caster);
+        uint32 const restored = shield->GetCharges() + WcmeB26A::EarthShieldChargesRestored;
+        if (shield->GetCharges() < most)
+            shield->SetCharges(uint8(std::min(most, restored)));
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b26a_earths_blessing::RestoreCharges);
+    }
+};
+
+// Killing Spree (51690, 1151690): the spree that ends uses up Edge of Fury (276391).
+class spell_wcme_b26a_edge_of_fury_spree : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b26a_edge_of_fury_spree);
+
+    void SpendEdge(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(WcmeB26A::EdgeOfFury);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b26a_edge_of_fury_spree::SpendEdge, EFFECT_0,
+            SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Edge of Fury (276391) also raises the CoA Killing Spree strikes (1157841, 1157842).
+class wcme_b26a_spell_mods : public GlobalScript
+{
+public:
+    wcme_b26a_spell_mods() : GlobalScript("wcme_b26a_spell_mods", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* /*mod*/,
+        bool& affected) override
+    {
+        if (!affected && affect->Id == WcmeB26A::EdgeOfFury &&
+            std::find(WcmeB26A::CoaKillingSpreeStrikes.begin(), WcmeB26A::CoaKillingSpreeStrikes.end(), check->Id) !=
+            WcmeB26A::CoaKillingSpreeStrikes.end())
+            affected = true;
+    }
+};
+
+// Entropic Singularity (280790, 800430): the slow goes from the zone's 40% at its edge to 80% at its centre.
+class spell_wcme_b26a_entropic_singularity : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b26a_entropic_singularity);
+
+    void Slow(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetCaster();
+        Unit* enemy = GetTarget();
+        if (!caster || !enemy || GetAura()->GetType() != DYNOBJ_AURA_TYPE)
+            return;
+        DynamicObject const* zone = GetDynobjOwner();
+        float const radius = zone ? zone->GetRadius() : 0.0f;
+        float const closeness = radius > 0.0f ? 1.0f - std::min(1.0f, enemy->GetExactDist2d(zone) / radius) : 0.0f;
+        int32 const edge = -aurEff->GetAmount();
+        int32 const centre = std::max(edge, GetSpellInfo()->Effects[EFFECT_0].CalcValue(caster));
+        int32 slow = -(edge + int32(std::lround(float(centre - edge) * closeness)));
+        caster->CastCustomSpell(enemy, GetSpellInfo()->Effects[aurEff->GetEffIndex()].TriggerSpell, &slow, nullptr,
+            nullptr, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b26a_entropic_singularity::Slow, EFFECT_1,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE);
+    }
+};
+
+// Align, Synchronize and Time-bind: with Eternity (276362), a cast that empties your energy releases Temporal
+// Distortion (276346) into Eternity's healing wave (276354) and Eternity (276347), longer for each stack.
+class spell_wcme_b26a_eternity : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b26a_eternity);
+
+    uint32 _energyBefore = 0;
+
+    void RecordEnergy()
+    {
+        _energyBefore = GetCaster()->GetPower(POWER_ENERGY);
+    }
+
+    void Release()
+    {
+        Unit* caster = GetCaster();
+        if (!_energyBefore || caster->GetPower(POWER_ENERGY) || !caster->IsAlive() ||
+            !caster->HasAura(WcmeB26A::EternityTalent))
+            return;
+        uint32 const stacks = caster->GetAuraCount(WcmeB26A::TemporalDistortion);
+        caster->CastSpell(caster, WcmeB26A::EternityWave, true);
+        caster->RemoveAurasDueToSpell(WcmeB26A::TemporalDistortion);
+        caster->CastSpell(caster, WcmeB26A::Eternity, true);
+        if (Aura* eternity = caster->GetAura(WcmeB26A::Eternity, caster->GetGUID()))
+        {
+            int32 const lasts = sSpellMgr->AssertSpellInfo(WcmeB26A::Eternity)->GetMaxDuration() +
+                int32(stacks) * WcmeB26A::PerStack(WcmeB26A::EternityTimePerStack, caster);
+            eternity->SetMaxDuration(lasts);
+            eternity->SetDuration(lasts);
+        }
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_b26a_eternity::RecordEnergy);
+        AfterCast += SpellCastFn(spell_wcme_b26a_eternity::Release);
+    }
+};
+
+// Eternity's healing wave (276354): 25% more healing for each Temporal Distortion stack it releases (276353).
+class spell_wcme_b26a_eternity_wave : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b26a_eternity_wave);
+
+    void Scale()
+    {
+        Unit* caster = GetCaster();
+        uint32 const stacks = caster ? caster->GetAuraCount(WcmeB26A::TemporalDistortion) : 0;
+        int32 const heal = GetHitHeal();
+        if (!stacks || heal <= 0)
+            return;
+        int64 const pct = 100 + int64(stacks) * WcmeB26A::PerStack(WcmeB26A::EternityHealingPerStack, caster);
+        SetHitHeal(int32(int64(heal) * pct / 100));
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_wcme_b26a_eternity_wave::Scale);
+    }
+};
+
+// Eternity's mana pulse (276352): 5% of missing mana (its data gives 5% of maximum mana).
+class spell_wcme_b26a_eternity_mana : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b26a_eternity_mana);
+
+    void Restore(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* target = GetHitUnit();
+        if (!target || !target->IsAlive())
+            return;
+        uint32 const missing = target->GetMaxPower(POWER_MANA) - target->GetPower(POWER_MANA);
+        if (uint32 const gain = CalculatePct(missing, GetEffectValue()))
+            GetCaster()->EnergizeBySpell(target, GetSpellInfo()->Id, gain, POWER_MANA);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b26a_eternity_mana::Restore, EFFECT_0, SPELL_EFFECT_ENERGIZE_PCT);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $classes.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b26a_earths_blessing);`n" +
+    "    RegisterSpellScript(spell_wcme_b26a_edge_of_fury_spree);`n" +
+    "    RegisterSpellScript(spell_wcme_b26a_entropic_singularity);`n" +
+    "    RegisterSpellScript(spell_wcme_b26a_eternity);`n" +
+    "    RegisterSpellScript(spell_wcme_b26a_eternity_wave);`n" +
+    "    RegisterSpellScript(spell_wcme_b26a_eternity_mana);`n" +
+    "    new wcme_b26a_spell_mods();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 26 group B (18 Dec 2026; priority-2 code rows). Bound in the batch's sql/enchants rows.
+# - Flare Breaker (907560-907568, also taught by Mystic Enchant 852091): a Devastate copy (Sunder Armor, the damage per
+#   Sunder stack and the Firestrike school already work), but the two-handed clause had no code: the id-based
+#   Devastate 80% check (fix wave 1 D) does not list it. spell_wcme_b26b_flare_breaker sets the spell's weapon damage
+#   multiplier to 0.8 before the cast when a two-handed weapon is in the main hand, so only the weapon percentage
+#   drops and the flat per-stack part stays whole, as the tooltip's own formula has it.
+# - Frost Reserve (talent 282123, Mystic Enchants 1693141, 683 (81522, which also links 282123) and 1235888
+#   (1582104)): the per-charge Frost bonus, its consumption and the Water Bolt refill were dummies with no code, and
+#   the core rule gave Water Shield rank 1 on Summon Water Elemental whether or not the player knew it (and only for
+#   31687). wcme_b26b_hooks adds the best held copy's percent (3, or 2 for 81522) per Water Shield charge to direct
+#   Frost spell damage and spends one charge per damaging hit. spell_wcme_b26b_frost_reserve_summon casts the
+#   highest Water Shield rank the player knows (stock or CoA) after Summon Water Elemental (31687, 1131687); the core
+#   rule is off in SQL. spell_wcme_b26b_frost_reserve_water_bolt puts 282122's amount (2) of charges back on the
+#   owner's Water Shield, up to its maximum, when the elemental's Waterbolt hits.
+# - Frozen Flesh (talent 282218, Mystic Enchant 1693150; Epic copy 1582381 from Mystic Enchant 1235897): the mark
+#   282219 (and the Epic's 1582382) had no proc row and no code, so nothing shattered. spell_wcme_b26b_frozen_flesh
+#   (bound to both marks, proc rows in SQL) lets the marking player's Fire spell hits shatter the target: 282219 casts
+#   Thawed Flesh 282221 and gives Fire and Ice 282222, three times; 1582382 casts Shattered Flesh 1582384, twice. The
+#   count is kept on the aura and starts again when the mark is refreshed (no proc charges, so a marked player's own
+#   casts cannot spend them). The two shatter spells ignore the spell level penalty so their spell power shares (SQL)
+#   are whole. The Epic's Brain Freeze on Deep Freeze damage is a rule (SQL).
+# - Grasp of Darkness (272954 and ranks 272971-272976; Mystic Enchant 852218): Forbidden Power 272963 was never
+#   applied. spell_wcme_b26b_grasp_of_darkness sets it on the caster before each tick to one stack per living
+#   Tentacle of the Old Gods the caster controls (none: removed), and removes it when the channel ends; SQL points its
+#   modifiers at the tick spells. The tick spells (272958, 272965-272970) ignore the spell level penalty so their
+#   0.5 spell power share (SQL) is whole.
+Write-Host "Patch: ability review batch 26 group B (Flare Breaker, Frost Reserve, Frozen Flesh, Grasp of Darkness)"
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$loader = "void AddSC_WcmeEnchantScripts()`n{`n"
+if (([regex]::Matches($text, [regex]::Escape($loader))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single: $($loader.Split("`n")[0])" }
+$class = @'
+// Wildcard (patch 55): ability review batch 26 group B (18 Dec 2026). Its sql/enchants rows bind the spell scripts.
+namespace WcmeB26B
+{
+static constexpr float FlareBreakerTwoHanderShare = 0.8f;
+static constexpr uint32 FrostReserve = 282123;
+static constexpr uint32 FrostReserveRefill = 282122;
+static constexpr std::array<uint32, 3> FrostReserveCopies = { 282123, 1582104, 81522 };
+static constexpr std::array<uint32, 18> WaterShieldRanks = { 57960, 1157960, 33736, 1133736, 24398, 1124398, 52138,
+    1152138, 52136, 1152136, 52134, 1152134, 52131, 1152131, 52129, 1152129, 52127, 1152127 };
+static constexpr uint32 FrozenFleshMark = 282219;
+static constexpr uint32 FrozenFleshEpicMark = 1582382;
+static constexpr uint32 ThawedFlesh = 282221;
+static constexpr uint32 FireAndIce = 282222;
+static constexpr uint32 ShatteredFlesh = 1582384;
+static constexpr uint8 FrozenFleshShatters = 3;
+static constexpr uint8 FrozenFleshEpicShatters = 2;
+static constexpr uint32 ForbiddenPower = 272963;
+static constexpr std::array<uint32, 7> TentacleSummons = { 572302, 272951, 284809, 965446, 992728, 1588181, 1571328 };
+static constexpr std::array<uint32, 9> LevelPenaltyFree = { 272958, 272965, 272966, 272967, 272968, 272969, 272970,
+    282221, 1582384 };
+
+static Aura* WaterShield(Unit const* unit)
+{
+    AuraEffect* shield = unit->GetAuraEffect(SPELL_AURA_PROC_TRIGGER_SPELL, SPELLFAMILY_SHAMAN, 0, 0x20, 0);
+    return shield ? shield->GetBase() : nullptr;
+}
+
+static int32 FrostReservePct(Unit const* unit)
+{
+    int32 pct = 0;
+    for (uint32 copy : FrostReserveCopies)
+        if (AuraEffect const* effect = unit->GetAuraEffect(copy, EFFECT_0))
+            pct = std::max(pct, effect->GetAmount());
+    return pct;
+}
+}
+
+// Frost Reserve (282123, 1582104, 81522): direct Frost damage gains per Water Shield charge and spends one.
+class wcme_b26b_hooks : public UnitScript
+{
+public:
+    wcme_b26b_hooks() : UnitScript("wcme_b26b_hooks", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    static void ApplyFrostReserve(Unit* attacker, int32& damage, SpellInfo const* spellInfo)
+    {
+        if (!(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_FROST))
+            return;
+        int32 const pct = WcmeB26B::FrostReservePct(attacker);
+        Aura* shield = pct > 0 ? WcmeB26B::WaterShield(attacker) : nullptr;
+        if (!shield || !shield->GetCharges())
+            return;
+        AddPct(damage, pct * shield->GetCharges());
+        shield->DropCharge();
+    }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage > 0 && target && attacker && spellInfo && attacker->IsPlayer())
+            ApplyFrostReserve(attacker, damage, spellInfo);
+    }
+};
+
+// Grasp of Darkness ticks (272958, 272965-272970) and the Frozen Flesh shatters (282221, 1582384): no level penalty.
+class wcme_b26b_spell_data : public GlobalScript
+{
+public:
+    wcme_b26b_spell_data() : GlobalScript("wcme_b26b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (std::find(WcmeB26B::LevelPenaltyFree.begin(), WcmeB26B::LevelPenaltyFree.end(), info->Id) !=
+            WcmeB26B::LevelPenaltyFree.end())
+            info->IgnoreSpellLevelPenalty = true;
+    }
+};
+
+// Flare Breaker (907560-907568): 80% of its weapon percentage with a two-handed weapon in the main hand.
+class spell_wcme_b26b_flare_breaker : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b26b_flare_breaker);
+
+    void TwoHanderShare()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Item const* weapon = player ? player->GetWeaponForAttack(BASE_ATTACK, true) : nullptr;
+        if (weapon && weapon->GetTemplate()->InventoryType == INVTYPE_2HWEAPON)
+            GetSpell()->SetScriptWeaponDamageMultiplier(WcmeB26B::FlareBreakerTwoHanderShare);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_b26b_flare_breaker::TwoHanderShare);
+    }
+};
+
+// Summon Water Elemental (31687, 1131687): Frost Reserve (282123) gives the highest Water Shield rank the caster knows.
+class spell_wcme_b26b_frost_reserve_summon : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b26b_frost_reserve_summon);
+
+    void GrantWaterShield()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || !player->HasAura(WcmeB26B::FrostReserve))
+            return;
+        for (uint32 rank : WcmeB26B::WaterShieldRanks)
+            if (player->HasSpell(rank))
+            {
+                player->CastSpell(player, rank, true);
+                return;
+            }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b26b_frost_reserve_summon::GrantWaterShield);
+    }
+};
+
+// Waterbolt (31707, 72898, 1131707, 1172898): Frost Reserve (282123) refills the elemental owner's Water Shield.
+class spell_wcme_b26b_frost_reserve_water_bolt : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b26b_frost_reserve_water_bolt);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB26B::FrostReserveRefill });
+    }
+
+    void Refill()
+    {
+        Unit* elemental = GetCaster();
+        Player* owner = elemental && !elemental->IsPlayer() ?
+            elemental->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+        if (!owner || !owner->HasAura(WcmeB26B::FrostReserve))
+            return;
+        Aura* shield = WcmeB26B::WaterShield(owner);
+        if (!shield || !shield->IsUsingCharges())
+            return;
+        int32 const refill = sSpellMgr->AssertSpellInfo(WcmeB26B::FrostReserveRefill)->Effects[EFFECT_0].CalcValue();
+        int32 const charges = std::min<int32>(shield->GetCharges() + refill, shield->CalcMaxCharges());
+        if (charges > shield->GetCharges())
+            shield->SetCharges(uint8(charges));
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b26b_frost_reserve_water_bolt::Refill);
+    }
+};
+
+// Frozen Flesh marks (282219, 1582382): the marking player's Fire spell hits shatter the target, 3 or 2 times.
+class spell_wcme_b26b_frozen_flesh : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b26b_frozen_flesh);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB26B::ThawedFlesh, WcmeB26B::FireAndIce, WcmeB26B::ShatteredFlesh });
+    }
+
+    uint8 _shatters = 0;
+
+    bool IsEpic() const
+    {
+        return GetId() == WcmeB26B::FrozenFleshEpicMark;
+    }
+
+    uint8 ShatterLimit() const
+    {
+        return IsEpic() ? WcmeB26B::FrozenFleshEpicShatters : WcmeB26B::FrozenFleshShatters;
+    }
+
+    uint32 ShatterSpell() const
+    {
+        return IsEpic() ? WcmeB26B::ShatteredFlesh : WcmeB26B::ThawedFlesh;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        Unit const* actor = eventInfo.GetActor();
+        return _shatters < ShatterLimit() && spell && damage && actor && actor->GetGUID() == GetCasterGUID() &&
+            (spell->GetSchoolMask() & SPELL_SCHOOL_MASK_FIRE) && spell->Id != ShatterSpell() &&
+            damage->GetDamage() + damage->GetAbsorb() > 0;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        ++_shatters;
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        caster->CastSpell(GetTarget(), ShatterSpell(), true, nullptr, aurEff);
+        if (!IsEpic())
+            caster->CastSpell(caster, WcmeB26B::FireAndIce, true, nullptr, aurEff);
+    }
+
+    void AfterShatter(ProcEventInfo& /*eventInfo*/)
+    {
+        if (_shatters >= ShatterLimit())
+            Remove();
+    }
+
+    void Rearm(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        _shatters = 0;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b26b_frozen_flesh::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b26b_frozen_flesh::HandleProc, EFFECT_0,
+            SPELL_AURA_ADD_PCT_MODIFIER);
+        AfterProc += AuraProcFn(spell_wcme_b26b_frozen_flesh::AfterShatter);
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b26b_frozen_flesh::Rearm, EFFECT_0,
+            SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+    }
+};
+
+// Grasp of Darkness (272954, 272971-272976): a Forbidden Power stack per controlled Tentacle of the Old Gods.
+class spell_wcme_b26b_grasp_of_darkness : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b26b_grasp_of_darkness);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB26B::ForbiddenPower });
+    }
+
+    static uint32 ControlledTentacles(Unit const* caster)
+    {
+        return uint32(std::count_if(caster->m_Controlled.begin(), caster->m_Controlled.end(), [](Unit const* minion)
+        {
+            return minion && minion->IsAlive() && std::find(WcmeB26B::TentacleSummons.begin(),
+                WcmeB26B::TentacleSummons.end(), minion->GetUInt32Value(UNIT_CREATED_BY_SPELL)) !=
+                WcmeB26B::TentacleSummons.end();
+        }));
+    }
+
+    void Empower(AuraEffect const* /*aurEff*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        uint32 const stacks = std::min<uint32>(ControlledTentacles(caster),
+            sSpellMgr->AssertSpellInfo(WcmeB26B::ForbiddenPower)->StackAmount);
+        if (!stacks)
+        {
+            caster->RemoveAurasDueToSpell(WcmeB26B::ForbiddenPower, caster->GetGUID());
+            return;
+        }
+        caster->CastSpell(caster, WcmeB26B::ForbiddenPower, true);
+        if (Aura* power = caster->GetAura(WcmeB26B::ForbiddenPower, caster->GetGUID()))
+        {
+            power->SetStackAmount(uint8(stacks));
+            power->RefreshDuration();
+        }
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Unit* caster = GetCaster())
+            caster->RemoveAurasDueToSpell(WcmeB26B::ForbiddenPower, caster->GetGUID());
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b26b_grasp_of_darkness::Empower, EFFECT_2,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b26b_grasp_of_darkness::HandleRemove, EFFECT_2,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+'@
+$register = "    new wcme_b26b_hooks();`n" +
+    "    new wcme_b26b_spell_data();`n" +
+    "    RegisterSpellScript(spell_wcme_b26b_flare_breaker);`n" +
+    "    RegisterSpellScript(spell_wcme_b26b_frost_reserve_summon);`n" +
+    "    RegisterSpellScript(spell_wcme_b26b_frost_reserve_water_bolt);`n" +
+    "    RegisterSpellScript(spell_wcme_b26b_frozen_flesh);`n" +
+    "    RegisterSpellScript(spell_wcme_b26b_grasp_of_darkness);`n"
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader + $register)
+Set-Content $file $text -NoNewline
+}

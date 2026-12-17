@@ -74,6 +74,8 @@ UPDATE `coa_mystic_enchant_proc` SET `chance_per_combo` = 0 WHERE `enchant_spell
 -- The core's Arcane Infusion rule (file 344 adds the CoA Arcane Shot ranks and a stack condition), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `spells` = '3044 14281 14282 14283 14284 14285 14286 14287 27019 49044 49045',
     `conditions` = '' WHERE `enchant_spell` = 281654 AND `effect` = 0 AND `rule` = 0;
+-- The core's Frost Reserve Water Shield rule (file 345 sets its chance to 0), as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `chance` = 100 WHERE `enchant_spell` = 282123 AND `effect` = 1 AND `rule` = 0;
 -- Bonus rules we add to the core's Mystic Enchant bonus table (file 194): marked by a comment starting WCME:.
 DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%';
 -- The core's Precision Impact (1180200) Fireball and Pyroblast rule (file 343 adds the Meteor burns), as the core ships it.
