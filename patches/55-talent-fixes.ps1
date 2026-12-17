@@ -10929,3 +10929,464 @@ foreach ($edit in $edits) {
 }
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 18 group C (17 Dec 2026; priority-1 code rows). Bound in the batch's sql/enchants file.
+# - Lichplague (280500-280505): a Mystic Enchant bonus rule that lists its own enchant_spell among its spells is the
+#   ability's own clause: it holds whenever one of its spells deals the damage, with no enchant aura. Lichplague's rule
+#   (850110) lists 850110, so its +20% per disease of yours on the target works for every Hero who knows the ability,
+#   not only with the enchant slotted; before this build the same row still serves enchant holders.
+# - Massacre (283139) and its Epic copy (415001): each Killing Spree strike (57841, 1157841, and Mass Killing Spree's
+#   helper 1190030, and the Blitz strikes of Flare, Frost, Storm, Void, Dawn and Aether Spree, 913451-913466) puts a
+#   Massacre stack on the enemy hit: 3% more damage from you (283135 / Epic 415002), 1% on
+#   players and their pets (283136 / Epic 415003); the talent's stack wins when both are held. A kill that gives
+#   experience or honor cuts Killing Spree's cooldown by 10 sec (283134, once when both are held). The teleport's own
+#   stack (57840 and its CoA twin 1157840, a flat 1% on everyone) is gone. The Epic also gets Mass Killing Spree's 5
+#   extra targets.
+# - Molded by Darkness (299190): a Haunt that deals damage gives 299191; while it lasts each tick of Corruption,
+#   Unstable Affliction, Vampiric Touch or Shadow Word: Pain (any copy) deals 15% more per such effect of yours on that
+#   tick's target. 299191's own spell modifier is a dummy now, so it does not count twice.
+# - Poison Bomb (284169; copies 979114, 1586625): the throw puts 2 Deadly Poison stacks (1 for 1586625) on each enemy
+#   in the blast, and each 2 sec fumes tick (284171, 979115, 1586626) adds one; the rank is the one already on the
+#   enemy, else the highest the Hero's level allows.
+# - Raging Riptide (278190): casting Healing Rain heals each friendly unit within 100 yards holding your Riptide with
+#   278191 (now a single-target heal; its level-based amount as a positive number, counted once: its per-level part
+#   is cleared at load and added in the script).
+Write-Host "Patch: ability review batch 18 group C (Lichplague, Massacre, Molded by Darkness, Poison Bomb, Riptide)"
+& {
+$file = 'core/src/server/coa/AscensionMysticEnchantBonus.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+        if (!effect && !(rule.Amount && owner->HasAura(rule.Enchant)))
+'@.Replace("`r`n", "`n")
+$replacement = @'
+        // Wildcard (patch 55): a rule listing its own enchant_spell is that ability's clause and needs no enchant aura.
+        if (!effect && !(rule.Amount && (owner->HasAura(rule.Enchant) || rule.Spells.contains(rule.Enchant))))
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionMysticEnchantBonus.cpp has no single enchant aura check" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionHeroRogue.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+    void HandleMassacre(SpellEffIndex effIndex)
+    {
+        if (!GetCaster()->HasAura(MassacreEnchant))
+            PreventHitDefaultEffect(effIndex);
+    }
+'@.Replace("`r`n", "`n")
+$replacement = @'
+    void HandleMassacre(SpellEffIndex effIndex)
+    {
+        // Wildcard (patch 55): Massacre stacks come from each Killing Spree strike (batch 18 group C).
+        PreventHitDefaultEffect(effIndex);
+    }
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionHeroRogue.cpp has no single Killing Spree Massacre handler" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+$massAnchor = @'
+            !rogue->HasAura(WcmeW2c13::MassKillingSpree))
+'@.Replace("`r`n", "`n")
+$massReplacement = @'
+            !(rogue->HasAura(WcmeW2c13::MassKillingSpree) || rogue->HasAura(415001)))
+'@.Replace("`r`n", "`n")
+foreach ($anchor in @($register, $loader, $massAnchor)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 18 group C (17 Dec 2026). Its sql/enchants file binds the kill script.
+namespace WcmeB18C
+{
+static constexpr uint32 Massacre = 283139;
+static constexpr uint32 MassacreEpic = 415001;
+static constexpr uint32 MassacreStack = 283135;
+static constexpr uint32 MassacreStackPlayers = 283136;
+static constexpr uint32 MassacreEpicStack = 415002;
+static constexpr uint32 MassacreEpicStackPlayers = 415003;
+static constexpr uint32 MassacreCooldownCut = 283134;
+static constexpr std::array<uint32, 9> KillingSpreeStrikes = { 57841, 1157841, 1190030, 913451, 913454, 913457,
+    913460, 913463, 913466 };
+static constexpr uint32 KillingSpreeTeleportTwin = 1157840;
+static constexpr uint32 MoldedByDarkness = 299190;
+static constexpr uint32 MoldedByDarknessBuff = 299191;
+static constexpr uint32 MoldedByDarknessPct = 15;
+static constexpr std::array<char const*, 4> MoldedDots = { "Corruption", "Unstable Affliction", "Vampiric Touch",
+    "Shadow Word: Pain" };
+static constexpr uint32 RagingRiptide = 278190;
+static constexpr uint32 RagingRiptideHeal = 278191;
+static constexpr float RagingRiptideYards = 100.0f;
+static constexpr float RagingRiptidePerLevel = 11.5f;
+static constexpr std::array<uint32, 9> DeadlyPoisonRanks = { 2818, 2819, 11353, 11354, 25349, 26968, 27187, 57969,
+    57970 };
+
+static bool Named(SpellInfo const* info, char const* name)
+{
+    return info->SpellName[0] && std::strcmp(info->SpellName[0], name) == 0;
+}
+
+static int MoldedDotIndex(SpellInfo const* info)
+{
+    if (!info->HasAura(SPELL_AURA_PERIODIC_DAMAGE))
+        return -1;
+    for (std::size_t index = 0; index < MoldedDots.size(); ++index)
+        if (Named(info, MoldedDots[index]))
+            return int(index);
+    return -1;
+}
+
+static uint8 MoldedDotsOn(Unit const* target, ObjectGuid caster)
+{
+    std::array<bool, 4> present = {};
+    for (auto const& [id, application] : target->GetAppliedAuras())
+    {
+        Aura const* aura = application->GetBase();
+        if (aura->GetCasterGUID() != caster)
+            continue;
+        if (int const index = MoldedDotIndex(aura->GetSpellInfo()); index >= 0)
+            present[index] = true;
+    }
+    return uint8(std::count(present.begin(), present.end(), true));
+}
+
+static void GrantMoldedByDarkness(Unit* caster)
+{
+    caster->RemoveAurasDueToSpell(MoldedByDarknessBuff);
+    caster->AddAura(MoldedByDarknessBuff, caster);
+}
+
+static void ApplyMassacre(Unit* rogue, Unit* target)
+{
+    bool const talent = rogue->HasAura(Massacre);
+    if (!talent && !rogue->HasAura(MassacreEpic))
+        return;
+    bool const player = target->GetCharmerOrOwnerPlayerOrPlayerItself() != nullptr;
+    uint32 const stack = talent ? (player ? MassacreStackPlayers : MassacreStack) :
+        (player ? MassacreEpicStackPlayers : MassacreEpicStack);
+    rogue->CastSpell(target, stack, true);
+}
+
+static uint8 PoisonBombStacks(uint32 id)
+{
+    switch (id)
+    {
+        case 284169:
+        case 979114:
+            return 2;
+        case 1586625:
+        case 284171:
+        case 979115:
+        case 1586626:
+            return 1;
+        default:
+            return 0;
+    }
+}
+
+static void ApplyDeadlyPoison(Unit* caster, Unit* target, uint8 stacks)
+{
+    if (!target->IsAlive() || !caster->IsValidAttackTarget(target))
+        return;
+    uint32 rank = DeadlyPoisonRanks.front();
+    if (AuraEffect const* poison = target->GetAuraEffect(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_ROGUE, 0x10000,
+        0x80000, 0, caster->GetGUID()))
+        rank = poison->GetId();
+    else
+        for (uint32 id : DeadlyPoisonRanks)
+            if (SpellInfo const* info = sSpellMgr->GetSpellInfo(id); info && info->SpellLevel <= caster->GetLevel())
+                rank = id;
+    for (uint8 stack = 0; stack < stacks; ++stack)
+        caster->CastSpell(target, rank, true);
+}
+
+static bool HasRiptideFrom(Unit const* ally, ObjectGuid caster)
+{
+    for (AuraEffect const* heal : ally->GetAuraEffectsByType(SPELL_AURA_PERIODIC_HEAL))
+        if (heal->GetCasterGUID() == caster && heal->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_SHAMAN &&
+            Named(heal->GetSpellInfo(), "Riptide"))
+            return true;
+    return false;
+}
+
+// Wildcard (patch 55): 278191's per-level part is cleared at load, so the custom amount is cast as it is; the level
+// part is added here once, and the amount is the tooltip's absolute value.
+static int32 RagingRiptideAmount(SpellInfo const* heal, Unit const* shaman)
+{
+    SpellEffectInfo const& effect = heal->Effects[EFFECT_0];
+    int32 const level = std::max<int32>(shaman->GetLevel(), heal->BaseLevel) -
+        int32(std::max(heal->BaseLevel, heal->SpellLevel));
+    return std::abs(effect.BasePoints + int32(effect.DieSides) + int32(level * RagingRiptidePerLevel));
+}
+
+static void RagingRiptideHeals(Unit* shaman)
+{
+    SpellInfo const* heal = sSpellMgr->GetSpellInfo(RagingRiptideHeal);
+    if (!heal)
+        return;
+    std::list<Unit*> allies;
+    Acore::AnyFriendlyUnitInObjectRangeCheck check(shaman, shaman, RagingRiptideYards);
+    Acore::UnitListSearcher<Acore::AnyFriendlyUnitInObjectRangeCheck> searcher(shaman, allies, check);
+    Cell::VisitObjects(shaman, searcher, RagingRiptideYards);
+    int32 const amount = RagingRiptideAmount(heal, shaman);
+    for (Unit* ally : allies)
+        if (HasRiptideFrom(ally, shaman->GetGUID()))
+            shaman->CastCustomSpell(ally, RagingRiptideHeal, &amount, nullptr, nullptr, true);
+}
+}
+
+class wcme_b18c_spell_data : public GlobalScript
+{
+public:
+    wcme_b18c_spell_data() : GlobalScript("wcme_b18c_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == WcmeB18C::KillingSpreeTeleportTwin)
+        {
+            info->Effects[EFFECT_1].Effect = 0;
+            info->Effects[EFFECT_2].Effect = 0;
+        }
+        if (info->Id == WcmeB18C::MoldedByDarknessBuff)
+            info->Effects[EFFECT_0].ApplyAuraName = SPELL_AURA_DUMMY;
+        if (info->Id == WcmeB18C::RagingRiptideHeal)
+        {
+            info->Effects[EFFECT_0].TargetA = SpellImplicitTargetInfo(TARGET_UNIT_TARGET_ALLY);
+            info->Effects[EFFECT_0].RealPointsPerLevel = 0.0f;
+        }
+    }
+};
+
+class wcme_b18c_spell_hooks : public AllSpellScript
+{
+public:
+    wcme_b18c_spell_hooks() : AllSpellScript("wcme_b18c_spell_hooks",
+        { ALLSPELLHOOK_ON_CAST, ALLSPELLHOOK_ON_HIT_RESULT }) { }
+
+    void OnSpellCast(Spell* /*spell*/, Unit* caster, SpellInfo const* info, bool /*skipCheck*/) override
+    {
+        if (caster && info && info->SpellFamilyName == SPELLFAMILY_SHAMAN && caster->HasAura(WcmeB18C::RagingRiptide) &&
+            WcmeB18C::Named(info, "Healing Rain"))
+            WcmeB18C::RagingRiptideHeals(caster);
+    }
+
+    void OnSpellHitResult(Spell* spell, Unit* target, uint8 missInfo, uint32 damage, uint32 /*healing*/,
+        bool /*critical*/) override
+    {
+        Unit* caster = spell ? spell->GetCaster() : nullptr;
+        if (!caster || !target || caster == target || missInfo != SPELL_MISS_NONE)
+            return;
+        SpellInfo const* info = spell->GetSpellInfo();
+
+        if (std::find(WcmeB18C::KillingSpreeStrikes.begin(), WcmeB18C::KillingSpreeStrikes.end(), info->Id) !=
+            WcmeB18C::KillingSpreeStrikes.end() && target->IsAlive())
+            WcmeB18C::ApplyMassacre(caster, target);
+
+        if (uint8 const stacks = WcmeB18C::PoisonBombStacks(info->Id))
+            WcmeB18C::ApplyDeadlyPoison(caster, target, stacks);
+
+        if (damage && info->SpellFamilyName == SPELLFAMILY_WARLOCK && caster->HasAura(WcmeB18C::MoldedByDarkness) &&
+            WcmeB18C::Named(info, "Haunt") && info->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE))
+            WcmeB18C::GrantMoldedByDarkness(caster);
+    }
+};
+
+class wcme_b18c_unit_hooks : public UnitScript
+{
+public:
+    wcme_b18c_unit_hooks() : UnitScript("wcme_b18c_unit_hooks", true,
+        { UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* info) override
+    {
+        if (!target || !attacker || !info || !damage || info->HasAura(SPELL_AURA_PERIODIC_HEAL) ||
+            info->HasAura(SPELL_AURA_OBS_MOD_HEALTH))
+            return;
+        if (!attacker->HasAura(WcmeB18C::MoldedByDarknessBuff) || WcmeB18C::MoldedDotIndex(info) < 0)
+            return;
+        uint8 const dots = WcmeB18C::MoldedDotsOn(target, attacker->GetGUID());
+        damage = uint32(uint64(damage) * (100 + WcmeB18C::MoldedByDarknessPct * dots) / 100);
+    }
+};
+
+// Massacre (283139) and its Epic copy (415001): a kill that gives experience or honor cuts Killing Spree's cooldown.
+class spell_wcme_b18c_massacre_kill : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b18c_massacre_kill);
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return GetId() == WcmeB18C::Massacre || !GetTarget()->HasAura(WcmeB18C::Massacre);
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(GetTarget(), WcmeB18C::MassacreCooldownCut, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b18c_massacre_kill::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b18c_massacre_kill::HandleProc);
+    }
+};
+
+'@
+$text = $text.Replace($massAnchor, $massReplacement)
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b18c_spell_data();`n    new wcme_b18c_spell_hooks();`n" +
+    "    new wcme_b18c_unit_hooks();`n    RegisterSpellScript(spell_wcme_b18c_massacre_kill);`n")
+Set-Content $file $text -NoNewline
+}
+
+
+# ---- Ability review, batch 18 group D (17 Dec 2026; Gaze of Ysera, Ready for Mayhem, Reaping Gallows, Roll Back).
+#      Bound in the batch 18 group D rows of sql/enchants (spell_proc and spell_script_names).
+# - Gaze of Ysera (289438, also taught by Mystic Enchant 850214): the sleep lasts at most 8 sec on players, as the
+#   class copy 806148 already did; the 289438 copy is family 0, so the family 30 test missed it.
+# - Ready for Mayhem (285017, Mystic Enchant 1692997; Reborn copy 1588724): finishing moves have a 20% chance per combo
+#   point to give the buff, through spell_wcme_finisher_combo: 285017 gives 285019 (next Soul Fire or Mayhem casts
+#   2 sec faster), 1588724 gives its own tooltip's 1588725 (1 sec).
+# - Reaping Gallows (278400, Mystic Enchant 1693492): Execute (every spell in the talent's class mask) deals 40% more
+#   damage to targets at or below 35% health and 80% more at or below 10%.
+# - Roll Back (280115): removes the newest harmful magic, curse, poison or disease effect on the ally; each cast adds a
+#   stack of 280116 (+50% mana cost per stack, 5 sec), which now raises the cost of Roll Back only (its modifier is
+#   family 0 with no mask, so it raised every spell's cost).
+Write-Host "Patch: ability review batch 18 group D (Gaze of Ysera, Ready for Mayhem, Reaping Gallows, Roll Back)"
+& {
+$file = 'core/src/server/game/Spells/SpellMgr.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+    if (spellproto->SpellFamilyName == 30 && spellproto->Id == 806148)
+'@.Replace("`r`n", "`n")
+$replacement = @'
+    // Wildcard (patch 55): the Wildcard copy (289438) is family 0.
+    if ((spellproto->SpellFamilyName == 30 && spellproto->Id == 806148) || spellproto->Id == 289438)
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: SpellMgr.cpp has no single Gaze of Ysera player limit" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+            case 983475:
+                if (Aura* tankard = owner->GetAura(983476))
+'@.Replace("`r`n", "`n")
+$replacement = @'
+            // Wildcard (patch 55): Ready for Mayhem and its Reborn copy give their own tooltip's buff.
+            case 285017:
+                owner->CastSpell(owner, 285019, true);
+                break;
+            case 1588724:
+                owner->CastSpell(owner, 1588725, true);
+                break;
+            case 983475:
+                if (Aura* tankard = owner->GetAura(983476))
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single Party Recuperation case in spell_wcme_finisher_combo" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+            case 5481: // Starfire Bonus
+'@.Replace("`r`n", "`n")
+$replacement = @'
+            // Wildcard (patch 55): Reaping Gallows, Execute deals its amount more at or below 35% health, double at 10%.
+            case 278400:
+                if (!victim->HealthAbovePct(10))
+                    AddPct(DoneTotalMod, (*i)->GetAmount() * 2);
+                else if (!victim->HealthAbovePct(35))
+                    AddPct(DoneTotalMod, (*i)->GetAmount());
+                break;
+            case 5481: // Starfire Bonus
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: Unit.cpp has no single Starfire Bonus case in SpellPctDamageModsDone" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard: ability review batch 18 group D (17 Dec 2026). sql/enchants binds these scripts.
+// Roll Back (280115): removes the newest harmful magic, curse, poison or disease effect on the ally, then adds a stack
+// of its cost buff (280116).
+class spell_wcme_b18d_roll_back : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b18d_roll_back);
+
+    void DispelNewest(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+        uint32 const mask = (1u << DISPEL_MAGIC) | (1u << DISPEL_CURSE) | (1u << DISPEL_POISON) | (1u << DISPEL_DISEASE);
+        DispelChargesList auras;
+        target->GetDispellableAuraList(caster, mask, auras, GetSpellInfo());
+        Aura* newest = nullptr;
+        for (auto const& [aura, charges] : auras)
+        {
+            AuraApplication const* app = aura->GetApplicationOfTarget(target->GetGUID());
+            if (app && !app->IsPositive() && (!newest || aura->GetApplySequence() > newest->GetApplySequence()))
+                newest = aura;
+        }
+        if (!newest || !roll_chance_i(newest->CalcDispelChance(target, !target->IsFriendlyTo(caster))))
+            return;
+        target->RemoveAurasDueToSpellByDispel(newest->GetId(), GetSpellInfo()->Id, newest->GetCasterGUID(), caster, 1);
+    }
+
+    void AddCost()
+    {
+        Unit* caster = GetCaster();
+        if (caster && !GetSpell()->IsTriggered())
+            caster->CastSpell(caster, 280116, true);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b18d_roll_back::DispelNewest, EFFECT_0, SPELL_EFFECT_SCRIPT_EFFECT);
+        AfterCast += SpellCastFn(spell_wcme_b18d_roll_back::AddCost);
+    }
+};
+
+// Roll Back's cost buff (280116): its family 0 modifier has no class mask; it raises the cost of Roll Back only.
+class spell_wcme_b18d_roll_back_cost : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b18d_roll_back_cost);
+
+    void OnlyRollBack(AuraEffect const* /*aurEff*/, SpellModifier*& spellMod)
+    {
+        if (spellMod)
+            spellMod->targetSpellId = 280115;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcSpellMod += AuraEffectCalcSpellModFn(spell_wcme_b18d_roll_back_cost::OnlyRollBack, EFFECT_0,
+            SPELL_AURA_ADD_PCT_MODIFIER);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b18d_roll_back);`n    RegisterSpellScript(spell_wcme_b18d_roll_back_cost);`n")
+Set-Content $file $text -NoNewline
+}
