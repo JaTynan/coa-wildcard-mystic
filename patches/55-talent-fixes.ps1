@@ -9394,3 +9394,644 @@ foreach ($edit in $edits) {
 }
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 16 group C (17 Dec 2026; priority-1 code rows: Consumed By Shadows, Defile the Grove,
+#      Elemental Surge of Light). Bound in sql/enchants/333.
+# - Consumed By Shadows (talent 285859): its dummy was read by nothing. Leaving Stealth now puts you in Shadowform as
+#   the Epic enchant copy (997217) already does: the same rule (Shadowform known, not dead, not shifted into another
+#   form, not mounted, not stealthed again). The Epic copy's Shadow damage part is not given to the talent.
+# - Defile the Grove (288828): your Druid periodic damage deals its amount (8%) more to a target standing in your own
+#   Death and Decay (the target holds the area aura of your Death and Decay, any rank or copy).
+# - Elemental Surge of Light (281315, Mystic Enchant twin 1579540): when a non-Holy spell triggers Surge of Light
+#   (33150, 33154 -> 33151) the buffed Smite or Flash Heal may crit: the no-crit helper held with the buff (1190080,
+#   file 297) is taken off. The latest trigger decides: a Holy trigger puts the helper back. New aura script
+#   spell_wcme_elemental_surge_of_light on the Surge of Light talent chain.
+Write-Host "Patch: ability review batch 16 group C (Consumed By Shadows, Defile the Grove, Elemental Surge of Light)"
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+        if (unit->HasAura(997217) && info->SpellFamilyName == SPELLFAMILY_ROGUE && WcmeNamed(info, "Stealth") &&
+'@, @'
+        if (WcmeHasAnyAura(unit, { 997217, 285859 }) && info->SpellFamilyName == SPELLFAMILY_ROGUE &&
+            WcmeNamed(info, "Stealth") &&
+'@, 'Consumed By Shadows Stealth check')
+$edits += ,@(@'
+        if (attacker->HasAura(84471) && WcmeIsBleed(spellInfo))
+'@, @'
+        if (spellInfo->SpellFamilyName == SPELLFAMILY_DRUID)
+            if (AuraEffect const* grove = attacker->GetAuraEffect(288828, EFFECT_0))
+                for (auto const& [id, app] : target->GetAppliedAuras())
+                {
+                    Aura const* area = app->GetBase();
+                    if (area->GetType() == DYNOBJ_AURA_TYPE && area->GetCasterGUID() == attacker->GetGUID() &&
+                        WcmeNamed(area->GetSpellInfo(), "Death and Decay"))
+                    {
+                        AddPct(damage, grove->GetAmount());
+                        break;
+                    }
+                }
+        if (attacker->HasAura(84471) && WcmeIsBleed(spellInfo))
+'@, 'Vampiric Embrace bleed tick check')
+$edits += ,@(@'
+// Snowblind (990055): teaches Ice Prism
+'@, @'
+// Wildcard (patch 55): Elemental Surge of Light (281315, 1579540): a non-Holy trigger lets the buffed spell crit.
+class spell_wcme_elemental_surge_of_light : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_elemental_surge_of_light);
+
+    static constexpr uint32 SURGE = 33151;
+    static constexpr uint32 NO_CRIT = 1190080;
+
+    void AfterProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || !owner->HasAura(SURGE) || !WcmeHasAnyAura(owner, { 281315, 1579540 }))
+            return;
+        if (!(spell->GetSchoolMask() & SPELL_SCHOOL_MASK_HOLY))
+            owner->RemoveAurasDueToSpell(NO_CRIT);
+        else if (!owner->HasAura(NO_CRIT))
+            owner->AddAura(NO_CRIT, owner);
+    }
+
+    void Register() override
+    {
+        AfterEffectProc += AuraEffectProcFn(spell_wcme_elemental_surge_of_light::AfterProc, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// Snowblind (990055): teaches Ice Prism
+'@, 'Snowblind comment')
+$edits += ,@(@'
+    RegisterSpellScript(spell_wcme_snowblind);
+'@, @'
+    RegisterSpellScript(spell_wcme_snowblind);
+    RegisterSpellScript(spell_wcme_elemental_surge_of_light);
+'@, 'Snowblind register line')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 16 group D (17 Dec 2026; priority-1 code rows: Arcane Aiming, Critical Time, Dark Justicar,
+#      Elemental Conviction, Fangs of Ashamane). Bound in sql/enchants/333.
+# - Arcane Aiming (284138): a Clearcasting you use up (not the elemental kind) gives Arcane Aiming (284140). Its three
+#   charges are spent by hunter shots (spell_wcme_arcane_aiming, cast-phase spell_proc row): each adds Arc Aim (284143,
+#   1.8 per level + 1, plus 25% spell power and ranged attack power from spell_bonus_data) and restores 6% mana
+#   (284142).
+# - Critical Time (275398): Living Bomb explosions put Chain Reaction (275400, its own data) on every target they hit.
+# - Dark Justicar (286224, Mystic Enchant copy 902162): a damaging Judgement or Scourge Strike on a target with 10
+#   stacks of your Holy Vengeance, Blood Corruption or Ebon Corruption spends them for Justicar's Vengeance (286225,
+#   58% spell power and attack power from spell_bonus_data) and 286226 (+10% damage).
+# - Elemental Conviction (998850): while Unsealed (825958, the Improved Judgements capstone) is up, damaging Lightning
+#   Bolt, Chain Lightning, Lava Burst and Elemental Blast trigger your Seal of Righteousness, Vengeance or Corruption as
+#   the seal scripts in spell_paladin.cpp do.
+# - Fangs of Ashamane (278665): every Feral finisher adds a Pride of Ashamane stack (278663); the 8th gives Fangs of
+#   Ashamane (278666). Its 5 combo points, which the spell puts on yourself, are moved to your enemy.
+Write-Host "Patch: ability review batch 16 group D (Arcane Aiming, Critical Time, Dark Justicar, Conviction, Fangs)"
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+    void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* info, bool /*skipCheck*/) override
+    {
+        if (!spell || !caster || !info)
+            return;
+        Unit* target = spell->m_targets.GetUnitTarget();
+        Player* player = caster->ToPlayer();
+
+        if (WcmeHasAnyAura(caster, { 81255, 281638 }) && WcmeNamed(info, "Power Word: Shield"))
+'@, @'
+    // Wildcard (patch 55): Elemental Conviction triggers the active seal as the seal scripts in spell_paladin.cpp do.
+    static void TriggerSeal(Unit* caster, Unit* target)
+    {
+        uint32 sealId = 0;
+        for (auto const& [id, app] : caster->GetAppliedAuras())
+            if (app->GetBase()->GetCasterGUID() == caster->GetGUID() &&
+                app->GetBase()->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_PALADIN &&
+                WcmeNamedAny(app->GetBase()->GetSpellInfo(),
+                    { "Seal of Righteousness", "Seal of Vengeance", "Seal of Corruption" }))
+            {
+                sealId = id;
+                break;
+            }
+        AuraEffect const* seal = sealId ? caster->GetAuraEffect(sealId, EFFECT_0) : nullptr;
+        if (!seal || !target->IsAlive())
+            return;
+        if (WcmeNamed(seal->GetSpellInfo(), "Seal of Righteousness"))
+        {
+            int32 const holy = caster->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY) +
+                target->SpellBaseDamageBonusTaken(SPELL_SCHOOL_MASK_HOLY);
+            int32 const bp = std::max<int32>(0, int32((caster->GetTotalAttackPowerValue(BASE_ATTACK) * 0.022f +
+                0.044f * holy) * caster->GetAttackTime(BASE_ATTACK) / 1000));
+            caster->CastCustomSpell(sSpellMgr->GetSpellTwinFor(25742, sealId), SPELLVALUE_BASE_POINT0, bp, target, true,
+                nullptr, seal);
+            return;
+        }
+        bool const vengeance = WcmeNamed(seal->GetSpellInfo(), "Seal of Vengeance");
+        if (AuraEffect const* dot = target->GetAuraEffect(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_PALADIN, 0, 0x800, 0,
+            caster->GetGUID()))
+        {
+            uint32 const damageSpell = sSpellMgr->GetSpellTwinFor(vengeance ? 42463 : 53739, sealId);
+            if (SpellInfo const* damageInfo = sSpellMgr->GetSpellInfo(damageSpell))
+            {
+                int32 const amount = damageInfo->Effects[EFFECT_0].CalcValue() * dot->GetBase()->GetStackAmount() /
+                    std::max<int32>(1, dot->GetSpellInfo()->StackAmount);
+                caster->CastCustomSpell(damageSpell, SPELLVALUE_BASE_POINT0, amount, target, true, nullptr, seal);
+            }
+        }
+        caster->CastSpell(target, sSpellMgr->GetSpellTwinFor(vengeance ? 31803 : 53742, sealId), true, nullptr, seal);
+    }
+
+    // Wildcard (patch 55): Dark Justicar spends 10 stacks of the seal's damage over time effect.
+    static void DarkJusticar(Unit* caster, Unit* target)
+    {
+        uint32 dotId = 0;
+        for (auto const& [id, app] : target->GetAppliedAuras())
+        {
+            Aura const* dot = app->GetBase();
+            if (dot->GetCasterGUID() == caster->GetGUID() && dot->GetStackAmount() >= 10 &&
+                dot->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_PALADIN &&
+                WcmeNamedAny(dot->GetSpellInfo(), { "Holy Vengeance", "Blood Corruption", "Ebon Corruption" }))
+            {
+                dotId = id;
+                break;
+            }
+        }
+        if (!dotId)
+            return;
+        target->RemoveAurasDueToSpell(dotId, caster->GetGUID());
+        caster->CastSpell(target, 286225, true);
+        caster->CastSpell(caster, 286226, true);
+    }
+
+    static bool IsJudgementOrScourgeStrike(SpellInfo const* info)
+    {
+        if (info->SpellFamilyName == SPELLFAMILY_DEATHKNIGHT)
+            return WcmeNamed(info, "Scourge Strike");
+        return info->SpellFamilyName == SPELLFAMILY_PALADIN && info->SpellName[0] &&
+            std::strncmp(info->SpellName[0], "Judgement", 9) == 0;
+    }
+
+    void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* info, bool /*skipCheck*/) override
+    {
+        if (!spell || !caster || !info)
+            return;
+        Unit* target = spell->m_targets.GetUnitTarget();
+        Player* player = caster->ToPlayer();
+
+        if (player && caster->HasAura(278665) && info->SpellFamilyName == SPELLFAMILY_DRUID &&
+            info->NeedsComboPoints() && !spell->IsTriggered())
+        {
+            WcmeAddStack(caster, 278663);
+            Aura const* pride = caster->GetAura(278663);
+            if (pride && pride->GetStackAmount() >= std::max<uint32>(1, pride->GetSpellInfo()->StackAmount))
+            {
+                caster->RemoveAurasDueToSpell(278663);
+                caster->m_Events.AddEventAtOffset([caster]() { caster->CastSpell(caster, 278666, true); }, 1ms);
+            }
+        }
+
+        if (player && info->Id == 278666)
+        {
+            Unit* enemy = caster->GetComboTarget();
+            if (!enemy || enemy == caster)
+                enemy = player->GetSelectedUnit();
+            if (enemy && enemy != caster && caster->IsValidAttackTarget(enemy))
+            {
+                ObjectGuid const enemyGuid = enemy->GetGUID();
+                caster->m_Events.AddEventAtOffset([caster, enemyGuid]()
+                {
+                    Unit* enemy = ObjectAccessor::GetUnit(*caster, enemyGuid);
+                    if (enemy && enemy->IsAlive() && caster->GetComboTarget() == caster)
+                        caster->AddComboPoints(enemy, caster->GetComboPoints());
+                }, 1ms);
+            }
+        }
+
+        if (WcmeHasAnyAura(caster, { 81255, 281638 }) && WcmeNamed(info, "Power Word: Shield"))
+'@, 'the batch 5 cast hook')
+$edits += ,@(@'
+        SpellInfo const* info = spell->GetSpellInfo();
+
+        if (caster->HasAura(271710) && info->SpellFamilyName == SPELLFAMILY_MAGE && damage &&
+'@, @'
+        SpellInfo const* info = spell->GetSpellInfo();
+
+        if (damage && caster->HasAura(275398) && info->SpellFamilyName == SPELLFAMILY_MAGE &&
+            (info->SpellFamilyFlags[1] & 0x10000) && WcmeNamed(info, "Living Bomb"))
+            caster->CastSpell(target, 275400, true);
+
+        if (damage && WcmeHasAnyAura(caster, { 286224, 902162 }) && IsJudgementOrScourgeStrike(info))
+            DarkJusticar(caster, target);
+
+        if (damage && caster->HasAura(998850) && caster->HasAura(825958) &&
+            info->SpellFamilyName == SPELLFAMILY_SHAMAN &&
+            WcmeNamedAny(info, { "Lightning Bolt", "Chain Lightning", "Lava Burst", "Elemental Blast" }))
+            TriggerSeal(caster, target);
+
+        if (caster->HasAura(271710) && info->SpellFamilyName == SPELLFAMILY_MAGE && damage &&
+'@, 'the batch 5 hit hook')
+$edits += ,@(@'
+    }
+};
+
+// Epic batch 5, unit side:
+'@, @'
+    }
+};
+
+// Wildcard (patch 55): Arcane Aiming (284140): hunter shots spend its charges. Bound in sql/enchants/333.
+class spell_wcme_arcane_aiming : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_arcane_aiming);
+
+    static constexpr uint32 ARC_AIM = 284143;
+    static constexpr uint32 ARC_AIM_MANA = 284142;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && spell->Id != ARC_AIM && spell->SpellFamilyName == SPELLFAMILY_HUNTER &&
+            spell->DmgClass == SPELL_DAMAGE_CLASS_RANGED && !spell->IsAutoRepeatRangedSpell();
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* hunter = GetTarget();
+        Spell const* spell = eventInfo.GetProcSpell();
+        Unit* target = spell ? spell->m_targets.GetUnitTarget() : eventInfo.GetActionTarget();
+        SpellInfo const* arcAim = sSpellMgr->GetSpellInfo(ARC_AIM);
+        if (arcAim && target && target != hunter && target->IsAlive() && hunter->IsValidAttackTarget(target))
+        {
+            int32 const level = std::clamp<int32>(hunter->GetLevel(), 1, 80);
+            int32 const bp = int32(level * 1.8f - (level - 1) * arcAim->Effects[EFFECT_0].RealPointsPerLevel);
+            hunter->CastCustomSpell(target, ARC_AIM, &bp, nullptr, nullptr, true);
+        }
+        hunter->CastSpell(hunter, ARC_AIM_MANA, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_arcane_aiming::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_arcane_aiming::HandleProc);
+    }
+};
+
+// Epic batch 5, unit side:
+'@, 'the end of the batch 5 spell side')
+$edits += ,@(@'
+        if ((id == 44401 || id == 57761) && unit->HasAura(271709) && WcmeConsumed(aurApp, mode))
+'@, @'
+        if (unit->HasAura(284138) && info->SpellFamilyName != SPELLFAMILY_SHAMAN && WcmeNamed(info, "Clearcasting") &&
+            !info->HasAura(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) && WcmeConsumed(aurApp, mode))
+            unit->m_Events.AddEventAtOffset([unit]() { unit->CastSpell(unit, 284140, true); }, 1ms);
+
+        if ((id == 44401 || id == 57761) && unit->HasAura(271709) && WcmeConsumed(aurApp, mode))
+'@, 'the batch 5 aura removal hook')
+$edits += ,@(@'
+    new wcme_epic_batch5_hooks();
+'@, @'
+    new wcme_epic_batch5_hooks();
+    RegisterSpellScript(spell_wcme_arcane_aiming);
+'@, 'the batch 5 registration')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 16 follow-up group X (17 Dec 2026; Improved Judgements capstone, Dark Justicar's cap,
+#      Surge of Light rank 2). Bound in sql/enchants/333.
+# - Improved Judgements capstone (25958 gives Unsealed, 825958, for 10 sec after a Judgement): Unsealed's own proc
+#   effect had no flags and a fixed Seal of Command trigger, so it did nothing. Now a damaging non-triggered Holy spell
+#   with a cast time, or a ranged ability (not auto-repeat shots), cast while Unsealed is up triggers the active seal on
+#   each target it hits: Righteousness, Vengeance and Corruption as Elemental Conviction does, Fervor and Arcane Wrath
+#   with their own damage formula, Ebon Vengeance its Ebon Corruption, and proc-trigger seals (Command, Light, Wisdom,
+#   Justice) their own spell at the seal's own chance (per-minute rate from the main-hand speed). This also makes
+#   Elemental Conviction (998850) reachable, as it needs Unsealed. File 333 binds the Judgement copies.
+# - Dark Justicar (286224, Mystic Enchant copy 902162): at 10 stacks, a new Holy Vengeance, Blood Corruption or Ebon
+#   Corruption from you is refused, so the capped damage over time effect is not refreshed and runs out unless a
+#   Judgement or Scourge Strike spends it.
+Write-Host "Patch: ability review batch 16 follow-up X (Unsealed triggers the seal, Dark Justicar cap)"
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+    wcme_epic_batch5_spells() : AllSpellScript("wcme_epic_batch5_spells", { ALLSPELLHOOK_ON_CAST, ALLSPELLHOOK_ON_HIT_RESULT,
+        ALLSPELLHOOK_ON_SUCCESSFUL_DISPEL }) { }
+'@, @'
+    wcme_epic_batch5_spells() : AllSpellScript("wcme_epic_batch5_spells", { ALLSPELLHOOK_ON_CAST, ALLSPELLHOOK_ON_HIT_RESULT,
+        ALLSPELLHOOK_ON_SUCCESSFUL_DISPEL, ALLSPELLHOOK_ON_SPELL_CHECK_CAST }) { }
+'@, 'the batch 5 spell hook list')
+$edits += ,@(@'
+    static bool IsJudgementOrScourgeStrike(SpellInfo const* info)
+'@, @'
+    // Wildcard (patch 55): Unsealed (825958, the Improved Judgements capstone) triggers whichever seal is active.
+    static void UnsealedSeal(Unit* caster, Unit* target)
+    {
+        Aura* seal = nullptr;
+        for (auto const& [id, app] : caster->GetAppliedAuras())
+        {
+            SpellInfo const* info = app->GetBase()->GetSpellInfo();
+            if (app->GetBase()->GetCasterGUID() == caster->GetGUID() && info->SpellFamilyName == SPELLFAMILY_PALADIN &&
+                !info->IsPassive() && info->SpellName[0] && std::strncmp(info->SpellName[0], "Seal of ", 8) == 0)
+            {
+                bool const elements = WcmeNamed(info, "Seal of Elements");
+                if (!seal || !elements)
+                    seal = app->GetBase();
+                if (!elements)
+                    break;
+            }
+        }
+        if (!seal || !target->IsAlive())
+            return;
+        SpellInfo const* sealInfo = seal->GetSpellInfo();
+        AuraEffect const* sealEffect = seal->GetEffect(EFFECT_0);
+        if (WcmeNamedAny(sealInfo, { "Seal of Righteousness", "Seal of Vengeance", "Seal of Corruption" }))
+        {
+            TriggerSeal(caster, target);
+            return;
+        }
+        bool const fervor = WcmeNamed(sealInfo, "Seal of Fervor");
+        if (fervor || WcmeNamed(sealInfo, "Seal of Arcane Wrath"))
+        {
+            SpellSchoolMask const school = fervor ? SPELL_SCHOOL_MASK_FIRE : SPELL_SCHOOL_MASK_ARCANE;
+            float const weaponSpeed = caster->GetAttackTime(BASE_ATTACK) / 1000.0f;
+            int32 const amount = std::max<int32>(1, int32(1 + weaponSpeed * (0.0085f *
+                caster->GetTotalAttackPowerValue(BASE_ATTACK) + 0.072f * caster->SpellBaseDamageBonusDone(school))));
+            caster->CastCustomSpell(fervor ? 272085 : 277856, SPELLVALUE_BASE_POINT0, amount, target, true, nullptr,
+                sealEffect);
+            return;
+        }
+        if (WcmeNamed(sealInfo, "Seal of Ebon Vengeance"))
+        {
+            Aura const* corruption = target->GetAura(288848, caster->GetGUID());
+            SpellInfo const* damageInfo = sSpellMgr->GetSpellInfo(288849);
+            if (corruption && damageInfo &&
+                corruption->GetStackAmount() >= std::max<uint8>(1, corruption->GetSpellInfo()->StackAmount))
+                caster->CastCustomSpell(288849, SPELLVALUE_BASE_POINT0, damageInfo->Effects[EFFECT_0].CalcValue(),
+                    target, true, nullptr, sealEffect);
+            caster->CastSpell(target, 288848, true, nullptr, sealEffect);
+            return;
+        }
+        for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+        {
+            AuraEffect const* effect = seal->GetEffect(i);
+            if (!effect || effect->GetAuraType() != SPELL_AURA_PROC_TRIGGER_SPELL || !sealInfo->Effects[i].TriggerSpell)
+                continue;
+            TimePoint const now = GameTime::SteadyNow();
+            if (seal->IsProcOnCooldown(now))
+                return;
+            float chance = 100.0f;
+            SpellProcEntry const* proc = sSpellMgr->GetSpellProcEntry(sealInfo->Id);
+            if (proc)
+                chance = proc->ProcsPerMinute > 0.0f ?
+                    caster->GetPPMProcChance(caster->GetAttackTime(BASE_ATTACK), proc->ProcsPerMinute, sealInfo) :
+                    proc->Chance;
+            if (roll_chance_f(chance))
+            {
+                caster->CastCustomSpell(sealInfo->Effects[i].TriggerSpell, SPELLVALUE_MAX_TARGETS, 3, target, true,
+                    nullptr, effect);
+                if (proc && proc->Cooldown > Milliseconds::zero())
+                    seal->AddProcCooldown(proc, now);
+                else if (WcmeNamed(sealInfo, "Seal of Justice"))
+                    seal->AddProcCooldown(now + Milliseconds(10000));
+            }
+            return;
+        }
+    }
+
+    static bool UnsealedTriggers(Spell const* spell, SpellInfo const* info)
+    {
+        if (spell->IsTriggered() || info->IsAutoRepeatRangedSpell())
+            return false;
+        if (info->DmgClass == SPELL_DAMAGE_CLASS_RANGED)
+            return true;
+        return (info->SchoolMask & SPELL_SCHOOL_MASK_HOLY) &&
+            (info->IsChanneled() || (info->CastTimeEntry && info->CastTimeEntry->CastTime > 0));
+    }
+
+    // Wildcard (patch 55): with Dark Justicar a damage over time effect at 10 stacks can't be refreshed.
+    void OnSpellCheckCast(Spell* spell, bool /*strict*/, SpellCastResult& res) override
+    {
+        SpellInfo const* info = spell ? spell->GetSpellInfo() : nullptr;
+        if (res != SPELL_CAST_OK || !info || info->SpellFamilyName != SPELLFAMILY_PALADIN ||
+            !(info->SpellFamilyFlags[1] & 0x800))
+            return;
+        Unit* caster = spell->GetCaster();
+        Unit* target = spell->m_targets.GetUnitTarget();
+        if (!caster || !target || !WcmeHasAnyAura(caster, { 286224, 902162 }) ||
+            !WcmeNamedAny(info, { "Holy Vengeance", "Blood Corruption", "Ebon Corruption" }))
+            return;
+        if (Aura const* dot = target->GetAura(info->Id, caster->GetGUID()); dot && dot->GetStackAmount() >= 10)
+            res = SPELL_FAILED_DONT_REPORT;
+    }
+
+    static bool IsJudgementOrScourgeStrike(SpellInfo const* info)
+'@, 'the Judgement or Scourge Strike helper')
+$edits += ,@(@'
+            WcmeNamedAny(info, { "Lightning Bolt", "Chain Lightning", "Lava Burst", "Elemental Blast" }))
+            TriggerSeal(caster, target);
+'@, @'
+            WcmeNamedAny(info, { "Lightning Bolt", "Chain Lightning", "Lava Burst", "Elemental Blast" }))
+            TriggerSeal(caster, target);
+
+        if (damage && caster->HasAura(825958) && UnsealedTriggers(spell, info))
+            UnsealedSeal(caster, target);
+'@, 'the Elemental Conviction seal trigger')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 16 follow-up group Y (17 Dec 2026; closing the gaps the reviewers left in Defile the Grove,
+#      Fangs of Ashamane, Arcane Aiming, Blunt Force Trauma and Build: Firepot Drone). Bound in sql/enchants/333.
+# - Defile the Grove (288828): every Druid damage over time a Hero can have now counts, not only Druid-family spells:
+#   chains whose first rank is Druid-family (Venom Belch ranks 2-8) and the DoTs Druid abilities put on with another
+#   family (Reborn Pounce Bleed, Razorvine, Infected Blood, Charred Bite, Tainted Wound, Electrical Discharge, Blade
+#   Vortex, Wrath of the Plague, and the Druid tree's Cataclysm). The aura check now runs first.
+# - Fangs of Ashamane (278665): the 8th finisher's Fangs puts its 5 combo points on that finisher's target at once;
+#   the 18% proc moves them to your hostile selection, else the unit you are attacking (bots that select nothing).
+# - Arcane Aiming (284138): any Clearcasting except the elemental kind counts (Omen of Clarity's "Omen Clearcasting",
+#   Lesser and Charged Clearcasting included), and only when it is used up: a charge spent by a spell (removed by
+#   expiry with time left) or by a proc (no charges left). A Clearcasting removed with charges left no longer counts.
+# - Blunt Force Trauma rank 2 (283509, Epic 958874): if held, Damage Shield applies the bleed itself (rank 2 has no
+#   trigger of its own), so the bleed, its bonus per stack and the extra threat work on either rank.
+# - Build: Firepot Drone (289190): 3 charges and a 10 sec recharge (its tooltip) when the client charge table has no
+#   row for it; a client row still wins.
+Write-Host "Patch: ability review batch 16 follow-up group Y (Defile, Fangs, Arcane Aiming, Blunt Force Trauma, Firepot)"
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+                caster->RemoveAurasDueToSpell(278663);
+                caster->m_Events.AddEventAtOffset([caster]() { caster->CastSpell(caster, 278666, true); }, 1ms);
+'@, @'
+                caster->RemoveAurasDueToSpell(278663);
+                ObjectGuid const enemyGuid = target && target != caster ? target->GetGUID() : ObjectGuid::Empty;
+                caster->m_Events.AddEventAtOffset([caster, enemyGuid]()
+                {
+                    caster->CastSpell(caster, 278666, true);
+                    Unit* enemy = enemyGuid ? ObjectAccessor::GetUnit(*caster, enemyGuid) : nullptr;
+                    if (enemy && enemy->IsAlive() && caster->GetComboTarget() == caster &&
+                        caster->IsValidAttackTarget(enemy))
+                        caster->AddComboPoints(enemy, caster->GetComboPoints());
+                }, 1ms);
+'@, 'the Pride of Ashamane trigger')
+$edits += ,@(@'
+            Unit* enemy = caster->GetComboTarget();
+            if (!enemy || enemy == caster)
+                enemy = player->GetSelectedUnit();
+            if (enemy && enemy != caster && caster->IsValidAttackTarget(enemy))
+'@, @'
+            Unit* enemy = player->GetSelectedUnit();
+            if (!enemy || enemy == caster || !caster->IsValidAttackTarget(enemy))
+                enemy = caster->GetVictim();
+            if (enemy && enemy != caster && caster->IsValidAttackTarget(enemy))
+'@, 'the Fangs of Ashamane combo point target')
+$edits += ,@(@'
+        return info->SpellFamilyName == SPELLFAMILY_HUNTER && WcmeNamed(info, "Deterrence") &&
+            info->HasAura(SPELL_AURA_MOD_PARRY_PERCENT);
+    }
+'@, @'
+        return info->SpellFamilyName == SPELLFAMILY_HUNTER && WcmeNamed(info, "Deterrence") &&
+            info->HasAura(SPELL_AURA_MOD_PARRY_PERCENT);
+    }
+
+    static bool ArcaneAimingClearcasting(SpellInfo const* info)
+    {
+        char const* name = info->SpellName[0];
+        std::size_t const length = name ? std::strlen(name) : 0;
+        if (length < 12 || std::strcmp(name + length - 12, "Clearcasting") != 0 ||
+            std::strncmp(name, "Elemental", 9) == 0)
+            return false;
+        return length > 12 ||
+            (info->SpellFamilyName != SPELLFAMILY_SHAMAN && !info->HasAura(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE));
+    }
+
+    static bool ClearcastingUsedUp(AuraApplication const* aurApp, AuraRemoveMode mode)
+    {
+        Aura const* aura = aurApp->GetBase();
+        if (mode == AURA_REMOVE_BY_EXPIRE)
+            return aura->GetDuration() > 0 || aura->GetMaxDuration() < 0;
+        return mode == AURA_REMOVE_BY_DEFAULT && aura->IsUsingCharges() && !aura->GetCharges();
+    }
+
+    static bool DruidPeriodic(SpellInfo const* info)
+    {
+        static std::unordered_set<uint32> const druidAbilityDots = { 81400, 270355, 274371, 277083, 283283, 284564,
+            285164, 285165, 285166, 285167, 285168, 285169, 285170, 286153, 286154, 286155, 286156, 286157, 286158,
+            286159, 948487, 978567, 982450, 982682, 982683, 982684, 982685, 982686, 982687, 982688, 983978, 983979,
+            984015, 984016, 984017, 984023, 986043, 1109007, 1109824, 1109826, 1127007, 1149804, 1567362, 1587588,
+            1588028 };
+        return info->SpellFamilyName == SPELLFAMILY_DRUID ||
+            info->GetFirstRankSpell()->SpellFamilyName == SPELLFAMILY_DRUID || druidAbilityDots.contains(info->Id);
+    }
+'@, 'the Deterrence helper of wcme_epic_batch5_hooks')
+$edits += ,@(@'
+        if (unit->HasAura(284138) && info->SpellFamilyName != SPELLFAMILY_SHAMAN && WcmeNamed(info, "Clearcasting") &&
+            !info->HasAura(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) && WcmeConsumed(aurApp, mode))
+'@, @'
+        if (unit->HasAura(284138) && ArcaneAimingClearcasting(info) && ClearcastingUsedUp(aurApp, mode))
+'@, 'the Arcane Aiming Clearcasting check')
+$edits += ,@(@'
+        if (spellInfo->SpellFamilyName == SPELLFAMILY_DRUID)
+            if (AuraEffect const* grove = attacker->GetAuraEffect(288828, EFFECT_0))
+                for (auto const& [id, app] : target->GetAppliedAuras())
+                {
+                    Aura const* area = app->GetBase();
+                    if (area->GetType() == DYNOBJ_AURA_TYPE && area->GetCasterGUID() == attacker->GetGUID() &&
+                        WcmeNamed(area->GetSpellInfo(), "Death and Decay"))
+                    {
+                        AddPct(damage, grove->GetAmount());
+                        break;
+                    }
+                }
+'@, @'
+        if (AuraEffect const* grove = attacker->GetAuraEffect(288828, EFFECT_0); grove && DruidPeriodic(spellInfo))
+            for (auto const& [id, app] : target->GetAppliedAuras())
+            {
+                Aura const* area = app->GetBase();
+                if (area->GetType() == DYNOBJ_AURA_TYPE && area->GetCasterGUID() == attacker->GetGUID() &&
+                    WcmeNamed(area->GetSpellInfo(), "Death and Decay"))
+                {
+                    AddPct(damage, grove->GetAmount());
+                    break;
+                }
+            }
+'@, 'the Defile the Grove tick check')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/scripts/Spells/spell_warrior.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+        bool const trauma = victim && (GetTarget()->HasAura(283508) || GetTarget()->HasAura(958872));
+'@, @'
+        bool const rankOne = GetTarget()->HasAura(283508) || GetTarget()->HasAura(958872);
+        bool const rankTwo = GetTarget()->HasAura(283509) || GetTarget()->HasAura(958874);
+        bool const trauma = victim && (rankOne || rankTwo);
+'@, 'the Blunt Force Trauma check in Damage Shield')
+$edits += ,@(@'
+        if (trauma && victim->IsAlive() && victim->CanHaveThreatList())
+            victim->GetThreatMgr().AddThreat(GetTarget(), float(damage) * 0.4f,
+                sSpellMgr->GetSpellInfo(SPELL_WARRIOR_DAMAGE_SHIELD_DAMAGE));
+'@, @'
+        if (trauma && victim->IsAlive() && victim->CanHaveThreatList())
+            victim->GetThreatMgr().AddThreat(GetTarget(), float(damage) * 0.4f,
+                sSpellMgr->GetSpellInfo(SPELL_WARRIOR_DAMAGE_SHIELD_DAMAGE));
+        if (trauma && !rankOne && victim->IsAlive())
+            GetTarget()->CastSpell(victim, GetTarget()->HasAura(958874) ? 987149 : 283510, true);
+'@, 'the Blunt Force Trauma threat step in Damage Shield')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: spell_warrior.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionClassMechanics.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+    ApplyClientSpellCharges(spellInfo);
+    AscensionTinker::ApplyBeaconChargePool(spellInfo);
+'@.Replace("`r`n", "`n")
+$replacement = @'
+    ApplyClientSpellCharges(spellInfo);
+    // Wildcard (patch 55): Build: Firepot Drone's 3 charges and 10 sec recharge when the client charge table lacks it.
+    if (spellInfo->Id == 289190 && !spellInfo->MaxCharges)
+    {
+        spellInfo->MaxCharges = 3;
+        spellInfo->ChargeRecoveryTime = 10000;
+        spellInfo->ChargeRecoveryKey = 289190;
+    }
+    AscensionTinker::ApplyBeaconChargePool(spellInfo);
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionClassMechanics.cpp has no single client charge step" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
