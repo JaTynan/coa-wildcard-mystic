@@ -15,6 +15,9 @@ the sections and ledger rows the claim covers.
 
 You are given: the claim ("X is fixed", "the page is finished", "these 40 talents work"), and where the work is.
 Do not ask for or accept the author's reasoning; read the work itself.
+For an ability, talent or enchant fix, also check every row of the PR's clause map on the final head
+(`docs/agents/context/complete-fix-gate.md`, Mystic Enchant and Epic copies included); a row you cannot confirm
+makes the entry `incomplete`.
 
 1. **Scope.** Restate what was asked for, from James's words where available, as a list of things that must be
    true. Then list what was delivered. Anything asked for and not delivered is a gap, however small.

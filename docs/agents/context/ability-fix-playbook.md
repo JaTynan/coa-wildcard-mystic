@@ -20,6 +20,7 @@ Opus fixer checked them. A fixer always confirms the call before writing anythin
 | BADREF | a spell or creature it needs does not exist | James decides: rebuild, or drop the clause |
 | JAMES | tooltips conflict or the intent is unclear | one question at a time |
 | ALREADY-OK | already works on main | needs an in-game check, not a fix |
+| HELD | unfinished in its batch | nothing shipped; `triage_detail` names the blocker |
 
 Re-triage with `docs/agents/context/ability-fix-playbook.md` section 4 when the audit note and the call disagree.
 
@@ -45,6 +46,7 @@ Re-triage with `docs/agents/context/ability-fix-playbook.md` section 4 when the 
 
 - One combined review for code PRs (`patch-reviewer`); data-only PRs skip it and get the final check only.
 - One `work-verifier` at the end, told to run `sqlcheck.py` on the PR's files only, not to replay everything.
+- Complete-fix gate (17 Dec): clause map per entry; nothing half-fixed ships: `complete-fix-gate.md`.
 - Wording, counts and notes after the check: the lead reads the diff; no second check.
 
 ## 4. Triage brief (for re-runs)
@@ -98,6 +100,6 @@ Keeping it worth it (the lead, at the end of each work block, with the handoff u
 
 | Approach | Per fix |
 |---|---|
-| Investigate each entry from scratch (batches 1-2) | 34-44k |
-| Triage on Sonnet, then an Opus data batch | about 20k, before the index existed |
-| Triage itself | about 1k per entry |
+| From scratch (batches 1-2) | 34-44k |
+| Sonnet triage, Opus data batch | ~20k (pre-index) |
+| Triage alone | ~1k per entry |
