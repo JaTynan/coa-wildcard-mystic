@@ -16,7 +16,7 @@ enchant,name,quality,core_teaches,own_spell_state,we_teach,status
 852218,Grasp of Darkness,Rare,272954,data only,272958,queued (option 1)
 852219,Bloom,Rare,273348,needs code,966753,queued (option 1)
 852225,Shadow Counter,Rare,273990,data only,911800,queued (option 1)
-852239,Ice Shock,Rare,274680,data only,978656,queued (option 1)
+852239,Ice Shock,Rare,274680,data only,978656,resolved: review batch 24 fixed 274680; the 978656 teach row is gone
 852243,Lightning Blade,Rare,275047,data only,275051,queued (option 1)
 852264,Carnage Incarnate,Rare,276203,data only,1576573,done 2026-12-03 (option 1: own spell fixed in patch 55, our teach removed; untested)
 852290,Beacon of Virtue,Rare,277680,needs code,277682,queued (option 1)

@@ -13733,3 +13733,327 @@ $text = $text.Replace($ruptureAnchor, "    else if (IsAnyOf(RUPTURE_RANKS, id) |
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b23a_agile_coordination);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 24 group A (17 Dec 2026; priority-2 code rows). Bound in the batch's sql/enchants rows.
+# - Light Lash (907120), Lightning Lash (907870), Mana Lash (907080) and Void Lash (907100), Lava Lash copies taught by
+#   the pool and by Mystic Enchants 852071, 852009, 852069 and 852070: their second effect, more damage when the
+#   off-hand weapon carries Windfury, had no code (only Lava Lash 60103/1160103 had a script, and it tests
+#   Flametongue on any weapon). New script spell_wcme_b24a_windfury_lash adds that effect's percent when the off-hand
+#   weapon's temporary enchant casts a Shaman spell with the Windfury flag (stock and CoA Windfury Weapon ranks).
+# - Ice Lash (273561, also taught by Mystic Enchant 852220): the same, for Frostbrand. spell_wcme_b24a_frostbrand_lash
+#   checks the off-hand's temporary enchant for a Frostbrand Weapon passive (stock ranks) or a Frostbrand Attack
+#   (the CoA ranks are on-hit enchants with no aura, so an aura check would miss them).
+# - Rime Lash (907862) needs nothing here: patch C3's spell_wcme_rime_lash already tests Windfury on the off-hand.
+# - Ice Shock (274680-274696, also taught by Mystic Enchant 852239): a finisher whose base damage per combo point
+#   already works, but its spell power and attack power parts per combo point had no coefficient anywhere (data 0,
+#   no spell_bonus_data, and the core's combo-point power contract only runs for rogue-family spells).
+#   spell_wcme_b24a_ice_shock adds 0.08 of Frost spell power plus 0.06 of melee attack power per combo point to the
+#   damage effect's base value, so Frost Shock modifiers, crits and the target's mitigation apply as usual. Its
+#   debuff's hover text about Frost damage every 3 sec is left over from the older Ice Shock design (274675, which
+#   has that periodic effect); these ranks have no periodic effect and their main text promises none, so none is added.
+Write-Host "Patch: ability review batch 24 group A (Windfury and Frostbrand Lash copies, Ice Shock)"
+& {
+$file = 'core/src/server/scripts/Spells/spell_shaman.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$classAnchor = "class spell_sha_lava_lash : public SpellScript`n"
+$register = "    RegisterSpellScript(spell_sha_lava_lash);`n"
+foreach ($anchor in @($classAnchor, $register)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: spell_shaman.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$classes = @'
+// Wildcard (patch 55): ability review batch 24 group A (17 Dec 2026). Its sql/enchants rows bind the spell scripts.
+namespace WcmeB24A
+{
+static flag96 const WindfuryImbue(0, 0, 0x100);
+static flag96 const FrostbrandImbue(0x1000000, 0, 0x400000);
+static constexpr float IceShockSpellPowerPerPoint = 0.08f;
+static constexpr float IceShockAttackPowerPerPoint = 0.06f;
+
+static bool OffHandImbuedWith(Player const* player, flag96 const& imbue)
+{
+    Item const* offHand = player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+    if (!offHand)
+        return false;
+    uint32 const enchantId = offHand->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT);
+    SpellItemEnchantmentEntry const* enchant = enchantId ? sSpellItemEnchantmentStore.LookupEntry(enchantId) : nullptr;
+    if (!enchant)
+        return false;
+    for (uint32 spellId : enchant->spellid)
+        if (SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId) : nullptr)
+            if (spellInfo->SpellFamilyName == SPELLFAMILY_SHAMAN && (spellInfo->SpellFamilyFlags & imbue))
+                return true;
+    return false;
+}
+
+static int32 WithImbueBonus(Unit* caster, int32 hitDamage, int32 bonusPct, flag96 const& imbue)
+{
+    Player const* player = caster->ToPlayer();
+    if (player && OffHandImbuedWith(player, imbue))
+        AddPct(hitDamage, bonusPct);
+    return hitDamage;
+}
+}
+
+// Light, Lightning, Mana and Void Lash (907120, 907870, 907080, 907100): bonus with Windfury on the off-hand.
+class spell_wcme_b24a_windfury_lash : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b24a_windfury_lash);
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        SetHitDamage(WcmeB24A::WithImbueBonus(GetCaster(), GetHitDamage(), GetEffectValue(), WcmeB24A::WindfuryImbue));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b24a_windfury_lash::HandleDummy, EFFECT_1, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// Ice Lash (273561): bonus with Frostbrand on the off-hand.
+class spell_wcme_b24a_frostbrand_lash : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b24a_frostbrand_lash);
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        SetHitDamage(WcmeB24A::WithImbueBonus(GetCaster(), GetHitDamage(), GetEffectValue(),
+            WcmeB24A::FrostbrandImbue));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b24a_frostbrand_lash::HandleDummy, EFFECT_1, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// Ice Shock (274680-274696): 0.08 spell power and 0.06 attack power per combo point.
+class spell_wcme_b24a_ice_shock : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b24a_ice_shock);
+
+    void AddPowerPerComboPoint(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        uint8 const comboPoints = caster->GetComboPoints();
+        if (!comboPoints)
+            return;
+        float const perPoint =
+            caster->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask()) * WcmeB24A::IceShockSpellPowerPerPoint +
+            caster->GetTotalAttackPowerValue(BASE_ATTACK) * WcmeB24A::IceShockAttackPowerPerPoint;
+        SetEffectValue(GetEffectValue() + int32(perPoint * comboPoints));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b24a_ice_shock::AddPowerPerComboPoint, EFFECT_1,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+'@
+$text = $text.Replace($classAnchor, $classes.Replace("`r`n", "`n") + $classAnchor)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b24a_windfury_lash);`n" +
+    "    RegisterSpellScript(spell_wcme_b24a_frostbrand_lash);`n" +
+    "    RegisterSpellScript(spell_wcme_b24a_ice_shock);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 24 group B (17 Dec 2026; priority-2 code rows). Bound in the batch's sql/enchants rows.
+# - Frugal Disposition (talent 282093, also its Mystic Enchant 1692941; and the older Mystic Enchant 81513): its own
+#   script replaces the twin link to 1581956 (which gave half the overheal of Healing Wave and Lesser Healing Wave).
+#   Only spells named Lesser Healing Wave count (Tidal Shield, Restoration Bolt and Low Tide share its class flag and
+#   do not). Overhealing comes back to the target as a heal over time (282095, 75% for the talent; 81514, half for
+#   81513, each over 6 sec); a new share adds what the running one had not healed yet. A Lesser Healing Wave that
+#   leaves the ally below full health (81513: one that does not overheal) gives the caster the marker 282096, whose
+#   crit is a bonus rule for Lesser Healing Wave only; the next Lesser Healing Wave uses it up, and losing the enchant
+#   takes it away.
+# - Precision Impact (Mystic Enchant 1180200), Fireball and Pyroblast +10% on targets with your Meteor burn: the Meteor
+#   burn is a ground aura the Meteor's summoned anchor applies, so the enchant bonus table never saw it as yours, and
+#   the burn's ticks (dealt by the anchor) never got Meteor's +20% either. The bonus table now counts the player's own
+#   ground-effect anchors (a row of the core's summoned-effect table, not selectable, not hostile to the player) as
+#   the player, for the auras they apply and the damage or healing they deal. Other summons keep their own rules.
+# - Tree of Wrath (Legendary 86438, player issue #346): the Tree of Life talent's own spell (65139; the core restores
+#   its two effects, which only teach Tree of Life 33891 and its passive 5420) has the same name, so the swap counted
+#   two originals for one replacement and took the shared path, which sends the client a removal of Tree of Wrath
+#   (86435) after Tree of Life was already superseded by it: Tree of Life vanished and Tree of Wrath never showed. A
+#   spell whose effects only teach other spells is no longer an original for a swap.
+Write-Host "Patch: ability review batch 24 group B (Frugal Disposition, Precision Impact, Tree of Wrath)"
+& {
+$file = 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$loader = "void AddSC_AscensionMysticEnchantMechanics()`n{`n"
+$register = "    RegisterSpellScript(spell_ascension_mystic_frugal_disposition);`n"
+foreach ($anchor in @($loader, $register)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionMysticEnchantMechanics.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 24 group B (17 Dec 2026). Its sql/enchants rows bind the spell script.
+namespace WcmeB24B
+{
+static constexpr uint32 FrugalTalent = 282093;
+static constexpr uint32 FrugalTalentHot = 282095;
+static constexpr uint32 FrugalEnchantHot = 81514;
+static constexpr uint32 FrugalCritBuff = 282096;
+static constexpr uint32 FrugalTalentOverhealPct = 75;
+static constexpr uint32 FrugalEnchantOverhealPct = 50;
+static constexpr uint32 LesserHealingWaveFlag = 0x80;
+
+static bool IsLesserHealingWave(SpellInfo const* spell)
+{
+    return spell && spell->SpellFamilyName == SPELLFAMILY_SHAMAN &&
+        (spell->SpellFamilyFlags[0] & LesserHealingWaveFlag) && spell->SpellName[0] &&
+        std::string_view(spell->SpellName[0]) == "Lesser Healing Wave";
+}
+}
+
+// Frugal Disposition (282093 talent, 81513 Mystic Enchant): Lesser Healing Wave overheal returns as a heal over time.
+class spell_wcme_b24b_frugal_disposition : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b24b_frugal_disposition);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB24B::FrugalTalentHot, WcmeB24B::FrugalEnchantHot, WcmeB24B::FrugalCritBuff });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        HealInfo const* heal = eventInfo.GetHealInfo();
+        return heal && heal->GetHeal() && eventInfo.GetActionTarget() &&
+            WcmeB24B::IsLesserHealingWave(eventInfo.GetSpellInfo());
+    }
+
+    void ReturnOverheal(AuraEffect const* aurEff, Unit* ally, uint32 overheal, bool talent)
+    {
+        uint32 const hotId = talent ? WcmeB24B::FrugalTalentHot : WcmeB24B::FrugalEnchantHot;
+        uint32 const pct = talent ? WcmeB24B::FrugalTalentOverhealPct : WcmeB24B::FrugalEnchantOverhealPct;
+        SpellInfo const* hot = sSpellMgr->AssertSpellInfo(hotId);
+        uint32 const amplitude = hot->Effects[EFFECT_0].Amplitude;
+        int32 const duration = hot->GetMaxDuration();
+        uint32 const ticks = amplitude && duration > 0 ? std::max<uint32>(1, uint32(duration) / amplitude) : 1;
+        uint32 total = CalculatePct(overheal, pct);
+        if (AuraEffect const* running = ally->GetAuraEffect(hotId, EFFECT_0, GetTarget()->GetGUID()))
+            total += uint32(std::max<int32>(0, running->GetAmount())) *
+                uint32(std::max<int32>(0, running->GetTotalTicks() - int32(running->GetTickNumber())));
+        int32 amount = std::max<int32>(1, int32(total / ticks));
+        GetTarget()->CastCustomSpell(ally, hotId, &amount, nullptr, nullptr, true, nullptr, aurEff);
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Unit* ally = eventInfo.GetActionTarget();
+        HealInfo const* heal = eventInfo.GetHealInfo();
+        bool const talent = GetId() == WcmeB24B::FrugalTalent;
+        owner->RemoveAurasDueToSpell(WcmeB24B::FrugalCritBuff);
+        if (heal->GetHeal() > heal->GetEffectiveHeal())
+        {
+            ReturnOverheal(aurEff, ally, heal->GetHeal() - heal->GetEffectiveHeal(), talent);
+            return;
+        }
+        if (talent && ally->IsFullHealth())
+            return;
+        owner->AddAura(WcmeB24B::FrugalCritBuff, owner);
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(WcmeB24B::FrugalCritBuff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b24b_frugal_disposition::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b24b_frugal_disposition::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b24b_frugal_disposition::HandleRemove, EFFECT_0,
+            SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b24b_frugal_disposition);`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionMysticEnchantBonus.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$include = "#include `"DatabaseEnv.h`"`n"
+$hasAny = "bool HasAny(Unit const* unit, std::vector<uint32> const& auras, ObjectGuid caster = ObjectGuid::Empty)`n{`n" +
+    "    return unit && std::any_of(auras.begin(), auras.end(),`n" +
+    "        [unit, caster](uint32 aura) { return unit->HasAura(aura, caster); });`n}`n"
+$owner = "    if (!owner || !owner->IsPlayer())`n        return 0.0f;`n    float total = 0.0f;`n"
+foreach ($anchor in @($include, $hasAny, $owner)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionMysticEnchantBonus.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$helpers = @'
+// Wildcard (patch 55): ability review batch 24 group B (17 Dec 2026). A player's ground-effect anchor acts for them.
+namespace WcmeB24B
+{
+Unit const* EffectOwner(Unit const* unit)
+{
+    TempSummon const* summon = unit ? unit->ToTempSummon() : nullptr;
+    if (!summon || unit->HasUnitTypeMask(UNIT_MASK_MINION) || !unit->HasUnitFlag(UNIT_FLAG_NOT_SELECTABLE) ||
+        !AscensionSummonedEffects::Find(unit->GetUInt32Value(UNIT_CREATED_BY_SPELL), unit->GetEntry()))
+        return unit;
+    Unit const* summoner = summon->GetSummonerUnit();
+    return summoner && summoner->IsPlayer() && !unit->IsHostileTo(summoner) ? summoner : unit;
+}
+
+bool HasAuraFrom(Unit const* unit, uint32 auraId, ObjectGuid caster)
+{
+    if (unit->HasAura(auraId, caster))
+        return true;
+    auto const range = unit->GetAppliedAuras().equal_range(auraId);
+    for (auto itr = range.first; itr != range.second; ++itr)
+        if (Unit const* source = itr->second->GetBase()->GetCaster())
+            if (source != unit && EffectOwner(source)->GetGUID() == caster)
+                return true;
+    return false;
+}
+}
+
+bool HasAny(Unit const* unit, std::vector<uint32> const& auras, ObjectGuid caster = ObjectGuid::Empty)
+{
+    return unit && std::any_of(auras.begin(), auras.end(), [unit, caster](uint32 aura)
+        { return caster.IsEmpty() ? unit->HasAura(aura) : WcmeB24B::HasAuraFrom(unit, aura, caster); });
+}
+
+'@
+$text = $text.Replace($include, "#include `"AscensionSummonedEffects.h`"`n" + $include)
+$text = $text.Replace($hasAny, $helpers.Replace("`r`n", "`n"))
+$text = $text.Replace($owner,
+    "    if (kind != BonusKind::HealingTaken)`n        owner = WcmeB24B::EffectOwner(owner);`n" + $owner)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$swap = "// Shows an enchant's replacement ability in place of every known rank of the named ability while active " +
+    "(learned for`n"
+$original = "                if (spell->SpellFamilyName == family && !spell->IsPassive() && WcmeNamed(spell, originalName))`n"
+foreach ($anchor in @($swap, $original)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$helper = @'
+// Wildcard (patch 55): ability review batch 24 group B (17 Dec 2026). A spell that only teaches is never an original.
+namespace WcmeB24B
+{
+static bool OnlyTeaches(SpellInfo const* spell)
+{
+    for (SpellEffectInfo const& effect : spell->GetEffects())
+        if (effect.Effect && effect.Effect != SPELL_EFFECT_LEARN_SPELL)
+            return false;
+    return true;
+}
+}
+
+'@
+$text = $text.Replace($swap, $helper.Replace("`r`n", "`n") + $swap)
+$text = $text.Replace($original,
+    "                if (spell->SpellFamilyName == family && !spell->IsPassive() && WcmeNamed(spell, originalName) &&`n" +
+    "                    !WcmeB24B::OnlyTeaches(spell))`n")
+Set-Content $file $text -NoNewline
+}

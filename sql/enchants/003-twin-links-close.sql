@@ -10,6 +10,8 @@
 -- Hammerstorm (852412) have the same double, but their own spells still need code; their links go once that is done.
 -- Fix wave 2 (4 Dec 2026): Primal Frenzy (283541) no longer links twin 1584951 (armour penetration, a text its own tooltip
 -- does not have); file 234 limits its own Rip and Rake buff chance instead.
+-- Review batch 24 (17 Dec 2026): Frugal Disposition (282093, 81513) no longer links twin 1581956 (Healing Wave too, half
+-- the overheal, no crit): patch 55 does each copy's own text (file 343).
 -- Batch 15 finish (17 Dec 2026): Desperation (81503) no longer links twin 1581832 (healing taken and damage on low-health
 -- targets, a text its own tooltip does not have); patch 55 does its own Bloodthirst bonus by missing health.
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
@@ -20,7 +22,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (911166, 283032, 2, 'WCME: Providing for Nature uses twin 283032 (standard, tooltip 0.66 alike)'),
 (118033, 54824, 2, 'WCME: Glyph of Swiftmend uses twin 54824 (standard, tooltip 0.62 alike)'),
 (281402, 1579878, 2, 'WCME: Pack Alpha uses twin 1579878 (standard, tooltip 0.61 alike)'),
-(282093, 1581956, 2, 'WCME: Frugal Disposition uses twin 1581956 (scripted, tooltip 0.56 alike)'),
 (81139, 1579878, 2, 'WCME: Pack Alpha uses twin 1579878 (standard, tooltip 0.51 alike)'),
 (81472, 270561, 2, 'WCME: Dominant Word: Shield uses twin 270561 (standard, tooltip 0.51 alike)'),
 (979761, 1591090, 2, 'WCME: Focal Point uses twin 1591090 (standard, tooltip 0.47 alike)'),
@@ -34,7 +35,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (913976, 1313980, 2, 'WCME: Initiative uses twin 1313980 (standard, tooltip 0.39 alike)'),
 (983730, 285387, 2, 'WCME: Spot Weakness uses twin 285387 (standard, tooltip 0.38 alike)'),
 (986075, 1590006, 2, 'WCME: Power Loop uses twin 1590006 (standard, tooltip 0.38 alike)'),
-(81513, 1581956, 2, 'WCME: Frugal Disposition uses twin 1581956 (scripted, tooltip 0.36 alike)'),
 (978709, 284000, 2, 'WCME: Master of Arms uses twin 284000 (standard, tooltip 0.36 alike)'),
 (1356337, 956333, 2, 'WCME: T.N.T. uses twin 956333 (standard, tooltip 0.35 alike)'),
 (276006, 1576167, 2, 'WCME: Clad in Frost uses twin 1576167 (standard, tooltip 0.35 alike)'),
