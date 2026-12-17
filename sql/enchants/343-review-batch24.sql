@@ -56,7 +56,8 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    the core's rule. The reset helper 290199 now also resets the CoA Meteor 2110040 and the class Meteor 500135
 --    (it only named 760040; effects 1 and 2 added, the rest is the client row; no tooltip text kept).
 -- 3. Precision Impact (Mystic Enchant 1180200): the core's Fireball and Pyroblast +10% rule now also looks for the
---    Meteor burns (760042, 2110042, 1760042 and their ranks). With the C++ the bonus table counts the player's own
+--    Meteor burns (760042, 2110042 and their ranks; the 1760040 Meteor copy is left out: it is only in a skill
+--    line, has no summoned-effect row and no way to learn it). With the C++ the bonus table counts the player's own
 --    ground-effect anchors (rows of the core's summoned-effect table, not selectable, not hostile to the player) as
 --    the player, so the burn the Meteor anchor applies is yours and its ticks also get the +20% Meteor rule.
 -- Until the build, Frugal Disposition does nothing (its script name is unknown and logged; the twin no longer
@@ -104,12 +105,12 @@ DELETE FROM `coa_mystic_enchant_proc` WHERE `enchant_spell` = 290200 AND `effect
 INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
     `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`,
     `chance_per_combo`, `comment`) VALUES
-(290200, 0, 200, 'cast', 0, '31263 500135 500649 500650 500651 500652 502055 502056 688000 688001 688002 688003 1100133 1100143 1100145 1103140 1108400 1108401 1108402 1110148 1110149 1110150 1110151 1111366 1112505 1112522 1112523 1112524 1112525 1112526 1118809 1125306 1127070 1127132 1133938 1138692 1142832 1142833 1142890 1142891 1461366 1462505 1462522 1462523 1462524 1462525 1462526 1468809 1477132 1483938 1492890 1492891 1760040 1760157 1760158 1760159 1760160 1760161 2110040 2110156 2110157 2110158 2110159 2110160 2110161', 100, 0, '', '', '', '', '', 0, 0,
+(290200, 0, 200, 'cast', 0, '31263 500135 500649 500650 500651 500652 502055 502056 688000 688001 688002 688003 1100133 1100143 1100145 1103140 1108400 1108401 1108402 1110148 1110149 1110150 1110151 1111366 1112505 1112522 1112523 1112524 1112525 1112526 1118809 1125306 1127070 1127132 1133938 1138692 1142832 1142833 1142890 1142891 1461366 1462505 1462522 1462523 1462524 1462525 1462526 1468809 1477132 1483938 1492890 1492891 2110040 2110156 2110157 2110158 2110159 2110160 2110161', 100, 0, '', '', '', '', '', 0, 0,
     'WCME: Precision Impact, every other Fireball, Pyroblast and Meteor copy');
 
 DELETE FROM `spell_dbc` WHERE `ID` = 290199;
 INSERT INTO `spell_dbc` VALUES
 (290199, 0, 0, 0, 384, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 36, 36, 21, 0, 0, 0, 0, 0, 1, 0.0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 195, 195, 195, 1, 1, 1, 0.0, 0.0, 0.0, -1, -1, -1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 760040, 2110040, 500135, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 'Precision Impact Meteor CDR', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
 
-UPDATE `coa_mystic_enchant_bonus` SET `target_aura` = '83360 355160 403030 760042 760168 760169 760170 760171 760172 760173 955183 1002155 1002241 1760042 1760168 1760169 1760170 1760171 1760172 1760173 2110042 2110168 2110169 2110170 2110171 2110172 2110173 2112727 2119010 2119384 2123444 2123449 2125760 2129037 2135103 2135371 2157444 2157449'
+UPDATE `coa_mystic_enchant_bonus` SET `target_aura` = '83360 355160 403030 760042 760168 760169 760170 760171 760172 760173 955183 1002155 1002241 2110042 2110168 2110169 2110170 2110171 2110172 2110173 2112727 2119010 2119384 2123444 2123449 2125760 2129037 2135103 2135371 2157444 2157449'
     WHERE `enchant_spell` = 1180200 AND `effect` = 1 AND `rule` = 0;
