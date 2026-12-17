@@ -42,3 +42,31 @@ DELETE FROM `spell_bonus_data` WHERE `entry` IN (284143, 286225);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (284143, 0.25, 0, 0.25, 0, 'WCME: Arc Aim (Arcane Aiming), 25% spell power and ranged attack power'),
 (286225, 0.58, 0, 0.58, 0, 'WCME: Justicar''s Vengeance (Dark Justicar), 58% spell power and attack power');
+
+-- Ability review batch 16, follow-up group X (17 Dec 2026). Paraphrased; no tooltip text. The behaviour is C++ (patch 55,
+-- review batch 16 follow-up X); these rows only give it data.
+-- 1. Improved Judgements capstone (25958): the core gives Unsealed (825958) only after the stock Judgements
+--    (20271, 53407, 53408). Its CoA copies (1120271, 1153407, 1153408) now get the same core script, so every Judgement
+--    copy grants it. The capstone's seal trigger itself is C++ and needs no row.
+-- 2. Surge of Light rank 2 (33154): the server's rebuild of this rank (file 298) has no proc flags, and the core's proc
+--    row (-33150) reaches only rank 1 because no rank chain links the two. Rank 2 gets its own row with rank 1's
+--    settings (direct spell crits, 6 sec cooldown); its 50% chance comes from the spell itself.
+-- Dark Justicar's 10-stack cap needs no row (C++ reads the auras directly).
+-- Safe to run again: 000-reset removes owned core_script bindings and owned spell_proc rows first.
+-- Not tested in game: unverified.
+
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
+('core_script', 1120271), ('core_script', 1153407), ('core_script', 1153408), ('spell_proc', 33154);
+
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (1120271, 1153407, 1153408)
+    AND `ScriptName` = 'spell_hero_paladin_judgement_unsealed';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(1120271, 'spell_hero_paladin_judgement_unsealed'),
+(1153407, 'spell_hero_paladin_judgement_unsealed'),
+(1153408, 'spell_hero_paladin_judgement_unsealed');
+
+DELETE FROM `spell_proc` WHERE `SpellId` IN (33154);
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(33154, 0, 0, 0x0, 0x0, 0x0, 0x14000, 0x3, 0x2, 0x2, 0x2, 0x0, 0, 0, 6000, 0);
