@@ -8839,3 +8839,558 @@ foreach ($edit in $edits) {
 }
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 15 group A (17 Dec 2026; class-copy scripts the Wildcard ids lacked). Bound in sql/enchants/332.
+# - Ancient of War (281261): the form now holds its own movement slow (281262, 50%) for the caster, as the class copy
+#   504222 does with 504369. The slow is no longer saved with the character, so it cannot outlive the form.
+# - Backtrack (280080): the mark records the enemy's spot and pulls it back there when it expires (the class copy's
+#   aura_ascension_backtrack); the clone summon in effect 0 (its creature does not exist) is dropped as for 706973.
+# - Bonds of Justice (280100): a Wildcard copy of the Starcaller tether (680705), whose script only runs for class 26.
+#   Checked every 0.25 sec; at 10 yd or on expiry the target is pulled to you and hit by 280101.
+# - Build: Firepot Drone (289190): the Tinker build script and drone AI now accept a Hero for this id. The drone's
+#   bombs deal the tooltip's amount (base x Tinker level curve + 55% fire spell power + 17.5% ranged attack power).
+# - Dimensional Divergence (281120): the swap script runs for a Hero on this id and uses its own slow and speed
+#   (281122, 281123); the data teleports are dropped as for 802790.
+Write-Host "Patch: ability review batch 15 group A (Ancient of War, Backtrack, Bonds of Justice, Firepot Drone, Dimensional Divergence)"
+& {
+$file = 'core/src/server/coa/AscensionPrimalistAncientWar.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+    AncientMovement = 504369
+};
+'@, @'
+    AncientMovement = 504369,
+    WildcardAncientOfWar = 281261,
+    WildcardAncientMovement = 281262
+};
+'@, 'the Ancient of War spell list')
+$edits += ,@(@'
+            info->Effects[EFFECT_1].ApplyAuraName = SPELL_AURA_ADD_PCT_MODIFIER;
+    }
+'@, @'
+            info->Effects[EFFECT_1].ApplyAuraName = SPELL_AURA_ADD_PCT_MODIFIER;
+        if (info->Id == WildcardAncientMovement)
+        {
+            info->AttributesCu &= ~SPELL_ATTR0_CU_FORCE_AURA_SAVING;
+            info->AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
+        }
+    }
+'@, 'the Ancient of War metadata hook')
+$edits += ,@(@'
+    bool Validate(SpellInfo const*) override { return ValidateSpellInfo({AncientMovement}); }
+
+    void Apply(AuraEffect const* effect, AuraEffectHandleModes)
+    {
+        if (GetTarget() == GetCaster())
+            GetTarget()->CastSpell(GetTarget(), AncientMovement, TRIGGERED_FULL_MASK, nullptr, effect);
+    }
+
+    void Remove(AuraEffect const*, AuraEffectHandleModes)
+    {
+        GetTarget()->RemoveAurasDueToSpell(AncientMovement, GetCasterGUID());
+    }
+'@, @'
+    bool Validate(SpellInfo const*) override
+    {
+        return ValidateSpellInfo({AncientMovement, WildcardAncientMovement});
+    }
+
+    uint32 Movement() const { return GetId() == WildcardAncientOfWar ? WildcardAncientMovement : AncientMovement; }
+
+    void Apply(AuraEffect const* effect, AuraEffectHandleModes)
+    {
+        if (GetTarget() == GetCaster())
+            GetTarget()->CastSpell(GetTarget(), Movement(), TRIGGERED_FULL_MASK, nullptr, effect);
+    }
+
+    void Remove(AuraEffect const*, AuraEffectHandleModes)
+    {
+        GetTarget()->RemoveAurasDueToSpell(Movement(), GetCasterGUID());
+    }
+'@, 'the Ancient of War movement hooks')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionPrimalistAncientWar.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionChronomancerMovement.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+    Backtrack = 706973,
+'@, @'
+    Backtrack = 706973,
+    WildcardBacktrack = 280080,
+'@, 'Backtrack spell id')
+$edits += ,@(@'
+        if (!info || info->SpellFamilyName != 28)
+            return;
+        if (info->Id == Backtrack)
+'@, @'
+        if (info && info->Id == WildcardBacktrack)
+        {
+            info->Effects[EFFECT_0].Effect = 0;
+            info->_InitializeExplicitTargetMask();
+        }
+        if (!info || info->SpellFamilyName != 28)
+            return;
+        if (info->Id == Backtrack)
+'@, 'Backtrack contract')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionChronomancerMovement.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionStarcallerContracts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = "    if (!info || info->SpellFamilyName != 32)`n        return;`n    uint32 id = info->Id;`n"
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionStarcallerContracts.cpp has no single Starcaller family check" }
+$tether = @'
+    if (info && info->Id == 280100)
+    {
+        info->Effects[EFFECT_0].ApplyAuraName = SPELL_AURA_PERIODIC_DUMMY;
+        info->Effects[EFFECT_0].Amplitude = 250;
+    }
+'@
+$text = $text.Replace($anchor, $tether.Replace("`r`n", "`n") + "`n" + $anchor)
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionStarcallerAuras.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    RegisterSpellScript(aura_ascension_starcaller_absorb);`n"
+$loader = "}`nvoid AddSC_AscensionStarcallerAuras()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionStarcallerAuras.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): Bonds of Justice (280100) for any class; the Starcaller copy's script needs class 26.
+class spell_wcme_bonds_of_justice : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_bonds_of_justice);
+    bool Validate(SpellInfo const*) override { return ValidateSpellInfo({280101}); }
+    bool _pulled = false;
+    void Pull()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (_pulled || !caster || !caster->IsAlive() || !target->IsAlive() || !caster->IsInMap(target))
+            return;
+        _pulled = true;
+        Position destination = caster->GetNearPosition(2, 0);
+        if (!target->IsImmunedToDamage(caster, GetSpellInfo()) && !target->HasUnitState(UNIT_STATE_ROOT) &&
+            !target->IsImmuneToForcedMovement())
+            target->GetMotionMaster()->MoveJump(destination.GetPositionX(), destination.GetPositionY(),
+                                                destination.GetPositionZ(), 15, 8);
+        caster->CastSpell(target, 280101, true);
+    }
+    void Tick(AuraEffect const*)
+    {
+        Unit* caster = GetCaster();
+        if (caster && caster->GetDistance(GetTarget()) >= 10)
+            Pull(), GetAura()->Remove();
+    }
+    void HandleRemove(AuraEffect const*, AuraEffectHandleModes)
+    {
+        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE)
+            Pull();
+    }
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_bonds_of_justice::Tick, EFFECT_0,
+                                                 SPELL_AURA_PERIODIC_DUMMY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_bonds_of_justice::HandleRemove, EFFECT_0,
+                                                SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_bonds_of_justice);`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionTinkerAbilities.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+        Player* player = Owner(GetCaster());
+        if (!player)
+            return;
+        uint32 id = GetSpellInfo()->Id;
+        auto type = GetSpellInfo()->Effects[index].Effect;
+'@, @'
+        Player* player = GetSpellInfo()->Id == 289190 ? GetCaster()->ToPlayer() : Owner(GetCaster());
+        if (!player)
+            return;
+        uint32 id = GetSpellInfo()->Id;
+        auto type = GetSpellInfo()->Effects[index].Effect;
+'@, 'build owner check')
+$edits += ,@(@'
+            id == 500535 || id == 500600;
+'@, @'
+            id == 500535 || id == 500600 || id == 289190;
+'@, 'build summon check')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionTinkerAbilities.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionTinkerSummons.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+    if (spell == 500600) entry = 226112;
+'@, @'
+    if (spell == 500600 || spell == 289190) entry = 226112;
+'@, 'Firepot Drone entry')
+$edits += ,@(@'
+    if (spell == 500535 || spell == 802477 || spell == 500600)
+        duration = 15000;
+'@, @'
+    if (spell == 500535 || spell == 802477 || spell == 500600 || spell == 289190)
+        duration = 15000;
+'@, 'Firepot Drone duration')
+$edits += ,@(@'
+        if (spell == 500600)
+            position.Relocate(
+'@, @'
+        if (spell == 500600 || spell == 289190)
+            position.Relocate(
+'@, 'Firepot Drone height')
+$edits += ,@(@'
+        Player* player = Owner(summoner ? summoner->ToUnit() : nullptr);
+        if (!player)
+            return;
+        owner = player->GetGUID();
+'@, @'
+        Player* player = Owner(summoner ? summoner->ToUnit() : nullptr);
+        if (!player && summoner && me->GetEntry() == 226112)
+            player = summoner->ToPlayer();
+        if (!player)
+            return;
+        owner = player->GetGUID();
+'@, 'device owner check')
+$edits += ,@(@'
+            Cast(me,enemy,id);
+            if (id == 802477)
+'@, @'
+            if (id == 500601 && spell == 289190 && !Owner(player))
+                WildcardFirepot(player,enemy);
+            else
+                Cast(me,enemy,id);
+            if (id == 802477)
+'@, 'device explosion cast')
+$edits += ,@(@'
+    void DropFirepot(Player* player)
+    {
+'@, @'
+    void WildcardFirepot(Player* player, Unit* enemy)
+    {
+        float level = player->GetLevel();
+        float curve = .0267291844060354f + .0048541098014737f * level + .0001859597762293f * level * level;
+        int32 damage = int32(sSpellMgr->AssertSpellInfo(500601)->Effects[EFFECT_0].CalcValue(me) * curve +
+            .55f * std::max(0,player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)) +
+            .175f * player->GetTotalAttackPowerValue(RANGED_ATTACK));
+        if (enemy->IsAlive())
+            me->CastCustomSpell(enemy,500601,&damage,nullptr,nullptr,true,nullptr,nullptr,player->GetGUID());
+    }
+    void DropFirepot(Player* player)
+    {
+'@, 'firepot drop')
+$edits += ,@(@'
+        for (Unit* enemy : targets)
+            Cast(me,enemy,500601);
+'@, @'
+        for (Unit* enemy : targets)
+            if (spell == 289190 && !Owner(player))
+                WildcardFirepot(player,enemy);
+            else
+                Cast(me,enemy,500601);
+'@, 'firepot drop cast')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionTinkerSummons.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionChronomancerTalents.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+    SPELL_DIVERGENCE_SPEED = 803703,
+'@, @'
+    SPELL_DIVERGENCE_SPEED = 803703,
+    SPELL_WILDCARD_DIVERGENCE = 281120,
+    SPELL_WILDCARD_DIVERGENCE_SLOW = 281122,
+    SPELL_WILDCARD_DIVERGENCE_SPEED = 281123,
+'@, 'Dimensional Divergence spell ids')
+$edits += ,@(@'
+bool CanSwapPlayers(Player* player, Player* target)
+{
+    if (!player || !target || player == target || !UsesAscensionClassMechanics(player, CLASS_CHRONOMANCER) ||
+'@, @'
+bool CanSwapPlayers(Player* player, Player* target, bool wildcard = false)
+{
+    if (!player || !target || player == target ||
+        (!wildcard && !UsesAscensionClassMechanics(player, CLASS_CHRONOMANCER)) ||
+'@, 'swap class check')
+$edits += ,@(@'
+        return ValidateSpellInfo({SPELL_DIVERGENCE_SLOW, SPELL_DIVERGENCE_SPEED});
+    }
+
+    SpellCastResult CheckSwap()
+    {
+        Unit* target = GetExplTargetUnit();
+        return CanSwapPlayers(GetCaster()->ToPlayer(), target ? target->ToPlayer() : nullptr)
+'@, @'
+        return ValidateSpellInfo({SPELL_DIVERGENCE_SLOW, SPELL_DIVERGENCE_SPEED, SPELL_WILDCARD_DIVERGENCE_SLOW,
+            SPELL_WILDCARD_DIVERGENCE_SPEED});
+    }
+
+    bool Wildcard() { return GetSpellInfo()->Id == SPELL_WILDCARD_DIVERGENCE; }
+
+    SpellCastResult CheckSwap()
+    {
+        Unit* target = GetExplTargetUnit();
+        return CanSwapPlayers(GetCaster()->ToPlayer(), target ? target->ToPlayer() : nullptr, Wildcard())
+'@, 'Dimensional Divergence cast check')
+$edits += ,@(@'
+        if (!CanSwapPlayers(player, target))
+            return;
+'@, @'
+        if (!CanSwapPlayers(player, target, Wildcard()))
+            return;
+'@, 'Dimensional Divergence swap check')
+$edits += ,@(@'
+            player->CastSpell(target, SPELL_DIVERGENCE_SLOW, true);
+            if (target->HasAura(SPELL_DIVERGENCE_SLOW, player->GetGUID()))
+                player->CastSpell(player, SPELL_DIVERGENCE_SPEED, true);
+'@, @'
+            uint32 const slow = Wildcard() ? SPELL_WILDCARD_DIVERGENCE_SLOW : SPELL_DIVERGENCE_SLOW;
+            player->CastSpell(target, slow, true);
+            if (target->HasAura(slow, player->GetGUID()))
+                player->CastSpell(player, Wildcard() ? SPELL_WILDCARD_DIVERGENCE_SPEED : SPELL_DIVERGENCE_SPEED, true);
+'@, 'Dimensional Divergence slow')
+$edits += ,@(@'
+void ApplyAscensionChronomancerTalentContracts(SpellInfo* info)
+{
+    if (info->SpellFamilyName != 28)
+        return;
+'@, @'
+void ApplyAscensionChronomancerTalentContracts(SpellInfo* info)
+{
+    if (info->Id == SPELL_WILDCARD_DIVERGENCE)
+    {
+        info->Effects[EFFECT_1].Effect = 0;
+        info->Effects[EFFECT_2].Effect = 0;
+        info->_InitializeExplicitTargetMask();
+    }
+    if (info->SpellFamilyName != 28)
+        return;
+'@, 'Chronomancer talent contracts')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionChronomancerTalents.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 15 group B (17 Dec 2026; priority-1 code rows: Blood Drinker, Bloody Resets, Blunt Force
+#      Trauma, Defiance, Desperation). Bound in sql/enchants/332 (group B part).
+# - Blood Drinker (283624, the talent and Uncommon enchant): the Epic hook in wcme_epic_batch3_spells checked 965389
+#   only. Bloodthirst now also spends Taste for Blood with 283624 and heals for 25% of attack power plus spell power.
+# - Bloody Resets (276300): Hemorrhage and Ghostly Strike hits roll your Sword and Board talent's chance (10% a rank);
+#   a success resets Shield Slam and gives the talent's buff (spell_wcme_bloody_resets).
+# - Blunt Force Trauma (283508, Epic 958872): Damage Shield deals the bleed's per-stack bonus (283510 / 987149 effect 1,
+#   read by nothing before) and 40% extra threat (the rulebook default; no amount in the data).
+# - Defiance (280010): damage taken falls by 10% at full health to 40% near death instead of a flat 40%.
+# - Desperation (282063): Bloodthirst strikes again for up to 45% of its damage by your missing health (33% on players).
+Write-Host "Patch: ability review batch 15 group B (Blood Drinker, Bloody Resets, Blunt Force Trauma, Defiance, Desperation)"
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+        if (caster->HasAura(965389) && WcmeNamed(info, "Bloodthirst") && !spell->IsTriggered())
+'@, @'
+        if (WcmeHasAnyAura(caster, { 965389, 283624 }) && WcmeNamed(info, "Bloodthirst") && !spell->IsTriggered())
+'@, 'Blood Drinker check')
+$edits += ,@(@'
+                int32 const heal = int32(caster->CountPctFromMaxHealth(3) + caster->GetTotalAttackPowerValue(BASE_ATTACK) * 0.25f);
+'@, @'
+                float const attackPower = caster->GetTotalAttackPowerValue(BASE_ATTACK);
+                int32 const heal = caster->HasAura(965389) ?
+                    int32(caster->CountPctFromMaxHealth(3) + attackPower * 0.25f) :
+                    int32((attackPower + float(caster->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_MAGIC))) * 0.25f);
+'@, 'Blood Drinker heal')
+$edits += ,@(@'
+// Relentless (986052): Shield Slam awards 2 combo points and Shield Block 5 (on your target), Eviscerate has a 20% chance
+'@, @'
+// Wildcard (patch 55): Bloody Resets (276300): Hemorrhage and Ghostly Strike hits roll your Sword and Board talent's
+// chance (10% a rank); a success resets Shield Slam (category 1209) and gives the talent's buff.
+class spell_wcme_bloody_resets : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_bloody_resets);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && GetTarget()->IsPlayer() && WcmeNamedAny(spell, { "Hemorrhage", "Ghostly Strike" });
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Player* player = GetTarget()->ToPlayer();
+        uint32 talent = 0;
+        for (uint32 id : { 46953u, 46952u, 46951u, 1146953u, 1146952u, 1146951u, 1246953u, 1246952u, 1246951u })
+            if (player->HasSpell(id) && (!talent || id % 10 > talent % 10))
+                talent = id;
+        SpellInfo const* talentInfo = talent ? sSpellMgr->GetSpellInfo(talent) : nullptr;
+        if (!talentInfo || !talentInfo->Effects[EFFECT_0].TriggerSpell || !roll_chance_i(int32(10 * (talent % 10))))
+            return;
+        player->RemoveCategoryCooldown(1209);
+        player->CastSpell(player, talentInfo->Effects[EFFECT_0].TriggerSpell, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_bloody_resets::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_bloody_resets::HandleProc);
+    }
+};
+
+// Relentless (986052): Shield Slam awards 2 combo points and Shield Block 5 (on your target), Eviscerate has a 20% chance
+'@, 'Relentless header')
+$edits += ,@(@'
+    RegisterSpellScript(spell_wcme_relentless);
+'@, @'
+    RegisterSpellScript(spell_wcme_relentless);
+    RegisterSpellScript(spell_wcme_bloody_resets);
+'@, 'Relentless register line')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/scripts/Spells/spell_warrior.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+        int32 damage = CalculatePct(int32(GetTarget()->GetShieldBlockValue()), aurEff->GetAmount());
+        GetTarget()->CastCustomSpell(SPELL_WARRIOR_DAMAGE_SHIELD_DAMAGE, SPELLVALUE_BASE_POINT0, damage, eventInfo.GetProcTarget(), true, nullptr, aurEff);
+'@, @'
+        int32 damage = CalculatePct(int32(GetTarget()->GetShieldBlockValue()), aurEff->GetAmount());
+        // Wildcard (patch 55): Blunt Force Trauma's bleed adds its per-stack bonus, and the talent adds 40% threat.
+        Unit* victim = eventInfo.GetProcTarget();
+        bool const trauma = victim && (GetTarget()->HasAura(283508) || GetTarget()->HasAura(958872));
+        if (trauma)
+            for (uint32 bleed : { 283510u, 987149u })
+                if (AuraEffect const* bonus = victim->GetAuraEffect(bleed, EFFECT_1, GetTarget()->GetGUID()))
+                    AddPct(damage, bonus->GetAmount());
+        GetTarget()->CastCustomSpell(SPELL_WARRIOR_DAMAGE_SHIELD_DAMAGE, SPELLVALUE_BASE_POINT0, damage, eventInfo.GetProcTarget(), true, nullptr, aurEff);
+        if (trauma && victim->IsAlive() && victim->CanHaveThreatList())
+            victim->GetThreatMgr().AddThreat(GetTarget(), float(damage) * 0.4f,
+                sSpellMgr->GetSpellInfo(SPELL_WARRIOR_DAMAGE_SHIELD_DAMAGE));
+'@, 'Damage Shield damage step')
+$edits += ,@(@'
+            damage = target->SpellDamageBonusTaken(GetCaster(), GetSpellInfo(), uint32(damage), SPELL_DIRECT_DAMAGE);
+        }
+        SetHitDamage(damage);
+    }
+'@, @'
+            damage = target->SpellDamageBonusTaken(GetCaster(), GetSpellInfo(), uint32(damage), SPELL_DIRECT_DAMAGE);
+            if (GetCaster()->HasAura(282063) && std::strcmp(GetSpellInfo()->SpellName[0], "Bloodthirst") == 0)
+            {
+                float const cap = target->IsCharmedOwnedByPlayerOrPlayer() ? 33.0f : 45.0f;
+                _desperation = int32(float(damage) * cap * (100.0f - GetCaster()->GetHealthPct()) / 10000.0f);
+            }
+        }
+        SetHitDamage(damage);
+    }
+
+    // Wildcard (patch 55): Desperation (282063) strikes again for up to 45% (33% on players) by missing health.
+    void HandleDesperation()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (_desperation <= 0 || !target || !target->IsAlive())
+            return;
+        SpellNonMeleeDamage log(caster, target, GetSpellInfo(), GetSpellInfo()->GetSchoolMask());
+        caster->CalculateSpellDamageTaken(&log, _desperation, GetSpellInfo());
+        caster->SendSpellNonMeleeDamageLog(&log);
+        caster->DealSpellDamage(&log, false);
+        _desperation = 0;
+    }
+'@, 'Bloodthirst hit damage')
+$edits += ,@(@'
+        OnEffectHitTarget += SpellEffectFn(spell_warr_bloodthirst::HandleDamage, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+'@, @'
+        OnEffectHitTarget += SpellEffectFn(spell_warr_bloodthirst::HandleDamage, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterHit += SpellHitFn(spell_warr_bloodthirst::HandleDesperation);
+'@, 'Bloodthirst register')
+$edits += ,@(@'
+        OnEffectHit += SpellEffectFn(spell_warr_bloodthirst::HandleDummy, EFFECT_1, SPELL_EFFECT_DUMMY);
+    }
+};
+'@, @'
+        OnEffectHit += SpellEffectFn(spell_warr_bloodthirst::HandleDummy, EFFECT_1, SPELL_EFFECT_DUMMY);
+    }
+
+    int32 _desperation = 0;
+};
+'@, 'Bloodthirst class end')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: spell_warrior.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+    bool const fromPlayer = attacker && attacker->IsCharmedOwnedByPlayerOrPlayer();
+    if (effect->GetId() == 887083 && effect->GetMiscValueB() == 2)
+'@, @'
+    bool const fromPlayer = attacker && attacker->IsCharmedOwnedByPlayerOrPlayer();
+    if (effect->GetId() == 280010)   // Wildcard (patch 55): Defiance scales by health instead (below)
+        return false;
+    if (effect->GetId() == 887083 && effect->GetMiscValueB() == 2)
+'@, 'damage-taken tuning filter')
+$edits += ,@(@'
+        return 0.2f + 0.5f * GetHealthPct() / 100.0f;
+    return 1.0f;
+}
+'@, @'
+        return 0.2f + 0.5f * GetHealthPct() / 100.0f;
+    // Wildcard (patch 55): Defiance (280010) cuts damage taken by 10% at full health up to 40% near death.
+    if (IsPlayer() && HasAura(280010))
+        return 0.6f + 0.3f * GetHealthPct() / 100.0f;
+    return 1.0f;
+}
+'@, 'health-based damage taken multiplier')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: Unit.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
