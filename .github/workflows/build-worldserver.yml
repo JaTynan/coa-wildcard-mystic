@@ -222,6 +222,13 @@ jobs:
           }
           $global:LASTEXITCODE = 0
 
+      - name: Area loot (mod-aoe-loot, pinned; settings in aoe-loot/)
+        uses: actions/checkout@v7
+        with:
+          repository: azerothcore/mod-aoe-loot
+          ref: 957f9a1a686141d96c8b55e9431bfe2a0fb26e46
+          path: core/modules/mod-aoe-loot
+
       - name: Cache Boost and MySQL
         uses: actions/cache@v6
         with:
@@ -323,6 +330,7 @@ jobs:
             "SQUID bots:      Zyth45/mod-playerbots ${{ needs.check.outputs.squid_tag }} ${{ needs.check.outputs.squid_sha }} (CoA patch: ${{ needs.check.outputs.squid_patch_sha256 }})"
             "Dungeon Clear:   Zyth45/mod-dungeon-clear ${{ needs.check.outputs.dungeon_sha }} (CoA patch: ${{ needs.check.outputs.dungeon_patch_sha256 }})"
             "AI chat:         DustinHendrickson/mod-ollama-chat 906eb2a45f5b3b815a281977005371193517eb32"
+            "Area loot:       azerothcore/mod-aoe-loot 957f9a1a686141d96c8b55e9431bfe2a0fb26e46"
             "Patches:         $((Get-ChildItem _mine/patches -Filter *.patch | ForEach-Object Name) -join ', ')"
             "This repository: ${{ github.repository }} ${{ github.sha }}"
             "Built:           $([DateTime]::UtcNow.ToString('u'))"

@@ -385,6 +385,13 @@ function FetchRepo {
             if (Test-Path $localChat) { Remove-Item $localChat -Recurse -Force }
             Copy-Item $chat $localChat -Recurse -Force
         }
+        # Area loot (mod-aoe-loot): its config template.
+        $aoeLoot = Join-Path $repoRoot 'aoe-loot'
+        $localAoeLoot = Join-Path $here 'aoe-loot'
+        if (Test-Path $aoeLoot) {
+            if (Test-Path $localAoeLoot) { Remove-Item $localAoeLoot -Recurse -Force }
+            Copy-Item $aoeLoot $localAoeLoot -Recurse -Force
+        }
         # The friends' sign-up page; restart it so it runs the new copy (once Register-WildcardSignup has set it up).
         $signup = Join-Path $repoRoot 'signup'
         $localSignup = Join-Path $here 'signup'
@@ -452,6 +459,22 @@ function ApplyCharacterData {
     foreach ($file in $files) {
         $result = Invoke-Quiet $mysql @("--defaults-file=`"$ini`"", "--database=$db", '--batch') (Get-Content $file.FullName -Raw) 5
         if ($result.Code) { Log "Characters-database file $($file.Name) failed: $($result.Text)" 'WARN' } else { Log "Applied characters-database file $($file.Name) to $db." }
+    }
+}
+
+function PrepareAoeLoot {
+    # mod-aoe-loot (in builds from 17 Dec on) reads its settings on every loot window and logs an error for each one
+    # missing, so its config must exist. Keeps the template current and creates the config from it if there is none,
+    # without the module's login line; server-settings.txt then sets this server's values from the next start.
+    $dist = Join-Path $here 'aoe-loot\mod_aoe_loot.conf.dist'
+    $modules = Join-Path $configs 'modules'
+    if (-not ((Test-Path $dist) -and (Test-Path $modules))) { return }
+    Copy-Item $dist $modules -Force
+    $conf = Join-Path $modules 'mod_aoe_loot.conf'
+    if (-not (Test-Path $conf)) {
+        $lines = @(Get-Content $dist) -replace '^\s*AOELoot\.Message\s*=.*', 'AOELoot.Message = 0'
+        [IO.File]::WriteAllLines($conf, [string[]] $lines)
+        Log 'Created mod_aoe_loot.conf from its template, login message off.'
     }
 }
 
@@ -956,7 +979,7 @@ function StartAndCheck([string] $expected) {
     # Database first, so the Wildcard bot names can be checked before the world starts and creates bots.
     $db = Launcher 'start-mysql' '' 10
     if (-not (OnActiveRealm)) { return $false }
-    if ($db.Code) { Log "start-mysql reported a problem: $($db.Text)" 'WARN' } else { EnsureWildcardBotNames; ApplyEnchantFixes; ApplyCharacterData; PrepareOllamaChat; SkipUnusedAuctionItems; RepriceAuctionsWhenPricesChange; EnsureCharacterSpellIndexes; AllowCrossFactionFriends; RunGameplayTests }
+    if ($db.Code) { Log "start-mysql reported a problem: $($db.Text)" 'WARN' } else { EnsureWildcardBotNames; ApplyEnchantFixes; ApplyCharacterData; PrepareOllamaChat; PrepareAoeLoot; SkipUnusedAuctionItems; RepriceAuctionsWhenPricesChange; EnsureCharacterSpellIndexes; AllowCrossFactionFriends; RunGameplayTests }
     # From here: the gameplay tests above can take minutes, and the checks below time the world's own start.
     $started = Get-Date
     PointBugReportsAtWildcard
