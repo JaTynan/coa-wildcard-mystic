@@ -30,8 +30,8 @@
 -- binary yet), Feral Charge adds no impact, Blade Vortex does nothing (only 986038's halved Blade Flurry speed is
 -- live), Bloom heals as before; the Arcane Infusion rules and the Arcane Charge helper change work at once.
 -- 000-reset puts the core's 281654 effect 0 rule 0 spells and conditions back. Safe to run again: 000-reset removes
--- owned spell_proc, spell_bonus_data and spell_dbc rows, every spell_wcme_ binding, WCME: rows and the teach table first;
--- this file deletes its own rows before inserting. Not tested in game: unverified.
+-- owned spell_proc, spell_bonus_data and spell_dbc rows, every spell_wcme_ binding, WCME: rows and the teach table
+-- first; this file deletes its own rows before inserting. Not tested in game: unverified.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_dbc', 282883), ('spell_bonus_data', 282883),
     ('spell_bonus_data', 986043), ('spell_proc', 285477), ('spell_proc', 986038);
@@ -122,9 +122,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    the Counterattack and Mongoose Bite spells a Hero can get. 983802 is Savage Blade 983797's own buff, not a copy.
 -- 5. Divine Charge (280260): bound to spell_wcme_b25b_divine_charge, which puts every player it reaches (you and your
 --    party) who is outdoors on the steed (280262: mount and speed) with the trample (280261: Divine Trample 280263
---    every 0.5 sec) while it lasts; 280262 is bound to spell_wcme_b25b_divine_charge_steed, which ends the trample when the rider
---    leaves the steed. Divine Trample takes 0.05 of spell power and of attack power. Mystic Enchant 850090 no longer
---    also teaches 280262 (file 008): the core already teaches 280260, which now works (taught-spell doubles option 1).
+--    every 0.5 sec) while it lasts; 280262 is bound to spell_wcme_b25b_divine_charge_steed, which ends the trample
+--    when the rider leaves the steed. Divine Trample takes 0.05 of spell power and of attack power. Mystic Enchant
+--    850090 no longer also teaches 280262 (file 008): the core already teaches 280260, which now works
+--    (taught-spell doubles option 1).
 -- Until the build with patch 55's batch 25 group B section, the binding names do not exist: the core logs them at
 -- start, Counterpoise gives neither buff (its twin link is removed here), Divine Charge does nothing but its dummy
 -- aura, Dark Surgeon and Chilling Blows do nothing new, and Deadly Instinct's charges can also be spent by abilities
