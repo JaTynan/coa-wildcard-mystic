@@ -41,8 +41,8 @@
 -- 21. Mirage (280451): skipped (the Witch Doctor twin 501136 has class-gated scripts, and creature 280452 is missing).
 -- 22. Frost Wyrm (280740): skipped (the Necromancer twin 805428 has a class-gated summon script; creature 280741 is missing).
 -- 23. Slither (280800): its hit-chance helper (280802) is now held with it, and a helper (1190009) removes roots and slows from you on cast.
--- 24. Ancient of Lore (281260): the movement slow (281262) is now held with the form. NOT done: the Ancient Weariness lockout on party
---     members (needs code). Ancient of War (281261) has the same gap and is not touched.
+-- 24. Ancient of Lore (281260): its movement slow (281262) is now the form script's (file 334; this file's aura link also slowed
+--     every party member the form's aura reached). Ancient Weariness is file 266's.
 -- 25. Voidborne (289040): stun immunity (1190008) is held while it is up.
 -- Safe to run again: 000-reset removes every owned spell_proc, spell_bonus_data row and aura link, the emptied companion and spell-affect
 -- tables, every WCME: link, rule and condition. No core row is replaced. Not tested in game: unverified.
@@ -159,7 +159,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (280255, 1190007, 0, 'WCME: Cavalry Charge also gives the raid root and slow immunity'),
 (280800, 280802, 2, 'WCME: Slither holds its hit chance helper'),
 (280800, 1190009, 0, 'WCME: Slither removes roots and slows on cast'),
-(281260, 281262, 2, 'WCME: Ancient of Lore holds its movement slow'),
 (289040, 1190008, 2, 'WCME: Voidborne grants stun immunity'),
 (285548, 285549, 2, 'WCME: Shield Finesse holds its Shield Wall helper');
 
