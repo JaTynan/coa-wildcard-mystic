@@ -2,7 +2,7 @@
 # launcher gives them to every player. They are optional: on a new install the launcher starts them switched off, so
 # list every folder here in launcher/launcher-settings.json "optionalAddons" too, and on launcher/site/addons.html.
 # Their code is never kept in this repository.
-# One per line:  owner/repository | commit | folders
+# One per line:  owner/repository | commit | folders [| off]
 #   commit:  the exact commit to install, checked before it was added here (a branch name would take untested changes).
 #   folders: the addon folders in that repository to copy, comma separated. Name=. copies the repository's root as
 #            Name (an addon kept at the top of its repository).
@@ -21,3 +21,12 @@ sirus-addons/MoveAnything | 3c29318a2052bbd836916bcb9c419b874b6293b4 | MoveAnyth
 FlorianBerthold/Omen | d0c64d75eb9053a2c8dacb7375608eb41a239976 | Omen
 JedborgWoW/OmniBar-3.3.5a | 32645ea0f9a513a8b40389603b665191ffcc9617 | OmniBar=.
 jejkas/SuperDuperMacro-WotLK | b1478a359de60245dfc4868e8e6ec0811e8d3b59 | SuperDuperMacro
+# Added 17 December (James), checked the same way: the CoA forks of FlorianBerthold (as Omen and Decursive), libraries
+# included in each folder. Left out: WeakAurasStopMotion (art source files), ElvUI_Enhanced (needs AscensionUI) and
+# ElvUI's other plugins. ElvUI replaces DragonUI's parts: the Addons page says to turn on only one of them.
+FlorianBerthold/WeakAuras | 27c77ed7ec84f50da0154cf646070615fd911cd2 | WeakAuras, WeakAurasOptions, WeakAurasArchive, WeakAurasModelPaths, WeakAurasTemplates | off
+FlorianBerthold/DBM | 83ea274fba456fe1a8465f28f32a2e6353b155f2 | DBM-Core, DBM-AQ20, DBM-AQ40, DBM-BWL, DBM-BlackTemple, DBM-BurningCrusade, DBM-GUI, DBM-GruulsLair, DBM-Hyjal, DBM-Karazhan, DBM-MC, DBM-MagtheridonsLair, DBM-Naxx, DBM-Onyxia, DBM-Outlands, DBM-Party-BC, DBM-Party-Vanilla, DBM-PvP, DBM-Serpentshrine, DBM-SpellTimers, DBM-Sunwell, DBM-TheEye, DBM-WorldEvents, DBM-ZG, DBM-ZulAman | off
+FlorianBerthold/Pawn | 9d88594f74debc23d791ecd88bf74d42a2da2990 | Pawn | off
+FlorianBerthold/Leatrix_Plus | 1b23a9179f705ff8eaa19db00cb6e7a36fefc063 | Leatrix_Plus | off
+FlorianBerthold/ElvUI | 9bf22fa2175d3300edfff74d84eb5c9eaeb72039 | ElvUI, ElvUI_OptionsUI | off
+FlorianBerthold/Bagnon | cebbe1bc08692fa5a71efa7dc83c9e0c2022b475 | Bagnon, Bagnon_Config, Bagnon_Forever, Bagnon_GuildBank, Bagnon_Tooltips | off

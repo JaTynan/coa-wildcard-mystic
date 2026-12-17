@@ -333,6 +333,14 @@ function FetchRepo {
                         $from = if ($folder -match '=\s*\.\s*$') { $root } else { Join-Path $root $target }
                         if (-not (Test-Path (Join-Path $from "$target.toc"))) { throw "no $target.toc in $source" }
                         $to = Join-Path $addons $target
+                        if ($parts.Count -ge 4 -and $parts[3] -eq 'off') {
+                            $toc = Join-Path $from "$target.toc"
+                            $tocText = [IO.File]::ReadAllText($toc)
+                            if ($tocText -notmatch '(?im)^##\s*LoadOnDemand:\s*1\s*$') {
+                                $tocText = $tocText -replace '(?im)^##\s*DefaultState:.*\r?\n?', ''
+                                [IO.File]::WriteAllText($toc, "## DefaultState: disabled`r`n" + $tocText)
+                            }
+                        }
                         if (Test-Path $to) { Remove-Item $to -Recurse -Force }
                         Copy-Item $from $to -Recurse -Force
                     }
