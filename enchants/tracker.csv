@@ -607,7 +607,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979240,Oracle of the Eclipse,Legendary,1234939,needs-code,modifier on a placeholder,broken,,,,,
 81188,Pestilent Opportunist,Epic,1175961,needs-code,modifier on a placeholder,broken,,,,,
 1572260,Predator's Wrath: Wrathful Strikes,Legendary,200908,needs-code,modifier on a placeholder,broken,,,,,
-273801,Ready to Demolish!,Epic,200992,needs-code,modifier on a placeholder,unverified,"review batch 22: a full Demolish spend grants the Execute, Counterattack and Mongoose Bite empowerments; needs the build",,340-review-batch22.sql; patches/55-talent-fixes.ps1,,
+273801,Ready to Demolish!,Epic,200992,needs-code,modifier on a placeholder,unverified,"review batch 22: a full Demolish spend grants the Expose Armor, Counterattack and Mongoose Bite empowerments; needs the build",,340-review-batch22.sql; patches/55-talent-fixes.ps1,,
 81395,Sacred Rites,Rare,1176018,needs-code,modifier on a placeholder,broken,,,,,
 1556008,Savage Momentum,Epic,200950,needs-code,modifier on a placeholder,broken,,,,,
 282078,Shadow Word: Helpless Death,Uncommon,404417,needs-code,modifier on a placeholder,broken,,,,,
