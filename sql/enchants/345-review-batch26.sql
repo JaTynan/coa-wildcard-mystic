@@ -108,9 +108,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (276352, 'spe
 --    spell_wcme_b26b_flare_breaker, which cuts its weapon percentage to 80% while a two-handed weapon is in the main
 --    hand (the flat damage per Sunder Armor stack stays whole). Sunder Armor, the per-stack damage and the Fire part of
 --    the school were already live.
--- 2. Frost Reserve (talent 282123 and its Mystic Enchant 1693141; Mystic Enchants 683 (81522, which links 282123 since
---    file 003) and 1235888 (1582104)): the C++ adds the held copy's percent per Water Shield charge to direct Frost
---    damage (the best copy only: 3, or 2 for 81522) and spends a charge per damaging hit. Summon Water Elemental
+-- 2. Frost Reserve (talent 282123 and its Mystic Enchant 1693141; Mystic Enchants 683 (81522) and 1235888
+--    (1582104)): the C++ adds the held copy's percent per Water Shield charge to direct Frost damage (the best copy
+--    only: 3, or 2 for 81522) and spends a charge per damaging hit. 81522 no longer links 282123 (file 003): its own
+--    text gives 2% and no elemental parts, and the link gave it 3% and both. Summon Water Elemental
 --    (31687, CoA 1131687) is bound to spell_wcme_b26b_frost_reserve_summon, which gives the highest Water Shield rank
 --    the player knows (none if they know none); the core's own rule, which gave rank 1 to everyone and only on 31687,
 --    gets chance 0. The elemental's Waterbolt (31707, 72898, 1131707, 1172898) is bound to
@@ -159,6 +160,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (907568, 'spell_wcme_b26b_flare_breaker');
 
 UPDATE `coa_mystic_enchant_proc` SET `chance` = 0 WHERE `enchant_spell` = 282123 AND `effect` = 1 AND `rule` = 0;
+DELETE FROM `spell_linked_spell` WHERE `spell_trigger` = 81522 AND `spell_effect` = 282123 AND `type` = 2;
 DELETE FROM `spell_script_names` WHERE (`spell_id` IN (31687, 1131687) AND
     `ScriptName` = 'spell_wcme_b26b_frost_reserve_summon') OR (`spell_id` IN (31707, 72898, 1131707, 1172898) AND
     `ScriptName` = 'spell_wcme_b26b_frost_reserve_water_bolt');
