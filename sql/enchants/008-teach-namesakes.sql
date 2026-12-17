@@ -41,7 +41,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (852207, 271949, 'Frost Bomb: teaches working Frost Bomb 271949 (teaches, instead of broken 271936)'),
 (852218, 272958, 'Grasp of Darkness: teaches working Grasp of Darkness 272958 (teaches, instead of broken 272954)'),
 (852320, 281809, 'Hailstorm: teaches working Hailstorm 281809 (teaches, instead of broken 281800)'),
-(852239, 978656, 'Ice Shock: teaches working Ice Shock 978656 (teaches, instead of broken 274680)'),
 (852199, 271324, 'Icy Penance: teaches working Icy Penance 271324 (teaches, instead of broken 271341)'),
 (852243, 275051, 'Lightning Blade: teaches working Lightning Blade 275051 (teaches, instead of broken 275047)'),
 (852321, 281829, 'Rain of Arrows: teaches working Rain of Arrows 281829 (teaches, instead of broken 281823)'),
