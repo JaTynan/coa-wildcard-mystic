@@ -10169,3 +10169,763 @@ if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Co
 $text = $text.Replace($anchor, $replacement)
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 17 group A (17 Dec 2026; Flame Nova, Forbidden Powers, Guardians of the Grove, Roots of
+#      The Forest; Fury of the King is data only). Bound in the batch 17 data file.
+# - Flame Nova (278040): Fire Nova (every rank, stock and Bronzebeard copy, through spell_sha_fire_nova) also explodes
+#   (278042) at up to 4 enemies (the talent's target count) within 40 yards that carry your Flame Shock, nearest first,
+#   for half of the Fire Nova rank's damage (base plus its spell power share; 278042's server row scales nothing).
+# - Forbidden Technique's Shadow Dance (271999, script spell_wcme_shadow_trickster_dance): when it ends (not by death)
+#   you teleport back to your Shadow (840031, the newest within 60 yards). With Forbidden Powers (271998) the Shadow is
+#   then absorbed (despawned) and you gain Shadow Power (271983). The same happens when the Legendary kit's Forbidden
+#   Dance (986233, Forbidden Technique 954326 / 954327) ends.
+# - Shadow Power (271983, script spell_wcme_forbidden_shadow_power): each ranged ability that hits (not auto shots)
+#   throws a Shadow Dagger (271987) at the target and takes 3 sec off Forbidden Technique (271988), 1 sec against
+#   players (271989); with the Legendary kit (954326) also off its Forbidden Technique shot (954339 / 954344). One
+#   dagger per cast, however many targets it hits.
+# - Guardians of the Grove (270495, Mystic Enchant 81467): Force of Nature treants (1964, 1101964) are passive, have 66%
+#   less health, and every 2 sec heal the most injured of you and your group below 90% health (40 yards, in sight)
+#   with your known Druid healing spells (one entry per spell, its highest known rank; Tranquility excepted): spells
+#   with a cooldown first
+#   (the treant keeps the cooldown), then heal-over-time spells the ally lacks from that treant, then direct heals;
+#   cast-time spells are cast with their cast time; in battlegrounds and arenas only instant ones. The Druid copy
+#   (1567585) keeps its own Rejuvenation and Regrowth branch. With TIMBERRR (281462) these treants heal 20% less
+#   (hidden healing-done aura 1190088 on each treant).
+# - Roots of The Forest (282024, Mystic Enchant 81466): every second, a treant not already on such a target switches
+#   to the nearest enemy within 40 yards that is in combat with you and held by Entangling Roots (any rank or copy, any
+#   caster), unless that enemy is also under crowd control that damage breaks.
+Write-Host "Patch: ability review batch 17 group A (Flame Nova, Forbidden Powers, Grove treants)"
+& {
+$file = 'core/src/server/scripts/Spells/spell_shaman.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+#include "GridNotifiers.h"
+'@, @'
+#include "CellImpl.h"
+#include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
+'@, 'GridNotifiers include')
+$edits += ,@(@'
+// -1535 - Fire Nova
+class spell_sha_fire_nova : public SpellScript
+'@, @'
+// Wildcard (patch 55): Flame Nova (278040): extra Fire Nova explosions at your Flame Shock targets, half damage.
+static void WcmeFlameNova(Unit* caster, uint32 novaId)
+{
+    SpellInfo const* nova = sSpellMgr->GetSpellInfo(novaId);
+    SpellInfo const* talent = sSpellMgr->GetSpellInfo(278040);
+    if (!nova || !talent || !sSpellMgr->GetSpellInfo(278042))
+        return;
+    std::list<Unit*> enemies;
+    Acore::AnyUnfriendlyUnitInObjectRangeCheck check(caster, caster, 40.0f);
+    Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(caster, enemies, check);
+    Cell::VisitObjects(caster, searcher, 40.0f);
+    enemies.remove_if([caster](Unit* enemy)
+    {
+        return !caster->IsValidAttackTarget(enemy) ||
+            !enemy->GetAuraEffect(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_SHAMAN, 0x10000000, 0, 0, caster->GetGUID());
+    });
+    enemies.sort(Acore::ObjectDistanceOrderPred(caster));
+    SpellBonusEntry const* bonus = sSpellMgr->GetSpellBonusData(novaId);
+    if (!bonus)
+        bonus = sSpellMgr->GetSpellBonusData(sSpellMgr->GetSpellTwinSource(novaId));
+    float const coefficient = bonus ? bonus->direct_damage : nova->Effects[EFFECT_0].BonusMultiplier;
+    float const power = float(std::max(0, caster->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
+    uint32 left = talent->MaxAffectedTargets ? talent->MaxAffectedTargets : 4;
+    for (Unit* enemy : enemies)
+    {
+        if (!left--)
+            break;
+        int32 damage = int32((float(nova->Effects[EFFECT_0].CalcValue(caster)) + coefficient * power) / 2.0f);
+        caster->CastCustomSpell(enemy, 278042, &damage, nullptr, nullptr, true);
+    }
+}
+
+// -1535 - Fire Nova
+class spell_sha_fire_nova : public SpellScript
+'@, 'Fire Nova script header')
+$edits += ,@(@'
+            if (totem->IsTotem())
+                caster->CastSpell(totem, sSpellMgr->GetSpellTwinFor(sSpellMgr->GetSpellWithRank(SPELL_SHAMAN_FIRE_NOVA_TRIGGERED_R1, rank), spellId), true);
+'@, @'
+            if (totem->IsTotem())
+            {
+                uint32 const nova = sSpellMgr->GetSpellTwinFor(
+                    sSpellMgr->GetSpellWithRank(SPELL_SHAMAN_FIRE_NOVA_TRIGGERED_R1, rank), spellId);
+                caster->CastSpell(totem, nova, true);
+                if (caster->HasAura(278040))
+                    WcmeFlameNova(caster, nova);
+            }
+'@, 'Fire Nova totem cast')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: spell_shaman.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+void StartMinionBehaviour(Creature* minion, Player* owner)
+{
+    if (minion->GetEntry() == NPC_FORCE_OF_NATURE_TREANT && owner->HasAura(SPELL_GUARDIANS_OF_THE_GROVE))
+'@, @'
+// Wildcard (patch 55): Guardians of the Grove (270495, 81467) and Roots of The Forest (282024, 81466) on the Force of
+// Nature treants (stock 1964, Bronzebeard 1101964).
+constexpr std::array<uint32, 2> WILDCARD_TREANTS = { 1964, NPC_FORCE_OF_NATURE_TREANT };
+constexpr std::array<uint32, 2> WILDCARD_GROVE = { 270495, 81467 };
+constexpr std::array<uint32, 2> WILDCARD_ROOTS = { 282024, 81466 };
+constexpr float WILDCARD_GROVE_HEALTH_PCT = -66.0f;
+constexpr uint32 WILDCARD_TIMBERRR = 281462;
+constexpr uint32 WILDCARD_TIMBERRR_GROVE_HEALING = 1190088;
+constexpr float WILDCARD_ROOTS_RANGE = 40.0f;
+constexpr Milliseconds WILDCARD_ROOTS_INTERVAL = 1s;
+constexpr TriggerCastFlags WILDCARD_GROVE_CAST = TriggerCastFlags(TRIGGERED_IGNORE_GCD |
+    TRIGGERED_IGNORE_SPELL_AND_CATEGORY_CD | TRIGGERED_IGNORE_POWER_AND_REAGENT_COST | TRIGGERED_IGNORE_CAST_ITEM |
+    TRIGGERED_IGNORE_SHAPESHIFT | TRIGGERED_IGNORE_CASTER_AURASTATE | TRIGGERED_IGNORE_CASTER_MOUNTED_OR_ON_VEHICLE |
+    TRIGGERED_IGNORE_CASTER_AURAS);
+
+uint32 WildcardOwnedAura(Player const* owner, std::array<uint32, 2> const& auras)
+{
+    for (uint32 aura : auras)
+        if (owner->HasAura(aura))
+            return aura;
+    return 0;
+}
+
+bool WildcardDirectHeal(SpellEffectInfo const& effect)
+{
+    return effect.IsEffect(SPELL_EFFECT_HEAL) || effect.IsEffect(SPELL_EFFECT_HEAL_PCT);
+}
+
+bool WildcardHotOnly(SpellInfo const* info)
+{
+    return std::none_of(info->Effects.begin(), info->Effects.end(), WildcardDirectHeal);
+}
+
+bool WildcardAllyHeal(SpellInfo const* info)
+{
+    if (info->SpellFamilyName != SPELLFAMILY_DRUID || info->IsPassive() ||
+        std::string_view(info->SpellName[0]) == "Tranquility")
+        return false;
+    return std::any_of(info->Effects.begin(), info->Effects.end(), [](SpellEffectInfo const& effect)
+    {
+        return (WildcardDirectHeal(effect) || effect.IsAura(SPELL_AURA_PERIODIC_HEAL)) &&
+            effect.TargetA.GetTarget() != TARGET_UNIT_CASTER;
+    });
+}
+
+bool WildcardHasCooldown(SpellInfo const* info)
+{
+    return info->RecoveryTime || info->CategoryRecoveryTime;
+}
+
+uint8 WildcardHealRank(SpellInfo const* info)
+{
+    return sSpellMgr->GetSpellRank(sSpellMgr->GetSpellTwinSource(info->Id));
+}
+
+std::vector<uint32> WildcardGroveHeals(Player* owner)
+{
+    std::unordered_map<uint32, SpellInfo const*> chains;
+    for (auto const& [id, spell] : owner->GetSpellMap())
+    {
+        if (spell->State == PLAYERSPELL_REMOVED || !spell->Active || !spell->IsInSpec(owner->GetActiveSpec()))
+            continue;
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(id);
+        if (!info || !WildcardAllyHeal(info))
+            continue;
+        SpellInfo const*& kept = chains[sSpellMgr->GetFirstSpellInChain(sSpellMgr->GetSpellTwinSource(id))];
+        if (!kept || WildcardHealRank(info) > WildcardHealRank(kept) ||
+            (WildcardHealRank(info) == WildcardHealRank(kept) && info->Id < kept->Id))
+            kept = info;
+    }
+    std::vector<SpellInfo const*> heals;
+    for (auto const& [chain, info] : chains)
+        heals.push_back(info);
+    auto order = [](SpellInfo const* info) { return WildcardHasCooldown(info) ? 0 : WildcardHotOnly(info) ? 1 : 2; };
+    std::sort(heals.begin(), heals.end(), [&order](SpellInfo const* a, SpellInfo const* b)
+    {
+        return order(a) != order(b) ? order(a) < order(b) : a->Id < b->Id;
+    });
+    std::vector<uint32> ids;
+    for (SpellInfo const* info : heals)
+        ids.push_back(info->Id);
+    return ids;
+}
+
+class WildcardGroveEvent final : public BasicEvent
+{
+public:
+    WildcardGroveEvent(Creature* treant, uint32 enchant, std::vector<uint32> heals)
+        : _treant(treant), _enchant(enchant), _heals(std::move(heals)) { }
+
+    bool Execute(uint64, uint32) override
+    {
+        Player* owner = _treant->GetCharmerOrOwnerPlayerOrPlayerItself();
+        if (!_treant->IsAlive() || !owner || !owner->IsInMap(_treant) || !owner->HasAura(_enchant))
+            return true;
+        Heal(owner);
+        _treant->m_Events.AddEventAtOffset(new WildcardGroveEvent(_treant, _enchant, std::move(_heals)),
+            MINION_BEHAVIOUR_INTERVAL);
+        return true;
+    }
+
+private:
+    void Heal(Player* owner)
+    {
+        if (_treant->HasUnitState(UNIT_STATE_CASTING))
+            return;
+        std::vector<Unit*> const allies = InjuredAllies(_treant, owner, GUARDIANS_HEAL_BELOW_PCT);
+        if (allies.empty())
+            return;
+        Unit* ally = allies.front();
+        bool const instantOnly = _treant->GetMap()->IsBattlegroundOrArena();
+        for (uint32 id : _heals)
+        {
+            SpellInfo const* info = sSpellMgr->GetSpellInfo(id);
+            if (!info || _treant->HasSpellCooldown(id) ||
+                (instantOnly && (info->CalcCastTime() || info->IsChanneled())) ||
+                (WildcardHotOnly(info) && ally->HasAura(id, _treant->GetGUID())))
+                continue;
+            if (_treant->CastSpell(ally, info, WILDCARD_GROVE_CAST) != SPELL_CAST_OK)
+                continue;
+            if (WildcardHasCooldown(info))
+                _treant->AddSpellCooldown(id, 0, 0);
+            return;
+        }
+    }
+
+    Creature* _treant;
+    uint32 _enchant;
+    std::vector<uint32> _heals;
+};
+
+bool WildcardEntangled(Unit const* unit)
+{
+    if (unit->HasBreakableByDamageCrowdControlAura())
+        return false;
+    Unit::AuraEffectList const& roots = unit->GetAuraEffectsByType(SPELL_AURA_MOD_ROOT);
+    return std::any_of(roots.begin(), roots.end(), [](AuraEffect const* root)
+    {
+        return std::string_view(root->GetSpellInfo()->SpellName[0]) == "Entangling Roots";
+    });
+}
+
+void TreantRootsPriority(Creature* treant, Player* owner)
+{
+    if (treant->HasReactState(REACT_PASSIVE) || !owner->IsInCombat() || treant->HasUnitState(UNIT_STATE_LOST_CONTROL))
+        return;
+    if (Unit* victim = treant->GetVictim(); victim && victim->IsAlive() && WildcardEntangled(victim))
+        return;
+    Unit* best = nullptr;
+    auto consider = [treant, &best](Unit* enemy)
+    {
+        if (enemy && enemy->IsAlive() && treant->IsWithinDistInMap(enemy, WILDCARD_ROOTS_RANGE) &&
+            treant->IsValidAttackTarget(enemy) && WildcardEntangled(enemy) &&
+            (!best || treant->GetDistanceOrder(enemy, best)))
+            best = enemy;
+    };
+    for (auto const& [guid, ref] : owner->GetCombatManager().GetPvECombatRefs())
+        consider(ref->GetOther(owner));
+    for (auto const& [guid, ref] : owner->GetCombatManager().GetPvPCombatRefs())
+        consider(ref->GetOther(owner));
+    if (best && treant->Attack(best, true))
+        treant->GetMotionMaster()->MoveChase(best);
+}
+
+bool StartWildcardTreant(Creature* minion, Player* owner)
+{
+    if (std::find(WILDCARD_TREANTS.begin(), WILDCARD_TREANTS.end(), minion->GetEntry()) == WILDCARD_TREANTS.end())
+        return false;
+    if (uint32 const grove = WildcardOwnedAura(owner, WILDCARD_GROVE))
+    {
+        minion->SetReactState(REACT_PASSIVE);
+        minion->AttackStop();
+        minion->ApplyStatPctModifier(UNIT_MOD_HEALTH, TOTAL_PCT, WILDCARD_GROVE_HEALTH_PCT);
+        minion->SetHealth(minion->GetMaxHealth());
+        if (owner->HasAura(WILDCARD_TIMBERRR))
+            minion->CastSpell(minion, WILDCARD_TIMBERRR_GROVE_HEALING, true);
+        minion->m_Events.AddEventAtOffset(new WildcardGroveEvent(minion, grove, WildcardGroveHeals(owner)),
+            MINION_FIRST_TICK);
+        return true;
+    }
+    if (uint32 const roots = WildcardOwnedAura(owner, WILDCARD_ROOTS))
+        minion->m_Events.AddEventAtOffset(new MinionBehaviourEvent(minion, roots, WILDCARD_ROOTS_INTERVAL,
+            TreantRootsPriority), MINION_FIRST_TICK);
+    return false;
+}
+
+void StartMinionBehaviour(Creature* minion, Player* owner)
+{
+    if (StartWildcardTreant(minion, owner))
+        return;
+    if (minion->GetEntry() == NPC_FORCE_OF_NATURE_TREANT && owner->HasAura(SPELL_GUARDIANS_OF_THE_GROVE))
+'@, 'start of the minion behaviour')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionMysticEnchantMechanics.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+#include "Unit.h"
+'@, @'
+#include "Unit.h"
+#include "WorldSession.h"
+'@, 'Unit include')
+$edits += ,@(@'
+// Forbidden Dance (986233): Ambush costs 30 less energy while it lasts (954338). When it ends you teleport back to
+'@, @'
+// Wildcard (patch 55): Forbidden Powers (271998): when a Forbidden Technique Shadow Dance ends (271999, or the
+// Legendary kit's Forbidden Dance 986233), absorb your Shadow (840031, the newest you summoned within 60 yards) and
+// gain Shadow Power (271983).
+static Creature* WcmeForbiddenShadow(Unit* owner)
+{
+    std::list<Creature*> shadows;
+    owner->GetCreatureListWithEntryInGrid(shadows, 840031, 60.0f);
+    Creature* newest = nullptr;
+    for (Creature* shadow : shadows)
+        if (shadow->IsSummon() && shadow->ToTempSummon()->GetSummonerGUID() == owner->GetGUID() &&
+            (!newest || shadow->GetGUID().GetCounter() > newest->GetGUID().GetCounter()))
+            newest = shadow;
+    return newest;
+}
+
+static bool WcmeForbiddenDanceEndCounts(Unit* owner, AuraRemoveMode mode)
+{
+    if (!owner->IsInWorld() || !owner->IsAlive() || mode == AURA_REMOVE_BY_DEATH)
+        return false;
+    Player* player = owner->ToPlayer();
+    return !player || !player->GetSession()->PlayerLogout();
+}
+
+static void WcmeForbiddenPowers(Unit* owner)
+{
+    if (!owner->HasAura(271998))
+        return;
+    if (Creature* shadow = WcmeForbiddenShadow(owner))
+        shadow->DespawnOrUnsummon();
+    owner->CastSpell(owner, 271983, true);
+}
+
+// Forbidden Dance (986233): Ambush costs 30 less energy while it lasts (954338). When it ends you teleport back to
+'@, 'Forbidden Dance header')
+$edits += ,@(@'
+        auto spot = WcmeShadowSpot.find(owner->GetGUID());
+        if (spot == WcmeShadowSpot.end())
+            return;
+        WorldLocation const back = spot->second;
+        WcmeShadowSpot.erase(spot);
+        if (owner->IsAlive() && back.GetMapId() == owner->GetMapId() && owner->GetExactDist(&back) <= 60.0f)
+            owner->NearTeleportTo(back.GetPositionX(), back.GetPositionY(), back.GetPositionZ(), back.GetOrientation());
+    }
+'@, @'
+        if (auto spot = WcmeShadowSpot.find(owner->GetGUID()); spot != WcmeShadowSpot.end())
+        {
+            WorldLocation const back = spot->second;
+            WcmeShadowSpot.erase(spot);
+            if (owner->IsAlive() && back.GetMapId() == owner->GetMapId() && owner->GetExactDist(&back) <= 60.0f)
+                owner->NearTeleportTo(back.GetPositionX(), back.GetPositionY(), back.GetPositionZ(),
+                    back.GetOrientation());
+        }
+        if (WcmeForbiddenDanceEndCounts(owner, GetTargetApplication()->GetRemoveMode()))
+            WcmeForbiddenPowers(owner);
+    }
+'@, 'Forbidden Dance return')
+$edits += ,@(@'
+void AddSC_WcmeEnchantScripts()
+{
+'@, @'
+// Wildcard (patch 55): Forbidden Technique's Shadow Dance (271999): back to your Shadow when it ends; Forbidden Powers
+// (271998) absorbs the Shadow and grants Shadow Power (271983).
+class spell_wcme_shadow_trickster_dance : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_shadow_trickster_dance);
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* owner = GetTarget();
+        if (!WcmeForbiddenDanceEndCounts(owner, GetTargetApplication()->GetRemoveMode()))
+            return;
+        if (Creature* shadow = WcmeForbiddenShadow(owner))
+            owner->NearTeleportTo(shadow->GetPositionX(), shadow->GetPositionY(), shadow->GetPositionZ(),
+                shadow->GetOrientation());
+        WcmeForbiddenPowers(owner);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_shadow_trickster_dance::HandleRemove, EFFECT_0,
+            SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Wildcard (patch 55): Shadow Power (271983): ranged abilities throw a Shadow Dagger and cool Forbidden Technique.
+class spell_wcme_forbidden_shadow_power : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_forbidden_shadow_power);
+
+    static constexpr uint32 SHADOW_DAGGER = 271987;
+    static constexpr uint32 COOLDOWN = 271988;
+    static constexpr uint32 COOLDOWN_PVP = 271989;
+    static constexpr uint32 LEGENDARY_KIT = 954326;
+    static constexpr uint32 LEGENDARY_COOLDOWN = 954339;
+    static constexpr uint32 LEGENDARY_COOLDOWN_PVP = 954344;
+
+    Spell const* _lastCast = nullptr;
+    uint64 _lastCastMoment = 0;
+
+    bool FirstHitOfCast(ProcEventInfo& eventInfo)
+    {
+        Spell const* cast = eventInfo.GetProcSpell();
+        if (!cast)
+            return true;
+        uint64 const moment = cast->GetDelayStart() ? cast->GetDelayStart() : GameTime::GetGameTimeMS().count();
+        if (cast == _lastCast && moment == _lastCastMoment)
+            return false;
+        _lastCast = cast;
+        _lastCastMoment = moment;
+        return true;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* target = eventInfo.GetActionTarget();
+        return spell && target && target != GetTarget() && spell->Id != SHADOW_DAGGER &&
+            spell->DmgClass == SPELL_DAMAGE_CLASS_RANGED && !spell->IsAutoRepeatRangedSpell() &&
+            WcmeDealtDamage(eventInfo) && FirstHitOfCast(eventInfo);
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        bool const versusPlayer = target->IsControlledByPlayer();
+        owner->CastSpell(target, SHADOW_DAGGER, true);
+        owner->CastSpell(owner, versusPlayer ? COOLDOWN_PVP : COOLDOWN, true);
+        if (owner->HasAura(LEGENDARY_KIT))
+            owner->CastSpell(owner, versusPlayer ? LEGENDARY_COOLDOWN_PVP : LEGENDARY_COOLDOWN, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_forbidden_shadow_power::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_forbidden_shadow_power::HandleProc);
+    }
+};
+
+void AddSC_WcmeEnchantScripts()
+{
+    RegisterSpellScript(spell_wcme_shadow_trickster_dance);
+    RegisterSpellScript(spell_wcme_forbidden_shadow_power);
+'@, 'script registration start')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 17 group B (17 Dec 2026; Hallucination, Healing Seeds, Icebound Ancestry, Kingsbane;
+#      Instigator is data only). Bound in sql/enchants (batch 17 file).
+# - Hallucination (280805): the Wildcard copy of the Cultist spell runs as the Cultist one does for any Hero: its
+#   trigger spell is held back, your threat is wiped and 3 copies of you (840025) run off for 3 sec
+#   (spell_wcme_hallucination). The copies' AI now also takes a Hero caster for this spell. The snare and root
+#   removal is the spell's own immunity aura.
+# - Healing Seeds (273425, enchant 1572015): a Healing Touch heal that is not critical plants Living Seed (48504) as
+#   your best known Living Seed rank would on a critical heal: its chance and its percent of the heal. A Bronzebeard
+#   rank (1148496-1148500) plants its own seed (1148504).
+# - Icebound Ancestry (289275): converted like its class twin 705216 (armour ignored against Frozen targets), and the
+#   conditional combat reader no longer asks for the Wildcard id's class family.
+# - Kingsbane (277580, and the Epic enchant's 984683): the cast puts the ramp aura (277582, 984685) on you (spell link).
+#   While your Kingsbane damage over time (277581, 984684) is on a target, each Deadly, Instant or Wound Poison you
+#   apply to it adds a ramp stack (277583: 20%, 984686: 10%; 5% against players or their pets and totems) that raises
+#   only Kingsbane damage.
+Write-Host "Patch: ability review batch 17 group B (Hallucination, Healing Seeds, Icebound Ancestry, Kingsbane)"
+& {
+$file = 'core/src/server/coa/AscensionCultistAbilities.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+            spell_ascension_cultist_gaze_of_cthun_jump::SkipUnusableTargets, EFFECT_1, TARGET_UNIT_TARGET_ANY);
+    }
+};
+}
+void AddSC_AscensionCultistAbilities()
+{
+'@, @'
+            spell_ascension_cultist_gaze_of_cthun_jump::SkipUnusableTargets, EFFECT_1, TARGET_UNIT_TARGET_ANY);
+    }
+};
+
+// Wildcard (patch 55): Hallucination (280805): the Cultist Hallucination for any Hero: threat wipe and 3 running copies.
+class spell_wcme_hallucination : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_hallucination);
+
+    static constexpr uint32 COPY_SPELL = 280807;
+
+    void HoldCopySpell(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Hallucinate(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player || GetHitUnit() != player)
+            return;
+        player->GetThreatMgr().RemoveMeFromThreatLists();
+        uint32 const duration = sSpellMgr->AssertSpellInfo(COPY_SPELL)->GetDuration();
+        for (uint32 n = 0; n < 3; ++n)
+            Summon(player, 840000, player->GetNearPosition(2, float(n) * 2), duration, player->GetVictim(),
+                GetSpellInfo()->Id);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunch += SpellEffectFn(spell_wcme_hallucination::HoldCopySpell, EFFECT_0, SPELL_EFFECT_TRIGGER_SPELL);
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_hallucination::HoldCopySpell, EFFECT_0,
+            SPELL_EFFECT_TRIGGER_SPELL);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_hallucination::Hallucinate, EFFECT_0, SPELL_EFFECT_TRIGGER_SPELL);
+    }
+};
+}
+void AddSC_AscensionCultistAbilities()
+{
+'@, 'end of the script namespace')
+$edits += ,@(@'
+    RegisterSpellScript(spell_ascension_cultist_gaze_of_cthun_jump);
+}
+'@, @'
+    RegisterSpellScript(spell_ascension_cultist_gaze_of_cthun_jump);
+    RegisterSpellScript(spell_wcme_hallucination);
+}
+'@, 'Gaze of Cthun register line')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionCultistAbilities.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionCultistSummons.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+        Player* player = Owner(summoner ? summoner->ToUnit() : nullptr);
+        if (!player)
+            return;
+        owner = player->GetGUID();
+'@.Replace("`r`n", "`n")
+$replacement = @'
+        Player* player = Owner(summoner ? summoner->ToUnit() : nullptr);
+        // Wildcard (patch 55): a Hero's Hallucination (280805) copies follow the caster as the Cultist's do.
+        if (!player && summoner && me->GetEntry() == HallucinationEntry &&
+            me->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 280805)
+            player = summoner->ToPlayer();
+        if (!player)
+            return;
+        owner = player->GetGUID();
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionCultistSummons.cpp has no single summon owner check" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionConditionalCombatData.h'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+    { 705216, 18, 2, 112, 20002, 4, 99, 1, 21008, 4, 1, 1,
+        { 4294967295u, 4294967295u, 4294967295u } },
+    { 92115, 27, 2,
+'@.Replace("`r`n", "`n")
+$replacement = @'
+    { 705216, 18, 2, 112, 20002, 4, 99, 1, 21008, 4, 1, 1,
+        { 4294967295u, 4294967295u, 4294967295u } },
+    // Wildcard (patch 55): Icebound Ancestry (289275), the Wildcard twin of 705216.
+    { 289275, 18, 2, 112, 20002, 4, 99, 1, 21008, 4, 1, 1,
+        { 4294967295u, 0u, 4294967295u } },
+    { 92115, 27, 2,
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionConditionalCombatData.h has no single 705216 rule" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+        if (effect->GetSpellInfo()->SpellFamilyName != uint32(getClass()) + 6)
+            return false;
+'@.Replace("`r`n", "`n")
+$replacement = @'
+        // Wildcard (patch 55): Icebound Ancestry (289275) counts for a Hero of any class.
+        if (effect->GetSpellInfo()->SpellFamilyName != uint32(getClass()) + 6 && effect->GetId() != 289275)
+            return false;
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: Unit.cpp has no single conditional combat class check" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+        OnProc += AuraProcFn(spell_wcme_overflow_stacks::HandleProc);
+    }
+};
+
+// Astral Storm (832617): its data procs on every damaging spell
+'@, @'
+        OnProc += AuraProcFn(spell_wcme_overflow_stacks::HandleProc);
+    }
+};
+
+// Wildcard (patch 55): Healing Seeds (273425, 1572015): a Healing Touch heal that is not critical plants Living Seed
+// (48504, or 1148504 for the Bronzebeard ranks) as your best known Living Seed rank would on a critical heal: its
+// chance and its percent of the heal.
+class spell_wcme_healing_seeds : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_healing_seeds);
+
+    static constexpr uint32 SEED = 48504;
+    static constexpr uint32 BRONZEBEARD_SEED = 1148504;
+    static constexpr uint32 BRONZEBEARD_SEED_RANKS = 1100000;
+
+    AuraEffect const* BestLivingSeed() const
+    {
+        AuraEffect const* best = nullptr;
+        for (uint32 rank : { 48496u, 48499u, 48500u, 1148496u, 1148499u, 1148500u })
+            if (AuraEffect const* seed = GetTarget()->GetAuraEffect(rank, EFFECT_0))
+                if (!best || seed->GetSpellInfo()->ProcChance > best->GetSpellInfo()->ProcChance)
+                    best = seed;
+        return best;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        HealInfo const* heal = eventInfo.GetHealInfo();
+        return heal && heal->GetHeal() && eventInfo.GetActionTarget() && !(eventInfo.GetHitMask() & PROC_HIT_CRITICAL) &&
+            !(eventInfo.GetTypeMask() & PERIODIC_PROC_FLAG_MASK) && WcmeNamed(eventInfo.GetSpellInfo(), "Healing Touch");
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        AuraEffect const* seed = BestLivingSeed();
+        if (!seed || !roll_chance_i(int32(seed->GetSpellInfo()->ProcChance)))
+            return;
+        uint32 const planted = seed->GetId() > BRONZEBEARD_SEED_RANKS ? BRONZEBEARD_SEED : SEED;
+        GetTarget()->CastCustomSpell(planted, SPELLVALUE_BASE_POINT0,
+            int32(CalculatePct(eventInfo.GetHealInfo()->GetHeal(), seed->GetAmount())), eventInfo.GetActionTarget(), true,
+            nullptr, seed);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_healing_seeds::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_healing_seeds::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// Wildcard (patch 55): Kingsbane (277580, Epic enchant copy 984683): while your Kingsbane damage over time (277581,
+// 984684) is on a target, each Deadly, Instant or Wound Poison you apply to it adds a ramp stack (277583: 20%, 984686:
+// 10%; 5% against players). The ramp aura (277582, 984685) comes with the cast.
+class spell_wcme_kingsbane_ramp : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_kingsbane_ramp);
+
+    static constexpr uint32 RAMP = 277583;
+    static constexpr uint32 EPIC_RAMP = 984686;
+
+    bool Epic() const { return GetId() == 984685; }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* target = eventInfo.GetActionTarget();
+        if (!spell || !spell->SpellName[0] || !target || target == GetTarget())
+            return false;
+        bool poison = false;
+        for (char const* name : { "Deadly Poison", "Instant Poison", "Wound Poison" })
+            poison = poison || std::strncmp(spell->SpellName[0], name, std::strlen(name)) == 0;
+        return poison && target->HasAura(Epic() ? 984684 : 277581, GetTarget()->GetGUID());
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        bool const player = target->IsControlledByPlayer();
+        if (Epic())
+        {
+            int32 const versusCreature = player ? 0 : 10;
+            int32 const versusPlayer = player ? 5 : 0;
+            owner->CastCustomSpell(target, EPIC_RAMP, &versusCreature, &versusPlayer, nullptr, true, nullptr, aurEff);
+        }
+        else if (player)
+            owner->CastCustomSpell(RAMP, SPELLVALUE_BASE_POINT0, 5, target, true, nullptr, aurEff);
+        else
+            owner->CastSpell(target, RAMP, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_kingsbane_ramp::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_kingsbane_ramp::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// Wildcard (patch 55): Kingsbane's ramp stacks (277583, 984686) have no class mask, so they raised every rogue spell:
+// they now raise only Kingsbane (rogue family flag 0x800 in the third word, used by no other spell).
+class wcme_kingsbane_ramp_data : public GlobalScript
+{
+public:
+    wcme_kingsbane_ramp_data() : GlobalScript("wcme_kingsbane_ramp_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id != 277583 && info->Id != 984686)
+            return;
+        for (SpellEffectInfo& effect : info->Effects)
+            if (effect.ApplyAuraName == SPELL_AURA_MOD_DAMAGE_FROM_CASTER)
+                effect.SpellClassMask = flag96(0, 0, 0x800);
+    }
+};
+
+// Astral Storm (832617): its data procs on every damaging spell
+'@, 'Overflow class end')
+$edits += ,@(@'
+    RegisterSpellScript(spell_wcme_overflow_stacks);
+    RegisterSpellScript(spell_wcme_astral_storm);
+'@, @'
+    RegisterSpellScript(spell_wcme_overflow_stacks);
+    RegisterSpellScript(spell_wcme_healing_seeds);
+    RegisterSpellScript(spell_wcme_kingsbane_ramp);
+    new wcme_kingsbane_ramp_data();
+    RegisterSpellScript(spell_wcme_astral_storm);
+'@, 'Overflow register line')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}

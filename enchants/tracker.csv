@@ -810,7 +810,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852058,Ghostly Finish,Rare,404518,teaches-needs-code,teaches a broken spell,broken,,,,,
 852067,Glacial Rupture,Rare,404527,teaches-needs-code,teaches a broken spell,broken,,,,,
 1398177,Grappling Hook,Artifact,200071,teaches-needs-code,teaches a broken spell,broken,,,,,
-850218,Hallucination,Epic,405216,teaches-needs-code,teaches a broken spell,broken,,,,,
+850218,Hallucination,Epic,405216,teaches-needs-code,teaches a broken spell,unverified,"teaches 280805, which works for a Hero since review batch 17 (threat wipe + 3 copies); needs the build",,335-review-batch17.sql; patches/55-talent-fixes.ps1,,
 852059,Holy Finish,Rare,404519,teaches-needs-code,teaches a broken spell,broken,,,,,
 851990,Holy Shot,Rare,404450,teaches-needs-code,teaches a broken spell,broken,,,,,
 852175,Holy Siphon,Rare,404635,teaches-needs-code,teaches a broken spell,broken,,,,,
