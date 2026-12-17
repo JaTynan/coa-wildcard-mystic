@@ -13363,3 +13363,336 @@ $text = $text.Replace($register, $register + "    new wcme_b21b_spell_data();`n"
     "    RegisterSpellScript(spell_wcme_b21b_siegebreaker_flight);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 22 group C (17 Dec 2026). Bound in the batch's sql/enchants rows (review batch 22 group C).
+# - Warbringer (talent 57499, rank 2 857499): charging with rank 1 now removes your movement slowing effects half the
+#   time (50%); rank 2, the Bronzebeard copy 1157499 (Intervene) and any other holder of the effect still always do.
+# - Demolisher (talent 273786, also its Mystic Enchant 1692906): Mortal Strike already put Demolish (273795) on the
+#   target. Now each of your melee critical strikes (auto attacks and melee abilities) on a target with your Demolish
+#   adds a stack and refreshes it; once it is at its 6 stacks, your next melee critical strike on it spends them. If you
+#   also have the Legendary Demolisher (977864), its own script runs Demolish instead and this one stays out.
+# - Ready to Demolish! (talent 273801, also its Mystic Enchant 1692664): spending a full Demolish (above) gives you the
+#   Ready to Demolish! buff (273796) and its two hidden helpers for its 10 sec. Your next Expose Armor gets Demolishing
+#   Strikes (273802: 20% armor penetration for 15 sec, the buff's own proc); your next Counterattack hits 4 more targets
+#   (the helper's jump bonus is one higher, because the first target counts) and ignores all armor on each of them; your
+#   next Mongoose Bite has no cooldown, always crits and deals 125% more damage to creatures not controlled by players.
+#   Using any one of the three ends the other two. The helpers lose their own proc flags so that their single charge is
+#   spent when the whole ability has finished, not after its first target; Demolishing Strikes' own removal of the
+#   Mongoose helper is dropped (the shared ending does it).
+# - Master of Ghouls (52143; its copy 1152143): a Hero's ghoul pet (52150) now comes back after a mount, a flight, a
+#   vehicle or a teleport that put it away, as a death knight's does; before, Player::CanResummonPet only let a death
+#   knight or a Hero who knew spell 52150 have it back.
+Write-Host "Patch: ability review batch 22 group C (Warbringer, Demolisher, Ready to Demolish!, Master of Ghouls)"
+& {
+$file = 'core/src/server/game/Spells/Spell.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+                        if (strict && m_caster->IsScriptOverriden(m_spellInfo, 6953))
+                            m_caster->RemoveMovementImpairingAuras(true);
+'@.Replace("`r`n", "`n")
+$replacement = @'
+                        // Wildcard (patch 55): Warbringer rank 1 (57499) frees you half the time; other ranks always.
+                        if (strict)
+                        {
+                            bool always = false;
+                            bool half = false;
+                            Unit::AuraEffectList const& overrides =
+                                m_caster->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
+                            for (AuraEffect const* rank : overrides)
+                                if (rank->GetMiscValue() == 6953 && rank->IsAffectedOnSpell(m_spellInfo))
+                                    (rank->GetId() == 57499 ? half : always) = true;
+                            if (always || (half && roll_chance_i(50)))
+                                m_caster->RemoveMovementImpairingAuras(true);
+                        }
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: Spell.cpp has no single Warbringer slow removal" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/game/Entities/Player/Player.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+bool Player::CanResummonPet(uint32 spellid)
+{
+'@.Replace("`r`n", "`n")
+$replacement = @'
+bool Player::CanResummonPet(uint32 spellid)
+{
+    // Wildcard (patch 55): a Hero's Master of Ghouls ghoul comes back after a mount or teleport, as a death knight's.
+    if (getClass() == CLASS_HERO && spellid == 52150)
+        return CanSeeDKPet();
+
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: Player.cpp has no single CanResummonPet" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 22 group C (17 Dec 2026). Its sql/enchants rows bind the aura scripts.
+namespace WcmeB22C
+{
+static constexpr uint32 Demolish = 273795;
+static constexpr uint32 LegendaryDemolisher = 977864;
+static constexpr uint32 ReadyToDemolish = 273801;
+static constexpr uint32 ReadyBuff = 273796;
+static constexpr uint32 ExposeArmorStrikes = 273802;
+static constexpr uint32 CounterattackHelper = 273803;
+static constexpr uint32 MongooseHelper = 954095;
+static constexpr int32 CounterattackJumps = 5;
+static constexpr int32 MongooseMonsterPct = 125;
+static constexpr std::array<uint32, 3> ReadyState = { CounterattackHelper, MongooseHelper, ReadyBuff };
+
+static void GrantReady(Unit* owner)
+{
+    if (!owner->HasAura(ReadyToDemolish))
+        return;
+    for (uint32 id : ReadyState)
+        owner->CastSpell(owner, id, true);
+}
+}
+
+class wcme_b22c_spell_data : public GlobalScript
+{
+public:
+    wcme_b22c_spell_data() : GlobalScript("wcme_b22c_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == WcmeB22C::CounterattackHelper)
+            info->Effects[EFFECT_0].BasePoints = WcmeB22C::CounterattackJumps - 1;
+        if (info->Id == WcmeB22C::CounterattackHelper || info->Id == WcmeB22C::MongooseHelper)
+            info->ProcFlags = 0;
+        if (info->Id == WcmeB22C::ExposeArmorStrikes)
+            info->Effects[EFFECT_2].Effect = SpellEffects(0);
+    }
+};
+
+class wcme_b22c_mongoose_damage : public UnitScript
+{
+public:
+    wcme_b22c_mongoose_damage() : UnitScript("wcme_b22c_mongoose_damage", true,
+        { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage <= 0 || !target || !attacker || !spellInfo || !attacker->IsPlayer() ||
+            target->IsCharmedOwnedByPlayerOrPlayer())
+            return;
+        AuraEffect const* helper = attacker->GetAuraEffect(WcmeB22C::MongooseHelper, EFFECT_2);
+        if (helper && helper->IsAffectedOnSpell(spellInfo))
+            AddPct(damage, WcmeB22C::MongooseMonsterPct);
+    }
+};
+
+// Demolisher (273786): melee critical strikes stack your Demolish; at full stacks the next one spends it.
+class spell_wcme_b22c_demolisher : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b22c_demolisher);
+
+    void StackDemolish(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        if (owner->HasAura(WcmeB22C::LegendaryDemolisher) || !(eventInfo.GetHitMask() & PROC_HIT_CRITICAL) ||
+            (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST) ||
+            !(eventInfo.GetTypeMask() & (PROC_FLAG_DONE_MELEE_AUTO_ATTACK | PROC_FLAG_DONE_SPELL_MELEE_DMG_CLASS)))
+            return;
+        Unit* target = eventInfo.GetActionTarget();
+        if (!target || target == owner)
+            return;
+        Aura* demolish = target->GetAura(WcmeB22C::Demolish, owner->GetGUID());
+        if (!demolish)
+            return;
+        if (demolish->GetStackAmount() >= demolish->GetSpellInfo()->StackAmount)
+        {
+            demolish->Remove();
+            WcmeB22C::GrantReady(owner);
+            return;
+        }
+        demolish->ModStackAmount(1);
+    }
+
+    void Register() override
+    {
+        OnProc += AuraProcFn(spell_wcme_b22c_demolisher::StackDemolish);
+    }
+};
+
+// Ready to Demolish! (273796, 273803, 954095): one empowered ability; spending or losing one part ends the others.
+class spell_wcme_b22c_ready_to_demolish : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b22c_ready_to_demolish);
+
+    void EndTogether(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        for (uint32 id : WcmeB22C::ReadyState)
+            if (id != GetId())
+                target->RemoveAurasDueToSpell(id);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b22c_ready_to_demolish::EndTogether, EFFECT_0,
+            SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b22c_spell_data();`n    new wcme_b22c_mongoose_damage();`n" +
+    "    RegisterSpellScript(spell_wcme_b22c_demolisher);`n" +
+    "    RegisterSpellScript(spell_wcme_b22c_ready_to_demolish);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 22 group D (17 Dec 2026; priority-2 code rows). Bound in the batch's sql/enchants rows.
+# - Feral Aggression (talent 16858-16860): its second effect, attack power equal to 50/100/150% of the character's
+#   level in Cat, Bear and Dire Bear Form, had no code. The attack power update now adds it (top rank held only) and
+#   the talent refreshes attack power when its aura comes or goes (the aura itself only exists in those forms).
+# - Survival Instincts (61336): while it is up, Nurturing Instinct's healing-received auras (47179, 47180 and the
+#   Reborn copy's 1147179, 1147180) count three times (its own effect 1, +200%), recalculated when Survival Instincts
+#   starts or ends and whenever Nurturing Instinct is applied during it. Casting it is limited to Cat, Bear and Dire
+#   Bear Form (the core's own check also let Ghost Wolf and the Venomancer forms through).
+# - Typhoon, Mystic Companion and Adumbral Companion need nothing here (see the batch report).
+Write-Host "Patch: ability review batch 22 group D (Feral Aggression attack power, Survival Instincts and Nurturing Instinct)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 22 group D (17 Dec 2026). Its sql/enchants rows bind the spell scripts.
+namespace WcmeB22D
+{
+static constexpr std::array<uint32, 3> FeralAggression = { 16858, 16859, 16860 };
+static constexpr uint32 SurvivalInstincts = 61336;
+static constexpr std::array<uint32, 4> NurturingInstinctHealingTaken = { 47179, 47180, 1147179, 1147180 };
+
+static bool InCatOrBearForm(Unit const* unit)
+{
+    ShapeshiftForm const form = unit->GetShapeshiftForm();
+    return form == FORM_CAT || form == FORM_BEAR || form == FORM_DIREBEAR;
+}
+
+static float FeralAggressionAttackPower(Player const* player, float level)
+{
+    if (!InCatOrBearForm(player))
+        return 0.0f;
+    int32 levelPct = 0;
+    for (uint32 id : FeralAggression)
+        if (AuraEffect const* rank = player->GetAuraEffect(id, EFFECT_1))
+            levelPct = std::max(levelPct, rank->GetAmount());
+    return level * float(levelPct) / 100.0f;
+}
+}
+
+class wcme_b22d_feral_aggression : public PlayerScript
+{
+public:
+    wcme_b22d_feral_aggression() : PlayerScript("wcme_b22d_feral_aggression",
+        { PLAYERHOOK_ON_AFTER_UPDATE_ATTACK_POWER_AND_DAMAGE }) { }
+
+    void OnPlayerAfterUpdateAttackPowerAndDamage(Player* player, float& level, float& /*baseAttPower*/,
+        float& attPowerMod, float& /*attPowerMultiplier*/, bool ranged) override
+    {
+        if (player && !ranged)
+            attPowerMod += WcmeB22D::FeralAggressionAttackPower(player, level);
+    }
+};
+
+// Feral Aggression (16858-16860): attack power is worked out again when the talent's aura comes or goes.
+class spell_wcme_b22d_feral_aggression : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b22d_feral_aggression);
+
+    void Refresh(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Player* player = GetTarget()->ToPlayer())
+            player->UpdateAttackPowerAndDamage();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b22d_feral_aggression::Refresh, EFFECT_1, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b22d_feral_aggression::Refresh, EFFECT_1, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Survival Instincts (61336): Cat, Bear or Dire Bear Form only.
+class spell_wcme_b22d_survival_instincts : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b22d_survival_instincts);
+
+    SpellCastResult CheckForm()
+    {
+        return WcmeB22D::InCatOrBearForm(GetCaster()) ? SPELL_CAST_OK : SPELL_FAILED_ONLY_SHAPESHIFT;
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_b22d_survival_instincts::CheckForm);
+    }
+};
+
+// Survival Instincts (61336): Nurturing Instinct's healing received is worked out again as it starts and ends.
+class spell_wcme_b22d_survival_instincts_aura : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b22d_survival_instincts_aura);
+
+    void Recalculate(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        for (uint32 id : WcmeB22D::NurturingInstinctHealingTaken)
+            if (AuraEffect* nurturing = GetTarget()->GetAuraEffect(id, EFFECT_0))
+                nurturing->RecalculateAmount();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b22d_survival_instincts_aura::Recalculate, EFFECT_1,
+            SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b22d_survival_instincts_aura::Recalculate, EFFECT_1,
+            SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Nurturing Instinct's healing received (47179, 47180, 1147179, 1147180): raised by Survival Instincts' effect 1.
+class spell_wcme_b22d_nurturing_instinct : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b22d_nurturing_instinct);
+
+    void Amount(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = true;
+        if (AuraEffect const* instincts = GetUnitOwner()->GetAuraEffect(WcmeB22D::SurvivalInstincts, EFFECT_1))
+            amount = int32(int64(amount) * (100 + instincts->GetAmount()) / 100);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b22d_nurturing_instinct::Amount, EFFECT_0,
+            SPELL_AURA_MOD_HEALING_PCT);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b22d_feral_aggression();`n" +
+    "    RegisterSpellScript(spell_wcme_b22d_feral_aggression);`n" +
+    "    RegisterSpellAndAuraScriptPair(spell_wcme_b22d_survival_instincts, spell_wcme_b22d_survival_instincts_aura);`n" +
+    "    RegisterSpellScript(spell_wcme_b22d_nurturing_instinct);`n")
+Set-Content $file $text -NoNewline
+}
