@@ -11390,3 +11390,700 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b18d_roll_back);`n    RegisterSpellScript(spell_wcme_b18d_roll_back_cost);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 19 group E (17 Dec 2026; priority-1 code rows). Bound in the batch 19 group E rows of
+#      sql/enchants (spell_proc, spell_script_names, spell_bonus_data).
+# - Runic Defense (288807, also Mystic Enchant 4292): a dodge, parry or block has a 15% chance (30% while any Bone
+#   Shield copy is up) to turn one of your runes into a Death Rune for 288808's duration; a dodge or parry also gives 299193, so your
+#   next Death Strike within it costs no runes (one use: 299193 now has one charge). Once every 6 sec (proc rule).
+#   288808's own amount converts nothing, so its script converts one non-Death rune (a ready one first) and puts it
+#   back when the aura ends.
+# - Saber Slash (284511-284532): each combo point adds 12.6% of attack power and 12.6% of spell power (the highest
+#   magic school, as the client shows) to the damage. The Rupture spread at 5 points is the Reborn twin's script
+#   (spell_ascension_reborn_saber_slash), bound to the chain in SQL. The Reborn copy 1587522 (taught to Heroes by
+#   enchants 852370 and 982348) adds 2.5 x level to the base (from level 0, in place of the core's level part) and,
+#   per combo point, 2 x level, 1.2% of attack power and 0.6% of spell power; its spread is already the core's.
+# - Sawed Off Barrel (282052; Epic enchant 81498): Multi-Shot knocks its primary target back (81499, the enchant's own
+#   knockback) or, fired while falling or jumping, knocks you back away from the target. 282052's range modifier had
+#   no class mask, so it cut the range of every Hunter spell; it now names Multi-Shot only (as 81498 already does).
+# - Say Your Prayers (278530, also Mystic Enchant 1693507): a Prayer of Mending jump keeps its charge at the talent's
+#   35% chance, and the heal of the last charge is 150% larger (the final heal, after bonuses, before the crit).
+#   Covers every Prayer of Mending copy: they all go through the core's charge-with-value proc.
+# - Shadow Word: Gore (285052-285063; also 983021-983032, taught by the Epic 983020, and the Reborn chain 1588841): the
+#   bleed bonus worked out at the cast (8% per other bleed of yours on the target, up to 40%, for the whole duration),
+#   which only 983021 had and only with the enchant, now holds for every rank of every chain. The bonus is kept on
+#   each Gore aura (a dummy effect 1, given to every rank at load) instead of the old shared map. The sql/enchants rows
+#   add the tooltip's 10.51% spell power and 9.9% attack power per tick for 285052-285063.
+Write-Host "Patch: ability review batch 19 group E (Runic Defense, Saber Slash, Sawed Off Barrel, Say Your Prayers, Shadow Word: Gore)"
+& {
+$file = 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+void AuraEffect::HandleRaidProcFromChargeWithValueAuraProc(AuraApplication* aurApp, ProcEventInfo& /*eventInfo*/)
+{
+'@, @'
+// Wildcard (patch 55): Say Your Prayers (278530), a Prayer of Mending jump keeps its charge at effect 0's chance.
+static constexpr uint32 WcmeSayYourPrayers = 278530;
+
+static bool WcmeSayYourPrayersFreeJump(Unit const* priest)
+{
+    AuraEffect const* prayers = priest->GetAuraEffect(WcmeSayYourPrayers, EFFECT_0);
+    return prayers && roll_chance_i(prayers->GetAmount());
+}
+
+void AuraEffect::HandleRaidProcFromChargeWithValueAuraProc(AuraApplication* aurApp, ProcEventInfo& /*eventInfo*/)
+{
+'@, 'Prayer of Mending charge-with-value handler')
+$edits += ,@(@'
+                if (Aura* aura = triggerTarget->GetAura(GetId(), GetCasterGUID()))
+                    aura->SetCharges(jumps);
+            }
+        }
+    }
+
+    target->CastCustomSpell(target, SPELL_PRAYER_OF_MENDING_HEAL, &value, nullptr, nullptr, true, nullptr, this, GetCasterGUID());
+}
+'@, @'
+                if (Aura* aura = triggerTarget->GetAura(GetId(), GetCasterGUID()))
+                    aura->SetCharges(jumps + (WcmeSayYourPrayersFreeJump(caster) ? 1 : 0));
+            }
+        }
+    }
+
+    // Wildcard (patch 55): Say Your Prayers, the last charge's heal is effect 1's percent larger (read by the heal).
+    int32 lastChargeBonus = 0;
+    if (jumps <= 0)
+        if (Unit* caster = GetCaster())
+            if (AuraEffect const* prayers = caster->GetAuraEffect(WcmeSayYourPrayers, EFFECT_1))
+                lastChargeBonus = prayers->GetAmount();
+    target->CastCustomSpell(target, SPELL_PRAYER_OF_MENDING_HEAL, &value, lastChargeBonus ? &lastChargeBonus : nullptr,
+        nullptr, true, nullptr, this, GetCasterGUID());
+}
+'@, 'Prayer of Mending jump and heal')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: SpellAuraEffects.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/scripts/Spells/spell_priest.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_pri_prayer_of_mending_heal::HandleHeal, EFFECT_0, SPELL_EFFECT_HEAL);
+    }
+'@.Replace("`r`n", "`n")
+$replacement = @'
+    // Wildcard (patch 55): Say Your Prayers passes the last charge's bonus percent as effect 1's value.
+    void HandleLastCharge()
+    {
+        if (int32 const bonus = GetSpell()->GetSpellValue()->EffectBasePoints[EFFECT_1]; bonus > 0)
+            SetHitHeal(GetHitHeal() + CalculatePct(GetHitHeal(), bonus));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_pri_prayer_of_mending_heal::HandleHeal, EFFECT_0, SPELL_EFFECT_HEAL);
+        OnHit += SpellHitFn(spell_pri_prayer_of_mending_heal::HandleLastCharge);
+    }
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: spell_priest.cpp has no single Prayer of Mending heal Register" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+static std::map<std::pair<ObjectGuid, ObjectGuid>, int32> WcmeGoreBonus;              // (target, caster): bonus %
+
+'@, @'
+
+// Wildcard (patch 55): every rank of the Wildcard (285052), Epic-taught (983021) and Reborn (1588841) Gore chains.
+// Each Gore aura keeps its own bleed bonus on effect 1 (spell_wcme_b19e_gore).
+static bool WcmeIsGore(SpellInfo const* info)
+{
+    if (info->SpellFamilyName != SPELLFAMILY_PRIEST)
+        return false;
+    uint32 const first = info->GetFirstRankSpell()->Id;
+    return first == 285052 || first == 983021 || first == 1588841;
+}
+
+'@, 'Shadow Word: Gore bonus map')
+$edits += ,@(@'
+        if (target && caster->HasAura(983020) && info->Id == 983021)
+        {
+            int32 bleeds = 0;
+            for (auto const& [id, app] : target->GetAppliedAuras())
+                if (id != 983021 && app->GetBase()->GetCasterGUID() == caster->GetGUID() && WcmeIsBleed(app->GetBase()->GetSpellInfo()))
+                    ++bleeds;
+            WcmeGoreBonus[{ target->GetGUID(), caster->GetGUID() }] = std::min(40, 8 * bleeds);
+        }
+
+
+'@, '', 'Shadow Word: Gore cast snapshot')
+$edits += ,@(@'
+        if (spellInfo->Id == 983021)
+        {
+            auto bonus = WcmeGoreBonus.find({ target->GetGUID(), attacker->GetGUID() });
+            if (bonus != WcmeGoreBonus.end())
+                value = value * (100 + bonus->second) / 100;
+        }
+'@, @'
+        if (WcmeIsGore(spellInfo))
+            if (AuraEffect const* bonus = target->GetAuraEffect(spellInfo->Id, EFFECT_1, attacker->GetGUID()))
+                value = value * (100 + bonus->GetAmount()) / 100;
+'@, 'Shadow Word: Gore tick bonus')
+$edits += ,@(@'
+void AddSC_WcmeEnchantScripts()
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 19 group E. Every Gore rank gets a dummy effect 1 on its target (some
+// Epic-taught ranks have none), which holds that aura's bleed bonus.
+class wcme_b19e_gore_data : public GlobalScript
+{
+public:
+    wcme_b19e_gore_data() : GlobalScript("wcme_b19e_gore_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        bool const gore = (info->Id >= 285052 && info->Id <= 285063) || (info->Id >= 983021 && info->Id <= 983032) ||
+            (info->Id >= 1588841 && info->Id <= 1588852);
+        if (!gore || info->Effects[EFFECT_0].ApplyAuraName != SPELL_AURA_PERIODIC_DAMAGE)
+            return;
+        SpellEffectInfo& bonus = info->Effects[EFFECT_1];
+        bonus.Effect = SPELL_EFFECT_APPLY_AURA;
+        bonus.ApplyAuraName = SPELL_AURA_DUMMY;
+        bonus.TargetA = info->Effects[EFFECT_0].TargetA;
+        bonus.BasePoints = 0;
+        bonus.DieSides = 0;
+        bonus.RealPointsPerLevel = 0.0f;
+        info->AttributesCu |= SPELL_ATTR0_CU_NEGATIVE_EFF1;
+    }
+};
+
+// Shadow Word: Gore (-285052, -983021, -1588841): 8% per other bleed of the caster on the target (up to 40%), counted
+// when the aura is applied or refreshed and kept for its duration; the periodic tick hook reads it.
+class spell_wcme_b19e_gore : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b19e_gore);
+
+    static constexpr int32 PerBleedPct = 8;
+    static constexpr int32 MaxPct = 40;
+
+    void SnapshotBleeds(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = false;
+        amount = 0;
+        Unit* target = GetUnitOwner();
+        if (!target)
+            return;
+        ObjectGuid const caster = GetCasterGUID();
+        int32 bleeds = 0;
+        for (auto const& [id, app] : target->GetAppliedAuras())
+        {
+            SpellInfo const* other = app->GetBase()->GetSpellInfo();
+            if (app->GetBase()->GetCasterGUID() == caster && !WcmeIsGore(other) && WcmeIsBleed(other))
+                ++bleeds;
+        }
+        amount = std::min(MaxPct, PerBleedPct * bleeds);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b19e_gore::SnapshotBleeds, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+void AddSC_WcmeEnchantScripts()
+{
+    new wcme_b19e_gore_data();
+    RegisterSpellScript(spell_wcme_b19e_gore);
+'@, 'loader')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 19 group E (17 Dec 2026). Its sql/enchants rows bind these scripts.
+namespace WcmeB19E
+{
+static constexpr uint32 RunicDefenseRune = 288808;
+static constexpr uint32 RunicDefenseDeathStrike = 299193;
+static constexpr uint32 BoneShields[] = { 49222, 1149222, 1249222 };
+static constexpr uint32 SawedOffBarrel = 282052;
+static constexpr uint32 SawedOffBarrelEpic = 81498;
+static constexpr uint32 SawedOffKnockback = 81499;
+static constexpr uint32 MultiShotMask = 0x1000;
+static constexpr float SaberSlashCoefficient = 0.126f;
+static constexpr float RebornSaberSlashBasePerLevel = 2.5f;
+static constexpr float RebornSaberSlashPointPerLevel = 2.0f;
+static constexpr float RebornSaberSlashAttackPower = 0.012f;
+static constexpr float RebornSaberSlashSpellPower = 0.006f;
+
+static float HighestSpellPower(Unit* caster)
+{
+    int32 best = 0;
+    for (uint8 school = SPELL_SCHOOL_HOLY; school < MAX_SPELL_SCHOOL; ++school)
+        best = std::max(best, caster->SpellBaseDamageBonusDone(SpellSchoolMask(1 << school)));
+    return float(best);
+}
+
+static void KnockSelfBack(Unit* hunter, Unit* target)
+{
+    SpellInfo const* knockback = sSpellMgr->GetSpellInfo(SawedOffKnockback);
+    if (!knockback)
+        return;
+    SpellEffectInfo const& effect = knockback->Effects[EFFECT_1];
+    hunter->KnockbackFrom(target->GetPositionX(), target->GetPositionY(), float(effect.MiscValue) * 0.1f,
+        float(effect.CalcValue(hunter)) * 0.1f);
+}
+
+static bool HasBoneShield(Unit const* unit)
+{
+    return std::any_of(std::begin(BoneShields), std::end(BoneShields), [unit](uint32 id) { return unit->HasAura(id); });
+}
+
+static int32 CoreLevelPart(Unit const* caster, SpellInfo const* info, SpellEffectInfo const& effect)
+{
+    int32 level = int32(caster->GetLevel());
+    if (info->MaxLevel > 0 && level > int32(info->MaxLevel))
+        level = int32(info->MaxLevel);
+    else if (level < int32(info->BaseLevel))
+        level = int32(info->BaseLevel);
+    return int32((level - int32(std::max(info->BaseLevel, info->SpellLevel))) * effect.RealPointsPerLevel);
+}
+
+static bool HasRunes(Player const* player)
+{
+    return player->getClass() == CLASS_HERO || player->getClass() == CLASS_DEATH_KNIGHT;
+}
+}
+
+class wcme_b19e_spell_data : public GlobalScript
+{
+public:
+    wcme_b19e_spell_data() : GlobalScript("wcme_b19e_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == WcmeB19E::SawedOffBarrel)
+            info->Effects[EFFECT_1].SpellClassMask = flag96(WcmeB19E::MultiShotMask, 0, 0);
+        if (info->Id == WcmeB19E::RunicDefenseDeathStrike)
+            info->ProcCharges = 1;
+    }
+};
+
+class wcme_b19e_spell_hooks : public AllSpellScript
+{
+public:
+    wcme_b19e_spell_hooks() : AllSpellScript("wcme_b19e_spell_hooks", { ALLSPELLHOOK_ON_CAST }) { }
+
+    void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* info, bool /*skipCheck*/) override
+    {
+        if (!spell || !caster || !info || info->SpellFamilyName != SPELLFAMILY_HUNTER ||
+            !(info->SpellFamilyFlags[0] & WcmeB19E::MultiShotMask))
+            return;
+        if (!caster->HasAura(WcmeB19E::SawedOffBarrel) && !caster->HasAura(WcmeB19E::SawedOffBarrelEpic))
+            return;
+        Unit* target = spell->m_targets.GetUnitTarget();
+        if (!target || target == caster || !target->IsAlive())
+            return;
+        if (caster->IsFalling())
+            WcmeB19E::KnockSelfBack(caster, target);
+        else
+            caster->CastSpell(target, WcmeB19E::SawedOffKnockback, true);
+    }
+};
+
+// Runic Defense (288807): dodge, parry or block; the rune chance doubles with Bone Shield, a dodge or parry also
+// makes the next Death Strike free.
+class spell_wcme_b19e_runic_defense : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b19e_runic_defense);
+
+    static constexpr uint32 AvoidMask = PROC_HIT_DODGE | PROC_HIT_PARRY;
+
+    int32 RuneChance() const
+    {
+        int32 const chance = GetSpellInfo()->Effects[EFFECT_0].CalcValue();
+        return WcmeB19E::HasBoneShield(GetTarget()) ? chance * 2 : chance;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        if (eventInfo.GetHitMask() & AvoidMask)
+            return true;
+        return (eventInfo.GetHitMask() & PROC_HIT_BLOCK) && roll_chance_i(RuneChance());
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        bool const avoided = eventInfo.GetHitMask() & AvoidMask;
+        if (!avoided || roll_chance_i(RuneChance()))
+            target->CastSpell(target, WcmeB19E::RunicDefenseRune, true);
+        if (avoided)
+            target->CastSpell(target, WcmeB19E::RunicDefenseDeathStrike, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b19e_runic_defense::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b19e_runic_defense::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// Runic Defense's rune (288808): its own amount converts nothing; one non-Death rune (a ready one first) becomes a
+// Death Rune while it lasts.
+class spell_wcme_b19e_runic_defense_rune : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b19e_runic_defense_rune);
+
+    void Convert(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        if (!player || !WcmeB19E::HasRunes(player) || !player->IsClass(CLASS_DEATH_KNIGHT, CLASS_CONTEXT_ABILITY))
+            return;
+        int8 pick = -1;
+        for (uint8 index = 0; index < MAX_RUNES; ++index)
+        {
+            if (player->GetCurrentRune(index) == RUNE_DEATH)
+                continue;
+            if (!player->GetRuneCooldown(index))
+            {
+                pick = int8(index);
+                break;
+            }
+            if (pick < 0)
+                pick = int8(index);
+        }
+        if (pick >= 0)
+            player->AddRuneByAuraEffect(uint8(pick), RUNE_DEATH, aurEff);
+    }
+
+    void Restore(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        if (Player* player = GetTarget()->ToPlayer(); player && WcmeB19E::HasRunes(player))
+            player->RemoveRunesByAuraEffect(aurEff);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b19e_runic_defense_rune::Convert, EFFECT_0,
+            SPELL_AURA_CONVERT_RUNE, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b19e_runic_defense_rune::Restore, EFFECT_0,
+            SPELL_AURA_CONVERT_RUNE, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Saber Slash (284511 chain): each combo point adds 12.6% of attack power and of spell power.
+class spell_wcme_b19e_saber_slash : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b19e_saber_slash);
+
+    void AddPower(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        uint8 const points = caster ? caster->GetComboPoints() : 0;
+        if (!points)
+            return;
+        float const power = caster->GetTotalAttackPowerValue(BASE_ATTACK) + WcmeB19E::HighestSpellPower(caster);
+        SetEffectValue(GetEffectValue() + int32(power * WcmeB19E::SaberSlashCoefficient * points));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b19e_saber_slash::AddPower, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// Saber Slash, Reborn copy (1587522): 2.5 x level on top of the base (counted from level 0, in place of the core's own
+// level part), and per combo point 2 x level, 1.2% of attack power and 0.6% of spell power.
+class spell_wcme_b19e_saber_slash_reborn : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b19e_saber_slash_reborn);
+
+    void AddLevelAndPower(SpellEffIndex effIndex)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        float const level = float(caster->GetLevel());
+        float const points = float(caster->GetComboPoints());
+        float const perPoint = WcmeB19E::RebornSaberSlashPointPerLevel * level +
+            caster->GetTotalAttackPowerValue(BASE_ATTACK) * WcmeB19E::RebornSaberSlashAttackPower +
+            WcmeB19E::HighestSpellPower(caster) * WcmeB19E::RebornSaberSlashSpellPower;
+        SpellInfo const* info = GetSpellInfo();
+        float const coreLevelPart = float(WcmeB19E::CoreLevelPart(caster, info, info->Effects[effIndex]));
+        float const bonus = WcmeB19E::RebornSaberSlashBasePerLevel * level - coreLevelPart + points * perPoint;
+        SetEffectValue(std::max(0, GetEffectValue() + int32(bonus)));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b19e_saber_slash_reborn::AddLevelAndPower, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b19e_spell_data();`n    new wcme_b19e_spell_hooks();`n" +
+    "    RegisterSpellScript(spell_wcme_b19e_runic_defense);`n" +
+    "    RegisterSpellScript(spell_wcme_b19e_runic_defense_rune);`n" +
+    "    RegisterSpellScript(spell_wcme_b19e_saber_slash);`n    RegisterSpellScript(spell_wcme_b19e_saber_slash_reborn);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 19 group F (17 Dec 2026; priority-1 code rows). Bound in the batch's sql/enchants file.
+# - Shadow Word: Helpless Death (282078; Mystic Enchant copy 1581894): each Shadow Word: Death hit that deals damage
+#   (any copy, by name) puts the archive's heal absorb (282077; 1581895 for the enchant copy) on the target for the
+#   damage dealt, added to what is left of an earlier one of yours. The helpers' stray kill proc and their +1 die are
+#   cleared at load, so the absorb is exactly the damage. With the Epic enchant Lingering Death (81506) the Epic's own
+#   heal negation (WcmeEnchantScripts) applies instead, so the two do not stack.
+# - Shoulder The Burden (280215, also taught by Mystic Enchant 850086): moves half (its effect value) of the ally's
+#   threat on every enemy that holds the ally on its threat list to the caster, as the Guardian class copy (572904)
+#   already does.
+# - Skeleton King (299140): Death Pact (every rank and the CoA copy, all on spell_dk_death_pact) no longer kills the
+#   minion. In Frost Presence with Bone Shield up, Death Pact refills Bone Shield's charges and gives 299142 (+15% max
+#   health), which goes when Bone Shield goes; 299142 is not saved over a relog.
+# - Snatch (289342, also taught by Mystic Enchant 850207): the disarm (289344) lasts Snatch's own 4 sec, not 3 sec, as
+#   the Ranger copy's contract already does for 803123.
+# - Spreading Roots (283456; Mystic Enchant copy 954646): Mass Entanglement (954507) spread its roots to everyone,
+#   twice (both spread chains ran with no talent). Now the talent's chain (283457) runs only with 283456, and the
+#   enchant's chain (954643) only with 954646 and without 283456, so a Hero holding both spreads once.
+Write-Host "Patch: ability review batch 19 group F (Helpless Death, Shoulder The Burden, Skeleton King, Snatch, Spreading Roots)"
+& {
+$file = 'core/src/server/scripts/Spells/spell_dk.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_dk_death_pact::CheckCast);
+'@.Replace("`r`n", "`n")
+$replacement = @'
+    // Wildcard (patch 55): Skeleton King (299140) keeps the minion; in Frost Presence with Bone Shield up, Death Pact
+    // refills the bones and grants 299142 until Bone Shield fades.
+    void SkeletonKingKeepsMinion(std::list<WorldObject*>& targetList)
+    {
+        if (GetCaster()->HasAura(299140))
+            targetList.clear();
+    }
+
+    void SkeletonKing()
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(299140) || !(caster->HasAura(48263) || caster->HasAura(1148263)))
+            return;
+        Aura* bones = caster->GetAura(49222);
+        if (!bones)
+            bones = caster->GetAura(1149222);
+        if (!bones)
+            return;
+        bones->SetCharges(bones->CalcMaxCharges());
+        caster->CastSpell(caster, 299142, true);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dk_death_pact::SkeletonKingKeepsMinion, EFFECT_1,
+            TARGET_UNIT_DEST_AREA_ALLY);
+        AfterCast += SpellCastFn(spell_dk_death_pact::SkeletonKing);
+        OnCheckCast += SpellCheckCastFn(spell_dk_death_pact::CheckCast);
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: spell_dk.cpp has no single Death Pact Register block" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 19 group F (17 Dec 2026). Its sql/enchants file binds the spell scripts.
+namespace WcmeB19F
+{
+static constexpr uint32 HelplessDeath = 282078;
+static constexpr uint32 HelplessDeathAbsorb = 282077;
+static constexpr uint32 HelplessDeathEnchant = 1581894;
+static constexpr uint32 HelplessDeathEnchantAbsorb = 1581895;
+static constexpr uint32 LingeringDeathEpic = 81506;
+static constexpr uint32 SkeletonKingHealth = 299142;
+static constexpr uint32 BoneShield = 49222;
+static constexpr uint32 BoneShieldCoA = 1149222;
+static constexpr uint32 Snatch = 289342;
+static constexpr uint32 SnatchDisarm = 289344;
+static constexpr uint32 SpreadingRoots = 283456;
+static constexpr uint32 SpreadingRootsEnchant = 954646;
+
+static uint32 HelplessDeathAbsorbOf(Unit const* caster)
+{
+    if (caster->HasAura(LingeringDeathEpic))
+        return 0;
+    if (caster->HasAura(HelplessDeath))
+        return HelplessDeathAbsorb;
+    if (caster->HasAura(HelplessDeathEnchant))
+        return HelplessDeathEnchantAbsorb;
+    return 0;
+}
+
+static bool IsShadowWordDeath(SpellInfo const* info)
+{
+    return (info->SpellFamilyName == SPELLFAMILY_PRIEST || info->SpellFamilyName == SPELLFAMILY_GENERIC) &&
+        info->SpellName[0] && std::strcmp(info->SpellName[0], "Shadow Word: Death") == 0 &&
+        info->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE);
+}
+
+static void NegateHeals(Unit* priest, Unit* target, uint32 absorb, uint32 damage)
+{
+    int32 amount = int32(std::min<uint32>(damage, uint32(std::numeric_limits<int32>::max() / 2)));
+    if (AuraEffect const* left = target->GetAuraEffect(absorb, EFFECT_0, priest->GetGUID()))
+        amount += std::max(0, left->GetAmount());
+    target->RemoveAurasDueToSpell(absorb, priest->GetGUID());
+    priest->CastCustomSpell(target, absorb, &amount, nullptr, nullptr, true);
+}
+}
+
+class wcme_b19f_spell_data : public GlobalScript
+{
+public:
+    wcme_b19f_spell_data() : GlobalScript("wcme_b19f_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == WcmeB19F::HelplessDeathAbsorb || info->Id == WcmeB19F::HelplessDeathEnchantAbsorb)
+        {
+            info->ProcFlags = 0;
+            info->ProcCharges = 0;
+            info->Effects[EFFECT_0].DieSides = 0;
+        }
+        if (info->Id == WcmeB19F::SkeletonKingHealth)
+            info->AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
+        if (info->Id == WcmeB19F::SnatchDisarm)
+            if (SpellInfo const* snatch = sSpellMgr->GetSpellInfo(WcmeB19F::Snatch))
+                info->DurationEntry = snatch->DurationEntry;
+    }
+};
+
+class wcme_b19f_spell_hooks : public AllSpellScript
+{
+public:
+    wcme_b19f_spell_hooks() : AllSpellScript("wcme_b19f_spell_hooks", { ALLSPELLHOOK_ON_HIT_RESULT }) { }
+
+    void OnSpellHitResult(Spell* spell, Unit* target, uint8 missInfo, uint32 damage, uint32 /*healing*/,
+        bool /*critical*/) override
+    {
+        if (!damage || missInfo != SPELL_MISS_NONE || !spell || !target)
+            return;
+        Unit* caster = spell->GetCaster();
+        if (!caster || caster == target || !WcmeB19F::IsShadowWordDeath(spell->GetSpellInfo()))
+            return;
+        if (uint32 const absorb = WcmeB19F::HelplessDeathAbsorbOf(caster))
+            WcmeB19F::NegateHeals(caster, target, absorb, damage);
+    }
+};
+
+class wcme_b19f_unit_hooks : public UnitScript
+{
+public:
+    wcme_b19f_unit_hooks() : UnitScript("wcme_b19f_unit_hooks", true, { UNITHOOK_ON_AURA_REMOVE }) { }
+
+    void OnAuraRemove(Unit* unit, AuraApplication* aurApp, AuraRemoveMode /*mode*/) override
+    {
+        uint32 const id = aurApp->GetBase()->GetId();
+        if (id != WcmeB19F::BoneShield && id != WcmeB19F::BoneShieldCoA)
+            return;
+        if (!unit->HasAura(WcmeB19F::BoneShield) && !unit->HasAura(WcmeB19F::BoneShieldCoA))
+            unit->RemoveAurasDueToSpell(WcmeB19F::SkeletonKingHealth);
+    }
+};
+
+// Shoulder The Burden (280215): moves the effect value's percent of the ally's threat on each enemy to the caster.
+class spell_wcme_b19f_shoulder_the_burden : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b19f_shoulder_the_burden);
+
+    void TakeThreat(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* ally = GetHitUnit();
+        if (!caster || !ally || ally == caster || !caster->IsFriendlyTo(ally))
+            return;
+        float const share = std::clamp(GetEffectValue(), 0, 100) / 100.0f;
+        auto const threats = ally->GetThreatMgr().GetThreatenedByMeList();
+        for (auto const& [guid, reference] : threats)
+        {
+            Unit* enemy = reference->GetOwner();
+            float const moved = reference->GetThreat() * share;
+            if (!enemy || !enemy->IsAlive() || moved <= 0.0f)
+                continue;
+            enemy->GetThreatMgr().ScaleThreat(ally, 1.0f - share);
+            enemy->GetThreatMgr().AddThreat(caster, moved, GetSpellInfo(), true, true);
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b19f_shoulder_the_burden::TakeThreat, EFFECT_0,
+            SPELL_EFFECT_DUMMY);
+    }
+};
+
+// Mass Entanglement (954507): its spread chains run only for their own talent (283456) or enchant (954646), once.
+class spell_wcme_b19f_mass_entanglement : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b19f_mass_entanglement);
+
+    void EnchantSpread(AuraEffect const* /*aurEff*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !caster->HasAura(WcmeB19F::SpreadingRootsEnchant) || caster->HasAura(WcmeB19F::SpreadingRoots))
+            PreventDefaultAction();
+    }
+
+    void TalentSpread(AuraEffect const* /*aurEff*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !caster->HasAura(WcmeB19F::SpreadingRoots))
+            PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b19f_mass_entanglement::EnchantSpread, EFFECT_1,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b19f_mass_entanglement::TalentSpread, EFFECT_2,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b19f_spell_data();`n    new wcme_b19f_spell_hooks();`n" +
+    "    new wcme_b19f_unit_hooks();`n    RegisterSpellScript(spell_wcme_b19f_shoulder_the_burden);`n" +
+    "    RegisterSpellScript(spell_wcme_b19f_mass_entanglement);`n")
+Set-Content $file $text -NoNewline
+}

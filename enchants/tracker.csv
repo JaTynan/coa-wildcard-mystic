@@ -430,7 +430,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 271125,Pyroclasmic Ignition,Epic,202302,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901328,Revealing Shadow,Rare,1275810,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81298,Righteous Flames,Legendary,131039,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-81498,Sawed Off Barrel,Epic,1176055,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+81498,Sawed Off Barrel,Epic,1176055,needs-code,modifier on a placeholder,unverified,review batch 19: Multi-Shot knockback and range penalty on Multi-Shot only; needs the build,,patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1315320,Shadow Affinity,Rare,1013704,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81419,Smoldering Companion,Epic,1176032,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 917804,Soul Siphon,Rare,1175758,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -471,7 +471,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979113,Poison Bomb,Epic,132278,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1316975,Predatory Strikes,Rare,1013755,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 986052,Relentless,Legendary,1178930,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-288807,Runic Defense,Uncommon,404422,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+288807,Runic Defense,Uncommon,404422,needs-code,proc on a placeholder,unverified,review batch 19: proc row + Death Rune and free Death Strike scripts; needs the build,,337-review-batch19.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81415,Swashbuckler: Shocktrooper,Epic,1176029,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 912326,Sweeping Swings,Epic,1178416,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1312677,Tactical Mastery,Rare,1013632,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -679,11 +679,11 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81128,"Ready, Set, Go!",Epic,1175941,needs-code,other placeholder,broken,,,,,
 81466,Roots of The Forest,Epic,1176045,needs-code,other placeholder,broken,,,,,
 282024,Roots of The Forest,Uncommon,404416,needs-code,other placeholder,broken,,,,,
-983020,Shadow Word: Gore,Epic,132638,needs-code,other placeholder,broken,,,,,
+983020,Shadow Word: Gore,Epic,132638,needs-code,other placeholder,unverified,review batch 19: bleed bonus snapshot per Gore aura for every chain; needs the build,,337-review-batch19.sql; patches/55-talent-fixes.ps1,,
 81166,Sniper,Epic,1175954,needs-code,other placeholder,broken,,,,,
 271709,Spellstorm,Epic,200747,needs-code,other placeholder,live (after restart),"Fire Evoked copy with no mask or proc flags, so only the script's 80% roll applies (re-read 14 Dec 2026)",,212-wave1a-data-fixes.sql,,
 965377,Spiritual Attunement,Rare,1178509,needs-code,other placeholder,broken,,,,,
-954646,Spreading Roots,Epic,132133,needs-code,other placeholder,broken,,,,,
+954646,Spreading Roots,Epic,132133,needs-code,other placeholder,unverified,"review batch 19: Mass Entanglement enchant spread gated on 954646, once; needs the build",,337-review-batch19.sql; patches/55-talent-fixes.ps1,,
 283456,Spreading Roots,Epic,202086,needs-code,other placeholder,broken,,,,,
 84378,Suffocating Roots,Epic,1176090,needs-code,other placeholder,broken,,,,,
 1591096,Trap Launcher,Artifact,200396,needs-code,other placeholder,broken,,,,,
@@ -857,7 +857,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852400,Shadow Word: Gore,Rare,404860,teaches-needs-code,teaches a broken spell,broken,,,,,
 852162,Shadowy Execution,Rare,404622,teaches-needs-code,teaches a broken spell,broken,,,,,
 852062,Shocking Finish,Rare,404522,teaches-needs-code,teaches a broken spell,broken,,,,,
-850086,Shoulder The Burden,Epic,405108,teaches-needs-code,teaches a broken spell,broken,,,,,
+850086,Shoulder The Burden,Epic,405108,teaches-needs-code,teaches a broken spell,unverified,"teaches 280215, which moves half the ally's threat since review batch 19; needs the build",,337-review-batch19.sql; patches/55-talent-fixes.ps1,,
 1398223,Siegebreaker,Artifact,200125,teaches-needs-code,teaches a broken spell,broken,,,,,
 1398189,Smoke Bomb,Artifact,200085,teaches-needs-code,teaches a broken spell,broken,,,,,
 1398159,Soul Harvest,Legendary,200049,teaches-needs-code,teaches a broken spell,broken,,,,,
