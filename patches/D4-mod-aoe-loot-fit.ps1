@@ -9,6 +9,8 @@
 # - It skipped the core handler's checks: dead players, the no-play-time flag, and interrupting a cast. Restored.
 # - Minimalist challengers (CANNOT_LOOT_ITEMS) get no area loot: its quest-item pickup went straight to the bags,
 #   past the challenge's packet block.
+# - Bots get no area loot. Their loot packets reach this hook too (PlayerbotMgr::HandleBotPackets), from map threads,
+#   and a party bot would sweep every corpse the party tagged into one window.
 $ErrorActionPreference = 'Stop'
 
 Write-Host "Patch: Fit mod-aoe-loot to CoA loot rights, the core loot checks and the Minimalist challenge"
@@ -44,6 +46,22 @@ $text = $text.Replace($main, $main + @'
 
     if (player->IsNonMeleeSpellCast(false))
         player->InterruptNonMeleeSpells(false);
+
+'@)
+
+$session = @'
+    Player* player = session->GetPlayer();
+    if (!player)
+        return true;
+
+'@
+if (([regex]::Matches($text, [regex]::Escape($session))).Count -ne 1) {
+    throw 'mod-aoe-loot changed: player lookup in CanPacketReceive not found once'
+}
+$text = $text.Replace($session, $session + @'
+    // Wildcard: (patch D4) bots loot one corpse at a time, as before.
+    if (session->IsBot())
+        return true;
 
 '@)
 
