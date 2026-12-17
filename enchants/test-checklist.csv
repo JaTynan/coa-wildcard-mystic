@@ -61,7 +61,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 003,978209,Dark Surgeon,1178679,twin,.aura 978209; .list auras shows 1573136; .lookup spell id 978209 for the tooltip,does what the (twin) tooltip says,
 003,274209,Dark Surgeon,201045,twin,.aura 274209; .list auras shows 1573136; .lookup spell id 274209 for the tooltip,does what the (twin) tooltip says,
 003,977864,Demolisher,1178642,twin,.aura 977864; .list auras shows 273786; .lookup spell id 977864 for the tooltip,does what the (twin) tooltip says,
-003,81503,Desperation,1176057,twin,.aura 81503; .list auras shows 1581832; .lookup spell id 81503 for the tooltip,does what the (twin) tooltip says,
+334,81503,Desperation,1176057,script,.aura 81503; drop below 50% health; Bloodthirst a dummy (needs the build),Bloodthirst hits about 16% harder at 50% health and up to 33% near death; no 1581832 aura,
 003,81472,Dominant Word: Shield,1176049,twin,.aura 81472; .list auras shows 270561; .lookup spell id 81472 for the tooltip,does what the (twin) tooltip says,
 003,913715,Dual Wield Specialization,1175688,twin,.aura 913715; .list auras shows 1313852; .lookup spell id 913715 for the tooltip,does what the (twin) tooltip says,
 003,983228,Elemental Equilibrium,132654,twin,.aura 983228; .list auras shows 1589159; .lookup spell id 983228 for the tooltip,does what the (twin) tooltip says,
