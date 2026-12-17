@@ -90,7 +90,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81258,Battlemage,Legendary,1175983,needs-code,other placeholder,live,linked to working twin,270272,003-twin-links-close.sql,,
 965354,Blazing Determination,Epic,1178504,needs-code,other placeholder,live,linked to working twin,1585225,003-twin-links-close.sql,,
 977906,Blood and Guts,Legendary,1178650,needs-code,other placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",273885,004-twin-links-dedup.sql,,
-274209,Dark Surgeon,Epic,201045,needs-code,other placeholder,live,linked to working twin,1573136,003-twin-links-close.sql,,
+274209,Dark Surgeon,Epic,201045,needs-code,other placeholder,unverified,review batch 25: finishers apply Surgical Treatment per combo point; wrong twin link removed; needs the build,,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
 965292,Deadly Bite,Legendary,1178480,needs-code,other placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",272353,004-twin-links-dedup.sql,,
 977864,Demolisher,Legendary,1178642,needs-code,other placeholder,live,own design scripted (spell_wcme_demolisher; no longer linked to twin 273786),,029-medium-legendaries-6.sql,,
 81111,Forked Lightning,Epic,1175934,needs-code,other placeholder,live,linked to working twin,1579746,003-twin-links-close.sql,,
@@ -112,16 +112,16 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982838,Ragefire Cleave,Epic,132623,needs-code,other placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",284950,004-twin-links-dedup.sql,,
 979755,Transference of Guilt,Epic,1178749,needs-code,other placeholder,live,linked to working twin,284368,001-twin-links.sql,,
 282208,Armor of Faith,Epic,202030,needs-code,proc on a placeholder,live,linked to working twin,1582341,003-twin-links-close.sql,,
-986038,Blade Vortex,Epic,1178928,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",1589904,004-twin-links-dedup.sql,,
-285477,Blade Vortex,Epic,201768,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",1589904,004-twin-links-dedup.sql,,
+986038,Blade Vortex,Epic,1178928,needs-code,proc on a placeholder,unverified,"review batch 25: own script (any Blade Flurry, 20% per combo point, vortex at the target, auto-attack cooldown cut, halved haste), twin link removed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
+285477,Blade Vortex,Epic,201768,needs-code,proc on a placeholder,unverified,"review batch 25: own script (any Blade Flurry, 20% per combo point), twin link removed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
 81477,Blind Rage,Epic,1176051,needs-code,proc on a placeholder,live,"linked to twin; twin given proc settings (spell_proc): fires when an attack misses, is dodged or parried",282040,005-twin-procs.sql,,
 81100,By Fire Be Purged,Epic,1175928,needs-code,proc on a placeholder,live,"linked to twin; twin given proc settings (spell_proc): fires when Fire Nova deals damage, once every 20 sec ; own duplicate effect removed",1579665,005-twin-procs.sql,,
 81473,Chaos Manifesting,Epic,1176050,needs-code,proc on a placeholder,live,linked to working twin,1581729,001-twin-links.sql,,
 282035,Chaos Manifesting,Epic,202010,needs-code,proc on a placeholder,live,linked to working twin,1581729,001-twin-links.sql,,
 301000,Circle of Life,Legendary,100185,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",1568799,004-twin-links-dedup.sql,,
 979740,Compound Power,Legendary,1178742,needs-code,proc on a placeholder,live,linked to working twin,275317,003-twin-links-close.sql,,
-84524,Counterpoise,Epic,1176114,needs-code,proc on a placeholder,live,linked to working twin,1582736,001-twin-links.sql,2026-11-03,3 Nov: no crit or haste seen with the aura; needs a closer look
-282348,Counterpoise,Epic,202284,needs-code,proc on a placeholder,live,linked to working twin,1582736,001-twin-links.sql,2026-11-03,3 Nov: no crit or haste seen with the aura; needs a closer look
+84524,Counterpoise,Epic,1176114,needs-code,proc on a placeholder,unverified,"review batch 25: own script, haste above 50% rage, crit below; twin link removed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,2026-11-03,3 Nov: no crit or haste seen with the aura; needs a closer look
+282348,Counterpoise,Epic,202284,needs-code,proc on a placeholder,unverified,"review batch 25: own script, haste above 50% rage, crit below; twin link removed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,2026-11-03,3 Nov: no crit or haste seen with the aura; needs a closer look
 1570995,Demonic Reoccurence,Legendary,200571,needs-code,proc on a placeholder,live,linked to working twin,272730,001-twin-links.sql,,
 954347,Demonic Synergy,Epic,1175905,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",283397,004-twin-links-dedup.sql,,
 913715,Dual Wield Specialization,Rare,1175688,needs-code,proc on a placeholder,live,linked to working twin,1313852,003-twin-links-close.sql,,
@@ -190,14 +190,14 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1588050,Abjurer's Ward: Frost,Rare,201298,needs-code,modifier on a placeholder,live,action: absorbing damage with a Ward takes 10 sec off Cold Snap,,007-enchant-actions.sql (part 1),,
 284752,Abjurer's Ward: Frost,Uncommon,202184,needs-code,modifier on a placeholder,live,action: absorbing damage with a Ward takes 10 sec off Cold Snap,,007-enchant-actions.sql (part 1),,
 991030,Adorned by Light,Legendary,200024,needs-code,modifier on a placeholder,live,action: direct heals grant Hand of the Adorned (the Adorned and Holy Shock parts are not done),,007-enchant-actions.sql,,
-277746,All that is Right,Epic,202386,needs-code,modifier on a placeholder,broken,action: Seal of Righteousness damage grants All that is Right,,007-enchant-actions.sql (part 1),2026-11-02,"fail: no All that is Right buff from Seal of Righteousness damage; likely a different seal damage spell ID on this server (2 Nov). One client crash during the test, cause unknown"
-282881,Arcane Charge,Epic,202052,needs-code,modifier on a placeholder,verified,action: Charge deals Arcane Charge damage (the mana part is not done),,013-action-fixes.sql,2026-11-02,"pass (2 Nov, after 013): Charge hits the target with Arcane Charge and grants the mana buff; only the target is hit, not other enemies near it (tooltip says nearby enemies on impact)"
+277746,All that is Right,Epic,202386,needs-code,modifier on a placeholder,unverified,review batch 25: own script on the three Seal of Righteousness damage spells (stock ones could never proc); needs the build,,344-review-batch25.sql; patches/55-talent-fixes.ps1,2026-11-02,"fail: no All that is Right buff from Seal of Righteousness damage; likely a different seal damage spell ID on this server (2 Nov). One client crash during the test, cause unknown"
+282881,Arcane Charge,Epic,202052,needs-code,modifier on a placeholder,unverified,review batch 25: Charge and Feral Charge hit enemies near the target; was marked verified but the area part and Feral Charge were missing; needs the build,,344-review-batch25.sql; patches/55-talent-fixes.ps1,2026-11-02,"pass (2 Nov, after 013): Charge hits the target with Arcane Charge and grants the mana buff; only the target is hit, not other enemies near it (tooltip says nearby enemies on impact)"
 986084,Beacon of Divinity,Epic,132662,needs-code,modifier on a placeholder,live,action: Holy Light heals take 3 sec off Divine Favor (the Beacon part is not done),,007-enchant-actions.sql (part 1),,
 81526,Biting Cold,Epic,1176071,needs-code,modifier on a placeholder,live,action: Deep Freeze damage cuts its remaining cooldown by 33% (first half of the tooltip only),,007-enchant-actions.sql (part 1),,
 282134,Biting Cold,Epic,202023,needs-code,modifier on a placeholder,live,action: Deep Freeze damage cuts its remaining cooldown by 33%,,007-enchant-actions.sql (part 1),,
 978724,Bulwark,Legendary,1178710,needs-code,modifier on a placeholder,live,"teaches spell 1574754, as its twin does (wcme_enchant_teach)",1590962,006-teach-twins.sql,,
 997020,Chaos Burn,Epic,132673,needs-code,modifier on a placeholder,verified,"teaches spell 1590292, as its twin does (wcme_enchant_teach)",1591152,006-teach-twins.sql,2026-11-03,pass
-281535,Chilling Blows,Epic,201939,needs-code,modifier on a placeholder,live,action: Deep Freeze damage grants Chilling Blows attack speed (the Frostbrand part is not done),,007-enchant-actions.sql,,
+281535,Chilling Blows,Epic,201939,needs-code,modifier on a placeholder,unverified,"review batch 25: Frostbrand part done (extend Deep Freeze, or cooldown cut vs stun-immune); needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
 982675,Earthborer Acid,Epic,132599,needs-code,modifier on a placeholder,live,"teaches spell 284803, as its twin does (wcme_enchant_teach)",852388,006-teach-twins.sql,,
 276397,Edge of Fury,Rare,201310,needs-code,modifier on a placeholder,live,action: Blind Revenge damage grants Edge of Fury (the Killing Spree part is not done),,007-enchant-actions.sql (part 1),,
 299938,Elemental Reload,Epic,404157,needs-code,modifier on a placeholder,live,action: Elemental Blast damage resets Chimera Shot,,007-enchant-actions.sql (part 1),,
@@ -270,7 +270,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852290,Beacon of Virtue,Rare,404750,teaches-needs-code,teaches a broken spell,live,teaches working Beacon of Virtue (277682) instead (teaches),,008-teach-namesakes.sql,,
 1133071,Binding Shot,Artifact,201018,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
 1398215,Bloodbath,Legendary,200115,teaches-needs-code,teaches a broken spell,live,teaches working Bloodbath (2304815) instead (teaches),,008-teach-namesakes.sql,,
-852219,Bloom,Rare,404679,teaches-needs-code,teaches a broken spell,live,teaches working Bloom (966753) instead (teaches),,008-teach-namesakes.sql,,
+852219,Bloom,Rare,404679,teaches-needs-code,teaches a broken spell,unverified,"review batch 25: teaches Bloom 273348 only, which now needs and uses up Seed of Life (966753 teach row removed); needs the build",,008-teach-namesakes.sql; 344-review-batch25.sql; patches/55-talent-fixes.ps1,,
 852013,Brilliant Slam,Rare,404473,teaches-needs-code,teaches a broken spell,live,teaches working Brilliant Slam (903247) instead (teaches),,008-teach-namesakes.sql,,
 851995,Burning Slam,Rare,404455,teaches-needs-code,teaches a broken spell,live,teaches working Burning Slam (903244) instead (teaches),,008-teach-namesakes.sql,,
 850138,Caltrops,Epic,405047,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
@@ -280,7 +280,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852310,Conduit,Rare,404770,teaches-needs-code,teaches a broken spell,live,teaches working Conduit (278407) instead (teaches),,008-teach-namesakes.sql,,
 1573649,Cremation,Legendary,1013982,teaches-needs-code,teaches a broken spell,verified,"teaches spell 278067, as its twin does (wcme_enchant_teach)",852304,006-teach-twins.sql,2026-11-03,pass (with Living Bomb)
 852455,Death Tap,Rare,404915,teaches-needs-code,teaches a broken spell,unverified,"patch C3: script on 288800, 10% max health for a Death Rune; needs the build (audit 12 Dec 2026)",,patches/C3-dk-enchant-fixes.ps1,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; the taught spell is now scripted by patch C3"
-850090,Divine Charge,Epic,405110,teaches-needs-code,teaches a broken spell,live,teaches working Divine Charge (280262) instead (teaches),,008-teach-namesakes.sql,,
+850090,Divine Charge,Epic,405110,teaches-needs-code,teaches a broken spell,unverified,"review batch 25: teaches Divine Charge 280260 only, which now mounts the party and tramples (280262 teach row removed); needs the build",,008-teach-namesakes.sql; 344-review-batch25.sql; patches/55-talent-fixes.ps1,,
 852452,Divine Missiles,Rare,404912,teaches-needs-code,teaches a broken spell,live,teaches working Divine Missiles (275448) instead (teaches),,008-teach-namesakes.sql,,
 991022,Divine Steed,Artifact,201131,teaches-needs-code,teaches a broken spell,verified,the taught Divine Steed now mounts you and raises speed (effects of its buff spell),,013-action-fixes.sql,2026-11-02,"pass after 013: mount, speed and buff (2 Nov)"
 852442,Divine Steed,Rare,404902,teaches-needs-code,teaches a broken spell,live (after restart),the taught Divine Steed now mounts you and raises speed (effects of its buff spell),,013-action-fixes.sql,,"2 Nov: taught spell was a placeholder (buff icon, no speed, no mount)"
@@ -2644,7 +2644,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 283547,Deadly Aim,Epic,202095,standard,,working (audit),,,,,
 272353,Deadly Bite,Epic,200834,standard,,working (audit),,,,,
 1570482,Deadly Instinct,Epic,200543,scripted,,working (audit),,,,,
-272362,Deadly Instinct,Epic,200832,scripted,,working (audit),,,,,
+272362,Deadly Instinct,Epic,200832,scripted,,unverified,"review batch 25: buff 272361 damage bonus via bonus rules (core ignores its spellmods), charges spent by Counterattack/Mongoose Bite; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
 283483,Deadly Leap,Epic,202090,standard,,working (audit),,,,,
 852344,Death Mark,Rare,404804,teaches-ok,,working (audit),,,,,
 982106,Death Sentence,Rare,1178872,standard,,working (audit),,,,,

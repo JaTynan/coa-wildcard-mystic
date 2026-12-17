@@ -14057,3 +14057,479 @@ $text = $text.Replace($original,
     "                    !WcmeB24B::OnlyTeaches(spell))`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 25 group A (17 Dec 2026; priority-2 code rows). Bound in the batch's sql/enchants rows.
+# - All that is Right (277746): the stock Seal of Righteousness damage spells (25742 from 21084/20154's script, 21085
+#   from 20154's proc) carry SPELL_ATTR3_SUPPRESS_CASTER_PROCS, so no proc row on the talent could ever see them; only
+#   the CoA copy 1125742 could. spell_wcme_b25a_all_that_is_right is bound to all three damage spells and gives one
+#   stack of 277747 whenever one of them lands damage while the talent is active (the proc-table route is removed).
+# - Arcane Charge (282881): Charge already fires the helper 282883 through the action table; Feral Charge (bear and cat,
+#   stock and CoA) did not (cat's daze carries the proc-suppress attribute). spell_wcme_b25a_arcane_charge_feral casts
+#   282883 on the Feral Charge target. The helper itself becomes area damage around that target (data).
+# - Blade Vortex (285477, Mystic Enchant 986038): was routed to the Reborn twin 1589904, whose core script only knew
+#   CoA Blade Flurry 1113877, cut Blade Flurry's cooldown by 5 sec and cast a different vortex that also extended Blade
+#   Flurry; none of that is in the tooltip. spell_wcme_b25a_blade_vortex: while any Blade Flurry (13877, 1113877) is
+#   active, a damaging melee finisher has a 20% chance per combo point to create the copies' own vortex 986043, its
+#   base raised by 10% of spell power (attack power comes from its spell_bonus_data row). The Mystic Enchant 986038
+#   also lets one-handed auto-attacks take 2 sec off Blade Flurry's cooldown (at most once per sec, gate kept on the
+#   aura), and spell_wcme_b25a_blade_vortex_location puts its vortex on the target's position (986043 itself is
+#   placed on the caster, as 285477's text allows). Its halved Blade Flurry attack speed is its own effect 2 (data).
+# - Bloom (273348, and the same-shaped 1571884): spell_wcme_b25a_bloom keeps only allies carrying the caster's Seed of
+#   Life (273347, 944827, 966246, 1571864) in both effects, and 273348 then removes that seed from each ally it healed.
+Write-Host "Patch: ability review batch 25 group A (All that is Right, Arcane Charge, Blade Vortex, Bloom)"
+& {
+$file = 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$loader = "void AddSC_AscensionMysticEnchantMechanics()`n{`n"
+$register = "    RegisterSpellScript(spell_ascension_mystic_blade_vortex);`n"
+foreach ($anchor in @($loader, $register)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionMysticEnchantMechanics.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$classes = @'
+// Wildcard (patch 55): ability review batch 25 group A (17 Dec 2026). Its sql/enchants rows bind the spell scripts.
+namespace WcmeB25A
+{
+static constexpr uint32 AllThatIsRight = 277746;
+static constexpr uint32 AllThatIsRightStack = 277747;
+static constexpr uint32 ArcaneCharge = 282881;
+static constexpr uint32 ArcaneChargeImpact = 282883;
+static constexpr uint32 BladeVortex = 986043;
+static constexpr float BladeVortexPctPerComboPoint = 20.0f;
+static constexpr float BladeVortexSpellPowerShare = 0.1f;
+static constexpr uint32 BladeVortexEnchant = 986038;
+static constexpr int32 BladeFlurryCooldownCutMs = 2000;
+static constexpr uint32 BladeFlurryCutIntervalMs = 1000;
+static constexpr uint32 BloomConsumingSeed = 273348;
+static constexpr std::array<uint32, 2> BladeFlurries = { 13877, 1113877 };
+static constexpr std::array<uint32, 4> SeedsOfLife = { 273347, 944827, 966246, 1571864 };
+
+static bool CarriesSeedFrom(Unit const* ally, ObjectGuid caster)
+{
+    return std::any_of(SeedsOfLife.begin(), SeedsOfLife.end(),
+        [ally, caster](uint32 seed) { return ally->HasAura(seed, caster); });
+}
+}
+
+// Seal of Righteousness damage (25742, 21085, 1125742): a stack of All that is Right when it deals damage.
+class spell_wcme_b25a_all_that_is_right : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b25a_all_that_is_right);
+
+    void GrantStack()
+    {
+        Unit* caster = GetCaster();
+        if (caster && GetHitDamage() > 0 && caster->HasAura(WcmeB25A::AllThatIsRight))
+            caster->CastSpell(caster, WcmeB25A::AllThatIsRightStack, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b25a_all_that_is_right::GrantStack);
+    }
+};
+
+// Feral Charge, bear and cat (16979, 49376 and CoA copies): Arcane Charge impact on the target.
+class spell_wcme_b25a_arcane_charge_feral : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b25a_arcane_charge_feral);
+
+    void Impact()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (caster && target && caster != target && caster->HasAura(WcmeB25A::ArcaneCharge) &&
+            caster->IsValidAttackTarget(target))
+            caster->CastSpell(target, WcmeB25A::ArcaneChargeImpact, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b25a_arcane_charge_feral::Impact);
+    }
+};
+
+// Blade Vortex (285477, 986038): finishers under Blade Flurry create 986043; 986038's 1H swings cut Flurry's cooldown.
+class spell_wcme_b25a_blade_vortex : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b25a_blade_vortex);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB25A::BladeVortex });
+    }
+
+    uint32 _lastFlurryCut = 0;
+    bool _flurryCutUsed = false;
+
+    static bool IsAutoAttack(ProcEventInfo const& eventInfo)
+    {
+        return (eventInfo.GetTypeMask() & PROC_FLAG_DONE_MELEE_AUTO_ATTACK) != 0;
+    }
+
+    static bool IsOneHandedSwing(Player const* player, DamageInfo const* damage)
+    {
+        Item const* weapon = player->GetWeaponForAttack(damage->GetAttackType(), true);
+        if (!weapon)
+            return false;
+        uint32 const type = weapon->GetTemplate()->InventoryType;
+        return type == INVTYPE_WEAPON || type == INVTYPE_WEAPONMAINHAND || type == INVTYPE_WEAPONOFFHAND;
+    }
+
+    static bool FlurryOnCooldown(Player const* player)
+    {
+        return std::any_of(WcmeB25A::BladeFlurries.begin(), WcmeB25A::BladeFlurries.end(),
+            [player](uint32 flurry) { return player->HasSpellCooldown(flurry); });
+    }
+
+    bool FlurryCutReady() const
+    {
+        return !_flurryCutUsed || getMSTimeDiff(_lastFlurryCut, getMSTime()) >= WcmeB25A::BladeFlurryCutIntervalMs;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        if (!player || !damage)
+            return false;
+        if (IsAutoAttack(eventInfo))
+            return GetId() == WcmeB25A::BladeVortexEnchant && IsOneHandedSwing(player, damage) && FlurryCutReady() &&
+                FlurryOnCooldown(player);
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || !spell->NeedsComboPoints() || spell->DmgClass != SPELL_DAMAGE_CLASS_MELEE ||
+            !damage->GetDamage() || !eventInfo.GetActionTarget())
+            return false;
+        if (std::none_of(WcmeB25A::BladeFlurries.begin(), WcmeB25A::BladeFlurries.end(),
+            [player](uint32 flurry) { return player->HasAura(flurry); }))
+            return false;
+        return roll_chance_f(WcmeB25A::BladeVortexPctPerComboPoint * player->GetComboPoints());
+    }
+
+    void CutBladeFlurry(Player* player)
+    {
+        for (uint32 flurry : WcmeB25A::BladeFlurries)
+            if (player->HasSpellCooldown(flurry))
+                player->ModifySpellCooldown(flurry, -WcmeB25A::BladeFlurryCooldownCutMs);
+        _lastFlurryCut = getMSTime();
+        _flurryCutUsed = true;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        if (IsAutoAttack(eventInfo))
+        {
+            CutBladeFlurry(owner->ToPlayer());
+            return;
+        }
+        SpellInfo const* vortex = sSpellMgr->AssertSpellInfo(WcmeB25A::BladeVortex);
+        int32 basePoints = vortex->Effects[EFFECT_0].BasePoints +
+            int32(owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_MAGIC) * WcmeB25A::BladeVortexSpellPowerShare);
+        owner->CastCustomSpell(eventInfo.GetActionTarget(), WcmeB25A::BladeVortex, &basePoints, nullptr, nullptr, true,
+            nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b25a_blade_vortex::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b25a_blade_vortex::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// Blade Vortex 986043 from the Mystic Enchant 986038: placed on the finisher's target.
+class spell_wcme_b25a_blade_vortex_location : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b25a_blade_vortex_location);
+
+    void AtTargetLocation(SpellDestination& dest)
+    {
+        SpellInfo const* trigger = GetTriggeringSpell();
+        Unit* target = GetSpell()->GetOriginalTarget();
+        if (trigger && trigger->Id == WcmeB25A::BladeVortexEnchant && target)
+            dest.Relocate(*target);
+    }
+
+    void Register() override
+    {
+        OnDestinationTargetSelect += SpellDestinationTargetSelectFn(
+            spell_wcme_b25a_blade_vortex_location::AtTargetLocation, EFFECT_0, TARGET_DEST_CASTER);
+    }
+};
+
+// Bloom (273348, 1571884): only allies with your Seed of Life; 273348 consumes the seed it bloomed.
+class spell_wcme_b25a_bloom : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b25a_bloom);
+
+    void KeepSeeded(std::list<WorldObject*>& targets)
+    {
+        ObjectGuid const caster = GetCaster()->GetGUID();
+        targets.remove_if([caster](WorldObject* target)
+        {
+            Unit const* ally = target->ToUnit();
+            return !ally || !WcmeB25A::CarriesSeedFrom(ally, caster);
+        });
+    }
+
+    void ConsumeSeed()
+    {
+        Unit* ally = GetHitUnit();
+        if (!ally || GetSpellInfo()->Id != WcmeB25A::BloomConsumingSeed)
+            return;
+        for (uint32 seed : WcmeB25A::SeedsOfLife)
+            ally->RemoveAurasDueToSpell(seed, GetCaster()->GetGUID());
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b25a_bloom::KeepSeeded, EFFECT_0,
+            TARGET_UNIT_SRC_AREA_ALLY);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b25a_bloom::KeepSeeded, EFFECT_1,
+            TARGET_UNIT_SRC_AREA_ALLY);
+        AfterHit += SpellHitFn(spell_wcme_b25a_bloom::ConsumeSeed);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $classes.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b25a_all_that_is_right);`n" +
+    "    RegisterSpellScript(spell_wcme_b25a_arcane_charge_feral);`n" +
+    "    RegisterSpellScript(spell_wcme_b25a_blade_vortex);`n" +
+    "    RegisterSpellScript(spell_wcme_b25a_blade_vortex_location);`n" +
+    "    RegisterSpellScript(spell_wcme_b25a_bloom);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 25 group B (17 Dec 2026; priority-2 code rows). Bound in the batch's sql/enchants rows.
+# - Chilling Blows (talent 281535, also its Mystic Enchant 1693086): each Frostbrand Attack hit adds 281535's effect 0
+#   (0.3 sec) to the player's Deep Freeze on the target; on a creature that is permanently immune to stuns (template
+#   immunity or an Ascension boss, as Creature::IsImmunedToSpell counts them) it takes 281537's amount (1.5 sec) off
+#   Deep Freeze's cooldown instead. The older enchant 81213 keeps its own rule.
+# - Dark Surgeon (talent 274209, also its Mystic Enchant 1692687): a Rogue finishing move the player casts applies
+#   Surgical Treatment (274204, a heal over time on allies within 40 yards) with one stack per combo point spent
+#   (at most 5 in all), read when the finisher lands on its target, before the core clears the points; the
+#   Premeditation clauses are the spell's own modifier and ignore-stealth effects.
+# - Counterpoise (talent 282348, Mystic Enchants 1693374, 728 (84524) and 1236090 (1582736)): every second the player
+#   above half rage has Counterpoise (Melee Haste) 84525 and the player at or below half has Counterpoise (Melee Crit)
+#   84526, never both; 1582736's own triggers (hidden copies of the same buffs, cast with no rage test) no longer run.
+# - Deadly Instinct (buff 272361 of talent 272362): its 5 charges are spent only by Counterattack and Mongoose Bite
+#   damage (other spells share its class flags); the damage itself is bonus-table rules.
+# - Divine Charge (280260): each player it reaches who is outdoors and not already mounted rides the steed (280262:
+#   mount and speed) and tramples (280261, Divine Trample 280263 every 0.5 sec) for as long as it lasts; leaving the
+#   steed ends the trample. A player on that steed can cast without being dismounted, as the Templar's Divine Charge
+#   allows.
+Write-Host "Patch: ability review batch 25 group B (Chilling Blows, Dark Surgeon, Counterpoise, Deadly Instinct, Divine Charge)"
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$loader = "void AddSC_WcmeEnchantScripts()`n{`n"
+$register = "    new wcme_epic_batch4_spells();`n"
+foreach ($anchor in @($loader, $register)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 25 group B (17 Dec 2026). Its sql/enchants rows bind the spell scripts.
+namespace WcmeB25B
+{
+static constexpr uint32 ChillingBlows = 281535;
+static constexpr uint32 ChillingBlowsCooldownCut = 281537;
+static constexpr uint32 DarkSurgeon = 274209;
+static constexpr uint32 SurgicalTreatment = 274204;
+static constexpr uint32 MaxSurgicalTreatmentStacks = 5;
+static constexpr uint32 CounterpoiseHaste = 84525;
+static constexpr uint32 CounterpoiseCrit = 84526;
+static constexpr float CounterpoiseRagePct = 50.0f;
+static constexpr uint32 DivineChargeSteed = 280262;
+static constexpr uint32 DivineChargeTrample = 280261;
+
+static bool IsPermanentlyStunImmune(Creature const* creature)
+{
+    if (creature->GetOwnerGUID().IsPlayer())
+        return false;
+    return creature->HasMechanicTemplateImmunity(1ULL << MECHANIC_STUN) || creature->IsDungeonBoss() ||
+        creature->isWorldBoss() || creature->GetCreatureTemplate()->rank == CREATURE_ELITE_WORLDBOSS;
+}
+}
+
+// Chilling Blows (281535) Frostbrand hits and Dark Surgeon (274209) finishing moves.
+class wcme_b25b_spells : public AllSpellScript
+{
+public:
+    wcme_b25b_spells() : AllSpellScript("wcme_b25b_spells", { ALLSPELLHOOK_ON_HIT_RESULT }) { }
+
+    static void ApplySurgicalTreatment(Spell* spell, Unit* caster, Unit* target)
+    {
+        SpellInfo const* info = spell->GetSpellInfo();
+        if (spell->IsTriggered() || info->SpellFamilyName != SPELLFAMILY_ROGUE || !info->NeedsComboPoints() ||
+            !caster->HasAura(WcmeB25B::DarkSurgeon))
+            return;
+        Unit const* explicitTarget = spell->m_targets.GetUnitTarget();
+        if (target != (explicitTarget ? explicitTarget : caster))
+            return;
+        uint32 const points = std::min<uint32>(caster->GetComboPoints(), WcmeB25B::MaxSurgicalTreatmentStacks);
+        for (uint32 stack = 0; stack < points; ++stack)
+            caster->CastSpell(caster, WcmeB25B::SurgicalTreatment, TRIGGERED_FULL_MASK);
+    }
+
+    void OnSpellHitResult(Spell* spell, Unit* target, uint8 missInfo, uint32 damage, uint32 /*healing*/,
+        bool /*critical*/) override
+    {
+        Unit* caster = spell ? spell->GetCaster() : nullptr;
+        if (!caster || !target || missInfo != SPELL_MISS_NONE)
+            return;
+        ApplySurgicalTreatment(spell, caster, target);
+        if (!damage || !caster->HasAura(WcmeB25B::ChillingBlows) ||
+            !WcmeNamed(spell->GetSpellInfo(), "Frostbrand Attack"))
+            return;
+        Creature const* creature = target->ToCreature();
+        if (creature && WcmeB25B::IsPermanentlyStunImmune(creature))
+        {
+            SpellInfo const* cut = sSpellMgr->AssertSpellInfo(WcmeB25B::ChillingBlowsCooldownCut);
+            WcmeCutCooldownByName(caster, "Deep Freeze", -cut->Effects[EFFECT_0].CalcValue());
+            return;
+        }
+        int32 const extension = sSpellMgr->AssertSpellInfo(WcmeB25B::ChillingBlows)->Effects[EFFECT_0].CalcValue();
+        for (auto const& [id, app] : target->GetAppliedAuras())
+        {
+            Aura* aura = app->GetBase();
+            if (aura->GetCasterGUID() == caster->GetGUID() && WcmeNamed(aura->GetSpellInfo(), "Deep Freeze") &&
+                aura->GetDuration() > 0)
+            {
+                aura->SetMaxDuration(aura->GetMaxDuration() + extension);
+                aura->SetDuration(aura->GetDuration() + extension);
+            }
+        }
+    }
+};
+
+// Counterpoise (282348, 84524, 1582736): melee haste above half rage, melee crit otherwise.
+class spell_wcme_b25b_counterpoise : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b25b_counterpoise);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB25B::CounterpoiseHaste, WcmeB25B::CounterpoiseCrit });
+    }
+
+    void Tick(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        if (aurEff->GetEffIndex() != EFFECT_0)
+            return;
+        Unit* owner = GetTarget();
+        bool const high = owner->GetPowerPct(POWER_RAGE) > WcmeB25B::CounterpoiseRagePct;
+        uint32 const wanted = high ? WcmeB25B::CounterpoiseHaste : WcmeB25B::CounterpoiseCrit;
+        owner->RemoveAurasDueToSpell(high ? WcmeB25B::CounterpoiseCrit : WcmeB25B::CounterpoiseHaste);
+        if (!owner->HasAura(wanted))
+            owner->CastSpell(owner, wanted, true);
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(WcmeB25B::CounterpoiseHaste);
+        GetTarget()->RemoveAurasDueToSpell(WcmeB25B::CounterpoiseCrit);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b25b_counterpoise::Tick, EFFECT_ALL, SPELL_AURA_ANY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b25b_counterpoise::HandleRemove, EFFECT_0, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Deadly Instinct (272361): only Counterattack and Mongoose Bite spend its charges.
+class spell_wcme_b25b_deadly_instinct : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b25b_deadly_instinct);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return WcmeNamedAny(eventInfo.GetSpellInfo(), { "Counterattack", "Mongoose Bite" });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b25b_deadly_instinct::CheckProc);
+    }
+};
+
+// Divine Charge (280260): every player it reaches rides the steed and tramples while it lasts.
+class spell_wcme_b25b_divine_charge : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b25b_divine_charge);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB25B::DivineChargeSteed, WcmeB25B::DivineChargeTrample });
+    }
+
+    void HandleApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* rider = GetTarget();
+        Unit* caster = GetCaster();
+        if (!caster || !rider->IsPlayer() || !rider->IsAlive() || !rider->IsOutdoors() || rider->IsMounted() ||
+            rider->IsInFlight() || rider->GetVehicle())
+            return;
+        rider->CastSpell(rider, WcmeB25B::DivineChargeSteed, TRIGGERED_FULL_MASK, nullptr, aurEff, caster->GetGUID());
+        if (rider->HasAura(WcmeB25B::DivineChargeSteed, caster->GetGUID()))
+            rider->CastSpell(rider, WcmeB25B::DivineChargeTrample, TRIGGERED_FULL_MASK, nullptr, aurEff,
+                caster->GetGUID());
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(WcmeB25B::DivineChargeSteed, GetCasterGUID());
+        GetTarget()->RemoveAurasDueToSpell(WcmeB25B::DivineChargeTrample, GetCasterGUID());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b25b_divine_charge::HandleApply, EFFECT_0, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b25b_divine_charge::HandleRemove, EFFECT_0,
+            SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Divine Charge steed (280262): leaving the steed ends the trample.
+class spell_wcme_b25b_divine_charge_steed : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b25b_divine_charge_steed);
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(WcmeB25B::DivineChargeTrample, GetCasterGUID());
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b25b_divine_charge_steed::HandleRemove, EFFECT_0,
+            SPELL_AURA_MOUNTED, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b25b_spells();`n" +
+    "    RegisterSpellScript(spell_wcme_b25b_counterpoise);`n" +
+    "    RegisterSpellScript(spell_wcme_b25b_deadly_instinct);`n" +
+    "    RegisterSpellScript(spell_wcme_b25b_divine_charge);`n" +
+    "    RegisterSpellScript(spell_wcme_b25b_divine_charge_steed);`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$steed = "bool Unit::IsOnDivineSteed() const`n{`n"
+if (([regex]::Matches($text, [regex]::Escape($steed))).Count -ne 1) { throw "Core changed: Unit.cpp has no single: $($steed.Split("`n")[0])" }
+$general = @'
+    // Wildcard (patch 55): ability review batch 25 group B (17 Dec 2026). The general Divine Charge steed (280262).
+    if (IsMounted() && !IsInFlight() && HasAura(280262))
+        return true;
+'@
+$text = $text.Replace($steed, $steed + $general.Replace("`r`n", "`n") + "`n")
+Set-Content $file $text -NoNewline
+}
