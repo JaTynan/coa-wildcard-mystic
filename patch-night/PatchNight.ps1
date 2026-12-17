@@ -333,15 +333,16 @@ function FetchRepo {
                         $from = if ($folder -match '=\s*\.\s*$') { $root } else { Join-Path $root $target }
                         if (-not (Test-Path (Join-Path $from "$target.toc"))) { throw "no $target.toc in $source" }
                         $to = Join-Path $addons $target
+                        if ($parts.Count -ge 4 -and $parts[3] -eq 'off') {
+                            $toc = Join-Path $from "$target.toc"
+                            $tocText = [IO.File]::ReadAllText($toc)
+                            if ($tocText -notmatch '(?im)^##\s*LoadOnDemand:\s*1\s*$') {
+                                $tocText = $tocText -replace '(?im)^##\s*DefaultState:.*\r?\n?', ''
+                                [IO.File]::WriteAllText($toc, "## DefaultState: disabled`r`n" + $tocText)
+                            }
+                        }
                         if (Test-Path $to) { Remove-Item $to -Recurse -Force }
                         Copy-Item $from $to -Recurse -Force
-                        $toc = Join-Path $to "$target.toc"
-                        $tocText = [IO.File]::ReadAllText($toc)
-                        if ($parts.Count -ge 4 -and $parts[3] -eq 'off' -and
-                            $tocText -notmatch '(?im)^##\s*LoadOnDemand:\s*1\s*$') {
-                            $tocText = $tocText -replace '(?im)^##\s*DefaultState:.*\r?\n?', ''
-                            [IO.File]::WriteAllText($toc, "## DefaultState: disabled`r`n" + $tocText)
-                        }
                     }
                     $pins[$source] = $commit
                     Log "Installed the third-party addon(s) $($targets -join ', ') from $source at $($commit.Substring(0, 7)) in $addons."
