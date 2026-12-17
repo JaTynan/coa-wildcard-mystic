@@ -1145,7 +1145,7 @@ modules\mod_ollama_chat.conf | OllamaChat.RateLimit.GlobalPerMinute = 100
 modules\mod_ollama_chat.conf | OllamaChat.GestureChance = 20
 modules\mod_ollama_chat.conf | OllamaChat.EmoteReplyChance = 90
 # Area loot (17 Dec, James; module mod-aoe-loot, folder aoe-loot): opening one corpse also loots every other corpse you
-# may loot within AOELoot.Range yards (up to 20), gold included; works in groups too. AOELoot.Message is its login
+# or your party tagged within AOELoot.Range yards, gold included; works in groups too. AOELoot.Message is its login
 # chat line (off). AOELoot.MailEnable 0 = items that do not fit your bags stay in the loot window, not mailed. Players can
 # turn it off for themselves with .aoeloot off. Read on every loot window; needs the build with the module.
 modules\mod_aoe_loot.conf | AOELoot.Enable = 1

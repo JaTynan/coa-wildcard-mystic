@@ -11,7 +11,7 @@ It lays out a scratch workspace the way .github/workflows/build-worldserver.yml 
   4. core/modules/mod-playerbots at squid_sha, core/modules/mod-dungeon-clear at dungeon_sha,
      _build/ (sparse: patches) at build_sha
   5. the official build's two module patches, checksum checked  git -C <module> apply --check, then apply
-  6. core/modules/mod-ollama-chat at the commit pinned in the workflow file
+  6. core/modules/mod-ollama-chat and core/modules/mod-aoe-loot at the commits pinned in the workflow file
   7. every patches/*.ps1, in name order, from the workspace root, with pwsh
   8. report: OK / FAIL per patch and script with the thrown message, the files each script touched,
      a cheap text check of the C++ that was touched, git diff --stat for core and each module.
@@ -80,6 +80,7 @@ MIRRORED_STEPS = [
     "The official build's module patches (its repository at the release's commit)",
     "Apply the official build's module patches (SQUID's auction house bot off, as the manager's build does)",
     "AI chat for bots (mod-ollama-chat, pinned; off until its config enables it)",
+    "Area loot (mod-aoe-loot, pinned; settings in aoe-loot/)",
     "Apply our patch scripts (patches/*.ps1, in name order; see CHANGES.md)",
 ]
 STEP_AFTER = "Place the modules where the core expects them (as the manager's build does)"
@@ -92,6 +93,7 @@ REPOS = {
     "dungeon": "Zyth45/mod-dungeon-clear",
     "build": "Corfirean/coa-server-build",
     "ollama": "DustinHendrickson/mod-ollama-chat",
+    "aoeloot": "azerothcore/mod-aoe-loot",
 }
 
 # Checked out as on the windows-latest runner: the workflow sets core.autocrlf=false, and Git for Windows'
@@ -108,7 +110,7 @@ param([string]$StopAfter = '', [switch]$FailFast)
 $ErrorActionPreference = 'Stop'
 function Get-State {
     $state = @{}
-    foreach ($repo in @('core', 'core/modules/mod-playerbots', 'core/modules/mod-dungeon-clear', 'core/modules/mod-ollama-chat')) {
+    foreach ($repo in @('core', 'core/modules/mod-playerbots', 'core/modules/mod-dungeon-clear', 'core/modules/mod-ollama-chat', 'core/modules/mod-aoe-loot')) {
         if (-not (Test-Path "$repo/.git")) { continue }
         foreach ($line in @(git -C $repo diff --numstat)) { if ($line) { $p = $line -split "`t"; $state["$repo/$($p[2])"] = "+$($p[0]) -$($p[1])" } }
         foreach ($line in @(git -C $repo ls-files --others --exclude-standard)) { if ($line) { $state["$repo/$line"] = 'new file' } }
@@ -203,16 +205,20 @@ def obtain(repository, sha, dest, cache, sparse=None):
 
 
 def read_workflow(repo):
-    """The pinned mod-ollama-chat commit, and whether the workflow still has the steps this script mirrors."""
+    """The pinned mod-ollama-chat and mod-aoe-loot commits, and whether the workflow still has the steps this script
+    mirrors."""
     path = repo / WORKFLOW
     text = path.read_text(encoding="utf-8")
     pin = re.search(r"repository:\s*DustinHendrickson/mod-ollama-chat\s*\n\s*ref:\s*([0-9a-f]{40})", text)
     if not pin:
         raise Setup(f"{WORKFLOW}: the pinned mod-ollama-chat commit was not found. Re-read the workflow.")
+    aoe = re.search(r"repository:\s*azerothcore/mod-aoe-loot\s*\n\s*ref:\s*([0-9a-f]{40})", text)
+    if not aoe:
+        raise Setup(f"{WORKFLOW}: the pinned mod-aoe-loot commit was not found. Re-read the workflow.")
     build = text[text.index("\n  build:"):]
     names = re.findall(r"^      - name: (.+?)\s*$", build, flags=re.M)
     upto = names[:names.index(STEP_AFTER)] if STEP_AFTER in names else names
-    return pin.group(1), (None if upto == MIRRORED_STEPS else upto)
+    return pin.group(1), aoe.group(1), (None if upto == MIRRORED_STEPS else upto)
 
 
 def resolve(repo, release):
@@ -468,7 +474,7 @@ def main():
         raise Setup(f"--stop-after {args.stop_after}: no script starts with {args.stop_after}-")
 
     say(f"Pre-flight for {patches}")
-    ollama_sha, workflow_steps = read_workflow(repo)
+    ollama_sha, aoe_sha, workflow_steps = read_workflow(repo)
     if workflow_steps is not None:
         say("WARNING: the workflow's source steps are not the ones this script mirrors. It may no longer prepare the")
         say("         sources as the build does. Re-read .github/workflows/build-worldserver.yml against preflight.py.")
@@ -476,7 +482,7 @@ def main():
     lock = resolve(repo, args.release)
     say(f"Release {lock['tag']}: core {lock['core_sha'][:12]}, SQUID {lock['squid_sha'][:12]} ({lock.get('squid_tag', '')}), "
         f"Dungeon Clear {lock.get('dungeon_sha', '')[:12] or 'not in this release'}, "
-        f"mod-ollama-chat {ollama_sha[:12]} (pinned in the workflow)")
+        f"mod-ollama-chat {ollama_sha[:12]}, mod-aoe-loot {aoe_sha[:12]} (pinned in the workflow)")
     say(f"PowerShell {version} ({pwsh}); {len(patch_files)} *.patch, {len(script_files)} *.ps1")
 
     if args.workspace:
@@ -488,7 +494,7 @@ def main():
         workspace = outside_repo(tempfile.mkdtemp(prefix="wildcard-preflight-"), "The workspace")
     say(f"Workspace {workspace}" + (" (kept)" if args.keep else ""))
 
-    results = {"release": lock["tag"], "lock": lock, "ollama_sha": ollama_sha, "patches_dir": str(patches),
+    results = {"release": lock["tag"], "lock": lock, "ollama_sha": ollama_sha, "aoe_loot_sha": aoe_sha, "patches_dir": str(patches),
                "patch_files": [], "module_patches": [], "scripts": [], "parse_errors": [], "naming": problems,
                "lint": None}
     failed = False
@@ -559,6 +565,9 @@ def main():
         step = time.time()
         obtain(REPOS["ollama"], ollama_sha, workspace / "core/modules/mod-ollama-chat", cache)
         say(f"== AI chat for bots, mod-ollama-chat ({time.time() - step:.0f} s)")
+        step = time.time()
+        obtain(REPOS["aoeloot"], aoe_sha, workspace / "core/modules/mod-aoe-loot", cache)
+        say(f"== Area loot, mod-aoe-loot ({time.time() - step:.0f} s)")
 
         scripts_seconds = 0.0
         if args.no_scripts:
@@ -638,7 +647,8 @@ def main():
             results["order"] = order
             scripts_seconds = time.time() - step
 
-        repos = ["core", "core/modules/mod-playerbots", "core/modules/mod-dungeon-clear", "core/modules/mod-ollama-chat"]
+        repos = ["core", "core/modules/mod-playerbots", "core/modules/mod-dungeon-clear", "core/modules/mod-ollama-chat",
+                 "core/modules/mod-aoe-loot"]
         lint_errors, lint_warnings, lint_checked = [], [], 0
         if not args.no_lint:
             lint_errors, lint_warnings, lint_checked = lint(workspace, repos)

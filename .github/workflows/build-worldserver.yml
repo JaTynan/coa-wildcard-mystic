@@ -197,6 +197,13 @@ jobs:
           ref: 906eb2a45f5b3b815a281977005371193517eb32
           path: core/modules/mod-ollama-chat
 
+      - name: Area loot (mod-aoe-loot, pinned; settings in aoe-loot/)
+        uses: actions/checkout@v7
+        with:
+          repository: azerothcore/mod-aoe-loot
+          ref: 957f9a1a686141d96c8b55e9431bfe2a0fb26e46
+          path: core/modules/mod-aoe-loot
+
       - name: Apply our patch scripts (patches/*.ps1, in name order; see CHANGES.md)
         shell: pwsh
         run: |
@@ -221,13 +228,6 @@ jobs:
             if ($LASTEXITCODE -ge 8) { throw "copying $pack failed ($LASTEXITCODE)" }
           }
           $global:LASTEXITCODE = 0
-
-      - name: Area loot (mod-aoe-loot, pinned; settings in aoe-loot/)
-        uses: actions/checkout@v7
-        with:
-          repository: azerothcore/mod-aoe-loot
-          ref: 957f9a1a686141d96c8b55e9431bfe2a0fb26e46
-          path: core/modules/mod-aoe-loot
 
       - name: Cache Boost and MySQL
         uses: actions/cache@v6
