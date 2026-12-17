@@ -335,6 +335,13 @@ function FetchRepo {
                         $to = Join-Path $addons $target
                         if (Test-Path $to) { Remove-Item $to -Recurse -Force }
                         Copy-Item $from $to -Recurse -Force
+                        $toc = Join-Path $to "$target.toc"
+                        $tocText = [IO.File]::ReadAllText($toc)
+                        if ($parts.Count -ge 4 -and $parts[3] -eq 'off' -and
+                            $tocText -notmatch '(?im)^##\s*LoadOnDemand:\s*1\s*$' -and
+                            $tocText -notmatch '(?im)^##\s*DefaultState:\s*disabled\s*$') {
+                            [IO.File]::WriteAllText($toc, "## DefaultState: disabled`r`n" + $tocText)
+                        }
                     }
                     $pins[$source] = $commit
                     Log "Installed the third-party addon(s) $($targets -join ', ') from $source at $($commit.Substring(0, 7)) in $addons."

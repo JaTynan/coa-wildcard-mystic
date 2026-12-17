@@ -88,9 +88,14 @@ If the freeze comes back, look for a new per-enchant call inside the loop over `
 
 ## Third-party addons (`addon/third-party-addons.txt`)
 
-Eleven GitHub repositories as of 2026-11-22 (DragonUI, Details, ActionBarSaver, AtlasLoot, Clique, Decursive,
-MikScrollingBattleText, MoveAnything, Omen, OmniBar, SuperDuperMacro). One line each:
-`owner/repository | 40-character commit | Folder, Folder` (`Name=.` copies the repository's root as `Name`).
+Seventeen GitHub repositories as of 2026-12-17 (DragonUI, Details, ActionBarSaver, AtlasLoot, Clique, Decursive,
+MikScrollingBattleText, MoveAnything, Omen, OmniBar, SuperDuperMacro; then WeakAuras, DBM, Pawn, Leatrix_Plus, ElvUI,
+Bagnon from FlorianBerthold's CoA forks). One line each:
+`owner/repository | 40-character commit | Folder, Folder [| off]` (`Name=.` copies the repository's root as `Name`).
+
+- `off` (lines added from 17 Dec 2026): patch night writes `## DefaultState: disabled` into each installed folder's
+  `.toc` (load-on-demand folders skipped), so the addon starts off on every install, existing ones too. Safe only for
+  an addon nobody has used yet: on an addon players already run it would switch theirs off (#429).
 
 - Their code is never kept in this repository; patch night downloads each at its pinned commit from GitHub.
 - A branch name instead of a commit is rejected (the line is skipped with a WARN in `patch-night.log`).
