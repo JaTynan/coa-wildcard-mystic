@@ -9749,8 +9749,11 @@ $edits += ,@(@'
             if (app->GetBase()->GetCasterGUID() == caster->GetGUID() && info->SpellFamilyName == SPELLFAMILY_PALADIN &&
                 !info->IsPassive() && info->SpellName[0] && std::strncmp(info->SpellName[0], "Seal of ", 8) == 0)
             {
-                seal = app->GetBase();
-                break;
+                bool const elements = WcmeNamed(info, "Seal of Elements");
+                if (!seal || !elements)
+                    seal = app->GetBase();
+                if (!elements)
+                    break;
             }
         }
         if (!seal || !target->IsAlive())
@@ -9804,6 +9807,8 @@ $edits += ,@(@'
                     nullptr, effect);
                 if (proc && proc->Cooldown > Milliseconds::zero())
                     seal->AddProcCooldown(proc, now);
+                else if (WcmeNamed(sealInfo, "Seal of Justice"))
+                    seal->AddProcCooldown(now + Milliseconds(10000));
             }
             return;
         }
