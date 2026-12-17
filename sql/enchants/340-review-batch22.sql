@@ -10,7 +10,7 @@
 --    all three makes them one state: when one is used or runs out, the other two go.
 -- Until the build, Demolisher stacks only from Mortal Strike as before and Ready to Demolish! does nothing (the script
 -- names are unknown and logged).
--- Lead: if this file is ever dropped, 000-reset should put the core's 273786 proc row back (see report).
+-- 000-reset puts the core's own 273786 proc row back, so dropping this file restores it.
 -- Safe to run again: 000-reset removes owned spell_proc rows and every spell_wcme_ binding first. Not tested in game.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 273786);
@@ -35,25 +35,37 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 -- 1. Feral Aggression (talent 16858-16860): spell_wcme_b22d_feral_aggression refreshes attack power when the talent's
 --    form-only aura comes or goes; the attack power update adds 50/100/150% of the level in Cat, Bear and Dire Bear
 --    Form (top rank held).
--- 2. Survival Instincts (61336): spell_wcme_b22d_survival_instincts allows the cast only in Cat, Bear or Dire Bear
---    Form and, while it lasts, recalculates Nurturing Instinct's healing received auras.
--- 3. Nurturing Instinct's healing received auras (47179, 47180; the Reborn copy's 1147179, 1147180):
---    spell_wcme_b22d_nurturing_instinct makes them count three times while Survival Instincts is up.
+-- 2. Survival Instincts (61336 and its copies 1161336, 1511336): spell_wcme_b22d_survival_instincts allows the cast
+--    only in Cat, Bear or Dire Bear Form. The copy 1511336 (an advancement you can pick) had no script at all, so it
+--    gave no health: it now uses the core's spell_dru_survival_instincts, as 61336 and 1161336 already do.
+-- 3. Survival Instincts triples Nurturing Instinct's healing received through SpellAffect data, which the core already
+--    reads: SpellAffect.dbc names 47179/47180 (the helpers both the talent and its Reborn copy teach), and the two
+--    rows below name the Reborn helpers 1147179/1147180 too, so every helper id gets the same x3 and nothing more.
+--    Nurturing Instinct stays Cat Form only, as its talent tooltip says, so the x3 shows in Cat Form.
 -- Typhoon, Mystic Companion and Adumbral Companion need no rows (already live; see the batch report).
--- Until the build, these script names are unknown and logged; nothing changes in game.
--- Safe to run again: 000-reset removes every spell_wcme_ binding first. Not tested in game: unverified.
+-- Until the build, the spell_wcme_b22d_ names are unknown and logged; the 1511336 binding and the SpellAffect rows need
+-- no build.
+-- Lead: 'spell_dru_survival_instincts' is in 000-reset's core_script list.
+-- Safe to run again: 000-reset removes owned core_script bindings, every spell_wcme_ binding and every
+-- wcme_spellaffect_dbc row first, and this file deletes its own rows before inserting. Not tested in game: unverified.
+
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('core_script', 1511336);
 
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (16858, 16859, 16860) AND
     `ScriptName` = 'spell_wcme_b22d_feral_aggression';
-DELETE FROM `spell_script_names` WHERE `spell_id` = 61336 AND `ScriptName` = 'spell_wcme_b22d_survival_instincts';
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (47179, 47180, 1147179, 1147180) AND
-    `ScriptName` = 'spell_wcme_b22d_nurturing_instinct';
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (61336, 1161336, 1511336) AND
+    `ScriptName` = 'spell_wcme_b22d_survival_instincts';
+DELETE FROM `spell_script_names` WHERE `spell_id` = 1511336 AND `ScriptName` = 'spell_dru_survival_instincts';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (16858, 'spell_wcme_b22d_feral_aggression'),
 (16859, 'spell_wcme_b22d_feral_aggression'),
 (16860, 'spell_wcme_b22d_feral_aggression'),
 (61336, 'spell_wcme_b22d_survival_instincts'),
-(47179, 'spell_wcme_b22d_nurturing_instinct'),
-(47180, 'spell_wcme_b22d_nurturing_instinct'),
-(1147179, 'spell_wcme_b22d_nurturing_instinct'),
-(1147180, 'spell_wcme_b22d_nurturing_instinct');
+(1161336, 'spell_wcme_b22d_survival_instincts'),
+(1511336, 'spell_wcme_b22d_survival_instincts'),
+(1511336, 'spell_dru_survival_instincts');
+
+DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` IN (962060, 962061);
+INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES
+(962060, 61336, 1147179),
+(962061, 61336, 1147180);

@@ -13367,6 +13367,8 @@ Set-Content $file $text -NoNewline
 # ---- Ability review, batch 22 group C (17 Dec 2026). Bound in the batch's sql/enchants rows (review batch 22 group C).
 # - Warbringer (talent 57499, rank 2 857499): charging with rank 1 now removes your movement slowing effects half the
 #   time (50%); rank 2, the Bronzebeard copy 1157499 (Intervene) and any other holder of the effect still always do.
+#   Only a real cast (the spell being prepared) rolls or frees you: can-cast probes from bots and rotation assist
+#   neither re-roll nor remove slows.
 # - Demolisher (talent 273786, also its Mystic Enchant 1692906): Mortal Strike already put Demolish (273795) on the
 #   target. Now each of your melee critical strikes (auto attacks and melee abilities) on a target with your Demolish
 #   adds a stack and refreshes it; once it is at its 6 stacks, your next melee critical strike on it spends them. If you
@@ -13391,8 +13393,8 @@ $anchor = @'
                             m_caster->RemoveMovementImpairingAuras(true);
 '@.Replace("`r`n", "`n")
 $replacement = @'
-                        // Wildcard (patch 55): Warbringer rank 1 (57499) frees you half the time; other ranks always.
-                        if (strict)
+                        // Wildcard (patch 55): Warbringer rank 1 (57499) frees you half the time, once per real cast.
+                        if (strict && m_spellState == SPELL_STATE_PREPARING)
                         {
                             bool always = false;
                             bool half = false;
@@ -13558,12 +13560,14 @@ Set-Content $file $text -NoNewline
 # - Feral Aggression (talent 16858-16860): its second effect, attack power equal to 50/100/150% of the character's
 #   level in Cat, Bear and Dire Bear Form, had no code. The attack power update now adds it (top rank held only) and
 #   the talent refreshes attack power when its aura comes or goes (the aura itself only exists in those forms).
-# - Survival Instincts (61336): while it is up, Nurturing Instinct's healing-received auras (47179, 47180 and the
-#   Reborn copy's 1147179, 1147180) count three times (its own effect 1, +200%), recalculated when Survival Instincts
-#   starts or ends and whenever Nurturing Instinct is applied during it. Casting it is limited to Cat, Bear and Dire
-#   Bear Form (the core's own check also let Ghost Wolf and the Venomancer forms through).
+# - Survival Instincts (61336, and the copies 1161336 and 1511336): casting it is limited to Cat, Bear and Dire Bear
+#   Form (the core's own check also let Ghost Wolf and the Venomancer forms through). Tripling Nurturing Instinct needs
+#   no code: SpellAffect.dbc already points 61336's +200% at 47179/47180, and the core recalculates them as Survival
+#   Instincts starts and ends (the batch's sql/enchants rows add the Reborn helpers 1147179/1147180).
+# - Nurturing Instinct itself stays Cat Form only, as its talent tooltip says (only the unused helper text names
+#   Bear), so Survival Instincts triples it in Cat Form.
 # - Typhoon, Mystic Companion and Adumbral Companion need nothing here (see the batch report).
-Write-Host "Patch: ability review batch 22 group D (Feral Aggression attack power, Survival Instincts and Nurturing Instinct)"
+Write-Host "Patch: ability review batch 22 group D (Feral Aggression, Survival Instincts)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
@@ -13577,8 +13581,6 @@ $class = @'
 namespace WcmeB22D
 {
 static constexpr std::array<uint32, 3> FeralAggression = { 16858, 16859, 16860 };
-static constexpr uint32 SurvivalInstincts = 61336;
-static constexpr std::array<uint32, 4> NurturingInstinctHealingTaken = { 47179, 47180, 1147179, 1147180 };
 
 static bool InCatOrBearForm(Unit const* unit)
 {
@@ -13632,7 +13634,7 @@ class spell_wcme_b22d_feral_aggression : public AuraScript
     }
 };
 
-// Survival Instincts (61336): Cat, Bear or Dire Bear Form only.
+// Survival Instincts (61336, 1161336, 1511336): Cat, Bear or Dire Bear Form only.
 class spell_wcme_b22d_survival_instincts : public SpellScript
 {
     PrepareSpellScript(spell_wcme_b22d_survival_instincts);
@@ -13648,51 +13650,10 @@ class spell_wcme_b22d_survival_instincts : public SpellScript
     }
 };
 
-// Survival Instincts (61336): Nurturing Instinct's healing received is worked out again as it starts and ends.
-class spell_wcme_b22d_survival_instincts_aura : public AuraScript
-{
-    PrepareAuraScript(spell_wcme_b22d_survival_instincts_aura);
-
-    void Recalculate(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
-    {
-        for (uint32 id : WcmeB22D::NurturingInstinctHealingTaken)
-            if (AuraEffect* nurturing = GetTarget()->GetAuraEffect(id, EFFECT_0))
-                nurturing->RecalculateAmount();
-    }
-
-    void Register() override
-    {
-        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b22d_survival_instincts_aura::Recalculate, EFFECT_1,
-            SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
-        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b22d_survival_instincts_aura::Recalculate, EFFECT_1,
-            SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
-    }
-};
-
-// Nurturing Instinct's healing received (47179, 47180, 1147179, 1147180): raised by Survival Instincts' effect 1.
-class spell_wcme_b22d_nurturing_instinct : public AuraScript
-{
-    PrepareAuraScript(spell_wcme_b22d_nurturing_instinct);
-
-    void Amount(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
-    {
-        canBeRecalculated = true;
-        if (AuraEffect const* instincts = GetUnitOwner()->GetAuraEffect(WcmeB22D::SurvivalInstincts, EFFECT_1))
-            amount = int32(int64(amount) * (100 + instincts->GetAmount()) / 100);
-    }
-
-    void Register() override
-    {
-        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b22d_nurturing_instinct::Amount, EFFECT_0,
-            SPELL_AURA_MOD_HEALING_PCT);
-    }
-};
-
 '@
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    new wcme_b22d_feral_aggression();`n" +
     "    RegisterSpellScript(spell_wcme_b22d_feral_aggression);`n" +
-    "    RegisterSpellAndAuraScriptPair(spell_wcme_b22d_survival_instincts, spell_wcme_b22d_survival_instincts_aura);`n" +
-    "    RegisterSpellScript(spell_wcme_b22d_nurturing_instinct);`n")
+    "    RegisterSpellScript(spell_wcme_b22d_survival_instincts);`n")
 Set-Content $file $text -NoNewline
 }
