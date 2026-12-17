@@ -9742,7 +9742,7 @@ $edits += ,@(@'
     // Wildcard (patch 55): Unsealed (825958, the Improved Judgements capstone) triggers whichever seal is active.
     static void UnsealedSeal(Unit* caster, Unit* target)
     {
-        Aura const* seal = nullptr;
+        Aura* seal = nullptr;
         for (auto const& [id, app] : caster->GetAppliedAuras())
         {
             SpellInfo const* info = app->GetBase()->GetSpellInfo();
@@ -9789,14 +9789,22 @@ $edits += ,@(@'
             AuraEffect const* effect = seal->GetEffect(i);
             if (!effect || effect->GetAuraType() != SPELL_AURA_PROC_TRIGGER_SPELL || !sealInfo->Effects[i].TriggerSpell)
                 continue;
+            TimePoint const now = GameTime::SteadyNow();
+            if (seal->IsProcOnCooldown(now))
+                return;
             float chance = 100.0f;
-            if (SpellProcEntry const* proc = sSpellMgr->GetSpellProcEntry(sealInfo->Id))
+            SpellProcEntry const* proc = sSpellMgr->GetSpellProcEntry(sealInfo->Id);
+            if (proc)
                 chance = proc->ProcsPerMinute > 0.0f ?
                     caster->GetPPMProcChance(caster->GetAttackTime(BASE_ATTACK), proc->ProcsPerMinute, sealInfo) :
                     proc->Chance;
             if (roll_chance_f(chance))
+            {
                 caster->CastCustomSpell(sealInfo->Effects[i].TriggerSpell, SPELLVALUE_MAX_TARGETS, 3, target, true,
                     nullptr, effect);
+                if (proc && proc->Cooldown > Milliseconds::zero())
+                    seal->AddProcCooldown(proc, now);
+            }
             return;
         }
     }
