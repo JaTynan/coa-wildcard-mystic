@@ -329,7 +329,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852457,Soul Reaper,Rare,404917,teaches-needs-code,teaches a broken spell,broken,,,,2026-11-03,"taught spell is only the buff piece (15% melee range and cast speed, no tooltip); taken out of 008 (3 Nov)"
 852402,Stone Shard,Rare,404862,teaches-needs-code,teaches a broken spell,live,teaches working Stone Shard (983049) instead (teaches),,008-teach-namesakes.sql,,
 1590422,Stoneclaw,Epic,1013988,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
-850127,Sunwell,Epic,405083,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
+850127,Sunwell,Epic,405083,teaches-needs-code,teaches a broken spell,unverified,"teaches 280645, which removes charm, fear and sleep every 3 s since review batch 20 (data only)",,338-review-batch20.sql,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
 1398163,Tame Dragonkin,Legendary,200053,teaches-needs-code,teaches a broken spell,verified,teaches working Tame Dragonkin (91634) instead (teaches),,008-teach-namesakes.sql,2026-11-03,"pass: call, dismiss, revive"
 1398162,Tether Elemental,Legendary,200052,teaches-needs-code,teaches a broken spell,verified,teaches working Tether Elemental (91606) instead (teaches),,008-teach-namesakes.sql,2026-11-03,"pass: raise, revive, dismiss"
 1398256,Tidal Force,Rare,200164,teaches-needs-code,teaches a broken spell,verified,teaches working Tidal Force (1155166) instead (teaches),,008-teach-namesakes.sql,2026-11-03,pass
@@ -483,7 +483,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81327,Hailstorm,Epic,1176009,needs-code,transform,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 990020,Harbinger of Pestilence,Legendary,1178944,needs-code,transform,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81337,Rain of Arrows,Epic,1176010,needs-code,transform,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-982592,Wraith,Epic,132585,needs-code,transform,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+982592,Wraith,Epic,132585,needs-code,transform,unverified,"review batch 20: teaches 982593 (wcme_enchant_teach), heal on end, per-point scaling, Ghastly Wraith +10% hooked; needs the build",,338-review-batch20.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1312840,Arcane Focus,Rare,1013643,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1580923,Charged Up,Epic,201107,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 277082,Electrical Discharge,Epic,201363,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -531,7 +531,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81216,Do The Stance Dance,Epic,1175969,needs-code,modifier on a placeholder,broken,,,,,
 81263,Down For The Count,Epic,1175985,needs-code,modifier on a placeholder,broken,,,,,
 281649,Down For The Count,Epic,201951,needs-code,modifier on a placeholder,broken,,,,,
-1435693,Draconic Knowledge,Epic,1013611,needs-code,modifier on a placeholder,broken,,,,,
+1435693,Draconic Knowledge,Epic,1013611,needs-code,modifier on a placeholder,unverified,review batch 20: spell power helper 1445686 16% per tooltip (owned spell_dbc row),,338-review-batch20.sql,,
 81223,Drunken Brawler,Epic,1175974,needs-code,modifier on a placeholder,broken,,,,,
 81110,Duck Hunting,Epic,1175933,needs-code,modifier on a placeholder,broken,,,,,
 278033,Elemental Burst,Epic,202399,needs-code,modifier on a placeholder,broken,,,,,
@@ -623,7 +623,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 299180,Tempered by Chaos,Epic,404186,needs-code,modifier on a placeholder,broken,,,,,
 977972,Temporal Shift,Legendary,1178666,needs-code,modifier on a placeholder,broken,,,,,
 271813,Tidecaller's Boon,Epic,200767,needs-code,modifier on a placeholder,broken,,,,,
-299000,Umbral Wounds,Epic,404176,needs-code,modifier on a placeholder,broken,,,,,
+299000,Umbral Wounds,Epic,404176,needs-code,modifier on a placeholder,unverified,review batch 20: Deep Wounds becomes Shadowstrike 299001 in Shadowform; needs the build,,patches/55-talent-fixes.ps1,,
 81370,Unbounded Mind Flay,Epic,1176015,needs-code,modifier on a placeholder,broken,,,,,
 911167,Unstoppable Force,Epic,1178415,needs-code,modifier on a placeholder,broken,,,,,
 997126,Vampire Lord,Legendary,134876,needs-code,modifier on a placeholder,broken,,,,,
@@ -866,17 +866,17 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850073,Storm Mangle,Rare,200967,teaches-needs-code,teaches a broken spell,broken,,,,,
 852173,Storm Siphon,Rare,404633,teaches-needs-code,teaches a broken spell,broken,,,,,
 850064,Storm Spree,Rare,203496,teaches-needs-code,teaches a broken spell,broken,,,,,
-850080,Stormcloak,Epic,405050,teaches-needs-code,teaches a broken spell,broken,,,,,
+850080,Stormcloak,Epic,405050,teaches-needs-code,teaches a broken spell,unverified,"teaches 280110, bound to aura_ascension_stormcloak in review batch 20 (data only)",,338-review-batch20.sql,,
 852161,Storming Execution,Rare,404621,teaches-needs-code,teaches a broken spell,broken,,,,,
 852007,Stormreaver,Rare,404467,teaches-needs-code,teaches a broken spell,broken,,,,,
 852352,Sunder Soul,Rare,404812,teaches-needs-code,teaches a broken spell,broken,,,,,
-852347,Temporal Shield,Rare,404807,teaches-needs-code,teaches a broken spell,broken,,,,,
+852347,Temporal Shield,Rare,404807,teaches-needs-code,teaches a broken spell,unverified,"teaches 283386, healed back 75% at full duration since review batch 20; needs the build",,338-review-batch20.sql; patches/55-talent-fixes.ps1,,
 982480,Time Bomb,Epic,132434,teaches-needs-code,teaches a broken spell,broken,,,,,
 852378,Time Bomb,Rare,404838,teaches-needs-code,teaches a broken spell,broken,,,,,
 852268,Time-bind,Rare,404728,teaches-needs-code,teaches a broken spell,unverified,"teaches 276344, scripted in patch 55 wave 1 B (needs the build); recasting on the same ally restarts the bond, as James wants (14 Dec 2026)",,217-wave1-general-scripts.sql,,
-850081,Timeguard,Epic,405055,teaches-needs-code,teaches a broken spell,broken,,,,,
+850081,Timeguard,Epic,405055,teaches-needs-code,teaches a broken spell,unverified,"teaches 280120, 3 charges of 40% less damage below 35% since review batch 20; needs the build",,patches/55-talent-fixes.ps1,,
 92274,Totemic Shatter,Epic,131045,teaches-needs-code,teaches a broken spell,broken,,,,,
-852306,Touch of Elune,Rare,404766,teaches-needs-code,teaches a broken spell,broken,,,,,
+852306,Touch of Elune,Rare,404766,teaches-needs-code,teaches a broken spell,unverified,"teaches 278080, mark redirect works since review batch 20; needs the build",,patches/55-talent-fixes.ps1,,
 852367,Twisted Mind,Rare,404827,teaches-needs-code,teaches a broken spell,broken,,,,,
 852263,Upheaval,Rare,404723,teaches-needs-code,teaches a broken spell,unverified,"teaches 276116, scripted in patch 55 wave 1 B (sql 217); needs the build",,217-wave1-general-scripts.sql,,
 852070,Void Lash,Rare,404530,teaches-needs-code,teaches a broken spell,broken,,,,,
@@ -900,7 +900,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982400,Serpent Form,Legendary,132424,needs-code,transform,broken,,,,,
 281963,Smoldering Companion,Epic,201995,needs-code,transform,broken,,,,,
 977777,Sunder Soul,Epic,1178626,needs-code,transform,broken,,,,,
-954267,Temporal Shield,Epic,1178449,needs-code,transform,broken,,,,,
+954267,Temporal Shield,Epic,1178449,needs-code,transform,unverified,review batch 20: Pain Suppression transform 954268 heals back 75% at full duration; needs the build,,338-review-batch20.sql; patches/55-talent-fixes.ps1,,
 281973,Voltaic Companion,Epic,201997,needs-code,transform,broken,,,,,
 911367,Critical Mass,Rare,1175671,missing,,live (after restart),"new spell: critical strike chance of Fire spells and abilities, 2%",,009-missing-modifiers.sql,2026-11-02,pass: Fire spell crit 3.03% to 5.03% (2 Nov); still held from rolls (client lacks the spell); client gets the spell from patch-ZZW.MPQ
 916940,Brutal Impact,Rare,1175746,missing,,live (after restart),"new spell: cooldown of Bash, 2 sec",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
@@ -5053,7 +5053,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81399,Plague Bearer,Legendary,1176021,standard,,working (audit),,,,,
 982125,Plague Spikes,Rare,1178890,standard,,working (audit),,,,,
 288970,Plagueblade Technique,Uncommon,404437,standard,,working (audit),,,,,
-953298,Point of No Escape,Rare,1175903,standard,,working (audit),,,,,
+953298,Point of No Escape,Rare,1175903,standard,,unverified,"review batch 20: its own clause (damage on targets held by your traps, Black Arrow, Counterattack, Concussive Shot) now coded; needs the build",,patches/55-talent-fixes.ps1,,
 850105,Poised Reinforcement,Epic,405075,teaches-ok,,working (audit),,,,,
 284168,Poison Bomb Combo,Uncommon,201739,standard,,working (audit),,,,,
 983280,Poison Nova,Epic,132659,teaches-ok,,working (audit),,,,,
