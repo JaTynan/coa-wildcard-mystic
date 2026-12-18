@@ -3508,7 +3508,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852141,Fire Swipe (Cat),Rare,404601,teaches-ok,,working (audit),,,,,
 1573558,Fire Watch,Epic,200675,standard,,working (audit),,,,,
 274470,Fire Watch,Epic,201074,standard,,working (audit),,,,,
-947266,Fire and Brimstone,Rare,1175873,standard,,working (audit),,,,,
+947266,Fire and Brimstone,Rare,1175873,needs-code,,unverified,review batch 30: class script 47266 had no reader (now served in Unit.cpp); the enchant raises the talent only for Incinerate/Searing Pain/Soul Fire/Chaos Bolt (spell_wcme_b30b_fire_and_brimstone_enchant); needs the build,,patches/55-talent-fixes.ps1,,
 965401,Fired Up,Epic,1178514,standard,,working (audit),,,,,
 1585270,Fired Up,Epic,201231,standard,,working (audit),,,,,
 852384,Firefall,Rare,404844,teaches-ok,,working (audit),,,,,

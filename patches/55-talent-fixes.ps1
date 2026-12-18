@@ -17645,7 +17645,8 @@ Set-Content $file $text -NoNewline
 #   Soul Gorge, Blood Horror), so the client is told the range too. Every bit of that mask also holds a few instant
 #   spells (Chaos Meteor, Devil's Ignition, Elemental Immolate, Wraith, Banshee's Wail, Wave of Despair, the Rain of
 #   Fire and Seed of Corruption damage parts and others), which get the range as well; no narrower family mask keeps
-#   the listed spells. Rank 3's capstone (effect 1, 4) adds that much spell crit chance against hostile targets more
+#   the listed spells. Veil of Shadows (285822, family word1 0x200) is left out: that bit would also lengthen Curse of
+#   the Elements and the instant Veil copy 997169. Rank 3's capstone (effect 1, 4) adds that much spell crit chance against hostile targets more
 #   than 20 yards away (Unit::SpellTakenCritChance; the aura is checked before hostility and distance).
 # - Fire and Brimstone (talent 47266-47268): the damage half (class script 47266) had no reader; the warlock's direct
 #   fire spells with a cast time now deal its percent more to targets with the warlock's own Immolate
