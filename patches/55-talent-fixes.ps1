@@ -16616,3 +16616,588 @@ Edit-Core 'core/src/server/coa/WcmeEnchantScripts.cpp' $triggerSeal (@'
 
 '@) 'the Seal of Righteousness damage in TriggerSeal'
 }
+
+# ---- Ability review, batch 29 group A (18 Dec 2026; priority-2 code rows). Bound in the batch's sql/enchants rows.
+# - Power of Light (talent 853510-853512): every rank's healing-from-attack-power and melee crit parts were dummies;
+#   rank 3 had a load-time restore, but its healing part kept school mask 0, so it added nothing. The stock-shape
+#   table now restores effects 0 and 1 of all three ranks (healing on every magic school, like the unused copies
+#   853514-853516). Rank 3's capstone (8% of base mana, 853513) fired on every helpful spell: file 348 gives it a
+#   heal-only proc row and spell_wcme_b29a_power_of_light lets it fire only on an untriggered heal with a cast time
+#   that the paladin casts on himself.
+# - Sheath of Light (talent 53501-53503): the tooltip gives half the percent, doubled for single-target heals; the
+#   stock script always gave the full percent. Heals that reach more than one target (area or chain) now give half.
+#   Effects 0 and 2 stay dummies: this card has no spell power part (that is Power of Light's).
+# - Vampiric Embrace (15286): spell_wcme_b29a_vampiric_embrace_heal (heal 15290) caps each heal at 5% of the
+#   priest's maximum health and keeps the party share off the priest (it healed the priest twice).
+# - Remorseless Attacks (talent 14144, 14148; Mystic Enchant 1314148): rank 2's capstone had no reader;
+#   spell_wcme_b29a_remorseless_attacks refreshes the rogue's Slice and Dice to its 5 combo point length when the
+#   talent triggers. The Mystic Enchant no longer triggers while the talent is known
+#   (spell_wcme_b29a_remorseless_enchant).
+# - Killing Spree (51690): its strikes (57841, 57842) now get the +50% with daggers the tooltip gives (195%).
+Write-Host ("Patch: ability review batch 29 group A (Power of Light, Sheath of Light, Vampiric Embrace, " +
+    "Remorseless Attacks, Killing Spree)")
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: $what was not found exactly once in $file"
+    }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$shapes = 'core/src/server/coa/AscensionStockScriptShapes.h'
+$restores = "constexpr Restore RESTORES[] = {`n"
+Edit-Core $shapes $restores (@'
+constexpr std::int32_t MAGIC_SCHOOLS = 126;
+
+constexpr Restore HealingFromAttackPower(std::uint32_t spellId)
+{
+    return { spellId, 0, { ANY, AURA_DUMMY, ANY },
+        { KEEP, AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER, KEEP, KEEP, KEEP, KEEP, KEEP, KEEP, MAGIC_SCHOOLS } };
+}
+
+constexpr Restore MeleeCrit(std::uint32_t spellId)
+{
+    return { spellId, 1, { ANY, AURA_DUMMY, ANY }, { KEEP, AURA_MOD_WEAPON_CRIT_PERCENT } };
+}
+
+
+'@ + $restores) 'the RESTORES table of the stock-shape restores'
+$powerOfLight = "    { 853512, 0, { ANY, AURA_DUMMY, ANY }, { KEEP, AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER } },`n" +
+    "    { 853512, 1, { ANY, AURA_DUMMY, ANY }, { KEEP, AURA_MOD_WEAPON_CRIT_PERCENT } },`n"
+Edit-Core $shapes $powerOfLight (@'
+    HealingFromAttackPower(853510), MeleeCrit(853510), HealingFromAttackPower(853511), MeleeCrit(853511),
+    HealingFromAttackPower(853512), MeleeCrit(853512),
+
+'@) 'the Power of Light rank 3 restores'
+
+$sheath = "        SpellInfo const* spellInfo = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_SHEATH_OF_LIGHT_HOT);`n" +
+    "        int32 amount = CalculatePct(static_cast<int32>(eventInfo.GetHealInfo()->GetHeal()), " +
+    "aurEff->GetAmount());`n"
+Edit-Core 'core/src/server/scripts/Spells/spell_paladin.cpp' $sheath (@'
+        SpellInfo const* spellInfo = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_SHEATH_OF_LIGHT_HOT);
+        // Wildcard (patch 55): the stock ranks (53501-53503) give half their percent for heals that reach more than
+        // one target (area or chain heals); single-target heals get the full, doubled percent.
+        int32 percent = aurEff->GetAmount();
+        if (aurEff->GetId() >= 53501 && aurEff->GetId() <= 53503 && eventInfo.GetSpellInfo())
+        {
+            bool multiTarget = eventInfo.GetSpellInfo()->IsTargetingArea();
+            for (SpellEffectInfo const& effect : eventInfo.GetSpellInfo()->GetEffects())
+                multiTarget = multiTarget || (effect.IsEffect() && effect.ChainTarget > 1);
+            if (multiTarget)
+                percent /= 2;
+        }
+        int32 amount = CalculatePct(static_cast<int32>(eventInfo.GetHealInfo()->GetHeal()), percent);
+
+'@) 'the HoT amount in spell_pal_sheath_of_light::HandleProc'
+
+$spree = "                // Fan of Knives, Hemorrhage, Ghostly Strike`n" +
+    "                if ((m_spellInfo->SpellFamilyFlags[1] & 0x40000)`n" +
+    "                        || (m_spellInfo->SpellFamilyFlags[0] & 0x6000000))`n"
+Edit-Core 'core/src/server/game/Spells/SpellEffects.cpp' $spree (@'
+                // Fan of Knives, Hemorrhage, Ghostly Strike
+                // Wildcard (patch 55): and Killing Spree's strikes (57841, 57842), 195% with daggers as on its tooltip
+                if ((m_spellInfo->SpellFamilyFlags[1] & 0x40000)
+                        || (m_spellInfo->SpellFamilyFlags[0] & 0x6000000)
+                        || m_spellInfo->Id == 57841 || m_spellInfo->Id == 57842)
+
+'@) 'the dagger bonus branch of Spell::EffectWeaponDmg'
+
+$file = 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$loader = "void AddSC_AscensionMysticEnchantMechanics()`n{`n"
+if (([regex]::Matches($text, [regex]::Escape($loader))).Count -ne 1) {
+    throw "Core changed: AscensionMysticEnchantMechanics.cpp has no single AddSC_AscensionMysticEnchantMechanics"
+}
+$classes = @'
+
+// Wildcard (patch 55): ability review batch 29 group A (18 Dec 2026). Its sql/enchants rows bind the spell scripts.
+namespace WcmeB29A
+{
+static constexpr uint32 PowerOfLightRank3 = 853512;
+static constexpr uint32 RemorselessAttacksRank2 = 14148;
+static constexpr std::array<uint32, 2> RemorselessAttacksTalent = { 14144, 14148 };
+static constexpr uint32 RogueSliceAndDice = 0x40000;
+static constexpr uint32 VampiricEmbraceCapPct = 5;
+}
+
+// Power of Light rank 3 (853512): the capstone's base mana comes only from an untriggered heal with a cast time that
+// the paladin casts on himself.
+class spell_wcme_b29a_power_of_light : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b29a_power_of_light);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* heal = eventInfo.GetSpellInfo();
+        Spell const* cast = eventInfo.GetProcSpell();
+        return GetId() == WcmeB29A::PowerOfLightRank3 && heal && cast && !cast->IsTriggered() &&
+            eventInfo.GetHealInfo() && eventInfo.GetActionTarget() == GetTarget() && heal->CastTimeEntry &&
+            heal->CastTimeEntry->CastTime > 0;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b29a_power_of_light::CheckProc);
+    }
+};
+
+// Vampiric Embrace's heal (15290): the party share goes to the other party members only, and each heal is at most 5%
+// of the priest's maximum health.
+class spell_wcme_b29a_vampiric_embrace_heal : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b29a_vampiric_embrace_heal);
+
+    void ExcludePriest(std::list<WorldObject*>& targets)
+    {
+        targets.remove(GetCaster());
+    }
+
+    void Cap()
+    {
+        if (Unit* priest = GetCaster(); priest && GetHitHeal() > 0)
+            SetHitHeal(std::min<int32>(GetHitHeal(),
+                int32(priest->CountPctFromMaxHealth(WcmeB29A::VampiricEmbraceCapPct))));
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b29a_vampiric_embrace_heal::ExcludePriest,
+            EFFECT_0, TARGET_UNIT_CASTER_AREA_PARTY);
+        OnHit += SpellHitFn(spell_wcme_b29a_vampiric_embrace_heal::Cap);
+    }
+};
+
+// Remorseless Attacks rank 2 (14148): when the talent triggers, the rogue's Slice and Dice runs again for its full
+// 5 combo point length (duration modifiers included), as Cut to the Chase does.
+class spell_wcme_b29a_remorseless_attacks : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b29a_remorseless_attacks);
+
+    void Refresh(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        if (GetId() != WcmeB29A::RemorselessAttacksRank2)
+            return;
+        Unit* rogue = GetTarget();
+        AuraEffect const* sliceAndDice = rogue->GetAuraEffect(SPELL_AURA_MOD_MELEE_HASTE, SPELLFAMILY_ROGUE,
+            WcmeB29A::RogueSliceAndDice, 0, 0, rogue->GetGUID());
+        if (!sliceAndDice)
+            return;
+        Aura* aura = sliceAndDice->GetBase();
+        aura->SetDuration(sliceAndDice->GetSpellInfo()->GetMaxDuration(), true);
+        aura->SetMaxDuration(aura->GetDuration());
+    }
+
+    void Register() override
+    {
+        AfterEffectProc += AuraEffectProcFn(spell_wcme_b29a_remorseless_attacks::Refresh, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// Remorseless Attacks Mystic Enchant (1314148): does not trigger while the talent (14144, 14148) is known.
+class spell_wcme_b29a_remorseless_enchant : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b29a_remorseless_enchant);
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        Unit const* rogue = GetTarget();
+        return std::none_of(WcmeB29A::RemorselessAttacksTalent.begin(), WcmeB29A::RemorselessAttacksTalent.end(),
+            [rogue](uint32 rank) { return rogue->HasAura(rank); });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b29a_remorseless_enchant::CheckProc);
+    }
+};
+
+'@
+$register = "    RegisterSpellScript(spell_wcme_b29a_power_of_light);`n" +
+    "    RegisterSpellScript(spell_wcme_b29a_vampiric_embrace_heal);`n" +
+    "    RegisterSpellScript(spell_wcme_b29a_remorseless_attacks);`n" +
+    "    RegisterSpellScript(spell_wcme_b29a_remorseless_enchant);`n"
+$text = $text.Replace($loader, $classes.Replace("`r`n", "`n") + $loader + $register)
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 29 group B (18 Dec 2026; priority-2 code rows). Bound in the batch's sql/enchants rows.
+# - Relentless Strikes (talent 14179, 58422, 58423): effect 0 was a plain dummy, so no finisher ever restored energy.
+#   wcme_b29b_spell_data makes it the target trigger the core rolls (chance per combo point, 7/14/20 per point, 25
+#   energy from 14181), as AscensionWarcraftRebornRogue.cpp does for the CoA ranks, and drops effect 2 (a flat
+#   +33/+67/+101 to the first effect of every rogue spell: empty class mask, no SpellAffect row). The core's roll
+#   (Spell::CanExecuteTriggersOnHit) now needs a finishing move (Feint is in the class mask) and leaves the crossover
+#   enchant 1358425 idle while any rank of the talent is held, as its text says.
+# - Tidal Force (55198): effect 2 cut every shaman spell, heals included, by 100% (empty class mask); it is now the
+#   tooltip's +50% Healing Rain duration (Healing Rain's class flag). The buff lasts its tooltip's 10 sec (was 20), no
+#   longer casts the empty crit stacks 55166 and no longer ends after 3 critical heals (proc row charges).
+#   spell_wcme_b29b_tidal_force_heal (Healing Wave and Lesser Healing Wave ranks): Healing Wave heals the target again
+#   1 sec later for effect 0's percent (30) of what it healed (1190097, file 348); Lesser Healing Wave puts Restoring
+#   Tide (986104: +5% of the shaman's healing on the target per stack, 3 stacks) on the target for 8 sec.
+#   spell_wcme_b29b_tidal_force_rain keeps Healing Rain's tick aura (954834, 955063-955068) up as long as the longer
+#   rain. Chain Heal not diminishing is effect 1's data (0.8 + 20 points = 1.0): already live.
+# - Siphon Life (63108): spell_wcme_b29b_siphon_life_heal caps its heal (63106) at the talent's effect 0 misc value B
+#   percent of maximum health (5); the CoA talent (1163108, value 0) keeps no cap.
+# - Demonic Circle: Summon (48018): Demonic Circle: Teleport (48020) is held, not saved, while the Summon is known:
+#   learnt and dropped with it (wcme_b29b_demonic_circle), on spec change, and at login right after the spells load
+#   (Player::LoadFromDB, so its action button survives).
+# - Demonic Leap (954521; 2304521, taught by an enchant): its own 1 sec aura is the window. spell_wcme_b29b_demonic_leap
+#   clears the cooldown for that second; pressing again leaps with 954539 and starts the cooldown, and a window that
+#   closes unused puts back what was left of the first cooldown.
+Write-Host ("Patch: ability review batch 29 group B (Relentless Strikes, Tidal Force, Siphon Life, " +
+    "Demonic Circle, Demonic Leap)")
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: $what was not found exactly once in $file"
+    }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$relentless = "    // Relentless strikes, proc only from first effect`n" +
+    "    if (triggeredByAura && triggeredByAura->SpellIconID == 559)`n" +
+    "        return effMask & (1 << EFFECT_0);`n"
+Edit-Core 'core/src/server/game/Spells/Spell.cpp' $relentless (@'
+    // Relentless strikes, proc only from first effect
+    // Wildcard (patch 55): finishing moves only; the crossover enchant (1358425) is idle beside the talent.
+    if (triggeredByAura && triggeredByAura->SpellIconID == 559)
+        return (effMask & (1 << EFFECT_0)) && m_spellInfo->NeedsComboPoints() &&
+            !(triggeredByAura->Id == 1358425 &&
+            (m_caster->HasAura(14179) || m_caster->HasAura(58422) || m_caster->HasAura(58423)));
+
+'@) 'the Relentless Strikes branch of Spell::CanExecuteTriggersOnHit'
+
+$tidalStacks = "                case 55198:   // Tidal Force`n                    {`n" +
+    "                        target->CastSpell(target, 55166, true);`n" +
+    "                        if (Aura* owner_aura = target->GetAura(55166))`n" +
+    "                            owner_aura->SetStackAmount(owner_aura->GetSpellInfo()->StackAmount);`n" +
+    "                        return;`n                    }`n"
+Edit-Core 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' $tidalStacks (@'
+                case 55198:   // Tidal Force
+                    // Wildcard (patch 55): the Wildcard spell has no critical-chance stacks (55166 is empty).
+                    return;
+
+'@) 'the Tidal Force case of AuraEffect::HandleAuraDummy'
+
+$loadSpells = "    _LoadSpells(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_SPELLS));`n"
+Edit-Core 'core/src/server/game/Entities/Player/PlayerStorage.cpp' $loadSpells ($loadSpells + @'
+    // Wildcard (patch 55): Demonic Circle: Teleport is held, unsaved, with the Summon; added before the action bars load.
+    if (HasSpell(48018) && !HasSpell(48020))
+        addSpell(48020, SPEC_MASK_ALL, true, true);
+
+'@) 'the spell load in Player::LoadFromDB'
+
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$loader = "void AddSC_WcmeEnchantScripts()`n{`n"
+if (([regex]::Matches($text, [regex]::Escape($loader))).Count -ne 1) {
+    throw "Core changed: WcmeEnchantScripts.cpp has no single: $($loader.Split("`n")[0])"
+}
+$classes = @'
+// Wildcard (patch 55): ability review batch 29 group B (18 Dec 2026). Its sql/enchants rows bind the spell scripts.
+namespace WcmeB29B
+{
+static constexpr std::array<uint32, 3> RelentlessStrikesRanks = { 14179, 58422, 58423 };
+static constexpr uint32 TidalForce = 55198;
+static constexpr uint32 TidalForceDurationIndex = 1;
+static constexpr uint32 TidalEchoHeal = 1190097;
+static constexpr uint32 RestoringTide = 986104;
+static constexpr uint32 RestoringTideDurationIndex = 31;
+static constexpr uint32 HealingWaveFlag0 = 0x40;
+static constexpr uint32 LesserHealingWaveFlag0 = 0x80;
+static constexpr uint32 HealingRainFlag2 = 0x04000000;
+static constexpr int32 HealingRainDurationPct = 50;
+static constexpr uint32 DemonicCircleSummon = 48018;
+static constexpr uint32 DemonicCircleTeleport = 48020;
+static constexpr uint32 DemonicLeapAgain = 954539;
+
+Aura* HeldTidalForce(Unit* unit)
+{
+    Aura* aura = unit->GetAura(TidalForce);
+    return aura && aura->GetId() == TidalForce ? aura : nullptr;
+}
+}
+
+// Relentless Strikes and Tidal Force: the server data their tooltips describe.
+class wcme_b29b_spell_data : public GlobalScript
+{
+public:
+    wcme_b29b_spell_data() : GlobalScript("wcme_b29b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        using namespace WcmeB29B;
+        if (std::find(RelentlessStrikesRanks.begin(), RelentlessStrikesRanks.end(), info->Id) !=
+            RelentlessStrikesRanks.end())
+        {
+            if (info->Effects[EFFECT_0].ApplyAuraName == SPELL_AURA_DUMMY)
+                info->Effects[EFFECT_0].ApplyAuraName = SPELL_AURA_ADD_TARGET_TRIGGER;
+            info->Effects[EFFECT_2].Effect = 0;
+            info->Effects[EFFECT_2].ApplyAuraName = SPELL_AURA_NONE;
+            info->AttributesCu &= ~SPELL_ATTR0_CU_NEGATIVE_EFF2;
+        }
+        else if (info->Id == TidalForce)
+        {
+            info->DurationEntry = sSpellDurationStore.LookupEntry(TidalForceDurationIndex);
+            SpellEffectInfo& rain = info->Effects[EFFECT_2];
+            rain.ApplyAuraName = SPELL_AURA_ADD_PCT_MODIFIER;
+            rain.MiscValue = SPELLMOD_DURATION;
+            rain.BasePoints = HealingRainDurationPct;
+            rain.DieSides = 0;
+            rain.SpellClassMask = flag96(0, 0, HealingRainFlag2);
+            info->AttributesCu &= ~SPELL_ATTR0_CU_NEGATIVE_EFF2;
+        }
+        else if (info->Id == RestoringTide)
+            info->DurationEntry = sSpellDurationStore.LookupEntry(RestoringTideDurationIndex);
+        else if (info->Id == TidalEchoHeal)
+            info->AscensionInheritsResolvedAmount = true;
+    }
+};
+
+// Tidal Force (55198): no critical-heal charges; what it empowers is in the two scripts below.
+class spell_wcme_b29b_tidal_force : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b29b_tidal_force);
+
+    bool NoProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return false;
+    }
+
+    void NoCharges(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetAura()->SetCharges(0);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b29b_tidal_force::NoProc);
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b29b_tidal_force::NoCharges, EFFECT_0, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+    }
+};
+
+// Healing Wave and Lesser Healing Wave under Tidal Force: the echo 1 sec later, and Restoring Tide on the target.
+class spell_wcme_b29b_tidal_force_heal : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b29b_tidal_force_heal);
+
+    void Empower()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        Aura* tide = caster && target ? WcmeB29B::HeldTidalForce(caster) : nullptr;
+        if (!tide || !target->IsAlive())
+            return;
+        if (GetSpellInfo()->SpellFamilyFlags[0] & WcmeB29B::LesserHealingWaveFlag0)
+        {
+            caster->CastSpell(target, WcmeB29B::RestoringTide, true);
+            return;
+        }
+        AuraEffect const* echo = tide->GetEffect(EFFECT_0);
+        if (!(GetSpellInfo()->SpellFamilyFlags[0] & WcmeB29B::HealingWaveFlag0) || !echo)
+            return;
+        int32 const amount = int32(CalculatePct(uint64(GetSpell()->GetScriptHealingIncludingOverheal()),
+            std::max(echo->GetAmount(), 0)));
+        if (amount <= 0)
+            return;
+        ObjectGuid const targetGuid = target->GetGUID();
+        caster->m_Events.AddEventAtOffset([caster, targetGuid, amount]()
+        {
+            Unit* healed = caster->IsInWorld() ? ObjectAccessor::GetUnit(*caster, targetGuid) : nullptr;
+            if (healed && healed->IsAlive())
+                caster->CastCustomSpell(healed, WcmeB29B::TidalEchoHeal, &amount, nullptr, nullptr, true);
+        }, Milliseconds(1000));
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b29b_tidal_force_heal::Empower);
+    }
+};
+
+// Healing Rain's tick aura on its cloud lasts as long as the rain Tidal Force lengthened.
+class spell_wcme_b29b_tidal_force_rain : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b29b_tidal_force_rain);
+
+    void Lengthen(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        TempSummon* cloud = GetTarget()->ToTempSummon();
+        Unit* shaman = cloud ? cloud->GetSummonerUnit() : nullptr;
+        if (!shaman || !WcmeB29B::HeldTidalForce(shaman) || GetAura()->GetMaxDuration() <= 0)
+            return;
+        int32 const duration = GetAura()->GetMaxDuration() * (100 + WcmeB29B::HealingRainDurationPct) / 100;
+        GetAura()->SetMaxDuration(duration);
+        GetAura()->SetDuration(duration);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b29b_tidal_force_rain::Lengthen, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Siphon Life's heal (63106): at most the talent's effect 0 misc value B percent of maximum health (5 for 63108).
+class spell_wcme_b29b_siphon_life_heal : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b29b_siphon_life_heal);
+
+    void Cap()
+    {
+        SpellInfo const* talent = GetTriggeringSpell();
+        Unit* caster = GetCaster();
+        int32 const pct = talent ? talent->Effects[EFFECT_0].MiscValueB : 0;
+        if (!caster || pct <= 0)
+            return;
+        int64 const cap = int64(caster->CountPctFromMaxHealth(pct));
+        if (GetHitHeal() > cap)
+            SetHitHeal(int32(cap));
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_wcme_b29b_siphon_life_heal::Cap);
+    }
+};
+
+// Demonic Circle: Teleport is held, not saved, while Demonic Circle: Summon is known (login: Player::LoadFromDB).
+class wcme_b29b_demonic_circle : public PlayerScript
+{
+public:
+    wcme_b29b_demonic_circle() : PlayerScript("wcme_b29b_demonic_circle", { PLAYERHOOK_ON_LEARN_SPELL,
+        PLAYERHOOK_ON_FORGOT_SPELL, PLAYERHOOK_ON_AFTER_SPEC_SLOT_CHANGED }) { }
+
+    static void Sync(Player* player)
+    {
+        if (player->HasSpell(WcmeB29B::DemonicCircleSummon))
+        {
+            if (!player->HasSpell(WcmeB29B::DemonicCircleTeleport))
+                player->learnSpell(WcmeB29B::DemonicCircleTeleport, true);
+        }
+        else
+            player->removeSpell(WcmeB29B::DemonicCircleTeleport, SPEC_MASK_ALL, true);
+    }
+
+    void OnPlayerLearnSpell(Player* player, uint32 spellId) override
+    {
+        if (spellId == WcmeB29B::DemonicCircleSummon)
+            Sync(player);
+    }
+
+    void OnPlayerForgotSpell(Player* player, uint32 spellId) override
+    {
+        if (spellId == WcmeB29B::DemonicCircleSummon)
+            player->removeSpell(WcmeB29B::DemonicCircleTeleport, SPEC_MASK_ALL, true);
+    }
+
+    void OnPlayerAfterSpecSlotChanged(Player* player, uint8 /*newSlot*/) override
+    {
+        Sync(player);
+    }
+};
+
+// Demonic Leap (954521, 2304521): its own 1 sec aura is the window. The first leap clears its cooldown for the
+// window and keeps it in that aura's amount; a second press removes the window (amount 0 first) and leaps with
+// 954539, and its own cooldown starts; a window that closes otherwise puts back what was left of the first one.
+class spell_wcme_b29b_demonic_leap : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b29b_demonic_leap);
+
+    bool _again = false;
+
+    Aura* Window(Unit* caster)
+    {
+        Aura* window = caster ? caster->GetAura(GetSpellInfo()->Id) : nullptr;
+        return window && window->GetId() == GetSpellInfo()->Id ? window : nullptr;
+    }
+
+    void Recall()
+    {
+        Aura* window = Window(GetCaster());
+        if (!window)
+            return;
+        _again = true;
+        if (AuraEffect* held = window->GetEffect(EFFECT_1))
+            held->SetAmount(0);
+        window->Remove();
+    }
+
+    void Leap(SpellEffIndex effIndex)
+    {
+        if (!_again)
+            return;
+        PreventHitDefaultEffect(effIndex);
+        GetCaster()->CastSpell(GetCaster(), WcmeB29B::DemonicLeapAgain, true);
+    }
+
+    void NoWindow()
+    {
+        if (_again)
+            PreventHitAura();
+    }
+
+    void OpenWindow()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (_again || !player || GetSpellInfo()->MaxCharges)
+            return;
+        Aura* window = Window(player);
+        AuraEffect* held = window ? window->GetEffect(EFFECT_1) : nullptr;
+        uint32 const cooldown = player->GetSpellCooldownDelay(GetSpellInfo()->Id);
+        if (!held || !cooldown)
+            return;
+        held->SetAmount(int32(cooldown));
+        player->RemoveSpellCooldown(GetSpellInfo()->Id, true);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_b29b_demonic_leap::Recall);
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b29b_demonic_leap::Leap, EFFECT_0, SPELL_EFFECT_LEAP_BACK);
+        AfterHit += SpellHitFn(spell_wcme_b29b_demonic_leap::NoWindow);
+        AfterCast += SpellCastFn(spell_wcme_b29b_demonic_leap::OpenWindow);
+    }
+};
+
+class spell_wcme_b29b_demonic_leap_window : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b29b_demonic_leap_window);
+
+    void Close(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        int32 const held = aurEff->GetAmount();
+        if (!player || held <= 0 || player->HasSpellCooldown(GetId()))
+            return;
+        int32 const elapsed = std::max(GetAura()->GetMaxDuration() - std::max(GetAura()->GetDuration(), 0), 0);
+        if (held <= elapsed)
+            return;
+        uint32 const cooldown = uint32(held - elapsed);
+        player->AddSpellCooldown(GetId(), 0, cooldown);
+        WorldPacket data;
+        player->BuildCooldownPacket(data, SPELL_COOLDOWN_FLAG_NONE, GetId(), cooldown);
+        player->SendDirectMessage(&data);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b29b_demonic_leap_window::Close, EFFECT_1, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+'@
+$register = "    new wcme_b29b_spell_data();`n" +
+    "    new wcme_b29b_demonic_circle();`n" +
+    "    RegisterSpellScript(spell_wcme_b29b_tidal_force);`n" +
+    "    RegisterSpellScript(spell_wcme_b29b_tidal_force_heal);`n" +
+    "    RegisterSpellScript(spell_wcme_b29b_tidal_force_rain);`n" +
+    "    RegisterSpellScript(spell_wcme_b29b_siphon_life_heal);`n" +
+    "    RegisterSpellAndAuraScriptPair(spell_wcme_b29b_demonic_leap, spell_wcme_b29b_demonic_leap_window);`n"
+$text = $text.Replace($loader, $classes.Replace("`r`n", "`n") + $loader + $register)
+Set-Content $file $text -NoNewline
+}
