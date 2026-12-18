@@ -23,6 +23,8 @@
 -- Review batch 29 (18 Dec 2026): Relentless Strikes (1358425) no longer links twin 914179 (3 more energy on the
 -- talent's trigger, which the enchant alone never uses); it works on its own and rests while the talent is held
 -- (file 348).
+-- Review batch 30 (18 Dec 2026): En Garde! (277049) no longer links twin 1578501 (a Mocking Blow parry buff); patch 55
+-- does its own text with Tactical Mastery's new Stagger (file 349).
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
 (283140, 1583677, 2, 'WCME: Mass Killing Spree uses twin 1583677 (standard, tooltip 0.69 alike)'),
 (118123, 55440, 2, 'WCME: Glyph of Healing Wave uses twin 55440 (scripted, tooltip 0.68 alike)'),
@@ -47,7 +49,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (81497, 270631, 2, 'WCME: Atonement uses twin 270631 (scripted, tooltip 0.33 alike)'),
 (851989, 982145, 2, 'WCME: Frost Shot uses twin 982145 (standard, tooltip 0.32 alike)'),
 (274209, 1573136, 2, 'WCME: Dark Surgeon uses twin 1573136 (standard, tooltip 0.28 alike)'),
-(277049, 1578501, 2, 'WCME: En Garde! uses twin 1578501 (standard, tooltip 0.28 alike)'),
 (954359, 272057, 2, 'WCME: Hydromancer uses twin 272057 (standard, tooltip 0.28 alike)'),
 (81258, 270272, 2, 'WCME: Battlemage uses twin 270272 (standard, tooltip 0.23 alike)'),
 (977711, 1585375, 2, 'WCME: Unstable Void uses twin 1585375 (standard, tooltip 0.22 alike)'),
