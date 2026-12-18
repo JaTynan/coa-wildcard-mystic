@@ -655,3 +655,6 @@ fix: [Death Knight] Sudden Doom | now triggers from any direct damage
 fix: [Death Knight] Grave Coil | now sets off Rimebound Shadow
 fix: [General] Gravebound Assault | now adds its 30% damage bonus
 fix: [Death Knight] Glyph of Disease and Glyph of the Ghoul | now work
+
+#615
+new: [World] [With the next server build] Area loot | Opening one corpse now also loots every other corpse nearby that you or your party tagged (gold included); type .aoeloot off to turn it off for yourself

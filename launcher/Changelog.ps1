@@ -19,8 +19,13 @@ Types and their templates:
 Paladin, Priest, Rogue, Shaman, Warlock, Warrior, or General for Wildcard's own abilities) files the entry under
 Abilities and talents for that class, as the ability ledger's class column says; an area name or one of its short
 names below files it there, and "<area> / <group>" adds a group heading (for example "Dungeons / Molten Core").
-Without a tag the area comes from the type and a few words in the subject. A second [tag] right after it is a
-condition shown in italics before the change, such as [With the next server build] for code that waits for a build.
+Without a tag the area comes from the type and a few words in the subject. A second [tag] right after it, or a
+[tag] at the end of the line, is a condition shown in italics before the change, such as [With the next server build]
+for code that waits for a build. Every entry reads "<subject>: <what changed>", whatever case the line used.
+
+Lines written off-template still land in one place: other type words (feature, change, tweak, settings, ...) map to
+the seven types above, a type word the script does not know is dropped, and a tag that names no class or area is
+dropped after its words pick the area, so no "change:" or "[Mystic Enchant]" text reaches the page.
 
 changelog-notes.txt beside this script replaces the lines of a merged PR whose body predates this layout or needs a
 correction: a line "#<number>" starts that PR's block, and each line after it is written as after "Changelog: ".
@@ -28,6 +33,14 @@ correction: a line "#<number>" starts that PR's block, and each line after it is
 
 $changelogTypes = [ordered] @{ new = 'New'; balance = 'Balance changes'; fix = 'Bug fixes'; server = 'Server'
                                site = 'Website and launcher'; known = 'Known issues'; internal = 'Behind the scenes' }
+
+$changelogTypeAliases = @{
+    feature = 'new'; features = 'new'; added = 'new'; add = 'new'; professions = 'new'
+    change = 'balance'; changed = 'balance'; changes = 'balance'; tweak = 'balance'; tweaks = 'balance'; rework = 'balance'
+    fixed = 'fix'; fixes = 'fix'; bugfix = 'fix'; ability = 'fix'; talent = 'fix'; data = 'fix'
+    settings = 'server'; setting = 'server'; perf = 'server'; performance = 'server'; bots = 'server'; bot = 'server'
+    website = 'site'; launcher = 'site'; tools = 'internal'; docs = 'internal'
+}
 
 $changelogAreas = [ordered] @{
     new = 'New'; abilities = 'Abilities and talents'; enchants = 'Mystic Enchants'; items = 'Items and cards'
@@ -37,14 +50,22 @@ $changelogAreas = [ordered] @{
 
 $changelogAreaNames = @{
     'new' = 'new'; 'abilities' = 'abilities'; 'abilities and talents' = 'abilities'; 'talents' = 'abilities'
-    'mystic enchants' = 'enchants'; 'enchants' = 'enchants'; 'enchant' = 'enchants'
+    'mystic enchants' = 'enchants'; 'mystic enchant' = 'enchants'; 'enchants' = 'enchants'; 'enchant' = 'enchants'
     'items' = 'items'; 'items and cards' = 'items'; 'cards' = 'items'; 'card packs' = 'items'
     'dungeons' = 'dungeons'; 'dungeons and raids' = 'dungeons'; 'raids' = 'dungeons'; 'dungeon' = 'dungeons'; 'raid' = 'dungeons'
+    'battlegrounds' = 'dungeons'; 'battleground' = 'dungeons'
+    'pvp' = 'dungeons'
     'world' = 'world'; 'world and quests' = 'world'; 'quests' = 'world'; 'quest' = 'world'
     'bots' = 'bots'; 'bot' = 'bots'
     'interface' = 'interface'; 'interface and addons' = 'interface'; 'addons' = 'interface'; 'ui' = 'interface'
     'website' = 'site'; 'site' = 'site'; 'launcher' = 'site'; 'website and launcher' = 'site'
     'server' = 'server'; 'known' = 'known'; 'known issues' = 'known'
+}
+
+# Tags that name a group inside an area rather than a class.
+$changelogAreaGroups = @{
+    'pets' = @('abilities', 'Pets'); 'pet' = @('abilities', 'Pets')
+    'crafting' = @('items', 'Professions'); 'professions' = @('items', 'Professions'); 'profession' = @('items', 'Professions')
 }
 
 $changelogClasses = [ordered] @{
@@ -53,8 +74,10 @@ $changelogClasses = [ordered] @{
     'warlock' = 'Warlock'; 'warrior' = 'Warrior'; 'any class' = 'General'; 'general' = 'General'
     'wildcard' = 'General'; 'racials' = 'Racials'; 'racial' = 'Racials'
 }
+$changelogConditionWords = '(?i)\b(build|restart|patch night|client patch|needs?)\b'
+
 $changelogClassOrder = @('', 'Death Knight', 'Druid', 'Hunter', 'Mage', 'Paladin', 'Priest', 'Rogue', 'Shaman',
-                         'Warlock', 'Warrior', 'General', 'Racials')
+                         'Warlock', 'Warrior', 'General', 'Pets', 'Racials')
 
 function Get-ChangelogNotes([string] $Path) {
     $notes = @{}
@@ -82,8 +105,11 @@ function Get-ChangelogEntries([string] $Title, [string] $Body, [string[]] $Lines
     $result = New-Object Collections.Generic.List[object]
     foreach ($line in $Lines) {
         $type = $null
-        if ($line -match '^(?<type>[A-Za-z]+):[ \t]*(?<rest>.+)$' -and $changelogTypes.Contains($Matches.type.ToLower())) {
-            $type = $Matches.type.ToLower(); $line = $Matches.rest
+        if ($line -match '^(?<type>[A-Za-z]+):[ \t]*(?<rest>.+)$') {
+            $word = $Matches.type.ToLower(); $rest = $Matches.rest
+            if ($changelogTypes.Contains($word)) { $type = $word; $line = $rest }
+            elseif ($changelogTypeAliases.ContainsKey($word)) { $type = $changelogTypeAliases[$word]; $line = $rest }
+            elseif ($rest.StartsWith('[')) { $line = $rest }
         }
         $result.Add((New-ChangelogEntry $type $line $Title))
     }
@@ -115,6 +141,8 @@ function Resolve-ChangelogTag([string] $Tag) {
     $parts = @($Tag -split '[ \t]*/[ \t]*' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     if (-not $parts.Count) { return $null }
     $key = $parts[0].ToLower()
+    if ($key -in @('tools', 'tool', 'docs', 'agents', 'internal')) { return @{ area = 'internal'; group = '' } }
+    if ($changelogAreaGroups.ContainsKey($key)) { return @{ area = $changelogAreaGroups[$key][0]; group = $changelogAreaGroups[$key][1] } }
     if ($changelogClasses.Contains($key)) { return @{ area = 'abilities'; group = $changelogClasses[$key] } }
     if ($changelogAreaNames.ContainsKey($key)) {
         $group = ''
@@ -145,15 +173,25 @@ function Get-ChangelogArea([string] $Type, [string] $Text) {
 function New-ChangelogEntry([string] $Type, [string] $Text, [string] $Title) {
     if (-not $Type) { $Type = Get-ChangelogType $Title }
     $Text = $Text.Trim()
-    $where = $null; $condition = ''
+    $where = $null; $condition = ''; $hint = ''
     if ($Text -match '^\[(?<tag>[^\]]+)\][ \t]*(?<rest>.+)$') {
-        $where = Resolve-ChangelogTag $Matches.tag
-        if ($where) { $Text = $Matches.rest }
+        $tag = $Matches.tag; $rest = $Matches.rest
+        $where = Resolve-ChangelogTag $tag
+        if ($where) { $Text = $rest }
+        elseif ($tag -notmatch $changelogConditionWords) { $hint = $tag; $Text = $rest }
     }
     if ($Text -match '^\[(?<condition>[^\]]+)\][ \t]*(?<rest>.+)$') { $condition = $Matches.condition; $Text = $Matches.rest }
+    if (-not $condition -and $Text -match '^(?<rest>.+?)[ \t]*\[(?<condition>[^\]]+)\][ \t]*\.?$') {
+        $trailing = $Matches.condition; $rest = $Matches.rest
+        if ($trailing -match $changelogConditionWords) { $condition = $trailing; $Text = $rest }
+    }
+    if ($where -and $where.area -eq 'internal') { $Type = 'internal'; $where = $null }
     $parts = @($Text -split '[ \t]*\|[ \t]*' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     $subject = if ($parts.Count) { $parts[0] } else { $Text }
     $detail = ''; $note = ''; $change = $null
+    if ($Type -eq 'balance' -and $parts.Count -eq 2 -and $parts[1] -match '^(?<stat>.*?)[ \t]*(?<before>[^ \t]+)[ \t]*(->|\u2192)[ \t]*(?<after>.+)$') {
+        $parts = @($parts[0], $Matches.stat, "$($Matches.before) -> $($Matches.after)")
+    }
     if ($Type -eq 'balance' -and $parts.Count -ge 3 -and $parts[2] -match '^(?<before>.+?)[ \t]*(->|\u2192)[ \t]*(?<after>.+)$') {
         $before = $Matches.before; $after = $Matches.after
         $detail = "$($parts[1]) $(Format-BeforeAfter $before $after)"
@@ -167,7 +205,10 @@ function New-ChangelogEntry([string] $Type, [string] $Text, [string] $Title) {
         if ($lead -match '^(?i)(fix|fixes)\b|\bbatch\b|\bwave\b') { $subject = $rest }
         else { $subject = $lead; $detail = $rest.Substring(0, 1).ToUpper() + $rest.Substring(1) }
     }
-    if (-not $where) { $where = @{ area = (Get-ChangelogArea $Type "$subject $detail"); group = '' } }
+    if (-not $where) { $where = @{ area = (Get-ChangelogArea $Type "$hint $subject $detail"); group = '' } }
+    if ($where.area -eq 'abilities' -and -not $where.group) { $where = @{ area = 'abilities'; group = 'General' } }
+    if ($detail -cmatch '^(is|are) (?<rest>an? .+)$') { $detail = $Matches.rest }
+    if ($detail -cmatch '^[a-z]') { $detail = $detail.Substring(0, 1).ToUpper() + $detail.Substring(1) }
     if (-not $detail) { $subject = $subject.TrimEnd('.') }
     [pscustomobject] @{ type = $Type; area = $where.area; group = $where.group; subject = $subject
                         detail = $detail.TrimEnd('.'); note = $note; change = $change; condition = $condition }
@@ -175,7 +216,7 @@ function New-ChangelogEntry([string] $Type, [string] $Text, [string] $Title) {
 
 function Get-ChangelogType([string] $Title) {
     switch -Regex ($Title) {
-        '^(?i)(docs?|ledger|agents?|skills?|slim|tools?|handoff|lag incident|gameplay tests?|cheaper agent|ci|tests?)\b' { return 'internal' }
+        '^(?i)(docs?|ledger|agents?|skills?|slim|tools?|handoff|lag incident|gameplay tests?|cheaper agent|ci|tests?|settings?|patch night)\b' { return 'internal' }
         '(?i)\b(review|reviews|opus|fable|audit|ledger|agent|pre-?flight)\b' { return 'internal' }
         '(?i)\b(website|site|launcher|sign-?up)\b|^(?i)pet tooltips\b' { return 'site' }
         '(?i)\b(balance|nerf|buff)\b' { return 'balance' }
@@ -187,9 +228,7 @@ function Get-ChangelogType([string] $Title) {
 }
 
 function Get-ChangelogText($Entry) {
-    $text = if (-not $Entry.detail) { $Entry.subject }
-            elseif ($Entry.detail -cmatch '^[a-z]') { "$($Entry.subject) $($Entry.detail)" }
-            else { "$($Entry.subject): $($Entry.detail)" }
+    $text = if (-not $Entry.detail) { $Entry.subject } else { "$($Entry.subject): $($Entry.detail)" }
     if ($Entry.condition) { $text = "[$($Entry.condition)] $text" }
     $text
 }
