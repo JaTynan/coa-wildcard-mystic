@@ -21,13 +21,16 @@ Abilities and talents for that class, as the ability ledger's class column says;
 names below files it there, and "<area> / <group>" adds a group heading (for example "Dungeons / Molten Core").
 Without a tag the area comes from the type and a few words in the subject. A second [tag] right after it, or a
 [tag] at the end of the line, is a condition shown in italics before the change, such as [With the next server build]
-for code that waits for a build. A change tagged exactly [With the next server build] is dated the day that build
-reaches players instead of its merge day (James, 18 Dec 2026): the patch night after the first release built from a
-commit that contains it, or the expected night when none has been built yet. Every entry reads "<subject>: <what changed>", whatever case the line used.
+for code that waits for a build. A change whose condition starts "With the next server build" is dated the day that
+build reaches players instead of its merge day, and the condition is not shown (James, 18 Dec 2026): the patch night
+after the first build of the installed core that contains it, or the expected night when none has been built yet.
+"...and client patch" stays as the condition "Needs the client patch update". Every entry reads
+"<subject>: <what changed>", whatever case the line used.
 
 Lines written off-template still land in one place: other type words (feature, change, tweak, settings, ...) map to
-the seven types above, a type word the script does not know is dropped, and a tag that names no class or area is
-dropped after its words pick the area, so no "change:" or "[Mystic Enchant]" text reaches the page.
+the seven types above, a type word the script does not know is dropped when a [tag] follows it, and a tag that names
+no class or area is dropped after its words pick the area, so no "change:" or "[Mystic Enchant]" text reaches the
+page.
 
 changelog-notes.txt beside this script replaces the lines of a merged PR whose body predates this layout or needs a
 correction: a line "#<number>" starts that PR's block, and each line after it is written as after "Changelog: ".
@@ -38,7 +41,8 @@ $changelogTypes = [ordered] @{ new = 'New'; balance = 'Balance changes'; fix = '
 
 $changelogTypeAliases = @{
     feature = 'new'; features = 'new'; added = 'new'; add = 'new'; professions = 'new'
-    change = 'balance'; changed = 'balance'; changes = 'balance'; tweak = 'balance'; tweaks = 'balance'; rework = 'balance'
+    change = 'balance'; changed = 'balance'; changes = 'balance'; tweak = 'balance'; tweaks = 'balance'
+    rework = 'balance'
     fixed = 'fix'; fixes = 'fix'; bugfix = 'fix'; ability = 'fix'; talent = 'fix'; data = 'fix'
     settings = 'server'; setting = 'server'; perf = 'server'; performance = 'server'; bots = 'server'; bot = 'server'
     website = 'site'; launcher = 'site'; tools = 'internal'; docs = 'internal'
@@ -67,7 +71,8 @@ $changelogAreaNames = @{
 # Tags that name a group inside an area rather than a class.
 $changelogAreaGroups = @{
     'pets' = @('abilities', 'Pets'); 'pet' = @('abilities', 'Pets')
-    'crafting' = @('items', 'Professions'); 'professions' = @('items', 'Professions'); 'profession' = @('items', 'Professions')
+    'crafting' = @('items', 'Professions'); 'professions' = @('items', 'Professions')
+    'profession' = @('items', 'Professions')
 }
 
 $changelogClasses = [ordered] @{
@@ -76,7 +81,7 @@ $changelogClasses = [ordered] @{
     'warlock' = 'Warlock'; 'warrior' = 'Warrior'; 'any class' = 'General'; 'general' = 'General'
     'wildcard' = 'General'; 'racials' = 'Racials'; 'racial' = 'Racials'
 }
-$changelogNextBuild = '^(?i)with the next (server )?build\.?$'
+$changelogNextBuild = '^(?i)with the next (server )?build\b[ \t]*(?<rest>.*?)\.?$'
 
 $changelogConditionWords = '(?i)\b(build|restart|patch night|client patch|needs?)\b'
 
@@ -146,7 +151,9 @@ function Resolve-ChangelogTag([string] $Tag) {
     if (-not $parts.Count) { return $null }
     $key = $parts[0].ToLower()
     if ($key -in @('tools', 'tool', 'docs', 'agents', 'internal')) { return @{ area = 'internal'; group = '' } }
-    if ($changelogAreaGroups.ContainsKey($key)) { return @{ area = $changelogAreaGroups[$key][0]; group = $changelogAreaGroups[$key][1] } }
+    if ($changelogAreaGroups.ContainsKey($key)) {
+        return @{ area = $changelogAreaGroups[$key][0]; group = $changelogAreaGroups[$key][1] }
+    }
     if ($changelogClasses.Contains($key)) { return @{ area = 'abilities'; group = $changelogClasses[$key] } }
     if ($changelogAreaNames.ContainsKey($key)) {
         $group = ''
@@ -193,7 +200,8 @@ function New-ChangelogEntry([string] $Type, [string] $Text, [string] $Title) {
     $parts = @($Text -split '[ \t]*\|[ \t]*' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     $subject = if ($parts.Count) { $parts[0] } else { $Text }
     $detail = ''; $note = ''; $change = $null
-    if ($Type -eq 'balance' -and $parts.Count -eq 2 -and $parts[1] -match '^(?<stat>.*?)[ \t]*(?<before>[^ \t]+)[ \t]*(->|\u2192)[ \t]*(?<after>.+)$') {
+    $inlineChange = '^(?<stat>.*?)[ \t]*(?<before>[^ \t]+)[ \t]*(->|\u2192)[ \t]*(?<after>.+)$'
+    if ($Type -eq 'balance' -and $parts.Count -eq 2 -and $parts[1] -match $inlineChange) {
         $parts = @($parts[0], $Matches.stat, "$($Matches.before) -> $($Matches.after)")
     }
     if ($Type -eq 'balance' -and $parts.Count -ge 3 -and $parts[2] -match '^(?<before>.+?)[ \t]*(->|\u2192)[ \t]*(?<after>.+)$') {
@@ -220,7 +228,10 @@ function New-ChangelogEntry([string] $Type, [string] $Text, [string] $Title) {
 
 function Get-ChangelogType([string] $Title) {
     switch -Regex ($Title) {
-        '^(?i)(docs?|ledger|agents?|skills?|slim|tools?|handoff|lag incident|gameplay tests?|cheaper agent|ci|tests?|settings?|patch night)\b' { return 'internal' }
+        '^(?i)(docs?|ledger|agents?|skills?|slim|tools?|handoff|lag incident|gameplay tests?|cheaper agent|ci|tests?)\b' {
+            return 'internal'
+        }
+        '^(?i)(settings?|patch night)\b' { return 'internal' }
         '(?i)\b(review|reviews|opus|fable|audit|ledger|agent|pre-?flight)\b' { return 'internal' }
         '(?i)\b(website|site|launcher|sign-?up)\b|^(?i)pet tooltips\b' { return 'site' }
         '(?i)\b(balance|nerf|buff)\b' { return 'balance' }
@@ -250,29 +261,36 @@ function Get-PatchNightDate([datetime] $Published) {
     $Published.Date.AddDays(1)
 }
 
-# Releases: GitHub's releases of this repository (tag_name, created_at, published_at). A world server build's
-# created_at is the date of the commit it was built from, so it contains every pull request merged by then.
-function Get-WildcardBuilds($Releases) {
-    @($Releases | Where-Object { $_.tag_name -like 'wcme-*' -and -not $_.draft -and $_.published_at } | ForEach-Object {
-        [pscustomobject] @{ built = (ConvertFrom-GitHubDate $_.created_at); live = (Get-PatchNightDate (ConvertFrom-GitHubDate $_.published_at)) }
+# Releases: GitHub's releases of this repository. A world server build's created_at is the date of the commit it was
+# built from, which is a second or so before that merge's merged_at, so a build contains a pull request merged up to a
+# few seconds after it, or the one whose merge commit it was built from. Core names the installed core
+# (server-release.txt) because patch night installs only builds for it; without one every build counts.
+function Get-WildcardBuilds($Releases, [string] $Core = '') {
+    $prefix = if ($Core) { "wcme-$Core-*" } else { 'wcme-*' }
+    @($Releases | Where-Object { $_.tag_name -like $prefix -and -not $_.draft -and $_.published_at } | ForEach-Object {
+        [pscustomobject] @{ built = (ConvertFrom-GitHubDate $_.created_at); commit = [string] $_.target_commitish
+                            live = (Get-PatchNightDate (ConvertFrom-GitHubDate $_.published_at)) }
     } | Sort-Object built)
 }
 
 # The day a change that waits for a build reaches players: the patch night after the first build containing it, or,
 # with no such build yet, the night after the evening build (about 8:30 pm), and never before tomorrow.
-function Get-BuildLiveDate([datetime] $Merged, $Builds, [datetime] $Now) {
-    $build = @($Builds | Where-Object { $_.built -ge $Merged }) | Select-Object -First 1
+function Get-BuildLiveDate([datetime] $Merged, [string] $MergeCommit, $Builds, [datetime] $Now) {
+    $contains = { $_.built -ge $Merged.AddSeconds(-5) -or ($MergeCommit -and $_.commit -eq $MergeCommit) }
+    $build = @($Builds | Where-Object $contains) | Select-Object -First 1
     if ($build) { return $build.live }
-    $expected = if ($Merged.TimeOfDay -lt [TimeSpan]::FromMinutes(1230)) { $Merged.Date.AddDays(1) } else { $Merged.Date.AddDays(2) }
+    $expected = $Merged.Date.AddDays(1)
+    if ($Merged.TimeOfDay -ge [TimeSpan]::FromMinutes(1230)) { $expected = $Merged.Date.AddDays(2) }
     if ($expected -le $Now.Date) { $expected = $Now.Date.AddDays(1) }
     $expected
 }
 
-# Pulls: GitHub's closed pull requests (number, title, body, merged_at); Releases: its releases, to date changes that
-# wait for a server build by the day that build goes live. Returns the changelog object.
-function New-WildcardChangelog($Pulls, [int] $Days = 7, [hashtable] $Notes = @{}, [datetime] $Now = (Get-Date), $Releases = @()) {
+# Pulls: GitHub's closed pull requests (number, title, body, merged_at, merge_commit_sha); Releases: its releases, to
+# date changes that wait for a server build by the day that build goes live. Returns the changelog object.
+function New-WildcardChangelog($Pulls, [int] $Days = 7, [hashtable] $Notes = @{}, [datetime] $Now = (Get-Date),
+                               $Releases = @(), [string] $Core = '') {
     $since = $Now.Date.AddDays(1 - $Days)
-    $builds = Get-WildcardBuilds $Releases
+    $builds = Get-WildcardBuilds $Releases $Core
     $entries = New-Object Collections.Generic.List[object]
     foreach ($pull in $Pulls) {
         if (-not $pull.merged_at) { continue }
@@ -284,8 +302,10 @@ function New-WildcardChangelog($Pulls, [int] $Days = 7, [hashtable] $Notes = @{}
         foreach ($entry in @(Get-ChangelogEntries ([string] $pull.title) ([string] $pull.body) $lines)) {
             $live = $merged
             if ($entry.condition -match $changelogNextBuild) {
-                $live = Get-BuildLiveDate $merged $builds $Now
+                $rest = $Matches.rest
+                $live = Get-BuildLiveDate $merged ([string] $pull.merge_commit_sha) $builds $Now
                 $entry.condition = ''
+                if ($rest -match '(?i)\bclient patch\b') { $entry.condition = 'Needs the client patch update' }
             }
             if ($live -lt $since) { continue }
             $entry | Add-Member -NotePropertyName merged -NotePropertyValue $live
