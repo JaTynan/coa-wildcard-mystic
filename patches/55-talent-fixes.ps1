@@ -15258,16 +15258,18 @@ Set-Content $file $text -NoNewline
 #   batch's SQL). spell_wcme_b27a_harnessed_energy (on 283732) spends a charge on each Arcane damage spell other than
 #   Arcane Blast; a channel (Arcane Missiles) spends it when the channel ends, so its missiles keep the bonus.
 # - Hastened Strikes (283227, Mystic Enchant 1692960): the crit buff 283229 was never given, the cooldown cut reached
-#   only the stock Sweeping Strikes and only from auto attacks, and the CoA Sweeping Strikes (1112328) never hit the
-#   primary target. spell_wcme_b27a_hastened_strikes takes 2 sec (283228's value) off both Sweeping Strikes on a melee
-#   hit, at most once a second (its proc row); spell_wcme_b27a_hastened_strikes_crit gives 283229 while either Sweeping
-#   Strikes lasts; spell_wcme_b27a_hastened_strikes_sweep keeps the primary target among the stock strike's (997604)
-#   5 targets; spell_warr_sweeping_strikes sends the CoA extra attack to the primary target when no other enemy is near.
+#   only the stock Sweeping Strikes and only from auto attacks. spell_wcme_b27a_hastened_strikes takes 2 sec (283228's
+#   value) off both Sweeping Strikes on a melee hit, at most once a second (its proc row);
+#   spell_wcme_b27a_hastened_strikes_crit gives 283229 while either Sweeping Strikes lasts;
+#   spell_wcme_b27a_hastened_strikes_sweep keeps the primary target (your current victim) among the stock strike's
+#   (997604) 5 targets. That is the only "hits your primary target" part: the CoA Sweeping Strikes' extra attack is
+#   left as it is (sending it to the primary target when alone would copy every hit's damage).
 # - Ice Barrage (272427, Mystic Enchant 1692579): it only lent the Legendary twin 1570523 (Frostbolt and Frostfire Bolt,
 #   endless Icicles, a different damage formula). spell_wcme_b27a_ice_barrage stores Icicles (985142 chain) from Cone of
-#   Cold, Deep Freeze's damage, Frostbolt, Frostfire Bolt and Ray of Frost (one per cast), up to 5 for 20 sec, and Ice
-#   Lance launches them one every 0.1 sec as 830445 hits of 3.45 per level plus 830445's value plus 0.33 of spell power
-#   plus 0.2145 of attack power; no Icicle is gained while they launch.
+#   Cold, Deep Freeze's damage (stock and CoA), Frostbolt, Frostfire Bolt (one per cast) and Ray of Frost (one per
+#   damage tick, so up to 5 per channel), up to 5 for 20 sec, and Ice Lance launches them one every 0.1 sec as 830445
+#   hits of 3.45 per level plus 830445's value plus 0.33 of spell power plus 0.2145 of attack power; no Icicle is
+#   gained while they launch.
 # - Lunar Spirits (282353, Mystic Enchant 1693048): it only lent twin 84535 (Moonfire on 3 enemies, Moonfire 90%
 #   weaker).
 #   spell_wcme_b27a_lunar_spirits: an Arcane Missiles hit on an enemy with your Moonfire puts Lunar Spirits (282358) on
@@ -15275,7 +15277,9 @@ Set-Content $file $text -NoNewline
 # - Lunar Synergy (282083, Mystic Enchant 4288): Arcane Missiles damage never reached Eclipse (its proc row turns away
 #   triggered spells), and 282082's Owlkin Frenzy effect set the buff to 0.25 sec instead of adding 0.25 sec.
 #   aura_ascension_eclipse now takes Arcane Missiles damage as a Lunar Eclipse trigger while Lunar Synergy is held
-#   (every other triggered spell is still turned away); spell_wcme_b27a_lunar_synergy_extend adds 282082's 0.5 sec to
+#   (every other triggered spell is still turned away); so does the CoA Eclipse's spell_ascension_reborn_eclipse, which
+#   keeps its Wrath and Starfire critical-hit filter in code now that file 346's proc row drops it;
+#   spell_wcme_b27a_lunar_synergy_extend adds 282082's 0.5 sec to
 #   Lunar Eclipse and 0.25 sec to Owlkin Frenzy (stock and CoA copies of both).
 Write-Host ("Patch: ability review batch 27 group A (Harnessed Energy, Hastened Strikes, Ice Barrage, " +
     "Lunar Spirits, Lunar Synergy)")
@@ -15310,16 +15314,6 @@ Edit-Core 'core/src/server/scripts/Spells/spell_mage.cpp' $blastStack (@'
         }
 
 '@ + $blastStack) 'the debuff cast in spell_mage_arcane_blast::HandleAfterCast'
-
-$sweepTarget = "        Unit* procTarget = actor->SelectNearbyNoTotemTarget(eventInfo.GetProcTarget());`n"
-Edit-Core 'core/src/server/scripts/Spells/spell_warrior.cpp' $sweepTarget ($sweepTarget + @'
-        // Wildcard (patch 55): with Hastened Strikes (283227) the extra attack strikes the primary target when no
-        // other enemy is near.
-        Unit* primary = eventInfo.GetProcTarget();
-        if (!procTarget && primary && primary != actor && primary->IsAlive() && actor->HasAura(283227))
-            procTarget = primary;
-
-'@) 'the target pick in spell_warr_sweeping_strikes::CheckProc'
 
 $talentProcs = 'core/src/server/coa/AscensionTalentDataProcs.cpp'
 $procIncludes = "#include `"ScriptMgr.h`"`n#include `"SpellAuraEffects.h`"`n"
@@ -15357,6 +15351,47 @@ Edit-Core $talentProcs $lunarCheck (@'
 
 '@) 'the return of aura_ascension_eclipse::CheckLunar'
 
+$rebornDruid = 'core/src/server/coa/AscensionWarcraftRebornDruid.cpp'
+Edit-Core $rebornDruid "#include <utility>`n" "#include <string_view>`n#include <utility>`n" `
+    'the utility include of AscensionWarcraftRebornDruid.cpp'
+$rebornReady = "        return procSpell && procSpell->SpellFamilyName == SPELLFAMILY_DRUID && " +
+    "(procSpell->SpellFamilyFlags[0] & spellFlag) &&`n"
+Edit-Core $rebornDruid $rebornReady (@'
+        // Wildcard (patch 55): file 346's proc row drops the core row's druid family and critical-hit filter and lets
+        // triggered spells through for Lunar Synergy; Wrath and Starfire keep both filters here.
+        return procSpell && procSpell->SpellFamilyName == SPELLFAMILY_DRUID &&
+            (procSpell->SpellFamilyFlags[0] & spellFlag) && (eventInfo.GetHitMask() & PROC_HIT_CRITICAL) &&
+            !TurnedAway(eventInfo) &&
+
+'@) 'the druid check in spell_ascension_reborn_eclipse::Ready'
+$rebornLunar = "        return Ready(eventInfo, WRATH_FLAG, _lunarReady);`n"
+Edit-Core $rebornDruid $rebornLunar (@'
+        if (SynergyMissile(eventInfo))
+            return GameTime::GetGameTimeMS() >= _lunarReady && !InEclipse();
+        return Ready(eventInfo, WRATH_FLAG, _lunarReady);
+
+'@) 'the return of spell_ascension_reborn_eclipse::CheckLunar'
+$rebornInEclipse = "        return GetTarget()->HasAura(ECLIPSE_SOLAR) || GetTarget()->HasAura(ECLIPSE_LUNAR);`n    }`n"
+Edit-Core $rebornDruid $rebornInEclipse ($rebornInEclipse + @'
+
+    // Wildcard (patch 55): Lunar Synergy (282083) lets Arcane Missiles damage trigger Lunar Eclipse, as on the stock
+    // Eclipse (aura_ascension_eclipse).
+    bool SynergyMissile(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[0] & 0x200000) &&
+            spell->SpellName[0] && std::string_view(spell->SpellName[0]).starts_with("Arcane Missile") &&
+            spell->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) && GetTarget()->HasAura(282083);
+    }
+
+    static bool TurnedAway(ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        return spell && spell->IsTriggered() && !spell->GetSpellInfo()->HasAttribute(SPELL_ATTR3_NOT_A_PROC);
+    }
+
+'@) 'spell_ascension_reborn_eclipse::InEclipse'
+
 $file = 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp'
 Edit-Core $file "#include `"DynamicObject.h`"`n" "#include `"DynamicObject.h`"`n#include `"GameTime.h`"`n" `
     'the DynamicObject include of AscensionMysticEnchantMechanics.cpp'
@@ -15390,9 +15425,9 @@ static constexpr std::array<uint32, 43> TwinIcicleSources = { 116, 205, 837, 732
     10181, 25304, 27071, 27072, 38697, 42841, 42842, 1100116, 1100205, 1100837, 1107322, 1108406, 1108407, 1108408,
     1110179, 1110180, 1110181, 1125304, 1127071, 1127072, 1138697, 1142841, 1142842, 44614, 44660, 44661, 44662, 44663,
     44664, 47610, 1144614, 1144616, 1144617, 1144618 };
-static constexpr std::array<uint32, 27> OtherIcicleSources = { 120, 182, 8492, 10159, 10160, 10161, 27087, 42930,
+static constexpr std::array<uint32, 29> OtherIcicleSources = { 120, 182, 8492, 10159, 10160, 10161, 27087, 42930,
     42931, 688208, 688209, 688210, 688211, 1100120, 1108492, 1110159, 1110160, 1110161, 1127087, 1142930, 1142931,
-    71757, 71790, 71791, 71792, 71793, 984514 };
+    71757, 71790, 71791, 71792, 71793, 1171757, 1171758, 984514 };
 static constexpr std::array<uint32, 14> IceLances = { 30455, 30483, 30484, 42913, 42914, 300908, 300909, 1130455,
     1130456, 1130457, 1142913, 1142914, 1142915, 1142916 };
 static constexpr uint32 LunarSpiritsReach = 282354;
@@ -15561,7 +15596,8 @@ class spell_wcme_b27a_hastened_strikes_crit : public AuraScript
     }
 };
 
-// Sweeping Strike (997604): with Hastened Strikes the primary target is always one of its targets.
+// Sweeping Strike (997604): with Hastened Strikes the primary target (the caster's victim) is always one of its
+// targets.
 class spell_wcme_b27a_hastened_strikes_sweep : public SpellScript
 {
     PrepareSpellScript(spell_wcme_b27a_hastened_strikes_sweep);
@@ -15569,7 +15605,7 @@ class spell_wcme_b27a_hastened_strikes_sweep : public SpellScript
     void KeepPrimary(std::list<WorldObject*>& targets)
     {
         Unit* caster = GetCaster();
-        Unit* primary = GetExplTargetUnit();
+        Unit* primary = caster ? caster->GetVictim() : nullptr;
         if (!caster || !primary || primary == caster || !primary->IsAlive() ||
             !caster->HasAura(WcmeB27A::HastenedStrikes) || !caster->IsValidAttackTarget(primary))
             return;
@@ -15589,7 +15625,8 @@ class spell_wcme_b27a_hastened_strikes_sweep : public SpellScript
 };
 
 // Ice Barrage (272427): Cone of Cold, Deep Freeze, Frostbolt, Frostfire Bolt and Ray of Frost damage stores an Icicle
-// (one per cast, up to 5, 20 sec); Ice Lance damage launches them one by one, and none is stored while they launch.
+// (one per cast, Ray of Frost one per damage tick; up to 5, 20 sec); Ice Lance damage launches them one by one, and
+// none is stored while they launch.
 // Frostbolt, Frostfire Bolt and Ice Lance are left to the Legendary twin (1570523) when you also hold it.
 class spell_wcme_b27a_ice_barrage : public AuraScript
 {
@@ -15759,12 +15796,15 @@ Set-Content $file $text -NoNewline
 #   Epic 1579878, whose cooldown cut names only the CoA Feral Spirit. spell_wcme_b27b_pack_alpha_summon keeps 51533's
 #   haste for Pack Alpha holders only; spell_wcme_b27b_pack_alpha_coa_summon gives it on 1151533.
 #   spell_wcme_b27b_pack_alpha (281402, 81139): a Stormstrike or Lava Lash hit (once per strike) extends the haste by 1
-#   sec (1.5 for 81139) and cuts the cooldown of either Feral Spirit by 3 sec (5 for 81139).
+#   sec (1.5 for 81139) and cuts the cooldown of either Feral Spirit by 3 sec (5 for 81139); a holder of both gets
+#   only the Epic's larger values, not both.
 #   spell_wcme_b27b_pack_alpha_epic_payload (2414046) makes the Epic 1579878's 5 sec cut reach stock Feral Spirit too.
 # - Pyroclasmic Shadows (276551): its granted modifiers (276548) use Ascension's against-monsters and against-players
 #   ops, which the core ignores; wcme_kit_target_mods now applies them (+25%, +15% against players).
 # - Ragefire Cleave (284950): its infused strike (284952) had a 0% weapon percentage, so it dealt no weapon damage;
-#   wcme_b27b_spell_data makes it 100% and sets its flat Fire part to the tooltip's level formula.
+#   wcme_b27b_spell_data makes it 100%, sets its flat Fire part to the tooltip's level formula and gives the weapon
+#   effect (effect 2, where the core works out the whole weapon hit) the other effects' 2 chain targets, so the
+#   target's nearest ally takes the full strike too. The Epic copy (982838) has its own rules in the batch's SQL.
 # - Sacred Grove (280665, ranks 280668-280670): the grove gave nothing to allies inside. As the core does for the
 #   Primalist copy (800180), wcme_b27b_spell_data turns the grove on allies and makes 280666 an ally aura (+25% healing
 #   taken) and 280667 a heal; spell_wcme_b27b_sacred_grove keeps 280666 on each ally while inside and
@@ -15818,6 +15858,7 @@ static constexpr uint32 RagefireStrike = 284952;
 static constexpr int32 RagefireWeaponPctBase = 99;
 static constexpr int32 RagefireFlatBase = 69;
 static constexpr float RagefireFlatPerLevel = 5.78f;
+static constexpr uint32 RagefireTargets = 2;
 static constexpr std::array<uint32, 4> SacredGroveRanks = { 280665, 280668, 280669, 280670 };
 static constexpr uint32 SacredGroveBlessing = 280666;
 static constexpr uint32 SacredGroveRecovery = 280667;
@@ -15933,7 +15974,7 @@ class spell_wcme_b27b_natures_fervor_empowered : public AuraScript
 };
 
 // Pack Alpha (281402, 81139): a Stormstrike or Lava Lash hit extends Pack Alpha (954221) and cuts Feral Spirit's
-// cooldown, once per strike.
+// cooldown, once per strike; with both, only the Epic's larger values apply.
 class spell_wcme_b27b_pack_alpha : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b27b_pack_alpha);
@@ -15942,6 +15983,8 @@ class spell_wcme_b27b_pack_alpha : public AuraScript
 
     bool CheckProc(ProcEventInfo& eventInfo)
     {
+        if (GetId() == WcmeB27B::PackAlphaTalent && GetTarget()->HasAura(WcmeB27B::PackAlphaEpic))
+            return false;
         DamageInfo const* damage = eventInfo.GetDamageInfo();
         SpellInfo const* spell = eventInfo.GetSpellInfo();
         return damage && damage->GetDamage() + damage->GetAbsorb() > 0 &&
@@ -16098,6 +16141,7 @@ public:
             info->Effects[EFFECT_0].BasePoints = WcmeB27B::RagefireFlatBase;
             info->Effects[EFFECT_0].RealPointsPerLevel = WcmeB27B::RagefireFlatPerLevel;
             info->Effects[EFFECT_2].BasePoints = WcmeB27B::RagefireWeaponPctBase;
+            info->Effects[EFFECT_2].ChainTarget = WcmeB27B::RagefireTargets;
         }
         else if (std::find(WcmeB27B::SacredGroveRanks.begin(), WcmeB27B::SacredGroveRanks.end(), info->Id) !=
             WcmeB27B::SacredGroveRanks.end())
