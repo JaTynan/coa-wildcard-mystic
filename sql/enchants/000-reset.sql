@@ -91,13 +91,14 @@ DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%';
 -- The core's Precision Impact (1180200) Fireball and Pyroblast rule (file 343 adds the Meteor burns), as the core ships it.
 UPDATE `coa_mystic_enchant_bonus` SET `target_aura` = '83360 355160 403030 955183 1002155 1002241 2112727 2119010 2119384 2123444 2123449 2125760 2129037 2135103 2135371 2157444 2157449' WHERE `enchant_spell` = 1180200 AND `effect` = 1 AND `rule` = 0;
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331, 332, 333, 334, 337,
--- 338, 340, 342, 345 and 346), listed in wcme_owned as core_script.
+-- 338, 340, 342, 345, 346 and 347), listed in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_warr_execute', 'spell_warr_bloodthirst', 'aura_ascension_ancient_war', 'aura_ascension_backtrack',
     'spell_ascension_tinker_ability', 'spell_ascension_dimensional_divergence',
     'spell_hero_paladin_judgement_unsealed', 'spell_ascension_reborn_saber_slash',
-    'aura_ascension_stormcloak', 'spell_dru_survival_instincts', 'spell_rog_rupture') AND `o`.`id` = `s`.`spell_id`;
+    'aura_ascension_stormcloak', 'spell_dru_survival_instincts', 'spell_rog_rupture',
+    'spell_pal_sacred_shield_dummy', 'spell_pal_sacred_shield') AND `o`.`id` = `s`.`spell_id`;
 -- Core and base proc rows that file 252 replaces (Dreadnaught, Second Sunrise, The Art of War, Juggernaut, Improved Consecration,
 -- Bloodbath), put back with the values the core ships, so removing file 252 restores them.
 INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,

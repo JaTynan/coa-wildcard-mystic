@@ -16180,3 +16180,371 @@ $register = "    new wcme_b27b_spell_data();`n" +
 $text = $text.Replace($loader, $classes.Replace("`r`n", "`n") + $loader + $register)
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 28 group A (18 Dec 2026; priority-2 code rows). Bound in the batch's sql/enchants rows.
+# - Empowered Mana Shield (talent 102224-102226): its shield bonus and its rank 3 capstone had no reader.
+#   spell_mage_mana_shield (stock and CoA Mana Shield) now adds the held rank's effect 0 percent to the whole shield,
+#   and rank 3's capstone (effect 0 misc B, 100) adds that percent of the mage's defense rating on top. The crit part
+#   is data (file 347: effect 2 becomes spell crit taken, in place of spell hit taken).
+# - Molten Fury (talent 31679, 31680; Mystic Enchant 931679): Ascension's class script value 37325 had no reader.
+#   The spell damage switch that serves 4919/4920 now takes 37325 too (every spell, damage over time included), and
+#   MeleeDamageBonusDone gives the talent's two ranks the same bonus on weapon abilities (auto attacks excluded).
+# - Frost Warding (talent 11189, 28332; Mystic Enchant 911189 and its rank 928332): the negate chance was read without
+#   the caster, so the Mystic Enchant's added chance never counted; spell_mage_fire_frost_ward reads it with the mage's
+#   modifiers now. Shadow Ward and Arcane Ward (stock and CoA ranks) had no negate at all:
+#   spell_wcme_b28a_frost_warding gives them the stock talent's chance to negate the hit and give its damage back as
+#   mana (57776). No spell power or Incanter's Absorption part is added to them.
+# - Shattered Barrier (talent 44745, 54787, 854787): the capstone's haste (997627) was never given; the core's
+#   shatter now gives it with the slow when rank 3 is held. Ice Barrier rank 9 (43039) and every CoA Ice Barrier
+#   (1111426 chain) have no damage effect for the talent's bonus to raise: spell_wcme_b28a_shattered_barrier gives
+#   them a hidden damage aura (1190089, file 347) at the talent's percent while the barrier lasts.
+# - Thundering Blow (talent 282098, Mystic Enchant 1693047; Epic 81515): both only lent twin 1581997 (15 percent,
+#   5 sec). The twin's script is registered a second time as spell_wcme_b28a_thundering_blow, which file 347 binds
+#   to both (links removed from file 003); it reads each copy's own percent, caps the cut at 10 sec for them (5 for
+#   the twin), cuts stock (46968) and CoA (1146968) Shockwave both (stock Shockwave's damage is the triggered 846968
+#   or 846969, which has no cooldown of its own), and lets only the strongest copy held strike.
+Write-Host ("Patch: ability review batch 28 group A (Empowered Mana Shield, Molten Fury, Frost Warding, " +
+    "Shattered Barrier, Thundering Blow)")
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: $what was not found exactly once in $file"
+    }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$mage = 'core/src/server/scripts/Spells/spell_mage.cpp'
+$manaShield = "            // +80.53% from sp bonus`n            float bonus = 0.8053f;`n`n" +
+    "            bonus *= caster->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask());`n" +
+    "            bonus *= caster->CalculateLevelPenalty(GetSpellInfo());`n`n" +
+    "            amount += int32(bonus);`n"
+Edit-Core $mage $manaShield ($manaShield + @'
+
+            // Wildcard (patch 55): Empowered Mana Shield (102224-102226) adds its effect 0 percent to the shield;
+            // rank 3's capstone (effect 0 misc B) adds that percent of the mage's defense rating on top.
+            for (uint32 empowered : { 102226u, 102225u, 102224u })
+            {
+                AuraEffect const* rank = caster->GetAuraEffect(empowered, EFFECT_0);
+                if (!rank)
+                    continue;
+                AddPct(amount, rank->GetAmount());
+                if (Player* player = caster->ToPlayer())
+                    amount += CalculatePct(int32(player->GetUInt32Value(
+                        static_cast<uint16>(PLAYER_FIELD_COMBAT_RATING_1) + CR_DEFENSE_SKILL)), rank->GetMiscValueB());
+                break;
+            }
+
+'@) 'the spell power part of spell_mage_mana_shield::CalculateAmount'
+
+$wardChance = "            int32 chance = talentAurEff->GetSpellInfo()->Effects[EFFECT_1].CalcValue(); " +
+    "// SPELL_EFFECT_DUMMY with NO_TARGET`n"
+Edit-Core $mage $wardChance (@'
+            // Wildcard (patch 55): read with the mage's modifiers, so Mystic Enchant 911189's added chance counts.
+            int32 chance = talentAurEff->GetSpellInfo()->Effects[EFFECT_1].CalcValue(target); // dummy, no target
+
+'@) 'the negate chance in spell_mage_fire_frost_ward::Absorb'
+
+$unit = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$moltenSpell = "            case 4920: // Molten Fury`n            case 4919:`n"
+Edit-Core $unit $moltenSpell ($moltenSpell + @'
+            case 37325: // Wildcard (patch 55): Ascension's Molten Fury (31679, 31680, Mystic Enchant 931679)
+
+'@) 'the Molten Fury cases of SpellPctDamageModsDone'
+$meleeScripts = "        if (spellProto && !spellProto->ValidateAttribute6SpellDamageMods(this, *i, false))`n" +
+    "            continue;`n"
+Edit-Core $unit $meleeScripts ($meleeScripts + @'
+
+        // Wildcard (patch 55): Molten Fury (31679, 31680) also raises weapon ability damage below 35% health.
+        if (spellProto && owner == this && (*i)->GetMiscValue() == 37325 &&
+            ((*i)->GetId() == 31679 || (*i)->GetId() == 31680) &&
+            victim->HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, spellProto, this))
+            AddPct(DoneTotalMod, (*i)->GetAmount());
+
+'@) 'the class script loop of MeleeDamageBonusDone'
+
+$shatter = "                                if (roll_chance_i(dummy->GetSpellInfo()->ProcChance))`n" +
+    "                                    caster->CastSpell(target, 55080, true, nullptr, GetEffect(0));`n"
+Edit-Core 'core/src/server/game/Spells/Auras/SpellAuras.cpp' $shatter (@'
+                                if (roll_chance_i(dummy->GetSpellInfo()->ProcChance))
+                                {
+                                    caster->CastSpell(target, 55080, true, nullptr, GetEffect(0));
+                                    // Wildcard (patch 55): Shattered Barrier rank 3 (854787) also gives its haste.
+                                    if (caster->HasAura(854787))
+                                        caster->CastSpell(caster, 997627, true, nullptr, GetEffect(0));
+                                }
+
+'@) 'the Shattered Barrier cast on Ice Barrier removal'
+
+$file = 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp'
+$thunderingCheck = "        if (!spell || !damage || !damage->GetDamage() || !target || " +
+    "spell->SpellFamilyName != SPELLFAMILY_WARRIOR ||`n" +
+    "            !(spell->SpellFamilyFlags[1] & WARRIOR_SHOCKWAVE_FLAG1))`n            return false;`n"
+Edit-Core $file $thunderingCheck ($thunderingCheck + @'
+        // Wildcard (patch 55): only the strongest copy held strikes: talent 282098, then Epic 81515, then 1581997.
+        for (uint32 stronger : { 282098u, 81515u })
+        {
+            if (stronger == GetId())
+                break;
+            if (GetTarget()->HasAura(stronger))
+                return false;
+        }
+
+'@) 'the Shockwave check of spell_ascension_mystic_thundering_blow'
+$thunderingCut = "        if (_reduced >= THUNDERING_BLOW_MAX_CDR_MS)`n            return;`n" +
+    "        _reduced += THUNDERING_BLOW_CDR_MS;`n" +
+    "        player->ModifySpellCooldown(shockwave->GetSpellInfo()->Id, -THUNDERING_BLOW_CDR_MS);`n"
+Edit-Core $file $thunderingCut (@'
+        // Wildcard (patch 55): the talent 282098 and the Epic 81515 cut up to 10 sec, the twin 1581997 up to 5; the cut
+        // reaches stock (46968) and CoA (1146968) Shockwave, as stock Shockwave hits through a triggered spell.
+        if (_reduced >= (GetId() == 1581997 ? THUNDERING_BLOW_MAX_CDR_MS : 2 * THUNDERING_BLOW_MAX_CDR_MS))
+            return;
+        _reduced += THUNDERING_BLOW_CDR_MS;
+        for (uint32 shockwaveId : { 46968u, 1146968u })
+            player->ModifySpellCooldown(shockwaveId, -THUNDERING_BLOW_CDR_MS);
+
+'@) 'the cooldown cut of spell_ascension_mystic_thundering_blow'
+
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$loader = "void AddSC_AscensionMysticEnchantMechanics()`n{`n"
+if (([regex]::Matches($text, [regex]::Escape($loader))).Count -ne 1) {
+    throw "Core changed: AscensionMysticEnchantMechanics.cpp has no single AddSC_AscensionMysticEnchantMechanics"
+}
+$classes = @'
+
+// Wildcard (patch 55): ability review batch 28 group A (18 Dec 2026). Its sql/enchants rows bind the spell scripts.
+namespace WcmeB28A
+{
+static constexpr std::array<uint32, 2> FrostWardingRanks = { 28332, 11189 };
+static constexpr uint32 FrostWardingMana = 57776;
+static constexpr uint32 ChaosBoltIcon = 3178;
+static constexpr std::array<uint32, 3> ShatteredBarrierRanks = { 854787, 54787, 44745 };
+static constexpr uint32 ShatteredBarrierDamage = 1190089;
+
+template <std::size_t N>
+AuraEffect const* HeldRank(Unit const* unit, std::array<uint32, N> const& ranks, SpellEffIndex effect)
+{
+    for (uint32 rank : ranks)
+        if (AuraEffect const* aurEff = unit->GetAuraEffect(rank, effect))
+            return aurEff;
+    return nullptr;
+}
+}
+
+// Shadow Ward and Arcane Ward (stock and CoA ranks): the stock Frost Warding talent's chance to negate the hit and
+// give its damage back as mana, as spell_mage_fire_frost_ward does for Fire Ward and Frost Ward.
+class spell_wcme_b28a_frost_warding : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b28a_frost_warding);
+
+    void Absorb(AuraEffect* aurEff, DamageInfo& dmgInfo, uint32& absorbAmount)
+    {
+        Unit* mage = GetTarget();
+        AuraEffect const* talent = WcmeB28A::HeldRank(mage, WcmeB28A::FrostWardingRanks, EFFECT_0);
+        if (!talent || !roll_chance_i(talent->GetSpellInfo()->Effects[EFFECT_1].CalcValue(mage)))
+            return;
+        int32 mana = int32(dmgInfo.GetDamage());
+        mage->CastCustomSpell(mage, WcmeB28A::FrostWardingMana, &mana, nullptr, nullptr, true, nullptr, aurEff);
+        absorbAmount = 0;
+        if (!dmgInfo.GetSpellInfo() || dmgInfo.GetSpellInfo()->SpellIconID != WcmeB28A::ChaosBoltIcon)
+            dmgInfo.AbsorbDamage(mana);
+        PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_wcme_b28a_frost_warding::Absorb, EFFECT_0);
+    }
+};
+
+// Ice Barrier rank 9 (43039) and the CoA Ice Barrier ranks have no damage effect for Shattered Barrier to raise:
+// while one lasts, the mage has the hidden damage aura 1190089 at the held talent rank's percent.
+class spell_wcme_b28a_shattered_barrier : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b28a_shattered_barrier);
+
+    void Apply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* mage = GetTarget();
+        if (AuraEffect const* talent = WcmeB28A::HeldRank(mage, WcmeB28A::ShatteredBarrierRanks, EFFECT_1))
+        {
+            int32 bonus = talent->GetAmount();
+            mage->CastCustomSpell(mage, WcmeB28A::ShatteredBarrierDamage, &bonus, nullptr, nullptr, true, nullptr,
+                aurEff);
+        }
+    }
+
+    void Remove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(WcmeB28A::ShatteredBarrierDamage);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b28a_shattered_barrier::Apply, EFFECT_0,
+            SPELL_AURA_SCHOOL_ABSORB, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b28a_shattered_barrier::Remove, EFFECT_0,
+            SPELL_AURA_SCHOOL_ABSORB, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+'@
+$register = "    RegisterSpellScript(spell_wcme_b28a_frost_warding);`n" +
+    "    RegisterSpellScript(spell_wcme_b28a_shattered_barrier);`n" +
+    "    RegisterSpellScriptWithArgs(spell_ascension_mystic_thundering_blow, `"spell_wcme_b28a_thundering_blow`");`n"
+$text = $text.Replace($loader, $classes.Replace("`r`n", "`n") + $loader + $register)
+Set-Content $file $text -NoNewline
+}
+
+
+# ---- Ability review, batch 28 group B (18 Dec 2026; priority-2 code rows). Bound in the batch's sql/enchants rows.
+# - Seal of Ebon Vengeance (288847, taught by Mystic Enchant 852461): already whole since patch C3; nothing here.
+# - Blessed Hands (53660, 53661, 853661): already whole since fix wave 2 code batch 12 (wcme_w2c12_unit_hooks).
+# - Sacred Shield (53601-53676, shields 58597-58638, CoA 1153601/1158597): ranks 2-4 had no script or proc row (SQL
+#   in the batch's file). The Flash of Light crit bonus only looked for the rank 1 shield the target had put on
+#   itself; it now reads any rank (stock or CoA) that the healing caster put on the target.
+# - Seal of Righteousness (21084, the Wildcard seal): its hit adds 1 + main-hand speed x (0.0085 attack power + 0.072
+#   Holy spell power), in spell_pal_seal_of_righteousness and in the Unsealed/Elemental Conviction trigger
+#   (WcmeEnchantScripts TriggerSeal); off-hand auto attacks no longer trigger it. The CoA copies (1121084, 1120154)
+#   keep the stock 0.022/0.044, as their own text says.
+# - Ardent Defender (31850-31852; CoA 1131850-1131852): the lethal-hit save always fired and nothing ever applied its
+#   lockout. The Wildcard ranks now save at 33/66/100% per rank, absorb at most 15% of maximum health, give 66234
+#   (20% more healing taken) and set the 2 min lockout 66233, shared with Cheat Death (31231, and Ardent Defender's
+#   lockout stops the Wildcard Cheat Death ranks) and Spirit of Redemption (Unit::Kill: no spirit form under either
+#   lockout; the spirit form sets 66233 for a holder of Ardent Defender or Cheat Death). The CoA ranks keep the full
+#   save with their own 90 sec lockout (1166233), as their text says.
+Write-Host "Patch: ability review batch 28 group B (Sacred Shield, Seal of Righteousness, Ardent Defender)"
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: $what was not found exactly once in $file"
+    }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$unit = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$sacredCrit = "                                if (AuraEffect const* aura = GetAuraEffect(58597, 1, GetGUID()))`n" +
+    "                                    crit_chance += aura->GetAmount();`n"
+Edit-Core $unit $sacredCrit (@'
+                                // Wildcard (patch 55): any rank of the shield, put on this target by the healer.
+                                for (uint32 shield : { 58597u, 58636u, 58637u, 58638u, 1158597u })
+                                    if (AuraEffect const* aura = GetAuraEffect(shield, EFFECT_1, caster->GetGUID()))
+                                    {
+                                        crit_chance += aura->GetAmount();
+                                        break;
+                                    }
+
+'@) 'the Sacred Shield Flash of Light crit in Unit::SpellTakenCritChance'
+
+$redemptionCheck = "        if (aurEff)`n        {`n" +
+    "            // Xinef: aura_spirit_of_redemption is triggered by 27827 shapeshift`n"
+Edit-Core $unit $redemptionCheck (@'
+        // Wildcard (patch 55): no spirit form under Ardent Defender's (66233) or Cheat Death's (31231) lockout.
+        if (aurEff && !victim->GetAuraApplication(66233) && !victim->GetAuraApplication(31231))
+        {
+            // Xinef: aura_spirit_of_redemption is triggered by 27827 shapeshift
+
+'@) 'the Spirit of Redemption talent check in Unit::Kill'
+$redemptionForm = "                victim->CastSpell(victim, 27827, true, nullptr, aurEff);`n"
+Edit-Core $unit $redemptionForm (@'
+                // Wildcard (patch 55): the spirit form sets the shared lockout for Ardent Defender or Cheat Death.
+                for (uint32 saver : { 31850u, 31851u, 31852u, 31228u, 31229u, 31230u })
+                    if (victim->GetAuraApplication(saver))
+                    {
+                        victim->AddAura(66233, victim);
+                        break;
+                    }
+
+'@ + $redemptionForm) 'the Spirit of Redemption form cast in Unit::Kill'
+
+$paladin = 'core/src/server/scripts/Spells/spell_paladin.cpp'
+$righteousCheck = "        if (IsJudgementDamageSpell(eventInfo.GetSpellInfo()))`n" +
+    "            return target->IsAlive();`n`n" +
+    "        return target->IsAlive() && !eventInfo.GetTriggerAuraSpell() &&`n"
+Edit-Core $paladin $righteousCheck (@'
+        // Wildcard (patch 55): the Wildcard seal (21084) takes main-hand auto attacks only.
+        if (GetId() == 21084 && !eventInfo.GetSpellInfo() && damageInfo->GetAttackType() != BASE_ATTACK)
+            return false;
+
+
+'@ + $righteousCheck) 'the checks in spell_pal_seal_of_righteousness::CheckProc'
+$righteousDamage = "        int32 bp = std::max<int32>(0, int32((ap * 0.022f + 0.044f * holy) * " +
+    "GetTarget()->GetAttackTime(BASE_ATTACK) / 1000));`n"
+Edit-Core $paladin $righteousDamage (@'
+        // Wildcard (patch 55): the Wildcard seal (21084) uses its own shares plus 1; the CoA copies keep stock.
+        bool const wildcardSeal = GetId() == 21084;
+        float const apShare = wildcardSeal ? 0.0085f : 0.022f;
+        float const spShare = wildcardSeal ? 0.072f : 0.044f;
+        int32 bp = std::max<int32>(0, int32((ap * apShare + spShare * holy) *
+            GetTarget()->GetAttackTime(BASE_ATTACK) / 1000)) + (wildcardSeal ? 1 : 0);
+
+'@) 'the damage of spell_pal_seal_of_righteousness::HandleProc'
+
+$ardentAbsorb = "    void Absorb(AuraEffect* aurEff, DamageInfo& dmgInfo, uint32& absorbAmount)`n    {`n" +
+    "        Unit* victim = GetTarget();`n        int32 remainingHealth = victim->GetHealth() - dmgInfo.GetDamage();`n"
+Edit-Core $paladin $ardentAbsorb (@'
+    // Wildcard (patch 55): the Wildcard ranks (31850 chain) save at 33/66/100% per rank and share the 2 min lockout
+    // 66233 with Cheat Death (31231); the CoA ranks always save, once per 90 sec (1166233).
+    bool IsWildcard() const
+    {
+        return GetSpellInfo()->GetFirstRankSpell()->Id == 31850;
+    }
+
+    bool CanSave(Unit const* victim) const
+    {
+        if (!IsWildcard())
+            return !victim->GetAuraApplication(PAL_SPELL_ARDENT_DEFENDER_DEBUFF) &&
+                !victim->GetAuraApplication(1166233);
+        if (victim->GetAuraApplication(PAL_SPELL_ARDENT_DEFENDER_DEBUFF) || victim->GetAuraApplication(31231))
+            return false;
+        uint8 const rank = GetSpellInfo()->GetRank();
+        return roll_chance_i(rank >= 3 ? 100 : 33 * std::max<uint8>(1, rank));
+    }
+
+
+'@ + $ardentAbsorb) 'spell_pal_ardent_defender::Absorb'
+$ardentLethal = "        if (remainingHealth <= 0 && " +
+    "!victim->ToPlayer()->HasAura(PAL_SPELL_ARDENT_DEFENDER_DEBUFF))`n        {`n" +
+    "            // Cast healing spell, completely avoid damage`n            absorbAmount = dmgInfo.GetDamage();`n"
+Edit-Core $paladin $ardentLethal (@'
+        if (remainingHealth <= 0 && CanSave(victim))
+        {
+            // Cast healing spell, completely avoid damage
+            // Wildcard (patch 55): the Wildcard ranks absorb at most 15% of maximum health.
+            absorbAmount = IsWildcard() ? std::min(dmgInfo.GetDamage(), victim->CountPctFromMaxHealth(15)) :
+                dmgInfo.GetDamage();
+
+'@) 'the lethal-hit branch of spell_pal_ardent_defender::Absorb'
+$ardentHeal = "            victim->CastCustomSpell(PAL_SPELL_ARDENT_DEFENDER_HEAL, SPELLVALUE_BASE_POINT0, " +
+    "healAmount, " +
+    "victim, true, nullptr, aurEff);`n"
+Edit-Core $paladin $ardentHeal ($ardentHeal + @'
+            // Wildcard (patch 55): the lockout, and for the Wildcard ranks 20% more healing taken (66234).
+            victim->AddAura(IsWildcard() ? uint32(PAL_SPELL_ARDENT_DEFENDER_DEBUFF) : 1166233u, victim);
+            if (IsWildcard())
+                victim->CastSpell(victim, 66234, true, nullptr, aurEff);
+
+'@) 'the heal cast of spell_pal_ardent_defender::Absorb'
+
+$cheatDeath = "        if (dmgInfo.GetDamage() < target->GetHealth() || " +
+    "target->HasSpellCooldown(SPELL_ROGUE_CHEAT_DEATH_COOLDOWN) || !roll_chance_i(absorbChance))`n"
+Edit-Core 'core/src/server/scripts/Spells/spell_rogue.cpp' $cheatDeath (@'
+        // Wildcard (patch 55): the Wildcard ranks share Ardent Defender's lockout (66233).
+        if (GetSpellInfo()->GetFirstRankSpell()->Id == 31228 && target->GetAuraApplication(66233))
+            return;
+
+'@ + $cheatDeath) 'the checks in spell_rog_cheat_death::Absorb'
+
+$triggerSeal = "            int32 const bp = std::max<int32>(0, " +
+    "int32((caster->GetTotalAttackPowerValue(BASE_ATTACK) * " +
+    "0.022f +`n                0.044f * holy) * caster->GetAttackTime(BASE_ATTACK) / 1000));`n"
+Edit-Core 'core/src/server/coa/WcmeEnchantScripts.cpp' $triggerSeal (@'
+            // Wildcard (patch 55): the Wildcard seal (21084) uses its own shares plus 1, as in its script.
+            bool const wildcardSeal = sealId == 21084;
+            int32 const bp = std::max<int32>(0, int32((caster->GetTotalAttackPowerValue(BASE_ATTACK) *
+                (wildcardSeal ? 0.0085f : 0.022f) + (wildcardSeal ? 0.072f : 0.044f) * holy) *
+                caster->GetAttackTime(BASE_ATTACK) / 1000)) + (wildcardSeal ? 1 : 0);
+
+'@) 'the Seal of Righteousness damage in TriggerSeal'
+}
