@@ -95,7 +95,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 003,273415,Overflow,200953,twin,.aura 273415; .list auras shows 1571951; .lookup spell id 273415 for the tooltip,does what the (twin) tooltip says,
 003,977710,Overflow,1178608,twin,.aura 977710; .list auras shows 1571951; .lookup spell id 977710 for the tooltip,does what the (twin) tooltip says,
 003,281402,Pack Alpha,201920,own (batch 27),.aura 281402; no twin aura any more; see the review batch 27 PR test steps,does what its own tooltip says (twin link removed in review batch 27),
-003,81139,Pack Alpha,1175943,twin,.aura 81139; .list auras shows 1579878; .lookup spell id 81139 for the tooltip,does what the (twin) tooltip says,
+003,81139,Pack Alpha,1175943,own (batch 27),.aura 81139; no twin aura any more; see the review batch 27 PR test steps,does what its own tooltip says (twin link removed in review batch 27),
 003,81455,Pious Strikes,1176043,twin,.aura 81455; .list auras shows 282014; .lookup spell id 81455 for the tooltip,does what the (twin) tooltip says,
 003,986075,Power Loop,132661,twin,.aura 986075; .list auras shows 1590006; .lookup spell id 986075 for the tooltip,does what the (twin) tooltip says,
 003,1180200,Precision Impact,200725,twin,.aura 1180200; .list auras shows 290200; .lookup spell id 1180200 for the tooltip,does what the (twin) tooltip says,
