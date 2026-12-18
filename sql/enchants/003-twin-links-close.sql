@@ -18,6 +18,8 @@
 -- CoA Feral Spirit only), Nature's Fervor (272282) no longer links twin 1570238 (a Thrash enchant of the same name) and
 -- Ice Barrage (272427) no longer links twin 1570523 (two Icicle sources, Icicles that never expire, another damage
 -- formula): patch 55 does each one's own text (file 346).
+-- Review batch 28 (18 Dec 2026): Thundering Blow (282098, 81515) no longer links twin 1581997 (15 percent, a 5 sec
+-- cap): patch 55 does each copy's own text (file 347).
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
 (283140, 1583677, 2, 'WCME: Mass Killing Spree uses twin 1583677 (standard, tooltip 0.69 alike)'),
 (118123, 55440, 2, 'WCME: Glyph of Healing Wave uses twin 55440 (scripted, tooltip 0.68 alike)'),
@@ -30,7 +32,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (282208, 1582341, 2, 'WCME: Armor of Faith uses twin 1582341 (scripted, tooltip 0.46 alike)'),
 (81522, 282123, 2, 'WCME: Frost Reserve uses twin 282123 (scripted, tooltip 0.45 alike)'),
 (81111, 1579746, 2, 'WCME: Forked Lightning uses twin 1579746 (standard, tooltip 0.45 alike)'),
-(282098, 1581997, 2, 'WCME: Thundering Blow uses twin 1581997 (scripted, tooltip 0.44 alike)'),
 (281363, 1579746, 2, 'WCME: Forked Lightning uses twin 1579746 (standard, tooltip 0.43 alike)'),
 (983228, 1589159, 2, 'WCME: Elemental Equilibrium uses twin 1589159 (scripted, tooltip 0.43 alike)'),
 (913976, 1313980, 2, 'WCME: Initiative uses twin 1313980 (standard, tooltip 0.39 alike)'),
@@ -60,7 +61,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (1358425, 914179, 2, 'WCME: Relentless Strikes uses twin 914179 (standard, tooltip 0.09 alike)'),
 (978232, 274814, 2, 'WCME: Wind Rager uses twin 274814 (standard, tooltip 0.07 alike)'),
 (913715, 1313852, 2, 'WCME: Dual Wield Specialization uses twin 1313852 (standard, tooltip 0.07 alike)'),
-(81515, 1581997, 2, 'WCME: Thundering Blow uses twin 1581997 (scripted, tooltip 0.06 alike)'),
 (273415, 1571951, 2, 'WCME: Overflow uses twin 1571951 (standard, tooltip 0.06 alike)'),
 (914156, 1314161, 2, 'WCME: Ruthlessness uses twin 1314161 (standard, tooltip 0.05 alike)'),
 (84379, 1582341, 2, 'WCME: Armor of Faith uses twin 1582341 (scripted, tooltip 0.04 alike)'),
