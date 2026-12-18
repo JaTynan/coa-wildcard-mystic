@@ -65,7 +65,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 003,81472,Dominant Word: Shield,1176049,twin,.aura 81472; .list auras shows 270561; .lookup spell id 81472 for the tooltip,does what the (twin) tooltip says,
 003,913715,Dual Wield Specialization,1175688,twin,.aura 913715; .list auras shows 1313852; .lookup spell id 913715 for the tooltip,does what the (twin) tooltip says,
 003,983228,Elemental Equilibrium,132654,twin,.aura 983228; .list auras shows 1589159; .lookup spell id 983228 for the tooltip,does what the (twin) tooltip says,
-003,277049,En Garde!,201360,twin,.aura 277049; .list auras shows 1578501; .lookup spell id 277049 for the tooltip,does what the (twin) tooltip says,
+003,277049,En Garde!,201360,own (batch 30),.aura 277049; no twin aura any more; see the review batch 30 PR test steps,does what its own tooltip says (twin link removed in review batch 30),
 003,271706,Evoker,200749,twin,.aura 271706; .list auras shows 953308; .lookup spell id 271706 for the tooltip,does what the (twin) tooltip says,
 003,979761,Focal Point,1178753,twin,.aura 979761; .list auras shows 1591090; .lookup spell id 979761 for the tooltip,does what the (twin) tooltip says,
 003,81111,Forked Lightning,1175934,twin,.aura 81111; .list auras shows 1579746; .lookup spell id 81111 for the tooltip,does what the (twin) tooltip says,
