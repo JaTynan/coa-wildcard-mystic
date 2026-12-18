@@ -16297,7 +16297,7 @@ Edit-Core $file $thunderingCheck ($thunderingCheck + @'
 
 '@) 'the Shockwave check of spell_ascension_mystic_thundering_blow'
 $thunderingMembers = "    Spell const* _shockwave = nullptr;`n    int32 _reduced = 0;`n"
-Edit-Core $file $thunderingMembers ("    uint32 _castMs = 0;`n    uint32 _castSpell = 0;`n    int32 _reduced = 0;`n") `
+Edit-Core $file $thunderingMembers ("    uint32 _castMs = 0;`n    uint32 _castSpell = 0;`n    int32 _reduced = 0;`n    GuidSet _struck;`n") `
     'the cap members of spell_ascension_mystic_thundering_blow'
 $thunderingCut = "        if (shockwave != _shockwave)`n        {`n            _shockwave = shockwave;`n" +
     "            _reduced = 0;`n        }`n" +
@@ -16334,7 +16334,11 @@ Edit-Core $file $thunderingCut (@'
             _castMs = now;
             _castSpell = cast->Id;
             _reduced = 0;
+            _struck.clear();
         }
+        // Each enemy counts once per cast, also when both cones of an elemental wave hit it.
+        if (!_struck.insert(target->GetGUID()).second)
+            return;
         // The talent 282098 and the Epic 81515 cut up to 10 sec, the twin 1581997 up to 5.
         if (_reduced >= (GetId() == 1581997 ? THUNDERING_BLOW_MAX_CDR_MS : 2 * THUNDERING_BLOW_MAX_CDR_MS))
             return;
@@ -16370,7 +16374,7 @@ template <std::size_t N>
 AuraEffect const* HeldRank(Unit const* unit, std::array<uint32, N> const& ranks, SpellEffIndex effect)
 {
     for (uint32 rank : ranks)
-        if (AuraEffect const* aurEff = unit->GetAuraEffect(rank, effect))
+        if (AuraEffect const* aurEff = unit->GetAuraEffect(rank, effect); aurEff && aurEff->GetId() == rank)
             return aurEff;
     return nullptr;
 }
