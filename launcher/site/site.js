@@ -214,12 +214,13 @@ const Wildcard = (() => {
     if (c && c.before && c.after) {
       const arrow = c.direction === "up" ? "\u25B2 " : c.direction === "down" ? "\u25BC " : "";
       const verb = c.direction === "up" ? " increased to " : c.direction === "down" ? " reduced to " : " now ";
-      li.append(el("b", { class: "change-subject" }, item.subject), " ", c.stat || "", verb,
+      const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+      const stat = c.stat ? capital(c.stat) + verb : capital(verb.trim()) + " ";
+      li.append(el("b", { class: "change-subject" }, item.subject), ": ", stat,
                 el("span", { class: "change-new" }, arrow + c.after), " ",
                 el("span", { class: "change-old" }, "(was " + c.before + ")"), ".");
     } else if (item.detail) {
-      const joined = /^[a-z]/.test(item.detail);
-      li.append(el("b", { class: "change-subject" }, item.subject), joined ? " " : ": ", ...withNumbers(item.detail),
+      li.append(el("b", { class: "change-subject" }, item.subject), ": ", ...withNumbers(item.detail),
                 sentenceEnd(item.detail));
     } else li.append(...withNumbers(item.subject), sentenceEnd(item.subject));
     if (item.note) li.append(el("div", { class: "note change-note" }, "Developers' notes: " + item.note));

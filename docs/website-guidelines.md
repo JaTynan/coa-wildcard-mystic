@@ -70,13 +70,22 @@ grouped by area, a short plain description of each change.
   `launcher/Changelog.ps1`; the types are `new`, `balance`, `fix`, `server`, `site`, `known` and `internal`
   (`internal` is only counted). `Changelog: skip` leaves the PR out. A batch PR lists every changed entry, never one
   "25 more talents" summary. A merged PR's lines are corrected or backfilled in `launcher/changelog-notes.txt`.
+- Every entry reads `<name>: <what changed>` under exactly one area heading. The script maps off-template type
+  words (`feature`, `change`, `settings`, ...) to the seven types, drops a type word it does not know when a `[tag]`
+  follows it, and files an unknown `[tag]` by its words, so no prefix or bracket text reaches the page. A `[With the
+  next server build]` tag may sit after the class tag or at the end of the line. `[Pets]` files under Abilities and
+  talents, `[Crafting]` under Items and cards, `[Battlegrounds]` under Dungeons and raids, and `[Tools]` is
+  internal. Settings and patch-night PRs without a `Changelog:` line count as internal.
 - The Changes page shows each day by area in a fixed order, abilities and talents under their class (the ability
   ledger's class; General for Wildcard's own), sorted by name, with a jump list of areas and counts. A list with
   more than 25 changes shows its first 25, then a button for the rest (James, 10 Dec). The home page's
   What's new shows one line per area: short areas in full, long ones as a count and the first names.
 - Write for players: name the ability or system first, then what it does now, in plain words ("now scales with
   spell power", not coefficients). No PR numbers, file names, ids or code. A change that waits for a build carries
-  the tag `[With the next server build]`, shown in italics.
+  the tag `[With the next server build]`. The page does not show that tag: it lists the change on the day the build
+  reaches players, the patch night after the first build of the installed core that contains it, or the expected
+  night while it is still waiting (James, 18 Dec 2026). "... and client patch" shows as "Needs the client patch
+  update"; any other condition tag is shown in italics.
 - A balance change gives the before and after (`<before> -> <after>`), so the page can show the new value highlighted
   with an arrow and the old one muted; the optional fourth part is a developers' note. Numbers in any entry are drawn
   in `--blue`.

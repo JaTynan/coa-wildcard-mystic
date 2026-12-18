@@ -19,8 +19,18 @@ Types and their templates:
 Paladin, Priest, Rogue, Shaman, Warlock, Warrior, or General for Wildcard's own abilities) files the entry under
 Abilities and talents for that class, as the ability ledger's class column says; an area name or one of its short
 names below files it there, and "<area> / <group>" adds a group heading (for example "Dungeons / Molten Core").
-Without a tag the area comes from the type and a few words in the subject. A second [tag] right after it is a
-condition shown in italics before the change, such as [With the next server build] for code that waits for a build.
+Without a tag the area comes from the type and a few words in the subject. A second [tag] right after it, or a
+[tag] at the end of the line, is a condition shown in italics before the change, such as [With the next server build]
+for code that waits for a build. A change whose condition starts "With the next server build" is dated the day that
+build reaches players instead of its merge day, and the condition is not shown (James, 18 Dec 2026): the patch night
+after the first build of the installed core that contains it, or the expected night when none has been built yet.
+"...and client patch" stays as the condition "Needs the client patch update". Every entry reads
+"<subject>: <what changed>", whatever case the line used.
+
+Lines written off-template still land in one place: other type words (feature, change, tweak, settings, ...) map to
+the seven types above, a type word the script does not know is dropped when a [tag] follows it, and a tag that names
+no class or area is dropped after its words pick the area, so no "change:" or "[Mystic Enchant]" text reaches the
+page.
 
 changelog-notes.txt beside this script replaces the lines of a merged PR whose body predates this layout or needs a
 correction: a line "#<number>" starts that PR's block, and each line after it is written as after "Changelog: ".
@@ -28,6 +38,15 @@ correction: a line "#<number>" starts that PR's block, and each line after it is
 
 $changelogTypes = [ordered] @{ new = 'New'; balance = 'Balance changes'; fix = 'Bug fixes'; server = 'Server'
                                site = 'Website and launcher'; known = 'Known issues'; internal = 'Behind the scenes' }
+
+$changelogTypeAliases = @{
+    feature = 'new'; features = 'new'; added = 'new'; add = 'new'; professions = 'new'
+    change = 'balance'; changed = 'balance'; changes = 'balance'; tweak = 'balance'; tweaks = 'balance'
+    rework = 'balance'
+    fixed = 'fix'; fixes = 'fix'; bugfix = 'fix'; ability = 'fix'; talent = 'fix'; data = 'fix'
+    settings = 'server'; setting = 'server'; perf = 'server'; performance = 'server'; bots = 'server'; bot = 'server'
+    website = 'site'; launcher = 'site'; tools = 'internal'; docs = 'internal'
+}
 
 $changelogAreas = [ordered] @{
     new = 'New'; abilities = 'Abilities and talents'; enchants = 'Mystic Enchants'; items = 'Items and cards'
@@ -37,14 +56,23 @@ $changelogAreas = [ordered] @{
 
 $changelogAreaNames = @{
     'new' = 'new'; 'abilities' = 'abilities'; 'abilities and talents' = 'abilities'; 'talents' = 'abilities'
-    'mystic enchants' = 'enchants'; 'enchants' = 'enchants'; 'enchant' = 'enchants'
+    'mystic enchants' = 'enchants'; 'mystic enchant' = 'enchants'; 'enchants' = 'enchants'; 'enchant' = 'enchants'
     'items' = 'items'; 'items and cards' = 'items'; 'cards' = 'items'; 'card packs' = 'items'
     'dungeons' = 'dungeons'; 'dungeons and raids' = 'dungeons'; 'raids' = 'dungeons'; 'dungeon' = 'dungeons'; 'raid' = 'dungeons'
+    'battlegrounds' = 'dungeons'; 'battleground' = 'dungeons'
+    'pvp' = 'dungeons'
     'world' = 'world'; 'world and quests' = 'world'; 'quests' = 'world'; 'quest' = 'world'
     'bots' = 'bots'; 'bot' = 'bots'
     'interface' = 'interface'; 'interface and addons' = 'interface'; 'addons' = 'interface'; 'ui' = 'interface'
     'website' = 'site'; 'site' = 'site'; 'launcher' = 'site'; 'website and launcher' = 'site'
     'server' = 'server'; 'known' = 'known'; 'known issues' = 'known'
+}
+
+# Tags that name a group inside an area rather than a class.
+$changelogAreaGroups = @{
+    'pets' = @('abilities', 'Pets'); 'pet' = @('abilities', 'Pets')
+    'crafting' = @('items', 'Professions'); 'professions' = @('items', 'Professions')
+    'profession' = @('items', 'Professions')
 }
 
 $changelogClasses = [ordered] @{
@@ -53,8 +81,12 @@ $changelogClasses = [ordered] @{
     'warlock' = 'Warlock'; 'warrior' = 'Warrior'; 'any class' = 'General'; 'general' = 'General'
     'wildcard' = 'General'; 'racials' = 'Racials'; 'racial' = 'Racials'
 }
+$changelogNextBuild = '^(?i)with the next (server )?build\b[ \t]*(?<rest>.*?)\.?$'
+
+$changelogConditionWords = '(?i)\b(build|restart|patch night|client patch|needs?)\b'
+
 $changelogClassOrder = @('', 'Death Knight', 'Druid', 'Hunter', 'Mage', 'Paladin', 'Priest', 'Rogue', 'Shaman',
-                         'Warlock', 'Warrior', 'General', 'Racials')
+                         'Warlock', 'Warrior', 'General', 'Pets', 'Racials')
 
 function Get-ChangelogNotes([string] $Path) {
     $notes = @{}
@@ -82,8 +114,11 @@ function Get-ChangelogEntries([string] $Title, [string] $Body, [string[]] $Lines
     $result = New-Object Collections.Generic.List[object]
     foreach ($line in $Lines) {
         $type = $null
-        if ($line -match '^(?<type>[A-Za-z]+):[ \t]*(?<rest>.+)$' -and $changelogTypes.Contains($Matches.type.ToLower())) {
-            $type = $Matches.type.ToLower(); $line = $Matches.rest
+        if ($line -match '^(?<type>[A-Za-z]+):[ \t]*(?<rest>.+)$') {
+            $word = $Matches.type.ToLower(); $rest = $Matches.rest
+            if ($changelogTypes.Contains($word)) { $type = $word; $line = $rest }
+            elseif ($changelogTypeAliases.ContainsKey($word)) { $type = $changelogTypeAliases[$word]; $line = $rest }
+            elseif ($rest.StartsWith('[')) { $line = $rest }
         }
         $result.Add((New-ChangelogEntry $type $line $Title))
     }
@@ -115,6 +150,10 @@ function Resolve-ChangelogTag([string] $Tag) {
     $parts = @($Tag -split '[ \t]*/[ \t]*' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     if (-not $parts.Count) { return $null }
     $key = $parts[0].ToLower()
+    if ($key -in @('tools', 'tool', 'docs', 'agents', 'internal')) { return @{ area = 'internal'; group = '' } }
+    if ($changelogAreaGroups.ContainsKey($key)) {
+        return @{ area = $changelogAreaGroups[$key][0]; group = $changelogAreaGroups[$key][1] }
+    }
     if ($changelogClasses.Contains($key)) { return @{ area = 'abilities'; group = $changelogClasses[$key] } }
     if ($changelogAreaNames.ContainsKey($key)) {
         $group = ''
@@ -145,15 +184,26 @@ function Get-ChangelogArea([string] $Type, [string] $Text) {
 function New-ChangelogEntry([string] $Type, [string] $Text, [string] $Title) {
     if (-not $Type) { $Type = Get-ChangelogType $Title }
     $Text = $Text.Trim()
-    $where = $null; $condition = ''
+    $where = $null; $condition = ''; $hint = ''
     if ($Text -match '^\[(?<tag>[^\]]+)\][ \t]*(?<rest>.+)$') {
-        $where = Resolve-ChangelogTag $Matches.tag
-        if ($where) { $Text = $Matches.rest }
+        $tag = $Matches.tag; $rest = $Matches.rest
+        $where = Resolve-ChangelogTag $tag
+        if ($where) { $Text = $rest }
+        elseif ($tag -notmatch $changelogConditionWords) { $hint = $tag; $Text = $rest }
     }
     if ($Text -match '^\[(?<condition>[^\]]+)\][ \t]*(?<rest>.+)$') { $condition = $Matches.condition; $Text = $Matches.rest }
+    if (-not $condition -and $Text -match '^(?<rest>.+?)[ \t]*\[(?<condition>[^\]]+)\][ \t]*\.?$') {
+        $trailing = $Matches.condition; $rest = $Matches.rest
+        if ($trailing -match $changelogConditionWords) { $condition = $trailing; $Text = $rest }
+    }
+    if ($where -and $where.area -eq 'internal') { $Type = 'internal'; $where = $null }
     $parts = @($Text -split '[ \t]*\|[ \t]*' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     $subject = if ($parts.Count) { $parts[0] } else { $Text }
     $detail = ''; $note = ''; $change = $null
+    $inlineChange = '^(?<stat>.*?)[ \t]*(?<before>[^ \t]+)[ \t]*(->|\u2192)[ \t]*(?<after>.+)$'
+    if ($Type -eq 'balance' -and $parts.Count -eq 2 -and $parts[1] -match $inlineChange) {
+        $parts = @($parts[0], $Matches.stat, "$($Matches.before) -> $($Matches.after)")
+    }
     if ($Type -eq 'balance' -and $parts.Count -ge 3 -and $parts[2] -match '^(?<before>.+?)[ \t]*(->|\u2192)[ \t]*(?<after>.+)$') {
         $before = $Matches.before; $after = $Matches.after
         $detail = "$($parts[1]) $(Format-BeforeAfter $before $after)"
@@ -167,7 +217,10 @@ function New-ChangelogEntry([string] $Type, [string] $Text, [string] $Title) {
         if ($lead -match '^(?i)(fix|fixes)\b|\bbatch\b|\bwave\b') { $subject = $rest }
         else { $subject = $lead; $detail = $rest.Substring(0, 1).ToUpper() + $rest.Substring(1) }
     }
-    if (-not $where) { $where = @{ area = (Get-ChangelogArea $Type "$subject $detail"); group = '' } }
+    if (-not $where) { $where = @{ area = (Get-ChangelogArea $Type "$hint $subject $detail"); group = '' } }
+    if ($where.area -eq 'abilities' -and -not $where.group) { $where = @{ area = 'abilities'; group = 'General' } }
+    if ($detail -cmatch '^(is|are) (?<rest>an? .+)$') { $detail = $Matches.rest }
+    if ($detail -cmatch '^[a-z]') { $detail = $detail.Substring(0, 1).ToUpper() + $detail.Substring(1) }
     if (-not $detail) { $subject = $subject.TrimEnd('.') }
     [pscustomobject] @{ type = $Type; area = $where.area; group = $where.group; subject = $subject
                         detail = $detail.TrimEnd('.'); note = $note; change = $change; condition = $condition }
@@ -175,7 +228,10 @@ function New-ChangelogEntry([string] $Type, [string] $Text, [string] $Title) {
 
 function Get-ChangelogType([string] $Title) {
     switch -Regex ($Title) {
-        '^(?i)(docs?|ledger|agents?|skills?|slim|tools?|handoff|lag incident|gameplay tests?|cheaper agent|ci|tests?)\b' { return 'internal' }
+        '^(?i)(docs?|ledger|agents?|skills?|slim|tools?|handoff|lag incident|gameplay tests?|cheaper agent|ci|tests?)\b' {
+            return 'internal'
+        }
+        '^(?i)(settings?|patch night)\b' { return 'internal' }
         '(?i)\b(review|reviews|opus|fable|audit|ledger|agent|pre-?flight)\b' { return 'internal' }
         '(?i)\b(website|site|launcher|sign-?up)\b|^(?i)pet tooltips\b' { return 'site' }
         '(?i)\b(balance|nerf|buff)\b' { return 'balance' }
@@ -187,28 +243,72 @@ function Get-ChangelogType([string] $Title) {
 }
 
 function Get-ChangelogText($Entry) {
-    $text = if (-not $Entry.detail) { $Entry.subject }
-            elseif ($Entry.detail -cmatch '^[a-z]') { "$($Entry.subject) $($Entry.detail)" }
-            else { "$($Entry.subject): $($Entry.detail)" }
+    $text = if (-not $Entry.detail) { $Entry.subject } else { "$($Entry.subject): $($Entry.detail)" }
     if ($Entry.condition) { $text = "[$($Entry.condition)] $text" }
     $text
 }
 
 # Pulls: GitHub's closed pull requests (number, title, body, merged_at). Returns the changelog object.
-function New-WildcardChangelog($Pulls, [int] $Days = 7, [hashtable] $Notes = @{}, [datetime] $Now = (Get-Date)) {
+# Windows PowerShell may already have turned a GitHub date into a DateTime; otherwise parse GitHub's ISO text.
+function ConvertFrom-GitHubDate($Value) {
+    if ($Value -is [datetime]) { return $Value.ToLocalTime() }
+    [DateTimeOffset]::Parse([string] $Value, [Globalization.CultureInfo]::InvariantCulture).ToLocalTime().DateTime
+}
+
+# The patch night that installs a build published at $Published: the same morning before 3:30 am, else the next one.
+function Get-PatchNightDate([datetime] $Published) {
+    if ($Published.TimeOfDay -lt [TimeSpan]::FromMinutes(210)) { return $Published.Date }
+    $Published.Date.AddDays(1)
+}
+
+# Releases: GitHub's releases of this repository. A world server build's created_at is the date of the commit it was
+# built from, which is a second or so before that merge's merged_at, so a build contains a pull request merged up to a
+# few seconds after it, or the one whose merge commit it was built from. Core names the installed core
+# (server-release.txt) because patch night installs only builds for it; without one every build counts.
+function Get-WildcardBuilds($Releases, [string] $Core = '') {
+    $prefix = if ($Core) { "wcme-$Core-*" } else { 'wcme-*' }
+    @($Releases | Where-Object { $_.tag_name -like $prefix -and -not $_.draft -and $_.published_at } | ForEach-Object {
+        [pscustomobject] @{ built = (ConvertFrom-GitHubDate $_.created_at); commit = [string] $_.target_commitish
+                            live = (Get-PatchNightDate (ConvertFrom-GitHubDate $_.published_at)) }
+    } | Sort-Object built)
+}
+
+# The day a change that waits for a build reaches players: the patch night after the first build containing it, or,
+# with no such build yet, the night after the evening build (about 8:30 pm), and never before tomorrow.
+function Get-BuildLiveDate([datetime] $Merged, [string] $MergeCommit, $Builds, [datetime] $Now) {
+    $contains = { $_.built -ge $Merged.AddSeconds(-5) -or ($MergeCommit -and $_.commit -eq $MergeCommit) }
+    $build = @($Builds | Where-Object $contains) | Select-Object -First 1
+    if ($build) { return $build.live }
+    $expected = $Merged.Date.AddDays(1)
+    if ($Merged.TimeOfDay -ge [TimeSpan]::FromMinutes(1230)) { $expected = $Merged.Date.AddDays(2) }
+    if ($expected -le $Now.Date) { $expected = $Now.Date.AddDays(1) }
+    $expected
+}
+
+# Pulls: GitHub's closed pull requests (number, title, body, merged_at, merge_commit_sha); Releases: its releases, to
+# date changes that wait for a server build by the day that build goes live. Returns the changelog object.
+function New-WildcardChangelog($Pulls, [int] $Days = 7, [hashtable] $Notes = @{}, [datetime] $Now = (Get-Date),
+                               $Releases = @(), [string] $Core = '') {
     $since = $Now.Date.AddDays(1 - $Days)
+    $builds = Get-WildcardBuilds $Releases $Core
     $entries = New-Object Collections.Generic.List[object]
     foreach ($pull in $Pulls) {
         if (-not $pull.merged_at) { continue }
-        # Windows PowerShell may already have turned the date into a DateTime; otherwise parse GitHub's ISO text.
-        $merged = if ($pull.merged_at -is [datetime]) { $pull.merged_at.ToLocalTime() }
-                  else { [DateTimeOffset]::Parse([string] $pull.merged_at, [Globalization.CultureInfo]::InvariantCulture).ToLocalTime().DateTime }
-        if ($merged -lt $since) { continue }
+        $merged = ConvertFrom-GitHubDate $pull.merged_at
+        if ($merged -lt $since.AddDays(-3)) { continue }
         $number = [int] $pull.number
         $lines = $null
         if ($Notes.ContainsKey($number)) { $lines = [string[]] $Notes[$number].ToArray() }
         foreach ($entry in @(Get-ChangelogEntries ([string] $pull.title) ([string] $pull.body) $lines)) {
-            $entry | Add-Member -NotePropertyName merged -NotePropertyValue $merged
+            $live = $merged
+            if ($entry.condition -match $changelogNextBuild) {
+                $rest = $Matches.rest
+                $live = Get-BuildLiveDate $merged ([string] $pull.merge_commit_sha) $builds $Now
+                $entry.condition = ''
+                if ($rest -match '(?i)\bclient patch\b') { $entry.condition = 'Needs the client patch update' }
+            }
+            if ($live -lt $since) { continue }
+            $entry | Add-Member -NotePropertyName merged -NotePropertyValue $live
             $entry | Add-Member -NotePropertyName number -NotePropertyValue $number
             $entries.Add($entry)
         }
