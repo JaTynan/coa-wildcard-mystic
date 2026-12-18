@@ -149,6 +149,13 @@ TWIN_STRIKES = 9990095             # your weapons swing at once
 PHASE_SWAP = 9990096               # swap places with an enemy, interrupting it
 DISRUPTING_PULSE = 9990097         # 2 charges, 90 sec each: enemies near your target lose 30% hit chance for 3 sec
 DISRUPTED = 9990098                # Disrupting Pulse's debuff
+PULSE_BLAST = 9990104             # Disrupting Pulse's small Arcane blast on each enemy (high threat, sql 327)
+SWAP_TAUNT = 9990105              # Phase Swap's taunt on enemies around where you land
+TWIN_READY = 9990107              # Twin Strikes' buff: the next weapon attack is followed up
+RANGE_10_YARDS = 7                 # SpellRange.dbc index (Blind's)
+TWIN_FOLLOW_UP = 9990106          # Twin Strikes' main hand follow-up strike (off hand: LUNGE_STRIKE_OFF_HAND)
+MOD_TAUNT, ATTACK_ME = 11, 114
+VISUAL_STORMSTRIKE, VISUAL_ARCANE_BLAST = 7660, 7749
 DISRUPTING_PULSE_CHARGES = 9002    # spell charge category (the server sets the same in spell_wcme_disrupting_pulse)
 # Second and Third Companion (Epic cards, client-patch/custom_cards.py; patches/D3-stable-companions.ps1): while your
 # pet is out, the pet in stable slot 1 (2) follows you as a guardian copy, and you deal and heal less
@@ -733,25 +740,41 @@ SPELLS[PHASING] = ('Phasing', 'Attacks against you miss while you dash.', 'Attac
                                    (MOD_ATTACKER_SPELL_HIT_CHANCE, -100, ALL_SCHOOLS)], {9: HIDE_DURATION})
 SPELLS[LUNGING] = ('Phase Lunge', 'Lunging.', '', ICON_BLINK, 0, [(DUMMY, 0, 0)], {4: HIDDEN})
 SPELLS[TWIN_STRIKES] = ('Twin Strikes',
-                        'Swing your weapons at once (both, when dual wielding). Each hit counts as an auto attack '
-                        'and recharges Overcharged Ward. Not while lunging.',
+                        'Leap at an enemy within 10 yards. Your next weapon attack within 15 sec is followed at once by '
+                        'another strike for 100% weapon damage, with both weapons when dual wielding, and high threat. '
+                        'Each follow-up hit recharges Overcharged Ward like an auto attack. Each time damage breaks '
+                        'Overcharged Ward, the cooldown drops by 10 sec. Off the global cooldown. Not while lunging.',
                         '', ICON_BLADE_FLURRY, 0, [],
-                        {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 6000, 40: 0, 46: RANGE_MELEE, 71: EFFECT_DUMMY,
-                         74: 1, 86: TARGET_ENEMY, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MELEE})
+                        {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 30000, 40: 0, 46: RANGE_10_YARDS,
+                         71: EFFECT_DUMMY, 74: 1, 86: TARGET_ENEMY, 131: VISUAL_BLINK})
+SPELLS[TWIN_READY] = ('Twin Strikes', 'Your next weapon attack is followed at once by another strike.',
+                      'Your next weapon attack is followed at once by another strike.', ICON_BLADE_FLURRY, 0,
+                      [(DUMMY, 0, 0)], {40: LASTS_15_SEC})
+SPELLS[TWIN_FOLLOW_UP] = ('Twin Strikes', 'Main hand follow-up strike from Twin Strikes.', '', ICON_BLADE_FLURRY, 0, [],
+                          {4: 0, 40: 0, 46: RANGE_100_YARDS, 71: WEAPON_PERCENT_DAMAGE, 74: 1, 80: 99,
+                           86: TARGET_ENEMY, 131: VISUAL_STORMSTRIKE, 213: MELEE, 216: ONE, 225: PHYSICAL})
 SPELLS[PHASE_SWAP] = ('Phase Swap',
-                      'Swap places with an enemy, interrupting its spellcasting. Players, bosses and enemies '
-                      'that are rooted, stunned or cannot be moved are interrupted but stay put.',
+                      'Swap places with an enemy, interrupting its spellcasting and hitting it for a little Arcane '
+                      'damage, then taunt it and every enemy within 10 yards of you for 3 sec. Players, bosses and '
+                      'enemies that are rooted, stunned or cannot be moved are interrupted and taunted but stay put.',
                       '', ICON_SHADOWSTEP, 0, [],
-                      {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 20000, 40: 0, 46: RANGE_20_YARDS, 71: EFFECT_DUMMY,
+                      {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 15000, 40: 0, 46: RANGE_20_YARDS, 71: EFFECT_DUMMY,
                        74: 1, 86: TARGET_ENEMY, 131: VISUAL_BLINK, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
                        225: ARCANE})
 SPELLS[DISRUPTING_PULSE] = ('Disrupting Pulse',
-                            'An Arcane pulse at your target: enemies within 10 yards of it have 30% less chance to hit '
+                            'An Arcane pulse at your target: enemies within 10 yards of it take a little Arcane damage '
+                            'with high threat and have 30% less chance to hit '
                             'with attacks and spells for 3 sec. 2 charges, each recharging in 90 sec.',
                             '', ICON_PSYCHIC_SCREAM, 0, [],
                             {4: 0, 12: STANCE_MANAFORGED_BARRIER, 40: 0, 46: RANGE_40_YARDS, 71: EFFECT_DUMMY, 74: 1,
-                             86: TARGET_ENEMY, 131: VISUAL_AEGIS_EXPLOSION, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
+                             86: TARGET_ENEMY, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
                              225: ARCANE})
+SPELLS[PULSE_BLAST] = ('Disrupting Pulse', 'A small Arcane blast with high threat.', '', ICON_PSYCHIC_SCREAM, 0, [],
+                       {4: 0, 40: 0, 46: RANGE_100_YARDS, 71: SCHOOL_DAMAGE, 74: 1, 80: 99, 86: TARGET_ENEMY,
+                        131: VISUAL_ARCANE_BLAST, 213: MAGIC, 216: ONE, 225: ARCANE, 229: as_float(0.2)})
+SPELLS[SWAP_TAUNT] = ('Phase Swap', 'Taunted.', 'Taunted.', ICON_SHADOWSTEP, 0, [(MOD_TAUNT, 0, 0)],
+                      {4: DEBUFF, 40: LASTS_3_SEC_EXACT, 46: RANGE_100_YARDS, 72: ATTACK_ME, 75: 1, 86: TARGET_ENEMY,
+                       87: TARGET_ENEMY, 213: MELEE})
 SPELLS[DISRUPTED] = ('Disrupted', 'Chance to hit with attacks and spells reduced by 30%.',
                      'Chance to hit reduced by 30%.', ICON_PSYCHIC_SCREAM, 0,
                      [(MOD_HIT_CHANCE, -30, 0), (MOD_SPELL_HIT_CHANCE, -30, ALL_SCHOOLS)],
