@@ -21,7 +21,9 @@ Abilities and talents for that class, as the ability ledger's class column says;
 names below files it there, and "<area> / <group>" adds a group heading (for example "Dungeons / Molten Core").
 Without a tag the area comes from the type and a few words in the subject. A second [tag] right after it, or a
 [tag] at the end of the line, is a condition shown in italics before the change, such as [With the next server build]
-for code that waits for a build. Every entry reads "<subject>: <what changed>", whatever case the line used.
+for code that waits for a build. A change tagged exactly [With the next server build] is dated the day that build
+reaches players instead of its merge day (James, 18 Dec 2026): the patch night after the first release built from a
+commit that contains it, or the expected night when none has been built yet. Every entry reads "<subject>: <what changed>", whatever case the line used.
 
 Lines written off-template still land in one place: other type words (feature, change, tweak, settings, ...) map to
 the seven types above, a type word the script does not know is dropped, and a tag that names no class or area is
@@ -74,6 +76,8 @@ $changelogClasses = [ordered] @{
     'warlock' = 'Warlock'; 'warrior' = 'Warrior'; 'any class' = 'General'; 'general' = 'General'
     'wildcard' = 'General'; 'racials' = 'Racials'; 'racial' = 'Racials'
 }
+$changelogNextBuild = '^(?i)with the next (server )?build\.?$'
+
 $changelogConditionWords = '(?i)\b(build|restart|patch night|client patch|needs?)\b'
 
 $changelogClassOrder = @('', 'Death Knight', 'Druid', 'Hunter', 'Mage', 'Paladin', 'Priest', 'Rogue', 'Shaman',
@@ -234,20 +238,57 @@ function Get-ChangelogText($Entry) {
 }
 
 # Pulls: GitHub's closed pull requests (number, title, body, merged_at). Returns the changelog object.
-function New-WildcardChangelog($Pulls, [int] $Days = 7, [hashtable] $Notes = @{}, [datetime] $Now = (Get-Date)) {
+# Windows PowerShell may already have turned a GitHub date into a DateTime; otherwise parse GitHub's ISO text.
+function ConvertFrom-GitHubDate($Value) {
+    if ($Value -is [datetime]) { return $Value.ToLocalTime() }
+    [DateTimeOffset]::Parse([string] $Value, [Globalization.CultureInfo]::InvariantCulture).ToLocalTime().DateTime
+}
+
+# The patch night that installs a build published at $Published: the same morning before 3:30 am, else the next one.
+function Get-PatchNightDate([datetime] $Published) {
+    if ($Published.TimeOfDay -lt [TimeSpan]::FromMinutes(210)) { return $Published.Date }
+    $Published.Date.AddDays(1)
+}
+
+# Releases: GitHub's releases of this repository (tag_name, created_at, published_at). A world server build's
+# created_at is the date of the commit it was built from, so it contains every pull request merged by then.
+function Get-WildcardBuilds($Releases) {
+    @($Releases | Where-Object { $_.tag_name -like 'wcme-*' -and -not $_.draft -and $_.published_at } | ForEach-Object {
+        [pscustomobject] @{ built = (ConvertFrom-GitHubDate $_.created_at); live = (Get-PatchNightDate (ConvertFrom-GitHubDate $_.published_at)) }
+    } | Sort-Object built)
+}
+
+# The day a change that waits for a build reaches players: the patch night after the first build containing it, or,
+# with no such build yet, the night after the evening build (about 8:30 pm), and never before tomorrow.
+function Get-BuildLiveDate([datetime] $Merged, $Builds, [datetime] $Now) {
+    $build = @($Builds | Where-Object { $_.built -ge $Merged }) | Select-Object -First 1
+    if ($build) { return $build.live }
+    $expected = if ($Merged.TimeOfDay -lt [TimeSpan]::FromMinutes(1230)) { $Merged.Date.AddDays(1) } else { $Merged.Date.AddDays(2) }
+    if ($expected -le $Now.Date) { $expected = $Now.Date.AddDays(1) }
+    $expected
+}
+
+# Pulls: GitHub's closed pull requests (number, title, body, merged_at); Releases: its releases, to date changes that
+# wait for a server build by the day that build goes live. Returns the changelog object.
+function New-WildcardChangelog($Pulls, [int] $Days = 7, [hashtable] $Notes = @{}, [datetime] $Now = (Get-Date), $Releases = @()) {
     $since = $Now.Date.AddDays(1 - $Days)
+    $builds = Get-WildcardBuilds $Releases
     $entries = New-Object Collections.Generic.List[object]
     foreach ($pull in $Pulls) {
         if (-not $pull.merged_at) { continue }
-        # Windows PowerShell may already have turned the date into a DateTime; otherwise parse GitHub's ISO text.
-        $merged = if ($pull.merged_at -is [datetime]) { $pull.merged_at.ToLocalTime() }
-                  else { [DateTimeOffset]::Parse([string] $pull.merged_at, [Globalization.CultureInfo]::InvariantCulture).ToLocalTime().DateTime }
-        if ($merged -lt $since) { continue }
+        $merged = ConvertFrom-GitHubDate $pull.merged_at
+        if ($merged -lt $since.AddDays(-3)) { continue }
         $number = [int] $pull.number
         $lines = $null
         if ($Notes.ContainsKey($number)) { $lines = [string[]] $Notes[$number].ToArray() }
         foreach ($entry in @(Get-ChangelogEntries ([string] $pull.title) ([string] $pull.body) $lines)) {
-            $entry | Add-Member -NotePropertyName merged -NotePropertyValue $merged
+            $live = $merged
+            if ($entry.condition -match $changelogNextBuild) {
+                $live = Get-BuildLiveDate $merged $builds $Now
+                $entry.condition = ''
+            }
+            if ($live -lt $since) { continue }
+            $entry | Add-Member -NotePropertyName merged -NotePropertyValue $live
             $entry | Add-Member -NotePropertyName number -NotePropertyValue $number
             $entries.Add($entry)
         }

@@ -164,8 +164,10 @@ try {
     # nest it) keeps the array itself, so foreach sees each pull request.
     $pulls = Invoke-RestMethod -UseBasicParsing -Headers @{ 'User-Agent' = 'wildcard-site' } `
         -Uri "https://api.github.com/repos/$Repo/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=100"
+    $releases = Invoke-RestMethod -UseBasicParsing -Headers @{ 'User-Agent' = 'wildcard-site' } `
+        -Uri "https://api.github.com/repos/$Repo/releases?per_page=30"
     $notes = Get-ChangelogNotes (Join-Path $PSScriptRoot 'changelog-notes.txt')
-    $changelog = New-WildcardChangelog $pulls $ChangelogDays $notes
+    $changelog = New-WildcardChangelog $pulls $ChangelogDays $notes (Get-Date) $releases
     $changeCount = $changelog.count
     ConvertTo-Json -InputObject $changelog -Depth 10 | Set-Content (Join-Path $Site 'changelog.json') -Encoding UTF8
 }

@@ -82,7 +82,9 @@ grouped by area, a short plain description of each change.
   What's new shows one line per area: short areas in full, long ones as a count and the first names.
 - Write for players: name the ability or system first, then what it does now, in plain words ("now scales with
   spell power", not coefficients). No PR numbers, file names, ids or code. A change that waits for a build carries
-  the tag `[With the next server build]`, shown in italics.
+  the tag `[With the next server build]`. The page does not show that tag: it lists the change on the day the build
+  reaches players, the patch night after the first release that contains it, or the expected night while it is
+  still waiting (James, 18 Dec 2026). Any other condition tag is shown in italics.
 - A balance change gives the before and after (`<before> -> <after>`), so the page can show the new value highlighted
   with an arrow and the old one muted; the optional fourth part is a developers' note. Numbers in any entry are drawn
   in `--blue`.
