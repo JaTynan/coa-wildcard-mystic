@@ -518,7 +518,7 @@ spell,name,quality,status,audit,tracker status,pull requests,first build with th
 275361,Empowered Light,Epic,"changed, awaiting in-game test",standard,working (audit),#178,build53,build53,2026-11-20,2026-11-18,,,,,,
 84697,Empyreal Arcanist,Epic,unchanged: working (audit),standard,working (audit),,,,,,,,,,,
 1578501,En Garde!,Epic,"changed, awaiting in-game test",standard,working (audit),#178,build53,build53,2026-11-20,2026-11-18,,,,,,
-277049,En Garde!,Epic,"changed, awaiting in-game test",needs-code,live,#178,build53,build53,2026-11-20,2026-11-18,,,,,,
+277049,En Garde!,Epic,"changed, awaiting in-game test",needs-code,unverified,#178,build53,build53,2026-11-20,2026-11-18,,,,,"Review batch 30 (2026-12-18): twin link 1578501 (a Mocking Blow parry buff) removed from file 003; own code in patch 55 and file 349 (Swashbuckling buff in Defensive Stance, finishers shorten Stagger in any stance); the Duelist's Glove off-hand clause is not handled, like the server's other Swashbuckling code",
 274083,Encroaching Storm,Epic,unchanged: working (audit),standard,working (audit),,,,,,,,,,,
 850132,Endbringer,Epic,unchanged: working (audit),teaches-ok,working (audit),,,,,,,,,,,
 272693,Endless Agonizer,Epic,unchanged: working (audit),standard,working (audit),,,,,,,,,,,
