@@ -15249,3 +15249,890 @@ $register = "    new wcme_b26b_hooks();`n" +
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader + $register)
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 27 group A (18 Dec 2026; priority-2 code rows). Bound in the batch's sql/enchants rows.
+# - Harnessed Energy (283730, Mystic Enchant 1693223; 977745 links to it): Arcane Blast still put its stacking debuff
+#   (36032, CoA 1136032) on you, and the core's rule recast the charge buff 283732 at full charges on every cast, whose
+#   charges were never spent. spell_mage_arcane_blast now gives one Harnessed Energy charge per Arcane Blast (at most
+#   its 5, timer refreshed) in place of the debuff while the talent is held (the core's rule is set to chance 0 in the
+#   batch's SQL). spell_wcme_b27a_harnessed_energy (on 283732) spends a charge on each Arcane damage spell other than
+#   Arcane Blast; a channel (Arcane Missiles) spends it when the channel ends, so its missiles keep the bonus.
+# - Hastened Strikes (283227, Mystic Enchant 1692960): the crit buff 283229 was never given, the cooldown cut reached
+#   only the stock Sweeping Strikes and only from auto attacks, and the CoA Sweeping Strikes (1112328) never hit the
+#   primary target. spell_wcme_b27a_hastened_strikes takes 2 sec (283228's value) off both Sweeping Strikes on a melee
+#   hit, at most once a second (its proc row); spell_wcme_b27a_hastened_strikes_crit gives 283229 while either Sweeping
+#   Strikes lasts; spell_wcme_b27a_hastened_strikes_sweep keeps the primary target among the stock strike's (997604)
+#   5 targets; spell_warr_sweeping_strikes sends the CoA extra attack to the primary target when no other enemy is near.
+# - Ice Barrage (272427, Mystic Enchant 1692579): it only lent the Legendary twin 1570523 (Frostbolt and Frostfire Bolt,
+#   endless Icicles, a different damage formula). spell_wcme_b27a_ice_barrage stores Icicles (985142 chain) from Cone of
+#   Cold, Deep Freeze's damage, Frostbolt, Frostfire Bolt and Ray of Frost (one per cast), up to 5 for 20 sec, and Ice
+#   Lance launches them one every 0.1 sec as 830445 hits of 3.45 per level plus 830445's value plus 0.33 of spell power
+#   plus 0.2145 of attack power; no Icicle is gained while they launch.
+# - Lunar Spirits (282353, Mystic Enchant 1693048): it only lent twin 84535 (Moonfire on 3 enemies, Moonfire 90%
+#   weaker).
+#   spell_wcme_b27a_lunar_spirits: an Arcane Missiles hit on an enemy with your Moonfire puts Lunar Spirits (282358) on
+#   up to 5 enemies within 10 yards of it, the struck enemy first (282354's target count and radius).
+# - Lunar Synergy (282083, Mystic Enchant 4288): Arcane Missiles damage never reached Eclipse (its proc row turns away
+#   triggered spells), and 282082's Owlkin Frenzy effect set the buff to 0.25 sec instead of adding 0.25 sec.
+#   aura_ascension_eclipse now takes Arcane Missiles damage as a Lunar Eclipse trigger while Lunar Synergy is held
+#   (every other triggered spell is still turned away); spell_wcme_b27a_lunar_synergy_extend adds 282082's 0.5 sec to
+#   Lunar Eclipse and 0.25 sec to Owlkin Frenzy (stock and CoA copies of both).
+Write-Host ("Patch: ability review batch 27 group A (Harnessed Energy, Hastened Strikes, Ice Barrage, " +
+    "Lunar Spirits, Lunar Synergy)")
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: $what was not found exactly once in $file"
+    }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$blastStack = "        GetCaster()->CastSpell(GetCaster(), _triggerSpellId, TRIGGERED_FULL_MASK);`n"
+Edit-Core 'core/src/server/scripts/Spells/spell_mage.cpp' $blastStack (@'
+        // Wildcard (patch 55): with Harnessed Energy (283730) Arcane Blast adds a Harnessed Energy charge (283732, at
+        // most its own number) in place of its stacking debuff.
+        Unit* caster = GetCaster();
+        if (caster->HasAura(283730))
+        {
+            if (Aura* energy = caster->GetAura(283732))
+            {
+                energy->ModCharges(1);
+                energy->RefreshDuration();
+            }
+            else
+            {
+                caster->CastSpell(caster, 283732, TRIGGERED_FULL_MASK);
+                if (Aura* fresh = caster->GetAura(283732))
+                    fresh->SetCharges(1);
+            }
+            return;
+        }
+
+'@ + $blastStack) 'the debuff cast in spell_mage_arcane_blast::HandleAfterCast'
+
+$sweepTarget = "        Unit* procTarget = actor->SelectNearbyNoTotemTarget(eventInfo.GetProcTarget());`n"
+Edit-Core 'core/src/server/scripts/Spells/spell_warrior.cpp' $sweepTarget ($sweepTarget + @'
+        // Wildcard (patch 55): with Hastened Strikes (283227) the extra attack strikes the primary target when no
+        // other enemy is near.
+        Unit* primary = eventInfo.GetProcTarget();
+        if (!procTarget && primary && primary != actor && primary->IsAlive() && actor->HasAura(283227))
+            procTarget = primary;
+
+'@) 'the target pick in spell_warr_sweeping_strikes::CheckProc'
+
+$talentProcs = 'core/src/server/coa/AscensionTalentDataProcs.cpp'
+$procIncludes = "#include `"ScriptMgr.h`"`n#include `"SpellAuraEffects.h`"`n"
+$withSpell = "#include `"ScriptMgr.h`"`n#include `"Spell.h`"`n#include `"SpellAuraEffects.h`"`n"
+Edit-Core $talentProcs $procIncludes $withSpell 'the ScriptMgr and SpellAuraEffects includes of the talent procs'
+$solarCheck = "    bool CheckSolar(AuraEffect const*, ProcEventInfo& event)`n    {`n" +
+    "        return Ready(event, SPELL_SCHOOL_MASK_ARCANE, _solarReady);`n"
+Edit-Core $talentProcs $solarCheck (@'
+    // Wildcard (patch 55): the proc row lets triggered spells through for Lunar Synergy (282083) only, whose Arcane
+    // Missiles damage can trigger Lunar Eclipse; every other triggered spell is turned away as the row used to.
+    bool SynergyMissile(ProcEventInfo& event) const
+    {
+        SpellInfo const* spell = event.GetSpellInfo();
+        return spell && spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[0] & 0x200000) &&
+            spell->SpellName[0] && std::string_view(spell->SpellName[0]).starts_with("Arcane Missile") &&
+            spell->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) && GetTarget()->HasAura(282083);
+    }
+
+    static bool TurnedAway(ProcEventInfo& event)
+    {
+        Spell const* spell = event.GetProcSpell();
+        return spell && spell->IsTriggered() && !spell->GetSpellInfo()->HasAttribute(SPELL_ATTR3_NOT_A_PROC);
+    }
+
+    bool CheckSolar(AuraEffect const*, ProcEventInfo& event)
+    {
+        return !TurnedAway(event) && Ready(event, SPELL_SCHOOL_MASK_ARCANE, _solarReady);
+
+'@) 'aura_ascension_eclipse::CheckSolar'
+$lunarCheck = "        return Ready(event, SPELL_SCHOOL_MASK_NATURE, _lunarReady);`n"
+Edit-Core $talentProcs $lunarCheck (@'
+        if (SynergyMissile(event))
+            return GameTime::GetGameTimeMS() >= _lunarReady && !InEclipse();
+        return !TurnedAway(event) && Ready(event, SPELL_SCHOOL_MASK_NATURE, _lunarReady);
+
+'@) 'the return of aura_ascension_eclipse::CheckLunar'
+
+$file = 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp'
+Edit-Core $file "#include `"DynamicObject.h`"`n" "#include `"DynamicObject.h`"`n#include `"GameTime.h`"`n" `
+    'the DynamicObject include of AscensionMysticEnchantMechanics.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$loader = "void AddSC_AscensionMysticEnchantMechanics()`n{`n"
+$register = "    new wcme_b26a_spell_mods();`n"
+foreach ($anchor in @($loader, $register)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: AscensionMysticEnchantMechanics.cpp has no single: $($anchor.Split("`n")[0])"
+    }
+}
+$classes = @'
+// Wildcard (patch 55): ability review batch 27 group A (18 Dec 2026). Its sql/enchants rows bind the spell scripts.
+namespace WcmeB27A
+{
+static constexpr uint32 HarnessedEnergy = 283732;
+static constexpr uint32 ArcaneBlastFlag0 = 0x20000000;
+static constexpr Milliseconds ChannelPoll = 250ms;
+static constexpr uint32 HastenedStrikes = 283227;
+static constexpr uint32 SweepingCooldownCut = 283228;
+static constexpr uint32 CriticalSwings = 283229;
+static constexpr std::array<uint32, 2> SweepingStrikes = { 12328, 1112328 };
+static constexpr uint32 IceBarrageTwin = 1570523;
+static constexpr uint32 Icicle = 830445;
+static constexpr int32 IcicleDuration = 20000;
+static constexpr uint32 IcicleInterval = 100;
+static constexpr float IcicleDamagePerLevel = 3.45f;
+static constexpr float IcicleSpellPower = 0.33f;
+static constexpr float IcicleAttackPower = 0.2145f;
+static constexpr std::array<uint32, 43> TwinIcicleSources = { 116, 205, 837, 7322, 8406, 8407, 8408, 10179, 10180,
+    10181, 25304, 27071, 27072, 38697, 42841, 42842, 1100116, 1100205, 1100837, 1107322, 1108406, 1108407, 1108408,
+    1110179, 1110180, 1110181, 1125304, 1127071, 1127072, 1138697, 1142841, 1142842, 44614, 44660, 44661, 44662, 44663,
+    44664, 47610, 1144614, 1144616, 1144617, 1144618 };
+static constexpr std::array<uint32, 27> OtherIcicleSources = { 120, 182, 8492, 10159, 10160, 10161, 27087, 42930,
+    42931, 688208, 688209, 688210, 688211, 1100120, 1108492, 1110159, 1110160, 1110161, 1127087, 1142930, 1142931,
+    71757, 71790, 71791, 71792, 71793, 984514 };
+static constexpr std::array<uint32, 14> IceLances = { 30455, 30483, 30484, 42913, 42914, 300908, 300909, 1130455,
+    1130456, 1130457, 1142913, 1142914, 1142915, 1142916 };
+static constexpr uint32 LunarSpiritsReach = 282354;
+static constexpr uint32 LunarSpirits = 282358;
+static constexpr uint32 MoonfireFlag0 = 0x2;
+static constexpr std::array<uint32, 2> LunarEclipses = { 48518, 1148518 };
+static constexpr std::array<uint32, 2> OwlkinFrenzies = { 48391, 1148391 };
+
+template <std::size_t N>
+static bool Listed(std::array<uint32, N> const& ids, uint32 id)
+{
+    return std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+static bool ArcaneMissileHit(SpellInfo const* spell)
+{
+    return spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[0] & 0x200000) &&
+        spell->SpellName[0] && std::string_view(spell->SpellName[0]).starts_with("Arcane Missile") &&
+        spell->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE);
+}
+
+static bool DealsDamage(SpellInfo const* spell)
+{
+    return spell->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || spell->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE) ||
+        spell->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL) || spell->HasEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG) ||
+        spell->HasEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE) || spell->HasEffect(SPELL_EFFECT_HEALTH_LEECH) ||
+        spell->HasAura(SPELL_AURA_PERIODIC_DAMAGE) || spell->HasAura(SPELL_AURA_PERIODIC_LEECH);
+}
+
+static uint8 StoredIcicles(Unit const* mage)
+{
+    for (uint8 count = ICICLES.size(); count > 0; --count)
+        if (mage->GetAuraApplication(ICICLES[count - 1]))
+            return count;
+    return 0;
+}
+
+static void LaunchIcicle(Unit* mage, ObjectGuid victim)
+{
+    Unit* enemy = ObjectAccessor::GetUnit(*mage, victim);
+    if (!enemy || !enemy->IsAlive() || !mage->IsAlive())
+        return;
+    int32 damage = int32(IcicleDamagePerLevel * mage->GetLevel() +
+        sSpellMgr->AssertSpellInfo(Icicle)->Effects[EFFECT_0].BasePoints + 1 +
+        IcicleSpellPower * mage->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FROST) +
+        IcicleAttackPower * mage->GetTotalAttackPowerValue(BASE_ATTACK));
+    mage->CastCustomSpell(enemy, Icicle, &damage, nullptr, nullptr, true);
+}
+
+static void Extend(Unit* unit, std::array<uint32, 2> const& auras, int32 time)
+{
+    for (uint32 id : auras)
+        if (AuraApplication* application = unit->GetAuraApplication(id))
+        {
+            Aura* aura = application->GetBase();
+            int32 const lasts = aura->GetDuration() + time;
+            if (lasts > aura->GetMaxDuration())
+                aura->SetMaxDuration(lasts);
+            aura->SetDuration(lasts);
+        }
+}
+
+class ChannelSpend : public BasicEvent
+{
+public:
+    ChannelSpend(Unit* mage, uint32 channel) : _mage(mage), _channel(channel) { }
+
+    bool Execute(uint64 /*time*/, uint32 /*diff*/) override
+    {
+        Spell const* current = _mage->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+        if (current && current->GetSpellInfo()->Id == _channel)
+            _mage->m_Events.AddEventAtOffset(new ChannelSpend(_mage, _channel), ChannelPoll);
+        else if (Aura* energy = _mage->GetAura(HarnessedEnergy))
+            energy->DropCharge(AURA_REMOVE_BY_EXPIRE);
+        return true;
+    }
+
+private:
+    Unit* _mage;
+    uint32 _channel;
+};
+}
+
+// Harnessed Energy (283732): every Arcane damage spell but Arcane Blast uses a charge; a channel (Arcane Missiles)
+// uses it when the channel ends, so its missiles keep the bonus.
+class spell_wcme_b27a_harnessed_energy : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b27a_harnessed_energy);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || !(spell->GetSchoolMask() & SPELL_SCHOOL_MASK_ARCANE) ||
+            (spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[0] & WcmeB27A::ArcaneBlastFlag0)))
+            return false;
+        if (spell->IsChanneled() && spell->HasAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL))
+        {
+            GetTarget()->m_Events.AddEventAtOffset(new WcmeB27A::ChannelSpend(GetTarget(), spell->Id),
+                WcmeB27A::ChannelPoll);
+            return false;
+        }
+        return WcmeB27A::DealsDamage(spell);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b27a_harnessed_energy::CheckProc);
+    }
+};
+
+// Hastened Strikes (283227): a melee hit takes 283228's 2 sec off both Sweeping Strikes, at most once a second.
+class spell_wcme_b27a_hastened_strikes : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b27a_hastened_strikes);
+
+    void CutCooldown(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        Player* warrior = GetTarget()->ToPlayer();
+        if (!warrior)
+            return;
+        SpellInfo const* cutter = sSpellMgr->AssertSpellInfo(WcmeB27A::SweepingCooldownCut);
+        int32 const cut = cutter->Effects[EFFECT_0].CalcValue(warrior);
+        for (uint32 sweeping : WcmeB27A::SweepingStrikes)
+            if (warrior->HasSpellCooldown(sweeping))
+                ModifyAscensionCooldown(warrior, sweeping, cut, false);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b27a_hastened_strikes::CutCooldown, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// Sweeping Strikes (12328, 1112328): with Hastened Strikes you have Critical Swings (283229) while it lasts.
+class spell_wcme_b27a_hastened_strikes_crit : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b27a_hastened_strikes_crit);
+
+    void Grant(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* warrior = GetTarget();
+        if (!warrior->HasAura(WcmeB27A::HastenedStrikes))
+            return;
+        if (Aura* crit = warrior->AddAura(WcmeB27A::CriticalSwings, warrior))
+        {
+            crit->SetMaxDuration(GetAura()->GetMaxDuration());
+            crit->SetDuration(GetAura()->GetDuration());
+        }
+    }
+
+    void End(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* warrior = GetTarget();
+        for (uint32 sweeping : WcmeB27A::SweepingStrikes)
+            if (sweeping != GetId() && warrior->GetAuraApplication(sweeping))
+                return;
+        warrior->RemoveAurasDueToSpell(WcmeB27A::CriticalSwings);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b27a_hastened_strikes_crit::Grant, EFFECT_0, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b27a_hastened_strikes_crit::End, EFFECT_0, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Sweeping Strike (997604): with Hastened Strikes the primary target is always one of its targets.
+class spell_wcme_b27a_hastened_strikes_sweep : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b27a_hastened_strikes_sweep);
+
+    void KeepPrimary(std::list<WorldObject*>& targets)
+    {
+        Unit* caster = GetCaster();
+        Unit* primary = GetExplTargetUnit();
+        if (!caster || !primary || primary == caster || !primary->IsAlive() ||
+            !caster->HasAura(WcmeB27A::HastenedStrikes) || !caster->IsValidAttackTarget(primary))
+            return;
+        targets.remove(primary);
+        int32 const most = int32(GetSpellInfo()->MaxAffectedTargets) +
+            caster->GetTotalAuraModifierByAffectMask(SPELL_AURA_MOD_MAX_AFFECTED_TARGETS, GetSpellInfo());
+        if (most > 0 && targets.size() >= std::size_t(most))
+            Acore::Containers::RandomResize(targets, std::size_t(most - 1));
+        targets.push_back(primary);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b27a_hastened_strikes_sweep::KeepPrimary,
+            EFFECT_ALL, TARGET_UNIT_SRC_AREA_ENEMY);
+    }
+};
+
+// Ice Barrage (272427): Cone of Cold, Deep Freeze, Frostbolt, Frostfire Bolt and Ray of Frost damage stores an Icicle
+// (one per cast, up to 5, 20 sec); Ice Lance damage launches them one by one, and none is stored while they launch.
+// Frostbolt, Frostfire Bolt and Ice Lance are left to the Legendary twin (1570523) when you also hold it.
+class spell_wcme_b27a_ice_barrage : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b27a_ice_barrage);
+
+    TimePoint _launchingUntil{};
+    TimePoint _lastCastAt{};
+    uint32 _lastSpell = 0;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!damage || !damage->GetDamage() || !spell || !eventInfo.GetActionTarget())
+            return false;
+        if (WcmeB27A::Listed(WcmeB27A::OtherIcicleSources, spell->Id))
+            return true;
+        if (GetTarget()->HasAura(WcmeB27A::IceBarrageTwin))
+            return false;
+        return WcmeB27A::Listed(WcmeB27A::TwinIcicleSources, spell->Id) ||
+            WcmeB27A::Listed(WcmeB27A::IceLances, spell->Id);
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* mage = GetTarget();
+        uint32 const id = eventInfo.GetSpellInfo()->Id;
+        TimePoint const now = GameTime::Now();
+        if (id == _lastSpell && now == _lastCastAt)
+            return;
+        _lastSpell = id;
+        _lastCastAt = now;
+        if (WcmeB27A::Listed(WcmeB27A::IceLances, id))
+            Launch(mage, eventInfo.GetActionTarget(), now);
+        else if (now >= _launchingUntil)
+            Store(mage);
+    }
+
+    static void Store(Unit* mage)
+    {
+        uint8 const stored = WcmeB27A::StoredIcicles(mage);
+        if (stored && stored < ICICLES.size())
+            mage->RemoveAurasDueToSpell(ICICLES[stored - 1]);
+        Aura* icicles = stored == ICICLES.size() ? mage->GetAura(ICICLES[stored - 1]) :
+            mage->AddAura(ICICLES[stored], mage);
+        if (!icicles)
+            return;
+        icicles->SetMaxDuration(WcmeB27A::IcicleDuration);
+        icicles->SetDuration(WcmeB27A::IcicleDuration);
+    }
+
+    void Launch(Unit* mage, Unit* enemy, TimePoint now)
+    {
+        uint8 const stored = WcmeB27A::StoredIcicles(mage);
+        if (!stored)
+            return;
+        mage->RemoveAurasDueToSpell(ICICLES[stored - 1]);
+        _launchingUntil = now + Milliseconds(stored * WcmeB27A::IcicleInterval);
+        ObjectGuid const victim = enemy->GetGUID();
+        for (uint8 i = 0; i < stored; ++i)
+            mage->m_Events.AddEventAtOffset([mage, victim]() { WcmeB27A::LaunchIcicle(mage, victim); },
+                Milliseconds(1 + i * WcmeB27A::IcicleInterval));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b27a_ice_barrage::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b27a_ice_barrage::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// Lunar Spirits (282353): an Arcane Missiles hit on an enemy with your Moonfire puts Lunar Spirits (282358) on up to
+// 5 enemies within 10 yards of it (282354's numbers), the struck enemy first.
+class spell_wcme_b27a_lunar_spirits : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b27a_lunar_spirits);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* struck = eventInfo.GetActionTarget();
+        return spell && struck && struck != GetTarget() && WcmeB27A::ArcaneMissileHit(spell) &&
+            struck->GetAuraEffect(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_DRUID, WcmeB27A::MoonfireFlag0, 0, 0,
+                GetTarget()->GetGUID());
+    }
+
+    void Unleash(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* mage = GetTarget();
+        Unit* struck = eventInfo.GetActionTarget();
+        SpellInfo const* reach = sSpellMgr->AssertSpellInfo(WcmeB27A::LunarSpiritsReach);
+        std::list<Unit*> enemies = EnemiesNear(struck, mage, reach->Effects[EFFECT_0].CalcRadius(mage));
+        enemies.remove(struck);
+        enemies.sort(Acore::ObjectDistanceOrderPred(struck));
+        enemies.push_front(struck);
+        if (reach->MaxAffectedTargets && enemies.size() > reach->MaxAffectedTargets)
+            enemies.resize(reach->MaxAffectedTargets);
+        for (Unit* enemy : enemies)
+            mage->CastSpell(enemy, WcmeB27A::LunarSpirits, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b27a_lunar_spirits::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b27a_lunar_spirits::Unleash, EFFECT_0, SPELL_AURA_ANY);
+    }
+};
+
+// Lunar Synergy's helper (282082): adds its 0.5 sec to Lunar Eclipse and its 0.25 sec to Owlkin Frenzy (the core's
+// effect set Owlkin Frenzy to 0.25 sec).
+class spell_wcme_b27a_lunar_synergy_extend : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b27a_lunar_synergy_extend);
+
+    void ExtendEclipse(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        if (Unit* druid = GetHitUnit())
+            WcmeB27A::Extend(druid, WcmeB27A::LunarEclipses, GetEffectValue());
+    }
+
+    void ExtendFrenzy(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        if (Unit* druid = GetHitUnit())
+            WcmeB27A::Extend(druid, WcmeB27A::OwlkinFrenzies, GetEffectValue());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b27a_lunar_synergy_extend::ExtendEclipse, EFFECT_0,
+            SPELL_EFFECT_ASCENSION_MODIFY_AURA_DURATION);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b27a_lunar_synergy_extend::ExtendFrenzy, EFFECT_1,
+            SPELL_EFFECT_ASCENSION_REFRESH_AURA);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $classes.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b27a_harnessed_energy);`n" +
+    "    RegisterSpellScript(spell_wcme_b27a_hastened_strikes);`n" +
+    "    RegisterSpellScript(spell_wcme_b27a_hastened_strikes_crit);`n" +
+    "    RegisterSpellScript(spell_wcme_b27a_hastened_strikes_sweep);`n" +
+    "    RegisterSpellScript(spell_wcme_b27a_ice_barrage);`n" +
+    "    RegisterSpellScript(spell_wcme_b27a_lunar_spirits);`n" +
+    "    RegisterSpellScript(spell_wcme_b27a_lunar_synergy_extend);`n")
+Set-Content $file $text -NoNewline
+}
+
+
+
+# ---- Ability review, batch 27 group B (18 Dec 2026). Bound in the batch's sql/enchants rows.
+# - Nature's Fervor (talent 272282, Mystic Enchant 1692572; Legendary 965283 from Mystic Enchant 3567): nothing gave the
+#   talent's buff, and file 003 linked the talent to the unrelated Thrash enchant 1570238.
+#   spell_wcme_b27b_natures_fervor (272282) gives Nature's Fervor (272293, shown) and its hidden carrier 272283 when a
+#   Lacerate lands on a target at full stacks (given after that hit's own procs, so the Lacerate that spends the buff
+#   can give it again, as the Legendary's own rule does).
+#   spell_wcme_b27b_natures_fervor_empowered (272283 and the Legendary's 965284) spends the buff on the next Mangle
+#   (Bear), Faerie Fire (Feral) or Lacerate: Mangle puts Torn to Scraps on the target (272286; the Legendary's 965183),
+#   Faerie Fire gives Favor of the Sprites (272287; the Legendary's 965185, 8 sec as its text says), Lacerate keeps the
+#   carrier's own damage modifier and threat buff (272280). The Legendary had only its Lacerate part, used up by any
+#   ability.
+# - Pack Alpha (talent 281402, Mystic Enchant 1693069; Epics 81139 and 1579878): stock Feral Spirit (51533) gave Pack
+#   Alpha's haste (954221) to everyone, the CoA Feral Spirit (1151533) never did, and the two holders were linked to the
+#   Epic 1579878, whose cooldown cut names only the CoA Feral Spirit. spell_wcme_b27b_pack_alpha_summon keeps 51533's
+#   haste for Pack Alpha holders only; spell_wcme_b27b_pack_alpha_coa_summon gives it on 1151533.
+#   spell_wcme_b27b_pack_alpha (281402, 81139): a Stormstrike or Lava Lash hit (once per strike) extends the haste by 1
+#   sec (1.5 for 81139) and cuts the cooldown of either Feral Spirit by 3 sec (5 for 81139).
+#   spell_wcme_b27b_pack_alpha_epic_payload (2414046) makes the Epic 1579878's 5 sec cut reach stock Feral Spirit too.
+# - Pyroclasmic Shadows (276551): its granted modifiers (276548) use Ascension's against-monsters and against-players
+#   ops, which the core ignores; wcme_kit_target_mods now applies them (+25%, +15% against players).
+# - Ragefire Cleave (284950): its infused strike (284952) had a 0% weapon percentage, so it dealt no weapon damage;
+#   wcme_b27b_spell_data makes it 100% and sets its flat Fire part to the tooltip's level formula.
+# - Sacred Grove (280665, ranks 280668-280670): the grove gave nothing to allies inside. As the core does for the
+#   Primalist copy (800180), wcme_b27b_spell_data turns the grove on allies and makes 280666 an ally aura (+25% healing
+#   taken) and 280667 a heal; spell_wcme_b27b_sacred_grove keeps 280666 on each ally while inside and
+#   spell_wcme_b27b_sacred_grove_recovery heals 2% of missing health. The ranks ignore the spell level penalty, so the
+#   spell and attack power shares (SQL) are whole.
+Write-Host ("Patch: ability review batch 27 group B (Nature's Fervor, Pack Alpha, Pyroclasmic Shadows, " +
+    "Ragefire Cleave, Sacred Grove)")
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: $what was not found exactly once in $file"
+    }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$versusAllowlist = 'id == 978644 || id == 978646 || id == 978648) &&'
+$pyroclasmicShadows = "id == 978644 || id == 978646 || id == 978648 ||`n                    id == 276548) &&"
+Edit-Core 'core/src/server/coa/WcmeEnchantScripts.cpp' $versusAllowlist $pyroclasmicShadows `
+    'the allowlist in wcme_kit_target_mods::Scaled'
+
+$file = 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$loader = "void AddSC_AscensionMysticEnchantMechanics()`n{`n"
+if (([regex]::Matches($text, [regex]::Escape($loader))).Count -ne 1) {
+    throw "Core changed: AscensionMysticEnchantMechanics.cpp has no single: $($loader.Split("`n")[0])"
+}
+$classes = @'
+// Wildcard (patch 55): ability review batch 27 group B (18 Dec 2026). Its sql/enchants rows bind the spell scripts.
+namespace WcmeB27B
+{
+static constexpr uint32 NaturesFervor = 272293;
+static constexpr uint32 NaturesFervorCarrier = 272283;
+static constexpr uint32 NaturesFervorLegendary = 965284;
+static constexpr uint32 TornToScraps = 272286;
+static constexpr uint32 TornToScrapsLegendary = 965183;
+static constexpr uint32 FavorOfTheSprites = 272287;
+static constexpr uint32 FavorOfTheSpritesLegendary = 965185;
+static constexpr int32 FavorOfTheSpritesDuration = 8000;
+static constexpr uint32 PackAlphaTalent = 281402;
+static constexpr uint32 PackAlphaEpic = 81139;
+static constexpr uint32 PackAlpha = 954221;
+static constexpr uint32 FeralSpirit = 51533;
+static constexpr uint32 CoaFeralSpirit = 1151533;
+static constexpr int32 PackAlphaTalentExtension = 1000;
+static constexpr int32 PackAlphaEpicExtension = 1500;
+static constexpr int32 PackAlphaTalentCut = 3000;
+static constexpr int32 PackAlphaEpicCut = 5000;
+static constexpr uint32 OneStrikeMs = 500;
+static constexpr uint32 RagefireStrike = 284952;
+static constexpr int32 RagefireWeaponPctBase = 99;
+static constexpr int32 RagefireFlatBase = 69;
+static constexpr float RagefireFlatPerLevel = 5.78f;
+static constexpr std::array<uint32, 4> SacredGroveRanks = { 280665, 280668, 280669, 280670 };
+static constexpr uint32 SacredGroveBlessing = 280666;
+static constexpr uint32 SacredGroveRecovery = 280667;
+
+static bool Named(SpellInfo const* spell, std::string_view name)
+{
+    return spell && spell->SpellName[LOCALE_enUS] && name == spell->SpellName[LOCALE_enUS];
+}
+
+static bool HasPackAlpha(Unit const* unit)
+{
+    return unit && (unit->HasAura(PackAlphaTalent) || unit->HasAura(PackAlphaEpic));
+}
+
+static void CutFeralSpirit(Unit* unit, int32 cut)
+{
+    Player* player = unit ? unit->ToPlayer() : nullptr;
+    if (!player)
+        return;
+    for (uint32 spirit : { FeralSpirit, CoaFeralSpirit })
+        if (player->GetSpellCooldownDelay(spirit))
+            ModifyAscensionCooldown(player, spirit, -cut, false);
+}
+}
+
+// Nature's Fervor (272282): a Lacerate on a target at full stacks gives Nature's Fervor (272293) and its carrier
+// (272283), after the hit's own procs.
+class spell_wcme_b27b_natures_fervor : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b27b_natures_fervor);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* target = eventInfo.GetActionTarget();
+        return target && target != GetTarget() && WcmeB27B::Named(eventInfo.GetSpellInfo(), "Lacerate");
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        Aura const* lacerate = target->GetAura(eventInfo.GetSpellInfo()->Id, owner->GetGUID());
+        if (!lacerate || lacerate->GetStackAmount() < std::max<uint32>(1, lacerate->GetSpellInfo()->StackAmount))
+            return;
+        owner->m_Events.AddEventAtOffset([owner]()
+        {
+            if (!owner->IsAlive())
+                return;
+            owner->CastSpell(owner, WcmeB27B::NaturesFervor, true);
+            owner->CastSpell(owner, WcmeB27B::NaturesFervorCarrier, true);
+        }, 1ms);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b27b_natures_fervor::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b27b_natures_fervor::HandleProc);
+    }
+};
+
+// Nature's Fervor carriers (272283, the Legendary's 965284): the next Mangle (Bear) tears the target's armor, the next
+// Faerie Fire (Feral) gives Favor of the Sprites, the next Lacerate keeps the carrier's damage and threat parts.
+class spell_wcme_b27b_natures_fervor_empowered : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b27b_natures_fervor_empowered);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return WcmeB27B::Named(spell, "Lacerate") || WcmeB27B::Named(spell, "Mangle (Bear)") ||
+            WcmeB27B::Named(spell, "Faerie Fire (Feral)");
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (WcmeB27B::Named(spell, "Lacerate"))
+            return;
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        bool const legendary = GetId() == WcmeB27B::NaturesFervorLegendary;
+        if (WcmeB27B::Named(spell, "Mangle (Bear)"))
+        {
+            if (Unit* target = eventInfo.GetActionTarget())
+                if (target != owner)
+                    owner->CastSpell(target, legendary ? WcmeB27B::TornToScrapsLegendary : WcmeB27B::TornToScraps,
+                        true);
+            return;
+        }
+        uint32 const favor = legendary ? WcmeB27B::FavorOfTheSpritesLegendary : WcmeB27B::FavorOfTheSprites;
+        owner->CastSpell(owner, favor, true);
+        if (Aura* sprites = owner->GetAura(favor, owner->GetGUID()))
+        {
+            sprites->SetMaxDuration(WcmeB27B::FavorOfTheSpritesDuration);
+            sprites->SetDuration(WcmeB27B::FavorOfTheSpritesDuration);
+        }
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetId() == WcmeB27B::NaturesFervorCarrier)
+            GetTarget()->RemoveAurasDueToSpell(WcmeB27B::NaturesFervor);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b27b_natures_fervor_empowered::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b27b_natures_fervor_empowered::HandleProc);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b27b_natures_fervor_empowered::HandleRemove, EFFECT_1,
+            SPELL_AURA_PROC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Pack Alpha (281402, 81139): a Stormstrike or Lava Lash hit extends Pack Alpha (954221) and cuts Feral Spirit's
+// cooldown, once per strike.
+class spell_wcme_b27b_pack_alpha : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b27b_pack_alpha);
+
+    uint32 _lastStrike = 0;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return damage && damage->GetDamage() + damage->GetAbsorb() > 0 &&
+            (WcmeB27B::Named(spell, "Stormstrike") || WcmeB27B::Named(spell, "Lava Lash"));
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        uint32 const now = getMSTime();
+        if (_lastStrike && getMSTimeDiff(_lastStrike, now) < WcmeB27B::OneStrikeMs)
+            return;
+        _lastStrike = now;
+        Unit* owner = GetTarget();
+        bool const epic = GetId() == WcmeB27B::PackAlphaEpic;
+        if (Aura* alpha = owner->GetAura(WcmeB27B::PackAlpha, owner->GetGUID()))
+        {
+            int32 const lasts = alpha->GetDuration() +
+                (epic ? WcmeB27B::PackAlphaEpicExtension : WcmeB27B::PackAlphaTalentExtension);
+            if (lasts > alpha->GetMaxDuration())
+                alpha->SetMaxDuration(lasts);
+            alpha->SetDuration(lasts);
+        }
+        WcmeB27B::CutFeralSpirit(owner, epic ? WcmeB27B::PackAlphaEpicCut : WcmeB27B::PackAlphaTalentCut);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b27b_pack_alpha::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b27b_pack_alpha::HandleProc);
+    }
+};
+
+// Feral Spirit (51533): its Pack Alpha haste (954221) is only for Pack Alpha holders.
+class spell_wcme_b27b_pack_alpha_summon : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b27b_pack_alpha_summon);
+
+    void Gate(SpellEffIndex effIndex)
+    {
+        if (!WcmeB27B::HasPackAlpha(GetCaster()))
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunch += SpellEffectFn(spell_wcme_b27b_pack_alpha_summon::Gate, EFFECT_1, SPELL_EFFECT_TRIGGER_SPELL);
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b27b_pack_alpha_summon::Gate, EFFECT_1,
+            SPELL_EFFECT_TRIGGER_SPELL);
+    }
+};
+
+// CoA Feral Spirit (1151533): Pack Alpha holders get Pack Alpha (954221).
+class spell_wcme_b27b_pack_alpha_coa_summon : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b27b_pack_alpha_coa_summon);
+
+    void Grant()
+    {
+        Unit* caster = GetCaster();
+        if (WcmeB27B::HasPackAlpha(caster))
+            caster->CastSpell(caster, WcmeB27B::PackAlpha, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b27b_pack_alpha_coa_summon::Grant);
+    }
+};
+
+// Pack Alpha (Epic 1579878) cut (2414046): stock Feral Spirit (51533) too.
+class spell_wcme_b27b_pack_alpha_epic_payload : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b27b_pack_alpha_epic_payload);
+
+    void StockSpirit(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (player && player->GetSpellCooldownDelay(WcmeB27B::FeralSpirit))
+            ModifyAscensionCooldown(player, WcmeB27B::FeralSpirit, GetEffectValue(), false);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b27b_pack_alpha_epic_payload::StockSpirit, EFFECT_1,
+            SPELL_EFFECT_ASCENSION_MODIFY_COOLDOWN);
+    }
+};
+
+// Sacred Grove (280665-280670): allies inside the grove have its blessing (280666) while they stay.
+class spell_wcme_b27b_sacred_grove : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b27b_sacred_grove);
+
+    void Bless(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        caster->CastSpell(GetTarget(), WcmeB27B::SacredGroveBlessing, TRIGGERED_FULL_MASK);
+        if (Aura* blessing = GetTarget()->GetAura(WcmeB27B::SacredGroveBlessing, caster->GetGUID()))
+        {
+            blessing->SetMaxDuration(GetDuration());
+            blessing->SetDuration(GetDuration());
+        }
+    }
+
+    void Unbless(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(WcmeB27B::SacredGroveBlessing, GetCasterGUID());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b27b_sacred_grove::Bless, EFFECT_1, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b27b_sacred_grove::Unbless, EFFECT_1, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Sacred Grove's recovery (280667): its percent of the ally's missing health.
+class spell_wcme_b27b_sacred_grove_recovery : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b27b_sacred_grove_recovery);
+
+    void Missing(SpellEffIndex /*effIndex*/)
+    {
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+        uint64 const missing = target->GetMaxHealth() - std::min(target->GetHealth(), target->GetMaxHealth());
+        uint64 const heal = missing * uint64(std::clamp(GetEffectValue(), 0, 100)) / 100;
+        SetEffectValue(int32(std::min<uint64>(heal, uint64(INT32_MAX))));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b27b_sacred_grove_recovery::Missing, EFFECT_0,
+            SPELL_EFFECT_HEAL);
+    }
+};
+
+// Ragefire Cleave's infused strike (284952) and Sacred Grove's spells: the server data the tooltips describe.
+class wcme_b27b_spell_data : public GlobalScript
+{
+public:
+    wcme_b27b_spell_data() : GlobalScript("wcme_b27b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == WcmeB27B::RagefireStrike)
+        {
+            info->Effects[EFFECT_0].BasePoints = WcmeB27B::RagefireFlatBase;
+            info->Effects[EFFECT_0].RealPointsPerLevel = WcmeB27B::RagefireFlatPerLevel;
+            info->Effects[EFFECT_2].BasePoints = WcmeB27B::RagefireWeaponPctBase;
+        }
+        else if (std::find(WcmeB27B::SacredGroveRanks.begin(), WcmeB27B::SacredGroveRanks.end(), info->Id) !=
+            WcmeB27B::SacredGroveRanks.end())
+        {
+            info->Effects[EFFECT_1].TargetB = SpellImplicitTargetInfo(TARGET_DEST_DYNOBJ_ALLY);
+            info->IgnoreSpellLevelPenalty = true;
+        }
+        else if (info->Id == WcmeB27B::SacredGroveBlessing)
+        {
+            for (SpellEffectInfo& effect : info->Effects)
+            {
+                effect.Effect = SPELL_EFFECT_APPLY_AURA;
+                effect.TargetA = SpellImplicitTargetInfo(TARGET_UNIT_TARGET_ALLY);
+            }
+            info->Effects[EFFECT_2].ApplyAuraName = SPELL_AURA_MOD_HEALING_PCT;
+        }
+        else if (info->Id == WcmeB27B::SacredGroveRecovery)
+        {
+            info->Effects[EFFECT_0].Effect = SPELL_EFFECT_HEAL;
+            info->Effects[EFFECT_0].TargetA = SpellImplicitTargetInfo(TARGET_UNIT_TARGET_ALLY);
+            info->AttributesEx2 |= SPELL_ATTR2_CANT_CRIT;
+        }
+    }
+};
+
+'@
+$register = "    new wcme_b27b_spell_data();`n" +
+    "    RegisterSpellScript(spell_wcme_b27b_natures_fervor);`n" +
+    "    RegisterSpellScript(spell_wcme_b27b_natures_fervor_empowered);`n" +
+    "    RegisterSpellScript(spell_wcme_b27b_pack_alpha);`n" +
+    "    RegisterSpellScript(spell_wcme_b27b_pack_alpha_summon);`n" +
+    "    RegisterSpellScript(spell_wcme_b27b_pack_alpha_coa_summon);`n" +
+    "    RegisterSpellScript(spell_wcme_b27b_pack_alpha_epic_payload);`n" +
+    "    RegisterSpellScript(spell_wcme_b27b_sacred_grove);`n" +
+    "    RegisterSpellScript(spell_wcme_b27b_sacred_grove_recovery);`n"
+$text = $text.Replace($loader, $classes.Replace("`r`n", "`n") + $loader + $register)
+Set-Content $file $text -NoNewline
+}

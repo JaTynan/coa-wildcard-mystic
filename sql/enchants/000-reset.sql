@@ -76,6 +76,16 @@ UPDATE `coa_mystic_enchant_proc` SET `spells` = '3044 14281 14282 14283 14284 14
     `conditions` = '' WHERE `enchant_spell` = 281654 AND `effect` = 0 AND `rule` = 0;
 -- The core's Frost Reserve Water Shield rule (file 345 sets its chance to 0), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `chance` = 100 WHERE `enchant_spell` = 282123 AND `effect` = 1 AND `rule` = 0;
+-- The core's Harnessed Energy rule (file 346 sets its chance to 0), as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `chance` = 100 WHERE `enchant_spell` = 283730 AND `effect` = 2 AND `rule` = 0;
+-- The core's Ragefire Cleave rules (file 346 adds Fireball and Ignite copies, a stack condition and its spending), as
+-- the core ships them.
+UPDATE `coa_mystic_enchant_proc` SET `target_aura` = '133 143 145 3140 8400 8401 8402 10148 10149 10150 10151 12654 '
+    '25306 27070 38692 42832 42833' WHERE `enchant_spell` = 284950 AND `effect` IN (1, 2) AND `rule` = 0;
+UPDATE `coa_mystic_enchant_proc` SET `conditions` = '', `consume_aura` = '' WHERE `enchant_spell` = 284950 AND
+    `effect` = 2 AND `rule` = 0;
+-- The core's Pack Alpha (1579878) rule (file 346 limits it to targets that are not players), as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 1579878 AND `effect` = 0 AND `rule` = 0;
 -- Bonus rules we add to the core's Mystic Enchant bonus table (file 194): marked by a comment starting WCME:.
 DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%';
 -- The core's Precision Impact (1180200) Fireball and Pyroblast rule (file 343 adds the Meteor burns), as the core ships it.
@@ -138,6 +148,13 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
     `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (281383, 0, 0, 0x0, 0x0, 0x0, 0x15550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0);
+-- Core proc rows that file 346 replaces (Hastened Strikes, auto attacks only; Eclipse, as the core's talent data
+-- migration leaves it), put back as the core ships them.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(283227, 0, 0, 0x0, 0x0, 0x0, 0x4, 0x0, 0x0, 0x0, 0x2, 0, 0, 0, 0, 0),
+(-48516, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0);
 -- Core proc rows that file 260 replaces (Primal Fury's Blood Frenzy, Natural Alacrity, Aspect of the Hawk and Dragonhawk, Reckoning,
 -- Blade Twisting, Holy Concentration, Go for the Throat, Serendipity, Infected Wounds, Earth and Moon, Focused Attacks, Piercing
 -- Shots, Cobra Strikes, Seal of Justice, Seal of Light), put back with the values the core ships (migrations applied; REPLACE,
