@@ -14,6 +14,10 @@
 -- the overheal, no crit): patch 55 does each copy's own text (file 343).
 -- Batch 15 finish (17 Dec 2026): Desperation (81503) no longer links twin 1581832 (healing taken and damage on low-health
 -- targets, a text its own tooltip does not have); patch 55 does its own Bloodthirst bonus by missing health.
+-- Review batch 27 (18 Dec 2026): Pack Alpha (281402, 81139) no longer links twin 1579878 (Feral Spirit cooldown only,
+-- CoA Feral Spirit only), Nature's Fervor (272282) no longer links twin 1570238 (a Thrash enchant of the same name) and
+-- Ice Barrage (272427) no longer links twin 1570523 (two Icicle sources, Icicles that never expire, another damage
+-- formula): patch 55 does each one's own text (file 346).
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
 (283140, 1583677, 2, 'WCME: Mass Killing Spree uses twin 1583677 (standard, tooltip 0.69 alike)'),
 (118123, 55440, 2, 'WCME: Glyph of Healing Wave uses twin 55440 (scripted, tooltip 0.68 alike)'),
@@ -21,15 +25,12 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (81145, 1588250, 2, 'WCME: Inferno uses twin 1588250 (scripted, tooltip 0.66 alike)'),
 (911166, 283032, 2, 'WCME: Providing for Nature uses twin 283032 (standard, tooltip 0.66 alike)'),
 (118033, 54824, 2, 'WCME: Glyph of Swiftmend uses twin 54824 (standard, tooltip 0.62 alike)'),
-(281402, 1579878, 2, 'WCME: Pack Alpha uses twin 1579878 (standard, tooltip 0.61 alike)'),
-(81139, 1579878, 2, 'WCME: Pack Alpha uses twin 1579878 (standard, tooltip 0.51 alike)'),
 (81472, 270561, 2, 'WCME: Dominant Word: Shield uses twin 270561 (standard, tooltip 0.51 alike)'),
 (979761, 1591090, 2, 'WCME: Focal Point uses twin 1591090 (standard, tooltip 0.47 alike)'),
 (282208, 1582341, 2, 'WCME: Armor of Faith uses twin 1582341 (scripted, tooltip 0.46 alike)'),
 (81522, 282123, 2, 'WCME: Frost Reserve uses twin 282123 (scripted, tooltip 0.45 alike)'),
 (81111, 1579746, 2, 'WCME: Forked Lightning uses twin 1579746 (standard, tooltip 0.45 alike)'),
 (282098, 1581997, 2, 'WCME: Thundering Blow uses twin 1581997 (scripted, tooltip 0.44 alike)'),
-(272282, 1570238, 2, 'WCME: Nature''s Fervor uses twin 1570238 (standard, tooltip 0.43 alike)'),
 (281363, 1579746, 2, 'WCME: Forked Lightning uses twin 1579746 (standard, tooltip 0.43 alike)'),
 (983228, 1589159, 2, 'WCME: Elemental Equilibrium uses twin 1589159 (scripted, tooltip 0.43 alike)'),
 (913976, 1313980, 2, 'WCME: Initiative uses twin 1313980 (standard, tooltip 0.39 alike)'),
@@ -51,7 +52,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (118055, 54845, 2, 'WCME: Glyph of Starfire uses twin 54845 (standard, tooltip 0.19 alike)'),
 (1329076, 929074, 2, 'WCME: Master of Elements uses twin 929074 (standard, tooltip 0.18 alike)'),
 (1355340, 955339, 2, 'WCME: Torment the Weak uses twin 955339 (standard, tooltip 0.15 alike)'),
-(272427, 1570523, 2, 'WCME: Ice Barrage uses twin 1570523 (scripted, tooltip 0.14 alike)'),
 (954424, 272101, 2, 'WCME: Templar of Flame uses twin 272101 (standard, tooltip 0.13 alike)'),
 (965354, 1585225, 2, 'WCME: Blazing Determination uses twin 1585225 (standard, tooltip 0.12 alike)'),
 (916187, 1316206, 2, 'WCME: Restorative Totems uses twin 1316206 (standard, tooltip 0.12 alike)'),
