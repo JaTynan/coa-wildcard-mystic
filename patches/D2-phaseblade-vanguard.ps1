@@ -11,14 +11,19 @@
 #   other triggered weapon strikes; in or out of the Barrier, James 17 Dec) takes off 75% of that weapon's base speed, doubled with one weapon (two-hander, or one-hander with a shield), so recharge per
 #   second of swinging is the same for every setup; each enemy Phase Lunge strikes takes 2 sec off. Damage that breaks the ward makes Phase Lunge ready. A landed auto
 #   attack can trigger Power Surge, at most once every 6 sec.
-# - Phase Lunge (9990090): dash 15 yards forward at 25 yards a second, striking up to 5 enemies in the path with your
-#   weapons (9990091, and 9990092 when dual wielding), swing them at the end, and 0.8 sec later dash back striking again for half.
+# - Phase Lunge (9990090): dash 15 yards forward as fast as the core allows a dash (28 yards a second, or 4x run speed,
+#   at most 50), striking up to 5 enemies in the path with your weapons (9990091, and 9990092 when dual wielding), swing
+#   them at the end, and 0.5 sec later dash back, moving backwards so you keep facing the enemy, striking again for half.
 #   Phasing (9990093) makes attacks miss during each dash. Below 50% health its cooldown is 6 sec instead of 12.
 # - Twin Strikes (9990095), Phase Swap (9990096) and Disrupting Pulse (9990097) are taught by the card's script while
-#   it is on. Phase Swap interrupts only what a normal interrupt could, and moves only free-moving creatures (not
-#   players, bosses, pets, totems, triggers, rooted or stunned creatures, or grip-immune ones). Disrupting Pulse (James's numbers,
-#   16 Dec) has 2 charges, each back in 90 sec, and gives enemies within 10 yards of the target 30% less chance to hit
-#   for 3 sec (9990098); the client's charge category 9002 matches (client-patch/custom_spells.py).
+#   it is on (reworked after James's test, 18 Dec). Twin Strikes: 30 sec, off the global cooldown, 10 sec less per
+#   broken ward; leap at an enemy within 10 yards, and your next landed melee attack or ability is followed at once by a
+#   strike with each weapon (9990106, 9990092). Phase Swap interrupts only what a normal interrupt could, moves only
+#   free-moving creatures (not players, bosses, pets, totems, triggers, rooted or stunned creatures, or grip-immune
+#   ones), hits the target with a small Arcane blast (9990104) and taunts enemies within 10 yards for 3 sec (9990105).
+#   Disrupting Pulse (James's numbers, 16 Dec) has 2 charges, each back in 90 sec; enemies within 10 yards of the
+#   target take the small Arcane blast and have 30% less chance to hit for 3 sec (9990098); the client's charge
+#   category 9002 matches (client-patch/custom_spells.py).
 # Run by the build from the workspace root, after every earlier script. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -82,9 +87,10 @@ namespace WcmeVanguard
     constexpr int32 RechargePerHitMs = 2000;
     constexpr float RechargePerSwingOfSpeed = 0.75f;
     constexpr float LungeDistance = 15.0f;
-    constexpr float LungeSpeed = 50.0f;
+    constexpr float LungeMaxSpeed = 50.0f;
+    constexpr float LungeCappedSpeed = 28.0f;
     constexpr float LungePathWidth = 2.5f;
-    constexpr uint32 LungePauseMs = 800;
+    constexpr uint32 LungePauseMs = 500;
     constexpr size_t LungeMaxTargets = 5;
     constexpr uint64 SurgeFromSwingsMs = 6000;
 
@@ -192,19 +198,28 @@ namespace WcmeVanguard
         player->resetAttackTimer(OFF_ATTACK);
     }
 
-    inline uint32 DashMs(Position const& from, Position const& to)
+    inline float DashSpeed(Player const* player)
     {
-        return uint32(from.GetExactDist(&to) / LungeSpeed * 1000.0f) + 100;
+        return std::min(LungeMaxSpeed, std::max(LungeCappedSpeed, player->GetSpeed(MOVE_RUN) * 4.0f));
+    }
+
+    inline uint32 DashMs(Player const* player, Position const& from, Position const& to)
+    {
+        return uint32(from.GetExactDist(&to) / DashSpeed(player) * 1000.0f) + 100;
     }
 
     inline void Dash(Player* player, Position const& to, bool facingBack = false)
     {
-        player->GetMotionMaster()->MoveCharge(to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), LungeSpeed);
+        float const speed = DashSpeed(player);
+        player->GetMotionMaster()->MoveCharge(to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), speed);
         if (facingBack)
         {
+            Unit* enemy = player->GetSelectedUnit();
+            float const facing = enemy && player->IsValidAttackTarget(enemy) ? to.GetAngle(enemy) : player->GetOrientation();
             Movement::MoveSplineInit init(player);
             init.MoveTo(to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), false);
-            init.SetVelocity(LungeSpeed);
+            init.SetVelocity(speed);
+            init.SetFacing(facing);
             init.SetOrientationInversed();
             init.Launch();
         }
@@ -249,7 +264,7 @@ class spell_wcme_phaseblade_vanguard : public AuraScript
             return true;
         if (IsOwnStrike(spell))
             return false;
-        return IsExtraAttack(spell, eventInfo.GetProcSpell()) || (GetTarget()->HasAura(WcmeVanguard::TwinReady) && IsWeaponStrike(spell));
+        return IsExtraAttack(spell, eventInfo.GetProcSpell()) || (GetTarget()->HasAura(WcmeVanguard::TwinReady) && spell->DmgClass == SPELL_DAMAGE_CLASS_MELEE);
     }
 
     static bool IsOwnStrike(SpellInfo const* spell)
@@ -465,7 +480,7 @@ class spell_wcme_phase_lunge : public SpellScript
         Position const origin = player->GetPosition();
         Position const target = player->GetFirstCollisionPosition(WcmeVanguard::LungeDistance, 0.0f);
         std::vector<ObjectGuid> const path = WcmeVanguard::EnemiesOnPath(player, origin, target);
-        uint32 const dashMs = WcmeVanguard::DashMs(origin, target);
+        uint32 const dashMs = WcmeVanguard::DashMs(player, origin, target);
         WcmeVanguard::Lasting(player, WcmeVanguard::Lunging, int32(dashMs * 2 + WcmeVanguard::LungePauseMs + 200));
         WcmeVanguard::Lasting(player, WcmeVanguard::Phasing, int32(dashMs));
         WcmeVanguard::Dash(player, target);
@@ -492,17 +507,13 @@ class spell_wcme_phase_lunge : public SpellScript
                     player->GetRelativeAngle(origin.GetPositionX(), origin.GetPositionY()));
             Position const from = player->GetPosition();
             std::vector<ObjectGuid> const returnPath = WcmeVanguard::EnemiesOnPath(player, from, back);
-            uint32 const returnMs = WcmeVanguard::DashMs(from, back);
+            uint32 const returnMs = WcmeVanguard::DashMs(player, from, back);
             WcmeVanguard::Lasting(player, WcmeVanguard::Phasing, int32(returnMs));
             WcmeVanguard::Dash(player, back, true);
             player->m_Events.AddEventAtOffset([player, returnPath]()
             {
-                if (!player->IsAlive())
-                    return;
-                WcmeVanguard::StrikePath(player, returnPath, 50);
-                if (Unit* enemy = player->GetSelectedUnit())
-                    if (player->IsValidAttackTarget(enemy))
-                        player->SetFacingToObject(enemy);
+                if (player->IsAlive())
+                    WcmeVanguard::StrikePath(player, returnPath, 50);
             }, Milliseconds(returnMs));
         }, Milliseconds(dashMs + WcmeVanguard::LungePauseMs));
     }
@@ -524,7 +535,7 @@ class spell_wcme_phase_lunge : public SpellScript
 
 // 9990095 - Twin Strikes (James, 18 Dec): off the global cooldown, 30 sec (10 sec less each time damage breaks Overcharged
 // Ward); leap at an enemy within 10 yards and gain Twin Strikes Ready (9990107, 15 sec), which the card's proc spends on
-// your next landed weapon attack (auto attack or weapon ability) to follow up at once with a main hand strike (9990106) and, when dual wielding, an off-hand strike
+// your next landed melee attack (auto attack or any melee ability) to follow up at once with a main hand strike (9990106) and, when dual wielding, an off-hand strike
 // (9990092), 100% weapon damage each, double threat, each recharging Overcharged Ward like an auto attack.
 class spell_wcme_twin_strikes : public SpellScript
 {

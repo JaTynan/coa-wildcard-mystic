@@ -15,10 +15,10 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
     `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`,
     `Chance`, `Cooldown`, `Charges`) VALUES
 (9990086, 0, 0, 0, 0, 0, 20, 1, 2, 3, 0, 2, 0, 100, 0, 0);
--- Phase Lunge's and Twin Strikes' strikes (9990091, 9990092, 9990106) cause 100% extra threat (9990095 is now Twin Strikes'
--- buff, so its old row is removed and not re-added); Disrupting Pulse's small blast (9990104, James 18 Dec:
+-- Phase Lunge's and Twin Strikes' strikes (9990091, 9990092, 9990106) cause 100% extra threat (9990095 now deals no damage,
+-- so its old row is removed and not re-added); Disrupting Pulse's small blast (9990104, James 18 Dec:
 -- "more for tagging mobs and threat") causes three times its damage as threat.
-DELETE FROM `spell_threat` WHERE `entry` IN (9990091, 9990092, 9990095, 9990104);
+DELETE FROM `spell_threat` WHERE `entry` IN (9990091, 9990092, 9990095, 9990104, 9990106);
 INSERT INTO `spell_threat` (`entry`, `flatMod`, `pctMod`, `apPctMod`) VALUES (9990091, 0, 2, 0), (9990092, 0, 2, 0),
     (9990104, 0, 3, 0), (9990106, 0, 2, 0);
 -- The card teaches Phase Lunge through the enchant system; the patch's script teaches the other three while the card is on.

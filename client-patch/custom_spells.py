@@ -740,15 +740,16 @@ SPELLS[PHASING] = ('Phasing', 'Attacks against you miss while you dash.', 'Attac
                                    (MOD_ATTACKER_SPELL_HIT_CHANCE, -100, ALL_SCHOOLS)], {9: HIDE_DURATION})
 SPELLS[LUNGING] = ('Phase Lunge', 'Lunging.', '', ICON_BLINK, 0, [(DUMMY, 0, 0)], {4: HIDDEN})
 SPELLS[TWIN_STRIKES] = ('Twin Strikes',
-                        'Leap at an enemy within 10 yards. Your next weapon attack within 15 sec is followed at once by '
-                        'another strike for 100% weapon damage, with both weapons when dual wielding, and high threat. '
+                        'Leap at an enemy within 10 yards. Your next melee attack or ability within 15 sec is '
+                        'followed at once by another strike for 100% weapon damage, with both weapons when dual '
+                        'wielding, and high threat. '
                         'Each follow-up hit recharges Overcharged Ward like an auto attack. Each time damage breaks '
                         'Overcharged Ward, the cooldown drops by 10 sec. Off the global cooldown. Not while lunging.',
                         '', ICON_BLADE_FLURRY, 0, [],
                         {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 30000, 40: 0, 46: RANGE_10_YARDS,
-                         71: EFFECT_DUMMY, 74: 1, 86: TARGET_ENEMY, 131: VISUAL_BLINK})
-SPELLS[TWIN_READY] = ('Twin Strikes', 'Your next weapon attack is followed at once by another strike.',
-                      'Your next weapon attack is followed at once by another strike.', ICON_BLADE_FLURRY, 0,
+                         71: EFFECT_DUMMY, 74: 1, 86: TARGET_ENEMY, 131: VISUAL_BLINK, 213: 0})
+SPELLS[TWIN_READY] = ('Twin Strikes', 'Your next melee attack is followed at once by another strike.',
+                      'Your next melee attack is followed at once by another strike.', ICON_BLADE_FLURRY, 0,
                       [(DUMMY, 0, 0)], {40: LASTS_15_SEC})
 SPELLS[TWIN_FOLLOW_UP] = ('Twin Strikes', 'Main hand follow-up strike from Twin Strikes.', '', ICON_BLADE_FLURRY, 0, [],
                           {4: 0, 40: 0, 46: RANGE_100_YARDS, 71: WEAPON_PERCENT_DAMAGE, 74: 1, 80: 99,
@@ -758,7 +759,7 @@ SPELLS[PHASE_SWAP] = ('Phase Swap',
                       'damage, then taunt it and every enemy within 10 yards of you for 3 sec. Players, bosses and '
                       'enemies that are rooted, stunned or cannot be moved are interrupted and taunted but stay put.',
                       '', ICON_SHADOWSTEP, 0, [],
-                      {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 15000, 40: 0, 46: RANGE_20_YARDS, 71: EFFECT_DUMMY,
+                      {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 20000, 40: 0, 46: RANGE_20_YARDS, 71: EFFECT_DUMMY,
                        74: 1, 86: TARGET_ENEMY, 131: VISUAL_BLINK, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
                        225: ARCANE})
 SPELLS[DISRUPTING_PULSE] = ('Disrupting Pulse',
@@ -774,7 +775,7 @@ SPELLS[PULSE_BLAST] = ('Disrupting Pulse', 'A small Arcane blast with high threa
                         131: VISUAL_ARCANE_BLAST, 213: MAGIC, 216: ONE, 225: ARCANE, 229: as_float(0.2)})
 SPELLS[SWAP_TAUNT] = ('Phase Swap', 'Taunted.', 'Taunted.', ICON_SHADOWSTEP, 0, [(MOD_TAUNT, 0, 0)],
                       {4: DEBUFF, 40: LASTS_3_SEC_EXACT, 46: RANGE_100_YARDS, 72: ATTACK_ME, 75: 1, 86: TARGET_ENEMY,
-                       87: TARGET_ENEMY, 213: MELEE})
+                       87: TARGET_ENEMY, 213: 0})
 SPELLS[DISRUPTED] = ('Disrupted', 'Chance to hit with attacks and spells reduced by 30%.',
                      'Chance to hit reduced by 30%.', ICON_PSYCHIC_SCREAM, 0,
                      [(MOD_HIT_CHANCE, -30, 0), (MOD_SPELL_HIT_CHANCE, -30, ALL_SCHOOLS)],
