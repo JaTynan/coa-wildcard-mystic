@@ -20,6 +20,9 @@
 -- formula): patch 55 does each one's own text (file 346).
 -- Review batch 28 (18 Dec 2026): Thundering Blow (282098, 81515) no longer links twin 1581997 (15 percent, a 5 sec
 -- cap): patch 55 does each copy's own text (file 347).
+-- Review batch 29 (18 Dec 2026): Relentless Strikes (1358425) no longer links twin 914179 (3 more energy on the
+-- talent's trigger, which the enchant alone never uses); it works on its own and rests while the talent is held
+-- (file 348).
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
 (283140, 1583677, 2, 'WCME: Mass Killing Spree uses twin 1583677 (standard, tooltip 0.69 alike)'),
 (118123, 55440, 2, 'WCME: Glyph of Healing Wave uses twin 55440 (scripted, tooltip 0.68 alike)'),
@@ -58,7 +61,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (916187, 1316206, 2, 'WCME: Restorative Totems uses twin 1316206 (standard, tooltip 0.12 alike)'),
 (272816, 1571172, 2, 'WCME: Shadow of Death uses twin 1571172 (scripted, tooltip 0.12 alike)'),
 (1318095, 918094, 2, 'WCME: Nightfall uses twin 918094 (standard, tooltip 0.11 alike)'),
-(1358425, 914179, 2, 'WCME: Relentless Strikes uses twin 914179 (standard, tooltip 0.09 alike)'),
 (978232, 274814, 2, 'WCME: Wind Rager uses twin 274814 (standard, tooltip 0.07 alike)'),
 (913715, 1313852, 2, 'WCME: Dual Wield Specialization uses twin 1313852 (standard, tooltip 0.07 alike)'),
 (273415, 1571951, 2, 'WCME: Overflow uses twin 1571951 (standard, tooltip 0.06 alike)'),
