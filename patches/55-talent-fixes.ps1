@@ -17255,15 +17255,18 @@ Set-Content $file $text -NoNewline
 # - Tactical Mastery (talent 12295, 12676, 12677): rank 3's capstone. The client's own Stagger spells are used: 20231
 #   (a hidden passive absorb) is linked to rank 3 in sql/enchants, and spell_wcme_b30a_stagger moves 30% of each direct
 #   hit taken from another unit (15% when the attacker is a player or a player's pet) into Stagger (20232), spread
-#   evenly over its 10 seconds: new damage is added to what is still due and the 10 seconds start again.
-#   spell_wcme_b30a_stagger_damage deals each second's share itself, with no armour or other mitigation a second time,
-#   and as damage that breaks no crowd control; 20232's other tick (a Colossus Smash cooldown cut) is not used. No
-#   stagger with Titan's Grip (46917), Touched by the Light (53590-53592) or the Spirit path (Path of Healing, 84867).
+#   evenly over its 10 seconds: new damage is added to what is still due and the 10 seconds start again (the tick
+#   timer keeps running, so steady hits do not hold the ticks back). The part is taken after every absorb modifier
+#   (hits that ignore absorbs are not staggered). Hits from your duel opponent and his pets are not staggered, and a
+#   tick in a duel leaves you at 1 health at least. spell_wcme_b30a_stagger_damage deals each second's share itself,
+#   with no armour or other mitigation a second time, and as damage that breaks no crowd control; 20232's other tick
+#   (a Colossus Smash cooldown cut) is not used. No stagger with Titan's Grip (46917), Touched by the Light
+#   (53590-53592) or the Spirit path (Path of Healing, 84867).
 # - En Garde! (277049; Mystic Enchant 1692842 teaches the same spell): spell_wcme_b30a_en_garde keeps the Swashbuckling
 #   buff 277060 (25% of Agility as Parry Rating, +10% Stamina) on you while you are in Defensive Stance with a
-#   one-handed weapon and an empty off hand (checked every second), and each untriggered finishing move used in
-#   Defensive Stance takes 0.6 sec per combo point off your Stagger (20232); Stagger brought to 0 ends with nothing more
-#   to pay.
+#   one-handed weapon and an empty off hand (checked every second), and each untriggered finishing move, in any stance,
+#   takes 0.6 sec per combo point off your Stagger (20232); the combo points are counted when the move is cast, so a
+#   move with travel time counts too. Stagger brought to 0 ends with nothing more to pay.
 # - Intervene (3411): spell_wcme_b30a_intervene taunts up to 3 enemies attacking the ally (the nearest to the ally
 #   first): their threat is matched to the highest and Taunt's 3 sec aura (355) fixes them on the warrior. Enemies
 #   immune to Taunt are skipped.
@@ -17293,6 +17296,7 @@ static constexpr uint32 PathOfHealing = 84867;
 static constexpr uint32 SwashbucklingParry = 277060;
 static constexpr int32 EnGardeMsPerComboPoint = 600;
 static constexpr uint32 EnGardeHandled = 277049;
+static constexpr uint32 EnGardeComboPoints = 277061;
 static constexpr uint32 Taunt = 355;
 static constexpr std::size_t InterveneTaunts = 3;
 static constexpr std::array<std::string_view, 4> SoulLeechSpells = { "Soul Fire", "Incinerate", "Searing Pain",
@@ -17304,16 +17308,22 @@ static Aura* Stagger(Unit* unit)
     return stagger && stagger->GetId() == StaggerDamage ? stagger : nullptr;
 }
 
+static uint64 TicksLeft(Aura const* stagger, AuraEffect const* tick)
+{
+    int32 const period = std::max(tick->GetAmplitude(), 1);
+    int32 const duration = std::max(stagger->GetDuration(), 0);
+    int32 const timer = std::max(tick->GetPeriodicTimer(), 0);
+    int64 const byTime = duration >= timer ? (duration - timer) / period + 1 : 0;
+    int64 const byCount = std::max<int64>(int64(tick->GetTotalTicks()) - int64(tick->GetTickNumber()), 0);
+    return uint64(std::min(byTime, byCount));
+}
+
 static void AddStagger(Unit* unit, uint32 amount)
 {
     uint64 due = amount;
     Aura* stagger = Stagger(unit);
     if (AuraEffect const* tick = stagger ? stagger->GetEffect(EFFECT_0) : nullptr)
-    {
-        int32 const period = std::max(tick->GetAmplitude(), 1);
-        due += uint64(std::max(tick->GetAmount(), 0)) * uint64((std::max(stagger->GetDuration(), 0) + period - 1) /
-            period);
-    }
+        due += uint64(std::max(tick->GetAmount(), 0)) * TicksLeft(stagger, tick);
     else
         stagger = unit->AddAura(StaggerDamage, unit);
     AuraEffect* tick = stagger ? stagger->GetEffect(EFFECT_0) : nullptr;
@@ -17321,7 +17331,12 @@ static void AddStagger(Unit* unit, uint32 amount)
         return;
     tick->ChangeAmount(int32(std::min<uint64>(INT32_MAX, (due + StaggerTicks - 1) / StaggerTicks)));
     stagger->SetDuration(stagger->GetMaxDuration());
-    tick->ResetPeriodic(true);
+    tick->ResetTicks();
+}
+
+static bool FromDuelOpponent(Player const* player, Unit const* attacker)
+{
+    return player->duel && player->duel->Opponent && attacker->GetCharmerOrOwnerOrSelf() == player->duel->Opponent;
 }
 
 static bool InDefensiveStance(Unit const* unit)
@@ -17339,8 +17354,8 @@ static bool OneHandedEmptyOffHand(Player const* player)
 }
 
 // Tactical Mastery rank 3's Stagger (20231, linked to 12677): part of each direct hit from another unit becomes
-// Stagger damage over 10 seconds, half as much against players; not with Titan's Grip, Touched by the Light or the
-// Spirit path.
+// Stagger damage over 10 seconds, half as much against players, counted after the absorb is final; not with Titan's
+// Grip, Touched by the Light or the Spirit path, and not for hits from a duel opponent.
 class spell_wcme_b30a_stagger : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b30a_stagger);
@@ -17370,13 +17385,17 @@ class spell_wcme_b30a_stagger : public AuraScript
         Unit* attacker = damage.GetAttacker();
         if (!player || !attacker || attacker == player || !damage.GetDamage() ||
             (damage.GetDamageType() != DIRECT_DAMAGE && damage.GetDamageType() != SPELL_DIRECT_DAMAGE) ||
-            Excluded(player))
+            Excluded(player) || WcmeB30A::FromDuelOpponent(player, attacker))
             return;
         int32 const pct = attacker->GetCharmerOrOwnerPlayerOrPlayerItself() ? WcmeB30A::StaggerPct / 2 :
             WcmeB30A::StaggerPct;
         absorb = CalculatePct(damage.GetDamage(), pct);
+    }
+
+    void Defer(AuraEffect* /*aurEff*/, DamageInfo& /*damage*/, uint32& absorb)
+    {
         if (absorb)
-            WcmeB30A::AddStagger(player, absorb);
+            WcmeB30A::AddStagger(GetTarget(), absorb);
     }
 
     void Register() override
@@ -17384,11 +17403,12 @@ class spell_wcme_b30a_stagger : public AuraScript
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b30a_stagger::Unlimited, EFFECT_0,
             SPELL_AURA_SCHOOL_ABSORB);
         OnEffectAbsorb += AuraEffectAbsorbFn(spell_wcme_b30a_stagger::Absorb, EFFECT_0);
+        AfterEffectAbsorb += AuraEffectAbsorbFn(spell_wcme_b30a_stagger::Defer, EFFECT_0);
     }
 };
 
-// Stagger (20232): each second deals its share as it was taken (no second mitigation, no crowd control broken); the
-// periodic Colossus Smash cooldown cut is not part of Tactical Mastery.
+// Stagger (20232): each second deals its share as it was taken (no second mitigation, no crowd control broken, never
+// below 1 health in a duel); the periodic Colossus Smash cooldown cut is not part of Tactical Mastery.
 class spell_wcme_b30a_stagger_damage : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b30a_stagger_damage);
@@ -17397,10 +17417,14 @@ class spell_wcme_b30a_stagger_damage : public AuraScript
     {
         PreventDefaultAction();
         Unit* target = GetTarget();
-        uint32 const damage = uint32(std::max(aurEff->GetAmount(), 0));
+        uint32 damage = uint32(std::max(aurEff->GetAmount(), 0));
         if (!damage || !target->IsAlive() || target->IsImmunedToDamage(target, GetSpellInfo()))
             return;
         uint32 const health = target->GetHealth();
+        if (Player const* player = target->ToPlayer(); player && player->duel)
+            damage = std::min(damage, health > 1 ? health - 1 : 0);
+        if (!damage)
+            return;
         SpellPeriodicAuraLogInfo log(aurEff, damage, damage > health ? damage - health : 0, 0, 0, 0.0f, false);
         target->SendPeriodicAuraLog(&log);
         Unit::DealDamage(target, target, damage, nullptr, NODAMAGE, SPELL_SCHOOL_MASK_NORMAL, GetSpellInfo(), false);
@@ -17421,7 +17445,8 @@ class spell_wcme_b30a_stagger_damage : public AuraScript
 };
 
 // En Garde! (277049): in Defensive Stance, Swashbuckling (one one-handed weapon, empty off hand) keeps its parry and
-// Stamina buff (277060) on you, and each untriggered finishing move takes 0.6 sec per combo point off your Stagger.
+// Stamina buff (277060) on you; in any stance each untriggered finishing move takes 0.6 sec per combo point (counted
+// at cast) off your Stagger.
 class spell_wcme_b30a_en_garde : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b30a_en_garde);
@@ -17454,13 +17479,25 @@ class spell_wcme_b30a_en_garde : public AuraScript
         GetTarget()->RemoveAurasDueToSpell(WcmeB30A::SwashbucklingParry, GetTarget()->GetGUID());
     }
 
+    static uint32 ComboPointsSpent(Spell const* finisher, Unit const* owner)
+    {
+        uint64 const atCast = finisher->GetScriptValue(WcmeB30A::EnGardeComboPoints);
+        return atCast ? uint32(atCast) : uint32(owner->GetComboPoints());
+    }
+
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         Unit* owner = GetTarget();
-        Spell const* finisher = eventInfo.GetProcSpell();
-        return finisher && eventInfo.GetActor() == owner && !finisher->IsTriggered() &&
-            finisher->GetSpellInfo()->NeedsComboPoints() && owner->GetComboPoints() &&
-            !finisher->GetScriptValue(WcmeB30A::EnGardeHandled) && WcmeB30A::InDefensiveStance(owner) &&
+        Spell* finisher = const_cast<Spell*>(eventInfo.GetProcSpell());
+        if (!finisher || eventInfo.GetActor() != owner || finisher->IsTriggered() ||
+            !finisher->GetSpellInfo()->NeedsComboPoints())
+            return false;
+        if (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST)
+        {
+            finisher->SetScriptValue(WcmeB30A::EnGardeComboPoints, owner->GetComboPoints());
+            return false;
+        }
+        return ComboPointsSpent(finisher, owner) && !finisher->GetScriptValue(WcmeB30A::EnGardeHandled) &&
             WcmeB30A::Stagger(owner);
     }
 
@@ -17468,11 +17505,13 @@ class spell_wcme_b30a_en_garde : public AuraScript
     {
         PreventDefaultAction();
         Unit* owner = GetTarget();
-        const_cast<Spell*>(eventInfo.GetProcSpell())->SetScriptValue(WcmeB30A::EnGardeHandled, 1);
+        Spell* finisher = const_cast<Spell*>(eventInfo.GetProcSpell());
+        finisher->SetScriptValue(WcmeB30A::EnGardeHandled, 1);
         Aura* stagger = WcmeB30A::Stagger(owner);
         if (!stagger)
             return;
-        int32 const left = stagger->GetDuration() - WcmeB30A::EnGardeMsPerComboPoint * owner->GetComboPoints();
+        int32 const left = stagger->GetDuration() - WcmeB30A::EnGardeMsPerComboPoint *
+            int32(ComboPointsSpent(finisher, owner));
         if (left <= 0)
             stagger->Remove();
         else
@@ -17603,15 +17642,19 @@ Set-Content $file $text -NoNewline
 #   warlock spell (empty class mask, no SpellAffect row); it is now the range modifier (2/4/6 yards) on the warlock's
 #   damaging spells with a cast time or a channel (Shadow Bolt, Immolate, Drain Life, Rain of Fire, Searing Pain, Drain
 #   Soul, Seed of Corruption, Incinerate, Soul Fire, Unstable Affliction, Chaos Bolt, Haunt, Hand of Gul'dan, Inferno,
-#   Soul Gorge, Blood Horror), so the client is told the range too. Rank 3's capstone (effect 1, 4) adds that much spell
-#   crit chance against hostile targets more than 20 yards away (Unit::SpellTakenCritChance).
+#   Soul Gorge, Blood Horror), so the client is told the range too. Every bit of that mask also holds a few instant
+#   spells (Chaos Meteor, Devil's Ignition, Elemental Immolate, Wraith, Banshee's Wail, Wave of Despair, the Rain of
+#   Fire and Seed of Corruption damage parts and others), which get the range as well; no narrower family mask keeps
+#   the listed spells. Rank 3's capstone (effect 1, 4) adds that much spell crit chance against hostile targets more
+#   than 20 yards away (Unit::SpellTakenCritChance; the aura is checked before hostility and distance).
 # - Fire and Brimstone (talent 47266-47268): the damage half (class script 47266) had no reader; the warlock's direct
 #   fire spells with a cast time now deal its percent more to targets with the warlock's own Immolate
 #   (Unit::SpellPctDamageModsDone). The Mystic Enchant (947266, ranks 947267-947270) raises the talent's two values:
-#   spell_wcme_b30b_fire_and_brimstone_enchant recalculates the talent's effects when it comes and goes.
+#   spell_wcme_b30b_fire_and_brimstone_enchant recalculates the talent's effects when it comes and goes, and its damage
+#   raise counts only for the four spells its text names (Searing Pain, Incinerate, Soul Fire, Chaos Bolt).
 # - Ruin (talent 17959, 59738-59741): rank 5's capstone class script (59741) had no reader; its fire and shadow damage
 #   bonus (effect 1, 2%) is quadrupled against targets above 75% health (Unit::SpellPctDamageModsDone). The rank numbers
-#   were already raised to the tooltip by sql/enchants/301.
+#   are sql/enchants/301's rows (rank 5 set to 33 by this batch).
 Write-Host ("Patch: ability review batch 30 group B (Improved Demonic Tactics, Conflagrate, Destructive Reach, " +
     "Fire and Brimstone, Ruin)")
 & {
@@ -17660,13 +17703,20 @@ $moltenFury = "            case 37325: // Wildcard (patch 55): Ascension's Molte
     "                break;`n"
 Edit-Core $unit $moltenFury ($moltenFury + @'
             // Wildcard (patch 55): Fire and Brimstone (47266-47268): the warlock's direct fire spells with a cast time
-            // deal more to targets with his own Immolate.
+            // deal more to targets with his own Immolate. The Mystic Enchant's raise (947266) counts only for
+            // Searing Pain, Incinerate, Soul Fire and Chaos Bolt; other spells get the talent's own value.
             case 47266:
                 if (owner == this && damagetype == SPELL_DIRECT_DAMAGE &&
                     (spellProto->GetSchoolMask() & SPELL_SCHOOL_MASK_FIRE) && spellProto->CastTimeEntry &&
                     spellProto->CastTimeEntry->CastTime > 0 &&
                     victim->GetAuraEffect(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_WARLOCK, 0x4, 0, 0, GetGUID()))
-                    AddPct(DoneTotalMod, (*i)->GetAmount());
+                {
+                    int32 bonus = (*i)->GetAmount();
+                    if (spellProto->SpellFamilyName != SPELLFAMILY_WARLOCK ||
+                        !(spellProto->SpellFamilyFlags & flag96(0x100, 0x200C0, 0)))
+                        bonus = std::min(bonus, (*i)->GetSpellInfo()->Effects[(*i)->GetEffIndex()].CalcValue());
+                    AddPct(DoneTotalMod, bonus);
+                }
                 break;
             // Wildcard (patch 55): Ruin rank 5 (59741): its fire and shadow damage bonus (effect 1) is quadrupled
             // against targets above 75% health.
@@ -17684,9 +17734,10 @@ $resilience = "                    Unit::ApplyResilience(this, &crit_chance, nul
 Edit-Core $unit $resilience (@'
                     // Wildcard (patch 55): Destructive Reach rank 3 (817918): more spell crit chance against hostile
                     // targets more than 20 yards away (effect 1).
-                    if (caster && caster != this && caster->IsHostileTo(this) && caster->GetDistance(this) > 20.0f)
+                    if (caster && caster != this)
                         if (AuraEffect const* capstone = caster->GetAuraEffect(817918, EFFECT_1))
-                            if (capstone->GetId() == 817918)
+                            if (capstone->GetId() == 817918 && caster->IsHostileTo(this) &&
+                                caster->GetDistance(this) > 20.0f)
                                 crit_chance += capstone->GetAmount();
 
 '@ + $resilience) 'the magic branch of Unit::SpellTakenCritChance'
