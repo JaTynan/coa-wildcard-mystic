@@ -222,8 +222,7 @@ function StopWorld {
 function StartsSwitchedOn([string] $toc) {
     # An addon marked "off" in third-party-addons.txt whose installed .toc would still load it for a character that
     # has never ticked or unticked it (no DefaultState: disabled line, and not LoadOnDemand).
-    if (-not (Test-Path $toc)) { return $false }
-    $text = [IO.File]::ReadAllText($toc)
+    try { $text = [IO.File]::ReadAllText($toc) } catch { return $false }
     return ($text -notmatch '(?im)^##\s*LoadOnDemand:\s*1\s*$') -and
         ($text -notmatch '(?im)^##\s*DefaultState:\s*disabled\s*$')
 }
