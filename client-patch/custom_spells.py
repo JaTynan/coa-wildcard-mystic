@@ -138,7 +138,7 @@ TWILIGHT_MAELSTROM = 9990085       # stacks: 20% faster next Shadow or Holy dama
 # sql/enchants/327-phaseblade-vanguard.sql): Mana-forged Barrier becomes a melee tank stance (any weapons) with a pre-paid ward
 VANGUARD_CARD = 9990086            # the card: auto attacks shorten Ward Drained; the hidden absorb the ward works through
 VANGUARD_ARMED = 9990087           # shown: the ward is ready to fire
-VANGUARD_WARD = 9990088            # shown, 6 sec: stops all damage at 1 mana per 2 points from what was paid
+VANGUARD_WARD = 9990088            # shown, 6 sec: stops all damage, 20 per level plus 1 per mana paid (2 with Arcane Shielding)
 VANGUARD_DRAINED = 9990089         # debuff, 20 sec: the ward's cooldown, shortened by your hits
 PHASE_LUNGE = 9990090              # dash out, strike, dash back (the server moves you)
 LUNGE_STRIKE = 9990091             # main hand strike on each enemy in the lunge's path
@@ -363,9 +363,9 @@ SPELLS = {
                      27330, 0, [(MANA_SHIELD, -1, ALL_SCHOOLS), (MOD_THREAT, 160, MAGIC_SCHOOLS), (EFFECT_IMMUNITY, 0, 68)],
                      {4: PASSIVE, 101: ONE}),  # infinite amount: the script sets each absorb; 1 mana per point
     BARRIER_PENALTY: ('Mana-forged Barrier',
-                      'Damage done reduced by 30% (10% with Phaseblade Vanguard) and healing done by 40%. 6% less chance to be critically hit by '
+                      'Damage done reduced by 30% and healing done by 40%. 6% less chance to be critically hit by '
                       'melee attacks.',
-                      'Damage done reduced by 30% (10% with Phaseblade Vanguard) and healing done by 40%.',
+                      'Damage done reduced by 30% and healing done by 40%.',
                       27330, 0, [(MOD_DAMAGE_PERCENT_DONE, -30, ALL_SCHOOLS), (MOD_HEALING_DONE_PERCENT, -40, 0),
                                  (MOD_ATTACKER_MELEE_CRIT_CHANCE, -6, 0)], {4: PASSIVE}),
     BARRIER_MINDSET: ('Mana-forged Mindset',
@@ -700,10 +700,10 @@ SPELLS[TWILIGHT_MAELSTROM] = ('Twilight Maelstrom',
                               {4: 0, 36: 1, 40: LASTS_30_SEC})
 SPELLS[VANGUARD_CARD] = ('Phaseblade Vanguard',
                           'Requires Mana-forged Barrier; works with any weapons. The Barrier\'s mana absorb is half as '
-                          'strong and its damage penalty is 10% instead of 30%. When damage would leave you below 75% '
+                          'strong. When damage would leave you below 75% '
                           'health, Overcharged Ward eats your mana, up to 25% of your maximum, and stops all damage for '
-                          '6 sec, spending 1 of that mana per 2 points. It gives back what it did not spend. With little mana '
-                          'left you get a small ward. It then needs 20 sec to recharge. Each auto attack or extra attack (such as Windfury), hit or miss, takes '
+                          '6 sec, up to 20 damage per level plus 1 per mana eaten (2 with Arcane Shielding). It gives back the '
+                          'mana it did not spend. With little mana left you get a small ward. It then needs 20 sec to recharge. Each auto attack or extra attack (such as Windfury), hit or miss, takes '
                           'off 75% of that weapon\'s speed, or 150% if you hold one weapon. If damage breaks the ward, Phase Lunge is ready again. Your landed auto '
                           'attacks can trigger Power Surge, once every 6 sec. Teaches Phase Lunge, Twin Strikes, Phase '
                           'Swap and Disrupting Pulse.',
@@ -713,7 +713,7 @@ SPELLS[VANGUARD_ARMED] = ('Overcharged Ward',
                           'Ready. Below 75% health it eats up to 25% of your maximum mana and stops all damage for 6 sec.',
                           ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)])
 SPELLS[VANGUARD_WARD] = ('Overcharged Ward',
-                         'Stops all damage, spending 1 mana per 2 points from what was paid.',
+                         'Stops all damage until its amount is used up.',
                          'Stopping all damage. $s1 damage left.',
                          ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {40: LASTS_6_SEC, 131: VISUAL_POWER_WORD_SHIELD})
 SPELLS[VANGUARD_DRAINED] = ('Ward Drained',

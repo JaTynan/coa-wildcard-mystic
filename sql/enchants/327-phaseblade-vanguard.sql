@@ -1,6 +1,6 @@
 -- Phaseblade Vanguard (Legendary Mystic Enchant, card 1725442, spell 9990086; James, 16 Dec 2026): turns Mana-forged
--- Barrier into a melee tank stance for any weapons: half-strength mana absorb, 10% damage penalty, plus Overcharged Ward,
--- which fires below 75% health, eats your mana up to 25% of maximum and stops all damage for 6 sec at 1 mana per 2 points. The card teaches Phase Lunge, Twin Strikes,
+-- Barrier into a melee tank stance for any weapons: half-strength mana absorb (30% damage penalty kept), plus Overcharged Ward,
+-- which fires below 75% health, eats your mana up to 25% of maximum and stops all damage for 6 sec, holding 20 per level plus 1 per mana (2 with Arcane Shielding). The card teaches Phase Lunge, Twin Strikes,
 -- Phase Swap and Disrupting Pulse. Design: https://claude.ai/artifact/Koeuj9EDrS66tWJhG3ezGR
 -- Needs the build with patches/D2-phaseblade-vanguard.ps1 and the next client patch (spells in
 -- client-patch/custom_spells.py, file 150; card in custom_cards.py, file 184). Safe to run again: 000-reset removes
