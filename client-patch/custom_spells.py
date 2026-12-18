@@ -138,7 +138,7 @@ TWILIGHT_MAELSTROM = 9990085       # stacks: 20% faster next Shadow or Holy dama
 # sql/enchants/327-phaseblade-vanguard.sql): Mana-forged Barrier becomes a melee tank stance (any weapons) with a pre-paid ward
 VANGUARD_CARD = 9990086            # the card: auto attacks shorten Ward Drained; the hidden absorb the ward works through
 VANGUARD_ARMED = 9990087           # shown: the ward is ready to fire
-VANGUARD_WARD = 9990088            # shown, 4 sec: stops all damage at 1 mana a point from what was paid
+VANGUARD_WARD = 9990088            # shown, 6 sec: stops all damage at 1 mana per 2 points from what was paid
 VANGUARD_DRAINED = 9990089         # debuff, 20 sec: the ward's cooldown, shortened by your hits
 PHASE_LUNGE = 9990090              # dash out, strike, dash back (the server moves you)
 LUNGE_STRIKE = 9990091             # main hand strike on each enemy in the lunge's path
@@ -169,7 +169,7 @@ WEAPON_PERCENT_DAMAGE, EFFECT_DUMMY, MOD_HIT_CHANCE, MOD_SPELL_HIT_CHANCE = 31, 
 MOD_ATTACKER_MELEE_HIT_CHANCE, MOD_ATTACKER_RANGED_HIT_CHANCE, MOD_ATTACKER_SPELL_HIT_CHANCE = 184, 185, 186
 REQUIRES_OFF_HAND = 0x01000000     # AttributesEx3 (column 7)
 TARGET_CASTER, RANGE_SELF, RANGE_MELEE, RANGE_20_YARDS, RANGE_40_YARDS = 1, 1, 2, 3, 5
-LASTS_3_SEC_EXACT, LASTS_4_SEC, LASTS_20_SEC = 27, 35, 18
+LASTS_3_SEC_EXACT, LASTS_4_SEC, LASTS_6_SEC, LASTS_20_SEC = 27, 35, 32, 18
 GLOBAL_COOLDOWN = 133              # start recovery category (column 205)
 MELEE, MAGIC = 2, 1                # damage classes (column 213)
 ICON_BLINK, ICON_BLADE_FLURRY, ICON_SHADOWSTEP, ICON_PSYCHIC_SCREAM = 1499, 1477, 2363, 1488
@@ -699,10 +699,10 @@ SPELLS[TWILIGHT_MAELSTROM] = ('Twilight Maelstrom',
                               ICON_CORRUPTED_MAELSTROM, 5, [(ADD_PCT_MODIFIER, -20, SPELLMOD_CASTING_TIME)],
                               {4: 0, 36: 1, 40: LASTS_30_SEC})
 SPELLS[VANGUARD_CARD] = ('Phaseblade Vanguard',
-                          'Requires Mana-forged Barrier; works with any weapons. The Barrier no longer '
-                          'drains mana as you are hit. Instead, when damage would leave you below 75% health, '
-                          'Overcharged Ward eats your mana, up to 25% of your maximum, and stops all damage for 4 sec, '
-                          'spending 1 of that mana per point. It gives back what it did not spend. With little mana '
+                          'Requires Mana-forged Barrier; works with any weapons. The Barrier\'s mana absorb is half as '
+                          'strong and its damage penalty is 10% instead of 30%. When damage would leave you below 75% '
+                          'health, Overcharged Ward eats your mana, up to 25% of your maximum, and stops all damage for '
+                          '6 sec, spending 1 of that mana per 2 points. It gives back what it did not spend. With little mana '
                           'left you get a small ward. It then needs 20 sec to recharge. Each auto attack or extra attack (such as Windfury) you land takes '
                           'off 75% of that weapon\'s speed, or 150% if you hold one weapon. If damage breaks the ward, Phase Lunge is ready again. Your landed auto '
                           'attacks can trigger Power Surge, once every 6 sec. Teaches Phase Lunge, Twin Strikes, Phase '
@@ -710,12 +710,12 @@ SPELLS[VANGUARD_CARD] = ('Phaseblade Vanguard',
                           '', ICON_BLINK, 0, [(DUMMY, 0, 0), (SCHOOL_ABSORB, -1, ALL_SCHOOLS)], {4: PASSIVE})
 SPELLS[VANGUARD_ARMED] = ('Overcharged Ward',
                           'The ward is ready.',
-                          'Ready. Below 75% health it eats up to 25% of your maximum mana and stops all damage for 4 sec.',
+                          'Ready. Below 75% health it eats up to 25% of your maximum mana and stops all damage for 6 sec.',
                           ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)])
 SPELLS[VANGUARD_WARD] = ('Overcharged Ward',
-                         'Stops all damage, spending 1 mana per point from what was paid.',
-                         'Stopping all damage. $s1 mana left.',
-                         ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {40: LASTS_4_SEC, 131: VISUAL_POWER_WORD_SHIELD})
+                         'Stops all damage, spending 1 mana per 2 points from what was paid.',
+                         'Stopping all damage. $s1 damage left.',
+                         ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {40: LASTS_6_SEC, 131: VISUAL_POWER_WORD_SHIELD})
 SPELLS[VANGUARD_DRAINED] = ('Ward Drained',
                             'Overcharged Ward is recharging. Each auto attack or extra attack you land takes off 75% of that weapon\'s '
                             'speed (150% with one weapon), and each enemy Phase Lunge strikes takes 2 sec off.',

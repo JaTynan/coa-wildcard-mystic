@@ -3,10 +3,10 @@
 # 60-manaforged-barrier.ps1 (its WcmeManaforged namespace and Power Surge state). Spells and card:
 # client-patch/custom_spells.py and custom_cards.py; spell_proc, spell_bonus_data, spell_threat and
 # wcme_enchant_teach rows: sql/enchants/327-phaseblade-vanguard.sql.
-# - With the card, the Barrier's mana absorb (9990009) is off. Overcharged Ward
-#   replaces it: ready (9990087) in the Barrier with any weapons, it fires when damage would leave you below 75% health
-#   (9990088, 4 sec). Firing eats your mana, up to 25% of maximum (James, 16 Dec: low mana, small ward, nothing left
-#   for abilities), and the ward stops the part of that hit under 75% and every later hit at 1 of that mana a point;
+# - With the card, the Barrier's mana absorb (9990009) is half as strong (up to 45%) and its damage penalty is 10%
+#   instead of 30% (James's live test, 18 Dec: no mitigation between wards, low damage). Overcharged Ward adds to it: ready (9990087) in the Barrier with any weapons, it fires when damage would leave you below 75% health
+#   (9990088, 6 sec). Firing eats your mana, up to 25% of maximum (James, 16 Dec: low mana, small ward, nothing left
+#   for abilities), and the ward stops the part of that hit under 75% and every later hit at 1 of that mana per 2 points;
 #   what is left comes back when it ends. Ward Drained (9990089, 20 sec) follows; each landed auto attack or extra attack (Windfury and
 #   other triggered weapon strikes; in or out of the Barrier, James 17 Dec) takes off 75% of that weapon's base speed, doubled with one weapon (two-hander, or one-hander with a shield), so recharge per
 #   second of swinging is the same for every setup; each enemy Phase Lunge strikes takes 2 sec off. Damage that breaks the ward makes Phase Lunge ready. A landed auto
@@ -43,15 +43,22 @@ $anchor = @'
                     player->AddAura(spell, player);
 '@
 $replacement = @'
-            // Wildcard (patch D2): Phaseblade Vanguard (9990086) replaces the Barrier's mana absorb with its ward.
-            bool const vanguard = player->HasAura(9990086);
-            if (vanguard && player->HasAura(WcmeManaforged::Shield))
-                player->RemoveAurasDueToSpell(WcmeManaforged::Shield);
             for (uint32 spell : {WcmeManaforged::Shield, WcmeManaforged::Penalty})
-                if (!(vanguard && spell == WcmeManaforged::Shield) && !player->HasAura(spell))
+                if (!player->HasAura(spell))
                     player->AddAura(spell, player);
+            // Wildcard (patch D2): with Phaseblade Vanguard (9990086) the Barrier's damage penalty is 10%, not 30%.
+            if (AuraEffect* penalty = player->GetAuraEffect(WcmeManaforged::Penalty, EFFECT_0))
+            {
+                int32 const wanted = player->HasAura(9990086) ? -10 : -30;
+                if (penalty->GetAmount() != wanted)
+                    penalty->ChangeAmount(wanted);
+            }
 '@
 Edit-Core $file $anchor $replacement 'the Mana-forged Barrier stance auras loop'
+
+$anchor = "        float share = 0.9f * float(target->GetPower(POWER_MANA)) / float(maxMana);`n"
+$replacement = "        // Wildcard (patch D2): with Phaseblade Vanguard the mana absorb is half as strong; Overcharged Ward does the rest.`n        float share = (target->HasAura(9990086) ? 0.45f : 0.9f) * float(target->GetPower(POWER_MANA)) / float(maxMana);`n"
+Edit-Core $file $anchor $replacement 'the Mana-forged Barrier absorb share'
 
 $anchor = "void AddSC_AscensionAdventurerCache()`n{`n"
 $replacement = @'
@@ -83,6 +90,7 @@ namespace WcmeVanguard
     constexpr float SwapTauntRadius = 10.0f;
     constexpr std::array<uint32, 3> CardTeaches = {9990095, 9990096, 9990097};
     constexpr uint32 WardCostPct = 25;
+    constexpr int32 WardDamagePerMana = 2;
     constexpr int32 WardThresholdPct = 75;
     constexpr int32 RechargePerHitMs = 2000;
     constexpr float RechargePerSwingOfSpeed = 0.75f;
@@ -129,7 +137,7 @@ namespace WcmeVanguard
     inline void Refund(Player* player, AuraEffect* effect)
     {
         if (effect && effect->GetAmount() > 0 && player->IsAlive())
-            player->ModifyPower(POWER_MANA, effect->GetAmount());
+            player->ModifyPower(POWER_MANA, effect->GetAmount() / WardDamagePerMana);
     }
 
     inline void Lasting(Unit* unit, uint32 spell, int32 duration)
@@ -352,10 +360,11 @@ class spell_wcme_phaseblade_vanguard : public AuraScript
             player->ModifyPower(POWER_MANA, pool);
             return;
         }
-        wardEffect->ChangeAmount(pool);
+        int32 const capacity = pool * WcmeVanguard::WardDamagePerMana;
+        wardEffect->ChangeAmount(capacity);
         player->AddAura(WcmeVanguard::Drained, player);
         uint32 const underThreshold = health > threshold ? damage - (health - threshold) : damage;
-        absorb = std::min<uint32>(underThreshold, uint32(pool));
+        absorb = std::min<uint32>(underThreshold, uint32(capacity));
         _fromWard = absorb > 0;
     }
 
