@@ -101,7 +101,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 003,1180200,Precision Impact,200725,twin,.aura 1180200; .list auras shows 290200; .lookup spell id 1180200 for the tooltip,does what the (twin) tooltip says,
 234,283541,Primal Frenzy,202094,proc,.aura 283541; cast Rip or Rake and let it tick; Moonfire ticks must not proc,Primal Frenzy buff from Rip and Rake damage at about 15%; no armour penetration twin,unverified: twin path replaced by #410
 003,911166,Providing for Nature,1178414,twin,.aura 911166; .list auras shows 283032; .lookup spell id 911166 for the tooltip,does what the (twin) tooltip says,
-003,1358425,Relentless Strikes,1013972,twin,.aura 1358425; .list auras shows 914179; .lookup spell id 1358425 for the tooltip,does what the (twin) tooltip says,
+003,1358425,Relentless Strikes,1013972,own (batch 29),.aura 1358425; no twin aura any more; see the review batch 29 PR test steps,does what its own tooltip says (twin link removed in review batch 29),
 003,916187,Restorative Totems,1175729,twin,.aura 916187; .list auras shows 1316206; .lookup spell id 916187 for the tooltip,does what the (twin) tooltip says,
 003,914156,Ruthlessness,1175700,twin,.aura 914156; .list auras shows 1314161; .lookup spell id 914156 for the tooltip,does what the (twin) tooltip says,
 003,852174,Shadow Siphon,404634,twin,.aura 852174; .list auras shows 1180660; .lookup spell id 852174 for the tooltip,does what the (twin) tooltip says,

@@ -16628,12 +16628,15 @@ Edit-Core 'core/src/server/coa/WcmeEnchantScripts.cpp' $triggerSeal (@'
 #   stock script always gave the full percent. Heals that reach more than one target (area or chain) now give half.
 #   Effects 0 and 2 stay dummies: this card has no spell power part (that is Power of Light's).
 # - Vampiric Embrace (15286): spell_wcme_b29a_vampiric_embrace_heal (heal 15290) caps each heal at 5% of the
-#   priest's maximum health and keeps the party share off the priest (it healed the priest twice).
+#   priest's maximum health and keeps the party share off the priest (it healed the priest twice). It is usable in
+#   every shapeshift form, as its tooltip says: SpellInfo::CheckShapeshift refused it in Tree of Wrath (form 48, a Hero
+#   gets it from Legendary 86438) and in forms that allow only their own spells.
 # - Remorseless Attacks (talent 14144, 14148; Mystic Enchant 1314148): rank 2's capstone had no reader;
 #   spell_wcme_b29a_remorseless_attacks refreshes the rogue's Slice and Dice to its 5 combo point length when the
 #   talent triggers. The Mystic Enchant no longer triggers while the talent is known
 #   (spell_wcme_b29a_remorseless_enchant).
-# - Killing Spree (51690): its strikes (57841, 57842) now get the +50% with daggers the tooltip gives (195%).
+# - Killing Spree (51690): its strikes (57841, 57842) and Mass Killing Spree's splash copy of the main-hand strike
+#   (1190030) now get the +50% with daggers the tooltip gives (195%).
 Write-Host ("Patch: ability review batch 29 group A (Power of Light, Sheath of Light, Vampiric Embrace, " +
     "Remorseless Attacks, Killing Spree)")
 & {
@@ -16696,12 +16699,21 @@ $spree = "                // Fan of Knives, Hemorrhage, Ghostly Strike`n" +
     "                        || (m_spellInfo->SpellFamilyFlags[0] & 0x6000000))`n"
 Edit-Core 'core/src/server/game/Spells/SpellEffects.cpp' $spree (@'
                 // Fan of Knives, Hemorrhage, Ghostly Strike
-                // Wildcard (patch 55): and Killing Spree's strikes (57841, 57842), 195% with daggers as on its tooltip
+                // Wildcard (patch 55): and Killing Spree's strikes (57841, 57842; Mass Killing Spree's splash 1190030),
+                // 195% with daggers as on its tooltip
                 if ((m_spellInfo->SpellFamilyFlags[1] & 0x40000)
                         || (m_spellInfo->SpellFamilyFlags[0] & 0x6000000)
-                        || m_spellInfo->Id == 57841 || m_spellInfo->Id == 57842)
+                        || m_spellInfo->Id == 57841 || m_spellInfo->Id == 57842 || m_spellInfo->Id == 1190030)
 
 '@) 'the dagger bonus branch of Spell::EffectWeaponDmg'
+
+$shapeshift = "SpellCastResult SpellInfo::CheckShapeshift(uint32 form) const`n{`n"
+Edit-Core 'core/src/server/game/Spells/SpellInfo.cpp' $shapeshift ($shapeshift + @'
+    // Wildcard (patch 55): Vampiric Embrace's tooltip makes it usable in every shapeshift form.
+    if (Id == 15286)
+        return SPELL_CAST_OK;
+
+'@) 'the start of SpellInfo::CheckShapeshift'
 
 $file = 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
@@ -16824,11 +16836,12 @@ Set-Content $file $text -NoNewline
 
 # ---- Ability review, batch 29 group B (18 Dec 2026; priority-2 code rows). Bound in the batch's sql/enchants rows.
 # - Relentless Strikes (talent 14179, 58422, 58423): effect 0 was a plain dummy, so no finisher ever restored energy.
-#   wcme_b29b_spell_data makes it the target trigger the core rolls (chance per combo point, 7/14/20 per point, 25
-#   energy from 14181), as AscensionWarcraftRebornRogue.cpp does for the CoA ranks, and drops effect 2 (a flat
-#   +33/+67/+101 to the first effect of every rogue spell: empty class mask, no SpellAffect row). The core's roll
-#   (Spell::CanExecuteTriggersOnHit) now needs a finishing move (Feint is in the class mask) and leaves the crossover
-#   enchant 1358425 idle while any rank of the talent is held, as its text says.
+#   wcme_b29b_spell_data makes it the target trigger the core rolls (7/14/20% chance per combo point, so 35/70/100% at
+#   5; 25 energy from 14181), as AscensionWarcraftRebornRogue.cpp does for the CoA ranks. Effect 2 stays: its empty
+#   class mask is narrowed by SpellAffect.dbc to two hunter helper spells (SpellInfo::IsAffectedBySpellMod), so it
+#   touches no rogue spell. The core's roll (Spell::CanExecuteTriggersOnHit) now needs a finishing move (Feint is in
+#   the class mask) and leaves the crossover enchant 1358425 idle while any rank of the talent is held, as its text
+#   says.
 # - Tidal Force (55198): effect 2 cut every shaman spell, heals included, by 100% (empty class mask); it is now the
 #   tooltip's +50% Healing Rain duration (Healing Rain's class flag). The buff lasts its tooltip's 10 sec (was 20), no
 #   longer casts the empty crit stacks 55166 and no longer ends after 3 critical heals (proc row charges).
@@ -16838,13 +16851,15 @@ Set-Content $file $text -NoNewline
 #   spell_wcme_b29b_tidal_force_rain keeps Healing Rain's tick aura (954834, 955063-955068) up as long as the longer
 #   rain. Chain Heal not diminishing is effect 1's data (0.8 + 20 points = 1.0): already live.
 # - Siphon Life (63108): spell_wcme_b29b_siphon_life_heal caps its heal (63106) at the talent's effect 0 misc value B
-#   percent of maximum health (5); the CoA talent (1163108, value 0) keeps no cap.
+#   percent of maximum health (5); the CoA talent (1163108, value 0) keeps no cap. The damage bonus to Corruption,
+#   Seed of Corruption and Unstable Affliction is effect 1's data (already live).
 # - Demonic Circle: Summon (48018): Demonic Circle: Teleport (48020) is held, not saved, while the Summon is known:
 #   learnt and dropped with it (wcme_b29b_demonic_circle), on spec change, and at login right after the spells load
-#   (Player::LoadFromDB, so its action button survives).
+#   (Player::LoadFromDB, so its action button survives). Forgetting the Summon also takes Teleport off the action bars.
 # - Demonic Leap (954521; 2304521, taught by an enchant): its own 1 sec aura is the window. spell_wcme_b29b_demonic_leap
-#   clears the cooldown for that second; pressing again leaps with 954539 and starts the cooldown, and a window that
-#   closes unused puts back what was left of the first cooldown.
+#   clears the cooldown for that second; pressing again leaps with 954539 and starts a fresh full cooldown from that
+#   press, and a window that closes unused puts back what was left of the first cooldown. Demonic Burst (283465)
+#   counts only the first press (the second removes the window before it finishes), so a double leap is one leap.
 Write-Host ("Patch: ability review batch 29 group B (Relentless Strikes, Tidal Force, Siphon Life, " +
     "Demonic Circle, Demonic Leap)")
 & {
@@ -16883,11 +16898,28 @@ Edit-Core 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' $tidalStacks 
 
 $loadSpells = "    _LoadSpells(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_SPELLS));`n"
 Edit-Core 'core/src/server/game/Entities/Player/PlayerStorage.cpp' $loadSpells ($loadSpells + @'
-    // Wildcard (patch 55): Demonic Circle: Teleport is held, unsaved, with the Summon; added before the action bars load.
+    // Wildcard (patch 55): Demonic Circle: Teleport is held, unsaved, with the Summon; added before the action bars
+    // load.
     if (HasSpell(48018) && !HasSpell(48020))
         addSpell(48020, SPEC_MASK_ALL, true, true);
 
 '@) 'the spell load in Player::LoadFromDB'
+
+$burstRule = "        case 283465: return event.Cast && named(`"Demonic Leap`");`n"
+Edit-Core 'core/src/server/coa/AscensionSkillcardProcRules.h' $burstRule (@'
+        case 283465: return event.Cast && named("Demonic Leap") && event.Qualified;
+
+'@) 'the Demonic Burst rule of AscensionSkillcard::Allows'
+$burstEvent = "        case 277143: result.Qualified = target && !target->HasAura(277145, owner->GetGUID()); break;`n"
+Edit-Core 'core/src/server/coa/AscensionWildcardSkillcards.cpp' $burstEvent ($burstEvent + @'
+        case 283465:
+        {
+            Aura const* firstLeapWindow = info ? owner->GetAura(info->Id, owner->GetGUID()) : nullptr;
+            result.Qualified = firstLeapWindow && firstLeapWindow->GetId() == info->Id;
+            break;
+        }
+
+'@) 'the Demonic Burst case of Describe in AscensionWildcardSkillcards.cpp'
 
 $file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
@@ -16934,9 +16966,6 @@ public:
         {
             if (info->Effects[EFFECT_0].ApplyAuraName == SPELL_AURA_DUMMY)
                 info->Effects[EFFECT_0].ApplyAuraName = SPELL_AURA_ADD_TARGET_TRIGGER;
-            info->Effects[EFFECT_2].Effect = 0;
-            info->Effects[EFFECT_2].ApplyAuraName = SPELL_AURA_NONE;
-            info->AttributesCu &= ~SPELL_ATTR0_CU_NEGATIVE_EFF2;
         }
         else if (info->Id == TidalForce)
         {
@@ -17082,6 +17111,23 @@ public:
             player->removeSpell(WcmeB29B::DemonicCircleTeleport, SPEC_MASK_ALL, true);
     }
 
+    // A temporary removal leaves the spell's buttons (Player::removeSpell clears bars only for saved spells).
+    static void ClearTeleportButtons(Player* player)
+    {
+        if (!player->IsInWorld() || player->HasSpell(WcmeB29B::DemonicCircleTeleport))
+            return;
+        bool barChanged = false;
+        for (uint8 button = 0; button < MAX_ACTION_BUTTONS; ++button)
+            if (ActionButton const* action = player->GetActionButton(button); action &&
+                action->GetType() == ACTION_BUTTON_SPELL && action->GetAction() == WcmeB29B::DemonicCircleTeleport)
+            {
+                player->removeActionButton(button);
+                barChanged = true;
+            }
+        if (barChanged)
+            player->SendInitialActionButtons();
+    }
+
     void OnPlayerLearnSpell(Player* player, uint32 spellId) override
     {
         if (spellId == WcmeB29B::DemonicCircleSummon)
@@ -17090,8 +17136,10 @@ public:
 
     void OnPlayerForgotSpell(Player* player, uint32 spellId) override
     {
-        if (spellId == WcmeB29B::DemonicCircleSummon)
-            player->removeSpell(WcmeB29B::DemonicCircleTeleport, SPEC_MASK_ALL, true);
+        if (spellId != WcmeB29B::DemonicCircleSummon || player->HasSpell(WcmeB29B::DemonicCircleSummon))
+            return;
+        player->removeSpell(WcmeB29B::DemonicCircleTeleport, SPEC_MASK_ALL, true);
+        ClearTeleportButtons(player);
     }
 
     void OnPlayerAfterSpecSlotChanged(Player* player, uint8 /*newSlot*/) override

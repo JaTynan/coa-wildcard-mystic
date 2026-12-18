@@ -7,12 +7,13 @@
 -- 2. Sheath of Light (talent 53501-53503): C++ only (spell_pal_sheath_of_light, already bound to -53501); no rows.
 --    Its effects 0 and 2 stay dummies: the card gives no spell power from attack power.
 -- 3. Vampiric Embrace (15286): its heal 15290 is bound to spell_wcme_b29a_vampiric_embrace_heal (each heal at most 5
---    percent of the priest's maximum health; the party share skips the priest).
+--    percent of the priest's maximum health; the party share skips the priest). Usable in every shapeshift form: C++.
 -- 4. Remorseless Attacks (talent 14144, 14148; Mystic Enchant 1314148): rank 2 is bound to
 --    spell_wcme_b29a_remorseless_attacks (Slice and Dice refreshed to its 5 combo point length when the talent
 --    triggers); the Mystic Enchant is bound to spell_wcme_b29a_remorseless_enchant (no trigger while the talent is
 --    known).
--- 5. Killing Spree (51690): C++ only (dagger bonus of its strikes in the core's weapon damage); no rows.
+-- 5. Killing Spree (51690): C++ only (dagger bonus of its strikes, and of Mass Killing Spree's splash hit 1190030, in
+--    the core's weapon damage); no rows.
 -- Until the build with patch 55's batch 29 group A section, the binding names spell_wcme_b29a_* do not exist: the core
 -- logs them at start and nothing changes, except that Power of Light rank 3's mana now comes from heals only (still
 -- any heal, on any target). Safe to run again: 000-reset removes owned spell_proc rows and every spell_wcme_ binding
@@ -38,19 +39,23 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (1314148, 'sp
 
 -- Ability review batch 29 (18 Dec 2026), group B: priority-2 rows. Paraphrased; no tooltip text. The behaviour is
 -- C++ (patch 55, review batch 29 group B) unless a row below says otherwise; these rows bind it and give it data.
--- 1. Relentless Strikes (talent 14179, 58422, 58423): C++ (the talent becomes the core's finisher target trigger and
---    loses its stray flat bonus on every rogue spell). Its crossover enchant (1358425) works on its own (CoA effect
---    1114181) and now rests beside the talent; file 003's link from it to 914179 (removed there) (3 more energy on the talent's
---    14181, which the enchant alone never uses) is removed, so the idle enchant adds nothing to the talent.
+-- 1. Relentless Strikes (talent 14179, 58422, 58423): C++ (the talent becomes the core's finisher target trigger:
+--    7/14/20 percent chance per combo point to restore 25 energy, 35/70/100 at 5 points). Its crossover enchant
+--    (1358425) works on its own (CoA effect 1114181) and now rests beside the talent; file 003 no longer links it to
+--    914179 (3 more energy on the talent's 14181, which the enchant alone never uses), so the idle enchant adds
+--    nothing to the talent.
 -- 2. Tidal Force (55198): bound to spell_wcme_b29b_tidal_force (no critical-heal charges). Healing Wave (331 chain,
 --    14 ranks) and Lesser Healing Wave (8004 chain, 9 ranks) are bound one by one to spell_wcme_b29b_tidal_force_heal
 --    (the echo heal and Restoring Tide while the buff is up); Healing Rain's tick auras (954834, 955063-955068, ranks
 --    1-7) to spell_wcme_b29b_tidal_force_rain (they last as long as the lengthened rain). Helper 1190097 (Tidal Echo:
 --    a nature heal on a friendly target, no crit, no spell power, the amount the script passes) is the echo.
--- 3. Siphon Life (63108): its heal (63106) is bound to spell_wcme_b29b_siphon_life_heal (the maximum health cap).
--- 4. Demonic Circle: Summon (48018): C++ only (Teleport 48020 is held, unsaved, with it); no rows.
+-- 3. Siphon Life (63108): its heal (63106) is bound to spell_wcme_b29b_siphon_life_heal (the maximum health cap). Its
+--    damage bonus to Corruption, Seed of Corruption and Unstable Affliction is the talent's own data (already live).
+-- 4. Demonic Circle: Summon (48018): C++ only (Teleport 48020 is held, unsaved, with it, and leaves the action bars
+--    when the Summon is forgotten); no rows.
 -- 5. Demonic Leap (954521, and 2304521 that an enchant teaches): bound to spell_wcme_b29b_demonic_leap (the 1 sec
---    window and the second leap 954539).
+--    window and the second leap 954539; the full cooldown starts from the second press). Demonic Burst counts a
+--    double leap once (C++).
 -- Until the build with patch 55's batch 29 group B section, the binding names spell_wcme_b29b_* do not exist: the core
 -- logs them at start and these spells behave as before; helper 1190097 is unused. Safe to run again: 000-reset
 -- removes owned spell_dbc rows and every spell_wcme_ binding first; this file deletes its own rows before inserting.
