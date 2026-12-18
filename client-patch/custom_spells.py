@@ -356,16 +356,16 @@ SPELLS = {
                                        (MOD_DAMAGE_PERCENT_TAKEN, -1, ALL_SCHOOLS)]),  # the server sets the timer
     # Mana-forged Barrier (patches/60-manaforged-barrier.ps1); icons from the stance (_D3energyarmor) and Power Surge
     BARRIER_SHIELD: ('Mana-forged Barrier',
-                     'Absorbs up to 90% of damage taken, less as your mana runs low (half as much against magic), '
+                     'Absorbs up to 90% of damage taken (45% with Phaseblade Vanguard), less as your mana runs low (half as much against magic), '
                      'draining 1 mana per point absorbed. Threat from Magic damage increased by 160%. Immune to '
                      'interrupts.',
                      'Absorbing damage with mana. Threat from Magic damage increased. Immune to interrupts.',
                      27330, 0, [(MANA_SHIELD, -1, ALL_SCHOOLS), (MOD_THREAT, 160, MAGIC_SCHOOLS), (EFFECT_IMMUNITY, 0, 68)],
                      {4: PASSIVE, 101: ONE}),  # infinite amount: the script sets each absorb; 1 mana per point
     BARRIER_PENALTY: ('Mana-forged Barrier',
-                      'Damage done reduced by 30% and healing done by 40%. 6% less chance to be critically hit by '
+                      'Damage done reduced by 30% (10% with Phaseblade Vanguard) and healing done by 40%. 6% less chance to be critically hit by '
                       'melee attacks.',
-                      'Damage done reduced by 30% and healing done by 40%.',
+                      'Damage done reduced by 30% (10% with Phaseblade Vanguard) and healing done by 40%.',
                       27330, 0, [(MOD_DAMAGE_PERCENT_DONE, -30, ALL_SCHOOLS), (MOD_HEALING_DONE_PERCENT, -40, 0),
                                  (MOD_ATTACKER_MELEE_CRIT_CHANCE, -6, 0)], {4: PASSIVE}),
     BARRIER_MINDSET: ('Mana-forged Mindset',
@@ -703,7 +703,7 @@ SPELLS[VANGUARD_CARD] = ('Phaseblade Vanguard',
                           'strong and its damage penalty is 10% instead of 30%. When damage would leave you below 75% '
                           'health, Overcharged Ward eats your mana, up to 25% of your maximum, and stops all damage for '
                           '6 sec, spending 1 of that mana per 2 points. It gives back what it did not spend. With little mana '
-                          'left you get a small ward. It then needs 20 sec to recharge. Each auto attack or extra attack (such as Windfury) you land takes '
+                          'left you get a small ward. It then needs 20 sec to recharge. Each auto attack or extra attack (such as Windfury), hit or miss, takes '
                           'off 75% of that weapon\'s speed, or 150% if you hold one weapon. If damage breaks the ward, Phase Lunge is ready again. Your landed auto '
                           'attacks can trigger Power Surge, once every 6 sec. Teaches Phase Lunge, Twin Strikes, Phase '
                           'Swap and Disrupting Pulse.',
@@ -717,7 +717,7 @@ SPELLS[VANGUARD_WARD] = ('Overcharged Ward',
                          'Stopping all damage. $s1 damage left.',
                          ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {40: LASTS_6_SEC, 131: VISUAL_POWER_WORD_SHIELD})
 SPELLS[VANGUARD_DRAINED] = ('Ward Drained',
-                            'Overcharged Ward is recharging. Each auto attack or extra attack you land takes off 75% of that weapon\'s '
+                            'Overcharged Ward is recharging. Each auto attack or extra attack, hit or miss, takes off 75% of that weapon\'s '
                             'speed (150% with one weapon), and each enemy Phase Lunge strikes takes 2 sec off.',
                             'Overcharged Ward is recharging. Land hits to recharge it faster.',
                             ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {4: 0x80000000 | DEBUFF, 40: LASTS_20_SEC})

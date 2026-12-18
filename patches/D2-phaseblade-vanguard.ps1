@@ -7,9 +7,9 @@
 #   instead of 30% (James's live test, 18 Dec: no mitigation between wards, low damage). Overcharged Ward adds to it: ready (9990087) in the Barrier with any weapons, it fires when damage would leave you below 75% health
 #   (9990088, 6 sec). Firing eats your mana, up to 25% of maximum (James, 16 Dec: low mana, small ward, nothing left
 #   for abilities), and the ward stops the part of that hit under 75% and every later hit at 1 of that mana per 2 points;
-#   what is left comes back when it ends. Ward Drained (9990089, 20 sec) follows; each landed auto attack or extra attack (Windfury and
+#   what is left comes back when it ends. Ward Drained (9990089, 20 sec) follows; each auto attack or extra attack, landed or not (Windfury and
 #   other triggered weapon strikes; in or out of the Barrier, James 17 Dec) takes off 75% of that weapon's base speed, doubled with one weapon (two-hander, or one-hander with a shield), so recharge per
-#   second of swinging is the same for every setup; each enemy Phase Lunge strikes takes 2 sec off. Damage that breaks the ward makes Phase Lunge ready. A landed auto
+#   second of swinging is the same for every setup; each enemy Phase Lunge strikes takes 2 sec off (missed swings count, James 18 Dec: a fully buffed attack-speed build reaches 100% ward uptime). Damage that breaks the ward makes Phase Lunge ready. A landed auto
 #   attack can trigger Power Surge, at most once every 6 sec.
 # - Phase Lunge (9990090): dash 15 yards forward as fast as the core allows a dash (28 yards a second, or 4x run speed,
 #   at most 50), striking up to 5 enemies in the path with your weapons (9990091, and 9990092 when dual wielding), swing
@@ -255,7 +255,8 @@ namespace WcmeVanguard
 }
 
 // 9990086 - Phaseblade Vanguard: the card. Its hidden absorb (effect 1) is how Overcharged Ward stops damage; its proc
-// (effect 0, sql/enchants/327) shortens Ward Drained on each landed auto attack and can trigger Power Surge.
+// (effect 0, sql/enchants/327) shortens Ward Drained on each auto attack or extra attack, landed or not (James 18 Dec:
+// a fully buffed attack-speed build must reach 100% ward uptime), and landed ones can trigger Power Surge.
 class spell_wcme_phaseblade_vanguard : public AuraScript
 {
     PrepareAuraScript(spell_wcme_phaseblade_vanguard);
@@ -265,14 +266,20 @@ class spell_wcme_phaseblade_vanguard : public AuraScript
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         DamageInfo* damage = eventInfo.GetDamageInfo();
-        if (!damage || damage->GetDamage() == 0 || !GetTarget()->IsPlayer())
+        if (!damage || !GetTarget()->IsPlayer())
             return false;
         SpellInfo const* spell = eventInfo.GetSpellInfo();
         if (!spell)
             return true;
         if (IsOwnStrike(spell))
             return false;
-        return IsExtraAttack(spell, eventInfo.GetProcSpell()) || (GetTarget()->HasAura(WcmeVanguard::TwinReady) && spell->DmgClass == SPELL_DAMAGE_CLASS_MELEE);
+        return IsExtraAttack(spell, eventInfo.GetProcSpell()) ||
+            (Landed(eventInfo) && GetTarget()->HasAura(WcmeVanguard::TwinReady) && spell->DmgClass == SPELL_DAMAGE_CLASS_MELEE);
+    }
+
+    static bool Landed(ProcEventInfo& eventInfo)
+    {
+        return (eventInfo.GetHitMask() & (PROC_HIT_NORMAL | PROC_HIT_CRITICAL)) && eventInfo.GetDamageInfo()->GetDamage() > 0;
     }
 
     static bool IsOwnStrike(SpellInfo const* spell)
@@ -311,6 +318,8 @@ class spell_wcme_phaseblade_vanguard : public AuraScript
         bool const attack = !spell || IsExtraAttack(spell, eventInfo.GetProcSpell());
         if (attack)
             WcmeVanguard::Recharge(player, WcmeVanguard::SwingRechargeMs(player, eventInfo.GetDamageInfo()->GetAttackType()));
+        if (!Landed(eventInfo))
+            return;
         if (Aura* twin = player->GetAura(WcmeVanguard::TwinReady))
         {
             twin->Remove();
