@@ -311,7 +311,8 @@ function FetchRepo {
             }
         }
         # Third-party addons for everyone (addon\third-party-addons.txt), each pinned to a commit of its own GitHub
-        # repository, downloaded only when its pin changes or a folder is missing; only the listed folders are copied.
+        # repository, downloaded only when its pin changes, a folder is missing or an "off" addon's .toc would load it;
+        # only the listed folders are copied.
         $thirdParty = Join-Path $repoRoot 'addon\third-party-addons.txt'
         if ((Test-Path $addons) -and (Test-Path $thirdParty)) {
             $pinsFile = Join-Path $here 'third-party-addons.json'

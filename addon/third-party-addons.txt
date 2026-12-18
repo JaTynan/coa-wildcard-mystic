@@ -6,7 +6,8 @@
 #   commit:  the exact commit to install, checked before it was added here (a branch name would take untested changes).
 #   folders: the addon folders in that repository to copy, comma separated. Name=. copies the repository's root as
 #            Name (an addon kept at the top of its repository).
-# Patch night downloads one again only when its commit here changes (or a folder went missing), replacing the old copy.
+# Patch night downloads one again only when its commit here changes, a folder went missing, or an "off" addon's .toc
+# lacks its DefaultState line, replacing the old copy.
 # Added 21 November (James). Checked: all for game version 3.3.5 (Interface 30300), nothing but Lua, XML and art.
 PentSec/DragonUI-CoA | f82f13ea33050782175577fcbb5e5264a9f44204 | DragonUI, DragonUI_Options
 TheLastDarkthorne/Details-CoA | c0c580065b10b132624ef0fdd3aaaa6b6a5b4f95 | Details, Details_3DModelsPaths, Details_ChartViewer, Details_Compare2, Details_DataStorage, Details_DeathGraphs, Details_EncounterDetails, Details_RaidCheck, Details_Streamer, Details_TargetCaller, Details_TimeLine, Details_TinyThreat
