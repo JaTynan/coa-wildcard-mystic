@@ -12,14 +12,16 @@
 --    talent's negate-and-mana chance for those wards. Fire Ward and Frost Ward keep spell_mage_fire_frost_ward. No
 --    spell power part is added to Arcane Ward.
 -- 4. Shattered Barrier (talent 44745, 54787, 854787): helper 1190089 (hidden, all damage done up by the amount the
---    script gives, no time limit) is the damage part for Ice Barrier rank 9 (43039) and the CoA Ice Barrier
---    (-1111426), which have no effect for the talent to raise; both are bound to spell_wcme_b28a_shattered_barrier,
---    which keeps the helper on the mage while the barrier lasts. The capstone's haste is C++.
+--    script gives, 60 sec like Ice Barrier, so it can never outlast one) is the damage part for Ice Barrier rank 9
+--    (43039) and the CoA Ice Barrier (-1111426), which have no effect for the talent to raise; both are bound to
+--    spell_wcme_b28a_shattered_barrier, which keeps the helper on the mage for the barrier's remaining time and
+--    removes it with the barrier. The capstone's haste and its sure shatter are C++.
 -- 5. Thundering Blow (talent 282098 and its Mystic Enchant 1693047; Epic 81515 from Mystic Enchant 678): no longer
 --    lent twin 1581997 (links removed from file 003: the twin hits for 15 percent and cuts at most 5 sec). Each gets
 --    the twin's proc row with triggered spells let through (stock Shockwave hits through its triggered 846968 and
 --    846969) and spell_wcme_b28a_thundering_blow (the twin's own script under a second name), which reads each
---    copy's own percent (25, 15); the 10 sec cap, the cut on both Shockwaves and "strongest copy only" are C++.
+--    copy's own percent (25, 15); the 10 sec cap per cast, the cut on the Shockwave-family spell cast (and its
+--    cooldown category) and "strongest copy only" are C++.
 -- Until the build with patch 55's batch 28 group A section, the binding names spell_wcme_b28a_* do not exist: the core
 -- logs them at start; Shadow Ward and Arcane Ward then negate nothing, rank 9 and CoA Ice Barrier give no damage, and
 -- the helper is unused, and Thundering Blow (talent and Epic) does nothing (file 003 no longer lends the twin). The
@@ -52,7 +54,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 
 DELETE FROM `spell_dbc` WHERE `ID` = 1190089;
 INSERT INTO `spell_dbc` VALUES
-(1190089, 0, 0, 0, 400, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 1, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 1, 0, 0, 0.0, 0.0, 0.0, -1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 127, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2945, 0, 50, 'Shattered Barrier', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
+(1190089, 0, 0, 0, 400, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 1, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 1, 0, 0, 0.0, 0.0, 0.0, -1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 127, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2945, 0, 50, 'Shattered Barrier', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (43039, -1111426) AND
     `ScriptName` = 'spell_wcme_b28a_shattered_barrier';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES

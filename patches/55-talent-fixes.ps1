@@ -16195,14 +16195,18 @@ Set-Content $file $text -NoNewline
 #   spell_wcme_b28a_frost_warding gives them the stock talent's chance to negate the hit and give its damage back as
 #   mana (57776). No spell power or Incanter's Absorption part is added to them.
 # - Shattered Barrier (talent 44745, 54787, 854787): the capstone's haste (997627) was never given; the core's
-#   shatter now gives it with the slow when rank 3 is held. Ice Barrier rank 9 (43039) and every CoA Ice Barrier
+#   shatter now gives it with the slow when rank 3 is held, and rank 3 always shatters (the roll read the first
+#   icon-2945 dummy, which can be the CoA talent's 50 percent). Ice Barrier rank 9 (43039) and every CoA Ice Barrier
 #   (1111426 chain) have no damage effect for the talent's bonus to raise: spell_wcme_b28a_shattered_barrier gives
-#   them a hidden damage aura (1190089, file 347) at the talent's percent while the barrier lasts.
+#   them a hidden damage aura (1190089, file 347, 60 sec) at the talent's percent, timed to the barrier's remaining
+#   duration and removed with it.
 # - Thundering Blow (talent 282098, Mystic Enchant 1693047; Epic 81515): both only lent twin 1581997 (15 percent,
 #   5 sec). The twin's script is registered a second time as spell_wcme_b28a_thundering_blow, which file 347 binds
 #   to both (links removed from file 003); it reads each copy's own percent, caps the cut at 10 sec for them (5 for
-#   the twin), cuts stock (46968) and CoA (1146968) Shockwave both (stock Shockwave's damage is the triggered 846968
-#   or 846969, which has no cooldown of its own), and lets only the strongest copy held strike.
+#   the twin) and lets only the strongest copy held strike. For every copy the cut now reaches the Shockwave-family
+#   spell that was cast (Shockwave, the elemental waves and Tectonic Shockwave hit through triggered halves with no
+#   cooldown: the cast is the spell on cooldown that triggers the hit) and every spell in its cooldown category; the
+#   cap is kept per cast (world tick and cast spell), no longer per Spell pointer, which a new cast could reuse.
 Write-Host ("Patch: ability review batch 28 group A (Empowered Mana Shield, Molten Fury, Frost Warding, " +
     "Shattered Barrier, Thundering Blow)")
 & {
@@ -16266,10 +16270,11 @@ Edit-Core $unit $meleeScripts ($meleeScripts + @'
 $shatter = "                                if (roll_chance_i(dummy->GetSpellInfo()->ProcChance))`n" +
     "                                    caster->CastSpell(target, 55080, true, nullptr, GetEffect(0));`n"
 Edit-Core 'core/src/server/game/Spells/Auras/SpellAuras.cpp' $shatter (@'
-                                if (roll_chance_i(dummy->GetSpellInfo()->ProcChance))
+                                // Wildcard (patch 55): rank 3 (854787) always shatters, even when the first
+                                // dummy found is the CoA talent's (50 percent); it also gives its haste.
+                                if (caster->HasAura(854787) || roll_chance_i(dummy->GetSpellInfo()->ProcChance))
                                 {
                                     caster->CastSpell(target, 55080, true, nullptr, GetEffect(0));
-                                    // Wildcard (patch 55): Shattered Barrier rank 3 (854787) also gives its haste.
                                     if (caster->HasAura(854787))
                                         caster->CastSpell(caster, 997627, true, nullptr, GetEffect(0));
                                 }
@@ -16291,17 +16296,57 @@ Edit-Core $file $thunderingCheck ($thunderingCheck + @'
         }
 
 '@) 'the Shockwave check of spell_ascension_mystic_thundering_blow'
-$thunderingCut = "        if (_reduced >= THUNDERING_BLOW_MAX_CDR_MS)`n            return;`n" +
+$thunderingMembers = "    Spell const* _shockwave = nullptr;`n    int32 _reduced = 0;`n"
+Edit-Core $file $thunderingMembers ("    uint32 _castMs = 0;`n    uint32 _castSpell = 0;`n    int32 _reduced = 0;`n") `
+    'the cap members of spell_ascension_mystic_thundering_blow'
+$thunderingCut = "        if (shockwave != _shockwave)`n        {`n            _shockwave = shockwave;`n" +
+    "            _reduced = 0;`n        }`n" +
+    "        if (_reduced >= THUNDERING_BLOW_MAX_CDR_MS)`n            return;`n" +
     "        _reduced += THUNDERING_BLOW_CDR_MS;`n" +
     "        player->ModifySpellCooldown(shockwave->GetSpellInfo()->Id, -THUNDERING_BLOW_CDR_MS);`n"
 Edit-Core $file $thunderingCut (@'
-        // Wildcard (patch 55): the talent 282098 and the Epic 81515 cut up to 10 sec, the twin 1581997 up to 5; the cut
-        // reaches stock (46968) and CoA (1146968) Shockwave, as stock Shockwave hits through a triggered spell.
+        // Wildcard (patch 55): the cut goes to the Shockwave-family spell that was cast (the spell that hit, or the
+        // one on cooldown that triggered it, as Shockwave and the elemental waves hit through triggered halves) and
+        // to every spell sharing its cooldown category. One cap per cast: a cast's targets and halves all hit in the
+        // same world tick and the next cast comes a global cooldown later, so a new tick or cast spell resets it.
+        uint32 const hitId = shockwave->GetSpellInfo()->Id;
+        SpellInfo const* cast = nullptr;
+        for (auto const& [spellId, cooldown] : player->GetSpellCooldownMap())
+        {
+            SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
+            if (cooldown.itemid || !info || info->SpellFamilyName != SPELLFAMILY_WARRIOR ||
+                !(info->SpellFamilyFlags[1] & WARRIOR_SHOCKWAVE_FLAG1))
+                continue;
+            bool triggersHit = spellId == hitId;
+            for (SpellEffectInfo const& effect : info->GetEffects())
+                triggersHit = triggersHit || effect.TriggerSpell == hitId;
+            if (triggersHit)
+            {
+                cast = info;
+                break;
+            }
+        }
+        if (!cast)
+            return;
+        uint32 const now = uint32(GameTime::GetGameTimeMS().count());
+        if (now != _castMs || cast->Id != _castSpell)
+        {
+            _castMs = now;
+            _castSpell = cast->Id;
+            _reduced = 0;
+        }
+        // The talent 282098 and the Epic 81515 cut up to 10 sec, the twin 1581997 up to 5.
         if (_reduced >= (GetId() == 1581997 ? THUNDERING_BLOW_MAX_CDR_MS : 2 * THUNDERING_BLOW_MAX_CDR_MS))
             return;
         _reduced += THUNDERING_BLOW_CDR_MS;
-        for (uint32 shockwaveId : { 46968u, 1146968u })
-            player->ModifySpellCooldown(shockwaveId, -THUNDERING_BLOW_CDR_MS);
+        std::vector<uint32> cut = { cast->Id };
+        if (uint32 const category = cast->GetCategory())
+            for (auto const& [spellId, cooldown] : player->GetSpellCooldownMap())
+                if (SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
+                    spellId != cast->Id && !cooldown.itemid && info && info->GetCategory() == category)
+                    cut.push_back(spellId);
+        for (uint32 spellId : cut)
+            player->ModifySpellCooldown(spellId, -THUNDERING_BLOW_CDR_MS);
 
 '@) 'the cooldown cut of spell_ascension_mystic_thundering_blow'
 
@@ -16358,7 +16403,7 @@ class spell_wcme_b28a_frost_warding : public AuraScript
 };
 
 // Ice Barrier rank 9 (43039) and the CoA Ice Barrier ranks have no damage effect for Shattered Barrier to raise:
-// while one lasts, the mage has the hidden damage aura 1190089 at the held talent rank's percent.
+// while one lasts, the mage has the hidden damage aura 1190089 at the held talent rank's percent, ending with it.
 class spell_wcme_b28a_shattered_barrier : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b28a_shattered_barrier);
@@ -16366,11 +16411,19 @@ class spell_wcme_b28a_shattered_barrier : public AuraScript
     void Apply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
     {
         Unit* mage = GetTarget();
-        if (AuraEffect const* talent = WcmeB28A::HeldRank(mage, WcmeB28A::ShatteredBarrierRanks, EFFECT_1))
+        AuraEffect const* talent = WcmeB28A::HeldRank(mage, WcmeB28A::ShatteredBarrierRanks, EFFECT_1);
+        if (!talent)
         {
-            int32 bonus = talent->GetAmount();
-            mage->CastCustomSpell(mage, WcmeB28A::ShatteredBarrierDamage, &bonus, nullptr, nullptr, true, nullptr,
-                aurEff);
+            mage->RemoveAurasDueToSpell(WcmeB28A::ShatteredBarrierDamage);
+            return;
+        }
+        int32 bonus = talent->GetAmount();
+        mage->CastCustomSpell(mage, WcmeB28A::ShatteredBarrierDamage, &bonus, nullptr, nullptr, true, nullptr, aurEff);
+        Aura* damage = mage->GetAura(WcmeB28A::ShatteredBarrierDamage, mage->GetGUID());
+        if (damage && GetAura()->GetDuration() > 0)
+        {
+            damage->SetMaxDuration(GetAura()->GetDuration());
+            damage->SetDuration(GetAura()->GetDuration());
         }
     }
 
@@ -16412,7 +16465,8 @@ Set-Content $file $text -NoNewline
 #   (20% more healing taken) and set the 2 min lockout 66233, shared with Cheat Death (31231, and Ardent Defender's
 #   lockout stops the Wildcard Cheat Death ranks) and Spirit of Redemption (Unit::Kill: no spirit form under either
 #   lockout; the spirit form sets 66233 for a holder of Ardent Defender or Cheat Death). The CoA ranks keep the full
-#   save with their own 90 sec lockout (1166233), as their text says.
+#   save with their own 90 sec lockout (1166233), as their text says. Wildcard ranks of both talents are matched by
+#   spell id (31850-31852, 31228-31230), not by rank chain.
 Write-Host "Patch: ability review batch 28 group B (Sacred Shield, Seal of Righteousness, Ardent Defender)"
 & {
 function Edit-Core($file, $anchor, $replacement, $what) {
@@ -16484,11 +16538,22 @@ Edit-Core $paladin $righteousDamage (@'
 $ardentAbsorb = "    void Absorb(AuraEffect* aurEff, DamageInfo& dmgInfo, uint32& absorbAmount)`n    {`n" +
     "        Unit* victim = GetTarget();`n        int32 remainingHealth = victim->GetHealth() - dmgInfo.GetDamage();`n"
 Edit-Core $paladin $ardentAbsorb (@'
-    // Wildcard (patch 55): the Wildcard ranks (31850 chain) save at 33/66/100% per rank and share the 2 min lockout
+    // Wildcard (patch 55): the Wildcard ranks (31850-31852, by id) save at 33/66/100% and share the 2 min lockout
     // 66233 with Cheat Death (31231); the CoA ranks always save, once per 90 sec (1166233).
+    int32 WildcardSaveChance() const
+    {
+        switch (GetId())
+        {
+            case 31850: return 33;
+            case 31851: return 66;
+            case 31852: return 100;
+            default: return 0;
+        }
+    }
+
     bool IsWildcard() const
     {
-        return GetSpellInfo()->GetFirstRankSpell()->Id == 31850;
+        return WildcardSaveChance() > 0;
     }
 
     bool CanSave(Unit const* victim) const
@@ -16498,8 +16563,7 @@ Edit-Core $paladin $ardentAbsorb (@'
                 !victim->GetAuraApplication(1166233);
         if (victim->GetAuraApplication(PAL_SPELL_ARDENT_DEFENDER_DEBUFF) || victim->GetAuraApplication(31231))
             return false;
-        uint8 const rank = GetSpellInfo()->GetRank();
-        return roll_chance_i(rank >= 3 ? 100 : 33 * std::max<uint8>(1, rank));
+        return roll_chance_i(WildcardSaveChance());
     }
 
 
@@ -16530,8 +16594,8 @@ Edit-Core $paladin $ardentHeal ($ardentHeal + @'
 $cheatDeath = "        if (dmgInfo.GetDamage() < target->GetHealth() || " +
     "target->HasSpellCooldown(SPELL_ROGUE_CHEAT_DEATH_COOLDOWN) || !roll_chance_i(absorbChance))`n"
 Edit-Core 'core/src/server/scripts/Spells/spell_rogue.cpp' $cheatDeath (@'
-        // Wildcard (patch 55): the Wildcard ranks share Ardent Defender's lockout (66233).
-        if (GetSpellInfo()->GetFirstRankSpell()->Id == 31228 && target->GetAuraApplication(66233))
+        // Wildcard (patch 55): the Wildcard ranks (31228-31230, by id) share Ardent Defender's lockout (66233).
+        if ((GetId() == 31228 || GetId() == 31229 || GetId() == 31230) && target->GetAuraApplication(66233))
             return;
 
 '@ + $cheatDeath) 'the checks in spell_rog_cheat_death::Absorb'
