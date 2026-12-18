@@ -219,6 +219,15 @@ function StopWorld {
     Log 'World server stopped (MySQL and the auth server keep running).'
 }
 
+function StartsSwitchedOn([string] $toc) {
+    # An addon marked "off" in third-party-addons.txt whose installed .toc would still load it for a character that
+    # has never ticked or unticked it (no DefaultState: disabled line, and not LoadOnDemand).
+    if (-not (Test-Path $toc)) { return $false }
+    $text = [IO.File]::ReadAllText($toc)
+    return ($text -notmatch '(?im)^##\s*LoadOnDemand:\s*1\s*$') -and
+        ($text -notmatch '(?im)^##\s*DefaultState:\s*disabled\s*$')
+}
+
 function ParsesCleanly([string] $path) {
     $tokens = $null; $errors = $null
     [void] [System.Management.Automation.Language.Parser]::ParseFile($path, [ref] $tokens, [ref] $errors)
@@ -319,7 +328,11 @@ function FetchRepo {
                 $folders = @($parts[2] -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
                 $targets = @($folders | ForEach-Object { ($_ -split '=')[0].Trim() })
                 $missing = @($targets | Where-Object { -not (Test-Path (Join-Path $addons $_)) })
-                if ($pins[$source] -eq $commit -and $missing.Count -eq 0) { continue }
+                $off = $parts.Count -ge 4 -and $parts[3] -eq 'off'
+                # An addon installed before its "off" marker was read (or by an older copy of this script) is
+                # installed again, so it gets its DefaultState line.
+                $switchedOn = @(if ($off) { $targets | Where-Object { StartsSwitchedOn (Join-Path $addons "$_\$_.toc") } })
+                if ($pins[$source] -eq $commit -and $missing.Count -eq 0 -and $switchedOn.Count -eq 0) { continue }
                 try {
                     $name = ($source -split '/')[-1]
                     $addonZip = Join-Path $work "addon-$name.zip"
@@ -333,7 +346,7 @@ function FetchRepo {
                         $from = if ($folder -match '=\s*\.\s*$') { $root } else { Join-Path $root $target }
                         if (-not (Test-Path (Join-Path $from "$target.toc"))) { throw "no $target.toc in $source" }
                         $to = Join-Path $addons $target
-                        if ($parts.Count -ge 4 -and $parts[3] -eq 'off') {
+                        if ($off) {
                             $toc = Join-Path $from "$target.toc"
                             $tocText = [IO.File]::ReadAllText($toc)
                             if ($tocText -notmatch '(?im)^##\s*LoadOnDemand:\s*1\s*$') {
