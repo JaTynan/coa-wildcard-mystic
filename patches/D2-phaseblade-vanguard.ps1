@@ -16,8 +16,8 @@
 # - Ward up or down (James 19 Dec; all kept in the Legendary until tested, then split into Epics): Phase Lunge makes
 #   attacks miss you for the whole lunge, and with the ward down each enemy struck takes 3 sec off Ward Drained; Twin
 #   Strikes' follow-ups add Arcane damage worth 10% of a standing ward, or give 1% maximum mana each when it is down;
-#   Phase Swap fires a ready ward (so it can open a fight), discharges a standing one into the taunted enemies (counts as
-#   a break), or takes 6 sec off Ward Drained; Disrupting Pulse (5% base mana) adds 2 sec to the ward, or
+#   Phase Swap fires a ready ward (so it can open a fight), discharges a standing one into up to 5 taunted enemies, split
+#   between them (counts as a break), or takes 6 sec off Ward Drained; Disrupting Pulse (5% base mana) adds 2 sec to the ward, or
 #   its debuff lasts 5 sec.
 # - Phase Lunge (9990090): dash 15 yards forward as fast as the core allows a dash (28 yards a second, or 4x run speed,
 #   at most 50), striking up to 5 enemies in the path with your weapons (9990091, and 9990092 when dual wielding), swing
@@ -163,7 +163,8 @@ namespace WcmeVanguard
     {
         for (auto const& [id, application] : player->GetAppliedAuras())
             if (SpellInfo const* info = application->GetBase()->GetSpellInfo())
-                if (info->SpellName[0] && std::string_view(info->SpellName[0]) == "Arcane Shielding")
+                if (application->GetBase()->GetCasterGUID() == player->GetGUID() && info->SpellName[0]
+                    && std::string_view(info->SpellName[0]) == "Arcane Shielding")
                     return 2;
         return 1;
     }
@@ -722,10 +723,13 @@ class spell_wcme_phase_swap : public SpellScript
         int32 const charge = std::max(0, ward->GetAmount());
         ward->ChangeAmount(0);
         ward->GetBase()->Remove(AURA_REMOVE_BY_DEFAULT);
-        if (charge > 0)
-            for (Unit* target : targets)
-                if (target->IsAlive())
-                    player->CastCustomSpell(WcmeVanguard::PulseBlast, SPELLVALUE_BASE_POINT0, charge, target, true);
+        std::vector<Unit*> hit;
+        for (Unit* target : targets)
+            if (target->IsAlive() && hit.size() < WcmeVanguard::LungeMaxTargets)
+                hit.push_back(target);
+        if (charge > 0 && !hit.empty())
+            for (Unit* target : hit)
+                player->CastCustomSpell(WcmeVanguard::PulseBlast, SPELLVALUE_BASE_POINT0, charge / int32(hit.size()), target, true);
         WcmeVanguard::OnWardBroken(player);
     }
 

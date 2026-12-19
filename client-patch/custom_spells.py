@@ -378,7 +378,7 @@ SPELLS = {
                       27330, 0, [(MOD_DAMAGE_PERCENT_DONE, -30, ALL_SCHOOLS), (MOD_HEALING_DONE_PERCENT, -40, 0),
                                  (MOD_ATTACKER_MELEE_CRIT_CHANCE, -6, 0)], {4: PASSIVE}),
     BARRIER_LOOK: ('Mana-forged Barrier', '', '', 27330, 0, [(DUMMY, 0, 0)],
-                   {4: HIDDEN, 131: VISUAL_MANAFORGED_BARRIER}),  # sent to the client (not passive) so its look plays
+                   {4: HIDDEN, 12: STANCE_MANAFORGED_BARRIER, 131: VISUAL_MANAFORGED_BARRIER}),  # not passive, so the client gets it and plays its look; the stance mask keeps it off saved auras
     BARRIER_MINDSET: ('Mana-forged Mindset',
                       'You are no longer in Mana-forged Barrier, but your damage and healing haven\'t returned to '
                       'normal yet.',
@@ -771,8 +771,8 @@ SPELLS[PHASE_SWAP] = ('Phase Swap',
                       'Swap places with an enemy, interrupting its spellcasting and hitting it for a little Arcane '
                       'damage, then taunt it and every enemy within 10 yards of you for 3 sec. Players, bosses and '
                       'enemies that are rooted, stunned or cannot be moved are interrupted and taunted but stay put. '
-                      'Ward ready: it fires now, so you can open a fight with it. Ward up: Discharge. Overcharged Ward ends, and what was left on it hits every taunted enemy '
-                      'as Arcane damage with high threat; this counts as the ward breaking. Ward recharging: takes 6 '
+                      'Ward ready: it fires now, so you can open a fight with it. Ward up: Discharge. Overcharged Ward ends, and what was left on it is split as Arcane '
+                      'damage with high threat between up to 5 taunted enemies; this counts as the ward breaking. Ward recharging: takes 6 '
                       'sec off Ward Drained.',
                       '', ICON_SHADOWSTEP, 0, [],
                       {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 20000, 40: 0, 46: RANGE_20_YARDS, 71: EFFECT_DUMMY,
