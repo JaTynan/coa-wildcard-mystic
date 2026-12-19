@@ -18086,7 +18086,7 @@ Set-Content $file $text -NoNewline
 
 # ---- Ability review, batch 32 group B (19 Dec 2026; CODE-IDS rows). Bound in the batch's sql/enchants rows.
 # - Master of Arms, Epic copy 978709: when the Mortal Strike follow-up of Strength of Arms (965687, and its unused
-#   rank 2 965688) is used up by the ability it boosts, a holder of the Epic gains a stack of its own Master of Arms
+#   rank 2 965688) procs on the ability it boosts (its charge is used), a holder of the Epic gains a stack of its own Master of Arms
 #   buff (978710, armor penetration rating from Strength, up to 2 stacks). The buff running out on its own gives none.
 Write-Host "Patch: ability review batch 32 group B (Master of Arms Epic)"
 & {
@@ -18109,10 +18109,8 @@ class spell_wcme_b32b_strength_of_arms_used : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b32b_strength_of_arms_used);
 
-    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    void AfterProcHandler(ProcEventInfo& /*eventInfo*/)
     {
-        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE || GetDuration() <= 0)
-            return;
         Unit* target = GetTarget();
         if (target->HasAura(WcmeB32B::MasterOfArmsEpic))
             target->CastSpell(target, WcmeB32B::MasterOfArmsEpicBuff, true);
@@ -18120,8 +18118,7 @@ class spell_wcme_b32b_strength_of_arms_used : public AuraScript
 
     void Register() override
     {
-        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b32b_strength_of_arms_used::AfterRemove, EFFECT_0,
-            SPELL_AURA_ADD_FLAT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+        AfterProc += AuraProcFn(spell_wcme_b32b_strength_of_arms_used::AfterProcHandler);
     }
 };
 
