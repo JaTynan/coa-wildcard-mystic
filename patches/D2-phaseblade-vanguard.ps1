@@ -7,9 +7,12 @@
 #   (James 18 Dec: the kit and synergies must make up for it). The stance's shield look moves from 701463 (client patch) to
 #   a hidden aura (9990108) the Barrier keeps on you; with the card it is removed and Overcharged Ward wears that look
 #   instead, so the shield shows only while the ward protects you (James 19 Dec). Overcharged Ward adds to it: ready (9990087) in the Barrier with any weapons, it fires when damage would leave you below 75% health
-#   (9990088, 6 sec). Firing eats your mana, up to 25% of maximum (James, 16 Dec: low mana, small ward, nothing left
-#   for abilities), and the ward stops the part of that hit under 75% and every later hit, holding 20 damage per level
-#   plus 1 per mana spent, 2 with Arcane Shielding (James 18 Dec); unspent mana comes back when it ends (the flat part is used last). Ward Drained (9990089, 20 sec) follows; each auto attack or extra attack, landed or not (Windfury and
+#   (9990088), and the ward stops the part of that hit under 75% and every later hit. It works like an automatic Mana
+#   Shield (James 19 Dec): firing takes up to 20% of maximum mana and turns 15 of those 20 parts into the shield at Mana
+#   Shield's rate (Arcane Shielding makes it bigger), raised by Empowered Mana Shield (percent, and the capstone's defense
+#   rating part) and used-up Power Surge stacks (828577) the same way they raise Mana Shield (low mana, small ward). It
+#   fades evenly to nothing over 10 sec. Whenever Ward Drained clears while the ward is up, it fires again at once and
+#   refreshes (paying again) if the new ward is bigger than what is left, so attack speed sets how fast it burns mana. Ward Drained (9990089, 20 sec) follows; each auto attack or extra attack, landed or not (Windfury and
 #   other triggered weapon strikes; in or out of the Barrier, James 17 Dec) takes off 75% of that weapon's base speed, doubled with one weapon (two-hander, or one-hander with a shield), so recharge per
 #   second of swinging is the same for every setup (missed swings count; abilities and Lunge's strikes don't, James 19 Dec; James 18 Dec: a fully buffed attack-speed build reaches 100% ward uptime). Damage that breaks the ward makes Phase Lunge ready. A landed auto
 #   attack can trigger Power Surge, at most once every 6 sec.
@@ -52,6 +55,8 @@ function Edit-Core($file, $anchor, $replacement, $what) {
 }
 
 Write-Host "Patch: Phaseblade Vanguard Legendary"
+
+Edit-Core 'core/src/server/game/Entities/Player/Player.h' "    uint64 WcmeSurgeReady = 0;`n" "    uint64 WcmeSurgeReady = 0;`n    int32 WcmeWardFadePerSecond = 0;`n    uint32 WcmeWardFadeMs = 0;`n" 'the Mana-forged Barrier fields on Player (patch 60)'
 
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 
@@ -126,8 +131,13 @@ namespace WcmeVanguard
     constexpr float SwapMarkRadius = 8.0f;
     constexpr size_t SwapMarkMaxTargets = 5;
     constexpr std::array<uint32, 3> CardTeaches = {9990095, 9990096, 9990097};
-    constexpr uint32 WardCostPct = 25;
-    constexpr int32 WardBasePerLevel = 20;
+    constexpr uint32 WardCostPct = 20;
+    constexpr uint32 WardShieldPct = 15;
+    constexpr int32 WardFadeMs = 10000;
+    constexpr uint32 WardFadeStepMs = 500;
+    constexpr uint32 ManaShield = 1463;
+    constexpr uint32 ManaShieldSurge = 828577;
+    constexpr std::array<uint32, 3> EmpoweredManaShield = {102226, 102225, 102224};
     constexpr int32 WardThresholdPct = 75;
     constexpr int32 TwinWardDamagePct = 10;
     constexpr int32 TwinFollowUpManaPct = 1;
@@ -173,28 +183,29 @@ namespace WcmeVanguard
             drained->SetDuration(left);
     }
 
-    inline int32 WardBase(Player const* player)
+    inline float WardManaPerDamage(Player* player)
     {
-        return int32(player->GetLevel()) * WardBasePerLevel;
+        SpellInfo const* shield = sSpellMgr->GetSpellInfo(ManaShield);
+        float const rate = shield ? shield->Effects[EFFECT_0].CalcValueMultiplier(player) : 1.0f;
+        return rate > 0.0f ? rate : 1.0f;
     }
 
-    inline int32 WardDamagePerMana(Player const* player)
+    inline int32 WardCapacity(Player* player, int32 pool)
     {
-        for (auto const& [id, application] : player->GetAppliedAuras())
-            if (SpellInfo const* info = application->GetBase()->GetSpellInfo())
-                if (application->GetBase()->GetCasterGUID() == player->GetGUID() && info->SpellName[0]
-                    && std::string_view(info->SpellName[0]) == "Arcane Shielding")
-                    return 2;
-        return 1;
-    }
-
-    inline void Refund(Player* player, AuraEffect* effect)
-    {
-        if (!effect || !player->IsAlive())
-            return;
-        int32 const unspentMana = (effect->GetAmount() - WardBase(player)) / WardDamagePerMana(player);
-        if (unspentMana > 0)
-            player->ModifyPower(POWER_MANA, unspentMana);
+        int32 amount = int32(float(pool) * WardShieldPct / WardCostPct / WardManaPerDamage(player));
+        for (uint32 empowered : EmpoweredManaShield)
+        {
+            AuraEffect const* rank = player->GetAuraEffect(empowered, EFFECT_0);
+            if (!rank)
+                continue;
+            AddPct(amount, rank->GetAmount());
+            amount += CalculatePct(int32(player->GetUInt32Value(
+                static_cast<uint16>(PLAYER_FIELD_COMBAT_RATING_1) + CR_DEFENSE_SKILL)), rank->GetMiscValueB());
+            break;
+        }
+        if (Aura const* surge = player->GetAura(ManaShieldSurge))
+            AddPct(amount, surge->GetSpellInfo()->Effects[EFFECT_1].CalcValue(player) * surge->GetStackAmount());
+        return std::max(1, amount);
     }
 
     inline int32 WardLeft(Player const* player)
@@ -203,22 +214,62 @@ namespace WcmeVanguard
         return ward ? std::max(0, ward->GetAmount()) : 0;
     }
 
+    inline void SetWardFade(Player* player, AuraEffect const* ward)
+    {
+        int32 const remaining = std::max(1, ward->GetBase()->GetDuration());
+        player->WcmeWardFadePerSecond = int32(int64(ward->GetAmount()) * IN_MILLISECONDS / remaining);
+        player->WcmeWardFadeMs = 0;
+    }
+
     inline AuraEffect* FireWard(Player* player)
     {
         int32 const pool = int32(std::min<uint32>(player->GetPower(POWER_MANA),
             CalculatePct(player->GetMaxPower(POWER_MANA), WardCostPct)));
+        if (pool <= 0)
+            return nullptr;
+        Aura* ward = player->GetAura(Ward);
+        int32 const capacity = WardCapacity(player, pool);
+        if (ward && capacity <= WardLeft(player))
+            return nullptr;
+        if (!player->AddAura(Drained, player))
+            return nullptr;
         player->ModifyPower(POWER_MANA, -pool);
         player->RemoveAurasDueToSpell(Armed);
-        Aura* ward = player->AddAura(Ward, player);
+        if (ward)
+        {
+            ward->SetMaxDuration(WardFadeMs);
+            ward->SetDuration(WardFadeMs);
+        }
+        else
+            ward = player->AddAura(Ward, player);
         AuraEffect* wardEffect = ward ? ward->GetEffect(EFFECT_0) : nullptr;
         if (!wardEffect)
         {
+            player->RemoveAurasDueToSpell(Drained);
             player->ModifyPower(POWER_MANA, pool);
             return nullptr;
         }
-        wardEffect->ChangeAmount(WardBase(player) + pool * WardDamagePerMana(player));
-        player->AddAura(Drained, player);
+        wardEffect->ChangeAmount(capacity);
+        SetWardFade(player, wardEffect);
+        player->RemoveAurasDueToSpell(ManaShieldSurge);
         return wardEffect;
+    }
+
+    inline void FadeWard(Player* player, uint32 diff)
+    {
+        AuraEffect* ward = player->GetAuraEffect(Ward, EFFECT_0);
+        if (!ward)
+            return;
+        player->WcmeWardFadeMs += diff;
+        if (player->WcmeWardFadeMs < WardFadeStepMs)
+            return;
+        int32 const fade = int32(int64(player->WcmeWardFadePerSecond) * player->WcmeWardFadeMs / IN_MILLISECONDS);
+        player->WcmeWardFadeMs = 0;
+        int32 const left = ward->GetAmount() - fade;
+        if (left > 0)
+            ward->ChangeAmount(left);
+        else
+            ward->GetBase()->Remove(AURA_REMOVE_BY_EXPIRE);
     }
 
     inline void KeepStrongestMark(Unit* enemy)
@@ -507,10 +558,10 @@ class spell_wcme_phaseblade_vanguard : public AuraScript
         if (!player || !damage)
             return;
 
-        if (AuraEffect* ward = player->GetAuraEffect(WcmeVanguard::Ward, EFFECT_0))
+        if (player->HasAura(WcmeVanguard::Ward))
         {
-            absorb = std::min<uint32>(damage, uint32(std::max<int32>(0, ward->GetAmount())));
-            _fromWard = absorb > 0;
+            absorb = std::min<uint32>(damage, uint32(WcmeVanguard::WardLeft(player)));
+            _fromWard = true;
             return;
         }
 
@@ -523,10 +574,9 @@ class spell_wcme_phaseblade_vanguard : public AuraScript
         AuraEffect* wardEffect = WcmeVanguard::FireWard(player);
         if (!wardEffect)
             return;
-        int32 const capacity = wardEffect->GetAmount();
         uint32 const underThreshold = health > threshold ? damage - (health - threshold) : damage;
-        absorb = std::min<uint32>(underThreshold, uint32(capacity));
-        _fromWard = absorb > 0;
+        absorb = std::min<uint32>(underThreshold, uint32(WcmeVanguard::WardLeft(player)));
+        _fromWard = true;
     }
 
     void AfterAbsorb(AuraEffect* /*effect*/, DamageInfo& /*damageInfo*/, uint32& absorbed)
@@ -583,23 +633,6 @@ class spell_wcme_phaseblade_vanguard : public AuraScript
     bool _fromWard = false;
 };
 
-// 9990088 - Overcharged Ward: gives back the mana it did not spend when it ends.
-class spell_wcme_overcharged_ward : public AuraScript
-{
-    PrepareAuraScript(spell_wcme_overcharged_ward);
-
-    void HandleRemove(AuraEffect const* effect, AuraEffectHandleModes /*mode*/)
-    {
-        if (Player* player = GetTarget()->ToPlayer())
-            WcmeVanguard::Refund(player, const_cast<AuraEffect*>(effect));
-    }
-
-    void Register() override
-    {
-        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_overcharged_ward::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
-    }
-};
-
 // Overcharged Ward is ready (9990087) in the Barrier with the card once Ward Drained is gone.
 class wcme_phaseblade_vanguard : public PlayerScript
 {
@@ -612,10 +645,11 @@ public:
             WcmeVanguard::Mark(player, spell->m_targets.GetUnitTarget(), WcmeVanguard::TauntMarkStacks);
     }
 
-    void OnPlayerUpdate(Player* player, uint32 /*diff*/) override
+    void OnPlayerUpdate(Player* player, uint32 diff) override
     {
         if (!player->HasAura(WcmeVanguard::Card))
             return;
+        WcmeVanguard::FadeWard(player, diff);
         bool const armed = player->HasAura(WcmeVanguard::Armed);
         if (!WcmeVanguard::Ready(player))
         {
@@ -623,7 +657,11 @@ public:
                 player->RemoveAurasDueToSpell(WcmeVanguard::Armed);
             return;
         }
-        if (!armed && !player->HasAura(WcmeVanguard::Ward) && !player->HasAura(WcmeVanguard::Drained))
+        if (player->HasAura(WcmeVanguard::Drained))
+            return;
+        if (player->HasAura(WcmeVanguard::Ward))
+            WcmeVanguard::FireWard(player);
+        else if (!armed)
             player->AddAura(WcmeVanguard::Armed, player);
     }
 };
@@ -811,7 +849,7 @@ class spell_wcme_phase_swap : public SpellScript
 
     static void Discharge(Player* player, AuraEffect* ward, std::list<Unit*> const& targets)
     {
-        int32 const charge = std::max(0, ward->GetAmount());
+        int32 const charge = WcmeVanguard::WardLeft(player);
         ward->ChangeAmount(0);
         ward->GetBase()->Remove(AURA_REMOVE_BY_DEFAULT);
         std::vector<Unit*> hit;
@@ -929,6 +967,8 @@ class spell_wcme_disrupting_pulse : public SpellScript
         {
             ward->SetMaxDuration(ward->GetDuration() + WcmeVanguard::PulseWardExtraMs);
             ward->SetDuration(ward->GetMaxDuration());
+            if (AuraEffect const* wardEffect = ward->GetEffect(EFFECT_0))
+                WcmeVanguard::SetWardFade(player, wardEffect);
         }
         std::list<Unit*> enemies = WcmeVanguard::EnemiesNear(player, center, 10.0f);
         enemies.remove(center);
@@ -962,4 +1002,4 @@ void AddSC_AscensionAdventurerCache()
 '@
 Edit-Core $file $anchor $replacement 'the AddSC_AscensionAdventurerCache loader'
 
-Edit-Core $file "    RegisterSpellScript(spell_wcme_manaforged_barrier);`n" "    RegisterSpellScript(spell_wcme_manaforged_barrier);`n    new wcme_phaseblade_vanguard();`n    RegisterSpellScript(spell_wcme_phaseblade_vanguard);`n    RegisterSpellScript(spell_wcme_overcharged_ward);`n    RegisterSpellScript(spell_wcme_phase_lunge);`n    RegisterSpellScript(spell_wcme_twin_strikes);`n    RegisterSpellScript(spell_wcme_phase_swap);`n    RegisterSpellScript(spell_wcme_disrupting_pulse);`n    RegisterSpellScript(spell_wcme_phase_mark);`n" 'the Mana-forged Barrier script registration'
+Edit-Core $file "    RegisterSpellScript(spell_wcme_manaforged_barrier);`n" "    RegisterSpellScript(spell_wcme_manaforged_barrier);`n    new wcme_phaseblade_vanguard();`n    RegisterSpellScript(spell_wcme_phaseblade_vanguard);`n    RegisterSpellScript(spell_wcme_phase_lunge);`n    RegisterSpellScript(spell_wcme_twin_strikes);`n    RegisterSpellScript(spell_wcme_phase_swap);`n    RegisterSpellScript(spell_wcme_disrupting_pulse);`n    RegisterSpellScript(spell_wcme_phase_mark);`n" 'the Mana-forged Barrier script registration'
