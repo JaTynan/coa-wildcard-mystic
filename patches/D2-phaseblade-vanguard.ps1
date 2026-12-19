@@ -16,9 +16,14 @@
 # - Ward up or down (James 19 Dec; all kept in the Legendary until tested, then split into Epics): Phase Lunge makes
 #   attacks miss you for the whole lunge; Twin
 #   Strikes' follow-ups add Arcane damage worth 10% of a standing ward, or give 1% maximum mana each when it is down;
-#   Phase Swap fires a ready ward (so it can open a fight), discharges a standing one into up to 5 taunted enemies, split
-#   between them (counts as a break); Disrupting Pulse (5% base mana) adds 2 sec to the ward, or
-#   its debuff lasts 5 sec.
+#   Phase Swap fires a ready ward (so it can open a fight), or discharges a standing one into the marked enemies, split
+#   between them (counts as a break); Disrupting Pulse (5% base mana) adds 2 sec to a standing ward.
+# - Phase Mark (9990109, 15 sec, up to 5 stacks, James 19 Dec: the build's second mechanic): each stack makes the enemy
+#   deal 3% less damage. Channeled Mana (277423, the Barrier's taunt) adds 1 stack (not on players); Phase Swap adds 3 to its
+#   target and up to 4 enemies within 8 yards of where you land (and taunts only its target); Disrupting Pulse adds 3 to up
+#   to 5 enemies (in place of its old -30% hit chance). Phase Lunge's strikes pop the mark for Arcane damage (9990110) worth
+#   15% of attack power per stack; Twin Strikes' follow-up pops it as if it had 2 more stacks. Auto attacks don't pop it,
+#   so marks stay up until you choose. Any Vanguard can add to or pop any mark (balance review, 19 Dec: placeholders until tested). Auto attacks don't pop it, so marks stay up until you choose.
 # - Phase Lunge (9990090): dash 15 yards forward as fast as the core allows a dash (28 yards a second, or 4x run speed,
 #   at most 50), striking up to 5 enemies in the path with your weapons (9990091, and 9990092 when dual wielding), swing
 #   them at the end, and 0.5 sec later dash back, moving backwards so you keep facing the enemy, striking again for half.
@@ -101,7 +106,15 @@ namespace WcmeVanguard
     constexpr uint32 Disrupted = 9990098;
     constexpr uint32 PulseBlast = 9990104;
     constexpr uint32 SwapTaunt = 9990105;
-    constexpr float SwapTauntRadius = 10.0f;
+    constexpr uint32 PhaseMark = 9990109;
+    constexpr uint32 MarkBurst = 9990110;
+    constexpr uint32 ChanneledMana = 277423;
+    constexpr int32 MarkBurstApPctPerStack = 15;
+    constexpr uint8 TwinPopExtraStacks = 2;
+    constexpr uint8 TauntMarkStacks = 1;
+    constexpr uint8 AbilityMarkStacks = 3;
+    constexpr float SwapMarkRadius = 8.0f;
+    constexpr size_t SwapMarkMaxTargets = 5;
     constexpr std::array<uint32, 3> CardTeaches = {9990095, 9990096, 9990097};
     constexpr uint32 WardCostPct = 25;
     constexpr int32 WardBasePerLevel = 20;
@@ -109,7 +122,6 @@ namespace WcmeVanguard
     constexpr int32 TwinWardDamagePct = 10;
     constexpr int32 TwinFollowUpManaPct = 1;
     constexpr int32 PulseWardExtraMs = 2000;
-    constexpr int32 PulseDisruptedWardDownMs = 5000;
     constexpr float RechargePerSwingOfSpeed = 0.75f;
     constexpr float LungeDistance = 15.0f;
     constexpr float LungeMaxSpeed = 50.0f;
@@ -199,6 +211,36 @@ namespace WcmeVanguard
         return wardEffect;
     }
 
+    inline void Mark(Player* player, Unit* enemy, uint8 stacks)
+    {
+        if (!enemy || !enemy->IsAlive() || !player->IsValidAttackTarget(enemy))
+            return;
+        Aura* mark = enemy->GetAura(PhaseMark);
+        if (!mark)
+        {
+            mark = player->AddAura(PhaseMark, enemy);
+            if (!mark)
+                return;
+            --stacks;
+        }
+        if (stacks)
+            mark->ModStackAmount(stacks);
+        else
+            mark->RefreshDuration();
+    }
+
+    inline bool Pop(Player* player, Unit* enemy, uint8 extraStacks)
+    {
+        Aura* mark = enemy ? enemy->GetAura(PhaseMark) : nullptr;
+        if (!mark || !enemy->IsAlive())
+            return false;
+        int32 const stacks = mark->GetStackAmount() + extraStacks;
+        mark->Remove();
+        int32 const damage = int32(player->GetTotalAttackPowerValue(BASE_ATTACK) * MarkBurstApPctPerStack * stacks / 100);
+        player->CastCustomSpell(MarkBurst, SPELLVALUE_BASE_POINT0, std::max(1, damage), enemy, true);
+        return true;
+    }
+
     inline void OnWardBroken(Player* player)
     {
         player->RemoveSpellCooldown(Lunge, true);
@@ -258,6 +300,7 @@ namespace WcmeVanguard
             player->CastCustomSpell(Strike, SPELLVALUE_BASE_POINT0, weaponPct, enemy, true);
             if (player->HasOffhandWeaponForAttack())
                 player->CastCustomSpell(StrikeOffHand, SPELLVALUE_BASE_POINT0, weaponPct, enemy, true);
+            Pop(player, enemy, 0);
         }
     }
 
@@ -367,6 +410,7 @@ class spell_wcme_phaseblade_vanguard : public AuraScript
         if (!enemy || !enemy->IsAlive() || !player->IsValidAttackTarget(enemy))
             return;
         player->CastCustomSpell(WcmeVanguard::TwinFollowUp, SPELLVALUE_BASE_POINT0, 100, enemy, true);
+        WcmeVanguard::Pop(player, enemy, WcmeVanguard::TwinPopExtraStacks);
         Empower(player, enemy);
         WcmeVanguard::Recharge(player, WcmeVanguard::SwingRechargeMs(player, BASE_ATTACK));
         if (!player->HasOffhandWeaponForAttack())
@@ -517,7 +561,15 @@ class spell_wcme_overcharged_ward : public AuraScript
 class wcme_phaseblade_vanguard : public PlayerScript
 {
 public:
-    wcme_phaseblade_vanguard() : PlayerScript("wcme_phaseblade_vanguard", {PLAYERHOOK_ON_UPDATE}) { }
+    wcme_phaseblade_vanguard() : PlayerScript("wcme_phaseblade_vanguard", {PLAYERHOOK_ON_UPDATE, PLAYERHOOK_ON_SPELL_CAST}) { }
+
+    void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
+    {
+        Unit* target = spell->m_targets.GetUnitTarget();
+        if (spell->GetSpellInfo()->Id == WcmeVanguard::ChanneledMana && player->HasAura(WcmeVanguard::Card) && target
+            && !target->IsPlayer())
+            WcmeVanguard::Mark(player, target, WcmeVanguard::TauntMarkStacks);
+    }
 
     void OnPlayerUpdate(Player* player, uint32 /*diff*/) override
     {
@@ -692,10 +744,12 @@ class spell_wcme_phase_swap : public SpellScript
             return;
         Interrupt(enemy);
         bool const swap = CanSwapWith(enemy);
-        std::list<Unit*> taunted = WcmeVanguard::EnemiesNear(player, swap ? static_cast<WorldObject*>(enemy) : player,
-            WcmeVanguard::SwapTauntRadius);
-        if (std::find(taunted.begin(), taunted.end(), enemy) == taunted.end())
-            taunted.push_back(enemy);
+        std::list<Unit*> marked;
+        marked.push_back(enemy);
+        for (Unit* near : WcmeVanguard::EnemiesNear(player, swap ? static_cast<WorldObject*>(enemy) : player,
+                 WcmeVanguard::SwapMarkRadius))
+            if (near != enemy && marked.size() < WcmeVanguard::SwapMarkMaxTargets)
+                marked.push_back(near);
         if (swap)
         {
             Position const mine = player->GetPosition();
@@ -703,11 +757,12 @@ class spell_wcme_phase_swap : public SpellScript
             player->NearTeleportTo(theirs.GetPositionX(), theirs.GetPositionY(), theirs.GetPositionZ(), player->GetOrientation());
             enemy->NearTeleportTo(mine.GetPositionX(), mine.GetPositionY(), mine.GetPositionZ(), enemy->GetOrientation());
         }
-        for (Unit* target : taunted)
-            player->CastSpell(target, WcmeVanguard::SwapTaunt, true);
+        player->CastSpell(enemy, WcmeVanguard::SwapTaunt, true);
         player->CastSpell(enemy, WcmeVanguard::PulseBlast, true);
+        for (Unit* target : marked)
+            WcmeVanguard::Mark(player, target, WcmeVanguard::AbilityMarkStacks);
         if (AuraEffect* ward = player->GetAuraEffect(WcmeVanguard::Ward, EFFECT_0))
-            Discharge(player, ward, taunted);
+            Discharge(player, ward, marked);
         else if (player->HasAura(WcmeVanguard::Armed))
             WcmeVanguard::FireWard(player);
     }
@@ -797,15 +852,13 @@ class spell_wcme_disrupting_pulse : public SpellScript
             ward->SetMaxDuration(ward->GetDuration() + WcmeVanguard::PulseWardExtraMs);
             ward->SetDuration(ward->GetMaxDuration());
         }
+        size_t hits = 0;
         for (Unit* enemy : WcmeVanguard::EnemiesNear(player, center, 10.0f))
         {
+            if (hits++ >= WcmeVanguard::SwapMarkMaxTargets)
+                break;
             player->CastSpell(enemy, WcmeVanguard::PulseBlast, true);
-            Aura* disrupted = player->AddAura(WcmeVanguard::Disrupted, enemy);
-            if (disrupted && !ward)
-            {
-                disrupted->SetMaxDuration(WcmeVanguard::PulseDisruptedWardDownMs);
-                disrupted->SetDuration(WcmeVanguard::PulseDisruptedWardDownMs);
-            }
+            WcmeVanguard::Mark(player, enemy, WcmeVanguard::AbilityMarkStacks);
         }
     }
 

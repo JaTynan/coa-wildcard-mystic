@@ -7,7 +7,7 @@
 -- the rows listed in wcme_owned first, and so does this file for its own rows. Not tested in game: unverified.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 9990086), ('spell_threat', 9990091),
     ('spell_threat', 9990092), ('spell_threat', 9990095), ('spell_threat', 9990104),
-    ('spell_threat', 9990106);
+    ('spell_threat', 9990106), ('spell_threat', 9990110);
 -- The card's proc (20 = melee auto attacks 4 + melee spells 16; the script keeps only triggered weapon strikes such as
 -- Windfury, James 17 Dec): each auto attack or extra attack, landed or missed (HitMask 9335: hit, crit, miss, dodge, parry, block, absorb, full block; James 18 Dec), takes 75% of that weapon's speed off Ward Drained (150% with one weapon) and can trigger Power Surge.
 DELETE FROM `spell_proc` WHERE `SpellId` = 9990086;
@@ -18,9 +18,10 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 -- Phase Lunge's and Twin Strikes' strikes (9990091, 9990092, 9990106) cause 100% extra threat (9990095 now deals no damage,
 -- so its old row is removed and not re-added); Disrupting Pulse's small blast (9990104, James 18 Dec:
 -- "more for tagging mobs and threat") causes three times its damage as threat.
-DELETE FROM `spell_threat` WHERE `entry` IN (9990091, 9990092, 9990095, 9990104, 9990106);
+-- Popping a Phase Mark (9990110, James 19 Dec) causes double its damage as threat.
+DELETE FROM `spell_threat` WHERE `entry` IN (9990091, 9990092, 9990095, 9990104, 9990106, 9990110);
 INSERT INTO `spell_threat` (`entry`, `flatMod`, `pctMod`, `apPctMod`) VALUES (9990091, 0, 2, 0), (9990092, 0, 2, 0),
-    (9990104, 0, 3, 0), (9990106, 0, 2, 0);
+    (9990104, 0, 3, 0), (9990106, 0, 2, 0), (9990110, 0, 2, 0);
 -- The card teaches Phase Lunge through the enchant system; the patch's script teaches the other three while the card is on.
 DELETE FROM `wcme_enchant_teach` WHERE `enchant_spell` = 9990086;
 INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES

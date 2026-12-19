@@ -19,6 +19,8 @@ RADIANT = 9990008
 BARRIER_SHIELD = 9990009
 BARRIER_PENALTY = 9990010
 BARRIER_MINDSET = 9990011
+PHASE_MARK = 9990109              # Phaseblade's mark: the enemy deals 10% less damage until popped (James 19 Dec)
+MARK_BURST = 9990110              # popping a Phase Mark: Arcane damage from attack power (the server sets it)
 BARRIER_LOOK = 9990108            # hidden: the Barrier's shield look, moved off the stance (Vanguard's ward wears it instead)
 POWER_SURGE = 9990012
 # Spellbook entries for the signature racials (patches/62-racial-spellbook.ps1 teaches them): passive, they do nothing
@@ -716,7 +718,8 @@ SPELLS[VANGUARD_CARD] = ('Phaseblade Vanguard',
                           '6 sec, up to 20 damage per level plus 1 per mana eaten (2 with Arcane Shielding). It gives back the '
                           'mana it did not spend. With little mana left you get a small ward. It then needs 20 sec to recharge. Each auto attack or extra attack (such as Windfury), hit or miss, takes '
                           'off 75% of that weapon\'s speed, or 150% if you hold one weapon. If damage breaks the ward, Phase Lunge is ready again. Your landed auto '
-                          'attacks can trigger Power Surge, once every 6 sec. Teaches Phase Lunge, Twin Strikes, Phase '
+                          'attacks can trigger Power Surge, once every 6 sec. Channeled Mana (1 stack, not on players), Phase Swap and Disrupting Pulse (3 '
+                          'stacks) put Phase Mark on enemies (3% less damage dealt per stack, up to 5, 15 sec); Phase Lunge and Twin Strikes pop it. Teaches Phase Lunge, Twin Strikes, Phase '
                           'Swap and Disrupting Pulse.',
                           '', ICON_BLINK, 0, [(DUMMY, 0, 0), (SCHOOL_ABSORB, -1, ALL_SCHOOLS)], {4: PASSIVE})
 SPELLS[VANGUARD_ARMED] = ('Overcharged Ward',
@@ -735,7 +738,8 @@ SPELLS[VANGUARD_DRAINED] = ('Ward Drained',
 SPELLS[PHASE_LUNGE] = ('Phase Lunge',
                        'Dash up to 15 yards forward, striking up to 5 enemies in your path with your weapons. At the end '
                        'your weapons swing at once, then after a moment you dash back to where you started, striking '
-                       'again for half damage. Attacks against you miss for the whole lunge. Below 50% health the cooldown is 6 sec. Not while rooted.',
+                       'again for half damage. Attacks against you miss for the whole lunge. Each strike pops the Phase Mark '
+                       'on that enemy (anyone\'s): it bursts for Arcane damage equal to 15% of your attack power per stack, with high threat. Below 50% health the cooldown is 6 sec. Not while rooted.',
                        '', ICON_BLINK, 0, [],
                        {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 12000, 40: 0, 46: RANGE_SELF, 71: EFFECT_DUMMY,
                         74: 1, 86: TARGET_CASTER, 131: VISUAL_BLINK, 205: GLOBAL_COOLDOWN, 206: 1000})
@@ -752,8 +756,8 @@ SPELLS[LUNGING] = ('Phase Lunge', 'Lunging.', '', ICON_BLINK, 0, [(DUMMY, 0, 0)]
 SPELLS[TWIN_STRIKES] = ('Twin Strikes',
                         'Leap at an enemy within 10 yards. Your next melee attack or ability within 15 sec is '
                         'followed at once by another strike for 100% weapon damage, with both weapons when dual '
-                        'wielding, and high threat. '
-                        'Each follow-up hit recharges Overcharged Ward like an auto attack. Ward up: each follow-up also '
+                        'wielding, and high threat. The follow-up pops the Phase Mark on the target as if it had 2 '
+                        'more stacks. Each follow-up hit recharges Overcharged Ward like an auto attack. Ward up: each follow-up also '
                         'deals Arcane damage equal to 10% of what is left on Overcharged Ward. Ward down: each '
                         'follow-up restores 1% of your maximum mana. Each time Overcharged Ward breaks, the cooldown drops by 10 sec. Off the global cooldown. '
                         'Not while lunging.',
@@ -767,20 +771,20 @@ SPELLS[TWIN_FOLLOW_UP] = ('Twin Strikes', 'Main hand follow-up strike from Twin 
                           {4: 0, 40: 0, 46: RANGE_100_YARDS, 71: WEAPON_PERCENT_DAMAGE, 74: 1, 80: 99,
                            86: TARGET_ENEMY, 131: VISUAL_STORMSTRIKE, 213: MELEE, 216: ONE, 225: PHYSICAL})
 SPELLS[PHASE_SWAP] = ('Phase Swap',
-                      'Swap places with an enemy, interrupting its spellcasting and hitting it for a little Arcane '
-                      'damage, then taunt it and every enemy within 10 yards of you for 3 sec. Players, bosses and '
-                      'enemies that are rooted, stunned or cannot be moved are interrupted and taunted but stay put. '
-                      'Ward ready: it fires now, so you can open a fight with it. Ward up: Discharge. Overcharged Ward ends, and what was left on it is split as Arcane '
-                      'damage with high threat between up to 5 taunted enemies; this counts as the ward breaking.',
+                      'Swap places with an enemy, interrupting its spellcasting, hitting it for a little Arcane '
+                      'damage and taunting it for 3 sec. It and up to 4 more enemies within 8 yards of where you land '
+                      'get 3 stacks of Phase Mark. Players, bosses and enemies that are rooted, stunned or cannot be moved are '
+                      'interrupted and taunted but stay put. Ward ready: it fires now, so you can open a fight with it. '
+                      'Ward up: Discharge. Overcharged Ward ends, and what was left on it is split as Arcane damage '
+                      'with high threat between the marked enemies; this counts as the ward breaking.',
                       '', ICON_SHADOWSTEP, 0, [],
                       {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 20000, 40: 0, 46: RANGE_20_YARDS, 71: EFFECT_DUMMY,
                        74: 1, 86: TARGET_ENEMY, 131: VISUAL_BLINK, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
                        225: ARCANE})
 SPELLS[DISRUPTING_PULSE] = ('Disrupting Pulse',
                             'An Arcane pulse at your target: enemies within 10 yards of it take a little Arcane damage '
-                            'with high threat and have 30% less chance to hit '
-                            'with attacks and spells for 3 sec. Ward up: Overcharged Ward lasts 2 sec longer. Ward down: the '
-                            'debuff lasts 5 sec. 2 charges, each recharging in 90 sec.',
+                            'with high threat, and up to 5 of them get 3 stacks of Phase Mark. Ward up: Overcharged Ward lasts 2 sec longer. '
+                            '2 charges, each recharging in 90 sec.',
                             '', ICON_PSYCHIC_SCREAM, 0, [],
                             {4: 0, 12: STANCE_MANAFORGED_BARRIER, 40: 0, 46: RANGE_40_YARDS, 71: EFFECT_DUMMY, 74: 1,
                              86: TARGET_ENEMY, 204: 5, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
@@ -791,6 +795,15 @@ SPELLS[PULSE_BLAST] = ('Disrupting Pulse', 'A small Arcane blast with high threa
 SPELLS[SWAP_TAUNT] = ('Phase Swap', 'Taunted.', 'Taunted.', ICON_SHADOWSTEP, 0, [(MOD_TAUNT, 0, 0)],
                       {4: DEBUFF, 40: LASTS_3_SEC_EXACT, 46: RANGE_100_YARDS, 72: ATTACK_ME, 75: 1, 86: TARGET_ENEMY,
                        87: TARGET_ENEMY, 213: 0})
+SPELLS[PHASE_MARK] = ('Phase Mark',
+                      'Marked by Phaseblade Vanguard: deals 3% less damage per stack, up to 5 stacks. Phase Lunge and '
+                      'Twin Strikes pop the mark.',
+                      'Damage dealt reduced by 3% per stack.', ICON_ARCANE_EXPLOSION, 5,
+                      [(MOD_DAMAGE_PERCENT_DONE, -3, ALL_SCHOOLS)], {4: DEBUFF, 40: LASTS_15_SEC})
+SPELLS[MARK_BURST] = ('Phase Mark', 'A popped Phase Mark bursts for Arcane damage with high threat.', '',
+                      ICON_ARCANE_EXPLOSION, 0, [],
+                      {4: 0, 40: 0, 46: RANGE_100_YARDS, 71: SCHOOL_DAMAGE, 74: 1, 80: 0, 86: TARGET_ENEMY,
+                       131: VISUAL_ARCANE_BLAST, 213: MAGIC, 216: ONE, 225: ARCANE})  # damage from attack power, set by the server
 SPELLS[DISRUPTED] = ('Disrupted', 'Chance to hit with attacks and spells reduced by 30%.',
                      'Chance to hit reduced by 30%.', ICON_PSYCHIC_SCREAM, 0,
                      [(MOD_HIT_CHANCE, -30, 0), (MOD_SPELL_HIT_CHANCE, -30, ALL_SCHOOLS)],
