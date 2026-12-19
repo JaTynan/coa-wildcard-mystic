@@ -1,7 +1,8 @@
 # Wildcard server: standing instructions for every session
 
-Read `docs/agents/operating-model.md` first, then the open GitHub issue labelled `handoff` (where the last session
-stopped: `gh api 'repos/JaTynan/coa-wildcard-mystic/issues?labels=handoff'`). What James has already decided:
+Read `docs/agents/problem-solving.md` (James's method for any problem) and `docs/agents/operating-model.md`
+first, then the open GitHub issue labelled `handoff` (where the last session stopped:
+`gh api 'repos/JaTynan/coa-wildcard-mystic/issues?labels=handoff'`). What James has already decided:
 `docs/agents/decisions.md` and `docs/balance/rulebook.md`; nothing else repeats those. In short:
 
 - James sets strategy, gives game direction and merges. You lead delivery, incidents and change control without
