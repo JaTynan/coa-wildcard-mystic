@@ -19,7 +19,7 @@ RADIANT = 9990008
 BARRIER_SHIELD = 9990009
 BARRIER_PENALTY = 9990010
 BARRIER_MINDSET = 9990011
-PHASE_MARK = 9990109              # Phaseblade's mark: the enemy deals 10% less damage until popped (James 19 Dec)
+PHASE_MARK = 9990109              # Phaseblade's mark: the enemy deals 3% less damage per stack until popped (James 19 Dec)
 MARK_BURST = 9990110              # popping a Phase Mark: Arcane damage from attack power (the server sets it)
 BARRIER_LOOK = 9990108            # hidden: the Barrier's shield look, moved off the stance (Vanguard's ward wears it instead)
 POWER_SURGE = 9990012
@@ -171,6 +171,7 @@ ICON_CALL_STABLED_PET, ICON_BESTIAL_WRATH = 1522, 1680
 WEAPON_PERCENT_DAMAGE, EFFECT_DUMMY, MOD_HIT_CHANCE, MOD_SPELL_HIT_CHANCE = 31, 3, 54, 55
 MOD_ATTACKER_MELEE_HIT_CHANCE, MOD_ATTACKER_RANGED_HIT_CHANCE, MOD_ATTACKER_SPELL_HIT_CHANCE = 184, 185, 186
 REQUIRES_OFF_HAND = 0x01000000     # AttributesEx3 (column 7)
+ALWAYS_HIT = 0x00040000            # AttributesEx3 (column 7): can't miss, be resisted or be dodged
 TARGET_CASTER, RANGE_SELF, RANGE_MELEE, RANGE_20_YARDS, RANGE_40_YARDS = 1, 1, 2, 3, 5
 LASTS_3_SEC_EXACT, LASTS_4_SEC, LASTS_6_SEC, LASTS_20_SEC = 27, 35, 32, 18
 GLOBAL_COOLDOWN = 133              # start recovery category (column 205)
@@ -719,7 +720,7 @@ SPELLS[VANGUARD_CARD] = ('Phaseblade Vanguard',
                           'mana it did not spend. With little mana left you get a small ward. It then needs 20 sec to recharge. Each auto attack or extra attack (such as Windfury), hit or miss, takes '
                           'off 75% of that weapon\'s speed, or 150% if you hold one weapon. If damage breaks the ward, Phase Lunge is ready again. Your landed auto '
                           'attacks can trigger Power Surge, once every 6 sec. Channeled Mana (1 stack), Phase Swap and Disrupting Pulse (3 '
-                          'stacks) put Phase Mark on enemies, not players, (3% less damage dealt per stack, up to 5, 15 sec); Phase Lunge and Twin Strikes pop it. Teaches Phase Lunge, Twin Strikes, Phase '
+                          'stacks) put Phase Mark on enemies, not players, (3% less damage dealt per stack, up to 5, 2 on bosses, 15 sec); Phase Lunge and Twin Strikes pop it. Teaches Phase Lunge, Twin Strikes, Phase '
                           'Swap and Disrupting Pulse.',
                           '', ICON_BLINK, 0, [(DUMMY, 0, 0), (SCHOOL_ABSORB, -1, ALL_SCHOOLS)], {4: PASSIVE})
 SPELLS[VANGUARD_ARMED] = ('Overcharged Ward',
@@ -796,14 +797,14 @@ SPELLS[SWAP_TAUNT] = ('Phase Swap', 'Taunted.', 'Taunted.', ICON_SHADOWSTEP, 0, 
                       {4: DEBUFF, 40: LASTS_3_SEC_EXACT, 46: RANGE_100_YARDS, 72: ATTACK_ME, 75: 1, 86: TARGET_ENEMY,
                        87: TARGET_ENEMY, 213: 0})
 SPELLS[PHASE_MARK] = ('Phase Mark',
-                      'Marked by Phaseblade Vanguard: deals 3% less damage per stack, up to 5 stacks. Phase Lunge and '
+                      'Marked by Phaseblade Vanguard: deals 3% less damage per stack, up to 5 stacks (2 on bosses). Phase Lunge and '
                       'Twin Strikes pop the mark.',
                       'Damage dealt reduced by 3% per stack.', ICON_ARCANE_EXPLOSION, 5,
                       [(MOD_DAMAGE_PERCENT_DONE, -3, ALL_SCHOOLS)], {4: DEBUFF, 40: LASTS_15_SEC})
 SPELLS[MARK_BURST] = ('Phase Mark', 'A popped Phase Mark bursts for Arcane damage with high threat.', '',
                       ICON_ARCANE_EXPLOSION, 0, [],
                       {4: 0, 40: 0, 46: RANGE_100_YARDS, 71: SCHOOL_DAMAGE, 74: 1, 80: 0, 86: TARGET_ENEMY,
-                       131: VISUAL_ARCANE_BLAST, 213: MAGIC, 216: ONE, 225: ARCANE})  # damage from attack power, set by the server
+                       7: ALWAYS_HIT, 131: VISUAL_ARCANE_BLAST, 213: MAGIC, 216: ONE, 225: ARCANE})  # damage from attack power, set by the server
 SPELLS[DISRUPTED] = ('Disrupted', 'Chance to hit with attacks and spells reduced by 30%.',
                      'Chance to hit reduced by 30%.', ICON_PSYCHIC_SCREAM, 0,
                      [(MOD_HIT_CHANCE, -30, 0), (MOD_SPELL_HIT_CHANCE, -30, ALL_SCHOOLS)],

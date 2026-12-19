@@ -23,7 +23,8 @@
 #   target and up to 4 enemies within 8 yards of where you land (and taunts only its target); Disrupting Pulse adds 3 to up
 #   to 5 enemies, its target first (its blast still hits every enemy in range) (in place of its old -30% hit chance). Phase Lunge's strikes pop the mark for Arcane damage (9990110) worth
 #   15% of attack power per stack; Twin Strikes' follow-up pops it as if it had 2 more stacks. Auto attacks don't pop it,
-#   so marks stay up until you choose. Any Vanguard can add to or pop any mark (balance review, 19 Dec: placeholders until tested). Auto attacks don't pop it, so marks stay up until you choose.
+#   so marks stay up until you choose. Bosses hold at most 2 stacks (6%), so the mark never becomes a must-have raid
+#   debuff. The burst can't miss. Any Vanguard can add to or pop any mark (balance review, 19 Dec: placeholders until tested).
 # - Phase Lunge (9990090): dash 15 yards forward as fast as the core allows a dash (28 yards a second, or 4x run speed,
 #   at most 50), striking up to 5 enemies in the path with your weapons (9990091, and 9990092 when dual wielding), swing
 #   them at the end, and 0.5 sec later dash back, moving backwards so you keep facing the enemy, striking again for half.
@@ -33,9 +34,9 @@
 #   broken ward; leap at an enemy within 10 yards, and your next landed melee attack or ability is followed at once by a
 #   strike with each weapon (9990106, 9990092). Phase Swap interrupts only what a normal interrupt could, moves only
 #   free-moving creatures (not players, bosses, pets, totems, triggers, rooted or stunned creatures, or grip-immune
-#   ones), hits the target with a small Arcane blast (9990104) and taunts enemies within 10 yards for 3 sec (9990105).
+#   ones), hits the target with a small Arcane blast (9990104) and taunts only that target for 3 sec (9990105).
 #   Disrupting Pulse (James's numbers, 16 Dec) has 2 charges, each back in 90 sec; enemies within 10 yards of the
-#   target take the small Arcane blast and have 30% less chance to hit for 3 sec (9990098); the client's charge
+#   target take the small Arcane blast and get Phase Mark stacks (above); the client's charge
 #   category 9002 matches (client-patch/custom_spells.py).
 # Run by the build from the workspace root, after every earlier script. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -103,7 +104,6 @@ namespace WcmeVanguard
     constexpr uint32 TwinFollowUp = 9990106;
     constexpr uint32 Phasing = 9990093;
     constexpr uint32 Lunging = 9990094;
-    constexpr uint32 Disrupted = 9990098;
     constexpr uint32 PulseBlast = 9990104;
     constexpr uint32 SwapTaunt = 9990105;
     constexpr uint32 PhaseMark = 9990109;
@@ -113,6 +113,8 @@ namespace WcmeVanguard
     constexpr uint8 TwinPopExtraStacks = 2;
     constexpr uint8 TauntMarkStacks = 1;
     constexpr uint8 AbilityMarkStacks = 3;
+    constexpr uint8 MarkMaxStacks = 5;
+    constexpr uint8 BossMarkMaxStacks = 2;
     constexpr float SwapMarkRadius = 8.0f;
     constexpr size_t SwapMarkMaxTargets = 5;
     constexpr std::array<uint32, 3> CardTeaches = {9990095, 9990096, 9990097};
@@ -211,10 +213,16 @@ namespace WcmeVanguard
         return wardEffect;
     }
 
-    inline void Mark(Player* player, Unit* enemy, uint8 stacks)
+    inline bool CanMark(Player* player, Unit* enemy)
     {
-        if (!enemy || enemy->IsPlayer() || !enemy->IsAlive() || !player->IsValidAttackTarget(enemy))
-            return;
+        return enemy && !enemy->IsPlayer() && enemy->IsAlive() && player->IsValidAttackTarget(enemy);
+    }
+
+    inline bool Mark(Player* player, Unit* enemy, uint8 stacks)
+    {
+        if (!CanMark(player, enemy))
+            return false;
+        uint8 const cap = IsBoss(enemy) ? BossMarkMaxStacks : MarkMaxStacks;
         Aura* mark = enemy->GetAura(PhaseMark);
         if (mark && !mark->GetCaster())
         {
@@ -225,13 +233,16 @@ namespace WcmeVanguard
         {
             mark = player->AddAura(PhaseMark, enemy);
             if (!mark)
-                return;
+                return false;
             --stacks;
         }
-        if (stacks)
-            mark->ModStackAmount(stacks);
+        int32 const room = std::max(0, int32(cap) - int32(mark->GetStackAmount()));
+        int32 const added = std::min(int32(stacks), room);
+        if (added > 0)
+            mark->ModStackAmount(added);
         else
             mark->RefreshDuration();
+        return true;
     }
 
     inline bool Pop(Player* player, Unit* enemy, uint8 extraStacks)
@@ -748,10 +759,11 @@ class spell_wcme_phase_swap : public SpellScript
         Interrupt(enemy);
         bool const swap = CanSwapWith(enemy);
         std::list<Unit*> marked;
-        marked.push_back(enemy);
+        if (WcmeVanguard::CanMark(player, enemy))
+            marked.push_back(enemy);
         for (Unit* near : WcmeVanguard::EnemiesNear(player, swap ? static_cast<WorldObject*>(enemy) : player,
                  WcmeVanguard::SwapMarkRadius))
-            if (near != enemy && marked.size() < WcmeVanguard::SwapMarkMaxTargets)
+            if (near != enemy && marked.size() < WcmeVanguard::SwapMarkMaxTargets && WcmeVanguard::CanMark(player, near))
                 marked.push_back(near);
         if (swap)
         {
@@ -822,7 +834,7 @@ class spell_wcme_phase_swap : public SpellScript
 };
 
 // 9990097 - Disrupting Pulse: 2 charges, 90 sec each; enemies within 10 yards of the target take a small Arcane blast
-// with high threat (9990104) and get 30% less chance to hit for 3 sec (9990098).
+// with high threat (9990104); the target and up to 4 more get 3 Phase Mark stacks (9990109); a standing ward lasts 2 sec more.
 class spell_wcme_disrupting_pulse : public SpellScript
 {
     PrepareSpellScript(spell_wcme_disrupting_pulse);
@@ -862,8 +874,8 @@ class spell_wcme_disrupting_pulse : public SpellScript
         for (Unit* enemy : enemies)
         {
             player->CastSpell(enemy, WcmeVanguard::PulseBlast, true);
-            if (marks++ < WcmeVanguard::SwapMarkMaxTargets)
-                WcmeVanguard::Mark(player, enemy, WcmeVanguard::AbilityMarkStacks);
+            if (marks < WcmeVanguard::SwapMarkMaxTargets && WcmeVanguard::Mark(player, enemy, WcmeVanguard::AbilityMarkStacks))
+                ++marks;
         }
     }
 
