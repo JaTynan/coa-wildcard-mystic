@@ -17908,3 +17908,179 @@ $register = "    RegisterSpellScript(spell_wcme_b30b_improved_demonic_tactics);`
 $text = $text.Replace($loader, $classes.Replace("`r`n", "`n") + $loader + $register)
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 31 group A (19 Dec 2026; CODE-IDS rows). Bound in the batch's sql/enchants rows.
+# - Manaripper, Duskripper, Dawnripper, Flameripper and Frostripper (the five Wildcard Rip copies, 904000-904090):
+#   each tick adds 1.28% of (attack power + spell power of the copy's magic school) per combo point, worked out when
+#   the finisher lands, plus the Rip idols' per-point bonus as stock Rip has. Nothing was bound to these chains, so
+#   they only did their per-point base damage.
+# - Firefall and Frostfall (Wildcard copies 284677 and 284664, all four ranks): the final star gives Hot Streak or
+#   Fingers of Frost only when the caster knows that talent (or has the Random-mode rune 973827), as the text says;
+#   it was given to everyone.
+# - Firefall, Frostfall and Shadowfall (every rank of the Wildcard chains 284677, 284664, 284650 and of the Mystic
+#   Enchant copies 1587884, 1587840, 1587796): the effect ends when the caster changes shapeshift form (into or out of
+#   any form), loses control (stun, fear, confuse, charm) or mounts, as every copy's text says.
+#   spell_wcme_b31a_fall_cancel checks the effect each second (the star ticks keep Starfall's own script, which only
+#   holds the stars), and the core's Shadowfall tick script (spell_ascension_wildcard_shadowfall_tick) now ends the
+#   effect on animal form, mount or loss of control.
+Write-Host "Patch: ability review batch 31 group A (Wildcard Rip copies, Firefall, Frostfall and Shadowfall)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 31 group A (19 Dec 2026). Its sql/enchants rows bind the aura scripts.
+namespace WcmeB31A
+{
+static constexpr float RipperPowerPerPoint = 0.0128f;
+static constexpr uint32 IdolOfFeralShadows = 34241;
+static constexpr uint32 IdolOfWorship = 60774;
+static constexpr uint32 RandomModeRune = 973827;
+static constexpr uint32 FirefallFirstRank = 284677;
+static constexpr std::array<uint32, 6> HotStreakRanks = { 44445, 44446, 44448, 1144445, 1144446, 1144448 };
+static constexpr std::array<uint32, 5> FingersOfFrostRanks = { 44543, 44545, 944543, 1144543, 1144545 };
+
+template <std::size_t N>
+static bool HasAnyAura(Unit const* unit, std::array<uint32, N> const& ids)
+{
+    for (uint32 id : ids)
+        if (unit->HasAura(id))
+            return true;
+    return false;
+}
+
+static bool FallInterrupted(Unit const* caster)
+{
+    return caster->GetCreatureType() == CREATURE_TYPE_BEAST || caster->IsMounted() ||
+        caster->HasUnitState(UNIT_STATE_CONTROLLED) || caster->IsCharmed();
+}
+}
+
+class spell_wcme_b31a_ripper : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b31a_ripper);
+
+    bool Load() override
+    {
+        Unit* caster = GetCaster();
+        return caster && caster->IsPlayer();
+    }
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = false;
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        uint8 const points = caster->ToPlayer()->GetComboPoints();
+        if (!points)
+            return;
+
+        if (AuraEffect const* idol = caster->GetAuraEffect(WcmeB31A::IdolOfFeralShadows, EFFECT_0))
+            amount += points * idol->GetAmount();
+        else if (AuraEffect const* idol2 = caster->GetAuraEffect(WcmeB31A::IdolOfWorship, EFFECT_0))
+            amount += points * idol2->GetAmount();
+
+        SpellSchoolMask magic = SpellSchoolMask(GetSpellInfo()->GetSchoolMask() & ~SPELL_SCHOOL_MASK_NORMAL);
+        if (!magic)
+            magic = GetSpellInfo()->GetSchoolMask();
+        float const power = caster->GetTotalAttackPowerValue(BASE_ATTACK) +
+            float(std::max(0, caster->SpellBaseDamageBonusDone(magic)));
+        amount += int32(power * WcmeB31A::RipperPowerPerPoint * points);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b31a_ripper::CalcAmount, EFFECT_0,
+            SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+class spell_wcme_b31a_fall_final_star : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b31a_fall_final_star);
+
+    void HandleFinalStar(AuraEffect const* /*aurEff*/)
+    {
+        Unit* owner = GetTarget();
+        if (owner->HasAura(WcmeB31A::RandomModeRune))
+            return;
+        bool const firefall = GetSpellInfo()->GetFirstRankSpell()->Id == WcmeB31A::FirefallFirstRank;
+        if (firefall ? WcmeB31A::HasAnyAura(owner, WcmeB31A::HotStreakRanks) :
+            WcmeB31A::HasAnyAura(owner, WcmeB31A::FingersOfFrostRanks))
+            return;
+        PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b31a_fall_final_star::HandleFinalStar, EFFECT_1,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b31a_fall_cancel : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b31a_fall_cancel);
+
+    ShapeshiftForm _castForm = FORM_NONE;
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        _castForm = GetTarget()->GetShapeshiftForm();
+    }
+
+    void HandleTick(AuraEffect const* /*aurEff*/)
+    {
+        Unit* owner = GetTarget();
+        if (owner->GetShapeshiftForm() == _castForm && !WcmeB31A::FallInterrupted(owner))
+            return;
+        PreventDefaultAction();
+        Remove(AURA_REMOVE_BY_CANCEL);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b31a_fall_cancel::HandleApply, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b31a_fall_cancel::HandleTick, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b31a_ripper);`n" +
+    "    RegisterSpellScript(spell_wcme_b31a_fall_final_star);`n" +
+    "    RegisterSpellScript(spell_wcme_b31a_fall_cancel);`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionWildcardShadowfall.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$dummy = "    void HandleDummy(SpellEffIndex)`n    {`n        GetCaster()->CastSpell(GetHitUnit(), uint32(GetEffectValue()), true);`n    }`n"
+if (([regex]::Matches($text, [regex]::Escape($dummy))).Count -ne 1) { throw "Core changed: AscensionWildcardShadowfall.cpp has no single HandleDummy body" }
+$replacement = @'
+    void HandleDummy(SpellEffIndex)
+    {
+        Unit* caster = GetCaster();
+        // Wildcard (patch 55): animal form, mount or loss of control ends the stars (ability review batch 31 group A).
+        if (caster->GetCreatureType() == CREATURE_TYPE_BEAST || caster->IsMounted() ||
+            caster->HasUnitState(UNIT_STATE_CONTROLLED) || caster->IsCharmed())
+        {
+            if (SpellInfo const* spellInfo = GetTriggeringSpell())
+                caster->RemoveAurasDueToSpell(spellInfo->Id);
+            return;
+        }
+        caster->CastSpell(GetHitUnit(), uint32(GetEffectValue()), true);
+    }
+
+'@
+$text = $text.Replace($dummy, $replacement.Replace("`r`n", "`n"))
+Set-Content $file $text -NoNewline
+}
+
