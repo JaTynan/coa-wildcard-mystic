@@ -103,7 +103,8 @@ DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'c
     'spell_ascension_tinker_ability', 'spell_ascension_dimensional_divergence',
     'spell_hero_paladin_judgement_unsealed', 'spell_ascension_reborn_saber_slash',
     'aura_ascension_stormcloak', 'spell_dru_survival_instincts', 'spell_rog_rupture',
-    'spell_pal_sacred_shield_dummy', 'spell_pal_sacred_shield') AND `o`.`id` = `s`.`spell_id`;
+    'spell_pal_sacred_shield_dummy', 'spell_pal_sacred_shield', 'spell_dru_starfall_dummy', 'spell_dru_starfall_aoe',
+    'spell_ascension_wildcard_shadowfall_tick') AND `o`.`id` = `s`.`spell_id`;
 -- Core and base proc rows that file 252 replaces (Dreadnaught, Second Sunrise, The Art of War, Juggernaut, Improved Consecration,
 -- Bloodbath), put back with the values the core ships, so removing file 252 restores them.
 INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
