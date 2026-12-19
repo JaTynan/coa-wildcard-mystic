@@ -134,7 +134,7 @@ namespace WcmeVanguard
     constexpr uint32 WardCostPct = 20;
     constexpr uint32 WardShieldPct = 15;
     constexpr int32 WardFadeMs = 10000;
-    constexpr uint32 WardFadeStepMs = 100;
+    constexpr uint32 WardFadeStepMs = 500;
     constexpr uint32 ManaShield = 1463;
     constexpr uint32 ManaShieldSurge = 828577;
     constexpr std::array<uint32, 3> EmpoweredManaShield = {102226, 102225, 102224};

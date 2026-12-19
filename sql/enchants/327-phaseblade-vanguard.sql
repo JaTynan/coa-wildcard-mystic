@@ -31,3 +31,5 @@ INSERT INTO `spell_threat` (`entry`, `flatMod`, `pctMod`, `apPctMod`) VALUES (99
 DELETE FROM `wcme_enchant_teach` WHERE `enchant_spell` = 9990086;
 INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
 (9990086, 9990090, 'Phaseblade Vanguard teaches Phase Lunge (patches/D2-phaseblade-vanguard.ps1)');
+-- The ward's old refund script is gone (James 19 Dec: the ward is now an automatic Mana Shield).
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_overcharged_ward';
