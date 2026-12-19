@@ -11,13 +11,13 @@
 #   for abilities), and the ward stops the part of that hit under 75% and every later hit, holding 20 damage per level
 #   plus 1 per mana spent, 2 with Arcane Shielding (James 18 Dec); unspent mana comes back when it ends (the flat part is used last). Ward Drained (9990089, 20 sec) follows; each auto attack or extra attack, landed or not (Windfury and
 #   other triggered weapon strikes; in or out of the Barrier, James 17 Dec) takes off 75% of that weapon's base speed, doubled with one weapon (two-hander, or one-hander with a shield), so recharge per
-#   second of swinging is the same for every setup; each enemy Phase Lunge strikes takes 2 sec off (missed swings count, James 18 Dec: a fully buffed attack-speed build reaches 100% ward uptime). Damage that breaks the ward makes Phase Lunge ready. A landed auto
+#   second of swinging is the same for every setup (missed swings count; abilities and Lunge's strikes don't, James 19 Dec; James 18 Dec: a fully buffed attack-speed build reaches 100% ward uptime). Damage that breaks the ward makes Phase Lunge ready. A landed auto
 #   attack can trigger Power Surge, at most once every 6 sec.
 # - Ward up or down (James 19 Dec; all kept in the Legendary until tested, then split into Epics): Phase Lunge makes
-#   attacks miss you for the whole lunge, and with the ward down each enemy struck takes 3 sec off Ward Drained; Twin
+#   attacks miss you for the whole lunge; Twin
 #   Strikes' follow-ups add Arcane damage worth 10% of a standing ward, or give 1% maximum mana each when it is down;
 #   Phase Swap fires a ready ward (so it can open a fight), discharges a standing one into up to 5 taunted enemies, split
-#   between them (counts as a break), or takes 6 sec off Ward Drained; Disrupting Pulse (5% base mana) adds 2 sec to the ward, or
+#   between them (counts as a break); Disrupting Pulse (5% base mana) adds 2 sec to the ward, or
 #   its debuff lasts 5 sec.
 # - Phase Lunge (9990090): dash 15 yards forward as fast as the core allows a dash (28 yards a second, or 4x run speed,
 #   at most 50), striking up to 5 enemies in the path with your weapons (9990091, and 9990092 when dual wielding), swing
@@ -106,11 +106,8 @@ namespace WcmeVanguard
     constexpr uint32 WardCostPct = 25;
     constexpr int32 WardBasePerLevel = 20;
     constexpr int32 WardThresholdPct = 75;
-    constexpr int32 RechargePerHitMs = 2000;
-    constexpr int32 RechargePerHitWardDownMs = 3000;
     constexpr int32 TwinWardDamagePct = 10;
     constexpr int32 TwinFollowUpManaPct = 1;
-    constexpr int32 SwapRechargeMs = 6000;
     constexpr int32 PulseWardExtraMs = 2000;
     constexpr int32 PulseDisruptedWardDownMs = 5000;
     constexpr float RechargePerSwingOfSpeed = 0.75f;
@@ -261,7 +258,6 @@ namespace WcmeVanguard
             player->CastCustomSpell(Strike, SPELLVALUE_BASE_POINT0, weaponPct, enemy, true);
             if (player->HasOffhandWeaponForAttack())
                 player->CastCustomSpell(StrikeOffHand, SPELLVALUE_BASE_POINT0, weaponPct, enemy, true);
-            Recharge(player, player->HasAura(Ward) ? RechargePerHitMs : RechargePerHitWardDownMs);
         }
     }
 
@@ -714,8 +710,6 @@ class spell_wcme_phase_swap : public SpellScript
             Discharge(player, ward, taunted);
         else if (player->HasAura(WcmeVanguard::Armed))
             WcmeVanguard::FireWard(player);
-        else
-            WcmeVanguard::Recharge(player, WcmeVanguard::SwapRechargeMs);
     }
 
     static void Discharge(Player* player, AuraEffect* ward, std::list<Unit*> const& targets)

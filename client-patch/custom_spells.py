@@ -729,14 +729,13 @@ SPELLS[VANGUARD_WARD] = ('Overcharged Ward',
                          ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {40: LASTS_6_SEC, 131: VISUAL_MANAFORGED_BARRIER})
 SPELLS[VANGUARD_DRAINED] = ('Ward Drained',
                             'Overcharged Ward is recharging. Each auto attack or extra attack, hit or miss, takes off 75% of that weapon\'s '
-                            'speed (150% with one weapon), and each enemy Phase Lunge strikes takes 2 sec off.',
+                            'speed (150% with one weapon).',
                             'Overcharged Ward is recharging. Land hits to recharge it faster.',
                             ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {4: 0x80000000 | DEBUFF, 40: LASTS_20_SEC})
 SPELLS[PHASE_LUNGE] = ('Phase Lunge',
                        'Dash up to 15 yards forward, striking up to 5 enemies in your path with your weapons. At the end '
                        'your weapons swing at once, then after a moment you dash back to where you started, striking '
-                       'again for half damage. Attacks against you miss for the whole lunge. Each enemy struck takes 2 '
-                       'sec off Ward Drained, or 3 sec while the ward is down. Below 50% health the cooldown is 6 sec. Not while rooted.',
+                       'again for half damage. Attacks against you miss for the whole lunge. Below 50% health the cooldown is 6 sec. Not while rooted.',
                        '', ICON_BLINK, 0, [],
                        {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 12000, 40: 0, 46: RANGE_SELF, 71: EFFECT_DUMMY,
                         74: 1, 86: TARGET_CASTER, 131: VISUAL_BLINK, 205: GLOBAL_COOLDOWN, 206: 1000})
@@ -772,8 +771,7 @@ SPELLS[PHASE_SWAP] = ('Phase Swap',
                       'damage, then taunt it and every enemy within 10 yards of you for 3 sec. Players, bosses and '
                       'enemies that are rooted, stunned or cannot be moved are interrupted and taunted but stay put. '
                       'Ward ready: it fires now, so you can open a fight with it. Ward up: Discharge. Overcharged Ward ends, and what was left on it is split as Arcane '
-                      'damage with high threat between up to 5 taunted enemies; this counts as the ward breaking. Ward recharging: takes 6 '
-                      'sec off Ward Drained.',
+                      'damage with high threat between up to 5 taunted enemies; this counts as the ward breaking.',
                       '', ICON_SHADOWSTEP, 0, [],
                       {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 20000, 40: 0, 46: RANGE_20_YARDS, 71: EFFECT_DUMMY,
                        74: 1, 86: TARGET_ENEMY, 131: VISUAL_BLINK, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
