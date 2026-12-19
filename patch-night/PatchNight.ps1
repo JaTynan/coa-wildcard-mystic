@@ -314,8 +314,8 @@ function FetchRepo {
             foreach ($retired in @('WildcardQuietLogin')) {
                 $old = Join-Path $addons $retired
                 if (Test-Path -LiteralPath $old) {
-                    Remove-Item -LiteralPath $old -Recurse -Force
-                    Log "Removed the retired $retired addon from $addons."
+                    try { Remove-Item -LiteralPath $old -Recurse -Force; Log "Removed the retired $retired addon from $addons." }
+                    catch { Log "Could not remove the retired $retired addon from ${addons}: $($_.Exception.Message)" 'WARN' }
                 }
             }
         }
