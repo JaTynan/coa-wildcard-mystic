@@ -12,7 +12,7 @@
 #   Shield's rate (Arcane Shielding makes it bigger), raised by Empowered Mana Shield (percent, and the capstone's defense
 #   rating part) and used-up Power Surge stacks (828577) the same way they raise Mana Shield (low mana, small ward). It
 #   fades evenly to nothing over 10 sec. Whenever Ward Drained clears while the ward is up, it fires again at once and
-#   refreshes (paying again), so attack speed sets how fast the ward burns mana. Ward Drained (9990089, 20 sec) follows; each auto attack or extra attack, landed or not (Windfury and
+#   refreshes (paying again) if the new ward is bigger than what is left, so attack speed sets how fast it burns mana. Ward Drained (9990089, 20 sec) follows; each auto attack or extra attack, landed or not (Windfury and
 #   other triggered weapon strikes; in or out of the Barrier, James 17 Dec) takes off 75% of that weapon's base speed, doubled with one weapon (two-hander, or one-hander with a shield), so recharge per
 #   second of swinging is the same for every setup (missed swings count; abilities and Lunge's strikes don't, James 19 Dec; James 18 Dec: a fully buffed attack-speed build reaches 100% ward uptime). Damage that breaks the ward makes Phase Lunge ready. A landed auto
 #   attack can trigger Power Surge, at most once every 6 sec.
@@ -203,11 +203,8 @@ namespace WcmeVanguard
                 static_cast<uint16>(PLAYER_FIELD_COMBAT_RATING_1) + CR_DEFENSE_SKILL)), rank->GetMiscValueB());
             break;
         }
-        if (Aura* surge = player->GetAura(ManaShieldSurge))
-        {
+        if (Aura const* surge = player->GetAura(ManaShieldSurge))
             AddPct(amount, surge->GetSpellInfo()->Effects[EFFECT_1].CalcValue(player) * surge->GetStackAmount());
-            surge->Remove();
-        }
         return std::max(1, amount);
     }
 
@@ -230,9 +227,14 @@ namespace WcmeVanguard
             CalculatePct(player->GetMaxPower(POWER_MANA), WardCostPct)));
         if (pool <= 0)
             return nullptr;
+        Aura* ward = player->GetAura(Ward);
+        int32 const capacity = WardCapacity(player, pool);
+        if (ward && capacity <= WardLeft(player))
+            return nullptr;
+        if (!player->AddAura(Drained, player))
+            return nullptr;
         player->ModifyPower(POWER_MANA, -pool);
         player->RemoveAurasDueToSpell(Armed);
-        Aura* ward = player->GetAura(Ward);
         if (ward)
         {
             ward->SetMaxDuration(WardFadeMs);
@@ -243,12 +245,13 @@ namespace WcmeVanguard
         AuraEffect* wardEffect = ward ? ward->GetEffect(EFFECT_0) : nullptr;
         if (!wardEffect)
         {
+            player->RemoveAurasDueToSpell(Drained);
             player->ModifyPower(POWER_MANA, pool);
             return nullptr;
         }
-        wardEffect->ChangeAmount(WardCapacity(player, pool));
+        wardEffect->ChangeAmount(capacity);
         SetWardFade(player, wardEffect);
-        player->AddAura(Drained, player);
+        player->RemoveAurasDueToSpell(ManaShieldSurge);
         return wardEffect;
     }
 
