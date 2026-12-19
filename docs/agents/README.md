@@ -1,5 +1,6 @@
 # Agents: who does what, and where Fable is spent
 
+How James approaches any problem (every agent follows it): `problem-solving.md`.
 How the work is split between James and the agents, and the six standing rules: `operating-model.md`.
 
 Fable usage is limited, so it is kept for judgement: deciding what to do and checking what was done. Cheaper models
