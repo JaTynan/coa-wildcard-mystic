@@ -18084,3 +18084,49 @@ $text = $text.Replace($dummy, $replacement.Replace("`r`n", "`n"))
 Set-Content $file $text -NoNewline
 }
 
+# ---- Ability review, batch 32 group B (19 Dec 2026; CODE-IDS rows). Bound in the batch's sql/enchants rows.
+# - Master of Arms, Epic copy 978709: when the Mortal Strike follow-up of Strength of Arms (965687, and its unused
+#   rank 2 965688) is used up by the ability it boosts, a holder of the Epic gains a stack of its own Master of Arms
+#   buff (978710, armor penetration rating from Strength, up to 2 stacks). The buff running out on its own gives none.
+Write-Host "Patch: ability review batch 32 group B (Master of Arms Epic)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 32 group B (19 Dec 2026). Its sql/enchants rows bind the aura script.
+namespace WcmeB32B
+{
+static constexpr uint32 MasterOfArmsEpic = 978709;
+static constexpr uint32 MasterOfArmsEpicBuff = 978710;
+}
+
+class spell_wcme_b32b_strength_of_arms_used : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b32b_strength_of_arms_used);
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE || GetDuration() <= 0)
+            return;
+        Unit* target = GetTarget();
+        if (target->HasAura(WcmeB32B::MasterOfArmsEpic))
+            target->CastSpell(target, WcmeB32B::MasterOfArmsEpicBuff, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b32b_strength_of_arms_used::AfterRemove, EFFECT_0,
+            SPELL_AURA_ADD_FLAT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b32b_strength_of_arms_used);`n")
+Set-Content $file $text -NoNewline
+}
