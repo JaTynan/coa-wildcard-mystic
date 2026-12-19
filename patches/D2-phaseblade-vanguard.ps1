@@ -13,6 +13,12 @@
 #   other triggered weapon strikes; in or out of the Barrier, James 17 Dec) takes off 75% of that weapon's base speed, doubled with one weapon (two-hander, or one-hander with a shield), so recharge per
 #   second of swinging is the same for every setup; each enemy Phase Lunge strikes takes 2 sec off (missed swings count, James 18 Dec: a fully buffed attack-speed build reaches 100% ward uptime). Damage that breaks the ward makes Phase Lunge ready. A landed auto
 #   attack can trigger Power Surge, at most once every 6 sec.
+# - Ward up or down (James 19 Dec; all kept in the Legendary until tested, then split into Epics): Phase Lunge makes
+#   attacks miss you for the whole lunge, and with the ward down each enemy struck takes 3 sec off Ward Drained; Twin
+#   Strikes' follow-ups add Arcane damage worth 10% of a standing ward, or give 1% maximum mana each when it is down;
+#   Phase Swap fires a ready ward (so it can open a fight), discharges a standing one into the taunted enemies (counts as
+#   a break), or takes 6 sec off Ward Drained; Disrupting Pulse (5% base mana) adds 2 sec to the ward, or
+#   its debuff lasts 5 sec.
 # - Phase Lunge (9990090): dash 15 yards forward as fast as the core allows a dash (28 yards a second, or 4x run speed,
 #   at most 50), striking up to 5 enemies in the path with your weapons (9990091, and 9990092 when dual wielding), swing
 #   them at the end, and 0.5 sec later dash back, moving backwards so you keep facing the enemy, striking again for half.
@@ -101,6 +107,12 @@ namespace WcmeVanguard
     constexpr int32 WardBasePerLevel = 20;
     constexpr int32 WardThresholdPct = 75;
     constexpr int32 RechargePerHitMs = 2000;
+    constexpr int32 RechargePerHitWardDownMs = 3000;
+    constexpr int32 TwinWardDamagePct = 10;
+    constexpr int32 TwinFollowUpManaPct = 1;
+    constexpr int32 SwapRechargeMs = 6000;
+    constexpr int32 PulseWardExtraMs = 2000;
+    constexpr int32 PulseDisruptedWardDownMs = 5000;
     constexpr float RechargePerSwingOfSpeed = 0.75f;
     constexpr float LungeDistance = 15.0f;
     constexpr float LungeMaxSpeed = 50.0f;
@@ -165,6 +177,36 @@ namespace WcmeVanguard
             player->ModifyPower(POWER_MANA, unspentMana);
     }
 
+    inline int32 WardLeft(Player const* player)
+    {
+        AuraEffect const* ward = player->GetAuraEffect(Ward, EFFECT_0);
+        return ward ? std::max(0, ward->GetAmount()) : 0;
+    }
+
+    inline AuraEffect* FireWard(Player* player)
+    {
+        int32 const pool = int32(std::min<uint32>(player->GetPower(POWER_MANA),
+            CalculatePct(player->GetMaxPower(POWER_MANA), WardCostPct)));
+        player->ModifyPower(POWER_MANA, -pool);
+        player->RemoveAurasDueToSpell(Armed);
+        Aura* ward = player->AddAura(Ward, player);
+        AuraEffect* wardEffect = ward ? ward->GetEffect(EFFECT_0) : nullptr;
+        if (!wardEffect)
+        {
+            player->ModifyPower(POWER_MANA, pool);
+            return nullptr;
+        }
+        wardEffect->ChangeAmount(WardBase(player) + pool * WardDamagePerMana(player));
+        player->AddAura(Drained, player);
+        return wardEffect;
+    }
+
+    inline void OnWardBroken(Player* player)
+    {
+        player->RemoveSpellCooldown(Lunge, true);
+        player->ModifySpellCooldown(TwinStrikes, -TwinStrikesPerWardBreakMs);
+    }
+
     inline void Lasting(Unit* unit, uint32 spell, int32 duration)
     {
         unit->RemoveAurasDueToSpell(spell);
@@ -218,7 +260,7 @@ namespace WcmeVanguard
             player->CastCustomSpell(Strike, SPELLVALUE_BASE_POINT0, weaponPct, enemy, true);
             if (player->HasOffhandWeaponForAttack())
                 player->CastCustomSpell(StrikeOffHand, SPELLVALUE_BASE_POINT0, weaponPct, enemy, true);
-            Recharge(player, RechargePerHitMs);
+            Recharge(player, player->HasAura(Ward) ? RechargePerHitMs : RechargePerHitWardDownMs);
         }
     }
 
@@ -328,11 +370,25 @@ class spell_wcme_phaseblade_vanguard : public AuraScript
         if (!enemy || !enemy->IsAlive() || !player->IsValidAttackTarget(enemy))
             return;
         player->CastCustomSpell(WcmeVanguard::TwinFollowUp, SPELLVALUE_BASE_POINT0, 100, enemy, true);
+        Empower(player, enemy);
         WcmeVanguard::Recharge(player, WcmeVanguard::SwingRechargeMs(player, BASE_ATTACK));
         if (!player->HasOffhandWeaponForAttack())
             return;
         player->CastCustomSpell(WcmeVanguard::StrikeOffHand, SPELLVALUE_BASE_POINT0, 100, enemy, true);
+        Empower(player, enemy);
         WcmeVanguard::Recharge(player, WcmeVanguard::SwingRechargeMs(player, OFF_ATTACK));
+    }
+
+    static void Empower(Player* player, Unit* enemy)
+    {
+        if (!player->HasAura(WcmeVanguard::Ward))
+        {
+            player->ModifyPower(POWER_MANA, int32(CalculatePct(player->GetMaxPower(POWER_MANA), WcmeVanguard::TwinFollowUpManaPct)));
+            return;
+        }
+        if (int32 const charge = CalculatePct(WcmeVanguard::WardLeft(player), WcmeVanguard::TwinWardDamagePct))
+            if (enemy->IsAlive())
+                player->CastCustomSpell(WcmeVanguard::PulseBlast, SPELLVALUE_BASE_POINT0, charge, enemy, true);
     }
 
     void HandleProc(ProcEventInfo& eventInfo)
@@ -380,20 +436,10 @@ class spell_wcme_phaseblade_vanguard : public AuraScript
         uint32 const health = player->GetHealth();
         if (health > threshold && health - threshold > damage)
             return;
-        int32 const pool = int32(std::min<uint32>(player->GetPower(POWER_MANA),
-            CalculatePct(player->GetMaxPower(POWER_MANA), WcmeVanguard::WardCostPct)));
-        player->ModifyPower(POWER_MANA, -pool);
-        player->RemoveAurasDueToSpell(WcmeVanguard::Armed);
-        Aura* ward = player->AddAura(WcmeVanguard::Ward, player);
-        AuraEffect* wardEffect = ward ? ward->GetEffect(EFFECT_0) : nullptr;
+        AuraEffect* wardEffect = WcmeVanguard::FireWard(player);
         if (!wardEffect)
-        {
-            player->ModifyPower(POWER_MANA, pool);
             return;
-        }
-        int32 const capacity = WcmeVanguard::WardBase(player) + pool * WcmeVanguard::WardDamagePerMana(player);
-        wardEffect->ChangeAmount(capacity);
-        player->AddAura(WcmeVanguard::Drained, player);
+        int32 const capacity = wardEffect->GetAmount();
         uint32 const underThreshold = health > threshold ? damage - (health - threshold) : damage;
         absorb = std::min<uint32>(underThreshold, uint32(capacity));
         _fromWard = absorb > 0;
@@ -416,8 +462,7 @@ class spell_wcme_phaseblade_vanguard : public AuraScript
         }
         ward->ChangeAmount(0);
         ward->GetBase()->Remove(AURA_REMOVE_BY_ENEMY_SPELL);
-        player->RemoveSpellCooldown(WcmeVanguard::Lunge, true);
-        player->ModifySpellCooldown(WcmeVanguard::TwinStrikes, -WcmeVanguard::TwinStrikesPerWardBreakMs);
+        WcmeVanguard::OnWardBroken(player);
     }
 
     void HandleApply(AuraEffect const* /*effect*/, AuraEffectHandleModes /*mode*/)
@@ -522,7 +567,7 @@ class spell_wcme_phase_lunge : public SpellScript
         std::vector<ObjectGuid> const path = WcmeVanguard::EnemiesOnPath(player, origin, target);
         uint32 const dashMs = WcmeVanguard::DashMs(player, origin, target);
         WcmeVanguard::Lasting(player, WcmeVanguard::Lunging, int32(dashMs * 2 + WcmeVanguard::LungePauseMs + 200));
-        WcmeVanguard::Lasting(player, WcmeVanguard::Phasing, int32(dashMs));
+        WcmeVanguard::Lasting(player, WcmeVanguard::Phasing, int32(dashMs * 2 + WcmeVanguard::LungePauseMs + 200));
         WcmeVanguard::Dash(player, target);
 
         player->m_Events.AddEventAtOffset([player, path]()
@@ -548,7 +593,7 @@ class spell_wcme_phase_lunge : public SpellScript
             Position const from = player->GetPosition();
             std::vector<ObjectGuid> const returnPath = WcmeVanguard::EnemiesOnPath(player, from, back);
             uint32 const returnMs = WcmeVanguard::DashMs(player, from, back);
-            WcmeVanguard::Lasting(player, WcmeVanguard::Phasing, int32(returnMs));
+            WcmeVanguard::Lasting(player, WcmeVanguard::Phasing, int32(returnMs + 200));
             WcmeVanguard::Dash(player, back, true);
             player->m_Events.AddEventAtOffset([player, returnPath]()
             {
@@ -664,6 +709,24 @@ class spell_wcme_phase_swap : public SpellScript
         for (Unit* target : taunted)
             player->CastSpell(target, WcmeVanguard::SwapTaunt, true);
         player->CastSpell(enemy, WcmeVanguard::PulseBlast, true);
+        if (AuraEffect* ward = player->GetAuraEffect(WcmeVanguard::Ward, EFFECT_0))
+            Discharge(player, ward, taunted);
+        else if (player->HasAura(WcmeVanguard::Armed))
+            WcmeVanguard::FireWard(player);
+        else
+            WcmeVanguard::Recharge(player, WcmeVanguard::SwapRechargeMs);
+    }
+
+    static void Discharge(Player* player, AuraEffect* ward, std::list<Unit*> const& targets)
+    {
+        int32 const charge = std::max(0, ward->GetAmount());
+        ward->ChangeAmount(0);
+        ward->GetBase()->Remove(AURA_REMOVE_BY_DEFAULT);
+        if (charge > 0)
+            for (Unit* target : targets)
+                if (target->IsAlive())
+                    player->CastCustomSpell(WcmeVanguard::PulseBlast, SPELLVALUE_BASE_POINT0, charge, target, true);
+        WcmeVanguard::OnWardBroken(player);
     }
 
     static void Interrupt(Unit* enemy)
@@ -730,10 +793,21 @@ class spell_wcme_disrupting_pulse : public SpellScript
         Unit* center = GetHitUnit();
         if (!player || !center)
             return;
+        Aura* ward = player->GetAura(WcmeVanguard::Ward);
+        if (ward)
+        {
+            ward->SetMaxDuration(ward->GetDuration() + WcmeVanguard::PulseWardExtraMs);
+            ward->SetDuration(ward->GetMaxDuration());
+        }
         for (Unit* enemy : WcmeVanguard::EnemiesNear(player, center, 10.0f))
         {
             player->CastSpell(enemy, WcmeVanguard::PulseBlast, true);
-            player->AddAura(WcmeVanguard::Disrupted, enemy);
+            Aura* disrupted = player->AddAura(WcmeVanguard::Disrupted, enemy);
+            if (disrupted && !ward)
+            {
+                disrupted->SetMaxDuration(WcmeVanguard::PulseDisruptedWardDownMs);
+                disrupted->SetDuration(WcmeVanguard::PulseDisruptedWardDownMs);
+            }
         }
     }
 

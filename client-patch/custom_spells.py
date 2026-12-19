@@ -735,8 +735,8 @@ SPELLS[VANGUARD_DRAINED] = ('Ward Drained',
 SPELLS[PHASE_LUNGE] = ('Phase Lunge',
                        'Dash up to 15 yards forward, striking up to 5 enemies in your path with your weapons. At the end '
                        'your weapons swing at once, then after a moment you dash back to where you started, striking '
-                       'again for half damage. Attacks against you miss while you dash. Each enemy struck takes 2 sec '
-                       'off Ward Drained. Below 50% health the cooldown is 6 sec. Not while rooted.',
+                       'again for half damage. Attacks against you miss for the whole lunge. Each enemy struck takes 2 '
+                       'sec off Ward Drained, or 3 sec while the ward is down. Below 50% health the cooldown is 6 sec. Not while rooted.',
                        '', ICON_BLINK, 0, [],
                        {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 12000, 40: 0, 46: RANGE_SELF, 71: EFFECT_DUMMY,
                         74: 1, 86: TARGET_CASTER, 131: VISUAL_BLINK, 205: GLOBAL_COOLDOWN, 206: 1000})
@@ -754,8 +754,10 @@ SPELLS[TWIN_STRIKES] = ('Twin Strikes',
                         'Leap at an enemy within 10 yards. Your next melee attack or ability within 15 sec is '
                         'followed at once by another strike for 100% weapon damage, with both weapons when dual '
                         'wielding, and high threat. '
-                        'Each follow-up hit recharges Overcharged Ward like an auto attack. Each time damage breaks '
-                        'Overcharged Ward, the cooldown drops by 10 sec. Off the global cooldown. Not while lunging.',
+                        'Each follow-up hit recharges Overcharged Ward like an auto attack. Ward up: each follow-up also '
+                        'deals Arcane damage equal to 10% of what is left on Overcharged Ward. Ward down: each '
+                        'follow-up restores 1% of your maximum mana. Each time Overcharged Ward breaks, the cooldown drops by 10 sec. Off the global cooldown. '
+                        'Not while lunging.',
                         '', ICON_BLADE_FLURRY, 0, [],
                         {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 30000, 40: 0, 46: RANGE_10_YARDS,
                          71: EFFECT_DUMMY, 74: 1, 86: TARGET_ENEMY, 131: VISUAL_BLINK, 213: 0})
@@ -768,7 +770,10 @@ SPELLS[TWIN_FOLLOW_UP] = ('Twin Strikes', 'Main hand follow-up strike from Twin 
 SPELLS[PHASE_SWAP] = ('Phase Swap',
                       'Swap places with an enemy, interrupting its spellcasting and hitting it for a little Arcane '
                       'damage, then taunt it and every enemy within 10 yards of you for 3 sec. Players, bosses and '
-                      'enemies that are rooted, stunned or cannot be moved are interrupted and taunted but stay put.',
+                      'enemies that are rooted, stunned or cannot be moved are interrupted and taunted but stay put. '
+                      'Ward ready: it fires now, so you can open a fight with it. Ward up: Discharge. Overcharged Ward ends, and what was left on it hits every taunted enemy '
+                      'as Arcane damage with high threat; this counts as the ward breaking. Ward recharging: takes 6 '
+                      'sec off Ward Drained.',
                       '', ICON_SHADOWSTEP, 0, [],
                       {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 20000, 40: 0, 46: RANGE_20_YARDS, 71: EFFECT_DUMMY,
                        74: 1, 86: TARGET_ENEMY, 131: VISUAL_BLINK, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
@@ -776,11 +781,12 @@ SPELLS[PHASE_SWAP] = ('Phase Swap',
 SPELLS[DISRUPTING_PULSE] = ('Disrupting Pulse',
                             'An Arcane pulse at your target: enemies within 10 yards of it take a little Arcane damage '
                             'with high threat and have 30% less chance to hit '
-                            'with attacks and spells for 3 sec. 2 charges, each recharging in 90 sec.',
+                            'with attacks and spells for 3 sec. Ward up: Overcharged Ward lasts 2 sec longer. Ward down: the '
+                            'debuff lasts 5 sec. 2 charges, each recharging in 90 sec.',
                             '', ICON_PSYCHIC_SCREAM, 0, [],
                             {4: 0, 12: STANCE_MANAFORGED_BARRIER, 40: 0, 46: RANGE_40_YARDS, 71: EFFECT_DUMMY, 74: 1,
-                             86: TARGET_ENEMY, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
-                             225: ARCANE})
+                             86: TARGET_ENEMY, 204: 5, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
+                             225: ARCANE})  # 204: costs 5% of base mana, which comes out of the next ward
 SPELLS[PULSE_BLAST] = ('Disrupting Pulse', 'A small Arcane blast with high threat.', '', ICON_PSYCHIC_SCREAM, 0, [],
                        {4: 0, 40: 0, 46: RANGE_100_YARDS, 71: SCHOOL_DAMAGE, 74: 1, 80: 99, 86: TARGET_ENEMY,
                         131: VISUAL_ARCANE_BLAST, 213: MAGIC, 216: ONE, 225: ARCANE, 229: as_float(0.2)})
