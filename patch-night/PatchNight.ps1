@@ -309,6 +309,15 @@ function FetchRepo {
                 Copy-Item $addon.FullName $addons -Recurse -Force
                 Log "Updated the $($addon.Name) addon in $addons."
             }
+            # Addon folders renamed in the repo (WildcardQuietLogin became !WildcardQuietLogin on 19 Dec 2026 so it
+            # loads first); the old copy would load as a second addon.
+            foreach ($retired in @('WildcardQuietLogin')) {
+                $old = Join-Path $addons $retired
+                if (Test-Path -LiteralPath $old) {
+                    try { Remove-Item -LiteralPath $old -Recurse -Force; Log "Removed the retired $retired addon from $addons." }
+                    catch { Log "Could not remove the retired $retired addon from ${addons}: $($_.Exception.Message)" 'WARN' }
+                }
+            }
         }
         # Third-party addons for everyone (addon\third-party-addons.txt), each pinned to a commit of its own GitHub
         # repository, downloaded only when its pin changes, a folder is missing or an "off" addon's .toc would load it;

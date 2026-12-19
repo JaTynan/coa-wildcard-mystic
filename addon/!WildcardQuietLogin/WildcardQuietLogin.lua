@@ -2,7 +2,12 @@
 -- until 20 seconds after you enter the world, lines that addons print and server notices are held back, except the
 -- weekly event, bot and player counts, party and group news, and anything that looks like an error or warning.
 -- Channel join notices are always held. Only the main chat window is touched, never the combat log. An addon line
--- printed in the same frame as a chat event slips through.
+-- printed in the same frame as a chat event slips through, unless it is one of the bot addon and server banners in
+-- DROP (James, 19 Dec 2026: players do not need the CoA Bots, AzerothCore, SquidBots Lite or CoA Bots UI lines),
+-- which are held even when a keep pattern matches. The folder name starts with "!" so the addon loads before the
+-- others and sees their load-time prints. Every DROP pattern is anchored to the start of the line, so chat from
+-- people, which the client prefixes with a channel or name, never matches. The rename (19 Dec) started a new saved
+-- variables file, so /loginmsgs off had to be set again.
 -- Chat from people (say, whispers, party, guild, channels and so on) is never held. When the window closes, one line
 -- says how many were held; /loginmsgs shows them, /loginmsgs off turns the filter off for the account (on again with
 -- /loginmsgs on).
@@ -15,6 +20,11 @@ local KEEP = {
 	"%d+%s+%a*%s*bots?", "bots?[%a%s]*:%s*%d", "playerbot", "players? online",
 	"part[yi]", "group", "raid", "leader", "invit", "loot", "difficulty",
 	"error", "fail", "cannot", "can't", "not found", "missing", "outdated", "warning", "invalid",
+}
+
+local DROP = {
+	"^coa bots v%d", "^%[coabotui", "^squidbots lite:", "^azerothcore", "^welcome to an azerothcore",
+	"^this server runs on azerothcore",
 }
 
 local HELD_EVENTS = {
@@ -51,7 +61,16 @@ local function Plain(text)
 	return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1"))
 end
 
+local function Dropped(text)
+	local plain = Plain(text):lower():gsub("^%s+", "")
+	for _, pattern in ipairs(DROP) do
+		if plain:find(pattern) then return true end
+	end
+	return false
+end
+
 local function Wanted(text)
+	if Dropped(text) then return false end
 	if text:lower():find("|cffff[0-5]%x[0-5]%x") then return true end
 	local plain = Plain(text):lower()
 	for _, pattern in ipairs(KEEP) do
@@ -102,6 +121,10 @@ local function Hook(frame)
 	local original = frame.AddMessage
 	originals[frame] = original
 	frame.AddMessage = function(self, text, ...)
+		if Holding() and type(text) == "string" and Dropped(text) then
+			Hold(text)
+			return
+		end
 		if fromEventAt == GetTime() then
 			return original(self, text, ...)
 		end

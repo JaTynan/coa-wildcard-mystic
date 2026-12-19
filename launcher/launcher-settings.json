@@ -3,7 +3,10 @@
   "realm": "wow.jtlab.cc",
   "clientArchiveUrl": "",
   "clientArchiveBytes": 46456369152,
-  "remove": [],
+  "remove": [
+    "Interface\\AddOns\\WildcardQuietLogin\\WildcardQuietLogin.toc",
+    "Interface\\AddOns\\WildcardQuietLogin\\WildcardQuietLogin.lua"
+  ],
   "optionalAddons": [
     "DragonUI",
     "DragonUI_Options",
