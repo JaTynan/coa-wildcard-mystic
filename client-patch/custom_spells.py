@@ -718,8 +718,8 @@ SPELLS[VANGUARD_CARD] = ('Phaseblade Vanguard',
                           '6 sec, up to 20 damage per level plus 1 per mana eaten (2 with Arcane Shielding). It gives back the '
                           'mana it did not spend. With little mana left you get a small ward. It then needs 20 sec to recharge. Each auto attack or extra attack (such as Windfury), hit or miss, takes '
                           'off 75% of that weapon\'s speed, or 150% if you hold one weapon. If damage breaks the ward, Phase Lunge is ready again. Your landed auto '
-                          'attacks can trigger Power Surge, once every 6 sec. Channeled Mana (1 stack, not on players), Phase Swap and Disrupting Pulse (3 '
-                          'stacks) put Phase Mark on enemies (3% less damage dealt per stack, up to 5, 15 sec); Phase Lunge and Twin Strikes pop it. Teaches Phase Lunge, Twin Strikes, Phase '
+                          'attacks can trigger Power Surge, once every 6 sec. Channeled Mana (1 stack), Phase Swap and Disrupting Pulse (3 '
+                          'stacks) put Phase Mark on enemies, not players, (3% less damage dealt per stack, up to 5, 15 sec); Phase Lunge and Twin Strikes pop it. Teaches Phase Lunge, Twin Strikes, Phase '
                           'Swap and Disrupting Pulse.',
                           '', ICON_BLINK, 0, [(DUMMY, 0, 0), (SCHOOL_ABSORB, -1, ALL_SCHOOLS)], {4: PASSIVE})
 SPELLS[VANGUARD_ARMED] = ('Overcharged Ward',
@@ -783,7 +783,7 @@ SPELLS[PHASE_SWAP] = ('Phase Swap',
                        225: ARCANE})
 SPELLS[DISRUPTING_PULSE] = ('Disrupting Pulse',
                             'An Arcane pulse at your target: enemies within 10 yards of it take a little Arcane damage '
-                            'with high threat, and up to 5 of them get 3 stacks of Phase Mark. Ward up: Overcharged Ward lasts 2 sec longer. '
+                            'with high threat, and the target and up to 4 more get 3 stacks of Phase Mark. Ward up: Overcharged Ward lasts 2 sec longer. '
                             '2 charges, each recharging in 90 sec.',
                             '', ICON_PSYCHIC_SCREAM, 0, [],
                             {4: 0, 12: STANCE_MANAFORGED_BARRIER, 40: 0, 46: RANGE_40_YARDS, 71: EFFECT_DUMMY, 74: 1,

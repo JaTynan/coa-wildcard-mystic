@@ -19,9 +19,9 @@
 #   Phase Swap fires a ready ward (so it can open a fight), or discharges a standing one into the marked enemies, split
 #   between them (counts as a break); Disrupting Pulse (5% base mana) adds 2 sec to a standing ward.
 # - Phase Mark (9990109, 15 sec, up to 5 stacks, James 19 Dec: the build's second mechanic): each stack makes the enemy
-#   deal 3% less damage. Channeled Mana (277423, the Barrier's taunt) adds 1 stack (not on players); Phase Swap adds 3 to its
+#   deal 3% less damage. Channeled Mana (277423, the Barrier's taunt) adds 1 stack (no marks on players for now); Phase Swap adds 3 to its
 #   target and up to 4 enemies within 8 yards of where you land (and taunts only its target); Disrupting Pulse adds 3 to up
-#   to 5 enemies (in place of its old -30% hit chance). Phase Lunge's strikes pop the mark for Arcane damage (9990110) worth
+#   to 5 enemies, its target first (its blast still hits every enemy in range) (in place of its old -30% hit chance). Phase Lunge's strikes pop the mark for Arcane damage (9990110) worth
 #   15% of attack power per stack; Twin Strikes' follow-up pops it as if it had 2 more stacks. Auto attacks don't pop it,
 #   so marks stay up until you choose. Any Vanguard can add to or pop any mark (balance review, 19 Dec: placeholders until tested). Auto attacks don't pop it, so marks stay up until you choose.
 # - Phase Lunge (9990090): dash 15 yards forward as fast as the core allows a dash (28 yards a second, or 4x run speed,
@@ -213,9 +213,14 @@ namespace WcmeVanguard
 
     inline void Mark(Player* player, Unit* enemy, uint8 stacks)
     {
-        if (!enemy || !enemy->IsAlive() || !player->IsValidAttackTarget(enemy))
+        if (!enemy || enemy->IsPlayer() || !enemy->IsAlive() || !player->IsValidAttackTarget(enemy))
             return;
         Aura* mark = enemy->GetAura(PhaseMark);
+        if (mark && !mark->GetCaster())
+        {
+            mark->Remove();
+            mark = nullptr;
+        }
         if (!mark)
         {
             mark = player->AddAura(PhaseMark, enemy);
@@ -565,10 +570,8 @@ public:
 
     void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
     {
-        Unit* target = spell->m_targets.GetUnitTarget();
-        if (spell->GetSpellInfo()->Id == WcmeVanguard::ChanneledMana && player->HasAura(WcmeVanguard::Card) && target
-            && !target->IsPlayer())
-            WcmeVanguard::Mark(player, target, WcmeVanguard::TauntMarkStacks);
+        if (spell->GetSpellInfo()->Id == WcmeVanguard::ChanneledMana && player->HasAura(WcmeVanguard::Card))
+            WcmeVanguard::Mark(player, spell->m_targets.GetUnitTarget(), WcmeVanguard::TauntMarkStacks);
     }
 
     void OnPlayerUpdate(Player* player, uint32 /*diff*/) override
@@ -852,13 +855,15 @@ class spell_wcme_disrupting_pulse : public SpellScript
             ward->SetMaxDuration(ward->GetDuration() + WcmeVanguard::PulseWardExtraMs);
             ward->SetDuration(ward->GetMaxDuration());
         }
-        size_t hits = 0;
-        for (Unit* enemy : WcmeVanguard::EnemiesNear(player, center, 10.0f))
+        std::list<Unit*> enemies = WcmeVanguard::EnemiesNear(player, center, 10.0f);
+        enemies.remove(center);
+        enemies.push_front(center);
+        size_t marks = 0;
+        for (Unit* enemy : enemies)
         {
-            if (hits++ >= WcmeVanguard::SwapMarkMaxTargets)
-                break;
             player->CastSpell(enemy, WcmeVanguard::PulseBlast, true);
-            WcmeVanguard::Mark(player, enemy, WcmeVanguard::AbilityMarkStacks);
+            if (marks++ < WcmeVanguard::SwapMarkMaxTargets)
+                WcmeVanguard::Mark(player, enemy, WcmeVanguard::AbilityMarkStacks);
         }
     }
 
