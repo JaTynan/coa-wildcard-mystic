@@ -15,10 +15,11 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
     `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`,
     `Chance`, `Cooldown`, `Charges`) VALUES
 (9990086, 0, 0, 0, 0, 0, 20, 1, 2, 9335, 0, 2, 0, 100, 0, 0),
--- Phase Mark (9990109, James 19 Dec): its owner's direct Arcane damage pops it (school 64; taken melee, none and magic
--- class spells 0x22020; damage, on hit, hit or crit; triggered spells count, so Arcane Missiles' missiles do). The
--- script skips the kit's own blasts (9990104, 9990110) and other players' damage.
-(9990109, 64, 0, 0, 0, 0, 139296, 1, 2, 3, 2, 0, 0, 100, 0, 0);
+-- Phase Mark (9990109, James 19 Dec): its owner's direct Arcane damage pops it (school 64; taken melee, ranged, none
+-- and magic class spells 0x22220; damage, on hit, hit or crit; triggered spells pass here so the script can let
+-- channels such as Arcane Missiles count). The script skips procs that fire on their own, the kit's own blasts
+-- (9990104, 9990110), a hit that sets off Twin Strikes, and other players' damage.
+(9990109, 64, 0, 0, 0, 0, 139808, 1, 2, 3, 2, 0, 0, 100, 0, 0);
 -- Phase Lunge's and Twin Strikes' strikes (9990091, 9990092, 9990106) cause 100% extra threat (9990095 now deals no damage,
 -- so its old row is removed and not re-added); Disrupting Pulse's small blast (9990104, James 18 Dec:
 -- "more for tagging mobs and threat") causes three times its damage as threat.

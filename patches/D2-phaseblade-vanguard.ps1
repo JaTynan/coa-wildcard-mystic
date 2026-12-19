@@ -23,8 +23,8 @@
 #   target and up to 4 enemies within 8 yards of where you land (and taunts only its target); Disrupting Pulse adds 3 to up
 #   to 5 enemies, its target first (its blast still hits every enemy in range) (in place of its old -30% hit chance). Phase Lunge's strikes pop the mark for Arcane damage (9990110) worth
 #   15% of attack power or spell power, whichever is higher, per stack (James 19 Dec: no restrictive builds); Twin
-#   Strikes' follow-up pops it as if it had 2 more stacks; your other direct Arcane damage (Arcane Barrage, Arcane
-#   Explosion and the like) pops it too (spell_proc row in sql 327). Auto attacks don't pop it,
+#   Strikes' follow-up pops it as if it had 2 more stacks; Arcane damage from spells you cast or channel (Arcane Barrage, Arcane Shot,
+#   Arcane Explosion, Arcane Missiles and the like; not procs) pops it too (spell_proc row in sql 327). Auto attacks don't pop it,
 #   so marks stay up until you choose. Bosses hold at most 2 stacks (6%), so the mark never becomes a must-have raid
 #   debuff. The burst can't miss. Each Vanguard keeps their own marks and adds to or pops only their own; only the
 #   strongest mark on an enemy lowers its damage (James 19 Dec, like Sunder vs Expose Armor: another player must not strip
@@ -857,7 +857,8 @@ class spell_wcme_phase_swap : public SpellScript
 };
 
 // 9990109 - Phase Mark: each Vanguard keeps their own mark (only the strongest on an enemy lowers its damage); its
-// owner's direct Arcane damage pops it (James 19 Dec), except the kit's own blasts.
+// owner's direct Arcane damage from spells they cast or channel pops it (James 19 Dec); not procs that fire on
+// their own, the kit's own blasts, or a hit that sets off Twin Strikes (the follow-up pops it with 2 more stacks).
 class spell_wcme_phase_mark : public AuraScript
 {
     PrepareAuraScript(spell_wcme_phase_mark);
@@ -867,9 +868,17 @@ class spell_wcme_phase_mark : public AuraScript
         Unit* actor = eventInfo.GetActor();
         SpellInfo const* spell = eventInfo.GetSpellInfo();
         DamageInfo* damage = eventInfo.GetDamageInfo();
-        return actor && actor->IsPlayer() && actor->GetGUID() == GetCasterGUID() && spell
-            && spell->Id != WcmeVanguard::PulseBlast && spell->Id != WcmeVanguard::MarkBurst
-            && damage && damage->GetDamage() > 0;
+        if (!actor || !actor->IsPlayer() || actor->GetGUID() != GetCasterGUID() || !spell
+            || spell->Id == WcmeVanguard::PulseBlast || spell->Id == WcmeVanguard::MarkBurst
+            || !damage || !damage->GetDamage() || actor->HasAura(WcmeVanguard::TwinReady))
+            return false;
+        Spell const* cast = eventInfo.GetProcSpell();
+        if (cast && cast->IsTriggered())
+        {
+            SpellInfo const* source = cast->GetTriggeredByAuraSpellInfo();
+            return source && source->IsChanneled();
+        }
+        return true;
     }
 
     void HandleProc(ProcEventInfo& eventInfo)
