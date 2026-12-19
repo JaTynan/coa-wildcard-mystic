@@ -20,8 +20,8 @@
 #   between them (counts as a break); Disrupting Pulse (5% base mana) adds 2 sec to a standing ward.
 # - Phase Mark (9990109, 15 sec, up to 5 stacks, James 19 Dec: the build's second mechanic): each stack makes the enemy
 #   deal 3% less damage. Channeled Mana (277423, the Barrier's taunt) adds 1 stack (no marks on players for now); Phase Swap adds 3 to its
-#   target and up to 4 enemies within 8 yards of where you land (and taunts only its target); Disrupting Pulse adds 3 to up
-#   to 5 enemies, its target first (its blast still hits every enemy in range) (in place of its old -30% hit chance). Phase Lunge's strikes pop the mark for Arcane damage (9990110) worth
+#   target and up to 4 enemies within 8 yards of where you land (and taunts only its target); Disrupting Pulse adds 3 to every
+#   enemy within 10 yards of its target and then lowers the hit chance of every enemy carrying your mark. Phase Lunge's strikes pop the mark for Arcane damage (9990110) worth
 #   15% of attack power or spell power, whichever is higher, per stack (James 19 Dec: no restrictive builds); Twin
 #   Strikes' follow-up pops it as if it had 2 more stacks; Arcane damage from spells you cast or channel (Arcane Barrage, Arcane Shot,
 #   Arcane Explosion, Arcane Missiles and the like; not procs) pops it too (spell_proc row in sql 327). Auto attacks don't pop it,
@@ -39,9 +39,9 @@
 #   strike with each weapon (9990106, 9990092). Phase Swap interrupts only what a normal interrupt could, moves only
 #   free-moving creatures (not players, bosses, pets, totems, triggers, rooted or stunned creatures, or grip-immune
 #   ones), hits the target with a small Arcane blast (9990104) and taunts only that target for 3 sec (9990105).
-#   Disrupting Pulse (James's numbers, 16 Dec) has 2 charges, each back in 90 sec; enemies within 10 yards of the
-#   target take the small Arcane blast and get Phase Mark stacks (above); the client's charge
-#   category 9002 matches (client-patch/custom_spells.py).
+#   Disrupting Pulse (James 19 Dec: one long cooldown, 3 min, no charges): every enemy within 10 yards of the target
+#   takes the small Arcane blast and gets 3 Phase Mark stacks, then every enemy within 40 yards carrying your mark has
+#   5% less chance to hit per stack (25% at 5, 10% on a boss) for 6 sec (9990098).
 # Run by the build from the workspace root, after every earlier script. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -118,6 +118,9 @@ namespace WcmeVanguard
     constexpr uint8 TauntMarkStacks = 1;
     constexpr uint8 AbilityMarkStacks = 3;
     constexpr uint8 MarkMaxStacks = 5;
+    constexpr int32 PulseHitPctPerStack = 5;
+    constexpr float PulseDisruptRadius = 40.0f;
+    constexpr uint32 Disrupted = 9990098;
     constexpr int32 MarkPctPerStack = -3;
     constexpr uint8 BossMarkMaxStacks = 2;
     constexpr float SwapMarkRadius = 8.0f;
@@ -275,7 +278,8 @@ namespace WcmeVanguard
         mark->Remove();
         float const power = std::max(player->GetTotalAttackPowerValue(BASE_ATTACK),
             float(player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_ARCANE)));
-        int32 const damage = int32(power * MarkBurstPowerPctPerStack * stacks / 100);
+        int32 const damage = int32(std::max(power, player->GetTotalAttackPowerValue(RANGED_ATTACK))
+            * MarkBurstPowerPctPerStack * stacks / 100);
         player->CastCustomSpell(MarkBurst, SPELLVALUE_BASE_POINT0, std::max(1, damage), enemy, true);
         return true;
     }
@@ -901,21 +905,12 @@ class spell_wcme_phase_mark : public AuraScript
     }
 };
 
-// 9990097 - Disrupting Pulse: 2 charges, 90 sec each; enemies within 10 yards of the target take a small Arcane blast
-// with high threat (9990104); the target and up to 4 more get 3 Phase Mark stacks (9990109); a standing ward lasts 2 sec more.
+// 9990097 - Disrupting Pulse (3 min, James 19 Dec: the long blinding cooldown): every enemy within 10 yards of the
+// target takes a small Arcane blast with high threat (9990104) and gets 3 Phase Mark stacks (9990109); then every enemy
+// within 40 yards carrying your mark has 5% less chance to hit per stack for 6 sec (9990098); a standing ward lasts 2 sec more.
 class spell_wcme_disrupting_pulse : public SpellScript
 {
     PrepareSpellScript(spell_wcme_disrupting_pulse);
-
-    bool Validate(SpellInfo const* spellInfo) override
-    {
-        SpellInfo* info = const_cast<SpellInfo*>(spellInfo);
-        info->MaxCharges = 2;
-        info->ChargeRecoveryTime = 90000;
-        info->ChargeRecoveryKey = spellInfo->Id;
-        info->ChargeCategoryId = 9002;
-        return true;
-    }
 
     SpellCastResult CheckCast()
     {
@@ -938,13 +933,17 @@ class spell_wcme_disrupting_pulse : public SpellScript
         std::list<Unit*> enemies = WcmeVanguard::EnemiesNear(player, center, 10.0f);
         enemies.remove(center);
         enemies.push_front(center);
-        size_t marks = 0;
         for (Unit* enemy : enemies)
         {
             player->CastSpell(enemy, WcmeVanguard::PulseBlast, true);
-            if (marks < WcmeVanguard::SwapMarkMaxTargets && WcmeVanguard::Mark(player, enemy, WcmeVanguard::AbilityMarkStacks))
-                ++marks;
+            WcmeVanguard::Mark(player, enemy, WcmeVanguard::AbilityMarkStacks);
         }
+        for (Unit* enemy : WcmeVanguard::EnemiesNear(player, player, WcmeVanguard::PulseDisruptRadius))
+            if (Aura* mark = enemy->GetAura(WcmeVanguard::PhaseMark, player->GetGUID()))
+            {
+                int32 const hit = -WcmeVanguard::PulseHitPctPerStack * mark->GetStackAmount();
+                player->CastCustomSpell(enemy, WcmeVanguard::Disrupted, &hit, &hit, nullptr, true);
+            }
     }
 
     void Register() override

@@ -150,8 +150,8 @@ PHASING = 9990093                  # shown while dashing: attacks against you mi
 LUNGING = 9990094                  # hidden: the whole lunge (Twin Strikes waits for it)
 TWIN_STRIKES = 9990095             # your weapons swing at once
 PHASE_SWAP = 9990096               # swap places with an enemy, interrupting it
-DISRUPTING_PULSE = 9990097         # 2 charges, 90 sec each: blast and Phase Mark on enemies near your target
-DISRUPTED = 9990098                # unused since Phase Mark (was Disrupting Pulse's debuff)
+DISRUPTING_PULSE = 9990097         # 3 min: blast and Phase Mark near your target, then marked enemies lose hit chance
+DISRUPTED = 9990098                # Disrupting Pulse's debuff: 5% less hit chance per stack of your mark
 PULSE_BLAST = 9990104             # Disrupting Pulse's small Arcane blast on each enemy (high threat, sql 327)
 SWAP_TAUNT = 9990105              # Phase Swap's taunt on the swapped enemy only
 TWIN_READY = 9990107              # Twin Strikes' buff: the next weapon attack is followed up
@@ -159,7 +159,6 @@ RANGE_10_YARDS = 7                 # SpellRange.dbc index (Blind's)
 TWIN_FOLLOW_UP = 9990106          # Twin Strikes' main hand follow-up strike (off hand: LUNGE_STRIKE_OFF_HAND)
 MOD_TAUNT, ATTACK_ME = 11, 114
 VISUAL_STORMSTRIKE, VISUAL_ARCANE_BLAST = 7660, 7749
-DISRUPTING_PULSE_CHARGES = 9002    # spell charge category (the server sets the same in spell_wcme_disrupting_pulse)
 # Second and Third Companion (Epic cards, client-patch/custom_cards.py; patches/D3-stable-companions.ps1): while your
 # pet is out, the pet in stable slot 1 (2) follows you as a guardian copy, and you deal and heal less
 SECOND_COMPANION = 9990099         # the card: stable slot 1
@@ -784,11 +783,11 @@ SPELLS[PHASE_SWAP] = ('Phase Swap',
                        74: 1, 86: TARGET_ENEMY, 131: VISUAL_BLINK, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
                        225: ARCANE})
 SPELLS[DISRUPTING_PULSE] = ('Disrupting Pulse',
-                            'An Arcane pulse at your target: enemies within 10 yards of it take a little Arcane damage '
-                            'with high threat, and the target and up to 4 more get 3 stacks of Phase Mark. Ward up: Overcharged Ward lasts 2 sec longer. '
-                            '2 charges, each recharging in 90 sec.',
+                            'An Arcane pulse at your target: every enemy within 10 yards of it takes a little Arcane damage '
+                            'with high threat and gets 3 stacks of Phase Mark. Then every enemy within 40 yards carrying your Phase Mark '
+                            'has 5% less chance to hit with attacks and spells per stack for 6 sec. Ward up: Overcharged Ward lasts 2 sec longer.',
                             '', ICON_PSYCHIC_SCREAM, 0, [],
-                            {4: 0, 12: STANCE_MANAFORGED_BARRIER, 40: 0, 46: RANGE_40_YARDS, 71: EFFECT_DUMMY, 74: 1,
+                            {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 180000, 40: 0, 46: RANGE_40_YARDS, 71: EFFECT_DUMMY, 74: 1,
                              86: TARGET_ENEMY, 204: 5, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
                              225: ARCANE})  # 204: costs 5% of base mana, which comes out of the next ward
 SPELLS[PULSE_BLAST] = ('Disrupting Pulse', 'A small Arcane blast with high threat.', '', ICON_PSYCHIC_SCREAM, 0, [],
@@ -806,10 +805,11 @@ SPELLS[MARK_BURST] = ('Phase Mark', 'A popped Phase Mark bursts for Arcane damag
                       ICON_ARCANE_EXPLOSION, 0, [],
                       {4: 0, 40: 0, 46: RANGE_100_YARDS, 71: SCHOOL_DAMAGE, 74: 1, 80: 0, 86: TARGET_ENEMY,
                        7: ALWAYS_HIT, 131: VISUAL_ARCANE_BLAST, 213: MAGIC, 216: ONE, 225: ARCANE})  # damage from attack or spell power, set by the server
-SPELLS[DISRUPTED] = ('Disrupted', 'Chance to hit with attacks and spells reduced by 30%.',
-                     'Chance to hit reduced by 30%.', ICON_PSYCHIC_SCREAM, 0,
-                     [(MOD_HIT_CHANCE, -30, 0), (MOD_SPELL_HIT_CHANCE, -30, ALL_SCHOOLS)],
-                     {4: DEBUFF, 40: LASTS_3_SEC_EXACT})
+SPELLS[DISRUPTED] = ('Disrupted', 'Chance to hit with attacks and spells reduced, 5% per Phase Mark stack.',
+                     'Chance to hit reduced.', ICON_PSYCHIC_SCREAM, 0,
+                     [(MOD_HIT_CHANCE, -5, 0), (MOD_SPELL_HIT_CHANCE, -5, ALL_SCHOOLS)],
+                     {4: DEBUFF, 40: LASTS_6_SEC, 46: RANGE_100_YARDS, 86: TARGET_ENEMY,
+                      87: TARGET_ENEMY})  # the server sets 5% per stack of your mark
 for _card, _slot, _toll in ((SECOND_COMPANION, 'first', SECOND_COMPANION_TOLL), (THIRD_COMPANION, 'second', THIRD_COMPANION_TOLL)):
     SPELLS[_card] = (('Second' if _card == SECOND_COMPANION else 'Third') + ' Companion',
                      f'While your pet is out, the pet in your {_slot} stable slot follows you too and fights at your '
@@ -832,9 +832,8 @@ for _spell, _schools in RESONANCE_PENALTY.items():
 # Spell charge categories the client shows for spells whose charges the server changes:
 # category -> (maximum, recovery ms), and spell -> category (SpellChargesCategory.dbc / SpellCharges.dbc).
 CHARGE_CATEGORIES = {9001: (3, 8000),  # Dark Transfusion (spell_wcme_dark_transfusion)
-                     DISRUPTING_PULSE_CHARGES: (2, 90000),  # Disrupting Pulse (spell_wcme_disrupting_pulse)
                      9003: (3, 10000)}  # Build: Firepot Drone (patch 55 sets the same on the server)
-CHARGE_LINKS = {978640: 9001, DISRUPTING_PULSE: DISRUPTING_PULSE_CHARGES, 289190: 9003}
+CHARGE_LINKS = {978640: 9001, 289190: 9003}
 RANKS = {spell: 'Racial Passive' for spell in (BOOK_PLAINSRUNNING, BOOK_BLOODRUSH, BOOK_AMBUSH, BOOK_VOODOO, BOOK_RADIANT,
                                                BOOK_GRAVE_DEFIANCE, BOOK_SPELLSWORD, BOOK_OVERCLOCK,
                                                BOOK_ARCANE_HUNGER, BOOK_PROSPECTOR)}
