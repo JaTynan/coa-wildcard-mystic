@@ -13,7 +13,7 @@ Read `references/addons.md` before editing any addon: what each function patches
 | `WildcardMastery` | 1.0 | Shows Profession Mastery; `/mastery` |
 | `WildcardCombatLogFix` | 1.1 | Un-sticks the combat log so damage meters work; `/clf`. Stubs `RegisterAddonMessagePrefix` for ActionBarSaver |
 | `WildcardCards` | 1.0 | "Open all packs" button on the Skill Cards window's Card Packs and Cards tab (sends `.openpacks`, patch 30); "Don't ask again" for the reroll confirmation, `/wcreroll` to undo |
-| `WildcardQuietLogin` | 1.0 | Holds addon prints and server notices for 20 s after login (keeps weekly event, bot/player counts, party news, errors); `/loginmsgs` shows them, `/loginmsgs off` |
+| `!WildcardQuietLogin` | 1.1 | Loads first (the `!`); holds addon prints and server notices for 20 s after login (keeps weekly event, bot/player counts, party news, errors; always hides the CoA Bots, AzerothCore, SquidBots Lite and CoA Bots UI banners); `/loginmsgs` shows them, `/loginmsgs off` |
 | 11 third-party addons | pinned commits | Downloaded by patch night from their own repositories; their code is never in this repo |
 
 - Versions are declared only in each `.toc` (`## Version:`); no Lua file carries a version, so they cannot disagree.

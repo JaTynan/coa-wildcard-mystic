@@ -1,6 +1,0 @@
-## Interface: 30300
-## Title: Wildcard Quiet Login
-## Notes: Holds back addon and server chatter for the first seconds after login; keeps the weekly event, bot and player counts, party news and errors. /loginmsgs shows the rest.
-## Version: 1.0
-## SavedVariables: WildcardQuietLoginDB
-WildcardQuietLogin.lua
