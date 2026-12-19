@@ -17917,9 +17917,13 @@ Set-Content $file $text -NoNewline
 # - Firefall and Frostfall (Wildcard copies 284677 and 284664, all four ranks): the final star gives Hot Streak or
 #   Fingers of Frost only when the caster knows that talent (or has the Random-mode rune 973827), as the text says;
 #   it was given to everyone.
-# - Shadowfall's star tick script (the core's spell_ascension_wildcard_shadowfall_tick) now does what Starfall's does:
-#   shapeshifting into an animal form or mounting ends the effect, and loss of control holds the stars back.
-Write-Host "Patch: ability review batch 31 group A (Wildcard Rip copies, Firefall and Frostfall final star, Shadowfall)"
+# - Firefall, Frostfall and Shadowfall (every rank of the Wildcard chains 284677, 284664, 284650 and of the Mystic
+#   Enchant copies 1587884, 1587840, 1587796): the effect ends when the caster changes shapeshift form (into or out of
+#   any form), loses control (stun, fear, confuse, charm) or mounts, as every copy's text says.
+#   spell_wcme_b31a_fall_cancel checks the effect each second (the star ticks keep Starfall's own script, which only
+#   holds the stars), and the core's Shadowfall tick script (spell_ascension_wildcard_shadowfall_tick) now ends the
+#   effect on animal form, mount or loss of control.
+Write-Host "Patch: ability review batch 31 group A (Wildcard Rip copies, Firefall, Frostfall and Shadowfall)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
@@ -17947,6 +17951,12 @@ static bool HasAnyAura(Unit const* unit, std::array<uint32, N> const& ids)
         if (unit->HasAura(id))
             return true;
     return false;
+}
+
+static bool FallInterrupted(Unit const* caster)
+{
+    return caster->GetCreatureType() == CREATURE_TYPE_BEAST || caster->IsMounted() ||
+        caster->HasUnitState(UNIT_STATE_CONTROLLED) || caster->IsCharmed();
 }
 }
 
@@ -18013,10 +18023,40 @@ class spell_wcme_b31a_fall_final_star : public AuraScript
     }
 };
 
+class spell_wcme_b31a_fall_cancel : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b31a_fall_cancel);
+
+    ShapeshiftForm _castForm = FORM_NONE;
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        _castForm = GetTarget()->GetShapeshiftForm();
+    }
+
+    void HandleTick(AuraEffect const* /*aurEff*/)
+    {
+        Unit* owner = GetTarget();
+        if (owner->GetShapeshiftForm() == _castForm && !WcmeB31A::FallInterrupted(owner))
+            return;
+        PreventDefaultAction();
+        Remove(AURA_REMOVE_BY_CANCEL);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b31a_fall_cancel::HandleApply, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b31a_fall_cancel::HandleTick, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
 '@
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b31a_ripper);`n" +
-    "    RegisterSpellScript(spell_wcme_b31a_fall_final_star);`n")
+    "    RegisterSpellScript(spell_wcme_b31a_fall_final_star);`n" +
+    "    RegisterSpellScript(spell_wcme_b31a_fall_cancel);`n")
 Set-Content $file $text -NoNewline
 }
 & {
@@ -18028,15 +18068,14 @@ $replacement = @'
     void HandleDummy(SpellEffIndex)
     {
         Unit* caster = GetCaster();
-        // Wildcard (patch 55): ends or holds the stars as Starfall does (ability review batch 31 group A).
-        if (caster->GetCreatureType() == CREATURE_TYPE_BEAST || caster->IsMounted())
+        // Wildcard (patch 55): animal form, mount or loss of control ends the stars (ability review batch 31 group A).
+        if (caster->GetCreatureType() == CREATURE_TYPE_BEAST || caster->IsMounted() ||
+            caster->HasUnitState(UNIT_STATE_CONTROLLED) || caster->IsCharmed())
         {
             if (SpellInfo const* spellInfo = GetTriggeringSpell())
                 caster->RemoveAurasDueToSpell(spellInfo->Id);
             return;
         }
-        if (caster->HasUnitState(UNIT_STATE_CONTROLLED))
-            return;
         caster->CastSpell(GetHitUnit(), uint32(GetEffectValue()), true);
     }
 
