@@ -141,7 +141,7 @@ TWILIGHT_MAELSTROM = 9990085       # stacks: 20% faster next Shadow or Holy dama
 # sql/enchants/327-phaseblade-vanguard.sql): Mana-forged Barrier becomes a melee tank stance (any weapons) with a pre-paid ward
 VANGUARD_CARD = 9990086            # the card: auto attacks shorten Ward Drained; the hidden absorb the ward works through
 VANGUARD_ARMED = 9990087           # shown: the ward is ready to fire
-VANGUARD_WARD = 9990088            # shown, 6 sec: stops all damage, 20 per level plus 1 per mana paid (2 with Arcane Shielding)
+VANGUARD_WARD = 9990088            # shown, 10 sec: an automatic Mana Shield that stops all damage and fades (James 19 Dec)
 VANGUARD_DRAINED = 9990089         # debuff, 20 sec: the ward's cooldown, shortened by your hits
 PHASE_LUNGE = 9990090              # dash out, strike, dash back (the server moves you)
 LUNGE_STRIKE = 9990091             # main hand strike on each enemy in the lunge's path
@@ -715,9 +715,10 @@ SPELLS[TWILIGHT_MAELSTROM] = ('Twilight Maelstrom',
 SPELLS[VANGUARD_CARD] = ('Phaseblade Vanguard',
                           'Requires Mana-forged Barrier; works with any weapons. The Barrier\'s mana absorb is half as '
                           'strong. When damage would leave you below 75% '
-                          'health, Overcharged Ward eats your mana, up to 25% of your maximum, and stops all damage for '
-                          '6 sec, up to 20 damage per level plus 1 per mana eaten (2 with Arcane Shielding). It gives back the '
-                          'mana it did not spend. With little mana left you get a small ward. It then needs 20 sec to recharge. Each auto attack or extra attack (such as Windfury), hit or miss, takes '
+                          'health, Overcharged Ward takes up to 20% of your maximum mana and turns 15% of it into a shield that '
+                          'stops all damage and fades away over 10 sec. It gets the same bonuses as Mana Shield (Arcane '
+                          'Shielding, Empowered Mana Shield, Power Surge). It then needs 20 sec to recharge; if it recharges '
+                          'while the ward is still up, it fires again at once and refreshes the ward. Each auto attack or extra attack (such as Windfury), hit or miss, takes '
                           'off 75% of that weapon\'s speed, or 150% if you hold one weapon. If damage breaks the ward, Phase Lunge is ready again. Your landed auto '
                           'attacks can trigger Power Surge, once every 6 sec. Channeled Mana (1 stack), Phase Swap and Disrupting Pulse (3 '
                           'stacks) put Phase Mark on enemies, not players, (3% less damage dealt per stack, up to 5, 2 on bosses, 15 sec). Each Vanguard has their own marks and only the strongest on an enemy applies; Phase Lunge, Twin Strikes and your direct Arcane damage pop yours. Teaches Phase Lunge, Twin Strikes, Phase '
@@ -728,9 +729,10 @@ SPELLS[VANGUARD_ARMED] = ('Overcharged Ward',
                           'Ready. Below 75% health it eats up to 25% of your maximum mana and stops all damage for 6 sec.',
                           ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)])
 SPELLS[VANGUARD_WARD] = ('Overcharged Ward',
-                         'Stops all damage until its amount is used up.',
+                         'Stops all damage until its amount is used up. Fades away over 10 sec. Gets the same bonuses as '
+                         'Mana Shield.',
                          'Stopping all damage.',
-                         ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {40: LASTS_6_SEC, 131: VISUAL_MANAFORGED_BARRIER})
+                         ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {40: LASTS_10_SEC, 131: VISUAL_MANAFORGED_BARRIER})
 SPELLS[VANGUARD_DRAINED] = ('Ward Drained',
                             'Overcharged Ward is recharging. Each auto attack or extra attack, hit or miss, takes off 75% of that weapon\'s '
                             'speed (150% with one weapon).',
