@@ -22,9 +22,13 @@
 #   deal 3% less damage. Channeled Mana (277423, the Barrier's taunt) adds 1 stack (no marks on players for now); Phase Swap adds 3 to its
 #   target and up to 4 enemies within 8 yards of where you land (and taunts only its target); Disrupting Pulse adds 3 to up
 #   to 5 enemies, its target first (its blast still hits every enemy in range) (in place of its old -30% hit chance). Phase Lunge's strikes pop the mark for Arcane damage (9990110) worth
-#   15% of attack power per stack; Twin Strikes' follow-up pops it as if it had 2 more stacks. Auto attacks don't pop it,
+#   15% of attack power or spell power, whichever is higher, per stack (James 19 Dec: no restrictive builds); Twin
+#   Strikes' follow-up pops it as if it had 2 more stacks; your other direct Arcane damage (Arcane Barrage, Arcane
+#   Explosion and the like) pops it too (spell_proc row in sql 327). Auto attacks don't pop it,
 #   so marks stay up until you choose. Bosses hold at most 2 stacks (6%), so the mark never becomes a must-have raid
-#   debuff. The burst can't miss. Any Vanguard can add to or pop any mark (balance review, 19 Dec: placeholders until tested).
+#   debuff. The burst can't miss. Each Vanguard keeps their own marks and adds to or pops only their own; only the
+#   strongest mark on an enemy lowers its damage (James 19 Dec, like Sunder vs Expose Armor: another player must not strip
+#   a tank's mitigation, and two Vanguards don't double it). Numbers are placeholders until tested.
 # - Phase Lunge (9990090): dash 15 yards forward as fast as the core allows a dash (28 yards a second, or 4x run speed,
 #   at most 50), striking up to 5 enemies in the path with your weapons (9990091, and 9990092 when dual wielding), swing
 #   them at the end, and 0.5 sec later dash back, moving backwards so you keep facing the enemy, striking again for half.
@@ -109,11 +113,12 @@ namespace WcmeVanguard
     constexpr uint32 PhaseMark = 9990109;
     constexpr uint32 MarkBurst = 9990110;
     constexpr uint32 ChanneledMana = 277423;
-    constexpr int32 MarkBurstApPctPerStack = 15;
+    constexpr int32 MarkBurstPowerPctPerStack = 15;
     constexpr uint8 TwinPopExtraStacks = 2;
     constexpr uint8 TauntMarkStacks = 1;
     constexpr uint8 AbilityMarkStacks = 3;
     constexpr uint8 MarkMaxStacks = 5;
+    constexpr int32 MarkPctPerStack = -3;
     constexpr uint8 BossMarkMaxStacks = 2;
     constexpr float SwapMarkRadius = 8.0f;
     constexpr size_t SwapMarkMaxTargets = 5;
@@ -213,6 +218,26 @@ namespace WcmeVanguard
         return wardEffect;
     }
 
+    inline void KeepStrongestMark(Unit* enemy)
+    {
+        std::vector<AuraEffect*> marks;
+        auto const bounds = enemy->GetAppliedAuras().equal_range(PhaseMark);
+        for (auto itr = bounds.first; itr != bounds.second; ++itr)
+            if (!itr->second->GetBase()->IsRemoved())
+                if (AuraEffect* effect = itr->second->GetBase()->GetEffect(EFFECT_0))
+                    marks.push_back(effect);
+        AuraEffect* strongest = nullptr;
+        for (AuraEffect* effect : marks)
+            if (!strongest || effect->GetBase()->GetStackAmount() > strongest->GetBase()->GetStackAmount())
+                strongest = effect;
+        for (AuraEffect* effect : marks)
+        {
+            int32 const amount = effect == strongest ? MarkPctPerStack * effect->GetBase()->GetStackAmount() : 0;
+            if (effect->GetAmount() != amount)
+                effect->ChangeAmount(amount);
+        }
+    }
+
     inline bool CanMark(Player* player, Unit* enemy)
     {
         return enemy && !enemy->IsPlayer() && enemy->IsAlive() && player->IsValidAttackTarget(enemy);
@@ -223,12 +248,7 @@ namespace WcmeVanguard
         if (!CanMark(player, enemy))
             return false;
         uint8 const cap = IsBoss(enemy) ? BossMarkMaxStacks : MarkMaxStacks;
-        Aura* mark = enemy->GetAura(PhaseMark);
-        if (mark && !mark->GetCaster())
-        {
-            mark->Remove();
-            mark = nullptr;
-        }
+        Aura* mark = enemy->GetAura(PhaseMark, player->GetGUID());
         if (!mark)
         {
             mark = player->AddAura(PhaseMark, enemy);
@@ -242,17 +262,20 @@ namespace WcmeVanguard
             mark->ModStackAmount(added);
         else
             mark->RefreshDuration();
+        KeepStrongestMark(enemy);
         return true;
     }
 
     inline bool Pop(Player* player, Unit* enemy, uint8 extraStacks)
     {
-        Aura* mark = enemy ? enemy->GetAura(PhaseMark) : nullptr;
+        Aura* mark = enemy ? enemy->GetAura(PhaseMark, player->GetGUID()) : nullptr;
         if (!mark || !enemy->IsAlive())
             return false;
         int32 const stacks = mark->GetStackAmount() + extraStacks;
         mark->Remove();
-        int32 const damage = int32(player->GetTotalAttackPowerValue(BASE_ATTACK) * MarkBurstApPctPerStack * stacks / 100);
+        float const power = std::max(player->GetTotalAttackPowerValue(BASE_ATTACK),
+            float(player->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_ARCANE)));
+        int32 const damage = int32(power * MarkBurstPowerPctPerStack * stacks / 100);
         player->CastCustomSpell(MarkBurst, SPELLVALUE_BASE_POINT0, std::max(1, damage), enemy, true);
         return true;
     }
@@ -833,6 +856,42 @@ class spell_wcme_phase_swap : public SpellScript
     }
 };
 
+// 9990109 - Phase Mark: each Vanguard keeps their own mark (only the strongest on an enemy lowers its damage); its
+// owner's direct Arcane damage pops it (James 19 Dec), except the kit's own blasts.
+class spell_wcme_phase_mark : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_phase_mark);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* actor = eventInfo.GetActor();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        DamageInfo* damage = eventInfo.GetDamageInfo();
+        return actor && actor->IsPlayer() && actor->GetGUID() == GetCasterGUID() && spell
+            && spell->Id != WcmeVanguard::PulseBlast && spell->Id != WcmeVanguard::MarkBurst
+            && damage && damage->GetDamage() > 0;
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        WcmeVanguard::Pop(eventInfo.GetActor()->ToPlayer(), GetTarget(), 0);
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        WcmeVanguard::KeepStrongestMark(GetTarget());
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_phase_mark::HandleRemove, EFFECT_0,
+            SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, AURA_EFFECT_HANDLE_REAL);
+        DoCheckProc += AuraCheckProcFn(spell_wcme_phase_mark::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_phase_mark::HandleProc);
+    }
+};
+
 // 9990097 - Disrupting Pulse: 2 charges, 90 sec each; enemies within 10 yards of the target take a small Arcane blast
 // with high threat (9990104); the target and up to 4 more get 3 Phase Mark stacks (9990109); a standing ward lasts 2 sec more.
 class spell_wcme_disrupting_pulse : public SpellScript
@@ -892,4 +951,4 @@ void AddSC_AscensionAdventurerCache()
 '@
 Edit-Core $file $anchor $replacement 'the AddSC_AscensionAdventurerCache loader'
 
-Edit-Core $file "    RegisterSpellScript(spell_wcme_manaforged_barrier);`n" "    RegisterSpellScript(spell_wcme_manaforged_barrier);`n    new wcme_phaseblade_vanguard();`n    RegisterSpellScript(spell_wcme_phaseblade_vanguard);`n    RegisterSpellScript(spell_wcme_overcharged_ward);`n    RegisterSpellScript(spell_wcme_phase_lunge);`n    RegisterSpellScript(spell_wcme_twin_strikes);`n    RegisterSpellScript(spell_wcme_phase_swap);`n    RegisterSpellScript(spell_wcme_disrupting_pulse);`n" 'the Mana-forged Barrier script registration'
+Edit-Core $file "    RegisterSpellScript(spell_wcme_manaforged_barrier);`n" "    RegisterSpellScript(spell_wcme_manaforged_barrier);`n    new wcme_phaseblade_vanguard();`n    RegisterSpellScript(spell_wcme_phaseblade_vanguard);`n    RegisterSpellScript(spell_wcme_overcharged_ward);`n    RegisterSpellScript(spell_wcme_phase_lunge);`n    RegisterSpellScript(spell_wcme_twin_strikes);`n    RegisterSpellScript(spell_wcme_phase_swap);`n    RegisterSpellScript(spell_wcme_disrupting_pulse);`n    RegisterSpellScript(spell_wcme_phase_mark);`n" 'the Mana-forged Barrier script registration'

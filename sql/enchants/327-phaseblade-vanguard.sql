@@ -5,16 +5,20 @@
 -- Needs the build with patches/D2-phaseblade-vanguard.ps1 and the next client patch (spells in
 -- client-patch/custom_spells.py, file 150; card in custom_cards.py, file 184). Safe to run again: 000-reset removes
 -- the rows listed in wcme_owned first, and so does this file for its own rows. Not tested in game: unverified.
-INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 9990086), ('spell_threat', 9990091),
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 9990086), ('spell_proc', 9990109), ('spell_threat', 9990091),
     ('spell_threat', 9990092), ('spell_threat', 9990095), ('spell_threat', 9990104),
     ('spell_threat', 9990106), ('spell_threat', 9990110);
 -- The card's proc (20 = melee auto attacks 4 + melee spells 16; the script keeps only triggered weapon strikes such as
 -- Windfury, James 17 Dec): each auto attack or extra attack, landed or missed (HitMask 9335: hit, crit, miss, dodge, parry, block, absorb, full block; James 18 Dec), takes 75% of that weapon's speed off Ward Drained (150% with one weapon) and can trigger Power Surge.
-DELETE FROM `spell_proc` WHERE `SpellId` = 9990086;
+DELETE FROM `spell_proc` WHERE `SpellId` IN (9990086, 9990109);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`,
     `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`,
     `Chance`, `Cooldown`, `Charges`) VALUES
-(9990086, 0, 0, 0, 0, 0, 20, 1, 2, 9335, 0, 2, 0, 100, 0, 0);
+(9990086, 0, 0, 0, 0, 0, 20, 1, 2, 9335, 0, 2, 0, 100, 0, 0),
+-- Phase Mark (9990109, James 19 Dec): its owner's direct Arcane damage pops it (school 64; taken melee, none and magic
+-- class spells 0x22020; damage, on hit, hit or crit; triggered spells count, so Arcane Missiles' missiles do). The
+-- script skips the kit's own blasts (9990104, 9990110) and other players' damage.
+(9990109, 64, 0, 0, 0, 0, 139296, 1, 2, 3, 2, 0, 0, 100, 0, 0);
 -- Phase Lunge's and Twin Strikes' strikes (9990091, 9990092, 9990106) cause 100% extra threat (9990095 now deals no damage,
 -- so its old row is removed and not re-added); Disrupting Pulse's small blast (9990104, James 18 Dec:
 -- "more for tagging mobs and threat") causes three times its damage as threat.
