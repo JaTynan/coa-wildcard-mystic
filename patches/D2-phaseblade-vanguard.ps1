@@ -942,6 +942,9 @@ class spell_wcme_disrupting_pulse : public SpellScript
             if (Aura* mark = enemy->GetAura(WcmeVanguard::PhaseMark, player->GetGUID()))
             {
                 int32 const hit = -WcmeVanguard::PulseHitPctPerStack * mark->GetStackAmount();
+                AuraEffect const* stronger = enemy->GetAuraEffect(WcmeVanguard::Disrupted, EFFECT_0);
+                if (stronger && stronger->GetCasterGUID() != player->GetGUID() && stronger->GetAmount() < hit)
+                    continue;
                 player->CastCustomSpell(enemy, WcmeVanguard::Disrupted, &hit, &hit, nullptr, true);
             }
     }
