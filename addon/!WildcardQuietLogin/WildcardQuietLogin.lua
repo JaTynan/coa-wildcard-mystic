@@ -5,7 +5,9 @@
 -- printed in the same frame as a chat event slips through, unless it is one of the bot addon and server banners in
 -- DROP (James, 19 Dec 2026: players do not need the CoA Bots, AzerothCore, SquidBots Lite or CoA Bots UI lines),
 -- which are held even when a keep pattern matches. The folder name starts with "!" so the addon loads before the
--- others and sees their load-time prints.
+-- others and sees their load-time prints. Every DROP pattern is anchored to the start of the line, so chat from
+-- people, which the client prefixes with a channel or name, never matches. The rename (19 Dec) started a new saved
+-- variables file, so /loginmsgs off had to be set again.
 -- Chat from people (say, whispers, party, guild, channels and so on) is never held. When the window closes, one line
 -- says how many were held; /loginmsgs shows them, /loginmsgs off turns the filter off for the account (on again with
 -- /loginmsgs on).
@@ -21,7 +23,8 @@ local KEEP = {
 }
 
 local DROP = {
-	"^coa bots v%d", "^%[coabotui", "^squidbots lite:", "azerothcore",
+	"^coa bots v%d", "^%[coabotui", "^squidbots lite:", "^azerothcore", "^welcome to an azerothcore",
+	"^this server runs on azerothcore",
 }
 
 local HELD_EVENTS = {

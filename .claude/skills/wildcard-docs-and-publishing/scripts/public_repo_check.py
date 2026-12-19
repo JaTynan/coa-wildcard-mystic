@@ -84,8 +84,8 @@ def main():
            '.gitignore only stops new files; these were added before the rule or with a forced add.')
 
     addon_dirs = sorted({f.split('/')[1] for f in files if f.startswith('addon/') and f.count('/') >= 2})
-    report('FAIL', 'Addon folders that are not ours (addon/Wildcard*)',
-           [d for d in addon_dirs if not d.startswith('Wildcard')],
+    report('FAIL', 'Addon folders that are not ours (addon/Wildcard* or addon/!Wildcard*)',
+           [d for d in addon_dirs if not d.lstrip('!').startswith('Wildcard')],
            'Third-party addons go in addon/third-party-addons.txt as a pinned commit, never as code.')
 
     pins = os.path.join(root, 'addon', 'third-party-addons.txt')
