@@ -732,8 +732,8 @@ class spell_wcme_twin_strikes : public SpellScript
 };
 
 // 9990096 - Phase Swap: swap places with a free-moving creature and interrupt what a normal interrupt could; then taunt
-// (9990105, 3 sec) every enemy within 10 yards of where you stand, and hit the swapped enemy with a small Arcane blast
-// (9990104, James 18 Dec).
+// (9990105, 3 sec) only the swapped enemy and hit it with a small Arcane blast (9990104); it and up to 4 enemies within
+// 8 yards of where you land get 3 Phase Mark stacks, and a standing ward discharges between the ones marked (James 19 Dec).
 class spell_wcme_phase_swap : public SpellScript
 {
     PrepareSpellScript(spell_wcme_phase_swap);
@@ -758,13 +758,10 @@ class spell_wcme_phase_swap : public SpellScript
             return;
         Interrupt(enemy);
         bool const swap = CanSwapWith(enemy);
-        std::list<Unit*> marked;
-        if (WcmeVanguard::CanMark(player, enemy))
-            marked.push_back(enemy);
-        for (Unit* near : WcmeVanguard::EnemiesNear(player, swap ? static_cast<WorldObject*>(enemy) : player,
-                 WcmeVanguard::SwapMarkRadius))
-            if (near != enemy && marked.size() < WcmeVanguard::SwapMarkMaxTargets && WcmeVanguard::CanMark(player, near))
-                marked.push_back(near);
+        std::list<Unit*> candidates = WcmeVanguard::EnemiesNear(player,
+            swap ? static_cast<WorldObject*>(enemy) : player, WcmeVanguard::SwapMarkRadius);
+        candidates.remove(enemy);
+        candidates.push_front(enemy);
         if (swap)
         {
             Position const mine = player->GetPosition();
@@ -774,8 +771,11 @@ class spell_wcme_phase_swap : public SpellScript
         }
         player->CastSpell(enemy, WcmeVanguard::SwapTaunt, true);
         player->CastSpell(enemy, WcmeVanguard::PulseBlast, true);
-        for (Unit* target : marked)
-            WcmeVanguard::Mark(player, target, WcmeVanguard::AbilityMarkStacks);
+        std::list<Unit*> marked;
+        for (Unit* target : candidates)
+            if (marked.size() < WcmeVanguard::SwapMarkMaxTargets
+                && WcmeVanguard::Mark(player, target, WcmeVanguard::AbilityMarkStacks))
+                marked.push_back(target);
         if (AuraEffect* ward = player->GetAuraEffect(WcmeVanguard::Ward, EFFECT_0))
             Discharge(player, ward, marked);
         else if (player->HasAura(WcmeVanguard::Armed))
