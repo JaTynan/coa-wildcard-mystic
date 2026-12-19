@@ -4,7 +4,9 @@
 # client-patch/custom_spells.py and custom_cards.py; spell_proc, spell_bonus_data, spell_threat and
 # wcme_enchant_teach rows: sql/enchants/327-phaseblade-vanguard.sql.
 # - With the card, the Barrier's mana absorb (9990009) is half as strong (up to 45%); the 30% damage penalty stays
-#   (James 18 Dec: the kit and synergies must make up for it). Overcharged Ward adds to it: ready (9990087) in the Barrier with any weapons, it fires when damage would leave you below 75% health
+#   (James 18 Dec: the kit and synergies must make up for it). The stance's shield look moves from 701463 (client patch) to
+#   a hidden aura (9990108) the Barrier keeps on you; with the card it is removed and Overcharged Ward wears that look
+#   instead, so the shield shows only while the ward protects you (James 19 Dec). Overcharged Ward adds to it: ready (9990087) in the Barrier with any weapons, it fires when damage would leave you below 75% health
 #   (9990088, 6 sec). Firing eats your mana, up to 25% of maximum (James, 16 Dec: low mana, small ward, nothing left
 #   for abilities), and the ward stops the part of that hit under 75% and every later hit, holding 20 damage per level
 #   plus 1 per mana spent, 2 with Arcane Shielding (James 18 Dec); unspent mana comes back when it ends (the flat part is used last). Ward Drained (9990089, 20 sec) follows; each auto attack or extra attack, landed or not (Windfury and
@@ -36,6 +38,30 @@ function Edit-Core($file, $anchor, $replacement, $what) {
 Write-Host "Patch: Phaseblade Vanguard Legendary"
 
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+
+$anchor = @'
+            for (uint32 spell : {WcmeManaforged::Shield, WcmeManaforged::Penalty})
+                if (!player->HasAura(spell))
+                    player->AddAura(spell, player);
+'@
+$replacement = @'
+            for (uint32 spell : {WcmeManaforged::Shield, WcmeManaforged::Penalty})
+                if (!player->HasAura(spell))
+                    player->AddAura(spell, player);
+            // Wildcard (patch D2): the stance's look (9990108) shows unless Phaseblade Vanguard (9990086) moves it to its ward.
+            if (player->HasAura(9990086))
+            {
+                if (player->HasAura(9990108))
+                    player->RemoveAurasDueToSpell(9990108);
+            }
+            else if (!player->HasAura(9990108))
+                player->AddAura(9990108, player);
+'@
+Edit-Core $file $anchor $replacement 'the Mana-forged Barrier stance auras loop'
+
+$anchor = "        player->RemoveAurasDueToSpell(WcmeManaforged::Penalty);`n"
+$replacement = "        player->RemoveAurasDueToSpell(WcmeManaforged::Penalty);`n        player->RemoveAurasDueToSpell(9990108);`n"
+Edit-Core $file $anchor $replacement 'the Mana-forged Barrier stance exit'
 
 $anchor = "        float share = 0.9f * float(target->GetPower(POWER_MANA)) / float(maxMana);`n"
 $replacement = "        // Wildcard (patch D2): with Phaseblade Vanguard the mana absorb is half as strong; Overcharged Ward does the rest.`n        float share = (target->HasAura(9990086) ? 0.45f : 0.9f) * float(target->GetPower(POWER_MANA)) / float(maxMana);`n"

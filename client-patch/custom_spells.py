@@ -19,6 +19,7 @@ RADIANT = 9990008
 BARRIER_SHIELD = 9990009
 BARRIER_PENALTY = 9990010
 BARRIER_MINDSET = 9990011
+BARRIER_LOOK = 9990108            # hidden: the Barrier's shield look, moved off the stance (Vanguard's ward wears it instead)
 POWER_SURGE = 9990012
 # Spellbook entries for the signature racials (patches/62-racial-spellbook.ps1 teaches them): passive, they do nothing
 # themselves; hovering one explains the racial.
@@ -174,6 +175,7 @@ GLOBAL_COOLDOWN = 133              # start recovery category (column 205)
 MELEE, MAGIC = 2, 1                # damage classes (column 213)
 ICON_BLINK, ICON_BLADE_FLURRY, ICON_SHADOWSTEP, ICON_PSYCHIC_SCREAM = 1499, 1477, 2363, 1488
 VISUAL_POWER_WORD_SHIELD, VISUAL_BLINK = 784, 263
+VISUAL_MANAFORGED_BARRIER = 52091  # Mana-forged Barrier's (701463) shield look
 PULL_TOWARDS = 124                 # effect type
 STANCE_MANAFORGED_BARRIER = 1 << (20 - 1)  # stance mask: Mana-forged Barrier is form 20
 LASTS_15_SEC, RANGE_100_YARDS, RADIUS_30_YARDS = 8, 6, 10
@@ -248,14 +250,21 @@ ICON_OVERRIDES = {
     1120589: ICON_ROCKET_BOOTS,   # CoA's copies of Escape Artist
     830589: ICON_ROCKET_BOOTS,
 }
+# Client spells that get another visual (SpellVisual.dbc) in place of their own: spell -> visual
+VISUAL_OVERRIDES = {
+    701463: 0,  # Mana-forged Barrier: its shield look is on BARRIER_LOOK, so Phaseblade Vanguard can show it only on its ward
+}
 
 
 def with_icon(row):
-    """A client Spell.dbc row with its icon replaced if ICON_OVERRIDES lists it."""
-    if row[0] not in ICON_OVERRIDES:
+    """A client Spell.dbc row with its icon and visual replaced if ICON_OVERRIDES or VISUAL_OVERRIDES lists it."""
+    if row[0] not in ICON_OVERRIDES and row[0] not in VISUAL_OVERRIDES:
         return row
     row = list(row)
-    row[133] = row[134] = ICON_OVERRIDES[row[0]]
+    if row[0] in ICON_OVERRIDES:
+        row[133] = row[134] = ICON_OVERRIDES[row[0]]
+    if row[0] in VISUAL_OVERRIDES:
+        row[131] = VISUAL_OVERRIDES[row[0]]
     return tuple(row)
 
 # id -> name, description, aura text, icon id (SpellIcon.dbc), max stack, effects [(aura, amount per stack, misc)],
@@ -368,6 +377,8 @@ SPELLS = {
                       'Damage done reduced by 30% and healing done by 40%.',
                       27330, 0, [(MOD_DAMAGE_PERCENT_DONE, -30, ALL_SCHOOLS), (MOD_HEALING_DONE_PERCENT, -40, 0),
                                  (MOD_ATTACKER_MELEE_CRIT_CHANCE, -6, 0)], {4: PASSIVE}),
+    BARRIER_LOOK: ('Mana-forged Barrier', '', '', 27330, 0, [(DUMMY, 0, 0)],
+                   {4: HIDDEN, 131: VISUAL_MANAFORGED_BARRIER}),  # sent to the client (not passive) so its look plays
     BARRIER_MINDSET: ('Mana-forged Mindset',
                       'You are no longer in Mana-forged Barrier, but your damage and healing haven\'t returned to '
                       'normal yet.',
@@ -714,8 +725,8 @@ SPELLS[VANGUARD_ARMED] = ('Overcharged Ward',
                           ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)])
 SPELLS[VANGUARD_WARD] = ('Overcharged Ward',
                          'Stops all damage until its amount is used up.',
-                         'Stopping all damage. $s1 damage left.',
-                         ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {40: LASTS_6_SEC, 131: VISUAL_POWER_WORD_SHIELD})
+                         'Stopping all damage.',
+                         ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {40: LASTS_6_SEC, 131: VISUAL_MANAFORGED_BARRIER})
 SPELLS[VANGUARD_DRAINED] = ('Ward Drained',
                             'Overcharged Ward is recharging. Each auto attack or extra attack, hit or miss, takes off 75% of that weapon\'s '
                             'speed (150% with one weapon), and each enemy Phase Lunge strikes takes 2 sec off.',
