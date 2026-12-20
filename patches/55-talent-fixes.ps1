@@ -19693,8 +19693,8 @@ Set-Content $file $text -NoNewline
 # - Aligned with Time (talent 36871, 276367 and CoA 1576988; Mystic Enchants 1692916 and 1235689): the bonus the
 #   talent writes into the third value of your Time-bind bond (276344, CoA 1576859) and of Time-bound (276360) now
 #   raises the healing of your Align (276343, CoA 1576837, and Steward of Eternity's 986163) on an ally who carries your
-#   bond or Time-bound (Steward's 986164 too) by the talent's 15% (spell_wcme_b38b_aligned_with_time). Nothing read that
-#   value for heals.
+#   bond or Time-bound (Steward's 986164 and 986161 too) by the talent's 15% (spell_wcme_b38b_aligned_with_time).
+#   Nothing read that value for heals.
 # - Arrows of Fire and Arrows of Frost (281674 and 281667, CoA 1580583 and 1580560; Mystic Enchants 4646, 4645,
 #   1235239, 1235238): each ranged hit, Auto Shot included, costs the mana share in the mana spell's value (281668 or
 #   1580561: 2% of maximum mana) and then fires the arrow; without that mana no arrow fires
@@ -19720,7 +19720,7 @@ static constexpr int32 BlinkCutFallbackMs = 5000;
 static constexpr int32 ExplosionDelayFallbackMs = 750;
 static constexpr std::array<uint32, 2> ArcaneExplosionFirstRanks = { 1449, 1101449 };
 static constexpr std::array<uint32, 7> Blinks = { 1953, 1101953, 100009, 688600, 688601, 688602, 688603 };
-static constexpr std::array<uint32, 4> TimeBonds = { 276344, 1576859, 276360, 986164 };
+static constexpr std::array<uint32, 5> TimeBonds = { 276344, 1576859, 276360, 986164, 986161 };
 static constexpr std::array<uint32, 2> AlignedWithTime = { 276367, 1576988 };
 
 bool IsVanguardGapCloser(uint32 spellId)

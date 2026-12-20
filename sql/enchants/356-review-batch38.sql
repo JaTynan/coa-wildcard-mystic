@@ -73,10 +73,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    blast (289366) always crits (wcme_b38b_spell_hooks). The blast at the end of the marked time is data the core
 --    already runs: the zone's single tick and its expiry happen in the same update, tick first.
 -- 2. Aligned with Time (talent 36871: 276367, Mystic Enchant 1692916; CoA copy 1576988, Mystic Enchant 1235689): the
---    talent's 15% was written into a value of the Time-bind bond that only damage reads. spell_wcme_b38b_aligned_with_time
---    on Align (276343, CoA 1576837, Steward of Eternity's 986163) raises Align's heal on an ally who carries your bond
---    (276344, 1576859, Steward's 986164) or Time-bound (276360) by the talent's value (15%), whichever talent copy and
---    Time-bind copy a Hero holds.
+--    talent's 15% was written into a value of the Time-bind bond that only damage reads.
+--    spell_wcme_b38b_aligned_with_time on Align (276343, CoA 1576837, Steward of Eternity's 986163) raises Align's heal
+--    on an ally who carries your bond (276344, 1576859, Steward's 986164) or Time-bound (276360, Steward's 986161) by
+--    the talent's value (15%), whichever talent copy and Time-bind copy a Hero holds.
 -- 3. Arcane Vanguard (talent 16592, 299030; Mystic Enchant 4843): C++ only, no rows here. Charge or Intercept on your
 --    Arcane Breach target removes the mark, cuts 5 sec from Blink's cooldown and casts your highest Arcane Explosion
 --    0.75 sec later (wcme_b38b_spell_hooks). The mark is placed by the core's existing rule.
@@ -84,15 +84,16 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    1580560, Mystic Enchants 1235239 and 1235238): proc rows make each damaging ranged hit (Auto Shot and wand
 --    shots too) fire the arrow (Fire 281676 or 1580584, Frost 281669 or 1580562); the rows keep the third effect, which
 --    would cast the spell that strips both arrows, from firing. spell_wcme_b38b_arrows charges 2% of maximum mana per
---    arrow and fires none without it; triggered ranged hits (Volley and Explosive Shot ticks, Air Strike) fire none. Spell group 2190017: casting one arrow removes the other (all four copies). The
+--    arrow and fires none without it; triggered ranged hits (Volley and Explosive Shot ticks, Air Strike) fire none.
+--    Spell group 2190017: casting one arrow removes the other (all four copies). The
 --    arrows get the spell power and attack power shares their text gives (Fire 0.012 and 0.0078 per tick, Frost 0.05
 --    and 0.05); they had none, so the core's default spell share applied. The stock arrows' growth per level follows
 --    their text (Fire 0.4, Frost 0.5, as the CoA copies already have; client data 0.35 and 0.4).
 -- Lead: 000-reset gains the spell group lines for 2190017 (spell_group and spell_group_stack_rules).
 -- Until the build the arrows fire without charging mana (and on triggered ranged hits) and Align gets no bonus; the
--- group, proc rows and coefficients work at once. Safe to run again: 000-reset removes owned spell_proc, spell_bonus_data and
--- spell_dbc rows, every spell_wcme_ binding and every wcme_spellaffect_dbc row (and, once added, group 2190017); this
--- file deletes its own rows before inserting. Not tested in game: unverified.
+-- group, proc rows and coefficients work at once. Safe to run again: 000-reset removes owned spell_proc,
+-- spell_bonus_data and spell_dbc rows, every spell_wcme_ binding and group 2190017; this file deletes its own rows
+-- before inserting. Not tested in game: unverified.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 281674), ('spell_proc', 281667),
     ('spell_proc', 1580583), ('spell_proc', 1580560), ('spell_bonus_data', 281676), ('spell_bonus_data', 1580584),
@@ -143,7 +144,6 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (281667, 'spell_wcme_b38b_arrows'),
 (1580583, 'spell_wcme_b38b_arrows'),
 (1580560, 'spell_wcme_b38b_arrows');
-
 
 DELETE FROM `spell_group` WHERE `id` = 2190017;
 INSERT INTO `spell_group` (`id`, `spell_id`) VALUES
