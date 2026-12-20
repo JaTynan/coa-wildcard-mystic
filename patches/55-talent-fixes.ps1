@@ -27123,3 +27123,511 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    new wcme_b49n_spell_data();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 50 group O (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Pack Enhancement (talent 36948, 277190 and Mystic Enchant 1693398; Mystic Enchant 1591170, 984626): Frostbrand
+#   Attack grants Command of Might (277194) and Windfury Attack grants Command of Fury (277195); 984626 grants its own
+#   Commands (984629-984631) from all three weapon attacks (spell_wcme_b50o_pack_commands, in its proc check).
+#   Casting Feral Spirit (51533, 1151533) consumes every Command and gives the summoned wolves the matching buff
+#   (277196-277198, 984632-984634) at one stack per Command stack (spell_wcme_b50o_pack_feral_spirit).
+# - Penitent Reload (talent 12002, 288977 and Mystic Enchant 4060): the shot that Penitent Reload (288978) made
+#   instant deals its effect 1 percent more damage to monsters (spell_wcme_b50o_penitent_shot).
+# - Pestilent Reprisal (talent 14332, 299974 and Mystic Enchant 4827): the next Counterattack (stock and CoA ranks)
+#   while 299975 is up uses it and deals its percent more per disease of yours on the target
+#   (spell_wcme_b50o_pestilent_counterattack).
+# - Plagueblade Technique (talent 43125, 288970 and Mystic Enchant 4307): Plagueblade (288971) raises the poison and
+#   disease damage its caster deals to the marked target by its amount per stack (wcme_b50o_plagueblade).
+# - Poison Nova (ability 37582, 285202 and ranks; Mystic Enchant 852406 teaches it; the CoA copy 1589205-1589213):
+#   each combo point adds 4.2% (0.48% for the CoA copy) of attack power plus Nature spell power
+#   (spell_wcme_b50o_poison_nova_power).
+Write-Host "Patch: ability review batch 50 group O (Pack Enhancement, Penitent Reload, Pestilent Reprisal, Plagueblade Technique, Poison Nova)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 50 group O (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB50O
+{
+static constexpr uint32 PackEnhancementEpic = 984626;
+static constexpr std::array<uint32, 2> PlainFlametongue = { { 10444, 1110444 } };
+static constexpr std::array<uint32, 18> FrostbrandAttacks = { { 8034, 8037, 10458, 16352, 16353, 25501, 58797, 58798,
+    58799, 1108034, 1108037, 1110458, 1116352, 1116353, 1125501, 1158797, 1158798, 1158799 } };
+static constexpr std::array<uint32, 4> WindfuryAttacks = { { 25504, 33750, 1125504, 1133750 } };
+
+struct PackCommand
+{
+    uint32 Command;
+    uint32 Empower;
+};
+
+static constexpr std::array<PackCommand, 3> TalentCommands = { { { 277193, 277196 }, { 277194, 277197 },
+    { 277195, 277198 } } };
+static constexpr std::array<PackCommand, 3> EpicCommands = { { { 984629, 984632 }, { 984630, 984633 },
+    { 984631, 984634 } } };
+static constexpr uint32 PenitentReload = 288978;
+static constexpr uint32 PestilentReprisal = 299975;
+static constexpr uint32 Plagueblade = 288971;
+static constexpr float PoisonNovaShare = 0.042f;
+static constexpr float CoAPoisonNovaShare = 0.0048f;
+static constexpr std::array<uint32, 9> CoAPoisonNovas = { { 1589205, 1589206, 1589207, 1589208, 1589209, 1589210,
+    1589211, 1589212, 1589213 } };
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+uint32 CommandFor(uint32 attack, bool epic)
+{
+    std::array<PackCommand, 3> const& commands = epic ? EpicCommands : TalentCommands;
+    if (IsOneOf(PlainFlametongue, attack))
+        return epic ? commands[0].Command : 0;
+    if (IsOneOf(FrostbrandAttacks, attack))
+        return commands[1].Command;
+    if (IsOneOf(WindfuryAttacks, attack))
+        return commands[2].Command;
+    return 0;
+}
+
+bool IsMonster(Unit const* target)
+{
+    return target && target->IsCreature() && !target->IsControlledByPlayer();
+}
+
+float PlaguebladeFactor(Unit const* attacker, Unit const* target, SpellInfo const* spell)
+{
+    if (!spell || (spell->Dispel != DISPEL_DISEASE && spell->Dispel != DISPEL_POISON) || !attacker || !target)
+        return 1.0f;
+    AuraEffect const* mark = target->GetAuraEffect(Plagueblade, EFFECT_0, attacker->GetGUID());
+    if (!mark || mark->GetId() != Plagueblade || mark->GetAmount() <= 0)
+        return 1.0f;
+    return (100.0f + float(mark->GetAmount())) / 100.0f;
+}
+}
+
+class spell_wcme_b50o_pack_commands : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b50o_pack_commands);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ 277193, 277194, 277195, 984629, 984630, 984631 });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        if (!spell || !damage || !damage->GetDamage() || !(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_HIT))
+            return true;
+        if (uint32 const command = WcmeB50O::CommandFor(spell->Id, GetId() == WcmeB50O::PackEnhancementEpic))
+            GetTarget()->CastSpell(GetTarget(), command, true);
+        return true;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b50o_pack_commands::CheckProc);
+    }
+};
+
+class spell_wcme_b50o_pack_feral_spirit : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b50o_pack_feral_spirit);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ 277196, 277197, 277198, 984632, 984633, 984634 });
+    }
+
+    static void Empower(Unit* caster, std::list<Creature*> const& wolves,
+        std::array<WcmeB50O::PackCommand, 3> const& commands)
+    {
+        for (WcmeB50O::PackCommand const& pair : commands)
+        {
+            Aura* command = caster->GetAura(pair.Command);
+            if (!command || command->GetId() != pair.Command)
+                continue;
+            uint8 const stacks = command->GetStackAmount();
+            command->Remove();
+            for (Creature* wolf : wolves)
+                if (wolf->IsAlive())
+                    if (Aura* empower = wolf->AddAura(pair.Empower, wolf))
+                        empower->SetStackAmount(stacks);
+        }
+    }
+
+    void Consume()
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        std::list<Creature*> wolves;
+        for (SpellEffectInfo const& effect : GetSpellInfo()->GetEffects())
+            if (effect.Effect == SPELL_EFFECT_SUMMON && effect.MiscValue > 0)
+                caster->GetAllMinionsByEntry(wolves, uint32(effect.MiscValue));
+        Empower(caster, wolves, WcmeB50O::TalentCommands);
+        Empower(caster, wolves, WcmeB50O::EpicCommands);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b50o_pack_feral_spirit::Consume);
+    }
+};
+
+class spell_wcme_b50o_penitent_shot : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b50o_penitent_shot);
+
+    int32 _monsterPct = 0;
+
+    void Mark()
+    {
+        Unit* caster = GetCaster();
+        Aura* reload = caster ? caster->GetAura(WcmeB50O::PenitentReload) : nullptr;
+        if (!reload || reload->GetId() != WcmeB50O::PenitentReload || !GetSpell()->m_appliedMods.count(reload))
+            return;
+        if (AuraEffect const* monsters = reload->GetEffect(EFFECT_1))
+            _monsterPct = monsters->GetAmount();
+    }
+
+    void Empower()
+    {
+        int32 damage = GetHitDamage();
+        if (_monsterPct <= 0 || damage <= 0 || !WcmeB50O::IsMonster(GetHitUnit()))
+            return;
+        AddPct(damage, _monsterPct);
+        SetHitDamage(damage);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_b50o_penitent_shot::Mark);
+        OnHit += SpellHitFn(spell_wcme_b50o_penitent_shot::Empower);
+    }
+};
+
+class spell_wcme_b50o_pestilent_counterattack : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b50o_pestilent_counterattack);
+
+    void Empower()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+        AuraEffect const* reprisal = caster->GetAuraEffect(WcmeB50O::PestilentReprisal, EFFECT_0);
+        if (!reprisal || reprisal->GetId() != WcmeB50O::PestilentReprisal)
+            return;
+        int32 const perDisease = reprisal->GetAmount();
+        caster->RemoveAurasDueToSpell(WcmeB50O::PestilentReprisal);
+        uint32 const diseases = target->GetDiseasesByCaster(caster->GetGUID());
+        int32 damage = GetHitDamage();
+        if (!diseases || perDisease <= 0 || damage <= 0)
+            return;
+        AddPct(damage, perDisease * int32(diseases));
+        SetHitDamage(damage);
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_wcme_b50o_pestilent_counterattack::Empower);
+    }
+};
+
+class spell_wcme_b50o_poison_nova_power : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b50o_poison_nova_power);
+
+    void AddPower(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        uint8 const points = caster ? caster->GetComboPoints() : 0;
+        if (!points)
+            return;
+        float const share = WcmeB50O::IsOneOf(WcmeB50O::CoAPoisonNovas, GetSpellInfo()->Id) ?
+            WcmeB50O::CoAPoisonNovaShare : WcmeB50O::PoisonNovaShare;
+        float const power = caster->GetTotalAttackPowerValue(BASE_ATTACK) +
+            float(std::max(0, caster->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE)));
+        if (power > 0.0f)
+            SetEffectValue(GetEffectValue() + int32(share * power * float(points)));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b50o_poison_nova_power::AddPower, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class wcme_b50o_plagueblade : public UnitScript
+{
+public:
+    wcme_b50o_plagueblade() : UnitScript("wcme_b50o_plagueblade", true,
+        { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage > 0)
+            damage = int32(float(damage) * WcmeB50O::PlaguebladeFactor(attacker, target, spellInfo));
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
+        SpellInfo const* spellInfo) override
+    {
+        if (!spellInfo || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) ||
+            spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH))
+            return;
+        damage = uint32(float(damage) * WcmeB50O::PlaguebladeFactor(attacker, target, spellInfo));
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b50o_pack_commands);`n" +
+    "    RegisterSpellScript(spell_wcme_b50o_pack_feral_spirit);`n" +
+    "    RegisterSpellScript(spell_wcme_b50o_penitent_shot);`n" +
+    "    RegisterSpellScript(spell_wcme_b50o_pestilent_counterattack);`n" +
+    "    RegisterSpellScript(spell_wcme_b50o_poison_nova_power);`n" +
+    "    new wcme_b50o_plagueblade();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 50 group P (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Potion Toss (ability 10341, 285228 and ranks 286450-286462; Mystic Enchant 4520 teaches it): an effective direct
+#   heal while you are in combat gives 1 combo point on your enemy (your combo target, else your hostile selection,
+#   else your victim, else the nearest enemy within 30 yards) (spell_wcme_b50p_potion_toss), and the heal takes the
+#   stronger of your Holy and Nature healing power instead of both (Unit.cpp).
+# - Power of Generosity (talent 37481, 284341 and Mystic Enchant 1693269; Mystic Enchant 3869, 979742): only Power
+#   Infusion cast on another, friendly unit grants it (spell_wcme_b50p_generosity).
+# - Predator's Wrath (talent 36643, 273638 and Mystic Enchant 1692915): while the buff (273631) lasts, a Cat Form
+#   ability hit adds its Nature damage (273635) to the target; area abilities add the half strength strike (273636)
+#   to each target (spell_wcme_b50p_predators_wrath).
+# - Primordial Pulse (ability 138318, 289230-289235; Mystic Enchant 1725290 teaches it): the rune pulse (289236) hits
+#   the enemy it is cast on (wcme_b50p_spell_data), and the runes reach only the enemies nearest their centre, up to the
+#   pulse's target limit (SpellAuras.cpp).
+# - Providing for Nature (talent 37295, 283032 and Mystic Enchant 1693178; Epic 911166 links it): casting Entangling
+#   Roots, Mass Entanglement, Nature's Grasp or Hypnosis grants Nature's Grace (16886) when you know its final rank
+#   (61346) or play in Random mode (spell_wcme_b50p_providing_for_nature).
+Write-Host "Patch: ability review batch 50 group P (Potion Toss, Power of Generosity, Predator's Wrath, Primordial Pulse, Providing for Nature)"
+& {
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$healingPower = "    DoneAdvertisedBenefit += SpellBaseHealingBonusDone(spellProto->GetSchoolMask());`n"
+if (([regex]::Matches($text, [regex]::Escape($healingPower))).Count -ne 1) { throw "Core changed: Unit.cpp has no single: $($healingPower.Trim())" }
+$text = $text.Replace($healingPower,
+    "    // Wildcard (patch 55): Potion Toss heals from the stronger of Holy and Nature healing power, not their sum.`n" +
+    "    if (spellProto->GetFirstRankSpell()->Id == 285228)`n" +
+    "        DoneAdvertisedBenefit += std::max(SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY),`n" +
+    "            SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE));`n" +
+    "    else`n" +
+    "        DoneAdvertisedBenefit += SpellBaseHealingBonusDone(spellProto->GetSchoolMask());`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/game/Spells/Auras/SpellAuras.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$loop = "        for (UnitList::iterator itr = targetList.begin(); itr != targetList.end(); ++itr)`n        {`n            Unit* target = *itr;`n`n            if (deathwindSpiritRealm && !target->HasAura(705404))`n"
+$sight = "                !GetDynobjOwner()->IsWithinLOSInMap(target, VMAP::ModelIgnoreFlags::Nothing, LINEOFSIGHT_ALL_CHECKS, collisionHeight, combatReach))`n            {`n                continue;`n            }`n"
+foreach ($anchor in @($loop, $sight)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: SpellAuras.cpp has no single: $($anchor.Split("`n")[0].Trim())" }
+}
+$text = $text.Replace($loop,
+    "        // Wildcard (patch 55): Primordial Pulse's runes reach only the enemies nearest their centre, up to the`n" +
+    "        // pulse's own target limit.`n" +
+    "        SpellInfo const* wcmePulse = spellInfo->GetFirstRankSpell()->Id == 289230 ?`n" +
+    "            sSpellMgr->GetSpellInfo(effect.TriggerSpell) : nullptr;`n" +
+    "        uint32 wcmePulseTargets = 0;`n" +
+    "        if (wcmePulse && wcmePulse->MaxAffectedTargets)`n" +
+    "            targetList.sort(Acore::ObjectDistanceOrderPred(GetDynobjOwner()));`n" + $loop)
+$text = $text.Replace($sight, $sight +
+    "`n            if (wcmePulse && wcmePulse->MaxAffectedTargets && ++wcmePulseTargets > wcmePulse->MaxAffectedTargets)`n" +
+    "                break;`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 50 group P (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB50P
+{
+static constexpr float ComboSearch = 30.0f;
+static constexpr std::array<uint32, 3> PowerInfusions = { { 10060, 1110060, 1210060 } };
+static constexpr uint32 PredatorStrike = 273635;
+static constexpr uint32 PredatorSweep = 273636;
+static constexpr int32 PredatorSweepDamage = 2;
+static constexpr uint32 PulseRunes = 289236;
+static constexpr uint32 NaturesGrace = 16886;
+static constexpr uint32 NaturesGraceFinalRank = 61346;
+static constexpr uint32 RandomMode = 973827;
+static constexpr std::array<uint32, 37> NatureCasts = { { 339, 1062, 5195, 5196, 9852, 9853, 26989, 53308, 93715,
+    1100339, 1101062, 1105195, 1105196, 1109852, 1109853, 1126989, 1153308, 954507, 2304507, 955072, 2305072, 16689,
+    16810, 16811, 16812, 16813, 17329, 27009, 53312, 1116689, 1116810, 1116811, 1116812, 1116813, 1117329, 1127009,
+    1153312 } };
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+bool IsComboEnemy(Unit* caster, Unit* unit)
+{
+    return unit && unit->IsAlive() && caster->IsValidAttackTarget(unit) && caster->IsWithinDistInMap(unit, ComboSearch);
+}
+
+Unit* ComboEnemy(Unit* caster)
+{
+    if (Unit* current = caster->GetComboTarget(); IsComboEnemy(caster, current))
+        return current;
+    if (Player* player = caster->ToPlayer())
+        if (Unit* selected = player->GetSelectedUnit(); IsComboEnemy(caster, selected))
+            return selected;
+    if (Unit* victim = caster->GetVictim(); IsComboEnemy(caster, victim))
+        return victim;
+    std::list<Unit*> enemies;
+    Acore::AnyUnfriendlyUnitInObjectRangeCheck check(caster, caster, ComboSearch);
+    Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(caster, enemies, check);
+    Cell::VisitObjects(caster, searcher, ComboSearch);
+    Unit* nearest = nullptr;
+    for (Unit* enemy : enemies)
+        if (IsComboEnemy(caster, enemy) && (!nearest || caster->GetExactDist(enemy) < caster->GetExactDist(nearest)))
+            nearest = enemy;
+    return nearest;
+}
+
+bool IsCatFormAbility(SpellInfo const* spell)
+{
+    return spell && (spell->Stances & (UI64LIT(1) << (FORM_CAT - 1))) && spell->Id != PredatorStrike &&
+        spell->Id != PredatorSweep;
+}
+}
+
+class spell_wcme_b50p_potion_toss : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b50p_potion_toss);
+
+    void AwardComboPoint()
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !caster->IsInCombat() || GetHitHeal() <= 0)
+            return;
+        if (Unit* enemy = WcmeB50P::ComboEnemy(caster))
+            caster->AddComboPoints(enemy, 1);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b50p_potion_toss::AwardComboPoint);
+    }
+};
+
+class spell_wcme_b50p_generosity : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b50p_generosity);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* owner = GetTarget();
+        Unit* ally = eventInfo.GetActionTarget();
+        return spell && WcmeB50P::IsOneOf(WcmeB50P::PowerInfusions, spell->Id) && ally && ally != owner &&
+            owner->IsFriendlyTo(ally);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b50p_generosity::CheckProc);
+    }
+};
+
+class spell_wcme_b50p_predators_wrath : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b50p_predators_wrath);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB50P::PredatorStrike, WcmeB50P::PredatorSweep });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        Unit* enemy = eventInfo.GetActionTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!enemy || enemy == owner || !enemy->IsAlive() || !eventInfo.GetDamageInfo() ||
+            owner->GetShapeshiftForm() != FORM_CAT || !WcmeB50P::IsCatFormAbility(spell) ||
+            !(eventInfo.GetHitMask() & (PROC_HIT_NORMAL | PROC_HIT_CRITICAL)))
+            return false;
+        if (spell->IsAffectingArea())
+        {
+            int32 damage = WcmeB50P::PredatorSweepDamage;
+            owner->CastCustomSpell(enemy, WcmeB50P::PredatorSweep, &damage, nullptr, nullptr, true);
+        }
+        else
+            owner->CastSpell(enemy, WcmeB50P::PredatorStrike, true);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b50p_predators_wrath::CheckProc);
+    }
+};
+
+class spell_wcme_b50p_providing_for_nature : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b50p_providing_for_nature);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (spell && WcmeB50P::IsOneOf(WcmeB50P::NatureCasts, spell->Id) &&
+            (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST) &&
+            (owner->HasAura(WcmeB50P::NaturesGraceFinalRank) || owner->HasAura(WcmeB50P::RandomMode)))
+            owner->CastSpell(owner, WcmeB50P::NaturesGrace, true);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b50p_providing_for_nature::CheckProc);
+    }
+};
+
+class wcme_b50p_spell_data : public GlobalScript
+{
+public:
+    wcme_b50p_spell_data() : GlobalScript("wcme_b50p_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id != WcmeB50P::PulseRunes)
+            return;
+        info->Effects[EFFECT_0].TargetA = SpellImplicitTargetInfo(TARGET_UNIT_TARGET_ENEMY);
+        info->Effects[EFFECT_0].TargetB = SpellImplicitTargetInfo();
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b50p_potion_toss);`n" +
+    "    RegisterSpellScript(spell_wcme_b50p_generosity);`n" +
+    "    RegisterSpellScript(spell_wcme_b50p_predators_wrath);`n" +
+    "    RegisterSpellScript(spell_wcme_b50p_providing_for_nature);`n" +
+    "    new wcme_b50p_spell_data();`n")
+Set-Content $file $text -NoNewline
+}
