@@ -18,6 +18,8 @@ Writes, into the site folder:
                 ability, a way to tame a pet), the enchant caps and each enchant's quality, copies allowed and whether
                 it is a rare worldforged one, and the picks that come in more than one form (an ability, a talent or
                 an enchant with the same name)
+  sim-data.json the numbers the combat sim page (sim.html) builds its rotation from: each pool entry's rank spells
+                at level 60, every listed enchant, the spells they trigger, and the level 60 rating table (sim_data.py)
   wildcard-tooltips.json
                 the Wildcard ability and talent pool and the starting choices, as the
                 world server reads them (wildcard_planner.py), each entry with its tooltip (a talent: one per rank)
@@ -41,6 +43,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wildcard_mpq  # noqa: E402
+import sim_data  # noqa: E402
 import wildcard_planner as planner  # noqa: E402
 import wildcard_tooltips as tips  # noqa: E402
 
@@ -402,9 +405,13 @@ def main():
     write_json(site / "racial-tooltips.json", dict(common, races=races))
     write_json(site / "wildcard-tooltips.json", dict(common, **wildcard))
     write_json(site / "build-rules.json", dict(common, **build_rules(wildcard, listed, enchants)))
+    ranks = {entry["id"]: entry["spells"] for entry in
+             planner.pool(dbc, planner.server_setting(server, "Wildcard.AbilityPool", "all"))}
+    simulated = sim_data.sim_data(dbc, spells, wildcard["entries"], ranks, enchants)
+    write_json(site / "sim-data.json", dict(common, **simulated))
     no_icon = sum(1 for t in every_tip if not t["icon"])
     print(f"Spell tooltips: {len(enchants)} enchants, {len(pets)} pet abilities, {len(racial_tips)} racials, "
-          f"{len(pool_tips)} Wildcard abilities and talents, "
+          f"{len(pool_tips)} Wildcard abilities and talents, {len(simulated['spells'])} sim spells, "
           f"from {spell_source or 'the server'}'s Spell.dbc, {renderer.unknown} number(s) not "
           f"worked out, {len(present)} icons ({written} read now, {no_icon} tooltip(s) without one"
           f"{f', {unreadable} unreadable' if unreadable else ''}), {time.time() - started:.0f} s.")
