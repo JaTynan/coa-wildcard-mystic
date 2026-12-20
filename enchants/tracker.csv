@@ -277,7 +277,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852264,Carnage Incarnate,Rare,404724,teaches-needs-code,teaches a broken spell,unverified,"teach of 1576573 removed (006, option 1); bear-form doubling scripted in patch 55 wave 1 B (needs the build), damage split among targets in file 317",1590982,006-teach-twins.sql,,
 850098,Champion of the Sun,Epic,405087,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
 1398174,Chosen of Elune,Legendary,200066,teaches-needs-code,teaches a broken spell,live,"teaches spell 278075, as its twin does (wcme_enchant_teach)",852305,006-teach-twins.sql,,
-852310,Conduit,Rare,404770,teaches-needs-code,teaches a broken spell,live,teaches working Conduit (278407) instead (teaches),,008-teach-namesakes.sql,,
+852310,Conduit,Rare,404770,teaches-needs-code,teaches a broken spell,unverified,"review batch 34: teaches Conduit rank 1 278408 only (the core's own teach), which now eats Lightning Shield and lasts longer per charge on every rank and scales with spell power and attack power (278407 teach row removed from file 008); needs the build",,008-teach-namesakes.sql; 353-review-batch34.sql; patches/55-talent-fixes.ps1,,
 1573649,Cremation,Legendary,1013982,teaches-needs-code,teaches a broken spell,verified,"teaches spell 278067, as its twin does (wcme_enchant_teach)",852304,006-teach-twins.sql,2026-11-03,pass (with Living Bomb)
 852455,Death Tap,Rare,404915,teaches-needs-code,teaches a broken spell,unverified,"patch C3: script on 288800, 10% max health for a Death Rune; needs the build (audit 12 Dec 2026)",,patches/C3-dk-enchant-fixes.ps1,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; the taught spell is now scripted by patch C3"
 850090,Divine Charge,Epic,405110,teaches-needs-code,teaches a broken spell,unverified,"review batch 25: teaches Divine Charge 280260 only, which now mounts the party and tramples (280262 teach row removed); needs the build",,008-teach-namesakes.sql; 344-review-batch25.sql; patches/55-talent-fixes.ps1,,
@@ -2250,7 +2250,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1398158,Avatar,Artifact,200048,teaches-ok,,working (audit),,,,,
 81158,Avatar of Earth,Epic,1175950,standard,,working (audit),,,,,
 81157,Avatar of Fire,Epic,1175949,standard,,working (audit),,,,,
-977712,Avatar of Lightning,Epic,1178610,standard,,working (audit),,,,,
+977712,Avatar of Lightning,Epic,1178610,standard,,unverified,"review batch 34: never fired; proc row and the core aura_wildcard_avatar_lightning binding added",,353-review-batch34.sql,,
 283696,Avatar of Lightning,Epic,202305,standard,,working (audit),,,,,
 982073,Bake and Broil,Rare,1178842,standard,,working (audit),,,,,
 1134979,Balance Mastery,Legendary,1013887,standard,,working (audit),,,,,
@@ -2649,7 +2649,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852344,Death Mark,Rare,404804,teaches-ok,,working (audit),,,,,
 982106,Death Sentence,Rare,1178872,standard,,working (audit),,,,,
 982127,Death Strangle,Rare,1178892,standard,,working (audit),,,,,
-84455,Death or Glory,Epic,1176103,standard,,working (audit),,,,,
+84455,Death or Glory,Epic,1176103,standard,,unverified,"review batch 34: had no rule, proc data or binding (did nothing); now rule 200 on effects 0 and 2 for every Last Stand copy, proc row and binding",,353-review-batch34.sql,,
 282315,Death or Glory,Epic,201689,standard,,working (audit),,,,,
 852458,Death's Advance,Rare,404918,teaches-ok,,working (audit),,,,,
 850095,Death's Due,Epic,405044,teaches-ok,,working (audit),,,,,
@@ -4565,7 +4565,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 950685,Incite,Rare,1175886,standard,,working (audit),,,,,
 1350687,Incite,Rare,1013936,standard,,working (audit),,,,,
 84715,Incompatible,Epic,1176230,standard,,working (audit),,,,,
-81212,Inducing Trauma,Epic,1175965,standard,,working (audit),,,,,
+81212,Inducing Trauma,Epic,1175965,standard,,unverified,"review batch 34: had no rule, proc data or binding (did nothing); now refreshes Rend via rule 200, proc row and binding (no internal cooldown, its text names none)",,353-review-batch34.sql,,
 281528,Inducing Trauma,Epic,201938,standard,,working (audit),,,,,
 978749,Inescapable Roots,Epic,1178716,standard,,working (audit),,,,,
 277745,Inevitable Vengeance,Epic,202384,standard,,working (audit),,,,,

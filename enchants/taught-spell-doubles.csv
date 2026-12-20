@@ -20,7 +20,7 @@ enchant,name,quality,core_teaches,own_spell_state,we_teach,status
 852243,Lightning Blade,Rare,275047,data only,275051,queued (option 1)
 852264,Carnage Incarnate,Rare,276203,data only,1576573,done 2026-12-03 (option 1: own spell fixed in patch 55, our teach removed; untested)
 852290,Beacon of Virtue,Rare,277680,needs code,277682,queued (option 1)
-852310,Conduit,Rare,278408,data only,278407,queued (option 1)
+852310,Conduit,Rare,278408,needs code,278407,done (review batch 34)
 852320,Hailstorm,Rare,281800,data only,281809,queued (option 1)
 852321,Rain of Arrows,Rare,281823,data only,281829,queued (option 1)
 852322,Fire Storm,Rare,281840,data only,281847,queued (option 1)
