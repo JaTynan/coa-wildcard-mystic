@@ -38,7 +38,7 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (84388, 1582467, 'Holy Retribution teaches Holy Retribution, as twin 1591094 does'),
 (92568, 1583252, 'Hour of Judgement teaches Hour of Judgement, as twin 1591046 does'),
 (997242, 1590575, 'Hydra''s Venom teaches Hydra''s Venom, as twin 1591162 does'),
-(982725, 1588304, 'Hydricles teaches Hydricles, as twin 1591117 does'),
+(982725, 982726, 'Hydricles teaches the Hydricles its card shows (review batch 48; was twin 1591117''s 1588304)'),
 (81286, 1580666, 'Ice Age teaches Ice Age, as twin 1591018 does'),
 (977899, 1585895, 'Into Darkness teaches Into Darkness, as twin 1591062 does'),
 (982710, 1588270, 'Ironsand teaches Ironsand, as twin 1591116 does'),
