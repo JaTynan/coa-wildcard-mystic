@@ -5,7 +5,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 001,282348,Counterpoise,202284,twin,.aura 282348; .list auras shows 1582736; .lookup spell id 282348 for the tooltip,does what the (twin) tooltip says,3 Nov: no crit or haste seen with the aura; needs a closer look
 046,1570995,Demonic Reoccurence,200571,script,.aura 1570995; cast Metamorphosis; .list auras,Metamorphosis cooldown 105 sec; its armour bonus halved; no 272730 or 272731 aura,
 001,285174,Elemental Equilibrium,202198,twin,.aura 285174; .list auras shows 1589159; .lookup spell id 285174 for the tooltip,does what the (twin) tooltip says,
-001,979202,Glimmer of Light,200736,twin,.aura 979202; .list auras shows 1180300; .lookup spell id 979202 for the tooltip,does what the (twin) tooltip says,
+364,979202,Glimmer of Light,200736,script,".aura 979202; Holy Shock heal an ally (not your Beacon target): Glimmer 979201 on them; heal them again",up to 3 Glimmers; heals on them share 15% (30% for Flash of Light),
 001,118657,Glyph of Arcane Blast,202862,twin,.aura 118657; .list auras shows 62210; .lookup spell id 118657 for the tooltip,does what the (twin) tooltip says,
 001,118475,Glyph of Arcane Shot,202802,twin,.aura 118475; .list auras shows 56841; .lookup spell id 118475 for the tooltip,does what the (twin) tooltip says,
 001,118390,Glyph of Backstab,202770,twin,.aura 118390; .list auras shows 56800; .lookup spell id 118390 for the tooltip,does what the (twin) tooltip says,
