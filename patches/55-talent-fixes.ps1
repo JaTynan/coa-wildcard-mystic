@@ -18826,7 +18826,7 @@ public:
 
     void OnLoadSpellCustomAttr(SpellInfo* spellInfo) override
     {
-        if (spellInfo->Id == WcmeB35A::HemostasisReady)
+        if (spellInfo->Id == WcmeB35A::HemostasisReady || spellInfo->Id == 281161)
         {
             spellInfo->AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
             spellInfo->AttributesCu &= ~SPELL_ATTR0_CU_FORCE_AURA_SAVING;
@@ -18856,7 +18856,9 @@ Set-Content $file $text -NoNewline
 # ---- Ability review, batch 35 group B (20 Dec 2026; CODE-IDS rows). Bound in the batch's sql/enchants rows.
 # - Build: Repulsion Unit (280300): its summon named a creature that does not exist (280301), so nothing appeared. It
 #   now builds the Tinker's Repulsion Unit (500366), and the device script accepts a Hero who built it with 280300 as
-#   its owner (it only knew Tinkers), so it knocks back enemies within 6 yards every 5 sec while it stands.
+#   its owner (it only knew Tinkers), so it knocks back enemies within 6 yards every 5 sec while it stands. Build:
+#   Noise Box (280310, found broken the same way in review) builds the core's redirected device 52036, which now also
+#   takes a Hero who built it with 280310 as its owner, so it no longer vanishes at once.
 # - Spectral Warden (280770): its summon named a missing creature (280771); it now calls the Reaper's Spectral Warden
 #   guardian (100481) with the Reaper's guardian damage, and the party shield adds 1.5 times the caster's Stamina for
 #   any caster, as the text says (the Stamina share only reached the Reaper copy 805716).
@@ -18879,8 +18881,10 @@ $anchor = @'
 $replacement = @'
         if (!player && summoner && me->GetEntry() == 226112)
             player = summoner->ToPlayer();
-        // Wildcard (patch 55): a Hero's Build: Repulsion Unit (280300) device (ability review batch 35 group B).
-        if (!player && summoner && me->GetEntry() == 500366 && me->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 280300)
+        // Wildcard (patch 55): a Hero's Build: Repulsion Unit (280300) or Build: Noise Box (280310) device (ability
+        // review batch 35 group B).
+        if (!player && summoner && ((me->GetEntry() == 500366 && me->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 280300) ||
+            (me->GetEntry() == 52036 && me->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 280310)))
             player = summoner->ToPlayer();
 '@.Replace("`r`n", "`n")
 if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or the Firepot Drone section did not run): AscensionTinkerSummons.cpp has no single device owner fallback" }
