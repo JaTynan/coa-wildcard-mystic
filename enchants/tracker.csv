@@ -5607,7 +5607,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1398193,Stampeding Roar,Artifact,200089,teaches-ok,,working (audit),,,,,
 982051,Star Gazer,Rare,1178820,standard,,working (audit),,,,,
 852363,Starburst,Rare,404823,teaches-ok,,working (audit),,,,,
-850197,Starcall,Epic,405017,teaches-ok,,unverified,"review batch 36: teaches Starcall, which now adds half the block value; needs the build",,patches/55-talent-fixes.ps1,,
+850197,Starcall,Epic,405017,teaches-ok,,unverified,"review batch 36: teaches Starcall, which now adds half the block value; needs the build",,355-review-batch36.sql; patches/55-talent-fixes.ps1,,
 1181320,Starcaller's Momentum,Epic,202553,standard,,working (audit),,,,,
 1316818,Starlight Wrath,Rare,1013740,standard,,working (audit),,,,,
 850123,Starshatter,Epic,405120,teaches-ok,,working (audit),,,,,

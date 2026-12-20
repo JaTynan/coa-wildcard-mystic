@@ -19259,8 +19259,7 @@ class spell_wcme_b36c_spore : public AuraScript
         if (_dropped || !caster || !caster->IsAlive() || !caster->IsInMap(target))
             return;
         _dropped = true;
-        caster->CastSpell(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(),
-            WcmeB36C::SporeMushroom, true);
+        caster->CastSpell(target, WcmeB36C::SporeMushroom, true);
     }
 
     void Register() override

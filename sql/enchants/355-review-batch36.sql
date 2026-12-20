@@ -8,8 +8,9 @@
 -- 2. Spore (Wildcard Hero ability 138273, ranks 281090-281096): spell_wcme_b36c_spore drops the Mushroom zone (281098)
 --    below the target 10 sec after the hit; spell_wcme_b36c_spore_mushroom skips the zone's Venomancer creature. The
 --    hit gets its text's spell power and attack power shares (0.12 and 0.08) and the Mushroom's blast (281099) its
---    spell power share (0.2); none had any. The blast's own row (281099) stops capping its growth at level 18 (it grows
---    by 4 a level to the Hero's level), which also lifts the low-level cut on its spell power share.
+--    spell power share (0.2); none had any. The blast's own row (281099) keeps its growth cap at level 18 but has no
+--    spell level, which lifts the low-level cut (x0.125) on its spell power share; the core's scaling curve then
+--    gives about the text's damage at level 80.
 -- 3. Starcall (Wildcard Hero ability 138320, 289250): spell_wcme_b36c_starcall adds half the Hero's block value to the
 --    hit (assumed: half, as the Starcaller's own Starcall 801996 does; the text gives no number).
 -- 4. Shadowflame (Warlock ability 41912): C++ only (patch 55), no rows here; ranks 3-7 leave their own damage
@@ -22,7 +23,7 @@
 --    Lash copies 1160103 and 1260103 (rule 200; the core's rule lists only 60103). Ranks 2-5 already fire on every
 --    Lava Lash copy by class mask; their 21-24% chances stay as their tooltips show (tooltips win; the odd order is a
 --    balance-pass note).
--- Lead: 000-reset gains the spell group lines for 2190013 (spell_group and spell_group_stack_rules).
+-- Lead: 000-reset gains the spell group lines for 2190013 and 2190014 (spell_group and spell_group_stack_rules).
 -- Until the build, Green Salve, Spore, Starcall and Shadowflame keep the old behaviour (the new script names are
 -- unknown and logged); the coefficients, the 281099 row, rules, proc rows, bindings and the spell group work at once.
 -- Safe to run again: 000-reset removes owned spell_bonus_data, spell_proc, spell_dbc and core_script rows, every
@@ -41,7 +42,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 DELETE FROM `spell_dbc` WHERE `ID` = 281099;
 INSERT INTO `spell_dbc` VALUES
 (281099, 0, 0, 0, 0, 0, 0, 1342177280, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
-0, 101, 0, 0, 10, 10, 0, 0, 0, 0, 0, 0, 13, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0,
+0, 101, 0, 18, 10, 0, 0, 0, 0, 0, 0, 0, 13, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0,
 0, 2, 0, 0, 16, 1, 1, 4.0, 0.0, 0.0, 63, -1, -1, 0, 0, 0, 6, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0,
 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1000225, 0, 7676, 0, 0,
 'Mushroom', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '',
