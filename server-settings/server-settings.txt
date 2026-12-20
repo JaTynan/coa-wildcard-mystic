@@ -927,9 +927,9 @@ modules\playerbots.conf | AiPlayerbot.WildcardPartyPace = 1
 modules\playerbots.conf | AiPlayerbot.WildcardPartyReactDelay = 50
 # Party bots catch up (20 Dec, James: party bots sometimes get left behind while levelling; "a sneaky invisible buff ...
 # like a mario kart catchup mechanic"; patches/D7-party-bots-catch-up.ps1). Out of combat, a bot in a real player's
-# party (not a raid, battleground or arena) more than WildcardPartyCatchUpDistance yards from the player runs, rides and
-# swims WildcardPartyCatchUpPct percent faster until it is within half that distance. No buff shows. 0 = off (0 to 50);
-# distance 3 to 40 yards. Does nothing until a build with patch D7 is installed. Read at server start.
+# party (not a raid, battleground or arena), behind the player and more than WildcardPartyCatchUpDistance yards away
+# runs, rides, flies and swims WildcardPartyCatchUpPct percent faster, growing with the gap to three times that at three
+# times the distance, until it is within half that distance. No buff shows. 0 = off (0 to 50); distance 3 to 40 yards. Does nothing until a build with patch D7 is installed. Read at server start.
 modules\playerbots.conf | AiPlayerbot.WildcardPartyCatchUpPct = 15
 modules\playerbots.conf | AiPlayerbot.WildcardPartyCatchUpDistance = 10
 # Warsong Gulch routes (11 Dec, James: bots all went in and out of a base the same way; patches/A7-wsg-bot-routes.ps1).

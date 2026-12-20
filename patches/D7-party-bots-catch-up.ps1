@@ -1,10 +1,13 @@
 # Party bots catch up (James, 20 Dec 2026: party bots "sometimes get a bit left behind ... a sneaky invisible buff to
 # make the bots out of combat walk/ride a little bit faster than the player to keep up, like a mario kart catchup
 # mechanic"). A bot in a real player's party (patch A4's test: not a raid, not a battleground or arena) that is out of
-# combat and more than AiPlayerbot.WildcardPartyCatchUpDistance yards (10) from the player runs, rides and swims
-# AiPlayerbot.WildcardPartyCatchUpPct percent faster (15) until it is back within half that distance.
-# No aura: a rate on the player object that Unit::UpdateSpeed multiplies in last, so it shows no buff, stacks with
-# mounts and speed buffs, and every later speed update keeps it. Other bots and real players keep 1.0.
+# combat, behind the player (not in front, so a tank bot leading the way is left alone) and more than
+# AiPlayerbot.WildcardPartyCatchUpDistance yards (10) away runs, rides, flies and swims
+# AiPlayerbot.WildcardPartyCatchUpPct percent faster (15), growing with the gap up to three times that at three times
+# the distance (in 5% steps), until it is back within half the distance.
+# No aura: a rate on the player object that Unit::UpdateSpeed multiplies in before slows and caps, so it shows no
+# buff, stacks with mounts and speed buffs, keeps speed caps such as Crusader's Brand, and every later speed update
+# keeps it. Other bots and real players keep 1.0.
 # Needs 54-racial-plainsrunning.ps1 (the WcmeHerdBonus member it anchors on) and A4-party-bots-react-faster.ps1
 # (InRealPlayerParty and coaPartyPace). Setting AiPlayerbot.WildcardPartyCatchUpPct (0 = off, 0 to 50) and
 # AiPlayerbot.WildcardPartyCatchUpDistance (yards, 3 to 40), read at server start. Run by the build from the workspace
@@ -27,22 +30,15 @@ Edit-Core 'core/src/server/game/Entities/Player/Player.h' $anchor ($anchor + @'
 '@) 'the WcmeHerdBonus member (or 54-racial-plainsrunning.ps1 did not run)'
 
 $anchor = @'
-    SetSpeed(mtype, speed, forced);
-}
-
-float Unit::GetSpeed(UnitMoveType mtype) const
+    // Apply strongest slow aura mod to speed
 '@
-Edit-Core 'core/src/server/game/Entities/Unit/Unit.cpp' $anchor @'
-    // Wildcard (patch D7): a party bot that fell behind its player catches up, on foot, mounted or swimming.
-    if (mtype == MOVE_RUN || mtype == MOVE_SWIM)
+Edit-Core 'core/src/server/game/Entities/Unit/Unit.cpp' $anchor (@'
+    // Wildcard (patch D7): a party bot that fell behind its player catches up, on foot, mounted, flying or swimming.
+    if (mtype == MOVE_RUN || mtype == MOVE_SWIM || mtype == MOVE_FLIGHT)
         if (Player const* catchingUp = ToPlayer())
             speed *= catchingUp->WildcardCatchUpRate;
 
-    SetSpeed(mtype, speed, forced);
-}
-
-float Unit::GetSpeed(UnitMoveType mtype) const
-'@ 'the end of Unit::UpdateSpeed'
+'@ + $anchor) 'the slow aura step in Unit::UpdateSpeed'
 
 $anchor = '    uint32 wildcardPartyReactDelay;'
 Edit-Core "$src/PlayerbotAIConfig.h" $anchor ($anchor + @'
@@ -82,13 +78,16 @@ void PlayerbotAI::UpdatePartyCatchUp()
 {
     float rate = 1.0f;
     if (coaPartyPace && sPlayerbotAIConfig.wildcardPartyCatchUpPct && bot->IsAlive() && !bot->IsInCombat() &&
-        currentState != BOT_STATE_COMBAT && master->IsInMap(bot))
+        currentState != BOT_STATE_COMBAT && master->IsInMap(bot) && !master->HasInArc(float(M_PI), bot))
     {
         float const start = sPlayerbotAIConfig.wildcardPartyCatchUpDistance;
-        float const stop = start / 2.0f;
         float const behind = bot->GetExactDist2d(master);
-        if (behind > (bot->WildcardCatchUpRate > 1.0f ? stop : start))
-            rate = 1.0f + sPlayerbotAIConfig.wildcardPartyCatchUpPct / 100.0f;
+        if (behind > (bot->WildcardCatchUpRate > 1.0f ? start / 2.0f : start))
+        {
+            float const gapScale = std::clamp(behind / start, 1.0f, 3.0f);
+            float const boost = sPlayerbotAIConfig.wildcardPartyCatchUpPct / 100.0f * gapScale;
+            rate = 1.0f + std::round(boost * 20.0f) / 20.0f;
+        }
     }
 
     if (rate == bot->WildcardCatchUpRate)
@@ -97,6 +96,7 @@ void PlayerbotAI::UpdatePartyCatchUp()
     bot->WildcardCatchUpRate = rate;
     bot->UpdateSpeed(MOVE_RUN, true);
     bot->UpdateSpeed(MOVE_SWIM, true);
+    bot->UpdateSpeed(MOVE_FLIGHT, true);
 }
 
 '@ + $anchor) 'the InRealPlayerParty definition (or A4-party-bots-react-faster.ps1 did not run)'
