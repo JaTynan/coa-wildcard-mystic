@@ -5,6 +5,8 @@
 #   and at login for a character already at 9 or above;
 # - the Dice of Destiny is taken out of bags on reaching level 10, and at login for a character already at 10 or
 #   above, and is no longer handed out again at login from level 10.
+#   A Hero whose active build has no rolled entry yet keeps it at any level: the core still allows that build's
+#   first starting roll at any level, and the dice is how the client starts it.
 # A prestige drops the character to level 1, and the next login hands out both again as before. Bank copies are left
 # alone. 0 = stock behaviour (both kept, dice handed out at every login). Read at each login and level change.
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
@@ -72,7 +74,8 @@ void GiveDiceOfDestiny(Player* player)
 }
 '@
 $diceWithRemoval = @'
-// Wildcard (patch D6): from level 10 the dice leaves bags and is not handed out again.
+// Wildcard (patch D6): from level 10 the dice leaves bags and is not handed out again, unless the Hero's active
+// build has not rolled yet (a fresh build may still make its first starting roll at any level).
 constexpr uint8 WCME_DICE_OF_DESTINY_LAST_LEVEL = 9;
 
 bool RemoveOutgrownDiceOfDestiny(Player* player)
@@ -80,6 +83,12 @@ bool RemoveOutgrownDiceOfDestiny(Player* player)
     if (player->GetLevel() <= WCME_DICE_OF_DESTINY_LAST_LEVEL ||
         !sConfigMgr->GetOption<bool>("Wildcard.RemoveOutgrownStarterItems", true))
         return false;
+    if (IsWildcardHero(player))
+    {
+        std::vector<Slot> const slots = Slots(player);
+        if (std::none_of(slots.begin(), slots.end(), [](Slot const& slot) { return slot.EntryId; }))
+            return false;
+    }
     if (uint32 const held = player->GetItemCount(DICE_OF_DESTINY_ITEM))
         player->DestroyItemCount(DICE_OF_DESTINY_ITEM, held, true);
     return true;
