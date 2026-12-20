@@ -292,7 +292,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852440,Feral Frenzy,Rare,404900,teaches-needs-code,teaches a broken spell,live,teaches working Feral Frenzy (290242) instead (teaches),,008-teach-namesakes.sql,,
 1591031,Fire Storm,Epic,200319,teaches-needs-code,teaches a broken spell,live,teaches working Fire Storm (1581084) instead (teaches),,008-teach-namesakes.sql,,
 852322,Fire Storm,Rare,404782,teaches-needs-code,teaches a broken spell,live,teaches working Fire Storm (281847) instead (teaches),,008-teach-namesakes.sql,,
-92580,Flesh Hook,Epic,132717,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
+92580,Flesh Hook,Epic,132717,teaches-needs-code,teaches a broken spell,unverified,"review batch 45: now teaches its own Flesh Hook 92583 (0.2 AP/SP, refuses players with the build)",,363-review-batch45.sql; patches/55-talent-fixes.ps1,,
 1398255,Focus Magic,Rare,200163,teaches-needs-code,teaches a broken spell,live,teaches working Focus Magic (1154648) instead (teaches),,008-teach-namesakes.sql,,
 954262,Frost Bomb,Legendary,1178448,teaches-needs-code,teaches a broken spell,live,teaches working Frost Bomb (954270) instead (teaches),,008-teach-namesakes.sql,,
 1590912,Frost Bomb,Legendary,200181,teaches-needs-code,teaches a broken spell,live,teaches working Frost Bomb (1569559) instead (teaches),,008-teach-namesakes.sql,,
@@ -3620,7 +3620,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852215,Frostflame Shock,Rare,404675,teaches-ok,,working (audit),,,,,
 852019,Frostripper,Rare,404479,teaches-ok,,unverified,review batch 31: the taught Rip copy now scales with AP and spell power per combo point; needs the build,,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
 850051,Frostwave,Rare,203483,teaches-ok,,working (audit),,,,,
-984622,Frosty Frost Frostbolt,Epic,200519,standard,,working (audit),,,,,
+984622,Frosty Frost Frostbolt,Epic,200519,standard,,unverified,"review batch 45: had no proc row/rule; every third Frostbolt (stock and CoA ranks) empowered, own rules 200-202 and coefficients",,363-review-batch45.sql,,
 277465,Frosty Frost Frostbolt,Epic,202318,standard,,working (audit),,,,,
 274122,Frozen Blade,Epic,201030,standard,,working (audit),,,,,
 275614,Frozen Chaos,Epic,201205,standard,,working (audit),,,,,
