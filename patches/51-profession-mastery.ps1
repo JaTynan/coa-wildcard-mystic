@@ -37,8 +37,9 @@ foreach ($anchor in @($include, $register, $loader, $chance, $socketShare, $budg
 # SecondStatPercent, times Mastery.CraftRollMax). Gear created by other spells keeps the old rule too.
 # Crafted bonus size: with BonusStats.CraftBonusSharePercent above 0, each curve bonus on crafted gear is that share
 # of the item's own stats (counted in rating-equivalents with the patch 48 stat weights), with no +-20% jitter and no
-# gem socket, so 5 bonuses at 4 add +20% (at least 1 point each, so low-level gear still shows its bonuses).
-# Gear with no stats of its own keeps the item-level size. 0 = item-level size.
+# gem socket, so 5 bonuses at 4 add +20% (about +11% on average at Mastery 50; at least 1 point each, so low-level
+# gear still shows its bonuses). Gear with no stats of its own (all DPS or armour) gets the item-level size times
+# share/25 (a bonus used to be about a quarter of an item's stats). 0 = item-level size for all.
 # Level-ups are announced to the player; .mastery lists every Mastery; the WildcardMastery addon shows it in the Skills
 # tab and profession windows (sent as addon whispers). Bots never earn it.
 $class = @'
@@ -492,6 +493,7 @@ $text = $text.Replace($chance, @'
         uint32 bonuses = 0;
         bool craftShare = false;
         float craftBudget = 0.0f;
+        float craftFallback = 1.0f;
         if (int32 const curved = source == 1 ? WcmeMastery::CraftedBonuses(player, item->GetEntry()) : -1; curved >= 0)
         {
             if (item->GetItemRandomPropertyId())
@@ -510,10 +512,14 @@ $text = $text.Replace($chance, @'
             {
                 float own = 0.0f;
                 for (uint8 i = 0; i < proto->StatsCount && i < MAX_ITEM_PROTO_STATS; ++i)
-                    if (proto->ItemStat[i].ItemStatValue > 0)
+                    if (proto->ItemStat[i].ItemStatValue > 0 && proto->ItemStat[i].ItemStatType != ITEM_MOD_MANA &&
+                        proto->ItemStat[i].ItemStatType != ITEM_MOD_HEALTH &&
+                        proto->ItemStat[i].ItemStatType != ITEM_MOD_SPELL_HEALING_DONE &&
+                        proto->ItemStat[i].ItemStatType != ITEM_MOD_SPELL_DAMAGE_DONE)
                         own += float(proto->ItemStat[i].ItemStatValue) / Weight(proto->ItemStat[i].ItemStatType);
-                craftShare = own > 0.0f;
+                craftShare = true;
                 craftBudget = own * share / 100.0f;
+                craftFallback = share / 25.0f;
             }
         }
         else
@@ -525,7 +531,7 @@ $text = $text.Replace($chance, @'
         }
 '@.Replace("`r`n", "`n"))
 $text = $text.Replace($socketShare, $socketShare.Replace("socketShare = s", "socketShare = craftShare ? 0u : s"))
-$text = $text.Replace($budget, $budget.Replace("budget = f", "budget = craftShare ? craftBudget : f"))
+$text = $text.Replace($budget, $budget.Replace("budget = f", "budget = craftShare && craftBudget > 0.0f ? craftBudget : (craftShare ? craftFallback : 1.0f) * f"))
 $text = $text.Replace($jitter, "(craftShare ? std::max(1.0f, budget * Weight(stat)) : budget * Weight(stat) * frand(0.8f, 1.2f))")
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    new wcme_mastery_gathering();`n    new wcme_mastery_player();`n    new wcme_mastery_world();`n    new wcme_mastery_command();`n")

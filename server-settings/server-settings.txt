@@ -451,8 +451,9 @@ worldserver.conf | Mastery.CraftRollMax = 2
 worldserver.conf | BonusStats.CraftCurve = "1 50 0 0 0 0, 100 75 25 0 0 0, 200 100 50 0 0 0, 300 100 75 25 0 0"
 worldserver.conf | BonusStats.CraftMasteryChances = "100 100 50 25 5"
 # Crafted bonus size (James 20 Dec: top-end crafted gear about 20% above baseline): each curve bonus on crafted gear
-# is 4% of the item's own stats, so the full 5 add +20%, and crafted bonuses roll no gem socket. Gear with no stats of
-# its own keeps the item-level size. 0 = the item-level size for all. Needs the build with the patch.
+# is 4% of the item's own stats, so the full 5 add +20% (about +11% on average at Mastery 50), and crafted bonuses
+# roll no gem socket. Gear with no stats of its own gets the item-level size cut to 4/25. 0 = the item-level size for
+# all. Needs the build with the patch.
 worldserver.conf | BonusStats.CraftBonusSharePercent = 4
 # Manastorm caches never roll (0): the perfect copy comes from bosses, quests, crafting and other caches.
 worldserver.conf | BonusStats.ManastormCaches = 0
