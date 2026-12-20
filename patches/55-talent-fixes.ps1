@@ -27911,12 +27911,15 @@ Set-Content $file $text -NoNewline
 # ---- Ability review, batch 51 group R (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
 # - Relentless Laceration (talent 37215, 282019 and Mystic Enchant 1693130; Mystic Enchant 658, 81465): a periodic
 #   haste aura whose MiscValueB is 1 hastes the ticks and the duration it shortens by melee haste instead of spell
-#   haste (Unit::WcmePeriodicHasteRate, used by SpellAuraEffects.cpp, Spell.cpp and SpellAuras.cpp).
+#   haste (Unit::WcmePeriodicHasteRate, used by SpellAuraEffects.cpp, Spell.cpp and SpellAuras.cpp). The rule is
+#   generic: Inevitable Vengeance (277745, talent 36997 and Mystic Enchant 1693428) now speeds the Seal of Vengeance
+#   and Seal of Corruption damage over time by melee haste as well.
 # - Righteous Radiance (talent 37734, 270326 and Mystic Enchant 1692860): a direct damage Fire spell or ability you
 #   use grants a stack of Righteous Radiance (270308), and the fifth stack adds the empowered state (270331)
-#   (spell_wcme_b51r_radiance_grant); the next Holy Fire uses the stacks up and, when empowered, marks the cast
-#   (270332) (spell_wcme_b51r_radiance_spend); each Holy Fire hit of a marked cast applies your Ignite talent's
-#   burn (spell_wcme_b51r_radiance_ignite).
+#   (spell_wcme_b51r_radiance_grant); the next spell you cast with Holy Fire's class flag (every Holy Fire copy and
+#   Glacial Light, the spells the buffs' modifiers reach; the proc rows match the flag) uses the stacks up and, when
+#   empowered, marks the cast (270332) (spell_wcme_b51r_radiance_spend); each hit of a marked cast applies your Ignite
+#   talent's burn (spell_wcme_b51r_radiance_ignite).
 # - Rising Winds (talent 36741, 274819 and Mystic Enchant 1692721): only Whirlwind lets the waiting aura (274815)
 #   grant Rising Winds (spell_wcme_b51r_rising_winds_whirlwind), and a Windfury Weapon proc while Rising Winds is up
 #   uses it and clears the proc's cooldown (spell_wcme_b51r_rising_winds_windfury).
@@ -28006,8 +28009,6 @@ static constexpr uint32 RadianceMarker = 270332;
 static constexpr uint8 RadianceFullStacks = 5;
 static constexpr uint32 IgniteTalent = 11119;
 static constexpr uint32 IgniteBurn = 12654;
-static constexpr std::array<uint32, 11> HolyFires = { { 14914, 15262, 15263, 15264, 15265, 15266, 15267, 15261, 25384,
-    48134, 48135 } };
 static constexpr std::array<uint32, 2> Whirlwinds = { { 1680, 1101680 } };
 static constexpr uint32 RisingWinds = 274816;
 static constexpr uint32 PyreCreature = 280591;
@@ -28084,8 +28085,7 @@ class spell_wcme_b51r_radiance_spend : public AuraScript
 
     bool CheckProc(ProcEventInfo& eventInfo)
     {
-        SpellInfo const* spell = eventInfo.GetSpellInfo();
-        return spell && eventInfo.GetActor() == GetTarget() && WcmeB51R::IsOneOf(WcmeB51R::HolyFires, spell->Id);
+        return eventInfo.GetSpellInfo() && eventInfo.GetActor() == GetTarget();
     }
 
     void Spend(ProcEventInfo& /*eventInfo*/)
@@ -28122,7 +28122,7 @@ class spell_wcme_b51r_radiance_ignite : public AuraScript
         SpellInfo const* spell = eventInfo.GetSpellInfo();
         DamageInfo* damage = eventInfo.GetDamageInfo();
         if (!enemy || enemy == owner || !enemy->IsAlive() || !spell || !damage || !damage->GetDamage() ||
-            eventInfo.GetActor() != owner || !WcmeB51R::IsOneOf(WcmeB51R::HolyFires, spell->Id))
+            eventInfo.GetActor() != owner)
             return false;
         AuraEffect const* ignite = owner->GetAuraEffectOfRankedSpellOrTwin(WcmeB51R::IgniteTalent, EFFECT_0,
             owner->GetGUID());

@@ -4,15 +4,17 @@
 --    with at least 3 stacks of your Lacerate or Thrash, adds 25% of attack power and 35% of spell power to its hit,
 --    then uses up those bleeds and grants Enrage for 6 sec (291034 casts 5229).
 -- 2. Punisher (talent 37421, 283883 and Mystic Enchant 1693052): the core's two Riposte rules now split by target:
---    Unrelenting Assault (283884) only against players and what they control, the cast interrupt (955071) only against
---    others, each still once per 20 sec. The Mystic Enchant 3745 copy (977894) had no proc row or rule and never fired:
---    its Riposte hits now give players Unrelenting Assault (977895) once per 20 sec, while you know the final rank of
---    Unrelenting Assault (46860) or play Random mode. Works without the build.
+--    Unrelenting Assault (283884) only against players and their pets (lead call), the cast interrupt (955071) only
+--    against others, each still once per 20 sec. The Mystic Enchant 3745 copy (977894) had no proc row or rule and
+--    never fired: its Riposte hits now give players (and their pets) Unrelenting Assault (977895) once per 20 sec,
+--    while you know the final rank of Unrelenting Assault (46860) or play Random mode. Works without the build.
 -- 3. Pyroshot (talent 37460, 284161 and Mystic Enchant 1693257; Mystic Enchant 3827, 979109): the Fiery Shrapnel buffs
 --    (284162 with 4 charges, the enchant copy's 979110) get proc rows on Aimed Shot, Chimera Shot and Kill Shot hits
 --    that fire nothing by themselves. With the build each such hit (Aimed Shot only for 979110) sets off your Living
 --    Bomb on the target without removing it, 284162 spends a charge, and 979110 adds its Fire damage (979108), which
---    takes Mortal Shots' crit damage bonus. The enchant copy had no rule: Pyroblast now grants 979110 (rule 200).
+--    takes Mortal Shots' crit damage bonus. The enchant copy had no rule: every Pyroblast copy (the stock ranks and the
+--    CoA chains) now grants 979110 (rule 200). A second rule 200 lets the CoA Pyroblast copies grant the talent's buff
+--    too; the core rule (rule 0, matched first) keeps the stock ranks, so no cast grants it twice.
 -- 4. Radiance (ability 138293, 281280; Mystic Enchant 1725361 teaches it): with the build the pulse (281281) heals for
 --    20% of healing power plus 10% of attack power and damages for 40% of spell power plus 15% of attack power.
 -- 5. Razzashi Talon (ability 36821, 275861 and ranks; Mystic Enchant 4587 teaches it): with the build each strike deals
@@ -41,8 +43,8 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (284162, 0, 9, 0x20000, 0x800000, 0x1, 0x100, 0x1, 0x2, 0x0, 0x0, 0x1, 0, 100, 0, 0),
 (979110, 0, 9, 0x20000, 0x0, 0x0, 0x100, 0x1, 0x2, 0x0, 0x0, 0x1, 0, 100, 0, 0);
 
-DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND `enchant_spell` IN (977894, 979109) AND
-    `rule` = 200;
+DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND `enchant_spell` IN (977894, 979109, 284161)
+    AND `rule` = 200;
 INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
     `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`,
     `chance_per_combo`, `comment`) VALUES
@@ -50,8 +52,10 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
     '14251 34097 34099 41392 41393 1114251 1134097 1134099 1141392 1141393 1214251 1398240 1464251', 100,
     20000, '46860 973827', '', 'target_player', '', '', 0, 0,
     'WCME: Punisher (enchant 3745): Riposte gives players Unrelenting Assault, needs its final rank'),
-(979109, 0, 200, 'cast', 0, '11366 12505 12522 12523 12524 12525 12526 18809 27132 33938 42890 42891', 100, 0, '', '',
-    '', '', '', 0, 0, 'WCME: Pyroshot (enchant 3827): Pyroblast grants Fiery Shrapnel');
+(979109, 0, 200, 'cast', 0, '11366 12505 12522 12523 12524 12525 12526 18809 27132 33938 42890 42891 31263 1111366 1112505 1112522 1112523 1112524 1112525 1112526 1118809 1127132 1133938 1142890 1142891 1461366 1462505 1462522 1462523 1462524 1462525 1462526 1468809 1477132 1483938 1492890 1492891',
+    100, 0, '', '', '', '', '', 0, 0, 'WCME: Pyroshot (enchant 3827): every Pyroblast copy grants Fiery Shrapnel'),
+(284161, 0, 200, 'cast', 0, '31263 1111366 1112505 1112522 1112523 1112524 1112525 1112526 1118809 1127132 1133938 1142890 1142891 1461366 1462505 1462522 1462523 1462524 1462525 1462526 1468809 1477132 1483938 1492890 1492891',
+    100, 0, '', '', '', '', '', 0, 0, 'WCME: Pyroshot: the CoA Pyroblast copies grant Fiery Shrapnel too');
 
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (977894, 979109) AND
     `ScriptName` = 'spell_ascension_mystic_enchant_proc';
@@ -74,14 +78,18 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 
 -- Ability review batch 51 (20 Dec 2026), group R: CODE-NEW rows. Paraphrased; no tooltip text. The scripts named here
 -- come with the next server build (patch 55's batch 51 group R section); until then their bindings are only logged and
--- the new proc rows do nothing a player can notice.
+-- the new proc rows do nothing a player can notice, except the idle Roaring Pyre (item 4).
 -- 1. Relentless Laceration (talent 37215, 282019; Mystic Enchants 1693130 and 658): no rows. With the build Lacerate's
---    bleed is sped up by melee haste instead of spell haste (the extra stacks already worked).
+--    bleed is sped up by melee haste instead of spell haste (the extra stacks already worked). The change covers every
+--    periodic haste aura set to melee haste, so Inevitable Vengeance (277745, talent 36997 and Mystic Enchant 1693428)
+--    speeds the Seal of Vengeance and Seal of Corruption damage over time by melee haste too (lead call).
 -- 2. Righteous Radiance (talent 37734, 270326; Mystic Enchant 1692860): the core rule already adds 1 sec to Holy Fire
 --    on direct Fire damage. With the build each direct damage Fire spell or ability you use adds a stack of the buff
 --    (270308, more direct damage on the next Holy Fire per stack, up to 5); the fifth stack also lets that Holy Fire
---    jump to 5 more enemies (270331) and makes each of its hits apply your Ignite talent's burn. The next Holy Fire
---    uses the stacks up (270308's new proc row); the short mark (270332) carries the Ignite part to the hits.
+--    jump to 5 more enemies (270331) and makes each of its hits apply your Ignite talent's burn (every hit, lead call).
+--    The next Holy Fire uses the stacks up (270308's new proc row); the short mark (270332) carries the Ignite part to
+--    the hits. Both rows match Holy Fire's class flag, as the buffs' modifiers do, so every Holy Fire copy and Glacial
+--    Light (Mystic Enchant 4250's transform) spend and ignite the same way.
 -- 3. Rising Winds (talent 36741, 274819; Mystic Enchant 1692721): Windfury Attack now deals the talent's effect 1
 --    percent (50%) more to monsters (bonus rule 200, live at once). Rule 200 lets every other Stormstrike copy start
 --    the short wait (274815) too; the core rule covers the first rank. Using Whirlwind during the wait grants Rising
@@ -91,7 +99,8 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    exist; it is made as a copy of the CoA pyre (50359) that does nothing by itself (NullCreatureAI), only if the
 --    world data does not already have it. With the build the pyre takes your faction and level and burns its aura
 --    (280593): allies near it are healed every 2 sec for the base amount plus 6% of your healing power and 50% of your
---    Spirit, and their Spirit is raised by 10%. Before the build the pyre appears but does nothing for its 20 sec.
+--    Spirit, and their Spirit is raised by 10%. Before the build the pyre appears but does nothing for its 20 sec
+--    (no heal, no Spirit; accepted by the lead: today nothing appears at all).
 -- 5. Rock Barrier (ability 137887, 280295; Mystic Enchant 1725334 teaches it): Geode (280296) takes 10% of spell power
 --    and 10% of attack power. With the build the armor adds twice your Stamina.
 -- Every row added here is listed in wcme_owned (the core has none for these ids); the creature is made only if the
