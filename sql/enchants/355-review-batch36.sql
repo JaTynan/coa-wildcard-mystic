@@ -21,8 +21,9 @@
 --    tick. The two ranks' buffs (965208, 965210) form spell group 2190013: one at a time, the stronger kept.
 -- 6. Lava Rush (talent 42417, ranks 965261-965265; Mystic Enchant 3561 is rank 1): rank 1 also fires on the CoA Lava
 --    Lash copies 1160103 and 1260103 (rule 200; the core's rule lists only 60103). Ranks 2-5 already fire on every
---    Lava Lash copy by class mask; their 21-24% chances stay as their tooltips show (tooltips win; the odd order is a
---    balance-pass note).
+--    Lava Lash copy by class mask; their text gives no chance, so their client chances (21-24%) stay (the odd order
+--    is a balance-pass note). Their text's 10% haste: ranks 2-5 are bound to spell_wcme_b36c_lava_rush_haste, which
+--    passes their 10 to the shared buff 965260 (5% for rank 1). Until the build ranks 2-5 keep giving 5%.
 -- Lead: 000-reset gains the spell group lines for 2190013 and 2190014 (spell_group and spell_group_stack_rules).
 -- Until the build, Green Salve, Spore, Starcall and Shadowflame keep the old behaviour (the new script names are
 -- unknown and logged); the coefficients, the 281099 row, rules, proc rows, bindings and the spell group work at once.
@@ -93,6 +94,12 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 DELETE FROM `spell_script_names` WHERE `spell_id` = 965209 AND `ScriptName` = 'spell_ascension_mystic_enchant_proc';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (965209, 'spell_ascension_mystic_enchant_proc');
+
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (965262, 965263, 965264, 965265) AND
+    `ScriptName` = 'spell_wcme_b36c_lava_rush_haste';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(965262, 'spell_wcme_b36c_lava_rush_haste'), (965263, 'spell_wcme_b36c_lava_rush_haste'),
+(965264, 'spell_wcme_b36c_lava_rush_haste'), (965265, 'spell_wcme_b36c_lava_rush_haste');
 
 DELETE FROM `spell_group` WHERE `id` = 2190013;
 INSERT INTO `spell_group` (`id`, `spell_id`) VALUES

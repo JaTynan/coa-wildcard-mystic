@@ -19131,7 +19131,9 @@ Set-Content $file $text -NoNewline
 #   Starcall does (spell_wcme_b36c_starcall). That was coded only for the Starcaller.
 # - Shadowflame (Warlock ability 41912): ranks 3-7 (954958-954962) now leave their own damage over time
 #   (954963-954967); the core's script gave them rank 2's (61291). Ranks 1-2 and their CoA copies are unchanged.
-Write-Host "Patch: ability review batch 36 group C (Green Salve, Spore, Starcall, Shadowflame)"
+# - Lava Rush ranks 2-5 (965262-965265): their party haste is 10%, as their text says (their own 10 is passed to the
+#   shared buff 965260, spell_wcme_b36c_lava_rush_haste); the buff gave its own 5%, rank 1's number.
+Write-Host "Patch: ability review batch 36 group C (Green Salve, Spore, Starcall, Shadowflame, Lava Rush)"
 & {
 $file = 'core/src/server/scripts/Spells/spell_warlock.cpp'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
@@ -19305,13 +19307,35 @@ class spell_wcme_b36c_starcall : public SpellScript
     }
 };
 
+class spell_wcme_b36c_lava_rush_haste : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b36c_lava_rush_haste);
+
+    void GrantHaste(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        uint32 haste = aurEff->GetSpellInfo()->Effects[aurEff->GetEffIndex()].TriggerSpell;
+        if (!haste || !sSpellMgr->GetSpellInfo(haste))
+            return;
+        target->CastCustomSpell(haste, SPELLVALUE_BASE_POINT0, aurEff->GetAmount(), target, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b36c_lava_rush_haste::GrantHaste, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
 '@
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b36c_green_salve);`n" +
     "    RegisterSpellScript(spell_wcme_b36c_green_salve_seek);`n" +
     "    RegisterSpellScript(spell_wcme_b36c_spore);`n" +
     "    RegisterSpellScript(spell_wcme_b36c_spore_mushroom);`n" +
-    "    RegisterSpellScript(spell_wcme_b36c_starcall);`n")
+    "    RegisterSpellScript(spell_wcme_b36c_starcall);`n" +
+    "    RegisterSpellScript(spell_wcme_b36c_lava_rush_haste);`n")
 Set-Content $file $text -NoNewline
 }
 
