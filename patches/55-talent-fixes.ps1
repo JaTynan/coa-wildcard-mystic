@@ -4878,6 +4878,9 @@ Edit-Core $file $anchor "rageUsed * spellInfo->Effects[effIndex].DamageMultiplie
 # - Hemorrhage: 175% of its weapon damage with a dagger (stock: +50%) and 85% with a two-hander.
 # - Aimed Shot ranks 2-9 and Flamebound Shot: the tooltip's 20% of ranged attack power, which weapon shots never got.
 # Only the copies whose tooltip has the clause are listed (read from our client spell data, 3 Dec 2026).
+# Ability review batch 37 (20 Dec 2026): the Wildcard Strike copies (Aether, Void, Cinder, Rime, Volt Strike
+# 903000-903059, Dawn Strike 907894-907905) take Sinister Strike's two-hander cut (65% -> 55%), and the Wildcard Spike
+# copies (Flame, Ices, Volt, Dusk, Dawn, Mana Spike 913306-913341) take Hemorrhage's dagger and two-hander factors.
 $file = 'core/src/server/game/Spells/SpellEffects.cpp'
 $anchor = "    bool normalized = false;`n"
 Edit-Core $file $anchor ($anchor + @'
@@ -4900,12 +4903,15 @@ Edit-Core $file $anchor ($anchor + @'
         };
         Item const* wcmeMainHand = wcmePlayer->GetWeaponForAttack(BASE_ATTACK, true);
         bool const wcmeTwoHander = wcmeMainHand && wcmeMainHand->GetTemplate()->InventoryType == INVTYPE_2HWEAPON;
-        if (wcmeListed(wcmeSinisterStrike))
+        uint32 const wcmeId = m_spellInfo->Id;
+        bool const wcmeStrikeCopy = (wcmeId >= 903000 && wcmeId <= 903059) || (wcmeId >= 907894 && wcmeId <= 907905);
+        bool const wcmeSpikeCopy = wcmeId >= 913306 && wcmeId <= 913341;
+        if (wcmeListed(wcmeSinisterStrike) || wcmeStrikeCopy)
         {
             if (wcmeTwoHander)
                 wcmeWeaponOnlyPct = 85.0f;
         }
-        else if (wcmeListed(wcmeHemorrhage))
+        else if (wcmeListed(wcmeHemorrhage) || wcmeSpikeCopy)
         {
             wcmeNoDaggerBonus = true;
             Item const* wcmeWeapon = wcmePlayer->GetWeaponForAttack(m_attackType, true);
