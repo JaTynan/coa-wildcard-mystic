@@ -6,10 +6,11 @@
 --    uses it (the stock end-of-cast spellmod charge path). With the build the same Judgement extends those diseases by
 --    2 sec each time, at most 6 sec past their normal length.
 -- 2. Sacred Conduction (talent 16594, 998810; Mystic Enchant 4845 is the same spell): the stack buff (998811) is copied
---    with an empty class mask and names its targets in wcme_spellaffect_dbc (969934-969938): the stock and CoA
---    Lightning Bolt and Chain Lightning rank chains and the 688012 Chain Lightning chain, so it no longer raises Lava
---    Beam, Fulmination, Thunder Bolt, Energy Bolt, Desolate Wind Bolt, Living Lightning or the Lightning Overload bolts
---    (live after a restart). With the build new stacks of 998811 no longer refresh its duration.
+--    with an empty class mask and names its targets in wcme_spellaffect_dbc (969934-969938, 969945-969948): the stock
+--    and CoA Lightning Bolt and Chain Lightning rank chains, the 688012 Chain Lightning chain and the stock and CoA
+--    Lightning Overload bolt chains (45284, 45297, 1145284, 1145297), which the old mask reached too, so it no longer
+--    raises Lava Beam, Fulmination, Thunder Bolt, Energy Bolt, Desolate Wind Bolt or Living Lightning (live after a
+--    restart). With the build new stacks of 998811 no longer refresh its duration.
 -- 3. Saronite Phalanx (talent 43109, 288825; Mystic Enchant 4294 is the same spell): the buff (288826) is copied with
 --    an empty class mask and names its targets in wcme_spellaffect_dbc (969900-969931): every Rune Strike, Shield Slam
 --    (including the six element Shield Slam talents) and Shield of Righteousness copy, so the stacks reach all three
@@ -95,6 +96,13 @@ INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) 
 (969937, 998811, 4293866875),
 (969938, 998811, 4294279284);
 
+DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 969945 AND 969948;
+INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES
+(969945, 998811, 4294922012),
+(969946, 998811, 4294921999),
+(969947, 998811, 4293822012),
+(969948, 998811, 4293821999);
+
 DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND `enchant_spell` = 288825 AND `rule` = 200;
 INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
     `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`,
@@ -128,7 +136,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 -- come with the next server build (patch 55's batch 52 group T section); until then their bindings are only logged and
 -- nothing here changes what a player sees.
 -- 1. Seismic Shockwave (talent 37259, 282302; Mystic Enchant 1693153): with the build only melee abilities you use
---    (not triggered ones, not Shockwave) grant the stacking buff (282303), and Shockwave (46968, and the Reborn copy
+--    (not triggered ones, not Shockwave) grant the stacking buff (282303): physical ones through the core rule, which
+--    keeps its physical school mask (a mask of 0 would grant on any cast before the build), the others (Frost Strike,
+--    Hammer of the Righteous, Gloomblade...) by the script. The proc row (core: melee-class casts, any school) is
+--    unchanged. Shockwave (46968, and the Reborn copy
 --    1146968) uses all stacks up once it has landed. At 3 stacks the Reborn copy also reaches 5 yards further and
 --    stuns 1 sec longer (the existing helper 1582591, held only for that cast); 46968 already switched to its wider,
 --    longer wave (846969) through spell_wcme_shockwave_gate. The damage per stack was already live.

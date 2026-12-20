@@ -28538,11 +28538,11 @@ Set-Content $file $text -NoNewline
 
 # ---- Ability review, batch 52 group T (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
 # - Seismic Shockwave (talent 37259, 282302 and Mystic Enchant 1693153): only melee abilities you use (not triggered,
-#   not Shockwave itself) grant the stack buff 282303 (spell_wcme_b52t_seismic_grant); Shockwave (46968 and the Reborn
-#   1146968) uses the stacks up after it lands, and at 3 stacks the Reborn copy reaches 5 yards further and stuns 1 sec
-#   longer through 1582591, held 500 ms so a cast that fails after BeforeCast cannot leave it up
-#   (spell_wcme_b52t_seismic_shockwave). 46968's empowered wave was already chosen by
-#   spell_wcme_shockwave_gate.
+#   not Shockwave itself) grant the stack buff 282303 (spell_wcme_b52t_seismic_grant): physical ones through the core
+#   rule, the others (its school mask 1 skips them) by the script, deferred out of the proc loop; Shockwave (46968
+#   and the Reborn 1146968) uses the stacks up after it lands, and at 3 stacks the Reborn copy reaches 5 yards further
+#   and stuns 1 sec longer through 1582591, held 500 ms so a cast that fails after BeforeCast cannot leave it up
+#   (spell_wcme_b52t_seismic_shockwave). 46968's empowered wave was already chosen by spell_wcme_shockwave_gate.
 # - Sentinel Glaive (ability 138256, 280900; the Starcaller copy 800506 outside class 26): its Arcane part adds 3% of
 #   the caster's maximum mana, the CoA Starcaller data's share for 800506 (spell_wcme_b52t_sentinel_glaive).
 # - Servant of the Old Gods (talent 37044, 278113 and Mystic Enchant 1693458): a Gloomblade you cast makes each of your
@@ -28571,6 +28571,7 @@ $class = @'
 // Wildcard (patch 55): ability review batch 52 group T (20 Dec 2026). Its sql/enchants rows bind the scripts.
 namespace WcmeB52T
 {
+static constexpr uint32 SeismicGrant = 282302;
 static constexpr uint32 SeismicStacks = 282303;
 static constexpr uint8 SeismicFullStacks = 3;
 static constexpr uint32 SeismicReach = 1582591;
@@ -28622,11 +28623,26 @@ class spell_wcme_b52t_seismic_grant : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b52t_seismic_grant);
 
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB52T::SeismicStacks });
+    }
+
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         SpellInfo const* spell = eventInfo.GetSpellInfo();
-        return spell && WcmeB52T::CastByOwner(GetTarget(), eventInfo) && spell->DmgClass == SPELL_DAMAGE_CLASS_MELEE &&
-            !WcmeB52T::IsOneOf(WcmeB52T::Shockwaves, spell->Id);
+        if (!spell || !WcmeB52T::CastByOwner(GetTarget(), eventInfo) || spell->DmgClass != SPELL_DAMAGE_CLASS_MELEE ||
+            WcmeB52T::IsOneOf(WcmeB52T::Shockwaves, spell->Id))
+            return false;
+        if (spell->GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL)
+            return true;
+        Unit* owner = GetTarget();
+        owner->m_Events.AddEventAtOffset([owner]()
+        {
+            if (owner->IsAlive() && owner->HasAura(WcmeB52T::SeismicGrant))
+                owner->CastSpell(owner, WcmeB52T::SeismicStacks, true);
+        }, 0ms);
+        return false;
     }
 
     void Register() override
