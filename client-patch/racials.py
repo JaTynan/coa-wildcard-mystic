@@ -169,3 +169,11 @@ SUDDEN_DOOM_AND_BLIGHT = {49018: {PROC_CHANCE: 7}, 49529: {PROC_CHANCE: 14}, 495
                           49194: {EFFECT_BASE_POINTS: 119}}
 assert not set(SUDDEN_DOOM_AND_BLIGHT) & set(VALUES), 'Sudden Doom or Unholy Blight already has values in VALUES'
 VALUES.update(SUDDEN_DOOM_AND_BLIGHT)
+
+# Not a race kit: Forbidden Ritual ranks 8 to 10 (280077-280079) ask for a Cultist Insanity marker (680601) as their
+# caster aura state, which no Hero has, so the client greys them out. The server clears it at load (patches/55, batch
+# 45 group E, wcme_b45e_spell_data); the client needs the same, or it refuses the cast before asking the server.
+CASTER_AURA_STATE = 20
+FORBIDDEN_RITUAL_TOP_RANKS = {spell: {CASTER_AURA_STATE: 0} for spell in (280077, 280078, 280079)}
+assert not set(FORBIDDEN_RITUAL_TOP_RANKS) & set(VALUES), 'a Forbidden Ritual rank already has values in VALUES'
+VALUES.update(FORBIDDEN_RITUAL_TOP_RANKS)

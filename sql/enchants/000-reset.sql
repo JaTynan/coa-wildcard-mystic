@@ -175,6 +175,11 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
     `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (281376, 0, 0, 0x0, 0x0, 0x0, 0x55550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0);
+-- Core rule rows that file 363 changes in place (Frosty Frost Frostbolt's Frostbolt list and counting, Harvest Essence and
+-- Teachings of Arugal gain a cast_time condition), put back as the core ships them.
+UPDATE `coa_mystic_enchant_proc` SET `spells` = '116 205 837 7322 8406 8407 8408 10179 10180 10181 25304 27071 27072 38697 42841 42842', `conditions` = '', `consume_aura` = '', `trigger_spells` = '' WHERE `enchant_spell` = 277465 AND `effect` = 0 AND `rule` = 0;
+UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 275962 AND `effect` = 0 AND `rule` = 0;
+UPDATE `coa_mystic_enchant_proc` SET `conditions` = '', `chance` = 100 WHERE `enchant_spell` = 275798 AND `effect` = 0 AND `rule` = 0;
 -- Core proc rows that file 346 replaces (Hastened Strikes, auto attacks only; Eclipse, as the core's talent data
 -- migration leaves it; the CoA Eclipse, as the core's custom races migration leaves it), put back as the core ships
 -- them.

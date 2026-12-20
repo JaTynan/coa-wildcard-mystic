@@ -23743,3 +23743,428 @@ $text = $text.Replace($holds, "        case Condition::Kind::Critical:`n" +
     "            return eventInfo.GetHitMask() & PROC_HIT_CRITICAL;`n" + $holds)
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 45 group E (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Flesh Hook (General ability 37290, 282999): each hit generates 10 rage (spell_wcme_b45e_flesh_hook). Soft Flesh
+#   (283002, 30 sec; the core puts it on every target hit, and the spell's own data refuses a target that has it) is
+#   taken off again unless the target is a player, and against a player the hook's cooldown becomes 45 sec. The Epic
+#   Mystic Enchant's Flesh Hook (92583, taught by 92580) cannot be used on players (spell_wcme_b45e_flesh_hook_epic).
+# - Forbidden Ritual (General ability 137855, 280070-280079; Mystic Enchant 850078 teaches it): each shield absorbs
+#   its base plus 20% of the caster's bonus healing (spell_wcme_b45e_forbidden_ritual). Ranks 8-10 asked for a
+#   Cultist Insanity marker (680601) as a caster aura state, which no Hero has and the core cannot read; it is cleared
+#   at load (wcme_b45e_spell_data).
+# - Fracture (General ability 138305, 289090-289095; Mystic Enchant 850187 teaches it): hits on frozen targets always
+#   critically strike (wcme_b45e_fracture_frozen_critical), as the core does for the Runemaster's own Fracture.
+# - Frenzied Growth (talent 37638, 285574; Mystic Enchants 5269 (986409) and 1236042 (1590237)): Wild Growth's target
+#   count (stock and CoA) is each rank's own third-effect value (stock ranks 4-6 hit 6) and goes through its
+#   third-effect modifiers, so the fewer-targets clauses count, with the glyphs and Grove Ranger's stacks
+#   (spell_druid.cpp). With a Grove Ranger passive, 986409's healing bonus is half
+#   (spell_wcme_b45e_frenzied_growth).
+# - Frozen Grave (talent 43113, 288836; Mystic Enchant 4297): each proc also extends the caster's Frost Fever on the
+#   target by 2 sec, up to 6 sec beyond its normal maximum (spell_wcme_b45e_frozen_grave).
+Write-Host "Patch: ability review batch 45 group E (Flesh Hook, Forbidden Ritual, Fracture, Frenzied Growth, Grave)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 45 group E (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB45E
+{
+constexpr uint32 FleshHook = 282999;
+constexpr uint32 SoftFlesh = 283002;
+constexpr uint32 FleshHookRage = 100;
+constexpr uint32 FleshHookPlayerCooldownMs = 45000;
+constexpr float RitualBonusHealing = 0.2f;
+constexpr uint32 RitualInsanityRanks[] = { 280077, 280078, 280079 };
+constexpr uint32 FractureFirstRank = 289090;
+constexpr uint32 FractureLastRank = 289095;
+constexpr uint32 GroveFrenziedGrowth = 986409;
+constexpr uint32 GroveRangerPassives[] = { 276890, 997124, 1578220 };
+constexpr uint32 FrostFevers[] = { 55095, 55139, 118828, 365397, 1155095, 1255095 };
+constexpr int32 FrozenGraveExtraCapMs = 6000;
+}
+
+class spell_wcme_b45e_flesh_hook : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b45e_flesh_hook);
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+        caster->EnergizeBySpell(caster, GetSpellInfo()->Id, WcmeB45E::FleshHookRage, POWER_RAGE);
+    }
+
+    void SoftFleshOnPlayersOnly()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (caster && target && !target->IsPlayer())
+            target->RemoveAurasDueToSpell(WcmeB45E::SoftFlesh, caster->GetGUID());
+    }
+
+    void LengthenAgainstPlayers()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        Unit* target = GetExplTargetUnit();
+        if (!player || !target || !target->IsPlayer())
+            return;
+        uint32 const left = player->GetSpellCooldownDelay(GetSpellInfo()->Id);
+        if (left < WcmeB45E::FleshHookPlayerCooldownMs)
+            player->ModifySpellCooldown(GetSpellInfo()->Id, int32(WcmeB45E::FleshHookPlayerCooldownMs - left));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b45e_flesh_hook::HandleHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterCast += SpellCastFn(spell_wcme_b45e_flesh_hook::LengthenAgainstPlayers);
+        AfterHit += SpellHitFn(spell_wcme_b45e_flesh_hook::SoftFleshOnPlayersOnly);
+    }
+};
+
+class spell_wcme_b45e_flesh_hook_epic : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b45e_flesh_hook_epic);
+
+    SpellCastResult NotOnPlayers()
+    {
+        Unit* target = GetExplTargetUnit();
+        if (target && target->IsPlayer())
+            return SPELL_FAILED_TARGET_IS_PLAYER;
+        return SPELL_CAST_OK;
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_b45e_flesh_hook_epic::NotOnPlayers);
+    }
+};
+
+class spell_wcme_b45e_forbidden_ritual : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b45e_forbidden_ritual);
+
+    void AddBonusHealing(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        if (Unit* caster = GetCaster())
+            amount += int32(WcmeB45E::RitualBonusHealing *
+                std::max(0, caster->SpellBaseHealingBonusDone(GetSpellInfo()->GetSchoolMask())));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b45e_forbidden_ritual::AddBonusHealing, EFFECT_0,
+            SPELL_AURA_SCHOOL_ABSORB);
+    }
+};
+
+class wcme_b45e_spell_data : public GlobalScript
+{
+public:
+    wcme_b45e_spell_data() : GlobalScript("wcme_b45e_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        for (uint32 rank : WcmeB45E::RitualInsanityRanks)
+            if (info->Id == rank)
+                info->CasterAuraState = AURA_STATE_NONE;
+    }
+};
+
+class wcme_b45e_fracture_frozen_critical : public AllSpellScript
+{
+public:
+    wcme_b45e_fracture_frozen_critical() : AllSpellScript("wcme_b45e_fracture_frozen_critical",
+        { ALLSPELLHOOK_ON_CALCULATED_TARGET }) { }
+
+    void OnSpellCalculatedTarget(Spell* spell, Unit* target, TargetInfo& hit) override
+    {
+        SpellInfo const* info = spell->GetSpellInfo();
+        if (info->Id < WcmeB45E::FractureFirstRank || info->Id > WcmeB45E::FractureLastRank || !target ||
+            hit.missCondition != SPELL_MISS_NONE || !info->IsCritCapable() ||
+            info->HasAttribute(SPELL_ATTR2_CANT_CRIT) || !target->HasAuraState(AURA_STATE_FROZEN, info, spell->GetCaster()))
+            return;
+        hit.crit = true;
+    }
+};
+
+class spell_wcme_b45e_frenzied_growth : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b45e_frenzied_growth);
+
+    void MatchGroveRanger()
+    {
+        Unit* caster = GetCaster();
+        AuraEffect* bonus = caster ? caster->GetAuraEffect(WcmeB45E::GroveFrenziedGrowth, EFFECT_1) : nullptr;
+        if (!bonus || bonus->GetId() != WcmeB45E::GroveFrenziedGrowth)
+            return;
+        bool grove = false;
+        for (uint32 passive : WcmeB45E::GroveRangerPassives)
+            grove = grove || caster->HasAura(passive);
+        int32 const full = bonus->GetSpellInfo()->Effects[EFFECT_1].CalcValue();
+        int32 const wanted = grove ? full / 2 : full;
+        if (bonus->GetAmount() != wanted)
+            bonus->ChangeAmount(wanted);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_b45e_frenzied_growth::MatchGroveRanger);
+    }
+};
+
+class spell_wcme_b45e_frozen_grave : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b45e_frozen_grave);
+
+    void ExtendFrostFever(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        Unit* caster = GetTarget();
+        Unit* victim = eventInfo.GetActionTarget();
+        if (!caster || !victim || victim == caster)
+            return;
+        for (uint32 fever : WcmeB45E::FrostFevers)
+        {
+            Aura* aura = victim->GetAura(fever, caster->GetGUID());
+            if (!aura || aura->GetMaxDuration() <= 0)
+                continue;
+            int32 const cap = aura->CalcMaxDuration(caster) + WcmeB45E::FrozenGraveExtraCapMs;
+            int32 const added = std::min(aurEff->GetAmount() * int32(IN_MILLISECONDS), cap - aura->GetMaxDuration());
+            if (added <= 0)
+                return;
+            aura->SetMaxDuration(aura->GetMaxDuration() + added);
+            aura->SetDuration(aura->GetDuration() + added);
+            return;
+        }
+    }
+
+    void Register() override
+    {
+        AfterEffectProc += AuraEffectProcFn(spell_wcme_b45e_frozen_grave::ExtendFrostFever, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b45e_flesh_hook);`n" +
+    "    RegisterSpellScript(spell_wcme_b45e_flesh_hook_epic);`n" +
+    "    RegisterSpellScript(spell_wcme_b45e_forbidden_ritual);`n" +
+    "    new wcme_b45e_spell_data();`n" +
+    "    new wcme_b45e_fracture_frozen_critical();`n" +
+    "    RegisterSpellScript(spell_wcme_b45e_frenzied_growth);`n" +
+    "    RegisterSpellScript(spell_wcme_b45e_frozen_grave);`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/scripts/Spells/spell_druid.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$count = "        uint32 maxTargets = GetCaster()->HasAuraOrTwin(SPELL_DRUID_GLYPH_OF_WILD_GROWTH) ? 6 : 5;`n" +
+    "        // Wildcard: Grove Ranger's stacks (talent 276891, Reborn enchant 997542) add their Wild Growth targets.`n" +
+    "        for (uint32 grove : { 276891u, 997542u })`n" +
+    "            if (AuraEffect const* stacks = GetCaster()->GetAuraEffect(grove, EFFECT_0))`n" +
+    "                maxTargets += uint32(std::max(0, stacks->GetAmount()));`n"
+if (([regex]::Matches($text, [regex]::Escape($count))).Count -ne 1) {
+    throw "Core changed: spell_druid.cpp has no single Wild Growth target count"
+}
+$text = $text.Replace($count, "        // Wildcard: the target count is the rank's own third-effect value (5, or 6`n" +
+    "        // for stock ranks 4-6), through its modifiers (glyphs, Grove Ranger's stacks,`n" +
+    "        // Frenzied Growth).`n" +
+    "        int32 targetCount = GetSpellInfo()->Effects[EFFECT_2].CalcValue(GetCaster());`n" +
+    "        if (Player* modOwner = GetCaster()->GetSpellModOwner())`n" +
+    "            modOwner->ApplySpellMod(GetSpellInfo()->Id, SPELLMOD_EFFECT3, targetCount, GetSpell());`n" +
+    "        else if (GetCaster()->HasAuraOrTwin(SPELL_DRUID_GLYPH_OF_WILD_GROWTH))`n" +
+    "            ++targetCount;`n" +
+    "        uint32 maxTargets = uint32(std::max(1, targetCount));`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 45 group F (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Rule engine (AscensionMysticEnchantProcs.cpp): a 'cast_time' condition, true for spells with a cast time of
+#   their own (not channeled). Harvest Essence (talent 36830, 275962) and Teachings of Arugal (talent 36816, 275798)
+#   use it on their rules, so only Shadow spells with a cast time count (#449).
+# - Teachings of Arugal: Arugal's Fury (275804) stores one more charge per grant, up to 10
+#   (spell_wcme_b45f_arugals_fury).
+# - Harvest Essence: while its Drain Life stacks (275964) are held, and through the Drain Life channel that uses them
+#   up, Drained (275961) cuts Drain Life's healing (spell_wcme_b45f_harvested_essence).
+# - Frozen Mind (ability 37430, 283934; Mystic Enchant 852356; Epic Mystic Enchant 977939 teaches 1586047; 978702):
+#   it cannot be cast in a stance or form (spell_wcme_b45f_frozen_mind), and taking a stance or form ends it
+#   (wcme_b45f_unit_hooks).
+# - Fulmination (ability 37032, 278020 and ranks 278274 to 278282): its jump aura (278021) is applied with the
+#   combo points before targets are chosen, so the hit chains to one more enemy per combo point
+#   (spell_wcme_b45f_fulmination).
+Write-Host "Patch: ability review batch 45 group F (Harvest Essence, Teachings of Arugal, Frozen Mind, Fulmination)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 45 group F (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB45F
+{
+static constexpr std::array<uint32, 3> FrozenMinds = { 283934, 978702, 1586047 };
+static constexpr uint32 FulminationJumps = 278021;
+static constexpr int32 ArugalsFuryMaxCharges = 10;
+static constexpr uint32 Drained = 275961;
+static constexpr uint32 DrainLifeFamilyFlag = 0x8;
+}
+
+class spell_wcme_b45f_frozen_mind : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b45f_frozen_mind);
+
+    SpellCastResult NotInForm()
+    {
+        Unit* caster = GetCaster();
+        if (caster && caster->GetShapeshiftForm() != FORM_NONE)
+            return SPELL_FAILED_NOT_SHAPESHIFT;
+        return SPELL_CAST_OK;
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_b45f_frozen_mind::NotInForm);
+    }
+};
+
+class spell_wcme_b45f_fulmination : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b45f_fulmination);
+
+    void JumpPerComboPoint()
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !caster->IsPlayer())
+            return;
+        int32 const comboPoints = caster->GetComboPoints(GetExplTargetUnit());
+        if (comboPoints <= 0)
+            return;
+        caster->RemoveAurasDueToSpell(WcmeB45F::FulminationJumps);
+        caster->CastCustomSpell(caster, WcmeB45F::FulminationJumps, &comboPoints, nullptr, nullptr, true);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_b45f_fulmination::JumpPerComboPoint);
+    }
+};
+
+class spell_wcme_b45f_arugals_fury : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b45f_arugals_fury);
+
+    int32 _stored = 0;
+
+    void CountStored(SpellMissInfo /*missInfo*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+        if (Aura const* fury = target->GetAura(GetSpellInfo()->Id, caster->GetGUID()))
+            _stored = fury->GetCharges();
+    }
+
+    void AddCharge()
+    {
+        if (Aura* fury = GetHitAura())
+            fury->SetCharges(uint8(std::min(WcmeB45F::ArugalsFuryMaxCharges, _stored + 1)));
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_wcme_b45f_arugals_fury::CountStored);
+        AfterHit += SpellHitFn(spell_wcme_b45f_arugals_fury::AddCharge);
+    }
+};
+
+class spell_wcme_b45f_harvested_essence : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b45f_harvested_essence);
+
+    void ApplyDrained(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        if (!target->GetAura(WcmeB45F::Drained))
+            target->AddAura(WcmeB45F::Drained, target);
+    }
+
+    void KeepDrainedThroughTheChannel(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        Aura* drained = target->GetAura(WcmeB45F::Drained);
+        if (!drained || drained->GetId() != WcmeB45F::Drained)
+            return;
+        Spell* channel = target->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+        SpellInfo const* info = channel ? channel->GetSpellInfo() : nullptr;
+        int32 const left = channel ? channel->GetCastTimeRemaining() : 0;
+        if (info && info->SpellFamilyName == SPELLFAMILY_WARLOCK &&
+            (info->SpellFamilyFlags[0] & WcmeB45F::DrainLifeFamilyFlag) && left > 0)
+        {
+            drained->SetMaxDuration(left);
+            drained->SetDuration(left);
+            return;
+        }
+        drained->Remove();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b45f_harvested_essence::ApplyDrained, EFFECT_2,
+            SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b45f_harvested_essence::KeepDrainedThroughTheChannel,
+            EFFECT_2, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class wcme_b45f_unit_hooks : public UnitScript
+{
+public:
+    wcme_b45f_unit_hooks() : UnitScript("wcme_b45f_unit_hooks", true, { UNITHOOK_ON_AURA_APPLY }) { }
+
+    void OnAuraApply(Unit* unit, Aura* aura) override
+    {
+        if (!unit->IsPlayer() || !aura->GetSpellInfo()->HasAura(SPELL_AURA_MOD_SHAPESHIFT))
+            return;
+        for (uint32 mind : WcmeB45F::FrozenMinds)
+            unit->RemoveAurasDueToSpell(mind);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b45f_frozen_mind);`n" +
+    "    RegisterSpellScript(spell_wcme_b45f_fulmination);`n" +
+    "    RegisterSpellScript(spell_wcme_b45f_arugals_fury);`n" +
+    "    RegisterSpellScript(spell_wcme_b45f_harvested_essence);`n" +
+    "    new wcme_b45f_unit_hooks();`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionMysticEnchantProcs.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$kind = "        Power,`n        Health,`n"
+$parse = "    if (text == `"target_out_of_combat`")`n"
+$holds = "        case Condition::Kind::TargetOutOfCombat:`n"
+foreach ($anchor in @($kind, $parse, $holds)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionMysticEnchantProcs.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$text = $text.Replace($kind, "        CastTime,`n" + $kind)
+$text = $text.Replace($parse, "    if (text == `"cast_time`")`n    {`n" +
+    "        condition.What = Condition::Kind::CastTime;`n        return condition;`n    }`n" + $parse)
+$text = $text.Replace($holds, "        case Condition::Kind::CastTime:`n        {`n" +
+    "            SpellInfo const* spell = eventInfo.GetSpellInfo();`n" +
+    "            return spell && !spell->IsChanneled() && spell->CastTimeEntry &&`n" +
+    "                spell->CastTimeEntry->CastTime > 0;`n" +
+    "        }`n" + $holds)
+Set-Content $file $text -NoNewline
+}
