@@ -25387,3 +25387,920 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellScript(spell_wcme_b47j_illuminated_infusion);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 48 group K (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Hydricles (ability 37546, 284854-284870; Mystic Enchants 852391 and 982725): gaining Fingers of Frost (44544,
+#   74396, 1144544, 1174396, 844544, 1244544; one charge per gain, the nested 44544 -> 74396 counted once) gives back
+#   one charge of the Hydricles you know (wcme_b48k_unit_hooks). The Epic copy's Hydricles (982726-982741) uses up
+#   every Fingers of Frost stack when cast (spell_wcme_b48k_hydricles_frost).
+# - In the Zone (talent 37422, 283889; Mystic Enchants 1693234 and 3746): its shield (283890) adds 10% of attack power
+#   (spell_wcme_b48k_in_the_zone_shield). The Epic (977896) gives its shield (977897) on Unfair Advantage damage at
+#   most once every 4 sec (spell_wcme_b48k_in_the_zone_epic, on an inert proc row), tripled while a Ghostly Strike
+#   buff (965819, 865819, 1114278, 1214278, 1464278) is up (spell_wcme_b48k_in_the_zone_ghostly).
+# - Inescapable Roots (talent 37447, 284057; Mystic Enchant 978749): your Entangling Roots put the copy's lock (284058
+#   or 978750) on the target for half the root's duration; while locked the target cannot use its own spells that
+#   would free it (wcme_b48k_spell_hooks) and a shapeshift keeps the locking caster's roots (Unit.cpp,
+#   RemoveAurasByShapeShift; snares still go). Damage counts the lock's value (2) times toward breaking the roots
+#   (spell_wcme_b48k_inescapable_roots).
+# - Infused Shot (talent 37457, 284139): the buff's damage bonus (284141 effect 0, hunter mask 0x800) reaches only
+#   Arcane Shot (stock and CoA ranks), not the other shots sharing the mask (wcme_b48k_spell_mods); the Arcane Shot
+#   that uses the buff uses up all its stacks and costs its effect 1 share of base mana per stack
+#   (spell_wcme_b48k_infused_shot).
+# - Into Darkness (ability 37423, 283896; Mystic Enchants 852355 and 977899): its stealth buffs (283898, 926888,
+#   1585897) absorb all periodic damage without using up their shield (spell_wcme_b48k_into_darkness_shield);
+#   Preparation (14185, 1114185) leaves the Epic's Into Darkness (926889) on cooldown
+#   (spell_wcme_b48k_preparation_keeps_darkness), and the Epic's Into Darkness cannot be used under the High Risk
+#   ruleset (1004019; spell_wcme_b48k_into_darkness_high_risk).
+Write-Host ("Patch: ability review batch 48 group K (Hydricles, In the Zone, Inescapable Roots, Infused Shot, " +
+    "Into Darkness)")
+& {
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$shapeshift = "void Unit::RemoveAurasByShapeShift()`n"
+$keep = "            (!aura->GetSpellInfo()->HasAttribute(SPELL_ATTR0_CU_AURA_CC) || (aura->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_WARRIOR && (aura->GetSpellInfo()->SpellFamilyFlags[1] & 0x20))))`n"
+foreach ($anchor in @($shapeshift, $keep)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: Unit.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$lock = @'
+// Wildcard (patch 55): Inescapable Roots' lock (284058, 978750) keeps its caster's roots through a shapeshift.
+namespace WcmeB48K
+{
+    static bool HeldByRootLock(Unit const* unit, Aura const* aura)
+    {
+        SpellInfo const* info = aura->GetSpellInfo();
+        if (!(info->GetAllEffectsMechanicMask() & (1ULL << MECHANIC_ROOT)))
+            return false;
+        if (info->Id != 93715 && !(info->SpellFamilyName == SPELLFAMILY_DRUID && (info->SpellFamilyFlags[0] & 0x200)))
+            return false;
+        for (uint32 lock : { 284058u, 978750u })
+            if (Aura const* held = unit->GetAura(lock, aura->GetCasterGUID()); held && held->GetId() == lock)
+                return true;
+        return false;
+    }
+}
+
+'@
+$text = $text.Replace($shapeshift, $lock.Replace("`r`n", "`n") + $shapeshift)
+$text = $text.Replace($keep, $keep.Substring(0, $keep.Length - 2) + " &&`n" +
+    "            !WcmeB48K::HeldByRootLock(this, aura))`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 48 group K (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB48K
+{
+static constexpr uint32 Hydricles = 284854;
+static constexpr uint32 HydriclesEpic = 982725;
+static constexpr std::array<uint32, 6> Fingers = { { 44544, 74396, 1144544, 1174396, 844544, 1244544 } };
+static constexpr float ZoneAttackPower = 0.1f;
+static constexpr uint32 ZoneEpicShield = 977897;
+static constexpr std::array<uint32, 4> UnfairAdvantage = { { 51675, 51677, 1151675, 1151677 } };
+static constexpr Milliseconds ZoneEpicCooldown = 4s;
+static constexpr std::array<uint32, 5> GhostlyStrikeBuffs = { { 965819, 865819, 1114278, 1214278, 1464278 } };
+static constexpr int32 GhostlyFactor = 3;
+static constexpr std::array<std::pair<uint32, uint32>, 2> RootLocks = { { { 284057, 284058 }, { 978749, 978750 } } };
+static constexpr uint32 IntoDarknessEpic = 926889;
+static constexpr uint32 HighRisk = 1004019;
+static constexpr std::array<uint32, 22> ArcaneShots = { { 3044, 14281, 14282, 14283, 14284, 14285, 14286, 14287, 27019,
+    49044, 49045, 1103044, 1114281, 1114282, 1114283, 1114284, 1114285, 1114286, 1114287, 1127019, 1149044, 1149045 } };
+static constexpr uint32 InfusedShotBuff = 284141;
+
+struct FingersRestore final : DataMap::Base
+{
+    uint64 LastMs = 0;
+};
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+bool HasExact(Unit const* unit, uint32 spellId)
+{
+    Aura const* aura = unit ? unit->GetAura(spellId) : nullptr;
+    return aura && aura->GetId() == spellId;
+}
+
+int32 EffectValue(uint32 spellId)
+{
+    SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
+    return info ? info->Effects[EFFECT_0].CalcValue() : 1;
+}
+
+bool Locked(Unit const* unit)
+{
+    for (auto const& [card, lock] : RootLocks)
+        if (unit->HasAura(lock))
+            return true;
+    return false;
+}
+
+bool FreesFromRoots(Spell* spell)
+{
+    SpellInfo const* info = spell->GetSpellInfo();
+    Unit const* target = spell->m_targets.GetUnitTarget();
+    if (info->IsPassive() || (target && target != spell->GetCaster()))
+        return false;
+    for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+    {
+        SpellEffectInfo const& effect = info->Effects[i];
+        if ((effect.Effect == SPELL_EFFECT_DISPEL_MECHANIC && effect.MiscValue == MECHANIC_ROOT) ||
+            (effect.Effect == SPELL_EFFECT_DISPEL && effect.MiscValue == DISPEL_MAGIC))
+            return true;
+        ImmunityInfo const* immunity = info->GetImmunityInfo(i);
+        if (effect.IsAura() && immunity && ((immunity->MechanicImmuneMask & (UI64LIT(1) << MECHANIC_ROOT)) ||
+            (immunity->SchoolImmuneMask & SPELL_SCHOOL_MASK_NATURE)))
+            return true;
+    }
+    return false;
+}
+}
+
+class wcme_b48k_unit_hooks : public UnitScript
+{
+public:
+    wcme_b48k_unit_hooks() : UnitScript("wcme_b48k_unit_hooks", true, { UNITHOOK_ON_AURA_APPLY }) { }
+
+    void OnAuraApply(Unit* unit, Aura* aura) override
+    {
+        if (!aura || !WcmeB48K::IsOneOf(WcmeB48K::Fingers, aura->GetId()))
+            return;
+        Player* player = unit ? unit->ToPlayer() : nullptr;
+        if (!player)
+            return;
+        uint64 const now = uint64(GameTime::GetGameTimeMS().count());
+        auto* restore = player->CustomData.GetDefault<WcmeB48K::FingersRestore>("wcme_b48k_fingers");
+        if (restore->LastMs == now)
+            return;
+        restore->LastMs = now;
+        for (SpellInfo const* rank = sSpellMgr->GetSpellInfo(WcmeB48K::Hydricles); rank;
+             rank = rank->GetNextRankSpell())
+            if (player->HasActiveSpell(rank->Id))
+            {
+                player->RestoreSpellCharge(rank->Id);
+                return;
+            }
+    }
+};
+
+class wcme_b48k_spell_hooks : public AllSpellScript
+{
+public:
+    wcme_b48k_spell_hooks() : AllSpellScript("wcme_b48k_spell_hooks", { ALLSPELLHOOK_ON_SPELL_CHECK_CAST }) { }
+
+    void OnSpellCheckCast(Spell* spell, bool /*strict*/, SpellCastResult& res) override
+    {
+        if (res != SPELL_CAST_OK || !spell || spell->IsTriggered() || !spell->GetCaster() ||
+            !WcmeB48K::Locked(spell->GetCaster()))
+            return;
+        if (WcmeB48K::FreesFromRoots(spell))
+            res = SPELL_FAILED_ROOTED;
+    }
+};
+
+class spell_wcme_b48k_hydricles_frost : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b48k_hydricles_frost);
+
+    void Consume()
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !WcmeB48K::HasExact(caster, WcmeB48K::HydriclesEpic))
+            return;
+        for (uint32 fingers : WcmeB48K::Fingers)
+            caster->RemoveAurasDueToSpell(fingers);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b48k_hydricles_frost::Consume);
+    }
+};
+
+class spell_wcme_b48k_in_the_zone_shield : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b48k_in_the_zone_shield);
+
+    void AttackPower(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
+    {
+        if (Unit* caster = GetCaster())
+        {
+            canBeRecalculated = false;
+            amount += int32(caster->GetTotalAttackPowerValue(BASE_ATTACK) * WcmeB48K::ZoneAttackPower);
+        }
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b48k_in_the_zone_shield::AttackPower, EFFECT_0,
+            SPELL_AURA_SCHOOL_ABSORB);
+    }
+};
+
+class spell_wcme_b48k_in_the_zone_ghostly : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b48k_in_the_zone_ghostly);
+
+    void Ghostly(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
+    {
+        if (Unit* caster = GetCaster())
+        {
+            canBeRecalculated = false;
+            if (std::any_of(WcmeB48K::GhostlyStrikeBuffs.begin(), WcmeB48K::GhostlyStrikeBuffs.end(),
+                [caster](uint32 buff) { return caster->HasAura(buff); }))
+                amount *= WcmeB48K::GhostlyFactor;
+        }
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b48k_in_the_zone_ghostly::Ghostly, EFFECT_0,
+            SPELL_AURA_SCHOOL_ABSORB);
+    }
+};
+
+class spell_wcme_b48k_in_the_zone_epic : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b48k_in_the_zone_epic);
+
+    TimePoint _ready{};
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB48K::ZoneEpicShield });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        TimePoint const now = GameTime::Now();
+        if (!spell || !damage || !damage->GetDamage() || now < _ready ||
+            !WcmeB48K::IsOneOf(WcmeB48K::UnfairAdvantage, spell->Id))
+            return false;
+        _ready = now + WcmeB48K::ZoneEpicCooldown;
+        GetTarget()->CastSpell(GetTarget(), WcmeB48K::ZoneEpicShield, true);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b48k_in_the_zone_epic::CheckProc);
+    }
+};
+
+class spell_wcme_b48k_inescapable_roots : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b48k_inescapable_roots);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ 284058, 978750 });
+    }
+
+    void Lock(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        int32 const half = GetMaxDuration() / 2;
+        if (!caster || caster == target || half <= 0)
+            return;
+        for (auto const& [card, lock] : WcmeB48K::RootLocks)
+            if (WcmeB48K::HasExact(caster, card))
+                if (Aura* marker = caster->AddAura(lock, target))
+                {
+                    marker->SetMaxDuration(half);
+                    marker->SetDuration(half);
+                }
+    }
+
+    void Unlock(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        for (auto const& [card, lock] : WcmeB48K::RootLocks)
+            GetTarget()->RemoveAura(lock, GetCasterGUID());
+    }
+
+    void Break(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        Unit* caster = GetCaster();
+        DamageInfo* damage = eventInfo.GetDamageInfo();
+        if (!caster || !damage)
+            return;
+        int32 factor = 1;
+        for (auto const& [card, lock] : WcmeB48K::RootLocks)
+            if (WcmeB48K::HasExact(caster, card))
+                factor = std::max(factor, WcmeB48K::EffectValue(lock));
+        if (factor <= 1)
+            return;
+        PreventDefaultAction();
+        AuraEffect* root = GetEffect(aurEff->GetEffIndex());
+        int64 const left = int64(root->GetAmount()) - int64(damage->GetDamage()) * factor;
+        if (left <= 0)
+            Remove();
+        else
+            root->SetAmount(int32(left));
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b48k_inescapable_roots::Lock, EFFECT_ALL, SPELL_AURA_MOD_ROOT,
+            AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b48k_inescapable_roots::Unlock, EFFECT_ALL,
+            SPELL_AURA_MOD_ROOT, AURA_EFFECT_HANDLE_REAL);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b48k_inescapable_roots::Break, EFFECT_ALL, SPELL_AURA_MOD_ROOT);
+    }
+};
+
+class spell_wcme_b48k_infused_shot : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b48k_infused_shot);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && WcmeB48K::IsOneOf(WcmeB48K::ArcaneShots, spell->Id);
+    }
+
+    void Spend(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Player* player = GetTarget()->ToPlayer();
+        AuraEffect const* mana = GetEffect(EFFECT_1);
+        if (player && mana)
+        {
+            int32 const share = CalculatePct(int32(player->GetCreateMana()), std::abs(mana->GetAmount()));
+            int32 const cost = std::min<int32>(share, int32(player->GetPower(POWER_MANA)));
+            if (cost > 0)
+                player->ModifyPower(POWER_MANA, -cost);
+        }
+        Remove();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b48k_infused_shot::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b48k_infused_shot::Spend);
+    }
+};
+
+class wcme_b48k_spell_mods : public GlobalScript
+{
+public:
+    wcme_b48k_spell_mods() : GlobalScript("wcme_b48k_spell_mods", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* /*mod*/,
+        bool& affected) override
+    {
+        if (affected && affect->Id == WcmeB48K::InfusedShotBuff)
+            affected = WcmeB48K::IsOneOf(WcmeB48K::ArcaneShots, check->Id);
+    }
+};
+
+class spell_wcme_b48k_into_darkness_shield : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b48k_into_darkness_shield);
+
+    void Periodic(AuraEffect* /*aurEff*/, DamageInfo& dmgInfo, uint32& /*absorbAmount*/)
+    {
+        if (dmgInfo.GetDamageType() != DOT)
+            return;
+        PreventDefaultAction();
+        dmgInfo.AbsorbDamage(dmgInfo.GetDamage());
+    }
+
+    void Register() override
+    {
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_wcme_b48k_into_darkness_shield::Periodic, EFFECT_0);
+    }
+};
+
+class spell_wcme_b48k_preparation_keeps_darkness : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b48k_preparation_keeps_darkness);
+
+    uint32 _remaining = 0;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB48K::IntoDarknessEpic });
+    }
+
+    void Remember()
+    {
+        if (Player* player = GetCaster()->ToPlayer())
+            if (player->HasSpellCooldown(WcmeB48K::IntoDarknessEpic))
+                _remaining = player->GetSpellCooldownDelay(WcmeB48K::IntoDarknessEpic);
+    }
+
+    void Restore()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || !_remaining || player->HasSpellCooldown(WcmeB48K::IntoDarknessEpic))
+            return;
+        player->AddSpellCooldown(WcmeB48K::IntoDarknessEpic, 0, _remaining, true);
+        WorldPacket data;
+        player->BuildCooldownPacket(data, SPELL_COOLDOWN_FLAG_NONE, WcmeB48K::IntoDarknessEpic, _remaining);
+        player->SendDirectMessage(&data);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_b48k_preparation_keeps_darkness::Remember);
+        AfterCast += SpellCastFn(spell_wcme_b48k_preparation_keeps_darkness::Restore);
+    }
+};
+
+class spell_wcme_b48k_into_darkness_high_risk : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b48k_into_darkness_high_risk);
+
+    SpellCastResult CheckRuleset()
+    {
+        return GetCaster()->HasAura(WcmeB48K::HighRisk) ? SPELL_FAILED_NOT_HERE : SPELL_CAST_OK;
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_b48k_into_darkness_high_risk::CheckRuleset);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b48k_unit_hooks();`n" +
+    "    new wcme_b48k_spell_hooks();`n" +
+    "    RegisterSpellScript(spell_wcme_b48k_hydricles_frost);`n" +
+    "    RegisterSpellScript(spell_wcme_b48k_in_the_zone_shield);`n" +
+    "    RegisterSpellScript(spell_wcme_b48k_in_the_zone_ghostly);`n" +
+    "    RegisterSpellScript(spell_wcme_b48k_in_the_zone_epic);`n" +
+    "    RegisterSpellScript(spell_wcme_b48k_inescapable_roots);`n" +
+    "    RegisterSpellScript(spell_wcme_b48k_infused_shot);`n" +
+    "    new wcme_b48k_spell_mods();`n" +
+    "    RegisterSpellScript(spell_wcme_b48k_into_darkness_shield);`n" +
+    "    RegisterSpellScript(spell_wcme_b48k_preparation_keeps_darkness);`n" +
+    "    RegisterSpellScript(spell_wcme_b48k_into_darkness_high_risk);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 48 group L (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Judgement of Mercy (talent 37083, 278518 and Mystic Enchant 1693504): the next Judgement after the marker
+#   (278520) heals up to 5 allies around the judged enemy (278519, cast at its position) and uses up the marker, not
+#   while a Seal of Fervor (272087, 954425, 1569826) is active (spell_wcme_b48l_mercy_judgement, acting from its proc
+#   check on an inert proc row).
+# - Legacy of the Arcanist (talent 36462, 271284 and Mystic Enchant 1693390): casting Meteor (every rank of 760040,
+#   1760040, 2110040 and 500135) spends each stored element marker (271292 Fire, 271295 Nature, 271293 Frost,
+#   271294 Arcane) for its Arcanist's Meteor (271288, 271291, 271289, 271290) on the Meteor's target, else the enemy
+#   nearest its landing point within 8 yards, else your hostile selection (spell_wcme_b48l_arcanist_meteor). The
+#   Arcanist's Meteors store no element themselves (spell_wcme_b48l_arcanist_elements) and all four take 271288's
+#   level scaling and no level penalty (wcme_b48l_spell_data). The Legendary copy (984117, own script): against
+#   players its Resonances (984406-984409) add half their school damage (wcme_b48l_resonance_pvp).
+# - Light of the Guardian (ability 37689, 286025 and ranks 286174-286180; Mystic Enchant 4759 teaches it; Mystic
+#   Enchant 4264 turns Holy Light into 999635): a dodge, parry or block grants the enabling aura (286027 for the
+#   ranks, 999639 for 999635; Unit.cpp), and 999635 now needs it as the ranks do (wcme_b48l_spell_data). The heal
+#   deals its effective healing (999635: 70%) as Holy damage split among enemies within 8 yards
+#   (spell_wcme_b48l_guardian_light, spell_wcme_b48l_guardian_strike on 999636); 999635's share carries 40% extra
+#   threat. The other Light of the Guardian (1590660, taught by Mystic Enchant 1235302): its absorb (1590658) adds
+#   52% of spell power (spell_wcme_b48l_guardian_protection) and its damage reduction counts creatures only
+#   (Unit.cpp).
+# - Lightning Rod (talent 36457, 271175 and Mystic Enchant 1692504): Lightning Rod (271152) stays on one target at a
+#   time; a critical direct Nature heal on an ally strikes it with your highest known Lightning Bolt; a critical heal
+#   or strike of Living Lightning adds a charge of Living Lightning Rod (271178, up to 5)
+#   (spell_wcme_b48l_lightning_rod, wcme_b48l_spell_data).
+Write-Host "Patch: ability review batch 48 group L (Judgement of Mercy, Legacy of the Arcanist, Light of the Guardian, Lightning Rod)"
+& {
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$creatures = "    if (effect->GetId() == 887083 && effect->GetMiscValueB() == 2)`n"
+$reactive = "void Unit::ProcSkillsAndReactives("
+$defense = "        // If exist crit/parry/dodge/block need update aura state (for victim and attacker)`n"
+foreach ($anchor in @($creatures, $reactive, $defense)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: Unit.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$text = $text.Replace($creatures, "    // Wildcard (patch 55): Light of the Guardian's guard (1590659) counts creatures only, as 887083 does.`n" +
+    "    if ((effect->GetId() == 887083 || effect->GetId() == 1590659) && effect->GetMiscValueB() == 2)`n")
+$guardian = @'
+// Wildcard (patch 55): Light of the Guardian is usable for a few seconds after a dodge, parry or block.
+namespace WcmeB48L
+{
+    constexpr std::array<uint32, 8> GuardianRanks = { 286025, 286174, 286175, 286176, 286177, 286178, 286179, 286180 };
+    constexpr uint32 GuardianReady = 286027;
+    constexpr uint32 GuardianShared = 999635;
+    constexpr uint32 GuardianSharedReady = 999639;
+
+    static void GuardianDefense(Unit* victim)
+    {
+        Player* player = victim->ToPlayer();
+        if (!player)
+            return;
+        if (std::any_of(GuardianRanks.begin(), GuardianRanks.end(),
+            [player](uint32 rank) { return player->HasSpell(rank); }))
+            player->CastSpell(player, GuardianReady, true);
+        if (player->HasSpell(GuardianShared))
+            player->CastSpell(player, GuardianSharedReady, true);
+    }
+}
+
+'@
+$text = $text.Replace($reactive, $guardian.Replace("`r`n", "`n") + $reactive)
+$text = $text.Replace($defense, "        if (isVictim && (procExtra & (PROC_EX_PARRY | PROC_EX_DODGE | PROC_EX_BLOCK)))`n" +
+    "            WcmeB48L::GuardianDefense(this);`n" + $defense)
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 48 group L (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB48L
+{
+static constexpr uint32 MercyHeal = 278519;
+static constexpr std::array<uint32, 3> SealsOfFervor = { { 272087, 954425, 1569826 } };
+static constexpr uint32 ArcanistTalent = 271284;
+static constexpr float MeteorReach = 8.0f;
+static constexpr float MeteorSearch = 50.0f;
+
+struct ArcanistElement
+{
+    uint32 Marker;
+    uint32 Meteor;
+};
+
+static constexpr std::array<ArcanistElement, 4> ArcanistElements = { {
+    { 271292, 271288 }, { 271295, 271291 }, { 271293, 271289 }, { 271294, 271290 } } };
+static constexpr std::array<uint32, 3> ArcanistMeteorsLevelled = { { 271289, 271290, 271291 } };
+static constexpr std::array<uint32, 4> Resonances = { { 984406, 984407, 984408, 984409 } };
+static constexpr uint32 GuardianShared = 999635;
+static constexpr uint32 GuardianStrike = 999636;
+static constexpr int32 GuardianSharedPct = 70;
+static constexpr int32 GuardianHighThreat = 1;
+static constexpr float GuardianExtraThreat = 0.4f;
+static constexpr uint32 GuardianStrikeRadiusIndex = 14;
+static constexpr float GuardianAbsorbPower = 0.52f;
+static constexpr uint32 LightningRod = 271152;
+static constexpr uint32 LivingRod = 271178;
+static constexpr uint8 LivingRodMaxCharges = 5;
+static constexpr std::array<uint32, 14> StockBolts = { { 49238, 49237, 25449, 25448, 15208, 15207, 10392, 10391,
+    6041, 943, 915, 548, 529, 403 } };
+static constexpr std::array<uint32, 28> CoABolts = { { 1149240, 1149239, 1149238, 1149237, 1145296, 1145295, 1145294,
+    1145293, 1145292, 1145291, 1145290, 1145289, 1145288, 1145287, 1145286, 1145284, 1125449, 1125448, 1115208,
+    1115207, 1110392, 1110391, 1106041, 1100943, 1100915, 1100548, 1100529, 1100403 } };
+static constexpr std::array<uint32, 32> LivingLightning = { { 86441, 86442, 86443, 86444, 86445, 86446, 86447,
+    86448, 271153, 271155, 271156, 271157, 271158, 271159, 271160, 271161, 86449, 86450, 86451, 86453, 86455, 86456,
+    86457, 86458, 271162, 271167, 271168, 271169, 271170, 271171, 271172, 271173 } };
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+bool IsArcanistMeteor(uint32 spellId)
+{
+    return std::any_of(ArcanistElements.begin(), ArcanistElements.end(),
+        [spellId](ArcanistElement const& element) { return element.Meteor == spellId; });
+}
+
+Unit* NearestEnemy(Unit* caster, Position const& point)
+{
+    std::list<Unit*> enemies;
+    Acore::AnyUnfriendlyUnitInObjectRangeCheck check(caster, caster, MeteorSearch);
+    Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(caster, enemies, check);
+    Cell::VisitObjects(caster, searcher, MeteorSearch);
+    Unit* nearest = nullptr;
+    float best = MeteorReach;
+    for (Unit* enemy : enemies)
+    {
+        float const distance = enemy->GetExactDist(&point);
+        if (distance <= best && caster->IsValidAttackTarget(enemy))
+        {
+            best = distance;
+            nearest = enemy;
+        }
+    }
+    return nearest;
+}
+
+Unit* MeteorTarget(Unit* caster, Spell* meteor)
+{
+    if (Unit* unit = meteor->m_targets.GetUnitTarget(); unit && caster->IsValidAttackTarget(unit))
+        return unit;
+    if (meteor->m_targets.HasDst())
+        if (Unit* nearest = NearestEnemy(caster, *meteor->m_targets.GetDstPos()))
+            return nearest;
+    Player* player = caster->ToPlayer();
+    Unit* selected = player ? player->GetSelectedUnit() : nullptr;
+    if (selected && caster->IsValidAttackTarget(selected) && caster->IsWithinDistInMap(selected, MeteorSearch))
+        return selected;
+    return nullptr;
+}
+
+uint32 HighestBolt(Player const* player)
+{
+    for (uint32 bolt : StockBolts)
+        if (player->HasSpell(bolt))
+            return bolt;
+    for (uint32 bolt : CoABolts)
+        if (player->HasSpell(bolt))
+            return bolt;
+    return 0;
+}
+
+float ResonanceAgainstPlayers(Unit const* attacker, Unit const* target, SpellInfo const* spell)
+{
+    if (!attacker || !target || !spell || !attacker->IsPlayer() || !target->IsCharmedOwnedByPlayerOrPlayer())
+        return 1.0f;
+    float factor = 1.0f;
+    for (uint32 resonance : Resonances)
+        if (AuraEffect const* bonus = attacker->GetAuraEffect(resonance, EFFECT_0);
+            bonus && bonus->GetId() == resonance && bonus->GetAmount() > 0 &&
+            (bonus->GetMiscValue() & spell->GetSchoolMask()))
+            factor *= (100.0f + float(bonus->GetAmount()) / 2.0f) / (100.0f + float(bonus->GetAmount()));
+    return factor;
+}
+
+Unit* RodTarget(Unit* owner)
+{
+    for (Aura* aura : owner->GetSingleCastAuras())
+        if (aura->GetId() == LightningRod)
+            return aura->GetUnitOwner();
+    return nullptr;
+}
+}
+
+class spell_wcme_b48l_mercy_judgement : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b48l_mercy_judgement);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB48L::MercyHeal });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        Unit* judged = eventInfo.GetActionTarget();
+        if (!judged || judged == owner || !GetAura()->GetDuration() || std::any_of(WcmeB48L::SealsOfFervor.begin(),
+            WcmeB48L::SealsOfFervor.end(), [owner](uint32 seal) { return owner->HasAura(seal); }))
+            return false;
+        owner->CastSpell(judged->GetPositionX(), judged->GetPositionY(), judged->GetPositionZ(), WcmeB48L::MercyHeal,
+            true, nullptr, GetEffect(EFFECT_0));
+        GetAura()->SetDuration(0);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b48l_mercy_judgement::CheckProc);
+    }
+};
+
+class spell_wcme_b48l_arcanist_elements : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b48l_arcanist_elements);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return !spell || !WcmeB48L::IsArcanistMeteor(spell->Id);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b48l_arcanist_elements::CheckProc);
+    }
+};
+
+class spell_wcme_b48l_arcanist_meteor : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b48l_arcanist_meteor);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ 271288, 271289, 271290, 271291 });
+    }
+
+    void Unleash()
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !caster->HasAura(WcmeB48L::ArcanistTalent) ||
+            std::none_of(WcmeB48L::ArcanistElements.begin(), WcmeB48L::ArcanistElements.end(),
+                [caster](WcmeB48L::ArcanistElement const& element) { return caster->HasAura(element.Marker); }))
+            return;
+        Unit* target = WcmeB48L::MeteorTarget(caster, GetSpell());
+        if (!target)
+            return;
+        for (WcmeB48L::ArcanistElement const& element : WcmeB48L::ArcanistElements)
+            if (caster->HasAura(element.Marker))
+            {
+                caster->RemoveAurasDueToSpell(element.Marker);
+                caster->CastSpell(target, element.Meteor, true);
+            }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b48l_arcanist_meteor::Unleash);
+    }
+};
+
+class spell_wcme_b48l_guardian_light : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b48l_guardian_light);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB48L::GuardianStrike });
+    }
+
+    void Strike()
+    {
+        Unit* caster = GetCaster();
+        int32 const healed = GetHitHeal();
+        if (!caster || healed <= 0)
+            return;
+        bool const shared = GetSpellInfo()->Id == WcmeB48L::GuardianShared;
+        int32 damage = shared ? CalculatePct(healed, WcmeB48L::GuardianSharedPct) : healed;
+        int32 threat = shared ? WcmeB48L::GuardianHighThreat : 0;
+        if (damage > 0)
+            caster->CastCustomSpell(caster, WcmeB48L::GuardianStrike, &damage, &threat, nullptr, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b48l_guardian_light::Strike);
+    }
+};
+
+class spell_wcme_b48l_guardian_strike : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b48l_guardian_strike);
+
+    uint32 _enemies = 1;
+
+    void CountEnemies(std::list<WorldObject*>& targets)
+    {
+        _enemies = std::max<uint32>(1, uint32(targets.size()));
+    }
+
+    void Split(SpellEffIndex /*effIndex*/)
+    {
+        SetHitDamage(std::max(1, GetHitDamage() / int32(_enemies)));
+    }
+
+    void HighThreat()
+    {
+        Unit* caster = GetCaster();
+        Unit* enemy = GetHitUnit();
+        if (caster && enemy && GetHitDamage() > 0 &&
+            GetSpellValue()->EffectBasePoints[EFFECT_1] == WcmeB48L::GuardianHighThreat && enemy->CanHaveThreatList())
+            enemy->AddThreat(caster, float(GetHitDamage()) * WcmeB48L::GuardianExtraThreat);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b48l_guardian_strike::CountEnemies,
+            EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b48l_guardian_strike::Split, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterHit += SpellHitFn(spell_wcme_b48l_guardian_strike::HighThreat);
+    }
+};
+
+class spell_wcme_b48l_guardian_protection : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b48l_guardian_protection);
+
+    void SpellPower(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = false;
+        if (Unit* caster = GetCaster())
+            amount += int32(WcmeB48L::GuardianAbsorbPower *
+                float(std::max(0, caster->SpellBaseHealingBonusDone(GetSpellInfo()->GetSchoolMask()))));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b48l_guardian_protection::SpellPower, EFFECT_0,
+            SPELL_AURA_SCHOOL_ABSORB);
+    }
+};
+
+class spell_wcme_b48l_lightning_rod : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b48l_lightning_rod);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB48L::LivingRod });
+    }
+
+    static void Charge(Unit* owner)
+    {
+        if (Aura* charges = owner->GetAura(WcmeB48L::LivingRod))
+        {
+            charges->SetCharges(std::min<uint8>(charges->GetCharges() + 1, WcmeB48L::LivingRodMaxCharges));
+            charges->RefreshDuration();
+        }
+        else
+            owner->CastSpell(owner, WcmeB48L::LivingRod, true);
+    }
+
+    static void Strike(Unit* owner)
+    {
+        Player* player = owner->ToPlayer();
+        Unit* rod = WcmeB48L::RodTarget(owner);
+        uint32 const bolt = player ? WcmeB48L::HighestBolt(player) : 0;
+        if (bolt && rod && rod->IsAlive() && owner->IsValidAttackTarget(rod) && owner->IsWithinDistInMap(rod, 40.0f))
+            owner->CastSpell(rod, bolt, true);
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || !(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_HIT) ||
+            !(eventInfo.GetHitMask() & PROC_HIT_CRITICAL) || (eventInfo.GetTypeMask() & PERIODIC_PROC_FLAG_MASK))
+            return true;
+        Unit* owner = GetTarget();
+        if (WcmeB48L::IsOneOf(WcmeB48L::LivingLightning, spell->Id))
+            Charge(owner);
+        HealInfo const* heal = eventInfo.GetHealInfo();
+        Unit* ally = eventInfo.GetActionTarget();
+        if (heal && heal->GetHeal() && ally && owner->IsFriendlyTo(ally) && !spell->IsChanneled() &&
+            (spell->GetSchoolMask() & SPELL_SCHOOL_MASK_NATURE))
+            Strike(owner);
+        return true;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b48l_lightning_rod::CheckProc);
+    }
+};
+
+class wcme_b48l_resonance_pvp : public UnitScript
+{
+public:
+    wcme_b48l_resonance_pvp() : UnitScript("wcme_b48l_resonance_pvp", true,
+        { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage > 0)
+            damage = int32(float(damage) * WcmeB48L::ResonanceAgainstPlayers(attacker, target, spellInfo));
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
+        SpellInfo const* spellInfo) override
+    {
+        if (!damage || !attacker || !target || !attacker->IsPlayer() || !target->IsCharmedOwnedByPlayerOrPlayer() ||
+            !spellInfo || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) ||
+            spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH))
+            return;
+        damage = uint32(float(damage) * WcmeB48L::ResonanceAgainstPlayers(attacker, target, spellInfo));
+    }
+};
+
+class wcme_b48l_spell_data : public GlobalScript
+{
+public:
+    wcme_b48l_spell_data() : GlobalScript("wcme_b48l_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (WcmeB48L::IsOneOf(WcmeB48L::ArcanistMeteorsLevelled, info->Id))
+            info->MaxLevel = 0;
+        else if (info->Id == WcmeB48L::GuardianShared)
+            info->CasterAuraState = AURA_STATE_CONFLAGRATE;
+        else if (info->Id == WcmeB48L::GuardianStrike)
+            info->Effects[EFFECT_0].RadiusEntry = sSpellRadiusStore.LookupEntry(WcmeB48L::GuardianStrikeRadiusIndex);
+        else if (info->Id == WcmeB48L::LightningRod)
+            info->AttributesEx5 |= SPELL_ATTR5_LIMIT_N;
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b48l_mercy_judgement);`n" +
+    "    RegisterSpellScript(spell_wcme_b48l_arcanist_elements);`n" +
+    "    RegisterSpellScript(spell_wcme_b48l_arcanist_meteor);`n" +
+    "    RegisterSpellScript(spell_wcme_b48l_guardian_light);`n" +
+    "    RegisterSpellScript(spell_wcme_b48l_guardian_strike);`n" +
+    "    RegisterSpellScript(spell_wcme_b48l_guardian_protection);`n" +
+    "    RegisterSpellScript(spell_wcme_b48l_lightning_rod);`n" +
+    "    new wcme_b48l_resonance_pvp();`n" +
+    "    new wcme_b48l_spell_data();`n")
+Set-Content $file $text -NoNewline
+}
