@@ -18182,8 +18182,9 @@ Set-Content $file $text -NoNewline
 #   remaining time, as its text says; spell_wcme_b33b_charged_ice keeps the time left from before the stack.
 # - Primordial Fury (talent 273488, Mystic Enchant 1692646): while the buff (273487) is up, a critical direct damage
 #   ability or spell fires its Elemental hit (273489) only with 50 rage or more, and takes 50 rage from the Hero's rage
-#   bar whatever the main power is (spell_wcme_b33b_primordial_fury). The buff's own rage burn (273490) only burned
-#   the main power.
+#   bar whatever the main power is (spell_wcme_b33b_primordial_fury). Until the build, each qualifying crit fires the
+#   hit and the buff's own burn (273490) takes up to 50 rage from any Hero (Wildcard Heroes have rage as an active
+#   power), without needing it.
 # - Molten Ammo (talent 277818, Mystic Enchant 1693454): while the buff (277819) is up, Aimed Shot, Steady Shot and
 #   Multi-Shot hits add half their damage as Fire damage (277820, the buff's own 50 and helper) to the target they hit
 #   (spell_wcme_b33b_molten_ammo). Nothing turned the buff into damage.

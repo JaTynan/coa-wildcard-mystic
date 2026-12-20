@@ -17,13 +17,16 @@
 --    the second CoA Lightning Bolt and Chain Lightning chains (1145284 and 1145297) count too. The Epic Pack Leader
 --    984612 (Mystic Enchant 1591171) has its own text and had nothing behind it: spending 5 Maelstrom Weapon stacks
 --    (or 5 Twilight Maelstrom stacks, as for the talent in file 324) now grants its Feral Spirit buff 984613, and it
---    applies the talent's Spirit Wolf healing companion 277750 (file 147's pattern).
+--    applies the talent's Spirit Wolf healing companion 277750 (file 147's pattern). Assumed: "next Feral Spirit"
+--    means the buff lasts until it runs out; Feral Spirit's 3 min cooldown makes that one use.
 -- 4. Wildclaw (talent 278470, Mystic Enchant 1693500): the CoA Maul (1106807, 10 ranks) grants it too. Its buff
 --    278471 now goes away after the next Bloodthirst (one charge, spent when the buff changes the spell, at the end of
 --    the cast so every target's damage and threat count) and applies only to Bloodthirst: its class mask also matched
 --    Felblade, and it missed the Bloodthirst chain 688020-688023. The buff's modifiers now have no class mask and name
---    each Bloodthirst in wcme_spellaffect_dbc (23881, 1123881, 688020-688023). It now hits 3 more targets, as its text
---    says (Bloodthirst has no chain of its own, so the old +3 gave 2), and its threat part targets the caster.
+--    each Bloodthirst in wcme_spellaffect_dbc (23881, 1123881, 688020-688023) and each thirst copy a Hero can learn
+--    (Flamethirst 910300, Hailthirst 910320, Stormthirst 910340, Duskthirst 910360, Dawnthirst 910380, Manathirst
+--    910400), which the old class mask reached. It now hits 3 more targets, as its text says (Bloodthirst has no
+--    chain of its own, so the old +3 gave 2), and its threat part targets the caster.
 -- 5. Razor-sharp Claws (talent 281928, Mystic Enchant 1693115): the talent already works with the CoA Rake, since the
 --    core's aura check also finds each Rake's CoA copy (stock id + 1100000). The Epic copy 81405 (Mystic Enchant 639,
 --    same text) had no rule or proc data: it now gets the talent's rule (a Maul hit on a target with your Rake
@@ -112,14 +115,21 @@ DELETE FROM `spell_linked_spell` WHERE `spell_trigger` = 984612 AND `spell_effec
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
 (984612, 277750, 2, 'WCME: Pack Leader (Epic) applies its Spirit Wolf healing companion');
 
-DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` IN (962203, 962204, 962205, 962206, 962207, 962208);
+DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` IN (962203, 962204, 962205, 962206, 962207, 962208, 962209, 962210,
+    962211, 962212, 962213, 962214);
 INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES
 (962203, 278471, 23881),
 (962204, 278471, 1123881),
 (962205, 278471, 688020),
 (962206, 278471, 688021),
 (962207, 278471, 688022),
-(962208, 278471, 688023);
+(962208, 278471, 688023),
+(962209, 278471, 910300),
+(962210, 278471, 910320),
+(962211, 278471, 910340),
+(962212, 278471, 910360),
+(962213, 278471, 910380),
+(962214, 278471, 910400);
 
 DELETE FROM `spell_dbc` WHERE `ID` IN (275362, 278471);
 INSERT INTO `spell_dbc` VALUES
@@ -146,19 +156,22 @@ INSERT INTO `spell_dbc` VALUES
 --    1144781, and 965472, 1244425, 1513425 as files 179 and 186 do), so using up the CoA Missile Barrage gives a stack
 --    and the CoA Arcane Barrage unleashes them. Works at once.
 -- 4. Primordial Fury (talent 273488, Mystic Enchant 1692646): the CoA Healing Wave, Lightning Bolt, Chain Lightning,
---    Chain Heal, Lesser Healing Wave (every rank) and Hex cast at 5 Maelstrom Weapon stacks grant the buff too. The
---    buff (273487) had no proc data and never fired: now a critical direct damage ability or spell (no periodic
---    damage, no auto attack, no triggered spell) deals its Elemental hit (273489) and takes 50 rage, only while the
---    Hero has 50 rage (patch 55's spell_wcme_b33b_primordial_fury). The hit's spell power and attack power parts
---    (15 and 10 percent, from the text) are coefficients below. Until the build, the hit fires without the rage check
---    and the buff's own burn takes up to 50 rage only from a Hero whose main power is rage.
+--    Chain Heal, Lesser Healing Wave (every rank) and Hex and the second CoA Lightning Bolt and Chain Lightning chains
+--    (1145284 and 1145297; the same spenders as Pack Leader's rule) cast at 5 Maelstrom Weapon stacks grant the buff
+--    too. The buff (273487) had no proc data and never fired: now a critical direct damage ability or spell (no
+--    periodic damage, no auto attack, no triggered spell) deals its Elemental hit (273489) and takes 50 rage, only
+--    while the Hero has 50 rage (patch 55's spell_wcme_b33b_primordial_fury). The hit's spell power and attack power
+--    parts (15 and 10 percent, from the text) are coefficients below. Until the build, each qualifying crit fires the
+--    hit and the buff's own burn takes up to 50 rage from any Hero (Wildcard Heroes have rage as an active power),
+--    without needing it. That window is accepted: one night, as the build installs with the merge.
 -- 5. Molten Ammo (talent 277818, Mystic Enchant 1693454): nothing granted the buff. Explosive Shot (every stock and
 --    CoA rank) now grants it through the core's rule engine (rule 200, bound below). While it is up, Aimed Shot,
 --    Steady Shot and Multi-Shot hits (stock and CoA, class mask) add half the hit's damage as Fire damage (277820) to
 --    the target hit (the buff's own 50; patch 55's spell_wcme_b33b_molten_ammo). Until the build, the buff does
 --    nothing.
--- Not copies, so not covered here: the Legendary Barrage Overload 1579308, the Legendary Primordial Fury 977717 and the
--- Epic Molten Ammo 1180340 have their own text and tracker rows and are not linked to these talents.
+-- Not copies, so not covered here: the Legendary Primordial Fury 977717 is a separate ability with its own working
+-- script, spell_wcme_primordial_fury (files 016/017); the Legendary Barrage Overload 1579308 and the Epic Molten Ammo
+-- 1180340 are class-only enchants (mage 128 and hunter 4), not Hero copies.
 -- Lead: 000-reset's core_script list carries 'aura_wildcard_missile_barrage_overload' and
 -- 'spell_wildcard_arcane_barrage_overload'.
 -- Safe to run again: 000-reset removes owned core_script bindings, spell_proc and spell_bonus_data rows, every
@@ -182,7 +195,9 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
     '1100331 1100332 1100547 1100913 1100939 1100959 1108005 1110395 1110396 1125357 1125391 1125396 1149272 1149273 '
     '1100403 1100529 1100548 1100915 1100943 1106041 1110391 1110392 1115207 1115208 1125448 1125449 1149237 1149238 '
     '1100421 1100422 1100930 1102860 1110605 1125439 1125442 1149270 1149271 1101064 1110622 1110623 1125422 1125423 '
-    '1155458 1155459 1108004 1108008 1108010 1110466 1110467 1110468 1125420 1149275 1149276 1151514',
+    '1155458 1155459 1108004 1108008 1108010 1110466 1110467 1110468 1125420 1149275 1149276 1151514 1145284 1145286 '
+    '1145287 1145288 1145289 1145290 1145291 1145292 1145293 1145294 1145295 1145296 1149239 1149240 1145297 1145298 '
+    '1145299 1145300 1145301 1145302 1149268 1149269',
     100, 0, '', '', 'stacks:53817>=5', '', '', 0, 0, 'WCME: Primordial Fury: CoA Maelstrom Weapon spenders (core rule 0/0 lists only stock)'),
 (277818, 0, 200, 'cast', 0,
     '53301 53319 53320 60051 60052 60053 1153301 1160051 1160052 1160053',
