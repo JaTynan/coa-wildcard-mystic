@@ -27125,13 +27125,14 @@ Set-Content $file $text -NoNewline
 }
 
 # ---- Ability review, batch 50 group O (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
-# - Pack Enhancement (talent 36948, 277190 and Mystic Enchant 1693398; Mystic Enchant 1591170, 984626): Frostbrand
-#   Attack grants Command of Might (277194) and Windfury Attack grants Command of Fury (277195); 984626 grants its own
-#   Commands (984629-984631) from all three weapon attacks (spell_wcme_b50o_pack_commands, in its proc check).
+# - Pack Enhancement (talent 36948, 277190 and Mystic Enchant 1693398): Frostbrand Attack grants Command of Might
+#   (277194) and Windfury Attack grants Command of Fury (277195) (spell_wcme_b50o_pack_commands, in its proc check).
+#   The unoffered copy 984626 (Mystic Enchant 1591170) shares the script with its own Commands (984629-984631).
 #   Casting Feral Spirit (51533, 1151533) consumes every Command and gives the summoned wolves the matching buff
 #   (277196-277198, 984632-984634) at one stack per Command stack (spell_wcme_b50o_pack_feral_spirit).
 # - Penitent Reload (talent 12002, 288977 and Mystic Enchant 4060): the shot that Penitent Reload (288978) made
-#   instant deals its effect 1 percent more damage to monsters (spell_wcme_b50o_penitent_shot).
+#   instant deals its effect 1 percent more damage to monsters (spell_wcme_b50o_penitent_shot). Both of its
+#   effects carry Steady Shot's class flag (flags[1] 0x1), shared by the CoA shots bound here.
 # - Pestilent Reprisal (talent 14332, 299974 and Mystic Enchant 4827): the next Counterattack (stock and CoA ranks)
 #   while 299975 is up uses it and deals its percent more per disease of yours on the target
 #   (spell_wcme_b50o_pestilent_counterattack).
@@ -27407,10 +27408,12 @@ Set-Content $file $text -NoNewline
 #   else your victim, else the nearest enemy within 30 yards) (spell_wcme_b50p_potion_toss), and the heal takes the
 #   stronger of your Holy and Nature healing power instead of both (Unit.cpp).
 # - Power of Generosity (talent 37481, 284341 and Mystic Enchant 1693269; Mystic Enchant 3869, 979742): only Power
-#   Infusion cast on another, friendly unit grants it (spell_wcme_b50p_generosity).
+#   Infusion cast on a friendly unit grants it, for the talent only on another unit than you
+#   (spell_wcme_b50p_generosity).
 # - Predator's Wrath (talent 36643, 273638 and Mystic Enchant 1692915): while the buff (273631) lasts, a Cat Form
-#   ability hit adds its Nature damage (273635) to the target; area abilities add the half strength strike (273636)
-#   to each target (spell_wcme_b50p_predators_wrath).
+#   ability hit (a druid spell usable in Cat Form, not Wrath's class flag, as the Legendary copy's buff counts) adds
+#   its Nature damage (273635) to the target; area abilities add the half strength strike (273636) to each target
+#   (spell_wcme_b50p_predators_wrath).
 # - Primordial Pulse (ability 138318, 289230-289235; Mystic Enchant 1725290 teaches it): the rune pulse (289236) hits
 #   the enemy it is cast on (wcme_b50p_spell_data), and the runes reach only the enemies nearest their centre, up to the
 #   pulse's target limit (SpellAuras.cpp).
@@ -27468,6 +27471,8 @@ static constexpr std::array<uint32, 3> PowerInfusions = { { 10060, 1110060, 1210
 static constexpr uint32 PredatorStrike = 273635;
 static constexpr uint32 PredatorSweep = 273636;
 static constexpr int32 PredatorSweepDamage = 2;
+static constexpr uint32 WrathFlag = 0x1;
+static constexpr uint32 GenerosityTalent = 284341;
 static constexpr uint32 PulseRunes = 289236;
 static constexpr uint32 NaturesGrace = 16886;
 static constexpr uint32 NaturesGraceFinalRank = 61346;
@@ -27510,8 +27515,8 @@ Unit* ComboEnemy(Unit* caster)
 
 bool IsCatFormAbility(SpellInfo const* spell)
 {
-    return spell && (spell->Stances & (UI64LIT(1) << (FORM_CAT - 1))) && spell->Id != PredatorStrike &&
-        spell->Id != PredatorSweep;
+    return spell && spell->SpellFamilyName == SPELLFAMILY_DRUID && (spell->Stances & (UI64LIT(1) << (FORM_CAT - 1))) &&
+        !(spell->SpellFamilyFlags[0] & WrathFlag) && spell->Id != PredatorStrike && spell->Id != PredatorSweep;
 }
 }
 
@@ -27543,8 +27548,8 @@ class spell_wcme_b50p_generosity : public AuraScript
         SpellInfo const* spell = eventInfo.GetSpellInfo();
         Unit* owner = GetTarget();
         Unit* ally = eventInfo.GetActionTarget();
-        return spell && WcmeB50P::IsOneOf(WcmeB50P::PowerInfusions, spell->Id) && ally && ally != owner &&
-            owner->IsFriendlyTo(ally);
+        return spell && WcmeB50P::IsOneOf(WcmeB50P::PowerInfusions, spell->Id) && ally &&
+            (ally != owner || GetId() != WcmeB50P::GenerosityTalent) && owner->IsFriendlyTo(ally);
     }
 
     void Register() override

@@ -1,19 +1,22 @@
 -- Ability review batch 50 (20 Dec 2026), group O: CODE-NEW rows. Paraphrased; no tooltip text. The scripts named here
 -- come with the next server build (patch 55's batch 50 group O section); until then their bindings are only logged.
--- 1. Pack Enhancement (talent 36948, 277190; Mystic Enchants 1693398 and 1591170): the core's rule grants Command of
---    Precision from Flametongue Attack. With the build Frostbrand Attack and Windfury Attack grant Command of Might
---    and Command of Fury, and casting Feral Spirit (stock and CoA) uses up every Command: each Command stack becomes a
---    stack of its buff on the summoned wolves (critical strike chance, damage, haste). The Mystic Enchant 1591170 copy
---    (984626) had no proc row: it now has one that fires nothing by itself (effect 0 disabled); with the build its
---    script grants its own Commands (984629-984631) from all three weapon attacks and Feral Spirit spends them for its
---    own wolf buffs (984632-984634). The copy 1578906's enchant is not offered.
+-- 1. Pack Enhancement (talent 36948, 277190; Mystic Enchant 1693398): the core's rule grants Command of Precision from
+--    Flametongue Attack. With the build Frostbrand Attack and Windfury Attack grant Command of Might and Command of
+--    Fury, and casting Feral Spirit (stock and CoA) uses up every Command: each Command stack becomes a stack of its
+--    buff on the summoned wolves (critical strike chance, damage, haste). The copies 984626 (Mystic Enchant 1591170)
+--    and 1578906 are not offered to a Hero. 984626's proc row and binding are kept: harmless (its effect is switched
+--    off, so the row fires nothing by itself) and they would give that copy its own Commands (984629-984631) and wolf
+--    buffs (984632-984634) if it is ever offered.
 -- 2. Penitent Reload (talent 12002, 288977; Mystic Enchant 4060): the instant cast with 3 charges is live data. With
 --    the build the shot the buff made instant deals the buff's effect 1 percent more damage to monsters (the core
---    ignores that modifier kind). The buff's class flag covers Steady Shot and the CoA shots that share its flag;
---    every one of them is bound, as they all take the instant cast.
+--    ignores that modifier kind). Both of the buff's effects carry Steady Shot's class flag, which the CoA shots share
+--    (Locust, Quick Draw, Shadow, Frost, Holy, Flare, Thorn, Mystic, Umbral and Grove Shot): they take the instant cast
+--    and use a charge on live too. Every damaging one is bound.
 -- 3. Pestilent Reprisal (talent 14332, 299974; Mystic Enchant 4827): rule 200 lets the CoA Obliterates grant the buff
 --    (299975) too. With the build the next Counterattack (stock and CoA ranks) that hits while it is up uses it and
---    deals its percent more per disease of yours on the target.
+--    deals its percent more per disease of yours on the target. Assumed: Counterattack only, as the text names it; the
+--    separately named Counter variants (Flame, Frost, Storm, Shadow, Dawn and Aether Counter, 911740-911840) are left
+--    out.
 -- 4. Plagueblade Technique (talent 43125, 288970; Mystic Enchant 4307): it had no proc row and fired on every melee
 --    ability; now only Plague Strike hits apply Plagueblade (288971). With the build each stack raises the poison and
 --    disease damage you deal to that target by its amount.
@@ -125,17 +128,20 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    With the build an effective direct heal while you are in combat gives 1 combo point on your enemy, and the heal
 --    uses the stronger of your Holy and Nature healing power, not both added.
 -- 2. Power of Generosity (talent 37481, 284341 and Mystic Enchant 1693269; Mystic Enchant 3869, 979742): with the build
---    Power Infusion cast on yourself no longer grants it; cast on an ally it still does.
+--    the talent is granted only by Power Infusion cast on another ally, not on yourself; the Epic 979742 by Power
+--    Infusion cast on any friendly target, you included, as its own text says.
 -- 3. Predator's Wrath (talent 36643, 273638 and Mystic Enchant 1692915): the buff Wrath grants (273631) had no proc
 --    row and never fired. It now has one that fires nothing by itself (its effect is switched off); with the build a
---    Cat Form ability hit adds Nature damage (273635: 4 plus 20.25% of spell power and 13.2% of attack power); an area
---    ability adds half (273636) to each target it hits. The Legendary copy (977802) keeps its own scripts (file 026).
+--    Cat Form ability hit (a druid spell usable in Cat Form other than Wrath, as the Legendary's buff counts) adds
+--    Nature damage (273635: 4 plus 20.25% of spell power and 13.2% of attack power); an area ability adds half (273636)
+--    to each target it hits. The Legendary copy (977802) keeps its own scripts (file 026).
 -- 4. Primordial Pulse (ability 138318, 289230-289235; Mystic Enchant 1725290 teaches it): the pulse (289236) takes 20%
 --    of spell power. With the build it damages the enemies standing in the runes, at most the 5 nearest the centre.
--- 5. Providing for Nature (talent 37295, 283032 and Mystic Enchant 1693178; the Epic 911166 links it in file 003): it had
---    no proc row, so every spell or ability hit gave Nature's Grace and the Natural Destruction buff (283033). Both
+-- 5. Providing for Nature (talent 37295, 283032 and Mystic Enchant 1693178; the Epic 911166 links it in file 003): it
+--    had no proc row, so every spell or ability hit gave Nature's Grace and the Natural Destruction buff (283033). Both
 --    effects are now switched off (the second is not in its text); with the build casting Entangling Roots, Mass
 --    Entanglement, Nature's Grasp or Hypnosis grants Nature's Grace when you know its final rank or play Random mode.
+--    Between patch night and the build the talent therefore gives nothing (in place of near-permanent haste).
 -- The spell_proc and spell_bonus_data rows are listed in wcme_owned (the core has none for these ids). No core row is
 -- changed. Safe to run again: this file deletes its own rows before inserting. Not tested in game: unverified.
 
