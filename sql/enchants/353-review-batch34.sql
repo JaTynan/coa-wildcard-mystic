@@ -139,8 +139,9 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 --    Death or Glory dispel (282317: up to 100 harmful Magic effects on you). Its Epic copy 84455 (Mystic Enchant 717,
 --    its own text: dispel, 10% for 10 sec, Last Stand lasts half as long) had no proc data, rule or binding: rule 200
 --    rows on its effects 0 and 2 (every Last Stand copy) give its buff (84456) and the dispel (84458). Its half
---    duration already reached the stock Last Stand buff (12976); the CoA buff 1112976 (cast by CoA Last Stand 1112975)
---    is moved into the warrior family with 12976's class flag, as the stock buff has, so it is halved as well.
+--    duration reaches the Last Stand buff (12976), which every Last Stand copy casts through the core's
+--    spell_warr_last_stand. The CoA Last Stand 1462975 (learnable) and 1212975 had no binding, so they gave no health
+--    at all: both are now bound to it, as the CoA 1112975 already was.
 --    1582630 (Mystic Enchant 1235718) has no class or realm: no player can get it.
 -- 3. Hydra's Venom (chains 285897, 997243 and 1590575; Mystic Enchant 852424 teaches 285897, Mystic Enchant 997242
 --    teaches 1590575 through file 006): bound to the core's Rend script (spell_warr_rend), which adds the weapon and
@@ -201,10 +202,11 @@ DELETE FROM `spell_linked_spell` WHERE `spell_trigger` = 282316 AND `spell_effec
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
 (282316, 282317, 0, 'WCME: Death or Glory: the buff also dispels harmful Magic');
 
-INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_dbc', 1112976);
-DELETE FROM `spell_dbc` WHERE `ID` = 1112976;
-INSERT INTO `spell_dbc` VALUES
-(1112976, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 1, 18, 0, 0, 0, 0, 0, 1, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 34, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2758, 0, 177, 0, 50, 'Last Stand', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712188, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 4, 0, 0, 256, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('core_script', 1212975), ('core_script', 1462975);
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (1212975, 1462975) AND `ScriptName` = 'spell_warr_last_stand';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(1212975, 'spell_warr_last_stand'),
+(1462975, 'spell_warr_last_stand');
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('core_script', -285897), ('core_script', -997243),
     ('core_script', -1590575);
