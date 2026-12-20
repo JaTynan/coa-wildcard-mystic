@@ -77,6 +77,11 @@ modules\wildcard.conf | Wildcard.FrostHybridAttackPowerRate = 0.65
 # 1 on, 0 stock. Read at every login; needs the build with D1. The GM one is read at each friends-list update.
 modules\wildcard.conf | Wildcard.LoginPlayersOnline = 1
 modules\wildcard.conf | Wildcard.GMsOnFriendsList = 1
+# Starter items stop clogging bags (20 Dec, James; patches/D6-remove-outgrown-starter-items.ps1): the Travel Permit
+# leaves bags at level 9 and the Dice of Destiny at level 10 (also at login for characters already past them), and the
+# dice is not handed out again from 10 (kept while the active build has not rolled). 1 on, 0 nothing removed (both
+# still come back straight after a prestige). Read at every login and level change; needs the build with D6.
+modules\wildcard.conf | Wildcard.RemoveOutgrownStarterItems = 1
 # Death Knight spells in druid forms (James, 12 Dec; patches/C5-dk-spells-in-druid-forms.ps1): in Cat, Bear, Dire Bear
 # or Moonkin form, Death Knight spells that need no weapon can be cast. Weapon strikes and Frost Presence
 # still can't. Players and bots. 1 = on, 0 = as before. Read once after start; needs the build with C5 and the client patch.
