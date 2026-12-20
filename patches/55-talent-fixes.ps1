@@ -24936,9 +24936,13 @@ Set-Content $file $text -NoNewline
 #   274689), a Backstab or Ambush hit deals 40% of its damage again as Elemental damage (274670) and uses the three
 #   daggers up (spell_wcme_b47i_dagger_burst, bound to the Earth dagger).
 # - Elemental Fusion (talent 36945, 277175; Mystic Enchant 1693400): Earth Shock (with Stone Shard), Flame Shock and
-#   Frost Shock each add a stack at most once every 10 sec, on their own timers (spell_wcme_b47i_elemental_fusion).
+#   Frost Shock each add a stack at most once every 10 sec, on their own timers (spell_wcme_b47i_elemental_fusion
+#   grants the stack itself and keeps Shocks from the rule engine, whose rule keeps the shared 10 sec cooldown for
+#   servers without this build).
 # - Energized Judgement (talent 37596, 285289): Energized Judgements (285291) is granted only while you are below 40
-#   energy and leaves at the next tick once you are not (spell_wcme_b47i_energized_judgement).
+#   energy and leaves at the next tick once you are not (spell_wcme_b47i_energized_judgement). Its bonus rows hold
+#   only below 40 energy: the bonus engine gains an "energy<N" condition (AscensionMysticEnchantBonus.cpp); servers
+#   without this build skip rows with that condition.
 Write-Host ("Patch: ability review batch 47 group I (Elemental Assassin, Elemental Daggers, Elemental Fusion, " +
     "Energized Judgement)")
 & {
@@ -24960,6 +24964,8 @@ static constexpr uint32 FireDagger = 274688;
 static constexpr uint32 IceDagger = 274689;
 static constexpr uint32 DaggerBurst = 274670;
 static constexpr uint32 DaggerBurstPct = 40;
+static constexpr uint32 FusionTalent = 277175;
+static constexpr uint32 FusionBuff = 277178;
 static constexpr Milliseconds FusionShockCooldown = 10s;
 static constexpr uint32 EnergizedJudgements = 285291;
 static constexpr uint32 EnergizedBelow = 40;
@@ -25023,6 +25029,11 @@ class spell_wcme_b47i_dagger_burst : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b47i_dagger_burst);
 
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB47I::DaggerBurst, WcmeB47I::FireDagger, WcmeB47I::IceDagger });
+    }
+
     bool AllThreeDaggers(ProcEventInfo& eventInfo)
     {
         Unit* owner = GetTarget();
@@ -25059,7 +25070,12 @@ class spell_wcme_b47i_elemental_fusion : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b47i_elemental_fusion);
 
-    bool ShockReady(ProcEventInfo& eventInfo)
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB47I::FusionBuff });
+    }
+
+    bool OutsideShockCasts(ProcEventInfo& eventInfo)
     {
         SpellInfo const* spell = eventInfo.GetSpellInfo();
         if (!spell || !(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST))
@@ -25068,15 +25084,22 @@ class spell_wcme_b47i_elemental_fusion : public AuraScript
         if (kind < 0)
             return true;
         TimePoint const now = GameTime::Now();
-        if (now < _ready[kind])
-            return false;
-        _ready[kind] = now + WcmeB47I::FusionShockCooldown;
-        return true;
+        if (now >= _ready[kind])
+        {
+            _ready[kind] = now + WcmeB47I::FusionShockCooldown;
+            Unit* owner = GetTarget();
+            owner->m_Events.AddEventAtOffset([owner]()
+            {
+                if (owner->IsAlive() && owner->HasAura(WcmeB47I::FusionTalent))
+                    owner->CastSpell(owner, WcmeB47I::FusionBuff, true);
+            }, 0ms);
+        }
+        return false;
     }
 
     void Register() override
     {
-        DoCheckProc += AuraCheckProcFn(spell_wcme_b47i_elemental_fusion::ShockReady);
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b47i_elemental_fusion::OutsideShockCasts);
     }
 
     std::array<TimePoint, 3> _ready{};
@@ -25085,6 +25108,11 @@ class spell_wcme_b47i_elemental_fusion : public AuraScript
 class spell_wcme_b47i_energized_judgement : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b47i_energized_judgement);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB47I::EnergizedJudgements });
+    }
 
     void Gate(AuraEffect const* /*aurEff*/)
     {
@@ -25117,6 +25145,22 @@ if (([regex]::Matches($text, [regex]::Escape($pct))).Count -ne 1) { throw "Core 
 $text = $text.Replace($pct, "        Unit const* struck = eventInfo.GetActionTarget();`n" +
     "        int32 const pct = struck && struck->IsControlledByPlayer() ? 80 :`n" +
     "            WcmeNamed(spell, `"Ice Shock`") ? 70 : 110;`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionMysticEnchantBonus.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$kindEnd = "        Lacks`n    };`n"
+$kinds = "        {`"mana_pct`", BonusCondition::Kind::ManaPct}};`n"
+$holds = "        case BonusCondition::Kind::TargetMonster:`n"
+foreach ($anchor in @($kindEnd, $kinds, $holds)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionMysticEnchantBonus.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$text = $text.Replace($kindEnd, "        Lacks,`n        Energy`n    };`n")
+$text = $text.Replace($kinds, "        {`"mana_pct`", BonusCondition::Kind::ManaPct}, " +
+    "{`"energy`", BonusCondition::Kind::Energy}};`n")
+$text = $text.Replace($holds, "        case BonusCondition::Kind::Energy:`n" +
+    "            return owner->GetMaxPower(POWER_ENERGY) &&`n" +
+    "                Compare(int32(owner->GetPower(POWER_ENERGY)), condition.Op, condition.Value);`n" + $holds)
 Set-Content $file $text -NoNewline
 }
 
@@ -25175,7 +25219,8 @@ bool HasExact(Unit const* unit, uint32 spellId)
 
 int32 EffectValue(uint32 spellId)
 {
-    return sSpellMgr->AssertSpellInfo(spellId)->Effects[EFFECT_0].CalcValue();
+    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+    return spellInfo ? spellInfo->Effects[EFFECT_0].CalcValue() : 0;
 }
 
 AuraEffect* RenewOf(Unit* ally, Unit* priest)
@@ -25198,6 +25243,12 @@ void Radiate(Unit* healer, int32 amount, AuraEffect const* source)
 class spell_wcme_b47j_holy_radiance : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b47j_holy_radiance);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB47J::RadianceHeal, WcmeB47J::TalentGreaterShare, WcmeB47J::TalentFlashShare,
+            WcmeB47J::EnchantGreaterShare, WcmeB47J::EnchantFlashShare });
+    }
 
     bool OnHeal(ProcEventInfo& eventInfo)
     {
@@ -25230,6 +25281,11 @@ class spell_wcme_b47j_radiant_penance : public SpellScript
 {
     PrepareSpellScript(spell_wcme_b47j_radiant_penance);
 
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB47J::RadianceHeal });
+    }
+
     void Consume()
     {
         Unit* caster = GetCaster();
@@ -25255,6 +25311,11 @@ class spell_wcme_b47j_howling_blood : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b47j_howling_blood);
 
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB47J::ColdBloodCut });
+    }
+
     void ColdBloodCoA(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
     {
         ModifyAscensionCooldown(GetTarget()->ToPlayer(), WcmeB47J::ColdBloodCoA,
@@ -25271,6 +25332,11 @@ class spell_wcme_b47j_howling_blood : public AuraScript
 class spell_wcme_b47j_cold_blood_spent : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b47j_cold_blood_spent);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB47J::DeathchillCut });
+    }
 
     void Spent(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {

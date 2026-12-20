@@ -7,27 +7,30 @@
 --    Legendary copy (978229, Mystic Enchant 3791) adds 80% when its empowered Shock strikes a player.
 -- 2. Elemental Daggers (talent 36732, 274681; Mystic Enchant 1692716): Earth Shock (and Stone Shard, which counts as
 --    Earth Shock), Flame Shock and Frost Shock each grant their own dagger (274687, 274688, 274689; rules 200-202, the
---    talent no longer fires on every attack). Each dagger makes Backstab and Ambush deal 30% more, 40% against
---    monsters (bonus rules 200 and 201 per dagger; the data's own modifiers are of a kind the core ignores). With the
---    build, a Backstab or Ambush hit with all three daggers deals 40% of its damage again as Elemental damage (274670,
---    no spell power of its own) and uses the three daggers up.
+--    talent no longer fires on every attack). The proc row listens at the Shock's hit, where the core checks the
+--    talent's dagger requirement against the main-hand weapon (at the cast it finds no weapon and never fires). Each
+--    dagger makes Backstab and Ambush deal 30% more, 40% against monsters (bonus rules 200 and 201 per dagger; the
+--    data's own modifiers are of a kind the core ignores). With the build, a Backstab or Ambush hit with all three
+--    daggers deals 40% of its damage again as Elemental damage (274670, no spell power of its own) and uses the three
+--    daggers up.
 -- 3. Elemental Fusion (talent 36945, 277175; Mystic Enchant 1693400): the core's rule now also lists the CoA Earth,
---    Flame and Frost Shock ranks and neither it nor the Stone Shard rule (file 204) keeps the shared 10 sec cooldown.
---    The buff's extra damage against monsters (277178 effect 1, 5% per stack) is bonus rule 200. With the build each
---    Shock (Stone Shard as Earth Shock) adds a stack at most once every 10 sec on its own timer
---    (spell_wcme_b47i_elemental_fusion); until then every Shock adds one.
+--    Flame and Frost Shock ranks; it and the Stone Shard rule (file 204) keep their shared 10 sec cooldown. The buff's
+--    extra damage against monsters (277178 effect 1, 5% per stack) is bonus rule 200. With the build each Shock (Stone
+--    Shard as Earth Shock) adds a stack at most once every 10 sec on its own timer: spell_wcme_b47i_elemental_fusion
+--    grants the stack itself and keeps Shocks away from the rules, so the shared cooldown only applies until then.
 -- 4. Energized Judgement (talent 37596, 285289): Energized Judgements (285291) makes Judgements deal 25% more, 100%
---    against monsters (bonus rules 200 and 201; the data's modifiers are of a kind the core ignores). With the build it
---    is granted only while you are below 40 energy (spell_wcme_b47i_energized_judgement); until then it is always up.
+--    against monsters (bonus rules 200 and 201; the data's modifiers are of a kind the core ignores), only while you
+--    are below 40 energy (condition energy<40). With the build the buff is granted only below 40 energy
+--    (spell_wcme_b47i_energized_judgement). The energy condition comes with the build: until then the server skips
+--    both rows (one "unknown condition" line each in the error log at start) and the buff stays as it is today.
 -- 5. Holy Surge (talent 37348, 283366): Holy Shock damage (every rank, stock and CoA) grants Surge of Light (33151) at
 --    most once every 6 sec (rule 200 and the proc row; the talent had neither) and deals 100% more to monsters (bonus
 --    rule 200). The Legendary Holy Surge (954190, Mystic Enchant 4269) had no rule either: Holy Shock damage now grants
 --    Surge of Light at most once every 10 sec.
--- Lead: 000-reset must put back the core's rule for 277175, which this file changes in place:
+-- 000-reset puts back the core's rule for 277175, which this file changes in place:
 --    UPDATE coa_mystic_enchant_proc SET spells = '8042 8044 8045 8046 8050 8052 8053 8056 8058 10412 10413 10414 10447
 --    10448 10472 10473 25454 25457 25464 29228 49230 49231 49232 49233 49235 49236', cooldown_ms = 10000,
---    trigger_spells = '' WHERE enchant_spell = 277175 AND effect = 0 AND rule = 0. File 204's rule 200 for 277175
---    should drop its cooldown (this file sets it to 0 after 204 runs meanwhile). The bindings of 274681, 283366 and
+--    trigger_spells = '' WHERE enchant_spell = 277175 AND effect = 0 AND rule = 0. The bindings of 274681, 283366 and
 --    954190 to spell_ascension_mystic_enchant_proc are listed in wcme_owned as core_script; the rules' comments start
 --    WCME:; the spell_proc and spell_bonus_data rows are owned. Safe to run again: this file deletes its own rows
 --    before inserting. Not tested in game: unverified.
@@ -41,7 +44,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (274679, 0, 11, 0x90100000, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x0, 0x8, 0x0, 0, 100, 0, 1),
-(274681, 0, 11, 0x90100000, 0x0, 0x0, 0x10000, 0x1, 0x1, 0x0, 0x0, 0x0, 0, 100, 0, 0),
+(274681, 0, 11, 0x90100000, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x0, 0x0, 0x0, 0, 100, 0, 0),
 (274687, 0, 8, 0x204, 0x0, 0x0, 0x10, 0x1, 0x2, 0x0, 0x0, 0x0, 0, 100, 0, 0),
 (283366, 0, 0, 0x0, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x0, 0x2, 0x0, 0, 100, 0, 0),
 (954190, 0, 0, 0x0, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x0, 0x2, 0x0, 0, 100, 0, 0);
@@ -50,14 +53,12 @@ DELETE FROM `spell_bonus_data` WHERE `entry` = 274670;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (274670, 0, 0, 0, 0, 'Elemental Daggers: burst, a share of the Backstab or Ambush hit only');
 
-UPDATE `coa_mystic_enchant_proc` SET `spells` = 
+UPDATE `coa_mystic_enchant_proc` SET `spells` =
     '8042 8044 8045 8046 8050 8052 8053 8056 8058 10412 10413 10414 10447 10448 10472 10473 25454 25457 25464 '
     '29228 49230 49231 49232 49233 49235 49236 1108042 1108044 1108045 1108046 1110412 1110413 1110414 '
     '1125454 1149230 1149231 1108050 1108052 1108053 1110447 1110448 1125457 1129228 1149232 1149233 1108056 '
-    '1108058 1110472 1110473 1125464 1149235 1149236', `cooldown_ms` = 0,
-    `trigger_spells` = '277178' WHERE `enchant_spell` = 277175 AND `effect` = 0 AND `rule` = 0;
-UPDATE `coa_mystic_enchant_proc` SET `cooldown_ms` = 0, `trigger_spells` = '277178' WHERE `enchant_spell` = 277175
-    AND `effect` = 0 AND `rule` = 200 AND `comment` LIKE 'WCME:%';
+    '1108058 1110472 1110473 1125464 1149235 1149236'
+    WHERE `enchant_spell` = 277175 AND `effect` = 0 AND `rule` = 0;
 
 DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND
     ((`enchant_spell` = 274681 AND `rule` IN (200, 201, 202)) OR
@@ -65,19 +66,19 @@ DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND
 INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
     `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`,
     `chance_per_combo`, `comment`) VALUES
-(274681, 0, 200, 'cast', 0,
+(274681, 0, 200, 'hit', 0,
     '8042 8044 8045 8046 10412 10413 10414 25454 49230 49231 1108042 1108044 1108045 1108046 1110412 1110413 '
     '1110414 1125454 1149230 1149231 285085 285087 285088 285089 285090 285091 285092 285093 285094 285095 '
     '983049 983050 983051 983052 983053 983054 983055 983056 983057 983058 1588938 1588940 1588941 1588942 '
     '1588943 1588944 1588945 1588946 1588947 1588948',
     100, 0, '', '', '', '', '274687', 0, 0,
     'WCME: Elemental Daggers: Earth Shock (and Stone Shard) grants the Earth dagger'),
-(274681, 0, 201, 'cast', 0,
+(274681, 0, 201, 'hit', 0,
     '8050 8052 8053 10447 10448 25457 29228 49232 49233 1108050 1108052 1108053 1110447 1110448 1125457 '
     '1129228 1149232 1149233',
     100, 0, '', '', '', '', '274688', 0, 0,
     'WCME: Elemental Daggers: Flame Shock grants the Fire dagger'),
-(274681, 0, 202, 'cast', 0,
+(274681, 0, 202, 'hit', 0,
     '8056 8058 10472 10473 25464 49235 49236 1108056 1108058 1110472 1110473 1125464 1149235 1149236',
     100, 0, '', '', '', '', '274689', 0, 0,
     'WCME: Elemental Daggers: Frost Shock grants the Ice dagger'),
@@ -150,10 +151,10 @@ INSERT INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`, `kind
     'WCME: Elemental Dagger (Ice): a quarter of its effect 0 more on monsters (40 in all)'),
 (277178, 1, 200, 'damage', '', 0, 1, '', '', '', 0, 'target_monster', 0, 1,
     'WCME: Elemental Fusion: Stormstrike and Lava Lash deal its effect 1 percent more to monsters (5 per stack)'),
-(285291, 1, 200, 'damage', '', 0, 1, '', '', '', 0, '', 0, 1,
-    'WCME: Energized Judgements: Judgements deal its effect 1 percent more (25)'),
-(285291, 0, 201, 'damage', '', 0, 1, '', '', '', 0, 'target_monster', 0, 0.75,
-    'WCME: Energized Judgements: three quarters of its effect 0 more on monsters (100 in all)'),
+(285291, 1, 200, 'damage', '', 0, 1, '', '', '', 0, 'energy<40', 0, 1,
+    'WCME: Energized Judgements: below 40 energy, Judgements deal its effect 1 percent more (25)'),
+(285291, 0, 201, 'damage', '', 0, 1, '', '', '', 0, 'target_monster energy<40', 0, 0.75,
+    'WCME: Energized Judgements: below 40 energy, three quarters of its effect 0 more on monsters (100 in all)'),
 (283366, 1, 200, 'damage',
     '25912 25915 25911 25902 27176 33073 48822 48823 1125912 1125911 1125902 1127176 1133073 1148822 1148823 '
     '93725', 0, 0, '', '', '', 0, 'target_monster', 0, 1,
@@ -205,8 +206,8 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (274522, 0, 0, 0x0, 0x0, 0x0, 0x15510, 0x7, 0x4, 0x0, 0x8, 0x0, 0, 100, 0, 1);
 
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (272988, 965473, 47757, 47762, 301994, 301995, 301996, 301997,
-    52986, 52987, 52988, 1147757, 1152986, 1152987, 1152988, 284207, 14177, 1114177, 53672, 54149, 1153672, 1154149) AND
-    `ScriptName` IN ('spell_wcme_b47j_holy_radiance', 'spell_wcme_b47j_radiant_penance', 'spell_wcme_b47j_howling_blood',
+    52986, 52987, 52988, 1147757, 1152986, 1152987, 1152988, 284207, 14177, 1114177, 53672, 54149, 1153672, 1154149)
+    AND `ScriptName` IN ('spell_wcme_b47j_holy_radiance', 'spell_wcme_b47j_radiant_penance', 'spell_wcme_b47j_howling_blood',
     'spell_wcme_b47j_cold_blood_spent', 'spell_wcme_b47j_illuminated_infusion');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (272988, 'spell_wcme_b47j_holy_radiance'),
