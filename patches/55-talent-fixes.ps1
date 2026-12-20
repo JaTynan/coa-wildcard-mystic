@@ -27132,7 +27132,8 @@ Set-Content $file $text -NoNewline
 #   (277196-277198, 984632-984634) at one stack per Command stack (spell_wcme_b50o_pack_feral_spirit).
 # - Penitent Reload (talent 12002, 288977 and Mystic Enchant 4060): the shot that Penitent Reload (288978) made
 #   instant deals its effect 1 percent more damage to monsters (spell_wcme_b50o_penitent_shot). Both of its
-#   effects carry Steady Shot's class flag (flags[1] 0x1), shared by the CoA shots bound here.
+#   effects carry Steady Shot's class flag (flags[1] 0x1), which the CoA shots share; per its text only Steady Shot
+#   (stock and CoA ranks) takes the instant cast, the bonus and a charge (wcme_b50o_spell_mods).
 # - Pestilent Reprisal (talent 14332, 299974 and Mystic Enchant 4827): the next Counterattack (stock and CoA ranks)
 #   while 299975 is up uses it and deals its percent more per disease of yours on the target
 #   (spell_wcme_b50o_pestilent_counterattack).
@@ -27194,6 +27195,11 @@ uint32 CommandFor(uint32 attack, bool epic)
     if (IsOneOf(WindfuryAttacks, attack))
         return commands[2].Command;
     return 0;
+}
+
+bool IsSteadyShot(SpellInfo const* spell)
+{
+    return spell && spell->SpellName[0] && std::string_view(spell->SpellName[0]) == "Steady Shot";
 }
 
 bool IsMonster(Unit const* target)
@@ -27315,6 +27321,19 @@ class spell_wcme_b50o_penitent_shot : public SpellScript
     }
 };
 
+class wcme_b50o_spell_mods : public GlobalScript
+{
+public:
+    wcme_b50o_spell_mods() : GlobalScript("wcme_b50o_spell_mods", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* /*mod*/,
+        bool& affected) override
+    {
+        if (affected && affect->Id == WcmeB50O::PenitentReload)
+            affected = WcmeB50O::IsSteadyShot(check);
+    }
+};
+
 class spell_wcme_b50o_pestilent_counterattack : public SpellScript
 {
     PrepareSpellScript(spell_wcme_b50o_pestilent_counterattack);
@@ -27398,7 +27417,8 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellScript(spell_wcme_b50o_penitent_shot);`n" +
     "    RegisterSpellScript(spell_wcme_b50o_pestilent_counterattack);`n" +
     "    RegisterSpellScript(spell_wcme_b50o_poison_nova_power);`n" +
-    "    new wcme_b50o_plagueblade();`n")
+    "    new wcme_b50o_plagueblade();`n" +
+    "    new wcme_b50o_spell_mods();`n")
 Set-Content $file $text -NoNewline
 }
 
