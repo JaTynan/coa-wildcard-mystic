@@ -655,7 +655,7 @@ public:
     }
 };
 
-// 9990090 - Phase Lunge: out 15 yards striking the path, your weapons swing at the end, back after 0.8 sec striking for half.
+// 9990090 - Phase Lunge: out 15 yards striking the path, your weapons swing at the end, blink back after 0.5 sec striking the way back for half.
 class spell_wcme_phase_lunge : public SpellScript
 {
     PrepareSpellScript(spell_wcme_phase_lunge);
