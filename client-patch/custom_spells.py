@@ -732,7 +732,7 @@ SPELLS[VANGUARD_WARD] = ('Overcharged Ward',
                          'Stops all damage until its amount is used up. Fades away over 10 sec. Gets the same bonuses as '
                          'Mana Shield.',
                          'Stopping all damage.',
-                         ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {40: LASTS_10_SEC, 131: VISUAL_MANAFORGED_BARRIER})
+                         ICON_MANA_SHIELD, 0, [(SCHOOL_ABSORB, 0, ALL_SCHOOLS)], {40: LASTS_10_SEC, 131: VISUAL_MANAFORGED_BARRIER})
 SPELLS[VANGUARD_DRAINED] = ('Ward Drained',
                             'Overcharged Ward is recharging. Each auto attack or extra attack, hit or miss, takes off 75% of that weapon\'s '
                             'speed (150% with one weapon).',
@@ -874,6 +874,7 @@ SCRIPTS = {
     ARCANE_REACTOR: 'spell_wcme_arcane_reactor',  # patches/D0-arcane-shield-enchants.ps1
     REACTOR_VENT: 'spell_wcme_reactor_vent',  # patches/D0-arcane-shield-enchants.ps1
     VANGUARD_CARD: 'spell_wcme_phaseblade_vanguard',  # patches/D2-phaseblade-vanguard.ps1
+    VANGUARD_WARD: 'spell_wcme_ward_shield',  # shows the ward on the health bar, absorbs nothing itself (patch D2)
     PHASE_LUNGE: 'spell_wcme_phase_lunge',  # patches/D2-phaseblade-vanguard.ps1
     TWIN_STRIKES: 'spell_wcme_twin_strikes',  # patches/D2-phaseblade-vanguard.ps1
     PHASE_SWAP: 'spell_wcme_phase_swap',  # patches/D2-phaseblade-vanguard.ps1

@@ -983,10 +983,28 @@ class spell_wcme_disrupting_pulse : public SpellScript
     }
 };
 
+// 9990088 - Overcharged Ward: an absorb aura only so the client shows what is left on the health bar; the card's
+// hidden absorb (9990086) does the absorbing, so this one never takes damage itself.
+class spell_wcme_ward_shield : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_ward_shield);
+
+    void Absorb(AuraEffect* /*effect*/, DamageInfo& /*damageInfo*/, uint32& absorb)
+    {
+        absorb = 0;
+        PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_wcme_ward_shield::Absorb, EFFECT_0);
+    }
+};
+
 void AddSC_AscensionAdventurerCache()
 {
 
 '@
 Edit-Core $file $anchor $replacement 'the AddSC_AscensionAdventurerCache loader'
 
-Edit-Core $file "    RegisterSpellScript(spell_wcme_manaforged_barrier);`n" "    RegisterSpellScript(spell_wcme_manaforged_barrier);`n    new wcme_phaseblade_vanguard();`n    RegisterSpellScript(spell_wcme_phaseblade_vanguard);`n    RegisterSpellScript(spell_wcme_phase_lunge);`n    RegisterSpellScript(spell_wcme_twin_strikes);`n    RegisterSpellScript(spell_wcme_phase_swap);`n    RegisterSpellScript(spell_wcme_disrupting_pulse);`n    RegisterSpellScript(spell_wcme_phase_mark);`n" 'the Mana-forged Barrier script registration'
+Edit-Core $file "    RegisterSpellScript(spell_wcme_manaforged_barrier);`n" "    RegisterSpellScript(spell_wcme_manaforged_barrier);`n    new wcme_phaseblade_vanguard();`n    RegisterSpellScript(spell_wcme_phaseblade_vanguard);`n    RegisterSpellScript(spell_wcme_phase_lunge);`n    RegisterSpellScript(spell_wcme_twin_strikes);`n    RegisterSpellScript(spell_wcme_phase_swap);`n    RegisterSpellScript(spell_wcme_disrupting_pulse);`n    RegisterSpellScript(spell_wcme_phase_mark);`n    RegisterSpellScript(spell_wcme_ward_shield);`n" 'the Mana-forged Barrier script registration'

@@ -102,7 +102,7 @@ DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%';
 UPDATE `coa_mystic_enchant_bonus` SET `target_aura` = '83360 355160 403030 955183 1002155 1002241 2112727 2119010 2119384 2123444 2123449 2125760 2129037 2135103 2135371 2157444 2157449' WHERE `enchant_spell` = 1180200 AND `effect` = 1 AND `rule` = 0;
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331, 332, 333, 334, 337,
 -- 338, 340, 342, 345, 346, 347, 352 and 353), listed in wcme_owned as core_script.
-DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_vindication',
+DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_warr_execute', 'spell_warr_bloodthirst', 'aura_ascension_ancient_war', 'aura_ascension_backtrack',
     'spell_ascension_tinker_ability', 'spell_ascension_dimensional_divergence',
@@ -111,7 +111,11 @@ DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'c
     'spell_pal_sacred_shield_dummy', 'spell_pal_sacred_shield', 'spell_dru_starfall_dummy', 'spell_dru_starfall_aoe',
     'spell_ascension_wildcard_shadowfall_tick', 'aura_wildcard_missile_barrage_overload',
     'spell_wildcard_arcane_barrage_overload', 'aura_wildcard_avatar_lightning',
-    'spell_warr_rend', 'spell_warr_last_stand') AND `o`.`id` = `s`.`spell_id`;
+    'spell_warr_rend', 'spell_warr_last_stand',
+    'spell_dru_feral_swiftness', 'spell_ascension_reborn_feral_swiftness') AND `o`.`id` = `s`.`spell_id`;
+-- Core bindings the delete above also takes (file 355 binds Feral Swiftness's scripts to more forms), put back.
+INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (5487, 'spell_dru_feral_swiftness'),
+    (9634, 'spell_dru_feral_swiftness'), (1100768, 'spell_ascension_reborn_feral_swiftness');
 -- Core and base proc rows that file 252 replaces (Dreadnaught, Second Sunrise, The Art of War, Juggernaut, Improved Consecration,
 -- Bloodbath), put back with the values the core ships, so removing file 252 restores them.
 INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
@@ -234,6 +238,9 @@ DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190007);
 -- inside the core's group 1015.
 DELETE FROM `spell_group` WHERE `id` IN (2190010) OR (`id` = 1015 AND `spell_id` = -2190010);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190010);
+-- Spell groups we add (review batch 36: Guile of Elune's party buffs 2190013, Feral Swiftness dodge passives 2190014).
+DELETE FROM `spell_group` WHERE `id` IN (2190013, 2190014);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190013, 2190014);
 -- Pet auras we add (file 195), listed in wcme_owned as spell_pet_auras.
 DELETE `p` FROM `spell_pet_auras` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_pet_auras' AND `o`.`id` = `p`.`spell`;
 -- Mystic Enchant cards we add or switch on (file 184, written by client-patch/custom_cards.py), read by the patched

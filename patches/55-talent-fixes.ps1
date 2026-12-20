@@ -18535,3 +18535,924 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b34d_mana_feed_regen);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 35 group A (20 Dec 2026; CODE-IDS rows). Bound in the batch's sql/enchants rows.
+# - Boulder Dash (Wildcard 281160): while the Hero rolls, spells and abilities they cast themselves fail, as for the
+#   Primalist's own Boulder Dash (500692). The CoA cast lock only looked at the Primalist copy; the Primalist check is
+#   unchanged. The immunity, pacify and damage coefficient rows are in the batch's sql/enchants rows.
+# - Hemostasis (Wildcard 281190): stunning a target opens the reactivation window (281193) and swaps Hemostasis for
+#   Blood Burst (281192) on the bar for as long as the window lasts; Blood Burst always strikes the trapped target, pops
+#   the orb and lets its healing cut (281194) land. The CoA version (681304, 302895, 803326) keeps its own scripts.
+# - Seismic Tremor (Wildcard 281240-281244): the damage over time starts low and grows every tick; the total over the
+#   whole duration is unchanged (tick k of n deals 2k/(n+1) of an even tick).
+# - Spite (Wildcard 281250): the three shots come first and the leap back follows the third shot, as on the
+#   Barbarian's Spite (707584). The core's Hero script leapt at the cast; it now only stops that early leap, and the
+#   Barbarian volley script (registered again as spell_wcme_b35a_spite_volley) fires 281251 and leaps.
+# - Inferno Barrier (Wildcard 289428-289433): an attacker who deals damage to the shielded ally, by melee, ranged or
+#   spell (not over time), takes the barrier's Fire damage plus a tenth of the caster's Spirit, like the Pyromancer's
+#   own copy (504380). The barrier's damage shield effect becomes a proc (so melee does not hit twice).
+Write-Host "Patch: ability review batch 35 group A (Boulder Dash, Hemostasis, Seismic Tremor, Spite, Inferno Barrier)"
+& {
+$file = 'core/src/server/coa/AscensionPrimalistBoulder.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$enum = "    BoulderPacify = 681302`n"
+$lock = "        if (UsesAscensionClassMechanics(caster->ToPlayer(), CLASS_WILDWALKER) && !spell->IsTriggered() &&`n            caster->HasAura(BoulderDash, caster->GetGUID()))`n"
+foreach ($anchor in @($enum, $lock)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionPrimalistBoulder.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$newEnum = "    BoulderPacify = 681302,`n    WildcardBoulderDash = 281160`n"
+$newLock = @'
+        // Wildcard (patch 55): the Wildcard copy locks casting too (ability review batch 35 group A).
+        if (!spell->IsTriggered() && ((UsesAscensionClassMechanics(caster->ToPlayer(), CLASS_WILDWALKER) &&
+            caster->HasAura(BoulderDash, caster->GetGUID())) ||
+            (caster->IsPlayer() && caster->HasAura(WildcardBoulderDash, caster->GetGUID()))))
+
+'@
+$text = $text.Replace($enum, $newEnum)
+$text = $text.Replace($lock, $newLock.Replace("`r`n", "`n").TrimEnd("`n") + "`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionBarbarianAbilities.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$volley = @'
+        Player* player = Owner(GetCaster());
+        Unit* target = GetTarget();
+        if (!player || !target->IsAlive() || !player->IsValidAttackTarget(target) || _shots >= 3)
+            return;
+        player->CastSpell(target, GetId() == 707584 ? 520541 : 807236, true, nullptr, effect);
+        if (++_shots == 3 && GetId() == 707584)
+            LeapBack(player);
+
+'@
+$volley = $volley.Replace("`r`n", "`n").TrimEnd("`n") + "`n"
+$leap = @'
+        PreventHitDefaultEffect(index);
+        SpellEffectInfo const& leap = GetSpellInfo()->Effects[index];
+        player->JumpTo(leap.MiscValue / 10.0f, leap.CalcValue() / 10.0f, false);
+        sScriptMgr->AnticheatSetUnderACKmount(player);
+        player->SetFallInformation(GameTime::GetGameTime().count(), player->GetPositionZ());
+
+'@
+$leap = $leap.Replace("`r`n", "`n").TrimEnd("`n") + "`n"
+$register = "    RegisterSpellScript(aura_ascension_barbarian_volley);`n"
+foreach ($anchor in @($volley, $leap, $register)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionBarbarianAbilities.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$newVolley = @'
+        // Wildcard (patch 55): the Wildcard Spite (281250) shoots 281251 three times, then leaps back (ability review
+        // batch 35 group A).
+        bool const wildcardSpite = GetId() == 281250;
+        Player* player = wildcardSpite && GetCaster() ? GetCaster()->ToPlayer() : Owner(GetCaster());
+        Unit* target = GetTarget();
+        if (!player || !target->IsAlive() || !player->IsValidAttackTarget(target) || _shots >= 3)
+            return;
+        player->CastSpell(target, GetId() == 707584 ? 520541 : wildcardSpite ? 281251 : 807236, true, nullptr, effect);
+        if (++_shots == 3 && (GetId() == 707584 || wildcardSpite))
+            LeapBack(player);
+
+'@
+$newLeap = @'
+        // Wildcard (patch 55): no leap at the cast; spell_wcme_b35a_spite_volley leaps after the third shot.
+        PreventHitDefaultEffect(index);
+
+'@
+$text = $text.Replace($volley, $newVolley.Replace("`r`n", "`n").TrimEnd("`n") + "`n")
+$text = $text.Replace($leap, $newLeap.Replace("`r`n", "`n").TrimEnd("`n") + "`n")
+$text = $text.Replace($register, $register + "    RegisterSpellScriptWithArgs(aura_ascension_barbarian_volley, `"spell_wcme_b35a_spite_volley`");`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 35 group A (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB35A
+{
+static constexpr uint32 Hemostasis = 281190;
+static constexpr uint32 BloodBurst = 281192;
+static constexpr uint32 HemostasisReady = 281193;
+static constexpr uint32 InfernoBarrierFirst = 289428;
+static constexpr uint32 InfernoBarrierLast = 289433;
+static constexpr uint32 InfernoRetaliation = 524623;
+static constexpr float InfernoSpiritShare = 0.1f;
+
+Unit* HemostasisVictim(Player* player)
+{
+    if (!player || !player->IsAlive() || !player->IsInWorld() || !player->HasActiveSpell(Hemostasis))
+        return nullptr;
+    Aura* window = player->GetAura(HemostasisReady, player->GetGUID());
+    if (!window)
+        return nullptr;
+    Unit* victim = ObjectAccessor::GetUnit(*player, ObjectGuid(window->GetScriptValue(Hemostasis)));
+    return victim && victim->IsAlive() && player->InSamePhase(victim) && player->IsValidAttackTarget(victim) &&
+        victim->HasAura(Hemostasis, player->GetGUID()) ? victim : nullptr;
+}
+}
+
+class spell_wcme_b35a_hemostasis : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b35a_hemostasis);
+
+    void OpenWindow(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player || !player->HasActiveSpell(WcmeB35A::Hemostasis))
+            return;
+        Aura* window = player->AddAura(WcmeB35A::HemostasisReady, player);
+        if (!window)
+            return;
+        window->SetScriptValue(WcmeB35A::Hemostasis, GetTarget()->GetGUID().GetRawValue());
+        if (player->GetSpellMap().find(WcmeB35A::BloodBurst) == player->GetSpellMap().end())
+            player->learnSpell(WcmeB35A::BloodBurst, true);
+        player->SetTemporarySpellReplacement(WcmeB35A::Hemostasis, WcmeB35A::BloodBurst);
+        if (player->GetTemporarySpellReplacement(WcmeB35A::Hemostasis) != WcmeB35A::BloodBurst)
+            player->RemoveAurasDueToSpell(WcmeB35A::HemostasisReady, player->GetGUID());
+    }
+
+    void CloseWindow(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player)
+            return;
+        Aura* window = player->GetAura(WcmeB35A::HemostasisReady, player->GetGUID());
+        if (window && window->GetScriptValue(WcmeB35A::Hemostasis) == GetTarget()->GetGUID().GetRawValue())
+            player->RemoveAurasDueToSpell(WcmeB35A::HemostasisReady, player->GetGUID());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b35a_hemostasis::OpenWindow, EFFECT_0, SPELL_AURA_MOD_STUN,
+            AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b35a_hemostasis::CloseWindow, EFFECT_0,
+            SPELL_AURA_MOD_STUN, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b35a_hemostasis_ready : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b35a_hemostasis_ready);
+
+    void CloseWindow(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Player* player = GetTarget()->ToPlayer())
+        {
+            player->SetTemporarySpellReplacement(WcmeB35A::Hemostasis, 0);
+            player->removeSpell(WcmeB35A::BloodBurst, SPEC_MASK_ALL, true);
+        }
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b35a_hemostasis_ready::CloseWindow, EFFECT_0,
+            SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b35a_blood_burst : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b35a_blood_burst);
+
+    void PopOwnOrb(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        if (Unit* victim = GetHitUnit())
+            victim->RemoveAurasDueToSpell(WcmeB35A::Hemostasis, GetCaster()->GetGUID());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b35a_blood_burst::PopOwnOrb, EFFECT_2,
+            SPELL_EFFECT_REMOVE_AURA);
+    }
+};
+
+class wcme_b35a_blood_burst_target : public AllSpellScript
+{
+public:
+    wcme_b35a_blood_burst_target() : AllSpellScript("wcme_b35a_blood_burst_target",
+        { ALLSPELLHOOK_CAN_PREPARE, ALLSPELLHOOK_ON_SPELL_CHECK_CAST }) { }
+
+    bool CanPrepare(Spell* spell, SpellCastTargets const* /*targets*/, AuraEffect const* /*triggeredByAura*/) override
+    {
+        if (spell->GetSpellInfo()->Id != WcmeB35A::BloodBurst)
+            return true;
+        Unit* victim = WcmeB35A::HemostasisVictim(spell->GetCaster()->ToPlayer());
+        if (!victim)
+            return false;
+        spell->m_targets.SetUnitTarget(victim);
+        return true;
+    }
+
+    void OnSpellCheckCast(Spell* spell, bool /*strict*/, SpellCastResult& result) override
+    {
+        if (spell->GetSpellInfo()->Id != WcmeB35A::BloodBurst)
+            return;
+        Unit* victim = WcmeB35A::HemostasisVictim(spell->GetCaster()->ToPlayer());
+        if (!victim || victim != spell->m_targets.GetUnitTarget())
+            result = SPELL_FAILED_BAD_TARGETS;
+    }
+};
+
+class spell_wcme_b35a_seismic_tremor_ramp : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b35a_seismic_tremor_ramp);
+
+    int32 _evenTick = 0;
+    int32 _lastSet = 0;
+
+    void Ramp(AuraEffect const* aurEff)
+    {
+        AuraEffect* dot = GetEffect(aurEff->GetEffIndex());
+        int32 const totalTicks = aurEff->GetTotalTicks();
+        if (!dot || totalTicks <= 0)
+            return;
+        if (dot->GetAmount() != _lastSet)
+            _evenTick = dot->GetAmount();
+        int32 const tick = std::clamp<int32>(int32(aurEff->GetTickNumber()), 1, totalTicks);
+        _lastSet = int32(int64(_evenTick) * 2 * tick / (totalTicks + 1));
+        dot->SetAmount(_lastSet);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b35a_seismic_tremor_ramp::Ramp, EFFECT_1,
+            SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+class spell_wcme_b35a_inferno_barrier : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b35a_inferno_barrier);
+
+    bool CheckAttacker(ProcEventInfo& eventInfo)
+    {
+        Unit* attacker = eventInfo.GetActor();
+        DamageInfo* damage = eventInfo.GetDamageInfo();
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return attacker && attacker != GetTarget() && attacker->IsAlive() && damage &&
+            (damage->GetDamage() || damage->GetAbsorb()) &&
+            (!spellInfo || spellInfo->Id != WcmeB35A::InfernoRetaliation) &&
+            GetTarget()->IsValidAttackTarget(attacker);
+    }
+
+    void Retaliate(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        int32 damage = aurEff->GetAmount() + int32(caster->GetStat(STAT_SPIRIT) * WcmeB35A::InfernoSpiritShare);
+        GetTarget()->CastCustomSpell(eventInfo.GetActor(), WcmeB35A::InfernoRetaliation, &damage, nullptr, nullptr,
+            true, nullptr, aurEff, caster->GetGUID());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b35a_inferno_barrier::CheckAttacker);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b35a_inferno_barrier::Retaliate, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+class wcme_b35a_spell_data : public GlobalScript
+{
+public:
+    wcme_b35a_spell_data() : GlobalScript("wcme_b35a_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* spellInfo) override
+    {
+        if (spellInfo->Id == WcmeB35A::HemostasisReady || spellInfo->Id == 281161)
+        {
+            spellInfo->AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
+            spellInfo->AttributesCu &= ~SPELL_ATTR0_CU_FORCE_AURA_SAVING;
+        }
+        else if (spellInfo->Id >= WcmeB35A::InfernoBarrierFirst && spellInfo->Id <= WcmeB35A::InfernoBarrierLast &&
+            spellInfo->Effects[EFFECT_1].ApplyAuraName == SPELL_AURA_DAMAGE_SHIELD)
+            spellInfo->Effects[EFFECT_1].ApplyAuraName = SPELL_AURA_DUMMY;
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$registrations = @'
+    RegisterSpellScript(spell_wcme_b35a_hemostasis);
+    RegisterSpellScript(spell_wcme_b35a_hemostasis_ready);
+    RegisterSpellScript(spell_wcme_b35a_blood_burst);
+    new wcme_b35a_blood_burst_target();
+    RegisterSpellScript(spell_wcme_b35a_seismic_tremor_ramp);
+    RegisterSpellScript(spell_wcme_b35a_inferno_barrier);
+    new wcme_b35a_spell_data();
+
+'@
+$text = $text.Replace($register, $register + $registrations.Replace("`r`n", "`n").TrimEnd("`n") + "`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 35 group B (20 Dec 2026; CODE-IDS rows). Bound in the batch's sql/enchants rows.
+# - Build: Repulsion Unit (280300): its summon named a creature that does not exist (280301), so nothing appeared. It
+#   now builds the Tinker's Repulsion Unit (500366), and the device script accepts a Hero who built it with 280300 as
+#   its owner (it only knew Tinkers), so it knocks back enemies within 6 yards every 5 sec while it stands. Build:
+#   Noise Box (280310, found broken the same way in review) builds the core's redirected device 52036, which now also
+#   takes a Hero who built it with 280310 as its owner, so it no longer vanishes at once.
+# - Spectral Warden (280770): its summon named a missing creature (280771); it now calls the Reaper's Spectral Warden
+#   guardian (100481) with the Reaper's guardian damage, and the party shield adds 1.5 times the caster's Stamina for
+#   any caster, as the text says (the Stamina share only reached the Reaper copy 805716).
+# - Death's Due (280360): the closing Shadowfrost strike (280361) lands only when the target is below 20% health as the
+#   curse ends (spell_wcme_b35b_deaths_due); it landed whatever the target's health. Its spell power and attack power
+#   shares are in the batch's spell_bonus_data rows.
+# - Dark Tonic (289270-289274): the heal adds three times the drinker's Stamina, as the text says. The Witch Hunter
+#   tonic script knew only the class copies (six times Stamina, Witch Hunters only); those are unchanged.
+# - Tracer Augmentation (280655): putting it on the gun did nothing (no script took its enchant effect). The Tinker
+#   augmentation script now also takes this copy, for any caster with a gun: enchant 280658 for an hour, whose passive
+#   (280656) adds 5% weapon damage as Fire (280657) to each ranged auto attack through the batch's spell_proc row.
+Write-Host "Patch: ability review batch 35 group B (Repulsion Unit, Spectral Warden, Death's Due, Dark Tonic, Tracer Augmentation)"
+& {
+$file = 'core/src/server/coa/AscensionTinkerSummons.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = @'
+        if (!player && summoner && me->GetEntry() == 226112)
+            player = summoner->ToPlayer();
+'@.Replace("`r`n", "`n")
+$replacement = @'
+        if (!player && summoner && me->GetEntry() == 226112)
+            player = summoner->ToPlayer();
+        // Wildcard (patch 55): a Hero's Build: Repulsion Unit (280300) or Build: Noise Box (280310) device (ability
+        // review batch 35 group B).
+        if (!player && summoner && ((me->GetEntry() == 500366 && me->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 280300) ||
+            (me->GetEntry() == 52036 && me->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 280310)))
+            player = summoner->ToPlayer();
+'@.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or the Firepot Drone section did not run): AscensionTinkerSummons.cpp has no single device owner fallback" }
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionReaperTalents.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+    SPELL_SPECTRAL_WARDEN = 805716,
+'@, @'
+    SPELL_SPECTRAL_WARDEN = 805716,
+    SPELL_WILDCARD_SPECTRAL_WARDEN = 280770,
+'@, 'Spectral Warden id')
+$edits += ,@(@'
+        if (!player || player->getClass() != CLASS_REAPER || !guardian ||
+            (guardian->GetEntry() != NPC_SPECTRAL_WARDEN && guardian->GetEntry() != NPC_SPECTRAL_SCYTHE &&
+'@, @'
+        // Wildcard (patch 55): also a Hero's Spectral Warden (280770) guardian (ability review batch 35 group B).
+        if (!player || !guardian || (player->getClass() != CLASS_REAPER &&
+                guardian->GetUInt32Value(UNIT_CREATED_BY_SPELL) != SPELL_WILDCARD_SPECTRAL_WARDEN) ||
+            (guardian->GetEntry() != NPC_SPECTRAL_WARDEN && guardian->GetEntry() != NPC_SPECTRAL_SCYTHE &&
+'@, 'spectral guardian class gate')
+$edits += ,@(@'
+            value += caster->GetStat(STAT_STAMINA) * 1.5f;
+
+'@, @'
+            value += caster->GetStat(STAT_STAMINA) * 1.5f;
+
+        // Wildcard (patch 55): the Hero's Spectral Warden shield, any caster (ability review batch 35 group B).
+        if (caster && caster->IsPlayer() && info->Id == SPELL_WILDCARD_SPECTRAL_WARDEN && index == EFFECT_1 &&
+            info->Effects[index].IsAura(SPELL_AURA_SCHOOL_ABSORB))
+            value += caster->GetStat(STAT_STAMINA) * 1.5f;
+
+'@, 'Spectral Warden Stamina share')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionReaperTalents.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionWitchHunterTonics.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+bool IsDarkTonicContract(SpellInfo const* spellInfo)
+{
+    if (!spellInfo || !(spellInfo->Id == 680491 || (spellInfo->Id >= 572295 && spellInfo->Id <= 572298)))
+        return false;
+
+    SpellEffectInfo const& heal = spellInfo->Effects[EFFECT_0];
+    return spellInfo->SpellFamilyName == WITCH_HUNTER_SPELL_FAMILY &&
+        spellInfo->SpellFamilyFlags == flag96(0, 67108864, 512) &&
+'@, @'
+// Wildcard (patch 55): the Hero's Dark Tonic ranks 289270-289274 (ability review batch 35 group B).
+bool IsWildcardDarkTonic(SpellInfo const* spellInfo)
+{
+    return spellInfo && spellInfo->Id >= 289270 && spellInfo->Id <= 289274;
+}
+
+bool IsDarkTonicContract(SpellInfo const* spellInfo)
+{
+    bool const wildcard = IsWildcardDarkTonic(spellInfo);
+    if (!spellInfo || !(wildcard || spellInfo->Id == 680491 || (spellInfo->Id >= 572295 && spellInfo->Id <= 572298)))
+        return false;
+
+    SpellEffectInfo const& heal = spellInfo->Effects[EFFECT_0];
+    return (wildcard || (spellInfo->SpellFamilyName == WITCH_HUNTER_SPELL_FAMILY &&
+        spellInfo->SpellFamilyFlags == flag96(0, 67108864, 512))) &&
+'@, 'Dark Tonic contract')
+$edits += ,@(@'
+    bool Load() override
+    {
+        return IsWitchHunter(GetCaster());
+    }
+
+    void ScaleHealing(SpellEffIndex)
+    {
+        if (_scaled)
+            return;
+        _scaled = true;
+
+        double bonus = 6.0 * GetCaster()->GetStat(STAT_STAMINA);
+'@, @'
+    bool Load() override
+    {
+        if (IsWildcardDarkTonic(GetSpellInfo()))
+            return GetCaster()->IsPlayer();
+        return IsWitchHunter(GetCaster());
+    }
+
+    void ScaleHealing(SpellEffIndex)
+    {
+        if (_scaled)
+            return;
+        _scaled = true;
+
+        double bonus = (IsWildcardDarkTonic(GetSpellInfo()) ? 3.0 : 6.0) * GetCaster()->GetStat(STAT_STAMINA);
+'@, 'Dark Tonic load and Stamina share')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionWitchHunterTonics.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionTinkerAugmentations.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+    {653245, 9995, 653246}
+}};
+
+Augmentation const* GetAugmentation(SpellInfo const* spellInfo)
+{
+    if (!spellInfo || spellInfo->SpellFamilyName != uint32(CLASS_TINKER) + 6 ||
+        spellInfo->SpellFamilyFlags != flag96(0, 0, 8388608) ||
+        spellInfo->EquippedItemClass != ITEM_CLASS_WEAPON ||
+'@, @'
+    {653245, 9995, 653246}
+}};
+
+// Wildcard (patch 55): the Hero's Tracer Augmentation, any caster (ability review batch 35 group B).
+constexpr Augmentation WILDCARD_TRACER_AUGMENTATION = {280655, 280658, 280656};
+
+Augmentation const* GetAugmentation(SpellInfo const* spellInfo)
+{
+    bool const wildcard = spellInfo && spellInfo->Id == WILDCARD_TRACER_AUGMENTATION.SpellId;
+    if (!spellInfo || (!wildcard && (spellInfo->SpellFamilyName != uint32(CLASS_TINKER) + 6 ||
+        spellInfo->SpellFamilyFlags != flag96(0, 0, 8388608))) ||
+        spellInfo->EquippedItemClass != ITEM_CLASS_WEAPON ||
+'@, 'augmentation spell checks')
+$edits += ,@(@'
+    for (Augmentation const& augmentation : AUGMENTATIONS)
+        if (augmentation.SpellId == spellInfo->Id && effect.MiscValue == int32(augmentation.EnchantmentId))
+            return &augmentation;
+'@, @'
+    if (wildcard)
+        return effect.MiscValue == int32(WILDCARD_TRACER_AUGMENTATION.EnchantmentId) ?
+            &WILDCARD_TRACER_AUGMENTATION : nullptr;
+
+    for (Augmentation const& augmentation : AUGMENTATIONS)
+        if (augmentation.SpellId == spellInfo->Id && effect.MiscValue == int32(augmentation.EnchantmentId))
+            return &augmentation;
+'@, 'augmentation table lookup')
+$edits += ,@(@'
+    if (!player || !UsesAscensionClassMechanics(player, CLASS_TINKER) || !GetAugmentation(spellInfo))
+        return nullptr;
+'@, @'
+    Augmentation const* augmentation = GetAugmentation(spellInfo);
+    if (!player || !augmentation ||
+        (augmentation != &WILDCARD_TRACER_AUGMENTATION && !UsesAscensionClassMechanics(player, CLASS_TINKER)))
+        return nullptr;
+'@, 'augmentation gun class gate')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionTinkerAugmentations.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 35 group B (20 Dec 2026). Its sql/enchants rows bind the spell script.
+namespace WcmeB35B
+{
+struct SummonEntry
+{
+    uint32 SpellId;
+    uint32 MissingEntry;
+    uint32 Entry;
+};
+
+static constexpr SummonEntry SummonEntries[] = {
+    { 280300, 280301, 500366 },
+    { 280770, 280771, 100481 },
+};
+
+static constexpr int32 DeathsDueHealthPct = 20;
+}
+
+class wcme_b35b_summon_entries : public GlobalScript
+{
+public:
+    wcme_b35b_summon_entries() : GlobalScript("wcme_b35b_summon_entries", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        for (WcmeB35B::SummonEntry const& summon : WcmeB35B::SummonEntries)
+            if (info->Id == summon.SpellId && info->Effects[EFFECT_0].Effect == SPELL_EFFECT_SUMMON &&
+                info->Effects[EFFECT_0].MiscValue == int32(summon.MissingEntry))
+                info->Effects[EFFECT_0].MiscValue = int32(summon.Entry);
+    }
+};
+
+class spell_wcme_b35b_deaths_due : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b35b_deaths_due);
+
+    void StrikeAtEndBelowThreshold(AuraEffect const* aurEff)
+    {
+        if (GetAura()->GetDuration() > aurEff->GetAmplitude() ||
+            !GetTarget()->HealthBelowPct(WcmeB35B::DeathsDueHealthPct))
+            PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b35b_deaths_due::StrikeAtEndBelowThreshold, EFFECT_1,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b35b_summon_entries();`n" +
+    "    RegisterSpellScript(spell_wcme_b35b_deaths_due);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 36 group C (20 Dec 2026; CODE-IDS rows). Bound in the batch's sql/enchants rows.
+# - Green Salve (Wildcard Hero ability 138253, ranks 280860-280868): when the heal over time ends, its jump heal
+#   (280869) now goes to the nearby party or raid member with the lowest health, not the salve's own target, and to
+#   that one ally only (spell_wcme_b36c_green_salve, spell_wcme_b36c_green_salve_seek). The Venomancer's own script
+#   does this only for Venomancers. With Book of Shadra it seeks on every tick, as the Venomancer's does.
+# - Spore (Wildcard Hero ability 138273, ranks 281090-281096): 10 sec after it lands (the time of its helper 281097),
+#   it drops the Mushroom zone (281098) below the target, which hits every enemy still in it about 3 sec later with
+#   281099 (spell_wcme_b36c_spore). Nothing dropped it for a Hero; the Venomancer's mushroom serves Venomancers only.
+#   One Mushroom per Spore; recasting Spore on the target allows another. The zone's own summon (the Venomancer's
+#   mushroom creature, which would leave at once for a Hero) is skipped (spell_wcme_b36c_spore_mushroom).
+# - Starcall (Wildcard Hero ability 138320, 289250): its hit adds half the Hero's block value, as the Starcaller's own
+#   Starcall does (spell_wcme_b36c_starcall). That was coded only for the Starcaller.
+# - Shadowflame (Warlock ability 41912): ranks 3-7 (954958-954962) now leave their own damage over time
+#   (954963-954967); the core's script gave them rank 2's (61291). Ranks 1-2 and their CoA copies are unchanged.
+# - Lava Rush ranks 2-5 (965262-965265): their party haste is 10%, as their text says (their own 10 is passed to the
+#   shared buff 965260, spell_wcme_b36c_lava_rush_haste); the buff gave its own 5%, rank 1's number.
+Write-Host "Patch: ability review batch 36 group C (Green Salve, Spore, Starcall, Shadowflame, Lava Rush)"
+& {
+$file = 'core/src/server/scripts/Spells/spell_warlock.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$cast = "        if (Unit* target = GetHitUnit())`n" +
+    "            GetCaster()->CastSpell(target, sSpellMgr->GetSpellTwinFor(`n" +
+    "                sSpellMgr->GetSpellTwinSource(GetSpellInfo()->Id) == 47897 ? 47960 : 61291, GetSpellInfo()->Id), true);`n"
+if (([regex]::Matches($text, [regex]::Escape($cast))).Count -ne 1) { throw "Core changed: spell_warlock.cpp has no single Shadowflame damage over time cast" }
+$replacement = @'
+        if (Unit* target = GetHitUnit())
+        {
+            uint32 const id = GetSpellInfo()->Id;
+            // Wildcard (patch 55): ranks 3-7 leave their own damage over time (ability review batch 36 group C).
+            if (sSpellMgr->GetFirstSpellInChain(id) == 47897 && sSpellMgr->GetSpellRank(id) > 2)
+                if (uint32 const ranked = sSpellMgr->GetSpellWithRank(47960, sSpellMgr->GetSpellRank(id), true))
+                {
+                    GetCaster()->CastSpell(target, ranked, true);
+                    return;
+                }
+            GetCaster()->CastSpell(target, sSpellMgr->GetSpellTwinFor(
+                sSpellMgr->GetSpellTwinSource(id) == 47897 ? 47960 : 61291, id), true);
+        }
+
+'@
+$text = $text.Replace($cast, $replacement.Replace("`r`n", "`n").TrimEnd("`n") + "`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 36 group C (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB36C
+{
+static constexpr uint32 GreenSalveSeekHeal = 280869;
+static constexpr uint32 BookOfShadra = 705957;
+static constexpr uint32 SporeMushroomDelay = 281097;
+static constexpr uint32 SporeMushroom = 281098;
+static constexpr float StarcallBlockValueShare = 0.5f;
+}
+
+class spell_wcme_b36c_green_salve : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b36c_green_salve);
+
+    bool _sought = false;
+
+    void SeekLowestAlly(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (!caster || (_sought && !caster->HasAura(WcmeB36C::BookOfShadra)))
+            return;
+        SpellInfo const* heal = sSpellMgr->GetSpellInfo(WcmeB36C::GreenSalveSeekHeal);
+        if (!heal)
+            return;
+        _sought = true;
+        float const radius = heal->Effects[EFFECT_0].CalcRadius(caster);
+        std::list<Unit*> allies;
+        Acore::AnyFriendlyUnitInObjectRangeCheck check(target, caster, radius);
+        Acore::UnitListSearcher<Acore::AnyFriendlyUnitInObjectRangeCheck> searcher(target, allies, check);
+        Cell::VisitObjects(target, searcher, radius);
+        Unit* lowest = nullptr;
+        for (Unit* ally : allies)
+            if (ally != target && ally->IsAlive() && (ally == caster || caster->IsInRaidWith(ally)) &&
+                (!lowest || ally->GetHealthPct() < lowest->GetHealthPct()))
+                lowest = ally;
+        if (!lowest)
+            return;
+        int32 amount = aurEff->GetAmount();
+        caster->CastCustomSpell(lowest, WcmeB36C::GreenSalveSeekHeal, &amount, nullptr, nullptr, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b36c_green_salve::SeekLowestAlly, EFFECT_1,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE);
+    }
+};
+
+class spell_wcme_b36c_green_salve_seek : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b36c_green_salve_seek);
+
+    void KeepChosenAlly(std::list<WorldObject*>& targets)
+    {
+        targets.clear();
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b36c_green_salve_seek::KeepChosenAlly,
+            EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
+class spell_wcme_b36c_spore : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b36c_spore);
+
+    bool _dropped = false;
+
+    void ArmMushroom(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        _dropped = false;
+    }
+
+    void TimeMushroom(AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& amplitude)
+    {
+        SpellInfo const* delay = sSpellMgr->GetSpellInfo(WcmeB36C::SporeMushroomDelay);
+        isPeriodic = true;
+        amplitude = delay && delay->Effects[EFFECT_0].Amplitude > 0 ? delay->Effects[EFFECT_0].Amplitude : 10000;
+    }
+
+    void DropMushroom(AuraEffect const* /*aurEff*/)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (_dropped || !caster || !caster->IsAlive() || !caster->IsInMap(target))
+            return;
+        _dropped = true;
+        caster->CastSpell(target, WcmeB36C::SporeMushroom, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b36c_spore::ArmMushroom, EFFECT_2, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_wcme_b36c_spore::TimeMushroom, EFFECT_2, SPELL_AURA_ANY);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b36c_spore::DropMushroom, EFFECT_2, SPELL_AURA_ANY);
+    }
+};
+
+class spell_wcme_b36c_spore_mushroom : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b36c_spore_mushroom);
+
+    void SkipCreature(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_wcme_b36c_spore_mushroom::SkipCreature, EFFECT_0, SPELL_EFFECT_SUMMON);
+    }
+};
+
+class spell_wcme_b36c_starcall : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b36c_starcall);
+
+    void AddBlockValue(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player)
+            return;
+        SetEffectValue(GetEffectValue() + int32(player->GetShieldBlockValue() * WcmeB36C::StarcallBlockValueShare));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b36c_starcall::AddBlockValue, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b36c_lava_rush_haste : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b36c_lava_rush_haste);
+
+    void GrantHaste(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        uint32 haste = aurEff->GetSpellInfo()->Effects[aurEff->GetEffIndex()].TriggerSpell;
+        if (!haste || !sSpellMgr->GetSpellInfo(haste))
+            return;
+        target->CastCustomSpell(haste, SPELLVALUE_BASE_POINT0, aurEff->GetAmount(), target, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b36c_lava_rush_haste::GrantHaste, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b36c_green_salve);`n" +
+    "    RegisterSpellScript(spell_wcme_b36c_green_salve_seek);`n" +
+    "    RegisterSpellScript(spell_wcme_b36c_spore);`n" +
+    "    RegisterSpellScript(spell_wcme_b36c_spore_mushroom);`n" +
+    "    RegisterSpellScript(spell_wcme_b36c_starcall);`n" +
+    "    RegisterSpellScript(spell_wcme_b36c_lava_rush_haste);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 36 group D (20 Dec 2026; CODE-IDS rows). Bound in the batch's sql/enchants rows.
+# - Enrage (5229, CoA 1105229): the Bear and Dire Bear Form passives lost a fixed 48 and 59 points of armor bonus,
+#   numbers set for stock data, so the cut was about 29% in Bear Form and 32% in Dire Bear Form. The cut is now 27%
+#   and 16% of the form's whole armor multiplier, as the tooltip says, whatever the passive's value (every copy of
+#   the passives, Survival of the Fittest included). The Tier 10 four-piece exception stays.
+# - Feral Swiftness (17002, 24866, CoA 1117002 and 1124866): the dodge passive is cast only while in Cat, Bear or Dire
+#   Bear Form (the talent's own binding cast it at login in any form), and the higher rank is checked first. The
+#   Cat Form bindings are in the batch's rows.
+# - Heroic Fury (60970): also refreshes Siegebreaker (954876, its ranks 955126-955129, 1954876 and 2304876, which
+#   Mystic Enchant 1398223 teaches). The CoA copy 1160970 names Intercept only and keeps doing only that.
+# - Vigilance (trigger 50725, CoA 1150725): each hit also refreshes the Hero Taunt (277421); the stock copy, whose
+#   text names Growl, also refreshes Growl (6795 and its copies, Hero Growl 277420).
+Write-Host "Patch: ability review batch 36 group D (Enrage, Feral Swiftness, Heroic Fury, Vigilance)"
+& {
+$file = 'core/src/server/scripts/Spells/spell_druid.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$enrage = @'
+        int32 mod = 0;
+        switch (sSpellMgr->GetSpellTwinSource(GetId()))
+        {
+            case SPELL_DRUID_BEAR_FORM_PASSIVE:
+                mod = -48;
+                break;
+            case SPELL_DRUID_DIRE_BEAR_FORM_PASSIVE:
+                mod = -59;
+                break;
+            default:
+                return;
+        }
+
+        amount += mod;
+'@
+$enrageNew = @'
+        // Wildcard (patch 55): Enrage's tooltip cuts the form's whole armor multiplier by 27% or 16%.
+        int32 cutPct = 0;
+        switch (sSpellMgr->GetSpellTwinSource(GetId()))
+        {
+            case SPELL_DRUID_BEAR_FORM_PASSIVE:
+                cutPct = 27;
+                break;
+            case SPELL_DRUID_DIRE_BEAR_FORM_PASSIVE:
+                cutPct = 16;
+                break;
+            default:
+                return;
+        }
+
+        amount -= ((100 + amount) * cutPct + 50) / 100;
+'@
+$swift = @'
+        if (uint8 rank = hasTalent(SPELL_DRUID_FERAL_SWIFTNESS_R1) ? 1 : (hasTalent(SPELL_DRUID_FERAL_SWIFTNESS_R2) ? 2 : 0))
+'@
+$swiftNew = @'
+        // Wildcard (patch 55): the talent's own binding also lands here; the dodge is for these three forms only.
+        ShapeshiftForm const form = player->GetShapeshiftForm();
+        if (form != FORM_CAT && form != FORM_BEAR && form != FORM_DIREBEAR)
+            return;
+        if (uint8 rank = hasTalent(SPELL_DRUID_FERAL_SWIFTNESS_R2) ? 2 : (hasTalent(SPELL_DRUID_FERAL_SWIFTNESS_R1) ? 1 : 0))
+'@
+foreach ($anchor in @($enrage, $swift)) {
+    $a = $anchor.Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($a))).Count -ne 1) { throw "Core changed: spell_druid.cpp has no single: $($a.Trim().Split("`n")[0])" }
+}
+$text = $text.Replace($enrage.Replace("`r`n", "`n"), $enrageNew.Replace("`r`n", "`n"))
+$text = $text.Replace($swift.Replace("`r`n", "`n"), $swiftNew.Replace("`r`n", "`n"))
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/game/Spells/Auras/SpellAuras.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$fury = @'
+            for (uint32 intercept : sSpellMgr->GetSpellAndRelatives(20252))
+                target->ToPlayer()->RemoveSpellCooldown(intercept, true);
+'@
+$fury = $fury.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($fury))).Count -ne 1) { throw 'Core changed: SpellAuras.cpp has no single Heroic Fury Intercept reset' }
+$siege = @'
+        // Wildcard (patch 55): the stock Heroic Fury's tooltip also refreshes Siegebreaker.
+        if (GetId() == 60970 && target->IsPlayer())
+            for (uint32 siegebreaker : { 954876u, 955126u, 955127u, 955128u, 955129u, 1954876u, 2304876u })
+                if (target->ToPlayer()->HasSpellCooldown(siegebreaker))
+                    target->ToPlayer()->RemoveSpellCooldown(siegebreaker, true);
+'@
+$text = $text.Replace($fury, $fury + "`n" + $siege.Replace("`r`n", "`n"))
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/scripts/Spells/spell_warrior.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$vigil = @'
+        if (Player* target = GetHitPlayer())
+            for (uint32 taunt : sSpellMgr->GetSpellAndRelatives(SPELL_WARRIOR_TAUNT))
+                target->RemoveSpellCooldown(taunt, true);
+'@
+$vigil = $vigil.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($vigil))).Count -ne 1) { throw 'Core changed: spell_warrior.cpp has no single Vigilance Taunt reset' }
+$vigilNew = @'
+        if (Player* target = GetHitPlayer())
+        {
+            for (uint32 taunt : sSpellMgr->GetSpellAndRelatives(SPELL_WARRIOR_TAUNT))
+                target->RemoveSpellCooldown(taunt, true);
+            // Wildcard (patch 55): the Hero Taunt, and Growl where the stock tooltip names it.
+            std::vector<uint32> wildcardTaunts = { 277421 };
+            if (GetSpellInfo()->Id == 50725)
+            {
+                std::vector<uint32> const growls = sSpellMgr->GetSpellAndRelatives(6795);
+                wildcardTaunts.insert(wildcardTaunts.end(), growls.begin(), growls.end());
+                wildcardTaunts.push_back(277420);
+            }
+            for (uint32 taunt : wildcardTaunts)
+                if (target->HasSpellCooldown(taunt))
+                    target->RemoveSpellCooldown(taunt, true);
+        }
+'@
+$text = $text.Replace($vigil, $vigilNew.Replace("`r`n", "`n"))
+Set-Content $file $text -NoNewline
+}
