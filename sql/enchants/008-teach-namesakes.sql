@@ -33,7 +33,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (852219, 966753, 'Bloom: teaches working Bloom 966753 (teaches, instead of broken 273348)'),
 (852013, 903247, 'Brilliant Slam: teaches working Brilliant Slam 903247 (teaches, instead of broken 907906)'),
 (851995, 903244, 'Burning Slam: teaches working Burning Slam 903244 (teaches, instead of broken 903120)'),
-(852310, 278407, 'Conduit: teaches working Conduit 278407 (teaches, instead of broken 278408)'),
 (852452, 275448, 'Divine Missiles: teaches working Divine Missiles 275448 (teaches, instead of broken 275434)'),
 (852440, 290242, 'Feral Frenzy: teaches working Feral Frenzy 290242 (teaches, instead of broken 290241)'),
 (852322, 281847, 'Fire Storm: teaches working Fire Storm 281847 (teaches, instead of broken 281840)'),

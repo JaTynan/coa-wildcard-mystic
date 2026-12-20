@@ -18295,3 +18295,267 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellScript(spell_wcme_b33b_molten_ammo);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 34 group C (20 Dec 2026; priority-3 CODE-IDS rows). Bound in the batch's sql/enchants rows.
+# - Conduit (every rank, 278408 and 278597-278606): the zone lasts one second longer per Lightning Shield charge it
+#   eats, and eats the shield, on every rank. The core's duration script looked only for rank 4 (278599).
+# - Charged Thunder (283374, also its Mystic Enchant 1692971): Stormstrike refills Lightning Shield (any copy: stock,
+#   CoA, Thunder Hide) to its full charges. Its helper 283375 added 99 charges with no cap instead.
+#   spell_wcme_b34c_charged_thunder_refill is bound to 283375 in the batch's sql/enchants rows.
+# - Poison Bomb Combo (284168, also its Mystic Enchant 1692985): Poison Bomb (284169) strikes for Nature damage (284166)
+#   only while the caster holds Poison Bomb Combo, as the talent's text says; every Poison Bomb struck before.
+#   spell_wcme_b34c_poison_bomb_strike is bound to 284169.
+# - Flame Throwing (Wildcard ranks 11100, 12353 and 812352): rank 3 now reaches every damaging spell, as ranks 1-2 do
+#   (it reached every mage spell instead); the ranks' unlisted +2/4/6 to the first value of every mage spell is gone;
+#   and only the highest Flame Throwing range bonus counts on a spell (the CoA copies 1111100 and 1112353 and their
+#   Mystic Enchant 1312353 are the similar effects), as the text says.
+Write-Host "Patch: ability review batch 34 group C (Conduit, Charged Thunder, Poison Bomb Combo, Flame Throwing)"
+& {
+$file = 'core/src/server/coa/AscensionHeroShaman.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$lookup = "        Aura* conduit = caster->GetAura(ConduitBuff, caster->GetGUID());`n"
+if (([regex]::Matches($text, [regex]::Escape($lookup))).Count -ne 1) { throw "Core changed: AscensionHeroShaman.cpp has no single Conduit aura lookup" }
+$replacement = @'
+        // Wildcard (patch 55): any Conduit rank, not only rank 4 (ability review batch 34 group C).
+        Aura* conduit = nullptr;
+        for (SpellInfo const* rank = sSpellMgr->GetSpellInfo(sSpellMgr->GetFirstSpellInChain(ConduitBuff));
+            rank && !conduit; rank = rank->GetNextRankSpell())
+            conduit = caster->GetAura(rank->Id, caster->GetGUID());
+
+'@
+$text = $text.Replace($lookup, $replacement.Replace("`r`n", "`n").TrimEnd("`n") + "`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 34 group C (20 Dec 2026). Its sql/enchants rows bind the spell scripts.
+namespace WcmeB34C
+{
+static constexpr uint32 LightningShieldFamilyFlag0 = 0x400;
+static constexpr uint32 PoisonBombCombo = 284168;
+}
+
+class spell_wcme_b34c_charged_thunder_refill : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b34c_charged_thunder_refill);
+
+    void Refill(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+        AuraEffect* shield = target->GetAuraEffect(SPELL_AURA_PROC_TRIGGER_SPELL, SPELLFAMILY_SHAMAN,
+            WcmeB34C::LightningShieldFamilyFlag0, 0, 0, target->GetGUID());
+        if (!shield)
+            return;
+        Aura* aura = shield->GetBase();
+        uint8 const full = aura->CalcMaxCharges();
+        if (aura->GetCharges() < full)
+            aura->SetCharges(full);
+    }
+
+    void SkipSecondCopy(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b34c_charged_thunder_refill::Refill, EFFECT_0,
+            SPELL_EFFECT_ASCENSION_MODIFY_AURA_CHARGES);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b34c_charged_thunder_refill::SkipSecondCopy, EFFECT_1,
+            SPELL_EFFECT_ASCENSION_MODIFY_AURA_CHARGES);
+    }
+};
+
+class spell_wcme_b34c_poison_bomb_strike : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b34c_poison_bomb_strike);
+
+    void SkipWithoutCombo(SpellEffIndex effIndex)
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !caster->HasAura(WcmeB34C::PoisonBombCombo))
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_wcme_b34c_poison_bomb_strike::SkipWithoutCombo, EFFECT_2,
+            SPELL_EFFECT_TRIGGER_MISSILE);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b34c_poison_bomb_strike::SkipWithoutCombo, EFFECT_2,
+            SPELL_EFFECT_TRIGGER_MISSILE);
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b34c_charged_thunder_refill);`n" +
+    "    RegisterSpellScript(spell_wcme_b34c_poison_bomb_strike);`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/game/Spells/SpellInfo.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$special = "    // Flame Throwing has no SpellAffect.dbc row and a zero class mask, so the generic lookup below`n" +
+    "    // would match nothing for its range modifier; its tooltip names every damaging spell of its`n" +
+    "    // owner, not one spell family. Its other (undocumented) modifier effect is left alone.`n" +
+    "    if ((mod->spellId == 11100 || mod->spellId == 12353) && mod->op == SPELLMOD_RANGE)`n" +
+    "        return DealsDamage(this);`n"
+$anchor = "bool SpellInfo::IsAffectedBySpellMods() const`n{`n"
+foreach ($a in @($special, $anchor)) {
+    if (([regex]::Matches($text, [regex]::Escape($a))).Count -ne 1) { throw "Core changed: SpellInfo.cpp has no single: $($a.Split("`n")[0])" }
+}
+$helper = @'
+// Wildcard (patch 55): only the highest Flame Throwing range bonus counts (ability review batch 34 group C).
+namespace WcmeB34C
+{
+    constexpr std::array<uint32, 3> FlameThrowingWildcard = { 11100, 12353, 812352 };
+    constexpr std::array<uint32, 3> FlameThrowingCoA = { 1111100, 1112353, 1312353 };
+
+    bool IsOneOf(std::array<uint32, 3> const& ids, uint32 id)
+    {
+        return std::find(ids.begin(), ids.end(), id) != ids.end();
+    }
+
+    bool FlameThrowingReaches(SpellInfo const* spell, AuraEffect const* effect)
+    {
+        if (IsOneOf(FlameThrowingWildcard, effect->GetId()))
+            return DealsDamage(spell);
+        SpellInfo const* source = effect->GetSpellInfo();
+        return spell->IsAffected(source->SpellFamilyName, source->Effects[effect->GetEffIndex()].SpellClassMask);
+    }
+
+    bool FlameThrowingCounts(SpellInfo const* spell, SpellModifier const* mod)
+    {
+        Unit const* owner = mod->ownerAura ? mod->ownerAura->GetUnitOwner() : nullptr;
+        if (!owner)
+            return true;
+        for (AuraEffect const* effect : owner->GetAuraEffectsByType(SPELL_AURA_ADD_FLAT_MODIFIER))
+        {
+            uint32 const id = effect->GetId();
+            if (id == mod->spellId || effect->GetMiscValue() != SPELLMOD_RANGE ||
+                !(IsOneOf(FlameThrowingWildcard, id) || IsOneOf(FlameThrowingCoA, id)) ||
+                !FlameThrowingReaches(spell, effect))
+                continue;
+            if (effect->GetAmount() > mod->value || (effect->GetAmount() == mod->value && id < mod->spellId))
+                return false;
+        }
+        return true;
+    }
+}
+
+
+'@
+$replacement = @'
+    // Flame Throwing has no SpellAffect.dbc row and a zero class mask, so the generic lookup below
+    // would match nothing for its range modifier; its tooltip names every damaging spell of its
+    // owner, not one spell family.
+    // Wildcard (patch 55): rank 3 too, range only, highest Flame Throwing bonus (ability review batch 34 group C).
+    if (mod->spellId == 11100 || mod->spellId == 12353 || mod->spellId == 812352)
+        return mod->op == SPELLMOD_RANGE && DealsDamage(this) && WcmeB34C::FlameThrowingCounts(this, mod);
+    if ((mod->spellId == 1111100 || mod->spellId == 1112353 || mod->spellId == 1312353) &&
+        mod->op == SPELLMOD_RANGE && !WcmeB34C::FlameThrowingCounts(this, mod))
+        return false;
+
+'@
+$text = $text.Replace($special, $replacement.Replace("`r`n", "`n").TrimEnd("`n") + "`n")
+$text = $text.Replace($anchor, $helper.Replace("`r`n", "`n") + $anchor)
+Set-Content $file $text -NoNewline
+}
+
+
+# ---- Ability review, batch 34 group D (20 Dec 2026; priority-3 CODE-IDS rows). Bound in the batch's sql/enchants rows.
+# - Corrupting Shadows (talent 283090) and Corrupted Shiv (285943): the Corruption they apply is the caster's own
+#   version, the highest rank known in the stock chain (172) or the CoA chain (1100172), the CoA one on a tie. They
+#   always applied the stock spell, which stacked beside the caster's own CoA Corruption on the same target.
+# - Mana Feed (talent 30326 and rank 2 830326): the pet's regeneration (830327, 830328) gives 3% (6% at rank 2) of the
+#   pet's missing mana every 5 sec, as the text says, instead of that share of its maximum mana.
+Write-Host "Patch: ability review batch 34 group D (Corrupting Shadows' Corruption version, Mana Feed regeneration)"
+& {
+$file = 'core/src/server/coa/AscensionMysticEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$rank = @'
+uint32 CorruptionRank(Unit const* caster)
+{
+    uint32 rank = SPELL_CORRUPTION_R1;
+    Player const* player = caster->ToPlayer();
+    for (SpellInfo const* spell = sSpellMgr->GetSpellInfo(SPELL_CORRUPTION_R1); player && spell; spell = spell->GetNextRankSpell())
+        if (player->HasSpell(spell->Id))
+            rank = spell->Id;
+    return rank;
+}
+'@
+$rank = $rank.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($rank))).Count -ne 1) { throw "Core changed: AscensionMysticEnchantScripts.cpp has no single CorruptionRank body" }
+$replacement = @'
+// Wildcard (patch 55): the caster's own Corruption chain, stock or CoA (ability review batch 34 group D).
+uint32 CorruptionRank(Unit const* caster)
+{
+    static constexpr uint32 CoaCorruptionFirstRank = 1100172;
+    uint32 rank = SPELL_CORRUPTION_R1;
+    uint8 known = 0;
+    Player const* player = caster->ToPlayer();
+    for (uint32 firstRank : { uint32(SPELL_CORRUPTION_R1), CoaCorruptionFirstRank })
+        for (SpellInfo const* spell = sSpellMgr->GetSpellInfo(firstRank); player && spell;
+            spell = spell->GetNextRankSpell())
+            if (player->HasSpell(spell->Id) && spell->GetRank() >= known)
+            {
+                known = spell->GetRank();
+                rank = spell->Id;
+            }
+    return rank;
+}
+'@
+$text = $text.Replace($rank, $replacement.Replace("`r`n", "`n"))
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 34 group D (20 Dec 2026). Its sql/enchants rows bind the spell script.
+class spell_wcme_b34d_mana_feed_regen : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b34d_mana_feed_regen);
+
+    void HandleEnergize(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* pet = GetHitUnit();
+        int32 const power = GetSpellInfo()->Effects[effIndex].MiscValue;
+        if (!pet || !pet->IsAlive() || power < 0 || power >= int32(MAX_POWERS))
+            return;
+        Powers const type = Powers(power);
+        int32 const missing = int32(pet->GetMaxPower(type)) - int32(pet->GetPower(type));
+        int32 const gain = missing > 0 ? CalculatePct(missing, GetEffectValue()) : 0;
+        if (gain > 0)
+            GetCaster()->EnergizeBySpell(pet, GetSpellInfo()->Id, gain, type);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b34d_mana_feed_regen::HandleEnergize, EFFECT_0,
+            SPELL_EFFECT_ENERGIZE_PCT);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b34d_mana_feed_regen);`n")
+Set-Content $file $text -NoNewline
+}
