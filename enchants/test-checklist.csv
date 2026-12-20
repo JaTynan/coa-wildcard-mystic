@@ -3,7 +3,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 001,282035,Chaos Manifesting,202010,twin,.aura 282035; .list auras shows 1581729; .lookup spell id 282035 for the tooltip,does what the (twin) tooltip says,
 001,84524,Counterpoise,1176114,twin,.aura 84524; .list auras shows 1582736; .lookup spell id 84524 for the tooltip,does what the (twin) tooltip says,3 Nov: no crit or haste seen with the aura; needs a closer look
 001,282348,Counterpoise,202284,twin,.aura 282348; .list auras shows 1582736; .lookup spell id 282348 for the tooltip,does what the (twin) tooltip says,3 Nov: no crit or haste seen with the aura; needs a closer look
-001,1570995,Demonic Reoccurence,200571,twin,.aura 1570995; .list auras shows 272730; .lookup spell id 1570995 for the tooltip,does what the (twin) tooltip says,
+046,1570995,Demonic Reoccurence,200571,script,.aura 1570995; cast Metamorphosis; .list auras,Metamorphosis cooldown 105 sec; its armour bonus halved; no 272730 or 272731 aura,
 001,285174,Elemental Equilibrium,202198,twin,.aura 285174; .list auras shows 1589159; .lookup spell id 285174 for the tooltip,does what the (twin) tooltip says,
 001,979202,Glimmer of Light,200736,twin,.aura 979202; .list auras shows 1180300; .lookup spell id 979202 for the tooltip,does what the (twin) tooltip says,
 001,118657,Glyph of Arcane Blast,202862,twin,.aura 118657; .list auras shows 62210; .lookup spell id 118657 for the tooltip,does what the (twin) tooltip says,

@@ -48,9 +48,8 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 --      does not include it. So our copy of 272731 (spell_dbc, owned) has that third effect blanked: the damage
 --      bonus stays whole against everything. Known gap: it is not reduced against players either.
 -- Metamorphosis versions: 47241 is the one in the Hero catalogue. The CoA-class version (1147241) is not touched.
--- Side effect, wanted: the Mystic Enchant of the same name (1570995) is linked to this talent as its twin by
--- 001-twin-links.sql, so it now gets the whole talent, not just the drawback. Its own numbers differ (a
--- flat cooldown cut and half the armour); that enchant is for a later review.
+-- The Mystic Enchant of the same name (1570995) is no longer linked to this talent (review batch 42 removed its
+-- 001-twin-links.sql row): its own data and script (file 046) give its own flat cooldown cut and half the armour.
 -- Needs a server start to take effect.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_dbc', 272731);
 DELETE FROM `spell_dbc` WHERE `ID` = 272731;

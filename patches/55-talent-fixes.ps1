@@ -21975,3 +21975,568 @@ $text = $text.Replace($register, $register + "    new wcme_b41b_wild_imp_dominat
     "    RegisterSpellScript(spell_wcme_b41b_deathball_blast);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 42 group C (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Debilitating Roar (talent 37376, 283530; Mystic Enchant 1692975 teaches the same spell): its modifiers name only
+#   the druid's Challenging Roar. wcme_b42c_spell_data lets its duration modifier (+1 sec) reach Challenging Shout
+#   (1161, CoA 1101161), and spell_wcme_b42c_debilitating_shout takes the talent's cooldown cut (12 sec, its second
+#   effect) off the Shout after each cast through the cooldown message, so the client's button follows. The CoA Shout
+#   has no damage effect for Challenging Echo (283527) to change, so the script gives its targets the stock Shout's
+#   aura from the caster (taunt plus the Echo's 15% less damage done).
+# - Demonic Reoccurence (talent 36583, 272730; Mystic Enchant 1692599): wcme_b42c_unit_hooks takes 10 points off the
+#   Metamorphosis damage bonus (47241, CoA 1147241, third effect) against players and their pets while the talent's
+#   companion 272731 is up: damage done to them is multiplied by (100 + bonus - 10) / (100 + bonus). Heals are not
+#   touched (only valid attack targets).
+# - Desynchronization (138243, 280795; Chronomancer copy 561310 for anyone who does not use the Chronomancer's own class
+#   code): when the disarm ends (not by death), the caster resyncs the target: 280796 (561388 for the copy), no health
+#   regeneration (spell_wcme_b42c_desynchronization).
+# - Devil's Claws (talent 36699, 274348 and Mystic Enchant 1692692; CoA Mystic Enchant 1235485, 1573349): a Searing Pain
+#   cast (stock and CoA ranks) adds 7 sec of Devil's Claws (274349, CoA 1573350) and Berserk (50334, CoA 1150334)
+#   15 sec, up to 30 sec in all (spell_wcme_b42c_devils_claws, on the rule's proc). Cat-a-clysm's hidden helper (274381,
+#   CoA 1573379) no longer force-casts a 1 sec buff that reset the time; it adds 7 sec for each talent copy the caster
+#   has (spell_wcme_b42c_devils_claws_cataclysm).
+# - Doppelganger (talent 37554, 284943; Mystic Enchants 982834 and 1588513): each Vanish (stock and CoA ranks) spawns a
+#   copy of the rogue (creature 350002, the summon spell's creature and duration) with the rogue's look (Clone Me!
+#   45204), faction, level, health and run speed. It runs 30 yards in a random direction, never attacks, and every
+#   enemy that had the rogue on its threat list also gets the copy, so the copy takes the hits once Vanish clears the
+#   rogue (spell_wcme_b42c_doppelganger). It is a plain timed summon, not a guardian: it does not follow anyone. A
+#   Hero holding more than one copy gets one Doppelganger per Vanish (only the first copy held, in the order above,
+#   spawns), and nothing spawns unless creature 350002 is the batch's own template (no script, NullCreatureAI, named
+#   Doppelganger).
+Write-Host "Patch: ability review batch 42 group C (Debilitating Roar, Demonic Reoccurence, Desynchronization, ...)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+#include "MotionMaster.h"
+#include "TemporarySummon.h"
+#include "ThreatManager.h"
+
+// Wildcard (patch 55): ability review batch 42 group C (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB42C
+{
+static constexpr uint32 DebilitatingRoar = 283530;
+static constexpr uint32 ChallengingEcho = 283527;
+static constexpr uint32 ChallengingShout = 1161;
+static constexpr uint32 ChallengingShoutCoa = 1101161;
+static constexpr uint32 DemonicReoccurenceTrade = 272731;
+static constexpr std::array<uint32, 2> Metamorphoses = { 47241, 1147241 };
+static constexpr int32 MetamorphosisPvpCut = 10;
+static constexpr uint32 Desynchronization = 280795;
+static constexpr uint32 Resynchronization = 280796;
+static constexpr uint32 DesynchronizationChrono = 561310;
+static constexpr uint32 ResynchronizationChrono = 561388;
+static constexpr uint32 DevilsClawsTalent = 274348;
+static constexpr uint32 DevilsClawsTalentCoa = 1573349;
+static constexpr uint32 DevilsClawsBuff = 274349;
+static constexpr uint32 DevilsClawsBuffCoa = 1573350;
+static constexpr int32 DevilsClawsCastMs = 7000;
+static constexpr int32 DevilsClawsBerserkMs = 15000;
+static constexpr int32 DevilsClawsCapMs = 30000;
+static constexpr std::array<uint32, 2> Berserks = { 50334, 1150334 };
+static constexpr uint32 CloneMe = 45204;
+static constexpr float DoppelgangerRunYards = 30.0f;
+static constexpr std::array<uint32, 3> Doppelgangers = { 284943, 982834, 1588513 };
+static constexpr char const* DoppelgangerName = "Doppelganger";
+static constexpr char const* DoppelgangerAI = "NullCreatureAI";
+
+bool IsChallengingShout(uint32 spellId)
+{
+    return spellId == ChallengingShout || spellId == ChallengingShoutCoa;
+}
+
+bool HasExactAura(Unit* unit, uint32 spellId)
+{
+    Aura const* aura = unit->GetAura(spellId);
+    return aura && aura->GetId() == spellId;
+}
+
+void GrantDevilsClaws(Unit* unit, uint32 buffId, int32 durationMs)
+{
+    Aura* claws = unit->GetAura(buffId, unit->GetGUID());
+    int32 const left = claws ? std::max(0, claws->GetDuration()) : 0;
+    if (!claws)
+        claws = unit->AddAura(buffId, unit);
+    if (!claws)
+        return;
+    int32 const total = std::min(left + durationMs, DevilsClawsCapMs);
+    claws->SetMaxDuration(total);
+    claws->SetDuration(total);
+}
+
+void GrantDevilsClawsForTalents(Unit* unit, int32 durationMs)
+{
+    if (HasExactAura(unit, DevilsClawsTalent))
+        GrantDevilsClaws(unit, DevilsClawsBuff, durationMs);
+    if (HasExactAura(unit, DevilsClawsTalentCoa))
+        GrantDevilsClaws(unit, DevilsClawsBuffCoa, durationMs);
+}
+
+bool SpawnsDoppelganger(Unit* owner, uint32 auraId)
+{
+    for (uint32 doppelganger : Doppelgangers)
+        if (HasExactAura(owner, doppelganger))
+            return doppelganger == auraId;
+    return false;
+}
+
+bool IsOwnDoppelganger(uint32 entry)
+{
+    CreatureTemplate const* creature = sObjectMgr->GetCreatureTemplate(entry);
+    return creature && !creature->ScriptID && creature->AIName == DoppelgangerAI &&
+        creature->Name == DoppelgangerName;
+}
+
+float MetamorphosisVsPlayers(Unit* target, Unit* attacker)
+{
+    if (!target || !attacker || target == attacker || !attacker->IsPlayer() ||
+        !target->IsCharmedOwnedByPlayerOrPlayer() || !HasExactAura(attacker, DemonicReoccurenceTrade))
+        return 1.0f;
+    for (uint32 metamorphosis : Metamorphoses)
+    {
+        AuraEffect const* bonus = attacker->GetAuraEffect(metamorphosis, EFFECT_2, attacker->GetGUID());
+        if (!bonus || bonus->GetId() != metamorphosis || bonus->GetAmount() <= 0)
+            continue;
+        if (!attacker->IsValidAttackTarget(target))
+            return 1.0f;
+        int32 const amount = bonus->GetAmount();
+        return float(100 + amount - std::min(amount, MetamorphosisPvpCut)) / float(100 + amount);
+    }
+    return 1.0f;
+}
+}
+
+class wcme_b42c_spell_data : public GlobalScript
+{
+public:
+    wcme_b42c_spell_data() : GlobalScript("wcme_b42c_spell_data", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* /*affectSpell*/, SpellInfo const* checkSpell, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (!affected && mod && checkSpell && mod->spellId == WcmeB42C::DebilitatingRoar &&
+            mod->op == SPELLMOD_DURATION && WcmeB42C::IsChallengingShout(checkSpell->Id))
+            affected = true;
+    }
+};
+
+class wcme_b42c_unit_hooks : public UnitScript
+{
+public:
+    wcme_b42c_unit_hooks() : UnitScript("wcme_b42c_unit_hooks", true, { UNITHOOK_MODIFY_MELEE_DAMAGE,
+        UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
+    {
+        if (!damage)
+            return;
+        float const factor = WcmeB42C::MetamorphosisVsPlayers(target, attacker);
+        if (factor < 1.0f)
+            damage = uint32(damage * factor);
+    }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* /*spellInfo*/) override
+    {
+        if (damage <= 0)
+            return;
+        float const factor = WcmeB42C::MetamorphosisVsPlayers(target, attacker);
+        if (factor < 1.0f)
+            damage = int32(damage * factor);
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* /*spellInfo*/)
+        override
+    {
+        if (!damage)
+            return;
+        float const factor = WcmeB42C::MetamorphosisVsPlayers(target, attacker);
+        if (factor < 1.0f)
+            damage = uint32(damage * factor);
+    }
+};
+
+class spell_wcme_b42c_debilitating_shout : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b42c_debilitating_shout);
+
+    void CutCooldown()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player)
+            return;
+        AuraEffect const* cut = player->GetAuraEffect(WcmeB42C::DebilitatingRoar, EFFECT_1);
+        uint32 const shout = GetSpellInfo()->Id;
+        if (cut && cut->GetId() == WcmeB42C::DebilitatingRoar && cut->GetAmount() < 0 &&
+            player->HasSpellCooldown(shout))
+            player->ModifySpellCooldown(shout, cut->GetAmount());
+    }
+
+    void EchoOnCoaShout(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (GetSpellInfo()->Id != WcmeB42C::ChallengingShoutCoa || !caster || !target || target == caster ||
+            !WcmeB42C::HasExactAura(caster, WcmeB42C::ChallengingEcho))
+            return;
+        caster->AddAura(WcmeB42C::ChallengingShout, target);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b42c_debilitating_shout::CutCooldown);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b42c_debilitating_shout::EchoOnCoaShout, EFFECT_0,
+            SPELL_EFFECT_APPLY_AURA);
+    }
+};
+
+class spell_wcme_b42c_desynchronization : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b42c_desynchronization);
+
+    void Resync(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        bool const chronoCopy = GetId() == WcmeB42C::DesynchronizationChrono;
+        if (!caster || (chronoCopy && caster->IsPlayer() &&
+            UsesAscensionClassMechanics(caster->ToPlayer(), CLASS_CHRONOMANCER)))
+            return;
+        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_DEATH || !target->IsInWorld() ||
+            !target->IsAlive() || !caster->IsAlive() || !caster->IsInWorld() || caster->GetMap() != target->GetMap() ||
+            !caster->InSamePhase(target) || !caster->IsValidAttackTarget(target))
+            return;
+        caster->CastSpell(target, chronoCopy ? WcmeB42C::ResynchronizationChrono : WcmeB42C::Resynchronization, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b42c_desynchronization::Resync, EFFECT_0,
+            SPELL_AURA_MOD_DISARM, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b42c_devils_claws : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b42c_devils_claws);
+
+    void Grant(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        bool const berserk = spell && std::find(WcmeB42C::Berserks.begin(), WcmeB42C::Berserks.end(), spell->Id) !=
+            WcmeB42C::Berserks.end();
+        WcmeB42C::GrantDevilsClaws(GetTarget(), GetId() == WcmeB42C::DevilsClawsTalentCoa ?
+            WcmeB42C::DevilsClawsBuffCoa : WcmeB42C::DevilsClawsBuff,
+            berserk ? WcmeB42C::DevilsClawsBerserkMs : WcmeB42C::DevilsClawsCastMs);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b42c_devils_claws::Grant, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b42c_devils_claws_cataclysm : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b42c_devils_claws_cataclysm);
+
+    void SkipForceCast(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Grant()
+    {
+        if (Unit* caster = GetCaster())
+            WcmeB42C::GrantDevilsClawsForTalents(caster, WcmeB42C::DevilsClawsCastMs);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b42c_devils_claws_cataclysm::SkipForceCast, EFFECT_ALL,
+            SPELL_EFFECT_FORCE_CAST);
+        AfterCast += SpellCastFn(spell_wcme_b42c_devils_claws_cataclysm::Grant);
+    }
+};
+
+class spell_wcme_b42c_doppelganger : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b42c_doppelganger);
+
+    void Spawn(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        SpellInfo const* summon = sSpellMgr->GetSpellInfo(GetSpellInfo()->Effects[aurEff->GetEffIndex()].TriggerSpell);
+        if (!summon || !owner->IsInWorld() || summon->Effects[EFFECT_0].MiscValue <= 0 ||
+            !WcmeB42C::SpawnsDoppelganger(owner, GetId()) ||
+            !WcmeB42C::IsOwnDoppelganger(uint32(summon->Effects[EFFECT_0].MiscValue)))
+            return;
+        uint32 const lifeMs = uint32(std::max(1000, summon->GetMaxDuration()));
+        TempSummon* copy = owner->SummonCreature(uint32(summon->Effects[EFFECT_0].MiscValue), owner->GetPosition(),
+            TEMPSUMMON_TIMED_DESPAWN, lifeMs);
+        if (!copy)
+            return;
+        copy->SetFaction(owner->GetFaction());
+        copy->SetLevel(owner->GetLevel());
+        copy->SetMaxHealth(owner->GetMaxHealth());
+        copy->SetHealth(owner->GetMaxHealth());
+        copy->SetReactState(REACT_PASSIVE);
+        copy->SetSpeed(MOVE_RUN, owner->GetSpeedRate(MOVE_RUN));
+        copy->SetWalk(false);
+        owner->CastSpell(copy, WcmeB42C::CloneMe, true);
+        std::vector<std::pair<Unit*, float>> enemies;
+        for (auto const& [guid, threat] : owner->GetThreatMgr().GetThreatenedByMeList())
+            if (Unit* enemy = threat->GetOwner())
+                enemies.emplace_back(enemy, threat->GetThreat());
+        for (auto const& [enemy, threat] : enemies)
+            if (enemy->IsAlive() && enemy->IsInWorld() && enemy->GetMap() == copy->GetMap())
+                enemy->GetThreatMgr().AddThreat(copy, threat + 1.0f, nullptr, true, true);
+        Position const away = copy->GetFirstCollisionPosition(WcmeB42C::DoppelgangerRunYards,
+            frand(0.0f, 2.0f * float(M_PI)));
+        copy->GetMotionMaster()->MovePoint(0, away);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b42c_doppelganger::Spawn, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b42c_spell_data();`n" +
+    "    new wcme_b42c_unit_hooks();`n" +
+    "    RegisterSpellScript(spell_wcme_b42c_debilitating_shout);`n" +
+    "    RegisterSpellScript(spell_wcme_b42c_desynchronization);`n" +
+    "    RegisterSpellScript(spell_wcme_b42c_devils_claws);`n" +
+    "    RegisterSpellScript(spell_wcme_b42c_devils_claws_cataclysm);`n" +
+    "    RegisterSpellScript(spell_wcme_b42c_doppelganger);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 42 group D (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Destructive Bargain (talent 36947, 277185; Mystic Enchant 1693421 teaches the same spell): the stacking buff's
+#   casting speed and mana cost modifiers (277186) and its global cooldown cut (277187) also reach every Beam of
+#   Hatred rank (278000 and 902186 casts, their bolts), which carry no class flags (wcme_b42d_spell_mods). The damage
+#   against monsters is a bonus-table rule (data).
+# - Direct Command (Mystic Enchant copy 966052): its text says it does not stack with the talent (283666), which is
+#   always at least as strong. The bonus table gets a lacks:<id|id> condition (the owner has none of those auras), and
+#   966052's rules use lacks:283666.
+# - Devouring (talent 37141, 281521; Mystic Enchant 1693084; Mystic Enchant copy 81211): the refresh helpers (281523,
+#   986189) refresh the caster's own Devouring Plague of any rank, stock or CoA, instead of rank 1 only, and 281523
+#   also the Devour Mind disease that uses Devouring Plague's modifiers (spell_wcme_b42d_devouring_refresh).
+# - Divine Guidance (talent 36595, 272883) and Divine Judgement (36596, 272884; Mystic Enchants 1692610, 1692609):
+#   their buffs (272885 healing, 272886 damage) spend one charge per Penance bolt (heal bolts for Guidance, damage
+#   bolts, Icy Penance's included, for Judgement). Each spent charge cuts the active cooldown of every Penance and Icy
+#   Penance by 272889's 1 sec; a Guidance bolt also heals up to 5 group members within 8 yards of its target with
+#   Penitent Blessing (272888), a Judgement bolt also casts Penitent Burst (272887) at its target, which hits up to 5
+#   enemies within 8 yards (spell_wcme_b42d_penance_empowerment). The damage bonus is bonus-table rules (data).
+Write-Host "Patch: ability review batch 42 group D (Destructive Bargain to Divine Judgement)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 42 group D (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB42D
+{
+static constexpr uint32 DestructiveBargainBuff = 277186;
+static constexpr uint32 DestructiveBargainCooldown = 277187;
+static constexpr uint32 DivineGuidanceBuff = 272885;
+static constexpr uint32 PenitentBurst = 272887;
+static constexpr uint32 PenitentBlessing = 272888;
+static constexpr uint32 PenanceCooldownCut = 272889;
+static constexpr int32 PenanceCooldownCutFallback = -1000;
+static constexpr float PenanceSplashYards = 8.0f;
+static constexpr std::size_t PenanceSplashAllies = 5;
+static constexpr std::array<uint32, 2> PenanceHealBolts = { 47750, 1147750 };
+static constexpr std::array<uint32, 4> PenanceDamageBolts = { 47666, 1147666, 92758, 271324 };
+
+bool Named(SpellInfo const* info, char const* name)
+{
+    return info && info->SpellName[0] && std::strcmp(info->SpellName[0], name) == 0;
+}
+
+template <std::size_t N>
+bool InChains(SpellInfo const* info, std::array<uint32, N> const& firstRanks)
+{
+    if (!info)
+        return false;
+    uint32 const first = sSpellMgr->GetFirstSpellInChain(info->Id);
+    return std::find(firstRanks.begin(), firstRanks.end(), first) != firstRanks.end();
+}
+
+void CutPenanceCooldowns(Player* player)
+{
+    SpellInfo const* cut = sSpellMgr->GetSpellInfo(PenanceCooldownCut);
+    int32 const delta = cut ? cut->Effects[EFFECT_0].CalcValue() : PenanceCooldownCutFallback;
+    if (delta >= 0)
+        return;
+    std::vector<uint32> penances;
+    for (auto const& [spellId, cooldown] : player->GetSpellCooldownMap())
+    {
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
+        if (Named(info, "Penance") || Named(info, "Icy Penance"))
+            penances.push_back(spellId);
+    }
+    for (uint32 spellId : penances)
+    {
+        if (player->GetSpellCooldownDelay(spellId) <= uint32(-delta))
+            player->RemoveSpellCooldown(spellId, true);
+        else
+            player->ModifySpellCooldown(spellId, delta);
+    }
+}
+
+void Bless(Unit* owner, Unit* center, AuraEffect const* aurEff)
+{
+    std::list<Unit*> allies;
+    Acore::AnyFriendlyUnitInObjectRangeCheck check(center, owner, PenanceSplashYards);
+    Acore::UnitListSearcher<Acore::AnyFriendlyUnitInObjectRangeCheck> searcher(center, allies, check);
+    Cell::VisitObjects(center, searcher, PenanceSplashYards);
+    allies.remove_if([owner](Unit* ally) { return !owner->IsInRaidWith(ally); });
+    allies.sort([center](Unit* left, Unit* right) { return center->GetExactDist(left) < center->GetExactDist(right); });
+    if (allies.size() > PenanceSplashAllies)
+        allies.resize(PenanceSplashAllies);
+    for (Unit* ally : allies)
+        owner->CastSpell(ally, PenitentBlessing, true, nullptr, aurEff);
+}
+}
+
+class wcme_b42d_spell_mods : public GlobalScript
+{
+public:
+    wcme_b42d_spell_mods() : GlobalScript("wcme_b42d_spell_mods", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* /*mod*/,
+        bool& affected) override
+    {
+        if ((affect->Id == WcmeB42D::DestructiveBargainBuff || affect->Id == WcmeB42D::DestructiveBargainCooldown) &&
+            check->SpellFamilyName == SPELLFAMILY_WARLOCK && WcmeB42D::Named(check, "Beam of Hatred"))
+            affected = true;
+    }
+};
+
+class spell_wcme_b42d_devouring_refresh : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b42d_devouring_refresh);
+
+    void HandleRefresh(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* caster = GetOriginalCaster() ? GetOriginalCaster() : GetCaster();
+        Unit* target = GetHitUnit();
+        int32 const plague = GetSpellInfo()->Effects[effIndex].MiscValue;
+        if (!caster || !target || plague <= 0)
+            return;
+        if (Aura* aura = target->GetAuraOfRankedSpellOrTwin(uint32(plague), caster->GetGUID()))
+            aura->RefreshDuration();
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b42d_devouring_refresh::HandleRefresh, EFFECT_ALL,
+            SPELL_EFFECT_ASCENSION_REFRESH_AURA);
+    }
+};
+
+class spell_wcme_b42d_penance_empowerment : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b42d_penance_empowerment);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB42D::PenitentBurst, WcmeB42D::PenitentBlessing });
+    }
+
+    bool Heals() const
+    {
+        return GetId() == WcmeB42D::DivineGuidanceBuff;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        if (!GetTarget()->IsPlayer())
+            return false;
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return Heals() ? WcmeB42D::InChains(spell, WcmeB42D::PenanceHealBolts) :
+            WcmeB42D::InChains(spell, WcmeB42D::PenanceDamageBolts);
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Player* owner = GetTarget()->ToPlayer();
+        if (!owner)
+            return;
+        Unit* target = eventInfo.GetActionTarget();
+        if (target && target->IsAlive() && target->IsInMap(owner))
+        {
+            if (Heals())
+                WcmeB42D::Bless(owner, target, aurEff);
+            else
+                owner->CastSpell(target, WcmeB42D::PenitentBurst, true, nullptr, aurEff);
+        }
+        WcmeB42D::CutPenanceCooldowns(owner);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b42d_penance_empowerment::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b42d_penance_empowerment::HandleProc, EFFECT_2,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b42d_spell_mods();`n" +
+    "    RegisterSpellScript(spell_wcme_b42d_devouring_refresh);`n" +
+    "    RegisterSpellScript(spell_wcme_b42d_penance_empowerment);`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionMysticEnchantBonus.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$kind = "        Pet,`n        NoPet`n    };`n"
+$parse = "    if (text.starts_with(`"knows:`"))`n"
+$holds = "        case BonusCondition::Kind::Knows:`n"
+foreach ($anchor in @($kind, $parse, $holds)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionMysticEnchantBonus.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$lacksParse = @'
+    // Wildcard (patch 55): ability review batch 42 group D (20 Dec 2026). lacks:<id|id> holds while the owner has
+    // none of those auras.
+    if (text.starts_with("lacks:"))
+    {
+        condition.What = BonusCondition::Kind::Lacks;
+        condition.Spells = Ids(text.substr(6), '|');
+        if (condition.Spells.empty())
+            return {};
+        return condition;
+    }
+
+'@
+$lacksHolds = @'
+        case BonusCondition::Kind::Lacks:
+            return std::none_of(condition.Spells.begin(), condition.Spells.end(),
+                [owner](uint32 spell) { return owner->HasAura(spell); });
+
+'@
+$text = $text.Replace($kind, "        Pet,`n        NoPet,`n        Lacks`n    };`n")
+$text = $text.Replace($parse, $lacksParse.Replace("`r`n", "`n") + $parse)
+$text = $text.Replace($holds, $lacksHolds.Replace("`r`n", "`n") + $holds)
+Set-Content $file $text -NoNewline
+}
