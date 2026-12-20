@@ -24168,3 +24168,761 @@ $text = $text.Replace($holds, "        case Condition::Kind::CastTime:`n        
     "        }`n" + $holds)
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 46 group G (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Fury of the Eagle (ability 36983, 277595; Mystic Enchant 852289 teaches it): each of its strikes (277596) hits
+#   at most 5 enemies, as the text says (wcme_b46g_spell_data).
+# - Garden of Growth (talent 37246, 282188 and Mystic Enchant 1693147; Mystic Enchant 702 (84375)): when a copy's
+#   Garden of Growth stack (282189, 84376) reaches its maximum on the healed ally, the stacks are spent, every Living
+#   Seed of yours within the copy's range of that ally blooms without being used up, and then the copy that says so
+#   plants Living Seed on that ally (your best known Living Seed rank's percent of the critical heal, 30% when you
+#   know none) (spell_wcme_b46g_garden_of_growth).
+# - Gathering Dread (talent 43127, 288927; Mystic Enchant 4309): at 15 stacks of Dread (288928) you gain its
+#   duration helper (288929: Reign of Dread lasts 2.5 sec longer), and Dread and the helper leave when Reign of Dread
+#   (every rank, CoA 1118800) ends (spell_wcme_b46g_dread, spell_wcme_b46g_reign_of_dread).
+# - Glacial Rune (ability 138249, 280835; Mystic Enchant 850147 teaches it; Runemaster 807842): the freeze (280836,
+#   805730) holds one target at a time (wcme_b46g_spell_data) and lasts at most 8 sec on players (SpellMgr.cpp).
+# - Glimmer of Light (talent 36993, 277692 and Mystic Enchant 1693426): the stacks (277693) carry no proc charge, so
+#   Flash of Light no longer uses them up (wcme_b46g_spell_data); a Holy Shock heal (every rank, CoA copies) removes
+#   them once it has landed on all its targets (spell_wcme_b46g_glimmer_consume). The Epic copy (979202, Mystic
+#   Enchant 1591180): Holy Shock heals plant Glimmer of Light (979201) on the ally, at most 3 at a time and never
+#   on your Beacon of Light targets (53563, 1153563, 1253563, 1567798); your direct heals on an ally with it heal 15%
+#   more (979203), 30% for Flash of Light (spell_wcme_b46g_glimmer_epic).
+Write-Host "Patch: ability review batch 46 group G (Fury, Garden, Gathering Dread, Glacial Rune, Glimmer)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 46 group G (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB46G
+{
+struct GardenCopy
+{
+    uint32 Talent;
+    uint32 Stack;
+    bool Plants;
+    float BloomYards;
+};
+
+struct SeedKind
+{
+    uint32 Seed;
+    uint32 Bloom;
+};
+
+static constexpr std::array<GardenCopy, 2> Gardens = { {
+    { 282188, 282189, true, 30.0f }, { 84375, 84376, false, 20.0f } } };
+static constexpr std::array<SeedKind, 2> Seeds = { { { 48504, 48503 }, { 1148504, 1148503 } } };
+static constexpr std::array<uint32, 6> LivingSeedRanks = { 48496, 48499, 48500, 1148496, 1148499, 1148500 };
+static constexpr uint32 BronzebeardRanks = 1100000;
+static constexpr int32 DefaultSeedPct = 30;
+static constexpr uint32 FuryOfTheEagleHit = 277596;
+static constexpr uint32 FuryOfTheEagleTargets = 5;
+static constexpr std::array<uint32, 2> GlacialRuneFreezes = { 280836, 805730 };
+static constexpr uint32 DreadFullStack = 288929;
+static constexpr uint32 Dread = 288928;
+static constexpr uint32 GlimmerStacks = 277693;
+static constexpr uint32 EpicGlimmer = 979201;
+static constexpr uint32 EpicGlimmerShare = 979203;
+static constexpr uint32 EpicGlimmerHeal = 979200;
+static constexpr size_t EpicGlimmerLimit = 3;
+static constexpr std::array<uint32, 4> BeaconsOfLight = { 53563, 1153563, 1253563, 1567798 };
+static constexpr uint32 FlashOfLightFlag = 0x40000000;
+static constexpr uint32 HolyShockFlag = 0x10000;
+
+GardenCopy const* FindGarden(uint32 talent)
+{
+    for (GardenCopy const& copy : Gardens)
+        if (copy.Talent == talent)
+            return &copy;
+    return nullptr;
+}
+
+std::list<Unit*> AlliesAround(Unit* center, Unit* caster, float yards)
+{
+    std::list<Unit*> units;
+    Acore::AnyFriendlyUnitInObjectRangeCheck check(center, caster, yards);
+    Acore::UnitListSearcher<Acore::AnyFriendlyUnitInObjectRangeCheck> searcher(center, units, check);
+    Cell::VisitObjects(center, searcher, yards);
+    units.push_back(center);
+    units.sort();
+    units.unique();
+    return units;
+}
+
+void PlantSeed(Unit* owner, Unit* ally, uint32 healed)
+{
+    AuraEffect const* best = nullptr;
+    for (uint32 rank : LivingSeedRanks)
+        if (AuraEffect const* known = owner->GetAuraEffect(rank, EFFECT_0))
+            if (known->GetId() == rank && (!best || known->GetAmount() > best->GetAmount()))
+                best = known;
+    uint32 const seed = best && best->GetId() > BronzebeardRanks ? Seeds[1].Seed : Seeds[0].Seed;
+    int32 const pct = best ? best->GetAmount() : DefaultSeedPct;
+    int32 const amount = int32(CalculatePct(healed, pct));
+    if (amount > 0)
+        owner->CastCustomSpell(seed, SPELLVALUE_BASE_POINT0, amount, ally, true, nullptr, best);
+}
+
+void BloomSeeds(Unit* owner, Unit* center, float yards)
+{
+    for (Unit* ally : AlliesAround(center, owner, yards))
+        for (SeedKind const& kind : Seeds)
+        {
+            AuraEffect const* seed = ally->GetAuraEffect(kind.Seed, EFFECT_0, owner->GetGUID());
+            if (seed && seed->GetId() == kind.Seed && seed->GetAmount() > 0)
+                ally->CastCustomSpell(kind.Bloom, SPELLVALUE_BASE_POINT0, seed->GetAmount(), ally, true, nullptr, seed,
+                    owner->GetGUID());
+        }
+}
+
+bool HasBeaconFrom(Unit* ally, ObjectGuid owner)
+{
+    return std::any_of(BeaconsOfLight.begin(), BeaconsOfLight.end(), [ally, owner](uint32 beacon)
+        {
+            Aura const* aura = ally->GetAura(beacon, owner);
+            return aura && aura->GetId() == beacon;
+        });
+}
+
+bool IsPaladinSpell(SpellInfo const* spell, uint8 word, uint32 flag)
+{
+    return spell && spell->SpellFamilyName == SPELLFAMILY_PALADIN && (spell->SpellFamilyFlags[word] & flag);
+}
+}
+
+class wcme_b46g_spell_data : public GlobalScript
+{
+public:
+    wcme_b46g_spell_data() : GlobalScript("wcme_b46g_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == WcmeB46G::FuryOfTheEagleHit)
+            info->MaxAffectedTargets = WcmeB46G::FuryOfTheEagleTargets;
+        else if (std::find(WcmeB46G::GlacialRuneFreezes.begin(), WcmeB46G::GlacialRuneFreezes.end(), info->Id) !=
+            WcmeB46G::GlacialRuneFreezes.end())
+            info->AttributesEx5 |= SPELL_ATTR5_LIMIT_N;
+        else if (info->Id == WcmeB46G::GlimmerStacks)
+            info->ProcCharges = 0;
+        else if (info->Id == WcmeB46G::EpicGlimmer)
+            info->AttributesEx5 &= ~SPELL_ATTR5_LIMIT_N;
+    }
+};
+
+class spell_wcme_b46g_garden_of_growth : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b46g_garden_of_growth);
+
+    void Bloom(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        Unit* ally = eventInfo.GetActionTarget();
+        HealInfo const* heal = eventInfo.GetHealInfo();
+        WcmeB46G::GardenCopy const* copy = WcmeB46G::FindGarden(GetId());
+        if (!owner->IsPlayer() || !ally || !heal || !copy)
+            return;
+        Aura* stacks = ally->GetAura(copy->Stack, owner->GetGUID());
+        if (!stacks || stacks->GetId() != copy->Stack || stacks->GetStackAmount() < stacks->GetSpellInfo()->StackAmount)
+            return;
+        stacks->Remove();
+        WcmeB46G::BloomSeeds(owner, ally, copy->BloomYards);
+        if (copy->Plants)
+            WcmeB46G::PlantSeed(owner, ally, heal->GetHeal());
+    }
+
+    void Register() override
+    {
+        AfterEffectProc += AuraEffectProcFn(spell_wcme_b46g_garden_of_growth::Bloom, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b46g_dread : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b46g_dread);
+
+    void Gather(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* owner = GetTarget();
+        if (GetStackAmount() >= GetSpellInfo()->StackAmount && !owner->HasAura(WcmeB46G::DreadFullStack))
+            owner->CastSpell(owner, WcmeB46G::DreadFullStack, true);
+    }
+
+    void Release(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(WcmeB46G::DreadFullStack);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b46g_dread::Gather, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER,
+            AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b46g_dread::Release, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b46g_reign_of_dread : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b46g_reign_of_dread);
+
+    void End(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* owner = GetTarget();
+        owner->RemoveAurasDueToSpell(WcmeB46G::Dread);
+        owner->RemoveAurasDueToSpell(WcmeB46G::DreadFullStack);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b46g_reign_of_dread::End, EFFECT_1,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b46g_glimmer_consume : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b46g_glimmer_consume);
+
+    void Consume()
+    {
+        if (Unit* caster = GetCaster())
+            caster->RemoveAurasDueToSpell(WcmeB46G::GlimmerStacks);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b46g_glimmer_consume::Consume);
+    }
+};
+
+class spell_wcme_b46g_glimmer_epic : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b46g_glimmer_epic);
+
+    std::deque<ObjectGuid> _glimmers;
+
+    bool DirectHeal(ProcEventInfo& eventInfo)
+    {
+        HealInfo const* heal = eventInfo.GetHealInfo();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return GetTarget()->IsPlayer() && heal && heal->GetHeal() && spell && eventInfo.GetActionTarget() &&
+            spell->Id != WcmeB46G::EpicGlimmerHeal && !(eventInfo.GetTypeMask() & PERIODIC_PROC_FLAG_MASK);
+    }
+
+    void Share(Unit* owner, Unit* ally, uint32 healed, SpellInfo const* spell)
+    {
+        SpellInfo const* share = sSpellMgr->GetSpellInfo(WcmeB46G::EpicGlimmerShare);
+        SpellInfo const* glimmerHeal = sSpellMgr->GetSpellInfo(WcmeB46G::EpicGlimmerHeal);
+        if (!share || !glimmerHeal)
+            return;
+        int32 pct = share->Effects[EFFECT_0].CalcValue(owner);
+        if (WcmeB46G::IsPaladinSpell(spell, 0, WcmeB46G::FlashOfLightFlag))
+            pct *= 2;
+        uint32 const amount = CalculatePct(healed, pct);
+        if (!amount)
+            return;
+        HealInfo extra(owner, ally, amount, glimmerHeal, glimmerHeal->GetSchoolMask());
+        owner->HealBySpell(extra);
+    }
+
+    void Plant(Unit* owner, Unit* ally)
+    {
+        ObjectGuid const ownerGuid = owner->GetGUID();
+        ObjectGuid const allyGuid = ally->GetGUID();
+        _glimmers.erase(std::remove_if(_glimmers.begin(), _glimmers.end(), [owner, ownerGuid, allyGuid](ObjectGuid guid)
+            {
+                Unit* holder = ObjectAccessor::GetUnit(*owner, guid);
+                return guid == allyGuid || !holder || !holder->HasAura(WcmeB46G::EpicGlimmer, ownerGuid);
+            }), _glimmers.end());
+        owner->CastSpell(ally, WcmeB46G::EpicGlimmer, true);
+        if (!ally->HasAura(WcmeB46G::EpicGlimmer, ownerGuid))
+            return;
+        _glimmers.push_back(allyGuid);
+        while (_glimmers.size() > WcmeB46G::EpicGlimmerLimit)
+        {
+            if (Unit* oldest = ObjectAccessor::GetUnit(*owner, _glimmers.front()))
+                oldest->RemoveAurasDueToSpell(WcmeB46G::EpicGlimmer, ownerGuid);
+            _glimmers.pop_front();
+        }
+    }
+
+    void Glimmer(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Unit* ally = eventInfo.GetActionTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        bool const beacon = WcmeB46G::HasBeaconFrom(ally, owner->GetGUID());
+        if (ally->HasAura(WcmeB46G::EpicGlimmer, owner->GetGUID()))
+        {
+            if (beacon)
+                ally->RemoveAurasDueToSpell(WcmeB46G::EpicGlimmer, owner->GetGUID());
+            else
+                Share(owner, ally, eventInfo.GetHealInfo()->GetHeal(), spell);
+        }
+        if (!beacon && WcmeB46G::IsPaladinSpell(spell, 1, WcmeB46G::HolyShockFlag) && owner->IsFriendlyTo(ally))
+            Plant(owner, ally);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b46g_glimmer_epic::DirectHeal);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b46g_glimmer_epic::Glimmer, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b46g_spell_data();`n" +
+    "    RegisterSpellScript(spell_wcme_b46g_garden_of_growth);`n" +
+    "    RegisterSpellScript(spell_wcme_b46g_dread);`n" +
+    "    RegisterSpellScript(spell_wcme_b46g_reign_of_dread);`n" +
+    "    RegisterSpellScript(spell_wcme_b46g_glimmer_consume);`n" +
+    "    RegisterSpellScript(spell_wcme_b46g_glimmer_epic);`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/game/Spells/SpellMgr.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$limit = "    if (spellproto->Id == 2305072)`n        return 8 * IN_MILLISECONDS;`n"
+if (([regex]::Matches($text, [regex]::Escape($limit))).Count -ne 1) {
+    throw "Core changed: SpellMgr.cpp has no single Hypnosis copy 2305072 player limit"
+}
+$text = $text.Replace($limit, $limit +
+    "    // Wildcard (patch 55): Glacial Rune's freeze (280836, Runemaster 805730) states 8 sec against players.`n" +
+    "    if (spellproto->Id == 280836 || spellproto->Id == 805730)`n" +
+    "        return 8 * IN_MILLISECONDS;`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 46 group H (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Gloaming Embrace (talent 36588, 272808; Mystic Enchant 1692606): casting Shadow Dance (51713, 1151713, 1251713,
+#   271999, 1569654) with the talent puts Shadow Mark (272811, 5 charges) on enemies within 8 yards
+#   (spell_wcme_b46h_gloaming_dance). The talent's proc row listens to melee and ranged abilities; an Ambush, Ravage
+#   or Deadly Throw hit (every obtainable rank, stock and CoA) on a target you marked uses one mark and grants
+#   Gloaming Embrace (272813) in place of the data's own trigger (spell_wcme_b46h_gloaming_embrace).
+# - Grape Shot (ability 36901, ranks 276634 to 276642; Mystic Enchant 852273 teaches it): its damage adds
+#   (spell power + ranged attack power) x 0.0625 per combo point (spell_wcme_b46h_grape_shot).
+# - Grasping Roots (ability 37370, 283493, Mystic Enchant 852350 teaches it; Mystic Enchant 3543 (955101) teaches
+#   1584779): either cast strikes with 955107 (level x 4 base) every enemy in a 10 yard line ahead
+#   (spell_wcme_b46h_grasping_roots, spell_wcme_b46h_grasping_roots_strike) and roots it for 3 sec with 955105;
+#   when the root runs out the enemy is pulled back to where you cast (spell_wcme_b46h_grasping_roots_hold).
+# - Heartchill (talent 138345, 289466; Mystic Enchant 850216 teaches it): a Heartchill that interrupts a cast also
+#   applies its slow (289468) to the target (wcme_b46h_spell_hooks).
+# - Hemal Excision (ability 138284, 281200; Mystic Enchant 850176 teaches it): the curses it removes are kept on the
+#   10 sec window aura (281202, spell_wcme_b46h_hemal_window), which turns the ability into Excision (281201); Excision
+#   places them on an enemy with their stacks and remaining time (spell_wcme_b46h_hemal_excision,
+#   spell_wcme_b46h_excision). Curses with their own spell scripts are not kept, and curses not cast by a player or
+#   a player's pet are not placed on players or their pets.
+Write-Host "Patch: ability review batch 46 group H (Gloaming Embrace, Grape Shot, Grasping Roots, Heartchill, Hemal Excision)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 46 group H (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB46H
+{
+struct SiphonedCurse
+{
+    uint32 SpellId;
+    ObjectGuid Caster;
+    int32 Duration;
+    uint8 Stacks;
+    bool PlayerCast;
+};
+
+static constexpr uint32 GloamingEmbrace = 272808;
+static constexpr uint32 ShadowMark = 272811;
+static constexpr uint32 GloamingBuff = 272813;
+static constexpr std::array<uint32, 52> MarkConsumers = { {
+    8676, 8724, 8725, 11267, 11268, 11269, 27441, 48689, 48690, 48691,
+    1108676, 1108724, 1108725, 1111267, 1111268, 1111269, 1127441, 1148689, 1148690, 1148691,
+    6785, 6787, 6790, 6791, 9866, 9867, 27005, 48578, 48579,
+    1106785, 1106787, 1109866, 1109867, 1127005, 1148578, 1148579,
+    803851, 803859, 803860, 803861, 803862, 803863, 803864,
+    26679, 26803, 26804, 26805, 48673, 48674, 1126679, 1148673, 1148674 } };
+static constexpr float GrapeShotPowerPerCombo = 0.0625f;
+static constexpr uint32 RootsStrike = 955107;
+static constexpr uint32 RootsHold = 955105;
+static constexpr int32 RootsHoldMs = 3000;
+static constexpr int32 RootsDamagePerLevel = 4;
+static constexpr float RootsReach = 10.0f;
+static constexpr float RootsHalfWidth = 2.5f;
+static constexpr uint32 Heartchill = 289466;
+static constexpr uint32 HeartchillSlow = 289468;
+static constexpr uint32 HemalExcision = 281200;
+static constexpr uint32 Excision = 281201;
+static constexpr uint32 HemalWindow = 281202;
+
+bool CanSiphon(Aura const* aura)
+{
+    SpellScriptsBounds const scripts = sObjectMgr->GetSpellScriptsBounds(aura->GetId());
+    return scripts.first == scripts.second;
+}
+
+bool CanPlace(SiphonedCurse const& curse, Unit const* target)
+{
+    return curse.PlayerCast || !target->IsControlledByPlayer();
+}
+
+bool ConsumesMark(uint32 spellId)
+{
+    return std::find(MarkConsumers.begin(), MarkConsumers.end(), spellId) != MarkConsumers.end();
+}
+
+Aura* MarkOn(Unit* victim, Unit* owner)
+{
+    Aura* mark = victim ? victim->GetAura(ShadowMark, owner->GetGUID()) : nullptr;
+    return mark && mark->GetId() == ShadowMark ? mark : nullptr;
+}
+}
+
+class spell_wcme_b46h_gloaming_embrace : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b46h_gloaming_embrace);
+
+    bool OnMarkedTarget(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && WcmeB46H::ConsumesMark(spell->Id) && WcmeB46H::MarkOn(eventInfo.GetProcTarget(), GetTarget());
+    }
+
+    void Embrace(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        if (Aura* mark = WcmeB46H::MarkOn(eventInfo.GetProcTarget(), owner))
+            mark->DropCharge();
+        owner->CastSpell(owner, WcmeB46H::GloamingBuff, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b46h_gloaming_embrace::OnMarkedTarget);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b46h_gloaming_embrace::Embrace, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b46h_gloaming_dance : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b46h_gloaming_dance);
+
+    void Mark()
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* talent = caster ? caster->GetAuraEffect(WcmeB46H::GloamingEmbrace, EFFECT_0) : nullptr;
+        if (talent && talent->GetId() == WcmeB46H::GloamingEmbrace)
+            caster->CastSpell(caster, WcmeB46H::ShadowMark, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b46h_gloaming_dance::Mark);
+    }
+};
+
+class spell_wcme_b46h_grape_shot : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b46h_grape_shot);
+
+    void AddPower(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        uint8 const combo = caster ? caster->GetComboPoints() : 0;
+        if (!combo)
+            return;
+        float const power = float(caster->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_MAGIC)) +
+            caster->GetTotalAttackPowerValue(RANGED_ATTACK);
+        SetEffectValue(GetEffectValue() + int32(power * WcmeB46H::GrapeShotPowerPerCombo * float(combo)));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b46h_grape_shot::AddPower, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b46h_grasping_roots_hold : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b46h_grasping_roots_hold);
+
+public:
+    void Retract(Position const& origin, float speedXY)
+    {
+        _origin.Relocate(origin.GetPositionX(), origin.GetPositionY(), origin.GetPositionZ() + 1.0f);
+        _speedXY = speedXY > 0.0f ? speedXY : 30.0f;
+        _armed = true;
+    }
+
+private:
+    void PullBack(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (!_armed || GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
+            return;
+        Unit* target = GetTarget();
+        if (!target->IsAlive())
+            return;
+        if (Creature* creature = target->ToCreature())
+            if (creature->isWorldBoss() || creature->IsDungeonBoss() || creature->IsImmuneToKnockback())
+                return;
+        float const speedZ = target->GetExactDist(&_origin) / _speedXY * 0.5f * Movement::gravity;
+        target->GetMotionMaster()->MoveJump(_origin.GetPositionX(), _origin.GetPositionY(), _origin.GetPositionZ(),
+            _speedXY, speedZ);
+        if (Player* player = target->ToPlayer())
+            sScriptMgr->AnticheatSetUnderACKmount(player);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b46h_grasping_roots_hold::PullBack, EFFECT_0,
+            SPELL_AURA_MOD_ROOT, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    Position _origin;
+    float _speedXY = 0.0f;
+    bool _armed = false;
+};
+
+class spell_wcme_b46h_grasping_roots : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b46h_grasping_roots);
+
+    void Launch()
+    {
+        if (Unit* caster = GetCaster())
+            caster->CastCustomSpell(WcmeB46H::RootsStrike, SPELLVALUE_BASE_POINT1,
+                int32(caster->GetLevel()) * WcmeB46H::RootsDamagePerLevel, caster, TRIGGERED_FULL_MASK);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b46h_grasping_roots::Launch);
+    }
+};
+
+class spell_wcme_b46h_grasping_roots_strike : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b46h_grasping_roots_strike);
+
+    void KeepPath(std::list<WorldObject*>& targets)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+        {
+            targets.clear();
+            return;
+        }
+        targets.remove_if([caster](WorldObject* object)
+            {
+                return !caster->HasInLine(object, object->GetObjectSize(), WcmeB46H::RootsHalfWidth) ||
+                    caster->GetExactDist2d(object) > WcmeB46H::RootsReach + object->GetObjectSize();
+            });
+    }
+
+    void Hold(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+        Aura* hold = caster->AddAura(WcmeB46H::RootsHold, target);
+        if (!hold)
+            return;
+        hold->SetMaxDuration(WcmeB46H::RootsHoldMs);
+        hold->SetDuration(WcmeB46H::RootsHoldMs);
+        if (auto* retract = hold->GetScript<spell_wcme_b46h_grasping_roots_hold>("spell_wcme_b46h_grasping_roots_hold"))
+            retract->Retract(caster->GetPosition(), float(GetSpellInfo()->Effects[effIndex].MiscValue) * 0.1f);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b46h_grasping_roots_strike::KeepPath,
+            EFFECT_ALL, TARGET_UNIT_SRC_AREA_ENEMY);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b46h_grasping_roots_strike::Hold, EFFECT_0,
+            SPELL_EFFECT_PULL_TOWARDS);
+    }
+};
+
+class wcme_b46h_spell_hooks : public AllSpellScript
+{
+public:
+    wcme_b46h_spell_hooks() : AllSpellScript("wcme_b46h_spell_hooks", { ALLSPELLHOOK_ON_SUCCESSFUL_INTERRUPT }) { }
+
+    void OnSpellSuccessfulInterrupt(Spell* spell, Unit* target) override
+    {
+        if (!spell || !target || spell->GetSpellInfo()->Id != WcmeB46H::Heartchill || !target->IsAlive())
+            return;
+        if (Unit* caster = spell->GetCaster())
+            caster->CastSpell(target, WcmeB46H::HeartchillSlow, true);
+    }
+};
+
+class spell_wcme_b46h_hemal_window : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b46h_hemal_window);
+
+public:
+    std::vector<WcmeB46H::SiphonedCurse> Curses;
+
+private:
+    void Offer(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        if (!player)
+            return;
+        if (player->GetSpellMap().find(WcmeB46H::Excision) == player->GetSpellMap().end())
+            player->learnSpell(WcmeB46H::Excision, true);
+        player->SetTemporarySpellReplacement(WcmeB46H::HemalExcision, WcmeB46H::Excision);
+    }
+
+    void Withdraw(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        if (!player)
+            return;
+        player->SetTemporarySpellReplacement(WcmeB46H::HemalExcision, 0);
+        if (player->GetSpellMap().find(WcmeB46H::Excision) != player->GetSpellMap().end())
+            player->removeSpell(WcmeB46H::Excision, SPEC_MASK_ALL, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b46h_hemal_window::Offer, EFFECT_0, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b46h_hemal_window::Withdraw, EFFECT_0, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+namespace WcmeB46H
+{
+spell_wcme_b46h_hemal_window* WindowOf(Unit* unit)
+{
+    Aura* window = unit ? unit->GetAura(HemalWindow, unit->GetGUID()) : nullptr;
+    return window ? window->GetScript<spell_wcme_b46h_hemal_window>("spell_wcme_b46h_hemal_window") : nullptr;
+}
+}
+
+class spell_wcme_b46h_hemal_excision : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b46h_hemal_excision);
+
+    void Capture(SpellMissInfo missInfo)
+    {
+        _candidates.clear();
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (missInfo != SPELL_MISS_NONE || !caster || !target)
+            return;
+        DispelChargesList dispellable;
+        target->GetDispellableAuraList(caster, SpellInfo::GetDispelMask(DISPEL_CURSE), dispellable, GetSpellInfo());
+        for (auto const& pair : dispellable)
+            if (Aura const* aura = pair.first; aura && WcmeB46H::CanSiphon(aura))
+            {
+                Unit const* origin = aura->GetCaster();
+                _candidates.push_back({ aura->GetId(), aura->GetCasterGUID(), aura->GetDuration(),
+                    aura->GetStackAmount(), origin && origin->IsControlledByPlayer() });
+            }
+    }
+
+    void Siphon()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || _candidates.empty())
+            return;
+        std::vector<WcmeB46H::SiphonedCurse> taken;
+        for (WcmeB46H::SiphonedCurse const& curse : _candidates)
+            if (!target->GetAura(curse.SpellId, curse.Caster))
+                taken.push_back(curse);
+        if (taken.empty())
+            return;
+        caster->CastSpell(caster, WcmeB46H::HemalWindow, true);
+        if (spell_wcme_b46h_hemal_window* window = WcmeB46H::WindowOf(caster))
+            window->Curses = std::move(taken);
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_wcme_b46h_hemal_excision::Capture);
+        AfterHit += SpellHitFn(spell_wcme_b46h_hemal_excision::Siphon);
+    }
+
+    std::vector<WcmeB46H::SiphonedCurse> _candidates;
+};
+
+class spell_wcme_b46h_excision : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b46h_excision);
+
+    SpellCastResult CheckWindow()
+    {
+        spell_wcme_b46h_hemal_window const* window = WcmeB46H::WindowOf(GetCaster());
+        return window && !window->Curses.empty() ? SPELL_CAST_OK : SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW;
+    }
+
+    void Take()
+    {
+        if (spell_wcme_b46h_hemal_window* window = WcmeB46H::WindowOf(GetCaster()))
+            _curses.swap(window->Curses);
+    }
+
+    void Place(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+        for (WcmeB46H::SiphonedCurse const& curse : _curses)
+        {
+            if (!WcmeB46H::CanPlace(curse, target))
+                continue;
+            if (Aura* aura = caster->AddAura(curse.SpellId, target))
+            {
+                if (curse.Stacks > 1)
+                    aura->SetStackAmount(curse.Stacks);
+                if (curse.Duration > 0)
+                    aura->SetDuration(curse.Duration);
+            }
+        }
+        _curses.clear();
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_b46h_excision::CheckWindow);
+        BeforeCast += SpellCastFn(spell_wcme_b46h_excision::Take);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b46h_excision::Place, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+
+    std::vector<WcmeB46H::SiphonedCurse> _curses;
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b46h_gloaming_embrace);`n" +
+    "    RegisterSpellScript(spell_wcme_b46h_gloaming_dance);`n" +
+    "    RegisterSpellScript(spell_wcme_b46h_grape_shot);`n" +
+    "    RegisterSpellScript(spell_wcme_b46h_grasping_roots_hold);`n" +
+    "    RegisterSpellScript(spell_wcme_b46h_grasping_roots);`n" +
+    "    RegisterSpellScript(spell_wcme_b46h_grasping_roots_strike);`n" +
+    "    new wcme_b46h_spell_hooks();`n" +
+    "    RegisterSpellScript(spell_wcme_b46h_hemal_window);`n" +
+    "    RegisterSpellScript(spell_wcme_b46h_hemal_excision);`n" +
+    "    RegisterSpellScript(spell_wcme_b46h_excision);`n")
+Set-Content $file $text -NoNewline
+}
