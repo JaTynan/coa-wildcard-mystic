@@ -22540,3 +22540,780 @@ $text = $text.Replace($parse, $lacksParse.Replace("`r`n", "`n") + $parse)
 $text = $text.Replace($holds, $lacksHolds.Replace("`r`n", "`n") + $holds)
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 43 group A (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Draining Strikes (talent 36608, 273092; Mystic Enchants 1692621 and 1235424, 1571556): the heal procs only from
+#   spells and abilities that hit a single target (no area effect, no chain) (spell_wcme_b43a_draining_strikes).
+# - Drakhacrisp (37001, 277775; Mystic Enchant 852293 teaches it): while the caster flies, each 250 ms pulse breathes
+#   the fire hit (277777) on everything under the caster instead of summoning the idle anchor (spell_wcme_b43a_
+#   drakhacrisp); the fire hit no longer strips the caster's Clearcasting (wcme_b43a_spell_data).
+# - Duality of Sin (37086, 278555; Mystic Enchant 852312 teaches it): its hidden accumulators (278556, 278557) are
+#   held while the spell is known (wcme_b43a_duality_player); 42 stacks of either power (278558, 278559) grant the
+#   enabler (278560) and losing them takes it away (spell_wcme_b43a_duality_power); the enabler, which a map change
+#   removes, comes back at login and on entering a map while a power is full (wcme_b43a_duality_player); the cast
+#   enters only the full form, Light first when both are full, and leaves the caster sated (278565), which blocks the
+#   next cast (spell_wcme_b43a_duality_of_sin). Angel of Light's Smite and Holy Fire hits fire Divine Way (278563)
+#   and Angel of Death's Shadow ticks fire Dark Vengeance (278564) for the form's share of the hit
+#   (spell_wcme_b43a_angel_of_light, spell_wcme_b43a_angel_of_death); those two never feed the accumulators
+#   (spell_wcme_b43a_duality_accumulator).
+# - Dusk Till Dawn (37305, 283093; Mystic Enchant 1692954): the buff comes only from damaging spells with a cast time
+#   that are not triggered (spell_wcme_b43a_dusk_till_dawn); at 5 stacks Shadowburn gets 5 more targets (283099)
+#   and the next Shadowburn cast uses up both once it has dealt its damage (spell_wcme_b43a_dusk_till_dawn_buff). Every
+#   Shadowburn copy's single-target effects count as a one-target chain, so the +5 jump targets give each copy the
+#   target plus 5 (the CoA copies had no chain count and got one fewer) (wcme_b43a_spell_data).
+# - Ebbing Tides Totem (37586, 285234; Mystic Enchant 852407; same totem 983481; CoA 1589309, Mystic Enchant
+#   1235303): the totem's pulse (983483) is applied by its owner, so the stacks count the owner's heals; 983481's
+#   totem keeps its 4 sec stacks (spell_wcme_b43a_ebbing_tides). Unit::SpellHealingBonusTaken reads 983483 and the
+#   CoA pulse 1589311 for the heals of the aura's caster. 983481 (the totem the Epic Mystic Enchant Ebbing Tides,
+#   983480, puts in place of Healing Stream Totem) has that card's 60 sec cooldown (wcme_b43a_spell_data).
+Write-Host "Patch: ability review batch 43 group A (Draining Strikes, Drakhacrisp, Duality of Sin, Dusk Till Dawn,"
+Write-Host "       Ebbing Tides Totem)"
+& {
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = "    TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_ASCENSION_MOD_HEALING_RECEIVED_PCT);`n"
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+    throw "Core changed: Unit.cpp has no single healing-received multiplier line"
+}
+$healing = @'
+    // Wildcard (patch 55): Ebbing Tides raises the healing its own caster does to the target.
+    if (caster)
+        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_FROM_CASTER, [caster](AuraEffect const* aurEff)
+        {
+            return (aurEff->GetId() == 983483 || aurEff->GetId() == 1589311) &&
+                aurEff->GetCasterGUID() == caster->GetGUID();
+        });
+
+'@
+$text = $text.Replace($anchor, $anchor + $healing.Replace("`r`n", "`n"))
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 43 group A (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB43A
+{
+static constexpr uint32 DrakhacrispBreath = 277777;
+static constexpr uint32 DualityOfSin = 278555;
+static constexpr uint32 HolyAccumulator = 278556;
+static constexpr uint32 ShadowAccumulator = 278557;
+static constexpr uint32 HolyAscend = 278558;
+static constexpr uint32 UnholyDescend = 278559;
+static constexpr uint32 AngelEnabler = 278560;
+static constexpr uint32 AngelOfLight = 278561;
+static constexpr uint32 AngelOfDeath = 278562;
+static constexpr uint32 DivineWay = 278563;
+static constexpr uint32 DarkVengeance = 278564;
+static constexpr uint32 Sated = 278565;
+static constexpr uint32 AngelStacks = 42;
+static constexpr uint32 DuskTillDawnSpread = 283099;
+static constexpr uint32 ShadowburnFamilyFlag = 0x80;
+static constexpr uint32 EbbingTidesShortTotem = 983481;
+static constexpr int32 EbbingTidesShortDuration = 4000;
+static constexpr uint32 EbbingTidesShortCooldown = 60000;
+
+bool HitsOneTarget(SpellInfo const* info)
+{
+    if (!info || info->IsAffectingArea())
+        return false;
+    for (SpellEffectInfo const& effect : info->Effects)
+        if (effect.IsEffect() && effect.ChainTarget > 1)
+            return false;
+    return true;
+}
+
+uint32 Stacks(Unit const* unit, uint32 spellId)
+{
+    AuraApplication const* app = unit->GetAuraApplication(spellId);
+    return app ? app->GetBase()->GetStackAmount() : 0;
+}
+
+bool IsFull(Unit const* unit, uint32 spellId)
+{
+    return Stacks(unit, spellId) >= AngelStacks;
+}
+
+void SyncDualityAccumulators(Player* player)
+{
+    bool const knows = player->HasSpell(DualityOfSin);
+    for (uint32 accumulator : { HolyAccumulator, ShadowAccumulator })
+    {
+        if (knows && !player->HasSpell(accumulator))
+            player->learnSpell(accumulator, true);
+        else if (!knows && player->HasSpell(accumulator))
+            player->removeSpell(accumulator, SPEC_MASK_ALL, true);
+    }
+}
+
+void RestoreAngelEnabler(Player* player)
+{
+    if (player->HasSpell(DualityOfSin) && !player->GetAuraApplication(AngelEnabler) &&
+        (IsFull(player, HolyAscend) || IsFull(player, UnholyDescend)))
+        player->CastSpell(player, AngelEnabler, true);
+}
+
+void GiveShadowburnCopiesOneChainTarget(SpellInfo* info)
+{
+    if (info->SpellFamilyName != SPELLFAMILY_WARLOCK || !(info->SpellFamilyFlags[0] & ShadowburnFamilyFlag))
+        return;
+    for (SpellEffectInfo& effect : info->Effects)
+        if (effect.IsEffect() && effect.TargetA.GetTarget() == TARGET_UNIT_TARGET_ENEMY && !effect.ChainTarget)
+            effect.ChainTarget = 1;
+}
+
+bool DealsDamage(SpellInfo const* info)
+{
+    for (SpellEffectInfo const& effect : info->Effects)
+        if (effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || effect.IsEffect(SPELL_EFFECT_HEALTH_LEECH) ||
+            effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE) || effect.IsAura(SPELL_AURA_PERIODIC_LEECH) ||
+            effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE_PERCENT))
+            return true;
+    return false;
+}
+}
+
+class wcme_b43a_spell_data : public GlobalScript
+{
+public:
+    wcme_b43a_spell_data() : GlobalScript("wcme_b43a_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == WcmeB43A::DrakhacrispBreath)
+            info->Effects[EFFECT_1].Effect = 0;
+        if (info->Id == WcmeB43A::EbbingTidesShortTotem)
+        {
+            info->RecoveryTime = WcmeB43A::EbbingTidesShortCooldown;
+            info->CategoryRecoveryTime = WcmeB43A::EbbingTidesShortCooldown;
+        }
+        WcmeB43A::GiveShadowburnCopiesOneChainTarget(info);
+    }
+};
+
+class wcme_b43a_duality_player : public PlayerScript
+{
+public:
+    wcme_b43a_duality_player() : PlayerScript("wcme_b43a_duality_player", { PLAYERHOOK_ON_LOGIN,
+        PLAYERHOOK_ON_LEARN_SPELL, PLAYERHOOK_ON_FORGOT_SPELL, PLAYERHOOK_ON_AFTER_SPEC_SLOT_CHANGED,
+        PLAYERHOOK_ON_MAP_CHANGED }) { }
+
+    void OnPlayerLogin(Player* player) override
+    {
+        WcmeB43A::SyncDualityAccumulators(player);
+        WcmeB43A::RestoreAngelEnabler(player);
+    }
+
+    void OnPlayerMapChanged(Player* player) override
+    {
+        WcmeB43A::RestoreAngelEnabler(player);
+    }
+
+    void OnPlayerLearnSpell(Player* player, uint32 spellId) override
+    {
+        if (spellId == WcmeB43A::DualityOfSin)
+            WcmeB43A::SyncDualityAccumulators(player);
+    }
+
+    void OnPlayerForgotSpell(Player* player, uint32 spellId) override
+    {
+        if (spellId == WcmeB43A::DualityOfSin)
+            WcmeB43A::SyncDualityAccumulators(player);
+    }
+
+    void OnPlayerAfterSpecSlotChanged(Player* player, uint8 /*newSlot*/) override
+    {
+        WcmeB43A::SyncDualityAccumulators(player);
+    }
+};
+
+class spell_wcme_b43a_draining_strikes : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b43a_draining_strikes);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return WcmeB43A::HitsOneTarget(eventInfo.GetSpellInfo());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b43a_draining_strikes::CheckProc);
+    }
+};
+
+class spell_wcme_b43a_drakhacrisp : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b43a_drakhacrisp);
+
+    void Breathe(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetTarget();
+        float const floor = caster->GetFloorZ();
+        float const z = floor > INVALID_HEIGHT ? floor : caster->GetPositionZ();
+        caster->CastSpell(caster->GetPositionX(), caster->GetPositionY(), z, WcmeB43A::DrakhacrispBreath, true,
+            nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b43a_drakhacrisp::Breathe, EFFECT_1,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b43a_duality_accumulator : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b43a_duality_accumulator);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* info = eventInfo.GetSpellInfo();
+        return info && info->Id != WcmeB43A::DivineWay && info->Id != WcmeB43A::DarkVengeance;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b43a_duality_accumulator::CheckProc);
+    }
+};
+
+class spell_wcme_b43a_duality_power : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b43a_duality_power);
+
+    void Enable(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        if (GetStackAmount() >= WcmeB43A::AngelStacks && !target->GetAuraApplication(WcmeB43A::AngelEnabler))
+            target->CastSpell(target, WcmeB43A::AngelEnabler, true);
+    }
+
+    void Disable(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        uint32 const other = GetId() == WcmeB43A::HolyAscend ? WcmeB43A::UnholyDescend : WcmeB43A::HolyAscend;
+        if (!WcmeB43A::IsFull(target, other))
+            target->RemoveAurasDueToSpell(WcmeB43A::AngelEnabler);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b43a_duality_power::Enable, EFFECT_0, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b43a_duality_power::Disable, EFFECT_0, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b43a_duality_of_sin : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b43a_duality_of_sin);
+
+    uint32 _form = 0;
+
+    uint32 ReadyForm()
+    {
+        Unit* caster = GetCaster();
+        if (WcmeB43A::IsFull(caster, WcmeB43A::HolyAscend))
+            return WcmeB43A::AngelOfLight;
+        if (WcmeB43A::IsFull(caster, WcmeB43A::UnholyDescend))
+            return WcmeB43A::AngelOfDeath;
+        return 0;
+    }
+
+    SpellCastResult CheckSated()
+    {
+        Unit* caster = GetCaster();
+        if (caster->GetAuraApplication(WcmeB43A::Sated) || !ReadyForm())
+            return SPELL_FAILED_CASTER_AURASTATE;
+        return SPELL_CAST_OK;
+    }
+
+    void ChooseForm()
+    {
+        _form = ReadyForm();
+    }
+
+    void KeepChosenForm(SpellEffIndex effIndex)
+    {
+        if (GetSpellInfo()->Effects[effIndex].TriggerSpell != _form)
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void BecomeSated()
+    {
+        if (_form)
+            GetCaster()->CastSpell(GetCaster(), WcmeB43A::Sated, true);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_b43a_duality_of_sin::CheckSated);
+        BeforeCast += SpellCastFn(spell_wcme_b43a_duality_of_sin::ChooseForm);
+        OnEffectLaunch += SpellEffectFn(spell_wcme_b43a_duality_of_sin::KeepChosenForm, EFFECT_0,
+            SPELL_EFFECT_TRIGGER_SPELL);
+        OnEffectLaunch += SpellEffectFn(spell_wcme_b43a_duality_of_sin::KeepChosenForm, EFFECT_1,
+            SPELL_EFFECT_TRIGGER_SPELL);
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b43a_duality_of_sin::KeepChosenForm, EFFECT_0,
+            SPELL_EFFECT_TRIGGER_SPELL);
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b43a_duality_of_sin::KeepChosenForm, EFFECT_1,
+            SPELL_EFFECT_TRIGGER_SPELL);
+        AfterCast += SpellCastFn(spell_wcme_b43a_duality_of_sin::BecomeSated);
+    }
+};
+
+class spell_wcme_b43a_angel_of_light : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b43a_angel_of_light);
+
+    void Blast(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        if (!damage || !damage->GetDamage())
+            return;
+        int32 const amount = std::max(1, int32(CalculatePct(damage->GetDamage(), aurEff->GetAmount())));
+        GetTarget()->CastCustomSpell(WcmeB43A::DivineWay, SPELLVALUE_BASE_POINT0, amount,
+            eventInfo.GetActionTarget(), true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b43a_angel_of_light::Blast, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+class spell_wcme_b43a_angel_of_death : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b43a_angel_of_death);
+
+    void Bolt(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        Unit* victim = eventInfo.GetActionTarget();
+        if (!damage || !damage->GetDamage() || !victim || victim == GetTarget())
+            return;
+        int32 const amount = std::max(1, int32(CalculatePct(damage->GetDamage(), aurEff->GetAmount())));
+        GetTarget()->CastCustomSpell(WcmeB43A::DarkVengeance, SPELLVALUE_BASE_POINT0, amount, victim, true,
+            nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b43a_angel_of_death::Bolt, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+class spell_wcme_b43a_dusk_till_dawn : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b43a_dusk_till_dawn);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        SpellInfo const* info = eventInfo.GetSpellInfo();
+        return spell && info && !spell->IsTriggered() && info->CalcCastTime() > 0 && WcmeB43A::DealsDamage(info);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b43a_dusk_till_dawn::CheckProc);
+    }
+};
+
+class spell_wcme_b43a_dusk_till_dawn_buff : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b43a_dusk_till_dawn_buff);
+
+    void Spread(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        if (GetStackAmount() < GetSpellInfo()->StackAmount ||
+            target->GetAuraApplication(WcmeB43A::DuskTillDawnSpread, target->GetGUID()))
+            return;
+        target->CastSpell(target, WcmeB43A::DuskTillDawnSpread, true);
+        if (Aura* spread = target->GetAura(WcmeB43A::DuskTillDawnSpread, target->GetGUID()))
+        {
+            spread->SetMaxDuration(-1);
+            spread->SetDuration(-1);
+        }
+    }
+
+    void DropSpread(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(WcmeB43A::DuskTillDawnSpread, GetTarget()->GetGUID());
+    }
+
+    void UseUp(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Remove();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b43a_dusk_till_dawn_buff::Spread, EFFECT_0,
+            SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b43a_dusk_till_dawn_buff::DropSpread, EFFECT_0,
+            SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b43a_dusk_till_dawn_buff::UseUp, EFFECT_1,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b43a_ebbing_tides : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b43a_ebbing_tides);
+
+    void ApplyFromOwner(std::list<WorldObject*>& targets)
+    {
+        Unit* totem = GetCaster();
+        Unit* owner = totem ? totem->GetOwner() : nullptr;
+        if (!owner || !owner->IsPlayer())
+            return;
+        bool const shortStacks = totem->GetUInt32Value(UNIT_CREATED_BY_SPELL) == WcmeB43A::EbbingTidesShortTotem;
+        for (WorldObject* object : targets)
+        {
+            Unit* ally = object->ToUnit();
+            if (!ally)
+                continue;
+            Aura* tides = owner->AddAura(GetSpellInfo(), 1 << EFFECT_0, ally);
+            if (tides && shortStacks)
+            {
+                tides->SetMaxDuration(WcmeB43A::EbbingTidesShortDuration);
+                tides->SetDuration(WcmeB43A::EbbingTidesShortDuration);
+            }
+        }
+        targets.clear();
+    }
+
+    void DropTargets(std::list<WorldObject*>& targets)
+    {
+        Unit* totem = GetCaster();
+        if (totem && totem->GetOwner() && totem->GetOwner()->IsPlayer())
+            targets.clear();
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b43a_ebbing_tides::ApplyFromOwner,
+            EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b43a_ebbing_tides::DropTargets,
+            EFFECT_1, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b43a_spell_data();`n" +
+    "    new wcme_b43a_duality_player();`n" +
+    "    RegisterSpellScript(spell_wcme_b43a_draining_strikes);`n" +
+    "    RegisterSpellScript(spell_wcme_b43a_drakhacrisp);`n" +
+    "    RegisterSpellScript(spell_wcme_b43a_duality_accumulator);`n" +
+    "    RegisterSpellScript(spell_wcme_b43a_duality_power);`n" +
+    "    RegisterSpellScript(spell_wcme_b43a_duality_of_sin);`n" +
+    "    RegisterSpellScript(spell_wcme_b43a_angel_of_light);`n" +
+    "    RegisterSpellScript(spell_wcme_b43a_angel_of_death);`n" +
+    "    RegisterSpellScript(spell_wcme_b43a_dusk_till_dawn);`n" +
+    "    RegisterSpellScript(spell_wcme_b43a_dusk_till_dawn_buff);`n" +
+    "    RegisterSpellScript(spell_wcme_b43a_ebbing_tides);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 43 group B (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Eclipse Blast (General ability 37036, ranks 278045 to 278054; Mystic Enchant 852302 teaches it): during Eclipse
+#   (Solar) each Nature periodic damage effect, and during Eclipse (Lunar) each Arcane one, that the caster has on the
+#   target adds the rank's damage percent (its first effect's chain amplitude, 5) to the hit
+#   (spell_wcme_b43b_eclipse_blast).
+# - Elemental Domination (talent 36894, 276602; Mystic Enchant 1692827): Elemental Blast no longer grants its critical
+#   strike or haste buff while 276602 is up (spell_ascension_wildcard_elemental_blast's GrantBuff).
+# - Embracing Shadows (talent 37303, 283081; Mystic Enchant 1693173; same-name Mystic Enchants 414100 and 1583536):
+#   Shadow Dance (51713, 1151713, 1251713, 271999, 1569654) carries the proc: spell damage taken while it is up adds
+#   0.3 sec (the helper's value: 283082, 414101, 1583537) to it and casts the small heal (283085, 414103, 1583540)
+#   for each of the three the dancer holds (spell_wcme_b43b_embracing_shadows). The two enchants also reset
+#   Shadowstep when Shadow Dance is cast (spell_wcme_b43b_embracing_shadows_dance).
+# - Endless Agonizer (talent 36580, 272693; Mystic Enchant 1692597): while its buff (272694) is up, each Shadow spell
+#   cast adds 1 sec (272696) to the caster's Curse of Agony on the spell's target, and so does each Mind Flay damage
+#   tick on its target, up to 12 sec (272690's 12 stacks) beyond the curse's own duration; recasting the curse resets
+#   it (spell_wcme_b43b_endless_agonizer). The second buff the core rule grants (272697, a 0.6 sec version no card
+#   shows) is kept off (spell_wcme_b43b_endless_agonizer_duplicate).
+Write-Host ("Patch: ability review batch 43 group B (Eclipse Blast, Elemental Domination, Embracing Shadows, " +
+    "Endless Agonizer)")
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 43 group B (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB43B
+{
+static constexpr std::array<uint32, 2> SolarEclipse = { 48517, 1148517 };
+static constexpr std::array<uint32, 2> LunarEclipse = { 48518, 1148518 };
+static constexpr std::array<uint32, 7> Shadowstep = { 36554, 1136554, 688616, 688617, 688618, 688619, 891061 };
+static constexpr std::array<uint32, 2> ShadowstepResetEnchants = { 414100, 1583536 };
+static constexpr std::array<AuraType, 3> PeriodicDamageAuras = { SPELL_AURA_PERIODIC_DAMAGE,
+    SPELL_AURA_PERIODIC_DAMAGE_PERCENT, SPELL_AURA_PERIODIC_LEECH };
+static constexpr uint32 AgonizerExtend = 272696;
+static constexpr uint32 AgonizerCounter = 272690;
+static constexpr int32 AgonizerExtendFallback = 1000;
+static constexpr int32 EmbraceExtendFallback = 300;
+static constexpr uint32 CurseOfAgonyFlag0 = 0x400;
+static constexpr uint32 MindFlayFlag0 = 0x800000;
+static constexpr uint32 MindFlayFlag2 = 0x40;
+
+struct EmbraceIds
+{
+    uint32 aura;
+    uint32 extend;
+    uint32 heal;
+};
+
+static constexpr std::array<EmbraceIds, 3> Embrace = { { { 283081, 283082, 283085 }, { 414100, 414101, 414103 },
+    { 1583536, 1583537, 1583540 } } };
+
+template <std::size_t N>
+static bool HasAnyAura(Unit const* unit, std::array<uint32, N> const& ids)
+{
+    return std::any_of(ids.begin(), ids.end(), [unit](uint32 id) { return unit->HasAura(id); });
+}
+
+static int32 EffectValue(uint32 spellId, int32 fallback)
+{
+    SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
+    int32 const value = info ? info->Effects[EFFECT_0].CalcValue() : 0;
+    return value > 0 ? value : fallback;
+}
+
+static uint32 EclipseSchools(Unit const* caster)
+{
+    uint32 schools = 0;
+    if (HasAnyAura(caster, SolarEclipse))
+        schools |= SPELL_SCHOOL_MASK_NATURE;
+    if (HasAnyAura(caster, LunarEclipse))
+        schools |= SPELL_SCHOOL_MASK_ARCANE;
+    return schools;
+}
+
+static uint32 CountOwnPeriodicEffects(Unit const* target, ObjectGuid casterGuid, uint32 schools)
+{
+    uint32 count = 0;
+    for (AuraType type : PeriodicDamageAuras)
+        for (AuraEffect const* dot : target->GetAuraEffectsByType(type))
+            if (dot->GetCasterGUID() == casterGuid && (dot->GetSpellInfo()->GetSchoolMask() & schools))
+                ++count;
+    return count;
+}
+
+static bool HoldsEmbrace(Unit const* unit)
+{
+    return std::any_of(Embrace.begin(), Embrace.end(),
+        [unit](EmbraceIds const& ids) { return unit->HasAura(ids.aura); });
+}
+
+static bool IsMindFlay(SpellInfo const* info)
+{
+    return info->SpellFamilyName == SPELLFAMILY_PRIEST &&
+        ((info->SpellFamilyFlags[0] & MindFlayFlag0) || (info->SpellFamilyFlags[2] & MindFlayFlag2));
+}
+
+static Aura* CurseOfAgonyOn(Unit* target, ObjectGuid casterGuid)
+{
+    for (AuraEffect* dot : target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+    {
+        SpellInfo const* info = dot->GetSpellInfo();
+        if (dot->GetCasterGUID() == casterGuid && info->SpellFamilyName == SPELLFAMILY_WARLOCK &&
+            (info->SpellFamilyFlags[0] & CurseOfAgonyFlag0))
+            return dot->GetBase();
+    }
+    return nullptr;
+}
+
+static int32 AgonizerCap(int32 step)
+{
+    SpellInfo const* counter = sSpellMgr->GetSpellInfo(AgonizerCounter);
+    return step * int32(counter && counter->StackAmount ? counter->StackAmount : 1);
+}
+}
+
+class spell_wcme_b43b_eclipse_blast : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b43b_eclipse_blast);
+
+    void AddPeriodicBonus(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || GetHitDamage() <= 0)
+            return;
+        uint32 const schools = WcmeB43B::EclipseSchools(caster);
+        if (!schools)
+            return;
+        uint32 const count = WcmeB43B::CountOwnPeriodicEffects(target, caster->GetGUID(), schools);
+        if (!count)
+            return;
+        float const pct = GetSpellInfo()->Effects[EFFECT_0].DamageMultiplier * float(count);
+        SetHitDamage(int32(float(GetHitDamage()) * (1.0f + pct / 100.0f)));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b43b_eclipse_blast::AddPeriodicBonus, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b43b_embracing_shadows : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b43b_embracing_shadows);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo* damage = eventInfo.GetDamageInfo();
+        return damage && damage->GetDamage() > 0 && WcmeB43B::HoldsEmbrace(GetTarget());
+    }
+
+    void Embrace(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        Aura* dance = GetAura();
+        for (WcmeB43B::EmbraceIds const& ids : WcmeB43B::Embrace)
+        {
+            if (!target->HasAura(ids.aura))
+                continue;
+            int32 const duration = dance->GetDuration() + WcmeB43B::EffectValue(ids.extend,
+                WcmeB43B::EmbraceExtendFallback);
+            if (duration > dance->GetMaxDuration())
+                dance->SetMaxDuration(duration);
+            dance->SetDuration(duration);
+            target->CastSpell(target, ids.heal, true);
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b43b_embracing_shadows::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b43b_embracing_shadows::Embrace);
+    }
+};
+
+class spell_wcme_b43b_embracing_shadows_dance : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b43b_embracing_shadows_dance);
+
+    void ResetShadowstep()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player || !WcmeB43B::HasAnyAura(player, WcmeB43B::ShadowstepResetEnchants))
+            return;
+        for (uint32 id : WcmeB43B::Shadowstep)
+            if (player->HasSpellCooldown(id))
+                player->RemoveSpellCooldown(id, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b43b_embracing_shadows_dance::ResetShadowstep);
+    }
+};
+
+class spell_wcme_b43b_endless_agonizer : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b43b_endless_agonizer);
+
+    Unit* ExtendTarget(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* info = eventInfo.GetSpellInfo();
+        if (!info)
+            return nullptr;
+        if (eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC)
+        {
+            DamageInfo* damage = eventInfo.GetDamageInfo();
+            return WcmeB43B::IsMindFlay(info) && damage && damage->GetDamage() > 0 ? eventInfo.GetProcTarget() :
+                nullptr;
+        }
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (!(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST) || !spell || spell->IsTriggered() ||
+            !(info->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW))
+            return nullptr;
+        return spell->m_targets.GetUnitTarget();
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* victim = ExtendTarget(eventInfo);
+        return victim && WcmeB43B::CurseOfAgonyOn(victim, GetTarget()->GetGUID());
+    }
+
+    void Extend(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetTarget();
+        Unit* victim = ExtendTarget(eventInfo);
+        Aura* curse = victim ? WcmeB43B::CurseOfAgonyOn(victim, caster->GetGUID()) : nullptr;
+        if (!curse)
+            return;
+        int32 const step = WcmeB43B::EffectValue(WcmeB43B::AgonizerExtend, WcmeB43B::AgonizerExtendFallback);
+        int32 const used = std::max(0, curse->GetMaxDuration() - curse->CalcMaxDuration(caster));
+        int32 const add = std::min(step, WcmeB43B::AgonizerCap(step) - used);
+        if (add <= 0)
+            return;
+        curse->SetMaxDuration(curse->GetMaxDuration() + add);
+        curse->SetDuration(curse->GetDuration() + add);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b43b_endless_agonizer::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b43b_endless_agonizer::Extend);
+    }
+};
+
+class spell_wcme_b43b_endless_agonizer_duplicate : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b43b_endless_agonizer_duplicate);
+
+    void Drop()
+    {
+        PreventHitAura();
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b43b_endless_agonizer_duplicate::Drop);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b43b_eclipse_blast);`n" +
+    "    RegisterSpellScript(spell_wcme_b43b_embracing_shadows);`n" +
+    "    RegisterSpellScript(spell_wcme_b43b_embracing_shadows_dance);`n" +
+    "    RegisterSpellScript(spell_wcme_b43b_endless_agonizer);`n" +
+    "    RegisterSpellScript(spell_wcme_b43b_endless_agonizer_duplicate);`n")
+Set-Content $file $text -NoNewline
+
+$blastFile = 'core/src/server/coa/AscensionWildcardElementalBlast.cpp'
+$blast = (Get-Content $blastFile -Raw) -replace "`r`n", "`n"
+$enumAnchor = "    ElementalBlastHaste = 954843`n"
+$grantAnchor = "        if (_granted || !GetHitUnit() || GetHitDamage() <= 0)`n"
+foreach ($anchor in @($enumAnchor, $grantAnchor)) {
+    if (([regex]::Matches($blast, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionWildcardElementalBlast.cpp has no single: $($anchor.Trim())" }
+}
+$blast = $blast.Replace($enumAnchor, "    ElementalBlastHaste = 954843,`n    ElementalDomination = 276602`n")
+$blast = $blast.Replace($grantAnchor,
+    "        if (_granted || !GetHitUnit() || GetHitDamage() <= 0 || GetCaster()->HasAura(ElementalDomination))`n")
+Set-Content $blastFile $blast -NoNewline
+}
