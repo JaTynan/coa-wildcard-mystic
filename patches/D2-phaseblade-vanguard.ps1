@@ -34,7 +34,7 @@
 #   a tank's mitigation, and two Vanguards don't double it). Numbers are placeholders until tested.
 # - Phase Lunge (9990090): dash 15 yards forward as fast as the core allows a dash (28 yards a second, or 4x run speed,
 #   at most 50), striking up to 5 enemies in the path with your weapons (9990091, and 9990092 when dual wielding), swing
-#   them at the end, and 0.5 sec later dash back, moving backwards so you keep facing the enemy, striking again for half.
+#   them at the end, and 0.5 sec later blink back to the start, facing the enemy, striking those on the way for half.
 #   Phasing (9990093) makes attacks miss during each dash. Below 50% health its cooldown is 6 sec instead of 12.
 # - Twin Strikes (9990095), Phase Swap (9990096) and Disrupting Pulse (9990097) are taught by the card's script while
 #   it is on (reworked after James's test, 18 Dec). Twin Strikes: 30 sec, off the global cooldown, 10 sec less per
@@ -148,6 +148,7 @@ namespace WcmeVanguard
     constexpr float LungeCappedSpeed = 28.0f;
     constexpr float LungePathWidth = 2.5f;
     constexpr uint32 LungePauseMs = 500;
+    constexpr uint32 BlinkVisual = 263;
     constexpr size_t LungeMaxTargets = 5;
     constexpr uint64 SurgeFromSwingsMs = 6000;
 
@@ -417,21 +418,9 @@ namespace WcmeVanguard
         return uint32(from.GetExactDist(&to) / DashSpeed(player) * 1000.0f) + 100;
     }
 
-    inline void Dash(Player* player, Position const& to, bool facingBack = false)
+    inline void Dash(Player* player, Position const& to)
     {
-        float const speed = DashSpeed(player);
-        player->GetMotionMaster()->MoveCharge(to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), speed);
-        if (facingBack)
-        {
-            Unit* enemy = player->GetSelectedUnit();
-            float const facing = enemy && player->IsValidAttackTarget(enemy) ? to.GetAngle(enemy) : player->GetOrientation();
-            Movement::MoveSplineInit init(player);
-            init.MoveTo(to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), false);
-            init.SetVelocity(speed);
-            init.SetFacing(facing);
-            init.SetOrientationInversed();
-            init.Launch();
-        }
+        player->GetMotionMaster()->MoveCharge(to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), DashSpeed(player));
         sScriptMgr->AnticheatSetUnderACKmount(player);
     }
 
@@ -666,7 +655,7 @@ public:
     }
 };
 
-// 9990090 - Phase Lunge: out 15 yards striking the path, your weapons swing at the end, back after 0.8 sec striking for half.
+// 9990090 - Phase Lunge: out 15 yards striking the path, your weapons swing at the end, blink back after 0.5 sec striking the way back for half.
 class spell_wcme_phase_lunge : public SpellScript
 {
     PrepareSpellScript(spell_wcme_phase_lunge);
@@ -694,8 +683,8 @@ class spell_wcme_phase_lunge : public SpellScript
         Position const target = player->GetFirstCollisionPosition(WcmeVanguard::LungeDistance, 0.0f);
         std::vector<ObjectGuid> const path = WcmeVanguard::EnemiesOnPath(player, origin, target);
         uint32 const dashMs = WcmeVanguard::DashMs(player, origin, target);
-        WcmeVanguard::Lasting(player, WcmeVanguard::Lunging, int32(dashMs * 2 + WcmeVanguard::LungePauseMs + 200));
-        WcmeVanguard::Lasting(player, WcmeVanguard::Phasing, int32(dashMs * 2 + WcmeVanguard::LungePauseMs + 200));
+        WcmeVanguard::Lasting(player, WcmeVanguard::Lunging, int32(dashMs + WcmeVanguard::LungePauseMs + 200));
+        WcmeVanguard::Lasting(player, WcmeVanguard::Phasing, int32(dashMs + WcmeVanguard::LungePauseMs + 200));
         WcmeVanguard::Dash(player, target);
 
         player->m_Events.AddEventAtOffset([player, path]()
@@ -720,14 +709,12 @@ class spell_wcme_phase_lunge : public SpellScript
                     player->GetRelativeAngle(origin.GetPositionX(), origin.GetPositionY()));
             Position const from = player->GetPosition();
             std::vector<ObjectGuid> const returnPath = WcmeVanguard::EnemiesOnPath(player, from, back);
-            uint32 const returnMs = WcmeVanguard::DashMs(player, from, back);
-            WcmeVanguard::Lasting(player, WcmeVanguard::Phasing, int32(returnMs + 200));
-            WcmeVanguard::Dash(player, back, true);
-            player->m_Events.AddEventAtOffset([player, returnPath]()
-            {
-                if (player->IsAlive())
-                    WcmeVanguard::StrikePath(player, returnPath, 50);
-            }, Milliseconds(returnMs));
+            Unit* enemy = player->GetSelectedUnit();
+            float const facing = enemy && player->IsValidAttackTarget(enemy)
+                ? back.GetAbsoluteAngle(enemy) : player->GetOrientation();
+            WcmeVanguard::StrikePath(player, returnPath, 50);
+            player->SendPlaySpellVisual(WcmeVanguard::BlinkVisual);
+            player->NearTeleportTo(back.GetPositionX(), back.GetPositionY(), back.GetPositionZ(), facing);
         }, Milliseconds(dashMs + WcmeVanguard::LungePauseMs));
     }
 

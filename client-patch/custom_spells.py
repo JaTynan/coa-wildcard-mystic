@@ -143,7 +143,7 @@ VANGUARD_CARD = 9990086            # the card: auto attacks shorten Ward Drained
 VANGUARD_ARMED = 9990087           # shown: the ward is ready to fire
 VANGUARD_WARD = 9990088            # shown, 10 sec: an automatic Mana Shield that stops all damage and fades (James 19 Dec)
 VANGUARD_DRAINED = 9990089         # debuff, 20 sec: the ward's cooldown, shortened by your hits
-PHASE_LUNGE = 9990090              # dash out, strike, dash back (the server moves you)
+PHASE_LUNGE = 9990090              # dash out, strike, blink back (the server moves you)
 LUNGE_STRIKE = 9990091             # main hand strike on each enemy in the lunge's path
 LUNGE_STRIKE_OFF_HAND = 9990092    # off hand strike on each enemy in the lunge's path
 PHASING = 9990093                  # shown while dashing: attacks against you miss
@@ -740,8 +740,8 @@ SPELLS[VANGUARD_DRAINED] = ('Ward Drained',
                             ICON_MANA_SHIELD, 0, [(DUMMY, 0, 0)], {4: 0x80000000 | DEBUFF, 40: LASTS_20_SEC})
 SPELLS[PHASE_LUNGE] = ('Phase Lunge',
                        'Dash up to 15 yards forward, striking up to 5 enemies in your path with your weapons. At the end '
-                       'your weapons swing at once, then after a moment you dash back to where you started, striking '
-                       'again for half damage. Attacks against you miss for the whole lunge. Each strike pops the Phase Mark '
+                       'your weapons swing at once, then after a moment you blink back to where you started, striking '
+                       'enemies on the way for half damage. Attacks against you miss for the whole lunge. Each strike pops the Phase Mark '
                        'on that enemy: it bursts for Arcane damage equal to 15% of your attack power or spell power, whichever is higher, per stack, with high threat. Below 50% health the cooldown is 6 sec. Not while rooted.',
                        '', ICON_BLINK, 0, [],
                        {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 12000, 40: 0, 46: RANGE_SELF, 71: EFFECT_DUMMY,
