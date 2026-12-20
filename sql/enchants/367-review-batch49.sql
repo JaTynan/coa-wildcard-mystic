@@ -12,9 +12,9 @@
 --    immunity (280273).
 -- 3. Maelstrom (talent 37072, 278420): it had no proc row. With the build Lightning Overload damage adds a stack,
 --    Stormstrike and Lava Burst add two (matched by their own spell ids, not by flags other Hero abilities share),
---    and Earth Shock at 40 stacks spends them for Unleashed Maelstrom (278424): for 12 sec critical Lava Burst and
---    direct Shaman Nature damage add 70% of the hit as Nature damage over 4 sec (278423). Its Mystic Enchant is not
---    offered.
+--    and Earth Shock (Stone Shard counts, file 204) at 40 stacks spends them for Unleashed Maelstrom (278424): for
+--    12 sec critical Lava Burst and direct Shaman Nature damage add 70% of the hit as Nature damage over 4 sec (278423).
+--    Its Mystic Enchant is not offered.
 -- 4. Maggot Trap (ability 37673, 285854; Mystic Enchant 4753 teaches it; Mystic Enchant 4248 teaches 92376): the
 --    trap object 80163 and the two maggots (80473, 80474) did not exist. The trap is a copy of Snake Trap's object
 --    (183957) that casts 92377 (two maggots of each kind for 15 sec); the maggots are copies of the Venomous Snake

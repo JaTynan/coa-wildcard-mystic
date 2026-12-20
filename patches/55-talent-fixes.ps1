@@ -26317,9 +26317,9 @@ Set-Content $file $text -NoNewline
 # - Maelstrom (talent 37072, 278420): Lightning Overload damage (45284, 45297, 1145284, 1145297) adds a stack of
 #   278422, Stormstrike (main hand) and Lava Burst damage add two; Earth Shock at full stacks spends them for
 #   Unleashed Maelstrom (278424) (spell_wcme_b49m_maelstrom). Stormstrike, Lava Burst and Earth Shock are matched by
-#   their own spell ids (stock and CoA), not by family flags other Hero abilities share. While it lasts, critical
-#   Lava Burst and direct Shaman Nature damage shocks the target for 70% of the damage through Maelstrom (278423),
-#   adding the ticks a running one has left (spell_wcme_b49m_unleashed_maelstrom).
+#   their own spell ids (stock and CoA; Stone Shard counts as Earth Shock), not by shared flags. While it lasts,
+#   critical Lava Burst and direct Shaman Nature damage shocks the target for 70% of the damage through Maelstrom
+#   (278423), adding the ticks a running one has left (spell_wcme_b49m_unleashed_maelstrom).
 # - Maggot Trap (ability 37673, 285854; 92376): the released maggots (80473, 80474) fight like Snake Trap's snakes,
 #   with health scaled to every level and Deadly Poison (npc_wcme_b49m_maggot).
 # - Malediction (ability 138299, 289020): its 20% applies only to the next 5 direct spell hits on the target from
@@ -26358,9 +26358,11 @@ static constexpr std::array<uint32, 13> StormstrikeMainHand = { { 32175, 32539, 
     32545, 254098, 255923, 1132175, 1232175, 1578593 } };
 static constexpr std::array<uint32, 9> LavaBursts = { { 51505, 51559, 60043, 954954, 954955, 954956, 954957, 1151505,
     1160043 } };
-static constexpr std::array<uint32, 23> EarthShocks = { { 8042, 8044, 8045, 8046, 10412, 10413, 10414, 25454, 49230,
+static constexpr std::array<uint32, 53> EarthShocks = { { 8042, 8044, 8045, 8046, 10412, 10413, 10414, 25454, 49230,
     49231, 150115, 377466, 1108042, 1108044, 1108045, 1108046, 1110412, 1110413, 1110414, 1125454, 1149230, 1149231,
-    1408546 } };
+    1408546, 285085, 285087, 285088, 285089, 285090, 285091, 285092, 285093, 285094, 285095, 983049, 983050, 983051,
+    983052, 983053, 983054, 983055, 983056, 983057, 983058, 1588938, 1588940, 1588941, 1588942, 1588943, 1588944,
+    1588945, 1588946, 1588947, 1588948 } };
 static constexpr uint32 Malediction = 289021;
 static constexpr uint8 MaledictionHits = 5;
 static constexpr uint32 MaggotPoison = 34657;
@@ -26375,7 +26377,8 @@ bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
 
 bool IsMindBlast(SpellInfo const* spell)
 {
-    return spell && spell->SpellFamilyName == SPELLFAMILY_PRIEST && (spell->SpellFamilyFlags[0] & MindBlastFlag);
+    return spell && spell->SpellFamilyName == SPELLFAMILY_PRIEST && (spell->SpellFamilyFlags[0] & MindBlastFlag) &&
+        spell->SpellName[0] && std::string_view(spell->SpellName[0]) == "Mind Blast";
 }
 
 void ResetMindBlasts(Unit* unit)
@@ -27103,7 +27106,10 @@ public:
             info->MaxAffectedTargets = 0;
         else if (std::find(WcmeB49N::RingMushroomSpells.begin(), WcmeB49N::RingMushroomSpells.end(), info->Id) !=
             WcmeB49N::RingMushroomSpells.end())
+        {
             info->Effects[EFFECT_1].Amplitude = WcmeB49N::MushroomFuseMs;
+            info->Effects[EFFECT_0].TargetB = SpellImplicitTargetInfo(0);
+        }
     }
 };
 
