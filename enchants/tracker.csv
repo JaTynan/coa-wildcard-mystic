@@ -2561,7 +2561,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84691,Counterproductive,Epic,1176218,standard,,working (audit),,,,,
 965215,Courage of Elune,Uncommon,1178463,standard,,working (audit),,,,,
 978711,Covering Crown,Epic,1178705,standard,,working (audit),,,,,
-81437,Coward's Bane,Epic,1176036,standard,,working (audit),,,,,
+81437,Coward's Bane,Epic,1176036,standard,,unverified,proc rows + facing-away check (review batch 41),,359-review-batch41.sql,,
 281983,Coward's Bane,Epic,202001,standard,,unverified,proc rows + facing-away check (review batch 41),,359-review-batch41.sql,,
 1180740,Crackling Flames,Epic,201541,standard,,working (audit),,,,,
 965319,Crackling Thunder,Epic,1178495,standard,,working (audit),,,,,
