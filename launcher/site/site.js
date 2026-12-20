@@ -14,6 +14,7 @@ const Wildcard = (() => {
     ["wildcard", "wildcard.html", "Abilities and talents"],
     ["enchants", "enchants.html", "Mystic Enchants"],
     ["planner", "planner.html", "My build"],
+    ["sim", "sim.html", "Combat sim"],
     ["changes", "changes.html", "Changes"],
   ];
 
