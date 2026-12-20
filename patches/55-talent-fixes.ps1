@@ -28265,3 +28265,669 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellScript(spell_wcme_b51r_rock_barrier);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 52 group S (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Runeforged Verdict (talent 43116, 288845 and Mystic Enchant 4300): a Judgement that grants the buff also extends
+#   the caster's Frost Fever and Blood Plague on its target by the talent's effect 0 seconds, at most its effect 1
+#   seconds past their normal maximum (spell_wcme_b52s_runeforged_verdict, a second binding next to the core rule).
+# - Sacred Conduction (talent 16594, 998810 and Mystic Enchant 4845): new stacks of 998811 keep the expiry of the
+#   first stack instead of refreshing it (spell_wcme_b52s_sacred_conduction).
+# - Saronite Phalanx (talent 43109, 288825 and Mystic Enchant 4294): the proc rule engine gets an "avoided" event
+#   (a taken melee hit that was dodged, parried or blocked) for the batch's new rule; the Bone Shield charge that
+#   288826 restores stops at Bone Shield's maximum (spell_wcme_b52s_saronite_restore).
+# - Searing Brand (ability 138343, 289443-289455; Mystic Enchant 4912 teaches it): dispelling it makes its caster hit
+#   the dispeller with 289456 (spell_wcme_b52s_searing_brand).
+# - Searing Rage (talent 37618, 285460 and Mystic Enchant 1693305; Mystic Enchant 4175, 986027): Searing Totem damage
+#   grants the owner 285461 (986031 for the enchant copy); at 5 stacks the next Lava Lash or Stormstrike (enchant copy:
+#   Lava Lash, less against players) deals more (wcme_b52s_searing_rage), and the stacks are used up when that cast
+#   ends (spell_wcme_b52s_searing_rage_spend).
+Write-Host "Patch: ability review batch 52 group S (Runeforged Verdict, Sacred Conduction, Saronite Phalanx, Searing Brand, Searing Rage)"
+& {
+$file = 'core/src/server/coa/AscensionMysticEnchantProcs.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$enumAnchor = "    Dodged,`n"
+$mapAnchor = '{"dodged", ProcEvent::Dodged}, '
+$matchAnchor = "    if (rule.Event == ProcEvent::Dodged)`n"
+foreach ($anchor in @($enumAnchor, $mapAnchor, $matchAnchor)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionMysticEnchantProcs.cpp has no single: $($anchor.Trim())" }
+}
+$text = $text.Replace($enumAnchor, $enumAnchor + "    Avoided,`n")
+$text = $text.Replace($mapAnchor, $mapAnchor.TrimEnd() + "`n    " + '{"avoided", ProcEvent::Avoided}, ')
+$text = $text.Replace($matchAnchor,
+    "    if (rule.Event == ProcEvent::Avoided)`n" +
+    "        return (eventInfo.GetTypeMask() & (PROC_FLAG_TAKEN_MELEE_AUTO_ATTACK |`n" +
+    "            PROC_FLAG_TAKEN_SPELL_MELEE_DMG_CLASS)) &&`n" +
+    "            (eventInfo.GetHitMask() & (PROC_HIT_DODGE | PROC_HIT_PARRY | PROC_HIT_BLOCK | PROC_HIT_FULL_BLOCK));`n" +
+    $matchAnchor)
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 52 group S (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB52S
+{
+static constexpr uint32 BrandDispelDamage = 289456;
+static constexpr uint32 RageTalent = 285460;
+static constexpr uint32 RageStacks = 285461;
+static constexpr uint32 RageEnchant = 986027;
+static constexpr uint32 RageEnchantStacks = 986031;
+static constexpr uint8 RageFullStacks = 5;
+static constexpr int32 RageBonusPct = 50;
+static constexpr int32 RageEnchantPlayerBonusPct = 30;
+static constexpr std::array<uint32, 20> SearingTotems = { { 3599, 6363, 6364, 6365, 10437, 10438, 25533, 58699, 58703,
+    58704, 1103599, 1106363, 1106364, 1106365, 1110437, 1110438, 1125533, 1158699, 1158703, 1158704 } };
+static constexpr std::array<uint32, 2> LavaLashes = { { 60103, 1160103 } };
+static constexpr std::array<uint32, 23> StormstrikeHits = { { 32175, 32176, 32539, 32540, 32541, 32542, 32543, 32544,
+    32545, 32875, 32876, 32877, 32878, 32879, 32880, 32881, 997755, 688204, 688205, 688206, 688207, 1132175,
+    1132176 } };
+static constexpr std::array<uint32, 17> RageCasts = { { 17364, 17373, 17374, 17375, 17376, 17377, 17378, 17379,
+    32175, 997755, 688204, 688205, 688206, 688207, 1117364, 60103, 1160103 } };
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+bool IsFeverOrPlague(SpellInfo const* spell)
+{
+    return spell->SpellFamilyName == SPELLFAMILY_DEATHKNIGHT && (spell->SpellFamilyFlags[2] & 0x2);
+}
+
+bool IsFull(Unit const* unit, uint32 auraId)
+{
+    Aura const* stacks = unit->GetAura(auraId, unit->GetGUID());
+    return stacks && stacks->GetStackAmount() >= RageFullStacks;
+}
+}
+
+class spell_wcme_b52s_runeforged_verdict : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b52s_runeforged_verdict);
+
+    void ExtendDiseases(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        Spell const* judgement = eventInfo.GetProcSpell();
+        Unit* enemy = judgement ? judgement->m_targets.GetUnitTarget() : nullptr;
+        if (!enemy || enemy == owner)
+            return;
+        int32 const step = aurEff->GetAmount() * IN_MILLISECONDS;
+        int32 const ceiling = GetSpellInfo()->Effects[EFFECT_1].CalcValue(owner) * IN_MILLISECONDS;
+        if (step <= 0 || ceiling <= 0)
+            return;
+        std::vector<Aura*> diseases;
+        for (AuraEffect* effect : enemy->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+            if (effect->GetCasterGUID() == owner->GetGUID() && WcmeB52S::IsFeverOrPlague(effect->GetSpellInfo()) &&
+                std::find(diseases.begin(), diseases.end(), effect->GetBase()) == diseases.end())
+                diseases.push_back(effect->GetBase());
+        for (Aura* disease : diseases)
+        {
+            int32 const added = std::min(step, disease->CalcMaxDuration(owner) + ceiling - disease->GetMaxDuration());
+            if (added <= 0)
+                continue;
+            disease->SetMaxDuration(disease->GetMaxDuration() + added);
+            disease->SetDuration(disease->GetDuration() + added);
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b52s_runeforged_verdict::ExtendDiseases, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b52s_sacred_conduction : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b52s_sacred_conduction);
+
+    int64 _expiresAt = 0;
+
+    void KeepExpiry(AuraEffect const* /*aurEff*/, AuraEffectHandleModes mode)
+    {
+        int64 const now = GameTime::GetGameTimeMS().count();
+        if (mode & AURA_EFFECT_HANDLE_REAL)
+        {
+            _expiresAt = now + GetDuration();
+            return;
+        }
+        int64 const remaining = _expiresAt - now;
+        if (remaining > 0 && remaining < GetDuration())
+            SetDuration(int32(remaining));
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b52s_sacred_conduction::KeepExpiry, EFFECT_0,
+            SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+    }
+};
+
+class spell_wcme_b52s_saronite_restore : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b52s_saronite_restore);
+
+    void RestoreCharge(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* target = GetHitUnit();
+        Unit* caster = GetCaster();
+        SpellEffectInfo const& effect = GetSpellInfo()->Effects[effIndex];
+        if (!target || !caster || effect.MiscValue <= 0 || effect.BasePoints <= 0)
+            return;
+        Aura* shield = target->GetAuraOfRankedSpellOrTwin(uint32(effect.MiscValue), caster->GetGUID());
+        if (!shield)
+            shield = target->GetAuraOfRankedSpellOrTwin(uint32(effect.MiscValue));
+        if (!shield)
+            return;
+        int32 const maximum = shield->CalcMaxCharges();
+        int32 const restored = std::min(int32(shield->GetCharges()) + effect.BasePoints, maximum);
+        if (restored > int32(shield->GetCharges()))
+            shield->SetCharges(uint8(restored));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b52s_saronite_restore::RestoreCharge, EFFECT_1,
+            SPELL_EFFECT_ASCENSION_MODIFY_AURA_CHARGES);
+    }
+};
+
+class spell_wcme_b52s_searing_brand : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b52s_searing_brand);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB52S::BrandDispelDamage });
+    }
+
+    void Backfire(DispelInfo* dispelInfo)
+    {
+        Unit* caster = GetCaster();
+        Unit* dispeller = dispelInfo->GetDispeller();
+        if (!caster || !dispeller || caster == dispeller || !dispeller->IsAlive() || !caster->IsInMap(dispeller) ||
+            !caster->IsValidAttackTarget(dispeller))
+            return;
+        caster->CastSpell(dispeller, WcmeB52S::BrandDispelDamage, true);
+    }
+
+    void Register() override
+    {
+        AfterDispel += AuraDispelFn(spell_wcme_b52s_searing_brand::Backfire);
+    }
+};
+
+class spell_wcme_b52s_searing_rage_spend : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b52s_searing_rage_spend);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || eventInfo.GetActor() != GetTarget() || GetStackAmount() < WcmeB52S::RageFullStacks)
+            return false;
+        return GetId() == WcmeB52S::RageStacks ? WcmeB52S::IsOneOf(WcmeB52S::RageCasts, spell->Id) :
+            WcmeB52S::IsOneOf(WcmeB52S::LavaLashes, spell->Id);
+    }
+
+    void Spend(ProcEventInfo& /*eventInfo*/)
+    {
+        Remove();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b52s_searing_rage_spend::CheckProc);
+        AfterProc += AuraProcFn(spell_wcme_b52s_searing_rage_spend::Spend);
+    }
+};
+
+class wcme_b52s_searing_rage : public UnitScript
+{
+public:
+    wcme_b52s_searing_rage() : UnitScript("wcme_b52s_searing_rage", true,
+        { UNITHOOK_ON_DAMAGE, UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void OnDamage(Unit* attacker, Unit* victim, uint32& damage) override
+    {
+        if (!attacker || !damage || attacker == victim || !attacker->IsTotem() ||
+            !WcmeB52S::IsOneOf(WcmeB52S::SearingTotems, attacker->GetUInt32Value(UNIT_CREATED_BY_SPELL)))
+            return;
+        Player* owner = attacker->GetCharmerOrOwnerPlayerOrPlayerItself();
+        if (!owner || !owner->IsAlive())
+            return;
+        if (owner->HasAura(WcmeB52S::RageTalent))
+            owner->CastSpell(owner, WcmeB52S::RageStacks, true);
+        if (owner->HasAura(WcmeB52S::RageEnchant))
+            owner->CastSpell(owner, WcmeB52S::RageEnchantStacks, true);
+    }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (!attacker || !target || !spellInfo || damage <= 0 || !attacker->IsPlayer())
+            return;
+        bool const lavaLash = WcmeB52S::IsOneOf(WcmeB52S::LavaLashes, spellInfo->Id);
+        if (!lavaLash && !WcmeB52S::IsOneOf(WcmeB52S::StormstrikeHits, spellInfo->Id))
+            return;
+        if (WcmeB52S::IsFull(attacker, WcmeB52S::RageStacks))
+            AddPct(damage, WcmeB52S::RageBonusPct);
+        if (lavaLash && WcmeB52S::IsFull(attacker, WcmeB52S::RageEnchantStacks))
+            AddPct(damage, target->IsControlledByPlayer() ? WcmeB52S::RageEnchantPlayerBonusPct :
+                WcmeB52S::RageBonusPct);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b52s_runeforged_verdict);`n" +
+    "    RegisterSpellScript(spell_wcme_b52s_sacred_conduction);`n" +
+    "    RegisterSpellScript(spell_wcme_b52s_saronite_restore);`n" +
+    "    RegisterSpellScript(spell_wcme_b52s_searing_brand);`n" +
+    "    RegisterSpellScript(spell_wcme_b52s_searing_rage_spend);`n" +
+    "    new wcme_b52s_searing_rage();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 52 group T (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Seismic Shockwave (talent 37259, 282302 and Mystic Enchant 1693153): only melee abilities you use (not triggered,
+#   not Shockwave itself) grant the stack buff 282303 (spell_wcme_b52t_seismic_grant): physical ones through the core
+#   rule, the others (its school mask 1 skips them) by the script, deferred out of the proc loop; Shockwave (46968
+#   and the Reborn 1146968) uses the stacks up after it lands, and at 3 stacks the Reborn copy reaches 5 yards further
+#   and stuns 1 sec longer through 1582591, held 500 ms so a cast that fails after BeforeCast cannot leave it up
+#   (spell_wcme_b52t_seismic_shockwave). 46968's empowered wave was already chosen by spell_wcme_shockwave_gate.
+# - Sentinel Glaive (ability 138256, 280900; the Starcaller copy 800506 outside class 26): its Arcane part adds 3% of
+#   the caster's maximum mana, the CoA Starcaller data's share for 800506 (spell_wcme_b52t_sentinel_glaive).
+# - Servant of the Old Gods (talent 37044, 278113 and Mystic Enchant 1693458): a Gloomblade you cast makes each of your
+#   Tentacles of the Old Gods strike its target for the talent's roll plus 15 per level plus spell power plus attack
+#   power as Shadow damage (1190530), at most once every 3 sec (spell_wcme_b52t_servant_old_gods).
+# - Shadow Born (talent 36888, 276549 and Mystic Enchant 1692825): Shadow Born's (276546) second value adds that percent
+#   to Shadowburn and Twilight Shock direct damage against monsters (wcme_b52t_hooks), and their hit uses the buff up
+#   (spell_wcme_b52t_shadow_born).
+# - Shadow Core (talent 37296, 283038 and Mystic Enchant 1692951; Mystic Enchant 2478, 410602): a Mind Blast you cast
+#   adds one Molten Core charge, applying Molten Core (71165) with one charge when none is up (283038), or refills an
+#   active Molten Core to its full charges (410602); with none up 410602 applies one charge and Shadow Core Recovery
+#   (410603, 8 sec: blocks that grant, +6 Molten Core proc chance through its SpellAffect rows)
+#   (spell_wcme_b52t_shadow_core). With 410602, Molten Core being applied or refreshed applies Mind Core (410605)
+#   (spell_wcme_b52t_molten_core_mind_core); the next Mind Blast cast uses it up and deals its 20% more, the first
+#   value against player-controlled targets, the second against others (spell_wcme_b52t_mind_core_blast).
+Write-Host "Patch: ability review batch 52 group T (Seismic Shockwave, Sentinel Glaive, Servant of the Old Gods, Shadow Born, Shadow Core)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 52 group T (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB52T
+{
+static constexpr uint32 SeismicGrant = 282302;
+static constexpr uint32 SeismicStacks = 282303;
+static constexpr uint8 SeismicFullStacks = 3;
+static constexpr uint32 SeismicReach = 1582591;
+static constexpr int32 SeismicReachHoldMs = 500;
+static constexpr uint32 RebornShockwave = 1146968;
+static constexpr std::array<uint32, 4> Shockwaves = { { 46968, 846968, 846969, 1146968 } };
+static constexpr uint8 StarcallerClass = 26;
+static constexpr float SentinelGlaiveManaShare = 0.03f;
+static constexpr uint32 TentacleSmash = 1190530;
+static constexpr Seconds TentacleSmashCooldown = Seconds(3);
+static constexpr std::array<uint32, 14> Gloomblades = { { 760050, 760412, 760413, 760414, 760415, 760416, 2110050,
+    760193, 760425, 760426, 760427, 760428, 760429, 2110193 } };
+static constexpr std::array<uint32, 7> TentacleSummons = { { 572302, 272951, 284809, 965446, 992728, 1588181,
+    1571328 } };
+static constexpr uint32 ShadowBorn = 276546;
+static constexpr std::array<uint32, 79> ShadowburnLike = { { 17877, 17888, 18867, 18868, 18869, 18870, 18871, 27263,
+    30546, 47826, 47827, 286006, 286007, 286008, 286009, 286010, 286013, 286015, 286018, 286019, 1117877, 1118867,
+    1118868, 1118869, 1118870, 1118871, 1127263, 1130546, 1147826, 1147827, 1217877, 1467877, 1468867, 1468868,
+    1468869, 1468870, 1468871, 1477263, 1480546, 1497826, 1497827, 283100, 283120, 283121, 283122, 283123, 283124,
+    283125, 283126, 283127, 283128, 285989, 285990, 285991, 285992, 285993, 285994, 285995, 285996, 997306, 997307,
+    997308, 997309, 997310, 997311, 997312, 997313, 997314, 997315, 1583607, 1583608, 1583609, 1583610, 1583611,
+    1583612, 1583613, 1583614, 1583615, 1583616 } };
+static constexpr uint32 ShadowCoreRefill = 410602;
+static constexpr uint32 ShadowCoreCharge = 283038;
+static constexpr uint32 ShadowCoreRecovery = 410603;
+static constexpr uint32 MindCore = 410605;
+static constexpr uint32 MoltenCore = 71165;
+static constexpr std::array<uint32, 6> MoltenCores = { { 71165, 71162, 47383, 1171165, 1171162, 1147383 } };
+static constexpr std::array<uint32, 46> MindBlasts = { { 8092, 8102, 8103, 8104, 8105, 8106, 10945, 10946, 10947,
+    25372, 25375, 48126, 48127, 1108092, 1108102, 1108103, 1108104, 1108105, 1108106, 1110945, 1110946, 1110947,
+    1125372, 1125375, 1148126, 1148127, 688004, 688005, 688006, 688007, 983778, 983779, 983780, 983781, 983782,
+    983783, 983784, 983785, 983786, 983787, 983788, 983789, 983790, 1411446, 1411447, 100645 } };
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+bool CastByOwner(Unit const* owner, ProcEventInfo& eventInfo)
+{
+    Spell const* cast = eventInfo.GetProcSpell();
+    return (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST) && eventInfo.GetActor() == owner && cast &&
+        !cast->IsTriggered();
+}
+}
+
+class spell_wcme_b52t_seismic_grant : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b52t_seismic_grant);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB52T::SeismicStacks });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || !WcmeB52T::CastByOwner(GetTarget(), eventInfo) || spell->DmgClass != SPELL_DAMAGE_CLASS_MELEE ||
+            WcmeB52T::IsOneOf(WcmeB52T::Shockwaves, spell->Id))
+            return false;
+        if (spell->GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL)
+            return true;
+        Unit* owner = GetTarget();
+        owner->m_Events.AddEventAtOffset([owner]()
+        {
+            if (owner->IsAlive() && owner->HasAura(WcmeB52T::SeismicGrant))
+                owner->CastSpell(owner, WcmeB52T::SeismicStacks, true);
+        }, 0ms);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b52t_seismic_grant::CheckProc);
+    }
+};
+
+class spell_wcme_b52t_seismic_shockwave : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b52t_seismic_shockwave);
+
+    bool _reaching = false;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB52T::SeismicStacks, WcmeB52T::SeismicReach });
+    }
+
+    void Reach()
+    {
+        Unit* caster = GetCaster();
+        if (!caster || GetSpellInfo()->Id != WcmeB52T::RebornShockwave)
+            return;
+        Aura const* stacks = caster->GetAura(WcmeB52T::SeismicStacks, caster->GetGUID());
+        if (!stacks || stacks->GetStackAmount() < WcmeB52T::SeismicFullStacks)
+            return;
+        caster->CastSpell(caster, WcmeB52T::SeismicReach, true);
+        if (Aura* reach = caster->GetAura(WcmeB52T::SeismicReach, caster->GetGUID()))
+        {
+            reach->SetMaxDuration(WcmeB52T::SeismicReachHoldMs);
+            reach->SetDuration(WcmeB52T::SeismicReachHoldMs);
+        }
+        _reaching = true;
+    }
+
+    void Spend()
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        caster->RemoveAurasDueToSpell(WcmeB52T::SeismicStacks, caster->GetGUID());
+        if (_reaching)
+            caster->RemoveAurasDueToSpell(WcmeB52T::SeismicReach, caster->GetGUID());
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_b52t_seismic_shockwave::Reach);
+        AfterCast += SpellCastFn(spell_wcme_b52t_seismic_shockwave::Spend);
+    }
+};
+
+class spell_wcme_b52t_sentinel_glaive : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b52t_sentinel_glaive);
+
+    void AddManaShare(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster || caster->getClass() == WcmeB52T::StarcallerClass)
+            return;
+        int32 const share = int32(caster->GetMaxPower(POWER_MANA) * WcmeB52T::SentinelGlaiveManaShare);
+        if (share > 0)
+            SetEffectValue(GetEffectValue() + share);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b52t_sentinel_glaive::AddManaShare, EFFECT_1,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b52t_servant_old_gods : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b52t_servant_old_gods);
+
+    TimePoint _ready{};
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB52T::TentacleSmash });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || !WcmeB52T::CastByOwner(owner, eventInfo) || !WcmeB52T::IsOneOf(WcmeB52T::Gloomblades, spell->Id))
+            return false;
+        TimePoint const now = GameTime::Now();
+        Unit* enemy = eventInfo.GetProcSpell()->m_targets.GetUnitTarget();
+        if (now < _ready || !enemy || enemy == owner || !enemy->IsAlive() || !owner->IsValidAttackTarget(enemy))
+            return false;
+        std::vector<Unit*> tentacles;
+        for (Unit* minion : owner->m_Controlled)
+            if (minion && minion->IsAlive() &&
+                WcmeB52T::IsOneOf(WcmeB52T::TentacleSummons, minion->GetUInt32Value(UNIT_CREATED_BY_SPELL)))
+                tentacles.push_back(minion);
+        if (tentacles.empty())
+            return false;
+        _ready = now + WcmeB52T::TentacleSmashCooldown;
+        SpellEffectInfo const& formula = GetSpellInfo()->Effects[EFFECT_0];
+        int32 const roll = formula.BasePoints + (formula.DieSides > 1 ? irand(1, formula.DieSides) : formula.DieSides);
+        int32 const amount = std::max(0, roll) + int32(owner->GetLevel() * formula.RealPointsPerLevel) +
+            std::max(0, owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW)) +
+            int32(owner->GetTotalAttackPowerValue(BASE_ATTACK));
+        if (amount <= 0)
+            return false;
+        for (Unit* tentacle : tentacles)
+            tentacle->CastCustomSpell(enemy, WcmeB52T::TentacleSmash, &amount, nullptr, nullptr, true, nullptr, nullptr,
+                owner->GetGUID());
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b52t_servant_old_gods::CheckProc);
+    }
+};
+
+class spell_wcme_b52t_shadow_core : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b52t_shadow_core);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB52T::MoltenCore, WcmeB52T::ShadowCoreRecovery });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || !WcmeB52T::CastByOwner(owner, eventInfo) || !WcmeB52T::IsOneOf(WcmeB52T::MindBlasts, spell->Id))
+            return false;
+        bool const enchant = GetId() == WcmeB52T::ShadowCoreRefill;
+        if (!enchant && owner->GetAura(WcmeB52T::ShadowCoreRefill, owner->GetGUID()))
+            return false;
+        Aura* core = nullptr;
+        for (uint32 id : WcmeB52T::MoltenCores)
+            if ((core = owner->GetAura(id, owner->GetGUID())))
+                break;
+        if (core)
+        {
+            uint8 const charges = enchant ? core->CalcMaxCharges() :
+                uint8(std::min<int32>(core->GetCharges() + 1, core->CalcMaxCharges()));
+            core->SetCharges(charges);
+            return false;
+        }
+        if (enchant && !owner->GetAura(WcmeB52T::ShadowCoreRecovery, owner->GetGUID()))
+            owner->CastSpell(owner, WcmeB52T::ShadowCoreRecovery, true);
+        else if (enchant && !owner->GetAura(WcmeB52T::ShadowCoreCharge, owner->GetGUID()))
+            return false;
+        owner->CastSpell(owner, WcmeB52T::MoltenCore, true);
+        if (Aura* fresh = owner->GetAura(WcmeB52T::MoltenCore, owner->GetGUID()))
+            fresh->SetCharges(1);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b52t_shadow_core::CheckProc);
+    }
+};
+
+class spell_wcme_b52t_molten_core_mind_core : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b52t_molten_core_mind_core);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB52T::MindCore });
+    }
+
+    void ChargeMindBlast(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* owner = GetTarget();
+        if (owner && owner->GetAura(WcmeB52T::ShadowCoreRefill, owner->GetGUID()))
+            owner->CastSpell(owner, WcmeB52T::MindCore, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b52t_molten_core_mind_core::ChargeMindBlast, EFFECT_0,
+            SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+    }
+};
+
+class spell_wcme_b52t_mind_core_blast : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b52t_mind_core_blast);
+
+    int32 _vsPlayers = 0;
+    int32 _vsMonsters = 0;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB52T::MindCore });
+    }
+
+    void SpendMindCore()
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        Aura* mindCore = caster->GetAura(WcmeB52T::MindCore, caster->GetGUID());
+        if (!mindCore)
+            return;
+        if (AuraEffect const* players = mindCore->GetEffect(EFFECT_0))
+            _vsPlayers = players->GetAmount();
+        if (AuraEffect const* monsters = mindCore->GetEffect(EFFECT_1))
+            _vsMonsters = monsters->GetAmount();
+        mindCore->Remove();
+    }
+
+    void Empower(SpellEffIndex /*effIndex*/)
+    {
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+        int32 const pct = target->IsControlledByPlayer() ? _vsPlayers : _vsMonsters;
+        if (pct <= 0)
+            return;
+        int32 damage = GetHitDamage();
+        AddPct(damage, pct);
+        SetHitDamage(damage);
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_wcme_b52t_mind_core_blast::SpendMindCore);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b52t_mind_core_blast::Empower, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b52t_shadow_born : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b52t_shadow_born);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || !(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_HIT) || eventInfo.GetActor() != owner ||
+            !WcmeB52T::IsOneOf(WcmeB52T::ShadowburnLike, spell->Id))
+            return true;
+        owner->RemoveAurasDueToSpell(WcmeB52T::ShadowBorn, owner->GetGUID());
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b52t_shadow_born::CheckProc);
+    }
+};
+
+class wcme_b52t_hooks : public UnitScript
+{
+public:
+    wcme_b52t_hooks() : UnitScript("wcme_b52t_hooks", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage <= 0 || !attacker || !target || !spellInfo || !attacker->IsPlayer() || !target->IsCreature() ||
+            target->IsControlledByPlayer())
+            return;
+        AuraEffect const* born = attacker->GetAuraEffect(WcmeB52T::ShadowBorn, EFFECT_1, attacker->GetGUID());
+        if (born && born->GetAmount() > 0 && WcmeB52T::IsOneOf(WcmeB52T::ShadowburnLike, spellInfo->Id))
+            AddPct(damage, born->GetAmount());
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b52t_seismic_grant);`n" +
+    "    RegisterSpellScript(spell_wcme_b52t_seismic_shockwave);`n" +
+    "    RegisterSpellScript(spell_wcme_b52t_sentinel_glaive);`n" +
+    "    RegisterSpellScript(spell_wcme_b52t_servant_old_gods);`n" +
+    "    RegisterSpellScript(spell_wcme_b52t_shadow_born);`n" +
+    "    RegisterSpellScript(spell_wcme_b52t_shadow_core);`n" +
+    "    RegisterSpellScript(spell_wcme_b52t_molten_core_mind_core);`n" +
+    "    RegisterSpellScript(spell_wcme_b52t_mind_core_blast);`n" +
+    "    new wcme_b52t_hooks();`n")
+Set-Content $file $text -NoNewline
+}

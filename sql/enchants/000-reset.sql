@@ -189,6 +189,7 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
 UPDATE `coa_mystic_enchant_proc` SET `spells` = '8042 8044 8045 8046 8050 8052 8053 8056 8058 10412 10413 10414 10447 10448 10472 10473 25454 25457 25464 29228 49230 49231 49232 49233 49235 49236', `cooldown_ms` = 10000, `trigger_spells` = '' WHERE `enchant_spell` = 277175 AND `effect` = 0 AND `rule` = 0;
 -- Core rule rows that file 369 changes in place (Punisher: split by target), put back as the core ships them.
 UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 283883 AND `effect` IN (0, 2) AND `rule` = 0;
+UPDATE `coa_mystic_enchant_proc` SET `spells` = '20271 53407 53408', `target_aura` = '' WHERE `enchant_spell` = 288845 AND `effect` = 0 AND `rule` = 0;
 -- Core proc rows that file 346 replaces (Hastened Strikes, auto attacks only; Eclipse, as the core's talent data
 -- migration leaves it; the CoA Eclipse, as the core's custom races migration leaves it), put back as the core ships
 -- them.
