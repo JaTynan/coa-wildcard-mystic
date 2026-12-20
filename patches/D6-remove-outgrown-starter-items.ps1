@@ -9,7 +9,8 @@
 #   first starting roll at any level, and the dice is how the client starts it.
 # A prestige drops the character to level 1 and hands both out again at once (before D6, only at the next login).
 # Switching to a build that has not rolled hands the dice out again. A dice bought from a vendor at 10+ on a rolled
-# build is removed too. Bank copies are left alone. 0 = stock behaviour (both kept, dice handed out at every login). Read at each login and level change.
+# build is removed too. Bank copies are left alone. 0 = nothing is removed and the dice is handed out at every
+# login as before; the prestige and build-switch hand-outs stay on. Read at each login and level change.
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
