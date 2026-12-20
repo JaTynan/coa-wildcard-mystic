@@ -25427,7 +25427,10 @@ namespace WcmeB48K
 {
     static bool HeldByRootLock(Unit const* unit, Aura const* aura)
     {
-        if (!(aura->GetSpellInfo()->GetAllEffectsMechanicMask() & (1ULL << MECHANIC_ROOT)))
+        SpellInfo const* info = aura->GetSpellInfo();
+        if (!(info->GetAllEffectsMechanicMask() & (1ULL << MECHANIC_ROOT)))
+            return false;
+        if (info->Id != 93715 && !(info->SpellFamilyName == SPELLFAMILY_DRUID && (info->SpellFamilyFlags[0] & 0x200)))
             return false;
         for (uint32 lock : { 284058u, 978750u })
             if (Aura const* held = unit->GetAura(lock, aura->GetCasterGUID()); held && held->GetId() == lock)
