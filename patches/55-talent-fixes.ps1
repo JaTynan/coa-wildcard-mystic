@@ -20655,10 +20655,11 @@ Set-Content $file $text -NoNewline
 # - Brilliance of Faith (talent 37082, 278510; Mystic Enchant 1693503 teaches the same spell): while Divine Favor
 #   (20216, CoA 1120216) is up, the talent's helpers make the next Holy Shock free of its cooldown with a 1 sec global
 #   cooldown (278513, one charge) and the next Holy Light heal 30% more (278509, one charge); a hidden marker (278508)
-#   shows the favor is unspent (spell_wcme_b40c_brilliance_favor). The first Holy Shock, Flash of Light or Holy Light
-#   cast with the marker up spends it: a Flash of Light also heals the two most injured group members in range with
-#   the same spell, and 2 more casts of that spell are empowered (278513, 278514 or 278515, two charges;
-#   wcme_b40c_spell_hooks, before-effects hook). Nothing granted these helpers before.
+#   shows the favor is unspent and lets the next Flash of Light jump from its primary target to 2 more allies
+#   (spell_wcme_b40c_brilliance_favor). The first Holy Shock, Flash of Light or Holy Light cast with the marker up
+#   spends it, and 2 more casts of that spell are empowered (278513, 278514 or 278515, two charges, one used per cast;
+#   wcme_b40c_spell_hooks, before-effects hook). The extra Flash of Light targets are the core's own chain jumps from
+#   the jump-target modifier on 278508 and 278514. Nothing granted these helpers before.
 # - Bullseye! (talent 36534, 272133; Mystic Enchant 1692557): while Bullseye! (272132) is up, each Piercing Shots bleed
 #   tick (63468, 1163468) deals the extra share in 272132's second value (100%: doubled) (wcme_b40c_unit_hooks).
 # - Bushcraft (138268, 280984): knowing the Bushcraft skill (505) halves the cast time of every Skinning rank
@@ -20669,7 +20670,9 @@ Set-Content $file $text -NoNewline
 # - Circle of Life (36475, 271484 ranks and CoA 1568763 ranks; Mystic Enchants 852200 and 1590904): each Halo (Circle
 #   of Life) heal (271499, 271504, 271505, 271508, 271509, 1568770, 1568774, 1568775, 1568778, 1568779) heals for its
 #   full amount at the caster and less with distance, down to half at 30 yards; the +10% the heal's aura promises
-#   now raises the caster's Holy heals on that ally (it was a damage-only aura) (wcme_b40c_unit_hooks).
+#   now raises the Holy heals of that aura's caster on that ally (it was a damage-only aura). A periodic heal tick
+#   is told from a direct heal by the tick hook the core calls just before it, so the bonus follows the healer only
+#   (wcme_b40c_unit_hooks).
 Write-Host "Patch: ability review batch 40 group C (Brilliance of Faith, Bullseye!, Bushcraft, Carnage Rend, CoL)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
@@ -20691,7 +20694,6 @@ static constexpr uint32 FlashOfLightEmpowered = 278514;
 static constexpr uint32 HolyLightEmpowered = 278515;
 static constexpr uint32 DivineFavor = 20216;
 static constexpr uint32 DivineFavorCoA = 1120216;
-static constexpr uint8 FlashOfLightExtraTargets = 2;
 static constexpr uint8 EmpoweredCastsFallback = 2;
 static constexpr int32 ShortestGlobalCooldown = 1000;
 static constexpr uint32 Bullseye = 272132;
@@ -20759,30 +20761,25 @@ void SpendFavor(Player* player, Empowerable kind)
     }, Milliseconds(1));
 }
 
-void HealExtraTargets(Player* player, Spell* spell, SpellInfo const* info)
-{
-    Unit* primary = spell->m_targets.GetUnitTarget();
-    float const range = info->GetMaxRange(true, player, spell);
-    std::list<Unit*> nearby;
-    Acore::AnyFriendlyUnitInObjectRangeCheck check(player, player, range);
-    Acore::UnitListSearcher<Acore::AnyFriendlyUnitInObjectRangeCheck> searcher(player, nearby, check);
-    Cell::VisitObjects(player, searcher, range);
-    std::vector<Unit*> injured;
-    for (Unit* unit : nearby)
-        if (unit != primary && !unit->IsFullHealth() && (unit == player || unit->IsInRaidWith(player)) &&
-            player->IsWithinLOSInMap(unit))
-            injured.push_back(unit);
-    std::sort(injured.begin(), injured.end(),
-        [](Unit const* a, Unit const* b) { return a->GetHealthPct() < b->GetHealthPct(); });
-    if (injured.size() > FlashOfLightExtraTargets)
-        injured.resize(FlashOfLightExtraTargets);
-    for (Unit* unit : injured)
-        player->CastSpell(unit, info->Id, true);
-}
-
 bool IsCircleOfLifeHeal(uint32 spellId)
 {
     return std::find(CircleOfLifeHeals.begin(), CircleOfLifeHeals.end(), spellId) != CircleOfLifeHeals.end();
+}
+
+struct PeriodicHealTick
+{
+    Unit const* target = nullptr;
+    Unit const* healer = nullptr;
+    SpellInfo const* spell = nullptr;
+    uint32 const* amount = nullptr;
+};
+thread_local PeriodicHealTick LastPeriodicHealTick;
+
+bool TakePeriodicHealTick(Unit const* first, Unit const* second, uint32 const& heal, SpellInfo const* spellInfo)
+{
+    PeriodicHealTick const tick = LastPeriodicHealTick;
+    LastPeriodicHealTick = {};
+    return tick.amount == &heal && tick.spell == spellInfo && tick.target == first && tick.healer == second;
 }
 
 int32 HaloHealingBonus(Unit const* healed, Unit const* healer)
@@ -20811,14 +20808,6 @@ public:
         bool const favor = player->HasAura(WcmeB40C::UnspentFavor);
         if (kind == WcmeB40C::Empowerable::HolyShock && player->HasAura(WcmeB40C::HolyShockEmpowered))
             spell->SetScriptValue(WcmeB40C::HolyShockEmpowered, 1);
-        if (kind == WcmeB40C::Empowerable::FlashOfLight)
-        {
-            Aura* empowered = player->GetAura(WcmeB40C::FlashOfLightEmpowered);
-            if (favor || empowered)
-                WcmeB40C::HealExtraTargets(player, spell, info);
-            if (!favor && empowered)
-                empowered->DropCharge();
-        }
         if (favor)
             WcmeB40C::SpendFavor(player, kind);
     }
@@ -20882,9 +20871,11 @@ public:
     wcme_b40c_unit_hooks() : UnitScript("wcme_b40c_unit_hooks", true,
         { UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK, UNITHOOK_MODIFY_HEAL_RECEIVED }) { }
 
-    void ModifyPeriodicDamageAurasTick(Unit* /*target*/, Unit* attacker, uint32& damage,
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
         SpellInfo const* spellInfo) override
     {
+        if (spellInfo && spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL))
+            WcmeB40C::LastPeriodicHealTick = { target, attacker, spellInfo, &damage };
         if (!spellInfo || !attacker || !damage || std::find(WcmeB40C::PiercingShotsBleeds.begin(),
             WcmeB40C::PiercingShotsBleeds.end(), spellInfo->Id) == WcmeB40C::PiercingShotsBleeds.end())
             return;
@@ -20895,6 +20886,7 @@ public:
 
     void ModifyHealReceived(Unit* first, Unit* second, uint32& heal, SpellInfo const* spellInfo) override
     {
+        bool const periodic = WcmeB40C::TakePeriodicHealTick(first, second, heal, spellInfo);
         if (!spellInfo || !first || !second || !heal)
             return;
         if (WcmeB40C::IsCircleOfLifeHeal(spellInfo->Id))
@@ -20907,9 +20899,9 @@ public:
         }
         if (!(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_HOLY))
             return;
-        int32 bonus = WcmeB40C::HaloHealingBonus(second, first);
-        if (!bonus)
-            bonus = WcmeB40C::HaloHealingBonus(first, second);
+        Unit const* healed = periodic ? first : second;
+        Unit const* healer = periodic ? second : first;
+        int32 const bonus = WcmeB40C::HaloHealingBonus(healed, healer);
         if (bonus > 0)
             heal = AddPct(heal, bonus);
     }
@@ -20948,7 +20940,9 @@ Set-Content $file $text -NoNewline
 #   each Searing Pain cast (any rank, stock or CoA) adds a stack of the counter (274378, CoA 1573377; 10 sec, up to
 #   5). At 5 stacks it grants the ready buff (274377, CoA 1573376) for as long as the counter lasts; the next Cat Form
 #   then takes no global cooldown, unleashes Cat-a-clysm around you (274379, CoA 1573378) and uses up the counter
-#   (spell_wcme_b40d_cataclysmic_entrance, _ready and _count; wcme_b40d_spell_hooks clears the global cooldown).
+#   (spell_wcme_b40d_cataclysmic_entrance, _ready and _count). Cat Form is instant, so its proc removes the ready
+#   buff before the core sets the global cooldown: wcme_b40d_spell_hooks marks the cast in its before-effects hook
+#   while the buff is still up, and its global cooldown hook clears the cooldown of a marked cast.
 # - Charred Bite (36703, ranks 274359 to 274368): adds the per combo point share of spell power and attack power
 #   (0.0587 of each per point), then spends up to the second value's energy (30) left after the cost and adds, per
 #   point spent, the rank's damage factor plus (attack power + spell power) / 410 (spell_wcme_b40d_charred_bite).
@@ -20986,6 +20980,11 @@ static constexpr uint32 CircleDivert = 280907;
 static constexpr uint32 CircleHeal = 280906;
 static constexpr int32 CircleBreakHealthPct = 10;
 
+bool IsCatForm(SpellInfo const* info)
+{
+    return info && info->SpellFamilyName == SPELLFAMILY_DRUID && (info->SpellFamilyFlags[0] & CatFormFamilyFlag);
+}
+
 bool IsCoaEntrance(uint32 spellId)
 {
     return spellId == EntranceTalentCoa || spellId == EntranceCounterCoa || spellId == EntranceReadyCoa;
@@ -21010,16 +21009,21 @@ bool BelowBreakHealth(Unit const* unit, uint32 damage)
 class wcme_b40d_spell_hooks : public AllSpellScript
 {
 public:
-    wcme_b40d_spell_hooks() : AllSpellScript("wcme_b40d_spell_hooks", { ALLSPELLHOOK_ON_GLOBAL_COOLDOWN }) { }
+    wcme_b40d_spell_hooks() : AllSpellScript("wcme_b40d_spell_hooks", { ALLSPELLHOOK_ON_BEFORE_EFFECTS,
+        ALLSPELLHOOK_ON_GLOBAL_COOLDOWN }) { }
+
+    void OnSpellBeforeEffects(Spell* spell, Unit* caster, SpellInfo const* info) override
+    {
+        if (!spell || !caster || !caster->IsPlayer() || !WcmeB40D::IsCatForm(info))
+            return;
+        if (caster->GetAura(WcmeB40D::EntranceReady, caster->GetGUID()) ||
+            caster->GetAura(WcmeB40D::EntranceReadyCoa, caster->GetGUID()))
+            spell->SetScriptValue(WcmeB40D::EntranceReady, 1);
+    }
 
     void OnSpellGlobalCooldown(Spell* spell, int32& duration) override
     {
-        SpellInfo const* info = spell->GetSpellInfo();
-        if (info->SpellFamilyName != SPELLFAMILY_DRUID || !(info->SpellFamilyFlags[0] & WcmeB40D::CatFormFamilyFlag))
-            return;
-        Unit* caster = spell->GetCaster();
-        if (caster && caster->IsPlayer() && (caster->GetAura(WcmeB40D::EntranceReady, caster->GetGUID()) ||
-            caster->GetAura(WcmeB40D::EntranceReadyCoa, caster->GetGUID())))
+        if (spell && WcmeB40D::IsCatForm(spell->GetSpellInfo()) && spell->GetScriptValue(WcmeB40D::EntranceReady))
             duration = 0;
     }
 };

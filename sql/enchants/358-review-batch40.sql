@@ -3,36 +3,51 @@
 -- 1. Brilliance of Faith (talent 37082, 278510; Mystic Enchant 1693503 teaches the same spell): while Divine Favor
 --    (20216, CoA 1120216) is up, spell_wcme_b40c_brilliance_favor gives the talent's helpers one charge each: Holy
 --    Shock without its cooldown and with a 1 sec global cooldown (278513), Holy Light healing 30% more (278509), and a
---    hidden marker (278508). The first Holy Shock, Flash of Light or Holy Light cast while the marker is up spends
---    the favor: that Flash of Light also heals the two most injured group members in its range, and the next 2 casts
---    of that spell are empowered the same way (278513, 278514 or 278515, two charges each). The proc rows below make
---    a Holy Shock cast use up a 278513 charge (its cast has no class of damage the client data's flags name) and give
---    the follow-up helpers their 2 charges ($n of 278513); Flash of Light's charges are spent by the script.
+--    hidden marker (278508). The marker's and 278514's jump-target modifier makes Flash of Light jump from its primary
+--    target to up to 2 more allies through the core's own chain targeting. The first Holy Shock, Flash of Light or
+--    Holy Light cast while the marker is up spends the favor, and the next 2 casts of that spell are empowered the
+--    same way (278513, 278514 or 278515, two charges each). The proc rows below use up one charge per cast and give
+--    the follow-up helpers their 2 charges ($n of 278513): Holy Shock and Flash of Light at the cast step (a Flash of
+--    Light that jumps lands 3 hits; Holy Shock's cast has no class of damage the client data's flags name), Holy
+--    Light on its single hit (its 30% is applied when the heal is computed, after the cast step).
 -- 2. Bullseye! (talent 36534, 272133; Mystic Enchant 1692557): the core's rule grants Bullseye! (272132) only from the
 --    stock Disengage (781); rule 200 adds the CoA copy (1100781) and the ranked copies (688612-688615). While it is up,
 --    Piercing Shots ticks deal double damage (C++). The armor clause already works (272132's first effect).
 -- 3. Bushcraft (138268, 280984): C++ only, no rows here. Skinning takes half as long while the Bushcraft skill (505)
 --    is known (assumed: 50%; the text gives no number). The Crude Leather recipes and the 25% find chance on beasts
 --    are already live (SkillLineAbility line 505; the core's AscensionBushcraft.cpp).
--- 4. Carnage Rend (36854, 276204-276213; CoA 1576594-1576603; Mystic Enchants 852265, 1590983): C++ only, no rows
---    here. Its bleed can crit while one two-handed weapon is wielded, as patch 55 already does for Rend.
+-- 4. Carnage Rend (36854, 276204-276213; CoA 1576594-1576603; Mystic Enchants 852265, 1590983): every stock rank's
+--    text adds 10% of spell power and 10% of attack power to each tick, but no row and no client share gave it any;
+--    the spell_bonus_data rows below give each stock rank 0.1 of each per tick. Every CoA rank's text instead adds
+--    Rend's weapon and attack power part to each tick, which only Rend's own chains had: those ranks are bound to the
+--    core's Rend script (spell_warr_rend), as file 353 does for Hydra's Venom. The C++ lets the bleed crit while one
+--    two-handed weapon is wielded, as patch 55 already does for Rend.
 -- 5. Circle of Life (36475, 271484, 271494, 271495, 271497, 271498; CoA 1568763-1568769; Mystic Enchants 852200,
 --    1590904): its Halo heals (271499, 271504, 271505, 271508, 271509; CoA 1568770, 1568774, 1568775, 1568778,
 --    1568779) get the spell power and attack power shares their text gives (0.20735 and 0.041); they had none (the
 --    client data's share is 0 and there was no row). The C++ makes them heal for less the farther the ally is (full at
---    the caster, half at 30 yards; assumed) and makes the +10% from the caster's Holy heals their aura promises work.
--- Lead: no 000-reset change. Every binding is spell_wcme_, the rule's comment starts WCME:, and the spell_proc and
--- spell_bonus_data rows are listed in wcme_owned (the core has none for these ids).
+--    the caster, half at 30 yards; assumed) and makes the +10% their aura promises work for the Holy heals of that
+--    aura's caster only.
+-- Lead: no 000-reset change. Every binding is spell_wcme_ except Carnage Rend's spell_warr_rend, which 000-reset's
+-- core_script list already names; those ids are listed in wcme_owned as core_script. The rule's comment starts
+-- WCME:, and the spell_proc and spell_bonus_data rows are listed in wcme_owned (the core has none for these ids).
 -- Until the build: Divine Favor's binding names an unknown script (logged) and no helper is granted, so the proc rows
 -- do nothing; the Halo heals gain their power shares at once, at full value at any distance; the extra Disengage
--- copies grant Bullseye!'s armor bonus at once. Safe to run again: this file deletes its own rows before inserting.
+-- copies grant Bullseye!'s armor bonus at once; Carnage Rend's tick shares (stock ranks) and Rend's weapon part (CoA
+-- ranks) work at once, its crit needs the build. Safe to run again: this file deletes its own rows before inserting.
 -- Not tested in game: unverified.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 278513), ('spell_proc', 278509),
     ('spell_proc', 278514), ('spell_proc', 278515), ('spell_bonus_data', 271499), ('spell_bonus_data', 271504),
     ('spell_bonus_data', 271505), ('spell_bonus_data', 271508), ('spell_bonus_data', 271509),
     ('spell_bonus_data', 1568770), ('spell_bonus_data', 1568774), ('spell_bonus_data', 1568775),
-    ('spell_bonus_data', 1568778), ('spell_bonus_data', 1568779);
+    ('spell_bonus_data', 1568778), ('spell_bonus_data', 1568779), ('spell_bonus_data', 276204),
+    ('spell_bonus_data', 276205), ('spell_bonus_data', 276206), ('spell_bonus_data', 276207),
+    ('spell_bonus_data', 276208), ('spell_bonus_data', 276209), ('spell_bonus_data', 276210),
+    ('spell_bonus_data', 276211), ('spell_bonus_data', 276212), ('spell_bonus_data', 276213),
+    ('core_script', 1576594), ('core_script', 1576595), ('core_script', 1576596), ('core_script', 1576597),
+    ('core_script', 1576598), ('core_script', 1576599), ('core_script', 1576600), ('core_script', 1576601),
+    ('core_script', 1576602), ('core_script', 1576603);
 
 DELETE FROM `spell_proc` WHERE `SpellId` IN (278513, 278509, 278514, 278515);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
@@ -40,11 +55,11 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (278513, 0, 10, 0x200000, 0x0, 0x0, 0x15400, 0x7, 0x1, 0x0, 0x8, 0x0, 0, 100, 0, 2),
 (278509, 0, 10, 0x80000000, 0x0, 0x0, 0x14000, 0x2, 0x2, 0x0, 0x8, 0x0, 0, 100, 0, 1),
-(278514, 0, 10, 0x40000000, 0x0, 0x0, 0x14000, 0x2, 0x2, 0x0, 0x8, 0x0, 0, 100, 0, 2),
+(278514, 0, 10, 0x40000000, 0x0, 0x0, 0x14000, 0x2, 0x1, 0x0, 0x8, 0x0, 0, 100, 0, 2),
 (278515, 0, 10, 0x80000000, 0x0, 0x0, 0x14000, 0x2, 0x2, 0x0, 0x8, 0x0, 0, 100, 0, 2);
 
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (271499, 271504, 271505, 271508, 271509, 1568770, 1568774, 1568775,
-    1568778, 1568779);
+    1568778, 1568779, 276204, 276205, 276206, 276207, 276208, 276209, 276210, 276211, 276212, 276213);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (271499, 0.20735, 0, 0.041, 0, 'Circle of Life rank 1: Halo heal, spell power and attack power'),
 (271504, 0.20735, 0, 0.041, 0, 'Circle of Life rank 2: Halo heal, spell power and attack power'),
@@ -55,13 +70,37 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (1568774, 0.20735, 0, 0.041, 0, 'Circle of Life (CoA) rank 2: Halo heal, spell power and attack power'),
 (1568775, 0.20735, 0, 0.041, 0, 'Circle of Life (CoA) rank 3: Halo heal, spell power and attack power'),
 (1568778, 0.20735, 0, 0.041, 0, 'Circle of Life (CoA) rank 4: Halo heal, spell power and attack power'),
-(1568779, 0.20735, 0, 0.041, 0, 'Circle of Life (CoA) rank 5: Halo heal, spell power and attack power');
+(1568779, 0.20735, 0, 0.041, 0, 'Circle of Life (CoA) rank 5: Halo heal, spell power and attack power'),
+(276204, 0, 0.1, 0, 0.1, 'Carnage Rend rank 1: bleed tick, spell power and attack power'),
+(276205, 0, 0.1, 0, 0.1, 'Carnage Rend rank 2: bleed tick, spell power and attack power'),
+(276206, 0, 0.1, 0, 0.1, 'Carnage Rend rank 3: bleed tick, spell power and attack power'),
+(276207, 0, 0.1, 0, 0.1, 'Carnage Rend rank 4: bleed tick, spell power and attack power'),
+(276208, 0, 0.1, 0, 0.1, 'Carnage Rend rank 5: bleed tick, spell power and attack power'),
+(276209, 0, 0.1, 0, 0.1, 'Carnage Rend rank 6: bleed tick, spell power and attack power'),
+(276210, 0, 0.1, 0, 0.1, 'Carnage Rend rank 7: bleed tick, spell power and attack power'),
+(276211, 0, 0.1, 0, 0.1, 'Carnage Rend rank 8: bleed tick, spell power and attack power'),
+(276212, 0, 0.1, 0, 0.1, 'Carnage Rend rank 9: bleed tick, spell power and attack power'),
+(276213, 0, 0.1, 0, 0.1, 'Carnage Rend rank 10: bleed tick, spell power and attack power');
 
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (20216, 1120216) AND
     `ScriptName` = 'spell_wcme_b40c_brilliance_favor';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (20216, 'spell_wcme_b40c_brilliance_favor'),
 (1120216, 'spell_wcme_b40c_brilliance_favor');
+
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (1576594, 1576595, 1576596, 1576597, 1576598, 1576599, 1576600,
+    1576601, 1576602, 1576603) AND `ScriptName` = 'spell_warr_rend';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(1576594, 'spell_warr_rend'),
+(1576595, 'spell_warr_rend'),
+(1576596, 'spell_warr_rend'),
+(1576597, 'spell_warr_rend'),
+(1576598, 'spell_warr_rend'),
+(1576599, 'spell_warr_rend'),
+(1576600, 'spell_warr_rend'),
+(1576601, 'spell_warr_rend'),
+(1576602, 'spell_warr_rend'),
+(1576603, 'spell_warr_rend');
 
 DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND `rule` = 200 AND `enchant_spell` = 272133;
 INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
@@ -99,9 +138,10 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
 -- Lead: no 000-reset change. Every binding is spell_wcme_, and the spell_proc, spell_bonus_data and group 1061 rows
 -- are listed in wcme_owned (the reset already clears owned group 1061 rows).
 -- Until the build, the bindings name unknown scripts (logged); Searing Pain then stacks the counter only through the
--- proc rows' default action (nothing at 5 stacks), Charred Bite loses the client's flat spell power share without its
--- new scaling, and the Circle still diverts through the old party aura. The coefficient rows and the group work at
--- once. Safe to run again: this file deletes its own rows before inserting. Not tested in game: unverified.
+-- proc rows' default action (nothing at 5 stacks), and the Circle still diverts through the old party aura. Until the
+-- build Charred Bite has no power scaling at all: its zero rows take away the client's flat spell power share at
+-- once, and its combo point and energy scaling come only with the script. The other coefficient rows and the group
+-- work at once. Safe to run again: this file deletes its own rows before inserting. Not tested in game: unverified.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_bonus_data', 274356), ('spell_bonus_data', 274390),
     ('spell_bonus_data', 274391), ('spell_bonus_data', 274392), ('spell_bonus_data', 274393),
