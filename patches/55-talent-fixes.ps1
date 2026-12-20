@@ -18127,3 +18127,172 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b32b_strength_of_arms_used);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 33 group A (20 Dec 2026; priority-3 CODE-IDS rows). Bound in the batch's sql/enchants rows.
+# - Kindles for Holy Fire (talent 270327, Mystic Enchant 1692859): its buff 270301 holds Ascension's against-monsters
+#   (+25% a stack) and against-players (+20% a stack) modifiers, which the core ignores, so Holy Fire never gained
+#   anything, and the buff was never used up. wcme_b33a_hooks raises the direct damage of the next Holy Fire (every
+#   copy: Holy Fire's priest class flag) by the stacks' total against the target's kind and then ends the buff. The
+#   damage over time is not raised, as the text says.
+Write-Host "Patch: ability review batch 33 group A (Kindles for Holy Fire)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 33 group A (20 Dec 2026).
+namespace WcmeB33A
+{
+static constexpr uint32 KindlesForHolyFire = 270301;
+}
+
+class wcme_b33a_hooks : public UnitScript
+{
+public:
+    wcme_b33a_hooks() : UnitScript("wcme_b33a_hooks", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage <= 0 || !target || !attacker || !spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_PRIEST ||
+            target == attacker)
+            return;
+        Aura* kindles = attacker->GetAura(WcmeB33A::KindlesForHolyFire);
+        if (!kindles)
+            return;
+        AuraEffect const* bonus = kindles->GetEffect(target->IsControlledByPlayer() ? EFFECT_1 : EFFECT_0);
+        if (!bonus || !bonus->IsAffectedOnSpell(spellInfo))
+            return;
+        damage = int32(std::min<int64>(INT32_MAX, int64(damage) * (100 + bonus->GetAmount()) / 100));
+        kindles->Remove();
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b33a_hooks();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 33 group B (20 Dec 2026; priority-3 CODE-IDS rows). Bound in the batch's sql/enchants rows.
+# - Charged Ice (talent 278155, Mystic Enchant 1693473): a new Charged Ice stack no longer resets the buff's (278156)
+#   remaining time, as its text says; spell_wcme_b33b_charged_ice keeps the time left from before the stack.
+# - Primordial Fury (talent 273488, Mystic Enchant 1692646): while the buff (273487) is up, a critical direct damage
+#   ability or spell fires its Elemental hit (273489) only with 50 rage or more, and takes 50 rage from the Hero's rage
+#   bar whatever the main power is (spell_wcme_b33b_primordial_fury). Until the build, each qualifying crit fires the
+#   hit and the buff's own burn (273490) takes up to 50 rage from any Hero (Wildcard Heroes have rage as an active
+#   power), without needing it.
+# - Molten Ammo (talent 277818, Mystic Enchant 1693454): while the buff (277819) is up, Aimed Shot, Steady Shot and
+#   Multi-Shot hits add half their damage as Fire damage (277820, the buff's own 50 and helper) to the target they hit
+#   (spell_wcme_b33b_molten_ammo). Nothing turned the buff into damage.
+Write-Host "Patch: ability review batch 33 group B (Charged Ice, Primordial Fury, Molten Ammo)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 33 group B (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB33B
+{
+static constexpr int32 PrimordialFuryRage = 500;
+}
+
+class spell_wcme_b33b_charged_ice : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b33b_charged_ice);
+
+    int32 _remaining = 0;
+
+    void RememberRemaining(SpellMissInfo /*missInfo*/)
+    {
+        Unit* caster = GetCaster();
+        if (Aura const* buff = caster->GetAura(GetSpellInfo()->Id, caster->GetGUID()))
+            _remaining = buff->GetDuration();
+    }
+
+    void KeepRemaining()
+    {
+        if (_remaining <= 0)
+            return;
+        Unit* caster = GetCaster();
+        if (Aura* buff = caster->GetAura(GetSpellInfo()->Id, caster->GetGUID()))
+            buff->SetDuration(_remaining);
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_wcme_b33b_charged_ice::RememberRemaining);
+        AfterHit += SpellHitFn(spell_wcme_b33b_charged_ice::KeepRemaining);
+    }
+};
+
+class spell_wcme_b33b_primordial_fury : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b33b_primordial_fury);
+
+    bool CheckRage(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        return eventInfo.GetActor() == owner && target && target != owner &&
+            owner->GetPower(POWER_RAGE) >= WcmeB33B::PrimordialFuryRage;
+    }
+
+    void SpendRage(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        GetTarget()->ModifyPower(POWER_RAGE, -WcmeB33B::PrimordialFuryRage);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b33b_primordial_fury::CheckRage);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b33b_primordial_fury::SpendRage, EFFECT_1,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b33b_molten_ammo : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b33b_molten_ammo);
+
+    bool CheckShot(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        Unit* target = eventInfo.GetActionTarget();
+        return eventInfo.GetActor() == GetTarget() && damage && damage->GetDamage() && target &&
+            target != GetTarget();
+    }
+
+    void AddFire(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        uint32 const fire = uint32(aurEff->GetMiscValue());
+        int32 amount = int32(CalculatePct(eventInfo.GetDamageInfo()->GetDamage(), aurEff->GetAmount()));
+        if (!fire || amount <= 0)
+            return;
+        GetTarget()->CastCustomSpell(eventInfo.GetActionTarget(), fire, &amount, nullptr, nullptr, true, nullptr,
+            aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b33b_molten_ammo::CheckShot);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b33b_molten_ammo::AddFire, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b33b_charged_ice);`n" +
+    "    RegisterSpellScript(spell_wcme_b33b_primordial_fury);`n" +
+    "    RegisterSpellScript(spell_wcme_b33b_molten_ammo);`n")
+Set-Content $file $text -NoNewline
+}
