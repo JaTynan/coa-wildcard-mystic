@@ -7,8 +7,9 @@
 #   above, and is no longer handed out again at login from level 10.
 #   A Hero whose active build has no rolled entry yet keeps it at any level: the core still allows that build's
 #   first starting roll at any level, and the dice is how the client starts it.
-# A prestige drops the character to level 1, and the next login hands out both again as before. Bank copies are left
-# alone. 0 = stock behaviour (both kept, dice handed out at every login). Read at each login and level change.
+# A prestige drops the character to level 1 and hands both out again at once (before D6, only at the next login).
+# Switching to a build that has not rolled hands the dice out again. A dice bought from a vendor at 10+ on a rolled
+# build is removed too. Bank copies are left alone. 0 = stock behaviour (both kept, dice handed out at every login). Read at each login and level change.
 # Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -50,10 +51,19 @@ class travel_permit_grant : public PlayerScript
 public:
     travel_permit_grant() : PlayerScript("travel_permit_grant", {PLAYERHOOK_ON_LOGIN, PLAYERHOOK_ON_LEVEL_CHANGED}) { }
 
-    void OnPlayerLevelChanged(Player* player, uint8) override
+    void OnPlayerLevelChanged(Player* player, uint8 oldLevel) override
     {
-        if (player)
-            WcmeRemoveOutgrownTravelPermit(player);
+        if (!player)
+            return;
+        if (player->GetLevel() < oldLevel && player->GetLevel() <= MaxTravelLevel &&
+            !player->HasItemCount(ItemTravelPermit, 1, true))
+        {
+            ItemPosCountVec destinations;
+            if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, destinations, ItemTravelPermit, 1) == EQUIP_ERR_OK)
+                player->StoreNewItem(destinations, ItemTravelPermit, true);
+            return;
+        }
+        WcmeRemoveOutgrownTravelPermit(player);
     }
 
     void OnPlayerLogin(Player* player) override
@@ -112,11 +122,20 @@ $levelChanged = @'
         for (auto const& [firstSpellId, ladder] : Loaded.RankLadders)
 '@
 $levelChangedWithDice = @'
-    void OnPlayerLevelChanged(Player* player, uint8) override
+    void OnPlayerLevelChanged(Player* player, uint8 oldLevel) override
     {
-        RemoveOutgrownDiceOfDestiny(player);
+        if (player->GetLevel() < oldLevel)
+            GiveDiceOfDestiny(player);
+        else
+            RemoveOutgrownDiceOfDestiny(player);
         if (!IsRealmHero(player) && !IsWildcardHero(player))
             return;
         for (auto const& [firstSpellId, ladder] : Loaded.RankLadders)
 '@
 Edit-Core $file $levelChanged $levelChangedWithDice 'the Wildcard OnPlayerLevelChanged hook'
+
+$switch = "bool SwitchSpecialization(Player* player, uint32 spec)`n{`n"
+Edit-Core $file $switch ("void GiveDiceOfDestiny(Player* player);`n`n" + $switch) 'the SwitchSpecialization definition'
+Edit-Core $file "    SendRerollCounts(player, SMSG_WILDCARD_REROLL_COUNT);`n    SignalRollReady(player);`n" `
+    "    SendRerollCounts(player, SMSG_WILDCARD_REROLL_COUNT);`n    GiveDiceOfDestiny(player);`n    SignalRollReady(player);`n" `
+    'the roll-ready signal in SwitchSpecialization'
