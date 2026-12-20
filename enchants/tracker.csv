@@ -3537,7 +3537,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 92659,Flameburst,Epic,100369,teaches-ok,,working (audit),,,,,
 852341,Flameburst,Rare,404801,teaches-ok,,working (audit),,,,,
 852097,Flamechaser,Rare,404557,teaches-ok,,working (audit),,,,,
-81118,Flamekeeper,Epic,1175937,standard,,working (audit),,,,,
+81118,Flamekeeper,Epic,1175937,standard,,unverified,"review batch 44: was dead (no proc row); melee crit refresh incl. auto attacks (rules 200/201, new 'critical' condition), 5% AP per Fireball tick (assumed); needs the build",,362-review-batch44.sql; patches/55-talent-fixes.ps1,,
 281376,Flamekeeper,Uncommon,201660,standard,,working (audit),,,,,
 852183,Flamepierce,Rare,404643,teaches-ok,,working (audit),,,,,
 852018,Flameripper,Rare,404478,teaches-ok,,unverified,review batch 31: the taught Rip copy now scales with AP and spell power per combo point; needs the build,,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
