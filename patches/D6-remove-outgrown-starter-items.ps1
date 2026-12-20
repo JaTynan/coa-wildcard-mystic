@@ -33,7 +33,7 @@ public:
             return;
 '@
 $grantWithRemoval = @'
-// Wildcard (patch D5): a permit the character has outgrown leaves its bags.
+// Wildcard (patch D6): a permit the character has outgrown leaves its bags.
 void WcmeRemoveOutgrownTravelPermit(Player* player)
 {
     if (player->GetLevel() <= MaxTravelLevel ||
@@ -72,7 +72,7 @@ void GiveDiceOfDestiny(Player* player)
 }
 '@
 $diceWithRemoval = @'
-// Wildcard (patch D5): from level 10 the dice leaves bags and is not handed out again.
+// Wildcard (patch D6): from level 10 the dice leaves bags and is not handed out again.
 constexpr uint8 WCME_DICE_OF_DESTINY_LAST_LEVEL = 9;
 
 bool RemoveOutgrownDiceOfDestiny(Player* player)
