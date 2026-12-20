@@ -103,7 +103,8 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    proc row (spell hits that deal damage, its 0% spell modifier left out) and spell_wcme_b39a2_unleash_the_storm let
 --    only Chain Lightning (every copy and rank, by name: stock, CoA, skill line 6000 and the instant CoA copies) put
 --    Unleashed Storm (412004: +13% spell damage taken for 12 sec) on each enemy it damages. Assumed: every target the
---    Chain Lightning damages, and only casts you make (not Lightning Overload's triggered copies). The debuff does not
+--    Chain Lightning damages, and only casts you make (triggered copies such as Lightning Overload's are skipped by the
+--    script). The debuff does not
 --    stack with similar effects: group 2190020 holds it and sits inside the core's spell damage taken group 1101
 --    (Curse of the Elements, Earth and Moon, Ebon Plague; same effect, strongest counts). Ranks 1 and 2 show the
 --    capstone greyed out: rank 3 only. The other "Unrelenting Storm" spells (930664-930666, 1130664-1130666) are a
@@ -115,8 +116,13 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    Thunderstorm damage (every copy and rank, by name): once per cast it restores 10% of your maximum mana (271631);
 --    an enemy player carrying your own Unleashed Storm (412004, from item 1) is sent with you into the Astral Realm
 --    for 8 sec (271629 on it, 271633 on you). The aura link 271629 -> 271634 gives that target -20% damage and
---    healing for as long as it is in the dimension. The Mystic Enchant copy 1568981 (card 1235334, class mask 0) is
---    not Hero-obtainable and is unchanged.
+--    healing for as long as it is in the dimension. The dimension is the client's own pair of auras on 271629 and
+--    271633 (invisibility type 10 and its detection); whether a shifted player can still attack players outside it
+--    needs an in-game test. The Mystic Enchant copy 1568981 (card 1235334, class mask 0) is not Hero-obtainable and
+--    is unchanged.
+-- 3. Astral Storm (Legendary 832617, its own core script spell_wcme_astral_storm): its player clause looked for 412000
+--    (your own haste buff) on the enemy, so it could never fire. Patch 55's group A2 section makes it look for your
+--    Unleashed Storm (412004) instead, as item 2 does. No rows here; needs the build.
 -- Lead: 000-reset needs one line for group 2190020 and its row inside core group 1101 (reset-lines.sql). Every binding
 -- is spell_wcme_, the link is WCME:, and the spell_dbc and spell_proc rows are listed in wcme_owned. Until the build
 -- the bindings name unknown scripts (logged), Astral Realm does nothing, 412003 is never applied, and the link and
@@ -171,12 +177,17 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    the other enemies within 5 yards (Shatter's radius) for 100% of its unmitigated damage (273311's value) and cuts
 --    their armor and the target's by 10% (Shatter, 273312); Riposte adds 2 combo points (273319's value) to its
 --    target. The first effect (273311, whose data doubled Devastate's own damage, which the text does not promise) is
---    switched off in the proc row.
+--    switched off in the proc row. With 273315 Death Strike hits up to 5 targets, and the core's spell_dk_death_strike
+--    heals once per target hit; Death Strike now heals once per cast, for the first target it hits.
+--    spell_wcme_b39b_death_strike_once on every copy that script handles (ranks -49998 and -1149998, the Siphon
+--    strikes 913192-913251) counts the hits, and spell_wcme_b39b_death_strike_heal on the heal (45470) drops the
+--    repeats. The core's binding stays, so Death Strike keeps healing as before until the build.
 -- 2. Blazing Barrier (283392, 954323 and 1584463; Mystic Enchants 4678, 3521 and 1235211 teach them): when damage
 --    uses the shield up, spell_wcme_b39b_blazing_barrier casts Blast Nova (1190099, new, server only): enemies within
 --    10 yards are slowed by 50% for 3 sec (assumed: 50% and 10 yards; the text gives neither). 954323's text also
 --    has Playing with Fire cut its cooldown: spell_wcme_b39b_playing_with_fire_barrier on Playing with Fire (31638,
---    31639) takes 1 sec (2 sec on a critical strike, at most 15 sec per cooldown, as for Combustion) off it. No
+--    31639) takes 1 sec (2 sec on a critical strike, at most 15 sec per cooldown, as for Combustion; the count starts
+--    again with each new cooldown) off it. No
 --    pushback while it holds and the shared Ice Barrier cooldown (category 471) were already live.
 -- 3. Blink and you'll miss it! (talent 36541, 272185; Mystic Enchant 1692562 is the same spell): the core's rule now
 --    counts damaging spells of every school against targets that are not players (the text says creatures only), and
@@ -192,11 +203,11 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    1572419; both count when both are held) of attack power to Claw's damage. The energy cut was already live.
 -- Lead: 000-reset gains the line that puts the core's Blink and you'll miss it! rule back (school 126, no condition).
 -- Until the build the bindings name unknown scripts (logged): every parry gives the two modifiers (no Blademaster
--- buff, no Devastate or Riposte bonus), the barrier releases nothing, Playing with Fire cuts nothing more, Blink
--- counts every damaging spell or ability against creatures, any melee ability gives 274445 and Envenom spends it
--- for Toxic Strikes only, and Claw gets no bonus. Safe to run again: 000-reset removes owned spell_proc and
--- spell_dbc rows and every spell_wcme_ binding, and puts the rule back; this file deletes its own rows before
--- inserting. Not tested in game: unverified.
+-- buff, no Devastate or Riposte bonus; Death Strike under 273315 still heals once per target), the barrier releases
+-- nothing, Playing with Fire cuts nothing more, Blink counts every damaging spell or ability against creatures, any
+-- melee ability gives 274445 and Envenom spends it for Toxic Strikes only, and Claw gets no bonus. Safe to run
+-- again: 000-reset removes owned spell_proc and spell_dbc rows and every spell_wcme_ binding, and puts the rule
+-- back; this file deletes its own rows before inserting. Not tested in game: unverified.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 273318), ('spell_proc', 273308),
     ('spell_proc', 274438), ('spell_proc', 274445), ('spell_dbc', 273315), ('spell_dbc', 273325),
@@ -242,12 +253,76 @@ UPDATE `coa_mystic_enchant_proc` SET `school_mask` = 0, `conditions` = 'target_n
     `enchant_spell` = 272185 AND `effect` = 1 AND `rule` = 0;
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_wcme_b39b_blademaster',
-    'spell_wcme_b39b_blademaster_empowered', 'spell_wcme_b39b_blazing_barrier',
+    'spell_wcme_b39b_blademaster_empowered', 'spell_wcme_b39b_death_strike_once', 'spell_wcme_b39b_death_strike_heal',
+    'spell_wcme_b39b_blazing_barrier',
     'spell_wcme_b39b_playing_with_fire_barrier', 'spell_wcme_b39b_blink_and_miss', 'spell_wcme_b39b_blood_venom',
     'spell_wcme_b39b_blood_venom_envenom', 'spell_wcme_b39b_bloody_claws');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (273318, 'spell_wcme_b39b_blademaster'),
 (273308, 'spell_wcme_b39b_blademaster_empowered'),
+(-49998, 'spell_wcme_b39b_death_strike_once'),
+(-1149998, 'spell_wcme_b39b_death_strike_once'),
+(913192, 'spell_wcme_b39b_death_strike_once'),
+(913193, 'spell_wcme_b39b_death_strike_once'),
+(913194, 'spell_wcme_b39b_death_strike_once'),
+(913195, 'spell_wcme_b39b_death_strike_once'),
+(913196, 'spell_wcme_b39b_death_strike_once'),
+(913197, 'spell_wcme_b39b_death_strike_once'),
+(913198, 'spell_wcme_b39b_death_strike_once'),
+(913199, 'spell_wcme_b39b_death_strike_once'),
+(913200, 'spell_wcme_b39b_death_strike_once'),
+(913201, 'spell_wcme_b39b_death_strike_once'),
+(913202, 'spell_wcme_b39b_death_strike_once'),
+(913203, 'spell_wcme_b39b_death_strike_once'),
+(913204, 'spell_wcme_b39b_death_strike_once'),
+(913205, 'spell_wcme_b39b_death_strike_once'),
+(913206, 'spell_wcme_b39b_death_strike_once'),
+(913207, 'spell_wcme_b39b_death_strike_once'),
+(913208, 'spell_wcme_b39b_death_strike_once'),
+(913209, 'spell_wcme_b39b_death_strike_once'),
+(913210, 'spell_wcme_b39b_death_strike_once'),
+(913211, 'spell_wcme_b39b_death_strike_once'),
+(913212, 'spell_wcme_b39b_death_strike_once'),
+(913213, 'spell_wcme_b39b_death_strike_once'),
+(913214, 'spell_wcme_b39b_death_strike_once'),
+(913215, 'spell_wcme_b39b_death_strike_once'),
+(913216, 'spell_wcme_b39b_death_strike_once'),
+(913217, 'spell_wcme_b39b_death_strike_once'),
+(913218, 'spell_wcme_b39b_death_strike_once'),
+(913219, 'spell_wcme_b39b_death_strike_once'),
+(913220, 'spell_wcme_b39b_death_strike_once'),
+(913221, 'spell_wcme_b39b_death_strike_once'),
+(913222, 'spell_wcme_b39b_death_strike_once'),
+(913223, 'spell_wcme_b39b_death_strike_once'),
+(913224, 'spell_wcme_b39b_death_strike_once'),
+(913225, 'spell_wcme_b39b_death_strike_once'),
+(913226, 'spell_wcme_b39b_death_strike_once'),
+(913227, 'spell_wcme_b39b_death_strike_once'),
+(913228, 'spell_wcme_b39b_death_strike_once'),
+(913229, 'spell_wcme_b39b_death_strike_once'),
+(913230, 'spell_wcme_b39b_death_strike_once'),
+(913231, 'spell_wcme_b39b_death_strike_once'),
+(913232, 'spell_wcme_b39b_death_strike_once'),
+(913233, 'spell_wcme_b39b_death_strike_once'),
+(913234, 'spell_wcme_b39b_death_strike_once'),
+(913235, 'spell_wcme_b39b_death_strike_once'),
+(913236, 'spell_wcme_b39b_death_strike_once'),
+(913237, 'spell_wcme_b39b_death_strike_once'),
+(913238, 'spell_wcme_b39b_death_strike_once'),
+(913239, 'spell_wcme_b39b_death_strike_once'),
+(913240, 'spell_wcme_b39b_death_strike_once'),
+(913241, 'spell_wcme_b39b_death_strike_once'),
+(913242, 'spell_wcme_b39b_death_strike_once'),
+(913243, 'spell_wcme_b39b_death_strike_once'),
+(913244, 'spell_wcme_b39b_death_strike_once'),
+(913245, 'spell_wcme_b39b_death_strike_once'),
+(913246, 'spell_wcme_b39b_death_strike_once'),
+(913247, 'spell_wcme_b39b_death_strike_once'),
+(913248, 'spell_wcme_b39b_death_strike_once'),
+(913249, 'spell_wcme_b39b_death_strike_once'),
+(913250, 'spell_wcme_b39b_death_strike_once'),
+(913251, 'spell_wcme_b39b_death_strike_once'),
+(45470, 'spell_wcme_b39b_death_strike_heal'),
 (283392, 'spell_wcme_b39b_blazing_barrier'),
 (954323, 'spell_wcme_b39b_blazing_barrier'),
 (1584463, 'spell_wcme_b39b_blazing_barrier'),
