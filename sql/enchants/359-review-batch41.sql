@@ -5,9 +5,10 @@
 -- enemies and hold the 15 sec limit.
 -- 1. Coward's Bane (talent 37208, 281983; Mystic Enchant 1693123 teaches the same spell; Mystic Enchant copies 81437
 --    and 1581525): the client data gives none of the three any proc flags, so they never fired. The proc rows below
---    roll each Warrior ability that lands on an enemy (melee, ranged and spell classes, damage or not; no triggered
---    spells) at 20% (assumed for 281983, whose data says 100%; the other copies say 20%), and
---    spell_wcme_b41a_cowards_bane lets the Daze land only when that enemy faces away from the caster.
+--    roll each Warrior ability that lands on an enemy (melee, ranged and spell classes, damage or not; triggered
+--    Warrior hits too, as the three auras can proc from procs) at 20% (assumed for 281983, whose data says 100%; the
+--    other copies say 20%), and spell_wcme_b41a_cowards_bane lets the Daze land only when that enemy faces away from
+--    the caster.
 -- 2. Crimson Defense (talent 36635, 273531; Mystic Enchant 1692647): the talent's row fires only on blocked hits
 --    (partial or full), so blocking adds a stack of Crimson Defender (273521, up to 3). Crimson Defender's own row
 --    sends the caster's own casts; spell_wcme_b41a_crimson_defender spends the 3 stacks on the next Shield Slam,
@@ -25,8 +26,9 @@
 --    the text gives no time).
 -- Lead: no 000-reset change. Every binding is spell_wcme_, and the spell_proc and spell_bonus_data rows are listed in
 -- wcme_owned (the core has none for these ids). Until the build the bindings name unknown scripts (logged): Coward's
--- Bane then dazes from any side, Crimson Defender gathers stacks that nothing spends, and a cursed enemy raises
--- nothing. Safe to run again: this file deletes its own rows before inserting. Not tested in game: unverified.
+-- Bane then dazes from any side, Crimson Defender gathers stacks that nothing spends and loses a charge on each of
+-- the Hero's own casts (gone after 8 casts), and a cursed enemy raises nothing. Safe to run again: this file deletes
+-- its own rows before inserting. Not tested in game: unverified.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 81437), ('spell_proc', 281983),
     ('spell_proc', 1581525), ('spell_proc', 273531), ('spell_proc', 273521), ('spell_proc', 281681),
@@ -83,9 +85,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    (spell_wcme_b41b_deathball_blast).
 -- Lead: no 000-reset change. Every binding is spell_wcme_ (the reset deletes those); the spell_proc and
 -- spell_bonus_data rows are listed in wcme_owned (the core has none for these ids).
--- Until the build: the talent copies of Crazy Cultist and Deranged Druid run the old script (a free random damaging
--- spell of the class, Feral abilities not counted, no form or range filter), the new bindings name unknown scripts
--- (logged), Dark Domination stays pet-only, and Deathball's coefficient row changes nothing (the ball is not summoned).
+-- Until the build: the talent copies of Crazy Cultist and Deranged Druid run the old script, which does not know
+-- their ids and treats both as Priest copies: they cast a free random Priest spell from offensive Priest casts and
+-- nothing from Warlock or Druid casts. The new bindings name unknown scripts (logged), Dark Domination stays
+-- pet-only, and Deathball's coefficient row changes nothing (the ball is not summoned).
 -- Safe to run again: this file deletes its own rows before inserting. Not tested in game: unverified.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 270927), ('spell_proc', 270958),

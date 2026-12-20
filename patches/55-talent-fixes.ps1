@@ -21335,8 +21335,9 @@ Set-Content $file $text -NoNewline
 #   Armor (58567) from you (spell_wcme_b41a_crusade_sunder).
 # - Cursed Arrows (talent 37166, 281681 and Mystic Enchant 1693099; Mystic Enchant copy 1580604): the proc rows curse
 #   the target of 10% of ranged auto attacks (281682, 1580605; 8 sec). When a cursed enemy dies, each player whose
-#   curse it carried gets a Summoned Skeleton (11200) that fights for them as a pet-controlled guardian for 30 sec
-#   (wcme_b41a_unit_hooks).
+#   curse it carried gets a Summoned Skeleton (11200) that fights for them as an allied guardian for 30 sec
+#   (SummonProperties 61, as Ascension's helper 81280; it does not replace the Hero's own pet). It attacks the
+#   Hero's current target when the Hero may attack it, otherwise it follows the Hero (wcme_b41a_unit_hooks).
 Write-Host "Patch: ability review batch 41 group A (Coward's Bane, Crimson Defense, Crusade Against all Evil, Cursed Arrows)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
@@ -21348,6 +21349,11 @@ foreach ($anchor in @($register, $loader)) {
 }
 $class = @'
 // Wildcard (patch 55): ability review batch 41 group A (20 Dec 2026). Its sql/enchants rows bind the scripts.
+#include "CreatureAI.h"
+#include "MotionMaster.h"
+#include "PetDefines.h"
+#include "TemporarySummon.h"
+
 namespace WcmeB41A
 {
 static constexpr uint32 CrimsonDefender = 273521;
@@ -21362,7 +21368,7 @@ static constexpr uint32 CursedArrows = 281681;
 static constexpr uint32 CursedArrow = 281682;
 static constexpr uint32 CursedArrowCoa = 1580605;
 static constexpr uint32 RisenSkeleton = 11200;
-static constexpr uint32 RisenSkeletonProperties = 1561;
+static constexpr uint32 RisenSkeletonProperties = 61;
 static constexpr uint32 RisenSkeletonDuration = 30000;
 
 enum class CrimsonEmpower
@@ -21407,8 +21413,17 @@ void RaiseSkeleton(Unit* victim, ObjectGuid const& casterGuid)
     SummonPropertiesEntry const* properties = sSummonPropertiesStore.LookupEntry(RisenSkeletonProperties);
     if (!owner || !owner->IsAlive() || !owner->IsInWorld() || owner->GetMap() != victim->GetMap() || !properties)
         return;
-    victim->GetMap()->SummonCreature(RisenSkeleton, victim->GetPosition(), properties, RisenSkeletonDuration, owner,
-        CursedArrows);
+    TempSummon* skeleton = victim->GetMap()->SummonCreature(RisenSkeleton, victim->GetPosition(), properties,
+        RisenSkeletonDuration, owner, CursedArrows);
+    if (!skeleton || !skeleton->IsInWorld() || !skeleton->IsAlive())
+        return;
+    Unit* target = owner->GetVictim();
+    if (target && target != victim && target->IsAlive() && target->IsInWorld() &&
+        target->GetMap() == skeleton->GetMap() && owner->IsValidAttackTarget(target) &&
+        skeleton->IsValidAttackTarget(target) && skeleton->IsAIEnabled && skeleton->AI())
+        skeleton->AI()->AttackStart(target);
+    else
+        skeleton->GetMotionMaster()->MoveFollow(owner, PET_FOLLOW_DIST, PET_FOLLOW_ANGLE);
 }
 }
 
@@ -21643,7 +21658,7 @@ $edits += ,@(@'
             !spell->HasAttribute(SPELL_ATTR0_ON_NEXT_SWING_NO_DAMAGE);
     }
 
-    static bool CastableNow(Player* player, Unit* target, SpellInfo const* spell)
+    static bool CastableNow(Player* player, Unit* target, bool inSight, SpellInfo const* spell)
     {
         if (spell->CheckShapeshift(player->GetShapeshiftForm()) != SPELL_CAST_OK)
             return false;
@@ -21653,8 +21668,7 @@ $edits += ,@(@'
             return false;
         if (spell->RangeEntry && (spell->RangeEntry->Flags & SPELL_RANGE_MELEE))
             return player->IsWithinMeleeRange(target);
-        return player->IsWithinCombatRange(target, player->GetSpellMaxRangeForTarget(target, spell)) &&
-            player->IsWithinLOSInMap(target);
+        return inSight && player->IsWithinCombatRange(target, player->GetSpellMaxRangeForTarget(target, spell));
     }
 
     bool CheckProc(ProcEventInfo& eventInfo)
@@ -21671,10 +21685,28 @@ $edits += ,@(@'
                 info->IsChanneled() || !info->NeedsExplicitUnitTarget() || info->RecoveryTime >= 60000 ||
                 info->CategoryRecoveryTime >= 60000)
                 continue;
+            if (SpellInfo const* next = info->GetNextRankSpell())
+                if (player->HasSpell(next->Id))
+                    continue;
 '@, @'
-            if (!info || !Pickable(info, Family()) || !CastableNow(player, target, info))
+            if (!info || !Pickable(info, Family()))
+                continue;
+            if (SpellInfo const* next = info->GetNextRankSpell())
+                if (player->HasSpell(next->Id))
+                    continue;
+            if (!CastableNow(player, target, inSight, info))
                 continue;
 '@, 'random class spell pool')
+$edits += ,@(@'
+        if (!player || !target)
+            return;
+        std::vector<uint32> pool;
+'@, @'
+        if (!player || !target)
+            return;
+        bool const inSight = player->IsWithinLOSInMap(target);
+        std::vector<uint32> pool;
+'@, 'random class spell sight')
 foreach ($edit in $edits) {
     $anchor = $edit[0].Replace("`r`n", "`n")
     if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single $($edit[2])" }
