@@ -24926,3 +24926,398 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellScript(spell_wcme_b46h_excision);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 47 group I (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Elemental Assassin (talent 36730, 274673; Mystic Enchant 1692715): the buff from Backstab and Ambush (274679) is
+#   used up by the Shock it empowers (sql rows); against players that Shock deals 80% more per stack in place of 130%
+#   (wcme_b47i_unit_hooks). The Legendary copy (978229, Mystic Enchant 3791) adds 80% in place of 110% or 70% when
+#   its empowered Shock strikes a player (spell_wcme_elemental_assassin, WcmeEnchantScripts.cpp).
+# - Elemental Daggers (talent 36732, 274681; Mystic Enchant 1692716): with all three daggers up (274687, 274688,
+#   274689), a Backstab or Ambush hit deals 40% of its damage again as Elemental damage (274670) and uses the three
+#   daggers up (spell_wcme_b47i_dagger_burst, bound to the Earth dagger).
+# - Elemental Fusion (talent 36945, 277175; Mystic Enchant 1693400): Earth Shock (with Stone Shard), Flame Shock and
+#   Frost Shock each add a stack at most once every 10 sec, on their own timers (spell_wcme_b47i_elemental_fusion).
+# - Energized Judgement (talent 37596, 285289): Energized Judgements (285291) is granted only while you are below 40
+#   energy and leaves at the next tick once you are not (spell_wcme_b47i_energized_judgement).
+Write-Host ("Patch: ability review batch 47 group I (Elemental Assassin, Elemental Daggers, Elemental Fusion, " +
+    "Energized Judgement)")
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 47 group I (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB47I
+{
+static constexpr uint32 AssassinBuff = 274679;
+static constexpr int32 AssassinVsPlayersPerStack = 80;
+static constexpr uint32 EarthDagger = 274687;
+static constexpr uint32 FireDagger = 274688;
+static constexpr uint32 IceDagger = 274689;
+static constexpr uint32 DaggerBurst = 274670;
+static constexpr uint32 DaggerBurstPct = 40;
+static constexpr Milliseconds FusionShockCooldown = 10s;
+static constexpr uint32 EnergizedJudgements = 285291;
+static constexpr uint32 EnergizedBelow = 40;
+static constexpr std::array<uint32, 44> BackstabAmbush = { {
+    53, 2589, 2590, 2591, 8721, 11279, 11280, 11281, 25300, 26863, 48656, 48657,
+    1100053, 1102589, 1102590, 1102591, 1108721, 1111279, 1111280, 1111281, 1125300, 1126863, 1148656, 1148657,
+    8676, 8724, 8725, 11267, 11268, 11269, 27441, 48689, 48690, 48691,
+    1108676, 1108724, 1108725, 1111267, 1111268, 1111269, 1127441, 1148689, 1148690, 1148691 } };
+static constexpr std::array<uint32, 50> EarthShocks = { {
+    8042, 8044, 8045, 8046, 10412, 10413, 10414, 25454, 49230, 49231,
+    1108042, 1108044, 1108045, 1108046, 1110412, 1110413, 1110414, 1125454, 1149230, 1149231,
+    285085, 285087, 285088, 285089, 285090, 285091, 285092, 285093, 285094, 285095,
+    983049, 983050, 983051, 983052, 983053, 983054, 983055, 983056, 983057, 983058,
+    1588938, 1588940, 1588941, 1588942, 1588943, 1588944, 1588945, 1588946, 1588947, 1588948 } };
+static constexpr std::array<uint32, 18> FlameShocks = { {
+    8050, 8052, 8053, 10447, 10448, 25457, 29228, 49232, 49233,
+    1108050, 1108052, 1108053, 1110447, 1110448, 1125457, 1129228, 1149232, 1149233 } };
+static constexpr std::array<uint32, 14> FrostShocks = { {
+    8056, 8058, 10472, 10473, 25464, 49235, 49236,
+    1108056, 1108058, 1110472, 1110473, 1125464, 1149235, 1149236 } };
+
+template <std::size_t N>
+bool Listed(std::array<uint32, N> const& ids, uint32 id)
+{
+    return std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+int32 ShockKind(uint32 spellId)
+{
+    if (Listed(EarthShocks, spellId))
+        return 0;
+    if (Listed(FlameShocks, spellId))
+        return 1;
+    if (Listed(FrostShocks, spellId))
+        return 2;
+    return -1;
+}
+}
+
+class wcme_b47i_unit_hooks : public UnitScript
+{
+public:
+    wcme_b47i_unit_hooks() : UnitScript("wcme_b47i_unit_hooks", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage <= 0 || !attacker || !spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_SHAMAN || !target ||
+            !target->IsControlledByPlayer())
+            return;
+        AuraEffect const* buff = attacker->GetAuraEffect(WcmeB47I::AssassinBuff, EFFECT_0);
+        if (!buff || buff->GetId() != WcmeB47I::AssassinBuff || buff->GetAmount() <= 0 ||
+            !buff->IsAffectedOnSpell(spellInfo))
+            return;
+        int64 const stacks = buff->GetBase()->GetStackAmount();
+        int64 const vsPlayers = 100 + WcmeB47I::AssassinVsPlayersPerStack * stacks;
+        damage = int32(int64(damage) * vsPlayers / (100 + buff->GetAmount()));
+    }
+};
+
+class spell_wcme_b47i_dagger_burst : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b47i_dagger_burst);
+
+    bool AllThreeDaggers(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        Unit* victim = eventInfo.GetActionTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        return GetId() == WcmeB47I::EarthDagger && victim && victim != owner && spell && damage &&
+            damage->GetDamage() + damage->GetAbsorb() > 0 && WcmeB47I::Listed(WcmeB47I::BackstabAmbush, spell->Id) &&
+            owner->GetAura(WcmeB47I::FireDagger) && owner->GetAura(WcmeB47I::IceDagger);
+    }
+
+    void Burst(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        int32 const amount = int32(CalculatePct(damage->GetDamage() + damage->GetAbsorb(), WcmeB47I::DaggerBurstPct));
+        if (amount > 0)
+            owner->CastCustomSpell(WcmeB47I::DaggerBurst, SPELLVALUE_BASE_POINT0, amount, eventInfo.GetActionTarget(),
+                TRIGGERED_FULL_MASK);
+        owner->RemoveAurasDueToSpell(WcmeB47I::FireDagger);
+        owner->RemoveAurasDueToSpell(WcmeB47I::IceDagger);
+        Remove();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b47i_dagger_burst::AllThreeDaggers);
+        OnProc += AuraProcFn(spell_wcme_b47i_dagger_burst::Burst);
+    }
+};
+
+class spell_wcme_b47i_elemental_fusion : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b47i_elemental_fusion);
+
+    bool ShockReady(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || !(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST))
+            return true;
+        int32 const kind = WcmeB47I::ShockKind(spell->Id);
+        if (kind < 0)
+            return true;
+        TimePoint const now = GameTime::Now();
+        if (now < _ready[kind])
+            return false;
+        _ready[kind] = now + WcmeB47I::FusionShockCooldown;
+        return true;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b47i_elemental_fusion::ShockReady);
+    }
+
+    std::array<TimePoint, 3> _ready{};
+};
+
+class spell_wcme_b47i_energized_judgement : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b47i_energized_judgement);
+
+    void Gate(AuraEffect const* /*aurEff*/)
+    {
+        Unit* owner = GetTarget();
+        if (owner->GetMaxPower(POWER_ENERGY) > 0 && owner->GetPower(POWER_ENERGY) < WcmeB47I::EnergizedBelow)
+            return;
+        PreventDefaultAction();
+        owner->RemoveAurasDueToSpell(WcmeB47I::EnergizedJudgements);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b47i_energized_judgement::Gate, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b47i_unit_hooks();`n" +
+    "    RegisterSpellScript(spell_wcme_b47i_dagger_burst);`n" +
+    "    RegisterSpellScript(spell_wcme_b47i_elemental_fusion);`n" +
+    "    RegisterSpellScript(spell_wcme_b47i_energized_judgement);`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$pct = "        int32 const pct = WcmeNamed(spell, `"Ice Shock`") ? 70 : 110;`n"
+if (([regex]::Matches($text, [regex]::Escape($pct))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single Elemental Assassin shock percent line" }
+$text = $text.Replace($pct, "        Unit const* struck = eventInfo.GetActionTarget();`n" +
+    "        int32 const pct = struck && struck->IsControlledByPlayer() ? 80 :`n" +
+    "            WcmeNamed(spell, `"Ice Shock`") ? 70 : 110;`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 47 group J (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Holy Radiance (talent 36601, 272988 and Mystic Enchant 1692614; Mystic Enchant 3612, 965473): a Greater Heal or
+#   Flash Heal (every rank, stock and CoA) heals each ally within 40 yards that carries your Renew with 9930965 for the
+#   copy's share of the heal (272987/272986: 30% and 40%; 965825/965826: 25% and 40%) (spell_wcme_b47j_holy_radiance).
+#   With 965473 a Penance heal channel on an ally ends your Renew there and heals the ally at once for the Renew's
+#   remaining ticks (spell_wcme_b47j_radiant_penance).
+# - Howling Blood (talent 37468, 284207; Mystic Enchant 1692986): the cooldown cut its Frost Strike, Howling Blast and
+#   Icy Touch hits give Cold Blood also reaches the CoA Cold Blood 1114177 (spell_wcme_b47j_howling_blood); when your
+#   Cold Blood (14177, 1114177) is used up, Deathchill (49796, 1149796) loses 40 sec of cooldown
+#   (spell_wcme_b47j_cold_blood_spent).
+# - Illuminated Judgement (talent 37435, 283971 and Mystic Enchant 1693241; Mystic Enchant 3763, 977964): gaining
+#   Infusion of Light (53672, 54149, 1153672, 1154149) grants the copy's empowered Judgement buff (283972 or 977965)
+#   (spell_wcme_b47j_illuminated_infusion).
+Write-Host "Patch: ability review batch 47 group J (Holy Radiance, Howling Blood, Illuminated Judgement)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 47 group J (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB47J
+{
+static constexpr uint32 RadianceTalent = 272988;
+static constexpr uint32 RadianceEnchant = 965473;
+static constexpr uint32 RadianceHeal = 9930965;
+static constexpr uint32 TalentGreaterShare = 272987;
+static constexpr uint32 TalentFlashShare = 272986;
+static constexpr uint32 EnchantGreaterShare = 965826;
+static constexpr uint32 EnchantFlashShare = 965825;
+static constexpr uint32 RenewFlag0 = 0x40;
+static constexpr uint32 GreaterHealFlag0 = 0x1000;
+static constexpr uint32 FlashHealFlag0 = 0x800;
+static constexpr float RadianceReach = 40.0f;
+static constexpr uint32 HowlingBlood = 284207;
+static constexpr uint32 ColdBloodCut = 284209;
+static constexpr uint32 DeathchillCut = 284208;
+static constexpr uint32 ColdBloodCoA = 1114177;
+static constexpr std::array<uint32, 2> Deathchills = { { 49796, 1149796 } };
+static constexpr uint32 IlluminatedTalent = 283971;
+static constexpr uint32 IlluminatedBuff = 283972;
+static constexpr uint32 IlluminatedEnchant = 977964;
+static constexpr uint32 IlluminatedEnchantBuff = 977965;
+
+bool HasExact(Unit const* unit, uint32 spellId)
+{
+    Aura const* aura = unit ? unit->GetAura(spellId) : nullptr;
+    return aura && aura->GetId() == spellId;
+}
+
+int32 EffectValue(uint32 spellId)
+{
+    return sSpellMgr->AssertSpellInfo(spellId)->Effects[EFFECT_0].CalcValue();
+}
+
+AuraEffect* RenewOf(Unit* ally, Unit* priest)
+{
+    return ally->GetAuraEffect(SPELL_AURA_PERIODIC_HEAL, SPELLFAMILY_PRIEST, RenewFlag0, 0, 0, priest->GetGUID());
+}
+
+void Radiate(Unit* healer, int32 amount, AuraEffect const* source)
+{
+    std::list<Unit*> allies;
+    Acore::AnyFriendlyUnitInObjectRangeCheck check(healer, healer, RadianceReach);
+    Acore::UnitListSearcher<Acore::AnyFriendlyUnitInObjectRangeCheck> searcher(healer, allies, check);
+    Cell::VisitObjects(healer, searcher, RadianceReach);
+    for (Unit* ally : allies)
+        if (RenewOf(ally, healer))
+            healer->CastCustomSpell(ally, RadianceHeal, &amount, nullptr, nullptr, true, nullptr, source);
+}
+}
+
+class spell_wcme_b47j_holy_radiance : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b47j_holy_radiance);
+
+    bool OnHeal(ProcEventInfo& eventInfo)
+    {
+        HealInfo const* heal = eventInfo.GetHealInfo();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return heal && heal->GetHeal() && spell && spell->SpellFamilyName == SPELLFAMILY_PRIEST &&
+            (spell->SpellFamilyFlags[0] & (WcmeB47J::GreaterHealFlag0 | WcmeB47J::FlashHealFlag0));
+    }
+
+    void Radiate(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        bool const greater = eventInfo.GetSpellInfo()->SpellFamilyFlags[0] & WcmeB47J::GreaterHealFlag0;
+        uint32 const share = GetId() == WcmeB47J::RadianceTalent ?
+            (greater ? WcmeB47J::TalentGreaterShare : WcmeB47J::TalentFlashShare) :
+            (greater ? WcmeB47J::EnchantGreaterShare : WcmeB47J::EnchantFlashShare);
+        int32 const amount = CalculatePct(int32(eventInfo.GetHealInfo()->GetHeal()), WcmeB47J::EffectValue(share));
+        if (amount > 0)
+            WcmeB47J::Radiate(GetTarget(), amount, GetEffect(EFFECT_0));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b47j_holy_radiance::OnHeal);
+        OnProc += AuraProcFn(spell_wcme_b47j_holy_radiance::Radiate);
+    }
+};
+
+class spell_wcme_b47j_radiant_penance : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b47j_radiant_penance);
+
+    void Consume()
+    {
+        Unit* caster = GetCaster();
+        Unit* ally = GetHitUnit();
+        if (!caster || !ally || caster->IsHostileTo(ally) || !WcmeB47J::HasExact(caster, WcmeB47J::RadianceEnchant))
+            return;
+        AuraEffect* renew = WcmeB47J::RenewOf(ally, caster);
+        if (!renew)
+            return;
+        int32 amount = renew->GetAmount() * std::max(0, renew->GetTotalTicks() - int32(renew->GetTickNumber()));
+        renew->GetBase()->Remove();
+        if (amount > 0)
+            caster->CastCustomSpell(ally, WcmeB47J::RadianceHeal, &amount, nullptr, nullptr, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b47j_radiant_penance::Consume);
+    }
+};
+
+class spell_wcme_b47j_howling_blood : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b47j_howling_blood);
+
+    void ColdBloodCoA(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        ModifyAscensionCooldown(GetTarget()->ToPlayer(), WcmeB47J::ColdBloodCoA,
+            WcmeB47J::EffectValue(WcmeB47J::ColdBloodCut), false);
+    }
+
+    void Register() override
+    {
+        AfterEffectProc += AuraEffectProcFn(spell_wcme_b47j_howling_blood::ColdBloodCoA, EFFECT_2,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b47j_cold_blood_spent : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b47j_cold_blood_spent);
+
+    void Spent(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        AuraRemoveMode const mode = GetTargetApplication()->GetRemoveMode();
+        Player* player = GetTarget()->ToPlayer();
+        if ((mode != AURA_REMOVE_BY_DEFAULT && mode != AURA_REMOVE_BY_EXPIRE) || !player ||
+            player->GetSession()->PlayerLogout() || !WcmeB47J::HasExact(player, WcmeB47J::HowlingBlood))
+            return;
+        int32 const cut = WcmeB47J::EffectValue(WcmeB47J::DeathchillCut);
+        for (uint32 deathchill : WcmeB47J::Deathchills)
+            ModifyAscensionCooldown(player, deathchill, cut, false);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b47j_cold_blood_spent::Spent, EFFECT_0,
+            SPELL_AURA_ADD_FLAT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b47j_illuminated_infusion : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b47j_illuminated_infusion);
+
+    void Illuminate()
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        if (WcmeB47J::HasExact(caster, WcmeB47J::IlluminatedTalent))
+            caster->CastSpell(caster, WcmeB47J::IlluminatedBuff, true);
+        if (WcmeB47J::HasExact(caster, WcmeB47J::IlluminatedEnchant))
+            caster->CastSpell(caster, WcmeB47J::IlluminatedEnchantBuff, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b47j_illuminated_infusion::Illuminate);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b47j_holy_radiance);`n" +
+    "    RegisterSpellScript(spell_wcme_b47j_radiant_penance);`n" +
+    "    RegisterSpellScript(spell_wcme_b47j_howling_blood);`n" +
+    "    RegisterSpellScript(spell_wcme_b47j_cold_blood_spent);`n" +
+    "    RegisterSpellScript(spell_wcme_b47j_illuminated_infusion);`n")
+Set-Content $file $text -NoNewline
+}
