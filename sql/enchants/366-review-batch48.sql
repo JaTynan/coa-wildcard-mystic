@@ -14,12 +14,13 @@
 --    attack power.
 -- 3. Inescapable Roots (talent 37447, 284057; Mystic Enchant 978749): with the build your Entangling Roots (every
 --    stock and CoA rank, Nature's Grasp's roots) lock the target for half the root's duration (284058 or 978750):
---    it cannot use its own spells that would free it. Damage counts double toward breaking the roots.
+--    it cannot use its own spells that would free it, and a shapeshift no longer drops your roots (snares still go).
+--    Damage counts double toward breaking the roots.
 -- 4. Infused Shot (talent 37457, 284139; Mystic Enchant 1692984): the talent had no proc row and fired on any
 --    offensive spell; now only offensive Arcane spells you cast grant a stack (284141). The buff's own mana part
---    (effect 1) is kept from firing; with the build only an Arcane Shot hit (stock and CoA ranks; the buff's class
---    mask also matches other hunter shots, which do not use it up) uses up all stacks and costs 5% of base mana per
---    stack.
+--    (effect 1) is kept from firing. With the build the damage bonus reaches only Arcane Shot (stock and CoA ranks;
+--    before it, the buff's class mask also raises Oil Dipped Arrow, Blooming Shot, Flame Shot and Assassinate, which
+--    never use it up), and only an Arcane Shot hit uses up all stacks and costs 5% of base mana per stack.
 -- 5. Into Darkness (ability 37423, 283896; Mystic Enchants 852355 and 977899): using it (and the Epic's 926889)
 --    removes your invulnerabilities (core script spell_wcme_strip_invulnerability). With the build its stealth buff
 --    absorbs all periodic damage for its 10 sec, Preparation no longer resets the Epic's Into Darkness, and the

@@ -25399,10 +25399,13 @@ Set-Content $file $text -NoNewline
 #   buff (965819, 865819, 1114278, 1214278, 1464278) is up (spell_wcme_b48k_in_the_zone_ghostly).
 # - Inescapable Roots (talent 37447, 284057; Mystic Enchant 978749): your Entangling Roots put the copy's lock (284058
 #   or 978750) on the target for half the root's duration; while locked the target cannot use its own spells that
-#   would free it (wcme_b48k_spell_hooks). Damage counts the lock's value (2) times toward breaking the roots
+#   would free it (wcme_b48k_spell_hooks) and a shapeshift keeps the locking caster's roots (Unit.cpp,
+#   RemoveAurasByShapeShift; snares still go). Damage counts the lock's value (2) times toward breaking the roots
 #   (spell_wcme_b48k_inescapable_roots).
-# - Infused Shot (talent 37457, 284139): the Arcane Shot (stock and CoA ranks only) that uses the buff (284141) uses
-#   up all its stacks and costs its effect 1 share of base mana per stack (spell_wcme_b48k_infused_shot).
+# - Infused Shot (talent 37457, 284139): the buff's damage bonus (284141 effect 0, hunter mask 0x800) reaches only
+#   Arcane Shot (stock and CoA ranks), not the other shots sharing the mask (wcme_b48k_spell_mods); the Arcane Shot
+#   that uses the buff uses up all its stacks and costs its effect 1 share of base mana per stack
+#   (spell_wcme_b48k_infused_shot).
 # - Into Darkness (ability 37423, 283896; Mystic Enchants 852355 and 977899): its stealth buffs (283898, 926888,
 #   1585897) absorb all periodic damage without using up their shield (spell_wcme_b48k_into_darkness_shield);
 #   Preparation (14185, 1114185) leaves the Epic's Into Darkness (926889) on cooldown
@@ -25411,6 +25414,34 @@ Set-Content $file $text -NoNewline
 Write-Host ("Patch: ability review batch 48 group K (Hydricles, In the Zone, Inescapable Roots, Infused Shot, " +
     "Into Darkness)")
 & {
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$shapeshift = "void Unit::RemoveAurasByShapeShift()`n"
+$keep = "            (!aura->GetSpellInfo()->HasAttribute(SPELL_ATTR0_CU_AURA_CC) || (aura->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_WARRIOR && (aura->GetSpellInfo()->SpellFamilyFlags[1] & 0x20))))`n"
+foreach ($anchor in @($shapeshift, $keep)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: Unit.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$lock = @'
+// Wildcard (patch 55): Inescapable Roots' lock (284058, 978750) keeps its caster's roots through a shapeshift.
+namespace WcmeB48K
+{
+    static bool HeldByRootLock(Unit const* unit, Aura const* aura)
+    {
+        if (!(aura->GetSpellInfo()->GetAllEffectsMechanicMask() & (1ULL << MECHANIC_ROOT)))
+            return false;
+        for (uint32 lock : { 284058u, 978750u })
+            if (Aura const* held = unit->GetAura(lock, aura->GetCasterGUID()); held && held->GetId() == lock)
+                return true;
+        return false;
+    }
+}
+
+'@
+$text = $text.Replace($shapeshift, $lock.Replace("`r`n", "`n") + $shapeshift)
+$text = $text.Replace($keep, $keep.Substring(0, $keep.Length - 2) + " &&`n" +
+    "            !WcmeB48K::HeldByRootLock(this, aura))`n")
+Set-Content $file $text -NoNewline
+
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
 $register = "    new world_pvp_kill_xp();`n"
@@ -25436,6 +25467,7 @@ static constexpr uint32 IntoDarknessEpic = 926889;
 static constexpr uint32 HighRisk = 1004019;
 static constexpr std::array<uint32, 22> ArcaneShots = { { 3044, 14281, 14282, 14283, 14284, 14285, 14286, 14287, 27019,
     49044, 49045, 1103044, 1114281, 1114282, 1114283, 1114284, 1114285, 1114286, 1114287, 1127019, 1149044, 1149045 } };
+static constexpr uint32 InfusedShotBuff = 284141;
 
 struct FingersRestore final : DataMap::Base
 {
@@ -25716,6 +25748,19 @@ class spell_wcme_b48k_infused_shot : public AuraScript
     }
 };
 
+class wcme_b48k_spell_mods : public GlobalScript
+{
+public:
+    wcme_b48k_spell_mods() : GlobalScript("wcme_b48k_spell_mods", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* /*mod*/,
+        bool& affected) override
+    {
+        if (affected && affect->Id == WcmeB48K::InfusedShotBuff)
+            affected = WcmeB48K::IsOneOf(WcmeB48K::ArcaneShots, check->Id);
+    }
+};
+
 class spell_wcme_b48k_into_darkness_shield : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b48k_into_darkness_shield);
@@ -25795,6 +25840,7 @@ $text = $text.Replace($register, $register + "    new wcme_b48k_unit_hooks();`n"
     "    RegisterSpellScript(spell_wcme_b48k_in_the_zone_epic);`n" +
     "    RegisterSpellScript(spell_wcme_b48k_inescapable_roots);`n" +
     "    RegisterSpellScript(spell_wcme_b48k_infused_shot);`n" +
+    "    new wcme_b48k_spell_mods();`n" +
     "    RegisterSpellScript(spell_wcme_b48k_into_darkness_shield);`n" +
     "    RegisterSpellScript(spell_wcme_b48k_preparation_keeps_darkness);`n" +
     "    RegisterSpellScript(spell_wcme_b48k_into_darkness_high_risk);`n")
