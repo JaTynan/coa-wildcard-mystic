@@ -41,8 +41,9 @@
   .best { color: var(--gold); font-weight: 700; }
   .lists { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
   .lists ul { margin: 0; padding-left: 20px; font-size: 14px; }
-  .modrow { display: flex; gap: var(--space-2); align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-  .modrow .what { flex: 1; }
+  .modrow { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .modrow .what { flex: 1 1 160px; min-width: 0; }
+  .modrow select { max-width: 100%; }
   .modrow input[type=number] { width: 76px; text-align: right; font: inherit; font-size: 14px; color: var(--text);
        background: var(--field); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); min-height: 36px;
        padding: 4px 6px; margin: 0; }
@@ -116,7 +117,8 @@
       <ul>
         <li>Each fight steps through casts: the highest ready row is cast, and time moves on by its cast time or global
           cooldown, whichever is longer. "Next swing" abilities (Heroic Strike, Cleave) replace an auto attack, at most
-          one per swing. Haste shortens cast times and spell global cooldowns (never below 1 second).</li>
+          one per swing, without using the global cooldown. Abilities whose damage the server scripts (Slam, Execute) start
+          switched off: type their damage into Rotation and they switch on. Haste shortens cast times and spell global cooldowns (never below 1 second).</li>
         <li>Damage per hit = (weapon part + base + coefficient &times; spell power) &times; bonuses &times; chance to land &times;
           average crit &times; armor &times; targets. Damage over time counts the seconds it was up.</li>
         <li>WotLK rules: armor, the attack table against a boss three levels up (8% miss, 6.5% dodge, 17% spell miss,
@@ -192,7 +194,15 @@ let D = null, B = null, S = load();
 let model = null;
 
 function load() {
-  try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (error) { return fresh(); }
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
+    const out = fresh();
+    for (const [k, v] of Object.entries(out)) {
+      const s = saved[k];
+      if (s !== null && s !== undefined && Array.isArray(s) === Array.isArray(v) && typeof s === typeof v) out[k] = s;
+    }
+    return out;
+  } catch (error) { return fresh(); }
 }
 function fresh() {
   return { race: "", path: "Strength", heirlooms: true, extra: {}, rows: {}, order: [], mods: {}, custom: [], scen: {} };
@@ -394,11 +404,19 @@ function fight(rows, c, sc) {
     return { cast, gcd, use: Math.max(cast, gcd), cd };
   });
   const ready = rows.map(() => 0), until = rows.map(() => 0), up = rows.map(() => 0), casts = rows.map(() => 0);
+  const swingTime = c.speed / (1 + c.haste);
+  let swingsLeft = c.dps ? Math.floor(dur / swingTime) : 0;
+  rows.forEach((r, i) => {
+    if (!r.swing) return;
+    casts[i] = Math.min(swingsLeft, Math.floor(dur / times[i].cd));
+    swingsLeft -= casts[i];
+  });
   let t = 0, guard = 0;
   while (t < dur - 1e-6 && guard++ < 20000) {
     let pick = -1, next = Infinity;
     rows.forEach((r, i) => {
       const ok = Math.max(ready[i], until[i] - r.refresh);
+      if (r.swing) return;
       if (pick < 0 && ok <= t + 1e-6) pick = i;
       next = Math.min(next, ok);
     });
@@ -488,7 +506,7 @@ function run() {
   const results = SCEN.map((name, k) => {
     const sc = {};
     for (const [key, , defaults] of SCEN_FIELDS) sc[key] = num((S.scen[key] || [])[k] ?? defaults[k]);
-    const active = eff.filter((r) => onIn(r.id, k));
+    const active = eff.filter((r) => onIn(r, k));
     let c = character(found.stats, []);
     let res = fight(active, c, sc);
     const buffs = [];
@@ -499,12 +517,15 @@ function run() {
     const total = dmg.rows.reduce((s, r) => s + r.total, 0) + dmg.auto;
     return { name, sc, c, active, res, dmg, def, total, dps: total / Math.max(1, sc.dur) };
   });
-  model = { rows, eff, mods, skipped: found.skipped, results };
+  const blanks = eff.filter(blank).map((r) => r.name + " (ability: its damage is scripted, type it in Rotation to use it)");
+  model = { rows, eff, mods, skipped: [...blanks, ...found.skipped], results };
 }
-function onIn(id, k) {
-  const r = S.rows[id];
-  return !r || !r.on || r.on[k] !== false;
+function onIn(row, k) {
+  const saved = S.rows[row.id];
+  const choice = saved && saved.on ? saved.on[k] : null;
+  return typeof choice === "boolean" ? choice : !blank(row);
 }
+function blank(r) { return !(r.base || r.wpct || r.tick || r.buff || r.dr || r.dodgeUp || r.absorb || r.auras.length); }
 
 // ---------------------------------------------------------------- drawing
 function draw() {
@@ -570,7 +591,7 @@ function drawRows() {
   const head = el("tr", {}, el("th", {}, "Order"), ...SCEN.map((s) => el("th", {}, s.split(" ")[0])), el("th", {}, "Ability"),
     ...ROW_FIELDS.map(([, label]) => el("th", { class: "num" }, label)));
   const body = model.rows.map((row, i) => {
-    const saved = S.rows[row.id] || (S.rows[row.id] = { on: [true, true, true], edits: {} });
+    const saved = S.rows[row.id] || (S.rows[row.id] = { on: [null, null, null], edits: {} });
     saved.edits = saved.edits || {};
     const move = (by) => { const o = S.order; [o[i], o[i + by]] = [o[i + by], o[i]]; save(); draw(); };
     const up = el("button", { type: "button", "aria-label": "Move up", disabled: i === 0 }, "▲");
@@ -578,7 +599,7 @@ function drawRows() {
     up.addEventListener("click", () => move(-1)); down.addEventListener("click", () => move(1));
     const checks = SCEN.map((s, k) => {
       const box = el("input", { type: "checkbox", "aria-label": `${row.name} in ${s}` });
-      box.checked = saved.on[k] !== false;
+      box.checked = onIn(model.eff[i], k);
       box.addEventListener("change", () => { saved.on[k] = box.checked; save(); draw(); });
       return el("td", {}, box);
     });
@@ -637,7 +658,9 @@ function drawScenarios() {
 }
 
 async function start() {
-  B = Wildcard.build.load();
+  let shared = null;
+  try { shared = location.hash.startsWith("#b=") ? Wildcard.build.decode(location.hash.slice(3)) : null; } catch (error) { shared = null; }
+  B = shared || Wildcard.build.load();
   try {
     const response = await fetch("sim-data.json", { cache: "no-store" });
     if (!response.ok) throw new Error(response.status);
@@ -656,7 +679,7 @@ async function start() {
   $("heirlooms").addEventListener("change", () => { S.heirlooms = $("heirlooms").checked; save(); draw(); });
   $("add-custom").addEventListener("click", () => { S.custom.push({ stat: "damage", to: "All", v: 0 }); save(); draw(); });
   $("reset").addEventListener("click", () => { S = Object.assign(fresh(), { race: S.race, path: S.path }); save(); draw(); });
-  window.addEventListener("storage", (event) => { if (event.key === "wildcard-build") { B = Wildcard.build.load(); draw(); } });
+  window.addEventListener("storage", (event) => { if (event.key === "wildcard-build" && !shared) { B = Wildcard.build.load(); draw(); } });
   $("loading").hidden = true;
   $("sim").hidden = false;
   draw();

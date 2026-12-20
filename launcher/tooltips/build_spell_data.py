@@ -407,8 +407,12 @@ def main():
     write_json(site / "build-rules.json", dict(common, **build_rules(wildcard, listed, enchants)))
     ranks = {entry["id"]: entry["spells"] for entry in
              planner.pool(dbc, planner.server_setting(server, "Wildcard.AbilityPool", "all"))}
-    simulated = sim_data.sim_data(dbc, spells, wildcard["entries"], ranks, enchants)
-    write_json(site / "sim-data.json", dict(common, **simulated))
+    try:
+        simulated = sim_data.sim_data(dbc, spells, wildcard["entries"], ranks, enchants)
+        write_json(site / "sim-data.json", dict(common, **simulated))
+    except Exception as error:  # noqa: BLE001 - the sim page is optional; keep the tooltips publish going
+        print(f"Combat sim data not refreshed: {error}")
+        simulated = {"spells": {}}
     no_icon = sum(1 for t in every_tip if not t["icon"])
     print(f"Spell tooltips: {len(enchants)} enchants, {len(pets)} pet abilities, {len(racial_tips)} racials, "
           f"{len(pool_tips)} Wildcard abilities and talents, {len(simulated['spells'])} sim spells, "
