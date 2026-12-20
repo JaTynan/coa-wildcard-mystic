@@ -27636,3 +27636,632 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    new wcme_b50p_spell_data();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 51 group Q (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Pulverize (ability 37750, 291033; Mystic Enchant 4774 teaches it): usable only on a target carrying at least 3
+#   stacks of your Lacerate or Thrash; the hit adds 25% of attack power and 35% of spell power, then uses up those
+#   bleeds and grants Enrage for 6 sec through 291034 (spell_wcme_b51q_pulverize).
+# - Pyroshot (talent 37460, 284161 and Mystic Enchant 1693257; Mystic Enchant 3827, 979109): Fiery Shrapnel (284162)
+#   spends one charge on each Aimed Shot, Chimera Shot or Kill Shot hit and sets off the hunter's Living Bomb on the
+#   target without removing it; the enchant copy's buff (979110) does the same for Aimed Shot hits and adds its Fire
+#   damage (979108) (spell_wcme_b51q_fiery_shrapnel). That Fire damage takes Mortal Shots' crit damage bonus (Unit.cpp).
+# - Radiance (ability 138293, 281280; Mystic Enchant 1725361 teaches it): the pulse (281281) heals for 20% of healing
+#   power plus 10% of attack power and damages for 40% of spell power plus 15% of attack power
+#   (spell_wcme_b51q_radiance).
+# - Razzashi Talon (ability 36821, 275861 and ranks; Mystic Enchant 4587 teaches it): each strike deals 5% more per
+#   bleed the rogue has on the target, at most 50% (spell_wcme_b51q_razzashi_talon), and no longer takes Mutilate's
+#   bonus against poisoned targets (SpellEffects.cpp).
+Write-Host "Patch: ability review batch 51 group Q (Pulverize, Pyroshot, Radiance, Razzashi Talon)"
+& {
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$critMod = "            modOwner->ApplySpellMod(spellProto->Id, SPELLMOD_CRIT_DAMAGE_BONUS, crit_bonus);`n`n        crit_bonus += damage;`n    }`n`n    return crit_bonus;`n}`n`nuint32 Unit::SpellCriticalHealingBonus("
+if (([regex]::Matches($text, [regex]::Escape($critMod))).Count -ne 1) { throw "Core changed: Unit.cpp has no single spell crit damage spell mod step" }
+$text = $text.Replace($critMod,
+    "            modOwner->ApplySpellMod(spellProto->Id, SPELLMOD_CRIT_DAMAGE_BONUS, crit_bonus);`n`n" +
+    "        // Wildcard (patch 55): Pyroshot's Fire damage (979108) takes Mortal Shots' crit damage bonus.`n" +
+    "        if (spellProto->Id == 979108)`n" +
+    "            for (AuraEffect const* mortalShots : caster->GetAuraEffectsByType(SPELL_AURA_ADD_PCT_MODIFIER))`n" +
+    "                if (mortalShots->GetMiscValue() == SPELLMOD_CRIT_DAMAGE_BONUS &&`n" +
+    "                    mortalShots->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_HUNTER &&`n" +
+    "                    mortalShots->GetSpellInfo()->SpellIconID == 219)`n" +
+    "                    AddPct(crit_bonus, mortalShots->GetAmount());`n" +
+    "`n        crit_bonus += damage;`n    }`n`n    return crit_bonus;`n}`n`nuint32 Unit::SpellCriticalHealingBonus(")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/game/Spells/SpellEffects.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$mutilate = "                // Mutilate (for each hand)`n                else if (m_spellInfo->SpellFamilyFlags[1] & 0x6)`n"
+if (([regex]::Matches($text, [regex]::Escape($mutilate))).Count -ne 1) { throw "Core changed: SpellEffects.cpp has no single Mutilate hand check" }
+$text = $text.Replace($mutilate,
+    "                // Mutilate (for each hand)`n" +
+    "                // Wildcard (patch 55): not Razzashi Talon's strikes (275850-275884), which share Mutilate's flags.`n" +
+    "                else if ((m_spellInfo->SpellFamilyFlags[1] & 0x6) && (m_spellInfo->Id < 275850 || m_spellInfo->Id > 275884))`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 51 group Q (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB51Q
+{
+static constexpr uint32 PulverizeEnrage = 291034;
+static constexpr uint8 PulverizeStacks = 3;
+static constexpr float PulverizeAttackPower = 0.25f;
+static constexpr float PulverizeSpellPower = 0.35f;
+static constexpr std::array<uint32, 23> PulverizeBleeds = { { 33745, 300933, 300934, 300935, 300936, 300937, 300938,
+    300939, 48567, 48568, 1133745, 1133746, 1133747, 1148567, 1148568, 1148580, 1148581, 1100790, 1100791, 1100792,
+    1100793, 1100794, 1100795 } };
+static constexpr uint32 FieryShrapnel = 284162;
+static constexpr uint32 ShrapnelVisual = 284163;
+static constexpr uint32 ImbuedShrapnel = 979110;
+static constexpr uint32 ShrapnelFire = 979108;
+static constexpr uint32 LivingBombFlag = 0x20000;
+static constexpr std::array<uint32, 27> AimedShots = { { 19434, 20900, 20901, 20902, 20903, 20904, 27065, 49049,
+    49050, 1119434, 1120900, 1120901, 1120902, 1120903, 1120904, 1127065, 1149049, 1149050, 1469434, 1470900, 1470901,
+    1470902, 1470903, 1470904, 1477065, 1499049, 1499050 } };
+static constexpr std::array<uint32, 12> ChimeraAndKillShots = { { 53209, 1153209, 53351, 61005, 61006, 954968, 954969,
+    954970, 954971, 1153351, 1161005, 1161006 } };
+static constexpr float RadianceHealPower = 0.2f;
+static constexpr float RadianceHealAttackPower = 0.1f;
+static constexpr float RadianceDamagePower = 0.4f;
+static constexpr float RadianceDamageAttackPower = 0.15f;
+static constexpr float TalonPctPerBleed = 5.0f;
+static constexpr float TalonPctCap = 50.0f;
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+uint8 PulverizeStackCount(Unit const* caster, Unit const* target)
+{
+    uint8 best = 0;
+    for (uint32 bleed : PulverizeBleeds)
+        if (Aura const* aura = target->GetAura(bleed, caster->GetGUID()))
+            best = std::max(best, aura->GetStackAmount());
+    return best;
+}
+
+float BestMagicPower(Unit* caster)
+{
+    int32 best = 0;
+    for (uint8 school = SPELL_SCHOOL_HOLY; school < MAX_SPELL_SCHOOL; ++school)
+        best = std::max(best, caster->SpellBaseDamageBonusDone(SpellSchoolMask(1 << school)));
+    return float(best);
+}
+
+AuraEffect const* OwnLivingBomb(Unit const* caster, Unit const* target)
+{
+    for (AuraEffect const* bomb : target->GetAuraEffectsByType(SPELL_AURA_DUMMY))
+        if (bomb->GetEffIndex() == EFFECT_1 && bomb->GetCasterGUID() == caster->GetGUID() &&
+            bomb->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_MAGE &&
+            (bomb->GetSpellInfo()->SpellFamilyFlags[1] & LivingBombFlag) &&
+            sSpellMgr->GetSpellInfo(uint32(bomb->GetAmount())))
+            return bomb;
+    return nullptr;
+}
+
+uint32 OwnBleeds(Unit const* caster, Unit const* target)
+{
+    uint32 bleeds = 0;
+    for (auto const& applied : target->GetAppliedAuras())
+    {
+        Aura const* aura = applied.second->GetBase();
+        if (aura->GetCasterGUID() == caster->GetGUID() &&
+            (aura->GetSpellInfo()->GetAllEffectsMechanicMask() & (UI64LIT(1) << MECHANIC_BLEED)))
+            ++bleeds;
+    }
+    return bleeds;
+}
+}
+
+class spell_wcme_b51q_pulverize : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b51q_pulverize);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB51Q::PulverizeEnrage });
+    }
+
+    SpellCastResult CheckStacks()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetExplTargetUnit();
+        if (!caster || !target || WcmeB51Q::PulverizeStackCount(caster, target) < WcmeB51Q::PulverizeStacks)
+            return SPELL_FAILED_TARGET_AURASTATE;
+        return SPELL_CAST_OK;
+    }
+
+    void AddPower(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        SetEffectValue(GetEffectValue() + int32(WcmeB51Q::PulverizeAttackPower *
+            caster->GetTotalAttackPowerValue(BASE_ATTACK) + WcmeB51Q::PulverizeSpellPower *
+            WcmeB51Q::BestMagicPower(caster)));
+    }
+
+    void ConsumeBleeds()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+        for (uint32 bleed : WcmeB51Q::PulverizeBleeds)
+            target->RemoveAurasDueToSpell(bleed, caster->GetGUID());
+        caster->CastSpell(caster, WcmeB51Q::PulverizeEnrage, true);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_b51q_pulverize::CheckStacks);
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b51q_pulverize::AddPower, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterHit += SpellHitFn(spell_wcme_b51q_pulverize::ConsumeBleeds);
+    }
+};
+
+class spell_wcme_b51q_fiery_shrapnel : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b51q_fiery_shrapnel);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB51Q::ShrapnelVisual, WcmeB51Q::ShrapnelFire });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        Unit* enemy = eventInfo.GetActionTarget();
+        SpellInfo const* shot = eventInfo.GetSpellInfo();
+        bool const imbued = GetId() == WcmeB51Q::ImbuedShrapnel;
+        if (!shot || !enemy || enemy == owner || !enemy->IsAlive() ||
+            !(eventInfo.GetHitMask() & (PROC_HIT_NORMAL | PROC_HIT_CRITICAL)) ||
+            !(WcmeB51Q::IsOneOf(WcmeB51Q::AimedShots, shot->Id) ||
+                (!imbued && WcmeB51Q::IsOneOf(WcmeB51Q::ChimeraAndKillShots, shot->Id))))
+            return false;
+        owner->CastSpell(enemy, imbued ? WcmeB51Q::ShrapnelFire : WcmeB51Q::ShrapnelVisual, true);
+        if (enemy->IsAlive())
+            if (AuraEffect const* bomb = WcmeB51Q::OwnLivingBomb(owner, enemy))
+                owner->CastSpell(enemy, uint32(bomb->GetAmount()), true);
+        if (!imbued)
+            GetAura()->DropCharge(AURA_REMOVE_BY_EXPIRE);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b51q_fiery_shrapnel::CheckProc);
+    }
+};
+
+class spell_wcme_b51q_radiance : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b51q_radiance);
+
+    void AddHealPower(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        SetEffectValue(GetEffectValue() + int32(WcmeB51Q::RadianceHealPower *
+            std::max(0, caster->SpellBaseHealingBonusDone(GetSpellInfo()->GetSchoolMask())) +
+            WcmeB51Q::RadianceHealAttackPower * caster->GetTotalAttackPowerValue(BASE_ATTACK)));
+    }
+
+    void AddDamagePower(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        SetEffectValue(GetEffectValue() + int32(WcmeB51Q::RadianceDamagePower *
+            std::max(0, caster->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask())) +
+            WcmeB51Q::RadianceDamageAttackPower * caster->GetTotalAttackPowerValue(BASE_ATTACK)));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b51q_radiance::AddHealPower, EFFECT_0, SPELL_EFFECT_HEAL);
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b51q_radiance::AddDamagePower, EFFECT_1,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b51q_razzashi_talon : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b51q_razzashi_talon);
+
+    void AddBleedBonus()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || GetHitDamage() <= 0)
+            return;
+        float const pct = std::min(WcmeB51Q::TalonPctCap,
+            WcmeB51Q::TalonPctPerBleed * float(WcmeB51Q::OwnBleeds(caster, target)));
+        if (pct > 0.0f)
+            SetHitDamage(GetHitDamage() + int32(CalculatePct(float(GetHitDamage()), pct)));
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_wcme_b51q_razzashi_talon::AddBleedBonus);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b51q_pulverize);`n" +
+    "    RegisterSpellScript(spell_wcme_b51q_fiery_shrapnel);`n" +
+    "    RegisterSpellScript(spell_wcme_b51q_radiance);`n" +
+    "    RegisterSpellScript(spell_wcme_b51q_razzashi_talon);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 51 group R (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Relentless Laceration (talent 37215, 282019 and Mystic Enchant 1693130; Mystic Enchant 658, 81465): a periodic
+#   haste aura whose MiscValueB is 1 hastes the ticks and the duration it shortens by melee haste instead of spell
+#   haste (Unit::WcmePeriodicHasteRate, used by SpellAuraEffects.cpp, Spell.cpp and SpellAuras.cpp). The rule is
+#   generic: Inevitable Vengeance (277745, talent 36997 and Mystic Enchant 1693428) now speeds the Seal of Vengeance
+#   and Seal of Corruption damage over time by melee haste as well.
+# - Righteous Radiance (talent 37734, 270326 and Mystic Enchant 1692860): a direct damage Fire spell or ability you
+#   use grants a stack of Righteous Radiance (270308), and the fifth stack adds the empowered state (270331)
+#   (spell_wcme_b51r_radiance_grant); the next spell you cast with Holy Fire's class flag (every Holy Fire copy and
+#   Glacial Light, the spells the buffs' modifiers reach; the proc rows match the flag) uses the stacks up and, when
+#   empowered, marks the cast (270332) (spell_wcme_b51r_radiance_spend); each hit of a marked cast applies your Ignite
+#   talent's burn (spell_wcme_b51r_radiance_ignite).
+# - Rising Winds (talent 36741, 274819 and Mystic Enchant 1692721): only Whirlwind lets the waiting aura (274815)
+#   grant Rising Winds (spell_wcme_b51r_rising_winds_whirlwind), and a Windfury Weapon proc while Rising Winds is up
+#   uses it and clears the proc's cooldown (spell_wcme_b51r_rising_winds_windfury).
+# - Roaring Pyre (ability 138215, 280590; Mystic Enchant 1725311 teaches it): the summoned pyre (280591) takes the
+#   caster's faction and level and burns its healing aura (spell_wcme_b51r_roaring_pyre); the heal adds 6% of the
+#   caster's healing power and 50% of the caster's Spirit (spell_wcme_b51r_pyre_heal).
+# - Rock Barrier (ability 137887, 280295; Mystic Enchant 1725334 teaches it): the armor adds twice the caster's
+#   Stamina (spell_wcme_b51r_rock_barrier).
+Write-Host "Patch: ability review batch 51 group R (Relentless Laceration, Righteous Radiance, Rising Winds, Roaring Pyre, Rock Barrier)"
+& {
+$file = 'core/src/server/game/Entities/Unit/Unit.h'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$declaration = "    [[nodiscard]] bool HasDurationShorteningPeriodicHaste(SpellInfo const* affectedSpell) const;`n"
+if (([regex]::Matches($text, [regex]::Escape($declaration))).Count -ne 1) { throw "Core changed: Unit.h has no single: $($declaration.Trim())" }
+$text = $text.Replace($declaration, $declaration +
+    "    [[nodiscard]] float WcmePeriodicHasteRate(SpellInfo const* affectedSpell) const; // Wildcard (patch 55)`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$definition = "bool Unit::HasDurationShorteningPeriodicHaste(SpellInfo const* affectedSpell) const`n{`n"
+if (([regex]::Matches($text, [regex]::Escape($definition))).Count -ne 1) { throw "Core changed: Unit.cpp has no single: $($definition.Split("`n")[0])" }
+$text = $text.Replace($definition,
+    "// Wildcard (patch 55): a periodic haste aura with MiscValueB 1 (Relentless Laceration and its kin) hastes by melee`n" +
+    "// haste; every other one by spell haste.`n" +
+    "float Unit::WcmePeriodicHasteRate(SpellInfo const* affectedSpell) const`n" +
+    "{`n" +
+    "    for (AuraEffect const* effect : GetAuraEffectsByType(SPELL_AURA_PERIODIC_HASTE))`n" +
+    "        if (effect->GetMiscValueB() == 1 && effect->IsAffectedOnSpell(affectedSpell))`n" +
+    "            return m_modAttackSpeedPct[BASE_ATTACK];`n" +
+    "    return GetFloatValue(UNIT_MOD_CAST_SPEED);`n" +
+    "}`n`n" + $definition)
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$period = "            if (caster->HasAuraTypeWithAffectMask(SPELL_AURA_PERIODIC_HASTE, m_spellInfo) || m_spellInfo->HasAttribute(SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC))`n" +
+    "                m_amplitude = int32(m_amplitude * caster->GetFloatValue(UNIT_MOD_CAST_SPEED));`n"
+if (([regex]::Matches($text, [regex]::Escape($period))).Count -ne 1) { throw "Core changed: SpellAuraEffects.cpp has no single periodic haste amplitude block" }
+$text = $text.Replace($period, $period.Replace("caster->GetFloatValue(UNIT_MOD_CAST_SPEED)", "caster->WcmePeriodicHasteRate(m_spellInfo)"))
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/game/Spells/Spell.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$auraDuration = "                    if (m_originalCaster->HasDurationShorteningPeriodicHaste(aurSpellInfo) || m_spellInfo->HasAttribute(SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC))`n" +
+    "                        duration = int32(duration * m_originalCaster->GetFloatValue(UNIT_MOD_CAST_SPEED));`n"
+$channelDuration = "            if (m_caster->HasDurationShorteningPeriodicHaste(m_spellInfo) || m_spellInfo->HasAttribute(SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC))`n" +
+    "                duration = int32(duration * m_caster->GetFloatValue(UNIT_MOD_CAST_SPEED));`n"
+foreach ($anchor in @($auraDuration, $channelDuration)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: Spell.cpp has no single: $($anchor.Split("`n")[0].Trim())" }
+}
+$text = $text.Replace($auraDuration, $auraDuration.Replace("m_originalCaster->GetFloatValue(UNIT_MOD_CAST_SPEED)",
+    "m_originalCaster->WcmePeriodicHasteRate(aurSpellInfo)"))
+$text = $text.Replace($channelDuration, $channelDuration.Replace("m_caster->GetFloatValue(UNIT_MOD_CAST_SPEED)",
+    "m_caster->WcmePeriodicHasteRate(m_spellInfo)"))
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/game/Spells/Auras/SpellAuras.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$refresh = "        if (caster->HasDurationShorteningPeriodicHaste(m_spellInfo) || m_spellInfo->HasAttribute(SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC))`n" +
+    "            duration = int32(duration * caster->GetFloatValue(UNIT_MOD_CAST_SPEED));`n"
+$rolling = "    if ((caster && caster->HasDurationShorteningPeriodicHaste(m_spellInfo)) || m_spellInfo->HasAttribute(SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC))`n" +
+    "    {`n        m_maxDuration = int32(m_maxDuration * caster->GetFloatValue(UNIT_MOD_CAST_SPEED));`n"
+foreach ($anchor in @($refresh, $rolling)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: SpellAuras.cpp has no single: $($anchor.Split("`n")[0].Trim())" }
+}
+$text = $text.Replace($refresh, $refresh.Replace("caster->GetFloatValue(UNIT_MOD_CAST_SPEED)",
+    "caster->WcmePeriodicHasteRate(m_spellInfo)"))
+$text = $text.Replace($rolling, $rolling.Replace("caster->GetFloatValue(UNIT_MOD_CAST_SPEED)",
+    "caster->WcmePeriodicHasteRate(m_spellInfo)"))
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 51 group R (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB51R
+{
+static constexpr uint32 RadianceStack = 270308;
+static constexpr uint32 RadianceEmpowered = 270331;
+static constexpr uint32 RadianceMarker = 270332;
+static constexpr uint8 RadianceFullStacks = 5;
+static constexpr uint32 IgniteTalent = 11119;
+static constexpr uint32 IgniteBurn = 12654;
+static constexpr std::array<uint32, 2> Whirlwinds = { { 1680, 1101680 } };
+static constexpr uint32 RisingWinds = 274816;
+static constexpr uint32 PyreCreature = 280591;
+static constexpr uint32 PyreAura = 280593;
+static constexpr float PyreSearch = 60.0f;
+static constexpr float PyreHealingPowerShare = 0.06f;
+static constexpr float PyreSpiritShare = 0.5f;
+static constexpr float RockBarrierStaminaShare = 2.0f;
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+bool IsDirectFireDamage(SpellInfo const* spell)
+{
+    if (!spell || !(spell->GetSchoolMask() & SPELL_SCHOOL_MASK_FIRE))
+        return false;
+    for (SpellEffectInfo const& effect : spell->Effects)
+        switch (effect.Effect)
+        {
+            case SPELL_EFFECT_SCHOOL_DAMAGE:
+            case SPELL_EFFECT_HEALTH_LEECH:
+            case SPELL_EFFECT_WEAPON_DAMAGE:
+            case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+            case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+            case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+                return true;
+            default:
+                break;
+        }
+    return false;
+}
+}
+
+class spell_wcme_b51r_radiance_grant : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b51r_radiance_grant);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB51R::RadianceStack, WcmeB51R::RadianceEmpowered });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        Spell const* cast = eventInfo.GetProcSpell();
+        if (!(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST) || eventInfo.GetActor() != owner || !cast ||
+            cast->IsTriggered() || !WcmeB51R::IsDirectFireDamage(eventInfo.GetSpellInfo()))
+            return true;
+        owner->CastSpell(owner, WcmeB51R::RadianceStack, true);
+        if (Aura const* stacks = owner->GetAura(WcmeB51R::RadianceStack, owner->GetGUID());
+            stacks && stacks->GetStackAmount() >= WcmeB51R::RadianceFullStacks)
+            owner->CastSpell(owner, WcmeB51R::RadianceEmpowered, true);
+        return true;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b51r_radiance_grant::CheckProc);
+    }
+};
+
+class spell_wcme_b51r_radiance_spend : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b51r_radiance_spend);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB51R::RadianceEmpowered, WcmeB51R::RadianceMarker });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetSpellInfo() && eventInfo.GetActor() == GetTarget();
+    }
+
+    void Spend(ProcEventInfo& /*eventInfo*/)
+    {
+        Unit* owner = GetTarget();
+        if (owner->GetAura(WcmeB51R::RadianceEmpowered, owner->GetGUID()))
+        {
+            owner->CastSpell(owner, WcmeB51R::RadianceMarker, true);
+            owner->RemoveAurasDueToSpell(WcmeB51R::RadianceEmpowered, owner->GetGUID());
+        }
+        Remove();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b51r_radiance_spend::CheckProc);
+        AfterProc += AuraProcFn(spell_wcme_b51r_radiance_spend::Spend);
+    }
+};
+
+class spell_wcme_b51r_radiance_ignite : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b51r_radiance_ignite);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB51R::IgniteBurn });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        Unit* enemy = eventInfo.GetActionTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        DamageInfo* damage = eventInfo.GetDamageInfo();
+        if (!enemy || enemy == owner || !enemy->IsAlive() || !spell || !damage || !damage->GetDamage() ||
+            eventInfo.GetActor() != owner)
+            return false;
+        AuraEffect const* ignite = owner->GetAuraEffectOfRankedSpellOrTwin(WcmeB51R::IgniteTalent, EFFECT_0,
+            owner->GetGUID());
+        SpellInfo const* burn = sSpellMgr->GetSpellInfo(WcmeB51R::IgniteBurn);
+        if (!ignite || ignite->GetAmount() <= 0 || !burn || !burn->GetMaxTicks())
+            return false;
+        int32 const amount = int32(CalculatePct(damage->GetDamage(), ignite->GetAmount()) / burn->GetMaxTicks());
+        if (amount > 0)
+            enemy->CastDelayedSpellWithPeriodicAmount(owner, WcmeB51R::IgniteBurn, SPELL_AURA_PERIODIC_DAMAGE, amount);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b51r_radiance_ignite::CheckProc);
+    }
+};
+
+class spell_wcme_b51r_rising_winds_whirlwind : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b51r_rising_winds_whirlwind);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && eventInfo.GetActor() == GetTarget() && WcmeB51R::IsOneOf(WcmeB51R::Whirlwinds, spell->Id);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b51r_rising_winds_whirlwind::CheckProc);
+    }
+};
+
+class spell_wcme_b51r_rising_winds_windfury : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b51r_rising_winds_windfury);
+
+    void SkipCooldown(ProcEventInfo& /*eventInfo*/)
+    {
+        Unit* owner = GetTarget();
+        if (!owner->GetAura(WcmeB51R::RisingWinds, owner->GetGUID()))
+            return;
+        GetAura()->ResetProcCooldown();
+        owner->RemoveAurasDueToSpell(WcmeB51R::RisingWinds, owner->GetGUID());
+    }
+
+    void Register() override
+    {
+        AfterProc += AuraProcFn(spell_wcme_b51r_rising_winds_windfury::SkipCooldown);
+    }
+};
+
+class spell_wcme_b51r_roaring_pyre : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b51r_roaring_pyre);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB51R::PyreAura });
+    }
+
+    void LightPyre()
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        std::list<Creature*> pyres;
+        caster->GetCreatureListWithEntryInGrid(pyres, WcmeB51R::PyreCreature, WcmeB51R::PyreSearch);
+        for (Creature* pyre : pyres)
+        {
+            TempSummon const* summon = pyre->ToTempSummon();
+            if (!summon || summon->GetSummonerGUID() != caster->GetGUID() || !pyre->IsAlive() ||
+                pyre->HasAura(WcmeB51R::PyreAura))
+                continue;
+            pyre->SetOwnerGUID(caster->GetGUID());
+            pyre->SetFaction(caster->GetFaction());
+            pyre->SetLevel(caster->GetLevel());
+            pyre->SetMaxHealth(std::max(1u, caster->GetMaxHealth() / 2));
+            pyre->SetHealth(pyre->GetMaxHealth());
+            pyre->SetReactState(REACT_PASSIVE);
+            pyre->CastSpell(pyre, WcmeB51R::PyreAura, true);
+        }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b51r_roaring_pyre::LightPyre);
+    }
+};
+
+class spell_wcme_b51r_pyre_heal : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b51r_pyre_heal);
+
+    void AddOwnerPower(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit* pyre = GetCaster();
+        Player* owner = pyre ? pyre->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+        if (!owner)
+            return;
+        float const healingPower = float(std::max(0, owner->SpellBaseHealingBonusDone(GetSpellInfo()->GetSchoolMask())));
+        amount += int32(healingPower * WcmeB51R::PyreHealingPowerShare +
+            owner->GetStat(STAT_SPIRIT) * WcmeB51R::PyreSpiritShare);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b51r_pyre_heal::AddOwnerPower, EFFECT_0,
+            SPELL_AURA_PERIODIC_HEAL);
+    }
+};
+
+class spell_wcme_b51r_rock_barrier : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b51r_rock_barrier);
+
+    void AddStamina(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        if (Unit* caster = GetCaster())
+            amount += int32(caster->GetStat(STAT_STAMINA) * WcmeB51R::RockBarrierStaminaShare);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b51r_rock_barrier::AddStamina, EFFECT_0,
+            SPELL_AURA_MOD_RESISTANCE);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b51r_radiance_grant);`n" +
+    "    RegisterSpellScript(spell_wcme_b51r_radiance_spend);`n" +
+    "    RegisterSpellScript(spell_wcme_b51r_radiance_ignite);`n" +
+    "    RegisterSpellScript(spell_wcme_b51r_rising_winds_whirlwind);`n" +
+    "    RegisterSpellScript(spell_wcme_b51r_rising_winds_windfury);`n" +
+    "    RegisterSpellScript(spell_wcme_b51r_roaring_pyre);`n" +
+    "    RegisterSpellScript(spell_wcme_b51r_pyre_heal);`n" +
+    "    RegisterSpellScript(spell_wcme_b51r_rock_barrier);`n")
+Set-Content $file $text -NoNewline
+}
