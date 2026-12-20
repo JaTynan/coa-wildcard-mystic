@@ -111,7 +111,11 @@ DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'c
     'spell_pal_sacred_shield_dummy', 'spell_pal_sacred_shield', 'spell_dru_starfall_dummy', 'spell_dru_starfall_aoe',
     'spell_ascension_wildcard_shadowfall_tick', 'aura_wildcard_missile_barrage_overload',
     'spell_wildcard_arcane_barrage_overload', 'aura_wildcard_avatar_lightning',
-    'spell_warr_rend', 'spell_warr_last_stand') AND `o`.`id` = `s`.`spell_id`;
+    'spell_warr_rend', 'spell_warr_last_stand',
+    'spell_dru_feral_swiftness', 'spell_ascension_reborn_feral_swiftness') AND `o`.`id` = `s`.`spell_id`;
+-- Core bindings the delete above also takes (file 355 binds Feral Swiftness's scripts to more forms), put back.
+INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (5487, 'spell_dru_feral_swiftness'),
+    (9634, 'spell_dru_feral_swiftness'), (1100768, 'spell_ascension_reborn_feral_swiftness');
 -- Core and base proc rows that file 252 replaces (Dreadnaught, Second Sunrise, The Art of War, Juggernaut, Improved Consecration,
 -- Bloodbath), put back with the values the core ships, so removing file 252 restores them.
 INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
@@ -234,6 +238,9 @@ DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190007);
 -- inside the core's group 1015.
 DELETE FROM `spell_group` WHERE `id` IN (2190010) OR (`id` = 1015 AND `spell_id` = -2190010);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190010);
+-- Spell groups we add (review batch 36: Guile of Elune's party buffs 2190013, Feral Swiftness dodge passives 2190014).
+DELETE FROM `spell_group` WHERE `id` IN (2190013, 2190014);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190013, 2190014);
 -- Pet auras we add (file 195), listed in wcme_owned as spell_pet_auras.
 DELETE `p` FROM `spell_pet_auras` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_pet_auras' AND `o`.`id` = `p`.`spell`;
 -- Mystic Enchant cards we add or switch on (file 184, written by client-patch/custom_cards.py), read by the patched
