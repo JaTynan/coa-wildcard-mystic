@@ -23317,3 +23317,429 @@ $blast = $blast.Replace($grantAnchor,
     "        if (_granted || !GetHitUnit() || GetHitDamage() <= 0 || GetCaster()->HasAura(ElementalDomination))`n")
 Set-Content $blastFile $blast -NoNewline
 }
+
+# ---- Ability review, batch 44 group C (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Erupting Void (talent 37448, 284064 and Mystic Enchant 1693252; Mystic Enchants 3814 (978753) and 1235989
+#   (1586397)): when a Backlash talent rank (stock 34935 chain, CoA 1134935 chain) procs, the copy's wave (284065,
+#   978754, 1586398) knocks back and slows nearby enemies, and Backlash's proc cooldown grows by the copy's first
+#   effect (100%) (spell_wcme_b44c_erupting_void).
+# - Eruption (talent 36482, 271576; Mystic Enchant 1692523): while Flame Eruptions (271578, granted when a Pyroblast
+#   uses up Eruption) is up, each Flametongue Attack (10444, CoA 1110444) also strikes every other enemy within
+#   8 yards of its target for the same base damage (spell_wcme_b44c_eruption_flametongue).
+# - Exorcist's Bite (talent 14329, 299960; Mystic Enchant 4824): while its buff (299961) is up, Deadly Bite (272353)
+#   raises its share of the triggering hit by the buff's amount in percent of that share (spell_wcme_deadly_bite).
+# - Expunge (talent 37326, 283244 and Mystic Enchant 1693181; Mystic Enchant 3490, 926174; CoA Mystic Enchant
+#   1235925, 1584001): when Cobra Venom (283245, 965958, CoA 1584002) reaches its maximum stacks it is removed and
+#   Expunge bursts at the target; it also bursts when the target dies with the venom on (spell_wcme_b44c_expunge,
+#   spell_wcme_b44c_cobra_venom). The CoA burst
+#   (1584004) resets Chimera Shot (stock and CoA) and restores its base mana share only when it dealt damage
+#   (spell_wcme_b44c_expunge_reset).
+# - Favour of the Spirit (talent 36664, 273922; Mystic Enchant 1692668): only heals that restore health and that do
+#   not come from a channeled spell, or from a spell a channel triggered, cut Penance's cooldown
+#   (spell_wcme_b44c_favour_spirit); the cut (273923) also reaches the CoA Penance and the Icy Penance chains that its
+#   own effects do not name (spell_wcme_b44c_penance_cooldown).
+Write-Host "Patch: ability review batch 44 group C (Erupting Void, Eruption, Exorcist's Bite, Expunge, Favour)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 44 group C (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB44C
+{
+struct VoidCopy
+{
+    uint32 Talent;
+    uint32 Wave;
+};
+
+struct VenomCopy
+{
+    uint32 Talent;
+    uint32 Venom;
+    uint32 Burst;
+};
+
+static constexpr std::array<VoidCopy, 3> Voids = { { { 284064, 284065 }, { 978753, 978754 }, { 1586397, 1586398 } } };
+static constexpr std::array<VenomCopy, 3> Venoms = { { { 283244, 283245, 965941 }, { 926174, 965958, 965941 },
+    { 1584001, 1584002, 1584004 } } };
+static constexpr std::array<uint32, 2> ChimeraShots = { 53209, 1153209 };
+static constexpr std::array<uint32, 3> UnnamedPenances = { 1147540, 92754, 1568670 };
+static constexpr uint32 FlameEruptions = 271578;
+static constexpr float EruptionYards = 8.0f;
+
+std::list<Unit*> EnemiesAround(Unit* center, Unit* caster, float yards)
+{
+    std::list<Unit*> units;
+    Acore::AnyUnfriendlyUnitInObjectRangeCheck check(center, caster, yards);
+    Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(center, units, check);
+    Cell::VisitObjects(center, searcher, yards);
+    units.remove_if([center, caster](Unit* unit)
+        { return unit == center || !caster->IsValidAttackTarget(unit) || !center->IsWithinLOSInMap(unit); });
+    return units;
+}
+
+VenomCopy const* FindVenom(uint32 spellId)
+{
+    for (VenomCopy const& copy : Venoms)
+        if (copy.Talent == spellId || copy.Venom == spellId)
+            return &copy;
+    return nullptr;
+}
+
+void Expunge(Unit* caster, Unit* victim, uint32 burst)
+{
+    if (!caster || !victim || !caster->IsInWorld() || caster->GetMap() != victim->GetMap())
+        return;
+    caster->CastSpell(victim->GetPositionX(), victim->GetPositionY(), victim->GetPositionZ(), burst, true);
+}
+}
+
+class spell_wcme_b44c_erupting_void : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b44c_erupting_void);
+
+    void Erupt(ProcEventInfo& /*eventInfo*/)
+    {
+        Unit* owner = GetTarget();
+        if (!owner->IsPlayer())
+            return;
+        for (WcmeB44C::VoidCopy const& copy : WcmeB44C::Voids)
+        {
+            AuraEffect const* drawback = owner->GetAuraEffect(copy.Talent, EFFECT_0);
+            if (!drawback || drawback->GetId() != copy.Talent)
+                continue;
+            owner->CastSpell(owner, copy.Wave, true);
+            if (SpellProcEntry const* entry = sSpellMgr->GetSpellProcEntry(GetId()))
+                GetAura()->AddProcCooldown(GameTime::SteadyNow() + entry->Cooldown +
+                    entry->Cooldown * std::max(0, drawback->GetAmount()) / 100);
+            return;
+        }
+    }
+
+    void Register() override
+    {
+        AfterProc += AuraProcFn(spell_wcme_b44c_erupting_void::Erupt);
+    }
+};
+
+class spell_wcme_b44c_eruption_flametongue : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b44c_eruption_flametongue);
+
+    void Erupt(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || !caster->IsPlayer())
+            return;
+        SpellInfo const* origin = GetSpell()->GetTriggeredByAuraSpellInfo();
+        if (origin && origin->Id == WcmeB44C::FlameEruptions)
+            return;
+        AuraEffect const* marker = caster->GetAuraEffect(WcmeB44C::FlameEruptions, EFFECT_0);
+        if (!marker || marker->GetId() != WcmeB44C::FlameEruptions)
+            return;
+        int32 const value = GetEffectValue();
+        for (Unit* other : WcmeB44C::EnemiesAround(target, caster, WcmeB44C::EruptionYards))
+            caster->CastCustomSpell(other, GetSpellInfo()->Id, &value, nullptr, nullptr, true, nullptr, marker);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b44c_eruption_flametongue::Erupt, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b44c_expunge : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b44c_expunge);
+
+    void CheckStacks(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        Unit* victim = eventInfo.GetActionTarget();
+        WcmeB44C::VenomCopy const* copy = WcmeB44C::FindVenom(GetId());
+        if (!copy || !victim || victim == owner)
+            return;
+        Aura* venom = victim->GetAura(copy->Venom, owner->GetGUID());
+        if (!venom || venom->GetId() != copy->Venom || venom->GetStackAmount() < venom->GetSpellInfo()->StackAmount)
+            return;
+        venom->Remove();
+        WcmeB44C::Expunge(owner, victim, copy->Burst);
+    }
+
+    void Register() override
+    {
+        AfterEffectProc += AuraEffectProcFn(spell_wcme_b44c_expunge::CheckStacks, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b44c_cobra_venom : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b44c_cobra_venom);
+
+    void ExpungeOnDeath(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_DEATH)
+            return;
+        if (WcmeB44C::VenomCopy const* copy = WcmeB44C::FindVenom(GetId()))
+            WcmeB44C::Expunge(GetCaster(), GetTarget(), copy->Burst);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b44c_cobra_venom::ExpungeOnDeath, EFFECT_1,
+            SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b44c_expunge_reset : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b44c_expunge_reset);
+
+    bool _dealt = false;
+
+    void CountDamage(SpellEffIndex /*effIndex*/)
+    {
+        if (GetHitDamage() > 0)
+            _dealt = true;
+    }
+
+    void HoldReward(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Reward()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!_dealt || !player)
+            return;
+        for (uint32 chimera : WcmeB44C::ChimeraShots)
+        {
+            SpellInfo const* info = sSpellMgr->GetSpellInfo(chimera);
+            if (!info)
+                continue;
+            player->RemoveSpellCooldown(chimera, true);
+            if (info->GetCategory())
+                player->RemoveCategoryCooldown(info->GetCategory());
+        }
+        int32 const pct = GetSpellInfo()->Effects[EFFECT_2].CalcValue(player);
+        if (pct > 0 && player->GetMaxPower(POWER_MANA))
+            player->EnergizeBySpell(player, GetSpellInfo()->Id, CalculatePct(player->GetCreateMana(), pct), POWER_MANA);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b44c_expunge_reset::CountDamage, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b44c_expunge_reset::HoldReward, EFFECT_1,
+            SPELL_EFFECT_ASCENSION_MODIFY_COOLDOWN);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b44c_expunge_reset::HoldReward, EFFECT_2,
+            SPELL_EFFECT_ASCENSION_RESTORE_BASE_MANA_PCT);
+        AfterCast += SpellCastFn(spell_wcme_b44c_expunge_reset::Reward);
+    }
+};
+
+class spell_wcme_b44c_favour_spirit : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b44c_favour_spirit);
+
+    bool EffectiveUnchanneled(ProcEventInfo& eventInfo)
+    {
+        HealInfo const* heal = eventInfo.GetHealInfo();
+        if (!heal)
+            return true;
+        if (!heal->GetEffectiveHeal())
+            return false;
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (spell && spell->IsChanneled())
+            return false;
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        SpellInfo const* origin = procSpell ? procSpell->GetTriggeredByAuraSpellInfo() : nullptr;
+        return !origin || !origin->IsChanneled();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b44c_favour_spirit::EffectiveUnchanneled);
+    }
+};
+
+class spell_wcme_b44c_penance_cooldown : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b44c_penance_cooldown);
+
+    void CutUnnamedPenances(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = GetHitUnit() ? GetHitUnit()->ToPlayer() : nullptr;
+        int32 const delta = GetEffectValue();
+        if (!player || !delta)
+            return;
+        for (uint32 penance : WcmeB44C::UnnamedPenances)
+            ModifyAscensionCooldown(player, penance, delta, false);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b44c_penance_cooldown::CutUnnamedPenances, EFFECT_0,
+            SPELL_EFFECT_ASCENSION_MODIFY_COOLDOWN);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b44c_erupting_void);`n" +
+    "    RegisterSpellScript(spell_wcme_b44c_eruption_flametongue);`n" +
+    "    RegisterSpellScript(spell_wcme_b44c_expunge);`n" +
+    "    RegisterSpellScript(spell_wcme_b44c_cobra_venom);`n" +
+    "    RegisterSpellScript(spell_wcme_b44c_expunge_reset);`n" +
+    "    RegisterSpellScript(spell_wcme_b44c_favour_spirit);`n" +
+    "    RegisterSpellScript(spell_wcme_b44c_penance_cooldown);`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$share = "        int64 total = int64(damage->GetDamage() + damage->GetAbsorb()) * share->GetAmount() / 100;`n"
+if (([regex]::Matches($text, [regex]::Escape($share))).Count -ne 1) {
+    throw "Core changed: WcmeEnchantScripts.cpp has no single Deadly Bite share line"
+}
+$text = $text.Replace($share, "        AuraEffect const* exorcist = owner->GetAuraEffect(299961, EFFECT_0);`n" +
+    "        int32 const sharePct = exorcist && exorcist->GetId() == 299961 ?`n" +
+    "            share->GetAmount() * (100 + exorcist->GetAmount()) / 100 : share->GetAmount();`n" +
+    "        int64 total = int64(damage->GetDamage() + damage->GetAbsorb()) * sharePct / 100;`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 44 group D (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Voidbound Shot (50037, 904740-904748), Lightbound Shot (50038, 904760-904768), Flamebound Shot (50039,
+#   904780-904788) and Flamesinger Shot (138018, 910660-910666; Mystic Enchants 852052, 852053, 852054 and 852118
+#   teach them): one formula table (WcmeB44D::ShotFormulaOf). wcme_b44d_spell_data makes the flat part of each shot
+#   land after its weapon percentage, as the text reads; wcme_b44d_unit_hooks adds 20% of ranged attack power to the
+#   flat part of Voidbound and Lightbound Shot (Flamebound Shot already has it from the fix wave 1 C list in
+#   Spell::EffectWeaponDmg) and doubles Flamesinger Shot's flat part (its 40% of ranged attack power is the core's
+#   Kill Shot bonus, which its class flag already gets).
+# - Flamekeeper (talent 37120, 281376, Mystic Enchant 1692924; CoA Mystic Enchant 1235696, 1579788): the Mystic
+#   Enchant rule engine gains a 'critical' condition, so a rule on the auto_attack event fires on white critical
+#   strikes only (the critical_damage event needs a spell). The batch's rule rows use it. The Epic Flamekeeper
+#   (Mystic Enchant 552, 81118): while it is up, each tick of the caster's Fireball periodic effect (stock 133 and CoA
+#   1100133 chains) adds 5% of the caster's attack power per stack (spell_wcme_b44d_flamekeeper_fireball).
+Write-Host "Patch: ability review batch 44 group D (Voidbound, Lightbound, Flamebound and Flamesinger Shot, Flamekeeper)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 44 group D (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB44D
+{
+struct ShotFormula
+{
+    uint32 FirstRank;
+    uint32 LastRank;
+    float ExtraRangedAttackPower;
+    float FlatFactor;
+};
+
+static constexpr ShotFormula Shots[] = {
+    { 904740, 904748, 0.2f, 1.0f },
+    { 904760, 904768, 0.2f, 1.0f },
+    { 904780, 904788, 0.0f, 1.0f },
+    { 910660, 910666, 0.0f, 2.0f }
+};
+
+static constexpr uint32 EpicFlamekeeper = 81118;
+static constexpr float EpicFlamekeeperTickAttackPower = 0.05f;
+
+ShotFormula const* ShotFormulaOf(uint32 spellId)
+{
+    for (ShotFormula const& shot : Shots)
+        if (spellId >= shot.FirstRank && spellId <= shot.LastRank)
+            return &shot;
+    return nullptr;
+}
+}
+
+class wcme_b44d_spell_data : public GlobalScript
+{
+public:
+    wcme_b44d_spell_data() : GlobalScript("wcme_b44d_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (WcmeB44D::ShotFormulaOf(info->Id))
+            info->AscensionFlatAfterWeaponPercent = true;
+    }
+};
+
+class wcme_b44d_unit_hooks : public UnitScript
+{
+public:
+    wcme_b44d_unit_hooks() : UnitScript("wcme_b44d_unit_hooks", true,
+        { UNITHOOK_MODIFY_SPELL_EFFECT_BASE_VALUE }) { }
+
+    void ModifySpellEffectBaseValue(Unit const* caster, SpellInfo const* info, uint8 index, float& value) override
+    {
+        if (index != EFFECT_0 || !caster || info->SpellFamilyName != SPELLFAMILY_HUNTER)
+            return;
+        WcmeB44D::ShotFormula const* shot = WcmeB44D::ShotFormulaOf(info->Id);
+        if (!shot)
+            return;
+        value = value * shot->FlatFactor +
+            shot->ExtraRangedAttackPower * caster->GetTotalAttackPowerValue(RANGED_ATTACK);
+    }
+};
+
+class spell_wcme_b44d_flamekeeper_fireball : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b44d_flamekeeper_fireball);
+
+    void AddAttackPower(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !caster->IsPlayer())
+            return;
+        AuraEffect const* epic = caster->GetAuraEffect(WcmeB44D::EpicFlamekeeper, EFFECT_0);
+        if (!epic || epic->GetId() != WcmeB44D::EpicFlamekeeper)
+            return;
+        amount += int32(WcmeB44D::EpicFlamekeeperTickAttackPower * caster->GetTotalAttackPowerValue(BASE_ATTACK));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b44d_flamekeeper_fireball::AddAttackPower, EFFECT_1,
+            SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b44d_spell_data();`n" +
+    "    new wcme_b44d_unit_hooks();`n" + "    RegisterSpellScript(spell_wcme_b44d_flamekeeper_fireball);`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionMysticEnchantProcs.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$kind = "        TargetNotPlayer`n    };`n"
+$parse = "    for (std::string_view op : OPS)`n"
+$holds = "        case Condition::Kind::TargetNotPlayer:`n"
+foreach ($anchor in @($kind, $parse, $holds)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionMysticEnchantProcs.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$text = $text.Replace($kind, "        TargetNotPlayer,`n        Critical`n    };`n")
+$text = $text.Replace($parse, "    if (text == `"critical`")`n    {`n        condition.What = Condition::Kind::Critical;`n" +
+    "        return condition;`n    }`n" + $parse)
+$text = $text.Replace($holds, "        case Condition::Kind::Critical:`n" +
+    "            return eventInfo.GetHitMask() & PROC_HIT_CRITICAL;`n" + $holds)
+Set-Content $file $text -NoNewline
+}
