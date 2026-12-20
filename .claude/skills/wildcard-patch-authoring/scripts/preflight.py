@@ -16,8 +16,9 @@ It lays out a scratch workspace the way .github/workflows/build-worldserver.yml 
   8. report: OK / FAIL per patch and script with the thrown message, the files each script touched,
      a cheap text check of the C++ that was touched, git diff --stat for core and each module.
 
-Not mirrored: the _bots and _scaling checkouts (CoA bots, Content Scaling). The workflow copies them into core/modules
-AFTER the scripts have run, and no script reads them; a script that names them gets a warning here.
+Not mirrored: the _bots checkout (CoA bots). The workflow copies it into core/modules AFTER the scripts have run, and
+no script reads it; a script that names it gets a warning here. The _scaling checkout (Content Scaling) is mirrored at
+the release's commit, because patch D5 edits it before the workflow copies it into core/modules.
 
 Nothing is compiled and no upstream code is run: sources are cloned, patched and read. The repository is
 never written to: patches are COPIED into <workspace>/_mine/patches first, as the workflow's "_mine" checkout.
@@ -110,7 +111,7 @@ param([string]$StopAfter = '', [switch]$FailFast)
 $ErrorActionPreference = 'Stop'
 function Get-State {
     $state = @{}
-    foreach ($repo in @('core', 'core/modules/mod-playerbots', 'core/modules/mod-dungeon-clear', 'core/modules/mod-ollama-chat', 'core/modules/mod-aoe-loot')) {
+    foreach ($repo in @('core', 'core/modules/mod-playerbots', 'core/modules/mod-dungeon-clear', 'core/modules/mod-ollama-chat', 'core/modules/mod-aoe-loot', '_scaling')) {
         if (-not (Test-Path "$repo/.git")) { continue }
         foreach ($line in @(git -C $repo diff --numstat)) { if ($line) { $p = $line -split "`t"; $state["$repo/$($p[2])"] = "+$($p[0]) -$($p[1])" } }
         foreach ($line in @(git -C $repo ls-files --others --exclude-standard)) { if ($line) { $state["$repo/$line"] = 'new file' } }
@@ -465,9 +466,9 @@ def main():
                             "their order then depends on the rest of the name")
         else:
             seen[named.group(1)] = script.name
-        if re.search(rb"['\"/\\](_bots|_scaling)[/\\]", script.read_bytes()):
-            problems.append(f"{script.name}: names _bots/ or _scaling/ (the CoA bots and Content Scaling checkouts); "
-                            "this pre-flight does not check those out, so the script cannot be proven here")
+        if re.search(rb"['\"/\\]_bots[/\\]", script.read_bytes()):
+            problems.append(f"{script.name}: names _bots/ (the CoA bots checkout); "
+                            "this pre-flight does not check it out, so the script cannot be proven here")
         if b"\r" in script.read_bytes():
             problems.append(f"{script.name}: has CR line endings; the repository keeps patches with LF")
     if args.stop_after and args.stop_after not in seen:
@@ -563,6 +564,9 @@ def main():
                 results["module_patches"].append({"name": name, "dir": rel, "sha256": digest})
 
         step = time.time()
+        obtain(REPOS["scaling"], lock["scaling_sha"], workspace / "_scaling", cache)
+        say(f"== Content Scaling module, _scaling ({time.time() - step:.0f} s)")
+        step = time.time()
         obtain(REPOS["ollama"], ollama_sha, workspace / "core/modules/mod-ollama-chat", cache)
         say(f"== AI chat for bots, mod-ollama-chat ({time.time() - step:.0f} s)")
         step = time.time()
@@ -648,7 +652,7 @@ def main():
             scripts_seconds = time.time() - step
 
         repos = ["core", "core/modules/mod-playerbots", "core/modules/mod-dungeon-clear", "core/modules/mod-ollama-chat",
-                 "core/modules/mod-aoe-loot"]
+                 "core/modules/mod-aoe-loot", "_scaling"]
         lint_errors, lint_warnings, lint_checked = [], [], 0
         if not args.no_lint:
             lint_errors, lint_warnings, lint_checked = lint(workspace, repos)
