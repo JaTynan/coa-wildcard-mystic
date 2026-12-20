@@ -20651,3 +20651,575 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellScript(spell_wcme_b39b_bloody_claws);`n")
 Set-Content $file $text -NoNewline
 }
+# ---- Ability review, batch 40 group C (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Brilliance of Faith (talent 37082, 278510; Mystic Enchant 1693503 teaches the same spell): while Divine Favor
+#   (20216, CoA 1120216) is up, the talent's helpers make the next Holy Shock free of its cooldown with a 1 sec global
+#   cooldown (278513, one charge) and the next Holy Light heal 30% more (278509, one charge); a hidden marker (278508)
+#   shows the favor is unspent (spell_wcme_b40c_brilliance_favor). The first Holy Shock, Flash of Light or Holy Light
+#   cast with the marker up spends it: a Flash of Light also heals the two most injured group members in range with
+#   the same spell, and 2 more casts of that spell are empowered (278513, 278514 or 278515, two charges;
+#   wcme_b40c_spell_hooks, before-effects hook). Nothing granted these helpers before.
+# - Bullseye! (talent 36534, 272133; Mystic Enchant 1692557): while Bullseye! (272132) is up, each Piercing Shots bleed
+#   tick (63468, 1163468) deals the extra share in 272132's second value (100%: doubled) (wcme_b40c_unit_hooks).
+# - Bushcraft (138268, 280984): knowing the Bushcraft skill (505) halves the cast time of every Skinning rank
+#   (Unit::ModSpellCastTime).
+# - Carnage Rend (36854, 276204-276213; CoA 1576594-1576603; Mystic Enchants 852265 and 1590983 teach them): the
+#   periodic damage can crit while one two-handed weapon is wielded, as patch 55 already does for Rend
+#   (AuraEffect::CalcPeriodicCritChance, the Rend list).
+# - Circle of Life (36475, 271484 ranks and CoA 1568763 ranks; Mystic Enchants 852200 and 1590904): each Halo (Circle
+#   of Life) heal (271499, 271504, 271505, 271508, 271509, 1568770, 1568774, 1568775, 1568778, 1568779) heals for its
+#   full amount at the caster and less with distance, down to half at 30 yards; the +10% the heal's aura promises
+#   now raises the caster's Holy heals on that ally (it was a damage-only aura) (wcme_b40c_unit_hooks).
+Write-Host "Patch: ability review batch 40 group C (Brilliance of Faith, Bullseye!, Bushcraft, Carnage Rend, CoL)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 40 group C (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB40C
+{
+static constexpr uint32 BrillianceOfFaith = 278510;
+static constexpr uint32 UnspentFavor = 278508;
+static constexpr uint32 HolyLightFavor = 278509;
+static constexpr uint32 HolyShockEmpowered = 278513;
+static constexpr uint32 FlashOfLightEmpowered = 278514;
+static constexpr uint32 HolyLightEmpowered = 278515;
+static constexpr uint32 DivineFavor = 20216;
+static constexpr uint32 DivineFavorCoA = 1120216;
+static constexpr uint8 FlashOfLightExtraTargets = 2;
+static constexpr uint8 EmpoweredCastsFallback = 2;
+static constexpr int32 ShortestGlobalCooldown = 1000;
+static constexpr uint32 Bullseye = 272132;
+static constexpr std::array<uint32, 2> PiercingShotsBleeds = { 63468, 1163468 };
+static constexpr std::array<uint32, 10> CircleOfLifeHeals = { 271499, 271504, 271505, 271508, 271509,
+    1568770, 1568774, 1568775, 1568778, 1568779 };
+static constexpr float CircleOfLifeRange = 30.0f;
+static constexpr float CircleOfLifeFarthestShare = 0.5f;
+
+enum class Empowerable : uint8
+{
+    None,
+    HolyShock,
+    FlashOfLight,
+    HolyLight
+};
+
+Empowerable EmpowerableOf(SpellInfo const* info)
+{
+    if (!info || info->SpellFamilyName != SPELLFAMILY_PALADIN || !info->SpellName[LOCALE_enUS])
+        return Empowerable::None;
+    std::string_view const name = info->SpellName[LOCALE_enUS];
+    uint32 const flags = info->SpellFamilyFlags[0];
+    if ((flags & 0x00200000) && name == "Holy Shock")
+        return Empowerable::HolyShock;
+    if ((flags & 0x40000000) && name == "Flash of Light")
+        return Empowerable::FlashOfLight;
+    if ((flags & 0x80000000) && name == "Holy Light")
+        return Empowerable::HolyLight;
+    return Empowerable::None;
+}
+
+uint32 EmpoweredAuraFor(Empowerable kind)
+{
+    switch (kind)
+    {
+        case Empowerable::HolyShock: return HolyShockEmpowered;
+        case Empowerable::FlashOfLight: return FlashOfLightEmpowered;
+        case Empowerable::HolyLight: return HolyLightEmpowered;
+        default: return 0;
+    }
+}
+
+uint8 EmpoweredCasts()
+{
+    SpellInfo const* info = sSpellMgr->GetSpellInfo(HolyShockEmpowered);
+    return info && info->ProcCharges ? uint8(info->ProcCharges) : EmpoweredCastsFallback;
+}
+
+void SpendFavor(Player* player, Empowerable kind)
+{
+    player->RemoveAurasDueToSpell(UnspentFavor);
+    if (kind != Empowerable::HolyLight)
+        player->RemoveAurasDueToSpell(HolyLightFavor);
+    if (kind != Empowerable::HolyShock)
+        player->RemoveAurasDueToSpell(HolyShockEmpowered);
+    uint32 const empowered = EmpoweredAuraFor(kind);
+    player->m_Events.AddEventAtOffset([player, empowered]()
+    {
+        if (!player->IsInWorld() || !player->HasAura(BrillianceOfFaith))
+            return;
+        player->RemoveAurasDueToSpell(empowered);
+        if (Aura* aura = player->AddAura(empowered, player))
+            aura->SetCharges(EmpoweredCasts());
+    }, Milliseconds(1));
+}
+
+void HealExtraTargets(Player* player, Spell* spell, SpellInfo const* info)
+{
+    Unit* primary = spell->m_targets.GetUnitTarget();
+    float const range = info->GetMaxRange(true, player, spell);
+    std::list<Unit*> nearby;
+    Acore::AnyFriendlyUnitInObjectRangeCheck check(player, player, range);
+    Acore::UnitListSearcher<Acore::AnyFriendlyUnitInObjectRangeCheck> searcher(player, nearby, check);
+    Cell::VisitObjects(player, searcher, range);
+    std::vector<Unit*> injured;
+    for (Unit* unit : nearby)
+        if (unit != primary && !unit->IsFullHealth() && (unit == player || unit->IsInRaidWith(player)) &&
+            player->IsWithinLOSInMap(unit))
+            injured.push_back(unit);
+    std::sort(injured.begin(), injured.end(),
+        [](Unit const* a, Unit const* b) { return a->GetHealthPct() < b->GetHealthPct(); });
+    if (injured.size() > FlashOfLightExtraTargets)
+        injured.resize(FlashOfLightExtraTargets);
+    for (Unit* unit : injured)
+        player->CastSpell(unit, info->Id, true);
+}
+
+bool IsCircleOfLifeHeal(uint32 spellId)
+{
+    return std::find(CircleOfLifeHeals.begin(), CircleOfLifeHeals.end(), spellId) != CircleOfLifeHeals.end();
+}
+
+int32 HaloHealingBonus(Unit const* healed, Unit const* healer)
+{
+    for (AuraEffect const* effect : healed->GetAuraEffectsByType(SPELL_AURA_MOD_DAMAGE_FROM_CASTER))
+        if (effect->GetCasterGUID() == healer->GetGUID() && IsCircleOfLifeHeal(effect->GetId()))
+            return effect->GetAmount();
+    return 0;
+}
+}
+
+class wcme_b40c_spell_hooks : public AllSpellScript
+{
+public:
+    wcme_b40c_spell_hooks() : AllSpellScript("wcme_b40c_spell_hooks", { ALLSPELLHOOK_ON_BEFORE_EFFECTS,
+        ALLSPELLHOOK_ON_GLOBAL_COOLDOWN }) { }
+
+    void OnSpellBeforeEffects(Spell* spell, Unit* caster, SpellInfo const* info) override
+    {
+        WcmeB40C::Empowerable const kind = WcmeB40C::EmpowerableOf(info);
+        if (kind == WcmeB40C::Empowerable::None || !spell || spell->IsTriggered() || !caster)
+            return;
+        Player* player = caster->ToPlayer();
+        if (!player || !player->HasAura(WcmeB40C::BrillianceOfFaith))
+            return;
+        bool const favor = player->HasAura(WcmeB40C::UnspentFavor);
+        if (kind == WcmeB40C::Empowerable::HolyShock && player->HasAura(WcmeB40C::HolyShockEmpowered))
+            spell->SetScriptValue(WcmeB40C::HolyShockEmpowered, 1);
+        if (kind == WcmeB40C::Empowerable::FlashOfLight)
+        {
+            Aura* empowered = player->GetAura(WcmeB40C::FlashOfLightEmpowered);
+            if (favor || empowered)
+                WcmeB40C::HealExtraTargets(player, spell, info);
+            if (!favor && empowered)
+                empowered->DropCharge();
+        }
+        if (favor)
+            WcmeB40C::SpendFavor(player, kind);
+    }
+
+    void OnSpellGlobalCooldown(Spell* spell, int32& duration) override
+    {
+        if (!spell || !spell->GetScriptValue(WcmeB40C::HolyShockEmpowered))
+            return;
+        Unit* caster = spell->GetCaster();
+        SpellInfo const* empowered = sSpellMgr->GetSpellInfo(WcmeB40C::HolyShockEmpowered);
+        if (!caster || !empowered || caster->HasAura(WcmeB40C::HolyShockEmpowered))
+            return;
+        duration = std::max(WcmeB40C::ShortestGlobalCooldown,
+            AddPct(duration, empowered->Effects[EFFECT_0].CalcValue()));
+    }
+};
+
+class spell_wcme_b40c_brilliance_favor : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b40c_brilliance_favor);
+
+    void Empower(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* owner = GetTarget();
+        if (!owner->HasAura(WcmeB40C::BrillianceOfFaith))
+            return;
+        for (uint32 empowered : { WcmeB40C::HolyShockEmpowered, WcmeB40C::FlashOfLightEmpowered,
+            WcmeB40C::HolyLightEmpowered })
+            owner->RemoveAurasDueToSpell(empowered);
+        int32 const duration = GetAura()->GetDuration();
+        for (uint32 favor : { WcmeB40C::UnspentFavor, WcmeB40C::HolyLightFavor, WcmeB40C::HolyShockEmpowered })
+            if (Aura* aura = owner->AddAura(favor, owner))
+            {
+                aura->SetCharges(1);
+                aura->SetMaxDuration(duration);
+                aura->SetDuration(duration);
+            }
+    }
+
+    void Clear(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* owner = GetTarget();
+        if (!owner->HasAura(WcmeB40C::UnspentFavor))
+            return;
+        for (uint32 favor : { WcmeB40C::UnspentFavor, WcmeB40C::HolyLightFavor, WcmeB40C::HolyShockEmpowered })
+            owner->RemoveAurasDueToSpell(favor);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b40c_brilliance_favor::Empower, EFFECT_0,
+            SPELL_AURA_ADD_FLAT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b40c_brilliance_favor::Clear, EFFECT_0,
+            SPELL_AURA_ADD_FLAT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class wcme_b40c_unit_hooks : public UnitScript
+{
+public:
+    wcme_b40c_unit_hooks() : UnitScript("wcme_b40c_unit_hooks", true,
+        { UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK, UNITHOOK_MODIFY_HEAL_RECEIVED }) { }
+
+    void ModifyPeriodicDamageAurasTick(Unit* /*target*/, Unit* attacker, uint32& damage,
+        SpellInfo const* spellInfo) override
+    {
+        if (!spellInfo || !attacker || !damage || std::find(WcmeB40C::PiercingShotsBleeds.begin(),
+            WcmeB40C::PiercingShotsBleeds.end(), spellInfo->Id) == WcmeB40C::PiercingShotsBleeds.end())
+            return;
+        if (AuraEffect const* bullseye = attacker->GetAuraEffect(WcmeB40C::Bullseye, EFFECT_1))
+            if (bullseye->GetId() == WcmeB40C::Bullseye && bullseye->GetAmount() > 0)
+                damage += CalculatePct(damage, bullseye->GetAmount());
+    }
+
+    void ModifyHealReceived(Unit* first, Unit* second, uint32& heal, SpellInfo const* spellInfo) override
+    {
+        if (!spellInfo || !first || !second || !heal)
+            return;
+        if (WcmeB40C::IsCircleOfLifeHeal(spellInfo->Id))
+        {
+            float const distance = std::min(first->GetExactDist2d(second), WcmeB40C::CircleOfLifeRange);
+            float const share = 1.0f - (1.0f - WcmeB40C::CircleOfLifeFarthestShare) * distance /
+                WcmeB40C::CircleOfLifeRange;
+            heal = uint32(float(heal) * share);
+            return;
+        }
+        if (!(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_HOLY))
+            return;
+        int32 bonus = WcmeB40C::HaloHealingBonus(second, first);
+        if (!bonus)
+            bonus = WcmeB40C::HaloHealingBonus(first, second);
+        if (bonus > 0)
+            heal = AddPct(heal, bonus);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b40c_spell_hooks();`n" +
+    "    RegisterSpellScript(spell_wcme_b40c_brilliance_favor);`n" +
+    "    new wcme_b40c_unit_hooks();`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$rendIds = "1111572u, 1111573u, 1111574u, 1125208u, 1146845u, 1147465u })`n"
+if (([regex]::Matches($text, [regex]::Escape($rendIds))).Count -ne 1) { throw "Core changed (or patch 55's Rend crit section did not run): SpellAuraEffects.cpp has no single Rend id list" }
+$text = $text.Replace($rendIds, "1111572u, 1111573u, 1111574u, 1125208u, 1146845u, 1147465u,`n" +
+    "                            276204u, 1576594u })`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$mounted = "    if (spellInfo->IsChanneled() && spellInfo->HasAura(SPELL_AURA_MOUNTED))`n        return;`n"
+if (([regex]::Matches($text, [regex]::Escape($mounted))).Count -ne 1) { throw "Core changed: Unit.cpp has no single mounted-channel return in Unit::ModSpellCastTime" }
+$text = $text.Replace($mounted, $mounted + @'
+    // Wildcard (patch 55): Bushcraft (skill 505) halves the Skinning cast.
+    if (spellInfo->Effects[EFFECT_0].Effect == SPELL_EFFECT_SKINNING &&
+        spellInfo->Effects[EFFECT_1].MiscValue == SKILL_SKINNING && IsPlayer() && ToPlayer()->HasSkill(505))
+        castTime /= 2;
+
+'@.Replace("`r`n", "`n"))
+Set-Content $file $text -NoNewline
+}
+# ---- Ability review, batch 40 group D (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Cat-a-clysmic Entrance (talent 36700, 274352 and Mystic Enchant 1692694; CoA Mystic Enchant 1235487, 1573374):
+#   each Searing Pain cast (any rank, stock or CoA) adds a stack of the counter (274378, CoA 1573377; 10 sec, up to
+#   5). At 5 stacks it grants the ready buff (274377, CoA 1573376) for as long as the counter lasts; the next Cat Form
+#   then takes no global cooldown, unleashes Cat-a-clysm around you (274379, CoA 1573378) and uses up the counter
+#   (spell_wcme_b40d_cataclysmic_entrance, _ready and _count; wcme_b40d_spell_hooks clears the global cooldown).
+# - Charred Bite (36703, ranks 274359 to 274368): adds the per combo point share of spell power and attack power
+#   (0.0587 of each per point), then spends up to the second value's energy (30) left after the cost and adds, per
+#   point spent, the rank's damage factor plus (attack power + spell power) / 410 (spell_wcme_b40d_charred_bite).
+# - Circle of Valor (138257, 280905; Sun Cleric copy 520647 for anyone who does not use the Sun Cleric's own class
+#   code): the 30% damage divert (280907, now a single-target aura) goes only to allies standing in the circle and
+#   leaves them when they step out; the Sun Cleric copy's heal now carries its spell power and attack power shares
+#   (it casts 280906); damage that takes the caster under 10% health ends the circle, and no divert starts while the
+#   caster is under 10% (spell_wcme_b40d_circle_of_valor, wcme_b40d_spell_data, wcme_b40d_unit_hooks).
+Write-Host "Patch: ability review batch 40 group D (Cat-a-clysmic Entrance, Charred Bite, Circle of Valor)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 40 group D (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB40D
+{
+static constexpr uint32 EntranceTalent = 274352;
+static constexpr uint32 EntranceTalentCoa = 1573374;
+static constexpr uint32 EntranceCounter = 274378;
+static constexpr uint32 EntranceCounterCoa = 1573377;
+static constexpr uint32 EntranceReady = 274377;
+static constexpr uint32 EntranceReadyCoa = 1573376;
+static constexpr uint32 CatFormFamilyFlag = 0x80000000;
+static constexpr float CharredBitePowerPerCombo = 0.0587f;
+static constexpr float CharredBitePowerPerEnergy = 1.0f / 410.0f;
+static constexpr int32 CharredBiteEnergyCapFallback = 30;
+static constexpr uint32 CircleOfValor = 280905;
+static constexpr uint32 CircleOfValorSunCleric = 520647;
+static constexpr uint32 CircleDivert = 280907;
+static constexpr uint32 CircleHeal = 280906;
+static constexpr int32 CircleBreakHealthPct = 10;
+
+bool IsCoaEntrance(uint32 spellId)
+{
+    return spellId == EntranceTalentCoa || spellId == EntranceCounterCoa || spellId == EntranceReadyCoa;
+}
+
+bool UsesOwnCircleCode(Unit const* caster, uint32 circleId)
+{
+    Player const* player = caster ? caster->ToPlayer() : nullptr;
+    if (!player)
+        return false;
+    return circleId == CircleOfValor || !UsesAscensionClassMechanics(player, CLASS_SUN_CLERIC);
+}
+
+bool BelowBreakHealth(Unit const* unit, uint32 damage)
+{
+    uint64 const health = unit->GetHealth();
+    uint64 const after = health > damage ? health - damage : 0;
+    return after < uint64(unit->CountPctFromMaxHealth(CircleBreakHealthPct));
+}
+}
+
+class wcme_b40d_spell_hooks : public AllSpellScript
+{
+public:
+    wcme_b40d_spell_hooks() : AllSpellScript("wcme_b40d_spell_hooks", { ALLSPELLHOOK_ON_GLOBAL_COOLDOWN }) { }
+
+    void OnSpellGlobalCooldown(Spell* spell, int32& duration) override
+    {
+        SpellInfo const* info = spell->GetSpellInfo();
+        if (info->SpellFamilyName != SPELLFAMILY_DRUID || !(info->SpellFamilyFlags[0] & WcmeB40D::CatFormFamilyFlag))
+            return;
+        Unit* caster = spell->GetCaster();
+        if (caster && caster->IsPlayer() && (caster->GetAura(WcmeB40D::EntranceReady, caster->GetGUID()) ||
+            caster->GetAura(WcmeB40D::EntranceReadyCoa, caster->GetGUID())))
+            duration = 0;
+    }
+};
+
+class wcme_b40d_spell_data : public GlobalScript
+{
+public:
+    wcme_b40d_spell_data() : GlobalScript("wcme_b40d_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == WcmeB40D::CircleOfValor)
+            info->Effects[EFFECT_1].Effect = 0;
+        if (info->Id != WcmeB40D::CircleDivert)
+            return;
+        SpellEffectInfo& divert = info->Effects[EFFECT_0];
+        divert.Effect = SPELL_EFFECT_APPLY_AURA;
+        divert.TargetA = SpellImplicitTargetInfo(TARGET_UNIT_TARGET_ALLY);
+        divert.TargetB = SpellImplicitTargetInfo();
+        divert.RadiusEntry = nullptr;
+    }
+};
+
+class wcme_b40d_unit_hooks : public UnitScript
+{
+public:
+    wcme_b40d_unit_hooks() : UnitScript("wcme_b40d_unit_hooks", true, { UNITHOOK_ON_DAMAGE }) { }
+
+    void OnDamage(Unit* /*attacker*/, Unit* victim, uint32& damage) override
+    {
+        if (!damage || !victim || !victim->IsPlayer() || !WcmeB40D::BelowBreakHealth(victim, damage))
+            return;
+        for (uint32 circle : { WcmeB40D::CircleOfValor, WcmeB40D::CircleOfValorSunCleric })
+            if (WcmeB40D::UsesOwnCircleCode(victim, circle))
+                if (DynamicObject* zone = victim->GetDynObject(circle))
+                    zone->Remove();
+    }
+};
+
+class spell_wcme_b40d_cataclysmic_entrance : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b40d_cataclysmic_entrance);
+
+    void CountSearingPain(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        bool const coa = WcmeB40D::IsCoaEntrance(GetId());
+        uint32 const counterId = coa ? WcmeB40D::EntranceCounterCoa : WcmeB40D::EntranceCounter;
+        target->CastSpell(target, counterId, true);
+        Aura const* counter = target->GetAura(counterId, target->GetGUID());
+        if (!counter || counter->GetStackAmount() < counter->GetSpellInfo()->StackAmount)
+            return;
+        target->CastSpell(target, coa ? WcmeB40D::EntranceReadyCoa : WcmeB40D::EntranceReady, true);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b40d_cataclysmic_entrance::CountSearingPain, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b40d_cataclysmic_entrance_ready : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b40d_cataclysmic_entrance_ready);
+
+    void Unleash(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        bool const coa = WcmeB40D::IsCoaEntrance(GetId());
+        target->CastSpell(target, GetSpellInfo()->Effects[EFFECT_1].TriggerSpell, true, nullptr, aurEff);
+        target->RemoveAurasDueToSpell(coa ? WcmeB40D::EntranceCounterCoa : WcmeB40D::EntranceCounter,
+            target->GetGUID());
+        Remove();
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b40d_cataclysmic_entrance_ready::Unleash, EFFECT_1,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b40d_cataclysmic_entrance_count : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b40d_cataclysmic_entrance_count);
+
+    void DropReady(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        bool const coa = WcmeB40D::IsCoaEntrance(GetId());
+        GetTarget()->RemoveAurasDueToSpell(coa ? WcmeB40D::EntranceReadyCoa : WcmeB40D::EntranceReady,
+            GetTarget()->GetGUID());
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b40d_cataclysmic_entrance_count::DropReady, EFFECT_0,
+            SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b40d_charred_bite : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b40d_charred_bite);
+
+    int32 EnergyCap()
+    {
+        int32 const cap = GetSpellInfo()->Effects[EFFECT_1].CalcValue();
+        return cap > 0 ? cap : WcmeB40D::CharredBiteEnergyCapFallback;
+    }
+
+    void AddPowerAndEnergy(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !caster->IsPlayer())
+            return;
+        float const power = float(std::max(0, caster->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE))) +
+            caster->GetTotalAttackPowerValue(BASE_ATTACK);
+        int32 const extraEnergy = std::min(int32(caster->GetPower(POWER_ENERGY)), EnergyCap());
+        if (extraEnergy > 0)
+            caster->ModifyPower(POWER_ENERGY, -extraEnergy);
+        float const perEnergy = GetSpellInfo()->Effects[EFFECT_0].DamageMultiplier +
+            power * WcmeB40D::CharredBitePowerPerEnergy;
+        float const bonus = caster->GetComboPoints() * WcmeB40D::CharredBitePowerPerCombo * power +
+            std::max(0, extraEnergy) * perEnergy;
+        SetEffectValue(GetEffectValue() + int32(bonus));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b40d_charred_bite::AddPowerAndEnergy, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b40d_circle_of_valor : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b40d_circle_of_valor);
+
+    bool CanDivert(Unit const* caster) const
+    {
+        return caster && caster->IsAlive() && GetTarget() != caster &&
+            caster->GetHealthPct() >= float(WcmeB40D::CircleBreakHealthPct);
+    }
+
+    void StartDivert(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        if (WcmeB40D::UsesOwnCircleCode(caster, GetId()) && CanDivert(caster))
+            caster->AddAura(WcmeB40D::CircleDivert, GetTarget());
+    }
+
+    void StopDivert(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(WcmeB40D::CircleDivert, GetCasterGUID());
+    }
+
+    void Pulse(AuraEffect const* aurEff)
+    {
+        Unit* caster = GetCaster();
+        if (!WcmeB40D::UsesOwnCircleCode(caster, GetId()))
+            return;
+        if (!caster->IsAlive() || caster->GetHealthPct() < float(WcmeB40D::CircleBreakHealthPct))
+        {
+            PreventDefaultAction();
+            if (DynamicObject* zone = caster->GetDynObject(GetId()))
+                zone->Remove();
+            return;
+        }
+        if (GetId() == WcmeB40D::CircleOfValorSunCleric)
+        {
+            PreventDefaultAction();
+            caster->CastSpell(GetTarget(), WcmeB40D::CircleHeal, true, nullptr, aurEff);
+        }
+        if (CanDivert(caster) && !GetTarget()->HasAura(WcmeB40D::CircleDivert, caster->GetGUID()))
+            caster->AddAura(WcmeB40D::CircleDivert, GetTarget());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b40d_circle_of_valor::StartDivert, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b40d_circle_of_valor::StopDivert, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b40d_circle_of_valor::Pulse, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b40d_spell_hooks();`n" +
+    "    new wcme_b40d_spell_data();`n" +
+    "    new wcme_b40d_unit_hooks();`n" +
+    "    RegisterSpellScript(spell_wcme_b40d_cataclysmic_entrance);`n" +
+    "    RegisterSpellScript(spell_wcme_b40d_cataclysmic_entrance_ready);`n" +
+    "    RegisterSpellScript(spell_wcme_b40d_cataclysmic_entrance_count);`n" +
+    "    RegisterSpellScript(spell_wcme_b40d_charred_bite);`n" +
+    "    RegisterSpellScript(spell_wcme_b40d_circle_of_valor);`n")
+Set-Content $file $text -NoNewline
+}
