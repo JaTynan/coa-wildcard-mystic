@@ -1015,8 +1015,11 @@ worldserver.conf | LoginDatabase.WorkerThreads = 2
 # 600 bots (11 Dec, James): fewer online, most of them awake (BotActiveAlone 70 above), from the 10-11 Dec night test.
 # Next: a 2,000-character pool with these 600 online in rotation (Density), once builds and gear are prebaked.
 # Undo: 750.
-modules\playerbots.conf | AiPlayerbot.MinRandomBots = 600
-modules\playerbots.conf | AiPlayerbot.MaxRandomBots = 600
+# 800 bots (20 Dec, James, was 600): 19 Dec evening, ~614 online with the 66 yd wake range, ran 27 ms mean, p95 49.
+# About 0.036 ms per online bot over a ~5 ms empty server puts 800 near 34 ms; the aim is under 40. 900 only after a
+# play session at 800 holds. VM memory is tight (2-4 GB free); 200 more bots take about 0.5 GB. Undo: 600.
+modules\playerbots.conf | AiPlayerbot.MinRandomBots = 800
+modules\playerbots.conf | AiPlayerbot.MaxRandomBots = 800
 # Capitals felt empty: bots pick a city visit more often (bank, auction house, trainers). 16 Nov: 10 -> 30.
 # 9 Dec (James): still about 10 bots in Stormwind. Away from players 5% of bots are awake, so each picks a new
 # activity about every 20 minutes; at 30 of about 170 weight a free Alliance bot visited a city every ~2 hours,
