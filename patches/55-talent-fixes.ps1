@@ -19112,3 +19112,320 @@ $text = $text.Replace($register, $register + "    new wcme_b35b_summon_entries()
     "    RegisterSpellScript(spell_wcme_b35b_deaths_due);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 36 group C (20 Dec 2026; CODE-IDS rows). Bound in the batch's sql/enchants rows.
+# - Green Salve (Wildcard Hero ability 138253, ranks 280860-280868): when the heal over time ends, its jump heal
+#   (280869) now goes to the nearby party or raid member with the lowest health, not the salve's own target, and to
+#   that one ally only (spell_wcme_b36c_green_salve, spell_wcme_b36c_green_salve_seek). The Venomancer's own script
+#   does this only for Venomancers. With Book of Shadra it seeks on every tick, as the Venomancer's does.
+# - Spore (Wildcard Hero ability 138273, ranks 281090-281096): 10 sec after it lands (the time of its helper 281097),
+#   it drops the Mushroom zone (281098) below the target, which hits every enemy still in it about 3 sec later with
+#   281099 (spell_wcme_b36c_spore). Nothing dropped it for a Hero; the Venomancer's mushroom serves Venomancers only.
+#   One Mushroom per Spore; recasting Spore on the target allows another. The zone's own summon (the Venomancer's
+#   mushroom creature, which would leave at once for a Hero) is skipped (spell_wcme_b36c_spore_mushroom).
+# - Starcall (Wildcard Hero ability 138320, 289250): its hit adds half the Hero's block value, as the Starcaller's own
+#   Starcall does (spell_wcme_b36c_starcall). That was coded only for the Starcaller.
+# - Shadowflame (Warlock ability 41912): ranks 3-7 (954958-954962) now leave their own damage over time
+#   (954963-954967); the core's script gave them rank 2's (61291). Ranks 1-2 and their CoA copies are unchanged.
+Write-Host "Patch: ability review batch 36 group C (Green Salve, Spore, Starcall, Shadowflame)"
+& {
+$file = 'core/src/server/scripts/Spells/spell_warlock.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$cast = "        if (Unit* target = GetHitUnit())`n" +
+    "            GetCaster()->CastSpell(target, sSpellMgr->GetSpellTwinFor(`n" +
+    "                sSpellMgr->GetSpellTwinSource(GetSpellInfo()->Id) == 47897 ? 47960 : 61291, GetSpellInfo()->Id), true);`n"
+if (([regex]::Matches($text, [regex]::Escape($cast))).Count -ne 1) { throw "Core changed: spell_warlock.cpp has no single Shadowflame damage over time cast" }
+$replacement = @'
+        if (Unit* target = GetHitUnit())
+        {
+            uint32 const id = GetSpellInfo()->Id;
+            // Wildcard (patch 55): ranks 3-7 leave their own damage over time (ability review batch 36 group C).
+            if (sSpellMgr->GetFirstSpellInChain(id) == 47897 && sSpellMgr->GetSpellRank(id) > 2)
+                if (uint32 const ranked = sSpellMgr->GetSpellWithRank(47960, sSpellMgr->GetSpellRank(id), true))
+                {
+                    GetCaster()->CastSpell(target, ranked, true);
+                    return;
+                }
+            GetCaster()->CastSpell(target, sSpellMgr->GetSpellTwinFor(
+                sSpellMgr->GetSpellTwinSource(id) == 47897 ? 47960 : 61291, id), true);
+        }
+
+'@
+$text = $text.Replace($cast, $replacement.Replace("`r`n", "`n").TrimEnd("`n") + "`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 36 group C (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB36C
+{
+static constexpr uint32 GreenSalveSeekHeal = 280869;
+static constexpr uint32 BookOfShadra = 705957;
+static constexpr uint32 SporeMushroomDelay = 281097;
+static constexpr uint32 SporeMushroom = 281098;
+static constexpr float StarcallBlockValueShare = 0.5f;
+}
+
+class spell_wcme_b36c_green_salve : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b36c_green_salve);
+
+    bool _sought = false;
+
+    void SeekLowestAlly(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (!caster || (_sought && !caster->HasAura(WcmeB36C::BookOfShadra)))
+            return;
+        SpellInfo const* heal = sSpellMgr->GetSpellInfo(WcmeB36C::GreenSalveSeekHeal);
+        if (!heal)
+            return;
+        _sought = true;
+        float const radius = heal->Effects[EFFECT_0].CalcRadius(caster);
+        std::list<Unit*> allies;
+        Acore::AnyFriendlyUnitInObjectRangeCheck check(target, caster, radius);
+        Acore::UnitListSearcher<Acore::AnyFriendlyUnitInObjectRangeCheck> searcher(target, allies, check);
+        Cell::VisitObjects(target, searcher, radius);
+        Unit* lowest = nullptr;
+        for (Unit* ally : allies)
+            if (ally != target && ally->IsAlive() && (ally == caster || caster->IsInRaidWith(ally)) &&
+                (!lowest || ally->GetHealthPct() < lowest->GetHealthPct()))
+                lowest = ally;
+        if (!lowest)
+            return;
+        int32 amount = aurEff->GetAmount();
+        caster->CastCustomSpell(lowest, WcmeB36C::GreenSalveSeekHeal, &amount, nullptr, nullptr, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b36c_green_salve::SeekLowestAlly, EFFECT_1,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE);
+    }
+};
+
+class spell_wcme_b36c_green_salve_seek : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b36c_green_salve_seek);
+
+    void KeepChosenAlly(std::list<WorldObject*>& targets)
+    {
+        targets.clear();
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b36c_green_salve_seek::KeepChosenAlly,
+            EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
+class spell_wcme_b36c_spore : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b36c_spore);
+
+    bool _dropped = false;
+
+    void ArmMushroom(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        _dropped = false;
+    }
+
+    void TimeMushroom(AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& amplitude)
+    {
+        SpellInfo const* delay = sSpellMgr->GetSpellInfo(WcmeB36C::SporeMushroomDelay);
+        isPeriodic = true;
+        amplitude = delay && delay->Effects[EFFECT_0].Amplitude > 0 ? delay->Effects[EFFECT_0].Amplitude : 10000;
+    }
+
+    void DropMushroom(AuraEffect const* /*aurEff*/)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (_dropped || !caster || !caster->IsAlive() || !caster->IsInMap(target))
+            return;
+        _dropped = true;
+        caster->CastSpell(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(),
+            WcmeB36C::SporeMushroom, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b36c_spore::ArmMushroom, EFFECT_2, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_wcme_b36c_spore::TimeMushroom, EFFECT_2, SPELL_AURA_ANY);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b36c_spore::DropMushroom, EFFECT_2, SPELL_AURA_ANY);
+    }
+};
+
+class spell_wcme_b36c_spore_mushroom : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b36c_spore_mushroom);
+
+    void SkipCreature(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_wcme_b36c_spore_mushroom::SkipCreature, EFFECT_0, SPELL_EFFECT_SUMMON);
+    }
+};
+
+class spell_wcme_b36c_starcall : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b36c_starcall);
+
+    void AddBlockValue(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player)
+            return;
+        SetEffectValue(GetEffectValue() + int32(player->GetShieldBlockValue() * WcmeB36C::StarcallBlockValueShare));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b36c_starcall::AddBlockValue, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b36c_green_salve);`n" +
+    "    RegisterSpellScript(spell_wcme_b36c_green_salve_seek);`n" +
+    "    RegisterSpellScript(spell_wcme_b36c_spore);`n" +
+    "    RegisterSpellScript(spell_wcme_b36c_spore_mushroom);`n" +
+    "    RegisterSpellScript(spell_wcme_b36c_starcall);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 36 group D (20 Dec 2026; CODE-IDS rows). Bound in the batch's sql/enchants rows.
+# - Enrage (5229, CoA 1105229): the Bear and Dire Bear Form passives lost a fixed 48 and 59 points of armor bonus,
+#   numbers set for stock data, so the cut was about 29% in Bear Form and 32% in Dire Bear Form. The cut is now 27%
+#   and 16% of the form's whole armor multiplier, as the tooltip says, whatever the passive's value (every copy of
+#   the passives, Survival of the Fittest included). The Tier 10 four-piece exception stays.
+# - Feral Swiftness (17002, 24866, CoA 1117002 and 1124866): the dodge passive is cast only while in Cat, Bear or Dire
+#   Bear Form (the talent's own binding cast it at login in any form), and the higher rank is checked first. The
+#   Cat Form bindings are in the batch's rows.
+# - Heroic Fury (60970): also refreshes Siegebreaker (954876, its ranks 955126-955129, 1954876 and 2304876, which
+#   Mystic Enchant 1398223 teaches). The CoA copy 1160970 names Intercept only and keeps doing only that.
+# - Vigilance (trigger 50725, CoA 1150725): each hit also refreshes the Hero Taunt (277421); the stock copy, whose
+#   text names Growl, also refreshes Growl (6795 and its copies, Hero Growl 277420).
+Write-Host "Patch: ability review batch 36 group D (Enrage, Feral Swiftness, Heroic Fury, Vigilance)"
+& {
+$file = 'core/src/server/scripts/Spells/spell_druid.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$enrage = @'
+        int32 mod = 0;
+        switch (sSpellMgr->GetSpellTwinSource(GetId()))
+        {
+            case SPELL_DRUID_BEAR_FORM_PASSIVE:
+                mod = -48;
+                break;
+            case SPELL_DRUID_DIRE_BEAR_FORM_PASSIVE:
+                mod = -59;
+                break;
+            default:
+                return;
+        }
+
+        amount += mod;
+'@
+$enrageNew = @'
+        // Wildcard (patch 55): Enrage's tooltip cuts the form's whole armor multiplier by 27% or 16%.
+        int32 cutPct = 0;
+        switch (sSpellMgr->GetSpellTwinSource(GetId()))
+        {
+            case SPELL_DRUID_BEAR_FORM_PASSIVE:
+                cutPct = 27;
+                break;
+            case SPELL_DRUID_DIRE_BEAR_FORM_PASSIVE:
+                cutPct = 16;
+                break;
+            default:
+                return;
+        }
+
+        amount -= ((100 + amount) * cutPct + 50) / 100;
+'@
+$swift = @'
+        if (uint8 rank = hasTalent(SPELL_DRUID_FERAL_SWIFTNESS_R1) ? 1 : (hasTalent(SPELL_DRUID_FERAL_SWIFTNESS_R2) ? 2 : 0))
+'@
+$swiftNew = @'
+        // Wildcard (patch 55): the talent's own binding also lands here; the dodge is for these three forms only.
+        ShapeshiftForm const form = player->GetShapeshiftForm();
+        if (form != FORM_CAT && form != FORM_BEAR && form != FORM_DIREBEAR)
+            return;
+        if (uint8 rank = hasTalent(SPELL_DRUID_FERAL_SWIFTNESS_R2) ? 2 : (hasTalent(SPELL_DRUID_FERAL_SWIFTNESS_R1) ? 1 : 0))
+'@
+foreach ($anchor in @($enrage, $swift)) {
+    $a = $anchor.Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($a))).Count -ne 1) { throw "Core changed: spell_druid.cpp has no single: $($a.Trim().Split("`n")[0])" }
+}
+$text = $text.Replace($enrage.Replace("`r`n", "`n"), $enrageNew.Replace("`r`n", "`n"))
+$text = $text.Replace($swift.Replace("`r`n", "`n"), $swiftNew.Replace("`r`n", "`n"))
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/game/Spells/Auras/SpellAuras.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$fury = @'
+            for (uint32 intercept : sSpellMgr->GetSpellAndRelatives(20252))
+                target->ToPlayer()->RemoveSpellCooldown(intercept, true);
+'@
+$fury = $fury.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($fury))).Count -ne 1) { throw 'Core changed: SpellAuras.cpp has no single Heroic Fury Intercept reset' }
+$siege = @'
+        // Wildcard (patch 55): the stock Heroic Fury's tooltip also refreshes Siegebreaker.
+        if (GetId() == 60970 && target->IsPlayer())
+            for (uint32 siegebreaker : { 954876u, 955126u, 955127u, 955128u, 955129u, 1954876u, 2304876u })
+                if (target->ToPlayer()->HasSpellCooldown(siegebreaker))
+                    target->ToPlayer()->RemoveSpellCooldown(siegebreaker, true);
+'@
+$text = $text.Replace($fury, $fury + "`n" + $siege.Replace("`r`n", "`n"))
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/scripts/Spells/spell_warrior.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$vigil = @'
+        if (Player* target = GetHitPlayer())
+            for (uint32 taunt : sSpellMgr->GetSpellAndRelatives(SPELL_WARRIOR_TAUNT))
+                target->RemoveSpellCooldown(taunt, true);
+'@
+$vigil = $vigil.Replace("`r`n", "`n")
+if (([regex]::Matches($text, [regex]::Escape($vigil))).Count -ne 1) { throw 'Core changed: spell_warrior.cpp has no single Vigilance Taunt reset' }
+$vigilNew = @'
+        if (Player* target = GetHitPlayer())
+        {
+            for (uint32 taunt : sSpellMgr->GetSpellAndRelatives(SPELL_WARRIOR_TAUNT))
+                target->RemoveSpellCooldown(taunt, true);
+            // Wildcard (patch 55): the Hero Taunt, and Growl where the stock tooltip names it.
+            std::vector<uint32> wildcardTaunts = { 277421 };
+            if (GetSpellInfo()->Id == 50725)
+            {
+                std::vector<uint32> const growls = sSpellMgr->GetSpellAndRelatives(6795);
+                wildcardTaunts.insert(wildcardTaunts.end(), growls.begin(), growls.end());
+                wildcardTaunts.push_back(277420);
+            }
+            for (uint32 taunt : wildcardTaunts)
+                if (target->HasSpellCooldown(taunt))
+                    target->RemoveSpellCooldown(taunt, true);
+        }
+'@
+$text = $text.Replace($vigil, $vigilNew.Replace("`r`n", "`n"))
+Set-Content $file $text -NoNewline
+}
