@@ -21999,7 +21999,10 @@ Set-Content $file $text -NoNewline
 #   copy of the rogue (creature 350002, the summon spell's creature and duration) with the rogue's look (Clone Me!
 #   45204), faction, level, health and run speed. It runs 30 yards in a random direction, never attacks, and every
 #   enemy that had the rogue on its threat list also gets the copy, so the copy takes the hits once Vanish clears the
-#   rogue (spell_wcme_b42c_doppelganger). It is a plain timed summon, not a guardian: it does not follow anyone.
+#   rogue (spell_wcme_b42c_doppelganger). It is a plain timed summon, not a guardian: it does not follow anyone. A
+#   Hero holding more than one copy gets one Doppelganger per Vanish (only the first copy held, in the order above,
+#   spawns), and nothing spawns unless creature 350002 is the batch's own template (no script, NullCreatureAI, named
+#   Doppelganger).
 Write-Host "Patch: ability review batch 42 group C (Debilitating Roar, Demonic Reoccurence, Desynchronization, ...)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
@@ -22038,6 +22041,9 @@ static constexpr int32 DevilsClawsCapMs = 30000;
 static constexpr std::array<uint32, 2> Berserks = { 50334, 1150334 };
 static constexpr uint32 CloneMe = 45204;
 static constexpr float DoppelgangerRunYards = 30.0f;
+static constexpr std::array<uint32, 3> Doppelgangers = { 284943, 982834, 1588513 };
+static constexpr char const* DoppelgangerName = "Doppelganger";
+static constexpr char const* DoppelgangerAI = "NullCreatureAI";
 
 bool IsChallengingShout(uint32 spellId)
 {
@@ -22069,6 +22075,21 @@ void GrantDevilsClawsForTalents(Unit* unit, int32 durationMs)
         GrantDevilsClaws(unit, DevilsClawsBuff, durationMs);
     if (HasExactAura(unit, DevilsClawsTalentCoa))
         GrantDevilsClaws(unit, DevilsClawsBuffCoa, durationMs);
+}
+
+bool SpawnsDoppelganger(Unit* owner, uint32 auraId)
+{
+    for (uint32 doppelganger : Doppelgangers)
+        if (HasExactAura(owner, doppelganger))
+            return doppelganger == auraId;
+    return false;
+}
+
+bool IsOwnDoppelganger(uint32 entry)
+{
+    CreatureTemplate const* creature = sObjectMgr->GetCreatureTemplate(entry);
+    return creature && !creature->ScriptID && creature->AIName == DoppelgangerAI &&
+        creature->Name == DoppelgangerName;
 }
 
 float MetamorphosisVsPlayers(Unit* target, Unit* attacker)
@@ -22185,8 +22206,8 @@ class spell_wcme_b42c_desynchronization : public AuraScript
         if (!caster || (chronoCopy && caster->IsPlayer() &&
             UsesAscensionClassMechanics(caster->ToPlayer(), CLASS_CHRONOMANCER)))
             return;
-        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_DEATH || !target->IsAlive() ||
-            !caster->IsAlive() || !caster->IsInWorld() || caster->GetMap() != target->GetMap() ||
+        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_DEATH || !target->IsInWorld() ||
+            !target->IsAlive() || !caster->IsAlive() || !caster->IsInWorld() || caster->GetMap() != target->GetMap() ||
             !caster->InSamePhase(target) || !caster->IsValidAttackTarget(target))
             return;
         caster->CastSpell(target, chronoCopy ? WcmeB42C::ResynchronizationChrono : WcmeB42C::Resynchronization, true);
@@ -22253,7 +22274,9 @@ class spell_wcme_b42c_doppelganger : public AuraScript
         PreventDefaultAction();
         Unit* owner = GetTarget();
         SpellInfo const* summon = sSpellMgr->GetSpellInfo(GetSpellInfo()->Effects[aurEff->GetEffIndex()].TriggerSpell);
-        if (!summon || !owner->IsInWorld() || summon->Effects[EFFECT_0].MiscValue <= 0)
+        if (!summon || !owner->IsInWorld() || summon->Effects[EFFECT_0].MiscValue <= 0 ||
+            !WcmeB42C::SpawnsDoppelganger(owner, GetId()) ||
+            !WcmeB42C::IsOwnDoppelganger(uint32(summon->Effects[EFFECT_0].MiscValue)))
             return;
         uint32 const lifeMs = uint32(std::max(1000, summon->GetMaxDuration()));
         TempSummon* copy = owner->SummonCreature(uint32(summon->Effects[EFFECT_0].MiscValue), owner->GetPosition(),
@@ -22304,16 +22327,19 @@ Set-Content $file $text -NoNewline
 #   casting speed and mana cost modifiers (277186) and its global cooldown cut (277187) also reach every Beam of
 #   Hatred rank (278000 and 902186 casts, their bolts), which carry no class flags (wcme_b42d_spell_mods). The damage
 #   against monsters is a bonus-table rule (data).
+# - Direct Command (Mystic Enchant copy 966052): its text says it does not stack with the talent (283666), which is
+#   always at least as strong. The bonus table gets a lacks:<id|id> condition (the owner has none of those auras), and
+#   966052's rules use lacks:283666.
 # - Devouring (talent 37141, 281521; Mystic Enchant 1693084; Mystic Enchant copy 81211): the refresh helpers (281523,
-#   986189) refresh the caster's own Devouring Plague of any rank, stock or CoA, and the Devour Mind disease that uses
-#   Devouring Plague's modifiers, instead of rank 1 only (spell_wcme_b42d_devouring_refresh).
+#   986189) refresh the caster's own Devouring Plague of any rank, stock or CoA, instead of rank 1 only, and 281523
+#   also the Devour Mind disease that uses Devouring Plague's modifiers (spell_wcme_b42d_devouring_refresh).
 # - Divine Guidance (talent 36595, 272883) and Divine Judgement (36596, 272884; Mystic Enchants 1692610, 1692609):
 #   their buffs (272885 healing, 272886 damage) spend one charge per Penance bolt (heal bolts for Guidance, damage
 #   bolts, Icy Penance's included, for Judgement). Each spent charge cuts the active cooldown of every Penance and Icy
 #   Penance by 272889's 1 sec; a Guidance bolt also heals up to 5 group members within 8 yards of its target with
 #   Penitent Blessing (272888), a Judgement bolt also casts Penitent Burst (272887) at its target, which hits up to 5
 #   enemies within 8 yards (spell_wcme_b42d_penance_empowerment). The damage bonus is bonus-table rules (data).
-Write-Host "Patch: ability review batch 42 group D (Destructive Bargain, Devouring, Divine Guidance, Divine Judgement)"
+Write-Host "Patch: ability review batch 42 group D (Destructive Bargain to Divine Judgement)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
@@ -22479,5 +22505,38 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    new wcme_b42d_spell_mods();`n" +
     "    RegisterSpellScript(spell_wcme_b42d_devouring_refresh);`n" +
     "    RegisterSpellScript(spell_wcme_b42d_penance_empowerment);`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionMysticEnchantBonus.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$kind = "        Pet,`n        NoPet`n    };`n"
+$parse = "    if (text.starts_with(`"knows:`"))`n"
+$holds = "        case BonusCondition::Kind::Knows:`n"
+foreach ($anchor in @($kind, $parse, $holds)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionMysticEnchantBonus.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$lacksParse = @'
+    // Wildcard (patch 55): ability review batch 42 group D (20 Dec 2026). lacks:<id|id> holds while the owner has
+    // none of those auras.
+    if (text.starts_with("lacks:"))
+    {
+        condition.What = BonusCondition::Kind::Lacks;
+        condition.Spells = Ids(text.substr(6), '|');
+        if (condition.Spells.empty())
+            return {};
+        return condition;
+    }
+
+'@
+$lacksHolds = @'
+        case BonusCondition::Kind::Lacks:
+            return std::none_of(condition.Spells.begin(), condition.Spells.end(),
+                [owner](uint32 spell) { return owner->HasAura(spell); });
+
+'@
+$text = $text.Replace($kind, "        Pet,`n        NoPet,`n        Lacks`n    };`n")
+$text = $text.Replace($parse, $lacksParse.Replace("`r`n", "`n") + $parse)
+$text = $text.Replace($holds, $lacksHolds.Replace("`r`n", "`n") + $holds)
 Set-Content $file $text -NoNewline
 }
