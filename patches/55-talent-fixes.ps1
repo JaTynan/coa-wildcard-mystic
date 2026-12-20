@@ -19982,10 +19982,10 @@ public:
     void ModifyPeriodicDamageAurasTick(Unit* /*target*/, Unit* attacker, uint32& damage, SpellInfo const* spellInfo) override
     {
         if (!damage || !attacker || !spellInfo || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) ||
-            spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH))
+            spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH) || !WcmeB39A::IsBleed(spellInfo))
             return;
         int32 const pct = WcmeB39A::BleedBonusPct(attacker);
-        if (pct <= 0 || !WcmeB39A::IsBleed(spellInfo))
+        if (pct <= 0)
             return;
         damage = uint32(std::min<uint64>(std::numeric_limits<uint32>::max(), uint64(damage) * (100 + pct) / 100));
     }
@@ -20087,6 +20087,8 @@ class spell_wcme_b39a_battle_glaive : public AuraScript
             spell->HasAttribute(SPELL_ATTR0_ON_NEXT_SWING) || spell->HasAttribute(SPELL_ATTR0_ON_NEXT_SWING_NO_DAMAGE) ||
             damage->GetDamage() + damage->GetAbsorb() == 0)
             return false;
+        if (Spell const* cast = eventInfo.GetProcSpell(); cast && cast->IsTriggered())
+            return false;
         uint64 const now = uint64(GameTime::GetGameTimeMS().count());
         if (spell->Id == _lastSpell && now == _lastMs)
             return false;
@@ -20150,15 +20152,19 @@ Set-Content $file $text -NoNewline
 # ---- Ability review, batch 39 group A2 (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
 # - Unrelenting Storm (Shaman talent 40727; rank 3 is 30666): its capstone now works. While the rank 3 haste buff
 #   (412002) holds three stacks, you carry Unleash The Storm (412003, synced to the buff's time left;
-#   spell_wcme_b39a2_unrelenting_storm). With it, every Chain Lightning you cast (any copy, any rank, by name) puts
-#   Unleashed Storm (412004: +13% spell damage taken for 12 sec) on each enemy it damages
-#   (spell_wcme_b39a2_unleash_the_storm). The debuff does not stack with Curse of the Elements, Earth and Moon or
-#   Ebon Plague (data: core group 1101).
+#   spell_wcme_b39a2_unrelenting_storm). With it, every Chain Lightning you cast (any copy, any rank, by name; not
+#   triggered ones such as Lightning Overload's) puts Unleashed Storm (412004: +13% spell damage taken for 12 sec) on
+#   each enemy it damages (spell_wcme_b39a2_unleash_the_storm). The debuff does not stack with Curse of the Elements,
+#   Earth and Moon or Ebon Plague (data: core group 1101).
 # - Astral Realm (General talent 36486, 271625; Mystic Enchant 1692526): only Thunderstorm damage counts (any copy, by
 #   name). Its hits restore 10% of your maximum mana (271631) once per cast. An enemy player who carries your own
 #   Unleashed Storm when Thunderstorm damages it is sent with you into the Astral Realm for 8 sec (271629 on it, 271633
 #   on you); 271629 brings the target's -20% damage and healing (271634, data link). Thunderstorm no longer shifts
-#   every target, monsters included (spell_wcme_b39a2_astral_realm).
+#   every target, monsters included (spell_wcme_b39a2_astral_realm). The dimension is the client's own pair of auras
+#   on 271629 and 271633 (invisibility type 10 and its detection); whether a shifted player can still attack players
+#   outside it needs an in-game test.
+# - Astral Storm (Legendary 832617, spell_wcme_astral_storm in WcmeEnchantScripts.cpp): its player clause looked for
+#   412000, your own haste buff, on the enemy, so it never fired; it now looks for your Unleashed Storm (412004).
 Write-Host "Patch: ability review batch 39 group A2 (Unrelenting Storm capstone, Astral Realm)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
@@ -20238,6 +20244,8 @@ class spell_wcme_b39a2_unleash_the_storm : public AuraScript
 
     bool CheckProc(ProcEventInfo& eventInfo)
     {
+        if (Spell const* cast = eventInfo.GetProcSpell(); cast && cast->IsTriggered())
+            return false;
         return WcmeB39A2::DirectHitOn(eventInfo, GetTarget(), "Chain Lightning");
     }
 
@@ -20295,6 +20303,23 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellScript(spell_wcme_b39a2_astral_realm);`n")
 Set-Content $file $text -NoNewline
 }
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @(
+    @("on a player with your Unrelenting Storm (412000) they send",
+      "on a player with your Unleashed Storm (412004) they send"),
+    @("    static constexpr uint32 UNRELENTING_STORM = 412000;`n",
+      "    static constexpr uint32 UNLEASHED_STORM = 412004;`n"),
+    @("        if (!target->HasAura(UNRELENTING_STORM, owner->GetGUID()))`n            return;`n",
+      ("        Aura const* storm = target->GetAura(UNLEASHED_STORM, owner->GetGUID());`n" +
+       "        if (!storm || storm->GetId() != UNLEASHED_STORM)`n            return;`n")))
+foreach ($edit in $edits) {
+    if (([regex]::Matches($text, [regex]::Escape($edit[0]))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single Astral Storm line: $($edit[0].Split("`n")[0])" }
+    $text = $text.Replace($edit[0], $edit[1])
+}
+Set-Content $file $text -NoNewline
+}
 # ---- Ability review, batch 39 group B (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
 # - Blademaster (talent 36619, 273318; Mystic Enchant 1692633): parrying an attack, while Blademaster (273308) is not
 #   up, gives Blademaster and its Death Strike and Riposte modifiers (273315: 4 more targets; 273325: a further 10%
@@ -20302,12 +20327,15 @@ Set-Content $file $text -NoNewline
 #   other enemies within Shatter's radius for 273311's share (100%) of its unmitigated damage and puts Shatter's
 #   armor cut (273312) on them and on the target, and every Riposte adds 273319's combo points (2) to its target
 #   (spell_wcme_b39b_blademaster_empowered). The batch's spell_dbc rows let the two modifiers last the 10 sec.
+#   Death Strike heals once per cast, for the first target it hits, when a modifier makes it hit more targets: every
+#   copy the core's spell_dk_death_strike handles counts its hits (spell_wcme_b39b_death_strike_once) and the heal
+#   (45470) drops the repeats (spell_wcme_b39b_death_strike_heal). The core's script stays bound.
 # - Blazing Barrier (283392, 954323, 1584463; Mystic Enchants 4678, 3521, 1235211 teach them): when the shield is
 #   used up by damage it releases Blast Nova (1190099), a 3 sec slow on enemies around you
 #   (spell_wcme_b39b_blazing_barrier). Playing with Fire's procs (31638, 31639) also take 1 sec (2 sec on a critical
-#   strike, at most 15 sec per cooldown) off 954323's cooldown, as that copy's text says
-#   (spell_wcme_b39b_playing_with_fire_barrier). No pushback while it holds was already live (fully absorbed hits
-#   cause none).
+#   strike, at most 15 sec per cooldown, counted again when a new cooldown starts) off 954323's cooldown, as that
+#   copy's text says (spell_wcme_b39b_playing_with_fire_barrier). No pushback while it holds was already live (fully
+#   absorbed hits cause none).
 # - Blink and you'll miss it! (talent 36541, 272185; Mystic Enchant 1692562): only spells cast with a cast time count
 #   (spell_wcme_b39b_blink_and_miss, check proc); each proc also cuts every other Blink copy's cooldown (CoA, Mystic
 #   Enchant, the second rank set, Faerie and Unchained Blink) by 272182's value, which only names three of them.
@@ -20345,6 +20373,13 @@ static constexpr int32 PlayingWithFireCapMs = 15000;
 static constexpr std::array<uint32, 4> SecondSetBloodthirsts = { 688020, 688021, 688022, 688023 };
 static constexpr uint32 BloodVenomComboPoints = 274446;
 static constexpr std::array<uint32, 2> BloodyClaws = { 273705, 1572419 };
+static constexpr char const* DeathStrikeHealGateKey = "WcmeB39BDeathStrikeHealGate";
+
+struct DeathStrikeHealGate : DataMap::Base
+{
+    uint64 AtMs = 0;
+    uint32 Skipped = 0;
+};
 
 bool HasFamilyFlag(SpellInfo const* spell, SpellFamilyNames family, uint8 word, uint32 flag)
 {
@@ -20476,6 +20511,56 @@ class spell_wcme_b39b_blademaster_empowered : public AuraScript
     }
 };
 
+class spell_wcme_b39b_death_strike_once : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b39b_death_strike_once);
+
+    uint32 _targetsHit = 0;
+
+    void SkipLaterHeals(SpellMissInfo missInfo)
+    {
+        Unit* caster = GetCaster();
+        if (missInfo != SPELL_MISS_NONE || !caster || ++_targetsHit == 1)
+            return;
+        auto* gate = caster->CustomData.GetDefault<WcmeB39B::DeathStrikeHealGate>(WcmeB39B::DeathStrikeHealGateKey);
+        uint64 const now = uint64(GameTime::GetGameTimeMS().count());
+        if (gate->AtMs != now)
+        {
+            gate->AtMs = now;
+            gate->Skipped = 0;
+        }
+        ++gate->Skipped;
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_wcme_b39b_death_strike_once::SkipLaterHeals);
+    }
+};
+
+class spell_wcme_b39b_death_strike_heal : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b39b_death_strike_heal);
+
+    void DropRepeatHeal(SpellEffIndex effIndex)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        auto* gate = caster->CustomData.Get<WcmeB39B::DeathStrikeHealGate>(WcmeB39B::DeathStrikeHealGateKey);
+        if (!gate || !gate->Skipped || gate->AtMs != uint64(GameTime::GetGameTimeMS().count()))
+            return;
+        --gate->Skipped;
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b39b_death_strike_heal::DropRepeatHeal, EFFECT_0,
+            SPELL_EFFECT_HEAL);
+    }
+};
+
 class spell_wcme_b39b_blazing_barrier : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b39b_blazing_barrier);
@@ -20501,23 +20586,26 @@ class spell_wcme_b39b_playing_with_fire_barrier : public AuraScript
     PrepareAuraScript(spell_wcme_b39b_playing_with_fire_barrier);
 
     int32 _cutThisCooldown = 0;
+    uint32 _lastRemaining = 0;
 
     void CutBarrier(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
     {
         Player* player = GetTarget()->ToPlayer();
         if (!player)
             return;
-        if (!player->GetSpellCooldownDelay(WcmeB39B::BarrierCutByPlayingWithFire))
-        {
+        uint32 const remaining = player->GetSpellCooldownDelay(WcmeB39B::BarrierCutByPlayingWithFire);
+        if (!remaining || remaining > _lastRemaining)
             _cutThisCooldown = 0;
+        _lastRemaining = remaining;
+        if (!remaining)
             return;
-        }
         int32 const ms = std::min((eventInfo.GetHitMask() & PROC_HIT_CRITICAL) ? 2000 : 1000,
             WcmeB39B::PlayingWithFireCapMs - _cutThisCooldown);
         if (ms <= 0)
             return;
         _cutThisCooldown += ms;
         WcmeB39B::CutCooldown(player, WcmeB39B::BarrierCutByPlayingWithFire, ms);
+        _lastRemaining = player->GetSpellCooldownDelay(WcmeB39B::BarrierCutByPlayingWithFire);
     }
 
     void Register() override
@@ -20643,6 +20731,8 @@ class spell_wcme_b39b_bloody_claws : public SpellScript
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b39b_blademaster);`n" +
     "    RegisterSpellScript(spell_wcme_b39b_blademaster_empowered);`n" +
+    "    RegisterSpellScript(spell_wcme_b39b_death_strike_once);`n" +
+    "    RegisterSpellScript(spell_wcme_b39b_death_strike_heal);`n" +
     "    RegisterSpellScript(spell_wcme_b39b_blazing_barrier);`n" +
     "    RegisterSpellScript(spell_wcme_b39b_playing_with_fire_barrier);`n" +
     "    RegisterSpellScript(spell_wcme_b39b_blink_and_miss);`n" +
