@@ -19883,3 +19883,861 @@ $text = $text.Replace($register, $register + "    new wcme_b38b_spell_hooks();`n
     "    RegisterSpellScript(spell_wcme_b38b_arrows);`n")
 Set-Content $file $text -NoNewline
 }
+# ---- Ability review, batch 39 group A (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Bathe in Blood (talent 36820, 275860; Mystic Enchant 1692776; Rogue enchant copy 1575790, Mystic Enchant 1235557):
+#   the finisher's dummy (275864, copy 1575792) now adds one stack of Bathe in Blood (275862, copy 1575791) for each
+#   of your bleeds on the target, up to 30; at 30 stacks it is not refreshed (spell_wcme_b39a_bathe_in_blood). Each
+#   stack raises the periodic damage of every bleed you own (bleed mechanic, any class) by the buff's first value
+#   (10%, copy 4%) (wcme_b39a_bleed_hooks); the buff's own modifier, which reached only Crimson Tempest (and every rogue
+#   damage over time for the copy), is set to zero (spell_wcme_b39a_bathe_in_blood_mods).
+# - Battle Cultist: Firebrand (Mystic Enchant 577's rank 4, 81189; CoA copy 1580177): its refresh (986188) renews your
+#   Immolate on the target but no longer Elemental Immolation, as its text says (spell_wcme_b39a_firebrand_refresh).
+#   The talent's auto attack crits are data (a linked helper with its own proc row).
+# - Battle Fatigue (talent 36594, 272854; Mystic Enchant 1692607; warrior enchant copy 1571240): the debuff (272848,
+#   copy 1571220) raises every physical hit of its caster, abilities of any class and auto attacks, not only warrior
+#   spells (AuraEffect::IsAffectedOnSpell and the auto attack branch of Unit::MeleeDamageBonusTaken).
+# - Battle Glaive (talent 36975, 277555; Mystic Enchant 1693418): every warrior damaging ability that lands (not "on
+#   next swing" ones, not triggered, once per cast) adds a stack of 277556 for 6 sec; the third casts Battle Glaive
+#   Ready! (277557: +40% damage, clears the count) and resets Glaive Toss (every rank and the 2304821 copy)
+#   (spell_wcme_b39a_battle_glaive). The next Glaive Toss uses the buff up after both glaives are thrown
+#   (spell_wcme_b39a_glaive_toss).
+Write-Host "Patch: ability review batch 39 group A (Bathe in Blood, Firebrand, Battle Fatigue, Battle Glaive)"
+& {
+$file = 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = "    // Wildcard (patch 55): Holy Fire's debuff (Divine Fury) raises all the caster's damage of its schools.`n"
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: SpellAuraEffects.cpp has no single Divine Fury branch in AuraEffect::IsAffectedOnSpell" }
+$text = $text.Replace($anchor,
+    "    // Wildcard (patch 55): Battle Fatigue's debuff raises every physical hit of its caster, not only warrior spells.`n" +
+    "    if (GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER && (m_spellInfo->Id == 272848 || m_spellInfo->Id == 1571220))`n" +
+    "        return true;`n" + $anchor)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = "            // Wildcard (patch 55): Holy Fire's debuff (Divine Fury) counts for the caster's auto attacks too.`n"
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: Unit.cpp has no single Divine Fury auto attack branch" }
+$text = $text.Replace($anchor,
+    "            // Wildcard (patch 55): so does Battle Fatigue's debuff, for the caster's own swings.`n" +
+    "            if (aurEff->GetId() == 272848 || aurEff->GetId() == 1571220)`n" +
+    "                return attacker && attacker->GetGUID() == aurEff->GetCasterGUID();`n" + $anchor)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 39 group A (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB39A
+{
+static constexpr uint32 BatheInBlood = 275862;
+static constexpr uint32 BatheInBloodCopy = 1575791;
+static constexpr uint32 BatheInBloodCopyDummy = 1575792;
+static constexpr std::array<uint32, 2> BatheInBloodBuffs = { BatheInBlood, BatheInBloodCopy };
+static constexpr uint32 BattleGlaiveCount = 277556;
+static constexpr uint32 BattleGlaiveReady = 277557;
+static constexpr std::array<uint32, 8> GlaiveTosses = { 954821, 955253, 955254, 955255, 955256, 955257, 955258,
+    2304821 };
+
+bool IsBleed(SpellInfo const* info)
+{
+    return info && (info->GetAllEffectsMechanicMask() & (1ULL << MECHANIC_BLEED)) != 0;
+}
+
+int32 OwnBleedsOn(Unit const* target, ObjectGuid casterGuid)
+{
+    int32 bleeds = 0;
+    for (auto const& [id, application] : target->GetAppliedAuras())
+    {
+        Aura const* aura = application->GetBase();
+        if (aura->GetCasterGUID() == casterGuid && IsBleed(aura->GetSpellInfo()))
+            ++bleeds;
+    }
+    return bleeds;
+}
+
+int32 BleedBonusPct(Unit const* attacker)
+{
+    int32 pct = 0;
+    for (uint32 buff : BatheInBloodBuffs)
+        if (Aura const* aura = attacker->GetAura(buff))
+            if (aura->GetId() == buff)
+                pct += int32(aura->GetStackAmount()) * aura->GetSpellInfo()->Effects[EFFECT_0].CalcValue();
+    return pct;
+}
+}
+
+class wcme_b39a_bleed_hooks : public UnitScript
+{
+public:
+    wcme_b39a_bleed_hooks() : UnitScript("wcme_b39a_bleed_hooks", true,
+        { UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    void ModifyPeriodicDamageAurasTick(Unit* /*target*/, Unit* attacker, uint32& damage, SpellInfo const* spellInfo) override
+    {
+        if (!damage || !attacker || !spellInfo || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) ||
+            spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH) || !WcmeB39A::IsBleed(spellInfo))
+            return;
+        int32 const pct = WcmeB39A::BleedBonusPct(attacker);
+        if (pct <= 0)
+            return;
+        damage = uint32(std::min<uint64>(std::numeric_limits<uint32>::max(), uint64(damage) * (100 + pct) / 100));
+    }
+};
+
+class spell_wcme_b39a_bathe_in_blood : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b39a_bathe_in_blood);
+
+    void AddStacks(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+        int32 bleeds = WcmeB39A::OwnBleedsOn(target, caster->GetGUID());
+        if (bleeds <= 0)
+            return;
+        uint32 const buff = GetSpellInfo()->Id == WcmeB39A::BatheInBloodCopyDummy ? WcmeB39A::BatheInBloodCopy :
+            WcmeB39A::BatheInBlood;
+        Aura* aura = caster->GetAura(buff, caster->GetGUID());
+        if (aura && aura->GetId() == buff && aura->GetStackAmount() >= aura->GetSpellInfo()->StackAmount)
+            return;
+        if (!aura || aura->GetId() != buff)
+        {
+            aura = caster->AddAura(buff, caster);
+            --bleeds;
+        }
+        if (aura && bleeds > 0)
+            aura->ModStackAmount(bleeds);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b39a_bathe_in_blood::AddStacks, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+class spell_wcme_b39a_bathe_in_blood_mods : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b39a_bathe_in_blood_mods);
+
+    void ZeroModifier(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        amount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b39a_bathe_in_blood_mods::ZeroModifier, EFFECT_0,
+            SPELL_AURA_ADD_PCT_MODIFIER);
+    }
+};
+
+class spell_wcme_b39a_firebrand_refresh : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b39a_firebrand_refresh);
+
+    void RefreshImmolate(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+        flag96 const mask = GetSpellInfo()->Effects[effIndex].SpellClassMask;
+        for (auto const& [id, application] : target->GetAppliedAuras())
+        {
+            Aura* aura = application->GetBase();
+            SpellInfo const* info = aura->GetSpellInfo();
+            if (aura->GetCasterGUID() != caster->GetGUID() || aura->GetDuration() <= 0 ||
+                info->SpellFamilyName != GetSpellInfo()->SpellFamilyName || !(info->SpellFamilyFlags & mask) ||
+                !info->HasAura(SPELL_AURA_PERIODIC_DAMAGE) ||
+                std::string_view(info->SpellName[LOCALE_enUS]) == "Elemental Immolation")
+                continue;
+            aura->RefreshDuration();
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b39a_firebrand_refresh::RefreshImmolate, EFFECT_0,
+            SPELL_EFFECT_ASCENSION_MODIFY_FAMILY_DOT_DURATION);
+    }
+};
+
+class spell_wcme_b39a_battle_glaive : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b39a_battle_glaive);
+
+    uint32 _lastSpell = 0;
+    uint64 _lastMs = 0;
+
+    bool CountsAbility(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        DamageInfo* damage = eventInfo.GetDamageInfo();
+        if (!spell || !damage || spell->SpellFamilyName != SPELLFAMILY_WARRIOR ||
+            spell->HasAttribute(SPELL_ATTR0_ON_NEXT_SWING) || spell->HasAttribute(SPELL_ATTR0_ON_NEXT_SWING_NO_DAMAGE) ||
+            damage->GetDamage() + damage->GetAbsorb() == 0)
+            return false;
+        if (Spell const* cast = eventInfo.GetProcSpell(); cast && cast->IsTriggered())
+            return false;
+        uint64 const now = uint64(GameTime::GetGameTimeMS().count());
+        if (spell->Id == _lastSpell && now == _lastMs)
+            return false;
+        _lastSpell = spell->Id;
+        _lastMs = now;
+        return true;
+    }
+
+    void Count(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Aura const* count = owner->GetAura(WcmeB39A::BattleGlaiveCount);
+        if (!count || count->GetId() != WcmeB39A::BattleGlaiveCount ||
+            count->GetStackAmount() < count->GetSpellInfo()->StackAmount)
+        {
+            owner->CastSpell(owner, WcmeB39A::BattleGlaiveCount, true);
+            return;
+        }
+        owner->RemoveAurasDueToSpell(WcmeB39A::BattleGlaiveCount);
+        owner->CastSpell(owner, WcmeB39A::BattleGlaiveReady, true);
+        if (Player* player = owner->ToPlayer())
+            for (uint32 toss : WcmeB39A::GlaiveTosses)
+                if (player->HasSpellCooldown(toss))
+                    player->RemoveSpellCooldown(toss, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b39a_battle_glaive::CountsAbility);
+        OnProc += AuraProcFn(spell_wcme_b39a_battle_glaive::Count);
+    }
+};
+
+class spell_wcme_b39a_glaive_toss : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b39a_glaive_toss);
+
+    void UseReady()
+    {
+        if (Unit* caster = GetCaster())
+            caster->RemoveAurasDueToSpell(WcmeB39A::BattleGlaiveReady);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b39a_glaive_toss::UseReady);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b39a_bleed_hooks();`n" +
+    "    RegisterSpellScript(spell_wcme_b39a_bathe_in_blood);`n" +
+    "    RegisterSpellScript(spell_wcme_b39a_bathe_in_blood_mods);`n" +
+    "    RegisterSpellScript(spell_wcme_b39a_firebrand_refresh);`n" +
+    "    RegisterSpellScript(spell_wcme_b39a_battle_glaive);`n" +
+    "    RegisterSpellScript(spell_wcme_b39a_glaive_toss);`n")
+Set-Content $file $text -NoNewline
+}
+# ---- Ability review, batch 39 group A2 (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Unrelenting Storm (Shaman talent 40727; rank 3 is 30666): its capstone now works. While the rank 3 haste buff
+#   (412002) holds three stacks, you carry Unleash The Storm (412003, synced to the buff's time left;
+#   spell_wcme_b39a2_unrelenting_storm). With it, every Chain Lightning you cast (any copy, any rank, by name; not
+#   triggered ones such as Lightning Overload's) puts Unleashed Storm (412004: +13% spell damage taken for 12 sec) on
+#   each enemy it damages (spell_wcme_b39a2_unleash_the_storm). The debuff does not stack with Curse of the Elements,
+#   Earth and Moon or Ebon Plague (data: core group 1101).
+# - Astral Realm (General talent 36486, 271625; Mystic Enchant 1692526): only Thunderstorm damage counts (any copy, by
+#   name). Its hits restore 10% of your maximum mana (271631) once per cast. An enemy player who carries your own
+#   Unleashed Storm when Thunderstorm damages it is sent with you into the Astral Realm for 8 sec (271629 on it, 271633
+#   on you); 271629 brings the target's -20% damage and healing (271634, data link). Thunderstorm no longer shifts
+#   every target, monsters included (spell_wcme_b39a2_astral_realm). The dimension is the client's own pair of auras
+#   on 271629 and 271633 (invisibility type 10 and its detection); whether a shifted player can still attack players
+#   outside it needs an in-game test.
+# - Astral Storm (Legendary 832617, spell_wcme_astral_storm in WcmeEnchantScripts.cpp): its player clause looked for
+#   412000, your own haste buff, on the enemy, so it never fired; it now looks for your Unleashed Storm (412004).
+Write-Host "Patch: ability review batch 39 group A2 (Unrelenting Storm capstone, Astral Realm)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 39 group A2 (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB39A2
+{
+static constexpr uint32 UnleashTheStorm = 412003;
+static constexpr uint32 UnleashedStorm = 412004;
+static constexpr uint8 CapstoneStacks = 3;
+static constexpr uint32 AstralMana = 271631;
+static constexpr uint32 AstralRealmTarget = 271629;
+static constexpr uint32 AstralRealmSelf = 271633;
+
+bool IsNamed(SpellInfo const* info, char const* name)
+{
+    return info && info->SpellName[0] && std::strcmp(info->SpellName[0], name) == 0;
+}
+
+bool DealtDamage(ProcEventInfo& eventInfo)
+{
+    DamageInfo const* damage = eventInfo.GetDamageInfo();
+    return damage && damage->GetDamage() + damage->GetAbsorb() > 0;
+}
+
+bool DirectHitOn(ProcEventInfo& eventInfo, Unit const* owner, char const* spellName)
+{
+    Unit const* target = eventInfo.GetActionTarget();
+    return target && target != owner && !(eventInfo.GetTypeMask() & PERIODIC_PROC_FLAG_MASK) &&
+        DealtDamage(eventInfo) && IsNamed(eventInfo.GetSpellInfo(), spellName);
+}
+}
+
+class spell_wcme_b39a2_unrelenting_storm : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b39a2_unrelenting_storm);
+
+    void SyncCapstone(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetStackAmount() < WcmeB39A2::CapstoneStacks)
+            return;
+        Unit* owner = GetTarget();
+        Aura* unleash = owner->GetAura(WcmeB39A2::UnleashTheStorm, owner->GetGUID());
+        if (unleash && unleash->GetId() != WcmeB39A2::UnleashTheStorm)
+            unleash = nullptr;
+        if (!unleash)
+            unleash = owner->AddAura(WcmeB39A2::UnleashTheStorm, owner);
+        if (!unleash)
+            return;
+        unleash->SetMaxDuration(GetDuration());
+        unleash->SetDuration(GetDuration());
+    }
+
+    void ClearCapstone(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAura(WcmeB39A2::UnleashTheStorm, GetTarget()->GetGUID());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b39a2_unrelenting_storm::SyncCapstone, EFFECT_0,
+            SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b39a2_unrelenting_storm::ClearCapstone, EFFECT_0,
+            SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b39a2_unleash_the_storm : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b39a2_unleash_the_storm);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        if (Spell const* cast = eventInfo.GetProcSpell(); cast && cast->IsTriggered())
+            return false;
+        return WcmeB39A2::DirectHitOn(eventInfo, GetTarget(), "Chain Lightning");
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b39a2_unleash_the_storm::CheckProc);
+    }
+};
+
+class spell_wcme_b39a2_astral_realm : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b39a2_astral_realm);
+
+    uint32 _lastSpell = 0;
+    uint64 _lastMs = 0;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return WcmeB39A2::DirectHitOn(eventInfo, GetTarget(), "Thunderstorm");
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        uint32 const spellId = eventInfo.GetSpellInfo()->Id;
+        uint64 const now = uint64(GameTime::GetGameTimeMS().count());
+        if (spellId != _lastSpell || now != _lastMs)
+        {
+            _lastSpell = spellId;
+            _lastMs = now;
+            owner->CastSpell(owner, WcmeB39A2::AstralMana, true, nullptr, aurEff);
+        }
+        if (!target->IsPlayer() || !target->IsAlive())
+            return;
+        Aura const* storm = target->GetAura(WcmeB39A2::UnleashedStorm, owner->GetGUID());
+        if (!storm || storm->GetId() != WcmeB39A2::UnleashedStorm)
+            return;
+        owner->CastSpell(target, WcmeB39A2::AstralRealmTarget, true, nullptr, aurEff);
+        owner->CastSpell(owner, WcmeB39A2::AstralRealmSelf, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b39a2_astral_realm::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b39a2_astral_realm::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b39a2_unrelenting_storm);`n" +
+    "    RegisterSpellScript(spell_wcme_b39a2_unleash_the_storm);`n" +
+    "    RegisterSpellScript(spell_wcme_b39a2_astral_realm);`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @(
+    @("on a player with your Unrelenting Storm (412000) they send",
+      "on a player with your Unleashed Storm (412004) they send"),
+    @("    static constexpr uint32 UNRELENTING_STORM = 412000;`n",
+      "    static constexpr uint32 UNLEASHED_STORM = 412004;`n"),
+    @("        if (!target->HasAura(UNRELENTING_STORM, owner->GetGUID()))`n            return;`n",
+      ("        Aura const* storm = target->GetAura(UNLEASHED_STORM, owner->GetGUID());`n" +
+       "        if (!storm || storm->GetId() != UNLEASHED_STORM)`n            return;`n")))
+foreach ($edit in $edits) {
+    if (([regex]::Matches($text, [regex]::Escape($edit[0]))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single Astral Storm line: $($edit[0].Split("`n")[0])" }
+    $text = $text.Replace($edit[0], $edit[1])
+}
+Set-Content $file $text -NoNewline
+}
+# ---- Ability review, batch 39 group B (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Blademaster (talent 36619, 273318; Mystic Enchant 1692633): parrying an attack, while Blademaster (273308) is not
+#   up, gives Blademaster and its Death Strike and Riposte modifiers (273315: 4 more targets; 273325: a further 10%
+#   attack speed slow) for 10 sec (spell_wcme_b39b_blademaster). While Blademaster is up, every Devastate hits the
+#   other enemies within Shatter's radius for 273311's share (100%) of its unmitigated damage and puts Shatter's
+#   armor cut (273312) on them and on the target, and every Riposte adds 273319's combo points (2) to its target
+#   (spell_wcme_b39b_blademaster_empowered). The batch's spell_dbc rows let the two modifiers last the 10 sec.
+#   Death Strike heals once per cast, for the first target it hits, when a modifier makes it hit more targets: every
+#   copy the core's spell_dk_death_strike handles counts its hits (spell_wcme_b39b_death_strike_once) and the heal
+#   (45470) drops the repeats (spell_wcme_b39b_death_strike_heal). The core's script stays bound.
+# - Blazing Barrier (283392, 954323, 1584463; Mystic Enchants 4678, 3521, 1235211 teach them): when the shield is
+#   used up by damage it releases Blast Nova (1190099), a 3 sec slow on enemies around you
+#   (spell_wcme_b39b_blazing_barrier). Playing with Fire's procs (31638, 31639) also take 1 sec (2 sec on a critical
+#   strike, at most 15 sec per cooldown, counted again when a new cooldown starts) off 954323's cooldown, as that
+#   copy's text says (spell_wcme_b39b_playing_with_fire_barrier). No pushback while it holds was already live (fully
+#   absorbed hits cause none).
+# - Blink and you'll miss it! (talent 36541, 272185; Mystic Enchant 1692562): only spells cast with a cast time count
+#   (spell_wcme_b39b_blink_and_miss, check proc); each proc also cuts every other Blink copy's cooldown (CoA, Mystic
+#   Enchant, the second rank set, Faerie and Unchained Blink) by 272182's value, which only names three of them.
+# - Blood Venom (talent 36709, 274438; Mystic Enchant 1693386): Bloodthirst (every copy) gives 274445
+#   (spell_wcme_b39b_blood_venom); the next Envenom spends it, keeps up to 274446's value (2) of its combo points on
+#   the target and gives Toxic Strikes (274447) (spell_wcme_b39b_blood_venom_envenom).
+# - Bloody Claws (talent 36649, 273705, and 1572419; Mystic Enchants 1692658 and 1235460): Claw (both rank chains)
+#   adds the talent's second value (20% or 25%) of attack power to its damage, with melee bonuses applied
+#   (spell_wcme_b39b_bloody_claws). The core ignores that modifier type.
+Write-Host "Patch: ability review batch 39 group B (Blademaster, Blazing Barrier, Blink and you'll miss it!, Blood Venom, Bloody Claws)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 39 group B (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB39B
+{
+static constexpr uint32 BlademasterBuff = 273308;
+static constexpr uint32 BlademasterDevastate = 273311;
+static constexpr uint32 BlademasterDeathStrike = 273315;
+static constexpr uint32 BlademasterRiposte = 273325;
+static constexpr uint32 Shatter = 273312;
+static constexpr uint32 RiposteComboPoints = 273319;
+static constexpr uint32 BlinkCooldownCut = 272182;
+static constexpr std::array<uint32, 10> OtherBlinks = { 1101953, 100009, 688600, 688601, 688602, 688603, 92426,
+    1583151, 978728, 1574803 };
+static constexpr uint32 BlastNova = 1190099;
+static constexpr uint32 BarrierCutByPlayingWithFire = 954323;
+static constexpr int32 PlayingWithFireCapMs = 15000;
+static constexpr std::array<uint32, 4> SecondSetBloodthirsts = { 688020, 688021, 688022, 688023 };
+static constexpr uint32 BloodVenomComboPoints = 274446;
+static constexpr std::array<uint32, 2> BloodyClaws = { 273705, 1572419 };
+static constexpr char const* DeathStrikeHealGateKey = "WcmeB39BDeathStrikeHealGate";
+
+struct DeathStrikeHealGate : DataMap::Base
+{
+    uint64 AtMs = 0;
+    uint32 Skipped = 0;
+};
+
+bool HasFamilyFlag(SpellInfo const* spell, SpellFamilyNames family, uint8 word, uint32 flag)
+{
+    return spell && spell->SpellFamilyName == uint32(family) && (spell->SpellFamilyFlags[word] & flag);
+}
+
+bool IsDevastate(SpellInfo const* spell)
+{
+    return spell && spell->Id != Shatter && HasFamilyFlag(spell, SPELLFAMILY_WARRIOR, 1, 0x40);
+}
+
+bool IsRiposte(SpellInfo const* spell)
+{
+    return HasFamilyFlag(spell, SPELLFAMILY_ROGUE, 1, 0x100);
+}
+
+bool IsBloodthirst(SpellInfo const* spell)
+{
+    return spell && (HasFamilyFlag(spell, SPELLFAMILY_WARRIOR, 1, 0x400) ||
+        std::find(SecondSetBloodthirsts.begin(), SecondSetBloodthirsts.end(), spell->Id) != SecondSetBloodthirsts.end());
+}
+
+int32 ValueOf(uint32 spellId, uint8 effIndex, int32 fallback)
+{
+    SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
+    return info ? info->Effects[effIndex].CalcValue() : fallback;
+}
+
+void Splash(Unit* attacker, Unit* victim, SpellInfo const* spell, uint32 amount)
+{
+    if (!amount || !victim->IsAlive())
+        return;
+    SpellNonMeleeDamage log(attacker, victim, spell, spell->GetSchoolMask());
+    attacker->CalculateSpellDamageTaken(&log, int32(std::min<uint32>(amount, INT32_MAX)), spell);
+    attacker->SendSpellNonMeleeDamageLog(&log);
+    attacker->DealSpellDamage(&log, false);
+}
+
+std::list<Unit*> EnemiesNear(Unit* caster, float yards)
+{
+    std::list<Unit*> units;
+    Acore::AnyUnfriendlyUnitInObjectRangeCheck check(caster, caster, yards);
+    Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(caster, units, check);
+    Cell::VisitObjects(caster, searcher, yards);
+    units.remove_if([caster](Unit* unit) { return !caster->IsValidAttackTarget(unit) || !caster->IsWithinLOSInMap(unit); });
+    return units;
+}
+
+void CutCooldown(Player* player, uint32 spellId, int32 ms)
+{
+    uint32 const remaining = player->GetSpellCooldownDelay(spellId);
+    if (!remaining || ms <= 0)
+        return;
+    if (uint32(ms) >= remaining)
+        player->RemoveSpellCooldown(spellId, true);
+    else
+        player->ModifySpellCooldown(spellId, -ms);
+}
+}
+
+class spell_wcme_b39b_blademaster : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b39b_blademaster);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return (eventInfo.GetHitMask() & PROC_HIT_PARRY) && !GetTarget()->GetAura(WcmeB39B::BlademasterBuff);
+    }
+
+    void Empower(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        for (uint32 buff : { WcmeB39B::BlademasterBuff, WcmeB39B::BlademasterDeathStrike, WcmeB39B::BlademasterRiposte })
+            owner->CastSpell(owner, buff, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b39b_blademaster::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b39b_blademaster::Empower);
+    }
+};
+
+class spell_wcme_b39b_blademaster_empowered : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b39b_blademaster_empowered);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return eventInfo.GetActionTarget() && (WcmeB39B::IsDevastate(spell) || WcmeB39B::IsRiposte(spell));
+    }
+
+    void Empower(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        if (WcmeB39B::IsRiposte(eventInfo.GetSpellInfo()))
+        {
+            int32 const points = WcmeB39B::ValueOf(WcmeB39B::RiposteComboPoints, EFFECT_0, 2);
+            if (points > 0 && target->IsAlive())
+                owner->AddComboPoints(target, int8(points));
+            return;
+        }
+        SpellInfo const* shatter = sSpellMgr->GetSpellInfo(WcmeB39B::Shatter);
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        if (!shatter || !damage)
+            return;
+        int32 const pct = WcmeB39B::ValueOf(WcmeB39B::BlademasterDevastate, EFFECT_0, 100);
+        uint32 const splash = uint32(CalculatePct(uint64(damage->GetUnmitigatedDamage()), pct));
+        if (target->IsAlive())
+            owner->AddAura(WcmeB39B::Shatter, target);
+        for (Unit* enemy : WcmeB39B::EnemiesNear(owner, shatter->Effects[EFFECT_1].CalcRadius(owner)))
+        {
+            if (enemy == target)
+                continue;
+            WcmeB39B::Splash(owner, enemy, shatter, splash);
+            if (enemy->IsAlive())
+                owner->AddAura(WcmeB39B::Shatter, enemy);
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b39b_blademaster_empowered::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b39b_blademaster_empowered::Empower);
+    }
+};
+
+class spell_wcme_b39b_death_strike_once : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b39b_death_strike_once);
+
+    uint32 _targetsHit = 0;
+
+    void SkipLaterHeals(SpellMissInfo missInfo)
+    {
+        Unit* caster = GetCaster();
+        if (missInfo != SPELL_MISS_NONE || !caster || ++_targetsHit == 1)
+            return;
+        auto* gate = caster->CustomData.GetDefault<WcmeB39B::DeathStrikeHealGate>(WcmeB39B::DeathStrikeHealGateKey);
+        uint64 const now = uint64(GameTime::GetGameTimeMS().count());
+        if (gate->AtMs != now)
+        {
+            gate->AtMs = now;
+            gate->Skipped = 0;
+        }
+        ++gate->Skipped;
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_wcme_b39b_death_strike_once::SkipLaterHeals);
+    }
+};
+
+class spell_wcme_b39b_death_strike_heal : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b39b_death_strike_heal);
+
+    void DropRepeatHeal(SpellEffIndex effIndex)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        auto* gate = caster->CustomData.Get<WcmeB39B::DeathStrikeHealGate>(WcmeB39B::DeathStrikeHealGateKey);
+        if (!gate || !gate->Skipped || gate->AtMs != uint64(GameTime::GetGameTimeMS().count()))
+            return;
+        --gate->Skipped;
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b39b_death_strike_heal::DropRepeatHeal, EFFECT_0,
+            SPELL_EFFECT_HEAL);
+    }
+};
+
+class spell_wcme_b39b_blazing_barrier : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b39b_blazing_barrier);
+
+    void ReleaseBlastNova(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_ENEMY_SPELL || aurEff->GetAmount() > 0)
+            return;
+        Unit* owner = GetTarget();
+        if (owner->IsAlive())
+            owner->CastSpell(owner, WcmeB39B::BlastNova, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b39b_blazing_barrier::ReleaseBlastNova, EFFECT_0,
+            SPELL_AURA_SCHOOL_ABSORB, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b39b_playing_with_fire_barrier : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b39b_playing_with_fire_barrier);
+
+    int32 _cutThisCooldown = 0;
+    uint32 _lastRemaining = 0;
+
+    void CutBarrier(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        if (!player)
+            return;
+        uint32 const remaining = player->GetSpellCooldownDelay(WcmeB39B::BarrierCutByPlayingWithFire);
+        if (!remaining || remaining > _lastRemaining)
+            _cutThisCooldown = 0;
+        _lastRemaining = remaining;
+        if (!remaining)
+            return;
+        int32 const ms = std::min((eventInfo.GetHitMask() & PROC_HIT_CRITICAL) ? 2000 : 1000,
+            WcmeB39B::PlayingWithFireCapMs - _cutThisCooldown);
+        if (ms <= 0)
+            return;
+        _cutThisCooldown += ms;
+        WcmeB39B::CutCooldown(player, WcmeB39B::BarrierCutByPlayingWithFire, ms);
+        _lastRemaining = player->GetSpellCooldownDelay(WcmeB39B::BarrierCutByPlayingWithFire);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b39b_playing_with_fire_barrier::CutBarrier, EFFECT_2,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b39b_blink_and_miss : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b39b_blink_and_miss);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        return spell && spell->GetCastTime() > 0;
+    }
+
+    void CutOtherBlinks(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        if (!player)
+            return;
+        int32 const cut = -WcmeB39B::ValueOf(WcmeB39B::BlinkCooldownCut, EFFECT_0, -1000);
+        for (uint32 blink : WcmeB39B::OtherBlinks)
+            WcmeB39B::CutCooldown(player, blink, cut);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b39b_blink_and_miss::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b39b_blink_and_miss::CutOtherBlinks, EFFECT_1,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b39b_blood_venom : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b39b_blood_venom);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return WcmeB39B::IsBloodthirst(eventInfo.GetSpellInfo());
+    }
+
+    void GrantVenom(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(GetTarget(), aurEff->GetSpellInfo()->Effects[aurEff->GetEffIndex()].TriggerSpell, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b39b_blood_venom::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b39b_blood_venom::GrantVenom, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b39b_blood_venom_envenom : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b39b_blood_venom_envenom);
+
+    void PreservePoints(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* actor = eventInfo.GetActor();
+        Unit* target = eventInfo.GetActionTarget();
+        if (!actor || !target)
+            return;
+        int32 const keep = std::min<int32>(actor->GetComboPoints(target),
+            WcmeB39B::ValueOf(WcmeB39B::BloodVenomComboPoints, EFFECT_0, 2));
+        if (keep <= 0)
+            return;
+        ObjectGuid const guid = target->GetGUID();
+        actor->m_Events.AddEventAtOffset([actor, guid, keep]()
+        {
+            if (Unit* victim = ObjectAccessor::GetUnit(*actor, guid))
+                if (victim->IsAlive())
+                    actor->AddComboPoints(victim, int8(keep));
+        }, 100ms);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b39b_blood_venom_envenom::PreservePoints, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b39b_bloody_claws : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b39b_bloody_claws);
+
+    void AddAttackPower(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+        int32 pct = 0;
+        for (uint32 talent : WcmeB39B::BloodyClaws)
+            if (AuraEffect const* effect = caster->GetAuraEffect(talent, EFFECT_1))
+                if (effect->GetId() == talent)
+                    pct += effect->GetAmount();
+        if (pct <= 0)
+            return;
+        SpellInfo const* claw = GetSpellInfo();
+        uint32 bonus = uint32(CalculatePct(caster->GetTotalAttackPowerValue(BASE_ATTACK), pct));
+        bonus = caster->MeleeDamageBonusDone(target, bonus, BASE_ATTACK, claw, claw->GetSchoolMask());
+        bonus = target->MeleeDamageBonusTaken(caster, bonus, BASE_ATTACK, claw, claw->GetSchoolMask());
+        SetHitDamage(GetHitDamage() + int32(bonus));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b39b_bloody_claws::AddAttackPower, EFFECT_0,
+            SPELL_EFFECT_WEAPON_DAMAGE);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b39b_blademaster);`n" +
+    "    RegisterSpellScript(spell_wcme_b39b_blademaster_empowered);`n" +
+    "    RegisterSpellScript(spell_wcme_b39b_death_strike_once);`n" +
+    "    RegisterSpellScript(spell_wcme_b39b_death_strike_heal);`n" +
+    "    RegisterSpellScript(spell_wcme_b39b_blazing_barrier);`n" +
+    "    RegisterSpellScript(spell_wcme_b39b_playing_with_fire_barrier);`n" +
+    "    RegisterSpellScript(spell_wcme_b39b_blink_and_miss);`n" +
+    "    RegisterSpellScript(spell_wcme_b39b_blood_venom);`n" +
+    "    RegisterSpellScript(spell_wcme_b39b_blood_venom_envenom);`n" +
+    "    RegisterSpellScript(spell_wcme_b39b_bloody_claws);`n")
+Set-Content $file $text -NoNewline
+}
