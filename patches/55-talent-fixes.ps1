@@ -26304,3 +26304,806 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    new wcme_b48l_spell_data();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 49 group M (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Lycan Claws (talent 36812, 275749): a hit of a single-target Cat Form ability, or a tick of Arugal's Gift
+#   (275740, 982812, 1575520), has a 12% chance to deal Lycan Claws (275761, doubled in Worgen Form 275737 or
+#   982807; full player level scaling), grant Mind Shock (965738) and cut Goldrinn's Fury's cooldown (275763)
+#   (spell_wcme_b49m_lycan_claws, spell_wcme_b49m_lycan_strike, wcme_b49m_spell_data). Mind Shock resets Mind
+#   Blast's cooldown when gained (spell_wcme_b49m_mind_shock); the Mind Blast it makes free deals 30% more
+#   (wcme_b49m_damage_taken), keeps no cooldown and uses the buff up (spell_wcme_b49m_mind_shock_spent).
+# - Macro-Gravity Zone (ability 137884, 280270): at 6 stacks of Macro-Gravity (280271) the zone's caster stuns the
+#   target (280272, whose data then grants 280273 and clears the stacks) (spell_wcme_b49m_macro_gravity).
+# - Maelstrom (talent 37072, 278420): Lightning Overload damage (45284, 45297, 1145284, 1145297) adds a stack of
+#   278422, Stormstrike (main hand) and Lava Burst damage add two; Earth Shock at full stacks spends them for
+#   Unleashed Maelstrom (278424) (spell_wcme_b49m_maelstrom). While it lasts, critical Lava Burst and direct Shaman
+#   Nature damage shocks the target for 70% of the damage through Maelstrom (278423)
+#   (spell_wcme_b49m_unleashed_maelstrom).
+# - Maggot Trap (ability 37673, 285854; 92376): the released maggots (80473, 80474) fight like Snake Trap's snakes,
+#   with health scaled to every level and Deadly Poison (npc_wcme_b49m_maggot).
+# - Malediction (ability 138299, 289020): its 20% applies only to the next 5 direct spell hits on the target from
+#   the caster, the caster's pets or guardians (wcme_b49m_damage_taken, wcme_b49m_spell_data).
+Write-Host "Patch: ability review batch 49 group M (Lycan Claws, Macro-Gravity Zone, Maelstrom, Maggot Trap, Malediction)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 49 group M (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB49M
+{
+static constexpr uint32 LycanStrike = 275761;
+static constexpr uint32 GoldrinnCooldown = 275763;
+static constexpr int32 LycanChance = 12;
+static constexpr std::array<uint32, 2> WorgenForms = { { 275737, 982807 } };
+static constexpr std::array<uint32, 3> ArugalsGift = { { 275740, 982812, 1575520 } };
+static constexpr uint64 CatStance = UI64LIT(1) << (FORM_CAT - 1);
+static constexpr uint32 MindShock = 965738;
+static constexpr uint32 MindBlastFlag = 0x2000;
+static constexpr int32 MindShockBonusPct = 30;
+static constexpr uint32 MacroGravity = 280271;
+static constexpr uint32 MacroGravityStun = 280272;
+static constexpr uint32 GravityAdjusted = 280273;
+static constexpr uint8 MacroGravityStunStacks = 6;
+static constexpr uint32 MaelstromStack = 278422;
+static constexpr uint32 UnleashedMaelstrom = 278424;
+static constexpr uint32 MaelstromShock = 278423;
+static constexpr std::array<uint32, 4> Overloads = { { 45284, 45297, 1145284, 1145297 } };
+static constexpr uint32 EarthShockFlag = 0x100000;
+static constexpr uint32 StormstrikeFlag = 0x10;
+static constexpr uint32 LavaBurstFlag = 0x1000;
+static constexpr uint32 Malediction = 289021;
+static constexpr uint8 MaledictionHits = 5;
+static constexpr uint32 MaggotPoison = 34657;
+static constexpr float MaggotHealthPerLevel = 1.34f;
+static constexpr uint32 MaggotMinHealth = 10;
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+bool IsMindBlast(SpellInfo const* spell)
+{
+    return spell && spell->SpellFamilyName == SPELLFAMILY_PRIEST && (spell->SpellFamilyFlags[0] & MindBlastFlag);
+}
+
+void ResetMindBlasts(Unit* unit)
+{
+    Player* player = unit ? unit->ToPlayer() : nullptr;
+    if (!player)
+        return;
+    std::vector<uint32> blasts;
+    for (auto const& [spellId, cooldown] : player->GetSpellCooldownMap())
+        if (IsMindBlast(sSpellMgr->GetSpellInfo(spellId)))
+            blasts.push_back(spellId);
+    for (uint32 spellId : blasts)
+        player->RemoveSpellCooldown(spellId, true);
+}
+
+bool InWorgenForm(Unit const* unit)
+{
+    return std::any_of(WorgenForms.begin(), WorgenForms.end(), [unit](uint32 form)
+    {
+        Aura const* aura = unit->GetAura(form);
+        return aura && aura->GetId() == form;
+    });
+}
+
+void EmpowerMindBlast(Unit* attacker, int32& damage, SpellInfo const* spellInfo)
+{
+    if (!IsMindBlast(spellInfo))
+        return;
+    if (Aura const* shock = attacker->GetAura(MindShock); shock && shock->GetId() == MindShock)
+        AddPct(damage, MindShockBonusPct);
+}
+
+void SpendMalediction(Unit* target, Unit* attacker, int32& damage)
+{
+    Aura* curse = target->GetAura(Malediction, attacker->GetCharmerOrOwnerOrOwnGUID());
+    if (!curse || curse->GetId() != Malediction || !curse->GetCharges())
+        return;
+    if (AuraEffect const* bonus = curse->GetEffect(EFFECT_0))
+        AddPct(damage, bonus->GetAmount());
+    curse->SetCharges(curse->GetCharges() - 1);
+}
+}
+
+class spell_wcme_b49m_lycan_claws : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b49m_lycan_claws);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB49M::MindShock, WcmeB49M::LycanStrike, WcmeB49M::GoldrinnCooldown });
+    }
+
+    static bool Triggers(SpellInfo const* spell, bool periodic)
+    {
+        if (WcmeB49M::IsOneOf(WcmeB49M::ArugalsGift, spell->Id))
+            return true;
+        return !periodic && (spell->Stances & WcmeB49M::CatStance) && !spell->IsAffectingArea();
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* owner = GetTarget();
+        Unit* enemy = eventInfo.GetActionTarget();
+        if (!spell || !enemy || enemy == owner || !enemy->IsAlive() ||
+            !Triggers(spell, eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC) ||
+            !roll_chance_i(WcmeB49M::LycanChance))
+            return false;
+        owner->CastSpell(enemy, WcmeB49M::LycanStrike, true);
+        owner->CastSpell(owner, WcmeB49M::MindShock, true);
+        owner->CastSpell(owner, WcmeB49M::GoldrinnCooldown, true);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b49m_lycan_claws::CheckProc);
+    }
+};
+
+class spell_wcme_b49m_lycan_strike : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b49m_lycan_strike);
+
+    void Worgen(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (caster && WcmeB49M::InWorgenForm(caster))
+            SetHitDamage(GetHitDamage() * 2);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b49m_lycan_strike::Worgen, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b49m_mind_shock : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b49m_mind_shock);
+
+    void Reset(SpellEffIndex /*effIndex*/)
+    {
+        WcmeB49M::ResetMindBlasts(GetHitUnit());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b49m_mind_shock::Reset, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+class spell_wcme_b49m_mind_shock_spent : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b49m_mind_shock_spent);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Spell const* blast = eventInfo.GetProcSpell();
+        if (!WcmeB49M::IsMindBlast(eventInfo.GetSpellInfo()) || !blast ||
+            blast->m_appliedMods.find(GetAura()) == blast->m_appliedMods.end())
+            return false;
+        Unit* owner = GetTarget();
+        WcmeB49M::ResetMindBlasts(owner);
+        owner->m_Events.AddEventAtOffset([owner]() { owner->RemoveAurasDueToSpell(WcmeB49M::MindShock); }, 0ms);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b49m_mind_shock_spent::CheckProc);
+    }
+};
+
+class spell_wcme_b49m_macro_gravity : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b49m_macro_gravity);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB49M::MacroGravityStun });
+    }
+
+    void Crush()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || !target->IsAlive())
+            return;
+        if (Aura const* adjusted = target->GetAura(WcmeB49M::GravityAdjusted); adjusted &&
+            adjusted->GetId() == WcmeB49M::GravityAdjusted)
+            return;
+        Aura const* stacks = target->GetAura(WcmeB49M::MacroGravity, caster->GetGUID());
+        if (stacks && stacks->GetId() == WcmeB49M::MacroGravity &&
+            stacks->GetStackAmount() >= WcmeB49M::MacroGravityStunStacks)
+            caster->CastSpell(target, WcmeB49M::MacroGravityStun, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b49m_macro_gravity::Crush);
+    }
+};
+
+class spell_wcme_b49m_maelstrom : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b49m_maelstrom);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB49M::MaelstromStack, WcmeB49M::UnleashedMaelstrom });
+    }
+
+    static uint8 StacksFor(SpellInfo const* spell, DamageInfo const* damage)
+    {
+        if (WcmeB49M::IsOneOf(WcmeB49M::Overloads, spell->Id))
+            return 1;
+        if (spell->SpellFamilyName != SPELLFAMILY_SHAMAN)
+            return 0;
+        if (spell->SpellFamilyFlags[1] & WcmeB49M::LavaBurstFlag)
+            return 2;
+        if ((spell->SpellFamilyFlags[1] & WcmeB49M::StormstrikeFlag) && damage->GetAttackType() != OFF_ATTACK)
+            return 2;
+        return 0;
+    }
+
+    static bool IsEarthShock(SpellInfo const* spell)
+    {
+        return spell->SpellFamilyName == SPELLFAMILY_SHAMAN && (spell->SpellFamilyFlags[0] & WcmeB49M::EarthShockFlag);
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        if (!spell || !damage || !damage->GetDamage() || (eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC))
+            return false;
+        Unit* owner = GetTarget();
+        Aura* stacks = owner->GetAura(WcmeB49M::MaelstromStack);
+        if (stacks && stacks->GetId() != WcmeB49M::MaelstromStack)
+            stacks = nullptr;
+        if (IsEarthShock(spell))
+        {
+            if (stacks && stacks->GetStackAmount() >= stacks->GetSpellInfo()->StackAmount)
+            {
+                owner->RemoveAurasDueToSpell(WcmeB49M::MaelstromStack);
+                owner->CastSpell(owner, WcmeB49M::UnleashedMaelstrom, true);
+            }
+            return false;
+        }
+        uint8 const gained = StacksFor(spell, damage);
+        if (!gained)
+            return false;
+        if (stacks)
+            stacks->ModStackAmount(gained);
+        else
+        {
+            owner->CastSpell(owner, WcmeB49M::MaelstromStack, true);
+            if (Aura* fresh = owner->GetAura(WcmeB49M::MaelstromStack); fresh && gained > 1)
+                fresh->ModStackAmount(gained - 1);
+        }
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b49m_maelstrom::CheckProc);
+    }
+};
+
+class spell_wcme_b49m_unleashed_maelstrom : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b49m_unleashed_maelstrom);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB49M::MaelstromShock });
+    }
+
+    static bool Shocks(SpellInfo const* spell)
+    {
+        return spell->SpellFamilyName == SPELLFAMILY_SHAMAN && spell->Id != WcmeB49M::MaelstromShock &&
+            ((spell->SpellFamilyFlags[1] & WcmeB49M::LavaBurstFlag) ||
+                (spell->GetSchoolMask() & SPELL_SCHOOL_MASK_NATURE));
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        Unit* enemy = eventInfo.GetActionTarget();
+        AuraEffect const* power = GetEffect(EFFECT_0);
+        SpellInfo const* shock = sSpellMgr->GetSpellInfo(WcmeB49M::MaelstromShock);
+        if (!spell || !damage || !damage->GetDamage() || !enemy || !enemy->IsAlive() || !power || !shock ||
+            !(eventInfo.GetHitMask() & PROC_HIT_CRITICAL) || (eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC) ||
+            !Shocks(spell))
+            return false;
+        int32 const period = shock->Effects[EFFECT_0].Amplitude;
+        if (period <= 0)
+            return false;
+        Unit* owner = GetTarget();
+        int32 total = CalculatePct(int32(damage->GetDamage()), power->GetAmount());
+        if (AuraEffect const* running = enemy->GetAuraEffect(WcmeB49M::MaelstromShock, EFFECT_0, owner->GetGUID());
+            running && running->GetId() == WcmeB49M::MaelstromShock)
+            total += running->GetAmount() * (running->GetBase()->GetDuration() / period);
+        int32 const perTick = total / std::max(1, shock->GetMaxDuration() / period);
+        if (perTick > 0)
+            owner->CastCustomSpell(WcmeB49M::MaelstromShock, SPELLVALUE_BASE_POINT0, perTick, enemy, true);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b49m_unleashed_maelstrom::CheckProc);
+    }
+};
+
+struct npc_wcme_b49m_maggot : public ScriptedAI
+{
+    explicit npc_wcme_b49m_maggot(Creature* creature) : ScriptedAI(creature) { }
+
+    void JustEngagedWith(Unit* /*who*/) override { }
+
+    void InitializeAI() override
+    {
+        me->SetMaxHealth(std::max(WcmeB49M::MaggotMinHealth,
+            uint32(float(me->GetLevel()) * WcmeB49M::MaggotHealthPerLevel)));
+        me->SetFullHealth();
+        me->SetAttackTime(BASE_ATTACK, me->GetAttackTime(BASE_ATTACK) + urandms(0, 6));
+        if (!me->HasAura(WcmeB49M::MaggotPoison))
+            DoCast(me, WcmeB49M::MaggotPoison, true);
+    }
+
+    void MoveInLineOfSight(Unit* /*who*/) override { }
+
+    void FixateOnSummonersEnemy()
+    {
+        TempSummon* summon = me->ToTempSummon();
+        Unit* summoner = summon ? summon->GetSummonerUnit() : nullptr;
+        if (!summoner)
+            return;
+        std::vector<Unit*> targets;
+        auto addTarget = [this, &targets, summoner](CombatReference* ref)
+        {
+            Unit* enemy = ref->GetOther(summoner);
+            if (!enemy->HasBreakableByDamageCrowdControlAura(me) && me->CanCreatureAttack(enemy) &&
+                me->IsWithinDistInMap(enemy, me->GetAttackDistance(enemy)))
+                targets.push_back(enemy);
+        };
+        for (auto const& [guid, ref] : summoner->GetCombatManager().GetPvPCombatRefs())
+            addTarget(ref);
+        if (targets.empty())
+            for (auto const& [guid, ref] : summoner->GetCombatManager().GetPvECombatRefs())
+                addTarget(ref);
+        for (Unit* target : targets)
+            me->EngageWithTarget(target);
+        if (!targets.empty())
+            me->GetThreatMgr().FixateTarget(Acore::Containers::SelectRandomContainerElement(targets));
+    }
+
+    void UpdateAI(uint32 /*diff*/) override
+    {
+        if (me->GetVictim() && me->GetVictim()->HasBreakableByDamageCrowdControlAura(me))
+        {
+            me->GetThreatMgr().ClearFixate();
+            me->InterruptNonMeleeSpells(false);
+            me->AttackStop();
+            return;
+        }
+        if (me->IsSummon() && !me->GetThreatMgr().GetFixateTarget())
+            FixateOnSummonersEnemy();
+        if (!UpdateVictim())
+            return;
+        DoMeleeAttackIfReady();
+    }
+};
+
+class wcme_b49m_damage_taken : public UnitScript
+{
+public:
+    wcme_b49m_damage_taken() : UnitScript("wcme_b49m_damage_taken", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (!target || !attacker || !spellInfo || damage <= 0)
+            return;
+        WcmeB49M::EmpowerMindBlast(attacker, damage, spellInfo);
+        WcmeB49M::SpendMalediction(target, attacker, damage);
+    }
+};
+
+class wcme_b49m_spell_data : public GlobalScript
+{
+public:
+    wcme_b49m_spell_data() : GlobalScript("wcme_b49m_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == WcmeB49M::LycanStrike)
+        {
+            info->BaseLevel = 0;
+            info->SpellLevel = 0;
+        }
+        else if (info->Id == WcmeB49M::Malediction)
+        {
+            info->Effects[EFFECT_0].ApplyAuraName = SPELL_AURA_DUMMY;
+            info->ProcCharges = WcmeB49M::MaledictionHits;
+        }
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b49m_lycan_claws);`n" +
+    "    RegisterSpellScript(spell_wcme_b49m_lycan_strike);`n" +
+    "    RegisterSpellScript(spell_wcme_b49m_mind_shock);`n" +
+    "    RegisterSpellScript(spell_wcme_b49m_mind_shock_spent);`n" +
+    "    RegisterSpellScript(spell_wcme_b49m_macro_gravity);`n" +
+    "    RegisterSpellScript(spell_wcme_b49m_maelstrom);`n" +
+    "    RegisterSpellScript(spell_wcme_b49m_unleashed_maelstrom);`n" +
+    "    RegisterCreatureAI(npc_wcme_b49m_maggot);`n" +
+    "    new wcme_b49m_damage_taken();`n" +
+    "    new wcme_b49m_spell_data();`n")
+Set-Content $file $text -NoNewline
+}
+
+
+# ---- Ability review, batch 49 group N (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Master Assassin (talent 37147, 281555 and Mystic Enchant 1693344): while Shadow Dance (51713 or 1151713) is up, a
+#   Garrote (every stock and CoA rank) also strikes up to 3 more enemies within 10 yards of its target with the same
+#   Garrote; those extra Garrotes give no combo points (spell_wcme_b49n_master_assassin_garrote).
+# - Mending Tide (talent 36577, 272657 and Mystic Enchant 1692593): each Mending Tides heal (272661) reaches its holder
+#   and the 5 allies nearest to it (spell_wcme_b49n_mending_tides_targets, wcme_b49n_spell_data). The Epic copy
+#   (965309): any Improved Chain Heal rank a Hero can learn (30872, 30873, their CoA twins, 930872) arms the next
+#   Chain Heal, marked by Mastery of the Tides (986826) on the shaman instead of a shared set (WcmeEnchantScripts.cpp).
+# - Mycelial Ring (ability 138274, 281100-281105; Mystic Enchant 1725373 teaches it): grows 12 mushrooms of its rank
+#   (293540-293545) on the ring's edge, lays the ring of its rank (681291, 681552-681556) and, when the ring ends,
+#   heals up to 15 allies inside it (681301, 681557-681561) for the heal's base plus 65% of spell power
+#   (spell_wcme_b49n_mycelial_ring). The ring's own end trigger is kept from firing on enemies
+#   (spell_wcme_b49n_mycelial_ring_area); the mushrooms explode 2 sec after landing (wcme_b49n_spell_data). Every
+#   rank is usable in any form, Tree of Wrath (form 48) included (SpellInfo.cpp).
+# - Mystical Pursuit (talent 12007, 299984 and Mystic Enchant 4830): with a Mystical Pursuit charge (299985), an
+#   off-hand auto attack triggers Seal of Arcane Wrath (277854) as its off-hand strike (299992, off-hand weapon speed),
+#   which uses up the charge (AscensionWildcardSealOfFervor.cpp).
+# - Nightmare Mauling (talent 36471, 271401 and Mystic Enchant 1692511): Swipe (Bear) (every stock and CoA rank) heals
+#   you for 15% of the damage it deals to each target with your Corruption (spell_wcme_b49n_nightmare_swipe).
+Write-Host "Patch: ability review batch 49 group N (Master Assassin, Mending Tide, Mycelial Ring, Mystical Pursuit, Nightmare Mauling)"
+& {
+$file = 'core/src/server/game/Spells/SpellInfo.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anyForm = "    if (Id == 15286)`n        return SPELL_CAST_OK;`n"
+if (([regex]::Matches($text, [regex]::Escape($anyForm))).Count -ne 1) { throw "Core changed: SpellInfo.cpp has no single Vampiric Embrace form exception" }
+$text = $text.Replace($anyForm, $anyForm + "    // Wildcard (patch 55): Mycelial Ring's tooltip makes every rank usable in any form.`n" +
+    "    if (Id >= 281100 && Id <= 281105)`n        return SPELL_CAST_OK;`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionWildcardSealOfFervor.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$sealClass = "class aura_wildcard_righteousness_seal : public AuraScript`n"
+$mainHand = "        if (!spell)`n            return damage->GetAttackType() == BASE_ATTACK;`n"
+$speed = "        float const weaponSpeed = caster->GetAttackTime(BASE_ATTACK) / 1000.0f;`n"
+$strike = "        caster->CastCustomSpell(_damageSpell, SPELLVALUE_BASE_POINT0, amount, eventInfo.GetProcTarget(), true,`n"
+foreach ($anchor in @($sealClass, $mainHand, $speed, $strike)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionWildcardSealOfFervor.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$pursuit = @'
+// Wildcard (patch 55): Mystical Pursuit's charges let an off-hand auto attack trigger Seal of Arcane Wrath.
+namespace WcmeB49N
+{
+constexpr uint32 PursuitCharge = 299985;
+constexpr uint32 PursuitStrike = 299992;
+
+bool PursuitOffHand(Unit const* paladin, uint32 sealDamage, DamageInfo const* damage)
+{
+    return sealDamage == SEAL_OF_ARCANE_WRATH_DAMAGE && damage && damage->GetAttackType() == OFF_ATTACK &&
+        paladin->HasAura(PursuitCharge);
+}
+}
+
+'@
+$text = $text.Replace($sealClass, $pursuit.Replace("`r`n", "`n") + $sealClass)
+$text = $text.Replace($mainHand, "        if (!spell)`n            return damage->GetAttackType() == BASE_ATTACK ||`n" +
+    "                WcmeB49N::PursuitOffHand(GetTarget(), _damageSpell, damage);`n")
+$text = $text.Replace($speed, "        bool const offHand = !eventInfo.GetSpellInfo() &&`n" +
+    "            WcmeB49N::PursuitOffHand(caster, _damageSpell, eventInfo.GetDamageInfo());`n" +
+    "        float const weaponSpeed = caster->GetAttackTime(offHand ? OFF_ATTACK : BASE_ATTACK) / 1000.0f;`n")
+$text = $text.Replace($strike, "        caster->CastCustomSpell(offHand ? WcmeB49N::PursuitStrike : _damageSpell, SPELLVALUE_BASE_POINT0, amount,`n" +
+    "            eventInfo.GetProcTarget(), true,`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$keepSet = "std::unordered_set<ObjectGuid> WcmeKeepRiptide;`n"
+$arm = "        if (owner->HasAura(30911))`n            WcmeKeepRiptide.insert(owner->GetGUID());`n"
+$spend = "        if (!WcmeKeepRiptide.erase(caster->GetGUID()))`n            return;`n"
+foreach ($anchor in @($keepSet, $arm, $spend)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$tides = @'
+// Wildcard (patch 55): the Epic Mending Tide arms the next Chain Heal with Mastery of the Tides on the shaman.
+namespace WcmeB49N
+{
+static constexpr uint32 KeepRiptide = 986826;
+static constexpr std::array<uint32, 3> ImprovedChainHeal = { { 30872, 30873, 930872 } };
+
+static bool KnowsImprovedChainHeal(Unit const* shaman)
+{
+    return std::any_of(ImprovedChainHeal.begin(), ImprovedChainHeal.end(),
+        [shaman](uint32 rank) { return shaman->HasAura(rank); });
+}
+}
+
+'@
+$text = $text.Replace($keepSet, $tides.Replace("`r`n", "`n") + $keepSet)
+$text = $text.Replace($arm, "        if (WcmeB49N::KnowsImprovedChainHeal(owner))`n" +
+    "            owner->CastSpell(owner, WcmeB49N::KeepRiptide, true);`n")
+$text = $text.Replace($spend, "        if (!caster->HasAura(WcmeB49N::KeepRiptide))`n            return;`n" +
+    "        caster->RemoveAurasDueToSpell(WcmeB49N::KeepRiptide);`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 49 group N (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB49N
+{
+static constexpr uint32 MasterAssassin = 281555;
+static constexpr uint32 ShadowDance = 51713;
+static constexpr std::size_t MasterAssassinExtraTargets = 3;
+static constexpr float MasterAssassinReach = 10.0f;
+static constexpr uint32 MendingTidesHeal = 272661;
+static constexpr std::size_t MendingTidesTargets = 6;
+static constexpr std::array<uint32, 6> RingRanks = { { 281100, 281101, 281102, 281103, 281104, 281105 } };
+static constexpr std::array<uint32, 6> RingAreas = { { 681291, 681552, 681553, 681554, 681555, 681556 } };
+static constexpr std::array<uint32, 6> RingHeals = { { 681301, 681557, 681558, 681559, 681560, 681561 } };
+static constexpr std::array<uint32, 6> RingMushroomSpells = { { 293540, 293541, 293542, 293543, 293544, 293545 } };
+static constexpr uint32 RingMushrooms = 12;
+static constexpr float RingHealPower = 0.65f;
+static constexpr int32 MushroomFuseMs = 2000;
+static constexpr uint32 NightmareMauling = 271401;
+static constexpr uint32 CorruptionFlag = 0x2;
+static constexpr uint32 NightmareDrainPct = 15;
+
+std::list<Unit*> GarroteVictims(Unit* rogue, Unit* target)
+{
+    std::list<Unit*> enemies;
+    Acore::AnyUnfriendlyUnitInObjectRangeCheck check(target, rogue, MasterAssassinReach);
+    Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(target, enemies, check);
+    Cell::VisitObjects(target, searcher, MasterAssassinReach);
+    enemies.remove_if([rogue, target](Unit* enemy)
+    {
+        return enemy == target || !rogue->IsValidAttackTarget(enemy) ||
+            !(enemy->IsHostileTo(rogue) || enemy->IsInCombatWith(rogue)) ||
+            enemy->HasBreakableByDamageCrowdControlAura() || !target->IsWithinLOSInMap(enemy);
+    });
+    enemies.sort([target](Unit* first, Unit* second)
+        { return target->GetExactDist(first) < target->GetExactDist(second); });
+    if (enemies.size() > MasterAssassinExtraTargets)
+        enemies.resize(MasterAssassinExtraTargets);
+    return enemies;
+}
+
+void RingHeal(Unit* caster, Position const& center, uint32 healId, float radius, uint32 mapId, uint32 instanceId)
+{
+    SpellInfo const* heal = sSpellMgr->GetSpellInfo(healId);
+    if (!heal || !caster->IsInWorld() || !caster->IsAlive() || caster->GetMapId() != mapId ||
+        caster->GetInstanceId() != instanceId)
+        return;
+    float const reach = caster->GetExactDist(&center) + radius;
+    std::list<Unit*> allies;
+    Acore::AnyFriendlyUnitInObjectRangeCheck check(caster, caster, reach);
+    Acore::UnitListSearcher<Acore::AnyFriendlyUnitInObjectRangeCheck> searcher(caster, allies, check);
+    Cell::VisitObjects(caster, searcher, reach);
+    allies.remove_if([&center, radius](Unit* ally) { return ally->GetExactDist(&center) > radius; });
+    allies.sort([&center](Unit* first, Unit* second)
+        { return first->GetExactDist(&center) < second->GetExactDist(&center); });
+    if (heal->MaxAffectedTargets && allies.size() > heal->MaxAffectedTargets)
+        allies.resize(heal->MaxAffectedTargets);
+    int32 const amount = heal->Effects[EFFECT_0].CalcValue(caster) + int32(RingHealPower *
+        float(std::max(0, caster->SpellBaseHealingBonusDone(heal->GetSchoolMask()))));
+    for (Unit* ally : allies)
+        caster->CastCustomSpell(healId, SPELLVALUE_BASE_POINT0, amount, ally, true);
+}
+}
+
+class spell_wcme_b49n_master_assassin_garrote : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b49n_master_assassin_garrote);
+
+    bool IsExtraGarrote()
+    {
+        SpellInfo const* trigger = GetTriggeringSpell();
+        return trigger && trigger->Id == WcmeB49N::MasterAssassin;
+    }
+
+    void NoComboPoints(SpellEffIndex effIndex)
+    {
+        if (IsExtraGarrote())
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void Spread()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || IsExtraGarrote() || target != GetExplTargetUnit() ||
+            !caster->HasAura(WcmeB49N::ShadowDance))
+            return;
+        AuraEffect const* talent = caster->GetAuraEffect(WcmeB49N::MasterAssassin, EFFECT_0);
+        if (!talent || talent->GetId() != WcmeB49N::MasterAssassin)
+            return;
+        for (Unit* enemy : WcmeB49N::GarroteVictims(caster, target))
+            caster->CastSpell(enemy, GetSpellInfo()->Id, true, nullptr, talent);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b49n_master_assassin_garrote::NoComboPoints, EFFECT_1,
+            SPELL_EFFECT_ADD_COMBO_POINTS);
+        AfterHit += SpellHitFn(spell_wcme_b49n_master_assassin_garrote::Spread);
+    }
+};
+
+class spell_wcme_b49n_mending_tides_targets : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b49n_mending_tides_targets);
+
+    void Limit(std::list<WorldObject*>& targets)
+    {
+        Unit* holder = GetExplTargetUnit() ? GetExplTargetUnit() : GetCaster();
+        if (!holder)
+            return;
+        bool const holderHit = std::find(targets.begin(), targets.end(), holder) != targets.end();
+        targets.remove(holder);
+        targets.sort([holder](WorldObject* first, WorldObject* second)
+            { return holder->GetExactDist(first) < holder->GetExactDist(second); });
+        if (holderHit)
+            targets.push_front(holder);
+        if (targets.size() > WcmeB49N::MendingTidesTargets)
+            targets.resize(WcmeB49N::MendingTidesTargets);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b49n_mending_tides_targets::Limit,
+            EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b49n_mending_tides_targets::Limit,
+            EFFECT_1, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
+class spell_wcme_b49n_mycelial_ring : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b49n_mycelial_ring);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo(WcmeB49N::RingAreas) && ValidateSpellInfo(WcmeB49N::RingHeals) &&
+            ValidateSpellInfo(WcmeB49N::RingMushroomSpells);
+    }
+
+    void SkipMushroom(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Grow()
+    {
+        Unit* caster = GetCaster();
+        auto const rank = std::find(WcmeB49N::RingRanks.begin(), WcmeB49N::RingRanks.end(), GetSpellInfo()->Id);
+        if (!caster || rank == WcmeB49N::RingRanks.end())
+            return;
+        std::size_t const index = std::size_t(std::distance(WcmeB49N::RingRanks.begin(), rank));
+        SpellInfo const* area = sSpellMgr->GetSpellInfo(WcmeB49N::RingAreas[index]);
+        float const radius = area->Effects[EFFECT_0].CalcRadius(caster);
+        Position const center = caster->GetPosition();
+        for (uint32 mushroom = 0; mushroom < WcmeB49N::RingMushrooms; ++mushroom)
+        {
+            Position point = center;
+            caster->MovePosition(point, radius, 2.0f * float(M_PI) * float(mushroom) / float(WcmeB49N::RingMushrooms));
+            caster->CastSpell(point.GetPositionX(), point.GetPositionY(), point.GetPositionZ(),
+                WcmeB49N::RingMushroomSpells[index], true);
+        }
+        caster->CastSpell(center.GetPositionX(), center.GetPositionY(), center.GetPositionZ(), area->Id, true);
+        uint32 const heal = WcmeB49N::RingHeals[index];
+        uint32 const mapId = caster->GetMapId();
+        uint32 const instanceId = caster->GetInstanceId();
+        caster->m_Events.AddEventAtOffset([caster, center, heal, radius, mapId, instanceId]()
+            { WcmeB49N::RingHeal(caster, center, heal, radius, mapId, instanceId); },
+            Milliseconds(std::max(0, area->GetDuration())));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunch += SpellEffectFn(spell_wcme_b49n_mycelial_ring::SkipMushroom, EFFECT_ALL,
+            SPELL_EFFECT_TRIGGER_SPELL);
+        AfterCast += SpellCastFn(spell_wcme_b49n_mycelial_ring::Grow);
+    }
+};
+
+class spell_wcme_b49n_mycelial_ring_area : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b49n_mycelial_ring_area);
+
+    void NoTriggerOnEnemies(AuraEffect const* /*aurEff*/)
+    {
+        PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b49n_mycelial_ring_area::NoTriggerOnEnemies, EFFECT_1,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b49n_nightmare_swipe : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b49n_nightmare_swipe);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB49N::NightmareMauling });
+    }
+
+    void Drain()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        int32 const damage = GetHitDamage();
+        if (!caster || !target || damage <= 0 || !caster->HasAura(WcmeB49N::NightmareMauling) ||
+            !target->GetAuraEffect(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_WARLOCK, WcmeB49N::CorruptionFlag, 0, 0,
+                caster->GetGUID()))
+            return;
+        SpellInfo const* talent = sSpellMgr->GetSpellInfo(WcmeB49N::NightmareMauling);
+        HealInfo drain(caster, caster, uint32(std::max(1, CalculatePct(damage, WcmeB49N::NightmareDrainPct))), talent,
+            talent->GetSchoolMask());
+        caster->HealBySpell(drain);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b49n_nightmare_swipe::Drain);
+    }
+};
+
+class wcme_b49n_spell_data : public GlobalScript
+{
+public:
+    wcme_b49n_spell_data() : GlobalScript("wcme_b49n_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == WcmeB49N::MendingTidesHeal)
+            info->MaxAffectedTargets = 0;
+        else if (std::find(WcmeB49N::RingMushroomSpells.begin(), WcmeB49N::RingMushroomSpells.end(), info->Id) !=
+            WcmeB49N::RingMushroomSpells.end())
+            info->Effects[EFFECT_1].Amplitude = WcmeB49N::MushroomFuseMs;
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b49n_master_assassin_garrote);`n" +
+    "    RegisterSpellScript(spell_wcme_b49n_mending_tides_targets);`n" +
+    "    RegisterSpellScript(spell_wcme_b49n_mycelial_ring);`n" +
+    "    RegisterSpellScript(spell_wcme_b49n_mycelial_ring_area);`n" +
+    "    RegisterSpellScript(spell_wcme_b49n_nightmare_swipe);`n" +
+    "    new wcme_b49n_spell_data();`n")
+Set-Content $file $text -NoNewline
+}
