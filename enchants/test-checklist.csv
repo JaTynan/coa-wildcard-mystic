@@ -316,7 +316,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 008,852219,Bloom,404679,teach,".aura 852219, open your spellbook (once per family: .additem 404679 and use the altar instead)",the taught spell is in your spellbook and works,
 008,852013,Brilliant Slam,404473,teach,".aura 852013, open your spellbook (once per family: .additem 404473 and use the altar instead)",the taught spell is in your spellbook and works,
 008,851995,Burning Slam,404455,teach,".aura 851995, open your spellbook (once per family: .additem 404455 and use the altar instead)",the taught spell is in your spellbook and works,
-008,852310,Conduit,404770,teach,".aura 852310, open your spellbook (once per family: .additem 404770 and use the altar instead)",the taught spell is in your spellbook and works,
+353,852310,Conduit,404770,teach,".aura 852310, open your spellbook (once per family: .additem 404770 and use the altar instead)","Conduit rank 1 (278408) is in your spellbook and the bare zone pulse (278407) is not; with Lightning Shield up, Conduit eats the shield and its zone lasts 2 sec plus 1 sec per charge (needs the build)",
 008,954081,Deconstruction,1178439,teach,".aura 954081, open your spellbook (once per family: .additem 1178439 and use the altar instead)",the taught spell is in your spellbook and works,
 008,997082,Desolate Wind Bolt,132680,teach,".aura 997082, open your spellbook (once per family: .additem 132680 and use the altar instead)",the taught spell is in your spellbook and works,
 008,997121,Devastating Pound,134871,teach,".aura 997121, open your spellbook (once per family: .additem 134871 and use the altar instead)",the taught spell is in your spellbook and works,

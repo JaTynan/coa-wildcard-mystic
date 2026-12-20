@@ -18302,14 +18302,11 @@ Set-Content $file $text -NoNewline
 # - Charged Thunder (283374, also its Mystic Enchant 1692971): Stormstrike refills Lightning Shield (any copy: stock,
 #   CoA, Thunder Hide) to its full charges. Its helper 283375 added 99 charges with no cap instead.
 #   spell_wcme_b34c_charged_thunder_refill is bound to 283375 in the batch's sql/enchants rows.
-# - Poison Bomb Combo (284168, also its Mystic Enchant 1692985): Poison Bomb (284169) strikes for Nature damage (284166)
-#   only while the caster holds Poison Bomb Combo, as the talent's text says; every Poison Bomb struck before.
-#   spell_wcme_b34c_poison_bomb_strike is bound to 284169.
 # - Flame Throwing (Wildcard ranks 11100, 12353 and 812352): rank 3 now reaches every damaging spell, as ranks 1-2 do
 #   (it reached every mage spell instead); the ranks' unlisted +2/4/6 to the first value of every mage spell is gone;
 #   and only the highest Flame Throwing range bonus counts on a spell (the CoA copies 1111100 and 1112353 and their
 #   Mystic Enchant 1312353 are the similar effects), as the text says.
-Write-Host "Patch: ability review batch 34 group C (Conduit, Charged Thunder, Poison Bomb Combo, Flame Throwing)"
+Write-Host "Patch: ability review batch 34 group C (Conduit, Charged Thunder, Flame Throwing)"
 & {
 $file = 'core/src/server/coa/AscensionHeroShaman.cpp'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
@@ -18339,7 +18336,6 @@ $class = @'
 namespace WcmeB34C
 {
 static constexpr uint32 LightningShieldFamilyFlag0 = 0x400;
-static constexpr uint32 PoisonBombCombo = 284168;
 }
 
 class spell_wcme_b34c_charged_thunder_refill : public SpellScript
@@ -18376,31 +18372,10 @@ class spell_wcme_b34c_charged_thunder_refill : public SpellScript
     }
 };
 
-class spell_wcme_b34c_poison_bomb_strike : public SpellScript
-{
-    PrepareSpellScript(spell_wcme_b34c_poison_bomb_strike);
-
-    void SkipWithoutCombo(SpellEffIndex effIndex)
-    {
-        Unit* caster = GetCaster();
-        if (!caster || !caster->HasAura(WcmeB34C::PoisonBombCombo))
-            PreventHitDefaultEffect(effIndex);
-    }
-
-    void Register() override
-    {
-        OnEffectHit += SpellEffectFn(spell_wcme_b34c_poison_bomb_strike::SkipWithoutCombo, EFFECT_2,
-            SPELL_EFFECT_TRIGGER_MISSILE);
-        OnEffectHitTarget += SpellEffectFn(spell_wcme_b34c_poison_bomb_strike::SkipWithoutCombo, EFFECT_2,
-            SPELL_EFFECT_TRIGGER_MISSILE);
-    }
-};
-
 
 '@
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
-$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b34c_charged_thunder_refill);`n" +
-    "    RegisterSpellScript(spell_wcme_b34c_poison_bomb_strike);`n")
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b34c_charged_thunder_refill);`n")
 Set-Content $file $text -NoNewline
 }
 & {
