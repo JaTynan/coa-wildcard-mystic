@@ -19462,3 +19462,424 @@ $vigilNew = @'
 $text = $text.Replace($vigil, $vigilNew.Replace("`r`n", "`n"))
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 38 group A (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Hypnosis (Druid ability 42037, 955072): its sleep lasts at most 6 sec on players, as its text says (the core gave
+#   the general 10 sec). The second copy (2305072), whose own text names 8 sec, lasts at most 8 sec on players.
+# - Mass Entanglement (Druid ability 41967, 954507): its root lasts at most 6 sec on players. When a rooted enemy's
+#   root breaks early (damage, a dispel or a removal effect; not when it runs out), that enemy is slowed by Crippling
+#   Vines (954499), which nothing cast (spell_wcme_b38a_mass_entanglement_vines). Its cannot-miss flag is in the rows.
+# - Improved Moonfire (Druid talent 40509, rank 3 816823): the capstone. A direct Arcane critical hit on a target
+#   that has the caster's Moonfire deals one extra tick of that Moonfire, at most once every 1.5 sec
+#   (spell_wcme_b38a_improved_moonfire on the companion 816824, which rank 3 now grants through the rows).
+# - Absolute Hellfire (talent 37537, 284789; Mystic Enchant 1693287 teaches it): Flamestrike and Meteor damage marks
+#   the target (284790, 3 sec), and each Rain of Fire hit on a marked target adds the talent's Fire damage (284788)
+#   (spell_wcme_b38a_absolute_hellfire). Nothing did either.
+# - Absolute Zero (285148, 983166, 1589093 and the Mystic Enchants that teach them): the stun comes only when the
+#   target reaches the slow's full 5 stacks, which are then cleared (spell_wcme_b38a_absolute_zero); every tick
+#   stunned before.
+Write-Host "Patch: ability review batch 38 group A (Hypnosis, Entanglement, Improved Moonfire, Absolute Hellfire, Zero)"
+& {
+$file = 'core/src/server/game/Spells/SpellMgr.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$amphibimorph = @'
+    // Amphibimorph's tooltip specifies eight seconds against players, before diminishing returns.
+    if (spellproto->SpellFamilyName == 19 && spellproto->Id == 500952)
+        return 8 * IN_MILLISECONDS;
+
+'@
+$amphibimorph = $amphibimorph.Replace("`r`n", "`n")
+$found = ([regex]::Matches($text, [regex]::Escape($amphibimorph))).Count
+if ($found -ne 1) { throw 'Core changed: SpellMgr.cpp has no single Amphibimorph player limit' }
+$limits = @'
+    // Wildcard (patch 55): Hypnosis and Mass Entanglement state six seconds against players; the Hypnosis copy
+    // 2305072 states eight.
+    if (spellproto->Id == 955072 || spellproto->Id == 954507)
+        return 6 * IN_MILLISECONDS;
+    if (spellproto->Id == 2305072)
+        return 8 * IN_MILLISECONDS;
+
+'@
+$text = $text.Replace($amphibimorph, $amphibimorph + $limits.Replace("`r`n", "`n"))
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 38 group A (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB38A
+{
+static constexpr uint32 CripplingVines = 954499;
+static constexpr uint32 HellfireBurst = 284788;
+static constexpr uint32 HellfireMark = 284790;
+
+inline bool Named(SpellInfo const* spell, std::string_view name)
+{
+    return spell && spell->SpellName[LOCALE_enUS] && name == spell->SpellName[LOCALE_enUS];
+}
+
+inline bool MarksForHellfire(SpellInfo const* spell)
+{
+    return Named(spell, "Flamestrike") || Named(spell, "Meteor");
+}
+}
+
+class spell_wcme_b38a_mass_entanglement_vines : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b38a_mass_entanglement_vines);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB38A::CripplingVines });
+    }
+
+    void SlowOnBreak(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        AuraRemoveMode const removeMode = GetTargetApplication()->GetRemoveMode();
+        if (removeMode != AURA_REMOVE_BY_DEFAULT && removeMode != AURA_REMOVE_BY_ENEMY_SPELL)
+            return;
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (!caster || !target->IsAlive() || !caster->IsInMap(target))
+            return;
+        caster->CastSpell(target, WcmeB38A::CripplingVines, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b38a_mass_entanglement_vines::SlowOnBreak, EFFECT_0,
+            SPELL_AURA_MOD_ROOT, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b38a_improved_moonfire : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b38a_improved_moonfire);
+
+    AuraEffect const* OwnMoonfire(Unit* target) const
+    {
+        ObjectGuid const owner = GetTarget()->GetGUID();
+        for (AuraEffect const* dot : target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+            if (dot->GetCasterGUID() == owner && WcmeB38A::Named(dot->GetSpellInfo(), "Moonfire"))
+                return dot;
+        return nullptr;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* target = eventInfo.GetActionTarget();
+        return target && target != GetTarget() && target->IsAlive() && eventInfo.GetDamageInfo() &&
+            OwnMoonfire(target);
+    }
+
+    void ExtraTick(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* target = eventInfo.GetActionTarget();
+        AuraEffect const* dot = target ? OwnMoonfire(target) : nullptr;
+        if (!dot)
+            return;
+        if (AuraApplication* application = dot->GetBase()->GetApplicationOfTarget(target->GetGUID()))
+            dot->PeriodicTick(application, GetTarget());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b38a_improved_moonfire::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b38a_improved_moonfire::ExtraTick, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+class spell_wcme_b38a_absolute_hellfire : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b38a_absolute_hellfire);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB38A::HellfireBurst, WcmeB38A::HellfireMark });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* target = eventInfo.GetActionTarget();
+        if (!spell || !target || target == GetTarget() || !target->IsAlive() || !eventInfo.GetDamageInfo())
+            return false;
+        if (WcmeB38A::MarksForHellfire(spell))
+            return true;
+        return WcmeB38A::Named(spell, "Rain of Fire") &&
+            target->HasAura(WcmeB38A::HellfireMark, GetTarget()->GetGUID());
+    }
+
+    void MarkOrBurn(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* target = eventInfo.GetActionTarget();
+        if (!target)
+            return;
+        uint32 const spell = WcmeB38A::MarksForHellfire(eventInfo.GetSpellInfo()) ? WcmeB38A::HellfireMark :
+            WcmeB38A::HellfireBurst;
+        GetTarget()->CastSpell(target, spell, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b38a_absolute_hellfire::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b38a_absolute_hellfire::MarkOrBurn, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b38a_absolute_zero : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b38a_absolute_zero);
+
+    void HoldStun(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void StunAtFullStacks()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || !target->IsAlive())
+            return;
+        SpellInfo const* chill = sSpellMgr->GetSpellInfo(GetSpellInfo()->Effects[EFFECT_1].TriggerSpell);
+        uint32 const stun = GetSpellInfo()->Effects[EFFECT_2].TriggerSpell;
+        if (!chill || !sSpellMgr->GetSpellInfo(stun))
+            return;
+        Aura* stacks = target->GetAura(chill->Id, caster->GetGUID());
+        if (!stacks || stacks->GetStackAmount() < std::max<uint32>(chill->StackAmount, 1))
+            return;
+        stacks->Remove();
+        caster->CastSpell(target, stun, true);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunch += SpellEffectFn(spell_wcme_b38a_absolute_zero::HoldStun, EFFECT_2,
+            SPELL_EFFECT_TRIGGER_SPELL);
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b38a_absolute_zero::HoldStun, EFFECT_2,
+            SPELL_EFFECT_TRIGGER_SPELL);
+        AfterHit += SpellHitFn(spell_wcme_b38a_absolute_zero::StunAtFullStacks);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b38a_mass_entanglement_vines);`n" +
+    "    RegisterSpellScript(spell_wcme_b38a_improved_moonfire);`n" +
+    "    RegisterSpellScript(spell_wcme_b38a_absolute_hellfire);`n" +
+    "    RegisterSpellScript(spell_wcme_b38a_absolute_zero);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 38 group B (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Air Strike (Wildcard Hero ability 138337, 289365; Mystic Enchant 4906 teaches it): its blast (289366) always
+#   lands as a critical strike (wcme_b38b_spell_hooks, crit chance hook). The blast itself already fires when the
+#   marked zone runs out: the zone's single tick and its expiry fall in the same update, tick first.
+# - Arcane Vanguard (talent 16592, 299030; Mystic Enchant 4843): casting Charge or Intercept (every copy a player can
+#   cast) on a target that carries your Arcane Breach (299031) removes the mark, takes the time in 299032's first
+#   value (5 sec) off the remaining cooldown of every Blink copy, and after its second value (750 ms) casts the
+#   highest rank of Arcane Explosion you know, stock or CoA (wcme_b38b_spell_hooks, cast hook). The mark itself was
+#   already placed by the core's rule.
+# - Aligned with Time (talent 36871, 276367 and CoA 1576988; Mystic Enchants 1692916 and 1235689): the bonus the
+#   talent writes into the third value of your Time-bind bond (276344, CoA 1576859) and of Time-bound (276360) now
+#   raises the healing of your Align (276343, CoA 1576837, and Steward of Eternity's 986163) on an ally who carries your
+#   bond or Time-bound (Steward's 986164 and 986161 too) by the talent's 15% (spell_wcme_b38b_aligned_with_time).
+#   Nothing read that value for heals.
+# - Arrows of Fire and Arrows of Frost (281674 and 281667, CoA 1580583 and 1580560; Mystic Enchants 4646, 4645,
+#   1235239, 1235238): each ranged hit, Auto Shot included, costs the mana share in the mana spell's value (281668 or
+#   1580561: 2% of maximum mana) and then fires the arrow; without that mana no arrow fires
+#   (spell_wcme_b38b_arrows). The batch's proc rows fire them and keep the aura's third effect (the spell that
+#   removes both arrows) from firing; a spell group makes the two arrows replace each other.
+Write-Host "Patch: ability review batch 38 group B (Air Strike, Arcane Vanguard, Aligned with Time, Arrows)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 38 group B (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB38B
+{
+static constexpr uint32 AirStrikeBlast = 289366;
+static constexpr uint32 ArcaneBreach = 299031;
+static constexpr uint32 ArcaneVanguardTimings = 299032;
+static constexpr int32 BlinkCutFallbackMs = 5000;
+static constexpr int32 ExplosionDelayFallbackMs = 750;
+static constexpr std::array<uint32, 2> ArcaneExplosionFirstRanks = { 1449, 1101449 };
+static constexpr std::array<uint32, 7> Blinks = { 1953, 1101953, 100009, 688600, 688601, 688602, 688603 };
+static constexpr std::array<uint32, 5> TimeBonds = { 276344, 1576859, 276360, 986164, 986161 };
+static constexpr std::array<uint32, 2> AlignedWithTime = { 276367, 1576988 };
+
+bool IsVanguardGapCloser(uint32 spellId)
+{
+    switch (spellId)
+    {
+        case 100: case 6178: case 11578:
+        case 1100100: case 1106178: case 1111578:
+        case 688604: case 688605: case 688606: case 688607:
+        case 954617: case 42003:
+        case 20252: case 1120252:
+            return true;
+        default:
+            return false;
+    }
+}
+
+int32 TimingOr(uint8 effIndex, int32 fallback)
+{
+    SpellInfo const* timings = sSpellMgr->GetSpellInfo(ArcaneVanguardTimings);
+    if (!timings)
+        return fallback;
+    int32 const value = timings->Effects[effIndex].CalcValue();
+    return value > 0 ? value : fallback;
+}
+
+uint32 HighestKnownArcaneExplosion(Player const* player)
+{
+    uint32 best = 0;
+    uint8 bestRank = 0;
+    for (uint32 firstRank : ArcaneExplosionFirstRanks)
+        for (uint32 id = sSpellMgr->GetLastSpellInChain(firstRank); id; id = sSpellMgr->GetPrevSpellInChain(id))
+            if (player->HasSpell(id))
+            {
+                uint8 const rank = sSpellMgr->GetSpellRank(id);
+                if (rank > bestRank)
+                {
+                    best = id;
+                    bestRank = rank;
+                }
+                break;
+            }
+    return best;
+}
+}
+
+class wcme_b38b_spell_hooks : public AllSpellScript
+{
+public:
+    wcme_b38b_spell_hooks() : AllSpellScript("wcme_b38b_spell_hooks", { ALLSPELLHOOK_ON_CAST,
+        ALLSPELLHOOK_ON_CRIT_CHANCE }) { }
+
+    void OnSpellCritChance(Spell* spell, Unit* /*target*/, float& chance) override
+    {
+        if (spell && spell->GetSpellInfo()->Id == WcmeB38B::AirStrikeBlast)
+            chance = 100.0f;
+    }
+
+    void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* info, bool /*skipCheck*/) override
+    {
+        if (!spell || !caster || !info || !WcmeB38B::IsVanguardGapCloser(info->Id))
+            return;
+        Player* player = caster->ToPlayer();
+        Unit* target = spell->m_targets.GetUnitTarget();
+        if (!player || !target)
+            return;
+        Aura* breach = target->GetAura(WcmeB38B::ArcaneBreach, player->GetGUID());
+        if (!breach)
+            return;
+        breach->Remove();
+        int32 const blinkCut = WcmeB38B::TimingOr(EFFECT_0, WcmeB38B::BlinkCutFallbackMs);
+        for (uint32 blink : WcmeB38B::Blinks)
+            if (player->HasSpellCooldown(blink))
+                player->ModifySpellCooldown(blink, -blinkCut);
+        uint32 const explosion = WcmeB38B::HighestKnownArcaneExplosion(player);
+        if (!explosion)
+            return;
+        int32 const delay = WcmeB38B::TimingOr(EFFECT_1, WcmeB38B::ExplosionDelayFallbackMs);
+        player->m_Events.AddEventAtOffset([player, explosion]()
+        {
+            if (player->IsInWorld() && player->IsAlive())
+                player->CastSpell(player, explosion, true);
+        }, Milliseconds(delay));
+    }
+};
+
+class spell_wcme_b38b_aligned_with_time : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b38b_aligned_with_time);
+
+    void RaiseHeal()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || GetHitHeal() <= 0)
+            return;
+        bool bound = false;
+        for (uint32 bond : WcmeB38B::TimeBonds)
+            bound = bound || target->HasAura(bond, caster->GetGUID());
+        if (!bound)
+            return;
+        int32 bonusPct = 0;
+        for (uint32 talent : WcmeB38B::AlignedWithTime)
+            if (AuraEffect const* effect = caster->GetAuraEffect(talent, EFFECT_0))
+                bonusPct = std::max(bonusPct, effect->GetAmount());
+        if (bonusPct <= 0)
+            return;
+        int32 heal = GetHitHeal();
+        SetHitHeal(AddPct(heal, bonusPct));
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_wcme_b38b_aligned_with_time::RaiseHeal);
+    }
+};
+
+class spell_wcme_b38b_arrows : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b38b_arrows);
+
+    uint32 ManaSpell() const
+    {
+        return GetId() == 1580583 || GetId() == 1580560 ? 1580561 : 281668;
+    }
+
+    int32 ManaCost() const
+    {
+        SpellInfo const* mana = sSpellMgr->GetSpellInfo(ManaSpell());
+        if (!mana)
+            return 0;
+        return CalculatePct(int32(GetTarget()->GetMaxPower(POWER_MANA)), mana->Effects[EFFECT_0].CalcValue());
+    }
+
+    bool CanPay(ProcEventInfo& eventInfo)
+    {
+        Spell const* shot = eventInfo.GetProcSpell();
+        if (shot && shot->IsTriggered() && !(eventInfo.GetTypeMask() & PROC_FLAG_DONE_RANGED_AUTO_ATTACK))
+            return false;
+        int32 const cost = ManaCost();
+        return cost > 0 && int32(GetTarget()->GetPower(POWER_MANA)) >= cost;
+    }
+
+    void PayMana(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        GetTarget()->ModifyPower(POWER_MANA, -ManaCost());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b38b_arrows::CanPay);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b38b_arrows::PayMana, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b38b_spell_hooks();`n" +
+    "    RegisterSpellScript(spell_wcme_b38b_aligned_with_time);`n" +
+    "    RegisterSpellScript(spell_wcme_b38b_arrows);`n")
+Set-Content $file $text -NoNewline
+}

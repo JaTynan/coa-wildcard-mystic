@@ -241,6 +241,9 @@ DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190010);
 -- Spell groups we add (review batch 36: Guile of Elune's party buffs 2190013, Feral Swiftness dodge passives 2190014).
 DELETE FROM `spell_group` WHERE `id` IN (2190013, 2190014);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190013, 2190014);
+-- Spell group we add (review batch 38: Arrows of Fire and Arrows of Frost replace each other), id 2190017.
+DELETE FROM `spell_group` WHERE `id` IN (2190017);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190017);
 -- Pet auras we add (file 195), listed in wcme_owned as spell_pet_auras.
 DELETE `p` FROM `spell_pet_auras` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_pet_auras' AND `o`.`id` = `p`.`spell`;
 -- Mystic Enchant cards we add or switch on (file 184, written by client-patch/custom_cards.py), read by the patched
