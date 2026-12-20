@@ -96,6 +96,10 @@ UPDATE `coa_mystic_enchant_proc` SET `conditions` = '', `consume_aura` = '' WHER
     `effect` = 2 AND `rule` = 0;
 -- The core's Pack Alpha (1579878) rule (file 346 limits it to targets that are not players), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 1579878 AND `effect` = 0 AND `rule` = 0;
+-- The core's Blink and you'll miss it! rule (batch 39 group B counts every school, creatures only), as the core
+-- ships it.
+UPDATE `coa_mystic_enchant_proc` SET `school_mask` = 126, `conditions` = '' WHERE `enchant_spell` = 272185 AND
+    `effect` = 1 AND `rule` = 0;
 -- Bonus rules we add to the core's Mystic Enchant bonus table (file 194): marked by a comment starting WCME:.
 DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%';
 -- The core's Precision Impact (1180200) Fireball and Pyroblast rule (file 343 adds the Meteor burns), as the core ships it.
@@ -244,6 +248,9 @@ DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190013, 2190014);
 -- Spell group we add (review batch 38: Arrows of Fire and Arrows of Frost replace each other), id 2190017.
 DELETE FROM `spell_group` WHERE `id` IN (2190017);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190017);
+-- Spell group we add (review batch 39 group A2: Unleashed Storm with the spell damage taken debuffs), id 2190020, and
+-- its row inside the core's group 1101.
+DELETE FROM `spell_group` WHERE `id` IN (2190020) OR (`id` = 1101 AND `spell_id` = -2190020);
 -- Pet auras we add (file 195), listed in wcme_owned as spell_pet_auras.
 DELETE `p` FROM `spell_pet_auras` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_pet_auras' AND `o`.`id` = `p`.`spell`;
 -- Mystic Enchant cards we add or switch on (file 184, written by client-patch/custom_cards.py), read by the patched
