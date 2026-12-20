@@ -1,15 +1,16 @@
 # Party bots catch up (James, 20 Dec 2026: party bots "sometimes get a bit left behind ... a sneaky invisible buff to
 # make the bots out of combat walk/ride a little bit faster than the player to keep up, like a mario kart catchup
 # mechanic"). A bot in a real player's party (patch A4's test: not a raid, not a battleground or arena) that is out of
-# combat, behind the player (not in front, so a tank bot leading the way is left alone) and more than
-# AiPlayerbot.WildcardPartyCatchUpDistance yards (10) away runs, rides, flies and swims
-# AiPlayerbot.WildcardPartyCatchUpPct percent faster (15), growing with the gap up to three times that at three times
-# the distance (in 5% steps), until it is back within half the distance.
+# combat, behind the player (outside the player's front half, so a tank bot leading the way is usually left alone) and
+# more than AiPlayerbot.WildcardPartyCatchUpDistance yards (10) away runs, rides, flies and swims
+# AiPlayerbot.WildcardPartyCatchUpPct percent faster (15), twice that from twice the distance and three times that from
+# three times the distance (never more than 50%), until it is back within half the distance. Bands, not a smooth curve,
+# so the speed changes rarely.
 # No aura: a rate on the player object that Unit::UpdateSpeed multiplies in before slows and caps, so it shows no
 # buff, stacks with mounts and speed buffs, keeps speed caps such as Crusader's Brand, and every later speed update
 # keeps it. Other bots and real players keep 1.0.
 # Needs 54-racial-plainsrunning.ps1 (the WcmeHerdBonus member it anchors on) and A4-party-bots-react-faster.ps1
-# (InRealPlayerParty and coaPartyPace). Setting AiPlayerbot.WildcardPartyCatchUpPct (0 = off, 0 to 50) and
+# (InRealPlayerParty and coaPartyPace). Setting AiPlayerbot.WildcardPartyCatchUpPct (0 = off, 0 to 25) and
 # AiPlayerbot.WildcardPartyCatchUpDistance (yards, 3 to 40), read at server start. Run by the build from the workspace
 # root. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -51,7 +52,7 @@ Edit-Core "$src/PlayerbotAIConfig.h" $anchor ($anchor + @'
 $anchor = '        pvpProhibitedAreaIds);'
 Edit-Core "$src/PlayerbotAIConfig.cpp" $anchor ($anchor + @'
 
-    wildcardPartyCatchUpPct = std::min<uint32>(sConfigMgr->GetOption<uint32>("AiPlayerbot.WildcardPartyCatchUpPct", 0), 50);
+    wildcardPartyCatchUpPct = std::min<uint32>(sConfigMgr->GetOption<uint32>("AiPlayerbot.WildcardPartyCatchUpPct", 0), 25);
     wildcardPartyCatchUpDistance =
         std::clamp(sConfigMgr->GetOption<float>("AiPlayerbot.WildcardPartyCatchUpDistance", 10.0f), 3.0f, 40.0f);
 '@) 'the end of the pvpProhibitedAreaIds read'
@@ -84,9 +85,8 @@ void PlayerbotAI::UpdatePartyCatchUp()
         float const behind = bot->GetExactDist2d(master);
         if (behind > (bot->WildcardCatchUpRate > 1.0f ? start / 2.0f : start))
         {
-            float const gapScale = std::clamp(behind / start, 1.0f, 3.0f);
-            float const boost = sPlayerbotAIConfig.wildcardPartyCatchUpPct / 100.0f * gapScale;
-            rate = 1.0f + std::round(boost * 20.0f) / 20.0f;
+            float const band = std::clamp(std::floor(behind / start), 1.0f, 3.0f);
+            rate = 1.0f + std::min(sPlayerbotAIConfig.wildcardPartyCatchUpPct / 100.0f * band, 0.5f);
         }
     }
 
