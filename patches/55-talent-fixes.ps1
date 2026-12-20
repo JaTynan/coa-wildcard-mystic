@@ -26316,9 +26316,10 @@ Set-Content $file $text -NoNewline
 #   target (280272, whose data then grants 280273 and clears the stacks) (spell_wcme_b49m_macro_gravity).
 # - Maelstrom (talent 37072, 278420): Lightning Overload damage (45284, 45297, 1145284, 1145297) adds a stack of
 #   278422, Stormstrike (main hand) and Lava Burst damage add two; Earth Shock at full stacks spends them for
-#   Unleashed Maelstrom (278424) (spell_wcme_b49m_maelstrom). While it lasts, critical Lava Burst and direct Shaman
-#   Nature damage shocks the target for 70% of the damage through Maelstrom (278423)
-#   (spell_wcme_b49m_unleashed_maelstrom).
+#   Unleashed Maelstrom (278424) (spell_wcme_b49m_maelstrom). Stormstrike, Lava Burst and Earth Shock are matched by
+#   their own spell ids (stock and CoA), not by family flags other Hero abilities share. While it lasts, critical
+#   Lava Burst and direct Shaman Nature damage shocks the target for 70% of the damage through Maelstrom (278423),
+#   adding the ticks a running one has left (spell_wcme_b49m_unleashed_maelstrom).
 # - Maggot Trap (ability 37673, 285854; 92376): the released maggots (80473, 80474) fight like Snake Trap's snakes,
 #   with health scaled to every level and Deadly Poison (npc_wcme_b49m_maggot).
 # - Malediction (ability 138299, 289020): its 20% applies only to the next 5 direct spell hits on the target from
@@ -26353,9 +26354,13 @@ static constexpr uint32 MaelstromStack = 278422;
 static constexpr uint32 UnleashedMaelstrom = 278424;
 static constexpr uint32 MaelstromShock = 278423;
 static constexpr std::array<uint32, 4> Overloads = { { 45284, 45297, 1145284, 1145297 } };
-static constexpr uint32 EarthShockFlag = 0x100000;
-static constexpr uint32 StormstrikeFlag = 0x10;
-static constexpr uint32 LavaBurstFlag = 0x1000;
+static constexpr std::array<uint32, 13> StormstrikeMainHand = { { 32175, 32539, 32540, 32541, 32542, 32543, 32544,
+    32545, 254098, 255923, 1132175, 1232175, 1578593 } };
+static constexpr std::array<uint32, 9> LavaBursts = { { 51505, 51559, 60043, 954954, 954955, 954956, 954957, 1151505,
+    1160043 } };
+static constexpr std::array<uint32, 23> EarthShocks = { { 8042, 8044, 8045, 8046, 10412, 10413, 10414, 25454, 49230,
+    49231, 150115, 377466, 1108042, 1108044, 1108045, 1108046, 1110412, 1110413, 1110414, 1125454, 1149230, 1149231,
+    1408546 } };
 static constexpr uint32 Malediction = 289021;
 static constexpr uint8 MaledictionHits = 5;
 static constexpr uint32 MaggotPoison = 34657;
@@ -26548,18 +26553,16 @@ class spell_wcme_b49m_maelstrom : public AuraScript
     {
         if (WcmeB49M::IsOneOf(WcmeB49M::Overloads, spell->Id))
             return 1;
-        if (spell->SpellFamilyName != SPELLFAMILY_SHAMAN)
-            return 0;
-        if (spell->SpellFamilyFlags[1] & WcmeB49M::LavaBurstFlag)
+        if (WcmeB49M::IsOneOf(WcmeB49M::LavaBursts, spell->Id))
             return 2;
-        if ((spell->SpellFamilyFlags[1] & WcmeB49M::StormstrikeFlag) && damage->GetAttackType() != OFF_ATTACK)
+        if (WcmeB49M::IsOneOf(WcmeB49M::StormstrikeMainHand, spell->Id) && damage->GetAttackType() != OFF_ATTACK)
             return 2;
         return 0;
     }
 
     static bool IsEarthShock(SpellInfo const* spell)
     {
-        return spell->SpellFamilyName == SPELLFAMILY_SHAMAN && (spell->SpellFamilyFlags[0] & WcmeB49M::EarthShockFlag);
+        return WcmeB49M::IsOneOf(WcmeB49M::EarthShocks, spell->Id);
     }
 
     bool CheckProc(ProcEventInfo& eventInfo)
@@ -26613,8 +26616,7 @@ class spell_wcme_b49m_unleashed_maelstrom : public AuraScript
     static bool Shocks(SpellInfo const* spell)
     {
         return spell->SpellFamilyName == SPELLFAMILY_SHAMAN && spell->Id != WcmeB49M::MaelstromShock &&
-            ((spell->SpellFamilyFlags[1] & WcmeB49M::LavaBurstFlag) ||
-                (spell->GetSchoolMask() & SPELL_SCHOOL_MASK_NATURE));
+            (WcmeB49M::IsOneOf(WcmeB49M::LavaBursts, spell->Id) || (spell->GetSchoolMask() & SPELL_SCHOOL_MASK_NATURE));
     }
 
     bool CheckProc(ProcEventInfo& eventInfo)
@@ -26635,7 +26637,7 @@ class spell_wcme_b49m_unleashed_maelstrom : public AuraScript
         int32 total = CalculatePct(int32(damage->GetDamage()), power->GetAmount());
         if (AuraEffect const* running = enemy->GetAuraEffect(WcmeB49M::MaelstromShock, EFFECT_0, owner->GetGUID());
             running && running->GetId() == WcmeB49M::MaelstromShock)
-            total += running->GetAmount() * (running->GetBase()->GetDuration() / period);
+            total += running->GetAmount() * std::max(0, running->GetTotalTicks() - int32(running->GetTickNumber()));
         int32 const perTick = total / std::max(1, shock->GetMaxDuration() / period);
         if (perTick > 0)
             owner->CastCustomSpell(WcmeB49M::MaelstromShock, SPELLVALUE_BASE_POINT0, perTick, enemy, true);
@@ -26760,8 +26762,9 @@ Set-Content $file $text -NoNewline
 
 # ---- Ability review, batch 49 group N (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
 # - Master Assassin (talent 37147, 281555 and Mystic Enchant 1693344): while Shadow Dance (51713 or 1151713) is up, a
-#   Garrote (every stock and CoA rank) also strikes up to 3 more enemies within 10 yards of its target with the same
-#   Garrote; those extra Garrotes give no combo points (spell_wcme_b49n_master_assassin_garrote).
+#   Garrote (every stock and CoA rank) also lands on up to 3 more enemies within 10 yards of its target: the same
+#   rank's bleed from the rogue and that rank's silence (1330 or 1101330), nearest first, skipping enemies immune to
+#   the bleed; those extra Garrotes give no combo points (spell_wcme_b49n_master_assassin_garrote).
 # - Mending Tide (talent 36577, 272657 and Mystic Enchant 1692593): each Mending Tides heal (272661) reaches its holder
 #   and the 5 allies nearest to it (spell_wcme_b49n_mending_tides_targets, wcme_b49n_spell_data). The Epic copy
 #   (965309): any Improved Chain Heal rank a Hero can learn (30872, 30873, their CoA twins, 930872) arms the next
@@ -26769,8 +26772,9 @@ Set-Content $file $text -NoNewline
 # - Mycelial Ring (ability 138274, 281100-281105; Mystic Enchant 1725373 teaches it): grows 12 mushrooms of its rank
 #   (293540-293545) on the ring's edge, lays the ring of its rank (681291, 681552-681556) and, when the ring ends,
 #   heals up to 15 allies inside it (681301, 681557-681561) for the heal's base plus 65% of spell power
-#   (spell_wcme_b49n_mycelial_ring). The ring's own end trigger is kept from firing on enemies
-#   (spell_wcme_b49n_mycelial_ring_area); the mushrooms explode 2 sec after landing (wcme_b49n_spell_data). Every
+#   (spell_wcme_b49n_mycelial_ring). The ring's own end trigger is kept from firing on enemies (ranks 2-6
+#   spell_wcme_b49n_mycelial_ring_area; rank 1's is already inert in the core); the mushrooms explode 2 sec after
+#   landing (wcme_b49n_spell_data). Every
 #   rank is usable in any form, Tree of Wrath (form 48) included (SpellInfo.cpp).
 # - Mystical Pursuit (talent 12007, 299984 and Mystic Enchant 4830): with a Mystical Pursuit charge (299985), an
 #   off-hand auto attack triggers Seal of Arcane Wrath (277854) as its off-hand strike (299992, off-hand weapon speed),
@@ -26893,10 +26897,20 @@ std::list<Unit*> GarroteVictims(Unit* rogue, Unit* target)
     });
     enemies.sort([target](Unit* first, Unit* second)
         { return target->GetExactDist(first) < target->GetExactDist(second); });
-    if (enemies.size() > MasterAssassinExtraTargets)
-        enemies.resize(MasterAssassinExtraTargets);
     return enemies;
 }
+
+struct RingAllyCheck
+{
+    Unit const* caster;
+    Position center;
+    float radius;
+
+    bool operator()(Unit* unit) const
+    {
+        return unit->IsAlive() && unit->GetExactDist(&center) <= radius && caster->IsFriendlyTo(unit);
+    }
+};
 
 void RingHeal(Unit* caster, Position const& center, uint32 healId, float radius, uint32 mapId, uint32 instanceId)
 {
@@ -26904,12 +26918,10 @@ void RingHeal(Unit* caster, Position const& center, uint32 healId, float radius,
     if (!heal || !caster->IsInWorld() || !caster->IsAlive() || caster->GetMapId() != mapId ||
         caster->GetInstanceId() != instanceId)
         return;
-    float const reach = caster->GetExactDist(&center) + radius;
     std::list<Unit*> allies;
-    Acore::AnyFriendlyUnitInObjectRangeCheck check(caster, caster, reach);
-    Acore::UnitListSearcher<Acore::AnyFriendlyUnitInObjectRangeCheck> searcher(caster, allies, check);
-    Cell::VisitObjects(caster, searcher, reach);
-    allies.remove_if([&center, radius](Unit* ally) { return ally->GetExactDist(&center) > radius; });
+    RingAllyCheck check{ caster, center, radius };
+    Acore::UnitListSearcher<RingAllyCheck> searcher(caster, allies, check);
+    Cell::VisitObjects(center.GetPositionX(), center.GetPositionY(), caster->GetMap(), searcher, radius);
     allies.sort([&center](Unit* first, Unit* second)
         { return first->GetExactDist(&center) < second->GetExactDist(&center); });
     if (heal->MaxAffectedTargets && allies.size() > heal->MaxAffectedTargets)
@@ -26925,36 +26937,34 @@ class spell_wcme_b49n_master_assassin_garrote : public SpellScript
 {
     PrepareSpellScript(spell_wcme_b49n_master_assassin_garrote);
 
-    bool IsExtraGarrote()
-    {
-        SpellInfo const* trigger = GetTriggeringSpell();
-        return trigger && trigger->Id == WcmeB49N::MasterAssassin;
-    }
-
-    void NoComboPoints(SpellEffIndex effIndex)
-    {
-        if (IsExtraGarrote())
-            PreventHitDefaultEffect(effIndex);
-    }
-
     void Spread()
     {
         Unit* caster = GetCaster();
         Unit* target = GetHitUnit();
-        if (!caster || !target || IsExtraGarrote() || target != GetExplTargetUnit() ||
-            !caster->HasAura(WcmeB49N::ShadowDance))
+        SpellInfo const* garrote = GetSpellInfo();
+        if (!caster || !target || target != GetExplTargetUnit() || !caster->HasAura(WcmeB49N::ShadowDance))
             return;
         AuraEffect const* talent = caster->GetAuraEffect(WcmeB49N::MasterAssassin, EFFECT_0);
         if (!talent || talent->GetId() != WcmeB49N::MasterAssassin)
             return;
+        uint32 const silence = garrote->Effects[EFFECT_2].Effect == SPELL_EFFECT_TRIGGER_SPELL ?
+            garrote->Effects[EFFECT_2].TriggerSpell : 0;
+        std::size_t landed = 0;
         for (Unit* enemy : WcmeB49N::GarroteVictims(caster, target))
-            caster->CastSpell(enemy, GetSpellInfo()->Id, true, nullptr, talent);
+        {
+            if (landed == WcmeB49N::MasterAssassinExtraTargets)
+                break;
+            if (!caster->AddAura(garrote, 1 << EFFECT_0, enemy))
+                continue;
+            ++landed;
+            enemy->EngageWithTarget(caster);
+            if (silence && sSpellMgr->GetSpellInfo(silence))
+                caster->CastSpell(enemy, silence, true);
+        }
     }
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_wcme_b49n_master_assassin_garrote::NoComboPoints, EFFECT_1,
-            SPELL_EFFECT_ADD_COMBO_POINTS);
         AfterHit += SpellHitFn(spell_wcme_b49n_master_assassin_garrote::Spread);
     }
 };

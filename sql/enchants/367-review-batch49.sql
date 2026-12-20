@@ -11,13 +11,16 @@
 --    Macro-Gravity stuns the target (280272); the stun's own data then clears the stacks and gives 30 sec of
 --    immunity (280273).
 -- 3. Maelstrom (talent 37072, 278420): it had no proc row. With the build Lightning Overload damage adds a stack,
---    Stormstrike and Lava Burst add two, and Earth Shock at 40 stacks spends them for Unleashed Maelstrom (278424):
---    for 12 sec critical Lava Burst and direct Shaman Nature damage add 70% of the hit as Nature damage over 4 sec
---    (278423). Its Mystic Enchant is not offered.
+--    Stormstrike and Lava Burst add two (matched by their own spell ids, not by flags other Hero abilities share),
+--    and Earth Shock at 40 stacks spends them for Unleashed Maelstrom (278424): for 12 sec critical Lava Burst and
+--    direct Shaman Nature damage add 70% of the hit as Nature damage over 4 sec (278423). Its Mystic Enchant is not
+--    offered.
 -- 4. Maggot Trap (ability 37673, 285854; Mystic Enchant 4753 teaches it; Mystic Enchant 4248 teaches 92376): the
 --    trap object 80163 and the two maggots (80473, 80474) did not exist. The trap is a copy of Snake Trap's object
 --    (183957) that casts 92377 (two maggots of each kind for 15 sec); the maggots are copies of the Venomous Snake
---    (19833) with the Maggot model (16030). With the build they fight the trapped enemy like the snakes do.
+--    (19833) with the Maggot model (16030). With the build they fight the trapped enemy like the snakes do. Before
+--    the build the trap works and the maggots appear, but they stand idle for their 15 sec (NullCreatureAI). Each of
+--    80163, 80473 and 80474 is made only if the world data does not already have it.
 -- 5. Malediction (ability 138299, 289020; Mystic Enchant 1725276 teaches it): its damage over time takes 10% of spell
 --    power and 6.5% of attack power per tick. With the build its 20% applies only to the next 5 direct spell hits
 --    from the caster, its pets or guardians.
@@ -92,8 +95,9 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 -- come with the next server build (patch 55's batch 49 group N section).
 -- 1. Master Assassin (talent 37147, 281555; Mystic Enchant 1693344): the core's rule gives the bleed bonus (281562)
 --    only for the stock Shadow Dance; rule 200 gives it for the CoA Shadow Dance (1151713) too. With the build, a
---    Garrote (every stock and CoA rank) used while Shadow Dance is up also lands on up to 3 more enemies within 10
---    yards of its target, and those extra Garrotes give no combo points.
+--    Garrote (every stock and CoA rank) used while Shadow Dance is up also puts the same rank's bleed and silence on up
+--    to 3 more enemies within 10 yards of its target (enemies immune to the bleed are skipped), and those extra
+--    Garrotes give no combo points.
 -- 2. Mending Tide (talent 36577, 272657; Mystic Enchant 1692593): the Mending Tides heal (272661) takes the text's
 --    0.02413 of spell power and 0.005 of attack power. With the build each pulse heals its holder and the 5 allies
 --    nearest to it. The Epic copy (965309): with the build any Improved Chain Heal rank a Hero can learn arms the next
@@ -102,10 +106,14 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 -- 3. Mycelial Ring (ability 138274, 281100-281105; Mystic Enchant 1725373 teaches it): each mushroom's explosion
 --    (293550-293555) takes the text's 0.35 of spell power. With the build the ring grows 12 mushrooms on its edge,
 --    deals its Nature damage every second for 10 sec to enemies inside, and at its end heals up to 15 allies inside for
---    the heal's base plus 65% of spell power; the mushrooms explode 2 sec after landing.
--- 4. Mystical Pursuit (talent 12007, 299984; Mystic Enchant 4830): rule 200 adds rank 1 Arcane Missiles' damage spell
---    (7268), which the core's rule leaves out, so every rank grants the two charges. With the build an off-hand auto
---    attack with a charge triggers Seal of Arcane Wrath from the off-hand (299992) and uses up the charge.
+--    the heal's base plus 65% of spell power; the mushrooms explode 2 sec after landing. Ranks 2-6 of the ring
+--    (681552-681556) get a script that keeps the ring's own end trigger off enemies; rank 1 (681291, shared with the
+--    Venomancer) is left alone because the core already makes that effect inert.
+-- 4. Mystical Pursuit (talent 12007, 299984; Mystic Enchant 4830): rule 200 adds the damage spells of stock Arcane
+--    Missiles ranks 1 and 2 (7268, 7271) and the rank 1 damage spells of the other Arcane Missiles chains (12000016,
+--    12000038, 12000060, 12000082, 12000104), which the core's rule leaves out, so every rank grants the two charges.
+--    With the build an off-hand auto attack with a charge triggers Seal of Arcane Wrath from the off-hand (299992) and
+--    uses up the charge.
 -- 5. Nightmare Mauling (talent 36471, 271401; Mystic Enchant 1692511): with the build Swipe (Bear) (every stock and CoA
 --    rank) heals you for 15% of the damage it deals to each target with your Corruption.
 -- The rules' comments start WCME:; the spell_bonus_data rows are listed in wcme_owned (the core has none for these
@@ -133,10 +141,10 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
     `chance_per_combo`, `comment`) VALUES
 (281555, 1, 200, 'cast', 0, '1151713', 100, 0, '', '', '', '', '', 0, 0,
     'WCME: Master Assassin: the CoA Shadow Dance grants the bleed bonus too'),
-(299984, 0, 200, 'damage', 0, '7268', 100, 0, '', '', '', '', '', 0, 0,
-    'WCME: Mystical Pursuit: rank 1 Arcane Missiles grants a charge too'),
-(299984, 1, 200, 'damage', 0, '7268', 100, 0, '', '', '', '', '', 0, 0,
-    'WCME: Mystical Pursuit: rank 1 Arcane Missiles grants the second charge too');
+(299984, 0, 200, 'damage', 0, '7268 7271 12000016 12000038 12000060 12000082 12000104', 100, 0, '', '', '', '', '',
+    0, 0, 'WCME: Mystical Pursuit: Arcane Missiles ranks 1 and 2 grant a charge too'),
+(299984, 1, 200, 'damage', 0, '7268 7271 12000016 12000038 12000060 12000082 12000104', 100, 0, '', '', '', '', '',
+    0, 0, 'WCME: Mystical Pursuit: Arcane Missiles ranks 1 and 2 grant the second charge too');
 
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (703, 8631, 8632, 8633, 11289, 11290, 26839, 26884, 48675, 48676,
     1100703, 1108631, 1108632, 1108633, 1111289, 1111290, 1126839, 1126884, 1148675, 1148676, 272661, 1101064,
@@ -164,7 +172,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (281100, 'spell_wcme_b49n_mycelial_ring'), (281101, 'spell_wcme_b49n_mycelial_ring'),
 (281102, 'spell_wcme_b49n_mycelial_ring'), (281103, 'spell_wcme_b49n_mycelial_ring'),
 (281104, 'spell_wcme_b49n_mycelial_ring'), (281105, 'spell_wcme_b49n_mycelial_ring'),
-(681291, 'spell_wcme_b49n_mycelial_ring_area'), (681552, 'spell_wcme_b49n_mycelial_ring_area'),
+(681552, 'spell_wcme_b49n_mycelial_ring_area'),
 (681553, 'spell_wcme_b49n_mycelial_ring_area'), (681554, 'spell_wcme_b49n_mycelial_ring_area'),
 (681555, 'spell_wcme_b49n_mycelial_ring_area'), (681556, 'spell_wcme_b49n_mycelial_ring_area'),
 (779, 'spell_wcme_b49n_nightmare_swipe'), (780, 'spell_wcme_b49n_nightmare_swipe'),
