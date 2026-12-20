@@ -28540,7 +28540,8 @@ Set-Content $file $text -NoNewline
 # - Seismic Shockwave (talent 37259, 282302 and Mystic Enchant 1693153): only melee abilities you use (not triggered,
 #   not Shockwave itself) grant the stack buff 282303 (spell_wcme_b52t_seismic_grant); Shockwave (46968 and the Reborn
 #   1146968) uses the stacks up after it lands, and at 3 stacks the Reborn copy reaches 5 yards further and stuns 1 sec
-#   longer through 1582591 (spell_wcme_b52t_seismic_shockwave). 46968's empowered wave was already chosen by
+#   longer through 1582591, held 500 ms so a cast that fails after BeforeCast cannot leave it up
+#   (spell_wcme_b52t_seismic_shockwave). 46968's empowered wave was already chosen by
 #   spell_wcme_shockwave_gate.
 # - Sentinel Glaive (ability 138256, 280900; the Starcaller copy 800506 outside class 26): its Arcane part adds 3% of
 #   the caster's maximum mana, the CoA Starcaller data's share for 800506 (spell_wcme_b52t_sentinel_glaive).
@@ -28552,7 +28553,11 @@ Set-Content $file $text -NoNewline
 #   (spell_wcme_b52t_shadow_born).
 # - Shadow Core (talent 37296, 283038 and Mystic Enchant 1692951; Mystic Enchant 2478, 410602): a Mind Blast you cast
 #   adds one Molten Core charge, applying Molten Core (71165) with one charge when none is up (283038), or refills an
-#   active Molten Core to its full charges (410602) (spell_wcme_b52t_shadow_core).
+#   active Molten Core to its full charges (410602); with none up 410602 applies one charge and Shadow Core Recovery
+#   (410603, 8 sec: blocks that grant, +6 Molten Core proc chance through its SpellAffect rows)
+#   (spell_wcme_b52t_shadow_core). With 410602, Molten Core being applied or refreshed applies Mind Core (410605)
+#   (spell_wcme_b52t_molten_core_mind_core); the next Mind Blast cast uses it up and deals its 20% more, the first
+#   value against player-controlled targets, the second against others (spell_wcme_b52t_mind_core_blast).
 Write-Host "Patch: ability review batch 52 group T (Seismic Shockwave, Sentinel Glaive, Servant of the Old Gods, Shadow Born, Shadow Core)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
@@ -28569,6 +28574,7 @@ namespace WcmeB52T
 static constexpr uint32 SeismicStacks = 282303;
 static constexpr uint8 SeismicFullStacks = 3;
 static constexpr uint32 SeismicReach = 1582591;
+static constexpr int32 SeismicReachHoldMs = 500;
 static constexpr uint32 RebornShockwave = 1146968;
 static constexpr std::array<uint32, 4> Shockwaves = { { 46968, 846968, 846969, 1146968 } };
 static constexpr uint8 StarcallerClass = 26;
@@ -28588,6 +28594,9 @@ static constexpr std::array<uint32, 79> ShadowburnLike = { { 17877, 17888, 18867
     997308, 997309, 997310, 997311, 997312, 997313, 997314, 997315, 1583607, 1583608, 1583609, 1583610, 1583611,
     1583612, 1583613, 1583614, 1583615, 1583616 } };
 static constexpr uint32 ShadowCoreRefill = 410602;
+static constexpr uint32 ShadowCoreCharge = 283038;
+static constexpr uint32 ShadowCoreRecovery = 410603;
+static constexpr uint32 MindCore = 410605;
 static constexpr uint32 MoltenCore = 71165;
 static constexpr std::array<uint32, 6> MoltenCores = { { 71165, 71162, 47383, 1171165, 1171162, 1147383 } };
 static constexpr std::array<uint32, 46> MindBlasts = { { 8092, 8102, 8103, 8104, 8105, 8106, 10945, 10946, 10947,
@@ -28646,6 +28655,11 @@ class spell_wcme_b52t_seismic_shockwave : public SpellScript
         if (!stacks || stacks->GetStackAmount() < WcmeB52T::SeismicFullStacks)
             return;
         caster->CastSpell(caster, WcmeB52T::SeismicReach, true);
+        if (Aura* reach = caster->GetAura(WcmeB52T::SeismicReach, caster->GetGUID()))
+        {
+            reach->SetMaxDuration(WcmeB52T::SeismicReachHoldMs);
+            reach->SetDuration(WcmeB52T::SeismicReachHoldMs);
+        }
         _reaching = true;
     }
 
@@ -28741,7 +28755,7 @@ class spell_wcme_b52t_shadow_core : public AuraScript
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ WcmeB52T::MoltenCore });
+        return ValidateSpellInfo({ WcmeB52T::MoltenCore, WcmeB52T::ShadowCoreRecovery });
     }
 
     bool CheckProc(ProcEventInfo& eventInfo)
@@ -28750,21 +28764,24 @@ class spell_wcme_b52t_shadow_core : public AuraScript
         SpellInfo const* spell = eventInfo.GetSpellInfo();
         if (!spell || !WcmeB52T::CastByOwner(owner, eventInfo) || !WcmeB52T::IsOneOf(WcmeB52T::MindBlasts, spell->Id))
             return false;
+        bool const enchant = GetId() == WcmeB52T::ShadowCoreRefill;
+        if (!enchant && owner->GetAura(WcmeB52T::ShadowCoreRefill, owner->GetGUID()))
+            return false;
         Aura* core = nullptr;
         for (uint32 id : WcmeB52T::MoltenCores)
             if ((core = owner->GetAura(id, owner->GetGUID())))
                 break;
-        if (GetId() == WcmeB52T::ShadowCoreRefill)
-        {
-            if (core)
-                core->SetCharges(core->CalcMaxCharges());
-            return false;
-        }
         if (core)
         {
-            core->SetCharges(uint8(std::min<int32>(core->GetCharges() + 1, core->CalcMaxCharges())));
+            uint8 const charges = enchant ? core->CalcMaxCharges() :
+                uint8(std::min<int32>(core->GetCharges() + 1, core->CalcMaxCharges()));
+            core->SetCharges(charges);
             return false;
         }
+        if (enchant && !owner->GetAura(WcmeB52T::ShadowCoreRecovery, owner->GetGUID()))
+            owner->CastSpell(owner, WcmeB52T::ShadowCoreRecovery, true);
+        else if (enchant && !owner->GetAura(WcmeB52T::ShadowCoreCharge, owner->GetGUID()))
+            return false;
         owner->CastSpell(owner, WcmeB52T::MoltenCore, true);
         if (Aura* fresh = owner->GetAura(WcmeB52T::MoltenCore, owner->GetGUID()))
             fresh->SetCharges(1);
@@ -28774,6 +28791,77 @@ class spell_wcme_b52t_shadow_core : public AuraScript
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_wcme_b52t_shadow_core::CheckProc);
+    }
+};
+
+class spell_wcme_b52t_molten_core_mind_core : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b52t_molten_core_mind_core);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB52T::MindCore });
+    }
+
+    void ChargeMindBlast(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* owner = GetTarget();
+        if (owner && owner->GetAura(WcmeB52T::ShadowCoreRefill, owner->GetGUID()))
+            owner->CastSpell(owner, WcmeB52T::MindCore, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b52t_molten_core_mind_core::ChargeMindBlast, EFFECT_0,
+            SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+    }
+};
+
+class spell_wcme_b52t_mind_core_blast : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b52t_mind_core_blast);
+
+    int32 _vsPlayers = 0;
+    int32 _vsMonsters = 0;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB52T::MindCore });
+    }
+
+    void SpendMindCore()
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        Aura* mindCore = caster->GetAura(WcmeB52T::MindCore, caster->GetGUID());
+        if (!mindCore)
+            return;
+        if (AuraEffect const* players = mindCore->GetEffect(EFFECT_0))
+            _vsPlayers = players->GetAmount();
+        if (AuraEffect const* monsters = mindCore->GetEffect(EFFECT_1))
+            _vsMonsters = monsters->GetAmount();
+        mindCore->Remove();
+    }
+
+    void Empower(SpellEffIndex /*effIndex*/)
+    {
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+        int32 const pct = target->IsControlledByPlayer() ? _vsPlayers : _vsMonsters;
+        if (pct <= 0)
+            return;
+        int32 damage = GetHitDamage();
+        AddPct(damage, pct);
+        SetHitDamage(damage);
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_wcme_b52t_mind_core_blast::SpendMindCore);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b52t_mind_core_blast::Empower, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
 
@@ -28822,6 +28910,8 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellScript(spell_wcme_b52t_servant_old_gods);`n" +
     "    RegisterSpellScript(spell_wcme_b52t_shadow_born);`n" +
     "    RegisterSpellScript(spell_wcme_b52t_shadow_core);`n" +
+    "    RegisterSpellScript(spell_wcme_b52t_molten_core_mind_core);`n" +
+    "    RegisterSpellScript(spell_wcme_b52t_mind_core_blast);`n" +
     "    new wcme_b52t_hooks();`n")
 Set-Content $file $text -NoNewline
 }

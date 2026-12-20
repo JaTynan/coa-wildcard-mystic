@@ -5,8 +5,11 @@
 --    buff it grants (288846) keeps its own data but holds one charge, so one Frost Strike, Heart Strike or Obliterate
 --    uses it (the stock end-of-cast spellmod charge path). With the build the same Judgement extends those diseases by
 --    2 sec each time, at most 6 sec past their normal length.
--- 2. Sacred Conduction (talent 16594, 998810; Mystic Enchant 4845 is the same spell): no rows besides the binding.
---    With the build new stacks of 998811 no longer refresh its duration.
+-- 2. Sacred Conduction (talent 16594, 998810; Mystic Enchant 4845 is the same spell): the stack buff (998811) is copied
+--    with an empty class mask and names its targets in wcme_spellaffect_dbc (969934-969938): the stock and CoA
+--    Lightning Bolt and Chain Lightning rank chains and the 688012 Chain Lightning chain, so it no longer raises Lava
+--    Beam, Fulmination, Thunder Bolt, Energy Bolt, Desolate Wind Bolt, Living Lightning or the Lightning Overload bolts
+--    (live after a restart). With the build new stacks of 998811 no longer refresh its duration.
 -- 3. Saronite Phalanx (talent 43109, 288825; Mystic Enchant 4294 is the same spell): the buff (288826) is copied with
 --    an empty class mask and names its targets in wcme_spellaffect_dbc (969900-969931): every Rune Strike, Shield Slam
 --    (including the six element Shield Slam talents) and Shield of Righteousness copy, so the stacks reach all three
@@ -16,7 +19,8 @@
 --    Bone Shield's maximum.
 -- 4. Searing Brand (ability 138343, 289443-289455; Mystic Enchant 4912 teaches it): ranks 2-13 take rank 1's spell
 --    power share per tick (spell_bonus_data on the first rank covers the chain). The dispel strike (289456) gets 150%
---    of spell power and a copy that ignores range and line of sight, since its caster may stand far from the dispeller.
+--    of spell power and a copy (keeping the client's name and rank) that ignores range and line of sight, since its
+--    caster may stand far from the dispeller.
 --    With the build dispelling Searing Brand makes its caster hit the dispeller with it.
 -- 5. Searing Rage (talent 37618, 285460 and Mystic Enchant 1693305; Mystic Enchant 4175, 986027): new proc rows let the
 --    stack buffs (285461, the enchant copy's 986031) see the end of a Lava Lash or Stormstrike cast. With the build
@@ -31,7 +35,7 @@
 -- run again: this file deletes its own rows before inserting. Not tested in game: unverified.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_dbc', 288846), ('spell_dbc', 288826),
-    ('spell_dbc', 289456), ('spell_proc', 285461), ('spell_proc', 986031), ('spell_bonus_data', 289443),
+    ('spell_dbc', 289456), ('spell_dbc', 998811), ('spell_proc', 285461), ('spell_proc', 986031), ('spell_bonus_data', 289443),
     ('spell_bonus_data', 289456);
 
 UPDATE `coa_mystic_enchant_proc` SET `spells` = '20271 53407 53408 1120271 1153407 1153408',
@@ -39,11 +43,12 @@ UPDATE `coa_mystic_enchant_proc` SET `spells` = '20271 53407 53408 1120271 11534
     '118828 365397 1155078 1155095 1255095')
     WHERE `enchant_spell` = 288845 AND `effect` = 0 AND `rule` = 0;
 
-DELETE FROM `spell_dbc` WHERE `ID` IN (288846, 288826, 289456);
+DELETE FROM `spell_dbc` WHERE `ID` IN (288846, 288826, 289456, 998811);
 INSERT INTO `spell_dbc` VALUES
+(998811, 0, 0, 0, 16, 0, 0, 67108864, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0.0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 1, 0, 0, 0.0, 0.0, 0.0, 4, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 108, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 84024, 0, 0, 'Sacred Conduction', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 11, 0, 0, 0, 0, 0, 0, 0, 1.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
 (288846, 0, 0, 0, 16, 0, 0, 67108864, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 100, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 6, 0.0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 6, 0, 1, 1, 0, 0.0, 0.0, 0.0, 29, -101, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 108, 108, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 16777216, 131076, 0, 16777216, 131076, 0, 0, 0, 0, 53630, 0, 62904, 0, 0, 'Runeforged Verdict', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 2, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 34, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
 (288826, 0, 0, 0, 0, 0, 0, 67108864, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 100, 1, 0, 0, 0, 29, 0, 0, 0, 0, 0, 6, 0.0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 171, 0, 1, 0, 0, 0.0, 0.0, 0.0, 49, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 108, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 49222, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5052, 1, 0, 'Saronite Phalanx', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 2, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
-(289456, 0, 1, 0, 65536, 8388608, 4, 0, 1048576, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 15, 0, 0, 0, 100, 0, 0, 13, 13, 0, 0, 0, 0, 0, 0, 1, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 2, 0, 0, 1, 1, 0.0, 20.0, 0.0, 0, 110, -1, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1063504, 0, 3189, 0, 0, 'Searing Brand', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 14, 133, 1500, 0, 0, 0, 0, 0, 8, 1, 0, 0, 1.0, 1.0, 0.6, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
+(289456, 0, 1, 0, 65536, 8388608, 4, 0, 1048576, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 15, 0, 0, 0, 100, 0, 0, 13, 13, 0, 0, 0, 0, 0, 0, 1, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 2, 0, 0, 1, 1, 0.0, 20.0, 0.0, 0, 110, -1, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1063504, 0, 3189, 0, 0, 'Searing Brand', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 'Dispel Damage', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 14, 133, 1500, 0, 0, 0, 0, 0, 8, 1, 0, 0, 1.0, 1.0, 0.6, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
 
 DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 969900 AND 969933;
 INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES
@@ -81,6 +86,14 @@ INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) 
 (969931, 288826, 1161411),
 (969932, 285460, 285460),
 (969933, 986027, 986027);
+
+DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 969934 AND 969938;
+INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES
+(969934, 998811, 4294966893),
+(969935, 998811, 4294966875),
+(969936, 998811, 4293866893),
+(969937, 998811, 4293866875),
+(969938, 998811, 4294279284);
 
 DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND `enchant_spell` = 288825 AND `rule` = 200;
 INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
@@ -132,7 +145,12 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 -- 5. Shadow Core (talent 37296, 283038 and Mystic Enchant 1692951; Mystic Enchant 2478, 410602): new proc rows on
 --    harmful spell casts (all effects switched off, so the empty dummy no longer fires on every harmful spell). With
 --    the build a Mind Blast you cast adds one Molten Core charge (applying Molten Core 71165 with one charge when none
---    is up) for 283038, and refills an active Molten Core to its full charges for 410602.
+--    is up) for 283038. For 410602 it refills an active Molten Core to its full charges; with none up it applies one
+--    charge and the 8 sec Shadow Core Recovery (410603), which blocks that grant while it lasts and raises the Molten
+--    Core talents' proc chance by 6 (wcme_spellaffect_dbc 969939-969944 name the stock and CoA Molten Core ranks; no
+--    effect until something applies 410603, which only the build does). With 410602, Molten Core being applied or
+--    refreshed (spell_wcme_b52t_molten_core_mind_core on the six Molten Core buffs) applies Mind Core (410605), and the
+--    next Mind Blast cast (spell_wcme_b52t_mind_core_blast) uses it up for 20% more damage.
 -- Every row added here is listed in wcme_owned (the core has none for these ids). No core row is changed. Safe to run
 -- again: this file deletes its own rows before inserting. Not tested in game: unverified.
 
@@ -150,6 +168,15 @@ INSERT INTO `spell_dbc` VALUES
 '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 32, 0,
 0, 0, 0.0, 0.0, 0.0, 0, 0);
 
+DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 969939 AND 969944;
+INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES
+(969939, 410603, 47245),
+(969940, 410603, 47246),
+(969941, 410603, 47247),
+(969942, 410603, 1147245),
+(969943, 410603, 1147246),
+(969944, 410603, 1147247);
+
 DELETE FROM `spell_proc` WHERE `SpellId` IN (278113, 283038, 410602);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
@@ -160,10 +187,37 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_wcme_b52t_seismic_grant',
     'spell_wcme_b52t_seismic_shockwave', 'spell_wcme_b52t_sentinel_glaive', 'spell_wcme_b52t_servant_old_gods',
-    'spell_wcme_b52t_shadow_born', 'spell_wcme_b52t_shadow_core');
+    'spell_wcme_b52t_shadow_born', 'spell_wcme_b52t_shadow_core', 'spell_wcme_b52t_molten_core_mind_core',
+    'spell_wcme_b52t_mind_core_blast');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (282302, 'spell_wcme_b52t_seismic_grant'), (46968, 'spell_wcme_b52t_seismic_shockwave'),
 (1146968, 'spell_wcme_b52t_seismic_shockwave'), (280900, 'spell_wcme_b52t_sentinel_glaive'),
 (800506, 'spell_wcme_b52t_sentinel_glaive'), (278113, 'spell_wcme_b52t_servant_old_gods'),
 (276549, 'spell_wcme_b52t_shadow_born'), (283038, 'spell_wcme_b52t_shadow_core'),
-(410602, 'spell_wcme_b52t_shadow_core');
+(410602, 'spell_wcme_b52t_shadow_core'),
+(71165, 'spell_wcme_b52t_molten_core_mind_core'), (71162, 'spell_wcme_b52t_molten_core_mind_core'),
+(47383, 'spell_wcme_b52t_molten_core_mind_core'), (1171165, 'spell_wcme_b52t_molten_core_mind_core'),
+(1171162, 'spell_wcme_b52t_molten_core_mind_core'), (1147383, 'spell_wcme_b52t_molten_core_mind_core'),
+(8092, 'spell_wcme_b52t_mind_core_blast'), (8102, 'spell_wcme_b52t_mind_core_blast'),
+(8103, 'spell_wcme_b52t_mind_core_blast'), (8104, 'spell_wcme_b52t_mind_core_blast'),
+(8105, 'spell_wcme_b52t_mind_core_blast'), (8106, 'spell_wcme_b52t_mind_core_blast'),
+(10945, 'spell_wcme_b52t_mind_core_blast'), (10946, 'spell_wcme_b52t_mind_core_blast'),
+(10947, 'spell_wcme_b52t_mind_core_blast'), (25372, 'spell_wcme_b52t_mind_core_blast'),
+(25375, 'spell_wcme_b52t_mind_core_blast'), (48126, 'spell_wcme_b52t_mind_core_blast'),
+(48127, 'spell_wcme_b52t_mind_core_blast'), (1108092, 'spell_wcme_b52t_mind_core_blast'),
+(1108102, 'spell_wcme_b52t_mind_core_blast'), (1108103, 'spell_wcme_b52t_mind_core_blast'),
+(1108104, 'spell_wcme_b52t_mind_core_blast'), (1108105, 'spell_wcme_b52t_mind_core_blast'),
+(1108106, 'spell_wcme_b52t_mind_core_blast'), (1110945, 'spell_wcme_b52t_mind_core_blast'),
+(1110946, 'spell_wcme_b52t_mind_core_blast'), (1110947, 'spell_wcme_b52t_mind_core_blast'),
+(1125372, 'spell_wcme_b52t_mind_core_blast'), (1125375, 'spell_wcme_b52t_mind_core_blast'),
+(1148126, 'spell_wcme_b52t_mind_core_blast'), (1148127, 'spell_wcme_b52t_mind_core_blast'),
+(688004, 'spell_wcme_b52t_mind_core_blast'), (688005, 'spell_wcme_b52t_mind_core_blast'),
+(688006, 'spell_wcme_b52t_mind_core_blast'), (688007, 'spell_wcme_b52t_mind_core_blast'),
+(983778, 'spell_wcme_b52t_mind_core_blast'), (983779, 'spell_wcme_b52t_mind_core_blast'),
+(983780, 'spell_wcme_b52t_mind_core_blast'), (983781, 'spell_wcme_b52t_mind_core_blast'),
+(983782, 'spell_wcme_b52t_mind_core_blast'), (983783, 'spell_wcme_b52t_mind_core_blast'),
+(983784, 'spell_wcme_b52t_mind_core_blast'), (983785, 'spell_wcme_b52t_mind_core_blast'),
+(983786, 'spell_wcme_b52t_mind_core_blast'), (983787, 'spell_wcme_b52t_mind_core_blast'),
+(983788, 'spell_wcme_b52t_mind_core_blast'), (983789, 'spell_wcme_b52t_mind_core_blast'),
+(983790, 'spell_wcme_b52t_mind_core_blast'), (1411446, 'spell_wcme_b52t_mind_core_blast'),
+(1411447, 'spell_wcme_b52t_mind_core_blast'), (100645, 'spell_wcme_b52t_mind_core_blast');
