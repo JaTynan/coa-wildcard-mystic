@@ -10,9 +10,10 @@
 --    Nothing opened the window before. Blood Burst gets half of attack power and half of spell power (it had only the
 --    client's 0.45 spell power share).
 -- 3. Seismic Tremor (Wildcard 281240-281244, ability 138288): the direct hit gets 0.1875 of spell power and 0.1875 of
---    attack power (it had none); the damage over time starts low and builds up each tick, same total (patch 55); and
---    the five ranks move into Seismic Wave's (280875-280881) cooldown category 5137, so the two Seismic spells share
---    their cooldown (owned spell_dbc rows: the client rows with only the category changed).
+--    attack power at rank 1 and 0.25 of each at ranks 2-5, as each rank's text says (it had none); the damage over
+--    time starts low and builds up each tick, same total (patch 55); and the five ranks move into Seismic Wave's
+--    (280875-280881) cooldown category 5137, so the two Seismic spells share their cooldown (owned spell_dbc rows: the
+--    client rows with only the category changed).
 -- 4. Spite (Wildcard 281250, ability 138289): the three shots come first and the leap back after the third, as on the
 --    Barbarian's copy; 281250 is bound to the Barbarian volley script under a Wildcard name (patch 55), which also
 --    stops the core's leap at the cast. Before the build Spite keeps leaping first.
@@ -24,8 +25,9 @@
 -- binding and every WCME: linked spell; this file deletes its own rows before inserting. Not tested in game.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_bonus_data', 281161), ('spell_bonus_data', 281192),
-    ('spell_bonus_data', 281240), ('spell_dbc', 281240), ('spell_dbc', 281241), ('spell_dbc', 281242),
-    ('spell_dbc', 281243), ('spell_dbc', 281244), ('spell_proc', -289428);
+    ('spell_bonus_data', 281240), ('spell_bonus_data', 281241), ('spell_bonus_data', 281242),
+    ('spell_bonus_data', 281243), ('spell_bonus_data', 281244), ('spell_dbc', 281240), ('spell_dbc', 281241),
+    ('spell_dbc', 281242), ('spell_dbc', 281243), ('spell_dbc', 281244), ('spell_proc', -289428);
 
 DELETE FROM `spell_linked_spell` WHERE `spell_trigger` = 281160 AND `spell_effect` IN (680473, 681302, 281161);
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
@@ -33,11 +35,15 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (281160, 681302, 2, 'WCME: Boulder Dash (Wildcard): remaining immunities and no attacks while rolling'),
 (281160, 281161, 2, 'WCME: Boulder Dash (Wildcard): cast lock helper, cleared with the roll');
 
-DELETE FROM `spell_bonus_data` WHERE `entry` IN (281161, 281192, 281240);
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (281161, 281192, 281240, 281241, 281242, 281243, 281244);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (281161, 0.25, 0, 0.25, 0, 'Boulder Dash (Wildcard): damage per enemy rolled over, spell power and attack power'),
 (281192, 0.5, 0, 0.5, 0, 'Blood Burst (Wildcard Hemostasis): spell power and attack power'),
-(281240, 0.1875, 0, 0.1875, 0, 'Seismic Tremor (Wildcard, all ranks): direct hit, spell power and attack power');
+(281240, 0.1875, 0, 0.1875, 0, 'Seismic Tremor (Wildcard, rank 1): direct hit, spell power and attack power'),
+(281241, 0.25, 0, 0.25, 0, 'Seismic Tremor (Wildcard, rank 2): direct hit, spell power and attack power'),
+(281242, 0.25, 0, 0.25, 0, 'Seismic Tremor (Wildcard, rank 3): direct hit, spell power and attack power'),
+(281243, 0.25, 0, 0.25, 0, 'Seismic Tremor (Wildcard, rank 4): direct hit, spell power and attack power'),
+(281244, 0.25, 0, 0.25, 0, 'Seismic Tremor (Wildcard, rank 5): direct hit, spell power and attack power');
 
 DELETE FROM `spell_dbc` WHERE `ID` IN (281240, 281241, 281242, 281243, 281244);
 INSERT INTO `spell_dbc` VALUES
