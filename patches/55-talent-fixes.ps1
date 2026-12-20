@@ -21036,6 +21036,8 @@ Set-Content $file $text -NoNewline
 # - Charred Bite (36703, ranks 274359 to 274368): adds the per combo point share of spell power and attack power
 #   (0.0587 of each per point), then spends up to the second value's energy (30) left after the cost and adds, per
 #   point spent, the rank's damage factor plus (attack power + spell power) / 410 (spell_wcme_b40d_charred_bite).
+#   Batch 41 binds the four Fang Bites (Frostfang, Duskfang, Dawnfang, Spellfang: 913480-913523) to the same script;
+#   spell power is read for the spell's own school (Charred Bite's is Fire).
 # - Circle of Valor (138257, 280905; Sun Cleric copy 520647 for anyone who does not use the Sun Cleric's own class
 #   code): the 30% damage divert (280907, now a single-target aura) goes only to allies standing in the circle and
 #   leaves them when they step out; the Sun Cleric copy's heal now carries its spell power and attack power shares
@@ -21232,7 +21234,7 @@ class spell_wcme_b40d_charred_bite : public SpellScript
         Unit* caster = GetCaster();
         if (!caster || !caster->IsPlayer())
             return;
-        float const power = float(std::max(0, caster->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE))) +
+        float const power = float(std::max(0, caster->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask()))) +
             caster->GetTotalAttackPowerValue(BASE_ATTACK);
         int32 const extraEnergy = std::min(int32(caster->GetPower(POWER_ENERGY)), EnergyCap());
         if (extraEnergy > 0)
@@ -21315,5 +21317,629 @@ $text = $text.Replace($register, $register + "    new wcme_b40d_spell_hooks();`n
     "    RegisterSpellScript(spell_wcme_b40d_cataclysmic_entrance_count);`n" +
     "    RegisterSpellScript(spell_wcme_b40d_charred_bite);`n" +
     "    RegisterSpellScript(spell_wcme_b40d_circle_of_valor);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 41 group A (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Coward's Bane (talent 37208, 281983 and Mystic Enchant 1693123; Mystic Enchant copies 81437 and 1581525): the
+#   batch's proc rows make Warrior abilities that land roll the 20% chance; spell_wcme_b41a_cowards_bane lets the
+#   Daze (281984, 81438, 1581526; 3 sec) land only on an enemy that faces away from you (you stand behind it).
+# - Crimson Defense (talent 36635, 273531 and Mystic Enchant 1692647): blocking adds a stack of Crimson Defender
+#   (273521, up to 3; proc row). At 3 stacks the next Shield Slam or Shield of Righteousness also slams the target
+#   for Champion's Wrath (273526: 9 per level + 3 times its base + 36% of spell power and attack power), the next
+#   Judgement also hits up to 4 other enemies near the target (273533), or the next Power Word: Shield gives you 15%
+#   less damage taken for 5 sec (273527); the stacks are spent (spell_wcme_b41a_crimson_defender,
+#   spell_wcme_b41a_champions_wrath, spell_wcme_b41a_crimson_judgement). Crimson Defender and the legendary copy's
+#   helper (1572103) no longer lose a charge to every hit you take, which removed them after 8 hits.
+# - Crusade Against all Evil (37071, 278410): every enemy the holy ground (278411) takes hold of also gets a Sunder
+#   Armor (58567) from you (spell_wcme_b41a_crusade_sunder).
+# - Cursed Arrows (talent 37166, 281681 and Mystic Enchant 1693099; Mystic Enchant copy 1580604): the proc rows curse
+#   the target of 10% of ranged auto attacks (281682, 1580605; 8 sec). When a cursed enemy dies, each player whose
+#   curse it carried gets a Summoned Skeleton (11200) that fights for them as a pet-controlled guardian for 30 sec
+#   (wcme_b41a_unit_hooks).
+Write-Host "Patch: ability review batch 41 group A (Coward's Bane, Crimson Defense, Crusade Against all Evil, Cursed Arrows)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 41 group A (20 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB41A
+{
+static constexpr uint32 CrimsonDefender = 273521;
+static constexpr uint32 ChampionsWrath = 273526;
+static constexpr uint32 ChampionsProtection = 273527;
+static constexpr uint32 CrimsonJudgement = 273533;
+static constexpr int32 ChampionsWrathPerLevel = 9;
+static constexpr int32 ChampionsWrathBaseTimes = 3;
+static constexpr float ChampionsWrathPowerShare = 0.36f;
+static constexpr uint32 SunderArmor = 58567;
+static constexpr uint32 CursedArrows = 281681;
+static constexpr uint32 CursedArrow = 281682;
+static constexpr uint32 CursedArrowCoa = 1580605;
+static constexpr uint32 RisenSkeleton = 11200;
+static constexpr uint32 RisenSkeletonProperties = 1561;
+static constexpr uint32 RisenSkeletonDuration = 30000;
+
+enum class CrimsonEmpower
+{
+    None,
+    Slam,
+    Judgement,
+    Shield
+};
+
+CrimsonEmpower EmpowerFor(SpellInfo const* info)
+{
+    if (!info || !info->SpellName[0])
+        return CrimsonEmpower::None;
+    std::string_view const name = info->SpellName[0];
+    if (name == "Shield Slam" || name == "Shield of Righteousness")
+        return CrimsonEmpower::Slam;
+    if (name == "Judgement" || name.starts_with("Judgement of "))
+        return CrimsonEmpower::Judgement;
+    if (name == "Power Word: Shield")
+        return CrimsonEmpower::Shield;
+    return CrimsonEmpower::None;
+}
+
+std::vector<ObjectGuid> CurseCasters(Unit* victim)
+{
+    std::vector<ObjectGuid> casters;
+    for (uint32 curse : { CursedArrow, CursedArrowCoa })
+    {
+        auto const [begin, end] = victim->GetAppliedAuras().equal_range(curse);
+        for (auto itr = begin; itr != end; ++itr)
+            if (std::find(casters.begin(), casters.end(), itr->second->GetBase()->GetCasterGUID()) == casters.end())
+                casters.push_back(itr->second->GetBase()->GetCasterGUID());
+        victim->RemoveAurasDueToSpell(curse);
+    }
+    return casters;
+}
+
+void RaiseSkeleton(Unit* victim, ObjectGuid const& casterGuid)
+{
+    Player* owner = ObjectAccessor::GetPlayer(*victim, casterGuid);
+    SummonPropertiesEntry const* properties = sSummonPropertiesStore.LookupEntry(RisenSkeletonProperties);
+    if (!owner || !owner->IsAlive() || !owner->IsInWorld() || owner->GetMap() != victim->GetMap() || !properties)
+        return;
+    victim->GetMap()->SummonCreature(RisenSkeleton, victim->GetPosition(), properties, RisenSkeletonDuration, owner,
+        CursedArrows);
+}
+}
+
+class wcme_b41a_unit_hooks : public UnitScript
+{
+public:
+    wcme_b41a_unit_hooks() : UnitScript("wcme_b41a_unit_hooks", true, { UNITHOOK_ON_UNIT_DEATH }) { }
+
+    void OnUnitDeath(Unit* unit, Unit* /*killer*/) override
+    {
+        if (!unit || !unit->IsInWorld() || unit->IsTotem())
+            return;
+        for (ObjectGuid const& caster : WcmeB41A::CurseCasters(unit))
+            WcmeB41A::RaiseSkeleton(unit, caster);
+    }
+};
+
+class spell_wcme_b41a_cowards_bane : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b41a_cowards_bane);
+
+    bool TargetFacesAway(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        return eventInfo.GetActor() == owner && target && target != owner && target->IsAlive() &&
+            target->isInBack(owner);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b41a_cowards_bane::TargetFacesAway);
+    }
+};
+
+class spell_wcme_b41a_crimson_defender : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b41a_crimson_defender);
+
+    bool ReadyToEmpower(ProcEventInfo& eventInfo)
+    {
+        if (GetId() != WcmeB41A::CrimsonDefender)
+            return false;
+        Spell const* spell = eventInfo.GetProcSpell();
+        return spell && !spell->IsTriggered() && eventInfo.GetActor() == GetTarget() &&
+            (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST) &&
+            GetStackAmount() >= GetSpellInfo()->StackAmount &&
+            WcmeB41A::EmpowerFor(eventInfo.GetSpellInfo()) != WcmeB41A::CrimsonEmpower::None;
+    }
+
+    void Empower(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        WcmeB41A::CrimsonEmpower const empower = WcmeB41A::EmpowerFor(eventInfo.GetSpellInfo());
+        if (empower == WcmeB41A::CrimsonEmpower::Shield)
+            owner->CastSpell(owner, WcmeB41A::ChampionsProtection, true);
+        else
+        {
+            Unit* target = eventInfo.GetProcSpell()->m_targets.GetUnitTarget();
+            if (!target || target == owner)
+                target = owner->GetVictim();
+            if (!target || !target->IsAlive())
+                return;
+            owner->CastSpell(target, empower == WcmeB41A::CrimsonEmpower::Slam ? WcmeB41A::ChampionsWrath :
+                WcmeB41A::CrimsonJudgement, true);
+        }
+        ModStackAmount(-int32(GetSpellInfo()->StackAmount));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b41a_crimson_defender::ReadyToEmpower);
+        OnProc += AuraProcFn(spell_wcme_b41a_crimson_defender::Empower);
+    }
+};
+
+class spell_wcme_b41a_champions_wrath : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b41a_champions_wrath);
+
+    void AddLevelAndPower(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        float const power = float(std::max(0, caster->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY))) +
+            caster->GetTotalAttackPowerValue(BASE_ATTACK);
+        SetEffectValue(int32(caster->GetLevel()) * WcmeB41A::ChampionsWrathPerLevel +
+            GetEffectValue() * WcmeB41A::ChampionsWrathBaseTimes + int32(power * WcmeB41A::ChampionsWrathPowerShare));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b41a_champions_wrath::AddLevelAndPower, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b41a_crimson_judgement : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b41a_crimson_judgement);
+
+    void SkipJudgedTarget(std::list<WorldObject*>& targets)
+    {
+        Unit* judged = GetSpell()->GetOriginalTarget();
+        if (!judged)
+            judged = GetExplTargetUnit();
+        if (judged)
+            targets.remove(judged);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b41a_crimson_judgement::SkipJudgedTarget,
+            EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
+class spell_wcme_b41a_crusade_sunder : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b41a_crusade_sunder);
+
+    void ApplySunder(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (caster && caster != target && target->IsAlive() && caster->IsValidAttackTarget(target))
+            caster->CastSpell(target, WcmeB41A::SunderArmor, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b41a_crusade_sunder::ApplySunder, EFFECT_0,
+            SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b41a_unit_hooks();`n" +
+    "    RegisterSpellScript(spell_wcme_b41a_cowards_bane);`n" +
+    "    RegisterSpellScript(spell_wcme_b41a_crimson_defender);`n" +
+    "    RegisterSpellScript(spell_wcme_b41a_champions_wrath);`n" +
+    "    RegisterSpellScript(spell_wcme_b41a_crimson_judgement);`n" +
+    "    RegisterSpellScript(spell_wcme_b41a_crusade_sunder);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 41 group B (20 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Crazy Cultist (talent 36443, 270927; Mystic Enchant 1692895) and Deranged Druid (talent 36444, 270958; Mystic
+#   Enchant 1692896): the shared random class spell script (spell_wcme_random_class_spell, already bound to the rank 5
+#   Mystic Enchants 84529/84531 and the Legendary twins 1568195/1568216) now also knows the talent copies. Deranged
+#   Druid's talent and Legendary copies also count Feral abilities (weapon strikes such as Shred, Claw, Mangle). The
+#   free spell is picked from the Hero's own damaging spells of that class that make sense right now: castable in the
+#   current form, in range and line of sight of the target (melee abilities only in melee range), its target state
+#   met (Conflagrate needs Immolate), not behind-only unless behind; never a finisher (it would use the combo points
+#   for free), a stealth opener, a next-swing attack, an auto shot, a channel, a summon or ground spell, or a spell
+#   with a cooldown of a minute or more. The free cast is triggered: no cost, no cast time, no global cooldown, and it
+#   neither starts nor needs the picked spell's cooldown; it cannot proc the enchant again.
+# - Cursed Effigy (138259, 280915; Mystic Enchant 850157): the effigy's field (506820) now reaches the 15 yards its
+#   text and its spell's radius give (the script searched 10), cast once every 2 sec instead of once per enemy.
+# - Dark Domination (37579, 285158): every Wild Imp (855350, 855352) the warlock controls when it is cast, and every
+#   one summoned while the pet's buff lasts, gets the buff for the time the pet's has left, with 15% more damage
+#   (the pet keeps 30%) and the same mana and health regeneration (spell_wcme_b41b_dark_domination,
+#   spell_wcme_b41b_dark_domination_imp, wcme_b41b_wild_imp_domination).
+# - Deathball (138313, 289170; Mystic Enchant 850192): it summoned a creature that does not exist (289172). It now
+#   launches 3 of the Tinker's Deathballs (226312) in a line in front of the caster (spell_wcme_b41b_deathball), whose
+#   device script accepts a Hero who launched them with 289170 as their owner. Each explodes on the first enemy it
+#   touches and hits the enemies within 8 yards with 289171 (its base and per-level value plus 35% of ranged attack
+#   power from the batch's spell_bonus_data row), up to twice as hard after 40 yards of travel, as the Tinker one
+#   (spell_wcme_b41b_deathball_blast, wcme_b41b_spell_data).
+Write-Host "Patch: ability review batch 41 group B (random class spell talents, Cursed Effigy, Dark Domination, Deathball)"
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+// Wizardry, Zany Zealot; two versions each): an offensive spell of that class, cast at a target, has the enchant's
+// chance (25% or 15%, from its spell data) to also cast a random damaging spell of the same class that you know
+// (highest rank you have; not channeled, not ground-targeted, no cooldown of a minute or more) at that target, free.
+'@, @'
+// Wizardry, Zany Zealot; two versions each, and the Crazy Cultist and Deranged Druid talents): an offensive spell of
+// that class, cast at a target, has the enchant's chance (25% or 15%, from its spell data) to also cast a random
+// damaging spell of the same class that you know (highest rank you have; not channeled, not ground-targeted, no
+// cooldown of a minute or more) at that target, free. Wildcard (patch 55, ability review batch 41 group B): only
+// spells usable right now count (form, range, line of sight, target state, behind), never finishers, stealth
+// openers, next-swing attacks, auto shots or summons; Deranged Druid's talent and Legendary copies also count Feral
+// abilities.
+'@, 'random class spell comment')
+$edits += ,@(@'
+            case 84529: case 1568195: return SPELLFAMILY_WARLOCK;
+            case 84531: case 1568216: return SPELLFAMILY_DRUID;
+'@, @'
+            case 84529: case 1568195: case 270927: return SPELLFAMILY_WARLOCK;
+            case 84531: case 1568216: case 270958: return SPELLFAMILY_DRUID;
+'@, 'random class spell families')
+$edits += ,@(@'
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* target = CastTarget(eventInfo);
+        return spell && (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST) && spell->SpellFamilyName == Family() &&
+            !spell->IsPositive() && WcmeDealsDamage(spell) && target && target != GetTarget() && target->IsAlive();
+    }
+'@, @'
+    bool CountsFeralAbilities() const
+    {
+        return GetId() == 270958 || GetId() == 1568216;
+    }
+
+    static bool Damaging(SpellInfo const* spell, bool weaponStrikes)
+    {
+        return weaponStrikes ? WcmeDealsAnyDamage(spell) : WcmeDealsDamage(spell);
+    }
+
+    static bool Summons(SpellInfo const* spell)
+    {
+        for (SpellEffectInfo const& effect : spell->GetEffects())
+            if (effect.Effect == SPELL_EFFECT_SUMMON || effect.Effect == SPELL_EFFECT_SUMMON_PET ||
+                effect.Effect == SPELL_EFFECT_SUMMON_OBJECT_WILD || effect.Effect == SPELL_EFFECT_PERSISTENT_AREA_AURA)
+                return true;
+        return false;
+    }
+
+    static bool Pickable(SpellInfo const* spell, uint32 family)
+    {
+        return spell->SpellFamilyName == family && !spell->IsPassive() && !spell->IsPositive() &&
+            Damaging(spell, family == SPELLFAMILY_DRUID) && !spell->IsChanneled() && spell->NeedsExplicitUnitTarget() &&
+            spell->RecoveryTime < 60000 && spell->CategoryRecoveryTime < 60000 && !spell->NeedsComboPoints() &&
+            !spell->IsAutoRepeatRangedSpell() && !spell->CasterAuraState && !Summons(spell) &&
+            !spell->HasAttribute(SPELL_ATTR0_ONLY_STEALTHED) && !spell->HasAttribute(SPELL_ATTR0_ON_NEXT_SWING) &&
+            !spell->HasAttribute(SPELL_ATTR0_ON_NEXT_SWING_NO_DAMAGE);
+    }
+
+    static bool CastableNow(Player* player, Unit* target, SpellInfo const* spell)
+    {
+        if (spell->CheckShapeshift(player->GetShapeshiftForm()) != SPELL_CAST_OK)
+            return false;
+        if (spell->TargetAuraState && !target->HasAuraState(AuraStateType(spell->TargetAuraState), spell, player))
+            return false;
+        if (spell->HasAttribute(SPELL_ATTR0_CU_REQ_CASTER_BEHIND_TARGET) && target->HasInArc(float(M_PI), player))
+            return false;
+        if (spell->RangeEntry && (spell->RangeEntry->Flags & SPELL_RANGE_MELEE))
+            return player->IsWithinMeleeRange(target);
+        return player->IsWithinCombatRange(target, player->GetSpellMaxRangeForTarget(target, spell)) &&
+            player->IsWithinLOSInMap(target);
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* target = CastTarget(eventInfo);
+        return spell && (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST) && spell->SpellFamilyName == Family() &&
+            !spell->IsPositive() && Damaging(spell, CountsFeralAbilities()) && target && target != GetTarget() &&
+            target->IsAlive();
+    }
+'@, 'random class spell check')
+$edits += ,@(@'
+            if (!info || info->SpellFamilyName != Family() || info->IsPassive() || info->IsPositive() || !WcmeDealsDamage(info) ||
+                info->IsChanneled() || !info->NeedsExplicitUnitTarget() || info->RecoveryTime >= 60000 ||
+                info->CategoryRecoveryTime >= 60000)
+                continue;
+'@, @'
+            if (!info || !Pickable(info, Family()) || !CastableNow(player, target, info))
+                continue;
+'@, 'random class spell pool')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionWildcardCursedEffigy.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+constexpr float CursedEffigyRadius = 10.0f;
+'@, @'
+constexpr float CursedEffigyRadius = 15.0f;
+'@, 'effigy radius')
+$edits += ,@(@'
+            for (Unit* target : targets)
+                if (player->IsValidAttackTarget(target))
+                {
+                    me->CastSpell(target, CursedField, true, nullptr, nullptr, _owner);
+                    if (Aura* aura = target->GetAura(CursedField, _owner))
+                        aura->SetDuration(CursedEffigyPeriod + 200);
+                }
+'@, @'
+            targets.remove_if([player](Unit* target) { return !player->IsValidAttackTarget(target); });
+            if (!targets.empty())
+                me->CastSpell(targets.front(), CursedField, true, nullptr, nullptr, _owner);
+            for (Unit* target : targets)
+                if (Aura* aura = target->GetAura(CursedField, _owner))
+                    aura->SetDuration(CursedEffigyPeriod + 200);
+'@, 'effigy pulse')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionWildcardCursedEffigy.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionTinkerSummons.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+            (me->GetEntry() == 52036 && me->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 280310)))
+            player = summoner->ToPlayer();
+'@, @'
+            (me->GetEntry() == 52036 && me->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 280310)))
+            player = summoner->ToPlayer();
+        // Wildcard (patch 55): a Hero's Deathball (289170) (ability review batch 41 group B).
+        if (!player && summoner && me->GetEntry() == 226312 && me->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 289170)
+            player = summoner->ToPlayer();
+'@, 'Deathball owner fallback (or the batch 35 group B section did not run)')
+$edits += ,@(@'
+            if (id == 500601 && spell == 289190)
+                WildcardFirepot(player,enemy);
+            else
+                Cast(me,enemy,id);
+'@, @'
+            if (id == 500601 && spell == 289190)
+                WildcardFirepot(player,enemy);
+            else if (id == 806074 && me->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 289170)
+            {
+                if (enemy->IsAlive())
+                    me->CastSpell(enemy,289171,true,nullptr,nullptr,player->GetGUID());
+            }
+            else
+                Cast(me,enemy,id);
+'@, 'Deathball explosion')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionTinkerSummons.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 41 group B (20 Dec 2026). Its sql/enchants rows bind the scripts.
+#include "CreatureAI.h"
+#include "Map.h"
+#include "TemporarySummon.h"
+
+namespace WcmeB41B
+{
+static constexpr uint32 DarkDomination = 285158;
+static constexpr int32 DarkDominationWildImpPct = 15;
+static constexpr uint32 WildImp = 855350;
+static constexpr uint32 WildImpCoa = 855352;
+static constexpr uint32 Deathball = 289170;
+static constexpr uint32 DeathballBlast = 289171;
+static constexpr uint32 DeathballDevice = 226312;
+static constexpr uint8 DeathballCount = 3;
+static constexpr float DeathballFirstGap = 1.0f;
+static constexpr float DeathballGap = 1.5f;
+static constexpr int32 DeathballMinDuration = 1000;
+
+bool IsWildImp(Unit const* unit)
+{
+    return unit && unit->IsCreature() && (unit->GetEntry() == WildImp || unit->GetEntry() == WildImpCoa);
+}
+
+Aura* PetDomination(Unit* warlock)
+{
+    for (Unit* minion : warlock->m_Controlled)
+        if (minion && minion->IsAlive() && !IsWildImp(minion))
+        {
+            Aura* aura = minion->GetAura(DarkDomination, warlock->GetGUID());
+            if (aura && aura->GetId() == DarkDomination)
+                return aura;
+        }
+    return nullptr;
+}
+
+void DominateImp(Unit* warlock, Unit* imp, int32 duration)
+{
+    if (!imp->IsAlive() || duration <= 0)
+        return;
+    if (Aura* aura = warlock->AddAura(DarkDomination, imp))
+    {
+        aura->SetMaxDuration(duration);
+        aura->SetDuration(duration);
+    }
+}
+}
+
+class spell_wcme_b41b_dark_domination : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b41b_dark_domination);
+
+    void ShareWithWildImps()
+    {
+        Unit* warlock = GetCaster();
+        Aura const* domination = GetHitAura();
+        if (!warlock || !domination || WcmeB41B::IsWildImp(GetHitUnit()))
+            return;
+        std::vector<Unit*> const minions(warlock->m_Controlled.begin(), warlock->m_Controlled.end());
+        for (Unit* minion : minions)
+            if (WcmeB41B::IsWildImp(minion))
+                WcmeB41B::DominateImp(warlock, minion, domination->GetDuration());
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b41b_dark_domination::ShareWithWildImps);
+    }
+};
+
+class spell_wcme_b41b_dark_domination_imp : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b41b_dark_domination_imp);
+
+    void WildImpShare(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        if (WcmeB41B::IsWildImp(GetUnitOwner()))
+            amount = WcmeB41B::DarkDominationWildImpPct;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b41b_dark_domination_imp::WildImpShare, EFFECT_0,
+            SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
+    }
+};
+
+class wcme_b41b_wild_imp_domination : public AllCreatureScript
+{
+public:
+    wcme_b41b_wild_imp_domination() : AllCreatureScript("wcme_b41b_wild_imp_domination") { }
+
+    void OnCreatureAddWorld(Creature* creature) override
+    {
+        if (!creature->IsSummon() || !WcmeB41B::IsWildImp(creature))
+            return;
+        Unit* warlock = creature->GetOwner();
+        if (!warlock || !warlock->IsPlayer())
+            return;
+        if (Aura const* domination = WcmeB41B::PetDomination(warlock))
+            WcmeB41B::DominateImp(warlock, creature, domination->GetDuration());
+    }
+};
+
+class spell_wcme_b41b_deathball : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b41b_deathball);
+
+    void LaunchBalls(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (effIndex != EFFECT_0 || !player)
+            return;
+        int32 duration = GetSpellInfo()->GetDuration();
+        player->ApplySpellMod(GetSpellInfo()->Id, SPELLMOD_DURATION, duration);
+        for (uint8 n = 0; n < WcmeB41B::DeathballCount; ++n)
+        {
+            Position position = player->GetPosition();
+            player->MovePositionToFirstCollision(position, WcmeB41B::DeathballFirstGap + n * WcmeB41B::DeathballGap,
+                0.0f);
+            if (TempSummon* ball = player->GetMap()->SummonCreature(WcmeB41B::DeathballDevice, position, nullptr,
+                uint32(std::max(WcmeB41B::DeathballMinDuration, duration)), player, WcmeB41B::Deathball))
+                if (ball->IsAIEnabled)
+                    ball->AI()->SetData(1, WcmeB41B::Deathball);
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_wcme_b41b_deathball::LaunchBalls, EFFECT_ALL, SPELL_EFFECT_SUMMON);
+    }
+};
+
+class spell_wcme_b41b_deathball_blast : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b41b_deathball_blast);
+
+    void ScaleWithDistance(SpellEffIndex /*effIndex*/)
+    {
+        Creature* ball = GetCaster() ? GetCaster()->ToCreature() : nullptr;
+        if (!ball || ball->GetEntry() != WcmeB41B::DeathballDevice || !ball->IsAIEnabled)
+            return;
+        SetHitDamage(int32(int64(GetHitDamage()) * ball->AI()->GetData(3) / 1000));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b41b_deathball_blast::ScaleWithDistance, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class wcme_b41b_spell_data : public GlobalScript
+{
+public:
+    wcme_b41b_spell_data() : GlobalScript("wcme_b41b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id != WcmeB41B::DeathballBlast)
+            return;
+        info->Speed = 0;
+        info->UseRangedAttackPowerForDamage = true;
+        for (SpellEffectInfo& effect : info->Effects)
+            if (effect.Effect)
+            {
+                effect.TargetA = SpellImplicitTargetInfo(TARGET_UNIT_TARGET_ENEMY);
+                effect.TargetB = SpellImplicitTargetInfo();
+            }
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b41b_wild_imp_domination();`n" +
+    "    new wcme_b41b_spell_data();`n" +
+    "    RegisterSpellScript(spell_wcme_b41b_dark_domination);`n" +
+    "    RegisterSpellScript(spell_wcme_b41b_dark_domination_imp);`n" +
+    "    RegisterSpellScript(spell_wcme_b41b_deathball);`n" +
+    "    RegisterSpellScript(spell_wcme_b41b_deathball_blast);`n")
 Set-Content $file $text -NoNewline
 }
