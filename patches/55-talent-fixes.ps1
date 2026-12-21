@@ -39376,3 +39376,157 @@ Edit-B74B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
     @($register, ($register + "    new wcme_b74b_spell_data();`n    new wcme_b74b_hooks();`n"))
 )
 }
+
+# Ability review batch 76 group A (21 Dec 2026), wave 1 re-check. Rows: sql/enchants/394-review-batch76.sql.
+# Bladestorm (ability 40872). A disarm ends the stock Bladestorm (46924), as its text says: the core only ended it when no
+# other weapon was worn, so a ranged or off-hand weapon kept it going. The CoA copy (1146924) says only death stops it:
+# its strikes now go on while disarmed instead of the first refused one ending it.
+Write-Host "Patch: ability review batch 76 group A (Bladestorm and disarms)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 76 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+class spell_wcme_b76a_bladestorm_disarm : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b76a_bladestorm_disarm);
+
+    SpellCastResult CheckDisarm()
+    {
+        Unit* caster = GetCaster();
+        // A refused strike makes the core end the periodic aura that triggered it.
+        return caster && caster->IsPlayer() && caster->HasUnitFlag(UNIT_FLAG_DISARMED) ?
+            SPELL_FAILED_EQUIPPED_ITEM_CLASS_MAINHAND : SPELL_CAST_OK;
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_b76a_bladestorm_disarm::CheckDisarm);
+    }
+};
+
+class spell_wcme_b76a_bladestorm_unstoppable : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b76a_bladestorm_unstoppable);
+
+    void StrikeDisarmed(AuraEffect const* aurEff)
+    {
+        Unit* target = GetTarget();
+        if (!target->HasUnitFlag(UNIT_FLAG_DISARMED))
+            return;
+        uint32 const strike = GetSpellInfo()->Effects[EFFECT_0].TriggerSpell;
+        if (!sSpellMgr->GetSpellInfo(strike))
+            return;
+        PreventDefaultAction();
+        target->CastSpell(target, strike,
+            TriggerCastFlags(TRIGGERED_FULL_MASK | TRIGGERED_IGNORE_EQUIPPED_ITEM_REQUIREMENT), nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b76a_bladestorm_unstoppable::StrikeDisarmed, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b76a_bladestorm_disarm);`n    RegisterSpellScript(spell_wcme_b76a_bladestorm_unstoppable);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 76 group B (21 Dec 2026; wave 1 re-check). No sql/enchants rows.
+# - Impale (talent 40502, 16493, 16494): the crit damage bonus reaches every damaging Warrior ability, as its text says.
+#   The class mask missed Shattering Throw, Dragon Roar, Bladestorm, Champion's Spear, Ravager, Shielded Slash,
+#   Piercing Cleaver, Battle Charge, Deep Wounds and more, and rank 1 missed Crackling Thunder. The
+#   client's SpellAffect list also names Titanic Strike's combo point version (977813), whose class family is Rogue,
+#   and Siegebreaker's collision hit (954902, 1954902, 2304902), which has none.
+# - Impale (Reborn 1116493, 1116494; Mystic Enchant 1316494): the same Warrior abilities. The Mystic Enchant is idle
+#   beside the talent, as its text says.
+# - Blood Frenzy, Hamstring, Heroic Strike, Heroic Throw: nothing here (already live).
+Write-Host "Patch: ability review batch 76 group B (Impale reaches every damaging Warrior ability)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 76 group B (21 Dec 2026). No sql/enchants rows.
+namespace WcmeB76B
+{
+static constexpr uint32 ImpaleRank1 = 16493;
+static constexpr uint32 ImpaleRank2 = 16494;
+static constexpr uint32 RebornImpaleRank1 = 1116493;
+static constexpr uint32 RebornImpaleRank2 = 1116494;
+static constexpr uint32 ImpaleEnchant = 1316494;
+static constexpr uint32 TitanicStrikeCombo = 977813;
+static constexpr std::array<uint32, 3> SiegebreakerImpacts = { { 954902, 1954902, 2304902 } };
+
+static bool DealsDamage(SpellInfo const* spell)
+{
+    return spell->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || spell->HasEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE) ||
+        spell->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE) || spell->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL) ||
+        spell->HasEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG) || spell->HasEffect(SPELL_EFFECT_HEALTH_LEECH) ||
+        spell->HasAura(SPELL_AURA_PERIODIC_DAMAGE) || spell->HasAura(SPELL_AURA_PERIODIC_LEECH) ||
+        spell->HasAura(SPELL_AURA_PERIODIC_DAMAGE_PERCENT);
+}
+
+static bool IsWarriorAbility(SpellInfo const* spell)
+{
+    return spell->SpellFamilyName == SPELLFAMILY_WARRIOR || spell->GetFirstRankSpell()->Id == TitanicStrikeCombo ||
+        std::find(SiegebreakerImpacts.begin(), SiegebreakerImpacts.end(), spell->Id) != SiegebreakerImpacts.end();
+}
+
+static bool BesideImpaleTalent(SpellModifier const* mod)
+{
+    Unit const* owner = mod->ownerAura ? mod->ownerAura->GetUnitOwner() : nullptr;
+    return owner && (owner->HasAura(ImpaleRank1) || owner->HasAura(ImpaleRank2));
+}
+}
+
+class wcme_b76b_hooks : public GlobalScript
+{
+public:
+    wcme_b76b_hooks() : GlobalScript("wcme_b76b_hooks", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* /*affectSpell*/, SpellInfo const* checkSpell, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (!mod || !checkSpell || mod->op != SPELLMOD_CRIT_DAMAGE_BONUS)
+            return;
+        switch (mod->spellId)
+        {
+            case WcmeB76B::ImpaleEnchant:
+                if (WcmeB76B::BesideImpaleTalent(mod))
+                {
+                    affected = false;
+                    break;
+                }
+                [[fallthrough]];
+            case WcmeB76B::ImpaleRank1:
+            case WcmeB76B::ImpaleRank2:
+            case WcmeB76B::RebornImpaleRank1:
+            case WcmeB76B::RebornImpaleRank2:
+                affected = affected || (WcmeB76B::IsWarriorAbility(checkSpell) && WcmeB76B::DealsDamage(checkSpell));
+                break;
+            default:
+                break;
+        }
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b76b_hooks();`n")
+Set-Content $file $text -NoNewline
+}

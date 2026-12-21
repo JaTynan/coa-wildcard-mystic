@@ -195,3 +195,15 @@ FAMILY_FLAGS_2 = 211
 RITUAL_OF_DOOM = {1118540: {FAMILY_FLAGS_2: 0x100040}}
 assert not set(RITUAL_OF_DOOM) & set(VALUES), 'Ritual of Doom already has values in VALUES'
 VALUES.update(RITUAL_OF_DOOM)
+
+# Not a race kit: the CoA Shadowburn (1117877 chain), the Shadowburn a Mystic Enchant teaches (1467877 chain) and the CoA
+# Soul Fire (1106353 chain) ask for a Soul Shard item (1106265) the server does not have, so the client refuses the cast
+# before asking the server. The stock Hero versions ask for none; now these do not either (the server side is batch 76
+# in sql/enchants).
+REAGENT_1, REAGENT_COUNT_1 = 52, 60
+NO_SHARD_COST = {spell: {REAGENT_1: 0, REAGENT_COUNT_1: 0} for spell in [
+    1117877, 1118867, 1118868, 1118869, 1118870, 1118871, 1127263, 1130546, 1147826, 1147827,
+    1467877, 1468867, 1468868, 1468869, 1468870, 1468871, 1477263, 1480546, 1497826, 1497827,
+    1106353, 1117924, 1106265, 1130545, 1147824, 1147825]}
+assert not set(NO_SHARD_COST) & set(VALUES), 'a Shadowburn or Soul Fire rank already has values in VALUES'
+VALUES.update(NO_SHARD_COST)
