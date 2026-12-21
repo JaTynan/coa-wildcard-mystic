@@ -33732,3 +33732,386 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellScript(spell_wcme_b60b_raging_berserker);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 61 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Nature's Grasp (16689 and its ranks to 53312, CoA 1116689 to 1153312): a hit only roots the attacker, and only uses
+#   a charge, when the attacker is within 15 yards and not rooted already (spell_wcme_b61a_natures_grasp).
+# - Berserk (50334, CoA 1150334): casting it clears every obtainable Mangle (Bear) rank's cooldown, stock 2-6 and CoA
+#   included (spell_wcme_b61a_berserk_mangle); while 50334 is up Savage Defense absorbs twice as much
+#   (spell_dru_savage_defense).
+# - Faerie Fire (Feral) (16857, CoA 1116857): the CoA Bear Form strike 1160089 is cast like 60089 (Spell.cpp), and
+#   16857 lasts at most 20 sec on players (SpellMgr.cpp).
+# - Heart of the Wild (17003-17005): Cat Form gets the rank's own attack power value (24900) and Bear Form no second
+#   stamina bonus where the form passive already carries the talent's (SpellAuraEffects.cpp HandleShapeshiftBoosts).
+Write-Host "Patch: ability review batch 61 group A (Nature's Grasp, Berserk, Faerie Fire (Feral), Heart of the Wild)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 61 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB61A
+{
+static constexpr float NaturesGraspReach = 15.0f;
+static constexpr std::array<uint32, 14> MangleBearRanks = { { 33878, 302031, 302032, 302033, 302034, 33986, 33987,
+    48563, 48564, 1133878, 1133986, 1133987, 1148563, 1148564 } };
+}
+
+class spell_wcme_b61a_natures_grasp : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b61a_natures_grasp);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        Unit* attacker = eventInfo.GetActor();
+        return attacker && attacker != owner && owner->IsWithinDist(attacker, WcmeB61A::NaturesGraspReach) &&
+            !attacker->HasAuraType(SPELL_AURA_MOD_ROOT);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b61a_natures_grasp::CheckProc);
+    }
+};
+
+class spell_wcme_b61a_berserk_mangle : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b61a_berserk_mangle);
+
+    void ClearMangleCooldowns()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player)
+            return;
+        for (uint32 mangle : WcmeB61A::MangleBearRanks)
+            if (player->HasSpellCooldown(mangle))
+                player->RemoveSpellCooldown(mangle, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b61a_berserk_mangle::ClearMangleCooldowns);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b61a_natures_grasp);`n" +
+    "    RegisterSpellScript(spell_wcme_b61a_berserk_mangle);`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/scripts/Spells/spell_druid.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$absorb = "    void Absorb(AuraEffect* aurEff, DamageInfo& dmgInfo, uint32& absorbAmount)`n    {`n" +
+    "        Unit* target = GetTarget();`n        // Wildcard (patch 55): 62606 has no value of its own."
+if (([regex]::Matches($text, [regex]::Escape($absorb))).Count -ne 1) {
+    throw "Core changed (or an earlier patch 55 section did not run): spell_druid.cpp has no single Savage Defense"
+}
+$text = $text.Replace($absorb,
+    "    void Absorb(AuraEffect* aurEff, DamageInfo& dmgInfo, uint32& absorbAmount)`n    {`n" +
+    "        AbsorbShield(aurEff, dmgInfo, absorbAmount);`n" +
+    "        // Wildcard (patch 55): Berserk (50334, not the CoA copy) doubles the shield while it lasts.`n" +
+    "        if (Aura const* berserk = GetTarget()->GetAura(50334); berserk && berserk->GetId() == 50334)`n" +
+    "            absorbAmount *= 2;`n    }`n`n" +
+    "    void AbsorbShield(AuraEffect* aurEff, DamageInfo& dmgInfo, uint32& absorbAmount)`n    {`n" +
+    "        Unit* target = GetTarget();`n        // Wildcard (patch 55): 62606 has no value of its own.")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/game/Spells/Spell.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$strike = "        // Fearie Fire (Feral) - damage`n        if (m_preCastSpell == 60089)`n"
+if (([regex]::Matches($text, [regex]::Escape($strike))).Count -ne 1) {
+    throw "Core changed: Spell.cpp has no single Faerie Fire (Feral) damage cast"
+}
+$text = $text.Replace($strike, "        // Fearie Fire (Feral) - damage`n" +
+    "        // Wildcard (patch 55): the CoA twin 1160089 is a strike too, not an aura.`n" +
+    "        if (m_preCastSpell == 60089 || m_preCastSpell == 1160089)`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/game/Spells/SpellMgr.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$limit = "    // Explicit diminishing duration`n    switch (spellproto->SpellFamilyName)`n"
+if (([regex]::Matches($text, [regex]::Escape($limit))).Count -ne 1) {
+    throw "Core changed: SpellMgr.cpp has no single explicit diminishing duration switch"
+}
+$text = $text.Replace($limit,
+    "    // Wildcard (patch 55): Faerie Fire (Feral) states 20 sec against players.`n" +
+    "    if (spellproto->Id == 16857)`n        return 20 * IN_MILLISECONDS;`n`n" + $limit)
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$wild = "                        int32 HotWMod = (*i)->GetAmount() / 2; " +
+    "// For each 2% Intelligence, you get 1% stamina and 1% attack power.`n"
+if (([regex]::Matches($text, [regex]::Escape($wild))).Count -ne 1) {
+    throw "Core changed: SpellAuraEffects.cpp has no single Heart of the Wild amount"
+}
+$text = $text.Replace($wild, $wild +
+    "                        // Wildcard (patch 55): ranks 17003-17005 carry their own Cat Form attack power (effect 1)`n" +
+    "                        // and Bear Form stamina (effect 2, already on form passives with the class flag it names).`n" +
+    "                        if (uint32 const rank = (*i)->GetId(); rank == 17003 || rank == 17004 || rank == 17005)`n" +
+    "                        {`n" +
+    "                            bool const cat = GetMiscValue() == FORM_CAT;`n" +
+    "                            SpellInfo const* passive = sSpellMgr->GetSpellInfo(spellId);`n" +
+    "                            if (!cat && passive && (passive->SpellFamilyFlags[2] & 0x800000))`n" +
+    "                                break;`n" +
+    "                            AuraEffect const* own = (*i)->GetBase()->GetEffect(cat ? EFFECT_1 : EFFECT_2);`n" +
+    "                            HotWMod = own ? own->GetAmount() : 0;`n" +
+    "                            if (HotWMod <= 0)`n" +
+    "                                break;`n" +
+    "                        }`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 61 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Survival of the Fittest (talent 40820, 33853-33856): the armour part comes only from the core's 62069 (its sql row
+#   turns the stock ranks' second bonus off), and 62069, 66530 and 1166530 now raise cloth and leather armour only.
+# - Improved Barkskin (talent 41035, 63410-63411): the armour passive (66530, CoA 1166530) follows the learned rank,
+#   so Wildcard Heroes get it too, and comes back at login and after learning (spell_wcme_b61b_improved_barkskin).
+# - Living Spirit (talent 40823, 34153): Rejuvenation ticks heal 50% more on targets under half health
+#   (wcme_b61b_hooks).
+# - Nourish (ability 40279, 50464-50625): 50% more with a druid HoT of yours on the target (30% for CoA 1150464).
+# - Revitalize (talent 40931, 48539-48545): each proc restores 1% mana, 8 energy and 4 rage instead of a full mana
+#   bar; rank 3's second script keeps only the Healing Touch refund, so its HoT chance is 15% again.
+Write-Host ("Patch: ability review batch 61 group B (Survival of the Fittest, Improved Barkskin, Living Spirit, " +
+    "Nourish, Revitalize)")
+function Edit-WcmeB61BFile([string]$file, [array]$pairs)
+{
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $old = $pair[0] -replace "`r`n", "`n"
+        if (([regex]::Matches($text, [regex]::Escape($old))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($old.Split("`n")[0])"
+        }
+        $text = $text.Replace($old, ($pair[1] -replace "`r`n", "`n"))
+    }
+    Set-Content $file $text -NoNewline
+}
+& {
+$shapeshift = @'
+void AuraEffect::HandleShapeshiftBoosts(Unit* target, bool apply) const
+{
+'@
+$armorLookup = @'
+// Wildcard (patch 55): Improved Barkskin by the rank the unit carries, so Wildcard Heroes (no talent map) get it.
+uint32 WcmeImprovedBarkskinArmor(Unit const* unit);
+
+uint32 WcmeImprovedBarkskinArmor(Unit const* unit)
+{
+    if (unit->GetAuraApplication(1163411) || unit->GetAuraApplication(1163410))
+        return 1166530;
+    if (unit->GetAuraApplication(63411) || unit->GetAuraApplication(63410))
+        return 66530;
+    return 0;
+}
+
+'@
+$applyOld = @'
+            // Improved Barkskin - apply/remove armor bonus due to shapeshift
+            if (player->HasTalent(63410, player->GetActiveSpec()) || player->HasTalent(63411, player->GetActiveSpec()))
+            {
+                target->RemoveAurasDueToSpell(66530);
+                if (GetMiscValue() == FORM_TRAVEL || GetMiscValue() == FORM_NONE) // "while in Travel Form or while not shapeshifted"
+                    target->CastSpell(target, 66530, true);
+            }
+'@
+$applyNew = @'
+            // Improved Barkskin - apply/remove armor bonus due to shapeshift
+            if (uint32 const barkskinArmor = WcmeImprovedBarkskinArmor(target))
+            {
+                target->RemoveAurasDueToSpell(66530);
+                target->RemoveAurasDueToSpell(1166530);
+                if (GetMiscValue() == FORM_TRAVEL || GetMiscValue() == FORM_NONE) // "while in Travel Form or while not shapeshifted"
+                    target->CastSpell(target, barkskinArmor, true);
+            }
+'@
+$removeOld = @'
+        if (player)
+        {
+            if (player->HasTalent(63410, player->GetActiveSpec()) || player->HasTalent(63411, player->GetActiveSpec()))
+            {
+                target->RemoveAurasDueToSpell(66530);
+                target->CastSpell(target, 66530, true);
+            }
+        }
+'@
+$removeNew = @'
+        if (player)
+        {
+            if (uint32 const barkskinArmor = WcmeImprovedBarkskinArmor(target))
+            {
+                target->RemoveAurasDueToSpell(66530);
+                target->RemoveAurasDueToSpell(1166530);
+                target->CastSpell(target, barkskinArmor, true);
+            }
+        }
+'@
+Edit-WcmeB61BFile 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    @($shapeshift, ($armorLookup + "`n" + $shapeshift)), @($applyOld, $applyNew), @($removeOld, $removeNew))
+}
+& {
+$familyScope = @'
+    if (!_spellInfo || _spellInfo->SpellFamilyName != 24 || MiscValue != SPELL_SCHOOL_MASK_NORMAL)
+        return 0;
+'@
+$clothLeather = @'
+    if (_spellInfo && (_spellInfo->Id == 62069 || _spellInfo->Id == 66530 || _spellInfo->Id == 1166530))
+        return EffectIndex == EFFECT_0 && IsAura(SPELL_AURA_MOD_BASE_RESISTANCE_PCT) &&
+            MiscValue == SPELL_SCHOOL_MASK_NORMAL ? 6 : 0;
+
+'@
+$clothLeather += "`n"
+Edit-WcmeB61BFile 'core/src/server/game/Spells/SpellInfo.cpp' @(,@($familyScope, ($clothLeather + $familyScope)))
+}
+& {
+$nourishOld = @'
+    // Nourish cast - 20% bonus if target has Rejuvenation, Regrowth, Lifebloom, or Wild Growth from caster
+'@
+$nourishNew = @'
+    // Nourish cast - 50% bonus (30% for the CoA copy 1150464, as its tooltip says) if target has Rejuvenation,
+    // Regrowth, Lifebloom, or Wild Growth from caster
+'@
+$hotOld = @'
+                if (spell->SpellFamilyFlags.HasFlag(0x50, 0x4000010, 0))
+                {
+                    TakenTotalMod *= 1.2f;
+'@
+$hotNew = @'
+                if (spell->SpellFamilyName == SPELLFAMILY_DRUID && spell->SpellFamilyFlags.HasFlag(0x50, 0x4000010, 0))
+                {
+                    TakenTotalMod *= spellProto->Id == 1150464 ? 1.3f : 1.5f;
+'@
+Edit-WcmeB61BFile 'core/src/server/game/Entities/Unit/Unit.cpp' @(@($nourishOld, $nourishNew), @($hotOld, $hotNew))
+}
+& {
+$restoreOld = @'
+        GetTarget()->CastCustomSpell(SPELL_REVITALIZE_ENERGIZE, SPELLVALUE_BASE_POINT0,
+            PctOfMaxMana(target, SPELL_REVITALIZE_ENERGIZE), target, true, nullptr, effect);
+'@
+$restoreNew = @'
+        GetTarget()->CastSpell(target, SPELL_REVITALIZE_ENERGIZE, true, nullptr, effect);
+'@
+Edit-WcmeB61BFile 'core/src/server/coa/AscensionTalentDataProcs.cpp' @(,@($restoreOld, $restoreNew))
+}
+& {
+$checkOld = @'
+        std::string_view const name = NameOf(event.GetSpellInfo());
+        if (name == "Healing Touch" || name == "Regrowth")
+            return true;
+        return (name == "Rejuvenation" || name == "Wild Growth" || name == "Efflorescence") && roll_chance_i(15);
+'@
+$checkNew = @'
+        return true;
+'@
+$procOld = @'
+        uint32 helper = 0;
+        Powers const power = target->getPowerType();
+        if (power == POWER_ENERGY)
+            helper = 48540;
+        else if (power == POWER_RAGE)
+            helper = 48541;
+        else if (power == POWER_MANA)
+            helper = 48542;
+        if (helper)
+        {
+            int32 amount = sSpellMgr->GetSpellInfo(helper)->Effects[EFFECT_0].CalcValue(owner);
+            if (power == POWER_MANA)
+                amount = CalculatePct(target->GetMaxPower(POWER_MANA), amount);
+            if (amount > 0)
+                owner->EnergizeBySpell(target, helper, amount, power);
+        }
+'@
+Edit-WcmeB61BFile 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(@($checkOld, $checkNew),
+    @(($procOld + "`n"), ''))
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 61 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+uint32 WcmeImprovedBarkskinArmor(Unit const* unit);
+
+namespace WcmeB61B
+{
+static constexpr uint32 LivingSpiritCapstone = 34153;
+static constexpr int32 LivingSpiritHealthPct = 50;
+static constexpr uint32 LivingSpiritBonusPct = 50;
+static constexpr uint32 RejuvenationFlag = 0x10;
+static constexpr std::array<uint32, 3> RejuvenationChains = { { 774, 1100774, 1587225 } };
+static constexpr std::array<uint32, 2> ImprovedBarkskinArmors = { { 66530, 1166530 } };
+
+bool IsRejuvenation(SpellInfo const* spell)
+{
+    if (spell->SpellFamilyName != SPELLFAMILY_DRUID || !(spell->SpellFamilyFlags[0] & RejuvenationFlag))
+        return false;
+    uint32 const firstRank = sSpellMgr->GetFirstSpellInChain(spell->Id);
+    return std::find(RejuvenationChains.begin(), RejuvenationChains.end(), firstRank) != RejuvenationChains.end();
+}
+
+void RefreshImprovedBarkskinArmor(Unit* owner)
+{
+    for (uint32 armor : ImprovedBarkskinArmors)
+        owner->RemoveAurasDueToSpell(armor);
+    ShapeshiftForm const form = owner->GetShapeshiftForm();
+    uint32 const armor = WcmeImprovedBarkskinArmor(owner);
+    if (armor && (form == FORM_NONE || form == FORM_TRAVEL))
+        owner->CastSpell(owner, armor, true);
+}
+}
+
+class spell_wcme_b61b_improved_barkskin : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b61b_improved_barkskin);
+
+    void Refresh(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* owner = GetTarget();
+        if (!owner || !owner->IsPlayer())
+            return;
+        owner->m_Events.AddEventAtOffset([owner]()
+        {
+            WcmeB61B::RefreshImprovedBarkskinArmor(owner);
+        }, 0ms);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b61b_improved_barkskin::Refresh, EFFECT_1,
+            SPELL_AURA_ADD_FLAT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b61b_improved_barkskin::Refresh, EFFECT_1,
+            SPELL_AURA_ADD_FLAT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class wcme_b61b_hooks : public UnitScript
+{
+public:
+    wcme_b61b_hooks() : UnitScript("wcme_b61b_hooks", true, { UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
+        SpellInfo const* spellInfo) override
+    {
+        if (!damage || !attacker || !target || !spellInfo || !WcmeB61B::IsRejuvenation(spellInfo) ||
+            !attacker->GetAuraApplication(WcmeB61B::LivingSpiritCapstone) ||
+            !target->HealthBelowPct(WcmeB61B::LivingSpiritHealthPct))
+            return;
+        damage += CalculatePct(damage, WcmeB61B::LivingSpiritBonusPct);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b61b_improved_barkskin);`n" +
+    "    new wcme_b61b_hooks();`n")
+Set-Content $file $text -NoNewline
+}

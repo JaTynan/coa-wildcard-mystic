@@ -105,7 +105,7 @@ DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%';
 -- The core's Precision Impact (1180200) Fireball and Pyroblast rule (file 343 adds the Meteor burns), as the core ships it.
 UPDATE `coa_mystic_enchant_bonus` SET `target_aura` = '83360 355160 403030 955183 1002155 1002241 2112727 2119010 2119384 2123444 2123449 2125760 2129037 2135103 2135371 2157444 2157449' WHERE `enchant_spell` = 1180200 AND `effect` = 1 AND `rule` = 0;
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331, 332, 333, 334, 337,
--- 338, 340, 342, 345, 346, 347, 352 and 353), listed in wcme_owned as core_script.
+-- 338, 340, 342, 345, 346, 347, 352, 353 and 379), listed in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_warr_execute', 'spell_warr_bloodthirst', 'aura_ascension_ancient_war', 'aura_ascension_backtrack',
@@ -117,7 +117,7 @@ DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'c
     'spell_wildcard_arcane_barrage_overload', 'aura_wildcard_avatar_lightning',
     'spell_warr_rend', 'spell_warr_last_stand',
     'spell_dru_feral_swiftness', 'spell_ascension_reborn_feral_swiftness',
-    'spell_rog_mutilate') AND `o`.`id` = `s`.`spell_id`;
+    'spell_rog_mutilate', 'spell_dru_nourish') AND `o`.`id` = `s`.`spell_id`;
 -- Core bindings the delete above also takes (file 355 binds Feral Swiftness's scripts to more forms), put back.
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (5487, 'spell_dru_feral_swiftness'),
     (9634, 'spell_dru_feral_swiftness'), (1100768, 'spell_ascension_reborn_feral_swiftness');
@@ -364,4 +364,13 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 -- Spell group we add (file 378: the two Demoralizing Banner auras do not stack), id 2190275.
 DELETE FROM `spell_group` WHERE `id` IN (2190275);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190275);
+-- Core rows that file 379 replaces (Moonkin Form's passive 24905; the Faerie Fire (Feral) strikes 60089 and 1160089),
+-- put back as the core ships them.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(24905, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x2, 0x2, 0x0, 0, 15, 0, 0, 0);
+INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(60089,0,0,0.15,0,'Druid - Faerie Fire (feral),\n damage'),
+(1160089,0,0,0.05,0,'Warcraft Reborn Druid - Faerie Fire (Feral)');
 DELETE FROM `wcme_owned`;
