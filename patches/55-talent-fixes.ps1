@@ -34599,3 +34599,519 @@ $limit = "    // Wildcard (patch 55): Freezing Trap states 8 sec against players
 $text = $text.Replace($anchor, $limit + $anchor)
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 63 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Scatter Shot (ability 40839, 19503 and its Reborn and CoA copies): Serpent Sting and Piercing Shots damage no longer
+#   ends the disorient; every other damage still does, and those two still break Polymorph and the rest (Unit.cpp).
+# - Arcane Shielding (talent 40344, 11252/12605): rank 2's capstone. Mana Shield (every rank and copy) used up by damage
+#   while you are in Mana-forged Barrier (701463) with under 12604's second-effect percent of your mana left casts
+#   12604, which restores 12610's percent of your maximum mana every second (spell_wcme_b63a_arcane_shielding).
+# - Polymorph (ability 40009, 118 and its ranks and forms): at most 8 sec against players (SpellMgr.cpp); the CoA
+#   copies 1100000-1199999 and Aroy Polymorph (600118) state no player limit and keep the core's
+#   10 sec.
+# - Slow (ability 40763, 31589; enchant copy 1585637): at most 10 sec against players (SpellMgr.cpp, limit only, no
+#   diminishing); the CoA copies state no player limit.
+# - Burnout (talent 40861, 44449/44469-44472): rank 5's capstone. With Ignite's final rank (12848 or a copy), your direct
+#   Fire damage on a target burning with your Ignite gives you 844475 (spell damage, 8 sec); your direct non-Fire
+#   magic damage on it sets off 844474 around it (spell_wcme_b63a_burnout_capstone on helpers 844472/844473).
+Write-Host "Patch: ability review batch 63 group A (Scatter Shot, Arcane Shielding, Polymorph, Slow, Burnout)"
+& {
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = "            if (!spellProto->HasAttribute(SPELL_ATTR4_DAMAGE_DOESNT_BREAK_AURAS))`n" +
+    "                victim->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TAKE_DAMAGE, spellProto->Id);`n"
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: Unit.cpp has no single damage aura break in DealDamage" }
+$spare = @'
+            if (!spellProto->HasAttribute(SPELL_ATTR4_DAMAGE_DOESNT_BREAK_AURAS))
+            {
+                // Wildcard (patch 55): Serpent Sting and Piercing Shots damage leaves Scatter Shot's disorient on.
+                auto const isScatterShot = [](SpellInfo const* info)
+                {
+                    return info->SpellFamilyName == SPELLFAMILY_HUNTER && (info->SpellFamilyFlags[0] & 0x40000) &&
+                        info->HasAura(SPELL_AURA_MOD_CONFUSE);
+                };
+                auto const isSparingDamage = [spellProto]()
+                {
+                    std::string_view const name = spellProto->SpellName[LOCALE_enUS] ?
+                        spellProto->SpellName[LOCALE_enUS] : "";
+                    return name == "Serpent Sting" || name == "Piercing Shots";
+                };
+                AuraEffectList const& confusions = victim->GetAuraEffectsByType(SPELL_AURA_MOD_CONFUSE);
+                bool const sparesScatterShot = !confusions.empty() &&
+                    std::any_of(confusions.begin(), confusions.end(), [&isScatterShot](AuraEffect const* confusion)
+                    {
+                        return isScatterShot(confusion->GetSpellInfo());
+                    }) && isSparingDamage();
+                if (!sparesScatterShot)
+                    victim->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TAKE_DAMAGE, spellProto->Id);
+                else
+                {
+                    std::vector<Aura*> broken;
+                    for (AuraApplication const* application : victim->m_interruptableAuras)
+                    {
+                        Aura* aura = application->GetBase();
+                        if ((aura->GetSpellInfo()->AuraInterruptFlags & AURA_INTERRUPT_FLAG_TAKE_DAMAGE) &&
+                            aura->GetId() != spellProto->Id && !isScatterShot(aura->GetSpellInfo()))
+                            broken.push_back(aura);
+                    }
+                    for (Aura* aura : broken)
+                        victim->RemoveAura(aura);
+                    Spell* channel = victim->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+                    if (channel && channel->getState() == SPELL_STATE_CASTING &&
+                        (channel->m_spellInfo->ChannelInterruptFlags & AURA_INTERRUPT_FLAG_TAKE_DAMAGE) &&
+                        channel->m_spellInfo->Id != spellProto->Id)
+                        victim->InterruptNonMeleeSpells(false, channel->m_spellInfo->Id);
+                }
+            }
+
+'@
+$text = $text.Replace($anchor, $spare.Replace("`r`n", "`n").TrimEnd("`n") + "`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/game/Spells/SpellMgr.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$groups = "    // Explicit Diminishing Groups`n    switch (spellproto->SpellFamilyName)`n"
+$limits = "    // Explicit diminishing duration`n"
+foreach ($anchor in @($groups, $limits)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: SpellMgr.cpp has no single: $($anchor.Split("`n")[0].Trim())" }
+}
+$slow = "    // Wildcard (patch 55): Slow states 10 sec against players (review batch 63 A); its CoA copies state no limit.`n" +
+    "    if (spellproto->Id == 31589 || spellproto->Id == 1585637)`n" +
+    "        return DIMINISHING_LIMITONLY;`n`n"
+$polymorph = "    // Wildcard (patch 55): Polymorph and its forms state 8 sec against players (review batch 63 A); the CoA copies`n" +
+    "    // (1100000-1199999) and Aroy Polymorph (600118) state no player limit.`n" +
+    "    if (spellproto->SpellFamilyName == SPELLFAMILY_MAGE && (spellproto->SpellFamilyFlags[0] & 0x01000000) &&`n" +
+    "        spellproto->Mechanic == MECHANIC_POLYMORPH && (spellproto->Id < 1100000 || spellproto->Id >= 1200000) &&`n" +
+    "        spellproto->Id != 600118)`n" +
+    "        return 8 * IN_MILLISECONDS;`n`n"
+$text = $text.Replace($groups, $slow + $groups).Replace($limits, $polymorph + $limits)
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 63 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB63A
+{
+static constexpr uint32 ArcaneShieldingCapstone = 12605;
+static constexpr uint32 ArcaneShieldingRestore = 12604;
+static constexpr uint32 ManaforgedBarrier = 701463;
+static constexpr uint32 BurnoutFireHelper = 844472;
+static constexpr uint32 BurnoutExplosion = 844474;
+static constexpr uint32 BurnoutSpellDamage = 844475;
+static constexpr std::array<uint32, 4> IgniteFinalRanks = { { 12848, 1112848, 1212848, 1312848 } };
+static constexpr std::array<uint32, 2> IgniteBurns = { { 12654, 1112654 } };
+
+bool HoldsExactly(Unit const* unit, uint32 spellId)
+{
+    Aura const* aura = unit->GetAura(spellId);
+    return aura && aura->GetId() == spellId && !aura->IsRemoved();
+}
+
+bool HoldsFinalIgnite(Unit const* unit)
+{
+    return std::any_of(IgniteFinalRanks.begin(), IgniteFinalRanks.end(), [unit](uint32 rank)
+    {
+        return HoldsExactly(unit, rank);
+    });
+}
+
+bool BurnsWithIgniteOf(Unit const* victim, Unit const* mage)
+{
+    return std::any_of(IgniteBurns.begin(), IgniteBurns.end(), [victim, mage](uint32 burn)
+    {
+        Aura const* aura = victim->GetAura(burn, mage->GetGUID());
+        return aura && aura->GetId() == burn;
+    });
+}
+}
+
+class spell_wcme_b63a_arcane_shielding : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b63a_arcane_shielding);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB63A::ArcaneShieldingRestore });
+    }
+
+    void RestoreAfterBreak(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        SpellInfo const* restore = sSpellMgr->GetSpellInfo(WcmeB63A::ArcaneShieldingRestore);
+        if (!restore || GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_ENEMY_SPELL ||
+            aurEff->GetAmount() > 0 || !target->IsAlive() || target->GetMaxPower(POWER_MANA) <= 0 ||
+            !target->HasAura(WcmeB63A::ManaforgedBarrier) ||
+            !WcmeB63A::HoldsExactly(target, WcmeB63A::ArcaneShieldingCapstone) ||
+            target->GetPowerPct(POWER_MANA) >= float(restore->Effects[EFFECT_1].CalcValue(target)))
+            return;
+        target->CastSpell(target, WcmeB63A::ArcaneShieldingRestore, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b63a_arcane_shielding::RestoreAfterBreak, EFFECT_0,
+            SPELL_AURA_MANA_SHIELD, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b63a_burnout_capstone : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b63a_burnout_capstone);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB63A::BurnoutExplosion, WcmeB63A::BurnoutSpellDamage });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* mage = GetTarget();
+        Unit* victim = eventInfo.GetProcTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        if (!spell || !damage || !victim || victim == mage || eventInfo.GetActor() != mage ||
+            damage->GetDamageType() == DOT || spell->Id == WcmeB63A::BurnoutExplosion)
+            return false;
+        bool const fireDamage = (damage->GetSchoolMask() & SPELL_SCHOOL_MASK_FIRE) != 0;
+        bool const fireHelper = GetId() == WcmeB63A::BurnoutFireHelper;
+        if (fireDamage != fireHelper || !(damage->GetSchoolMask() & SPELL_SCHOOL_MASK_MAGIC) ||
+            !WcmeB63A::HoldsFinalIgnite(mage) || !WcmeB63A::BurnsWithIgniteOf(victim, mage))
+            return false;
+        if (fireHelper)
+            mage->CastSpell(mage, WcmeB63A::BurnoutSpellDamage, true);
+        else if (victim->IsAlive())
+            mage->CastSpell(victim, WcmeB63A::BurnoutExplosion, true);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b63a_burnout_capstone::CheckProc);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b63a_arcane_shielding);`n" +
+    "    RegisterSpellScript(spell_wcme_b63a_burnout_capstone);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 63 group B (21 Dec 2026; CODE-NEW rows). Its rows are in sql/enchants (batch 63 B).
+# - Arctic Winds (talent 40772, 31674-31676): rank 3's capstone. A Deep Freeze (44572, 44665-44668, CoA 1144572)
+#   you cast also stuns up to 4 more frozen enemies within 8 yd of its target (5 in all), with the stun-immune damage
+#   in place of the stun as the main hit does (spell_wcme_b63b_arctic_winds_deep_freeze). The extra stuns are
+#   triggered, so Fingers of Frost loses only the one charge the Deep Freeze cast takes.
+# - Chilled to the Bone (talent 40866, 44566-44568): the talent's slow modifier lands on the first effect, which on the
+#   Frozen Orb pulses (760016, 760026-760032, 2110016, 2110026-2110032) is the damage and on Frostfire Bolt is a slow
+#   the text does not name; wcme_b63b_hooks keeps it off both (the orb slow comes from helpers 1190741-1190743).
+#   Rank 3's capstone: Frostbolt or Ice Lance you cast at a creature not controlled by a player cuts the cooldown of
+#   your Deep Freeze by 2 sec and Frozen Orb by 1 sec (wcme_b63b_player_hooks).
+# - Empowering Frostbolt (talent 40773, 31682-31684): the buff 831682 is cast plainly; the talent's own modifiers
+#   (SpellAffect.dbc rows 132-134) set its amounts, which the script's custom values used to double.
+# - Fingers of Frost (talent 40863, 44543, 44545): the new proc rows take any direct Frost damage from a spell you cast
+#   and disable the second effect (978425, Fingers of Death); spell_wcme_b63b_fingers_of_frost grants 978425 with
+#   Fingers of Frost only while you have the Legendary 978208, and Ice Lance and Ice Spear never grant Fingers of Frost.
+# - Permafrost (talent 40330, 11175, 12569, 12571): its modifiers also reach Frost Shock (stock and CoA ranks) and the
+#   CoA Ice Armor's Chilled (1107321) (wcme_b63b_hooks); the CoA Frost Shock ranks get stock Frost Shock's empty
+#   healing-received effect so the healing cut lands (SpellInfoCorrections.cpp).
+# - Deep Freeze (CoA copy 1144572; extra fix found with Arctic Winds): its dummy effect had no script, so its target
+#   was never stunned; it now stuns with 844572 (5 sec), or deals 1171757 to creatures immune to stuns, as the stock
+#   ranks do (spell_wcme_b63b_coa_deep_freeze).
+Write-Host "Patch: ability review batch 63 group B (Arctic Winds, Chilled to the Bone, Empowering Frostbolt, Fingers of Frost, Permafrost, CoA Deep Freeze)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 63 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB63B
+{
+static constexpr uint32 ArcticWindsCapstone = 31676;
+static constexpr uint32 DeepFreezeStun = 844572;
+static constexpr std::array<std::pair<uint32, uint32>, 6> DeepFreezeImmuneStrikes = { { { 44572, 71757 },
+    { 44665, 71790 }, { 44666, 71791 }, { 44667, 71792 }, { 44668, 71793 }, { 1144572, 1171757 } } };
+static constexpr uint32 CoaDeepFreeze = 1144572;
+static constexpr float ArcticWindsYards = 8.0f;
+static constexpr std::size_t ArcticWindsExtraTargets = 4;
+static constexpr std::array<uint32, 3> ChilledToTheBoneRanks = { { 44566, 44567, 44568 } };
+static constexpr uint32 ChilledToTheBoneCapstone = 44568;
+static constexpr int32 DeepFreezeCutMs = 2000;
+static constexpr int32 FrozenOrbCutMs = 1000;
+static constexpr uint32 FrozenOrbFlag2 = 0x08000000;
+static constexpr uint32 FrostfireBoltFlag1 = 0x00001000;
+static constexpr std::array<uint32, 3> PermafrostRanks = { { 11175, 12569, 12571 } };
+static constexpr uint32 FrostShockFlag0 = 0x80000000;
+static constexpr uint32 CoaIceArmorChill = 1107321;
+static constexpr uint32 FingersOfDeathLegendary = 978208;
+static constexpr uint32 FingersOfDeathGrant = 978425;
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+uint32 ImmuneStrikeOf(uint32 deepFreezeId)
+{
+    for (auto const& [rank, strike] : DeepFreezeImmuneStrikes)
+        if (rank == deepFreezeId)
+            return strike;
+    return 0;
+}
+
+void StunOrStrike(Unit* caster, Unit* target, uint32 deepFreezeId)
+{
+    Creature* creature = target->ToCreature();
+    if (creature && creature->HasMechanicTemplateImmunity(1ULL << MECHANIC_STUN))
+    {
+        if (uint32 const strike = ImmuneStrikeOf(deepFreezeId))
+            caster->CastSpell(target, strike, true);
+        return;
+    }
+    caster->CastSpell(target, DeepFreezeStun, true);
+}
+
+bool HasExactAura(Unit const* unit, uint32 spellId)
+{
+    Aura const* aura = unit->GetAura(spellId);
+    return aura && aura->GetId() == spellId;
+}
+
+std::string_view NameOf(SpellInfo const* spell)
+{
+    return spell && spell->SpellName[LOCALE_enUS] ? std::string_view(spell->SpellName[LOCALE_enUS]) :
+        std::string_view();
+}
+
+bool IsMageSpellNamed(SpellInfo const* spell, std::string_view name)
+{
+    return spell && spell->SpellFamilyName == SPELLFAMILY_MAGE && NameOf(spell) == name;
+}
+
+bool IsIceLance(SpellInfo const* spell)
+{
+    std::string_view const name = NameOf(spell);
+    return name.find("Ice Lance") != std::string_view::npos || name == "Ice Spear";
+}
+
+bool IsFrozenOrbPulse(SpellInfo const* spell)
+{
+    return spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[2] & FrozenOrbFlag2) &&
+        spell->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE);
+}
+
+bool IsFrostfireBolt(SpellInfo const* spell)
+{
+    return spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[1] & FrostfireBoltFlag1) &&
+        NameOf(spell) == "Frostfire Bolt";
+}
+
+bool IsFrostShock(SpellInfo const* spell)
+{
+    return spell->SpellFamilyName == SPELLFAMILY_SHAMAN && (spell->SpellFamilyFlags[0] & FrostShockFlag0) &&
+        NameOf(spell) == "Frost Shock";
+}
+
+void CutDeepFreezeAndFrozenOrbCooldowns(Player* player)
+{
+    uint32 const now = GameTime::GetGameTimeMS().count();
+    for (auto const& [spellId, cooldown] : player->GetSpellCooldownMap())
+    {
+        if (cooldown.end <= now)
+            continue;
+        SpellInfo const* spell = sSpellMgr->GetSpellInfo(spellId);
+        if (IsMageSpellNamed(spell, "Deep Freeze"))
+            player->ModifySpellCooldown(spellId, -DeepFreezeCutMs);
+        else if (IsMageSpellNamed(spell, "Frozen Orb"))
+            player->ModifySpellCooldown(spellId, -FrozenOrbCutMs);
+    }
+}
+}
+
+class spell_wcme_b63b_arctic_winds_deep_freeze : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b63b_arctic_winds_deep_freeze);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB63B::DeepFreezeStun });
+    }
+
+    void SpreadToFrozen(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || target != GetExplTargetUnit() ||
+            !WcmeB63B::HasExactAura(caster, WcmeB63B::ArcticWindsCapstone))
+            return;
+        std::list<Unit*> nearby;
+        Acore::AnyUnfriendlyUnitInObjectRangeCheck check(target, caster, WcmeB63B::ArcticWindsYards);
+        Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(target, nearby, check);
+        Cell::VisitObjects(target, searcher, WcmeB63B::ArcticWindsYards);
+        nearby.remove_if([caster, target](Unit* unit)
+        {
+            return unit == target || !caster->IsValidAttackTarget(unit) || !unit->HasAuraState(AURA_STATE_FROZEN) ||
+                !target->IsWithinLOSInMap(unit);
+        });
+        nearby.sort(Acore::ObjectDistanceOrderPred(target));
+        if (nearby.size() > WcmeB63B::ArcticWindsExtraTargets)
+            nearby.resize(WcmeB63B::ArcticWindsExtraTargets);
+        for (Unit* unit : nearby)
+            WcmeB63B::StunOrStrike(caster, unit, GetSpellInfo()->Id);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b63b_arctic_winds_deep_freeze::SpreadToFrozen, EFFECT_0,
+            SPELL_EFFECT_DUMMY);
+    }
+};
+
+class spell_wcme_b63b_coa_deep_freeze : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b63b_coa_deep_freeze);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB63B::DeepFreezeStun, WcmeB63B::ImmuneStrikeOf(WcmeB63B::CoaDeepFreeze) });
+    }
+
+    void StunTarget(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (caster && target)
+            WcmeB63B::StunOrStrike(caster, target, GetSpellInfo()->Id);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b63b_coa_deep_freeze::StunTarget, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+class spell_wcme_b63b_fingers_of_frost : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b63b_fingers_of_frost);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB63B::FingersOfDeathGrant });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && !WcmeB63B::IsIceLance(spell);
+    }
+
+    void GrantFingersOfDeath(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        Unit* mage = GetTarget();
+        if (WcmeB63B::HasExactAura(mage, WcmeB63B::FingersOfDeathLegendary))
+            mage->CastSpell(mage, WcmeB63B::FingersOfDeathGrant, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b63b_fingers_of_frost::CheckProc);
+        AfterEffectProc += AuraEffectProcFn(spell_wcme_b63b_fingers_of_frost::GrantFingersOfDeath, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class wcme_b63b_player_hooks : public PlayerScript
+{
+public:
+    wcme_b63b_player_hooks() : PlayerScript("wcme_b63b_player_hooks", { PLAYERHOOK_ON_SPELL_CAST }) { }
+
+    void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
+    {
+        if (!spell || spell->IsTriggered())
+            return;
+        SpellInfo const* info = spell->GetSpellInfo();
+        if (!WcmeB63B::IsMageSpellNamed(info, "Frostbolt") && !WcmeB63B::IsMageSpellNamed(info, "Ice Lance"))
+            return;
+        Unit const* target = spell->m_targets.GetUnitTarget();
+        if (!target || !target->IsCreature() || target->IsControlledByPlayer() ||
+            !WcmeB63B::HasExactAura(player, WcmeB63B::ChilledToTheBoneCapstone))
+            return;
+        WcmeB63B::CutDeepFreezeAndFrozenOrbCooldowns(player);
+    }
+};
+
+class wcme_b63b_hooks : public GlobalScript
+{
+public:
+    wcme_b63b_hooks() : GlobalScript("wcme_b63b_hooks", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affectSpell, SpellInfo const* checkSpell, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (!affectSpell || !checkSpell || !mod)
+            return;
+        if (WcmeB63B::IsOneOf(WcmeB63B::PermafrostRanks, affectSpell->Id) &&
+            (WcmeB63B::IsFrostShock(checkSpell) || checkSpell->Id == WcmeB63B::CoaIceArmorChill))
+            affected = true;
+        else if (WcmeB63B::IsOneOf(WcmeB63B::ChilledToTheBoneRanks, affectSpell->Id) &&
+            mod->op == SPELLMOD_EFFECT1 &&
+            (WcmeB63B::IsFrozenOrbPulse(checkSpell) || WcmeB63B::IsFrostfireBolt(checkSpell)))
+            affected = false;
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b63b_arctic_winds_deep_freeze);`n" +
+    "    RegisterSpellScript(spell_wcme_b63b_coa_deep_freeze);`n" +
+    "    RegisterSpellScript(spell_wcme_b63b_fingers_of_frost);`n" +
+    "    new wcme_b63b_player_hooks();`n" +
+    "    new wcme_b63b_hooks();`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionHeroMage.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = "        int32 critDamage = GetSpellInfo()->Effects[EFFECT_0].CalcValue(target);`n" +
+    "        int32 frostDamage = GetSpellInfo()->Effects[EFFECT_1].CalcValue(target);`n" +
+    "        target->CastCustomSpell(target, EmpoweringFrostboltBuff, &critDamage, &frostDamage, nullptr, true, nullptr,`n" +
+    "            aurEff);`n"
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: AscensionHeroMage.cpp has no single Empowering Frostbolt custom cast" }
+$plain = "        // Wildcard (patch 55): the talent's own modifiers set the buff's amounts (review batch 63 B).`n" +
+    "        target->CastSpell(target, EmpoweringFrostboltBuff, true, nullptr, aurEff);`n"
+$text = $text.Replace($anchor, $plain)
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/game/Spells/SpellInfoCorrections.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = "    key->Type[2] = LOCK_KEY_NONE;`n"
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: SpellInfoCorrections.cpp has no single lock 36 key fix" }
+$fix = @'
+
+    // Wildcard (patch 55): the CoA Frost Shock ranks lack stock Frost Shock's empty healing-received effect, so
+    // Permafrost's healing cut had nothing to change on them (review batch 63 B).
+    ApplySpellFix({ 1108056, 1108058, 1110472, 1110473, 1125464, 1149235, 1149236 }, [](SpellInfo* spellInfo)
+    {
+        if (spellInfo->Effects[EFFECT_2].Effect)
+            return;
+        spellInfo->Effects[EFFECT_2].Effect = SPELL_EFFECT_APPLY_AURA;
+        spellInfo->Effects[EFFECT_2].ApplyAuraName = SPELL_AURA_MOD_HEALING_PCT;
+        spellInfo->Effects[EFFECT_2].BasePoints = -1;
+        spellInfo->Effects[EFFECT_2].DieSides = 1;
+        spellInfo->Effects[EFFECT_2].MiscValue = SPELL_SCHOOL_MASK_ALL;
+        spellInfo->Effects[EFFECT_2].TargetA = SpellImplicitTargetInfo(TARGET_UNIT_TARGET_ENEMY);
+    });
+'@
+$text = $text.Replace($anchor, $anchor + $fix.Replace("`r`n", "`n") + "`n")
+Set-Content $file $text -NoNewline
+}
