@@ -79,9 +79,9 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    1190542) and a critical Gunslinger's Barrage starts Piercing Shots for a Hero who has it.
 -- 5. Shroud of Concealment (talent 37561, 285009; Epic 977739): the core rule could not work for spells with a cast
 --    time (Stealth is gone before the cast ends), so its chance is set to 0. With the build a damaging spell with a
---    cast time that breaks Stealth keeps the short stealth (283725; Epic, Mage spells: 991784) from the cast's start
---    until 1 sec after it is cast or stopped. Until the build the talent does nothing, as it did for cast-time
---    spells before.
+--    cast time that breaks Stealth keeps the short stealth 283725 from the cast's start until 1 sec after it is cast
+--    or stopped; the Epic (Mage spells) gives its 991784 for 1 sec from the cast's start, as its own text says.
+--    Until the build the talent does nothing, as it did for cast-time spells before.
 -- Lead: 000-reset must put the core's Shroud of Concealment rule back (chance 100 on enchant_spell 285009, effect 0,
 -- rule 0). Every other row is listed in wcme_owned (the core has none for these ids), the linked row's comment starts
 -- WCME:, bindings are spell_wcme_ names and 000-reset empties wcme_spellaffect_dbc. Safe to run again: this file

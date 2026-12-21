@@ -29117,7 +29117,8 @@ Set-Content $file $text -NoNewline
 # - Shot Weaving (talent 36724, 274591): on a Path of Agility or Duality, Missile Barrage's Arcane Missiles channel 60%
 #   faster (helper 1190542); a critical Gunslinger's Barrage sets off Piercing Shots (wcme_b53b_spell_hooks).
 # - Shroud of Concealment (talent 37561, 285009; Epic 977739, Mage spells): a damaging cast-time spell that breaks
-#   Stealth keeps you stealthed until 1 sec after the cast ends (283725 or 991784) (wcme_b53b_spell_hooks).
+#   Stealth keeps you stealthed until 1 sec after the cast ends or stops (283725); the Epic gives 1 sec from the
+#   cast's start (991784) (wcme_b53b_spell_hooks).
 Write-Host ("Patch: ability review batch 53 group B (Frozen Munitions, Shadow Counter, Shielded Slash, " +
     "Shot Weaving, Shroud of Concealment)")
 & {
@@ -29166,18 +29167,18 @@ static constexpr uint32 ShroudOfConcealment = 285009;
 static constexpr uint32 ShroudStealth = 283725;
 static constexpr uint32 EpicShroudOfConcealment = 977739;
 static constexpr uint32 EpicShroudStealth = 991784;
-static constexpr int32 MaxCastPushbackMs = 1000;
+static constexpr std::array<uint32, 2> ShroudStealths = { { ShroudStealth, EpicShroudStealth } };
 
-struct ShroudedCast
+struct PendingShroud
 {
+    uint64 caster;
     Spell const* spell;
     uint32 spellId;
     uint32 stealth;
-    bool stealthed;
 };
 
 thread_local Spell const* EmpoweredLance = nullptr;
-thread_local std::unordered_map<uint64, ShroudedCast> ShroudedCasts;
+thread_local PendingShroud PreparingShroud = {};
 
 template <std::size_t N>
 bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
@@ -29254,68 +29255,53 @@ uint32 ShroudFor(Unit const* caster, SpellInfo const* spell)
     return 0;
 }
 
-ShroudedCast* FindShroudedCast(Unit const* caster, Spell const* spell)
-{
-    auto itr = ShroudedCasts.find(caster->GetGUID().GetRawValue());
-    if (itr == ShroudedCasts.end() || itr->second.spell != spell || itr->second.spellId != spell->GetSpellInfo()->Id ||
-        spell->IsTriggered())
-        return nullptr;
-    return &itr->second;
-}
-
 void NoteShroudedCast(Spell const* spell, Unit const* caster)
 {
-    uint64 const key = caster->GetGUID().GetRawValue();
-    auto itr = ShroudedCasts.find(key);
-    if (itr != ShroudedCasts.end() && !itr->second.stealthed)
-        ShroudedCasts.erase(itr);
+    PreparingShroud = {};
     if (!caster->HasAuraType(SPELL_AURA_MOD_STEALTH))
         return;
     uint32 const shroud = ShroudFor(caster, spell->GetSpellInfo());
     if (shroud && BreaksStealthToBeShrouded(caster, spell->GetSpellInfo()))
-        ShroudedCasts[key] = { spell, spell->GetSpellInfo()->Id, shroud, false };
+        PreparingShroud = { caster->GetGUID().GetRawValue(), spell, spell->GetSpellInfo()->Id, shroud };
 }
 
 bool ShroudCastStart(Spell const* spell, Unit* caster)
 {
-    ShroudedCast const* cast = FindShroudedCast(caster, spell);
-    if (!cast || cast->stealthed)
+    PendingShroud const pending = PreparingShroud;
+    PreparingShroud = {};
+    if (!pending.stealth || spell->IsTriggered() || pending.caster != caster->GetGUID().GetRawValue() ||
+        pending.spell != spell || pending.spellId != spell->GetSpellInfo()->Id)
         return false;
-    uint32 const stealth = cast->stealth;
-    caster->CastSpell(caster, stealth, true);
-    Aura* aura = caster->GetAura(stealth, caster->GetGUID());
-    ShroudedCast* started = FindShroudedCast(caster, spell);
-    if (!started)
+    caster->CastSpell(caster, pending.stealth, true);
+    if (pending.stealth == EpicShroudStealth || spell->GetCastTime() <= 0)
         return true;
-    if (!aura || spell->GetCastTime() <= 0)
-    {
-        ShroudedCasts.erase(caster->GetGUID().GetRawValue());
+    Aura* aura = caster->GetAura(pending.stealth, caster->GetGUID());
+    if (!aura)
         return true;
-    }
-    int32 const coverage = aura->GetMaxDuration() + spell->GetCastTime() + MaxCastPushbackMs;
+    int32 const coverage = aura->GetMaxDuration() + spell->GetCastTime();
     aura->SetMaxDuration(coverage);
     aura->SetDuration(coverage);
-    started->stealthed = true;
     return true;
 }
 
 void ShroudCastEnd(Spell const* spell, Unit* caster)
 {
-    if (ShroudedCasts.empty() || !spell || !caster)
+    if (!spell || !caster || spell->IsTriggered())
         return;
-    ShroudedCast const* cast = FindShroudedCast(caster, spell);
-    if (!cast || !cast->stealthed)
+    Spell const* casting = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+    if (casting && casting != spell && casting->getState() == SPELL_STATE_PREPARING)
         return;
-    uint32 const stealth = cast->stealth;
-    ShroudedCasts.erase(caster->GetGUID().GetRawValue());
-    Aura* aura = caster->GetAura(stealth, caster->GetGUID());
-    if (!aura)
-        return;
-    int32 const afterCast = aura->GetSpellInfo()->GetMaxDuration();
-    if (aura->GetDuration() > afterCast)
+    for (uint32 stealth : ShroudStealths)
     {
-        aura->SetMaxDuration(afterCast);
-        aura->SetDuration(afterCast);
+        Aura* aura = caster->GetAura(stealth, caster->GetGUID());
+        if (!aura)
+            continue;
+        int32 const afterCast = aura->GetSpellInfo()->GetMaxDuration();
+        if (aura->GetMaxDuration() > afterCast)
+        {
+            aura->SetMaxDuration(afterCast);
+            aura->SetDuration(afterCast);
+        }
     }
 }
 
@@ -29541,7 +29527,7 @@ public:
     {
         if (!spell || !caster || !info)
             return;
-        if (!WcmeB53B::ShroudedCasts.empty() && WcmeB53B::ShroudCastStart(spell, caster))
+        if (WcmeB53B::PreparingShroud.stealth && WcmeB53B::ShroudCastStart(spell, caster))
             return;
         if (!caster->IsPlayer() || info->SpellFamilyName != SPELLFAMILY_MAGE || !(info->SpellFamilyFlags[0] & 0x800) ||
             !info->IsChanneled())
