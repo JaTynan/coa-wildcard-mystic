@@ -354,4 +354,14 @@ CREATE TABLE IF NOT EXISTS `wcme_backup_item_stack` (`entry` INT UNSIGNED NOT NU
     PRIMARY KEY (`entry`));
 UPDATE `item_template` `t` JOIN `wcme_backup_item_stack` `b` ON `b`.`entry` = `t`.`entry`
 SET `t`.`stackable` = `b`.`stackable`;
+-- Petrification Totem's slow (file 378): the core gives creature 903581 no creature spell.
+DELETE FROM `creature_template_spell` WHERE `CreatureID` = 903581 AND `Index` = 0 AND `Spell` = 1190671;
+-- Core proc row that file 378 replaces (Raging Berserker chain -20500), with the core's values.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-20500, 0, 4, 0x10000000, 0x0, 0x0, 0x0, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0);
+-- Spell group we add (file 378: the two Demoralizing Banner auras do not stack), id 2190275.
+DELETE FROM `spell_group` WHERE `id` IN (2190275);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190275);
 DELETE FROM `wcme_owned`;

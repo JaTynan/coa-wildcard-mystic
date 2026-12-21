@@ -33196,3 +33196,559 @@ $text = $text.Replace($anyForm, $anyForm +
     "        return SPELL_CAST_OK;`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 60: Barkskin (22812, CoA 1122812) is usable in all forms, Tree of Wrath included.
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+$anyForm = "    // Wildcard (patch 55): Smoke Bomb, Roll the Bones, Capacitor Totem: usable in any form (their text).`n" +
+    "    if (Id == 954501 || Id == 760080 || Id == 954518 || (Id >= 954588 && Id <= 954594))`n"
+Edit-Core 'core/src/server/game/Spells/SpellInfo.cpp' $anyForm `
+    ($anyForm.Replace("Capacitor Totem: usable", "Capacitor Totem, Barkskin: usable").Replace(
+        "Id <= 954594))", "Id <= 954594) || Id == 22812 || Id == 1122812)")) `
+    'the batch 59 any-form exception in SpellInfo::CheckShapeshift'
+}
+
+# ---- Ability review, batch 60 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Earthquake (ability 41993, 954524 and its 7 ranks; the 1954524 and 2304570 chains, Mystic Enchant 1398203): each
+#   tick's hit (954525 and every rank and copy) stuns only once your Trembling on the target reaches 3 stacks and no
+#   Earthquake stun lockout (954528, 1954528, 2304528) is on it (spell_wcme_b60a_earthquake_tremor).
+# - Empowered Stormstrike (talent 40731, 30798 and 830798): only the main-hand Stormstrike hit rolls the talent
+#   (spell_wcme_b60a_empowered_stormstrike), so it rolls once per Stormstrike; its strike (966034) adds the Fire part
+#   (965988) with a Flametongue imbue and the Frost part (965989) with a Frostbrand imbue on either weapon
+#   (spell_wcme_b60a_imbued_strike); Electrified (965986) makes each auto attack cast Shock (965987) at the target,
+#   deferred out of the proc loop (spell_wcme_b60a_electrified).
+# - Rockbiter Weapon (ability 42047, 8017 and its 6 ranks): the attack power of its enchants is doubled on a two-handed
+#   weapon and cut to 33% under the Intellect or Healing path (with no stat path: when Intellect or Spirit is the
+#   highest primary stat, the core's enchant rule), worked out on every attack power update and refreshed when the
+#   enchant comes or goes, a path is learned or unlearned (wcme_b60a_rockbiter) or a primary stat changes
+#   (Player::UpdateStats, only while a Rockbiter enchant is on a weapon).
+Write-Host "Patch: ability review batch 60 group A (Earthquake, Empowered Stormstrike, Rockbiter Weapon)"
+& {
+$file = 'core/src/server/game/Entities/Unit/StatSystem.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$statsFn = "bool Player::UpdateStats(Stats stat)`n{`n"
+$statsAp = "            UpdateAttackPowerAndDamage(true);`n    }`n`n    UpdateSpellDamageAndHealingBonus();`n"
+foreach ($anchor in @($statsFn, $statsAp)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: StatSystem.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$rockbiter = @'
+
+// Wildcard (patch 55): ability review batch 60 group A, Rockbiter Weapon's enchants (wcme_b60a_rockbiter).
+bool WcmeIsStockRockbiterEnchant(uint32 enchantId)
+{
+    static constexpr std::array<uint32, 7> RockbiterEnchants = { { 29, 6, 1, 503, 3032, 505, 506 } };
+    return enchantId && std::find(RockbiterEnchants.begin(), RockbiterEnchants.end(), enchantId) !=
+        RockbiterEnchants.end();
+}
+
+bool WcmeRockbiterImbued(Player const* player)
+{
+    for (uint8 slot : { uint8(EQUIPMENT_SLOT_MAINHAND), uint8(EQUIPMENT_SLOT_OFFHAND) })
+        if (Item const* item = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+            if (WcmeIsStockRockbiterEnchant(item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT)))
+                return true;
+    return false;
+}
+
+'@
+$refresh = @'
+
+    // Wildcard (patch 55): Rockbiter Weapon's share follows the highest primary stat
+    if (stat != STAT_AGILITY && stat != STAT_STAMINA && WcmeRockbiterImbued(this))
+    {
+        if (stat != STAT_STRENGTH)
+            UpdateAttackPowerAndDamage(false);
+        UpdateAttackPowerAndDamage(true);
+    }
+'@
+$text = $text.Replace($statsFn, $rockbiter.Replace("`r`n", "`n") + "`n" + $statsFn)
+$text = $text.Replace($statsAp, "            UpdateAttackPowerAndDamage(true);`n    }`n" + $refresh.Replace("`r`n", "`n") +
+    "`n`n    UpdateSpellDamageAndHealingBonus();`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 60 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+bool WcmeIsStockRockbiterEnchant(uint32 enchantId);
+bool WcmeRockbiterImbued(Player const* player);
+
+namespace WcmeB60A
+{
+static constexpr uint8 TremblingFullStacks = 3;
+static constexpr std::array<uint32, 3> EarthquakeLockouts = { { 954528, 1954528, 2304528 } };
+static constexpr std::array<uint32, 13> StormstrikeMainHand = { { 32175, 32539, 32540, 32541, 32542, 32543, 32544,
+    32545, 254098, 255923, 1132175, 1232175, 1578593 } };
+static constexpr uint32 FlametongueStrike = 965988;
+static constexpr uint32 FrostbrandStrike = 965989;
+static constexpr uint32 Electrified = 965986;
+static constexpr uint32 ElectrifiedShock = 965987;
+static constexpr std::array<uint32, 20> FlametongueEnchants = { { 3, 4, 5, 523, 1665, 1666, 2634, 3779, 3780, 3781,
+    10003, 10004, 10005, 10523, 11665, 11666, 12634, 13779, 13780, 13781 } };
+static constexpr std::array<uint32, 18> FrostbrandEnchants = { { 2, 12, 524, 1667, 1668, 2635, 3782, 3783, 3784,
+    10002, 10012, 10524, 11667, 11668, 12635, 13782, 13783, 13784 } };
+static constexpr std::array<uint32, 5> PrimaryStatPaths = { { 84864, 84865, 84866, 84867, 129243 } };
+static constexpr std::array<uint32, 2> IntellectOrSpiritPaths = { { 84866, 84867 } };
+static constexpr float RockbiterTwoHandFactor = 2.0f;
+static constexpr float RockbiterIntellectShare = 0.33f;
+static constexpr std::array<uint8, 2> WeaponSlots = { { EQUIPMENT_SLOT_MAINHAND, EQUIPMENT_SLOT_OFFHAND } };
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+template <std::size_t N>
+bool HasImbue(Player const* player, std::array<uint32, N> const& enchants)
+{
+    for (uint8 slot : WeaponSlots)
+        if (Item const* item = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+            if (!item->IsBroken() && IsOneOf(enchants, item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT)))
+                return true;
+    return false;
+}
+
+bool IntellectOrSpiritPrimary(Player const* player)
+{
+    auto const knows = [player](uint32 path) { return player->HasSpell(path); };
+    if (std::any_of(PrimaryStatPaths.begin(), PrimaryStatPaths.end(), knows))
+        return std::any_of(IntellectOrSpiritPaths.begin(), IntellectOrSpiritPaths.end(), knows);
+    float const physical = std::max(player->GetStat(STAT_STRENGTH), player->GetStat(STAT_AGILITY));
+    return std::max(player->GetStat(STAT_INTELLECT), player->GetStat(STAT_SPIRIT)) >= physical;
+}
+
+float RockbiterAttackPower(SpellItemEnchantmentEntry const* enchant)
+{
+    float amount = 0.0f;
+    for (uint8 i = 0; i < MAX_SPELL_ITEM_ENCHANTMENT_EFFECTS; ++i)
+        if (enchant->type[i] == ITEM_ENCHANTMENT_TYPE_STAT && enchant->spellid[i] == ITEM_MOD_ATTACK_POWER)
+            amount += float(enchant->amount[i]);
+    return amount;
+}
+
+float RockbiterAdjustment(Player const* player)
+{
+    float adjustment = 0.0f;
+    std::optional<bool> sharedOut;
+    for (uint8 slot : WeaponSlots)
+    {
+        Item const* item = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+        if (!item || item->IsBroken())
+            continue;
+        uint32 const enchantId = item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT);
+        if (!WcmeIsStockRockbiterEnchant(enchantId))
+            continue;
+        SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(enchantId);
+        if (!enchant)
+            continue;
+        if (!sharedOut)
+            sharedOut = IntellectOrSpiritPrimary(player);
+        float factor = item->GetTemplate()->InventoryType == INVTYPE_2HWEAPON ? RockbiterTwoHandFactor : 1.0f;
+        if (*sharedOut)
+            factor *= RockbiterIntellectShare;
+        adjustment += RockbiterAttackPower(enchant) * (factor - 1.0f);
+    }
+    return adjustment;
+}
+}
+
+class spell_wcme_b60a_earthquake_tremor : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b60a_earthquake_tremor);
+
+    void GateStun(SpellEffIndex effIndex)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        uint32 const trembling = GetSpellInfo()->Effects[EFFECT_1].TriggerSpell;
+        Aura const* stacks = caster && target ? target->GetAura(trembling, caster->GetGUID()) : nullptr;
+        bool const lockedOut = target && std::any_of(WcmeB60A::EarthquakeLockouts.begin(),
+            WcmeB60A::EarthquakeLockouts.end(), [target](uint32 lockout) { return target->HasAura(lockout); });
+        if (!stacks || stacks->GetStackAmount() < WcmeB60A::TremblingFullStacks || lockedOut)
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b60a_earthquake_tremor::GateStun, EFFECT_2,
+            SPELL_EFFECT_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b60a_empowered_stormstrike : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b60a_empowered_stormstrike);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && eventInfo.GetActor() == GetTarget() &&
+            WcmeB60A::IsOneOf(WcmeB60A::StormstrikeMainHand, spell->Id);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b60a_empowered_stormstrike::CheckProc);
+    }
+};
+
+class spell_wcme_b60a_imbued_strike : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b60a_imbued_strike);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB60A::FlametongueStrike, WcmeB60A::FrostbrandStrike });
+    }
+
+    void Strike(SpellEffIndex /*effIndex*/)
+    {
+        Player* caster = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        Unit* target = GetHitUnit();
+        if (!caster || !target || !target->IsAlive())
+            return;
+        if (WcmeB60A::HasImbue(caster, WcmeB60A::FlametongueEnchants))
+            caster->CastSpell(target, WcmeB60A::FlametongueStrike, true);
+        if (target->IsAlive() && WcmeB60A::HasImbue(caster, WcmeB60A::FrostbrandEnchants))
+            caster->CastSpell(target, WcmeB60A::FrostbrandStrike, true);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b60a_imbued_strike::Strike, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+class spell_wcme_b60a_electrified : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b60a_electrified);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB60A::ElectrifiedShock });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        Unit* enemy = eventInfo.GetActionTarget();
+        if (eventInfo.GetActor() != owner || !enemy || enemy == owner)
+            return false;
+        ObjectGuid const enemyGuid = enemy->GetGUID();
+        owner->m_Events.AddEventAtOffset([owner, enemyGuid]()
+        {
+            if (!owner->IsAlive() || !owner->HasAura(WcmeB60A::Electrified))
+                return;
+            Unit* target = ObjectAccessor::GetUnit(*owner, enemyGuid);
+            if (target && target->IsAlive() && owner->IsValidAttackTarget(target))
+                owner->CastSpell(target, WcmeB60A::ElectrifiedShock, true);
+        }, 0ms);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b60a_electrified::CheckProc);
+    }
+};
+
+class wcme_b60a_rockbiter : public PlayerScript
+{
+public:
+    wcme_b60a_rockbiter() : PlayerScript("wcme_b60a_rockbiter", { PLAYERHOOK_ON_AFTER_UPDATE_ATTACK_POWER_AND_DAMAGE,
+        PLAYERHOOK_ON_APPLY_ENCHANTMENT_ITEM_MODS_BEFORE, PLAYERHOOK_ON_LEARN_SPELL, PLAYERHOOK_ON_FORGOT_SPELL }) { }
+
+    void OnPlayerApplyEnchantmentItemModsBefore(Player* player, Item* item, EnchantmentSlot slot, bool /*apply*/,
+        uint32 enchant_spell_id, uint32& /*enchant_amount*/) override
+    {
+        if (slot != TEMP_ENCHANTMENT_SLOT || enchant_spell_id != ITEM_MOD_ATTACK_POWER || !player || !item ||
+            !WcmeIsStockRockbiterEnchant(item->GetEnchantmentId(slot)))
+            return;
+        RefreshAttackPower(player);
+    }
+
+    void OnPlayerLearnSpell(Player* player, uint32 spellID) override
+    {
+        RefreshOnPathChange(player, spellID);
+    }
+
+    void OnPlayerForgotSpell(Player* player, uint32 spellID) override
+    {
+        RefreshOnPathChange(player, spellID);
+    }
+
+    void OnPlayerAfterUpdateAttackPowerAndDamage(Player* player, float& /*level*/, float& /*baseAttackPower*/,
+        float& attackPowerMod, float& /*attackPowerMultiplier*/, bool /*ranged*/) override
+    {
+        if (player)
+            attackPowerMod += WcmeB60A::RockbiterAdjustment(player);
+    }
+
+private:
+    static void RefreshOnPathChange(Player* player, uint32 spellId)
+    {
+        if (player && WcmeB60A::IsOneOf(WcmeB60A::PrimaryStatPaths, spellId) && WcmeRockbiterImbued(player))
+            RefreshAttackPower(player);
+    }
+
+    static void RefreshAttackPower(Player* player)
+    {
+        player->m_Events.AddEventAtOffset([player]()
+        {
+            player->UpdateAttackPowerAndDamage(false);
+            player->UpdateAttackPowerAndDamage(true);
+        }, 0ms);
+    }
+};
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b60a_earthquake_tremor);`n" +
+    "    RegisterSpellScript(spell_wcme_b60a_empowered_stormstrike);`n" +
+    "    RegisterSpellScript(spell_wcme_b60a_imbued_strike);`n" +
+    "    RegisterSpellScript(spell_wcme_b60a_electrified);`n" +
+    "    new wcme_b60a_rockbiter();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 60 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Demoralizing Banner (ability 42029, 955062 and 2305062): the two banners (creatures 105938, 2305062) stay
+#   non-attackable but can be selected (AscensionSummonedEffects.cpp), and their owner's Intervene (3411, 1103411 and
+#   twins) may assist them despite the non-attackable flag (Unit::_IsValidAssistTarget).
+# - Dance of Death (talent 41044, 954192-954194): the crit buff 954205 is applied below 75% health with both values,
+#   melee and spell crit (spell_wcme_b60b_dance_of_death); rank 3 heals and resets Intercept on an experience or
+#   honor kill or a Siegebreaker cast, at most once every 5 sec (the same script's proc gate and reset).
+# - Raging Berserker (talent 40671, 20500, 20501, 820501): Berserker Rage or Heroic Fury used below 17/33/50% health
+#   empowers melee abilities with the life drain 818501 (spell_wcme_b60b_raging_berserker).
+# - Barkskin (ability 40242, 22812 and 1122812): usable while incapacitated (Gouge, Repentance and the confusing
+#   incapacitates) in Spell::CheckCasterAuras.
+# - Faerie Fire (ability 40062, 770; Faerie Fire (Feral) 16857 states the same): 20 sec against players; the CoA
+#   copies 1100770 and 1116857 state no player limit and keep their full duration.
+Write-Host "Patch: ability review batch 60 group B (Demoralizing Banner, Dance of Death, Raging Berserker, Barkskin, Faerie Fire)"
+& {
+function Edit-B60B($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+$selectable = "                me->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_SELECTABLE);`n"
+Edit-B60B 'core/src/server/coa/AscensionSummonedEffects.cpp' $selectable ($selectable + @'
+            static constexpr std::array<uint32, 2> InterveneBanners = { { 105938, 2305062 } };
+            if (std::find(InterveneBanners.begin(), InterveneBanners.end(), me->GetEntry()) != InterveneBanners.end())
+                me->RemoveUnitFlag(UNIT_FLAG_NOT_SELECTABLE);
+
+'@) 'the summoned effect flags in npc_ascension_summoned_effect::IsSummonedBy'
+
+$assistAnchor = "// function based on function Unit::CanAssist from 13850 client`n" +
+    "bool Unit::_IsValidAssistTarget(Unit const* target, SpellInfo const* bySpell) const`n"
+Edit-B60B 'core/src/server/game/Entities/Unit/Unit.cpp' $assistAnchor (@'
+// Wildcard (patch 55): Demoralizing Banner lets its owner Intervene to it while it stays non-attackable.
+static bool WcmeInterveneToOwnBanner(Unit const* caster, Unit const* target, SpellInfo const* bySpell)
+{
+    if (!bySpell || !target->IsCreature() || target->GetOwnerGUID() != caster->GetGUID())
+        return false;
+    uint32 const intervene = sSpellMgr->GetSpellTwinSource(bySpell->Id);
+    return (intervene == 3411 || intervene == 1103411) &&
+        (target->GetEntry() == 105938 || target->GetEntry() == 2305062);
+}
+
+
+'@ + $assistAnchor) 'Unit::_IsValidAssistTarget'
+
+$nonAttackable = "        // xinef: do not allow to assist non attackable units`n" +
+    "        if (target->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE))`n"
+Edit-B60B 'core/src/server/game/Entities/Unit/Unit.cpp' $nonAttackable (@'
+        // xinef: do not allow to assist non attackable units
+        if (target->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE) && !WcmeInterveneToOwnBanner(this, target, bySpell))
+
+'@) 'the non-attackable check in Unit::_IsValidAssistTarget'
+
+$casterAuras = "SpellCastResult Spell::CheckCasterAuras(bool preventionOnly) const`n"
+Edit-B60B 'core/src/server/game/Spells/Spell.cpp' $casterAuras (@'
+// Wildcard (patch 55): Barkskin is usable while incapacitated, and some incapacitates are built as confusion.
+static bool WcmeBarkskinIncapacitatedOnly(Unit const* caster, SpellInfo const* spellInfo)
+{
+    if (sSpellMgr->GetSpellTwinSource(spellInfo->Id) != 22812 && spellInfo->Id != 1122812)
+        return false;
+    for (AuraEffect const* confusion : caster->GetAuraEffectsByType(SPELL_AURA_MOD_CONFUSE))
+        if (!(confusion->GetSpellInfo()->GetAllEffectsMechanicMask() & (1ULL << MECHANIC_KNOCKOUT)))
+            return false;
+    return true;
+}
+
+
+'@ + $casterAuras) 'Spell::CheckCasterAuras'
+
+$confused = "        else if (unitflag & UNIT_FLAG_CONFUSED && " +
+    "!m_spellInfo->HasAttribute(SPELL_ATTR5_ALLOW_WHILE_CONFUSED))`n"
+Edit-B60B 'core/src/server/game/Spells/Spell.cpp' $confused (@'
+        else if (unitflag & UNIT_FLAG_CONFUSED && !m_spellInfo->HasAttribute(SPELL_ATTR5_ALLOW_WHILE_CONFUSED) &&
+            !WcmeBarkskinIncapacitatedOnly(m_caster, m_spellInfo))
+
+'@) 'the confused check in Spell::CheckCasterAuras'
+
+$stunMask = "                if (sSpellMgr->GetSpellTwinSource(m_spellInfo->Id) == 22812)`n" +
+    "                    mask |= 1ULL << MECHANIC_SAPPED | 1ULL << MECHANIC_HORROR | 1ULL << MECHANIC_SLEEP;`n"
+Edit-B60B 'core/src/server/game/Spells/Spell.cpp' $stunMask (@'
+                if (sSpellMgr->GetSpellTwinSource(m_spellInfo->Id) == 22812 || m_spellInfo->Id == 1122812)
+                    mask |= 1ULL << MECHANIC_SAPPED | 1ULL << MECHANIC_HORROR | 1ULL << MECHANIC_SLEEP |
+                        1ULL << MECHANIC_KNOCKOUT;
+
+'@) 'the Barkskin stun mask in Spell::CheckCasterAuras'
+
+$immuneMask = "                                    if (sSpellMgr->GetSpellTwinSource(m_spellInfo->Id) == 22812)`n" +
+    "                                        mask |= 1ULL << MECHANIC_SAPPED | 1ULL << MECHANIC_HORROR | " +
+    "1ULL << MECHANIC_SLEEP;`n"
+Edit-B60B 'core/src/server/game/Spells/Spell.cpp' $immuneMask (@'
+                                    if (sSpellMgr->GetSpellTwinSource(m_spellInfo->Id) == 22812 ||
+                                        m_spellInfo->Id == 1122812)
+                                        mask |= 1ULL << MECHANIC_SAPPED | 1ULL << MECHANIC_HORROR |
+                                            1ULL << MECHANIC_SLEEP | 1ULL << MECHANIC_KNOCKOUT;
+
+'@) 'the Barkskin stun mask in the immunity pass of Spell::CheckCasterAuras'
+
+$explicitLimit = "    // Explicit diminishing duration`n    switch (spellproto->SpellFamilyName)`n"
+Edit-B60B 'core/src/server/game/Spells/SpellMgr.cpp' $explicitLimit (@'
+    // Wildcard (patch 55): Faerie Fire and Faerie Fire (Feral) state 20 sec against players; the CoA copies state no
+    // player limit.
+    if (spellproto->Id == 770 || spellproto->Id == 16857)
+        return 20 * IN_MILLISECONDS;
+    if (spellproto->Id == 1100770 || spellproto->Id == 1116857)
+        return 0;
+
+
+'@ + $explicitLimit) 'the explicit limits in GetDiminishingReturnsLimitDuration'
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 60 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB60B
+{
+static constexpr uint32 DanceCrit = 954205;
+static constexpr uint32 DanceCapstone = 954194;
+static constexpr int32 DanceHealthPct = 75;
+static constexpr std::array<uint32, 7> Siegebreakers = { { 954876, 955126, 955127, 955128, 955129, 1954876,
+    2304876 } };
+static constexpr std::array<uint32, 3> InterceptResets = { { 20252, 1120252, 271897 } };
+static constexpr uint32 RagingDrain = 818501;
+static constexpr std::array<std::pair<uint32, int32>, 3> RagingHealthPct = { { { 20500, 17 }, { 20501, 33 },
+    { 820501, 50 } } };
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+int32 RagingThreshold(uint32 rank)
+{
+    for (auto const& [id, pct] : RagingHealthPct)
+        if (id == rank)
+            return pct;
+    return 0;
+}
+}
+
+class spell_wcme_b60b_dance_of_death : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b60b_dance_of_death);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB60B::DanceCrit });
+    }
+
+    void Pulse(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        if (!owner->HealthBelowPct(WcmeB60B::DanceHealthPct))
+            return;
+        int32 const amount = aurEff->GetAmount();
+        owner->CastCustomSpell(owner, WcmeB60B::DanceCrit, &amount, &amount, nullptr, true, nullptr, aurEff);
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        if (GetId() != WcmeB60B::DanceCapstone)
+            return false;
+        Player* owner = GetTarget()->ToPlayer();
+        if (!owner)
+            return false;
+        if (eventInfo.GetTypeMask() & PROC_FLAG_KILL)
+        {
+            Unit* victim = eventInfo.GetActionTarget();
+            return victim && owner->isHonorOrXPTarget(victim);
+        }
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Spell const* cast = eventInfo.GetProcSpell();
+        return spell && cast && !cast->IsTriggered() && eventInfo.GetActor() == owner &&
+            WcmeB60B::IsOneOf(WcmeB60B::Siegebreakers, spell->Id);
+    }
+
+    void ResetIntercept(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        Player* owner = GetTarget()->ToPlayer();
+        if (!owner)
+            return;
+        for (uint32 intercept : WcmeB60B::InterceptResets)
+            if (owner->HasSpellCooldown(intercept))
+                ModifyAscensionCooldown(owner, intercept, 0, false);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b60b_dance_of_death::Pulse, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE);
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b60b_dance_of_death::CheckProc);
+        if (m_scriptSpellId == WcmeB60B::DanceCapstone)
+            OnEffectProc += AuraEffectProcFn(spell_wcme_b60b_dance_of_death::ResetIntercept, EFFECT_2,
+                SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b60b_raging_berserker : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b60b_raging_berserker);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB60B::RagingDrain });
+    }
+
+    void Empower(ProcEventInfo& /*eventInfo*/)
+    {
+        Unit* owner = GetTarget();
+        int32 const threshold = WcmeB60B::RagingThreshold(GetId());
+        if (threshold > 0 && owner->HealthBelowPct(threshold))
+            owner->CastSpell(owner, WcmeB60B::RagingDrain, true);
+    }
+
+    void Register() override
+    {
+        OnProc += AuraProcFn(spell_wcme_b60b_raging_berserker::Empower);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b60b_dance_of_death);`n" +
+    "    RegisterSpellScript(spell_wcme_b60b_raging_berserker);`n")
+Set-Content $file $text -NoNewline
+}
