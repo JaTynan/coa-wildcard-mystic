@@ -810,6 +810,7 @@ class spell_wcme_phase_swap : public SpellScript
         if (!player || !enemy || !enemy->IsAlive())
             return;
         player->RemoveAurasDueToSpell(WcmeVanguard::Lunging);
+        player->RemoveAurasDueToSpell(WcmeVanguard::Phasing);
         Interrupt(enemy);
         bool const swap = CanSwapWith(enemy);
         std::list<Unit*> candidates = WcmeVanguard::EnemiesNear(player,

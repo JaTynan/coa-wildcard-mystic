@@ -777,7 +777,7 @@ SPELLS[PHASE_SWAP] = ('Phase Swap',
                       'Fire an Arcane bolt at an enemy. When it lands, swap places with it, interrupting its spellcasting, hitting it for a little Arcane '
                       'damage and taunting it for 3 sec. It and up to 4 more enemies within 8 yards of where you land '
                       'get 3 stacks of Phase Mark. Players, bosses and enemies that are rooted, stunned or cannot be moved are '
-                      'interrupted and taunted but stay put. Ward ready: it fires now, so you can open a fight with it. '
+                      'interrupted and taunted but stay put. Ward ready: it fires when the bolt lands, so you can open a fight with it. '
                       'Ward up: Discharge. Overcharged Ward ends, and what was left on it is split as Arcane damage '
                       'with high threat between the marked enemies; this counts as the ward breaking. If it lands '
                       'during Phase Lunge, you stay where it puts you and do not blink back.',
