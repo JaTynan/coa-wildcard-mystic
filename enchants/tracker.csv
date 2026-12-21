@@ -5344,7 +5344,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 299130,Revengeful Sentinel,Epic,9200840,standard,,working (audit),,,,,
 1316116,Reverberation,Rare,1013713,standard,,working (audit),,,,,
 850141,Reverse Magic,Epic,405077,teaches-ok,,working (audit),,,,,
-948539,Revitalize,Rare,1175885,standard,,working (audit),,,,,
+948539,Revitalize,Rare,1175885,standard,,live (after restart),"review batch 61: had only a generated proc row that took any periodic effect of yours; now only your Rejuvenation, Wild Growth and Efflorescence ticks (5%), restoring 1% mana, 8 energy and 4 rage",,379-review-batch61.sql,,
 1556004,Revitalizing Revenge,Epic,201324,standard,,working (audit),,,,,
 982662,Righteous Abjuration,Epic,132596,standard,,working (audit),,,,,
 284782,Righteous Abjuration,Uncommon,202185,standard,,working (audit),,,,,
