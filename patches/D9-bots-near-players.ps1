@@ -8,7 +8,7 @@
 # short of them), then goes on with its usual life. It stays free: SQUID's own moves, city visits and quests can take
 # it away again, and it is not sent home. Which bot: on its own, out of combat, not in a dungeon, battleground, queue
 # (dungeon finder too), duel, mission or CoA World event, not a player hunter (B0-bot-hunters.ps1 sends those), no
-# real player within 150 yards of it, not moved by this in the last CooldownMinutes, and of a level that fits the
+# real player within Range yards of it, not moved by this in the last CooldownMinutes, and of a level that fits the
 # creatures there (SQUID's own range: up to 1 level below a creature, up to 3 above). Bots on the player's map come
 # first, bots in a capital last. EnemyPct of the moves pick the other faction, never for a player under level 10 or in
 # a home zone of the player's faction. The way from the arrival point to the player's area must be walkable (one
@@ -102,7 +102,6 @@ namespace
 {
     constexpr float NEARBY_CELL = 100.0f;
     constexpr float NEARBY_ARRIVE_MIN = 130.0f;    // creatures and players are seen up to 100 yards away
-    constexpr float NEARBY_LEAVE_UNSEEN = 150.0f;
     constexpr float NEARBY_GOAL_MIN = 50.0f;
     constexpr float NEARBY_GOAL_MAX = 110.0f;
     constexpr float NEARBY_MAX_CLIMB = 60.0f;
@@ -166,7 +165,7 @@ namespace
     bool NearbyHuman(Player* player)
     {
         return player && player->IsInWorld() && player->GetSession() && !player->GetSession()->IsBot() &&
-               !GET_PLAYERBOT_AI(player) && !CoaWorld::IsTestDriver(player);
+               (!GET_PLAYERBOT_AI(player) || IsSelfBot(player)) && !CoaWorld::IsTestDriver(player);
     }
 
     bool NearbyWanted(Player* player)
@@ -265,7 +264,7 @@ namespace
                 if (!NearbyHuman(player))
                     continue;
                 humans.push_back(player);
-                if (NearbyWanted(player))
+                if (!IsSelfBot(player) && NearbyWanted(player))
                     wanted.push_back(player);
             }
 
@@ -346,7 +345,7 @@ namespace
                 bool const seen = std::any_of(humans.begin(), humans.end(), [this, bot = bot](Player* human)
                 {
                     return human->GetMapId() == bot->GetMapId() &&
-                           human->GetExactDist2d(bot) < std::max(NEARBY_LEAVE_UNSEEN, _settings.range);
+                           human->GetExactDist2d(bot) < _settings.range;
                 });
                 if (seen)
                     continue;

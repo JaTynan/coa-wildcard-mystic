@@ -763,8 +763,10 @@ modules\playerbots.conf | AiPlayerbot.WildcardGoals.BotGamesForRegulars = 1
 # without the PvE marker; level MinTargetLevel or more; not resting in a city or inn, not in a sanctuary, instance, on a
 # flight path, flying mount or boat) that no hunter went after lately gets up to PerPlayer free player-hunter bots of the
 # other faction, within LevelRange levels and MaxDistance yards on the same map. They walk towards the player, who is
-# re-found every 30 s for HuntMinutes, then left alone for CooldownMinutes. A hunter stuck short of a player gives up
-# after about 90 s (moved there by SQUID's stuck recovery while WildcardNearbyBots below is 0). On arrival they roam and fight by the usual rules.
+# re-found every 30 s for HuntMinutes, then left alone for CooldownMinutes. A hunter stuck for
+# about 90 s short of a player who stands still picks something else to do and can be sent again while the hunt lasts
+# (with WildcardNearbyBots below at 0, SQUID's stuck recovery moves it there). On arrival they roam and fight by the
+# usual rules.
 # Players get no warning. In battlegrounds, up to BgBrawlersPerTeam hunters of each team go for an enemy player they
 # can see within BgBrawlRange yards instead of the objective (checked when they stop between moves), and play the
 # objective when no one is in reach. Two separate off switches: WildcardHunters = 0 stops world hunting only,
