@@ -15,8 +15,9 @@
 -- 4. Void Eruption (ability 41296, 760122 and 760142-760148): with the build each enemy the blast hits adds 0.5 sec
 --    to the Void buff (760185, 5 sec, so up to 10 sec at 10 enemies), the buff's third value (20%) raises your
 --    periodic Shadow damage from priest spells, and in Shadowform the blast puts the highest rank of Shadow Word: Pain
---    you know (stock or CoA chain) on each enemy hit. The CoA chain 2110122 is a different spell (always Shadow Word:
---    Pain, its own Void-Touched buff) and is not bound.
+--    you know (stock or CoA chain) on each enemy hit. The CoA chain 2110122 (the Legendary enchant 1398184, which a
+--    Hero can pick) is a different spell: its rank 1 already has its Shadow Word: Pain spread (029's script) and its
+--    Void-Touched buff (data); this file binds the same script to its ranks 2110142-2110148 too.
 -- 5. Combat Readiness (ability 41951, 86378; the CoA copy 1436378 that Mystic Enchant 1234954 teaches; 993031): new
 --    proc rows let it see every melee or ranged attack, ability or harmful spell that hits you (also when absorbed);
 --    the trigger effect is switched off, so before the build nothing happens. With the build each hit adds a Combat
@@ -69,6 +70,13 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 -- 3. Roll the Bones (ability 41290, 760080): new proc rows let Lesser and Greater Ruthless Precision (760088,
 --    760089) see finishing moves; every effect is switched off, so before the build they do nothing. With the build a
 --    finishing move you cast has a 10% (Lesser) or 20% (Greater) chance to leave you with every combo point it spent.
+--    The CoA copy 2110080 (the Legendary enchant 1398179, which a Hero can pick) had no roll at all: with the build it
+--    rolls six dice over its six buffs and grants the ones that came up most often (one buff about 59% of the time,
+--    two 35%, three 4%, five 1.5%), for 6 sec per combo point spent, replacing the last roll. Its Ruthless Precision
+--    (2110087) keeps combo points like the Hero copy's (30%), Broadside (2110082) gives 1 more combo point to each
+--    combo point generator you cast, and True Bearing (2110086) takes 2 sec per combo point spent off Adrenaline Rush.
+--    Skull and Crossbones, Buried Treasure and Grand Melee already work from their data. Only the new script grants
+--    these buffs, so their proc rows change nothing before the build.
 -- 4. Booming Echoes (talent 41033, rank 3 863372 holds the capstone): with the build a Flame Shock gives the Fire
 --    version of the buff (863376) and a Frost Shock the Frost version (863377) instead of always the Nature one
 --    (863375, still given by Earth Shock); the buffs no longer end early at your next Flame Shock, and Elemental
@@ -79,20 +87,35 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 -- 760089), so 000-reset takes it all back. Safe to run again: this file deletes its own rows before inserting. Not
 -- tested in game: unverified.
 
-INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 760088), ('spell_proc', 760089);
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 760088), ('spell_proc', 760089),
+    ('spell_proc', 2110082), ('spell_proc', 2110086), ('spell_proc', 2110087);
 
-DELETE FROM `spell_proc` WHERE `SpellId` IN (760088, 760089);
+DELETE FROM `spell_proc` WHERE `SpellId` IN (760088, 760089, 2110082, 2110086, 2110087);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (760088, 0, 0, 0x0, 0x0, 0x0, 0x15510, 0x7, 0x5, 0x0, 0x0, 0x3, 0, 100, 0, 0),
-(760089, 0, 0, 0x0, 0x0, 0x0, 0x15510, 0x7, 0x5, 0x0, 0x0, 0x3, 0, 100, 0, 0);
+(760089, 0, 0, 0x0, 0x0, 0x0, 0x15510, 0x7, 0x5, 0x0, 0x0, 0x3, 0, 100, 0, 0),
+(2110082, 0, 0, 0x0, 0x0, 0x0, 0x15510, 0x7, 0x2, 0x0, 0x0, 0x4, 0, 100, 0, 0),
+(2110086, 0, 0, 0x0, 0x0, 0x0, 0x15510, 0x7, 0x1, 0x0, 0x0, 0x1, 0, 100, 0, 0),
+(2110087, 0, 0, 0x0, 0x0, 0x0, 0x15510, 0x7, 0x5, 0x0, 0x0, 0x3, 0, 100, 0, 0);
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_wcme_b59b_meditate', 'spell_wcme_b59b_meditate_mana',
-    'spell_wcme_b59b_ruthless_precision', 'spell_wcme_b59b_booming_echoes', 'spell_wcme_b59b_static_charge');
+    'spell_wcme_b59b_ruthless_precision', 'spell_wcme_b59b_booming_echoes', 'spell_wcme_b59b_static_charge',
+    'spell_wcme_b59b_coa_roll_the_bones', 'spell_wcme_b59b_broadside', 'spell_wcme_b59b_true_bearing');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (965426, 'spell_wcme_b59b_meditate'),
 (965426, 'spell_wcme_b59b_meditate_mana'),
 (760088, 'spell_wcme_b59b_ruthless_precision'), (760089, 'spell_wcme_b59b_ruthless_precision'),
+(2110087, 'spell_wcme_b59b_ruthless_precision'), (2110080, 'spell_wcme_b59b_coa_roll_the_bones'),
+(2110082, 'spell_wcme_b59b_broadside'), (2110086, 'spell_wcme_b59b_true_bearing'),
 (863372, 'spell_wcme_b59b_booming_echoes'),
 (954519, 'spell_wcme_b59b_static_charge'), (2304519, 'spell_wcme_b59b_static_charge');
+
+-- Void Eruption (group A, entry 4): ranks 2-8 of the CoA chain get 029's Shadow Word: Pain spread, as rank 1 has.
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (2110142, 2110143, 2110144, 2110145, 2110146, 2110147, 2110148)
+    AND `ScriptName` = 'spell_wcme_void_eruption';
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(2110142, 'spell_wcme_void_eruption'), (2110143, 'spell_wcme_void_eruption'), (2110144, 'spell_wcme_void_eruption'),
+(2110145, 'spell_wcme_void_eruption'), (2110146, 'spell_wcme_void_eruption'), (2110147, 'spell_wcme_void_eruption'),
+(2110148, 'spell_wcme_void_eruption');

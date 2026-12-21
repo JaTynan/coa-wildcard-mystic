@@ -32796,7 +32796,12 @@ Set-Content $file $text -NoNewline
 #   (wcme_b59b_spell_data), and an enemy of its caster cannot aim a single-target spell into or out of it
 #   (wcme_b59b_hooks), the Witch Hunter smoke's rule.
 # - Roll the Bones (ability 41290, 760080): Ruthless Precision (760088, 760089) gives a finishing move you cast its
-#   second value's chance to keep every combo point it spent (spell_wcme_b59b_ruthless_precision).
+#   second value's chance to keep every combo point it spent (spell_wcme_b59b_ruthless_precision). The CoA copy
+#   2110080 (Legendary enchant 1398179) rolls six dice over its six buffs (2110082-2110087) and grants the buffs that
+#   came up most, five at most, for 6 sec per combo point (spell_wcme_b59b_coa_roll_the_bones); its Ruthless Precision
+#   (2110087) keeps combo points the same way, Broadside (2110082) adds a combo point to each combo point generator
+#   (spell_wcme_b59b_broadside) and True Bearing (2110086) takes 2 sec per combo point off Adrenaline Rush
+#   (spell_wcme_b59b_true_bearing).
 # - Booming Echoes (talent 41033, rank 3 863372): a Flame Shock grants the Fire buff (863376), a Frost Shock the Frost
 #   buff (863377), other shocks the Nature buff (863375); none is used up by the next Flame Shock
 #   (spell_wcme_b59b_booming_echoes); Elemental Assassin's bonus reaches all three.
@@ -32834,6 +32839,32 @@ static constexpr uint32 BoomingEchoesNature = 863375;
 static constexpr uint32 BoomingEchoesFire = 863376;
 static constexpr uint32 BoomingEchoesFrost = 863377;
 static constexpr int32 StaticChargeStunImmuneFactor = 4;
+static constexpr std::array<uint32, 6> CoaRollTheBonesBuffs = { { 2110082, 2110083, 2110084, 2110085, 2110086,
+    2110087 } };
+static constexpr uint32 CoaRollTheBonesDice = 6;
+static constexpr std::size_t CoaRollTheBonesMostBuffs = 5;
+static constexpr int32 CoaRollTheBonesMsPerComboPoint = 6 * IN_MILLISECONDS;
+static constexpr uint32 BroadsideComboPoint = 2110088;
+static constexpr std::array<uint32, 4> AdrenalineRushes = { { 13750, 100333, 520578, 1113750 } };
+static constexpr int32 TrueBearingMsPerComboPoint = 2 * IN_MILLISECONDS;
+
+std::vector<uint32> RollCoaBones()
+{
+    std::array<uint32, CoaRollTheBonesBuffs.size()> faces{};
+    for (uint32 die = 0; die < CoaRollTheBonesDice; ++die)
+        ++faces[urand(0, faces.size() - 1)];
+    uint32 const most = *std::max_element(faces.begin(), faces.end());
+    std::vector<uint32> rolled;
+    for (std::size_t face = 0; face < faces.size(); ++face)
+        if (faces[face] == most)
+            rolled.push_back(CoaRollTheBonesBuffs[face]);
+    if (rolled.size() > CoaRollTheBonesMostBuffs)
+    {
+        Acore::Containers::RandomShuffle(rolled);
+        rolled.resize(CoaRollTheBonesMostBuffs);
+    }
+    return rolled;
+}
 
 bool AimsAcrossSmoke(Unit const* attacker, Unit const* target)
 {
@@ -32944,6 +32975,87 @@ class spell_wcme_b59b_ruthless_precision : public AuraScript
     }
 };
 
+class spell_wcme_b59b_coa_roll_the_bones : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b59b_coa_roll_the_bones);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo(WcmeB59B::CoaRollTheBonesBuffs);
+    }
+
+    void RollPerComboPoint(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        uint8 const points = caster ? caster->GetComboPoints() : 0;
+        if (!points)
+            return;
+        for (uint32 buff : WcmeB59B::CoaRollTheBonesBuffs)
+            caster->RemoveAurasDueToSpell(buff, caster->GetGUID());
+        int32 const duration = WcmeB59B::CoaRollTheBonesMsPerComboPoint * points;
+        for (uint32 buff : WcmeB59B::RollCoaBones())
+        {
+            caster->CastSpell(caster, buff, true);
+            if (Aura* rolled = caster->GetAura(buff, caster->GetGUID()))
+            {
+                rolled->SetMaxDuration(duration);
+                rolled->SetDuration(duration);
+            }
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_wcme_b59b_coa_roll_the_bones::RollPerComboPoint, EFFECT_0,
+            SPELL_EFFECT_DUMMY);
+    }
+};
+
+class spell_wcme_b59b_broadside : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b59b_broadside);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Spell const* cast = eventInfo.GetProcSpell();
+        Unit* victim = eventInfo.GetActionTarget();
+        return spell && cast && victim && eventInfo.GetActor() == GetTarget() &&
+            spell->Id != WcmeB59B::BroadsideComboPoint && spell->HasEffect(SPELL_EFFECT_ADD_COMBO_POINTS) &&
+            cast->m_targets.GetUnitTarget() == victim;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b59b_broadside::CheckProc);
+    }
+};
+
+class spell_wcme_b59b_true_bearing : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b59b_true_bearing);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player* owner = GetTarget()->ToPlayer();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Spell const* cast = eventInfo.GetProcSpell();
+        if (!owner || !spell || !cast || cast->IsTriggered() || eventInfo.GetActor() != owner ||
+            !spell->NeedsComboPoints() || !(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST))
+            return false;
+        int32 const reduction = WcmeB59B::TrueBearingMsPerComboPoint * owner->GetComboPoints();
+        if (reduction > 0)
+            for (uint32 rush : WcmeB59B::AdrenalineRushes)
+                owner->ModifySpellCooldown(rush, -reduction);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b59b_true_bearing::CheckProc);
+    }
+};
+
 class spell_wcme_b59b_booming_echoes : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b59b_booming_echoes);
@@ -33025,6 +33137,9 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b59b_meditate);`n" +
     "    RegisterSpellScript(spell_wcme_b59b_meditate_mana);`n" +
     "    RegisterSpellScript(spell_wcme_b59b_ruthless_precision);`n" +
+    "    RegisterSpellScript(spell_wcme_b59b_coa_roll_the_bones);`n" +
+    "    RegisterSpellScript(spell_wcme_b59b_broadside);`n" +
+    "    RegisterSpellScript(spell_wcme_b59b_true_bearing);`n" +
     "    RegisterSpellScript(spell_wcme_b59b_booming_echoes);`n" +
     "    RegisterSpellScript(spell_wcme_b59b_static_charge);`n" +
     "    new wcme_b59b_spell_data();`n" +
