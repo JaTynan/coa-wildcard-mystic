@@ -32807,6 +32807,7 @@ Set-Content $file $text -NoNewline
 #   (spell_wcme_b59b_booming_echoes); Elemental Assassin's bonus reaches all three.
 # - Capacitor Totem (ability 41956, 954518-954594; the 2304518 chain): Static Charge (954519, 2304519) deals four
 #   times its damage to monsters whose template makes them immune to stuns (spell_wcme_b59b_static_charge).
+#   Totem ranks 2-8 cast their own Static Charge rank (954595-954601, 2304595-2304601), not rank 1.
 # - Smoke Bomb (954501), Roll the Bones (760080) and Capacitor Totem (954518, 954588-954594) are usable in Tree of
 #   Wrath form, as their text says (SpellInfo.cpp).
 Write-Host "Patch: ability review batch 59 group B (Meditate, Smoke Bomb, Roll the Bones, Booming Echoes, Capacitor Totem)"
@@ -33145,6 +33146,15 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    new wcme_b59b_spell_data();`n" +
     "    new wcme_b59b_hooks();`n")
 Set-Content $file $text -NoNewline
+}
+foreach ($rank in 1..7) {
+    foreach ($chain in @(954518, 2304518)) {
+        $summon = $chain + 69 + $rank
+        $creature = 105930 + $rank
+        $charge = $chain + 1
+        $row = "    Timed($summon, $creature, Behaviour::Delay, "
+        Edit-Core 'core/src/server/coa/AscensionSummonedEffects.h' ($row + "$charge, 2000),`n") ($row + "$($charge + 75 + $rank), 2000),`n") "Capacitor Totem rank $($rank + 1) ($summon) casts its own Static Charge rank"
+    }
 }
 & {
 $file = 'core/src/server/game/Spells/SpellInfo.cpp'

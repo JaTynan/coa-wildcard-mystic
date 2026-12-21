@@ -82,7 +82,8 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    (863375, still given by Earth Shock); the buffs no longer end early at your next Flame Shock, and Elemental
 --    Assassin's extra percent reaches all three. The +5/10/15% shock damage was already live.
 -- 5. Capacitor Totem (ability 41956, 954518-954594; the 2304518 chain too): with the build its blast (954519, and
---    2304519) deals four times its damage to monsters that are immune to stuns by their template.
+--    2304519) deals four times its damage to monsters that are immune to stuns by their template. Every
+--    Static Charge rank gets the script, since with the build each totem rank casts its own rank.
 -- Lead: every row is a spell_wcme_ binding or listed in wcme_owned (the core has no spell_proc row for 760088 or
 -- 760089), so 000-reset takes it all back. Safe to run again: this file deletes its own rows before inserting. Not
 -- tested in game: unverified.
@@ -110,7 +111,14 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (2110087, 'spell_wcme_b59b_ruthless_precision'), (2110080, 'spell_wcme_b59b_coa_roll_the_bones'),
 (2110082, 'spell_wcme_b59b_broadside'), (2110086, 'spell_wcme_b59b_true_bearing'),
 (863372, 'spell_wcme_b59b_booming_echoes'),
-(954519, 'spell_wcme_b59b_static_charge'), (2304519, 'spell_wcme_b59b_static_charge');
+(954519, 'spell_wcme_b59b_static_charge'), (954595, 'spell_wcme_b59b_static_charge'),
+(954596, 'spell_wcme_b59b_static_charge'), (954597, 'spell_wcme_b59b_static_charge'),
+(954598, 'spell_wcme_b59b_static_charge'), (954599, 'spell_wcme_b59b_static_charge'),
+(954600, 'spell_wcme_b59b_static_charge'), (954601, 'spell_wcme_b59b_static_charge'),
+(2304519, 'spell_wcme_b59b_static_charge'), (2304595, 'spell_wcme_b59b_static_charge'),
+(2304596, 'spell_wcme_b59b_static_charge'), (2304597, 'spell_wcme_b59b_static_charge'),
+(2304598, 'spell_wcme_b59b_static_charge'), (2304599, 'spell_wcme_b59b_static_charge'),
+(2304600, 'spell_wcme_b59b_static_charge'), (2304601, 'spell_wcme_b59b_static_charge');
 
 -- Void Eruption (group A, entry 4): ranks 2-8 of the CoA chain get 029's Shadow Word: Pain spread, as rank 1 has.
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (2110142, 2110143, 2110144, 2110145, 2110146, 2110147, 2110148)
