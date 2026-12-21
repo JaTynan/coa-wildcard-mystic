@@ -17,6 +17,9 @@
 --    also catch the off-hand hit, Wind Strike, Voltaic Bite and Lightning Blade), the strike adds the Fire part with a
 --    Flametongue imbue and the Frost part with a Frostbrand imbue on either weapon, and each auto attack while
 --    Electrified lasts casts Shock at the target. Before the build nothing here changes what a player sees.
+--    Rank 2 gets its own proc row (830798, the core row's values) in case the core's rank chain from 30798 does not
+--    reach it. The Shock and the Fire, Frost and strike helpers (965987, 965988, 965989, 966034) always hit, as they
+--    add damage to a hit that already landed; Electrified's row has no spell phase (auto attacks need none).
 -- 4. Rockbiter Weapon (ability 42047, 8017 and its 6 ranks): with the build the enchants' attack power (29, 6, 1, 503,
 --    3032, 505, 506) is doubled on a two-handed weapon and cut to 33% under the Intellect or Healing path (no SQL).
 --    The 1108017 copies say neither, and keep their own enchants (10029, 10006, 10001, 10503) unchanged.
@@ -35,9 +38,11 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_dbc', 954527), ('sp
     ('spell_dbc', 2304584), ('spell_dbc', 1190673), ('spell_proc', 965986), ('spell_proc', 954516),
     ('spell_proc', 954562), ('spell_proc', 954564), ('spell_proc', 954566), ('spell_proc', 2304516),
     ('spell_proc', 2304562), ('spell_proc', 2304564), ('spell_proc', 2304566), ('spell_proc', 2304584),
-    ('spell_bonus_data', 965987);
+    ('spell_bonus_data', 965987), ('spell_proc', 830798), ('spell_dbc', 965987), ('spell_dbc', 965988),
+    ('spell_dbc', 965989), ('spell_dbc', 966034);
 
-DELETE FROM `spell_dbc` WHERE `ID` IN (954527, 1954527, 2304527, 1190671, 1190672, 830798, 2304584, 1190673);
+DELETE FROM `spell_dbc` WHERE `ID` IN (954527, 1954527, 2304527, 1190671, 1190672, 830798, 2304584, 1190673,
+    965987, 965988, 965989, 966034);
 INSERT INTO `spell_dbc` VALUES
 (954527, 0, 1, 12, 0, 0, 4, 0, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101,
 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 13, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 64,
@@ -102,14 +107,47 @@ INSERT INTO `spell_dbc` VALUES
 '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '',
 '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '',
 '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0,
-32, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
+32, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
+(965987, 0, 0, 0, 0, 0, 0, 262144, 8388608, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
+0, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 2,
+0, 0, 1, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0,
+0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 62, 0, 0, 'Shock', '', '', '', '', '',
+'', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '',
+16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '',
+'', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0,
+0.0, 0.0, 0.0, 0, 0),
+(965988, 0, 0, 0, 0, 0, 0, 328704, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
+101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 31, 2,
+0, 1, 1, 0, 0.0, 0.0, 0.0, 24, 0, 0, 0, 0, 0, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0,
+0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1137, 0, 0, 'Empowered Stormstrike',
+'', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '',
+'', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '',
+'', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 11, 0, 0, 0, 0, 2, 2, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0,
+0, 0, 4, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
+(965989, 0, 0, 0, 0, 0, 0, 328704, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
+101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 31, 2,
+0, 1, 1, 0, 0.0, 0.0, 0.0, 24, 0, 0, 0, 0, 0, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0,
+0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 976, 0, 0, 'Empowered Stormstrike',
+'', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '',
+'', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '',
+'', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 11, 0, 0, 0, 0, 2, 2, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0,
+0, 0, 16, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
+(966034, 0, 0, 0, 0, 0, 0, 1074003968, 8388608, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
+0, 0, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0,
+3, 0, 0, 1, 1, 1, 0.0, 0.0, 0.0, 0, -1, -1, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0,
+0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3059, 0, 0,
+'Empowered Stormstrike', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '',
+'', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '',
+16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0,
+1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1.0, 0.0, 0.0, 0, 0);
 
 DELETE FROM `spell_proc` WHERE `SpellId` IN (965986, 954516, 954562, 954564, 954566, 2304516, 2304562, 2304564, 2304566,
-    2304584);
+    2304584, 830798);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
-(965986, 0, 0, 0x0, 0x0, 0x0, 0x4, 0x0, 0x2, 0x0, 0x0, 0x2, 0, 100, 0, 0),
+(965986, 0, 0, 0x0, 0x0, 0x0, 0x4, 0x0, 0x0, 0x0, 0x0, 0x2, 0, 100, 0, 0),
+(830798, 0, 11, 0x0, 0x1000010, 0x0, 0x10, 0x1, 0x2, 0x0, 0x0, 0x0, 0, 0, 0, 0),
 (954516, 0, 0, 0x0, 0x0, 0x0, 0x222A8, 0x1, 0x0, 0x0, 0x0, 0x0, 0, 100, 0, 0),
 (954562, 0, 0, 0x0, 0x0, 0x0, 0x222A8, 0x1, 0x0, 0x0, 0x0, 0x0, 0, 100, 0, 0),
 (954564, 0, 0, 0x0, 0x0, 0x0, 0x222A8, 0x1, 0x0, 0x0, 0x0, 0x0, 0, 100, 0, 0),
@@ -171,7 +209,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    being applied by the data; with the build the script applies it only below 17, 33 or 50% health. The buff's
 --    proc row lets your melee abilities trigger the drain (818502), which gets 10% of attack power (assumed; the
 --    text only says it scales with attack power).
--- 4. Barkskin (40242) and 5. Faerie Fire (40062): C++ only, no rows here.
+-- 4. Barkskin (ability 40242, 22812 and 1122812): the copy 1122812 has no pushback effect of its own, so a linked
+--    helper (1190674, new, server only, hidden) gives it the same no-cast-delay effect as 22812 while it lasts (live
+--    after a restart). Usable while incapacitated comes with the build (C++ only).
+-- 5. Faerie Fire (40062; Faerie Fire (Feral) 16857, ledger 40225): C++ only, no rows here.
 -- Lead: 000-reset must put the core's Raging Berserker chain row back (-20500, family 4, mask 0x10000000, phase 0x2)
 -- and drop spell group 2190275 and its stack rule. Every other row is listed in wcme_owned (the core has none for
 -- these ids) and bindings are spell_wcme_ names. Safe to run again: this file deletes its own rows before inserting.
@@ -179,7 +220,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 20500), ('spell_proc', 20501),
     ('spell_proc', 820501), ('spell_proc', 818501), ('spell_proc', 954194), ('spell_bonus_data', 818502),
-    ('spell_bonus_data', 954204);
+    ('spell_bonus_data', 954204), ('spell_dbc', 1190674);
 
 DELETE FROM `spell_proc` WHERE `SpellId` IN (-20500, 20500, 20501, 820501, 818501, 954194);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
@@ -193,8 +234,23 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (818502, 954204);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(818502, 0, 0, 0.1, 0, 'Raging Berserker: life drain, assumed 10% of attack power'),
-(954204, 0, 0, 0.4, 0, 'Dance of Death: capstone heal, 40% of attack power');
+(818502, 0, 0, 0.1, 0, 'WCME: Raging Berserker: life drain, assumed 10% of attack power'),
+(954204, 0, 0, 0.4, 0, 'WCME: Dance of Death: capstone heal, 40% of attack power');
+
+DELETE FROM `spell_dbc` WHERE `ID` = 1190674;
+INSERT INTO `spell_dbc` VALUES
+(1190674, 0, 0, 0, 2147484112, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
+0, 101, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 1, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6,
+0, 0, 1, 0, 0, 0.0, 0.0, 0.0, 99, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 149, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0,
+0, 0, 0, 127, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 689, 0, 0, 'Barkskin', '', '',
+'', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '',
+'', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '',
+'', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 8,
+0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
+
+DELETE FROM `spell_linked_spell` WHERE `spell_trigger` = 1122812 AND `spell_effect` = 1190674 AND `type` = 2;
+INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
+(1122812, 1190674, 2, 'WCME: Barkskin copy: no spellcasting delays while it lasts');
 
 DELETE FROM `spell_group` WHERE `id` = 2190275;
 INSERT INTO `spell_group` (`id`, `spell_id`) VALUES

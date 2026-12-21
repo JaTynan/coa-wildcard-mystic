@@ -33187,8 +33187,9 @@ Set-Content $file $text -NoNewline
 #   (spell_wcme_b60a_imbued_strike); Electrified (965986) makes each auto attack cast Shock (965987) at the target,
 #   deferred out of the proc loop (spell_wcme_b60a_electrified).
 # - Rockbiter Weapon (ability 42047, 8017 and its 6 ranks): the attack power of its enchants is doubled on a two-handed
-#   weapon and cut to 33% under the Intellect or Healing path (or an Intellect or Spirit primary stat marker), worked
-#   out on every attack power update and refreshed when the enchant comes or goes (wcme_b60a_rockbiter).
+#   weapon and cut to 33% under the Intellect or Healing path (with no stat path: when Intellect or Spirit is the
+#   highest primary stat, the core's enchant rule), worked out on every attack power update and refreshed when the
+#   enchant comes or goes (wcme_b60a_rockbiter).
 Write-Host "Patch: ability review batch 60 group A (Earthquake, Empowered Stormstrike, Rockbiter Weapon)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
@@ -33215,8 +33216,8 @@ static constexpr std::array<uint32, 20> FlametongueEnchants = { { 3, 4, 5, 523, 
 static constexpr std::array<uint32, 18> FrostbrandEnchants = { { 2, 12, 524, 1667, 1668, 2635, 3782, 3783, 3784,
     10002, 10012, 10524, 11667, 11668, 12635, 13782, 13783, 13784 } };
 static constexpr std::array<uint32, 7> RockbiterEnchants = { { 29, 6, 1, 503, 3032, 505, 506 } };
-static constexpr std::array<uint32, 6> IntellectOrSpiritPaths = { { 84866, 84867, 954689, 954690, 300037,
-    300038 } };
+static constexpr std::array<uint32, 5> PrimaryStatPaths = { { 84864, 84865, 84866, 84867, 129243 } };
+static constexpr std::array<uint32, 2> IntellectOrSpiritPaths = { { 84866, 84867 } };
 static constexpr float RockbiterTwoHandFactor = 2.0f;
 static constexpr float RockbiterIntellectShare = 0.33f;
 static constexpr std::array<uint8, 2> WeaponSlots = { { EQUIPMENT_SLOT_MAINHAND, EQUIPMENT_SLOT_OFFHAND } };
@@ -33235,6 +33236,15 @@ bool HasImbue(Player const* player, std::array<uint32, N> const& enchants)
             if (!item->IsBroken() && IsOneOf(enchants, item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT)))
                 return true;
     return false;
+}
+
+bool IntellectOrSpiritPrimary(Player const* player)
+{
+    auto const knows = [player](uint32 path) { return player->HasSpell(path); };
+    if (std::any_of(PrimaryStatPaths.begin(), PrimaryStatPaths.end(), knows))
+        return std::any_of(IntellectOrSpiritPaths.begin(), IntellectOrSpiritPaths.end(), knows);
+    float const physical = std::max(player->GetStat(STAT_STRENGTH), player->GetStat(STAT_AGILITY));
+    return std::max(player->GetStat(STAT_INTELLECT), player->GetStat(STAT_SPIRIT)) >= physical;
 }
 
 float RockbiterAttackPower(SpellItemEnchantmentEntry const* enchant)
@@ -33262,8 +33272,7 @@ float RockbiterAdjustment(Player const* player)
         if (!enchant)
             continue;
         if (!sharedOut)
-            sharedOut = std::any_of(IntellectOrSpiritPaths.begin(), IntellectOrSpiritPaths.end(),
-                [player](uint32 path) { return player->HasAura(path); });
+            sharedOut = IntellectOrSpiritPrimary(player);
         float factor = item->GetTemplate()->InventoryType == INVTYPE_2HWEAPON ? RockbiterTwoHandFactor : 1.0f;
         if (*sharedOut)
             factor *= RockbiterIntellectShare;
@@ -33411,7 +33420,8 @@ Set-Content $file $text -NoNewline
 
 # ---- Ability review, batch 60 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
 # - Demoralizing Banner (ability 42029, 955062 and 2305062): the two banners (creatures 105938, 2305062) stay
-#   non-attackable but can be selected, so their owner can Intervene to them (AscensionSummonedEffects.cpp).
+#   non-attackable but can be selected (AscensionSummonedEffects.cpp), and their owner's Intervene (3411, 1103411 and
+#   twins) may assist them despite the non-attackable flag (Unit::_IsValidAssistTarget).
 # - Dance of Death (talent 41044, 954192-954194): the crit buff 954205 is applied below 75% health with both values,
 #   melee and spell crit (spell_wcme_b60b_dance_of_death); rank 3 heals and resets Intercept on an experience or
 #   honor kill or a Siegebreaker cast, at most once every 5 sec (the same script's proc gate and reset).
@@ -33419,7 +33429,8 @@ Set-Content $file $text -NoNewline
 #   empowers melee abilities with the life drain 818501 (spell_wcme_b60b_raging_berserker).
 # - Barkskin (ability 40242, 22812 and 1122812): usable while incapacitated (Gouge, Repentance and the confusing
 #   incapacitates) in Spell::CheckCasterAuras.
-# - Faerie Fire (ability 40062, 770; Faerie Fire (Feral) 16857 states the same): 20 sec against players.
+# - Faerie Fire (ability 40062, 770; Faerie Fire (Feral) 16857 states the same): 20 sec against players; the CoA
+#   copies 1100770 and 1116857 state no player limit and keep their full duration.
 Write-Host "Patch: ability review batch 60 group B (Demoralizing Banner, Dance of Death, Raging Berserker, Barkskin, Faerie Fire)"
 & {
 function Edit-B60B($file, $anchor, $replacement, $what) {
@@ -33435,6 +33446,30 @@ Edit-B60B 'core/src/server/coa/AscensionSummonedEffects.cpp' $selectable ($selec
                 me->RemoveUnitFlag(UNIT_FLAG_NOT_SELECTABLE);
 
 '@) 'the summoned effect flags in npc_ascension_summoned_effect::IsSummonedBy'
+
+$assistAnchor = "// function based on function Unit::CanAssist from 13850 client`n" +
+    "bool Unit::_IsValidAssistTarget(Unit const* target, SpellInfo const* bySpell) const`n"
+Edit-B60B 'core/src/server/game/Entities/Unit/Unit.cpp' $assistAnchor (@'
+// Wildcard (patch 55): Demoralizing Banner lets its owner Intervene to it while it stays non-attackable.
+static bool WcmeInterveneToOwnBanner(Unit const* caster, Unit const* target, SpellInfo const* bySpell)
+{
+    if (!bySpell || !target->IsCreature() || target->GetOwnerGUID() != caster->GetGUID())
+        return false;
+    uint32 const intervene = sSpellMgr->GetSpellTwinSource(bySpell->Id);
+    return (intervene == 3411 || intervene == 1103411) &&
+        (target->GetEntry() == 105938 || target->GetEntry() == 2305062);
+}
+
+
+'@ + $assistAnchor) 'Unit::_IsValidAssistTarget'
+
+$nonAttackable = "        // xinef: do not allow to assist non attackable units`n" +
+    "        if (target->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE))`n"
+Edit-B60B 'core/src/server/game/Entities/Unit/Unit.cpp' $nonAttackable (@'
+        // xinef: do not allow to assist non attackable units
+        if (target->HasUnitFlag(UNIT_FLAG_NON_ATTACKABLE) && !WcmeInterveneToOwnBanner(this, target, bySpell))
+
+'@) 'the non-attackable check in Unit::_IsValidAssistTarget'
 
 $casterAuras = "SpellCastResult Spell::CheckCasterAuras(bool preventionOnly) const`n"
 Edit-B60B 'core/src/server/game/Spells/Spell.cpp' $casterAuras (@'
@@ -33482,9 +33517,12 @@ Edit-B60B 'core/src/server/game/Spells/Spell.cpp' $immuneMask (@'
 
 $explicitLimit = "    // Explicit diminishing duration`n    switch (spellproto->SpellFamilyName)`n"
 Edit-B60B 'core/src/server/game/Spells/SpellMgr.cpp' $explicitLimit (@'
-    // Wildcard (patch 55): Faerie Fire and Faerie Fire (Feral) state 20 sec against players.
+    // Wildcard (patch 55): Faerie Fire and Faerie Fire (Feral) state 20 sec against players; the CoA copies state no
+    // player limit.
     if (spellproto->Id == 770 || spellproto->Id == 16857)
         return 20 * IN_MILLISECONDS;
+    if (spellproto->Id == 1100770 || spellproto->Id == 1116857)
+        return 0;
 
 
 '@ + $explicitLimit) 'the explicit limits in GetDiminishingReturnsLimitDuration'
