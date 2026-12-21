@@ -725,3 +725,7 @@ audit,919572,Improved Mend Pet,1175790,probably already works,.aura 919572; chec
 391,18540,Ritual of Doom (ability),,data,party of 5; .learn 18540; same steps,same result,
 391,698,Ritual of Summoning (ability),,data,"party of 4, one far away; .learn 698; cast, two click the portal; then target the absent member and two click the new portal",the absent member gets the summon prompt,
 391,698,Ritual of Summoning in High-Risk (ability),,data,.learn 698; .aura 1004019; cast,refused with a not-here error,
+392,17808,Abyssal Insight (talent),,hook,.character level 30 (own character); .learn 17808; read spell penetration; .levelup 30; read it again without relogging,"about 20 at level 30, 40 at level 60 at once",
+392,917778,Cataclysm (enchant),1175756,data,.learn 1122; Inferno on a dummy without and with the enchant,impact damage 3% higher per stack (up to 3),
+392,17780,Cataclysm (talent),,data,.learn 17780; cast Rain of Fire and Shadowfury on a dummy,18% more damage,
+392,50866,Chaos Bolt (talent),,core,.learn 50866; a second player casts Power Word: Shield on itself (.learn 10901); hit it 10 times with Chaos Bolt in a duel,"full damage to health, no Absorb or Resist in the combat log, the shield keeps its amount",
