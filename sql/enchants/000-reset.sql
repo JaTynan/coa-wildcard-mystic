@@ -190,6 +190,10 @@ UPDATE `coa_mystic_enchant_proc` SET `spells` = '8042 8044 8045 8046 8050 8052 8
 -- Core rule rows that file 369 changes in place (Punisher: split by target), put back as the core ships them.
 UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 283883 AND `effect` IN (0, 2) AND `rule` = 0;
 UPDATE `coa_mystic_enchant_proc` SET `spells` = '20271 53407 53408', `target_aura` = '' WHERE `enchant_spell` = 288845 AND `effect` = 0 AND `rule` = 0;
+-- Core rule row that file 371 changes in place (Faultline Fury: Lava Lash grants the stacks), put back as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `spells` = '760121 760396 760397 760398 760399' WHERE `enchant_spell` = 289193 AND `effect` = 0 AND `rule` = 0;
+-- Core rule row that file 371 changes in place (Shroud of Concealment, cast-time spells), put back as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `chance` = 100 WHERE `enchant_spell` = 285009 AND `effect` = 0 AND `rule` = 0;
 -- Core proc rows that file 346 replaces (Hastened Strikes, auto attacks only; Eclipse, as the core's talent data
 -- migration leaves it; the CoA Eclipse, as the core's custom races migration leaves it), put back as the core ships
 -- them.

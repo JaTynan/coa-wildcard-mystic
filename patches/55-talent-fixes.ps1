@@ -28931,3 +28931,623 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    new wcme_b52t_hooks();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 53 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Controlled Chaos (talent 36585, 272765; Mystic Enchant 1692602): only a harmful spell you cast whose spell data has
+#   a cast time (not triggered, not an auto shot, not Chaos Bolt itself) takes 2 sec off Chaos Bolt through 272775
+#   (spell_wcme_b53a_controlled_chaos).
+# - Eccentric Elementalist (36445, 270989; Mystic Enchant 1692897), Wacky Wizardry (36597, 272919; Mystic Enchant
+#   1692611) and Zany Zealot (36442, 270896; Mystic Enchant 1692894): the talent copies join the shared random class
+#   spell script (spell_wcme_random_class_spell, batch 41 group B pick rules) as Shaman, Mage and Priest, bound under
+#   spell_wcme_b53a_random_class_spell so the live binary leaves them alone until the build.
+# - Faultline Fury (talent 43133, 289193; Mystic Enchant 1725427): Sundering uses all Seismic Pressure stacks (289194,
+#   which Lava Lash now grants through the core rule) and deals that spell's value per stack more to monsters, and
+#   puts Seismic Vulnerability (289196) on each monster it hits (spell_wcme_b53a_faultline_sundering); Lava Lash deals
+#   that debuff's value more to a monster carrying the caster's copy (spell_wcme_b53a_faultline_lava_lash).
+Write-Host "Patch: ability review batch 53 group A (Controlled Chaos, random class spell talents, Faultline Fury)"
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$edits = @()
+$edits += ,@(@'
+            case 84533: case 1568237: return SPELLFAMILY_SHAMAN;
+            case 965442: case 1571306: return SPELLFAMILY_MAGE;
+            default: return SPELLFAMILY_PRIEST;   // 84527, 1568174
+'@, @'
+            case 84533: case 1568237: case 270989: return SPELLFAMILY_SHAMAN;
+            case 965442: case 1571306: case 272919: return SPELLFAMILY_MAGE;
+            default: return SPELLFAMILY_PRIEST;   // 84527, 1568174, 270896
+'@, 'random class spell families (or the batch 41 group B section did not run)')
+$edits += ,@(@'
+    RegisterSpellScript(spell_wcme_random_class_spell);
+'@, @'
+    RegisterSpellScript(spell_wcme_random_class_spell);
+    RegisterSpellScriptWithArgs(spell_wcme_random_class_spell, "spell_wcme_b53a_random_class_spell");
+'@, 'random class spell registration')
+foreach ($edit in $edits) {
+    $anchor = $edit[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: WcmeEnchantScripts.cpp has no single $($edit[2])" }
+    $text = $text.Replace($anchor, $edit[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 53 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB53A
+{
+static constexpr uint32 ChaosBolt = 50796;
+static constexpr uint32 FaultlineFury = 289193;
+static constexpr uint32 SeismicPressure = 289194;
+static constexpr uint32 SeismicVulnerability = 289196;
+
+bool HasCastTime(SpellInfo const* spell)
+{
+    return spell->CastTimeEntry && spell->CastTimeEntry->CastTime > 0 && !spell->IsAutoRepeatRangedSpell();
+}
+
+bool IsMonster(Unit const* target)
+{
+    return target->IsCreature() && !target->IsControlledByPlayer();
+}
+}
+
+class spell_wcme_b53a_controlled_chaos : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b53a_controlled_chaos);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Spell const* cast = eventInfo.GetProcSpell();
+        return spell && cast && !cast->IsTriggered() && eventInfo.GetActor() == GetTarget() &&
+            (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST) && WcmeB53A::HasCastTime(spell) &&
+            sSpellMgr->GetFirstSpellInChain(spell->Id) != WcmeB53A::ChaosBolt;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b53a_controlled_chaos::CheckProc);
+    }
+};
+
+class spell_wcme_b53a_faultline_sundering : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b53a_faultline_sundering);
+
+    int32 _pressurePct = 0;
+    bool _faultline = false;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB53A::SeismicPressure, WcmeB53A::SeismicVulnerability });
+    }
+
+    void SpendPressure()
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        _faultline = caster->HasAura(WcmeB53A::FaultlineFury);
+        Aura* pressure = caster->GetAura(WcmeB53A::SeismicPressure, caster->GetGUID());
+        if (!pressure)
+            return;
+        _pressurePct = pressure->GetSpellInfo()->Effects[EFFECT_0].CalcValue(caster) * pressure->GetStackAmount();
+        pressure->Remove();
+    }
+
+    void Empower(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || !WcmeB53A::IsMonster(target))
+            return;
+        if (_pressurePct > 0)
+        {
+            int32 damage = GetHitDamage();
+            AddPct(damage, _pressurePct);
+            SetHitDamage(damage);
+        }
+        if (_faultline && target->IsAlive())
+            caster->AddAura(WcmeB53A::SeismicVulnerability, target);
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_wcme_b53a_faultline_sundering::SpendPressure);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b53a_faultline_sundering::Empower, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b53a_faultline_lava_lash : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b53a_faultline_lava_lash);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB53A::SeismicVulnerability });
+    }
+
+    void Empower(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || !WcmeB53A::IsMonster(target))
+            return;
+        AuraEffect const* vulnerability = target->GetAuraEffect(WcmeB53A::SeismicVulnerability, EFFECT_0,
+            caster->GetGUID());
+        if (!vulnerability || vulnerability->GetAmount() <= 0)
+            return;
+        int32 damage = GetHitDamage();
+        AddPct(damage, vulnerability->GetAmount());
+        SetHitDamage(damage);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b53a_faultline_lava_lash::Empower, EFFECT_0,
+            SPELL_EFFECT_WEAPON_PERCENT_DAMAGE);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b53a_controlled_chaos);`n" +
+    "    RegisterSpellScript(spell_wcme_b53a_faultline_sundering);`n" +
+    "    RegisterSpellScript(spell_wcme_b53a_faultline_lava_lash);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 53 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Frozen Munitions (talent 36967, 277499): hunter attacks stack 277504 and 277503; the next Ice Lance, Frostbolt or
+#   Frozen Orb uses every stack for its own bonus per stack (spell_wcme_b53b_frozen_munitions*, wcme_b53b_*hooks).
+# - Shadow Counter (ability 36670, 273990; Legendary 800324): direct hits are absorbed (from players only for 273990)
+#   and the first one Shadowsteps you to the attacker (800324: through 681495) (spell_wcme_b53b_shadow_counter).
+# - Shielded Slash (ability 37662, 285790 chain): adds shield block value, capped as Shield Slam's
+#   (spell_wcme_b53b_shielded_slash).
+# - Shot Weaving (talent 36724, 274591): on a Path of Agility or Duality, Missile Barrage's Arcane Missiles channel 60%
+#   faster (helper 1190542); a critical Gunslinger's Barrage sets off Piercing Shots (wcme_b53b_spell_hooks).
+# - Shroud of Concealment (talent 37561, 285009; Epic 977739, Mage spells): a damaging cast-time spell that breaks
+#   Stealth leaves you stealthed for 1 sec more (283725 or 991784) (wcme_b53b_spell_hooks).
+Write-Host ("Patch: ability review batch 53 group B (Frozen Munitions, Shadow Counter, Shielded Slash, " +
+    "Shot Weaving, Shroud of Concealment)")
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw ("Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: " +
+            $anchor.Split("`n")[0])
+    }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 53 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB53B
+{
+static constexpr uint32 FrozenMunitions = 277499;
+static constexpr uint32 MunitionStacks = 277504;
+static constexpr uint32 MunitionFrostbolt = 277503;
+static constexpr uint32 MunitionFrozenOrb = 1190541;
+static constexpr int32 EmpoweredLanceGlobalCooldownMs = 1000;
+static constexpr std::array<uint32, 2> AutoShots = { { 75, 1100075 } };
+static constexpr std::array<uint32, 14> IceLances = { { 30455, 30483, 30484, 42913, 42914, 300908, 300909, 1130455,
+    1130456, 1130457, 1142913, 1142914, 1142915, 1142916 } };
+static constexpr std::array<uint32, 16> FrozenOrbPulses = { { 760016, 760026, 760027, 760028, 760029, 760030,
+    760031, 760032, 2110016, 2110026, 2110027, 2110028, 2110029, 2110030, 2110031, 2110032 } };
+static constexpr uint32 Shadowstep = 36554;
+static constexpr uint32 LegendaryShadowCounter = 800324;
+static constexpr uint32 LegendaryCounterStrike = 681495;
+static constexpr float ShieldBlockSoftCapPerLevel = 24.5f;
+static constexpr float ShieldBlockHardCapPerLevel = 34.5f;
+static constexpr uint32 ShotWeaving = 274591;
+static constexpr uint32 GunslingersBarrage = 274600;
+static constexpr uint32 ShotWeavingChannel = 1190542;
+static constexpr uint32 HastenedBarrage = 983720;
+static constexpr std::array<uint32, 2> AgilityPaths = { { 84865, 129243 } };
+static constexpr std::array<uint32, 3> MissileBarrages = { { 44401, 1144401, 1244401 } };
+static constexpr uint32 LegendaryArcaneGunslinger = 978227;
+static constexpr uint32 PathOfAgility = 84865;
+static constexpr int32 LegendaryChannelCutPct = 40;
+static constexpr std::array<uint32, 12> PiercingShotsRanks = { { 53234, 53237, 53238, 1153234, 1153237, 1153238,
+    953234, 953237, 953238, 1253234, 1253237, 1253238 } };
+static constexpr uint32 PiercingShotsBleed = 63468;
+static constexpr uint32 ShroudOfConcealment = 285009;
+static constexpr uint32 ShroudStealth = 283725;
+static constexpr uint32 EpicShroudOfConcealment = 977739;
+static constexpr uint32 EpicShroudStealth = 991784;
+
+thread_local Spell const* EmpoweredLance = nullptr;
+thread_local Spell const* ShroudedCast = nullptr;
+thread_local uint32 ShroudedCastStealth = 0;
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+template <std::size_t N>
+bool HasAnyAura(Unit const* unit, std::array<uint32, N> const& auras)
+{
+    return std::any_of(auras.begin(), auras.end(), [unit](uint32 aura) { return unit->HasAura(aura); });
+}
+
+int32 EffectValue(uint32 spellId, SpellEffIndex effIndex)
+{
+    SpellInfo const* spell = sSpellMgr->GetSpellInfo(spellId);
+    return spell ? spell->Effects[effIndex].CalcValue() : 0;
+}
+
+uint8 SpendMunitions(Unit* caster, Spell const* spell)
+{
+    if (!caster || !spell || spell->IsTriggered())
+        return 0;
+    Aura const* stacks = caster->GetAura(MunitionStacks, caster->GetGUID());
+    if (!stacks)
+        return 0;
+    uint8 const spent = stacks->GetStackAmount();
+    caster->RemoveAurasDueToSpell(MunitionStacks, caster->GetGUID());
+    caster->RemoveAurasDueToSpell(MunitionFrostbolt, caster->GetGUID());
+    return spent;
+}
+
+bool IsEmpoweredLanceCast(Spell const* spell)
+{
+    Unit const* caster = spell->GetCaster();
+    return caster && !spell->IsTriggered() && IsOneOf(IceLances, spell->GetSpellInfo()->Id) &&
+        caster->HasAura(MunitionStacks, caster->GetGUID());
+}
+
+bool DealsDamage(SpellInfo const* spell)
+{
+    for (SpellEffectInfo const& effect : spell->Effects)
+        if (effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || effect.IsEffect(SPELL_EFFECT_HEALTH_LEECH) ||
+            effect.IsEffect(SPELL_EFFECT_WEAPON_DAMAGE) || effect.IsEffect(SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL) ||
+            effect.IsEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG) ||
+            effect.IsEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE) ||
+            effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE) || effect.IsAura(SPELL_AURA_PERIODIC_LEECH) ||
+            effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE_PERCENT))
+            return true;
+    return false;
+}
+
+bool BreaksStealthToBeShrouded(Unit const* caster, SpellInfo const* spell)
+{
+    if (!spell->IsBreakingStealth() || spell->IsChanneled() || !DealsDamage(spell) ||
+        spell->CalcCastTime(const_cast<Unit*>(caster)) == 0)
+        return false;
+    for (AuraEffect const* stealth : caster->GetAuraEffectsByType(SPELL_AURA_MOD_STEALTH))
+    {
+        SpellInfo const* aura = stealth->GetSpellInfo();
+        if (aura->Id != ShroudStealth && aura->Id != EpicShroudStealth &&
+            (aura->AuraInterruptFlags & AURA_INTERRUPT_FLAG_CAST))
+            return true;
+    }
+    return false;
+}
+
+uint32 ShroudFor(Unit const* caster, SpellInfo const* spell)
+{
+    if (caster->HasAura(ShroudOfConcealment))
+        return ShroudStealth;
+    if (caster->HasAura(EpicShroudOfConcealment) && spell->SpellFamilyName == SPELLFAMILY_MAGE)
+        return EpicShroudStealth;
+    return 0;
+}
+}
+
+class spell_wcme_b53b_frozen_munitions : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b53b_frozen_munitions);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB53B::MunitionStacks, WcmeB53B::MunitionFrostbolt });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && eventInfo.GetActor() == GetTarget() &&
+            (spell->SpellFamilyName == SPELLFAMILY_HUNTER || WcmeB53B::IsOneOf(WcmeB53B::AutoShots, spell->Id));
+    }
+
+    void MatchFrostboltStacks(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        Unit* owner = GetTarget();
+        Aura const* stacks = owner->GetAura(WcmeB53B::MunitionStacks, owner->GetGUID());
+        if (!stacks)
+            return;
+        owner->CastSpell(owner, WcmeB53B::MunitionFrostbolt, true);
+        if (Aura* frostbolt = owner->GetAura(WcmeB53B::MunitionFrostbolt, owner->GetGUID()))
+        {
+            frostbolt->SetStackAmount(stacks->GetStackAmount());
+            frostbolt->SetDuration(stacks->GetDuration());
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b53b_frozen_munitions::CheckProc);
+        AfterEffectProc += AuraEffectProcFn(spell_wcme_b53b_frozen_munitions::MatchFrostboltStacks, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b53b_frozen_munitions_spend : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b53b_frozen_munitions_spend);
+
+    uint8 _spent = 0;
+
+    void Spend()
+    {
+        _spent = WcmeB53B::SpendMunitions(GetCaster(), GetSpell());
+        if (_spent && WcmeB53B::IsOneOf(WcmeB53B::IceLances, GetSpellInfo()->Id))
+            WcmeB53B::EmpoweredLance = GetSpell();
+    }
+
+    void Empower(SpellEffIndex /*effIndex*/)
+    {
+        Unit* target = GetHitUnit();
+        if (!_spent || !target)
+            return;
+        bool const lance = WcmeB53B::IsOneOf(WcmeB53B::IceLances, GetSpellInfo()->Id);
+        if (!lance && target->IsControlledByPlayer())
+            return;
+        int32 const perStack = lance ? WcmeB53B::EffectValue(WcmeB53B::MunitionStacks, EFFECT_1) :
+            WcmeB53B::EffectValue(WcmeB53B::MunitionFrostbolt, EFFECT_1);
+        int32 damage = GetHitDamage();
+        AddPct(damage, perStack * int32(_spent));
+        SetHitDamage(damage);
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_wcme_b53b_frozen_munitions_spend::Spend);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b53b_frozen_munitions_spend::Empower, EFFECT_ALL,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b53b_frozen_munitions_orb : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b53b_frozen_munitions_orb);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB53B::MunitionFrozenOrb });
+    }
+
+    void Spend()
+    {
+        Unit* caster = GetCaster();
+        if (!caster || GetSpell()->IsTriggered())
+            return;
+        caster->RemoveAurasDueToSpell(WcmeB53B::MunitionFrozenOrb, caster->GetGUID());
+        uint8 const spent = WcmeB53B::SpendMunitions(caster, GetSpell());
+        if (!spent)
+            return;
+        caster->CastSpell(caster, WcmeB53B::MunitionFrozenOrb, true);
+        if (Aura* orb = caster->GetAura(WcmeB53B::MunitionFrozenOrb, caster->GetGUID()))
+            orb->SetStackAmount(spent);
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_wcme_b53b_frozen_munitions_orb::Spend);
+    }
+};
+
+class spell_wcme_b53b_shadow_counter : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b53b_shadow_counter);
+
+    bool _countered = false;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB53B::Shadowstep, WcmeB53B::LegendaryCounterStrike });
+    }
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return false;
+    }
+
+    void AbsorbEverything(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        amount = -1;
+    }
+
+    void Counter(AuraEffect* /*aurEff*/, DamageInfo& dmgInfo, uint32& absorbAmount)
+    {
+        absorbAmount = 0;
+        Unit* owner = GetTarget();
+        Unit* attacker = dmgInfo.GetAttacker();
+        bool const legendary = GetId() == WcmeB53B::LegendaryShadowCounter;
+        if (!attacker || attacker == owner || !dmgInfo.GetDamage() ||
+            (dmgInfo.GetDamageType() != DIRECT_DAMAGE && dmgInfo.GetDamageType() != SPELL_DIRECT_DAMAGE) ||
+            (!legendary && !attacker->IsControlledByPlayer()))
+            return;
+        absorbAmount = dmgInfo.GetDamage();
+        if (_countered)
+            return;
+        _countered = true;
+        uint32 const counter = legendary ? WcmeB53B::LegendaryCounterStrike : WcmeB53B::Shadowstep;
+        ObjectGuid const attackerGuid = attacker->GetGUID();
+        owner->m_Events.AddEventAtOffset([owner, attackerGuid, counter]()
+        {
+            Unit* target = ObjectAccessor::GetUnit(*owner, attackerGuid);
+            if (owner->IsAlive() && target && target->IsAlive())
+                owner->CastSpell(target, counter, true);
+        }, 0ms);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b53b_shadow_counter::CheckProc);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b53b_shadow_counter::AbsorbEverything, EFFECT_1,
+            SPELL_AURA_SCHOOL_ABSORB);
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_wcme_b53b_shadow_counter::Counter, EFFECT_1);
+    }
+};
+
+class spell_wcme_b53b_shielded_slash : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b53b_shielded_slash);
+
+    void AddShieldBlockValue(SpellEffIndex effIndex)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        float const level = float(caster->GetLevel());
+        uint32 const block = caster->GetShieldBlockValue(uint32(level * WcmeB53B::ShieldBlockSoftCapPerLevel),
+            uint32(level * WcmeB53B::ShieldBlockHardCapPerLevel));
+        SetEffectValue(GetEffectValue() + int32(caster->ApplyEffectModifiers(GetSpellInfo(), effIndex, float(block))));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b53b_shielded_slash::AddShieldBlockValue, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class wcme_b53b_spell_hooks : public AllSpellScript
+{
+public:
+    wcme_b53b_spell_hooks() : AllSpellScript("wcme_b53b_spell_hooks", { ALLSPELLHOOK_CAN_PREPARE,
+        ALLSPELLHOOK_ON_PREPARE, ALLSPELLHOOK_ON_HIT_RESULT, ALLSPELLHOOK_ON_GLOBAL_COOLDOWN }) { }
+
+    bool CanPrepare(Spell* spell, SpellCastTargets const* /*targets*/, AuraEffect const* /*triggeredByAura*/) override
+    {
+        if (!spell || spell->IsTriggered())
+            return true;
+        WcmeB53B::ShroudedCast = nullptr;
+        Unit* caster = spell->GetCaster();
+        if (!caster || !caster->IsPlayer() || !caster->HasAuraType(SPELL_AURA_MOD_STEALTH))
+            return true;
+        uint32 const shroud = WcmeB53B::ShroudFor(caster, spell->GetSpellInfo());
+        if (shroud && WcmeB53B::BreaksStealthToBeShrouded(caster, spell->GetSpellInfo()))
+        {
+            WcmeB53B::ShroudedCast = spell;
+            WcmeB53B::ShroudedCastStealth = shroud;
+        }
+        return true;
+    }
+
+    void OnSpellPrepare(Spell* spell, Unit* caster, SpellInfo const* info) override
+    {
+        if (!spell || !caster || !info)
+            return;
+        if (spell == WcmeB53B::ShroudedCast)
+        {
+            WcmeB53B::ShroudedCast = nullptr;
+            caster->CastSpell(caster, WcmeB53B::ShroudedCastStealth, true);
+            return;
+        }
+        if (!caster->IsPlayer() || info->SpellFamilyName != SPELLFAMILY_MAGE || !(info->SpellFamilyFlags[0] & 0x800) ||
+            !info->IsChanneled())
+            return;
+        caster->RemoveAurasDueToSpell(WcmeB53B::ShotWeavingChannel);
+        if (!caster->HasAura(WcmeB53B::ShotWeaving) || !WcmeB53B::HasAnyAura(caster, WcmeB53B::AgilityPaths))
+            return;
+        SpellInfo const* barrage = nullptr;
+        for (uint32 buff : WcmeB53B::MissileBarrages)
+            if (caster->HasAura(buff))
+                barrage = sSpellMgr->GetSpellInfo(buff);
+        if (!barrage)
+            return;
+        int32 cutPct = -WcmeB53B::EffectValue(WcmeB53B::HastenedBarrage, EFFECT_0);
+        if (caster->HasAura(WcmeB53B::LegendaryArcaneGunslinger) && caster->HasAura(WcmeB53B::PathOfAgility))
+            cutPct -= WcmeB53B::LegendaryChannelCutPct;
+        if (cutPct <= 0)
+            return;
+        int32 const channel = std::max(0, info->GetDuration() + barrage->Effects[EFFECT_0].CalcValue());
+        int32 interval = 0;
+        for (SpellEffectInfo const& effect : info->Effects)
+            if (effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL))
+                interval = std::max(0, int32(effect.Amplitude) + barrage->Effects[EFFECT_1].CalcValue());
+        int32 channelCut = -channel * cutPct / 100;
+        int32 intervalCut = -interval * cutPct / 100;
+        caster->CastCustomSpell(caster, WcmeB53B::ShotWeavingChannel, &channelCut, &intervalCut, nullptr, true);
+    }
+
+    void OnSpellHitResult(Spell* spell, Unit* target, uint8 missInfo, uint32 damage, uint32 /*healing*/,
+        bool critical) override
+    {
+        if (!spell || !target || !critical || !damage || missInfo != SPELL_MISS_NONE ||
+            spell->GetSpellInfo()->Id != WcmeB53B::GunslingersBarrage)
+            return;
+        Unit* caster = spell->GetCaster();
+        if (!caster || !caster->IsPlayer())
+            return;
+        AuraEffect const* piercing = nullptr;
+        for (uint32 rank : WcmeB53B::PiercingShotsRanks)
+            if ((piercing = caster->GetAuraEffect(rank, EFFECT_0)))
+                break;
+        SpellInfo const* bleed = sSpellMgr->GetSpellInfo(WcmeB53B::PiercingShotsBleed);
+        if (!piercing || !bleed || bleed->GetMaxTicks() == 0)
+            return;
+        int32 const perTick = int32(CalculatePct(int64(damage), piercing->GetAmount()) / int64(bleed->GetMaxTicks()));
+        if (perTick > 0)
+            target->CastDelayedSpellWithPeriodicAmount(caster, WcmeB53B::PiercingShotsBleed, SPELL_AURA_PERIODIC_DAMAGE,
+                perTick);
+    }
+
+    void OnSpellGlobalCooldown(Spell* spell, int32& duration) override
+    {
+        if (!spell || duration <= WcmeB53B::EmpoweredLanceGlobalCooldownMs ||
+            spell->GetSpellInfo()->SpellFamilyName != SPELLFAMILY_MAGE)
+            return;
+        bool const spent = spell == WcmeB53B::EmpoweredLance &&
+            WcmeB53B::IsOneOf(WcmeB53B::IceLances, spell->GetSpellInfo()->Id);
+        if (spell == WcmeB53B::EmpoweredLance)
+            WcmeB53B::EmpoweredLance = nullptr;
+        if (spent || WcmeB53B::IsEmpoweredLanceCast(spell))
+            duration = WcmeB53B::EmpoweredLanceGlobalCooldownMs;
+    }
+};
+
+class wcme_b53b_hooks : public UnitScript
+{
+public:
+    wcme_b53b_hooks() : UnitScript("wcme_b53b_hooks", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage <= 0 || !target || !attacker || !spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_MAGE ||
+            !WcmeB53B::IsOneOf(WcmeB53B::FrozenOrbPulses, spellInfo->Id))
+            return;
+        Unit* owner = attacker->IsPlayer() ? attacker : attacker->GetOwner();
+        if (!owner)
+            return;
+        Aura const* orb = owner->GetAura(WcmeB53B::MunitionFrozenOrb, owner->GetGUID());
+        if (orb)
+            AddPct(damage, WcmeB53B::EffectValue(WcmeB53B::MunitionFrozenOrb, EFFECT_0) * int32(orb->GetStackAmount()));
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b53b_frozen_munitions);`n" +
+    "    RegisterSpellScript(spell_wcme_b53b_frozen_munitions_spend);`n" +
+    "    RegisterSpellScript(spell_wcme_b53b_frozen_munitions_orb);`n" +
+    "    RegisterSpellScript(spell_wcme_b53b_shadow_counter);`n" +
+    "    RegisterSpellScript(spell_wcme_b53b_shielded_slash);`n" +
+    "    new wcme_b53b_spell_hooks();`n" +
+    "    new wcme_b53b_hooks();`n")
+Set-Content $file $text -NoNewline
+}
