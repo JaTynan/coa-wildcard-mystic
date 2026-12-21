@@ -168,7 +168,6 @@ file,spell,name,scroll item,test type,commands,expected,result
 006,982748,Bone Spear,132609,teach,".aura 982748, open your spellbook (once per family: .additem 132609 and use the altar instead)",the taught spell is in your spellbook and works,"damage, rage cost and debuff work; no charges"
 006,978724,Bulwark,1178710,teach,".aura 978724, open your spellbook (once per family: .additem 1178710 and use the altar instead)",the taught spell is in your spellbook and works,
 006,84377,Burst of Thorns,1176089,teach,".aura 84377, open your spellbook (once per family: .additem 1176089 and use the altar instead)",the taught spell is in your spellbook and works,"buff icon and tooltip only: no armour, mana regen or procs when hit (3 Nov)"
-006,986008,Carnage Incarnate,1178924,teach,".aura 986008, open your spellbook (once per family: .additem 1178924 and use the altar instead)",the taught spell is in your spellbook and works,
 006,852264,Carnage Incarnate,404724,teach,".aura 852264, open your spellbook (once per family: .additem 404724 and use the altar instead)",the taught spell is in your spellbook and works,
 006,997020,Chaos Burn,132673,teach,".aura 997020, open your spellbook (once per family: .additem 132673 and use the altar instead)",the taught spell is in your spellbook and works,pass
 006,954235,Chaos Meteor,1178446,teach,".aura 954235, open your spellbook (once per family: .additem 1178446 and use the altar instead)",the taught spell is in your spellbook and works,"damage and cast work; no meteor visual, only the ground marker"
