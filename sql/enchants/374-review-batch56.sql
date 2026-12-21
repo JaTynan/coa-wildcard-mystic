@@ -69,7 +69,8 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 -- 4. Twist of Faith (talent 41882, 290460 and Mystic Enchant 1693471): the seals already cost no mana. With the build,
 --    casting Seal of Righteousness, Command, Vengeance (or Corruption), Fervor or Arcane Wrath (any copy) while another
 --    of these is up gives you that previous seal's Echo (290461-290464, 290466, 290467) for 10 sec, one Echo at a time,
---    and every such seal cast goes on a 10 sec cooldown. An Echo is no longer a seal of its own, so it neither replaces
+--    and every such seal cast puts that seal (all its ranks and copies) on a 10 sec cooldown that the action bar
+--    shows. An Echo is no longer a seal of its own, so it neither replaces
 --    nor is replaced by your seal; its proc row here lets your melee hits (main-hand auto attacks and paladin melee
 --    abilities) carry the echoed seal's own melee effect, as that seal would (Echo of Arcane Wrath uses Arcane Wrath's
 --    own damage). Until the build nothing grants an Echo, so these rows change nothing.

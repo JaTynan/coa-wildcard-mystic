@@ -31303,13 +31303,31 @@ class spell_wcme_b56b_twist_of_faith_seal : public SpellScript
         }
     }
 
+    static void LockSeals(Player* player, WcmeB56B::SealKind kind)
+    {
+        PacketCooldowns cooldowns;
+        for (WcmeB56B::TwistedSeal const& seal : WcmeB56B::TwistedSeals)
+        {
+            if (seal.kind != kind)
+                continue;
+            for (uint32 rank = sSpellMgr->GetFirstSpellInChain(seal.seal); rank;
+                rank = sSpellMgr->GetNextSpellInChain(rank))
+                cooldowns[rank] = WcmeB56B::SealCooldownMs;
+        }
+        for (auto const& [spellId, cooldown] : cooldowns)
+            player->AddSpellCooldown(spellId, 0, cooldown, true);
+        WorldPacket packet;
+        player->BuildCooldownPacket(packet, SPELL_COOLDOWN_FLAG_NONE, cooldowns);
+        player->SendDirectMessage(&packet);
+    }
+
     void Twist()
     {
         WcmeB56B::TwistedSeal const* cast = WcmeB56B::FindTwistedSeal(GetSpellInfo()->Id);
         if (!cast || !Twisting())
             return;
         Player* player = GetCaster()->ToPlayer();
-        player->AddSpellCooldown(cast->seal, 0, WcmeB56B::SealCooldownMs, true);
+        LockSeals(player, cast->kind);
         WcmeB56B::TwistedSeal const* previous = WcmeB56B::FindTwistedSeal(_previous);
         if (!previous)
         {
