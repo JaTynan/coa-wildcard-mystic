@@ -299,6 +299,9 @@ jobs:
         shell: pwsh
         working-directory: core
         run: |
+          # AscensionAdventurerCache.cpp outgrew the 65,279-section object limit (C1128, build #109, 21 December); the
+          # core passes /bigobj only to Debug builds, so give it to every compile through MSVC's CL variable.
+          $env:CL = '/bigobj'
           cmake --build build --target worldserver -j 4
           if ($LASTEXITCODE) { throw 'Build failed.' }
 
