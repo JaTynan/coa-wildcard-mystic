@@ -763,8 +763,8 @@ modules\playerbots.conf | AiPlayerbot.WildcardGoals.BotGamesForRegulars = 1
 # without the PvE marker; level MinTargetLevel or more; not resting in a city or inn, not in a sanctuary, instance, on a
 # flight path, flying mount or boat) that no hunter went after lately gets up to PerPlayer free player-hunter bots of the
 # other faction, within LevelRange levels and MaxDistance yards on the same map. They walk towards the player, who is
-# re-found every 30 s for HuntMinutes, then left alone for CooldownMinutes. A hunter stuck short of a player who stands
-# still is moved there by SQUID's stuck recovery after about 90 s. On arrival they roam and fight by the usual rules.
+# re-found every 30 s for HuntMinutes, then left alone for CooldownMinutes. A hunter stuck short of a player gives up
+# after about 90 s (moved there by SQUID's stuck recovery while WildcardNearbyBots below is 0). On arrival they roam and fight by the usual rules.
 # Players get no warning. In battlegrounds, up to BgBrawlersPerTeam hunters of each team go for an enemy player they
 # can see within BgBrawlRange yards instead of the objective (checked when they stop between moves), and play the
 # objective when no one is in reach. Two separate off switches: WildcardHunters = 0 stops world hunting only,
@@ -786,8 +786,8 @@ modules\playerbots.conf | AiPlayerbot.WildcardHunters.BgBrawlRange = 150
 # online is brought to a creature spawn at least 130 yards from every real player, ahead of you when you are moving, and
 # walks towards your area. MovesPerMinute caps the moves per player. EnemyPct of them are the other faction, never
 # below level 10 or in your faction's home zones; they fight by the usual PvP rules. A bot is not moved again for
-# CooldownMinutes. Not in cities, inns, sanctuaries, instances, on flight paths, flying mounts or boats, nor for a GM.
-# Nearby bots also kill and tag the creatures around you. Accepted: 0-30, Range 200-400, MovesPerMinute 1-30, EnemyPct
+# CooldownMinutes. Not in cities, inns, sanctuaries, instances, on flight paths, flying mounts or boats,
+# nor for a GM. Player hunters are not moved. Nearby bots also kill and tag the creatures around you. Accepted: 0-30, Range 200-400, MovesPerMinute 1-30, EnemyPct
 # 0-100, CooldownMinutes 1-60. Read at server start and on .reload config. Check: Core\Logs\BotTiming.log, one "Nearby
 # bots" line a minute per player (bots in range, moved, ms a check). To end it: WildcardNearbyBots = 0.
 modules\playerbots.conf | AiPlayerbot.WildcardNearbyBots = 8

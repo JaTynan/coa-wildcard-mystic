@@ -4,19 +4,23 @@
 # master, not resting in a city or inn, not in an instance or sanctuary, not on a flight path, flying mount or boat).
 # With fewer than WildcardNearbyBots bots within Range yards (the player's own group not counted), one free random bot
 # is brought to a creature spawn 130 yards or more from every real player, ahead of the player when they are moving, and
-# walks from there (SQUID's own "go grind" travel) to a spawn 35 to 90 yards from the player, then goes on with its
+# walks from there (SQUID's own "go grind" travel) to a spawn 50 to 110 yards from the player (or a point 50 yards short of them), then goes on with its
 # usual life. It stays free: SQUID's own moves, city visits and quests can take it away again, and it is not sent home.
-# Which bot: on its own, out of combat, not in a dungeon, battleground, queue, duel, mission or CoA World event, no
+# Which bot: on its own, out of combat, not in a dungeon, battleground, queue (dungeon finder too), duel, mission
+# or CoA World event, not a player hunter (B0-bot-hunters.ps1 sends those), no
 # real player within 150 yards of it, not moved by this in the last CooldownMinutes, and of a level that fits the
 # creatures there (SQUID's own range: up to 1 level below a creature, up to 3 above). Bots on the player's map come
 # first, bots in a capital last. EnemyPct of the moves pick the other faction, never for a player under level 10 or in a
 # home zone of the player's faction. The way from the arrival point to the player's area must be walkable (one navmesh
 # path); an unloaded map grid is skipped, so nothing is read from disk. No full Refresh: that is the slow part of
-# SQUID's own moves. A pass is skipped while a world tick takes 200 ms or more.
+# SQUID's own moves. At most 8 paths are worked out per pass, all players together, and a pass is
+# skipped after a world tick of 200 ms or more.
+# SQUID's stuck recovery (a bot that gets nowhere for 90 s is teleported to its goal) no longer does so on the way to a
+# grind spot in view of a real player while this is on: the bot picks something else to do. Player hunters included.
 # Once a minute per player, one line in Core\Logs\BotTiming.log: bots in range, bots moved, why others were not, time.
 # Settings: AiPlayerbot.WildcardNearbyBots (0 off), .Range, .MovesPerMinute, .EnemyPct, .CooldownMinutes. Read at
 # server start and on .reload config. New file WildcardNearbyBots.h, included and registered in SQUID's
-# CoaWorldScripts.cpp. Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
+# CoaWorldScripts.cpp. Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md. Needs A8-bot-goals.ps1 (WildcardGoals.h).
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
@@ -34,12 +38,27 @@ Edit-Core $file $anchor ("#include `"WildcardNearbyBots.h`"`n" + $anchor) 'the d
 $anchor = "    AddSC_coa_world_density();`n"
 Edit-Core $file $anchor ($anchor + "    new WildcardNearbyBotsWorldScript();`n") 'the call of AddSC_coa_world_density'
 
+$file = 'core/modules/mod-playerbots/src/Ai/World/Rpg/Action/NewRpgBaseAction.cpp'
+$anchor = "#include `"Creature.h`"`n"
+Edit-Core $file $anchor ("#include `"Config.h`"`n" + $anchor) 'the Creature include'
+$anchor = "        return bot->TeleportTo(dest);`n"
+Edit-Core $file $anchor (@'
+        // Wildcard (patch D9): never in view of a real player.
+        if (botAI->rpgInfo.GetStatus() == RPG_GO_GRIND &&
+            sConfigMgr->GetOption<uint32>("AiPlayerbot.WildcardNearbyBots", 0, false) &&
+            (botAI->HasPlayerNearby(120.0f) || botAI->HasPlayerNearby(&dest, 120.0f)))
+        {
+            botAI->rpgInfo.ChangeToIdle();
+            return false;
+        }
+'@ + "`n" + $anchor) 'the stuck recovery teleport in MoveFarTo'
+
 $file = "$src/WildcardNearbyBots.h"
 if (Test-Path $file) { throw "SQUID's bots changed: $file already exists" }
 Set-Content $file (@'
 /*
  * Wildcard (patch D9): idle random bots brought near the real players out in the open world.
- * World thread only. Config: AiPlayerbot.WildcardNearbyBots.*, off by default.
+ * World thread only. Config: AiPlayerbot.WildcardNearbyBots.*, 0 (off) without a setting.
  */
 
 #ifndef WILDCARD_NEARBY_BOTS_H
@@ -54,6 +73,7 @@ Set-Content $file (@'
 #include "DBCStores.h"
 #include "GameTime.h"
 #include "Group.h"
+#include "LFGMgr.h"
 #include "Log.h"
 #include "Map.h"
 #include "MotionMaster.h"
@@ -65,8 +85,10 @@ Set-Content $file (@'
 #include "PlayerbotAIConfig.h"
 #include "Playerbots.h"
 #include "Random.h"
+#include "RandomBotLevelMgr.h"
 #include "RandomPlayerbotMgr.h"
 #include "ScriptMgr.h"
+#include "WildcardGoals.h"
 #include "WorldSession.h"
 
 #include <algorithm>
@@ -81,11 +103,12 @@ namespace
     constexpr float NEARBY_CELL = 100.0f;
     constexpr float NEARBY_ARRIVE_MIN = 130.0f;    // creatures and players are seen up to 100 yards away
     constexpr float NEARBY_LEAVE_UNSEEN = 150.0f;
-    constexpr float NEARBY_GOAL_MIN = 35.0f;
-    constexpr float NEARBY_GOAL_MAX = 90.0f;
+    constexpr float NEARBY_GOAL_MIN = 50.0f;
+    constexpr float NEARBY_GOAL_MAX = 110.0f;
     constexpr float NEARBY_MAX_CLIMB = 60.0f;
     constexpr uint32 NEARBY_SPOT_TRIES = 4;
     constexpr uint32 NEARBY_BOT_TRIES = 6;
+    constexpr uint32 NEARBY_PATHS_PER_PASS = 8;
     constexpr uint32 NEARBY_SLOW_TICK_MS = 200;
     constexpr uint32 NEARBY_ENEMY_MIN_LEVEL = 10;
 
@@ -222,10 +245,10 @@ namespace
                 Player* bot = ObjectAccessor::FindConnectedPlayer(arrival.bot);
                 if (!bot || nowMs > arrival.untilMs)
                     return true;
-                if (!bot->IsInWorld() || bot->IsBeingTeleported())
+                if (!bot->IsInWorld() || bot->IsBeingTeleported() || bot->IsInCombat())
                     return false;
                 PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
-                if (botAI && !botAI->GetMaster() && !bot->GetGroup() && bot->GetMapId() == arrival.goal.GetMapId() &&
+                if (botAI && CoaWorld::IsFreeBot(bot) && bot->GetMapId() == arrival.goal.GetMapId() &&
                     bot->GetExactDist2d(&arrival.goal) < 500.0f)
                     botAI->rpgInfo.ChangeToGoGrind(arrival.goal);
                 return true;
@@ -251,8 +274,11 @@ namespace
 
             std::vector<NearbyCandidate> candidates;
             bool collected = false;
-            for (Player* player : wanted)
+            _pathsLeft = NEARBY_PATHS_PER_PASS;
+            ++_firstPlayer;
+            for (size_t i = 0; i < wanted.size(); ++i)
             {
+                Player* player = wanted[(i + _firstPlayer) % wanted.size()];
                 auto const started = std::chrono::steady_clock::now();
                 NearbyStats& stats = _stats[player->GetGUID()];
                 if (!stats.sinceMs)
@@ -310,7 +336,9 @@ namespace
             for (auto const& [guid, bot] : CoaWorld::RandomBots())
             {
                 if (!CoaWorld::IsFreeBot(bot) || _movedAt.count(guid) || bot->GetTransport() ||
-                    CityDuels::IsDuellist(guid) || sCoaMissionMgr.IsOnMission(bot))
+                    CityDuels::IsDuellist(guid) || sCoaMissionMgr.IsOnMission(bot) ||
+                    WildcardGoals::IsHunter(guid.GetCounter()) || RandomBotLevelMgr::IsHeld(guid) ||
+                    sLFGMgr->GetState(guid) != lfg::LFG_STATE_NONE)
                     continue;
                 PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
                 if (!botAI || !botAI->HasStrategy("new rpg", BOT_STATE_NON_COMBAT))
@@ -377,13 +405,19 @@ namespace
                 for (uint32 attempt = 0; attempt < NEARBY_SPOT_TRIES; ++attempt)
                 {
                     NearbySpawn const& at = *fitting[urand(0, uint32(fitting.size() - 1))];
-                    WorldPosition goal(player->GetMapId(), player->GetPositionX(), player->GetPositionY(),
-                        player->GetPositionZ());
+                    if (!_pathsLeft)
+                    {
+                        ++stats.noSpot;
+                        return;
+                    }
+                    WorldPosition goal;
                     if (!goals.empty())
                     {
                         NearbySpawn const& spot = *goals[urand(0, uint32(goals.size() - 1))];
                         goal = WorldPosition(player->GetMapId(), spot.x, spot.y, spot.z);
                     }
+                    else if (!GoalShortOf(player, at, goal))
+                        continue;
                     float ground = 0.0f;
                     if (!UsableSpot(player, humans, at, goal, ground))
                         continue;
@@ -430,7 +464,22 @@ namespace
                 arrivals = std::move(ahead);
         }
 
-        static bool UsableSpot(Player* player, std::vector<Player*> const& humans, NearbySpawn const& at,
+        static bool GoalShortOf(Player* player, NearbySpawn const& at, WorldPosition& goal)
+        {
+            float const angle = player->GetAngle(at.x, at.y);
+            float const x = player->GetPositionX() + NEARBY_GOAL_MIN * std::cos(angle);
+            float const y = player->GetPositionY() + NEARBY_GOAL_MIN * std::sin(angle);
+            Map* map = player->GetMap();
+            if (!map->IsGridLoaded(x, y))
+                return false;
+            float const z = map->GetHeight(PHASEMASK_NORMAL, x, y, player->GetPositionZ() + 10.0f);
+            if (z <= INVALID_HEIGHT || std::fabs(z - player->GetPositionZ()) > 20.0f)
+                return false;
+            goal = WorldPosition(player->GetMapId(), x, y, z);
+            return true;
+        }
+
+        bool UsableSpot(Player* player, std::vector<Player*> const& humans, NearbySpawn const& at,
             WorldPosition const& goal, float& ground)
         {
             for (Player* human : humans)
@@ -443,6 +492,7 @@ namespace
             if (ground <= INVALID_HEIGHT || std::fabs(ground - at.z) > 3.0f ||
                 map->IsInWater(PHASEMASK_NORMAL, at.x, at.y, ground, player->GetCollisionHeight()))
                 return false;
+            --_pathsLeft;
             PathGenerator path(player);
             path.CalculatePath(at.x, at.y, ground, goal.GetPositionX(), goal.GetPositionY(), goal.GetPositionZ(), false);
             return path.GetPathType() == PATHFIND_NORMAL;
@@ -465,6 +515,8 @@ namespace
         NearbySettings _settings;
         uint32 _timer = 0;
         uint32 _arrivalTimer = 0;
+        uint32 _pathsLeft = 0;
+        size_t _firstPlayer = 0;
         std::unordered_map<uint64, std::vector<NearbySpawn>> _spawns;
         std::unordered_map<ObjectGuid, uint64> _movedAt;
         std::unordered_map<ObjectGuid, NearbyStats> _stats;
