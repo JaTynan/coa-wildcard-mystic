@@ -29623,3 +29623,519 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    new wcme_b53b_hooks();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 54 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Sindragosa's Ire (talent 43134, 289210 and Mystic Enchant 1725426) and Solar Fury (talent 37102, 278725 and Mystic
+#   Enchant 1693530): each grant of the buff (289211, 278726) adds one charge up to its maximum instead of refilling
+#   every charge (spell_wcme_b54a_one_charge_grant).
+# - Solar Fury: a Wrath you cast during Eclipse (Solar) uses one 278726 charge, cuts Eclipse Blast's cooldown through
+#   278728 and deals 278727's percent more damage (spell_wcme_b54a_solar_fury_wrath).
+# - Solar Nova (ability 138263, 280940-280942; Mystic Enchant 1725293 teaches it): always critical against Undead and
+#   Demons (wcme_b54a_hooks).
+# - Solar Strike (ability 36715, 274515 chain; Mystic Enchant 4568 teaches it): spell power and attack power each add
+#   0.04725 per combo point in place of the flat spell power share and Eviscerate's attack power per point
+#   (wcme_b54a_spell_data, spell_wcme_b54a_solar_strike).
+# - Soulbender (talent 37132, 281467, also Mystic Enchant 1693370; Mystic Enchant 568, 81161): Drain Soul damage or a
+#   Life Tap you cast adds a Soul Energy stack (281468, 81162) (spell_wcme_b54a_soulbender); your next Shadowburn hit
+#   spends them all to heal your party nearby and grant Soul Mending (spell_wcme_b54a_soul_energy).
+Write-Host "Patch: ability review batch 54 group A (Sindragosa's Ire, Solar Fury, Solar Nova, Solar Strike, Soulbender)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 54 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB54A
+{
+static constexpr uint32 SolarFury = 278726;
+static constexpr uint32 SolarFuryDamage = 278727;
+static constexpr uint32 SolarFuryCooldown = 278728;
+static constexpr std::array<uint32, 2> SolarEclipses = { { 48517, 1148517 } };
+static constexpr std::array<uint32, 3> SolarNovas = { { 280940, 280941, 280942 } };
+static constexpr std::array<uint32, 12> SolarStrikes = { { 274515, 274544, 274545, 274546, 274547, 274548, 274549,
+    274550, 274551, 274552, 274553, 274554 } };
+static constexpr float SolarStrikePowerPerPoint = 0.04725f;
+static constexpr float EviscerateAttackPowerPerPoint = 0.07f;
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+bool Named(SpellInfo const* spell, std::string_view name)
+{
+    char const* own = spell ? spell->SpellName[LOCALE_enUS] : nullptr;
+    return own && name == own;
+}
+
+template <std::size_t N>
+bool HasAnyAura(Unit const* unit, std::array<uint32, N> const& auras)
+{
+    return std::any_of(auras.begin(), auras.end(), [unit](uint32 aura) { return unit->HasAura(aura); });
+}
+}
+
+class spell_wcme_b54a_one_charge_grant : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b54a_one_charge_grant);
+
+    uint8 _held = 0;
+
+    void CountHeld(SpellMissInfo /*missInfo*/)
+    {
+        Unit* target = GetHitUnit();
+        Aura const* held = target ? target->GetAura(GetSpellInfo()->Id, target->GetGUID()) : nullptr;
+        _held = held ? held->GetCharges() : 0;
+    }
+
+    void AddOne()
+    {
+        Unit* target = GetHitUnit();
+        Aura* buff = target ? target->GetAura(GetSpellInfo()->Id, target->GetGUID()) : nullptr;
+        if (buff)
+            buff->SetCharges(std::min<uint8>(uint8(_held + 1), buff->CalcMaxCharges()));
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_wcme_b54a_one_charge_grant::CountHeld);
+        AfterHit += SpellHitFn(spell_wcme_b54a_one_charge_grant::AddOne);
+    }
+};
+
+class spell_wcme_b54a_solar_fury_wrath : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b54a_solar_fury_wrath);
+
+    int32 _bonusPct = 0;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB54A::SolarFury, WcmeB54A::SolarFuryDamage, WcmeB54A::SolarFuryCooldown });
+    }
+
+    void SpendSolarFury()
+    {
+        Unit* caster = GetCaster();
+        if (!caster || GetSpell()->IsTriggered() || !WcmeB54A::HasAnyAura(caster, WcmeB54A::SolarEclipses))
+            return;
+        Aura* fury = caster->GetAura(WcmeB54A::SolarFury, caster->GetGUID());
+        SpellInfo const* damage = sSpellMgr->GetSpellInfo(WcmeB54A::SolarFuryDamage);
+        if (!fury || !damage)
+            return;
+        _bonusPct = damage->Effects[EFFECT_0].CalcValue(caster);
+        caster->CastSpell(caster, WcmeB54A::SolarFuryCooldown, true);
+        fury->DropCharge();
+    }
+
+    void Empower(SpellEffIndex /*effIndex*/)
+    {
+        if (_bonusPct <= 0 || !GetHitUnit())
+            return;
+        int32 damage = GetHitDamage();
+        AddPct(damage, _bonusPct);
+        SetHitDamage(damage);
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_wcme_b54a_solar_fury_wrath::SpendSolarFury);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b54a_solar_fury_wrath::Empower, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b54a_solar_strike : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b54a_solar_strike);
+
+    void ScalePerPoint(SpellEffIndex effIndex)
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player || GetSpellInfo()->HasComboPointPowerBonus(effIndex))
+            return;
+        uint32 const points = player->GetComboPoints();
+        if (!points)
+            return;
+        float const attackPower = player->GetTotalAttackPowerValue(BASE_ATTACK);
+        float const spellPower = float(std::max(0, player->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask())));
+        int32 const eviscerateShare = int32(attackPower * points * WcmeB54A::EviscerateAttackPowerPerPoint);
+        int32 const share = int32((attackPower + spellPower) * WcmeB54A::SolarStrikePowerPerPoint * points);
+        SetEffectValue(GetEffectValue() + share - eviscerateShare);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b54a_solar_strike::ScalePerPoint, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b54a_soulbender : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b54a_soulbender);
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ spellInfo->Effects[EFFECT_0].TriggerSpell });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || eventInfo.GetActor() != owner)
+            return false;
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        Spell const* cast = eventInfo.GetProcSpell();
+        bool const drained = damage && damage->GetDamage() && WcmeB54A::Named(spell, "Drain Soul");
+        bool const tapped = (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_FINISH) && cast && !cast->IsTriggered() &&
+            WcmeB54A::Named(spell, "Life Tap");
+        if (!drained && !tapped)
+            return false;
+        uint32 const talent = GetId();
+        uint32 const energy = GetSpellInfo()->Effects[EFFECT_0].TriggerSpell;
+        owner->m_Events.AddEventAtOffset([owner, talent, energy]()
+        {
+            if (owner->IsAlive() && owner->GetAura(talent, owner->GetGUID()))
+                owner->CastSpell(owner, energy, true);
+        }, 0ms);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b54a_soulbender::CheckProc);
+    }
+};
+
+class spell_wcme_b54a_soul_energy : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b54a_soul_energy);
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ spellInfo->Effects[EFFECT_0].TriggerSpell,
+            spellInfo->Effects[EFFECT_1].TriggerSpell });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        if (eventInfo.GetActor() != owner || !(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_HIT) || !damage ||
+            !damage->GetDamage() || !WcmeB54A::Named(eventInfo.GetSpellInfo(), "Shadowburn"))
+            return false;
+        uint32 const energy = GetId();
+        owner->m_Events.AddEventAtOffset([owner, energy]()
+        {
+            Aura* stored = owner->GetAura(energy, owner->GetGUID());
+            if (!stored)
+                return;
+            SpellInfo const* info = stored->GetSpellInfo();
+            AuraEffect const* heal = stored->GetEffect(EFFECT_0);
+            AuraEffect const* mending = stored->GetEffect(EFFECT_1);
+            int32 const healAmount = heal ? heal->GetAmount() : 0;
+            int32 const mendingAmount = mending ? mending->GetAmount() : 0;
+            stored->Remove();
+            if (!owner->IsAlive())
+                return;
+            if (healAmount > 0)
+                owner->CastCustomSpell(owner, info->Effects[EFFECT_0].TriggerSpell, &healAmount, nullptr, nullptr,
+                    true);
+            if (mendingAmount > 0)
+                owner->CastCustomSpell(owner, info->Effects[EFFECT_1].TriggerSpell, &mendingAmount, nullptr,
+                    nullptr, true);
+        }, 0ms);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b54a_soul_energy::CheckProc);
+    }
+};
+
+class wcme_b54a_hooks : public AllSpellScript
+{
+public:
+    wcme_b54a_hooks() : AllSpellScript("wcme_b54a_hooks", { ALLSPELLHOOK_ON_CALCULATED_TARGET }) { }
+
+    void OnSpellCalculatedTarget(Spell* spell, Unit* target, TargetInfo& hit) override
+    {
+        if (!spell || !target || !WcmeB54A::IsOneOf(WcmeB54A::SolarNovas, spell->GetSpellInfo()->Id))
+            return;
+        uint32 const type = target->GetCreatureType();
+        if (type == CREATURE_TYPE_UNDEAD || type == CREATURE_TYPE_DEMON)
+            hit.crit = true;
+    }
+};
+
+class wcme_b54a_spell_data : public GlobalScript
+{
+public:
+    wcme_b54a_spell_data() : GlobalScript("wcme_b54a_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (WcmeB54A::IsOneOf(WcmeB54A::SolarStrikes, info->Id))
+            info->Effects[EFFECT_0].BonusMultiplier = 0.0f;
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b54a_one_charge_grant);`n" +
+    "    RegisterSpellScript(spell_wcme_b54a_solar_fury_wrath);`n" +
+    "    RegisterSpellScript(spell_wcme_b54a_solar_strike);`n" +
+    "    RegisterSpellScript(spell_wcme_b54a_soulbender);`n" +
+    "    RegisterSpellScript(spell_wcme_b54a_soul_energy);`n" +
+    "    new wcme_b54a_hooks();`n" +
+    "    new wcme_b54a_spell_data();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 54 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Southpaw Strike (talent 36641, 273597 and Mystic Enchant 1692652): Southpaw (273600) doubles its off-hand bonus
+#   while Single-Minded Fury's weapon state is on (988258, or 1988257 for 1988256) (spell_wcme_b54b_southpaw).
+# - Spirit of the Forest (ability 37414, 283800; Mystic Enchant 4683 teaches it): while it is up, Lifebloom lands with
+#   full stacks (spell_wcme_b54b_forest_lifebloom) and Rejuvenation also heals at once through 1190561
+#   (spell_wcme_b54b_forest_rejuvenation).
+# - Spreading Tides (talent 36408, 270395 and Mystic Enchant 1692866): a critical Healing Wave with effective healing on
+#   a target carrying your Riptide casts that Riptide on the lowest-health group player or pet within 15 yards of the
+#   healed target, the healed one included (spell_wcme_b54b_spreading_tides; the core rule's 270392 no longer fires).
+# - Stampede (ability 41883, 290060; Mystic Enchant 4781 teaches it): Longevity shortens its cooldown
+#   (wcme_b54b_spell_mods).
+# - Steed of Glory (talent 41881, 291022 and Mystic Enchant 1693466): each enemy marked by Unstoppable Steed's pulse
+#   (291019, once per enemy per steed) adds a stack of 291018 (spell_wcme_b54b_steed_mark); the next Avenging Wrath
+#   uses the stacks up (spell_wcme_b54b_glory_wrath).
+Write-Host "Patch: ability review batch 54 group B (Southpaw Strike, Spirit of the Forest, Spreading Tides, Stampede, Steed of Glory)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 54 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB54B
+{
+static constexpr std::array<uint32, 2> SingleMindedFuryActive = { { 988258, 1988257 } };
+static constexpr uint32 SpiritOfTheForest = 283800;
+static constexpr uint32 ForestRejuvenation = 1190561;
+static constexpr float SpreadingTidesYards = 15.0f;
+static constexpr std::array<uint32, 28> HealingWaves = { { 331, 332, 547, 913, 939, 959, 8005, 10395, 10396, 25357,
+    25391, 25396, 49272, 49273, 1100331, 1100332, 1100547, 1100913, 1100939, 1100959, 1108005, 1110395, 1110396,
+    1125357, 1125391, 1125396, 1149272, 1149273 } };
+static constexpr std::array<uint32, 14> Riptides = { { 61295, 61310, 300910, 300911, 300912, 300913, 300914, 61299,
+    61300, 61301, 1161295, 1161299, 1161300, 1161301 } };
+static constexpr uint32 Stampede = 290060;
+static constexpr std::array<uint32, 7> Longevities = { { 53262, 53263, 53264, 953262, 1153262, 1153263, 1153264 } };
+static constexpr uint32 SteedMark = 291019;
+static constexpr uint32 SteedGlory = 291018;
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+uint32 RiptideFrom(Unit const* target, Unit const* shaman)
+{
+    for (uint32 id : Riptides)
+        if (target->GetAura(id, shaman->GetGUID()))
+            return id;
+    return 0;
+}
+
+Unit* LowestHealthAlly(Unit* shaman, Unit* healed)
+{
+    std::list<Unit*> nearby;
+    Acore::AnyFriendlyUnitInObjectRangeCheck check(healed, shaman, SpreadingTidesYards);
+    Acore::UnitListSearcher<Acore::AnyFriendlyUnitInObjectRangeCheck> searcher(healed, nearby, check);
+    Cell::VisitObjects(healed, searcher, SpreadingTidesYards);
+    Unit* lowest = healed;
+    for (Unit* ally : nearby)
+        if (ally->IsAlive() && (ally->IsPlayer() || ally->IsPet()) && ally->IsInRaidWith(shaman) &&
+            ally->GetHealthPct() < lowest->GetHealthPct())
+            lowest = ally;
+    return lowest;
+}
+}
+
+class spell_wcme_b54b_southpaw : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b54b_southpaw);
+
+    void DoubleUnderSingleMindedFury(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        for (uint32 id : WcmeB54B::SingleMindedFuryActive)
+            if (caster->HasAura(id))
+            {
+                amount *= 2;
+                return;
+            }
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b54b_southpaw::DoubleUnderSingleMindedFury, EFFECT_0,
+            SPELL_AURA_MOD_OFFHAND_DAMAGE_PCT);
+    }
+};
+
+class spell_wcme_b54b_forest_lifebloom : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b54b_forest_lifebloom);
+
+    void FullStacks()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || GetSpell()->IsTriggered() || !caster->HasAura(WcmeB54B::SpiritOfTheForest))
+            return;
+        uint8 const full = uint8(std::max<uint32>(1, GetSpellInfo()->StackAmount));
+        Aura* lifebloom = target->GetAura(GetSpellInfo()->Id, caster->GetGUID());
+        if (lifebloom && lifebloom->GetStackAmount() < full)
+            lifebloom->SetStackAmount(full);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b54b_forest_lifebloom::FullStacks);
+    }
+};
+
+class spell_wcme_b54b_forest_rejuvenation : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b54b_forest_rejuvenation);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB54B::ForestRejuvenation });
+    }
+
+    void InstantHeal()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (caster && target && target->IsAlive() && !GetSpell()->IsTriggered() &&
+            caster->HasAura(WcmeB54B::SpiritOfTheForest))
+            caster->CastSpell(target, WcmeB54B::ForestRejuvenation, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b54b_forest_rejuvenation::InstantHeal);
+    }
+};
+
+class spell_wcme_b54b_spreading_tides : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b54b_spreading_tides);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* shaman = GetTarget();
+        HealInfo const* heal = eventInfo.GetHealInfo();
+        if (!heal || !heal->GetEffectiveHeal() || !(eventInfo.GetHitMask() & PROC_HIT_CRITICAL) ||
+            eventInfo.GetActor() != shaman || (eventInfo.GetTypeMask() & PERIODIC_PROC_FLAG_MASK))
+            return false;
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* healed = eventInfo.GetActionTarget();
+        if (!spell || !healed || !healed->IsAlive() || !WcmeB54B::IsOneOf(WcmeB54B::HealingWaves, spell->Id))
+            return false;
+        uint32 const riptide = WcmeB54B::RiptideFrom(healed, shaman);
+        if (riptide)
+            shaman->CastSpell(WcmeB54B::LowestHealthAlly(shaman, healed), riptide, true);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b54b_spreading_tides::CheckProc);
+    }
+};
+
+class spell_wcme_b54b_steed_mark : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b54b_steed_mark);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB54B::SteedGlory });
+    }
+
+    SpellCastResult OncePerEnemy()
+    {
+        Unit* caster = GetCaster();
+        Unit* enemy = GetExplTargetUnit();
+        if (!caster || !enemy || enemy->GetAura(WcmeB54B::SteedMark, caster->GetGUID()))
+            return SPELL_FAILED_DONT_REPORT;
+        return SPELL_CAST_OK;
+    }
+
+    void AddGlory(SpellEffIndex /*effIndex*/)
+    {
+        if (Unit* caster = GetCaster())
+            caster->CastSpell(caster, WcmeB54B::SteedGlory, true);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_b54b_steed_mark::OncePerEnemy);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b54b_steed_mark::AddGlory, EFFECT_0, SPELL_EFFECT_APPLY_AURA);
+    }
+};
+
+class spell_wcme_b54b_glory_wrath : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b54b_glory_wrath);
+
+    void SpendGlory()
+    {
+        if (Unit* caster = GetCaster())
+            caster->RemoveAurasDueToSpell(WcmeB54B::SteedGlory, caster->GetGUID());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b54b_glory_wrath::SpendGlory);
+    }
+};
+
+class wcme_b54b_spell_mods : public GlobalScript
+{
+public:
+    wcme_b54b_spell_mods() : GlobalScript("wcme_b54b_spell_mods", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* /*mod*/,
+        bool& affected) override
+    {
+        if (!affected && check && affect && check->Id == WcmeB54B::Stampede &&
+            WcmeB54B::IsOneOf(WcmeB54B::Longevities, affect->Id))
+            affected = true;
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b54b_southpaw);`n" +
+    "    RegisterSpellScript(spell_wcme_b54b_forest_lifebloom);`n" +
+    "    RegisterSpellScript(spell_wcme_b54b_forest_rejuvenation);`n" +
+    "    RegisterSpellScript(spell_wcme_b54b_spreading_tides);`n" +
+    "    RegisterSpellScript(spell_wcme_b54b_steed_mark);`n" +
+    "    RegisterSpellScript(spell_wcme_b54b_glory_wrath);`n" +
+    "    new wcme_b54b_spell_mods();`n")
+Set-Content $file $text -NoNewline
+}
