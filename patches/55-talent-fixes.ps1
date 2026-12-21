@@ -33189,9 +33189,52 @@ Set-Content $file $text -NoNewline
 # - Rockbiter Weapon (ability 42047, 8017 and its 6 ranks): the attack power of its enchants is doubled on a two-handed
 #   weapon and cut to 33% under the Intellect or Healing path (with no stat path: when Intellect or Spirit is the
 #   highest primary stat, the core's enchant rule), worked out on every attack power update and refreshed when the
-#   enchant comes or goes (wcme_b60a_rockbiter).
+#   enchant comes or goes, a path is learned or unlearned (wcme_b60a_rockbiter) or a primary stat changes
+#   (Player::UpdateStats, only while a Rockbiter enchant is on a weapon).
 Write-Host "Patch: ability review batch 60 group A (Earthquake, Empowered Stormstrike, Rockbiter Weapon)"
 & {
+$file = 'core/src/server/game/Entities/Unit/StatSystem.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$statsFn = "bool Player::UpdateStats(Stats stat)`n{`n"
+$statsAp = "            UpdateAttackPowerAndDamage(true);`n    }`n`n    UpdateSpellDamageAndHealingBonus();`n"
+foreach ($anchor in @($statsFn, $statsAp)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: StatSystem.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$rockbiter = @'
+
+// Wildcard (patch 55): ability review batch 60 group A, Rockbiter Weapon's enchants (wcme_b60a_rockbiter).
+bool WcmeIsRockbiterEnchant(uint32 enchantId)
+{
+    static constexpr std::array<uint32, 7> RockbiterEnchants = { { 29, 6, 1, 503, 3032, 505, 506 } };
+    return enchantId && std::find(RockbiterEnchants.begin(), RockbiterEnchants.end(), enchantId) !=
+        RockbiterEnchants.end();
+}
+
+bool WcmeRockbiterImbued(Player const* player)
+{
+    for (uint8 slot : { uint8(EQUIPMENT_SLOT_MAINHAND), uint8(EQUIPMENT_SLOT_OFFHAND) })
+        if (Item const* item = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+            if (WcmeIsRockbiterEnchant(item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT)))
+                return true;
+    return false;
+}
+
+'@
+$refresh = @'
+
+    // Wildcard (patch 55): Rockbiter Weapon's share follows the highest primary stat
+    if (stat != STAT_AGILITY && stat != STAT_STAMINA && WcmeRockbiterImbued(this))
+    {
+        if (stat != STAT_STRENGTH)
+            UpdateAttackPowerAndDamage(false);
+        UpdateAttackPowerAndDamage(true);
+    }
+'@
+$text = $text.Replace($statsFn, $rockbiter.Replace("`r`n", "`n") + "`n" + $statsFn)
+$text = $text.Replace($statsAp, "            UpdateAttackPowerAndDamage(true);`n    }`n" + $refresh.Replace("`r`n", "`n") +
+    "`n`n    UpdateSpellDamageAndHealingBonus();`n")
+Set-Content $file $text -NoNewline
+
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
 $register = "    new world_pvp_kill_xp();`n"
@@ -33201,6 +33244,9 @@ foreach ($anchor in @($register, $loader)) {
 }
 $class = @'
 // Wildcard (patch 55): ability review batch 60 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+bool WcmeIsRockbiterEnchant(uint32 enchantId);
+bool WcmeRockbiterImbued(Player const* player);
+
 namespace WcmeB60A
 {
 static constexpr uint8 TremblingFullStacks = 3;
@@ -33215,7 +33261,6 @@ static constexpr std::array<uint32, 20> FlametongueEnchants = { { 3, 4, 5, 523, 
     10003, 10004, 10005, 10523, 11665, 11666, 12634, 13779, 13780, 13781 } };
 static constexpr std::array<uint32, 18> FrostbrandEnchants = { { 2, 12, 524, 1667, 1668, 2635, 3782, 3783, 3784,
     10002, 10012, 10524, 11667, 11668, 12635, 13782, 13783, 13784 } };
-static constexpr std::array<uint32, 7> RockbiterEnchants = { { 29, 6, 1, 503, 3032, 505, 506 } };
 static constexpr std::array<uint32, 5> PrimaryStatPaths = { { 84864, 84865, 84866, 84867, 129243 } };
 static constexpr std::array<uint32, 2> IntellectOrSpiritPaths = { { 84866, 84867 } };
 static constexpr float RockbiterTwoHandFactor = 2.0f;
@@ -33266,7 +33311,7 @@ float RockbiterAdjustment(Player const* player)
         if (!item || item->IsBroken())
             continue;
         uint32 const enchantId = item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT);
-        if (!IsOneOf(RockbiterEnchants, enchantId))
+        if (!WcmeIsRockbiterEnchant(enchantId))
             continue;
         SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(enchantId);
         if (!enchant)
@@ -33386,19 +33431,25 @@ class wcme_b60a_rockbiter : public PlayerScript
 {
 public:
     wcme_b60a_rockbiter() : PlayerScript("wcme_b60a_rockbiter", { PLAYERHOOK_ON_AFTER_UPDATE_ATTACK_POWER_AND_DAMAGE,
-        PLAYERHOOK_ON_APPLY_ENCHANTMENT_ITEM_MODS_BEFORE }) { }
+        PLAYERHOOK_ON_APPLY_ENCHANTMENT_ITEM_MODS_BEFORE, PLAYERHOOK_ON_LEARN_SPELL, PLAYERHOOK_ON_FORGOT_SPELL }) { }
 
     void OnPlayerApplyEnchantmentItemModsBefore(Player* player, Item* item, EnchantmentSlot slot, bool /*apply*/,
         uint32 enchant_spell_id, uint32& /*enchant_amount*/) override
     {
         if (slot != TEMP_ENCHANTMENT_SLOT || enchant_spell_id != ITEM_MOD_ATTACK_POWER || !player || !item ||
-            !WcmeB60A::IsOneOf(WcmeB60A::RockbiterEnchants, item->GetEnchantmentId(slot)))
+            !WcmeIsRockbiterEnchant(item->GetEnchantmentId(slot)))
             return;
-        player->m_Events.AddEventAtOffset([player]()
-        {
-            player->UpdateAttackPowerAndDamage(false);
-            player->UpdateAttackPowerAndDamage(true);
-        }, 0ms);
+        RefreshAttackPower(player);
+    }
+
+    void OnPlayerLearnSpell(Player* player, uint32 spellID) override
+    {
+        RefreshOnPathChange(player, spellID);
+    }
+
+    void OnPlayerForgotSpell(Player* player, uint32 spellID) override
+    {
+        RefreshOnPathChange(player, spellID);
     }
 
     void OnPlayerAfterUpdateAttackPowerAndDamage(Player* player, float& /*level*/, float& /*baseAttackPower*/,
@@ -33406,6 +33457,22 @@ public:
     {
         if (player)
             attackPowerMod += WcmeB60A::RockbiterAdjustment(player);
+    }
+
+private:
+    static void RefreshOnPathChange(Player* player, uint32 spellId)
+    {
+        if (player && WcmeB60A::IsOneOf(WcmeB60A::PrimaryStatPaths, spellId) && WcmeRockbiterImbued(player))
+            RefreshAttackPower(player);
+    }
+
+    static void RefreshAttackPower(Player* player)
+    {
+        player->m_Events.AddEventAtOffset([player]()
+        {
+            player->UpdateAttackPowerAndDamage(false);
+            player->UpdateAttackPowerAndDamage(true);
+        }, 0ms);
     }
 };
 '@
