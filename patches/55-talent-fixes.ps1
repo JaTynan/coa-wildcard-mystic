@@ -36223,3 +36223,475 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    new wcme_b65b_spell_data();`n")
 Set-Content $file $text -NoNewline
 }
+
+
+
+# ---- Ability review, batch 66 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Aggression (talent 40579; 18427, 18428, 18429, 61330, 61331): with rank 5 (61331, by id) a finishing move cuts
+#   the cooldown of Roll the Bones (760080, CoA 2110080) by 2 sec per combo point it uses (wcme_b66a_hooks, before
+#   the finisher's effects, while its combo points are still held). The CoA Roll the Bones (2110080) sets its
+#   effects' duration itself; it now adds Aggression's longer duration (effect 1 of the rank held) too.
+# - Throwing Specialization (talent 40957; 5952, 51679; CoA 1105952, 1151679): the Throw players learn (2764) is a
+#   family 0 spell, so the talents' range modifier (Rogue class mask) never reached it; it does now
+#   (wcme_b66a_throw_range; the client gets the same through client-patch/racials.py, which gives its 2764 the Rogue
+#   family and the CoA Throw's class bit). The CoA ranks' Deadly Throw interrupt rolls its chance per combo point
+#   (spell_wcme_b66a_coa_throwing_interrupt) instead of once.
+# - Cheat Death (talent 40756; 31228, 31229, 31230): the Wildcard ranks (by id) absorb at most 15% of maximum health
+#   of the killing blow, lock out for 2 min (its 31231 lockout aura already lasts 2 min and is shared with Ardent
+#   Defender and Spirit of Redemption) and rank 3 resets Vanish. The CoA ranks (1131228-1131230) give their own 90%
+#   damage reduction (1145182) and lock out for 90 sec, as their text says.
+Write-Host "Patch: ability review batch 66 group A (Aggression, Throwing Specialization, Cheat Death)"
+& {
+function Edit-B66A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$cheatDeathOld = @'
+        // Wildcard (patch 55): the Wildcard ranks (31228-31230, by id) share Ardent Defender's lockout (66233).
+        if ((GetId() == 31228 || GetId() == 31229 || GetId() == 31230) && target->GetAuraApplication(66233))
+            return;
+        if (dmgInfo.GetDamage() < target->GetHealth() || target->HasSpellCooldown(SPELL_ROGUE_CHEAT_DEATH_COOLDOWN) || !roll_chance_i(absorbChance))
+            return;
+
+        target->CastSpell(target, SPELL_ROGUE_CHEAT_DEATH_COOLDOWN, true);
+        target->CastSpell(target, SPELL_ROGUE_CHEATING_DEATH, true);
+        target->AddSpellCooldown(SPELL_ROGUE_CHEAT_DEATH_COOLDOWN, 0, MINUTE * IN_MILLISECONDS);
+'@
+$cheatDeathNew = @'
+        // Wildcard (patch 55): the Wildcard ranks (31228-31230, by id) share Ardent Defender's lockout (66233),
+        // absorb at most 15% of maximum health, lock out for 2 min and with rank 3 reset Vanish. The CoA ranks
+        // (1131228-1131230) reduce damage taken by 90% (1145182) and lock out for 90 sec (1131231).
+        bool const wildcard = GetId() == 31228 || GetId() == 31229 || GetId() == 31230;
+        if (wildcard && target->GetAuraApplication(66233))
+            return;
+        uint32 const lockout = wildcard ? uint32(SPELL_ROGUE_CHEAT_DEATH_COOLDOWN) : 1131231u;
+        if (dmgInfo.GetDamage() < target->GetHealth() || target->HasSpellCooldown(lockout) ||
+            !roll_chance_i(absorbChance))
+            return;
+
+        if (wildcard)
+        {
+            target->CastSpell(target, SPELL_ROGUE_CHEAT_DEATH_COOLDOWN, true);
+            target->CastSpell(target, SPELL_ROGUE_CHEATING_DEATH, true);
+            target->AddSpellCooldown(lockout, 0, 2 * MINUTE * IN_MILLISECONDS);
+            absorbAmount = std::min(dmgInfo.GetDamage(), target->CountPctFromMaxHealth(15));
+            if (GetId() == 31230)
+                for (uint32 vanish : { 1856u, 1857u, 26889u, 1101856u, 1101857u, 1126889u, 688808u, 688809u, 688810u,
+                    688811u })
+                    if (target->HasSpellCooldown(vanish))
+                        target->RemoveSpellCooldown(vanish, true);
+            return;
+        }
+
+        target->CastSpell(target, 1145182, true);
+        target->AddSpellCooldown(lockout, 0, 90 * IN_MILLISECONDS);
+'@
+$cheatDeathValidateOld = @'
+        return ValidateSpellInfo({ SPELL_ROGUE_CHEAT_DEATH_COOLDOWN, SPELL_ROGUE_CHEATING_DEATH });
+'@
+$cheatDeathValidateNew = @'
+        // Wildcard (patch 55): the CoA ranks cast their own damage reduction (1145182).
+        return ValidateSpellInfo({ SPELL_ROGUE_CHEAT_DEATH_COOLDOWN, SPELL_ROGUE_CHEATING_DEATH, 1145182 });
+'@
+Edit-B66A 'core/src/server/scripts/Spells/spell_rogue.cpp' @(
+    , @($cheatDeathValidateOld, $cheatDeathValidateNew)
+    , @($cheatDeathOld, $cheatDeathNew)
+)
+
+$coaRollOld = @'
+        int32 const duration = WcmeB59B::CoaRollTheBonesMsPerComboPoint * points;
+'@
+$coaRollNew = @'
+        int32 longer = 0;
+        // Wildcard (patch 55): Aggression's longer Roll the Bones effects (effect 1 of the rank held) count here too.
+        for (uint32 aggression : { 18427u, 18428u, 18429u, 61330u, 61331u })
+            if (AuraEffect const* bonus = caster->GetAuraEffect(aggression, EFFECT_1))
+                if (bonus->GetId() == aggression)
+                    longer = std::max(longer, bonus->GetAmount());
+        int32 const duration = WcmeB59B::CoaRollTheBonesMsPerComboPoint * points + longer;
+'@
+
+$classes = @'
+// Wildcard (patch 55): ability review batch 66 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB66A
+{
+static constexpr uint32 AggressionCapstone = 61331;
+static constexpr std::array<uint32, 2> RollTheBones = { 760080, 2110080 };
+static constexpr int32 RollTheBonesMsPerComboPoint = 2 * IN_MILLISECONDS;
+static constexpr uint32 Throw = 2764;
+static constexpr std::array<uint32, 4> ThrowRangeTalents = { 5952, 51679, 1105952, 1151679 };
+static constexpr uint32 CoaThrowInterrupt = 1151680;
+static constexpr uint32 DeadlyThrowFlag1 = 0x1;
+}
+
+class spell_wcme_b66a_coa_throwing_interrupt : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b66a_coa_throwing_interrupt);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB66A::CoaThrowInterrupt });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player* owner = GetTarget()->ToPlayer();
+        Unit* victim = eventInfo.GetActionTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!owner || !victim || victim == owner || eventInfo.GetActor() != owner || !spell ||
+            spell->SpellFamilyName != SPELLFAMILY_ROGUE || !(spell->SpellFamilyFlags[1] & WcmeB66A::DeadlyThrowFlag1))
+            return false;
+        int32 const chance = int32(GetSpellInfo()->ProcChance) * int32(owner->GetComboPoints(victim));
+        if (chance > 0 && roll_chance_i(chance))
+            owner->CastSpell(victim, WcmeB66A::CoaThrowInterrupt, true, nullptr, GetEffect(EFFECT_1));
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b66a_coa_throwing_interrupt::CheckProc);
+    }
+};
+
+class wcme_b66a_throw_range : public GlobalScript
+{
+public:
+    wcme_b66a_throw_range() : GlobalScript("wcme_b66a_throw_range", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* /*affectSpell*/, SpellInfo const* checkSpell, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (affected || !checkSpell || checkSpell->Id != WcmeB66A::Throw || !mod || mod->op != SPELLMOD_RANGE)
+            return;
+        affected = std::find(WcmeB66A::ThrowRangeTalents.begin(), WcmeB66A::ThrowRangeTalents.end(), mod->spellId) !=
+            WcmeB66A::ThrowRangeTalents.end();
+    }
+};
+
+class wcme_b66a_hooks : public AllSpellScript
+{
+public:
+    wcme_b66a_hooks() : AllSpellScript("wcme_b66a_hooks", { ALLSPELLHOOK_ON_BEFORE_EFFECTS }) { }
+
+    void OnSpellBeforeEffects(Spell* spell, Unit* caster, SpellInfo const* spellInfo) override
+    {
+        if (!spellInfo || !spellInfo->NeedsComboPoints() || !spell || spell->IsTriggered() || !caster)
+            return;
+        Player* player = caster->ToPlayer();
+        if (!player)
+            return;
+        AuraEffect const* capstone = player->GetAuraEffect(WcmeB66A::AggressionCapstone, EFFECT_0);
+        if (!capstone || capstone->GetId() != WcmeB66A::AggressionCapstone)
+            return;
+        int32 const cut = WcmeB66A::RollTheBonesMsPerComboPoint * int32(player->GetComboPoints());
+        if (cut <= 0)
+            return;
+        for (uint32 roll : WcmeB66A::RollTheBones)
+            player->ModifySpellCooldown(roll, -cut);
+    }
+};
+
+'@
+Edit-B66A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @($coaRollOld, $coaRollNew)
+    , @("void AddSC_AscensionAdventurerCache()`n{`n", ($classes + "void AddSC_AscensionAdventurerCache()`n{`n"))
+    , @("    new world_pvp_kill_xp();`n", ("    new world_pvp_kill_xp();`n" +
+        "    RegisterSpellScript(spell_wcme_b66a_coa_throwing_interrupt);`n" +
+        "    new wcme_b66a_throw_range();`n" +
+        "    new wcme_b66a_hooks();`n"))
+)
+}
+
+
+# ---- Ability review, batch 66 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Sinister Calling (talent 40749, 31216-31218): rank 3's capstone combo point comes only from Hemorrhage (any rank,
+#   stock or CoA) on a target that already bleeds (spell_wcme_b66b_sinister_calling; its proc row limits it to
+#   Hemorrhage's class bit).
+# - Elemental Fury (talent 40470, 16089, 60184, 60185, 60187, 60188): ranks 1-4 give the 180/185/190/195% spell
+#   crits of their text (wcme_b66b_spell_data). While Clearcasting from Elemental Focus (16246, CoA 1116246) is up,
+#   rank 5 adds helper 1190801: Nature damage +6%, other magic damage +3% (spell_wcme_b66b_elemental_fury); its two
+#   modifiers on the Clearcasting buffs become dummies so nothing counts twice. The helper is never saved, so a
+#   relog cannot keep it without Clearcasting.
+# - Reverberation (talent 40474, 16040, 16113, 16114): Echoes of Earth (965977) also raises Earth Shock and never
+#   the Shock that granted it; a new Echoes replaces the old one (spell_wcme_b66b_reverberation).
+# - Dual Wield Specialization (Shaman talent 40733, 30816, 30818, 30819): the hit chance counts only while an
+#   off-hand weapon is equipped (spell_wcme_b66b_dual_wield_hit, checked every second like the CoA copy).
+# - Frostbrand Weapon (ability 42049, 8033 chain): the imbue passives 965990-965998 strike with their own weapon at
+#   8.8 a minute and cast the rank's Frostbrand Attack: ranks 1-6 for the passive's damage, ranks 7-9 for the
+#   attack's own damage, as each rank's text says (spell_wcme_b66b_frostbrand_passive).
+Write-Host ("Patch: ability review batch 66 group B (Sinister Calling, Elemental Fury, Reverberation," +
+    " Dual Wield Specialization, Frostbrand Weapon)")
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 66 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB66B
+{
+static constexpr std::array<uint32, 13> Hemorrhages = { { 16511, 16512, 17347, 17348, 26864, 48660, 102229, 1116511,
+    1117347, 1117348, 1126864, 1148660, 1216511 } };
+static constexpr uint32 ElementalFuryCapstone = 60188;
+static constexpr uint32 ElementalFuryHelper = 1190801;
+static constexpr uint32 EchoesOfEarth = 965977;
+static constexpr uint32 EarthShockFlag0 = 0x100000;
+static constexpr uint32 ShockFlags0 = 0x90100000;
+
+struct CritRank
+{
+    uint32 Spell;
+    int32 BasePoints;
+};
+
+static constexpr std::array<CritRank, 4> ElementalFuryCritRanks = { { { 16089, 19 }, { 60184, 22 }, { 60185, 26 },
+    { 60187, 29 } } };
+
+struct FrostbrandRank
+{
+    uint32 Passive;
+    uint32 Attack;
+    bool PassiveDamage;
+};
+
+static constexpr std::array<FrostbrandRank, 9> FrostbrandRanks = { { { 965990, 8034, true }, { 965991, 8037, true },
+    { 965992, 10458, true }, { 965993, 16352, true }, { 965994, 16353, true }, { 965995, 25501, true },
+    { 965996, 58797, false }, { 965997, 58798, false }, { 965998, 58799, false } } };
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+bool HasExact(Unit const* unit, uint32 spellId)
+{
+    Aura const* aura = unit ? unit->GetAura(spellId) : nullptr;
+    return aura && aura->GetId() == spellId;
+}
+
+FrostbrandRank const* FrostbrandFor(uint32 passive)
+{
+    for (FrostbrandRank const& rank : FrostbrandRanks)
+        if (rank.Passive == passive)
+            return &rank;
+    return nullptr;
+}
+}
+
+class spell_wcme_b66b_sinister_calling : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b66b_sinister_calling);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit const* target = eventInfo.GetActionTarget();
+        return spell && target && WcmeB66B::IsOneOf(WcmeB66B::Hemorrhages, spell->Id) &&
+            target->HasAuraWithMechanic(1ULL << MECHANIC_BLEED);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b66b_sinister_calling::CheckProc);
+    }
+};
+
+class spell_wcme_b66b_elemental_fury : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b66b_elemental_fury);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB66B::ElementalFuryCapstone, WcmeB66B::ElementalFuryHelper });
+    }
+
+    void Grant(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* shaman = GetTarget();
+        if (!WcmeB66B::HasExact(shaman, WcmeB66B::ElementalFuryCapstone))
+            return;
+        SpellInfo const* fury = sSpellMgr->GetSpellInfo(WcmeB66B::ElementalFuryCapstone);
+        int32 magic = fury->Effects[EFFECT_1].CalcValue();
+        int32 nature = magic + fury->Effects[EFFECT_2].CalcValue();
+        shaman->CastCustomSpell(shaman, WcmeB66B::ElementalFuryHelper, &magic, &nature, nullptr, true);
+    }
+
+    void Revoke(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(WcmeB66B::ElementalFuryHelper);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b66b_elemental_fury::Grant, EFFECT_0, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b66b_elemental_fury::Revoke, EFFECT_0, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b66b_reverberation : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b66b_reverberation);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB66B::EchoesOfEarth });
+    }
+
+    void Echo(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        SpellInfo const* shock = eventInfo.GetSpellInfo();
+        if (!shock)
+            return;
+        Unit* shaman = GetTarget();
+        shaman->RemoveAurasDueToSpell(WcmeB66B::EchoesOfEarth);
+        shaman->CastSpell(shaman, WcmeB66B::EchoesOfEarth, true, nullptr, aurEff);
+        Aura* echo = shaman->GetAura(WcmeB66B::EchoesOfEarth);
+        if (!echo || echo->GetId() != WcmeB66B::EchoesOfEarth)
+            return;
+        Player* player = shaman->ToPlayer();
+        AuraEffect* bonus = echo->GetEffect(EFFECT_0);
+        SpellModifier* mod = bonus ? bonus->GetSpellModifier() : nullptr;
+        if (!player || !mod || !mod->ownerAura)
+            return;
+        player->AddSpellMod(mod, false);
+        mod->mask[0] &= ~(shock->SpellFamilyFlags[0] & WcmeB66B::ShockFlags0);
+        player->AddSpellMod(mod, true);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b66b_reverberation::Echo, EFFECT_1, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b66b_dual_wield_hit : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b66b_dual_wield_hit);
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = true;
+        if (!GetUnitOwner()->HasOffhandWeapon())
+            amount = 0;
+    }
+
+    void CalcPeriodic(AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& amplitude)
+    {
+        isPeriodic = true;
+        amplitude = 1 * IN_MILLISECONDS;
+    }
+
+    void Update(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        if ((aurEff->GetAmount() != 0) != GetUnitOwner()->HasOffhandWeapon())
+            GetEffect(aurEff->GetEffIndex())->RecalculateAmount();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b66b_dual_wield_hit::CalculateAmount, EFFECT_0,
+            SPELL_AURA_ASCENSION_MOD_HIT_CHANCE_ALL_PCT);
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_wcme_b66b_dual_wield_hit::CalcPeriodic, EFFECT_0,
+            SPELL_AURA_ASCENSION_MOD_HIT_CHANCE_ALL_PCT);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b66b_dual_wield_hit::Update, EFFECT_0,
+            SPELL_AURA_ASCENSION_MOD_HIT_CHANCE_ALL_PCT);
+    }
+};
+
+class spell_wcme_b66b_frostbrand_passive : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b66b_frostbrand_passive);
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        WcmeB66B::FrostbrandRank const* rank = WcmeB66B::FrostbrandFor(spellInfo->Id);
+        return rank && ValidateSpellInfo({ rank->Attack });
+    }
+
+    Item* Weapon() const
+    {
+        Player* shaman = GetTarget()->ToPlayer();
+        return shaman ? shaman->GetItemByGuid(GetAura()->GetCastItemGUID()) : nullptr;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo* damage = eventInfo.GetDamageInfo();
+        Item* weapon = Weapon();
+        return damage && weapon && eventInfo.GetActionTarget() &&
+            damage->GetAttackType() == Player::GetAttackBySlot(weapon->GetSlot());
+    }
+
+    void Strike(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        WcmeB66B::FrostbrandRank const* rank = WcmeB66B::FrostbrandFor(GetId());
+        Unit* target = eventInfo.GetActionTarget();
+        if (!rank || !target || !target->IsAlive())
+            return;
+        Unit* shaman = GetTarget();
+        SpellInfo const* attack = sSpellMgr->GetSpellInfo(rank->Attack);
+        CustomSpellValues values;
+        if (rank->PassiveDamage)
+            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+                if (attack->Effects[i].Effect == SPELL_EFFECT_SCHOOL_DAMAGE)
+                    values.AddSpellMod(SpellValueMod(SPELLVALUE_BASE_POINT0 + i), aurEff->GetAmount());
+        shaman->CastCustomSpell(attack, values, target, TRIGGERED_FULL_MASK, Weapon(), aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b66b_frostbrand_passive::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b66b_frostbrand_passive::Strike, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+class wcme_b66b_spell_data : public GlobalScript
+{
+public:
+    wcme_b66b_spell_data() : GlobalScript("wcme_b66b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        for (WcmeB66B::CritRank const& rank : WcmeB66B::ElementalFuryCritRanks)
+            if (info->Id == rank.Spell && info->Effects[EFFECT_0].ApplyAuraName == SPELL_AURA_MOD_CRIT_DAMAGE_BONUS)
+                info->Effects[EFFECT_0].BasePoints = rank.BasePoints;
+        if (info->Id == WcmeB66B::ElementalFuryCapstone)
+        {
+            info->Effects[EFFECT_1].ApplyAuraName = SPELL_AURA_DUMMY;
+            info->Effects[EFFECT_2].ApplyAuraName = SPELL_AURA_DUMMY;
+        }
+        else if (info->Id == WcmeB66B::ElementalFuryHelper)
+            info->AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
+        else if (info->Id == WcmeB66B::EchoesOfEarth)
+            info->Effects[EFFECT_0].SpellClassMask[0] |= WcmeB66B::EarthShockFlag0;
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b66b_sinister_calling);`n" +
+    "    RegisterSpellScript(spell_wcme_b66b_elemental_fury);`n" +
+    "    RegisterSpellScript(spell_wcme_b66b_reverberation);`n" +
+    "    RegisterSpellScript(spell_wcme_b66b_dual_wield_hit);`n" +
+    "    RegisterSpellScript(spell_wcme_b66b_frostbrand_passive);`n" +
+    "    new wcme_b66b_spell_data();`n")
+Set-Content $file $text -NoNewline
+}

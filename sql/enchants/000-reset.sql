@@ -51,6 +51,9 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 -- Spell group rows we add to core group 1058 (batch 65 group B: Master Poisoner's crit debuffs 45176 and 1145176
 -- join the core's same-effect group; the core's own 21183, 1121183 and 30708 rows stay).
 DELETE FROM `spell_group` WHERE `id` = 1058 AND `spell_id` IN (45176, 1145176);
+-- Spell group we add (batch 66 group A: the rogue, warrior and paladin Deflection talents do not stack), id 2190318.
+DELETE FROM `spell_group` WHERE `id` IN (2190318);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190318);
 -- Core binding that file 314 removes (Vendetta rank 2, also covered by the core's all-ranks row).
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (50154, 'spell_dk_vendetta');
 -- Tables read by the patched world server (from the build with the teach/override change); this repo owns
