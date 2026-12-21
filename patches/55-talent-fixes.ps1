@@ -31380,3 +31380,435 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellScript(spell_wcme_b56b_twist_of_faith_seal);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 57 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Unstable Chronoglass (ability 137867, 280145; Mystic Enchant 850082): data only (sql/enchants 375): the glass
+#   creature, its owner spell magnet and its look; no code here.
+# - Ursine Frenzy (talent 37077, 278460 and Mystic Enchant 1693502): each Mangle (Bear) hit while the buff (278461) is
+#   up adds a stack, up to its maximum, and keeps the time left (spell_wcme_b57a_ursine_frenzy).
+# - Venomous Fury (ability 36807, 275659 and its 11 ranks; Mystic Enchant 852252): each combo point adds 5.87% of spell
+#   power and of attack power, and up to 30 extra energy is spent for the rank's multiplier plus (attack power + spell
+#   power) / 410 damage each (spell_wcme_b57a_venomous_fury); the old flat spell power share goes with the build
+#   (wcme_b57a_spell_data).
+# - Venomous Wound (talent 36704, 274418 and Mystic Enchant 1692696): a critical Slam, Overpower or Mortal Strike on a
+#   target with any bleed applies the debuff (274420) (spell_wcme_b57a_venomous_wound); each Instant Poison hit the
+#   debuff raises uses one of its charges (wcme_b57a_hooks).
+# - Viper's Bite (ability 138339, 289375; Mystic Enchant 850211; the Ranger copy 803104): each strike on a bleeding
+#   target adds the Physical bonus strike (289377) and on a poisoned target the Nature one (289378; the Ranger strike
+#   803105 adds 803940, its bleed bonus stays with the core) (spell_wcme_b57a_vipers_bite).
+Write-Host "Patch: ability review batch 57 group A (Ursine Frenzy, Venomous Fury, Venomous Wound, Viper's Bite)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 57 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB57A
+{
+static constexpr uint32 UrsineFrenzy = 278461;
+static constexpr float VenomousFuryShare = 0.0587f;
+static constexpr int32 VenomousFuryMaxEnergy = 30;
+static constexpr float VenomousFuryEnergyDivisor = 410.0f;
+static constexpr std::array<uint32, 11> VenomousFuryRanks = { { 275659, 275692, 275693, 275694, 275695, 275696, 275697,
+    275698, 275672, 275673, 275674 } };
+static constexpr uint32 VenomousWound = 274420;
+static constexpr int32 VenomousWoundFreshMs = 250;
+static constexpr uint32 InstantPoisonFlag = 0x2000;
+static constexpr std::array<uint32, 79> VenomousWoundStrikes = { {
+    1464, 1465, 1466, 7384, 7887, 8820, 11584, 11585, 11604, 11605, 12294, 12302, 14895, 17198, 21551, 21552, 21553,
+    24407, 25241, 25242, 25248, 27580, 30330, 32154, 37321, 37529, 43456, 44268, 47474, 47475, 47485, 47486, 50782,
+    50783, 340000, 887384, 954023, 975096, 980501, 982155, 982157, 982196, 1101464, 1101465, 1101466, 1101467,
+    1107384, 1107887, 1108820, 1111584, 1111585, 1111604, 1111605, 1112294, 1114895, 1117198, 1121551, 1121552,
+    1121553, 1124407, 1125241, 1125242, 1125248, 1127580, 1130330, 1132154, 1137321, 1137529, 1143456, 1144268,
+    1147485, 1147486, 1150782, 1150783, 1212294, 688200, 688201, 688202, 688203 } };
+static constexpr uint32 ViperBleedBonus = 289377;
+static constexpr uint32 ViperPoisonBonus = 289378;
+static constexpr uint32 RangerViperStrike = 803105;
+static constexpr uint32 RangerViperPoisonBonus = 803940;
+static constexpr uint64 BleedMechanic = 1ULL << MECHANIC_BLEED;
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+bool IsPoisoned(Unit const* target)
+{
+    for (auto const& applied : target->GetAppliedAuras())
+        if (applied.second->GetBase()->GetSpellInfo()->Dispel == DISPEL_POISON)
+            return true;
+    return false;
+}
+}
+
+class spell_wcme_b57a_ursine_frenzy : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b57a_ursine_frenzy);
+
+    void AddStackKeepingDuration(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        owner->m_Events.AddEventAtOffset([owner]()
+        {
+            Aura* frenzy = owner->GetAura(WcmeB57A::UrsineFrenzy, owner->GetGUID());
+            if (!frenzy || frenzy->GetStackAmount() >= frenzy->GetSpellInfo()->StackAmount)
+                return;
+            int32 const remaining = frenzy->GetDuration();
+            frenzy->ModStackAmount(1);
+            frenzy->SetDuration(remaining);
+        }, 0ms);
+    }
+
+    void Register() override
+    {
+        OnProc += AuraProcFn(spell_wcme_b57a_ursine_frenzy::AddStackKeepingDuration);
+    }
+};
+
+class spell_wcme_b57a_venomous_fury : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b57a_venomous_fury);
+
+    void AddComboAndEnergyShares(SpellEffIndex effIndex)
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !caster->IsPlayer())
+            return;
+        float const attackPower = caster->GetTotalAttackPowerValue(BASE_ATTACK);
+        float const spellPower = float(std::max(0, caster->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask())));
+        float const power = attackPower + spellPower;
+        float const perEnergy = GetSpellInfo()->Effects[effIndex].DamageMultiplier +
+            power / WcmeB57A::VenomousFuryEnergyDivisor;
+        int32 const energy = -caster->ModifyPower(POWER_ENERGY, -WcmeB57A::VenomousFuryMaxEnergy);
+        int32 const extra = int32(energy * perEnergy + caster->GetComboPoints() * power * WcmeB57A::VenomousFuryShare);
+        if (extra > 0)
+            SetEffectValue(GetEffectValue() + extra);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b57a_venomous_fury::AddComboAndEnergyShares, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b57a_venomous_wound : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b57a_venomous_wound);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB57A::VenomousWound });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* enemy = eventInfo.GetActionTarget();
+        if (!spell || eventInfo.GetActor() != owner || !(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_HIT) ||
+            !(eventInfo.GetHitMask() & PROC_HIT_CRITICAL) || !enemy || enemy == owner ||
+            !WcmeB57A::IsOneOf(WcmeB57A::VenomousWoundStrikes, spell->Id) ||
+            !enemy->HasAuraWithMechanic(WcmeB57A::BleedMechanic))
+            return true;
+        ObjectGuid const enemyGuid = enemy->GetGUID();
+        owner->m_Events.AddEventAtOffset([owner, enemyGuid]()
+        {
+            Unit* victim = ObjectAccessor::GetUnit(*owner, enemyGuid);
+            if (!victim || !victim->IsAlive() || !owner->IsValidAttackTarget(victim))
+                return;
+            if (Aura const* wound = victim->GetAura(WcmeB57A::VenomousWound, owner->GetGUID()))
+                if (wound->GetDuration() >= wound->GetMaxDuration() - WcmeB57A::VenomousWoundFreshMs)
+                    return;
+            owner->CastSpell(victim, WcmeB57A::VenomousWound, true);
+        }, 0ms);
+        return true;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b57a_venomous_wound::CheckProc);
+    }
+};
+
+class spell_wcme_b57a_vipers_bite : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b57a_vipers_bite);
+
+    void AddVenomAndBleed()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || target == caster || !target->IsAlive())
+            return;
+        bool const ranger = GetSpellInfo()->Id == WcmeB57A::RangerViperStrike;
+        if (!ranger && target->HasAuraWithMechanic(WcmeB57A::BleedMechanic))
+            caster->CastSpell(target, WcmeB57A::ViperBleedBonus, true);
+        if (target->IsAlive() && WcmeB57A::IsPoisoned(target))
+            caster->CastSpell(target, ranger ? WcmeB57A::RangerViperPoisonBonus : WcmeB57A::ViperPoisonBonus, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b57a_vipers_bite::AddVenomAndBleed);
+    }
+};
+
+class wcme_b57a_spell_data : public GlobalScript
+{
+public:
+    wcme_b57a_spell_data() : GlobalScript("wcme_b57a_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (WcmeB57A::IsOneOf(WcmeB57A::VenomousFuryRanks, info->Id))
+            info->Effects[EFFECT_0].BonusMultiplier = 0.0f;
+    }
+};
+
+class wcme_b57a_hooks : public UnitScript
+{
+public:
+    wcme_b57a_hooks() : UnitScript("wcme_b57a_hooks", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage <= 0 || !spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_ROGUE ||
+            !(spellInfo->SpellFamilyFlags[0] & WcmeB57A::InstantPoisonFlag) || !attacker || !target)
+            return;
+        if (Aura* wound = target->GetAura(WcmeB57A::VenomousWound, attacker->GetGUID()))
+            wound->DropCharge();
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b57a_ursine_frenzy);`n" +
+    "    RegisterSpellScript(spell_wcme_b57a_venomous_fury);`n" +
+    "    RegisterSpellScript(spell_wcme_b57a_venomous_wound);`n" +
+    "    RegisterSpellScript(spell_wcme_b57a_vipers_bite);`n" +
+    "    new wcme_b57a_hooks();`n" +
+    "    new wcme_b57a_spell_data();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 57 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Volcanic Shell (ability 138270, 281060-281064; Mystic Enchant 850167 teaches it): the absorb adds twice the
+#   caster's fire spell power (spell_wcme_b57b_volcanic_shell).
+# - Wailing Arrow (ability 37094, 979224): each tick of your Black Arrow adds a Wailing Fury stack (979089) while you
+#   know Wailing Arrow; Wailing Arrow uses the stacks up as it is fired for their extra damage and debuff share
+#   (spell_wcme_b57b_wailing_arrow); its debuff raises your Dark Arrows and Shadow Artillery damage, ticks included,
+#   against monsters only (wcme_b57b_hooks).
+# - Water Ascendance (ability 37735, 290122; Mystic Enchant 852438 teaches it): applies your highest known Riptide to
+#   up to 4 nearby group members (players only), most injured first (spell_wcme_b57b_water_ascendance).
+Write-Host "Patch: ability review batch 57 group B (Volcanic Shell, Wailing Arrow, Water Ascendance)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 57 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB57B
+{
+static constexpr float VolcanicShellFireShare = 2.0f;
+static constexpr uint32 WailingArrow = 979224;
+static constexpr uint32 WailingFury = 979089;
+static constexpr std::array<uint32, 25> DarkArrowsAndArtillery = { { 276843, 997742, 1577996, 276816, 276859, 276860,
+    276861, 276862, 276863, 276864, 998204, 998205, 998206, 998207, 998208, 998209, 998210, 998211, 998212, 998213,
+    998214, 998215, 998216, 984510, 1578104 } };
+static constexpr std::array<uint32, 15> BlackArrows = { { 3674, 3675, 63668, 63669, 63670, 63671, 63672, 1103674,
+    1163668, 1163669, 1163670, 1163671, 1163672, 1203674, 1590876 } };
+static constexpr std::array<uint32, 2> RiptideChains = { { 61295, 1161295 } };
+static constexpr std::size_t WaterAscendanceRiptides = 4;
+static constexpr float WaterAscendanceYards = 40.0f;
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+bool IsMonster(Unit const* unit)
+{
+    return unit->IsCreature() && !unit->IsControlledByPlayer();
+}
+
+int32 WailingMark(Unit const* target, Unit const* attacker, SpellInfo const* spell)
+{
+    if (!spell || !(spell->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW) || !IsOneOf(DarkArrowsAndArtillery, spell->Id) ||
+        !IsMonster(target))
+        return 0;
+    AuraEffect const* mark = target->GetAuraEffect(WailingArrow, EFFECT_1, attacker->GetGUID());
+    return mark ? std::max(0, mark->GetAmount()) : 0;
+}
+
+uint32 HighestKnownRiptide(Player const* player)
+{
+    uint32 known = 0;
+    for (uint32 first : RiptideChains)
+        for (SpellInfo const* rank = sSpellMgr->GetSpellInfo(first); rank; rank = rank->GetNextRankSpell())
+            if (player->HasSpell(rank->Id))
+                known = rank->Id;
+    return known;
+}
+}
+
+class spell_wcme_b57b_volcanic_shell : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b57b_volcanic_shell);
+
+    void AddFireSpellPower(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        if (Unit* caster = GetCaster())
+            amount += int32(WcmeB57B::VolcanicShellFireShare *
+                std::max(0, caster->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_FIRE)));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b57b_volcanic_shell::AddFireSpellPower, EFFECT_0,
+            SPELL_AURA_SCHOOL_ABSORB);
+    }
+};
+
+class spell_wcme_b57b_wailing_arrow : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b57b_wailing_arrow);
+
+    int32 _damagePct = 0;
+    int32 _markBonus = 0;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB57B::WailingFury });
+    }
+
+    void SpendWailingFury()
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        Aura* fury = caster->GetAura(WcmeB57B::WailingFury, caster->GetGUID());
+        if (!fury)
+            return;
+        if (AuraEffect const* damage = fury->GetEffect(EFFECT_0))
+            _damagePct = std::max(0, damage->GetAmount());
+        if (AuraEffect const* mark = fury->GetEffect(EFFECT_1))
+            _markBonus = std::max(0, mark->GetAmount());
+        fury->Remove();
+    }
+
+    void Empower()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+        if (_damagePct > 0 && GetHitDamage() > 0)
+        {
+            int32 damage = GetHitDamage();
+            AddPct(damage, _damagePct);
+            SetHitDamage(damage);
+        }
+        if (AuraEffect* mark = target->GetAuraEffect(WcmeB57B::WailingArrow, EFFECT_1, caster->GetGUID()))
+            mark->ChangeAmount(GetSpellInfo()->Effects[EFFECT_1].CalcValue(caster) + _markBonus);
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_wcme_b57b_wailing_arrow::SpendWailingFury);
+        OnHit += SpellHitFn(spell_wcme_b57b_wailing_arrow::Empower);
+    }
+};
+
+class spell_wcme_b57b_water_ascendance : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b57b_water_ascendance);
+
+    void ApplyRiptides()
+    {
+        Player* shaman = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!shaman)
+            return;
+        uint32 const riptide = WcmeB57B::HighestKnownRiptide(shaman);
+        if (!riptide)
+            return;
+        std::list<Unit*> nearby;
+        Acore::AnyFriendlyUnitInObjectRangeCheck check(shaman, shaman, WcmeB57B::WaterAscendanceYards);
+        Acore::UnitListSearcher<Acore::AnyFriendlyUnitInObjectRangeCheck> searcher(shaman, nearby, check);
+        Cell::VisitObjects(shaman, searcher, WcmeB57B::WaterAscendanceYards);
+        std::vector<Unit*> allies;
+        for (Unit* unit : nearby)
+            if (unit->IsPlayer() && unit->IsAlive() && (unit == shaman || shaman->IsInRaidWith(unit)))
+                allies.push_back(unit);
+        if (std::find(allies.begin(), allies.end(), shaman) == allies.end())
+            allies.push_back(shaman);
+        std::stable_sort(allies.begin(), allies.end(), [](Unit const* a, Unit const* b)
+        {
+            return a->GetHealthPct() < b->GetHealthPct();
+        });
+        if (allies.size() > WcmeB57B::WaterAscendanceRiptides)
+            allies.resize(WcmeB57B::WaterAscendanceRiptides);
+        for (Unit* ally : allies)
+            shaman->CastSpell(ally, riptide, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b57b_water_ascendance::ApplyRiptides);
+    }
+};
+
+class wcme_b57b_hooks : public UnitScript
+{
+public:
+    wcme_b57b_hooks() : UnitScript("wcme_b57b_hooks", true,
+        { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage <= 0 || !target || !attacker || !attacker->IsPlayer())
+            return;
+        if (int32 const mark = WcmeB57B::WailingMark(target, attacker, spellInfo))
+            AddPct(damage, mark);
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
+        SpellInfo const* spellInfo) override
+    {
+        if (!damage || !target || !attacker || !spellInfo || !attacker->IsPlayer())
+            return;
+        if (int32 const mark = WcmeB57B::WailingMark(target, attacker, spellInfo))
+        {
+            AddPct(damage, mark);
+            return;
+        }
+        if (!WcmeB57B::IsOneOf(WcmeB57B::BlackArrows, spellInfo->Id) ||
+            !attacker->ToPlayer()->HasSpell(WcmeB57B::WailingArrow))
+            return;
+        attacker->m_Events.AddEventAtOffset([attacker]()
+        {
+            if (attacker->IsAlive())
+                attacker->CastSpell(attacker, WcmeB57B::WailingFury, true);
+        }, 0ms);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b57b_volcanic_shell);`n" +
+    "    RegisterSpellScript(spell_wcme_b57b_wailing_arrow);`n" +
+    "    RegisterSpellScript(spell_wcme_b57b_water_ascendance);`n" +
+    "    new wcme_b57b_hooks();`n")
+Set-Content $file $text -NoNewline
+}
