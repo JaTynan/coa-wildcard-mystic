@@ -31803,8 +31803,8 @@ Set-Content $file $text -NoNewline
 #   hunter Shot and Sting casts (spell_wcme_b58a_wild_wrath_epic).
 # - Worgen Form (ability 36809, 275737; 1575492): melee attack power of level plus 25% of Agility (1190631, refreshed
 #   every 5 sec), periodic haste for Shadow Word: Pain, Devouring Plague and Vampiric Touch only (1190632, named in
-#   AuraEffect::IsAffectedOnSpell), and direct Shadow damage cuts Goldrinn's Fury by 2 sec
-#   (spell_wcme_b58a_worgen_form).
+#   AuraEffect::IsAffectedOnSpell), and each direct Shadow cast cuts Goldrinn's Fury once by the copy's own value
+#   (2 sec on 275739 and 982811; 1 sec on 1575519 for 1575492) (spell_wcme_b58a_worgen_form).
 # - Wrathful Strikes (talent 36642, 273637 and Mystic Enchant 1692914): Wrath can be cast in Cat Form while its buff
 #   (273632) lasts (wcme_b58a_hooks). Instant cast, damage and use-up are data (SQL).
 Write-Host "Patch: ability review batch 58 group A (Whirling Bladestorm, Wild Wrath, Worgen Form, Wrathful Strikes)"
@@ -31864,8 +31864,16 @@ static constexpr uint32 WrathfulStrikes = 273632;
 static constexpr uint32 WorgenPower = 1190631;
 static constexpr uint32 WorgenDotHaste = 1190632;
 static constexpr float WorgenAgilityShare = 0.25f;
-static constexpr std::array<uint32, 3> GoldrinnsFury = { { 275739, 982811, 1575519 } };
-static constexpr int32 GoldrinnCutMs = -2000;
+
+struct GoldrinnCut
+{
+    uint32 Form;
+    std::array<uint32, 2> Furies;
+    int32 CutMs;
+};
+
+static constexpr std::array<GoldrinnCut, 2> GoldrinnCuts = { { { 275737, { { 275739, 982811 } }, -2000 },
+    { 1575492, { { 1575519, 0 } }, -1000 } } };
 
 template <std::size_t N>
 bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
@@ -31910,7 +31918,8 @@ class spell_wcme_b58a_bladestorm_knock : public SpellScript
             if (!caster->HasAura(copy.Talent) || !sSpellMgr->GetSpellInfo(copy.Knock) ||
                 !sSpellMgr->GetSpellInfo(copy.Marker))
                 continue;
-            if (target->HasAura(copy.Marker, caster->GetGUID()))
+            if (target->HasAura(copy.Marker, caster->GetGUID()) || target->HasUnitState(UNIT_STATE_ROOT) ||
+                target->GetVehicle())
                 return;
             caster->CastSpell(target, copy.Marker, true);
             Aura* marker = target->GetAura(copy.Marker, caster->GetGUID());
@@ -32012,6 +32021,9 @@ class spell_wcme_b58a_worgen_form : public AuraScript
 {
     PrepareAuraScript(spell_wcme_b58a_worgen_form);
 
+    Spell const* _lastCutCast = nullptr;
+    Milliseconds _lastCutAt = 0ms;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ WcmeB58A::WorgenPower, WcmeB58A::WorgenDotHaste });
@@ -32019,7 +32031,11 @@ class spell_wcme_b58a_worgen_form : public AuraScript
 
     void Assume(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
-        Unit* owner = GetTarget();
+        GrantFormBonuses(GetTarget());
+    }
+
+    void GrantFormBonuses(Unit* owner)
+    {
         int32 power = WcmeB58A::WorgenAttackPower(owner);
         owner->CastCustomSpell(owner, WcmeB58A::WorgenPower, &power, nullptr, nullptr, true);
         owner->CastSpell(owner, WcmeB58A::WorgenDotHaste, true);
@@ -32030,8 +32046,12 @@ class spell_wcme_b58a_worgen_form : public AuraScript
         PreventDefaultAction();
         Unit* owner = GetTarget();
         AuraEffect* power = owner->GetAuraEffect(WcmeB58A::WorgenPower, EFFECT_0, owner->GetGUID());
-        if (!power)
+        if (!power || !owner->HasAura(WcmeB58A::WorgenDotHaste, owner->GetGUID()))
+        {
+            if (owner->IsInWorld() && owner->IsAlive())
+                GrantFormBonuses(owner);
             return;
+        }
         int32 const amount = WcmeB58A::WorgenAttackPower(owner);
         if (power->GetAmount() != amount)
             power->ChangeAmount(amount);
@@ -32050,12 +32070,39 @@ class spell_wcme_b58a_worgen_form : public AuraScript
         DamageInfo const* damage = eventInfo.GetDamageInfo();
         if (!player || eventInfo.GetActor() != player || !damage || !damage->GetDamage() ||
             !(damage->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW) ||
-            (eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC))
+            (eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC) || !IsNewCast(eventInfo.GetProcSpell()))
             return false;
-        for (uint32 fury : WcmeB58A::GoldrinnsFury)
-            if (player->GetSpellCooldownDelay(fury))
-                ModifyAscensionCooldown(player, fury, WcmeB58A::GoldrinnCutMs, false);
+        for (WcmeB58A::GoldrinnCut const& cut : WcmeB58A::GoldrinnCuts)
+        {
+            if (cut.Form != GetId())
+                continue;
+            for (uint32 fury : cut.Furies)
+                if (fury && player->GetSpellCooldownDelay(fury))
+                    ModifyAscensionCooldown(player, fury, cut.CutMs, false);
+        }
         return false;
+    }
+
+    static bool IsLaterTick(Spell const* cast)
+    {
+        SpellInfo const* trigger = cast->GetTriggeredByAuraSpellInfo();
+        return trigger && cast->GetTriggeredByAuraTickNumber() > 1 &&
+            (trigger->HasAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL) ||
+                trigger->HasAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE));
+    }
+
+    bool IsNewCast(Spell const* cast)
+    {
+        if (!cast)
+            return true;
+        if (IsLaterTick(cast))
+            return false;
+        Milliseconds const now = GameTime::GetGameTimeMS();
+        if (cast == _lastCutCast && now == _lastCutAt)
+            return false;
+        _lastCutCast = cast;
+        _lastCutAt = now;
+        return true;
     }
 
     void Register() override
@@ -32147,6 +32194,7 @@ static constexpr float FrenziedCleaveYards = 8.0f;
 static constexpr std::array<std::pair<uint32, uint32>, 2> AlterTimeMarkers = { { { 86401, 80221 },
     { 1436401, 1436401 } } };
 static constexpr float AlterTimeReach = 200.0f;
+static constexpr int32 AlterTimeShortestBuffMs = 1000;
 static constexpr std::array<uint32, 14> ArcaneOrbStrikes = { { 955034, 955048, 955049, 955050, 955051, 955052, 955053,
     2305034, 2305048, 2305049, 2305050, 2305051, 2305052, 2305053 } };
 static constexpr float ArcaneOrbSpellPowerShare = 0.119f;
@@ -32244,7 +32292,8 @@ class spell_wcme_b58b_frenzied_cleave : public AuraScript
         enemies.remove_if([victim, pet](Unit* enemy)
         {
             return enemy == victim || enemy == pet || !pet->IsValidAttackTarget(enemy) ||
-                !victim->IsWithinLOSInMap(enemy) || enemy->HasBreakableByDamageCrowdControlAura();
+                !(enemy->IsHostileTo(pet) || enemy->IsInCombat()) || !victim->IsWithinLOSInMap(enemy) ||
+                enemy->HasBreakableByDamageCrowdControlAura();
         });
         enemies.sort([victim](Unit const* a, Unit const* b)
         {
@@ -32311,7 +32360,8 @@ class spell_wcme_b58b_alter_time_restore : public AuraScript
         _buffs.clear();
         for (auto const& [spellId, aura] : caster->GetOwnedAuras())
         {
-            if (!IsOwnMagicBuff(aura, caster))
+            if (!IsOwnMagicBuff(aura, caster) ||
+                (aura->GetDuration() >= 0 && aura->GetDuration() < WcmeB58B::AlterTimeShortestBuffMs))
                 continue;
             WcmeB58B::AlterTimeBuff buff;
             buff.SpellId = spellId;

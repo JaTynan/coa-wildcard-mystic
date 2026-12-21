@@ -22,12 +22,13 @@
 -- 4. Worgen Form (ability 36809, 275737; Mystic Enchant 4584 teaches it; the 1575492 copy): proc rows (every effect
 --    off) let the form see direct Shadow damage. With the build the form adds melee attack power equal to the level
 --    plus 25% of Agility (1190631, server only, refreshed every 5 sec), hastes Shadow Word: Pain, Devouring Plague and
---    Vampiric Touch (1190632, server only, periodic haste) and each direct Shadow hit cuts Goldrinn's Fury's cooldown
---    by 2 sec (275739, 982811, 1575519) (spell_wcme_b58a_worgen_form).
+--    Vampiric Touch (1190632, server only, periodic haste) and each direct Shadow cast (once, not per target or tick)
+--    cuts Goldrinn's Fury's cooldown by the copy's own value: 2 sec on 275739 and 982811, and 1 sec on 1575519 for
+--    the 1575492 copy (spell_wcme_b58a_worgen_form).
 -- 5. Wrathful Strikes (talent 36642, 273637 and Mystic Enchant 1692914): the buff (273632) gets one charge and, like
 --    its instant-cast part (273640), an empty class mask with wcme_spellaffect_dbc 971004-971007 naming the Wrath
 --    chains; an aura link gives 273640 while 273632 lasts. So the next Wrath is instant, deals 40% more and uses the
---    buff up (live after a restart). With the build that Wrath can also be cast in Cat Form (wcme_b58a_wrathful_cat).
+--    buff up (live after a restart). With the build that Wrath can also be cast in Cat Form (wcme_b58a_hooks).
 -- Lead: 000-reset puts the two core rules' chance back to 100 (283499 effect 0, 283053 effect 1, rule 0). Every other
 -- row is listed in wcme_owned (the core has none for these ids), bindings are spell_wcme_ names and 000-reset empties
 -- wcme_spellaffect_dbc. Safe to run again: this file deletes its own rows before inserting. Not tested in game:
