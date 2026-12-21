@@ -33177,15 +33177,18 @@ $text = $text.Replace($anyForm, $anyForm +
 Set-Content $file $text -NoNewline
 }
 
-# ---- Ability review, batch 60: the CoA Barkskin (1122812) is usable in all forms, Tree of Wrath included (its text).
+# ---- Ability review, batch 60: Barkskin (22812, CoA 1122812) is usable in all forms, Tree of Wrath included.
 & {
 function Edit-Core($file, $anchor, $replacement, $what) {
     $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
     if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
     Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
 }
-Edit-Core 'core/src/server/game/Spells/SpellInfo.cpp' "    if (Id == 954501 || Id == 760080 || Id == 954518 || (Id >= 954588 && Id <= 954594))`n" `
-    "    if (Id == 954501 || Id == 760080 || Id == 954518 || (Id >= 954588 && Id <= 954594) || Id == 1122812)`n" `
+$anyForm = "    // Wildcard (patch 55): Smoke Bomb, Roll the Bones, Capacitor Totem: usable in any form (their text).`n" +
+    "    if (Id == 954501 || Id == 760080 || Id == 954518 || (Id >= 954588 && Id <= 954594))`n"
+Edit-Core 'core/src/server/game/Spells/SpellInfo.cpp' $anyForm `
+    ($anyForm.Replace("Capacitor Totem: usable", "Capacitor Totem, Barkskin: usable").Replace(
+        "Id <= 954594))", "Id <= 954594) || Id == 22812 || Id == 1122812)")) `
     'the batch 59 any-form exception in SpellInfo::CheckShapeshift'
 }
 
@@ -33215,7 +33218,7 @@ foreach ($anchor in @($statsFn, $statsAp)) {
 $rockbiter = @'
 
 // Wildcard (patch 55): ability review batch 60 group A, Rockbiter Weapon's enchants (wcme_b60a_rockbiter).
-bool WcmeIsRockbiterEnchant(uint32 enchantId)
+bool WcmeIsStockRockbiterEnchant(uint32 enchantId)
 {
     static constexpr std::array<uint32, 7> RockbiterEnchants = { { 29, 6, 1, 503, 3032, 505, 506 } };
     return enchantId && std::find(RockbiterEnchants.begin(), RockbiterEnchants.end(), enchantId) !=
@@ -33226,7 +33229,7 @@ bool WcmeRockbiterImbued(Player const* player)
 {
     for (uint8 slot : { uint8(EQUIPMENT_SLOT_MAINHAND), uint8(EQUIPMENT_SLOT_OFFHAND) })
         if (Item const* item = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
-            if (WcmeIsRockbiterEnchant(item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT)))
+            if (WcmeIsStockRockbiterEnchant(item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT)))
                 return true;
     return false;
 }
@@ -33256,7 +33259,7 @@ foreach ($anchor in @($register, $loader)) {
 }
 $class = @'
 // Wildcard (patch 55): ability review batch 60 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
-bool WcmeIsRockbiterEnchant(uint32 enchantId);
+bool WcmeIsStockRockbiterEnchant(uint32 enchantId);
 bool WcmeRockbiterImbued(Player const* player);
 
 namespace WcmeB60A
@@ -33323,7 +33326,7 @@ float RockbiterAdjustment(Player const* player)
         if (!item || item->IsBroken())
             continue;
         uint32 const enchantId = item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT);
-        if (!WcmeIsRockbiterEnchant(enchantId))
+        if (!WcmeIsStockRockbiterEnchant(enchantId))
             continue;
         SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(enchantId);
         if (!enchant)
@@ -33449,7 +33452,7 @@ public:
         uint32 enchant_spell_id, uint32& /*enchant_amount*/) override
     {
         if (slot != TEMP_ENCHANTMENT_SLOT || enchant_spell_id != ITEM_MOD_ATTACK_POWER || !player || !item ||
-            !WcmeIsRockbiterEnchant(item->GetEnchantmentId(slot)))
+            !WcmeIsStockRockbiterEnchant(item->GetEnchantmentId(slot)))
             return;
         RefreshAttackPower(player);
     }
