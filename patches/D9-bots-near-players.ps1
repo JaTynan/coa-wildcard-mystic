@@ -1,0 +1,499 @@
+# Idle bots turn up around real players in the open world (James, 22 Dec 2026: lively capitals with 800 bots online but
+# about 3 bots seen while roaming; "Yes, build it"). No extra logins: bots already online are moved.
+# Every 60 / MovesPerMinute seconds the world thread looks at each real player out in the open world (alive, not a game
+# master, not resting in a city or inn, not in an instance or sanctuary, not on a flight path, flying mount or boat).
+# With fewer than WildcardNearbyBots bots within Range yards (the player's own group not counted), one free random bot
+# is brought to a creature spawn 130 yards or more from every real player, ahead of the player when they are moving, and
+# walks from there (SQUID's own "go grind" travel) to a spawn 35 to 90 yards from the player, then goes on with its
+# usual life. It stays free: SQUID's own moves, city visits and quests can take it away again, and it is not sent home.
+# Which bot: on its own, out of combat, not in a dungeon, battleground, queue, duel, mission or CoA World event, no
+# real player within 150 yards of it, not moved by this in the last CooldownMinutes, and of a level that fits the
+# creatures there (SQUID's own range: up to 1 level below a creature, up to 3 above). Bots on the player's map come
+# first, bots in a capital last. EnemyPct of the moves pick the other faction, never for a player under level 10 or in a
+# home zone of the player's faction. The way from the arrival point to the player's area must be walkable (one navmesh
+# path); an unloaded map grid is skipped, so nothing is read from disk. No full Refresh: that is the slow part of
+# SQUID's own moves. A pass is skipped while a world tick takes 200 ms or more.
+# Once a minute per player, one line in Core\Logs\BotTiming.log: bots in range, bots moved, why others were not, time.
+# Settings: AiPlayerbot.WildcardNearbyBots (0 off), .Range, .MovesPerMinute, .EnemyPct, .CooldownMinutes. Read at
+# server start and on .reload config. New file WildcardNearbyBots.h, included and registered in SQUID's
+# CoaWorldScripts.cpp. Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
+$ErrorActionPreference = 'Stop'
+
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "SQUID's bots changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+Write-Host "Patch: idle bots turn up around real players in the open world (AiPlayerbot.WildcardNearbyBots)"
+$src = 'core/modules/mod-playerbots/src/Ai/Coa/World'
+
+$file = "$src/CoaWorldScripts.cpp"
+$anchor = "void AddSC_coa_world_density();`n"
+Edit-Core $file $anchor ("#include `"WildcardNearbyBots.h`"`n" + $anchor) 'the declaration of AddSC_coa_world_density'
+$anchor = "    AddSC_coa_world_density();`n"
+Edit-Core $file $anchor ($anchor + "    new WildcardNearbyBotsWorldScript();`n") 'the call of AddSC_coa_world_density'
+
+$file = "$src/WildcardNearbyBots.h"
+if (Test-Path $file) { throw "SQUID's bots changed: $file already exists" }
+Set-Content $file (@'
+/*
+ * Wildcard (patch D9): idle random bots brought near the real players out in the open world.
+ * World thread only. Config: AiPlayerbot.WildcardNearbyBots.*, off by default.
+ */
+
+#ifndef WILDCARD_NEARBY_BOTS_H
+#define WILDCARD_NEARBY_BOTS_H
+
+#include "CityDuels.h"
+#include "CoaMissionMgr.h"
+#include "CoaWorldBots.h"
+
+#include "Config.h"
+#include "CreatureData.h"
+#include "DBCStores.h"
+#include "GameTime.h"
+#include "Group.h"
+#include "Log.h"
+#include "Map.h"
+#include "MotionMaster.h"
+#include "ObjectAccessor.h"
+#include "ObjectMgr.h"
+#include "PathGenerator.h"
+#include "Player.h"
+#include "PlayerbotAI.h"
+#include "PlayerbotAIConfig.h"
+#include "Playerbots.h"
+#include "Random.h"
+#include "RandomPlayerbotMgr.h"
+#include "ScriptMgr.h"
+#include "WorldSession.h"
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+namespace
+{
+    constexpr float NEARBY_CELL = 100.0f;
+    constexpr float NEARBY_ARRIVE_MIN = 130.0f;    // creatures and players are seen up to 100 yards away
+    constexpr float NEARBY_LEAVE_UNSEEN = 150.0f;
+    constexpr float NEARBY_GOAL_MIN = 35.0f;
+    constexpr float NEARBY_GOAL_MAX = 90.0f;
+    constexpr float NEARBY_MAX_CLIMB = 60.0f;
+    constexpr uint32 NEARBY_SPOT_TRIES = 4;
+    constexpr uint32 NEARBY_BOT_TRIES = 6;
+    constexpr uint32 NEARBY_SLOW_TICK_MS = 200;
+    constexpr uint32 NEARBY_ENEMY_MIN_LEVEL = 10;
+
+    struct NearbySettings
+    {
+        uint32 target = 0;
+        float range = 300.0f;
+        uint32 passMs = 5000;
+        uint32 enemyPct = 15;
+        uint64 cooldownMs = 180000;
+    };
+
+    struct NearbySpawn
+    {
+        float x, y, z;
+        uint32 level;
+    };
+
+    struct NearbyArrival
+    {
+        ObjectGuid bot;
+        WorldPosition goal;
+        uint64 untilMs;
+    };
+
+    struct NearbyStats
+    {
+        uint32 passes = 0;
+        uint32 inRange = 0;
+        uint32 moved = 0;
+        uint32 noBot = 0;
+        uint32 noSpot = 0;
+        uint64 micros = 0;
+        uint64 maxMicros = 0;
+        uint64 sinceMs = 0;
+    };
+
+    struct NearbyCandidate
+    {
+        Player* bot;
+        uint32 mapId;
+        bool capital;
+    };
+
+    uint64 NearbyCellKey(uint32 mapId, int32 cellX, int32 cellY)
+    {
+        return (uint64(mapId) << 32) | (uint64(uint16(int16(cellX))) << 16) | uint64(uint16(int16(cellY)));
+    }
+
+    int32 NearbyCellOf(float coordinate)
+    {
+        return int32(std::floor(coordinate / NEARBY_CELL));
+    }
+
+    bool NearbyHuman(Player* player)
+    {
+        return player && player->IsInWorld() && player->GetSession() && !player->GetSession()->IsBot() &&
+               !GET_PLAYERBOT_AI(player) && !CoaWorld::IsTestDriver(player);
+    }
+
+    bool NearbyWanted(Player* player)
+    {
+        if (!player->IsAlive() || player->IsGameMaster() || player->IsBeingTeleported() || player->IsInFlight() ||
+            player->IsFlying() || player->GetTransport() || player->InBattleground() || player->InArena())
+            return false;
+        Map* map = player->GetMap();
+        if (!map || map->Instanceable())
+            return false;
+        if (player->HasPlayerFlag(PLAYER_FLAGS_RESTING) || player->IsInSanctuary())
+            return false;
+        AreaTableEntry const* zone = sAreaTableStore.LookupEntry(player->GetZoneId());
+        return zone && !(zone->flags & AREA_FLAG_CAPITAL);
+    }
+
+    class NearbyBotManager
+    {
+    public:
+        void Load()
+        {
+            auto option = [](char const* name, uint32 value)
+            { return sConfigMgr->GetOption<uint32>(std::string("AiPlayerbot.WildcardNearbyBots") + name, value, false); };
+            _settings.target = std::min<uint32>(option("", 0), 30);
+            _settings.range = float(std::clamp<uint32>(option(".Range", 300), 200, 400));
+            _settings.passMs = 60000 / std::clamp<uint32>(option(".MovesPerMinute", 12), 1, 30);
+            _settings.enemyPct = std::min<uint32>(option(".EnemyPct", 15), 100);
+            _settings.cooldownMs = uint64(std::clamp<uint32>(option(".CooldownMinutes", 3), 1, 60)) * 60000;
+            if (_settings.target && _spawns.empty())
+                LoadSpawns();
+        }
+
+        void Update(uint32 diff)
+        {
+            if (!_settings.target)
+                return;
+            _arrivalTimer += diff;
+            if (_arrivalTimer >= 1000)
+            {
+                _arrivalTimer = 0;
+                FinishArrivals();
+            }
+            _timer += diff;
+            if (_timer < _settings.passMs || diff >= NEARBY_SLOW_TICK_MS)
+                return;
+            _timer = 0;
+            Pass();
+        }
+
+    private:
+        void LoadSpawns()
+        {
+            uint32 count = 0;
+            for (auto const& [guid, data] : sObjectMgr->GetAllCreatureData())
+            {
+                CreatureTemplate const* creature = sObjectMgr->GetCreatureTemplate(data.id);
+                if (!creature || creature->npcflag || !creature->lootid || creature->rank ||
+                    creature->maxlevel - creature->minlevel >= 3 || data.spawntimesecs >= 1000 ||
+                    !(data.phaseMask & PHASEMASK_NORMAL) || (creature->unit_flags & (UNIT_FLAG_IMMUNE_TO_PC | 4096)))
+                    continue;
+                std::vector<uint32> const& maps = sPlayerbotAIConfig.randomBotMaps;
+                if (std::find(maps.begin(), maps.end(), data.mapid) == maps.end())
+                    continue;
+                _spawns[NearbyCellKey(data.mapid, NearbyCellOf(data.posX), NearbyCellOf(data.posY))].push_back(
+                    { data.posX, data.posY, data.posZ, uint32(creature->minlevel + creature->maxlevel + 1) / 2 });
+                ++count;
+            }
+            LOG_INFO("playerbots.timing", "Nearby bots: {} creature spawns usable as arrival points", count);
+        }
+
+        void FinishArrivals()
+        {
+            uint64 const nowMs = GameTime::GetGameTimeMS().count();
+            std::erase_if(_arrivals, [nowMs](NearbyArrival const& arrival)
+            {
+                Player* bot = ObjectAccessor::FindConnectedPlayer(arrival.bot);
+                if (!bot || nowMs > arrival.untilMs)
+                    return true;
+                if (!bot->IsInWorld() || bot->IsBeingTeleported())
+                    return false;
+                PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
+                if (botAI && !botAI->GetMaster() && !bot->GetGroup() && bot->GetMapId() == arrival.goal.GetMapId() &&
+                    bot->GetExactDist2d(&arrival.goal) < 500.0f)
+                    botAI->rpgInfo.ChangeToGoGrind(arrival.goal);
+                return true;
+            });
+        }
+
+        void Pass()
+        {
+            uint64 const nowMs = GameTime::GetGameTimeMS().count();
+            std::vector<Player*> humans;
+            std::vector<Player*> wanted;
+            for (auto const& [guid, player] : ObjectAccessor::GetPlayers())
+            {
+                if (!NearbyHuman(player))
+                    continue;
+                humans.push_back(player);
+                if (NearbyWanted(player))
+                    wanted.push_back(player);
+            }
+
+            std::erase_if(_movedAt, [nowMs, this](auto const& entry) { return nowMs - entry.second >= _settings.cooldownMs; });
+            std::erase_if(_stats, [](auto const& entry) { return !ObjectAccessor::FindConnectedPlayer(entry.first); });
+
+            std::vector<NearbyCandidate> candidates;
+            bool collected = false;
+            for (Player* player : wanted)
+            {
+                auto const started = std::chrono::steady_clock::now();
+                NearbyStats& stats = _stats[player->GetGUID()];
+                if (!stats.sinceMs)
+                    stats.sinceMs = nowMs;
+                uint32 const inRange = CountInRange(player);
+                ++stats.passes;
+                stats.inRange += inRange;
+                if (inRange < _settings.target)
+                {
+                    if (!collected)
+                    {
+                        collected = true;
+                        candidates = Candidates(humans);
+                    }
+                    BringOne(player, humans, candidates, stats, nowMs);
+                }
+                uint64 const micros = uint64(std::chrono::duration_cast<std::chrono::microseconds>(
+                    std::chrono::steady_clock::now() - started).count());
+                stats.micros += micros;
+                stats.maxMicros = std::max(stats.maxMicros, micros);
+                if (nowMs - stats.sinceMs >= 60000)
+                {
+                    LOG_INFO("playerbots.timing", "Nearby bots: {} (level {}, zone {}): {:.1f} in range on average over {} "
+                        "checks, {} moved, {} without a fitting bot, {} without a spot; {:.2f} ms a check (max {:.2f})",
+                        player->GetName(), uint32(player->GetLevel()), player->GetZoneId(),
+                        float(stats.inRange) / stats.passes, stats.passes, stats.moved, stats.noBot, stats.noSpot,
+                        float(stats.micros) / stats.passes / 1000.0f, float(stats.maxMicros) / 1000.0f);
+                    stats = NearbyStats();
+                }
+            }
+        }
+
+        uint32 CountInRange(Player* player) const
+        {
+            uint32 count = 0;
+            for (auto const& [guid, bot] : CoaWorld::RandomBots())
+                if (bot && bot->IsInWorld() && bot->GetMapId() == player->GetMapId() &&
+                    (!player->GetGroup() || bot->GetGroup() != player->GetGroup()) &&
+                    bot->GetExactDist2d(player) <= _settings.range)
+                    ++count;
+            for (NearbyArrival const& arrival : _arrivals)
+            {
+                Player* bot = ObjectAccessor::FindConnectedPlayer(arrival.bot);
+                if (bot && bot->IsBeingTeleported() && arrival.goal.GetMapId() == player->GetMapId() &&
+                    player->GetExactDist2d(&arrival.goal) <= _settings.range &&
+                    (bot->GetMapId() != player->GetMapId() || bot->GetExactDist2d(player) > _settings.range))
+                    ++count;
+            }
+            return count;
+        }
+
+        std::vector<NearbyCandidate> Candidates(std::vector<Player*> const& humans) const
+        {
+            std::vector<NearbyCandidate> candidates;
+            for (auto const& [guid, bot] : CoaWorld::RandomBots())
+            {
+                if (!CoaWorld::IsFreeBot(bot) || _movedAt.count(guid) || bot->GetTransport() ||
+                    CityDuels::IsDuellist(guid) || sCoaMissionMgr.IsOnMission(bot))
+                    continue;
+                PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
+                if (!botAI || !botAI->HasStrategy("new rpg", BOT_STATE_NON_COMBAT))
+                    continue;
+                bool const seen = std::any_of(humans.begin(), humans.end(), [this, bot = bot](Player* human)
+                {
+                    return human->GetMapId() == bot->GetMapId() &&
+                           human->GetExactDist2d(bot) < std::max(NEARBY_LEAVE_UNSEEN, _settings.range);
+                });
+                if (seen)
+                    continue;
+                AreaTableEntry const* zone = sAreaTableStore.LookupEntry(bot->GetZoneId());
+                candidates.push_back({ bot, bot->GetMapId(), zone && (zone->flags & AREA_FLAG_CAPITAL) });
+            }
+            for (size_t i = candidates.size(); i > 1; --i)
+                std::swap(candidates[i - 1], candidates[urand(0, uint32(i - 1))]);
+            return candidates;
+        }
+
+        void BringOne(Player* player, std::vector<Player*> const& humans, std::vector<NearbyCandidate>& candidates,
+            NearbyStats& stats, uint64 nowMs)
+        {
+            std::vector<NearbySpawn const*> arrivals;
+            std::vector<NearbySpawn const*> goals;
+            SpawnsAround(player, arrivals, goals);
+            if (arrivals.empty())
+            {
+                ++stats.noSpot;
+                return;
+            }
+
+            TeamId team = player->GetTeamId();
+            AreaTableEntry const* zone = sAreaTableStore.LookupEntry(player->GetZoneId());
+            bool const home = zone && zone->team == (team == TEAM_ALLIANCE ? 2u : 4u);
+            if (!home && player->GetLevel() >= NEARBY_ENEMY_MIN_LEVEL && urand(1, 100) <= _settings.enemyPct)
+                team = team == TEAM_ALLIANCE ? TEAM_HORDE : TEAM_ALLIANCE;
+
+            std::vector<size_t> order;
+            for (int32 tier = 0; tier < 3; ++tier)
+                for (size_t i = 0; i < candidates.size(); ++i)
+                {
+                    NearbyCandidate const& candidate = candidates[i];
+                    if (!candidate.bot || candidate.bot->GetTeamId() != team)
+                        continue;
+                    int32 const own = candidate.capital ? 2 : candidate.mapId == player->GetMapId() ? 0 : 1;
+                    if (own == tier)
+                        order.push_back(i);
+                }
+
+            uint32 botTries = 0;
+            for (size_t const index : order)
+            {
+                Player* bot = candidates[index].bot;
+                uint32 const level = bot->GetLevel();
+                std::vector<NearbySpawn const*> fitting;
+                for (NearbySpawn const* spawn : arrivals)
+                    if (spawn->level <= level + 1 && spawn->level + 3 >= level)
+                        fitting.push_back(spawn);
+                if (fitting.empty())
+                    continue;
+                if (++botTries > NEARBY_BOT_TRIES)
+                    break;
+
+                for (uint32 attempt = 0; attempt < NEARBY_SPOT_TRIES; ++attempt)
+                {
+                    NearbySpawn const& at = *fitting[urand(0, uint32(fitting.size() - 1))];
+                    WorldPosition goal(player->GetMapId(), player->GetPositionX(), player->GetPositionY(),
+                        player->GetPositionZ());
+                    if (!goals.empty())
+                    {
+                        NearbySpawn const& spot = *goals[urand(0, uint32(goals.size() - 1))];
+                        goal = WorldPosition(player->GetMapId(), spot.x, spot.y, spot.z);
+                    }
+                    float ground = 0.0f;
+                    if (!UsableSpot(player, humans, at, goal, ground))
+                        continue;
+                    if (Move(bot, player->GetMapId(), at, ground, goal, nowMs))
+                    {
+                        ++stats.moved;
+                        candidates[index].bot = nullptr;
+                        return;
+                    }
+                    break;
+                }
+            }
+            ++(botTries ? stats.noSpot : stats.noBot);
+        }
+
+        void SpawnsAround(Player* player, std::vector<NearbySpawn const*>& arrivals,
+            std::vector<NearbySpawn const*>& goals) const
+        {
+            float const x = player->GetPositionX(), y = player->GetPositionY(), z = player->GetPositionZ();
+            float const reach = _settings.range - 20.0f;
+            bool const moving = player->isMoving();
+            std::vector<NearbySpawn const*> ahead;
+            for (int32 cellX = NearbyCellOf(x - reach); cellX <= NearbyCellOf(x + reach); ++cellX)
+                for (int32 cellY = NearbyCellOf(y - reach); cellY <= NearbyCellOf(y + reach); ++cellY)
+                {
+                    auto const cell = _spawns.find(NearbyCellKey(player->GetMapId(), cellX, cellY));
+                    if (cell == _spawns.end())
+                        continue;
+                    for (NearbySpawn const& spawn : cell->second)
+                    {
+                        float const distance = player->GetExactDist2d(spawn.x, spawn.y);
+                        if (std::fabs(spawn.z - z) > NEARBY_MAX_CLIMB)
+                            continue;
+                        if (distance >= NEARBY_GOAL_MIN && distance <= NEARBY_GOAL_MAX)
+                            goals.push_back(&spawn);
+                        if (distance < NEARBY_ARRIVE_MIN || distance > reach)
+                            continue;
+                        arrivals.push_back(&spawn);
+                        if (moving && std::cos(player->GetAngle(spawn.x, spawn.y) - player->GetOrientation()) > 0.5f)
+                            ahead.push_back(&spawn);
+                    }
+                }
+            if (!ahead.empty())
+                arrivals = std::move(ahead);
+        }
+
+        static bool UsableSpot(Player* player, std::vector<Player*> const& humans, NearbySpawn const& at,
+            WorldPosition const& goal, float& ground)
+        {
+            for (Player* human : humans)
+                if (human->GetMapId() == player->GetMapId() && human->GetExactDist2d(at.x, at.y) < NEARBY_ARRIVE_MIN)
+                    return false;
+            Map* map = player->GetMap();
+            if (!map->IsGridLoaded(at.x, at.y))
+                return false;
+            ground = map->GetHeight(PHASEMASK_NORMAL, at.x, at.y, at.z + 2.0f);
+            if (ground <= INVALID_HEIGHT || std::fabs(ground - at.z) > 3.0f ||
+                map->IsInWater(PHASEMASK_NORMAL, at.x, at.y, ground, player->GetCollisionHeight()))
+                return false;
+            PathGenerator path(player);
+            path.CalculatePath(at.x, at.y, ground, goal.GetPositionX(), goal.GetPositionY(), goal.GetPositionZ(), false);
+            return path.GetPathType() == PATHFIND_NORMAL;
+        }
+
+        bool Move(Player* bot, uint32 mapId, NearbySpawn const& at, float ground, WorldPosition const& goal, uint64 nowMs)
+        {
+            PlayerbotAI* botAI = GET_PLAYERBOT_AI(bot);
+            bot->GetMotionMaster()->Clear();
+            botAI->Reset(true);
+            bot->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TELEPORTED | AURA_INTERRUPT_FLAG_CHANGE_MAP);
+            float const facing = std::atan2(goal.GetPositionY() - at.y, goal.GetPositionX() - at.x);
+            _movedAt[bot->GetGUID()] = nowMs;
+            if (!bot->TeleportTo(mapId, at.x, at.y, ground + 0.1f, facing))
+                return false;
+            _arrivals.push_back({ bot->GetGUID(), goal, nowMs + 30000 });
+            return true;
+        }
+
+        NearbySettings _settings;
+        uint32 _timer = 0;
+        uint32 _arrivalTimer = 0;
+        std::unordered_map<uint64, std::vector<NearbySpawn>> _spawns;
+        std::unordered_map<ObjectGuid, uint64> _movedAt;
+        std::unordered_map<ObjectGuid, NearbyStats> _stats;
+        std::vector<NearbyArrival> _arrivals;
+    };
+
+    NearbyBotManager& NearbyBots()
+    {
+        static NearbyBotManager manager;
+        return manager;
+    }
+}
+
+class WildcardNearbyBotsWorldScript : public WorldScript
+{
+public:
+    WildcardNearbyBotsWorldScript() : WorldScript("WildcardNearbyBotsWorldScript",
+        { WORLDHOOK_ON_AFTER_CONFIG_LOAD, WORLDHOOK_ON_STARTUP, WORLDHOOK_ON_UPDATE }) { }
+
+    void OnAfterConfigLoad(bool reload) override
+    {
+        if (reload)
+            NearbyBots().Load();
+    }
+
+    void OnStartup() override { NearbyBots().Load(); }
+
+    void OnUpdate(uint32 diff) override { NearbyBots().Update(diff); }
+};
+
+#endif
+'@.Replace("`r`n", "`n") + "`n") -NoNewline
