@@ -30565,3 +30565,818 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    new wcme_b55b_spell_hooks();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 56 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Tides of Battle (talent 37446, 284048 and Mystic Enchant 1693250; Mystic Enchant 3812, 978744): a Sinister Strike
+#   you use grants Ebb at 90% energy or more before its cost, Flow below, and takes the other away
+#   (wcme_b56a_player_hooks); the passive's own proc no longer grants Ebb on every melee ability
+#   (spell_wcme_b56a_tides_of_battle), and Ebb drains its share of maximum energy each second
+#   (spell_wcme_b56a_ebb_drain).
+# - Time Warp (ability 36539, 272171): while known, Blink (not Faerie Volley, which shares its flag) leaves a Temporal
+#   Anomaly (272180) at its start point, kept on the player (wcme_b56a_player_hooks); Time Warp takes you back there
+#   (spell_wcme_b56a_time_warp).
+# - Titan's Fury (talent 36645, 273662 and Mystic Enchant 1692655): each burn tick keeps every rune from coming back
+#   before Titan's Fury ends (spell_wcme_b56a_titans_fury_runes); the 12 sec limit is the rule's data.
+# - Titanic Mutilate (ability 36503, 271779 and 6 ranks; Mystic Enchant 4534 teaches it; the Legendary Mystic Enchant
+#   3507 teaches the 954064 chain): its hits gain the 20% against bleeding targets instead of poisoned ones
+#   (Spell::EffectWeaponDmg).
+# - Touchy Topic (talent 36518, 271940 and Mystic Enchant 1692545): a Water Elemental Freeze that deals damage grants
+#   its owner Fingers of Frost (74396) (spell_wcme_b56a_touchy_topic).
+Write-Host "Patch: ability review batch 56 group A (Tides of Battle, Time Warp, Titan's Fury, Titanic Mutilate,",
+    "Touchy Topic)"
+& {
+$file = 'core/src/server/game/Spells/SpellEffects.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$poison = "                    // fast check`n                    if (unitTarget->HasAuraState(AURA_STATE_DEADLY_POISON, m_spellInfo, m_caster))`n                        found = true;`n"
+if (([regex]::Matches($text, [regex]::Escape($poison))).Count -ne 1) { throw "Core changed: SpellEffects.cpp has no single Mutilate poison check" }
+$text = $text.Replace($poison,
+    "                    // Wildcard (patch 55): Titanic Mutilate's hands (271781, 271782, 271785-271796;`n" +
+    "                    // the Legendary copy's 954065, 954066, 954459-954474) need a bleed.`n" +
+    "                    if (m_spellInfo->Id == 271781 || m_spellInfo->Id == 271782 ||`n" +
+    "                        (m_spellInfo->Id >= 271785 && m_spellInfo->Id <= 271796) ||`n" +
+    "                        m_spellInfo->Id == 954065 || m_spellInfo->Id == 954066 ||`n" +
+    "                        (m_spellInfo->Id >= 954459 && m_spellInfo->Id <= 954474))`n" +
+    "                        found = unitTarget->HasAuraWithMechanic(1ULL << MECHANIC_BLEED);`n" +
+    "                    // fast check`n" +
+    "                    else if (unitTarget->HasAuraState(AURA_STATE_DEADLY_POISON, m_spellInfo, m_caster))`n" +
+    "                        found = true;`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 56 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB56A
+{
+static constexpr uint32 TidesOfBattle = 284048;
+static constexpr uint32 TidesOfBattleEnchant = 978744;
+static constexpr uint32 Ebb = 284050;
+static constexpr uint32 Flow = 284051;
+static constexpr uint32 EnchantEbb = 978746;
+static constexpr uint32 EnchantFlow = 978747;
+static constexpr std::array<uint32, 4> Tides = { { Ebb, Flow, EnchantEbb, EnchantFlow } };
+static constexpr uint32 EbbEnergyPct = 90;
+static constexpr uint32 TimeWarp = 272171;
+static constexpr uint32 TemporalAnomaly = 272180;
+static constexpr uint32 BlinkFamilyFlag = 0x10000;
+static constexpr float TimeWarpReach = 100.0f;
+static constexpr uint32 TouchyTopic = 271940;
+static constexpr uint32 FingersOfFrost = 74396;
+static constexpr uint32 TitansFury = 273680;
+
+struct AnomalyPoint : public DataMap::Base
+{
+    WorldLocation location;
+};
+
+std::string const AnomalyKey = "wcme_b56a_anomaly";
+
+bool IsBlink(SpellInfo const* spell)
+{
+    return spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[0] & BlinkFamilyFlag) &&
+        !(spell->SpellName[0] && std::string_view(spell->SpellName[0]) == "Faerie Volley");
+}
+
+bool IsSinisterStrike(SpellInfo const* spell)
+{
+    return spell->SpellName[0] && std::string_view(spell->SpellName[0]) == "Sinister Strike";
+}
+
+bool HasRunes(Player const* player)
+{
+    return player->getClass() == CLASS_HERO || player->IsClass(CLASS_DEATH_KNIGHT, CLASS_CONTEXT_ABILITY);
+}
+
+void SendRunes(Player* player)
+{
+    WorldPacket data(SMSG_RESYNC_RUNES, 4 + MAX_RUNES * 2);
+    data << uint32(MAX_RUNES);
+    for (uint8 i = 0; i < MAX_RUNES; ++i)
+    {
+        uint32 const base = player->GetRuneBaseCooldown(i, true);
+        uint32 const left = std::min(base, player->GetRuneCooldown(i));
+        data << uint8(player->GetCurrentRune(i));
+        data << uint8(base ? 255 * (base - left) / base : 255);
+    }
+    player->SendDirectMessage(&data);
+}
+}
+
+class wcme_b56a_player_hooks : public PlayerScript
+{
+public:
+    wcme_b56a_player_hooks() : PlayerScript("wcme_b56a_player_hooks", { PLAYERHOOK_ON_SPELL_CAST }) { }
+
+    void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
+    {
+        if (!spell || spell->IsTriggered())
+            return;
+        SpellInfo const* info = spell->GetSpellInfo();
+        if (info->PowerType == POWER_ENERGY)
+            GrantTide(player, info);
+        else if (WcmeB56A::IsBlink(info))
+            LeaveAnomaly(player);
+    }
+
+private:
+    static void GrantTide(Player* player, SpellInfo const* info)
+    {
+        bool const talent = player->HasAura(WcmeB56A::TidesOfBattle);
+        if ((!talent && !player->HasAura(WcmeB56A::TidesOfBattleEnchant)) || !WcmeB56A::IsSinisterStrike(info))
+            return;
+        uint32 const maxEnergy = player->GetMaxPower(POWER_ENERGY);
+        if (!maxEnergy)
+            return;
+        bool const ebb = player->GetPower(POWER_ENERGY) * 100 >= maxEnergy * WcmeB56A::EbbEnergyPct;
+        uint32 const tide = talent ? (ebb ? WcmeB56A::Ebb : WcmeB56A::Flow) :
+            (ebb ? WcmeB56A::EnchantEbb : WcmeB56A::EnchantFlow);
+        for (uint32 other : WcmeB56A::Tides)
+            if (other != tide)
+                player->RemoveAurasDueToSpell(other);
+        player->CastSpell(player, tide, true);
+    }
+
+    static void LeaveAnomaly(Player* player)
+    {
+        if (!player->HasSpell(WcmeB56A::TimeWarp))
+            return;
+        player->CustomData.GetDefault<WcmeB56A::AnomalyPoint>(WcmeB56A::AnomalyKey)->location =
+            player->GetWorldLocation();
+        player->AddAura(WcmeB56A::TemporalAnomaly, player);
+    }
+};
+
+class spell_wcme_b56a_tides_of_battle : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b56a_tides_of_battle);
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b56a_tides_of_battle::CheckProc);
+    }
+};
+
+class spell_wcme_b56a_ebb_drain : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b56a_ebb_drain);
+
+    void Drain(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        AuraEffect const* share = GetId() == WcmeB56A::EnchantEbb ? GetEffect(EFFECT_1) : aurEff;
+        uint32 const maxEnergy = owner->GetMaxPower(POWER_ENERGY);
+        if (!share || !maxEnergy)
+            return;
+        int32 const drain = int32(CalculatePct(maxEnergy, std::abs(share->GetAmount())));
+        if (drain > 0)
+            owner->ModifyPower(POWER_ENERGY, -drain);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b56a_ebb_drain::Drain, EFFECT_2, SPELL_AURA_ANY);
+    }
+};
+
+class spell_wcme_b56a_time_warp : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b56a_time_warp);
+
+    SpellCastResult CheckAnomaly()
+    {
+        Unit* caster = GetCaster();
+        WcmeB56A::AnomalyPoint const* point = caster->CustomData.Get<WcmeB56A::AnomalyPoint>(WcmeB56A::AnomalyKey);
+        if (!point || !caster->HasAura(WcmeB56A::TemporalAnomaly) ||
+            point->location.GetMapId() != caster->GetMapId() ||
+            caster->GetDistance(point->location) > WcmeB56A::TimeWarpReach)
+            return SPELL_FAILED_OUT_OF_RANGE;
+        return SPELL_CAST_OK;
+    }
+
+    void Return()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player)
+            return;
+        WcmeB56A::AnomalyPoint const* point = player->CustomData.Get<WcmeB56A::AnomalyPoint>(WcmeB56A::AnomalyKey);
+        if (!point)
+            return;
+        WorldLocation const destination = point->location;
+        player->CustomData.Erase(WcmeB56A::AnomalyKey);
+        player->RemoveAurasDueToSpell(WcmeB56A::TemporalAnomaly);
+        if (destination.GetMapId() != player->GetMapId())
+            return;
+        player->NearTeleportTo(destination.GetPositionX(), destination.GetPositionY(), destination.GetPositionZ(),
+            destination.GetOrientation());
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_b56a_time_warp::CheckAnomaly);
+        AfterCast += SpellCastFn(spell_wcme_b56a_time_warp::Return);
+    }
+};
+
+class spell_wcme_b56a_titans_fury_runes : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b56a_titans_fury_runes);
+
+    void BurnRunes(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player || !WcmeB56A::HasRunes(player))
+            return;
+        Aura const* fury = player->GetAura(WcmeB56A::TitansFury);
+        if (!fury || fury->GetDuration() <= 0)
+            return;
+        uint32 const remaining = uint32(fury->GetDuration());
+        bool burned = false;
+        for (uint8 i = 0; i < MAX_RUNES; ++i)
+        {
+            if (player->GetRuneCooldown(i) >= remaining)
+                continue;
+            player->SetRuneCooldown(i, remaining);
+            burned = true;
+        }
+        if (burned)
+            WcmeB56A::SendRunes(player);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_wcme_b56a_titans_fury_runes::BurnRunes, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+class spell_wcme_b56a_touchy_topic : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b56a_touchy_topic);
+
+    bool _granted = false;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB56A::FingersOfFrost });
+    }
+
+    void GrantFingers()
+    {
+        Unit* caster = GetCaster();
+        if (_granted || !caster || GetHitDamage() <= 0)
+            return;
+        Unit* owner = caster->GetOwner();
+        if (!owner || !owner->IsAlive() || !owner->HasAura(WcmeB56A::TouchyTopic))
+            return;
+        _granted = true;
+        owner->CastSpell(owner, WcmeB56A::FingersOfFrost, true);
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_wcme_b56a_touchy_topic::GrantFingers);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b56a_player_hooks();`n" +
+    "    RegisterSpellScript(spell_wcme_b56a_tides_of_battle);`n" +
+    "    RegisterSpellScript(spell_wcme_b56a_ebb_drain);`n" +
+    "    RegisterSpellScript(spell_wcme_b56a_time_warp);`n" +
+    "    RegisterSpellScript(spell_wcme_b56a_titans_fury_runes);`n" +
+    "    RegisterSpellScript(spell_wcme_b56a_touchy_topic);`n")
+Set-Content $file $text -NoNewline
+}
+
+
+# ---- Ability review, batch 56 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Transference of Guilt (talent 37485, 284368 and Mystic Enchant 1693271; Mystic Enchant 3874, 979755 through its
+#   twin): Righteous Defense (31789) on an ally sends its effect 0 share (20%, +10 with the talent) of the threat that
+#   ally makes to the paladin while it lasts (spell_wcme_b56b_righteous_defense_threat); the CoA Righteous Defense
+#   (1131789) gives the same share for that buff's 10 sec (spell_wcme_b56b_righteous_defense_share).
+# - Tundra Tracker (talent 36965, 277493 and Mystic Enchant 1693451): each hunter Shot you cast adds a stack of 277488,
+#   Steady Shot three, without refreshing it; reaching 9 uses it up and grants Fingers of Frost when you know the talent
+#   (spell_wcme_b56b_tundra_tracker).
+# - Undaunted (talent 36770, 275136 and Mystic Enchant 1692743; Mystic Enchant 3806, 978721): every Last Stand copy
+#   clears your Stagger (20232) and, with 978721, makes Victory Rush usable (32216)
+#   (spell_wcme_b56b_undaunted_last_stand); with 978721 each Victory Rush takes 40 sec off the Last Stand copies
+#   (spell_wcme_b56b_undaunted_victory_rush; stock Last Stand's cut is file 016's enchant action).
+# - Twist of Faith (talent 41882, 290460 and Mystic Enchant 1693471): each cast of a seal of Righteousness, Command,
+#   Vengeance or Corruption, Fervor or Arcane Wrath goes on a 10 sec cooldown, and one cast while another of them is up
+#   gives that previous seal's Echo for 10 sec (spell_wcme_b56b_twist_of_faith_seal); an Echo is no seal of its own and
+#   adds its seal's melee effect (spell_wcme_b56b_twist_of_faith_echo).
+Write-Host "Patch: ability review batch 56 group B (Transference of Guilt, Tundra Tracker, Undaunted,",
+    "Twist of Faith)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 56 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB56B
+{
+static constexpr uint32 TundraTracker = 277488;
+static constexpr uint32 TundraTrackerFull = 9;
+static constexpr uint32 SteadyShotStacks = 3;
+static constexpr std::array<uint32, 4> FingersOfFrostTalents = { { 44545, 44543, 1144545, 1144543 } };
+static constexpr uint32 UndauntedTalent = 275136;
+static constexpr uint32 UndauntedLegendary = 978721;
+static constexpr uint32 Stagger = 20232;
+static constexpr uint32 Victorious = 32216;
+static constexpr int32 LastStandCut = -40000;
+static constexpr std::array<uint32, 3> LastStandCopies = { { 1112975, 1212975, 1462975 } };
+static constexpr uint32 RighteousDefense = 31789;
+static constexpr uint32 RighteousDefenseCoA = 1131789;
+static constexpr Milliseconds RighteousDefenseShareTime = 10s;
+static constexpr uint32 TwistOfFaith = 290460;
+static constexpr uint32 SealCooldownMs = 10000;
+static constexpr uint32 PaladinIconRighteousVengeance = 3025;
+static constexpr uint32 PaladinIconHammerOfTheRighteous = 3023;
+static constexpr uint32 PaladinIconJudgementsOfTheJust = 3015;
+static constexpr uint32 WildcardRighteousness = 21084;
+static constexpr uint32 RighteousnessStrike = 25742;
+static constexpr uint32 FervorStrike = 272085;
+static constexpr uint32 ArcaneWrathStrike = 277856;
+static constexpr uint32 HolyVengeance = 31803;
+static constexpr uint32 VengeanceStrike = 42463;
+static constexpr uint32 BloodCorruption = 53742;
+static constexpr uint32 CorruptionStrike = 53739;
+
+std::string const RighteousDefenseShareKey = "wcme_b56b_righteous_defense_share";
+
+struct RighteousDefenseShares : public DataMap::Base
+{
+    std::unordered_map<ObjectGuid, uint32> casts;
+};
+
+enum class SealKind : uint8
+{
+    Command,
+    Righteousness,
+    Vengeance,
+    Corruption,
+    Fervor,
+    ArcaneWrath
+};
+
+struct TwistedSeal
+{
+    uint32 seal;
+    SealKind kind;
+};
+
+static constexpr std::array<TwistedSeal, 22> TwistedSeals = { {
+    { 20375, SealKind::Command }, { 1120375, SealKind::Command }, { 1120376, SealKind::Command },
+    { 1120377, SealKind::Command }, { 1120378, SealKind::Command }, { 1120379, SealKind::Command },
+    { 1470375, SealKind::Command }, { 1470376, SealKind::Command }, { 1470377, SealKind::Command },
+    { 1470378, SealKind::Command }, { 1470379, SealKind::Command },
+    { 21084, SealKind::Righteousness }, { 1121084, SealKind::Righteousness },
+    { 31801, SealKind::Vengeance }, { 1131801, SealKind::Vengeance },
+    { 53736, SealKind::Corruption }, { 1153736, SealKind::Corruption },
+    { 272087, SealKind::Fervor }, { 954425, SealKind::Fervor }, { 1569826, SealKind::Fervor },
+    { 277854, SealKind::ArcaneWrath }, { 984284, SealKind::ArcaneWrath } } };
+
+static constexpr std::array<uint32, 6> Echoes = { { 290461, 290462, 290463, 290464, 290466, 290467 } };
+
+uint32 EchoOf(SealKind kind)
+{
+    return Echoes[static_cast<uint8>(kind)];
+}
+
+TwistedSeal const* FindTwistedSeal(uint32 spellId)
+{
+    for (TwistedSeal const& seal : TwistedSeals)
+        if (seal.seal == spellId)
+            return &seal;
+    return nullptr;
+}
+
+bool IsHunterShot(SpellInfo const* spell)
+{
+    if (spell->SpellFamilyName != SPELLFAMILY_HUNTER || spell->IsPassive() || !spell->SpellName[LOCALE_enUS])
+        return false;
+    std::string_view const name = spell->SpellName[LOCALE_enUS];
+    return name.find("Shot") != std::string_view::npos && name.find("Shots") == std::string_view::npos &&
+        name != "Auto Shot";
+}
+
+bool IsSteadyShot(SpellInfo const* spell)
+{
+    return spell->SpellName[LOCALE_enUS] && std::string_view(spell->SpellName[LOCALE_enUS]) == "Steady Shot";
+}
+
+void GrantFingersOfFrost(Unit* owner)
+{
+    for (uint32 talent : FingersOfFrostTalents)
+    {
+        if (!owner->GetAura(talent, owner->GetGUID()))
+            continue;
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(talent);
+        if (info && info->Effects[EFFECT_0].TriggerSpell)
+            owner->CastSpell(owner, info->Effects[EFFECT_0].TriggerSpell, true);
+        return;
+    }
+}
+}
+
+class spell_wcme_b56b_righteous_defense_threat : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b56b_righteous_defense_threat);
+
+    void Redirect(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* ally = GetTarget();
+        ObjectGuid const paladin = GetCasterGUID();
+        if (paladin.IsEmpty() || paladin == ally->GetGUID() || aurEff->GetAmount() <= 0)
+            return;
+        ally->GetThreatMgr().RegisterRedirectThreat(GetId(), paladin, uint32(std::min(aurEff->GetAmount(), 100)));
+    }
+
+    void Release(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->GetThreatMgr().UnregisterRedirectThreat(GetId(), GetCasterGUID());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b56b_righteous_defense_threat::Redirect, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b56b_righteous_defense_threat::Release, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b56b_tundra_tracker : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b56b_tundra_tracker);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB56B::TundraTracker });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Spell const* cast = eventInfo.GetProcSpell();
+        if (!spell || !cast || cast->IsTriggered() || !(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST) ||
+            eventInfo.GetActor() != owner || !WcmeB56B::IsHunterShot(spell))
+            return false;
+        Aura* tracker = owner->GetAura(WcmeB56B::TundraTracker, owner->GetGUID());
+        uint32 const stacks = (tracker ? tracker->GetStackAmount() : 0) +
+            (WcmeB56B::IsSteadyShot(spell) ? WcmeB56B::SteadyShotStacks : 1);
+        if (stacks >= WcmeB56B::TundraTrackerFull)
+        {
+            if (tracker)
+                tracker->Remove();
+            WcmeB56B::GrantFingersOfFrost(owner);
+            return false;
+        }
+        if (!tracker)
+            tracker = owner->AddAura(WcmeB56B::TundraTracker, owner);
+        if (tracker)
+            tracker->SetStackAmount(uint8(stacks));
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b56b_tundra_tracker::CheckProc);
+    }
+};
+
+class spell_wcme_b56b_undaunted_last_stand : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b56b_undaunted_last_stand);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB56B::Stagger, WcmeB56B::Victorious });
+    }
+
+    void ClearStagger()
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        bool const legendary = caster->GetAura(WcmeB56B::UndauntedLegendary, caster->GetGUID()) != nullptr;
+        if (!legendary && !caster->GetAura(WcmeB56B::UndauntedTalent, caster->GetGUID()))
+            return;
+        caster->RemoveAurasDueToSpell(WcmeB56B::Stagger, caster->GetGUID());
+        if (legendary)
+            caster->CastSpell(caster, WcmeB56B::Victorious, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b56b_undaunted_last_stand::ClearStagger);
+    }
+};
+
+class spell_wcme_b56b_undaunted_victory_rush : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b56b_undaunted_victory_rush);
+
+    void ShortenLastStand()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player || !player->GetAura(WcmeB56B::UndauntedLegendary, player->GetGUID()))
+            return;
+        player->RemoveAurasDueToSpell(WcmeB56B::Victorious, player->GetGUID());
+        for (uint32 lastStand : WcmeB56B::LastStandCopies)
+            if (player->HasSpellCooldown(lastStand))
+                player->ModifySpellCooldown(lastStand, WcmeB56B::LastStandCut);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b56b_undaunted_victory_rush::ShortenLastStand);
+    }
+};
+
+class spell_wcme_b56b_righteous_defense_share : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b56b_righteous_defense_share);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB56B::RighteousDefense });
+    }
+
+    void ShareThreat(SpellEffIndex /*effIndex*/)
+    {
+        Unit* paladin = GetCaster();
+        Unit* ally = GetHitUnit();
+        if (!paladin || !ally || ally == paladin)
+            return;
+        SpellInfo const* share = sSpellMgr->GetSpellInfo(WcmeB56B::RighteousDefense);
+        int32 const pct = int32(paladin->ApplyEffectModifiers(GetSpellInfo(), EFFECT_0,
+            float(share->Effects[EFFECT_0].CalcValue())));
+        if (pct <= 0)
+            return;
+        ObjectGuid const paladinGuid = paladin->GetGUID();
+        uint32 const cast = ++ally->CustomData.GetDefault<WcmeB56B::RighteousDefenseShares>(
+            WcmeB56B::RighteousDefenseShareKey)->casts[paladinGuid];
+        ally->GetThreatMgr().RegisterRedirectThreat(WcmeB56B::RighteousDefenseCoA, paladinGuid,
+            uint32(std::min(pct, 100)));
+        ally->m_Events.AddEventAtOffset([ally, paladinGuid, cast]()
+        {
+            WcmeB56B::RighteousDefenseShares* shares =
+                ally->CustomData.Get<WcmeB56B::RighteousDefenseShares>(WcmeB56B::RighteousDefenseShareKey);
+            if (!shares || shares->casts[paladinGuid] != cast)
+                return;
+            shares->casts.erase(paladinGuid);
+            ally->GetThreatMgr().UnregisterRedirectThreat(WcmeB56B::RighteousDefenseCoA, paladinGuid);
+        }, WcmeB56B::RighteousDefenseShareTime);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b56b_righteous_defense_share::ShareThreat, EFFECT_0,
+            SPELL_EFFECT_DUMMY);
+    }
+};
+
+class spell_wcme_b56b_twist_of_faith_echo : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b56b_twist_of_faith_echo);
+
+public:
+    void SetSeal(uint32 seal)
+    {
+        _seal = WcmeB56B::FindTwistedSeal(seal);
+    }
+
+private:
+    WcmeB56B::TwistedSeal const* _seal = nullptr;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        SpellInfo* echo = const_cast<SpellInfo*>(spellInfo);
+        echo->SpellFamilyFlags = flag96();
+        echo->_spellSpecific = echo->LoadSpellSpecific();
+        echo->_auraState = echo->LoadAuraState();
+        return ValidateSpellInfo({ WcmeB56B::RighteousnessStrike, WcmeB56B::FervorStrike,
+            WcmeB56B::ArcaneWrathStrike, WcmeB56B::HolyVengeance, WcmeB56B::VengeanceStrike,
+            WcmeB56B::BloodCorruption, WcmeB56B::CorruptionStrike });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* target = eventInfo.GetProcTarget();
+        DamageInfo* damage = eventInfo.GetDamageInfo();
+        if (!_seal || !target || !target->IsAlive() || !damage || !damage->GetDamage() ||
+            eventInfo.GetTriggerAuraSpell())
+            return false;
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell)
+            return damage->GetAttackType() == BASE_ATTACK;
+        if (spell->SpellFamilyName != SPELLFAMILY_PALADIN)
+            return false;
+        if (_seal->kind == WcmeB56B::SealKind::Command)
+            return spell->SpellIconID != WcmeB56B::PaladinIconRighteousVengeance;
+        if (_seal->kind == WcmeB56B::SealKind::Vengeance || _seal->kind == WcmeB56B::SealKind::Corruption)
+        {
+            if (spell->SpellFamilyFlags[0] & 0x800000)
+                return GetTarget()->GetAuraEffect(SPELL_AURA_ADD_FLAT_MODIFIER, SPELLFAMILY_PALADIN,
+                    WcmeB56B::PaladinIconJudgementsOfTheJust, 0) != nullptr;
+            return !(spell->SpellFamilyFlags[1] & 0x800);
+        }
+        return true;
+    }
+
+    void Echo(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* paladin = GetTarget();
+        Unit* target = eventInfo.GetProcTarget();
+        AuraEffect const* source = GetEffect(EFFECT_0);
+        switch (_seal->kind)
+        {
+            case WcmeB56B::SealKind::Command:
+                StrikeCommand(paladin, target, eventInfo.GetSpellInfo(), source);
+                break;
+            case WcmeB56B::SealKind::Righteousness:
+                StrikeRighteousness(paladin, target, source);
+                break;
+            case WcmeB56B::SealKind::Fervor:
+                StrikeWildcard(paladin, target, WcmeB56B::FervorStrike, SPELL_SCHOOL_MASK_FIRE, source);
+                break;
+            case WcmeB56B::SealKind::ArcaneWrath:
+                StrikeWildcard(paladin, target, WcmeB56B::ArcaneWrathStrike, SPELL_SCHOOL_MASK_ARCANE, source);
+                break;
+            case WcmeB56B::SealKind::Vengeance:
+            case WcmeB56B::SealKind::Corruption:
+                StrikeVengeance(paladin, target, eventInfo, source);
+                break;
+        }
+    }
+
+    void StrikeCommand(Unit* paladin, Unit* target, SpellInfo const* spell, AuraEffect const* source)
+    {
+        SpellInfo const* seal = sSpellMgr->GetSpellInfo(_seal->seal);
+        if (!seal || !seal->Effects[EFFECT_0].TriggerSpell)
+            return;
+        int32 const targets = spell && spell->SpellFamilyName == SPELLFAMILY_PALADIN &&
+            (spell->SpellFamilyFlags[1] & 0x60000) ? 1 : 3;
+        paladin->CastCustomSpell(seal->Effects[EFFECT_0].TriggerSpell, SPELLVALUE_MAX_TARGETS, targets, target, true,
+            nullptr, source);
+    }
+
+    void StrikeRighteousness(Unit* paladin, Unit* target, AuraEffect const* source)
+    {
+        bool const wildcard = _seal->seal == WcmeB56B::WildcardRighteousness;
+        float const attackPower = paladin->GetTotalAttackPowerValue(BASE_ATTACK);
+        int32 const holy = paladin->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY) +
+            target->SpellBaseDamageBonusTaken(SPELL_SCHOOL_MASK_HOLY);
+        float const apShare = wildcard ? 0.0085f : 0.022f;
+        float const spShare = wildcard ? 0.072f : 0.044f;
+        int32 const amount = std::max<int32>(0, int32((attackPower * apShare + spShare * holy) *
+            paladin->GetAttackTime(BASE_ATTACK) / 1000)) + (wildcard ? 1 : 0);
+        paladin->CastCustomSpell(sSpellMgr->GetSpellTwinFor(WcmeB56B::RighteousnessStrike, _seal->seal),
+            SPELLVALUE_BASE_POINT0, amount, target, true, nullptr, source);
+    }
+
+    void StrikeWildcard(Unit* paladin, Unit* target, uint32 strike, SpellSchoolMask school, AuraEffect const* source)
+    {
+        float const attackPower = paladin->GetTotalAttackPowerValue(BASE_ATTACK);
+        int32 const spellPower = paladin->SpellBaseDamageBonusDone(school);
+        float const weaponSpeed = paladin->GetAttackTime(BASE_ATTACK) / 1000.0f;
+        int32 const amount = std::max<int32>(1, int32(1 + weaponSpeed * (0.0085f * attackPower + 0.072f * spellPower)));
+        paladin->CastCustomSpell(sSpellMgr->GetSpellTwinFor(strike, _seal->seal), SPELLVALUE_BASE_POINT0, amount,
+            target, true, nullptr, source);
+    }
+
+    void StrikeVengeance(Unit* paladin, Unit* target, ProcEventInfo& eventInfo, AuraEffect const* source)
+    {
+        bool const vengeance = _seal->kind == WcmeB56B::SealKind::Vengeance;
+        uint32 const strike = sSpellMgr->GetSpellTwinFor(vengeance ? WcmeB56B::VengeanceStrike :
+            WcmeB56B::CorruptionStrike, _seal->seal);
+        SpellInfo const* strikeInfo = sSpellMgr->GetSpellInfo(strike);
+        if (AuraEffect const* dot = target->GetAuraEffect(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_PALADIN, 0, 0x800, 0,
+            paladin->GetGUID()))
+            if (strikeInfo && dot->GetSpellInfo()->StackAmount)
+                paladin->CastCustomSpell(strike, SPELLVALUE_BASE_POINT0, strikeInfo->Effects[EFFECT_0].CalcValue() *
+                    dot->GetBase()->GetStackAmount() / int32(dot->GetSpellInfo()->StackAmount), target, true, nullptr,
+                    source);
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!(eventInfo.GetTypeMask() & PROC_FLAG_DONE_MELEE_AUTO_ATTACK) &&
+            (!spell || spell->SpellIconID != WcmeB56B::PaladinIconHammerOfTheRighteous))
+            return;
+        paladin->CastSpell(target, sSpellMgr->GetSpellTwinFor(vengeance ? WcmeB56B::HolyVengeance :
+            WcmeB56B::BloodCorruption, _seal->seal), true, nullptr, source);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b56b_twist_of_faith_echo::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b56b_twist_of_faith_echo::Echo);
+    }
+};
+
+class spell_wcme_b56b_twist_of_faith_seal : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b56b_twist_of_faith_seal);
+
+    uint32 _previous = 0;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo(WcmeB56B::Echoes);
+    }
+
+    bool Twisting()
+    {
+        Unit* caster = GetCaster();
+        return caster && caster->IsPlayer() && !GetSpell()->IsTriggered() &&
+            caster->HasAura(WcmeB56B::TwistOfFaith);
+    }
+
+    void RememberSeal()
+    {
+        WcmeB56B::TwistedSeal const* cast = WcmeB56B::FindTwistedSeal(GetSpellInfo()->Id);
+        if (!cast || !Twisting())
+            return;
+        Unit* caster = GetCaster();
+        for (WcmeB56B::TwistedSeal const& seal : WcmeB56B::TwistedSeals)
+        {
+            if (seal.kind == cast->kind || !caster->GetAura(seal.seal, caster->GetGUID()))
+                continue;
+            _previous = seal.seal;
+            return;
+        }
+    }
+
+    static void LockSeals(Player* player, WcmeB56B::SealKind kind)
+    {
+        PacketCooldowns cooldowns;
+        for (WcmeB56B::TwistedSeal const& seal : WcmeB56B::TwistedSeals)
+        {
+            if (seal.kind != kind)
+                continue;
+            for (uint32 rank = sSpellMgr->GetFirstSpellInChain(seal.seal); rank;
+                rank = sSpellMgr->GetNextSpellInChain(rank))
+                cooldowns[rank] = WcmeB56B::SealCooldownMs;
+        }
+        for (auto const& [spellId, cooldown] : cooldowns)
+            player->AddSpellCooldown(spellId, 0, cooldown, true);
+        WorldPacket packet;
+        player->BuildCooldownPacket(packet, SPELL_COOLDOWN_FLAG_NONE, cooldowns);
+        player->SendDirectMessage(&packet);
+    }
+
+    void Twist()
+    {
+        WcmeB56B::TwistedSeal const* cast = WcmeB56B::FindTwistedSeal(GetSpellInfo()->Id);
+        if (!cast || !Twisting())
+            return;
+        Player* player = GetCaster()->ToPlayer();
+        LockSeals(player, cast->kind);
+        WcmeB56B::TwistedSeal const* previous = WcmeB56B::FindTwistedSeal(_previous);
+        if (!previous)
+        {
+            player->RemoveAurasDueToSpell(WcmeB56B::EchoOf(cast->kind), player->GetGUID());
+            return;
+        }
+        for (uint32 echo : WcmeB56B::Echoes)
+            player->RemoveAurasDueToSpell(echo, player->GetGUID());
+        if (Aura* echo = player->AddAura(WcmeB56B::EchoOf(previous->kind), player))
+            if (auto* script = echo->GetScript<spell_wcme_b56b_twist_of_faith_echo>(
+                "spell_wcme_b56b_twist_of_faith_echo"))
+                script->SetSeal(previous->seal);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_b56b_twist_of_faith_seal::RememberSeal);
+        AfterCast += SpellCastFn(spell_wcme_b56b_twist_of_faith_seal::Twist);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b56b_righteous_defense_threat);`n" +
+    "    RegisterSpellScript(spell_wcme_b56b_tundra_tracker);`n" +
+    "    RegisterSpellScript(spell_wcme_b56b_undaunted_last_stand);`n" +
+    "    RegisterSpellScript(spell_wcme_b56b_undaunted_victory_rush);`n" +
+    "    RegisterSpellScript(spell_wcme_b56b_righteous_defense_share);`n" +
+    "    RegisterSpellScript(spell_wcme_b56b_twist_of_faith_echo);`n" +
+    "    RegisterSpellScript(spell_wcme_b56b_twist_of_faith_seal);`n")
+Set-Content $file $text -NoNewline
+}
