@@ -2,7 +2,8 @@
 -- into one, now teach a working spell of the same name instead. A transform adds the new ability next to the old
 -- one rather than replacing it.
 -- Dragon Charge (852206) and Lava Sweep (852201) no longer teach a namesake (3 Dec 2026, taught-spell doubles option
--- 1): their own spells (271897, 271579) now do their whole tooltips (patch 55, sql 217).
+-- 1): their own spells (271897, 271579) now do their whole tooltips (patch 55, sql 217). Nor does Warbreaker (852368,
+-- 21 Dec 2026): 982208 was a movement speed buff, and its own Warbreaker (284476) works since sql 375.
 INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
 (983635, 983636, 'Aftershock: teaches working Tectonic Shockwave 983636 (transform)'),
 (954081, 954082, 'Deconstruction: teaches working Deconstruct 954082 (transform)'),
@@ -46,7 +47,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (851994, 903243, 'Shadow Slam: teaches working Shadow Slam 903243 (teaches, instead of broken 903110)'),
 (852402, 983049, 'Stone Shard: teaches working Stone Shard 983049 (teaches, instead of broken 285085)'),
 (1398256, 1155166, 'Tidal Force: teaches working Tidal Force 1155166 (teaches, instead of broken 1505198)'),
-(852368, 982208, 'Warbreaker: teaches working Warbreaker 982208 (teaches, instead of broken 284476)'),
 (852345, 901047, 'Wave of Despair: teaches working Wave of Despair 901047 (teaches, instead of broken 283182)'),
 (1591156, 1590873, 'Black Widow Strike: teaches working Black Widow Strike 1590873 (transform)'),
 (1590905, 1568910, 'Lava Sweep: teaches working Lava Sweep 1568910 (transform)');
