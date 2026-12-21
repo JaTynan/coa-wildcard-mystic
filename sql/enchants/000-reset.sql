@@ -364,13 +364,15 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 -- Spell group we add (file 378: the two Demoralizing Banner auras do not stack), id 2190275.
 DELETE FROM `spell_group` WHERE `id` IN (2190275);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190275);
--- Core rows that file 379 replaces (Moonkin Form's passive 24905; the Faerie Fire (Feral) strikes 60089 and 1160089),
--- put back as the core ships them.
+-- Core rows that file 379 replaces (Moonkin Form's passive 24905; Revitalize -48539, as pending migration 20261003_30
+-- leaves it; the Faerie Fire (Feral) strikes 60089 and 1160089), put back as the core ships them.
 REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
-    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
-    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
-(24905, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x2, 0x2, 0x0, 0, 15, 0, 0, 0);
-INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(24905, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x2, 0x2, 0x0, 0, 15, 0, 0, 0),
+(-48539, 0, 0, 0x0, 0x0, 0x0, 0x44000, 0x2, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0);
+INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`,
+    `comments`) VALUES
 (60089,0,0,0.15,0,'Druid - Faerie Fire (feral),\n damage'),
 (1160089,0,0,0.05,0,'Warcraft Reborn Druid - Faerie Fire (Feral)');
 DELETE FROM `wcme_owned`;

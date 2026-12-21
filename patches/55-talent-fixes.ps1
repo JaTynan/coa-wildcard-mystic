@@ -33734,13 +33734,12 @@ Set-Content $file $text -NoNewline
 }
 
 # ---- Ability review, batch 61 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
-# - Nature's Grasp (16689 and its ranks to 53312, CoA 1116689 to 1153312): a hit only roots the attacker, and only uses
-#   a charge, when the attacker is within 15 yards and not rooted already (spell_wcme_b61a_natures_grasp).
-# - Berserk (50334, CoA 1150334): casting it clears every obtainable Mangle (Bear) rank's cooldown, stock 2-6 and CoA
-#   included (spell_wcme_b61a_berserk_mangle); while 50334 is up Savage Defense absorbs twice as much
+# - Nature's Grasp (16689 and its ranks to 53312): a hit only roots the attacker, and only uses a charge, when the
+#   attacker is within 15 yards and not rooted already (spell_wcme_b61a_natures_grasp); CoA copies keep their own text.
+# - Berserk (50334, CoA 1150334): casting it clears every obtainable Mangle (Bear) rank's cooldown, the nine stock and
+#   five CoA ranks (spell_wcme_b61a_berserk_mangle); while 50334 is up Savage Defense absorbs twice as much
 #   (spell_dru_savage_defense).
-# - Faerie Fire (Feral) (16857, CoA 1116857): the CoA Bear Form strike 1160089 is cast like 60089 (Spell.cpp), and
-#   16857 lasts at most 20 sec on players (SpellMgr.cpp).
+# - Faerie Fire (Feral) (16857, CoA 1116857): the CoA Bear Form strike 1160089 is cast like 60089 (Spell.cpp).
 # - Heart of the Wild (17003-17005): Cat Form gets the rank's own attack power value (24900) and Bear Form no second
 #   stamina bonus where the form passive already carries the talent's (SpellAuraEffects.cpp HandleShapeshiftBoosts).
 Write-Host "Patch: ability review batch 61 group A (Nature's Grasp, Berserk, Faerie Fire (Feral), Heart of the Wild)"
@@ -33757,6 +33756,7 @@ $class = @'
 namespace WcmeB61A
 {
 static constexpr float NaturesGraspReach = 15.0f;
+static constexpr uint32 NaturesGraspStockFirstRank = 16689;
 static constexpr std::array<uint32, 14> MangleBearRanks = { { 33878, 302031, 302032, 302033, 302034, 33986, 33987,
     48563, 48564, 1133878, 1133986, 1133987, 1148563, 1148564 } };
 }
@@ -33767,6 +33767,8 @@ class spell_wcme_b61a_natures_grasp : public AuraScript
 
     bool CheckProc(ProcEventInfo& eventInfo)
     {
+        if (GetSpellInfo()->GetFirstRankSpell()->Id != WcmeB61A::NaturesGraspStockFirstRank)
+            return true;
         Unit* owner = GetTarget();
         Unit* attacker = eventInfo.GetActor();
         return attacker && attacker != owner && owner->IsWithinDist(attacker, WcmeB61A::NaturesGraspReach) &&
@@ -33833,17 +33835,6 @@ $text = $text.Replace($strike, "        // Fearie Fire (Feral) - damage`n" +
     "        if (m_preCastSpell == 60089 || m_preCastSpell == 1160089)`n")
 Set-Content $file $text -NoNewline
 
-$file = 'core/src/server/game/Spells/SpellMgr.cpp'
-$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
-$limit = "    // Explicit diminishing duration`n    switch (spellproto->SpellFamilyName)`n"
-if (([regex]::Matches($text, [regex]::Escape($limit))).Count -ne 1) {
-    throw "Core changed: SpellMgr.cpp has no single explicit diminishing duration switch"
-}
-$text = $text.Replace($limit,
-    "    // Wildcard (patch 55): Faerie Fire (Feral) states 20 sec against players.`n" +
-    "    if (spellproto->Id == 16857)`n        return 20 * IN_MILLISECONDS;`n`n" + $limit)
-Set-Content $file $text -NoNewline
-
 $file = 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp'
 $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
 $wild = "                        int32 HotWMod = (*i)->GetAmount() / 2; " +
@@ -33870,7 +33861,8 @@ Set-Content $file $text -NoNewline
 
 # ---- Ability review, batch 61 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
 # - Survival of the Fittest (talent 40820, 33853-33856): the armour part comes only from the core's 62069 (its sql row
-#   turns the stock ranks' second bonus off), and 62069, 66530 and 1166530 now raise cloth and leather armour only.
+#   turns the stock ranks' second bonus off), and 62069, 66530 and 1166530 now raise cloth and leather armour only,
+#   as does Moonkin Form's passive 24905 (its text names cloth and leather).
 # - Improved Barkskin (talent 41035, 63410-63411): the armour passive (66530, CoA 1166530) follows the learned rank,
 #   so Wildcard Heroes get it too, and comes back at login and after learning (spell_wcme_b61b_improved_barkskin).
 # - Living Spirit (talent 40823, 34153): Rejuvenation ticks heal 50% more on targets under half health
@@ -33960,7 +33952,8 @@ $familyScope = @'
         return 0;
 '@
 $clothLeather = @'
-    if (_spellInfo && (_spellInfo->Id == 62069 || _spellInfo->Id == 66530 || _spellInfo->Id == 1166530))
+    if (_spellInfo && (_spellInfo->Id == 24905 || _spellInfo->Id == 62069 || _spellInfo->Id == 66530 ||
+        _spellInfo->Id == 1166530))
         return EffectIndex == EFFECT_0 && IsAura(SPELL_AURA_MOD_BASE_RESISTANCE_PCT) &&
             MiscValue == SPELL_SCHOOL_MASK_NORMAL ? 6 : 0;
 

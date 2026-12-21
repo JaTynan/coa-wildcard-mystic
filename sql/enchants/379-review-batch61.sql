@@ -3,18 +3,18 @@
 -- 1. Moonkin Form (ability 40518, 24858; its passive 24905): the passive's mana return now rolls on every direct
 --    damaging spell that hits (normal or critical), at the passive's own 33% chance, instead of 15 procs a minute on
 --    critical hits only (live after a restart). The core's single-target check (spell_dru_moonkin_form_passive_proc)
---    stays. The CoA copy (1124858, passive 1124905) says critical strikes and keeps the core's row.
--- 2. Nature's Grasp (ability 40224, 16689 and its ranks to 53312; the CoA ranks 1116689 to 1153312): with the build
---    a hit only roots the attacker, and only uses a charge, when the attacker is within 15 yards and is not rooted
---    already (spell_wcme_b61a_natures_grasp).
+--    stays. With the build its armour bonus counts cloth and leather items only, as its text says (patch 55 group
+--    B). The CoA copy (1124858, passive 1124905) says critical strikes and items, and keeps the core's row.
+-- 2. Nature's Grasp (ability 40224, 16689 and its ranks to 53312): with the build a hit only roots the attacker, and
+--    only uses a charge, when the attacker is within 15 yards and is not rooted already
+--    (spell_wcme_b61a_natures_grasp). The CoA ranks (1116689 to 1153312) name neither limit and keep their own row.
 -- 3. Berserk (ability 40929, 50334; the CoA copy 1150334): Mangle reaching 3 targets was already live (the core links
 --    58923, CoA 1158923). With the build activating Berserk clears the cooldown of every obtainable Mangle (Bear) rank,
---    stock 2-6 and the CoA ranks too (the core only cleared five stock ids; spell_wcme_b61a_berserk_mangle), and while
+--    nine stock and five CoA ids (the core only cleared five stock ids; spell_wcme_b61a_berserk_mangle), and while
 --    50334 is up the Savage Defense shield absorbs twice as much (spell_dru_savage_defense, patch 55).
 -- 4. Faerie Fire (Feral) (ability 40225, 16857; the CoA copy 1116857): the Bear Form strike (60089) takes 18% of
 --    attack power (was 15%) and the CoA strike (1160089) the 15% its text gives (was 5%; live after a restart). With
---    the build the CoA strike is cast at all (the core only applied it as an aura, which did nothing) and 16857 lasts
---    at most 20 sec on players (was 40).
+--    the build the CoA strike is cast at all (the core only applied it as an aura, which did nothing).
 -- 5. Heart of the Wild (talent 40531, 17003-17005): the ranks' second value no longer raises another spell's first
 --    value (it reached Devil's Claws 274349 and 978417 and shrank their energy cost cut; its own target 965437 is never
 --    applied): it becomes a plain value (live after a restart). With the build Cat Form adds that 2/4/6% attack
@@ -73,10 +73,6 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (16811, 'spell_wcme_b61a_natures_grasp'), (16812, 'spell_wcme_b61a_natures_grasp'),
 (16813, 'spell_wcme_b61a_natures_grasp'), (17329, 'spell_wcme_b61a_natures_grasp'),
 (27009, 'spell_wcme_b61a_natures_grasp'), (53312, 'spell_wcme_b61a_natures_grasp'),
-(1116689, 'spell_wcme_b61a_natures_grasp'), (1116810, 'spell_wcme_b61a_natures_grasp'),
-(1116811, 'spell_wcme_b61a_natures_grasp'), (1116812, 'spell_wcme_b61a_natures_grasp'),
-(1116813, 'spell_wcme_b61a_natures_grasp'), (1117329, 'spell_wcme_b61a_natures_grasp'),
-(1127009, 'spell_wcme_b61a_natures_grasp'), (1153312, 'spell_wcme_b61a_natures_grasp'),
 (50334, 'spell_wcme_b61a_berserk_mangle'), (1150334, 'spell_wcme_b61a_berserk_mangle');
 
 -- Ability review batch 61 (21 Dec 2026), group B: CODE-NEW rows. Paraphrased; no tooltip text. The scripts named here
@@ -94,16 +90,20 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    only). With the build the bonus with your Rejuvenation, Regrowth, Lifebloom or Wild Growth on the target is 50%
 --    (CoA copy 1150464: 30%, its own text), and another class's HoT with the same flags no longer counts.
 -- 5. Revitalize (talent 40931, 48539-48545; Mystic Enchant 222, 948539): the enchant now procs only from your
---    Rejuvenation, Wild Growth and Efflorescence ticks (its generated row took any periodic effect). With the build
---    each talent proc restores 1% mana, 8 energy and 4 rage (it refilled the whole mana bar), and rank 3 rolls 15% on
---    HoT ticks again (two scripts each rolled), keeping the Healing Touch refund.
+--    Rejuvenation, Wild Growth and Efflorescence ticks (its generated row took any periodic effect). The talent's
+--    row (-48539, every rank) names the five druid heals of its text, direct or periodic, at chance 100 so the
+--    core script alone rolls 5/10/15% and 33/67/100% (the core row took any heal of any family and let the script
+--    filter: same outcome, fewer checks). With the build each talent proc restores 1% mana, 8 energy and 4 rage (it
+--    refilled the whole mana bar), and rank 3 rolls 15% on HoT ticks again (two scripts each rolled), keeping the
+--    Healing Touch refund.
 -- Rows here are listed in wcme_owned (spell_dbc and spell_proc; the Nourish bindings as core_script); the bindings to
--- spell_wcme_ scripts are cleared by 000-reset by name. No core row is replaced: the core has no spell_proc row for
--- 948539 and no Nourish binding past rank 1. Safe to run again. Not tested in game: unverified.
+-- spell_wcme_ scripts are cleared by 000-reset by name. The core row -48539 is replaced and 000-reset puts it back;
+-- the core has no spell_proc row for 948539 and no Nourish binding past rank 1. Safe to run again. Not tested in
+-- game: unverified.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_dbc', 33853), ('spell_dbc', 33855), ('spell_dbc', 33856),
-    ('spell_proc', 948539), ('core_script', 50466), ('core_script', 50623), ('core_script', 50624),
-    ('core_script', 50625);
+    ('spell_proc', 948539), ('spell_proc', -48539), ('core_script', 50466), ('core_script', 50623),
+    ('core_script', 50624), ('core_script', 50625);
 
 DELETE FROM `spell_dbc` WHERE `ID` IN (33853, 33855, 33856);
 INSERT INTO `spell_dbc` VALUES
@@ -132,11 +132,12 @@ INSERT INTO `spell_dbc` VALUES
 '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0,
 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1.0, 1.0, 0.0, 0, 0);
 
-DELETE FROM `spell_proc` WHERE `SpellId` = 948539;
+DELETE FROM `spell_proc` WHERE `SpellId` IN (948539, -48539);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
-(948539, 0, 7, 0x10, 0x4000000, 0x10000000, 0x40000, 0x2, 0x2, 0x0, 0x0, 0x0, 0, 5, 0, 0);
+(948539, 0, 7, 0x10, 0x4000000, 0x10000000, 0x40000, 0x2, 0x2, 0x0, 0x0, 0x0, 0, 5, 0, 0),
+(-48539, 0, 7, 0x70, 0x4000000, 0x10000000, 0x44000, 0x2, 0x2, 0x0, 0x0, 0x0, 0, 100, 0, 0);
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_dru_nourish'
     AND `spell_id` IN (50466, 50623, 50624, 50625);
