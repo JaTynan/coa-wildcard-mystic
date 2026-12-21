@@ -38,3 +38,4 @@ issue, which did not record their dates. Decisions that are not about balance: `
 | 14 Dec 2026 | The Legendary Arcane Gunslinger's Agility clause: its Missile Barrage missiles add 25% of each hit as Physical damage (the tooltip gives no number). | Arcane Gunslinger (#576, #577) |
 | 15 Dec 2026 | Devour Mind keeps 1x base, 0.1 SP and 0.065 AP per tick, though its tooltip formula reads 3x; the balance pass sets it. | Devour Mind (#578) |
 | 16 Dec 2026 | One With The Light's Holy strike (275359) takes 25% of spell power per hit (the tooltip promises Holy power scaling with no number; James asked for a sensible call, balance-reviewer range 0.25-0.30). | One With The Light (#580) |
+| 21 Dec 2026 | Flash Heal keeps 0.8057 of bonus healing (its tooltip read about 0.159); the tooltip is corrected in `spell_texts.py`. | Flash Heal (#681) |
