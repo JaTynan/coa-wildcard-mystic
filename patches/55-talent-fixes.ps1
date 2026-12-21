@@ -38725,3 +38725,300 @@ $replacement =
 $text = $text.Replace($anchor, $replacement)
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 72 group A (21 Dec 2026; wave 1 re-check). Fel Domination's copies are in the batch's
+# sql/enchants rows.
+# - Fel Armor (ability 42061, 28176, 28189, 47892, 47893; CoA 1128176-1147893): the Spirit share is spell power, so
+#   it raises healing as well as spell damage (Unit::SpellBaseHealingBonusDone). The core read it for damage only.
+# - Improved Health Funnel (talent 40590, 18703, 18704; CoA 1118703/1118704; Mystic Enchant 1318704): the lower
+#   health cost also lowers Health Funnel's per-second health cost, which the core never reduced
+#   (AuraEffect::HandlePeriodicHealAurasTick); the Mystic Enchant gives the pet its 30% damage reduction while
+#   funnelled like rank 2 (spell_warl_health_funnel).
+# - Fel Domination (40592), Health Funnel (40060), Improved Healthstone (40587): nothing here (data rows or already
+#   live; batch 69 group B carries the Healthstone change).
+Write-Host ("Patch: ability review batch 72 group A (Fel Armor's Spirit share heals, Improved Health Funnel's" +
+    " per-second cost and Mystic Enchant)")
+& {
+function Edit-B72A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$healingAttackPower = "        // ... and attack power`n" +
+    "        AdvertisedBenefit += int32(CalculatePct(GetTotalAttackPowerValue(BASE_ATTACK), " +
+    "GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER, schoolMask)));`n"
+Edit-B72A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @($healingAttackPower,
+        ("        // Wildcard (patch 55): Fel Armor's Spirit share is spell power, so it raises healing too (ability review`n" +
+        "        // batch 72 group A).`n" +
+        "        for (AuraEffect const* felArmor : GetAuraEffectsByType(SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT))`n" +
+        "        {`n" +
+        "            SpellInfo const* armor = felArmor->GetSpellInfo();`n" +
+        "            int32 const stat = felArmor->GetMiscValueB();`n" +
+        "            if (armor->SpellFamilyName == SPELLFAMILY_WARLOCK && (armor->SpellFamilyFlags[1] & 0x20000000) &&`n" +
+        "                stat >= STAT_STRENGTH && stat < MAX_STATS &&`n" +
+        "                (!felArmor->GetMiscValue() || (felArmor->GetMiscValue() & schoolMask)))`n" +
+        "                AdvertisedBenefit += int32(CalculatePct(GetStat(Stats(stat)), felArmor->GetAmount()));`n" +
+        "        }`n`n" + $healingAttackPower))
+)
+
+$perSecondCost = "        uint32 manaPerSecond = GetSpellInfo()->ManaPerSecond;`n"
+Edit-B72A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @($perSecondCost,
+        ($perSecondCost +
+        "        // Wildcard (patch 55): health cost reductions (Improved Health Funnel) lower the per-second cost too`n" +
+        "        // (ability review batch 72 group A).`n" +
+        "        if (Player* modOwner = caster->GetSpellModOwner())`n" +
+        "            modOwner->ApplySpellMod(GetId(), SPELLMOD_COST, manaPerSecond);`n"))
+)
+
+$funnelRankTwo = "        if (caster->HasAura(SPELL_WARLOCK_IMPROVED_HEALTH_FUNNEL_R2))`n" +
+    "            target->CastSpell(target, SPELL_WARLOCK_IMPROVED_HEALTH_FUNNEL_BUFF_R2, true);`n"
+Edit-B72A 'core/src/server/scripts/Spells/spell_warlock.cpp' @(
+    , @($funnelRankTwo,
+        ("        // Wildcard (patch 55): the Improved Health Funnel Mystic Enchant (1318704) carries rank 2's pet damage`n" +
+        "        // reduction (ability review batch 72 group A).`n" +
+        "        if (caster->HasAura(SPELL_WARLOCK_IMPROVED_HEALTH_FUNNEL_R2) || caster->HasAura(1318704))`n" +
+        "            target->CastSpell(target, SPELL_WARLOCK_IMPROVED_HEALTH_FUNNEL_BUFF_R2, true);`n"))
+)
+}
+
+# ---- Ability review, batch 72 group B (21 Dec 2026; wave 1 re-check). No sql/enchants rows: everything here needs
+# the build.
+# - Improved Succubus (talent 40595, 18754-18756): the CoA ranks (1118754-1118756, 1218754-1218756) and the crossover
+#   Mystic Enchant (1318756) get the core's stock fix too: their Seduction cast time cut sat on the pet, where a
+#   spell modifier does nothing; it now sits on the owner, who casts the pet's spells' modifiers (SpellInfoCorrections).
+# - Inferno (ability 40086, 1122; 1101122): the meteor (22703) deals the 200 Fire damage the tooltip names (22699's
+#   value), not 400 (SpellInfoCorrections). Spell power still adds its full share (spell_bonus_data 22703).
+# - Metamorphosis (TalentAbility 40891, 47241): a Hero who knows the form also holds, unsaved, its demon abilities
+#   (Immolation Aura 50589, Shadow Cleave 50581, Demon Charge 54785, Challenging Howl 59671), learnt and dropped with
+#   it, on spec change and at login right after the spells load (wcme_b72b_hooks, Player::LoadFromDB); the armour
+#   bonus counts cloth and leather items only (47241 and 980638, SpellEffectInfo::GetItemArmorSubclassMask); in the
+#   form, a spell that needs no other form and deals Fire or Shadow damage (directly, over time, or through the spell
+#   it triggers) may be used (SpellInfo::CheckShapeshift). The client refuses those on its own until its Spell.dbc
+#   carries the same mark (stance bit for form 22 plus "also outside shapeshift"): client twin needed.
+# - Master Conjuror (40597) and Master Summoner (40593): no change (complete on data and on main).
+Write-Host "Patch: ability review batch 72 group B (Improved Succubus copies, Inferno damage, Metamorphosis)"
+& {
+function Edit-B72B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$succubus = "    // Improved Succubus`n" +
+    "    ApplySpellFix({ 18754, 18755, 18756 }, [](SpellInfo* spellInfo)`n" +
+    "    {`n" +
+    "        spellInfo->Effects[EFFECT_0].TargetA = SpellImplicitTargetInfo(TARGET_UNIT_CASTER);`n" +
+    "    });`n"
+Edit-B72B 'core/src/server/game/Spells/SpellInfoCorrections.cpp' @(
+    , @($succubus, (@'
+    // Improved Succubus
+    // Wildcard (patch 55): also the CoA ranks and the crossover Mystic Enchant (ability review batch 72 group B).
+    ApplySpellFix({ 18754, 18755, 18756, 1118754, 1118755, 1118756, 1218754, 1218755, 1218756, 1318756 },
+        [](SpellInfo* spellInfo)
+    {
+        spellInfo->Effects[EFFECT_0].TargetA = SpellImplicitTargetInfo(TARGET_UNIT_CASTER);
+    });
+
+    // Wildcard (patch 55): Inferno's meteor deals the 200 Fire damage its tooltip names (22699), not 400 (ability
+    // review batch 72 group B).
+    ApplySpellFix({ 22703 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->Effects[EFFECT_0].BasePoints = 199; // the die adds 1
+    });
+'@ + "`n"))
+)
+
+$familyScope = "    if (!_spellInfo || _spellInfo->SpellFamilyName != 24 || MiscValue != SPELL_SCHOOL_MASK_NORMAL)`n" +
+    "        return 0;`n"
+$checkShapeshift = "SpellCastResult SpellInfo::CheckShapeshift(uint32 form) const`n{`n"
+$learnStances = "    // talents that learn spells can have stance requirements that need ignore`n"
+Edit-B72B 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    @($familyScope, (@'
+    // Wildcard (patch 55): Metamorphosis raises the armour of cloth and leather items only (its text; ability review
+    // batch 72 group B).
+    if (_spellInfo && (_spellInfo->Id == 47241 || _spellInfo->Id == 980638))
+        return EffectIndex == EFFECT_1 && IsAura(SPELL_AURA_MOD_BASE_RESISTANCE_PCT) &&
+            MiscValue == SPELL_SCHOOL_MASK_NORMAL ? 6 : 0;
+'@ + "`n`n" + $familyScope)),
+    @($checkShapeshift, (@'
+// Wildcard (patch 55): a spell that deals Fire or Shadow damage, directly, over time or through the spell it
+// triggers (ability review batch 72 group B).
+static bool WcmeDealsFireOrShadowDamage(SpellInfo const* spellInfo, uint8 depth = 0)
+{
+    if (!spellInfo || depth > 1)
+        return false;
+    bool const fireOrShadow = (spellInfo->SchoolMask & (SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_SHADOW)) != 0;
+    for (SpellEffectInfo const& effect : spellInfo->Effects)
+    {
+        switch (effect.Effect)
+        {
+            case SPELL_EFFECT_SCHOOL_DAMAGE:
+            case SPELL_EFFECT_HEALTH_LEECH:
+            case SPELL_EFFECT_WEAPON_DAMAGE:
+            case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+            case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+            case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+                if (fireOrShadow)
+                    return true;
+                break;
+            case SPELL_EFFECT_TRIGGER_SPELL:
+            case SPELL_EFFECT_TRIGGER_MISSILE:
+                if (WcmeDealsFireOrShadowDamage(sSpellMgr->GetSpellInfo(effect.TriggerSpell), depth + 1))
+                    return true;
+                break;
+            default:
+                break;
+        }
+        switch (effect.ApplyAuraName)
+        {
+            case SPELL_AURA_PERIODIC_DAMAGE:
+            case SPELL_AURA_PERIODIC_LEECH:
+            case SPELL_AURA_PERIODIC_DAMAGE_PERCENT:
+                if (fireOrShadow)
+                    return true;
+                break;
+            case SPELL_AURA_PERIODIC_TRIGGER_SPELL:
+                if (WcmeDealsFireOrShadowDamage(sSpellMgr->GetSpellInfo(effect.TriggerSpell), depth + 1))
+                    return true;
+                break;
+            default:
+                break;
+        }
+    }
+    return false;
+}
+'@ + "`n`n" + $checkShapeshift)),
+    @($learnStances, (@'
+    // Wildcard (patch 55): in Metamorphosis, a spell that needs no other form and deals Fire or Shadow damage may be
+    // used (the form's text; ability review batch 72 group B). The client needs the same mark on its own data.
+    if (form == FORM_METAMORPHOSIS && !Stances && !(StancesNot & (uint64(1) << (form - 1))) &&
+        WcmeDealsFireOrShadowDamage(this))
+        return SPELL_CAST_OK;
+'@ + "`n`n" + $learnStances))
+)
+
+$loadSpells = "    _LoadSpells(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_SPELLS));`n"
+Edit-B72B 'core/src/server/game/Entities/Player/PlayerStorage.cpp' @(
+    , @($loadSpells, ($loadSpells + @'
+    // Wildcard (patch 55): Metamorphosis's demon abilities are held, unsaved, with the form; added before the action
+    // bars load (ability review batch 72 group B). Exact id: HasSpell would also accept the CoA copy 1147241.
+    if (auto const metamorphosis = m_spells.find(47241); metamorphosis != m_spells.end() &&
+        metamorphosis->second->State != PLAYERSPELL_REMOVED && metamorphosis->second->IsInSpec(m_activeSpec))
+        for (uint32 demonAbility : { 50589u, 50581u, 54785u, 59671u })
+            if (!HasSpell(demonAbility))
+                addSpell(demonAbility, SPEC_MASK_ALL, true, true);
+'@ + "`n"))
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 72 group B (21 Dec 2026). No sql/enchants rows.
+namespace WcmeB72B
+{
+static constexpr uint32 Metamorphosis = 47241;
+static constexpr std::array<uint32, 4> DemonAbilities = { { 50589, 50581, 54785, 59671 } };
+
+bool IsDemonAbility(uint32 spellId)
+{
+    return std::find(DemonAbilities.begin(), DemonAbilities.end(), spellId) != DemonAbilities.end();
+}
+
+bool KnowsMetamorphosis(Player const* player)
+{
+    PlayerSpellMap const& spells = player->GetSpellMap();
+    auto const metamorphosis = spells.find(Metamorphosis);
+    return metamorphosis != spells.end() && metamorphosis->second->State != PLAYERSPELL_REMOVED &&
+        metamorphosis->second->IsInSpec(player->GetActiveSpec());
+}
+}
+
+// Metamorphosis's demon abilities are held, not saved, while the form is known (login: Player::LoadFromDB).
+class wcme_b72b_hooks : public PlayerScript
+{
+public:
+    wcme_b72b_hooks() : PlayerScript("wcme_b72b_hooks", { PLAYERHOOK_ON_LOGIN, PLAYERHOOK_ON_LEARN_SPELL,
+        PLAYERHOOK_ON_FORGOT_SPELL, PLAYERHOOK_ON_AFTER_SPEC_SLOT_CHANGED }) { }
+
+    static void ClearDemonButtons(Player* player)
+    {
+        if (!player->IsInWorld())
+            return;
+        bool barChanged = false;
+        for (uint8 button = 0; button < MAX_ACTION_BUTTONS; ++button)
+            if (ActionButton const* action = player->GetActionButton(button); action &&
+                action->GetType() == ACTION_BUTTON_SPELL && WcmeB72B::IsDemonAbility(action->GetAction()) &&
+                !player->HasSpell(action->GetAction()))
+            {
+                player->removeActionButton(button);
+                barChanged = true;
+            }
+        if (barChanged)
+            player->SendInitialActionButtons();
+    }
+
+    static void Sync(Player* player)
+    {
+        if (WcmeB72B::KnowsMetamorphosis(player))
+        {
+            for (uint32 ability : WcmeB72B::DemonAbilities)
+                if (!player->HasSpell(ability))
+                    player->learnSpell(ability, true);
+            return;
+        }
+        for (uint32 ability : WcmeB72B::DemonAbilities)
+            player->removeSpell(ability, SPEC_MASK_ALL, true);
+        ClearDemonButtons(player);
+    }
+
+    void OnPlayerLogin(Player* player) override
+    {
+        Sync(player);
+    }
+
+    void OnPlayerLearnSpell(Player* player, uint32 spellId) override
+    {
+        if (spellId == WcmeB72B::Metamorphosis)
+            Sync(player);
+    }
+
+    void OnPlayerForgotSpell(Player* player, uint32 spellId) override
+    {
+        if (spellId == WcmeB72B::Metamorphosis)
+            Sync(player);
+    }
+
+    void OnPlayerAfterSpecSlotChanged(Player* player, uint8 /*newSlot*/) override
+    {
+        Sync(player);
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b72b_hooks();`n")
+Set-Content $file $text -NoNewline
+}
