@@ -39666,3 +39666,154 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b79b_raging_blow_copies);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 81 group A (21 Dec 2026; wave 1 re-check). Data in the batch's sql/enchants rows.
+# - Whirlwind (ability 40103, 1680; Reborn 1101680): the off-hand strike (44949, 1101681) hits exactly the enemies the
+#   main hand picked. It chose its own random targets, up to six against the main hand's four, so in a larger pack some
+#   enemies took one weapon only. Blades of Blood's five extra targets follow, as they raise the main hand's limit.
+# - Victory Rush, Defensive Stance: data only. Bloodrage, Disarm: nothing here.
+Write-Host "Patch: ability review batch 81 group A (Whirlwind's off hand hits the main hand's targets)"
+& {
+function Edit-B81A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$class = @'
+// Wildcard (patch 55): ability review batch 81 group A (21 Dec 2026). Its sql/enchants rows bind the script.
+namespace WcmeB81A
+{
+static constexpr uint32 Whirlwind = 1680;
+static constexpr uint32 RebornWhirlwind = 1101680;
+}
+
+class spell_wcme_b81a_whirlwind_offhand : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b81a_whirlwind_offhand);
+
+    void KeepMainHandTargets(std::list<WorldObject*>& targets)
+    {
+        Unit* caster = GetCaster();
+        Spell const* mainHand = caster ? caster->GetCurrentSpell(CURRENT_GENERIC_SPELL) : nullptr;
+        if (!mainHand || mainHand->getState() == SPELL_STATE_FINISHED)
+            return;
+        uint32 const id = mainHand->GetSpellInfo()->Id;
+        if (id != WcmeB81A::Whirlwind && id != WcmeB81A::RebornWhirlwind)
+            return;
+        std::list<TargetInfo> const* struck = mainHand->GetUniqueTargetInfo();
+        targets.remove_if([struck](WorldObject const* target)
+        {
+            return std::none_of(struck->begin(), struck->end(), [target](TargetInfo const& info)
+            {
+                return info.targetGUID == target->GetGUID() && (info.effectMask & (1 << EFFECT_0));
+            });
+        });
+        GetSpell()->SetSpellValue(SPELLVALUE_MAX_TARGETS, 0);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(
+            spell_wcme_b81a_whirlwind_offhand::KeepMainHandTargets, EFFECT_ALL, TARGET_UNIT_SRC_AREA_ENEMY);
+    }
+};
+
+
+'@
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+Edit-B81A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @($loader, ($class.Replace("`r`n", "`n") + $loader)),
+    @($register, ($register + "    RegisterSpellScript(spell_wcme_b81a_whirlwind_offhand);`n"))
+)
+}
+
+# ---- Ability review, batch 81 group B (21 Dec 2026; wave 1 re-check of five Warrior Protection talents). No SQL:
+#      both faults are in core rules.
+# - Firm Grip (12299, 12761, 12762): its armor part raised the armor of every equipped item. The client row names the
+#   shield subclass, and SpellEffectInfo::GetItemArmorSubclassMask now returns it for the three ranks, so only the
+#   equipped shield's armor counts (its text), as batch 69 did for Shield Finesse.
+#   The other auras with the same clause and fault follow: Vanguard, the CoA Holy Shield, the Reborn Shield
+#   Specialization, Shieldwall Soldier and Shielded Soldier.
+# - One-Handed Weapon Specialization (16538-16542): the bonus skipped physical shots, throws and swings in feral forms
+#   made while a one-handed weapon is equipped, because the weapon behind the attack itself had to be one-handed. Its
+#   text asks only for the weapon to be equipped, and the row carries the attribute that says so.
+#   Unit::UpdateDamagePctDoneMods now follows that attribute for weapon-bound damage auras. Only this talent, its
+#   copies and Blessed Weapons (20196-20198, same clause) have it. A wand's magic damage gains nothing from the
+#   physical talent.
+# - Checked, no change: Gag Order, Improved Thunder Clap, Incite.
+Write-Host "Patch: ability review batch 81 group B (Firm Grip, One-Handed Weapon Specialization)"
+& {
+function Edit-B81B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$shieldArmorOld = @'
+    if (_spellInfo && (_spellInfo->Id == 24905 || _spellInfo->Id == 62069 || _spellInfo->Id == 66530 ||
+'@
+$shieldArmorNew = @'
+    // Wildcard (patch 55): these raise the armor of the equipped shield only (their texts; ability review batch 81
+    // group B): Firm Grip, Vanguard, the CoA Holy Shield, the Reborn Shield Specialization, Shieldwall Soldier and
+    // Shielded Soldier.
+    if (_spellInfo)
+        switch (_spellInfo->Id)
+        {
+            case 12299: case 12761: case 12762: case 291061: case 901145: case 1585125: case 1182030: case 1182031:
+            case 1182032: case 285789: case 1590467: case 997486:
+                return IsAura(SPELL_AURA_MOD_BASE_RESISTANCE_PCT) && MiscValue == SPELL_SCHOOL_MASK_NORMAL &&
+                    MiscValueB == 64 ? 64 : 0;
+            default:
+                break;
+        }
+
+    if (_spellInfo && (_spellInfo->Id == 24905 || _spellInfo->Id == 62069 || _spellInfo->Id == 66530 ||
+'@
+Edit-B81B 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    , @($shieldArmorOld, $shieldArmorNew)
+)
+
+$weaponPctOld = @'
+    factor *= GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, [attackType, this](AuraEffect const* aurEff) -> bool
+    {
+        if (!(aurEff->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL))
+            return false;
+
+'@
+$weaponPctNew = @'
+    factor *= GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, [attackType, this](AuraEffect const* aurEff) -> bool
+    {
+        if (!(aurEff->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL))
+            return false;
+
+        // Wildcard (patch 55): One-Handed Weapon Specialization and Blessed Weapons count for every attack made while
+        // the weapon is equipped, shots included (ability review batch 81 group B).
+        SpellInfo const* info = aurEff->GetSpellInfo();
+        if (info->EquippedItemClass == ITEM_CLASS_WEAPON &&
+            info->HasAttribute(SPELL_ATTR5_AURA_AFFECTS_NOT_JUST_REQ_EQUIPPED_ITEM))
+            if (Player const* player = ToPlayer())
+                if ((aurEff->GetMiscValue() & player->GetMeleeDamageSchoolMask(attackType)) &&
+                    player->HasItemFitToSpellRequirements(info))
+                    return true;
+
+'@
+Edit-B81B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @($weaponPctOld, $weaponPctNew)
+)
+}
