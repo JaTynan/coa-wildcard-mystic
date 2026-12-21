@@ -7,16 +7,19 @@
 --    the redirect (280147; class copy 506638) is copied as an owner aura (30 yards) so the summoner holds the spell
 --    magnet and the glass is the unit spells turn to: the core's stock magnet path sends the next 3 harmful spells
 --    cast at the summoner to the glass, one charge each (the glass shows Immune). The glass's look (280148; 503870) is
---    copied to last the 30 sec without its stun. All live after a restart; no build needed.
+--    copied to last the 30 sec without its stun. Both summon spells use summon properties 61 (ally, guardian): the
+--    core makes the glass a guardian of the caster, so it has an owner for the owner aura and takes the caster's
+--    faction (not the stalker's 35), so enemy casters can be redirected to it. As in the core's magnet rule, only
+--    magic-class spells are redirected (taken as the text's spell casts). All live after a restart; no build needed.
 -- 2. Ursine Frenzy (talent 37077, 278460; Mystic Enchant 1693502): the core rule also counts the CoA Thrash ranks
 --    (1100790-1100795), live after a restart. A proc row lets the buff (278461) see Mangle (Bear) hits (every Mangle
 --    (Bear) copy carries its class flag); with the build each hit adds a stack, up to 3, without extending the buff.
 --    Until then the row does nothing (the buff has no proc effect of its own).
--- 3. Venomous Fury (ability 36807, 275659 and its 11 ranks; Mystic Enchant 852252 teaches it): spell_bonus_data on rank
---    1 (covers the chain) removes the flat spell power share (100% on ranks 1-8, none on 9-11). With the build each
---    combo point adds 5.87% of spell power and of attack power, and up to 30 extra energy is spent for the rank's
---    multiplier plus (attack power + spell power) / 410 damage each. Before the build ranks 1-8 lose their old spell
---    power share and gain nothing yet.
+-- 3. Venomous Fury (ability 36807, 275659 and its 11 ranks; Mystic Enchant 852252 teaches it): with the build the flat
+--    spell power share goes (100% on ranks 1-8, none on 9-11; the build clears it, so nothing changes before), each
+--    combo point adds 5.87% of spell power and of attack power, and up to 30 extra energy (the cap is blank in the
+--    data; 30 as Ferocious Bite) is spent for the rank's multiplier plus (attack power + spell power) / 410 damage
+--    each.
 -- 4. Venomous Wound (talent 36704, 274418; Mystic Enchant 1692696): with the build each hit of your Instant Poison (any
 --    spell the debuff 274420 raises) on the target uses one of its 3 charges, and a critical Slam, Overpower or Mortal
 --    Strike (the core rule's list plus Mortal Strike 688200-688203) on a target with any bleed applies it, not only
@@ -30,7 +33,7 @@
 -- tested in game: unverified.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_dbc', 280147), ('spell_dbc', 506638),
-    ('spell_dbc', 280148), ('spell_dbc', 503870), ('spell_proc', 278461), ('spell_bonus_data', 275659);
+    ('spell_dbc', 280148), ('spell_dbc', 503870), ('spell_proc', 278461);
 CREATE TEMPORARY TABLE `wcme_new_creature` (`id` INT NOT NULL PRIMARY KEY);
 INSERT INTO `wcme_new_creature` VALUES (280146), (506015);
 DELETE FROM `wcme_new_creature` WHERE `id` IN (SELECT `entry` FROM `creature_template`);
@@ -114,10 +117,6 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (278461, 0, 7, 0x0, 0x40, 0x0, 0x10, 0x1, 0x2, 0x0, 0x0, 0x0, 0, 100, 0, 0);
 
-DELETE FROM `spell_bonus_data` WHERE `entry` = 275659;
-INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(275659, 0, 0, 0, 0, 'Venomous Fury: every rank; its combo point and energy shares come from its script');
-
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_wcme_b57a_ursine_frenzy',
     'spell_wcme_b57a_venomous_fury', 'spell_wcme_b57a_venomous_wound', 'spell_wcme_b57a_vipers_bite');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
@@ -146,12 +145,14 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    included (it only helped Warbreaker and Colossus Smash), and the smash itself ignores armor (custom attribute),
 --    as file 218 did for Colossus Smash. Live after a restart. File 008 no longer swaps 852368's spell for 982208, a
 --    movement speed buff of the same name: the enchant teaches Warbreaker again.
--- 4. Warcry (ability 36593, 272851; Mystic Enchant 852217 teaches it): the copy gives the critical strike bonus to
---    melee and ranged attacks only (weapon critical chance, as the text says) instead of every kind including spells,
---    and drops the two riders that belong to talents: Battle Fatigue on nearby enemies (272848) and 10 rage (272856).
---    Battle Fatigue (272854) now applies its debuff on every Warcry (rule 200, no 30 sec limit; file 145's shout rule
---    keeps its limit and no longer lists Warcry), and Echoing Warcry (1571194) gives its 10 rage on a Warcry (rule
---    200). Live after a restart.
+-- 4. Warcry (ability 36593, 272851; Mystic Enchant 852217 teaches it; the Legendary Warcry enchant 965337 teaches the
+--    copy 1571219): the copy gives the critical strike bonus to melee and ranged attacks only (weapon critical chance,
+--    as the text says) instead of every kind including spells, and both copies drop the two riders that belong to
+--    talents: Battle Fatigue on nearby enemies (272848; 1571220) and 10 rage (272856; 1571199). The Legendary
+--    enchant's own Battle Fatigue (983849, file 015) stays. Battle Fatigue (272854) now applies its debuff on every
+--    Warcry (rule 200, no 30 sec limit; file 145's shout rule keeps its limit and no longer lists either Warcry), and
+--    Echoing Warcry (1571194) gives its 10 rage on a Warcry (rule 200; its file 185 shout rule does not list Warcry,
+--    so this is the only rage source). Live after a restart.
 -- 5. Water Ascendance (ability 37735, 290122; Mystic Enchant 852438 teaches it): while it lasts you also have its
 --    cast-while-moving aura for Nature heals (290124) and its 40% movement slow (290125); both leave with it (live
 --    after a restart). With the build casting it applies your highest known Riptide to up to 4 nearby group members,
@@ -163,14 +164,15 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_dbc', 284476), ('spell_dbc', 284882),
     ('spell_dbc', 284883), ('spell_dbc', 284884), ('spell_dbc', 284885), ('spell_dbc', 284886), ('spell_dbc', 1587448),
     ('spell_dbc', 982207), ('spell_dbc', 982222), ('spell_dbc', 982223), ('spell_dbc', 982224), ('spell_dbc', 982225),
-    ('spell_dbc', 982226), ('spell_dbc', 272851), ('spell_custom_attr', 284476), ('spell_custom_attr', 284882),
-    ('spell_custom_attr', 284883), ('spell_custom_attr', 284884), ('spell_custom_attr', 284885),
-    ('spell_custom_attr', 284886), ('spell_custom_attr', 1587448), ('spell_custom_attr', 982207),
+    ('spell_dbc', 982226), ('spell_dbc', 272851), ('spell_dbc', 1571219), ('spell_custom_attr', 284476),
+    ('spell_custom_attr', 284882), ('spell_custom_attr', 284883), ('spell_custom_attr', 284884),
+    ('spell_custom_attr', 284885), ('spell_custom_attr', 284886), ('spell_custom_attr', 1587448),
+    ('spell_custom_attr', 982207),
     ('spell_custom_attr', 982222), ('spell_custom_attr', 982223), ('spell_custom_attr', 982224),
     ('spell_custom_attr', 982225), ('spell_custom_attr', 982226);
 
 DELETE FROM `spell_dbc` WHERE `ID` IN (284476, 284882, 284883, 284884, 284885, 284886, 1587448, 982207, 982222,
-    982223, 982224, 982225, 982226, 272851);
+    982223, 982224, 982225, 982226, 272851, 1571219);
 INSERT INTO `spell_dbc` VALUES
 (284476, 3, 0, 0, 2424848, 134218376, 4096, 128, 0, 32768, 33554432, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 30000, 30000, 0, 0, 0, 0, 0, 0, 38, 30, 30, 1, 1, 150, 0, 0, 0, 2, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 31, 6, 121, 1, 1, 1, 0.0, 0.0, 0.0, 129, 29, -1, 0, 0, 0, 22, 22, 22, 15, 15, 15, 14, 14, 0, 0, 338, 0, 0, 0, 0, 0.0, 0.0, 0.0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21993, 0, 23807, 0, 0, 'Warbreaker', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 'Rank 1', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 133, 1500, 0, 4, 0, 0, 8388608, 10, 2, 2, 0, 1.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
 (284882, 3, 0, 0, 2424848, 134218376, 4096, 128, 0, 32768, 33554432, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 30000, 30000, 0, 0, 0, 0, 0, 0, 48, 40, 40, 1, 1, 150, 0, 0, 0, 2, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 31, 6, 121, 1, 1, 1, 0.0, 0.0, 0.0, 129, 29, -1, 0, 0, 0, 22, 22, 22, 15, 15, 15, 14, 14, 0, 0, 338, 0, 0, 0, 0, 0.0, 0.0, 0.0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21993, 0, 23807, 0, 0, 'Warbreaker', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 'Rank 2', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 133, 1500, 0, 4, 0, 0, 8388608, 10, 2, 2, 0, 1.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
@@ -186,7 +188,8 @@ INSERT INTO `spell_dbc` VALUES
 (982225, 3, 0, 0, 2424848, 134218376, 4096, 128, 0, 32768, 33554432, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 45000, 45000, 0, 0, 0, 0, 0, 0, 78, 70, 70, 1, 1, 150, 0, 0, 0, 2, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 31, 6, 121, 1, 1, 1, 0.0, 0.0, 0.0, 199, 29, 208, 0, 0, 0, 22, 22, 22, 15, 15, 15, 14, 14, 0, 0, 338, 0, 0, 0, 0, 0.0, 0.0, 0.0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21993, 0, 23807, 0, 0, 'Colossus Smash (Warbreaker)', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 'Rank 5', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 133, 1500, 0, 4, 0, 0, 8388608, 10, 2, 2, 0, 1.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
 (982226, 3, 0, 0, 2424848, 134218376, 4096, 128, 0, 32768, 33554432, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 45000, 45000, 0, 0, 0, 0, 0, 0, 0, 80, 80, 1, 1, 150, 0, 0, 0, 2, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 31, 6, 121, 1, 1, 1, 0.0, 0.0, 0.0, 199, 29, 309, 0, 0, 0, 22, 22, 22, 15, 15, 15, 14, 14, 0, 0, 338, 0, 0, 0, 0, 0.0, 0.0, 0.0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21993, 0, 23807, 0, 0, 'Colossus Smash (Warbreaker)', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 'Rank 6', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 133, 1500, 0, 4, 0, 0, 8388608, 10, 2, 2, 0, 1.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
 INSERT INTO `spell_dbc` VALUES
-(272851, 0, 0, 0, 262160, 0, 0, 0, 0, 0, 33554432, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 120000, 0, 0, 0, 0, 0, 101, 0, 80, 10, 10, 8, 1, 0, 0, 0, 0, 1, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 1, 1, 1, 0.0, 0.0, 0.0, 14, 0, 0, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 246, 0, 2729, 0, 50, 'Warcry', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 2, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1.0, 0.0, 0.0, 0, 0);
+(272851, 0, 0, 0, 262160, 0, 0, 0, 0, 0, 33554432, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 120000, 0, 0, 0, 0, 0, 101, 0, 80, 10, 10, 8, 1, 0, 0, 0, 0, 1, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 1, 1, 1, 0.0, 0.0, 0.0, 14, 0, 0, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 246, 0, 2729, 0, 50, 'Warcry', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 2, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1.0, 0.0, 0.0, 0, 0),
+(1571219, 0, 0, 0, 262160, 0, 0, 0, 0, 0, 33554432, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 120000, 0, 0, 0, 0, 0, 101, 0, 80, 1, 1, 32, 1, 0, 0, 0, 0, 1, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 1, 1, 1, 0.0, 0.0, 0.0, 19, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 246, 0, 2729, 0, 50, 'Warcry', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 2, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1.0, 0.0, 0.0, 0, 0);
 
 DELETE FROM `spell_custom_attr` WHERE `spell_id` IN (284476, 284882, 284883, 284884, 284885, 284886, 1587448, 982207,
     982222, 982223, 982224, 982225, 982226);
@@ -197,9 +200,10 @@ INSERT INTO `spell_custom_attr` (`spell_id`, `attributes`) VALUES (284476, 32768
 DELETE FROM `wcme_enchant_action` WHERE `enchant_spell` IN (272854, 1571194) AND `rule` = 200;
 INSERT INTO `wcme_enchant_action` (`enchant_spell`, `rule`, `spells`, `school_mask`, `target_aura`, `requires_aura`,
     `chance`, `cooldown_ms`, `action`, `action_spells`, `amount`, `comment`) VALUES
-(272854, 200, '272851', 0, '', '', 100, 0, 'cast_self', '272848', 0,
+(272854, 200, '272851 1571219', 0, '', '', 100, 0, 'cast_self', '272848', 0,
     'Battle Fatigue: every Warcry applies Battle Fatigue to enemies within 10 yards, outside the shouts'' limit'),
-(1571194, 200, '272851', 0, '', '', 100, 0, 'cast_self', '272856', 0, 'Echoing Warcry: a Warcry generates 10 rage');
+(1571194, 200, '272851 1571219', 0, '', '', 100, 0, 'cast_self', '272856', 0,
+    'Echoing Warcry: a Warcry generates 10 rage');
 
 DELETE FROM `spell_linked_spell` WHERE `spell_trigger` = 290122 AND `spell_effect` IN (290124, 290125)
     AND `comment` LIKE 'WCME:%';

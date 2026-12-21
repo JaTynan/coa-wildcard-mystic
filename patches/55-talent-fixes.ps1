@@ -31368,7 +31368,8 @@ Set-Content $file $text -NoNewline
 #   up adds a stack, up to its maximum, and keeps the time left (spell_wcme_b57a_ursine_frenzy).
 # - Venomous Fury (ability 36807, 275659 and its 11 ranks; Mystic Enchant 852252): each combo point adds 5.87% of spell
 #   power and of attack power, and up to 30 extra energy is spent for the rank's multiplier plus (attack power + spell
-#   power) / 410 damage each (spell_wcme_b57a_venomous_fury).
+#   power) / 410 damage each (spell_wcme_b57a_venomous_fury); the old flat spell power share goes with the build
+#   (wcme_b57a_spell_data).
 # - Venomous Wound (talent 36704, 274418 and Mystic Enchant 1692696): a critical Slam, Overpower or Mortal Strike on a
 #   target with any bleed applies the debuff (274420) (spell_wcme_b57a_venomous_wound); each Instant Poison hit the
 #   debuff raises uses one of its charges (wcme_b57a_hooks).
@@ -31392,6 +31393,8 @@ static constexpr uint32 UrsineFrenzy = 278461;
 static constexpr float VenomousFuryShare = 0.0587f;
 static constexpr int32 VenomousFuryMaxEnergy = 30;
 static constexpr float VenomousFuryEnergyDivisor = 410.0f;
+static constexpr std::array<uint32, 11> VenomousFuryRanks = { { 275659, 275692, 275693, 275694, 275695, 275696, 275697,
+    275698, 275672, 275673, 275674 } };
 static constexpr uint32 VenomousWound = 274420;
 static constexpr int32 VenomousWoundFreshMs = 250;
 static constexpr uint32 InstantPoisonFlag = 0x2000;
@@ -31537,6 +31540,18 @@ class spell_wcme_b57a_vipers_bite : public SpellScript
     }
 };
 
+class wcme_b57a_spell_data : public GlobalScript
+{
+public:
+    wcme_b57a_spell_data() : GlobalScript("wcme_b57a_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (WcmeB57A::IsOneOf(WcmeB57A::VenomousFuryRanks, info->Id))
+            info->Effects[EFFECT_0].BonusMultiplier = 0.0f;
+    }
+};
+
 class wcme_b57a_hooks : public UnitScript
 {
 public:
@@ -31558,7 +31573,8 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellScript(spell_wcme_b57a_venomous_fury);`n" +
     "    RegisterSpellScript(spell_wcme_b57a_venomous_wound);`n" +
     "    RegisterSpellScript(spell_wcme_b57a_vipers_bite);`n" +
-    "    new wcme_b57a_hooks();`n")
+    "    new wcme_b57a_hooks();`n" +
+    "    new wcme_b57a_spell_data();`n")
 Set-Content $file $text -NoNewline
 }
 
@@ -31570,7 +31586,7 @@ Set-Content $file $text -NoNewline
 #   (spell_wcme_b57b_wailing_arrow); its debuff raises your Dark Arrows and Shadow Artillery damage, ticks included,
 #   against monsters only (wcme_b57b_hooks).
 # - Water Ascendance (ability 37735, 290122; Mystic Enchant 852438 teaches it): applies your highest known Riptide to
-#   up to 4 nearby group members, most injured first (spell_wcme_b57b_water_ascendance).
+#   up to 4 nearby group members (players only), most injured first (spell_wcme_b57b_water_ascendance).
 Write-Host "Patch: ability review batch 57 group B (Volcanic Shell, Wailing Arrow, Water Ascendance)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
@@ -31713,7 +31729,7 @@ class spell_wcme_b57b_water_ascendance : public SpellScript
         Cell::VisitObjects(shaman, searcher, WcmeB57B::WaterAscendanceYards);
         std::vector<Unit*> allies;
         for (Unit* unit : nearby)
-            if (unit->IsAlive() && (unit == shaman || shaman->IsInRaidWith(unit)))
+            if (unit->IsPlayer() && unit->IsAlive() && (unit == shaman || shaman->IsInRaidWith(unit)))
                 allies.push_back(unit);
         if (std::find(allies.begin(), allies.end(), shaman) == allies.end())
             allies.push_back(shaman);
