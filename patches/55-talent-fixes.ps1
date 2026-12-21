@@ -29654,7 +29654,7 @@ namespace WcmeB54A
 static constexpr uint32 SolarFury = 278726;
 static constexpr uint32 SolarFuryDamage = 278727;
 static constexpr uint32 SolarFuryCooldown = 278728;
-static constexpr uint32 EclipseSolar = 48517;
+static constexpr std::array<uint32, 2> SolarEclipses = { { 48517, 1148517 } };
 static constexpr std::array<uint32, 3> SolarNovas = { { 280940, 280941, 280942 } };
 static constexpr std::array<uint32, 12> SolarStrikes = { { 274515, 274544, 274545, 274546, 274547, 274548, 274549,
     274550, 274551, 274552, 274553, 274554 } };
@@ -29671,6 +29671,12 @@ bool Named(SpellInfo const* spell, std::string_view name)
 {
     char const* own = spell ? spell->SpellName[LOCALE_enUS] : nullptr;
     return own && name == own;
+}
+
+template <std::size_t N>
+bool HasAnyAura(Unit const* unit, std::array<uint32, N> const& auras)
+{
+    return std::any_of(auras.begin(), auras.end(), [unit](uint32 aura) { return unit->HasAura(aura); });
 }
 }
 
@@ -29716,7 +29722,7 @@ class spell_wcme_b54a_solar_fury_wrath : public SpellScript
     void SpendSolarFury()
     {
         Unit* caster = GetCaster();
-        if (!caster || GetSpell()->IsTriggered() || !caster->HasAura(WcmeB54A::EclipseSolar))
+        if (!caster || GetSpell()->IsTriggered() || !WcmeB54A::HasAnyAura(caster, WcmeB54A::SolarEclipses))
             return;
         Aura* fury = caster->GetAura(WcmeB54A::SolarFury, caster->GetGUID());
         SpellInfo const* damage = sSpellMgr->GetSpellInfo(WcmeB54A::SolarFuryDamage);
@@ -29928,8 +29934,8 @@ static constexpr float SpreadingTidesYards = 15.0f;
 static constexpr std::array<uint32, 28> HealingWaves = { { 331, 332, 547, 913, 939, 959, 8005, 10395, 10396, 25357,
     25391, 25396, 49272, 49273, 1100331, 1100332, 1100547, 1100913, 1100939, 1100959, 1108005, 1110395, 1110396,
     1125357, 1125391, 1125396, 1149272, 1149273 } };
-static constexpr std::array<uint32, 10> Riptides = { { 61295, 61310, 300910, 300911, 300912, 300913, 300914, 61299,
-    61300, 61301 } };
+static constexpr std::array<uint32, 14> Riptides = { { 61295, 61310, 300910, 300911, 300912, 300913, 300914, 61299,
+    61300, 61301, 1161295, 1161299, 1161300, 1161301 } };
 static constexpr uint32 Stampede = 290060;
 static constexpr std::array<uint32, 7> Longevities = { { 53262, 53263, 53264, 953262, 1153262, 1153263, 1153264 } };
 static constexpr uint32 SteedMark = 291019;

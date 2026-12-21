@@ -6,8 +6,10 @@
 -- 2. Solar Fury (talent 37102, 278725; Mystic Enchant 1693530 is the same spell): with the build each Starfire or
 --    Starsurge cast during Eclipse (Lunar) adds one charge of the buff (278726) up to its 5, and a Wrath you cast
 --    during Eclipse (Solar) uses one charge for 50% more damage (the helper 278727's value) and 1 sec off Eclipse
---    Blast's cooldown (the helper 278728) (spell_wcme_b54a_solar_fury_wrath on every Wrath rank). The buff has no
---    proc data of its own, so nothing here fires before the build.
+--    Blast's cooldown (the helper 278728) (spell_wcme_b54a_solar_fury_wrath on every Wrath rank of both learnable
+--    versions, the stock 5176 chain and the CoA 1105176 chain). The buff has no proc data of its own, so nothing here
+--    fires before the build. A copy of the core's grant rule (rule 200) adds the CoA Starfire (1102912) and Starsurge
+--    (2304800) chains, which the core's rule left out; it is live after a restart.
 -- 3. Solar Nova (ability 138263, 280940-280942; Mystic Enchant 1725293 teaches it): its damage now adds 90% of spell
 --    power and about 5% of attack power, the text's shares (spell_bonus_data on the first rank covers the chain; live
 --    after a restart). With the build it always strikes critically against Undead and Demons.
@@ -21,8 +23,9 @@
 --    (281468; 81162 for the enchant), and your next Shadowburn hit uses every stack: your party within 10 yards is
 --    healed for the stacks' first value and you gain Soul Mending (281470; 881162) for 2% more healing done per stack.
 --    The enchant's 0.5 sec Shadowburn cooldown cut per stack is its own modifier, live once stacks exist.
--- Every row added here is listed in wcme_owned (the core has none for these ids). No core row is changed. Safe to run
--- again: this file deletes its own rows before inserting. Not tested in game: unverified.
+-- Every row added here is listed in wcme_owned (the core has none for these ids) or is a rule row whose comment starts
+-- with WCME: (000-reset removes those). No core row is changed. Safe to run again: this file deletes its own rows
+-- before inserting. Not tested in game: unverified.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_bonus_data', 280940), ('spell_proc', 281467),
     ('spell_proc', 81161), ('spell_proc', 281468), ('spell_proc', 81162);
@@ -51,6 +54,12 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (8905, 'spell_wcme_b54a_solar_fury_wrath'), (9912, 'spell_wcme_b54a_solar_fury_wrath'),
 (26984, 'spell_wcme_b54a_solar_fury_wrath'), (26985, 'spell_wcme_b54a_solar_fury_wrath'),
 (48459, 'spell_wcme_b54a_solar_fury_wrath'), (48461, 'spell_wcme_b54a_solar_fury_wrath'),
+(1105176, 'spell_wcme_b54a_solar_fury_wrath'), (1105177, 'spell_wcme_b54a_solar_fury_wrath'),
+(1105178, 'spell_wcme_b54a_solar_fury_wrath'), (1105179, 'spell_wcme_b54a_solar_fury_wrath'),
+(1105180, 'spell_wcme_b54a_solar_fury_wrath'), (1106780, 'spell_wcme_b54a_solar_fury_wrath'),
+(1108905, 'spell_wcme_b54a_solar_fury_wrath'), (1109912, 'spell_wcme_b54a_solar_fury_wrath'),
+(1126984, 'spell_wcme_b54a_solar_fury_wrath'), (1126985, 'spell_wcme_b54a_solar_fury_wrath'),
+(1148459, 'spell_wcme_b54a_solar_fury_wrath'), (1148461, 'spell_wcme_b54a_solar_fury_wrath'),
 (274515, 'spell_wcme_b54a_solar_strike'), (274544, 'spell_wcme_b54a_solar_strike'),
 (274545, 'spell_wcme_b54a_solar_strike'), (274546, 'spell_wcme_b54a_solar_strike'),
 (274547, 'spell_wcme_b54a_solar_strike'), (274548, 'spell_wcme_b54a_solar_strike'),
@@ -60,19 +69,32 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (281467, 'spell_wcme_b54a_soulbender'), (81161, 'spell_wcme_b54a_soulbender'), (281468, 'spell_wcme_b54a_soul_energy'),
 (81162, 'spell_wcme_b54a_soul_energy');
 
+DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND `enchant_spell` = 278725;
+INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
+    `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`,
+    `chance_per_combo`, `comment`) VALUES
+(278725, 0, 200, 'cast', 0, '1102912 1108949 1108950 1108951 1109875 1109876 1125298 1126986 1148464 1148465 2304800 '
+    '2305023 2305024 2305025 2305026 2305027 2305028 2305029', 100, 0, '48518 1148518', '', '', '', '', 0, 0,
+    'WCME: Solar Fury: the CoA Starfire and Starsurge chains (core rule 0/0 lists only the stock ones)');
+
 -- Ability review batch 54 (21 Dec 2026), group B: CODE-NEW rows. Paraphrased; no tooltip text. The scripts named here
 -- come with the next server build (patch 55's batch 54 group B section); until then their bindings are only logged.
 -- 1. Southpaw Strike (talent 36641, 273597; Mystic Enchant 1692652 is the same spell): with the build Southpaw (273600)
 --    gives twice its off-hand damage bonus while Single-Minded Fury is in effect (one-handed, non-dagger weapons in
 --    both hands: its state aura 988258, or 1988257 for the other copy). The strike, the 16 sec cooldown and the
---    exclusion with Dominant were already live (core rule on 273597, Ambidextrous' check in the skillcard code).
+--    exclusion with Dominant were already live (core rule on 273597, Ambidextrous' check in the skillcard code) for
+--    the stock Rend, Execute, Overpower, Mortal Strike and Bloodthirst; copies of that rule (rule 200, effects 0 and
+--    1, same 16 sec cooldown and condition) add every rank of their CoA versions (1100772, 1105308, 1107384, 1112294
+--    and 1123881 chains), live after a restart.
 -- 2. Spirit of the Forest (ability 37414, 283800; Mystic Enchant 4683 teaches it): with the build, while the buff is
 --    up, a Lifebloom you cast lands with all 3 stacks and a Rejuvenation you cast also heals its target at once
 --    through 1190561 (new, server only: a copy of the client's Rejuvenation heal 64801 without its class flags, so the
 --    Druid T8 bonus that casts 64801 keeps its own numbers): level + 1 plus 22.5% of spell power and 4.5% of attack
---    power. The doubled Wild Growth target count was already live (spell_dru_wild_growth reads the modifier).
+--    power. Both scripts are bound to the stock chains (33763, 774) and the CoA chains (1133763, 1100774). The doubled
+--    Wild Growth target count was already live (spell_dru_wild_growth reads the modifier).
 -- 3. Spreading Tides (talent 36408, 270395; Mystic Enchant 1692866 is the same spell): with the build a critical
---    Healing Wave (either Hero rank chain) that heals for more than 0 on a target carrying your Riptide casts that
+--    Healing Wave (either Hero rank chain) that heals for more than 0 on a target carrying your Riptide (stock or CoA
+--    1161295 chain) casts that
 --    Riptide on the party or raid member or pet (never a totem) with the lowest health share within 15 yards of the
 --    healed target (the healed target counts, which refreshes its Riptide).
 --    The script replaces the core rule's trigger (270392, a 2 point heal and a dummy that never cast Riptide); before
@@ -88,8 +110,9 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    on every pulse) and lasts 10 sec, longer than the steed. With the build the first mark on an enemy per steed
 --    grants one stack of 291018 (half a second more on your next Avenging Wrath, up to 20 stacks: 10 sec), and casting
 --    Avenging Wrath uses the stacks up. The extra 3 sec of Divine Steed was live.
--- Every row added here is listed in wcme_owned (the core has none for these ids). No core row is changed. Safe to run
--- again: this file deletes its own rows before inserting. Not tested in game: unverified.
+-- Every row added here is listed in wcme_owned (the core has none for these ids) or is a rule row whose comment starts
+-- with WCME: (000-reset removes those). No core row is changed. Safe to run again: this file deletes its own rows
+-- before inserting. Not tested in game: unverified.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_dbc', 1190561), ('spell_dbc', 291019),
     ('spell_dbc', 291025), ('spell_bonus_data', 1190561), ('aura_link', 291022);
@@ -134,7 +157,23 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_wcme_b54b_southpa
     'spell_wcme_b54b_glory_wrath');
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (273600, 'spell_wcme_b54b_southpaw'), (-33763, 'spell_wcme_b54b_forest_lifebloom'),
-(-774, 'spell_wcme_b54b_forest_rejuvenation'), (270395, 'spell_wcme_b54b_spreading_tides'),
+(-774, 'spell_wcme_b54b_forest_rejuvenation'), (-1133763, 'spell_wcme_b54b_forest_lifebloom'),
+(-1100774, 'spell_wcme_b54b_forest_rejuvenation'), (270395, 'spell_wcme_b54b_spreading_tides'),
 (291019, 'spell_wcme_b54b_steed_mark'), (31884, 'spell_wcme_b54b_glory_wrath'),
 (1131884, 'spell_wcme_b54b_glory_wrath'), (631884, 'spell_wcme_b54b_glory_wrath'),
 (984325, 'spell_wcme_b54b_glory_wrath'), (992391, 'spell_wcme_b54b_glory_wrath');
+
+DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND `enchant_spell` = 273597;
+INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
+    `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`,
+    `chance_per_combo`, `comment`) VALUES
+(273597, 0, 200, 'cast', 0, '1100772 1106546 1106547 1106548 1111572 1111573 1111574 1125208 1146845 1147465 '
+    '1105308 1120658 1120660 1120661 1120662 1125234 1125236 1147470 1147471 1107384 '
+    '1112294 1121551 1121552 1121553 1125248 1130330 1147485 1147486 1123881', 100, 16000, '', '',
+    'stacks:273598=0', '', '', 0, 0,
+    'WCME: Southpaw Strike: the CoA Rend, Execute, Overpower, Mortal Strike and Bloodthirst (core rule 0/0)'),
+(273597, 1, 200, 'cast', 0, '1100772 1106546 1106547 1106548 1111572 1111573 1111574 1125208 1146845 1147465 '
+    '1105308 1120658 1120660 1120661 1120662 1125234 1125236 1147470 1147471 1107384 '
+    '1112294 1121551 1121552 1121553 1125248 1130330 1147485 1147486 1123881', 100, 16000, '', '',
+    'stacks:273598=0', '', '', 0, 0,
+    'WCME: Southpaw Strike: the CoA Rend, Execute, Overpower, Mortal Strike and Bloodthirst (core rule 0/1)');
