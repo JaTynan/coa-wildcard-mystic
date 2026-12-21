@@ -36695,3 +36695,536 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    new wcme_b66b_spell_data();`n")
 Set-Content $file $text -NoNewline
 }
+
+
+# ---- Ability review, batch 67 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Tidal Waves (talent 40949, 51562-51564): a proc from Chain Heal leaves 3 charges of Tidal Waves (53390), one from
+#   Riptide 2 (never fewer than it already has), with as many per-charge stacks (spell_wcme_b67a_tidal_waves). Each
+#   Healing Wave or Lesser Healing Wave spends a charge and the buff's stacks drop to the charges left (the Ascension
+#   stack removal 986131 resolves to 0; spell_wcme_b67a_tidal_waves_charges), so the bonus counts down 30/20/10%.
+#   The CoA copy's buff (1153390, one flat bonus, no stacks) is used up after two such spells, as its text says
+#   (wcme_b67a_spell_data).
+# - Totemic Focus (talent 40487, 16173, 16222-16225): the haste and critical strike rating buff 238437 keeps one stack
+#   per active totem, at most four, checked every second and re-stacked only when the totem count or the rank's
+#   value changed (spell_wcme_b67a_totemic_focus).
+# - Fear (Warlock ability 40182, 5782, 6213, 6215): at most 6 sec against players (SpellMgr.cpp); the CoA copies
+#   state no player limit and keep the core's 10 sec.
+# - Fel Concentration (talent 40565, 17783-17785): the capstone at rank 2 and above. While you cast or channel a
+#   damaging spell, your periodic magic damage heals you for 817786's percent of the damage, at most 5% of your maximum
+#   health per heal (spell_wcme_b67a_fel_concentration).
+# - Ritual of Souls (ability 40253, 29890; CoA rank 1 1129893): the rank 1 Soulwell (181610) gives a Major
+#   Healthstone, improved by Improved Healthstone like the other wells (go_scripts.cpp, helpers 1190811/1190812); the
+#   CoA rank 1 opens the rank 1 Soul Portal (181609), as its text says (wcme_b67a_spell_data).
+Write-Host ("Patch: ability review batch 67 group A (Tidal Waves, Totemic Focus, Fear, Fel Concentration," +
+    " Ritual of Souls)")
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 67 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB67A
+{
+static constexpr uint32 ChainHealFlag0 = 0x100;
+static constexpr uint8 ChainHealCharges = 3;
+static constexpr uint8 RiptideCharges = 2;
+static constexpr uint32 CoaTidalWaves = 1153390;
+static constexpr uint8 CoaTidalWavesCharges = 2;
+static constexpr uint32 TotemicFocusBuff = 238437;
+static constexpr uint32 FelLeech = 817786;
+static constexpr uint32 FelLeechHeal = 817787;
+static constexpr uint32 FelLeechCapPct = 5;
+static constexpr uint32 CoaRitualOfSouls = 1129893;
+static constexpr uint32 MajorSoulPortal = 181609;
+
+uint8 CountTotems(Unit* owner)
+{
+    uint8 totems = 0;
+    for (uint8 slot = SUMMON_SLOT_TOTEM_FIRE; slot < MAX_TOTEM_SLOT; ++slot)
+    {
+        ObjectGuid const guid = owner->m_SummonSlot[slot];
+        if (guid.IsEmpty())
+            continue;
+        Creature* totem = ObjectAccessor::GetCreature(*owner, guid);
+        if (totem && totem->IsTotem() && totem->IsAlive())
+            ++totems;
+    }
+    return totems;
+}
+
+bool IsDamaging(SpellInfo const* spell, bool followTrigger)
+{
+    if (!spell)
+        return false;
+    for (SpellEffectInfo const& effect : spell->Effects)
+    {
+        switch (effect.Effect)
+        {
+            case SPELL_EFFECT_SCHOOL_DAMAGE:
+            case SPELL_EFFECT_HEALTH_LEECH:
+            case SPELL_EFFECT_WEAPON_DAMAGE:
+            case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+            case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+            case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+                return true;
+            case SPELL_EFFECT_APPLY_AURA:
+            case SPELL_EFFECT_PERSISTENT_AREA_AURA:
+                switch (effect.ApplyAuraName)
+                {
+                    case SPELL_AURA_PERIODIC_DAMAGE:
+                    case SPELL_AURA_PERIODIC_LEECH:
+                    case SPELL_AURA_PERIODIC_DAMAGE_PERCENT:
+                        return true;
+                    case SPELL_AURA_PERIODIC_TRIGGER_SPELL:
+                        if (followTrigger && IsDamaging(sSpellMgr->GetSpellInfo(effect.TriggerSpell), false))
+                            return true;
+                        break;
+                    default:
+                        break;
+                }
+                break;
+            default:
+                break;
+        }
+    }
+    return false;
+}
+
+bool IsCastingDamagingSpell(Unit const* caster)
+{
+    for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+    {
+        Spell const* spell = caster->GetCurrentSpell(type);
+        if (spell && (spell->getState() == SPELL_STATE_PREPARING || spell->getState() == SPELL_STATE_CASTING) &&
+            IsDamaging(spell->GetSpellInfo(), true))
+            return true;
+    }
+    return false;
+}
+}
+
+class spell_wcme_b67a_tidal_waves : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b67a_tidal_waves);
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ spellInfo->Effects[EFFECT_0].TriggerSpell });
+    }
+
+    void Grant(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        SpellInfo const* heal = eventInfo.GetSpellInfo();
+        if (!heal)
+            return;
+        Unit* shaman = GetTarget();
+        uint32 const buffId = GetSpellInfo()->Effects[EFFECT_0].TriggerSpell;
+        uint8 held = 0;
+        if (Aura const* old = shaman->GetAura(buffId); old && old->GetId() == buffId)
+            held = old->GetCharges();
+        shaman->CastSpell(shaman, buffId, true, nullptr, aurEff);
+        Aura* buff = shaman->GetAura(buffId);
+        if (!buff || buff->GetId() != buffId)
+            return;
+        uint8 charges = std::max(held, (heal->SpellFamilyFlags[0] & WcmeB67A::ChainHealFlag0) ?
+            WcmeB67A::ChainHealCharges : WcmeB67A::RiptideCharges);
+        if (uint32 const maxStacks = buff->GetSpellInfo()->StackAmount)
+        {
+            charges = uint8(std::min<uint32>(charges, maxStacks));
+            buff->SetStackAmount(charges);
+        }
+        buff->SetCharges(charges);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b67a_tidal_waves::Grant, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b67a_tidal_waves_charges : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b67a_tidal_waves_charges);
+
+    void MatchStacks(ProcEventInfo& /*eventInfo*/)
+    {
+        Aura* buff = GetAura();
+        uint8 const charges = buff->GetCharges();
+        if (charges && buff->GetStackAmount() > charges)
+            buff->SetStackAmount(charges);
+    }
+
+    void Register() override
+    {
+        AfterProc += AuraProcFn(spell_wcme_b67a_tidal_waves_charges::MatchStacks);
+    }
+};
+
+class spell_wcme_b67a_totemic_focus : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b67a_totemic_focus);
+
+    int32 _appliedAmount = 0;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB67A::TotemicFocusBuff });
+    }
+
+    void CalcPeriodic(AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& amplitude)
+    {
+        isPeriodic = true;
+        amplitude = 1 * IN_MILLISECONDS;
+    }
+
+    void Sync(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        Unit* shaman = GetTarget();
+        uint8 const totems = WcmeB67A::CountTotems(shaman);
+        Aura* buff = shaman->GetAura(WcmeB67A::TotemicFocusBuff, shaman->GetGUID());
+        if (buff && buff->GetId() != WcmeB67A::TotemicFocusBuff)
+            buff = nullptr;
+        if (!totems)
+        {
+            if (buff)
+                buff->Remove();
+            return;
+        }
+        if (!buff)
+        {
+            buff = shaman->AddAura(WcmeB67A::TotemicFocusBuff, shaman);
+            if (!buff)
+                return;
+            buff->SetMaxDuration(-1);
+            buff->SetDuration(-1);
+            _appliedAmount = aurEff->GetAmount();
+        }
+        if (buff->GetStackAmount() != totems || _appliedAmount != aurEff->GetAmount())
+        {
+            buff->SetStackAmount(totems);
+            _appliedAmount = aurEff->GetAmount();
+        }
+    }
+
+    void Revoke(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(WcmeB67A::TotemicFocusBuff, GetTarget()->GetGUID());
+    }
+
+    void Register() override
+    {
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_wcme_b67a_totemic_focus::CalcPeriodic, EFFECT_1,
+            SPELL_AURA_ADD_FLAT_MODIFIER);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b67a_totemic_focus::Sync, EFFECT_1,
+            SPELL_AURA_ADD_FLAT_MODIFIER);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b67a_totemic_focus::Revoke, EFFECT_1,
+            SPELL_AURA_ADD_FLAT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b67a_fel_concentration : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b67a_fel_concentration);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB67A::FelLeech, WcmeB67A::FelLeechHeal });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo* damage = eventInfo.GetDamageInfo();
+        return damage && damage->GetDamage() && (damage->GetSchoolMask() & SPELL_SCHOOL_MASK_MAGIC) &&
+            GetTarget()->IsAlive() && WcmeB67A::IsCastingDamagingSpell(GetTarget());
+    }
+
+    void Leech(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* warlock = GetTarget();
+        SpellInfo const* leech = sSpellMgr->GetSpellInfo(WcmeB67A::FelLeech);
+        SpellInfo const* heal = sSpellMgr->GetSpellInfo(WcmeB67A::FelLeechHeal);
+        if (!leech || !heal)
+            return;
+        uint32 const amount = std::min<uint32>(
+            CalculatePct(eventInfo.GetDamageInfo()->GetDamage(), leech->Effects[EFFECT_0].CalcValue()),
+            CalculatePct(warlock->GetMaxHealth(), WcmeB67A::FelLeechCapPct));
+        if (!amount)
+            return;
+        HealInfo healInfo(warlock, warlock, amount, heal, heal->GetSchoolMask());
+        warlock->HealBySpell(healInfo);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b67a_fel_concentration::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b67a_fel_concentration::Leech);
+    }
+};
+
+class wcme_b67a_spell_data : public GlobalScript
+{
+public:
+    wcme_b67a_spell_data() : GlobalScript("wcme_b67a_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == WcmeB67A::CoaTidalWaves)
+        {
+            info->ProcFlags = PROC_FLAG_DONE_SPELL_NONE_DMG_CLASS_POS | PROC_FLAG_DONE_SPELL_MAGIC_DMG_CLASS_POS;
+            info->ProcCharges = WcmeB67A::CoaTidalWavesCharges;
+        }
+        else if (info->Id == WcmeB67A::CoaRitualOfSouls && info->Effects[EFFECT_0].Effect == SPELL_EFFECT_TRANS_DOOR)
+            info->Effects[EFFECT_0].MiscValue = WcmeB67A::MajorSoulPortal;
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b67a_tidal_waves);`n" +
+    "    RegisterSpellScript(spell_wcme_b67a_tidal_waves_charges);`n" +
+    "    RegisterSpellScript(spell_wcme_b67a_totemic_focus);`n" +
+    "    RegisterSpellScript(spell_wcme_b67a_fel_concentration);`n" +
+    "    new wcme_b67a_spell_data();`n")
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/game/Spells/SpellMgr.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = "    // Explicit diminishing duration`n"
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: SpellMgr.cpp has no single explicit diminishing duration comment" }
+$limit = "    // Wildcard (patch 55): Warlock Fear states 6 sec against players (review batch 67 A); the CoA copies`n" +
+    "    // (1105782, 1106213, 1106215) state no player limit.`n" +
+    "    if (spellproto->Id == 5782 || spellproto->Id == 6213 || spellproto->Id == 6215)`n" +
+    "        return 6 * IN_MILLISECONDS;`n`n"
+$text = $text.Replace($anchor, $limit + $anchor)
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/scripts/World/go_scripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = "                case GO_SOUL_WELL_R2:`n"
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: go_scripts.cpp has no single GO_SOUL_WELL_R2 case" }
+$well = "                // Wildcard (patch 55): the rank 1 Soulwell gives a Major Healthstone (review batch 67 A); 1190811`n" +
+    "                // and 1190812 are sql/enchants helpers for the two Improved Healthstone stones.`n" +
+    "                case 181610:`n" +
+    "                    stoneSpell = 34146;`n" +
+    "                    if (owner->HasAura(SPELL_IMPROVED_HEALTH_STONE_R1))`n" +
+    "                        stoneSpell = 1190811;`n" +
+    "                    else if (owner->HasAura(SPELL_IMPROVED_HEALTH_STONE_R2))`n" +
+    "                        stoneSpell = 1190812;`n" +
+    "                    break;`n"
+$text = $text.Replace($anchor, $well + $anchor)
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 67 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Empowered Imp (talent 40935, 47220-47223): no change; the imp learns its proc aura 54278 as a family passive and
+#   the talent's modifiers set its chance.
+# - Improved Soul Leech (talent 40894, 54117, 54118; CoA 1154117, 1154118): each Soul Leech heal gives the warlock
+#   and the demon effect 0's percent of their own missing mana (CoA ranks: of maximum mana) and Replenishment at the
+#   rank's chance (spell_warl_soul_leech). The two mana modifiers of 54117/54118 become dummies so the heal's own
+#   mana triggers add nothing (wcme_b67b_spell_data).
+# - Deep Wounds (talent 40349, 12834 chain; CoA 1112834 chain): the bleed (12721, 1112721, Umbral Wounds 299001) can
+#   crit while its owner has the talent (or its Mystic Enchant 1312867) and wields one two-handed weapon
+#   (AuraEffect::CalcPeriodicCritChance).
+# - Shattering Throw (ability 40300, 64382; CoA 1164382): the armor debuff lands only when the target had no
+#   invulnerability to remove, neither when cast nor when the throw hits (a shield raised during the throw's flight
+#   counts); then 64382's cooldown is also 30 sec shorter (spell_wcme_b67b_shattering_throw).
+# - Sword Specialization (talent 40350, 12281-12815): its extra hit (16459) deals 40% more with one two-handed weapon
+#   and nothing in the off hand (spell_wcme_b67b_sword_specialization).
+Write-Host ("Patch: ability review batch 67 group B (Empowered Imp, Improved Soul Leech, Deep Wounds," +
+    " Shattering Throw, Sword Specialization)")
+& {
+function Edit-B67B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B67B 'core/src/server/scripts/Spells/spell_warlock.cpp' @(
+    @(("        static uint32 const casterMana[2] = { SPELL_WARLOCK_SOUL_LEECH_CASTER_MANA_1, SPELL_WARLOCK_SOUL_LEECH_CASTER_MANA_2 };`n" +
+        "        static uint32 const petMana[2]    = { SPELL_WARLOCK_SOUL_LEECH_PET_MANA_1,    SPELL_WARLOCK_SOUL_LEECH_PET_MANA_2    };`n`n"),
+        ""),
+    @(("        // Improved Soul Leech code below`n" +
+        "        AuraEffect const* impSoulLeech = GetTarget()->GetAuraEffectOfRankedSpellOrTwin(SPELL_WARLOCK_IMP_SOUL_LEECH_R1, EFFECT_1, aurEff->GetCasterGUID());`n" +
+        "        if (!impSoulLeech)`n" +
+        "            return;`n`n" +
+        "        uint8 impSoulLeechRank = impSoulLeech->GetSpellInfo()->GetRank();`n" +
+        "        uint32 selfSpellId = casterMana[impSoulLeechRank - 1];`n" +
+        "        uint32 petSpellId = petMana[impSoulLeechRank - 1];`n`n" +
+        "        caster->CastSpell(nullptr, selfSpellId, true, nullptr, aurEff);`n" +
+        "        caster->CastSpell(nullptr, petSpellId, true, nullptr, aurEff);`n`n" +
+        "        if (roll_chance_i(impSoulLeech->GetAmount()))`n" +
+        "            caster->CastSpell(nullptr, SPELL_REPLENISHMENT, true, nullptr, aurEff);`n"),
+        ("        // Wildcard (patch 55): Improved Soul Leech as each rank's text says (ability review batch 67 group B).`n" +
+        "        // 54117/54118: effect 0's percent of the warlock's and the demon's own missing mana, Replenishment at`n" +
+        "        // effect 2's chance. CoA 1154117/1154118: effect 0's percent of maximum mana, their Replenishment`n" +
+        "        // (1157669) at effect 1's chance.`n" +
+        "        Unit* warlock = GetTarget();`n" +
+        "        for (uint32 talentId : { 54118u, 54117u, 1154118u, 1154117u })`n" +
+        "        {`n" +
+        "            Aura const* talent = warlock->GetAura(talentId);`n" +
+        "            if (!talent || talent->GetId() != talentId)`n" +
+        "                continue;`n" +
+        "            bool const coa = talentId > 1000000;`n" +
+        "            SpellInfo const* talentInfo = talent->GetSpellInfo();`n" +
+        "            int32 const pct = talentInfo->Effects[EFFECT_0].CalcValue();`n" +
+        "            int32 const chance = talentInfo->Effects[coa ? EFFECT_1 : EFFECT_2].CalcValue();`n" +
+        "            Unit* demon = warlock->GetGuardianPet();`n" +
+        "            for (Unit* receiver : { warlock, demon })`n" +
+        "            {`n" +
+        "                if (!receiver || !receiver->IsAlive() || !receiver->GetMaxPower(POWER_MANA))`n" +
+        "                    continue;`n" +
+        "                uint32 const pool = coa ? receiver->GetMaxPower(POWER_MANA) :`n" +
+        "                    receiver->GetMaxPower(POWER_MANA) - receiver->GetPower(POWER_MANA);`n" +
+        "                uint32 const gain = CalculatePct(pool, pct);`n" +
+        "                uint32 const logId = receiver == warlock ? (coa ? 1159117 : SPELL_WARLOCK_SOUL_LEECH_CASTER_MANA_2) :`n" +
+        "                    (coa ? 1159118 : SPELL_WARLOCK_SOUL_LEECH_PET_MANA_2);`n" +
+        "                if (gain)`n" +
+        "                    warlock->EnergizeBySpell(receiver, logId, gain, POWER_MANA);`n" +
+        "            }`n" +
+        "            if (roll_chance_i(chance))`n" +
+        "                warlock->CastSpell(nullptr, coa ? 1157669 : SPELL_REPLENISHMENT, true, nullptr, aurEff);`n" +
+        "            break;`n" +
+        "        }`n"))
+)
+
+Edit-B67B 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(("            switch (GetSpellInfo()->SpellFamilyName)`n            {`n" +
+        "                // Wildcard (patch 55): Rend can crit"),
+        ("            // Wildcard (patch 55): Deep Wounds' bleed (and Umbral Wounds' Shadowstrike in its place) can crit while`n" +
+        "            // the talent's owner wields one two-handed weapon and nothing in the off hand (ability review batch 67 B).`n" +
+        "            if (GetId() == 12721 || GetId() == 1112721 || GetId() == 299001)`n" +
+        "                for (uint32 talent : { 12834u, 12849u, 12867u, 1112834u, 1112849u, 1112867u, 1312867u })`n" +
+        "                    if (modOwner->HasAura(talent))`n" +
+        "                    {`n" +
+        "                        if (Item* weapon = modOwner->GetWeaponForAttack(BASE_ATTACK, true))`n" +
+        "                            if (weapon->GetTemplate()->InventoryType == INVTYPE_2HWEAPON &&`n" +
+        "                                !modOwner->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND))`n" +
+        "                                critChance = modOwner->SpellDoneCritChance(nullptr, GetSpellInfo(),`n" +
+        "                                    GetSpellInfo()->GetSchoolMask(), BASE_ATTACK, true);`n" +
+        "                        break;`n" +
+        "                    }`n" +
+        "            switch (GetSpellInfo()->SpellFamilyName)`n            {`n" +
+        "                // Wildcard (patch 55): Rend can crit"))
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 67 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB67B
+{
+static constexpr uint32 ShatteringThrow = 64382;
+static constexpr int32 ShatteringThrowCooldownCut = -30 * IN_MILLISECONDS;
+static constexpr int32 SwordSpecializationTwoHandBonus = 40;
+static constexpr std::array<uint32, 5> SwordSpecializationRanks = { { 12281, 12812, 12813, 12814, 12815 } };
+static constexpr std::array<uint32, 2> ImprovedSoulLeechRanks = { { 54117, 54118 } };
+
+bool WieldsOneTwoHander(Unit const* unit)
+{
+    Player const* player = unit ? unit->ToPlayer() : nullptr;
+    if (!player)
+        return false;
+    Item const* weapon = player->GetWeaponForAttack(BASE_ATTACK, true);
+    return weapon && weapon->GetTemplate()->InventoryType == INVTYPE_2HWEAPON &&
+        !player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+}
+}
+
+class spell_wcme_b67b_shattering_throw : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b67b_shattering_throw);
+
+    void NoteInvulnerability()
+    {
+        Unit* target = GetExplTargetUnit();
+        _invulnerable = target && target->HasAuraWithMechanic(1ULL << MECHANIC_IMMUNE_SHIELD);
+    }
+
+    void ArmorOrCooldown()
+    {
+        Unit* target = GetHitUnit();
+        if (_invulnerable || (target && target->HasAuraWithMechanic(1ULL << MECHANIC_IMMUNE_SHIELD)))
+        {
+            PreventHitAura();
+            return;
+        }
+        if (GetSpellInfo()->Id != WcmeB67B::ShatteringThrow)
+            return;
+        if (Player* warrior = GetCaster()->ToPlayer())
+            warrior->ModifySpellCooldown(WcmeB67B::ShatteringThrow, WcmeB67B::ShatteringThrowCooldownCut);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b67b_shattering_throw::NoteInvulnerability);
+        OnHit += SpellHitFn(spell_wcme_b67b_shattering_throw::ArmorOrCooldown);
+    }
+
+    bool _invulnerable = false;
+};
+
+class spell_wcme_b67b_sword_specialization : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b67b_sword_specialization);
+
+    void TwoHandBonus()
+    {
+        SpellInfo const* talent = GetTriggeringSpell();
+        int32 damage = GetHitDamage();
+        if (!talent || damage <= 0 || std::find(WcmeB67B::SwordSpecializationRanks.begin(),
+            WcmeB67B::SwordSpecializationRanks.end(), talent->Id) == WcmeB67B::SwordSpecializationRanks.end())
+            return;
+        if (!WcmeB67B::WieldsOneTwoHander(GetCaster()))
+            return;
+        AddPct(damage, WcmeB67B::SwordSpecializationTwoHandBonus);
+        SetHitDamage(damage);
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_wcme_b67b_sword_specialization::TwoHandBonus);
+    }
+};
+
+class wcme_b67b_spell_data : public GlobalScript
+{
+public:
+    wcme_b67b_spell_data() : GlobalScript("wcme_b67b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (std::find(WcmeB67B::ImprovedSoulLeechRanks.begin(), WcmeB67B::ImprovedSoulLeechRanks.end(), info->Id) ==
+            WcmeB67B::ImprovedSoulLeechRanks.end())
+            return;
+        for (uint8 i = EFFECT_0; i <= EFFECT_1; ++i)
+            if (info->Effects[i].ApplyAuraName == SPELL_AURA_ADD_FLAT_MODIFIER)
+                info->Effects[i].ApplyAuraName = SPELL_AURA_DUMMY;
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b67b_shattering_throw);`n" +
+    "    RegisterSpellScript(spell_wcme_b67b_sword_specialization);`n" +
+    "    new wcme_b67b_spell_data();`n")
+Set-Content $file $text -NoNewline
+}
