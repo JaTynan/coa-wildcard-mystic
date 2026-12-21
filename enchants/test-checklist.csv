@@ -743,3 +743,8 @@ audit,919572,Improved Mend Pet,1175790,probably already works,.aura 919572; chec
 394,16494,Impale (talent),,hook,.learn 16494; .learn 64382; .learn 271895; compare crits of Shattering Throw and Dragon Roar with .unlearn 16494,crits deal 2.2x a normal hit with the talent (2x without),
 394,16494,Impale (talent),,hook,.learn 16494; crit with Sinister Strike and with an auto attack,no change: neither is a Warrior ability,
 394,1116494,Impale (Reborn talent),,hook,".unlearn 16494; .learn 1116494; .learn 64382; crit with Shattering Throw, then Sinister Strike",Shattering Throw crits deal 2.2x; Sinister Strike crits stay 2x,
+395,12658,Improved Rend (talent),,core,.learn 11574; use Rend on a dummy and note the tick; .learn 12658; use Rend again without changing gear or buffs,"the normal (not critical) tick is 20% higher (10% with rank 1, 12286)",
+395,694,Mocking Blow (ability),,data,".learn 694; use it on a normal mob, then on a taunt-immune boss","mob: weapon damage and it attacks you for 6 sec; boss: weapon damage, no taunt",
+395,7384,Overpower (ability),,core,.learn 7384; try it before a dodge; attack a mob until it dodges; use it,"refused before the dodge, usable for 5 sec after it, 100% weapon damage, never dodged, parried or blocked",
+395,7384,Overpower (ability),,core,.learn 7384; .learn 1752; build 3 or more combo points and let the target dodge; wait 6 sec,"combo points stay as they were (no extra one, none lost)",
+395,7384,Overpower (ability),,core,".learn 7384; get a dodge, .die within 5 sec, .revive, target a mob",Overpower is not usable until the next dodge,
