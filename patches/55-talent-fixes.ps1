@@ -30148,7 +30148,7 @@ Set-Content $file $text -NoNewline
 #   lays that rank's scorched ground (289102, 289125-289129) where it landed (spell_wcme_b55a_sun_down_hit); the ground
 #   spells are aimed at a point instead of the caster (wcme_b55a_spell_data).
 # - Sunder Soul (ability 37408, 283764 and its 8 ranks; Mystic Enchant 852352 teaches it): with a two-handed weapon in
-#   the main hand its weapon damage percent is 80% of the base (wcme_b55a_hooks).
+#   the main hand (in a shapeshift form too) its weapon damage percent is 80% of the base (wcme_b55a_hooks).
 # - Swift Favor (talent 37627, 285504 and Mystic Enchant 1693012): a direct Holy heal shortens Divine Favor by 285508's
 #   1 sec and, when it healed something, by 285505's 2 sec more (spell_wcme_b55a_swift_favor).
 Write-Host "Patch: ability review batch 55 group A (Stellar Amplification, Sun Down, Sunder Soul, Swift Favor)"
@@ -30216,7 +30216,7 @@ bool WieldsTwoHander(Unit const* caster)
     Player const* player = caster->ToPlayer();
     if (!player)
         return false;
-    Item const* weapon = player->GetWeaponForAttack(BASE_ATTACK, true);
+    Item const* weapon = player->GetWeaponForAttack(BASE_ATTACK);
     return weapon && weapon->GetTemplate()->InventoryType == INVTYPE_2HWEAPON;
 }
 }
@@ -30330,10 +30330,12 @@ Set-Content $file $text -NoNewline
 
 # ---- Ability review, batch 55 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
 # - Temporal Blast (ability 36671, 274026-274043 and Mystic Enchant 4556, 852226): a cast cancelled part-way stores
-#   the time already spent as Stored Time (9990018), which the next Temporal Blast's cast time loses
-#   (wcme_b55b_spell_hooks); with Temporal Shift (977972) patch 66 already does this.
+#   the time already spent as Stored Time (9990018, cast just after the cancel), which the next Temporal Blast's cast
+#   time loses; with Temporal Shift (977972) patch 66 already does this. For a caster who knows Temporal Blast, any
+#   other Arcane spell cast that deals damage removes the Arcane Blast stacks (36032) after it (wcme_b55b_spell_hooks).
 # - Thunder Seer (talent 36907, 276707 and Mystic Enchant 1692832): each grant of the buff (276696) adds one charge, up
-#   to its 25, instead of refilling all 25 (spell_wcme_b55b_thunder_seer).
+#   to its 25, instead of refilling all 25 (spell_wcme_b55b_thunder_seer); 373's proc row makes each Arcane Missiles
+#   projectile it raised use one.
 # - Thunderlord (talent 37065, 278334 and Mystic Enchant 1693506): Concussion Blow deals the buff's (278335) first value
 #   more, plus its second value against monsters (wcme_b55b_hooks), and the cast uses the buff up
 #   (spell_wcme_b55b_thunderlord_blow).
@@ -30355,6 +30357,10 @@ namespace WcmeB55B
 static constexpr uint32 TemporalBlast = 274026;
 static constexpr uint32 TemporalShift = 977972;
 static constexpr uint32 StoredTime = 9990018;
+static constexpr uint32 ArcaneBlastStacks = 36032;
+static constexpr uint32 ArcaneBlastFamilyFlag = 0x20000000;
+static constexpr std::array<uint32, 8> TemporalBlasts = { { 274026, 274052, 274053, 274054, 274055, 274056, 274042,
+    274043 } };
 static constexpr uint32 ThunderSeer = 276696;
 static constexpr uint32 Thunderlord = 278335;
 static constexpr std::array<uint32, 3> ConcussionBlows = { { 12809, 612809, 1112809 } };
@@ -30364,6 +30370,51 @@ static constexpr uint32 TidecallersBoon = 271814;
 bool IsConcussionBlow(uint32 id)
 {
     return std::find(ConcussionBlows.begin(), ConcussionBlows.end(), id) != ConcussionBlows.end();
+}
+
+bool KnowsTemporalBlast(Player const* player)
+{
+    return std::any_of(TemporalBlasts.begin(), TemporalBlasts.end(),
+        [player](uint32 id) { return player->HasSpell(id); });
+}
+
+bool DealsDamage(SpellInfo const* spellInfo)
+{
+    for (SpellEffectInfo const& effect : spellInfo->Effects)
+    {
+        switch (effect.Effect)
+        {
+            case SPELL_EFFECT_SCHOOL_DAMAGE:
+            case SPELL_EFFECT_HEALTH_LEECH:
+            case SPELL_EFFECT_WEAPON_DAMAGE:
+            case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+            case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+            case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+                return true;
+            default:
+                break;
+        }
+        switch (effect.ApplyAuraName)
+        {
+            case SPELL_AURA_PERIODIC_DAMAGE:
+            case SPELL_AURA_PERIODIC_DAMAGE_PERCENT:
+            case SPELL_AURA_PERIODIC_LEECH:
+                return true;
+            default:
+                break;
+        }
+    }
+    return false;
+}
+
+bool EndsArcaneBlastStacks(Spell const* spell, Unit const* caster, SpellInfo const* spellInfo)
+{
+    if (spell->IsTriggered() || !(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_ARCANE))
+        return false;
+    if (spellInfo->SpellFamilyName == SPELLFAMILY_MAGE && (spellInfo->SpellFamilyFlags[0] & ArcaneBlastFamilyFlag))
+        return false;
+    Player const* player = caster->ToPlayer();
+    return player && DealsDamage(spellInfo) && KnowsTemporalBlast(player);
 }
 }
 
@@ -30457,7 +30508,8 @@ public:
 class wcme_b55b_spell_hooks : public AllSpellScript
 {
 public:
-    wcme_b55b_spell_hooks() : AllSpellScript("wcme_b55b_spell_hooks", { ALLSPELLHOOK_ON_CAST_CANCEL }) { }
+    wcme_b55b_spell_hooks() : AllSpellScript("wcme_b55b_spell_hooks",
+        { ALLSPELLHOOK_ON_CAST_CANCEL, ALLSPELLHOOK_ON_CAST }) { }
 
     void OnSpellCastCancel(Spell* spell, Unit* caster, SpellInfo const* spellInfo, bool /*bySelf*/) override
     {
@@ -30467,8 +30519,21 @@ public:
             return;
         int32 const remaining = spell->GetCastTimeRemaining();
         int32 const spent = spell->GetCastTime() - remaining;
-        if (remaining > 0 && spent > 0)
-            caster->CastCustomSpell(WcmeB55B::StoredTime, SPELLVALUE_BASE_POINT0, -spent, caster, true);
+        if (remaining <= 0 || spent <= 0)
+            return;
+        caster->m_Events.AddEventAtOffset([caster, spent]()
+        {
+            if (caster->IsInWorld() && caster->IsAlive())
+                caster->CastCustomSpell(WcmeB55B::StoredTime, SPELLVALUE_BASE_POINT0, -spent, caster, true);
+        }, 1ms);
+    }
+
+    void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override
+    {
+        if (!spell || !caster || !spellInfo || !caster->HasAura(WcmeB55B::ArcaneBlastStacks, caster->GetGUID()))
+            return;
+        if (WcmeB55B::EndsArcaneBlastStacks(spell, caster, spellInfo))
+            caster->RemoveAurasDueToSpell(WcmeB55B::ArcaneBlastStacks, caster->GetGUID());
     }
 };
 
