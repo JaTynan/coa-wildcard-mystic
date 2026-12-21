@@ -60,24 +60,28 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 -- Ability review batch 53 (21 Dec 2026), group B: CODE-NEW rows. Paraphrased; no tooltip text. The scripts named here
 -- come with the next server build (patch 55's batch 53 group B section); until then their bindings are only logged.
 -- 1. Frozen Munitions (talent 36967, 277499): its proc row lets hunter-family attacks and Auto Shot add a stack
---    (277504, at most 3). The stack buff and the Frostbolt buff (277503) are copied as plain holders; the Frostbolt
---    copy cuts cast time per stack through wcme_spellaffect_dbc 970100-970131 (both Frostbolt rank chains). With the
---    build each hit also stacks 277503, and the next Ice Lance, Frostbolt or Frozen Orb uses every stack: Ice Lance
---    deals more per stack on a 1 sec global cooldown, Frostbolt deals more per stack to monsters, Frozen Orb's pulses
---    deal more per stack (helper 1190541). Until the build the stacks show but change nothing.
+--    (277504, at most 3; with the build one per attack, however many targets it hits). The stack buff and the
+--    Frostbolt buff (277503) are copied as plain holders; the Frostbolt copy cuts cast time per stack through
+--    wcme_spellaffect_dbc 970100-970131 (both Frostbolt rank chains). With the build each hit also stacks 277503, and
+--    the next Ice Lance, Frostbolt or Frozen Orb uses every stack: Ice Lance deals more per stack on a 1 sec global
+--    cooldown, Frostbolt deals more per stack to monsters, Frozen Orb's pulses deal more per stack (helper 1190541,
+--    every Frozen Orb rank). Until the build the stacks show but change nothing.
 -- 2. Shadow Counter (ability 36670, 273990; Legendary 800324): both copies gain the stock loss-of-control immunity
 --    set while channelling; 273990 also ignores interrupts through the hidden helper 1190543 (spell_linked_spell,
 --    live after a restart). With the build every direct hit is absorbed (273990: from players only) and the first
---    one sends the Hero to the attacker (273990: Shadowstep 36554; 800324: its own strike 681495).
+--    one sends the Hero to the attacker (273990: Shadowstep 36554; 800324: its own strike 681495). 800324's text
+--    names loss of control only, so it gets no interrupt or silence immunity.
 -- 3. Shielded Slash (ability 37662, 285790-286168): ranks 2-8 now hit the same area as rank 1 (live after a
 --    restart). With the build each hit adds the Hero's shield block value, capped as Shield Slam caps it.
--- 4. Shot Weaving (talent 36724, 274591): Gunslinger's Barrage (274600) takes 40% of ranged attack power (live after
---    a restart). With the build, on a Path of Agility or Duality, an Arcane Missiles channel under Missile Barrage is
---    faster (helper 1190542) and a critical Gunslinger's Barrage starts Piercing Shots for a Hero who has it.
+-- 4. Shot Weaving (talent 36724, 274591): Gunslinger's Barrage (274600) takes 40% of spell power and 40% of ranged
+--    attack power, as the talent's own text gives them (Barrage's own text differs; live after a restart). With the
+--    build, on a Path of Agility or Duality, an Arcane Missiles channel under Missile Barrage is faster (helper
+--    1190542) and a critical Gunslinger's Barrage starts Piercing Shots for a Hero who has it.
 -- 5. Shroud of Concealment (talent 37561, 285009; Epic 977739): the core rule could not work for spells with a cast
 --    time (Stealth is gone before the cast ends), so its chance is set to 0. With the build a damaging spell with a
---    cast time that breaks Stealth gives the short stealth (283725; Epic, Mage spells: 991784) as the cast starts.
---    Until the build the talent does nothing, as it did for cast-time spells before.
+--    cast time that breaks Stealth keeps the short stealth (283725; Epic, Mage spells: 991784) from the cast's start
+--    until 1 sec after it is cast or stopped. Until the build the talent does nothing, as it did for cast-time
+--    spells before.
 -- Lead: 000-reset must put the core's Shroud of Concealment rule back (chance 100 on enchant_spell 285009, effect 0,
 -- rule 0). Every other row is listed in wcme_owned (the core has none for these ids), the linked row's comment starts
 -- WCME:, bindings are spell_wcme_ names and 000-reset empties wcme_spellaffect_dbc. Safe to run again: this file
@@ -152,7 +156,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 274600;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(274600, 0, 0, 0.4, 0, 'Gunslinger''s Barrage: the text''s ranged attack power share');
+(274600, 0.4, 0, 0.4, 0, 'Gunslinger''s Barrage: the talent text''s spell power and ranged attack power shares');
 
 DELETE FROM `spell_linked_spell` WHERE `spell_trigger` = 273990 AND `spell_effect` = 1190543
     AND `comment` LIKE 'WCME:%';
@@ -180,8 +184,8 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1142914, 'spell_wcme_b53b_frozen_munitions_spend'),
 (1142915, 'spell_wcme_b53b_frozen_munitions_spend'),
 (1142916, 'spell_wcme_b53b_frozen_munitions_spend'),
-(760014, 'spell_wcme_b53b_frozen_munitions_orb'),
-(2110014, 'spell_wcme_b53b_frozen_munitions_orb'),
+(-760014, 'spell_wcme_b53b_frozen_munitions_orb'),
+(-2110014, 'spell_wcme_b53b_frozen_munitions_orb'),
 (273990, 'spell_wcme_b53b_shadow_counter'),
 (800324, 'spell_wcme_b53b_shadow_counter'),
 (285790, 'spell_wcme_b53b_shielded_slash'),

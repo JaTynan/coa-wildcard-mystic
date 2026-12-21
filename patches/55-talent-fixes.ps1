@@ -29107,8 +29107,9 @@ Set-Content $file $text -NoNewline
 }
 
 # ---- Ability review, batch 53 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
-# - Frozen Munitions (talent 36967, 277499): hunter attacks stack 277504 and 277503; the next Ice Lance, Frostbolt or
-#   Frozen Orb uses every stack for its own bonus per stack (spell_wcme_b53b_frozen_munitions*, wcme_b53b_*hooks).
+# - Frozen Munitions (talent 36967, 277499): each hunter attack stacks 277504 and 277503 once; the next Ice Lance,
+#   Frostbolt or Frozen Orb uses every stack for its own bonus per stack (spell_wcme_b53b_frozen_munitions*,
+#   wcme_b53b_*hooks).
 # - Shadow Counter (ability 36670, 273990; Legendary 800324): direct hits are absorbed (from players only for 273990)
 #   and the first one Shadowsteps you to the attacker (800324: through 681495) (spell_wcme_b53b_shadow_counter).
 # - Shielded Slash (ability 37662, 285790 chain): adds shield block value, capped as Shield Slam's
@@ -29116,7 +29117,7 @@ Set-Content $file $text -NoNewline
 # - Shot Weaving (talent 36724, 274591): on a Path of Agility or Duality, Missile Barrage's Arcane Missiles channel 60%
 #   faster (helper 1190542); a critical Gunslinger's Barrage sets off Piercing Shots (wcme_b53b_spell_hooks).
 # - Shroud of Concealment (talent 37561, 285009; Epic 977739, Mage spells): a damaging cast-time spell that breaks
-#   Stealth leaves you stealthed for 1 sec more (283725 or 991784) (wcme_b53b_spell_hooks).
+#   Stealth keeps you stealthed until 1 sec after the cast ends (283725 or 991784) (wcme_b53b_spell_hooks).
 Write-Host ("Patch: ability review batch 53 group B (Frozen Munitions, Shadow Counter, Shielded Slash, " +
     "Shot Weaving, Shroud of Concealment)")
 & {
@@ -29165,10 +29166,18 @@ static constexpr uint32 ShroudOfConcealment = 285009;
 static constexpr uint32 ShroudStealth = 283725;
 static constexpr uint32 EpicShroudOfConcealment = 977739;
 static constexpr uint32 EpicShroudStealth = 991784;
+static constexpr int32 MaxCastPushbackMs = 1000;
+
+struct ShroudedCast
+{
+    Spell const* spell;
+    uint32 spellId;
+    uint32 stealth;
+    bool stealthed;
+};
 
 thread_local Spell const* EmpoweredLance = nullptr;
-thread_local Spell const* ShroudedCast = nullptr;
-thread_local uint32 ShroudedCastStealth = 0;
+thread_local std::unordered_map<uint64, ShroudedCast> ShroudedCasts;
 
 template <std::size_t N>
 bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
@@ -29244,6 +29253,81 @@ uint32 ShroudFor(Unit const* caster, SpellInfo const* spell)
         return EpicShroudStealth;
     return 0;
 }
+
+ShroudedCast* FindShroudedCast(Unit const* caster, Spell const* spell)
+{
+    auto itr = ShroudedCasts.find(caster->GetGUID().GetRawValue());
+    if (itr == ShroudedCasts.end() || itr->second.spell != spell || itr->second.spellId != spell->GetSpellInfo()->Id ||
+        spell->IsTriggered())
+        return nullptr;
+    return &itr->second;
+}
+
+void NoteShroudedCast(Spell const* spell, Unit const* caster)
+{
+    uint64 const key = caster->GetGUID().GetRawValue();
+    auto itr = ShroudedCasts.find(key);
+    if (itr != ShroudedCasts.end() && !itr->second.stealthed)
+        ShroudedCasts.erase(itr);
+    if (!caster->HasAuraType(SPELL_AURA_MOD_STEALTH))
+        return;
+    uint32 const shroud = ShroudFor(caster, spell->GetSpellInfo());
+    if (shroud && BreaksStealthToBeShrouded(caster, spell->GetSpellInfo()))
+        ShroudedCasts[key] = { spell, spell->GetSpellInfo()->Id, shroud, false };
+}
+
+bool ShroudCastStart(Spell const* spell, Unit* caster)
+{
+    ShroudedCast const* cast = FindShroudedCast(caster, spell);
+    if (!cast || cast->stealthed)
+        return false;
+    uint32 const stealth = cast->stealth;
+    caster->CastSpell(caster, stealth, true);
+    Aura* aura = caster->GetAura(stealth, caster->GetGUID());
+    ShroudedCast* started = FindShroudedCast(caster, spell);
+    if (!started)
+        return true;
+    if (!aura || spell->GetCastTime() <= 0)
+    {
+        ShroudedCasts.erase(caster->GetGUID().GetRawValue());
+        return true;
+    }
+    int32 const coverage = aura->GetMaxDuration() + spell->GetCastTime() + MaxCastPushbackMs;
+    aura->SetMaxDuration(coverage);
+    aura->SetDuration(coverage);
+    started->stealthed = true;
+    return true;
+}
+
+void ShroudCastEnd(Spell const* spell, Unit* caster)
+{
+    if (ShroudedCasts.empty() || !spell || !caster)
+        return;
+    ShroudedCast const* cast = FindShroudedCast(caster, spell);
+    if (!cast || !cast->stealthed)
+        return;
+    uint32 const stealth = cast->stealth;
+    ShroudedCasts.erase(caster->GetGUID().GetRawValue());
+    Aura* aura = caster->GetAura(stealth, caster->GetGUID());
+    if (!aura)
+        return;
+    int32 const afterCast = aura->GetSpellInfo()->GetMaxDuration();
+    if (aura->GetDuration() > afterCast)
+    {
+        aura->SetMaxDuration(afterCast);
+        aura->SetDuration(afterCast);
+    }
+}
+
+bool IsFirstTargetHit(Spell const* spell, Unit const* target)
+{
+    if (!spell || !target)
+        return true;
+    for (TargetInfo const& info : *spell->GetUniqueTargetInfo())
+        if (info.processed && info.missCondition == SPELL_MISS_NONE && info.targetGUID != target->GetGUID())
+            return false;
+    return true;
+}
 }
 
 class spell_wcme_b53b_frozen_munitions : public AuraScript
@@ -29259,7 +29343,8 @@ class spell_wcme_b53b_frozen_munitions : public AuraScript
     {
         SpellInfo const* spell = eventInfo.GetSpellInfo();
         return spell && eventInfo.GetActor() == GetTarget() &&
-            (spell->SpellFamilyName == SPELLFAMILY_HUNTER || WcmeB53B::IsOneOf(WcmeB53B::AutoShots, spell->Id));
+            (spell->SpellFamilyName == SPELLFAMILY_HUNTER || WcmeB53B::IsOneOf(WcmeB53B::AutoShots, spell->Id)) &&
+            WcmeB53B::IsFirstTargetHit(eventInfo.GetProcSpell(), eventInfo.GetActionTarget());
     }
 
     void MatchFrostboltStacks(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
@@ -29429,35 +29514,35 @@ class wcme_b53b_spell_hooks : public AllSpellScript
 {
 public:
     wcme_b53b_spell_hooks() : AllSpellScript("wcme_b53b_spell_hooks", { ALLSPELLHOOK_CAN_PREPARE,
-        ALLSPELLHOOK_ON_PREPARE, ALLSPELLHOOK_ON_HIT_RESULT, ALLSPELLHOOK_ON_GLOBAL_COOLDOWN }) { }
+        ALLSPELLHOOK_ON_PREPARE, ALLSPELLHOOK_ON_CAST, ALLSPELLHOOK_ON_CAST_CANCEL, ALLSPELLHOOK_ON_HIT_RESULT,
+        ALLSPELLHOOK_ON_GLOBAL_COOLDOWN }) { }
 
     bool CanPrepare(Spell* spell, SpellCastTargets const* /*targets*/, AuraEffect const* /*triggeredByAura*/) override
     {
         if (!spell || spell->IsTriggered())
             return true;
-        WcmeB53B::ShroudedCast = nullptr;
         Unit* caster = spell->GetCaster();
-        if (!caster || !caster->IsPlayer() || !caster->HasAuraType(SPELL_AURA_MOD_STEALTH))
-            return true;
-        uint32 const shroud = WcmeB53B::ShroudFor(caster, spell->GetSpellInfo());
-        if (shroud && WcmeB53B::BreaksStealthToBeShrouded(caster, spell->GetSpellInfo()))
-        {
-            WcmeB53B::ShroudedCast = spell;
-            WcmeB53B::ShroudedCastStealth = shroud;
-        }
+        if (caster && caster->IsPlayer())
+            WcmeB53B::NoteShroudedCast(spell, caster);
         return true;
+    }
+
+    void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* /*spellInfo*/, bool /*skipCheck*/) override
+    {
+        WcmeB53B::ShroudCastEnd(spell, caster);
+    }
+
+    void OnSpellCastCancel(Spell* spell, Unit* caster, SpellInfo const* /*spellInfo*/, bool /*bySelf*/) override
+    {
+        WcmeB53B::ShroudCastEnd(spell, caster);
     }
 
     void OnSpellPrepare(Spell* spell, Unit* caster, SpellInfo const* info) override
     {
         if (!spell || !caster || !info)
             return;
-        if (spell == WcmeB53B::ShroudedCast)
-        {
-            WcmeB53B::ShroudedCast = nullptr;
-            caster->CastSpell(caster, WcmeB53B::ShroudedCastStealth, true);
+        if (!WcmeB53B::ShroudedCasts.empty() && WcmeB53B::ShroudCastStart(spell, caster))
             return;
-        }
         if (!caster->IsPlayer() || info->SpellFamilyName != SPELLFAMILY_MAGE || !(info->SpellFamilyFlags[0] & 0x800) ||
             !info->IsChanneled())
             return;
@@ -29509,13 +29594,14 @@ public:
 
     void OnSpellGlobalCooldown(Spell* spell, int32& duration) override
     {
-        if (!spell || duration <= WcmeB53B::EmpoweredLanceGlobalCooldownMs ||
-            spell->GetSpellInfo()->SpellFamilyName != SPELLFAMILY_MAGE)
+        if (!spell)
             return;
         bool const spent = spell == WcmeB53B::EmpoweredLance &&
             WcmeB53B::IsOneOf(WcmeB53B::IceLances, spell->GetSpellInfo()->Id);
-        if (spell == WcmeB53B::EmpoweredLance)
-            WcmeB53B::EmpoweredLance = nullptr;
+        WcmeB53B::EmpoweredLance = nullptr;
+        if (duration <= WcmeB53B::EmpoweredLanceGlobalCooldownMs ||
+            spell->GetSpellInfo()->SpellFamilyName != SPELLFAMILY_MAGE)
+            return;
         if (spent || WcmeB53B::IsEmpoweredLanceCast(spell))
             duration = WcmeB53B::EmpoweredLanceGlobalCooldownMs;
     }
