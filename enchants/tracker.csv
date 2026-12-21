@@ -2662,7 +2662,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852346,Deconstruct,Rare,404806,teaches-ok,,working (audit),,,,,
 84551,Dedicated Destruction,Rare,1176134,standard,,working (audit),,,,,
 982008,Deep Cuts,Rare,1178779,standard,,working (audit),,,,,
-1312867,Deep Wounds,Rare,1013647,standard,,working (audit),,,,,
+1312867,Deep Wounds,Rare,1013647,standard,,unverified,"review batch 67: the bleed can now crit with a single two-handed weapon for holders of this enchant too (CalcPeriodicCritChance rule); class mask Warrior, so not offered to Heroes; needs the build",,patches/55-talent-fixes.ps1,,
 997119,Defense of Thundarian,Epic,134870,standard,,working (audit),,,,,
 1590423,Defense of Thundarian,Epic,201831,standard,,working (audit),,,,,
 285753,Defense of Thundarian,Epic,404152,standard,,working (audit),,,,,
