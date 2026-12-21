@@ -29268,10 +29268,10 @@ void NoteShroudedCast(Spell const* spell, Unit const* caster)
 bool ShroudCastStart(Spell const* spell, Unit* caster)
 {
     PendingShroud const pending = PreparingShroud;
-    PreparingShroud = {};
     if (!pending.stealth || spell->IsTriggered() || pending.caster != caster->GetGUID().GetRawValue() ||
         pending.spell != spell || pending.spellId != spell->GetSpellInfo()->Id)
         return false;
+    PreparingShroud = {};
     caster->CastSpell(caster, pending.stealth, true);
     if (pending.stealth == EpicShroudStealth || spell->GetCastTime() <= 0)
         return true;
