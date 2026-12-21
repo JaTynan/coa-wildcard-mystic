@@ -55,6 +55,12 @@ PRESERVATION_BUFF = ('Heals from the priest who gave it are 20% more likely to b
 DEADLY_BREW_TEXT = ('Applying Instant, Deadly, Wound or Mind-Numbing Poison has a $h% chance to also apply Crippling '
                     'Poison, at most once a second.')
 
+# Beacon of Light, CoA copy 1153563 (the copy a Hero gets): its helper 1153651 now copies 25% of each heal, as the
+# rulebook sets for every Beacon (by 6 Dec 2026), while the client text read the spell's own 100. Our own words.
+BEACON_COPY_TEXT = ('Makes the target a Beacon of Light for party and raid members within 60 yards. Your direct heals on '
+                    'party or raid members also heal the Beacon for 25% of the amount healed. Only one target can be '
+                    'your Beacon at a time. Lasts $d.')
+
 # Flamekeeper 281376 (and Mystic Enchant copy 1579788) and Battle Cultist: Firebrand 281515 (copy 1580177): only melee
 # ability crits set them off, not auto attacks. James, 7 Dec 2026: keep it that way and say so in the tooltip.
 FLAMEKEEPER_TEXT = 'Critical strikes with your melee abilities refresh your Fireball and Pyroblast effects on the target.'
@@ -113,6 +119,7 @@ TEXTS = {
     276259: {170: PRESERVATION_TEXT, 187: PRESERVATION_BUFF},
     51625: {170: DEADLY_BREW_TEXT},
     51626: {170: DEADLY_BREW_TEXT},
+    1153563: {170: BEACON_COPY_TEXT},
     281376: {170: FLAMEKEEPER_TEXT},
     1579788: {170: FLAMEKEEPER_TEXT},
     281515: {170: FIREBRAND_TEXT},
