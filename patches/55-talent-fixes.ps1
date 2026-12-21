@@ -35115,3 +35115,700 @@ $fix = @'
 $text = $text.Replace($anchor, $anchor + $fix.Replace("`r`n", "`n") + "`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 64 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Holy Guidance (talent 40779, rank 3 31839): the capstone's companions 831839/831840 (linked in SQL) mark Holy
+#   Shock targets: enemies take 831841 (spell crit taken), allies get 831842, whose dummy aura now raises the chance
+#   that direct heals on them crit (wcme_b64a_hooks).
+# - Improved Concentration Aura (40663) and Improved Devotion Aura (40648): helpers 63510/63514 and their CoA twins
+#   1163510/1163514 reach anyone under any of the caster's paladin auras (spell_pal_improved_aura_effect); the stock
+#   talent script recasts its helper after each flat modifier, so the helper's amounts include every rank effect. The
+#   CoA Devotion ranks 1120138-1120140 and the Mystic Enchant 1320140 give their healing bonus through 1163514 instead
+#   of to everyone in range or Devotion Aura only (spell_wcme_b64a_devotion_healing_copy); the Mystic Enchant 1320256
+#   casts 1163510 (spell_wcme_b64a_concentration_copy). Both crossover Mystic Enchants stay idle while any rank of the
+#   matching talent is held (spell_wcme_b64a_crossover_talent on the talent ranks re-checks them).
+# - Lay on Hands (ability 40046, 633 ranks): heals by the caster's maximum health and puts Forbearance and both markers
+#   on any target; a target with Forbearance, or a caster who used Avenging Wrath within 30 sec, cannot use it
+#   (spell_pal_lay_on_hands; the caster's own marker newer than their own Forbearance means Avenging Wrath). The
+#   CoA ranks 1100633-1148788 keep their self-only text and behaviour.
+# - Benediction (talent 40644, rank 3 capstone 411115 -> 411116): only party members below half mana get mana
+#   (spell_wcme_b64a_benediction_party).
+Write-Host ("Patch: ability review batch 64 group A (Holy Guidance, Improved Concentration and Devotion Aura," +
+    " Lay on Hands, Benediction)")
+& {
+function Edit-B64A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$lohCheckOld = @'
+                if (target->HasAnyAuras(SPELL_PALADIN_FORBEARANCE, SPELL_PALADIN_AVENGING_WRATH_MARKER, SPELL_PALADIN_IMMUNE_SHIELD_MARKER))
+                    return SPELL_FAILED_TARGET_AURASTATE;
+
+        // Xinef: Glyph of Divinity
+'@
+$lohCheckNew = @'
+                if (target->HasAnyAuras(SPELL_PALADIN_FORBEARANCE, SPELL_PALADIN_AVENGING_WRATH_MARKER, SPELL_PALADIN_IMMUNE_SHIELD_MARKER))
+                    return SPELL_FAILED_TARGET_AURASTATE;
+
+        // Wildcard (patch 55): the stock ranks' text locks out any target with Forbearance, and the caster within
+        // 30 sec of Avenging Wrath. Avenging Wrath cannot be cast while the caster's marker lasts, so it always makes
+        // a fresh one; the caster's own Forbearance comes with a marker of the same age, so a newer one is its.
+        if (LocksOutAnyTarget(GetSpellInfo()))
+        {
+            if (Unit* target = GetExplTargetUnit())
+                if (target->HasAura(SPELL_PALADIN_FORBEARANCE))
+                    return SPELL_FAILED_TARGET_AURASTATE;
+            Aura const* marker = caster->GetAura(SPELL_PALADIN_AVENGING_WRATH_MARKER, caster->GetGUID());
+            Aura const* forbearance = caster->GetAura(SPELL_PALADIN_FORBEARANCE, caster->GetGUID());
+            if (marker && (!forbearance || marker->GetApplyTime() > forbearance->GetApplyTime()))
+                return SPELL_FAILED_CASTER_AURASTATE;
+        }
+
+        // Xinef: Glyph of Divinity
+'@
+$lohHealOld = @'
+        SetHitHeal(healAdjustment);
+    }
+
+    SpellCastResult CheckCast()
+'@
+$lohHealNew = @'
+        SetHitHeal(healAdjustment);
+    }
+
+    // Wildcard (patch 55): the stock ranks heal by their percent of the caster's maximum health, not the target's.
+    void HandleCasterHealthShare(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || !target->IsAlive())
+            return;
+
+        uint32 heal = caster->CountPctFromMaxHealth(GetEffectValue());
+        heal = caster->SpellHealingBonusDone(target, GetSpellInfo(), heal, HEAL, effIndex);
+        heal = target->SpellHealingBonusTaken(caster, GetSpellInfo(), heal, HEAL);
+        SetHitDamage(-int32(heal));
+    }
+
+    static bool LocksOutAnyTarget(SpellInfo const* spellInfo)
+    {
+        return spellInfo->GetFirstRankSpell()->Id == 633;
+    }
+
+    SpellCastResult CheckCast()
+'@
+$lohScriptOld = @'
+        // Xinef: Glyph of Divinity
+        else if (target && caster->HasAuraOrTwin(54939)
+'@
+$lohScriptNew = @'
+        // Wildcard (patch 55): the stock ranks give any other target Forbearance and both markers as well.
+        else if (target && LocksOutAnyTarget(GetSpellInfo()))
+            for (uint32 lockout : { SPELL_PALADIN_FORBEARANCE, SPELL_PALADIN_AVENGING_WRATH_MARKER,
+                SPELL_PALADIN_IMMUNE_SHIELD_MARKER })
+                caster->AddAura(lockout, target);
+        // Xinef: Glyph of Divinity
+        if (target && caster != target && caster->HasAuraOrTwin(54939)
+'@
+$lohRegisterOld = @'
+        OnEffectHitTarget += SpellEffectFn(spell_pal_lay_on_hands::HandleMaxHealthHeal, EFFECT_0, SPELL_EFFECT_HEAL_MAX_HEALTH);
+'@
+$lohRegisterNew = @'
+        // Wildcard (patch 55): the stock ranks' effect 0 is HEAL_PCT; the CoA ranks keep HEAL_MAX_HEALTH.
+        SpellInfo const* rankInfo = sSpellMgr->GetSpellInfo(m_scriptSpellId);
+        if (rankInfo && rankInfo->Effects[EFFECT_0].Effect == SPELL_EFFECT_HEAL_PCT)
+            OnEffectLaunchTarget += SpellEffectFn(spell_pal_lay_on_hands::HandleCasterHealthShare, EFFECT_0,
+                SPELL_EFFECT_HEAL_PCT);
+        else
+            OnEffectHitTarget += SpellEffectFn(spell_pal_lay_on_hands::HandleMaxHealthHeal, EFFECT_0,
+                SPELL_EFFECT_HEAL_MAX_HEALTH);
+'@
+$improvedApplyOld = @'
+        AfterEffectApply += AuraEffectApplyFn(spell_pal_improved_aura::HandleEffectApply, EFFECT_FIRST_FOUND, SPELL_AURA_ADD_FLAT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+'@
+$improvedApplyNew = @'
+        // Wildcard (patch 55): recast after every flat modifier, so the helper is cast with all of them in place.
+        AfterEffectApply += AuraEffectApplyFn(spell_pal_improved_aura::HandleEffectApply, EFFECT_ALL,
+            SPELL_AURA_ADD_FLAT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+'@
+$areaCheckOld = @'
+    bool CheckAreaTarget(Unit* target)
+    {
+        return target->GetAuraOfRankedSpell(_auraSpellId, GetCasterGUID());
+    }
+'@
+$areaCheckNew = @'
+    // Wildcard (patch 55): the talents' text names any of the caster's auras (paladin auras carry family flag 0x20
+    // in word 2 and an area aura effect). The caster's own auras are read once per target update.
+    bool CheckAreaTarget(Unit* target)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return false;
+
+        Milliseconds const now = GameTime::GetGameTimeMS();
+        if (now != _casterAurasReadAt)
+        {
+            _casterAurasReadAt = now;
+            _casterAuraIds.clear();
+            for (auto const& [spellId, aura] : caster->GetOwnedAuras())
+            {
+                SpellInfo const* auraInfo = aura->GetSpellInfo();
+                if (!aura->IsRemoved() && aura->GetCasterGUID() == caster->GetGUID() &&
+                    auraInfo->SpellFamilyName == SPELLFAMILY_PALADIN && (auraInfo->SpellFamilyFlags[2] & 0x20) &&
+                    auraInfo->HasAreaAuraEffect())
+                    _casterAuraIds.push_back(spellId);
+            }
+        }
+
+        for (uint32 auraId : _casterAuraIds)
+            if (target->GetAuraApplication(auraId, caster->GetGUID()))
+                return true;
+        return false;
+    }
+'@
+$areaMembersOld = @'
+private:
+    uint32 _auraSpellId;
+};
+
+// 63531 - Sanctified Retribution
+'@
+$areaMembersNew = @'
+private:
+    uint32 _auraSpellId;
+    Milliseconds _casterAurasReadAt = Milliseconds::zero();
+    std::vector<uint32> _casterAuraIds;
+};
+
+// 63531 - Sanctified Retribution
+'@
+Edit-B64A 'core/src/server/scripts/Spells/spell_paladin.cpp' @(
+    , @($lohCheckOld, $lohCheckNew)
+    , @($lohHealOld, $lohHealNew)
+    , @($lohScriptOld, $lohScriptNew)
+    , @($lohRegisterOld, $lohRegisterNew)
+    , @($improvedApplyOld, $improvedApplyNew)
+    , @($areaCheckOld, $areaCheckNew)
+    , @($areaMembersOld, $areaMembersNew)
+)
+
+$classes = @'
+// Wildcard (patch 55): ability review batch 64 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB64A
+{
+static constexpr uint32 GuidingHeal = 831842;
+static constexpr uint32 DevotionHealingHelper = 1163514;
+static constexpr uint32 ConcentrationHelper = 1163510;
+static constexpr uint32 DevotionCrossover = 1320140;
+static constexpr uint32 ConcentrationCrossover = 1320256;
+static constexpr std::array<uint32, 3> DevotionCoARanks = { { 1120140, 1120139, 1120138 } };
+static constexpr std::array<uint32, 6> DevotionTalentRanks = { { 20138, 20139, 20140, 1120138, 1120139, 1120140 } };
+static constexpr std::array<uint32, 6> ConcentrationTalentRanks = { { 20254, 20255, 20256, 1120254, 1120255,
+    1120256 } };
+
+bool IsDirectHeal(SpellInfo const* spellInfo)
+{
+    return spellInfo->HasEffect(SPELL_EFFECT_HEAL) || spellInfo->HasEffect(SPELL_EFFECT_HEAL_PCT);
+}
+
+template <std::size_t N>
+uint32 HeldAura(Unit const* owner, std::array<uint32, N> const& ids)
+{
+    for (uint32 id : ids)
+        if (owner->GetAuraApplication(id, owner->GetGUID()))
+            return id;
+    return 0;
+}
+
+bool CrossoverIdle(Unit const* owner, uint32 crossover)
+{
+    if (crossover == DevotionCrossover)
+        return HeldAura(owner, DevotionTalentRanks) != 0;
+    if (crossover == ConcentrationCrossover)
+        return HeldAura(owner, ConcentrationTalentRanks) != 0;
+    return false;
+}
+
+uint32 ActiveCrossover(Unit const* owner, uint32 crossover)
+{
+    return owner->GetAuraApplication(crossover, owner->GetGUID()) && !CrossoverIdle(owner, crossover) ? crossover : 0;
+}
+
+void SyncDevotionHealing(Unit* owner)
+{
+    owner->RemoveOwnedAura(DevotionHealingHelper, owner->GetGUID());
+    uint32 source = HeldAura(owner, DevotionCoARanks);
+    if (!source)
+        source = ActiveCrossover(owner, DevotionCrossover);
+    SpellInfo const* sourceInfo = source ? sSpellMgr->GetSpellInfo(source) : nullptr;
+    if (!sourceInfo)
+        return;
+    int32 const healingPct = sourceInfo->Effects[EFFECT_1].CalcValue(owner);
+    if (healingPct > 0)
+        owner->CastCustomSpell(DevotionHealingHelper, SPELLVALUE_BASE_POINT1, healingPct, owner, true);
+}
+
+void SyncConcentrationHelper(Unit* owner)
+{
+    owner->RemoveOwnedAura(ConcentrationHelper, owner->GetGUID());
+    if (ActiveCrossover(owner, ConcentrationCrossover))
+        owner->CastSpell(owner, ConcentrationHelper, true);
+}
+
+void RefreshCrossovers(Unit* owner)
+{
+    for (uint32 crossover : { DevotionCrossover, ConcentrationCrossover })
+        if (AuraApplication* applied = owner->GetAuraApplication(crossover, owner->GetGUID()))
+            if (!applied->GetBase()->IsRemoved())
+                applied->GetBase()->RecalculateAmountOfEffects();
+    SyncDevotionHealing(owner);
+    SyncConcentrationHelper(owner);
+}
+}
+
+class spell_wcme_b64a_devotion_healing_copy : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b64a_devotion_healing_copy);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB64A::DevotionHealingHelper });
+    }
+
+    void ClearOwnHealing(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        amount = 0;
+    }
+
+    void IdleBesideTalent(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = true;
+        if (GetId() == WcmeB64A::DevotionCrossover && WcmeB64A::CrossoverIdle(GetUnitOwner(), GetId()))
+            amount = 0;
+    }
+
+    bool OnlyOwner(Unit* target)
+    {
+        return target == GetUnitOwner();
+    }
+
+    void SyncHealing(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        WcmeB64A::SyncDevotionHealing(GetTarget());
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b64a_devotion_healing_copy::IdleBesideTalent, EFFECT_0,
+            SPELL_AURA_ANY);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b64a_devotion_healing_copy::ClearOwnHealing, EFFECT_1,
+            SPELL_AURA_ANY);
+        DoCheckAreaTarget += AuraCheckAreaTargetFn(spell_wcme_b64a_devotion_healing_copy::OnlyOwner);
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b64a_devotion_healing_copy::SyncHealing, EFFECT_1,
+            SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b64a_devotion_healing_copy::SyncHealing, EFFECT_1,
+            SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b64a_concentration_copy : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b64a_concentration_copy);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB64A::ConcentrationHelper });
+    }
+
+    void IdleBesideTalent(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = true;
+        if (WcmeB64A::CrossoverIdle(GetUnitOwner(), GetId()))
+            amount = 0;
+    }
+
+    void SyncHelper(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        WcmeB64A::SyncConcentrationHelper(GetTarget());
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b64a_concentration_copy::IdleBesideTalent, EFFECT_ALL,
+            SPELL_AURA_ADD_FLAT_MODIFIER);
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b64a_concentration_copy::SyncHelper, EFFECT_ALL,
+            SPELL_AURA_ADD_FLAT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b64a_concentration_copy::SyncHelper, EFFECT_FIRST_FOUND,
+            SPELL_AURA_ADD_FLAT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b64a_crossover_talent : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b64a_crossover_talent);
+
+    void RefreshCrossovers(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        WcmeB64A::RefreshCrossovers(GetTarget());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b64a_crossover_talent::RefreshCrossovers, EFFECT_0,
+            SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b64a_crossover_talent::RefreshCrossovers, EFFECT_0,
+            SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b64a_benediction_party : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b64a_benediction_party);
+
+    void KeepLowManaMembers(std::list<WorldObject*>& targets)
+    {
+        targets.remove_if([](WorldObject* object)
+        {
+            Unit const* member = object->ToUnit();
+            return !member || !member->GetMaxPower(POWER_MANA) || member->GetPowerPct(POWER_MANA) >= 50.0f;
+        });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b64a_benediction_party::KeepLowManaMembers,
+            EFFECT_ALL, TARGET_UNIT_CASTER_AREA_PARTY);
+    }
+};
+
+class wcme_b64a_hooks : public AllSpellScript
+{
+public:
+    wcme_b64a_hooks() : AllSpellScript("wcme_b64a_hooks", { ALLSPELLHOOK_ON_CRIT_CHANCE }) { }
+
+    void OnSpellCritChance(Spell* spell, Unit* target, float& chance) override
+    {
+        if (!spell || !target || !spell->GetSpellInfo()->IsPositive() || !WcmeB64A::IsDirectHeal(spell->GetSpellInfo()))
+            return;
+        AuraEffect const* guidingHeal = target->GetAuraEffect(WcmeB64A::GuidingHeal, EFFECT_0);
+        if (guidingHeal && guidingHeal->GetId() == WcmeB64A::GuidingHeal)
+            chance += guidingHeal->GetAmount();
+    }
+};
+
+'@
+Edit-B64A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @("void AddSC_AscensionAdventurerCache()`n{`n", ($classes + "void AddSC_AscensionAdventurerCache()`n{`n"))
+    , @("    new world_pvp_kill_xp();`n", ("    new world_pvp_kill_xp();`n" +
+        "    RegisterSpellScript(spell_wcme_b64a_devotion_healing_copy);`n" +
+        "    RegisterSpellScript(spell_wcme_b64a_concentration_copy);`n" +
+        "    RegisterSpellScript(spell_wcme_b64a_crossover_talent);`n" +
+        "    RegisterSpellScript(spell_wcme_b64a_benediction_party);`n" +
+        "    new wcme_b64a_hooks();`n"))
+)
+}
+
+# ---- Ability review, batch 64 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Righteous Defense (ability 40258, 31789): any ally can receive the buff, under attack or not, but not the paladin
+#   alone, and never in a battleground or arena (spell_pal_righteous_defense; its stale taunt hooks are gone). A cast
+#   with an enemy as the target goes to that enemy's own target for every spell with implied targeting (Spell.cpp),
+#   as the client already does for players. Its threat share stays with batch 56 (spell_wcme_b56b_*). The Reborn
+#   copy 1131789 shares the script name and keeps the old rule (a friendly target under attack).
+# - Shield of the Templar (talent 41004, rank 3 53711): the capstone helper 410017 (linked in SQL) cuts 1 sec from
+#   every Divine Protection and Holy Shield cooldown when someone else heals you, at most once a second
+#   (spell_wcme_b64b_templar_capstone).
+# - Touched by the Light (talent 40998, 53590-53592): the buff 853590/853594/853595 now raises your direct heals on
+#   yourself (Unit.cpp), and the first such heal uses it up and grants Shroud of Light 853591
+#   (spell_wcme_b64b_touched_by_the_light); Shroud's next direct hit taken heals you for 853593's share of it through
+#   853599 (spell_wcme_b64b_shroud_of_light). The talent can grant the buff once every 8 sec
+#   (spell_wcme_b64b_touched_by_the_light_cooldown). The buff's effect is a dummy now (wcme_b64b_spell_data).
+# - Fanaticism (talent 40790, 31879-31881): only the talent companion hook (wcme_fanaticism_hooks) adds the
+#   Execution Sentence bonus: the companions 31891/31894/31895 no longer modify the debuff (wcme_b64b_spell_data) and
+#   rank 3 no longer casts the core's 31882 (AscensionHeroPaladin.cpp).
+Write-Host ("Patch: ability review batch 64 group B (Righteous Defense, Shield of the Templar," +
+    " Touched by the Light, Fanaticism)")
+& {
+function Edit-B64B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$file = 'core/src/server/scripts/Spells/spell_paladin.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$start = "// 31789 - Righteous Defense`n"
+$end = "// 20154, 21084 - Seal of Righteousness"
+foreach ($anchor in @($start, $end)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: spell_paladin.cpp has no single: $($anchor.Trim())" }
+}
+$from = $text.IndexOf($start)
+$to = $text.IndexOf($end)
+if ($to -le $from) { throw "Core changed: spell_paladin.cpp Righteous Defense script is not where it was" }
+$old = $text.Substring($from, $to - $from)
+if (-not $old.Contains("class spell_pal_righteous_defense : public SpellScript") -or -not $old.Contains("HandleTriggerSpellHit")) {
+    throw "Core changed: spell_pal_righteous_defense is not the stock taunt script"
+}
+$script = @'
+// 31789 - Righteous Defense
+// Wildcard (patch 55): the CoA spell is a buff on an ally (review batch 64 B), so any ally may receive it, not only one
+// under attack; the stock taunt hooks no longer match its effects. Its text keeps it out of battlegrounds and arenas.
+// The Reborn copy 1131789 shares this name and keeps the old rule: a friendly target that is under attack.
+class spell_pal_righteous_defense : public SpellScript
+{
+    PrepareSpellScript(spell_pal_righteous_defense);
+
+    static constexpr uint32 StockRighteousDefense = 31789;
+
+    SpellCastResult CheckCast()
+    {
+        Unit* caster = GetCaster();
+        if (!caster->IsPlayer())
+            return SPELL_FAILED_DONT_REPORT;
+
+        Unit* target = GetExplTargetUnit();
+        if (GetSpellInfo()->Id != StockRighteousDefense)
+            return target && target->IsFriendlyTo(caster) && !target->getAttackers().empty() ? SPELL_CAST_OK
+                : SPELL_FAILED_BAD_TARGETS;
+
+        if (caster->GetMap()->IsBattleArena())
+            return SPELL_FAILED_NOT_IN_ARENA;
+        if (caster->GetMap()->IsBattleground())
+            return SPELL_FAILED_NOT_IN_BATTLEGROUND;
+
+        if (!target || target == caster || !target->IsFriendlyTo(caster))
+            return SPELL_FAILED_BAD_TARGETS;
+
+        return SPELL_CAST_OK;
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_pal_righteous_defense::CheckCast);
+    }
+};
+
+'@
+$text = $text.Substring(0, $from) + $script.Replace("`r`n", "`n") + "`n" + $text.Substring($to)
+Set-Content $file $text -NoNewline
+
+Edit-B64B 'core/src/server/game/Spells/Spell.cpp' @(
+    , @("    uint32 neededTargets = m_spellInfo->GetExplicitTargetMask();`n",
+        ("    uint32 neededTargets = m_spellInfo->GetExplicitTargetMask();`n`n" +
+        "    // Wildcard (patch 55): implied targeting sends a cast at an enemy to that enemy's own target, as the client`n" +
+        "    // does for players (Righteous Defense, review batch 64 B).`n" +
+        "    if (m_spellInfo->HasAttribute(SPELL_ATTR5_IMPLIED_TARGETING))`n" +
+        "        if (Unit* enemy = m_targets.GetUnitTarget())`n" +
+        "            if (m_caster->IsHostileTo(enemy) && m_spellInfo->CheckExplicitTarget(m_caster, enemy) != SPELL_CAST_OK)`n" +
+        "                if (Unit* defended = ObjectAccessor::GetUnit(*m_caster, enemy->GetTarget()))`n" +
+        "                    if (m_spellInfo->CheckExplicitTarget(m_caster, defended) == SPELL_CAST_OK)`n" +
+        "                        m_targets.SetUnitTarget(defended);`n"))
+)
+
+Edit-B64B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @("    // Tenacity increase healing % taken`n",
+        ("    // Wildcard (patch 55): Touched by the Light raises its owner's direct heals on itself (review batch 64 B).`n" +
+        "    if (caster == this && damagetype == HEAL && spellProto && spellProto->Id != 853599)`n" +
+        "        for (uint32 touched : { 853590u, 853594u, 853595u })`n" +
+        "            if (AuraEffect const* bonus = GetAuraEffect(touched, EFFECT_0))`n" +
+        "                if (bonus->GetId() == touched && bonus->GetAuraType() == SPELL_AURA_DUMMY &&`n" +
+        "                    (spellProto->HasEffect(SPELL_EFFECT_HEAL) || spellProto->HasEffect(SPELL_EFFECT_HEAL_PCT) ||`n" +
+        "                    spellProto->HasEffect(SPELL_EFFECT_HEAL_MECHANICAL) ||`n" +
+        "                    spellProto->HasEffect(SPELL_EFFECT_HEAL_MAX_HEALTH)))`n" +
+        "                    AddPct(TakenTotalMod, bonus->GetAmount());`n`n" +
+        "    // Tenacity increase healing % taken`n"))
+)
+
+Edit-B64B 'core/src/server/coa/AscensionHeroPaladin.cpp' @(
+    @("constexpr int32 FANATICISM_PCT = 20;`n", ""),
+    @(("    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)`n    {`n" +
+        "        PreventDefaultAction();`n        if (Unit* target = eventInfo.GetProcTarget())`n        {`n" +
+        "            int32 pct = FANATICISM_PCT;`n" +
+        "            GetTarget()->CastCustomSpell(target, FanaticismDebuff, &pct, nullptr, nullptr, true, nullptr, aurEff);`n" +
+        "        }`n    }`n"),
+        ("    // Wildcard (patch 55): the talent companion hook alone adds every rank's Execution Sentence bonus`n" +
+        "    // (review batch 64 B); this extra debuff doubled rank 3's.`n" +
+        "    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)`n    {`n" +
+        "        PreventDefaultAction();`n    }`n"))
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 64 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB64B
+{
+static constexpr std::array<uint32, 15> TemplarCooldowns = { { 498, 1100498, 20925, 20927, 20928, 20931, 27179,
+    48951, 48952, 1120925, 1120927, 1120928, 1127179, 1148951, 1148952 } };
+static constexpr int32 TemplarCooldownCutMs = 1000;
+static constexpr std::array<uint32, 3> TouchedByTheLightBuffs = { { 853590, 853594, 853595 } };
+static constexpr std::array<uint32, 3> FanaticismCompanions = { { 31891, 31894, 31895 } };
+static constexpr uint32 ShroudOfLight = 853591;
+static constexpr uint32 ShroudShare = 853593;
+static constexpr uint32 ShroudHeal = 853599;
+static constexpr Milliseconds TouchedByTheLightInterval = 8s;
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+bool IsDirectHeal(SpellInfo const* spell)
+{
+    return spell->Id != ShroudHeal && (spell->HasEffect(SPELL_EFFECT_HEAL) ||
+        spell->HasEffect(SPELL_EFFECT_HEAL_PCT) || spell->HasEffect(SPELL_EFFECT_HEAL_MECHANICAL) ||
+        spell->HasEffect(SPELL_EFFECT_HEAL_MAX_HEALTH));
+}
+}
+
+class spell_wcme_b64b_templar_capstone : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b64b_templar_capstone);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        HealInfo* heal = eventInfo.GetHealInfo();
+        Unit* healer = eventInfo.GetActor();
+        return heal && heal->GetHeal() && healer && healer != GetTarget() && GetTarget()->IsPlayer();
+    }
+
+    void CutCooldowns(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        Player* paladin = GetTarget()->ToPlayer();
+        if (!paladin)
+            return;
+        for (uint32 spell : WcmeB64B::TemplarCooldowns)
+            paladin->ModifySpellCooldown(spell, -WcmeB64B::TemplarCooldownCutMs);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b64b_templar_capstone::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b64b_templar_capstone::CutCooldowns, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+class spell_wcme_b64b_touched_by_the_light_cooldown : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b64b_touched_by_the_light_cooldown);
+
+    void HoldNextGrant(ProcEventInfo& /*eventInfo*/)
+    {
+        GetAura()->AddProcCooldown(GameTime::SteadyNow() + WcmeB64B::TouchedByTheLightInterval);
+    }
+
+    void Register() override
+    {
+        AfterProc += AuraProcFn(spell_wcme_b64b_touched_by_the_light_cooldown::HoldNextGrant);
+    }
+};
+
+class spell_wcme_b64b_touched_by_the_light : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b64b_touched_by_the_light);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB64B::ShroudOfLight });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        HealInfo* heal = eventInfo.GetHealInfo();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return heal && heal->GetHeal() && spell && WcmeB64B::IsDirectHeal(spell) && eventInfo.GetActor() == owner &&
+            eventInfo.GetActionTarget() == owner;
+    }
+
+    void GrantShroud(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        GetTarget()->CastSpell(GetTarget(), WcmeB64B::ShroudOfLight, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b64b_touched_by_the_light::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b64b_touched_by_the_light::GrantShroud, EFFECT_0,
+            SPELL_AURA_DUMMY);
+    }
+};
+
+class spell_wcme_b64b_shroud_of_light : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b64b_shroud_of_light);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB64B::ShroudShare, WcmeB64B::ShroudHeal });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo* damage = eventInfo.GetDamageInfo();
+        return damage && damage->GetDamage() && eventInfo.GetActionTarget() == GetTarget();
+    }
+
+    void HealFromHit(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        SpellInfo const* share = sSpellMgr->GetSpellInfo(WcmeB64B::ShroudShare);
+        DamageInfo* damage = eventInfo.GetDamageInfo();
+        if (!share || !damage || !owner->IsAlive())
+            return;
+        int32 amount = int32(CalculatePct(damage->GetDamage(), share->Effects[EFFECT_0].CalcValue()));
+        owner->CastCustomSpell(owner, WcmeB64B::ShroudHeal, &amount, nullptr, nullptr, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b64b_shroud_of_light::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b64b_shroud_of_light::HealFromHit, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+class wcme_b64b_spell_data : public GlobalScript
+{
+public:
+    wcme_b64b_spell_data() : GlobalScript("wcme_b64b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (WcmeB64B::IsOneOf(WcmeB64B::TouchedByTheLightBuffs, info->Id) ||
+            WcmeB64B::IsOneOf(WcmeB64B::FanaticismCompanions, info->Id))
+            info->Effects[EFFECT_0].ApplyAuraName = SPELL_AURA_DUMMY;
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b64b_templar_capstone);`n" +
+    "    RegisterSpellScript(spell_wcme_b64b_touched_by_the_light_cooldown);`n" +
+    "    RegisterSpellScript(spell_wcme_b64b_touched_by_the_light);`n" +
+    "    RegisterSpellScript(spell_wcme_b64b_shroud_of_light);`n" +
+    "    new wcme_b64b_spell_data();`n")
+Set-Content $file $text -NoNewline
+}
