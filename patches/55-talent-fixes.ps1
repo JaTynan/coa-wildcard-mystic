@@ -38681,3 +38681,47 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b70b_barrage_thunder_lock);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 71 group B (21 Dec 2026; wave 1 re-check). No SQL.
+# - Weapon imbues and poisons (Windfury Weapon, ability 42050; Poison Mastery's poisons, talent 42435): every Shaman
+#   imbue (Rockbiter, Flametongue, Frostbrand, Earthliving, Windfury) and Rogue poison (Instant, Deadly, Wound,
+#   Crippling, Mind-numbing, Anesthetic) whose own text says 2 hours lasts 2 hours (109 spell ids, read from each
+#   spell's own text). The core gave every Shaman imbue 30 minutes and every poison 1 hour. Reborn/CoA copies whose
+#   own text says 30 minutes or 1 hour keep that.
+# - Hemorrhage, Enhanced Weapon Mastery, Chain Heal, Nightfall: nothing here (wave 1's changes hold).
+Write-Host "Patch: ability review batch 71 group B (imbues and poisons whose text says 2 hours last 2 hours)"
+& {
+$file = 'core/src/server/game/Spells/SpellEffects.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = "    // Exceptions`n" +
+    "    if (m_spellInfo->SpellFamilyName == SPELLFAMILY_SHAMAN)  // Shaman weapon enchants`n" +
+    "        duration = 1800; // 30 mins`n" +
+    "    else`n"
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+    throw "Core changed: $file has no single: Shaman weapon enchants duration"
+}
+$replacement =
+    "    // Wildcard (patch 55): Shaman imbues and Rogue poisons whose own text says 2 hours`n" +
+    "    // (ability review batch 71 group B); other copies keep the core's duration.`n" +
+    "    static constexpr std::array<uint32, 109> wcmeTwoHourImbues =`n" +
+    "    {`n" +
+    "        2823, 2824, 3408, 5761, 8017, 8018, 8019, 8024, 8027, 8030, 8033, 8038, 8232, 8235, 8679, 8686,`n" +
+    "        8688, 8693, 10399, 10456, 10486, 11202, 11338, 11339, 11340, 11355, 11356, 11399, 13219, 13225,`n" +
+    "        13226, 13227, 16339, 16341, 16342, 16355, 16356, 16362, 25351, 25489, 25500, 25505, 26785,`n" +
+    "        26891, 26967, 27186, 27188, 51730, 51988, 51991, 51992, 51993, 51994, 57967, 57968, 57972,`n" +
+    "        57973, 57977, 57978, 57982, 58785, 58789, 58790, 58794, 58795, 58796, 58801, 58803, 58804,`n" +
+    "        202823, 202824, 203408, 205761, 208679, 208686, 208688, 213219, 213225, 213226, 213227, 227188,`n" +
+    "        608024, 608232, 810339, 810340, 998024, 2011338, 2011339, 2011340, 2011355, 2011356, 2013219,`n" +
+    "        2013225, 2013226, 2013227, 2025351, 2026785, 2026891, 2026967, 2027186, 2027188, 2057967,`n" +
+    "        2057968, 2057972, 2057973, 2057977, 2057978, 2057982, 2060033`n" +
+    "    };`n" +
+    "`n" +
+    "    // Exceptions`n" +
+    "    if (std::ranges::find(wcmeTwoHourImbues, m_spellInfo->Id) != wcmeTwoHourImbues.end())`n" +
+    "        duration = 7200; // Wildcard (patch 55): 2 hours`n" +
+    "    else if (m_spellInfo->SpellFamilyName == SPELLFAMILY_SHAMAN)  // Shaman weapon enchants`n" +
+    "        duration = 1800; // 30 mins`n" +
+    "    else`n"
+$text = $text.Replace($anchor, $replacement)
+Set-Content $file $text -NoNewline
+}

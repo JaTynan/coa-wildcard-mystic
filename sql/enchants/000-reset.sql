@@ -272,6 +272,45 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
 (20164, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x2, 0x0, 0x0, 0, 5, 0, 0, 0);
 -- Spell power and attack power coefficients we add (file 178), listed in wcme_owned as spell_bonus_data.
 DELETE `b` FROM `spell_bonus_data` `b` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_bonus_data' AND `o`.`id` = `b`.`entry`;
+-- Core bonus rows that file 389 replaces (Flash Heal ranks 2-11), put back as the core ships them, so removing
+-- file 389 restores them.
+INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(9472,0.8057,0,0,0,'Priest - Flash Heal'),
+(9473,0.8057,0,0,0,'Priest - Flash Heal'),
+(9474,0.8057,0,0,0,'Priest - Flash Heal'),
+(10915,0.8057,0,0,0,'Priest - Flash Heal'),
+(10916,0.8057,0,0,0,'Priest - Flash Heal'),
+(10917,0.8057,0,0,0,'Priest - Flash Heal'),
+(25233,0.8057,0,0,0,'Priest - Flash Heal'),
+(25235,0.8057,0,0,0,'Priest - Flash Heal'),
+(48070,0.8057,0,0,0,'Priest - Flash Heal'),
+(48071,0.8057,0,0,0,'Priest - Flash Heal');
+-- Core bonus rows that file 389 replaces (Instant, Deadly and Wound Poison proc spells), put back as the core ships
+-- them, so removing file 389 restores them.
+INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(8680,0,0,0.1,0,'Rogue - Instant Poison Rank 1'),
+(8685,0,0,0.1,0,'Rogue - Instant Poison Rank 2'),
+(8689,0,0,0.1,0,'Rogue - Instant Poison Rank 3'),
+(11335,0,0,0.1,0,'Rogue - Instant Poison Rank 4'),
+(11336,0,0,0.1,0,'Rogue - Instant Poison Rank 5'),
+(11337,0,0,0.1,0,'Rogue - Instant Poison Rank 6'),
+(26890,0,0,0.1,0,'Rogue - Instant Poison Rank 7'),
+(57964,0,0,0.1,0,'Rogue - Instant Poison Rank 8'),
+(57965,0,0,0.1,0,'Rogue - Instant Poison Rank 9'),
+(2818,0,0,0,0.03,'Rogue - Deadly Poison Rank 1($AP*0.12 / number of ticks)'),
+(2819,0,0,0,0.03,'Rogue - Deadly Poison Rank 2($AP*0.12 / number of ticks)'),
+(11353,0,0,0,0.03,'Rogue - Deadly Poison Rank 3($AP*0.12 / number of ticks)'),
+(11354,0,0,0,0.03,'Rogue - Deadly Poison Rank 4($AP*0.12 / number of ticks)'),
+(25349,0,0,0,0.03,'Rogue - Deadly Poison Rank 5($AP*0.12 / number of ticks)'),
+(26968,0,0,0,0.03,'Rogue - Deadly Poison Rank 6($AP*0.12 / number of ticks)'),
+(27187,0,0,0,0.03,'Rogue - Deadly Poison Rank 7($AP*0.12 / number of ticks)'),
+(13218,0,0,0.04,0,'Rogue - Wound Poison Rank 1'),
+(13222,0,0,0.04,0,'Rogue - Wound Poison Rank 2'),
+(13223,0,0,0.04,0,'Rogue - Wound Poison Rank 3'),
+(13224,0,0,0.04,0,'Rogue - Wound Poison Rank 4'),
+(27189,0,0,0.04,0,'Rogue - Wound Poison Rank 5'),
+(57974,0,0,0.04,0,'Rogue - Wound Poison Rank 6'),
+(57975,0,0,0.04,0,'Rogue - Wound Poison Rank 7');
 -- Core bonus rows that file 292 replaces (Revenge, Immolation Trap, Explosive Trap), put back as the core ships them, so removing
 -- file 292 restores them.
 INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES

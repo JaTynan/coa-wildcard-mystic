@@ -694,3 +694,8 @@ audit,919572,Improved Mend Pet,1175790,probably already works,.aura 919572; chec
 388,3674,Black Arrow (talent ability),,core,"Black Arrow a mob, then hit it with a non-Hunter spell and auto attacks; compare with the debuff gone",6% more damage from every spell and white hit while the debuff is on,
 388,44404,Missile Barrage (talent),,script,"mage with 44404 and .aura 276693 (Arcane Thunder): cast Fireball, Frostbolt and Align many times; .list auras",Missile Barrage (44401) never appears,
 388,1153563,Beacon of Light (CoA ability),,proc,Beacon a party member with 1153563; heal another member with a non-Paladin heal (Flash Heal); with the client patch hover the spell,the Beacon is healed for 25% of it; tooltip says 25%,
+389,48071,Flash Heal (ability),,modifier,"priest or Hero with Flash Heal 48071: heal at known attack power, then raise attack power by 1000",the heal rises by about 72,
+389,2842,Poison Mastery (talent),,modifier,"Hero with 2842: apply Instant, Deadly and Wound Poison and read their weapon timers; hit a dummy at known attack power","2 hour timers (build); Instant adds 6% of attack power a hit, Deadly 1.5% a tick, Wound 1.2%",
+389,58804,Windfury Weapon (ability),,core,imbue with Windfury Weapon 58804 and Flametongue Weapon 58790; read the weapon buff timers; Reborn 1158804 too,2 hours; the Reborn rank 30 minutes,
+389,48066,Power Word: Shield (ability),,core,with the client patch hover Power Word: Shield 48066; shield yourself and read the absorb,the tooltip names 0.8068 of bonus healing and matches the absorb,
+389,118174,Glyph of Circle of Healing (enchant),202656,twin,.aura 118174; Circle of Healing on a group of 6 hurt players,all 6 healed,

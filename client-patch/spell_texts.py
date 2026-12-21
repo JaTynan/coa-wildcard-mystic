@@ -98,6 +98,20 @@ FLARE_STRIKE_TEXT = (FLARE_STRIKE_BASE + '\n\n@ext:Volley modifiers also apply t
 FLARE_STRIKE_COPY_TEXT = (FLARE_STRIKE_BASE + '\n\n@ext:Volley modifiers also apply to it. It deals double damage to '
                           'the target of your Hunter\'s Mark.:ext@')
 
+# Power Word: Shield, the 14 stock ranks (17 to 48066). The tooltip gave 21% of spell power; the core's shield script
+# (spell_pri_power_word_shield_aura) adds 80.68% of bonus healing, and James kept that (rulebook, by 6 Dec 2026), so
+# Flash Heal, the 11 stock ranks (2061 to 48071). The tooltip gave 15.9% of bonus healing; the core's bonus row is
+# 0.8057, and James kept that (21 Dec 2026), so the tooltip gives 0.8057 (attack power share 0.072 as before).
+FLASH_HEAL_RANKS = (2061, 9472, 9473, 9474, 10915, 10916, 10917, 25233, 25235, 48070, 48071)
+FLASH_HEAL_TEXT = ('Restores ${$m1+0.8057*$BH+0.072*$AP} to ${$M1+0.8057*$BH+0.072*$AP} health to a friendly '
+                   'target.')
+
+# the tooltip gives 0.8068. The CoA ranks (1100017 chain) show only their base amount and keep their text.
+POWER_WORD_SHIELD_RANKS = (17, 592, 600, 3747, 6065, 6066, 10898, 10899, 10900, 10901, 25217, 25218, 48065, 48066)
+POWER_WORD_SHIELD_TEXT = ('Shields a friendly target for $d, absorbing ${$m1+0.8068*$BH} damage. Damage taken while '
+                          'the shield holds does not interrupt spellcasting. A shielded target cannot be shielded '
+                          'again for $6788d.')
+
 # Disease pull rework (patches/C2-disease-pull-rework.ps1), James, 12 Dec 2026: Pestilence (50842) spreads every disease
 # and Glyph of Scourge Strike (stock 58642, Mystic Enchant 118595) extends every disease. Each line is added after the
 # client's own text, which stays as it is.
@@ -132,3 +146,5 @@ TEXTS.update({bomb: {170: frost_bomb_text(explosion, wave, level)} for bomb, exp
 TEXTS.update({spell: {170: FLARE_STRIKE_TEXT} for spell in range(283151, 283156)})
 TEXTS[50842] = {170: pestilence_text}
 TEXTS.update({spell: {170: glyph_of_scourge_strike_text} for spell in (58642, 118595)})
+TEXTS.update({spell: {170: POWER_WORD_SHIELD_TEXT} for spell in POWER_WORD_SHIELD_RANKS})
+TEXTS.update({spell: {170: FLASH_HEAL_TEXT} for spell in FLASH_HEAL_RANKS})
