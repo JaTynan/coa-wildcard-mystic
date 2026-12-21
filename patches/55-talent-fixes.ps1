@@ -38550,3 +38550,134 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    new wcme_b69b_hooks();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 70 group A (21 Dec 2026; wave 1 re-check). Data in the batch's sql/enchants rows.
+# - Runic Focus (talent 41838, 61758-61762): rank 5's capstone (more damage from you to diseased enemies,
+#   wcme_wave1d_damage) also counts a target that carries any disease, not only one whose disease has the infected
+#   mechanic (Lichplague, Harvest Plague, Plague of Undeath and other CoA diseases have none).
+# - Cat Form (ability 42073, 768; CoA copy 1100768): a Hero in the CoA copy's form gets all of Agility as attack power,
+#   as that copy's text says; the stock form keeps a quarter (wcme_cat_form_agility).
+# - Bear Form (42083), Aimed Shot (40619) and Serpent Sting (40124): no change (wave 1's work is on main and complete).
+Write-Host "Patch: ability review batch 70 group A (Runic Focus capstone diseases, CoA Cat Form Agility)"
+& {
+function Edit-B70A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B70A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(("//   4% more damage to targets with a disease (mechanic 22). Any aura 276 counts, for the schools in its misc value B.`n"),
+        ("//   4% more damage to targets with a disease (mechanic 22, or any aura a disease dispel removes: ability review`n" +
+        "//   batch 70 group A). Any aura 276 counts, for the schools in its misc value B.`n")),
+    @(("                    (uint32(aurEff->GetMiscValueB()) & school) && target->HasAuraWithMechanic(1ULL << mech))`n"),
+        ("                    (uint32(aurEff->GetMiscValueB()) & school) && (target->HasAuraWithMechanic(1ULL << mech) ||`n" +
+        "                    (mech == MECHANIC_INFECTED && std::any_of(target->GetAppliedAuras().begin(),`n" +
+        "                        target->GetAppliedAuras().end(), [](auto const& applied)`n" +
+        "                        { return applied.second->GetBase()->GetSpellInfo()->Dispel == DISPEL_DISEASE; }))))`n")),
+    @(("        attPowerMod += player->GetStat(STAT_AGILITY) * 0.25f;`n"),
+        ("        // Wildcard (patch 55, ability review batch 70 group A): the CoA copy 1100768 adds all of Agility.`n" +
+        "        AuraApplication const* coaCatForm = player->GetAuraApplication(1100768);`n" +
+        "        bool const fullAgility = coaCatForm && coaCatForm->GetBase()->GetId() == 1100768;`n" +
+        "        attPowerMod += player->GetStat(STAT_AGILITY) * (fullAgility ? 1.0f : 0.25f);`n"))
+)
+}
+
+# ---- Ability review, batch 70 group B (21 Dec 2026; wave 1 re-check). Bound in the batch's sql/enchants rows.
+# - Black Arrow (talent 40613, 3674, 3675, 63668-63672; Reborn 1103674, 1163668-1163672): the debuff that raises the
+#   hunter's damage to the target (965696, the Reborn ranks' own second effect) counts for all of the caster's
+#   damage, as its text says: every class's spells (AuraEffect::IsAffectedOnSpell) and auto attacks
+#   (Unit::MeleeDamageBonusTaken). The data limited it to Hunter spells. Black Widow Strike's 965696 follows too.
+# - Missile Barrage (talent 41006, 44404, 54486, 54488): while you have Arcane Thunder (276693, whose text bars
+#   Missile Barrage), its Fire and Frost companions (854480-854482) and Align companions (854492-854494) grant
+#   nothing either; the core's script already stops the talent's own row (spell_wcme_b70b_barrage_thunder_lock).
+# - Beacon of Light, Exorcism, Hammer of the Righteous: nothing here (wave 1's changes hold; the CoA Beacon of Light
+#   is data in the batch's sql/enchants file).
+Write-Host ("Patch: ability review batch 70 group B (Black Arrow's debuff raises all of the caster's damage," +
+    " Arcane Thunder stops Missile Barrage's companions)")
+& {
+function Edit-B70B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$familyCheck = "    // Check family name and EffectClassMask`n    if (!spell->IsAffected(m_spellInfo->SpellFamilyName, m_spellInfo->Effects[m_effIndex].SpellClassMask))`n"
+Edit-B70B 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @($familyCheck,
+        ("    // Wildcard (patch 55): Black Arrow's debuff (965696, and the Reborn Black Arrow ranks' own) raises all of the`n" +
+        "    // caster's damage, every class's spells included (ability review batch 70 group B).`n" +
+        "    if (GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER)`n" +
+        "        switch (m_spellInfo->Id)`n" +
+        "        {`n" +
+        "            case 965696: case 1103674: case 1163668: case 1163669: case 1163670: case 1163671: case 1163672:`n" +
+        "                return true;`n" +
+        "            default:`n" +
+        "                break;`n" +
+        "        }`n" + $familyCheck))
+)
+
+$autoAttack = "            if (!(aurEff->GetMiscValue() & damageSchoolMask))`n                return false;`n" +
+    "            if (WildcardIsStampedeMark(aurEff))`n                return WildcardStampedeMarkCounts(aurEff, attacker);`n"
+Edit-B70B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @($autoAttack,
+        ("            // Wildcard (patch 55): Black Arrow's debuff also counts for the caster's own swings and shots, whatever`n" +
+        "            // school its rank names (ability review batch 70 group B).`n" +
+        "            switch (aurEff->GetId())`n" +
+        "            {`n" +
+        "                case 965696: case 1103674: case 1163668: case 1163669: case 1163670: case 1163671: case 1163672:`n" +
+        "                    return attacker && attacker->GetGUID() == aurEff->GetCasterGUID();`n" +
+        "                default:`n" +
+        "                    break;`n" +
+        "            }`n" + $autoAttack))
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 70 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB70B
+{
+static constexpr uint32 ArcaneThunder = 276693;
+}
+
+class spell_wcme_b70b_barrage_thunder_lock : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b70b_barrage_thunder_lock);
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return !GetTarget()->HasAura(WcmeB70B::ArcaneThunder);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b70b_barrage_thunder_lock::CheckProc);
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b70b_barrage_thunder_lock);`n")
+Set-Content $file $text -NoNewline
+}

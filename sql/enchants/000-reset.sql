@@ -69,6 +69,12 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (-44449, 0, 3, 0x20E21277, 0x00019048, 0x0, 0x0, 0x0, 0x2, 0x2, 0x0, 0, 0, 0, 8, 0);
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (-44449, 'spell_mage_burnout');
+-- Core proc row that file 388 replaces (Light's Beacon, CoA copy 1153651), with the core's values
+-- (core: rev_20261010_10_custom_races_world.sql, coa_custom_15_spell_proc_add).
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(1153651, 0, 10, 0xC0008000, 0x00010000, 0, 0, 0x2, 0x0, 0x0, 0x2, 0, 0, 0, 0, 0);
 -- Core binding that file 314 removes (Vendetta rank 2, also covered by the core's all-ranks row).
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (50154, 'spell_dk_vendetta');
 -- Tables read by the patched world server (from the build with the teach/override change); this repo owns
