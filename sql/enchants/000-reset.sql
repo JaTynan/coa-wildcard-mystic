@@ -116,7 +116,8 @@ DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'c
     'spell_ascension_wildcard_shadowfall_tick', 'aura_wildcard_missile_barrage_overload',
     'spell_wildcard_arcane_barrage_overload', 'aura_wildcard_avatar_lightning',
     'spell_warr_rend', 'spell_warr_last_stand',
-    'spell_dru_feral_swiftness', 'spell_ascension_reborn_feral_swiftness') AND `o`.`id` = `s`.`spell_id`;
+    'spell_dru_feral_swiftness', 'spell_ascension_reborn_feral_swiftness',
+    'spell_rog_mutilate') AND `o`.`id` = `s`.`spell_id`;
 -- Core bindings the delete above also takes (file 355 binds Feral Swiftness's scripts to more forms), put back.
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (5487, 'spell_dru_feral_swiftness'),
     (9634, 'spell_dru_feral_swiftness'), (1100768, 'spell_ascension_reborn_feral_swiftness');
@@ -194,6 +195,8 @@ UPDATE `coa_mystic_enchant_proc` SET `spells` = '20271 53407 53408', `target_aur
 UPDATE `coa_mystic_enchant_proc` SET `spells` = '760121 760396 760397 760398 760399' WHERE `enchant_spell` = 289193 AND `effect` = 0 AND `rule` = 0;
 -- Core rule row that file 371 changes in place (Shroud of Concealment, cast-time spells), put back as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `chance` = 100 WHERE `enchant_spell` = 285009 AND `effect` = 0 AND `rule` = 0;
+-- Core rule row that file 374 changes in place (Titan's Fury: its 12 sec limit), put back as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `cooldown_ms` = 0 WHERE `enchant_spell` = 273662 AND `effect` = 0 AND `rule` = 0;
 -- Core proc rows that file 346 replaces (Hastened Strikes, auto attacks only; Eclipse, as the core's talent data
 -- migration leaves it; the CoA Eclipse, as the core's custom races migration leaves it), put back as the core ships
 -- them.
