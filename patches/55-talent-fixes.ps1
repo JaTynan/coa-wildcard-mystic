@@ -39611,3 +39611,58 @@ Edit-B77B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
         "        ModifyAuraState(ASCENSION_AURA_STATE_TARGET_DODGED, false);`n"))
 )
 }
+
+# Ability review batch 79 group B (Enraged Regeneration, Fervor, Furious Attacks, Improved Berserker Stance, Improved
+# Cleave). Its sql/enchants rows bind the script.
+# - Improved Berserker Stance (talent 40708, rank 3 29761): the core adds the 1 sec to Recklessness (986820) only after
+#   Raging Blow 954836. The abilities that use Raging Blow's modifiers or stand in for it do it too now: Raging Lunge
+#   (286391, and the older 980708-980713) and the Raging Blow a Mystic Enchant teaches (2304837)
+#   (spell_wcme_b79b_raging_blow_copies).
+# - Enraged Regeneration, Fervor, Furious Attacks, Improved Cleave: nothing here (Furious Attacks is data).
+Write-Host "Patch: ability review batch 79 group B (Raging Lunge and the taught Raging Blow extend Recklessness)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n"
+$register = "    new world_pvp_kill_xp();`n"
+foreach ($anchor in @($loader, $register)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: $file has no single: $($anchor.Trim())"
+    }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 79 group B (21 Dec 2026). Its sql/enchants rows bind the script.
+namespace WcmeB79B
+{
+static constexpr uint32 ImprovedBerserkerStanceCapstone = 29761;
+static constexpr uint32 RecklessnessExtension = 986820;
+}
+
+class spell_wcme_b79b_raging_blow_copies : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b79b_raging_blow_copies);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB79B::RecklessnessExtension });
+    }
+
+    void ExtendRecklessness()
+    {
+        Unit* caster = GetCaster();
+        Aura const* capstone = caster->GetAura(WcmeB79B::ImprovedBerserkerStanceCapstone, caster->GetGUID());
+        if (capstone && capstone->GetId() == WcmeB79B::ImprovedBerserkerStanceCapstone)
+            caster->CastSpell(caster, WcmeB79B::RecklessnessExtension, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b79b_raging_blow_copies::ExtendRecklessness);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b79b_raging_blow_copies);`n")
+Set-Content $file $text -NoNewline
+}

@@ -80,6 +80,13 @@ INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (694, 
 -- Rows we add inside the core's group 1088 (review batch 78 group B: Battle Shout and Blessing of Might with the other
 -- Strength and Agility buffs).
 DELETE FROM `spell_group` WHERE `id` = 1088 AND `spell_id` IN (-1002, -1003, 6673, 19740, 25782);
+-- Core proc rows that file 397 replaces (Furious Attacks 46910 and 46911, melee abilities count too), put back as the
+-- core ships them.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(46910, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0, 5.5, 0, 0, 0),
+(46911, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0, 7.5, 0, 0, 0);
 -- Core binding that file 314 removes (Vendetta rank 2, also covered by the core's all-ranks row).
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (50154, 'spell_dk_vendetta');
 -- Tables read by the patched world server (from the build with the teach/override change); this repo owns
