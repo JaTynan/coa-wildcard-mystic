@@ -32546,10 +32546,11 @@ Set-Content $file $text -NoNewline
 # - Void Eruption (ability 41296, 760122 and 760142-760148): each enemy hit adds 0.5 sec to the Void buff (760185),
 #   and in Shadowform puts the highest Shadow Word: Pain the priest knows on it (spell_wcme_b59a_void_eruption); the
 #   buff's third value raises the caster's periodic Shadow priest damage (wcme_b59a_hooks).
-# - Combat Readiness (ability 41951, 86378; CoA 1436378, the copy Mystic Enchant 1234954 teaches; 993031): each spell or
-#   attack that hits adds a Combat Insight stack (spell_wcme_b59a_combat_readiness); the stack's first value counts
-#   against monsters and its third against players (wcme_b59a_hooks); the buff ends when its unattacked timer (886378,
-#   2236378) runs out (spell_wcme_b59a_combat_readiness_idle).
+# - Combat Readiness (ability 41951, 86378; CoA 1436378, the copy Mystic Enchant 1234954 teaches; 993031): each harmful
+#   spell or attack that hits adds a Combat Insight stack (spell_wcme_b59a_combat_readiness); the stack's first value
+#   counts against monsters and its third against players, through the core's aura 87 source selector (Unit.cpp); the
+#   buff ends when its unattacked timer (886378, 2236378) runs out (spell_wcme_b59a_combat_readiness_idle); 86378 is
+#   usable in Tree of Wrath form, as its text says (SpellInfo.cpp).
 Write-Host ("Patch: ability review batch 59 group A (A New Dawn, Light of Dawn, Inner Light, Void Eruption, " +
     "Combat Readiness)")
 & {
@@ -32573,7 +32574,6 @@ static constexpr int32 VoidPowerPerEnemyMs = 500;
 static constexpr std::array<uint32, 24> ShadowWordPains = { { 48125, 48124, 25368, 25367, 10894, 10893, 10892, 2767,
     992, 970, 594, 589, 1148125, 1148124, 1125368, 1125367, 1110894, 1110893, 1110892, 1102767, 1100992, 1100970,
     1100594, 1100589 } };
-static constexpr std::array<uint32, 2> CombatInsights = { { 86379, 1436379 } };
 static constexpr std::array<uint32, 3> CombatReadiness = { { 86378, 993031, 1436378 } };
 
 bool IsNewDawnHeal(SpellInfo const* spell)
@@ -32585,24 +32585,6 @@ bool IsNewDawnHeal(SpellInfo const* spell)
         if (!std::strcmp(name, heal))
             return true;
     return false;
-}
-
-uint32 WithoutInsightShare(Unit* target, Unit* attacker, uint32 damage)
-{
-    if (!target || !attacker || !damage || target == attacker || !target->IsPlayer())
-        return damage;
-    for (uint32 id : CombatInsights)
-    {
-        Aura const* insight = target->GetAura(id);
-        if (!insight)
-            continue;
-        AuraEffect const* unused = insight->GetEffect(attacker->IsControlledByPlayer() ? EFFECT_0 : EFFECT_2);
-        if (!unused || !insight->GetEffect(EFFECT_2) || unused->GetAuraType() != SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN ||
-            unused->GetAmount() >= 0 || unused->GetAmount() <= -100)
-            continue;
-        damage = uint32(std::min<int64>(UINT32_MAX, int64(damage) * 100 / (100 + unused->GetAmount())));
-    }
-    return damage;
 }
 }
 
@@ -32727,8 +32709,7 @@ class wcme_b59a_hooks : public UnitScript
 {
 public:
     wcme_b59a_hooks() : UnitScript("wcme_b59a_hooks", true, { UNITHOOK_MODIFY_HEAL_RECEIVED,
-        UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK, UNITHOOK_MODIFY_MELEE_DAMAGE,
-        UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+        UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
 
     void ModifyHealReceived(Unit* healer, Unit* target, uint32& heal, SpellInfo const* spellInfo) override
     {
@@ -32744,13 +32725,15 @@ public:
                 }
             return;
         }
+        if (!WcmeB59A::IsNewDawnHeal(spellInfo))
+            return;
         for (uint32 id : WcmeB59A::NewDawnBuffs)
         {
             Aura* dawn = target->GetAura(id, healer->GetGUID());
             if (!dawn)
                 continue;
             AuraEffect const* bonus = dawn->GetEffect(EFFECT_0);
-            if (!bonus || !WcmeB59A::IsNewDawnHeal(spellInfo))
+            if (!bonus)
                 return;
             heal = uint32(std::min<int64>(UINT32_MAX, int64(heal) * (100 + bonus->GetAmount()) / 100));
             dawn->Remove();
@@ -32761,28 +32744,13 @@ public:
     void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
         SpellInfo const* spellInfo) override
     {
-        if (!spellInfo || !damage || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) ||
-            spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH))
-            return;
-        damage = WcmeB59A::WithoutInsightShare(target, attacker, damage);
-        if (!attacker || spellInfo->SpellFamilyName != SPELLFAMILY_PRIEST ||
+        if (!spellInfo || !damage || !attacker || !target || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) ||
+            spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH) || spellInfo->SpellFamilyName != SPELLFAMILY_PRIEST ||
             !(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW))
             return;
         if (AuraEffect const* power = attacker->GetAuraEffect(WcmeB59A::VoidPower, EFFECT_2, attacker->GetGUID()))
             if (power->GetAmount() > 0)
                 damage = uint32(std::min<int64>(UINT32_MAX, int64(damage) * (100 + power->GetAmount()) / 100));
-    }
-
-    void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
-    {
-        damage = WcmeB59A::WithoutInsightShare(target, attacker, damage);
-    }
-
-    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* /*spellInfo*/) override
-    {
-        if (damage > 0)
-            damage = int32(std::min<uint32>(INT32_MAX,
-                WcmeB59A::WithoutInsightShare(target, attacker, uint32(damage))));
     }
 };
 
@@ -32793,6 +32761,31 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellScript(spell_wcme_b59a_combat_readiness);`n" +
     "    RegisterSpellScript(spell_wcme_b59a_combat_readiness_idle);`n" +
     "    new wcme_b59a_hooks();`n")
+Set-Content $file $text -NoNewline
+}
+
+& {
+$file = 'core/src/server/game/Entities/Unit/Unit.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$pvpTuning = "    if (IsAscensionPvpTuningAura(effect->GetId()) && effect->GetMiscValueB() == 1)`n"
+if (([regex]::Matches($text, [regex]::Escape($pvpTuning))).Count -ne 1) {
+    throw "Core changed: Unit.cpp has no single PvP tuning selector in IsAscensionTuningDamageTakenSource"
+}
+$insight = "    // Wildcard (patch 55): Combat Insight (86379): first value for creatures, third for players.`n" +
+    "    if (effect->GetId() == 86379)`n" +
+    "        return effect->GetMiscValueB() == 1 ? fromPlayer : !fromPlayer;`n"
+$text = $text.Replace($pvpTuning, $insight + $pvpTuning)
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/game/Spells/SpellInfo.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anyForm = "    if (Id >= 281100 && Id <= 281105)`n        return SPELL_CAST_OK;`n"
+if (([regex]::Matches($text, [regex]::Escape($anyForm))).Count -ne 1) {
+    throw "Core changed: SpellInfo.cpp has no single Mycelial Ring form exception"
+}
+$text = $text.Replace($anyForm, $anyForm +
+    "    // Wildcard (patch 55): Combat Readiness's text makes it usable in any form.`n" +
+    "    if (Id == 86378)`n        return SPELL_CAST_OK;`n")
 Set-Content $file $text -NoNewline
 }
 
@@ -32809,6 +32802,8 @@ Set-Content $file $text -NoNewline
 #   (spell_wcme_b59b_booming_echoes); Elemental Assassin's bonus reaches all three.
 # - Capacitor Totem (ability 41956, 954518-954594; the 2304518 chain): Static Charge (954519, 2304519) deals four
 #   times its damage to monsters whose template makes them immune to stuns (spell_wcme_b59b_static_charge).
+# - Smoke Bomb (954501), Roll the Bones (760080) and Capacitor Totem (954518, 954588-954594) are usable in Tree of
+#   Wrath form, as their text says (SpellInfo.cpp).
 Write-Host "Patch: ability review batch 59 group B (Meditate, Smoke Bomb, Roll the Bones, Booming Echoes, Capacitor Totem)"
 & {
 $file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
@@ -33034,5 +33029,18 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellScript(spell_wcme_b59b_static_charge);`n" +
     "    new wcme_b59b_spell_data();`n" +
     "    new wcme_b59b_hooks();`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/game/Spells/SpellInfo.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anyForm = "    if (Id >= 281100 && Id <= 281105)`n        return SPELL_CAST_OK;`n"
+if (([regex]::Matches($text, [regex]::Escape($anyForm))).Count -ne 1) {
+    throw "Core changed: SpellInfo.cpp has no single Mycelial Ring form exception"
+}
+$text = $text.Replace($anyForm, $anyForm +
+    "    // Wildcard (patch 55): Smoke Bomb, Roll the Bones, Capacitor Totem: usable in any form (their text).`n" +
+    "    if (Id == 954501 || Id == 760080 || Id == 954518 || (Id >= 954588 && Id <= 954594))`n" +
+    "        return SPELL_CAST_OK;`n")
 Set-Content $file $text -NoNewline
 }

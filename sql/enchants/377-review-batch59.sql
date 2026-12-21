@@ -33,9 +33,9 @@ DELETE FROM `spell_proc` WHERE `SpellId` IN (86378, 993031, 1436378);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
-(86378, 0, 0, 0x0, 0x0, 0x0, 0x20AA8, 0x7, 0x0, 0x403, 0x0, 0x1, 0, 100, 0, 0),
-(993031, 0, 0, 0x0, 0x0, 0x0, 0x20AA8, 0x7, 0x0, 0x403, 0x0, 0x1, 0, 100, 0, 0),
-(1436378, 0, 0, 0x0, 0x0, 0x0, 0x20AA8, 0x7, 0x0, 0x403, 0x0, 0x1, 0, 100, 0, 0);
+(86378, 0, 0, 0x0, 0x0, 0x0, 0x222A8, 0x7, 0x0, 0x403, 0x0, 0x1, 0, 100, 0, 0),
+(993031, 0, 0, 0x0, 0x0, 0x0, 0x222A8, 0x7, 0x0, 0x403, 0x0, 0x1, 0, 100, 0, 0),
+(1436378, 0, 0, 0x0, 0x0, 0x0, 0x222A8, 0x7, 0x0, 0x403, 0x0, 0x1, 0, 100, 0, 0);
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_wcme_b59a_light_of_dawn',
     'spell_wcme_b59a_void_eruption', 'spell_wcme_b59a_combat_readiness', 'spell_wcme_b59a_combat_readiness_idle');
@@ -85,8 +85,8 @@ DELETE FROM `spell_proc` WHERE `SpellId` IN (760088, 760089);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
-(760088, 0, 0, 0x0, 0x0, 0x0, 0x15510, 0x7, 0x5, 0x0, 0x0, 0x7, 0, 100, 0, 0),
-(760089, 0, 0, 0x0, 0x0, 0x0, 0x15510, 0x7, 0x5, 0x0, 0x0, 0x7, 0, 100, 0, 0);
+(760088, 0, 0, 0x0, 0x0, 0x0, 0x15510, 0x7, 0x5, 0x0, 0x0, 0x3, 0, 100, 0, 0),
+(760089, 0, 0, 0x0, 0x0, 0x0, 0x15510, 0x7, 0x5, 0x0, 0x0, 0x3, 0, 100, 0, 0);
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_wcme_b59b_meditate', 'spell_wcme_b59b_meditate_mana',
     'spell_wcme_b59b_ruthless_precision', 'spell_wcme_b59b_booming_echoes', 'spell_wcme_b59b_static_charge');
