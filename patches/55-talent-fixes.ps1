@@ -33177,6 +33177,18 @@ $text = $text.Replace($anyForm, $anyForm +
 Set-Content $file $text -NoNewline
 }
 
+# ---- Ability review, batch 60: the CoA Barkskin (1122812) is usable in all forms, Tree of Wrath included (its text).
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+Edit-Core 'core/src/server/game/Spells/SpellInfo.cpp' "    if (Id == 954501 || Id == 760080 || Id == 954518 || (Id >= 954588 && Id <= 954594))`n" `
+    "    if (Id == 954501 || Id == 760080 || Id == 954518 || (Id >= 954588 && Id <= 954594) || Id == 1122812)`n" `
+    'the batch 59 any-form exception in SpellInfo::CheckShapeshift'
+}
+
 # ---- Ability review, batch 60 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
 # - Earthquake (ability 41993, 954524 and its 7 ranks; the 1954524 and 2304570 chains, Mystic Enchant 1398203): each
 #   tick's hit (954525 and every rank and copy) stuns only once your Trembling on the target reaches 3 stacks and no
