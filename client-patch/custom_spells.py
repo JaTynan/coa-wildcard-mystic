@@ -774,15 +774,16 @@ SPELLS[TWIN_FOLLOW_UP] = ('Twin Strikes', 'Main hand follow-up strike from Twin 
                           {4: 0, 40: 0, 46: RANGE_100_YARDS, 71: WEAPON_PERCENT_DAMAGE, 74: 1, 80: 99,
                            86: TARGET_ENEMY, 131: VISUAL_STORMSTRIKE, 213: MELEE, 216: ONE, 225: PHYSICAL})
 SPELLS[PHASE_SWAP] = ('Phase Swap',
-                      'Swap places with an enemy, interrupting its spellcasting, hitting it for a little Arcane '
+                      'Fire an Arcane bolt at an enemy. When it lands, swap places with it, interrupting its spellcasting, hitting it for a little Arcane '
                       'damage and taunting it for 3 sec. It and up to 4 more enemies within 8 yards of where you land '
                       'get 3 stacks of Phase Mark. Players, bosses and enemies that are rooted, stunned or cannot be moved are '
                       'interrupted and taunted but stay put. Ward ready: it fires now, so you can open a fight with it. '
                       'Ward up: Discharge. Overcharged Ward ends, and what was left on it is split as Arcane damage '
-                      'with high threat between the marked enemies; this counts as the ward breaking.',
+                      'with high threat between the marked enemies; this counts as the ward breaking. If it lands '
+                      'during Phase Lunge, you stay where it puts you and do not blink back.',
                       '', ICON_SHADOWSTEP, 0, [],
-                      {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 20000, 40: 0, 46: RANGE_20_YARDS, 71: EFFECT_DUMMY,
-                       74: 1, 86: TARGET_ENEMY, 131: VISUAL_BLINK, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
+                      {4: 0, 12: STANCE_MANAFORGED_BARRIER, 29: 20000, 40: 0, 46: RANGE_20_YARDS, 47: as_float(24.0), 71: EFFECT_DUMMY,
+                       74: 1, 86: TARGET_ENEMY, 131: VISUAL_ARCANE_MISSILE, 205: GLOBAL_COOLDOWN, 206: 1000, 213: MAGIC,
                        225: ARCANE})
 SPELLS[DISRUPTING_PULSE] = ('Disrupting Pulse',
                             'An Arcane pulse at your target: every enemy within 10 yards of it takes a little Arcane damage '

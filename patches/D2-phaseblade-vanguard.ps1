@@ -34,7 +34,7 @@
 #   a tank's mitigation, and two Vanguards don't double it). Numbers are placeholders until tested.
 # - Phase Lunge (9990090): dash 15 yards forward as fast as the core allows a dash (28 yards a second, or 4x run speed,
 #   at most 50), striking up to 5 enemies in the path with your weapons (9990091, and 9990092 when dual wielding), swing
-#   them at the end, and 0.5 sec later blink back to the start, facing the enemy, striking those on the way for half.
+#   them at the end, and 0.75 sec later blink back to the start, facing the enemy, striking those on the way for half.
 #   Phasing (9990093) makes attacks miss during each dash. Below 50% health its cooldown is 6 sec instead of 12.
 # - Twin Strikes (9990095), Phase Swap (9990096) and Disrupting Pulse (9990097) are taught by the card's script while
 #   it is on (reworked after James's test, 18 Dec). Twin Strikes: 30 sec, off the global cooldown, 10 sec less per
@@ -147,7 +147,7 @@ namespace WcmeVanguard
     constexpr float LungeMaxSpeed = 50.0f;
     constexpr float LungeCappedSpeed = 28.0f;
     constexpr float LungePathWidth = 2.5f;
-    constexpr uint32 LungePauseMs = 500;
+    constexpr uint32 LungePauseMs = 750;
     constexpr uint32 BlinkVisual = 263;
     constexpr size_t LungeMaxTargets = 5;
     constexpr uint64 SurgeFromSwingsMs = 6000;
@@ -655,7 +655,7 @@ public:
     }
 };
 
-// 9990090 - Phase Lunge: out 15 yards striking the path, your weapons swing at the end, blink back after 0.5 sec striking the way back for half.
+// 9990090 - Phase Lunge: out 15 yards striking the path, your weapons swing at the end, blink back after 0.75 sec striking the way back for half; a Phase Swap that lands first cancels the rest.
 class spell_wcme_phase_lunge : public SpellScript
 {
     PrepareSpellScript(spell_wcme_phase_lunge);
@@ -689,7 +689,7 @@ class spell_wcme_phase_lunge : public SpellScript
 
         player->m_Events.AddEventAtOffset([player, path]()
         {
-            if (!player->IsAlive())
+            if (!player->IsAlive() || !player->HasAura(WcmeVanguard::Lunging))
                 return;
             WcmeVanguard::StrikePath(player, path, 100);
             Unit* enemy = player->GetSelectedUnit();
@@ -701,7 +701,8 @@ class spell_wcme_phase_lunge : public SpellScript
 
         player->m_Events.AddEventAtOffset([player, origin, target]()
         {
-            if (!WcmeVanguard::CanMove(player) || player->GetExactDist(&origin) > WcmeVanguard::LungeDistance * 2.0f)
+            if (!player->HasAura(WcmeVanguard::Lunging) || !WcmeVanguard::CanMove(player)
+                || player->GetExactDist(&origin) > WcmeVanguard::LungeDistance * 2.0f)
                 return;
             Position back = origin;
             if (!player->IsWithinLOS(origin.GetPositionX(), origin.GetPositionY(), origin.GetPositionZ()))
@@ -783,7 +784,7 @@ class spell_wcme_twin_strikes : public SpellScript
     }
 };
 
-// 9990096 - Phase Swap: swap places with a free-moving creature and interrupt what a normal interrupt could; then taunt
+// 9990096 - Phase Swap (a projectile, 24 yards a second; landing ends a Phase Lunge so it doesn't blink back): swap places with a free-moving creature and interrupt what a normal interrupt could; then taunt
 // (9990105, 3 sec) only the swapped enemy and hit it with a small Arcane blast (9990104); it and up to 4 enemies within
 // 8 yards of where you land get 3 Phase Mark stacks, and a standing ward discharges between the ones marked (James 19 Dec).
 class spell_wcme_phase_swap : public SpellScript
@@ -797,7 +798,7 @@ class spell_wcme_phase_swap : public SpellScript
             return SPELL_FAILED_ONLY_SHAPESHIFT;
         if (player->GetTransport())
             return SPELL_FAILED_NOT_ON_TRANSPORT;
-        if (player->HasAura(WcmeVanguard::Lunging) || !WcmeVanguard::CanMove(player))
+        if (!WcmeVanguard::CanMove(player))
             return SPELL_FAILED_DONT_REPORT;
         return SPELL_CAST_OK;
     }
@@ -808,6 +809,7 @@ class spell_wcme_phase_swap : public SpellScript
         Unit* enemy = GetHitUnit();
         if (!player || !enemy || !enemy->IsAlive())
             return;
+        player->RemoveAurasDueToSpell(WcmeVanguard::Lunging);
         Interrupt(enemy);
         bool const swap = CanSwapWith(enemy);
         std::list<Unit*> candidates = WcmeVanguard::EnemiesNear(player,
@@ -818,6 +820,7 @@ class spell_wcme_phase_swap : public SpellScript
         {
             Position const mine = player->GetPosition();
             Position const theirs = enemy->GetPosition();
+            player->SendPlaySpellVisual(WcmeVanguard::BlinkVisual);
             player->NearTeleportTo(theirs.GetPositionX(), theirs.GetPositionY(), theirs.GetPositionZ(), player->GetOrientation());
             enemy->NearTeleportTo(mine.GetPositionX(), mine.GetPositionY(), mine.GetPositionZ(), enemy->GetOrientation());
         }
