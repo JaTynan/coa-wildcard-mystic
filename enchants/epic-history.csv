@@ -1,5 +1,5 @@
 spell,name,quality,status,audit,tracker status,pull requests,first build with the change,latest build with a change,first live on server,last change,unmerged commits,tested,assumptions,sources,decisions,tooltip differs (review)
-1180430,A New Dawn,Epic,unchanged: working (audit),standard,working (audit),,,,,,,,,,,
+1180430,A New Dawn,Epic,"changed, awaiting in-game test",standard,unverified,,,,,,,,,,,
 1585059,A Quick Death,Epic,unchanged: working (audit),standard,working (audit),,,,,,,,,,,
 283565,A Quick Death,Epic,"changed after its last test (2026-10-31), retest needed",needs-code,verified,#178,build53,build53,2026-11-20,2026-11-18,,2026-10-31 pass: Execute grants the haste buff; tooltip shows the twin text,,,,
 965317,A Quick Death,Epic,"changed, awaiting in-game test",standard,working (audit),#178,build53,build53,2026-11-20,2026-11-18,,,,,,
