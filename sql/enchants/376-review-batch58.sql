@@ -1,8 +1,9 @@
 -- Ability review batch 58 (21 Dec 2026), group A: CODE-NEW rows. Paraphrased; no tooltip text. The scripts named here
 -- come with the next server build (patch 55's batch 58 group A section); until then their bindings are only logged.
 -- 1. Whirling Bladestorm (talent 37371, 283499 and Mystic Enchant 1693202; Mystic Enchant 3544, 955112; the 1584801
---    copy): while any Bladestorm (46924, 1146924, 1246924, 760336, 760342) is up, the holder runs 35% faster (283503,
---    955116, 1584805, through aura links; live after a restart). The core's rule that cast the knock-up once at the
+--    copy): while any Bladestorm (46924, 1146924, 1246924, 760336, 760342) is up, the holder runs faster (283503,
+--    955116, 1584805, through aura links; live after a restart): 35%, and 30% for the 3544 copy, as its own text
+--    says (its buff 955116 is copied with that value). The core's rule that cast the knock-up once at the
 --    Bladestorm cast (at the warrior or nobody) is turned off (chance 0). With the build every player a Bladestorm
 --    whirlwind hits is knocked into the air once per Bladestorm (spell_wcme_b58a_bladestorm_knock on the whirlwind
 --    spells: the copy's knock 283500/955113/1584802 and its marker 283501/955114/1584803, held for the rest of the
@@ -24,7 +25,9 @@
 --    plus 25% of Agility (1190631, server only, refreshed every 5 sec), hastes Shadow Word: Pain, Devouring Plague and
 --    Vampiric Touch (1190632, server only, periodic haste) and each direct Shadow cast (once, not per target or tick)
 --    cuts Goldrinn's Fury's cooldown by the copy's own value: 2 sec on 275739 and 982811, and 1 sec on 1575519 for
---    the 1575492 copy (spell_wcme_b58a_worgen_form).
+--    the 1575492 copy, whose every Mind Flay hit cuts 1575519 by 5 sec instead (275750's value)
+--    (spell_wcme_b58a_worgen_form). That copy's freedom from snares and roots on shifting is already live: the form is
+--    Cat Form to the core, whose shapeshift step removes them for every Hero.
 -- 5. Wrathful Strikes (talent 36642, 273637 and Mystic Enchant 1692914): the buff (273632) gets one charge and, like
 --    its instant-cast part (273640), an empty class mask with wcme_spellaffect_dbc 971004-971007 naming the Wrath
 --    chains; an aura link gives 273640 while 273632 lasts. So the next Wrath is instant, deals 40% more and uses the
@@ -36,8 +39,8 @@
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('aura_link', 283499), ('aura_link', 955112),
     ('aura_link', 1584801), ('aura_link', 273637), ('spell_dbc', 283055), ('spell_dbc', 414024), ('spell_dbc', 273632),
-    ('spell_dbc', 273640), ('spell_dbc', 1190631), ('spell_dbc', 1190632), ('spell_proc', 414023),
-    ('spell_proc', 275737), ('spell_proc', 1575492);
+    ('spell_dbc', 273640), ('spell_dbc', 1190631), ('spell_dbc', 1190632), ('spell_dbc', 955116),
+    ('spell_proc', 414023), ('spell_proc', 275737), ('spell_proc', 1575492);
 
 UPDATE `coa_mystic_enchant_proc` SET `chance` = 0 WHERE `enchant_spell` = 283499 AND `effect` = 0 AND `rule` = 0;
 UPDATE `coa_mystic_enchant_proc` SET `chance` = 0 WHERE `enchant_spell` = 283053 AND `effect` = 1 AND `rule` = 0;
@@ -49,14 +52,15 @@ INSERT INTO `coa_mystic_enchant_aura_link` (`enchant_spell`, `aura`, `grant_spel
 (1584801, '46924 1146924 1246924 760336 760342', 1584805, 'WCME: Whirling Bladestorm (1584801), faster in Bladestorm'),
 (273637, '273632', 273640, 'WCME: Wrathful Strikes, the next Wrath is instant while the buff lasts');
 
-DELETE FROM `spell_dbc` WHERE `ID` IN (283055, 414024, 273632, 273640, 1190631, 1190632);
+DELETE FROM `spell_dbc` WHERE `ID` IN (283055, 414024, 273632, 273640, 1190631, 1190632, 955116);
 INSERT INTO `spell_dbc` VALUES
 (283055, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1073741824, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 100, 1, 2, 1, 1, 29, 0, 0, 0, 0, 0, 1, 0.0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 6, 0, 1, 1, 0, 0.0, 0.0, 0.0, -35, 14, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 108, 108, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25160, 0, 50, 'Wild Wrath', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 7, 0, 0, 0, 0, 1, 1, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
 (414024, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1073741824, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 100, 1, 2, 1, 1, 29, 0, 0, 0, 0, 0, 1, 0.0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 6, 6, 1, 1, 1, 0.0, 0.0, 0.0, -36, 5, 5, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 108, 108, 107, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 10, 0, 7, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25160, 0, 50, 'Wild Wrath', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 7, 0, 0, 0, 0, 1, 1, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
 (273632, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 100, 1, 0, 0, 0, 31, 0, 0, 0, 0, 0, 1, 0.0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 6, 0, 1, 1, 0, 0.0, 0.0, 0.0, 39, 16, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 108, 107, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4519, 0, 0, 'Wrathful Strikes', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
 (273640, 0, 0, 0, 385, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 1, 0.0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 1, 1, 1, 0.0, 0.0, 0.0, -101, -1, -1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 108, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4519, 0, 0, 'Wrathful Strikes', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
 (1190631, 0, 0, 0, 448, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 1, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 1, 1, 1, 0.0, 0.0, 0.0, 0, -1, -1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 99, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22060, 0, 7612, 0, 0, 'Worgen Form', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
-(1190632, 0, 0, 0, 448, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 1, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 1, 1, 1, 0.0, 0.0, 0.0, 0, -1, -1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 316, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 33587200, 1024, 0, 0, 0, 0, 0, 0, 0, 22060, 0, 7612, 0, 0, 'Worgen Form', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
+(1190632, 0, 0, 0, 448, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 1, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 1, 1, 1, 0.0, 0.0, 0.0, 0, -1, -1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 316, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 33587200, 1024, 0, 0, 0, 0, 0, 0, 0, 22060, 0, 7612, 0, 0, 'Worgen Form', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
+(955116, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 0, 32, 0, 0, 0, 0, 0, 13, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 1, 1, 1, 0.0, 0.0, 0.0, 29, -1, -1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 31, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22060, 0, 7612, 0, 0, 'Whirling Bladestorm', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
 
 DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 971000 AND 971007;
 INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES
@@ -102,13 +106,15 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    instead of the client charge category's 10 sec. Code only; no row here.
 -- 2. Frenzy Shot (ability 41994, 954587 ranks 1-7; the 1954587 copy): with the build, while the pet buff Frenzied
 --    Cleave (954583; 1954583 for the copy) is up, each pet auto attack that lands makes the pet strike up to 5 other
---    enemies (the copy: all) within 8 yards of its target with a normal weapon hit: 1190641, new, server only, melee
---    physical weapon damage, so armor, dodge and parry apply. Crowd-controlled enemies that damage would free are
---    skipped.
+--    enemies (both copies, as both shots say) within 8 yards of its target with a normal weapon hit: 1190641, new,
+--    server only, melee physical weapon damage, so armor, dodge and parry apply. Crowd-controlled enemies that damage
+--    would free are skipped.
 -- 3. Alter Time (ability 41992, 86397; the 1436397 copy): with the build the recast (86405, 1436405) returns the caster
 --    at once (the core's return step only ran when the effect timed out), and every return also restores the health,
---    mana and own magic buffs (time left, stacks, charges, amounts) the caster had when casting it. Buffs gained since
---    stay. Dying, being too far (200 yards) from the start point or a teleport still cancel it with no restore.
+--    mana and own magic buffs (time left, stacks, charges, amounts) the caster had when casting it; the 1436397 copy
+--    restores every own buff that has a duration, magic or not, but never an absorb shield, as its text says. Buffs
+--    gained since stay. Dying, being too far (200 yards) from the start point or a teleport still cancel it with no
+--    restore.
 -- 4. Arcane Orb (ability 42034, 955032 ranks 1-7; the 2305032 copy): with the build every damage rank (955034,
 --    955048-955053; 2305034, 2305048-2305053) takes 11.9% of spell power and 7.735% of attack power, the shares in
 --    its text (rank 1 had 16.6% of spell power and no attack power, ranks 2-7 neither), and one orb's later hits on a

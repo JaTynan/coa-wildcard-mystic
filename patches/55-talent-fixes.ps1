@@ -31804,7 +31804,8 @@ Set-Content $file $text -NoNewline
 # - Worgen Form (ability 36809, 275737; 1575492): melee attack power of level plus 25% of Agility (1190631, refreshed
 #   every 5 sec), periodic haste for Shadow Word: Pain, Devouring Plague and Vampiric Touch only (1190632, named in
 #   AuraEffect::IsAffectedOnSpell), and each direct Shadow cast cuts Goldrinn's Fury once by the copy's own value
-#   (2 sec on 275739 and 982811; 1 sec on 1575519 for 1575492) (spell_wcme_b58a_worgen_form).
+#   (2 sec on 275739 and 982811; 1 sec on 1575519 for 1575492, whose every Mind Flay hit cuts it by 5 sec)
+#   (spell_wcme_b58a_worgen_form).
 # - Wrathful Strikes (talent 36642, 273637 and Mystic Enchant 1692914): Wrath can be cast in Cat Form while its buff
 #   (273632) lasts (wcme_b58a_hooks). Instant cast, damage and use-up are data (SQL).
 Write-Host "Patch: ability review batch 58 group A (Whirling Bladestorm, Wild Wrath, Worgen Form, Wrathful Strikes)"
@@ -31870,10 +31871,11 @@ struct GoldrinnCut
     uint32 Form;
     std::array<uint32, 2> Furies;
     int32 CutMs;
+    int32 MindFlayCutMs;
 };
 
-static constexpr std::array<GoldrinnCut, 2> GoldrinnCuts = { { { 275737, { { 275739, 982811 } }, -2000 },
-    { 1575492, { { 1575519, 0 } }, -1000 } } };
+static constexpr std::array<GoldrinnCut, 2> GoldrinnCuts = { { { 275737, { { 275739, 982811 } }, -2000, 0 },
+    { 1575492, { { 1575519, 0 } }, -1000, -5000 } } };
 
 template <std::size_t N>
 bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
@@ -31887,6 +31889,12 @@ Aura const* ActiveBladestorm(Unit const* caster)
         if (Aura const* storm = caster->GetAura(id, caster->GetGUID()))
             return storm;
     return nullptr;
+}
+
+bool IsMindFlayHit(SpellInfo const* spell)
+{
+    return spell && spell->SpellFamilyName == SPELLFAMILY_PRIEST && spell->SpellName[LOCALE_enUS] &&
+        std::string_view(spell->SpellName[LOCALE_enUS]) == "Mind Flay";
 }
 
 bool IsHunterShotOrSting(std::string_view name)
@@ -32070,15 +32078,19 @@ class spell_wcme_b58a_worgen_form : public AuraScript
         DamageInfo const* damage = eventInfo.GetDamageInfo();
         if (!player || eventInfo.GetActor() != player || !damage || !damage->GetDamage() ||
             !(damage->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW) ||
-            (eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC) || !IsNewCast(eventInfo.GetProcSpell()))
+            (eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC))
             return false;
         for (WcmeB58A::GoldrinnCut const& cut : WcmeB58A::GoldrinnCuts)
         {
             if (cut.Form != GetId())
                 continue;
+            bool const mindFlay = cut.MindFlayCutMs && WcmeB58A::IsMindFlayHit(eventInfo.GetSpellInfo());
+            if (!mindFlay && !IsNewCast(eventInfo.GetProcSpell()))
+                return false;
+            int32 const cutMs = mindFlay ? cut.MindFlayCutMs : cut.CutMs;
             for (uint32 fury : cut.Furies)
                 if (fury && player->GetSpellCooldownDelay(fury))
-                    ModifyAscensionCooldown(player, fury, cut.CutMs, false);
+                    ModifyAscensionCooldown(player, fury, cutMs, false);
         }
         return false;
     }
@@ -32146,11 +32158,12 @@ Set-Content $file $text -NoNewline
 #   client charge category's 10 sec (AscensionClassMechanics.cpp, after the client charge step); the charge state is
 #   sent again each time a charge comes back, so the button follows the server's 12 sec (wcme_b58b_charges).
 # - Frenzy Shot (ability 41994, 954587 ranks 1-7; the 1954587 copy): while Frenzied Cleave (954583, 1954583) is up, each
-#   pet auto attack that lands makes the pet strike up to 5 other enemies (1954583: all) within 8 yards of its target
-#   with a normal weapon hit (1190641) (spell_wcme_b58b_frenzied_cleave).
+#   pet auto attack that lands makes the pet strike up to 5 other enemies within 8 yards of its target with a normal
+#   weapon hit (1190641) (spell_wcme_b58b_frenzied_cleave).
 # - Alter Time (ability 41992, 86397; the 1436397 copy): the recast (86405, 1436405) ends the effect as a return
 #   (spell_wcme_b58b_alter_time_recast); on any return the caster also gets back the health, mana and own magic buffs
-#   (duration, stacks, charges, amounts) it had when cast (spell_wcme_b58b_alter_time_restore).
+#   (duration, stacks, charges, amounts) it had when cast; the 1436397 copy also gets back its own buffs that are not
+#   magic and have a duration, and never absorb shields (spell_wcme_b58b_alter_time_restore).
 # - Arcane Orb (ability 42034, 955032 ranks 1-7; the 2305032 copy): every damage rank (955034, 955048-955053,
 #   2305034, 2305048-2305053) takes 11.9% of spell power (wcme_b58b_spell_data) plus 7.735% of attack power, and an
 #   orb's later hits on a target it already hit deal 50% less (spell_wcme_b58b_arcane_orb_strike).
@@ -32187,13 +32200,13 @@ namespace WcmeB58B
 {
 static constexpr uint32 BarbedShot = 984828;
 static constexpr Milliseconds ChargeResendSlack = 50ms;
-static constexpr uint32 FrenziedCleave = 954583;
 static constexpr uint32 FrenziedCleaveStrike = 1190641;
 static constexpr std::size_t FrenziedCleaveTargets = 5;
 static constexpr float FrenziedCleaveYards = 8.0f;
 static constexpr std::array<std::pair<uint32, uint32>, 2> AlterTimeMarkers = { { { 86401, 80221 },
     { 1436401, 1436401 } } };
 static constexpr float AlterTimeReach = 200.0f;
+static constexpr uint32 AlterTimeAnyBuff = 1436401;
 static constexpr int32 AlterTimeShortestBuffMs = 1000;
 static constexpr std::array<uint32, 14> ArcaneOrbStrikes = { { 955034, 955048, 955049, 955050, 955051, 955052, 955053,
     2305034, 2305048, 2305049, 2305050, 2305051, 2305052, 2305053 } };
@@ -32299,12 +32312,10 @@ class spell_wcme_b58b_frenzied_cleave : public AuraScript
         {
             return victim->GetExactDistSq(a) < victim->GetExactDistSq(b);
         });
-        std::size_t const most = GetId() == WcmeB58B::FrenziedCleave ? WcmeB58B::FrenziedCleaveTargets :
-            enemies.size();
         std::size_t struck = 0;
         for (Unit* enemy : enemies)
         {
-            if (struck++ >= most)
+            if (struck++ >= WcmeB58B::FrenziedCleaveTargets)
                 break;
             pet->CastSpell(enemy, WcmeB58B::FrenziedCleaveStrike, true);
         }
@@ -32345,11 +32356,17 @@ class spell_wcme_b58b_alter_time_restore : public AuraScript
     uint32 _mana = 0;
     std::vector<WcmeB58B::AlterTimeBuff> _buffs;
 
-    bool IsOwnMagicBuff(Aura const* aura, Unit const* caster) const
+    bool IsRestorableBuff(Aura const* aura, Unit const* caster) const
     {
         SpellInfo const* spell = aura->GetSpellInfo();
-        return !aura->IsRemoved() && aura->GetCasterGUID() == caster->GetGUID() && spell->Dispel == DISPEL_MAGIC &&
-            !spell->IsPassive() && !WcmeB58B::AlterTimeMarkerOf(spell->Id);
+        if (aura->IsRemoved() || aura->GetCasterGUID() != caster->GetGUID() || spell->IsPassive() ||
+            WcmeB58B::AlterTimeMarkerOf(spell->Id))
+            return false;
+        if (GetId() != WcmeB58B::AlterTimeAnyBuff)
+            return spell->Dispel == DISPEL_MAGIC;
+        if (spell->HasAura(SPELL_AURA_SCHOOL_ABSORB) || spell->HasAura(SPELL_AURA_MANA_SHIELD))
+            return false;
+        return spell->Dispel == DISPEL_MAGIC || (spell->IsPositive() && aura->GetMaxDuration() > 0);
     }
 
     void Remember(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
@@ -32360,7 +32377,7 @@ class spell_wcme_b58b_alter_time_restore : public AuraScript
         _buffs.clear();
         for (auto const& [spellId, aura] : caster->GetOwnedAuras())
         {
-            if (!IsOwnMagicBuff(aura, caster) ||
+            if (!IsRestorableBuff(aura, caster) ||
                 (aura->GetDuration() >= 0 && aura->GetDuration() < WcmeB58B::AlterTimeShortestBuffMs))
                 continue;
             WcmeB58B::AlterTimeBuff buff;
