@@ -1,26 +1,26 @@
-# Idle bots turn up around real players in the open world (James, 22 Dec 2026: lively capitals with 800 bots online but
-# about 3 bots seen while roaming; "Yes, build it"). No extra logins: bots already online are moved.
-# Every 60 / MovesPerMinute seconds the world thread looks at each real player out in the open world (alive, not a game
-# master, not resting in a city or inn, not in an instance or sanctuary, not on a flight path, flying mount or boat).
-# With fewer than WildcardNearbyBots bots within Range yards (the player's own group not counted), one free random bot
-# is brought to a creature spawn 130 yards or more from every real player, ahead of the player when they are moving, and
-# walks from there (SQUID's own "go grind" travel) to a spawn 50 to 110 yards from the player (or a point 50 yards short of them), then goes on with its
-# usual life. It stays free: SQUID's own moves, city visits and quests can take it away again, and it is not sent home.
-# Which bot: on its own, out of combat, not in a dungeon, battleground, queue (dungeon finder too), duel, mission
-# or CoA World event, not a player hunter (B0-bot-hunters.ps1 sends those), no
+# Idle bots turn up around real players in the open world (James, 22 Dec 2026: lively capitals with 800 bots online
+# but about 3 bots seen while roaming; "Yes, build it"). No extra logins: bots already online are moved. Every 60 /
+# MovesPerMinute seconds the world thread looks at each real player out in the open world (alive, not a game master,
+# not resting in a city or inn, not in an instance or sanctuary, not on a flight path, flying mount or boat). With
+# fewer than WildcardNearbyBots bots within Range yards (the player's own group not counted), one free random bot is
+# brought to a creature spawn 130 yards or more from every real player, ahead of the player when they are moving, and
+# walks from there (SQUID's own "go grind" travel) to a spawn 50 to 110 yards from the player (or a point 50 yards
+# short of them), then goes on with its usual life. It stays free: SQUID's own moves, city visits and quests can take
+# it away again, and it is not sent home. Which bot: on its own, out of combat, not in a dungeon, battleground, queue
+# (dungeon finder too), duel, mission or CoA World event, not a player hunter (B0-bot-hunters.ps1 sends those), no
 # real player within 150 yards of it, not moved by this in the last CooldownMinutes, and of a level that fits the
 # creatures there (SQUID's own range: up to 1 level below a creature, up to 3 above). Bots on the player's map come
-# first, bots in a capital last. EnemyPct of the moves pick the other faction, never for a player under level 10 or in a
-# home zone of the player's faction. The way from the arrival point to the player's area must be walkable (one navmesh
-# path); an unloaded map grid is skipped, so nothing is read from disk. No full Refresh: that is the slow part of
-# SQUID's own moves. At most 8 paths are worked out per pass, all players together, and a pass is
-# skipped after a world tick of 200 ms or more.
-# SQUID's stuck recovery (a bot that gets nowhere for 90 s is teleported to its goal) no longer does so on the way to a
-# grind spot in view of a real player while this is on: the bot picks something else to do. Player hunters included.
-# Once a minute per player, one line in Core\Logs\BotTiming.log: bots in range, bots moved, why others were not, time.
-# Settings: AiPlayerbot.WildcardNearbyBots (0 off), .Range, .MovesPerMinute, .EnemyPct, .CooldownMinutes. Read at
-# server start and on .reload config. New file WildcardNearbyBots.h, included and registered in SQUID's
-# CoaWorldScripts.cpp. Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md. Needs A8-bot-goals.ps1 (WildcardGoals.h).
+# first, bots in a capital last. EnemyPct of the moves pick the other faction, never for a player under level 10 or in
+# a home zone of the player's faction. The way from the arrival point to the player's area must be walkable (one
+# navmesh path); an unloaded map grid is skipped, so nothing is read from disk. No full Refresh: that is the slow part
+# of SQUID's own moves. At most 8 paths are worked out per pass, all players together, and a pass is skipped after a
+# world tick of 200 ms or more. SQUID's stuck recovery (a bot that gets nowhere for 90 s is teleported to its goal) no
+# longer does so on the way to a grind spot in view of a real player while this is on: the bot picks something else to
+# do. Player hunters included. Once a minute per player, one line in Core\Logs\BotTiming.log: bots in range, bots
+# moved, why others were not, time. Settings: AiPlayerbot.WildcardNearbyBots (0 off), .Range, .MovesPerMinute,
+# .EnemyPct, .CooldownMinutes. Read at server start and on .reload config. New file WildcardNearbyBots.h, included and
+# registered in SQUID's CoaWorldScripts.cpp. Run by the build from the workspace root. Throws if an anchor is gone.
+# Listed in CHANGES.md. Needs A8-bot-goals.ps1 (WildcardGoals.h).
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
