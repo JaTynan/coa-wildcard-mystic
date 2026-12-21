@@ -96,3 +96,7 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 1160089,Faerie Fire (Feral) CoA strike (spell_bonus_data),,,,,,"replaced 21 Dec (file 379): core gave 5% of attack power; ours 15%, as the CoA text says","spell_bonus_data (1160089,0,0,0.05,0,'Warcraft Reborn Druid - Faerie Fire (Feral)')"
 46910,Furious Attacks,0x14,0,0x14,0,0,reviewed: same 5.5 procs a minute; melee abilities count too (batch 79),
 46911,Furious Attacks,0x14,0,0x14,0,0,reviewed: same 7.5 procs a minute; melee abilities count too (batch 79),
+12322,Unbridled Wrath,0x4,0,0x14,0,0,reviewed: same 3 procs a minute; melee abilities count too (batch 80); no doubling,
+12999,Unbridled Wrath,0x4,0,0x14,0,0,reviewed: same 6 procs a minute; melee abilities count too (batch 80); no doubling,
+1112322,Unbridled Wrath,0x4,0,0x14,0,0,reviewed: same 3 procs a minute; melee abilities count too (batch 80); no doubling,
+1112999,Unbridled Wrath,0x4,0,0x14,0,0,reviewed: same 6 procs a minute; melee abilities count too (batch 80); no doubling,
