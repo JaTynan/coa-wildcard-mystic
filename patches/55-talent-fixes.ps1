@@ -31792,3 +31792,678 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    new wcme_b57b_hooks();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 58 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Whirling Bladestorm (talent 37371, 283499 and Mystic Enchant 1693202; 955112; 1584801): each player a Bladestorm
+#   whirlwind hits is knocked into the air once per Bladestorm, through the copy's knock and a marker held for the
+#   rest of the Bladestorm (spell_wcme_b58a_bladestorm_knock). The speed buff is an aura link (SQL).
+# - Wild Wrath (talent 37300, 283053 and Mystic Enchant 1693171; Epic 414023): a Wrath cast with 3 stacks refreshes
+#   Insect Swarm and resets both Chimera Shots; with the Epic's buff it restores 25% of base mana
+#   (spell_wcme_b58a_wrath). The Epic grants its buff on Steady Shot and Chimera Shot casts and on half of other
+#   hunter Shot and Sting casts (spell_wcme_b58a_wild_wrath_epic).
+# - Worgen Form (ability 36809, 275737; 1575492): melee attack power of level plus 25% of Agility (1190631, refreshed
+#   every 5 sec), periodic haste for Shadow Word: Pain, Devouring Plague and Vampiric Touch only (1190632, named in
+#   AuraEffect::IsAffectedOnSpell), and direct Shadow damage cuts Goldrinn's Fury by 2 sec
+#   (spell_wcme_b58a_worgen_form).
+# - Wrathful Strikes (talent 36642, 273637 and Mystic Enchant 1692914): Wrath can be cast in Cat Form while its buff
+#   (273632) lasts (wcme_b58a_hooks). Instant cast, damage and use-up are data (SQL).
+Write-Host "Patch: ability review batch 58 group A (Whirling Bladestorm, Wild Wrath, Worgen Form, Wrathful Strikes)"
+& {
+$file = 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = "bool AuraEffect::IsAffectedOnSpell(SpellInfo const* spell) const`n{`n" +
+    "    if (!spell)`n        return false;`n"
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: SpellAuraEffects.cpp has no single AuraEffect::IsAffectedOnSpell opening" }
+$worgen = @'
+
+    // Wildcard (patch 55): Worgen Form's periodic haste (1190632) reaches only these three spells (batch 58 group A).
+    if (m_spellInfo->Id == 1190632)
+    {
+        std::string_view const name = spell->SpellName[LOCALE_enUS] ? spell->SpellName[LOCALE_enUS] : "";
+        return spell->SpellFamilyName == SPELLFAMILY_PRIEST &&
+            (name == "Shadow Word: Pain" || name == "Devouring Plague" || name == "Vampiric Touch");
+    }
+'@
+$text = $text.Replace($anchor, $anchor + $worgen.Replace("`r`n", "`n"))
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 58 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB58A
+{
+struct WhirlingCopy
+{
+    uint32 Talent;
+    uint32 Knock;
+    uint32 Marker;
+};
+
+static constexpr std::array<WhirlingCopy, 3> WhirlingCopies = { { { 283499, 283500, 283501 },
+    { 955112, 955113, 955114 }, { 1584801, 1584802, 1584803 } } };
+static constexpr std::array<uint32, 5> Bladestorms = { { 46924, 1146924, 1246924, 760336, 760342 } };
+static constexpr std::array<uint32, 24> Wraths = { { 5176, 5177, 5178, 5179, 5180, 6780, 8905, 9912, 26984, 26985,
+    48459, 48461, 1105176, 1105177, 1105178, 1105179, 1105180, 1106780, 1108905, 1109912, 1126984, 1126985, 1148459,
+    1148461 } };
+static constexpr uint32 WildWrathStacks = 283055;
+static constexpr uint32 WildWrathRefresh = 283058;
+static constexpr uint32 EpicStacks = 414024;
+static constexpr uint32 EpicRefresh = 986217;
+static constexpr uint32 EpicMana = 414026;
+static constexpr uint8 WildWrathFullStacks = 3;
+static constexpr int32 EpicShotChance = 50;
+static constexpr std::array<uint32, 2> ChimeraShots = { { 53209, 1153209 } };
+static constexpr uint32 WrathfulStrikes = 273632;
+static constexpr uint32 WorgenPower = 1190631;
+static constexpr uint32 WorgenDotHaste = 1190632;
+static constexpr float WorgenAgilityShare = 0.25f;
+static constexpr std::array<uint32, 3> GoldrinnsFury = { { 275739, 982811, 1575519 } };
+static constexpr int32 GoldrinnCutMs = -2000;
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+Aura const* ActiveBladestorm(Unit const* caster)
+{
+    for (uint32 id : Bladestorms)
+        if (Aura const* storm = caster->GetAura(id, caster->GetGUID()))
+            return storm;
+    return nullptr;
+}
+
+bool IsHunterShotOrSting(std::string_view name)
+{
+    return (name.ends_with("Shot") || name.ends_with("Sting")) && name.find("Auto") == std::string_view::npos;
+}
+
+int32 WorgenAttackPower(Unit const* owner)
+{
+    return int32(owner->GetLevel()) + int32(owner->GetStat(STAT_AGILITY) * WorgenAgilityShare);
+}
+}
+
+class spell_wcme_b58a_bladestorm_knock : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b58a_bladestorm_knock);
+
+    void KnockUp(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || target == caster || !target->IsPlayer())
+            return;
+        Aura const* storm = WcmeB58A::ActiveBladestorm(caster);
+        if (!storm)
+            return;
+        for (WcmeB58A::WhirlingCopy const& copy : WcmeB58A::WhirlingCopies)
+        {
+            if (!caster->HasAura(copy.Talent) || !sSpellMgr->GetSpellInfo(copy.Knock) ||
+                !sSpellMgr->GetSpellInfo(copy.Marker))
+                continue;
+            if (target->HasAura(copy.Marker, caster->GetGUID()))
+                return;
+            caster->CastSpell(target, copy.Marker, true);
+            Aura* marker = target->GetAura(copy.Marker, caster->GetGUID());
+            if (!marker)
+                return;
+            int32 const remaining = std::max(storm->GetDuration(), 1);
+            marker->SetMaxDuration(remaining);
+            marker->SetDuration(remaining);
+            caster->CastSpell(target, copy.Knock, true);
+            return;
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b58a_bladestorm_knock::KnockUp, EFFECT_0, SPELL_EFFECT_ANY);
+    }
+};
+
+class spell_wcme_b58a_wrath : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b58a_wrath);
+
+    bool _wildFull = false;
+    bool _epic = false;
+    bool _epicFull = false;
+
+    void ReadStacks()
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        if (Aura const* wild = caster->GetAura(WcmeB58A::WildWrathStacks, caster->GetGUID()))
+            _wildFull = wild->GetStackAmount() >= WcmeB58A::WildWrathFullStacks;
+        if (Aura const* epic = caster->GetAura(WcmeB58A::EpicStacks, caster->GetGUID()))
+        {
+            _epic = true;
+            _epicFull = epic->GetStackAmount() >= WcmeB58A::WildWrathFullStacks;
+        }
+    }
+
+    void Unleash()
+    {
+        Unit* caster = GetCaster();
+        if (!caster || !(_wildFull || _epic))
+            return;
+        if (_epic && sSpellMgr->GetSpellInfo(WcmeB58A::EpicMana))
+            caster->CastSpell(caster, WcmeB58A::EpicMana, true);
+        if (!_wildFull && !_epicFull)
+            return;
+        uint32 const refresh = _wildFull ? WcmeB58A::WildWrathRefresh : WcmeB58A::EpicRefresh;
+        if (Unit* target = GetExplTargetUnit())
+            if (target != caster && sSpellMgr->GetSpellInfo(refresh))
+                caster->CastSpell(target, refresh, true);
+        if (Player* player = caster->ToPlayer())
+            for (uint32 chimera : WcmeB58A::ChimeraShots)
+                ModifyAscensionCooldown(player, chimera, 0, false);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_b58a_wrath::ReadStacks);
+        AfterCast += SpellCastFn(spell_wcme_b58a_wrath::Unleash);
+    }
+};
+
+class spell_wcme_b58a_wild_wrath_epic : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b58a_wild_wrath_epic);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB58A::EpicStacks });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Spell const* cast = eventInfo.GetProcSpell();
+        if (!spell || !cast || cast->IsTriggered() || eventInfo.GetActor() != owner ||
+            !(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST) || spell->SpellFamilyName != SPELLFAMILY_HUNTER)
+            return false;
+        std::string_view const name = spell->SpellName[LOCALE_enUS] ? spell->SpellName[LOCALE_enUS] : "";
+        bool const sure = name == "Steady Shot" || name == "Chimera Shot";
+        if (!sure && (!WcmeB58A::IsHunterShotOrSting(name) || !roll_chance_i(WcmeB58A::EpicShotChance)))
+            return false;
+        owner->CastSpell(owner, WcmeB58A::EpicStacks, true);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b58a_wild_wrath_epic::CheckProc);
+    }
+};
+
+class spell_wcme_b58a_worgen_form : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b58a_worgen_form);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB58A::WorgenPower, WcmeB58A::WorgenDotHaste });
+    }
+
+    void Assume(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* owner = GetTarget();
+        int32 power = WcmeB58A::WorgenAttackPower(owner);
+        owner->CastCustomSpell(owner, WcmeB58A::WorgenPower, &power, nullptr, nullptr, true);
+        owner->CastSpell(owner, WcmeB58A::WorgenDotHaste, true);
+    }
+
+    void RefreshPower(AuraEffect const* /*aurEff*/)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        AuraEffect* power = owner->GetAuraEffect(WcmeB58A::WorgenPower, EFFECT_0, owner->GetGUID());
+        if (!power)
+            return;
+        int32 const amount = WcmeB58A::WorgenAttackPower(owner);
+        if (power->GetAmount() != amount)
+            power->ChangeAmount(amount);
+    }
+
+    void Leave(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* owner = GetTarget();
+        owner->RemoveAurasDueToSpell(WcmeB58A::WorgenPower, owner->GetGUID());
+        owner->RemoveAurasDueToSpell(WcmeB58A::WorgenDotHaste, owner->GetGUID());
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        if (!player || eventInfo.GetActor() != player || !damage || !damage->GetDamage() ||
+            !(damage->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW) ||
+            (eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC))
+            return false;
+        for (uint32 fury : WcmeB58A::GoldrinnsFury)
+            if (player->GetSpellCooldownDelay(fury))
+                ModifyAscensionCooldown(player, fury, WcmeB58A::GoldrinnCutMs, false);
+        return false;
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b58a_worgen_form::Assume, EFFECT_0, SPELL_AURA_MOD_SHAPESHIFT,
+            AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b58a_worgen_form::RefreshPower, EFFECT_2,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b58a_worgen_form::Leave, EFFECT_0,
+            SPELL_AURA_MOD_SHAPESHIFT, AURA_EFFECT_HANDLE_REAL);
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b58a_worgen_form::CheckProc);
+    }
+};
+
+class wcme_b58a_hooks : public AllSpellScript
+{
+public:
+    wcme_b58a_hooks() : AllSpellScript("wcme_b58a_hooks", { ALLSPELLHOOK_CAN_IGNORE_SHAPESHIFT }) { }
+
+    bool CanIgnoreShapeshift(Spell const* spell) override
+    {
+        Unit const* caster = spell->GetCaster();
+        return caster && caster->GetShapeshiftForm() == FORM_CAT &&
+            WcmeB58A::IsOneOf(WcmeB58A::Wraths, spell->GetSpellInfo()->Id) &&
+            caster->HasAura(WcmeB58A::WrathfulStrikes);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b58a_bladestorm_knock);`n" +
+    "    RegisterSpellScript(spell_wcme_b58a_wrath);`n" +
+    "    RegisterSpellScript(spell_wcme_b58a_wild_wrath_epic);`n" +
+    "    RegisterSpellScript(spell_wcme_b58a_worgen_form);`n" +
+    "    new wcme_b58a_hooks();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 58 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Barbed Shot (ability 41875, 984828): its two charges come back one every 12 sec, as the tooltip says, instead of the
+#   client charge category's 10 sec (AscensionClassMechanics.cpp, after the client charge step); the charge state is
+#   sent again each time a charge comes back, so the button follows the server's 12 sec (wcme_b58b_charges).
+# - Frenzy Shot (ability 41994, 954587 ranks 1-7; the 1954587 copy): while Frenzied Cleave (954583, 1954583) is up, each
+#   pet auto attack that lands makes the pet strike up to 5 other enemies (1954583: all) within 8 yards of its target
+#   with a normal weapon hit (1190641) (spell_wcme_b58b_frenzied_cleave).
+# - Alter Time (ability 41992, 86397; the 1436397 copy): the recast (86405, 1436405) ends the effect as a return
+#   (spell_wcme_b58b_alter_time_recast); on any return the caster also gets back the health, mana and own magic buffs
+#   (duration, stacks, charges, amounts) it had when cast (spell_wcme_b58b_alter_time_restore).
+# - Arcane Orb (ability 42034, 955032 ranks 1-7; the 2305032 copy): every damage rank (955034, 955048-955053,
+#   2305034, 2305048-2305053) takes 11.9% of spell power (wcme_b58b_spell_data) plus 7.735% of attack power, and an
+#   orb's later hits on a target it already hit deal 50% less (spell_wcme_b58b_arcane_orb_strike).
+# - Brilliance Aura (ability 41949, 91234; the 1191234 copy): reaches 35 yards (wcme_b58b_spell_data) and each tick
+#   restores its percent of the member's missing mana, not of maximum mana (spell_wcme_b58b_brilliance_missing_mana).
+Write-Host "Patch: ability review batch 58 group B (Barbed Shot, Frenzy Shot, Alter Time, Arcane Orb, Brilliance Aura)"
+& {
+$file = 'core/src/server/coa/AscensionClassMechanics.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$anchor = "    AscensionTinker::ApplyBeaconChargePool(spellInfo);`n"
+if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+    throw "Core changed: AscensionClassMechanics.cpp has no single Beacon charge pool step"
+}
+$replacement = @'
+    // Wildcard (patch 55): Barbed Shot (984828) recharges one charge every 12 sec, as its tooltip says.
+    if (spellInfo->Id == 984828 && spellInfo->MaxCharges)
+        spellInfo->ChargeRecoveryTime = 12000;
+    AscensionTinker::ApplyBeaconChargePool(spellInfo);
+'@
+$text = $text.Replace($anchor, $replacement.Replace("`r`n", "`n") + "`n")
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 58 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB58B
+{
+static constexpr uint32 BarbedShot = 984828;
+static constexpr Milliseconds ChargeResendSlack = 50ms;
+static constexpr uint32 FrenziedCleave = 954583;
+static constexpr uint32 FrenziedCleaveStrike = 1190641;
+static constexpr std::size_t FrenziedCleaveTargets = 5;
+static constexpr float FrenziedCleaveYards = 8.0f;
+static constexpr std::array<std::pair<uint32, uint32>, 2> AlterTimeMarkers = { { { 86401, 80221 },
+    { 1436401, 1436401 } } };
+static constexpr float AlterTimeReach = 200.0f;
+static constexpr std::array<uint32, 14> ArcaneOrbStrikes = { { 955034, 955048, 955049, 955050, 955051, 955052, 955053,
+    2305034, 2305048, 2305049, 2305050, 2305051, 2305052, 2305053 } };
+static constexpr float ArcaneOrbSpellPowerShare = 0.119f;
+static constexpr float ArcaneOrbAttackPowerShare = 0.07735f;
+static constexpr int32 ArcaneOrbRepeatReductionPct = 50;
+static constexpr char const* ArcaneOrbHitsKey = "WcmeB58BArcaneOrbHits";
+static constexpr std::array<uint32, 2> BrillianceAuras = { { 91234, 1191234 } };
+static constexpr uint32 BrillianceRadiusIndex = 21;
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+uint32 AlterTimeMarkerOf(uint32 auraId)
+{
+    for (auto const& [aura, marker] : AlterTimeMarkers)
+        if (aura == auraId)
+            return marker;
+    return 0;
+}
+
+bool HasAlterTimeMarker(Unit* caster, uint32 auraId)
+{
+    uint32 const entry = AlterTimeMarkerOf(auraId);
+    if (!entry)
+        return false;
+    std::list<Creature*> markers;
+    caster->GetCreatureListWithEntryInGrid(markers, entry, AlterTimeReach);
+    for (Creature* marker : markers)
+    {
+        TempSummon* summon = marker->IsAlive() ? marker->ToTempSummon() : nullptr;
+        if (summon && summon->GetSummonerUnit() == caster)
+            return true;
+    }
+    return false;
+}
+
+uint64 EpochMs()
+{
+    return std::chrono::duration_cast<Milliseconds>(GameTime::GetSystemTime().time_since_epoch()).count();
+}
+
+void ResendChargesAtRecovery(Player* player, SpellInfo const* spell)
+{
+    SpellChargeState const state = player->GetSpellCharges(spell);
+    uint64 const now = EpochMs();
+    if (state.Available >= spell->MaxCharges || state.NextRecovery <= now)
+        return;
+    player->m_Events.AddEventAtOffset([player, spell]()
+    {
+        player->SendSpellChargeState(spell->Id);
+        ResendChargesAtRecovery(player, spell);
+    }, Milliseconds(state.NextRecovery - now) + ChargeResendSlack);
+}
+
+struct AlterTimeBuff
+{
+    uint32 SpellId = 0;
+    int32 Duration = 0;
+    int32 MaxDuration = 0;
+    uint8 Stacks = 0;
+    uint8 Charges = 0;
+    std::array<std::optional<int32>, MAX_SPELL_EFFECTS> Amounts{};
+};
+
+class ArcaneOrbHits : public DataMap::Base
+{
+public:
+    std::unordered_set<ObjectGuid> Targets;
+};
+}
+
+class spell_wcme_b58b_frenzied_cleave : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b58b_frenzied_cleave);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB58B::FrenziedCleaveStrike });
+    }
+
+    void Cleave(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* pet = GetTarget();
+        Unit* victim = eventInfo.GetActionTarget();
+        if (!victim || victim == pet || !victim->IsAlive())
+            return;
+        std::list<Unit*> enemies;
+        Acore::AnyUnfriendlyUnitInObjectRangeCheck check(victim, pet, WcmeB58B::FrenziedCleaveYards);
+        Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(victim, enemies, check);
+        Cell::VisitObjects(victim, searcher, WcmeB58B::FrenziedCleaveYards);
+        enemies.remove_if([victim, pet](Unit* enemy)
+        {
+            return enemy == victim || enemy == pet || !pet->IsValidAttackTarget(enemy) ||
+                !victim->IsWithinLOSInMap(enemy) || enemy->HasBreakableByDamageCrowdControlAura();
+        });
+        enemies.sort([victim](Unit const* a, Unit const* b)
+        {
+            return victim->GetExactDistSq(a) < victim->GetExactDistSq(b);
+        });
+        std::size_t const most = GetId() == WcmeB58B::FrenziedCleave ? WcmeB58B::FrenziedCleaveTargets :
+            enemies.size();
+        std::size_t struck = 0;
+        for (Unit* enemy : enemies)
+        {
+            if (struck++ >= most)
+                break;
+            pet->CastSpell(enemy, WcmeB58B::FrenziedCleaveStrike, true);
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b58b_frenzied_cleave::Cleave, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b58b_alter_time_recast : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b58b_alter_time_recast);
+
+    void ReturnNow(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* caster = GetHitUnit();
+        uint32 const altered = GetSpellInfo()->Effects[effIndex].TriggerSpell;
+        if (caster && altered)
+            caster->RemoveAurasDueToSpell(altered, caster->GetGUID(), 0, AURA_REMOVE_BY_EXPIRE);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b58b_alter_time_recast::ReturnNow, EFFECT_0,
+            SPELL_EFFECT_REMOVE_AURA);
+    }
+};
+
+class spell_wcme_b58b_alter_time_restore : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b58b_alter_time_restore);
+
+    uint32 _health = 0;
+    uint32 _mana = 0;
+    std::vector<WcmeB58B::AlterTimeBuff> _buffs;
+
+    bool IsOwnMagicBuff(Aura const* aura, Unit const* caster) const
+    {
+        SpellInfo const* spell = aura->GetSpellInfo();
+        return !aura->IsRemoved() && aura->GetCasterGUID() == caster->GetGUID() && spell->Dispel == DISPEL_MAGIC &&
+            !spell->IsPassive() && !WcmeB58B::AlterTimeMarkerOf(spell->Id);
+    }
+
+    void Remember(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetTarget();
+        _health = caster->GetHealth();
+        _mana = caster->GetPower(POWER_MANA);
+        _buffs.clear();
+        for (auto const& [spellId, aura] : caster->GetOwnedAuras())
+        {
+            if (!IsOwnMagicBuff(aura, caster))
+                continue;
+            WcmeB58B::AlterTimeBuff buff;
+            buff.SpellId = spellId;
+            buff.Duration = aura->GetDuration();
+            buff.MaxDuration = aura->GetMaxDuration();
+            buff.Stacks = aura->GetStackAmount();
+            buff.Charges = aura->GetCharges();
+            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+                if (AuraEffect const* effect = aura->GetEffect(i))
+                    buff.Amounts[i] = effect->GetAmount();
+            _buffs.push_back(buff);
+        }
+    }
+
+    void Restore(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetTarget();
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE || !caster->IsAlive() || !_health ||
+            !WcmeB58B::HasAlterTimeMarker(caster, GetId()))
+            return;
+        caster->SetHealth(std::min(_health, caster->GetMaxHealth()));
+        if (caster->GetMaxPower(POWER_MANA))
+            caster->SetPower(POWER_MANA, std::min(_mana, caster->GetMaxPower(POWER_MANA)));
+        for (WcmeB58B::AlterTimeBuff const& buff : _buffs)
+        {
+            Aura* aura = caster->GetAura(buff.SpellId, caster->GetGUID());
+            if (!aura)
+                aura = caster->AddAura(buff.SpellId, caster);
+            if (!aura || aura->GetCasterGUID() != caster->GetGUID())
+                continue;
+            if (buff.Stacks && aura->GetStackAmount() != buff.Stacks)
+                aura->SetStackAmount(buff.Stacks);
+            if (aura->GetCharges() != buff.Charges)
+                aura->SetCharges(buff.Charges);
+            aura->SetMaxDuration(buff.MaxDuration);
+            aura->SetDuration(buff.Duration);
+            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+                if (AuraEffect* effect = aura->GetEffect(i))
+                    if (buff.Amounts[i] && effect->GetAmount() != *buff.Amounts[i])
+                        effect->ChangeAmount(*buff.Amounts[i]);
+        }
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b58b_alter_time_restore::Remember, EFFECT_0, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL);
+        OnEffectRemove += AuraEffectRemoveFn(spell_wcme_b58b_alter_time_restore::Restore, EFFECT_0, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b58b_arcane_orb_strike : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b58b_arcane_orb_strike);
+
+    void AddAttackPower(SpellEffIndex /*effIndex*/)
+    {
+        Unit* owner = GetOriginalCaster();
+        if (!owner)
+            return;
+        int32 const share = int32(owner->GetTotalAttackPowerValue(BASE_ATTACK) *
+            WcmeB58B::ArcaneOrbAttackPowerShare);
+        if (share > 0)
+            SetEffectValue(GetEffectValue() + share);
+    }
+
+    void HalveRepeatHit(SpellEffIndex /*effIndex*/)
+    {
+        Creature* orb = GetCaster() ? GetCaster()->ToCreature() : nullptr;
+        Unit* target = GetHitUnit();
+        if (!orb || !target)
+            return;
+        auto* hits = orb->CustomData.GetDefault<WcmeB58B::ArcaneOrbHits>(WcmeB58B::ArcaneOrbHitsKey);
+        if (hits->Targets.insert(target->GetGUID()).second)
+            return;
+        int32 damage = GetHitDamage();
+        ApplyPct(damage, 100 - WcmeB58B::ArcaneOrbRepeatReductionPct);
+        SetHitDamage(damage);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b58b_arcane_orb_strike::AddAttackPower, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b58b_arcane_orb_strike::HalveRepeatHit, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b58b_brilliance_missing_mana : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b58b_brilliance_missing_mana);
+
+    void RestoreMissing(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || !target->IsAlive())
+            return;
+        uint32 const most = target->GetMaxPower(POWER_MANA);
+        uint32 const now = target->GetPower(POWER_MANA);
+        if (!most || now >= most)
+            return;
+        uint32 const gain = std::max<uint32>(1, CalculatePct(most - now, GetEffectValue()));
+        caster->EnergizeBySpell(target, GetSpellInfo()->Id, gain, POWER_MANA);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b58b_brilliance_missing_mana::RestoreMissing, EFFECT_0,
+            SPELL_EFFECT_ENERGIZE_PCT);
+    }
+};
+
+class wcme_b58b_charges : public PlayerScript
+{
+public:
+    wcme_b58b_charges() : PlayerScript("wcme_b58b_charges", { PLAYERHOOK_ON_SPELL_CHARGE_CONSUMED }) { }
+
+    void OnPlayerSpellChargeConsumed(Player* player, SpellInfo const* spellInfo, Spell* /*spell*/,
+        uint32 /*recoveryMs*/, uint64 /*nowEpochMs*/) override
+    {
+        if (spellInfo->Id == WcmeB58B::BarbedShot)
+            WcmeB58B::ResendChargesAtRecovery(player, spellInfo);
+    }
+};
+
+class wcme_b58b_spell_data : public GlobalScript
+{
+public:
+    wcme_b58b_spell_data() : GlobalScript("wcme_b58b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (WcmeB58B::IsOneOf(WcmeB58B::ArcaneOrbStrikes, info->Id))
+            info->Effects[EFFECT_0].BonusMultiplier = WcmeB58B::ArcaneOrbSpellPowerShare;
+        else if (WcmeB58B::IsOneOf(WcmeB58B::BrillianceAuras, info->Id))
+            if (SpellRadiusEntry const* reach = sSpellRadiusStore.LookupEntry(WcmeB58B::BrillianceRadiusIndex))
+                info->Effects[EFFECT_0].RadiusEntry = reach;
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b58b_frenzied_cleave);`n" +
+    "    RegisterSpellScript(spell_wcme_b58b_alter_time_recast);`n" +
+    "    RegisterSpellScript(spell_wcme_b58b_alter_time_restore);`n" +
+    "    RegisterSpellScript(spell_wcme_b58b_arcane_orb_strike);`n" +
+    "    RegisterSpellScript(spell_wcme_b58b_brilliance_missing_mana);`n" +
+    "    new wcme_b58b_charges();`n" +
+    "    new wcme_b58b_spell_data();`n")
+Set-Content $file $text -NoNewline
+}
