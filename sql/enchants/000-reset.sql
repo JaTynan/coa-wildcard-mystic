@@ -197,6 +197,11 @@ UPDATE `coa_mystic_enchant_proc` SET `spells` = '760121 760396 760397 760398 760
 UPDATE `coa_mystic_enchant_proc` SET `chance` = 100 WHERE `enchant_spell` = 285009 AND `effect` = 0 AND `rule` = 0;
 -- Core rule row that file 374 changes in place (Titan's Fury: its 12 sec limit), put back as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `cooldown_ms` = 0 WHERE `enchant_spell` = 273662 AND `effect` = 0 AND `rule` = 0;
+-- Core rule row that file 375 changes in place (Ursine Frenzy: CoA Thrash ranks), put back as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `spells` = CONCAT('33745 48567 48568 291026 291027 291028 291029 291030 291031 ',
+    '291041 291056 300933 300934 300935 300936 300937 300938 300939 852443 901149 901150 901151 901152 901153 901154 ',
+    '1133745 1133746 1133747 1148567 1148568 1148580 1148581')
+    WHERE `enchant_spell` = 278460 AND `effect` = 0 AND `rule` = 0;
 -- Core proc rows that file 346 replaces (Hastened Strikes, auto attacks only; Eclipse, as the core's talent data
 -- migration leaves it; the CoA Eclipse, as the core's custom races migration leaves it), put back as the core ships
 -- them.
