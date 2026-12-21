@@ -727,3 +727,8 @@ audit,919572,Improved Mend Pet,1175790,probably already works,.aura 919572; chec
 392,917778,Cataclysm (enchant),1175756,data,.learn 1122; Inferno on a dummy without and with the enchant,impact damage 3% higher per stack (up to 3),
 392,17780,Cataclysm (talent),,data,.learn 17780; cast Rain of Fire and Shadowfury on a dummy,18% more damage,
 392,50866,Chaos Bolt (talent),,core,.learn 50866; a second player casts Power Word: Shield on itself (.learn 10901); hit it 10 times with Chaos Bolt in a duel,"full damage to health, no Absorb or Resist in the combat log, the shield keeps its amount",
+393,17803,Improved Shadow Bolt (talent),,core,".learn 17803; cast Shadow Bolt, then Fireball, at two fresh dummies",Shadow Bolt hits 15% harder and leaves the 30 sec debuff; Fireball leaves none,
+393,965910,Improved Shadow Bolt (enchant),1178535,data,.aura 965910; .list auras; cast Shadow Bolt on a dummy,1317803 is not listed; Shadow Bolt hits 2% harder; no debuff,
+393,63245,Pyroclasm (talent),,data,.learn 63245; .learn 10207; cast Scorch at a dummy until it crits,a 10 sec Pyroclasm buff with 6% fire and shadow damage; a normal Scorch hit gives nothing,
+393,63245,Pyroclasm (talent),,core,.learn 63245; .learn 17923; cast Searing Pain until it crits,the same buff,
+393,918073,Pyroclasm (enchant),1175763,core,hold Pyroclasm and the enchant; crit with Searing Pain,the buff is 1% stronger per stack of the enchant,
