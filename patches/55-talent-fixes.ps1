@@ -39530,3 +39530,84 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    new wcme_b76b_hooks();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 77 group A (21 Dec 2026; wave 1 re-check). No SQL.
+# - Improved Rend (talent 40354, 12286, 12658): Rend's weapon damage part (spell_warr_rend adds it to each tick after
+#   the core has applied the damage over time modifiers) now takes those modifiers too, so the talent raises the whole
+#   bleed, not only its small base part. The CoA ranks and the Mystic Enchants 912286 and 1312658 raise effect 1 instead
+#   and already reached both parts. The same line serves every bleed bound to that script (Carnage Rend, Hydra's
+#   Venom) and the other damage over time modifiers that name Rend (Wrecking Crew, Mortal Wounds, Thousand Cuts,
+#   Hemofantasia). All of them are percentages, so no flat bonus is counted twice.
+# - Improved Charge, Improved Heroic Strike, Improved Mortal Strike, Improved Overpower: no change.
+Write-Host "Patch: ability review batch 77 group A (Improved Rend raises Rend's weapon damage part)"
+& {
+function Edit-B77A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B77A 'core/src/server/scripts/Spells/spell_warrior.cpp' @(
+    , @("            amount += int32(caster->ApplyEffectModifiers(GetSpellInfo(), aurEff->GetEffIndex(), mwb));`n",
+        ("            // Wildcard (patch 55): the weapon part is added after the core applied the damage over time modifiers,`n" +
+        "            // so it takes them here (Improved Rend; ability review batch 77 group A).`n" +
+        "            mwb = caster->ApplyEffectModifiers(GetSpellInfo(), aurEff->GetEffIndex(), mwb);`n" +
+        "            if (Player* modOwner = caster->GetSpellModOwner())`n" +
+        "                modOwner->ApplySpellMod(GetSpellInfo()->Id, SPELLMOD_DOT, mwb);`n" +
+        "            amount += int32(mwb);`n"))
+)
+}
+
+# ---- Ability review, batch 77 group B (21 Dec 2026; wave 1 re-check). Data in the batch's sql/enchants rows.
+# - Overpower (ability 40199, 7384; CoA copy 1107384): Ascension's Overpower asks for a caster state (24) after a dodge,
+#   but the core also gave a Hero who knows Overpower the old warrior combo point on every dodge, and wiped all of the
+#   Hero's combo points when the 5 sec window ran out (the same Hero may be building them with rogue or druid
+#   abilities). Players now only get the state. Death and similar resets also clear that state: they stopped its timer
+#   and left it on, so Overpower stayed usable without a dodge.
+# - Mace Specialization (40352), Mocking Blow (40054), Mortal Strike (40362), Rend (40063): no code here.
+Write-Host "Patch: ability review batch 77 group B (Overpower no longer gives or wipes combo points, dodge state cleared on death)"
+& {
+function Edit-B77B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B77B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @(("                    if (IsClass(CLASS_WARRIOR, CLASS_CONTEXT_ABILITY_REACTIVE))`n" +
+        "                    {`n" +
+        "                        AddComboPoints(target, 1);`n"),
+        ("                    // Wildcard (patch 55, ability review batch 77 group B): a player's Overpower uses the state`n" +
+        "                    // below, never a combo point.`n" +
+        "                    if (!IsPlayer() && IsClass(CLASS_WARRIOR, CLASS_CONTEXT_ABILITY_REACTIVE))`n" +
+        "                    {`n" +
+        "                        AddComboPoints(target, 1);`n")),
+    @(("                    if (IsClass(CLASS_WARRIOR, CLASS_CONTEXT_ABILITY_REACTIVE))`n" +
+        "                    {`n" +
+        "                        ClearComboPoints();`n"),
+        ("                    if (!IsPlayer() && IsClass(CLASS_WARRIOR, CLASS_CONTEXT_ABILITY_REACTIVE))`n" +
+        "                    {`n" +
+        "                        ClearComboPoints();`n")),
+    @(("    if (IsClass(CLASS_WARRIOR, CLASS_CONTEXT_ABILITY_REACTIVE) && IsPlayer())`n" +
+        "        ClearComboPoints();`n"),
+        ("    if (IsClass(CLASS_WARRIOR, CLASS_CONTEXT_ABILITY_REACTIVE) && IsPlayer())`n" +
+        "        ClearComboPoints();`n" +
+        "    // Wildcard (patch 55, ability review batch 77 group B): the timer is stopped above, so drop its state too.`n" +
+        "    if (HasAuraState(ASCENSION_AURA_STATE_TARGET_DODGED))`n" +
+        "        ModifyAuraState(ASCENSION_AURA_STATE_TARGET_DODGED, false);`n"))
+)
+}
