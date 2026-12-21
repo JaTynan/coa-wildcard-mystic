@@ -312,7 +312,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 851992,Locust Shot,Rare,404452,teaches-needs-code,teaches a broken spell,live,"teaches spell 1569208, as its twin does (wcme_enchant_teach)",1590908,006-teach-twins.sql,,
 1180520,Power Word: Barrier,Artifact,201517,teaches-needs-code,teaches a broken spell,verified,teaches working Power Word: Barrier (1180522) instead (teaches),,008-teach-namesakes.sql,2026-11-03,pass; tooltip does not give the duration
 852414,Quick Draw,Rare,404874,teaches-needs-code,teaches a broken spell,live,"teaches spell 997010, as its twin does (wcme_enchant_teach)",997009,006-teach-twins.sql,,
-1398220,Raging Blow,Legendary,200122,teaches-needs-code,teaches a broken spell,partly working,teaches working Raging Blow (2304837) instead (teaches),,008-teach-namesakes.sql,2026-11-03,instant damage works; no attack animation
+1398220,Raging Blow,Legendary,200122,teaches-needs-code,teaches a broken spell,unverified,review batch 79: The Raging Blow it teaches extends Recklessness by 1 sec with Improved Berserker Stance rank 3 (with the build).,,397-review-batch79.sql,2026-11-03,instant damage works; no attack animation
 1591030,Rain of Arrows,Epic,200318,teaches-needs-code,teaches a broken spell,live,teaches working Rain of Arrows (1581052) instead (teaches),,008-teach-namesakes.sql,2026-11-03,"would not cast, tooltip numbers broken; retest with a ranged weapon equipped (tooltip requires one)"
 852321,Rain of Arrows,Rare,404781,teaches-needs-code,teaches a broken spell,live,teaches working Rain of Arrows (281829) instead (teaches),,008-teach-namesakes.sql,2026-11-03,"would not cast, tooltip numbers broken; retest with a ranged weapon equipped (tooltip requires one)"
 1398221,Ring of Frost,Artifact,200123,teaches-needs-code,teaches a broken spell,broken,,,,2026-11-03,"taught spell does nothing (an effect piece, not the ability); taken out of 008 (3 Nov)"
@@ -5278,7 +5278,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850180,Radiance,Epic,405086,teaches-ok,,unverified,review batch 51: teaches Radiance 281280; with the build the pulse heal and damage scale with spell power and attack power,,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
 1180830,Radiant Star,Epic,201553,standard,,working (audit),,,,,
 284950,Ragefire Cleave,Epic,202192,scripted,,unverified,"review batch 27: 6 stacks needed and spent, all Fireball/Ignite copies, strike deals full weapon damage to both targets; needs the build",,346-review-batch27.sql; patches/55-talent-fixes.ps1,,
-852437,Raging Lunge,Rare,404897,teaches-ok,,working (audit),,,,,
+852437,Raging Lunge,Rare,404897,teaches-ok,,unverified,review batch 79: The Raging Lunge it teaches extends Recklessness by 1 sec with Improved Berserker Stance rank 3 (with the build).,,397-review-batch79.sql,,
 983650,Raging Momentum,Epic,134889,standard,,working (audit),,,,,
 1575987,Raging Onslaught,Epic,200907,scripted,,working (audit),,,,,
 965234,Raging Thunder,Uncommon,1178466,standard,,working (audit),,,,,
