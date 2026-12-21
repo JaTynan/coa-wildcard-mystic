@@ -429,7 +429,7 @@ INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap
 (27067,0,0,0.2,0,'Hunter - Counterattack'),
 (48998,0,0,0.2,0,'Hunter - Counterattack'),
 (48999,0,0,0.2,0,'Hunter - Counterattack');
--- Spell groups we add (file 295: healing and all-damage talents that do not stack), ids 2190004-2190005.
+-- Spell groups we add (file 295: healing talents that do not stack), id 2190004; 2190005 was the all-damage group.
 DELETE FROM `spell_group` WHERE `id` IN (2190004, 2190005);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190004, 2190005);
 -- Item 9200838 (file 307: Icy Onslaught's scroll) back to the core's values (pending migration 20261005_01).
