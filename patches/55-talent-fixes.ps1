@@ -35812,3 +35812,414 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    new wcme_b64b_spell_data();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 65 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Twin Disciplines (talent 40902; 47586, 47587, 47588, 52802, 52803), Divine Providence (talent 40907; 47562,
+#   47564, 47565) and Spiritual Healing (talent 40445; 14898, 15349, 15354-15356): Prayer of Mending's heal script
+#   (spell_pri_prayer_of_mending_heal) added each talent's percent on top of its healing done aura, so the heal got the
+#   bonus twice. It now adds a talent's share only for a copy whose own spell modifier misses the heal (the CoA ranks
+#   1147586-1152803, 1114898-1115356 and 1147562-1147567). The healing done percent of a priest aura that names
+#   some schools only (Twin Disciplines and Divine Providence name Holy) now raises only heals of those schools
+#   (WcmeHealingDonePercent, used by direct heals, heal ticks and Swiftmend); every other such aura is unchanged.
+#   Twin Disciplines rank 3 effect 0 (no target) and rank 4 effect 1 (enemy target) become caster auras
+#   (SpellInfoCorrections), so rank 4 no longer counts as a harmful spell.
+# - Blessed Recovery (talent 40689; 27811, 27815, 27816): another critical strike taken while the heal (27813, 27817,
+#   27818) runs adds the heal still to come to the new one instead of replacing it (spell_pri_blessed_recovery). The
+#   crossover Mystic Enchant 1327816 heals through 1127818 the same way and stays idle while any rank of the talent is
+#   known (spell_wcme_b65a_blessed_recovery_enchant).
+# - Desperate Prayer (talent 40452; 19236 and its 9 higher ranks): a cast below 50% health always heals critically
+#   (wcme_b65a_hooks).
+Write-Host ("Patch: ability review batch 65 group A (Twin Disciplines, Divine Providence, Spiritual Healing," +
+    " Blessed Recovery, Desperate Prayer)")
+& {
+function Edit-B65A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$mendingOld = @'
+            if (AuraEffect* aurEff = caster->GetAuraEffectOfRankedSpell(SPELL_PRIEST_TWIN_DISCIPLINE_R1, EFFECT_0))
+            {
+                AddPct(heal, aurEff->GetAmount());
+            }
+            if (AuraEffect* aurEff = caster->GetAuraEffectOfRankedSpell(SPELL_PRIEST_SPIRITUAL_HEALING_R1, EFFECT_0))
+            {
+                AddPct(heal, aurEff->GetAmount());
+            }
+            if (AuraEffect* aurEff = caster->GetAuraEffectOfRankedSpell(SPELL_PRIEST_DIVINE_PROVIDENCE_R1, EFFECT_0))
+            {
+                AddPct(heal, aurEff->GetAmount());
+            }
+'@
+$mendingNew = @'
+            // Wildcard (patch 55): the stock talents already raise this heal through their healing done aura; only a
+            // copy whose own spell modifier misses this heal adds its share here.
+            for (uint32 talent : { SPELL_PRIEST_TWIN_DISCIPLINE_R1, SPELL_PRIEST_SPIRITUAL_HEALING_R1,
+                SPELL_PRIEST_DIVINE_PROVIDENCE_R1 })
+                if (AuraEffect* aurEff = caster->GetAuraEffectOfRankedSpell(talent, EFFECT_0))
+                    if (SpellModifier const* mod = aurEff->GetSpellModifier())
+                        if (aurEff->GetAuraType() == SPELL_AURA_ADD_PCT_MODIFIER &&
+                            !GetSpellInfo()->IsAffectedBySpellMod(mod))
+                            AddPct(heal, aurEff->GetAmount());
+'@
+$recoveryOld = @'
+        int32 bp = CalculatePct(static_cast<int32>(dmgInfo->GetDamage()), aurEff->GetAmount());
+
+        ASSERT(triggerInfo->GetMaxTicks() > 0);
+'@
+$recoveryNew = @'
+        int32 bp = CalculatePct(static_cast<int32>(dmgInfo->GetDamage()), aurEff->GetAmount());
+
+        // Wildcard (patch 55): a further critical strike adds the heal still to come instead of replacing it.
+        if (AuraEffect const* pending = target->GetAuraEffect(triggerSpell, EFFECT_0, target->GetGUID()))
+            if (pending->GetId() == triggerSpell)
+                bp += (pending->GetBaseAmount() + int32(triggerInfo->Effects[EFFECT_0].DieSides)) *
+                    std::max<int32>(0, pending->GetTotalTicks() - int32(pending->GetTickNumber()));
+
+        ASSERT(triggerInfo->GetMaxTicks() > 0);
+'@
+Edit-B65A 'core/src/server/scripts/Spells/spell_priest.cpp' @(
+    , @($mendingOld, $mendingNew)
+    , @($recoveryOld, $recoveryNew)
+)
+
+Edit-B65A 'core/src/server/game/Entities/Unit/Unit.h' @(
+    , @("float WcmeHeroHealingDoneFactor(Unit const* unit);`n", ("float WcmeHeroHealingDoneFactor(Unit const* unit);`n" +
+        "float WcmeHealingDonePercent(Unit const* unit, SpellInfo const* spellInfo);`n"))
+)
+
+$healingSchoolsOld = @'
+    return (player && player->getClass() == CLASS_HERO && player->HasAura(84867)) ? 1.05f : 1.0f;
+}
+'@
+$healingSchoolsNew = @'
+    return (player && player->getClass() == CLASS_HERO && player->HasAura(84867)) ? 1.05f : 1.0f;
+}
+
+// Wildcard (patch 55): a priest healing done aura that names only some schools (Twin Disciplines and Divine
+// Providence name Holy) raises only heals of those schools; every other healing done percent aura raises all heals.
+float WcmeHealingDonePercent(Unit const* unit, SpellInfo const* spellInfo)
+{
+    return unit->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT, [spellInfo](AuraEffect const* aurEff)
+    {
+        uint32 const schools = uint32(aurEff->GetMiscValue());
+        if (!spellInfo || aurEff->GetSpellInfo()->SpellFamilyName != SPELLFAMILY_PRIEST || !schools ||
+            (schools & SPELL_SCHOOL_MASK_MAGIC) == SPELL_SCHOOL_MASK_MAGIC)
+            return true;
+        return (schools & spellInfo->GetSchoolMask()) != 0;
+    });
+}
+'@
+Edit-B65A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @($healingSchoolsOld, $healingSchoolsNew)
+    , @(("        DoneTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT) * " +
+        "WcmeHeroHealingDoneFactor(this); // Wildcard (patch 55): Path of Healing`n"),
+        ("        // Wildcard (patch 55): Path of Healing; healing schools (WcmeHealingDonePercent)`n" +
+        "        DoneTotalMod *= WcmeHealingDonePercent(this, spellProto) * WcmeHeroHealingDoneFactor(this);`n"))
+)
+
+Edit-B65A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(("            damage = int32(float(damage) * caster->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT) *`n" +
+        "                WcmeHeroHealingDoneFactor(caster)); // Wildcard (patch 55): Path of Healing`n"),
+        ("            damage = int32(float(damage) * WcmeHealingDonePercent(caster, GetSpellInfo()) *`n" +
+        "                WcmeHeroHealingDoneFactor(caster)); // Wildcard (patch 55): Path of Healing, healing schools`n"))
+)
+
+Edit-B65A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @(("                tickheal = int32(float(tickheal) * auraCaster->GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_DONE_PERCENT) *`n" +
+        "                    WcmeHeroHealingDoneFactor(auraCaster)); // Wildcard (patch 55): Path of Healing`n"),
+        ("                tickheal = int32(float(tickheal) * WcmeHealingDonePercent(auraCaster, targetAura->GetSpellInfo()) *`n" +
+        "                    WcmeHeroHealingDoneFactor(auraCaster)); // Wildcard (patch 55): Path of Healing, healing schools`n"))
+)
+
+$twinTargets = @'
+    // Wildcard (patch 55): Twin Disciplines rank 3 effect 0 has no target and rank 4 effect 1 an enemy target; both
+    // are the passive talent's own auras.
+    ApplySpellFix({ 47588 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->Effects[EFFECT_0].TargetA = SpellImplicitTargetInfo(TARGET_UNIT_CASTER);
+    });
+
+    ApplySpellFix({ 52802 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->Effects[EFFECT_1].TargetA = SpellImplicitTargetInfo(TARGET_UNIT_CASTER);
+    });
+
+    // Lifebloom final bloom
+
+'@
+Edit-B65A 'core/src/server/game/Spells/SpellInfoCorrections.cpp' @(
+    , @("    // Lifebloom final bloom`n", $twinTargets)
+)
+
+$classes = @'
+// Wildcard (patch 55): ability review batch 65 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB65A
+{
+static constexpr uint32 EnchantRecoveryHeal = 1127818;
+static constexpr uint32 DesperatePrayerFirstRank = 19236;
+static constexpr std::array<uint32, 6> RecoveryTalents = { 27811, 27815, 27816, 1127811, 1127815, 1127816 };
+}
+
+class spell_wcme_b65a_blessed_recovery_enchant : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b65a_blessed_recovery_enchant);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB65A::EnchantRecoveryHeal });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit const* owner = GetTarget();
+        for (uint32 talent : WcmeB65A::RecoveryTalents)
+            if (owner->HasAura(talent))
+                return false;
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        return damage && damage->GetDamage();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        SpellInfo const* heal = sSpellMgr->GetSpellInfo(WcmeB65A::EnchantRecoveryHeal);
+        if (!heal || !heal->GetMaxTicks())
+            return;
+
+        int32 total = CalculatePct(int32(eventInfo.GetDamageInfo()->GetDamage()), aurEff->GetAmount());
+        if (AuraEffect const* pending = owner->GetAuraEffect(WcmeB65A::EnchantRecoveryHeal, EFFECT_0, owner->GetGUID()))
+            if (pending->GetId() == WcmeB65A::EnchantRecoveryHeal)
+                total += (pending->GetBaseAmount() + int32(heal->Effects[EFFECT_0].DieSides)) *
+                    std::max<int32>(0, pending->GetTotalTicks() - int32(pending->GetTickNumber()));
+
+        int32 perTick = total / int32(heal->GetMaxTicks());
+        if (perTick > 0)
+            owner->CastCustomSpell(owner, WcmeB65A::EnchantRecoveryHeal, &perTick, nullptr, nullptr, true, nullptr,
+                aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b65a_blessed_recovery_enchant::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b65a_blessed_recovery_enchant::HandleProc, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class wcme_b65a_hooks : public AllSpellScript
+{
+public:
+    wcme_b65a_hooks() : AllSpellScript("wcme_b65a_hooks", { ALLSPELLHOOK_ON_CALCULATED_TARGET }) { }
+
+    void OnSpellCalculatedTarget(Spell* spell, Unit* /*target*/, TargetInfo& targetInfo) override
+    {
+        if (!spell || spell->GetSpellInfo()->GetFirstRankSpell()->Id != WcmeB65A::DesperatePrayerFirstRank)
+            return;
+        Unit const* caster = spell->GetCaster();
+        if (caster && caster->HealthBelowPct(50))
+            targetInfo.crit = true;
+    }
+};
+
+'@
+Edit-B65A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @("void AddSC_AscensionAdventurerCache()`n{`n", ($classes + "void AddSC_AscensionAdventurerCache()`n{`n"))
+    , @("    new world_pvp_kill_xp();`n", ("    new world_pvp_kill_xp();`n" +
+        "    RegisterSpellScript(spell_wcme_b65a_blessed_recovery_enchant);`n" +
+        "    new wcme_b65a_hooks();`n"))
+)
+}
+
+
+# ---- Ability review, batch 65 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Lightwell (ability 40690, 724-48087; CoA 1100724): each of the 10 charges is now one direct heal (960123) for
+#   290 + 14.667 per level above 20 of the priest (spell_wcme_b65b_lightwell_heal), not the stock Lightwell Renew;
+#   the CoA ranks 1100724, 1127870, 1127871, 1128275, 1148086 and 1148087 now summon the same self-acting well
+#   (wcme_b65b_spell_data, AscensionSummonedEffects.h).
+# - Psychic Horror (ability 40910, 64044): cannot miss (SPELL_ATTR7_NO_ATTACK_MISS, wcme_b65b_spell_data); immunity,
+#   state immunity and reflection still apply.
+# - Shadow Word: Death (ability 40261, 32379 chain; CoA 1132379 chain): the backlash comes only when the target
+#   survives, for the damage the target took (spell_pri_shadow_word_death).
+# - Seal Fate (talent 40423, 14186, 14190, 14193): rank 3's capstone, a finisher that uses up Cold Blood (14177,
+#   1114177) rolls Cold Blood's 20% per combo point for Sealed Fate 530922 (spell_wcme_b65b_seal_fate_capstone). The
+#   damage bonus reaches only the four named finishers: Garrote and rank 2's extra Dispatch, Saber Slash and Bloody
+#   Shadows bits leave the periodic modifier (wcme_b65b_spell_data).
+Write-Host ("Patch: ability review batch 65 group B (Lightwell, Psychic Horror, Shadow Word: Death," +
+    " Master Poisoner, Seal Fate)")
+& {
+function Edit-B65B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B65B 'core/src/server/coa/AscensionSummonedEffects.h' @(
+    , @(("    Timed(724, 960124, Behaviour::Heal, 7001, 1000),`n" +
+        "    Timed(27870, 960124, Behaviour::Heal, 27873, 1000),`n" +
+        "    Timed(27871, 960124, Behaviour::Heal, 27874, 1000),`n" +
+        "    Timed(28275, 960124, Behaviour::Heal, 28276, 1000),`n" +
+        "    Timed(48086, 960124, Behaviour::Heal, 48084, 1000),`n" +
+        "    Timed(48087, 960124, Behaviour::Heal, 48085, 1000),`n"),
+        ("    // Wildcard (patch 55): each Lightwell charge is one direct heal, 960123 (review batch 65 B).`n" +
+        "    Timed(724, 960124, Behaviour::Heal, 960123, 1000),`n" +
+        "    Timed(27870, 960124, Behaviour::Heal, 960123, 1000),`n" +
+        "    Timed(27871, 960124, Behaviour::Heal, 960123, 1000),`n" +
+        "    Timed(28275, 960124, Behaviour::Heal, 960123, 1000),`n" +
+        "    Timed(48086, 960124, Behaviour::Heal, 960123, 1000),`n" +
+        "    Timed(48087, 960124, Behaviour::Heal, 960123, 1000),`n" +
+        "    Timed(1100724, 960124, Behaviour::Heal, 960123, 1000),`n" +
+        "    Timed(1127870, 960124, Behaviour::Heal, 960123, 1000),`n" +
+        "    Timed(1127871, 960124, Behaviour::Heal, 960123, 1000),`n" +
+        "    Timed(1128275, 960124, Behaviour::Heal, 960123, 1000),`n" +
+        "    Timed(1148086, 960124, Behaviour::Heal, 960123, 1000),`n" +
+        "    Timed(1148087, 960124, Behaviour::Heal, 960123, 1000),`n"))
+)
+
+Edit-B65B 'core/src/server/scripts/Spells/spell_priest.cpp' @(
+    , @(("    void HandleDamage()`n    {`n        int32 damage = GetHitDamage();`n`n" +
+        "        // Pain and Suffering reduces damage`n" +
+        "        if (AuraEffect* aurEff = GetCaster()->GetDummyAuraEffect(SPELLFAMILY_PRIEST, PRIEST_ICON_ID_PAIN_AND_SUFFERING, EFFECT_1))`n" +
+        "            AddPct(damage, aurEff->GetAmount());`n`n" +
+        "        GetCaster()->CastCustomSpell(GetCaster(), SPELL_PRIEST_SHADOW_WORD_DEATH, &damage, 0, 0, true);`n" +
+        "    }`n`n    void Register() override`n    {`n" +
+        "        OnHit += SpellHitFn(spell_pri_shadow_word_death::HandleDamage);`n    }`n"),
+        ("    // Wildcard (patch 55): the backlash comes only when the target survives, for the damage it took`n" +
+        "    // (review batch 65 B).`n" +
+        "    void HandleDamage()`n    {`n" +
+        "        Unit* target = GetHitUnit();`n" +
+        "        if (!target || !target->IsAlive())`n            return;`n`n" +
+        "        int32 damage = int32(GetSpell()->GetScriptHealthLeechDamage());`n" +
+        "        if (damage <= 0)`n            return;`n`n" +
+        "        // Pain and Suffering reduces damage`n" +
+        "        if (AuraEffect* aurEff = GetCaster()->GetDummyAuraEffect(SPELLFAMILY_PRIEST, PRIEST_ICON_ID_PAIN_AND_SUFFERING, EFFECT_1))`n" +
+        "            AddPct(damage, aurEff->GetAmount());`n`n" +
+        "        GetCaster()->CastCustomSpell(GetCaster(), SPELL_PRIEST_SHADOW_WORD_DEATH, &damage, 0, 0, true);`n" +
+        "    }`n`n    void Register() override`n    {`n" +
+        "        AfterHit += SpellHitFn(spell_pri_shadow_word_death::HandleDamage);`n    }`n"))
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 65 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB65B
+{
+static constexpr uint32 LightwellHeal = 960123;
+static constexpr uint32 LightwellCreature = 960124;
+static constexpr std::array<uint32, 6> RebornLightwells = { { 1100724, 1127870, 1127871, 1128275, 1148086, 1148087 } };
+static constexpr float LightwellBase = 290.0f;
+static constexpr float LightwellPerLevel = 14.667f;
+static constexpr int32 LightwellBaseLevel = 20;
+static constexpr uint32 PsychicHorror = 64044;
+static constexpr uint32 SealFateCapstone = 14193;
+static constexpr uint32 ColdBlood = 14177;
+static constexpr uint32 SealedFate = 530922;
+static constexpr std::array<uint32, 3> SealFateRanks = { { 14186, 14190, 14193 } };
+static constexpr uint32 GarroteFlag0 = 0x100;
+static constexpr uint32 UnnamedDotFlags2 = 0x10000000;
+
+bool HasExact(Unit const* unit, uint32 spellId)
+{
+    Aura const* aura = unit ? unit->GetAura(spellId) : nullptr;
+    return aura && aura->GetId() == spellId;
+}
+}
+
+class spell_wcme_b65b_lightwell_heal : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b65b_lightwell_heal);
+
+    void SetAmount(SpellEffIndex effIndex)
+    {
+        Unit* priest = GetOriginalCaster();
+        if (!priest)
+            priest = GetCaster();
+        float amount = WcmeB65B::LightwellBase +
+            WcmeB65B::LightwellPerLevel * float(int32(priest->GetLevel()) - WcmeB65B::LightwellBaseLevel);
+        amount = priest->ApplyEffectModifiers(GetSpellInfo(), uint8(effIndex), amount);
+        SetEffectValue(std::max(1, int32(amount)));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b65b_lightwell_heal::SetAmount, EFFECT_0, SPELL_EFFECT_HEAL);
+    }
+};
+
+class spell_wcme_b65b_seal_fate_capstone : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b65b_seal_fate_capstone);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB65B::ColdBlood, WcmeB65B::SealedFate });
+    }
+
+    void Spent(ProcEventInfo& eventInfo)
+    {
+        Unit* rogue = GetTarget();
+        SpellInfo const* finisher = eventInfo.GetSpellInfo();
+        if (!finisher || !finisher->NeedsComboPoints() || !WcmeB65B::HasExact(rogue, WcmeB65B::SealFateCapstone))
+            return;
+        SpellInfo const* coldBlood = sSpellMgr->GetSpellInfo(WcmeB65B::ColdBlood);
+        int32 const chance = int32(coldBlood->Effects[EFFECT_2].PointsPerComboPoint * float(rogue->GetComboPoints()));
+        if (roll_chance_i(chance))
+            rogue->CastSpell(rogue, WcmeB65B::SealedFate, true);
+    }
+
+    void Register() override
+    {
+        AfterProc += AuraProcFn(spell_wcme_b65b_seal_fate_capstone::Spent);
+    }
+};
+
+class wcme_b65b_spell_data : public GlobalScript
+{
+public:
+    wcme_b65b_spell_data() : GlobalScript("wcme_b65b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == WcmeB65B::PsychicHorror)
+            info->AttributesEx7 |= SPELL_ATTR7_NO_ATTACK_MISS;
+        else if (std::find(WcmeB65B::RebornLightwells.begin(), WcmeB65B::RebornLightwells.end(), info->Id) !=
+            WcmeB65B::RebornLightwells.end() && info->Effects[EFFECT_0].Effect == SPELL_EFFECT_SUMMON)
+            info->Effects[EFFECT_0].MiscValue = int32(WcmeB65B::LightwellCreature);
+        else if (std::find(WcmeB65B::SealFateRanks.begin(), WcmeB65B::SealFateRanks.end(), info->Id) !=
+            WcmeB65B::SealFateRanks.end())
+        {
+            info->Effects[EFFECT_2].SpellClassMask[0] &= ~WcmeB65B::GarroteFlag0;
+            info->Effects[EFFECT_2].SpellClassMask[2] &= ~WcmeB65B::UnnamedDotFlags2;
+        }
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b65b_lightwell_heal);`n" +
+    "    RegisterSpellScript(spell_wcme_b65b_seal_fate_capstone);`n" +
+    "    new wcme_b65b_spell_data();`n")
+Set-Content $file $text -NoNewline
+}
