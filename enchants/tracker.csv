@@ -254,7 +254,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81352,Unbounded Drain Life,Epic,1176012,needs-code,other placeholder,live,"teaches spell 1581110, as its twin does (wcme_enchant_teach)",1591032,006-teach-twins.sql,,
 81363,Unbounded Drain Soul,Epic,1176014,needs-code,other placeholder,live,"teaches spell 1581160, as its twin does (wcme_enchant_teach)",1591034,006-teach-twins.sql,,
 982748,Bone Spear,Epic,132609,needs-code,proc on a placeholder,partly working,"teaches spell 1588371, as its twin does (wcme_enchant_teach)",1591119,006-teach-twins.sql,2026-11-03,"damage, rage cost and debuff work; no charges"
-986008,Carnage Incarnate,Legendary,1178924,needs-code,proc on a placeholder,live,"teaches spell 1576573, as its twin does (wcme_enchant_teach)",1590982,006-teach-twins.sql,,"review batch 69: Consume Blood (986022) never fires: buff 986021 has no proc flags or spell_proc row; same for Claws for Carnage 1576551 (buff 1576604, heal 1576626); needs its own entry"
+986008,Carnage Incarnate,Legendary,1178924,needs-code,proc on a placeholder,unverified,"review batch 73: Swipe with Taste for Blood, Maul and Rend (Carnage) draw Consume Blood; it heals when hit below half health and becomes Carnage Incarnate at 12 stacks; the extra taught spell 1576573 is skipped by the core because the enchant already swaps Rend (needs the build)",1590982,391-review-batch73.sql,,
 977727,Crimson Champion,Legendary,1178617,needs-code,proc on a placeholder,verified,"teaches spell 1572102, as its twin does (wcme_enchant_teach)",1590926,006-teach-twins.sql,2026-11-03,pass (duel)
 276669,Defias Gunslinger,Epic,201643,needs-code,proc on a placeholder,verified,action: Sinister Strike grants Gunslinger's Strike,,007-enchant-actions.sql (part 1),2026-11-03,pass (3 Nov)
 92438,Fel Charge,Legendary,2178951,needs-code,proc on a placeholder,live,action: Charge leaves a Fiery Trail,,007-enchant-actions.sql (part 1),,
@@ -777,7 +777,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850193,Build: Spider Bomb,Epic,405023,teaches-needs-code,teaches a broken spell,broken,,,,,
 852159,Burning Execution,Rare,404619,teaches-needs-code,teaches a broken spell,broken,,,,,
 1398212,Burning Rush,Artifact,200112,teaches-needs-code,teaches a broken spell,broken,held in review batch 21: Fire-while-moving needs a client patch design; the health drain is not built,,,,
-986100,Calibrate Aim,Epic,132663,teaches-needs-code,teaches a broken spell,broken,,,,,review batch 69: nothing grants Calibrated (849081/285525/1590099); with the next build the gauge no longer climbs either (effect 176 removals now take a stack); the aim minigame needs its own entry
+986100,Calibrate Aim,Epic,132663,teaches-needs-code,teaches a broken spell,unverified,review batch 73: a Shot started in the middle third of the channel gives Calibrated; the gauge climbs again (needs the build),,391-review-batch73.sql,,
 852313,Call Fungarians,Rare,404773,teaches-needs-code,teaches a broken spell,broken,,,,,
 850125,Celestial Form,Epic,405079,teaches-needs-code,teaches a broken spell,broken,,,,,
 852066,Cinder Rupture,Rare,404526,teaches-needs-code,teaches a broken spell,unverified,"teaches the Rupture copy, which scales with attack and spell power per combo point since review batch 23; needs the build",,342-review-batch23.sql; patches/55-talent-fixes.ps1,,
@@ -2440,7 +2440,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850089,Cavalry Charge,Epic,405109,teaches-ok,,working (audit),,,,,
 916850,Celestial Focus,Rare,1175740,standard,,working (audit),,,,,
 1316924,Celestial Focus,Rare,1013749,standard,,working (audit),,,,,
-986118,Celestial Fury,Epic,132664,standard,,partly working,,,,,"review batch 69: the stack-spend clause never works: buff 986119 has no proc flags or spell_proc row, so 986136 is never cast and the stacks are never spent; needs its own entry"
+986118,Celestial Fury,Epic,132664,standard,,unverified,review batch 73: Wrath under Nature's Grace gives a stack; an Arcane hit deals the area damage and spends one,,391-review-batch73.sql,,
 1181330,Celestial Power,Legendary,202556,standard,,working (audit),,,,,
 1574868,Celestial Replenishment,Epic,200722,scripted,,working (audit),,,,,
 979758,Centered,Epic,1178751,standard,,working (audit),,,,,
@@ -3327,7 +3327,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852259,Fel Cleave,Rare,404719,teaches-ok,,working (audit),,,,,
 917783,Fel Concentration,Rare,1175757,standard,,working (audit),,,,,
 1317785,Fel Concentration,Rare,1013768,standard,,working (audit),,,,,
-276068,Fel Core,Epic,201258,standard,,working (audit),,,,,
+276068,Fel Core,Epic,201258,standard,,unverified,"review batch 73: With Molten Core up, a Chaos Bolt now spends one Molten Core charge instead of two.",,391-review-batch73.sql,,
 1589116,Fel Damnation,Epic,200996,standard,,working (audit),,,,,
 1398245,Fel Domination,Rare,200151,teaches-ok,,working (audit),,,,,
 852261,Fel Infused Weapon,Rare,404721,teaches-ok,,working (audit),,,,,
