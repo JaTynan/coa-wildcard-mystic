@@ -8,6 +8,11 @@ on use; left out: mounts, vehicles, shapeshifts, transformations, and the eight 
 abilities, such as Fireball and Anesthetic Poison): scrolls, enchanting scrolls and weapon oils, poisons, quest
 items, keys and engineering gadgets. Potions, food, drink, bandages and herb gathering never had the mark. Opening,
 mining, skinning and lockpicking spells are found in the data by their effect (open lock 33, skinning 95).
+
+Metamorphosis (form 22) lets a Hero cast any Fire or Shadow damage spell (its tooltip; the server side is
+patches/55-talent-fixes.ps1, batch 72 group B, SpellInfo::CheckShapeshift). Ascension marks its own such spells with the
+form's stance bit plus "also outside shapeshift"; usable_in_metamorphosis gives the same mark to every other spell the
+server rule lets through.
 """
 
 NOT_SHAPESHIFTED = 0x00010000  # Attributes (column 4)
@@ -20,6 +25,16 @@ FAMILY, DEATH_KNIGHT = 208, 15
 WEAPON_DAMAGE = {17, 31, 58, 121}  # weapon damage effects
 OTHER_DEATH_KNIGHT_SPELLS = {889, 891, 893, 895, 3714}  # ghoul commands and Path of Frost, outside family 15
 FORM_CHANGING_AURAS = {32, 36, 56, 78, 207, 236}  # mounted speed, shapeshift, transform, mounted, flight speed, vehicle
+
+ATTRIBUTES_EX2, STANCES, STANCES_NOT, SCHOOL_MASK = 6, (12, 13), (14, 15), 225
+TRIGGER_SPELLS = (116, 117, 118)
+METAMORPHOSIS_STANCE = 1 << 21  # form 22
+ALSO_OUTSIDE_SHAPESHIFT = 0x00080000  # AttributesEx2
+FIRE_OR_SHADOW = 0x04 | 0x20
+DAMAGE_EFFECTS = {2, 9, 17, 31, 58, 121}  # school damage, leech, weapon damage
+DAMAGE_AURAS = {3, 53, 89}  # periodic damage, leech, damage percent
+TRIGGER_EFFECTS = {32, 64}  # trigger missile, trigger spell
+PERIODIC_TRIGGER_AURA = 23
 
 ITEM_SPELLS = frozenset((
     700, 1090, 1538, 2823, 2824, 3407, 3408, 3670, 3678, 4239, 4982, 5099, 5107, 5140, 5166, 5206, 5316, 5761, 6234,
@@ -101,4 +116,31 @@ def usable_in_forms(row):
         return row
     row = list(row)
     row[ATTRIBUTES] &= ~NOT_SHAPESHIFTED
+    return tuple(row)
+
+
+def deals_fire_or_shadow_damage(row, spells, depth=0):
+    """True for a spell that deals Fire or Shadow damage, directly, over time, or through the spell it triggers (one
+    step); the server's WcmeDealsFireOrShadowDamage."""
+    if row is None or depth > 1:
+        return False
+    fire_or_shadow = bool(row[SCHOOL_MASK] & FIRE_OR_SHADOW)
+    for effect, aura, trigger in zip(EFFECTS, AURAS, TRIGGER_SPELLS):
+        if fire_or_shadow and (row[effect] in DAMAGE_EFFECTS or row[aura] in DAMAGE_AURAS):
+            return True
+        if ((row[effect] in TRIGGER_EFFECTS or row[aura] == PERIODIC_TRIGGER_AURA)
+                and deals_fire_or_shadow_damage(spells.get(row[trigger]), spells, depth + 1)):
+            return True
+    return False
+
+
+def usable_in_metamorphosis(row, spells):
+    """The row with Metamorphosis's stance mark, for a spell refused in shapeshifts that needs no form, does not
+    forbid Metamorphosis and deals Fire or Shadow damage (spells: the client's own rows, for the spell it triggers)."""
+    if (not row[ATTRIBUTES] & NOT_SHAPESHIFTED or any(row[col] for col in STANCES)
+            or row[STANCES_NOT[0]] & METAMORPHOSIS_STANCE or not deals_fire_or_shadow_damage(row, spells)):
+        return row
+    row = list(row)
+    row[STANCES[0]] |= METAMORPHOSIS_STANCE
+    row[ATTRIBUTES_EX2] |= ALSO_OUTSIDE_SHAPESHIFT
     return tuple(row)
