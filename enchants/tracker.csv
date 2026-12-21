@@ -254,7 +254,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81352,Unbounded Drain Life,Epic,1176012,needs-code,other placeholder,live,"teaches spell 1581110, as its twin does (wcme_enchant_teach)",1591032,006-teach-twins.sql,,
 81363,Unbounded Drain Soul,Epic,1176014,needs-code,other placeholder,live,"teaches spell 1581160, as its twin does (wcme_enchant_teach)",1591034,006-teach-twins.sql,,
 982748,Bone Spear,Epic,132609,needs-code,proc on a placeholder,partly working,"teaches spell 1588371, as its twin does (wcme_enchant_teach)",1591119,006-teach-twins.sql,2026-11-03,"damage, rage cost and debuff work; no charges"
-986008,Carnage Incarnate,Legendary,1178924,needs-code,proc on a placeholder,live,"teaches spell 1576573, as its twin does (wcme_enchant_teach)",1590982,006-teach-twins.sql,,
+986008,Carnage Incarnate,Legendary,1178924,needs-code,proc on a placeholder,live,"teaches spell 1576573, as its twin does (wcme_enchant_teach)",1590982,006-teach-twins.sql,,"review batch 69: Consume Blood (986022) never fires: buff 986021 has no proc flags or spell_proc row; same for Claws for Carnage 1576551 (buff 1576604, heal 1576626); needs its own entry"
 977727,Crimson Champion,Legendary,1178617,needs-code,proc on a placeholder,verified,"teaches spell 1572102, as its twin does (wcme_enchant_teach)",1590926,006-teach-twins.sql,2026-11-03,pass (duel)
 276669,Defias Gunslinger,Epic,201643,needs-code,proc on a placeholder,verified,action: Sinister Strike grants Gunslinger's Strike,,007-enchant-actions.sql (part 1),2026-11-03,pass (3 Nov)
 92438,Fel Charge,Legendary,2178951,needs-code,proc on a placeholder,live,action: Charge leaves a Fiery Trail,,007-enchant-actions.sql (part 1),,
@@ -594,7 +594,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 990045,Imposing Combo,Epic,1178945,needs-code,modifier on a placeholder,broken,,,,,
 285598,Imposing Combo,Epic,202215,needs-code,modifier on a placeholder,broken,,,,,
 1353759,Improved Fear,Rare,1013954,needs-code,modifier on a placeholder,broken,,,,,
-1318693,Improved Healthstone,Rare,1013787,needs-code,modifier on a placeholder,broken,,,,,
+1318693,Improved Healthstone,Rare,1013787,needs-code,modifier on a placeholder,unverified,"review batch 69: Create Healthstone and every Soulwell read the enchant as rank 2 (highest warlock dummy aura, icon 284); needs the build",,patches/55-talent-fixes.ps1,,
 918182,Improved Life Tap,Rare,1175767,needs-code,modifier on a placeholder,broken,,,,,
 1318183,Improved Life Tap,Rare,1013781,needs-code,modifier on a placeholder,broken,,,,,
 977915,Instigator,Uncommon,1178651,needs-code,modifier on a placeholder,broken,,,,,
@@ -768,7 +768,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850096,Apotheosis,Epic,405071,teaches-needs-code,teaches a broken spell,broken,,,,,
 852164,Arcane Execution,Rare,404624,teaches-needs-code,teaches a broken spell,broken,,,,,
 852057,Arcane Finish,Rare,404517,teaches-needs-code,teaches a broken spell,unverified,"teaches the Eviscerate copy, which scales with attack and spell power per combo point since review batch 23; needs the build",,342-review-batch23.sql; patches/55-talent-fixes.ps1,,
-1182049,Astral Plane,Artifact,200109,teaches-needs-code,teaches a broken spell,broken,,,,,
+1182049,Astral Plane,Artifact,200109,teaches-needs-code,teaches a broken spell,unverified,"review batch 69: the taught Astral Plane 1182050 loses one of its 5 stacks every 3 sec (effect 176 removals that rolled 0 now take a stack), so the 30% fades as the text says; needs the build",,patches/55-talent-fixes.ps1,,
 852281,Beacon of Shadow,Rare,404741,teaches-needs-code,teaches a broken spell,unverified,"teaches 276960, scripted in patch 55 wave 1 A (sql 213); needs the build",,213-wave1a-scripts.sql,,
 852060,Blazing Finish,Rare,404520,teaches-needs-code,teaches a broken spell,unverified,"teaches the Eviscerate copy, which scales with attack and spell power per combo point since review batch 23; needs the build",,342-review-batch23.sql; patches/55-talent-fixes.ps1,,
 1398188,Blinding Light,Artifact,200084,teaches-needs-code,teaches a broken spell,broken,,,,,
@@ -777,7 +777,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850193,Build: Spider Bomb,Epic,405023,teaches-needs-code,teaches a broken spell,broken,,,,,
 852159,Burning Execution,Rare,404619,teaches-needs-code,teaches a broken spell,broken,,,,,
 1398212,Burning Rush,Artifact,200112,teaches-needs-code,teaches a broken spell,broken,held in review batch 21: Fire-while-moving needs a client patch design; the health drain is not built,,,,
-986100,Calibrate Aim,Epic,132663,teaches-needs-code,teaches a broken spell,broken,,,,,
+986100,Calibrate Aim,Epic,132663,teaches-needs-code,teaches a broken spell,broken,,,,,review batch 69: nothing grants Calibrated (849081/285525/1590099); with the next build the gauge no longer climbs either (effect 176 removals now take a stack); the aim minigame needs its own entry
 852313,Call Fungarians,Rare,404773,teaches-needs-code,teaches a broken spell,broken,,,,,
 850125,Celestial Form,Epic,405079,teaches-needs-code,teaches a broken spell,broken,,,,,
 852066,Cinder Rupture,Rare,404526,teaches-needs-code,teaches a broken spell,unverified,"teaches the Rupture copy, which scales with attack and spell power per combo point since review batch 23; needs the build",,342-review-batch23.sql; patches/55-talent-fixes.ps1,,
@@ -2440,7 +2440,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850089,Cavalry Charge,Epic,405109,teaches-ok,,working (audit),,,,,
 916850,Celestial Focus,Rare,1175740,standard,,working (audit),,,,,
 1316924,Celestial Focus,Rare,1013749,standard,,working (audit),,,,,
-986118,Celestial Fury,Epic,132664,standard,,working (audit),,,,,
+986118,Celestial Fury,Epic,132664,standard,,partly working,,,,,"review batch 69: the stack-spend clause never works: buff 986119 has no proc flags or spell_proc row, so 986136 is never cast and the stacks are never spent; needs its own entry"
 1181330,Celestial Power,Legendary,202556,standard,,working (audit),,,,,
 1574868,Celestial Replenishment,Epic,200722,scripted,,working (audit),,,,,
 979758,Centered,Epic,1178751,standard,,working (audit),,,,,
@@ -5492,8 +5492,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1181000,Shattered Renewal,Epic,201581,scripted,,working (audit),,,,,
 1691129,Shattering Execution,Epic,201031,scripted,,working (audit),,,,,
 288979,Shattering Rime,Uncommon,202933,standard,,working (audit),,,,,
-986125,Shield Finesse,Epic,132665,standard,,broken,review batch 68: nothing applies 986126 (no proc flags or row); Shield Wall/Shield Block reset clauses have no effect rows; fix in batch 69,,,,
-1590179,Shield Finesse,Epic,201014,standard,,working (audit),,,,,
+986125,Shield Finesse,Epic,132665,standard,,unverified,"review batch 69: wcme_b69a_hooks: Shield Wall resets Shield Block, Shield Block resets Shield Slam, Shield Slam casts 986126 (+12% Critical Block, read by batch 68's Critical Block code); needs the build",,patches/55-talent-fixes.ps1,,
+1590179,Shield Finesse,Epic,201014,standard,,unverified,review batch 69: the armour bonus now counts the equipped shield only (it raised all item armour by 30%); Shield Wall now resets Shield Block; needs the build,,patches/55-talent-fixes.ps1,,
 285548,Shield Finesse,Uncommon,201820,standard,,live (after restart),core rule: other ability version added,,170-core-rule-versions.sql,,
 1556002,Shield Master's Resolve,Epic,201380,scripted,,working (audit),,,,,
 929598,Shield Mastery,Rare,1175817,standard,,working (audit),,,,,

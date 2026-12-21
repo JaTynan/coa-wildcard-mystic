@@ -37906,3 +37906,647 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    new wcme_b68b_unit_hooks();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 69 group A (21 Dec 2026; CODE-NEW rows). No SQL: the rules are read from the client
+#      Spell.dbc text at startup and a player hook.
+# - Crossover Mystic Enchants beside their talent (every crossover card, 305 of them, e.g. Twin Disciplines 1352803,
+#   Arcane Shielding 1312605, Permafrost 1312571, Deep Wounds 1312867): AscensionMysticEnchant.cpp reads each card's
+#   "you already know the talent" conditions (and, without them, the card's own talent row for a "Crossover Talent"
+#   card) into WcmeTalentLocks, adds the stock ids of the listed CoA copies and every rank spell of each
+#   CharacterAdvancement talent entry that holds one of them (a Hero holds only its entry's current rank), and
+#   SyncAuras keeps the card idle (no aura, no taught spell, no granted talent, no spell replacement on learn) while
+#   any of those spells is learned for good in the active spec. Learning or forgetting a listed spell, or a spec
+#   switch, queues one re-sync as a player event (resume on respec or reroll). Batch 64's 1320140/1320256 scripts
+#   stay as they are: with the card aura absent they add nothing.
+# - Teach cards that cannot be used beside their talent (1398236-1398258, 1590928; e.g. Desperate Prayer 1398247,
+#   Scatter Shot 1398249): the same lock, with the talent found from the taught spell (stock -1450000, CoA -350000,
+#   or the taught spell itself when learned for good); the card teaches nothing while the talent is learned and the
+#   player is told once when a card goes idle.
+# - Shield Finesse (Mystic Enchants 986125, 285548, 1590179): Shield Wall resets every Shield Block copy, Shield Block
+#   resets every Shield Slam copy, and for 986125 Shield Slam applies 986126, the Critical Block boost patch 55
+#   (batch 68 A) already reads (wcme_b69a_hooks). 1590179's shield armour counts the equipped shield only
+#   (SpellEffectInfo::GetItemArmorSubclassMask).
+# - Shield Finesse: Critical Block (Mystic Enchant 1590158): Shield Slam applies 1590159, whose percent Critical Block
+#   adds for its next three blocked hits (wcme_b69a_hooks, Unit.cpp WcmeCriticalBlockPct).
+Write-Host "Patch: ability review batch 69 group A (crossover and teach Mystic Enchants, Shield Finesse)"
+& {
+function Edit-B69A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$includeOld = "#include `"AscensionWildcard.h`"`n"
+$includeNew = "#include `"AscensionWildcard.h`"`n#include `"ClientDBC.h`"`n"
+
+$stateOld = @'
+    std::unordered_set<uint32> LearnedReplacements;
+
+'@
+$stateNew = @'
+    std::unordered_set<uint32> LearnedReplacements;
+    std::unordered_set<uint32> WcmeIdle;
+    bool WcmeIdleDirty = false;
+    bool WcmeSynced = false;
+
+'@
+
+$lockOld = @'
+std::vector<uint32> CrossoverGrants(Enchant const& enchant)
+'@
+$lockNew = @'
+// Wildcard (patch 55): crossover and teach-card enchants whose text says they do nothing beside their talent stay
+// idle (no aura, taught spell or granted talent) while any of these talent spells is learned for good.
+std::unordered_map<uint32, std::vector<uint32>> WcmeTalentLocks;
+std::unordered_set<uint32> WcmeTalentLockSpells;
+
+bool WcmeSameName(SpellInfo const* first, SpellInfo const* second)
+{
+    char const* const firstName = first->SpellName[LOCALE_enUS];
+    char const* const secondName = second->SpellName[LOCALE_enUS];
+    return firstName && secondName && std::string_view(firstName) == std::string_view(secondName);
+}
+
+using WcmeTalentRanks = std::unordered_map<uint32, std::vector<uint32>>;
+
+WcmeTalentRanks WcmeLoadTalentRanks()
+{
+    constexpr uint32 AdvancementType = 1;
+    constexpr uint32 AdvancementSpells = 5;
+    constexpr uint32 AdvancementRankCount = 5;
+    WcmeTalentRanks ranksOf;
+    ClientDBC advancement;
+    if (!advancement.Load(GetClientDBCPath("CharacterAdvancement.dbc"), AdvancementSpells + AdvancementRankCount))
+    {
+        LOG_ERROR("coa", "Mystic enchants beside their talent: CharacterAdvancement.dbc did not load, only the ranks "
+            "named in each card stay checked");
+        return ranksOf;
+    }
+    for (uint32 index = 0; index < advancement.GetRecordCount(); ++index)
+    {
+        ClientDBC::Record const record = advancement.GetRecord(index);
+        std::string_view const type = record.GetString(AdvancementType);
+        if (type != "Talent" && type != "TalentAbility")
+            continue;
+        std::vector<uint32> ranks;
+        for (uint32 field = AdvancementSpells; field < AdvancementSpells + AdvancementRankCount; ++field)
+            if (uint32 const spell = record.GetUInt32(field))
+                ranks.push_back(spell);
+        for (uint32 spell : ranks)
+            ranksOf[spell].insert(ranksOf[spell].end(), ranks.begin(), ranks.end());
+    }
+    return ranksOf;
+}
+
+std::vector<uint32> WcmeLockingTalents(Enchant const& enchant, std::string_view description,
+    WcmeTalentRanks const& ranksOf)
+{
+    std::vector<uint32> ids;
+    for (std::size_t token = description.find("$?s"); token != std::string_view::npos;
+         token = description.find("$?s", token + 3))
+    {
+        uint32 spell = 0;
+        std::size_t at = token + 3;
+        for (; at < description.size() && description[at] >= '0' && description[at] <= '9'; ++at)
+            spell = spell * 10 + uint32(description[at] - '0');
+        std::size_t const close = at < description.size() && description[at] == '[' ? description.find(']', at) :
+            std::string_view::npos;
+        if (spell && close != std::string_view::npos &&
+            description.substr(at, close - at).find("already know") != std::string_view::npos)
+            ids.push_back(spell);
+    }
+    if (ids.empty() && enchant.Spell == enchant.Id + 200000 &&
+        description.find("Crossover Talent") != std::string_view::npos)
+        ids.push_back(enchant.Id);
+    if (description.find("Can not be used if the ") != std::string_view::npos)
+        for (uint32 taught : enchant.Taught)
+        {
+            ids.push_back(taught);
+            SpellInfo const* const taughtInfo = sSpellMgr->GetSpellInfo(taught);
+            if (!taughtInfo)
+                continue;
+            for (uint32 offset : { 1450000u, 350000u })
+                if (SpellInfo const* talent = taught > offset ? sSpellMgr->GetSpellInfo(taught - offset) : nullptr;
+                    talent && WcmeSameName(talent, taughtInfo))
+                    ids.push_back(talent->Id);
+        }
+    std::size_t const listed = ids.size();
+    for (std::size_t index = 0; index < listed; ++index)
+        if (ids[index] >= 1100000 && ids[index] < 1200000)
+            if (SpellInfo const* copy = sSpellMgr->GetSpellInfo(ids[index]))
+                if (SpellInfo const* stock = sSpellMgr->GetSpellInfo(ids[index] - 1100000);
+                    stock && WcmeSameName(copy, stock))
+                    ids.push_back(stock->Id);
+    std::size_t const twinned = ids.size();
+    for (std::size_t index = 0; index < twinned; ++index)
+        if (auto const ranks = ranksOf.find(ids[index]); ranks != ranksOf.end())
+            ids.insert(ids.end(), ranks->second.begin(), ranks->second.end());
+    std::size_t const named = ids.size();
+    for (std::size_t index = 0; index < named; ++index)
+        if (SpellInfo const* info = sSpellMgr->GetSpellInfo(ids[index]))
+            for (SpellEffectInfo const& effect : info->Effects)
+                if (effect.Effect == SPELL_EFFECT_LEARN_SPELL && effect.TriggerSpell)
+                    ids.push_back(effect.TriggerSpell);
+    std::erase_if(ids, [&enchant](uint32 id) { return id == enchant.Spell || !sSpellMgr->GetSpellInfo(id); });
+    std::sort(ids.begin(), ids.end());
+    ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
+    return ids;
+}
+
+void WcmeLoadTalentLocks()
+{
+    constexpr uint32 SPELL_DESCRIPTION = 170;
+    WcmeTalentLocks.clear();
+    WcmeTalentLockSpells.clear();
+    ClientDBC spells;
+    if (!spells.Load(GetClientDBCPath("Spell.dbc"), SPELL_DESCRIPTION + 1))
+    {
+        LOG_ERROR("coa", "Mystic enchants beside their talent: Spell.dbc did not load, none stay idle");
+        return;
+    }
+    WcmeTalentRanks const ranksOf = WcmeLoadTalentRanks();
+    for (uint32 index = 0; index < spells.GetRecordCount(); ++index)
+    {
+        ClientDBC::Record const record = spells.GetRecord(index);
+        Enchant const* enchant = Loaded.FindSpell(record.GetUInt32(0));
+        if (!enchant || enchant->Spell != record.GetUInt32(0))
+            continue;
+        std::vector<uint32> talents = WcmeLockingTalents(*enchant, record.GetString(SPELL_DESCRIPTION),
+            ranksOf);
+        if (talents.empty())
+            continue;
+        WcmeTalentLockSpells.insert(talents.begin(), talents.end());
+        WcmeTalentLocks[enchant->Spell] = std::move(talents);
+    }
+    LOG_INFO("coa", "Mystic enchants idle while their talent is learned: {} ({} talent spells)", WcmeTalentLocks.size(),
+        WcmeTalentLockSpells.size());
+}
+
+bool WcmeTalentLocked(Player const* player, uint32 spell)
+{
+    auto const itr = WcmeTalentLocks.find(spell);
+    if (itr == WcmeTalentLocks.end())
+        return false;
+    PlayerSpellMap const& known = player->GetSpellMap();
+    for (uint32 talent : itr->second)
+        if (auto const learned = known.find(talent); learned != known.end() &&
+            learned->second->State != PLAYERSPELL_REMOVED && learned->second->State != PLAYERSPELL_TEMPORARY &&
+            learned->second->IsInSpec(player->GetActiveSpec()))
+            return true;
+    return false;
+}
+
+bool WcmeMarkIdleDirty(State& state, uint32 spellId)
+{
+    if (state.WcmeIdleDirty || (spellId && !WcmeTalentLockSpells.contains(spellId)))
+        return false;
+    state.WcmeIdleDirty = true;
+    return true;
+}
+
+std::vector<uint32> CrossoverGrants(Enchant const& enchant)
+'@
+
+$syncRemoveOld = @'
+    for (auto const& [spell, stacks] : state.Auras)
+        if (!wanted.contains(spell))
+        {
+'@
+$syncRemoveNew = @'
+    std::unordered_set<uint32> idle;
+    for (auto const& [spell, stacks] : wanted)
+        if (WcmeTalentLocked(player, spell))
+            idle.insert(spell);
+    for (auto const& [spell, stacks] : state.Auras)
+        if ((!wanted.contains(spell) || idle.contains(spell)) && !state.WcmeIdle.contains(spell))
+        {
+'@
+$syncAddOld = @'
+    for (auto const& [spell, stacks] : wanted)
+    {
+        if (Enchant const* enchant = Loaded.FindSpell(spell))
+        {
+            for (uint32 taught : enchant->Taught)
+'@
+$syncAddNew = @'
+    for (auto const& [spell, stacks] : wanted)
+    {
+        if (idle.contains(spell))
+            continue;
+        if (Enchant const* enchant = Loaded.FindSpell(spell))
+        {
+            for (uint32 taught : enchant->Taught)
+'@
+$syncEndOld = @'
+    state.Auras = std::move(wanted);
+'@
+$syncEndNew = @'
+    if (state.WcmeSynced)
+        for (uint32 spell : idle)
+            if (!state.WcmeIdle.contains(spell))
+                if (SpellInfo const* info = sSpellMgr->GetSpellInfo(spell); info && info->SpellName[LOCALE_enUS])
+                    ChatHandler(player->GetSession()).SendSysMessage(std::string(info->SpellName[LOCALE_enUS]) +
+                        " stays inactive while you know its talent.");
+    state.Auras = std::move(wanted);
+    state.WcmeIdle = std::move(idle);
+    state.WcmeSynced = true;
+'@
+
+$hooksOld = "PLAYERHOOK_ON_DELETE_FROM_DB, PLAYERHOOK_ON_LEARN_SPELL,`n"
+$hooksNew = "PLAYERHOOK_ON_DELETE_FROM_DB, PLAYERHOOK_ON_LEARN_SPELL,`n        PLAYERHOOK_ON_FORGOT_SPELL, PLAYERHOOK_ON_AFTER_SPEC_SLOT_CHANGED,`n"
+
+$learnOld = @'
+        if (!state)
+            return;
+        uint32 const chain = sSpellMgr->GetFirstSpellInChain(spellId);
+        for (auto const& [spell, stacks] : state->Auras)
+            if (Enchant const* enchant = Loaded.FindSpell(spell))
+'@
+$learnNew = @'
+        if (!state)
+            return;
+        if (WcmeMarkIdleDirty(*state, spellId))
+            QueueIdleSync(player);
+        uint32 const chain = sSpellMgr->GetFirstSpellInChain(spellId);
+        for (auto const& [spell, stacks] : state->Auras)
+            if (Enchant const* enchant = state->WcmeIdle.contains(spell) ? nullptr : Loaded.FindSpell(spell))
+'@
+
+$forgotOld = @'
+    using PlayerScript::OnPlayerCanUseChat;
+'@
+$forgotNew = @'
+    void OnPlayerForgotSpell(Player* player, uint32 spellId) override
+    {
+        if (State* state = Ready ? Find(player) : nullptr; state && WcmeMarkIdleDirty(*state, spellId))
+            QueueIdleSync(player);
+    }
+
+    void OnPlayerAfterSpecSlotChanged(Player* player, uint8) override
+    {
+        if (State* state = Ready ? Find(player) : nullptr; state && WcmeMarkIdleDirty(*state, 0))
+            QueueIdleSync(player);
+    }
+
+    static void QueueIdleSync(Player* player)
+    {
+        player->m_Events.AddEventAtOffset([player]()
+        {
+            if (State* state = Ready ? Find(player) : nullptr; state && state->WcmeIdleDirty)
+            {
+                state->WcmeIdleDirty = false;
+                SyncAuras(player, *state);
+            }
+        }, 1ms);
+    }
+
+    using PlayerScript::OnPlayerCanUseChat;
+'@
+
+$formsOld = @'
+                SyncGrants(player, *enchant, true);
+'@
+$formsNew = @'
+                SyncGrants(player, *enchant, !state->WcmeIdle.contains(spell));
+'@
+
+$startupOld = @'
+            LoadExtraTeaches();
+'@
+$startupNew = @'
+            LoadExtraTeaches();
+            WcmeLoadTalentLocks();
+'@
+
+Edit-B69A 'core/src/server/coa/AscensionMysticEnchant.cpp' @(
+    , @($includeOld, $includeNew)
+    , @($stateOld, $stateNew)
+    , @($lockOld, $lockNew)
+    , @($syncRemoveOld, $syncRemoveNew)
+    , @($syncAddOld, $syncAddNew)
+    , @($syncEndOld, $syncEndNew)
+    , @($hooksOld, $hooksNew)
+    , @($learnOld, $learnNew)
+    , @($forgotOld, $forgotNew)
+    , @($formsOld, $formsNew)
+    , @($startupOld, $startupNew)
+)
+
+$classes = @'
+// Wildcard (patch 55): ability review batch 69 group A (21 Dec 2026). Shield Finesse, every Mystic Enchant copy.
+namespace WcmeB69A
+{
+static constexpr uint32 ShieldFinesse = 986125;
+static constexpr uint32 ShieldFinesseBoost = 986126;
+static constexpr uint32 ShieldFinesseCriticalBlock = 1590158;
+static constexpr uint32 ShieldFinesseCriticalBlockHits = 1590159;
+static constexpr std::array<uint32, 3> ShieldFinesseCopies = { { 986125, 285548, 1590179 } };
+
+bool IsWarriorAbility(SpellInfo const* info, uint8 word, uint32 flag, std::string_view name)
+{
+    char const* const spellName = info->SpellName[LOCALE_enUS];
+    return info->SpellFamilyName == SPELLFAMILY_WARRIOR && (info->SpellFamilyFlags[word] & flag) && spellName &&
+        name == spellName;
+}
+
+void ResetWarriorCooldowns(Player* player, uint8 word, uint32 flag, std::string_view name)
+{
+    std::vector<uint32> ready;
+    for (auto const& [spellId, cooldown] : player->GetSpellCooldownMap())
+        if (SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId); info && IsWarriorAbility(info, word, flag, name))
+            ready.push_back(spellId);
+    for (uint32 spellId : ready)
+        player->RemoveSpellCooldown(spellId, true);
+}
+
+bool HoldsShieldFinesse(Player const* player)
+{
+    for (uint32 copy : ShieldFinesseCopies)
+        if (player->HasAura(copy))
+            return true;
+    return false;
+}
+}
+
+class wcme_b69a_hooks : public PlayerScript
+{
+public:
+    wcme_b69a_hooks() : PlayerScript("wcme_b69a_hooks", { PLAYERHOOK_ON_SPELL_CAST }) { }
+
+    void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
+    {
+        SpellInfo const* info = spell->GetSpellInfo();
+        if (info->SpellFamilyName != SPELLFAMILY_WARRIOR || spell->IsTriggered())
+            return;
+        if (player->HasAura(WcmeB69A::ShieldFinesseCriticalBlock) &&
+            WcmeB69A::IsWarriorAbility(info, 1, 0x200, "Shield Slam"))
+            player->CastSpell(player, WcmeB69A::ShieldFinesseCriticalBlockHits, true);
+        if (!WcmeB69A::HoldsShieldFinesse(player))
+            return;
+        if (WcmeB69A::IsWarriorAbility(info, 0, 0x2000, "Shield Wall"))
+            WcmeB69A::ResetWarriorCooldowns(player, 0, 0x1000, "Shield Block");
+        else if (WcmeB69A::IsWarriorAbility(info, 0, 0x1000, "Shield Block"))
+            WcmeB69A::ResetWarriorCooldowns(player, 1, 0x200, "Shield Slam");
+        else if (WcmeB69A::IsWarriorAbility(info, 1, 0x200, "Shield Slam"))
+        {
+            if (player->HasAura(WcmeB69A::ShieldFinesse))
+                player->CastSpell(player, WcmeB69A::ShieldFinesseBoost, true);
+        }
+    }
+};
+
+'@
+$finesseOld = @'
+    if (AuraEffect const* finesse = victim->GetAuraEffect(986126, EFFECT_0); finesse && finesse->GetId() == 986126)
+        pct += finesse->GetAmount();
+'@
+$finesseNew = @'
+    if (AuraEffect const* finesse = victim->GetAuraEffect(986126, EFFECT_0); finesse && finesse->GetId() == 986126)
+        pct += finesse->GetAmount();
+    // Wildcard (patch 55): Shield Finesse: Critical Block (1590158) adds 1590159's percent for its next three blocked
+    // hits (ability review batch 69 group A).
+    if (Aura* finesseHits = victim->GetAura(1590159); finesseHits && finesseHits->GetId() == 1590159)
+    {
+        if (AuraEffect const* bonus = finesseHits->GetEffect(EFFECT_0))
+            pct += bonus->GetAmount();
+        finesseHits->DropCharge();
+    }
+'@
+Edit-B69A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @($finesseOld, $finesseNew)
+)
+
+$shieldArmorOld = @'
+    if (_spellInfo && (_spellInfo->Id == 24905 || _spellInfo->Id == 62069 || _spellInfo->Id == 66530 ||
+'@
+$shieldArmorNew = @'
+    // Wildcard (patch 55): Shield Finesse (Mystic Enchant 1590179) raises the armor of the equipped shield only (its
+    // text; ability review batch 69 group A).
+    if (_spellInfo && _spellInfo->Id == 1590179)
+        return EffectIndex == EFFECT_1 && IsAura(SPELL_AURA_MOD_BASE_RESISTANCE_PCT) &&
+            MiscValue == SPELL_SCHOOL_MASK_NORMAL && MiscValueB == 64 ? 64 : 0;
+
+    if (_spellInfo && (_spellInfo->Id == 24905 || _spellInfo->Id == 62069 || _spellInfo->Id == 66530 ||
+'@
+Edit-B69A 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    , @($shieldArmorOld, $shieldArmorNew)
+)
+
+Edit-B69A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @("void AddSC_AscensionAdventurerCache()`n{`n", ($classes + "void AddSC_AscensionAdventurerCache()`n{`n"))
+    , @("    new world_pvp_kill_xp();`n", ("    new world_pvp_kill_xp();`n" +
+        "    new wcme_b69a_hooks();`n"))
+)
+}
+
+# ---- Ability review, batch 69 group B (21 Dec 2026; defects found in batches 63-68). The batch's sql/enchants rows
+# only remove a dead core proc row and binding; everything here needs the build.
+# - Ascension stack removals (effect 176): 28 effects in 27 spells are authored as BasePoints -1 with DieSides 1, roll
+#   0 and removed nothing. A zero roll with negative BasePoints now uses BasePoints, so each takes one stack
+#   (Spell::EffectAscensionModifyAuraStacksBySpell). Player-facing: Astral Plane's damage reduction now fades a stack
+#   every 3 sec; Tidal Waves' stack removal 986131 now takes the stack batch 67's charge hook expected.
+# - Burnout, Reborn copy (1144449, 1144469, 1144470; unlearnable 1144471, 1144472, 1244449-1244472): its critical
+#   damage bonus reaches every damaging spell of any class, not only mage spells (wcme_b69b_hooks); the extra cost on a
+#   critical hit follows any direct damage spell (SpellMgr::LoadSpellProcs widens the core row -1144449) and is paid
+#   in the spell's own power (spell_mage_burnout).
+# - Improved Healthstone (Reborn 1118692, 1118693; Mystic Enchant 1318693): every Soulwell (181610, 181621, 193169)
+#   and Create Healthstone read the copy's own rank (the warlock dummy with icon 284, by its amount), so the Mystic
+#   Enchant works too. The stock ranks 18692 and 18693 raise the healing you take from any Healthstone and no longer
+#   also make improved stones.
+Write-Host "Patch: ability review batch 69 group B (Ascension stack removals, Burnout (Reborn), Improved Healthstone)"
+& {
+function Edit-B69B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B69B 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @("    ModifyAscensionAuraStacks(m_caster, target, effect.MiscValue, damage);`n",
+        ("    // Wildcard (patch 55): a removal authored as BasePoints -1 with DieSides 1 rolls 0; it takes one stack, as`n" +
+        "    // its name says (ability review batch 69 group B).`n" +
+        "    int32 const delta = !damage && effect.BasePoints < 0 ? effect.BasePoints : damage;`n" +
+        "    ModifyAscensionAuraStacks(m_caster, target, effect.MiscValue, delta);`n"))
+)
+
+Edit-B69B 'core/src/server/game/Spells/SpellMgr.cpp' @(
+    , @(("    LOG_INFO(`"server.loading`", `"Generating spell proc data from SpellMap...`");`n"),
+        ("    // Wildcard (patch 55): the Reborn Burnout ranks charge their extra cost on a critical hit of any direct damage`n" +
+        "    // spell, not only mage spells (ability review batch 69 group B).`n" +
+        "    for (uint32 burnout : { 1144449u, 1144469u, 1144470u, 1144471u, 1144472u, 1244449u, 1244469u, 1244470u,`n" +
+        "        1244471u, 1244472u })`n" +
+        "    {`n" +
+        "        auto const entry = mSpellProcMap.find(burnout);`n" +
+        "        if (entry == mSpellProcMap.end())`n" +
+        "            continue;`n" +
+        "        entry->second.SpellFamilyName = 0;`n" +
+        "        entry->second.SpellFamilyMask = flag96();`n" +
+        "        entry->second.ProcFlags = PROC_FLAG_DONE_SPELL_MAGIC_DMG_CLASS_NEG;`n" +
+        "        entry->second.SpellTypeMask = PROC_SPELL_TYPE_DAMAGE;`n" +
+        "    }`n`n" +
+        "    LOG_INFO(`"server.loading`", `"Generating spell proc data from SpellMap...`");`n"))
+)
+
+Edit-B69B 'core/src/server/scripts/Spells/spell_mage.cpp' @(
+    , @(("        mana = CalculatePct(mana, aurEff->GetAmount());`n`n" +
+        "        GetTarget()->CastCustomSpell(SPELL_MAGE_BURNOUT_TRIGGER"),
+        ("        mana = CalculatePct(mana, aurEff->GetAmount());`n`n" +
+        "        // Wildcard (patch 55): a spell paid in another power costs that power (ability review batch 69 group B).`n" +
+        "        uint32 const power = eventInfo.GetSpellInfo()->PowerType;`n" +
+        "        if (power != POWER_MANA)`n" +
+        "        {`n" +
+        "            if (mana > 0 && power < MAX_POWERS && power != POWER_RUNE)`n" +
+        "                GetTarget()->ModifyPower(Powers(power), -mana);`n" +
+        "            return;`n" +
+        "        }`n`n" +
+        "        GetTarget()->CastCustomSpell(SPELL_MAGE_BURNOUT_TRIGGER"))
+)
+
+Edit-B69B 'core/src/server/scripts/Spells/spell_warlock.cpp' @(
+    , @(("            uint32 rank = 0;`n" +
+        "            // Improved Healthstone`n" +
+        "            if (AuraEffect const* aurEff = unitTarget->GetDummyAuraEffect(SPELLFAMILY_WARLOCK, 284, 0))`n" +
+        "            {`n" +
+        "                switch (sSpellMgr->GetSpellTwinSource(aurEff->GetId()))`n" +
+        "                {`n" +
+        "                    case SPELL_WARLOCK_IMPROVED_HEALTHSTONE_R1:`n" +
+        "                        rank = 1;`n" +
+        "                        break;`n" +
+        "                    case SPELL_WARLOCK_IMPROVED_HEALTHSTONE_R2:`n" +
+        "                        rank = 2;`n" +
+        "                        break;`n" +
+        "                    default:`n" +
+        "                        LOG_ERROR(`"spells`", `"Unknown rank of Improved Healthstone id: {}`", aurEff->GetId());`n" +
+        "                        break;`n" +
+        "                }`n" +
+        "            }`n"),
+        ("            uint32 rank = 0;`n" +
+        "            // Improved Healthstone`n" +
+        "            // Wildcard (patch 55): every copy whose text makes your Healthstones restore more (Reborn ranks, Mystic`n" +
+        "            // Enchant 1318693) is ranked by its amount (ability review batch 69 group B).`n" +
+        "            for (AuraEffect const* aurEff : unitTarget->GetAuraEffectsByType(SPELL_AURA_DUMMY))`n" +
+        "            {`n" +
+        "                SpellInfo const* talent = aurEff->GetSpellInfo();`n" +
+        "                if (aurEff->GetEffIndex() != EFFECT_0 || talent->SpellFamilyName != SPELLFAMILY_WARLOCK ||`n" +
+        "                    talent->SpellIconID != 284)`n" +
+        "                    continue;`n" +
+        "                uint32 const held = aurEff->GetAmount() > 10 ? 2 : 1;`n" +
+        "                if (held > rank)`n" +
+        "                    rank = held;`n" +
+        "            }`n"))
+)
+
+Edit-B69B 'core/src/server/scripts/World/go_scripts.cpp' @(
+    @("#include `"Spell.h`"`n", "#include `"Spell.h`"`n#include `"SpellAuraEffects.h`"`n"),
+    @("class go_soulwell : public GameObjectScript`n",
+        ("// Wildcard (patch 55): the Improved Healthstone copies whose text makes your Healthstones restore more (Reborn`n" +
+        "// 1118692 and 1118693, Mystic Enchant 1318693) carry the warlock dummy with icon 284 that Create Healthstone reads;`n" +
+        "// the rank follows its amount. The stock ranks raise the healing their owner takes from any Healthstone instead`n" +
+        "// (ability review batch 69 group B).`n" +
+        "static uint8 WcmeB69BImprovedHealthstoneRank(Unit const* owner)`n" +
+        "{`n" +
+        "    uint8 rank = 0;`n" +
+        "    for (AuraEffect const* aurEff : owner->GetAuraEffectsByType(SPELL_AURA_DUMMY))`n" +
+        "    {`n" +
+        "        SpellInfo const* talent = aurEff->GetSpellInfo();`n" +
+        "        if (aurEff->GetEffIndex() != EFFECT_0 || talent->SpellFamilyName != SPELLFAMILY_WARLOCK ||`n" +
+        "            talent->SpellIconID != 284)`n" +
+        "            continue;`n" +
+        "        uint8 const held = aurEff->GetAmount() > 10 ? 2 : 1;`n" +
+        "        if (held > rank)`n" +
+        "            rank = held;`n" +
+        "    }`n" +
+        "    return rank;`n" +
+        "}`n`n" +
+        "class go_soulwell : public GameObjectScript`n")),
+    @("            uint32 stoneSpell = 0;`n",
+        "            uint32 stoneSpell = 0;`n            uint8 const improvedHealthstone = WcmeB69BImprovedHealthstoneRank(owner);`n"),
+    @(("                        if (owner->HasAura(SPELL_IMPROVED_HEALTH_STONE_R1))`n" +
+        "                        {`n" +
+        "                            stoneSpell = SPELL_CREATE_MASTER_HEALTH_STONE_R1;`n" +
+        "                        }`n" +
+        "                        else if (owner->HasAura(SPELL_IMPROVED_HEALTH_STONE_R2))`n"),
+        ("                        if (improvedHealthstone == 1)`n" +
+        "                        {`n" +
+        "                            stoneSpell = SPELL_CREATE_MASTER_HEALTH_STONE_R1;`n" +
+        "                        }`n" +
+        "                        else if (improvedHealthstone == 2)`n")),
+    @(("                        if (owner->HasAura(SPELL_IMPROVED_HEALTH_STONE_R1))`n" +
+        "                        {`n" +
+        "                            stoneSpell = SPELL_CREATE_FEL_HEALTH_STONE_R1;`n" +
+        "                        }`n" +
+        "                        else if (owner->HasAura(SPELL_IMPROVED_HEALTH_STONE_R2))`n"),
+        ("                        if (improvedHealthstone == 1)`n" +
+        "                        {`n" +
+        "                            stoneSpell = SPELL_CREATE_FEL_HEALTH_STONE_R1;`n" +
+        "                        }`n" +
+        "                        else if (improvedHealthstone == 2)`n")),
+    @(("                    if (owner->HasAura(SPELL_IMPROVED_HEALTH_STONE_R1))`n" +
+        "                        stoneSpell = 1190811;`n" +
+        "                    else if (owner->HasAura(SPELL_IMPROVED_HEALTH_STONE_R2))`n"),
+        ("                    if (improvedHealthstone == 1)`n" +
+        "                        stoneSpell = 1190811;`n" +
+        "                    else if (improvedHealthstone == 2)`n"))
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 69 group B (21 Dec 2026).
+namespace WcmeB69B
+{
+static constexpr std::array<uint32, 10> RebornBurnoutRanks = { { 1144449, 1144469, 1144470, 1144471, 1144472, 1244449,
+    1244469, 1244470, 1244471, 1244472 } };
+
+static bool IsRebornBurnout(uint32 spellId)
+{
+    return std::find(RebornBurnoutRanks.begin(), RebornBurnoutRanks.end(), spellId) != RebornBurnoutRanks.end();
+}
+
+static bool HurtsAsSpell(SpellInfo const* spell)
+{
+    return spell->DmgClass != SPELL_DAMAGE_CLASS_MELEE && spell->DmgClass != SPELL_DAMAGE_CLASS_RANGED &&
+        (spell->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || spell->HasEffect(SPELL_EFFECT_HEALTH_LEECH) ||
+        spell->HasAura(SPELL_AURA_PERIODIC_DAMAGE) || spell->HasAura(SPELL_AURA_PERIODIC_LEECH) ||
+        spell->HasAura(SPELL_AURA_PERIODIC_DAMAGE_PERCENT));
+}
+}
+
+class wcme_b69b_hooks : public GlobalScript
+{
+public:
+    wcme_b69b_hooks() : GlobalScript("wcme_b69b_hooks", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* /*affectSpell*/, SpellInfo const* checkSpell, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (!affected && mod && checkSpell && mod->op == SPELLMOD_CRIT_DAMAGE_BONUS &&
+            WcmeB69B::IsRebornBurnout(mod->spellId) && WcmeB69B::HurtsAsSpell(checkSpell))
+            affected = true;
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b69b_hooks();`n")
+Set-Content $file $text -NoNewline
+}

@@ -62,6 +62,13 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 (-46913, 0, 0, 0, 0, 0, 0x00010010, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 6000, 0),
 (1719, 0, 4, 0x2E600444, 0x00404745, 0, 0, 0x1, 0x2, 0x0, 0x8, 0, 0, 0, 0, 0),
 (1101719, 0, 4, 0x2E600444, 0x00404745, 0, 0, 0x1, 0x2, 0x0, 0x8, 0, 0, 0, 0, 0);
+-- Core rows that file 387 removes (stock Burnout's proc row -44449 and its spell_mage_burnout binding), with the core's
+-- values.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-44449, 0, 3, 0x20E21277, 0x00019048, 0x0, 0x0, 0x0, 0x2, 0x2, 0x0, 0, 0, 0, 8, 0);
+INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (-44449, 'spell_mage_burnout');
 -- Core binding that file 314 removes (Vendetta rank 2, also covered by the core's all-ranks row).
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (50154, 'spell_dk_vendetta');
 -- Tables read by the patched world server (from the build with the teach/override change); this repo owns
