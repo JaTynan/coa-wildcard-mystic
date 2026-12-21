@@ -30139,3 +30139,344 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    new wcme_b54b_spell_mods();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 55 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Stellar Amplification (talent 37047, 278130 and Mystic Enchant 1693460): while the caster's 278131 is on a target,
+#   that caster's Balance Druid periodic damage ticks on it deal its value (45%) more and each uses one charge
+#   (wcme_b55a_hooks).
+# - Sun Down (ability 138306, 289100-289109; Mystic Enchant 850188 teaches it): each rank's hit (289101, 289112-289116)
+#   lays that rank's scorched ground (289102, 289125-289129) where it landed (spell_wcme_b55a_sun_down_hit); the ground
+#   spells are aimed at a point instead of the caster (wcme_b55a_spell_data).
+# - Sunder Soul (ability 37408, 283764 and its 8 ranks; Mystic Enchant 852352 teaches it): with a two-handed weapon in
+#   the main hand its weapon damage percent is 80% of the base (wcme_b55a_hooks).
+# - Swift Favor (talent 37627, 285504 and Mystic Enchant 1693012): a direct Holy heal shortens Divine Favor by 285508's
+#   1 sec and, when it healed something, by 285505's 2 sec more (spell_wcme_b55a_swift_favor).
+Write-Host "Patch: ability review batch 55 group A (Stellar Amplification, Sun Down, Sunder Soul, Swift Favor)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 55 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB55A
+{
+static constexpr uint32 StellarAmplification = 278131;
+static constexpr uint32 SwiftFavorBase = 285508;
+static constexpr uint32 SwiftFavorEffective = 285505;
+static constexpr float SunderSoulTwoHandedShare = 0.8f;
+static constexpr std::array<uint32, 9> SunderSouls = { { 283764, 283857, 283858, 283859, 283860, 283861, 283862,
+    283863, 283856 } };
+static constexpr std::array<uint32, 6> DruidSkillLines = { { 134, 573, 574, 11134, 11573, 11574 } };
+static constexpr std::array<std::pair<uint32, uint32>, 6> SunDownGrounds = { { { 289101, 289102 }, { 289112, 289125 },
+    { 289113, 289126 }, { 289114, 289127 }, { 289115, 289128 }, { 289116, 289129 } } };
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return id && std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+uint32 SunDownGroundFor(uint32 hit)
+{
+    for (auto const& [hitId, ground] : SunDownGrounds)
+        if (hitId == hit)
+            return ground;
+    return 0;
+}
+
+bool IsSunDownGround(uint32 id)
+{
+    for (auto const& entry : SunDownGrounds)
+        if (entry.second == id)
+            return true;
+    return false;
+}
+
+bool IsBalancePeriodic(SpellInfo const* spell)
+{
+    if (spell->SpellFamilyName != SPELLFAMILY_DRUID || spell->DmgClass != SPELL_DAMAGE_CLASS_MAGIC ||
+        !(spell->GetSchoolMask() & (SPELL_SCHOOL_MASK_ARCANE | SPELL_SCHOOL_MASK_NATURE)) ||
+        !spell->HasAura(SPELL_AURA_PERIODIC_DAMAGE))
+        return false;
+    SkillLineAbilityMapBounds const lines = sSpellMgr->GetSkillLineAbilityMapBounds(spell->Id);
+    if (lines.first == lines.second)
+        return true;
+    for (auto itr = lines.first; itr != lines.second; ++itr)
+        if (IsOneOf(DruidSkillLines, itr->second->SkillLine))
+            return true;
+    return false;
+}
+
+bool WieldsTwoHander(Unit const* caster)
+{
+    Player const* player = caster->ToPlayer();
+    if (!player)
+        return false;
+    Item const* weapon = player->GetWeaponForAttack(BASE_ATTACK, true);
+    return weapon && weapon->GetTemplate()->InventoryType == INVTYPE_2HWEAPON;
+}
+}
+
+class spell_wcme_b55a_sun_down_hit : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b55a_sun_down_hit);
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        uint32 const ground = WcmeB55A::SunDownGroundFor(spellInfo->Id);
+        return ground && ValidateSpellInfo({ ground });
+    }
+
+    void ScorchGround(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        uint32 const ground = WcmeB55A::SunDownGroundFor(GetSpellInfo()->Id);
+        if (!caster || !target || !ground)
+            return;
+        caster->CastSpell(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), ground, true);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b55a_sun_down_hit::ScorchGround, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b55a_swift_favor : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b55a_swift_favor);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB55A::SwiftFavorBase, WcmeB55A::SwiftFavorEffective });
+    }
+
+    void ShortenDivineFavor(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        owner->CastSpell(owner, WcmeB55A::SwiftFavorBase, true);
+        HealInfo const* heal = eventInfo.GetHealInfo();
+        if (heal && heal->GetEffectiveHeal() > 0)
+            owner->CastSpell(owner, WcmeB55A::SwiftFavorEffective, true);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b55a_swift_favor::ShortenDivineFavor, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class wcme_b55a_spell_data : public GlobalScript
+{
+public:
+    wcme_b55a_spell_data() : GlobalScript("wcme_b55a_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (WcmeB55A::IsSunDownGround(info->Id) &&
+            info->Effects[EFFECT_0].TargetA.GetTarget() == TARGET_UNIT_SRC_AREA_ENEMY)
+            info->Effects[EFFECT_0].TargetA = SpellImplicitTargetInfo(TARGET_DEST_DEST);
+    }
+};
+
+class wcme_b55a_hooks : public UnitScript
+{
+public:
+    wcme_b55a_hooks() : UnitScript("wcme_b55a_hooks", true, { UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK,
+        UNITHOOK_MODIFY_SPELL_EFFECT_BASE_VALUE }) { }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
+        SpellInfo const* spellInfo) override
+    {
+        if (!damage || !attacker || !target || !spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_DRUID ||
+            !attacker->IsPlayer())
+            return;
+        Aura* amplification = target->GetAura(WcmeB55A::StellarAmplification, attacker->GetGUID());
+        if (!amplification || !WcmeB55A::IsBalancePeriodic(spellInfo))
+            return;
+        AuraEffect const* bonus = amplification->GetEffect(EFFECT_0);
+        if (!bonus || bonus->GetAmount() <= 0)
+            return;
+        AddPct(damage, bonus->GetAmount());
+        amplification->DropCharge();
+    }
+
+    void ModifySpellEffectBaseValue(Unit const* caster, SpellInfo const* spellInfo, uint8 effectIndex,
+        float& value) override
+    {
+        if (effectIndex != EFFECT_0 || !spellInfo || !caster ||
+            !WcmeB55A::IsOneOf(WcmeB55A::SunderSouls, spellInfo->Id) || !WcmeB55A::WieldsTwoHander(caster))
+            return;
+        value *= WcmeB55A::SunderSoulTwoHandedShare;
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b55a_sun_down_hit);`n" +
+    "    RegisterSpellScript(spell_wcme_b55a_swift_favor);`n" +
+    "    new wcme_b55a_spell_data();`n" +
+    "    new wcme_b55a_hooks();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 55 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Temporal Blast (ability 36671, 274026-274043 and Mystic Enchant 4556, 852226): a cast cancelled part-way stores
+#   the time already spent as Stored Time (9990018), which the next Temporal Blast's cast time loses
+#   (wcme_b55b_spell_hooks); with Temporal Shift (977972) patch 66 already does this.
+# - Thunder Seer (talent 36907, 276707 and Mystic Enchant 1692832): each grant of the buff (276696) adds one charge, up
+#   to its 25, instead of refilling all 25 (spell_wcme_b55b_thunder_seer).
+# - Thunderlord (talent 37065, 278334 and Mystic Enchant 1693506): Concussion Blow deals the buff's (278335) first value
+#   more, plus its second value against monsters (wcme_b55b_hooks), and the cast uses the buff up
+#   (spell_wcme_b55b_thunderlord_blow).
+# - Tidecaller's Grace (talent 36507, 271820 and Mystic Enchant 1692540): your periodic heals on a target heal its value
+#   (30%) more for each stack of your Tidecaller's Boon (271814) on it (wcme_b55b_hooks).
+Write-Host "Patch: ability review batch 55 group B (Temporal Blast, Thunder Seer, Thunderlord, Tidecaller's Grace)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 55 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB55B
+{
+static constexpr uint32 TemporalBlast = 274026;
+static constexpr uint32 TemporalShift = 977972;
+static constexpr uint32 StoredTime = 9990018;
+static constexpr uint32 ThunderSeer = 276696;
+static constexpr uint32 Thunderlord = 278335;
+static constexpr std::array<uint32, 3> ConcussionBlows = { { 12809, 612809, 1112809 } };
+static constexpr uint32 TidecallersGrace = 271820;
+static constexpr uint32 TidecallersBoon = 271814;
+
+bool IsConcussionBlow(uint32 id)
+{
+    return std::find(ConcussionBlows.begin(), ConcussionBlows.end(), id) != ConcussionBlows.end();
+}
+}
+
+class spell_wcme_b55b_thunder_seer : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b55b_thunder_seer);
+
+    uint8 _held = 0;
+
+    void CountHeld()
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        if (Aura const* seer = caster->GetAura(WcmeB55B::ThunderSeer, caster->GetGUID()))
+            _held = seer->GetCharges();
+    }
+
+    void AddOneCharge()
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        if (Aura* seer = caster->GetAura(WcmeB55B::ThunderSeer, caster->GetGUID()))
+            seer->SetCharges(std::min<uint8>(_held + 1, seer->CalcMaxCharges()));
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_b55b_thunder_seer::CountHeld);
+        AfterCast += SpellCastFn(spell_wcme_b55b_thunder_seer::AddOneCharge);
+    }
+};
+
+class spell_wcme_b55b_thunderlord_blow : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b55b_thunderlord_blow);
+
+    void SpendThunderlord()
+    {
+        if (Unit* caster = GetCaster())
+            caster->RemoveAurasDueToSpell(WcmeB55B::Thunderlord, caster->GetGUID());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b55b_thunderlord_blow::SpendThunderlord);
+    }
+};
+
+class wcme_b55b_hooks : public UnitScript
+{
+public:
+    wcme_b55b_hooks() : UnitScript("wcme_b55b_hooks", true,
+        { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage <= 0 || !attacker || !target || !spellInfo || !WcmeB55B::IsConcussionBlow(spellInfo->Id))
+            return;
+        Aura const* thunderlord = attacker->GetAura(WcmeB55B::Thunderlord, attacker->GetGUID());
+        if (!thunderlord)
+            return;
+        int32 pct = 0;
+        if (AuraEffect const* always = thunderlord->GetEffect(EFFECT_0))
+            pct += always->GetAmount();
+        AuraEffect const* monsters = thunderlord->GetEffect(EFFECT_1);
+        if (monsters && target->IsCreature() && !target->IsControlledByPlayer())
+            pct += monsters->GetAmount();
+        if (pct > 0)
+            AddPct(damage, pct);
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
+        SpellInfo const* spellInfo) override
+    {
+        if (!damage || !target || !attacker || !spellInfo || !attacker->IsPlayer() ||
+            !spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL))
+            return;
+        AuraEffect const* grace = attacker->GetAuraEffect(WcmeB55B::TidecallersGrace, EFFECT_0);
+        if (!grace || grace->GetAmount() <= 0)
+            return;
+        Aura const* boon = target->GetAura(WcmeB55B::TidecallersBoon, attacker->GetGUID());
+        if (!boon)
+            return;
+        uint64 const raised = uint64(damage) * (100 + uint64(grace->GetAmount()) * boon->GetStackAmount()) / 100;
+        damage = uint32(std::min<uint64>(raised, std::numeric_limits<uint32>::max()));
+    }
+};
+
+class wcme_b55b_spell_hooks : public AllSpellScript
+{
+public:
+    wcme_b55b_spell_hooks() : AllSpellScript("wcme_b55b_spell_hooks", { ALLSPELLHOOK_ON_CAST_CANCEL }) { }
+
+    void OnSpellCastCancel(Spell* spell, Unit* caster, SpellInfo const* spellInfo, bool /*bySelf*/) override
+    {
+        if (!spellInfo || spellInfo->GetFirstRankSpell()->Id != WcmeB55B::TemporalBlast || !spell || !caster)
+            return;
+        if (spell->getState() != SPELL_STATE_PREPARING || caster->HasAura(WcmeB55B::TemporalShift))
+            return;
+        int32 const remaining = spell->GetCastTimeRemaining();
+        int32 const spent = spell->GetCastTime() - remaining;
+        if (remaining > 0 && spent > 0)
+            caster->CastCustomSpell(WcmeB55B::StoredTime, SPELLVALUE_BASE_POINT0, -spent, caster, true);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b55b_thunder_seer);`n" +
+    "    RegisterSpellScript(spell_wcme_b55b_thunderlord_blow);`n" +
+    "    new wcme_b55b_hooks();`n" +
+    "    new wcme_b55b_spell_hooks();`n")
+Set-Content $file $text -NoNewline
+}
