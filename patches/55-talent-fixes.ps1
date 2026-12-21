@@ -34116,8 +34116,9 @@ Set-Content $file $text -NoNewline
 #   (spell_wcme_b62a_viper_healing_penalty).
 # - Ferocity (talent 40637, 19598-19600; Reborn 1119598-1119602, Mystic Enchant 1319602) and Frenzy (talent 40640,
 #   19621-19623; Reborn 1119621-1119625): a summoned demon or ghoul pet (no timed summons) without the matching pet
-#   passive gets helper 1190711 (melee and spell crit, raised by Ferocity) or 1190712 (crit proc of Frenzy Effect
-#   19615, chance from Frenzy), renewed every 5 sec and taken back when the talent goes (spell_wcme_b62a_pet_kin_share).
+#   passive (crit passive or Frenzy passive) gets helper 1190711 (melee and spell crit, raised by Ferocity) or 1190712
+#   (crit proc of Frenzy Effect 19615, chance from Frenzy), renewed every 5 sec and taken back when the talent goes
+#   (spell_wcme_b62a_pet_kin_share). Only while Wildcard.PetTalentsAllKinds is 1 (as patch 22); at 0 helpers go.
 Write-Host "Patch: ability review batch 62 group A (Aspect of the Viper, Ferocity, Frenzy)"
 & {
 $file = 'core/src/server/game/Spells/SpellInfoCorrections.cpp'
@@ -34153,6 +34154,7 @@ foreach ($anchor in @($register, $loader)) {
 }
 $class = @'
 // Wildcard (patch 55): ability review batch 62 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+#include "Config.h"
 #include "Pet.h"
 
 namespace WcmeB62A
@@ -34165,6 +34167,14 @@ static constexpr std::array<uint32, 9> Ferocities = { { 19598, 19599, 19600, 111
 static constexpr std::array<uint32, 8> Frenzies = { { 19621, 19622, 19623, 1119621, 1119622, 1119623, 1119624,
     1119625 } };
 static constexpr std::array<uint32, 6> PetCritPassives = { { 35695, 19591, 80242, 80260, 106927, 109375 } };
+static constexpr std::array<uint32, 12> PetFrenzyPassives = { { 20784, 1120784, 80241, 80259, 93540, 93592, 93671,
+    104484, 106926, 109374, 282921, 1583039 } };
+
+bool PetTalentsReachAllKinds()
+{
+    static bool const enabled = sConfigMgr->GetOption<bool>("Wildcard.PetTalentsAllKinds", true);
+    return enabled;
+}
 
 template <std::size_t N>
 bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
@@ -34191,9 +34201,10 @@ bool IsSummonedKin(Unit* unit)
     return type == CREATURE_TYPE_DEMON || type == CREATURE_TYPE_UNDEAD;
 }
 
-bool LacksCritPassive(Unit const* pet)
+template <std::size_t N>
+bool HasAnyPassive(Unit const* pet, std::array<uint32, N> const& passives)
 {
-    return std::none_of(PetCritPassives.begin(), PetCritPassives.end(), [pet](uint32 passive)
+    return std::any_of(passives.begin(), passives.end(), [pet](uint32 passive)
     {
         return pet->HasAura(passive);
     });
@@ -34203,14 +34214,16 @@ void ShareWithKin(Unit* owner, uint32 talent, Aura const* leaving)
 {
     bool const ferocity = IsOneOf(Ferocities, talent);
     uint32 const helper = ferocity ? FerocityPetCrit : FrenzyPetProc;
-    bool const owned = ferocity ? HasCopyBesides(owner, Ferocities, leaving) : HasCopyBesides(owner, Frenzies, leaving);
+    bool const owned = PetTalentsReachAllKinds() &&
+        (ferocity ? HasCopyBesides(owner, Ferocities, leaving) : HasCopyBesides(owner, Frenzies, leaving));
     std::vector<Unit*> const pets(owner->m_Controlled.begin(), owner->m_Controlled.end());
     for (Unit* pet : pets)
     {
         if (!pet)
             continue;
         Aura* share = pet->GetAura(helper, pet->GetGUID());
-        if (!owned || !IsSummonedKin(pet) || (ferocity && !LacksCritPassive(pet)))
+        bool const hasPassive = ferocity ? HasAnyPassive(pet, PetCritPassives) : HasAnyPassive(pet, PetFrenzyPassives);
+        if (!owned || !IsSummonedKin(pet) || hasPassive)
         {
             if (share)
                 share->Remove();
@@ -34305,6 +34318,7 @@ Set-Content $file $text -NoNewline
 # - Unleashed Fury (talent 40639, 19616-19620; Mystic Enchants 919616, 1319620; CoA 1119616-1119620): every copy's pet
 #   damage part now raises the damage passive of every pet kind (beasts, tamed and summoned demons, undead and ghouls,
 #   elementals, dragonkin, treants, mechanicals); patch 22 already gave stock ranks the named kinds (wcme_b62b_hooks).
+#   Only while Wildcard.PetTalentsAllKinds is 1, as patch 22.
 # - Improved Stings (talent 40622, 19464-19466 and every copy): Viper Sting drains the talent's extra share of mana,
 #   which rounding used to drop, and rank 3's share counts too (spell_wcme_b62b_viper_sting). Rank 3's capstone: your
 #   dispelled Serpent Sting leaves Serpent's Kiss (851978) on the target (spell_wcme_b62b_serpents_kiss_dispel); your
@@ -34313,7 +34327,8 @@ Set-Content $file $text -NoNewline
 # - Freezing Trap (ability 42075; effects 3355, 14308, 14309): 8 sec at most against players (SpellMgr.cpp).
 # - Killer Instinct (talent 40612, 19370, 19371, 19373): Mongoose Bite, Explosive Shot and Glaive Toss you use open
 #   Counterattack (965722) at the talent's chance, then Killer Instinct (ICD) 983792 blocks it for 6 sec; Savage
-#   Retaliation's capstone (19298, 983791) shortens that aura (spell_wcme_b62b_killer_instinct).
+#   Retaliation's capstone (19298, 983791) shortens that aura (spell_wcme_b62b_killer_instinct; its proc rows disable
+#   every effect, so the script's proc check does the work and the rows stay inert before the build).
 Write-Host "Patch: ability review batch 62 group B (Unleashed Fury, Improved Stings, Freezing Trap, Killer Instinct)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
@@ -34325,6 +34340,8 @@ foreach ($anchor in @($register, $loader)) {
 }
 $class = @'
 // Wildcard (patch 55): ability review batch 62 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+#include "Config.h"
+
 namespace WcmeB62B
 {
 static constexpr std::array<uint32, 6> UnleashedFuryRanks = { { 19616, 19617, 19618, 19619, 19620, 919616 } };
@@ -34340,6 +34357,7 @@ static constexpr std::array<uint32, 24> SerpentStingsBestFirst = { { 1149001, 49
     1125295, 25295, 1113555, 13555, 1113554, 13554, 1113553, 13553, 1113552, 13552, 1113551, 13551, 1113550, 13550,
     1113549, 13549, 1101978, 1978 } };
 static constexpr uint32 KillerInstinctCooldown = 983792;
+static constexpr uint32 KillerInstinctCounterattack = 965722;
 static constexpr std::array<std::string_view, 3> KillerInstinctOpeners = { { "Mongoose Bite", "Explosive Shot",
     "Glaive Toss" } };
 
@@ -34353,6 +34371,12 @@ bool HasExactAura(Unit const* unit, uint32 spellId)
 {
     Aura const* aura = unit->GetAura(spellId);
     return aura && aura->GetId() == spellId;
+}
+
+bool PetTalentsReachAllKinds()
+{
+    static bool const enabled = sConfigMgr->GetOption<bool>("Wildcard.PetTalentsAllKinds", true);
+    return enabled;
 }
 }
 
@@ -34477,32 +34501,34 @@ class spell_wcme_b62b_killer_instinct : public AuraScript
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ WcmeB62B::KillerInstinctCooldown });
+        return ValidateSpellInfo({ WcmeB62B::KillerInstinctCooldown, WcmeB62B::KillerInstinctCounterattack });
     }
 
-    bool CheckProc(ProcEventInfo& eventInfo)
+    static bool IsOpener(SpellInfo const* spell)
     {
-        Unit* owner = GetTarget();
-        SpellInfo const* spell = eventInfo.GetSpellInfo();
-        if (!spell || eventInfo.GetActor() != owner || !spell->SpellName[LOCALE_enUS] ||
-            owner->GetAura(WcmeB62B::KillerInstinctCooldown, owner->GetGUID()))
+        if (!spell || !spell->SpellName[LOCALE_enUS])
             return false;
         std::string_view const name = spell->SpellName[LOCALE_enUS];
         return std::find(WcmeB62B::KillerInstinctOpeners.begin(), WcmeB62B::KillerInstinctOpeners.end(), name) !=
             WcmeB62B::KillerInstinctOpeners.end();
     }
 
-    void StartCooldown(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    bool CheckProc(ProcEventInfo& eventInfo)
     {
-        GetAura()->ResetProcCooldown();
-        GetTarget()->CastSpell(GetTarget(), WcmeB62B::KillerInstinctCooldown, true);
+        Unit* owner = GetTarget();
+        SpellProcEntry const* procEntry = sSpellMgr->GetSpellProcEntry(GetId());
+        if (!procEntry || eventInfo.GetActor() != owner || !IsOpener(eventInfo.GetSpellInfo()) ||
+            owner->GetAura(WcmeB62B::KillerInstinctCooldown, owner->GetGUID()) ||
+            !roll_chance_f(GetAura()->CalcProcChance(*procEntry, eventInfo)))
+            return false;
+        owner->CastSpell(owner, WcmeB62B::KillerInstinctCounterattack, true);
+        owner->CastSpell(owner, WcmeB62B::KillerInstinctCooldown, true);
+        return false;
     }
 
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_wcme_b62b_killer_instinct::CheckProc);
-        AfterEffectProc += AuraEffectProcFn(spell_wcme_b62b_killer_instinct::StartCooldown, EFFECT_1,
-            SPELL_AURA_PROC_TRIGGER_SPELL);
     }
 };
 
@@ -34515,7 +34541,7 @@ public:
         SpellModifier const* mod) override
     {
         if (!mod || mod->type != SPELLMOD_FLAT || mod->op != SPELLMOD_ALL_EFFECTS || !affectSpell || !checkSpell ||
-            !WcmeB62B::IsOneOf(WcmeB62B::PetDamagePassives, checkSpell->Id))
+            !WcmeB62B::IsOneOf(WcmeB62B::PetDamagePassives, checkSpell->Id) || !WcmeB62B::PetTalentsReachAllKinds())
             return true;
         bool const copy = WcmeB62B::IsOneOf(WcmeB62B::UnleashedFuryCopies, affectSpell->Id);
         bool const newKind = WcmeB62B::IsOneOf(WcmeB62B::UnleashedFuryRanks, affectSpell->Id) &&

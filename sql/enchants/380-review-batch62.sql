@@ -6,15 +6,19 @@
 --    (spell_wcme_b62a_viper_healing_penalty); the mana on hit moves to the first effect, which also gives 1134074 its
 --    mana on hit. No data change.
 -- 2. Ferocity (talent 40637, 19598-19600; Reborn 1119598-1119602; Mystic Enchant 1319602) and Frenzy (talent 40640,
---    19621-19623; Reborn 1119621-1119625): bound to spell_wcme_b62a_pet_kin_share. A summoned demon or ghoul pet
---    without the pet passive these talents raise gets helper 1190711 (Ferocity: melee and spell crit, 15 sec, hidden;
---    family flags of the beast crit passive, so Ferocity's own modifier sets the amount) or helper 1190712 (Frenzy: a
---    hidden 15 sec aura that casts Frenzy Effect 19615 on a critical hit; family flags of the beast Frenzy passive, so
---    its chance is 0 plus Frenzy's modifier; proc row copied from the beast passive 20784: damage, on hit, crits only).
---    Tamed beasts, demons, undead, dragonkin and elementals already get both talents through patch 22 and
---    190-pet-frenzy-crit-only.sql; warlock demons already get Ferocity through their crit passive 35695 (patch 22).
--- 3. Bestial Discipline (40636) and Endurance Training (40635): no change (already reach every tamed kind through
---    patches 22 and 23).
+--    19621-19623; Reborn 1119621-1119625): bound to spell_wcme_b62a_pet_kin_share. While Wildcard.PetTalentsAllKinds
+--    is 1, a summoned demon or ghoul pet that lacks the pet passive the talent raises (its crit passive for Ferocity,
+--    its Frenzy passive for Frenzy) gets helper 1190711 (Ferocity: melee and spell crit, 15 sec, hidden; family flags
+--    of the beast crit passive, so Ferocity's own modifier sets the amount) or helper 1190712 (Frenzy: a hidden 15 sec
+--    aura that casts Frenzy Effect 19615 on a critical hit; family flags of the beast Frenzy passive, so its chance is
+--    0 plus Frenzy's modifier; proc row copied from the beast passive 20784: damage, on hit, crits only). At 0 no pet
+--    gets a helper and existing ones are taken back. Tamed beasts, demons, undead, dragonkin and elementals already
+--    get both talents through patch 22 and 190-pet-frenzy-crit-only.sql; warlock demons already get Ferocity through
+--    their crit passive 35695 (patch 22). With the build patch 22 also lets Mystic Enchant 1319602 reach every pet
+--    passive the stock Ferocity reaches (it reached beasts only).
+-- 3. Bestial Discipline (40636): no change (already reaches every tamed kind through patch 22). Endurance Training
+--    (40635): with the build patch 23 lets Mystic Enchant 1319587 raise the health passive of tamed demons, undead,
+--    elementals and dragonkin, like the stock ranks (it reached beasts only). No row here.
 -- Until the build the bindings spell_wcme_b62a_* do not exist: the core logs them at start and these spells behave as
 -- before; helpers 1190711 and 1190712 are unused, so nothing changes before the build. Safe to run again: 000-reset
 -- removes owned spell_dbc and spell_proc rows and every spell_wcme_ binding first; this file deletes its own rows
@@ -72,9 +76,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    (14308 and 14309 kept 15 and 20 sec), live after a restart. With the build every rank's freeze lasts at most
 --    8 sec against players (rank 1's text; the core gave 10).
 -- 4. Killer Instinct (talent 40612, 19370, 19371, 19373): new proc rows on melee and ranged abilities you use
---    (Mongoose Bite, Explosive Shot and Glaive Toss class bits, 6 sec cooldown). With the build only those three
---    open Counterattack (965722) at the talent's 33/66/100% chance, and each opening puts Killer Instinct (ICD)
---    (983792, 6 sec) on you, which then blocks it in place of the row's cooldown.
+--    (Mongoose Bite, Explosive Shot and Glaive Toss class bits). Every effect is disabled, so the rows do nothing
+--    until the build. With the build the script's proc check lets only those three open Counterattack (965722) at
+--    the talent's 33/66/100% chance, and each opening puts Killer Instinct (ICD) (983792, 6 sec) on you, which
+--    blocks the next one.
 -- 5. Savage Retaliation (talent 40610, 19295, 19297, 19298): no row here. Its capstone (core row 19298, 983791) cuts
 --    983792 by 2 sec on a Mongoose Bite or Raptor Strike crit, once every 4 sec; with the build 983792 exists to cut.
 -- Every row added here is listed in wcme_owned (the core has none for these ids). No core row is changed. Safe to run
@@ -106,9 +111,9 @@ DELETE FROM `spell_proc` WHERE `SpellId` IN (19370, 19371, 19373);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
-(19370, 0, 9, 0x0, 0x80000000, 0x3000000, 0x110, 0x7, 0x2, 0x0, 0x0, 0x1, 0, 0, 6000, 0),
-(19371, 0, 9, 0x0, 0x80000000, 0x3000000, 0x110, 0x7, 0x2, 0x0, 0x0, 0x1, 0, 0, 6000, 0),
-(19373, 0, 9, 0x0, 0x80000000, 0x3000000, 0x110, 0x7, 0x2, 0x0, 0x0, 0x1, 0, 0, 6000, 0);
+(19370, 0, 9, 0x0, 0x80000000, 0x3000000, 0x110, 0x7, 0x2, 0x0, 0x0, 0x3, 0, 0, 0, 0),
+(19371, 0, 9, 0x0, 0x80000000, 0x3000000, 0x110, 0x7, 0x2, 0x0, 0x0, 0x3, 0, 0, 0, 0),
+(19373, 0, 9, 0x0, 0x80000000, 0x3000000, 0x110, 0x7, 0x2, 0x0, 0x0, 0x3, 0, 0, 0, 0);
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_wcme_b62b_viper_sting',
     'spell_wcme_b62b_serpents_kiss_dispel', 'spell_wcme_b62b_serpents_kiss_chimera',

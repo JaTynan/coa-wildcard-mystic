@@ -45,7 +45,8 @@ public:
             19621, 19622, 19623,                // Frenzy
             19616, 19617, 19618, 19619, 19620,  // Unleashed Fury
             30242, 30245, 30246, 30247, 30248,  // Demonic Tactics
-            919616, 930242};                    // the Mystic Enchant copies of Unleashed Fury and Demonic Tactics (3 Dec)
+            919616, 930242,                     // the Mystic Enchant copies of Unleashed Fury and Demonic Tactics (3 Dec)
+            1319602};                           // the Mystic Enchant copy of Ferocity (21 Dec, review batch 62)
         if (!mod || !talents.count(affectSpell->Id))
             return true;
         static bool const enabled = sConfigMgr->GetOption<bool>("Wildcard.PetTalentsAllKinds", true);
@@ -63,7 +64,7 @@ public:
                 result.insert(PairKey(rank, 35695)); // Demonic Tactics -> warlock demons' crit passive
             // The enchant copies reach what their stock talent reaches (3 Dec: their own SpellAffect rows name the
             // beast passive only, or nothing).
-            std::vector<std::pair<uint32, uint32>> const copies = {{919616, 19616}, {930242, 30242}};
+            std::vector<std::pair<uint32, uint32>> const copies = {{919616, 19616}, {930242, 30242}, {1319602, 19598}};
             std::unordered_set<uint64> extra;
             for (auto const& [copy, stock] : copies)
                 for (uint64 key : result)
