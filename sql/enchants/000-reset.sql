@@ -54,6 +54,14 @@ DELETE FROM `spell_group` WHERE `id` = 1058 AND `spell_id` IN (45176, 1145176);
 -- Spell group we add (batch 66 group A: the rogue, warrior and paladin Deflection talents do not stack), id 2190318.
 DELETE FROM `spell_group` WHERE `id` IN (2190318);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190318);
+-- Core proc rows that file 386 replaces (Bloodsurge -46913, Recklessness 1719 and its CoA copy 1101719), with the
+-- core's values.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-46913, 0, 0, 0, 0, 0, 0x00010010, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 6000, 0),
+(1719, 0, 4, 0x2E600444, 0x00404745, 0, 0, 0x1, 0x2, 0x0, 0x8, 0, 0, 0, 0, 0),
+(1101719, 0, 4, 0x2E600444, 0x00404745, 0, 0, 0x1, 0x2, 0x0, 0x8, 0, 0, 0, 0, 0);
 -- Core binding that file 314 removes (Vendetta rank 2, also covered by the core's all-ranks row).
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (50154, 'spell_dk_vendetta');
 -- Tables read by the patched world server (from the build with the teach/override change); this repo owns
@@ -118,7 +126,7 @@ DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%';
 UPDATE `coa_mystic_enchant_bonus` SET `target_aura` = '83360 355160 403030 955183 1002155 1002241 2112727 2119010 2119384 2123444 2123449 2125760 2129037 2135103 2135371 2157444 2157449' WHERE `enchant_spell` = 1180200 AND `effect` = 1 AND `rule` = 0;
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331, 332, 333, 334, 337,
 -- 338, 340, 342, 345, 346, 347, 352, 353 and 379), listed in wcme_owned as core_script.
-DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_vindication',
+DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_warr_execute', 'spell_warr_bloodthirst', 'aura_ascension_ancient_war', 'aura_ascension_backtrack',
     'spell_ascension_tinker_ability', 'spell_ascension_dimensional_divergence',

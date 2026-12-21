@@ -37228,3 +37228,681 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    new wcme_b67b_spell_data();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 68 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Bloodsurge (talent 40875, 46913-46915): a Bloodthirst (23881, CoA 1123881) cast with the buff 46916 already up
+#   refreshes the caster's Bloodbath bleeds on the target, clears its own cooldown and uses the buff up. A buff that
+#   this same Bloodthirst procs stays for the next one, and the CoA Slam! buff (1146916) no longer counts as Bloodsurge
+#   (spell_hero_warrior_bloodsurge_bloodthirst, AscensionHeroWarrior.cpp).
+# - Brutal Pummel (talent 41047, 32512, 32513): only Pummel procs it (spell_proc rows); the two Sunder Armor stacks
+#   come at the rank's chance and the Pacify only while the warrior is below 35% health
+#   (spell_wcme_b68a_brutal_pummel). Rank 2's capstone: a Pummel that interrupts a cast also deals Brutal Pummeling
+#   (32515), 35% of attack power (wcme_b68a_hooks).
+# - Recklessness (ability 40107, 1719; CoA 1101719; Mystic Enchant 81516): each ability uses at most one charge, and
+#   1719's charges are used only against players and their pets (spell_wcme_b68a_recklessness_charges). Attack speed
+#   (986821), stun and movement impairing reduction (helper 1190831) and the range companion 991719 are linked in SQL;
+#   an ability cast at an enemy out of melee range (ranged ones such as Heroic Throw too, not those that already move
+#   you) charges you to it (991720, spell_wcme_b68a_reckless_charge). 81516:
+#   a kill during Recklessness extends it through 986822, once every 3 sec
+#   (spell_wcme_b68a_recklessness_kill_extension).
+# - Critical Block (talent 40897, 47294-47296): blocks no longer double the block value (effect 0 is a dummy,
+#   wcme_b68a_spell_data); instead a blocked hit from a non-player attacker loses the rank's 8/16/25% of what is left
+#   (plus Shield Finesse's 986126), unless its owner has Touched by the Light (53590-53592 or the Reborn
+#   1153590-1153592) (Unit.cpp WcmeCriticalBlockPct).
+Write-Host "Patch: ability review batch 68 group A (Bloodsurge, Brutal Pummel, Recklessness, Critical Block)"
+& {
+function Edit-B68A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$bloodsurgeOld = @'
+class spell_hero_warrior_bloodsurge_bloodthirst : public SpellScript
+{
+    PrepareSpellScript(spell_hero_warrior_bloodsurge_bloodthirst);
+
+    void HandleAfterCast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || !player->HasAura(Bloodsurge))
+            return;
+        player->RemoveSpellCooldown(GetSpellInfo()->Id, true);
+        player->RemoveAurasDueToSpell(Bloodsurge);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_hero_warrior_bloodsurge_bloodthirst::HandleAfterCast);
+    }
+};
+'@
+$bloodsurgeNew = @'
+// Wildcard (patch 55): ability review batch 68 group A.
+class spell_hero_warrior_bloodsurge_bloodthirst : public SpellScript
+{
+    PrepareSpellScript(spell_hero_warrior_bloodsurge_bloodthirst);
+
+    static constexpr uint32 BLOODBATH_FAMILY_FLAG2 = 0x4000000;
+
+    static Aura* OwnBloodsurge(Unit* caster)
+    {
+        Aura* bloodsurge = caster->GetAura(Bloodsurge, caster->GetGUID());
+        return bloodsurge && bloodsurge->GetId() == Bloodsurge ? bloodsurge : nullptr;
+    }
+
+    void HandleBeforeCast()
+    {
+        Aura const* bloodsurge = OwnBloodsurge(GetCaster());
+        _empowered = bloodsurge != nullptr;
+        _empoweredDuration = bloodsurge ? bloodsurge->GetDuration() : 0;
+    }
+
+    void RefreshBloodbath()
+    {
+        Unit* target = GetHitUnit();
+        if (!_empowered || !target)
+            return;
+        ObjectGuid const casterGuid = GetCaster()->GetGUID();
+        for (auto const& [spellId, application] : target->GetAppliedAuras())
+        {
+            Aura* aura = application->GetBase();
+            SpellInfo const* info = aura->GetSpellInfo();
+            if (aura->GetCasterGUID() == casterGuid && info->SpellFamilyName == SPELLFAMILY_WARRIOR &&
+                (info->SpellFamilyFlags[2] & BLOODBATH_FAMILY_FLAG2) && info->HasAura(SPELL_AURA_PERIODIC_DAMAGE))
+                aura->RefreshDuration();
+        }
+    }
+
+    void HandleAfterCast()
+    {
+        if (!_empowered)
+            return;
+        Unit* caster = GetCaster();
+        if (Player* player = caster->ToPlayer())
+            player->RemoveSpellCooldown(GetSpellInfo()->Id, true);
+        if (Aura* bloodsurge = OwnBloodsurge(caster); bloodsurge && bloodsurge->GetDuration() <= _empoweredDuration)
+            bloodsurge->Remove();
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_hero_warrior_bloodsurge_bloodthirst::HandleBeforeCast);
+        AfterHit += SpellHitFn(spell_hero_warrior_bloodsurge_bloodthirst::RefreshBloodbath);
+        AfterCast += SpellCastFn(spell_hero_warrior_bloodsurge_bloodthirst::HandleAfterCast);
+    }
+
+    bool _empowered = false;
+    int32 _empoweredDuration = 0;
+};
+'@
+Edit-B68A 'core/src/server/coa/AscensionHeroWarrior.cpp' @(
+    , @($bloodsurgeOld, $bloodsurgeNew)
+)
+
+$criticalBlockHelperOld = @'
+void Unit::CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 damage, SpellInfo const* spellInfo, WeaponAttackType attackType, bool crit)
+'@
+$criticalBlockHelperNew = @'
+// Wildcard (patch 55): Critical Block (47294-47296) takes its percent (plus Shield Finesse's 986126) off what is left
+// of a blocked hit from a non-player attacker; its owner's Touched by the Light (53590-53592, Reborn 1153590-1153592)
+// turns it off.
+static int32 WcmeCriticalBlockPct(Unit const* victim, Unit const* attacker)
+{
+    if (!victim || !attacker || attacker->GetCharmerOrOwnerPlayerOrPlayerItself())
+        return 0;
+    int32 pct = 0;
+    for (uint32 rank : { 47296u, 47295u, 47294u })
+    {
+        AuraEffect const* reduction = victim->GetAuraEffect(rank, EFFECT_2);
+        if (reduction && reduction->GetId() == rank)
+        {
+            pct = reduction->GetAmount();
+            break;
+        }
+    }
+    if (pct <= 0)
+        return 0;
+    for (uint32 touched : { 53590u, 53591u, 53592u, 1153590u, 1153591u, 1153592u })
+    {
+        AuraApplication const* held = victim->GetAuraApplication(touched);
+        if (held && held->GetBase()->GetId() == touched)
+            return 0;
+    }
+    if (AuraEffect const* finesse = victim->GetAuraEffect(986126, EFFECT_0); finesse && finesse->GetId() == 986126)
+        pct += finesse->GetAmount();
+    return std::clamp(pct, 0, 100);
+}
+
+void Unit::CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 damage, SpellInfo const* spellInfo, WeaponAttackType attackType, bool crit)
+'@
+$criticalBlockSpellOld = @'
+                    if (damage < int32(damageInfo->blocked))
+                        damageInfo->blocked = uint32(damage);
+'@
+$criticalBlockSpellNew = @'
+                    int32 const criticalBlock = WcmeCriticalBlockPct(victim, this);
+                    if (criticalBlock && damage > int32(damageInfo->blocked))
+                        damageInfo->blocked += uint32(damage - int32(damageInfo->blocked)) * uint32(criticalBlock) /
+                            100;
+                    if (damage < int32(damageInfo->blocked))
+                        damageInfo->blocked = uint32(damage);
+'@
+$criticalBlockMeleeOld = @'
+            // full block
+            if (fullBlockMask == ((1 << 0) | (1 << 1)))
+'@
+$criticalBlockMeleeNew = @'
+            if (int32 const criticalBlock = WcmeCriticalBlockPct(damageInfo->target, damageInfo->attacker))
+                for (uint8 i = 0; i < MAX_ITEM_PROTO_DAMAGES; ++i)
+                {
+                    uint32 const reduced = CalculatePct(damageInfo->damages[i].damage, 100 - criticalBlock);
+                    damageInfo->cleanDamage += damageInfo->damages[i].damage - reduced;
+                    damageInfo->damages[i].damage = reduced;
+                }
+
+            // full block
+            if (fullBlockMask == ((1 << 0) | (1 << 1)))
+'@
+Edit-B68A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @($criticalBlockHelperOld, $criticalBlockHelperNew)
+    , @($criticalBlockSpellOld, $criticalBlockSpellNew)
+    , @($criticalBlockMeleeOld, $criticalBlockMeleeNew)
+)
+
+$classes = @'
+// Wildcard (patch 55): ability review batch 68 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB68A
+{
+static constexpr uint32 BrutalPummelCapstone = 32513;
+static constexpr uint32 BrutalPummeling = 32515;
+static constexpr uint32 PummelFamilyFlag0 = 0x8;
+static constexpr int32 BrutalPummelHealthPct = 35;
+static constexpr uint32 Recklessness = 1719;
+static constexpr uint32 RecklessCharge = 991720;
+static constexpr uint32 RecklessnessExtension = 986822;
+static constexpr std::array<uint32, 3> CriticalBlockRanks = { { 47294, 47295, 47296 } };
+
+bool HoldsOwn(Unit const* unit, uint32 spellId)
+{
+    AuraApplication const* held = unit->GetAuraApplication(spellId, unit->GetGUID());
+    return held && held->GetBase()->GetId() == spellId;
+}
+
+bool IsPummel(SpellInfo const* info)
+{
+    return info->SpellFamilyName == SPELLFAMILY_WARRIOR && (info->SpellFamilyFlags[0] & PummelFamilyFlag0);
+}
+
+bool MovesCaster(SpellInfo const* info)
+{
+    return info->HasEffect(SPELL_EFFECT_CHARGE) || info->HasEffect(SPELL_EFFECT_CHARGE_DEST) ||
+        info->HasEffect(SPELL_EFFECT_JUMP) || info->HasEffect(SPELL_EFFECT_JUMP_DEST) ||
+        info->HasEffect(SPELL_EFFECT_LEAP) || info->HasEffect(SPELL_EFFECT_LEAP_BACK);
+}
+
+Unit* OutOfMeleeTarget(Unit* owner, ProcEventInfo& eventInfo)
+{
+    Spell const* ability = eventInfo.GetProcSpell();
+    SpellInfo const* info = eventInfo.GetSpellInfo();
+    if (!ability || !info || MovesCaster(info))
+        return nullptr;
+    Unit* target = ability->m_targets.GetUnitTarget();
+    if (!target || target == owner || !target->IsAlive() || !owner->IsValidAttackTarget(target) ||
+        owner->IsWithinMeleeRange(target))
+        return nullptr;
+    return target;
+}
+}
+
+class spell_wcme_b68a_brutal_pummel : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b68a_brutal_pummel);
+
+    bool RollSunder(ProcEventInfo& /*eventInfo*/)
+    {
+        _sunder = roll_chance_i(GetSpellInfo()->ProcChance);
+        return true;
+    }
+
+    bool SunderOnRoll(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        return _sunder;
+    }
+
+    bool PacifyBelowHealth(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        return GetTarget()->HealthBelowPct(WcmeB68A::BrutalPummelHealthPct);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b68a_brutal_pummel::RollSunder);
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_wcme_b68a_brutal_pummel::SunderOnRoll, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_wcme_b68a_brutal_pummel::SunderOnRoll, EFFECT_1,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+        DoCheckEffectProc += AuraCheckEffectProcFn(spell_wcme_b68a_brutal_pummel::PacifyBelowHealth, EFFECT_2,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+
+    bool _sunder = false;
+};
+
+class spell_wcme_b68a_recklessness_charges : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b68a_recklessness_charges);
+
+    bool OneChargePerAbility(ProcEventInfo& eventInfo)
+    {
+        Spell const* ability = eventInfo.GetProcSpell();
+        Unit const* target = eventInfo.GetActionTarget();
+        if (!ability || !target)
+            return false;
+        if (GetId() == WcmeB68A::Recklessness && !target->IsControlledByPlayer())
+            return false;
+        Milliseconds const now = GameTime::GetGameTimeMS();
+        if (ability == _chargedBy && now == _chargedAt)
+            return false;
+        _chargedBy = ability;
+        _chargedAt = now;
+        return true;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b68a_recklessness_charges::OneChargePerAbility);
+    }
+
+    Spell const* _chargedBy = nullptr;
+    Milliseconds _chargedAt = Milliseconds::zero();
+};
+
+class spell_wcme_b68a_reckless_charge : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b68a_reckless_charge);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB68A::RecklessCharge });
+    }
+
+    bool OutOfMelee(ProcEventInfo& eventInfo)
+    {
+        return WcmeB68A::OutOfMeleeTarget(GetTarget(), eventInfo) != nullptr;
+    }
+
+    void Charge(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        if (Unit* target = WcmeB68A::OutOfMeleeTarget(GetTarget(), eventInfo))
+            GetTarget()->CastSpell(target, WcmeB68A::RecklessCharge, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b68a_reckless_charge::OutOfMelee);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b68a_reckless_charge::Charge, EFFECT_1,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b68a_recklessness_kill_extension : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b68a_recklessness_kill_extension);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB68A::RecklessnessExtension });
+    }
+
+    bool DuringRecklessness(ProcEventInfo& /*eventInfo*/)
+    {
+        return WcmeB68A::HoldsOwn(GetTarget(), WcmeB68A::Recklessness);
+    }
+
+    void Extend(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(GetTarget(), WcmeB68A::RecklessnessExtension, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b68a_recklessness_kill_extension::DuringRecklessness);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b68a_recklessness_kill_extension::Extend, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class wcme_b68a_hooks : public AllSpellScript
+{
+public:
+    wcme_b68a_hooks() : AllSpellScript("wcme_b68a_hooks", { ALLSPELLHOOK_ON_SUCCESSFUL_INTERRUPT }) { }
+
+    void OnSpellSuccessfulInterrupt(Spell* spell, Unit* target) override
+    {
+        if (!spell || !target || !target->IsAlive() || !WcmeB68A::IsPummel(spell->GetSpellInfo()))
+            return;
+        Unit* caster = spell->GetCaster();
+        SpellInfo const* pummeling = sSpellMgr->GetSpellInfo(WcmeB68A::BrutalPummeling);
+        if (!caster || !pummeling || !WcmeB68A::HoldsOwn(caster, WcmeB68A::BrutalPummelCapstone))
+            return;
+        int32 noBase = pummeling->Effects[EFFECT_0].CalcBaseValue(0);
+        int32 const formulaPart = pummeling->Effects[EFFECT_0].CalcValue(caster, &noBase);
+        int32 damage = int32(CalculatePct(caster->GetTotalAttackPowerValue(BASE_ATTACK),
+            pummeling->Effects[EFFECT_1].CalcValue(caster))) - formulaPart;
+        if (damage > 0)
+            caster->CastCustomSpell(target, WcmeB68A::BrutalPummeling, &damage, nullptr, nullptr, true);
+    }
+};
+
+class wcme_b68a_spell_data : public GlobalScript
+{
+public:
+    wcme_b68a_spell_data() : GlobalScript("wcme_b68a_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (std::find(WcmeB68A::CriticalBlockRanks.begin(), WcmeB68A::CriticalBlockRanks.end(), info->Id) !=
+            WcmeB68A::CriticalBlockRanks.end())
+            info->Effects[EFFECT_0].ApplyAuraName = SPELL_AURA_DUMMY;
+    }
+};
+
+'@
+Edit-B68A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @("void AddSC_AscensionAdventurerCache()`n{`n", ($classes + "void AddSC_AscensionAdventurerCache()`n{`n"))
+    , @("    new world_pvp_kill_xp();`n", ("    new world_pvp_kill_xp();`n" +
+        "    RegisterSpellScript(spell_wcme_b68a_brutal_pummel);`n" +
+        "    RegisterSpellScript(spell_wcme_b68a_recklessness_charges);`n" +
+        "    RegisterSpellScript(spell_wcme_b68a_reckless_charge);`n" +
+        "    RegisterSpellScript(spell_wcme_b68a_recklessness_kill_extension);`n" +
+        "    new wcme_b68a_hooks();`n" +
+        "    new wcme_b68a_spell_data();`n"))
+)
+}
+
+# ---- Ability review, batch 68 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Focused Rage (talent 40710, 29787, 29790, 29792): the rage cost cut reaches every ability that costs rage, not only
+#   the warrior ones in its class mask (wcme_b68b_hooks). Rank 3's capstone: each time the target of your Vigilance
+#   (50720, 1150720) takes damage you gain 829792's rage, at most once a second (829793) (wcme_b68b_unit_hooks).
+# - Improved Bloodrage (talent 40368, 12301, 12818): while your Bloodrage's rage over time (29131, 1129131, 1569254)
+#   lasts and you are in Defensive Stance, you take less damage (901124, the rank's second effect)
+#   (spell_wcme_b68b_bloodrage_ward); 901124 ends when you leave the stance (wcme_b68b_hooks).
+# - Improved Disarm (talent 40375, 12313, 12804; CoA 1112313, 1112804): a target you disarm (676, 1100676) takes the
+#   talent's extra damage for as long as the disarm lasts (helper 1190841, spell_wcme_b68b_disarm_vulnerability).
+# - Sword and Board (talent 40880, 46951-46953): any cast that spends rage can trigger it (SpellMgr::LoadSpellProcs
+#   widens the core row -46951 for these three ranks; spell_wcme_b68b_sword_and_board keeps casts that spent rage).
+Write-Host ("Patch: ability review batch 68 group B (Focused Rage, Improved Bloodrage, Improved Disarm," +
+    " Sword and Board)")
+& {
+function Edit-B68B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B68B 'core/src/server/game/Spells/SpellMgr.cpp' @(
+    , @(("    LOG_INFO(`"server.loading`", `"Generating spell proc data from SpellMap...`");`n"),
+        ("    // Wildcard (patch 55): Sword and Board (46951-46953) can trigger from any cast that spends rage, as its text`n" +
+        "    // says; spell_wcme_b68b_sword_and_board keeps it to casts that spend rage (ability review batch 68 group B).`n" +
+        "    for (uint32 swordAndBoard : { 46951u, 46952u, 46953u })`n" +
+        "    {`n" +
+        "        auto const entry = mSpellProcMap.find(swordAndBoard);`n" +
+        "        if (entry == mSpellProcMap.end())`n" +
+        "            continue;`n" +
+        "        entry->second.SpellFamilyName = 0;`n" +
+        "        entry->second.SpellFamilyMask = flag96();`n" +
+        "        entry->second.ProcFlags = PROC_FLAG_DONE_SPELL_MELEE_DMG_CLASS | PROC_FLAG_DONE_SPELL_RANGED_DMG_CLASS |`n" +
+        "            PROC_FLAG_DONE_SPELL_NONE_DMG_CLASS_POS | PROC_FLAG_DONE_SPELL_NONE_DMG_CLASS_NEG |`n" +
+        "            PROC_FLAG_DONE_SPELL_MAGIC_DMG_CLASS_POS | PROC_FLAG_DONE_SPELL_MAGIC_DMG_CLASS_NEG;`n" +
+        "        entry->second.SpellTypeMask = PROC_SPELL_TYPE_MASK_ALL;`n" +
+        "        entry->second.SpellPhaseMask = PROC_SPELL_PHASE_CAST;`n" +
+        "    }`n`n" +
+        "    LOG_INFO(`"server.loading`", `"Generating spell proc data from SpellMap...`");`n"))
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 68 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB68B
+{
+static constexpr std::array<uint32, 3> FocusedRageRanks = { { 29787, 29790, 29792 } };
+static constexpr uint32 FocusedRageCapstone = 29792;
+static constexpr uint32 VigilanceRage = 829792;
+static constexpr uint32 VigilanceRageCooldown = 829793;
+static constexpr std::array<uint32, 2> Vigilances = { { 50720, 1150720 } };
+static constexpr std::array<uint32, 2> ImprovedBloodrageRanks = { { 12301, 12818 } };
+static constexpr uint32 BloodrageWard = 901124;
+static constexpr std::array<uint32, 4> ImprovedDisarmCopies = { { 12313, 12804, 1112313, 1112804 } };
+static constexpr uint32 RebornDisarm = 1100676;
+static constexpr uint32 DisarmVulnerability = 1190841;
+
+template <std::size_t N>
+bool IsOneOf(std::array<uint32, N> const& ids, uint32 id)
+{
+    return std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+
+int32 StrongestEffect(Unit const* unit, uint32 const* first, uint32 const* last, uint8 effect, bool lowest)
+{
+    int32 best = 0;
+    for (; first != last; ++first)
+        if (AuraApplication const* app = unit->GetAuraApplication(*first))
+            if (AuraEffect const* eff = app->GetBase()->GetEffect(effect))
+                best = lowest ? std::min(best, eff->GetAmount()) : std::max(best, eff->GetAmount());
+    return best;
+}
+
+void SyncBloodrageWard(Unit* warrior, Aura const* bloodrage)
+{
+    if (!warrior->IsInWorld())
+        return;
+    int32 amount = 0;
+    if (bloodrage && warrior->GetShapeshiftForm() == FORM_DEFENSIVESTANCE)
+        amount = StrongestEffect(warrior, ImprovedBloodrageRanks.data(),
+            ImprovedBloodrageRanks.data() + ImprovedBloodrageRanks.size(), EFFECT_1, true);
+    AuraApplication* existing = warrior->GetAuraApplication(BloodrageWard, warrior->GetGUID());
+    if (!amount)
+    {
+        if (existing)
+            warrior->RemoveAurasDueToSpell(BloodrageWard, warrior->GetGUID());
+        return;
+    }
+    if (!existing)
+    {
+        warrior->CastCustomSpell(warrior, BloodrageWard, &amount, nullptr, nullptr, true);
+        existing = warrior->GetAuraApplication(BloodrageWard, warrior->GetGUID());
+        if (!existing)
+            return;
+    }
+    Aura* ward = existing->GetBase();
+    if (AuraEffect* eff = ward->GetEffect(EFFECT_0))
+        if (eff->GetAmount() != amount)
+            eff->ChangeAmount(amount);
+    ward->SetMaxDuration(bloodrage->GetDuration());
+    ward->SetDuration(bloodrage->GetDuration());
+}
+
+void GrantVigilanceRage(Unit* warrior)
+{
+    if (!warrior->IsAlive() || !warrior->GetAuraApplication(FocusedRageCapstone) ||
+        warrior->GetAuraApplication(VigilanceRageCooldown))
+        return;
+    warrior->CastSpell(warrior, VigilanceRageCooldown, true);
+    warrior->CastSpell(warrior, VigilanceRage, true);
+}
+}
+
+class spell_wcme_b68b_bloodrage_ward : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b68b_bloodrage_ward);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB68B::BloodrageWard });
+    }
+
+    void Begin(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        WcmeB68B::SyncBloodrageWard(GetTarget(), GetAura());
+    }
+
+    void Tick(AuraEffect const* /*aurEff*/)
+    {
+        WcmeB68B::SyncBloodrageWard(GetTarget(), GetAura());
+    }
+
+    void End(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        WcmeB68B::SyncBloodrageWard(GetTarget(), nullptr);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b68b_bloodrage_ward::Begin, EFFECT_0,
+            SPELL_AURA_PERIODIC_ENERGIZE, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b68b_bloodrage_ward::Tick, EFFECT_0,
+            SPELL_AURA_PERIODIC_ENERGIZE);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b68b_bloodrage_ward::End, EFFECT_0,
+            SPELL_AURA_PERIODIC_ENERGIZE, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b68b_disarm_vulnerability : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b68b_disarm_vulnerability);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB68B::DisarmVulnerability });
+    }
+
+    void Expose(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* warrior = GetCaster();
+        Unit* target = GetTarget();
+        if (!warrior || warrior == target)
+            return;
+        int32 bonus = WcmeB68B::StrongestEffect(warrior, WcmeB68B::ImprovedDisarmCopies.data(),
+            WcmeB68B::ImprovedDisarmCopies.data() + WcmeB68B::ImprovedDisarmCopies.size(), EFFECT_1, false);
+        if (GetId() == WcmeB68B::RebornDisarm)
+            if (AuraEffect const* own = GetAura()->GetEffect(EFFECT_1))
+                bonus -= own->GetAmount();
+        if (bonus <= 0)
+            return;
+        Aura* vulnerability = warrior->AddAura(WcmeB68B::DisarmVulnerability, target);
+        if (!vulnerability)
+            return;
+        if (AuraEffect* eff = vulnerability->GetEffect(EFFECT_0))
+            eff->ChangeAmount(bonus);
+        vulnerability->SetMaxDuration(GetAura()->GetMaxDuration());
+        vulnerability->SetDuration(GetAura()->GetDuration());
+    }
+
+    void Cover(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(WcmeB68B::DisarmVulnerability, GetCasterGUID());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b68b_disarm_vulnerability::Expose, EFFECT_0,
+            SPELL_AURA_MOD_DISARM, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b68b_disarm_vulnerability::Cover, EFFECT_0,
+            SPELL_AURA_MOD_DISARM, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class spell_wcme_b68b_sword_and_board : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b68b_sword_and_board);
+
+    bool SpentRage(ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        return spell && spell->GetSpellInfo()->PowerType == POWER_RAGE && spell->GetPowerCost() > 0;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b68b_sword_and_board::SpentRage);
+    }
+};
+
+class wcme_b68b_hooks : public GlobalScript
+{
+public:
+    wcme_b68b_hooks() : GlobalScript("wcme_b68b_hooks", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK,
+        GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* /*affectSpell*/, SpellInfo const* checkSpell, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (!affected && mod && checkSpell && mod->op == SPELLMOD_COST &&
+            WcmeB68B::IsOneOf(WcmeB68B::FocusedRageRanks, mod->spellId) && checkSpell->PowerType == POWER_RAGE &&
+            (checkSpell->ManaCost || checkSpell->ManaCostPercentage))
+            affected = true;
+    }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == WcmeB68B::BloodrageWard)
+            info->Stances = uint64(1) << (FORM_DEFENSIVESTANCE - 1);
+    }
+};
+
+class wcme_b68b_unit_hooks : public UnitScript
+{
+public:
+    wcme_b68b_unit_hooks() : UnitScript("wcme_b68b_unit_hooks", true, { UNITHOOK_ON_DAMAGE }) { }
+
+    void OnDamage(Unit* /*attacker*/, Unit* victim, uint32& damage) override
+    {
+        if (!damage || !victim)
+            return;
+        std::array<ObjectGuid, 4> warriors = { };
+        std::size_t count = 0;
+        for (uint32 vigilance : WcmeB68B::Vigilances)
+        {
+            auto const range = victim->GetAppliedAuras().equal_range(vigilance);
+            for (auto itr = range.first; itr != range.second && count < warriors.size(); ++itr)
+                warriors[count++] = itr->second->GetBase()->GetCasterGUID();
+        }
+        for (std::size_t i = 0; i < count; ++i)
+            if (Unit* warrior = ObjectAccessor::GetUnit(*victim, warriors[i]))
+                if (warrior != victim)
+                    WcmeB68B::GrantVigilanceRage(warrior);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b68b_bloodrage_ward);`n" +
+    "    RegisterSpellScript(spell_wcme_b68b_disarm_vulnerability);`n" +
+    "    RegisterSpellScript(spell_wcme_b68b_sword_and_board);`n" +
+    "    new wcme_b68b_hooks();`n" +
+    "    new wcme_b68b_unit_hooks();`n")
+Set-Content $file $text -NoNewline
+}
