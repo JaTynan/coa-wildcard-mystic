@@ -33884,7 +33884,8 @@ Set-Content $file $text -NoNewline
 #   turns the stock ranks' second bonus off), and 62069, 66530 and 1166530 now raise cloth and leather armour only,
 #   as does Moonkin Form's passive 24905 (its text names cloth and leather).
 #   The Bear and Dire Bear Form passives (1178, 9635, CoA 1101178, 1109635) also raise only cloth and leather armour
-#   (James 21 Dec: no Bear armour bonus on mail or plate).
+#   (James 21 Dec: no Bear armour bonus on mail or plate), as do Elder Hide (16929-16931), Improved Tree of Life
+#   (48535-48537) and Ursoc's Blessing (81447, 105003), whose data names cloth and leather the same way.
 # - Improved Barkskin (talent 41035, 63410-63411): the armour passive (66530, CoA 1166530) follows the learned rank,
 #   so Wildcard Heroes get it too, and comes back at login and after learning (spell_wcme_b61b_improved_barkskin).
 # - Living Spirit (talent 40823, 34153): Rejuvenation ticks heal 50% more on targets under half health
@@ -33976,7 +33977,9 @@ $familyScope = @'
 $clothLeather = @'
     if (_spellInfo && (_spellInfo->Id == 24905 || _spellInfo->Id == 62069 || _spellInfo->Id == 66530 ||
         _spellInfo->Id == 1166530 || _spellInfo->Id == 1178 || _spellInfo->Id == 9635 ||
-        _spellInfo->Id == 1101178 || _spellInfo->Id == 1109635))
+        _spellInfo->Id == 1101178 || _spellInfo->Id == 1109635 ||
+        (_spellInfo->Id >= 16929 && _spellInfo->Id <= 16931) ||
+        (_spellInfo->Id >= 48535 && _spellInfo->Id <= 48537) || _spellInfo->Id == 81447 || _spellInfo->Id == 105003))
         return EffectIndex == EFFECT_0 && IsAura(SPELL_AURA_MOD_BASE_RESISTANCE_PCT) &&
             MiscValue == SPELL_SCHOOL_MASK_NORMAL ? 6 : 0;
 
