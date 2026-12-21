@@ -33147,6 +33147,12 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    new wcme_b59b_hooks();`n")
 Set-Content $file $text -NoNewline
 }
+& {
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
 foreach ($rank in 1..7) {
     foreach ($chain in @(954518, 2304518)) {
         $summon = $chain + 69 + $rank
@@ -33155,6 +33161,7 @@ foreach ($rank in 1..7) {
         $row = "    Timed($summon, $creature, Behaviour::Delay, "
         Edit-Core 'core/src/server/coa/AscensionSummonedEffects.h' ($row + "$charge, 2000),`n") ($row + "$($charge + 75 + $rank), 2000),`n") "Capacitor Totem rank $($rank + 1) ($summon) casts its own Static Charge rank"
     }
+}
 }
 & {
 $file = 'core/src/server/game/Spells/SpellInfo.cpp'
