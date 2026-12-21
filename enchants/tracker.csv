@@ -2429,7 +2429,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 92574,Carrion Swarm,Epic,132715,teaches-ok,,working (audit),,,,,
 852338,Carrion Swarm,Rare,404798,teaches-ok,,working (audit),,,,,
 852233,Cat-a-clysm,Rare,404693,teaches-ok,,working (audit),,,,,
-917778,Cataclysm,Rare,1175756,standard,,working (audit),,,,,
+917778,Cataclysm,Rare,1175756,standard,,unverified,review batch 74: Its damage bonus now also counts for Inferno's impact (22703); the mask only had an unused Inferno spell,,392-review-batch74.sql,,
 1317780,Cataclysm,Rare,1013767,standard,,working (audit),,,,,
 1180500,Cataclysmic Burst,Legendary,201459,standard,,working (audit),,,,,
 1578857,Cataclysmic Sundering,Epic,201413,standard,,working (audit),,,,,

@@ -39303,3 +39303,76 @@ Edit-B73B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
         "        if (!player->GetAuraApplication(WCME_NEMESIS_RANK_3) || player->GetShapeshiftForm() != FORM_METAMORPHOSIS)`n"))
 )
 }
+
+# ---- Ability review, batch 74 group B (21 Dec 2026; wave 1 re-check). The Cataclysm enchant row is in the batch's
+# sql/enchants file; everything here needs the build.
+# - Chaos Bolt (talent ability 40896, 50796 and ranks; Reborn 1150796 and ranks; Pure Chaos Bolt 272774 and 944811 with
+#   their ranks): absorb shields no longer stop or soak it, and it cannot be partly resisted. The core gives both
+#   rules through a hidden passive (58284) that comes with the Warlock's Demonology skill line, which a Hero never has.
+#   They now sit on the spells themselves (wcme_b74b_spell_data).
+# - Abyssal Insight (talent 41867, 17806-17808): its spell penetration grows at each level up, not only at the next
+#   login or when the talent is learned again (wcme_b74b_hooks).
+# - Aftermath, Bane, Cataclysm: nothing here (the talents already work).
+Write-Host ("Patch: ability review batch 74 group B (Chaos Bolt pierces absorbs and resistance for a Hero, Abyssal" +
+    " Insight grows at level up)")
+& {
+function Edit-B74B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$class = @'
+// Wildcard (patch 55): ability review batch 74 group B (21 Dec 2026).
+namespace WcmeB74B
+{
+static constexpr std::array<uint32, 22> ChaosBolts = { 50796, 50865, 50866, 59170, 59171, 59172, 1150796, 1159170,
+    1159171, 1159172, 272774, 272777, 272778, 272779, 944811, 944812, 944813, 944814,
+    1571080, 1571082, 1571083, 1571084 };
+static constexpr std::array<uint32, 3> AbyssalInsightRanks = { 17806, 17807, 17808 };
+}
+
+class wcme_b74b_spell_data : public GlobalScript
+{
+public:
+    wcme_b74b_spell_data() : GlobalScript("wcme_b74b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (std::find(WcmeB74B::ChaosBolts.begin(), WcmeB74B::ChaosBolts.end(), info->Id) == WcmeB74B::ChaosBolts.end())
+            return;
+        info->AscensionIgnoreAbsorb = true;
+        info->AttributesEx4 |= SPELL_ATTR4_NO_CAST_LOG; // this core's "cannot be resisted"
+    }
+};
+
+// The per-level part of an aura is only worked out when the aura is applied.
+class wcme_b74b_hooks : public PlayerScript
+{
+public:
+    wcme_b74b_hooks() : PlayerScript("wcme_b74b_hooks", { PLAYERHOOK_ON_LEVEL_CHANGED }) { }
+
+    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override
+    {
+        for (uint32 rank : WcmeB74B::AbyssalInsightRanks)
+            if (Aura* insight = player->GetAura(rank, player->GetGUID()))
+                insight->RecalculateAmountOfEffects();
+    }
+};
+
+
+'@
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+Edit-B74B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @($loader, ($class + $loader)),
+    @($register, ($register + "    new wcme_b74b_spell_data();`n    new wcme_b74b_hooks();`n"))
+)
+}
