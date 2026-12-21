@@ -15,12 +15,12 @@
 --    attack power each add 4.725% per combo point, in place of the full spell power share it took whatever the
 --    points and the 7% attack power per point it took as an Eviscerate copy; Eviscerate's other modifiers still
 --    apply. Solar Burn's shares were already live in the core.
--- 5. Soulbender (talent 37132, 281467; Mystic Enchant 568, 81161): new proc rows (all effects switched off, so the
---    empty triggers never fire) let the scripts see Drain Soul damage, Life Tap casts and Shadowburn hits. With the
---    build Drain Soul damage or a Life Tap you cast adds a Soul Energy stack (281468; 81162 for the enchant), and your
---    next Shadowburn hit uses every stack: your party within 10 yards is healed for the stacks' first value and you
---    gain Soul Mending (281470; 881162) for 2% more healing done per stack. The enchant's 0.5 sec Shadowburn cooldown
---    cut per stack is its own modifier, live once stacks exist.
+-- 5. Soulbender (talent 37132, 281467, which Mystic Enchant 1693370 also offers; Mystic Enchant 568, 81161): new proc
+--    rows (all effects switched off, so the empty triggers never fire) let the scripts see Drain Soul damage, Life Tap
+--    casts and Shadowburn hits. With the build Drain Soul damage or a Life Tap you cast adds a Soul Energy stack
+--    (281468; 81162 for the enchant), and your next Shadowburn hit uses every stack: your party within 10 yards is
+--    healed for the stacks' first value and you gain Soul Mending (281470; 881162) for 2% more healing done per stack.
+--    The enchant's 0.5 sec Shadowburn cooldown cut per stack is its own modifier, live once stacks exist.
 -- Every row added here is listed in wcme_owned (the core has none for these ids). No core row is changed. Safe to run
 -- again: this file deletes its own rows before inserting. Not tested in game: unverified.
 
@@ -72,8 +72,9 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    Druid T8 bonus that casts 64801 keeps its own numbers): level + 1 plus 22.5% of spell power and 4.5% of attack
 --    power. The doubled Wild Growth target count was already live (spell_dru_wild_growth reads the modifier).
 -- 3. Spreading Tides (talent 36408, 270395; Mystic Enchant 1692866 is the same spell): with the build a critical
---    Healing Wave that heals for more than 0 on a target carrying your Riptide casts that Riptide on the ally with the
---    lowest health share within 15 yards of the healed target (the healed target counts, which refreshes its Riptide).
+--    Healing Wave (either Hero rank chain) that heals for more than 0 on a target carrying your Riptide casts that
+--    Riptide on the party or raid member or pet (never a totem) with the lowest health share within 15 yards of the
+--    healed target (the healed target counts, which refreshes its Riptide).
 --    The script replaces the core rule's trigger (270392, a 2 point heal and a dummy that never cast Riptide); before
 --    the build that trigger keeps firing as today.
 -- 4. Stampede (ability 41883, 290060; Mystic Enchant 4781 teaches it): the herd, its mark, its slow, the hit cap and
@@ -82,17 +83,18 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    Wrath's. No SQL here.
 -- 5. Steed of Glory (talent 41881, 291022; Mystic Enchant 1693466 is the same spell): while Divine Steed (291021) is
 --    up, the aura link grants Unstoppable Steed (291024: immune to roots and snares, live after a restart). Its pulse
---    marks enemies within 5 yards with 291019, copied here without its second effect (which granted a stack on every
---    pulse) and so that it neither pulls a monster into combat, cannot miss, and triggers no procs. With the build the
---    first mark on an enemy per steed grants one stack of 291018 (half a second more on your next Avenging Wrath, up
---    to 20 stacks: 10 sec), and casting Avenging Wrath uses the stacks up. The extra 3 sec of Divine Steed was live.
+--    (291025) marks enemies within 5 yards with 291019. Both are copied here so that they pull no monster (and not
+--    you) into combat, cannot miss and trigger no procs; the mark also loses its second effect (which granted a stack
+--    on every pulse) and lasts 10 sec, longer than the steed. With the build the first mark on an enemy per steed
+--    grants one stack of 291018 (half a second more on your next Avenging Wrath, up to 20 stacks: 10 sec), and casting
+--    Avenging Wrath uses the stacks up. The extra 3 sec of Divine Steed was live.
 -- Every row added here is listed in wcme_owned (the core has none for these ids). No core row is changed. Safe to run
 -- again: this file deletes its own rows before inserting. Not tested in game: unverified.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_dbc', 1190561), ('spell_dbc', 291019),
-    ('spell_bonus_data', 1190561), ('aura_link', 291022);
+    ('spell_dbc', 291025), ('spell_bonus_data', 1190561), ('aura_link', 291022);
 
-DELETE FROM `spell_dbc` WHERE `ID` IN (1190561, 291019);
+DELETE FROM `spell_dbc` WHERE `ID` IN (1190561, 291019, 291025);
 INSERT INTO `spell_dbc` VALUES
 (1190561, 0, 0, 0, 0, 0, 536870912, 1107296256, 0, 0, 67108864, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
 0, 0, 0, 0, 0, 101, 0, 80, 1, 0, 0, 0, 0, 0, 0, 0, 6, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -103,13 +105,21 @@ INSERT INTO `spell_dbc` VALUES
 '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 7, 0, 0, 0, 0, 1, 0, 0, 1.0, 1.0, 1.0,
 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0.188, 0.0, 0.0, 0, 0),
 (291019, 0, 0, 0, 384, 1024, 0, 458752, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 191, 0, 0, 0, 0, 0,
-0, 101, 0, 0, 0, 0, 32, 0, 0, 0, 0, 0, 13, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6,
+0, 101, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 13, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6,
 0, 0, 1, 0, 1, 0.0, 0.0, 0.0, -1, 0, -1, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0,
 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 'Steed of Glory ', '', '',
 '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '',
 '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '',
 '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1,
-0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
+0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
+(291025, 0, 0, 0, 384, 1024, 0, 458752, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 191, 0, 0, 0, 0, 0,
+0, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0,
+64, 0, 0, 1, 1, 1, 0.0, 0.0, 0.0, -1, -1, -1, 0, 0, 0, 22, 0, 0, 15, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0,
+0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 291019, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
+'Steed of Glory ', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '',
+'', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190,
+'', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 1.0,
+1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 1190561;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES

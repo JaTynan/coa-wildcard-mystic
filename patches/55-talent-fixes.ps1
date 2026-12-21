@@ -29635,9 +29635,9 @@ Set-Content $file $text -NoNewline
 # - Solar Strike (ability 36715, 274515 chain; Mystic Enchant 4568 teaches it): spell power and attack power each add
 #   0.04725 per combo point in place of the flat spell power share and Eviscerate's attack power per point
 #   (wcme_b54a_spell_data, spell_wcme_b54a_solar_strike).
-# - Soulbender (talent 37132, 281467; Mystic Enchant 568, 81161): Drain Soul damage or a Life Tap you cast adds a Soul
-#   Energy stack (281468, 81162) (spell_wcme_b54a_soulbender); your next Shadowburn hit spends them all to heal your
-#   party nearby and grant Soul Mending (spell_wcme_b54a_soul_energy).
+# - Soulbender (talent 37132, 281467, also Mystic Enchant 1693370; Mystic Enchant 568, 81161): Drain Soul damage or a
+#   Life Tap you cast adds a Soul Energy stack (281468, 81162) (spell_wcme_b54a_soulbender); your next Shadowburn hit
+#   spends them all to heal your party nearby and grant Soul Mending (spell_wcme_b54a_soul_energy).
 Write-Host "Patch: ability review batch 54 group A (Sindragosa's Ire, Solar Fury, Solar Nova, Solar Strike, Soulbender)"
 & {
 $file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
@@ -29858,15 +29858,15 @@ class spell_wcme_b54a_soul_energy : public AuraScript
 class wcme_b54a_hooks : public AllSpellScript
 {
 public:
-    wcme_b54a_hooks() : AllSpellScript("wcme_b54a_hooks", { ALLSPELLHOOK_ON_CRIT_CHANCE }) { }
+    wcme_b54a_hooks() : AllSpellScript("wcme_b54a_hooks", { ALLSPELLHOOK_ON_CALCULATED_TARGET }) { }
 
-    void OnSpellCritChance(Spell* spell, Unit* target, float& chance) override
+    void OnSpellCalculatedTarget(Spell* spell, Unit* target, TargetInfo& hit) override
     {
         if (!spell || !target || !WcmeB54A::IsOneOf(WcmeB54A::SolarNovas, spell->GetSpellInfo()->Id))
             return;
         uint32 const type = target->GetCreatureType();
         if (type == CREATURE_TYPE_UNDEAD || type == CREATURE_TYPE_DEMON)
-            chance = 100.0f;
+            hit.crit = true;
     }
 };
 
@@ -29901,8 +29901,8 @@ Set-Content $file $text -NoNewline
 #   full stacks (spell_wcme_b54b_forest_lifebloom) and Rejuvenation also heals at once through 1190561
 #   (spell_wcme_b54b_forest_rejuvenation).
 # - Spreading Tides (talent 36408, 270395 and Mystic Enchant 1692866): a critical Healing Wave with effective healing on
-#   a target carrying your Riptide casts that Riptide on the lowest-health ally within 15 yards of the healed target,
-#   the healed one included (spell_wcme_b54b_spreading_tides; the core rule's 270392 no longer fires).
+#   a target carrying your Riptide casts that Riptide on the lowest-health group player or pet within 15 yards of the
+#   healed target, the healed one included (spell_wcme_b54b_spreading_tides; the core rule's 270392 no longer fires).
 # - Stampede (ability 41883, 290060; Mystic Enchant 4781 teaches it): Longevity shortens its cooldown
 #   (wcme_b54b_spell_mods).
 # - Steed of Glory (talent 41881, 291022 and Mystic Enchant 1693466): each enemy marked by Unstoppable Steed's pulse
@@ -29925,6 +29925,9 @@ static constexpr std::array<uint32, 2> SingleMindedFuryActive = { { 988258, 1988
 static constexpr uint32 SpiritOfTheForest = 283800;
 static constexpr uint32 ForestRejuvenation = 1190561;
 static constexpr float SpreadingTidesYards = 15.0f;
+static constexpr std::array<uint32, 28> HealingWaves = { { 331, 332, 547, 913, 939, 959, 8005, 10395, 10396, 25357,
+    25391, 25396, 49272, 49273, 1100331, 1100332, 1100547, 1100913, 1100939, 1100959, 1108005, 1110395, 1110396,
+    1125357, 1125391, 1125396, 1149272, 1149273 } };
 static constexpr std::array<uint32, 10> Riptides = { { 61295, 61310, 300910, 300911, 300912, 300913, 300914, 61299,
     61300, 61301 } };
 static constexpr uint32 Stampede = 290060;
@@ -29954,7 +29957,8 @@ Unit* LowestHealthAlly(Unit* shaman, Unit* healed)
     Cell::VisitObjects(healed, searcher, SpreadingTidesYards);
     Unit* lowest = healed;
     for (Unit* ally : nearby)
-        if (ally->IsAlive() && ally->IsInRaidWith(shaman) && ally->GetHealthPct() < lowest->GetHealthPct())
+        if (ally->IsAlive() && (ally->IsPlayer() || ally->IsPet()) && ally->IsInRaidWith(shaman) &&
+            ally->GetHealthPct() < lowest->GetHealthPct())
             lowest = ally;
     return lowest;
 }
@@ -29992,7 +29996,7 @@ class spell_wcme_b54b_forest_lifebloom : public SpellScript
     {
         Unit* caster = GetCaster();
         Unit* target = GetHitUnit();
-        if (!caster || !target || !caster->HasAura(WcmeB54B::SpiritOfTheForest))
+        if (!caster || !target || GetSpell()->IsTriggered() || !caster->HasAura(WcmeB54B::SpiritOfTheForest))
             return;
         uint8 const full = uint8(std::max<uint32>(1, GetSpellInfo()->StackAmount));
         Aura* lifebloom = target->GetAura(GetSpellInfo()->Id, caster->GetGUID());
@@ -30019,7 +30023,8 @@ class spell_wcme_b54b_forest_rejuvenation : public SpellScript
     {
         Unit* caster = GetCaster();
         Unit* target = GetHitUnit();
-        if (caster && target && target->IsAlive() && caster->HasAura(WcmeB54B::SpiritOfTheForest))
+        if (caster && target && target->IsAlive() && !GetSpell()->IsTriggered() &&
+            caster->HasAura(WcmeB54B::SpiritOfTheForest))
             caster->CastSpell(target, WcmeB54B::ForestRejuvenation, true);
     }
 
@@ -30042,7 +30047,7 @@ class spell_wcme_b54b_spreading_tides : public AuraScript
             return false;
         SpellInfo const* spell = eventInfo.GetSpellInfo();
         Unit* healed = eventInfo.GetActionTarget();
-        if (!spell || !healed || !healed->IsAlive() || std::strcmp(spell->SpellName[0], "Healing Wave") != 0)
+        if (!spell || !healed || !healed->IsAlive() || !WcmeB54B::IsOneOf(WcmeB54B::HealingWaves, spell->Id))
             return false;
         uint32 const riptide = WcmeB54B::RiptideFrom(healed, shaman);
         if (riptide)
