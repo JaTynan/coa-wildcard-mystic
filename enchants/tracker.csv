@@ -503,7 +503,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1181450,Vigilant Vanguard,Epic,202590,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1760200,Wind Lash,Legendary,200925,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1544910,Wraithweaver: Shadow Orbs,Legendary,201564,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1327816,Blessed Recovery,Rare,1013851,needs-code,leftover,broken,,,,,
+1327816,Blessed Recovery,Rare,1013851,needs-code,leftover,unverified,"review batch 65: proc row and spell_wcme_b65a_blessed_recovery_enchant added (rolling heal through 1127818, idle while any Blessed Recovery rank is known); class mask Priest, so not offered to Heroes; needs the build",,383-review-batch65.sql; patches/55-talent-fixes.ps1,,
 81099,Duelist,Epic,1175927,needs-code,leftover,broken,,,,,
 275397,Hot Hands,Epic,201189,needs-code,leftover,broken,,,,,
 1575104,Hot Hands,Legendary,200730,needs-code,leftover,broken,,,,,
