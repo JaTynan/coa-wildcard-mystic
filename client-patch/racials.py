@@ -177,3 +177,13 @@ CASTER_AURA_STATE = 20
 FORBIDDEN_RITUAL_TOP_RANKS = {spell: {CASTER_AURA_STATE: 0} for spell in (280077, 280078, 280079)}
 assert not set(FORBIDDEN_RITUAL_TOP_RANKS) & set(VALUES), 'a Forbidden Ritual rank already has values in VALUES'
 VALUES.update(FORBIDDEN_RITUAL_TOP_RANKS)
+
+# Not a race kit: the Throw every Hero learns (2764) is a classless spell, so the client never applied Throwing
+# Specialization's range (Rogue family, class mask word 0 0x1) to it and refused a throw past 30 yards. It gets the
+# family and class mask the CoA Throw (1102764) already carries. The server keeps 2764 classless and adds the range in
+# patches/55-talent-fixes.ps1 (batch 66 group A, wcme_b66a_throw_range); the client only needs it for its own range
+# check and tooltip.
+FAMILY, FAMILY_FLAGS_0 = 208, 209
+THROW = {2764: {FAMILY: 8, FAMILY_FLAGS_0: 0x1}}
+assert not set(THROW) & set(VALUES), 'Throw already has values in VALUES'
+VALUES.update(THROW)
