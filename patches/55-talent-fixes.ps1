@@ -32534,3 +32534,505 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    new wcme_b58b_spell_data();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 59 group A (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - A New Dawn (talent 41345, 760189-760191; Mystic Enchant copy 1180430): the heal-taken buff its Light of Dawn leaves
+#   (760192, the enchant's 1180431) adds its 20% to the caster's next direct Flash of Light, Holy Light or Holy Shock
+#   heal on that ally and is used up by it (wcme_b59a_hooks).
+# - Light of Dawn (ability 41293, 760106 and 760134-760141; CoA 2110106 chain): only injured allies are healed, the most
+#   injured first when more than the target cap stand in the cone (spell_wcme_b59a_light_of_dawn).
+# - Inner Light (talent 41873, 410010-410012): its second value raises Shield of Righteousness's self-heal (53600, the
+#   patch 55 heal) (wcme_b59a_hooks).
+# - Void Eruption (ability 41296, 760122 and 760142-760148): each enemy hit adds 0.5 sec to the Void buff (760185),
+#   and in Shadowform puts the highest Shadow Word: Pain the priest knows on it (spell_wcme_b59a_void_eruption); the
+#   buff's third value raises the caster's periodic Shadow priest damage (wcme_b59a_hooks).
+# - Combat Readiness (ability 41951, 86378; CoA 1436378, the copy Mystic Enchant 1234954 teaches; 993031): each spell or
+#   attack that hits adds a Combat Insight stack (spell_wcme_b59a_combat_readiness); the stack's first value counts
+#   against monsters and its third against players (wcme_b59a_hooks); the buff ends when its unattacked timer (886378,
+#   2236378) runs out (spell_wcme_b59a_combat_readiness_idle).
+Write-Host ("Patch: ability review batch 59 group A (A New Dawn, Light of Dawn, Inner Light, Void Eruption, " +
+    "Combat Readiness)")
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 59 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB59A
+{
+static constexpr std::array<uint32, 2> NewDawnBuffs = { { 760192, 1180431 } };
+static constexpr std::array<char const*, 3> NewDawnHeals = { { "Flash of Light", "Holy Light", "Holy Shock" } };
+static constexpr uint32 ShieldOfRighteousnessHeal = 53600;
+static constexpr std::array<uint32, 3> InnerLights = { { 410010, 410011, 410012 } };
+static constexpr uint32 VoidPower = 760185;
+static constexpr int32 VoidPowerPerEnemyMs = 500;
+static constexpr std::array<uint32, 24> ShadowWordPains = { { 48125, 48124, 25368, 25367, 10894, 10893, 10892, 2767,
+    992, 970, 594, 589, 1148125, 1148124, 1125368, 1125367, 1110894, 1110893, 1110892, 1102767, 1100992, 1100970,
+    1100594, 1100589 } };
+static constexpr std::array<uint32, 2> CombatInsights = { { 86379, 1436379 } };
+static constexpr std::array<uint32, 3> CombatReadiness = { { 86378, 993031, 1436378 } };
+
+bool IsNewDawnHeal(SpellInfo const* spell)
+{
+    char const* name = spell->SpellName[0];
+    if (!name || !spell->HasEffect(SPELL_EFFECT_HEAL))
+        return false;
+    for (char const* heal : NewDawnHeals)
+        if (!std::strcmp(name, heal))
+            return true;
+    return false;
+}
+
+uint32 WithoutInsightShare(Unit* target, Unit* attacker, uint32 damage)
+{
+    if (!target || !attacker || !damage || target == attacker || !target->IsPlayer())
+        return damage;
+    for (uint32 id : CombatInsights)
+    {
+        Aura const* insight = target->GetAura(id);
+        if (!insight)
+            continue;
+        AuraEffect const* unused = insight->GetEffect(attacker->IsControlledByPlayer() ? EFFECT_0 : EFFECT_2);
+        if (!unused || !insight->GetEffect(EFFECT_2) || unused->GetAuraType() != SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN ||
+            unused->GetAmount() >= 0 || unused->GetAmount() <= -100)
+            continue;
+        damage = uint32(std::min<int64>(UINT32_MAX, int64(damage) * 100 / (100 + unused->GetAmount())));
+    }
+    return damage;
+}
+}
+
+class spell_wcme_b59a_light_of_dawn : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b59a_light_of_dawn);
+
+    void PickInjured(std::list<WorldObject*>& targets)
+    {
+        targets.remove_if([](WorldObject* object)
+        {
+            Unit const* ally = object->ToUnit();
+            return !ally || ally->IsFullHealth();
+        });
+        uint32 const cap = GetSpellValue()->MaxAffectedTargets;
+        if (!cap || targets.size() <= cap)
+            return;
+        targets.sort([](WorldObject* left, WorldObject* right)
+        {
+            return left->ToUnit()->GetHealthPct() < right->ToUnit()->GetHealthPct();
+        });
+        targets.resize(cap);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b59a_light_of_dawn::PickInjured, EFFECT_0,
+            TARGET_UNIT_CONE_ALLY);
+    }
+};
+
+class spell_wcme_b59a_void_eruption : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b59a_void_eruption);
+
+    uint32 _enemiesHit = 0;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB59A::VoidPower });
+    }
+
+    void ExtendAndSpread(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* enemy = GetHitUnit();
+        if (!caster || !enemy || enemy == caster)
+            return;
+        if (Aura* power = caster->GetAura(WcmeB59A::VoidPower, caster->GetGUID()))
+        {
+            ++_enemiesHit;
+            int32 const base = power->GetSpellInfo()->GetMaxDuration();
+            int32 const left = _enemiesHit == 1 ? std::min(power->GetDuration(), base) : power->GetDuration();
+            power->SetMaxDuration(base + int32(_enemiesHit) * WcmeB59A::VoidPowerPerEnemyMs);
+            power->SetDuration(left + WcmeB59A::VoidPowerPerEnemyMs);
+        }
+        Player* priest = caster->ToPlayer();
+        if (!priest || priest->GetShapeshiftForm() != FORM_SHADOW)
+            return;
+        for (uint32 pain : WcmeB59A::ShadowWordPains)
+            if (priest->HasSpell(pain))
+            {
+                priest->AddAura(pain, enemy);
+                return;
+            }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b59a_void_eruption::ExtendAndSpread, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class spell_wcme_b59a_combat_readiness : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b59a_combat_readiness);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        Unit* attacker = eventInfo.GetActor();
+        uint32 const insight = GetSpellInfo()->Effects[EFFECT_0].TriggerSpell;
+        if (!attacker || attacker == owner || !owner->IsAlive() || !sSpellMgr->GetSpellInfo(insight))
+            return false;
+        uint32 const readiness = GetId();
+        owner->m_Events.AddEventAtOffset([owner, readiness, insight]()
+        {
+            if (owner->IsAlive() && owner->HasAura(readiness))
+                owner->CastSpell(owner, insight, true);
+        }, 0ms);
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b59a_combat_readiness::CheckProc);
+    }
+};
+
+class spell_wcme_b59a_combat_readiness_idle : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b59a_combat_readiness_idle);
+
+    void EndReadiness(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
+            return;
+        Unit* owner = GetTarget();
+        for (uint32 id : WcmeB59A::CombatReadiness)
+            owner->RemoveAurasDueToSpell(id, owner->GetGUID());
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b59a_combat_readiness_idle::EndReadiness, EFFECT_0,
+            SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class wcme_b59a_hooks : public UnitScript
+{
+public:
+    wcme_b59a_hooks() : UnitScript("wcme_b59a_hooks", true, { UNITHOOK_MODIFY_HEAL_RECEIVED,
+        UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK, UNITHOOK_MODIFY_MELEE_DAMAGE,
+        UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifyHealReceived(Unit* healer, Unit* target, uint32& heal, SpellInfo const* spellInfo) override
+    {
+        if (!heal || !healer || !target || !spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_PALADIN)
+            return;
+        if (spellInfo->Id == WcmeB59A::ShieldOfRighteousnessHeal && healer == target)
+        {
+            for (uint32 id : WcmeB59A::InnerLights)
+                if (AuraEffect const* innerLight = healer->GetAuraEffect(id, EFFECT_1, healer->GetGUID()))
+                {
+                    heal = uint32(std::min<int64>(UINT32_MAX, int64(heal) * (100 + innerLight->GetAmount()) / 100));
+                    break;
+                }
+            return;
+        }
+        for (uint32 id : WcmeB59A::NewDawnBuffs)
+        {
+            Aura* dawn = target->GetAura(id, healer->GetGUID());
+            if (!dawn)
+                continue;
+            AuraEffect const* bonus = dawn->GetEffect(EFFECT_0);
+            if (!bonus || !WcmeB59A::IsNewDawnHeal(spellInfo))
+                return;
+            heal = uint32(std::min<int64>(UINT32_MAX, int64(heal) * (100 + bonus->GetAmount()) / 100));
+            dawn->Remove();
+            return;
+        }
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage,
+        SpellInfo const* spellInfo) override
+    {
+        if (!spellInfo || !damage || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) ||
+            spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH))
+            return;
+        damage = WcmeB59A::WithoutInsightShare(target, attacker, damage);
+        if (!attacker || spellInfo->SpellFamilyName != SPELLFAMILY_PRIEST ||
+            !(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW))
+            return;
+        if (AuraEffect const* power = attacker->GetAuraEffect(WcmeB59A::VoidPower, EFFECT_2, attacker->GetGUID()))
+            if (power->GetAmount() > 0)
+                damage = uint32(std::min<int64>(UINT32_MAX, int64(damage) * (100 + power->GetAmount()) / 100));
+    }
+
+    void ModifyMeleeDamage(Unit* target, Unit* attacker, uint32& damage) override
+    {
+        damage = WcmeB59A::WithoutInsightShare(target, attacker, damage);
+    }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* /*spellInfo*/) override
+    {
+        if (damage > 0)
+            damage = int32(std::min<uint32>(INT32_MAX,
+                WcmeB59A::WithoutInsightShare(target, attacker, uint32(damage))));
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b59a_light_of_dawn);`n" +
+    "    RegisterSpellScript(spell_wcme_b59a_void_eruption);`n" +
+    "    RegisterSpellScript(spell_wcme_b59a_combat_readiness);`n" +
+    "    RegisterSpellScript(spell_wcme_b59a_combat_readiness_idle);`n" +
+    "    new wcme_b59a_hooks();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 59 group B (21 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Meditate (ability 42108, 965426): each tick restores the spell's percent of base mana instead of a flat amount
+#   (spell_wcme_b59b_meditate_mana), and it lasts 6 sec per combo point spent (spell_wcme_b59b_meditate).
+# - Smoke Bomb (ability 41952, 954501; the 2304501 copy): the cloud marks allies as well as enemies inside it
+#   (wcme_b59b_spell_data), and an enemy of its caster cannot aim a single-target spell into or out of it
+#   (wcme_b59b_hooks), the Witch Hunter smoke's rule.
+# - Roll the Bones (ability 41290, 760080): Ruthless Precision (760088, 760089) gives a finishing move you cast its
+#   second value's chance to keep every combo point it spent (spell_wcme_b59b_ruthless_precision).
+# - Booming Echoes (talent 41033, rank 3 863372): a Flame Shock grants the Fire buff (863376), a Frost Shock the Frost
+#   buff (863377), other shocks the Nature buff (863375); none is used up by the next Flame Shock
+#   (spell_wcme_b59b_booming_echoes); Elemental Assassin's bonus reaches all three.
+# - Capacitor Totem (ability 41956, 954518-954594; the 2304518 chain): Static Charge (954519, 2304519) deals four
+#   times its damage to monsters whose template makes them immune to stuns (spell_wcme_b59b_static_charge).
+Write-Host "Patch: ability review batch 59 group B (Meditate, Smoke Bomb, Roll the Bones, Booming Echoes, Capacitor Totem)"
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$echo = "        else if (effect->GetId() == 863375)`n"
+if (([regex]::Matches($text, [regex]::Escape($echo))).Count -ne 1) {
+    throw "Core changed: WcmeEnchantScripts.cpp has no single Elemental Assassin bonus for Booming Echoes"
+}
+$echoes = "        else if (effect->GetId() == 863375 || effect->GetId() == 863376 || effect->GetId() == 863377)`n"
+$text = $text.Replace($echo, $echoes)
+Set-Content $file $text -NoNewline
+}
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 59 group B (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB59B
+{
+static constexpr std::array<uint32, 2> SmokeBombs = { { 954501, 2304501 } };
+static constexpr uint32 SmokeBombWithoutAllyMarker = 954501;
+static constexpr uint32 BoomingEchoesNature = 863375;
+static constexpr uint32 BoomingEchoesFire = 863376;
+static constexpr uint32 BoomingEchoesFrost = 863377;
+static constexpr int32 StaticChargeStunImmuneFactor = 4;
+
+bool AimsAcrossSmoke(Unit const* attacker, Unit const* target)
+{
+    for (Unit const* unit : { attacker, target })
+        for (uint32 smoke : SmokeBombs)
+        {
+            auto const marks = unit->GetAppliedAuras().equal_range(smoke);
+            for (auto mark = marks.first; mark != marks.second; ++mark)
+            {
+                Unit* bomber = mark->second->GetBase()->GetCaster();
+                if (!bomber || !bomber->IsHostileTo(attacker))
+                    continue;
+                DynamicObject* cloud = bomber->GetDynObject(smoke);
+                if (cloud && cloud->IsWithinDistInMap(attacker, cloud->GetRadius()) !=
+                    cloud->IsWithinDistInMap(target, cloud->GetRadius()))
+                    return true;
+            }
+        }
+    return false;
+}
+}
+
+class spell_wcme_b59b_meditate : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b59b_meditate);
+
+    void LastPerComboPoint()
+    {
+        Unit* caster = GetCaster();
+        Aura* meditate = GetHitAura();
+        if (!caster || !meditate || meditate->GetMaxDuration() <= 0)
+            return;
+        uint8 const points = caster->GetComboPoints();
+        if (points < 2)
+            return;
+        int32 const duration = meditate->GetMaxDuration() * points;
+        meditate->SetMaxDuration(duration);
+        meditate->SetDuration(duration);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b59b_meditate::LastPerComboPoint);
+    }
+};
+
+class spell_wcme_b59b_meditate_mana : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b59b_meditate_mana);
+
+    void ShareOfBaseMana(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = false;
+        if (Unit* owner = GetUnitOwner())
+            amount = int32(CalculatePct(owner->GetCreateMana(), amount));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b59b_meditate_mana::ShareOfBaseMana, EFFECT_0,
+            SPELL_AURA_PERIODIC_ENERGIZE);
+    }
+};
+
+class spell_wcme_b59b_ruthless_precision : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b59b_ruthless_precision);
+
+    Spell const* _finisher = nullptr;
+    ObjectGuid _holder;
+    uint8 _points = 0;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Spell const* cast = eventInfo.GetProcSpell();
+        if (!spell || !cast || eventInfo.GetActor() != owner || !spell->NeedsComboPoints())
+            return false;
+        if (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST)
+        {
+            _finisher = nullptr;
+            AuraEffect const* retain = GetEffect(EFFECT_1);
+            Unit* holder = owner->GetComboTarget();
+            uint8 const points = owner->GetComboPoints();
+            if (cast->IsTriggered() || !retain || !holder || !points || !roll_chance_i(retain->GetAmount()))
+                return false;
+            _finisher = cast;
+            _holder = holder->GetGUID();
+            _points = points;
+            return false;
+        }
+        if (!(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_FINISH) || cast != _finisher)
+            return false;
+        _finisher = nullptr;
+        Unit* holder = ObjectAccessor::GetUnit(*owner, _holder);
+        if (!holder || !holder->IsAlive())
+            return false;
+        uint8 const left = owner->GetComboPoints(holder);
+        if (left < _points)
+            owner->AddComboPoints(holder, int8(_points - left));
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b59b_ruthless_precision::CheckProc);
+    }
+};
+
+class spell_wcme_b59b_booming_echoes : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b59b_booming_echoes);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB59B::BoomingEchoesNature, WcmeB59B::BoomingEchoesFire,
+            WcmeB59B::BoomingEchoesFrost });
+    }
+
+    void EchoShockSchool(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        SpellInfo const* shock = eventInfo.GetSpellInfo();
+        if (!owner || !shock)
+            return;
+        uint32 const school = shock->GetSchoolMask();
+        uint32 const echo = (school & SPELL_SCHOOL_MASK_FIRE) ? WcmeB59B::BoomingEchoesFire :
+            (school & SPELL_SCHOOL_MASK_FROST) ? WcmeB59B::BoomingEchoesFrost : WcmeB59B::BoomingEchoesNature;
+        owner->CastSpell(owner, echo, true);
+        if (Aura* buff = owner->GetAura(echo, owner->GetGUID()))
+            buff->SetCharges(0);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b59b_booming_echoes::EchoShockSchool, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b59b_static_charge : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b59b_static_charge);
+
+    void StrikeStunImmune(SpellEffIndex /*effIndex*/)
+    {
+        Creature* target = GetHitCreature();
+        if (target && target->HasMechanicTemplateImmunity(1ULL << MECHANIC_STUN))
+            SetHitDamage(GetHitDamage() * WcmeB59B::StaticChargeStunImmuneFactor);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b59b_static_charge::StrikeStunImmune, EFFECT_1,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+class wcme_b59b_spell_data : public GlobalScript
+{
+public:
+    wcme_b59b_spell_data() : GlobalScript("wcme_b59b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == WcmeB59B::SmokeBombWithoutAllyMarker)
+            info->Effects[EFFECT_2].TargetB = SpellImplicitTargetInfo(TARGET_DEST_DYNOBJ_ALLY);
+    }
+};
+
+class wcme_b59b_hooks : public UnitScript
+{
+public:
+    wcme_b59b_hooks() : UnitScript("wcme_b59b_hooks", true, { UNITHOOK_CAN_UNIT_ATTACK }) { }
+
+    bool CanUnitAttack(Unit const* attacker, Unit const* target, SpellInfo const* spell) override
+    {
+        if (!spell || !attacker || !target || attacker == target || spell->IsAffectingArea() ||
+            !attacker->IsInWorld() || !target->IsInWorld() || !attacker->IsInMap(target))
+            return true;
+        return !WcmeB59B::AimsAcrossSmoke(attacker, target);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b59b_meditate);`n" +
+    "    RegisterSpellScript(spell_wcme_b59b_meditate_mana);`n" +
+    "    RegisterSpellScript(spell_wcme_b59b_ruthless_precision);`n" +
+    "    RegisterSpellScript(spell_wcme_b59b_booming_echoes);`n" +
+    "    RegisterSpellScript(spell_wcme_b59b_static_charge);`n" +
+    "    new wcme_b59b_spell_data();`n" +
+    "    new wcme_b59b_hooks();`n")
+Set-Content $file $text -NoNewline
+}
