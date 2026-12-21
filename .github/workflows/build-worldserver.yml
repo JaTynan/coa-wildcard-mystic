@@ -300,8 +300,9 @@ jobs:
         working-directory: core
         run: |
           # AscensionAdventurerCache.cpp outgrew the 65,279-section object limit (C1128, build #109, 21 December); the
-          # core passes /bigobj only to Debug builds, so give it to every compile through MSVC's CL variable.
-          $env:CL = '/bigobj'
+          # core passes /bigobj only to Debug builds, so give it to every compile through MSVC's CL variable. Windows
+          # 10 as the target (_WIN32_WINNT) ends Boost.Asio's "assuming Windows 7" notice; the server VM runs Windows 10+.
+          $env:CL = '/bigobj /D_WIN32_WINNT=0x0A00'
           cmake --build build --target worldserver -j 4
           if ($LASTEXITCODE) { throw 'Build failed.' }
 
