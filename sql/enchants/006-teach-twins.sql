@@ -78,7 +78,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (997294, 1590635, 'Zulian Guardian teaches Zulian Guardian, as twin 1591144 does'),
 (832617, 1569011, 'Astral Storm teaches Astral Storm, as twin 1590906 does'),
 (978724, 1574754, 'Bulwark teaches Bulwark, as twin 1590962 does'),
-(986008, 1576573, 'Carnage Incarnate teaches Carnage Incarnate, as twin 1590982 does'),
 (977727, 1572102, 'Crimson Champion teaches Crimson Champion, as twin 1590926 does'),
 (84806, 1568346, 'Fel Strike teaches Fel Strike, as twin 1590951 does'),
 (81190, 1567159, 'Holy Supernova teaches Holy Supernova, as twin 1590947 does'),

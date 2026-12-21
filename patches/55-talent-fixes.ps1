@@ -39022,3 +39022,284 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    new wcme_b72b_hooks();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 73 group A (21 Dec 2026; defects the last batches noted). Bound in the batch's
+# sql/enchants rows.
+# - Calibrate Aim (849100, taught by the Mystic Enchant 986100): a Shot started in the middle third of the channel
+#   gives Calibrated (849081) when it goes off; one started before or after that shows Too Eager (849080) or Too
+#   Restrained (849082). The channel leaves a hidden mark (1191020) naming the result as it breaks; the Shot spends it.
+# - Carnage Incarnate (Mystic Enchant 986008): a Swipe (Bear) that hits while Taste for Blood is up spends it, adds
+#   threat (as 276202, the sibling enchant's helper, gives) and draws one Consume Blood (986021) per enemy hit; Maul
+#   and each Rend (Carnage) tick on a monster have a 50% chance to draw one; the 12th becomes Carnage Incarnate
+#   (986009), with Enrage if known. Rend (Carnage) (986011) ticks for the rank your level allows and can crit with one
+#   two-handed weapon, like Rend. The heal that spends the stacks is data.
+# - Celestial Fury (Mystic Enchant 986118): data only. Stat to spell power auras: nothing (only Fel Armor needed it).
+Write-Host ("Patch: ability review batch 73 group A (Calibrate Aim grants Calibrated, Carnage Incarnate draws" +
+    " Consume Blood)")
+& {
+function Edit-B73A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B73A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @("                            276204u, 1576594u })`n",
+        "                            276204u, 1576594u, 986011u })`n")
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 73 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB73A
+{
+static constexpr uint32 AimMark = 1191020;
+static constexpr uint32 AimGauge = 849101;
+static constexpr uint32 Calibrated = 849081;
+static constexpr uint32 TooEager = 849080;
+static constexpr uint32 TooRestrained = 849082;
+
+static constexpr uint32 CarnageEnchant = 986008;
+static constexpr uint32 CarnageForm = 986009;
+static constexpr uint32 ConsumeBlood = 986021;
+static constexpr uint32 TasteForBlood = 60503;
+static constexpr uint32 SwipeThreat = 276202;
+static constexpr uint32 Enrage = 5229;
+static constexpr int32 DrawChance = 50;
+
+static bool InBearForm(Unit const* unit)
+{
+    return unit->GetShapeshiftForm() == FORM_BEAR || unit->GetShapeshiftForm() == FORM_DIREBEAR;
+}
+
+static bool Named(SpellInfo const* info, std::string_view name)
+{
+    char const* const own = info->SpellName[LOCALE_enUS];
+    return own && name == own;
+}
+
+static void DrawBlood(Unit* owner)
+{
+    owner->CastSpell(owner, ConsumeBlood, true);
+    Aura* blood = owner->GetAura(ConsumeBlood);
+    if (!blood || blood->GetStackAmount() < blood->GetSpellInfo()->StackAmount)
+        return;
+    blood->Remove();
+    owner->CastSpell(owner, CarnageForm, true);
+    if (Player* player = owner->ToPlayer())
+        if (player->HasSpell(Enrage))
+            player->CastSpell(player, Enrage, true);
+}
+}
+
+// Calibrate Aim (849100): when a cast or a move breaks the channel, a hidden mark names what a Shot would earn now.
+class spell_wcme_b73a_calibrate_aim : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b73a_calibrate_aim);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB73A::AimMark, WcmeB73A::Calibrated, WcmeB73A::TooEager,
+            WcmeB73A::TooRestrained });
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* owner = GetTarget();
+        int32 const total = GetMaxDuration();
+        int32 const left = GetDuration();
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_CANCEL || total <= 0 || left <= 0 ||
+            !owner->IsAlive())
+            return;
+        uint32 const result = left * 3 > total * 2 ? WcmeB73A::TooEager :
+            left * 3 < total ? WcmeB73A::TooRestrained : WcmeB73A::Calibrated;
+        owner->CastCustomSpell(WcmeB73A::AimMark, SPELLVALUE_BASE_POINT0, int32(result), owner, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b73a_calibrate_aim::HandleRemove, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// The mark lasts a tenth of a second, so only the Shot that broke the channel finds it; a Shot with a cast time keeps
+// it until it goes off.
+class wcme_b73a_hooks : public AllSpellScript
+{
+public:
+    wcme_b73a_hooks() : AllSpellScript("wcme_b73a_hooks", { ALLSPELLHOOK_ON_PREPARE, ALLSPELLHOOK_ON_CAST }) { }
+
+    void OnSpellPrepare(Spell* spell, Unit* caster, SpellInfo const* info) override
+    {
+        if (!IsShot(spell, caster, info) || spell->GetCastTime() <= 0)
+            return;
+        if (Aura* mark = caster->GetAura(WcmeB73A::AimMark))
+            mark->SetDuration(spell->GetCastTime() + 2 * IN_MILLISECONDS);
+    }
+
+    void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* info, bool /*skipCheck*/) override
+    {
+        if (!IsShot(spell, caster, info))
+            return;
+        AuraEffect const* mark = caster->GetAuraEffect(WcmeB73A::AimMark, EFFECT_0);
+        if (!mark)
+            return;
+        uint32 const result = uint32(mark->GetAmount());
+        caster->RemoveAurasDueToSpell(WcmeB73A::AimMark);
+        caster->RemoveAurasDueToSpell(WcmeB73A::AimGauge);
+        caster->CastSpell(caster, result, true);
+    }
+
+private:
+    static bool IsShot(Spell* spell, Unit* caster, SpellInfo const* info)
+    {
+        return info && info->DmgClass == SPELL_DAMAGE_CLASS_RANGED && caster && caster->IsPlayer() && spell &&
+            !spell->IsTriggered() && !info->IsAutoRepeatRangedSpell() && !info->IsPositive();
+    }
+};
+
+// Carnage Incarnate (Mystic Enchant 986008): Swipe (Bear) with Taste for Blood, and Maul, draw blood. Its proc row
+// lets only druid spells with their class flags through.
+class spell_wcme_b73a_draw_blood : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b73a_draw_blood);
+
+    TimePoint _swipe = TimePoint::min();
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB73A::ConsumeBlood, WcmeB73A::CarnageForm, WcmeB73A::SwipeThreat });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        SpellInfo const* info = eventInfo.GetSpellInfo();
+        if (!info || !WcmeB73A::InBearForm(owner))
+            return false;
+        if (WcmeB73A::Named(info, "Maul"))
+            return roll_chance_i(WcmeB73A::DrawChance);
+        // Every enemy of one Swipe is hit in the same server tick; the first hit spends Taste for Blood for all.
+        return WcmeB73A::Named(info, "Swipe (Bear)") &&
+            (_swipe == GameTime::Now() || owner->HasAura(WcmeB73A::TasteForBlood));
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        if (WcmeB73A::Named(eventInfo.GetSpellInfo(), "Swipe (Bear)"))
+        {
+            if (_swipe != GameTime::Now())
+            {
+                _swipe = GameTime::Now();
+                if (Aura* taste = owner->GetAura(WcmeB73A::TasteForBlood))
+                    taste->Remove();
+            }
+            Unit* enemy = eventInfo.GetActionTarget();
+            SpellInfo const* threat = sSpellMgr->GetSpellInfo(WcmeB73A::SwipeThreat);
+            if (enemy && threat && enemy->CanHaveThreatList())
+                enemy->GetThreatMgr().AddThreat(owner, float(threat->Effects[EFFECT_0].CalcValue(owner)));
+        }
+        WcmeB73A::DrawBlood(owner);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b73a_draw_blood::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b73a_draw_blood::HandleProc);
+    }
+};
+
+// Rend (Carnage) (986011 and ranks): the enchant always shows rank 1 in Rend's place, so it ticks for the highest
+// rank the caster's level allows; with the enchant, a tick on a monster may draw blood.
+class spell_wcme_b73a_rend_carnage : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b73a_rend_carnage);
+
+    void CalcAmount(AuraEffect const* aurEff, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        SpellInfo const* best = GetSpellInfo();
+        for (SpellInfo const* rank = best->GetNextRankSpell(); rank && rank->SpellLevel <= caster->GetLevel();
+             rank = rank->GetNextRankSpell())
+            best = rank;
+        if (best != GetSpellInfo())
+        {
+            // The amount already holds rank 1's talent bonuses, so the extra base damage takes them too.
+            float extra = float(best->Effects[EFFECT_0].CalcValue(caster) -
+                GetSpellInfo()->Effects[EFFECT_0].CalcValue(caster));
+            extra *= aurEff->GetPctMods();
+            if (Player* modOwner = caster->GetSpellModOwner())
+                modOwner->ApplySpellMod(GetSpellInfo()->Id, SPELLMOD_DOT, extra);
+            amount += int32(extra);
+        }
+    }
+
+    void HandleTick(AuraEffect const* /*aurEff*/)
+    {
+        Unit* caster = GetCaster();
+        if (caster && caster->HasAura(WcmeB73A::CarnageEnchant) && WcmeB73A::InBearForm(caster) &&
+            !GetTarget()->IsCharmedOwnedByPlayerOrPlayer() && roll_chance_i(WcmeB73A::DrawChance))
+            WcmeB73A::DrawBlood(caster);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b73a_rend_carnage::CalcAmount, EFFECT_0,
+            SPELL_AURA_PERIODIC_DAMAGE);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b73a_rend_carnage::HandleTick, EFFECT_0,
+            SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b73a_calibrate_aim);`n" +
+    "    RegisterSpellScript(spell_wcme_b73a_draw_blood);`n    RegisterSpellScript(spell_wcme_b73a_rend_carnage);`n" +
+    "    new wcme_b73a_hooks();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 73 group B (21 Dec 2026; wave 1 re-check).
+# - Nemesis (talent 40889): Unit::HasAura also finds an ability's CoA copy (id + 1100000), so CoA Nemesis rank 3
+#   (1163123), whose text has no Hand of Gul'dan bonus, opened the second-cast window too. Only stock rank 3 (63123)
+#   opens it now. The rest of the batch's Nemesis, Molten Core and Ritual of Doom fixes are data (sql/enchants).
+Write-Host "Patch: ability review batch 73 group B (only stock Nemesis rank 3 gives the second Hand of Gul'dan)"
+& {
+function Edit-B73B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B73B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @("        if (!player->HasAura(WCME_NEMESIS_RANK_3) || player->GetShapeshiftForm() != FORM_METAMORPHOSIS)`n",
+        ("        // The exact id: HasAura would also accept the CoA rank 3, which has no such bonus (batch 73 group B).`n" +
+        "        if (!player->GetAuraApplication(WCME_NEMESIS_RANK_3) || player->GetShapeshiftForm() != FORM_METAMORPHOSIS)`n"))
+)
+}

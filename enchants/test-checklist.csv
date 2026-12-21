@@ -168,7 +168,6 @@ file,spell,name,scroll item,test type,commands,expected,result
 006,982748,Bone Spear,132609,teach,".aura 982748, open your spellbook (once per family: .additem 132609 and use the altar instead)",the taught spell is in your spellbook and works,"damage, rage cost and debuff work; no charges"
 006,978724,Bulwark,1178710,teach,".aura 978724, open your spellbook (once per family: .additem 1178710 and use the altar instead)",the taught spell is in your spellbook and works,
 006,84377,Burst of Thorns,1176089,teach,".aura 84377, open your spellbook (once per family: .additem 1176089 and use the altar instead)",the taught spell is in your spellbook and works,"buff icon and tooltip only: no armour, mana regen or procs when hit (3 Nov)"
-006,986008,Carnage Incarnate,1178924,teach,".aura 986008, open your spellbook (once per family: .additem 1178924 and use the altar instead)",the taught spell is in your spellbook and works,
 006,852264,Carnage Incarnate,404724,teach,".aura 852264, open your spellbook (once per family: .additem 404724 and use the altar instead)",the taught spell is in your spellbook and works,
 006,997020,Chaos Burn,132673,teach,".aura 997020, open your spellbook (once per family: .additem 132673 and use the altar instead)",the taught spell is in your spellbook and works,pass
 006,954235,Chaos Meteor,1178446,teach,".aura 954235, open your spellbook (once per family: .additem 1178446 and use the altar instead)",the taught spell is in your spellbook and works,"damage and cast work; no meteor visual, only the ground marker"
@@ -705,3 +704,24 @@ audit,919572,Improved Mend Pet,1175790,probably already works,.aura 919572; chec
 390,1318756,Improved Succubus (enchant),1013794,core,.aura 1318756 with a Succubus out; cast Seduction,Seduction casts faster,
 390,1122,Inferno (ability),,core,cast Inferno on a dummy at known spell power,the meteor hits for about 200 plus spell power and stuns 2 sec,
 390,47241,Metamorphosis (talent ability),,hook,learn 47241; relog; check the spellbook; wear plate and compare armour in and out of the form; in the form cast Shadowburn (client patch),"the four demon abilities, kept after relog; armour bonus only from cloth and leather; Shadowburn casts",
+391,849100,Calibrate Aim (enchant 986100),132663,hook,".aura 986100; equip a bow; target a dummy; cast Calibrate Aim, press Arcane Shot at the middle of the bar","Calibrated appears (20 sec, up to 3 stacks) after the shot",
+391,849100,Calibrate Aim (enchant 986100),132663,hook,"same, press Arcane Shot at once, then again near the end of the bar","Too Eager, then Too Restrained; no Calibrated",
+391,849100,Calibrate Aim (enchant 986100),132663,hook,"same, start Steady Shot at the middle of the bar; next time move instead of shooting",Calibrated when Steady Shot goes off; moving gives nothing,
+391,849101,Calibrating gauge,132663,data,cast Calibrate Aim and let it run,"the Calibrating buff climbs to 10 stacks, then fades",
+391,986008,Carnage Incarnate (enchant),1178924,core,".aura 986008; .learn 56638, Rend, Swipe (Bear); Bear Form; Rend a dummy next to two others, wait for Taste for Blood, Swipe",Taste for Blood goes away; one Consume Blood stack per enemy hit,
+391,986008,Carnage Incarnate (enchant),1178924,core,"in Bear Form use Maul many times, and leave Rend (Carnage) ticking on a creature",about half of the Mauls and ticks add a stack,
+391,986009,Carnage Incarnate (enchant),1178924,core,reach 12 stacks (Druid Enrage learnt),"Consume Blood is replaced by Carnage Incarnate for 3 sec, and Enrage starts",
+391,986021,Consume Blood,1178924,data,.aura 986021 in Bear Form; .modify hp to under half; let a creature hit you,"one stack is spent, you heal for 3 sec; not again for 10 sec; nothing above half health",
+391,986011,Rend (Carnage),1178924,core,"in Bear Form at level 60, Rend (Carnage) with a two-hander, then compare with Rend","ticks close to Rend's rank 7, and some ticks crit",
+391,986118,Celestial Fury (enchant),132664,data,.aura 986118; .aura 16886; cast Wrath at a dummy,"one Celestial Fury stack per Wrath started and finished while Nature's Grace is up, none without it",
+391,986119,Celestial Fury (enchant),132664,data,with 3 or more stacks cast Starfire or Arcane Shot at a dummy next to others,"Arcane damage to the target and nearby enemies, one stack spent (stack loss needs the batch 69 build)",
+391,986118,Celestial Fury (enchant),132664,data,compare Wrath's cast time with and without Nature's Grace,the same cast time,
+391,47245,Molten Core (talent),,data,.learn 47247; .learn 47813; .learn 47838; keep Corruption on a dummy until the buff shows; cast Incinerate three times,"buff appears with 3 charges, each Incinerate is faster and stronger and takes one charge",
+391,47245,Molten Core with Fel Core (talent),,data,.learn 47247; .learn 59172; .aura 276068; .aura 71165; cast Chaos Bolt at a dummy,"one charge goes (3 to 2), not two",
+391,63123,Nemesis (talent),,data,".learn 63123; .learn 47241; .learn 954611; .learn 348; Metamorphosis, Hand of Gul'dan, Immolate, Hand of Gul'dan within 6 s","both Hands of Gul'dan go off, then its cooldown runs",
+391,63123,Nemesis cooldowns (talent),,data,.learn 63123; .learn 47241; .learn 1122; .learn 18708; .learn 954521; cast each,"Metamorphosis 126 s, Inferno 7 min, Fel Domination 126 s, Demonic Leap 25 s",
+391,1163123,Nemesis CoA rank 3 (talent),,core,".unlearn 63123; .learn 1163123; .learn 47241; .learn 954611; Metamorphosis, Hand of Gul'dan twice",second cast refused: this version has no window,
+391,1118540,Ritual of Doom CoA copy (ability),,data,"party of 5; .learn 1118540; cast, the other four click the portal and wait 5 s","portal appears, one participant loses 75% of maximum health, a Doomguard is summoned",
+391,18540,Ritual of Doom (ability),,data,party of 5; .learn 18540; same steps,same result,
+391,698,Ritual of Summoning (ability),,data,"party of 4, one far away; .learn 698; cast, two click the portal; then target the absent member and two click the new portal",the absent member gets the summon prompt,
+391,698,Ritual of Summoning in High-Risk (ability),,data,.learn 698; .aura 1004019; cast,refused with a not-here error,

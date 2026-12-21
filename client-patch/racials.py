@@ -187,3 +187,11 @@ FAMILY, FAMILY_FLAGS_0 = 208, 209
 THROW = {2764: {FAMILY: 8, FAMILY_FLAGS_0: 0x1}}
 assert not set(THROW) & set(VALUES), 'Throw already has values in VALUES'
 VALUES.update(THROW)
+
+# Not a race kit: the CoA Ritual of Doom (1118540) lacks the class flag (mask word 2, 0x100000) that Nemesis's cooldown
+# cut looks for on the stock ritual, so the client would show the full 30 minutes and refuse an earlier cast. The server
+# has the same row in the batch 73 sql/enchants file.
+FAMILY_FLAGS_2 = 211
+RITUAL_OF_DOOM = {1118540: {FAMILY_FLAGS_2: 0x100040}}
+assert not set(RITUAL_OF_DOOM) & set(VALUES), 'Ritual of Doom already has values in VALUES'
+VALUES.update(RITUAL_OF_DOOM)
