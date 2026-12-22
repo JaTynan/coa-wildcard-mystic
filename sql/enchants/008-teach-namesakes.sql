@@ -10,6 +10,8 @@
 -- (290241, 1180241) casts five times, and it came as a second button with no cooldown.
 -- Nor do Arcane, Shadow, Burning and Brilliant Slam (851993 to 851995, 852013; 22 Dec 2026): 903242 to 903247 are the
 -- hidden strikes their own Slams cast, and those Slams work.
+-- Nor does Wave of Despair (852345, 22 Dec 2026): 901047 is only the hidden damage part of an older copy, and its own
+-- Wave of Despair (283182) works.
 INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
 (983635, 983636, 'Aftershock: teaches working Tectonic Shockwave 983636 (transform)'),
 (954081, 954082, 'Deconstruction: teaches working Deconstruct 954082 (transform)'),
@@ -40,6 +42,5 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (852321, 281829, 'Rain of Arrows: teaches working Rain of Arrows 281829 (teaches, instead of broken 281823)'),
 (852402, 983049, 'Stone Shard: teaches working Stone Shard 983049 (teaches, instead of broken 285085)'),
 (1398256, 1155166, 'Tidal Force: teaches working Tidal Force 1155166 (teaches, instead of broken 1505198)'),
-(852345, 901047, 'Wave of Despair: teaches working Wave of Despair 901047 (teaches, instead of broken 283182)'),
 (1591156, 1590873, 'Black Widow Strike: teaches working Black Widow Strike 1590873 (transform)'),
 (1590905, 1568910, 'Lava Sweep: teaches working Lava Sweep 1568910 (transform)');
