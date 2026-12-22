@@ -1049,3 +1049,4 @@ audit,919572,Improved Mend Pet,1175790,probably already works,.aura 919572; chec
 410,34460,Ferocious Inspiration without a pet,,data,.learn 34460; dismiss any pet,"aura 75447 on you and party members, +3% damage; .unlearn 34460 takes it away",
 410,34460,Ferocious Inspiration with a pet,,data,call a pet,"still +3%, not 6%",
 410,934455,Mystic Enchant copy,,data,".aura 934455, no pet","no damage aura, only the shots",
+411,47537,Rapture,,data,".learn 47537; note maximum mana, spend some, stop regenerating (keep casting); let an enemy break your Power Word: Shield",mana goes up once by 2.5% of the maximum (1.5% with 47535; twice that with .aura 270563); not again within 12 sec,
