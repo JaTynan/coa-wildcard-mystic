@@ -12,6 +12,8 @@
 -- hidden strikes their own Slams cast, and those Slams work.
 -- Nor does Wave of Despair (852345, 22 Dec 2026): 901047 is only the hidden damage part of an older copy, and its own
 -- Wave of Despair (283182) works.
+-- Nor does Focus Magic (1398255, 22 Dec 2026): 1154648 is only the hidden bonus of the caster, and its own Focus Magic
+-- (1504646) works since sql 422.
 INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
 (983635, 983636, 'Aftershock: teaches working Tectonic Shockwave 983636 (transform)'),
 (954081, 954082, 'Deconstruction: teaches working Deconstruct 954082 (transform)'),
@@ -36,7 +38,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (1398162, 91606, 'Tether Elemental: teaches working Tether Elemental 91606 (teaches, instead of broken 1441606)'),
 (852219, 966753, 'Bloom: teaches working Bloom 966753 (teaches, instead of broken 273348)'),
 (852452, 275448, 'Divine Missiles: teaches working Divine Missiles 275448 (teaches, instead of broken 275434)'),
-(1398255, 1154648, 'Focus Magic: teaches working Focus Magic 1154648 (teaches, instead of broken 1504646)'),
 (852218, 272958, 'Grasp of Darkness: teaches working Grasp of Darkness 272958 (teaches, instead of broken 272954)'),
 (852243, 275051, 'Lightning Blade: teaches working Lightning Blade 275051 (teaches, instead of broken 275047)'),
 (852321, 281829, 'Rain of Arrows: teaches working Rain of Arrows 281829 (teaches, instead of broken 281823)'),

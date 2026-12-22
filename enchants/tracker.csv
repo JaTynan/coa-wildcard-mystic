@@ -58,7 +58,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84581,Kindle for the Fire,Epic,1176163,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 84631,Leftovers,Epic,1176188,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 283140,Mass Killing Spree,Epic,201698,needs-code,modifier on a placeholder,live,linked to working twin,1583677,003-twin-links-close.sql,,
-1329076,Master of Elements,Rare,1013856,needs-code,modifier on a placeholder,live,linked to working twin,929074,003-twin-links-close.sql,,
+1329076,Master of Elements,Rare,1013856,needs-code,modifier on a placeholder,unverified,works by itself; twin link removed,,422-review-batch103.sql,,review batch 103: own script and proc row
 978228,Midnight Flames,Legendary,1178693,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",274642,004-twin-links-dedup.sql,,
 84583,Naturally Strong,Epic,1176164,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 273415,Overflow,Epic,200953,needs-code,modifier on a placeholder,unverified,"review batch 89: own text (extra ally healed for 30%), no longer the twin",1571951,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
@@ -293,7 +293,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1591031,Fire Storm,Epic,200319,teaches-needs-code,teaches a broken spell,unverified,"review batch 84: the hidden hit spell the enchant also gave is gone; it teaches only the real spell. Data only (402, 008).",,402-review-batch84.sql; patches/55-talent-fixes.ps1,,
 852322,Fire Storm,Rare,404782,teaches-needs-code,teaches a broken spell,unverified,"review batch 84: the hidden hit spell the enchant also gave is gone; it teaches only the real spell. Data only (402, 008).",,402-review-batch84.sql; patches/55-talent-fixes.ps1,,
 92580,Flesh Hook,Epic,132717,teaches-needs-code,teaches a broken spell,unverified,"review batch 45: now teaches its own Flesh Hook 92583 (0.2 AP/SP, refuses players with the build)",,363-review-batch45.sql; patches/55-talent-fixes.ps1,,
-1398255,Focus Magic,Rare,200163,teaches-needs-code,teaches a broken spell,live,teaches working Focus Magic (1154648) instead (teaches),,008-teach-namesakes.sql,,
+1398255,Focus Magic,Rare,200163,teaches-needs-code,teaches a broken spell,unverified,teaches its own spell again; file 008 line removed,,422-review-batch103.sql,,"review batch 103: teaches its own Focus Magic (1504646), which now has its script and proc row (live after a restart)"
 954262,Frost Bomb,Legendary,1178448,teaches-needs-code,teaches a broken spell,live,teaches working Frost Bomb (954270) instead (teaches),,008-teach-namesakes.sql,,
 1590912,Frost Bomb,Legendary,200181,teaches-needs-code,teaches a broken spell,live,teaches working Frost Bomb (1569559) instead (teaches),,008-teach-namesakes.sql,,
 852207,Frost Bomb,Rare,404667,teaches-needs-code,teaches a broken spell,unverified,review batch 84: the hidden hit spell the enchant also gave is gone; it teaches only the real spell. Data only (008).,,402-review-batch84.sql; patches/55-talent-fixes.ps1,,
@@ -315,7 +315,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1398220,Raging Blow,Legendary,200122,teaches-needs-code,teaches a broken spell,unverified,review batch 79: The Raging Blow it teaches extends Recklessness by 1 sec with Improved Berserker Stance rank 3 (with the build).,,397-review-batch79.sql,2026-11-03,instant damage works; no attack animation
 1591030,Rain of Arrows,Epic,200318,teaches-needs-code,teaches a broken spell,live,teaches working Rain of Arrows (1581052) instead (teaches),,008-teach-namesakes.sql,2026-11-03,"would not cast, tooltip numbers broken; retest with a ranged weapon equipped (tooltip requires one)"
 852321,Rain of Arrows,Rare,404781,teaches-needs-code,teaches a broken spell,live,teaches working Rain of Arrows (281829) instead (teaches),,008-teach-namesakes.sql,2026-11-03,"would not cast, tooltip numbers broken; retest with a ranged weapon equipped (tooltip requires one)"
-1398221,Ring of Frost,Artifact,200123,teaches-needs-code,teaches a broken spell,broken,,,,2026-11-03,"taught spell does nothing (an effect piece, not the ability); taken out of 008 (3 Nov)"
+1398221,Ring of Frost,Artifact,200123,teaches-needs-code,teaches a broken spell,unverified,,,422-review-batch103.sql and patch 55,2026-11-03,"taught spell does nothing (an effect piece, not the ability); taken out of 008 (3 Nov); review batch 103: the taught ring works; marker corrected"
 852370,Saber Slash,Rare,404830,teaches-needs-code,teaches a broken spell,live,"teaches spell 1587522, as its twin does (wcme_enchant_teach)",1591073,006-teach-twins.sql,,
 850130,Sacred Grove,Epic,405062,teaches-needs-code,teaches a broken spell,unverified,review batch 27: teaches Sacred Grove 280665 (allies inside get 280666 and missing-health heals); needs the build,,346-review-batch27.sql,,
 1398250,Seal of Command,Rare,200156,teaches-needs-code,teaches a broken spell,broken,,,,2026-11-03,"taught spell only deals 1 Holy damage, no seal buff (an effect piece); taken out of 008 (3 Nov)"
@@ -330,7 +330,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852402,Stone Shard,Rare,404862,teaches-needs-code,teaches a broken spell,live,teaches working Stone Shard (983049) instead (teaches),,008-teach-namesakes.sql,,
 1590422,Stoneclaw,Epic,1013988,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
 850127,Sunwell,Epic,405083,teaches-needs-code,teaches a broken spell,unverified,"teaches 280645, which removes charm, fear and sleep every 3 s since review batch 20 (data only)",,338-review-batch20.sql,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
-1398163,Tame Dragonkin,Legendary,200053,teaches-needs-code,teaches a broken spell,verified,teaches working Tame Dragonkin (91634) instead (teaches),,008-teach-namesakes.sql,2026-11-03,"pass: call, dismiss, revive"
+1398163,Tame Dragonkin,Legendary,200053,teaches-needs-code,teaches a broken spell,unverified,teaches working Tame Dragonkin (91634) instead (teaches),,422-review-batch103.sql,2026-11-03,"pass: call, dismiss, revive; review batch 103: armor loss and checks corrected"
 1398162,Tether Elemental,Legendary,200052,teaches-needs-code,teaches a broken spell,verified,teaches working Tether Elemental (91606) instead (teaches),,008-teach-namesakes.sql,2026-11-03,"pass: raise, revive, dismiss"
 1398256,Tidal Force,Rare,200164,teaches-needs-code,teaches a broken spell,verified,teaches working Tidal Force (1155166) instead (teaches),,008-teach-namesakes.sql,2026-11-03,pass
 1591076,Touch of the Magi,Legendary,200372,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
@@ -450,7 +450,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 281916,Faerie Swarm,Epic,201983,needs-code,other placeholder,unverified,review batch 88: no longer needs Insect Swarm learned,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 54811,Glyph of Maul,Rare,554007,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 118018,Glyph of Maul,Uncommon,202598,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-63093,Glyph of Mirror Image,Rare,554224,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+63093,Glyph of Mirror Image,Rare,554224,needs-code,other placeholder,unverified,,,patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 103: images last 60 sec with the build; the fourth image worked"
 81297,Mending Hands,Epic,1175997,needs-code,other placeholder,unverified,review batch 89: allies get the mana too,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 281724,Mending Hands,Epic,201957,needs-code,other placeholder,unverified,review batch 89: allies get the mana too,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 280325,Raging Zephyr,Epic,405114,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -564,8 +564,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118482,Glyph of Freezing Trap,Uncommon,202804,needs-code,modifier on a placeholder,broken,,,,,
 63231,Glyph of Guardian Spirit,Rare,554234,needs-code,modifier on a placeholder,broken,,,,,
 118731,Glyph of Guardian Spirit,Uncommon,202886,needs-code,modifier on a placeholder,broken,,,,,
-56377,Glyph of Ice Lance,Rare,554115,needs-code,modifier on a placeholder,broken,,,,,
-118346,Glyph of Ice Lance,Uncommon,202761,needs-code,modifier on a placeholder,broken,,,,,
+56377,Glyph of Ice Lance,Rare,554115,needs-code,modifier on a placeholder,working (audit),,,,,review batch 103: in the core
+118346,Glyph of Ice Lance,Uncommon,202761,needs-code,modifier on a placeholder,working (audit),,,,,review batch 103: in the core
 118580,Glyph of Icebound Fortitude,Uncommon,202836,needs-code,modifier on a placeholder,working (audit),"core enchant twin of 58625, read by the Icebound Fortitude script (audit 12 Dec 2026)",,,,
 55687,Glyph of Mind Flay,Rare,554073,needs-code,modifier on a placeholder,broken,,,,,
 118221,Glyph of Mind Flay,Uncommon,202669,needs-code,modifier on a placeholder,broken,,,,,
@@ -590,7 +590,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81315,Holy Ground,Epic,1176007,needs-code,modifier on a placeholder,unverified,review batch 89: Regrowth and Riptide's direct heals splash; 5 allies at most (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 281788,Holy Ground,Epic,201978,needs-code,modifier on a placeholder,unverified,review batch 89: Regrowth and Riptide's direct heals splash; 5 allies at most (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 982113,Holy Hell,Rare,1178879,needs-code,modifier on a placeholder,broken,,,,,
-1312848,Ignite,Rare,1013644,needs-code,modifier on a placeholder,broken,,,,,
+1312848,Ignite,Rare,1013644,needs-code,modifier on a placeholder,unverified,,,422-review-batch103.sql; patches/55-talent-fixes.ps1,,"review batch 103: proc row and script by name (live after a restart), full 40% with the build"
 990045,Imposing Combo,Epic,1178945,needs-code,modifier on a placeholder,broken,,,,,
 285598,Imposing Combo,Epic,202215,needs-code,modifier on a placeholder,broken,,,,,
 1353759,Improved Fear,Rare,1013954,needs-code,modifier on a placeholder,broken,,,,,
@@ -657,7 +657,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 63271,Glyph of Feral Spirit,Rare,554247,needs-code,other placeholder,broken,,,,,
 118767,Glyph of Feral Spirit,Uncommon,202899,needs-code,other placeholder,broken,,,,,
 1100163,Glyph of Mending Images,Rare,203050,needs-code,other placeholder,broken,,,,,
-118704,Glyph of Mirror Image,Uncommon,202877,needs-code,other placeholder,broken,,,,,
+118704,Glyph of Mirror Image,Uncommon,202877,needs-code,other placeholder,unverified,,,patches/55-talent-fixes.ps1,,review batch 103: gives the fourth image with the build
 1162971,Glyph of Nourish,Rare,554211,needs-code,other placeholder,broken,,,,,
 118849,Glyph of Nourish,Uncommon,202929,needs-code,other placeholder,broken,,,,,
 63248,Glyph of Pain Suppression,Rare,554238,needs-code,other placeholder,broken,,,,,
@@ -5261,7 +5261,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1326023,Pursuit of Justice,Rare,1013849,standard,,working (audit),,,,,
 1567750,Pushing the Limit,Epic,1013608,standard,,working (audit),,,,,
 850200,Pyro Tonic,Epic,405104,teaches-ok,,working (audit),,,,,
-1398236,Pyroblast,Rare,200140,teaches-ok,,working (audit),,,,,
+1398236,Pyroblast,Rare,200140,teaches-ok,,unverified,,,422-review-batch103.sql,,review batch 103: burn now gains spell power
 982078,Pyrobreath,Rare,1178847,standard,,working (audit),,,,,
 918073,Pyroclasm,Rare,1175763,standard,,unverified,review batch 75: Its bonus also reaches the buffs of the CoA copy of Pyroclasm.,,393-review-batch75.sql,,
 1181030,Pyroclastic Surprise,Epic,201584,standard,,working (audit),,,,,

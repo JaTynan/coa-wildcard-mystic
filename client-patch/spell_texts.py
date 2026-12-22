@@ -201,3 +201,16 @@ TEXTS.update({spell: {170: tranquility_text(pulse)} for spell, pulse in TRANQUIL
 TEXTS.update({spell: {170: STEADY_SHOT_TEXT} for spell in STEADY_SHOT_RANKS})
 TEXTS.update({spell: {170: hailstorm_text, 187: hailstorm_debuff(hit)} for spell, hit in HAILSTORM_HITS.items()})
 TEXTS.update({spell: {187: fire_storm_debuff} for spell in FIRE_STORM_RANKS})
+
+# Blizzard ranks 8 and 9 (42939, 42940; review batch 103): the description took the damage per wave from rank 1's wave.
+BLIZZARD_WAVES = {42939: 42937, 42940: 42938}
+
+
+def blizzard_text(wave):
+    return lambda client_text: replace_once(client_text, '$42208m1', f'${wave}m1')
+
+
+TEXTS.update({spell: {170: blizzard_text(wave)} for spell, wave in BLIZZARD_WAVES.items()})
+# Tame Dragonkin's Mystic Enchant copy (1441634; review batch 103): it read the armor loss from the client's own 91634,
+# which still says 100; both copies take 10% on the server (sql/enchants/422-review-batch103.sql).
+TEXTS[1441634] = {170: lambda client_text: replace_once(client_text, '$91634s3%', '10%')}
