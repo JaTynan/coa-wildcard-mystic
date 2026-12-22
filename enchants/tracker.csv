@@ -4370,7 +4370,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 276466,Holy Shatter,Epic,201323,scripted,,working (audit),,,,,
 982047,Holy Slammer,Rare,1178816,standard,,working (audit),,,,,
 852074,Holy Slash,Rare,404534,teaches-ok,,working (audit),,,,,
-1315011,Holy Specialization,Rare,1013695,standard,,working (audit),,,,,
+1315011,Holy Specialization,Rare,1013695,standard,,unverified,review batch 101: idle while the talent is known; needs the build,,420-review-batch101.sql; patches/55-talent-fixes.ps1,,
 273920,Holy Spirit,Epic,201001,standard,,working (audit),,,,,
 977921,Holy Spirit,Legendary,1178654,standard,,working (audit),,,,,
 852193,Holy Supernova,Rare,404653,teaches-ok,,working (audit),,,,,
