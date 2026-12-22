@@ -113,3 +113,8 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -44445,Hot Streak,0x0,0,0x11110,100,33,"replaced 22 Dec (file 422): direct Fire (and Arctis) of any class, no item casts; chance 100 because the script rolls the rank's chance; restored by 000-reset",
 -11119,Ignite,0x0,0,0x11110,100,100,"replaced 22 Dec (file 422): direct Fire crits of any class, no periodic crits, no item casts; no doubling; restored by 000-reset",
 -29074,Master of Elements,0x0,0,0x0,0,100,"replaced 22 Dec (file 422): school and class limits removed, damage only; flags still the spell's own; the script picks the spells; no doubling; restored by 000-reset",
+-27243,Seed of Corruption,0,0,0xA22A8,0,100,"replaced 22 Dec (file 423): the core row and the client data of ranks 1 to 5 name no proc flags, so only rank 6 detonated from damage; ours names every kind of damage taken; restored by 000-reset",
+-18213,Improved Drain Soul,0x2,0,0x2,0,101,"replaced 22 Dec (file 423): same proc, only for kills worth experience or honor; no doubling; restored by 000-reset",
+-63156,Decimation,0x0,0,0x11110,0,100,replaced 22 Dec (file 423): direct damage of every Fire or Shadow spell instead of three Warlock spells; the hidden Fire damage effect is off; no doubling; restored by 000-reset,
+53646,Demonic Pact (pet passive),0x0,0,0x11110,0,0,replaced 22 Dec (file 423): chance same (the talent adds 100); the pet's auto attacks no longer count; no doubling; restored by 000-reset,
+-47230,Fel Synergy,0x0,0,0x51150,0,,"replaced 22 Dec (file 423): chance same (50 and 100 per rank); every school but Physical, melee abilities added; no doubling; restored by 000-reset",

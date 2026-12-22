@@ -419,7 +419,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 63298,Glyph of Stoneclaw Totem,Rare,554252,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901324,Holy Bystander,Rare,1275814,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901327,Ice Subordinate,Rare,1275811,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1318372,Improved Drain Soul,Rare,1013784,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+1318372,Improved Drain Soul,Rare,1013784,needs-code,modifier on a placeholder,unverified,,,423-review-batch104.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 104: mana on the kill and the full threat cut"
 919572,Improved Mend Pet,Rare,1175790,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 84374,Indomitable,Epic,1176087,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 954044,Locust Ranger,Legendary,1178433,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -433,8 +433,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81498,Sawed Off Barrel,Epic,1176055,needs-code,modifier on a placeholder,unverified,review batch 19: Multi-Shot knockback and range penalty on Multi-Shot only; needs the build,,patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1315320,Shadow Affinity,Rare,1013704,needs-code,modifier on a placeholder,unverified,review batch 102: threat cut works from its data; the dispel mana arrives in every form with the next build; idle beside the talent (batch 69),,patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81419,Smoldering Companion,Epic,1176032,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-917804,Soul Siphon,Rare,1175758,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1317805,Soul Siphon,Rare,1013771,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+917804,Soul Siphon,Rare,1175758,needs-code,modifier on a placeholder,unverified,,,patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 104: each copy raises step and limit; own effects only (needs the build)"
+1317805,Soul Siphon,Rare,1013771,needs-code,modifier on a placeholder,unverified,,,patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 104: works from its data; own effects only with the build"
 1590490,Sting Specialist,Epic,202597,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 272814,Swift Shadows,Epic,200883,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901227,Threatening Presence,Uncommon,200645,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -507,7 +507,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81099,Duelist,Epic,1175927,needs-code,leftover,broken,,,,,
 275397,Hot Hands,Epic,201189,needs-code,leftover,unverified,review batch 89: works with the Reborn Hot Streak too,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 1575104,Hot Hands,Legendary,200730,needs-code,leftover,broken,,,,,
-918213,Improved Drain Soul,Rare,1175768,needs-code,leftover,broken,,,,,
+918213,Improved Drain Soul,Rare,1175768,needs-code,leftover,unverified,,,423-review-batch104.sql; patches/55-talent-fixes.ps1,,review batch 104: 7% mana on the kill
 277460,Physics in Practice,Epic,202317,needs-code,leftover,broken,,,,,
 100076,Poison Potion,Uncommon,1178252,needs-code,leftover,broken,,,,,
 984696,Saber Fangs,Epic,200643,needs-code,leftover,broken,,,,,
@@ -593,10 +593,10 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1312848,Ignite,Rare,1013644,needs-code,modifier on a placeholder,unverified,,,422-review-batch103.sql; patches/55-talent-fixes.ps1,,"review batch 103: proc row and script by name (live after a restart), full 40% with the build"
 990045,Imposing Combo,Epic,1178945,needs-code,modifier on a placeholder,broken,,,,,
 285598,Imposing Combo,Epic,202215,needs-code,modifier on a placeholder,broken,,,,,
-1353759,Improved Fear,Rare,1013954,needs-code,modifier on a placeholder,broken,,,,,
+1353759,Improved Fear,Rare,1013954,needs-code,modifier on a placeholder,unverified,,,patches/55-talent-fixes.ps1,,review batch 104: Nightmare when Fear ends (needs the build)
 1318693,Improved Healthstone,Rare,1013787,needs-code,modifier on a placeholder,unverified,"review batch 69: Create Healthstone and every Soulwell read the enchant as rank 2 (highest warlock dummy aura, icon 284); needs the build",,patches/55-talent-fixes.ps1,,
-918182,Improved Life Tap,Rare,1175767,needs-code,modifier on a placeholder,broken,,,,,
-1318183,Improved Life Tap,Rare,1013781,needs-code,modifier on a placeholder,broken,,,,,
+918182,Improved Life Tap,Rare,1175767,needs-code,modifier on a placeholder,unverified,,,patches/55-talent-fixes.ps1,,review batch 104: adds 5% per copy to the talent (needs the build)
+1318183,Improved Life Tap,Rare,1013781,needs-code,modifier on a placeholder,unverified,,,patches/55-talent-fixes.ps1,,review batch 104: its 20% is read by Life Tap; mana in every stance with the build
 977915,Instigator,Uncommon,1178651,needs-code,modifier on a placeholder,broken,,,,,
 1181340,Iron Guard,Epic,202565,needs-code,modifier on a placeholder,broken,,,,,
 985078,Lightforged Weapon,Rare,1178918,needs-code,modifier on a placeholder,broken,,,,,
@@ -689,7 +689,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1591096,Trap Launcher,Artifact,200396,needs-code,other placeholder,broken,,,,,
 84471,Twilight,Epic,1176107,needs-code,other placeholder,broken,,,,,
 979779,Twisted Mind,Epic,1178762,needs-code,other placeholder,unverified,review batch 91: its Twisted Mind now has the healing penalty; one Mind or form at a time,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
-81362,Unbounded Drain Mana,Epic,1176013,needs-code,other placeholder,broken,,,,,
+81362,Unbounded Drain Mana,Epic,1176013,needs-code,other placeholder,unverified,,,053-epics-7.sql; patches/55-talent-fixes.ps1,,review batch 104: teaches 81383 (file 053); with the build it also drains a Hero in a form or stance
 902122,Verdant Convergence,Legendary,133381,needs-code,other placeholder,broken,,,,,
 954626,Void Teleportation,Epic,1234982,needs-code,other placeholder,broken,,,,,
 982206,Warbreaker,Epic,132399,needs-code,other placeholder,broken,,,,,
@@ -714,7 +714,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 281315,Elemental Surge of Light,Epic,201652,needs-code,proc on a placeholder,broken,,,,,
 283405,Enraging Finale,Epic,201717,needs-code,proc on a placeholder,broken,,,,,
 984165,Fel Corruption,Legendary,200020,needs-code,proc on a placeholder,broken,,,,,
-1347231,Fel Synergy,Rare,1013913,needs-code,proc on a placeholder,broken,,,,,
+1347231,Fel Synergy,Rare,1013913,needs-code,proc on a placeholder,unverified,,,423-review-batch104.sql,,"review batch 104: fixed, awaiting an in-game test"
 1324866,Feral Swiftness,Rare,1013843,needs-code,proc on a placeholder,unverified,"review batch 36: CoA Feral Swiftness script now bound to the stock forms too, dodge passives no-stack group 2190014, dodge only in Cat/Bear/Dire Bear; needs the build",,355-review-batch36.sql; patches/55-talent-fixes.ps1,,
 84382,Fire and Ice,Epic,1176093,needs-code,proc on a placeholder,broken,,,,,
 1180150,Flourishing Nature,Epic,200798,needs-code,proc on a placeholder,broken,,,,,
@@ -861,7 +861,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1398223,Siegebreaker,Artifact,200125,teaches-needs-code,teaches a broken spell,unverified,"teaches Siegebreaker (2304876): 8 yd cone, knockback flight hits touched enemies since review batch 21; needs the build",,339-review-batch21.sql; patches/55-talent-fixes.ps1,,
 1398189,Smoke Bomb,Artifact,200085,teaches-needs-code,teaches a broken spell,unverified,"review batch 59: teaches 2304501, whose cloud now stops its caster's enemies aiming single-target spells into or out of it; needs the build",,377-review-batch59.sql; patches/55-talent-fixes.ps1,,
 1398159,Soul Harvest,Legendary,200049,teaches-needs-code,teaches a broken spell,unverified,teaches Soul Harvest 1436395 (scripted since file 191); review batch 21 adds the no-stack group with 86395,,191; 339-review-batch21.sql,,
-1398246,Soul Link,Epic,200152,teaches-needs-code,teaches a broken spell,broken,,,,,
+1398246,Soul Link,Epic,200152,teaches-needs-code,teaches a broken spell,unverified,,,423-review-batch104.sql; patches/55-talent-fixes.ps1,,"review batch 104: fixed, awaiting an in-game test"
 852093,Storm Breaker,Rare,404553,teaches-needs-code,teaches a broken spell,unverified,review batch 83: teaches the ability; two-handed weapons now deal 80% as the text says,,401-review-batch83.sql; patches/55-talent-fixes.ps1,,
 850073,Storm Mangle,Rare,200967,teaches-needs-code,teaches a broken spell,unverified,review batch 83: teaches the ability; its bleed debuff no longer stacks with Mangle or Trauma,,401-review-batch83.sql; patches/55-talent-fixes.ps1,,
 852173,Storm Siphon,Rare,404633,teaches-needs-code,teaches a broken spell,unverified,"review batch 83: teaches the ability; disease heal live, own off-hand hit and Bloodletter's Rhythm with the next build",,401-review-batch83.sql; patches/55-talent-fixes.ps1,,

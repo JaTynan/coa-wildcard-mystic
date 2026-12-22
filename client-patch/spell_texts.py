@@ -214,3 +214,23 @@ TEXTS.update({spell: {170: blizzard_text(wave)} for spell, wave in BLIZZARD_WAVE
 # Tame Dragonkin's Mystic Enchant copy (1441634; review batch 103): it read the armor loss from the client's own 91634,
 # which still says 100; both copies take 10% on the server (sql/enchants/422-review-batch103.sql).
 TEXTS[1441634] = {170: lambda client_text: replace_once(client_text, '$91634s3%', '10%')}
+
+# Seed of Corruption, every rank (review batch 104): the damage that sets it off is 0 in the client data; the numbers are
+# the core's own (AscensionHeroWarlock.cpp).
+SEED_LIMITS = {27243: 515, 27251: 654, 27252: 846, 27253: 1044, 47835: 1296, 47836: 1518}
+
+
+def seed_text(limit):
+    return lambda client_text: replace_once(client_text, '$s2 total damage', f'{limit} total damage')
+
+
+# The buff text of ranks 2 to 4 also named the explosion of rank 1.
+SEED_EXPLOSIONS = {27251: 27292, 27252: 27293, 27253: 27294}
+
+
+def seed_buff(spell, limit):
+    explosion = SEED_EXPLOSIONS.get(spell, 27285)
+    return lambda client_text: seed_text(limit)(client_text).replace('$27285', f'${explosion}')
+
+
+TEXTS.update({spell: {170: seed_text(limit), 187: seed_buff(spell, limit)} for spell, limit in SEED_LIMITS.items()})

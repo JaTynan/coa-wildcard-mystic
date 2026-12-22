@@ -44862,3 +44862,263 @@ Edit-B103B 'core/src/server/game/Spells/SpellMgr.cpp' @(
     , @($generate, ($enchantRow.Replace("`r`n", "`n") + $generate))
 )
 }
+
+# ---- Ability review, batch 104 group A (22 Dec 2026; Warlock). Data in sql/enchants/423-review-batch104.sql.
+# - Life Tap (40093; 1454 and ranks): in a warrior stance the health was paid and the mana lost; the mana now arrives in
+#   every form and stance.
+# - Improved Life Tap (40571; 18182, 18183): the Mystic Enchant (918182) was read instead of the talent or not at all;
+#   each copy now adds its 5% to the talent's.
+# - Improved Drain Soul (40578; 18213, 18372; Mystic Enchants 918213, 1318372): the mana arrives in every form, and
+#   every Drain Soul copy counts (Unbounded Drain Soul, Malefic Grasp).
+# - Improved Fear (41005): its crossover Mystic Enchant (1353759) had no case, so no Nightmare came.
+# - Seed of Corruption (40249; 27243 and ranks): the damage limit is the fixed amount in AscensionHeroWarlock.cpp (515
+#   to 1518 by rank) and damage from triggered spells counts (another Seed's explosion does not, as before); a Hero's
+#   Seed and Corruption can be on one target together.
+# - Soul Siphon (40568; 17804, 17805; Mystic Enchants 917804, 1317805): only the caster's own effects count, Death Coil
+#   counts, and a stacked Mystic Enchant raises the amount for each effect, not only the limit.
+# - Drain Mana (40163; 5138 and 81383): works on a Hero in any form or stance, who has mana in all of them. So does
+#   every other mana drain and burn, also those that monsters cast.
+Write-Host ("Patch: ability review batch 104 group A (Life Tap, Improved Life Tap, Improved Drain Soul, Improved Fear," +
+    " Seed of Corruption, Soul Siphon, Drain Mana)")
+& {
+function Edit-B104A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B104A 'core/src/server/scripts/Spells/spell_warlock.cpp' @(
+    @(@'
+// -1454 - Life Tap
+class spell_warl_life_tap : public SpellScript
+'@, @'
+// Wildcard (patch 55): Improved Life Tap in percent: the talent, plus 5 for each copy of its Mystic Enchant (918182),
+// which raises the talent and does nothing without it (review batch 104).
+static int32 WcmeB104AImprovedLifeTap(Unit const* caster)
+{
+    int32 talent = 0;
+    int32 enchant = 0;
+    for (AuraEffect const* effect : caster->GetAuraEffectsByType(SPELL_AURA_DUMMY))
+    {
+        SpellInfo const* info = effect->GetSpellInfo();
+        if (info->SpellIconID != WARLOCK_ICON_ID_IMPROVED_LIFE_TAP || info->SpellFamilyName != SPELLFAMILY_WARLOCK ||
+            effect->GetEffIndex() != EFFECT_0)
+            continue;
+        (info->Id == 918182 ? enchant : talent) += effect->GetAmount();
+    }
+    return talent ? talent + enchant : 0;
+}
+
+// -1454 - Life Tap
+class spell_warl_life_tap : public SpellScript
+'@),
+    @(@'
+            if (AuraEffect const* aurEff = caster->GetDummyAuraEffect(SPELLFAMILY_WARLOCK, WARLOCK_ICON_ID_IMPROVED_LIFE_TAP, 0))
+                AddPct(mana, aurEff->GetAmount());
+
+            caster->CastCustomSpell(target, SPELL_WARLOCK_LIFE_TAP_ENERGIZE, &mana, nullptr, nullptr, false);
+'@, @'
+            AddPct(mana, WcmeB104AImprovedLifeTap(caster));
+
+            // Wildcard (patch 55): a Hero has mana in every form and stance; the energize spell drops it while rage or
+            // energy is the active power (review batch 104).
+            if (caster->CanReceivePowerFromSpell(POWER_MANA))
+                caster->CastCustomSpell(target, SPELL_WARLOCK_LIFE_TAP_ENERGIZE, &mana, nullptr, nullptr, false);
+            else if (mana > 0)
+                caster->EnergizeBySpell(caster, SPELL_WARLOCK_LIFE_TAP_ENERGIZE, mana, POWER_MANA);
+'@),
+    @(@'
+        // Make sure that dying unit is afflicted by the caster's Drain Soul debuff
+        Unit* caster = eventInfo.GetActor();
+        Unit* victim = eventInfo.GetActionTarget();
+        for (uint32 drainSoul : sSpellMgr->GetSpellAndRelatives(SPELL_WARLOCK_DRAIN_SOUL_R1))
+            if (victim->GetAuraApplicationOfRankedSpell(drainSoul, caster->GetGUID()))
+                return true;
+        return false;
+'@, @'
+        // Make sure that dying unit is afflicted by the caster's Drain Soul debuff
+        // Wildcard (patch 55): every copy of Drain Soul has this class flag (review batch 104).
+        constexpr uint32 DrainSoulFlag = 0x4000;
+        Unit* caster = eventInfo.GetActor();
+        Unit* victim = eventInfo.GetActionTarget();
+        return caster && victim && victim->GetAuraEffect(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_WARLOCK,
+            DrainSoulFlag, 0, 0, caster->GetGUID());
+'@),
+    @(@'
+        // Improved Drain Soul - use the current aura (this script is on the talent)
+        int32 amount = CalculatePct(caster->GetMaxPower(POWER_MANA), GetSpellInfo()->Effects[EFFECT_2].CalcValue());
+        caster->CastCustomSpell(SPELL_WARLOCK_IMPROVED_DRAIN_SOUL_PROC, SPELLVALUE_BASE_POINT0, amount, caster, true);
+'@, @'
+        // Improved Drain Soul - use the current aura (this script is on the talent)
+        int32 amount = CalculatePct(caster->GetMaxPower(POWER_MANA), GetSpellInfo()->Effects[EFFECT_2].CalcValue());
+        // Wildcard (patch 55): given directly, so it arrives in every form and stance (review batch 104).
+        if (amount > 0)
+            caster->EnergizeBySpell(caster, SPELL_WARLOCK_IMPROVED_DRAIN_SOUL_PROC, amount, POWER_MANA);
+'@),
+    @(@'
+        return ValidateSpellInfo({ SPELL_WARLOCK_SEED_OF_CORRUPTION_DAMAGE_R1 });
+    }
+
+    void CalculateBuffer(AuraEffect const* aurEff, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+
+        amount = caster->SpellDamageBonusDone(GetUnitOwner(), GetSpellInfo(), amount, SPELL_DIRECT_DAMAGE, aurEff->GetEffIndex());
+    }
+'@, @'
+        return ValidateSpellInfo({ SPELL_WARLOCK_SEED_OF_CORRUPTION_DAMAGE_R1 });
+    }
+
+    // Wildcard (patch 55): the damage limit is the rank's fixed amount, not raised by the caster's damage bonuses.
+    // Triggered damage counts (AscensionHeroWarlock.cpp), but not another Seed's explosion (review batch 104).
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        constexpr uint32 SeedExplosionFlag1 = 0x8000;
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return !spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_WARLOCK ||
+            !(spellInfo->SpellFamilyFlags[1] & SeedExplosionFlag1);
+    }
+'@),
+    @(@'
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warl_seed_of_corruption_dummy::CalculateBuffer, EFFECT_1, SPELL_AURA_DUMMY);
+'@, @'
+        DoCheckProc += AuraCheckProcFn(spell_warl_seed_of_corruption_dummy::CheckProc);
+'@)
+)
+
+Edit-B104A 'core/src/server/coa/AscensionHeroWarlock.cpp' @(
+    , @(@'
+        default: return;
+    }
+    if (spellInfo->Effects[EFFECT_1].ApplyAuraName == SPELL_AURA_DUMMY)
+'@, @'
+        default: return;
+    }
+    // Wildcard (patch 55): damage from triggered spells counts towards Seed of Corruption's limit (review batch 104).
+    spellInfo->AttributesEx3 |= SPELL_ATTR3_CAN_PROC_FROM_PROCS;
+    if (spellInfo->Effects[EFFECT_1].ApplyAuraName == SPELL_AURA_DUMMY)
+'@)
+)
+
+Edit-B104A 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    @(@'
+                                spellId = sSpellMgr->GetSpellTwinFor(60946, aurEff->GetId());
+                                break;
+'@, @'
+                                spellId = sSpellMgr->GetSpellTwinFor(60946, aurEff->GetId());
+                                break;
+                            // Wildcard (patch 55): the crossover Mystic Enchant (review batch 104)
+                            case 1353759:
+                                spellId = 1160947;
+                                break;
+'@),
+    @(@'
+    if (specific == SPELL_SPECIFIC_CURSE && caster->HasAura(Curseweaver))
+'@, @'
+    // Wildcard (patch 55): a Hero's Seed of Corruption and Corruption can be on one target together: their texts,
+    // unlike the Reborn copies', set no such limit (review batch 104).
+    if (specific == SPELL_SPECIFIC_WARLOCK_CORRUPTION && caster->getClass() == CLASS_HERO)
+    {
+        constexpr uint32 SeedOfCorruptionFlag1 = 0x10;
+        return !(m_spellInfo->SpellFamilyFlags[1] & SeedOfCorruptionFlag1) !=
+            !(existingAura->GetSpellInfo()->SpellFamilyFlags[1] & SeedOfCorruptionFlag1);
+    }
+    if (specific == SPELL_SPECIFIC_CURSE && caster->HasAura(Curseweaver))
+'@)
+)
+
+Edit-B104A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @(@'
+                    // effect 0 m_amount
+                    int32 stepPercent = CalculateSpellDamage(this, (*i)->GetSpellInfo(), 0);
+'@, @'
+                    // effect 0 m_amount
+                    // Wildcard (patch 55): the aura's own amount, which grows with the Mystic Enchant's stacks as the
+                    // limit does; only the caster's own effects count, Death Coil too (review batch 104).
+                    AuraEffect const* step = (*i)->GetBase()->GetEffect(EFFECT_0);
+                    int32 stepPercent = step ? step->GetAmount() : 0;
+'@),
+    @(@'
+                        if (m_spell->SpellFamilyName != SPELLFAMILY_WARLOCK || !(m_spell->SpellFamilyFlags[1] & 0x0004071B || m_spell->SpellFamilyFlags[0] & 0x8044C402))
+                            continue;
+'@, @'
+                        if (aura->GetCasterGUID() != owner->GetGUID())
+                            continue;
+                        if (m_spell->SpellFamilyName != SPELLFAMILY_WARLOCK ||
+                            !(m_spell->SpellFamilyFlags[1] & 0x0004071B || m_spell->SpellFamilyFlags[0] & 0x804CC402))
+                            continue;
+'@),
+    @(@'
+bool Unit::CanLosePowerToSpell(Powers power)
+{
+    return HasActivePowerType(power) || HasNecromancerManaPool(power);
+'@, @'
+bool Unit::CanLosePowerToSpell(Powers power)
+{
+    // Wildcard (patch 55): a Hero has mana in every form and stance, also to lose (review batch 104).
+    return HasActivePowerType(power) || HasNecromancerManaPool(power) ||
+        (power == POWER_MANA && IsPlayer() && getClass() == CLASS_HERO);
+'@)
+)
+}
+
+# ---- Ability review, batch 104 group B (22 Dec 2026). Its sql/enchants file (423-review-batch104.sql) holds the data half.
+# - Soul Link (40601; 19028 with its pet aura 25228, and the copies 1125228 and 1475228, the last from the Mystic
+#   Enchant 1398246): the pet's share cannot be prevented, as the text says. The pet's shields, resistances and
+#   immunities took it away before.
+Write-Host "Patch: ability review batch 104 group B (Soul Link)"
+& {
+function Edit-B104B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$splitOld = @'
+            DamageInfo splittedDmgInfo(attacker, caster, splitted, spellInfo, splitSchoolMask, dmgInfo.GetDamageType());
+            splittedDmgInfo.AddHitMask(PROC_HIT_NORMAL);
+            if (caster->IsImmunedToDamageOrSchool(schoolMask))
+            {
+                splittedDmgInfo.AddHitMask(PROC_HIT_IMMUNE);
+                splittedDmgInfo.AbsorbDamage(splitted);
+            }
+            else
+            {
+                Unit::CalcAbsorbResist(splittedDmgInfo, true);
+'@
+$splitNew = @'
+            DamageInfo splittedDmgInfo(attacker, caster, splitted, spellInfo, splitSchoolMask, dmgInfo.GetDamageType());
+            splittedDmgInfo.AddHitMask(PROC_HIT_NORMAL);
+            // Wildcard (patch 55): the pet's share of Soul Link cannot be prevented (review batch 104).
+            bool const soulLink = splitSpellInfo->Id == 25228 || splitSpellInfo->Id == 1125228 ||
+                splitSpellInfo->Id == 1475228;
+            if (!soulLink && caster->IsImmunedToDamageOrSchool(schoolMask))
+            {
+                splittedDmgInfo.AddHitMask(PROC_HIT_IMMUNE);
+                splittedDmgInfo.AbsorbDamage(splitted);
+            }
+            else
+            {
+                if (!soulLink)
+                    Unit::CalcAbsorbResist(splittedDmgInfo, true);
+'@
+Edit-B104B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @($splitOld, $splitNew)
+)
+}

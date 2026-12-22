@@ -186,7 +186,7 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
 (1335030, 0, 0, 'damage', '', 0, 0, '', '', '', 0, 'pet', 2, 1,
     'Focused Fire (enchant 1135030): all damage +2% while your pet is out');
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
--- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421 and 422), listed in wcme_owned as core_script.
+-- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422 and 423), listed in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
@@ -202,7 +202,8 @@ DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'c
     'spell_dru_feral_swiftness', 'spell_ascension_reborn_feral_swiftness',
     'spell_rog_mutilate', 'spell_dru_nourish', 'spell_wildcard_divine_circle_consume',
     'spell_pal_spiritual_attunement',
-    'spell_mage_focus_magic', 'spell_mage_ignite', 'spell_mage_master_of_elements', 'spell_hun_tame_beast') AND `o`.`id` = `s`.`spell_id`;
+    'spell_mage_focus_magic', 'spell_mage_ignite', 'spell_mage_master_of_elements', 'spell_hun_tame_beast',
+    'spell_warl_improved_drain_soul', 'spell_warl_fel_synergy') AND `o`.`id` = `s`.`spell_id`;
 -- Core bindings the delete above also takes (file 355 binds Feral Swiftness's scripts to more forms), put back.
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (5487, 'spell_dru_feral_swiftness'),
     (9634, 'spell_dru_feral_swiftness'), (1100768, 'spell_ascension_reborn_feral_swiftness');
@@ -581,4 +582,28 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
 (-29074, 20, 3, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 8, 0);
 REPLACE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (71757, 2.143, 0, 0, 0, 'Mage - Deep Freeze');
+-- Core rows that file 423 replaces or removes (Seed of Corruption chain -27243; Improved Drain Soul chain -18213; Unstable
+-- Affliction in the Immolate group 1099), put back as the core ships them.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-27243, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0),
+(-18213, 32, 5, 16384, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+INSERT IGNORE INTO `spell_group` (`id`, `spell_id`) VALUES (1099, 30108);
+-- Core rows that file 423 replaces (group B: Decimation chain -63156, Demonic Pact's pet passive 53646, Fel Synergy chain
+-- -47230; Rain of Fire's damage), put back as the core ships them.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-63156, 0, 5, 1, 192, 0, 0, 1, 2, 0, 0, 2, 0, 0, 0, 0),
+(53646, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 20000, 0),
+(-47230, 0, 0, 0, 0, 0, 0, 1, 2, 0, 2, 0, 0, 0, 0, 0);
+REPLACE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(42218,0.286,0,0,0,'Warlock - Rain of Fire Triggered Rank 1'),
+(42223,0.286,0,0,0,'Warlock - Rain of Fire Triggered Rank 1'),
+(42224,0.286,0,0,0,'Warlock - Rain of Fire Triggered Rank 1'),
+(42225,0.286,0,0,0,'Warlock - Rain of Fire Triggered Rank 1'),
+(42226,0.286,0,0,0,'Warlock - Rain of Fire Triggered Rank 1'),
+(47817,0.286,0,0,0,'Warlock - Rain of Fire Triggered Rank 1'),
+(47818,0.286,0,0,0,'Warlock - Rain of Fire Triggered Rank 1');
 DELETE FROM `wcme_owned`;
