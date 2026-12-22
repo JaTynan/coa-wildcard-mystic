@@ -11,7 +11,7 @@ issue, which did not record their dates. Decisions that are not about balance: `
 | 29 Nov 2026 | Aim of the ability and talent review: bring the popular builds into line with each other in power. | All abilities and talents |
 | 29 Nov 2026 | Band: within 35% of the comparison is in line; beyond 35% is an outlier. | Every review |
 | 29 Nov 2026 | Balance is judged separately for solo play, group PvE and PvP, against both our example builds and the Wrath builds. | Every review |
-| by 6 Dec 2026 | All-damage talents stack with each other. | Talents |
+| by 6 Dec 2026, confirmed 22 Dec 2026 | All-damage talents stack with each other; no highest-only group for them, whatever the random-mode sentence in their text says. | Talents |
 | by 6 Dec 2026 | The tooltip wins. Losing a free bonus the tooltip does not promise is fine. | Every fix |
 | by 6 Dec 2026 | Beacon copies 25%. Medicinal Sting is single-target. Savage Blade throws the melee weapon. Power Word: Shield keeps 0.8068. | Those abilities |
 | by 6 Dec 2026 | Hero path bonus is 5% (placeholder). | Hero paths |
