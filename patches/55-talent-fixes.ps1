@@ -43164,3 +43164,106 @@ Edit-B95 'core/src/server/game/Entities/Creature/TemporarySummon.cpp' @(
     , @($slot, $ghoul)
 )
 }
+
+# ---- Ability review, batch 96 (22 Dec 2026). Eviscerate and its Finish copies are data
+# (sql/enchants/415-review-batch96.sql).
+# - Scourge Strike (talent 41987, 55090 and its ranks): the 25% more damage with a two-handed weapon was missing. The
+#   Shadow part is a share of the hit, so it rises with it. The Reborn copies' text has no such clause: not touched.
+# - Summon Gargoyle (talent 41982, 49206): the client data gives the Gargoyle's scaling aura (54566) flat spell power
+#   (aura type 345), the core's script only filled "damage done", so Gargoyle Strike got nothing from its owner. It now
+#   gets 33% of the higher of attack power and spell power (73% of it, times the strike's own 0.453).
+# - Overkill (talent 40422, 58426): only the rogue Stealth started it. Prowl, Shadowmeld, Vanish and every other stealth
+#   now do too, with the same 20 seconds after the last one ends.
+Write-Host ("Patch: ability review batch 96 (Scourge Strike with a two-hander, Gargoyle Strike scaling, Overkill in" +
+    " every stealth)")
+& {
+function Edit-B96([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$rune = "                // Rune Strike`n                if (m_spellInfo->SpellFamilyFlags[1] & 0x20000000)`n"
+$scourge = @'
+                // Wildcard (patch 55): Scourge Strike, 25% more with a two-handed weapon (review batch 96)
+                switch (m_spellInfo->Id)
+                {
+                    case 55090:
+                    case 55265:
+                    case 55270:
+                    case 55271:
+                    case 55354:
+                    case 55355:
+                    case 55356:
+                        if (Player* wcmeStriker = m_caster->ToPlayer())
+                        {
+                            Item const* wcmeWeapon = wcmeStriker->GetWeaponForAttack(BASE_ATTACK, true);
+                            if (wcmeWeapon && wcmeWeapon->GetTemplate()->InventoryType == INVTYPE_2HWEAPON)
+                                AddPct(totalDamagePercentMod, 25.0f);
+                        }
+                        break;
+                    default:
+                        break;
+                }
+
+'@
+Edit-B96 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @($rune, ($scourge.Replace("`r`n", "`n").TrimEnd("`n") + "`n" + $rune))
+)
+
+$modifier = "            // This value was chosen based on experimental damage of Gargoyle Strike`n" +
+    "            int32 modifier = 75;`n"
+$amount = "            amount = CalculatePct(std::max<int32>(0, static_cast<int32>(" +
+    "owner->GetTotalAttackPowerValue(BASE_ATTACK))), modifier);`n"
+$hook = "            DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_pet_scaling::CalculateSPAmount," +
+    " EFFECT_ALL, SPELL_AURA_MOD_DAMAGE_DONE);`n"
+Edit-B96 'core/src/server/scripts/Spells/spell_dk.cpp' @(
+    @($modifier, ("            // Wildcard (patch 55): 73% x Gargoyle Strike's 0.453 = its text's 33% (batch 96)`n" +
+        "            int32 modifier = 73;`n")),
+    @($amount, ("            // Wildcard (patch 55): the higher of attack power (with Impurity) and spell power`n" +
+        "            int32 const wcmeAttack = CalculatePct(std::max<int32>(0,`n" +
+        "                static_cast<int32>(owner->GetTotalAttackPowerValue(BASE_ATTACK))), modifier);`n" +
+        "            int32 const wcmeSpell = CalculatePct(std::max<int32>(0,`n" +
+        "                owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE)), 73);`n" +
+        "            amount = std::max(wcmeAttack, wcmeSpell);`n")),
+    @($hook, ($hook + "            // Wildcard (patch 55): the client data has flat spell power here`n" +
+        "            DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_pet_scaling::CalculateSPAmount,`n" +
+        "                EFFECT_ALL, SPELL_AURA_ASCENSION_MOD_SPELL_POWER_FLAT);`n"))
+)
+
+$overkill = @'
+    // Wildcard (patch 55): Overkill counts for every stealth; its 20 seconds start when the last one ends (batch 96)
+    if (GetSpellInfo()->HasAura(SPELL_AURA_MOD_STEALTH) && target->IsPlayer())
+    {
+        Aura* wcmeOverkill = target->GetAura(58427);
+        if (apply || target->HasStealthAura())
+        {
+            if (wcmeOverkill && !wcmeOverkill->IsPermanent() && target->HasAura(58426))
+            {
+                wcmeOverkill->SetMaxDuration(-1);
+                wcmeOverkill->SetDuration(-1);
+            }
+            else if (!wcmeOverkill && apply && target->HasAura(58426))
+                target->AddAura(58427, target);
+        }
+        else if (wcmeOverkill && wcmeOverkill->IsPermanent())
+        {
+            wcmeOverkill->SetMaxDuration(20000);
+            wcmeOverkill->SetDuration(20000);
+        }
+    }
+
+'@
+$tail = "    }`n}`n`nbool Aura::CanBeAppliedOn(Unit* target)`n{`n"
+Edit-B96 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    , @($tail, ("    }`n`n" + $overkill.Replace("`r`n", "`n").TrimEnd("`n") +
+        "`n}`n`nbool Aura::CanBeAppliedOn(Unit* target)`n{`n"))
+)
+}

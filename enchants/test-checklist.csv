@@ -1076,3 +1076,8 @@ audit,919572,Improved Mend Pet,1175790,probably already works,.aura 919572; chec
 414,61999,Raise Ally,,script,.learn 61999; use it on a dead group member,they control a ghoul with its own bar for up to 5 min,
 414,46584,Raise Dead with a fire totem,,script,"after the build, without Master of Ghouls: .learn 46584 and .learn 3599; raise a ghoul, drop Searing Totem, then raise another ghoul",totem and ghoul stay out together; the second ghoul replaces the first; the ghoul leaves after 60 sec,
 414,46584,Raise Dead after learning Master of Ghouls,,script,after the build: raise a ghoul without the talent; .learn 52143; raise again within 60 sec,only the lasting pet remains,
+415,55271,Scourge Strike,,script,".learn 55271; hit a training dummy with a two-hander, then with a one-hander of similar damage; compare",two-hander hits are 25% above 70% weapon damage plus the flat amount; one-hander hits are not,
+415,49206,Summon Gargoyle,,script,".learn 49206; cast it on a dummy, note the strike damage; add 1000 attack power with an item or buff and cast again; repeat with spell power above attack power","each strike rises by about 330 per 1000 of the higher stat, before resistance and damage bonuses",
+415,48668,Eviscerate,,data,.learn 48668; 5 combo points on a dummy; note the damage; add 1000 spell power; repeat,"about 500 more damage before armour, not 1500",
+415,904851,Arcane Finish,,data,.learn 904851; same test,about 500 more damage,
+415,58426,Overkill,,script,".learn 58426; .learn 9913; Cat Form, Prowl; .list auras; leave Prowl; .list auras; then repeat with Stealth","58427 has no time limit in Prowl and 20 seconds after it, the same as with Stealth",
