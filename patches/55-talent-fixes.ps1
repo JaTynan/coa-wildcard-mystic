@@ -42864,3 +42864,143 @@ Edit-Rapture 'core/src/server/game/Spells/Auras/SpellAuras.cpp' $switch $switch.
     "// Wildcard (patch 55): a Hero gets the mana version in every form`n" +
     "                            switch (target->IsPlayer() && target->getClass() == CLASS_HERO ? POWER_MANA : target->getPowerType())")
 }
+
+# ---- Ability review, batch 93 (22 Dec 2026). Death Knight: Bladed Armor to Howling Blast.
+# - Dancing Rune Weapon (41974, 49028): the weapon did not copy most attacks. An area ability was never copied (it
+#   waited for a hit on yourself, which the proc system no longer sends); an ability that hits several enemies was
+#   copied once per enemy; and Death Knight class bits were tested on every class's spells: Frostbolt, Cone of Cold or
+#   Eviscerate were taken for Death Knight utility and skipped. Now each cast is copied once, at its first target, and
+#   the utility list counts for Death Knight spells only. Taunts and crowd control of any class (stuns, fears, roots,
+#   silences, disarms, transforms) stay out, also when the ability triggers it (Garrote, Shockwave): a second one from
+#   the weapon replaced yours with a shortened one. A copied finisher uses your combo
+#   points. The copied Grave Coil used the hidden damage spell's own base damage (600) instead of your Coil's. The
+#   reach the copy needs was set on you and left your own reach near zero; it is the weapon's now. Auto attacks deal
+#   25% of yours, 50% with Dance Lessons (102215); spells and weapon abilities take the same share in
+#   patches/C6-dk-ability-fixes.ps1.
+# - Frost Presence (48263, bonus aura 48905): the armor bonus is for cloth, leather, mail and plate, not for a shield.
+# The Pestilence Mystic Enchant (81182) is data: sql/enchants/412-review-batch93.sql.
+Write-Host "Patch: ability review batch 93 (Dancing Rune Weapon copies, Frost Presence armor)"
+& {
+function Edit-B93([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$oldChecks = @'
+        // Can't cast raise dead/ally, death grip, dark command, death pact, death and decay, anti-magic shell
+        if (spellInfo->SpellFamilyFlags.HasFlag(0x20A1220, 0x10000000, 0x0))
+            return false;
+
+        // AoE can be cast only once
+        if (spellInfo->IsTargetingArea() && eventInfo.GetActor() != eventInfo.GetActionTarget())
+            return false;
+'@
+$newChecks = @'
+        // Can't cast raise dead/ally, death grip, dark command, death pact, death and decay, anti-magic shell
+        // Wildcard (patch 55): these are Death Knight bits; a Hero's other classes' spells share them (review batch 93)
+        if (spellInfo->SpellFamilyName == SPELLFAMILY_DEATHKNIGHT &&
+            spellInfo->SpellFamilyFlags.HasFlag(0x20A1220, 0x10000000, 0x0))
+            return false;
+        if (IsControl(spellInfo))
+            return false;
+        for (SpellEffectInfo const& effect : spellInfo->Effects)
+            if (effect.Effect == SPELL_EFFECT_TRIGGER_SPELL)
+                if (SpellInfo const* triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell);
+                    triggered && IsControl(triggered) && triggered->CheckTargetCreatureType(eventInfo.GetActionTarget()))
+                    return false;
+
+        // Wildcard (patch 55): one copy per cast, at its first target, area abilities too (review batch 93)
+        if (!IsFirstTarget(eventInfo))
+            return false;
+'@
+$oldCast = @'
+            // xinef: ugly hack
+            if (!procSpell->IsAffectingArea())
+                GetUnitOwner()->SetFloatValue(UNIT_FIELD_COMBATREACH, 10.0f);
+            dancingRuneWeapon->CastSpell(target, procSpell->Id, true, nullptr, aurEff, dancingRuneWeapon->GetGUID());
+            GetUnitOwner()->SetFloatValue(UNIT_FIELD_COMBATREACH, 0.01f);
+'@
+$newCast = @'
+            // Wildcard (patch 55): the weapon's reach, not its owner's (review batch 93)
+            if (!procSpell->IsAffectingArea())
+                dancingRuneWeapon->SetFloatValue(UNIT_FIELD_COMBATREACH, 10.0f);
+            ObjectGuid const weaponGuid = dancingRuneWeapon->GetGUID();
+            // Wildcard (patch 55): the Coil that hit carries its damage; the spell's own base is a placeholder
+            Spell* coil = nullptr;
+            if (procSpell->Id == SPELL_DK_DEATH_COIL_DAMAGE)
+                coil = const_cast<Spell*>(eventInfo.GetProcSpell());
+            if (coil)
+            {
+                int32 const* base = &coil->GetSpellValue()->EffectBasePoints[EFFECT_0];
+                int32 const damage = procSpell->Effects[EFFECT_0].CalcValue(nullptr, base);
+                dancingRuneWeapon->CastCustomSpell(procSpell->Id, SPELLVALUE_BASE_POINT0, damage, target, true, nullptr,
+                    aurEff, weaponGuid);
+            }
+            else
+            {
+                // Wildcard (patch 55): a finisher is copied with its owner's combo points
+                if (procSpell->NeedsComboPoints())
+                    dancingRuneWeapon->AddComboPoints(target, player->GetComboPoints());
+                dancingRuneWeapon->CastSpell(target, procSpell->Id, true, nullptr, aurEff, weaponGuid);
+                dancingRuneWeapon->ClearComboPoints();
+            }
+            dancingRuneWeapon->SetFloatValue(UNIT_FIELD_COMBATREACH, 0.01f);
+'@
+$helper = @'
+    // Wildcard (patch 55): taunts and crowd control, which the weapon must not repeat (review batch 93)
+    static bool IsControl(SpellInfo const* spellInfo)
+    {
+        return spellInfo->HasAura(SPELL_AURA_MOD_TAUNT) || spellInfo->HasEffect(SPELL_EFFECT_ATTACK_ME) ||
+            spellInfo->HasAttribute(SPELL_ATTR0_CU_AURA_CC) || spellInfo->HasAura(SPELL_AURA_MOD_ROOT) ||
+            spellInfo->HasAura(SPELL_AURA_MOD_SILENCE) || spellInfo->HasAura(SPELL_AURA_MOD_PACIFY_SILENCE) ||
+            spellInfo->HasAura(SPELL_AURA_MOD_DISARM) || spellInfo->HasAura(SPELL_AURA_TRANSFORM);
+    }
+
+    // Wildcard (patch 55): the first unit the cast hits, not counting the caster (review batch 93)
+    static bool IsFirstTarget(ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (!spell)
+            return !eventInfo.GetSpellInfo()->IsTargetingArea();
+
+        for (TargetInfo const& info : *spell->GetUniqueTargetInfo())
+            if (info.targetGUID != eventInfo.GetActor()->GetGUID())
+                return info.targetGUID == eventInfo.GetActionTarget()->GetGUID();
+        return false;
+    }
+
+
+'@
+$check = "    bool CheckProc(ProcEventInfo& eventInfo)`n    {`n        if (!eventInfo.GetActor() ||" +
+    " !eventInfo.GetActionTarget() || !eventInfo.GetActionTarget()->IsAlive() || !eventInfo.GetActor()->IsPlayer())`n"
+Edit-B93 'core/src/server/scripts/Spells/spell_dk.cpp' @(
+    @($check, ($helper + $check)),
+    @($oldChecks, $newChecks),
+    @($oldCast, $newCast),
+    @("                damageInfo.damages[i].damage /= 2.0f;`n",
+        ("                // Wildcard (patch 55): 25% of your damage, 50% with Dance Lessons (review batch 93)`n" +
+        "                damageInfo.damages[i].damage /= player->HasAura(102215) ? 2 : 4;`n"))
+)
+
+$guardian = "    if (!_spellInfo || _spellInfo->SpellFamilyName != 24" +
+    " || MiscValue != SPELL_SCHOOL_MASK_NORMAL)`n        return 0;`n"
+Edit-B93 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    , @($guardian, (@'
+    // Wildcard (patch 55): Frost Presence raises the armor of cloth, leather, mail and plate only
+    // (its text; ability review batch 93).
+    if (_spellInfo && _spellInfo->Id == 48905)
+        return EffectIndex == EFFECT_1 && IsAura(SPELL_AURA_MOD_BASE_RESISTANCE_PCT) &&
+            MiscValue == SPELL_SCHOOL_MASK_NORMAL ? 30 : 0;
+
+
+'@ + $guardian))
+)
+}

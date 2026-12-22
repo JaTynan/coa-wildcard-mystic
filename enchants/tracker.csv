@@ -5035,7 +5035,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84731,Permafrost,Epic,1176238,standard,,working (audit),,,,,
 1312571,Permafrost,Rare,1013623,standard,,working (audit),,,,,
 299968,Permafrost Wound,Epic,404163,standard,,working (audit),,,,,
-81182,Pestilence,Epic,1175958,standard,,working (audit),,,,,
+81182,Pestilence,Epic,1175958,standard,,unverified,review batch 93: had no trigger; now fires on Sinister Strike,,412-review-batch93.sql,,
 299974,Pestilent Reprisal,Epic,404164,standard,,unverified,review batch 50: CoA Obliterates grant the buff too (rule 200); with the build the next Counterattack uses it for 20% more per disease of yours,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 274318,Phalanx Strike,Epic,201055,standard,,working (audit),,,,,
 852447,Phalanx Thrust,Rare,404907,teaches-ok,,working (audit),,,,,
