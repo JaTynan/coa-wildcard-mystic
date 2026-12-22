@@ -43267,3 +43267,73 @@ Edit-B96 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
         "`n}`n`nbool Aura::CanBeAppliedOn(Unit* target)`n{`n"))
 )
 }
+
+# ---- Ability review, batch 97 (22 Dec 2026). Hunter: Marked for Death, Master's Call and Rapid Killing; the rest is
+# data (sql/enchants/416-review-batch97.sql).
+# - Marked for Death (talent 40974, 53241, 53243, 53244): Ascension's talent uses script value 7603, which the core did
+#   not know, so its 2/4/6% bonus against targets with Hunter's Mark did nothing. All of your own damage gets it.
+# - Master's Call (ability 40286, 53271): its text frees the pet and its owner, then makes the pet and the target
+#   immune. With another ally as the target the owner stayed rooted or slowed. The CoA copy
+#   (1153271) says otherwise and stays.
+# - Rapid Killing (talent 40844; buffs 35098, 35099): a boosted shot that kills renews the buff first and spent one of
+#   the two new charges at once. That shot no longer spends one.
+Write-Host "Patch: ability review batch 97 (Marked for Death, Master's Call, Rapid Killing)"
+& {
+function Edit-B97([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$spells = "            case 37325: // Wildcard (patch 55): Ascension's Molten Fury (31679, 31680, Mystic Enchant 931679)`n" +
+    "                if (victim->HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, spellProto, this))`n" +
+    "                    AddPct(DoneTotalMod, (*i)->GetAmount());`n                break;`n"
+$weapon = "        // Wildcard (patch 55): Molten Fury (31679, 31680) also raises weapon ability damage below 35% health.`n"
+Edit-B97 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @($spells, ($spells +
+        "            case 7603: // Wildcard (patch 55): Marked for Death (53241, 53243, 53244), every spell`n" +
+        "                if (owner == this &&`n" +
+        "                    victim->GetAuraEffect(SPELL_AURA_MOD_STALKED, SPELLFAMILY_HUNTER, 0x400, 0, 0))`n" +
+        "                    AddPct(DoneTotalMod, (*i)->GetAmount());`n                break;`n")),
+    @($weapon, (
+        "        // Wildcard (patch 55): Marked for Death (53241, 53243, 53244), every weapon hit on a marked target.`n" +
+        "        if (owner == this && (*i)->GetMiscValue() == 7603 &&`n" +
+        "            victim->GetAuraEffect(SPELL_AURA_MOD_STALKED, SPELLFAMILY_HUNTER, 0x400, 0, 0))`n" +
+        "            AddPct(DoneTotalMod, (*i)->GetAmount());`n`n" + $weapon))
+)
+
+$call = "        GetHitUnit()->CastSpell((Unit*)nullptr, SPELL_HUNTER_MASTERS_CALL_TRIGGERED, true);`n"
+$register = "void AddSC_hunter_spell_scripts()`n{`n"
+$rapid = @'
+// Wildcard (patch 55): 35098, 35099 - Rapid Killing's buff. A boosted shot that kills renews the buff
+// before its own charge is taken; the renewed buff (still at full duration) keeps its charges for the next shots.
+class spell_wcme_b97_rapid_killing : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b97_rapid_killing);
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return GetDuration() < GetMaxDuration();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b97_rapid_killing::CheckProc);
+    }
+};
+'@ -replace "`r`n", "`n"
+Edit-B97 'core/src/server/scripts/Spells/spell_hunter.cpp' @(
+    @($call, ($call +
+        "        // Wildcard (patch 55): the owner is freed too when the target is another ally.`n" +
+        "        if (GetSpellInfo()->Id == 53271)`n" +
+        "            GetCaster()->RemoveMovementImpairingAuras(true);`n")),
+    @($register, ($rapid + "`n`n" + $register + "    RegisterSpellScript(spell_wcme_b97_rapid_killing);`n"))
+)
+}
