@@ -41163,3 +41163,396 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellScript(spell_wcme_b87b_cloud_of_rot);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 88 group A (22 Dec 2026). Its sql/enchants rows bind the scripts.
+# - Deter and Punish (talent 37436, 283979; Mystic Enchant 977988): Deterrence parries nearly every melee attack, and the
+#   Warrior's Retaliation it used answers only attacks that land, so it almost never struck back. Deterrence now brings
+#   the talent's own hidden buff (283980: reflect all spells, strike back), which also answers parried attacks.
+# - Disciple of the Tides (talent 36749, 274918): Icy Penance, which goes by Penance's modifiers, spends the stacks too;
+#   the hidden extra 5% per stack on the heal's base amount, which the text does not have, is left out.
+# - Double Team (talent 36767, 275094): against players the pet bonus is 40% per stack, not 80%.
+# - Defias Gunslinger (talent 36904, 276669): against monsters the next Raptor Strike gets 50%, not 30%.
+#   (Both numbers sit in spell modifier 38 or in no effect at all, which the core ignores.)
+# - Down For The Count (talent 37161, 281649): the extra strike comes from the damage dealt, after a critical strike and
+#   armour, instead of the raw hit. It and the enchant 81263 count the elemental Sprees' strikes.
+# - Eclipse Bomber (talent 36757, 275014): spells that go by Fireball's, Pyroblast's, Starfire's or Starsurge's modifiers
+#   (Arctis, Astral Flare, Astral Plasma, Sunburst and others) give the Flames too, one stack per cast.
+# - Divine Steed (ability 37746, 291021; copy 991021): works in dungeons and raids that allow no mounts.
+Write-Host ("Patch: ability review batch 88 group A (Deter and Punish, Disciple of the Tides, Double Team, Defias" +
+    " Gunslinger, Down For The Count, Eclipse Bomber, Divine Steed)")
+& {
+function Edit-B88A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B88A 'core/src/server/game/Spells/Spell.cpp' @(
+    , @('                    if (m_caster->IsPlayer() && !allowMount && !m_spellInfo->AreaGroupId && !tinkerMechsuit)',
+@'
+                    // Wildcard (patch 55): Divine Steed is a 3 second sprint that works indoors and in combat.
+                    bool const divineSteed = m_spellInfo->Id == 291021 || m_spellInfo->Id == 991021;
+                    if (m_caster->IsPlayer() && !allowMount && !m_spellInfo->AreaGroupId && !tinkerMechsuit &&
+                        !divineSteed)
+'@)
+)
+
+Edit-B88A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @("static thread_local bool WcmeInExtraStrike = false;`n`n", ''),
+    @('        return WcmeNamed(eventInfo.GetSpellInfo(), "Penance") && (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST);',
+@'
+        // Wildcard (patch 55): Icy Penance uses Penance's modifiers.
+        return WcmeNamedAny(eventInfo.GetSpellInfo(), { "Penance", "Icy Penance" }) &&
+            (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST);
+'@),
+    @('                if (uint32 const helper = GetSpellInfo()->Effects[i].TriggerSpell)
+                    owner->CastCustomSpell(helper, SPELLVALUE_BASE_POINT0, effect->GetAmount() * stacks, owner, true);',
+@'
+                // 274926 (patch 55): a further 5% on the heal's base amount that the talent's text does not have.
+                if (uint32 const helper = GetSpellInfo()->Effects[i].TriggerSpell; helper && helper != 274926)
+                    owner->CastCustomSpell(helper, SPELLVALUE_BASE_POINT0, effect->GetAmount() * stacks, owner, true);
+'@),
+    @('        if (WcmeNamed(spellInfo, "Killing Spree") && !WcmeInExtraStrike && (WcmeHasBleedFrom(target, nullptr) ||
+            WcmeHasPoison(target)))
+        {
+            if (attacker->HasAura(81263))
+                value = value * 110 / 100;
+',
+@'
+        // Wildcard (patch 55): the elemental Sprees' strikes too; 281649 is spell_wcme_b88a_down_for_the_count.
+        if (attacker->HasAura(81263) && (WcmeNamed(spellInfo, "Killing Spree") ||
+            (spellInfo->SpellFamilyName == SPELLFAMILY_ROGUE && (spellInfo->SpellFamilyFlags[2] & 0x200000))) &&
+            (WcmeHasBleedFrom(target, nullptr) || WcmeHasPoison(target)))
+            value = value * 110 / 100;
+
+'@),
+    @('            if (attacker->HasAura(281649))
+            {
+                int64 const share = value * (target->IsControlledByPlayer() ? 15 : 25) / 100;
+                ObjectGuid const guid = target->GetGUID();
+                uint32 const spellId = spellInfo->Id;
+                attacker->m_Events.AddEventAtOffset([attacker, guid, share, spellId]()
+                {
+                    Unit* victim = ObjectAccessor::GetUnit(*attacker, guid);
+                    SpellInfo const* strike = sSpellMgr->GetSpellInfo(spellId);
+                    if (!victim || !strike)
+                        return;
+                    WcmeInExtraStrike = true;
+                    WcmeExtraDamage(attacker, victim, strike, share);
+                    WcmeInExtraStrike = false;
+                }, 1ms);
+            }
+        }
+', ''),
+    @('        if (attacker->HasAura(274981) && WcmeNamedAny(spellInfo, { "Fireball", "Pyroblast" }))
+            attacker->m_Events.AddEventAtOffset([attacker]() { attacker->CastSpell(attacker, 274983, true); }, 1ms);
+        if (attacker->HasAura(274982) && WcmeNamedAny(spellInfo, { "Starfire", "Starsurge" }))
+            attacker->m_Events.AddEventAtOffset([attacker]() { attacker->CastSpell(attacker, 275002, true); }, 1ms);
+',
+@'
+        // Wildcard (patch 55): by class flags, the ones the Flames themselves raise, so spells that use these spells'
+        // modifiers count too. A Flames buff given in this same tick means another target of the same cast.
+        uint32 const flames =
+            spellInfo->SpellFamilyName == SPELLFAMILY_MAGE && (spellInfo->SpellFamilyFlags[0] & 0x400001) &&
+                attacker->HasAura(274981) ? 274983 :
+            spellInfo->SpellFamilyName == SPELLFAMILY_DRUID && ((spellInfo->SpellFamilyFlags[0] & 0x4) ||
+                (spellInfo->SpellFamilyFlags[2] & 0x80000)) && attacker->HasAura(274982) ? 275002 : 0;
+        if (flames)
+            attacker->m_Events.AddEventAtOffset([attacker, flames]()
+            {
+                Aura const* fresh = attacker->GetAura(flames);
+                if (!fresh || fresh->GetDuration() < fresh->GetMaxDuration())
+                    attacker->CastSpell(attacker, flames, true);
+            }, 1ms);
+
+'@),
+    @('            if (Aura* reflect = unit->AddAura(11818, unit))
+            {
+                if (AuraEffect* effect = reflect->GetEffect(EFFECT_0))
+                    effect->ChangeAmount(100);
+                reflect->SetMaxDuration(duration);
+                reflect->SetDuration(duration);
+            }
+            if (Aura* retaliate = unit->AddAura(20230, unit))
+            {
+                retaliate->SetMaxDuration(duration);
+                retaliate->SetDuration(duration);
+            }
+',
+@'
+            // Wildcard (patch 55): the talent's own buff (reflect, and spell_wcme_b88a_deter strikes back).
+            if (Aura* punish = unit->AddAura(283980, unit))
+            {
+                punish->SetMaxDuration(duration);
+                punish->SetDuration(duration);
+            }
+
+'@),
+    @('        {
+            unit->RemoveAurasDueToSpell(11818, unit->GetGUID());
+            unit->RemoveAurasDueToSpell(20230, unit->GetGUID());
+        }
+',
+@'
+            unit->RemoveAurasDueToSpell(283980, unit->GetGUID());
+
+'@)
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 88 group A (22 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB88A
+{
+static constexpr uint32 DoubleTeam = 275096;
+static constexpr uint32 GunslingersStrike = 276632;
+static constexpr uint32 PunishStrike = 283981;
+static constexpr uint32 PunishStrikeCopy = 967802;
+
+static bool BleedingOrPoisoned(Unit const* target)
+{
+    for (auto const& [id, application] : target->GetAppliedAuras())
+    {
+        SpellInfo const* info = application->GetBase()->GetSpellInfo();
+        if (info->Dispel == DISPEL_POISON || (info->GetAllEffectsMechanicMask() & (uint64(1) << MECHANIC_BLEED)))
+            return true;
+    }
+    return false;
+}
+
+static bool SpreeStrike(SpellInfo const* info)
+{
+    char const* const name = info->SpellName[LOCALE_enUS];
+    return (info->SpellFamilyFlags[2] & 0x200000) || (name && std::string_view(name) == "Killing Spree");
+}
+}
+
+// Two bonuses the text splits between monsters and players; the spell data gives one number for both.
+class wcme_b88a_hooks : public UnitScript
+{
+public:
+    wcme_b88a_hooks() : UnitScript("wcme_b88a_hooks", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* info) override
+    {
+        if (!info || info->SpellFamilyName != SPELLFAMILY_HUNTER || damage <= 0 || !target || !attacker)
+            return;
+        bool const versusPlayer = target->IsControlledByPlayer();
+        if (attacker->IsPlayer())
+        {
+            // Gunslinger's Strike: its modifier gave 30%; monsters take 50%.
+            if (!versusPlayer && (info->SpellFamilyFlags[2] & 0x10000) &&
+                attacker->HasAura(WcmeB88A::GunslingersStrike))
+                damage = int32(std::min<int64>(INT32_MAX, int64(damage) * 150 / 130));
+        }
+        else if (versusPlayer && (info->SpellFamilyFlags[1] & 0x10000000))
+        {
+            // Double Team: its modifier gave 80% per stack; players take 40%.
+            Player* owner = attacker->GetSpellModOwner();
+            if (Aura const* team = owner ? owner->GetAura(WcmeB88A::DoubleTeam) : nullptr)
+            {
+                int32 const stacks = std::max<int32>(1, team->GetStackAmount());
+                damage = int32(int64(damage) * (100 + 40 * stacks) / (100 + 80 * stacks));
+            }
+        }
+    }
+};
+
+// Down For The Count (281649): a Killing Spree strike on a bleeding or poisoned enemy strikes again for 25% of the
+// damage it dealt (15% against players). The amount is final: no second critical strike, armour or bonus, only absorbs.
+class spell_wcme_b88a_down_for_the_count : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b88a_down_for_the_count);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* info = eventInfo.GetSpellInfo();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        Unit const* target = eventInfo.GetActionTarget();
+        return info && damage && damage->GetDamage() + damage->GetAbsorb() > 0 && WcmeB88A::SpreeStrike(info) &&
+            target && target != GetTarget() && target->IsAlive() && WcmeB88A::BleedingOrPoisoned(target);
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        SpellInfo const* info = eventInfo.GetSpellInfo();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        uint64 const dealt = uint64(damage->GetDamage()) + damage->GetAbsorb();
+        uint32 const share = uint32(dealt * (target->IsControlledByPlayer() ? 15 : 25) / 100);
+        if (!share)
+            return;
+        DamageInfo strike(owner, target, share, info, info->GetSchoolMask(), SPELL_DIRECT_DAMAGE);
+        Unit::CalcAbsorbResist(strike);
+        SpellNonMeleeDamage log(owner, target, info, info->GetSchoolMask());
+        log.damage = strike.GetDamage();
+        log.absorb = strike.GetAbsorb();
+        log.resist = strike.GetResist();
+        owner->SendSpellNonMeleeDamageLog(&log);
+        owner->DealSpellDamage(&log, false);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b88a_down_for_the_count::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b88a_down_for_the_count::HandleProc);
+    }
+};
+
+// Deter and Punish's buff (283980), up while Deterrence lasts: every melee attack from the front, parried ones included,
+// is answered with a weapon strike. A strike of this kind is never answered itself, so two such players cannot loop.
+class spell_wcme_b88a_deter : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b88a_deter);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB88A::PunishStrike });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        Unit* attacker = eventInfo.GetActor();
+        SpellInfo const* info = eventInfo.GetSpellInfo();
+        return attacker && attacker != owner && attacker->IsAlive() && !owner->HasUnitState(UNIT_STATE_STUNNED) &&
+            (!info || (info->Id != WcmeB88A::PunishStrike && info->Id != WcmeB88A::PunishStrikeCopy)) &&
+            owner->isInFront(attacker, float(M_PI));
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(eventInfo.GetActor(), WcmeB88A::PunishStrike, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b88a_deter::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b88a_deter::HandleProc);
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b88a_hooks();`n" +
+    "    RegisterSpellScript(spell_wcme_b88a_down_for_the_count);`n    RegisterSpellScript(spell_wcme_b88a_deter);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 88 group B (22 Dec 2026). Data in the batch's sql/enchants file.
+# - Elemental Lord (36891), Flash of Adrenaline (37260): both finish a cooldown by cutting it by far more than is left
+#   (an hour, 10 min). Player::ModifySpellCooldown took that from an unsigned end time counted from the server's start,
+#   so while the server had been up for less than that the end time wrapped round: Lava Burst or Sprint was locked for
+#   weeks instead of ready. The end time now stops at the present. Every other "finish the cooldown" cut gains the same.
+# - Elemental Equilibrium (37580, 285174): the core's essence hook gave everyone the Reborn copy's buff. The talent now
+#   gives its own (285183, 10% for 14 sec), and the older enchant copy (983228) its own (983236, 10% for 10 sec) at most
+#   once every 16 sec (983237).
+# - Faerie Swarm (37195, 281916; enchant copy 81402): Faerie Fire (Feral) applied Insect Swarm only for a Hero who had
+#   learned it; the text has no such condition. Without it, the rank that fits the Hero's level is applied.
+Write-Host "Patch: ability review batch 88 group B (finished cooldowns, Elemental Equilibrium, Faerie Swarm)"
+& {
+function Edit-B88B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B88B 'core/src/server/game/Entities/Player/Player.cpp' @(
+    ,@(@'
+    itr->second.end += cooldown;
+
+    if (cooldown > 0)
+'@, @'
+    // Wildcard (patch 55): a cut larger than what is left finishes the cooldown; the unsigned end time must not wrap.
+    uint32 const present = getMSTime();
+    if (cooldown < 0)
+        itr->second.end = uint32(std::max<int64>(int64(itr->second.end) + cooldown, std::min(itr->second.end, present)));
+    else
+        itr->second.end += cooldown;
+
+    if (cooldown > 0)
+'@)
+)
+
+Edit-B88B 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp' @(
+    ,@(@'
+            unit->RemoveAurasDueToSpell(essence);
+        unit->CastSpell(unit, SPELL_ELEMENTAL_EQUILIBRIUM_BUFF, true);
+'@, @'
+            unit->RemoveAurasDueToSpell(essence);
+        // Wildcard (patch 55): the talent and the older enchant give their own buff; the enchant's has a 16 sec limit.
+        constexpr uint32 talent = 285174, talentBuff = 285183;
+        constexpr uint32 oldEnchant = 983228, oldEnchantBuff = 983236, oldEnchantLimit = 983237;
+        if (unit->HasAura(talent))
+            unit->CastSpell(unit, talentBuff, true);
+        else if (!unit->HasAura(oldEnchant))
+            unit->CastSpell(unit, SPELL_ELEMENTAL_EQUILIBRIUM_BUFF, true);
+        else if (!unit->HasAura(oldEnchantLimit))
+        {
+            unit->CastSpell(unit, oldEnchantBuff, true);
+            unit->CastSpell(unit, oldEnchantLimit, true);
+        }
+'@)
+)
+
+$fallback = @'
+// Wildcard (patch 55): Faerie Swarm without a learned Insect Swarm applies the rank that fits the Hero's level.
+namespace WcmeB88B
+{
+static uint32 InsectSwarmForLevel(Player const* player)
+{
+    static constexpr uint32 FirstInsectSwarm = 5570;
+    uint32 best = FirstInsectSwarm;
+    for (uint32 next = sSpellMgr->GetNextSpellInChain(best); next; next = sSpellMgr->GetNextSpellInChain(next))
+    {
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(next);
+        if (!info || info->SpellLevel > player->GetLevel())
+            break;
+        best = next;
+    }
+    return best;
+}
+}
+
+
+'@
+$comment = "// Epic batch 4, spell side:`n"
+Edit-B88B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @($comment, ($fallback + $comment)),
+    @(@'
+                if (uint32 swarm = WcmeHighestKnownNamed(player, "Insect Swarm", SPELLFAMILY_DRUID))
+                    player->CastSpell(target, swarm, true);
+        if (damage && caster->HasAura(278033)
+'@, @'
+            {
+                uint32 const swarm = WcmeHighestKnownNamed(player, "Insect Swarm", SPELLFAMILY_DRUID);
+                player->CastSpell(target, swarm ? swarm : WcmeB88B::InsectSwarmForLevel(player), true);
+            }
+        if (damage && caster->HasAura(278033)
+'@)
+)
+}

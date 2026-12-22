@@ -4,7 +4,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 001,84524,Counterpoise,1176114,twin,.aura 84524; .list auras shows 1582736; .lookup spell id 84524 for the tooltip,does what the (twin) tooltip says,3 Nov: no crit or haste seen with the aura; needs a closer look
 001,282348,Counterpoise,202284,twin,.aura 282348; .list auras shows 1582736; .lookup spell id 282348 for the tooltip,does what the (twin) tooltip says,3 Nov: no crit or haste seen with the aura; needs a closer look
 046,1570995,Demonic Reoccurence,200571,script,.aura 1570995; cast Metamorphosis; .list auras,Metamorphosis cooldown 105 sec; its armour bonus halved; no 272730 or 272731 aura,
-001,285174,Elemental Equilibrium,202198,twin,.aura 285174; .list auras shows 1589159; .lookup spell id 285174 for the tooltip,does what the (twin) tooltip says,
+406,285174,Elemental Equilibrium,202198,data,".aura 285174; .list auras; hit a dummy with a Fire, a Frost and a Nature spell within 10 sec","1589159 is not there; before the build the buff is 8% for 10 sec, after it 10% for 14 sec",
 364,979202,Glimmer of Light,200736,script,".aura 979202; Holy Shock heal an ally (not your Beacon target): Glimmer 979201 on them; heal them again",up to 3 Glimmers; heals on them share 15% (30% for Flash of Light),
 001,118657,Glyph of Arcane Blast,202862,twin,.aura 118657; .list auras shows 62210; .lookup spell id 118657 for the tooltip,does what the (twin) tooltip says,
 001,118475,Glyph of Arcane Shot,202802,twin,.aura 118475; .list auras shows 56841; .lookup spell id 118475 for the tooltip,does what the (twin) tooltip says,
@@ -64,7 +64,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 334,81503,Desperation,1176057,script,.aura 81503; drop below 50% health; Bloodthirst a dummy (needs the build),Bloodthirst hits about 16% harder at 50% health and up to 33% near death; no 1581832 aura,
 003,81472,Dominant Word: Shield,1176049,twin,.aura 81472; .list auras shows 270561; .lookup spell id 81472 for the tooltip,does what the (twin) tooltip says,
 003,913715,Dual Wield Specialization,1175688,twin,.aura 913715; .list auras shows 1313852; .lookup spell id 913715 for the tooltip,does what the (twin) tooltip says,
-003,983228,Elemental Equilibrium,132654,twin,.aura 983228; .list auras shows 1589159; .lookup spell id 983228 for the tooltip,does what the (twin) tooltip says,
+406,983228,Elemental Equilibrium,132654,twin,".aura 983228; .list auras; hit a dummy with a Fire, a Frost and a Nature spell within 10 sec","1589159 is there (the link stays); before the build the buff is 8%, after it 10% (983236)",
 003,277049,En Garde!,201360,own (batch 30),.aura 277049; no twin aura any more; see the review batch 30 PR test steps,does what its own tooltip says (twin link removed in review batch 30),
 003,271706,Evoker,200749,twin,.aura 271706; .list auras shows 953308; .lookup spell id 271706 for the tooltip,does what the (twin) tooltip says,
 003,979761,Focal Point,1178753,twin,.aura 979761; .list auras shows 1591090; .lookup spell id 979761 for the tooltip,does what the (twin) tooltip says,
@@ -130,7 +130,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 004,954252,Dragon Warrior,1178447,twin,.aura 954252; .list auras shows 271907; .lookup spell id 954252 for the tooltip,does what the (twin) tooltip says,
 004,978231,Elemental Destruction,1178696,twin,.aura 978231; .list auras shows 274730; .lookup spell id 978231 for the tooltip,does what the (twin) tooltip says,
 004,965311,Endless Agony ,1178491,twin,.aura 965311; .list auras shows 272691; .lookup spell id 965311 for the tooltip,does what the (twin) tooltip says,
-004,81417,Field Surgeon,1176030,twin,.aura 81417; .list auras shows 281949; .lookup spell id 81417 for the tooltip,does what the (twin) tooltip says,
+406,81417,Field Surgeon,1176030,data,.aura 81417; .list auras; .lookup spell id 81417 for the tooltip,"281949 is not there; 3% more healing done, as its own tooltip says",
 004,978220,Fire Watch,1178688,twin,.aura 978220; .list auras shows 274470; .lookup spell id 978220 for the tooltip,does what the (twin) tooltip says,
 004,118252,Glyph of Immolate,202729,twin,.aura 118252; .list auras shows 56228; .lookup spell id 118252 for the tooltip,does what the (twin) tooltip says,
 004,118030,Glyph of Rake,202602,twin,.aura 118030; .list auras shows 54821; .lookup spell id 118030 for the tooltip,does what the (twin) tooltip says,
