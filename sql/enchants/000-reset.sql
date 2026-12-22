@@ -493,6 +493,11 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
     `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (-324, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x0, 0x0, 0x2, 0, 0, 0, 3500, 0);
+-- Core proc row that file 413 replaces (Icy Talons chain -50880), with the core's values.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-50880, 0, 15, 0x0, 0x4000000, 0x0, 0x0, 0x0, 0x2, 0x0, 0x2, 0, 0, 0, 0, 0);
 -- Core proc row that file 378 replaces (Raging Berserker chain -20500), with the core's values.
 INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,

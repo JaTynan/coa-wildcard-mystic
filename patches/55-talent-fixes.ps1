@@ -43004,3 +43004,91 @@ Edit-B93 'core/src/server/game/Spells/SpellInfo.cpp' @(
 '@ + $guardian))
 )
 }
+
+# ---- Ability review, batch 94 (22 Dec 2026; Death Knight). Icy Talons is data (sql/enchants/413-review-batch94.sql).
+# - Icebound Fortitude (48792; Reborn 1148792 shares the script): the extra reduction from Defense counted only above 400
+#   Defense, five per level at level 80, so at our cap of 60 it gave nothing. It now counts above five per level.
+# - Death Grip (49576): on a boss it did nothing at all. The boss still stays put, but is taunted for 3 seconds as the
+#   text says, with the client's taunt-only Death Grip (51399). Bosses immune to taunts stay immune.
+# - Threat of Thassarian (65661): the six elemental Bloodstrikes (913120-913191) strike with their own off-hand spells
+#   (id + 1080, 914200-914271) instead of the plain Blood Strike (Off-hand), as the Siphons already do. Thorn Break
+#   (903214-903221), which no Hero can get today, has its own as well (id + 4910, 908124-908131).
+# - Obliterate and its elemental versions, Blood-Caked Blade and every other strike that counts "your diseases" on the
+#   target: a disease that drains (Devouring Plague, Devour Mind, Harvest Plague) counts too. Obliterate uses it up.
+# - Crypt Fever (49032, 49631, 49632; Ebon Plaguebringer shares the helper 65142): "disease damage taken" was only damage
+#   with the "infected" mechanic from the same Death Knight. Every spell of the Disease type counts now (Lichplague, for
+#   one), whoever cast it, as Glacier Rot does since batch 85. Only the strongest Crypt Fever on a target counts.
+Write-Host ("Patch: ability review batch 94 (Icebound Fortitude's Defense part, Death Grip taunts bosses, Bloodstrike" +
+    " off-hand hits, draining diseases count, Crypt Fever raises every disease)")
+& {
+function Edit-B94([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B94 'core/src/server/scripts/Spells/spell_dk.cpp' @(
+    @(("            if (defValue > 400)`n" +
+        "                value -= int32((defValue - 400) * 0.15);`n"),
+        ("            // Wildcard (patch 55): Defense above five per level, which is the 400 of level 80.`n" +
+        "            uint32 const wcmeBaseDefense = caster->GetLevel() * 5;`n" +
+        "            if (defValue > wcmeBaseDefense)`n" +
+        "                value -= int32((defValue - wcmeBaseDefense) * 0.15);`n")),
+    @(("                return;`n            }`n            else`n            {`n" +
+        "                caster->CastSpell(target, 49560, true);`n"),
+        ("                // Wildcard (patch 55): a boss is not pulled, but still taunted (the taunt-only Death Grip).`n" +
+        "                caster->CastSpell(target, 51399, true);`n" +
+        "                return;`n            }`n            else`n            {`n" +
+        "                caster->CastSpell(target, 49560, true);`n")),
+    @(("        // Wildcard (patch 55): a Siphon (913192-913251) strikes with its own off-hand spell of the same rank.`n" +
+        "        if (spellInfo->Id >= 913192 && spellInfo->Id <= 913251)`n"),
+        ("        // Wildcard (patch 55): an elemental Bloodstrike (913120-913191) or a Siphon (913192-913251) strikes with its`n" +
+        "        // own off-hand spell of the same rank.`n" +
+        "        if (spellInfo->Id >= 913120 && spellInfo->Id <= 913251)`n")),
+    @(("        // So do the elemental Obliterates (903190-903213, 903222-903229; 907878-907893).`n" +
+        "        else if ((spellInfo->Id >= 903190 && spellInfo->Id <= 903213) ||`n" +
+        "            (spellInfo->Id >= 903222 && spellInfo->Id <= 903229))`n"),
+        ("        // So do the elemental Obliterates (903190-903213, 903222-903229; 907878-907893) and Thorn Break`n" +
+        "        // (903214-903221).`n" +
+        "        else if (spellInfo->Id >= 903190 && spellInfo->Id <= 903229)`n"))
+)
+
+Edit-B94 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @(("        SPELL_AURA_PERIODIC_DAMAGE, // Frost Fever and Blood Plague`n" +
+        "        SPELL_AURA_LINKED,          // Crypt Fever and Ebon Plague`n"),
+        ("        SPELL_AURA_PERIODIC_DAMAGE, // Frost Fever and Blood Plague`n" +
+        "        SPELL_AURA_PERIODIC_LEECH,  // Wildcard (patch 55): Devouring Plague and other diseases that drain`n" +
+        "        SPELL_AURA_LINKED,          // Crypt Fever and Ebon Plague`n")),
+    @(("                // used for glyph of scourge strike`n" +
+        "                else if (mode == 2)`n"),
+        ("                // used for glyph of scourge strike`n" +
+        "                // Wildcard (patch 55): the glyph's own spell (69961) already extends the ones that drain`n" +
+        "                else if (mode == 2 && diseaseAuraTypes[index] != SPELL_AURA_PERIODIC_LEECH)`n")),
+    @(("    if (uint64 mechanicMask = spellProto->GetAllEffectsMechanicMask())`n" +
+        "    {`n        int32 modifierMax = 0;`n        int32 modifierMin = 0;`n" +
+        "        AuraEffectList const& auraEffectList = GetAuraEffectsByType(SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT);`n"),
+        ("    // Wildcard (patch 55): Crypt Fever and Ebon Plague (65142) raise the damage of every disease, whoever cast it`n" +
+        "    // and with or without the infected mechanic; the strongest one counts.`n" +
+        "    uint64 const mechanicMask = spellProto->GetAllEffectsMechanicMask();`n" +
+        "    bool const wcmeDisease = spellProto->Dispel == DISPEL_DISEASE;`n" +
+        "    if (mechanicMask || wcmeDisease)`n" +
+        "    {`n        int32 modifierMax = 0;`n        int32 modifierMin = 0;`n" +
+        "        AuraEffectList const& auraEffectList = GetAuraEffectsByType(SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT);`n")),
+    @(("            // Only death knight spell with this aura`n" +
+        "            if ((*i)->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_DEATHKNIGHT)`n"),
+        ("            bool const wcmeCryptFever = (*i)->GetId() == 65142; // Wildcard (patch 55)`n" +
+        "            // Only death knight spell with this aura`n" +
+        "            if ((*i)->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_DEATHKNIGHT && !wcmeCryptFever)`n")),
+    @(("            if (mechanicMask & (1ULL << (*i)->GetMiscValue()))`n" +
+        "            {`n                if ((*i)->GetAmount() > 0)`n"),
+        ("            if ((mechanicMask & (1ULL << (*i)->GetMiscValue())) || (wcmeCryptFever && wcmeDisease))`n" +
+        "            {`n                if ((*i)->GetAmount() > 0)`n"))
+)
+}
