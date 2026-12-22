@@ -1544,3 +1544,5 @@ audit,919572,Improved Mend Pet,1175790,probably already works,.aura 919572; chec
 431,907720,Stormchaser,,data,".learn 907720, fight a dummy or mob until it dodges, use it; repeat with .aura 92246","Lights up only after a dodge, about 65% weapon damage, 2% more with Powerful Overpower",
 431,907720,Stormchaser with Heavyweight,,script,".learn 907720, .aura 273378, use it after a dodge","2 stacks with the build, 1 before it",
 431,907720,Stormchaser with Unrelenting Assault,,script,".learn 907720, .learn 46860, hit a player who is casting",The player gets 64850 and deals less magic damage and healing,
+432,954611,Hand of Gul'dan's Wild Imps,,data,".learn 954611, cast it on a dummy without damage talents or buffs, with and without 500 spell power of gear; read the Wild Imps' Firebolts in the combat log",Each non-critical Firebolt grows by about 54 for 500 spell power (it was about 357),
+432,2304611,Hand of Gul'dan's Wild Imps (enchant),,data,".learn 2304611, same test",Each non-critical Firebolt grows by about 54 for 500 spell power (it was about 357),
