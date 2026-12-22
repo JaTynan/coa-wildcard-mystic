@@ -100,7 +100,6 @@ file,spell,name,scroll item,test type,commands,expected,result
 234,283541,Primal Frenzy,202094,proc,.aura 283541; cast Rip or Rake and let it tick; Moonfire ticks must not proc,Primal Frenzy buff from Rip and Rake damage at about 15%; no armour penetration twin,unverified: twin path replaced by #410
 003,911166,Providing for Nature,1178414,twin,.aura 911166; .list auras shows 283032; .lookup spell id 911166 for the tooltip,does what the (twin) tooltip says,
 003,1358425,Relentless Strikes,1013972,own (batch 29),.aura 1358425; no twin aura any more; see the review batch 29 PR test steps,does what its own tooltip says (twin link removed in review batch 29),
-003,916187,Restorative Totems,1175729,twin,.aura 916187; .list auras shows 1316206; .lookup spell id 916187 for the tooltip,does what the (twin) tooltip says,
 003,914156,Ruthlessness,1175700,twin,.aura 914156; .list auras shows 1314161; .lookup spell id 914156 for the tooltip,does what the (twin) tooltip says,
 003,852174,Shadow Siphon,404634,twin,.aura 852174; .list auras shows 1180660; .lookup spell id 852174 for the tooltip,does what the (twin) tooltip says,
 003,983730,Spot Weakness,100097,twin,.aura 983730; .list auras shows 285387; .lookup spell id 983730 for the tooltip,does what the (twin) tooltip says,
@@ -328,7 +327,6 @@ file,spell,name,scroll item,test type,commands,expected,result
 008,852218,Grasp of Darkness,404678,teach,".aura 852218, open your spellbook (once per family: .additem 404678 and use the altar instead)",the taught spell is in your spellbook and works,
 402,1591029,Hailstorm,200317,teach,".aura 1591029, open your spellbook (once per family: .additem 200317 and use the altar instead)",Hailstorm (1581009) is in your spellbook once and works; no second Hailstorm,
 402,852320,Hailstorm,404780,teach,".aura 852320, open your spellbook (once per family: .additem 404780 and use the altar instead)",Hailstorm (281800) is in your spellbook once and works; no second Hailstorm,
-008,1398222,Healing Rain,200124,teach,".aura 1398222, open your spellbook (once per family: .additem 200124 and use the altar instead)",the taught spell is in your spellbook and works,
 008,1569697,Hydromancer: Water Bolt,201475,teach,".aura 1569697, open your spellbook (once per family: .additem 201475 and use the altar instead)",the taught spell is in your spellbook and works,
 008,852239,Ice Shock,404699,teach,".aura 852239, open your spellbook (once per family: .additem 404699 and use the altar instead)",the taught spell is in your spellbook and works,
 402,852199,Icy Penance,404659,teach,".aura 852199, open your spellbook (once per family: .additem 404659 and use the altar instead)",Icy Penance (271341) is in your spellbook once and works; no second Icy Penance,

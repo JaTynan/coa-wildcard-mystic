@@ -221,3 +221,9 @@ VALUES.update(SHIELD_TALENTS)
 BURNING_RESOLVE = {spell: {STANCES: 0} for spell in (901314, 901315, 901316)}
 assert not set(BURNING_RESOLVE) & set(VALUES), 'a Burning Resolve rank already has values in VALUES'
 VALUES.update(BURNING_RESOLVE)
+
+# Not a race kit: the Lightning Overload enchant (930675) adds 3 points to the talent's chance, not 15% of it
+# (sql/enchants/424-review-batch105.sql). Aura 107 is a flat modifier.
+EFFECT_AURA = 95
+assert 930675 not in VALUES
+VALUES[930675] = {EFFECT_AURA: 107, EFFECT_BASE_POINTS: 2}
