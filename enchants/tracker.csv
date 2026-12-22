@@ -465,7 +465,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1556015,Esoteric Power,Epic,200724,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1317061,Furor,Rare,1013758,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 979765,Hot Hands,Legendary,1178755,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1319573,Improved Mend Pet,Rare,1013813,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+1319573,Improved Mend Pet,Rare,1013813,needs-code,proc on a placeholder,unverified,review batch 97: cleanses the pet too (50% per Mend Pet tick),,416-review-batch97.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1329444,Magic Absorption,Rare,1013861,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 977870,Mana Fiend,Legendary,1178643,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 979113,Poison Bomb,Epic,132278,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -718,7 +718,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1324866,Feral Swiftness,Rare,1013843,needs-code,proc on a placeholder,unverified,"review batch 36: CoA Feral Swiftness script now bound to the stock forms too, dodge passives no-stack group 2190014, dodge only in Cat/Bear/Dire Bear; needs the build",,355-review-batch36.sql; patches/55-talent-fixes.ps1,,
 84382,Fire and Ice,Epic,1176093,needs-code,proc on a placeholder,broken,,,,,
 1180150,Flourishing Nature,Epic,200798,needs-code,proc on a placeholder,broken,,,,,
-1335030,Focused Fire,Rare,1013900,needs-code,proc on a placeholder,broken,,,,,
+1335030,Focused Fire,Rare,1013900,needs-code,proc on a placeholder,unverified,"review batch 97: 2% damage once, not twice; idle while the talent is known",,416-review-batch97.sql,,
 58367,Glyph of Execution,Rare,554172,needs-code,proc on a placeholder,broken,,,,,
 118525,Glyph of Execution,Uncommon,202817,needs-code,proc on a placeholder,broken,,,,,
 1320337,Heart of the Crusader,Rare,1013836,needs-code,proc on a placeholder,broken,,,,,
