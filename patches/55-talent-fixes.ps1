@@ -40478,3 +40478,285 @@ $text = Edit-B85B $text $loader ($class.Replace("`r`n", "`n") + $loader)
 $text = Edit-B85B $text $register ($register + "    new wcme_b85b_spell_data();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review batch 86, group A (22 Dec 2026). Data half: sql/enchants/404-review-batch86.sql.
+# - Winds of Winter (274121 and its ranks, Reborn 1573025 and its ranks): the text's spell power and attack power shares
+#   grow with the square of the combo points spent; the client data gives one flat spell power share instead, the same
+#   for 1 point as for 5. The flat share is cleared at load and the script adds the text's shares at launch.
+# - Shadow Missiles (275796 and its ranks): the text's shares (sql/enchants) do not shrink when a rank is low or below your
+#   level: the 13 hidden missiles (275817, 275819-275830) skip the low rank penalty.
+# - Raging Momentum (285362): the core script looks for "Hunger for Blood", but the game data writes the name with a
+#   capital F in "For", so that ability neither set the talent off nor could be picked.
+# - Noxious Stings (53295-53297): the damage part sits on Serpent Sting's debuff, which the core counts for a list of
+#   Hunter abilities only. The text says all your damage: every class's spells and plain swings now count, as for Holy
+#   Fire's and Black Arrow's debuffs. Only Noxious Stings gives that debuff effect a value.
+Write-Host ("Patch: ability review batch 86 group A (Winds of Winter scaling, Shadow Missiles shares, Raging Momentum," +
+    " Noxious Stings on all damage)")
+& {
+function Edit-B86A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B86A 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    , @('"Death Wish", "Hunger for Blood", "Bloodrage"', '"Death Wish", "Hunger For Blood", "Bloodrage"')
+)
+
+$check = "    // Check family name and EffectClassMask`n" +
+    "    if (!spell->IsAffected(m_spellInfo->SpellFamilyName, m_spellInfo->Effects[m_effIndex].SpellClassMask))`n"
+Edit-B86A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @($check, (@'
+    // Wildcard (patch 55): Serpent Sting's debuff (Noxious Stings) raises all of the caster's damage, every class's
+    // spells included (ability review batch 86 group A).
+    if (GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER && m_effIndex == EFFECT_1 &&
+        m_spellInfo->SpellFamilyName == SPELLFAMILY_HUNTER && (m_spellInfo->SpellFamilyFlags[0] & 0x4000))
+        return true;
+
+'@ + $check))
+)
+
+$swings = "            // Wildcard (patch 55): so does Battle Fatigue's debuff, for the caster's own swings.`n"
+Edit-B86A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @($swings, (@'
+            // Wildcard (patch 55): so does Serpent Sting's debuff (Noxious Stings; review batch 86 group A).
+            if (aurEff->GetEffIndex() == EFFECT_1 && aurEff->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_HUNTER &&
+                (aurEff->GetSpellInfo()->SpellFamilyFlags[0] & 0x4000))
+                return attacker && attacker->GetGUID() == aurEff->GetCasterGUID();
+
+'@ + $swings))
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 86 group A (22 Dec 2026). Its sql/enchants rows bind the script.
+namespace WcmeB86A
+{
+static constexpr float WindsSpellPower = 0.0096f;   // per combo point squared
+static constexpr float WindsAttackPower = 0.00624f; // per combo point squared
+}
+
+// Winds of Winter: the client's flat spell power share goes; spell_wcme_b86a_winds_of_winter adds the text's shares.
+// Shadow Missiles: every rank keeps its whole share.
+class wcme_b86a_spell_data : public GlobalScript
+{
+public:
+    wcme_b86a_spell_data() : GlobalScript("wcme_b86a_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == 274121 || (info->Id >= 274129 && info->Id <= 274135) ||
+            (info->Id >= 1573025 && info->Id <= 1573032))
+            info->Effects[EFFECT_1].BonusMultiplier = 0.0f;
+        else if (info->Id == 275817 || (info->Id >= 275819 && info->Id <= 275830))
+            info->IgnoreSpellLevelPenalty = true;
+    }
+};
+
+// Winds of Winter: spell power and attack power shares grow with the square of the combo points spent.
+class spell_wcme_b86a_winds_of_winter : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b86a_winds_of_winter);
+
+    void AddComboScaling(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        float const points = float(caster->GetComboPoints());
+        if (points <= 0.0f)
+            return;
+        float spellShare = WcmeB86A::WindsSpellPower * points * points * 100.0f;
+        if (Player* modOwner = caster->GetSpellModOwner())
+            modOwner->ApplySpellMod(GetSpellInfo()->Id, SPELLMOD_BONUS_MULTIPLIER, spellShare);
+        float const extra = spellShare / 100.0f *
+            float(caster->SpellBaseDamageBonusDone(GetSpellInfo()->GetSchoolMask())) +
+            WcmeB86A::WindsAttackPower * points * points * caster->GetTotalAttackPowerValue(BASE_ATTACK);
+        if (extra > 0.0f)
+            SetEffectValue(GetEffectValue() + int32(extra));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b86a_winds_of_winter::AddComboScaling, EFFECT_1,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b86a_spell_data();`n    RegisterSpellScript(spell_wcme_b86a_winds_of_winter);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 86 group B (22 Dec 2026).
+# - Torment the Weak (ability 41010; 29447, 55339, 55340, the Reborn 1129447 ranks and enchant 1355340): the text counts
+#   any movement or attack speed slow, but the core looked only for the snare and slowed-attack mechanics, which many
+#   slows here do not carry (the mage's own Dragon's Breath, Unbounded Mind Flay, Blinding Light).
+#   The slow itself now counts too.
+# - Improved Devouring Plague (ability 41037; 63625-63627): its extra damage against plagued targets sits on the Devouring
+#   Plague aura with an empty class mask, so it raised priest spells only. The text says all the damage you deal: every
+#   spell and auto attack of the caster counts now (as for Holy Fire and Black Arrow). Devour Mind's plague holds the
+#   same effect and follows. The Reborn Devouring Plague ranks get the effect in sql/enchants/404-review-batch86.sql.
+# - Dirty Deeds (ability 40410; 14082, 14083; Reborn 1114082, 1114083): the text raises the hero's Rogue abilities, but the
+#   aura's mask leaves out Fan of Knives and its elemental Flurries, Dispatch, Saber Slash, Titanic Strike, Grape Shot,
+#   Kingsbane, Poison Nova, Spartan Kick and a few more. A Rogue ability is now a rogue spell on the global cooldown, or
+#   one of the hidden hits of such an ability (by family flag); weapon poisons and procs stay out. The bonus was read off
+#   the energy cut, which gave Reborn rank 2 20% where its text and data say 25%.
+Write-Host ("Patch: ability review batch 86 group B (Torment the Weak counts every slow, Improved Devouring Plague raises" +
+    " all damage, Dirty Deeds covers every Rogue ability)")
+& {
+function Edit-B86B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B86B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @(@'
+                if (victim->HasAuraWithMechanic((1ULL << MECHANIC_SNARE) | (1ULL << MECHANIC_SLOW_ATTACK)))
+                {
+                    // Ascension's Torment the Weak
+'@, @'
+                if (victim->HasAuraWithMechanic((1ULL << MECHANIC_SNARE) | (1ULL << MECHANIC_SLOW_ATTACK)) ||
+                    WcmeB86B::IsSlowed(victim)) // Wildcard (patch 55): slows that carry no such mechanic
+                {
+                    // Ascension's Torment the Weak
+'@),
+    @(@'
+float Unit::SpellPctDamageModsDone(Unit* victim, SpellInfo const* spellProto, DamageEffectType damagetype)
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 86 group B.
+namespace WcmeB86B
+{
+    // A movement or attack speed slow of any kind (Torment the Weak).
+    static bool IsSlowed(Unit const* unit)
+    {
+        if (unit->HasDecreaseSpeedAura())
+            return true;
+        for (AuraType type : { SPELL_AURA_MOD_MELEE_HASTE, SPELL_AURA_MOD_MELEE_RANGED_HASTE, SPELL_AURA_MELEE_SLOW })
+            for (AuraEffect const* effect : unit->GetAuraEffectsByType(type))
+                if (effect->GetAmount() < 0)
+                    return true;
+        return false;
+    }
+
+    // Dirty Deeds: its own amount, or the energy cut where the data holds only a placeholder.
+    static int32 DirtyDeedsBonus(AuraEffect const* effect)
+    {
+        return std::max(-effect->GetBase()->GetEffect(EFFECT_0)->GetAmount(), effect->GetAmount());
+    }
+}
+
+float Unit::SpellPctDamageModsDone(Unit* victim, SpellInfo const* spellProto, DamageEffectType damagetype)
+{
+'@),
+    @(@'
+            case 6428:
+            case 6579:
+            case 6580:
+                {
+                    if (victim->HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, spellProto, this))
+                    {
+                        // effect 0 has expected value but in negative state
+                        int32 bonus = -(*i)->GetBase()->GetEffect(0)->GetAmount();
+'@, @'
+            case 6428:
+            case 6579:
+            case 6580:
+                {
+                    if (victim->HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, spellProto, this))
+                    {
+                        int32 bonus = WcmeB86B::DirtyDeedsBonus(*i); // Wildcard (patch 55)
+'@),
+    @(@'
+            case 6428:
+                {
+                    if (victim->HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, spellProto, this))
+                    {
+                        // effect 0 has expected value but in negative state
+                        int32 bonus = -(*i)->GetBase()->GetEffect(0)->GetAmount();
+'@, @'
+            case 6428:
+                {
+                    if (victim->HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, spellProto, this))
+                    {
+                        int32 bonus = WcmeB86B::DirtyDeedsBonus(*i); // Wildcard (patch 55)
+'@),
+    @(@'
+            // Wildcard (patch 55): so does Battle Fatigue's debuff, for the caster's own swings.
+'@, @'
+            // Wildcard (patch 55): Improved Devouring Plague's bonus on the plague counts for auto attacks too.
+            if (aurEff->IsImprovedDevouringPlagueBonus())
+                return attacker && attacker->GetGUID() == aurEff->GetCasterGUID();
+            // Wildcard (patch 55): so does Battle Fatigue's debuff, for the caster's own swings.
+'@)
+)
+
+Edit-B86B 'core/src/server/game/Spells/Auras/SpellAuraEffects.h' @(
+    , @(@'
+    bool IsAffectedOnSpell(SpellInfo const* spell) const;
+'@, @'
+    bool IsAffectedOnSpell(SpellInfo const* spell) const;
+    // Wildcard (patch 55): the "more damage from the caster" effect of a priest's Devouring Plague (batch 86 group B).
+    [[nodiscard]] bool IsImprovedDevouringPlagueBonus() const;
+'@)
+)
+
+Edit-B86B 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    @(@'
+bool AuraEffect::IsAffectedOnSpell(SpellInfo const* spell) const
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 86 group B. Creature versions name no school (misc value 0) and stay out.
+bool AuraEffect::IsImprovedDevouringPlagueBonus() const
+{
+    return GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER && GetMiscValue() == SPELL_SCHOOL_MASK_ALL &&
+        m_spellInfo->SpellFamilyName == SPELLFAMILY_PRIEST && (m_spellInfo->SpellFamilyFlags[0] & 0x2000000);
+}
+
+bool AuraEffect::IsAffectedOnSpell(SpellInfo const* spell) const
+{
+'@),
+    @(@'
+    // Check family name and EffectClassMask
+    if (!spell->IsAffected(m_spellInfo->SpellFamilyName, m_spellInfo->Effects[m_effIndex].SpellClassMask))
+'@, @'
+    // Wildcard (patch 55): Improved Devouring Plague raises all the caster's damage, every class's spells included.
+    if (IsImprovedDevouringPlagueBonus())
+        return true;
+    // Wildcard (patch 55): Dirty Deeds raises every Rogue ability: rogue spells on the global cooldown, and by flag the
+    // hits of Fan of Knives, Kingsbane, Blade Vortex, Titanic Strike and others; 282273 is Spartan Kick. Rupture and
+    // Garrote (0x100100) stay with the class masks: Reborn rank 1 holds them in an effect of its own.
+    if (GetAuraType() == SPELL_AURA_OVERRIDE_CLASS_SCRIPTS && GetMiscValue() == 6427 &&
+        m_spellInfo->SpellIconID == 216 && spell->SpellFamilyName == SPELLFAMILY_ROGUE &&
+        !(spell->SpellFamilyFlags[0] & 0x100100) && (spell->StartRecoveryCategory == 133 ||
+        (spell->SpellFamilyFlags & flag96(0, 0x40000, 0x10910800)) || spell->Id == 282273))
+        return true;
+
+    // Check family name and EffectClassMask
+    if (!spell->IsAffected(m_spellInfo->SpellFamilyName, m_spellInfo->Effects[m_effIndex].SpellClassMask))
+'@)
+)
+}
