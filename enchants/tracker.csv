@@ -431,7 +431,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 901328,Revealing Shadow,Rare,1275810,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81298,Righteous Flames,Legendary,131039,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81498,Sawed Off Barrel,Epic,1176055,needs-code,modifier on a placeholder,unverified,review batch 19: Multi-Shot knockback and range penalty on Multi-Shot only; needs the build,,patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1315320,Shadow Affinity,Rare,1013704,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+1315320,Shadow Affinity,Rare,1013704,needs-code,modifier on a placeholder,unverified,review batch 102: threat cut works from its data; the dispel mana arrives in every form with the next build; idle beside the talent (batch 69),,patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81419,Smoldering Companion,Epic,1176032,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 917804,Soul Siphon,Rare,1175758,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1317805,Soul Siphon,Rare,1013771,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -752,7 +752,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81219,Swashbuckler: Matched Blows,Epic,1175972,needs-code,proc on a placeholder,live (after restart),"script spell_wcme_swashbuckling_bonus (049)",,049-epics-3.sql,,
 281944,Swashbuckler: Shocktrooper,Epic,201989,needs-code,proc on a placeholder,unverified,review batch 91: works in warrior stances and Stealth (next build),,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 276668,Swashbuckling Duelist,Epic,201636,needs-code,proc on a placeholder,unverified,review batch 91: works in warrior stances and Stealth (next build),,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
-934497,Thrill of the Hunt,Rare,1175858,needs-code,proc on a placeholder,broken,,,,,
+934497,Thrill of the Hunt,Rare,1175858,needs-code,proc on a placeholder,unverified,review batch 102: 15% chance per copy to refund 40% of a critical shot's mana; needs the next build,,421-review-batch102.sql,,
 954636,Timed Charge,Epic,132108,needs-code,proc on a placeholder,broken,,,,,
 954436,Titanic Finale,Epic,1178455,needs-code,proc on a placeholder,broken,,,,,
 81446,Ursoc's Blessing,Epic,1176040,needs-code,proc on a placeholder,unverified,review batch 91: 3 sec no longer restarts through other forms,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
@@ -880,7 +880,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852367,Twisted Mind,Rare,404827,teaches-needs-code,teaches a broken spell,unverified,"review batch 91: taught Twisted Mind: spell power by level, one Mind or form at a time",,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 852263,Upheaval,Rare,404723,teaches-needs-code,teaches a broken spell,unverified,"teaches 276116, scripted in patch 55 wave 1 B (sql 217); needs the build",,217-wave1-general-scripts.sql,,
 852070,Void Lash,Rare,404530,teaches-needs-code,teaches a broken spell,unverified,"teaches Void Lash, which gets its bonus with Windfury on the off-hand since review batch 24; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1,,
-1398201,Void Shift,Artifact,200099,teaches-needs-code,teaches a broken spell,broken,,,,,
+1398201,Void Shift,Artifact,200099,teaches-needs-code,teaches a broken spell,unverified,"review batch 102: teaches 2304522, whose health swap works (054); pets are refused with the next build",,054-base-spell-fixes.sql; patches/55-talent-fixes.ps1,,
 850065,Void Spree,Rare,203497,teaches-needs-code,teaches a broken spell,broken,,,,,
 852228,Winds of Winter,Rare,404688,teaches-needs-code,teaches a broken spell,broken,,,,,
 852254,Worgen Form,Rare,404714,teaches-needs-code,teaches a broken spell,unverified,review batch 58: the taught Worgen Form now has attack power and Shadow DoT haste and cuts Goldrinn's Fury once per Shadow cast; needs the build,,376-review-batch58.sql; patches/55-talent-fixes.ps1,,

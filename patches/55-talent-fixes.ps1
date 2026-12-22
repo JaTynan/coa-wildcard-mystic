@@ -44054,3 +44054,345 @@ Edit-B101 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
     @($register, ($register + "    new wcme_b101_spell_data();`n"))
 )
 }
+
+# ---- Ability review, batch 102 (22 Dec 2026). Its sql/enchants file (421-review-batch102.sql) holds the data half.
+# - Thrill of the Hunt (40836; 34497 to 34499): Arcane Shot and Explosive Shot crits also cut cooldowns (1 sec of their
+#   own, 2 sec of Chimera Shot, Multi-Shot and Aimed Shot), one shot pays once, and the mana arrives in every form and
+#   stance. The Mystic Enchant (934497) gets its script: mana only, 15% for each copy.
+# - Vampiric Touch (40806; -34914): only the caster's own Mind Blast gives Replenishment, not another priest's.
+# - Shadow Affinity (40457; 64103): the mana for a dispelled curse of yours arrives in every form and stance.
+#   The Mystic Enchant (1315320) uses the same code.
+# - Devouring Plague (40151; 2944 and ranks): percent damage bonuses counted twice in its heal. Devour Mind (983121 and
+#   1589063, from the Mystic Enchant 983120) heals for a share of its damage the same way and is covered too.
+# - Improved Shadowform (40908; 47569, 47570): the protection against pushback is for Shadow spells only.
+# - Void Shift (41955; 954522, and 2304522 from the Mystic Enchant 1398201): players only; a pet of the group passed.
+Write-Host ("Patch: ability review batch 102 (Thrill of the Hunt, Vampiric Touch, Shadow Affinity, Devouring Plague," +
+    " Improved Shadowform, Void Shift)")
+& {
+function Edit-B102([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$thrillOld = @'
+// -34497 - Thrill of the Hunt
+class spell_hun_thrill_of_the_hunt : public AuraScript
+{
+    PrepareAuraScript(spell_hun_thrill_of_the_hunt);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_HUNTER_THRILL_OF_THE_HUNT_MANA });
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        SpellInfo const* procSpell = eventInfo.GetSpellInfo();
+        if (!procSpell)
+            return;
+
+        Unit* caster = GetTarget();
+        if (!caster->IsPlayer())
+            return;
+
+        int32 mana = 0;
+
+        Spell* spell = caster->ToPlayer()->m_spellModTakingSpell;
+
+        // Disable charge drop because of Lock and Load
+        if (spell)
+            caster->ToPlayer()->SetSpellModTakingSpell(spell, false);
+
+        // Explosive Shot
+        if (procSpell->SpellFamilyFlags[2] & 0x200)
+        {
+            Unit* victim = eventInfo.GetActionTarget();
+            if (!victim)
+            {
+                if (spell)
+                    caster->ToPlayer()->SetSpellModTakingSpell(spell, true);
+                return;
+            }
+            if (AuraEffect const* pEff = victim->GetAuraEffect(SPELL_AURA_PERIODIC_DUMMY, SPELLFAMILY_HUNTER, 0x0, 0x80000000, 0x0, caster->GetGUID()))
+            {
+                SpellInfo const* expSpell = pEff->GetSpellInfo();
+                mana = (expSpell->ManaCost + int32(CalculatePct(caster->GetCreateMana(), expSpell->ManaCostPercentage))) * 4 / 10 / 3;
+            }
+        }
+        else
+            mana = (procSpell->ManaCost + int32(CalculatePct(caster->GetCreateMana(), procSpell->ManaCostPercentage))) * 4 / 10;
+
+        if (spell)
+            caster->ToPlayer()->SetSpellModTakingSpell(spell, true);
+
+        if (mana <= 0)
+            return;
+
+        caster->CastCustomSpell(SPELL_HUNTER_THRILL_OF_THE_HUNT_MANA, SPELLVALUE_BASE_POINT0, mana, caster, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_hun_thrill_of_the_hunt::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+
+'@
+$thrillNew = @'
+// Wildcard (patch 55): Thrill of the Hunt, the talent and its Mystic Enchant (review batch 102). One shot pays once,
+// however many targets it hits or times it ticks, and the mana arrives in every form and stance.
+namespace WcmeB102
+{
+    constexpr uint32 FLAG0_ARCANE_SHOT = 0x800;
+    constexpr uint32 FLAG0_MULTI_SHOT = 0x1000;
+    constexpr uint32 FLAG0_AIMED_SHOT = 0x20000;
+    constexpr uint32 FLAG1_EXPLOSIVE_SHOT = 0x80000000;
+    constexpr uint32 FLAG2_CHIMERA_SHOT = 0x1;
+    constexpr uint32 FLAG2_EXPLOSIVE_BLAST = 0x200;
+    constexpr uint64 EXPLOSIVE_SAME_SHOT_MS = 700;
+    constexpr uint64 EXPLOSIVE_DURATION_MS = 3500;
+
+    struct ThrillShot
+    {
+        Spell const* LastCast = nullptr;
+        uint64 LastMoment = 0;
+        uint64 ExplosiveStart = 0;
+        uint64 ExplosivePaid = 0;
+    };
+
+    SpellInfo const* ExplosiveOnCooldown(Player* player)
+    {
+        uint32 const now = getMSTime();
+        for (auto const& [id, cooldown] : player->GetSpellCooldownMap())
+            if (cooldown.end > now && player->HasSpell(id))
+                if (SpellInfo const* info = sSpellMgr->GetSpellInfo(id))
+                    if (info->SpellFamilyName == SPELLFAMILY_HUNTER &&
+                        (info->SpellFamilyFlags[1] & FLAG1_EXPLOSIVE_SHOT))
+                        return info;
+        return nullptr;
+    }
+
+    // The shot to pay for, or nothing when this shot has paid already.
+    SpellInfo const* NewShot(ThrillShot& shot, Player* player, ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* procSpell = eventInfo.GetSpellInfo();
+        uint64 const now = GameTime::GetGameTimeMS().count();
+        if (!(procSpell->SpellFamilyFlags[2] & FLAG2_EXPLOSIVE_BLAST))
+        {
+            if (Spell const* cast = eventInfo.GetProcSpell())
+            {
+                uint64 const moment = cast->GetDelayStart() ? cast->GetDelayStart() : now;
+                if (cast == shot.LastCast && moment == shot.LastMoment)
+                    return nullptr;
+                shot.LastCast = cast;
+                shot.LastMoment = moment;
+            }
+            return procSpell;
+        }
+
+        Unit* victim = eventInfo.GetActionTarget();
+        if (AuraEffect const* effect = victim ? victim->GetAuraEffect(SPELL_AURA_PERIODIC_DUMMY, SPELLFAMILY_HUNTER, 0,
+            FLAG1_EXPLOSIVE_SHOT, 0, player->GetGUID()) : nullptr)
+        {
+            Aura const* explosive = effect->GetBase();
+            uint64 const start = now - uint64(std::max(0, explosive->GetMaxDuration() - explosive->GetDuration()));
+            uint64 const last = shot.ExplosiveStart;
+            uint64 const apart = start > last ? start - last : last - start;
+            if (apart < EXPLOSIVE_SAME_SHOT_MS)
+                return nullptr;
+            shot.ExplosiveStart = start;
+            shot.ExplosivePaid = now;
+            return effect->GetSpellInfo();
+        }
+
+        // The blast killed its target, which took the shot's own aura with it.
+        if (now - shot.ExplosivePaid < EXPLOSIVE_DURATION_MS)
+            return nullptr;
+        SpellInfo const* explosive = ExplosiveOnCooldown(player);
+        if (explosive)
+            shot.ExplosivePaid = now;
+        return explosive;
+    }
+
+    void RefundMana(Player* player, SpellInfo const* shot)
+    {
+        int32 const cost = shot->ManaCost + int32(CalculatePct(player->GetCreateMana(), shot->ManaCostPercentage));
+        if (cost > 0)
+            player->EnergizeBySpell(player, SPELL_HUNTER_THRILL_OF_THE_HUNT_MANA, cost * 4 / 10, POWER_MANA);
+    }
+
+    void CutCooldowns(Player* player, SpellInfo const* shot)
+    {
+        bool const arcane = shot->SpellFamilyFlags[0] & FLAG0_ARCANE_SHOT;
+        bool const explosive = shot->SpellFamilyFlags[1] & FLAG1_EXPLOSIVE_SHOT;
+        if (!arcane && !explosive)
+            return;
+        uint32 const now = getMSTime();
+        std::vector<std::pair<uint32, int32>> cuts;
+        for (auto const& [id, cooldown] : player->GetSpellCooldownMap())
+        {
+            if (cooldown.end <= now || !player->HasSpell(id))
+                continue;
+            SpellInfo const* info = sSpellMgr->GetSpellInfo(id);
+            if (!info || info->SpellFamilyName != SPELLFAMILY_HUNTER)
+                continue;
+            flag96 const& flags = info->SpellFamilyFlags;
+            if ((arcane && (flags[0] & FLAG0_ARCANE_SHOT)) || (explosive && (flags[1] & FLAG1_EXPLOSIVE_SHOT)))
+                cuts.emplace_back(id, -1 * IN_MILLISECONDS);
+            else if ((flags[0] & (FLAG0_MULTI_SHOT | FLAG0_AIMED_SHOT)) || (flags[2] & FLAG2_CHIMERA_SHOT))
+                cuts.emplace_back(id, -2 * IN_MILLISECONDS);
+        }
+        for (auto const& [id, cut] : cuts)
+            player->ModifySpellCooldown(id, cut);
+    }
+}
+
+// -34497 - Thrill of the Hunt
+class spell_hun_thrill_of_the_hunt : public AuraScript
+{
+    PrepareAuraScript(spell_hun_thrill_of_the_hunt);
+
+    WcmeB102::ThrillShot _shot;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_HUNTER_THRILL_OF_THE_HUNT_MANA });
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        // The row's half second cooldown only stands in for NewShot on a server without this script.
+        GetAura()->ResetProcCooldown();
+        Player* player = GetTarget()->ToPlayer();
+        if (!player || !eventInfo.GetSpellInfo())
+            return;
+        if (SpellInfo const* shot = WcmeB102::NewShot(_shot, player, eventInfo))
+        {
+            WcmeB102::RefundMana(player, shot);
+            // The Reborn ranks share this script; their text has no cooldown part.
+            if (GetId() >= 34497 && GetId() <= 34499)
+                WcmeB102::CutCooldowns(player, shot);
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_hun_thrill_of_the_hunt::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// Wildcard (patch 55): 934497 - Thrill of the Hunt (Mystic Enchant): mana only, at 15% for each copy.
+class spell_wcme_b102_thrill_enchant : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b102_thrill_enchant);
+
+    WcmeB102::ThrillShot _shot;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_HUNTER_THRILL_OF_THE_HUNT_MANA });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        AuraEffect const* effect = GetEffect(EFFECT_0);
+        return effect && eventInfo.GetSpellInfo() && roll_chance_i(effect->GetAmount());
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        if (Player* player = GetTarget()->ToPlayer())
+            if (SpellInfo const* shot = WcmeB102::NewShot(_shot, player, eventInfo))
+                WcmeB102::RefundMana(player, shot);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b102_thrill_enchant::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b102_thrill_enchant::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+
+'@
+$thrillRegister = "    RegisterSpellScript(spell_hun_thrill_of_the_hunt);`n"
+Edit-B102 'core/src/server/scripts/Spells/spell_hunter.cpp' @(
+    @("#include `"CellImpl.h`"`n", "#include `"CellImpl.h`"`n#include `"GameTime.h`"`n"),
+    @($thrillOld, $thrillNew),
+    @($thrillRegister, ($thrillRegister + "    RegisterSpellScript(spell_wcme_b102_thrill_enchant);`n"))
+)
+
+$touch = "        if (!eventInfo.GetActionTarget() || GetOwner()->GetGUID() != eventInfo.GetActionTarget()->GetGUID())`n" +
+    "        {`n            return false;`n        }`n`n        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();`n" +
+    "        if (!spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_PRIEST ||" +
+    " !(spellInfo->SpellFamilyFlags[0] & 0x00002000))`n"
+Edit-B102 'core/src/server/scripts/Spells/spell_priest.cpp' @(
+    , @($touch, ("        // Wildcard (patch 55): only the Mind Blast of the one who cast it (review batch 102).`n" +
+        "        if (!eventInfo.GetActor() || eventInfo.GetActor()->GetGUID() != GetCasterGUID())`n" +
+        "            return false;`n`n" + $touch))
+)
+
+$affinity = "                        caster->CastCustomSpell(caster, 64103, &basepoints0, nullptr, nullptr, true, nullptr," +
+    " GetEffect(0));`n"
+Edit-B102 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    , @($affinity, (
+        "                        // Wildcard (patch 55): given directly, so it arrives in every form (review batch 102).`n" +
+        "                        if (basepoints0 > 0 && caster->IsAlive())`n" +
+        "                            caster->EnergizeBySpell(caster, 64103, basepoints0, POWER_MANA);`n"))
+)
+
+$heal = "    // apply spellmod to Done amount`n`n    if (Player* modOwner = GetSpellModOwner())`n" +
+    "        modOwner->ApplySpellMod(spellProto->Id, damagetype == DOT ? SPELLMOD_DOT : SPELLMOD_DAMAGE, heal);`n"
+Edit-B102 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @($heal, ("    // Wildcard (patch 55): Devouring Plague and Devour Mind heal for a share of damage that holds these bonuses`n" +
+        "    // already (review batch 102).`n" +
+        "    bool const plagueHeal = damagetype == DOT && spellProto->SpellFamilyName == SPELLFAMILY_PRIEST &&`n" +
+        "        spellProto->HasAura(SPELL_AURA_PERIODIC_LEECH);`n" +
+        $heal.Replace("    if (Player* modOwner = GetSpellModOwner())`n",
+            "    if (Player* modOwner = plagueHeal ? nullptr : GetSpellModOwner())`n")))
+)
+
+Edit-B102 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @(@'
+        Unit* target = GetExplTargetUnit();
+        if (!target || target == caster)
+            return SPELL_FAILED_BAD_TARGETS;
+        if (uint32 lockout = Lockout())
+'@, @'
+        Unit* target = GetExplTargetUnit();
+        // Wildcard (patch 55): a member of the group, not a member's pet (review batch 102).
+        if (!target || target == caster || !target->IsPlayer())
+            return SPELL_FAILED_BAD_TARGETS;
+        if (uint32 lockout = Lockout())
+'@)
+)
+
+$delayed = "void Spell::Delayed() // only called in DealDamage()`n{`n"
+$reduce = "    delayReduce += m_caster->GetTotalAuraModifier(SPELL_AURA_REDUCE_PUSHBACK) - 100;`n" +
+    "    if (delayReduce >= 100)`n        return;`n`n    AddPct(delaytime, -delayReduce);`n`n"
+$ours = $reduce.Replace("m_caster->GetTotalAuraModifier(SPELL_AURA_REDUCE_PUSHBACK)",
+    "WcmeB102PushbackReduction(m_caster, m_spellInfo)")
+$cast = "    if (m_timer + delaytime > m_casttime)`n"
+$channel = "    if (m_timer <= delaytime)`n"
+Edit-B102 'core/src/server/game/Spells/Spell.cpp' @(
+    @($delayed, ("// Wildcard (patch 55): Improved Shadowform (47569, 47570) protects Shadow spells only (review batch 102).`n" +
+        "static int32 WcmeB102PushbackReduction(Unit const* caster, SpellInfo const* spell)`n{`n" +
+        "    bool const shadow = spell->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW;`n" +
+        "    return caster->GetTotalAuraModifier(SPELL_AURA_REDUCE_PUSHBACK, [shadow](AuraEffect const* effect)`n    {`n" +
+        "        return shadow || (effect->GetId() != 47569 && effect->GetId() != 47570);`n    });`n}`n`n" + $delayed)),
+    @(($reduce + $cast), ($ours + $cast)),
+    @(($reduce + $channel), ($ours + $channel))
+)
+}
