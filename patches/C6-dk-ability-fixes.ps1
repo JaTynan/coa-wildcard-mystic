@@ -11,7 +11,9 @@
 #   at their next spec swap or reroll (nothing relearns cards at login).
 # - Chains of Ice ranks 2 and 3 and Frost Strike rank 2 get the core's rank 1 corrections (the dummy third effect
 #   blanked; Frost Strike rank 2 can be blocked, like its other ranks); Horn of Winter ranks 2 to 9 get the stacking correction ranks 1 and 10 had.
-# - Dance Lessons: Dancing Rune Weapon deals 75% of your damage instead of 50% while you know it (its tooltip's +25%).
+# - Dancing Rune Weapon deals 25% of your damage, and 50% while you know Dance Lessons (22 Dec 2026, ability review batch 93:
+#   the talent's text says 75% less, and Dance Lessons adds 25 points; it was 50% and 75%). Its spells also count your percent
+#   damage bonuses: the core passed them in the wrong place. Its auto attacks are in patch 55 (batch 93).
 # - Soul Reaper (General ability): ticks deal triple damage while the target is below 35% health, and if the target is
 #   below 35% when it expires you gain its haste buff (288815). New script spell_wcme_soul_reaper.
 # - Breath of Sindragosa (General ability): each pulse deals 10% more to a target with your Frost Fever. New script
@@ -145,16 +147,16 @@ $anchor = @'
 uint32 Unit::SpellDamageBonusDone(Unit* victim, SpellInfo const* spellProto, uint32 pdamage, DamageEffectType damagetype, uint8 effIndex, float TotalMod, uint32 stack)
 '@
 $replacement = @'
-// Wildcard (patch C6): Dancing Rune Weapon deals half of its owner's damage, three quarters with Dance Lessons (102215).
+// Wildcard (patch C6): Dancing Rune Weapon deals 25% of its owner's damage, 50% with Dance Lessons (102215).
 static uint32 WcmeRuneWeaponShare(Unit const* owner, uint32 damage)
 {
-    return owner->HasAura(102215) ? uint32(uint64(damage) * 3 / 4) : damage / 2;
+    return owner->HasAura(102215) ? damage / 2 : damage / 4;
 }
 
 uint32 Unit::SpellDamageBonusDone(Unit* victim, SpellInfo const* spellProto, uint32 pdamage, DamageEffectType damagetype, uint8 effIndex, float TotalMod, uint32 stack)
 '@
 Edit-Core $file $anchor $replacement 'the SpellDamageBonusDone definition'
-Edit-Core $file "                return owner->SpellDamageBonusDone(victim, spellProto, pdamage, damagetype, TotalMod, stack) / 2;`n" "                return WcmeRuneWeaponShare(owner, owner->SpellDamageBonusDone(victim, spellProto, pdamage, damagetype, TotalMod, stack)); // Wildcard (patch C6)`n" 'the Dancing Rune Weapon spell damage share'
+Edit-Core $file "                return owner->SpellDamageBonusDone(victim, spellProto, pdamage, damagetype, TotalMod, stack) / 2;`n" "                return WcmeRuneWeaponShare(owner, owner->SpellDamageBonusDone(victim, spellProto, pdamage, damagetype, effIndex, TotalMod, stack)); // Wildcard (patch C6)`n" 'the Dancing Rune Weapon spell damage share'
 Edit-Core $file "                return owner->MeleeDamageBonusDone(victim, pdamage, attType, spellProto, damageSchoolMask) / 2;`n" "                return WcmeRuneWeaponShare(owner, owner->MeleeDamageBonusDone(victim, pdamage, attType, spellProto, damageSchoolMask)); // Wildcard (patch C6)`n" 'the Dancing Rune Weapon melee damage share'
 
 $file = 'core/src/server/game/Entities/Player/Player.cpp'
