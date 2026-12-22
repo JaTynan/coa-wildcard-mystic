@@ -11,16 +11,22 @@
 # real player within Range yards of it, not moved by this in the last CooldownMinutes, and of a level that fits the
 # creatures there (SQUID's own range: up to 1 level below a creature, up to 3 above). Bots on the player's map come
 # first, bots in a capital last. EnemyPct of the moves pick the other faction, never for a player under level 10 or in
-# a home zone of the player's faction. The way from the arrival point to the player's area must be walkable (one
-# navmesh path); an unloaded map grid is skipped, so nothing is read from disk. No full Refresh: that is the slow part
-# of SQUID's own moves. At most 8 paths are worked out per pass, all players together, and a pass is skipped after a
-# world tick of 200 ms or more. SQUID's stuck recovery (a bot that gets nowhere for 90 s is teleported to its goal) no
-# longer does so on the way to a grind spot in view of a real player while this is on: the bot picks something else to
-# do. Player hunters included. Once a minute per player, one line in Core\Logs\BotTiming.log: bots in range, bots
-# moved, why others were not, time. Settings: AiPlayerbot.WildcardNearbyBots (0 off), .Range, .MovesPerMinute,
-# .EnemyPct, .CooldownMinutes. Read at server start and on .reload config. New file WildcardNearbyBots.h, included and
-# registered in SQUID's CoaWorldScripts.cpp. Run by the build from the workspace root. Throws if an anchor is gone.
-# Listed in CHANGES.md. Needs A8-bot-goals.ps1 (WildcardGoals.h).
+# a home zone of the player's faction, at most one per player every EnemyMinutes, and at most 2 levels above the
+# player. Players on a challenge that a death can end (limited lives or shared fate: Hardcore, Ironman, Nightmare;
+# James, 22 Dec: player fatigue) get no other-faction bot brought near them, nor does anyone within twice Range of
+# them, and the player hunters (B0-bot-hunters.ps1) leave them alone too (AiPlayerbot.WildcardSpareLimitedLives, 0 =
+# no exception). Enemy bots they meet by chance still attack them if they are in a PvP ruleset. The way from the
+# arrival point to the player's area must be walkable (one navmesh path); an unloaded map grid is skipped, so nothing
+# is read from disk. No full Refresh: that is the slow part of SQUID's own moves. At most 8 paths are worked out per
+# pass, all players together, and a pass is skipped after a world tick of 200 ms or more. SQUID's stuck recovery (a
+# bot that gets nowhere for 90 s is teleported to its goal) no longer does so on the way to a grind spot in view of a
+# real player while this is on: the bot picks something else to do. Player hunters included. Once a minute per player,
+# one line in Core\Logs\BotTiming.log: bots in range, bots moved, why others were not, time. Settings:
+# AiPlayerbot.WildcardNearbyBots (0 off), .Range, .MovesPerMinute, .EnemyPct, .EnemyMinutes, .CooldownMinutes;
+# AiPlayerbot.WildcardSpareLimitedLives. Read at server start and on .reload config. New files WildcardNearbyBots.h
+# and WildcardLimitedLives.h; the first is included and registered in SQUID's CoaWorldScripts.cpp. Run by the build
+# from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md. Needs A8-bot-goals.ps1
+# (WildcardGoals.h).
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
@@ -52,6 +58,62 @@ Edit-Core $file $anchor (@'
             return false;
         }
 '@ + "`n" + $anchor) 'the stuck recovery teleport in MoveFarTo'
+
+$file = "$src/CoaWorldPvp.cpp"
+$anchor = "#include `"WildcardGoals.h`"`n"
+Edit-Core $file $anchor ($anchor + "#include `"WildcardLimitedLives.h`"`n") 'the WildcardGoals include'
+$anchor = "            player->GetLevel() < sPlayerbotAIConfig.wildcardHuntersMinTargetLevel)`n"
+Edit-Core $file $anchor "            player->GetLevel() < sPlayerbotAIConfig.wildcardHuntersMinTargetLevel || WildcardLimitedLives::Spared(player))`n" 'the hunt target level check'
+
+$file = "$src/WildcardLimitedLives.h"
+Set-Content $file (@'
+/*
+ * Wildcard (patch D9): players on a challenge that a death can end (limited lives or shared fate) are left out of the
+ * bots' own hunting. World thread only.
+ */
+#ifndef WILDCARD_LIMITED_LIVES_H
+#define WILDCARD_LIMITED_LIVES_H
+
+#include "Config.h"
+#include "Player.h"
+#include <set>
+#include <unordered_map>
+
+namespace CoAChallenges
+{
+bool ChallengesEnabled();
+std::set<uint32> ActiveChallenges(uint32 guid);
+uint32 LivesTotal(uint32 challengeID);
+bool IsSharedFate(uint32 challengeID);
+uint32 CachedGameModeMask(uint32 guid);
+std::unordered_map<uint32, uint32> GameModeBaseSnapshot();
+}
+
+namespace WildcardLimitedLives
+{
+    inline bool AtStake(Player* player)
+    {
+        if (!CoAChallenges::ChallengesEnabled())
+            return false;
+        uint32 const guid = player->GetGUID().GetCounter();
+        for (uint32 const challenge : CoAChallenges::ActiveChallenges(guid))
+            if (CoAChallenges::LivesTotal(challenge) || CoAChallenges::IsSharedFate(challenge))
+                return true;
+        uint32 const mask = CoAChallenges::CachedGameModeMask(guid);
+        for (auto const& [bit, base] : CoAChallenges::GameModeBaseSnapshot())
+            if ((mask & bit) && CoAChallenges::LivesTotal(base))
+                return true;
+        return false;
+    }
+
+    inline bool Spared(Player* player)
+    {
+        return sConfigMgr->GetOption<bool>("AiPlayerbot.WildcardSpareLimitedLives", true, false) && AtStake(player);
+    }
+}
+
+#endif
+'@ -replace "`r`n", "`n") -NoNewline
 
 $file = "$src/WildcardNearbyBots.h"
 if (Test-Path $file) { throw "SQUID's bots changed: $file already exists" }
@@ -89,6 +151,7 @@ Set-Content $file (@'
 #include "RandomPlayerbotMgr.h"
 #include "ScriptMgr.h"
 #include "WildcardGoals.h"
+#include "WildcardLimitedLives.h"
 #include "WorldSession.h"
 
 #include <algorithm>
@@ -110,6 +173,7 @@ namespace
     constexpr uint32 NEARBY_PATHS_PER_PASS = 8;
     constexpr uint32 NEARBY_SLOW_TICK_MS = 200;
     constexpr uint32 NEARBY_ENEMY_MIN_LEVEL = 10;
+    constexpr uint32 NEARBY_ENEMY_MAX_ABOVE = 2;
 
     struct NearbySettings
     {
@@ -117,6 +181,7 @@ namespace
         float range = 300.0f;
         uint32 passMs = 5000;
         uint32 enemyPct = 15;
+        uint64 enemyMs = 600000;
         uint64 cooldownMs = 180000;
     };
 
@@ -193,6 +258,7 @@ namespace
             _settings.range = float(std::clamp<uint32>(option(".Range", 300), 200, 400));
             _settings.passMs = 60000 / std::clamp<uint32>(option(".MovesPerMinute", 12), 1, 30);
             _settings.enemyPct = std::min<uint32>(option(".EnemyPct", 15), 100);
+            _settings.enemyMs = uint64(std::min<uint32>(option(".EnemyMinutes", 10), 1440)) * 60000;
             _settings.cooldownMs = uint64(std::clamp<uint32>(option(".CooldownMinutes", 3), 1, 60)) * 60000;
             if (_settings.target && _spawns.empty())
                 LoadSpawns();
@@ -269,6 +335,7 @@ namespace
             }
 
             std::erase_if(_movedAt, [nowMs, this](auto const& entry) { return nowMs - entry.second >= _settings.cooldownMs; });
+            std::erase_if(_enemyAt, [nowMs, this](auto const& entry) { return nowMs - entry.second >= _settings.enemyMs; });
             std::erase_if(_stats, [](auto const& entry) { return !ObjectAccessor::FindConnectedPlayer(entry.first); });
 
             std::vector<NearbyCandidate> candidates;
@@ -372,7 +439,9 @@ namespace
             TeamId team = player->GetTeamId();
             AreaTableEntry const* zone = sAreaTableStore.LookupEntry(player->GetZoneId());
             bool const home = zone && zone->team == (team == TEAM_ALLIANCE ? 2u : 4u);
-            if (!home && player->GetLevel() >= NEARBY_ENEMY_MIN_LEVEL && urand(1, 100) <= _settings.enemyPct)
+            bool const enemy = !home && player->GetLevel() >= NEARBY_ENEMY_MIN_LEVEL &&
+                urand(1, 100) <= _settings.enemyPct && EnemyAllowed(player, humans, nowMs);
+            if (enemy)
                 team = team == TEAM_ALLIANCE ? TEAM_HORDE : TEAM_ALLIANCE;
 
             std::vector<size_t> order;
@@ -392,6 +461,8 @@ namespace
             {
                 Player* bot = candidates[index].bot;
                 uint32 const level = bot->GetLevel();
+                if (enemy && level > player->GetLevel() + NEARBY_ENEMY_MAX_ABOVE)
+                    continue;
                 std::vector<NearbySpawn const*> fitting;
                 for (NearbySpawn const* spawn : arrivals)
                     if (spawn->level <= level + 1 && spawn->level + 3 >= level)
@@ -423,6 +494,8 @@ namespace
                     if (Move(bot, player->GetMapId(), at, ground, goal, nowMs))
                     {
                         ++stats.moved;
+                        if (enemy)
+                            _enemyAt[player->GetGUID()] = nowMs;
                         candidates[index].bot = nullptr;
                         return;
                     }
@@ -461,6 +534,18 @@ namespace
                 }
             if (!ahead.empty())
                 arrivals = std::move(ahead);
+        }
+
+        bool EnemyAllowed(Player* player, std::vector<Player*> const& humans, uint64 nowMs) const
+        {
+            auto const last = _enemyAt.find(player->GetGUID());
+            if (last != _enemyAt.end() && nowMs - last->second < _settings.enemyMs)
+                return false;
+            return std::none_of(humans.begin(), humans.end(), [this, player](Player* human)
+            {
+                return human->GetMapId() == player->GetMapId() &&
+                       human->GetExactDist2d(player) < 2.0f * _settings.range && WildcardLimitedLives::Spared(human);
+            });
         }
 
         static bool GoalShortOf(Player* player, NearbySpawn const& at, WorldPosition& goal)
@@ -518,6 +603,7 @@ namespace
         size_t _firstPlayer = 0;
         std::unordered_map<uint64, std::vector<NearbySpawn>> _spawns;
         std::unordered_map<ObjectGuid, uint64> _movedAt;
+        std::unordered_map<ObjectGuid, uint64> _enemyAt;
         std::unordered_map<ObjectGuid, NearbyStats> _stats;
         std::vector<NearbyArrival> _arrivals;
     };
