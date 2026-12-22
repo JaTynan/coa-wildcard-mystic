@@ -163,6 +163,8 @@ UPDATE `coa_mystic_enchant_proc` SET `target_aura` = '133 143 145 3140 8400 8401
     '25306 27070 38692 42832 42833' WHERE `enchant_spell` = 284950 AND `effect` IN (1, 2) AND `rule` = 0;
 UPDATE `coa_mystic_enchant_proc` SET `conditions` = '', `consume_aura` = '' WHERE `enchant_spell` = 284950 AND
     `effect` = 2 AND `rule` = 0;
+-- The core's Remorseless Execution rule (file 408 makes it need Remorseless Attacks or Random mode), as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `requires_aura` = '' WHERE `enchant_spell` = 273891 AND `effect` = 1 AND `rule` = 0;
 -- The core's Pack Alpha (1579878) rule (file 346 limits it to targets that are not players), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 1579878 AND `effect` = 0 AND `rule` = 0;
 -- The core's Blink and you'll miss it! rule (batch 39 group B counts every school, creatures only), as the core
