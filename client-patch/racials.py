@@ -215,3 +215,9 @@ STANCES = 12
 SHIELD_TALENTS = {spell: {STANCES: 0} for spell in (29598, 29599, 47294, 47295, 47296, 58872, 58874, 59088, 59089)}
 assert not set(SHIELD_TALENTS) & set(VALUES), 'a shield talent already has values in VALUES'
 VALUES.update(SHIELD_TALENTS)
+
+# Not a race kit: Burning Resolve asked for Dark Apotheosis, which its text does not. The server works in every form
+# (sql/enchants/423-review-batch104.sql).
+BURNING_RESOLVE = {spell: {STANCES: 0} for spell in (901314, 901315, 901316)}
+assert not set(BURNING_RESOLVE) & set(VALUES), 'a Burning Resolve rank already has values in VALUES'
+VALUES.update(BURNING_RESOLVE)
