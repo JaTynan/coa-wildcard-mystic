@@ -125,6 +125,30 @@ def glyph_of_scourge_strike_text(client_text):
     return client_text + '\n\nWorks on all your diseases on the target, not only Blood Plague and Frost Fever.'
 
 
+# Hailstorm 281800-281808 (sql/enchants/402-review-batch84.sql). Its description counts 4 hits, but it lasts 12 sec and
+# hits every 1.5 sec, so 8; its debuff showed an unused number instead of the hit. Fire Storm 281840-281846: its
+# description is right, but its debuff showed twice the damage of a hit. Only those pieces of the client's texts change.
+HAILSTORM_HITS = {281800 + rank: 281809 + rank for rank in range(9)}
+FIRE_STORM_RANKS = range(281840, 281847)
+
+
+def replace_once(client_text, old, new):
+    assert client_text.count(old) == 1, f'the client text no longer has {old!r} once'
+    return client_text.replace(old, new)
+
+
+def hailstorm_text(client_text):
+    return replace_once(client_text, ')*4}', ')*8}')
+
+
+def hailstorm_debuff(hit):
+    return lambda client_text: replace_once(client_text, '$s2', f'${{${hit}m1+$SP*0.10725+$AP*0.0697125}}')
+
+
+def fire_storm_debuff(client_text):
+    return replace_once(client_text, '$s2', '${$m2/2}')
+
+
 TEXTS = {
     273023: {170: CREATION_TEXT},
     **{spell: {170: COUNTERATTACK_TEXT} for spell in (19306, 19308, 20909, 20910, 27067, 48998, 48999)},
@@ -148,3 +172,5 @@ TEXTS[50842] = {170: pestilence_text}
 TEXTS.update({spell: {170: glyph_of_scourge_strike_text} for spell in (58642, 118595)})
 TEXTS.update({spell: {170: POWER_WORD_SHIELD_TEXT} for spell in POWER_WORD_SHIELD_RANKS})
 TEXTS.update({spell: {170: FLASH_HEAL_TEXT} for spell in FLASH_HEAL_RANKS})
+TEXTS.update({spell: {170: hailstorm_text, 187: hailstorm_debuff(hit)} for spell, hit in HAILSTORM_HITS.items()})
+TEXTS.update({spell: {187: fire_storm_debuff} for spell in FIRE_STORM_RANKS})
