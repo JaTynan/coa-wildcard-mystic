@@ -610,7 +610,22 @@ modules\mod_ahbot.conf | AuctionHouseBot.DisabledCustomItemIDs = 22459-22460,230
 # evening the pass runs every 30 seconds: if the beat moves to 30 seconds the bot manager is the cause, if it stays
 # at 20 it is not. Side effect: bots come online and swap in more slowly after you log in. To end the experiment
 # set this back to 20; deleting the line leaves 30 in the config file on the server.
-modules\playerbots.conf | AiPlayerbot.RandomBotUpdateInterval = 20
+# Smaller login batches (22 Dec, James: "throttling or staggering"): 45 bot logins finished in one tick, about 42 ms
+# each, so the world froze about 2 s every 40 s for the 10-12 minutes after a player arrived (BotTiming.log and
+# Timing.log, 13-21 Dec). The three lines go together. The login delay is waited again before EVERY batch, so 0. A pass
+# handles 12 bots: 9 to 12 logins every 5 s while bots are arriving. Expect about 0.4-0.5 s every 5 s instead of 2 s
+# every 40 s, all bots on in about 11 minutes (estimates from the code and logs).
+# Side effect until D8: at full count, bots' upkeep turns (revive, refresh and move) fall from 45 per 20 s to 9 per
+# 10 s, and the bots at the front of the list get them first. Watch for dead or stuck bots left lying around.
+# Why not smaller and faster: HeavyRefreshPerTick allows one bot refresh-and-move or rebuild per PASS, so a shorter
+# interval also raises that cap (at full count 3 a minute at 20 s, 6 at 10 s, 30 at 2 s); its cost is not measured.
+# In the first ~7 minutes after a server start the manager runs every half second, so a player who logs in then gets
+# the same small batches back to back for about a minute.
+# Never put RandomBotsPerInterval below 4: the upkeep share rounds to 0, and upkeep stops or runs through every bot.
+# Temporary: patch D8 finishes logins one per tick, then 20 and 60 come back. Undo: 20, 60, 30.
+modules\playerbots.conf | AiPlayerbot.RandomBotUpdateInterval = 10
+modules\playerbots.conf | AiPlayerbot.RandomBotsPerInterval = 12
+modules\playerbots.conf | AiPlayerbot.DisabledWithoutRealPlayerLoginDelay = 0
 # E1 result (25 Nov evening, value confirmed live): the 20-second beat weakened and part of it moved to 30 seconds,
 # but the long ticks did not fall (2-second-plus freezes in 26% of player-online records, 15% the evening before).
 # The bot manager's timing is not the main cause. Left at 30 for now so the next experiment differs from the 25 Nov
