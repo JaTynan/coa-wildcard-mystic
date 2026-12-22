@@ -40760,3 +40760,406 @@ bool AuraEffect::IsAffectedOnSpell(SpellInfo const* spell) const
 '@)
 )
 }
+
+# ---- Ability review, batch 87 group A (22 Dec 2026). The rows that go with it are in sql/enchants/405-review-batch87.sql.
+# - Bane of the Wicked (talent 37386; debuff 283585): its text says the debuff's time cannot be refreshed, but the core
+#   restarts the time of every aura that gains a stack. A new stack now keeps the time that was left.
+# - Beacon of Virtue (ability 36992, 277680): its two other versions, 979232 (taught by the Epic enchant 979237) and the
+#   Reborn 1277680, did nothing. They now use the same scripts, each with its own beacon (10 and 15 sec); 1277680 copies
+#   Holy Light and Flash of Light only, as its text says. Someone carrying two versions is healed once per heal.
+# - Bestial Assault (talent 36552, 272317): abilities whose hit is a second spell gave no stack (Glaive Toss, Zandalari
+#   Glaive, Hail of Arrows, Fury of the Eagle, Focused Burst, Explosive Shot). They count now, once per cast.
+# - Blessed by the Elune (talent 36545, 272253): a hero who knows no Insect Swarm or Moonfire got rank 1 at every level;
+#   now the rank for the hero's level.
+# - Blinding Dispersion (talent 37360, 283428; 954634): Dispersion's two linked helper auras carry its name too, so its
+#   end cast the nova up to three times, and diminishing returns cut the disorient on players. One nova now.
+# - Blood Shield (talent 43101, 288804): the hidden aura of Improved Frost Presence is also called Frost Presence, so the
+#   shield worked in Blood and Unholy Presence as well. It asks for Frost Presence itself now.
+# - Bloodletting (talent 37437, 283986 and 283987): the text asks for a target affected by Rend or Rupture, whoever put it
+#   there; only the hero's own counted. The enchants that share the code say "your" and keep asking for that.
+Write-Host ("Patch: ability review batch 87 group A (Bane of the Wicked, Beacon of Virtue versions, Bestial Assault," +
+    " Blessed by the Elune, Blinding Dispersion, Blood Shield, Bloodletting)")
+& {
+function Edit-B87A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B87A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @('info->SpellFamilyName == SPELLFAMILY_PRIEST && WcmeNamed(info, "Dispersion") && mode != AURA_REMOVE_BY_DEATH)',
+      @'
+info->SpellFamilyName == SPELLFAMILY_PRIEST && WcmeNamed(info, "Dispersion") &&
+            info->HasAura(SPELL_AURA_MOD_PACIFY_SILENCE) && // Wildcard (patch 55): not its linked helpers (batch 87 A)
+            mode != AURA_REMOVE_BY_DEATH)
+'@.TrimEnd()),
+    @("            spellId = fallback;`n", @'
+        {
+            // Wildcard (patch 55): the rank for the hero's level, not rank 1 (batch 87 group A).
+            spellId = fallback;
+            SpellInfo const* rank = sSpellMgr->GetSpellInfo(fallback);
+            while (rank)
+            {
+                spellId = rank->Id;
+                rank = rank->GetNextRankSpell();
+                if (rank && rank->SpellLevel > player->GetLevel())
+                    break;
+            }
+        }
+
+'@),
+    @('WcmeNamed(spellInfo, "Death Strike") && WcmeHasAuraNamed(player, "Frost Presence", SPELLFAMILY_DEATHKNIGHT))',
+      'WcmeNamed(spellInfo, "Death Strike") && player->HasAura(48263)) // Frost Presence, either version'),
+    @('!info->IsAutoRepeatRangedSpell() && DirectDamage(info))',
+      '!info->IsAutoRepeatRangedSpell() && DirectHitAbility(info))'),
+    @("    static bool DirectDamage(SpellInfo const* info)`n", @'
+    // Wildcard (patch 55): an ability that hits directly itself or through the spell it triggers or channels; Explosive
+    // Shot's blasts come from the core's script. Ground areas such as Volley stay out (batch 87 group A).
+    static bool DirectHitAbility(SpellInfo const* info)
+    {
+        if (DirectDamage(info))
+            return true;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsEffect(SPELL_EFFECT_TRIGGER_MISSILE) ||
+                (effect.ApplyAuraName == SPELL_AURA_PERIODIC_TRIGGER_SPELL &&
+                    !info->HasEffect(SPELL_EFFECT_PERSISTENT_AREA_AURA)))
+                if (SpellInfo const* hit = sSpellMgr->GetSpellInfo(effect.TriggerSpell); hit && DirectDamage(hit))
+                    return true;
+        return info->SpellName[0] && std::strstr(info->SpellName[0], "Explosive Shot");
+    }
+
+    static bool DirectDamage(SpellInfo const* info)
+
+'@)
+)
+
+Edit-B87A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    # Bloodletting: anyone's Rend or Rupture counts for the talent itself.
+    @("// Damage and healing changes that hang on the target's state:`n", @'
+// Wildcard (patch 55): Bloodletting's bonus for a target that carries only somebody else's Rend or Rupture; an empty
+// caster asks for anyone's aura (batch 87 group A).
+static int32 WcmeBloodlettingPct(Unit const* attacker, uint32 talent, SpellInfo const* spell, Unit const* target,
+    uint32 family, uint32 flags0)
+{
+    AuraEffect const* bonus = attacker->GetAuraEffect(talent, EFFECT_0);
+    return bonus && bonus->IsAffectedOnSpell(spell) && WcmeHasOwnFamilyAura(target, ObjectGuid::Empty, family, flags0) ?
+        bonus->GetAmount() : 0;
+}
+
+// Damage and healing changes that hang on the target's state:
+
+'@),
+    @("        if (info->SpellFamilyName == family && (info->SpellFamilyFlags[0] & flags0) && aura->GetCasterGUID() == caster)`n            return true;`n",
+      "        if (info->SpellFamilyName == family && (info->SpellFamilyFlags[0] & flags0) &&`n            (caster.IsEmpty() || aura->GetCasterGUID() == caster))`n            return true;`n"),
+    @("            pct += rend;`n", @'
+            pct += rend;
+        else if (rend)
+            pct += WcmeBloodlettingPct(attacker, 283986, spellInfo, target, SPELLFAMILY_WARRIOR, 0x20);
+
+'@),
+    @("            pct += rupture;`n", @'
+            pct += rupture;
+        else if (rupture)
+            pct += WcmeBloodlettingPct(attacker, 283987, spellInfo, target, SPELLFAMILY_ROGUE, 0x100000);
+
+'@),
+
+    # Beacon of Virtue: one list of beacons for each version.
+    @("struct WcmeBeaconTargets final : DataMap::Base`n{`n    std::vector<ObjectGuid> Targets;`n};`n", @'
+// Wildcard (patch 55): the ability's other versions, 979232 (Epic enchant) and 1277680 (Reborn), work the same way with
+// a beacon of their own; 1277680 copies Holy Light and Flash of Light only (batch 87 group A).
+struct WcmeBeaconVersion
+{
+    uint32 Ability;
+    uint32 Beacon;
+    bool PaladinHealsOnly;
+};
+constexpr std::array<WcmeBeaconVersion, 3> WcmeBeaconVersions = { { { 277680, 277682, false }, { 979232, 979234, false },
+    { 1277680, 1277682, true } } };
+
+struct WcmeBeaconTargets final : DataMap::Base
+{
+    std::array<std::vector<ObjectGuid>, WcmeBeaconVersions.size()> Targets;
+};
+
+'@),
+    @("    void ClearTargets()`n    {`n        GetCaster()->CustomData.GetDefault<WcmeBeaconTargets>(WcmeBeaconTargetsKey)->Targets.clear();`n    }`n", @'
+    std::size_t Version() const
+    {
+        for (std::size_t version = 0; version < WcmeBeaconVersions.size(); ++version)
+            if (WcmeBeaconVersions[version].Ability == m_scriptSpellId)
+                return version;
+        return 0;
+    }
+
+    std::vector<ObjectGuid>& Beaconed()
+    {
+        return GetCaster()->CustomData.GetDefault<WcmeBeaconTargets>(WcmeBeaconTargetsKey)->Targets[Version()];
+    }
+
+    void ClearTargets()
+    {
+        Beaconed().clear();
+    }
+
+'@),
+    @("            GetCaster()->CastSpell(target, 277682, true);`n            GetCaster()->CustomData.GetDefault<WcmeBeaconTargets>(WcmeBeaconTargetsKey)->Targets.push_back(target->GetGUID());`n",
+      "            GetCaster()->CastSpell(target, WcmeBeaconVersions[Version()].Beacon, true);`n            Beaconed().push_back(target->GetGUID());`n"),
+    @(("        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_beacon_of_virtue::FilterTargets, EFFECT_0, TARGET_UNIT_LASTTARGET_AREA_PARTY);`n" +
+       "        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_beacon_of_virtue::FilterTargets, EFFECT_1, TARGET_UNIT_LASTTARGET_AREA_PARTY);`n"), @'
+        Targets const area = m_scriptSpellId == WcmeBeaconVersions[0].Ability ? TARGET_UNIT_LASTTARGET_AREA_PARTY :
+            TARGET_UNIT_DEST_AREA_ALLY;
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_beacon_of_virtue::FilterTargets, EFFECT_0, area);
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_beacon_of_virtue::FilterTargets, EFFECT_1, area);
+
+'@),
+    @(("        std::vector<ObjectGuid> const targets = beacons->Targets;`n" +
+       "        for (ObjectGuid const& guid : targets)`n" +
+       "            if (Unit* unit = ObjectAccessor::GetUnit(*player, guid))`n" +
+       "                if (unit != healed && unit->IsAlive() && unit->IsWithinDistInMap(player, 60.0f) &&`n" +
+       "                    unit->HasAura(277682, player->GetGUID()))`n" +
+       "                    player->CastCustomSpell(unit, 277681, &amount, nullptr, nullptr, true, nullptr, aurEff);`n"), @'
+        char const* const name = eventInfo.GetSpellInfo()->SpellName[0];
+        bool const paladinHeal = name && (!std::strcmp(name, "Holy Light") || !std::strcmp(name, "Flash of Light"));
+        std::vector<Unit*> carriers;
+        for (std::size_t version = 0; version < WcmeBeaconVersions.size(); ++version)
+        {
+            if (WcmeBeaconVersions[version].PaladinHealsOnly && !paladinHeal)
+                continue;
+            for (ObjectGuid const& guid : beacons->Targets[version])
+                if (Unit* unit = ObjectAccessor::GetUnit(*player, guid))
+                    if (unit != healed && unit->IsAlive() && unit->IsWithinDistInMap(player, 60.0f) &&
+                        unit->GetAuraApplication(WcmeBeaconVersions[version].Beacon, player->GetGUID()) &&
+                        std::find(carriers.begin(), carriers.end(), unit) == carriers.end())
+                        carriers.push_back(unit);
+        }
+        for (Unit* unit : carriers)
+            player->CastCustomSpell(unit, 277681, &amount, nullptr, nullptr, true, nullptr, aurEff);
+
+'@)
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 87 group A (22 Dec 2026). Bane of the Wicked (283585): a new stack does not
+// restart the debuff's time, as its text says; the core refreshes the time of every aura that gains a stack.
+class spell_wcme_b87a_bane_of_the_wicked : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b87a_bane_of_the_wicked);
+
+    int32 _left = 0;
+
+    Aura* Bane()
+    {
+        Unit* target = GetHitUnit();
+        return target ? target->GetAura(GetSpellInfo()->Id, GetCaster()->GetGUID()) : nullptr;
+    }
+
+    void NoteTimeLeft(SpellMissInfo /*missInfo*/)
+    {
+        Aura const* bane = Bane();
+        _left = bane ? bane->GetDuration() : 0;
+    }
+
+    void KeepTimeLeft()
+    {
+        if (_left > 0)
+            if (Aura* bane = Bane())
+                bane->SetDuration(_left);
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_wcme_b87a_bane_of_the_wicked::NoteTimeLeft);
+        AfterHit += SpellHitFn(spell_wcme_b87a_bane_of_the_wicked::KeepTimeLeft);
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b87a_bane_of_the_wicked);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 87 group B (22 Dec 2026; wave 1 re-check). The bindings and data are in the batch's
+# sql/enchants file.
+# - By Fire Be Purged (talent 281347; Mystic Enchants 81100 and 1579665): the proc's cooldown starts at the first enemy
+#   a Fire Nova damages, so the others were never purged. A script on Fire Nova purges the rest of that same cast.
+# - Call Fungarians (281618, 81249, 1580417; creature 43286): their melee damage follows the caster's level (it came
+#   from the random level, 1 to 80, the creature spawned with), and their Cloud of Rot (81413, 1580397) adds its
+#   owner's spell power and attack power, as its text says.
+# - Cobra Combo (talent 284148, Mystic Enchant 979106): an enslaved or charmed creature and a ghoul that is only a
+#   guardian count as the pet (as in patch 23), never a vehicle.
+# - Cremation (278067): also consumes the Reborn copies of Fireball, Pyroblast and Living Bomb.
+# - Chaos Manifesting, Darting Shadows: data only. Coagulation, Dancer in the Dark, Corrupted Blade, Deadly Combo: the
+#   talents already work.
+Write-Host ("Patch: ability review batch 87 group B (Fire Nova purges every enemy, Fungarians scale, Cobra Combo on" +
+    " enslaved pets, Cremation takes Reborn spells)")
+& {
+function Edit-B87B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+# The list's size is read from the file, so another section may add a creature too.
+$file = 'core/src/server/game/Entities/Pet/AscensionLevelDamageSummons.h'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$list = [regex]'constexpr std::array<uint32, (\d+)> AscensionLevelDamageSummons = \{\n'
+$found = $list.Matches($text)
+if ($found.Count -ne 1) { throw "Core changed: the level-damage summon list was not found exactly once in $file" }
+$text = $text.Replace($found[0].Value,
+    "constexpr std::array<uint32, $([int]$found[0].Groups[1].Value + 1)> AscensionLevelDamageSummons = {`n" +
+    "    43286, // Wildcard (patch 55): Call Fungarians`n")
+Set-Content $file $text -NoNewline
+
+Edit-B87B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @("                if (player && player->GetPet())`n                    owner->CastSpell(owner, 979105, true);`n",
+@'
+            {
+                // Wildcard (patch 55): the pet list names enslaved demons and ghouls, which GetPet() leaves out.
+                Unit* pet = player ? player->GetGuardianPet() : nullptr;
+                if (!pet && player)
+                    if (Unit* charm = player->GetCharm(); charm && charm->IsCreature() && !charm->IsVehicle())
+                        pet = charm;
+                if (pet)
+                    owner->CastSpell(owner, 979105, true);
+            }
+
+'@)
+)
+
+Edit-B87B 'core/src/server/coa/AscensionWildcardCremation.cpp' @(
+    @("    return first == Fireball || first == Pyroblast || first == LivingBomb;`n",
+@'
+    if (first == Fireball || first == Pyroblast || first == LivingBomb)
+        return true;
+    // Wildcard (patch 55): the Reborn copies have rank chains of their own but the same names.
+    std::string_view const name = info->SpellName[LOCALE_enUS] ? info->SpellName[LOCALE_enUS] : "";
+    return name == "Fireball" || name == "Pyroblast" || name == "Living Bomb";
+
+'@),
+    @("#include <limits>`n", "#include <limits>`n#include <string_view>`n")
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 87 group B (22 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB87B
+{
+static constexpr uint32 PurgeByFire = 1579666;
+static constexpr std::array<uint32, 3> PurgeAuras = { { 281347, 81100, 1579665 } };
+static constexpr uint32 SlowCloud = 81413;
+
+static bool OnCooldown(Unit const* caster, uint32 id, bool& held)
+{
+    // The exact id: GetAura could also accept another enchant's copy.
+    AuraApplication const* app = caster->GetAuraApplication(id);
+    held = app != nullptr;
+    return app && app->GetBase()->IsProcOnCooldown(GameTime::SteadyNow());
+}
+}
+
+// By Fire Be Purged on Fire Nova's explosion (8349, 1108349 and their ranks): the aura's own proc purges the first enemy
+// and starts its cooldown; when the cast began with the aura ready, the enemies after that one are purged here.
+class spell_wcme_b87b_purging_nova : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b87b_purging_nova);
+
+    std::array<bool, 3> _ready = { { false, false, false } };
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB87B::PurgeByFire });
+    }
+
+    void HandleBeforeCast()
+    {
+        for (std::size_t i = 0; i < _ready.size(); ++i)
+        {
+            bool held = false;
+            bool const waiting = WcmeB87B::OnCooldown(GetCaster(), WcmeB87B::PurgeAuras[i], held);
+            _ready[i] = held && !waiting;
+        }
+    }
+
+    void HandleHit()
+    {
+        Unit* caster = GetCaster();
+        Unit* enemy = GetHitUnit();
+        if (!enemy || GetHitDamage() <= 0)
+            return;
+        for (std::size_t i = 0; i < _ready.size(); ++i)
+        {
+            bool held = false;
+            if (_ready[i] && WcmeB87B::OnCooldown(caster, WcmeB87B::PurgeAuras[i], held))
+                caster->CastSpell(enemy, WcmeB87B::PurgeByFire, true);
+        }
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_b87b_purging_nova::HandleBeforeCast);
+        OnHit += SpellHitFn(spell_wcme_b87b_purging_nova::HandleHit);
+    }
+};
+
+// Cloud of Rot (81413 every 2 sec, 1580397 every sec): the Fungarian carries it, but the text counts the summoner's
+// power: 0.035 of spell power and 0.02275 of attack power a tick, or 0.02 and 0.013.
+class spell_wcme_b87b_cloud_of_rot : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b87b_cloud_of_rot);
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit* cloud = GetCaster();
+        Unit* owner = cloud ? cloud->GetOwner() : nullptr;
+        if (!owner)
+            return;
+        bool const slow = GetId() == WcmeB87B::SlowCloud;
+        float const spellPower = float(std::max(0, owner->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE)));
+        float const attackPower = std::max(0.0f, owner->GetTotalAttackPowerValue(BASE_ATTACK));
+        amount += int32(spellPower * (slow ? 0.035f : 0.02f) + attackPower * (slow ? 0.02275f : 0.013f));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b87b_cloud_of_rot::CalcAmount, EFFECT_0,
+            SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b87b_purging_nova);`n" +
+    "    RegisterSpellScript(spell_wcme_b87b_cloud_of_rot);`n")
+Set-Content $file $text -NoNewline
+}

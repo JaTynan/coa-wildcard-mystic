@@ -17,7 +17,8 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (997121, 997476, 'Devastating Pound: teaches working Devastating Pound 997476 (transform)'),
 (997220, 997221, 'Glacial Light: teaches working Glacial Light 997221 (transform)'),
 (1180520, 1180522, 'Power Word: Barrier: teaches working Power Word: Barrier 1180522 (teaches, instead of broken 1180523)'),
-(979237, 979234, 'Beacon of Virtue: teaches working Beacon of Virtue 979234 (teaches, instead of broken 979232)'),
+-- Beacon of Virtue (979237, 852290) teaches no namesake (22 Dec 2026): 979234 and 277682 are the hidden beacon buffs, and
+-- its own abilities (979232, 277680) work.
 (850090, 280262, 'Divine Charge: teaches working Divine Charge 280262 (teaches, instead of broken 280260)'),
 (850143, 280791, 'Entropic Singularity: teaches working Entropic Singularity 280791 (teaches, instead of broken 280790)'),
 (850136, 280736, 'Incarnation of Chaos: teaches working Incarnation of Chaos 280736 (teaches, instead of broken 280735)'),
@@ -32,7 +33,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (1398220, 2304837, 'Raging Blow: teaches working Raging Blow 2304837 (teaches, instead of broken 2304878)'),
 (1398163, 91634, 'Tame Dragonkin: teaches working Tame Dragonkin 91634 (teaches, instead of broken 1441634)'),
 (1398162, 91606, 'Tether Elemental: teaches working Tether Elemental 91606 (teaches, instead of broken 1441606)'),
-(852290, 277682, 'Beacon of Virtue: teaches working Beacon of Virtue 277682 (teaches, instead of broken 277680)'),
 (852219, 966753, 'Bloom: teaches working Bloom 966753 (teaches, instead of broken 273348)'),
 (852452, 275448, 'Divine Missiles: teaches working Divine Missiles 275448 (teaches, instead of broken 275434)'),
 (1398255, 1154648, 'Focus Magic: teaches working Focus Magic 1154648 (teaches, instead of broken 1504646)'),
