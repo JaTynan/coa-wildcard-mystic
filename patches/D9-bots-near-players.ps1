@@ -186,7 +186,7 @@ namespace
         float range = 500.0f;
         uint32 passMs = 5000;
         uint32 enemyPct = 15;
-        uint64 enemyMs = 600000;
+        uint64 enemyMs = 3600000;
         uint64 cooldownMs = 180000;
     };
 
@@ -266,7 +266,7 @@ namespace
                 _settings.range - 100.0f);
             _settings.passMs = 60000 / std::clamp<uint32>(option(".MovesPerMinute", 12), 1, 30);
             _settings.enemyPct = std::min<uint32>(option(".EnemyPct", 15), 100);
-            _settings.enemyMs = uint64(std::min<uint32>(option(".EnemyMinutes", 10), 1440)) * 60000;
+            _settings.enemyMs = uint64(std::min<uint32>(option(".EnemyMinutes", 60), 1440)) * 60000;
             _settings.cooldownMs = uint64(std::clamp<uint32>(option(".CooldownMinutes", 3), 1, 60)) * 60000;
             if (_settings.target && _spawns.empty())
                 LoadSpawns();

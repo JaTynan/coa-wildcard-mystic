@@ -773,10 +773,12 @@ modules\playerbots.conf | AiPlayerbot.WildcardGoals.BotGamesForRegulars = 1
 # BgBrawlersPerTeam = 0 stops the brawlers. Accepted values: PerPlayer 0-5, HuntMinutes 1-60, CooldownMinutes 1 or more,
 # MaxDistance 100-5000, BgBrawlersPerTeam 0-10, BgBrawlRange 30-300; values outside are clamped. Read at server start
 # and on .reload config.
+# About two hunters an hour (22 Dec, James: "Longer breaks, and less hunters, close to two an hour is more realistic"):
+# one hunter for 10 minutes, then 20 minutes left alone (was 2 hunters and 15 minutes, almost five an hour).
 modules\playerbots.conf | AiPlayerbot.WildcardHunters = 1
-modules\playerbots.conf | AiPlayerbot.WildcardHunters.PerPlayer = 2
+modules\playerbots.conf | AiPlayerbot.WildcardHunters.PerPlayer = 1
 modules\playerbots.conf | AiPlayerbot.WildcardHunters.HuntMinutes = 10
-modules\playerbots.conf | AiPlayerbot.WildcardHunters.CooldownMinutes = 15
+modules\playerbots.conf | AiPlayerbot.WildcardHunters.CooldownMinutes = 20
 modules\playerbots.conf | AiPlayerbot.WildcardHunters.LevelRange = 5
 modules\playerbots.conf | AiPlayerbot.WildcardHunters.MinTargetLevel = 10
 modules\playerbots.conf | AiPlayerbot.WildcardHunters.MaxDistance = 1500
@@ -805,7 +807,7 @@ modules\playerbots.conf | AiPlayerbot.WildcardNearbyBots.MinRange = 200
 modules\playerbots.conf | AiPlayerbot.WildcardNearbyBots.Range = 500
 modules\playerbots.conf | AiPlayerbot.WildcardNearbyBots.MovesPerMinute = 12
 modules\playerbots.conf | AiPlayerbot.WildcardNearbyBots.EnemyPct = 15
-modules\playerbots.conf | AiPlayerbot.WildcardNearbyBots.EnemyMinutes = 10
+modules\playerbots.conf | AiPlayerbot.WildcardNearbyBots.EnemyMinutes = 60
 modules\playerbots.conf | AiPlayerbot.WildcardNearbyBots.CooldownMinutes = 3
 modules\playerbots.conf | AiPlayerbot.WildcardSpareLimitedLives = 1
 # Bot rebuilds and refreshes capped at one per world tick (29 Nov, James: "Include it in the next testing, I can't
