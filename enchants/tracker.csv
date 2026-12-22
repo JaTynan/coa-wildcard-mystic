@@ -438,7 +438,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1590490,Sting Specialist,Epic,202597,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 272814,Swift Shadows,Epic,200883,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901227,Threatening Presence,Uncommon,200645,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-979727,Thunderstruck,Rare,1178736,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+979727,Thunderstruck,Rare,1178736,needs-code,modifier on a placeholder,unverified,,,426-review-batch107.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 107: fixed, awaiting an in-game test"
 81445,Totem Master: Fire,Epic,1176039,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1581586,Totem Master: Fire,Epic,201482,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 288945,Unholy Commander,Uncommon,404434,needs-code,modifier on a placeholder,unverified,proc row in file 238 and Gargoyle script; needs the build (audit 12 Dec 2026),,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -2484,7 +2484,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1313807,Close Quarters Combat,Rare,1013659,standard,,working (audit),,,,,
 81154,Cloudburst,Epic,1175947,standard,,working (audit),,,,,
 281437,Cloudburst,Epic,201924,standard,,working (audit),,,,,
-1398170,Cloudburst Totem,Epic,200062,teaches-ok,,working (audit),,,,,
+1398170,Cloudburst Totem,Epic,200062,teaches-ok,,unverified,,,426-review-batch107.sql; patches/55-talent-fixes.ps1,,review batch 107: recasting recalls the totem; stores direct heals with the next build
 954639,Coagulation,Epic,132121,standard,,working (audit),,,,,
 970092,Cobra Strikes,Rare,1178552,standard,,working (audit),,,,,
 982041,Cold Blooded Murder,Rare,1178811,standard,,working (audit),,,,,
