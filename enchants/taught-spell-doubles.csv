@@ -24,7 +24,7 @@ enchant,name,quality,core_teaches,own_spell_state,we_teach,status
 852320,Hailstorm,Rare,281800,data only,281809,done 2026-12-22 (option 1: own spell works through sql 402, our teach removed; untested)
 852321,Rain of Arrows,Rare,281823,data only,281829,queued (option 1)
 852322,Fire Storm,Rare,281840,data only,281847,done 2026-12-22 (option 1: own spell works through sql 402, our teach removed; untested)
-852345,Wave of Despair,Rare,283182,needs code,901047,queued (option 1)
+852345,Wave of Despair,Rare,283182,needs code,901047,done 2026-12-22 (option 1: own spell works, our teach removed; untested)
 852368,Warbreaker,Rare,284476,data only,982208,done 2026-12-21 (option 1: own spell fixed in sql 375, our teach removed; untested)
 852370,Saber Slash,Rare,284511,needs code,1587522,queued (option 1)
 852402,Stone Shard,Rare,285085,needs code,983049,queued (option 1)

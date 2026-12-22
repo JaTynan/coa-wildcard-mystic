@@ -140,6 +140,10 @@ CREATE TABLE IF NOT EXISTS `wcme_spell_companion` (`ability_spell` INT UNSIGNED 
 DELETE FROM `wcme_spell_companion`;
 DELETE FROM `spell_script_names` WHERE `ScriptName` LIKE 'spell\_wcme\_%';
 DELETE `l` FROM `coa_mystic_enchant_aura_link` `l` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'aura_link' AND `o`.`id` = `l`.`enchant_spell`;
+-- Pet and guardian auras we add to the core's Mystic Enchant table (file 410: Brambles on the treants), marked by a comment
+-- starting WCME:, and the core script bound to that helper.
+DELETE FROM `coa_mystic_enchant_minion_aura` WHERE `comment` LIKE 'WCME:%';
+DELETE FROM `spell_script_names` WHERE `spell_id` = 1191760 AND `ScriptName` = 'spell_dru_brambles_treant';
 -- Extra rules we add to the core's own Mystic Enchant rule table (file 170): marked by a comment starting WCME:.
 DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%';
 -- The core's Stormborn rule, whose cooldown file 255 sets (once per Stormstrike cast), as the core ships it.
@@ -330,6 +334,16 @@ INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap
 (25235,0.8057,0,0,0,'Priest - Flash Heal'),
 (48070,0.8057,0,0,0,'Priest - Flash Heal'),
 (48071,0.8057,0,0,0,'Priest - Flash Heal');
+-- Core bonus rows that file 410 replaces (Tranquility pulses), put back as the core ships them, so removing file 410
+-- restores them.
+INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(44203,0.538,0,0,0,'Druid - Tranquility Triggered'),
+(44205,0.538,0,0,0,'Druid - Tranquility Triggered'),
+(44206,0.538,0,0,0,'Druid - Tranquility Triggered'),
+(44207,0.538,0,0,0,'Druid - Tranquility Triggered'),
+(44208,0.538,0,0,0,'Druid - Tranquility Triggered'),
+(48444,0.538,0,0,0,'Druid - Tranquility Triggered'),
+(48445,0.538,0,0,0,'Druid - Tranquility Triggered');
 -- Core bonus rows that file 389 replaces (Instant, Deadly and Wound Poison proc spells), put back as the core ships
 -- them, so removing file 389 restores them.
 INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES

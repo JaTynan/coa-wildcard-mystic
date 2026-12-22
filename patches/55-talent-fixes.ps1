@@ -42758,3 +42758,79 @@ Edit-B91B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
     @($register, ($register + "    new wcme_b91b_twisted_mind();`n"))
 )
 }
+
+# ---- Ability review, batch 92 group A (22 Dec 2026; wave 1 re-check). Wave of Despair, Weapon Command, Wingman, Wrath of
+# the Sun and most of Brambles are data (sql/enchants/410-review-batch92.sql).
+# - Improved Leader of the Pack (talent 40824, 34297 and 34300): its text heals for 2/4% of base health and gives 8/16%
+#   of base mana. The core used stock's rule, a share of maximum health and 4/8% of maximum mana.
+# - Brambles (talent 40511, 16836, 16839, 16840; Mystic Enchant copy 1316840): "+5/10/15% damage done by Treants" was given
+#   twice, as damage (aura 50419) and again as attack power; the damage aura stays. The enchant copy's Thorns bonus was
+#   a damage modifier, which the core applies two times to a damage shield (when the aura is made and on each hit):
+#   +75% became about three times the damage. It is now a plain value read once per hit, as the talent's is.
+Write-Host ("Patch: ability review batch 92 group A (Improved Leader of the Pack uses base health and mana, Brambles" +
+    " counts once)")
+& {
+function Edit-B92A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B92A 'core/src/server/scripts/Spells/spell_druid.cpp' @(
+    @("        int32 bp = target->CountPctFromMaxHealth(healAmount);`n        target->CastCustomSpell(SPELL_DRUID_LEADER_OF_THE_PACK_HEAL,",
+        ("        // Wildcard (patch 55): a share of base health, as the talent's text says (review batch 92 group A).`n" +
+        "        int32 bp = CalculatePct(int32(target->GetCreateHealth()), healAmount);`n" +
+        "        target->CastCustomSpell(SPELL_DRUID_LEADER_OF_THE_PACK_HEAL,")),
+    @("            uint32 manaAmount = CalculatePct(target->GetMaxPower(POWER_MANA), healAmount * 2);`n",
+        ("            // Wildcard (patch 55): 8/16% of base mana for the 2/4% heal (review batch 92 group A).`n" +
+        "            uint32 manaAmount = CalculatePct(target->GetCreateMana(), healAmount * 4);`n")),
+    @(("            // xinef: brambles talent`n" +
+        "            if (AuraEffect const* bramblesEff = owner->GetAuraEffect(SPELL_AURA_ADD_FLAT_MODIFIER, SPELLFAMILY_DRUID, 53, 2))`n" +
+        "                AddPct(amount, bramblesEff->GetAmount());`n"),
+        "            // Wildcard (patch 55): Brambles is in the treant's damage aura (50419) only (review batch 92 group A).`n")
+)
+
+Edit-B92A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(("                if (AuraEffect* aurEff = GetAuraEffectOfRankedSpell(16836, 0))`n" +
+        "                    AddPct(DoneTotalMod, aurEff->GetAmount());`n"),
+        ("                if (AuraEffect* aurEff = GetAuraEffectOfRankedSpell(16836, 0))`n" +
+        "                    AddPct(DoneTotalMod, aurEff->GetAmount());`n" +
+        "                // Wildcard (patch 55): the Mystic Enchant copy; wcme_b92a_spell_data makes its effect a plain value.`n" +
+        "                if (AuraEffect* aurEff = GetAuraEffect(1316840, EFFECT_0))`n" +
+        "                    AddPct(DoneTotalMod, aurEff->GetAmount());`n"))
+)
+
+$class = @'
+// Wildcard (patch 55): ability review batch 92 group A (22 Dec 2026): Brambles, the Mystic Enchant copy (1316840). A damage
+// modifier counts two times on Thorns, so the bonus becomes a plain value that Unit::SpellPctDamageModsDone reads.
+class wcme_b92a_spell_data : public GlobalScript
+{
+public:
+    wcme_b92a_spell_data() : GlobalScript("wcme_b92a_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id != 1316840)
+            return;
+        SpellEffectInfo& thorns = info->Effects[EFFECT_0];
+        if (thorns.ApplyAuraName == SPELL_AURA_ADD_PCT_MODIFIER && thorns.MiscValue == SPELLMOD_DAMAGE)
+            thorns.ApplyAuraName = SPELL_AURA_DUMMY;
+    }
+};
+
+
+'@
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+$register = "    new world_pvp_kill_xp();`n"
+Edit-B92A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @($loader, ($class + $loader)),
+    @($register, ($register + "    new wcme_b92a_spell_data();`n"))
+)
+}

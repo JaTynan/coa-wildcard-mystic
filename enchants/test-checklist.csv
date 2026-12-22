@@ -348,7 +348,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 008,1398162,Tether Elemental,200052,teach,".aura 1398162, open your spellbook (once per family: .additem 200052 and use the altar instead)",the taught spell is in your spellbook and works,"pass: raise, revive, dismiss"
 008,1398256,Tidal Force,200164,teach,".aura 1398256, open your spellbook (once per family: .additem 200164 and use the altar instead)",the taught spell is in your spellbook and works,pass
 375,852368,Warbreaker,404828,teach,".aura 852368, open your spellbook (once per family: .additem 404828 and use the altar instead)",Warbreaker (284476) is in your spellbook; after it hits, your auto attacks ignore 30% of the target's armor for 10 sec,
-008,852345,Wave of Despair,404805,teach,".aura 852345, open your spellbook (once per family: .additem 404805 and use the altar instead)",the taught spell is in your spellbook and works,
+410,852345,Wave of Despair,404805,teach,".aura 852345, open your spellbook",Wave of Despair (283182) is there once and no second one,
 008,850145,Waves of Time,405122,teach,".aura 850145, open your spellbook (once per family: .additem 405122 and use the altar instead)",the taught spell is in your spellbook and works,works; no tooltip text
 009,911367,Critical Mass,1175671,new spell,/run print(GetSpellInfo(911367)) (nil = client lacks it); .aura 911367; .list auras shows 911367; then use Fire spells and abilities,critical strike chance of Fire spells and abilities changes by 2%,
 009,916940,Brutal Impact,1175746,new spell,/run print(GetSpellInfo(916940)) (nil = client lacks it); .aura 916940; .list auras shows 916940; then use Bash,cooldown of Bash changes by 2 sec,

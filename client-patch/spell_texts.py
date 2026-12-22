@@ -112,6 +112,18 @@ POWER_WORD_SHIELD_TEXT = ('Shields a friendly target for $d, absorbing ${$m1+0.8
                           'the shield holds does not interrupt spellcasting. A shielded target cannot be shielded '
                           'again for $6788d.')
 
+# Tranquility, the 8 stock ranks (740 to 48447). The tooltip gave 20% of spell power per pulse; the core's bonus row on the
+# pulse spells is 0.538 of bonus healing. James kept that number (22 Dec 2026), so the tooltip gives 0.538
+# (attack power share 0.004 as before, sql/enchants/410-review-batch92.sql). (rank, its pulse spell)
+TRANQUILITY_RANKS = ((740, 44203), (741, 44209), (8918, 44205), (9862, 44206), (9863, 44207), (26983, 44208),
+                     (48446, 48444), (48447, 48445))
+
+
+def tranquility_text(pulse):
+    return (f'Heals party and raid members within 30 yards for ${{${pulse}m1+0.538*$BH+0.004*$AP}} every $t2 sec for '
+            f'$d. You must channel to keep it up.')
+
+
 # Disease pull rework (patches/C2-disease-pull-rework.ps1), James, 12 Dec 2026: Pestilence (50842) spreads every disease
 # and Glyph of Scourge Strike (stock 58642, Mystic Enchant 118595) extends every disease. Each line is added after the
 # client's own text, which stays as it is.
@@ -172,5 +184,6 @@ TEXTS[50842] = {170: pestilence_text}
 TEXTS.update({spell: {170: glyph_of_scourge_strike_text} for spell in (58642, 118595)})
 TEXTS.update({spell: {170: POWER_WORD_SHIELD_TEXT} for spell in POWER_WORD_SHIELD_RANKS})
 TEXTS.update({spell: {170: FLASH_HEAL_TEXT} for spell in FLASH_HEAL_RANKS})
+TEXTS.update({spell: {170: tranquility_text(pulse)} for spell, pulse in TRANQUILITY_RANKS})
 TEXTS.update({spell: {170: hailstorm_text, 187: hailstorm_debuff(hit)} for spell, hit in HAILSTORM_HITS.items()})
 TEXTS.update({spell: {187: fire_storm_debuff} for spell in FIRE_STORM_RANKS})
