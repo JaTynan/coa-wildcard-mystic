@@ -1,11 +1,10 @@
 -- The rest of batch 3 (needs the build with this version of mystic-enchants-scripts.patch and
 -- patches/66-enchant-core-hooks.ps1, and the client patch for the two new helper spells in 150).
--- Hot Hands (979765 / 1575104): Pyroblast joins Hot Streak's spell mask (the core's Hot Streak script still ignores
+-- Hot Hands (979765 / 1575104): Hot Streak's row lets Pyroblast through (file 422; the core's Hot Streak script ignores
 -- Pyroblast unless Hot Hands is on you, so nothing changes for anyone else), Living Fire, Superheated, the Living Bomb
 -- crit mark and free Hot Streak Pyroblasts.
 -- Predator's Wrath (977802 / its buff 977803): instant Wrath in Cat Form and the buff's Nature damage and energy.
 -- Mending Tide: Chain Heal (every rank) keeps Riptide on its first target after a Riptide armed it.
-UPDATE `spell_proc` SET `SpellFamilyMask0` = `SpellFamilyMask0` | 0x400000 WHERE `SpellId` = -44445;
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_proc', 979765),
 ('spell_proc', 1575104),

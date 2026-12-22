@@ -45,7 +45,7 @@ enchant,name,quality,core_teaches,own_spell_state,we_teach,status
 1398215,Bloodbath,Legendary,2304814,data only,2304815,queued (option 1)
 1398220,Raging Blow,Legendary,2304878,data only,2304837,queued (option 1)
 1398222,Healing Rain,Legendary,2304861,data only,2304833,queued (option 1)
-1398255,Focus Magic,Rare,1504646,needs code,1154648,queued (option 1)
+1398255,Focus Magic,Rare,1504646,needs code,1504646,done (review batch 103)
 1398256,Tidal Force,Rare,1505198,data only,1155166,queued (option 1)
 1569697,Hydromancer: Water Bolt,Legendary,1569703,data only,954360,queued (option 1)
 1573649,Cremation,Legendary,1573650,needs code,278067,queued (option 1)

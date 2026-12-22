@@ -109,3 +109,7 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 20375,Seal of Command,0,0,0x400010,0,100,reviewed: chance same; main hand swings and Paladin melee abilities (batch 100); no doubling,
 31801,Seal of Vengeance,0,100,0x400010,100,100,reviewed: chance same; main hand swings and Paladin melee abilities (batch 100); no doubling,
 -64127,Body and Soul,0x0,0,0x5400,0,,"replaced 22 Dec (file 420): Abolish Disease's and Leap of Faith's class flags added to the masks, flags for both ranks and Leap of Faith; the script picks the spells; no doubling; restored by 000-reset",
+54646,Focus Magic,0x0,0,0x0,0,100,replaced 22 Dec (file 422): critical heals of the target count too (type mask 3); no doubling; restored by 000-reset,
+-44445,Hot Streak,0x0,0,0x11110,100,33,"replaced 22 Dec (file 422): direct Fire (and Arctis) of any class, no item casts; chance 100 because the script rolls the rank's chance; restored by 000-reset",
+-11119,Ignite,0x0,0,0x11110,100,100,"replaced 22 Dec (file 422): direct Fire crits of any class, no periodic crits, no item casts; no doubling; restored by 000-reset",
+-29074,Master of Elements,0x0,0,0x0,0,100,"replaced 22 Dec (file 422): school and class limits removed, damage only; flags still the spell's own; the script picks the spells; no doubling; restored by 000-reset",

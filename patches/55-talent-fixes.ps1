@@ -44396,3 +44396,469 @@ Edit-B102 'core/src/server/game/Spells/Spell.cpp' @(
     @(($reduce + $channel), ($ours + $channel))
 )
 }
+
+# ---- Ability review, batch 103 group A (22 Dec 2026). Its sql/enchants file (422-review-batch103.sql) holds the data half.
+# - Arcane Potency (40759; 57529, 57531): the crit bonus was spent only by some Mage spells, so with other spells it
+#   never ran out. Any spell the player casts spends it now; a channeled spell keeps it until the channel ends.
+# - Conjure Mana Gem (40061): the gems restore mana in every form and stance.
+# - Incanter's Absorption (40854; 44394 to 44396): absorbs add up instead of replacing each other, Arcane Ward counts,
+#   and the bonus is doubled in Mana-forged Barrier.
+# - Mirror Image (40291): Glyph of Mirror Image (63093) makes the images last 60 sec, and its other version (118704)
+#   gives the fourth image.
+# - Hot Streak (40860; -44445): direct Fire damage of every class counts (the row in the sql file lets it through; the
+#   script keeps other Frost damage, Molten Armor and hits of passive effects out).
+# - Ignite (40321; -11119): the Molten Armor check looks at Mage spells only, and the Mystic Enchant (1312848) burns for
+#   its full 40%.
+Write-Host ("Patch: ability review batch 103 group A (Arcane Potency, Conjure Mana Gem, Incanter's Absorption, Mirror Image," +
+    " Hot Streak, Ignite)")
+& {
+function Edit-B103A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$amount = "            int32 bp = CalculatePct(absorbAmount, talentAurEff->GetAmount());`n"
+$running = "target->GetAuraEffect(SPELL_AURA_MOD_DAMAGE_DONE, SPELLFAMILY_MAGE, 2941, EFFECT_0)"
+$focus = "// 54646 - Focus Magic`nclass spell_mage_focus_magic : public AuraScript`n"
+$ward = @'
+// Wildcard (patch 55): Arcane Ward feeds Incanter's Absorption like the Fire and Frost Wards (review batch 103).
+class spell_wcme_b103a_arcane_ward : public spell_mage_fire_frost_ward
+{
+    PrepareAuraScript(spell_wcme_b103a_arcane_ward);
+
+    void Register() override
+    {
+        OnEffectAbsorb += AuraEffectAbsorbFn(spell_wcme_b103a_arcane_ward::Absorb, EFFECT_0);
+        AfterEffectAbsorb += AuraEffectAbsorbFn(spell_wcme_b103a_arcane_ward::Trigger, EFFECT_0);
+    }
+};
+
+
+'@
+$streak = "        return !spell || spell->SpellFamilyName != SPELLFAMILY_MAGE ||`n"
+$streakRule = @'
+        // Wildcard (patch 55): direct Fire damage of every class, and Arctis; not Molten Armor or a hit that a passive
+        // effect dealt (review batch 103).
+        if (spell)
+        {
+            bool const mage = spell->SpellFamilyName == SPELLFAMILY_MAGE;
+            bool const pyroblastOrArctis = mage && (spell->SpellFamilyFlags[0] & 0x00400000);
+            if (!pyroblastOrArctis && !(spell->GetSchoolMask() & SPELL_SCHOOL_MASK_FIRE))
+                return false;
+            if (mage && (spell->SpellFamilyFlags[1] & 0x8))
+                return false;
+            if (Spell const* cast = eventInfo.GetProcSpell())
+                if (SpellInfo const* source = cast->GetTriggeredByAuraSpellInfo(); source && source->IsPassive())
+                    return false;
+        }
+
+'@
+$molten = "            if (spellInfo->SpellFamilyFlags[1] & 0x8)`n"
+$ignite = "        int32 pct = 8 * GetSpellInfo()->GetRank();`n"
+$absorb = "    void Absorb(AuraEffect* aurEff, DamageInfo& dmgInfo, uint32& absorbAmount)`n    {`n" +
+    "        Unit* target = GetTarget();`n" +
+    "        if (AuraEffect* talentAurEff = target->GetAuraEffectOfRankedSpellOrTwin(SPELL_MAGE_FROST_WARDING_R1, EFFECT_0))`n"
+$register = "    RegisterSpellScript(spell_mage_fire_frost_ward);`n"
+Edit-B103A 'core/src/server/scripts/Spells/spell_mage.cpp' @(
+    @($amount, ("            if (!absorbAmount)`n                return;`n`n" + $amount +
+        "            // Wildcard (patch 55): doubled in Mana-forged Barrier (review batch 103).`n" +
+        "            if (target->HasAura(701463))`n                bp *= 2;`n`n" +
+        "            // Wildcard (patch 55): the bonus is aura 345, so absorbs add up (review batch 103).`n")),
+    @($running, ("target->GetAuraEffect(SPELL_AURA_ASCENSION_MOD_SPELL_POWER_FLAT,`n" +
+        "                SPELLFAMILY_MAGE, 2941, EFFECT_0)")),
+    @($absorb, ("protected:`n" + $absorb)),
+    @($focus, ($ward.Replace("`r`n", "`n") + $focus)),
+    @($streak, ($streakRule.Replace("`r`n", "`n") + $streak)),
+    @($molten, "            if (spellInfo->SpellFamilyName == SPELLFAMILY_MAGE && (spellInfo->SpellFamilyFlags[1] & 0x8))`n"),
+    @($ignite, ("        // Wildcard (patch 55): the Mystic Enchant (1312848) has no ranks and burns like rank 5`n" +
+        "        // (review batch 103).`n" +
+        "        int32 pct = GetId() == 1312848 ? 40 : 8 * GetSpellInfo()->GetRank();`n")),
+    @($register, ($register + "    RegisterSpellScript(spell_wcme_b103a_arcane_ward);`n"))
+)
+
+$negate = "        AuraEffect const* talent = WcmeB28A::HeldRank(mage, WcmeB28A::FrostWardingRanks, EFFECT_0);`n"
+Edit-B103A 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp' @(
+    , @($negate, ("        // Wildcard (patch 55): spell_wcme_b103a_arcane_ward does this for Arcane Ward (review batch 103).`n" +
+        "        if (GetId() >= 92171 && GetId() <= 92177)`n            return;`n" + $negate))
+)
+
+$death = "        me->m_Events.AddEventAtOffset(new DeathEvent(*me), 29500ms);`n"
+Edit-B103A 'core/src/server/scripts/Pet/pet_mage.cpp' @(
+    , @($death, (@'
+        // Wildcard (patch 55): 60 sec with Glyph of Mirror Image, with fresh mana for the second half
+        // (review batch 103).
+        if (TempSummon* image = me->ToTempSummon(); image && owner->HasAura(63093))
+        {
+            image->SetTimer(60 * IN_MILLISECONDS);
+            me->m_Events.AddEventAtOffset([this]()
+            {
+                me->SetPower(POWER_MANA, me->GetMaxPower(POWER_MANA));
+            }, 30s);
+            me->m_Events.AddEventAtOffset(new DeathEvent(*me), 59500ms);
+        }
+        else
+            me->m_Events.AddEventAtOffset(new DeathEvent(*me), 29500ms);
+
+'@.Replace("`r`n", "`n").TrimEnd("`n") + "`n"))
+)
+
+$glyph = "                    if (m_caster->HasAura(63093))`n"
+$gate = "    if (unitTarget->IsPlayer() && !unitTarget->CanReceivePowerFromSpell(power) &&" +
+    " m_spellInfo->SpellFamilyName != SPELLFAMILY_POTION`n"
+Edit-B103A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    @($glyph, ("                    // Wildcard (patch 55): 118704 is the other version (review batch 103)`n" +
+        "                    if (m_caster->HasAura(63093) || m_caster->HasAura(118704))`n")),
+    @($gate, ($gate +
+        "            // Wildcard (patch 55): mana gems, in every form and stance (review batch 103)`n" +
+        "            && !(m_spellInfo->SpellFamilyName == SPELLFAMILY_MAGE && (m_spellInfo->SpellFamilyFlags[1] & 0x100))`n"))
+)
+
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+$first = "    new world_pvp_kill_xp();`n"
+$potency = @'
+// Wildcard (patch 55): Arcane Potency's crit bonus (57529, 57531) is spent by any spell the player casts, also one of
+// another class or one that cannot crit. A channeled spell keeps it until its channel ends (review batch 103).
+namespace WcmeB103A
+{
+static constexpr std::array<uint32, 2> ArcanePotencyBuffs = { { 57529, 57531 } };
+static constexpr uint32 PresenceOfMind = 12043;
+static constexpr int32 LastMissileMs = 500;
+
+bool IsSpell(SpellInfo const* spell)
+{
+    return spell->DmgClass == SPELL_DAMAGE_CLASS_MAGIC || spell->PreventionType == SPELL_PREVENTION_TYPE_SILENCE;
+}
+}
+
+class wcme_b103a_arcane_potency : public AllSpellScript
+{
+public:
+    wcme_b103a_arcane_potency() : AllSpellScript("wcme_b103a_arcane_potency",
+        { ALLSPELLHOOK_ON_BEFORE_EFFECTS, ALLSPELLHOOK_ON_CAST }) { }
+
+    void OnSpellBeforeEffects(Spell* spell, Unit* caster, SpellInfo const* spellInfo) override
+    {
+        if (!caster || !caster->IsPlayer() || spell->IsTriggered() || !WcmeB103A::IsSpell(spellInfo))
+            return;
+        for (uint32 buff : WcmeB103A::ArcanePotencyBuffs)
+            if (Aura const* aura = caster->GetAura(buff); aura && !aura->GetCharges())
+                caster->RemoveAurasDueToSpell(aura->GetId());
+    }
+
+    void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override
+    {
+        if (!caster || !caster->IsPlayer() || spell->IsTriggered() || !WcmeB103A::IsSpell(spellInfo) ||
+            spellInfo->Id == WcmeB103A::PresenceOfMind)
+            return;
+        for (uint32 buff : WcmeB103A::ArcanePotencyBuffs)
+        {
+            Aura* aura = caster->GetAura(buff);
+            if (!aura || !aura->GetCharges() || !caster->ToPlayer()->HasSpell(spellInfo->Id))
+                continue;
+            int32 const channel = spellInfo->IsChanneled() && spell->getState() == SPELL_STATE_CASTING ?
+                spellInfo->GetDuration() : 0;
+            if (channel <= 0)
+            {
+                caster->RemoveAurasDueToSpell(aura->GetId());
+                continue;
+            }
+            aura->SetCharges(0);
+            aura->SetMaxDuration(channel + WcmeB103A::LastMissileMs);
+            aura->SetDuration(channel + WcmeB103A::LastMissileMs);
+        }
+    }
+};
+
+
+'@
+Edit-B103A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @($loader, ($potency.Replace("`r`n", "`n") + $loader)),
+    @($first, ($first + "    new wcme_b103a_arcane_potency();`n"))
+)
+$generate = "    LOG_INFO(`"server.loading`", `"Generating spell proc data from SpellMap...`");`n"
+$streakRow = @'
+    // Wildcard (patch 55): Hot Streak's row asks for Fire until its script can tell Arctis from other Frost spells;
+    // here the script has that rule, so Frost gets through to it (ability review batch 103).
+    for (uint32 hotStreak : { 44445u, 44446u, 44448u })
+        if (auto const entry = mSpellProcMap.find(hotStreak); entry != mSpellProcMap.end() && entry->second.SchoolMask)
+            entry->second.SchoolMask |= SPELL_SCHOOL_MASK_FROST;
+
+'@
+Edit-B103A 'core/src/server/game/Spells/SpellMgr.cpp' @(
+    , @($generate, ($streakRow.Replace("`r`n", "`n") + $generate))
+)
+}
+
+# ---- Ability review, batch 103 group B (22 Dec 2026). The data half is in sql/enchants/422-review-batch103.sql.
+# - Master of Elements (40692; 29074 to 29076): any class's spell counts if it costs mana, one cast pays once, a free
+#   triggered cast pays nothing, and the mana arrives in every form and stance. The Mystic Enchant (1329076) too,
+#   and that one also pays for critical heals.
+# - Cold Snap (40337; 11958): resets the Frost spells of every class, with their charges, not only the Mage ones.
+# - Ring of Frost (42020; 954854, and 2304854 from the Mystic Enchant 1398221): the landing and the first pulse no
+#   longer freeze twice, and a second ring freezes enemies that the first one caught.
+Write-Host "Patch: ability review batch 103 B (Master of Elements, Cold Snap, Ring of Frost)"
+& {
+function Edit-B103B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$includeOld = @'
+#include "Pet.h"
+
+'@
+$includeNew = @'
+#include "GameTime.h"
+#include "Pet.h"
+
+'@
+
+$coldHeadOld = @'
+class spell_mage_cold_snap : public SpellScript
+{
+    PrepareSpellScript(spell_mage_cold_snap);
+
+'@
+$coldHeadNew = @'
+class spell_mage_cold_snap : public SpellScript
+{
+    PrepareSpellScript(spell_mage_cold_snap);
+
+    bool IsColdSnap(uint32 spellId)
+    {
+        return spellId == GetSpellInfo()->Id ||
+            sSpellMgr->GetSpellTwinSource(spellId) == sSpellMgr->GetSpellTwinSource(GetSpellInfo()->Id);
+    }
+
+    bool IsOwnFrostSpell(Player const* caster, SpellInfo const* spellInfo)
+    {
+        return spellInfo && (spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_FROST) && !spellInfo->IsPassive() &&
+            caster->HasSpell(spellInfo->Id) && !IsColdSnap(spellInfo->Id);
+    }
+
+'@
+
+$coldBodyOld = @'
+        // immediately finishes the cooldown on Frost spells
+
+        PlayerSpellMap const& spellMap = caster->GetSpellMap();
+        for (PlayerSpellMap::const_iterator itr = spellMap.begin(); itr != spellMap.end(); ++itr)
+        {
+            SpellInfo const* spellInfo = sSpellMgr->AssertSpellInfo(itr->first);
+            if (spellInfo->SpellFamilyName == SPELLFAMILY_MAGE && (spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_FROST) && spellInfo->Id != GetSpellInfo()->Id && spellInfo->GetRecoveryTime() > 0)
+            {
+                SpellCooldowns::iterator citr = caster->GetSpellCooldownMap().find(spellInfo->Id);
+                if (citr != caster->GetSpellCooldownMap().end() && citr->second.needSendToClient)
+                    caster->RemoveSpellCooldown(spellInfo->Id, true);
+                else
+                    caster->RemoveSpellCooldown(spellInfo->Id, false);
+            }
+        }
+
+'@
+$coldBodyNew = @'
+        // Wildcard (patch 55): every Frost spell the caster knows, from any class and in any copy (review batch 103).
+        std::vector<uint32> finished;
+        std::unordered_set<uint32> sharedCategories;
+        for (auto const& [spellId, cooldown] : caster->GetSpellCooldownMap())
+        {
+            SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+            if (cooldown.itemid || !IsOwnFrostSpell(caster, spellInfo))
+                continue;
+            finished.push_back(spellId);
+            if (!cooldown.category && spellInfo->GetCategory() && spellInfo->CategoryRecoveryTime > 0)
+                sharedCategories.insert(spellInfo->GetCategory());
+        }
+
+        // A Frost spell that was cast also locked the spells that share its cooldown: that lock goes with it.
+        for (auto const& [spellId, cooldown] : caster->GetSpellCooldownMap())
+            if (!cooldown.itemid && cooldown.category && sharedCategories.count(cooldown.category) &&
+                !IsColdSnap(spellId) && std::find(finished.begin(), finished.end(), spellId) == finished.end())
+                finished.push_back(spellId);
+
+        for (uint32 spellId : finished)
+            caster->RemoveSpellCooldown(spellId, caster->HasSpell(spellId));
+
+        std::unordered_set<uint32> chargePools;
+        for (auto const& [spellId, playerSpell] : caster->GetSpellMap())
+        {
+            SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+            if (spellInfo && spellInfo->MaxCharges && playerSpell->State != PLAYERSPELL_REMOVED &&
+                IsOwnFrostSpell(caster, spellInfo) && chargePools.insert(spellInfo->ChargeRecoveryKey).second &&
+                caster->GetSpellCharges(spellInfo).Available < spellInfo->MaxCharges)
+                caster->RestoreSpellCharge(spellId, 255);
+        }
+
+'@
+
+$moeCheckOld = @'
+        DamageInfo* damageInfo = eventInfo.GetDamageInfo();
+        if (!damageInfo || !damageInfo->GetSpellInfo())
+            return false;
+
+        return true;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        SpellInfo const* spellInfo = eventInfo.GetDamageInfo()->GetSpellInfo();
+
+        // Living Bomb explosion has no mana cost, use the aura spell's cost instead
+'@
+$moeCheckNew = @'
+        // Wildcard (patch 55): the Mystic Enchant (1329076) pays for critical heals too (review batch 103).
+        return ProcSpellInfo(eventInfo) != nullptr;
+    }
+
+    static SpellInfo const* ProcSpellInfo(ProcEventInfo& eventInfo)
+    {
+        if (DamageInfo* damageInfo = eventInfo.GetDamageInfo())
+            return damageInfo->GetSpellInfo();
+        HealInfo* healInfo = eventInfo.GetHealInfo();
+        return healInfo ? healInfo->GetSpellInfo() : nullptr;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        SpellInfo const* spellInfo = ProcSpellInfo(eventInfo);
+
+        // Living Bomb explosion has no mana cost, use the aura spell's cost instead
+'@
+
+$moeProcOld = @'
+        PreventDefaultAction();
+
+        SpellInfo const* spellInfo = ProcSpellInfo(eventInfo);
+
+        // Living Bomb explosion has no mana cost, use the aura spell's cost instead
+        if (spellInfo->SpellFamilyName == SPELLFAMILY_MAGE
+            && spellInfo->SpellIconID == MAGE_ICON_LIVING_BOMB
+            && !spellInfo->ManaCost && !spellInfo->ManaCostPercentage)
+        {
+            spellInfo = sSpellMgr->GetSpellInfo(
+                sSpellMgr->GetSpellWithRankFor(SPELL_MAGE_LIVING_BOMB_R1, spellInfo->Id, true));
+            if (!spellInfo)
+                return;
+        }
+
+'@
+$moeProcNew = @'
+        PreventDefaultAction();
+
+        SpellInfo const* spellInfo = ProcSpellInfo(eventInfo);
+        Spell const* spell = eventInfo.GetProcSpell();
+        bool freeCast = spell && spell->IsTriggered();
+
+        // Living Bomb explosion has no mana cost, use the aura spell's cost instead
+        if (spellInfo->SpellFamilyName == SPELLFAMILY_MAGE
+            && spellInfo->SpellIconID == MAGE_ICON_LIVING_BOMB
+            && !spellInfo->ManaCost && !spellInfo->ManaCostPercentage)
+        {
+            spellInfo = sSpellMgr->GetSpellInfo(
+                sSpellMgr->GetSpellWithRankFor(SPELL_MAGE_LIVING_BOMB_R1, spellInfo->Id, true));
+            if (!spellInfo)
+                return;
+            freeCast = false;
+        }
+
+        // Wildcard (patch 55): any class's spell counts if mana was paid for it, once per cast however many targets
+        // it hits (review batch 103).
+        if (freeCast || spellInfo->PowerType != POWER_MANA)
+            return;
+        if (spell)
+        {
+            uint64 const now = GameTime::GetGameTimeMS().count();
+            uint64 const moment = spell->GetDelayStart() ? spell->GetDelayStart() : now;
+            if (spell == _lastCast && moment == _lastMoment)
+                return;
+            _lastCast = spell;
+            _lastMoment = moment;
+        }
+
+'@
+
+$moePayOld = @'
+            GetTarget()->CastCustomSpell(SPELL_MAGE_MASTER_OF_ELEMENTS_ENERGIZE, SPELLVALUE_BASE_POINT0, mana, GetTarget(), true, nullptr, aurEff);
+
+'@
+$moePayNew = @'
+            // Wildcard (patch 55): cast as a spell, the mana was lost in Cat, Bear and other forms (review batch 103).
+            GetTarget()->EnergizeBySpell(GetTarget(), SPELL_MAGE_MASTER_OF_ELEMENTS_ENERGIZE, mana, POWER_MANA);
+
+'@
+
+$moeStateOld = @'
+        OnEffectProc += AuraEffectProcFn(spell_mage_master_of_elements::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+'@
+$moeStateNew = @'
+        OnEffectProc += AuraEffectProcFn(spell_mage_master_of_elements::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+    Spell const* _lastCast = nullptr;
+    uint64 _lastMoment = 0;
+
+'@
+
+$ringOld = @'
+        if (enemy->HasAura(row.Extra, owner->GetGUID()))
+            continue;
+        ring->CastSpell(enemy, row.Extra, true, nullptr, triggeredBy, owner->GetGUID());
+
+'@
+$ringNew = @'
+        // Wildcard (patch 55): the marker belongs to this ring, so the owner's next ring freezes the same enemy again.
+        // An enemy the landing has just frozen is only marked: a second freeze would halve it (review batch 103).
+        if (enemy->HasAura(row.Extra, ring->GetGUID()))
+            continue;
+        ring->CastSpell(enemy, row.Extra, true, nullptr, triggeredBy, ring->GetGUID());
+        if (enemy->HasAura(row.Payload, owner->GetGUID()))
+            continue;
+
+'@
+
+Edit-B103B 'core/src/server/scripts/Spells/spell_mage.cpp' @(
+    @($includeOld, $includeNew),
+    @($coldHeadOld, $coldHeadNew),
+    @($coldBodyOld, $coldBodyNew),
+    @($moeCheckOld, $moeCheckNew),
+    @($moeProcOld, $moeProcNew),
+    @($moePayOld, $moePayNew),
+    @($moeStateOld, $moeStateNew))
+Edit-B103B 'core/src/server/coa/AscensionSummonedEffects.cpp' @(,@($ringOld, $ringNew))
+$generate = "    LOG_INFO(`"server.loading`", `"Generating spell proc data from SpellMap...`");`n"
+$enchantRow = @'
+    // Wildcard (patch 55): the Mystic Enchant Master of Elements (1329076) names every spell critical, so heals count;
+    // the row says damage alone, because the script before this build could not read a heal (review batch 103).
+    if (auto const entry = mSpellProcMap.find(1329076); entry != mSpellProcMap.end())
+    {
+        entry->second.ProcFlags = PROC_FLAG_DONE_SPELL_MAGIC_DMG_CLASS_POS | PROC_FLAG_DONE_SPELL_MAGIC_DMG_CLASS_NEG;
+        entry->second.SpellTypeMask = PROC_SPELL_TYPE_DAMAGE | PROC_SPELL_TYPE_HEAL;
+    }
+
+'@
+Edit-B103B 'core/src/server/game/Spells/SpellMgr.cpp' @(
+    , @($generate, ($enchantRow.Replace("`r`n", "`n") + $generate))
+)
+}
