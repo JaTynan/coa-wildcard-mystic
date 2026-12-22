@@ -42836,10 +42836,11 @@ Edit-B92A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
 }
 
 # ---- Rapture in shapeshift forms (22 Dec 2026; with sql/enchants/411-rapture-mana.sql).
-# - In Cat or Bear Form a Hero's active power is not mana, so the core refused Rapture's mana (47755 to the caster, 63654
+# - In Cat or Bear Form or a warrior stance a Hero's active power is not mana, so the core refused Rapture's mana (47755 to the caster, 63654
 #   to the shielded ally; Reborn 1147755, 1163654). These four spells now restore mana in every form.
 # - The core gave the shielded ally one power, by the bar in use. The text gives mana, rage and energy: a Hero ally always
-#   gets the mana spell, which raises rage and energy as well, as it already did outside forms.
+#   gets the mana spell, as outside forms. The stock one raises rage and energy as well; the Reborn one gives mana only,
+#   as its text offers one power, so a Hero in form gets that mana instead of the 8 rage or 16 energy it gave there.
 Write-Host "Patch: Rapture gives its mana in every form (47755, 63654)"
 & {
 function Edit-Rapture([string]$file, [string]$anchor, [string]$replacement) {
