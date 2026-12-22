@@ -72,7 +72,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 003,281363,Forked Lightning,201916,twin,.aura 281363; .list auras shows 1579746; .lookup spell id 281363 for the tooltip,does what the (twin) tooltip says,
 003,284205,Freezing Blood,201742,twin,.aura 284205; .list auras shows 979135; .lookup spell id 284205 for the tooltip,does what the (twin) tooltip says,
 003,81522,Frost Reserve,1176069,twin,.aura 81522; .list auras shows 282123; .lookup spell id 81522 for the tooltip,does what the (twin) tooltip says,
-003,851989,Frost Shot,404449,twin,.aura 851989; .list auras shows 982145; .lookup spell id 851989 for the tooltip,does what the (twin) tooltip says,
+401,851989,Frost Shot,404449,teach,".aura 851989, open your spellbook, .list auras",Frost Shot (903060) is in your spellbook once and works; no aura 982145 and no Auto Shot bonus,
 003,1328332,Frost Warding,1013853,twin,.aura 1328332; .list auras shows 911189; .lookup spell id 1328332 for the tooltip,does what the (twin) tooltip says,
 003,980673,Frozen Chaos,1178770,twin,.aura 980673; .list auras shows 275614; .lookup spell id 980673 for the tooltip,does what the (twin) tooltip says,
 343,81513,Frugal Disposition,1176063,script,.aura 81513; Lesser Healing Wave a full-health ally then a hurt one,half of the overheal returns as a heal over time; the next Lesser Healing Wave crits; Healing Wave does nothing,
@@ -204,7 +204,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 006,982710,Ironsand,132606,teach,".aura 982710, open your spellbook (once per family: .additem 132606 and use the altar instead)",the taught spell is in your spellbook and works,
 006,977954,Light of Justice,1234937,teach,".aura 977954, open your spellbook (once per family: .additem 1234937 and use the altar instead)",the taught spell is in your spellbook and works,
 006,999637,Light of the Guardian,132711,teach,".aura 999637, open your spellbook (once per family: .additem 132711 and use the altar instead)",the taught spell is in your spellbook and works,
-006,851992,Locust Shot,404452,teach,".aura 851992, open your spellbook (once per family: .additem 404452 and use the altar instead)",the taught spell is in your spellbook and works,
+401,851992,Locust Shot,404452,teach,".aura 851992, open your spellbook (once per family: .additem 404452 and use the altar instead)",Locust Shot (903092) is in your spellbook once and works; no second Locust Shot,
 006,997152,Lunar Aspiration,132689,teach,".aura 997152, open your spellbook (once per family: .additem 132689 and use the altar instead)",the taught spell is in your spellbook and works,
 006,81287,Mass Hysteria,1175994,teach,".aura 81287, open your spellbook (once per family: .additem 1175994 and use the altar instead)",the taught spell is in your spellbook and works,
 006,81250,Mass Slow,1175979,teach,".aura 81250, open your spellbook (once per family: .additem 1175979 and use the altar instead)",the taught spell is in your spellbook and works,
@@ -305,14 +305,14 @@ file,spell,name,scroll item,test type,commands,expected,result
 007,901048,Wave of Despair,1234984,action,".aura 901048, .learn 30108 (Unstable Affliction), then do what the tooltip says","crits with Unstable Affliction, Mind Flay or Drain Soul grant Dreading Despair",
 007,271680,Wrath of the Sun,200755,aura link,".aura 271680, then get ","while  is on you, the granted buff is too (Wrath boost during Solar Eclipse)",
 008,983635,Aftershock,100090,teach,".aura 983635, open your spellbook (once per family: .additem 100090 and use the altar instead)",the taught spell is in your spellbook and works,pass: Tectonic Shockwave taught and works (2 Nov)
-008,851993,Arcane Slam,404453,teach,".aura 851993, open your spellbook (once per family: .additem 404453 and use the altar instead)",the taught spell is in your spellbook and works,
+401,851993,Arcane Slam,404453,teach,".aura 851993, open your spellbook (once per family: .additem 404453 and use the altar instead)",Arcane Slam (903100) is in your spellbook once and works; no second Arcane Slam,
 008,979237,Beacon of Virtue,200731,teach,".aura 979237, open your spellbook (once per family: .additem 200731 and use the altar instead)",the taught spell is in your spellbook and works,
 008,852290,Beacon of Virtue,404750,teach,".aura 852290, open your spellbook (once per family: .additem 404750 and use the altar instead)",the taught spell is in your spellbook and works,
 008,1591156,Black Widow Strike,554405,teach,".aura 1591156, open your spellbook (once per family: .additem 554405 and use the altar instead)",the taught spell is in your spellbook and works,
 008,1398215,Bloodbath,200115,teach,".aura 1398215, open your spellbook (once per family: .additem 200115 and use the altar instead)",the taught spell is in your spellbook and works,
 008,852219,Bloom,404679,teach,".aura 852219, open your spellbook (once per family: .additem 404679 and use the altar instead)",the taught spell is in your spellbook and works,
-008,852013,Brilliant Slam,404473,teach,".aura 852013, open your spellbook (once per family: .additem 404473 and use the altar instead)",the taught spell is in your spellbook and works,
-008,851995,Burning Slam,404455,teach,".aura 851995, open your spellbook (once per family: .additem 404455 and use the altar instead)",the taught spell is in your spellbook and works,
+401,852013,Brilliant Slam,404473,teach,".aura 852013, open your spellbook (once per family: .additem 404473 and use the altar instead)",Brilliant Slam (907906) is in your spellbook once and works; no second Brilliant Slam,
+401,851995,Burning Slam,404455,teach,".aura 851995, open your spellbook (once per family: .additem 404455 and use the altar instead)",Burning Slam (903120) is in your spellbook once and works; no second Burning Slam,
 353,852310,Conduit,404770,teach,".aura 852310, open your spellbook (once per family: .additem 404770 and use the altar instead)","Conduit rank 1 (278408) is in your spellbook and the bare zone pulse (278407) is not; with Lightning Shield up, Conduit eats the shield and its zone lasts 2 sec plus 1 sec per charge (needs the build)",
 008,954081,Deconstruction,1178439,teach,".aura 954081, open your spellbook (once per family: .additem 1178439 and use the altar instead)",the taught spell is in your spellbook and works,
 008,997082,Desolate Wind Bolt,132680,teach,".aura 997082, open your spellbook (once per family: .additem 132680 and use the altar instead)",the taught spell is in your spellbook and works,
@@ -346,7 +346,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 008,1398220,Raging Blow,200122,teach,".aura 1398220, open your spellbook (once per family: .additem 200122 and use the altar instead)",the taught spell is in your spellbook and works,instant damage works; no attack animation
 008,1591030,Rain of Arrows,200318,teach,".aura 1591030, open your spellbook (once per family: .additem 200318 and use the altar instead)",the taught spell is in your spellbook and works,"would not cast, tooltip numbers broken; retest with a ranged weapon equipped (tooltip requires one)"
 008,852321,Rain of Arrows,404781,teach,".aura 852321, open your spellbook (once per family: .additem 404781 and use the altar instead)",the taught spell is in your spellbook and works,"would not cast, tooltip numbers broken; retest with a ranged weapon equipped (tooltip requires one)"
-008,851994,Shadow Slam,404454,teach,".aura 851994, open your spellbook (once per family: .additem 404454 and use the altar instead)",the taught spell is in your spellbook and works,pass
+401,851994,Shadow Slam,404454,teach,".aura 851994, open your spellbook (once per family: .additem 404454 and use the altar instead)",Shadow Slam (903110) is in your spellbook once and works; no second Shadow Slam,
 008,852402,Stone Shard,404862,teach,".aura 852402, open your spellbook (once per family: .additem 404862 and use the altar instead)",the taught spell is in your spellbook and works,
 008,1398163,Tame Dragonkin,200053,teach,".aura 1398163, open your spellbook (once per family: .additem 200053 and use the altar instead)",the taught spell is in your spellbook and works,"pass: call, dismiss, revive"
 008,1398162,Tether Elemental,200052,teach,".aura 1398162, open your spellbook (once per family: .additem 200052 and use the altar instead)",the taught spell is in your spellbook and works,"pass: raise, revive, dismiss"

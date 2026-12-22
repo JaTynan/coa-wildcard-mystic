@@ -6,8 +6,9 @@
 -- Precision Impact (1180200) no longer links twin 290200 either: the core's bonus table does this enchant's own two
 -- damage bonuses, and the twin is a different effect (a 20% chance to reset Meteor) the text never mentions.
 -- Shadow Siphon (852174) no longer links twin 1180660: the core teaches its own spell (Shadow Siphon 913222, a Death
--- Strike that heals 5% per disease), which it now scripts, so players had both. Cauterize (850093), Frost Shot (851989) and
--- Hammerstorm (852412) have the same double, but their own spells still need code; their links go once that is done.
+-- Strike that heals 5% per disease), which it now scripts, so players had both. Frost Shot (851989) no longer links twin
+-- 982145 (22 Dec 2026): it teaches its own Frost Shot (903060), which works. Cauterize (850093) and Hammerstorm (852412)
+-- have the same double, but their own spells still need code; their links go once that is done.
 -- Fix wave 2 (4 Dec 2026): Primal Frenzy (283541) no longer links twin 1584951 (armour penetration, a text its own tooltip
 -- does not have); file 234 limits its own Rip and Rake buff chance instead.
 -- Review batch 24 (17 Dec 2026): Frugal Disposition (282093, 81513) no longer links twin 1581956 (Healing Wave too, half
@@ -47,7 +48,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (276006, 1576167, 2, 'WCME: Clad in Frost uses twin 1576167 (standard, tooltip 0.35 alike)'),
 (852412, 984307, 2, 'WCME: Hammerstorm uses twin 984307 (standard, tooltip 0.33 alike)'),
 (81497, 270631, 2, 'WCME: Atonement uses twin 270631 (scripted, tooltip 0.33 alike)'),
-(851989, 982145, 2, 'WCME: Frost Shot uses twin 982145 (standard, tooltip 0.32 alike)'),
 (274209, 1573136, 2, 'WCME: Dark Surgeon uses twin 1573136 (standard, tooltip 0.28 alike)'),
 (954359, 272057, 2, 'WCME: Hydromancer uses twin 272057 (standard, tooltip 0.28 alike)'),
 (81258, 270272, 2, 'WCME: Battlemage uses twin 270272 (standard, tooltip 0.23 alike)'),

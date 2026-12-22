@@ -51,6 +51,9 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 -- Spell group rows we add to core group 1058 (batch 65 group B: Master Poisoner's crit debuffs 45176 and 1145176
 -- join the core's same-effect group; the core's own 21183, 1121183 and 30708 rows stay).
 DELETE FROM `spell_group` WHERE `id` = 1058 AND `spell_id` IN (45176, 1145176);
+-- Spell group rows we add to core groups 1030 and 1031 (batch 83 group A: the elemental Mangles' bleed debuffs join the
+-- core's Mangle rows, which stay).
+DELETE FROM `spell_group` WHERE `id` IN (1030, 1031) AND `spell_id` BETWEEN 939020 AND 939340;
 -- Spell group we add (batch 66 group A: the rogue, warrior and paladin Deflection talents do not stack), id 2190318.
 DELETE FROM `spell_group` WHERE `id` IN (2190318);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190318);

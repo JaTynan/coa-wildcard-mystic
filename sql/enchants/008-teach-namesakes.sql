@@ -4,6 +4,8 @@
 -- Dragon Charge (852206) and Lava Sweep (852201) no longer teach a namesake (3 Dec 2026, taught-spell doubles option
 -- 1): their own spells (271897, 271579) now do their whole tooltips (patch 55, sql 217). Nor does Warbreaker (852368,
 -- 21 Dec 2026): 982208 was a movement speed buff, and its own Warbreaker (284476) works since sql 375.
+-- Nor do Arcane, Shadow, Burning and Brilliant Slam (851993 to 851995, 852013; 22 Dec 2026): 903242 to 903247 are the
+-- hidden strikes their own Slams cast, and those Slams work.
 INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
 (983635, 983636, 'Aftershock: teaches working Tectonic Shockwave 983636 (transform)'),
 (954081, 954082, 'Deconstruction: teaches working Deconstruct 954082 (transform)'),
@@ -29,11 +31,8 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (1398220, 2304837, 'Raging Blow: teaches working Raging Blow 2304837 (teaches, instead of broken 2304878)'),
 (1398163, 91634, 'Tame Dragonkin: teaches working Tame Dragonkin 91634 (teaches, instead of broken 1441634)'),
 (1398162, 91606, 'Tether Elemental: teaches working Tether Elemental 91606 (teaches, instead of broken 1441606)'),
-(851993, 903242, 'Arcane Slam: teaches working Arcane Slam 903242 (teaches, instead of broken 903100)'),
 (852290, 277682, 'Beacon of Virtue: teaches working Beacon of Virtue 277682 (teaches, instead of broken 277680)'),
 (852219, 966753, 'Bloom: teaches working Bloom 966753 (teaches, instead of broken 273348)'),
-(852013, 903247, 'Brilliant Slam: teaches working Brilliant Slam 903247 (teaches, instead of broken 907906)'),
-(851995, 903244, 'Burning Slam: teaches working Burning Slam 903244 (teaches, instead of broken 903120)'),
 (852452, 275448, 'Divine Missiles: teaches working Divine Missiles 275448 (teaches, instead of broken 275434)'),
 (852440, 290242, 'Feral Frenzy: teaches working Feral Frenzy 290242 (teaches, instead of broken 290241)'),
 (852322, 281847, 'Fire Storm: teaches working Fire Storm 281847 (teaches, instead of broken 281840)'),
@@ -44,7 +43,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (852199, 271324, 'Icy Penance: teaches working Icy Penance 271324 (teaches, instead of broken 271341)'),
 (852243, 275051, 'Lightning Blade: teaches working Lightning Blade 275051 (teaches, instead of broken 275047)'),
 (852321, 281829, 'Rain of Arrows: teaches working Rain of Arrows 281829 (teaches, instead of broken 281823)'),
-(851994, 903243, 'Shadow Slam: teaches working Shadow Slam 903243 (teaches, instead of broken 903110)'),
 (852402, 983049, 'Stone Shard: teaches working Stone Shard 983049 (teaches, instead of broken 285085)'),
 (1398256, 1155166, 'Tidal Force: teaches working Tidal Force 1155166 (teaches, instead of broken 1505198)'),
 (852345, 901047, 'Wave of Despair: teaches working Wave of Despair 901047 (teaches, instead of broken 283182)'),
