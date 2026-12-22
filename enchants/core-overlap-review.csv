@@ -57,7 +57,7 @@ spell,name,quality,core_tables,core_cpp,status,outcome
 1988300,Omen of Doom,Epic,,AscensionMysticEnchantScripts.cpp,resolved,our aura link removed (core casts the timed buff on druid Clearcasting; ours watched every class and cut the buff short)
 852174,Shadow Siphon,Rare,core teaches its spell (TaughtSpells),,resolved,twin link and tooltip entry removed (James chose option 1): the core teaches and now scripts its own Shadow Siphon
 850093,Cauterize,Epic,core teaches its spell (TaughtSpells),,queued,"James chose option 1: fix its own taught spell in a later batch, then remove the twin link and tooltip entry"
-851989,Frost Shot,Rare,core teaches its spell (TaughtSpells),,queued,"James chose option 1: fix its own taught spell in a later batch, then remove the twin link and tooltip entry"
+851989,Frost Shot,Rare,core teaches its spell (TaughtSpells),,resolved,"James chose option 1: its own Frost Shot (903060) works, so the twin link and tooltip entry are gone (review batch 83)"
 852412,Hammerstorm,Rare,core teaches its spell (TaughtSpells),,queued,"James chose option 1: fix its own taught spell in a later batch, then remove the twin link and tooltip entry"
 285100,Hellish Pursuit,Rare,core skill-card script + proc row (27 Oct); our 005 proc row replaces it,,resolved,"core's row restored; ours only narrowed the core's rule to Hellfire ticks (same chance, no script of ours). 983065's link to it is a deliberate swap (the addon shows its tooltip)"
 979137,Starburst Barrage,Epic,core script aura_hero_druid_starburst_barrage + proc row (2 Nov); our 007 action row and proc row on top,,resolved,"ours removed, core's row restored; the core's filter (Starfire, Arcane Barrage) blocked our Starsurge, so a fill-in now gives the Starsurge stack the text names"

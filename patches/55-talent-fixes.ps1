@@ -39914,3 +39914,202 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    new wcme_b82a_hooks();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 83 group A (22 Dec 2026; re-check of the elemental strikes). Bound in the batch's
+# sql/enchants rows.
+# - The six Siphons (913192-913251: Flame, Frost, Storm, Shadow, Holy, Aether) count as Death Strike, but two things
+#   that change a Death Strike went by spell id and missed them. Threat of Thassarian's off-hand hit was always the plain
+#   Physical Death Strike (Off-hand), although each Siphon rank has an off-hand spell of its own school and numbers
+#   (id + 1080, 914272-914331) that nothing cast: it casts that one now. Bloodletter's Rhythm at full stacks makes a
+#   Siphon free too, and spell_wcme_b83a_siphon_rhythm spends the stacks on it, as the core does for Death Strike.
+# - Storm Mangle (939300 and ranks) and the other elemental Mangles: Berserk clears a running Mangle (Bear) cooldown,
+#   but by a list of ids without them; spell_wcme_b83a_berserk_mangle clears theirs as well.
+# - Light, Rime and Storm Breaker, and Storm Mangle's debuff not stacking: data only, in the sql/enchants file.
+Write-Host ("Patch: ability review batch 83 group A (Siphons: own off-hand hit and Bloodletter's Rhythm; Berserk" +
+    " clears the elemental Mangles)")
+& {
+function Edit-B83A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B83A 'core/src/server/scripts/Spells/spell_dk.cpp' @(
+    , @("        spellId = sSpellMgr->GetSpellWithRankFor(spellId, spellInfo->Id);`n",
+        ("        // Wildcard (patch 55): a Siphon (913192-913251) strikes with its own off-hand spell of the same rank.`n" +
+        "        if (spellInfo->Id >= 913192 && spellInfo->Id <= 913251)`n" +
+        "            spellId = spellInfo->Id + 1080;`n" +
+        "        else`n" +
+        "            spellId = sSpellMgr->GetSpellWithRankFor(spellId, spellInfo->Id);`n"))
+)
+
+Edit-B83A 'core/src/server/coa/AscensionHeroBloodlettersRhythm.cpp' @(
+    , @("    uint32 const source = sSpellMgr->GetSpellTwinSource(info->Id);`n",
+        ("    if (info->Id >= 913192 && info->Id <= 913251) // Wildcard (patch 55): the Siphons count as Death Strike`n" +
+        "        return true;`n" +
+        "    uint32 const source = sSpellMgr->GetSpellTwinSource(info->Id);`n"))
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 83 group A (22 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB83A
+{
+static constexpr uint32 RhythmBuff = 288961;
+// Aether, Dusk, Dawn, Flame, Frost and Storm Mangle (Bear): ten ranks each, 60 ids apart.
+static constexpr uint32 FirstElementalBearMangle = 939040;
+static constexpr uint32 ElementStep = 60;
+static constexpr uint32 Elements = 6;
+static constexpr uint32 Ranks = 10;
+}
+
+// The Siphons (913192-913251): a cast made free by a full Bloodletter's Rhythm spends it, like Death Strike.
+class spell_wcme_b83a_siphon_rhythm : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b83a_siphon_rhythm);
+
+    bool _spends = false;
+
+    void Capture()
+    {
+        Aura const* rhythm = GetCaster()->GetAura(WcmeB83A::RhythmBuff);
+        _spends = rhythm && rhythm->GetStackAmount() >= rhythm->GetSpellInfo()->StackAmount;
+    }
+
+    void Consume()
+    {
+        if (_spends)
+            GetCaster()->RemoveAurasDueToSpell(WcmeB83A::RhythmBuff);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_b83a_siphon_rhythm::Capture);
+        AfterCast += SpellCastFn(spell_wcme_b83a_siphon_rhythm::Consume);
+    }
+};
+
+// Berserk (50334, 1150334): clears the running cooldown of the elemental Mangle (Bear) copies.
+class spell_wcme_b83a_berserk_mangle : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b83a_berserk_mangle);
+
+    void ClearMangleCooldowns()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player)
+            return;
+        for (uint32 element = 0; element < WcmeB83A::Elements; ++element)
+            for (uint32 rank = 0; rank < WcmeB83A::Ranks; ++rank)
+            {
+                uint32 const mangle = WcmeB83A::FirstElementalBearMangle + element * WcmeB83A::ElementStep + rank;
+                if (player->HasSpellCooldown(mangle))
+                    player->RemoveSpellCooldown(mangle, true);
+            }
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b83a_berserk_mangle::ClearMangleCooldowns);
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b83a_siphon_rhythm);`n" +
+    "    RegisterSpellScript(spell_wcme_b83a_berserk_mangle);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 83 group B (22 Dec 2026; the elemental Slams and the elemental Steady Shots).
+# - Arcane, Shadow, Burning, Frozen, Storm and Brilliant Slam (abilities 43010-43014, 43033; 903100-903149,
+#   907906-907915) hit through hidden helpers (903242-903247), as Slam does through 50783. The core marks 50783 as
+#   always hitting, because the Slam itself has already rolled to hit; the six helpers were left out, so every elemental
+#   Slam could be missed, dodged or parried twice. And their weapon share is 65% (Slam's is 100%), which the core also
+#   took off the flat damage, though the text adds that in full. Both are set on the helpers at load (wcme_b83b_spell_data).
+# - Flare, Frost, Holy and Locust Shot (abilities 43005-43007, 43009; 903060-903083, 903092-903099) use Steady Shot's
+#   code, which paid the extra damage only on the Dazed effect; the texts say slowed targets. Every spell with this
+#   layout (school damage, dummy, weapon percent) says so: Steady, Thorn, Mystic, Umbral and Shadow Shot too. The
+#   Reborn Steady Shots (another layout) say Dazed and keep it. The other Locust Shots and Quick Draw have no such clause
+#   and no dummy, yet got their second effect's number as damage on Dazed targets: not any more.
+Write-Host ("Patch: ability review batch 83 group B (elemental Slams roll to hit once and add their flat damage in full," +
+    " Steady Shot's elemental versions count any slow)")
+& {
+function Edit-B83B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B83B 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    @(@'
+                        bool found = false;
+                        // check dazed affect
+'@, @'
+                        // Wildcard (patch 55): the texts of this layout (Steady Shot and its elemental versions) say
+                        // slowed, so any slow counts; the others name the Dazed effect.
+                        bool found = m_spellInfo->Effects[EFFECT_0].Effect == SPELL_EFFECT_SCHOOL_DAMAGE &&
+                            m_spellInfo->Effects[EFFECT_2].Effect == SPELL_EFFECT_WEAPON_PERCENT_DAMAGE &&
+                            unitTarget->HasDecreaseSpeedAura();
+                        // check dazed affect
+'@),
+    @(@'
+                        if (found)
+                            damage += m_spellInfo->Effects[EFFECT_1].CalcValue();
+'@, @'
+                        // Wildcard (patch 55): only where the second effect is the dummy that holds this bonus.
+                        if (found && m_spellInfo->Effects[EFFECT_1].Effect == SPELL_EFFECT_DUMMY)
+                            damage += m_spellInfo->Effects[EFFECT_1].CalcValue();
+'@)
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 83 group B (22 Dec 2026): the hidden strikes of the six elemental Slams.
+class wcme_b83b_spell_data : public GlobalScript
+{
+public:
+    wcme_b83b_spell_data() : GlobalScript("wcme_b83b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id < 903242 || info->Id > 903247)
+            return;
+        info->AttributesEx3 |= SPELL_ATTR3_ALWAYS_HIT;  // the Slam that casts it has rolled already, as for 50783
+        info->AscensionFlatAfterWeaponPercent = true;   // 65% of the weapon, the flat damage in full
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b83b_spell_data();`n")
+Set-Content $file $text -NoNewline
+}
