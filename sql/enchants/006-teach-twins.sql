@@ -2,6 +2,8 @@
 -- While the enchant is active the player knows that spell, as with the twin.
 -- Shadow Crash (273458) was removed in review 2026-11-18: the core already does its own effect (AscensionShadowfuryShadowCrash),
 -- and the twin's spell (1572039) is a different ability the enchant's text never mentions.
+-- Water Nova (852210) no longer teaches its twin's 1569734 (22 Dec 2026): the core already teaches its own Water Nova
+-- (272031), which works (file 409), so players had two.
 -- Carnage Incarnate (852264) no longer teaches its twin's spell 1576573 (3 Dec 2026, taught-spell doubles option 1):
 -- its own Carnage Incarnate (276203) now does its whole tooltip (patch 55, sql 217).
 -- Nor does Locust Shot (851992) teach its twin's 1569208 (22 Dec 2026): its own Locust Shot (903092) works.
@@ -92,5 +94,4 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (977967, 911800, 'Shadow Counter teaches Shadow Counter, as twin 852138 does'),
 (852414, 997010, 'Quick Draw teaches Quick Draw, as twin 997009 does'),
 (852370, 1587522, 'Saber Slash teaches Saber Slash, as twin 1591073 does'),
-(852225, 911800, 'Shadow Counter teaches Shadow Counter, as twin 852138 does'),
-(852210, 1569734, 'Water Nova teaches Water Nova, as twin 1590915 does');
+(852225, 911800, 'Shadow Counter teaches Shadow Counter, as twin 852138 does');

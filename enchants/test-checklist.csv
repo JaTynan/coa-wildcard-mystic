@@ -240,7 +240,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 006,997120,Vampiric Bite,134854,teach,".aura 997120, open your spellbook (once per family: .additem 134854 and use the altar instead)",the taught spell is in your spellbook and works,
 006,997168,Veil of Shadows,132690,teach,".aura 997168, open your spellbook (once per family: .additem 132690 and use the altar instead)",the taught spell is in your spellbook and works,
 006,965337,Warcry,1178501,teach,".aura 965337, open your spellbook (once per family: .additem 1178501 and use the altar instead)",the taught spell is in your spellbook and works,
-006,852210,Water Nova,404670,teach,".aura 852210, open your spellbook (once per family: .additem 404670 and use the altar instead)",the taught spell is in your spellbook and works,
+409,852210,Water Nova,404670,teach,".aura 852210, open your spellbook (once per family: .additem 404670 and use the altar instead)",Water Nova (272031) is in your spellbook once and works; no second one,
 006,982490,Winterfall Firebreath,132435,teach,".aura 982490, open your spellbook (once per family: .additem 132435 and use the altar instead)",the taught spell is in your spellbook and works,
 006,997294,Zulian Guardian,132706,teach,".aura 997294, open your spellbook (once per family: .additem 132706 and use the altar instead)",the taught spell is in your spellbook and works,
 007,982567,Abjurer's Ward: Arcane,132581,action,".aura 982567, then do what the tooltip says",absorbing damage with a Ward takes 10 sec off Presence of Mind,
@@ -290,7 +290,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 007,979137,Starburst Barrage,132329,action,".aura 979137, .learn 2912 (Starfire), then do what the tooltip says","Starfire, Starsurge or Arcane Barrage grants Starburst Barrage","pass: Starfire grants Starburst Barrage, stacks to 4 (2 Nov)"
 007,281602,Swashbuckler: Flurry of Blows,201943,aura link,".aura 281602, then get Swashbuckling","while Swashbuckling is on you, the granted buff is too (melee haste while Swashbuckling)",
 007,281597,Swashbuckler: Matched Blows,201942,aura link,".aura 281597, then get Swashbuckling","while Swashbuckling is on you, the granted buff is too (parry while Swashbuckling)",
-007,277790,Talonshrike,202435,action,".aura 277790, .learn 2973 (Raptor Strike), then do what the tooltip says",Raptor Strike takes 4 sec off Fury of the Eagle,
+409,277790,Talonshrike,202435,action,".aura 277790, .learn 2973 (Raptor Strike) and 277595; hold one two-handed weapon, off hand empty (needed from the next build on); Fury of the Eagle, then Raptor Strike",Raptor Strike takes 4 sec off Fury of the Eagle every time,
 007,276361,Temporal Distortion,201305,action,".aura 276361, .learn 276343 (Align), then do what the tooltip says","Align, Synchronize or Time-Bind grants Temporal Distortion",
 007,983739,Thermal Void,1234941,action,".aura 983739, .learn 11426 (Ice Barrier), then do what the tooltip says",Ice Barrier grants Clad in Frost (the Snowstorm is not done),
 007,272255,Total Lunar Eclipse,200821,aura link,".aura 272255, then get ","while  is on you, the granted buff is too (Lunar Eclipse raises Arcane damage)",

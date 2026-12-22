@@ -42327,3 +42327,434 @@ $text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme
     "    RegisterSpellScript(spell_wcme_b90b_stay_frosty);`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 91 group A (22 Dec 2026; wave 1 re-check). Its sql/enchants rows bind the scripts.
+# - Talonshrike (talent 37003, 277790): only while one two-handed weapon is held with an empty off hand. Its damage
+#   companion (277791) was on all the time and its Fury of the Eagle cut worked with any weapon.
+# - Tempered by Chaos (talent 16606, 299180): only a Molten Core charge that is really used up resets Fel Cleave. The old
+#   test looked for an aura named Molten Core and found the Molten Core talent itself, so every Incinerate and Chaos Bolt
+#   counted. Chaos Bolt uses a charge only with Fel Core (its boost 276071 is up) or Fel Corruption (984165).
+# - Temporal Distortion (talent 36868, 276361): its stacks (276346) end when energy runs out, Eternity known or not.
+# - Tidecaller's Boon (talent 36505, 271813): periodic heals of every class take a stack off, not only shaman ones.
+# - Swashbuckler: Shocktrooper (talent 37200, 281944) and everything else that needs Swashbuckling (Flurry of Blows, Matched
+#   Blows, Bloodsail, Swashbuckling Duelist): a warrior stance counted as a shapeshift and switched them off. Now only
+#   forms that really change the body do.
+# - Torrential Riptide (talent 37591, 285267): a Downpour heal that restored no health gives no stack, and the cut to
+#   Downpour's cooldown (285270) also reaches the Downpour a Mystic Enchant teaches (983524).
+Write-Host ("Patch: ability review batch 91 group A (Talonshrike, Swashbuckling in stances, Tempered by Chaos," +
+    " Temporal Distortion, Tidecaller's Boon, Torrential Riptide)")
+& {
+function Edit-B91A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$shapeText = @'
+// Wildcard (patch 55): what Swashbuckling calls shapeshifted (batch 91 group A). Stances, presences, Stealth and
+// Shadowform are forms with the stance flag that keep the body: fine. Moonkin, Tree and Dark Apotheosis carry the
+// flag too but change the body: not fine, like Bear or Cat.
+static bool SHAPE_NAME(Player const* player)
+{
+    ShapeshiftForm const form = player->GetShapeshiftForm();
+    if (form == FORM_NONE)
+        return false;
+    SpellShapeshiftFormEntry const* entry = sSpellShapeshiftFormStore.LookupEntry(form);
+    return !entry || !(entry->flags1 & SHAPESHIFT_FLAG_STANCE) || entry->modelID_A;
+}
+
+'@.Replace("`r`n", "`n").TrimEnd() + "`n`n"
+
+$weaponTest = "static bool WcmeSwashbuckling(Unit const* unit)`n{`n    Player const* player = unit->ToPlayer();`n"
+Edit-B91A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @(($weaponTest + "    if (!player || player->GetShapeshiftForm() != FORM_NONE)`n"),
+        ($shapeText.Replace('SHAPE_NAME', 'WcmeBodyChanged') + $weaponTest +
+        "    if (!player || WcmeBodyChanged(player))`n"))
+)
+$flurry = "// Swashbuckler: Flurry of Blows (281602): melee haste (281603, 30%) while Swashbuckling: a one-handed weapon in the`n"
+Edit-B91A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @($flurry, ($shapeText.Replace('SHAPE_NAME', 'WcmeOutOfShape') + $flurry))
+    , @(("        Player const* player = unit->ToPlayer();`n" +
+        "        if (!player || player->GetShapeshiftForm() != FORM_NONE)`n"),
+        ("        Player const* player = unit->ToPlayer();`n" +
+        "        if (!player || WcmeOutOfShape(player))`n"))
+    , @(("    Player const* player = unit ? unit->ToPlayer() : nullptr;`n" +
+        "    if (!player || player->GetShapeshiftForm() != FORM_NONE)`n"),
+        ("    Player const* player = unit ? unit->ToPlayer() : nullptr;`n" +
+        "    if (!player || WcmeOutOfShape(player))`n"))
+)
+
+Edit-B91A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @(("        if (caster->HasAura(299180) && WcmeNamedAny(info, { `"Incinerate`", `"Chaos Bolt`" }) &&`n" +
+        "            WcmeHasAuraNamed(caster, `"Molten Core`", SPELLFAMILY_WARLOCK))`n"),
+        ("        // Wildcard (patch 55): Fel Core's boost is up only with Molten Core; Incinerate has its own script and Fel`n" +
+        "        // Corruption spends its charge itself (batch 91 group A).`n" +
+        "        if (caster->HasAura(299180) && caster->HasAura(276071) && WcmeNamed(info, `"Chaos Bolt`"))`n"))
+    , @(("                AddStack(owner, CORRUPTED_CORE);`n" +
+        "                if (Aura* molten = owner->GetAura(MOLTEN_CORE))`n                {`n"),
+        ("                AddStack(owner, CORRUPTED_CORE);`n" +
+        "                if (Aura* molten = owner->GetAura(MOLTEN_CORE))`n                {`n" +
+        "                    // Wildcard (patch 55): Tempered by Chaos (batch 91 group A).`n" +
+        "                    if (chaosBolt && owner->HasAura(299180))`n" +
+        "                        owner->CastSpell(owner, 299181, true);`n"))
+    , @("        if (player->HasAura(271813) && spellInfo->SpellFamilyName == SPELLFAMILY_SHAMAN)`n",
+        "        if (player->HasAura(271813)) // Wildcard (patch 55): any class's periodic heals (batch 91 group A)`n")
+    , @("            if (!periodic && WcmeNamed(spellInfo, `"Healing Wave`"))`n",
+        ("            if (!periodic && spellInfo->SpellFamilyName == SPELLFAMILY_SHAMAN &&`n" +
+        "                WcmeNamed(spellInfo, `"Healing Wave`"))`n"))
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 91 group A (22 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB91A
+{
+static constexpr uint32 TalonshrikeDamage = 277791;
+static constexpr uint32 TemperedByChaos = 299180;
+static constexpr uint32 TemperedCleave = 299181;
+static constexpr uint32 IncinerateFlag1 = 0x40;
+static constexpr uint32 TaughtDownpour = 983524;
+
+static bool WieldsOneTwoHander(Unit const* unit)
+{
+    Player const* player = unit->ToPlayer();
+    Item const* weapon = player ? player->GetWeaponForAttack(BASE_ATTACK, true) : nullptr;
+    return weapon && weapon->GetTemplate()->InventoryType == INVTYPE_2HWEAPON &&
+        !player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+}
+}
+
+// Talonshrike (277790): the weapon rule for its cooldown cut (spell_wcme_enchant_action) and, every second, for its
+// damage companion, which a spell_linked_spell row puts on with the talent and takes off with it.
+class spell_wcme_b91a_talonshrike : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b91a_talonshrike);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB91A::TalonshrikeDamage });
+    }
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return WcmeB91A::WieldsOneTwoHander(GetTarget());
+    }
+
+    void CalcPeriod(AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& amplitude)
+    {
+        isPeriodic = true;
+        amplitude = IN_MILLISECONDS;
+    }
+
+    void Tick(AuraEffect const* /*aurEff*/)
+    {
+        Unit* owner = GetTarget();
+        bool const wanted = WcmeB91A::WieldsOneTwoHander(owner);
+        if (wanted == owner->HasAura(WcmeB91A::TalonshrikeDamage))
+            return;
+        if (wanted)
+            owner->AddAura(WcmeB91A::TalonshrikeDamage, owner);
+        else
+            owner->RemoveAurasDueToSpell(WcmeB91A::TalonshrikeDamage);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b91a_talonshrike::CheckProc);
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_wcme_b91a_talonshrike::CalcPeriod, EFFECT_0,
+            SPELL_AURA_DUMMY);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b91a_talonshrike::Tick, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// Molten Core (47383, 71162, 71165 and their Reborn copies): an Incinerate that uses up a charge gives Tempered Cleave.
+class spell_wcme_b91a_tempered_core : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b91a_tempered_core);
+
+    void Temper(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* owner = GetTarget();
+        if (spell && spell->SpellFamilyName == SPELLFAMILY_WARLOCK &&
+            (spell->SpellFamilyFlags[1] & WcmeB91A::IncinerateFlag1) && owner->HasAura(WcmeB91A::TemperedByChaos))
+            owner->CastSpell(owner, WcmeB91A::TemperedCleave, true);
+    }
+
+    void Register() override
+    {
+        AfterProc += AuraProcFn(spell_wcme_b91a_tempered_core::Temper);
+    }
+};
+
+// Temporal Distortion's stacks (276346) end when energy runs out. A cast that empties it with Eternity known has already
+// released them by then (spell_wcme_b26a_eternity, after the cast).
+class spell_wcme_b91a_temporal_distortion : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b91a_temporal_distortion);
+
+    void CalcPeriod(AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& amplitude)
+    {
+        isPeriodic = true;
+        amplitude = IN_MILLISECONDS;
+    }
+
+    void Tick(AuraEffect const* /*aurEff*/)
+    {
+        Unit* owner = GetTarget();
+        if (owner->GetMaxPower(POWER_ENERGY) && !owner->GetPower(POWER_ENERGY))
+            Remove();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_wcme_b91a_temporal_distortion::CalcPeriod, EFFECT_1,
+            SPELL_AURA_MOD_POWER_REGEN_PERCENT);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b91a_temporal_distortion::Tick, EFFECT_1,
+            SPELL_AURA_MOD_POWER_REGEN_PERCENT);
+    }
+};
+
+// Torrential Riptide (285267): only a Downpour heal that restored health counts.
+class spell_wcme_b91a_torrential_riptide : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b91a_torrential_riptide);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        HealInfo const* heal = eventInfo.GetHealInfo();
+        return heal && heal->GetEffectiveHeal() > 0;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b91a_torrential_riptide::CheckProc);
+    }
+};
+
+// The cut to Downpour's cooldown (285270) names Downpour's own ranks only.
+class spell_wcme_b91a_downpour_cut : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b91a_downpour_cut);
+
+    void CutTaughtDownpour(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = GetHitPlayer();
+        if (player && GetEffectValue() < 0 && player->HasSpellCooldown(WcmeB91A::TaughtDownpour))
+            player->ModifySpellCooldown(WcmeB91A::TaughtDownpour, GetEffectValue());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b91a_downpour_cut::CutTaughtDownpour, EFFECT_0,
+            SPELL_EFFECT_ASCENSION_MODIFY_COOLDOWN);
+    }
+};
+
+'@.Replace("`r`n", "`n").TrimEnd() + "`n`n"
+$text = $text.Replace($loader, $class + $loader)
+$text = $text.Replace($register, $register +
+    "    RegisterSpellScript(spell_wcme_b91a_talonshrike);`n" +
+    "    RegisterSpellScript(spell_wcme_b91a_tempered_core);`n" +
+    "    RegisterSpellScript(spell_wcme_b91a_temporal_distortion);`n" +
+    "    RegisterSpellScript(spell_wcme_b91a_torrential_riptide);`n" +
+    "    RegisterSpellScript(spell_wcme_b91a_downpour_cut);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 91 group B (22 Dec 2026; wave 1 re-check). Its sql/enchants file holds the data half.
+# - Twisted Mind (ability 37497, 284448; copies 978703, 1587342): taking a stance or form, or another Mind, ends it, and
+#   casting it ends another Mind: its text allows only one bar-changing ability at a time (wcme_b91b_twisted_mind).
+# - War Mage (talent 37199, 281939): the explosion waits until the game client has confirmed the Blink. The server only
+#   moves a player then, so with more than about 100 ms of lag it went off where the Hero had left from. Unchained and
+#   Faerie Blink count as Blink (the text's own helper 281943 cuts Unchained Blink too), cooldown cut included.
+# - Vampirism (talent 41046, 277003): the redirected heal now grows with healing power. It was worked out with Vampiric
+#   Embrace's own heal (15290), which the core never scales; now with Vampirism's (277004) and its
+#   spell_bonus_data row. Healing reductions on the ally count, and the 5% cap comes last.
+# - Ursoc's Blessing (talent 37212, 282004; 81446): leaving another form within the 3 sec no longer starts them again.
+Write-Host ("Patch: ability review batch 91 group B (Twisted Mind alone, War Mage lands first, Vampirism scales," +
+    " Ursoc's Blessing 3 sec)")
+& {
+function Edit-B91B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$ready = "static std::unordered_map<ObjectGuid, TimePoint> WcmeFinalShieldReady;`n"
+$warMage = @'
+
+// Wildcard (patch 55): War Mage (281939), review batch 91 group B. Every Blink a Hero can hold carries Blink's flag.
+namespace WcmeB91B
+{
+static constexpr uint32 BlinkFamilyFlag = 0x10000;
+static constexpr uint32 ArcaneExplosion = 1449;
+static constexpr uint32 LandingChecks = 40;
+
+static bool IsBlink(SpellInfo const* info)
+{
+    return info && info->SpellFamilyName == SPELLFAMILY_MAGE && (info->SpellFamilyFlags[0] & BlinkFamilyFlag) &&
+        info->HasEffect(SPELL_EFFECT_LEAP);
+}
+
+// The server moves a player only when the client confirms the teleport: look again every 50 ms, for 2 sec at most.
+static void ExplodeOnLanding(Player* player, uint32 checksLeft)
+{
+    if (!player->IsAlive() || !player->IsInWorld())
+        return;
+    if (checksLeft && player->IsBeingTeleportedNear())
+    {
+        player->m_Events.AddEventAtOffset([player, checksLeft]() { ExplodeOnLanding(player, checksLeft - 1); }, 50ms);
+        return;
+    }
+    uint32 explosion = WcmeHighestKnownNamed(player, "Arcanist's Explosion", SPELLFAMILY_MAGE);
+    if (!explosion)
+        explosion = WcmeHighestKnownNamed(player, "Arcane Explosion", SPELLFAMILY_MAGE);
+    if (!explosion)
+        explosion = ArcaneExplosion;
+    SpellInfo const* blast = sSpellMgr->GetSpellInfo(explosion);
+    float const radius = blast ? std::max(5.0f, blast->Effects[EFFECT_0].CalcRadius(player)) : 10.0f;
+    int32 const cut = int32(WcmeEnemiesNear(player, player, radius, 6).size()) * 1500;
+    player->CastSpell(player, explosion, true);
+    if (!cut)
+        return;
+    for (auto const& [spellId, known] : player->GetSpellMap())
+        if (known->State != PLAYERSPELL_REMOVED && player->HasSpellCooldown(spellId) &&
+            IsBlink(sSpellMgr->GetSpellInfo(spellId)))
+            player->ModifySpellCooldown(spellId, -cut);
+}
+}
+
+'@
+
+Edit-B91B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @($ready, ($ready + $warMage)),
+    @(@'
+        if (player && caster->HasAura(281939) && info->SpellFamilyName == SPELLFAMILY_MAGE && WcmeNamed(info, "Blink"))
+            player->m_Events.AddEventAtOffset([player]()
+            {
+                if (!player->IsAlive())
+                    return;
+                uint32 explosion = WcmeHighestKnownNamed(player, "Arcanist's Explosion", SPELLFAMILY_MAGE);
+                if (!explosion)
+                    explosion = WcmeHighestKnownNamed(player, "Arcane Explosion", SPELLFAMILY_MAGE);
+                if (!explosion)
+                    explosion = 1449;
+                SpellInfo const* blast = sSpellMgr->GetSpellInfo(explosion);
+                float const radius = blast ? std::max(5.0f, blast->Effects[EFFECT_0].CalcRadius(player)) : 10.0f;
+                size_t const hit = WcmeEnemiesNear(player, player, radius, 6).size();
+                player->CastSpell(player, explosion, true);
+                if (hit)
+                    WcmeCutCooldownByName(player, "Blink", int32(hit) * 1500);
+            }, 100ms);
+'@, @'
+        if (player && WcmeB91B::IsBlink(info) && caster->HasAura(281939))
+            player->m_Events.AddEventAtOffset([player]()
+            {
+                WcmeB91B::ExplodeOnLanding(player, WcmeB91B::LandingChecks);
+            }, 100ms);
+'@),
+    @(@'
+                SpellInfo const* info = sSpellMgr->GetSpellInfo(15290);
+                if (!ally || !info)
+                    return;
+                uint32 value = player->SpellHealingBonusDone(ally, info, amount, HEAL, EFFECT_1);
+'@, @'
+                // Vampirism's own heal: 15290 has no damage class, so the core never adds healing power to it.
+                SpellInfo const* info = sSpellMgr->GetSpellInfo(277004);
+                if (!ally || !info)
+                    return;
+                uint32 value = player->SpellHealingBonusDone(ally, info, amount, HEAL, EFFECT_0);
+                if (ally != player) // the amount already carries the caster's own healing taken
+                    value = ally->SpellHealingBonusTaken(player, info, value, HEAL);
+'@),
+    @(@'
+        if (WcmeHasAnyAura(unit, { 81446, 282004 }) && BearStats(info) && mode == AURA_REMOVE_BY_DEFAULT && unit->IsAlive())
+            unit->m_Events.AddEventAtOffset([unit, id]()
+            {
+'@, @'
+        // The 3 sec copy taken off by leaving another form comes back for the time it had left, not a fresh 3 sec.
+        if (WcmeHasAnyAura(unit, { 81446, 282004 }) && BearStats(info) && mode == AURA_REMOVE_BY_DEFAULT && unit->IsAlive())
+            unit->m_Events.AddEventAtOffset([unit, id, left = aura->GetMaxDuration() == 3000 ? aura->GetDuration() : 3000]()
+            {
+                if (left <= 0)
+                    return;
+'@),
+    @(@'
+                    kept->SetMaxDuration(3000);
+                    kept->SetDuration(3000);
+'@, @'
+                    kept->SetMaxDuration(3000);
+                    kept->SetDuration(left);
+'@)
+)
+
+$class = @'
+// Wildcard (patch 55): ability review batch 91 group B (22 Dec 2026).
+namespace WcmeB91B
+{
+static constexpr std::array<uint32, 3> TwistedMinds = { 284448, 978703, 1587342 };
+static constexpr std::array<uint32, 12> OtherMinds = { 283934, 978702, 1586047, 283942, 978704, 1586069, 284429, 978700,
+    1587280, 284442, 978701, 1587322 };
+
+static bool IsOneOf(auto const& ids, uint32 id)
+{
+    return std::find(ids.begin(), ids.end(), id) != ids.end();
+}
+}
+
+// Twisted Mind: not together with a stance, a form, another Mind or another copy of itself; whichever came last stays.
+class wcme_b91b_twisted_mind : public UnitScript
+{
+public:
+    wcme_b91b_twisted_mind() : UnitScript("wcme_b91b_twisted_mind", true, { UNITHOOK_ON_AURA_APPLY }) { }
+
+    void OnAuraApply(Unit* unit, Aura* aura) override
+    {
+        if (!unit->IsPlayer())
+            return;
+        if (WcmeB91B::IsOneOf(WcmeB91B::TwistedMinds, aura->GetId()))
+        {
+            for (uint32 mind : WcmeB91B::OtherMinds)
+                unit->RemoveAurasDueToSpell(mind);
+            for (uint32 mind : WcmeB91B::TwistedMinds)
+                if (mind != aura->GetId())
+                    unit->RemoveAurasDueToSpell(mind);
+            return;
+        }
+        if (!aura->GetSpellInfo()->HasAura(SPELL_AURA_MOD_SHAPESHIFT) &&
+            !WcmeB91B::IsOneOf(WcmeB91B::OtherMinds, aura->GetId()))
+            return;
+        for (uint32 mind : WcmeB91B::TwistedMinds)
+            unit->RemoveAurasDueToSpell(mind);
+    }
+};
+
+'@
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+Edit-B91B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @($loader, ($class + "`n" + $loader)),
+    @($register, ($register + "    new wcme_b91b_twisted_mind();`n"))
+)
+}

@@ -12,7 +12,7 @@ enchant,name,quality,core_teaches,own_spell_state,we_teach,status
 852201,Lava Sweep,Rare,271579,needs code,1568910,done 2026-12-03 (option 1: own spell fixed in patch 55, our teach removed; untested)
 852206,Dragon Charge,Rare,271897,data only,271902,done 2026-12-03 (option 1: own spell fixed in patch 55, our teach removed; untested)
 852207,Frost Bomb,Rare,271936,data only,271949,done 2026-12-22 (option 1: own spell works through sql 178, our teach removed; untested)
-852210,Water Nova,Rare,272031,data only,1569734,queued (option 1)
+852210,Water Nova,Rare,272031,data only,1569734,done 2026-12-22 (option 1: own spell works, our teach removed; untested)
 852218,Grasp of Darkness,Rare,272954,data only,272958,done (review batch 26)
 852219,Bloom,Rare,273348,needs code,966753,done (review batch 25)
 852225,Shadow Counter,Rare,273990,data only,911800,queued (option 1)
