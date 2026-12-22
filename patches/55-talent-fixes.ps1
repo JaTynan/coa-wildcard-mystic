@@ -43711,3 +43711,160 @@ Edit-B99 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
         "    RegisterSpellScript(spell_wcme_b99_judgement_sentence);`n"))
 )
 }
+
+# ---- Ability review, batch 100 (22 Dec 2026). Its sql/enchants file (419-review-batch100.sql) holds the data half.
+# - Judgement of Light (42060; 20185): 2% of the attacker's base health, as its text says, not of maximum health. The
+#   CoA copy (1120185), whose text says maximum health, is unchanged.
+# - Judgement of Wisdom (42067; 20186, 20268) and Judgements of the Wise (40789; 31930 and Replenishment 57669): a Hero
+#   in a warrior stance, Cat Form or Bear Form shows a rage or energy bar, and the core then dropped the mana. A Hero has
+#   mana in every form, so these spells restore it there too.
+# - Seal of Vengeance (42105; 31801): every Paladin melee ability applies Holy Vengeance (it was main hand swings and
+#   Hammer of the Righteous), in Twist of Faith's echo too, and the extra strike (42463) needs all 5 stacks. A Seal of
+#   Command echo's strike does not set it off. The CoA copy and Seal of Corruption are unchanged.
+# - Seal of Command (42110; 20375): Templar's Slash (278745, 278742) sets it off too. It carries no family flag for the data
+#   row to name, so the seal's family mask is opened here and its script keeps the row's list plus Templar's Slash. A
+#   server without this section only sees the row's closed mask. Templar's Slash hits several enemies, so its extra
+#   hits do not spread further, as for Divine Storm.
+# - One With The Light's extra Holy hits (275359, 275364, 935395, 953385) are neither for either seal: they come with a
+#   Crusader Strike or Divine Storm that already counted.
+Write-Host ("Patch: ability review batch 100 (Judgement of Light, Judgement of Wisdom, Judgements of the Wise, Seal of" +
+    " Vengeance, Seal of Command)")
+& {
+function Edit-B100([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$light = "        int32 bp = int32(attacker->CountPctFromMaxHealth(aurEff->GetAmount()));`n" +
+    "        attacker->CastCustomSpell(attacker, SPELL_PALADIN_JUDGEMENT_OF_LIGHT_HEAL,"
+$wisdom = "        return eventInfo.GetActor()->getPowerType() == POWER_MANA;`n    }`n`n" +
+    "    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)`n    {`n        PreventDefaultAction();`n`n" +
+    "        Unit* attacker = eventInfo.GetActor();`n        if (!attacker)`n            return;`n`n" +
+    "        SpellInfo const* spellInfo = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_JUDGEMENT_OF_WISDOM_MANA);`n"
+$sealCheck = "    bool CheckProc(ProcEventInfo& eventInfo)`n    {`n" +
+    "        SpellInfo const* procSpell = eventInfo.GetSpellInfo();`n        if (procSpell &&`n" +
+    "            procSpell->SpellFamilyName == SPELLFAMILY_PALADIN)`n        {`n" +
+    "            // Block re-proc from seal damage effects`n"
+$command = "            if (procSpell->SpellIconID == 3025) // Righteous Vengeance, should not proc SoC`n" +
+    "            {`n                return false;`n            }`n"
+$cleave = "                (procSpell->SpellFamilyFlags[1] & 0x60000))`n                targets = 1;`n"
+$commandAura = "class spell_pal_seal_of_command_aura : public AuraScript`n"
+$sealDot = "            if (!spellInfo || spellInfo->SpellIconID != PALADIN_ICON_HAMMER_OF_THE_RIGHTEOUS)`n                return;`n"
+Edit-B100 'core/src/server/scripts/Spells/spell_paladin.cpp' @(
+    @($light, ($light.Replace("`n        attacker->CastCustomSpell",
+        "`n        // Wildcard (patch 55): a share of base health, as its text says (review batch 100).`n" +
+        "        if (GetId() == 20185)`n" +
+        "            bp = std::max<int32>(1, CalculatePct(int32(attacker->GetCreateHealth()), aurEff->GetAmount()));`n" +
+        "        attacker->CastCustomSpell"))),
+    @($wisdom, $wisdom.Replace("        return eventInfo.GetActor()->getPowerType() == POWER_MANA;`n",
+        "        // Wildcard (patch 55): a Hero has mana in every form and stance (review batch 100).`n" +
+        "        Unit const* actor = eventInfo.GetActor();`n" +
+        "        return actor->getPowerType() == POWER_MANA || (actor->IsPlayer() && actor->getClass() == CLASS_HERO);`n")),
+    @($sealCheck, ($sealCheck + "            // Wildcard (patch 55): nor from the strike of a Seal of Command echo (review batch 100).`n" +
+        "            if (GetId() == 31801 && (procSpell->SpellFamilyFlags[0] & 0x2000000))`n                return false;`n`n")),
+    @($commandAura, ("// Wildcard (patch 55): Templar's Slash has no family flag (review batch 100).`n" +
+        "static bool WcmeB100IsTemplarsSlash(SpellInfo const* spellInfo)`n{`n" +
+        "    return spellInfo->Id == 278742 || spellInfo->GetFirstRankSpell()->Id == 278745;`n}`n`n" + $commandAura)),
+    @($command, ($command + "`n            // Wildcard (patch 55): the family mask is open (SpellMgr::LoadSpellProcs), so the`n" +
+        "            // Paladin melee abilities are named here (review batch 100).`n" +
+        "            if ((eventInfo.GetTypeMask() & PROC_FLAG_DONE_SPELL_MELEE_DMG_CLASS) &&`n" +
+        "                !(procSpell->SpellFamilyFlags[1] & 0x168002) &&`n" +
+        "                !(procSpell->SpellFamilyFlags[2] & 0x90000000) && !WcmeB100IsTemplarsSlash(procSpell))`n" +
+        "            {`n                return false;`n            }`n")),
+    @($cleave, ($cleave + "            else if (WcmeB100IsTemplarsSlash(procSpell)) // Wildcard (patch 55): it hits several enemies`n" +
+        "                targets = 1;`n")),
+    @($sealDot, ("            // Wildcard (patch 55): any Paladin melee ability applies Holy Vengeance (review batch 100).`n" +
+        "            bool const paladinAbility = GetId() == 31801 && spellInfo &&`n" +
+        "                spellInfo->SpellFamilyName == SPELLFAMILY_PALADIN && spellInfo->DmgClass == SPELL_DAMAGE_CLASS_MELEE &&`n" +
+        "                !(spellInfo->SpellFamilyFlags[0] & 0x800000) &&`n" +
+        "                !(spellInfo->SpellFamilyFlags[2] & 0xC0000); // not One With The Light's extra hits`n" +
+        "            if (!paladinAbility && (!spellInfo || spellInfo->SpellIconID != PALADIN_ICON_HAMMER_OF_THE_RIGHTEOUS))`n" +
+        "                return;`n"))
+)
+
+Edit-B100 'core/src/server/scripts/Spells/spell_generic.cpp' @(
+    , @("        targets.remove_if(Acore::PowerCheck(POWER_MANA, false));`n`n        uint8 const maxTargets = 10;`n",
+        ("        // Wildcard (patch 55): a Hero has mana in every form and stance (review batch 100).`n" +
+        "        targets.remove_if([](WorldObject const* object)`n        {`n" +
+        "            Unit const* unit = object->ToUnit();`n" +
+        "            return unit && unit->getPowerType() != POWER_MANA &&`n" +
+        "                !(unit->IsPlayer() && unit->getClass() == CLASS_HERO);`n        });`n`n" +
+        "        uint8 const maxTargets = 10;`n"))
+)
+
+$generate = "    LOG_INFO(`"server.loading`", `"Generating spell proc data from SpellMap...`");`n"
+Edit-B100 'core/src/server/game/Spells/SpellMgr.cpp' @(
+    , @($generate, ("    // Wildcard (patch 55): Seal of Command names its Paladin melee abilities in its script, which can also name`n" +
+        "    // Templar's Slash; the row's mask cannot, as that spell has no family flag (ability review batch 100).`n" +
+        "    if (auto const command = mSpellProcMap.find(20375); command != mSpellProcMap.end())`n" +
+        "        command->second.SpellFamilyMask = flag96();`n`n" + $generate))
+)
+
+$tick = "void AuraEffect::HandlePeriodicEnergizeAuraTick(Unit* target, Unit* caster) const`n{`n" +
+    "    Powers PowerType = Powers(GetMiscValue());`n`n    if (target->IsPlayer() && "
+Edit-B100 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @($tick, ($tick.Replace("    if (target->IsPlayer() && ",
+        "    // Wildcard (patch 55): Replenishment reaches a Hero in every form and stance (review batch 100).`n" +
+        "    bool const heroReplenishment = (GetId() == 57669 || GetId() == 61782) && target->getClass() == CLASS_HERO;`n" +
+        "    if (target->IsPlayer() && !heroReplenishment &&`n        ")))
+)
+
+$gate = "    if (unitTarget->IsPlayer() && !unitTarget->CanReceivePowerFromSpell(power) &&" +
+    " m_spellInfo->SpellFamilyName != SPELLFAMILY_POTION`n"
+Edit-B100 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @($gate, ($gate +
+        "            // Wildcard (patch 55): Judgement of Wisdom and Judgements of the Wise, for a Hero (review batch 100)`n" +
+        "            && !((m_spellInfo->Id == 20268 || m_spellInfo->Id == 31930) && unitTarget->getClass() == CLASS_HERO)`n"))
+)
+
+$class = @'
+// Wildcard (patch 55): ability review batch 100 (22 Dec 2026): Seal of Vengeance's extra strike (42463) needs a full
+// stack of the caster's Holy Vengeance on the target. The check covers every way it is cast (the seal, Twist of
+// Faith's echo, Elemental Conviction).
+class spell_wcme_b100_vengeance_strike : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b100_vengeance_strike);
+
+    static constexpr uint32 SealStrike = 42463;
+    static constexpr uint32 HolyVengeance = 31803;
+
+    SpellCastResult CheckStacks()
+    {
+        if (GetSpellInfo()->Id != SealStrike)
+            return SPELL_CAST_OK;
+        Unit* target = GetExplTargetUnit();
+        Aura const* vengeance = target ? target->GetAura(HolyVengeance, GetCaster()->GetGUID()) : nullptr;
+        return vengeance && vengeance->GetStackAmount() >= vengeance->GetSpellInfo()->StackAmount ?
+            SPELL_CAST_OK : SPELL_FAILED_DONT_REPORT;
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_b100_vengeance_strike::CheckStacks);
+    }
+};
+
+
+'@
+$echo = "            (!spell || spell->SpellIconID != WcmeB56B::PaladinIconHammerOfTheRighteous))`n            return;`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+$register = "    new world_pvp_kill_xp();`n"
+Edit-B100 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @($echo, ("            (!spell || (spell->SpellIconID != WcmeB56B::PaladinIconHammerOfTheRighteous &&`n" +
+        "            // Wildcard (patch 55): any Paladin melee ability for Seal of Vengeance (review batch 100).`n" +
+        "            !(_seal->seal == 31801 && spell->SpellFamilyName == SPELLFAMILY_PALADIN &&`n" +
+        "              spell->DmgClass == SPELL_DAMAGE_CLASS_MELEE && !(spell->SpellFamilyFlags[0] & 0x800000) &&`n" +
+        "              !(spell->SpellFamilyFlags[2] & 0xC0000)))))`n" +
+        "            return;`n")),
+    @($loader, ($class + $loader)),
+    @($register, ($register + "    RegisterSpellScript(spell_wcme_b100_vengeance_strike);`n"))
+)
+}
