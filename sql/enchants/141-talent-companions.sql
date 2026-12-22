@@ -70,8 +70,8 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 -- 2. Capstone threat cut. Seven talents end in the same capstone: threat reduced by 30% (957339, "Generic Capstone
 -- Threat Reduction"). The tooltip shows it greyed out until the final rank, so only the final rank links it. One
 -- shared spell, so two such talents give one 30% cut, as the tooltip says ("does not stack with similar capstone
--- effects"). Known edge: with two of these talents, losing one (a reroll) removes the shared aura until the next
--- login.
+-- effects"). File 398 replaces these links: each talent gets its own copy of the cut, highest only, so losing one
+-- talent no longer removes the cut another still grants.
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
 (13789, 957339, 2, 'WCME: Quick Reflexes final rank applies the capstone threat cut'),
 (15320, 957339, 2, 'WCME: Shadow Affinity final rank applies the capstone threat cut'),

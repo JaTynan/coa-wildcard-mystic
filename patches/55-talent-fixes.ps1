@@ -39022,3 +39022,895 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    new wcme_b72b_hooks();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 73 group A (21 Dec 2026; defects the last batches noted). Bound in the batch's
+# sql/enchants rows.
+# - Calibrate Aim (849100, taught by the Mystic Enchant 986100): a Shot started in the middle third of the channel
+#   gives Calibrated (849081) when it goes off; one started before or after that shows Too Eager (849080) or Too
+#   Restrained (849082). The channel leaves a hidden mark (1191020) naming the result as it breaks; the Shot spends it.
+# - Carnage Incarnate (Mystic Enchant 986008): a Swipe (Bear) that hits while Taste for Blood is up spends it, adds
+#   threat (as 276202, the sibling enchant's helper, gives) and draws one Consume Blood (986021) per enemy hit; Maul
+#   and each Rend (Carnage) tick on a monster have a 50% chance to draw one; the 12th becomes Carnage Incarnate
+#   (986009), with Enrage if known. Rend (Carnage) (986011) ticks for the rank your level allows and can crit with one
+#   two-handed weapon, like Rend. The heal that spends the stacks is data.
+# - Celestial Fury (Mystic Enchant 986118): data only. Stat to spell power auras: nothing (only Fel Armor needed it).
+Write-Host ("Patch: ability review batch 73 group A (Calibrate Aim grants Calibrated, Carnage Incarnate draws" +
+    " Consume Blood)")
+& {
+function Edit-B73A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B73A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @("                            276204u, 1576594u })`n",
+        "                            276204u, 1576594u, 986011u })`n")
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 73 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB73A
+{
+static constexpr uint32 AimMark = 1191020;
+static constexpr uint32 AimGauge = 849101;
+static constexpr uint32 Calibrated = 849081;
+static constexpr uint32 TooEager = 849080;
+static constexpr uint32 TooRestrained = 849082;
+
+static constexpr uint32 CarnageEnchant = 986008;
+static constexpr uint32 CarnageForm = 986009;
+static constexpr uint32 ConsumeBlood = 986021;
+static constexpr uint32 TasteForBlood = 60503;
+static constexpr uint32 SwipeThreat = 276202;
+static constexpr uint32 Enrage = 5229;
+static constexpr int32 DrawChance = 50;
+
+static bool InBearForm(Unit const* unit)
+{
+    return unit->GetShapeshiftForm() == FORM_BEAR || unit->GetShapeshiftForm() == FORM_DIREBEAR;
+}
+
+static bool Named(SpellInfo const* info, std::string_view name)
+{
+    char const* const own = info->SpellName[LOCALE_enUS];
+    return own && name == own;
+}
+
+static void DrawBlood(Unit* owner)
+{
+    owner->CastSpell(owner, ConsumeBlood, true);
+    Aura* blood = owner->GetAura(ConsumeBlood);
+    if (!blood || blood->GetStackAmount() < blood->GetSpellInfo()->StackAmount)
+        return;
+    blood->Remove();
+    owner->CastSpell(owner, CarnageForm, true);
+    if (Player* player = owner->ToPlayer())
+        if (player->HasSpell(Enrage))
+            player->CastSpell(player, Enrage, true);
+}
+}
+
+// Calibrate Aim (849100): when a cast or a move breaks the channel, a hidden mark names what a Shot would earn now.
+class spell_wcme_b73a_calibrate_aim : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b73a_calibrate_aim);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB73A::AimMark, WcmeB73A::Calibrated, WcmeB73A::TooEager,
+            WcmeB73A::TooRestrained });
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* owner = GetTarget();
+        int32 const total = GetMaxDuration();
+        int32 const left = GetDuration();
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_CANCEL || total <= 0 || left <= 0 ||
+            !owner->IsAlive())
+            return;
+        uint32 const result = left * 3 > total * 2 ? WcmeB73A::TooEager :
+            left * 3 < total ? WcmeB73A::TooRestrained : WcmeB73A::Calibrated;
+        owner->CastCustomSpell(WcmeB73A::AimMark, SPELLVALUE_BASE_POINT0, int32(result), owner, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b73a_calibrate_aim::HandleRemove, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// The mark lasts a tenth of a second, so only the Shot that broke the channel finds it; a Shot with a cast time keeps
+// it until it goes off.
+class wcme_b73a_hooks : public AllSpellScript
+{
+public:
+    wcme_b73a_hooks() : AllSpellScript("wcme_b73a_hooks", { ALLSPELLHOOK_ON_PREPARE, ALLSPELLHOOK_ON_CAST }) { }
+
+    void OnSpellPrepare(Spell* spell, Unit* caster, SpellInfo const* info) override
+    {
+        if (!IsShot(spell, caster, info) || spell->GetCastTime() <= 0)
+            return;
+        if (Aura* mark = caster->GetAura(WcmeB73A::AimMark))
+            mark->SetDuration(spell->GetCastTime() + 2 * IN_MILLISECONDS);
+    }
+
+    void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* info, bool /*skipCheck*/) override
+    {
+        if (!IsShot(spell, caster, info))
+            return;
+        AuraEffect const* mark = caster->GetAuraEffect(WcmeB73A::AimMark, EFFECT_0);
+        if (!mark)
+            return;
+        uint32 const result = uint32(mark->GetAmount());
+        caster->RemoveAurasDueToSpell(WcmeB73A::AimMark);
+        caster->RemoveAurasDueToSpell(WcmeB73A::AimGauge);
+        caster->CastSpell(caster, result, true);
+    }
+
+private:
+    static bool IsShot(Spell* spell, Unit* caster, SpellInfo const* info)
+    {
+        return info && info->DmgClass == SPELL_DAMAGE_CLASS_RANGED && caster && caster->IsPlayer() && spell &&
+            !spell->IsTriggered() && !info->IsAutoRepeatRangedSpell() && !info->IsPositive();
+    }
+};
+
+// Carnage Incarnate (Mystic Enchant 986008): Swipe (Bear) with Taste for Blood, and Maul, draw blood. Its proc row
+// lets only druid spells with their class flags through.
+class spell_wcme_b73a_draw_blood : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b73a_draw_blood);
+
+    TimePoint _swipe = TimePoint::min();
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB73A::ConsumeBlood, WcmeB73A::CarnageForm, WcmeB73A::SwipeThreat });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        SpellInfo const* info = eventInfo.GetSpellInfo();
+        if (!info || !WcmeB73A::InBearForm(owner))
+            return false;
+        if (WcmeB73A::Named(info, "Maul"))
+            return roll_chance_i(WcmeB73A::DrawChance);
+        // Every enemy of one Swipe is hit in the same server tick; the first hit spends Taste for Blood for all.
+        return WcmeB73A::Named(info, "Swipe (Bear)") &&
+            (_swipe == GameTime::Now() || owner->HasAura(WcmeB73A::TasteForBlood));
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        if (WcmeB73A::Named(eventInfo.GetSpellInfo(), "Swipe (Bear)"))
+        {
+            if (_swipe != GameTime::Now())
+            {
+                _swipe = GameTime::Now();
+                if (Aura* taste = owner->GetAura(WcmeB73A::TasteForBlood))
+                    taste->Remove();
+            }
+            Unit* enemy = eventInfo.GetActionTarget();
+            SpellInfo const* threat = sSpellMgr->GetSpellInfo(WcmeB73A::SwipeThreat);
+            if (enemy && threat && enemy->CanHaveThreatList())
+                enemy->GetThreatMgr().AddThreat(owner, float(threat->Effects[EFFECT_0].CalcValue(owner)));
+        }
+        WcmeB73A::DrawBlood(owner);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b73a_draw_blood::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b73a_draw_blood::HandleProc);
+    }
+};
+
+// Rend (Carnage) (986011 and ranks): the enchant always shows rank 1 in Rend's place, so it ticks for the highest
+// rank the caster's level allows; with the enchant, a tick on a monster may draw blood.
+class spell_wcme_b73a_rend_carnage : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b73a_rend_carnage);
+
+    void CalcAmount(AuraEffect const* aurEff, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        SpellInfo const* best = GetSpellInfo();
+        for (SpellInfo const* rank = best->GetNextRankSpell(); rank && rank->SpellLevel <= caster->GetLevel();
+             rank = rank->GetNextRankSpell())
+            best = rank;
+        if (best != GetSpellInfo())
+        {
+            // The amount already holds rank 1's talent bonuses, so the extra base damage takes them too.
+            float extra = float(best->Effects[EFFECT_0].CalcValue(caster) -
+                GetSpellInfo()->Effects[EFFECT_0].CalcValue(caster));
+            extra *= aurEff->GetPctMods();
+            if (Player* modOwner = caster->GetSpellModOwner())
+                modOwner->ApplySpellMod(GetSpellInfo()->Id, SPELLMOD_DOT, extra);
+            amount += int32(extra);
+        }
+    }
+
+    void HandleTick(AuraEffect const* /*aurEff*/)
+    {
+        Unit* caster = GetCaster();
+        if (caster && caster->HasAura(WcmeB73A::CarnageEnchant) && WcmeB73A::InBearForm(caster) &&
+            !GetTarget()->IsCharmedOwnedByPlayerOrPlayer() && roll_chance_i(WcmeB73A::DrawChance))
+            WcmeB73A::DrawBlood(caster);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b73a_rend_carnage::CalcAmount, EFFECT_0,
+            SPELL_AURA_PERIODIC_DAMAGE);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b73a_rend_carnage::HandleTick, EFFECT_0,
+            SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b73a_calibrate_aim);`n" +
+    "    RegisterSpellScript(spell_wcme_b73a_draw_blood);`n    RegisterSpellScript(spell_wcme_b73a_rend_carnage);`n" +
+    "    new wcme_b73a_hooks();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 73 group B (21 Dec 2026; wave 1 re-check).
+# - Nemesis (talent 40889): Unit::HasAura also finds an ability's CoA copy (id + 1100000), so CoA Nemesis rank 3
+#   (1163123), whose text has no Hand of Gul'dan bonus, opened the second-cast window too. Only stock rank 3 (63123)
+#   opens it now. The rest of the batch's Nemesis, Molten Core and Ritual of Doom fixes are data (sql/enchants).
+Write-Host "Patch: ability review batch 73 group B (only stock Nemesis rank 3 gives the second Hand of Gul'dan)"
+& {
+function Edit-B73B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B73B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @("        if (!player->HasAura(WCME_NEMESIS_RANK_3) || player->GetShapeshiftForm() != FORM_METAMORPHOSIS)`n",
+        ("        // The exact id: HasAura would also accept the CoA rank 3, which has no such bonus (batch 73 group B).`n" +
+        "        if (!player->GetAuraApplication(WCME_NEMESIS_RANK_3) || player->GetShapeshiftForm() != FORM_METAMORPHOSIS)`n"))
+)
+}
+
+# ---- Ability review, batch 74 group B (21 Dec 2026; wave 1 re-check). The Cataclysm enchant row is in the batch's
+# sql/enchants file; everything here needs the build.
+# - Chaos Bolt (talent ability 40896, 50796 and ranks; Reborn 1150796 and ranks; Pure Chaos Bolt 272774 and 944811 with
+#   their ranks): absorb shields no longer stop or soak it, and it cannot be partly resisted. The core gives both
+#   rules through a hidden passive (58284) that comes with the Warlock's Demonology skill line, which a Hero never has.
+#   They now sit on the spells themselves (wcme_b74b_spell_data).
+# - Abyssal Insight (talent 41867, 17806-17808): its spell penetration grows at each level up, not only at the next
+#   login or when the talent is learned again (wcme_b74b_hooks).
+# - Aftermath, Bane, Cataclysm: nothing here (the talents already work).
+Write-Host ("Patch: ability review batch 74 group B (Chaos Bolt pierces absorbs and resistance for a Hero, Abyssal" +
+    " Insight grows at level up)")
+& {
+function Edit-B74B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$class = @'
+// Wildcard (patch 55): ability review batch 74 group B (21 Dec 2026).
+namespace WcmeB74B
+{
+static constexpr std::array<uint32, 22> ChaosBolts = { 50796, 50865, 50866, 59170, 59171, 59172, 1150796, 1159170,
+    1159171, 1159172, 272774, 272777, 272778, 272779, 944811, 944812, 944813, 944814,
+    1571080, 1571082, 1571083, 1571084 };
+static constexpr std::array<uint32, 3> AbyssalInsightRanks = { 17806, 17807, 17808 };
+}
+
+class wcme_b74b_spell_data : public GlobalScript
+{
+public:
+    wcme_b74b_spell_data() : GlobalScript("wcme_b74b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (std::find(WcmeB74B::ChaosBolts.begin(), WcmeB74B::ChaosBolts.end(), info->Id) == WcmeB74B::ChaosBolts.end())
+            return;
+        info->AscensionIgnoreAbsorb = true;
+        info->AttributesEx4 |= SPELL_ATTR4_NO_CAST_LOG; // this core's "cannot be resisted"
+    }
+};
+
+// The per-level part of an aura is only worked out when the aura is applied.
+class wcme_b74b_hooks : public PlayerScript
+{
+public:
+    wcme_b74b_hooks() : PlayerScript("wcme_b74b_hooks", { PLAYERHOOK_ON_LEVEL_CHANGED }) { }
+
+    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override
+    {
+        for (uint32 rank : WcmeB74B::AbyssalInsightRanks)
+            if (Aura* insight = player->GetAura(rank, player->GetGUID()))
+                insight->RecalculateAmountOfEffects();
+    }
+};
+
+
+'@
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+Edit-B74B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @($loader, ($class + $loader)),
+    @($register, ($register + "    new wcme_b74b_spell_data();`n    new wcme_b74b_hooks();`n"))
+)
+}
+
+# Ability review batch 76 group A (21 Dec 2026), wave 1 re-check. Rows: sql/enchants/394-review-batch76.sql.
+# Bladestorm (ability 40872). A disarm ends the stock Bladestorm (46924), as its text says: the core only ended it when no
+# other weapon was worn, so a ranged or off-hand weapon kept it going. The CoA copy (1146924) says only death stops it:
+# its strikes now go on while disarmed instead of the first refused one ending it.
+Write-Host "Patch: ability review batch 76 group A (Bladestorm and disarms)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 76 group A (21 Dec 2026). Its sql/enchants rows bind the scripts.
+class spell_wcme_b76a_bladestorm_disarm : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b76a_bladestorm_disarm);
+
+    SpellCastResult CheckDisarm()
+    {
+        Unit* caster = GetCaster();
+        // A refused strike makes the core end the periodic aura that triggered it.
+        return caster && caster->IsPlayer() && caster->HasUnitFlag(UNIT_FLAG_DISARMED) ?
+            SPELL_FAILED_EQUIPPED_ITEM_CLASS_MAINHAND : SPELL_CAST_OK;
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_b76a_bladestorm_disarm::CheckDisarm);
+    }
+};
+
+class spell_wcme_b76a_bladestorm_unstoppable : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b76a_bladestorm_unstoppable);
+
+    void StrikeDisarmed(AuraEffect const* aurEff)
+    {
+        Unit* target = GetTarget();
+        if (!target->HasUnitFlag(UNIT_FLAG_DISARMED))
+            return;
+        uint32 const strike = GetSpellInfo()->Effects[EFFECT_0].TriggerSpell;
+        if (!sSpellMgr->GetSpellInfo(strike))
+            return;
+        PreventDefaultAction();
+        target->CastSpell(target, strike,
+            TriggerCastFlags(TRIGGERED_FULL_MASK | TRIGGERED_IGNORE_EQUIPPED_ITEM_REQUIREMENT), nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b76a_bladestorm_unstoppable::StrikeDisarmed, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b76a_bladestorm_disarm);`n    RegisterSpellScript(spell_wcme_b76a_bladestorm_unstoppable);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 76 group B (21 Dec 2026; wave 1 re-check). No sql/enchants rows.
+# - Impale (talent 40502, 16493, 16494): the crit damage bonus reaches every damaging Warrior ability, as its text says.
+#   The class mask missed Shattering Throw, Dragon Roar, Bladestorm, Champion's Spear, Ravager, Shielded Slash,
+#   Piercing Cleaver, Battle Charge, Deep Wounds and more, and rank 1 missed Crackling Thunder. The
+#   client's SpellAffect list also names Titanic Strike's combo point version (977813), whose class family is Rogue,
+#   and Siegebreaker's collision hit (954902, 1954902, 2304902), which has none.
+# - Impale (Reborn 1116493, 1116494; Mystic Enchant 1316494): the same Warrior abilities. The Mystic Enchant is idle
+#   beside the talent, as its text says.
+# - Blood Frenzy, Hamstring, Heroic Strike, Heroic Throw: nothing here (already live).
+Write-Host "Patch: ability review batch 76 group B (Impale reaches every damaging Warrior ability)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 76 group B (21 Dec 2026). No sql/enchants rows.
+namespace WcmeB76B
+{
+static constexpr uint32 ImpaleRank1 = 16493;
+static constexpr uint32 ImpaleRank2 = 16494;
+static constexpr uint32 RebornImpaleRank1 = 1116493;
+static constexpr uint32 RebornImpaleRank2 = 1116494;
+static constexpr uint32 ImpaleEnchant = 1316494;
+static constexpr uint32 TitanicStrikeCombo = 977813;
+static constexpr std::array<uint32, 3> SiegebreakerImpacts = { { 954902, 1954902, 2304902 } };
+
+static bool DealsDamage(SpellInfo const* spell)
+{
+    return spell->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || spell->HasEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE) ||
+        spell->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE) || spell->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL) ||
+        spell->HasEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG) || spell->HasEffect(SPELL_EFFECT_HEALTH_LEECH) ||
+        spell->HasAura(SPELL_AURA_PERIODIC_DAMAGE) || spell->HasAura(SPELL_AURA_PERIODIC_LEECH) ||
+        spell->HasAura(SPELL_AURA_PERIODIC_DAMAGE_PERCENT);
+}
+
+static bool IsWarriorAbility(SpellInfo const* spell)
+{
+    return spell->SpellFamilyName == SPELLFAMILY_WARRIOR || spell->GetFirstRankSpell()->Id == TitanicStrikeCombo ||
+        std::find(SiegebreakerImpacts.begin(), SiegebreakerImpacts.end(), spell->Id) != SiegebreakerImpacts.end();
+}
+
+static bool BesideImpaleTalent(SpellModifier const* mod)
+{
+    Unit const* owner = mod->ownerAura ? mod->ownerAura->GetUnitOwner() : nullptr;
+    return owner && (owner->HasAura(ImpaleRank1) || owner->HasAura(ImpaleRank2));
+}
+}
+
+class wcme_b76b_hooks : public GlobalScript
+{
+public:
+    wcme_b76b_hooks() : GlobalScript("wcme_b76b_hooks", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* /*affectSpell*/, SpellInfo const* checkSpell, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (!mod || !checkSpell || mod->op != SPELLMOD_CRIT_DAMAGE_BONUS)
+            return;
+        switch (mod->spellId)
+        {
+            case WcmeB76B::ImpaleEnchant:
+                if (WcmeB76B::BesideImpaleTalent(mod))
+                {
+                    affected = false;
+                    break;
+                }
+                [[fallthrough]];
+            case WcmeB76B::ImpaleRank1:
+            case WcmeB76B::ImpaleRank2:
+            case WcmeB76B::RebornImpaleRank1:
+            case WcmeB76B::RebornImpaleRank2:
+                affected = affected || (WcmeB76B::IsWarriorAbility(checkSpell) && WcmeB76B::DealsDamage(checkSpell));
+                break;
+            default:
+                break;
+        }
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b76b_hooks();`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 77 group A (21 Dec 2026; wave 1 re-check). No SQL.
+# - Improved Rend (talent 40354, 12286, 12658): Rend's weapon damage part (spell_warr_rend adds it to each tick after
+#   the core has applied the damage over time modifiers) now takes those modifiers too, so the talent raises the whole
+#   bleed, not only its small base part. The CoA ranks and the Mystic Enchants 912286 and 1312658 raise effect 1 instead
+#   and already reached both parts. The same line serves every bleed bound to that script (Carnage Rend, Hydra's
+#   Venom) and the other damage over time modifiers that name Rend (Wrecking Crew, Mortal Wounds, Thousand Cuts,
+#   Hemofantasia). All of them are percentages, so no flat bonus is counted twice.
+# - Improved Charge, Improved Heroic Strike, Improved Mortal Strike, Improved Overpower: no change.
+Write-Host "Patch: ability review batch 77 group A (Improved Rend raises Rend's weapon damage part)"
+& {
+function Edit-B77A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B77A 'core/src/server/scripts/Spells/spell_warrior.cpp' @(
+    , @("            amount += int32(caster->ApplyEffectModifiers(GetSpellInfo(), aurEff->GetEffIndex(), mwb));`n",
+        ("            // Wildcard (patch 55): the weapon part is added after the core applied the damage over time modifiers,`n" +
+        "            // so it takes them here (Improved Rend; ability review batch 77 group A).`n" +
+        "            mwb = caster->ApplyEffectModifiers(GetSpellInfo(), aurEff->GetEffIndex(), mwb);`n" +
+        "            if (Player* modOwner = caster->GetSpellModOwner())`n" +
+        "                modOwner->ApplySpellMod(GetSpellInfo()->Id, SPELLMOD_DOT, mwb);`n" +
+        "            amount += int32(mwb);`n"))
+)
+}
+
+# ---- Ability review, batch 77 group B (21 Dec 2026; wave 1 re-check). Data in the batch's sql/enchants rows.
+# - Overpower (ability 40199, 7384; CoA copy 1107384): Ascension's Overpower asks for a caster state (24) after a dodge,
+#   but the core also gave a Hero who knows Overpower the old warrior combo point on every dodge, and wiped all of the
+#   Hero's combo points when the 5 sec window ran out (the same Hero may be building them with rogue or druid
+#   abilities). Players now only get the state. Death and similar resets also clear that state: they stopped its timer
+#   and left it on, so Overpower stayed usable without a dodge.
+# - Mace Specialization (40352), Mocking Blow (40054), Mortal Strike (40362), Rend (40063): no code here.
+Write-Host "Patch: ability review batch 77 group B (Overpower no longer gives or wipes combo points, dodge state cleared on death)"
+& {
+function Edit-B77B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B77B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @(("                    if (IsClass(CLASS_WARRIOR, CLASS_CONTEXT_ABILITY_REACTIVE))`n" +
+        "                    {`n" +
+        "                        AddComboPoints(target, 1);`n"),
+        ("                    // Wildcard (patch 55, ability review batch 77 group B): a player's Overpower uses the state`n" +
+        "                    // below, never a combo point.`n" +
+        "                    if (!IsPlayer() && IsClass(CLASS_WARRIOR, CLASS_CONTEXT_ABILITY_REACTIVE))`n" +
+        "                    {`n" +
+        "                        AddComboPoints(target, 1);`n")),
+    @(("                    if (IsClass(CLASS_WARRIOR, CLASS_CONTEXT_ABILITY_REACTIVE))`n" +
+        "                    {`n" +
+        "                        ClearComboPoints();`n"),
+        ("                    if (!IsPlayer() && IsClass(CLASS_WARRIOR, CLASS_CONTEXT_ABILITY_REACTIVE))`n" +
+        "                    {`n" +
+        "                        ClearComboPoints();`n")),
+    @(("    if (IsClass(CLASS_WARRIOR, CLASS_CONTEXT_ABILITY_REACTIVE) && IsPlayer())`n" +
+        "        ClearComboPoints();`n"),
+        ("    if (IsClass(CLASS_WARRIOR, CLASS_CONTEXT_ABILITY_REACTIVE) && IsPlayer())`n" +
+        "        ClearComboPoints();`n" +
+        "    // Wildcard (patch 55, ability review batch 77 group B): the timer is stopped above, so drop its state too.`n" +
+        "    if (HasAuraState(ASCENSION_AURA_STATE_TARGET_DODGED))`n" +
+        "        ModifyAuraState(ASCENSION_AURA_STATE_TARGET_DODGED, false);`n"))
+)
+}
+
+# Ability review batch 79 group B (Enraged Regeneration, Fervor, Furious Attacks, Improved Berserker Stance, Improved
+# Cleave). Its sql/enchants rows bind the script.
+# - Improved Berserker Stance (talent 40708, rank 3 29761): the core adds the 1 sec to Recklessness (986820) only after
+#   Raging Blow 954836. The abilities that use Raging Blow's modifiers or stand in for it do it too now: Raging Lunge
+#   (286391, and the older 980708-980713) and the Raging Blow a Mystic Enchant teaches (2304837)
+#   (spell_wcme_b79b_raging_blow_copies).
+# - Enraged Regeneration, Fervor, Furious Attacks, Improved Cleave: nothing here (Furious Attacks is data).
+Write-Host "Patch: ability review batch 79 group B (Raging Lunge and the taught Raging Blow extend Recklessness)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n"
+$register = "    new world_pvp_kill_xp();`n"
+foreach ($anchor in @($loader, $register)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: $file has no single: $($anchor.Trim())"
+    }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 79 group B (21 Dec 2026). Its sql/enchants rows bind the script.
+namespace WcmeB79B
+{
+static constexpr uint32 ImprovedBerserkerStanceCapstone = 29761;
+static constexpr uint32 RecklessnessExtension = 986820;
+}
+
+class spell_wcme_b79b_raging_blow_copies : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b79b_raging_blow_copies);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB79B::RecklessnessExtension });
+    }
+
+    void ExtendRecklessness()
+    {
+        Unit* caster = GetCaster();
+        Aura const* capstone = caster->GetAura(WcmeB79B::ImprovedBerserkerStanceCapstone, caster->GetGUID());
+        if (capstone && capstone->GetId() == WcmeB79B::ImprovedBerserkerStanceCapstone)
+            caster->CastSpell(caster, WcmeB79B::RecklessnessExtension, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b79b_raging_blow_copies::ExtendRecklessness);
+    }
+};
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b79b_raging_blow_copies);`n")
+Set-Content $file $text -NoNewline
+}
+
+# ---- Ability review, batch 81 group A (21 Dec 2026; wave 1 re-check). Data in the batch's sql/enchants rows.
+# - Whirlwind (ability 40103, 1680; Reborn 1101680): the off-hand strike (44949, 1101681) hits exactly the enemies the
+#   main hand picked. It chose its own random targets, up to six against the main hand's four, so in a larger pack some
+#   enemies took one weapon only. Blades of Blood's five extra targets follow, as they raise the main hand's limit.
+# - Victory Rush, Defensive Stance: data only. Bloodrage, Disarm: nothing here.
+Write-Host "Patch: ability review batch 81 group A (Whirlwind's off hand hits the main hand's targets)"
+& {
+function Edit-B81A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$class = @'
+// Wildcard (patch 55): ability review batch 81 group A (21 Dec 2026). Its sql/enchants rows bind the script.
+namespace WcmeB81A
+{
+static constexpr uint32 Whirlwind = 1680;
+static constexpr uint32 RebornWhirlwind = 1101680;
+}
+
+class spell_wcme_b81a_whirlwind_offhand : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b81a_whirlwind_offhand);
+
+    void KeepMainHandTargets(std::list<WorldObject*>& targets)
+    {
+        Unit* caster = GetCaster();
+        Spell const* mainHand = caster ? caster->GetCurrentSpell(CURRENT_GENERIC_SPELL) : nullptr;
+        if (!mainHand || mainHand->getState() == SPELL_STATE_FINISHED)
+            return;
+        uint32 const id = mainHand->GetSpellInfo()->Id;
+        if (id != WcmeB81A::Whirlwind && id != WcmeB81A::RebornWhirlwind)
+            return;
+        std::list<TargetInfo> const* struck = mainHand->GetUniqueTargetInfo();
+        targets.remove_if([struck](WorldObject const* target)
+        {
+            return std::none_of(struck->begin(), struck->end(), [target](TargetInfo const& info)
+            {
+                return info.targetGUID == target->GetGUID() && (info.effectMask & (1 << EFFECT_0));
+            });
+        });
+        GetSpell()->SetSpellValue(SPELLVALUE_MAX_TARGETS, 0);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(
+            spell_wcme_b81a_whirlwind_offhand::KeepMainHandTargets, EFFECT_ALL, TARGET_UNIT_SRC_AREA_ENEMY);
+    }
+};
+
+
+'@
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+Edit-B81A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @($loader, ($class.Replace("`r`n", "`n") + $loader)),
+    @($register, ($register + "    RegisterSpellScript(spell_wcme_b81a_whirlwind_offhand);`n"))
+)
+}
+
+# ---- Ability review, batch 81 group B (21 Dec 2026; wave 1 re-check of five Warrior Protection talents). No SQL:
+#      both faults are in core rules.
+# - Firm Grip (12299, 12761, 12762): its armor part raised the armor of every equipped item. The client row names the
+#   shield subclass, and SpellEffectInfo::GetItemArmorSubclassMask now returns it for the three ranks, so only the
+#   equipped shield's armor counts (its text), as batch 69 did for Shield Finesse.
+#   The other auras with the same clause and fault follow: Vanguard, the CoA Holy Shield, the Reborn Shield
+#   Specialization, Shieldwall Soldier and Shielded Soldier.
+# - One-Handed Weapon Specialization (16538-16542): the bonus skipped physical shots, throws and swings in feral forms
+#   made while a one-handed weapon is equipped, because the weapon behind the attack itself had to be one-handed. Its
+#   text asks only for the weapon to be equipped, and the row carries the attribute that says so.
+#   Unit::UpdateDamagePctDoneMods now follows that attribute for weapon-bound damage auras. Only this talent, its
+#   copies and Blessed Weapons (20196-20198, same clause) have it. A wand's magic damage gains nothing from the
+#   physical talent.
+# - Checked, no change: Gag Order, Improved Thunder Clap, Incite.
+Write-Host "Patch: ability review batch 81 group B (Firm Grip, One-Handed Weapon Specialization)"
+& {
+function Edit-B81B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$shieldArmorOld = @'
+    if (_spellInfo && (_spellInfo->Id == 24905 || _spellInfo->Id == 62069 || _spellInfo->Id == 66530 ||
+'@
+$shieldArmorNew = @'
+    // Wildcard (patch 55): these raise the armor of the equipped shield only (their texts; ability review batch 81
+    // group B): Firm Grip, Vanguard, the CoA Holy Shield, the Reborn Shield Specialization, Shieldwall Soldier and
+    // Shielded Soldier.
+    if (_spellInfo)
+        switch (_spellInfo->Id)
+        {
+            case 12299: case 12761: case 12762: case 291061: case 901145: case 1585125: case 1182030: case 1182031:
+            case 1182032: case 285789: case 1590467: case 997486:
+                return IsAura(SPELL_AURA_MOD_BASE_RESISTANCE_PCT) && MiscValue == SPELL_SCHOOL_MASK_NORMAL &&
+                    MiscValueB == 64 ? 64 : 0;
+            default:
+                break;
+        }
+
+    if (_spellInfo && (_spellInfo->Id == 24905 || _spellInfo->Id == 62069 || _spellInfo->Id == 66530 ||
+'@
+Edit-B81B 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    , @($shieldArmorOld, $shieldArmorNew)
+)
+
+$weaponPctOld = @'
+    factor *= GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, [attackType, this](AuraEffect const* aurEff) -> bool
+    {
+        if (!(aurEff->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL))
+            return false;
+
+'@
+$weaponPctNew = @'
+    factor *= GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, [attackType, this](AuraEffect const* aurEff) -> bool
+    {
+        if (!(aurEff->GetMiscValue() & SPELL_SCHOOL_MASK_NORMAL))
+            return false;
+
+        // Wildcard (patch 55): One-Handed Weapon Specialization and Blessed Weapons count for every attack made while
+        // the weapon is equipped, shots included (ability review batch 81 group B).
+        SpellInfo const* info = aurEff->GetSpellInfo();
+        if (info->EquippedItemClass == ITEM_CLASS_WEAPON &&
+            info->HasAttribute(SPELL_ATTR5_AURA_AFFECTS_NOT_JUST_REQ_EQUIPPED_ITEM))
+            if (Player const* player = ToPlayer())
+                if ((aurEff->GetMiscValue() & player->GetMeleeDamageSchoolMask(attackType)) &&
+                    player->HasItemFitToSpellRequirements(info))
+                    return true;
+
+'@
+Edit-B81B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @($weaponPctOld, $weaponPctNew)
+)
+}
+
+# ---- Ability review, batch 82 group A (21 Dec 2026; wave 1 re-check).
+# - Shield Bash (ability 40005, spell 72; CoA copy 1100072): its text says it shares a cooldown with other interrupts.
+#   Every interrupt whose text says so is in cooldown category 88, but the core shares a category cooldown only between
+#   spells of one class family, so a Hero could use Shield Bash, Kick, Counterspell, Mind Freeze and Wind Shear one
+#   after another (only Pummel was shared). Using any of them now puts the ones the Hero knows on the same cooldown,
+#   and the client is told. Other cooldown categories, item cooldowns and pets are unchanged.
+# - Shield Mastery: data in the batch's sql/enchants file. Puncture, Resolve, Shield Block: nothing needed.
+Write-Host "Patch: ability review batch 82 group A (interrupts of every class share their cooldown)"
+& {
+function Edit-B82A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$addCooldowns = "void Player::AddSpellAndCategoryCooldowns(SpellInfo const* spellInfo, uint32 itemId, Spell* spell, bool infinityCooldown)`n{`n"
+Edit-B82A 'core/src/server/game/Entities/Player/Player.cpp' @(
+    @($addCooldowns, (@'
+namespace WcmeB82A
+{
+// Wildcard (patch 55): the cooldown category of the interrupts (Shield Bash, Kick, Counterspell and the others).
+static constexpr uint32 InterruptCategory = 88;
+}
+
+'@ + "`n" + $addCooldowns)),
+    @(@'
+                if (!categorySpellInfo || (!sharedPotionPool && categorySpellInfo->SpellFamilyName != spellInfo->SpellFamilyName))
+                {
+                    continue;
+                }
+'@, @'
+                // Wildcard (patch 55): interrupts share their cooldown across class families, as their texts say; a
+                // Hero knows several classes' interrupts (ability review batch 82 group A).
+                bool const sharedInterrupt = !itemId && cat == WcmeB82A::InterruptCategory && categorySpellInfo &&
+                    spellInfo->SpellFamilyName <= SPELLFAMILY_DEATHKNIGHT &&
+                    categorySpellInfo->SpellFamilyName <= SPELLFAMILY_DEATHKNIGHT &&
+                    categorySpellInfo->SpellFamilyName != spellInfo->SpellFamilyName &&
+                    HasSpell(categorySpellInfo->Id) &&
+                    int64(GetSpellCooldownDelay(categorySpellInfo->Id)) < int64(catrecTime);
+                if (!categorySpellInfo || (!sharedPotionPool && !sharedInterrupt &&
+                    categorySpellInfo->SpellFamilyName != spellInfo->SpellFamilyName))
+                {
+                    continue;
+                }
+'@),
+    @("                if (spellInfo->HasAttribute(SPELL_ATTR0_CU_FORCE_SEND_CATEGORY_COOLDOWNS))`n",
+        "                if (sharedInterrupt || spellInfo->HasAttribute(SPELL_ATTR0_CU_FORCE_SEND_CATEGORY_COOLDOWNS))`n")
+)
+}
+
+# - Critical Block (47294-47296), Damage Shield (58872, 58874) and Improved Spell Reflection (59088, 59089): their stock
+#   ranks worked in Defensive Stance only, which no text says and their CoA copies do not ask (as Shield Mastery).
+Write-Host "Patch: ability review batch 82 group A (Shield talents work in every stance)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 82 group A (21 Dec 2026): shield talents that no text ties to a stance.
+class wcme_b82a_hooks : public GlobalScript
+{
+public:
+    wcme_b82a_hooks() : GlobalScript("wcme_b82a_hooks", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        switch (info->Id)
+        {
+            case 47294: case 47295: case 47296: // Critical Block
+            case 58872: case 58874:             // Damage Shield
+            case 59088: case 59089:             // Improved Spell Reflection
+                info->Stances = 0;
+                break;
+            default:
+                break;
+        }
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b82a_hooks();`n")
+Set-Content $file $text -NoNewline
+}

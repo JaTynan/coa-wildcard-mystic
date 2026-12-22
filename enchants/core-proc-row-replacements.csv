@@ -94,3 +94,9 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -48539,Revitalize (talent; every rank),0x44000 any family,100,0x44000 druid Rejuvenation/Healing Touch/Regrowth/Wild Growth/Efflorescence,100,5/10/15,"replaced 21 Dec (file 379): same outcome as the core row (its script filters the same five heals and rolls once); ours names them so other heals never reach the script; 000-reset restores the core row (as pending migration 20261003_30 leaves it)","spell_proc (-48539,0,0,0,0,0,0x44000,2,2,0,0,0,0,100,0,0)"
 60089,Faerie Fire (Feral) strike (spell_bonus_data),,,,,,"replaced 21 Dec (file 379): core gave 15% of attack power; ours 18%, as the text says","spell_bonus_data (60089,0,0,0.15,0,'Druid - Faerie Fire (feral),\n damage')"
 1160089,Faerie Fire (Feral) CoA strike (spell_bonus_data),,,,,,"replaced 21 Dec (file 379): core gave 5% of attack power; ours 15%, as the CoA text says","spell_bonus_data (1160089,0,0,0.05,0,'Warcraft Reborn Druid - Faerie Fire (Feral)')"
+46910,Furious Attacks,0x14,0,0x14,0,0,reviewed: same 5.5 procs a minute; melee abilities count too (batch 79),
+46911,Furious Attacks,0x14,0,0x14,0,0,reviewed: same 7.5 procs a minute; melee abilities count too (batch 79),
+12322,Unbridled Wrath,0x4,0,0x14,0,0,reviewed: same 3 procs a minute; melee abilities count too (batch 80); no doubling,
+12999,Unbridled Wrath,0x4,0,0x14,0,0,reviewed: same 6 procs a minute; melee abilities count too (batch 80); no doubling,
+1112322,Unbridled Wrath,0x4,0,0x14,0,0,reviewed: same 3 procs a minute; melee abilities count too (batch 80); no doubling,
+1112999,Unbridled Wrath,0x4,0,0x14,0,0,reviewed: same 6 procs a minute; melee abilities count too (batch 80); no doubling,

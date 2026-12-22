@@ -75,6 +75,29 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
     `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (1153651, 0, 10, 0xC0008000, 0x00010000, 0, 0, 0x2, 0x0, 0x0, 0x2, 0, 0, 0, 0, 0);
+-- Core binding that the batch 77 file removes (stock Mocking Blow's no damage on taunt-immune targets).
+INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (694, 'spell_warr_mocking_blow');
+-- Rows we add inside the core's group 1088 (review batch 78 group B: Battle Shout and Blessing of Might with the other
+-- Strength and Agility buffs).
+DELETE FROM `spell_group` WHERE `id` = 1088 AND `spell_id` IN (-1002, -1003, 6673, 19740, 25782);
+-- Core proc rows that file 397 replaces (Furious Attacks 46910 and 46911, melee abilities count too), put back as the
+-- core ships them.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(46910, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0, 5.5, 0, 0, 0),
+(46911, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0, 7.5, 0, 0, 0);
+-- Core proc rows that file 398 replaces (Unbridled Wrath 12322, 12999 and the copies), with the core's values.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(12322, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0, 3, 0, 0, 0),
+(12999, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0, 6, 0, 0, 0),
+(1112322, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0, 3, 0, 0, 0),
+(1112999, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0, 6, 0, 0, 0);
+-- Spell group we add (file 398: one capstone threat cut at a time), id 2190445.
+DELETE FROM `spell_group` WHERE `id` IN (2190445);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190445);
 -- Core binding that file 314 removes (Vendetta rank 2, also covered by the core's all-ranks row).
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (50154, 'spell_dk_vendetta');
 -- Tables read by the patched world server (from the build with the teach/override change); this repo owns
@@ -406,7 +429,7 @@ INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap
 (27067,0,0,0.2,0,'Hunter - Counterattack'),
 (48998,0,0,0.2,0,'Hunter - Counterattack'),
 (48999,0,0,0.2,0,'Hunter - Counterattack');
--- Spell groups we add (file 295: healing and all-damage talents that do not stack), ids 2190004-2190005.
+-- Spell groups we add (file 295: healing talents that do not stack), id 2190004; 2190005 was the all-damage group.
 DELETE FROM `spell_group` WHERE `id` IN (2190004, 2190005);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190004, 2190005);
 -- Item 9200838 (file 307: Icy Onslaught's scroll) back to the core's values (pending migration 20261005_01).
