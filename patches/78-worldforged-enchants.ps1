@@ -242,7 +242,12 @@ void Load()
         SpellInfo const* spell = sSpellMgr->GetSpellInfo(id);
         if (!spell || !spell->SpellName[0])
             continue;
-        std::string_view const name = spell->SpellName[0];
+        std::string_view name = spell->SpellName[0];
+        // The elemental Swipes, such as Fire Swipe (Bear), count as their form's Swipe (review batch 110). The class flags
+        // keep out the enchants whose own name ends that way.
+        if (std::size_t const swipe = name.find(" Swipe ("); swipe != std::string_view::npos &&
+            spell->SpellFamilyName == SPELLFAMILY_DRUID && spell->SpellFamilyFlags)
+            name.remove_prefix(swipe + 1);
         if (auto const itr = abilityByName.find(std::string(name)); itr != abilityByName.end())
         {
             AbilityBySpell[id] = itr->second;
