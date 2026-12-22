@@ -101,6 +101,9 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
 -- Spell group we add (file 398: one capstone threat cut at a time), id 2190445.
 DELETE FROM `spell_group` WHERE `id` IN (2190445);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190445);
+-- Spell group we add (file 403: Master Shapeshifter's enchant, one 4% per spell), id 2190510.
+DELETE FROM `spell_group` WHERE `id` IN (2190510);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190510);
 -- Core binding that file 314 removes (Vendetta rank 2, also covered by the core's all-ranks row).
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (50154, 'spell_dk_vendetta');
 -- Tables read by the patched world server (from the build with the teach/override change); this repo owns

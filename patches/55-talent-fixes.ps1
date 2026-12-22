@@ -40252,3 +40252,229 @@ $text = Edit-B84B $text $loader ($class.Replace("`r`n", "`n") + $loader)
 $text = Edit-B84B $text $register ($register + "    new wcme_b84b_spell_data();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, batch 85 group A (22 Dec 2026). The Army of the Dead binding is in the batch's sql/enchants file.
+# - Glacier Rot (talent 41094; 49471, 49790, 49791; Reborn copies): the bonus counts a target with any disease on it. The
+#   core only counted your own plague-type ones, so Devouring Plague (yours) and an ally's diseases did nothing.
+# - Improved Faerie Fire (talent 40811; 33600-33602; Reborn copies): the crit bonus goes to every damage spell of the
+#   Hero. The core gave it to druid spells only.
+# - Rend and Tear (talent 40920; 48432-48434, Mystic Enchant 951268): the crit bonus against bleeding targets also counts
+#   for the elemental bites (Charred, Frostfang, Duskfang, Dawnfang, Spellfang, Venomous Fury), whose text says they use
+#   Ferocious Bite's modifiers. The core asked for Ferocious Bite's icon. Rip shares the class flag but only ticks, so a
+#   direct damage effect tells them apart. The elemental Shreds and Mauls already counted.
+# - Ambush Predator (talent 37722; 286308): the elemental Shreds, Rakes and Rips count like the spells whose modifiers
+#   they use. The core compared names.
+# - Ambush Predator, the older Mystic Enchant (984252): Ravage hits players 30% less hard while its buff (984253) is up
+#   (spell_wcme_b85a_ravage_players). The rest of that enchant is data.
+# - Army of the Dead (ability 41918; 42650): the damage cut while channeling is your Dodge plus Parry chance, not a flat
+#   50 percent (spell_wcme_b85a_army_of_the_dead).
+Write-Host ("Patch: ability review batch 85 group A (Glacier Rot, Improved Faerie Fire, Rend and Tear, Ambush Predator," +
+    " Army of the Dead)")
+& {
+function Edit-B85A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$helper = @'
+// Wildcard (patch 55): a diseased target for Glacier Rot: any disease, whoever put it there.
+namespace WcmeB85A
+{
+static bool Diseased(Unit const* target)
+{
+    for (auto const& applied : target->GetAppliedAuras())
+        if (applied.second->GetBase()->GetSpellInfo()->Dispel == DISPEL_DISEASE)
+            return true;
+    return false;
+}
+}
+
+'@
+$fnHead = "float Unit::SpellPctDamageModsDone(Unit* victim, SpellInfo const* spellProto, DamageEffectType damagetype)`n{`n"
+$rotOld = "if (victim->GetDiseasesByCaster(owner->GetGUID()) > 0)`n"
+$rotNew = "if (WcmeB85A::Diseased(victim)) // Wildcard (patch 55)`n"
+$rotAura = "if (AuraEffect* aurEff = GetDummyAuraEffect(SPELLFAMILY_DEATHKNIGHT, 196, 0))`n"
+
+$fireOld = @'
+                        case SPELLFAMILY_DRUID:
+                            // Improved Faerie Fire
+                            if (HasAuraState(AURA_STATE_FAERIE_FIRE))
+                                if (AuraEffect const* aurEff = caster->GetDummyAuraEffect(SPELLFAMILY_DRUID, 109, 0))
+                                    crit_chance += aurEff->GetAmount();
+
+                            // cumulative effect - don't break
+
+'@
+$switchOld = @'
+                    // Custom crit by class
+                    switch (spellProto->SpellFamilyName)
+                    {
+                        case SPELLFAMILY_MAGE:
+'@
+$switchNew = @'
+                    // Improved Faerie Fire
+                    // Wildcard (patch 55): every damage spell of the Hero, not only druid ones.
+                    if (HasAuraState(AURA_STATE_FAERIE_FIRE) && !spellProto->IsPositive())
+                        if (AuraEffect const* aurEff = caster->GetDummyAuraEffect(SPELLFAMILY_DRUID, 109, 0))
+                            crit_chance += aurEff->GetAmount();
+
+'@
+Edit-B85A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @($fnHead, ($helper + $fnHead))
+    , @(("                " + $rotAura + "                    " + $rotOld + "                        AddPct"),
+        ("                " + $rotAura + "                    " + $rotNew + "                        AddPct"))
+    , @(("                    " + $rotAura + "                        " + $rotOld),
+        ("                    " + $rotAura + "                        " + $rotNew))
+    , @($fireOld, "                        case SPELLFAMILY_DRUID:`n")
+    , @($switchOld, ($switchNew + $switchOld))
+    , @("0x00800000 && spellProto->SpellIconID == 1680 && HasAuraState(AURA_STATE_BLEEDING))`n",
+        ("0x00800000 && spellProto->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) &&`n" +
+        "                        HasAuraState(AURA_STATE_BLEEDING)) // Wildcard (patch 55): the elemental bites too, not Rip`n"))
+)
+
+$openerClass = "class aura_wildcard_opener_proc : public AuraScript`n{`n"
+$openerName = @'
+// Wildcard (patch 55): the elemental Shreds, Rakes and Rips go by the name of the spell whose modifiers they use.
+namespace WcmeB85A
+{
+static std::string_view OpenerName(SpellInfo const* info)
+{
+    if (info->SpellFamilyName == SPELLFAMILY_DRUID && info->Id != 100332) // Open Wound shares Rake's flag
+    {
+        if (info->SpellFamilyFlags[0] & 0x8000)
+            return "Shred";
+        if (info->SpellFamilyFlags[0] & 0x1000)
+            return "Rake";
+        if ((info->SpellFamilyFlags[0] & 0x800000) && (info->SpellFamilyFlags[2] & 0x200000))
+            return "Rip";
+    }
+    return ReconstructionName(info);
+}
+}
+
+'@
+Edit-B85A 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    , @($openerClass, ($openerName + $openerClass))
+    , @(("        std::string_view const name = ReconstructionName(info);`n" +
+        "        bool const periodic = (event.GetTypeMask() & PROC_FLAG_DONE_PERIODIC) != 0;`n" +
+        "        return GetId() == 284354 ?"),
+        ("        std::string_view const name = WcmeB85A::OpenerName(info);`n" +
+        "        bool const periodic = (event.GetTypeMask() & PROC_FLAG_DONE_PERIODIC) != 0;`n" +
+        "        return GetId() == 284354 ?"))
+    , @("if (GetId() == 286308 && ReconstructionName(event.GetSpellInfo()) != `"Shred`")",
+        "if (GetId() == 286308 && WcmeB85A::OpenerName(event.GetSpellInfo()) != `"Shred`")")
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+$class = @'
+// Wildcard (patch 55): ability review batch 85 group A (22 Dec 2026). Its sql/enchants row binds the script.
+// Army of the Dead (42650): while channeling you take less damage, by your Dodge plus Parry chance.
+class spell_wcme_b85a_army_of_the_dead : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b85a_army_of_the_dead);
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit const* owner = GetUnitOwner();
+        amount = -std::min<int32>(100, int32(owner->GetUnitDodgeChance() + owner->GetUnitParryChance() + 0.5f));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b85a_army_of_the_dead::CalculateAmount, EFFECT_1,
+            SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN);
+    }
+};
+
+// Ambush Predator's older enchant (984252): the Ravage its buff allows deals 30% less damage to players.
+class spell_wcme_b85a_ravage_players : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b85a_ravage_players);
+
+    void Cut()
+    {
+        static constexpr uint32 AmbushPredatorBuff = 984253;
+        Unit const* target = GetHitUnit();
+        if (target && target->IsPlayer() && GetCaster()->HasAura(AmbushPredatorBuff))
+            SetHitDamage(int32(GetHitDamage() * 0.7f));
+    }
+
+    void Register() override { OnHit += SpellHitFn(spell_wcme_b85a_ravage_players::Cut); }
+};
+
+
+'@
+Edit-B85A $file @(
+    , @($loader, ($class + $loader))
+    , @($register, ($register + "    RegisterSpellScript(spell_wcme_b85a_army_of_the_dead);`n" +
+        "    RegisterSpellScript(spell_wcme_b85a_ravage_players);`n"))
+)
+}
+
+# ---- Ability review batch 85 group B (22 Dec 2026; Panache, and the spell power shares of Med Pack and Knifestorm).
+# - Panache (277021, ranks 277031-277041): the text gives attack power plus spell power, 0.015 of both times the square
+#   of the combo points spent. The core did not know these ranks and used Eviscerate's old attack power only share
+#   (0.07 per point), and the client data added 150% of spell power whatever the points. wcme_b85b_spell_data gives
+#   them the text's share, worked out where the core does Eviscerate's, and drops the flat one.
+# - Med Pack (289355-289359) and Knifestorm's hits (285916, 285922-285925): the shares of their texts (sql/enchants) do
+#   not shrink when a rank is below your level.
+Write-Host "Patch: ability review batch 85 group B (Panache scales as its text; Med Pack, Knifestorm shares)"
+& {
+function Edit-B85B([string]$text, [string]$anchor, [string]$replacement) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])"
+    }
+    return $text.Replace($anchor, $replacement)
+}
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+$class = @'
+// Wildcard (patch 55): ability review batch 85 group B (22 Dec 2026).
+namespace WcmeB85B
+{
+static constexpr float PanachePowerPerPointSquared = 0.015f;
+}
+
+class wcme_b85b_spell_data : public GlobalScript
+{
+public:
+    wcme_b85b_spell_data() : GlobalScript("wcme_b85b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        switch (info->Id)
+        {
+            case 277021: case 277031: case 277032: case 277033: case 277034: case 277035: // Panache
+            case 277036: case 277037: case 277038: case 277039: case 277040: case 277041:
+                info->ComboPointPowerSquare[EFFECT_0] = WcmeB85B::PanachePowerPerPointSquared;
+                info->Effects[EFFECT_0].BonusMultiplier = 0.0f;
+                break;
+            case 285916: case 285922: case 285923: case 285924: case 285925: // Knifestorm's hits
+            case 289355: case 289356: case 289357: case 289358: case 289359: // Med Pack
+                info->IgnoreSpellLevelPenalty = true;
+                break;
+            default:
+                break;
+        }
+    }
+};
+
+
+'@
+$text = Edit-B85B $text $loader ($class.Replace("`r`n", "`n") + $loader)
+$text = Edit-B85B $text $register ($register + "    new wcme_b85b_spell_data();`n")
+Set-Content $file $text -NoNewline
+}
