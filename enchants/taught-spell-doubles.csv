@@ -19,7 +19,7 @@ enchant,name,quality,core_teaches,own_spell_state,we_teach,status
 852239,Ice Shock,Rare,274680,data only,978656,resolved: review batch 24 fixed 274680; the 978656 teach row is gone
 852243,Lightning Blade,Rare,275047,data only,275051,queued (option 1)
 852264,Carnage Incarnate,Rare,276203,data only,1576573,done 2026-12-03 (option 1: own spell fixed in patch 55, our teach removed; untested)
-852290,Beacon of Virtue,Rare,277680,needs code,277682,queued (option 1)
+852290,Beacon of Virtue,Rare,277680,needs code,277682,done 2026-12-22 (option 1: own spell works, our teach removed; untested)
 852310,Conduit,Rare,278408,needs code,278407,done (review batch 34)
 852320,Hailstorm,Rare,281800,data only,281809,done 2026-12-22 (option 1: own spell works through sql 402, our teach removed; untested)
 852321,Rain of Arrows,Rare,281823,data only,281829,queued (option 1)
@@ -33,7 +33,7 @@ enchant,name,quality,core_teaches,own_spell_state,we_teach,status
 852452,Divine Missiles,Rare,275434,data only,275448,queued (option 1)
 954262,Frost Bomb,Legendary,954263,data only,954270,queued (option 1)
 977967,Shadow Counter,Legendary,800324,data only,911800,queued (option 1)
-979237,Beacon of Virtue,Epic,979232,needs code,979234,queued (option 1)
+979237,Beacon of Virtue,Epic,979232,needs code,979234,done 2026-12-22 (option 1: own spell works, our teach removed; untested)
 986000,Champion of Justice,Legendary,985993,data only,985957,queued (option 1)
 1180002,Shadow Blades,Legendary,1180000,data only,277847,queued (option 1)
 1180240,Feral Frenzy,Legendary,1180241,data only,1180242,done (review batch 84)

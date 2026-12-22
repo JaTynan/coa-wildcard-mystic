@@ -1,6 +1,6 @@
 file,spell,name,scroll item,test type,commands,expected,result
-001,81473,Chaos Manifesting,1176050,twin,.aura 81473; .list auras shows 1581729; .lookup spell id 81473 for the tooltip,does what the (twin) tooltip says,
-001,282035,Chaos Manifesting,202010,twin,.aura 282035; .list auras shows 1581729; .lookup spell id 282035 for the tooltip,does what the (twin) tooltip says,
+405,81473,Chaos Manifesting,1176050,data,.aura 81473; .list auras; .learn 50796; cast Chaos Bolt,1581729 is not there; Fire or Shadow Empowerment lasts 8 sec,
+405,282035,Chaos Manifesting,202010,data,.aura 282035; .list auras; .learn 50796; cast Chaos Bolt,1581729 is not there; Fire or Shadow Empowerment lasts 8 sec,
 001,84524,Counterpoise,1176114,twin,.aura 84524; .list auras shows 1582736; .lookup spell id 84524 for the tooltip,does what the (twin) tooltip says,3 Nov: no crit or haste seen with the aura; needs a closer look
 001,282348,Counterpoise,202284,twin,.aura 282348; .list auras shows 1582736; .lookup spell id 282348 for the tooltip,does what the (twin) tooltip says,3 Nov: no crit or haste seen with the aura; needs a closer look
 046,1570995,Demonic Reoccurence,200571,script,.aura 1570995; cast Metamorphosis; .list auras,Metamorphosis cooldown 105 sec; its armour bonus halved; no 272730 or 272731 aura,
@@ -149,8 +149,8 @@ file,spell,name,scroll item,test type,commands,expected,result
 004,978727,Unchained,1178711,twin,.aura 978727; .list auras shows 275203; .lookup spell id 978727 for the tooltip,does what the (twin) tooltip says,
 004,965445,Whispers of the Old Gods,1178520,twin,.aura 965445; .list auras shows 272950; .lookup spell id 965445 for the tooltip,does what the (twin) tooltip says,
 005,81477,Blind Rage,1176051,twin,.aura 81477; .list auras shows 282040; .lookup spell id 81477 for the tooltip,"an attack misses, is dodged or parried sets it off",
-005,281347,By Fire Be Purged,201657,twin,.aura 281347; .list auras shows 1579665; .lookup spell id 281347 for the tooltip,"Fire Nova deals damage, once every 20 sec sets it off",
-005,81100,By Fire Be Purged,1175928,twin,.aura 81100; .list auras shows 1579665; .lookup spell id 81100 for the tooltip,"Fire Nova deals damage, once every 20 sec sets it off",
+405,281347,By Fire Be Purged,201657,data,.aura 281347; .list auras; put a magic buff on an enemy; Fire Nova next to it,"1579665 is not there; the enemy loses one magic buff, once every 20 sec",
+405,81100,By Fire Be Purged,1175928,data,.aura 81100; .list auras; put a magic buff on an enemy; Fire Nova next to it,"1579665 is not there; the enemy loses one magic buff, once every 30 sec; Fire Nova also has 10% more critical chance",
 005,118126,Glyph of Mana Tide,202638,twin,.aura 118126; .list auras shows 55441; .lookup spell id 118126 for the tooltip,Mana Tide Totem is cast sets it off,
 005,983065,Hellish Pursuit,132645,twin,.aura 983065; .list auras shows 285100; .lookup spell id 983065 for the tooltip,Hellfire deals damage sets it off,
 005,954641,Scattered Burst,132131,twin,.aura 954641; .list auras shows 1584647; .lookup spell id 954641 for the tooltip,Scatter Shot hits sets it off,
