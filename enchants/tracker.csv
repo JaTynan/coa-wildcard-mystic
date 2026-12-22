@@ -119,7 +119,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81473,Chaos Manifesting,Epic,1176050,needs-code,proc on a placeholder,unverified,review batch 87: Empowerment lasts its own text's 8 sec; Pure Chaos Bolt counts,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 282035,Chaos Manifesting,Epic,202010,needs-code,proc on a placeholder,unverified,review batch 87: Empowerment lasts its own text's 8 sec; Pure Chaos Bolt counts,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 301000,Circle of Life,Legendary,100185,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",1568799,004-twin-links-dedup.sql,,
-979740,Compound Power,Legendary,1178742,needs-code,proc on a placeholder,live,linked to working twin,275317,003-twin-links-close.sql,,
+979740,Compound Power,Legendary,1178742,needs-code,proc on a placeholder,unverified,linked to working twin,275317,428-review-batch109.sql; patches/55-talent-fixes.ps1 (batch 109 B),,review batch 109: awaiting in-game test
 84524,Counterpoise,Epic,1176114,needs-code,proc on a placeholder,unverified,"review batch 25: own script, haste above 50% rage, crit below; twin link removed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,2026-11-03,3 Nov: no crit or haste seen with the aura; needs a closer look
 282348,Counterpoise,Epic,202284,needs-code,proc on a placeholder,unverified,"review batch 25: own script, haste above 50% rage, crit below; twin link removed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,2026-11-03,3 Nov: no crit or haste seen with the aura; needs a closer look
 1570995,Demonic Reoccurence,Legendary,200571,needs-code,proc on a placeholder,live,own data + script 046; twin link to 272730 removed in review batch 42,,046-legendary-gaps.sql,,
@@ -476,7 +476,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 912326,Sweeping Swings,Epic,1178416,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1312677,Tactical Mastery,Rare,1013632,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1180019,Bane of Havoc,Legendary,200712,teaches-needs-code,teaches a broken spell,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1398206,Hand of Gul'dan,Legendary,200104,teaches-needs-code,teaches a broken spell,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+1398206,Hand of Gul'dan,Legendary,200104,teaches-needs-code,teaches a broken spell,unverified,,,428-review-batch109.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 109: spell power and visible imps live after a restart"
 1398207,Soul Swap,Artifact,200105,teaches-needs-code,teaches a broken spell,unverified,"teaches Soul Swap, which copies your DoTs to Exhale's target since review batch 21; needs the build",,339-review-batch21.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1180140,Touch of Elune,Epic,200845,teaches-needs-code,teaches a broken spell,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81344,Fire Storm,Epic,1176011,needs-code,transform,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -6162,7 +6162,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 275136,Undaunted,Epic,201149,standard,,unverified,"review batch 56: did not touch Stagger; with the build every Last Stand removes your Stagger and its stored damage",,374-review-batch56.sql; patches/55-talent-fixes.ps1,,
 978721,Undaunted,Legendary,1178709,standard,,unverified,"review batch 56: Victory Rush's 40 sec cut was live for stock Last Stand (file 016); with the build it also covers the CoA Last Stand copies, Last Stand clears Stagger and grants Victorious",,374-review-batch56.sql; patches/55-talent-fixes.ps1,,
 956927,Unending Fury,Rare,1175910,standard,,working (audit),,,,,
-1398195,Unending Resolve,Artifact,200091,teaches-ok,,working (audit),,,,,
+1398195,Unending Resolve,Artifact,200091,teaches-ok,,unverified,,,"428-review-batch109.sql, patch 55",,"review batch 109: pushback immunity live, 60% in Dark Apotheosis with the build"
 977785,Unfurling Time,Epic,1178628,standard,,working (audit),,,,,
 1590346,Ungrounded,Epic,200924,scripted,,working (audit),,,,,
 918769,Unholy Power,Rare,1175773,standard,,working (audit),,,,,

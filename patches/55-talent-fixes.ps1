@@ -46244,3 +46244,485 @@ thread_local AscensionCloudburstStorage::Tick AscensionCloudburstStorage::_lastT
 '@
 Edit-B107B 'core/src/server/coa/AscensionSummonedEffects.cpp' @(@($hooksOld, $hooksNew), @($storeOld, $storeNew))
 }
+
+# ---- Ability review, batch 109 group A (22 Dec 2026; Warlock). Data in sql/enchants/428-review-batch109.sql.
+# - Unending Resolve (2304512, taught by the Mystic Enchant 1398195): it cuts damage taken by 60% instead of 30% while
+#   its caster is in Dark Apotheosis, also when the form changes while it is up.
+Write-Host "Patch: ability review batch 109 A (Unending Resolve enchant)"
+& {
+function Edit-B109A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+$register = "    new world_pvp_kill_xp();`n"
+$class = @'
+// Wildcard (patch 55): ability review batch 109 group A (22 Dec 2026). Its sql/enchants rows bind the aura script.
+namespace WcmeB109A
+{
+static constexpr uint8 DarkApotheosisForm = 23;
+static constexpr int32 DarkApotheosisFactor = 2;
+}
+
+// 2304512 - Unending Resolve, the version the Mystic Enchant 1398195 teaches
+class spell_wcme_b109a_unending_resolve : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b109a_unending_resolve);
+
+    bool _demon = false;
+
+    bool InDarkApotheosis() const
+    {
+        return uint8(GetUnitOwner()->GetShapeshiftForm()) == WcmeB109A::DarkApotheosisForm;
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = true;
+        _demon = InDarkApotheosis();
+        if (_demon)
+            amount *= WcmeB109A::DarkApotheosisFactor;
+    }
+
+    void CalcPeriodic(AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& amplitude)
+    {
+        isPeriodic = true;
+        amplitude = 250;
+    }
+
+    void FollowForm(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        if (_demon != InDarkApotheosis())
+            GetEffect(aurEff->GetEffIndex())->RecalculateAmount();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b109a_unending_resolve::CalculateAmount, EFFECT_0,
+            SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN);
+        DoEffectCalcPeriodic += AuraEffectCalcPeriodicFn(spell_wcme_b109a_unending_resolve::CalcPeriodic, EFFECT_0,
+            SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b109a_unending_resolve::FollowForm, EFFECT_0,
+            SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN);
+    }
+};
+
+'@
+Edit-B109A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @($loader, ($class + $loader)),
+    @($register, ($register + "    RegisterSpellScript(spell_wcme_b109a_unending_resolve);`n"))
+)
+}
+
+# ---- Ability review, batch 109 group B (22 Dec 2026). The data half is sql/enchants/428-review-batch109.sql.
+# - Blooming Shot (36919; 276884 and ranks 2 to 11): only rank 1 started Blooming, got Nature's Power and used it up.
+# - Compound Shot (36784; 275320 and ranks 2 to 7): its flat damage was multiplied by the weapon percentage, and the
+#   follow-up Combo Shot (275321) was never offered.
+# - Compound Power (36782; the Legendary 979740): the Steady Shot bonus (984926) was missing, and its own Compound Shot
+#   (826679 and ranks) never took the place of Aimed Shot.
+# - Thunder Slam (36762; 275048 and ranks 2 to 8): its flat damage was cut down to 45% with the weapon damage.
+# - Blood Arrow (36916; 276818): percent damage bonuses counted twice in its heal.
+# - Cauterizing Fire (36459; 271212 and ranks): the core's check for immune friends never said yes, and it came too late
+#   for the direct heal.
+Write-Host ("Patch: ability review batch 109 group B (Blooming Shot, Compound Shot, Compound Power, Thunder Slam," +
+    " Blood Arrow, Cauterizing Fire)")
+& {
+function Edit-B109B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B109B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+    bool const plagueHeal = damagetype == DOT && spellProto->SpellFamilyName == SPELLFAMILY_PRIEST &&
+'@, @'
+    // Blood Arrow (276818) does the same (review batch 109).
+    bool const plagueHeal = damagetype == DOT &&
+        (spellProto->SpellFamilyName == SPELLFAMILY_PRIEST || spellProto->Id == 276818) &&
+'@)
+)
+
+Edit-B109B 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    @(@'
+    void Heal(SpellEffIndex effect)
+    {
+        if (GetHitUnit()->IsImmunedToDamage(GetCaster(), GetSpellInfo()))
+            PreventHitDefaultEffect(effect);
+    }
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wildcard_cauterizing_heal::Heal, EFFECT_0, SPELL_EFFECT_HEAL);
+    }
+'@, @'
+    // Wildcard (patch 55): the heals ignore immunities themselves, so ask by school only; the amount is set at launch,
+    // so take it away at the hit (review batch 109).
+    void Heal()
+    {
+        if (Unit const* target = GetHitUnit(); target && target->IsImmunedToDamage(GetSpellInfo()->GetSchoolMask()))
+            SetHitHeal(0);
+    }
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_wildcard_cauterizing_heal::Heal);
+    }
+'@),
+    @(@'
+        if (GetTarget()->IsImmunedToDamage(GetCaster(), GetSpellInfo()))
+            PreventDefaultAction();
+    }
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(aura_wildcard_cauterizing_hot::Tick,
+'@, @'
+        if (GetTarget()->IsImmunedToDamage(GetSpellInfo()->GetSchoolMask()))
+            PreventDefaultAction();
+    }
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(aura_wildcard_cauterizing_hot::Tick,
+'@)
+)
+
+Edit-B109B 'core/src/server/coa/AscensionHeroBloomingShot.cpp' @(
+    @("#include `"SpellInfo.h`"`n", "#include `"SpellInfo.h`"`n#include `"SpellMgr.h`"`n"),
+    @(@'
+void StartBlooming(Player* player)
+{
+    if (player->HasSpell(BloomingShot) && !player->HasAura(Blooming) && !player->HasAura(NaturesPower))
+'@, @'
+// Wildcard (patch 55): every rank counts (276884, 276899 to 276908), not only the first (review batch 109).
+bool IsBloomingShot(SpellInfo const* info)
+{
+    return info && info->GetFirstRankSpell()->Id == BloomingShot;
+}
+
+bool KnowsBloomingShot(Player const* player)
+{
+    for (SpellInfo const* rank = sSpellMgr->GetSpellInfo(BloomingShot); rank; rank = rank->GetNextRankSpell())
+        if (player->HasSpell(rank->Id))
+            return true;
+    return false;
+}
+
+void StartBlooming(Player* player)
+{
+    if (KnowsBloomingShot(player) && !player->HasAura(Blooming) && !player->HasAura(NaturesPower))
+'@),
+    @(@'
+        if (spellId == BloomingShot)
+            StartBlooming(player);
+'@, @'
+        if (IsBloomingShot(sSpellMgr->GetSpellInfo(spellId)))
+            StartBlooming(player);
+'@),
+    @(@'
+        if (spellId != BloomingShot)
+            return;
+'@, @'
+        if (!IsBloomingShot(sSpellMgr->GetSpellInfo(spellId)))
+            return;
+'@),
+    @(@'
+            affected = check->Id == BloomingShot || check->Id == BloomingHeal;
+'@, @'
+            affected = IsBloomingShot(check) || check->Id == BloomingHeal;
+'@),
+    @(@'
+        if (player && player->IsAlive() && player->HasSpell(BloomingShot) &&
+'@, @'
+        if (player && player->IsAlive() && KnowsBloomingShot(player) &&
+'@),
+    @(@'
+            (info->Id == BloomingShot || info->Id == BloomingHeal);
+'@, @'
+            (IsBloomingShot(info) || info->Id == BloomingHeal);
+'@),
+    @(@'
+        if (!player || spell->IsTriggered() || !player->HasSpell(BloomingShot))
+            return;
+        if (info->Id == BloomingShot)
+            player->CastSpell(player, Blooming, true);
+        else if (info->SpellFamilyName == SPELLFAMILY_HUNTER &&
+            info->DmgClass == SPELL_DAMAGE_CLASS_RANGED && info->Id != 75 && player->HasAura(Blooming))
+            player->CastSpell(player, BloomingReduction, true);
+'@, @'
+        if (!player || spell->IsTriggered() || info->SpellFamilyName != SPELLFAMILY_HUNTER)
+            return;
+        if (IsBloomingShot(info))
+            player->CastSpell(player, Blooming, true);
+        else if (info->DmgClass == SPELL_DAMAGE_CLASS_RANGED && info->Id != 75 && player->HasAura(Blooming) &&
+            KnowsBloomingShot(player))
+            player->CastSpell(player, BloomingReduction, true);
+'@)
+)
+
+Edit-B109B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+// Compound Power (979740): successful Steady Shots and Arcane Shots award 2 combo points (the data's own trigger gave 1).
+class spell_wcme_compound_power : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_compound_power);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* target = eventInfo.GetActionTarget();
+        return target && target != GetTarget() && WcmeDealtDamage(eventInfo) && !(eventInfo.GetTypeMask() & PERIODIC_PROC_FLAG_MASK) &&
+            WcmeNamedAny(eventInfo.GetSpellInfo(), { "Steady Shot", "Arcane Shot" });
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        GetTarget()->AddComboPoints(eventInfo.GetActionTarget(), 2);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_compound_power::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_compound_power::HandleProc);
+    }
+};
+'@, @'
+// Wildcard (patch 55): ability review batch 109 group B (22 Dec 2026): Compound Shot, Combo Shot and Compound Power.
+namespace WcmeB109B
+{
+constexpr uint32 CompoundPower = 979740;
+constexpr uint32 CompoundFlurry = 984926;
+constexpr uint32 ComboShot = 275321;
+constexpr uint32 ComboWindow = 275326;
+constexpr uint32 ComboBleed = 275327;
+constexpr uint32 EnchantShot = 826679;
+constexpr uint32 EnchantWindow = 826680;
+constexpr float BleedPct = 13.0f; // of the Compound Shot's damage, every 3 sec for 15 sec (the data's helper 275322)
+constexpr std::array<uint32, 7> EnchantShotRanks = { 826679, 826681, 826682, 826683, 826684, 826685, 826686 };
+
+void SyncShot(Unit* owner, bool active)
+{
+    WcmeSyncSwapRanked(owner, "Aimed Shot", SPELLFAMILY_HUNTER, EnchantShotRanks, active);
+}
+}
+
+// Compound Power (979740): successful Steady Shots and Arcane Shots award 2 combo points (the data's own trigger gave
+// 1). Multi-Shot, Arcane Shot, Chimera Shot and Compound Shot give Compound Flurry (984926), which the next Steady Shot
+// that hits uses up. Aimed Shot shows as Compound Shot (826679 and ranks). Slice and Dice's part is data (1192610).
+class spell_wcme_compound_power : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_compound_power);
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        WcmeB109B::SyncShot(GetTarget(), true);
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        WcmeB109B::SyncShot(GetTarget(), false);
+        GetTarget()->RemoveAurasDueToSpell(WcmeB109B::CompoundFlurry);
+        GetTarget()->RemoveAurasDueToSpell(WcmeB109B::EnchantWindow);
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* target = eventInfo.GetActionTarget();
+        return target && target != GetTarget() && WcmeDealtDamage(eventInfo) &&
+            !(eventInfo.GetTypeMask() & PERIODIC_PROC_FLAG_MASK) &&
+            WcmeNamedAny(eventInfo.GetSpellInfo(), { "Steady Shot", "Arcane Shot", "Multi-Shot", "Chimera Shot",
+                "Compound Shot" });
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        bool const steady = WcmeNamed(eventInfo.GetSpellInfo(), "Steady Shot");
+        if (steady || WcmeNamed(eventInfo.GetSpellInfo(), "Arcane Shot"))
+            owner->AddComboPoints(eventInfo.GetActionTarget(), 2);
+        if (steady)
+            owner->RemoveAurasDueToSpell(WcmeB109B::CompoundFlurry);
+        else
+            owner->CastSpell(owner, WcmeB109B::CompoundFlurry, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_compound_power::HandleApply, EFFECT_0, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_compound_power::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+        DoCheckProc += AuraCheckProcFn(spell_wcme_compound_power::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_compound_power::HandleProc);
+    }
+};
+
+// Keeps the enchant's Compound Shot in step when Aimed Shot is learned or forgotten later, or at a new level.
+class wcme_b109b_compound_power_sync : public PlayerScript
+{
+public:
+    wcme_b109b_compound_power_sync() : PlayerScript("wcme_b109b_compound_power_sync",
+        { PLAYERHOOK_ON_LEVEL_CHANGED, PLAYERHOOK_ON_LEARN_SPELL, PLAYERHOOK_ON_FORGOT_SPELL }) { }
+
+    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override
+    {
+        if (player->HasAura(WcmeB109B::CompoundPower))
+            WcmeB109B::SyncShot(player, true);
+    }
+
+    void OnPlayerLearnSpell(Player* player, uint32 spellId) override { AimedShotChanged(player, spellId); }
+    void OnPlayerForgotSpell(Player* player, uint32 spellId) override { AimedShotChanged(player, spellId); }
+
+private:
+    static void AimedShotChanged(Player* player, uint32 spellId)
+    {
+        if (player->HasAura(WcmeB109B::CompoundPower) && WcmeNamed(sSpellMgr->GetSpellInfo(spellId), "Aimed Shot"))
+            WcmeB109B::SyncShot(player, true);
+    }
+};
+
+// Compound Shot (275320 and ranks; 826679 and ranks from Compound Power): a hit opens the 6 seconds in which the button
+// is Combo Shot. The first kind's window (275326) also remembers the damage for the bleed.
+class spell_wcme_b109b_compound_shot : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b109b_compound_shot);
+
+    void OpenWindow()
+    {
+        Unit* caster = GetCaster();
+        int32 damage = GetHitDamage();
+        if (!caster || !GetHitUnit() || damage <= 0)
+            return;
+        if (GetSpellInfo()->GetFirstRankSpell()->Id == WcmeB109B::EnchantShot)
+            caster->CastSpell(caster, WcmeB109B::EnchantWindow, true);
+        else
+            caster->CastCustomSpell(caster, WcmeB109B::ComboWindow, nullptr, &damage, nullptr, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b109b_compound_shot::OpenWindow);
+    }
+};
+
+// Combo Shot's cone (275321, and the hit 850517 of the enchant's 850515) leaves enemies alone that are not in combat.
+class spell_wcme_b109b_combo_shot_cone : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b109b_combo_shot_cone);
+
+    void FightersOnly(std::list<WorldObject*>& targets)
+    {
+        Unit const* aimed = GetExplTargetUnit();
+        targets.remove_if([aimed](WorldObject* object)
+            {
+                Unit const* unit = object->ToUnit();
+                return !unit || (unit != aimed && !unit->IsInCombat());
+            });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b109b_combo_shot_cone::FightersOnly,
+            EFFECT_ALL, TARGET_UNIT_CONE_ENEMY_104);
+    }
+};
+
+// Combo Shot (275321): each enemy in the cone bleeds for a share of the damage the Compound Shot did.
+class spell_wcme_b109b_combo_shot : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b109b_combo_shot);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB109B::ComboWindow, WcmeB109B::ComboBleed });
+    }
+
+    void Remember()
+    {
+        if (AuraEffect const* window = GetCaster()->GetAuraEffect(WcmeB109B::ComboWindow, EFFECT_1))
+            _bleed = int32(CalculatePct(float(window->GetAmount()), WcmeB109B::BleedPct));
+    }
+
+    void CloseWindow()
+    {
+        GetCaster()->RemoveAurasDueToSpell(WcmeB109B::ComboWindow);
+    }
+
+    void BlockTrigger(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex); // it would cast the bleed with no damage
+    }
+
+    void Bleed(SpellEffIndex /*effIndex*/)
+    {
+        if (_bleed > 0)
+            if (Unit* target = GetHitUnit())
+                GetCaster()->CastCustomSpell(WcmeB109B::ComboBleed, SPELLVALUE_BASE_POINT0, _bleed, target, true);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_b109b_combo_shot::Remember);
+        OnCast += SpellCastFn(spell_wcme_b109b_combo_shot::CloseWindow);
+        OnEffectLaunch += SpellEffectFn(spell_wcme_b109b_combo_shot::BlockTrigger, EFFECT_1,
+            SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE);
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b109b_combo_shot::BlockTrigger, EFFECT_1,
+            SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE);
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b109b_combo_shot::Bleed, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+
+    int32 _bleed = 0;
+};
+
+class wcme_b109b_spell_data : public GlobalScript
+{
+public:
+    wcme_b109b_spell_data() : GlobalScript("wcme_b109b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        switch (info->Id)
+        {
+            case 275320: case 275330: case 275331: case 275332: case 275333: case 275334: case 275335: // Compound Shot
+            case 826679: case 826681: case 826682: case 826683: case 826684: case 826685: case 826686:
+            case 275048: case 275052: case 275053: case 275054: case 275055: case 275056: case 275057: // Thunder Slam
+            case 275058:
+                info->AscensionFlatAfterWeaponPercent = true;
+                break;
+            case 276884: case 276899: case 276900: case 276901: case 276902: case 276903: case 276904: // Blooming Shot
+            case 276905: case 276906: case 276907: case 276908:
+                info->IgnoreSpellLevelPenalty = true;
+                break;
+            default:
+                break;
+        }
+    }
+};
+'@),
+    @(@'
+    RegisterSpellScript(spell_wcme_compound_power);
+'@, @'
+    RegisterSpellScript(spell_wcme_compound_power);
+    new wcme_b109b_compound_power_sync();
+    new wcme_b109b_spell_data();
+    RegisterSpellScript(spell_wcme_b109b_compound_shot);
+    RegisterSpellScript(spell_wcme_b109b_combo_shot_cone);
+    RegisterSpellScript(spell_wcme_b109b_combo_shot);
+'@)
+)
+}

@@ -241,3 +241,13 @@ KILL_SHOT_RANKS = (53351, 61005, 61006, 954968, 954969, 954970, 954971)
 KILL_SHOT_TEXT = ('A finishing shot for $s2% weapon damage plus ${$m1*2+$RAP*0.4}. Only works on enemies with 20% health '
                   'or less.')
 TEXTS.update({spell: {170: KILL_SHOT_TEXT} for spell in KILL_SHOT_RANKS})
+
+# Reign of Dread, every rank (review batch 109): each of its three hits deals the shown amount, one every 0.83 sec.
+REIGN_OF_DREAD_RANKS = (288912, 288915, 288917, 288919, 288921, 288923, 288925)
+
+
+def reign_of_dread_text(client_text):
+    return replace_once(client_text, 'damage over 2 sec', 'damage every 0.83 sec for $d')
+
+
+TEXTS.update({spell: {170: reign_of_dread_text} for spell in REIGN_OF_DREAD_RANKS})
