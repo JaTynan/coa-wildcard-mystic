@@ -40113,3 +40113,142 @@ $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    new wcme_b83b_spell_data();`n")
 Set-Content $file $text -NoNewline
 }
+
+# ---- Ability review, group 84A (22 Dec 2026).
+# - Mystic Shot and Shadow Shot: their bonus against any slowed target is in batch 83 group B (the whole Steady Shot layout).
+# - Frost Spree (138109, 913453; its five siblings run the same script): it uses Killing Spree's modifiers, so with
+#   Edge of Fury (276397) or its toggle (985227) the strikes land from where the player stands, as Killing Spree's do.
+#   The Legendary Edge of Fury (986234) found Killing Spree by name: its 12% per stack now counts for the six elemental
+#   sprees' strikes too, Spiteful Strike at full stacks starts one if no Killing Spree is known, and the spree spends the
+#   stacks (spell_wcme_edge_killing_spree under a second name, so that the binding does nothing before the build).
+# - Obliterating Ice, Void, Fire (903190-903213), Storm (903222-903229), Aether and Light (907878-907893): Threat of
+#   Thassarian's off-hand hit was the plain Physical Obliterate (Off-hand), 120% weapon damage. Each rank has an off-hand
+#   spell of its own school at 75% (id + 4910, Aether and Light id + 262) that nothing cast: it casts that one now.
+#   Follows batch 83 group A's edit of the same line for the Siphons.
+Write-Host ("Patch: ability review group 84A (Frost Spree family counts for both Edges of Fury; Obliterating strikes use" +
+    " their own off-hand hit)")
+& {
+function Edit-B84A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B84A 'core/src/server/coa/AscensionWildcardFrostSpree.cpp' @(
+    , @(("    float x, y, z;`n    caster->GetContactPoint(target, x, y, z);`n" +
+        "    caster->NearTeleportTo(x, y, z, caster->GetAngle(target), true);`n"),
+        ("    // Wildcard (patch 55): with Edge of Fury (276397) or its toggle (985227) the strikes land from where the`n" +
+        "    // caster stands, as Killing Spree's do (group 84A).`n" +
+        "    if (!caster->HasAura(276397) && !caster->HasAura(985227))`n    {`n" +
+        "        float x, y, z;`n        caster->GetContactPoint(target, x, y, z);`n" +
+        "        caster->NearTeleportTo(x, y, z, caster->GetAngle(target), true);`n    }`n"))
+)
+
+Edit-B84A 'core/src/server/scripts/Spells/spell_dk.cpp' @(
+    , @("            spellId = spellInfo->Id + 1080;`n        else`n",
+        ("            spellId = spellInfo->Id + 1080;`n" +
+        "        // So do the elemental Obliterates (903190-903213, 903222-903229; 907878-907893).`n" +
+        "        else if ((spellInfo->Id >= 903190 && spellInfo->Id <= 903213) ||`n" +
+        "            (spellInfo->Id >= 903222 && spellInfo->Id <= 903229))`n" +
+        "            spellId = spellInfo->Id + 4910;`n" +
+        "        else if (spellInfo->Id >= 907878 && spellInfo->Id <= 907893)`n" +
+        "            spellId = spellInfo->Id + 262;`n" +
+        "        else`n"))
+)
+
+Edit-B84A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @("std::unordered_set<ObjectGuid> WcmeFastSpree; ", @'
+// Wildcard (patch 55): Flare, Frost, Storm, Void, Dawn and Aether Spree (913450-913467, group 84A) take Killing Spree's
+// modifiers. Three ids each: the spree, its main hand strike, its off-hand strike.
+constexpr uint32 WcmeFirstElementalSpree = 913450;
+constexpr uint32 WcmeLastElementalSpreeStrike = 913467;
+constexpr uint32 WcmeElementalSpreeStep = 3;
+
+bool WcmeElementalSpreeStrike(SpellInfo const* spell)
+{
+    return spell->Id >= WcmeFirstElementalSpree && spell->Id <= WcmeLastElementalSpreeStrike &&
+        (spell->Id - WcmeFirstElementalSpree) % WcmeElementalSpreeStep != 0;
+}
+
+uint32 WcmeKnownElementalSpree(Unit const* unit)
+{
+    if (Player const* player = unit->ToPlayer())
+        for (uint32 spree = WcmeFirstElementalSpree; spree < WcmeLastElementalSpreeStrike; spree += WcmeElementalSpreeStep)
+            if (player->HasActiveSpell(spree))
+                return spree;
+    return 0;
+}
+
+std::unordered_set<ObjectGuid> WcmeFastSpree; 
+'@.TrimEnd("`r", "`n")),
+    @('        return WcmeNamed(spell, "Killing Spree") && spell->SpellFamilyName == SPELLFAMILY_ROGUE && ',
+        ('        return (WcmeNamed(spell, "Killing Spree") || WcmeElementalSpreeStrike(spell)) &&' + "`n" +
+        '            spell->SpellFamilyName == SPELLFAMILY_ROGUE && ')),
+    @('        uint32 const spree = WcmeKnownByName(caster, "Killing Spree", SPELLFAMILY_ROGUE);',
+        ('        uint32 spree = WcmeKnownByName(caster, "Killing Spree", SPELLFAMILY_ROGUE);' + "`n" +
+        "        if (!spree)`n            spree = WcmeKnownElementalSpree(caster);")),
+    @("    RegisterSpellScript(spell_wcme_edge_killing_spree);`n",
+        ("    RegisterSpellScript(spell_wcme_edge_killing_spree);`n" +
+        '    RegisterSpellScriptWithArgs(spell_wcme_edge_killing_spree, "spell_wcme_b84a_edge_elemental_spree");' + "`n"))
+)
+}
+
+# ---- Ability review batch 84 group B (22 Dec 2026; the low ranks of Hailstorm, Icy Penance and Frost Bomb).
+# - The core cuts the spell power share of a rank that is well below your level (rank 1 of Frost Bomb kept 12.5% of it at
+#   level 80). The texts of Hailstorm's hits, Icy Penance's bolts and Frost Bomb's explosions, and of the Reborn hits of
+#   Hailstorm and Fire Storm, give one share for every rank: wcme_b84b_spell_data lifts the cut for them.
+Write-Host "Patch: ability review batch 84 group B (Hailstorm, Icy Penance, Frost Bomb low rank shares)"
+& {
+function Edit-B84B([string]$text, [string]$anchor, [string]$replacement) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])"
+    }
+    return $text.Replace($anchor, $replacement)
+}
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+$class = @'
+// Wildcard (patch 55): ability review batch 84 group B (22 Dec 2026).
+class wcme_b84b_spell_data : public GlobalScript
+{
+public:
+    wcme_b84b_spell_data() : GlobalScript("wcme_b84b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        switch (info->Id)
+        {
+            case 281809: case 281810: case 281811: case 281812: case 281813:
+            case 281814: case 281815: case 281816: case 281817: // Hailstorm's hits
+            case 1581018: case 1581019: case 1581020: case 1581021: case 1581022:
+            case 1581023: case 1581024: case 1581025: case 1581026: // Hailstorm's hits, Reborn
+            case 1581084: case 1581085: case 1581086: case 1581087: case 1581088:
+            case 1581089: case 1581090: // Fire Storm's hits, Reborn
+            case 271324: case 271333: case 271334: case 271335: case 271337:
+            case 271338: case 271339: case 271340: // Icy Penance's bolts
+            case 271949: case 271959: case 271960: case 271961: case 271962:
+            case 271963: case 271964: case 271965: // Frost Bomb's explosions
+                info->IgnoreSpellLevelPenalty = true;
+                break;
+            default:
+                break;
+        }
+    }
+};
+
+
+'@
+$text = Edit-B84B $text $loader ($class.Replace("`r`n", "`n") + $loader)
+$text = Edit-B84B $text $register ($register + "    new wcme_b84b_spell_data();`n")
+Set-Content $file $text -NoNewline
+}
