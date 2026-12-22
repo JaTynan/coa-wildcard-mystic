@@ -4,6 +4,7 @@
 -- the priest got 14.5, 20 and 25.5 percent instead of the text's 1.5, 2 and 2.5. The amount is now 2 on every rank, as the
 -- Reborn ranks (1147535 to 1147537) already have it. Raptured Essence (270563) still doubles the result.
 -- James chose the cut on 22 Dec. Server side only: the client keeps its own numbers, so the tooltip still reads right.
+-- With the next build (patch 55, "Rapture"): the mana also comes in Cat and Bear Form, to you and to the shielded ally.
 -- Safe to run again: 000-reset removes owned rows first; this file deletes its own rows before inserting.
 -- Not tested in game: unverified.
 

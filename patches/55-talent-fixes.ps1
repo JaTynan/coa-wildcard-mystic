@@ -42834,3 +42834,32 @@ Edit-B92A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
     @($register, ($register + "    new wcme_b92a_spell_data();`n"))
 )
 }
+
+# ---- Rapture in shapeshift forms (22 Dec 2026; with sql/enchants/411-rapture-mana.sql).
+# - In Cat or Bear Form a Hero's active power is not mana, so the core refused Rapture's mana (47755 to the caster, 63654
+#   to the shielded ally; Reborn 1147755, 1163654). These four spells now restore mana in every form.
+# - The core gave the shielded ally one power, by the bar in use. The text gives mana, rage and energy: a Hero ally always
+#   gets the mana spell, which raises rage and energy as well, as it already did outside forms.
+Write-Host "Patch: Rapture gives its mana in every form (47755, 63654)"
+& {
+function Edit-Rapture([string]$file, [string]$anchor, [string]$replacement) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: $file has no single: $($anchor.Split("`n")[0])"
+    }
+    Set-Content $file $text.Replace($anchor, $replacement) -NoNewline
+}
+
+$gate = "            && m_spellInfo->Id != 817080 && m_spellInfo->Id != 835358 && m_spellInfo->Id != 835359)`n"
+Edit-Rapture 'core/src/server/game/Spells/SpellEffects.cpp' $gate ($gate.Replace(")`n", "`n") +
+    "            && m_spellInfo->Id != 47755 && m_spellInfo->Id != 1147755 // Wildcard (patch 55): Rapture`n" +
+    "            && m_spellInfo->Id != 63654 && m_spellInfo->Id != 1163654)`n")
+
+$switch = "                            switch (target->getPowerType())`n                            {`n" +
+    "                                case POWER_MANA:`n                                    {`n" +
+    "                                        int32 basepoints0 = int32(CalculatePct(target->GetMaxPower(POWER_MANA), 2));`n"
+Edit-Rapture 'core/src/server/game/Spells/Auras/SpellAuras.cpp' $switch $switch.Replace(
+    "switch (target->getPowerType())",
+    "// Wildcard (patch 55): a Hero gets the mana version in every form`n" +
+    "                            switch (target->IsPlayer() && target->getClass() == CLASS_HERO ? POWER_MANA : target->getPowerType())")
+}
