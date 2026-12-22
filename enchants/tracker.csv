@@ -390,7 +390,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997294,Zulian Guardian,Epic,132706,needs-code,transform,live,"teaches spell 1590635, as its twin does (wcme_enchant_teach)",1591144,006-teach-twins.sql,,
 1591156,Black Widow Strike,Epic,554405,unsupported,unsupported effect,live,teaches working Black Widow Strike (1590873) instead (transform),,008-teach-namesakes.sql,,
 1590905,Lava Sweep,Legendary,200174,unsupported,unsupported effect,live,teaches working Lava Sweep (1568910) instead (transform),,008-teach-namesakes.sql,,
-1361222,Armored to the Teeth,Rare,1013976,needs-code,leftover,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+1361222,Armored to the Teeth,Rare,1013976,needs-code,leftover,unverified,,,patch 55,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 106: fixed, awaiting an in-game test"
 81439,Double Agent,Epic,1176037,needs-code,leftover,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1320215,Illumination,Rare,1013828,needs-code,leftover,unverified,review batch 99: gives mana on critical heals as the talent does; idle while the talent is known; needs the build,,418-review-batch99.sql; patches/55-talent-fixes.ps1,,
 1581027,Purity of Light,Epic,200911,needs-code,leftover,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -809,7 +809,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850214,Gaze of Ysera,Epic,405211,teaches-needs-code,teaches a broken spell,broken,,,,,
 852058,Ghostly Finish,Rare,404518,teaches-needs-code,teaches a broken spell,unverified,"teaches the Eviscerate copy, which scales with attack and spell power per combo point since review batch 23; needs the build",,342-review-batch23.sql; patches/55-talent-fixes.ps1,,
 852067,Glacial Rupture,Rare,404527,teaches-needs-code,teaches a broken spell,unverified,"teaches the Rupture copy, which scales with attack and spell power per combo point since review batch 23; needs the build",,342-review-batch23.sql; patches/55-talent-fixes.ps1,,
-1398177,Grappling Hook,Artifact,200071,teaches-needs-code,teaches a broken spell,broken,,,,,
+1398177,Grappling Hook,Artifact,200071,teaches-needs-code,teaches a broken spell,unverified,,,,,"review batch 106: teaches Grappling Hook (2110056), which works by its code and data; no longer marked broken, awaiting an in-game test"
 850218,Hallucination,Epic,405216,teaches-needs-code,teaches a broken spell,unverified,"teaches 280805, which works for a Hero since review batch 17 (threat wipe + 3 copies); needs the build",,335-review-batch17.sql; patches/55-talent-fixes.ps1,,
 852059,Holy Finish,Rare,404519,teaches-needs-code,teaches a broken spell,unverified,"teaches the Eviscerate copy, which scales with attack and spell power per combo point since review batch 23; needs the build",,342-review-batch23.sql; patches/55-talent-fixes.ps1,,
 851990,Holy Shot,Rare,404450,teaches-needs-code,teaches a broken spell,broken,,,,,
@@ -845,7 +845,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1591022,Poison Bomb,Epic,200310,teaches-needs-code,teaches a broken spell,broken,,,,,
 852361,Poison Bomb,Rare,404821,teaches-needs-code,teaches a broken spell,broken,,,,,
 850122,Psychic Suppression,Epic,405119,teaches-needs-code,teaches a broken spell,broken,,,,,
-1398232,Recuperate,Artifact,200136,teaches-needs-code,teaches a broken spell,broken,,,,,
+1398232,Recuperate,Artifact,200136,teaches-needs-code,teaches a broken spell,unverified,,,425-review-batch106.sql + patch 55,,"review batch 106: fixed, awaiting an in-game test"
 852163,Righteous Execution,Rare,404623,teaches-needs-code,teaches a broken spell,broken,,,,,
 852092,Rime Breaker,Rare,404552,teaches-needs-code,teaches a broken spell,unverified,review batch 83: teaches the ability; two-handed weapons now deal 80% as the text says,,401-review-batch83.sql; patches/55-talent-fixes.ps1,,
 852008,Rime Lash,Rare,404468,teaches-needs-code,teaches a broken spell,unverified,patch C3: Windfury off-hand bonus script on 907862; needs the build (audit 12 Dec 2026),,patches/C3-dk-enchant-fixes.ps1,,
@@ -5858,7 +5858,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1317120,Subtlety,Rare,1013763,standard,,working (audit),,,,,
 1134974,Subtlety Mastery,Legendary,1013883,standard,,working (audit),,,,,
 1180940,Sudden Aftermath,Epic,201573,standard,,working (audit),,,,,
-929723,Sudden Death,Rare,1175819,standard,,working (audit),,,,,
+929723,Sudden Death,Rare,1175819,standard,,unverified,,,patches/55-talent-fixes.ps1; 425-review-batch106.sql,,review batch 106: did nothing; shortens the new 6 second internal cooldown with the build
 852336,Summon Void Zone,Rare,404796,teaches-ok,,working (audit),,,,,
 850188,Sun Down,Epic,405088,teaches-ok,,unverified,"review batch 55: teaches Sun Down 289100; scales with spell power (rank 1 also attack power); with the build the hit leaves the Solar Flare ground under the target",,373-review-batch55.sql; patches/55-talent-fixes.ps1,,
 852203,Sunburst,Rare,404663,teaches-ok,,working (audit),,,,,
@@ -6441,3 +6441,4 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852428,Zulian Guardian,Rare,404888,teaches-ok,,working (audit),,,,,
 1398229,Petrification Totem,Artifact,403541,teaches-ok,,unverified,"review batch 60: teaches Petrification Totem (2306046), whose totem now slows enemies within 8 yards until the petrify (live after a restart)",,378-review-batch60.sql,,
 1398225,Demoralizing Banner,Artifact,403538,teaches-ok,,unverified,"review batch 60: teaches Demoralizing Banner (2305062); no longer stacks with the other banner (live after a restart); with the build you can Intervene to it",,378-review-batch60.sql; patches/55-talent-fixes.ps1,,
+1359089,Improved Spell Reflection,,,,,unverified,,,425-review-batch106.sql,review batch 106: works (untested),

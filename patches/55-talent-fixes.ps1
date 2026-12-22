@@ -45741,3 +45741,279 @@ class spell_wcme_b105b_rainburst : public SpellScript
 '@)
 )
 }
+
+# ---- Ability review, batch 106 group A (22 Dec 2026): Second Wind, Concussion Blow, Armored to the Teeth (enchant copy)
+# and Improved Spell Reflection. Data side: sql/enchants/425-review-batch106.sql ----
+# - Sudden Death (40712): its Mystic Enchant (929723) shortens the 6 second internal cooldown by a second for each copy.
+Write-Host 'Review batch 106 A: Second Wind, Concussion Blow, Armored to the Teeth, Improved Spell Reflection'
+& {
+function Edit-B106A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B106A 'core/src/server/scripts/Spells/spell_warrior.cpp' @(
+    @(@'
+#include "Player.h"
+#include "SpellAuraEffects.h"
+'@, @'
+#include "GameTime.h"
+#include "Player.h"
+#include "SpellAuraEffects.h"
+'@),
+    @(@'
+        DoAfterCheckProc += AuraAfterCheckProcFn(spell_war_sudden_death_aura::AfterCheckProc);
+'@, @'
+        DoAfterCheckProc += AuraAfterCheckProcFn(spell_war_sudden_death_aura::AfterCheckProc);
+        AfterProc += AuraProcFn(spell_war_sudden_death_aura::ShortenCooldown);
+'@),
+    @(@'
+class spell_war_sudden_death_aura : public AuraScript
+{   PrepareAuraScript(spell_war_sudden_death_aura);
+
+'@, @'
+class spell_war_sudden_death_aura : public AuraScript
+{   PrepareAuraScript(spell_war_sudden_death_aura);
+
+    // Wildcard (patch 55): the Mystic Enchant (929723) takes a second off the internal cooldown for each copy, up to
+    // three (review batch 106)
+    void ShortenCooldown(ProcEventInfo& /*eventInfo*/)
+    {
+        SpellProcEntry const* entry = sSpellMgr->GetSpellProcEntry(GetId());
+        AuraEffect const* enchant = GetTarget()->GetAuraEffect(929723, EFFECT_0);
+        if (entry && enchant && entry->Cooldown > 0ms)
+            GetAura()->AddProcCooldown(GameTime::SteadyNow() + entry->Cooldown + Milliseconds(enchant->GetAmount()));
+    }
+
+'@),
+    @(@'
+        GetCaster()->RemoveAurasDueToSpellOrTwin(SPELL_WARRIOR_SPELL_REFLECTION);
+        unitList.sort(Acore::ObjectDistanceOrderPred(GetCaster()));
+'@, @'
+        GetCaster()->RemoveAurasDueToSpellOrTwin(SPELL_WARRIOR_SPELL_REFLECTION);
+        // Wildcard (patch 55): only party members count, a pet takes no place (review batch 106)
+        unitList.remove_if([](WorldObject* object) { return !object->IsPlayer(); });
+        unitList.sort(Acore::ObjectDistanceOrderPred(GetCaster()));
+'@),
+    @(@'
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        SetHitDamage(CalculatePct(GetCaster()->GetTotalAttackPowerValue(BASE_ATTACK), GetEffectValue()));
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_warr_concussion_blow::HandleDummy, EFFECT_2, SPELL_EFFECT_DUMMY);
+    }
+'@, @'
+    // Wildcard (patch 55): set before the damage bonuses, which the value set at the hit skipped (review batch 106)
+    void HandleLaunch(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        SetEffectValue(int32(CalculatePct(caster->GetTotalAttackPowerValue(BASE_ATTACK),
+            GetSpellInfo()->Effects[EFFECT_2].CalcValue(caster))));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_warr_concussion_blow::HandleLaunch, EFFECT_1,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+'@),
+    @(@'
+        // Must be from stun or root mechanic
+        if (!(procSpell->GetAllEffectsMechanicMask() & ((1ULL << MECHANIC_ROOT) | (1ULL << MECHANIC_STUN))))
+            return false;
+'@, @'
+        // Must be from stun or root mechanic
+        // Wildcard (patch 55): or a stun or root that names no mechanic, as many creature spells (review batch 106)
+        if (!(procSpell->GetAllEffectsMechanicMask() & ((1ULL << MECHANIC_ROOT) | (1ULL << MECHANIC_STUN))) &&
+            (procSpell->Mechanic || std::none_of(procSpell->Effects.begin(), procSpell->Effects.end(),
+                [](SpellEffectInfo const& effect)
+                {
+                    return !effect.Mechanic && (effect.ApplyAuraName == SPELL_AURA_MOD_STUN ||
+                        effect.ApplyAuraName == SPELL_AURA_MOD_ROOT);
+                })))
+            return false;
+'@)
+)
+
+Edit-B106A 'core/src/server/game/Entities/Unit/StatSystem.cpp' @(
+    , @(@'
+        for (AuraEffectList::const_iterator iter = mAPbyArmor.begin(); iter != mAPbyArmor.end(); ++iter)
+            // always: ((*i)->GetModifier()->m_miscvalue == 1 == SPELL_SCHOOL_MASK_NORMAL)
+            attPowerMod += int32(GetArmor() / (*iter)->GetAmount());
+'@, @'
+        // Wildcard (patch 55): the Mystic Enchant Armored to the Teeth (1361222) does not add up with the talent; it is
+        // the stronger of the two at every rank (review batch 106)
+        bool const armorEnchant = !mAPbyArmor.empty() && HasAura(1361222);
+        for (AuraEffectList::const_iterator iter = mAPbyArmor.begin(); iter != mAPbyArmor.end(); ++iter)
+        {
+            uint32 const armorSpell = armorEnchant ? sSpellMgr->GetSpellTwinSource((*iter)->GetId()) : 0;
+            if ((*iter)->GetId() != 1361222 && (armorSpell == 61216 || armorSpell == 61221 || armorSpell == 61222))
+                continue;
+            // always: ((*i)->GetModifier()->m_miscvalue == 1 == SPELL_SCHOOL_MASK_NORMAL)
+            attPowerMod += int32(GetArmor() / (*iter)->GetAmount());
+        }
+'@)
+)
+
+Edit-B106A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+        modHitChance += victim->GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE, schoolMask);
+'@, @'
+        modHitChance += victim->GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE, schoolMask);
+        // Wildcard (patch 55): the Mystic Enchant Improved Spell Reflection (1359089) does not add up with the talent,
+        // so the talent's part is taken out again (review batch 106)
+        if (victim->IsPlayer() && victim->HasAura(1359089))
+            if (AuraEffect const* talent = victim->GetAuraEffectOfRankedSpellOrTwin(59088, EFFECT_2))
+                if (talent->GetMiscValue() & schoolMask)
+                    modHitChance -= talent->GetAmount();
+'@)
+)
+}
+
+# ---- Ability review, batch 106 group B (22 Dec 2026). Its sql/enchants file (425-review-batch106.sql) holds the data
+#   half.
+# - Master of Subtlety (40750; 31221 to 31223): the bonus was gone the moment Stealth ended instead of lasting 6
+#   seconds, and Prowl, Shadowmeld, Vanish, Into Darkness and other stealths did not give it. Every stealth counts now.
+# - Overkill (40422; 58426): its 20 seconds after plain Stealth were lost for the same reason. Same repair.
+# - Ghostly Strike (40426; 14278, 1464278): the dagger bonus is 44% (180% weapon damage), not 50%.
+# - Recuperate (42107): the Mystic Enchant 1398232 gets its script (a kill extends Recuperate to its longest time).
+Write-Host "Patch: ability review batch 106 B (Master of Subtlety, Overkill, Ghostly Strike, Recuperate enchant)"
+& {
+function Edit-B106B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B106B "core/src/server/game/Spells/Auras/SpellAuras.cpp" @(
+    , @(@'
+                        if (trackerInfo && !trackerInfo->HasAura(SPELL_AURA_PERIODIC_DUMMY))
+                        {
+'@, @'
+                        // Wildcard (patch 55): 31666 only shortens the buff, keep the buff (review batch 106)
+                        if (trackerInfo && trackerInfo->HasAnyAura()
+                                && !trackerInfo->HasAura(SPELL_AURA_PERIODIC_DUMMY))
+                        {
+'@)
+    , @(@'
+                        if (!trackerInfo->HasAura(SPELL_AURA_PERIODIC_DUMMY))
+                            target->RemoveAurasDueToSpell(sSpellMgr->GetSpellTwinFor(58427, aurEff->GetId()));
+'@, @'
+                        // Wildcard (patch 55): 58428 only shortens the buff as well (review batch 106)
+                        if (trackerInfo->HasAnyAura() && !trackerInfo->HasAura(SPELL_AURA_PERIODIC_DUMMY))
+                            target->RemoveAurasDueToSpell(sSpellMgr->GetSpellTwinFor(58427, aurEff->GetId()));
+'@)
+    , @(@'
+}
+
+bool Aura::CanBeAppliedOn(Unit* target)
+{
+'@, @'
+
+    // Wildcard (patch 55): Master of Subtlety counts for every stealth; its 6 seconds start when the last one ends
+    // (review batch 106)
+    if (GetSpellInfo()->HasAura(SPELL_AURA_MOD_STEALTH) && target->IsPlayer())
+    {
+        Aura* wcmeSubtlety = target->GetAura(31665);
+        if (apply || target->HasStealthAura())
+        {
+            AuraEffect const* wcmeTalent = target->GetAuraEffectOfRankedSpellOrTwin(31221, 0);
+            if (wcmeTalent && wcmeSubtlety && !wcmeSubtlety->IsPermanent())
+            {
+                wcmeSubtlety->SetMaxDuration(-1);
+                wcmeSubtlety->SetDuration(-1);
+            }
+            else if (wcmeTalent && !wcmeSubtlety && apply)
+            {
+                int32 amount = wcmeTalent->GetAmount();
+                target->CastCustomSpell(target, 31665, &amount, nullptr, nullptr, true, nullptr, wcmeTalent);
+            }
+        }
+        else if (wcmeSubtlety && wcmeSubtlety->IsPermanent())
+        {
+            wcmeSubtlety->SetMaxDuration(6000);
+            wcmeSubtlety->SetDuration(6000);
+        }
+    }
+}
+
+bool Aura::CanBeAppliedOn(Unit* target)
+{
+'@)
+)
+
+Edit-B106B "core/src/server/game/Spells/SpellEffects.cpp" @(
+    , @(@'
+                                AddPct(totalDamagePercentMod, 50.0f);
+'@, @'
+                                // Wildcard (patch 55): Ghostly Strike 180% with a dagger, x1.44 (review batch 106)
+                                AddPct(totalDamagePercentMod,
+                                    m_spellInfo->SpellFamilyFlags[0] & 0x4000000 ? 44.0f : 50.0f);
+'@)
+)
+
+Edit-B106B "core/src/server/scripts/Spells/spell_rogue.cpp" @(
+    @(@'
+// -51625 - Deadly Brew
+'@, @'
+// Wildcard (patch 55): 1398232 - Recuperate (Mystic Enchant): a kill worth experience or honor gives the running
+// Recuperate (2315425) its five point time (review batch 106)
+class spell_wcme_b106b_recuperate_kill : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b106b_recuperate_kill);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ 2315425 });
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        Aura* recuperate = target->GetAura(2315425, target->GetGUID());
+        if (!recuperate)
+            return;
+
+        int32 const maxDuration = recuperate->GetSpellInfo()->GetMaxDuration();
+        if (recuperate->GetDuration() >= maxDuration)
+            return;
+
+        recuperate->SetDuration(maxDuration, true);
+        recuperate->SetMaxDuration(recuperate->GetDuration());
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b106b_recuperate_kill::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// -51625 - Deadly Brew
+'@),
+    @(@'
+    RegisterSpellScript(spell_rog_cut_to_the_chase);
+'@, @'
+    RegisterSpellScript(spell_rog_cut_to_the_chase);
+    RegisterSpellScript(spell_wcme_b106b_recuperate_kill);
+'@)
+)
+}

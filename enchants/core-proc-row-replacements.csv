@@ -120,3 +120,6 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -47230,Fel Synergy,0x0,0,0x51150,0,,"replaced 22 Dec (file 423): chance same (50 and 100 per rank); every school but Physical, melee abilities added; no doubling; restored by 000-reset",
 -974,Earth Shield,0x0,0,0x0,0,100,"replaced 22 Dec (file 424): only the cooldown, 3 sec instead of 3.5; no doubling; restored by 000-reset",
 -30881,Nature's Guardian,0x0,0,0x222a8,0,100,"replaced 22 Dec (file 424): no periodic damage, triggered hits count; no doubling; restored by 000-reset",
+-29723,Sudden Death,0x0,0,0x154,4/8/12,0,"replaced 22 Dec (file 425): row and client data both have chance 0, so it never went off; ours are rows 29723, 29725 and 29724 with 4, 8 and 12 percent; restored by 000-reset","-29723,0,4,0,0,0,0,1,2,0,0,0,0,0,0,0"
+-29834,Second Wind,0x0,0,0x2AAA8,0,100,"replaced 22 Dec (file 425): same proc without damage ticks, which rank 2 counted; restored by 000-reset","-29834,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0"
+52437,Sudden Death (buff),0x10,0,0x10,0,101,"replaced 22 Dec (file 425): spent when Execute is cast, not after it, so its own hit can grant a new one; restored by 000-reset","52437,1,4,536870912,0,0,16,0,4,0,0,0,0,0,0,0"
