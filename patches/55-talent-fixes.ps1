@@ -41556,3 +41556,774 @@ Edit-B88B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 89 group A (22 Dec 2026). Data in the batch's sql/enchants file.
+# - Freedom by Death (37346, 283360; Legendary 954128): the damage and healing buff never came. The hook watched direct
+#   damage, but Shadow Word: Death's backlash (32409, 1132409) reaches its caster as a damage tick one second later, and
+#   the tick hook skipped damage from yourself. The tick now grants it. Hex (silence and pacify in one aura) counts as
+#   crowd control too.
+# - Group Think (37213, 282009; enchants 81453, 1581626): a Raise Dead ghoul that is a guardian, not a pet (without Master
+#   of Ghouls), did not get the bonus although the text counts a summoned ghoul.
+# - Growing Light (36425, 270661): a splash heal on a party member was copied to the Beacon of Light target by the Beacon
+#   itself, and that copy splashed again, and so on: dozens of small heals from one cast. A splash no longer starts
+#   another one.
+# - Holy Ground (37184, 281788; Epic 81315): direct heals of spells that also heal over time (Regrowth, Riptide) did not
+#   splash, Drain Life's ticks did, and the splash could reach six allies instead of five.
+# - Locust Ranger (36501, 271746): always fired the stock Wild Quiver's shot (60% weapon damage). It now fires the shot of
+#   the Wild Quiver the player has (80% for the Reborn talent), and asks for the talent itself.
+Write-Host ("Patch: ability review batch 89 group A (Freedom by Death, Group Think, Growing Light, Holy Ground," +
+    " Locust Ranger)")
+& {
+function Edit-B89A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B89A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @(@'
+        unit->HasAuraType(SPELL_AURA_MOD_SILENCE) || unit->HasAuraType(SPELL_AURA_MOD_PACIFY);
+'@, @'
+        unit->HasAuraType(SPELL_AURA_MOD_SILENCE) || unit->HasAuraType(SPELL_AURA_MOD_PACIFY) ||
+        unit->HasAuraType(SPELL_AURA_MOD_PACIFY_SILENCE); // Hex (batch 89 group A)
+'@)
+    , @(@'
+        if (!player || !(attacker->IsPet() || attacker->IsCharmed() || attacker == player->GetPet()))
+'@, @'
+        // 26125: Raise Dead's ghoul, a guardian without Master of Ghouls (batch 89 group A)
+        if (!player || !(attacker->IsPet() || attacker->IsCharmed() || attacker == player->GetPet() ||
+            attacker->GetEntry() == 26125))
+'@)
+    , @(@'
+        if (target && attacker && damage && target != attacker)
+            damage = uint32(std::min<int64>(UINT32_MAX, Common(target, attacker, spellInfo, damage, true)));
+    }
+'@, @'
+        if (target && attacker && damage && target != attacker)
+            damage = uint32(std::min<int64>(UINT32_MAX, Common(target, attacker, spellInfo, damage, true)));
+        else if (target && target == attacker && damage && spellInfo)
+            FreedomByDeath(target, spellInfo);
+    }
+
+    // The backlash of your own Shadow Word: Death is a damage tick (32409, 1132409; batch 89 group A).
+    static void FreedomByDeath(Unit* target, SpellInfo const* spellInfo)
+    {
+        if (!WcmeNamed(spellInfo, "Shadow Word: Death") || !WcmeHasCrowdControl(target))
+            return;
+        if (target->HasAura(954128))
+            target->CastSpell(target, 954129, true);
+        else if (target->HasAura(283360))
+            target->CastSpell(target, 283361, true);
+    }
+'@)
+    , @(@'
+            if (WcmeNamed(spellInfo, "Shadow Word: Death") && WcmeHasCrowdControl(target))
+            {
+                if (target->HasAura(954128))
+                    target->CastSpell(target, 954129, true);
+                else if (target->HasAura(283360))
+                    target->CastSpell(target, 283361, true);
+            }
+            return;
+'@, @'
+            FreedomByDeath(target, spellInfo);
+            return;
+'@)
+    , @(@'
+        Unit* caster = heal.GetHealer();
+        Unit* target = heal.GetTarget();
+        SpellInfo const* info = heal.GetSpellInfo();
+        if (!caster || !caster->IsPlayer() || !target || !info || info->Id == 270665 || !heal.GetHeal() ||
+'@, @'
+        // A splash can come back as the Beacon's own copy of it: that copy must not splash again (batch 89 group A).
+        static thread_local bool splashing = false;
+        if (splashing)
+            return;
+        Unit* caster = heal.GetHealer();
+        Unit* target = heal.GetTarget();
+        SpellInfo const* info = heal.GetSpellInfo();
+        if (!caster || !caster->IsPlayer() || !target || !info || info->Id == 270665 || !heal.GetHeal() ||
+'@)
+    , @(@'
+        uint8 count = 0;
+        for (Unit* ally : allies)
+            if (count++ < 3)
+                caster->CastCustomSpell(270665, SPELLVALUE_BASE_POINT0, amount, ally, true);
+'@, @'
+        uint8 count = 0;
+        splashing = true;
+        for (Unit* ally : allies)
+            if (count++ < 3)
+                caster->CastCustomSpell(270665, SPELLVALUE_BASE_POINT0, amount, ally, true);
+        splashing = false;
+'@)
+    , @(@'
+        if (!target || !healer || !spellInfo || !heal || _splashing || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL))
+            return;
+'@, @'
+        if (!target || !healer || !spellInfo || !heal || _splashing)
+            return;
+        // Direct heals only: no heal or leech ticks, but the direct part of Regrowth or Riptide (batch 89 group A).
+        if (spellInfo->HasAura(SPELL_AURA_PERIODIC_LEECH) || (WcmeLastHealTick.amount == &heal &&
+            WcmeLastHealTick.spell == spellInfo && WcmeLastHealTick.target == target && WcmeLastHealTick.healer == healer))
+            return;
+'@)
+    , @(@'
+                        if (ally != target)
+                            splashes.emplace_back(ally, heal * 5 / 100);
+'@, @'
+                        if (ally != target && splashes.size() < 5)
+                            splashes.emplace_back(ally, heal * 5 / 100);
+'@)
+)
+
+Edit-B89A 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    , @(@'
+    void OnBeforeHealAbsorb(HealInfo& heal) override
+    {
+        Unit* caster = heal.GetHealer();
+        Unit* target = heal.GetTarget();
+        SpellInfo const* info = heal.GetSpellInfo();
+        if (!caster || !caster->IsPlayer() || !target || !info || info->Id == 270665 || !heal.GetHeal() ||
+'@, @'
+    void OnBeforeHealAbsorb(HealInfo& heal) override
+    {
+        // Wildcard (patch 55): a splash can come back as the Beacon's own copy of it: that copy must not splash again.
+        static thread_local bool splashing = false;
+        if (splashing)
+            return;
+        Unit* caster = heal.GetHealer();
+        Unit* target = heal.GetTarget();
+        SpellInfo const* info = heal.GetSpellInfo();
+        if (!caster || !caster->IsPlayer() || !target || !info || info->Id == 270665 || !heal.GetHeal() ||
+'@)
+    , @(@'
+        for (Unit* ally : allies)
+        {
+            if (count++ == 3)
+                break;
+            caster->CastCustomSpell(270665, SPELLVALUE_BASE_POINT0, amount, ally, true);
+        }
+'@, @'
+        splashing = true;
+        for (Unit* ally : allies)
+        {
+            if (count++ == 3)
+                break;
+            caster->CastCustomSpell(270665, SPELLVALUE_BASE_POINT0, amount, ally, true);
+        }
+        splashing = false;
+'@)
+)
+
+Edit-B89A 'core/src/server/coa/AscensionWildcardCardRestoration.cpp' @(
+    , @(@'
+class aura_wildcard_card_restoration : public AuraScript
+{
+'@, @'
+// Wildcard (patch 55): the shot of the player's own Wild Quiver talent (the Reborn one when both are known), 0 without it.
+uint32 WildQuiverShot(Unit* owner)
+{
+    uint32 shot = 0;
+    for (AuraEffect const* effect : owner->GetAuraEffectsByType(SPELL_AURA_PROC_TRIGGER_SPELL))
+        if (CardName(effect->GetSpellInfo()) == "Wild Quiver")
+            shot = std::max(shot, effect->GetSpellInfo()->Effects[effect->GetEffIndex()].TriggerSpell);
+    return shot;
+}
+class aura_wildcard_card_restoration : public AuraScript
+{
+'@)
+    , @(@'
+                    CardAura(owner, "Wild Quiver") && CardAura(target, "Serpent Sting", owner->GetGUID());
+'@, @'
+                    WildQuiverShot(owner) && CardAura(target, "Serpent Sting", owner->GetGUID());
+'@)
+    , @(@'
+            case 271746: CardCast(owner, target, 53254, effect); break;
+'@, @'
+            case 271746: CardCast(owner, target, WildQuiverShot(owner), effect); break;
+'@)
+)
+}
+
+# ---- Ability review, batch 89 group B (22 Dec 2026). The batch's other fixes are data (sql/enchants).
+# - Overload Mastery (talent 37125, 281411; also the enchant Lightning Mastery 81140): the second strike looked for spells
+#   named exactly Lightning Bolt or Chain Lightning, so the hits of the Lightning Overload talent, which carry a longer
+#   name (45284, 45297), never set it off though the text says so. They count now, and so do Energy Bolt and
+#   Fulmination, which go by those spells' modifiers.
+# - Mending Hands (talent 37176, 281724; also the enchant 81297): the allies around the target got the healing of Lay on
+#   Hands but not the mana its later ranks restore. They get both now.
+# - Overflow (talent 36626, 273415): its own text at last (it was linked to another enchant of the same name): a direct
+#   Nature heal with a cast time also heals the most injured other party or raid member within 8 yards of its target
+#   for 30% of the amount, once per cast (Chain Heal: from its first target). The old link stays in file 003 and is
+#   passed over by the new server (SpellMgr::LoadSpellLinked), so the talent never stands empty before the build.
+Write-Host ("Patch: ability review batch 89 group B (Overload Mastery with Lightning Overload, Mending Hands mana," +
+    " Overflow's own text)")
+& {
+function Edit-B89B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B89B 'core/src/server/game/Spells/SpellMgr.cpp' @(
+    , @("        if (type) //we will find a better way when more types are needed`n",
+        ("        // Wildcard (patch 55): Overflow does its own text now, no longer a twin's (batch 89 group B).`n" +
+        "        if (type == 2 && trigger == 273415 && effect == 1571951)`n            continue;`n`n" +
+        "        if (type) //we will find a better way when more types are needed`n"))
+)
+
+Edit-B89B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @("static thread_local bool WcmeInLightningEcho = false;`n",
+@'
+static thread_local bool WcmeInLightningEcho = false;
+
+// Wildcard (patch 55): ability review batch 89 group B (22 Dec 2026).
+namespace WcmeB89B
+{
+static constexpr uint32 Overflow = 273415;
+static constexpr uint32 OverflowHeal = 1571952;
+static constexpr float OverflowYards = 8.0f;
+
+// Lightning Bolt and Chain Lightning with their "(Lightning Overload)" copies, and the spells that use their modifiers.
+static bool IsLightningCast(SpellInfo const* info)
+{
+    if (info->SpellFamilyName != SPELLFAMILY_SHAMAN || !(info->SpellFamilyFlags[0] & 0x3) || !info->SpellName[0])
+        return false;
+    std::string_view const name = info->SpellName[0];
+    return name.starts_with("Lightning Bolt") || name.starts_with("Chain Lightning") ||
+        name.starts_with("Energy Bolt") || name.starts_with("Fulmination");
+}
+
+static void RestoreMana(Unit* caster, Unit* ally, SpellInfo const* info)
+{
+    SpellEffectInfo const& effect = info->Effects[EFFECT_1];
+    if (effect.Effect == SPELL_EFFECT_ENERGIZE && effect.MiscValue == POWER_MANA && ally->GetMaxPower(POWER_MANA))
+        caster->EnergizeBySpell(ally, info->Id, uint32(std::max(0, effect.CalcValue(caster))), POWER_MANA);
+}
+
+static bool IsNatureHealWithCastTime(SpellInfo const* info)
+{
+    return (info->GetSchoolMask() & SPELL_SCHOOL_MASK_NATURE) && info->IsPositive() && !info->IsChanneled() &&
+        info->CastTimeEntry && info->CastTimeEntry->CastTime > 0;
+}
+
+static void HealOneMore(Unit* caster, Unit* healed, int32 amount)
+{
+    SpellInfo const* overflow = sSpellMgr->GetSpellInfo(OverflowHeal);
+    if (!overflow || amount <= 0)
+        return;
+    Unit* other = nullptr;
+    for (Unit* ally : WcmeAlliesNear(caster, healed, OverflowYards, 40))
+        if (ally != healed && ally->IsInRaidWith(caster) && (!other || ally->GetHealthPct() < other->GetHealthPct()))
+            other = ally;
+    if (!other)
+        return;
+    HealInfo extra(caster, other, uint32(amount), overflow, overflow->GetSchoolMask());
+    caster->HealBySpell(extra);
+}
+}
+
+'@),
+    @(("        if (damage && !WcmeInLightningEcho && WcmeNamedAny(info, { `"Lightning Bolt`", `"Chain Lightning`" }) &&`n" +
+        "            info->SpellFamilyName == SPELLFAMILY_SHAMAN)`n"),
+        "        if (damage && !WcmeInLightningEcho && WcmeB89B::IsLightningCast(info))`n"),
+    @(("                    HealInfo healInfo(caster, ally, healing, info, info->GetSchoolMask());`n" +
+        "                    caster->HealBySpell(healInfo);`n                }`n            _inMending = false;`n        }`n"),
+@'
+                    HealInfo healInfo(caster, ally, healing, info, info->GetSchoolMask());
+                    caster->HealBySpell(healInfo);
+                    WcmeB89B::RestoreMana(caster, ally, info);
+                }
+            _inMending = false;
+        }
+        if (healing && caster->HasAura(WcmeB89B::Overflow) && WcmeB89B::IsNatureHealWithCastTime(info))
+        {
+            // Once per cast: only from the ally the heal was aimed at, not from each Chain Heal jump.
+            AuraEffect const* share = caster->GetAuraEffect(WcmeB89B::Overflow, EFFECT_0);
+            if (share && spell->m_targets.GetUnitTarget() == target)
+                WcmeB89B::HealOneMore(caster, target, int32(CalculatePct(int64(healing), share->GetAmount())));
+        }
+
+'@)
+)
+}
+
+# ---- Ability review, batch 90 group A (22 Dec 2026). Data in the batch's sql/enchants file.
+# - Plague Bearer (36403, 270354; enchant copy 81399): its Rabies (270356, 81401) raises all damage from its caster, but
+#   the core counted only druid spells and no swings. It now counts every spell, swing and shot of the caster.
+# - Photosynthesis (37732, 287852): only druid heals over time could make Lifebloom bloom. The text says Nature heals over
+#   time, so another class's (Riptide) now count too.
+# - Raising Hell (37112, 281336; enchant copy 81096): any pet copied Hellfire, a beast or ghoul too. The text says demon.
+Write-Host "Patch: ability review batch 90 group A (Rabies, Photosynthesis, Raising Hell)"
+& {
+function Edit-B90A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B90A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    ,@(@'
+    if (GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER && (m_spellInfo->Id == 272848 || m_spellInfo->Id == 1571220))
+        return true;
+'@, @'
+    if (GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER && (m_spellInfo->Id == 272848 || m_spellInfo->Id == 1571220))
+        return true;
+    // Wildcard (patch 55): Plague Bearer's Rabies raises all of its caster's damage, not only druid spells.
+    if (GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER && (m_spellInfo->Id == 270356 || m_spellInfo->Id == 81401))
+        return true;
+'@)
+)
+
+Edit-B90A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    ,@(@'
+            if (aurEff->GetId() == 272848 || aurEff->GetId() == 1571220)
+                return attacker && attacker->GetGUID() == aurEff->GetCasterGUID();
+'@, @'
+            if (aurEff->GetId() == 272848 || aurEff->GetId() == 1571220)
+                return attacker && attacker->GetGUID() == aurEff->GetCasterGUID();
+            // Wildcard (patch 55): so does Plague Bearer's Rabies.
+            if (aurEff->GetId() == 270356 || aurEff->GetId() == 81401)
+                return attacker && attacker->GetGUID() == aurEff->GetCasterGUID();
+'@)
+)
+
+Edit-B90A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    ,@('player->HasAura(287852) && spellInfo->SpellFamilyName == SPELLFAMILY_DRUID &&',
+        'player->HasAura(287852) &&')
+    ,@('demon->IsAlive() && demon->GetName() != "Infernal")',
+        "demon->IsAlive() && demon->GetName() != `"Infernal`" &&`n                demon->GetCreatureType() == CREATURE_TYPE_DEMON)")
+)
+}
+
+# ---- Ability review, batch 90 group B (22 Dec 2026; wave 1 re-check). Its sql/enchants rows bind the scripts.
+# - Scorched Ground (talent 37319, 283200): a Living Bomb explosion casts the Flamestrike the Hero knows (in Random
+#   mode, the rank for the Hero's level), at most once every 8 sec. It used to borrow the fire patch of another
+#   enchant (911162), known Flamestrike or not.
+# - Shadow Visions (talent 36567, 272524): its own three effects instead of twin 1570700's: Devouring Plague also
+#   explodes, Vampiric Touch marks the target for 20% more Shadow damage of every kind, and Mind Blast grants Psychic
+#   Surge (25% more Mind Flay and Mind Sear damage, 1% less after each hit).
+# - Shadow of Death (talent 36591, 272816): Shadowstep readies the next Ambush or Ravage, which adds 75% of its damage as
+#   Shadow damage. It used to play twin 1571172 (30%, Ambush only, and only on a Rupture target).
+# - The three twin links stay in the database and are passed over by the new server (SpellMgr::LoadSpellLinked), so
+#   nothing breaks between the data going live and the build.
+# - Seed of Life (talent 36622): each stack raises the healing of the caster's Bloom. The core compared spell families,
+#   so the bonus went to the caster's priest heals and never to Bloom.
+# - Stay Frosty (talent 37302, 283073): only casts of damaging spells build the chance, not heals and buffs.
+# - Swashbuckler: Bloodsail (talent 37573, 285111): every finishing move counts, not only the damaging ones.
+Write-Host ("Patch: ability review batch 90 group B (Scorched Ground, Shadow Visions, Shadow of Death, Seed of Life," +
+    " Stay Frosty, Bloodsail)")
+& {
+function Edit-B90B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B90B 'core/src/server/game/Spells/SpellMgr.cpp' @(
+    , @("        if (type) //we will find a better way when more types are needed`n",
+        ("        // Wildcard (patch 55): these talents do their own text now, no longer a twin's (batch 90 group B).`n" +
+        "        if (type == 2 && ((trigger == 283200 && effect == 911162) || (trigger == 272524 && effect == 1570700) ||`n" +
+        "            (trigger == 272816 && effect == 1571172)))`n            continue;`n`n" +
+        "        if (type) //we will find a better way when more types are needed`n"))
+)
+
+Edit-B90B 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @("    // Check family name and EffectClassMask`n", (@'
+    // Wildcard (patch 55): Seed of Life raises only its caster's Bloom, a druid spell though the seed is a priest one;
+    // Engulfing Shadows (Shadow Visions) raises all of its caster's Shadow damage, every class's (batch 90 group B).
+    if (m_spellInfo->Id == 273347)
+        return spell->SpellFamilyName == SPELLFAMILY_DRUID && spell->SpellName[LOCALE_enUS] &&
+            std::string_view(spell->SpellName[LOCALE_enUS]) == "Bloom";
+    if (m_spellInfo->Id == 272516 && GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER)
+        return true;
+
+    // Check family name and EffectClassMask
+'@.TrimEnd() + "`n"))
+)
+
+Edit-B90B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @("            case 983110:`n            case 285111:`n                return Damaging(spell) && WcmeSwashbuckling(GetTarget());`n",
+        ("            case 983110:`n                return Damaging(spell) && WcmeSwashbuckling(GetTarget());`n" +
+        "            // Wildcard (patch 55): the talent's text counts every finishing move (batch 90 group B).`n" +
+        "            case 285111:`n                return WcmeSwashbuckling(GetTarget());`n"))
+)
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 90 group B (22 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB90B
+{
+static constexpr uint32 RandomMode = 973827;
+static constexpr uint32 FlamestrikeRank1 = 2120;
+
+static constexpr uint32 SoulFragment = 272514;
+static constexpr uint8 FragmentsNeeded = 6;
+static constexpr uint32 ShadowVisions = 272530;
+static constexpr uint32 EngulfingShadows = 272516;
+static constexpr uint32 DevouringShadows = 272518;
+static constexpr uint32 PsychicSurge = 272520;
+static constexpr int32 PlagueExtension = 12 * IN_MILLISECONDS;
+static constexpr int32 MindBlastPct = 50;
+
+static constexpr uint32 ShadowOfDeath = 272816;
+static constexpr uint32 ShadowInfused = 272821;
+static constexpr uint32 ShadowOfDeathDamage = 272815;
+
+static bool Named(SpellInfo const* info, std::string_view name)
+{
+    char const* const own = info->SpellName[LOCALE_enUS];
+    return own && name == own;
+}
+
+static bool PriestNamed(SpellInfo const* info, std::string_view name)
+{
+    return info->SpellFamilyName == SPELLFAMILY_PRIEST && Named(info, name);
+}
+
+static bool IsMindFlayOrSear(SpellInfo const* info)
+{
+    return PriestNamed(info, "Mind Flay") || PriestNamed(info, "Mind Sear");
+}
+
+static bool Dealt(ProcEventInfo const& eventInfo)
+{
+    DamageInfo const* damage = eventInfo.GetDamageInfo();
+    return damage && damage->GetDamage() + damage->GetAbsorb() > 0;
+}
+
+// The highest Flamestrike the player knows; in Random mode an unlearned one counts at the rank for the level.
+static uint32 FlamestrikeFor(Player const* player)
+{
+    SpellInfo const* best = nullptr;
+    for (auto const& [id, spell] : player->GetSpellMap())
+    {
+        if (spell->State == PLAYERSPELL_REMOVED || !spell->Active)
+            continue;
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(id);
+        if (info && info->SpellFamilyName == SPELLFAMILY_MAGE && !info->IsPassive() && Named(info, "Flamestrike") &&
+            (!best || info->SpellLevel > best->SpellLevel))
+            best = info;
+    }
+    if (!best && player->HasAura(RandomMode))
+    {
+        best = sSpellMgr->GetSpellInfo(FlamestrikeRank1);
+        for (SpellInfo const* rank = best ? best->GetNextRankSpell() : nullptr;
+             rank && rank->SpellLevel <= player->GetLevel(); rank = rank->GetNextRankSpell())
+            best = rank;
+    }
+    return best ? best->Id : 0;
+}
+
+static bool HasDamagingPart(SpellInfo const* info, uint8 depth)
+{
+    for (SpellEffectInfo const& effect : info->GetEffects())
+    {
+        switch (effect.Effect)
+        {
+            case SPELL_EFFECT_SCHOOL_DAMAGE:
+            case SPELL_EFFECT_HEALTH_LEECH:
+            case SPELL_EFFECT_WEAPON_DAMAGE:
+            case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+            case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+            case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+                return true;
+            default:
+                break;
+        }
+        if (effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE) || effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE_PERCENT) ||
+            effect.IsAura(SPELL_AURA_PERIODIC_LEECH))
+            return true;
+        if (depth && effect.IsEffect() && effect.TriggerSpell)
+            if (SpellInfo const* trigger = sSpellMgr->GetSpellInfo(effect.TriggerSpell))
+                if (HasDamagingPart(trigger, depth - 1))
+                    return true;
+    }
+    return false;
+}
+
+// Some damaging spells (Penance, Holy Shock, Judgement, Death Coil) hold only a scripted effect: those count when aimed
+// at an enemy.
+static bool IsDamagingCast(Unit const* caster, ProcEventInfo const& eventInfo)
+{
+    SpellInfo const* info = eventInfo.GetSpellInfo();
+    if (!info)
+        return false;
+    if (HasDamagingPart(info, 2))
+        return true;
+    if (!info->HasEffect(SPELL_EFFECT_DUMMY) && !info->HasEffect(SPELL_EFFECT_SCRIPT_EFFECT))
+        return false;
+    Spell const* spell = eventInfo.GetProcSpell();
+    Unit const* target = spell ? spell->m_targets.GetUnitTarget() : nullptr;
+    return target && caster->IsHostileTo(target);
+}
+}
+
+// Scorched Ground (283200): its proc row lets only Living Bomb explosions through, once every 8 sec.
+class spell_wcme_b90b_scorched_ground : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b90b_scorched_ground);
+
+    uint32 _flamestrike = 0;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player const* player = GetTarget()->ToPlayer();
+        _flamestrike = player && eventInfo.GetActionTarget() ? WcmeB90B::FlamestrikeFor(player) : 0;
+        return _flamestrike != 0;
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        // The explosion is aimed at whoever carried the bomb.
+        Spell const* explosion = eventInfo.GetProcSpell();
+        Unit* bearer = explosion ? explosion->m_targets.GetUnitTarget() : nullptr;
+        if (!bearer)
+            bearer = eventInfo.GetActionTarget();
+        GetTarget()->CastSpell(bearer->GetPositionX(), bearer->GetPositionY(), bearer->GetPositionZ(), _flamestrike,
+            true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b90b_scorched_ground::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b90b_scorched_ground::HandleProc);
+    }
+};
+
+// Shadow Visions (272524): 6 Soul Fragments from Mind Flay damage become Shadow Visions, spent by the next Devouring
+// Plague, Vampiric Touch or Mind Blast that lands. The extra Mind Blast, Mind Flay and Mind Sear damage is in
+// wcme_b90b_damage. Psychic Surge's charges are its percent: 25, one less for each time either spell deals damage.
+class spell_wcme_b90b_shadow_visions : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b90b_shadow_visions);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB90B::SoulFragment, WcmeB90B::ShadowVisions, WcmeB90B::EngulfingShadows,
+            WcmeB90B::DevouringShadows, WcmeB90B::PsychicSurge });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || spell->SpellFamilyName != SPELLFAMILY_PRIEST || !eventInfo.GetActionTarget())
+            return false;
+        if (WcmeB90B::IsMindFlayOrSear(spell))
+            return WcmeB90B::Dealt(eventInfo);
+        return !(eventInfo.GetTypeMask() & PERIODIC_PROC_FLAG_MASK) && GetTarget()->HasAura(WcmeB90B::ShadowVisions) &&
+            (WcmeB90B::Named(spell, "Devouring Plague") || WcmeB90B::Named(spell, "Vampiric Touch") ||
+            WcmeB90B::Named(spell, "Mind Blast"));
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (WcmeB90B::IsMindFlayOrSear(spell))
+        {
+            if (Aura* surge = owner->GetAura(WcmeB90B::PsychicSurge))
+                surge->DropCharge();
+            if (WcmeB90B::Named(spell, "Mind Flay"))
+                AddFragment(owner);
+            return;
+        }
+        if (WcmeB90B::Named(spell, "Mind Blast"))
+        {
+            if (!WcmeB90B::Dealt(eventInfo))
+                return;
+            owner->RemoveAurasDueToSpell(WcmeB90B::ShadowVisions);
+            // Its own flat 1% modifier is off (a dummy in file 408); the damage hook reads the charges.
+            owner->RemoveAurasDueToSpell(WcmeB90B::PsychicSurge);
+            owner->CastSpell(owner, WcmeB90B::PsychicSurge, true);
+            return;
+        }
+        Aura* landed = target->GetAura(spell->Id, owner->GetGUID());
+        if (!landed)
+            return;
+        owner->RemoveAurasDueToSpell(WcmeB90B::ShadowVisions);
+        if (WcmeB90B::Named(spell, "Vampiric Touch"))
+        {
+            owner->CastSpell(target, WcmeB90B::EngulfingShadows, true);
+            return;
+        }
+        landed->SetMaxDuration(landed->GetMaxDuration() + WcmeB90B::PlagueExtension);
+        landed->SetDuration(landed->GetDuration() + WcmeB90B::PlagueExtension);
+        owner->CastSpell(target, WcmeB90B::DevouringShadows, true);
+    }
+
+    void AddFragment(Unit* owner)
+    {
+        owner->CastSpell(owner, WcmeB90B::SoulFragment, true);
+        Aura* fragments = owner->GetAura(WcmeB90B::SoulFragment);
+        if (!fragments || fragments->GetStackAmount() < WcmeB90B::FragmentsNeeded)
+            return;
+        fragments->Remove();
+        owner->AddAura(WcmeB90B::ShadowVisions, owner);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b90b_shadow_visions::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b90b_shadow_visions::HandleProc);
+    }
+};
+
+class wcme_b90b_damage : public UnitScript
+{
+public:
+    wcme_b90b_damage() : UnitScript("wcme_b90b_damage", true,
+        { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    void ModifySpellDamageTaken(Unit* /*target*/, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (damage > 0)
+            if (int32 const bonus = Bonus(attacker, spellInfo))
+                AddPct(damage, bonus);
+    }
+
+    void ModifyPeriodicDamageAurasTick(Unit* /*target*/, Unit* attacker, uint32& damage,
+        SpellInfo const* spellInfo) override
+    {
+        if (damage)
+            if (int32 const bonus = Bonus(attacker, spellInfo))
+                AddPct(damage, bonus);
+    }
+
+private:
+    static int32 Bonus(Unit const* attacker, SpellInfo const* spellInfo)
+    {
+        if (!attacker || !spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_PRIEST || !attacker->IsPlayer())
+            return 0;
+        if (Aura const* surge = attacker->GetAura(WcmeB90B::PsychicSurge))
+            if (WcmeB90B::IsMindFlayOrSear(spellInfo))
+                return surge->GetCharges();
+        if (attacker->HasAura(WcmeB90B::ShadowVisions) && WcmeB90B::Named(spellInfo, "Mind Blast"))
+            return WcmeB90B::MindBlastPct;
+        return 0;
+    }
+};
+
+// Shadow of Death (272816): the Shadowstep half. The Reborn Shadowstep cannot cause procs, so the cast is watched.
+class wcme_b90b_shadowstep : public AllSpellScript
+{
+public:
+    wcme_b90b_shadowstep() : AllSpellScript("wcme_b90b_shadowstep", { ALLSPELLHOOK_ON_CAST }) { }
+
+    void OnSpellCast(Spell* /*spell*/, Unit* caster, SpellInfo const* info, bool /*skipCheck*/) override
+    {
+        if (!info || info->SpellFamilyName != SPELLFAMILY_ROGUE || !(info->SpellFamilyFlags[1] & 0x200) || !caster ||
+            !WcmeB90B::Named(info, "Shadowstep") || !caster->HasAura(WcmeB90B::ShadowOfDeath))
+            return;
+        caster->CastSpell(caster, WcmeB90B::ShadowInfused, true);
+    }
+};
+
+// Shadow of Death (272816): the next Ambush or Ravage that deals damage strikes again for the talent's percent.
+class spell_wcme_b90b_shadow_of_death : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b90b_shadow_of_death);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB90B::ShadowInfused, WcmeB90B::ShadowOfDeathDamage });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || !eventInfo.GetActionTarget() || !WcmeB90B::Dealt(eventInfo))
+            return false;
+        bool const opener = (spell->SpellFamilyName == SPELLFAMILY_ROGUE && WcmeB90B::Named(spell, "Ambush")) ||
+            (spell->SpellFamilyName == SPELLFAMILY_DRUID && WcmeB90B::Named(spell, "Ravage"));
+        return opener && GetTarget()->HasAura(WcmeB90B::ShadowInfused);
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        owner->RemoveAurasDueToSpell(WcmeB90B::ShadowInfused);
+        int32 const amount = std::max<int32>(1, int32(CalculatePct(damage->GetDamage() + damage->GetAbsorb(),
+            aurEff->GetAmount())));
+        SpellCastTargets targets;
+        targets.SetDst(*target);
+        CustomSpellValues values;
+        values.AddSpellMod(SPELLVALUE_BASE_POINT0, amount);
+        owner->CastSpell(targets, sSpellMgr->GetSpellInfo(WcmeB90B::ShadowOfDeathDamage), &values, TRIGGERED_FULL_MASK,
+            nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b90b_shadow_of_death::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b90b_shadow_of_death::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// Stay Frosty (283073): the core's rule counts every magic cast; heals, buffs and other harmless casts stay out.
+class spell_wcme_b90b_stay_frosty : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b90b_stay_frosty);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return !(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST) ||
+            WcmeB90B::IsDamagingCast(GetTarget(), eventInfo);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b90b_stay_frosty::CheckProc);
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    RegisterSpellScript(spell_wcme_b90b_scorched_ground);`n" +
+    "    RegisterSpellScript(spell_wcme_b90b_shadow_visions);`n    new wcme_b90b_damage();`n" +
+    "    new wcme_b90b_shadowstep();`n    RegisterSpellScript(spell_wcme_b90b_shadow_of_death);`n" +
+    "    RegisterSpellScript(spell_wcme_b90b_stay_frosty);`n")
+Set-Content $file $text -NoNewline
+}

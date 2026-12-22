@@ -1,6 +1,6 @@
 enchant,name,quality,core_teaches,own_spell_state,we_teach,status
 850090,Divine Charge,Epic,280260,data only,280262,done (review batch 25)
-850136,Incarnation of Chaos,Epic,280735,data only,280736,queued (option 1)
+850136,Incarnation of Chaos,Epic,280735,data only,280736,done 2026-12-22 (option 1: own spell works through the core, our teach removed; untested)
 850143,Entropic Singularity,Epic,280790,needs code,280791,done (review batch 26)
 850145,Waves of Time,Epic,280820,data only,280822,queued (option 1)
 851992,Locust Shot,Rare,903092,needs code,1569208,done 2026-12-22 (option 1: own spell works, our teach removed; untested)

@@ -21,7 +21,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 -- its own abilities (979232, 277680) work.
 (850090, 280262, 'Divine Charge: teaches working Divine Charge 280262 (teaches, instead of broken 280260)'),
 (850143, 280791, 'Entropic Singularity: teaches working Entropic Singularity 280791 (teaches, instead of broken 280790)'),
-(850136, 280736, 'Incarnation of Chaos: teaches working Incarnation of Chaos 280736 (teaches, instead of broken 280735)'),
 (1591030, 1581052, 'Rain of Arrows: teaches working Rain of Arrows 1581052 (teaches, instead of broken 1581046)'),
 (850145, 280822, 'Waves of Time: teaches working Waves of Time 280822 (teaches, instead of broken 280820)'),
 (1398215, 2304815, 'Bloodbath: teaches working Bloodbath 2304815 (teaches, instead of broken 2304814)'),

@@ -2,7 +2,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 283565,A Quick Death,Epic,202097,needs-code,leftover,unverified,own haste stack from Execute or Kill Shot (action table); twin path replaced by #410,,234-wave2-data-01.sql,"not tested since #410 (the 2026-10-31 pass was through twin 965317, whose link #410 removed)",
 84589,Big Brain Big Muscles,Epic,1176167,needs-code,modifier on a placeholder,verified,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,"2026-10-31 pass: both buffs (Surging from Physical, Growing from Moonfire)",
 118331,Glyph of Ice Block,Uncommon,202755,needs-code,modifier on a placeholder,verified,linked to working twin,56372,001-twin-links.sql,2026-10-31 pass: Ice Block resets Frost Nova,
-283200,Scorched Ground,Epic,202062,needs-code,other placeholder,verified,"linked to twin; twin given proc settings (spell_proc): fires when Living Bomb explodes, once every 8 sec",911162,005-twin-procs.sql,"2026-10-31 pass: applied at the altar, twin present after relog, Living Bomb explosion leaves the fire patch",
+283200,Scorched Ground,Epic,202062,needs-code,other placeholder,unverified,review batch 90: casts your known Flamestrike (next build),911162,408-review-batch90.sql; patches/55-talent-fixes.ps1,,not tested since review batch 90
 81508,Arcane Synergy,Epic,1176060,needs-code,leftover,live,"linked to working twin, own duplicate effect removed (spell_dbc)",282080,004-twin-links-dedup.sql,,
 81497,Atonement,Legendary,1176054,needs-code,leftover,live,linked to working twin,270631,003-twin-links-close.sql,,
 965311,Endless Agony ,Legendary,1178491,needs-code,leftover,live,"linked to working twin, own duplicate effect removed (spell_dbc)",272691,004-twin-links-dedup.sql,,
@@ -61,7 +61,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1329076,Master of Elements,Rare,1013856,needs-code,modifier on a placeholder,live,linked to working twin,929074,003-twin-links-close.sql,,
 978228,Midnight Flames,Legendary,1178693,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",274642,004-twin-links-dedup.sql,,
 84583,Naturally Strong,Epic,1176164,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
-273415,Overflow,Epic,200953,needs-code,modifier on a placeholder,live,linked to working twin,1571951,003-twin-links-close.sql,,
+273415,Overflow,Epic,200953,needs-code,modifier on a placeholder,unverified,"review batch 89: own text (extra ally healed for 30%), no longer the twin",1571951,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 977710,Overflow,Legendary,1178608,needs-code,modifier on a placeholder,live,own design scripted (spell_wcme_overflow; no longer linked to twin 1571951),,032-overflow.sql,,
 281402,Pack Alpha,Epic,201920,needs-code,modifier on a placeholder,unverified,review batch 27: Feral Spirit haste for holders only (stock and CoA); Stormstrike/Lava Lash extend it 1 sec and cut Feral Spirit 3 sec; twin link 1579878 removed; needs the build,,003-twin-links-close.sql; 346-review-batch27.sql; patches/55-talent-fixes.ps1,,
 1180200,Precision Impact,Epic,200725,needs-code,modifier on a placeholder,unverified,"review batch 24: its Fireball/Pyroblast bonus now sees the Meteor burns, and the burn ticks get the Meteor bonus; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1,,
@@ -71,10 +71,10 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84641,Return to the Light,Epic,1176193,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 954641,Scattered Burst,Epic,132131,needs-code,modifier on a placeholder,live,linked to twin; twin given proc settings (spell_proc): fires when Scatter Shot hits,1584647,005-twin-procs.sql,,
 283449,Scattered Burst,Epic,202085,needs-code,modifier on a placeholder,live,linked to twin; twin given proc settings (spell_proc): fires when Scatter Shot hits,1584647,005-twin-procs.sql,,
-965937,Seed of Life,Legendary,1178536,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",273346,004-twin-links-dedup.sql,,
+965937,Seed of Life,Legendary,1178536,needs-code,modifier on a placeholder,unverified,review batch 90: uses 273346: same,273346,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 84619,Seeds of Flame,Epic,1176182,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 84611,Shadow Propellant,Epic,1176178,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
-272816,Shadow of Death,Epic,200884,needs-code,modifier on a placeholder,live,linked to working twin,1571172,003-twin-links-close.sql,,
+272816,Shadow of Death,Epic,200884,needs-code,modifier on a placeholder,unverified,review batch 90: does its own text (next build),1571172,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 1356337,T.N.T.,Rare,1013967,needs-code,modifier on a placeholder,live,linked to working twin,956333,003-twin-links-close.sql,,
 84649,The Dark Magician,Epic,1176197,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 84625,The Natural Order,Epic,1176185,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
@@ -146,9 +146,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 283541,Primal Frenzy,Epic,202094,needs-code,proc on a placeholder,unverified,"own buff chance on Rip and Rake damage only, 15% (spell_proc); twin path replaced by #410",,234-wave2-data-01.sql,,
 1358425,Relentless Strikes,Rare,1013972,needs-code,proc on a placeholder,unverified,review batch 29: works on its own (CoA 1114181); idle while a Relentless Strikes talent rank is held; twin link 914179 removed; needs the build,,003-twin-links-close.sql; 348-review-batch29.sql; patches/55-talent-fixes.ps1,,
 914156,Ruthlessness,Rare,1175700,needs-code,proc on a placeholder,live,linked to working twin,1314161,003-twin-links-close.sql,,
-272524,Shadow Visions,Epic,200849,needs-code,proc on a placeholder,live,linked to working twin,1570700,001-twin-links.sql,,
-283559,Sinister Flurry,Epic,202096,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",965303,004-twin-links-dedup.sql,,
-1585038,Sinister Flurry,Legendary,201223,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",965303,004-twin-links-dedup.sql,,
+272524,Shadow Visions,Epic,200849,needs-code,proc on a placeholder,unverified,review batch 90: does its own text (next build),1570700,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
+283559,Sinister Flurry,Epic,202096,needs-code,proc on a placeholder,unverified,"review batch 90: own numbers, 50% and 130%",965303,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
+1585038,Sinister Flurry,Legendary,201223,needs-code,proc on a placeholder,unverified,review batch 90: own numbers and energy,965303,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 965503,Spell Slinger,Legendary,1178529,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",270804,004-twin-links-dedup.sql,,
 983730,Spot Weakness,Epic,100097,needs-code,proc on a placeholder,live,linked to working twin,285387,003-twin-links-close.sql,,
 84510,Unbounded Spell Slinger,Legendary,1176111,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",1568060,004-twin-links-dedup.sql,,
@@ -165,13 +165,13 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 978727,Unchained,Legendary,1178711,needs-code,transform,live,"linked to working twin, own duplicate effect removed (spell_dbc)",275203,004-twin-links-dedup.sql,,
 271547,Decimation by Pyro,Epic,200742,needs-code,modifier on a placeholder,live (after restart),aura link: Decimation also boosts Pyroblast and Meteor,,007-enchant-actions.sql (part 2),,
 271679,Druidic Storm,Epic,200756,needs-code,modifier on a placeholder,unverified,review batch 88: Bonus only while Nature's Grace is up,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-275463,Fury of the Light,Epic,201198,needs-code,modifier on a placeholder,live (after restart),aura link: Holy crit bonus while Divine Illumination is active,,007-enchant-actions.sql (part 2),,
+275463,Fury of the Light,Epic,201198,needs-code,modifier on a placeholder,unverified,"review batch 89: bonus is Holy only, no longer Fire and Nature",,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 1988300,Omen of Doom,Epic,200816,needs-code,modifier on a placeholder,live (after restart),aura link: Clearcasting raises Arcane and Nature damage (lasts while Clearcasting does),,007-enchant-actions.sql (part 2),,
 276551,Pyroclasmic Shadows,Epic,201337,needs-code,modifier on a placeholder,unverified,aura link: Shadow Bolt and Chaos Bolt boost while Pyroclasm is active; review batch 27: its +25%/+15% vs players modifiers now apply (wcme_kit_target_mods allowlist); needs the build,,007-enchant-actions.sql (part 2); patches/55-talent-fixes.ps1,,
 272255,Total Lunar Eclipse,Epic,200821,needs-code,modifier on a placeholder,live (after restart),aura link: Lunar Eclipse raises Arcane damage,,007-enchant-actions.sql (part 2),,
 299988,Vengeful Plague,Epic,404169,needs-code,modifier on a placeholder,live (after restart),aura link: Blood Plague damage while Seal of Vengeance is active,,007-enchant-actions.sql (part 2),,
 271680,Wrath of the Sun,Epic,200755,needs-code,modifier on a placeholder,live (after restart),aura link: Wrath boost during Solar Eclipse,,007-enchant-actions.sql (part 2),,
-272247,Lunar Frenzy,Epic,200823,needs-code,other placeholder,live (after restart),aura link: entering an Eclipse grants Owlkin Frenzy,,007-enchant-actions.sql (part 2),,
+272247,Lunar Frenzy,Epic,200823,needs-code,other placeholder,unverified,"review batch 89: gives the Owlkin Frenzy buff itself, not the talent rank",,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 283031,Natural Destruction,Epic,202054,needs-code,other placeholder,live (after restart),aura link: Nature's Grace also grants Natural Destruction,,007-enchant-actions.sql (part 2),,
 410400,Natural Destruction,Epic,132077,needs-code,other placeholder,live (after restart),aura link: Nature's Grace also grants Natural Destruction,,007-enchant-actions.sql,,
 299944,Lunar Marksmanship,Epic,404158,needs-code,proc on a placeholder,live (after restart),aura link: Arcane Shot boost during Lunar Eclipse,,007-enchant-actions.sql (part 2),,
@@ -261,7 +261,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 274179,Fingers of Death,Epic,201039,needs-code,proc on a placeholder,live,aura link: gaining Fingers of Frost grants Fingers of Death; action: Ice Lance while Fingers of Death is up grants Touch of Death,,007-enchant-actions.sql (parts 1 and 2),,
 982940,Mayhem,Epic,132633,needs-code,proc on a placeholder,live,"teaches spell 1588745, as its twin does (wcme_enchant_teach)",1591101,006-teach-twins.sql,,
 982448,Razorlash,Epic,132431,needs-code,proc on a placeholder,live,"teaches spell 1587587, as its twin does (wcme_enchant_teach)",1591024,006-teach-twins.sql,,
-276302,Relentless Reflexes,Uncommon,201295,needs-code,proc on a placeholder,live,action: finishing moves grant Relentless Reflexes,,007-enchant-actions.sql (part 1),,
+276302,Relentless Reflexes,Uncommon,201295,needs-code,proc on a placeholder,unverified,review batch 90: no shield or stance needed,,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 983640,Steel Wind,Epic,100080,needs-code,proc on a placeholder,live,"teaches spell 1589621, as its twin does (wcme_enchant_teach)",1591132,006-teach-twins.sql,,
 982890,Syndicate Sniper Shot,Epic,132628,needs-code,proc on a placeholder,live,"teaches spell 1588673, as its twin does (wcme_enchant_teach)",1591100,006-teach-twins.sql,,
 851993,Arcane Slam,Rare,404453,teaches-needs-code,teaches a broken spell,unverified,review batch 83: teaches its own Arcane Slam (903100) only; 903242 teach removed (008),,401-review-batch83.sql; patches/55-talent-fixes.ps1,,
@@ -305,7 +305,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1569697,Hydromancer: Water Bolt,Legendary,201475,teaches-needs-code,teaches a broken spell,live,teaches working Water Bolt (954360) instead (teaches),,008-teach-namesakes.sql,,
 852239,Ice Shock,Rare,404699,teaches-needs-code,teaches a broken spell,unverified,"teaches Ice Shock 274680, which scales with spell power and attack power per combo point since review batch 24 (the 978656 teach row is gone); needs the build",,008-teach-namesakes.sql; 343-review-batch24.sql; patches/55-talent-fixes.ps1,,
 852199,Icy Penance,Rare,404659,teaches-needs-code,teaches a broken spell,unverified,review batch 84: the hidden hit spell the enchant also gave is gone; it teaches only the real spell. Data only (008).,,402-review-batch84.sql; patches/55-talent-fixes.ps1,,
-850136,Incarnation of Chaos,Epic,405066,teaches-needs-code,teaches a broken spell,live,teaches working Incarnation of Chaos (280736) instead (teaches),,008-teach-namesakes.sql,,
+850136,Incarnation of Chaos,Epic,405066,teaches-needs-code,teaches a broken spell,unverified,"review batch 89: teaches only the real ability, no longer the bare buff",,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 850166,Infused Aegis,Epic,405078,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
 852201,Lava Sweep,Rare,404661,teaches-needs-code,teaches a broken spell,unverified,"teaches 271579 (teach of 1568910 removed, 008); Flametongue bonus scripted in patch 55 wave 1 B, needs the build",,217-wave1-general-scripts.sql,,
 852243,Lightning Blade,Rare,404703,teaches-needs-code,teaches a broken spell,partly working,teaches working Lightning Blade (275051) instead (teaches),,008-teach-namesakes.sql,2026-11-03,works; does not have or use charges
@@ -406,8 +406,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81116,Eldritch Knight,Legendary,1175936,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 990200,Elemental Lord,Legendary,100191,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1180750,Energy Surge,Epic,201542,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-954128,Freedom by Death,Epic,1178442,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-283360,Freedom by Death,Uncommon,201713,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+954128,Freedom by Death,Epic,1178442,needs-code,modifier on a placeholder,unverified,review batch 89: buff now comes from the backlash tick (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+283360,Freedom by Death,Uncommon,201713,needs-code,modifier on a placeholder,unverified,review batch 89: buff now comes from the backlash tick (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1134961,Frost Mastery,Legendary,1013873,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 977810,Fury of the Titans,Legendary,1178635,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81420,Glacial Companion,Epic,1176033,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -451,8 +451,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 54811,Glyph of Maul,Rare,554007,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 118018,Glyph of Maul,Uncommon,202598,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 63093,Glyph of Mirror Image,Rare,554224,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-81297,Mending Hands,Epic,1175997,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-281724,Mending Hands,Epic,201957,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+81297,Mending Hands,Epic,1175997,needs-code,other placeholder,unverified,review batch 89: allies get the mana too,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+281724,Mending Hands,Epic,201957,needs-code,other placeholder,unverified,review batch 89: allies get the mana too,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 280325,Raging Zephyr,Epic,405114,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 990055,Snowblind,Legendary,1178946,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81398,Soul Siphoner,Epic,1176020,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -505,7 +505,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1544910,Wraithweaver: Shadow Orbs,Legendary,201564,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1327816,Blessed Recovery,Rare,1013851,needs-code,leftover,unverified,"review batch 65: proc row and spell_wcme_b65a_blessed_recovery_enchant added (rolling heal through 1127818, idle while any Blessed Recovery rank is known); class mask Priest, so not offered to Heroes; needs the build",,383-review-batch65.sql; patches/55-talent-fixes.ps1,,
 81099,Duelist,Epic,1175927,needs-code,leftover,broken,,,,,
-275397,Hot Hands,Epic,201189,needs-code,leftover,broken,,,,,
+275397,Hot Hands,Epic,201189,needs-code,leftover,unverified,review batch 89: works with the Reborn Hot Streak too,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 1575104,Hot Hands,Legendary,200730,needs-code,leftover,broken,,,,,
 918213,Improved Drain Soul,Rare,1175768,needs-code,leftover,broken,,,,,
 277460,Physics in Practice,Epic,202317,needs-code,leftover,broken,,,,,
@@ -581,14 +581,14 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118297,Glyph of Succubus,Uncommon,202744,needs-code,modifier on a placeholder,broken,,,,,
 1571663,Glyph of Surge of Light,Rare,1013904,needs-code,modifier on a placeholder,broken,,,,,
 56247,Glyph of Voidwalker,Rare,554096,needs-code,modifier on a placeholder,broken,,,,,
-81453,Group Think,Epic,1176042,needs-code,modifier on a placeholder,broken,,,,,
-282009,Group Think,Uncommon,202006,needs-code,modifier on a placeholder,broken,,,,,
-270661,Growing Light,Epic,201440,needs-code,modifier on a placeholder,broken,,,,,
+81453,Group Think,Epic,1176042,needs-code,modifier on a placeholder,unverified,review batch 89: Raise Dead ghoul counts too (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
+282009,Group Think,Uncommon,202006,needs-code,modifier on a placeholder,unverified,review batch 89: Raise Dead ghoul counts too (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
+270661,Growing Light,Epic,201440,needs-code,modifier on a placeholder,unverified,review batch 89: splash no longer chains through the Beacon (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 81520,Growing Light,Legendary,1176067,needs-code,modifier on a placeholder,broken,,,,,
 1567585,Guardians of the Grove,Legendary,200858,needs-code,modifier on a placeholder,broken,,,,,
 273425,Healing Seeds,Uncommon,200956,needs-code,modifier on a placeholder,broken,,,,,
-81315,Holy Ground,Epic,1176007,needs-code,modifier on a placeholder,broken,,,,,
-281788,Holy Ground,Epic,201978,needs-code,modifier on a placeholder,broken,,,,,
+81315,Holy Ground,Epic,1176007,needs-code,modifier on a placeholder,unverified,review batch 89: Regrowth and Riptide's direct heals splash; 5 allies at most (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
+281788,Holy Ground,Epic,201978,needs-code,modifier on a placeholder,unverified,review batch 89: Regrowth and Riptide's direct heals splash; 5 allies at most (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 982113,Holy Hell,Rare,1178879,needs-code,modifier on a placeholder,broken,,,,,
 1312848,Ignite,Rare,1013644,needs-code,modifier on a placeholder,broken,,,,,
 990045,Imposing Combo,Epic,1178945,needs-code,modifier on a placeholder,broken,,,,,
@@ -668,14 +668,14 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118800,Glyph of Vigilance,Uncommon,202911,needs-code,other placeholder,broken,,,,,
 118623,Glyph of the Ghoul,Uncommon,202850,needs-code,other placeholder,working (audit),core enchant twin of 58686 plus the file 237 link (audit 12 Dec 2026),,,,
 978217,Hoplite,Legendary,1178685,needs-code,other placeholder,broken,,,,,
-271548,Immolating Backdraft,Uncommon,200743,needs-code,other placeholder,broken,,,,,
+271548,Immolating Backdraft,Uncommon,200743,needs-code,other placeholder,unverified,review batch 89: works with the Reborn Backdraft too,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 997129,Lei Shen's Legacy,Legendary,134882,needs-code,other placeholder,broken,,,,,
 274948,Mastery of the Tide,Epic,201120,needs-code,other placeholder,broken,,,,,
 275963,Necromancer's Touch,Epic,201244,needs-code,other placeholder,broken,,,,,
 273422,Overflowing Cultivation,Epic,200960,needs-code,other placeholder,broken,,,,,
 1412323,Piercing Howl,Rare,1013986,needs-code,other placeholder,broken,,,,,
 979050,Predatory Nature,Epic,132256,needs-code,other placeholder,broken,,,,,
-276273,Preservation,Epic,201281,needs-code,other placeholder,live (after restart),script: Prayer of Preservation grants Preservation; next direct heal uses it (patch 55),,180-talent-code-showcase-4.sql,,needs the build with patch 55 batch 4
+276273,Preservation,Epic,201281,needs-code,other placeholder,unverified,review batch 90: extra heal skips the holder,,408-review-batch90.sql; patches/55-talent-fixes.ps1,,needs the build with patch 55 batch 4
 81128,"Ready, Set, Go!",Epic,1175941,needs-code,other placeholder,broken,,,,,
 81466,Roots of The Forest,Epic,1176045,needs-code,other placeholder,broken,,,,,
 282024,Roots of The Forest,Uncommon,404416,needs-code,other placeholder,broken,,,,,
@@ -726,18 +726,18 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81090,I Have The High Ground,Epic,1175922,needs-code,proc on a placeholder,broken,,,,,
 977764,Ice Lash,Legendary,1178624,needs-code,proc on a placeholder,broken,,,,,
 1316198,Improved Water Shield,Rare,1013717,needs-code,proc on a placeholder,broken,,,,,
-81140,Lightning Mastery,Epic,1175944,needs-code,proc on a placeholder,broken,,,,,
+81140,Lightning Mastery,Epic,1175944,needs-code,proc on a placeholder,unverified,review batch 89: Lightning Overload hits count,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 1356344,Lock and Load,Rare,1013968,needs-code,proc on a placeholder,broken,,,,,
 1348412,Master Shapeshifter,Rare,1013915,needs-code,proc on a placeholder,unverified,"review batch 85: Moonkin Form now raises all spell damage, Cat Form also spell crit",,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
 1180590,Moon's Wrath,Epic,201515,needs-code,proc on a placeholder,broken,,,,,
 983600,Ol' Bloodsurge,Epic,134890,needs-code,proc on a placeholder,broken,,,,,
-281411,Overload Mastery,Epic,201922,needs-code,proc on a placeholder,broken,,,,,
+281411,Overload Mastery,Epic,201922,needs-code,proc on a placeholder,unverified,review batch 89: Lightning Overload hits count,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 983475,Party Recuperation,Epic,134867,needs-code,proc on a placeholder,broken,,,,,
-287852,Photosynthesis,Epic,202387,needs-code,proc on a placeholder,broken,,,,,
+287852,Photosynthesis,Epic,202387,needs-code,proc on a placeholder,unverified,review batch 90: any class's Nature heal over time counts,,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 1337117,Primal Fury,Rare,1013907,needs-code,proc on a placeholder,broken,,,,,
 1577402,Pyroclasmic Shadows,Epic,200803,needs-code,proc on a placeholder,broken,,,,,
-81096,Raising Hell,Epic,1175926,needs-code,proc on a placeholder,broken,,,,,
-281336,Raising Hell,Epic,201912,needs-code,proc on a placeholder,broken,,,,,
+81096,Raising Hell,Epic,1175926,needs-code,proc on a placeholder,unverified,review batch 90: demon pets only,,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
+281336,Raising Hell,Epic,201912,needs-code,proc on a placeholder,unverified,review batch 90: demon pets only,,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 953228,Rapid Recuperation,Rare,1175898,needs-code,proc on a placeholder,broken,,,,,
 285017,Ready for Mayhem,Uncommon,201756,needs-code,proc on a placeholder,broken,,,,,
 951268,Rend and Tear,Rare,1175887,needs-code,proc on a placeholder,unverified,review batch 85: its crit bonus also reaches the elemental bites (next build),,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
@@ -746,7 +746,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81181,Shooting Stars,Epic,1175957,needs-code,proc on a placeholder,broken,,,,,
 984200,Son of Gruul,Legendary,200018,needs-code,proc on a placeholder,broken,,,,,
 983110,Swashbuckler: Bloodsail,Epic,132647,needs-code,proc on a placeholder,broken,,,,,
-285111,Swashbuckler: Bloodsail,Epic,202197,needs-code,proc on a placeholder,broken,,,,,
+285111,Swashbuckler: Bloodsail,Epic,202197,needs-code,proc on a placeholder,unverified,review batch 90: every finishing move counts (next build),,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 997127,Swashbuckler: Bloodsail Captain,Legendary,134877,needs-code,proc on a placeholder,broken,,,,,
 81221,Swashbuckler: Flurry of Blows,Epic,1175973,needs-code,proc on a placeholder,live (after restart),"script spell_wcme_swashbuckling_bonus (049)",,049-epics-3.sql,,
 81219,Swashbuckler: Matched Blows,Epic,1175972,needs-code,proc on a placeholder,live (after restart),"script spell_wcme_swashbuckling_bonus (049)",,049-epics-3.sql,,
@@ -4697,7 +4697,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852449,Loa's Assault,Rare,404909,teaches-ok,,broken,,,,,"not working: Loa's Assault held in review batch 48 (shard pickup not bound to the ability, Echo of Windreaver cannot empower Glaive Toss, no free Slam, colour choices not taught)"
 1591150,Localized Storm,Epic,200457,teaches-ok,,working (audit),,,,,
 852430,Localized Storm,Rare,404890,teaches-ok,,working (audit),,,,,
-271740,Locust Resurgence,Epic,200762,scripted,,working (audit),,,,,
+271740,Locust Resurgence,Epic,200762,scripted,,unverified,review batch 89: elemental Steady Shots count too,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 1180970,Long Arm of the Law,Epic,201578,standard,,working (audit),,,,,
 84567,Long Coalescence,Rare,1176150,standard,,working (audit),,,,,
 84562,Long Shadows,Rare,1176145,standard,,working (audit),,,,,
@@ -5049,8 +5049,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850168,Pillar of Flame,Epic,405013,teaches-ok,,working (audit),,,,,
 282014,Pious Strikes,Epic,202007,standard,,working (audit),,,,,
 852272,Pistol Shot,Rare,404732,teaches-ok,,working (audit),,,,,
-270354,Plague Bearer,Epic,201407,scripted,,working (audit),,,,,
-81399,Plague Bearer,Legendary,1176021,standard,,working (audit),,,,,
+270354,Plague Bearer,Epic,201407,scripted,,unverified,"review batch 90: Rabies raises all your damage, not only druid spells",,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
+81399,Plague Bearer,Legendary,1176021,standard,,unverified,review batch 90: its Rabies too,,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 982125,Plague Spikes,Rare,1178890,standard,,working (audit),,,,,
 288970,Plagueblade Technique,Uncommon,404437,standard,,unverified,review batch 50: only Plague Strike applies Plagueblade (spell_proc); with the build each stack raises your poison and disease damage on the target,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 953298,Point of No Escape,Rare,1175903,standard,,unverified,"review batch 20: its own clause (damage on targets held by your traps, Black Arrow, Counterattack, Concussive Shot) now coded; needs the build",,patches/55-talent-fixes.ps1,,
@@ -5318,7 +5318,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 282019,Relentless Laceration,Epic,202008,standard,,unverified,review batch 51: extra Lacerate stacks live; with the build the bleed is hastened by melee haste instead of spell haste,,patches/55-talent-fixes.ps1,,
 914179,Relentless Strikes,Rare,1175706,standard,,working (audit),,,,,
 1314148,Remorseless Attacks,Rare,1013679,standard,,unverified,review batch 29: no longer triggers while the Remorseless Attacks talent is held (spell_wcme_b29a_remorseless_enchant); needs the build,,348-review-batch29.sql; patches/55-talent-fixes.ps1,,
-273891,Remorseless Execution,Epic,201633,scripted,,working (audit),,,,,
+273891,Remorseless Execution,Epic,201633,scripted,,unverified,"review batch 90: needs Remorseless Attacks or Random mode, as its text says",,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 964993,Renewed Energy,Rare,1175880,standard,,working (audit),,,,,
 1571422,Renewed Through Absolution,Epic,200592,standard,,working (audit),,,,,
 277720,Renewing Light,Epic,202379,standard,,working (audit),,,,,
@@ -5426,7 +5426,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 285460,Searing Rage,Epic,202207,standard,,unverified,"review batch 52: did nothing; with the build Searing Totem hits give 5 rage and a stack, and at 5 stacks the next Lava Lash or Stormstrike deals 50% more; stray druid-spell modifier removed",,370-review-batch52.sql; patches/55-talent-fixes.ps1,,
 285400,Second Sunrise,Uncommon,201868,standard,,working (audit),,,,,
 979725,Secret of the Farstriders,Rare,1178734,standard,,working (audit),,,,,
-273346,Seed of Life,Epic,200943,scripted,,working (audit),,,,,
+273346,Seed of Life,Epic,200943,scripted,,unverified,review batch 90: Bloom bonus works (next build),,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 1571863,Seed of Life,Legendary,200610,scripted,,working (audit),,,,,
 283327,Seeded Shield,Uncommon,201656,standard,,working (audit),,,,,
 84515,Seething Flames,Legendary,1176113,standard,,working (audit),,,,,
@@ -5614,7 +5614,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965561,Static Shock,Rare,1178532,standard,,working (audit),,,,,
 982136,Stay Down,Rare,1178900,standard,,working (audit),,,,,
 1583513,Stay Frosty,Epic,201494,scripted,,working (audit),,,,,
-283073,Stay Frosty,Epic,201877,scripted,,working (audit),,,,,
+283073,Stay Frosty,Epic,201877,scripted,,unverified,"review batch 90: Auto Shot counts, used up by Fingers of Frost",,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 414032,Stay Frosty,Epic,1178399,standard,,working (audit),,,,,
 96267,Steady Arcane Blast,Uncommon,1177982,standard,,working (audit),,,,,
 86996,Steady Astral Recall,Uncommon,1176389,standard,,working (audit),,,,,
