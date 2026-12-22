@@ -47034,3 +47034,65 @@ static void DrawBlood(Unit* owner)
         '        if (WcmeB73A::IsBearSwipe(eventInfo.GetSpellInfo()))')
 )
 }
+
+Write-Host "Patch: ability review batch 111 group B (elemental Talons and Rakes)"
+& {
+function Edit-B111B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+# Twin Fangs (277785): the elemental Talons are Raptor Strike copies.
+Edit-B111B 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+, @(@'
+                return name == "Raptor Strike" || name == "Mongoose Bite" || name == "Counterattack";
+'@, @'
+                // Wildcard (patch 55): the elemental Talons carry Raptor Strike's class flag (review batch 111).
+                return name == "Raptor Strike" || name == "Mongoose Bite" || name == "Counterattack" ||
+                    (info->SpellFamilyFlags[2] & 0x10000);
+'@)
+)
+
+# Glyph of Rake (54821, 118030): the elemental Rakes have visuals of their own.
+Edit-B111B 'core/src/server/scripts/Spells/spell_druid.cpp' @(
+, @(@'
+        if (spellInfo->SpellVisual[0] != 750 || spellInfo->Effects[EFFECT_1].ApplyAuraName != SPELL_AURA_PERIODIC_DAMAGE)
+            return false;
+'@, @'
+        // Wildcard (patch 55): the elemental Rakes, such as Frost Rake, count as Rake (review batch 111).
+        std::string_view const name = spellInfo->SpellName[LOCALE_enUS] ? spellInfo->SpellName[LOCALE_enUS] : "";
+        bool const elementalRake = spellInfo->SpellFamilyName == SPELLFAMILY_DRUID &&
+            (spellInfo->SpellFamilyFlags[0] & 0x1000) && name.ends_with(" Rake");
+        if ((spellInfo->SpellVisual[0] != 750 && !elementalRake) ||
+            spellInfo->Effects[EFFECT_1].ApplyAuraName != SPELL_AURA_PERIODIC_DAMAGE)
+            return false;
+'@)
+)
+
+# Defias Gunslinger (997047): its Raptor Strike part counts the elemental Talons.
+Edit-B111B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+, @(@'
+bool WcmeNamed(SpellInfo const* spell, char const* name)
+{
+    if (!spell || !spell->SpellName[0])
+        return false;
+'@, @'
+bool WcmeNamed(SpellInfo const* spell, char const* name)
+{
+    if (!spell || !spell->SpellName[0])
+        return false;
+    // Wildcard (patch 55): the elemental Talons, such as Flame Talon, count as Raptor Strike (review batch 111).
+    if (std::strcmp(name, "Raptor Strike") == 0 && spell->SpellFamilyName == SPELLFAMILY_HUNTER &&
+        (spell->SpellFamilyFlags[2] & 0x10000))
+        return true;
+'@)
+)
+}
