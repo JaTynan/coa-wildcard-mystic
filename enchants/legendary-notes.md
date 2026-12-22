@@ -105,7 +105,7 @@ patch or the mechanic when there is a chance.
 
 **Status:** changed, awaiting in-game test (through its shot 81449, #171)
 
-**Assumptions:** Fixed through its transformed shot, Explosive Shot (Aimed) 81449: the two extra blasts 1 sec apart are scripted (020-quick-legendaries.sql part 2, #171); the 20% damage-taken part is its data.
+**Assumptions:** Fixed through its transformed shot, Explosive Shot (Aimed) 81449: the two extra blasts 1 sec apart are scripted (020-quick-legendaries.sql part 2, #171); from review batch 98 (file 417 and patch 55) each blast hits once, not twice, and the 20% damage-taken part covers Explosive Shot too.
 
 **Testing:** nothing recorded yet
 
