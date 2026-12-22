@@ -3,30 +3,32 @@
 # MovesPerMinute seconds the world thread looks at each real player out in the open world (alive, not a game master,
 # not resting in a city or inn, not in an instance or sanctuary, not on a flight path, flying mount or boat). With
 # fewer than WildcardNearbyBots bots within Range yards (the player's own group not counted), one free random bot is
-# brought to a creature spawn 130 yards or more from every real player, ahead of the player when they are moving, and
-# walks from there (SQUID's own "go grind" travel) to a spawn 50 to 110 yards from the player (or a point 50 yards
-# short of them), then goes on with its usual life. It stays free: SQUID's own moves, city visits and quests can take
-# it away again, and it is not sent home. Which bot: on its own, out of combat, not in a dungeon, battleground, queue
-# (dungeon finder too), duel, mission or CoA World event, not a player hunter (B0-bot-hunters.ps1 sends those), no
-# real player within Range yards of it, not moved by this in the last CooldownMinutes, and of a level that fits the
-# creatures there (SQUID's own range: up to 1 level below a creature, up to 3 above). Bots on the player's map come
-# first, bots in a capital last. EnemyPct of the moves pick the other faction, never for a player under level 10 or in
-# a home zone of the player's faction, at most one per player every EnemyMinutes, and at most 2 levels above the
-# player. Players on a challenge that a death can end (limited lives or shared fate: Hardcore, Ironman, Nightmare;
-# James, 22 Dec: player fatigue) get no other-faction bot brought near them, nor does anyone within twice Range of
-# them, and the player hunters (B0-bot-hunters.ps1) leave them alone too (AiPlayerbot.WildcardSpareLimitedLives, 0 =
-# no exception). Enemy bots they meet by chance still attack them if they are in a PvP ruleset. The way from the
-# arrival point to the player's area must be walkable (one navmesh path); an unloaded map grid is skipped, so nothing
-# is read from disk. No full Refresh: that is the slow part of SQUID's own moves. At most 8 paths are worked out per
-# pass, all players together, and a pass is skipped after a world tick of 200 ms or more. SQUID's stuck recovery (a
-# bot that gets nowhere for 90 s is teleported to its goal) no longer does so on the way to a grind spot in view of a
-# real player while this is on: the bot picks something else to do. Player hunters included. Once a minute per player,
-# one line in Core\Logs\BotTiming.log: bots in range, bots moved, why others were not, time. Settings:
-# AiPlayerbot.WildcardNearbyBots (0 off), .Range, .MovesPerMinute, .EnemyPct, .EnemyMinutes, .CooldownMinutes;
-# AiPlayerbot.WildcardSpareLimitedLives. Read at server start and on .reload config. New files WildcardNearbyBots.h
-# and WildcardLimitedLives.h; the first is included and registered in SQUID's CoaWorldScripts.cpp. Run by the build
-# from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md. Needs A8-bot-goals.ps1
-# (WildcardGoals.h).
+# brought to a creature spawn in any direction, MinRange yards or more from every real player, and walks from there
+# (SQUID's own "go grind" travel) to another spawn 40 to 120 yards further on, not towards the player (James, 22 Dec:
+# "push the bots further away"), then goes on with its usual life. It stays free: SQUID's own moves, city visits and
+# quests can take it away again, and it is not sent home. Which bot: on its own, out of combat, not in a dungeon,
+# battleground, queue (dungeon finder too), duel, mission or CoA World event, not a player hunter (B0-bot-hunters.ps1
+# sends those), no real player within Range yards of it, not moved by this in the last CooldownMinutes, and of a level
+# that fits the creatures there (SQUID's own range: up to 1 level below a creature, up to 3 above). Bots on the
+# player's map come first, bots in a capital last. EnemyPct of the moves pick the other faction, never for a player
+# under level 10 or in a home zone of the player's faction, at most one every EnemyMinutes for a player and the real
+# players within Range, and at most 2 levels above the player. Bots of a mercenary's own faction attack them too, so
+# every bot brought to a mercenary counts as an enemy: they see few. Players on a challenge that a death can end
+# (limited lives or shared fate: Hardcore, Ironman, Nightmare; James, 22 Dec: player fatigue) get no other-faction bot
+# brought near them, nor does anyone within twice Range of them (no bot at all while that player is a mercenary), and
+# the player hunters (B0-bot-hunters.ps1) leave them alone too (AiPlayerbot.WildcardSpareLimitedLives, 0 = no
+# exception). Enemy bots they meet by chance still attack them if they are in a PvP ruleset. The way from the arrival
+# point to that next spawn must be walkable (one navmesh path); an unloaded map grid is skipped, so nothing is read
+# from disk. No full Refresh: that is the slow part of SQUID's own moves. At most 8 paths are worked out per pass, all
+# players together, and a pass is skipped after a world tick of 200 ms or more. SQUID's stuck recovery (a bot that
+# gets nowhere for 90 s is teleported to its goal) no longer does so on the way to a grind spot in view of a real
+# player while this is on: the bot picks something else to do. Player hunters included. Once a minute per player, one
+# line in Core\Logs\BotTiming.log: bots in range, bots moved, why others were not, time. Settings:
+# AiPlayerbot.WildcardNearbyBots (0 off), .MinRange, .Range, .MovesPerMinute, .EnemyPct, .EnemyMinutes,
+# .CooldownMinutes; AiPlayerbot.WildcardSpareLimitedLives. Read at server start and on .reload config. New files
+# WildcardNearbyBots.h and WildcardLimitedLives.h; the first is included and registered in SQUID's
+# CoaWorldScripts.cpp. Run by the build from the workspace root. Throws if an anchor is gone. Listed in CHANGES.md.
+# Needs A8-bot-goals.ps1 (WildcardGoals.h) and B0-bot-hunters.ps1 (the hunt target check).
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
@@ -164,9 +166,10 @@ Set-Content $file (@'
 namespace
 {
     constexpr float NEARBY_CELL = 100.0f;
-    constexpr float NEARBY_ARRIVE_MIN = 130.0f;    // creatures and players are seen up to 100 yards away
-    constexpr float NEARBY_GOAL_MIN = 50.0f;
-    constexpr float NEARBY_GOAL_MAX = 110.0f;
+    constexpr uint32 NEARBY_UNSEEN = 130;    // creatures and players are seen up to 100 yards away
+    constexpr float NEARBY_WALK_MIN = 40.0f;
+    constexpr float NEARBY_WALK_MAX = 120.0f;
+    constexpr uint32 NEARBY_MERCENARY = 9930874;    // bots of the player's own faction attack a mercenary too
     constexpr float NEARBY_MAX_CLIMB = 60.0f;
     constexpr uint32 NEARBY_SPOT_TRIES = 4;
     constexpr uint32 NEARBY_BOT_TRIES = 6;
@@ -178,7 +181,8 @@ namespace
     struct NearbySettings
     {
         uint32 target = 0;
-        float range = 300.0f;
+        float minRange = 200.0f;
+        float range = 500.0f;
         uint32 passMs = 5000;
         uint32 enemyPct = 15;
         uint64 enemyMs = 600000;
@@ -205,6 +209,7 @@ namespace
         uint32 moved = 0;
         uint32 noBot = 0;
         uint32 noSpot = 0;
+        uint32 held = 0;
         uint64 micros = 0;
         uint64 maxMicros = 0;
         uint64 sinceMs = 0;
@@ -255,7 +260,9 @@ namespace
             auto option = [](char const* name, uint32 value)
             { return sConfigMgr->GetOption<uint32>(std::string("AiPlayerbot.WildcardNearbyBots") + name, value, false); };
             _settings.target = std::min<uint32>(option("", 0), 30);
-            _settings.range = float(std::clamp<uint32>(option(".Range", 300), 200, 400));
+            _settings.range = float(std::clamp<uint32>(option(".Range", 500), 250, 600));
+            _settings.minRange = std::min(float(std::max<uint32>(option(".MinRange", 200), NEARBY_UNSEEN)),
+                _settings.range - 100.0f);
             _settings.passMs = 60000 / std::clamp<uint32>(option(".MovesPerMinute", 12), 1, 30);
             _settings.enemyPct = std::min<uint32>(option(".EnemyPct", 15), 100);
             _settings.enemyMs = uint64(std::min<uint32>(option(".EnemyMinutes", 10), 1440)) * 60000;
@@ -368,10 +375,10 @@ namespace
                 if (nowMs - stats.sinceMs >= 60000)
                 {
                     LOG_INFO("playerbots.timing", "Nearby bots: {} (level {}, zone {}): {:.1f} in range on average over {} "
-                        "checks, {} moved, {} without a fitting bot, {} without a spot; {:.2f} ms a check (max {:.2f})",
+                        "checks, {} moved, {} without a fitting bot, {} without a spot, {} held back; {:.2f} ms a check (max {:.2f})",
                         player->GetName(), uint32(player->GetLevel()), player->GetZoneId(),
                         float(stats.inRange) / stats.passes, stats.passes, stats.moved, stats.noBot, stats.noSpot,
-                        float(stats.micros) / stats.passes / 1000.0f, float(stats.maxMicros) / 1000.0f);
+                        stats.held, float(stats.micros) / stats.passes / 1000.0f, float(stats.maxMicros) / 1000.0f);
                     stats = NearbyStats();
                 }
             }
@@ -427,9 +434,14 @@ namespace
         void BringOne(Player* player, std::vector<Player*> const& humans, std::vector<NearbyCandidate>& candidates,
             NearbyStats& stats, uint64 nowMs)
         {
-            std::vector<NearbySpawn const*> arrivals;
-            std::vector<NearbySpawn const*> goals;
-            SpawnsAround(player, arrivals, goals);
+            bool const mercenary = player->HasAura(NEARBY_MERCENARY);
+            bool const enemyAllowed = EnemyAllowed(player, humans, nowMs);
+            if ((mercenary && !enemyAllowed) || SparedMercenaryNear(player, humans))
+            {
+                ++stats.held;
+                return;
+            }
+            std::vector<NearbySpawn const*> const arrivals = SpawnsAround(player);
             if (arrivals.empty())
             {
                 ++stats.noSpot;
@@ -440,7 +452,7 @@ namespace
             AreaTableEntry const* zone = sAreaTableStore.LookupEntry(player->GetZoneId());
             bool const home = zone && zone->team == (team == TEAM_ALLIANCE ? 2u : 4u);
             bool const enemy = !home && player->GetLevel() >= NEARBY_ENEMY_MIN_LEVEL &&
-                urand(1, 100) <= _settings.enemyPct && EnemyAllowed(player, humans, nowMs);
+                urand(1, 100) <= _settings.enemyPct && enemyAllowed;
             if (enemy)
                 team = team == TEAM_ALLIANCE ? TEAM_HORDE : TEAM_ALLIANCE;
 
@@ -461,7 +473,7 @@ namespace
             {
                 Player* bot = candidates[index].bot;
                 uint32 const level = bot->GetLevel();
-                if (enemy && level > player->GetLevel() + NEARBY_ENEMY_MAX_ABOVE)
+                if ((enemy || mercenary) && level > player->GetLevel() + NEARBY_ENEMY_MAX_ABOVE)
                     continue;
                 std::vector<NearbySpawn const*> fitting;
                 for (NearbySpawn const* spawn : arrivals)
@@ -480,21 +492,17 @@ namespace
                         ++stats.noSpot;
                         return;
                     }
-                    WorldPosition goal;
-                    if (!goals.empty())
-                    {
-                        NearbySpawn const& spot = *goals[urand(0, uint32(goals.size() - 1))];
-                        goal = WorldPosition(player->GetMapId(), spot.x, spot.y, spot.z);
-                    }
-                    else if (!GoalShortOf(player, at, goal))
+                    NearbySpawn const* const next = SpawnBeside(at, arrivals);
+                    if (!next)
                         continue;
+                    WorldPosition const goal(player->GetMapId(), next->x, next->y, next->z);
                     float ground = 0.0f;
                     if (!UsableSpot(player, humans, at, goal, ground))
                         continue;
                     if (Move(bot, player->GetMapId(), at, ground, goal, nowMs))
                     {
                         ++stats.moved;
-                        if (enemy)
+                        if (enemy || mercenary)
                             _enemyAt[player->GetGUID()] = nowMs;
                         candidates[index].bot = nullptr;
                         return;
@@ -505,13 +513,11 @@ namespace
             ++(botTries ? stats.noSpot : stats.noBot);
         }
 
-        void SpawnsAround(Player* player, std::vector<NearbySpawn const*>& arrivals,
-            std::vector<NearbySpawn const*>& goals) const
+        std::vector<NearbySpawn const*> SpawnsAround(Player* player) const
         {
+            std::vector<NearbySpawn const*> spawns;
             float const x = player->GetPositionX(), y = player->GetPositionY(), z = player->GetPositionZ();
             float const reach = _settings.range - 20.0f;
-            bool const moving = player->isMoving();
-            std::vector<NearbySpawn const*> ahead;
             for (int32 cellX = NearbyCellOf(x - reach); cellX <= NearbyCellOf(x + reach); ++cellX)
                 for (int32 cellY = NearbyCellOf(y - reach); cellY <= NearbyCellOf(y + reach); ++cellY)
                 {
@@ -521,57 +527,56 @@ namespace
                     for (NearbySpawn const& spawn : cell->second)
                     {
                         float const distance = player->GetExactDist2d(spawn.x, spawn.y);
-                        if (std::fabs(spawn.z - z) > NEARBY_MAX_CLIMB)
-                            continue;
-                        if (distance >= NEARBY_GOAL_MIN && distance <= NEARBY_GOAL_MAX)
-                            goals.push_back(&spawn);
-                        if (distance < NEARBY_ARRIVE_MIN || distance > reach)
-                            continue;
-                        arrivals.push_back(&spawn);
-                        if (moving && std::cos(player->GetAngle(spawn.x, spawn.y) - player->GetOrientation()) > 0.5f)
-                            ahead.push_back(&spawn);
+                        if (distance >= _settings.minRange && distance <= reach &&
+                            std::fabs(spawn.z - z) <= NEARBY_MAX_CLIMB && player->GetMap()->IsGridLoaded(spawn.x, spawn.y))
+                            spawns.push_back(&spawn);
                     }
                 }
-            if (!ahead.empty())
-                arrivals = std::move(ahead);
+            return spawns;
+        }
+
+        static NearbySpawn const* SpawnBeside(NearbySpawn const& at, std::vector<NearbySpawn const*> const& spawns)
+        {
+            std::vector<NearbySpawn const*> beside;
+            for (NearbySpawn const* spawn : spawns)
+            {
+                float const distance = std::hypot(spawn->x - at.x, spawn->y - at.y);
+                if (distance >= NEARBY_WALK_MIN && distance <= NEARBY_WALK_MAX)
+                    beside.push_back(spawn);
+            }
+            return beside.empty() ? nullptr : beside[urand(0, uint32(beside.size() - 1))];
         }
 
         bool EnemyAllowed(Player* player, std::vector<Player*> const& humans, uint64 nowMs) const
         {
-            auto const last = _enemyAt.find(player->GetGUID());
-            if (last != _enemyAt.end() && nowMs - last->second < _settings.enemyMs)
-                return false;
-            return std::none_of(humans.begin(), humans.end(), [this, player](Player* human)
+            return std::none_of(humans.begin(), humans.end(), [this, player, nowMs](Player* human)
             {
-                return human->GetMapId() == player->GetMapId() &&
-                       human->GetExactDist2d(player) < 2.0f * _settings.range && WildcardLimitedLives::Spared(human);
+                if (human->GetMapId() != player->GetMapId())
+                    return false;
+                float const distance = human->GetExactDist2d(player);
+                auto const last = _enemyAt.find(human->GetGUID());
+                if (distance <= _settings.range && last != _enemyAt.end() && nowMs - last->second < _settings.enemyMs)
+                    return true;
+                return distance < 2.0f * _settings.range && WildcardLimitedLives::Spared(human);
             });
         }
 
-        static bool GoalShortOf(Player* player, NearbySpawn const& at, WorldPosition& goal)
+        bool SparedMercenaryNear(Player* player, std::vector<Player*> const& humans) const
         {
-            float const angle = player->GetAngle(at.x, at.y);
-            float const x = player->GetPositionX() + NEARBY_GOAL_MIN * std::cos(angle);
-            float const y = player->GetPositionY() + NEARBY_GOAL_MIN * std::sin(angle);
-            Map* map = player->GetMap();
-            if (!map->IsGridLoaded(x, y))
-                return false;
-            float const z = map->GetHeight(PHASEMASK_NORMAL, x, y, player->GetPositionZ() + 10.0f);
-            if (z <= INVALID_HEIGHT || std::fabs(z - player->GetPositionZ()) > 20.0f)
-                return false;
-            goal = WorldPosition(player->GetMapId(), x, y, z);
-            return true;
+            return std::any_of(humans.begin(), humans.end(), [this, player](Player* human)
+            {
+                return human->GetMapId() == player->GetMapId() && human->HasAura(NEARBY_MERCENARY) &&
+                       human->GetExactDist2d(player) < 2.0f * _settings.range && WildcardLimitedLives::Spared(human);
+            });
         }
 
         bool UsableSpot(Player* player, std::vector<Player*> const& humans, NearbySpawn const& at,
             WorldPosition const& goal, float& ground)
         {
             for (Player* human : humans)
-                if (human->GetMapId() == player->GetMapId() && human->GetExactDist2d(at.x, at.y) < NEARBY_ARRIVE_MIN)
+                if (human->GetMapId() == player->GetMapId() && human->GetExactDist2d(at.x, at.y) < _settings.minRange)
                     return false;
             Map* map = player->GetMap();
-            if (!map->IsGridLoaded(at.x, at.y))
-                return false;
             ground = map->GetHeight(PHASEMASK_NORMAL, at.x, at.y, at.z + 2.0f);
             if (ground <= INVALID_HEIGHT || std::fabs(ground - at.z) > 3.0f ||
                 map->IsInWater(PHASEMASK_NORMAL, at.x, at.y, ground, player->GetCollisionHeight()))
