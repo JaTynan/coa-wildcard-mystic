@@ -124,6 +124,13 @@ def tranquility_text(pulse):
             f'$d. You must channel to keep it up.')
 
 
+# Steady Shot, the 8 stock ranks (56641 to 57309). Its shot also adds 10% of ranged attack power (the core's bonus row on
+# 56641 and 34120 to 49052), which no rank's text named. The number stays and the tooltip names it (22 Dec 2026).
+STEADY_SHOT_RANKS = (56641, 34120, 49051, 49052, 57306, 57307, 57308, 57309)
+STEADY_SHOT_TEXT = ('Takes careful aim and deals $s3% weapon damage plus ${$m1+$RAP*0.1}. A slowed target takes $s2 more '
+                    'damage.')
+
+
 # Disease pull rework (patches/C2-disease-pull-rework.ps1), James, 12 Dec 2026: Pestilence (50842) spreads every disease
 # and Glyph of Scourge Strike (stock 58642, Mystic Enchant 118595) extends every disease. Each line is added after the
 # client's own text, which stays as it is.
@@ -185,5 +192,6 @@ TEXTS.update({spell: {170: glyph_of_scourge_strike_text} for spell in (58642, 11
 TEXTS.update({spell: {170: POWER_WORD_SHIELD_TEXT} for spell in POWER_WORD_SHIELD_RANKS})
 TEXTS.update({spell: {170: FLASH_HEAL_TEXT} for spell in FLASH_HEAL_RANKS})
 TEXTS.update({spell: {170: tranquility_text(pulse)} for spell, pulse in TRANQUILITY_RANKS})
+TEXTS.update({spell: {170: STEADY_SHOT_TEXT} for spell in STEADY_SHOT_RANKS})
 TEXTS.update({spell: {170: hailstorm_text, 187: hailstorm_debuff(hit)} for spell, hit in HAILSTORM_HITS.items()})
 TEXTS.update({spell: {187: fire_storm_debuff} for spell in FIRE_STORM_RANKS})

@@ -2,7 +2,7 @@ spell,name,quality,status,audit,tracker status,pull requests,first build with th
 84805,Abiding Fel Energy,Legendary,"changed, awaiting in-game test",standard,working (audit),#178,build53,build53,2026-11-20,2026-11-18,,,,,,
 991030,Adorned by Light,Legendary,works (checked in #171),needs-code,live,#178,build53,build53,2026-11-20,2026-11-18,,,Its spread is already coded in Hand of the Adorned.,,,
 1134967,Affliction Mastery,Legendary,unchanged: working (audit),standard,working (audit),,,,,,,,,,,
-81448,Aimed Explosive Shot,Legendary,"changed, awaiting in-game test (through its shot 81449, #171)",needs-code,broken,,,,,,,,"Fixed through its transformed shot, Explosive Shot (Aimed) 81449: the two extra blasts 1 sec apart are scripted (020-quick-legendaries.sql part 2, #171); the 20% damage-taken part is its data.",,,
+81448,Aimed Explosive Shot,Legendary,"changed, awaiting in-game test (through its shot 81449, #171)",needs-code,broken,,,,,,,,"Fixed through its transformed shot, Explosive Shot (Aimed) 81449: the two extra blasts 1 sec apart are scripted (020-quick-legendaries.sql part 2, #171); from review batch 98 (file 417 and patch 55) each blast hits once, not twice, and the 20% damage-taken part covers Explosive Shot too.",,,
 1398218,Air Ascendance,Legendary,unchanged: working (audit),teaches-ok,working (audit),,,,,,,,,,,
 84512,Amal'thazad's Curse,Legendary,"changed, awaiting in-game test",standard,working (audit),#178,build53,build53,2026-11-20,2026-11-18,,,,,,
 1572215,Ambidextrous,Legendary,unchanged: working (audit),standard,working (audit),,,,,,,,,,,

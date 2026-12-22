@@ -43337,3 +43337,121 @@ Edit-B97 'core/src/server/scripts/Spells/spell_hunter.cpp' @(
     @($register, ($rapid + "`n`n" + $register + "    RegisterSpellScript(spell_wcme_b97_rapid_killing);`n"))
 )
 }
+
+# ---- Ability review, batch 98 (22 Dec 2026). Hunter. The data parts are in sql/enchants/417-review-batch98.sql.
+# - Readiness (ability 40625, 23989): it cleared a whole cooldown category, so Silencing Shot's shared interrupt cooldown
+#   (batch 82) also freed other classes' interrupts; and Hunter shots with charges kept recharging. It now clears
+#   the Hunter abilities one by one and gives back their charges. Only Bestial Wrath stays out, as its text says.
+# - Rapid Recuperation (talent 40971, 56654 and 58882): the Rapid Killing part is a share of base mana, not maximum mana.
+#   The Mystic Enchant (953228) casts its own 1% (1192022), which rank 1 of the talent only refreshed.
+# - Lock and Load (talent 40607): a freezing trap was checked at the hit and again at the end of the spell, two rolls for
+#   one trap. Frost Trap only has the end, so it keeps that one. The Mystic Enchant's free shots (2414012) use no ammo.
+# - Explosive Shot (Aimed) (81449, Mystic Enchant 81448): the core's own blast (53352) came on top of the enchant's. Its
+#   blast is now the one real spell the client has for it (84444), so class bonuses and hit-triggered effects still count.
+Write-Host ("Patch: ability review batch 98 (Readiness, Rapid Recuperation base mana, Lock and Load traps, Aimed" +
+    " Explosive Shot hits once)")
+& {
+function Edit-B98([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B98 'core/src/server/scripts/Spells/spell_hunter.cpp' @(
+    @("        std::set<uint32> categoriesToRemove;`n", ""),
+    @(@'
+                if (spellInfo->RecoveryTime > 0)
+                    spellsToRemove.insert(std::make_pair(spellInfo->Id, cooldown.needSendToClient));
+
+                if (spellInfo->CategoryRecoveryTime > 0)
+                    categoriesToRemove.insert(spellInfo->GetCategory());
+'@, @'
+                // Wildcard (patch 55): a shared cooldown is cleared on the Hunter abilities only, not on the other
+                // classes' spells that share it (review batch 98).
+                if (spellInfo->CategoryRecoveryTime > 0 || spellInfo->GetCategory())
+                    spellsToRemove.insert(std::make_pair(spellInfo->Id, true));
+                else if (spellInfo->RecoveryTime > 0)
+                    spellsToRemove.insert(std::make_pair(spellInfo->Id, cooldown.needSendToClient));
+'@),
+    @(@'
+        for (auto const& category : categoriesToRemove)
+            caster->RemoveCategoryCooldown(category);
+'@, @'
+
+        // Wildcard (patch 55): Hunter abilities with charges get them back too, except Bestial Wrath (batch 98).
+        std::set<uint32> chargePools;
+        for (auto const& [spellId, playerSpell] : caster->GetSpellMap())
+        {
+            SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+            if (spellInfo && spellInfo->MaxCharges && spellInfo->SpellFamilyName == SPELLFAMILY_HUNTER
+                && sSpellMgr->GetSpellTwinSource(spellId) != SPELL_HUNTER_BESTIAL_WRATH
+                && playerSpell->State != PLAYERSPELL_REMOVED
+                && chargePools.insert(spellInfo->ChargeRecoveryKey).second
+                && caster->GetSpellCharges(spellInfo).Available < spellInfo->MaxCharges)
+                caster->RestoreSpellCharge(spellId, 255);
+        }
+'@),
+    @(@'
+        int32 amount = CalculatePct(static_cast<int32>(target->GetMaxPower(POWER_MANA)), aurEff->GetAmount());
+        target->CastCustomSpell(target, triggerSpellId, &amount, nullptr, nullptr, true, nullptr, aurEff);
+'@, @'
+        // Wildcard (patch 55): a share of base mana, as the talent's text says (review batch 98).
+        int32 amount = CalculatePct(static_cast<int32>(target->GetCreateMana()), aurEff->GetAmount());
+        target->CastCustomSpell(target, triggerSpellId, &amount, nullptr, nullptr, true, nullptr, aurEff);
+'@),
+    @("        uint32 spellId = triggerSpells[rank - 1];", @'
+        // Wildcard (patch 55): the Mystic Enchant (953228) has its own 1% of base mana, beside the talent's
+        // (review batch 98).
+        uint32 spellId = GetId() == 953228 ? 1192022 : triggerSpells[rank - 1];
+'@),
+    @(@'
+        if (!spellInfo || !(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_FROST))
+            return false;
+
+        // immune to Frost Trap slow (bosses) in WotLK patch 3.2.0
+'@, @'
+        if (!spellInfo || !(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_FROST))
+            return false;
+
+        // Wildcard (patch 55): one roll per trap: at the hit, or at the end for Frost Trap's area, which hits no one
+        // itself (review batch 98).
+        if (eventInfo.GetSpellPhaseMask() != (spellInfo->HasEffect(SPELL_EFFECT_PERSISTENT_AREA_AURA) ?
+            PROC_SPELL_PHASE_FINISH : PROC_SPELL_PHASE_HIT))
+            return false;
+
+        // immune to Frost Trap slow (bosses) in WotLK patch 3.2.0
+'@),
+    @(@'
+        if (!GetCaster()->HasAura(SPELL_LOCK_AND_LOAD_TRIGGER))
+'@, @'
+        // Wildcard (patch 55): 2414012 is the Mystic Enchant's Lock and Load (review batch 98)
+        if (!GetCaster()->HasAura(SPELL_LOCK_AND_LOAD_TRIGGER) && !GetCaster()->HasAura(2414012))
+'@)
+)
+
+Edit-B98 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+    void HandleBlast(AuraEffect const* aurEff)
+    {
+'@, @'
+    void HandleBlast(AuraEffect const* aurEff)
+    {
+        // Wildcard (patch 55): instead of the core's own Explosive Shot blast, not on top of it (review batch 98)
+        PreventDefaultAction();
+'@),
+    @(@'
+        WcmeExtraDamage(caster, target, GetSpellInfo(), int64(aurEff->GetAmount() + 0.1f * caster->GetTotalAttackPowerValue(RANGED_ATTACK)));
+'@, @'
+        // Wildcard (patch 55): a real spell (84444), so bonuses to Explosive Shot and hit-triggered effects count; the
+        // 10% of ranged attack power is its spell_bonus_data row (sql/enchants/417, review batch 98).
+        caster->CastCustomSpell(84444, SPELLVALUE_BASE_POINT0, aurEff->GetAmount(), target, true, nullptr, aurEff);
+'@)
+)
+}
