@@ -43092,3 +43092,75 @@ Edit-B94 'core/src/server/game/Entities/Unit/Unit.cpp' @(
         "            {`n                if ((*i)->GetAmount() > 0)`n"))
 )
 }
+
+# ---- Ability review, batch 95 (22 Dec 2026). The rest of the batch is data (sql/enchants/414-review-batch95.sql).
+# - Impurity (talent 41082, 49220 and its 4 later ranks): its text raises the attack power bonus of every Death Knight
+#   spell. Blood Boil on a target with your disease wrote its own attack power factor (1.5835) over the talent's, so the
+#   talent gave nothing there; the two now multiply. Anti-Magic Zone's absorb (2 times attack power) is worked out in a
+#   script that never read the talent; it does now.
+# - Raise Dead (ability 41925, 46584): without Master of Ghouls the ghoul (46585, summon type 829) takes the summon slot
+#   that fire totems use. A Hero can have both, so a fire totem sent the ghoul away and the other way round. The ghoul
+#   takes no slot now; a new ghoul still replaces the old one, as its text says (one at a time), and
+#   the lasting pet of Master of Ghouls now replaces a ghoul raised before that talent was learned.
+Write-Host "Patch: ability review batch 95 (Impurity on Blood Boil and Anti-Magic Zone, Raise Dead beside fire totems)"
+& {
+function Edit-B95([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B95 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @("                ApCoeffMod = 1.5835f;`n",
+        ("                // Wildcard (patch 55): on top of Impurity, not instead of it (review batch 95).`n" +
+        "                ApCoeffMod *= 1.5835f;`n"))
+)
+
+Edit-B95 'core/src/server/scripts/Spells/spell_dk.cpp' @(
+    @("            amount += int32(2 * player->GetTotalAttackPowerValue(BASE_ATTACK));`n",
+        ("            // Wildcard (patch 55): Impurity raises this attack power bonus too (review batch 95).`n" +
+        "            float attackPowerBonus = 2.0f * player->GetTotalAttackPowerValue(BASE_ATTACK);`n" +
+        "            if (AuraEffect const* impurity = player->GetDummyAuraEffect(SPELLFAMILY_DEATHKNIGHT, 1986, EFFECT_0))`n" +
+        "                AddPct(attackPowerBonus, impurity->GetAmount());`n" +
+        "            amount += int32(attackPowerBonus);`n")),
+    @("        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(GetGhoulSpellId());`n",
+        ("        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(GetGhoulSpellId());`n" +
+        "        // Wildcard (patch 55): a ghoul raised before Master of Ghouls was learned makes way for the pet`n" +
+        "        // (review batch 95).`n" +
+        "        if (GetCaster()->HasAura(SPELL_DK_MASTER_OF_GHOULS))`n" +
+        "        {`n" +
+        "            std::list<Creature*> ghouls;`n" +
+        "            GetCaster()->GetAllMinionsByEntry(ghouls, 26125);`n" +
+        "            for (Creature* ghoul : ghouls)`n" +
+        "                if (!ghoul->IsPet() && ghoul->IsSummon())`n" +
+        "                    ghoul->ToTempSummon()->UnSummon();`n" +
+        "        }`n"))
+)
+
+$slot = "        if (uint32 slot = m_Properties->Slot)`n        {`n" +
+    "            if (owner->m_SummonSlot[slot] && owner->m_SummonSlot[slot] != GetGUID())`n"
+$ghoul = @'
+        uint32 slot = m_Properties->Slot;
+        // Wildcard (patch 55): Raise Dead's ghoul shares the fire totem's slot, and a Hero can have both. It takes no
+        // slot; the ghoul before it leaves here instead (review batch 95).
+        if (slot && owner->IsPlayer() && m_Properties->Id == 829 && GetEntry() == 26125)
+        {
+            owner->RemoveAllMinionsByEntry(GetEntry());
+            slot = 0;
+        }
+        if (slot)
+        {
+            if (owner->m_SummonSlot[slot] && owner->m_SummonSlot[slot] != GetGUID())
+
+'@
+Edit-B95 'core/src/server/game/Entities/Creature/TemporarySummon.cpp' @(
+    , @($slot, $ghoul)
+)
+}

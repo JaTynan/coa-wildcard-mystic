@@ -3871,7 +3871,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118261,Glyph of Death Coil,Uncommon,202732,standard,,working (audit),,,,,
 118661,Glyph of Death Grip,Uncommon,202863,standard,,working (audit),,,,,
 118583,Glyph of Death and Decay,Uncommon,202837,standard,,working (audit),,,,,
-118616,Glyph of Death's Embrace,Uncommon,202848,standard,,working (audit),,,,,
+118616,Glyph of Death's Embrace,Uncommon,202848,standard,,unverified,review batch 95: 20 rage only when Grave Coil heals (was every spell that landed),,414-review-batch95.sql,,
 63090,Glyph of Deep Freeze,Rare,554221,standard,,working (audit),,,,,
 118694,Glyph of Deep Freeze,Uncommon,202874,standard,,working (audit),,,,,
 63309,Glyph of Demonic Circle,Rare,554256,standard,,working (audit),,,,,
