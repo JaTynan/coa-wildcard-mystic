@@ -102,3 +102,7 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 1112322,Unbridled Wrath,0x4,0,0x14,0,0,reviewed: same 3 procs a minute; melee abilities count too (batch 80); no doubling,
 1112999,Unbridled Wrath,0x4,0,0x14,0,0,reviewed: same 6 procs a minute; melee abilities count too (batch 80); no doubling,
 -50880,Icy Talons (talent; every rank),0x0,0,0x11010,0,100,"replaced 22 Dec (file 413): the talent's own flags (0x1010) miss Frost Fever, a magic spell (0x10000); same chance, family mask and phase; restored by 000-reset","spell_proc (-50880,0,15,0,67108864,0,0,0,2,0,2,0,0,0,0,0)"
+20185,Judgement of Light,0,0,0x88,0,0,reviewed: same 15 procs a minute; auto attacks and auto shots only (batch 100); no doubling,
+53380,Righteous Vengeance,0,0,0,0,100,reviewed: chance same; every class's direct critical strikes (batch 100); no doubling,
+20375,Seal of Command,0,0,0x400010,0,100,reviewed: chance same; main hand swings and Paladin melee abilities (batch 100); no doubling,
+31801,Seal of Vengeance,0,100,0x400010,100,100,reviewed: chance same; main hand swings and Paladin melee abilities (batch 100); no doubling,

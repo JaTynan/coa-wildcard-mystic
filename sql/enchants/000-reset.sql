@@ -534,4 +534,20 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
 INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`,
     `comments`) VALUES
 (53352,0,0,0.16,0,'Hunter - Explosive Shot (triggered)');
+-- Core proc rows that file 419 replaces (Judgement of Light 20185, Righteous Vengeance -53380, Seal of Command 20375, Seal of
+-- Vengeance 31801), put back as the core ships them.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(20185, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 15, 0, 0, 0),
+(-53380, 0, 10, 0, 0, 0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0),
+(20375, 0, 10, 0, 1474560, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0),
+(31801, 0, 0, 0, 0, 0, 0, 1, 2, 0, 2, 0, 0, 100, 0, 0);
+-- Core bonus rows that file 419 replaces (Holy Vengeance and its Judgement), put back as the core ships them.
+REPLACE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(31803,0,0.013,0,0.025,'Paladin - Seal of Vengeance'),
+(31804,0.22,0,0.14,0,'Paladin - Judgement of Vengeance');
+-- Spell group we add (file 419: Two-Handed Weapon Specialization and its Mystic Enchant copy), id 2190740.
+DELETE FROM `spell_group` WHERE `id` IN (2190740);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190740);
 DELETE FROM `wcme_owned`;
