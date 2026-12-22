@@ -632,4 +632,9 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
 (828575, 0, 0, 0, 0, 0, 65536, 1, 2, 0, 0, 0, 0, 0, 0, 0),
 (828576, 0, 0, 0, 0, 0, 65536, 1, 2, 0, 0, 0, 0, 0, 0, 0),
 (835583, 0, 0, 0, 0, 0, 65536, 1, 2, 2, 0, 0, 0, 0, 30000, 0);
+-- Core rows that file 427 replaces (Lacerate 33745, 48567 and 48568), put back as the core ships them.
+REPLACE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(33745, 0, 0, 0, 0.01, 'Druid - Lacerate($AP*0.05 / number of ticks)'),
+(48567, 0, 0, 0, 0.01, 'Druid - Lacerate($AP*0.05 / number of ticks)'),
+(48568, 0, 0, 0, 0.01, 'Druid - Lacerate($AP*0.05 / number of ticks)');
 DELETE FROM `wcme_owned`;

@@ -2165,7 +2165,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1316240,Ancestral Healing,Rare,1013725,standard,,working (audit),,,,,
 1317489,Ancestral Knowledge,Rare,1013766,standard,,working (audit),,,,,
 850189,Ancient Curse,Epic,405006,teaches-ok,,working (audit),,,,,
-1398176,Angelic Feather,Artifact,200070,teaches-ok,,working (audit),,,,,
+1398176,Angelic Feather,Artifact,200070,teaches-ok,,unverified,,,427-review-batch108.sql,,review batch 108: awaiting in-game test
 912296,Anger Management,Rare,1175679,standard,,working (audit),,,,,
 1312296,Anger Management,Rare,1013613,standard,,working (audit),,,,,
 920096,Anticipation,Rare,1175794,standard,,working (audit),,,,,
@@ -4672,7 +4672,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 271489,Light of Life,Epic,200738,standard,,working (audit),,,,,
 1591146,Light of the Guardian,Legendary,201164,teaches-ok,,unverified,"review batch 48: 1590660's absorb adds 52% spell power, its damage 60% spell power and 40% more threat, its damage reduction creatures only (absorb and reduction need the build)",,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
 852429,Light of the Guardian,Rare,404889,teaches-ok,,unverified,"review batch 48: usable after a dodge, parry or block; effective healing dealt as split damage within 8 yd; text coefficients (needs the build except the coefficient)",,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
-1398210,Light's Hammer,Artifact,201159,teaches-ok,,working (audit),,,,,
+1398210,Light's Hammer,Artifact,201159,teaches-ok,,unverified,,,427-review-batch108.sql,,review batch 108: the taught hammer lasts 10 seconds and pulses every 2.5 seconds
 852080,Lightbound Cleave,Rare,404540,teaches-ok,,working (audit),,,,,
 852053,Lightbound Shot,Rare,404513,teaches-ok,,working (audit),,,,,
 1181100,Lightburst,Epic,201592,standard,,working (audit),,,,,
@@ -5549,7 +5549,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850206,Snapseed,Epic,405202,teaches-ok,,working (audit),,,,,
 970161,Snow Storm,Uncommon,1178557,standard,,working (audit),,,,,
 852031,Snowshred,Rare,404491,teaches-ok,,working (audit),,,,,
-1398202,Solar Beam,Artifact,200100,teaches-ok,,working (audit),,,,,
+1398202,Solar Beam,Artifact,200100,teaches-ok,,unverified,,,427-review-batch108.sql,,review batch 108: awaiting in-game test
 278725,Solar Fury,Epic,202544,standard,,unverified,"review batch 54: the CoA Starfire and Starsurge also grant it (after a restart); with the build Starfire and Starsurge in Lunar Eclipse add one charge (up to 5), and a Wrath (either version) in Solar Eclipse uses one for 50% more damage and 1 sec off Eclipse Blast",,372-review-batch54.sql; patches/55-talent-fixes.ps1,,
 850161,Solar Nova,Epic,405018,teaches-ok,,unverified,"review batch 54: teaches Solar Nova; it scales with spell power and attack power, and with the build always crits Undead and Demons",,372-review-batch54.sql; patches/55-talent-fixes.ps1,,
 852238,Solar Strike,Rare,404698,teaches-ok,,unverified,"review batch 54: teaches Solar Strike; with the build spell power and attack power add 4.725% each per combo point instead of full spell power (big cut for spell power builds, as the text says)",,372-review-batch54.sql; patches/55-talent-fixes.ps1,,
@@ -6184,7 +6184,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 984310,Ursoc's Rage,Epic,200013,standard,,working (audit),,,,,
 1589853,Ursoc's Rage,Epic,201375,standard,,working (audit),,,,,
 285453,Ursoc's Rage,Epic,202268,standard,,working (audit),,,,,
-1398191,Ursol's Vortex,Artifact,200087,teaches-ok,,working (audit),,,,,
+1398191,Ursol's Vortex,Artifact,200087,teaches-ok,,unverified,,,427-review-batch108.sql,,review batch 108: awaiting in-game test
 276963,Vampire Lord,Epic,201359,standard,,working (audit),,,,,
 852419,Vampiric Bite,Rare,404879,teaches-ok,,working (audit),,,,,
 1180080,Vampiric Death,Epic,200768,scripted,,working (audit),,,,,
@@ -6442,3 +6442,4 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1398229,Petrification Totem,Artifact,403541,teaches-ok,,unverified,"review batch 60: teaches Petrification Totem (2306046), whose totem now slows enemies within 8 yards until the petrify (live after a restart)",,378-review-batch60.sql,,
 1398225,Demoralizing Banner,Artifact,403538,teaches-ok,,unverified,"review batch 60: teaches Demoralizing Banner (2305062); no longer stacks with the other banner (live after a restart); with the build you can Intervene to it",,378-review-batch60.sql; patches/55-talent-fixes.ps1,,
 1359089,Improved Spell Reflection,,,,,unverified,,,425-review-batch106.sql,review batch 106: works (untested),
+1398182,Flourish,,,,,unverified,,,427-review-batch108.sql,review batch 108: awaiting in-game test,
