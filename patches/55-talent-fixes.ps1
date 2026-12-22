@@ -39817,3 +39817,100 @@ Edit-B81B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
     , @($weaponPctOld, $weaponPctNew)
 )
 }
+
+# ---- Ability review, batch 82 group A (21 Dec 2026; wave 1 re-check).
+# - Shield Bash (ability 40005, spell 72; CoA copy 1100072): its text says it shares a cooldown with other interrupts.
+#   Every interrupt whose text says so is in cooldown category 88, but the core shares a category cooldown only between
+#   spells of one class family, so a Hero could use Shield Bash, Kick, Counterspell, Mind Freeze and Wind Shear one
+#   after another (only Pummel was shared). Using any of them now puts the ones the Hero knows on the same cooldown,
+#   and the client is told. Other cooldown categories, item cooldowns and pets are unchanged.
+# - Shield Mastery: data in the batch's sql/enchants file. Puncture, Resolve, Shield Block: nothing needed.
+Write-Host "Patch: ability review batch 82 group A (interrupts of every class share their cooldown)"
+& {
+function Edit-B82A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$addCooldowns = "void Player::AddSpellAndCategoryCooldowns(SpellInfo const* spellInfo, uint32 itemId, Spell* spell, bool infinityCooldown)`n{`n"
+Edit-B82A 'core/src/server/game/Entities/Player/Player.cpp' @(
+    @($addCooldowns, (@'
+namespace WcmeB82A
+{
+// Wildcard (patch 55): the cooldown category of the interrupts (Shield Bash, Kick, Counterspell and the others).
+static constexpr uint32 InterruptCategory = 88;
+}
+
+'@ + "`n" + $addCooldowns)),
+    @(@'
+                if (!categorySpellInfo || (!sharedPotionPool && categorySpellInfo->SpellFamilyName != spellInfo->SpellFamilyName))
+                {
+                    continue;
+                }
+'@, @'
+                // Wildcard (patch 55): interrupts share their cooldown across class families, as their texts say; a
+                // Hero knows several classes' interrupts (ability review batch 82 group A).
+                bool const sharedInterrupt = !itemId && cat == WcmeB82A::InterruptCategory && categorySpellInfo &&
+                    spellInfo->SpellFamilyName <= SPELLFAMILY_DEATHKNIGHT &&
+                    categorySpellInfo->SpellFamilyName <= SPELLFAMILY_DEATHKNIGHT &&
+                    categorySpellInfo->SpellFamilyName != spellInfo->SpellFamilyName &&
+                    HasSpell(categorySpellInfo->Id) &&
+                    int64(GetSpellCooldownDelay(categorySpellInfo->Id)) < int64(catrecTime);
+                if (!categorySpellInfo || (!sharedPotionPool && !sharedInterrupt &&
+                    categorySpellInfo->SpellFamilyName != spellInfo->SpellFamilyName))
+                {
+                    continue;
+                }
+'@),
+    @("                if (spellInfo->HasAttribute(SPELL_ATTR0_CU_FORCE_SEND_CATEGORY_COOLDOWNS))`n",
+        "                if (sharedInterrupt || spellInfo->HasAttribute(SPELL_ATTR0_CU_FORCE_SEND_CATEGORY_COOLDOWNS))`n")
+)
+}
+
+# - Critical Block (47294-47296), Damage Shield (58872, 58874) and Improved Spell Reflection (59088, 59089): their stock
+#   ranks worked in Defensive Stance only, which no text says and their CoA copies do not ask (as Shield Mastery).
+Write-Host "Patch: ability review batch 82 group A (Shield talents work in every stance)"
+& {
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+$register = "    new world_pvp_kill_xp();`n"
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+foreach ($anchor in @($register, $loader)) {
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40-battlegrounds.ps1 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Split("`n")[0])" }
+}
+$class = @'
+// Wildcard (patch 55): ability review batch 82 group A (21 Dec 2026): shield talents that no text ties to a stance.
+class wcme_b82a_hooks : public GlobalScript
+{
+public:
+    wcme_b82a_hooks() : GlobalScript("wcme_b82a_hooks", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        switch (info->Id)
+        {
+            case 47294: case 47295: case 47296: // Critical Block
+            case 58872: case 58874:             // Damage Shield
+            case 59088: case 59089:             // Improved Spell Reflection
+                info->Stances = 0;
+                break;
+            default:
+                break;
+        }
+    }
+};
+
+
+'@
+$text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
+$text = $text.Replace($register, $register + "    new wcme_b82a_hooks();`n")
+Set-Content $file $text -NoNewline
+}

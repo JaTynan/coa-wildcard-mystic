@@ -207,3 +207,11 @@ NO_SHARD_COST = {spell: {REAGENT_1: 0, REAGENT_COUNT_1: 0} for spell in [
     1106353, 1117924, 1106265, 1130545, 1147824, 1147825]}
 assert not set(NO_SHARD_COST) & set(VALUES), 'a Shadowburn or Soul Fire rank already has values in VALUES'
 VALUES.update(NO_SHARD_COST)
+
+# Not a race kit: Shield Mastery, Critical Block, Damage Shield and Improved Spell Reflection carried a Defensive Stance
+# requirement their texts do not name, so the tooltip could ask for it. The server works in every stance (batch 82 in
+# sql/enchants and patch 55), as the CoA copies do.
+STANCES = 12
+SHIELD_TALENTS = {spell: {STANCES: 0} for spell in (29598, 29599, 47294, 47295, 47296, 58872, 58874, 59088, 59089)}
+assert not set(SHIELD_TALENTS) & set(VALUES), 'a shield talent already has values in VALUES'
+VALUES.update(SHIELD_TALENTS)
