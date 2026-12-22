@@ -43868,3 +43868,189 @@ Edit-B100 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
     @($register, ($register + "    RegisterSpellScript(spell_wcme_b100_vengeance_strike);`n"))
 )
 }
+
+# ---- Ability review, batch 101 (22 Dec 2026). Its sql/enchants file (420-review-batch101.sql) holds the data half.
+# - Divine Aegis (40899; 47509, 47511, 47515): its text gives 5/10/15% of the health a critical heal really restores,
+#   twice that for single target heals, up to 10% of the target's maximum health. The core gave 10/20/30% of the whole
+#   heal, overhealing and group heals included, up to 125 per level. The shield also grows from the priest's own shield
+#   only: a second priest's was added in while it stayed up itself. The CoA ranks keep the core's rule (their own text).
+#   Oracle of the Eclipse (979240) gives the talent to Healing Wave: it follows the same rules, and adds only what the
+#   talent cannot see (the talent sees every critical Healing Wave itself). It used to replace the talent's shield with
+#   30% of the whole heal.
+# - Empowered Renew (40904; 63534, 63542, 63543): the instant heal (63544) is 5/10/15% of what Renew will heal. The core
+#   counted bonuses on the target (healing taken) and Test of Faith twice in it, "healing done" percents once. Now each
+#   counts once: the talent script works out what a tick heals, as the tick does, and 63544 takes the share as it is.
+# - Body and Soul (41039; 64127, 64129): Leap of Faith (86381) gives its target the speed too, as the text says.
+# - Hymn of Hope (40302; 64904): a Hero in a warrior stance, Cat Form or Bear Form shows a rage or energy bar and was never
+#   chosen. A Hero has mana in every form.
+# - Holy Specialization (41907; 16010 to 16014): its crossover enchant (1315011) must do nothing beside the talent. The
+#   talent locks (batch 69) read the talent from the enchant's text, which names only the Reborn ranks here.
+Write-Host ("Patch: ability review batch 101 (Divine Aegis, Oracle of the Eclipse, Empowered Renew, Body and Soul," +
+    " Hymn of Hope, Holy Specialization enchant)")
+& {
+function Edit-B101([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$aegisClass = "// -47509 - Divine Aegis`nclass spell_pri_divine_aegis : public AuraScript`n"
+$aegisHelper = @'
+// Wildcard (patch 55): a heal that reaches several targets (an area or a chain) (review batch 101).
+static bool WcmeB101HealsSeveral(SpellInfo const* spellInfo)
+{
+    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        if (effect.IsEffect() && (effect.IsTargetingArea() || effect.ChainTarget > 1))
+            return true;
+    return false;
+}
+
+
+'@
+$aegisProc = "        int32 absorb = CalculatePct(int32(eventInfo.GetHealInfo()->GetHeal()), aurEff->GetAmount());`n"
+$aegisTalent = @'
+        // Wildcard (patch 55): the talent's own text: half its amount for a heal that reaches several targets, of the
+        // health really restored, on top of this priest's shield, up to 10% of maximum health (review batch 101).
+        if (GetId() == 47509 || GetId() == 47511 || GetId() == 47515)
+        {
+            Unit* healed = eventInfo.GetProcTarget();
+            HealInfo const* heal = eventInfo.GetHealInfo();
+            if (!heal || !heal->GetSpellInfo() || !heal->GetEffectiveHeal())
+                return;
+            float shield = CalculatePct(float(heal->GetEffectiveHeal()), float(aurEff->GetAmount()));
+            if (WcmeB101HealsSeveral(heal->GetSpellInfo()))
+                shield /= 2.0f;
+            if (AuraEffect const* own = healed->GetAuraEffect(SPELL_PRIEST_DIVINE_AEGIS, EFFECT_0,
+                GetTarget()->GetGUID()))
+                shield += float(own->GetAmount());
+            int32 const amount = int32(std::min(shield, float(healed->CountPctFromMaxHealth(10))));
+            if (amount > 0)
+                GetTarget()->CastCustomSpell(SPELL_PRIEST_DIVINE_AEGIS, SPELLVALUE_BASE_POINT0, amount, healed, true,
+                    nullptr, aurEff);
+            return;
+        }
+
+
+'@
+$hymn = "        targets.remove_if(Acore::PowerCheck(POWER_MANA, false));`n        targets.remove_if(Acore::RaidCheck(GetCaster(), false));`n"
+$renewTaken = "                heal = GetTarget()->SpellHealingBonusTaken(caster, GetSpellInfo(), heal, DOT);`n"
+$renew = "                int32 basepoints0 = empoweredRenewAurEff->GetAmount() * GetEffect(EFFECT_0)->GetTotalTicks() * int32(heal) / 100;`n"
+$soul = "        return spellInfo && (spellInfo->SpellFamilyFlags[0] & 0x00000001) != 0;`n    }`n`n    bool CheckProcDummy("
+Edit-B101 'core/src/server/scripts/Spells/spell_priest.cpp' @(
+    @($aegisClass, ($aegisHelper + $aegisClass)),
+    @($aegisProc, ($aegisTalent + $aegisProc)),
+    @($hymn, ("        // Wildcard (patch 55): a Hero has mana in every form and stance (review batch 101).`n" +
+        "        targets.remove_if([](WorldObject const* object)`n        {`n" +
+        "            Unit const* unit = object->ToUnit();`n" +
+        "            return unit && unit->getPowerType() != POWER_MANA &&`n" +
+        "                !(unit->IsPlayer() && unit->getClass() == CLASS_HERO);`n        });`n" +
+        "        targets.remove_if(Acore::RaidCheck(GetCaster(), false));`n")),
+    @($renewTaken, ("                // Wildcard (patch 55): Renew's stored amount leaves out the percent healing done bonuses, which`n" +
+        "                // each tick adds; so the share needs them here (review batch 101).`n" +
+        "                heal = uint32(float(heal) * WcmeHealingDonePercent(caster, GetSpellInfo()) *`n" +
+        "                    WcmeHeroHealingDoneFactor(caster));`n" + $renewTaken)),
+    @($renew, ($renew +
+        "                // Wildcard (patch 55): the heal takes this amount as it is (wcme_b101_spell_data), so the bonus of the`n" +
+        "                // priest set (67202) is added here (review batch 101).`n" +
+        "                if (AuraEffect const* setBonus = caster->GetAuraEffect(67202, EFFECT_0))`n" +
+        "                    AddPct(basepoints0, setBonus->GetAmount());`n")),
+    @($soul, ("        // Wildcard (patch 55): Leap of Faith (86381) counts for the talent, as its text says (review batch 101).`n" +
+        "        if (spellInfo && spellInfo->Id == 86381)`n" +
+        "            return GetId() == 64127 || GetId() == 64129;`n" + $soul))
+)
+
+Edit-B101 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+// Sanctified Light (+6% critical heal chance), Healing Light (+12% healing) and Divine Aegis (47753: a shield of 30% of
+// a critical heal). Each talent counts only at its final rank. Oracle's Blessing (983668) is taught by the enchant
+'@, @'
+// Sanctified Light (+6% critical heal chance), Healing Light (+12% healing) and Divine Aegis (47753, by the rules of
+// the talent, HandleTalentAegis). Each talent counts only at its final rank. Oracle's Blessing (983668) is taught by it
+'@),
+    @(@'
+        owner->AddAura(eclipse == SOLAR ? LIGHTS_GRACE : TIDAL_WAVES, owner);
+    }
+'@, @'
+        owner->AddAura(eclipse == SOLAR ? LIGHTS_GRACE : TIDAL_WAVES, owner);
+    }
+
+    // Wildcard (patch 55): Divine Aegis (47515) works on the health really restored, on top of your own shield, up to
+    // 10% of maximum health. The talent sees every critical Healing Wave by itself; this adds only what it cannot see:
+    // the extra healing, and a heal that Sanctified Light made critical (review batch 101).
+    void HandleTalentAegis(AuraEffect const* talent, Unit* target, uint32 unseenHealing)
+    {
+        if (!unseenHealing)
+            return;
+        Unit* owner = GetTarget();
+        float shield = CalculatePct(float(unseenHealing), float(talent->GetAmount()));
+        if (AuraEffect const* own = target->GetAuraEffect(DIVINE_AEGIS, EFFECT_0, owner->GetGUID()))
+            shield += float(own->GetAmount());
+        int32 const amount = int32(std::min(shield, float(target->CountPctFromMaxHealth(10))));
+        if (amount > 0)
+            owner->CastCustomSpell(DIVINE_AEGIS, SPELLVALUE_BASE_POINT0, amount, target, true);
+    }
+'@),
+    @(@'
+            uint32 extra = 0;
+            if (WcmeHasAnyAura(owner, { 20239, 1120239, 1220239 }))
+'@, @'
+            uint32 extra = 0;
+            uint32 extraHealed = 0;
+            if (WcmeHasAnyAura(owner, { 20239, 1120239, 1220239 }))
+'@),
+    @(@'
+                owner->HealBySpell(bonus, critical);
+            }
+            if (critical && WcmeHasAnyAura(owner, { 47515, 1147515, 1247515 }))
+'@, @'
+                owner->HealBySpell(bonus, critical);
+                extraHealed = bonus.GetEffectiveHeal();
+            }
+            AuraEffect const* aegis = critical ? owner->GetAuraEffect(47515, EFFECT_0) : nullptr;
+            if (aegis && aegis->GetId() == 47515)
+                HandleTalentAegis(aegis, target, extraHealed + (crit ? 0 : heal->GetEffectiveHeal()));
+            else if (critical && WcmeHasAnyAura(owner, { 1147515, 1247515 }))
+'@)
+)
+
+$class = @'
+// Wildcard (patch 55): ability review batch 101 (22 Dec 2026): Empowered Renew's instant heal (63544) is a share of
+// what Renew will heal. spell_pri_renew puts every bonus of the caster and the target into it, so none is added again.
+class wcme_b101_spell_data : public GlobalScript
+{
+public:
+    wcme_b101_spell_data() : GlobalScript("wcme_b101_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id != 63544)
+            return;
+        info->AttributesEx6 |= SPELL_ATTR6_IGNORE_HEALTH_MODIFIERS;
+        info->AscensionInheritsResolvedAmount = true;
+    }
+};
+
+
+'@
+Edit-B101 'core/src/server/coa/AscensionMysticEnchant.cpp' @(
+    , @("    std::size_t const twinned = ids.size();`n",
+        ("    // Wildcard (patch 55): Holy Specialization's card names only Reborn ranks, and the stock spells with their numbers`n" +
+        "    // are another talent; 16010 is the first rank of the real one (review batch 101).`n" +
+        "    if (enchant.Spell == 1315011)`n" +
+        "        ids.push_back(16010);`n" +
+        "    std::size_t const twinned = ids.size();`n"))
+)
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+$register = "    new world_pvp_kill_xp();`n"
+Edit-B101 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @($loader, ($class + $loader)),
+    @($register, ($register + "    new wcme_b101_spell_data();`n"))
+)
+}

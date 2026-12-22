@@ -168,6 +168,11 @@ def fire_storm_debuff(client_text):
     return replace_once(client_text, '$s2', '${$m2/2}')
 
 
+# Borrowed Time's rank 1 buff 59887 (sql/enchants/420-review-batch101.sql): the talent says 4% spell haste and the buff
+# gives it, but the client's own row for the buff still holds 9.
+BORROWED_TIME_BUFF = 'Your next spell with a cast time has 4% spell haste.'
+
+
 TEXTS = {
     273023: {170: CREATION_TEXT},
     **{spell: {170: COUNTERATTACK_TEXT} for spell in (19306, 19308, 20909, 20910, 27067, 48998, 48999)},
@@ -184,6 +189,7 @@ TEXTS = {
     20165: {170: SEAL_OF_LIGHT_TEXT},
     1576264: {170: CORRUPTED_MAELSTROM_TEXT},
     417801: {170: FLARE_STRIKE_COPY_TEXT},
+    59887: {170: BORROWED_TIME_BUFF, 187: BORROWED_TIME_BUFF},
 }
 TEXTS.update({bomb: {170: frost_bomb_text(explosion, wave, level)} for bomb, explosion, wave, level in FROST_BOMB_RANKS})
 TEXTS.update({spell: {170: FLARE_STRIKE_TEXT} for spell in range(283151, 283156)})
