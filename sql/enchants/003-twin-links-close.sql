@@ -64,6 +64,7 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (1318095, 918094, 2, 'WCME: Nightfall uses twin 918094 (standard, tooltip 0.11 alike)'),
 (978232, 274814, 2, 'WCME: Wind Rager uses twin 274814 (standard, tooltip 0.07 alike)'),
 (913715, 1313852, 2, 'WCME: Dual Wield Specialization uses twin 1313852 (standard, tooltip 0.07 alike)'),
+-- Overflow: this link serves servers older than review batch 89; from then on patch 55 passes over it and does its own text.
 (273415, 1571951, 2, 'WCME: Overflow uses twin 1571951 (standard, tooltip 0.06 alike)'),
 (914156, 1314161, 2, 'WCME: Ruthlessness uses twin 1314161 (standard, tooltip 0.05 alike)'),
 (84379, 1582341, 2, 'WCME: Armor of Faith uses twin 1582341 (scripted, tooltip 0.04 alike)'),

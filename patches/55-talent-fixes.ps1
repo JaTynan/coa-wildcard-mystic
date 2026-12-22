@@ -41556,3 +41556,309 @@ Edit-B88B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 89 group A (22 Dec 2026). Data in the batch's sql/enchants file.
+# - Freedom by Death (37346, 283360; Legendary 954128): the damage and healing buff never came. The hook watched direct
+#   damage, but Shadow Word: Death's backlash (32409, 1132409) reaches its caster as a damage tick one second later, and
+#   the tick hook skipped damage from yourself. The tick now grants it. Hex (silence and pacify in one aura) counts as
+#   crowd control too.
+# - Group Think (37213, 282009; enchants 81453, 1581626): a Raise Dead ghoul that is a guardian, not a pet (without Master
+#   of Ghouls), did not get the bonus although the text counts a summoned ghoul.
+# - Growing Light (36425, 270661): a splash heal on a party member was copied to the Beacon of Light target by the Beacon
+#   itself, and that copy splashed again, and so on: dozens of small heals from one cast. A splash no longer starts
+#   another one.
+# - Holy Ground (37184, 281788; Epic 81315): direct heals of spells that also heal over time (Regrowth, Riptide) did not
+#   splash, Drain Life's ticks did, and the splash could reach six allies instead of five.
+# - Locust Ranger (36501, 271746): always fired the stock Wild Quiver's shot (60% weapon damage). It now fires the shot of
+#   the Wild Quiver the player has (80% for the Reborn talent), and asks for the talent itself.
+Write-Host ("Patch: ability review batch 89 group A (Freedom by Death, Group Think, Growing Light, Holy Ground," +
+    " Locust Ranger)")
+& {
+function Edit-B89A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B89A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @(@'
+        unit->HasAuraType(SPELL_AURA_MOD_SILENCE) || unit->HasAuraType(SPELL_AURA_MOD_PACIFY);
+'@, @'
+        unit->HasAuraType(SPELL_AURA_MOD_SILENCE) || unit->HasAuraType(SPELL_AURA_MOD_PACIFY) ||
+        unit->HasAuraType(SPELL_AURA_MOD_PACIFY_SILENCE); // Hex (batch 89 group A)
+'@)
+    , @(@'
+        if (!player || !(attacker->IsPet() || attacker->IsCharmed() || attacker == player->GetPet()))
+'@, @'
+        // 26125: Raise Dead's ghoul, a guardian without Master of Ghouls (batch 89 group A)
+        if (!player || !(attacker->IsPet() || attacker->IsCharmed() || attacker == player->GetPet() ||
+            attacker->GetEntry() == 26125))
+'@)
+    , @(@'
+        if (target && attacker && damage && target != attacker)
+            damage = uint32(std::min<int64>(UINT32_MAX, Common(target, attacker, spellInfo, damage, true)));
+    }
+'@, @'
+        if (target && attacker && damage && target != attacker)
+            damage = uint32(std::min<int64>(UINT32_MAX, Common(target, attacker, spellInfo, damage, true)));
+        else if (target && target == attacker && damage && spellInfo)
+            FreedomByDeath(target, spellInfo);
+    }
+
+    // The backlash of your own Shadow Word: Death is a damage tick (32409, 1132409; batch 89 group A).
+    static void FreedomByDeath(Unit* target, SpellInfo const* spellInfo)
+    {
+        if (!WcmeNamed(spellInfo, "Shadow Word: Death") || !WcmeHasCrowdControl(target))
+            return;
+        if (target->HasAura(954128))
+            target->CastSpell(target, 954129, true);
+        else if (target->HasAura(283360))
+            target->CastSpell(target, 283361, true);
+    }
+'@)
+    , @(@'
+            if (WcmeNamed(spellInfo, "Shadow Word: Death") && WcmeHasCrowdControl(target))
+            {
+                if (target->HasAura(954128))
+                    target->CastSpell(target, 954129, true);
+                else if (target->HasAura(283360))
+                    target->CastSpell(target, 283361, true);
+            }
+            return;
+'@, @'
+            FreedomByDeath(target, spellInfo);
+            return;
+'@)
+    , @(@'
+        Unit* caster = heal.GetHealer();
+        Unit* target = heal.GetTarget();
+        SpellInfo const* info = heal.GetSpellInfo();
+        if (!caster || !caster->IsPlayer() || !target || !info || info->Id == 270665 || !heal.GetHeal() ||
+'@, @'
+        // A splash can come back as the Beacon's own copy of it: that copy must not splash again (batch 89 group A).
+        static thread_local bool splashing = false;
+        if (splashing)
+            return;
+        Unit* caster = heal.GetHealer();
+        Unit* target = heal.GetTarget();
+        SpellInfo const* info = heal.GetSpellInfo();
+        if (!caster || !caster->IsPlayer() || !target || !info || info->Id == 270665 || !heal.GetHeal() ||
+'@)
+    , @(@'
+        uint8 count = 0;
+        for (Unit* ally : allies)
+            if (count++ < 3)
+                caster->CastCustomSpell(270665, SPELLVALUE_BASE_POINT0, amount, ally, true);
+'@, @'
+        uint8 count = 0;
+        splashing = true;
+        for (Unit* ally : allies)
+            if (count++ < 3)
+                caster->CastCustomSpell(270665, SPELLVALUE_BASE_POINT0, amount, ally, true);
+        splashing = false;
+'@)
+    , @(@'
+        if (!target || !healer || !spellInfo || !heal || _splashing || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL))
+            return;
+'@, @'
+        if (!target || !healer || !spellInfo || !heal || _splashing)
+            return;
+        // Direct heals only: no heal or leech ticks, but the direct part of Regrowth or Riptide (batch 89 group A).
+        if (spellInfo->HasAura(SPELL_AURA_PERIODIC_LEECH) || (WcmeLastHealTick.amount == &heal &&
+            WcmeLastHealTick.spell == spellInfo && WcmeLastHealTick.target == target && WcmeLastHealTick.healer == healer))
+            return;
+'@)
+    , @(@'
+                        if (ally != target)
+                            splashes.emplace_back(ally, heal * 5 / 100);
+'@, @'
+                        if (ally != target && splashes.size() < 5)
+                            splashes.emplace_back(ally, heal * 5 / 100);
+'@)
+)
+
+Edit-B89A 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    , @(@'
+    void OnBeforeHealAbsorb(HealInfo& heal) override
+    {
+        Unit* caster = heal.GetHealer();
+        Unit* target = heal.GetTarget();
+        SpellInfo const* info = heal.GetSpellInfo();
+        if (!caster || !caster->IsPlayer() || !target || !info || info->Id == 270665 || !heal.GetHeal() ||
+'@, @'
+    void OnBeforeHealAbsorb(HealInfo& heal) override
+    {
+        // Wildcard (patch 55): a splash can come back as the Beacon's own copy of it: that copy must not splash again.
+        static thread_local bool splashing = false;
+        if (splashing)
+            return;
+        Unit* caster = heal.GetHealer();
+        Unit* target = heal.GetTarget();
+        SpellInfo const* info = heal.GetSpellInfo();
+        if (!caster || !caster->IsPlayer() || !target || !info || info->Id == 270665 || !heal.GetHeal() ||
+'@)
+    , @(@'
+        for (Unit* ally : allies)
+        {
+            if (count++ == 3)
+                break;
+            caster->CastCustomSpell(270665, SPELLVALUE_BASE_POINT0, amount, ally, true);
+        }
+'@, @'
+        splashing = true;
+        for (Unit* ally : allies)
+        {
+            if (count++ == 3)
+                break;
+            caster->CastCustomSpell(270665, SPELLVALUE_BASE_POINT0, amount, ally, true);
+        }
+        splashing = false;
+'@)
+)
+
+Edit-B89A 'core/src/server/coa/AscensionWildcardCardRestoration.cpp' @(
+    , @(@'
+class aura_wildcard_card_restoration : public AuraScript
+{
+'@, @'
+// Wildcard (patch 55): the shot of the player's own Wild Quiver talent (the Reborn one when both are known), 0 without it.
+uint32 WildQuiverShot(Unit* owner)
+{
+    uint32 shot = 0;
+    for (AuraEffect const* effect : owner->GetAuraEffectsByType(SPELL_AURA_PROC_TRIGGER_SPELL))
+        if (CardName(effect->GetSpellInfo()) == "Wild Quiver")
+            shot = std::max(shot, effect->GetSpellInfo()->Effects[effect->GetEffIndex()].TriggerSpell);
+    return shot;
+}
+class aura_wildcard_card_restoration : public AuraScript
+{
+'@)
+    , @(@'
+                    CardAura(owner, "Wild Quiver") && CardAura(target, "Serpent Sting", owner->GetGUID());
+'@, @'
+                    WildQuiverShot(owner) && CardAura(target, "Serpent Sting", owner->GetGUID());
+'@)
+    , @(@'
+            case 271746: CardCast(owner, target, 53254, effect); break;
+'@, @'
+            case 271746: CardCast(owner, target, WildQuiverShot(owner), effect); break;
+'@)
+)
+}
+
+# ---- Ability review, batch 89 group B (22 Dec 2026). The batch's other fixes are data (sql/enchants).
+# - Overload Mastery (talent 37125, 281411; also the enchant Lightning Mastery 81140): the second strike looked for spells
+#   named exactly Lightning Bolt or Chain Lightning, so the hits of the Lightning Overload talent, which carry a longer
+#   name (45284, 45297), never set it off though the text says so. They count now, and so do Energy Bolt and
+#   Fulmination, which go by those spells' modifiers.
+# - Mending Hands (talent 37176, 281724; also the enchant 81297): the allies around the target got the healing of Lay on
+#   Hands but not the mana its later ranks restore. They get both now.
+# - Overflow (talent 36626, 273415): its own text at last (it was linked to another enchant of the same name): a direct
+#   Nature heal with a cast time also heals the most injured other party or raid member within 8 yards of its target
+#   for 30% of the amount, once per cast (Chain Heal: from its first target). The old link stays in file 003 and is
+#   passed over by the new server (SpellMgr::LoadSpellLinked), so the talent never stands empty before the build.
+Write-Host ("Patch: ability review batch 89 group B (Overload Mastery with Lightning Overload, Mending Hands mana," +
+    " Overflow's own text)")
+& {
+function Edit-B89B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B89B 'core/src/server/game/Spells/SpellMgr.cpp' @(
+    , @("        if (type) //we will find a better way when more types are needed`n",
+        ("        // Wildcard (patch 55): Overflow does its own text now, no longer a twin's (batch 89 group B).`n" +
+        "        if (type == 2 && trigger == 273415 && effect == 1571951)`n            continue;`n`n" +
+        "        if (type) //we will find a better way when more types are needed`n"))
+)
+
+Edit-B89B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @("static thread_local bool WcmeInLightningEcho = false;`n",
+@'
+static thread_local bool WcmeInLightningEcho = false;
+
+// Wildcard (patch 55): ability review batch 89 group B (22 Dec 2026).
+namespace WcmeB89B
+{
+static constexpr uint32 Overflow = 273415;
+static constexpr uint32 OverflowHeal = 1571952;
+static constexpr float OverflowYards = 8.0f;
+
+// Lightning Bolt and Chain Lightning with their "(Lightning Overload)" copies, and the spells that use their modifiers.
+static bool IsLightningCast(SpellInfo const* info)
+{
+    if (info->SpellFamilyName != SPELLFAMILY_SHAMAN || !(info->SpellFamilyFlags[0] & 0x3) || !info->SpellName[0])
+        return false;
+    std::string_view const name = info->SpellName[0];
+    return name.starts_with("Lightning Bolt") || name.starts_with("Chain Lightning") ||
+        name.starts_with("Energy Bolt") || name.starts_with("Fulmination");
+}
+
+static void RestoreMana(Unit* caster, Unit* ally, SpellInfo const* info)
+{
+    SpellEffectInfo const& effect = info->Effects[EFFECT_1];
+    if (effect.Effect == SPELL_EFFECT_ENERGIZE && effect.MiscValue == POWER_MANA && ally->GetMaxPower(POWER_MANA))
+        caster->EnergizeBySpell(ally, info->Id, uint32(std::max(0, effect.CalcValue(caster))), POWER_MANA);
+}
+
+static bool IsNatureHealWithCastTime(SpellInfo const* info)
+{
+    return (info->GetSchoolMask() & SPELL_SCHOOL_MASK_NATURE) && info->IsPositive() && !info->IsChanneled() &&
+        info->CastTimeEntry && info->CastTimeEntry->CastTime > 0;
+}
+
+static void HealOneMore(Unit* caster, Unit* healed, int32 amount)
+{
+    SpellInfo const* overflow = sSpellMgr->GetSpellInfo(OverflowHeal);
+    if (!overflow || amount <= 0)
+        return;
+    Unit* other = nullptr;
+    for (Unit* ally : WcmeAlliesNear(caster, healed, OverflowYards, 40))
+        if (ally != healed && ally->IsInRaidWith(caster) && (!other || ally->GetHealthPct() < other->GetHealthPct()))
+            other = ally;
+    if (!other)
+        return;
+    HealInfo extra(caster, other, uint32(amount), overflow, overflow->GetSchoolMask());
+    caster->HealBySpell(extra);
+}
+}
+
+'@),
+    @(("        if (damage && !WcmeInLightningEcho && WcmeNamedAny(info, { `"Lightning Bolt`", `"Chain Lightning`" }) &&`n" +
+        "            info->SpellFamilyName == SPELLFAMILY_SHAMAN)`n"),
+        "        if (damage && !WcmeInLightningEcho && WcmeB89B::IsLightningCast(info))`n"),
+    @(("                    HealInfo healInfo(caster, ally, healing, info, info->GetSchoolMask());`n" +
+        "                    caster->HealBySpell(healInfo);`n                }`n            _inMending = false;`n        }`n"),
+@'
+                    HealInfo healInfo(caster, ally, healing, info, info->GetSchoolMask());
+                    caster->HealBySpell(healInfo);
+                    WcmeB89B::RestoreMana(caster, ally, info);
+                }
+            _inMending = false;
+        }
+        if (healing && caster->HasAura(WcmeB89B::Overflow) && WcmeB89B::IsNatureHealWithCastTime(info))
+        {
+            // Once per cast: only from the ally the heal was aimed at, not from each Chain Heal jump.
+            AuraEffect const* share = caster->GetAuraEffect(WcmeB89B::Overflow, EFFECT_0);
+            if (share && spell->m_targets.GetUnitTarget() == target)
+                WcmeB89B::HealOneMore(caster, target, int32(CalculatePct(int64(healing), share->GetAmount())));
+        }
+
+'@)
+)
+}

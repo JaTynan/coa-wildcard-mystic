@@ -78,6 +78,13 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
     `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (1153651, 0, 10, 0xC0008000, 0x00010000, 0, 0, 0x2, 0x0, 0x0, 0x2, 0, 0, 0, 0, 0);
+-- Core proc rows that file 407 replaces (the Reborn Hot Streak chain -1144445 and Backdraft chain -1147258), with the
+-- core's values (core: rev_20261010_10_custom_races_world.sql, coa_custom_15_spell_proc_add).
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-1144445, 0, 3, 0x00000013, 0x00011000, 0, 0, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
+(-1147258, 0, 5, 0x00000000, 0x00800000, 0, 0, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0);
 -- Core binding that the batch 77 file removes (stock Mocking Blow's no damage on taunt-immune targets).
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (694, 'spell_warr_mocking_blow');
 -- Rows we add inside the core's group 1088 (review batch 78 group B: Battle Shout and Blessing of Might with the other
