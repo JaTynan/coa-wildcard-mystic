@@ -789,16 +789,17 @@ modules\playerbots.conf | AiPlayerbot.WildcardHunters.BgBrawlRange = 150
 # direction, and goes about its usual life there; it is not sent at you (James: "push the bots further away").
 # MovesPerMinute caps the moves per player. EnemyPct of them are the other faction, at most one every EnemyMinutes (0
 # = no limit) for you and the real players within Range, never below level 10, in your faction's home zones or more
-# than 2 levels above you; they fight by the usual PvP rules. For a mercenary every bot counts as an enemy (their own
-# faction attacks them too), so they see few. A bot is not moved again for CooldownMinutes. Not in cities, inns,
-# sanctuaries, instances, on flight paths, flying mounts or boats, nor for a GM. Player hunters are not moved. Nearby
-# bots also kill and tag the creatures around you.
+# than 2 levels above you; they fight by the usual PvP rules. For a mercenary, and players near one, every bot counts
+# as an enemy (their own faction attacks them too), so they see few. A bot is not moved again for CooldownMinutes. Not
+# in cities, inns, sanctuaries, instances, on flight paths, flying mounts or boats, nor for a GM. Player hunters are
+# not moved. Nearby bots also kill and tag the creatures around you.
 # WildcardSpareLimitedLives (22 Dec, James: High Risk and one-life players could tire of constant attacks): players on
-# a challenge that a death can end (Hardcore, Ironman, Nightmare...) get no other-faction bot brought to them and are
-# not picked by the player hunters above. Enemy bots they meet by chance still attack them. 0 = no exception.
-# Accepted: 0-30, MinRange 130+, Range 250-600, MovesPerMinute 1-30, EnemyPct 0-100, EnemyMinutes 0-1440,
-# CooldownMinutes 1-60. Read at server start and on .reload config. Check: Core\Logs\BotTiming.log, one "Nearby bots"
-# line a minute per player (bots in range, moved, ms a check). To end it: WildcardNearbyBots = 0.
+# a challenge that a death can end (Hardcore, Ironman, Nightmare...) get no other-faction bot brought to them or to
+# anyone within twice Range (no bot at all while they are a mercenary) and are not picked by the player hunters above.
+# Enemy bots they meet by chance still attack them. 0 = no exception.
+# Accepted: 0-30, MinRange 130 to Range minus 100, Range 250-600, MovesPerMinute 1-30, EnemyPct 0-100, EnemyMinutes
+# 0-1440, CooldownMinutes 1-60. Read at server start and on .reload config. Check: Core\Logs\BotTiming.log, one
+# "Nearby bots" line a minute per player (bots in range, moved, ms a check). To end it: WildcardNearbyBots = 0.
 modules\playerbots.conf | AiPlayerbot.WildcardNearbyBots = 16
 modules\playerbots.conf | AiPlayerbot.WildcardNearbyBots.MinRange = 200
 modules\playerbots.conf | AiPlayerbot.WildcardNearbyBots.Range = 500

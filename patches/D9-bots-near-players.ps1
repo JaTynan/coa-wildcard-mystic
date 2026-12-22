@@ -3,27 +3,28 @@
 # MovesPerMinute seconds the world thread looks at each real player out in the open world (alive, not a game master,
 # not resting in a city or inn, not in an instance or sanctuary, not on a flight path, flying mount or boat). With
 # fewer than WildcardNearbyBots bots within Range yards (the player's own group not counted), one free random bot is
-# brought to a creature spawn in any direction, MinRange yards or more from every real player, and walks from there
-# (SQUID's own "go grind" travel) to another spawn 40 to 120 yards further on, not towards the player (James, 22 Dec:
-# "push the bots further away"), then goes on with its usual life. It stays free: SQUID's own moves, city visits and
-# quests can take it away again, and it is not sent home. Which bot: on its own, out of combat, not in a dungeon,
-# battleground, queue (dungeon finder too), duel, mission or CoA World event, not a player hunter (B0-bot-hunters.ps1
-# sends those), no real player within Range yards of it, not moved by this in the last CooldownMinutes, and of a level
-# that fits the creatures there (SQUID's own range: up to 1 level below a creature, up to 3 above). Bots on the
-# player's map come first, bots in a capital last. EnemyPct of the moves pick the other faction, never for a player
-# under level 10 or in a home zone of the player's faction, at most one every EnemyMinutes for a player and the real
-# players within Range, and at most 2 levels above the player. Bots of a mercenary's own faction attack them too, so
-# every bot brought to a mercenary counts as an enemy: they see few. Players on a challenge that a death can end
-# (limited lives or shared fate: Hardcore, Ironman, Nightmare; James, 22 Dec: player fatigue) get no other-faction bot
-# brought near them, nor does anyone within twice Range of them (no bot at all while that player is a mercenary), and
-# the player hunters (B0-bot-hunters.ps1) leave them alone too (AiPlayerbot.WildcardSpareLimitedLives, 0 = no
-# exception). Enemy bots they meet by chance still attack them if they are in a PvP ruleset. The way from the arrival
-# point to that next spawn must be walkable (one navmesh path); an unloaded map grid is skipped, so nothing is read
-# from disk. No full Refresh: that is the slow part of SQUID's own moves. At most 8 paths are worked out per pass, all
-# players together, and a pass is skipped after a world tick of 200 ms or more. SQUID's stuck recovery (a bot that
-# gets nowhere for 90 s is teleported to its goal) no longer does so on the way to a grind spot in view of a real
-# player while this is on: the bot picks something else to do. Player hunters included. Once a minute per player, one
-# line in Core\Logs\BotTiming.log: bots in range, bots moved, why others were not, time. Settings:
+# brought to a creature spawn in any direction where the map is loaded, MinRange yards or more from every real player,
+# and walks from there (SQUID's own "go grind" travel) to another spawn 40 to 120 yards away, also MinRange or more
+# from every real player (James, 22 Dec: "push the bots further away"), then goes on with its usual life. It stays
+# free: SQUID's own moves, city visits and quests can take it away again, and it is not sent home. Which bot: on its
+# own, out of combat, not in a dungeon, battleground, queue (dungeon finder too), duel, mission or CoA World event,
+# not a player hunter (B0-bot-hunters.ps1 sends those), no real player within Range yards of it, not moved by this in
+# the last CooldownMinutes, and of a level that fits the creatures there (SQUID's own range: up to 1 level below a
+# creature, up to 3 above). Bots on the player's map come first, bots in a capital last. EnemyPct of the moves pick
+# the other faction, never for a player under level 10 or in a home zone of the player's faction, at most one every
+# EnemyMinutes for a player and the real players within Range, and at most 2 levels above the player. Bots of a
+# mercenary's own faction attack them too, so every bot brought to a mercenary, or to a player within Range of one,
+# counts as an enemy: they see few. Players on a challenge that a death can end (limited lives or shared fate:
+# Hardcore, Ironman, Nightmare; James, 22 Dec: player fatigue) get no other-faction bot brought near them, nor does
+# anyone within twice Range of them (no bot at all while that player is a mercenary), and the player hunters
+# (B0-bot-hunters.ps1) leave them alone too (AiPlayerbot.WildcardSpareLimitedLives, 0 = no exception). Enemy bots they
+# meet by chance still attack them if they are in a PvP ruleset. The way from the arrival point to that next spawn
+# must be walkable (one navmesh path); an unloaded map grid is skipped, so nothing is read from disk. No full Refresh:
+# that is the slow part of SQUID's own moves. At most 8 paths are worked out per pass, all players together, and a
+# pass is skipped after a world tick of 200 ms or more. SQUID's stuck recovery (a bot that gets nowhere for 90 s is
+# teleported to its goal) no longer does so on the way to a grind spot in view of a real player while this is on: the
+# bot picks something else to do. Player hunters included. Once a minute per player, one line in
+# Core\Logs\BotTiming.log: bots in range, bots moved, why others were not, time. Settings:
 # AiPlayerbot.WildcardNearbyBots (0 off), .MinRange, .Range, .MovesPerMinute, .EnemyPct, .EnemyMinutes,
 # .CooldownMinutes; AiPlayerbot.WildcardSpareLimitedLives. Read at server start and on .reload config. New files
 # WildcardNearbyBots.h and WildcardLimitedLives.h; the first is included and registered in SQUID's
@@ -434,7 +435,15 @@ namespace
         void BringOne(Player* player, std::vector<Player*> const& humans, std::vector<NearbyCandidate>& candidates,
             NearbyStats& stats, uint64 nowMs)
         {
-            bool const mercenary = player->HasAura(NEARBY_MERCENARY);
+            bool mercenary = false;
+            uint32 enemyMaxLevel = player->GetLevel() + NEARBY_ENEMY_MAX_ABOVE;
+            for (Player* human : humans)
+                if (human->GetMapId() == player->GetMapId() && human->HasAura(NEARBY_MERCENARY) &&
+                    human->GetExactDist2d(player) <= _settings.range)
+                {
+                    mercenary = true;
+                    enemyMaxLevel = std::min<uint32>(enemyMaxLevel, human->GetLevel() + NEARBY_ENEMY_MAX_ABOVE);
+                }
             bool const enemyAllowed = EnemyAllowed(player, humans, nowMs);
             if ((mercenary && !enemyAllowed) || SparedMercenaryNear(player, humans))
             {
@@ -473,7 +482,7 @@ namespace
             {
                 Player* bot = candidates[index].bot;
                 uint32 const level = bot->GetLevel();
-                if ((enemy || mercenary) && level > player->GetLevel() + NEARBY_ENEMY_MAX_ABOVE)
+                if ((enemy || mercenary) && level > enemyMaxLevel)
                     continue;
                 std::vector<NearbySpawn const*> fitting;
                 for (NearbySpawn const* spawn : arrivals)
@@ -574,7 +583,9 @@ namespace
             WorldPosition const& goal, float& ground)
         {
             for (Player* human : humans)
-                if (human->GetMapId() == player->GetMapId() && human->GetExactDist2d(at.x, at.y) < _settings.minRange)
+                if (human->GetMapId() == player->GetMapId() &&
+                    (human->GetExactDist2d(at.x, at.y) < _settings.minRange ||
+                     human->GetExactDist2d(goal.GetPositionX(), goal.GetPositionY()) < _settings.minRange))
                     return false;
             Map* map = player->GetMap();
             ground = map->GetHeight(PHASEMASK_NORMAL, at.x, at.y, at.z + 2.0f);
