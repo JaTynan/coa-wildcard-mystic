@@ -392,7 +392,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1590905,Lava Sweep,Legendary,200174,unsupported,unsupported effect,live,teaches working Lava Sweep (1568910) instead (transform),,008-teach-namesakes.sql,,
 1361222,Armored to the Teeth,Rare,1013976,needs-code,leftover,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81439,Double Agent,Epic,1176037,needs-code,leftover,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1320215,Illumination,Rare,1013828,needs-code,leftover,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+1320215,Illumination,Rare,1013828,needs-code,leftover,unverified,review batch 99: gives mana on critical heals as the talent does; idle while the talent is known; needs the build,,418-review-batch99.sql; patches/55-talent-fixes.ps1,,
 1581027,Purity of Light,Epic,200911,needs-code,leftover,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1180900,Shadow Funnel,Epic,201570,needs-code,leftover,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81422,Adumbral Companion,Epic,1176035,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -539,7 +539,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 276578,Elemental Lord,Epic,201344,needs-code,modifier on a placeholder,unverified,review batch 88: Lava Burst reset safe in the first hour after a restart,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 1180420,Elemental Torrent,Epic,201467,needs-code,modifier on a placeholder,broken,,,,,
 276362,Eternity,Epic,201306,needs-code,modifier on a placeholder,unverified,"review batch 26: own script on Align/Synchronize/Time-bind: energy to 0 casts the wave, scales by Temporal Distortion; mana pulse is missing mana; needs the build",,345-review-batch26.sql; patches/55-talent-fixes.ps1,,
-1325988,Eye for an Eye,Rare,1013847,needs-code,modifier on a placeholder,broken,,,,,
+1325988,Eye for an Eye,Rare,1013847,needs-code,modifier on a placeholder,unverified,review batch 99: returns 10% of critical hits taken; idle while the talent is known; needs the build,,418-review-batch99.sql; patches/55-talent-fixes.ps1,,
 952120,Fire Walk With Me,Epic,1178426,needs-code,modifier on a placeholder,broken,,,,,
 1584166,Fire Walk With Me,Epic,201195,needs-code,modifier on a placeholder,broken,,,,,
 283296,Fire Walk With Me,Epic,202071,needs-code,modifier on a placeholder,broken,,,,,
@@ -682,7 +682,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 983020,Shadow Word: Gore,Epic,132638,needs-code,other placeholder,unverified,review batch 19: bleed bonus snapshot per Gore aura for every chain; needs the build,,337-review-batch19.sql; patches/55-talent-fixes.ps1,,
 81166,Sniper,Epic,1175954,needs-code,other placeholder,broken,,,,,
 271709,Spellstorm,Epic,200747,needs-code,other placeholder,live (after restart),"Fire Evoked copy with no mask or proc flags, so only the script's 80% roll applies (re-read 14 Dec 2026)",,212-wave1a-data-fixes.sql,,
-965377,Spiritual Attunement,Rare,1178509,needs-code,other placeholder,broken,,,,,
+965377,Spiritual Attunement,Rare,1178509,needs-code,other placeholder,unverified,review batch 99: already ran the talent's script (the core copies it); its mana now also comes in warrior stances and Bear and Cat Form,,418-review-batch99.sql,,
 954646,Spreading Roots,Epic,132133,needs-code,other placeholder,unverified,"review batch 19: Mass Entanglement enchant spread gated on 954646, once; needs the build",,337-review-batch19.sql; patches/55-talent-fixes.ps1,,
 283456,Spreading Roots,Epic,202086,needs-code,other placeholder,broken,,,,,
 84378,Suffocating Roots,Epic,1176090,needs-code,other placeholder,broken,,,,,
@@ -2879,7 +2879,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 920264,Divine Strength,Rare,1175805,standard,,working (audit),,,,,
 1320266,Divine Strength,Rare,1013834,standard,,working (audit),,,,,
 1571260,Divine Symmetry,Epic,200584,standard,,working (audit),,,,,
-1363650,Divinity,Rare,1013981,standard,,working (audit),,,,,
+1363650,Divinity,Rare,1013981,standard,,unverified,review batch 99: idle while the talent is known (its healing done was added on top); needs the build,,418-review-batch99.sql; patches/55-talent-fixes.ps1,,
 270561,Dominant Word: Shield,Epic,201426,standard,,working (audit),,,,,
 979721,Don't Make Me Angry,Rare,1178730,standard,,working (audit),,,,,
 1180490,Doomcaller's Wrath,Epic,201455,standard,,working (audit),,,,,
@@ -3285,7 +3285,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1583698,Everliving,Epic,201184,standard,,working (audit),,,,,
 966055,Everliving Spirit,Uncommon,1178540,standard,,working (audit),,,,,
 953308,Evoker,Legendary,1178427,standard,,working (audit),,,,,
-1398216,Execution Sentence,Legendary,200116,teaches-ok,,working (audit),,,,,
+1398216,Execution Sentence,Legendary,200116,teaches-ok,,unverified,"review batch 99: final burst, 20% of your damage stored and released, half Judgement cooldown on the target; needs the build",,418-review-batch99.sql; patches/55-talent-fixes.ps1,,
 1554916,Execution Verdict,Epic,201563,standard,,working (audit),,,,,
 915286,Exhausting Leech,Epic,1178418,standard,,working (audit),,,,,
 982044,Exorcise the Living,Rare,1178814,standard,,working (audit),,,,,

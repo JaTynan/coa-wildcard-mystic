@@ -43455,3 +43455,259 @@ Edit-B98 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 99 (22 Dec 2026). Most of this batch is data (sql/enchants/418-review-batch99.sql).
+# - Blessing of Sanctuary (talent 42109; 20911, 25899): the mana for a dodge, parry or block only started while the
+#   target's own bar showed mana. A Hero always has mana, so stances and forms no longer stop it.
+# - Execution Sentence, the Legendary Mystic Enchant (1398216, teaches 2304817 and its ranks): the final burst, the
+#   stored 20% of your damage and the half Judgement cooldown had no code behind them.
+# - Illumination, Eye for an Eye and Divinity, the Mystic Enchants (1320215, 1325988, 1363650): their texts say they do
+#   nothing while the talent is known. The first two run the talent's script under a name of their own, so an older
+#   server, which has no such check, leaves them off; the third no longer adds its healing done to the talent's.
+Write-Host ("Patch: ability review batch 99 (Execution Sentence enchant, Blessing of Sanctuary mana in every form," +
+    " Paladin enchants idle beside their talent)")
+& {
+function Edit-B99([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$illumination = "    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)`n    {`n" +
+    "        PreventDefaultAction();`n`n        // this script is valid only for the Holy Shock procs of illumination`n"
+$illuminationHook = "        OnEffectProc += AuraEffectProcFn(spell_pal_illumination::HandleProc, EFFECT_0," +
+    " SPELL_AURA_PROC_TRIGGER_SPELL);`n"
+$eye = "        return ValidateSpellInfo({ SPELL_PALADIN_EYE_FOR_AN_EYE_DAMAGE });`n    }`n"
+$eyeHook = "        OnEffectProc += AuraEffectProcFn(spell_pal_eye_for_an_eye::OnProc, EFFECT_0, SPELL_AURA_DUMMY);`n"
+$mana = "        return GetTarget()->HasActivePowerType(POWER_MANA);`n"
+$paladin = "// -9799 - Eye for an Eye`nclass spell_pal_eye_for_an_eye : public AuraScript`n"
+Edit-B99 'core/src/server/scripts/Spells/spell_paladin.cpp' @(
+    @($mana, ("        // Wildcard (patch 55): a Hero has mana behind every bar (review batch 99).`n" +
+        "        return GetTarget()->HasActivePowerType(POWER_MANA) ||`n" +
+        "            (GetTarget()->IsPlayer() && GetTarget()->getClass() == CLASS_HERO);`n")),
+    @($paladin,
+        ("// Wildcard (patch 55): the Mystic Enchants of Eye for an Eye (1325988) and Illumination (1320215) do`n" +
+        "// nothing while any rank of the talent, stock or Reborn, is known (review batch 99).`n" +
+        "static bool WcmeB99HoldsAny(Unit const* unit, std::initializer_list<uint32> talentRanks)`n{`n" +
+        "    for (uint32 const rank : talentRanks)`n" +
+        "        if (unit->GetAuraApplication(rank, unit->GetGUID()))`n            return true;`n" +
+        "    return false;`n}`n`n" + $paladin)),
+    @($eye, ($eye + "`n    // Wildcard (patch 55): only for the Mystic Enchant 1325988 (review batch 99).`n" +
+        "    bool TalentNotKnown(ProcEventInfo& /*eventInfo*/)`n    {`n" +
+        "        return !WcmeB99HoldsAny(GetTarget(), { 9799, 25988, 89799, 1109799, 1125988 });`n    }`n")),
+    @($eyeHook, ("        if (m_scriptSpellId == 1325988) // Wildcard (patch 55)`n" +
+        "            DoCheckProc += AuraCheckProcFn(spell_pal_eye_for_an_eye::TalentNotKnown);`n" + $eyeHook)),
+    @($illumination, ("    // Wildcard (patch 55): only for the Mystic Enchant 1320215 (review batch 99).`n" +
+        "    bool TalentNotKnown(ProcEventInfo& /*eventInfo*/)`n    {`n" +
+        "        return !WcmeB99HoldsAny(GetTarget(), { 20210, 20212, 20213, 1120210, 1120212, 1120213, 1120214," +
+        " 1120215 });`n" +
+        "    }`n`n" + $illumination)),
+    @($illuminationHook, ("        if (m_scriptSpellId == 1320215) // Wildcard (patch 55)`n" +
+        "            DoCheckProc += AuraCheckProcFn(spell_pal_illumination::TalentNotKnown);`n" + $illuminationHook)),
+    @("    RegisterSpellScript(spell_pal_eye_for_an_eye);`n",
+        ("    RegisterSpellScript(spell_pal_eye_for_an_eye);`n" +
+        "    // Wildcard (patch 55): a name of its own keeps the enchant off on a server without the talent check.`n" +
+        "    RegisterSpellScriptWithArgs(spell_pal_eye_for_an_eye, `"spell_wcme_b99_eye_enchant`");`n")),
+    @("    RegisterSpellScript(spell_pal_illumination);`n", ("    RegisterSpellScript(spell_pal_illumination);`n" +
+        "    // Wildcard (patch 55): as above, for the Mystic Enchant 1320215.`n" +
+        "    RegisterSpellScriptWithArgs(spell_pal_illumination, `"spell_wcme_b99_illumination_enchant`");`n"))
+)
+
+$class = @'
+// Wildcard (patch 55): ability review batch 99 (22 Dec 2026): Execution Sentence from the Legendary Mystic Enchant
+// (1398216) and the Mystic Enchant of Divinity (1363650).
+namespace WcmeB99
+{
+constexpr uint32 SentenceRelease = 1192060;
+constexpr uint32 StoredDamage = 1192060; // Key of the aura's stored value.
+constexpr uint32 StoredPct = 20;
+
+// The damage over time of each rank and its final burst.
+constexpr std::array<std::array<uint32, 2>, 8> Sentences = { {
+    { 2304818, 2304827 }, { 2304979, 2304992 }, { 2304980, 2304993 }, { 2304981, 2304994 },
+    { 2304982, 2304995 }, { 2304983, 2304996 }, { 2304984, 2304997 }, { 2304990, 2305022 } } };
+
+// Judgement of Light, Justice and Wisdom, stock and Reborn: they share one cooldown.
+constexpr std::array<uint32, 6> Judgements = { 20271, 53407, 53408, 1120271, 1153407, 1153408 };
+
+static Aura* OwnSentence(Unit const* target, ObjectGuid caster)
+{
+    for (std::array<uint32, 2> const& rank : Sentences)
+        if (Aura* aura = target->GetAura(rank[0], caster))
+            return aura;
+    return nullptr;
+}
+
+constexpr uint32 DivinityEnchant = 1363650;
+constexpr std::array<uint32, 10> DivinityRanks = { 63646, 63647, 63648, 63649, 63650, 1163646, 1163647, 1163648,
+    1163649, 1163650 };
+
+// Known, not held: the stock ranks only apply their aura while Righteous Fury is on.
+static bool KnowsDivinity(Unit const* unit)
+{
+    Player const* player = unit ? unit->ToPlayer() : nullptr;
+    return player && std::any_of(DivinityRanks.begin(), DivinityRanks.end(),
+        [player](uint32 rank) { return player->HasSpell(rank); });
+}
+
+static void RefreshDivinityEnchant(Player* player)
+{
+    if (AuraApplication* applied = player->GetAuraApplication(DivinityEnchant, player->GetGUID()))
+        if (!applied->GetBase()->IsRemoved())
+            applied->GetBase()->RecalculateAmountOfEffects();
+}
+}
+
+// Wildcard (patch 55): the Mystic Enchant of Divinity (1363650) gives nothing while any rank of the talent is known.
+class spell_wcme_b99_divinity_enchant : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b99_divinity_enchant);
+
+    void IdleBesideTalent(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = true;
+        if (WcmeB99::KnowsDivinity(GetUnitOwner()))
+            amount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b99_divinity_enchant::IdleBesideTalent, EFFECT_ALL,
+            SPELL_AURA_ANY);
+    }
+};
+
+// Wildcard (patch 55): looks again when a rank of Divinity is learned or forgotten, or the specialization changes.
+class wcme_b99_divinity_hooks : public PlayerScript
+{
+public:
+    wcme_b99_divinity_hooks() : PlayerScript("wcme_b99_divinity_hooks", { PLAYERHOOK_ON_LEARN_SPELL,
+        PLAYERHOOK_ON_FORGOT_SPELL, PLAYERHOOK_ON_AFTER_SPEC_SLOT_CHANGED }) { }
+
+    void OnPlayerLearnSpell(Player* player, uint32 spellId) override
+    {
+        RefreshFor(player, spellId);
+    }
+
+    void OnPlayerForgotSpell(Player* player, uint32 spellId) override
+    {
+        RefreshFor(player, spellId);
+    }
+
+    void OnPlayerAfterSpecSlotChanged(Player* player, uint8 /*newSlot*/) override
+    {
+        WcmeB99::RefreshDivinityEnchant(player);
+    }
+
+private:
+    static void RefreshFor(Player* player, uint32 spellId)
+    {
+        if (std::find(WcmeB99::DivinityRanks.begin(), WcmeB99::DivinityRanks.end(), spellId) !=
+            WcmeB99::DivinityRanks.end())
+            WcmeB99::RefreshDivinityEnchant(player);
+    }
+};
+
+// Wildcard (patch 55): the final burst, and the stored damage with it, when the debuff ends or is dispelled.
+class spell_wcme_b99_sentence_burst : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b99_sentence_burst);
+
+    void HandleRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        AuraRemoveMode const mode = GetTargetApplication()->GetRemoveMode();
+        if (mode != AURA_REMOVE_BY_EXPIRE && mode != AURA_REMOVE_BY_ENEMY_SPELL)
+            return;
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (!caster || !target->IsAlive())
+            return;
+
+        uint64 const stored = GetAura()->GetScriptValue(WcmeB99::StoredDamage) * WcmeB99::StoredPct / 100;
+        for (std::array<uint32, 2> const& rank : WcmeB99::Sentences)
+            if (rank[0] == GetId())
+                caster->CastSpell(target, rank[1], true, nullptr, aurEff);
+        if (stored && target->IsAlive())
+            caster->CastCustomSpell(WcmeB99::SentenceRelease, SPELLVALUE_BASE_POINT0,
+                int32(std::min<uint64>(stored, 0x7FFFFFFF)), target, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b99_sentence_burst::HandleRemove, EFFECT_0,
+            SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Wildcard (patch 55): the enchant itself (1398216): your damage to the target is added up on your debuff.
+class spell_wcme_b99_sentence_store : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b99_sentence_store);
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        Unit const* target = eventInfo.GetActionTarget();
+        if (!damage || !damage->GetDamage() || !target)
+            return;
+        if (Aura* sentence = WcmeB99::OwnSentence(target, GetTarget()->GetGUID()))
+            sentence->SetScriptValue(WcmeB99::StoredDamage,
+                sentence->GetScriptValue(WcmeB99::StoredDamage) + damage->GetDamage());
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b99_sentence_store::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// Wildcard (patch 55): Judgement on a target with your enchant's Execution Sentence has half its cooldown.
+class spell_wcme_b99_judgement_sentence : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b99_judgement_sentence);
+
+    bool _sentenced = false;
+
+    void HandleCast()
+    {
+        Unit const* target = GetExplTargetUnit();
+        _sentenced = target && WcmeB99::OwnSentence(target, GetCaster()->GetGUID());
+    }
+
+    void HandleAfterCast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || !_sentenced)
+            return;
+        for (uint32 const judgement : WcmeB99::Judgements)
+            if (uint32 const left = player->GetSpellCooldownDelay(judgement))
+                player->ModifySpellCooldown(judgement, -int32(left / 2));
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_wcme_b99_judgement_sentence::HandleCast);
+        AfterCast += SpellCastFn(spell_wcme_b99_judgement_sentence::HandleAfterCast);
+    }
+};
+
+
+'@
+$loader = "void AddSC_AscensionAdventurerCache()`n{`n"
+$register = "    new world_pvp_kill_xp();`n"
+Edit-B99 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @($loader, ($class + $loader)),
+    @($register, ($register + "    RegisterSpellScript(spell_wcme_b99_sentence_burst);`n" +
+        "    RegisterSpellScript(spell_wcme_b99_sentence_store);`n" +
+        "    RegisterSpellScript(spell_wcme_b99_divinity_enchant);`n    new wcme_b99_divinity_hooks();`n" +
+        "    RegisterSpellScript(spell_wcme_b99_judgement_sentence);`n"))
+)
+}

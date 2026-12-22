@@ -186,7 +186,7 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
 (1335030, 0, 0, 'damage', '', 0, 0, '', '', '', 0, 'pet', 2, 1,
     'Focused Fire (enchant 1135030): all damage +2% while your pet is out');
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331, 332, 333, 334, 337,
--- 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416 and 417), listed in wcme_owned as core_script.
+-- 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417 and 418), listed in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_warr_execute', 'spell_warr_bloodthirst', 'aura_ascension_ancient_war', 'aura_ascension_backtrack',
@@ -199,7 +199,8 @@ DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'c
     'spell_warr_rend', 'spell_warr_last_stand',
     'spell_hun_improved_mend_pet',
     'spell_dru_feral_swiftness', 'spell_ascension_reborn_feral_swiftness',
-    'spell_rog_mutilate', 'spell_dru_nourish', 'spell_wildcard_divine_circle_consume') AND `o`.`id` = `s`.`spell_id`;
+    'spell_rog_mutilate', 'spell_dru_nourish', 'spell_wildcard_divine_circle_consume',
+    'spell_pal_spiritual_attunement') AND `o`.`id` = `s`.`spell_id`;
 -- Core bindings the delete above also takes (file 355 binds Feral Swiftness's scripts to more forms), put back.
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (5487, 'spell_dru_feral_swiftness'),
     (9634, 'spell_dru_feral_swiftness'), (1100768, 'spell_ascension_reborn_feral_swiftness');
