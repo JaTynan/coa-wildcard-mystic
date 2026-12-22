@@ -162,7 +162,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 978231,Elemental Destruction,Legendary,1178696,needs-code,transform,live,"linked to working twin, own duplicate effect removed (spell_dbc)",274730,004-twin-links-dedup.sql,,
 954359,Hydromancer,Legendary,1178452,needs-code,transform,live,linked to working twin,272057,003-twin-links-close.sql,,
 954424,Templar of Flame,Legendary,1178454,needs-code,transform,live,linked to working twin,272101,003-twin-links-close.sql,,
-978727,Unchained,Legendary,1178711,needs-code,transform,live,"linked to working twin, own duplicate effect removed (spell_dbc)",275203,004-twin-links-dedup.sql,,
+978727,Unchained,Legendary,1178711,needs-code,transform,unverified,review batch 91: its Unchained Blink now slows,275203,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 271547,Decimation by Pyro,Epic,200742,needs-code,modifier on a placeholder,live (after restart),aura link: Decimation also boosts Pyroblast and Meteor,,007-enchant-actions.sql (part 2),,
 271679,Druidic Storm,Epic,200756,needs-code,modifier on a placeholder,unverified,review batch 88: Bonus only while Nature's Grace is up,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 275463,Fury of the Light,Epic,201198,needs-code,modifier on a placeholder,unverified,"review batch 89: bonus is Holy only, no longer Fire and Nature",,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
@@ -218,7 +218,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 273458,Shadow Crash,Epic,200963,needs-code,modifier on a placeholder,unverified,"no teach (006 row removed); damage 273455 at the talent tooltip's 0.2 SP / 0.13 AP, shared between targets (215, 14 Dec 2026)",1572059,215-wave1-general-data.sql,,
 982330,Shadow Waste Bolt,Epic,132417,needs-code,modifier on a placeholder,live,"teaches spell 1587489, as its twin does (wcme_enchant_teach)",1591072,006-teach-twins.sql,,
 977928,Stormhammer,Legendary,1178656,needs-code,modifier on a placeholder,live,"teaches spell 273955, as its twin does (wcme_enchant_teach)",852224,006-teach-twins.sql,,
-277790,Talonshrike,Epic,202435,needs-code,modifier on a placeholder,live,action: Raptor Strike takes 4 sec off Fury of the Eagle,,007-enchant-actions.sql (part 1),,
+277790,Talonshrike,Epic,202435,needs-code,modifier on a placeholder,unverified,review batch 91: review batch 91: every Raptor Strike (Talons too) cuts Fury of the Eagle; two-handed weapon rule with the build,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 983739,Thermal Void,Legendary,1234941,needs-code,modifier on a placeholder,live,action: Ice Barrier grants Clad in Frost (the Snowstorm is not done),,007-enchant-actions.sql,,
 965245,Time Warp,Legendary,1178468,needs-code,modifier on a placeholder,live,"teaches spell 1570042, as its twin does (wcme_enchant_teach)",1590918,006-teach-twins.sql,,
 273713,Traumatic Wounds,Uncommon,200988,needs-code,modifier on a placeholder,live,action: Rake ticks restore energy (the Rip and Rake extension is not done),,007-enchant-actions.sql,,
@@ -248,7 +248,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977807,Spirit of the Forest,Epic,1178634,needs-code,other placeholder,live,"teaches spell 1585745, as its twin does (wcme_enchant_teach)",1591060,006-teach-twins.sql,,
 954550,Staggering Shout,Epic,1178456,needs-code,other placeholder,live,"teaches spell 1584504, as its twin does (wcme_enchant_teach)",1591056,006-teach-twins.sql,,
 979137,Starburst Barrage,Epic,132329,needs-code,other placeholder,verified,"action: Starfire, Starsurge or Arcane Barrage grants Starburst Barrage",,007-enchant-actions.sql (part 1),2026-11-02,"pass: Starfire grants Starburst Barrage, stacks to 4 (2 Nov)"
-276361,Temporal Distortion,Epic,201305,needs-code,other placeholder,live,"action: Align, Synchronize or Time-Bind grants Temporal Distortion",,007-enchant-actions.sql (part 1),,
+276361,Temporal Distortion,Epic,201305,needs-code,other placeholder,unverified,review batch 91: review batch 91: stacks end when energy reaches 0 (build),,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 84466,Throw Weapon,Epic,1176106,needs-code,other placeholder,live,"teaches spell 1582693, as its twin does (wcme_enchant_teach)",1591038,006-teach-twins.sql,,
 86438,Tree of Wrath,Legendary,1176316,needs-code,modifier on a placeholder,unverified,"review batch 24 (#346): the Tree of Life talent marker 65139 no longer counts as a second original, so Tree of Wrath replaces Tree of Life in the spellbook; needs the build",,044-kits-6.sql; patches/55-talent-fixes.ps1,,
 81352,Unbounded Drain Life,Epic,1176012,needs-code,other placeholder,live,"teaches spell 1581110, as its twin does (wcme_enchant_teach)",1591032,006-teach-twins.sql,,
@@ -338,7 +338,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850128,Valkyr's Calling,Epic,405089,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
 850199,Vampiric Tonic,Epic,405103,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
 852368,Warbreaker,Rare,404828,teaches-ok,,unverified,"review batch 57: teaches its own Warbreaker (284476) again, which now helps all your attacks (live after restart)",,375-review-batch57.sql,,
-852210,Water Nova,Rare,404670,teaches-needs-code,teaches a broken spell,live,"teaches spell 1569734, as its twin does (wcme_enchant_teach)",1590915,006-teach-twins.sql,,
+852210,Water Nova,Rare,404670,teaches-needs-code,teaches a broken spell,unverified,review batch 91: teaches one Water Nova; damage follows its text,1590915,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 852345,Wave of Despair,Rare,404805,teaches-needs-code,teaches a broken spell,live,teaches working Wave of Despair (901047) instead (teaches),,008-teach-namesakes.sql,,
 850145,Waves of Time,Epic,405122,teaches-needs-code,teaches a broken spell,partly working,teaches working Waves of Time (280822) instead (teaches),,008-teach-namesakes.sql,2026-11-03,works; no tooltip text
 850099,Xorothian Sigil,Epic,405045,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
@@ -472,7 +472,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1316975,Predatory Strikes,Rare,1013755,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 986052,Relentless,Legendary,1178930,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 288807,Runic Defense,Uncommon,404422,needs-code,proc on a placeholder,unverified,review batch 19: proc row + Death Rune and free Death Strike scripts; needs the build,,337-review-batch19.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-81415,Swashbuckler: Shocktrooper,Epic,1176029,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+81415,Swashbuckler: Shocktrooper,Epic,1176029,needs-code,proc on a placeholder,unverified,review batch 91: works in warrior stances and Stealth (next build),,409-review-batch91.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 912326,Sweeping Swings,Epic,1178416,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1312677,Tactical Mastery,Rare,1013632,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1180019,Bane of Havoc,Legendary,200712,teaches-needs-code,teaches a broken spell,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -499,7 +499,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1118810,Searing Brand,Epic,200827,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1180640,Searing Flames,Epic,201529,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1318176,Suppression,Rare,1013779,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-274205,Trauma Care,Epic,201046,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+274205,Trauma Care,Epic,201046,unsupported,unsupported effect,unverified,review batch 91: one buff charge per Greater Heal,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1181450,Vigilant Vanguard,Epic,202590,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1760200,Wind Lash,Legendary,200925,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1544910,Wraithweaver: Shadow Orbs,Legendary,201564,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -620,15 +620,15 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81186,Spectre,Epic,1175960,needs-code,modifier on a placeholder,broken,,,,,
 986162,Steward of Eternity,Legendary,134881,needs-code,modifier on a placeholder,broken,,,,,
 985092,Stormforged Weapon,Rare,1178921,needs-code,modifier on a placeholder,broken,,,,,
-299180,Tempered by Chaos,Epic,404186,needs-code,modifier on a placeholder,broken,,,,,
+299180,Tempered by Chaos,Epic,404186,needs-code,modifier on a placeholder,unverified,review batch 91: review batch 91: counts only a Molten Core charge really used up (build),,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 977972,Temporal Shift,Legendary,1178666,needs-code,modifier on a placeholder,broken,,,,,
-271813,Tidecaller's Boon,Epic,200767,needs-code,modifier on a placeholder,broken,,,,,
+271813,Tidecaller's Boon,Epic,200767,needs-code,modifier on a placeholder,unverified,review batch 91: review batch 91: heals over time of every class remove a stack (build),,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 299000,Umbral Wounds,Epic,404176,needs-code,modifier on a placeholder,unverified,review batch 20: Deep Wounds becomes Shadowstrike 299001 in Shadowform; needs the build,,patches/55-talent-fixes.ps1,,
 81370,Unbounded Mind Flay,Epic,1176015,needs-code,modifier on a placeholder,broken,,,,,
 911167,Unstoppable Force,Epic,1178415,needs-code,modifier on a placeholder,broken,,,,,
 997126,Vampire Lord,Legendary,134876,needs-code,modifier on a placeholder,broken,,,,,
-277003,Vampirism,Epic,201053,needs-code,modifier on a placeholder,broken,,,,,
-281939,War Mage,Epic,201672,needs-code,modifier on a placeholder,broken,,,,,
+277003,Vampirism,Epic,201053,needs-code,modifier on a placeholder,unverified,review batch 91: heal now grows with healing power,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
+281939,War Mage,Epic,201672,needs-code,modifier on a placeholder,unverified,review batch 91: explodes after landing; Unchained and Faerie Blink count,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 284138,Arcane Aiming,Uncommon,201737,needs-code,other placeholder,broken,,,,,
 997188,Arngrim's Greeting,Epic,132697,needs-code,other placeholder,broken,,,,,
 978235,Astral Bomber,Legendary,1178700,needs-code,other placeholder,broken,,,,,
@@ -688,7 +688,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84378,Suffocating Roots,Epic,1176090,needs-code,other placeholder,broken,,,,,
 1591096,Trap Launcher,Artifact,200396,needs-code,other placeholder,broken,,,,,
 84471,Twilight,Epic,1176107,needs-code,other placeholder,broken,,,,,
-979779,Twisted Mind,Epic,1178762,needs-code,other placeholder,broken,,,,,
+979779,Twisted Mind,Epic,1178762,needs-code,other placeholder,unverified,review batch 91: its Twisted Mind now has the healing penalty; one Mind or form at a time,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 81362,Unbounded Drain Mana,Epic,1176013,needs-code,other placeholder,broken,,,,,
 902122,Verdant Convergence,Legendary,133381,needs-code,other placeholder,broken,,,,,
 954626,Void Teleportation,Epic,1234982,needs-code,other placeholder,broken,,,,,
@@ -750,13 +750,13 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997127,Swashbuckler: Bloodsail Captain,Legendary,134877,needs-code,proc on a placeholder,broken,,,,,
 81221,Swashbuckler: Flurry of Blows,Epic,1175973,needs-code,proc on a placeholder,live (after restart),"script spell_wcme_swashbuckling_bonus (049)",,049-epics-3.sql,,
 81219,Swashbuckler: Matched Blows,Epic,1175972,needs-code,proc on a placeholder,live (after restart),"script spell_wcme_swashbuckling_bonus (049)",,049-epics-3.sql,,
-281944,Swashbuckler: Shocktrooper,Epic,201989,needs-code,proc on a placeholder,broken,,,,,
-276668,Swashbuckling Duelist,Epic,201636,needs-code,proc on a placeholder,broken,,,,,
+281944,Swashbuckler: Shocktrooper,Epic,201989,needs-code,proc on a placeholder,unverified,review batch 91: works in warrior stances and Stealth (next build),,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
+276668,Swashbuckling Duelist,Epic,201636,needs-code,proc on a placeholder,unverified,review batch 91: works in warrior stances and Stealth (next build),,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 934497,Thrill of the Hunt,Rare,1175858,needs-code,proc on a placeholder,broken,,,,,
 954636,Timed Charge,Epic,132108,needs-code,proc on a placeholder,broken,,,,,
 954436,Titanic Finale,Epic,1178455,needs-code,proc on a placeholder,broken,,,,,
-81446,Ursoc's Blessing,Epic,1176040,needs-code,proc on a placeholder,broken,,,,,
-282004,Ursoc's Blessing,Epic,202005,needs-code,proc on a placeholder,broken,,,,,
+81446,Ursoc's Blessing,Epic,1176040,needs-code,proc on a placeholder,unverified,review batch 91: 3 sec no longer restarts through other forms,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
+282004,Ursoc's Blessing,Epic,202005,needs-code,proc on a placeholder,unverified,review batch 91: 3 sec no longer restarts through other forms,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 954057,Weapon Command,Epic,1178435,needs-code,proc on a placeholder,broken,,,,,
 283338,Weapon Command,Epic,202075,needs-code,proc on a placeholder,broken,,,,,
 852460,Abomination's Limb,Rare,404920,teaches-needs-code,teaches a broken spell,unverified,"script spell_wcme_abominations_limb (patch 29, file 199); needs the build (audit 12 Dec 2026)",,,,
@@ -877,7 +877,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850081,Timeguard,Epic,405055,teaches-needs-code,teaches a broken spell,unverified,"teaches 280120, 3 charges of 40% less damage below 35% since review batch 20; needs the build",,patches/55-talent-fixes.ps1,,
 92274,Totemic Shatter,Epic,131045,teaches-needs-code,teaches a broken spell,broken,,,,,
 852306,Touch of Elune,Rare,404766,teaches-needs-code,teaches a broken spell,unverified,"teaches 278080, mark redirect works since review batch 20; needs the build",,patches/55-talent-fixes.ps1,,
-852367,Twisted Mind,Rare,404827,teaches-needs-code,teaches a broken spell,broken,,,,,
+852367,Twisted Mind,Rare,404827,teaches-needs-code,teaches a broken spell,unverified,"review batch 91: taught Twisted Mind: spell power by level, one Mind or form at a time",,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 852263,Upheaval,Rare,404723,teaches-needs-code,teaches a broken spell,unverified,"teaches 276116, scripted in patch 55 wave 1 B (sql 217); needs the build",,217-wave1-general-scripts.sql,,
 852070,Void Lash,Rare,404530,teaches-needs-code,teaches a broken spell,unverified,"teaches Void Lash, which gets its bonus with Windfury on the off-hand since review batch 24; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1,,
 1398201,Void Shift,Artifact,200099,teaches-needs-code,teaches a broken spell,broken,,,,,
@@ -6100,7 +6100,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84750,Tools of War,Legendary,1176246,standard,,working (audit),,,,,
 84451,Tooth and Nail,Epic,1176101,standard,,working (audit),,,,,
 955339,Torment the Weak,Rare,1175907,standard,,working (audit),,,,,
-285267,Torrential Riptide,Uncommon,201762,scripted,,working (audit),,,,,
+285267,Torrential Riptide,Uncommon,201762,scripted,,unverified,review batch 91: review batch 91: Riptide now cuts Downpour's cooldown by 1 sec per stack; overheals give no stack with the build,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 277455,Toss and Throw,Epic,202316,standard,,partly working,core rule: other ability version added; patch 55: combo point per Shuriken Toss; batch 6: double damage to monsters and Glaive Toss parts,,170-core-rule-versions.sql; 175-talent-code-showcase-1.sql; 183-talent-code-showcase-6.sql,,code parts need the builds with patch 55 batches 1 and 6
 965282,Total Eclipse,Legendary,1178475,standard,,working (audit),,,,,
 281447,Totemic Avatar,Epic,201926,standard,,working (audit),,,,,
@@ -6157,7 +6157,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1314791,Unbreakable Will,Rare,1013693,standard,,working (audit),,,,,
 912322,Unbridled Wrath,Rare,1175683,standard,,working (audit),,,,,
 1313002,Unbridled Wrath,Rare,1013654,standard,,working (audit),,,,,
-275203,Unchained,Epic,201152,scripted,,working (audit),,,,,
+275203,Unchained,Epic,201152,scripted,,unverified,review batch 91: Unchained Blink and Faerie Blink slow too,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 852246,Unchained Blink,Rare,404706,teaches-ok,,working (audit),,,,,
 275136,Undaunted,Epic,201149,standard,,unverified,"review batch 56: did not touch Stagger; with the build every Last Stand removes your Stagger and its stored damage",,374-review-batch56.sql; patches/55-talent-fixes.ps1,,
 978721,Undaunted,Legendary,1178709,standard,,unverified,"review batch 56: Victory Rush's 40 sec cut was live for stock Last Stand (file 016); with the build it also covers the CoA Last Stand copies, Last Stand clears Stagger and grants Victorious",,374-review-batch56.sql; patches/55-talent-fixes.ps1,,
