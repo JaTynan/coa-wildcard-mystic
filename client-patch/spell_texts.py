@@ -490,3 +490,33 @@ def bone_shield_pace(client_text):
 
 
 TEXTS.update({spell: {170: bone_shield_pace} for spell in (49222, 1149222)})
+
+# Review batch 133 group A. The CoA Unholy Presence shortens the global cooldown of death knight abilities, as the stock one
+# does and says; its text and buff said all abilities.
+
+
+def dk_abilities_global_cooldown(client_text):
+    return replace_once(client_text, 'on all abilities', 'on all Death Knight abilities')
+
+
+TEXTS.update({1148265: {170: dk_abilities_global_cooldown, 187: dk_abilities_global_cooldown}})
+
+# Review batch 133 group B. Moonfire's ranks 2 to 14 burn for 12 sec, four times its number per tick; the text counted
+# three. Rank 1 lasts 9 sec and is right. Improved Moonkin Form's buff gives spell haste, as the talent says. The crossover
+# enchant for Nature's Majesty raises Starsurge too, as the talent does; its text left that out.
+def moonfire_four_ticks(client_text):
+    return replace_once(client_text, '$m1*3*', '$m1*4*')
+
+
+def moonkin_presence_spell_haste(client_text):
+    return replace_once(client_text, 'Increases haste', 'Increases spell haste')
+
+
+def natures_majesty_starsurge(client_text):
+    return replace_once(client_text, 'Starfall, Nourish', 'Starfall, Starsurge, Nourish')
+
+
+TEXTS.update({spell: {170: moonfire_four_ticks} for spell in (8924, 8925, 8926, 8927, 8928, 8929, 9833, 9834, 9835, 26987,
+                                                              26988, 48462, 48463)})
+TEXTS.update({spell: {187: moonkin_presence_spell_haste} for spell in (50170, 50171, 50172)})
+TEXTS.update({1335364: {170: natures_majesty_starsurge}})
