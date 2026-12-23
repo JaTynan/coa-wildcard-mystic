@@ -2162,7 +2162,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1318288,Amplify Curse,Rare,1013783,standard,,working (audit),,,,,
 979756,An Honest Mistake,Epic,1178750,standard,,working (audit),,,,,
 951556,Ancestral Awakening,Rare,1175892,standard,,working (audit),,,,,
-1316240,Ancestral Healing,Rare,1013725,standard,,working (audit),,,,,
+1316240,Ancestral Healing,Rare,1013725,standard,,unverified,,,476-review-batch156.sql,,review batch 156: Direct critical heals of any class only; it had no proc row
 1317489,Ancestral Knowledge,Rare,1013766,standard,,working (audit),,,,,
 850189,Ancient Curse,Epic,405006,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: the taught Ancient Curse takes 50% of spell power at every rank
 1398176,Angelic Feather,Artifact,200070,teaches-ok,,unverified,,,427-review-batch108.sql,,review batch 108: awaiting in-game test
@@ -3046,7 +3046,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 851981,Duskfang Bite,Rare,404441,teaches-ok,,working (audit),,,,,
 852016,Duskripper,Rare,404476,teaches-ok,,unverified,review batch 31: the taught Rip copy now scales with AP and spell power per combo point; needs the build,,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
 852028,Duskshred,Rare,404488,teaches-ok,,working (audit),,,,,
-1180170,Dynamic Charge,Epic,200901,standard,,working (audit),,,,,
+1180170,Dynamic Charge,Epic,200901,standard,,unverified,,,476-review-batch156.sql,,review batch 156: review batch 156: stock Stormstrike and Lightning Shield too
 948506,Earth and Moon,Rare,1175884,standard,,working (audit),,,,,
 283671,Earth's Blessing,Epic,202109,scripted,,unverified,review batch 26: Earth Shield charges come back on the buffed ally (own script on the buffs); Earth Shield's own heal no longer counts; needs the build,,345-review-batch26.sql; patches/55-talent-fixes.ps1,,
 966061,Earth's Blessing,Epic,1178541,standard,,unverified,review batch 26: own rule (Healing Wave/Touch) + charge script; needs the build,,345-review-batch26.sql; patches/55-talent-fixes.ps1,,
@@ -3231,7 +3231,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 275361,Empowered Light,Epic,201177,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 439-review-batch119.sql; 448-review-batch128.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 119: counts Exorcist's Slash; review batch 128: Shredding Shot counts
 84697,Empyreal Arcanist,Epic,1176221,standard,,working (audit),,,,,
 1578501,En Garde!,Epic,200828,standard,,working (audit),,,,,
-274083,Encroaching Storm,Epic,201026,standard,,unverified,,,445-review-batch125.sql; 474-review-batch154.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others; review batch 154: reaches both versions (build)"
+274083,Encroaching Storm,Epic,201026,standard,,unverified,,,445-review-batch125.sql; 474-review-batch154.sql; 476-review-batch156.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others; review batch 154: reaches both versions (build); review batch 156: review batch 156: this Encroaching Storm's cooldown cut reaches the CoA versions too"
 982111,End Game,Rare,1178877,standard,,unverified,,,465-review-batch145.sql,,"review batch 145: review batch 145: was dead, bonus rule added"
 850132,Endbringer,Epic,405035,teaches-ok,,working (audit),,,,,
 272693,Endless Agonizer,Epic,200874,standard,,unverified,review batch 43: Shadow casts and Mind Flay ticks extend your Curse of Agony by 1 s (cap 12 s); needs the build,,361-review-batch43.sql; patches/55-talent-fixes.ps1,,
@@ -3551,7 +3551,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 984448,Flashpoint Operative,Legendary,200028,standard,,working (audit),,,,,
 81285,Fleeting Shadow,Epic,1175992,standard,,unverified,,,441-review-batch121.sql,,review batch 121: did nothing; works like the talent with the build
 982072,Floor is Lava,Rare,1178841,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
-277710,Flourishing Tranquility,Epic,202383,standard,,working (audit),,,,,
+277710,Flourishing Tranquility,Epic,202383,standard,,unverified,,,476-review-batch156.sql,,review batch 156: CoA Tranquility added; own effects only after the build
 977961,Flow of Life,Epic,1178663,standard,,unverified,,,441-review-batch121.sql,,review batch 121: its buff never appeared; live at the next start
 283964,Flow of Life,Epic,202132,standard,,working (audit),,,,,
 1586133,Flow of Life,Legendary,201256,standard,,working (audit),,,,,
@@ -4180,8 +4180,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 54845,Glyph of Starfire,Rare,554019,standard,,working (audit),,,,,
 56826,Glyph of Steady Shot,Rare,554146,standard,,working (audit),,,,,
 118451,Glyph of Steady Shot,Uncommon,202792,standard,,working (audit),,,,,
-55446,Glyph of Stormstrike,Rare,554048,standard,,working (audit),,,,,
-118141,Glyph of Stormstrike,Uncommon,202644,standard,,working (audit),,,,,
+55446,Glyph of Stormstrike,Rare,554048,standard,,unverified,,,476-review-batch156.sql,,review batch 156: review batch 156: works with the stock Stormstrike too
+118141,Glyph of Stormstrike,Uncommon,202644,standard,,unverified,,,476-review-batch156.sql,,review batch 156: review batch 156: works with the CoA Stormstrike too
 118570,Glyph of Strangulate,Uncommon,202832,standard,,working (audit),,,,,
 58387,Glyph of Sunder Armor,Rare,554183,standard,,working (audit),,,,,
 65243,Glyph of Survival Instincts,Rare,554273,standard,,working (audit),,,,,
@@ -4315,7 +4315,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1320239,Healing Light,Rare,1013830,standard,,unverified,,,464-review-batch144.sql,,review batch 144: Holy Shock damage too
 914911,Healing Prayers,Rare,1175713,standard,,working (audit),,,,,
 966069,Healing Shields,Rare,1178542,standard,,working (audit),,,,,
-1180570,Healing Tide,Epic,201513,standard,,working (audit),,,,,
+1180570,Healing Tide,Epic,201513,standard,,unverified,,,476-review-batch156.sql,,"review batch 156: Both totem versions, spell power on the pulse; doubled healing and the 20 sec cooldown after the build"
 929206,Healing Way,Rare,1175816,standard,,working (audit),,,,,
 850216,Heartchill,Epic,405214,teaches-ok,,working (audit),,,,,
 1567541,Heating Up!,Epic,200857,standard,,unverified,,,442-review-batch122.sql,,review batch 122: the mark counts Fire damage of every class (file 442)
@@ -4629,8 +4629,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965261,Lava Rush,Uncommon,1178469,standard,,unverified,review batch 36: rank 1 also fires on the CoA Lava Lash 1160103/1260103 (rule 200),,355-review-batch36.sql,,
 852087,Lava Smash,Rare,404547,teaches-ok,,working (audit),,,,,
 277930,Lava Surge,Epic,202410,standard,,working (audit),,,,,
-1578806,Leader of the Elements,Epic,201415,standard,,working (audit),,,,,
-277165,Leader of the Elements,Epic,202312,standard,,working (audit),,,,,
+1578806,Leader of the Elements,Epic,201415,standard,,unverified,,,476-review-batch156.sql,,"review batch 156: review batch 156: Shock part, stock Stormstrike and Lava Lash, all Greater Elemental Totems; stacks on the elementals with the build"
+277165,Leader of the Elements,Epic,202312,standard,,unverified,,,476-review-batch156.sql,,review batch 156: review batch 156: Shock and Elemental Blast part added; stacks on the elementals with the build
 982690,Leap of the Old Gods,Epic,132600,standard,,working (audit),,,,,
 271284,Legacy of the Arcanist,Epic,202301,standard,,unverified,"review batch 48: Nature, Frost and Arcane damage store their elements; Meteor releases them as Arcanist's Meteors (needs the build)",,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
 984117,Legacy of the Arcanist,Legendary,200015,standard,,unverified,review batch 48: Resonance school bonus halved against players; needs the build,,patches/55-talent-fixes.ps1,,
@@ -5714,7 +5714,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 299006,Storm of Darkness,Epic,404177,standard,,working (audit),,,,,
 983675,Storm of Swords,Epic,100014,standard,,working (audit),,,,,
 951483,"Storm, Earth and Fire",Rare,1175889,standard,,working (audit),,,,,
-1572909,Stormborn,Epic,200652,standard,,working (audit),,,,,
+1572909,Stormborn,Epic,200652,standard,,unverified,,,476-review-batch156.sql,,"review batch 156: review batch 156: both versions of Shamanistic Rage, 0.2 AP and 0.2 SP, 2 sec cooldown cut; shared past 3 enemies with the build"
 274078,Stormborn,Epic,201022,standard,,working (audit),,,,,
 977991,Stormborn,Legendary,1178669,standard,,working (audit),,,,,
 852083,Stormbound Cleave,Rare,404543,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
@@ -6234,7 +6234,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852179,Volt Spike,Rare,404639,teaches-ok,,working (audit),,,,,
 851988,Volt Strike,Rare,404448,teaches-ok,,working (audit),,,,,
 852287,Voltaic Bite,Rare,404747,teaches-ok,,working (audit),,,,,
-979726,Voodoo Power,Rare,1178735,standard,,working (audit),,,,,
+979726,Voodoo Power,Rare,1178735,standard,,unverified,,,476-review-batch156.sql,,review batch 156: review batch 156: works with the CoA Stormstrike and Lava Lash too; no longer hidden behind a full spell power share
 272919,Wacky Wizardry,Epic,200899,standard,,unverified,review batch 53: did nothing; with the build offensive Mage casts have a 25% chance to cast a random known Mage spell free,,371-review-batch53.sql; patches/55-talent-fixes.ps1,,
 965442,Wacky Wizardry,Legendary,1178519,standard,,working (audit),,,,,
 1571306,Wacky Wizardry,Legendary,200585,standard,,working (audit),,,,,

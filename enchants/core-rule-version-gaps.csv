@@ -71,7 +71,7 @@ enchant,effect,rule,event,enchant_name,listed,learnable_versions_missing,status
 277566,0,0,cast,Pack Leader,55,1100331 1100403 1100421 1101064 1108004 1151514,to review
 277620,0,0,cast,Rejuvenating Swiftness,1,1118562,to review
 277692,0,0,cast,Glimmer of Light,9,1119750,to review
-277710,0,0,cast,Flourishing Tranquility,8,1100740,to review
+277710,0,0,cast,Flourishing Tranquility,8,1100740,covered by rule 245 in file 476
 278016,0,0,cast,Big Flaming Grimfire,12,1111366 1461366,to review
 278093,0,0,cast,Fire Arsenal,46,1101949 1102120 1105740 1111113 1131661 1147897,to review
 278155,0,0,cast,Charged Ice,35,1100116 1130455 1144572 1144614,to review
@@ -139,7 +139,7 @@ enchant,effect,rule,event,enchant_name,listed,learnable_versions_missing,status
 1180090,0,0,cast,Prayer Circle,15,14914 33076,covered by rule 200 in file 468
 1180130,0,0,cast,Wrathful Exorcism,9,879,to review
 1180160,0,0,cast,Lightning Fangs,1,17364,to review
-1180170,0,0,cast,Dynamic Charge,1,17364,to review
+1180170,0,0,cast,Dynamic Charge,1,17364,covered by rule 200 in file 476
 1180190,0,0,cast,Faerie's Favor,1,16857,to review
 1180250,0,0,cast,Power Slam,9,1464,to review
 1180290,0,0,cast,Swift Execution,1,31884,to review
@@ -150,7 +150,7 @@ enchant,effect,rule,event,enchant_name,listed,learnable_versions_missing,status
 1180473,0,0,cast,Dread Communion,1,47193,to review
 1180490,1,0,cast,Doomcaller's Wrath,3,603,to review
 1180510,0,0,damage,Beastmaster's Gambit,19,3044,to review
-1180570,1,0,cast,Healing Tide,9,5394,to review
+1180570,1,0,cast,Healing Tide,9,5394,covered by the rule itself in file 476
 1180580,0,0,cast,Endless Void,13,8092,covered by rule 200 in file 469
 1180600,1,0,cast,Shock Tactics,26,8042 8050 8056,to review
 1180630,0,0,cast,Arcane Dominance,1,12043,to review
@@ -216,7 +216,7 @@ enchant,effect,rule,event,enchant_name,listed,learnable_versions_missing,status
 1578501,0,0,cast,En Garde!,1,694,to review
 1578703,0,0,cast,Gul'dan's Chosen,4,50796,to review
 1578753,0,0,cast,Decisive Decimation,1,17962,to review
-1578806,0,0,cast,Leader of the Elements,10,17364 60103,to review
+1578806,0,0,cast,Leader of the Elements,10,17364 60103,covered by rule 200 in file 476
 1579022,0,0,cast,Glacial Cascade,16,116,to review
 1579308,1,0,cast,Barrage Overload,3,44425,to review
 1579706,0,0,cast,Skull Crusher,9,1464,to review

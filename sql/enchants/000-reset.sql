@@ -384,8 +384,8 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
 -- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455,
--- 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474 and 475), listed in
--- wcme_owned as core_script.
+-- 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475 and 476), listed
+-- in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'spell_rog_glyph_of_backstab', 'spell_rog_nerves_of_steel', 'spell_sha_clearcasting', 'spell_sha_elemental_focus', 'spell_pal_aura_mastery', 'spell_pal_improved_lay_of_hands', 'spell_pal_divine_sacrifice', 'spell_pri_improved_spirit_tap', 'spell_wildcard_opener_consume', 'spell_dru_predatory_strikes', 'spell_hun_glyph_of_arcane_shot', 'spell_ascension_reborn_proc_trigger_spell', 'aura_hero_mage_power_surge_mana_shield', 'spell_mage_magic_absorption', 'aura_wildcard_waking_nightmare', 'spell_dk_death_coil', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
@@ -1065,3 +1065,22 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 (-16256, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 0, 0),
 (-1116256, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 0, 0);
 UPDATE `creature_template_spell` SET `Spell` = 8178 WHERE `CreatureID` = 1105925 AND `Index` = 0;
+
+-- Core proc rows that file 476 replaces (Shamanistic Rage 30823 and its CoA copy 1130823), with the core's values.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(30823, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 18, 0, 0, 0),
+(1130823, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 18, 0, 0, 0);
+
+-- Core rows that file 476 changes (group B), with the core's values: the proc rows of Ancestral Healing (-16176,
+-- -1116176) and of the CoA Earthliving Weapon (-1151940), and Healing Tide's rule.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-16176, 0, 11, 448, 0, 16, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0),
+(-1116176, 0, 11, 448, 0, 16, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0),
+(-1151940, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0);
+UPDATE `coa_mystic_enchant_proc` SET `cooldown_ms` = 0,
+    `spells` = '1105394 1106375 1106377 1110462 1110463 1125567 1158755 1158756 1158757'
+    WHERE `enchant_spell` = 1180570 AND `effect` = 1 AND `rule` = 0;

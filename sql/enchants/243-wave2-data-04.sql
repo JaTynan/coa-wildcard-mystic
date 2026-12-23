@@ -51,7 +51,7 @@
 -- 21. Grove Medicine (276886): the healing over time (276920) gets the tooltip's spell power and ranged attack power shares. The
 --     Chimera Shot pulse was already sent by Medicinal Sting's own passive (file 212), so it is left alone.
 -- 22. Leader of the Elements (277165): the Greater Fire Elemental's cooldown cut (277167) is now cast with the Water, Air and
---     Earth cut (277166), by a cast link. The Shock clause (the helpers 277168 to 277173) is not done.
+--     Earth cut (277166), by a cast link. The Shock clause (the helpers 277168 to 277173): file 476.
 -- 23. Frosty Frost Frostbolt (277465): not done. The core's rule counts every Frostbolt and runs first; an "every third" counter
 --     with the order of two procs on one cast cannot be proven in data.
 -- 24. Master of Kunai (277475): no change. Its proc rows are in file 176 and the build with its script is installed.

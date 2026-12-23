@@ -970,3 +970,32 @@ def improved_stormstrike_damage(client_text):
 
 
 TEXTS.update({spell: {170: improved_stormstrike_damage} for spell in (51521, 51522)})
+
+# Review batch 156 group A.
+# Stormborn (Epic Mystic Enchant): the cooldown cut read an empty helper and showed 0; the real one is 2414038.
+
+
+def stormborn_cooldown_cut(client_text):
+    return replace_once(client_text, '$/1000;1572912s1', '$/1000;2414038S1')
+
+
+# Shamanistic Rage's buff: ranged attacks count too.
+def shamanistic_rage_buff(client_text):
+    return replace_once(client_text, 'melee attacks', 'melee and ranged attacks')
+
+
+TEXTS[1572909] = {170: stormborn_cooldown_cut}
+TEXTS[30823] = {187: shamanistic_rage_buff}
+
+# Review batch 156 group B.
+# Healing Stream Totem, stock ranks 7 to 9: each showed the healing of rank 4; each has its own.
+HEALING_STREAM_RANK_HEAL = {58755: 58759, 58756: 58760, 58757: 58761}
+
+
+def healing_stream_rank_heal(heal_spell):
+    def change(client_text):
+        return replace_once(client_text, '$10460s1', f'${heal_spell}s1')
+    return change
+
+
+TEXTS.update({spell: {170: healing_stream_rank_heal(heal)} for spell, heal in HEALING_STREAM_RANK_HEAL.items()})
