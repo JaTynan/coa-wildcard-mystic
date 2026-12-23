@@ -4132,7 +4132,7 @@
 {"name":"Blood Drinker","quality":"Uncommon","spell":283624,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},
 {"name":"Blood Hunting","quality":"Uncommon","spell":285068,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},
 {"name":"Blood Venom","quality":"Uncommon","spell":274438,"status":"feedback","note":"Works as it came, by our audit","differs":""},
-{"name":"Bloodletter's Rhythm","quality":"Uncommon","spell":288960,"status":"feedback","note":"Works as it came, by our audit","differs":""},
+{"name":"Bloodletter's Rhythm","quality":"Uncommon","spell":288960,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},
 {"name":"Bloody Resets","quality":"Uncommon","spell":276300,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},
 {"name":"Blooming Power","quality":"Uncommon","spell":272216,"status":"feedback","note":"Works as it came, by our audit","differs":""},
 {"name":"Borrowing Time","quality":"Uncommon","spell":276364,"status":"feedback","note":"Works as it came, by our audit","differs":""},

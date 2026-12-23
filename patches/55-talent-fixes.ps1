@@ -54763,3 +54763,150 @@ Edit-B130B 'core/src/server/game/Spells/SpellEffects.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 131 group A (24 Dec 2026). Its sql/enchants file (451) holds the data half.
+# - Heart Strike and Bloodletter's Rhythm (288961): the free strike knew the stock ranks of the core's own list only.
+#   Heart Strike rank 2 (55103), Death Strike ranks 2 to 6 (51027 to 51031) and every CoA copy were not free. Strikes are
+#   now named by first rank, and the CoA copies use the buff up.
+# - Vampiric Blood (55233): its healing part also counts the Bloodworms' heal, Mark of Blood's heal and the Rune of the
+#   Fallen Crusader's heal, which the worm or the marked enemy casts, or which carry no Death Knight family.
+# - Two-Handed Weapon Specialization: the CoA copies and the Mystic Enchant name all damage with two-handed melee
+#   weapons; weapon strikes of one magic school got nothing. The stock ranks name physical damage and stay as they are.
+Write-Host "Patch: ability review batch 131 group A (Bloody Vengeance to Vampiric Blood)"
+& {
+function Edit-B131A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B131A 'core/src/server/coa/AscensionHeroBloodlettersRhythm.cpp' @(
+    @(@'
+    uint32 const source = sSpellMgr->GetSpellTwinSource(info->Id);
+'@, @'
+    // Wildcard (patch 55): by first rank, so every stock rank and the CoA copies count (review batch 131).
+    constexpr uint32 CopyOffset = 1100000;
+    uint32 source = sSpellMgr->GetFirstSpellInChain(info->Id);
+    if (source > CopyOffset && source < CopyOffset + 100000)
+        source -= CopyOffset;
+'@),
+    @(@'
+    RegisterSpellScript(spell_hero_bloodletters_rhythm_strike);
+'@, @'
+    RegisterSpellScript(spell_hero_bloodletters_rhythm_strike);
+    // Wildcard (patch 55): the same script for the CoA copies, under a name of its own (review batch 131).
+    RegisterSpellScriptWithArgs(spell_hero_bloodletters_rhythm_strike, "spell_wcme_b131a_rhythm_strike_copy");
+'@)
+)
+
+Edit-B131A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @(@'
+uint32 Unit::SpellHealingBonusTaken(Unit* caster, SpellInfo const* spellProto, uint32 healamount, DamageEffectType damagetype, uint32 stack)
+'@, @'
+// Wildcard (patch 55): the heals that Vampiric Blood (55233) raises: its owner's Death Knight spells and effects, also
+// those that a Bloodworm or an enemy with the owner's Mark of Blood casts (review batch 131).
+static bool WcmeVampiricBloodCounts(Unit const* owner, Unit const* healer, SpellInfo const* heal)
+{
+    switch (heal->Id)
+    {
+        case 50454: case 1150454: // Bloodworms
+            return healer->GetOwnerGUID() == owner->GetGUID();
+        case 61607: case 1161607: // Mark of Blood
+            return healer->HasAura(49005, owner->GetGUID()) || healer->HasAura(1149005, owner->GetGUID());
+        case 53365: // Rune of the Fallen Crusader
+            return healer == owner;
+        default:
+            return healer == owner && heal->SpellFamilyName == SPELLFAMILY_DEATHKNIGHT;
+    }
+}
+
+uint32 Unit::SpellHealingBonusTaken(Unit* caster, SpellInfo const* spellProto, uint32 healamount, DamageEffectType damagetype, uint32 stack)
+'@),
+    @(@'
+        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_RECEIVED, [caster, spellProto](AuraEffect const* aurEff)
+        {
+'@, @'
+        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_RECEIVED, [this, caster, spellProto](AuraEffect const* aurEff)
+        {
+            if (aurEff->GetId() == 55233)
+                return WcmeVampiricBloodCounts(this, caster, spellProto);
+'@),
+    @(@'
+uint32 Unit::MeleeDamageBonusDone(Unit* victim, uint32 pdamage, WeaponAttackType attType, SpellInfo const* spellProto, SpellSchoolMask damageSchoolMask /*= SPELL_SCHOOL_MASK_NORMAL*/)
+'@, @'
+// Wildcard (patch 55): the Two-Handed Weapon Specialization copies whose text names all damage, not physical damage:
+// the CoA Warrior, Paladin and Death Knight talents and the Mystic Enchant (review batch 131).
+static bool WcmeTwoHandedAllDamage(uint32 spellId)
+{
+    switch (spellId)
+    {
+        case 1112163: case 1112711: case 1112712:
+        case 1120111: case 1120112: case 1120113:
+        case 1155107: case 1155108:
+        case 1312712:
+            return true;
+        default:
+            return false;
+    }
+}
+
+static bool WcmeIsWeaponStrike(SpellInfo const* spell)
+{
+    return spell && (spell->EquippedItemClass == ITEM_CLASS_WEAPON || spell->HasEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE) ||
+        spell->HasEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG) || spell->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE));
+}
+
+uint32 Unit::MeleeDamageBonusDone(Unit* victim, uint32 pdamage, WeaponAttackType attType, SpellInfo const* spellProto, SpellSchoolMask damageSchoolMask /*= SPELL_SCHOOL_MASK_NORMAL*/)
+'@),
+    @(@'
+        // Some spells don't benefit from pct done mods
+        DoneTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, [spellProto, this, damageSchoolMask](AuraEffect const* aurEff)
+            {
+            if (!spellProto || (spellProto->ValidateAttribute6SpellDamageMods(this, aurEff, false)))
+            {
+'@, @'
+        // Some spells don't benefit from pct done mods
+        DoneTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, [spellProto, this, damageSchoolMask, attType](AuraEffect const* aurEff)
+            {
+            if (!spellProto || (spellProto->ValidateAttribute6SpellDamageMods(this, aurEff, false)))
+            {
+                if (WcmeTwoHandedAllDamage(aurEff->GetId()) && WcmeIsWeaponStrike(spellProto) &&
+                    CheckAttackFitToAuraRequirement(attType, aurEff))
+                    return true;
+'@)
+)
+}
+
+# ---- Ability review, batch 131 group B (24 Dec 2026). Its sql/enchants file (451) holds the data half.
+# - Empower Rune Weapon: the CoA copy (1147568) readied Blood and Unholy Runes only. The code that readies Frost and Death
+#   Runes tested the stock spell's id; it tests both now.
+Write-Host "Patch: ability review batch 131 group B (Empower Rune Weapon)"
+& {
+function Edit-B131B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B131B 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @(@'
+    if (m_spellInfo->Id == 47568)
+'@, @'
+    if (m_spellInfo->Id == 47568 || m_spellInfo->Id == 1147568) // Wildcard (patch 55): the CoA copy too (review batch 131)
+'@)
+)
+}

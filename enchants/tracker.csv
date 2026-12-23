@@ -2353,7 +2353,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977916,Blood Will Out,Epic,1178652,standard,,working (audit),,,,,
 273885,Blood and Guts,Epic,200994,standard,,working (audit),,,,,
 1567773,Blood and Thunder,Epic,1013605,standard,,working (audit),,,,,
-288960,Bloodletter's Rhythm,Uncommon,404436,standard,,working (audit),,,,,
+288960,Bloodletter's Rhythm,Uncommon,404436,standard,,unverified,,,451-review-batch131.sql,,"review batch 131: review batch 131: the free strike covers every rank and the CoA copies, with the next build"
 977994,Bloodletting,Epic,1178670,standard,,working (audit),,,,,
 283986,Bloodletting,Epic,202135,standard,,unverified,review batch 87: anyone's Rend or Rupture on the target counts,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 983035,Bloodmage's Beast Shot,Epic,132639,teaches-ok,,working (audit),,,,,
@@ -6147,7 +6147,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1352803,Twin Disciplines,Rare,1013948,standard,,working (audit),,,,,
 1180460,Twist of Faith,Legendary,201009,standard,,working (audit),,,,,
 850121,Twisted Seal,Epic,405027,teaches-ok,,working (audit),,,,,
-1312712,Two-Handed Weapon Specialization,Rare,1013634,standard,,unverified,review batch 100: staves count; does not add up with the Warrior talent,,419-review-batch100.sql,,
+1312712,Two-Handed Weapon Specialization,Rare,1013634,standard,,unverified,review batch 100: staves count; does not add up with the Warrior talent,,419-review-batch100.sql; 451-review-batch131.sql,,"review batch 131: review batch 131: weapon strikes that deal only magic damage count too, with the next build; review batch 131: does not add up with the CoA Warrior talent"
 852309,Tyr's Deliverance,Rare,404769,teaches-ok,,working (audit),,,,,
 84695,Umbral Scion,Epic,1176220,standard,,working (audit),,,,,
 852133,Umbral Shield Slam,Rare,404593,teaches-ok,,working (audit),,,,,
