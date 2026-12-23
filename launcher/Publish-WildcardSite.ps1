@@ -165,7 +165,7 @@ $changeCount = 0
 try {
     # Everything merged since the weekly page's first day, or since the wiki's committed archive ends, if earlier.
     $archiveFile = Join-Path $PSScriptRoot 'tooltips\change-archive.jsonl'
-    $since = (Get-Date).Date.AddDays(-$ChangelogDays - 3)
+    $since = (Get-ServerTime).Date.AddDays(-$ChangelogDays - 3)
     $archiveEnd = Get-ChangeArchiveEnd $archiveFile
     if ($archiveEnd -and $archiveEnd.AddDays(-7) -lt $since) { $since = $archiveEnd.AddDays(-7) }
     $pulls = @(Get-WildcardPulls $Repo $since)
@@ -176,7 +176,7 @@ try {
     if (Test-Path $releaseFile) {
         $core = [string] (Get-Content $releaseFile | Where-Object { $_ -match '^server-' } | Select-Object -First 1)
     }
-    $changelog = New-WildcardChangelog $pulls $ChangelogDays $notes (Get-Date) $releases $core.Trim()
+    $changelog = New-WildcardChangelog $pulls $ChangelogDays $notes (Get-ServerTime) $releases $core.Trim()
     $changeCount = $changelog.count
     ConvertTo-Json -InputObject $changelog -Depth 10 | Set-Content (Join-Path $Site 'changelog.json') -Encoding UTF8
 }
@@ -187,7 +187,7 @@ $recent = Join-Path $env:TEMP 'wildcard-recent-changes.json'
 try {
     if ($changeCount -lt 0) { throw 'the changelog was not read' }
     if (-not (Test-Path $python)) { throw "no Python at $python" }
-    $rows = @(New-WildcardHistory $pulls $notes (Get-Date) $releases $core.Trim())
+    $rows = @(New-WildcardHistory $pulls $notes (Get-ServerTime) $releases $core.Trim())
     ConvertTo-Json -InputObject $rows -Depth 3 -Compress | Set-Content $recent -Encoding UTF8
     $arguments = '-I "{0}" --site "{1}" --recent "{2}"' -f (Join-Path $PSScriptRoot 'tooltips\wiki_history.py'), $Site, $recent
     $run = Start-Process -FilePath $python -ArgumentList $arguments -NoNewWindow -PassThru `

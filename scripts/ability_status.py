@@ -1,9 +1,10 @@
 """Writes launcher/site/ability-status.json, how each ability and talent on the website's wiki is doing, from the
-ability ledger (docs/audits/ability-ledger.csv). The four statuses are the Mystic Enchants' own (enchant_status.py):
+ability ledger (docs/audits/ability-ledger.csv). The statuses are the Mystic Enchants' own (enchant_status.py), plus unsure:
 
 - confirmed: passed an in-game test (the ledger has no such record yet, so nothing is listed as confirmed).
 - restored: we fixed or rebuilt it; not confirmed in game yet.
 - feedback: should work by our check of the server code; nobody has confirmed it.
+- unsure: our check of the server code could not tell; it needs an in-game test.
 - broken: known not to work or only partly, and not fixed yet.
 
 Run after changing the ledger, from the repository root: python3 -I scripts/ability_status.py
@@ -25,8 +26,10 @@ def status_of(row):
     audit, triage = row['audit'].strip(), row['triage'].strip()
     if triage == 'IN-PR':
         return 'restored'
-    if triage == 'ALREADY-OK' or audit.startswith('complete') or audit == 'cannot tell':
+    if triage == 'ALREADY-OK' or audit.startswith('complete'):
         return 'feedback'
+    if audit == 'cannot tell':
+        return 'unsure'
     return 'broken'
 
 

@@ -46,7 +46,7 @@
   .badge { display: inline-block; white-space: nowrap; font-size: 13px; font-weight: 700; border-radius: 6px; padding: 1px 8px;
            border: 1px solid currentColor; }
   .badge.confirmed { color: var(--good); } .badge.restored { color: var(--gold); }
-  .badge.feedback { color: var(--muted); } .badge.broken { color: var(--bad); }
+  .badge.feedback, .badge.unsure { color: var(--muted); } .badge.broken { color: var(--bad); }
   .legendary { color: #ff9f40; } .epic { color: #c9a0ff; } .rare { color: #4da3ff; } .uncommon { color: #5fd35f; }
   .title { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; margin: 0 0 var(--space-4); }
   .title > div:not(.picks) { flex: 1 1 0; min-width: 0; }
@@ -124,13 +124,20 @@ const { el, icon, tipCard, build: B } = Wildcard;
 const $ = (id) => document.getElementById(id);
 const view = $("view");
 const PETS_API = "https://join.jtlab.cc/api/pets";
-const STATUS = { confirmed: "Confirmed working", restored: "Restored", feedback: "Waiting on feedback", broken: "Not working yet" };
+const STATUS = { confirmed: "Confirmed working", restored: "Restored", feedback: "Waiting on feedback", unsure: "Needs a test", broken: "Not working yet" };
 const STATUS_TEXT = {
   confirmed: "Tested in game, and not changed since.",
   restored: "We fixed or rebuilt it. Nobody has confirmed it in game yet.",
   feedback: "It should work by our checks. Nobody has confirmed it in game yet.",
+  unsure: "Our checks couldn't tell whether it works. Tell us if you try it.",
   broken: "Known not to work, or only partly.",
 };
+// A status is set by hand from checks and tests, so a change can be newer than it: say so rather than contradict it.
+function statusText(status, note, changed) {
+  if (changed && status === "broken") return `Changed on ${day(changed)}, but our records still list a part of it as not working.`;
+  if (changed && status === "feedback" && !(note && !note.startsWith("Works as it came"))) return `Changed on ${day(changed)}. Nobody has confirmed it in game yet.`;
+  return note ? note + "." : STATUS_TEXT[status];
+}
 const QUALITIES = ["Legendary", "Epic", "Rare", "Uncommon"];
 const ENCHANT_FILES = ["enchant-tooltips.json", "enchant-tooltips-rare.json", "enchant-tooltips-uncommon.json"];
 const SECTIONS = [["abilities", "Abilities"], ["talents", "Talents"], ["enchants", "Mystic Enchants"], ["races", "Races"],
@@ -415,7 +422,7 @@ async function listPage(section) {
   return [label, [crumbs(["", label]), el("h1", {}, label),
     el("div", { class: "filters" }, search,
       select("group", enchantList ? "Quality" : "Class", [["", enchantList ? "Every quality" : "Every class"], ...groups.map((g) => [g, className(g)])]),
-      select("status", "Status", [["", "Any status"], ...Object.entries(STATUS)]),
+      select("status", "Status", [["", "Any status"], ...Object.entries(STATUS).filter(([s]) => all.some((x) => x.status === s))]),
       section === "abilities" ? select("starter", "Starting abilities", [["", "Any ability"], ["1", "Can be a starting ability"]]) : null,
       history ? select("sort", "Order", [["name", "By name"], ["recent", "Changed most recently"], ["most", "Changed most often"]]) : null),
     results]];
@@ -451,7 +458,7 @@ async function entityPage(kind, id) {
   const more = (details && details[id]) || { facts: {} };
   const ranks = more.ranks ? more.ranks.map(([, lines]) => lines) : (x.tip && x.tip.ranks) || [];
   const levels = more.ranks ? more.ranks.map(([level]) => Math.max(level, 1)) : null;
-  const state = x.status ? [badge(x.status), el("div", { class: "note" }, m && m.note ? m.note + "." : STATUS_TEXT[x.status])] : null;
+  const state = x.status ? [badge(x.status), el("div", { class: "note" }, statusText(x.status, m && m.note, changes.length ? changes[0].date : ""))] : null;
   const facts = enchantPage ? [
     ["Status", state], ["Quality", el("span", { class: x.quality.toLowerCase() }, x.quality)],
     ["Copies", x.tip ? (x.tip.limit === 1 ? "One per character" : `Up to ${x.tip.limit} per character`) : ""],

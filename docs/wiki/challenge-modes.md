@@ -14,10 +14,10 @@ its rules, lives and rewards before you start.
 | --- | --- | --- | --- |
 | Ironman | 1 | Alone only | No |
 | Hardcore | 1 | With others on the same challenge | No |
-| Nightmare | 5, 3 or 1 by tier | With others on the same challenge | Check its rules in game |
+| Nightmare | 5, 3 or 1 by tier | With others on the same challenge | No |
 
-All three also close the auction house, the guild bank, and the finder for dungeons, battlegrounds and arenas. Ironman
-and Hardcore have no mail either. You can only trade with players on the same challenge.
+All three also close the auction house, mail, the guild bank, and the finder for dungeons, battlegrounds and arenas.
+You can only trade with players on the same challenge.
 
 ## Harder versions
 

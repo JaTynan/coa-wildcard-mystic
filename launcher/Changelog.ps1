@@ -249,10 +249,16 @@ function Get-ChangelogText($Entry) {
 }
 
 # Pulls: GitHub's closed pull requests (number, title, body, merged_at). Returns the changelog object.
-# Windows PowerShell may already have turned a GitHub date into a DateTime; otherwise parse GitHub's ISO text.
+# Every day on the site is a day in Sydney, where the server runs, whatever this computer's own time zone is.
+$changelogZone = try { [TimeZoneInfo]::FindSystemTimeZoneById('AUS Eastern Standard Time') }
+                 catch { [TimeZoneInfo]::FindSystemTimeZoneById('Australia/Sydney') }
+function Get-ServerTime { [TimeZoneInfo]::ConvertTimeFromUtc([datetime]::UtcNow, $changelogZone) }
+
+# PowerShell may already have turned a GitHub date into a DateTime; otherwise parse GitHub's ISO text.
 function ConvertFrom-GitHubDate($Value) {
-    if ($Value -is [datetime]) { return $Value.ToLocalTime() }
-    [DateTimeOffset]::Parse([string] $Value, [Globalization.CultureInfo]::InvariantCulture).ToLocalTime().DateTime
+    if ($Value -is [datetime]) { $utc = $Value.ToUniversalTime() }
+    else { $utc = [DateTimeOffset]::Parse([string] $Value, [Globalization.CultureInfo]::InvariantCulture).UtcDateTime }
+    [TimeZoneInfo]::ConvertTimeFromUtc($utc, $changelogZone)
 }
 
 # The patch night that installs a build published at $Published: the same morning before 3:30 am, else the next one.
@@ -315,7 +321,7 @@ function Get-DatedEntries($Pulls, [hashtable] $Notes, [datetime] $Now, $Builds, 
 # The flat rows behind the wiki's change histories (tooltips\wiki_history.py matches them to abilities, talents and
 # enchants): one row per entry, internal ones left out. Unlike the weekly page this can reach back months, over
 # several cores, so builds made before the installed core's first one count whatever core they were for.
-function New-WildcardHistory($Pulls, [hashtable] $Notes = @{}, [datetime] $Now = (Get-Date), $Releases = @(), [string] $Core = '') {
+function New-WildcardHistory($Pulls, [hashtable] $Notes = @{}, [datetime] $Now = (Get-ServerTime), $Releases = @(), [string] $Core = '') {
     $builds = @(Get-WildcardBuilds $Releases $Core)
     if ($Core -and $builds.Count) {
         $first = $builds[0].built
@@ -334,20 +340,22 @@ function New-WildcardHistory($Pulls, [hashtable] $Notes = @{}, [datetime] $Now =
 
 # The merged pull requests and releases the changelog needs, straight from GitHub: everything updated since $Since, a
 # page of 100 at a time (one page was not enough for a week: 126 merges in the week to 23 Dec), and every release.
-function Get-GitHubPages([string] $Url, [scriptblock] $Enough, [int] $MaxPages = 30) {
+# $UpdatedSince: stop once a page's last item is older. Not a script block: patch night calls Publish with &, and a
+# block closed over a variable cannot see the functions of a script run that way.
+function Get-GitHubPages([string] $Url, $UpdatedSince = $null, [int] $MaxPages = 30) {
     for ($page = 1; $page -le $MaxPages; $page++) {
         # Windows PowerShell hands back a top-level JSON array as ONE object; assigning it directly (no @(), which
         # would nest it) keeps the array itself, so foreach sees each item.
         $items = Invoke-RestMethod -UseBasicParsing -Headers @{ 'User-Agent' = 'wildcard-site' } -Uri "$Url&per_page=100&page=$page"
         $count = 0
         foreach ($item in $items) { $count++; $last = $item; $item }
-        if ($count -lt 100 -or (& $Enough $last)) { return }
+        if ($count -lt 100) { return }
+        if ($null -ne $UpdatedSince -and (ConvertFrom-GitHubDate $last.updated_at) -lt $UpdatedSince) { return }
     }
 }
 
 function Get-WildcardPulls([string] $Repo, [datetime] $Since) {
-    $enough = { param($Last) (ConvertFrom-GitHubDate $Last.updated_at) -lt $Since }.GetNewClosure()
-    Get-GitHubPages "https://api.github.com/repos/$Repo/pulls?state=closed&base=main&sort=updated&direction=desc" $enough
+    Get-GitHubPages "https://api.github.com/repos/$Repo/pulls?state=closed&base=main&sort=updated&direction=desc" $Since
 }
 
 # The newest day in the committed change archive (tooltips\change-archive.jsonl, sorted by day), or $null. The rows
@@ -361,11 +369,11 @@ function Get-ChangeArchiveEnd([string] $Path) {
 }
 
 function Get-WildcardReleases([string] $Repo) {
-    Get-GitHubPages "https://api.github.com/repos/$Repo/releases?" { $false } 5
+    Get-GitHubPages "https://api.github.com/repos/$Repo/releases?" $null 5
 }
 
 # Returns the changelog object of the weekly page.
-function New-WildcardChangelog($Pulls, [int] $Days = 7, [hashtable] $Notes = @{}, [datetime] $Now = (Get-Date),
+function New-WildcardChangelog($Pulls, [int] $Days = 7, [hashtable] $Notes = @{}, [datetime] $Now = (Get-ServerTime),
                                $Releases = @(), [string] $Core = '') {
     $since = $Now.Date.AddDays(1 - $Days)
     $builds = Get-WildcardBuilds $Releases $Core

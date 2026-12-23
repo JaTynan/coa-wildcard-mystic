@@ -488,14 +488,14 @@
         "With others on the same challenge"
        ],
        [
-        "Check its rules in game"
+        "No"
        ]
       ]
      ]
     },
     {
      "p": [
-      "All three also close the auction house, the guild bank, and the finder for dungeons, battlegrounds and arenas. Ironman and Hardcore have no mail either. You can only trade with players on the same challenge."
+      "All three also close the auction house, mail, the guild bank, and the finder for dungeons, battlegrounds and arenas. You can only trade with players on the same challenge."
      ]
     },
     {
@@ -1167,12 +1167,60 @@
        [
         "Unused Scrolls and Cases of Fortune, and Bonus Manastorm Caches"
        ]
+      ],
+      [
+       [
+        "Bags and what's in them"
+       ],
+       [
+        "Your quest log, though most zone and dungeon quests can be done again"
+       ]
+      ],
+      [
+       [
+        "Other pets"
+       ],
+       [
+        {
+         "b": [
+          "Exotic hunter pets, deleted from every stable slot"
+         ]
+        }
+       ]
       ]
      ]
     },
     {
      "p": [
-      "Use up your scrolls, cases and bonus caches before you prestige. You can't switch specialization until you are back at 60."
+      "Your worn gear arrives by mail. Use up your scrolls, cases and bonus caches before you prestige. You can't switch specialization until you are back at 60."
+     ]
+    },
+    {
+     "h2": "The first 15 levels"
+    },
+    {
+     "p": [
+      "You start in ",
+      {
+       "b": [
+        "War Mode"
+       ]
+      },
+      " until level 15. The open world doesn't ",
+      {
+       "href": "#guide/level-scaling",
+       "text": [
+        "scale to you"
+       ]
+      },
+      ", and other players, and from level 10 the ",
+      {
+       "href": "#guide/bots",
+       "text": [
+        "bots that hunt players"
+       ]
+      },
+      ", can attack you."
      ]
     },
     {

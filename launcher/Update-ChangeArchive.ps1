@@ -11,9 +11,11 @@ The two files hold GitHub's answers for closed pull requests and releases, for a
 through gh. A change counts as settled two days after it reached players; a pull request with a later change waits.
 #>
 param([string] $Repo = 'JaTynan/coa-wildcard-mystic', [switch] $All, [string] $PullsFile, [string] $ReleasesFile,
-      [datetime] $Now = (Get-Date))
+      $Now)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Changelog.ps1')
+if (-not $Now) { $Now = Get-ServerTime }
+$Now = [datetime] $Now
 $archiveFile = Join-Path (Join-Path $PSScriptRoot 'tooltips') 'change-archive.jsonl'
 $since = [datetime] '2026-10-01'
 $archiveEnd = Get-ChangeArchiveEnd $archiveFile

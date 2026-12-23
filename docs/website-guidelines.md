@@ -103,7 +103,7 @@ replaced the Abilities and talents, Mystic Enchants, Racials and Tameable pets p
   (`wiki.html#ability/<id>-<name>`). Ids come from the game data, so a link survives a rename.
 - An ability, talent, enchant, race or guide page always shows its dated change history, and how often it changed. The
   history is the Changelog lines of merged pull requests, matched by name, so a line must name its ability exactly.
-- Every ability, talent and enchant shows one of the four statuses; `docs/wiki/mystic-enchants.md` tells players what
+- Every ability, talent and enchant shows its status (the four the enchants use, and "Needs a test" where our checks could not tell); `docs/wiki/mystic-enchants.md` tells players what
   they mean. "Confirmed working" needs an in-game test.
 - Guides are written in `docs/wiki/` in our own words (rules in its README). A change to how a system works updates
   its guide in the same pull request.

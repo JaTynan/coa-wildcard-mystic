@@ -35,6 +35,8 @@ OTHER_SUFFIX = re.compile(r"[ ]*\((?:[^()]*)\)$|[ ]+(?:ranks? \d+.*|copies|talen
 # Named parts of an ability or enchant that have no page of their own -> the page they belong on.
 PART_OF = {"overcharged ward": "phaseblade vanguard", "phase lunge": "phaseblade vanguard", "phase swap": "phaseblade vanguard",
            "phase mark": "phaseblade vanguard"}
+QUALITIES = re.compile(rf"\b{QUALITY}\b", re.I)
+DETAIL_QUALITY = re.compile(rf"^(?:the |its )?({QUALITY}) (?:mystic )?(?:enchant|version|card)", re.I)
 RACIAL = re.compile(r"\brac(?:e kits?|ials?)\b", re.I)
 CHANGELOG_LINE = re.compile(r"^Changelog:[ ]*(?P<type>[a-z]+):[ ]*(?P<tags>(?:\[[^\]]*\][ ]*)*)(?P<subject>[^|]+)(?:\|(?P<detail>.*))?$", re.I | re.M)
 MENTIONS_ENCHANT = re.compile(r"\bmystic enchant|\benchant(?:s|ment)?\b", re.I)
@@ -68,7 +70,7 @@ class Names:
         for entry in entries:
             self.entries[key(entry["name"])].append((entry["id"], key(entry["class"]).replace(" ", "")))
         for enchant in enchants:
-            self.enchants[key(enchant["name"])].append(enchant["spell"])
+            self.enchants[key(enchant["name"])].append((enchant["spell"], enchant.get("quality", "").lower()))
         for race in races:
             for name in race["words"]:
                 self.races[key(name)] = race["race"]
@@ -110,6 +112,7 @@ class Names:
             return out
         text = f"{row['subject']} {row.get('detail', '')}"
         of_enchants = row["area"] == "enchants" or bool(ENCHANT_SUFFIX.search(row["subject"]) or ENCHANT_PREFIX.match(row["subject"]))
+        qualities = {q.lower() for q in QUALITIES.findall(row["subject"]) + DETAIL_QUALITY.findall(row.get("detail", ""))}
         wanted = key(row.get("group", "")).replace(" ", "")
         for name in self.parts(row["subject"], row.get("detail", "")):
             k = key(name)
@@ -117,6 +120,8 @@ class Names:
                 out["races"].append(self.races[k])
                 continue
             entries, enchants = self.entries.get(k, []), self.enchants.get(k, [])
+            # "Pure Shadow (Epic)" is about that enchant only, not the Legendary of the same name.
+            enchants = [spell for spell, q in enchants if q in qualities] or [spell for spell, _ in enchants]
             of_class = [e for e in entries if e[1] == wanted] or entries
             if enchants and (of_enchants or not entries):
                 out["enchants"] += enchants
@@ -157,7 +162,9 @@ def build(rows, names, topics=None):
             changes.append(change)
         for kind, ids in pages.items():
             for page in ids:
-                index[kind].setdefault(str(page), []).append(at)
+                on_page = index[kind].setdefault(str(page), [])
+                if at not in on_page:
+                    on_page.append(at)
     return dict(changes=changes, **index), unmatched
 
 
