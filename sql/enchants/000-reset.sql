@@ -283,6 +283,9 @@ UPDATE `coa_mystic_enchant_aura_link` SET `aura` = '1154428' WHERE `enchant_spel
 -- Core link that file 470 replaces (Natural Energy 1570716: the stock Envenom counts too), with the core's values.
 INSERT IGNORE INTO `coa_mystic_enchant_aura_link` (`enchant_spell`, `aura`, `grant_spell`, `comment`) VALUES
 (1570716, '1132645 1132646 1132684 1157992 1157993', 1570717, 'Natural Energy (enchant 1235390)');
+-- Core link that file 471 replaces (Hazardous Escape 1590509: the stock Sprint counts too), with the core's values.
+INSERT IGNORE INTO `coa_mystic_enchant_aura_link` (`enchant_spell`, `aura`, `grant_spell`, `comment`) VALUES
+(1590509, '1102983 1108696 1111305 1161922', 1590511, 'Hazardous Escape (enchant 1236039)');
 -- Core link that file 450 replaces (Words of Healing 1567626: stock Borrowed Time counts too), with the core's values.
 INSERT IGNORE INTO `coa_mystic_enchant_aura_link` (`enchant_spell`, `aura`, `grant_spell`, `comment`) VALUES
 (1567626, '1159887 1159888 1159889 1159890 1159891 1259887 1259888 1259889 1259890 1259891 1576968', 1567627,
@@ -365,8 +368,9 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
 -- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455,
--- 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469 and 470), listed in wcme_owned as core_script.
-DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'spell_pal_aura_mastery', 'spell_pal_improved_lay_of_hands', 'spell_pal_divine_sacrifice', 'spell_pri_improved_spirit_tap', 'spell_wildcard_opener_consume', 'spell_dru_predatory_strikes', 'spell_hun_glyph_of_arcane_shot', 'spell_ascension_reborn_proc_trigger_spell', 'aura_hero_mage_power_surge_mana_shield', 'spell_mage_magic_absorption', 'aura_wildcard_waking_nightmare', 'spell_dk_death_coil', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
+-- 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470 and 471), listed in wcme_owned as
+-- core_script.
+DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'spell_rog_glyph_of_backstab', 'spell_rog_nerves_of_steel', 'spell_pal_aura_mastery', 'spell_pal_improved_lay_of_hands', 'spell_pal_divine_sacrifice', 'spell_pri_improved_spirit_tap', 'spell_wildcard_opener_consume', 'spell_dru_predatory_strikes', 'spell_hun_glyph_of_arcane_shot', 'spell_ascension_reborn_proc_trigger_spell', 'aura_hero_mage_power_surge_mana_shield', 'spell_mage_magic_absorption', 'aura_wildcard_waking_nightmare', 'spell_dk_death_coil', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
     'spell_warr_execute', 'spell_warr_bloodthirst', 'aura_ascension_ancient_war', 'aura_ascension_backtrack',
@@ -982,6 +986,8 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 
 -- Spells that file 463 adds to the core's haste group 1122 (Icy Veins and similar cast speed buffs).
 DELETE FROM `spell_group` WHERE `id` = 1122 AND `spell_id` IN (12472, 997193, 64701, 965719);
+-- Riposte in the core's group of attack speed slows (file 471).
+DELETE FROM `spell_group` WHERE `id` = 1059 AND `spell_id` = 14251;
 
 -- Core proc rows that file 467 replaces (Focused Will -45234 and its CoA copy -1145234), with the core's values.
 INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,

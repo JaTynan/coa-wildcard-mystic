@@ -15,7 +15,8 @@
 --  5. Stormforged Edge (277607): the next Stormstrike (or Wind Strike and the other strike spells that share its flag) uses up the
 --     buff (277608). The weapon hits Stormstrike throws are triggered and cannot use it up first; the cast does, after they land.
 --  6. I'm a Fan of Knives (277612): the next Fan of Knives (or another spell with its flag) uses a charge of the buff (277613):
---     one charge per proc; with the build that has patch 55 code batch 05 (file 248) the charges add up to 3, as the tooltip says.
+--     one charge per throw, after it landed (review batch 151), not one per enemy hit; with the build that has patch 55 code
+--     batch 05 (file 248) the charges add up to 3, as the tooltip says.
 --  7. Renewing Light (277720): Circle of Healing (its class flag) uses up every stack of the buff (277721) in one cast.
 --  8. Shadow Blades (277847): the extra hit (277848) now has the 0.3 spell power and 0.195 attack power parts its tooltip gives, and
 --     the melee combo point builders the first action row left out (Thrust, Eclipse Strike, the Strike and pierce families,
@@ -98,7 +99,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (277525, 0, 9, 0x0, 0x0, 0x0, 0x140, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
 (277528, 0, 3, 0x8, 0x0, 0x0, 0x10000, 0x7, 0x2, 0x0, 0x0, 0, 0, 100, 0, 1),
 (277608, 0, 11, 0x0, 0x10, 0x0, 0x10, 0x7, 0x2, 0x0, 0x0, 0, 0, 100, 0, 1),
-(277613, 0, 8, 0x0, 0x40000, 0x0, 0x15510, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
+(277613, 0, 8, 0x0, 0x40000, 0x0, 0x15510, 0x7, 0x4, 0x0, 0x4, 0, 0, 100, 0, 1),
 (277721, 0, 6, 0x10000000, 0x0, 0x0, 0x15400, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
 (277938, 32, 0, 0x0, 0x0, 0x0, 0x15400, 0x7, 0x1, 0x0, 0x0, 0, 0, 0, 0, 0),
 (277937, 0, 8, 0x2600010e, 0x0, 0x0, 0x110, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),

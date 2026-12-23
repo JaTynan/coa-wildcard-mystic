@@ -856,3 +856,20 @@ TEXTS.update({spell: {170: coa_ambush_bonus} for spell in (
     1108676, 1108724, 1108725, 1111267, 1111268, 1111269, 1127441, 1148689, 1148690, 1148691)})
 
 # Review batch 150 group B: no text changes.
+
+# Review batch 151 group A.
+# Phantom Stab: the cooldown part shows 0 sec, its reduction (2414020) is 2 sec.
+# Rushed Judgement: the bonus is 25% against players, as its helper 983550 says.
+
+
+def phantom_stab(client_text):
+    return replace_once(client_text, '$/1000;1181173s1', '2')
+
+
+def rushed_judgement(client_text):
+    return replace_once(client_text, '50% increased damage', '50% increased damage (25% against players)')
+
+
+TEXTS.update({1181170: {170: phantom_stab}, 983556: {170: rushed_judgement}})
+
+# Review batch 151 group B: no text changes.

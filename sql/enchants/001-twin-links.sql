@@ -19,7 +19,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (118791, 63310, 2, 'WCME: Glyph of Shadowflame uses twin 63310 (scripted)'),
 (118024, 54815, 2, 'WCME: Glyph of Shred uses twin 54815 (scripted)'),
 (118288, 56247, 2, 'WCME: Glyph of Voidwalker uses twin 56247 (needs-code)'),
-(118390, 56800, 2, 'WCME: Glyph of Backstab uses twin 56800 (scripted)'),
 (272524, 1570700, 2, 'WCME: Shadow Visions uses twin 1570700 (standard)'),
 (979755, 284368, 2, 'WCME: Transference of Guilt uses twin 284368 (standard)'),
 (84524, 1582736, 2, 'WCME: Counterpoise uses twin 1582736 (standard)'),

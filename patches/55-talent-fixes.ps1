@@ -60739,3 +60739,314 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 151 group A (25 Dec 2026). Its sql/enchants file (471) holds the data half.
+# - Glyph of Backstab: each Backstab adds 2 sec to your Rupture. The rogue glyph (56800) allows 8 more sec in total, the
+#   classless one (118390) 6. The script stopped both at 6.
+# - Rushed Judgement: its 30% chance for Zealots Rush is for Judgements below 50 energy. The proc rules learn the energy
+#   condition that the bonus rules already have. It asks for one two-handed weapon and an empty off hand as well: both rule
+#   engines learn the condition two_handed. Thunder Slam and Fel Corruption ask for the same and get it from a script.
+# - Ace up your Sleeve: the stock Gouge has the attribute that stops procs, on a dodge or parry too, so a script on it
+#   gives back half of its cooldown. The CoA Gouge has no such attribute and uses the proc row.
+Write-Host "Patch: ability review batch 151 group A (Glyph of Backstab, Rushed Judgement, Ace up your Sleeve, two-handed weapon enchants)"
+& {
+function Edit-B151A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B151A 'core/src/server/scripts/Spells/spell_rogue.cpp' @(
+    , @(@'
+                if (rupture->GetLimitedTime() < 5 * IN_MILLISECONDS)
+                    rupture->ExtendDuration(aurEff->GetAmount() * IN_MILLISECONDS, true);
+'@, @'
+                // Wildcard (patch 55): 8 sec for the rogue glyph, 6 for the classless one (review batch 151).
+                int32 const limit = GetId() == 118390 ? 5 : 7;
+                if (rupture->GetLimitedTime() < limit * IN_MILLISECONDS)
+                    rupture->ExtendDuration(aurEff->GetAmount() * IN_MILLISECONDS, true);
+'@)
+)
+Edit-B151A 'core/src/server/coa/AscensionMysticEnchantProcs.cpp' @(
+    @(@'
+        Critical,
+        MeleeAbility
+    };
+'@, @'
+        Critical,
+        MeleeAbility,
+        Energy,
+        TwoHanded
+    };
+'@),
+    @(@'
+namespace
+{
+enum class ProcEvent : uint8
+'@, @'
+// Wildcard (patch 55): for the condition two_handed (review batch 151); the function is in AscensionAdventurerCache.cpp.
+namespace WcmeB67B { bool WieldsOneTwoHander(Unit const* unit); }
+
+namespace
+{
+enum class ProcEvent : uint8
+'@),
+    @(@'
+    if (text == "critical")
+    {
+'@, @'
+    // Wildcard (patch 55): one two-handed weapon and nothing in the off hand (review batch 151).
+    if (text == "two_handed")
+    {
+        condition.What = Condition::Kind::TwoHanded;
+        return condition;
+    }
+    if (text == "critical")
+    {
+'@),
+    @(@'
+        {"power", Condition::Kind::Power}, {"health", Condition::Kind::Health},
+'@, @'
+        {"power", Condition::Kind::Power}, {"health", Condition::Kind::Health},
+        // Wildcard (patch 55): energy, whatever power the player's form shows (Rushed Judgement, review batch 151).
+        {"energy", Condition::Kind::Energy},
+'@),
+    @(@'
+        case Condition::Kind::Health:
+            return actor && Compare(HealthPct(actor), condition.Op, condition.Value);
+'@, @'
+        case Condition::Kind::Energy:
+            return actor && Compare(int32(actor->GetPower(POWER_ENERGY)), condition.Op, condition.Value);
+        case Condition::Kind::TwoHanded:
+            return WcmeB67B::WieldsOneTwoHander(owner);
+        case Condition::Kind::Health:
+            return actor && Compare(HealthPct(actor), condition.Op, condition.Value);
+'@)
+)
+Edit-B151A 'core/src/server/coa/AscensionMysticEnchantBonus.cpp' @(
+    @(@'
+namespace
+{
+enum class BonusKind : uint8
+'@, @'
+// Wildcard (patch 55): for the condition two_handed (review batch 151); the function is in AscensionAdventurerCache.cpp.
+namespace WcmeB67B { bool WieldsOneTwoHander(Unit const* unit); }
+
+namespace
+{
+enum class BonusKind : uint8
+'@),
+    @(@'
+        Lacks,
+        Energy
+    };
+'@, @'
+        Lacks,
+        Energy,
+        TwoHanded
+    };
+'@),
+    @(@'
+        {"no_pet", BonusCondition::Kind::NoPet}};
+'@, @'
+        {"no_pet", BonusCondition::Kind::NoPet},
+        // Wildcard (patch 55): one two-handed weapon and nothing in the off hand (review batch 151).
+        {"two_handed", BonusCondition::Kind::TwoHanded}};
+'@),
+    @(@'
+        case BonusCondition::Kind::TargetMonster:
+            return target
+'@, @'
+        case BonusCondition::Kind::TwoHanded:
+            return WcmeB67B::WieldsOneTwoHander(owner);
+        case BonusCondition::Kind::TargetMonster:
+            return target
+'@)
+)
+Edit-B151A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Ace up your Sleeve (979753): a dodged or parried Gouge gives back half of its cooldown. The stock
+// Gouge (1776) cannot trigger auras, so its own script does it; a copy that can trigger them has the proc row (review
+// batch 151 group A).
+class spell_wcme_b151a_ace_up_your_sleeve : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b151a_ace_up_your_sleeve);
+
+    static constexpr uint32 AceUpYourSleeve = 979753;
+    static constexpr uint32 GougeCooldown = 979754;
+
+    void ShortenCooldown(SpellMissInfo missInfo)
+    {
+        if (missInfo != SPELL_MISS_DODGE && missInfo != SPELL_MISS_PARRY)
+            return;
+        Unit* caster = GetCaster();
+        if (caster && GetSpellInfo()->HasAttribute(SPELL_ATTR3_SUPPRESS_CASTER_PROCS) &&
+            caster->HasAura(AceUpYourSleeve))
+            caster->CastSpell(caster, GougeCooldown, true);
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_wcme_b151a_ace_up_your_sleeve::ShortenCooldown);
+    }
+};
+
+// Wildcard (patch 55): Thunder Slam (978236) and Fel Corruption (984165) ask for one two-handed weapon and nothing in the
+// off hand; without it they trigger nothing (review batch 151 group A).
+class spell_wcme_b151a_two_handed : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b151a_two_handed);
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return WcmeB67B::WieldsOneTwoHander(GetTarget());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b151a_two_handed::CheckProc);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b151a_ace_up_your_sleeve);
+    RegisterSpellScript(spell_wcme_b151a_two_handed);
+'@)
+)
+}
+
+# ---- Ability review, batch 151 group B (25 Dec 2026). Its sql/enchants file (471) holds the data half.
+# - Nerves of Steel: the Rare Mystic Enchant (965343) uses the talent's script; each copy of it counts.
+# - Riposte: the CoA Riposte (1114251, 1464251) opened on any dodge, parry or block. Its text asks for a parry, like the
+#   stock one, so it uses the parry state, and knowing it sets that state.
+# - Savage Combat: "enemies you have poisoned" means any poison of yours. Its proc row only knows weapon poisons, so
+#   Serpent Sting, Kingsbane and the rest never set it off. The debuff already ends with your last poison; it now also
+#   stays as long as one is there, because a poison renewed without a new cast (Chimera Shot) does not set it off again.
+# - Hazardous Escape (1590511, 1195130): no trail while stealthed; the Epic one not while invisible either.
+Write-Host "Patch: ability review batch 151 group B (Nerves of Steel, Riposte, Savage Combat, Hazardous Escape)"
+& {
+function Edit-B151B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B151B 'core/src/server/scripts/Spells/spell_rogue.cpp' @(
+    @(@'
+            if (itr->second->GetBase()->GetCasterGUID() == this->GetCasterGUID() && itr->second->GetBase()->GetSpellInfo()->Dispel == DISPEL_POISON)
+                return;
+'@, @'
+            if (itr->second->GetBase()->GetCasterGUID() == this->GetCasterGUID() && itr->second->GetBase()->GetSpellInfo()->Dispel == DISPEL_POISON)
+            {
+                // Wildcard (patch 55): the debuff lasts as long as one of your poisons does (review batch 151).
+                if (GetDuration() < 5 * IN_MILLISECONDS)
+                    RefreshDuration();
+                return;
+            }
+'@),
+    @(@'
+            absorbAmount = CalculatePct(dmgInfo.GetDamage(), absorbPct);
+'@, @'
+            // Wildcard (patch 55): the Mystic Enchant stacks, one per copy (review batch 151).
+            absorbAmount = CalculatePct(dmgInfo.GetDamage(), absorbPct * GetStackAmount());
+'@)
+)
+Edit-B151B 'core/src/server/coa/AscensionHeroClass.h' @(
+    , @(@'
+constexpr std::array<std::uint32_t, 1> RIPOSTE_RANKS = { 14251 };
+'@, @'
+// Wildcard (patch 55): the CoA Ripostes need a parry too (review batch 151).
+constexpr std::array<std::uint32_t, 3> RIPOSTE_RANKS = { 14251, 1114251, 1464251 };
+'@)
+)
+Edit-B151B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 151 group B.
+class wcme_b151b_spell_data : public GlobalScript
+{
+public:
+    wcme_b151b_spell_data() : GlobalScript("wcme_b151b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    // The CoA Ripostes: the state a parry sets, not the one any dodge, parry or block sets.
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == 1114251 || info->Id == 1464251)
+            info->CasterAuraState = AURA_STATE_HUNTER_PARRY;
+    }
+};
+
+// Savage Combat: every poison you put on an enemy opens the debuff. Weapon poisons do it through the proc row.
+class wcme_b151b_savage_combat : public UnitScript
+{
+public:
+    wcme_b151b_savage_combat() : UnitScript("wcme_b151b_savage_combat", true, { UNITHOOK_ON_AURA_APPLY }) { }
+
+    void OnAuraApply(Unit* unit, Aura* aura) override
+    {
+        static constexpr uint32 WeaponPoisonFlag = 0x80000;
+        SpellInfo const* poison = aura->GetSpellInfo();
+        if (poison->Dispel != DISPEL_POISON || (poison->SpellFamilyName == SPELLFAMILY_ROGUE &&
+            (poison->SpellFamilyFlags[1] & WeaponPoisonFlag)))
+            return;
+        Unit* caster = aura->GetCaster();
+        if (!caster || caster == unit || !caster->IsPlayer())
+            return;
+        AuraApplication const* application = aura->GetApplicationOfTarget(unit->GetGUID());
+        if (!application || application->IsPositive())
+            return;
+        // Rank 2 first; a stock id finds its CoA copy as well.
+        for (uint32 rank : { 58413u, 51682u })
+            if (AuraEffect const* talent = caster->GetAuraEffect(rank, EFFECT_0))
+            {
+                caster->CastSpell(unit, talent->GetSpellInfo()->Effects[EFFECT_0].TriggerSpell, true);
+                return;
+            }
+    }
+};
+
+// Hazardous Escape: no poison trail out of stealth; the Epic one (1195130) names invisibility too.
+class spell_wcme_b151b_hazard_trail : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b151b_hazard_trail);
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Unit const* target = GetTarget();
+        if (target->HasStealthAura() || (GetId() == 1195130 && target->HasInvisibilityAura()))
+            PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b151b_hazard_trail::HandlePeriodic, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b151b_spell_data();
+    new wcme_b151b_savage_combat();
+    RegisterSpellScript(spell_wcme_b151b_hazard_trail);
+'@)
+)
+}
