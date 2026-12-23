@@ -79,3 +79,31 @@ Edit-Core 'core/src/server/game/Entities/Unit/Unit.cpp' $anchor (@'
         if (sWorld->getBoolConfig(CONFIG_ENABLE_DAZE) && !wcmeNoDaze)
             if (roll_chance_f(GetMeleeDazeChance(victim)))
 '@) 'the daze chance of a creature hitting from behind'
+
+$node = 'core/src/server/game/Entities/GameObject/GameObject.cpp'
+Edit-Core $node "#include `"CellImpl.h`"`n" "#include `"CellImpl.h`"`n#include `"Config.h`"`n#include `"DBCStores.h`"`n" 'the CellImpl include'
+$anchor = "        if (!m_goInfo->IsUsableMounted())`n            user->RemoveAurasByType(SPELL_AURA_MOUNTED);`n"
+Edit-Core $node $anchor (@'
+        // Wildcard (patch E1): clicking a herb, an ore vein or a tree does not dismount either.
+        if (!m_goInfo->IsUsableMounted() && !WcmeGatheringNode(m_goInfo))
+            user->RemoveAurasByType(SPELL_AURA_MOUNTED);
+
+'@) 'the dismount in GameObject::Use'
+$anchor = "void GameObject::Use(Unit* user)`n{`n"
+Edit-Core $node $anchor (@'
+// Wildcard (patch E1): an object that opens with herbalism, mining or woodcutting.
+static bool WcmeGatheringNode(GameObjectTemplate const* info)
+{
+    static bool const enabled = sConfigMgr->GetOption<bool>("Wildcard.MountedGathering", true);
+    LockEntry const* lock = enabled ? sLockStore.LookupEntry(info->GetLockId()) : nullptr;
+    if (!lock)
+        return false;
+    for (uint8 i = 0; i < MAX_LOCK_CASE; ++i)
+        if (lock->Type[i] == LOCK_KEY_SKILL && (lock->Index[i] == LOCKTYPE_HERBALISM ||
+            lock->Index[i] == LOCKTYPE_MINING || lock->Index[i] == LOCKTYPE_WOODCUTTING))
+            return true;
+    return false;
+}
+
+
+'@ + $anchor) 'GameObject::Use'

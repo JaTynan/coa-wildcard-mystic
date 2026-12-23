@@ -47,8 +47,9 @@ modules\wildcard.conf | Wildcard.ShapeshiftItems = 1
 # Changes only out of combat. 1 on, 0 off. Read at start and on .reload config; needs the build with E0.
 modules\wildcard.conf | Wildcard.GatheringMode = 1
 # Gathering from the saddle (23 Dec, James; patches/E1-mounted-gathering.ps1): herbs, ore, trees and skinning without
-# getting off the mount (1 on, 0 = as before), and no daze while mounted or in a form during the gather and for this
-# many seconds after it (0 = none). Read once, at the first gather after start; needs the build with E1 and the client patch.
+# getting off the mount (1 on, 0 = as before, daze included), and no daze while mounted or in a form during the gather
+# and for this many seconds after it (0 = none). Read once, at the first gather after start; needs the build with E1
+# and the client patch.
 modules\wildcard.conf | Wildcard.MountedGathering = 1
 modules\wildcard.conf | Wildcard.GatheringDazeImmunity = 10
 # Reroll upgrade (3 Dec, James; patches/39-wildcard-reroll-upgrade.ps1): every this many talent rerolls (a talent
