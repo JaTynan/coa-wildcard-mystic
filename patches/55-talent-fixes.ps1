@@ -63481,6 +63481,12 @@ bool WcmeMayTeach(Player const* player, Enchant const& enchant)
             SyncGrants(player, *enchant, true);
             SyncReplacements(player, state, *enchant, mayTeach);
 '@)
+    , @(@'
+            else if (!active && player->GetTemporarySpellReplacement(rank->Id) == replacement)
+'@, @'
+            else if (!active && (!player->HasActiveSpell(rank->Id) ||
+                player->GetTemporarySpellReplacement(rank->Id) == replacement))
+'@)
 )) {
     $anchor = $pair[0].Replace("`r`n", "`n")
     if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
