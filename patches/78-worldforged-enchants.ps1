@@ -248,6 +248,10 @@ void Load()
         if (std::size_t const swipe = name.find(" Swipe ("); swipe != std::string_view::npos &&
             spell->SpellFamilyName == SPELLFAMILY_DRUID && spell->SpellFamilyFlags)
             name.remove_prefix(swipe + 1);
+        // The elemental Rakes, such as Frost Rake (review batch 111).
+        else if (name.ends_with(" Rake") && spell->SpellFamilyName == SPELLFAMILY_DRUID &&
+            (spell->SpellFamilyFlags[0] & 0x1000))
+            name = "Rake";
         if (auto const itr = abilityByName.find(std::string(name)); itr != abilityByName.end())
         {
             AbilityBySpell[id] = itr->second;
