@@ -466,7 +466,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1317061,Furor,Rare,1013758,needs-code,proc on a placeholder,working (audit),,,456-review-batch136.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 136: review batch 136: checked, works"
 979765,Hot Hands,Legendary,1178755,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1319573,Improved Mend Pet,Rare,1013813,needs-code,proc on a placeholder,unverified,review batch 97: cleanses the pet too (50% per Mend Pet tick),,416-review-batch97.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1329444,Magic Absorption,Rare,1013861,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+1329444,Magic Absorption,Rare,1013861,needs-code,proc on a placeholder,unverified,,,461-review-batch141.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 141: review batch 141: restores mana; mana in forms needs the build"
 977870,Mana Fiend,Legendary,1178643,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 979113,Poison Bomb,Epic,132278,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1316975,Predatory Strikes,Rare,1013755,needs-code,proc on a placeholder,unverified,,,455-review-batch135.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 135: review batch 135: attack power works for a Hero (needs the build), same instant cast buff as the talent"
@@ -528,12 +528,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 288828,Defile the Grove,Uncommon,404425,needs-code,modifier on a placeholder,broken,,,,,
 1134965,Demonology Mastery,Legendary,1013876,needs-code,modifier on a placeholder,broken,,,,,
 277860,Divine Concord,Epic,202414,needs-code,modifier on a placeholder,partly working,aura link: The Art of War also gives the Arcane Blast buff 984293; links remove every Art of War version when Arcane Blast uses it,,182-showcase-divine-concord-kunai.sql,,the extra Arcane Blast stack or Harnessed Energy charge needs patch 55 batch 6
-81216,Do The Stance Dance,Epic,1175969,needs-code,modifier on a placeholder,broken,,,,,
+81216,Do The Stance Dance,Epic,1175969,needs-code,modifier on a placeholder,unverified,,,461-review-batch141.sql,,"review batch 141: Has worked since the first Epic batch (wcme_epic_batch1_hooks): a stance change adds 6 seconds to a running Bloodrage. The ""broken"" line was out of date."
 81263,Down For The Count,Epic,1175985,needs-code,modifier on a placeholder,unverified,review batch 88: Counts the elemental Sprees,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 281649,Down For The Count,Epic,201951,needs-code,modifier on a placeholder,unverified,"review batch 88: 25% of the damage dealt, critical strikes included; elemental Sprees",,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 1435693,Draconic Knowledge,Epic,1013611,needs-code,modifier on a placeholder,unverified,review batch 20: spell power helper 1445686 16% per tooltip (owned spell_dbc row),,338-review-batch20.sql,,
 81223,Drunken Brawler,Epic,1175974,needs-code,modifier on a placeholder,broken,,,,,
-81110,Duck Hunting,Epic,1175933,needs-code,modifier on a placeholder,broken,,,,,
+81110,Duck Hunting,Epic,1175933,needs-code,modifier on a placeholder,unverified,,,461-review-batch141.sql,,"review batch 141: Has worked since the first Epic batch (wcme_epic_batch1_hooks): 3% more damage to targets 5 yards above you, damaging abilities remove Slow Fall. With the build healing over time is no longer raised. The ""broken"" line was out of date."
 278033,Elemental Burst,Epic,202399,needs-code,modifier on a placeholder,unverified,review batch 88: CoA Searing Totem is sped up too,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 998850,Elemental Conviction,Epic,404171,needs-code,modifier on a placeholder,broken,,,,,
 276578,Elemental Lord,Epic,201344,needs-code,modifier on a placeholder,unverified,review batch 88: Lava Burst reset safe in the first hour after a restart,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
@@ -581,8 +581,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118297,Glyph of Succubus,Uncommon,202744,needs-code,modifier on a placeholder,broken,,,,,
 1571663,Glyph of Surge of Light,Rare,1013904,needs-code,modifier on a placeholder,unverified,,,456-review-batch136.sql,,review batch 136: review batch 136: Flash Heal bonus reached only heals on yourself; fixed (needs the build)
 56247,Glyph of Voidwalker,Rare,554096,needs-code,modifier on a placeholder,broken,,,,,
-81453,Group Think,Epic,1176042,needs-code,modifier on a placeholder,unverified,review batch 89: Raise Dead ghoul counts too (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
-282009,Group Think,Uncommon,202006,needs-code,modifier on a placeholder,unverified,review batch 89: Raise Dead ghoul counts too (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
+81453,Group Think,Epic,1176042,needs-code,modifier on a placeholder,unverified,review batch 89: Raise Dead ghoul counts too (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1; 461-review-batch141.sql,,review batch 141: 20% more pet damage during Berserk; with the build healing over time from the pet is no longer raised.
+282009,Group Think,Uncommon,202006,needs-code,modifier on a placeholder,unverified,review batch 89: Raise Dead ghoul counts too (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1; 461-review-batch141.sql,,review batch 141: 20% more pet damage during Berserk; with the build healing over time from the pet is no longer raised.
 270661,Growing Light,Epic,201440,needs-code,modifier on a placeholder,unverified,review batch 89: splash no longer chains through the Beacon (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 81520,Growing Light,Legendary,1176067,needs-code,modifier on a placeholder,broken,,,,,
 1567585,Guardians of the Grove,Legendary,200858,needs-code,modifier on a placeholder,broken,,,,,
@@ -617,7 +617,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84381,Soul Restoration,Epic,1176092,needs-code,modifier on a placeholder,broken,,,,,
 1181290,Soul Restoration,Epic,200153,needs-code,modifier on a placeholder,broken,,,,,
 282213,Soul Restoration,Epic,202031,needs-code,modifier on a placeholder,broken,,,,,
-81186,Spectre,Epic,1175960,needs-code,modifier on a placeholder,broken,,,,,
+81186,Spectre,Epic,1175960,needs-code,modifier on a placeholder,unverified,,,461-review-batch141.sql,,"review batch 141: Has worked since the first Epic batch (wcme_epic_batch1_hooks): 10% more periodic damage while stealthed. With the build healing over time is no longer raised. The ""broken"" line was out of date."
 986162,Steward of Eternity,Legendary,134881,needs-code,modifier on a placeholder,broken,,,,,
 985092,Stormforged Weapon,Rare,1178921,needs-code,modifier on a placeholder,broken,,,,,
 299180,Tempered by Chaos,Epic,404186,needs-code,modifier on a placeholder,unverified,review batch 91: review batch 91: counts only a Molten Core charge really used up (build),,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
@@ -2111,7 +2111,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180430,A New Dawn,Epic,201051,standard,,unverified,"review batch 59: the buff Light of Dawn leaves (1180431) adds 20% to your next Flash of Light, Holy Light or Holy Shock heal on that ally and is used up by it; needs the build",,377-review-batch59.sql; patches/55-talent-fixes.ps1,,
 965317,A Quick Death,Epic,1178494,standard,,working (audit),,,,,
 1585059,A Quick Death,Epic,201224,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the six Blades and the stock Bladestorm
-982143,A Wave of Ice and Fire,Rare,1178906,standard,,working (audit),,,,,
+982143,A Wave of Ice and Fire,Rare,1178906,standard,,unverified,,,461-review-batch141.sql,,review batch 141: 8% more Blast Wave damage against targets with your Frost Shock; did nothing before.
 84805,Abiding Fel Energy,Legendary,1176248,standard,,working (audit),,,,,
 982665,Absolute Hellfire,Epic,132597,standard,,working (audit),,,,,
 852404,Absolute Zero,Rare,404864,teaches-ok,,working (audit),,,,,
@@ -2178,7 +2178,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852051,Arcane Bullet,Rare,404511,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; 20% ranged attack power added after the build
 1181140,Arcane Cascade,Epic,201595,standard,,unverified,,,460-review-batch140.sql,,review batch 140: review batch 140: Arcane Explosion sets off the charge; Temporal and Divine Blast place it too; spreading needs the build
 1312577,Arcane Concentration,Rare,1013624,standard,,unverified,,,460-review-batch140.sql,,review batch 140: review batch 140: goes off from damage only; Clearcasting is used up by one spell
-1181430,Arcane Conduit,Epic,202592,standard,,working (audit),,,,,
+1181430,Arcane Conduit,Epic,202592,standard,,unverified,,,461-review-batch141.sql,,review batch 141: review batch 141: works with every Evocation; ward and immunity need the build
 977882,Arcane Displacement,Epic,1178645,standard,,working (audit),,,,,
 1180630,Arcane Dominance,Epic,201528,standard,,working (audit),,,,,
 965365,Arcane Empowerment,Rare,1178505,standard,,working (audit),,,,,
@@ -2314,11 +2314,11 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965274,Blaze Ward,Epic,1178473,standard,,working (audit),,,,,
 852348,Blazing Barrier,Rare,404808,teaches-ok,,working (audit),,,,,
 852165,Blazing Bloodstrike,Rare,404625,teaches-ok,,working (audit),,,,,
-1181400,Blazing Flame,Legendary,202594,standard,,unverified,,,435-review-batch115.sql; 437-review-batch117.sql; 447-review-batch127.sql,,review batch 115: Arctis counts as Pyroblast; review batch 117: answers Controlled Blast and the stock spells; review batch 127: review batch 127: Rotting Breath and Scorched Earth count
+1181400,Blazing Flame,Legendary,202594,standard,,unverified,,,435-review-batch115.sql; 437-review-batch117.sql; 447-review-batch127.sql; 461-review-batch141.sql,,"review batch 115: Arctis counts as Pyroblast; review batch 117: answers Controlled Blast and the stock spells; review batch 127: review batch 127: Rotting Breath and Scorched Earth count; review batch 141: Only from Blast Wave and Dragon's Breath, not from damage; removes slows and roots."
 850159,Blazing Flourish,Epic,405101,teaches-ok,,working (audit),,,,,
 852112,Blazing Multi-Shot,Rare,404572,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Multi-Shot; hits 3 enemies with the build (batch 114)
 852130,Blazing Shield Slam,Rare,404590,teaches-ok,,working (audit),,,,,
-931641,Blazing Speed,Rare,1175834,standard,,working (audit),,,,,
+931641,Blazing Speed,Rare,1175834,standard,,unverified,,,461-review-batch141.sql,,"review batch 141: Text only: Blazing Speed has no cooldown here, the enchant has no effect."
 1180360,Bleeding Edge,Epic,201450,standard,,working (audit),,,,,
 1585123,Blessed Hammer,Epic,200975,standard,,working (audit),,,,,
 953660,Blessed Hands,Rare,1175904,standard,,working (audit),,,,,
@@ -2391,7 +2391,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982131,Brain Breaker,Rare,1178895,standard,,working (audit),,,,,
 944546,Brain Freeze,Rare,1175869,standard,,working (audit),,,,,
 1316840,Brambles,Rare,1013744,standard,,unverified,review batch 92: treants daze during Barkskin; Thorns bonus counts once after the next build,,410-review-batch92.sql; patches/55-talent-fixes.ps1,,
-1590832,Brand of the Pyromaniac,Epic,201373,standard,,working (audit),,,,,
+1590832,Brand of the Pyromaniac,Epic,201373,standard,,unverified,,,461-review-batch141.sql,,"review batch 141: Two Pyroblasts use it up; the stock Combustion starts it; direct Fire damage takes 2 seconds off Combustion and Cremation, at most once a second."
 286259,Brand of the Pyromaniac,Epic,202264,standard,,working (audit),,,,,
 1571694,Branding Zeal,Epic,200607,standard,,working (audit),,,,,
 982024,Breaking Waves,Rare,1178795,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Shockwave against targets with your Concussive Shot
@@ -2410,7 +2410,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 983595,Bundle of Shurikens,Epic,100076,standard,,working (audit),,,,,
 982071,Burning Consecration,Rare,1178840,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 990190,Burning Darkness,Legendary,154665,standard,,working (audit),,,,,
-1312351,Burning Soul,Rare,1013616,standard,,working (audit),,,,,
+1312351,Burning Soul,Rare,1013616,standard,,unverified,,,461-review-batch141.sql,,"review batch 141: Less pushback for the Fire spells of every class, not only mage spells."
 274640,Burst of Flames,Epic,201094,standard,,working (audit),,,,,
 852325,Burst of Thorns,Rare,404785,teaches-ok,,working (audit),,,,,
 850148,Buy Time,Epic,405124,teaches-ok,,working (audit),,,,,
@@ -2503,7 +2503,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180380,Combat Proficiency,Epic,201447,standard,,working (audit),,,,,
 1398157,Combat Readiness,Artifact,200047,teaches-ok,,unverified,"review batch 59: teaches 1436378, which now gains a Combat Insight stack from each harmful hit and ends after 10 sec unattacked; needs the build",,377-review-batch59.sql; patches/55-talent-fixes.ps1,,
 1590263,Combat Rhythm,Epic,201019,standard,,unverified,,,433-review-batch113.sql; 459-review-batch139.sql,,review batch 113: counts the elemental Counters; review batch 139: review batch 139: counts Mongoose Bite rank 2
-954003,Combusting Shots,Epic,1178429,standard,,working (audit),,,,,
+954003,Combusting Shots,Epic,1178429,standard,,unverified,,,461-review-batch141.sql,,"review batch 141: Works now: 20% more Explosive Shot damage after Combustion, 10% crit with Living Bomb, 3 seconds off Combustion."
 283302,Combusting Shots,Epic,201710,standard,,working (audit),,,,,
 1312861,Commanding Presence,Rare,1013646,standard,,working (audit),,,,,
 275317,Compound Power,Epic,201175,standard,,working (audit),,,,,
@@ -3294,7 +3294,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 274468,Exploding Storm,Epic,201073,standard,,working (audit),,,,,
 285611,Exploit Weakness,Uncommon,201826,standard,,unverified,,,440-review-batch120.sql,,review batch 120: more Steady Shots trigger it; the buff is used up by one ability
 852236,Explosive Charges,Rare,404696,teaches-ok,,working (audit),,,,,
-983043,Explosive Entrance,Epic,132640,standard,,working (audit),,,,,
+983043,Explosive Entrance,Epic,132640,standard,,unverified,,,461-review-batch141.sql,,review batch 141: Resets every Blast Wave and Controlled Blast.
 272090,Explosive Retribution,Uncommon,200790,standard,,working (audit),,,,,
 81159,Exponential Spell Reflections,Epic,1175951,standard,,working (audit),,,,,
 281457,Exponential Spell Reflections,Epic,201928,standard,,working (audit),,,,,
@@ -3831,7 +3831,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 63324,Glyph of Bladestorm,Rare,554260,standard,,working (audit),,,,,
 118794,Glyph of Bladestorm,Uncommon,202909,standard,,working (audit),,,,,
 62126,Glyph of Blast Wave,Rare,554607,standard,,working (audit),,,,,
-118651,Glyph of Blast Wave,Uncommon,202860,standard,,working (audit),,,,,
+118651,Glyph of Blast Wave,Uncommon,202860,standard,,unverified,,,461-review-batch141.sql,,review batch 141: Blast Wave no longer knocks back.
 56365,Glyph of Blink,Rare,554103,standard,,working (audit),,,,,
 118310,Glyph of Blink,Uncommon,202748,standard,,working (audit),,,,,
 58375,Glyph of Blocking,Rare,554280,scripted,,working (audit),,,,,
@@ -4046,7 +4046,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 63091,Glyph of Living Bomb,Rare,554222,standard,,working (audit),,,,,
 118697,Glyph of Living Bomb,Uncommon,202875,standard,,working (audit),,,,,
 1100161,Glyph of Long Renewal,Rare,203056,standard,,working (audit),,,,,
-56383,Glyph of Mage Armor,Rare,554119,standard,,working (audit),,,,,
+56383,Glyph of Mage Armor,Rare,554119,standard,,unverified,,,461-review-batch141.sql,,review batch 141: review batch 141: mana only while Mage Armor is up
 118355,Glyph of Mage Armor,Uncommon,202764,standard,,working (audit),,,,,
 56367,Glyph of Mana Gem,Rare,554105,standard,,working (audit),,,,,
 118316,Glyph of Mana Gem,Uncommon,202750,standard,,working (audit),,,,,
@@ -4456,7 +4456,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1319412,Improved Concussive Shot,Rare,1013802,standard,,working (audit),,,,,
 917810,Improved Corruption,Rare,1175759,standard,,working (audit),,,,,
 1317814,Improved Corruption,Rare,1013772,standard,,working (audit),,,,,
-1312598,Improved Counterspell,Rare,1013626,standard,,working (audit),,,,,
+1312598,Improved Counterspell,Rare,1013626,standard,,unverified,,,461-review-batch141.sql,,review batch 141: review batch 141: silences with Counterspell only
 918827,Improved Curse of Agony,Rare,1175774,standard,,working (audit),,,,,
 1318829,Improved Curse of Agony,Rare,1013796,standard,,working (audit),,,,,
 1318180,Improved Curse of Weakness,Rare,1013780,standard,,working (audit),,,,,
@@ -4614,7 +4614,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852445,Keg Smash,Rare,404905,teaches-ok,,unverified,,,444-review-batch124.sql,,"review batch 124: review batch 124: slows attacks only, no target limit"
 103045,Kilrogg's Expertise,Rare,1178392,standard,,working (audit),,,,,
 1591684,Kindle for the Fire,Epic,201476,standard,,unverified,,,448-review-batch128.sql; 458-review-batch138.sql,,review batch 128: Shredding Shot counts; review batch 138: review batch 138: Physical abilities of every class
-1575126,Kindling,Epic,201556,standard,,working (audit),,,,,
+1575126,Kindling,Epic,201556,standard,,unverified,,,461-review-batch141.sql,,review batch 141: No knockback; two Flamestrikes with the stock Firestarter too.
 984687,Kingsbane,Epic,200642,teaches-ok,,working (audit),,,,,
 1591097,Kingsbane,Legendary,200397,teaches-ok,,working (audit),,,,,
 852288,Kingsbane,Rare,404748,teaches-ok,,working (audit),,,,,
@@ -4636,7 +4636,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 984117,Legacy of the Arcanist,Legendary,200015,standard,,unverified,review batch 48: Resonance school bonus halved against players; needs the build,,patches/55-talent-fixes.ps1,,
 975813,Lengthy Adrenaline Rush,Uncommon,1178584,standard,,working (audit),,,,,
 975814,Lengthy Blade Flurry,Uncommon,1178585,standard,,working (audit),,,,,
-975810,Lengthy Blazing Speed,Uncommon,1178581,standard,,working (audit),,,,,
+975810,Lengthy Blazing Speed,Uncommon,1178581,standard,,unverified,,,461-review-batch141.sql,,review batch 141: Lengthens Blazing Flame's version too.
 975815,Lengthy Bloodrage,Uncommon,1178586,standard,,working (audit),,,,,
 975816,Lengthy Borrowed Time,Uncommon,1178587,standard,,working (audit),,,,,
 975817,Lengthy Death Wish,Uncommon,1178588,standard,,working (audit),,,,,
@@ -5544,7 +5544,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1330893,Sleight of Hand,Rare,1013864,standard,,working (audit),,,,,
 852227,Slice and Ice,Rare,404687,teaches-ok,,working (audit),,,,,
 982038,Slow Barrage,Rare,1178808,standard,,unverified,,,460-review-batch140.sql,,review batch 140: review batch 140: damage bonus works
-982035,Slow Cooker,Rare,1178805,standard,,working (audit),,,,,
+982035,Slow Cooker,Rare,1178805,standard,,unverified,,,461-review-batch141.sql,,review batch 141: 10% more Blast Wave damage against targets with your Frostbolt; did nothing before.
 982019,Slow to Down,Rare,1178790,standard,,unverified,,,460-review-batch140.sql,,review batch 140: review batch 140: damage bonus against your Wing Clip works
 850206,Snapseed,Epic,405202,teaches-ok,,working (audit),,,,,
 970161,Snow Storm,Uncommon,1178557,standard,,working (audit),,,,,
@@ -5569,8 +5569,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 975901,Speedy Dash,Uncommon,1178596,standard,,working (audit),,,,,
 975900,Speedy Sprint,Uncommon,1178595,standard,,working (audit),,,,,
 1567776,Spell Block,Epic,1013607,standard,,working (audit),,,,,
-911242,Spell Impact,Rare,1175668,standard,,working (audit),,,,,
-1312469,Spell Impact,Rare,1013619,standard,,working (audit),,,,,
+911242,Spell Impact,Rare,1175668,standard,,unverified,,,461-review-batch141.sql,,review batch 141: The burn of Pyroblast is raised too.
+1312469,Spell Impact,Rare,1013619,standard,,unverified,,,461-review-batch141.sql,,review batch 141: The burn of Fireball is raised too.
 978233,Spell Shredder,Legendary,1178698,standard,,working (audit),,,,,
 270804,Spell Slinger,Epic,200923,standard,,unverified,,,460-review-batch140.sql,,review batch 140: review batch 140: Arcane Burst goes off when Clearcasting is used up; needs the build
 927900,Spell Warding,Rare,1175812,standard,,working (audit),,,,,
@@ -6118,7 +6118,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 911127,Transcendental Embrace,Epic,1178411,standard,,working (audit),,,,,
 283192,Transcendental Embrace,Epic,202061,standard,,working (audit),,,,,
 1583831,Transcendental Embrace,Legendary,201186,standard,,working (audit),,,,,
-1100164,Transference,Epic,203051,standard,,working (audit),,,,,
+1100164,Transference,Epic,203051,standard,,unverified,,,461-review-batch141.sql,,"review batch 141: Teaches a Spellsteal that works on allies too; the stock Arcane Blast, Temporal Blast and Divine Blast build two stacks."
 284368,Transference of Guilt,Uncommon,202169,standard,,unverified,"review batch 56: Righteous Defense moved no threat; with the build 31789 moves 20% of the ally's threat to you (30% with this) while its protection lasts, and the CoA 1131789 does the same for 10 sec",,374-review-batch56.sql; patches/55-talent-fixes.ps1,,
 100169,Transferred Intelligence,Uncommon,1178254,standard,,working (audit),,,,,
 852291,Trap Launcher: Explosive Trap,Rare,404751,teaches-ok,,working (audit),,,,,

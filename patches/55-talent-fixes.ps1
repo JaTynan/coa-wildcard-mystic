@@ -57833,3 +57833,398 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 141 group A (25 Dec 2026). Its sql/enchants file (461) holds the data half.
+# - Invisibility, CoA copy (1100066): when its fade ended nothing happened, because only the stock spell was known here. It
+#   now makes you invisible (1132612) and ends your combat, as the stock one does.
+# - Magic Absorption: its mana was lost in Cat, Bear and other forms, for every copy. Its resistances follow
+#   your level at once.
+# - Arcane Conduit (Mystic Enchant 1181430): nothing gave its 40 percent less damage or its immunity while you channel
+#   Evocation. All four Evocations have both now, and Unstable Evocation (284298, 1586857) fires its Arcane Surges too.
+Write-Host "Patch: ability review batch 141 group A (Invisibility, Magic Absorption, Arcane Conduit)"
+& {
+function Edit-B141A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B141A 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    , @(@'
+                    case 66: // Invisibility
+                        if (removeMode != AURA_REMOVE_BY_EXPIRE)
+                            break;
+                        target->CastSpell(target, 32612, true, nullptr, GetEffect(1));
+'@, @'
+                    case 66: // Invisibility
+                    case 1100066: // Wildcard (patch 55): the CoA copy too (review batch 141)
+                        if (removeMode != AURA_REMOVE_BY_EXPIRE)
+                            break;
+                        target->CastSpell(target, GetId() == 66 ? 32612 : 1132612, true, nullptr, GetEffect(1));
+'@)
+)
+Edit-B141A 'core/src/server/scripts/Spells/spell_mage.cpp' @(
+    @(@'
+        return ValidateSpellInfo({ SPELL_MAGE_MAGIC_ABSORPTION_MANA });
+    }
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return GetTarget()->HasActivePowerType(POWER_MANA);
+    }
+'@, @'
+        return ValidateSpellInfo({ SPELL_MAGE_MAGIC_ABSORPTION_MANA });
+    }
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        // Wildcard (patch 55): in every form and stance (review batch 141).
+        return GetTarget()->GetMaxPower(POWER_MANA) > 0;
+    }
+'@),
+    @(@'
+        target->CastCustomSpell(SPELL_MAGE_MAGIC_ABSORPTION_MANA, SPELLVALUE_BASE_POINT0, bp, target, true, nullptr, aurEff);
+'@, @'
+        // Wildcard (patch 55): cast as a spell, the mana was lost in Cat, Bear and other forms (review batch 141).
+        target->EnergizeBySpell(target, SPELL_MAGE_MAGIC_ABSORPTION_MANA, bp, POWER_MANA);
+'@)
+)
+Edit-B141A 'core/src/server/coa/AscensionTalentDataProcs.cpp' @(
+    , @(@'
+        GetTarget()->CastCustomSpell(trigger, SPELLVALUE_BASE_POINT0, PctOfMaxMana(GetTarget(), trigger), GetTarget(),
+            true, nullptr, effect);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(aura_ascension_magic_absorption::CheckProc);
+'@, @'
+        // Wildcard (patch 55): cast as a spell, the mana was lost in Cat, Bear and other forms (review batch 141).
+        GetTarget()->EnergizeBySpell(GetTarget(), trigger, PctOfMaxMana(GetTarget(), trigger), POWER_MANA);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(aura_ascension_magic_absorption::CheckProc);
+'@)
+)
+Edit-B141A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): review batch 141 group A. Its sql/enchants file binds the scripts.
+namespace WcmeB141A
+{
+static constexpr uint32 ArcaneConduit = 1181430;
+static constexpr uint32 ConduitSurge = 1181434;
+static constexpr uint32 ConduitWard = 1181435;
+static constexpr uint32 InterruptImmunity = 1190061;
+static constexpr std::array<uint32, 2> UnstableEvocations = { { 284298, 1586857 } };
+static constexpr std::array<uint32, 5> MagicAbsorptions = { { 29441, 29444, 1129441, 1129444, 1329444 } };
+
+void RefreshResistances(Unit* owner, uint32 spellId)
+{
+    if (AuraApplication* applied = owner->GetAuraApplication(spellId, owner->GetGUID()))
+        if (!applied->GetBase()->IsRemoved())
+            applied->GetBase()->RecalculateAmountOfEffects();
+}
+}
+
+// Arcane Conduit (1181430), on every Evocation: less damage taken and no silence or interrupt while it is channelled.
+// 12051 and 1112051 fire the Arcane Surge from their own data; Unstable Evocation ticks every half second, so every
+// other tick fires one.
+class spell_wcme_b141a_arcane_conduit : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b141a_arcane_conduit);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB141A::ConduitSurge, WcmeB141A::ConduitWard, WcmeB141A::InterruptImmunity });
+    }
+
+    void StartWard(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        if (!target->HasAura(WcmeB141A::ArcaneConduit))
+            return;
+        target->CastSpell(target, WcmeB141A::ConduitWard, true);
+        target->CastSpell(target, WcmeB141A::InterruptImmunity, true);
+    }
+
+    void EndWard(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        target->RemoveAurasDueToSpell(WcmeB141A::ConduitWard, target->GetGUID());
+        target->RemoveAurasDueToSpell(WcmeB141A::InterruptImmunity, target->GetGUID());
+    }
+
+    void FireSurge(AuraEffect const* aurEff)
+    {
+        if (aurEff->GetTickNumber() % 2 && GetTarget()->HasAura(WcmeB141A::ArcaneConduit) &&
+            std::find(WcmeB141A::UnstableEvocations.begin(), WcmeB141A::UnstableEvocations.end(), GetId()) !=
+            WcmeB141A::UnstableEvocations.end())
+            GetTarget()->CastSpell(GetTarget(), WcmeB141A::ConduitSurge, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b141a_arcane_conduit::StartWard, EFFECT_0,
+            SPELL_AURA_OBS_MOD_POWER, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b141a_arcane_conduit::EndWard, EFFECT_0,
+            SPELL_AURA_OBS_MOD_POWER, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b141a_arcane_conduit::FireSurge, EFFECT_0,
+            SPELL_AURA_OBS_MOD_POWER);
+    }
+};
+
+// Magic Absorption: its resistances per level follow the level at once.
+class wcme_b141a_levels : public PlayerScript
+{
+public:
+    wcme_b141a_levels() : PlayerScript("wcme_b141a_levels", { PLAYERHOOK_ON_LEVEL_CHANGED }) { }
+
+    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override
+    {
+        for (uint32 spell : WcmeB141A::MagicAbsorptions)
+            WcmeB141A::RefreshResistances(player, spell);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b141a_arcane_conduit);
+    new wcme_b141a_levels();
+'@)
+)
+}
+
+# ---- Ability review, batch 141 group B (25 Dec 2026). Its sql/enchants file (461) holds the data half.
+# - Burning Soul: the Reborn talent (1111083, 1112351) and the Mystic Enchant (1312351) name Fire spells of any class, but
+#   the pushback part went by mage class flags.
+# - Combustion: the crit damage of both versions and the growing crit chance of the CoA one name any Fire spell, but went
+#   by the same flags (stock 11129 gets that aura type in file 461). Combusting Shots (954003) opens its window here.
+# - Blast Wave: the Uncommon glyph (118651) and Kindling (1575126) take the knockback away too. Explosive Entrance (983045)
+#   reset the first stock rank only; it now resets every Blast Wave and Controlled Blast.
+# - Blazing Speed: with Blazing Flame (1181400) it comes from two spells "instead of" from taking damage.
+# - Spellsteal: Transference (1100164) teaches a version for allies too (1130440), which had no code.
+# - Spectre (81186), Duck Hunting (81110) and Group Think (81453, 282009, 1581626): their hook also runs for ticks of healing
+#   over time, which it raised by 10, 3 and 20%. Their texts name damage.
+Write-Host "Patch: ability review batch 141 group B (Burning Soul, Combustion, Blast Wave, Blazing Speed, Transference, Spectre)"
+& {
+function Edit-B141B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B141B 'core/src/server/scripts/Spells/spell_mage.cpp' @(
+    @(@'
+            GetCaster()->HasAura(283713))
+            PreventHitDefaultEffect(effIndex);
+'@, @'
+            GetCaster()->HasAura(283713) ||
+            // The Uncommon glyph and Kindling say the same (review batch 141).
+            GetCaster()->HasAura(118651) || GetCaster()->HasAura(1575126))
+            PreventHitDefaultEffect(effIndex);
+'@),
+    @(@'
+        return true;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_mage_combustion::CheckProc);
+'@, @'
+        return true;
+    }
+
+    // Wildcard (patch 55): Combusting Shots opens its window when Combustion's last charge is used (review batch 141).
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        if (GetCharges() || !target->HasAura(954003))
+            return;
+        target->m_Events.AddEventAtOffset([target]() { target->CastSpell(target, 954022, true); }, 1ms);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_mage_combustion::AfterRemove, EFFECT_0, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL);
+        DoCheckProc += AuraCheckProcFn(spell_mage_combustion::CheckProc);
+'@),
+    @(@'
+        return ValidateSpellInfo({ SPELL_MAGE_BLAZING_SPEED });
+    }
+
+'@, @'
+        return ValidateSpellInfo({ SPELL_MAGE_BLAZING_SPEED });
+    }
+
+    // Wildcard (patch 55): with Blazing Flame it no longer comes from taking damage (review batch 141).
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return !GetTarget()->HasAura(1181400);
+    }
+
+'@),
+    @(@'
+        OnEffectProc += AuraEffectProcFn(spell_mage_blazing_speed::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+'@, @'
+        DoCheckProc += AuraCheckProcFn(spell_mage_blazing_speed::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_mage_blazing_speed::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+'@)
+)
+Edit-B141B 'core/src/server/coa/AscensionWarcraftRebornMage.cpp' @(
+    , @(@'
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        return damage && damage->GetDamage() > CalculatePct(GetTarget()->GetMaxHealth(), BLAZING_SPEED_HEALTH_PCT);
+'@, @'
+        // Wildcard (patch 55): with Blazing Flame it no longer comes from taking damage (review batch 141).
+        if (GetTarget()->HasAura(1181400))
+            return false;
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        return damage && damage->GetDamage() > CalculatePct(GetTarget()->GetMaxHealth(), BLAZING_SPEED_HEALTH_PCT);
+'@)
+)
+Edit-B141B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Burning Soul and Combustion reach every Fire spell, as their texts say (review batch 141).
+class wcme_b141b_fire_mods : public GlobalScript
+{
+public:
+    wcme_b141b_fire_mods() : GlobalScript("wcme_b141b_fire_mods", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (affected || !affect || !check || !mod)
+            return;
+        bool named = false;
+        if (mod->op == SPELLMOD_NOT_LOSE_CASTING_TIME)
+            named = affect->Id == 1111083 || affect->Id == 1112351 || affect->Id == 1312351;
+        else if (mod->op == SPELLMOD_CRIT_DAMAGE_BONUS)
+            named = affect->Id == 11129 || affect->Id == 1111129;
+        else if (mod->op == SPELLMOD_CRITICAL_CHANCE)
+            named = affect->Id == 1128682;
+        if (named)
+            affected = (check->GetSchoolMask() & SPELL_SCHOOL_MASK_FIRE) != 0;
+    }
+};
+
+// Wildcard (patch 55): Transference's Spellsteal steals from enemies and dispels allies (review batch 141).
+namespace WcmeB141B
+{
+constexpr uint32 TransferenceSpellsteal = 1130440;
+constexpr uint32 PlainSpellsteal = 1130441;
+constexpr float ManaPctPerEffect = 4.0f;
+}
+
+class spell_wcme_b141b_transference : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b141b_transference);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB141B::PlainSpellsteal });
+    }
+
+    void HandleDispel(SpellEffIndex effIndex)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || caster->IsFriendlyTo(target))
+            return;
+        PreventHitDefaultEffect(effIndex);
+        caster->CastSpell(target, WcmeB141B::PlainSpellsteal, true);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b141b_transference::HandleDispel, EFFECT_0, SPELL_EFFECT_DISPEL);
+    }
+};
+
+class wcme_b141b_transference_mana : public AllSpellScript
+{
+public:
+    wcme_b141b_transference_mana() : AllSpellScript("wcme_b141b_transference_mana",
+        { ALLSPELLHOOK_ON_SUCCESSFUL_DISPEL }) { }
+
+    void OnSpellSuccessfulDispel(Spell* spell, Unit* /*target*/, SpellEffIndex /*effect*/, uint32 count) override
+    {
+        if (!spell || !count || spell->GetSpellInfo()->Id != WcmeB141B::TransferenceSpellsteal)
+            return;
+        if (Unit* caster = spell->GetCaster(); caster && caster->IsAlive())
+            caster->EnergizeBySpell(caster, WcmeB141B::TransferenceSpellsteal,
+                count * CalculatePct(caster->GetMaxPower(POWER_MANA), WcmeB141B::ManaPctPerEffect), POWER_MANA);
+    }
+};
+
+// Wildcard (patch 55): Explosive Entrance (983045) resets every Blast Wave, Controlled Blast included (review batch 141).
+class spell_wcme_b141b_blast_wave_reset : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b141b_blast_wave_reset);
+
+    void HandleAfterCast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player)
+            return;
+        std::vector<uint32> blastWaves;
+        for (auto const& [spellId, cooldown] : player->GetSpellCooldownMap())
+        {
+            SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId);
+            if (info && info->SpellFamilyName == SPELLFAMILY_MAGE && (info->SpellFamilyFlags[1] & 0x40))
+                blastWaves.push_back(spellId);
+        }
+        for (uint32 spellId : blastWaves)
+            player->RemoveSpellCooldown(spellId, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b141b_blast_wave_reset::HandleAfterCast);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b141b_fire_mods();
+    RegisterSpellScript(spell_wcme_b141b_transference);
+    new wcme_b141b_transference_mana();
+    RegisterSpellScript(spell_wcme_b141b_blast_wave_reset);
+'@)
+)
+Edit-B141B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @(@'
+        if (target && attacker && damage && target != attacker)
+            damage = uint32(std::min<int64>(UINT32_MAX, Common(target, attacker, spellInfo, damage, true)));
+'@, @'
+        // Wildcard (patch 55): the core calls this for healing ticks too; all of these raise damage (review batch 141).
+        if (target && attacker && spellInfo && (spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL) ||
+            spellInfo->HasAura(SPELL_AURA_OBS_MOD_HEALTH)) && attacker->IsFriendlyTo(target))
+            return;
+        if (target && attacker && damage && target != attacker)
+            damage = uint32(std::min<int64>(UINT32_MAX, Common(target, attacker, spellInfo, damage, true)));
+'@)
+)
+}

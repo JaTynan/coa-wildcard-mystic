@@ -649,3 +649,22 @@ def arcane_intellect_party(client_text):
 
 
 TEXTS.update({spell: {170: arcane_intellect_party} for spell in (1459, 1460, 1461, 10156, 10157, 27126, 42995)})
+
+# Review batch 141 group B.
+# Blazing Speed, Rare (931641): the rank of Blazing Speed that has a cooldown cannot be learned here.
+
+
+def blazing_speed_no_cooldown(client_text):
+    return replace_once(client_text, 'Reduces the cooldown of Blazing Speed by 3 sec.',
+                        'Would shorten the cooldown of Blazing Speed, but Blazing Speed has no cooldown on this realm. '
+                        'This enchantment has no effect.')
+
+
+# Brand of the Pyromaniac (1590832): the time it takes off is limited to once a second, so that area spells do not bring
+# Combustion back at once.
+def brand_of_the_pyromaniac(client_text):
+    return replace_once(client_text, '${$1590834m1/-1000} seconds.',
+                        '${$1590834m1/-1000} seconds, at most once a second.')
+
+
+TEXTS.update({931641: {170: blazing_speed_no_cooldown}, 1590832: {170: brand_of_the_pyromaniac}})
