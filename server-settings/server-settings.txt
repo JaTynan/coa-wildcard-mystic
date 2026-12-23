@@ -920,8 +920,9 @@ worldserver.conf | MapTiming.IntervalMs = 60000
 # member is); they go back once none is within SwapOutRange (at least SwapInRange + 50). Checked every CheckMs; at
 # most SwapsInPerCheck moves into the real map (nearest first) and SwapsPerCheck out of it a check. Maps: continent
 # ids, comma separated (0 = Eastern Kingdoms, 1 = Kalimdor). On: all of the listed continent's terrain loads at start.
-# With nearby bots on (AiPlayerbot.WildcardNearbyBots), SwapInRange is kept at least WildcardNearbyBots.Range + 50, so
-# bots brought near a player stay in the real map; with the copy on, a Range change needs a restart.
+# With nearby bots on (AiPlayerbot.WildcardNearbyBots), SwapInRange is kept at least WildcardNearbyBots.Range + 50
+# and SwapOutRange at least Range + 150, so bots brought near a player stay in the real map; with the copy on, a
+# Range change needs a restart.
 # All read at start. Undo: Enable = 0 and restart.
 worldserver.conf | Wildcard.ShadowLayer.Enable = 0
 worldserver.conf | Wildcard.ShadowLayer.Maps = 0

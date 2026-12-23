@@ -81,14 +81,15 @@ private:
                 config.maps.insert(uint32_t(id));
         }
         config.swapInRange = sConfigMgr->GetOption<float>("Wildcard.ShadowLayer.SwapInRange", 550.0f);
+        config.swapOutRange = (std::max)(sConfigMgr->GetOption<float>("Wildcard.ShadowLayer.SwapOutRange", 650.0f),
+                                         config.swapInRange + 50.0f);
         if (sConfigMgr->GetOption<uint32_t>("AiPlayerbot.WildcardNearbyBots", 0, false) > 0)
         {
             uint32_t const nearbyRange = std::clamp<uint32_t>(
                 sConfigMgr->GetOption<uint32_t>("AiPlayerbot.WildcardNearbyBots.Range", 500, false), 250, 600);
             config.swapInRange = (std::max)(config.swapInRange, float(nearbyRange) + 50.0f);
+            config.swapOutRange = (std::max)(config.swapOutRange, float(nearbyRange) + 150.0f);
         }
-        config.swapOutRange = (std::max)(sConfigMgr->GetOption<float>("Wildcard.ShadowLayer.SwapOutRange", 650.0f),
-                                         config.swapInRange + 50.0f);
         config.checkMs = (std::max)(sConfigMgr->GetOption<uint32_t>("Wildcard.ShadowLayer.CheckMs", 1000), 100u);
         config.swapsPerCheck = (std::max)(sConfigMgr->GetOption<uint32_t>("Wildcard.ShadowLayer.SwapsPerCheck", 10), 1u);
         config.swapsInPerCheck = (std::max)(sConfigMgr->GetOption<uint32_t>("Wildcard.ShadowLayer.SwapsInPerCheck", 30),
@@ -602,7 +603,7 @@ Edit-Squid $borrow @'
 '@ 'the release in ForgetBot'
 
 
-# 7. Nearby bots (D9-bots-near-players.ps1) count only bots in the player's own map, not those in the shadow copy, and
+# 7. Nearby bots (D9-bots-near-players.ps1) do not count bots in the shadow copy, and
 #    a bot it brings from the shadow copy arrives in the real map in one move.
 $nearby = 'core/modules/mod-playerbots/src/Ai/Coa/World/WildcardNearbyBots.h'
 if (-not (Test-Path $nearby)) { throw "D9-bots-near-players.ps1 did not run: $nearby is missing" }
@@ -611,7 +612,7 @@ Edit-Squid $nearby @'
                     (!player->GetGroup() || bot->GetGroup() != player->GetGroup()) &&
 '@ @'
                 if (bot && bot->IsInWorld() && bot->GetMapId() == player->GetMapId() &&
-                    bot->FindMap() == player->FindMap() &&
+                    !(bot->FindMap() && bot->FindMap()->IsWcmeShadowLayer()) &&
                     (!player->GetGroup() || bot->GetGroup() != player->GetGroup()) &&
 '@ 'the bot count in CountInRange'
 Edit-Squid $nearby @'
