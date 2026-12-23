@@ -240,7 +240,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979775,Molten Mind,Epic,1178759,needs-code,other placeholder,live,"teaches spell 1587280, as its twin does (wcme_enchant_teach)",1591069,006-teach-twins.sql,,
 990287,Neltharion's Legacy,Epic,201559,needs-code,other placeholder,live,"teaches spell 278005, as its twin does (wcme_enchant_teach)",278010,006-teach-twins.sql,,
 982375,Nesingwary's Big Game Shot,Epic,132420,needs-code,other placeholder,unverified,action: Aimed Shot on a Hunter's Marked target grants Hunting,,007-enchant-actions.sql (part 1); 433-review-batch113.sql,,review batch 113: now counts the elemental Aimed Shots
-979778,Nimble Mind,Epic,1178761,needs-code,other placeholder,live,"teaches spell 1587322, as its twin does (wcme_enchant_teach)",1591070,006-teach-twins.sql,,
+979778,Nimble Mind,Epic,1178761,needs-code,other placeholder,unverified,"teaches spell 1587322, as its twin does (wcme_enchant_teach)",1591070,006-teach-twins.sql; 446-review-batch126.sql,,"review batch 126: review batch 126: not in stances or forms, one Mind at a time (part build)"
 84410,Psychic Barrage,Epic,1176097,needs-code,other placeholder,live,"teaches spell 1582524, as its twin does (wcme_enchant_teach)",1591084,006-teach-twins.sql,,
 284475,Quick on Your Feet,Epic,201749,needs-code,other placeholder,live,"action: Heroic Leap, Colossus Smash or Warbreaker grants Quick on Your Feet",,007-enchant-actions.sql (part 1),,
 982440,Screams of the Past,Epic,132426,needs-code,other placeholder,live,"teaches spell 284547, as its twin does (wcme_enchant_teach)",852373,006-teach-twins.sql,,
@@ -508,7 +508,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 275397,Hot Hands,Epic,201189,needs-code,leftover,unverified,review batch 89: works with the Reborn Hot Streak too,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 1575104,Hot Hands,Legendary,200730,needs-code,leftover,broken,,,,,
 918213,Improved Drain Soul,Rare,1175768,needs-code,leftover,unverified,,,423-review-batch104.sql; patches/55-talent-fixes.ps1,,review batch 104: 7% mana on the kill
-277460,Physics in Practice,Epic,202317,needs-code,leftover,broken,,,,,
+277460,Physics in Practice,Epic,202317,needs-code,leftover,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: already works, Sprint raises Deadly Throw and Shuriken Toss damage; not tested in game"
 100076,Poison Potion,Uncommon,1178252,needs-code,leftover,broken,,,,,
 984696,Saber Fangs,Epic,200643,needs-code,leftover,broken,,,,,
 81102,Social Distancing,Legendary,1175930,needs-code,leftover,broken,,,,,
@@ -4811,7 +4811,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 970114,Multi-Multi-Shot,Uncommon,1178553,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: the Focused Bursts of the enchants also fire 3 more
 1180880,Murder Rush,Epic,201567,standard,,working (audit),,,,,
 982052,Murderous Roots,Rare,1178821,standard,,working (audit),,,,,
-850109,Mutation,Epic,405033,teaches-ok,,working (audit),,,,,
+850109,Mutation,Epic,405033,teaches-ok,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: its Mutation now reaches every obtainable disease
 850170,Mycelial Ring,Epic,405098,teaches-ok,,unverified,"review batch 49: teaches Mycelial Ring; mushroom explosions take 35% SP; with the build 12 mushrooms, the damaging ring and the end heal for allies inside, usable in any form",,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 852170,Mystic Bloodstrike,Rare,404630,teaches-ok,,working (audit),,,,,
 852033,Mystic Maul,Rare,404493,teaches-ok,,working (audit),,,,,
@@ -4823,21 +4823,21 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84539,Natural Born Fighter,Rare,1176122,standard,,working (audit),,,,,
 101279,Natural Disaster,Uncommon,1178386,standard,,working (audit),,,,,
 1570716,Natural Energy,Epic,200557,standard,,working (audit),,,,,
-274947,Natural Penance,Epic,201121,standard,,working (audit),,,,,
+274947,Natural Penance,Epic,201121,standard,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: direct heals only; every Penance is shortened
 916833,Natural Shapeshifter,Rare,1175738,standard,,working (audit),,,,,
 1316835,Natural Shapeshifter,Rare,1013743,standard,,working (audit),,,,,
 954038,Natural Synergy,Epic,1178432,standard,,working (audit),,,,,
 283325,Natural Synergy,Epic,201655,standard,,working (audit),,,,,
-417804,Natural Zeal,Epic,1234934,standard,,unverified,,,442-review-batch122.sql,,"review batch 122: had no rule or proc settings; now has its cooldown cuts, stacks and both buffs (file 442)"
+417804,Natural Zeal,Epic,1234934,standard,,unverified,,,442-review-batch122.sql; 446-review-batch126.sql,,"review batch 122: had no rule or proc settings; now has its cooldown cuts, stacks and both buffs (file 442); review batch 126: review batch 126: also works with the Reborn druid Nature's Swiftness (1117116)"
 283157,Natural Zeal,Epic,201700,standard,,working (audit),,,,,
 1317073,Naturalist,Rare,1013760,standard,,working (audit),,,,,
 1180800,Nature's Abundance,Epic,201518,standard,,working (audit),,,,,
 917074,Nature's Bounty,Rare,1175752,standard,,working (audit),,,,,
 965283,Nature's Fervor,Legendary,1178476,standard,,unverified,review batch 27: Lacerate part spent only by Lacerate; Mangle (Bear) armor cut and Faerie Fire (Feral) damage-taken cut added (buff 965284); needs the build,,346-review-batch27.sql; patches/55-talent-fixes.ps1,,
 1570238,Nature's Fervor,Legendary,200868,standard,,working (audit),,,,,
-983470,Nature's Flow,Epic,134868,standard,,working (audit),,,,,
-1589255,Nature's Flow,Epic,200999,standard,,working (audit),,,,,
-285219,Nature's Flow,Epic,201758,standard,,working (audit),,,,,
+983470,Nature's Flow,Epic,134868,standard,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: had no rule or proc settings; now has its cooldown cut and spell crit buff
+1589255,Nature's Flow,Epic,200999,standard,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: haste buff added; every copy of Tidal Force and Nature's Swiftness
+285219,Nature's Flow,Epic,201758,standard,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: direct Shaman heals only; every Nature's Swiftness
 1317066,Nature's Focus,Rare,1013759,standard,,working (audit),,,,,
 916880,Nature's Grace,Rare,1175742,standard,,working (audit),,,,,
 1361346,Nature's Grace,Rare,1013978,standard,,working (audit),,,,,
@@ -4974,14 +4974,14 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 278010,Neltharion's Legacy,Epic,201255,teaches-ok,,working (audit),,,,,
 963117,Nemesis,Rare,1175915,standard,,working (audit),,,,,
 965343,Nerves of Steel,Rare,1178502,standard,,working (audit),,,,,
-1180440,Nether Portal,Legendary,201456,teaches-ok,,working (audit),,,,,
-852441,Nether Portal,Rare,404901,teaches-ok,,working (audit),,,,,
+1180440,Nether Portal,Legendary,201456,teaches-ok,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: the portal stays; copies of its spells count (build)
+852441,Nether Portal,Rare,404901,teaches-ok,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: copies of its spells count (build)
 850184,Netherstrike,Epic,405005,teaches-ok,,working (audit),,,,,
 81214,New Moon,Epic,1175967,standard,,unverified,,,443-review-batch123.sql,,"review batch 123: was dead (no proc flags, no script); restored in batch 123, needs the build"
 918094,Nightfall,Rare,1175764,standard,,working (audit),,,,,
 271401,Nightmare Mauling,Epic,200728,scripted,,unverified,review batch 49: with the build Swipe (Bear) heals you for 15% of its damage to each target with your Corruption,,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 852335,Nightmare Roots,Rare,404795,teaches-ok,,working (audit),,,,,
-852366,Nimble Mind,Rare,404826,teaches-ok,,working (audit),,,,,
+852366,Nimble Mind,Rare,404826,teaches-ok,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: not in stances or forms, one Mind at a time (part build)"
 1180730,No Remorse,Epic,201539,standard,,working (audit),,,,,
 81093,Northern Winds,Epic,1175925,standard,,working (audit),,,,,
 982097,Not on Holy Ground,Rare,1178863,standard,,working (audit),,,,,
@@ -5020,9 +5020,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 277190,Pack Enhancement,Epic,202309,standard,,unverified,review batch 50: with the build Frostbrand and Windfury Attack grant their Commands and Feral Spirit spends every Command as wolf buff stacks,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 984612,Pack Leader,Epic,200625,standard,,unverified,"review batch 33: had no rule, proc data or binding (did nothing); now rules 200/201 (Maelstrom Weapon spends, Twilight Maelstrom), proc row, binding and the healing companion link 277750",,352-review-batch33.sql; 445-review-batch125.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others"
 277566,Pack Leader,Epic,202314,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others"
-275089,Pack Tactics,Epic,201138,standard,,unverified,,,430-review-batch111.sql; 439-review-batch119.sql,,review batch 111: counts the elemental Rakes too; review batch 119: now counts the strikes that replace Sinister Strike
+275089,Pack Tactics,Epic,201138,standard,,unverified,,,430-review-batch111.sql; 439-review-batch119.sql; 446-review-batch126.sql,,review batch 111: counts the elemental Rakes too; review batch 119: now counts the strikes that replace Sinister Strike; review batch 126: review batch 126: many more combo point abilities count
 982117,Pain and Punishment,Rare,1178882,standard,,working (audit),,,,,
-273748,Paragon of Light,Epic,200990,standard,,working (audit),,,,,
+273748,Paragon of Light,Epic,200990,standard,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: no renewal at ten stacks
 1319560,Pathfinding,Rare,1013812,standard,,working (audit),,,,,
 852446,Payback,Rare,404906,teaches-ok,,working (audit),,,,,
 81324,Pendulum,Epic,1176008,scripted,,working (audit),,,,,
@@ -5083,7 +5083,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1313845,Precision,Rare,1013660,standard,,working (audit),,,,,
 1329440,Precision,Rare,1013860,standard,,working (audit),,,,,
 290200,Precision Impact,Epic,202420,scripted,,unverified,"review batch 24: every Fireball, Pyroblast and Meteor copy rolls the reset, which also resets CoA Meteor 2110040 and 500135; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1; 435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast
-273639,Predator's Focus,Epic,200977,standard,,working (audit),,,,,
+273639,Predator's Focus,Epic,200977,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: Reborn Wrath, Eclipse Blast and Serpent Form count"
 979713,Predator's Protection,Rare,1178724,standard,,working (audit),,,,,
 273638,Predator's Wrath,Epic,201649,standard,,unverified,"review batch 50: with the build druid Cat Form abilities (not Wrath) add the Nature strike while the buff lasts, half on area hits",,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 977802,Predator's Wrath,Legendary,1178631,standard,,working (audit),,,,,
@@ -5223,14 +5223,14 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 781612,Primal Wing Clip,Rare,455251,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781766,Primal Wrath,Rare,455327,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 84667,Primalist,Epic,1176206,standard,,working (audit),,,,,
-1577487,Primordial Aftershocks,Epic,200807,standard,,working (audit),,,,,
+1577487,Primordial Aftershocks,Epic,200807,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: the Shocks' cooldown cut works, all Lava Bursts count"
 276600,Primordial Aftershocks,Epic,201343,standard,,working (audit),,,,,
 273488,Primordial Fury,Epic,200964,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others"
 977717,Primordial Fury,Legendary,1178612,standard,,working (audit),,,,,
 850196,Primordial Pulse,Epic,405015,teaches-ok,,unverified,review batch 50: teaches Primordial Pulse; the pulse takes 20% SP; with the build it damages up to the 5 enemies nearest the rune centre,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
-81504,Prison Tactics,Epic,1176058,standard,,working (audit),,,,,
-1581852,Prison Tactics,Epic,201143,standard,,working (audit),,,,,
-282068,Prison Tactics,Epic,202017,standard,,working (audit),,,,,
+81504,Prison Tactics,Epic,1176058,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: was dead, now procs"
+1581852,Prison Tactics,Epic,201143,standard,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: stock Adrenaline Rush lengthened too
+282068,Prison Tactics,Epic,202017,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: Deadly Follow-up, lower cost of Mutilate, Cheap Shot, Kingsbane"
 1181090,Promise of Renewal,Epic,201591,standard,,working (audit),,,,,
 275427,Prophet of Wrath,Epic,201190,scripted,,working (audit),,,,,
 979796,Prophet of Wrath,Legendary,1178765,standard,,working (audit),,,,,
@@ -5239,9 +5239,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1134996,Protection Mastery,Legendary,1013899,standard,,working (audit),,,,,
 957873,Protector of the Pack,Rare,1175913,standard,,working (audit),,,,,
 283032,Providing for Nature,Uncommon,202065,standard,,unverified,"review batch 50: no longer fires on every hit; with the build Entangling Roots, Mass Entanglement, Nature's Grasp or Hypnosis grant Nature's Grace (needs its final rank or Random mode)",,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
-1300006,Psychic Influence,Epic,554401,scripted,,working (audit),,,,,
-978759,Psychic Influence,Epic,1178720,standard,,working (audit),,,,,
-284092,Psychic Influence,Epic,202149,standard,,working (audit),,,,,
+1300006,Psychic Influence,Epic,554401,scripted,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: Mind Sear half and end with the channel need the build
+978759,Psychic Influence,Epic,1178720,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: was dead, now procs; ends with the channel after the build"
+284092,Psychic Influence,Epic,202149,standard,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: Unbounded Mind Flay counts
 1180990,Psychic Infusion,Epic,201580,standard,,working (audit),,,,,
 852444,Pulverize,Rare,404904,teaches-ok,,unverified,"review batch 51: teaches Pulverize 291033; with the build it needs 3 stacks of your Lacerate or Thrash, scales with attack and spell power, uses the bleeds up and grants Enrage 6 sec",,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
 912308,Puncture,Rare,1175682,standard,,working (audit),,,,,
@@ -5251,9 +5251,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1313866,Puncturing Wounds,Rare,1013664,standard,,working (audit),,,,,
 977894,Punisher,Epic,1178646,standard,,unverified,"review batch 51: had no proc row or rule; Riposte now gives players (and their pets) Unrelenting Assault once per 20 sec, needs Unrelenting Assault's final rank or Random mode",,369-review-batch51.sql; 433-review-batch113.sql,,review batch 113: counts the elemental Ripostes
 283883,Punisher,Epic,201880,standard,,unverified,"review batch 51: Unrelenting Assault from Riposte only on players and their pets, the interrupt only on others (core rules' conditions)",,369-review-batch51.sql; 433-review-batch113.sql,,review batch 113: counts the elemental Ripostes
-1572035,Pure Shadow,Epic,200620,standard,,working (audit),,,,,
-273453,Pure Shadow,Epic,200962,standard,,live (after restart),core rule: CoA copies and Shadow Waste Bolt added,,256-shadow-bolt-variant-procs.sql,,
-977713,Pure Shadow,Legendary,1178611,standard,,live (after restart),"proc row + rule: never stacked (Shadow Bolt, Shadowburn, SW: Death, Shadow Waste Bolt)",,256-shadow-bolt-variant-procs.sql,,
+1572035,Pure Shadow,Epic,200620,standard,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: Shadow spells of every class count; Shadow Crash bonus
+273453,Pure Shadow,Epic,200962,standard,,unverified,core rule: CoA copies and Shadow Waste Bolt added,,256-shadow-bolt-variant-procs.sql; 446-review-batch126.sql,,review batch 126: review batch 126: more spells count
+977713,Pure Shadow,Legendary,1178611,standard,,unverified,"proc row + rule: never stacked (Shadow Bolt, Shadowburn, SW: Death, Shadow Waste Bolt)",,256-shadow-bolt-variant-procs.sql; 446-review-batch126.sql,,"review batch 126: review batch 126: Shadowburn half, monster bonus, 15 sec; Shadow Crash for Reborn Shadowfury needs the build"
 1181270,Purgation by Light,Epic,200143,scripted,,working (audit),,,,,
 84543,Purgatory,Rare,1176126,standard,,working (audit),,,,,
 84508,Purification By Light,Legendary,1176110,standard,,working (audit),,,,,
@@ -5267,12 +5267,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1181030,Pyroclastic Surprise,Epic,201584,standard,,working (audit),,,,,
 850150,Pyroclysm,Epic,405126,teaches-ok,,working (audit),,,,,
 982048,Pyrolate,Rare,1178817,standard,,working (audit),,,,,
-271544,Pyrolysis,Uncommon,200741,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast (needs the build)
+271544,Pyrolysis,Uncommon,200741,standard,,unverified,,,435-review-batch115.sql; 446-review-batch126.sql,,review batch 115: Arctis counts as Pyroblast (needs the build); review batch 126: review batch 126: Fuego counts (needs the build)
 979109,Pyroshot,Epic,132276,standard,,unverified,review batch 51: had no rule; every Pyroblast copy grants 979110; with the build Aimed Shot adds its Fire hit (takes Mortal Shots) and sets off your Living Bomb without removing it,,369-review-batch51.sql; patches/55-talent-fixes.ps1; 435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast
 284161,Pyroshot,Epic,202153,standard,,unverified,"review batch 51: Fiery Shrapnel charges only used by Aimed, Chimera and Kill Shot; with the build they set off your Living Bomb without removing it; CoA Pyroblast copies grant it too",,patches/55-talent-fixes.ps1; 435-review-batch115.sql,,review batch 112: counts the elemental Kill Shots; needs the build; review batch 115: Arctis counts as Pyroblast
 982050,Pyrothermia,Rare,1178819,standard,,working (audit),,,,,
 850153,Quake,Epic,405011,teaches-ok,,working (audit),,,,,
-81313,Quick Burn,Epic,1176006,standard,,working (audit),,,,,
+81313,Quick Burn,Epic,1176006,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: was dead, now procs from melee hits"
 997009,Quick Draw,Epic,134891,teaches-ok,,working (audit),,,,,
 1556006,Quickfire Tactics,Epic,200696,standard,,working (audit),,,,,
 850180,Radiance,Epic,405086,teaches-ok,,unverified,review batch 51: teaches Radiance 281280; with the build the pulse heal and damage scale with spell power and attack power,,369-review-batch51.sql; patches/55-talent-fixes.ps1,,

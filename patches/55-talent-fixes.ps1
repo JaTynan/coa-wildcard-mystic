@@ -53155,3 +53155,215 @@ Edit-B125B 'core/src/server/game/Spells/SpellEffects.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 126 group A (24 Dec 2026). Its sql/enchants file (446) holds the data half.
+# - Nimble Mind (284442, 978701, 1587322): a stance, a form or another Mind ends it, and it ends the other Minds, as its
+#   text and its sister Minds (batch 118) say.
+# - Nether Portal (290441; Legendary 1180441): the spells that use the modifiers of Shadow Bolt, Incinerate or Soul Fire
+#   count too: Shadow Waste Bolt, Devil's Ignition and Mayhem (Flame Surge was missing for the Legendary only). Mayhem
+#   counts as Soul Fire for the Legendary's extra demon. The Legendary's portal creature vanished at once, because its
+#   summon was not on the list that keeps such creatures.
+Write-Host "Patch: ability review batch 126 group A (Mutation to Pack Tactics)"
+& {
+function Edit-B126A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B126A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+static constexpr std::array<uint32, 3> DemonicMinds = { 283942, 978704, 1586069 }; // review batch 118
+'@, @'
+static constexpr std::array<uint32, 6> DemonicMinds = { 283942, 978704, 1586069, // review batch 118
+    284442, 978701, 1587322 }; // Nimble Mind: review batch 126
+'@)
+)
+Edit-B126A 'core/src/server/coa/AscensionWildcardNetherPortal.cpp' @(
+    , @(@'
+constexpr std::array<std::string_view, 4> PORTAL_SPELLS = { "Shadow Bolt", "Incinerate", "Soul Fire", "Flame Surge" };
+'@, @'
+// Wildcard (patch 55): the copies that use the modifiers of the three spells (review batch 126).
+constexpr std::array<std::string_view, 7> PORTAL_SPELLS = { "Shadow Bolt", "Incinerate", "Soul Fire", "Flame Surge",
+    "Shadow Waste Bolt", "Devil's Ignition", "Mayhem" };
+'@)
+)
+Edit-B126A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+            info && info->SpellFamilyName == SPELLFAMILY_WARLOCK && WcmeNamedAny(info, { "Shadow Bolt", "Soul Fire", "Incinerate" });
+'@, @'
+            info && info->SpellFamilyName == SPELLFAMILY_WARLOCK && WcmeNamedAny(info, { "Shadow Bolt", "Soul Fire", "Incinerate",
+                "Flame Surge", "Shadow Waste Bolt", "Devil's Ignition", "Mayhem" });
+'@),
+    @(@'
+        if (WcmeNamed(eventInfo.GetSpellInfo(), "Soul Fire") &&
+'@, @'
+        if (WcmeNamedAny(eventInfo.GetSpellInfo(), { "Soul Fire", "Mayhem" }) &&
+'@)
+)
+Edit-B126A 'core/src/server/coa/AscensionSummonedEffects.h' @(
+    , @(@'
+    Still(290441, 840095),
+'@, @'
+    Still(290441, 840095),
+    // Wildcard (patch 55): the Legendary Nether Portal (review batch 126).
+    Still(1180441, 840095),
+'@)
+)
+}
+
+# ---- Ability review, batch 126 group B (24 Dec 2026). Its sql/enchants file (446) holds the data half.
+# - Pyrolysis (271544): Fuego uses Pyroblast's modifiers, so its hits and ticks refresh your Corruption too. The check now
+#   reads the class mask that Pyroblast, Fuego and Arctis share.
+# - Pure Shadow, Legendary (977713): its Shadow Crash (977714) came down with the stock Shadowfury only, which the core
+#   tells by its third effect. The Reborn Shadowfury and the Reborn Fire and Fury bring it down as well,
+#   and the talent's own Shadow Crash (273458) now also comes with that Fire and Fury. Fire and Fury 997299
+#   and 285970 had a Shadow Crash (977714, 285972) of their own on every cast; the file drops it, so they get this too.
+# - Psychic Influence, two enchants (978759, 1300006): their debuffs (978760, 1300007) last while Mind Flay is channeled,
+#   as their texts say. Every fifth of a second the debuff looks for the channel's effect on its enemy and ends without
+#   it, so every enemy of an Unbounded Mind Flay keeps its debuff.
+# - Psychic Influence, Reborn enchant (1300006): Mind Sear does not hit the enemy you channel it on. That enemy now takes 15%
+#   of what each other enemy takes from a pulse, in one hit (1193635).
+Write-Host "Patch: ability review batch 126 group B (Paragon of Light to Radiant Renewal)"
+& {
+function Edit-B126B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B126B 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    , @(@'
+                ReconstructionName(event.GetSpellInfo()) == "Arctis");
+'@, @'
+                ReconstructionName(event.GetSpellInfo()) == "Arctis" ||
+                // Wildcard (patch 55): Fuego uses Pyroblast's modifiers (review batch 126)
+                (event.GetSpellInfo()->SpellFamilyName == SPELLFAMILY_MAGE &&
+                    (event.GetSpellInfo()->SpellFamilyFlags[0] & 0x400000)));
+'@)
+)
+Edit-B126B 'core/src/server/coa/AscensionShadowfuryShadowCrash.cpp' @(
+    @(@'
+#include "SpellMgr.h"
+'@, @'
+#include "SpellMgr.h"
+#include <string_view>
+'@),
+    @(@'
+        if (!caster->IsPlayer() || info->Effects[EFFECT_2].TriggerSpell != ShadowCrashMissile ||
+            !spell->m_targets.HasDst())
+            return;
+'@, @'
+        // Wildcard (patch 55): Shadow Crash also comes with the Reborn Shadowfury and the Reborn Fire and Fury (review
+        // batch 126). For a spell named Shadowfury the talent's crash is wcme_shadow_crash_versions' work.
+        uint32 const thirdTrigger = info->Effects[EFFECT_2].TriggerSpell;
+        bool const stock = thirdTrigger == ShadowCrashMissile;
+        bool const otherKind = !stock && thirdTrigger != TalentShadowCrash && thirdTrigger != 285972 &&
+            info->SpellFamilyName == SPELLFAMILY_WARLOCK && (info->SpellFamilyFlags[1] & 0x1000);
+        bool const talentElsewhere = otherKind && info->SpellName[0] &&
+            std::string_view(info->SpellName[0]) == "Shadowfury";
+        if ((!stock && !otherKind) || !caster->IsPlayer() || !spell->m_targets.HasDst())
+            return;
+'@),
+    @(@'
+        if (caster->HasAura(ScrollShadowCrashEnchant) && FullyStacked(caster, ScrollPureShadow))
+            crash = ScrollShadowCrash;
+'@, @'
+        if (caster->HasAura(ScrollShadowCrashEnchant) && FullyStacked(caster, ScrollPureShadow))
+            crash = talentElsewhere ? 0 : ScrollShadowCrash;
+'@)
+)
+Edit-B126B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+// Wildcard (patch 55): Gurubashi Rage (275915) grants a use of Rage! (954881) every 5 sec. Casting the buff again puts
+'@, @'
+// Wildcard (patch 55): the debuffs of two Psychic Influence enchants (978760, 1300007) last while their caster channels
+// Mind Flay on the target (review batch 126).
+class spell_wcme_psychic_influence_channel : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_psychic_influence_channel);
+
+    static constexpr uint32 MindFlayFlag2 = 0x40;
+
+    void CheckChannel(AuraEffect const* /*aurEff*/)
+    {
+        Unit* caster = GetCaster();
+        Spell const* channel = caster ? caster->GetCurrentSpell(CURRENT_CHANNELED_SPELL) : nullptr;
+        SpellInfo const* info = channel ? channel->GetSpellInfo() : nullptr;
+        if (!info || info->SpellFamilyName != SPELLFAMILY_PRIEST || !(info->SpellFamilyFlags[2] & MindFlayFlag2) ||
+            !GetTarget()->HasAura(info->Id, caster->GetGUID()))
+            Remove();
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_psychic_influence_channel::CheckChannel, EFFECT_1,
+            SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// Wildcard (patch 55): Psychic Influence, Reborn enchant (1300006): the enemy Mind Sear is channeled on takes a share of
+// what each other enemy takes from the pulse (review batch 126).
+class spell_wcme_psychic_influence_sear : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_psychic_influence_sear);
+
+    static constexpr uint32 Influence = 1300006;
+    static constexpr uint32 MainTargetDamage = 1193635;
+    int32 _damage = 0;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ Influence, MainTargetDamage });
+    }
+
+    void AddHit()
+    {
+        _damage += std::max(0, GetHitDamage());
+    }
+
+    void HitMainTarget()
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* share = _damage > 0 ? caster->GetAuraEffect(Influence, EFFECT_1) : nullptr;
+        if (!share)
+            return;
+        Unit* target = ObjectAccessor::GetUnit(*caster, caster->GetGuidValue(UNIT_FIELD_CHANNEL_OBJECT));
+        if (!target || !target->IsAlive())
+            return;
+        int32 const damage = std::max(1, CalculatePct(_damage, share->GetAmount()));
+        caster->CastCustomSpell(target, MainTargetDamage, &damage, nullptr, nullptr, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_psychic_influence_sear::AddHit);
+        AfterCast += SpellCastFn(spell_wcme_psychic_influence_sear::HitMainTarget);
+    }
+};
+
+// Wildcard (patch 55): Gurubashi Rage (275915) grants a use of Rage! (954881) every 5 sec. Casting the buff again puts
+'@),
+    @(@'
+    RegisterSpellScript(spell_wcme_gurubashi_rage);
+'@, @'
+    RegisterSpellScript(spell_wcme_gurubashi_rage);
+    RegisterSpellScript(spell_wcme_psychic_influence_channel);
+    RegisterSpellScript(spell_wcme_psychic_influence_sear);
+'@)
+)
+}
