@@ -177,3 +177,8 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -45234,Focused Will,0x0,0,0x0,0,100,"replaced 25 Dec (file 467): reason in that file; restored by 000-reset",
 -1145234,Focused Will,0x0,0,0x0,0,100,"replaced 25 Dec (file 467): reason in that file; restored by 000-reset",
 -1114531,Martyrdom,0x0,0,0x0,0,100,"replaced 25 Dec (file 467): reason in that file; restored by 000-reset",
+-1114892,Inspiration,0x0,0,0x0,0,,"replaced 25 Dec (file 468): Prayer of Mending's heal added to the masks; restored by 000-reset",
+-33142,Blessed Resilience,0x0,0,0x0,0,100,"replaced 25 Dec (file 468): reason in that file; restored by 000-reset",
+-1133142,Blessed Resilience,0x0,0,0x0,0,100,"replaced 25 Dec (file 468): reason in that file; restored by 000-reset",
+-1141635,Prayer of Mending,0x0,0,0xaa2a8,100,100,"replaced 25 Dec (file 468): reason in that file; restored by 000-reset",
+1180830,Radiant Star,0x40000,0,0x55550,0,100,"replaced 25 Dec (file 468): reason in that file; restored by 000-reset",

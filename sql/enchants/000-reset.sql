@@ -355,7 +355,7 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
 -- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455,
--- 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466 and 467), listed in wcme_owned as core_script.
+-- 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467 and 468), listed in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'spell_pal_aura_mastery', 'spell_pal_improved_lay_of_hands', 'spell_pal_divine_sacrifice', 'spell_dru_predatory_strikes', 'spell_hun_glyph_of_arcane_shot', 'spell_ascension_reborn_proc_trigger_spell', 'aura_hero_mage_power_surge_mana_shield', 'spell_mage_magic_absorption', 'aura_wildcard_waking_nightmare', 'spell_dk_death_coil', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
@@ -430,6 +430,11 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 (-13983, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x18, 0x0, 0, 0, 0, 1000, 0),
 (-14156, 0, 8, 0x3E0000, 0x9, 0x0, 0x0, 0x0, 0x4, 0x0, 0x0, 0, 0, 0, 0, 0),
 (-14892, 0, 6, 0x10001E00, 0x10004, 0x0, 0x0, 0x0, 0x2, 0x2, 0x2, 0, 0, 0, 0, 0);
+-- The CoA Inspiration's core row (file 468 adds Prayer of Mending), put back as the core ships it.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-1114892, 0, 6, 0x10001E00, 0x10004, 0x0, 0x0, 0x0, 0x2, 0x2, 0x2, 0, 0, 0, 0, 0);
 -- Enrage's chain row: the core's migration 20261022_70 replaces the base row, so this one overwrites it.
 REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
@@ -502,6 +507,8 @@ UPDATE `coa_mystic_enchant_proc` SET `requires_aura` = '' WHERE `enchant_spell` 
     `rule` = 0;
 -- Core rule row that file 406 narrows (Field Surgeon: heals that restore health), put back as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 281949 AND `effect` = 1 AND `rule` = 0;
+-- Core rule row that file 468 narrows (Promise of Renewal: a target above 75% health), put back as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 1181090 AND `effect` = 0 AND `rule` = 0;
 -- Core proc rows that file 346 replaces (Hastened Strikes, auto attacks only; Eclipse, as the core's talent data
 -- migration leaves it; the CoA Eclipse, as the core's custom races migration leaves it), put back as the core ships
 -- them.
@@ -905,6 +912,13 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
     `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (20121, 0, 0, 0, 0, 0, 65536, 1, 2, 0, 0, 0, 0, 0, 6000, 0),
 (1554925, 0, 0, 0, 0, 0, 87380, 0, 3, 0, 2, 0, 0, 0, 0, 0);
+-- Core proc rows that file 468 replaces (the CoA Prayer of Mending's buff, chain -1141635; Radiant Star 1180830), put back
+-- as the core ships them.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-1141635, 0, 0, 0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0),
+(1180830, 0, 0, 0, 0, 0, 262144, 0, 3, 0, 2, 0, 0, 0, 0, 0);
 
 -- Spell group we add (file 460: Arcane Power and the Mystic Enchant Rune of Power do not stack), id 2191520.
 DELETE FROM `spell_group` WHERE `id` IN (2191520);
@@ -959,3 +973,10 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
     `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (-1114531, 0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0);
+
+-- Core proc rows that file 468 replaces (Blessed Resilience, stock and CoA), put back as the core ships them.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-33142, 0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0),
+(-1133142, 0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0);

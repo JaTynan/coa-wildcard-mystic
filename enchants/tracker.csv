@@ -18,7 +18,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84623,Coax to Darkness,Epic,1176184,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 84593,Convert or Burn,Epic,1176169,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 977782,Critical Cycles,Epic,1178627,needs-code,modifier on a placeholder,live,linked to working twin,1585634,003-twin-links-close.sql,,
-283770,Critical Cycles,Epic,201872,needs-code,modifier on a placeholder,live,linked to working twin,1585634,003-twin-links-close.sql,,
+283770,Critical Cycles,Epic,201872,needs-code,modifier on a placeholder,unverified,own effect; no longer linked to its twin,,468-review-batch148.sql,,review batch 148: own effect since file 271; stale twin link and tooltip line removed in review batch 148
 86576,Cryotherapist,Legendary,134879,needs-code,modifier on a placeholder,unverified,linked to working twin,271313,"patches/55-talent-fixes.ps1, 429-review-batch110.sql",,"review batch 110: fixed, awaiting an in-game test"
 978209,Dark Surgeon,Legendary,1178679,needs-code,modifier on a placeholder,live,own design scripted (spell_wcme_dark_surgeon; no longer linked to twin 1573136),,027-medium-legendaries-4.sql,,
 955076,Deadly Leap,Epic,1234935,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",283483,004-twin-links-dedup.sql,,
@@ -57,7 +57,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965910,Improved Shadow Bolt,Rare,1178535,needs-code,modifier on a placeholder,unverified,review batch 75: gives its own 2% Shadow Bolt damage again; link to 1317803 (10% and a crit debuff its text does not have) removed,1317803,393-review-batch75.sql,,
 84581,Kindle for the Fire,Epic,1176163,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 84631,Leftovers,Epic,1176188,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
-283140,Mass Killing Spree,Epic,201698,needs-code,modifier on a placeholder,live,linked to working twin,1583677,003-twin-links-close.sql,,
+283140,Mass Killing Spree,Epic,201698,needs-code,modifier on a placeholder,unverified,own effect; no longer linked to its twin,,468-review-batch148.sql,,review batch 148: own effect since file 271; stale twin link and tooltip line removed in review batch 148
 1329076,Master of Elements,Rare,1013856,needs-code,modifier on a placeholder,unverified,works by itself; twin link removed,,422-review-batch103.sql,,review batch 103: own script and proc row
 978228,Midnight Flames,Legendary,1178693,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",274642,004-twin-links-dedup.sql,,
 84583,Naturally Strong,Epic,1176164,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
@@ -86,7 +86,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 978232,Wind Rager,Legendary,1178697,needs-code,modifier on a placeholder,live,linked to working twin,274814,003-twin-links-close.sql,,
 84621,Winter Solstice,Epic,1176183,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 982760,Arcane Arrows,Epic,132610,needs-code,other placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",284901,004-twin-links-dedup.sql,,
-84379,Armor of Faith,Epic,1176091,needs-code,other placeholder,live,linked to working twin,1582341,003-twin-links-close.sql,,
+84379,Armor of Faith,Epic,1176091,needs-code,other placeholder,unverified,own effect; no longer linked to its twin,,468-review-batch148.sql,,"review batch 148: review batch 148: own effect (20%, half against players), no longer the twin"
 81258,Battlemage,Legendary,1175983,needs-code,other placeholder,unverified,own effect; no longer linked to its twin,,435-review-batch115.sql,,review batch 115: own effect in place of twin 270272's (needs the build)
 965354,Blazing Determination,Epic,1178504,needs-code,other placeholder,live,linked to working twin,1585225,003-twin-links-close.sql,,
 977906,Blood and Guts,Legendary,1178650,needs-code,other placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",273885,004-twin-links-dedup.sql,,
@@ -111,14 +111,14 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 911166,Providing for Nature,Epic,1178414,needs-code,other placeholder,unverified,"linked to working twin; review batch 50: the twin 283032 now grants Nature's Grace only from Entangling Roots, Mass Entanglement, Nature's Grasp or Hypnosis (needs its final rank or Random mode); needs the build",283032,003-twin-links-close.sql; 368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 982838,Ragefire Cleave,Epic,132623,needs-code,other placeholder,unverified,"review batch 27: own rules: Cleave on your Fireball target stacks 982847, 4 stacks spent for 982848; twin link 284950 and placeholder row removed; needs the build",,430-review-batch111.sql,,review batch 111: counts the elemental Cleaves too
 979755,Transference of Guilt,Epic,1178749,needs-code,other placeholder,live,linked to working twin,284368,001-twin-links.sql,,
-282208,Armor of Faith,Epic,202030,needs-code,proc on a placeholder,live,linked to working twin,1582341,003-twin-links-close.sql,,
+282208,Armor of Faith,Epic,202030,needs-code,proc on a placeholder,live,own effect; no longer linked to its twin,,468-review-batch148.sql,,
 986038,Blade Vortex,Epic,1178928,needs-code,proc on a placeholder,unverified,"review batch 25: own script (any Blade Flurry, 20% per combo point, vortex at the target, auto-attack cooldown cut, halved haste), twin link removed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
 285477,Blade Vortex,Epic,201768,needs-code,proc on a placeholder,unverified,"review batch 25: own script (any Blade Flurry, 20% per combo point), twin link removed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
 81477,Blind Rage,Epic,1176051,needs-code,proc on a placeholder,unverified,own effect; no longer linked to its twin,,435-review-batch115.sql,,review batch 115: rage each second only while disoriented
 81100,By Fire Be Purged,Epic,1175928,needs-code,proc on a placeholder,unverified,"review batch 87: own purge, 10% critical chance and 30 sec wait; every enemy hit with the build",,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 81473,Chaos Manifesting,Epic,1176050,needs-code,proc on a placeholder,unverified,review batch 87: Empowerment lasts its own text's 8 sec; Pure Chaos Bolt counts,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 282035,Chaos Manifesting,Epic,202010,needs-code,proc on a placeholder,unverified,review batch 87: Empowerment lasts its own text's 8 sec; Pure Chaos Bolt counts,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
-301000,Circle of Life,Legendary,100185,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",1568799,004-twin-links-dedup.sql,,
+301000,Circle of Life,Legendary,100185,needs-code,proc on a placeholder,unverified,own effect; no longer linked to its twin,,468-review-batch148.sql,,review batch 148: review batch 148: every rank of its Halo; twin link removed
 979740,Compound Power,Legendary,1178742,needs-code,proc on a placeholder,unverified,linked to working twin,275317,428-review-batch109.sql; patches/55-talent-fixes.ps1 (batch 109 B),,review batch 109: awaiting in-game test
 84524,Counterpoise,Epic,1176114,needs-code,proc on a placeholder,unverified,"review batch 25: own script, haste above 50% rage, crit below; twin link removed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,2026-11-03,3 Nov: no crit or haste seen with the aura; needs a closer look
 282348,Counterpoise,Epic,202284,needs-code,proc on a placeholder,unverified,"review batch 25: own script, haste above 50% rage, crit below; twin link removed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,2026-11-03,3 Nov: no crit or haste seen with the aura; needs a closer look
@@ -575,8 +575,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118595,Glyph of Scourge Strike,Uncommon,202841,needs-code,modifier on a placeholder,broken,,,,,
 56216,Glyph of Siphon Life,Rare,554079,needs-code,modifier on a placeholder,broken,,,,,
 118233,Glyph of Siphon Life,Uncommon,202673,needs-code,modifier on a placeholder,broken,,,,,
-55692,Glyph of Smite,Rare,554078,needs-code,modifier on a placeholder,broken,,,,,
-118230,Glyph of Smite,Uncommon,202672,needs-code,modifier on a placeholder,broken,,,,,
+55692,Glyph of Smite,Rare,554078,needs-code,modifier on a placeholder,unverified,,,468-review-batch148.sql,,review batch 148: works in the core (Unit.cpp:9998); the tracker line was out of date (review batch 148)
+118230,Glyph of Smite,Uncommon,202672,needs-code,modifier on a placeholder,unverified,,,468-review-batch148.sql,,review batch 148: works in the core (Unit.cpp:9998); the tracker line was out of date (review batch 148)
 56250,Glyph of Succubus,Rare,554099,needs-code,modifier on a placeholder,broken,,,,,
 118297,Glyph of Succubus,Uncommon,202744,needs-code,modifier on a placeholder,broken,,,,,
 1571663,Glyph of Surge of Light,Rare,1013904,needs-code,modifier on a placeholder,unverified,,,456-review-batch136.sql,,review batch 136: review batch 136: Flash Heal bonus reached only heals on yourself; fixed (needs the build)
@@ -589,7 +589,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 273425,Healing Seeds,Uncommon,200956,needs-code,modifier on a placeholder,broken,,,,,
 81315,Holy Ground,Epic,1176007,needs-code,modifier on a placeholder,unverified,review batch 89: Regrowth and Riptide's direct heals splash; 5 allies at most (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 281788,Holy Ground,Epic,201978,needs-code,modifier on a placeholder,unverified,review batch 89: Regrowth and Riptide's direct heals splash; 5 allies at most (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
-982113,Holy Hell,Rare,1178879,needs-code,modifier on a placeholder,broken,,,,,
+982113,Holy Hell,Rare,1178879,needs-code,modifier on a placeholder,unverified,,,468-review-batch148.sql,,"review batch 148: was dead, bonus rule added (review batch 148, file 468)"
 1312848,Ignite,Rare,1013644,needs-code,modifier on a placeholder,unverified,,,422-review-batch103.sql; patches/55-talent-fixes.ps1,,"review batch 103: proc row and script by name (live after a restart), full 40% with the build"
 990045,Imposing Combo,Epic,1178945,needs-code,modifier on a placeholder,broken,,,,,
 285598,Imposing Combo,Epic,202215,needs-code,modifier on a placeholder,broken,,,,,
@@ -2134,7 +2134,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852123,Aethersinger Shot,Rare,404583,teaches-ok,,working (audit),,,,,
 275968,Afflicted Soul,Epic,201250,standard,,unverified,,,434-review-batch114.sql,,review batch 114: all Drain Soul versions count; Ruptured Soul covers all periodic Shadow damage
 1134967,Affliction Mastery,Legendary,1013877,standard,,working (audit),,,,,
-1571640,Afterkindling,Rare,1013906,standard,,working (audit),,,,,
+1571640,Afterkindling,Rare,1013906,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: 5% damage to targets with your Holy Fire added (review batch 148, file 468)"
 1318120,Aftermath,Rare,1013776,standard,,working (audit),,,,,
 81510,Against All Odds,Epic,1176061,standard,,unverified,,,434-review-batch114.sql,,review batch 114: did nothing before; now works in Berserker Stance
 282087,Against All Odds,Uncommon,202018,standard,,working (audit),,,,,
@@ -2212,7 +2212,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1316758,Arctic Reach,Rare,1013737,standard,,unverified,,,462-review-batch142.sql,,review batch 142: kept to the four spells it names
 299920,Arctic Stalker,Epic,404154,standard,,unverified,,,433-review-batch113.sql; 435-review-batch115.sql,,review batch 113: now counts the elemental Aimed Shots; review batch 115: replacement versions of Aimed Shot and Steady Shot count too
 852275,Arctis,Rare,404735,teaches-ok,,unverified,,,435-review-batch115.sql,,"review batch 115: spell power 46%, attack power 29.9%; counts as Pyroblast"
-1582341,Armor of Faith,Legendary,201156,scripted,,working (audit),,,,,
+1582341,Armor of Faith,Legendary,201156,scripted,,unverified,,,468-review-batch148.sql,,review batch 148: review batch 148: stock heals and stock Weakened Soul count
 1589832,Armor of Wrath,Epic,201032,standard,,unverified,,,466-review-batch146.sql,,review batch 146: batch 146: stock Hammer and Holy Wrath count
 285445,Armor of Wrath,Uncommon,201838,standard,,working (audit),,,,,
 1134995,Arms Mastery,Legendary,1013898,standard,,working (audit),,,,,
@@ -2468,7 +2468,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852305,Chosen of Elune,Rare,404765,teaches-ok,,working (audit),,,,,
 851986,Cinder Strike,Rare,404446,teaches-ok,,working (audit),,,,,
 850101,Circle of Fire,Epic,405116,teaches-ok,,unverified,,,436-review-batch116.sql,,"review batch 116: one hit per enemy, with its power share"
-1568799,Circle of Life,Epic,200479,standard,,working (audit),,,,,
+1568799,Circle of Life,Epic,200479,standard,,unverified,,,468-review-batch148.sql,,review batch 148: review batch 148: stock heals count; every Halo is shortened
 852200,Circle of Life,Rare,404660,teaches-ok,,working (audit),,,,,
 850155,Circle of Valor,Epic,405082,teaches-ok,,working (audit),,,,,
 1590223,Clarity of the Mind,Epic,201016,standard,,working (audit),,,,,
@@ -2604,7 +2604,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81279,Dark Arrow,Epic,1175991,standard,,working (audit),,,,,
 983220,Dark Domination,Epic,132653,teaches-ok,,working (audit),,,,,
 852405,Dark Domination,Rare,404865,teaches-ok,,working (audit),,,,,
-982115,Dark Duality,Rare,1178881,standard,,working (audit),,,,,
+982115,Dark Duality,Rare,1178881,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: was dead, bonus rule added (review batch 148, file 468)"
 81512,Dark Flames,Rare,1176062,standard,,working (audit),,,,,
 1180280,Dark Focus,Epic,201463,standard,,working (audit),,,,,
 1180950,Dark Harvest,Epic,201576,standard,,working (audit),,,,,
@@ -2819,7 +2819,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 781918,Demonic Whirlwind,Rare,455374,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781912,Demonic Wing Clip,Rare,455371,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782066,Demonic Wrath,Rare,455447,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-982104,Denied Repentance,Rare,1178870,standard,,working (audit),,,,,
+982104,Denied Repentance,Rare,1178870,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: was dead, bonus rule added (review batch 148, file 468)"
 270958,Deranged Druid,Epic,201626,standard,,working (audit),,,,,
 84531,Deranged Druid,Legendary,1176117,standard,,working (audit),,,,,
 1568216,Deranged Druid,Legendary,200888,standard,,working (audit),,,,,
@@ -3978,7 +3978,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118511,Glyph of Heroic Strike,Uncommon,202813,standard,,working (audit),,,,,
 63291,Glyph of Hex,Rare,554251,standard,,working (audit),,,,,
 118776,Glyph of Hex,Uncommon,202902,standard,,working (audit),,,,,
-1100167,Glyph of Holy Fire,Rare,203053,standard,,working (audit),,,,,
+1100167,Glyph of Holy Fire,Rare,203053,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: critical at 80% health added (review batch 148, file 468)"
 54937,Glyph of Holy Light,Rare,554034,scripted,,working (audit),,,,,
 55683,Glyph of Holy Nova,Rare,554069,standard,,working (audit),,,,,
 118200,Glyph of Holy Nova,Uncommon,202665,standard,,working (audit),,,,,
@@ -4306,8 +4306,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1319500,Hawk Eye,Rare,1013809,standard,,working (audit),,,,,
 997173,Hazardous Escape,Epic,132691,standard,,working (audit),,,,,
 1590509,Hazardous Escape,Epic,201329,standard,,working (audit),,,,,
-1315012,Healing Focus,Rare,1013696,standard,,working (audit),,,,,
-1316232,Healing Focus,Rare,1013724,standard,,working (audit),,,,,
+1315012,Healing Focus,Rare,1013696,standard,,unverified,,,468-review-batch148.sql,,review batch 148: review batch 148: every Holy healing or damaging spell; needs the build
+1316232,Healing Focus,Rare,1013724,standard,,unverified,,,468-review-batch148.sql,,review batch 148: review batch 148: every Shaman heal; needs the build
 81403,Healing Garden,Epic,1176023,standard,,unverified,,,456-review-batch136.sql,,review batch 136: review batch 136: was dead; Chain Heal and Lesser Healing Wave add 1 sec to your three heals over time
 281921,Healing Garden,Epic,201984,standard,,working (audit),,,,,
 1329191,Healing Grace,Rare,1013859,standard,,working (audit),,,,,
@@ -4348,7 +4348,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850186,Hoarfrost,Epic,405130,teaches-ok,,working (audit),,,,,
 273252,Holy Ascension,Epic,200929,standard,,unverified,proc row needs phase 2 to fire on Holy Fire ticks (re-read 14 Dec 2026); Ascended part needs the build,,212-wave1a-data-fixes.sql,,
 965858,Holy Ascension,Legendary,1178533,standard,,working (audit),,,,,
-1571664,Holy Ascension,Legendary,200606,standard,,working (audit),,,,,
+1571664,Holy Ascension,Legendary,200606,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: stock Holy Fire and the Guardian Spirit effect added (review batch 148, file 468)"
 982114,Holy Avenger,Rare,1178880,standard,,unverified,,,465-review-batch145.sql,,"review batch 145: review batch 145: was dead, bonus rule added"
 982079,Holy Breath,Rare,1178848,standard,,unverified,,,462-review-batch142.sql,,review batch 142: did nothing before; works now
 977933,Holy Chains,Epic,1178657,standard,,unverified,,,444-review-batch124.sql,,review batch 124: was dead; fires on Holy Fire hits
@@ -4356,7 +4356,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982067,Holy Flare,Rare,1178836,standard,,unverified,,,438-review-batch118.sql,,review batch 118: raises Holy Nova and Dark Transfusion against targets in your Flare
 500196,Holy Guardian,Uncommon,1178948,standard,,working (audit),,,,,
 997117,Holy Hammer Nova,Epic,134853,standard,,unverified,,,444-review-batch124.sql,,review batch 124: was dead; all three parts work
-966051,Holy Harmony,Rare,1178538,standard,,working (audit),,,,,
+966051,Holy Harmony,Rare,1178538,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: was dead, bonus rule added (review batch 148, file 468)"
 1134968,Holy Mastery,Legendary,1013878,standard,,working (audit),,,,,
 1134990,Holy Mastery,Legendary,1013895,standard,,working (audit),,,,,
 982109,Holy Mind Scramble,Rare,1178875,standard,,unverified,,,465-review-batch145.sql,,"review batch 145: review batch 145: was dead, bonus rule added"
@@ -4412,7 +4412,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180760,Icy Slaughter,Epic,201543,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: review batch 143: every Icy Veins counts, Deep Freeze is free; its damage to stunnable monsters needs the build"
 1398238,Icy Veins,Rare,200142,teaches-ok,,unverified,,,463-review-batch143.sql,,review batch 143: review batch 143: taught Icy Veins protects every spell from pushback
 850115,Ignis Ultimatus,Epic,405063,teaches-ok,,working (audit),,,,,
-982093,Ignite Faith,Rare,1178859,standard,,working (audit),,,,,
+982093,Ignite Faith,Rare,1178859,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: was dead, bonus rule added (review batch 148, file 468)"
 982094,Ignite and Spite,Rare,1178860,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: works now, did nothing before: more Revenge damage on targets with your Ignite"
 977964,Illuminated Judgement,Epic,1178664,standard,,unverified,"review batch 47: Infusion of Light grants the empowered Judgement (one charge, 30% vs players); the grant needs the build",,365-review-batch47.sql; patches/55-talent-fixes.ps1,,
 283971,Illuminated Judgement,Epic,202133,standard,,unverified,"review batch 47: Infusion of Light grants the empowered Judgement (one charge, +100% vs monsters, +30% vs players); the grant needs the build",,365-review-batch47.sql; patches/55-talent-fixes.ps1,,
@@ -4584,7 +4584,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979760,Insatiable,Epic,1178752,standard,,working (audit),,,,,
 1587135,Insatiable,Epic,201289,standard,,unverified,,,444-review-batch124.sql,,review batch 124: review batch 124: stacks are spent for Rage; dodge fills them; Rend kin count
 284386,Insatiable,Epic,202172,standard,,working (audit),,,,,
-1315363,Inspiration,Rare,1013709,standard,,working (audit),,,,,
+1315363,Inspiration,Rare,1013709,standard,,unverified,,,468-review-batch148.sql,,review batch 148: review batch 148: critical heals of the named spells only
 84554,Intelligent Design,Rare,1176137,standard,,working (audit),,,,,
 1180720,Intense Focus,Epic,201538,standard,,unverified,,,467-review-batch147.sql,,"review batch 147: review batch 147: stock heals, shields and Inner Focus count"
 946908,Intensify Rage,Rare,1175871,standard,,working (audit),,,,,
@@ -4675,7 +4675,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1398210,Light's Hammer,Artifact,201159,teaches-ok,,unverified,,,427-review-batch108.sql,,review batch 108: the taught hammer lasts 10 seconds and pulses every 2.5 seconds
 852080,Lightbound Cleave,Rare,404540,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
 852053,Lightbound Shot,Rare,404513,teaches-ok,,working (audit),,,,,
-1181100,Lightburst,Epic,201592,standard,,working (audit),,,,,
+1181100,Lightburst,Epic,201592,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: stock Holy Fire added, buff used up by one Holy Nova (review batch 148, file 468)"
 997100,Lightning Cloud,Epic,132685,teaches-ok,,working (audit),,,,,
 954035,Lightning Discharge,Epic,1178431,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: had no code; works like the talent (build)
 271665,Lightning Eclipses,Uncommon,200757,scripted,,working (audit),,,,,
@@ -5073,12 +5073,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 284341,Power of Generosity,Epic,202167,standard,,unverified,"review batch 50: with the build only Power Infusion on another ally grants it, not on yourself",,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 986266,Power of Omens,Epic,100084,standard,,working (audit),,,,,
 1133070,Powershot,Legendary,200993,teaches-ok,,working (audit),,,,,
-1180090,Prayer Circle,Epic,200748,standard,,working (audit),,,,,
+1180090,Prayer Circle,Epic,200748,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: stock spells added, buff used up by one Prayer of Healing (review batch 148, file 468)"
 986033,Prayer of Preservation,Legendary,1178927,standard,,working (audit),,,,,
 852266,Prayer of Preservation,Rare,404726,teaches-ok,,working (audit),,,,,
 997031,Prayers of the Penitent,Epic,132675,standard,,working (audit),,,,,
-285632,Prayers of the Penitent,Epic,202216,standard,,working (audit),,,,,
-979722,Preachers Curl,Rare,1178731,standard,,working (audit),,,,,
+285632,Prayers of the Penitent,Epic,202216,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: CoA Penance added (review batch 148, file 468)"
+979722,Preachers Curl,Rare,1178731,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: was dead, now 15% of attack power (review batch 148, file 468)"
 913705,Precision,Rare,1175686,standard,,working (audit),,,,,
 1313845,Precision,Rare,1013660,standard,,working (audit),,,,,
 1329440,Precision,Rare,1013860,standard,,working (audit),,,,,
@@ -5231,7 +5231,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81504,Prison Tactics,Epic,1176058,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: was dead, now procs"
 1581852,Prison Tactics,Epic,201143,standard,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: stock Adrenaline Rush lengthened too
 282068,Prison Tactics,Epic,202017,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: Deadly Follow-up, lower cost of Mutilate, Cheap Shot, Kingsbane"
-1181090,Promise of Renewal,Epic,201591,standard,,working (audit),,,,,
+1181090,Promise of Renewal,Epic,201591,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: stock Renew and the 75% health condition added, buff used up by one direct heal (review batch 148, file 468)"
 275427,Prophet of Wrath,Epic,201190,scripted,,working (audit),,,,,
 979796,Prophet of Wrath,Legendary,1178765,standard,,working (audit),,,,,
 270632,Prophetic Focus,Epic,202381,standard,,unverified,,,438-review-batch118.sql,,review batch 118: copies of Penance and Holy Fire count; needs the build
@@ -5276,7 +5276,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997009,Quick Draw,Epic,134891,teaches-ok,,working (audit),,,,,
 1556006,Quickfire Tactics,Epic,200696,standard,,working (audit),,,,,
 850180,Radiance,Epic,405086,teaches-ok,,unverified,review batch 51: teaches Radiance 281280; with the build the pulse heal and damage scale with spell power and attack power,,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
-1180830,Radiant Star,Epic,201553,standard,,working (audit),,,,,
+1180830,Radiant Star,Epic,201553,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: Holy Fire reset added, cut covers every Divine Star (review batch 148, file 468)"
 284950,Ragefire Cleave,Epic,202192,scripted,,unverified,"review batch 27: 6 stacks needed and spent, all Fireball/Ignite copies, strike deals full weapon damage to both targets; needs the build",,430-review-batch111.sql,,review batch 111: counts the elemental Cleaves too
 852437,Raging Lunge,Rare,404897,teaches-ok,,unverified,review batch 79: The Raging Lunge it teaches extends Recklessness by 1 sec with Improved Berserker Stance rank 3 (with the build).,,397-review-batch79.sql,,
 983650,Raging Momentum,Epic,134889,standard,,working (audit),,,,,

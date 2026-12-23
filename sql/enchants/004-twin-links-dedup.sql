@@ -100,7 +100,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (977745, 283730, 2, 'WCME: Harnessed Energy uses twin 283730 (scripted), own copy of the effect removed'),
 (84510, 1568060, 2, 'WCME: Unbounded Spell Slinger uses twin 1568060 (standard), own copy of the effect removed'),
 (978231, 274730, 2, 'WCME: Elemental Destruction uses twin 274730 (standard), own copy of the effect removed'),
-(301000, 1568799, 2, 'WCME: Circle of Life uses twin 1568799 (standard), own copy of the effect removed'),
 (84459, 270704, 2, 'WCME: Battle Fervor uses twin 270704 (standard), own copy of the effect removed'),
 (978227, 274586, 2, 'WCME: Arcane Gunslinger uses twin 274586 (standard), own copy of the effect removed'),
 (982760, 284901, 2, 'WCME: Arcane Arrows uses twin 284901 (scripted), own copy of the effect removed'),
