@@ -17,9 +17,7 @@ $ErrorActionPreference = 'Stop'
 if (-not $Now) { $Now = Get-ServerTime }
 $Now = [datetime] $Now
 $archiveFile = Join-Path (Join-Path $PSScriptRoot 'tooltips') 'change-archive.jsonl'
-$since = [datetime] '2026-10-01'
-$archiveEnd = Get-ChangeArchiveEnd $archiveFile
-if ($archiveEnd -and -not $All) { $since = $archiveEnd.AddDays(-7) }
+$since = if ($All) { [datetime] '2026-10-01' } else { Get-HistoryStart $archiveFile }
 if ($PullsFile) { $pulls = Get-Content $PullsFile -Raw -Encoding UTF8 | ConvertFrom-Json } else { $pulls = @(Get-WildcardPulls $Repo $since) }
 if ($ReleasesFile) { $releases = Get-Content $ReleasesFile -Raw -Encoding UTF8 | ConvertFrom-Json } else { $releases = @(Get-WildcardReleases $Repo) }
 $core = [string] (Get-Content (Join-Path (Split-Path $PSScriptRoot -Parent) 'server-release.txt') |

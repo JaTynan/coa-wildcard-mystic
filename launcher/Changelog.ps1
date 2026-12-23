@@ -346,12 +346,13 @@ function Get-GitHubPages([string] $Url, $UpdatedSince = $null, [int] $MaxPages =
     for ($page = 1; $page -le $MaxPages; $page++) {
         # Windows PowerShell hands back a top-level JSON array as ONE object; assigning it directly (no @(), which
         # would nest it) keeps the array itself, so foreach sees each item.
-        $items = Invoke-RestMethod -UseBasicParsing -Headers @{ 'User-Agent' = 'wildcard-site' } -Uri "$Url&per_page=100&page=$page"
+        $items = Invoke-RestMethod -UseBasicParsing -TimeoutSec 30 -Headers @{ 'User-Agent' = 'wildcard-site' } -Uri "$Url&per_page=100&page=$page"
         $count = 0
         foreach ($item in $items) { $count++; $last = $item; $item }
         if ($count -lt 100) { return }
         if ($null -ne $UpdatedSince -and (ConvertFrom-GitHubDate $last.updated_at) -lt $UpdatedSince) { return }
     }
+    if ($null -ne $UpdatedSince) { throw "more than $MaxPages pages on GitHub since $($UpdatedSince.ToString('yyyy-MM-dd')): run Update-ChangeArchive.ps1" }
 }
 
 function Get-WildcardPulls([string] $Repo, [datetime] $Since) {
@@ -366,6 +367,13 @@ function Get-ChangeArchiveEnd([string] $Path) {
         Select-Object -Last 1
     if (-not $last) { return $null }
     [datetime]::ParseExact($last.Substring(9, 10), 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+}
+
+# Where to read GitHub from for the wiki's histories: well before the archive ends, because a change that waits for a
+# server build keeps moving to "tomorrow" until a build has it, while the archive's end moves past it.
+function Get-HistoryStart([string] $ArchiveFile) {
+    $end = Get-ChangeArchiveEnd $ArchiveFile
+    if ($end) { $end.AddDays(-45) } else { [datetime] '2026-10-01' }
 }
 
 function Get-WildcardReleases([string] $Repo) {

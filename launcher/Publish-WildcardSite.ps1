@@ -163,12 +163,7 @@ catch { $tooltips = "Spell tooltips not refreshed: $($_.Exception.Message)" }
 $changeCount = 0
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 try {
-    # Everything merged since the weekly page's first day, or since the wiki's committed archive ends, if earlier.
-    $archiveFile = Join-Path $PSScriptRoot 'tooltips\change-archive.jsonl'
-    $since = (Get-ServerTime).Date.AddDays(-$ChangelogDays - 3)
-    $archiveEnd = Get-ChangeArchiveEnd $archiveFile
-    if ($archiveEnd -and $archiveEnd.AddDays(-7) -lt $since) { $since = $archiveEnd.AddDays(-7) }
-    $pulls = @(Get-WildcardPulls $Repo $since)
+    $pulls = @(Get-WildcardPulls $Repo (Get-ServerTime).Date.AddDays(-$ChangelogDays - 3))
     $releases = @(Get-WildcardReleases $Repo)
     $notes = Get-ChangelogNotes (Join-Path $PSScriptRoot 'changelog-notes.txt')
     $releaseFile = Join-Path (Split-Path $PSScriptRoot -Parent) 'server-release.txt'
@@ -187,6 +182,9 @@ $recent = Join-Path $env:TEMP 'wildcard-recent-changes.json'
 try {
     if ($changeCount -lt 0) { throw 'the changelog was not read' }
     if (-not (Test-Path $python)) { throw "no Python at $python" }
+    # Read further back than the weekly page, in this step of its own, so a failure here never costs the weekly page.
+    $archiveFile = Join-Path $PSScriptRoot 'tooltips\change-archive.jsonl'
+    $pulls = @(Get-WildcardPulls $Repo (Get-HistoryStart $archiveFile))
     $rows = @(New-WildcardHistory $pulls $notes (Get-ServerTime) $releases $core.Trim())
     ConvertTo-Json -InputObject $rows -Depth 3 -Compress | Set-Content $recent -Encoding UTF8
     $arguments = '-I "{0}" --site "{1}" --recent "{2}"' -f (Join-Path $PSScriptRoot 'tooltips\wiki_history.py'), $Site, $recent
@@ -195,7 +193,7 @@ try {
     $null = $run.Handle
     if (-not $run.WaitForExit(5 * 60 * 1000)) { $run.Kill(); throw 'it ran for 5 minutes and was stopped' }
     if ($run.ExitCode -ne 0) { throw ((Get-Content $tipErr -Tail 1) -join ' ') }
-    $history = [string] (Get-Content $tipOut -Tail 1)
+    $history = '{0} Its archive ends {1:d MMM yyyy}.' -f (Get-Content $tipOut -Tail 1), (Get-ChangeArchiveEnd $archiveFile)
 }
 catch { $history = "Wiki history not refreshed: $($_.Exception.Message)" }
 $stage = Join-Path $env:TEMP 'wildcard-launcher'
