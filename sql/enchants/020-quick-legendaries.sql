@@ -36,7 +36,7 @@ DELETE FROM `spell_proc` WHERE `SpellId` IN (81119, 965293, 980673, 979796);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (81119, 0, 0, 0, 0, 0, 65552, 1, 2, 0, 0, 0, 0, 100, 0, 0),
 (965293, 0, 0, 0, 0, 0, 65536, 0, 3, 0, 0, 0, 0, 100, 0, 0),
-(980673, 0, 0, 0, 0, 0, 65536, 0, 3, 0, 0, 0, 0, 100, 0, 0),
+(980673, 0, 0, 0, 0, 0, 69632, 0, 3, 0, 0, 0, 0, 100, 0, 0),
 (979796, 0, 0, 0, 0, 0, 65536, 0, 3, 0, 2, 0, 0, 100, 0, 0);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (81119, 'spell_wcme_overheating'),

@@ -292,6 +292,14 @@ void Load()
             name = "Starfire";
         else if (name == "Astral Plasma" && spell->SpellFamilyName == SPELLFAMILY_DRUID)
             name = "Starsurge";
+        // Flame Surge uses Incinerate modifiers and Frostflame Shock those of Flame Shock (review batch 121).
+        else if (name == "Flame Surge" && spell->SpellFamilyName == SPELLFAMILY_WARLOCK)
+            name = "Incinerate";
+        else if (name == "Frostflame Shock" && spell->SpellFamilyName == SPELLFAMILY_SHAMAN)
+            name = "Flame Shock";
+        // Glacial Burst counts as Lava Burst (review batch 121).
+        else if (id >= 278145 && id <= 278151)
+            name = "Lava Burst";
         if (auto const itr = abilityByName.find(std::string(name)); itr != abilityByName.end())
         {
             AbilityBySpell[id] = itr->second;

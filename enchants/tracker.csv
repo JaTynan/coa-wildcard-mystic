@@ -34,7 +34,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 978220,Fire Watch,Legendary,1178688,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",274470,004-twin-links-dedup.sql,,
 84635,Frigid Darkness,Epic,1176190,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 81522,Frost Reserve,Epic,1176069,needs-code,modifier on a placeholder,unverified,"review batch 26: own code, 2% per Water Shield charge; twin link to 282123 removed; needs the build",,345-review-batch26.sql; patches/55-talent-fixes.ps1,,
-980673,Frozen Chaos,Legendary,1178770,needs-code,modifier on a placeholder,live,linked to working twin,275614,003-twin-links-close.sql,,
+980673,Frozen Chaos,Legendary,1178770,needs-code,modifier on a placeholder,unverified,linked to working twin,275614,003-twin-links-close.sql; 441-review-batch121.sql,,"review batch 121: own buffs 980675, 980685, 980686 and 980695 by script; Chaos Bolt 20% less against players"
 84629,Frozen Crusade,Epic,1176187,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 81513,Frugal Disposition,Epic,1176063,needs-code,modifier on a placeholder,unverified,"review batch 24: own script, half of Lesser Healing Wave overheal as a heal over time and a guaranteed crit after a Lesser Healing Wave that does not overheal; twin link removed; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1,,
 118657,Glyph of Arcane Blast,Uncommon,202862,needs-code,modifier on a placeholder,live,linked to working twin,62210,001-twin-links.sql,,
@@ -205,7 +205,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84806,Fel Strike,Legendary,1176249,needs-code,modifier on a placeholder,live,"teaches spell 1568346, as its twin does (wcme_enchant_teach)",1590951,006-teach-twins.sql,,
 92247,Fiery Charge,Epic,131040,needs-code,modifier on a placeholder,broken,action: Charge also deals Fiery Charge damage,,007-enchant-actions.sql (part 1),2026-11-02,"fail: aura stays on but Charge never triggers it, although the rule loads; sister enchants 92249/92250/92252/92438 suspect (2 Nov)"
 997298,Fire and Fury,Epic,132724,needs-code,modifier on a placeholder,live,"teaches spell 1590642, as its twin does (wcme_enchant_teach)",1591145,006-teach-twins.sql,,
-81299,Flame Surge,Epic,1175999,needs-code,modifier on a placeholder,live,"teaches spell 1580833, as its twin does (wcme_enchant_teach)",1591028,006-teach-twins.sql,,
+81299,Flame Surge,Epic,1175999,needs-code,modifier on a placeholder,unverified,"teaches spell 1580833, as its twin does (wcme_enchant_teach)",1591028,006-teach-twins.sql; 441-review-batch121.sql,,review batch 121: gives the rank for your level; needs the build
 978758,Focused Burst,Epic,1178719,needs-code,modifier on a placeholder,live,"teaches spell 1586444, as its twin does (wcme_enchant_teach)",1591066,006-teach-twins.sql,,
 954326,Forbidden Technique,Legendary,1178451,needs-code,modifier on a placeholder,live,own design scripted (spell_wcme_forbidden_technique; no longer teaches twin spell 271981),,041-kits-3.sql,,
 92249,Frosty Charge,Epic,131041,needs-code,modifier on a placeholder,live,action: Charge also deals Frosty Charge damage,,007-enchant-actions.sql (part 1),,
@@ -361,7 +361,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982536,Firefall,Epic,132693,needs-code,transform,unverified,"review batch 31: the taught spell drops its stars at every rank and ends on form change, loss of control or mount (cancel needs the build)",1591111,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
 417800,Flare Strike,Epic,132083,needs-code,transform,live,"teaches spell 1583722, as its twin does (wcme_enchant_teach)",1591051,006-teach-twins.sql,,
 982535,Frostfall,Epic,132692,needs-code,transform,unverified,"review batch 31: the taught spell drops its stars at every rank and ends on form change, loss of control or mount (cancel needs the build)",1591110,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
-997220,Glacial Light,Epic,132699,needs-code,transform,live,teaches working Glacial Light (997221) instead (transform),,008-teach-namesakes.sql,,
+997220,Glacial Light,Epic,132699,needs-code,transform,unverified,teaches working Glacial Light (997221) instead (transform),,008-teach-namesakes.sql; 441-review-batch121.sql,,"review batch 121: only swapped Holy Fire; Icy Veins cut and weaker healing live at the next start, Shatter and Fingers of Frost need the build"
 979117,Glacial Spike,Epic,132293,needs-code,transform,live,"teaches spell 284177, as its twin does (wcme_enchant_teach)",852362,006-teach-twins.sql,,
 955101,Grasping Roots,Epic,1234933,needs-code,transform,live,"teaches spell 1584779, as its twin does (wcme_enchant_teach)",1591057,006-teach-twins.sql,,
 92260,Hoarfrost,Epic,131044,needs-code,transform,live,"teaches spell 1583018, as its twin does (wcme_enchant_teach)",1591039,006-teach-twins.sql,,
@@ -3529,7 +3529,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852124,Flame Revenge,Rare,404584,teaches-ok,,working (audit),,,,,
 850044,Flame Sever,Rare,203476,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mortal Strike; flat damage in full with the build (batch 114)
 852177,Flame Spike,Rare,404637,teaches-ok,,working (audit),,,,,
-852319,Flame Surge,Rare,404779,teaches-ok,,working (audit),,,,,
+852319,Flame Surge,Rare,404779,teaches-ok,,unverified,,,441-review-batch121.sql,,review batch 121: rank 1 it teaches now scales with spell power
 852048,Flame Talon,Rare,404508,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
 1312353,Flame Throwing,Rare,1013617,standard,,working (audit),,,,,
 852081,Flamebound Cleave,Rare,404541,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
@@ -3549,10 +3549,10 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1591051,Flare Strike,Legendary,200343,teaches-ok,,working (audit),,,,,
 852343,Flare Strike,Rare,404803,teaches-ok,,working (audit),,,,,
 984448,Flashpoint Operative,Legendary,200028,standard,,working (audit),,,,,
-81285,Fleeting Shadow,Epic,1175992,standard,,working (audit),,,,,
+81285,Fleeting Shadow,Epic,1175992,standard,,unverified,,,441-review-batch121.sql,,review batch 121: did nothing; works like the talent with the build
 982072,Floor is Lava,Rare,1178841,standard,,working (audit),,,,,
 277710,Flourishing Tranquility,Epic,202383,standard,,working (audit),,,,,
-977961,Flow of Life,Epic,1178663,standard,,working (audit),,,,,
+977961,Flow of Life,Epic,1178663,standard,,unverified,,,441-review-batch121.sql,,review batch 121: its buff never appeared; live at the next start
 283964,Flow of Life,Epic,202132,standard,,working (audit),,,,,
 1586133,Flow of Life,Legendary,201256,standard,,working (audit),,,,,
 273418,Flowing,Epic,200954,standard,,working (audit),,,,,
@@ -3580,7 +3580,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982077,Freezer Burn,Rare,1178846,standard,,working (audit),,,,,
 979135,Freezing Blood,Epic,132315,standard,,working (audit),,,,,
 852166,Freezing Bloodstrike,Rare,404626,teaches-ok,,working (audit),,,,,
-954106,Freezing Strike,Epic,1178440,standard,,working (audit),,,,,
+954106,Freezing Strike,Epic,1178440,standard,,unverified,,,441-review-batch121.sql,,review batch 121: Frostbrand bonus live at the next start; Fingers of Frost charges need the build
 283349,Freezing Strike,Epic,201840,standard,,working (audit),,,,,
 986409,Frenzied Growth,Epic,532275,standard,,working (audit),,,,,
 1590237,Frenzied Growth,Epic,201332,standard,,working (audit),,,,,
@@ -3596,7 +3596,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1312519,Frost Channeling,Rare,1013622,standard,,working (audit),,,,,
 852136,Frost Counter,Rare,404596,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: damage scaling corrected
 273191,Frost Lich,Epic,201645,standard,,working (audit),,,,,
-965504,Frost Lich,Legendary,1178530,standard,,working (audit),,,,,
+965504,Frost Lich,Legendary,1178530,standard,,unverified,,,441-review-batch121.sql,,review batch 121: bolt scales and Fingers of Frost needs its talent at the next start; the 50% and 20% split needs the build
 852037,Frost Maul,Rare,404497,teaches-ok,,working (audit),,,,,
 271934,Frost Pulse,Epic,200778,scripted,,working (audit),,,,,
 852025,Frost Rake,Rare,404485,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
@@ -3617,7 +3617,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852098,Frostchaser,Rare,404558,teaches-ok,,working (audit),,,,,
 852383,Frostfall,Rare,404843,teaches-ok,,unverified,"review batch 31: the taught spell drops its stars at every rank and ends on form change, loss of control or mount (cancel needs the build)",,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
 851980,Frostfang Bite,Rare,404440,teaches-ok,,working (audit),,,,,
-852215,Frostflame Shock,Rare,404675,teaches-ok,,working (audit),,,,,
+852215,Frostflame Shock,Rare,404675,teaches-ok,,unverified,,,441-review-batch121.sql,,"review batch 121: teaches Frostflame Shock: burn on all three targets, scaling as in the text"
 852019,Frostripper,Rare,404479,teaches-ok,,unverified,review batch 31: the taught Rip copy now scales with AP and spell power per combo point; needs the build,,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
 850051,Frostwave,Rare,203483,teaches-ok,,working (audit),,,,,
 984622,Frosty Frost Frostbolt,Epic,200519,standard,,unverified,"review batch 45: had no proc row/rule; every third Frostbolt (stock and CoA ranks) empowered, own rules 200-202 and coefficients",,363-review-batch45.sql,,
@@ -3647,7 +3647,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1181280,Fury Unleashed,Legendary,200145,standard,,working (audit),,,,,
 852289,Fury of the Eagle,Rare,404749,teaches-ok,,working (audit),,,,,
 278660,Fury of the King,Epic,202940,standard,,unverified,,,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Rakes too; review batch 113: now counts the elemental Rips
-1590417,Fury of the Wind,Epic,201027,standard,,working (audit),,,,,
+1590417,Fury of the Wind,Epic,201027,standard,,unverified,,,441-review-batch121.sql,,"review batch 121: off hand jumps, 25% falloff, Physical damage buff; extra hit removed with the build"
 948488,Gale Winds,Rare,1175882,standard,,working (audit),,,,,
 84375,Garden of Growth,Epic,1176088,standard,,unverified,"review batch 46: had no proc row; Healing Touch crits stack, at full stacks your seeds in range bloom; needs the build",,364-review-batch46.sql; patches/55-talent-fixes.ps1,,
 282188,Garden of Growth,Epic,202029,standard,,working (audit),,,,,
@@ -4235,8 +4235,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1585173,Going For the Kill,Epic,201227,standard,,working (audit),,,,,
 852255,Goldrinn's Fury,Rare,404715,teaches-ok,,working (audit),,,,,
 850131,Golem Form,Epic,405090,teaches-ok,,working (audit),,,,,
-978713,Good Fortune,Epic,1178706,standard,,working (audit),,,,,
-1586239,Good Fortune,Epic,201264,standard,,working (audit),,,,,
+978713,Good Fortune,Epic,1178706,standard,,unverified,,,441-review-batch121.sql,,"review batch 121: had no proc row, script or rule; 7% on a spent full Serendipity"
+1586239,Good Fortune,Epic,201264,standard,,unverified,,,441-review-batch121.sql,,review batch 121: Renew gives Serendipity; 7% on a spent full Serendipity
 284012,Good Fortune,Uncommon,202141,standard,,live (after restart),core rule: other ability version added; cast link: carrier 284013 casts the buff 284015,,170-core-rule-versions.sql; 174-showcase-good-fortune-shot-weaving.sql,,
 850114,Grace of Alexstrasza,Epic,405046,teaches-ok,,working (audit),,,,,
 954050,Graceful Prayer,Epic,1178434,standard,,working (audit),,,,,
