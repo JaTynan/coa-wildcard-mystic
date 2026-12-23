@@ -254,7 +254,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81352,Unbounded Drain Life,Epic,1176012,needs-code,other placeholder,live,"teaches spell 1581110, as its twin does (wcme_enchant_teach)",1591032,006-teach-twins.sql,,
 81363,Unbounded Drain Soul,Epic,1176014,needs-code,other placeholder,live,"teaches spell 1581160, as its twin does (wcme_enchant_teach)",1591034,006-teach-twins.sql,,
 982748,Bone Spear,Epic,132609,needs-code,proc on a placeholder,partly working,"teaches spell 1588371, as its twin does (wcme_enchant_teach)",1591119,006-teach-twins.sql,2026-11-03,"damage, rage cost and debuff work; no charges"
-986008,Carnage Incarnate,Legendary,1178924,needs-code,proc on a placeholder,unverified,"review batch 73: Swipe with Taste for Blood, Maul and Rend (Carnage) draw Consume Blood; it heals when hit below half health and becomes Carnage Incarnate at 12 stacks; the extra taught spell 1576573 is skipped by the core because the enchant already swaps Rend (needs the build)",1590982,391-review-batch73.sql,,
+986008,Carnage Incarnate,Legendary,1178924,needs-code,proc on a placeholder,unverified,"review batch 73: Swipe with Taste for Blood, Maul and Rend (Carnage) draw Consume Blood; it heals when hit below half health and becomes Carnage Incarnate at 12 stacks; the extra taught spell 1576573 is skipped by the core because the enchant already swaps Rend (needs the build)",1590982,391-review-batch73.sql; 454-review-batch134.sql,,review batch 134: review batch 134: elemental Mauls and Festering Strike count as Maul (needs the build)
 977727,Crimson Champion,Legendary,1178617,needs-code,proc on a placeholder,verified,"teaches spell 1572102, as its twin does (wcme_enchant_teach)",1590926,006-teach-twins.sql,2026-11-03,pass (duel)
 276669,Defias Gunslinger,Epic,201643,needs-code,proc on a placeholder,unverified,review batch 88: Gunslinger's Strike: 50% against monsters; more strikes grant it,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,not tested since review batch 88
 92438,Fel Charge,Legendary,2178951,needs-code,proc on a placeholder,live,action: Charge leaves a Fiery Trail,,007-enchant-actions.sql (part 1),,
@@ -448,8 +448,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982980,Disciple of Arugal,Legendary,132637,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81402,Faerie Swarm,Epic,1176022,needs-code,other placeholder,unverified,review batch 88: no longer needs Insect Swarm learned,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 281916,Faerie Swarm,Epic,201983,needs-code,other placeholder,unverified,review batch 88: no longer needs Insect Swarm learned,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-54811,Glyph of Maul,Rare,554007,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-118018,Glyph of Maul,Uncommon,202598,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+54811,Glyph of Maul,Rare,554007,needs-code,other placeholder,unverified,,,454-review-batch134.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 134: review batch 134: works; the second target comes from its other effect"
+118018,Glyph of Maul,Uncommon,202598,needs-code,other placeholder,unverified,,,454-review-batch134.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 134: review batch 134: works; the second target comes from its other effect"
 63093,Glyph of Mirror Image,Rare,554224,needs-code,other placeholder,unverified,,,patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 103: images last 60 sec with the build; the fourth image worked"
 81297,Mending Hands,Epic,1175997,needs-code,other placeholder,unverified,review batch 89: allies get the mana too,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 281724,Mending Hands,Epic,201957,needs-code,other placeholder,unverified,review batch 89: allies get the mana too,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -1483,11 +1483,11 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 92058,Focused Death Coil,Uncommon,1177563,missing,,live (after restart),"new spell: bonus scaling of Death Coil, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 92061,Hardy Death Coil,Uncommon,1177564,missing,,live (after restart),"new spell: dispel resistance of Death Coil, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 92073,Hasty Growl,Uncommon,1177565,missing,,live,"new spell, named targets: cooldown of Growl, 0.4 sec",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-92090,Powerful Maul,Uncommon,1177566,missing,,live,"new spell, named targets: damage of Maul, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-92095,Critical Maul,Uncommon,1177568,missing,,live,"new spell, named targets: critical strike chance of Maul, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-92102,Brutal Maul,Uncommon,1177569,missing,,live,"new spell, named targets: critical strike damage of Maul, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-92103,Accurate Maul,Uncommon,1177570,missing,,live,"new spell, named targets: hit chance of Maul, 4%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-92110,Focused Maul,Uncommon,1177571,missing,,live,"new spell, named targets: bonus scaling of Maul, 3%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
+92090,Powerful Maul,Uncommon,1177566,missing,,unverified,"new spell, named targets: damage of Maul, 2%",,011-missing-named-targets.sql; 454-review-batch134.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 134: review batch 134: elemental Mauls and Festering Strike count too
+92095,Critical Maul,Uncommon,1177568,missing,,unverified,"new spell, named targets: critical strike chance of Maul, 2%",,011-missing-named-targets.sql; 454-review-batch134.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 134: review batch 134: elemental Mauls and Festering Strike count too
+92102,Brutal Maul,Uncommon,1177569,missing,,unverified,"new spell, named targets: critical strike damage of Maul, 2%",,011-missing-named-targets.sql; 454-review-batch134.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 134: review batch 134: elemental Mauls and Festering Strike count too
+92103,Accurate Maul,Uncommon,1177570,missing,,unverified,"new spell, named targets: hit chance of Maul, 4%",,011-missing-named-targets.sql; 454-review-batch134.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 134: review batch 134: elemental Mauls and Festering Strike count too
+92110,Focused Maul,Uncommon,1177571,missing,,unverified,"new spell, named targets: bonus scaling of Maul, 3%",,011-missing-named-targets.sql; 454-review-batch134.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 134: review batch 134: elemental Mauls and Festering Strike count too
 92125,Hasty Hand of Sacrifice,Uncommon,1177572,missing,,live (after restart),"new spell: cooldown of Hand of Sacrifice, 6 sec",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 92127,Concentrated Hand of Sacrifice,Uncommon,1177573,missing,,live (after restart),"new spell: mana cost of Hand of Sacrifice, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 92139,Hardy Hand of Sacrifice,Uncommon,1177574,missing,,live (after restart),"new spell: dispel resistance of Hand of Sacrifice, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
@@ -2263,8 +2263,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 919461,Barrage,Rare,1175786,standard,,working (audit),,,,,
 1579308,Barrage Overload,Legendary,201446,scripted,,working (audit),,,,,
 277540,Barrage Overload,Epic,202372,standard,,working (audit),,,,,
-986028,Bash and Thrash,Epic,1178926,standard,,working (audit),,,,,
-1589878,Bash and Thrash,Epic,201054,standard,,working (audit),,,,,
+986028,Bash and Thrash,Epic,1178926,standard,,unverified,,,454-review-batch134.sql,,"review batch 134: review batch 134: Bash only; Enrage, 14 second cooldown and interrupt condition need the build"
+1589878,Bash and Thrash,Epic,201054,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: Bash only; extra threat needs the build
 275860,Bathe in Blood,Epic,201228,standard,,working (audit),,,,,
 964332,Battering Ram,Epic,1178459,standard,,unverified,review batch 32: spell_proc row so its Sunder fires on a Slam hit,,351-review-batch32.sql,,
 1584847,Battering Ram,Epic,201217,standard,,working (audit),,,,,
@@ -2549,7 +2549,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982128,Cord and Knife,Rare,1178893,standard,,working (audit),,,,,
 850217,Corrupt Mind,Epic,405215,teaches-ok,,working (audit),,,,,
 271403,Corrupted Bear Form,Epic,200723,standard,,working (audit),,,,,
-99634,Corrupted Bear Form,Legendary,1178229,standard,,working (audit),,,,,
+99634,Corrupted Bear Form,Legendary,1178229,standard,,unverified,,,454-review-batch134.sql,,"review batch 134: review batch 134: elemental Mauls, Mangles and Swipes (Bear) and Festering Strike count (needs the build)"
 281492,Corrupted Blade,Epic,201932,scripted,,unverified,,,439-review-batch119.sql,,review batch 119: now counts the strikes that replace Sinister Strike
 982043,Corrupted Bomb,Rare,1178813,standard,,working (audit),,,,,
 285943,Corrupted Shiv,Uncommon,201837,scripted,,working (audit),,,,,
@@ -2758,7 +2758,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 781990,Demonic Lava Lash,Rare,455409,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782068,Demonic Lightning Bolt,Rare,455448,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782136,Demonic Living Bomb,Rare,455481,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-783363,Demonic Mangle,Rare,200034,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
+783363,Demonic Mangle,Rare,200034,standard,,unverified,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1; 454-review-batch134.sql,,"review batch 134: review batch 134: works with every Mangle (needs the build), did nothing before"
 781974,Demonic Maul,Rare,455401,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 852357,Demonic Mind,Rare,404817,teaches-ok,,unverified,,,438-review-batch118.sql,,"review batch 118: not with stances, forms or other Minds"
 782088,Demonic Mind Blast,Rare,455458,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -2965,7 +2965,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 782290,Draconic Lava Lash,Rare,455529,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782368,Draconic Lightning Bolt,Rare,455568,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782436,Draconic Living Bomb,Rare,455601,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-783365,Draconic Mangle,Rare,200035,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
+783365,Draconic Mangle,Rare,200035,standard,,unverified,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1; 454-review-batch134.sql,,"review batch 134: review batch 134: works with every Mangle (needs the build), did nothing before"
 782274,Draconic Maul,Rare,455521,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 271908,Draconic Might,Epic,202249,standard,,unverified,,,439-review-batch119.sql,,review batch 119: Feral Charge and other charge copies added
 782388,Draconic Mind Blast,Rare,455578,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -3036,7 +3036,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1323588,Dual Wield Specialization,Rare,1013841,standard,,working (audit),,,,,
 852312,Duality of Sin,Rare,404772,teaches-ok,,working (audit),,,,,
 84683,Dusk Knight,Epic,1176214,standard,,working (audit),,,,,
-852034,Dusk Maul,Rare,404494,teaches-ok,,working (audit),,,,,
+852034,Dusk Maul,Rare,404494,teaches-ok,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: Dusk Maul causes 40% extra threat
 852022,Dusk Rake,Rare,404482,teaches-ok,,working (audit),,,,,
 852127,Dusk Revenge,Rare,404587,teaches-ok,,working (audit),,,,,
 852180,Dusk Spike,Rare,404640,teaches-ok,,working (audit),,,,,
@@ -3056,7 +3056,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852388,Earthborer Acid,Rare,404848,teaches-ok,,working (audit),,,,,
 1180410,Earthen Grace,Epic,201473,standard,,working (audit),,,,,
 1134980,Earthen Guardian Mastery,Legendary,200130,standard,,working (audit),,,,,
-1582842,Earthen Power Well,Rare,201170,standard,,working (audit),,,,,
+1582842,Earthen Power Well,Rare,201170,standard,,unverified,,,454-review-batch134.sql,,"review batch 134: review batch 134: every damaging Nature cast counts, one roll per cast; the free cast pays for one spell"
 1182002,Earthen Spike,Epic,200097,standard,,working (audit),,,,,
 982147,Earthen Sting,Rare,1178910,standard,,working (audit),,,,,
 1398203,Earthquake,Artifact,201492,teaches-ok,,unverified,"review batch 60: teaches Earthquake (2304570 chain); stun 3 sec and clears its own Trembling now; with the build it stuns only at 3 stacks, once per 10 sec",,378-review-batch60.sql; patches/55-talent-fixes.ps1,,
@@ -3347,8 +3347,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 983115,Feral Shadow Charge,Epic,132648,standard,,working (audit),,,,,
 1180810,Ferocious Clarity,Epic,201552,standard,,working (audit),,,,,
 934455,Ferocious Inspiration,Rare,1175851,standard,,working (audit),,,,,
-916934,Ferocity,Rare,1175745,standard,,working (audit),,,,,
-1316938,Ferocity,Rare,1013751,standard,,working (audit),,,,,
+916934,Ferocity,Rare,1175745,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: Rage cut no longer reaches Frenzied Swipe (needs the build)
+1316938,Ferocity,Rare,1013751,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: Rage cut no longer reaches Frenzied Swipe (needs the build)
 1319602,Ferocity,Rare,1013816,standard,,unverified,"review batch 62: reaches every pet kind the stock talent reaches through patch 22 (was beast only), and a summoned ghoul or demon without a crit passive (helper 1190711); needs the build",,380-review-batch62.sql; patches/22-pet-talents-all-kinds.ps1; patches/55-talent-fixes.ps1,,
 272553,Festering Wound,Epic,200850,standard,,unverified,,,440-review-batch120.sql,,review batch 120: debuff counts for all Nature damage
 965301,Festering Wound,Legendary,1178486,standard,,unverified,,,440-review-batch120.sql,,"review batch 120: energy on crits only, Envenom debuff and Dispatch poison added"
@@ -3440,7 +3440,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 781090,Fighter's Lava Lash,Rare,455049,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781168,Fighter's Lightning Bolt,Rare,455088,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781236,Fighter's Living Bomb,Rare,455121,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-783357,Fighter's Mangle,Rare,200031,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
+783357,Fighter's Mangle,Rare,200031,standard,,unverified,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1; 454-review-batch134.sql,,"review batch 134: review batch 134: works with every Mangle (needs the build), did nothing before"
 781074,Fighter's Maul,Rare,455041,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781188,Fighter's Mind Blast,Rare,455098,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781192,Fighter's Mind Flay,Rare,455100,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -3733,7 +3733,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 782590,Gigantic Lava Lash,Rare,455649,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782668,Gigantic Lightning Bolt,Rare,455688,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782736,Gigantic Living Bomb,Rare,455721,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-783367,Gigantic Mangle,Rare,200036,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
+783367,Gigantic Mangle,Rare,200036,standard,,unverified,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1; 454-review-batch134.sql,,"review batch 134: review batch 134: works with every Mangle (needs the build), did nothing before"
 782574,Gigantic Maul,Rare,455641,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782688,Gigantic Mind Blast,Rare,455698,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782692,Gigantic Mind Flay,Rare,455700,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -4175,8 +4175,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118067,Glyph of Spiritual Attunement,Uncommon,202618,standard,,working (audit),,,,,
 56811,Glyph of Sprint,Rare,554137,standard,,working (audit),,,,,
 118423,Glyph of Sprint,Uncommon,202783,standard,,working (audit),,,,,
-54828,Glyph of Starfall,Rare,554015,standard,,working (audit),,,,,
-118042,Glyph of Starfall,Uncommon,202606,standard,,working (audit),,,,,
+54828,Glyph of Starfall,Rare,554015,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: stars and splash only hit enemies in combat (needs build)
+118042,Glyph of Starfall,Uncommon,202606,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: stars and splash only hit enemies in combat (needs build)
 54845,Glyph of Starfire,Rare,554019,standard,,working (audit),,,,,
 56826,Glyph of Steady Shot,Rare,554146,standard,,working (audit),,,,,
 118451,Glyph of Steady Shot,Uncommon,202792,standard,,working (audit),,,,,
@@ -4814,7 +4814,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850109,Mutation,Epic,405033,teaches-ok,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: its Mutation now reaches every obtainable disease
 850170,Mycelial Ring,Epic,405098,teaches-ok,,unverified,"review batch 49: teaches Mycelial Ring; mushroom explosions take 35% SP; with the build 12 mushrooms, the damaging ring and the end heal for allies inside, usable in any form",,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 852170,Mystic Bloodstrike,Rare,404630,teaches-ok,,working (audit),,,,,
-852033,Mystic Maul,Rare,404493,teaches-ok,,working (audit),,,,,
+852033,Mystic Maul,Rare,404493,teaches-ok,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: Mystic Maul causes 40% extra threat
 852111,Mystic Riposte,Rare,404571,teaches-ok,,working (audit),,,,,
 852134,Mystic Shield Slam,Rare,404594,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; extra threat added
 852045,Mystic Talon,Rare,404505,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
@@ -4921,7 +4921,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 782890,Necrotic Lava Lash,Rare,455769,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782968,Necrotic Lightning Bolt,Rare,455808,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 783036,Necrotic Living Bomb,Rare,455841,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-783369,Necrotic Mangle,Rare,200037,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
+783369,Necrotic Mangle,Rare,200037,standard,,unverified,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1; 454-review-batch134.sql,,"review batch 134: review batch 134: works with every Mangle (needs the build), did nothing before"
 782874,Necrotic Maul,Rare,455761,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782988,Necrotic Mind Blast,Rare,455818,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782992,Necrotic Mind Flay,Rare,455820,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -4979,14 +4979,14 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850184,Netherstrike,Epic,405005,teaches-ok,,working (audit),,,,,
 81214,New Moon,Epic,1175967,standard,,unverified,,,443-review-batch123.sql,,"review batch 123: was dead (no proc flags, no script); restored in batch 123, needs the build"
 918094,Nightfall,Rare,1175764,standard,,working (audit),,,,,
-271401,Nightmare Mauling,Epic,200728,scripted,,unverified,review batch 49: with the build Swipe (Bear) heals you for 15% of its damage to each target with your Corruption,,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
+271401,Nightmare Mauling,Epic,200728,scripted,,unverified,review batch 49: with the build Swipe (Bear) heals you for 15% of its damage to each target with your Corruption,,367-review-batch49.sql; patches/55-talent-fixes.ps1; 454-review-batch134.sql,,review batch 134: review batch 134: elemental Mauls and Festering Strike count too
 852335,Nightmare Roots,Rare,404795,teaches-ok,,working (audit),,,,,
 852366,Nimble Mind,Rare,404826,teaches-ok,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: not in stances or forms, one Mind at a time (part build)"
 1180730,No Remorse,Epic,201539,standard,,working (audit),,,,,
 81093,Northern Winds,Epic,1175925,standard,,working (audit),,,,,
 982097,Not on Holy Ground,Rare,1178863,standard,,working (audit),,,,,
 970155,Nurtured Embers,Uncommon,1178556,standard,,working (audit),,,,,
-933872,Nurturing Instinct,Rare,1175850,standard,,working (audit),,,,,
+933872,Nurturing Instinct,Rare,1175850,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: 5% a stack as the text says (was 7%)
 852394,Oil Dipped Arrow,Rare,404854,teaches-ok,,working (audit),,,,,
 982763,Oil Dipped Arrows,Epic,132611,teaches-ok,,working (audit),,,,,
 1316864,Omen of Clarity,Rare,1013747,standard,,working (audit),,,,,
@@ -5049,8 +5049,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850168,Pillar of Flame,Epic,405013,teaches-ok,,working (audit),,,,,
 282014,Pious Strikes,Epic,202007,standard,,working (audit),,,,,
 852272,Pistol Shot,Rare,404732,teaches-ok,,working (audit),,,,,
-270354,Plague Bearer,Epic,201407,scripted,,unverified,"review batch 90: Rabies raises all your damage, not only druid spells",,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
-81399,Plague Bearer,Legendary,1176021,standard,,unverified,review batch 90: its Rabies too,,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
+270354,Plague Bearer,Epic,201407,scripted,,unverified,"review batch 90: Rabies raises all your damage, not only druid spells",,408-review-batch90.sql; patches/55-talent-fixes.ps1; 454-review-batch134.sql,,review batch 134: review batch 134: elemental Mangles (Bear) count too
+81399,Plague Bearer,Legendary,1176021,standard,,unverified,review batch 90: its Rabies too,,408-review-batch90.sql; patches/55-talent-fixes.ps1; 454-review-batch134.sql,,review batch 134: review batch 134: elemental Mangles (Bear) count too
 982125,Plague Spikes,Rare,1178890,standard,,working (audit),,,,,
 288970,Plagueblade Technique,Uncommon,404437,standard,,unverified,review batch 50: only Plague Strike applies Plagueblade (spell_proc); with the build each stack raises your poison and disease damage on the target,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 953298,Point of No Escape,Rare,1175903,standard,,unverified,"review batch 20: its own clause (damage on targets held by your traps, Black Arrow, Counterattack, Concussive Shot) now coded; needs the build",,patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the elemental Counters; needs build
@@ -5085,10 +5085,10 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 290200,Precision Impact,Epic,202420,scripted,,unverified,"review batch 24: every Fireball, Pyroblast and Meteor copy rolls the reset, which also resets CoA Meteor 2110040 and 500135; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1; 435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast
 273639,Predator's Focus,Epic,200977,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: Reborn Wrath, Eclipse Blast and Serpent Form count"
 979713,Predator's Protection,Rare,1178724,standard,,working (audit),,,,,
-273638,Predator's Wrath,Epic,201649,standard,,unverified,"review batch 50: with the build druid Cat Form abilities (not Wrath) add the Nature strike while the buff lasts, half on area hits",,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
+273638,Predator's Wrath,Epic,201649,standard,,unverified,"review batch 50: with the build druid Cat Form abilities (not Wrath) add the Nature strike while the buff lasts, half on area hits",,368-review-batch50.sql; patches/55-talent-fixes.ps1; 454-review-batch134.sql,,review batch 134: review batch 134: CoA Wrath counts too
 977802,Predator's Wrath,Legendary,1178631,standard,,working (audit),,,,,
 1589018,Predator's Wrath: Combo,Epic,201356,standard,,working (audit),,,,,
-1572306,Predator's Wrath: Focus,Epic,200630,standard,,working (audit),,,,,
+1572306,Predator's Wrath: Focus,Epic,200630,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: stock Wrath counts too
 933859,Predatory Instincts,Rare,1175849,standard,,working (audit),,,,,
 84564,Preserve the Light,Rare,1176147,standard,,working (audit),,,,,
 781702,Primal Aimed Shot,Rare,455295,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -5167,7 +5167,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 781690,Primal Lava Lash,Rare,455289,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781768,Primal Lightning Bolt,Rare,455328,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781836,Primal Living Bomb,Rare,455361,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-783361,Primal Mangle,Rare,200033,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
+783361,Primal Mangle,Rare,200033,standard,,unverified,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1; 454-review-batch134.sql,,"review batch 134: review batch 134: works with every Mangle (needs the build), did nothing before"
 781674,Primal Maul,Rare,455281,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781788,Primal Mind Blast,Rare,455338,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781792,Primal Mind Flay,Rare,455340,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -5295,9 +5295,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1143179,Ravager,Legendary,201386,teaches-ok,,working (audit),,,,,
 977817,Razor Claws,Legendary,1178636,standard,,working (audit),,,,,
 1181120,Razor Sweep,Epic,201593,standard,,working (audit),,,,,
-81405,Razor-sharp Claws,Epic,1176025,standard,,unverified,"review batch 33: had no rule or proc data (did nothing); now a copy of the talent's Rake rule, proc row and binding",,430-review-batch111.sql,,review batch 111: counts the elemental Rakes too
-1581298,Razor-sharp Claws,Epic,201116,standard,,working (audit),,,,,
-281928,Razor-sharp Claws,Uncommon,201985,standard,,unverified,,,430-review-batch111.sql,,review batch 111: counts the elemental Rakes too
+81405,Razor-sharp Claws,Epic,1176025,standard,,unverified,"review batch 33: had no rule or proc data (did nothing); now a copy of the talent's Rake rule, proc row and binding",,430-review-batch111.sql; 454-review-batch134.sql,,review batch 111: counts the elemental Rakes too; review batch 134: review batch 134: elemental Mauls and Festering Strike count too
+1581298,Razor-sharp Claws,Epic,201116,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: elemental Mauls and Festering Strike count too
+281928,Razor-sharp Claws,Uncommon,201985,standard,,unverified,,,430-review-batch111.sql; 454-review-batch134.sql,,review batch 111: counts the elemental Rakes too; review batch 134: review batch 134: elemental Mauls and Festering Strike count too
 852374,Razorlash,Rare,404834,teaches-ok,,working (audit),,,,,
 852257,Razzashi Talon,Rare,404717,teaches-ok,,unverified,"review batch 51: teaches Razzashi Talon; with the build 5% more per bleed of yours on the target (max 50%), no Mutilate poison bonus",,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
 103010,Reaching Recovery,Rare,1178387,standard,,working (audit),,,,,
@@ -5608,7 +5608,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982051,Star Gazer,Rare,1178820,standard,,working (audit),,,,,
 852363,Starburst,Rare,404823,teaches-ok,,working (audit),,,,,
 850197,Starcall,Epic,405017,teaches-ok,,unverified,"review batch 36: teaches Starcall, which now adds half the block value; needs the build",,355-review-batch36.sql; patches/55-talent-fixes.ps1,,
-1181320,Starcaller's Momentum,Epic,202553,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Astral Flare counts as Starfire
+1181320,Starcaller's Momentum,Epic,202553,standard,,unverified,,,435-review-batch115.sql; 454-review-batch134.sql,,review batch 115: Astral Flare counts as Starfire; review batch 134: review batch 134: stock Wrath and Starfire count too
 1316818,Starlight Wrath,Rare,1013740,standard,,working (audit),,,,,
 850123,Starshatter,Epic,405120,teaches-ok,,working (audit),,,,,
 965561,Static Shock,Rare,1178532,standard,,working (audit),,,,,
@@ -5807,7 +5807,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 100895,Subtle Maim,Uncommon,1178343,standard,,working (audit),,,,,
 100972,Subtle Mangle (Bear),Uncommon,1178363,standard,,working (audit),,,,,
 100971,Subtle Mangle (Cat),Uncommon,1178362,standard,,working (audit),,,,,
-100769,Subtle Maul,Uncommon,1178321,standard,,working (audit),,,,,
+100769,Subtle Maul,Uncommon,1178321,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: elemental Mauls and Festering Strike count too
 100786,Subtle Mind Blast,Uncommon,1178326,standard,,working (audit),,,,,
 84031,Subtle Mind Flay,Uncommon,1176080,standard,,working (audit),,,,,
 100589,Subtle Mongoose Bite,Uncommon,1178291,standard,,working (audit),,,,,
@@ -5984,7 +5984,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 95373,Taunting Maim,Uncommon,1177873,standard,,working (audit),,,,,
 97380,Taunting Mangle (Bear),Uncommon,1178095,standard,,working (audit),,,,,
 97354,Taunting Mangle (Cat),Uncommon,1178089,standard,,working (audit),,,,,
-92092,Taunting Maul,Uncommon,1177567,standard,,working (audit),,,,,
+92092,Taunting Maul,Uncommon,1177567,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: elemental Mauls and Festering Strike count too
 92534,Taunting Mind Blast,Uncommon,1177623,standard,,working (audit),,,,,
 84024,Taunting Mind Flay,Uncommon,1176073,standard,,working (audit),,,,,
 88970,Taunting Mongoose Bite,Uncommon,1176611,standard,,working (audit),,,,,
@@ -6051,8 +6051,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 284612,The Shattering,Epic,202180,standard,,working (audit),,,,,
 84372,Thermal Shock,Epic,1176086,standard,,working (audit),,,,,
 84693,Thermal Trauma,Epic,1176219,standard,,working (audit),,,,,
-916929,Thick Hide,Rare,1175744,standard,,working (audit),,,,,
-1316931,Thick Hide,Rare,1013750,standard,,working (audit),,,,,
+916929,Thick Hide,Rare,1175744,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: cloth and leather items only (needs the build)
+1316931,Thick Hide,Rare,1013750,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: cloth and leather items only (needs the build)
 1319612,Thick Hide,Rare,1013817,standard,,working (audit),,,,,
 852324,Thief of Fate,Rare,404784,teaches-ok,,working (audit),,,,,
 982016,Thirst Quencher,Rare,1178787,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: damage part works now, did nothing before"
@@ -6272,7 +6272,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 953215,Wild Quiver,Rare,1175896,standard,,working (audit),,,,,
 414023,Wild Wrath,Epic,1178397,standard,,unverified,review batch 58: Wrath-only buff with its crit and one charge; with the build Steady/Chimera (and half of other Shots and Stings) grant it and Wrath restores mana and at 3 stacks refreshes and resets,,376-review-batch58.sql; patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the elemental Aimed Shots after the build
 283053,Wild Wrath,Epic,202056,standard,,unverified,review batch 58: the next Wrath uses the stacks and ranged shots no longer reset Chimera Shot; with the build 3 stacks refresh Insect Swarm and reset Chimera Shot,,376-review-batch58.sql; patches/55-talent-fixes.ps1,,
-278470,Wildclaw,Epic,202513,standard,,working (audit),,,,,
+278470,Wildclaw,Epic,202513,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: elemental Mauls and Festering Strike count too
 84548,Wildfire,Rare,1176131,standard,,working (audit),,,,,
 965211,Will of Elune,Uncommon,1178462,standard,,working (audit),,,,,
 278650,Will of Pa'ku,Epic,202529,standard,,working (audit),,,,,
@@ -6366,7 +6366,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 781390,Wizard's Lava Lash,Rare,455169,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781468,Wizard's Lightning Bolt,Rare,455208,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781536,Wizard's Living Bomb,Rare,455241,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-783359,Wizard's Mangle,Rare,200032,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
+783359,Wizard's Mangle,Rare,200032,standard,,unverified,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1; 454-review-batch134.sql,,"review batch 134: review batch 134: works with every Mangle (needs the build), did nothing before"
 781374,Wizard's Maul,Rare,455161,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781488,Wizard's Mind Blast,Rare,455218,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781492,Wizard's Mind Flay,Rare,455220,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
