@@ -328,7 +328,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850207,Snatch,Epic,405203,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
 852457,Soul Reaper,Rare,404917,teaches-needs-code,teaches a broken spell,broken,,,,2026-11-03,"taught spell is only the buff piece (15% melee range and cast speed, no tooltip); taken out of 008 (3 Nov)"
 852402,Stone Shard,Rare,404862,teaches-needs-code,teaches a broken spell,live,teaches working Stone Shard (983049) instead (teaches),,008-teach-namesakes.sql,,
-1590422,Stoneclaw,Epic,1013988,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
+1590422,Stoneclaw,Epic,1013988,teaches-needs-code,teaches a broken spell,unverified,,,474-review-batch154.sql,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing; review batch 154: attack power, threat and the taught ability work; glyph and Totemic Bond with the next build"
 850127,Sunwell,Epic,405083,teaches-needs-code,teaches a broken spell,unverified,"teaches 280645, which removes charm, fear and sleep every 3 s since review batch 20 (data only)",,338-review-batch20.sql,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
 1398163,Tame Dragonkin,Legendary,200053,teaches-needs-code,teaches a broken spell,unverified,teaches working Tame Dragonkin (91634) instead (teaches),,422-review-batch103.sql,2026-11-03,"pass: call, dismiss, revive; review batch 103: armor loss and checks corrected"
 1398162,Tether Elemental,Legendary,200052,teaches-needs-code,teaches a broken spell,unverified,teaches working Tether Elemental (91606) instead (teaches),,008-teach-namesakes.sql; 424-review-batch105.sql,2026-11-03,"pass: raise, revive, dismiss; review batch 105: second copy (1441606) now has the taming checks"
@@ -439,8 +439,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 272814,Swift Shadows,Epic,200883,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901227,Threatening Presence,Uncommon,200645,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 979727,Thunderstruck,Rare,1178736,needs-code,modifier on a placeholder,unverified,,,426-review-batch107.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 107: fixed, awaiting an in-game test"
-81445,Totem Master: Fire,Epic,1176039,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1581586,Totem Master: Fire,Epic,201482,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+81445,Totem Master: Fire,Epic,1176039,needs-code,modifier on a placeholder,unverified,,,474-review-batch154.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 154: Magma Totem costs more now; the other Fire Totems with the next build"
+1581586,Totem Master: Fire,Epic,201482,needs-code,modifier on a placeholder,unverified,,,474-review-batch154.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 154: cheaper Flametongue, Frost Resistance and Totem of Wrath with the next build"
 288945,Unholy Commander,Uncommon,404434,needs-code,modifier on a placeholder,unverified,proc row in file 238 and Gargoyle script; needs the build (audit 12 Dec 2026),,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901330,Unthreatening Personality,Rare,1275808,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901323,Unthreatening Presence,Rare,1275815,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -2064,13 +2064,13 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 99798,Accurate Mass Dispel,Uncommon,1234943,missing,,live (after restart),"new spell: hit chance of Mass Dispel, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 99802,Concentrated Frostbrand Weapon,Uncommon,1177592,missing,,live,"new spell, named targets: mana cost of Frostbrand Weapon, 5%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 99803,Powerful Earth Shock,Uncommon,1177593,missing,,live (after restart),"new spell: damage of Earth Shock, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-99917,Concentrated Wind Shear,Uncommon,1178235,missing,,live (after restart),"new spell: mana cost of Wind Shear, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-99932,Powerful Thunderstorm,Uncommon,1178236,missing,,live (after restart),"new spell: damage of Thunderstorm, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-99937,Critical Thunderstorm,Uncommon,1178238,missing,,live (after restart),"new spell: critical strike chance of Thunderstorm, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-99941,Hasty Thunderstorm,Uncommon,1178239,missing,,live (after restart),"new spell: cooldown of Thunderstorm, 2 sec",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-99944,Brutal Thunderstorm,Uncommon,1178240,missing,,live (after restart),"new spell: critical strike damage of Thunderstorm, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-99945,Accurate Thunderstorm,Uncommon,1178241,missing,,live (after restart),"new spell: hit chance of Thunderstorm, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-99952,Focused Thunderstorm,Uncommon,1178242,missing,,live (after restart),"new spell: bonus scaling of Thunderstorm, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+99917,Concentrated Wind Shear,Uncommon,1178235,missing,,unverified,"new spell: mana cost of Wind Shear, 5%",,009-missing-modifiers.sql; 474-review-batch154.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 154: changes Wind Shear only
+99932,Powerful Thunderstorm,Uncommon,1178236,missing,,unverified,"new spell: damage of Thunderstorm, 2%",,009-missing-modifiers.sql; 474-review-batch154.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 154: changes Thunderstorm only
+99937,Critical Thunderstorm,Uncommon,1178238,missing,,unverified,"new spell: critical strike chance of Thunderstorm, 2%",,009-missing-modifiers.sql; 474-review-batch154.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 154: changes Thunderstorm only
+99941,Hasty Thunderstorm,Uncommon,1178239,missing,,unverified,"new spell: cooldown of Thunderstorm, 2 sec",,009-missing-modifiers.sql; 474-review-batch154.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 154: changes Thunderstorm only
+99944,Brutal Thunderstorm,Uncommon,1178240,missing,,unverified,"new spell: critical strike damage of Thunderstorm, 2%",,009-missing-modifiers.sql; 474-review-batch154.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 154: changes Thunderstorm only
+99945,Accurate Thunderstorm,Uncommon,1178241,missing,,unverified,"new spell: hit chance of Thunderstorm, 4%",,009-missing-modifiers.sql; 474-review-batch154.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 154: changes Thunderstorm only
+99952,Focused Thunderstorm,Uncommon,1178242,missing,,unverified,"new spell: bonus scaling of Thunderstorm, 3%",,009-missing-modifiers.sql; 474-review-batch154.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 154: changes Thunderstorm only
 99984,Powerful Lava Lash,Uncommon,1178243,missing,,live,"new spell, named targets: damage of Lava Lash, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 99989,Critical Lava Lash,Uncommon,1178245,missing,,live,"new spell, named targets: critical strike chance of Lava Lash, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 99993,Hasty Lava Lash,Uncommon,1178246,missing,,live,"new spell, named targets: cooldown of Lava Lash, 0.5 sec",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
@@ -2224,7 +2224,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850149,Arterial Bind,Epic,405125,teaches-ok,,working (audit),,,,,
 997270,Arugal's Blink,Epic,132703,standard,,unverified,,,435-review-batch115.sql,,review batch 115: did nothing; now fires a Shadow Bolt volley where Blink lands (needs the build)
 275795,Arugal's Tainted Arcanum,Epic,201215,standard,,unverified,review batch 85: Arcane Missiles ranks 1 and 2 apply Tainted too,,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
-1181370,Ascending Flames,Epic,202566,standard,,working (audit),,,,,
+1181370,Ascending Flames,Epic,202566,standard,,unverified,,,474-review-batch154.sql,,review batch 154: all versions; 50 percent initial damage (build)
 909017,Ashen Overload,Rare,132084,standard,,working (audit),,,,,
 1353265,Aspect Mastery,Rare,1013949,standard,,unverified,"review batch 62: also cuts Aspect of the Viper's restored healing penalty to -30% (the penalty follows the damage penalty); needs the build",,380-review-batch62.sql; patches/55-talent-fixes.ps1,,
 1143164,Aspect of the Fox,Legendary,1013909,teaches-ok,,unverified,,,457-review-batch137.sql,,review batch 137: Aspect of the Fox is now exclusive with the other aspects; needs the build
@@ -2249,7 +2249,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 299120,Authority,Epic,9200839,standard,,working (audit),,,,,
 1398158,Avatar,Artifact,200048,teaches-ok,,working (audit),,,,,
 81158,Avatar of Earth,Epic,1175950,standard,,working (audit),,,,,
-81157,Avatar of Fire,Epic,1175949,standard,,working (audit),,,,,
+81157,Avatar of Fire,Epic,1175949,standard,,unverified,,,474-review-batch154.sql,,review batch 154: 30 percent damage cut added
 977712,Avatar of Lightning,Epic,1178610,standard,,unverified,"review batch 34: never fired; proc row and the core aura_wildcard_avatar_lightning binding added",,353-review-batch34.sql,,
 283696,Avatar of Lightning,Epic,202305,standard,,working (audit),,,,,
 982073,Bake and Broil,Rare,1178842,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: works now, did nothing before: more Rain of Fire damage on targets with your Explosive Trap or Immolation Trap"
@@ -2385,7 +2385,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1312835,Booming Voice,Rare,1013642,standard,,unverified,"review batch 78: No longer borrows the talent's Demoralizing Shout helper (411141); area and duration only, as its text says.",,sql/enchants/396-review-batch78.sql,,
 276364,Borrowing Time,Uncommon,201303,standard,,working (audit),,,,,
 850174,Boulder Dash,Epic,405129,teaches-ok,,unverified,"review batch 35: teaches Boulder Dash 281160, which now grants CC immunity, no attacking, the cast lock and AP/SP damage; needs the build",,354-review-batch35.sql; patches/55-talent-fixes.ps1,,
-982141,Bound to the Storm,Rare,1178904,standard,,working (audit),,,,,
+982141,Bound to the Storm,Rare,1178904,standard,,unverified,,,474-review-batch154.sql,,review batch 154: damage bonus on Earthbind targets added
 278343,Boundless Salvation,Epic,202507,standard,,working (audit),,,,,
 965336,Bountiful Gift,Epic,1178500,standard,,working (audit),,,,,
 982131,Brain Breaker,Rare,1178895,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: batch 151: was dead, bonus rule"
@@ -2538,7 +2538,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84575,Controlled Design,Rare,1176158,standard,,working (audit),,,,,
 977763,Controlled Explosion,Epic,1178623,standard,,working (audit),,,,,
 84570,Controlled Fever,Rare,1176153,standard,,working (audit),,,,,
-977722,Controlled Storm,Epic,1178614,standard,,working (audit),,,,,
+977722,Controlled Storm,Epic,1178614,standard,,unverified,,,474-review-batch154.sql,,"review batch 154: was recorded as working but gave no buff; buff added, no knockback with the next build; not tested in game"
 977725,Controlled Typhoon,Epic,1178616,standard,,working (audit),,,,,
 916039,Convection,Rare,1175722,standard,,working (audit),,,,,
 1316112,Convection,Rare,1013712,standard,,working (audit),,,,,
@@ -3207,12 +3207,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1329180,Elemental Devastation,Rare,1013858,standard,,unverified,,,473-review-batch153.sql,,review batch 153: Direct spell crits give the bonus
 276602,Elemental Domination,Epic,201342,standard,,working (audit),,,,,
 1589159,Elemental Equilibrium,Epic,201477,scripted,,working (audit),,,,,
-1316164,Elemental Focus,Rare,1013716,standard,,working (audit),,,,,
+1316164,Elemental Focus,Rare,1013716,standard,,unverified,,,474-review-batch154.sql,,review batch 154: needs a critical strike now
 1360188,Elemental Fury,Rare,1013975,standard,,working (audit),,,,,
 277175,Elemental Fusion,Epic,202311,standard,,unverified,"review batch 47: CoA Shock ranks, +5% per stack vs monsters; per-Shock 10 sec timers with the build",,365-review-batch47.sql; patches/55-talent-fixes.ps1,,
 1181210,Elemental Harmony,Epic,201606,standard,,working (audit),,,,,
 1134981,Elemental Mastery,Legendary,1013888,standard,,working (audit),,,,,
-1181200,Elemental Momentum,Epic,201605,standard,,working (audit),,,,,
+1181200,Elemental Momentum,Epic,201605,standard,,unverified,,,474-review-batch154.sql,,review batch 154: Lightning Bolt critical strike chance linked
 1328998,Elemental Warding,Rare,1013854,standard,,working (audit),,,,,
 916266,Elemental Weapons,Rare,1175734,standard,,working (audit),,,,,
 1329080,Elemental Weapons,Rare,1013857,standard,,working (audit),,,,,
@@ -3231,7 +3231,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 275361,Empowered Light,Epic,201177,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 439-review-batch119.sql; 448-review-batch128.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 119: counts Exorcist's Slash; review batch 128: Shredding Shot counts
 84697,Empyreal Arcanist,Epic,1176221,standard,,working (audit),,,,,
 1578501,En Garde!,Epic,200828,standard,,working (audit),,,,,
-274083,Encroaching Storm,Epic,201026,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others"
+274083,Encroaching Storm,Epic,201026,standard,,unverified,,,445-review-batch125.sql; 474-review-batch154.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others; review batch 154: reaches both versions (build)"
 982111,End Game,Rare,1178877,standard,,unverified,,,465-review-batch145.sql,,"review batch 145: review batch 145: was dead, bonus rule added"
 850132,Endbringer,Epic,405035,teaches-ok,,working (audit),,,,,
 272693,Endless Agonizer,Epic,200874,standard,,unverified,review batch 43: Shadow casts and Mind Flay ticks extend your Curse of Agony by 1 s (cap 12 s); needs the build,,361-review-batch43.sql; patches/55-talent-fixes.ps1,,
@@ -3331,7 +3331,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1589116,Fel Damnation,Epic,200996,standard,,working (audit),,,,,
 1398245,Fel Domination,Rare,200151,teaches-ok,,working (audit),,,,,
 852261,Fel Infused Weapon,Rare,404721,teaches-ok,,working (audit),,,,,
-984100,Fel Shock,Epic,1234971,standard,,working (audit),,,,,
+984100,Fel Shock,Epic,1234971,standard,,unverified,,,474-review-batch154.sql,,review batch 154: set off by Flame Shock; buffs work
 1318744,Fel Vitality,Rare,1013793,standard,,working (audit),,,,,
 101086,Felborne,Legendary,1178382,standard,,working (audit),,,,,
 276053,Felstorm,Uncommon,201262,standard,,unverified,,,440-review-batch120.sql,,"review batch 120: melee abilities of any school, every Chaos Bolt copy; needs the build"
@@ -3602,7 +3602,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852025,Frost Rake,Rare,404485,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
 84669,Frost Reaver,Epic,1176207,standard,,working (audit),,,,,
 282123,Frost Reserve,Epic,202021,scripted,,unverified,review batch 26: own code: Water Shield charges add Frost damage and are spent; elemental gets your best Water Shield; Waterbolt restores 2 charges; core rule chance 0 (000-reset restores); needs the build,,345-review-batch26.sql; patches/55-talent-fixes.ps1,,
-982145,Frost Shot,Rare,1178908,standard,,working (audit),,,,,
+982145,Frost Shot,Rare,1178908,standard,,unverified,,,474-review-batch154.sql,,review batch 154: damage bonus added
 852076,Frost Slash,Rare,404536,teaches-ok,,working (audit),,,,,
 850063,Frost Spree,Rare,203495,teaches-ok,,unverified,review batch 84: taught Frost Spree: spends Edge of Fury (data) and stays in place with it (build),,402-review-batch84.sql; patches/55-talent-fixes.ps1,,
 852144,Frost Swipe (Bear),Rare,404604,teaches-ok,,working (audit),,,,,
@@ -3891,7 +3891,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1182061,Glyph of Earthen Guardian,Rare,200127,standard,,working (audit),,,,,
 55439,Glyph of Earthliving Weapon,Rare,554041,standard,,working (audit),,,,,
 118120,Glyph of Earthliving Weapon,Uncommon,202636,standard,,working (audit),,,,,
-55452,Glyph of Elemental Mastery,Rare,554054,standard,,working (audit),,,,,
+55452,Glyph of Elemental Mastery,Rare,554054,standard,,unverified,,,474-review-batch154.sql,,review batch 154: works with both versions
 118153,Glyph of Elemental Mastery,Uncommon,202648,standard,,working (audit),,,,,
 63327,Glyph of Enraged Regeneration,Rare,554263,standard,,working (audit),,,,,
 118803,Glyph of Enraged Regeneration,Uncommon,202912,standard,,working (audit),,,,,
@@ -4028,7 +4028,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 63252,Glyph of Killing Spree,Rare,554240,standard,,working (audit),,,,,
 118749,Glyph of Killing Spree,Uncommon,202892,standard,,working (audit),,,,,
 58376,Glyph of Last Stand,Rare,554177,standard,,working (audit),,,,,
-55454,Glyph of Lava,Rare,554056,standard,,working (audit),,,,,
+55454,Glyph of Lava,Rare,554056,standard,,unverified,,,474-review-batch154.sql,,review batch 154: Flame Shock and Fire Nova; Flametongue (build)
 118159,Glyph of Lava,Uncommon,202650,standard,,working (audit),,,,,
 55444,Glyph of Lava Lash,Rare,554046,standard,,working (audit),,,,,
 118135,Glyph of Lava Lash,Uncommon,202642,standard,,working (audit),,,,,
@@ -4284,7 +4284,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 275921,Gurubashi Tactics,Epic,201243,standard,,working (audit),,,,,
 913960,Hack and Slash,Rare,1175694,standard,,working (audit),,,,,
 852299,Hail of Arrows,Rare,404759,teaches-ok,,working (audit),,,,,
-982144,Hale Hath No Fury,Rare,1178907,standard,,working (audit),,,,,
+982144,Hale Hath No Fury,Rare,1178907,standard,,unverified,,,474-review-batch154.sql,,review batch 154: damage bonus added
 84689,Hallowed Flames,Epic,1176217,standard,,working (audit),,,,,
 1398211,Halo,Legendary,200111,teaches-ok,,working (audit),,,,,
 982120,Hammer from the Shadows,Rare,1178885,standard,,unverified,,,466-review-batch146.sql,,review batch 146: batch 146: Hammer damage on your Shadow Word: Pain
@@ -4625,7 +4625,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1567770,Lava Burn,Epic,201487,scripted,,working (audit),,,,,
 951480,Lava Flows,Rare,1175888,standard,,working (audit),,,,,
 273560,Lava Freeze,Epic,200968,scripted,,working (audit),,,,,
-1181180,Lava Ignition,Epic,201603,standard,,working (audit),,,,,
+1181180,Lava Ignition,Epic,201603,standard,,unverified,,,474-review-batch154.sql,,review batch 154: 30 percent Lava Lash damage; refresh of all ranks (build)
 965261,Lava Rush,Uncommon,1178469,standard,,unverified,review batch 36: rank 1 also fires on the CoA Lava Lash 1160103/1260103 (rule 200),,355-review-batch36.sql,,
 852087,Lava Smash,Rare,404547,teaches-ok,,working (audit),,,,,
 277930,Lava Surge,Epic,202410,standard,,working (audit),,,,,
@@ -4676,7 +4676,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852080,Lightbound Cleave,Rare,404540,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
 852053,Lightbound Shot,Rare,404513,teaches-ok,,working (audit),,,,,
 1181100,Lightburst,Epic,201592,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: stock Holy Fire added, buff used up by one Holy Nova (review batch 148, file 468)"
-997100,Lightning Cloud,Epic,132685,teaches-ok,,working (audit),,,,,
+997100,Lightning Cloud,Epic,132685,teaches-ok,,unverified,,,474-review-batch154.sql,,review batch 154: spell and attack power shares as in the text
 954035,Lightning Discharge,Epic,1178431,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: had no code; works like the talent (build)
 271665,Lightning Eclipses,Uncommon,200757,scripted,,unverified,,,473-review-batch153.sql,,review batch 153: CoA Lightning Bolt and Chain Lightning count
 1180160,Lightning Fangs,Epic,200922,scripted,,working (audit),,,,,
@@ -4761,7 +4761,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 275491,Master of Shadows,Epic,201200,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 439-review-batch119.sql; 449-review-batch129.sql,,review batch 119: now counts the strikes that replace Sinister Strike; review batch 129: review batch 129: counts Syndicate Sniper Shot as Ambush
 980046,Master of Shadows,Legendary,1178766,standard,,unverified,,,"patches/55-talent-fixes.ps1, 429-review-batch110.sql",,"review batch 110: fixed, awaiting an in-game test"
 103040,Masterful Slavery,Rare,1178391,standard,,working (audit),,,,,
-1572975,Mastery of Lightning,Epic,201481,standard,,working (audit),,,,,
+1572975,Mastery of Lightning,Epic,201481,standard,,unverified,,,474-review-batch154.sql,,review batch 154: doubles overload chance on crits and reaches both versions (build)
 852464,Mayhem,Rare,202948,teaches-ok,,working (audit),,,,,
 997078,Mechanical Arm,Epic,132679,teaches-ok,,working (audit),,,,,
 852416,Mechanical Arm,Rare,404876,teaches-ok,,working (audit),,,,,
@@ -4983,7 +4983,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852335,Nightmare Roots,Rare,404795,teaches-ok,,working (audit),,,,,
 852366,Nimble Mind,Rare,404826,teaches-ok,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: not in stances or forms, one Mind at a time (part build)"
 1180730,No Remorse,Epic,201539,standard,,working (audit),,,,,
-81093,Northern Winds,Epic,1175925,standard,,working (audit),,,,,
+81093,Northern Winds,Epic,1175925,standard,,unverified,,,474-review-batch154.sql,,review batch 154: speed added; CoA slow removed
 982097,Not on Holy Ground,Rare,1178863,standard,,unverified,,,464-review-batch144.sql,,review batch 144: 7% Corruption damage in your Consecration
 970155,Nurtured Embers,Uncommon,1178556,standard,,working (audit),,,,,
 933872,Nurturing Instinct,Rare,1175850,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: 5% a stack as the text says (was 7%)
@@ -5512,7 +5512,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997123,Shieldwall Soldier,Epic,134864,teaches-ok,,working (audit),,,,,
 1122816,Shifting Bark,Epic,200836,standard,,working (audit),,,,,
 1398187,Shimmer,Artifact,200083,teaches-ok,,unverified,,,450-review-batch130.sql,,"review batch 130: Shimmer it teaches is refused while channeling, as its text says"
-1180600,Shock Tactics,Epic,201516,standard,,unverified,,,473-review-batch153.sql,,"review batch 153: Stock shocks, Ice Shock, Frostflame Shock, Frost Blast and Stone Shard count"
+1180600,Shock Tactics,Epic,201516,standard,,unverified,,,473-review-batch153.sql; 474-review-batch154.sql,,"review batch 153: Stock shocks, Ice Shock, Frostflame Shock, Frost Blast and Stone Shard count; review batch 154: Lightning Bolt uses up the buff"
 982013,Shock and Swarm,Rare,1178784,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 982034,Shocking Cold,Rare,1178804,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 982121,Shocking Consumption,Rare,1178886,standard,,working (audit),,,,,
@@ -6164,7 +6164,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 956927,Unending Fury,Rare,1175910,standard,,working (audit),,,,,
 1398195,Unending Resolve,Artifact,200091,teaches-ok,,unverified,,,"428-review-batch109.sql, patch 55",,"review batch 109: pushback immunity live, 60% in Dark Apotheosis with the build"
 977785,Unfurling Time,Epic,1178628,standard,,working (audit),,,,,
-1590346,Ungrounded,Epic,200924,scripted,,working (audit),,,,,
+1590346,Ungrounded,Epic,200924,scripted,,unverified,,,474-review-batch154.sql,,"review batch 154: crit, mana and charge work; best Lightning Shield rank with the next build"
 918769,Unholy Power,Rare,1175773,standard,,working (audit),,,,,
 1318773,Unholy Power,Rare,1013795,standard,,working (audit),,,,,
 919616,Unleashed Fury,Rare,1175792,standard,,unverified,"review batch 62: pet damage part also reaches treant and mechanical pets (other kinds already through patch 22), only while Wildcard.PetTalentsAllKinds is 1; needs the build",,patches/55-talent-fixes.ps1,,

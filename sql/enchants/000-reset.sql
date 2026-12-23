@@ -75,6 +75,12 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
 (1151698, 0, 0, 0, 0, 0, 0, 0x3, 0x4, 0x2, 0x0, 0, 0, 33, 1000, 0),
 (1151700, 0, 0, 0, 0, 0, 0, 0x3, 0x4, 0x2, 0x0, 0, 0, 66, 1000, 0),
 (1151701, 0, 0, 0, 0, 0, 0, 0x3, 0x4, 0x2, 0x0, 0, 0, 100, 1000, 0);
+-- Core proc rows that file 474 replaces (Lightning Mastery -16578 and Shamanism -62097), with the core's values.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-16578, 0, 11, 0x3, 0x2000, 0x0, 0x10000, 0x1, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0),
+(-62097, 8, 0, 0x0, 0x0, 0x0, 0x10010, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0);
 -- Core proc row that file 353 replaces (Inducing Trauma 281528), with the core's values.
 INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
@@ -378,9 +384,9 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
 -- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455,
--- 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472 and 473), listed in wcme_owned as
--- core_script.
-DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'spell_rog_glyph_of_backstab', 'spell_rog_nerves_of_steel', 'spell_pal_aura_mastery', 'spell_pal_improved_lay_of_hands', 'spell_pal_divine_sacrifice', 'spell_pri_improved_spirit_tap', 'spell_wildcard_opener_consume', 'spell_dru_predatory_strikes', 'spell_hun_glyph_of_arcane_shot', 'spell_ascension_reborn_proc_trigger_spell', 'aura_hero_mage_power_surge_mana_shield', 'spell_mage_magic_absorption', 'aura_wildcard_waking_nightmare', 'spell_dk_death_coil', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
+-- 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473 and 474), listed in
+-- wcme_owned as core_script.
+DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'spell_rog_glyph_of_backstab', 'spell_rog_nerves_of_steel', 'spell_sha_clearcasting', 'spell_sha_elemental_focus', 'spell_pal_aura_mastery', 'spell_pal_improved_lay_of_hands', 'spell_pal_divine_sacrifice', 'spell_pri_improved_spirit_tap', 'spell_wildcard_opener_consume', 'spell_dru_predatory_strikes', 'spell_hun_glyph_of_arcane_shot', 'spell_ascension_reborn_proc_trigger_spell', 'aura_hero_mage_power_surge_mana_shield', 'spell_mage_magic_absorption', 'aura_wildcard_waking_nightmare', 'spell_dk_death_coil', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
     'spell_warr_execute', 'spell_warr_bloodthirst', 'aura_ascension_ancient_war', 'aura_ascension_backtrack',
@@ -1038,3 +1044,6 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 -- Spell groups we add (file 469: Spirit Tap does not stack with similar effects), ids 2191700 and 2191701.
 DELETE FROM `spell_group` WHERE `id` IN (2191700, 2191701);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2191700, 2191701);
+-- The Greater Fire Elemental's levels 1 to 67 (file 474 fills them in), as the core ships them.
+UPDATE `pet_levelstats` SET `hp` = 1, `mana` = 1, `armor` = 1, `str` = 1, `agi` = 1, `sta` = 1, `inte` = 1, `spi` = 1
+    WHERE `creature_entry` IN (15438, 1115438) AND `level` BETWEEN 1 AND 67;

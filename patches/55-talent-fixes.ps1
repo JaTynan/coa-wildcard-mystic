@@ -61539,3 +61539,388 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 154 group A (25 Dec 2026). Its sql/enchants file (474) holds the data half.
+# - Elemental Focus: the CoA Clearcasting makes the next 3 damage or healing spells cheaper, of any class. Its class flags
+#   named shaman spells only.
+# - Elemental Mastery, Lava Burst and Flame Ascendance: an enchant that takes time off one version's cooldown does so for
+#   the other version too.
+# - Mastery of Lightning (Mystic Enchant): a critical strike doubles the chance of both versions of Lightning Overload.
+# - Lava Ignition (Mystic Enchant): Lava Lash refreshes every Flame Shock of yours on the target, of any rank or version,
+#   Frostflame Shock included, and spreads one. It looked for rank 1 of the CoA version, whoever cast it.
+# - Ascending Flames (Mystic Enchant): Flame Shock's first hit deals 50% more to a target that has yours already.
+# - Glyph of Lava (Rare): Flametongue hits gain 10% of spell power. Their damage is worked out in the script, which no
+#   modifier reaches.
+Write-Host "Patch: ability review batch 154 group A (Elemental Focus, Elemental Mastery, Flame Shock enchants)"
+& {
+function Edit-B154A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B154A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    @(@'
+void Spell::EffectAscensionSpreadAura(SpellEffIndex effIndex)
+{
+'@, @'
+// Wildcard (patch 55): the caster's own Flame Shocks on a target: stock, CoA and Frostflame Shock, any rank. Lava
+// Ignition names rank 1 of the CoA version (review batch 154).
+static constexpr int32 WcmeCoAFlameShock = 1108050;
+
+static std::vector<Aura*> WcmeOwnFlameShocks(Unit const* target, ObjectGuid caster)
+{
+    constexpr uint32 flameShockFlag = 0x10000000;
+    std::vector<Aura*> found;
+    for (AuraEffect const* flames : target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+        if (flames->GetCasterGUID() == caster && flames->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_SHAMAN &&
+            (flames->GetSpellInfo()->SpellFamilyFlags[0] & flameShockFlag))
+            found.push_back(flames->GetBase());
+    return found;
+}
+
+void Spell::EffectAscensionSpreadAura(SpellEffIndex effIndex)
+{
+'@),
+    @(@'
+    Aura* source = unitTarget->GetAuraOfRankedSpellOrTwin(effect.TriggerSpell, caster->GetGUID());
+'@, @'
+    Aura* source = unitTarget->GetAuraOfRankedSpellOrTwin(effect.TriggerSpell, caster->GetGUID());
+    if (!source && effect.TriggerSpell == uint32(WcmeCoAFlameShock))
+        if (std::vector<Aura*> const flames = WcmeOwnFlameShocks(unitTarget, caster->GetGUID()); !flames.empty())
+            source = flames.front();
+'@),
+    @(@'
+    // Wildcard (patch 55): what shortens Bestial Wrath shortens its CoA copy too (review batch 137).
+'@, @'
+    // Wildcard (patch 55): the stock and CoA Elemental Mastery, Lava Burst and Flame Ascendance (review batch 154).
+    static constexpr std::pair<int32, uint32> OtherVersions[] = { { 16166, 1116166 }, { 1116166, 16166 },
+        { 51505, 1151505 }, { 1151505, 51505 }, { 760000, 2110000 }, { 2110000, 760000 } };
+    for (auto const& [named, other] : OtherVersions)
+        if (effect.MiscValue == named)
+            ModifyAscensionCooldown(player, other, damage, effect.MiscValueB != 0);
+    // Wildcard (patch 55): what shortens Bestial Wrath shortens its CoA copy too (review batch 137).
+'@),
+    @(@'
+    Aura* aura = target->GetAura(effect.MiscValue);
+    if (!aura)
+        return;
+'@, @'
+    // Wildcard (patch 55): Lava Ignition refreshes every Flame Shock of the caster on the target, Frostflame Shock
+    // included (review batch 154).
+    if (effect.MiscValue == WcmeCoAFlameShock && damage <= 1 && !effect.MiscValueB)
+    {
+        for (Aura* flames : WcmeOwnFlameShocks(target, m_caster->GetGUID()))
+            flames->RefreshDuration();
+        return;
+    }
+
+    Aura* aura = target->GetAura(effect.MiscValue);
+    if (!aura)
+        return;
+'@)
+)
+Edit-B154A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+    DoneTotalMod *= WcmeExsanguinateOnPlayers(this, victim, spellProto, damagetype == DOT);
+'@, @'
+    DoneTotalMod *= WcmeExsanguinateOnPlayers(this, victim, spellProto, damagetype == DOT);
+
+    // Wildcard (patch 55): Ascending Flames, the first hit of Flame Shock on a target that has yours already. This runs
+    // before the new one lands (review batch 154).
+    constexpr uint32 FlameShockFlag = 0x10000000;
+    if (damagetype == SPELL_DIRECT_DAMAGE && spellProto->SpellFamilyName == SPELLFAMILY_SHAMAN &&
+        (spellProto->SpellFamilyFlags[0] & FlameShockFlag))
+        if (AuraEffect const* flames = GetAuraEffect(1181370, EFFECT_1))
+            if (victim->GetAuraEffect(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_SHAMAN, FlameShockFlag, 0, 0, GetGUID()))
+                AddPct(DoneTotalMod, flames->GetAmount());
+'@)
+)
+Edit-B154A 'core/src/server/scripts/Spells/spell_shaman.cpp' @(
+    @(@'
+            chance *= 3.0f;
+'@, @'
+        {
+            chance *= 3.0f;
+            // Wildcard (patch 55): Mastery of Lightning doubles it on a critical strike (review batch 154).
+            if (GetTarget()->HasAura(1572975))
+                chance *= 2.0f;
+        }
+'@),
+    @(@'
+        float const spCoeff = 0.03811f;
+        spellPowerBonus *= spCoeff * attackSpeed;
+
+        int32 totalDamage = int32(fireDamage + spellPowerBonus);
+'@, @'
+        // Wildcard (patch 55): the Rare Glyph of Lava, 10% of spell power for each hit (review batch 154).
+        float const glyphBonus = player->GetAura(55454) ? spellPowerBonus * 0.1f : 0.0f;
+
+        float const spCoeff = 0.03811f;
+        spellPowerBonus *= spCoeff * attackSpeed;
+
+        int32 totalDamage = int32(fireDamage + spellPowerBonus + glyphBonus);
+'@)
+)
+Edit-B154A 'core/src/server/coa/AscensionWarcraftRebornShaman.cpp' @(
+    , @(@'
+        float const wanted = withoutConductor * float(LIGHTNING_OVERLOAD_PCT) / 100.0f + 25.0f * conductor;
+'@, @'
+        float wanted = withoutConductor * float(LIGHTNING_OVERLOAD_PCT) / 100.0f + 25.0f * conductor;
+        // Wildcard (patch 55): Mastery of Lightning doubles it on a critical strike (review batch 154).
+        if ((eventInfo.GetHitMask() & PROC_EX_CRITICAL_HIT) && GetTarget()->HasAura(1572975))
+            wanted *= 2.0f;
+'@)
+)
+Edit-B154A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 154 group A. The CoA Clearcasting is for damage and healing spells of every
+// class; the class flags name shaman spells only.
+namespace WcmeB154A
+{
+static constexpr uint32 CoAClearcasting = 1116246;
+
+// Holy Shock, Penance, Death Coil: a scripted effect on a unit, and no aura.
+bool IsScriptedStrikeOrHeal(SpellInfo const* spell)
+{
+    if (!spell->NeedsExplicitUnitTarget() ||
+        !(spell->HasEffect(SPELL_EFFECT_DUMMY) || spell->HasEffect(SPELL_EFFECT_SCRIPT_EFFECT)))
+        return false;
+    for (SpellEffectInfo const& effect : spell->GetEffects())
+        if (effect.IsAura())
+            return false;
+    return true;
+}
+
+bool IsManaDamageOrHeal(SpellInfo const* spell)
+{
+    return spell->PowerType == POWER_MANA && (spell->ManaCost || spell->ManaCostPercentage) &&
+        (WcmeB90B::HasDamagingPart(spell, 2) || WcmeB148A::HealsOrHarms(spell, false) || IsScriptedStrikeOrHeal(spell));
+}
+}
+
+class wcme_b154a_clearcasting : public GlobalScript
+{
+public:
+    wcme_b154a_clearcasting() : GlobalScript("wcme_b154a_clearcasting", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (affected || !affect || affect->Id != WcmeB154A::CoAClearcasting || !check || !mod ||
+            mod->op != SPELLMOD_COST)
+            return;
+        affected = WcmeB154A::IsManaDamageOrHeal(check);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b154a_clearcasting();
+'@)
+)
+}
+
+# ---- Ability review, batch 154 group B (25 Dec 2026). Its sql/enchants file (474) holds the data half.
+# - Lightning Mastery rank 3 (16580): goes by the class flags of Lightning Bolt, Chain Lightning and Thunderstorm, as ranks
+#   1 and 2 do, so the Lightning Overload copies and the abilities that use their bonuses count too.
+# - Thunderstorm: its mana comes in every form and stance of a Hero, also while the power bar shows rage or energy.
+#   Controlled Storm (977722, Mystic Enchant) stops its knockback.
+# - Ungrounded (1590346, Mystic Enchant): its mana comes in every form and stance too, and Earth Shock casts the highest
+#   Lightning Shield you know instead of rank 1.
+# - Totem Master: Fire (81445 and 1581586, Mystic Enchants): the mana cost change reaches every Fire Totem.
+# - Stoneclaw (1590425, taught by the Mystic Enchant 1590422) sets off Totemic Bond and Glyph of Stoneclaw Totem, as its
+#   text says. The glyph's shield is worked out from the highest Stoneclaw Totem rank of your level.
+Write-Host "Patch: ability review batch 154 group B (Lightning Mastery, Thunderstorm, Ungrounded, Totem Master: Fire, Stoneclaw)"
+& {
+function Edit-B154B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B154B 'core/src/server/coa/AscensionSkillcardProcRules.h' @(
+    , @(@'
+            return direct && event.Critical && (named("Lightning Bolt") || named("Chain Lightning") ||
+'@, @'
+            return direct && event.Critical && (event.Qualified || named("Lightning Bolt") || named("Chain Lightning") ||
+'@)
+)
+Edit-B154B 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    , @(@'
+        case 282279: result.Qualified = info && info->SpellFamilyName == SPELLFAMILY_PALADIN; break;
+'@, @'
+        case 282279: result.Qualified = info && info->SpellFamilyName == SPELLFAMILY_PALADIN; break;
+        // Wildcard (patch 55): Lightning Bolt, Chain Lightning, Thunderstorm by class flag (review batch 154)
+        case 16580:
+            result.Qualified = info && info->SpellFamilyName == SPELLFAMILY_SHAMAN &&
+                ((info->SpellFamilyFlags[0] & 0x3) || (info->SpellFamilyFlags[1] & 0x2000));
+            break;
+'@)
+)
+Edit-B154B 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    @(@'
+            (m_spellInfo->Id >= 411113 && m_spellInfo->Id <= 411117) ||
+'@, @'
+            (m_spellInfo->Id >= 411113 && m_spellInfo->Id <= 411117) ||
+            m_spellInfo->Id == 1590349 || // Ungrounded (review batch 154)
+'@),
+    @(@'
+        && !(m_spellInfo->Id == 812520 && unitTarget->getClass() == CLASS_HERO))
+'@, @'
+        // and Thunderstorm's (review batch 154)
+        && !(unitTarget->getClass() == CLASS_HERO && (m_spellInfo->Id == 812520 ||
+            (m_spellInfo->SpellFamilyName == SPELLFAMILY_SHAMAN && (m_spellInfo->SpellFamilyFlags[1] & 0x2000)))))
+'@)
+)
+Edit-B154B 'core/src/server/scripts/Spells/spell_shaman.cpp' @(
+    , @(@'
+        if (GetCaster()->HasAuraOrTwin(SPELL_SHAMAN_GLYPH_OF_THUNDERSTORM) || GetCaster()->HasAura(118654))
+'@, @'
+        // 977722 is Controlled Storm (review batch 154).
+        if (GetCaster()->HasAuraOrTwin(SPELL_SHAMAN_GLYPH_OF_THUNDERSTORM) || GetCaster()->HasAura(118654) ||
+            GetCaster()->HasAura(977722))
+'@)
+)
+Edit-B154B 'core/src/server/coa/AscensionWarcraftRebornShaman.cpp' @(
+    , @(@'
+        if (!spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_SHAMAN || !spellInfo->HasEffect(SPELL_EFFECT_SUMMON))
+            return false;
+'@, @'
+        // Wildcard (patch 55): Stoneclaw (1590425) counts as Stoneclaw Totem (review batch 154).
+        if (!spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_SHAMAN ||
+            (!spellInfo->HasEffect(SPELL_EFFECT_SUMMON) && spellInfo->Id != 1590425))
+            return false;
+'@)
+)
+Edit-B154B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Ungrounded (1590346, review batch 154): Earth Shock casts the highest Lightning Shield you know.
+class spell_wcme_b154b_ungrounded : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b154b_ungrounded);
+
+    static constexpr uint32 LightningShield = 324;
+    static constexpr uint32 LightningShieldCoA = 1100324;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ LightningShield, LightningShieldCoA });
+    }
+
+    static uint32 HighestKnown(Player const* player)
+    {
+        uint32 best = 0;
+        uint8 bestRank = 0;
+        for (uint32 first : { LightningShieldCoA, LightningShield })
+            for (uint32 id = sSpellMgr->GetLastSpellInChain(first); id; id = sSpellMgr->GetPrevSpellInChain(id))
+                if (player->HasSpell(id))
+                {
+                    if (uint8 const rank = sSpellMgr->GetSpellRank(id); !best || rank > bestRank)
+                    {
+                        best = id;
+                        bestRank = rank;
+                    }
+                    break;
+                }
+        return best ? best : LightningShieldCoA;
+    }
+
+    void CastShield(AuraEffect const* effect, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        if (Player* player = GetTarget()->ToPlayer())
+            player->CastSpell(player, HighestKnown(player), true, nullptr, effect);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b154b_ungrounded::CastShield, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// Wildcard (patch 55): Stoneclaw (1590425, review batch 154): Glyph of Stoneclaw Totem shields you as it does for the
+// totem of your level.
+class spell_wcme_b154b_stoneclaw : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b154b_stoneclaw);
+
+    static constexpr uint32 GlyphOfStoneclawTotem = 63298;
+    static constexpr uint32 StoneclawAbsorb = 55277;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ GlyphOfStoneclawTotem, StoneclawAbsorb });
+    }
+
+    // What each rank of Stoneclaw Totem shields your totems for (55328 to 55335, 55278, 58589 to 58591), by its level.
+    static int32 TotemShield(uint8 level)
+    {
+        static constexpr std::pair<uint8, int32> Ranks[] = { { 78, 1085 }, { 75, 990 }, { 71, 875 }, { 67, 460 },
+            { 58, 330 }, { 48, 244 }, { 38, 170 }, { 28, 108 }, { 18, 58 } };
+        for (auto const& [rankLevel, shield] : Ranks)
+            if (level >= rankLevel)
+                return shield;
+        return 21;
+    }
+
+    void ShieldCaster()
+    {
+        Unit* caster = GetCaster();
+        if (AuraEffect const* glyph = caster->GetAuraEffect(GlyphOfStoneclawTotem, EFFECT_0))
+            caster->CastCustomSpell(StoneclawAbsorb, SPELLVALUE_BASE_POINT0,
+                TotemShield(caster->GetLevel()) * glyph->GetAmount(), caster, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b154b_stoneclaw::ShieldCaster);
+    }
+};
+
+// Wildcard (patch 55): Totem Master: Fire (81445 and 1581586, review batch 154): the mana cost of every Fire Totem. The
+// class flags name Searing and Magma Totem only.
+class wcme_b154b_spell_mods : public GlobalScript
+{
+public:
+    wcme_b154b_spell_mods() : GlobalScript("wcme_b154b_spell_mods", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* mod,
+        bool& affected) override
+    {
+        constexpr int32 FireTotemProperties = 63; // SummonProperties.dbc
+        if (affected || !affect || !check || !mod || mod->op != SPELLMOD_COST ||
+            (affect->Id != 81445 && affect->Id != 1581586))
+            return;
+        affected = check->SpellFamilyName == SPELLFAMILY_SHAMAN &&
+            check->Effects[EFFECT_0].Effect == SPELL_EFFECT_SUMMON &&
+            check->Effects[EFFECT_0].MiscValueB == FireTotemProperties;
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b154b_ungrounded);
+    RegisterSpellScript(spell_wcme_b154b_stoneclaw);
+    new wcme_b154b_spell_mods();
+'@)
+)
+}
