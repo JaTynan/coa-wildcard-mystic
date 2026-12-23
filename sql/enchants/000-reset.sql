@@ -42,6 +42,17 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
     `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (275235, 0, 8, 0x2, 0, 0, 0x10, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 0, 0);
+-- Core proc rows that file 461 replaces (Combustion 11129 and its CoA copy 1111129) or removes (CoA Blazing Speed -1131641),
+-- with the core's values.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(11129, 4, 3, 0x8C00017, 0x31048, 0, 0, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 3),
+(1111129, 4, 3, 0x8C00017, 0x31048, 0, 0, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 3),
+(-1131641, 0, 0, 0, 0, 0, 680, 0x0, 0x0, 0x0, 0x0, 0, 0, 0, 0, 0);
+-- Core binding that file 461 removes (CoA Blazing Speed 1131641), as the core ships it.
+INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-1131641, 'spell_mage_blazing_speed');
 -- Core proc row that file 353 replaces (Inducing Trauma 281528), with the core's values.
 INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
@@ -56,6 +67,13 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 (-1111213, 0, 3, 0x0, 0x0, 0x0, 0x0, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
 (12536, 0, 3, 0x20C21AF7, 0x29040, 0x0, 0x0, 0x0, 0x1, 0x0, 0xC, 0, 0, 0, 0, 0),
 (1112536, 0, 3, 0x20C21AF7, 0x29040, 0x0, 0x0, 0x0, 0x1, 0x0, 0xC, 0, 0, 0, 0, 0);
+-- Core proc row and bindings that file 461 replaces (CoA Magic Absorption -1129441), with the core's values.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-1129441, 0, 0, 0, 0, 0, 0, 0x7, 0x0, 0x8, 0x0, 0, 0, 0, 1000, 0);
+INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-1129441, 'spell_ascension_reborn_magic_absorption'), (-1129441, 'spell_mage_magic_absorption');
 -- Core proc rows that file 444 replaces (Hydromancer 272057 and its Doused 272029), with the core's values.
 INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
@@ -324,8 +342,8 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
 -- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455,
--- 456, 457, 458, 459 and 460), listed in wcme_owned as core_script.
-DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'spell_dru_predatory_strikes', 'spell_hun_glyph_of_arcane_shot', 'spell_ascension_reborn_proc_trigger_spell', 'aura_wildcard_waking_nightmare', 'spell_dk_death_coil', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
+-- 456, 457, 458, 459, 460 and 461), listed in wcme_owned as core_script.
+DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'spell_dru_predatory_strikes', 'spell_hun_glyph_of_arcane_shot', 'spell_ascension_reborn_proc_trigger_spell', 'aura_hero_mage_power_surge_mana_shield', 'spell_mage_magic_absorption', 'aura_wildcard_waking_nightmare', 'spell_dk_death_coil', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
     'spell_warr_execute', 'spell_warr_bloodthirst', 'aura_ascension_ancient_war', 'aura_ascension_backtrack',
