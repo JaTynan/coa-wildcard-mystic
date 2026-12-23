@@ -15,10 +15,13 @@ const Wildcard = (() => {
       ["addons", "addons.html", "Addons"],
     ]],
     ["Wiki", [
-      ["wildcard", "wildcard.html", "Abilities and talents"],
-      ["enchants", "enchants.html", "Mystic Enchants"],
-      ["racials", "racials.html", "Racials"],
-      ["pets", "pets.html", "Tameable pets"],
+      ["wiki", "wiki.html", "Wiki home"],
+      ["wiki-abilities", "wiki.html#abilities", "Abilities"],
+      ["wiki-talents", "wiki.html#talents", "Talents"],
+      ["wiki-enchants", "wiki.html#enchants", "Mystic Enchants"],
+      ["wiki-races", "wiki.html#races", "Races"],
+      ["wiki-pets", "wiki.html#pets", "Pets"],
+      ["wiki-guides", "wiki.html#guides", "Guides"],
     ]],
     ["Tools", [
       ["planner", "planner.html", "Build Planner"],
@@ -33,7 +36,7 @@ const Wildcard = (() => {
       if (key === "class") node.className = value;
       else node.setAttribute(key, value === true ? "" : value);
     }
-    for (const child of children.flat()) {
+    for (const child of children.flat(Infinity)) {
       if (child !== null && child !== undefined) node.append(child.nodeType ? child : String(child));
     }
     return node;
@@ -64,6 +67,7 @@ const Wildcard = (() => {
         close(menu);
         toggle(menu, open);
       });
+      menu.panel.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });  // a link within the same page
       return el("div", { class: "nav-group" }, menu.button, menu.panel);
     }));
     nav.addEventListener("keydown", (e) => {
@@ -256,17 +260,19 @@ const Wildcard = (() => {
   function changeItem(item) {
     const li = el("li", { class: "change" + (item.type ? " " + item.type : "") });
     const c = item.change;
+    // A wiki page's own history leaves the subject out: it is the page's title.
+    const lead = (subject) => (subject ? [el("b", { class: "change-subject" }, subject), ": "] : []);
     if (item.condition) li.append(el("i", { class: "change-when" }, "[" + item.condition + "]"), " ");
     if (c && c.before && c.after) {
       const arrow = c.direction === "up" ? "\u25B2 " : c.direction === "down" ? "\u25BC " : "";
       const verb = c.direction === "up" ? " increased to " : c.direction === "down" ? " reduced to " : " now ";
       const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
       const stat = c.stat ? capital(c.stat) + verb : capital(verb.trim()) + " ";
-      li.append(el("b", { class: "change-subject" }, item.subject), ": ", stat,
+      li.append(...lead(item.subject), stat,
                 el("span", { class: "change-new" }, arrow + c.after), " ",
                 el("span", { class: "change-old" }, "(was " + c.before + ")"), ".");
     } else if (item.detail) {
-      li.append(el("b", { class: "change-subject" }, item.subject), ": ", ...withNumbers(item.detail),
+      li.append(...lead(item.subject), ...withNumbers(item.detail),
                 sentenceEnd(item.detail));
     } else li.append(...withNumbers(item.subject), sentenceEnd(item.subject));
     if (item.note) li.append(el("div", { class: "note change-note" }, "Developers' notes: " + item.note));

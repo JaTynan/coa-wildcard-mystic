@@ -58,6 +58,7 @@
   .addrow { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; margin-top: 4px; }
   .addrow .lead { color: var(--muted); font-size: 12px; margin-right: 2px; }
   .side { display: flex; flex-direction: column; gap: var(--space-1); align-items: flex-end; }
+  .wiki-link { display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; }
   .small { font: inherit; font-size: 13px; color: var(--accent); background: none; border: 1px solid var(--accent-line);
            border-radius: var(--radius-sm); padding: 3px 10px; min-height: 30px; cursor: pointer; white-space: nowrap; }
   .small:hover { background: var(--accent-soft); color: var(--bright); }
@@ -512,7 +513,10 @@ function resultRow(g, typed, why) {
   const info = el("div", {}, el("div", { class: "name" }, ...highlight(g.name, typed)),
     el("div", { class: "where" }, where || "Mystic Enchant"), g.line ? el("div", { class: "line" }, g.line) : null, why || null,
     el("div", { class: "addrow" }, el("span", { class: "lead" }, "Add as"), marks));
-  const li = el("li", { class: "result" + (taken(g) ? " taken" : ""), draggable: "true" }, icon, info, el("div", { class: "side" }, plan));
+  const first = g.entries[0];
+  const wiki = el("a", { class: "wiki-link", href: first ? `wiki.html#${first.talent ? "talent" : "ability"}/${first.id}` : `wiki.html#enchant/${g.enchants[0].spell}`,
+    "aria-label": g.name + " in the wiki", title: "Every rank, its status and its change history" }, "Wiki");
+  const li = el("li", { class: "result" + (taken(g) ? " taken" : ""), draggable: "true" }, icon, info, el("div", { class: "side" }, plan, wiki));
   li.addEventListener("dragstart", (event) => {
     const [kind, id] = g.entries.length ? ["entry", g.entries[0].id] : ["enchant", g.enchants[0].spell];
     event.dataTransfer.setData("text/plain", kind + ":" + id);

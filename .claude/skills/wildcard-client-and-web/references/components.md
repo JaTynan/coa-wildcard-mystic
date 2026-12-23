@@ -143,10 +143,13 @@ archive link taken from `launcher-local.json`. Never write the link into this fi
 | `how-to-play.html` | `how-to-play` | static (screenshots in `images/`) |
 | `server.html` | `server` | `/api/status`, `manifest.json`, `launcher.json` |
 | `leaderboards.html` | `leaderboards` | `/api/status` (`leaderboards`) |
-| `pets.html` | `pets` | `https://join.jtlab.cc/api/pets` |
+| `wiki.html` | `wiki` | the tooltip files, `wiki-details.json`, `wiki-history.json`, `wiki-articles.json`, `ability-status.json`, `enchant-status.json`, `https://join.jtlab.cc/api/pets` |
+| `planner.html` | `planner` | the tooltip files, `build-rules.json`, `builds.json`, `build-guides.json` |
+| `sim.html` | `sim` | `sim-data.json`, `build-rules.json` |
+| `wildcard.html`, `enchants.html`, `racials.html`, `pets.html`, `planner-next.html` | - | only send old links to the wiki or the Build Planner |
 | `changes.html` | `changes` | `changelog.json` |
 
-`site.js` builds the header, menu (`PAGES` list), footer and the live "Online · N playing" pill on every page; it
+`site.js` builds the header, menu (`NAV` list), footer and the live "Online · N playing" pill on every page; it
 fetches `https://join.jtlab.cc/api/status` once per page and again every 60 seconds. Pages build their content with
 `el(...)` and `textContent`, so text from the server is never inserted as HTML.
 

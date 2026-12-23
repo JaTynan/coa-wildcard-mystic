@@ -249,10 +249,16 @@ function Get-ChangelogText($Entry) {
 }
 
 # Pulls: GitHub's closed pull requests (number, title, body, merged_at). Returns the changelog object.
-# Windows PowerShell may already have turned a GitHub date into a DateTime; otherwise parse GitHub's ISO text.
+# Every day on the site is a day in Sydney, where the server runs, whatever this computer's own time zone is.
+$changelogZone = try { [TimeZoneInfo]::FindSystemTimeZoneById('AUS Eastern Standard Time') }
+                 catch { [TimeZoneInfo]::FindSystemTimeZoneById('Australia/Sydney') }
+function Get-ServerTime { [TimeZoneInfo]::ConvertTimeFromUtc([datetime]::UtcNow, $changelogZone) }
+
+# PowerShell may already have turned a GitHub date into a DateTime; otherwise parse GitHub's ISO text.
 function ConvertFrom-GitHubDate($Value) {
-    if ($Value -is [datetime]) { return $Value.ToLocalTime() }
-    [DateTimeOffset]::Parse([string] $Value, [Globalization.CultureInfo]::InvariantCulture).ToLocalTime().DateTime
+    if ($Value -is [datetime]) { $utc = $Value.ToUniversalTime() }
+    else { $utc = [DateTimeOffset]::Parse([string] $Value, [Globalization.CultureInfo]::InvariantCulture).UtcDateTime }
+    [TimeZoneInfo]::ConvertTimeFromUtc($utc, $changelogZone)
 }
 
 # The patch night that installs a build published at $Published: the same morning before 3:30 am, else the next one.
@@ -285,17 +291,14 @@ function Get-BuildLiveDate([datetime] $Merged, [string] $MergeCommit, $Builds, [
     $expected
 }
 
-# Pulls: GitHub's closed pull requests (number, title, body, merged_at, merge_commit_sha); Releases: its releases, to
-# date changes that wait for a server build by the day that build goes live. Returns the changelog object.
-function New-WildcardChangelog($Pulls, [int] $Days = 7, [hashtable] $Notes = @{}, [datetime] $Now = (Get-Date),
-                               $Releases = @(), [string] $Core = '') {
-    $since = $Now.Date.AddDays(1 - $Days)
-    $builds = Get-WildcardBuilds $Releases $Core
-    $entries = New-Object Collections.Generic.List[object]
+# Every changelog entry of the given pull requests, dated by the day it reaches players (.merged). Pulls: GitHub's
+# closed pull requests (number, title, body, merged_at, merge_commit_sha); Builds: from Get-WildcardBuilds, to date
+# changes that wait for a server build by the day that build goes live.
+function Get-DatedEntries($Pulls, [hashtable] $Notes, [datetime] $Now, $Builds, [datetime] $Since) {
     foreach ($pull in $Pulls) {
         if (-not $pull.merged_at) { continue }
         $merged = ConvertFrom-GitHubDate $pull.merged_at
-        if ($merged -lt $since.AddDays(-3)) { continue }
+        if ($merged -lt $Since.AddDays(-3)) { continue }
         $number = [int] $pull.number
         $lines = $null
         if ($Notes.ContainsKey($number)) { $lines = [string[]] $Notes[$number].ToArray() }
@@ -303,16 +306,86 @@ function New-WildcardChangelog($Pulls, [int] $Days = 7, [hashtable] $Notes = @{}
             $live = $merged
             if ($entry.condition -match $changelogNextBuild) {
                 $rest = $Matches.rest
-                $live = Get-BuildLiveDate $merged ([string] $pull.merge_commit_sha) $builds $Now
+                $live = Get-BuildLiveDate $merged ([string] $pull.merge_commit_sha) $Builds $Now
                 $entry.condition = ''
                 if ($rest -match '(?i)\bclient patch\b') { $entry.condition = 'Needs the client patch update' }
             }
-            if ($live -lt $since) { continue }
+            if ($live -lt $Since) { continue }
             $entry | Add-Member -NotePropertyName merged -NotePropertyValue $live
             $entry | Add-Member -NotePropertyName number -NotePropertyValue $number
-            $entries.Add($entry)
+            $entry
         }
     }
+}
+
+# The flat rows behind the wiki's change histories (tooltips\wiki_history.py matches them to abilities, talents and
+# enchants): one row per entry, internal ones left out. Unlike the weekly page this can reach back months, over
+# several cores, so builds made before the installed core's first one count whatever core they were for.
+function New-WildcardHistory($Pulls, [hashtable] $Notes = @{}, [datetime] $Now = (Get-ServerTime), $Releases = @(), [string] $Core = '') {
+    $builds = @(Get-WildcardBuilds $Releases $Core)
+    if ($Core -and $builds.Count) {
+        $first = $builds[0].built
+        $builds = @(Get-WildcardBuilds $Releases '' | Where-Object { $_.built -lt $first }) + $builds
+    }
+    $rows = foreach ($entry in @(Get-DatedEntries $Pulls $Notes $Now $builds ([datetime] '2000-01-01'))) {
+        if ($entry.type -eq 'internal') { continue }
+        $row = [ordered] @{ date = $entry.merged.ToString('yyyy-MM-dd'); number = $entry.number; type = $entry.type
+                            area = $entry.area; group = $entry.group; subject = $entry.subject; detail = $entry.detail }
+        if ($entry.note) { $row.note = $entry.note }
+        if ($entry.change) { $row.stat = $entry.change.stat; $row.before = $entry.change.before; $row.after = $entry.change.after }
+        [pscustomobject] $row
+    }
+    @($rows | Sort-Object date, number)
+}
+
+# The merged pull requests and releases the changelog needs, straight from GitHub: everything updated since $Since, a
+# page of 100 at a time (one page was not enough for a week: 126 merges in the week to 23 Dec), and every release.
+# $UpdatedSince: stop once a page's last item is older. Not a script block: patch night calls Publish with &, and a
+# block closed over a variable cannot see the functions of a script run that way.
+function Get-GitHubPages([string] $Url, $UpdatedSince = $null, [int] $MaxPages = 30) {
+    for ($page = 1; $page -le $MaxPages; $page++) {
+        # Windows PowerShell hands back a top-level JSON array as ONE object; assigning it directly (no @(), which
+        # would nest it) keeps the array itself, so foreach sees each item.
+        $items = Invoke-RestMethod -UseBasicParsing -TimeoutSec 30 -Headers @{ 'User-Agent' = 'wildcard-site' } -Uri "$Url&per_page=100&page=$page"
+        $count = 0
+        foreach ($item in $items) { $count++; $last = $item; $item }
+        if ($count -lt 100) { return }
+        if ($null -ne $UpdatedSince -and (ConvertFrom-GitHubDate $last.updated_at) -lt $UpdatedSince) { return }
+    }
+    if ($null -ne $UpdatedSince) { throw "more than $MaxPages pages on GitHub since $($UpdatedSince.ToString('yyyy-MM-dd')): run Update-ChangeArchive.ps1" }
+}
+
+function Get-WildcardPulls([string] $Repo, [datetime] $Since) {
+    Get-GitHubPages "https://api.github.com/repos/$Repo/pulls?state=closed&base=main&sort=updated&direction=desc" $Since
+}
+
+# The newest day in the committed change archive (tooltips\change-archive.jsonl, sorted by day), or $null. The rows
+# with number 0 are the 23 December backfill of undated batch repairs and say nothing about where the archive ends.
+function Get-ChangeArchiveEnd([string] $Path) {
+    if (-not (Test-Path $Path)) { return $null }
+    $last = Get-Content $Path -Encoding UTF8 | Where-Object { $_ -notmatch '"number":0,' -and $_ -match '^\{"date":"(\d{4}-\d\d-\d\d)"' } |
+        Select-Object -Last 1
+    if (-not $last) { return $null }
+    [datetime]::ParseExact($last.Substring(9, 10), 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+}
+
+# Where to read GitHub from for the wiki's histories: well before the archive ends, because a change that waits for a
+# server build keeps moving to "tomorrow" until a build has it, while the archive's end moves past it.
+function Get-HistoryStart([string] $ArchiveFile) {
+    $end = Get-ChangeArchiveEnd $ArchiveFile
+    if ($end) { $end.AddDays(-45) } else { [datetime] '2026-10-01' }
+}
+
+function Get-WildcardReleases([string] $Repo) {
+    Get-GitHubPages "https://api.github.com/repos/$Repo/releases?" $null 5
+}
+
+# Returns the changelog object of the weekly page.
+function New-WildcardChangelog($Pulls, [int] $Days = 7, [hashtable] $Notes = @{}, [datetime] $Now = (Get-ServerTime),
+                               $Releases = @(), [string] $Core = '') {
+    $since = $Now.Date.AddDays(1 - $Days)
+    $builds = Get-WildcardBuilds $Releases $Core
+    $entries = @(Get-DatedEntries $Pulls $Notes $Now $builds $since)
     $dayList = New-Object Collections.Generic.List[object]
     foreach ($group in ($entries | Sort-Object merged | Group-Object { $_.merged.ToString('yyyy-MM-dd') } | Sort-Object Name -Descending)) {
         $first = $group.Group[0].merged
