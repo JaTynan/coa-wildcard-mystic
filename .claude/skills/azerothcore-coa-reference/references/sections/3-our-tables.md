@@ -12,6 +12,7 @@ Details, columns and the reset rules: [references/wcme-tables.md](../wcme-tables
 | `wcme_owned` | world | `000-reset.sql` | Ledger of IDs we added to core tables (`spell_dbc`, `spell_proc`, `aura_link`), so the next start can remove them |
 | `wcme_backup_spell_proc`, `wcme_backup_spell_linked_spell` | world | `000-reset.sql` | One-off copies of the original tables |
 | `wcme_enchant_teach` | world | `000-reset.sql` | An extra spell an enchant teaches (SQL cannot change what the client data says) |
+| `wcme_enchant_need` | world | `000-reset.sql` | The spells one of which a player must know before an enchant teaches its spell |
 | `wcme_enchant_override` | world | `000-reset.sql` | Force an enchant into (1) or out of (0) scroll rolls |
 | `wcme_enchant_action` | world | `000-reset.sql` | The action table read by `spell_wcme_enchant_action` |
 | `wcme_proc_target_cooldown` | world | `000-reset.sql` | Per-target proc cooldowns (`63-enchant-target-cooldowns.ps1`) |

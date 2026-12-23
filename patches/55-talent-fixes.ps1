@@ -63372,3 +63372,90 @@ void Unit::CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 dama
 '@)
 )
 }
+
+# --- Mystic Enchants that teach a spell only "if you know" another ability ---
+# Table wcme_enchant_need (enchant_spell, known_spell): the enchant's spell is taught while the player knows any of the
+# listed spells; learning or forgetting one gives or takes it at once. It replaces the two checks written out for
+# Bloodmage's Beast Shot and the Epic Divine Intervention. Filled by sql/enchants/481. James, 24 Dec 2026.
+Write-Host "Patch: enchants that teach a spell only if you know another ability"
+& {
+$file = 'core/src/server/coa/AscensionMysticEnchant.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+foreach ($pair in @(
+    @(@'
+// Wildcard (patch 55): Bloodmage's Beast Shot teaches its shot only to those who know Tranquilizing Shot (review batch 138).
+bool WcmeTranquilizingShot(uint32 spellId)
+{
+    return spellId == 19801 || spellId == 1119801;
+}
+
+// Wildcard (patch 55): the Epic Divine Intervention teaches its run only to those who know Intervene (review batch 145).
+bool WcmeIntervene(uint32 spellId)
+{
+    return spellId == 3411 || spellId == 1103411;
+}
+
+bool WcmeMayTeach(Player const* player, Enchant const& enchant)
+{
+    constexpr uint32 divineInterventionEnchant = 982788;
+    if (enchant.Spell == divineInterventionEnchant)
+        return player->HasSpell(3411) || player->HasSpell(1103411);
+    constexpr uint32 beastShotEnchant = 983035;
+    return enchant.Spell != beastShotEnchant || player->HasSpell(19801) || player->HasSpell(1119801);
+}
+'@, @'
+// Wildcard (patch 55): wcme_enchant_need (enchant_spell, known_spell). An enchant with rows teaches its spell only while
+// the player knows one of them, as its "if you know" text says. Read at every startup.
+std::unordered_map<uint32, std::vector<uint32>> WcmeTeachNeeds;
+std::unordered_set<uint32> WcmeTeachNeedSpells;
+
+bool WorldTableExists(char const* table);
+
+void WcmeLoadTeachNeeds()
+{
+    WcmeTeachNeeds.clear();
+    WcmeTeachNeedSpells.clear();
+    if (!WorldTableExists("wcme_enchant_need"))
+        return;
+    if (QueryResult result = WorldDatabase.Query("SELECT enchant_spell, known_spell FROM wcme_enchant_need"))
+        do
+        {
+            Field* fields = result->Fetch();
+            uint32 const known = fields[1].Get<uint32>();
+            WcmeTeachNeeds[fields[0].Get<uint32>()].push_back(known);
+            WcmeTeachNeedSpells.insert(known);
+        } while (result->NextRow());
+    LOG_INFO("coa", "Mystic enchants that teach their spell only beside a known ability: {}", WcmeTeachNeeds.size());
+}
+
+bool WcmeMayTeach(Player const* player, Enchant const& enchant)
+{
+    auto const itr = WcmeTeachNeeds.find(enchant.Spell);
+    return itr == WcmeTeachNeeds.end() || std::any_of(itr->second.begin(), itr->second.end(),
+        [player](uint32 known) { return player->HasSpell(known); });
+}
+'@),
+    @(@'
+!WcmeTalentLockSpells.contains(spellId) && !WcmeTranquilizingShot(spellId) &&
+        !WcmeIntervene(spellId)))
+'@, @'
+!WcmeTalentLockSpells.contains(spellId) &&
+        !WcmeTeachNeedSpells.contains(spellId)))
+'@),
+    @(@'
+            LoadExtraTeaches();
+            WcmeLoadTalentLocks();
+'@, @'
+            LoadExtraTeaches();
+            WcmeLoadTeachNeeds();
+            WcmeLoadTalentLocks();
+'@)
+)) {
+    $anchor = $pair[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+    }
+    $text = $text.Replace($anchor, $pair[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}

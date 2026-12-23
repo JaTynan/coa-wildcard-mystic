@@ -243,7 +243,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979778,Nimble Mind,Epic,1178761,needs-code,other placeholder,unverified,"teaches spell 1587322, as its twin does (wcme_enchant_teach)",1591070,006-teach-twins.sql; 446-review-batch126.sql,,"review batch 126: review batch 126: not in stances or forms, one Mind at a time (part build)"
 84410,Psychic Barrage,Epic,1176097,needs-code,other placeholder,live,"teaches spell 1582524, as its twin does (wcme_enchant_teach)",1591084,006-teach-twins.sql,,
 284475,Quick on Your Feet,Epic,201749,needs-code,other placeholder,unverified,"action: Heroic Leap, Colossus Smash or Warbreaker grants Quick on Your Feet",,007-enchant-actions.sql (part 1); 448-review-batch128.sql,,review batch 128: review batch 128: counts Shadow Smash and Warbreaker
-982440,Screams of the Past,Epic,132426,needs-code,other placeholder,live,"teaches spell 284547, as its twin does (wcme_enchant_teach)",852373,006-teach-twins.sql,,
+982440,Screams of the Past,Epic,132426,needs-code,other placeholder,unverified,"teaches spell 284547, as its twin does (wcme_enchant_teach)",852373,006-teach-twins.sql; 481-enchant-know-first.sql,,teaches its spell only while you know Psychic Scream (24 Dec 2026)
 92250,Shadow Charge,Epic,131042,needs-code,other placeholder,unverified,action: Charge also deals Shadow Charge damage,,007-enchant-actions.sql (part 1); 479-review-batch159.sql,,review batch 159: now hits the target of Charge
 977807,Spirit of the Forest,Epic,1178634,needs-code,other placeholder,live,"teaches spell 1585745, as its twin does (wcme_enchant_teach)",1591060,006-teach-twins.sql,,
 954550,Staggering Shout,Epic,1178456,needs-code,other placeholder,live,"teaches spell 1584504, as its twin does (wcme_enchant_teach)",1591056,006-teach-twins.sql,,
@@ -320,7 +320,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850130,Sacred Grove,Epic,405062,teaches-needs-code,teaches a broken spell,unverified,review batch 27: teaches Sacred Grove 280665 (allies inside get 280666 and missing-health heals); needs the build,,346-review-batch27.sql,,
 1398250,Seal of Command,Rare,200156,teaches-needs-code,teaches a broken spell,broken,,,,2026-11-03,"taught spell only deals 1 Holy damage, no seal buff (an effect piece); taken out of 008 (3 Nov)"
 1180002,Shadow Blades,Legendary,201118,teaches-needs-code,teaches a broken spell,live,"teaches spell 277847, as its twin does (wcme_enchant_teach)",852294,006-teach-twins.sql,,
-977967,Shadow Counter,Legendary,1178665,teaches-needs-code,teaches a broken spell,live,"teaches spell 911800, as its twin does (wcme_enchant_teach)",852138,006-teach-twins.sql,,
+977967,Shadow Counter,Legendary,1178665,teaches-needs-code,teaches a broken spell,unverified,"teaches spell 911800, as its twin does (wcme_enchant_teach)",852138,006-teach-twins.sql; 481-enchant-know-first.sql,,teaches its spell only while you know Shadowstep (24 Dec 2026)
 852225,Shadow Counter,Rare,404685,teaches-needs-code,teaches a broken spell,live,"teaches spell 911800, as its twin does (wcme_enchant_teach)",852138,006-teach-twins.sql,,
 852256,Shadow Missiles,Rare,404716,teaches-needs-code,teaches a broken spell,broken,,,,2026-11-03,taught spell only plays the cast animation (an effect piece); taken out of 008 (3 Nov)
 851994,Shadow Slam,Rare,404454,teaches-needs-code,teaches a broken spell,unverified,review batch 83: teaches its own Shadow Slam (903110) only; 903243 teach removed (008),,401-review-batch83.sql; patches/55-talent-fixes.ps1,,not tested since review batch 83
@@ -816,7 +816,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852175,Holy Siphon,Rare,404635,teaches-needs-code,teaches a broken spell,unverified,"review batch 83: teaches the ability; disease heal live, own off-hand hit and Bloodletter's Rhythm with the next build",,401-review-batch83.sql; patches/55-talent-fixes.ps1,,
 852220,Ice Lash,Rare,404680,teaches-needs-code,teaches a broken spell,unverified,"teaches Ice Lash, which gets its bonus with Frostbrand on the off-hand since review batch 24; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1,,
 852418,Jadefire Corruption,Rare,404878,teaches-needs-code,teaches a broken spell,unverified,review batch 85: the taught spell's ranks 2-10 scale with spell power,,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
-997260,Knifestorm,Epic,132702,teaches-needs-code,teaches a broken spell,unverified,review batch 85: taught spell: full duration,,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
+997260,Knifestorm,Epic,132702,teaches-needs-code,teaches a broken spell,unverified,review batch 85: taught spell: full duration,,403-review-batch85.sql; patches/55-talent-fixes.ps1; 481-enchant-know-first.sql,,teaches its spell only while you know Hurricane (24 Dec 2026)
 852425,Knifestorm,Rare,404885,teaches-needs-code,teaches a broken spell,unverified,"review batch 85: taught spell: written shares, full duration",,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
 1398259,Leap of Faith,Artifact,1300143,teaches-needs-code,teaches a broken spell,broken,,,,,
 850110,Lichplague,Epic,405008,teaches-needs-code,teaches a broken spell,unverified,bonus rule in file 313: +20% per disease of yours on the target (audit 12 Dec 2026),,313-dk-enchant-bonus-rules.sql,,
@@ -871,7 +871,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852007,Stormreaver,Rare,404467,teaches-needs-code,teaches a broken spell,broken,,,,,
 852352,Sunder Soul,Rare,404812,teaches-needs-code,teaches a broken spell,unverified,"review batch 55: teaches Sunder Soul 283764; with the build 80% weapon damage with a two-handed weapon equipped (forms too)",,373-review-batch55.sql; patches/55-talent-fixes.ps1,,
 852347,Temporal Shield,Rare,404807,teaches-needs-code,teaches a broken spell,unverified,"teaches 283386, healed back 75% at full duration since review batch 20; needs the build",,338-review-batch20.sql; patches/55-talent-fixes.ps1,,
-982480,Time Bomb,Epic,132434,teaches-needs-code,teaches a broken spell,broken,,,,,
+982480,Time Bomb,Epic,132434,teaches-needs-code,teaches a broken spell,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Slow (24 Dec 2026)
 852378,Time Bomb,Rare,404838,teaches-needs-code,teaches a broken spell,broken,,,,,
 852268,Time-bind,Rare,404728,teaches-needs-code,teaches a broken spell,unverified,"teaches 276344, scripted in patch 55 wave 1 B (needs the build); recasting on the same ally restarts the bond, as James wants (14 Dec 2026)",,217-wave1-general-scripts.sql,,
 850081,Timeguard,Epic,405055,teaches-needs-code,teaches a broken spell,unverified,"teaches 280120, 3 charges of 40% less damage below 35% since review batch 20; needs the build",,patches/55-talent-fixes.ps1,,
@@ -2258,7 +2258,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965329,Baleful Hammer,Epic,1178497,standard,,unverified,,,466-review-batch146.sql,,review batch 146: Holy Shield +1 sec; Hammer of the Righteous only
 1585146,Baleful Hammer,Epic,200976,standard,,unverified,,,466-review-batch146.sql,,"review batch 146: 15% armor and 4 charges, both versions"
 1317792,Bane,Rare,1013769,standard,,working (audit),,,,,
-982390,Banshee's Wail,Epic,132421,teaches-ok,,working (audit),,,,,
+982390,Banshee's Wail,Epic,132421,teaches-ok,,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Psychic Horror (24 Dec 2026)
 1398205,Barbed Shot,Legendary,201472,teaches-ok,,working (audit),,,,,
 919461,Barrage,Rare,1175786,standard,,working (audit),,,,,
 1579308,Barrage Overload,Legendary,201446,scripted,,working (audit),,,,,
@@ -2602,7 +2602,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 954010,Dancing Flames,Epic,1178430,standard,,working (audit),,,,,
 980056,Dark Apotheosis,Legendary,134880,teaches-ok,,working (audit),,,,,
 81279,Dark Arrow,Epic,1175991,standard,,working (audit),,,,,
-983220,Dark Domination,Epic,132653,teaches-ok,,working (audit),,,,,
+983220,Dark Domination,Epic,132653,teaches-ok,,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Fel Domination (24 Dec 2026)
 852405,Dark Domination,Rare,404865,teaches-ok,,working (audit),,,,,
 982115,Dark Duality,Rare,1178881,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: was dead, bonus rule added (review batch 148, file 468)"
 81512,Dark Flames,Rare,1176062,standard,,working (audit),,,,,
@@ -3534,7 +3534,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1312353,Flame Throwing,Rare,1013617,standard,,working (audit),,,,,
 852081,Flamebound Cleave,Rare,404541,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
 852054,Flamebound Shot,Rare,404514,teaches-ok,,working (audit),,,,,
-92659,Flameburst,Epic,100369,teaches-ok,,working (audit),,,,,
+92659,Flameburst,Epic,100369,teaches-ok,,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Flamestrike (24 Dec 2026)
 852341,Flameburst,Rare,404801,teaches-ok,,working (audit),,,,,
 852097,Flamechaser,Rare,404557,teaches-ok,,working (audit),,,,,
 81118,Flamekeeper,Epic,1175937,standard,,unverified,"review batch 44: was dead (no proc row); melee crit refresh incl. auto attacks (rules 200/201, new 'critical' condition), 5% AP per Fireball tick (assumed); needs the build",,362-review-batch44.sql; patches/55-talent-fixes.ps1,,
@@ -4326,7 +4326,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977700,Heavyweight,Legendary,1178606,standard,,unverified,,,429-review-batch110.sql,,"review batch 110: fixed, awaiting an in-game test"
 1571904,Heavyweight,Legendary,200611,standard,,working (audit),,,,,
 930894,Heightened Senses,Rare,1175828,standard,,working (audit),,,,,
-997098,Hell Scream,Epic,132684,teaches-ok,,working (audit),,,,,
+997098,Hell Scream,Epic,132684,teaches-ok,,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Intimidating Shout (24 Dec 2026)
 852417,Hell Scream,Rare,404877,teaches-ok,,working (audit),,,,,
 850135,Hellfire Form,Epic,405065,teaches-ok,,unverified,,,442-review-batch122.sql,,"review batch 122: the spell it teaches shows a demon, not a pig (file 442)"
 850176,Hemal Excision,Epic,405113,teaches-ok,,working (audit),,,,,
@@ -4676,7 +4676,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852080,Lightbound Cleave,Rare,404540,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
 852053,Lightbound Shot,Rare,404513,teaches-ok,,working (audit),,,,,
 1181100,Lightburst,Epic,201592,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: stock Holy Fire added, buff used up by one Holy Nova (review batch 148, file 468)"
-997100,Lightning Cloud,Epic,132685,teaches-ok,,unverified,,,474-review-batch154.sql,,review batch 154: spell and attack power shares as in the text
+997100,Lightning Cloud,Epic,132685,teaches-ok,,unverified,,,474-review-batch154.sql; 481-enchant-know-first.sql,,review batch 154: spell and attack power shares as in the text; teaches its spell only while you know Thunderstorm (24 Dec 2026)
 954035,Lightning Discharge,Epic,1178431,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: had no code; works like the talent (build)
 271665,Lightning Eclipses,Uncommon,200757,scripted,,unverified,,,473-review-batch153.sql,,review batch 153: CoA Lightning Bolt and Chain Lightning count
 1180160,Lightning Fangs,Epic,200922,scripted,,unverified,,,475-review-batch155.sql,,review batch 155: buff could not land on the wolves; both Stormstrikes count; stock wolves need the build
@@ -4763,7 +4763,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 103040,Masterful Slavery,Rare,1178391,standard,,working (audit),,,,,
 1572975,Mastery of Lightning,Epic,201481,standard,,unverified,,,474-review-batch154.sql,,review batch 154: doubles overload chance on crits and reaches both versions (build)
 852464,Mayhem,Rare,202948,teaches-ok,,working (audit),,,,,
-997078,Mechanical Arm,Epic,132679,teaches-ok,,working (audit),,,,,
+997078,Mechanical Arm,Epic,132679,teaches-ok,,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Earth Shock (24 Dec 2026)
 852416,Mechanical Arm,Rare,404876,teaches-ok,,working (audit),,,,,
 852280,Medicinal Sting,Rare,404740,teaches-ok,,working (audit),,,,,
 1314777,Meditation,Rare,1013690,standard,,working (audit),,,,,
@@ -5041,7 +5041,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852447,Phalanx Thrust,Rare,404907,teaches-ok,,working (audit),,,,,
 1181170,Phantom Stab,Epic,201602,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: batch 151: both Ghostly Strikes, cooldown part and use of the buff"
 850117,Phoenix Egg,Epic,405057,teaches-ok,,working (audit),,,,,
-982965,Piercing Cleaver,Epic,132635,teaches-ok,,working (audit),,,,,
+982965,Piercing Cleaver,Epic,132635,teaches-ok,,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Piercing Howl (24 Dec 2026)
 852399,Piercing Cleaver,Rare,404859,teaches-ok,,working (audit),,,,,
 911151,Piercing Ice,Rare,1175664,standard,,working (audit),,,,,
 1312953,Piercing Ice,Rare,1013650,standard,,working (audit),,,,,
@@ -5273,7 +5273,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982050,Pyrothermia,Rare,1178819,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 850153,Quake,Epic,405011,teaches-ok,,working (audit),,,,,
 81313,Quick Burn,Epic,1176006,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: was dead, now procs from melee hits"
-997009,Quick Draw,Epic,134891,teaches-ok,,working (audit),,,,,
+997009,Quick Draw,Epic,134891,teaches-ok,,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Steady Shot (24 Dec 2026)
 1556006,Quickfire Tactics,Epic,200696,standard,,working (audit),,,,,
 850180,Radiance,Epic,405086,teaches-ok,,unverified,review batch 51: teaches Radiance 281280; with the build the pulse heal and damage scale with spell power and attack power,,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
 1180830,Radiant Star,Epic,201553,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: Holy Fire reset added, cut covers every Divine Star (review batch 148, file 468)"
@@ -5454,7 +5454,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 283038,Shadow Core,Uncommon,201691,standard,,unverified,review batch 52: did nothing; with the build Mind Blast adds one Molten Core charge,,370-review-batch52.sql; patches/55-talent-fixes.ps1,,
 852138,Shadow Counter,Rare,404598,teaches-ok,,working (audit),,,,,
 1572059,Shadow Crash,Legendary,200621,teaches-ok,,working (audit),,,,,
-982465,Shadow Dagger,Epic,132432,teaches-ok,,working (audit),,,,,
+982465,Shadow Dagger,Epic,132432,teaches-ok,,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Shuriken Toss (24 Dec 2026)
 852376,Shadow Dagger,Rare,404836,teaches-ok,,working (audit),,,,,
 1315328,Shadow Focus,Rare,1013705,standard,,unverified,,,469-review-batch149.sql,,review batch 149: every Shadow spell counts; needs the build
 84550,Shadow Igniter,Rare,1176133,standard,,working (audit),,,,,
@@ -5526,7 +5526,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977739,Shroud of Concealment,Epic,1178618,standard,,unverified,"review batch 53: never fired; with the build a damaging cast-time spell from Stealth keeps you stealthed for 1 sec from the cast start (Mage spells)",,371-review-batch53.sql; patches/55-talent-fixes.ps1,,
 285009,Shroud of Concealment,Uncommon,202112,standard,,unverified,"review batch 53: never fired; with the build a damaging cast-time spell from Stealth keeps you stealthed until 1 sec after the cast, cancel or interrupt",,371-review-batch53.sql; patches/55-talent-fixes.ps1,,
 997122,Shrouded in Shrapnel,Epic,134855,standard,,unverified,,,448-review-batch128.sql,,review batch 128: review batch 128: armor works; Stagger half needs the build
-997276,Silence in the Library,Epic,132704,teaches-ok,,working (audit),,,,,
+997276,Silence in the Library,Epic,132704,teaches-ok,,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Counterspell (24 Dec 2026)
 852426,Silence in the Library,Rare,404886,teaches-ok,,working (audit),,,,,
 1314785,Silent Resolve,Rare,1013692,standard,,unverified,,,467-review-batch147.sql,,review batch 147: review batch 147: threat of Holy and Discipline spells only; dispel protection for every helpful spell and damage over time effect with the build
 289210,Sindragosa's Ire,Rare,202943,standard,,unverified,"review batch 54: with the build each Obliterate, Frost Strike or Howling Blast hit adds one charge (up to 10) instead of refilling all ten; each Breath of Sindragosa wave uses one",,372-review-batch54.sql; patches/55-talent-fixes.ps1,,
@@ -5863,7 +5863,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850188,Sun Down,Epic,405088,teaches-ok,,unverified,"review batch 55: teaches Sun Down 289100; scales with spell power (rank 1 also attack power); with the build the hit leaves the Solar Flare ground under the target",,373-review-batch55.sql; patches/55-talent-fixes.ps1,,
 852203,Sunburst,Rare,404663,teaches-ok,,working (audit),,,,,
 1398183,Sundering,Artifact,201491,teaches-ok,,working (audit),,,,,
-977831,Sunfire,Epic,1178639,teaches-ok,,unverified,,,429-review-batch110.sql,,"review batch 110: fixed, awaiting an in-game test"
+977831,Sunfire,Epic,1178639,teaches-ok,,unverified,,,429-review-batch110.sql; 481-enchant-know-first.sql,,"review batch 110: fixed, awaiting an in-game test; teaches its spell only while you know Moonfire (24 Dec 2026)"
 1591061,Sunfire,Legendary,200353,teaches-ok,,working (audit),,,,,
 852354,Sunfire,Rare,404814,teaches-ok,,working (audit),,,,,
 84701,Sunrider,Epic,1176223,standard,,working (audit),,,,,
@@ -6222,7 +6222,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1571327,Void Herald: Whispers of the Old Gods,Legendary,200586,standard,,working (audit),,,,,
 852115,Void Multi-Shot,Rare,404575,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Multi-Shot; hits 3 enemies with the build (batch 114)
 851985,Void Strike,Rare,404445,teaches-ok,,working (audit),,,,,
-92556,Void Zone,Epic,132713,teaches-ok,,working (audit),,,,,
+92556,Void Zone,Epic,132713,teaches-ok,,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Shadowfury (24 Dec 2026)
 84723,Void-touched,Epic,1176234,standard,,working (audit),,,,,
 850185,Voidborne,Epic,405032,teaches-ok,,working (audit),,,,,
 852079,Voidbound Cleave,Rare,404539,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test

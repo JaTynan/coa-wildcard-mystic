@@ -47,7 +47,7 @@ BUILTIN_ALLOW = [
 
 # Tables 000-reset.sql empties completely on every run: anything may be inserted into them freely.
 # (Read from 000-reset.sql at run time; this is only the fallback if that parse finds nothing.)
-RESET_FALLBACK_EMPTIED = {"wcme_enchant_teach", "wcme_enchant_override", "wcme_proc_target_cooldown",
+RESET_FALLBACK_EMPTIED = {"wcme_enchant_teach", "wcme_enchant_need", "wcme_enchant_override", "wcme_proc_target_cooldown",
                           "wcme_enchant_action", "wcme_spellaffect_dbc", "wcme_owned"}
 
 BINARY_CLIENT_EXT = {".mpq", ".dbc", ".blp", ".m2", ".wmo", ".adt", ".wdt"}
