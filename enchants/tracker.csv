@@ -78,7 +78,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1356337,T.N.T.,Rare,1013967,needs-code,modifier on a placeholder,live,linked to working twin,956333,003-twin-links-close.sql,,
 84649,The Dark Magician,Epic,1176197,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 84625,The Natural Order,Epic,1176185,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
-954218,Thunder and Lightning,Epic,1178445,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",283372,004-twin-links-dedup.sql,,
+954218,Thunder and Lightning,Epic,1178445,needs-code,modifier on a placeholder,unverified,"linked to working twin, own duplicate effect removed (spell_dbc)",283372,004-twin-links-dedup.sql; 449-review-batch129.sql,,review batch 129: 3% Thunder Clap and Shockwave damage per orb added (needs build)
 81515,Thundering Blow,Epic,1176064,needs-code,modifier on a placeholder,unverified,review batch 28: own proc row and script (15%; cuts the cast Shockwave's cooldown up to 10 sec); twin link 1581997 removed; needs the build,,003-twin-links-close.sql; 347-review-batch28.sql; patches/55-talent-fixes.ps1,,
 282098,Thundering Blow,Epic,201875,needs-code,modifier on a placeholder,unverified,review batch 28: own proc row and script (25%; cuts the cast Shockwave's cooldown up to 10 sec); twin link 1581997 removed; needs the build,,003-twin-links-close.sql; 347-review-batch28.sql; patches/55-talent-fixes.ps1,,
 1355340,Torment the Weak,Rare,1013965,needs-code,modifier on a placeholder,unverified,review batch 86: counts every movement or attack speed slow (next build),955339,404-review-batch86.sql; patches/55-talent-fixes.ps1,,
@@ -263,7 +263,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982448,Razorlash,Epic,132431,needs-code,proc on a placeholder,live,"teaches spell 1587587, as its twin does (wcme_enchant_teach)",1591024,006-teach-twins.sql,,
 276302,Relentless Reflexes,Uncommon,201295,needs-code,proc on a placeholder,unverified,review batch 90: no shield or stance needed,,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 983640,Steel Wind,Epic,100080,needs-code,proc on a placeholder,live,"teaches spell 1589621, as its twin does (wcme_enchant_teach)",1591132,006-teach-twins.sql,,
-982890,Syndicate Sniper Shot,Epic,132628,needs-code,proc on a placeholder,live,"teaches spell 1588673, as its twin does (wcme_enchant_teach)",1591100,006-teach-twins.sql,,
+982890,Syndicate Sniper Shot,Epic,132628,needs-code,proc on a placeholder,unverified,"teaches spell 1588673, as its twin does (wcme_enchant_teach)",1591100,006-teach-twins.sql; 449-review-batch129.sql,,review batch 129: review batch 129: the shot gives 2 combo points and ends Stealth; damage order needs the build
 851993,Arcane Slam,Rare,404453,teaches-needs-code,teaches a broken spell,unverified,review batch 83: teaches its own Arcane Slam (903100) only; 903242 teach removed (008),,401-review-batch83.sql; patches/55-talent-fixes.ps1,,
 850088,Astral Reconstitution,Epic,405080,teaches-needs-code,teaches a broken spell,unverified,,,435-review-batch115.sql,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing; review batch 115: the ability works; its mana now also arrives in forms and stances (needs the build)"
 979237,Beacon of Virtue,Epic,200731,teaches-needs-code,teaches a broken spell,unverified,review batch 87: its Beacon of Virtue works; teaches only that ability,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
@@ -382,7 +382,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982348,Saber Slash,Epic,132418,needs-code,transform,live,"teaches spell 1587522, as its twin does (wcme_enchant_teach)",1591073,006-teach-twins.sql,,
 81225,Scorched Earth,Epic,1175976,needs-code,transform,unverified,"teaches spell 286356, as its twin does (wcme_enchant_teach)",852434,006-teach-twins.sql; 447-review-batch127.sql,,"review batch 127: review batch 127: rank fits the level, Reborn swap (build)"
 982534,Shadowfall,Epic,132575,needs-code,transform,unverified,"review batch 31: the taught spell drops its stars at every rank and ends on form change, loss of control or mount (cancel needs the build)",1591109,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
-81485,Thief of Fate,Epic,1176053,needs-code,transform,live,"teaches spell 1581770, as its twin does (wcme_enchant_teach)",1591092,006-teach-twins.sql,,
+81485,Thief of Fate,Epic,1176053,needs-code,transform,unverified,"teaches spell 1581770, as its twin does (wcme_enchant_teach)",1591092,006-teach-twins.sql; 449-review-batch129.sql,,review batch 129: review batch 129: Ethereal Tricks helps it
 997305,Twilight Shock,Epic,132709,needs-code,transform,live,"teaches spell 1583607, as its twin does (wcme_enchant_teach)",1591080,006-teach-twins.sql,,
 997120,Vampiric Bite,Epic,134854,needs-code,transform,live,"teaches spell 1590429, as its twin does (wcme_enchant_teach)",1591138,006-teach-twins.sql,,
 997168,Veil of Shadows,Epic,132690,needs-code,transform,live,"teaches spell 1590499, as its twin does (wcme_enchant_teach)",1591107,006-teach-twins.sql,,
@@ -3198,7 +3198,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 783266,Element-bound Wrath,Rare,455927,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 979118,Elemental Anomaly,Epic,132304,standard,,working (audit),,,,,
 284190,Elemental Anomaly,Epic,202154,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast
-274673,Elemental Assassin,Epic,201095,standard,,unverified,review batch 47: the Shock buff is used up by the Shock it empowers; 80% per stack against players; needs the build for the PvP part,,365-review-batch47.sql; patches/55-talent-fixes.ps1,,
+274673,Elemental Assassin,Epic,201095,standard,,unverified,review batch 47: the Shock buff is used up by the Shock it empowers; 80% per stack against players; needs the build for the PvP part,,365-review-batch47.sql; patches/55-talent-fixes.ps1; 449-review-batch129.sql,,review batch 129: review batch 129: counts Syndicate Sniper Shot as Ambush
 1398213,Elemental Blast,Epic,201488,teaches-ok,,unverified,,,424-review-batch105.sql,,review batch 105: the taught copy has its buff script
 965240,Elemental Boon,Uncommon,1178467,standard,,working (audit),,,,,
 274681,Elemental Daggers,Epic,201096,standard,,unverified,"review batch 47: each Shock grants its own dagger (main-hand dagger), dagger bonuses vs monsters and players, all-three burst on Backstab/Ambush; burst needs the build",,365-review-batch47.sql; patches/55-talent-fixes.ps1,,
@@ -3566,7 +3566,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1591090,Focal Point,Epic,200388,standard,,working (audit),,,,,
 1353622,Focused Aim,Rare,1013952,standard,,working (audit),,,,,
 852359,Focused Burst,Rare,404819,teaches-ok,,working (audit),,,,,
-275103,Focused Hunt,Epic,201144,standard,,unverified,,,430-review-batch111.sql; 439-review-batch119.sql,,review batch 111: counts the elemental Rakes too; review batch 119: now counts the strikes that replace Sinister Strike
+275103,Focused Hunt,Epic,201144,standard,,unverified,,,430-review-batch111.sql; 439-review-batch119.sql; 449-review-batch129.sql,,review batch 111: counts the elemental Rakes too; review batch 119: now counts the strikes that replace Sinister Strike; review batch 129: review batch 129: counts Syndicate Sniper Shot as Ambush
 277722,Focused Prayer,Uncommon,202378,standard,,working (audit),,,,,
 850078,Forbidden Ritual,Epic,405040,teaches-ok,,working (audit),,,,,
 852208,Forbidden Technique,Rare,404668,teaches-ok,,working (audit),,,,,
@@ -3794,7 +3794,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180850,Gladiator Stance,Legendary,201609,teaches-ok,,working (audit),,,,,
 277692,Glimmer of Light,Epic,202382,standard,,live (after restart),core rule: other ability version added,,170-core-rule-versions.sql,,
 1180300,Glimmer of Light,Legendary,201439,standard,,working (audit),,,,,
-272808,Gloaming Embrace,Epic,200890,standard,,working (audit),,,,,
+272808,Gloaming Embrace,Epic,200890,standard,,unverified,,,449-review-batch129.sql,,review batch 129: review batch 129: counts Syndicate Sniper Shot as Ambush
 56808,Glyph of Adrenaline Rush,Rare,554134,standard,,working (audit),,,,,
 118414,Glyph of Adrenaline Rush,Uncommon,202780,standard,,working (audit),,,,,
 56824,Glyph of Aimed Shot,Rare,554145,standard,,working (audit),,,,,
@@ -4565,8 +4565,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 950685,Incite,Rare,1175886,standard,,working (audit),,,,,
 1350687,Incite,Rare,1013936,standard,,working (audit),,,,,
 84715,Incompatible,Epic,1176230,standard,,working (audit),,,,,
-81212,Inducing Trauma,Epic,1175965,standard,,unverified,"review batch 34: had no rule, proc data or binding (did nothing); now refreshes Rend via rule 200, proc row and binding (no internal cooldown, its text names none)",,353-review-batch34.sql,,
-281528,Inducing Trauma,Epic,201938,standard,,working (audit),,,,,
+81212,Inducing Trauma,Epic,1175965,standard,,unverified,"review batch 34: had no rule, proc data or binding (did nothing); now refreshes Rend via rule 200, proc row and binding (no internal cooldown, its text names none)",,353-review-batch34.sql; 449-review-batch129.sql,,review batch 129: review batch 129: counts Syndicate Sniper Shot as Ambush
+281528,Inducing Trauma,Epic,201938,standard,,unverified,,,449-review-batch129.sql,,review batch 129: review batch 129: counts Syndicate Sniper Shot as Ambush
 978749,Inescapable Roots,Epic,1178716,standard,,unverified,review batch 48: your Entangling Roots stop the target's own escape spells and shapeshift escapes for the first half and break from double damage; needs the build,,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
 277745,Inevitable Vengeance,Epic,202384,standard,,unverified,review batch 51 (Relentless Laceration's generic rule): with the build its periodic haste uses melee haste for Seal of Vengeance and Seal of Corruption damage over time,,276-wave2-data-15-spells.sql; patches/55-talent-fixes.ps1,,
 270362,Infecting Strikes,Uncommon,201409,standard,,unverified,,,444-review-batch124.sql,,review batch 124: review batch 124: elemental Mauls and Festering Strike infect
@@ -4737,7 +4737,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 953241,Marked for Death,Rare,1175899,standard,,working (audit),,,,,
 1134985,Marksmanship Mastery,Legendary,1013891,standard,,working (audit),,,,,
 271051,Martial Crescendo,Epic,201631,standard,,working (audit),,,,,
-84752,Martial Crescendo,Legendary,1176247,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: review batch 125: one ability counts once by name, main hand and off-hand together (build)"
+84752,Martial Crescendo,Legendary,1176247,standard,,unverified,,,445-review-batch125.sql; 449-review-batch129.sql,,"review batch 125: review batch 125: one ability counts once by name, main hand and off-hand together (build); review batch 129: wand shots clear the stacks (file 017)"
 1314774,Martyrdom,Rare,1013689,standard,,working (audit),,,,,
 1398192,Mass Entanglement,Artifact,200088,teaches-ok,,working (audit),,,,,
 850107,Mass Grave,Epic,405117,teaches-ok,,working (audit),,,,,
@@ -4758,7 +4758,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1313971,Master of Deception,Rare,1013668,standard,,working (audit),,,,,
 929074,Master of Elements,Rare,1175814,standard,,working (audit),,,,,
 277475,Master of Kunai,Epic,202320,standard,,partly working,"core rule: other ability version added; patch 55 + sql 175: Kunai stacks, consumption, CDR; sql 182: Glaive Toss +2 targets (companion 277480)",,170-core-rule-versions.sql; 175-talent-code-showcase-1.sql; 182-showcase-divine-concord-kunai.sql,,code part needs the build with patch 55 showcase batch 1; Kunai on Glaive Toss needs batch 6
-275491,Master of Shadows,Epic,201200,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 439-review-batch119.sql,,review batch 119: now counts the strikes that replace Sinister Strike
+275491,Master of Shadows,Epic,201200,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 439-review-batch119.sql; 449-review-batch129.sql,,review batch 119: now counts the strikes that replace Sinister Strike; review batch 129: review batch 129: counts Syndicate Sniper Shot as Ambush
 980046,Master of Shadows,Legendary,1178766,standard,,unverified,,,"patches/55-talent-fixes.ps1, 429-review-batch110.sql",,"review batch 110: fixed, awaiting an in-game test"
 103040,Masterful Slavery,Rare,1178391,standard,,working (audit),,,,,
 1572975,Mastery of Lightning,Epic,201481,standard,,working (audit),,,,,
@@ -4777,7 +4777,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84563,Mental Gymnastics,Rare,1176146,standard,,working (audit),,,,,
 1398172,Meteor,Legendary,200064,teaches-ok,,working (audit),,,,,
 986046,Methodical Approach,Epic,1178929,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: 6% less Ambush damage against players (build)
-1589946,Methodical Approach,Epic,201320,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: Eviscerate adds 8 sec to Rupture and uses the buff up
+1589946,Methodical Approach,Epic,201320,standard,,unverified,,,445-review-batch125.sql; 449-review-batch129.sql,,review batch 125: review batch 125: Eviscerate adds 8 sec to Rupture and uses the buff up; review batch 129: review batch 129: counts Syndicate Sniper Shot as Ambush
 285485,Methodical Approach,Epic,202208,standard,,working (audit),,,,,
 274642,Midnight Flames,Epic,201093,standard,,working (audit),,,,,
 914910,Mind Melt,Rare,1175712,standard,,working (audit),,,,,
@@ -5037,7 +5037,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 299968,Permafrost Wound,Epic,404163,standard,,unverified,,,430-review-batch111.sql,,review batch 111: counts the elemental Talons too
 81182,Pestilence,Epic,1175958,standard,,unverified,review batch 93: had no trigger; now fires on Sinister Strike,,412-review-batch93.sql; 439-review-batch119.sql,,review batch 119: now counts the strikes that replace Sinister Strike
 299974,Pestilent Reprisal,Epic,404164,standard,,unverified,review batch 50: CoA Obliterates grant the buff too (rule 200); with the build the next Counterattack uses it for 20% more per disease of yours,,368-review-batch50.sql; patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: the elemental Counters use the buff
-274318,Phalanx Strike,Epic,201055,standard,,unverified,,,439-review-batch119.sql,,review batch 119: now counts the strikes that replace Sinister Strike
+274318,Phalanx Strike,Epic,201055,standard,,unverified,,,439-review-batch119.sql; 449-review-batch129.sql,,review batch 119: now counts the strikes that replace Sinister Strike; review batch 129: review batch 129: counts Syndicate Sniper Shot as Ambush
 852447,Phalanx Thrust,Rare,404907,teaches-ok,,working (audit),,,,,
 1181170,Phantom Stab,Epic,201602,standard,,working (audit),,,,,
 850117,Phoenix Egg,Epic,405057,teaches-ok,,working (audit),,,,,
@@ -5535,8 +5535,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965303,Sinister Flurry,Epic,1178487,standard,,working (audit),,,,,
 982124,Sinister Plague,Rare,1178889,standard,,working (audit),,,,,
 982137,Sinister Throw,Rare,1178901,standard,,working (audit),,,,,
-979119,Sinister Transfusion,Epic,132307,standard,,working (audit),,,,,
-284198,Sinister Transfusion,Epic,202155,standard,,working (audit),,,,,
+979119,Sinister Transfusion,Epic,132307,standard,,unverified,,,449-review-batch129.sql,,review batch 129: review batch 129: counts Syndicate Sniper Shot as Ambush
+284198,Sinister Transfusion,Epic,202155,standard,,unverified,,,449-review-batch129.sql,,review batch 129: review batch 129: counts Syndicate Sniper Shot as Ambush
 81101,Skull Crusher,Epic,1175929,standard,,unverified,,,448-review-batch128.sql,,review batch 128: review batch 128: debuff and Death Wish cut work
 1579706,Skull Crusher,Epic,201064,standard,,unverified,,,433-review-batch113.sql; 448-review-batch128.sql,,review batch 113: cooldown cut reaches every Bladestorm; review batch 128: review batch 128: every Slam and every Death Wish
 951708,Slaughter from the Shadows,Rare,1175895,standard,,working (audit),,,,,
@@ -5894,16 +5894,16 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 281300,Swift Justice,Uncommon,201651,standard,,working (audit),,,,,
 984616,Swirling Maelstrom,Epic,200490,standard,,working (audit),"action table: Lava Lash and Stormstrike, 33%; ; patch 55 batch 2: 5-stack Maelstrom Weapon spend gives a stack",,171-dead-procs-showcase.sql; ,,code part needs the build with patch 55 showcase batch 2
 912281,Sword Specialization,Rare,1175672,standard,,working (audit),,,,,
-979777,Sword and Thunder,Epic,1178760,standard,,working (audit),,,,,
-1587301,Sword and Thunder,Epic,201395,standard,,unverified,,,433-review-batch113.sql; 435-review-batch115.sql,,review batch 113: counts the elemental Revenges; review batch 115: counts Blind Revenge
-284435,Sword and Thunder,Epic,202292,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 433-review-batch113.sql; 435-review-batch115.sql,,review batch 113: counts the elemental Revenges; review batch 115: counts Blind Revenge
+979777,Sword and Thunder,Epic,1178760,standard,,unverified,,,449-review-batch129.sql,,review batch 129: review batch 129: works with Sword and Board (needs the build)
+1587301,Sword and Thunder,Epic,201395,standard,,unverified,,,433-review-batch113.sql; 435-review-batch115.sql; 449-review-batch129.sql,,review batch 113: counts the elemental Revenges; review batch 115: counts Blind Revenge; review batch 129: review batch 129: counts abilities that use Devastate or Revenge modifiers; one free Thunder Clap
+284435,Sword and Thunder,Epic,202292,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 433-review-batch113.sql; 435-review-batch115.sql; 449-review-batch129.sql,,review batch 113: counts the elemental Revenges; review batch 115: counts Blind Revenge; review batch 129: review batch 129: counts abilities that use Devastate or Revenge modifiers; one free Thunder Clap
 1590816,Sword of Vengeance,Epic,201371,standard,,working (audit),,,,,
 1180790,Symbiotic Nature,Epic,201546,standard,,working (audit),,,,,
-983504,Symbiotic Serendipity,Epic,134866,standard,,working (audit),,,,,
+983504,Symbiotic Serendipity,Epic,134866,standard,,unverified,,,449-review-batch129.sql,,review batch 129: review batch 129: works (Chain Heal and Healing Rain discount needs the build)
 285248,Symbiotic Serendipity,Rare,201761,standard,,working (audit),,,,,
 852269,Synchronize,Rare,404729,teaches-ok,,working (audit),,,,,
-852398,Syndicate Sniper Shot,Rare,404858,teaches-ok,,working (audit),,,,,
-285818,Synergetic Light,Epic,202444,standard,,live (after restart),core rule: other ability version added,,170-core-rule-versions.sql,,
+852398,Syndicate Sniper Shot,Rare,404858,teaches-ok,,unverified,,,449-review-batch129.sql,,review batch 129: review batch 129: the shot gives 2 combo points and ends Stealth; damage order needs the build
+285818,Synergetic Light,Epic,202444,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 449-review-batch129.sql,,"review batch 129: review batch 129: both versions of Holy Shock; Unholy Light, Light of the Guardian and Cleric's Light count"
 1180310,Synergistic Light,Epic,201438,standard,,working (audit),,,,,
 956333,T.N.T.,Rare,1175908,standard,,working (audit),,,,,
 81160,TIMBERRR,Epic,1175952,standard,,working (audit),,,,,
@@ -6060,13 +6060,13 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852329,Throw Weapon,Rare,404789,teaches-ok,,working (audit),,,,,
 1180530,Throwing Mastery,Epic,201499,standard,,working (audit),,,,,
 852231,Thrust,Rare,404691,teaches-ok,,working (audit),,,,,
-285747,Thundarian’s Fury,Uncommon,201830,scripted,,working (audit),,,,,
+285747,Thundarian’s Fury,Uncommon,201830,scripted,,unverified,,,449-review-batch129.sql,,review batch 129: spells that use Thunder Clap modifiers count (file 449)
 852286,Thunder Hide,Rare,404746,teaches-ok,,working (audit),,,,,
 276707,Thunder Seer,Epic,201347,standard,,unverified,"review batch 55: every projectile got +40% for the whole buff; now each projectile uses a charge, and with the build each Lightning Bolt or Chain Lightning hit adds one charge up to 25",,373-review-batch55.sql; patches/55-talent-fixes.ps1,,
 978236,Thunder Slam,Legendary,1178701,standard,,working (audit),,,,,
 852244,Thunder Slam,Rare,404704,teaches-ok,,working (audit),,,,,
-275061,Thunder Stomp,Epic,201134,standard,,working (audit),,,,,
-271671,Thunder Swarm,Uncommon,200759,standard,,working (audit),,,,,
+275061,Thunder Stomp,Epic,201134,standard,,unverified,,,449-review-batch129.sql,,review batch 129: Reborn Slam and Stormstrike and the spells that use their modifiers count (file 449)
+271671,Thunder Swarm,Uncommon,200759,standard,,unverified,,,449-review-batch129.sql,,"review batch 129: the extra tick is a real tick of your own Insect Swarm (file 449, needs build)"
 283372,Thunder and Lightning,Uncommon,201714,standard,,working (audit),,,,,
 852167,Thundering Bloodstrike,Rare,404627,teaches-ok,,working (audit),,,,,
 1581997,Thundering Blow,Epic,201047,scripted,,unverified,"review batch 28: script cuts the cast Shockwave-family spell and its cooldown category (5 sec per cast, each enemy once); its own proc row (AttributesMask 0) still never procs from stock Shockwave's triggered halves; warrior only (class mask 1); needs the build",,patches/55-talent-fixes.ps1,,
@@ -6096,8 +6096,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852204,Titanic Mutilate,Rare,404664,teaches-ok,,unverified,"review batch 56: Cold Blood now used up (live after restart); with the build +20% against bleeding targets instead of poisoned",,374-review-batch56.sql; patches/55-talent-fixes.ps1,,
 852221,Titanic Strike,Rare,404681,teaches-ok,,working (audit),,,,,
 982081,Too Hot to Touch,Rare,1178850,standard,,working (audit),,,,,
-271020,Tools of War,Epic,201630,standard,,working (audit),,,,,
-84750,Tools of War,Legendary,1176246,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: review batch 125: one ability counts once by name, main hand and off-hand together (build)"
+271020,Tools of War,Epic,201630,standard,,unverified,,,449-review-batch129.sql,,review batch 129: all magic damage clears the stacks (file 449)
+84750,Tools of War,Legendary,1176246,standard,,unverified,,,445-review-batch125.sql; 449-review-batch129.sql,,"review batch 125: review batch 125: one ability counts once by name, main hand and off-hand together (build); review batch 129: wand shots clear the stacks (file 017)"
 84451,Tooth and Nail,Epic,1176101,standard,,working (audit),,,,,
 955339,Torment the Weak,Rare,1175907,standard,,working (audit),,,,,
 285267,Torrential Riptide,Uncommon,201762,scripted,,unverified,review batch 91: review batch 91: Riptide now cuts Downpour's cooldown by 1 sec per stack; overheals give no stack with the build,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
