@@ -117,13 +117,15 @@ def check_powershell_text(repo):
 def check_site(repo):
     site = repo / "launcher" / "site"
     js = read(site / "site.js")
-    block = js.split("const PAGES = [", 1)[-1].split("];", 1)[0]
+    block = js.split("const NAV = [", 1)[-1].split("\n  ];", 1)[0]
     pages = re.findall(r'\["([a-z\-]+)",\s*"([^"]+)",\s*"([^"]+)"\]', block)
     if not pages:
-        say("fail", "could not read the PAGES list in launcher/site/site.js")
+        say("fail", "could not read the NAV list in launcher/site/site.js")
         return
     problems = 0
     for page_id, href, _ in pages:
+        if "#" in href:
+            continue  # a section of a page that has its own row
         name = "index.html" if href == "./" else href
         path = site / name
         if not path.exists():
@@ -139,14 +141,16 @@ def check_site(repo):
             say("fail", f"launcher/site/{name} does not load site.js (no header, footer or status)")
     listed = {("index.html" if href == "./" else href) for _, href, _ in pages}
     for path in sorted(site.glob("*.html")):
-        if path.name not in listed:
-            say("warn", f"launcher/site/{path.name} is not in site.js PAGES (published, but not in the menu)")
+        if path.name not in listed and "location.replace(" not in read(path):
+            say("warn", f"launcher/site/{path.name} is not in site.js NAV (published, but not in the menu)")
     if not problems:
-        say("ok", f"{len(pages)} site pages in site.js PAGES exist, name themselves and load site.js")
+        say("ok", f"{len(pages)} site pages in site.js NAV exist, name themselves and load site.js")
     signup = read(repo / "signup" / "WildcardSignup.py")
-    for _, href, _ in pages:
-        if href != "./" and href not in signup:
-            say("warn", f"the sign-up page's own menu (PAGE in signup/WildcardSignup.py) has no link to {href}")
+    menu = re.search(r'<nav class="top">.*?</nav>', signup, re.S)
+    for href in re.findall(r'href="https://wildcard\.jtlab\.cc/([a-z0-9\-]+\.html)"', menu.group(0) if menu else ""):
+        if href not in listed:
+            say("fail", f"the sign-up page's own menu (PAGE in signup/WildcardSignup.py) links to {href}, "
+                        "which is not in site.js NAV")
 
 
 def check_addons(repo):
