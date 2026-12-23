@@ -297,6 +297,13 @@ void Load()
             name = "Incinerate";
         else if (name == "Frostflame Shock" && spell->SpellFamilyName == SPELLFAMILY_SHAMAN)
             name = "Flame Shock";
+        // Both Scorched Earths use the modifiers of Scorch and the Rotting Breaths those of Dragon's Breath (batch 127).
+        else if (spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[0] & 0x10) &&
+            (name == "Scorched Earth" || name == "Scorch (Scorched Earth)"))
+            name = "Scorch";
+        else if (name == "Rotting Breath" && spell->SpellFamilyName == SPELLFAMILY_MAGE &&
+            (spell->SpellFamilyFlags[0] & 0x800000))
+            name = "Dragon's Breath";
         // Glacial Burst counts as Lava Burst (review batch 121).
         else if (id >= 278145 && id <= 278151)
             name = "Lava Burst";

@@ -64,7 +64,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 273415,Overflow,Epic,200953,needs-code,modifier on a placeholder,unverified,"review batch 89: own text (extra ally healed for 30%), no longer the twin",1571951,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 977710,Overflow,Legendary,1178608,needs-code,modifier on a placeholder,live,own design scripted (spell_wcme_overflow; no longer linked to twin 1571951),,032-overflow.sql,,
 281402,Pack Alpha,Epic,201920,needs-code,modifier on a placeholder,unverified,review batch 27: Feral Spirit haste for holders only (stock and CoA); Stormstrike/Lava Lash extend it 1 sec and cut Feral Spirit 3 sec; twin link 1579878 removed; needs the build,,003-twin-links-close.sql; 346-review-batch27.sql; patches/55-talent-fixes.ps1,,
-1180200,Precision Impact,Epic,200725,needs-code,modifier on a placeholder,unverified,"review batch 24: its Fireball/Pyroblast bonus now sees the Meteor burns, and the burn ticks get the Meteor bonus; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1; 435-review-batch115.sql,,"review batch 115: Arctis counts as Pyroblast, its hit and its burn"
+1180200,Precision Impact,Epic,200725,needs-code,modifier on a placeholder,unverified,"review batch 24: its Fireball/Pyroblast bonus now sees the Meteor burns, and the burn ticks get the Meteor bonus; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1; 435-review-batch115.sql; 447-review-batch127.sql,,"review batch 115: Arctis counts as Pyroblast, its hit and its burn; review batch 127: review batch 127: Scorched Earth counts"
 84585,Prepare for Shatter,Epic,1176165,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 84653,Prepared Ritual,Epic,1176199,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 916187,Restorative Totems,Rare,1175729,needs-code,modifier on a placeholder,unverified,works by itself; twin link removed,,424-review-batch105.sql,,review batch 105: fixed (file 424; sum with the talent in patch 55)
@@ -179,7 +179,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 281602,Swashbuckler: Flurry of Blows,Epic,201943,needs-code,proc on a placeholder,unverified,"script spell_wcme_flurry_of_blows: 30% melee haste with one one-hander and an empty off hand (patch 55 wave 1 B, sql 217); needs the build",,217-wave1-general-scripts.sql,,
 281597,Swashbuckler: Matched Blows,Epic,201942,needs-code,proc on a placeholder,live (after restart),"linked to scripted twin 81219: 5% parry with one one-hander and an empty off hand (re-read 14 Dec 2026)",81219,212-wave1a-data-fixes.sql,,
 272256,Total Solar Eclipse,Epic,200819,needs-code,proc on a placeholder,live (after restart),aura link: Solar Eclipse raises Nature crit,,007-enchant-actions.sql (part 2),,
-980623,Dragon's Rage,Rare,1178769,needs-code,leftover,live,action: Dragon's Breath applies Dragon's Rage,,007-enchant-actions.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+980623,Dragon's Rage,Rare,1178769,needs-code,leftover,unverified,action: Dragon's Breath applies Dragon's Rage,,007-enchant-actions.sql; 447-review-batch127.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 127: review batch 127: Rotting Breath counts"
 982567,Abjurer's Ward: Arcane,Epic,132581,needs-code,modifier on a placeholder,unverified,"review batch 86: every Ward counts, not only Fire and Frost Ward",,404-review-batch86.sql; patches/55-talent-fixes.ps1,,
 1587962,Abjurer's Ward: Arcane,Rare,201296,needs-code,modifier on a placeholder,unverified,"review batch 86: every Ward counts, not only Fire and Frost Ward",,404-review-batch86.sql; patches/55-talent-fixes.ps1,,
 284711,Abjurer's Ward: Arcane,Uncommon,202182,needs-code,modifier on a placeholder,unverified,"review batch 86: every Ward counts, not only Fire and Frost Ward",,404-review-batch86.sql; patches/55-talent-fixes.ps1,,
@@ -378,9 +378,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 901131,Payback,Epic,200658,needs-code,transform,live,"teaches spell 291042, as its twin does (wcme_enchant_teach)",852446,006-teach-twins.sql,,
 81235,Perilous Pain,Epic,1175977,needs-code,transform,live,"teaches spell 286372, as its twin does (wcme_enchant_teach)",852435,006-teach-twins.sql,,
 982506,Poison Rain,Epic,132473,needs-code,transform,live,"teaches spell 1587725, as its twin does (wcme_enchant_teach)",1591078,006-teach-twins.sql,,
-92412,Rotting Breath,Epic,131056,needs-code,transform,live,"teaches spell 1583102, as its twin does (wcme_enchant_teach)",1591041,006-teach-twins.sql,,
+92412,Rotting Breath,Epic,131056,needs-code,transform,unverified,"teaches spell 1583102, as its twin does (wcme_enchant_teach)",1591041,006-teach-twins.sql; 447-review-batch127.sql,,"review batch 127: review batch 127: rank fits the level, Reborn swap, auto attacks (build)"
 982348,Saber Slash,Epic,132418,needs-code,transform,live,"teaches spell 1587522, as its twin does (wcme_enchant_teach)",1591073,006-teach-twins.sql,,
-81225,Scorched Earth,Epic,1175976,needs-code,transform,live,"teaches spell 286356, as its twin does (wcme_enchant_teach)",852434,006-teach-twins.sql,,
+81225,Scorched Earth,Epic,1175976,needs-code,transform,unverified,"teaches spell 286356, as its twin does (wcme_enchant_teach)",852434,006-teach-twins.sql; 447-review-batch127.sql,,"review batch 127: review batch 127: rank fits the level, Reborn swap (build)"
 982534,Shadowfall,Epic,132575,needs-code,transform,unverified,"review batch 31: the taught spell drops its stars at every rank and ends on form change, loss of control or mount (cancel needs the build)",1591109,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
 81485,Thief of Fate,Epic,1176053,needs-code,transform,live,"teaches spell 1581770, as its twin does (wcme_enchant_teach)",1591092,006-teach-twins.sql,,
 997305,Twilight Shock,Epic,132709,needs-code,transform,live,"teaches spell 1583607, as its twin does (wcme_enchant_teach)",1591080,006-teach-twins.sql,,
@@ -2314,7 +2314,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965274,Blaze Ward,Epic,1178473,standard,,working (audit),,,,,
 852348,Blazing Barrier,Rare,404808,teaches-ok,,working (audit),,,,,
 852165,Blazing Bloodstrike,Rare,404625,teaches-ok,,working (audit),,,,,
-1181400,Blazing Flame,Legendary,202594,standard,,unverified,,,435-review-batch115.sql; 437-review-batch117.sql,,review batch 115: Arctis counts as Pyroblast; review batch 117: answers Controlled Blast and the stock spells
+1181400,Blazing Flame,Legendary,202594,standard,,unverified,,,435-review-batch115.sql; 437-review-batch117.sql; 447-review-batch127.sql,,review batch 115: Arctis counts as Pyroblast; review batch 117: answers Controlled Blast and the stock spells; review batch 127: review batch 127: Rotting Breath and Scorched Earth count
 850159,Blazing Flourish,Epic,405101,teaches-ok,,working (audit),,,,,
 852112,Blazing Multi-Shot,Rare,404572,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Multi-Shot; hits 3 enemies with the build (batch 114)
 852130,Blazing Shield Slam,Rare,404590,teaches-ok,,working (audit),,,,,
@@ -3494,7 +3494,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 978208,Fingers of Death,Legendary,1178678,standard,,unverified,review batch 63: Fingers of Death now comes with Fingers of Frost only through spell_wcme_b63b_fingers_of_frost for holders of this enchant (the talent no longer grants it to everyone); none from the talent between the restart and the build,,381-review-batch63.sql; patches/55-talent-fixes.ps1,,
 944543,Fingers of Frost,Rare,1175868,standard,,working (audit),,,,,
 271317,Fingers of Light,Epic,200721,standard,,unverified,,,440-review-batch120.sql,,review batch 120: stacks used up by Reborn Fingers of Frost
-278093,Fire Arsenal,Epic,202413,scripted,,unverified,,,437-review-batch117.sql,,review batch 117: answers Controlled Blast
+278093,Fire Arsenal,Epic,202413,scripted,,unverified,,,437-review-batch117.sql; 447-review-batch127.sql,,review batch 117: answers Controlled Blast; review batch 127: review batch 127: Rotting Breath counts
 1583447,Fire Attunement,Epic,200951,standard,,working (audit),,,,,
 84665,Fire Bug,Epic,1176205,standard,,working (audit),,,,,
 1583491,Fire Fire Fireball,Epic,201182,scripted,,unverified,,,440-review-batch120.sql,,review batch 120: extra Fireball works; needs the build
@@ -3524,7 +3524,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852036,Flame Maul,Rare,404496,teaches-ok,,working (audit),,,,,
 1570502,Flame On!,Epic,200903,standard,,working (audit),,,,,
 272396,Flame On!,Epic,201644,standard,,working (audit),,,,,
-965293,Flame On!,Legendary,1178481,standard,,working (audit),,,,,
+965293,Flame On!,Legendary,1178481,standard,,unverified,,,447-review-batch127.sql,,review batch 127: review batch 127: Scorched Earth counts (build)
 852024,Flame Rake,Rare,404484,teaches-ok,,working (audit),,,,,
 852124,Flame Revenge,Rare,404584,teaches-ok,,working (audit),,,,,
 850044,Flame Sever,Rare,203476,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mortal Strike; flat damage in full with the build (batch 114)
@@ -5282,10 +5282,10 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 983650,Raging Momentum,Epic,134889,standard,,working (audit),,,,,
 1575987,Raging Onslaught,Epic,200907,scripted,,working (audit),,,,,
 965234,Raging Thunder,Uncommon,1178466,standard,,working (audit),,,,,
-285839,Raincaller,Epic,202445,standard,,working (audit),,,,,
+285839,Raincaller,Epic,202445,standard,,unverified,,,447-review-batch127.sql,,review batch 127: review batch 127: now cuts the CoA Healing Rain too
 982017,Rake and Break,Rare,1178788,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: damage part works now, did nothing before"
 982059,Raking Rend,Rare,1178828,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: damage part works now, did nothing before"
-1570088,Rapid Blinking,Epic,200697,standard,,unverified,,,435-review-batch115.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too"
+1570088,Rapid Blinking,Epic,200697,standard,,unverified,,,435-review-batch115.sql; 447-review-batch127.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too; review batch 127: review batch 127: Scorched Earth and spells of every class with a cast time count; cuts every Blink; review batch 127: creatures only, as its text says"
 982095,Rapid Burn,Rare,1178861,standard,,working (audit),,,,,
 934948,Rapid Killing,Rare,1175860,standard,,working (audit),,,,,
 1334949,Rapid Killing,Rare,1013870,standard,,working (audit),,,,,
@@ -5308,9 +5308,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 920177,Reckoning,Rare,1175799,standard,,working (audit),,,,,
 278525,Redeeming Verdict,Epic,202519,standard,,working (audit),,,,,
 920127,Redoubt,Rare,1175796,standard,,working (audit),,,,,
-81525,Refilling the Well,Epic,1176070,standard,,working (audit),,,,,
-1582124,Refilling the Well,Epic,201148,standard,,working (audit),,,,,
-282128,Refilling the Well,Uncommon,202022,standard,,working (audit),,,,,
+81525,Refilling the Well,Epic,1176070,standard,,unverified,,,447-review-batch127.sql,,"review batch 127: review batch 127: did nothing, now cuts Lightwell by 3 sec"
+1582124,Refilling the Well,Epic,201148,standard,,unverified,,,447-review-batch127.sql,,"review batch 127: review batch 127: counts all direct Holy heals, both Lightwells; 5 more heals with the build"
+282128,Refilling the Well,Uncommon,202022,standard,,unverified,,,447-review-batch127.sql,,"review batch 127: review batch 127: cuts the CoA Lightwell too, once per heal"
 277620,Rejuvenating Swiftness,Epic,202110,standard,,working (audit),,,,,
 1180620,Relentless Fury,Epic,201524,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: Heroic Strike and Cleave damage part works now, did nothing before"
 81465,Relentless Laceration,Epic,1176044,standard,,unverified,review batch 51: extra Lacerate stacks live; with the build the bleed is hastened by melee haste instead of spell haste,,patches/55-talent-fixes.ps1,,
@@ -5320,11 +5320,11 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1314148,Remorseless Attacks,Rare,1013679,standard,,unverified,review batch 29: no longer triggers while the Remorseless Attacks talent is held (spell_wcme_b29a_remorseless_enchant); needs the build,,348-review-batch29.sql; patches/55-talent-fixes.ps1,,
 273891,Remorseless Execution,Epic,201633,scripted,,unverified,"review batch 90: needs Remorseless Attacks or Random mode, as its text says",,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 964993,Renewed Energy,Rare,1175880,standard,,unverified,,,443-review-batch123.sql,,review batch 123: mana in every form; no stacking with Benediction; needs the build
-1571422,Renewed Through Absolution,Epic,200592,standard,,working (audit),,,,,
+1571422,Renewed Through Absolution,Epic,200592,standard,,unverified,,,447-review-batch127.sql,,review batch 127: review batch 127: its extra heal now takes 70% of spell power; the original Renew counts; every Weakened Soul is shortened with the build
 277720,Renewing Light,Epic,202379,standard,,working (audit),,,,,
-84383,Repartee,Epic,1176094,standard,,working (audit),,,,,
-1582405,Repartee,Epic,201381,standard,,working (audit),,,,,
-282227,Repartee,Uncommon,202277,standard,,working (audit),,,,,
+84383,Repartee,Epic,1176094,standard,,unverified,,,447-review-batch127.sql,,"review batch 127: review batch 127: never readied Riposte, does now"
+1582405,Repartee,Epic,201381,standard,,unverified,,,447-review-batch127.sql,,review batch 127: review batch 127: the stock Feint and Fancy Footwork ready Riposte too
+282227,Repartee,Uncommon,202277,standard,,unverified,,,447-review-batch127.sql,,review batch 127: review batch 127: the CoA Feint and Fancy Footwork ready Riposte too
 979290,Repentant Reconciliation,Epic,132388,standard,,working (audit),,,,,
 284277,Repentant Reconciliation,Epic,202159,standard,,working (audit),,,,,
 982105,Repenting Storm,Rare,1178871,standard,,working (audit),,,,,
@@ -5346,12 +5346,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850141,Reverse Magic,Epic,405077,teaches-ok,,working (audit),,,,,
 948539,Revitalize,Rare,1175885,standard,,live (after restart),"review batch 61: had only a generated proc row that took any periodic effect of yours; now only your Rejuvenation, Wild Growth and Efflorescence ticks (5%), restoring 1% mana, 8 energy and 4 rage",,379-review-batch61.sql,,
 1556004,Revitalizing Revenge,Epic,201324,standard,,unverified,,,433-review-batch113.sql; 435-review-batch115.sql,,review batch 113: counts the elemental Revenges; review batch 115: counts Blind Revenge
-982662,Righteous Abjuration,Epic,132596,standard,,working (audit),,,,,
-284782,Righteous Abjuration,Uncommon,202185,standard,,working (audit),,,,,
+982662,Righteous Abjuration,Epic,132596,standard,,unverified,,,447-review-batch127.sql,,"review batch 127: review batch 127: 3 sec from its own helpers, CoA wards too"
+284782,Righteous Abjuration,Uncommon,202185,standard,,unverified,,,447-review-batch127.sql,,"review batch 127: review batch 127: goes off once, 2 sec instead of 4; reaches every ward a Hero can get"
 965412,Righteous Fire,Uncommon,1178516,standard,,working (audit),,,,,
 1180960,Righteous Light,Epic,201577,standard,,working (audit),,,,,
 852116,Righteous Multi-Shot,Rare,404576,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Multi-Shot; hits 3 enemies with the build (batch 114)
-289309,Righteous Opportunity,Epic,404175,standard,,working (audit),,,,,
+289309,Righteous Opportunity,Epic,404175,standard,,unverified,,,447-review-batch127.sql,,review batch 127: review batch 127: its buff is used up by Hammer of Wrath
 270326,Righteous Radiance,Epic,201403,standard,,unverified,"review batch 51: +1 sec Holy Fire live (core rule); with the build direct Fire spells build Righteous Radiance, the next Holy Fire (or Glacial Light) spends it, at 5 stacks hits 5 more enemies and ignites each",,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
 1180710,Righteous Verdict,Epic,201540,standard,,working (audit),,,,,
 965502,Righteous Zealot,Legendary,1178528,standard,,working (audit),,,,,
@@ -5362,7 +5362,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982055,Riperate,Rare,1178824,standard,,working (audit),,,,,
 1398240,Riposte,Rare,200144,teaches-ok,,working (audit),,,,,
 274819,Rising Winds,Epic,201105,standard,,unverified,review batch 51: Windfury Attack +50% vs monsters; every Stormstrike copy opens the Whirlwind window; with the build only Whirlwind grants Rising Winds and the next Windfury skips its cooldown,,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
-285120,Rising Wrath,Uncommon,202248,standard,,working (audit),,,,,
+285120,Rising Wrath,Uncommon,202248,standard,,unverified,,,447-review-batch127.sql,,review batch 127: review batch 127: Eclipse Blast counts as Wrath
 1556000,Roar of Dread,Epic,201330,standard,,working (audit),,,,,
 850118,Roaring Pyre,Epic,405036,teaches-ok,,unverified,"review batch 51: teaches Roaring Pyre; the pyre creature now exists (idle until the build); with the build it heals nearby allies, scaling with Spirit and healing power, and raises Spirit",,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
 850092,Rock Barrier,Epic,405059,teaches-ok,,unverified,review batch 51: teaches Rock Barrier; Geode scales with spell and attack power; with the build armor adds twice your Stamina,,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
@@ -5379,7 +5379,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 288845,Runeforged Verdict,Uncommon,404430,standard,,unverified,"review batch 52: only Judgements on a target with your Frost Fever or Blood Plague grant the buff, which one Frost Strike, Heart Strike or Obliterate uses up; with the build the Judgement extends those diseases by 2 sec, at most 6 sec past normal",,370-review-batch52.sql; patches/55-talent-fixes.ps1,,
 288975,Runic Contagion,Rare,404438,standard,,working (audit),,,,,
 850160,Runic Hurricane,Epic,405070,teaches-ok,,working (audit),,,,,
-288821,Runic Maelstrom,Uncommon,404423,standard,,unverified,,,445-review-batch125.sql,,review batch 125: Lava Burst and other spells that use up five stacks count; Fuego and Arctis count with the mage buff
+288821,Runic Maelstrom,Uncommon,404423,standard,,unverified,,,445-review-batch125.sql; 447-review-batch127.sql,,review batch 125: Lava Burst and other spells that use up five stacks count; Fuego and Arctis count with the mage buff; review batch 127: review batch 127: all versions of Maelstrom Weapon and its spells count
 979751,Rush of Blood,Epic,1178747,standard,,working (audit),,,,,
 284354,Rush of Blood,Epic,202168,standard,,working (audit),,,,,
 983556,Rushed Judgement,Epic,100078,standard,,working (audit),,,,,
@@ -5403,10 +5403,10 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1316999,Savage Fury,Rare,1013756,standard,,working (audit),,,,,
 919159,Savage Strikes,Rare,1175775,standard,,working (audit),,,,,
 1319160,Savage Strikes,Rare,1013797,standard,,working (audit),,,,,
-273715,Savage Synergy,Uncommon,200989,standard,,working (audit),,,,,
-283912,Savage Wounds,Epic,202127,standard,,working (audit),,,,,
-414020,Savagery,Epic,1178396,standard,,working (audit),,,,,
-1583468,Savagery,Epic,201179,standard,,working (audit),,,,,
+273715,Savage Synergy,Uncommon,200989,standard,,unverified,,,447-review-batch127.sql,,review batch 127: review batch 127: elemental versions of Bloodthirst count
+283912,Savage Wounds,Epic,202127,standard,,unverified,,,447-review-batch127.sql,,"review batch 127: review batch 127: own bleeds only, adds to Mangle; other classes' bleeds need the build"
+414020,Savagery,Epic,1178396,standard,,unverified,,,447-review-batch127.sql,,review batch 127: review batch 127: cuts Mongoose Bite's cooldown
+1583468,Savagery,Epic,201179,standard,,unverified,,,447-review-batch127.sql,,review batch 127: review batch 127: cuts every Raptor Strike
 283045,Savagery,Uncommon,202055,standard,,working (audit),,,,,
 1398249,Scatter Shot,Rare,200155,teaches-ok,,unverified,review batch 63: the taught Scatter Shot (1469503) is no longer broken by Serpent Sting or Piercing Shots damage; needs the build,,patches/55-talent-fixes.ps1,,
 852434,Scorched Earth,Rare,404894,teaches-ok,,working (audit),,,,,

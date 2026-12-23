@@ -405,3 +405,10 @@ TEXTS.update({spell: {170: ironsand_bleed(old, new)} for spell, old, new in (
 # Psychic Influence (review batch 126): the talent's debuff also raises Devouring Plague, which its text left out.
 TEXTS.update({284093: {column: (lambda client_text: replace_once(
     client_text, 'Pain and', 'Pain, Devouring Plague and')) for column in (170, 187)}})
+
+# Review batch 127. Refilling the Well, Epic enchant (1582124): the client's text read an empty value and showed 0 seconds;
+# the server cuts 2. Renewed Through Absolution, Epic enchant (1571422): its formula had an unmatched bracket and a level
+# factor the server does not have; it shows the base heal plus 70% of spell power, as the server heals.
+TEXTS.update({1582124: {170: lambda client_text: replace_once(client_text, '$/1000;1582125S1', '2')}})
+TEXTS.update({1571422: {170: lambda client_text: replace_once(
+    client_text, '${$1571424m1*$<scalingbp>)+($SP*0.7}', '${$1571424m1+($SP*0.7)}')}})
