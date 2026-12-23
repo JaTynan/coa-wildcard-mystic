@@ -58228,3 +58228,470 @@ Edit-B141B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 142 group A (25 Dec 2026). Its sql/enchants file (462) holds the data half.
+# - Empowered Fire (stock 67545, CoA 1167545) and Flame Alignment (1180861): their mana was lost in Cat, Bear and other
+#   forms and stances, where a Hero's bar is not mana.
+# - Flame Alignment (Mystic Enchant 1180860): Fire Blast also gives its shield (1180862), 5 percent of maximum mana, and
+#   when Cauterize saves you, its speed lasts 3 seconds longer with the higher critical strike chance (1181414).
+Write-Host "Patch: ability review batch 142 group A (Empowered Fire, Flame Alignment)"
+& {
+function Edit-B142A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B142A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @(@'
+            (m_spellInfo->Id >= 411113 && m_spellInfo->Id <= 411117)) && unitTarget->getClass() == CLASS_HERO))
+'@, @'
+            (m_spellInfo->Id >= 411113 && m_spellInfo->Id <= 411117) ||
+            // Empowered Fire (67545, 1167545) and Flame Alignment (1180861; review batch 142)
+            m_spellInfo->Id == 67545 || m_spellInfo->Id == 1167545 || m_spellInfo->Id == 1180861) &&
+            unitTarget->getClass() == CLASS_HERO))
+'@)
+)
+Edit-B142A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Flame Alignment's shield and its share of Cauterize (review batch 142).
+namespace WcmeB142A
+{
+constexpr uint32 FlameAlignment = 1180860;
+constexpr uint32 FlameAlignmentShield = 1180862;
+constexpr uint32 FlameAlignmentCauterize = 1181414;
+constexpr uint32 ShieldManaPct = 5;
+}
+
+class spell_wcme_b142a_flame_alignment : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b142a_flame_alignment);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB142A::FlameAlignmentShield });
+    }
+
+    void HandleAfterCast()
+    {
+        Unit* caster = GetCaster();
+        int32 shield = int32(CalculatePct(caster->GetMaxPower(POWER_MANA), WcmeB142A::ShieldManaPct));
+        if (shield > 0)
+            caster->CastCustomSpell(caster, WcmeB142A::FlameAlignmentShield, &shield, nullptr, nullptr, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b142a_flame_alignment::HandleAfterCast);
+    }
+};
+
+class spell_wcme_b142a_flame_alignment_cauterize : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b142a_flame_alignment_cauterize);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB142A::FlameAlignmentCauterize });
+    }
+
+    void HandleAfterCast()
+    {
+        Unit* caster = GetCaster();
+        if (caster->HasAura(WcmeB142A::FlameAlignment))
+            caster->CastSpell(caster, WcmeB142A::FlameAlignmentCauterize, true);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b142a_flame_alignment_cauterize::HandleAfterCast);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b142a_flame_alignment);
+    RegisterSpellScript(spell_wcme_b142a_flame_alignment_cauterize);
+'@)
+)
+}
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Ability review batch 142, group B (Mage, 25 Dec 2026).
+# - Playing with Fire (40764; 31638, 31639): it now shortens the CoA Combustion and every Dragon's Breath a Hero can hold
+#   (not Rotting Breath, whose own text says so). Dragon's Breath still cannot shorten itself, but it does shorten
+#   Combustion. The limit of 15 seconds starts again with each new cooldown, and is not used up while Combustion still waits
+#   for its last critical strike.
+# - Arctic Reach (40507): the stock talent's range (829023, 829014) reaches every damaging spell, as its text says and as
+#   Flame Throwing does, and only the higher of the two counts. The CoA ranks reach every Frost spell except Frostfire. The
+#   helper auras for other classes (file 462) are there for the client; the server uses them only for the channelled and
+#   summoning spells that the general rule cannot see.
+# - Enduring Winter (40865): the CoA Replenishment (1157669) gave 1 mana a second instead of its share of maximum mana. It
+#   now works like the stock one, in every form, and the two replace each other.
+# - Frost Bomb (Mystic Enchant 954262, spell 954263): its explosion and waves take the rank of your level, each enemy hit
+#   gives Frozen Haste, Ice Barrier and Summon Water Elemental strengthen the Water Elemental (997631; allowed to count by
+#   patches/65), and the elemental's Freeze gives Fingers of Frost.
+Write-Host "Patch: ability review batch 142 group B (Playing with Fire, Arctic Reach, Enduring Winter, Frost Bomb)"
+& {
+function Edit-B142B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B142B 'core/src/server/coa/AscensionHeroMage.cpp' @(
+    @(@'
+        int32 Total = 0;
+        int32 ExplosiveShot = 0;
+    };
+'@, @'
+        int32 Total = 0;
+        int32 ExplosiveShot = 0;
+        uint32 Left = 0;
+    };
+'@),
+    @(@'
+    static bool IsDragonsBreath(SpellInfo const* spellInfo)
+    {
+        return spellInfo->GetFirstRankSpell()->Id == DragonsBreath;
+    }
+'@, @'
+    // Wildcard (patch 55): every copy of Dragon's Breath; Rotting Breath shares the flag but is no Fire spell, and its
+    // own text leaves it out (review batch 142).
+    static bool IsDragonsBreath(SpellInfo const* spellInfo)
+    {
+        return spellInfo->SpellFamilyName == SPELLFAMILY_MAGE && (spellInfo->SpellFamilyFlags[0] & 0x800000) &&
+            spellInfo->GetSchoolMask() == SPELL_SCHOOL_MASK_FIRE;
+    }
+'@),
+    @(@'
+        return spellInfo && !(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL) && !IsDragonsBreath(spellInfo) &&
+            GetTarget()->IsPlayer();
+'@, @'
+        return spellInfo && !(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL) && GetTarget()->IsPlayer();
+'@),
+    @(@'
+        if (!player->HasSpellCooldown(spellId))
+        {
+            _reduced.erase(spellId);
+            return;
+        }
+        Reduced& reduced = _reduced[spellId];
+        ms = std::min(ms, PLAYING_WITH_FIRE_CAP_MS - reduced.Total);
+'@, @'
+        // Wildcard (patch 55): the limit starts again with each cooldown, and Combustion's cooldown does not run while
+        // the buff is up (review batch 142).
+        uint32 const remaining = player->GetSpellCooldownDelay(spellId);
+        if (!remaining || remaining > infinityCooldownDelayCheck)
+        {
+            _reduced.erase(spellId);
+            return;
+        }
+        Reduced& reduced = _reduced[spellId];
+        if (remaining > reduced.Left)
+            reduced = Reduced();
+        reduced.Left = remaining;
+        ms = std::min(ms, PLAYING_WITH_FIRE_CAP_MS - reduced.Total);
+'@),
+    @(@'
+        player->ModifySpellCooldown(spellId, -ms);
+    }
+'@, @'
+        player->ModifySpellCooldown(spellId, -ms);
+        reduced.Left = player->GetSpellCooldownDelay(spellId);
+    }
+'@),
+    @(@'
+        Reduce(player, Combustion, ms, explosiveShot);
+        for (SpellInfo const* rank = sSpellMgr->GetSpellInfo(DragonsBreath); rank; rank = rank->GetNextRankSpell())
+            if (player->HasSpell(rank->Id))
+                Reduce(player, rank->Id, ms, explosiveShot);
+'@, @'
+        Reduce(player, Combustion, ms, explosiveShot);
+        Reduce(player, 1111129, ms, explosiveShot);
+        if (IsDragonsBreath(spellInfo))
+            return;
+        std::vector<uint32> breaths;
+        for (auto const& [cooldownSpell, cooldown] : player->GetSpellCooldownMap())
+            if (SpellInfo const* info = sSpellMgr->GetSpellInfo(cooldownSpell); info && IsDragonsBreath(info))
+                breaths.push_back(cooldownSpell);
+        for (uint32 breath : breaths)
+            Reduce(player, breath, ms, explosiveShot);
+'@),
+    @(@'
+    Combustion              = 11129,
+    DragonsBreath           = 31661
+};
+'@, @'
+    Combustion              = 11129
+};
+'@),
+    @(@'
+#include <unordered_map>
+'@, @'
+#include <unordered_map>
+#include <vector>
+'@)
+)
+
+Edit-B142B 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    @(@'
+    bool FlameThrowingReaches(SpellInfo const* spell, AuraEffect const* effect)
+    {
+'@, @'
+    // Arctic Reach (review batch 142): its Mage helpers carry the range for every damaging spell that is no melee ability;
+    // the mask adds the Mage's channelled spells, whose damage sits in another spell.
+    bool IsArcticReach(uint32 id)
+    {
+        return id == 829023 || id == 829014;
+    }
+
+    bool ArcticReachDamages(SpellInfo const* spell)
+    {
+        return spell->DmgClass != SPELL_DAMAGE_CLASS_MELEE && DealsDamage(spell);
+    }
+
+    // The helpers for other classes: they tell the client; here they count only where the general rule does not.
+    bool IsArcticReachOtherClass(uint32 id)
+    {
+        return (id >= 829015 && id <= 829019) || (id >= 829024 && id <= 829029) || id == 829032 || id == 829033 ||
+            id == 829036 || id == 1194591;
+    }
+
+    bool FlameThrowingReaches(SpellInfo const* spell, AuraEffect const* effect)
+    {
+        if (IsArcticReach(effect->GetId()) && ArcticReachDamages(spell))
+            return true;
+'@),
+    @(@'
+                !(IsOneOf(FlameThrowingWildcard, id) || IsOneOf(FlameThrowingCoA, id)) ||
+'@, @'
+                !(IsOneOf(FlameThrowingWildcard, id) || IsOneOf(FlameThrowingCoA, id) || IsArcticReach(id)) ||
+'@),
+    @(@'
+    if ((mod->spellId == 1111100 || mod->spellId == 1112353 || mod->spellId == 1312353) &&
+        mod->op == SPELLMOD_RANGE && !WcmeB34C::FlameThrowingCounts(this, mod))
+        return false;
+'@, @'
+    if ((mod->spellId == 1111100 || mod->spellId == 1112353 || mod->spellId == 1312353) &&
+        mod->op == SPELLMOD_RANGE && !WcmeB34C::FlameThrowingCounts(this, mod))
+        return false;
+    // Wildcard (patch 55): Arctic Reach (review batch 142).
+    if (mod->op == SPELLMOD_RANGE)
+    {
+        if (WcmeB34C::IsArcticReach(mod->spellId))
+            return (WcmeB34C::ArcticReachDamages(this) || IsAffected(affectSpell->SpellFamilyName, mod->mask)) &&
+                WcmeB34C::FlameThrowingCounts(this, mod);
+        if (WcmeB34C::IsArcticReachOtherClass(mod->spellId) && WcmeB34C::ArcticReachDamages(this))
+            return false;
+        // The CoA ranks: every Frost spell except Frostfire; their own helpers (1194592 to 1194595) are for the client.
+        if (mod->spellId >= 1194592 && mod->spellId <= 1194595)
+            return false;
+        if (mod->spellId == 1116757 || mod->spellId == 1116758)
+            return DmgClass != SPELL_DAMAGE_CLASS_MELEE && (GetSchoolMask() & SPELL_SCHOOL_MASK_FROST) &&
+                !(GetSchoolMask() & SPELL_SCHOOL_MASK_FIRE);
+    }
+'@)
+)
+
+Edit-B142B 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(@'
+    bool const heroReplenishment = (GetId() == 57669 || GetId() == 61782) && target->getClass() == CLASS_HERO;
+'@, @'
+    // The CoA Replenishment too (review batch 142).
+    bool const heroReplenishment = (GetId() == 57669 || GetId() == 61782 || GetId() == 1157669) &&
+        target->getClass() == CLASS_HERO;
+'@)
+)
+
+Edit-B142B 'core/src/server/scripts/Spells/spell_generic.cpp' @(
+    @(@'
+            case SPELL_REPLENISHMENT:
+                amount = GetUnitOwner()->GetMaxPower(POWER_MANA) * 0.002f;
+'@, @'
+            case SPELL_REPLENISHMENT:
+            case 1157669: // Wildcard (patch 55): the CoA Replenishment (review batch 142)
+                amount = GetUnitOwner()->GetMaxPower(POWER_MANA) * 0.002f;
+'@),
+    @(@'
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_gen_replenishment_aura::CalculateAmount, EFFECT_0, SPELL_AURA_PERIODIC_ENERGIZE);
+'@, @'
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_gen_replenishment_aura::CalculateAmount, EFFECT_0, SPELL_AURA_PERIODIC_ENERGIZE);
+        AfterEffectApply += AuraEffectApplyFn(spell_gen_replenishment_aura::DropOtherCopy, EFFECT_0, SPELL_AURA_PERIODIC_ENERGIZE, AURA_EFFECT_HANDLE_REAL);
+'@),
+    @(@'
+    void CalculateAmount(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        switch (GetSpellInfo()->Id)
+        {
+            case SPELL_REPLENISHMENT:
+'@, @'
+    // Wildcard (patch 55): the stock and the CoA Replenishment do not add up (review batch 142).
+    void DropOtherCopy(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetId() == SPELL_REPLENISHMENT)
+            GetTarget()->RemoveAurasDueToSpell(1157669);
+        else if (GetId() == 1157669)
+            GetTarget()->RemoveAurasDueToSpell(SPELL_REPLENISHMENT);
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        switch (GetSpellInfo()->Id)
+        {
+            case SPELL_REPLENISHMENT:
+'@)
+)
+
+Edit-B142B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): the Mystic Enchant Frost Bomb (954262) and the spell it teaches (954263; review batch 142).
+namespace WcmeB142B
+{
+constexpr uint32 FrostBombEnchant = 954262;
+constexpr uint32 FrozenHaste = 954273;
+constexpr uint32 FrozenWaters = 997631;
+constexpr int32 FrozenHasteElementalCutMs = -3000;
+constexpr std::array<uint32, 2> WaterElementalSummons = { { 31687, 1131687 } };
+constexpr std::array<uint32, 8> Explosions = { { 954270, 954737, 954738, 954739, 954740, 954741, 954742, 954743 } };
+constexpr std::array<uint32, 8> Waves = { { 954264, 954758, 954759, 954760, 954761, 954762, 954763, 954764 } };
+
+uint32 RankForLevel(std::array<uint32, 8> const& ranks, uint8 level)
+{
+    uint32 best = ranks.front();
+    for (uint32 rank : ranks)
+        if (SpellInfo const* info = sSpellMgr->GetSpellInfo(rank); info && info->SpellLevel <= level)
+            best = rank;
+    return best;
+}
+}
+
+// 954264, 954270 - Frost Bomb's wave and explosion: the first rank stands for the one of the caster's level
+class spell_wcme_b142b_frost_bomb_rank : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b142b_frost_bomb_rank);
+
+    SpellCastResult CastRankOfLevel()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetExplTargetUnit();
+        uint32 const first = GetSpellInfo()->Id;
+        if (!caster || !target)
+            return SPELL_CAST_OK;
+        uint32 const rank = WcmeB142B::RankForLevel(
+            first == WcmeB142B::Waves.front() ? WcmeB142B::Waves : WcmeB142B::Explosions, caster->GetLevel());
+        if (rank == first)
+            return SPELL_CAST_OK;
+        caster->CastSpell(target, rank, true);
+        return SPELL_FAILED_DONT_REPORT;
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_b142b_frost_bomb_rank::CastRankOfLevel);
+    }
+};
+
+// Every rank of the wave and the explosion: one stack of Frozen Haste for each enemy hit
+class spell_wcme_b142b_frozen_haste : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b142b_frozen_haste);
+
+    static uint8 Stacks(Unit const* unit)
+    {
+        Aura const* haste = unit->GetAura(WcmeB142B::FrozenHaste);
+        return haste ? haste->GetStackAmount() : 0;
+    }
+
+    void GrantStack()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player || !player->IsAlive() || !GetHitUnit())
+            return;
+        uint8 const before = Stacks(player);
+        player->CastSpell(player, WcmeB142B::FrozenHaste, true);
+        if (Stacks(player) <= before)
+            return;
+        for (uint32 summon : WcmeB142B::WaterElementalSummons)
+            ModifyAscensionCooldown(player, summon, WcmeB142B::FrozenHasteElementalCutMs, false);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b142b_frozen_haste::GrantStack);
+    }
+};
+
+// Ice Barrier, Summon Water Elemental: Frozen Waters on the Water Elemental
+class spell_wcme_b142b_frozen_waters : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b142b_frozen_waters);
+
+    void Strengthen()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || !player->HasAura(WcmeB142B::FrostBombEnchant))
+            return;
+        Unit* pet = player->GetGuardianPet();
+        if (pet && pet->IsAlive() && pet->IsInWorld() && (pet->GetEntry() == 510 || pet->GetEntry() == 37994))
+            pet->CastSpell(pet, WcmeB142B::FrozenWaters, true, nullptr, nullptr, player->GetGUID());
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b142b_frozen_waters::Strengthen);
+    }
+};
+
+// 33395, 1133395 - Freeze: Fingers of Frost for the owner who knows the talent, once a cast
+class spell_wcme_b142b_freeze : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b142b_freeze);
+
+    void GrantFingers()
+    {
+        Unit* owner = GetCaster() ? GetCaster()->GetOwner() : nullptr;
+        if (_granted || GetHitDamage() <= 0 || !owner || !owner->IsAlive() ||
+            !owner->HasAura(WcmeB142B::FrostBombEnchant))
+            return;
+        _granted = true;
+        WcmeB56B::GrantFingersOfFrost(owner);
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_wcme_b142b_freeze::GrantFingers);
+    }
+
+    bool _granted = false;
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b142b_frost_bomb_rank);
+    RegisterSpellScript(spell_wcme_b142b_frozen_haste);
+    RegisterSpellScript(spell_wcme_b142b_frozen_waters);
+    RegisterSpellScript(spell_wcme_b142b_freeze);
+'@)
+)
+}

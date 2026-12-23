@@ -164,3 +164,5 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 11129,Combustion,0x0,0,0x11110,0,100,"replaced 25 Dec (file 461): reason in that file; restored by 000-reset",
 1111129,Combustion,0x0,0,0x11110,0,100,"replaced 25 Dec (file 461): reason in that file; restored by 000-reset",
 -1131641,Blazing Speed,0x2a8,0,0x0,0,100,"replaced 25 Dec (file 461): reason in that file; restored by 000-reset",
+31638,Playing with Fire,0x10100,0,0x11110,0,50,"replaced 25 Dec (file 462): reason in that file; restored by 000-reset",
+31639,Playing with Fire,0x10100,0,0x11110,0,100,"replaced 25 Dec (file 462): reason in that file; restored by 000-reset",

@@ -668,3 +668,25 @@ def brand_of_the_pyromaniac(client_text):
 
 
 TEXTS.update({931641: {170: blazing_speed_no_cooldown}, 1590832: {170: brand_of_the_pyromaniac}})
+
+# Review batch 142 group A.
+# Flame Alignment (1180860): the critical strike chance after Cauterize read an empty number; the buff gives 50 percent.
+
+
+def flame_alignment_crit(client_text):
+    return replace_once(client_text, '$1181414s2%', '$1181414s1%')
+
+
+TEXTS.update({1180860: {170: flame_alignment_crit}})
+
+# Review batch 142 group B. The buff of the CoA Molten Armor named the damage of the stock ranks (40 to attackers), not its
+# own (75 at the first rank).
+
+
+def molten_armor_own_damage(stock, coa):
+    return lambda client_text: replace_once(client_text, f'${stock}s1', f'${coa}s1')
+
+
+TEXTS.update({1130482: {187: molten_armor_own_damage(34913, 1134913)},
+              1143045: {187: molten_armor_own_damage(43043, 1143043)},
+              1143046: {187: molten_armor_own_damage(43044, 1143044)}})

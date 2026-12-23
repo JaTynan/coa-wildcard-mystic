@@ -308,7 +308,7 @@ file,spell,name,scroll item,test type,commands,expected,result
 402,852440,Feral Frenzy,404900,teach,".aura 852440, open your spellbook (once per family: .additem 404900 and use the altar instead)",Feral Frenzy (290241) is in your spellbook once and works; no second Feral Frenzy,
 402,1591031,Fire Storm,200319,teach,".aura 1591031, open your spellbook (once per family: .additem 200319 and use the altar instead)",Fire Storm (1581077) is in your spellbook once and works; no second Fire Storm,
 402,852322,Fire Storm,404782,teach,".aura 852322, open your spellbook (once per family: .additem 404782 and use the altar instead)",Fire Storm (281840) is in your spellbook once and works; no second Fire Storm,
-008,954262,Frost Bomb,1178448,teach,".aura 954262, open your spellbook (once per family: .additem 1178448 and use the altar instead)",the taught spell is in your spellbook and works,
+462,954262,Frost Bomb,1178448,teach,".aura 954262, open your spellbook (once per family: .additem 1178448 and use the altar instead)",Frost Bomb (954263) is in your spellbook once and works; no second Frost Bomb,
 008,1590912,Frost Bomb,200181,teach,".aura 1590912, open your spellbook (once per family: .additem 200181 and use the altar instead)",the taught spell is in your spellbook and works,
 402,852207,Frost Bomb,404667,teach,".aura 852207, open your spellbook (once per family: .additem 404667 and use the altar instead)",Frost Bomb (271936) is in your spellbook once and works; no second Frost Bomb,
 008,997220,Glacial Light,132699,teach,".aura 997220, open your spellbook (once per family: .additem 132699 and use the altar instead)",the taught spell is in your spellbook and works,
