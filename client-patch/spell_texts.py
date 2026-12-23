@@ -934,3 +934,39 @@ def stoneclaw_armour_buff(client_text):
 
 
 TEXTS.update({1590422: {170: stoneclaw_armour, 187: stoneclaw_armour_buff}})
+
+# Review batch 155 group A: no text changes.
+
+# Review batch 155 group B.
+# Flametongue Weapon, stock ranks 2 to 10: every rank showed the fire damage of rank 1; each has its own.
+FLAMETONGUE_RANK_DAMAGE = {8027: 8028, 8030: 8029, 16339: 10445, 16341: 16343, 16342: 16344, 25489: 25488, 58785: 58786,
+                           58789: 58787, 58790: 58788}
+
+
+def flametongue_rank_damage(damage_spell):
+    def change(client_text):
+        client_text = replace_once(client_text, '$/77;8026m1', f'$/77;{damage_spell}m1')
+        return replace_once(client_text, '$/25;8026M1', f'$/25;{damage_spell}M1')
+    return change
+
+
+TEXTS.update({spell: {170: flametongue_rank_damage(damage)} for spell, damage in FLAMETONGUE_RANK_DAMAGE.items()})
+
+
+# Frost Resistance Totem, last rank: its resistance and radius named the wrong spell.
+def frost_resistance_last_rank(client_text):
+    client_text = replace_once(client_text, '$587451', '$58744s1')
+    return replace_once(client_text, '$58745a1', '$58744a1')
+
+
+TEXTS[58745] = {170: frost_resistance_last_rank}
+
+
+# Improved Stormstrike, stock ranks: every Stormstrike that gives the mana also makes the target take more elemental damage
+# from you, which the text did not say.
+def improved_stormstrike_damage(client_text):
+    return client_text.rstrip() + ('\n\nA Stormstrike that does so also raises the Nature, Fire and Frost damage the target takes '
+                                   'from you by $965660s1% for $965660d.')
+
+
+TEXTS.update({spell: {170: improved_stormstrike_damage} for spell in (51521, 51522)})

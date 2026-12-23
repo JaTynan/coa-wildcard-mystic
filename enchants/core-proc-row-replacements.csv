@@ -196,3 +196,6 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -51708,Slaughter from the Shadows,0x10110,0,0x11110,0,100,"replaced 25 Dec (file 473): reason in that file; restored by 000-reset",
 -16578,Lightning Mastery,0x10000,0,0x10000,0,100,"replaced 25 Dec (file 474): reason in that file; restored by 000-reset",
 -62097,Shamanism,0x10010,0,0x51110,0,100,"replaced 25 Dec (file 474): reason in that file; restored by 000-reset",
+-16256,Flurry,0x0,0,0x0,0,100,"replaced 25 Dec (file 475): reason in that file; restored by 000-reset",
+-1116256,Flurry,0x0,0,0x0,0,100,"replaced 25 Dec (file 475): reason in that file; restored by 000-reset",
+-16259,Enhancing Totems,0x4400,0,0x4400,0,100,"replaced 25 Dec (file 475): reason in that file; restored by 000-reset",
