@@ -59682,3 +59682,256 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# Ability review batch 147, group A (Enlightenment to Levitate, Priest).
+# - Inner Focus (stock, CoA and the one a Mystic Enchant teaches): one spell uses it up (file 467). It pays for mana only:
+#   energy and rage costs stay as they are, and the spell is free even while something else raises costs. A channeled spell
+#   (Penance, Arcane Missiles) hits after the charge is gone, so a hidden buff keeps the 25% critical strike chance up
+#   for as long as the channel runs; the next spell you start ends it.
+# - A buff that makes your next spell cheaper is used up by that spell. The core asked for a spell with both a flat and a
+#   percentage cost, which most lack, so the CoA Clearcasting (1112536, file 460), the four Power Wells and a few trinkets
+#   almost never ended.
+#   Only your own spells count, as before.
+# - Temple Guardian (Epic Mystic Enchant 977751): Intervene on an ally with Weakened Soul takes it off them, makes
+#   Intervene ready again and weakens your own soul, once every 15 seconds.
+Write-Host "Patch: ability review batch 147 group A (Inner Focus, Temple Guardian, buffs that make the next spell cheaper)"
+& {
+function Edit-B147A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B147A 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    @(@'
+    // Wildcard (patch 55): the CoA Clearcasting pays for mana only (review batch 140).
+'@, @'
+    // Wildcard (patch 55): Inner Focus pays for mana only (review batch 147).
+    if (PowerType != POWER_MANA && caster->IsPlayer())
+        for (AuraEffect const* focus : caster->GetAuraEffectsByType(SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT))
+            if ((focus->GetId() == 14751 || focus->GetId() == 1114751 || focus->GetId() == 1464751) &&
+                (focus->GetMiscValue() & (1 << school)))
+                powerCostMultiplier -= float(focus->GetAmount()) / 100.0f;
+    // Wildcard (patch 55): the CoA Clearcasting pays for mana only (review batch 140).
+'@),
+    @(@'
+                case 1112536:
+                    if (PowerType != POWER_MANA)
+'@, @'
+                case 1112536: case 14751: case 1114751: case 1464751:
+                    if (PowerType != POWER_MANA)
+'@)
+)
+Edit-B147A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(@'
+                    || !spellInfo->ManaCost || !spellInfo->ManaCostPercentage)
+'@, @'
+                    // Wildcard (patch 55): any cost, and the owner's own spells only (review batch 147).
+                    || eventInfo.GetActor() != aurApp->GetTarget()
+                    || (!spellInfo->ManaCost && !spellInfo->ManaCostPercentage))
+'@)
+)
+Edit-B147A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): review batch 147.
+namespace WcmeB147A
+{
+constexpr uint32 ChannelFocus = 1194860;
+constexpr int32 DefaultChannelMs = 2000;
+constexpr int32 LongestChannelMs = 10000;
+constexpr uint32 TempleGuardian = 977751;
+constexpr uint32 TempleGuardianUsed = 977758;
+constexpr std::array<uint32, 2> WeakenedSoul = { 6788, 1106788 };
+constexpr std::array<uint32, 2> Intervene = { 3411, 1103411 };
+
+bool HasWeakenedSoul(Unit const* unit)
+{
+    return std::any_of(WeakenedSoul.begin(), WeakenedSoul.end(), [unit](uint32 aura) { return unit->HasAura(aura); });
+}
+}
+
+// Inner Focus: a channeled spell keeps the critical strike chance until the channel ends or you start another spell (the
+// buff has aura interrupt flag 0x4).
+class spell_wcme_b147a_inner_focus : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b147a_inner_focus);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB147A::ChannelFocus });
+    }
+
+    void HandleAfterProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || !spell->IsChanneled())
+            return;
+        Unit* owner = GetTarget();
+        int32 const channel = spell->GetDuration();
+        if (Aura* focus = owner->AddAura(WcmeB147A::ChannelFocus, owner))
+            focus->SetDuration(std::min(channel > 0 ? channel : WcmeB147A::DefaultChannelMs,
+                WcmeB147A::LongestChannelMs) + 200);
+    }
+
+    void Register() override
+    {
+        AfterProc += AuraProcFn(spell_wcme_b147a_inner_focus::HandleAfterProc);
+    }
+};
+
+// Temple Guardian (977751): Intervene on an ally with Weakened Soul.
+class spell_wcme_b147a_temple_guardian : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b147a_temple_guardian);
+
+    void HandleAfterHit()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* ally = GetHitUnit();
+        if (!player || !ally || ally == player || !player->HasAura(WcmeB147A::TempleGuardian) ||
+            player->HasAura(WcmeB147A::TempleGuardianUsed) || !WcmeB147A::HasWeakenedSoul(ally) ||
+            WcmeB147A::HasWeakenedSoul(player))
+            return;
+        for (uint32 aura : WcmeB147A::WeakenedSoul)
+            ally->RemoveAurasDueToSpell(aura);
+        for (uint32 intervene : WcmeB147A::Intervene)
+            player->RemoveSpellCooldown(intervene, true);
+        player->CastSpell(player, WcmeB147A::TempleGuardianUsed, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b147a_temple_guardian::HandleAfterHit);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b147a_inner_focus);
+    RegisterSpellScript(spell_wcme_b147a_temple_guardian);
+'@)
+)
+}
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Ability review batch 147, group B (25 Dec 2026): Priest, Discipline. The data half is sql/enchants/467-review-batch147.sql.
+# - Mental Agility, Rare Mystic Enchant (914520): every instant Priest spell with a mana cost, and no cast or channel. Its
+#   class flags left out Silence, Fear Ward, Power Infusion, Leap of Faith and more, and took Holy Supernova in.
+# - Silent Resolve (stock, CoA, Mystic Enchant): its dispel protection covers every helpful spell and damage over time
+#   effect of yours; its class flag named a part of the Priest's own only.
+# - Shackle Undead: the stock and the CoA version share the one target you may have.
+# - Power Infusion (CoA 1110060) and the Power of Generosity buffs: mana costs only, as their texts say.
+# - Power of Generosity (Epic 1586988): from a Power Infusion on another ally, as the talent.
+# ---------------------------------------------------------------------------------------------------------------------
+Write-Host "Patch: ability review batch 147 group B (Mental Agility, Silent Resolve, Shackle Undead, Power Infusion)"
+& {
+function Edit-B147B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B147B 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    , @(@'
+    // Wildcard (patch 55): the stock and the CoA Cyclone share the one target you may have (review batch 133).
+'@, @'
+    // Wildcard (patch 55): the stock and the CoA Shackle Undead share their one target (review batch 147).
+    auto const isShackle = [](SpellInfo const* info)
+    {
+        uint32 const firstRank = info->GetFirstRankSpell()->Id;
+        return firstRank == 9484 || firstRank == 1109484;
+    };
+    if (isShackle(GetSpellInfo()) && isShackle(aura->GetSpellInfo()))
+        return true;
+
+    // Wildcard (patch 55): the stock and the CoA Cyclone share the one target you may have (review batch 133).
+'@)
+)
+Edit-B147B 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    , @(@'
+    if (PowerType == POWER_MANA && !IsChanneled() && (!CastTimeEntry || CastTimeEntry->CastTime == 0))
+'@, @'
+    // Wildcard (patch 55): the CoA Power Infusion and Power of Generosity lower mana costs only (review batch 147).
+    if (PowerType != POWER_MANA && caster->IsPlayer())
+        for (AuraEffect const* infusion : caster->GetAuraEffectsByType(SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT))
+        {
+            uint32 const id = infusion->GetId();
+            if ((id == 1110060 || id == 284342 || id == 411146 || id == 1586989) &&
+                (infusion->GetMiscValue() & (1 << school)))
+                powerCostMultiplier -= float(infusion->GetAmount()) / 100.0f;
+        }
+    if (PowerType == POWER_MANA && !IsChanneled() && (!CastTimeEntry || CastTimeEntry->CastTime == 0))
+'@)
+)
+Edit-B147B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+static constexpr uint32 GenerosityTalent = 284341;
+'@, @'
+static constexpr uint32 GenerosityTalent = 284341;
+static constexpr uint32 GenerosityEnchant = 1586988; // review batch 147
+'@),
+    @(@'
+            (ally != owner || GetId() != WcmeB50P::GenerosityTalent) && owner->IsFriendlyTo(ally);
+'@, @'
+            (ally != owner || (GetId() != WcmeB50P::GenerosityTalent && GetId() != WcmeB50P::GenerosityEnchant)) &&
+            owner->IsFriendlyTo(ally);
+'@),
+    @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Mental Agility's Rare Mystic Enchant and Silent Resolve reach the spells their texts name (review
+// batch 147).
+class wcme_b147b_priest_talents : public GlobalScript
+{
+public:
+    wcme_b147b_priest_talents() : GlobalScript("wcme_b147b_priest_talents", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (!affect || !check || !mod)
+            return;
+        if (mod->op == SPELLMOD_COST)
+        {
+            if (affect->Id == 914520)
+                affected = check->SpellFamilyName == SPELLFAMILY_PRIEST && !check->IsChanneled() &&
+                    (!check->CastTimeEntry || check->CastTimeEntry->CastTime == 0);
+        }
+        else if (mod->op == SPELLMOD_RESIST_DISPEL_CHANCE && !affected)
+            switch (affect->Id)
+            {
+                case 14523: case 14784: case 14785:
+                case 1114523: case 1114784: case 1114785:
+                case 1314785:
+                    affected = WcmeB140B::IsHelpfulOrDot(check);
+                    break;
+                default:
+                    break;
+            }
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b147b_priest_talents();
+'@)
+)
+}

@@ -4493,7 +4493,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1319423,Improved Hunter's Mark,Rare,1013804,standard,,working (audit),,,,,
 917815,Improved Immolate,Rare,1175760,standard,,working (audit),,,,,
 1318696,Improved Imp,Rare,1013788,standard,,working (audit),,,,,
-914747,Improved Inner Fire,Rare,1175708,standard,,working (audit),,,,,
+914747,Improved Inner Fire,Rare,1175708,standard,,unverified,,,467-review-batch147.sql,,"review batch 147: review batch 147: armor only, as written"
 1314771,Improved Inner Fire,Rare,1013687,standard,,working (audit),,,,,
 957849,Improved Insect Swarm,Rare,1175912,standard,,working (audit),,,,,
 1325957,Improved Judgements,Rare,1013846,standard,,working (audit),,,,,
@@ -4580,13 +4580,13 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 284139,Infused Shot,Uncommon,201738,standard,,unverified,review batch 48: only offensive Arcane spells grant stacks; only Arcane Shot gets the bonus, uses them up and costs 5% base mana per stack (bonus limit and spend need the build),,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
 1313980,Initiative,Rare,1013669,standard,,working (audit),,,,,
 1585272,Inner Flame,Epic,201451,standard,,working (audit),,,,,
-1398242,Inner Focus,Rare,200148,teaches-ok,,working (audit),,,,,
+1398242,Inner Focus,Rare,200148,teaches-ok,,unverified,,,467-review-batch147.sql,,review batch 147: review batch 147: the taught Inner Focus works for every magic spell
 979760,Insatiable,Epic,1178752,standard,,working (audit),,,,,
 1587135,Insatiable,Epic,201289,standard,,unverified,,,444-review-batch124.sql,,review batch 124: review batch 124: stacks are spent for Rage; dodge fills them; Rend kin count
 284386,Insatiable,Epic,202172,standard,,working (audit),,,,,
 1315363,Inspiration,Rare,1013709,standard,,working (audit),,,,,
 84554,Intelligent Design,Rare,1176137,standard,,working (audit),,,,,
-1180720,Intense Focus,Epic,201538,standard,,working (audit),,,,,
+1180720,Intense Focus,Epic,201538,standard,,unverified,,,467-review-batch147.sql,,"review batch 147: review batch 147: stock heals, shields and Inner Focus count"
 946908,Intensify Rage,Rare,1175871,standard,,working (audit),,,,,
 917106,Intensity,Rare,1175754,standard,,working (audit),,,,,
 1317108,Intensity,Rare,1013761,standard,,working (audit),,,,,
@@ -4738,7 +4738,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1134985,Marksmanship Mastery,Legendary,1013891,standard,,working (audit),,,,,
 271051,Martial Crescendo,Epic,201631,standard,,working (audit),,,,,
 84752,Martial Crescendo,Legendary,1176247,standard,,unverified,,,445-review-batch125.sql; 449-review-batch129.sql,,"review batch 125: review batch 125: one ability counts once by name, main hand and off-hand together (build); review batch 129: wand shots clear the stacks (file 017)"
-1314774,Martyrdom,Rare,1013689,standard,,working (audit),,,,,
+1314774,Martyrdom,Rare,1013689,standard,,unverified,,,467-review-batch147.sql,,review batch 147: review batch 147: critical hits only; Focused Casting covers every Priest spell
 1398192,Mass Entanglement,Artifact,200088,teaches-ok,,working (audit),,,,,
 850107,Mass Grave,Epic,405117,teaches-ok,,working (audit),,,,,
 852318,Mass Hysteria,Rare,404778,teaches-ok,,working (audit),,,,,
@@ -4772,8 +4772,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 272657,Mending Tide,Epic,200870,standard,,unverified,review batch 49: Mending Tides heal takes the text's SP and AP share; with the build each pulse heals its holder and the 5 nearest allies,,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 965309,Mending Tide,Legendary,1178490,standard,,unverified,review batch 49: CoA Chain Heal ranks keep Riptide too; with the build any learnable Improved Chain Heal rank arms the next Chain Heal (Mastery of the Tides on the shaman),,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 1570865,Mending Tide,Legendary,200565,standard,,working (audit),,,,,
-914520,Mental Agility,Rare,1175707,standard,,working (audit),,,,,
-1314781,Mental Agility,Rare,1013691,standard,,working (audit),,,,,
+914520,Mental Agility,Rare,1175707,standard,,unverified,,,467-review-batch147.sql,,"review batch 147: review batch 147: every instant Priest spell, with the build"
+1314781,Mental Agility,Rare,1013691,standard,,unverified,,,467-review-batch147.sql,,"review batch 147: review batch 147: every instant spell, not only Priest ones"
 84563,Mental Gymnastics,Rare,1176146,standard,,working (audit),,,,,
 1398172,Meteor,Legendary,200064,teaches-ok,,working (audit),,,,,
 986046,Methodical Approach,Epic,1178929,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: 6% less Ambush damage against players (build)
@@ -5069,7 +5069,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180230,Power Through,Epic,200674,standard,,unverified,,,433-review-batch113.sql,,review batch 113: now counts the elemental Aimed Shots
 84547,Power Through Prayer,Rare,1176130,standard,,working (audit),,,,,
 979742,Power of Generosity,Epic,1178744,standard,,unverified,"review batch 50: Power Infusion on any friendly target, you included, grants it (own text); script bound with the build",,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
-1586988,Power of Generosity,Epic,201282,standard,,working (audit),,,,,
+1586988,Power of Generosity,Epic,201282,standard,,unverified,,,467-review-batch147.sql,,"review batch 147: review batch 147: only from a Power Infusion on another ally, with the build; its buff lowers mana costs only"
 284341,Power of Generosity,Epic,202167,standard,,unverified,"review batch 50: with the build only Power Infusion on another ally grants it, not on yourself",,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 986266,Power of Omens,Epic,100084,standard,,working (audit),,,,,
 1133070,Powershot,Legendary,200993,teaches-ok,,working (audit),,,,,
@@ -5528,7 +5528,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997122,Shrouded in Shrapnel,Epic,134855,standard,,unverified,,,448-review-batch128.sql,,review batch 128: review batch 128: armor works; Stagger half needs the build
 997276,Silence in the Library,Epic,132704,teaches-ok,,working (audit),,,,,
 852426,Silence in the Library,Rare,404886,teaches-ok,,working (audit),,,,,
-1314785,Silent Resolve,Rare,1013692,standard,,working (audit),,,,,
+1314785,Silent Resolve,Rare,1013692,standard,,unverified,,,467-review-batch147.sql,,review batch 147: review batch 147: threat of Holy and Discipline spells only; dispel protection for every helpful spell and damage over time effect with the build
 289210,Sindragosa's Ire,Rare,202943,standard,,unverified,"review batch 54: with the build each Obliterate, Frost Strike or Howling Blast hit adds one charge (up to 10) instead of refilling all ten; each Breath of Sindragosa wave uses one",,372-review-batch54.sql; patches/55-talent-fixes.ps1,,
 931216,Sinister Calling,Rare,1175832,standard,,working (audit),,,,,
 1180390,Sinister Finisher,Epic,201448,standard,,working (audit),,,,,
@@ -6038,7 +6038,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852089,Tempest Smash,Rare,404549,teaches-ok,,working (audit),,,,,
 272101,Templar of Flame,Epic,200791,standard,,working (audit),,,,,
 852450,Templar's Slash,Rare,404910,teaches-ok,,working (audit),,,,,
-977751,Temple Guardian,Epic,1178620,standard,,working (audit),,,,,
+977751,Temple Guardian,Epic,1178620,standard,,unverified,,,467-review-batch147.sql,,review batch 147: review batch 147: block chance live; Intervene half needs the build
 852226,Temporal Blast,Rare,404686,teaches-ok,,unverified,"review batch 55: now scales with 32% spell power and 21% attack power; with the build a cast cancelled part-way makes your next Temporal Blast shorter by the time spent, and other damaging Arcane casts end its stacks",,373-review-batch55.sql; patches/55-talent-fixes.ps1,,
 982610,Temporal Rift,Epic,132587,teaches-ok,,working (audit),,,,,
 852387,Temporal Rift,Rare,404847,teaches-ok,,working (audit),,,,,

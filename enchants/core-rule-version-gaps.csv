@@ -8,8 +8,8 @@ enchant,effect,rule,event,enchant_name,listed,learnable_versions_missing,status
 270272,1,0,cast,Battlemage,16,1100133,to review
 270272,2,0,cast,Battlemage,16,1100116,to review
 270497,0,0,cast,Treant Cultivation,1,1118562,to review
-270632,0,0,cast,Prophetic Focus,1,1114751 1464751,to review
-270632,1,0,cast,Prophetic Focus,1,1114751 1464751,to review
+270632,0,0,cast,Prophetic Focus,1,1114751 1464751,covered by its script (file 438)
+270632,1,0,cast,Prophetic Focus,1,1114751 1464751,covered by its script (file 438)
 270694,0,0,cast,Victorious Charge,3,1100100,to review
 270704,0,0,cast,Battle Fervor,3,1100100,to review
 270706,0,0,cast,Crushing Impact,3,1100100,to review
@@ -156,7 +156,7 @@ enchant,effect,rule,event,enchant_name,listed,learnable_versions_missing,status
 1180630,0,0,cast,Arcane Dominance,1,12043,to review
 1180690,0,0,cast,Steady Shooting,5,56641,to review
 1180710,0,0,cast,Righteous Verdict,3,20271 53407 53408,to review
-1180720,0,0,cast,Intense Focus,41,17 2050 2061,to review
+1180720,0,0,cast,Intense Focus,41,17 2050 2061,covered by rule 240 in file 467
 1180740,0,0,cast,Crackling Flames,49,403 421 8042 8050 8056,to review
 1180740,1,0,cast,Crackling Flames,49,403 421 8042 8050 8056,to review
 1180820,0,0,cast,Hunting Frenzy,1,34026,to review
