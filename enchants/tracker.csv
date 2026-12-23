@@ -2289,7 +2289,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852371,Big Game Shot,Rare,404831,teaches-ok,,working (audit),,,,,
 1181020,Biting Frost,Epic,201583,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: stock talent, mana and end of the buff"
 276007,Bitter Cold,Epic,201211,standard,,working (audit),,,,,
-982119,Black Blood,Rare,1178884,standard,,working (audit),,,,,
+982119,Black Blood,Rare,1178884,standard,,unverified,,,469-review-batch149.sql,,review batch 149: was dead: Hemorrhage +5% per stack
 84727,Black Flames,Epic,1176236,standard,,working (audit),,,,,
 84555,Black Ice,Rare,1176138,standard,,working (audit),,,,,
 288838,Black Ice Arsenal,Uncommon,404428,standard,,working (audit),,,,,
@@ -2452,7 +2452,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852448,Champion's Spear,Rare,404908,teaches-ok,,working (audit),,,,,
 979792,Channeled Rage,Epic,1178764,standard,,unverified,,,450-review-batch130.sql,,"review batch 130: was dead, all parts work now"
 1581729,Chaos Manifesting,Epic,201136,scripted,,working (audit),,,,,
-982126,Chaotic Scream,Rare,1178891,standard,,working (audit),,,,,
+982126,Chaotic Scream,Rare,1178891,standard,,unverified,,,469-review-batch149.sql,,"review batch 149: Chaos Bolt +3% per stack on a feared target, was dead"
 278155,Charged Ice,Epic,202441,standard,,working (audit),,,,,
 283374,Charged Thunder,Uncommon,201715,standard,,working (audit),,,,,
 983500,Charged Tides,Epic,134865,standard,,unverified,,,436-review-batch116.sql,,"review batch 116: did nothing before; rules and proc row added, Spirit requirement needs the build"
@@ -2612,10 +2612,10 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852333,Dark Iron Land Mine,Rare,404793,teaches-ok,,working (audit),,,,,
 902162,Dark Justicar,Epic,200025,standard,,working (audit),,,,,
 286224,Dark Justicar,Epic,202261,standard,,working (audit),,,,,
-1582884,Dark Power Well,Rare,201172,standard,,working (audit),,,,,
+1582884,Dark Power Well,Rare,201172,standard,,unverified,,,469-review-batch149.sql,,review batch 149: every damaging Shadow cast counts; the free cast pays for one spell
 84578,Dark Thinking,Rare,1176161,standard,,working (audit),,,,,
 850203,Dark Tonic,Epic,405107,teaches-ok,,unverified,"review batch 35: teaches Dark Tonic, which now heals for 3x Stamina more on every rank; needs the build",,354-review-batch35.sql; patches/55-talent-fixes.ps1,,
-982118,Dark Torment,Rare,1178883,standard,,working (audit),,,,,
+982118,Dark Torment,Rare,1178883,standard,,unverified,,,469-review-batch149.sql,,review batch 149: was dead: Black Arrow +6% per stack
 852229,Dark Transfusion,Rare,404689,teaches-ok,,working (audit),,,,,
 274178,Dark Winter,Epic,201035,standard,,working (audit),,,,,
 990006,Darkened Touch,Epic,1235069,standard,,working (audit),,,,,
@@ -3241,8 +3241,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 276545,Endless Flames,Epic,201336,standard,,working (audit),,,,,
 285478,Endless Flurry,Epic,201769,standard,,working (audit),,,,,
 103030,Endless Lightning,Rare,1178390,standard,,working (audit),,,,,
-81156,Endless Void,Epic,1175948,standard,,working (audit),,,,,
-1180580,Endless Void,Epic,201514,standard,,working (audit),,,,,
+81156,Endless Void,Epic,1175948,standard,,unverified,,,469-review-batch149.sql,,review batch 149: 35% less mana; needs the build
+1180580,Endless Void,Epic,201514,standard,,unverified,,,469-review-batch149.sql,,review batch 149: stock Mind Blast and stock Void Eruption count too
 1313872,Endurance,Rare,1013666,standard,,working (audit),,,,,
 919585,Endurance Training,Rare,1175791,standard,,working (audit),,,,,
 1319587,Endurance Training,Rare,1013815,standard,,unverified,"review batch 62: raises the health passive of tamed demons, undead, elementals and dragonkin through patch 23 (was beast only); needs the build",,patches/23-pet-scripts-all-kinds.ps1,,
@@ -4361,7 +4361,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1134990,Holy Mastery,Legendary,1013895,standard,,working (audit),,,,,
 982109,Holy Mind Scramble,Rare,1178875,standard,,unverified,,,465-review-batch145.sql,,"review batch 145: review batch 145: was dead, bonus rule added"
 95923,Holy Power,Rare,1175658,standard,,working (audit),,,,,
-1582800,Holy Power Well,Rare,201165,standard,,working (audit),,,,,
+1582800,Holy Power Well,Rare,201165,standard,,unverified,,,469-review-batch149.sql,,review batch 149: every damaging Holy cast counts; the free cast pays for one spell
 1571400,Holy Radiance,Legendary,200590,scripted,,working (audit),,,,,
 272988,Holy Radiance,Epic,200906,standard,,unverified,review batch 47: Greater Heal and Flash Heal heal allies with your Renew (30%/40%); needs the build,,365-review-batch47.sql; patches/55-talent-fixes.ps1,,
 965473,Holy Radiance,Legendary,1178521,standard,,unverified,review batch 47: Greater Heal and Flash Heal heal allies with your Renew (25%/40%); Penance uses your Renew up for its remaining healing; needs the build,,365-review-batch47.sql; patches/55-talent-fixes.ps1,,
@@ -4503,7 +4503,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1314772,Improved Mana Burn,Rare,1013688,standard,,working (audit),,,,,
 948489,Improved Mangle,Rare,1175883,standard,,working (audit),,,,,
 1317051,Improved Mark of the Wild,Rare,1013757,standard,,working (audit),,,,,
-1315316,Improved Mind Blast,Rare,1013702,scripted,,working (audit),,,,,
+1315316,Improved Mind Blast,Rare,1013702,scripted,,unverified,,,469-review-batch149.sql,,review batch 149: 100% chance and the stock Shadowform too
 915273,Improved Mind Blast,Rare,1175716,standard,,working (audit),,,,,
 916821,Improved Moonfire,Rare,1175737,standard,,working (audit),,,,,
 1316822,Improved Moonfire,Rare,1013742,standard,,working (audit),,,,,
@@ -4540,7 +4540,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1313863,Improved Sinister Strike,Rare,1013663,standard,,working (audit),,,,,
 914165,Improved Slice and Dice,Rare,1175702,standard,,working (audit),,,,,
 1314166,Improved Slice and Dice,Rare,1013682,standard,,working (audit),,,,,
-1315338,Improved Spirit Tap,Rare,1013708,standard,,working (audit),,,,,
+1315338,Improved Spirit Tap,Rare,1013708,standard,,unverified,,,469-review-batch149.sql,,review batch 149: needs a critical hit of its three spells; CoA versions with the build
 953221,Improved Steady Shot,Rare,1175897,standard,,working (audit),,,,,
 919464,Improved Stings,Rare,1175787,standard,,unverified,"review batch 62: Viper Sting now drains the enchant's extra mana share, which rounding dropped; needs the build",,380-review-batch62.sql; patches/55-talent-fixes.ps1,,
 1319466,Improved Stings,Rare,1013807,standard,,unverified,"review batch 62: Viper Sting now drains the enchant's extra mana share, which rounding dropped; needs the build",,380-review-batch62.sql; patches/55-talent-fixes.ps1,,
@@ -4559,7 +4559,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977896,In the Zone,Epic,1178647,standard,,unverified,"review batch 48: had no proc row or binding (did nothing); with the build Unfair Advantage damage grants its shield once per 4 sec, tripled during Ghostly Strike (inert proc row until then)",,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
 283889,In the Zone,Epic,202125,standard,,unverified,review batch 48: CoA Unfair Advantage hits grant the shield too; shield adds 10% attack power with the build,,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
 1180220,Incarnation: King of the Jungle,Legendary,200867,teaches-ok,,working (audit),,,,,
-290190,Incessant Screams,Epic,202522,standard,,working (audit),,,,,
+290190,Incessant Screams,Epic,202522,standard,,unverified,,,469-review-batch149.sql,,review batch 149: CoA Psychic Scream counts
 918459,Incineration,Rare,1175770,standard,,working (audit),,,,,
 1354734,Incineration,Rare,1013956,standard,,working (audit),,,,,
 950685,Incite,Rare,1175886,standard,,working (audit),,,,,
@@ -4665,7 +4665,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852150,Light Swipe (Bear),Rare,404610,teaches-ok,,working (audit),,,,,
 852149,Light Swipe (Cat),Rare,404609,teaches-ok,,working (audit),,,,,
 852047,Light Talon,Rare,404507,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
-1180840,Light and Shadow,Epic,201565,standard,,working (audit),,,,,
+1180840,Light and Shadow,Epic,201565,standard,,unverified,,,469-review-batch149.sql,,review batch 149: Smite critical strike part was dead
 1571662,Light at the End of the Tunnel,Epic,1013903,standard,,working (audit),,,,,
 982066,Light em Up,Rare,1178835,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Multi-Shot against targets in your Flare
 852358,Light of Justice,Rare,404818,teaches-ok,,working (audit),,,,,
@@ -5021,7 +5021,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 984612,Pack Leader,Epic,200625,standard,,unverified,"review batch 33: had no rule, proc data or binding (did nothing); now rules 200/201 (Maelstrom Weapon spends, Twilight Maelstrom), proc row, binding and the healing companion link 277750",,352-review-batch33.sql; 445-review-batch125.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others"
 277566,Pack Leader,Epic,202314,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others"
 275089,Pack Tactics,Epic,201138,standard,,unverified,,,430-review-batch111.sql; 439-review-batch119.sql; 446-review-batch126.sql,,review batch 111: counts the elemental Rakes too; review batch 119: now counts the strikes that replace Sinister Strike; review batch 126: review batch 126: many more combo point abilities count
-982117,Pain and Punishment,Rare,1178882,standard,,working (audit),,,,,
+982117,Pain and Punishment,Rare,1178882,standard,,unverified,,,469-review-batch149.sql,,review batch 149: was dead: Wrath +4% per stack
 273748,Paragon of Light,Epic,200990,standard,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: no renewal at ten stacks
 1319560,Pathfinding,Rare,1013812,standard,,working (audit),,,,,
 852446,Payback,Rare,404906,teaches-ok,,working (audit),,,,,
@@ -5242,7 +5242,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1300006,Psychic Influence,Epic,554401,scripted,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: Mind Sear half and end with the channel need the build
 978759,Psychic Influence,Epic,1178720,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: was dead, now procs; ends with the channel after the build"
 284092,Psychic Influence,Epic,202149,standard,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: Unbounded Mind Flay counts
-1180990,Psychic Infusion,Epic,201580,standard,,working (audit),,,,,
+1180990,Psychic Infusion,Epic,201580,standard,,unverified,,,469-review-batch149.sql,,review batch 149: stock Shadow Word: Pain counts
 852444,Pulverize,Rare,404904,teaches-ok,,unverified,"review batch 51: teaches Pulverize 291033; with the build it needs 3 stacks of your Lacerate or Thrash, scales with attack and spell power, uses the bleeds up and grants Enrage 6 sec",,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
 912308,Puncture,Rare,1175682,standard,,working (audit),,,,,
 1312811,Puncture,Rare,1013640,standard,,working (audit),,,,,
@@ -5370,7 +5370,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 970035,Rocket-fueled Fins,Uncommon,1178548,standard,,working (audit),,,,,
 1398179,Roll the Bones,Legendary,200073,teaches-ok,,unverified,"review batch 59: teaches 2110080, which now rolls 1, 2, 3 or 5 of its six buffs for 6 sec per combo point and replaces the last roll; its Ruthless Precision keeps combo points, Broadside adds a combo point to generators, True Bearing shortens Adrenaline Rush; needs the build",,377-review-batch59.sql; patches/55-talent-fixes.ps1,,
 271165,Rooted in Storm,Epic,200713,standard,,working (audit),,,,,
-982133,Rot the Blood,Rare,1178897,standard,,working (audit),,,,,
+982133,Rot the Blood,Rare,1178897,standard,,unverified,,,469-review-batch149.sql,,review batch 149: was dead: Shadow Word: Pain +5% per stack against your Rupture
 852332,Rotting Breath,Rare,404792,teaches-ok,,working (audit),,,,,
 1359741,Ruin,Rare,1013974,standard,,working (audit),,,,,
 1180009,Rune of Power,Legendary,200727,teaches-ok,,unverified,,,460-review-batch140.sql,,"review batch 140: Rune of Power no longer stacks with Arcane Power, as its text says."
@@ -5456,13 +5456,13 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1572059,Shadow Crash,Legendary,200621,teaches-ok,,working (audit),,,,,
 982465,Shadow Dagger,Epic,132432,teaches-ok,,working (audit),,,,,
 852376,Shadow Dagger,Rare,404836,teaches-ok,,working (audit),,,,,
-1315328,Shadow Focus,Rare,1013705,standard,,working (audit),,,,,
+1315328,Shadow Focus,Rare,1013705,standard,,unverified,,,469-review-batch149.sql,,review batch 149: every Shadow spell counts; needs the build
 84550,Shadow Igniter,Rare,1176133,standard,,working (audit),,,,,
 285942,Shadow Infusion,Uncommon,201836,standard,,live (after restart),core rule: other ability version added,,170-core-rule-versions.sql,,
 1134970,Shadow Mastery,Legendary,1013880,standard,,working (audit),,,,,
 852189,Shadow Mend,Rare,404649,teaches-ok,,working (audit),,,,,
 1317323,Shadow Reach,Rare,1013765,standard,,working (audit),,,,,
-1180670,Shadow Reserves,Epic,201533,standard,,working (audit),,,,,
+1180670,Shadow Reserves,Epic,201533,standard,,unverified,,,469-review-batch149.sql,,review batch 149: follows Spirit Tap instead of any kill
 850047,Shadow Sever,Rare,203479,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mortal Strike; flat damage in full with the build (batch 114)
 1180660,Shadow Siphon,Epic,201531,standard,,working (audit),,,,,
 852073,Shadow Slash,Rare,404533,teaches-ok,,working (audit),,,,,
@@ -5475,7 +5475,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965299,Shadow Visions,Legendary,1178485,standard,,working (audit),,,,,
 1570700,Shadow Visions,Legendary,200555,standard,,working (audit),,,,,
 852369,Shadow Waste Bolt,Rare,404829,teaches-ok,,working (audit),,,,,
-1315332,Shadow Weaving,Rare,1013706,standard,,working (audit),,,,,
+1315332,Shadow Weaving,Rare,1013706,standard,,unverified,,,469-review-batch149.sql,,review batch 149: Shadow spells of every class count; needs the build
 1571172,Shadow of Death,Epic,200579,scripted,,working (audit),,,,,
 1398244,Shadowburn,Rare,200150,teaches-ok,,unverified,"review batch 76: the taught Shadowburn (1467877 chain) asked for a Soul Shard item the server does not have and had no spell power share; both fixed, needs the client patch",,394-review-batch76.sql; client-patch/racials.py,,
 852109,Shadowed Riposte,Rare,404569,teaches-ok,,working (audit),,,,,
@@ -6218,7 +6218,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850158,Voice of Bwonsamdi,Epic,405100,teaches-ok,,working (audit),,,,,
 1398184,Void Eruption,Legendary,200078,teaches-ok,,unverified,"review batch 59: ranks 2110142-2110148 of the spell this teaches now spread Shadow Word: Pain like rank 1 (029 script); live at the next restart",,377-review-batch59.sql,,
 1590924,Void Herald: Grasp of Darkness,Epic,200195,teaches-ok,,working (audit),,,,,
-1571378,Void Herald: Madness of the Old Gods,Epic,200895,scripted,,working (audit),,,,,
+1571378,Void Herald: Madness of the Old Gods,Epic,200895,scripted,,unverified,,,469-review-batch149.sql,,review batch 149: stock Shadowfiend counts
 1571327,Void Herald: Whispers of the Old Gods,Legendary,200586,standard,,working (audit),,,,,
 852115,Void Multi-Shot,Rare,404575,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Multi-Shot; hits 3 enemies with the build (batch 114)
 851985,Void Strike,Rare,404445,teaches-ok,,working (audit),,,,,
@@ -6424,7 +6424,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 911108,World in Flames,Rare,1175663,standard,,working (audit),,,,,
 1312350,World in Flames,Rare,1013615,standard,,unverified,,,462-review-batch142.sql,,review batch 142: also Living Bomb's burn and Arcane Resonance
 850094,Worthy Sacrifice,Epic,405068,teaches-ok,,working (audit),,,,,
-1181250,Wraithweaver: Echoing Shadows,Epic,200158,standard,,working (audit),,,,,
+1181250,Wraithweaver: Echoing Shadows,Epic,200158,standard,,unverified,,,469-review-batch149.sql,,"review batch 149: stock Shadow Word: Pain, Devouring Plague and Vampiric Touch give an orb too"
 990016,Wrath of the Plague,Epic,1178943,standard,,working (audit),,,,,
 284744,Wrath of the Plague,Uncommon,201824,standard,,working (audit),,,,,
 1180130,Wrathful Exorcism,Epic,200551,standard,,unverified,,,466-review-batch146.sql,,review batch 146: batch 146: stock Exorcism counts; one Hammer uses the buff

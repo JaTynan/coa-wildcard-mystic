@@ -60145,3 +60145,329 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 149 group A (25 Dec 2026). Its sql/enchants file (469) holds the data half.
+# - Improved Spirit Tap: this server has no Reborn twins, so the script never knew the CoA Mind Blast, Shadow Word: Death or
+#   Mind Flay. The CoA talent and Mystic Enchant 1315338 now know every version of the three. The stock talent (15337, 15338)
+#   takes every direct Shadow spell and Mind Flay its proc row lets through, as its text says. With only a CoA Spirit Tap
+#   known it gives the Spirit Tap buff the stock strength of the same rank, because that buff's own amounts are zero.
+# - Improved Mind Blast: the core rolled a second time for Mind Trauma in Shadowform, beside the talent's own proc.
+# - Vampiric Embrace, CoA copy (1115286, which Improved Vampiric Embrace raises): the party gets a quarter, not a fifth, any
+#   single-target Shadow spell counts, and the stock spell's limit of 5% of maximum health does not apply.
+# - Dispersion, CoA copy (1147585): the mount fix of the stock spell.
+# - Dark and Holy Power Well: what their free cast (1582885, 1582801) pays for is free, whatever else raises costs, as for the
+#   three mage Power Wells (batch 140).
+Write-Host "Patch: ability review batch 149 group A (Improved Spirit Tap, Improved Mind Blast, Vampiric Embrace, Dispersion, Power Wells)"
+& {
+function Edit-B149A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B149A 'core/src/server/scripts/Spells/spell_priest.cpp' @(
+    @(@'
+        return !(procSpell->SpellFamilyFlags[1] & 0x80000);
+'@, @'
+        // Wildcard (patch 55): the CoA copy counts every single-target Shadow spell, not priest spells alone (batch 149).
+        if (GetId() == 1115286 && (procSpell->IsAffectingArea() || eventInfo.GetActionTarget() == GetTarget()))
+            return false;
+
+        return !(procSpell->SpellFamilyFlags[1] & 0x80000);
+'@),
+    @(@'
+        int32 partyHeal = selfHeal / 5;
+'@, @'
+        int32 partyHeal = selfHeal / (GetId() == 1115286 ? 4 : 5); // Wildcard (patch 55): the CoA copy's text (batch 149)
+'@),
+    @(@'
+        if (SpellInfo const* spellInfo = eventInfo.GetSpellInfo())
+        {
+            if (sSpellMgr->GetSpellTwinSource(spellInfo->GetFirstRankSpell()->Id) == SPELL_PRIEST_SHADOW_WORD_DEATH_R1 ||
+                sSpellMgr->GetSpellTwinSource(spellInfo->GetFirstRankSpell()->Id) == SPELL_PRIEST_MIND_BLAST_R1)
+                return true;
+            else if (sSpellMgr->GetSpellTwinSource(spellInfo->Id) == SPELL_PRIEST_MIND_FLAY_DAMAGE)
+                return roll_chance_i(50);
+        }
+
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pri_improved_spirit_tap::CheckProc);
+'@, @'
+        // Wildcard (patch 55): every version of the three spells counts; the stock talent takes each direct Shadow spell
+        // that its proc row lets through (review batch 149).
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo || eventInfo.GetActionTarget() == GetTarget())
+            return false;
+        if (IsStockTalent())
+            return true;
+        char const* const name = spellInfo->SpellName[LOCALE_enUS];
+        if (!name || spellInfo->SpellFamilyName != SPELLFAMILY_PRIEST)
+            return false;
+        std::string_view const spell = name;
+        if (spell == "Mind Blast" || spell == "Shadow Word: Death")
+            return true;
+        return spell == "Mind Flay" && roll_chance_i(50);
+    }
+
+    bool IsStockTalent() const
+    {
+        return GetId() == 15337 || GetId() == 15338;
+    }
+
+    // The buff 15271 has no amounts of its own: the stock Spirit Tap adds them. With only a CoA Spirit Tap (or its Mystic
+    // Enchant) known, the same rank's stock amounts are given; without any Spirit Tap there is nothing to trigger.
+    void HandleSpiritTap(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        if (!IsStockTalent())
+            return;
+        Unit* priest = GetTarget();
+        Unit::AuraApplicationMap const& auras = priest->GetAppliedAuras();
+        if (auras.contains(15270) || auras.contains(15335) || auras.contains(15336))
+            return;
+        PreventDefaultAction();
+        int32 rank = 0;
+        if (auras.contains(1115336) || auras.contains(1315336))
+            rank = 3;
+        else if (auras.contains(1115335))
+            rank = 2;
+        else if (auras.contains(1115270))
+            rank = 1;
+        if (!rank)
+            return;
+        int32 spirit = 10 * rank;
+        int32 regeneration = 25 * rank;
+        priest->CastCustomSpell(priest, 15271, &spirit, &regeneration, nullptr, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pri_improved_spirit_tap::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pri_improved_spirit_tap::HandleSpiritTap, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+'@)
+)
+Edit-B149A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @(@'
+                    // Improved Mind Blast (Mind Blast in shadow form bonus)
+                    if (m_caster->GetShapeshiftForm() == FORM_SHADOW && (m_spellInfo->SpellFamilyFlags[0] & 0x00002000))
+                    {
+                        Unit::AuraEffectList const& ImprMindBlast = m_caster->GetAuraEffectsByType(SPELL_AURA_ADD_FLAT_MODIFIER);
+                        for (Unit::AuraEffectList::const_iterator i = ImprMindBlast.begin(); i != ImprMindBlast.end(); ++i)
+                        {
+                            if ((*i)->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_PRIEST &&
+                                    ((*i)->GetSpellInfo()->SpellIconID == 95))
+                            {
+                                int chance = (*i)->GetSpellInfo()->Effects[EFFECT_1].CalcValue(m_caster);
+                                if (roll_chance_i(chance))
+                                    // Mind Trauma
+                                    m_caster->CastSpell(unitTarget, 48301, true, 0);
+                                break;
+                            }
+                        }
+                    }
+'@, @'
+                    // Wildcard (patch 55): every Improved Mind Blast rolls for Mind Trauma through its own proc, so the
+                    // second roll that stood here is gone (review batch 149).
+'@)
+)
+Edit-B149A 'core/src/server/game/Spells/SpellMgr.cpp' @(
+    , @(@'
+    // Wildcard (patch 55): Master Tactician counts every ranged attack and ability; spell_wcme_b139a_master_tactician
+'@, @'
+    // Wildcard (patch 55): the CoA Vampiric Embrace counts any single-target Shadow spell; its row asks for the Shadow school
+    // and spell_pri_vampiric_embrace leaves out area spells (review batch 149).
+    if (auto const embrace = mSpellProcMap.find(1115286); embrace != mSpellProcMap.end())
+    {
+        embrace->second.SpellFamilyName = 0;
+        embrace->second.SpellFamilyMask = flag96();
+    }
+
+    // Wildcard (patch 55): Master Tactician counts every ranged attack and ability; spell_wcme_b139a_master_tactician
+'@)
+)
+Edit-B149A 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    , @(@'
+                case 12536: case 1586519: case 1582822: case 1582864: case 1582906:
+'@, @'
+                case 1582801: case 1582885: // Holy and Dark Power Well (review batch 149)
+                case 12536: case 1586519: case 1582822: case 1582864: case 1582906:
+'@)
+)
+Edit-B149A 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    , @(@'
+                    case 47585: // Dispersion (fixed bug invisible as a Shadow Priest)
+'@, @'
+                    case 1147585: // Wildcard (patch 55): its CoA copy (review batch 149)
+                    case 47585: // Dispersion (fixed bug invisible as a Shadow Priest)
+'@)
+)
+Edit-B149A 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp' @(
+    , @(@'
+        if (Unit* priest = GetCaster(); priest && GetHitHeal() > 0)
+            SetHitHeal(std::min<int32>(GetHitHeal(),
+                int32(priest->CountPctFromMaxHealth(WcmeB29A::VampiricEmbraceCapPct))));
+'@, @'
+        // The CoA copy (1115286) names no limit (review batch 149).
+        if (SpellInfo const* embrace = GetTriggeringSpell(); embrace && embrace->Id == 1115286)
+            return;
+        if (Unit* priest = GetCaster(); priest && GetHitHeal() > 0)
+            SetHitHeal(std::min<int32>(GetHitHeal(),
+                int32(priest->CountPctFromMaxHealth(WcmeB29A::VampiricEmbraceCapPct))));
+'@)
+)
+}
+
+# ---- Ability review, batch 149 group B (25 Dec 2026). Its sql/enchants file (469) holds the data half.
+# - Shadow Focus (CoA 1115260, 1115327, 1115328; Mystic Enchant 1315328): hit chance and mana cost reach every Shadow spell,
+#   as their texts say, not only a list of priest spells, and no Holy spell any more. The stock talent (15260, 15327, 15328) lowers mana costs only; it
+#   also made rage, energy and runic power abilities cheaper.
+# - Shadow Weaving (stock 15257, 15331, 15332): every damaging priest Shadow spell counts; it missed Void Eruption, Banshee's
+#   Wail, Psychic Barrage and others. CoA (1115257, 1115331, 1115332) and the Mystic Enchant 1315332: every damaging Shadow
+#   spell of any class, as their texts say.
+# - Shadowform: the CoA copies of other classes' healing spells could be cast in it, though the stock ones cannot. The stock
+#   Shadowform (15473) refuses them, the CoA one (1115473) the Holy ones, as their texts say.
+# - Endless Void, Epic (81156): your Shadowfiend gives 35% less mana, as its text says; only the shorter cooldown worked.
+Write-Host "Patch: ability review batch 149 group B (Shadow Focus, Shadow Weaving, Shadowform, Endless Void)"
+& {
+function Edit-B149B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B149B 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    , @(@'
+    // Wildcard (patch 55): the CoA Clearcasting pays for mana only (review batch 140).
+'@, @'
+    // Wildcard (patch 55): the stock Shadow Focus lowers mana costs only (review batch 149).
+    if (PowerType != POWER_MANA && caster->IsPlayer())
+        for (AuraEffect const* focus : caster->GetAuraEffectsByType(SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT))
+            if ((focus->GetId() == 15260 || focus->GetId() == 15327 || focus->GetId() == 15328) &&
+                (focus->GetMiscValue() & (1 << school)))
+                powerCostMultiplier -= float(focus->GetAmount()) / 100.0f;
+    // Wildcard (patch 55): the CoA Clearcasting pays for mana only (review batch 140).
+'@)
+)
+Edit-B149B 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(@'
+    // Wildcard (patch 55): Stalker's Mark names Carve, whose later ranks have no class flag (review batch 139).
+'@, @'
+    // Wildcard (patch 55): Shadow Weaving counts every damaging priest Shadow spell; the CoA talent and the Mystic
+    // Enchant count those of every class. Not the damage Shadow Word: Death does to its caster (review batch 149).
+    if (GetAuraType() == SPELL_AURA_ADD_TARGET_TRIGGER && (spell->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW) &&
+        spell->Id != 32409 && spell->Id != 1132409)
+    {
+        bool const stock = m_spellInfo->Id == 15257 || m_spellInfo->Id == 15331 || m_spellInfo->Id == 15332;
+        bool const everyClass = m_spellInfo->Id == 1115257 || m_spellInfo->Id == 1115331 ||
+            m_spellInfo->Id == 1115332 || m_spellInfo->Id == 1315332;
+        if (everyClass || (stock && spell->SpellFamilyName == SPELLFAMILY_PRIEST))
+        {
+            for (SpellEffects effect : { SPELL_EFFECT_SCHOOL_DAMAGE, SPELL_EFFECT_HEALTH_LEECH,
+                SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL, SPELL_EFFECT_WEAPON_PERCENT_DAMAGE, SPELL_EFFECT_WEAPON_DAMAGE,
+                SPELL_EFFECT_NORMALIZED_WEAPON_DMG })
+                if (spell->HasEffect(effect))
+                    return true;
+            for (AuraType aura : { SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_LEECH,
+                SPELL_AURA_PERIODIC_DAMAGE_PERCENT })
+                if (spell->HasAura(aura))
+                    return true;
+        }
+    }
+
+    // Wildcard (patch 55): Stalker's Mark names Carve, whose later ranks have no class flag (review batch 139).
+'@)
+)
+Edit-B149B 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @(@'
+    uint32 gain = CalculatePct(maxPower, damage);
+    m_caster->EnergizeBySpell(unitTarget, m_spellInfo->Id, gain, power);
+'@, @'
+    uint32 gain = CalculatePct(maxPower, damage);
+    // Wildcard (patch 55): the Epic Endless Void takes 35% off the mana your Shadowfiend gives (review batch 149).
+    if ((m_spellInfo->Id == 34650 || m_spellInfo->Id == 1134650) && unitTarget->HasAura(81156))
+        gain = CalculatePct(gain, 65);
+    m_caster->EnergizeBySpell(unitTarget, m_spellInfo->Id, gain, power);
+'@)
+)
+Edit-B149B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): the CoA Shadow Focus and its Mystic Enchant reach every Shadow spell and no other, as their texts
+// say; their cost cut is for mana only (review batch 149).
+class wcme_b149b_shadow_focus : public GlobalScript
+{
+public:
+    wcme_b149b_shadow_focus() : GlobalScript("wcme_b149b_shadow_focus", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (!affect || !check || !mod || (affect->Id != 1115260 && affect->Id != 1115327 && affect->Id != 1115328 &&
+            affect->Id != 1315328))
+            return;
+        bool const shadow = (check->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW) != 0;
+        if (mod->op == SPELLMOD_RESIST_MISS_CHANCE)
+            affected = shadow;
+        else if (mod->op == SPELLMOD_COST)
+            affected = shadow && check->PowerType == POWER_MANA;
+    }
+};
+
+// Wildcard (patch 55): Shadowform refuses the CoA copy of a healing spell whose stock version it refuses: the stock
+// Shadowform all of them, the CoA one the Holy ones (review batch 149).
+class wcme_b149b_shadowform_healing : public AllSpellScript
+{
+public:
+    wcme_b149b_shadowform_healing() : AllSpellScript("wcme_b149b_shadowform_healing",
+        { ALLSPELLHOOK_ON_SPELL_CHECK_CAST }) { }
+
+    void OnSpellCheckCast(Spell* spell, bool /*strict*/, SpellCastResult& result) override
+    {
+        constexpr uint32 CopyOffset = 1100000;
+        constexpr uint32 CoaShadowform = 1115473;
+        constexpr uint64 InShadowform = uint64(1) << (FORM_SHADOW - 1);
+        SpellInfo const* info = spell->GetSpellInfo();
+        if (result != SPELL_CAST_OK || spell->IsTriggered() || info->Id <= CopyOffset ||
+            info->Id >= CopyOffset + 100000)
+            return;
+        Unit* caster = spell->GetCaster();
+        if (!caster || !caster->IsPlayer() || caster->GetShapeshiftForm() != FORM_SHADOW)
+            return;
+        SpellInfo const* stock = sSpellMgr->GetSpellInfo(info->Id - CopyOffset);
+        if (!stock || !(stock->StancesNot & InShadowform))
+            return;
+        // Dark Penance (86429) is meant to allow the priest ones.
+        if (info->SpellFamilyName == SPELLFAMILY_PRIEST && caster->HasAura(86429))
+            return;
+        if (caster->HasAura(CoaShadowform) && !(info->GetSchoolMask() & SPELL_SCHOOL_MASK_HOLY))
+            return;
+        result = SPELL_FAILED_NOT_SHAPESHIFT;
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b149b_shadow_focus();
+    new wcme_b149b_shadowform_healing();
+'@)
+)
+}
