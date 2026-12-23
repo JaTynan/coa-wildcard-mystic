@@ -31,10 +31,10 @@ Scaling only ever raises a creature. It never makes a hard one easier.
 Track herbs, minerals, fish or trees and the open world goes back to its usual levels for you, so low-level enemies
 mostly leave you alone. A message tells you when it switches. Stop tracking to have enemies scale again.
 
-- It never changes in the middle of a fight.
+- It never changes while you or your pets are fighting.
 - Low-level enemies give little or no experience while it is on. Gear that drops outdoors stays at its usual level
   until 5 minutes after your last kill.
-- In a party, the leader's tracking counts for everyone.
+- In a party, the leader's tracking counts for everyone, wherever the leader is.
 - Dungeons and quests don't change.
 
 You can also gather and skin from your mount, or in druid forms. Enemies can't daze you while you do, or for

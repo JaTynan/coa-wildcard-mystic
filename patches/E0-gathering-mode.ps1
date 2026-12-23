@@ -4,11 +4,13 @@
 # scaled versions back. Built on CoA's own per-character view (mod-destiny-weaver), so nobody else sees a change.
 # - A party follows its leader's tracking, as it follows the leader's Destiny Weaver switch, so party bots come along
 #   and nobody earns scaled experience from enemies a gathering friend kills in one hit. A bot's own tracking never counts.
-# - The change waits until the character is out of combat, and so is every party member on the map who has not changed
-#   yet: a fight is finished at the level it started at.
+# - The change waits until the character and their pets and guardians are out of combat, and so is every party member on
+#   the map who has not changed yet: a fight is finished at the level it started at.
 # - Gear from the open world is not lifted to the character's level for 5 minutes after a kill in gathering mode (the
 #   longest a normal or elite corpse stays), so easy kills cannot be looted at full level by switching tracking off.
-# - Not changed: dungeons, quest levels and rewards, chests, training dummies, and characters with scaling already off.
+#   Gear from an open-world chest or fishing in those minutes is not lifted either.
+# - Not changed: anything in an instance (loot too), quest levels and rewards, training dummies, and characters with
+#   scaling already off.
 # - A line on screen and in chat says when it goes on or off (also after logging in with tracking on), only when scaling
 #   would apply to the character. Party bots get none.
 # Setting Wildcard.GatheringMode (1 on, 0 off), read with the other scaling settings at start and on .reload config.
@@ -86,6 +88,13 @@ namespace
         return false;
     }
 
+    /// In combat, or a pet or guardian is: it can hold a wounded enemy while its owner slips out of the fight.
+    bool Fights(Player const* player)
+    {
+        return player->IsInCombat() || std::any_of(player->m_Controlled.begin(), player->m_Controlled.end(),
+            [](Unit const* controlled) { return controlled && controlled->IsInCombat(); });
+    }
+
     /// Whether a party member on this map is still fighting on the other side of the change.
     bool PartyStillFights(Player* player, bool wanted)
     {
@@ -94,7 +103,7 @@ namespace
             return false;
         for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
             if (Player* member = itr->GetSource())
-                if (member != player && member->IsInWorld() && member->IsInMap(player) && member->IsInCombat() &&
+                if (member != player && member->IsInWorld() && member->IsInMap(player) && Fights(member) &&
                     member->WcmeGatheringMode.load(std::memory_order_relaxed) != wanted)
                     return true;
         return false;
@@ -130,7 +139,7 @@ namespace
                     wanted = leader->WcmeTracksGathering.load(std::memory_order_relaxed);
 
         if (wanted == player->WcmeGatheringMode.load(std::memory_order_relaxed) || !player->IsInWorld() ||
-            player->IsInCombat() || PartyStillFights(player, wanted))
+            Fights(player) || PartyStillFights(player, wanted))
             return;
 
         player->WcmeGatheringMode.store(wanted, std::memory_order_relaxed);
@@ -153,9 +162,10 @@ Edit-Core $weaver $anchor (@'
                          PLAYERHOOK_ON_LEVEL_CHANGED, PLAYERHOOK_ON_REWARD_KILL_REWARDER }) { }
 
     // Wildcard (patch E0): what an easy kill in gathering mode drops stays at its usual level.
-    void OnPlayerRewardKillRewarder(Player* player, KillRewarder* /*rewarder*/, bool isDungeon, float& /*rate*/) override
+    void OnPlayerRewardKillRewarder(Player* player, KillRewarder* /*rewarder*/, bool /*isDungeon*/, float& /*rate*/) override
     {
-        if (!isDungeon && player->WcmeGatheringMode.load(std::memory_order_relaxed))
+        Map const* map = player->FindMap();
+        if (map && !map->Instanceable() && player->WcmeGatheringMode.load(std::memory_order_relaxed))
             player->WcmeGatheringLootUntil = GameTime::GetGameTime().count() + GATHERING_LOOT_SECONDS;
     }
 
@@ -174,10 +184,12 @@ Edit-Core $weaver $anchor ($anchor + @'
 
 $items = 'core/src/server/coa/AscensionNativeItemScaling.cpp'
 Edit-Core $items "#include `"DatabaseEnv.h`"`n" "#include `"DatabaseEnv.h`"`n#include `"GameTime.h`"`n" 'the DatabaseEnv include'
+Edit-Core $items "#include `"Mail.h`"`n" "#include `"Mail.h`"`n#include `"Map.h`"`n" 'the Mail include'
 $anchor = "    return LocalLevelScaling::DungeonScalingFor(player) != LocalLevelScaling::DungeonScaling::WalkedIn &&`n"
 Edit-Core $items $anchor (@'
     // Wildcard (patch E0): not for what was killed in gathering mode.
     if (player && player->WcmeGatheringLootUntil > GameTime::GetGameTime().count())
-        return false;
+        if (Map const* map = player->FindMap(); map && !map->Instanceable())
+            return false;
 
 '@ + $anchor) 'the open-world loot rule'

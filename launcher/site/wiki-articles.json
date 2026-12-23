@@ -382,13 +382,13 @@
     {
      "ul": [
       [
-       "It never changes in the middle of a fight."
+       "It never changes while you or your pets are fighting."
       ],
       [
        "Low-level enemies give little or no experience while it is on. Gear that drops outdoors stays at its usual level until 5 minutes after your last kill."
       ],
       [
-       "In a party, the leader's tracking counts for everyone."
+       "In a party, the leader's tracking counts for everyone, wherever the leader is."
       ],
       [
        "Dungeons and quests don't change."
