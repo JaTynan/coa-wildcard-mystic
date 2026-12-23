@@ -229,6 +229,8 @@ UPDATE `coa_mystic_enchant_proc` SET `event` = 'cast', `conditions` = 'target_ou
 -- The core's Reborn Good Fortune rule (file 441 makes Renew grant Serendipity), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `trigger_spells` = '', `requires_aura` = '' WHERE `enchant_spell` = 1586239 AND
     `effect` = 0 AND `rule` = 0;
+-- The core's Paragon of Light rule (file 446 stops it at ten stacks), as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 273748 AND `effect` = 0 AND `rule` = 0;
 -- Bonus rules we add to the core's Mystic Enchant bonus table (file 194): marked by a comment starting WCME:.
 DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%';
 -- The core's Precision Impact (1180200) Fireball and Pyroblast rule (file 343 adds the Meteor burns), as the core ships it.
@@ -243,7 +245,7 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
     'Focused Fire (enchant 1135030): all damage +2% while your pet is out');
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
--- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444 and 445), listed in wcme_owned as core_script.
+-- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444, 445 and 446), listed in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
@@ -376,6 +378,8 @@ UPDATE `coa_mystic_enchant_proc` SET `spells` = CONCAT('33745 48567 48568 291026
 -- put back as the core ships them.
 UPDATE `coa_mystic_enchant_proc` SET `chance` = 100 WHERE `enchant_spell` = 283499 AND `effect` = 0 AND `rule` = 0;
 UPDATE `coa_mystic_enchant_proc` SET `chance` = 100 WHERE `enchant_spell` = 283053 AND `effect` = 1 AND `rule` = 0;
+-- Core rule rows that file 446 narrows (Natural Penance, Nature's Flow: direct critical heals), put back as the core ships them.
+UPDATE `coa_mystic_enchant_proc` SET `event` = 'critical_heal', `school_mask` = 8, `spells` = '', `conditions` = '' WHERE `enchant_spell` IN (274947, 285219) AND `effect` = 0 AND `rule` = 0;
 -- Core rule row that file 406 narrows (Field Surgeon: heals that restore health), put back as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 281949 AND `effect` = 1 AND `rule` = 0;
 -- Core proc rows that file 346 replaces (Hastened Strikes, auto attacks only; Eclipse, as the core's talent data
