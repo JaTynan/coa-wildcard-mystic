@@ -183,8 +183,19 @@ const getEnchants = once(async () => {
   const [states, ...files] = await Promise.all([file("enchant-status.json"), ...ENCHANT_FILES.map((f) => file(f).catch(() => ({})))]);
   const tips = Object.assign({}, ...files.map((f) => f.tooltips || {}));
   const sources = Object.assign({}, ...files.map((f) => f.sources || {}));
-  const list = states.enchants.map((e) => ({ kind: "enchant", id: e.spell, name: e.name, tip: tips[e.spell], enchant: e,
-    quality: e.quality, status: e.status, sub: e.quality + (e.own ? " · made for Wildcard" : "") }));
+  // One enchant can be listed at two qualities under one id: one page, with both, at its least certain status.
+  const certainty = ["broken", "feedback", "restored", "confirmed"];
+  const bySpell = new Map();
+  for (const e of states.enchants) {
+    const x = bySpell.get(e.spell);
+    if (!x) bySpell.set(e.spell, { kind: "enchant", id: e.spell, name: e.name, tip: tips[e.spell], enchant: e, quality: e.quality, qualities: [e.quality], status: e.status });
+    else {
+      x.qualities.push(e.quality);
+      if (certainty.indexOf(e.status) < certainty.indexOf(x.status)) { x.status = e.status; x.enchant = e; }
+    }
+  }
+  const list = [...bySpell.values()];
+  for (const x of list) x.sub = x.qualities.join(" and ") + (x.enchant.own ? " · made for Wildcard" : "");
   return { list: byName(list), byId: new Map(list.map((x) => [x.id, x])), sources };
 });
 function byName(list) {
@@ -197,6 +208,7 @@ function changesOf(history, kind, id) {
   if (!history || !HISTORY_OF[kind]) return [];
   return ((history[HISTORY_OF[kind]] || {})[id] || []).map((i) => history.changes[i]).reverse();
 }
+const liveChanges = (history, kind, id) => changesOf(history, kind, id).filter((c) => c.date <= today());
 const hrefOf = (x) => `#${x.kind}/${x.id}-${slug(x.name)}`;
 
 // ---- Pieces ----
@@ -209,7 +221,7 @@ function crumbs(...steps) {
 function rows(list, history, limit, all) {
   const shown = list.slice(0, limit);
   const box = el("ul", { class: "wiki-rows" }, shown.map((x) => {
-    const changes = changesOf(history, x.kind, x.id);
+    const changes = liveChanges(history, x.kind, x.id);
     return el("li", {}, el("a", { href: hrefOf(x) }, icon(x.tip && x.tip.icon, 36),
       el("div", {}, el("b", {}, x.name), el("div", { class: "sub" }, (all ? { ability: "Ability · ", talent: "Talent · ", enchant: "Mystic Enchant · " }[x.kind] : "") + x.sub)),
       el("div", { class: "side" }, badge(x.status),
@@ -358,8 +370,7 @@ async function overview() {
       el("span", {}, (amounts[id] ? amounts[id].toLocaleString() + " pages. " : "") + about[id]))))];
   if (articles) nodes.push(el("section", { class: "block" }, el("h2", {}, "Guides"), guideTiles(articles)));
   if (history && entries && enchants) {
-    const now = today();
-    const recent = [...entries.list, ...enchants.list].map((x) => [changesOf(history, x.kind, x.id).filter((c) => c.date <= now), x])
+    const recent = [...entries.list, ...enchants.list].map((x) => [liveChanges(history, x.kind, x.id), x])
       .filter(([c]) => c.length && c[0].subject).sort((a, b) => b[0][0].date.localeCompare(a[0][0].date) || b[0].length - a[0].length).slice(0, 8);
     nodes.push(el("section", { class: "block" }, el("h2", {}, "Recently changed"), rows(recent.map(([, x]) => x), history, 8, true),
       el("p", { class: "note" }, el("a", { href: "changes.html" }, "All changes from the last week"))));
@@ -409,10 +420,10 @@ async function listPage(section) {
   search.oninput = () => { f.text = search.value; draw(); };
   const results = el("div");
   function draw() {
-    let list = all.filter((x) => (!f.group || (enchantList ? x.quality : x.entry.class) === f.group) && (!f.status || x.status === f.status) &&
+    let list = all.filter((x) => (!f.group || (enchantList ? x.qualities.includes(f.group) : x.entry.class === f.group)) && (!f.status || x.status === f.status) &&
       (!f.starter || x.entry.starter));
     if (f.sort !== "name") {
-      const changes = new Map(list.map((x) => [x, changesOf(history, x.kind, x.id)]));
+      const changes = new Map(list.map((x) => [x, liveChanges(history, x.kind, x.id)]));
       const last = (x) => (changes.get(x)[0] || { date: "" }).date;
       list = list.filter((x) => changes.get(x).length).sort((a, b) => (f.sort === "most" ? changes.get(b).length - changes.get(a).length : 0) || last(b).localeCompare(last(a)));
     }
@@ -453,14 +464,14 @@ async function entityPage(kind, id) {
   if (!source) return [label, [crumbs(["#" + section, label]), unavailable("This page")]];
   const x = source.byId.get(id);
   if (!x || x.kind !== kind) return notFound();
-  const changes = changesOf(history, kind, id).filter((c) => c.date <= today());
+  const changes = liveChanges(history, kind, id);
   const e = x.entry, m = x.enchant;
   const more = (details && details[id]) || { facts: {} };
   const ranks = more.ranks ? more.ranks.map(([, lines]) => lines) : (x.tip && x.tip.ranks) || [];
   const levels = more.ranks ? more.ranks.map(([level]) => Math.max(level, 1)) : null;
   const state = x.status ? [badge(x.status), el("div", { class: "note" }, statusText(x.status, m && m.note, changes.length ? changes[0].date : ""))] : null;
   const facts = enchantPage ? [
-    ["Status", state], ["Quality", el("span", { class: x.quality.toLowerCase() }, x.quality)],
+    ["Status", state], ["Quality", x.qualities.map((q, i) => [i ? " and " : "", el("span", { class: q.toLowerCase() }, q)])],
     ["Copies", x.tip ? (x.tip.limit === 1 ? "One per character" : `Up to ${x.tip.limit} per character`) : ""],
     ["Where it comes from", (x.tip && enchants.sources[x.tip.source]) || "Mystic Scrolls, from enemies above level 10 and dungeon bosses"],
     ["Differs from its tooltip", m.differs],

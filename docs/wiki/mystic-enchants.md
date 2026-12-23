@@ -30,13 +30,14 @@ their page says how often.
 
 ## What the status labels mean
 
-Many enchants and abilities needed repairs to work here. Each page in this wiki carries one of these labels:
+Many enchants and abilities needed repairs to work here. Each ability, talent and enchant page carries one of these labels:
 
 | Label | Meaning |
 | --- | --- |
 | Confirmed working | Tested in game, and not changed since. |
 | Restored | We fixed or rebuilt it. Nobody has confirmed it in game yet. |
 | Waiting on feedback | It should work by our checks, but nobody has confirmed it. |
+| Needs a test | Our checks couldn't tell whether it works. Used on a few abilities. |
 | Not working yet | Known not to work, or only partly. |
 
 If something doesn't do what its page says, use **Report Bug** in game and name it.

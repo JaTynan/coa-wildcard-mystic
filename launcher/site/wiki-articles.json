@@ -194,7 +194,7 @@
     },
     {
      "p": [
-      "Many enchants and abilities needed repairs to work here. Each page in this wiki carries one of these labels:"
+      "Many enchants and abilities needed repairs to work here. Each ability, talent and enchant page carries one of these labels:"
      ]
     },
     {
@@ -229,6 +229,14 @@
        ],
        [
         "It should work by our checks, but nobody has confirmed it."
+       ]
+      ],
+      [
+       [
+        "Needs a test"
+       ],
+       [
+        "Our checks couldn't tell whether it works. Used on a few abilities."
        ]
       ],
       [
