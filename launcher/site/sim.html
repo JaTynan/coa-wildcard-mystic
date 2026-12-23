@@ -50,7 +50,7 @@
   .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
   .summary .card { padding: var(--space-4); }
   .summary b { display: block; font-size: 26px; color: var(--blue); }
-  .summary span { color: var(--muted); font-size: 14px; }
+  .summary span { display: block; color: var(--muted); font-size: 14px; }
   #loading { min-height: 120px; }
   @media (max-width: 900px) { .lists, .summary { grid-template-columns: 1fr; } }
 </style>
@@ -117,7 +117,8 @@
       <ul>
         <li>Each fight steps through casts: the highest ready row is cast, and time moves on by its cast time or global
           cooldown, whichever is longer. "Next swing" abilities (Heroic Strike, Cleave) replace an auto attack, at most
-          one per swing, without using the global cooldown. Abilities whose damage the server scripts (Slam, Execute) start
+          one per swing, without using the global cooldown. Stances, forms, presences and other lasting buffs with no
+          duration are on for the whole fight (one form at a time: the highest in the order), with their passive effects. Abilities whose damage the server scripts (Slam, Execute) start
           switched off: type their damage into Rotation and they switch on. Haste shortens cast times and spell global cooldowns (never below 1 second).</li>
         <li>Damage per hit = (weapon part + base + coefficient &times; spell power) &times; bonuses &times; chance to land &times;
           average crit &times; armor &times; targets. Damage over time counts the seconds it was up.</li>
@@ -144,24 +145,25 @@ const RACES = { Human: [0, 0, 0, 0, 0], Orc: [3, -3, 1, -3, 2], Dwarf: [5, -4, 1
 const BASE = { str: 65, agi: 60, sta: 70, int: 100, spi: 110 };
 const PATHS = {
   Strength: { flat: { str: 34 }, apFrom: "str",
-    gear: { name: "Polished Valor shoulders and chest, Bloodied Arcanite Reaper, Swift Hand of Justice, Dread Pirate Ring",
-      str: 23, sta: 32, critR: 25, hasteR: 7, hitR: 3, armor: 908, dps: 42, speed: 3.8, twoHand: true } },
+    gear: { name: "full Valor (plate) set in every armor slot, Bloodied Arcanite Reaper, two Swift Hand of Justice, two Dread Pirate Rings",
+      str: 70, sta: 84, critR: 74, armor: 3038, hasteR: 15, hitR: 7, dps: 42, speed: 3.8, twoHand: true } },
   Agility: { flat: { agi: 34 }, apFrom: "agi",
-    gear: { name: "Stained Shadowcraft shoulders and tunic, Repurposed Lava Dredger, Swift Hand of Justice, Dread Pirate Ring",
-      agi: 9, ap: 41, sta: 33, hitR: 13, arpR: 6, hasteR: 7, critR: 6, armor: 314, dps: 42, speed: 2.9, twoHand: true } },
+    gear: { name: "full Shadowcraft (leather) set in every armor slot, Repurposed Lava Dredger, two Swift Hand of Justice, two Dread Pirate Rings",
+      ap: 123, hitR: 59, sta: 99, armor: 1088, agi: 10, arpR: 6, hasteR: 15, critR: 13, dps: 42, speed: 2.9, twoHand: true } },
   Intelligence: { flat: { int: 79, spi: 40 }, spMult: 2,
-    gear: { name: "Tattered Dreadmist mantle and robe, Dignified Headmaster's Charge, Discerning Eye of the Beast, Dread Pirate Ring",
-      sp: 69, int: 19, spi: 11, sta: 25, critR: 14, hitR: 3, armor: 168, dps: 26, speed: 2.9, twoHand: true } },
+    gear: { name: "full Dreadmist (cloth) set in every armor slot, Dignified Headmaster's Charge, two Discerning Eye of the Beast, two Dread Pirate Rings",
+      sp: 127, sta: 62, int: 51, spi: 53, armor: 610, critR: 21, hitR: 7, dps: 26, speed: 2.9, twoHand: true } },
   Healing: { flat: { int: 79, spi: 41 },
-    gear: { name: "Preened Ironfeather shoulders and breastplate, Devout Aurastone Hammer, Discerning Eye of the Beast, Dread Pirate Ring",
-      sp: 69, int: 15, spi: 11, sta: 17, critR: 6, hitR: 3, armor: 314, dps: 23, speed: 2.7, twoHand: false } },
+    gear: { name: "full Ironfeather (leather) set in every armor slot, Devout Aurastone Hammer, two Discerning Eye of the Beast, two Dread Pirate Rings",
+      sp: 127, sta: 53, int: 47, spi: 53, armor: 1088, critR: 13, hitR: 7, dps: 23, speed: 2.7, twoHand: false } },
   Duality: { flat: {}, apFrom: "best", spMult: 1.75, crossCrit: true,
-    gear: { name: "Champion Herod's shoulders and Deathdealer breastplate, Venerable Dal'Rend's Sacred Charge, Swift Hand of Justice, Dread Pirate Ring",
-      ap: 33, agi: 11, sta: 23, int: 7, critR: 10, hitR: 3, hasteR: 7, armor: 686, dps: 32, speed: 2.8, twoHand: false } },
+    gear: { name: "full Herod/Deathdealer (mail) set in every armor slot, Venerable Dal'Rend's Sacred Charge, two Swift Hand of Justice, two Dread Pirate Rings",
+      ap: 115, agi: 53, sta: 69, int: 35, armor: 2308, critR: 18, hasteR: 15, hitR: 7, dps: 32, speed: 2.8, twoHand: false } },
 };
 const EXTRA = [["str", "Strength"], ["agi", "Agility"], ["sta", "Stamina"], ["int", "Intellect"], ["spi", "Spirit"],
   ["ap", "Attack power"], ["sp", "Spell power"], ["critR", "Crit rating"], ["hitR", "Hit rating"], ["hasteR", "Haste rating"],
-  ["expR", "Expertise rating"], ["arpR", "Armor penetration rating"], ["armor", "Armor"], ["dodge", "Dodge %"],
+  ["expR", "Expertise rating"], ["arpR", "Armor penetration rating"], ["armor", "Armor"], ["defR", "Defense rating"],
+  ["dodgeR", "Dodge rating"], ["parryR", "Parry rating"], ["blockR", "Block rating"], ["dodge", "Dodge %"],
   ["parry", "Parry %"], ["block", "Block %"], ["blockValue", "Block value"], ["dps", "Weapon DPS"], ["speed", "Weapon speed"]];
 const SCEN_FIELDS = [
   ["dur", "Fight length (s)", [300, 300, 300]], ["targets", "Targets", [1, 5, 1]], ["level", "Enemy level", [63, 60, 63]],
@@ -176,7 +178,8 @@ const ROW_FIELDS = [
   ["cast", "Cast s"], ["gcd", "GCD s"], ["cd", "Cooldown s"], ["dur", "Lasts s"], ["refresh", "Refresh at s"],
   ["targets", "Max targets"], ["wpct", "Weapon %"], ["base", "Base"], ["coSp", "SP coef"], ["coAp", "AP coef"],
   ["tick", "Tick"], ["tickCo", "Tick SP coef"], ["every", "Tick every s"], ["buff", "Damage +% while up"],
-  ["dr", "Damage taken -% while up"], ["dodgeUp", "Dodge +% while up"], ["absorb", "Absorb"],
+  ["dr", "Damage taken -% while up"], ["dodgeUp", "Dodge +% while up"], ["parryUp", "Parry +% while up"],
+  ["blockUp", "Block +% while up"], ["absorb", "Absorb"],
 ];
 const OPS = { 0: "damage", 22: "dot", 7: "crit", 15: "critDamage", 10: "cast", 11: "cooldown", 1: "duration", 21: "gcd",
   24: "coefficient", 3: "damage", 8: "damage", 12: "damage", 23: "damage" };
@@ -185,7 +188,9 @@ const OP_TEXT = { damage: "damage", dot: "damage over time", crit: "crit chance"
 const STAT_AURA = { 13: "sp", 99: "ap", 166: "apPct", 29: "stat", 137: "statPct", 52: "crit", 57: "spellCrit", 290: "critAll",
   71: "spellCrit", 138: "haste", 192: "hasteAll", 65: "spellHaste", 216: "spellHaste", 54: "hit", 55: "spellHit", 240: "exp",
   280: "arp", 79: "dmgPct", 87: "taken", 49: "dodge", 47: "parry", 51: "block", 158: "blockValue", 150: "blockValuePct",
-  22: "armorFlat", 101: "armorPct", 142: "armorPct", 163: "critDamage", 69: "absorb" };
+  22: "armorFlat", 101: "armorPct", 142: "armorPct", 163: "critDamage", 69: "absorb", 189: "rating" };
+const RATING_BITS = { 1: "defR", 2: "dodgeR", 3: "parryR", 4: "blockR", 5: "hitR", 6: "hitR", 7: "hitR", 8: "critR",
+  9: "critR", 10: "critR", 17: "hasteR", 18: "hasteR", 19: "hasteR", 23: "expR", 24: "arpR" };
 const CUSTOM_STATS = [["damage", "Damage +%"], ["crit", "Crit chance +%"], ["critDamage", "Crit damage +%"],
   ["cooldown", "Cooldown -s"], ["cast", "Cast time -s"], ["duration", "Lasts +s"], ["ap", "Attack power +"],
   ["sp", "Spell power +"], ["haste", "Haste +%"], ["dmgPct", "All damage +%"], ["taken", "Damage taken -%"]];
@@ -238,7 +243,9 @@ function rowFromSpell(sid) {
   const s = spell(sid);
   const r = { id: String(sid), name: s.n, d: s.d, school: s.s, fam: s.f, cast: s.c / 1000, gcd: s.g / 1000, cd: s.cd / 1000,
     dur: s.du / 1000, refresh: 0, targets: 1, wpct: 0, wpnFlat: 0, norm: false, base: 0, coSp: 0, coAp: 0, tick: 0,
-    tickCo: 0, every: 0, buff: 0, dr: 0, dodgeUp: 0, absorb: 0, channel: !!s.ch, swing: !!s.sw, auras: [], aoe: false };
+    tickCo: 0, every: 0, buff: 0, dr: 0, dodgeUp: 0, parryUp: 0, blockUp: 0, absorb: 0, channel: !!s.ch, swing: !!s.sw,
+    auras: [], aoe: false, form: s.fm, always: false };
+  const twoHand = !S.heirlooms || (PATHS[S.path] || PATHS.Strength).gear.twoHand !== false;
   const take = (rec, depth) => {
     for (const e of rec.e) {
       if (e.aoe) r.aoe = true;
@@ -252,22 +259,28 @@ function rowFromSpell(sid) {
         if (e.k === "tick") {
           const hit = inner.e.find((x) => x.k === "dmg");
           if (hit) { r.tick += hit.v; r.tickCo += hit.co || 0; r.every = e.a / 1000; if (hit.aoe) r.aoe = true; }
-        } else take(inner, depth + 1);
+        } else { take(inner, depth + 1); if (!r.dur && inner.du > 0) r.dur = inner.du / 1000; }
       } else if (e.k === "aura") {
+        if (e.foe || (e.hand && (e.hand === 2) !== twoHand)) continue;
         if (e.a === 69) r.absorb += e.v;
         else if (e.a === 87 && e.v < 0) r.dr += -e.v;
-        else if (e.a === 79 && e.v > 0) r.buff += e.v;
+        else if (e.a === 79 && e.v !== 0) r.buff += e.v;
         else if (e.a === 49) r.dodgeUp += e.v;
+        else if (e.a === 47) r.parryUp += e.v;
+        else if (e.a === 51) r.blockUp += e.v;
         else if (STAT_AURA[e.a]) r.auras.push(e);
       }
     }
   };
   take(s, 0);
+  for (const passive of s.fp || []) if (spell(passive)) take(spell(passive), 1);
   if (r.wpnFlat || r.wpct) r.base += r.wpnFlat;
   if (r.aoe && !s.t) r.targets = 99;
   else if (s.t) r.targets = Math.max(r.targets, s.t);
   if (r.channel) { r.cast = r.dur; r.dur = 0; }
-  if (!(r.tick || r.buff || r.dr || r.dodgeUp || r.absorb || r.auras.length)) r.dur = 0;
+  const lasting = r.tick || r.buff || r.dr || r.dodgeUp || r.parryUp || r.blockUp || r.absorb || r.auras.length;
+  r.always = !s.p && (s.fm !== undefined || (!s.du && !r.base && !r.wpct && !r.tick && !!lasting));
+  if (!lasting || r.always) r.dur = 0;
   if (r.base || r.wpct) r.refresh = r.dur;
   r.base = round(r.base, 1);
   return r;
@@ -284,7 +297,7 @@ function modsFrom(passives, rows) {
         const hits = rows.filter((r) => r.fam[0] === s.f[0] && e.mask.some((m, k) => m & r.fam[k + 1]));
         mods.push({ key, src: s.n, stat: OPS[e.op], pct: e.m === "pct", v: e.v, to: hits.map((r) => r.id) });
         used = true;
-      } else if (e.k === "aura" && STAT_AURA[e.a]) {
+      } else if (e.k === "aura" && !e.foe && STAT_AURA[e.a]) {
         stats.push({ key, src: s.n, aura: e.a, v: e.v, m: e.m });
         used = true;
       }
@@ -303,7 +316,8 @@ function character(statAuras, rowBuffs) {
   const c = {};
   const keys = ["str", "agi", "sta", "int", "spi"];
   keys.forEach((k, i) => { c[k] = BASE[k] + race[i] + (p.flat[k] || 0) + num(g[k]) + num(x[k]); });
-  for (const k of ["ap", "sp", "critR", "hitR", "hasteR", "expR", "arpR", "armor", "blockValue"]) c[k] = num(g[k]) + num(x[k]);
+  for (const k of ["ap", "sp", "critR", "hitR", "hasteR", "expR", "arpR", "armor", "blockValue", "defR", "dodgeR", "parryR",
+    "blockR"]) c[k] = num(g[k]) + num(x[k]);
   c.dps = num(x.dps) || num(g.dps) || 0; c.speed = num(x.speed) || num(g.speed) || 2.6; c.twoHand = g.twoHand !== false;
   const add = { crit: 0, spellCrit: 0, haste: 0, spellHaste: 0, hit: 0, spellHit: 0, exp: 0, arp: 0, dmgPct: 0, taken: 0,
     dodge: 0, parry: 0, block: 0, apPct: 0, armorPct: 0, critDamage: 0, statPct: [0, 0, 0, 0, 0], blockValuePct: 0 };
@@ -315,6 +329,8 @@ function character(statAuras, rowBuffs) {
     else if (t === "ap") c.ap += v;
     else if (t === "armorFlat") { if (m & 1) c.armor += v; }
     else if (t === "blockValue") c.blockValue += v;
+    else if (t === "rating") new Set(Object.keys(RATING_BITS).filter((b) => m & (1 << b)).map((b) => RATING_BITS[b]))
+      .forEach((key) => { c[key] += v; });
     else if (t === "critAll") { add.crit += v; add.spellCrit += v; }
     else if (t === "hasteAll") { add.haste += v; add.spellHaste += v; }
     else if (t === "dmgPct") { if (m & 1 || m & 126) add.dmgPct += v; }
@@ -346,9 +362,13 @@ function character(statAuras, rowBuffs) {
   c.expertise = ((R.expertise ? c.expR / R.expertise : 0) + add.exp) * 0.0025;
   c.arp = Math.min(1, per(c.arpR, "armorPen") + add.arp / 100);
   c.armor = (c.armor + 2 * c.agi) * (1 + add.armorPct / 100);
-  c.dodge = 0.05 + num(x.dodge) / 100 + add.dodge / 100;
-  c.parry = 0.05 + num(x.parry) / 100 + add.parry / 100;
-  c.block = num(x.block) / 100 + add.block / 100;
+  c.defense = R.defense ? c.defR / R.defense : 0;
+  const fromDefense = c.defense * 0.0004;
+  c.dodge = 0.05 + num(x.dodge) / 100 + add.dodge / 100 + per(c.dodgeR, "dodge") + fromDefense;
+  c.parry = 0.05 + num(x.parry) / 100 + add.parry / 100 + per(c.parryR, "parry") + fromDefense;
+  const block = num(x.block) / 100 + add.block / 100 + per(c.blockR, "block");
+  c.block = block > 0 ? block + fromDefense : 0;
+  c.missed = 0.05 + fromDefense;
   c.blockValue *= 1 + add.blockValuePct / 100;
   c.dmgPct = add.dmgPct / 100; c.taken = add.taken / 100; c.critDamage = add.critDamage / 100;
   return c;
@@ -406,8 +426,9 @@ function fight(rows, c, sc) {
   const ready = rows.map(() => 0), until = rows.map(() => 0), up = rows.map(() => 0), casts = rows.map(() => 0);
   const swingTime = c.speed / (1 + c.haste);
   let swingsLeft = c.dps ? Math.floor(dur / swingTime) : 0;
+  rows.forEach((r, i) => { if (r.always) { up[i] = dur; casts[i] = 1; } });
   rows.forEach((r, i) => {
-    if (!r.swing) return;
+    if (!r.swing || r.always) return;
     casts[i] = Math.min(swingsLeft, Math.floor(dur / times[i].cd));
     swingsLeft -= casts[i];
   });
@@ -416,7 +437,7 @@ function fight(rows, c, sc) {
     let pick = -1, next = Infinity;
     rows.forEach((r, i) => {
       const ok = Math.max(ready[i], until[i] - r.refresh);
-      if (r.swing) return;
+      if (r.swing || r.always) return;
       if (pick < 0 && ok <= t + 1e-6) pick = i;
       next = Math.min(next, ok);
     });
@@ -455,7 +476,7 @@ function damage(rows, res, c, sc) {
     const channelTicks = r.channel && r.every ? r.cast / r.every : 0;
     const direct = res.casts[i] * (hit + channelTicks * tick);
     const dot = !r.channel && r.every ? res.up[i] / r.every * tick : 0;
-    return { casts: res.casts[i], up: r.dur > 0 ? res.up[i] / dur : null, total: (direct + dot) * buff,
+    return { casts: res.casts[i], up: r.dur > 0 || r.always ? res.up[i] / dur : null, total: (direct + dot) * buff,
       absorb: res.casts[i] * r.absorb };
   });
   let auto = 0;
@@ -474,10 +495,15 @@ function defense(rows, res, dmg, c, sc) {
   const dur = Math.max(1, sc.dur);
   const swings = sc.swingSpeed > 0 ? dur / sc.swingSpeed : 0;
   const rawMelee = swings * sc.swing, rawSpell = sc.spellEvery > 0 ? dur / sc.spellEvery * sc.spellHit : 0;
-  const avoid = Math.min(1, 0.05 + c.dodge + c.parry + rows.reduce((s, r, i) => s + r.dodgeUp / 100 * res.up[i] / dur, 0));
-  const block = Math.max(0, Math.min(c.block, 1 - avoid));
+  const upFor = (key) => rows.reduce((s, r, i) => s + r[key] / 100 * res.up[i] / dur, 0);
+  const missChance = Math.min(1, c.missed);
+  const dodgeChance = Math.min(1 - missChance, c.dodge + upFor("dodgeUp"));
+  const parryChance = Math.min(1 - missChance - dodgeChance, c.parry + upFor("parryUp"));
+  const avoid = missChance + dodgeChance + parryChance;
+  const block = Math.max(0, Math.min(c.block + upFor("blockUp"), 1 - avoid));
   const armor = armorReduction(c.armor, sc.level);
   const avoided = rawMelee * avoid;
+  const missed = rawMelee * missChance, dodged = rawMelee * dodgeChance, parried = rawMelee * parryChance;
   const landed = rawMelee * (1 - avoid);
   const byArmor = landed * armor;
   const blocked = swings * block * Math.min(c.blockValue, sc.swing * (1 - armor));
@@ -486,7 +512,9 @@ function defense(rows, res, dmg, c, sc) {
   const reduced = after * (1 - keep);
   const absorbed = Math.min(after - reduced, dmg.rows.reduce((s, r) => s + r.absorb, 0));
   const taken = after - reduced - absorbed;
-  return { raw: rawMelee + rawSpell, avoided, byArmor, blocked, reduced, absorbed, taken, dtps: taken / dur, avoid, armor };
+  const raw = rawMelee + rawSpell;
+  return { raw, rawps: raw / dur, missed, dodged, parried, avoided, byArmor, blocked, reduced, absorbed, taken, dtps: taken / dur,
+    avoid, armor, missChance, dodgeChance, parryChance, blockChance: block };
 }
 
 function run() {
@@ -506,7 +534,12 @@ function run() {
   const results = SCEN.map((name, k) => {
     const sc = {};
     for (const [key, , defaults] of SCEN_FIELDS) sc[key] = num((S.scen[key] || [])[k] ?? defaults[k]);
-    const active = eff.filter((r) => onIn(r, k));
+    let form = null;
+    const active = eff.filter((r) => onIn(r, k)).filter((r) => {
+      if (r.form === undefined) return true;
+      if (form !== null) return false;
+      form = r.form; return true;
+    });
     let c = character(found.stats, []);
     let res = fight(active, c, sc);
     const buffs = [];
@@ -525,7 +558,10 @@ function onIn(row, k) {
   const choice = saved && saved.on ? saved.on[k] : null;
   return typeof choice === "boolean" ? choice : !blank(row);
 }
-function blank(r) { return !(r.base || r.wpct || r.tick || r.buff || r.dr || r.dodgeUp || r.absorb || r.auras.length); }
+function blank(r) {
+  return !(r.always || r.base || r.wpct || r.tick || r.buff || r.dr || r.dodgeUp || r.parryUp || r.blockUp || r.absorb ||
+    r.auras.length);
+}
 
 // ---------------------------------------------------------------- drawing
 function draw() {
@@ -539,9 +575,10 @@ function drawResults() {
   $("build-line").textContent = `${name}: ${model.rows.length} abilities in the rotation, ${model.mods.length} talent and enchant ` +
     `effects simulated, ${model.skipped.length} not simulated.`;
   $("summary").replaceChildren(...R.map((r) => el("div", { class: "card" },
-    el("span", {}, r.name), el("b", {}, fmt(r.dps) + " DPS"),
-    el("span", {}, r.def.raw ? `${fmt(r.def.dtps)} damage taken per second, ${pct(r.def.raw ? 1 - r.def.taken / r.def.raw : 0)} prevented`
-      : `${fmt(r.total)} damage in ${r.sc.dur} s`))));
+    el("span", {}, r.name === "Tank" ? "Tank: you take a boss's hits" : r.name), el("b", {}, fmt(r.dps) + " DPS"),
+    ...(r.def.raw ? [el("span", {}, `Boss deals ${fmt(r.def.rawps)} per second`),
+      el("span", {}, `You take ${fmt(r.def.dtps)} per second (${pct(1 - r.def.taken / r.def.raw)} prevented)`)]
+      : [el("span", {}, `${fmt(r.total)} damage in ${r.sc.dur} s`)]))));
   const head = el("tr", {}, el("th", {}, "Ability"), ...R.flatMap((r) => [el("th", { class: "num" }, r.name + " casts"),
     el("th", { class: "num" }, "Uptime"), el("th", { class: "num" }, "DPS"), el("th", { class: "num" }, "Share")]));
   const body = model.eff.map((row) => el("tr", {}, el("td", { class: "name" }, row.name), ...R.flatMap((r) => {
@@ -554,7 +591,8 @@ function drawResults() {
   body.push(el("tr", {}, el("td", { class: "name" }, "Auto attack"), ...R.flatMap((r) => [el("td"), el("td"),
     el("td", { class: "num" }, fmt(r.dmg.auto / Math.max(1, r.sc.dur))), el("td", { class: "num" }, r.total ? pct(r.dmg.auto / r.total) : "")])));
   $("results").replaceChildren(el("thead", {}, head), el("tbody", {}, body));
-  const lines = [["Damage coming in", "raw"], ["Avoided (miss, dodge, parry)", "avoided"], ["Stopped by armor", "byArmor"],
+  const lines = [["Boss damage per second", "rawps"], ["Damage coming in", "raw"], ["Missed", "missed"], ["Dodged", "dodged"],
+    ["Parried", "parried"], ["Stopped by armor", "byArmor"],
     ["Blocked", "blocked"], ["Reduced by abilities and talents", "reduced"], ["Absorbed", "absorbed"], ["Damage taken", "taken"],
     ["Damage taken per second", "dtps"]];
   $("defense").replaceChildren(el("thead", {}, el("tr", {}, el("th", {}, "Defense (5 minutes)"), ...R.map((r) => el("th", { class: "num" }, r.name)))),
@@ -565,11 +603,13 @@ function drawResults() {
 function drawStats() {
   const c = model.results[0].c;
   const p = PATHS[S.path] || PATHS.Strength;
-  $("gear-line").textContent = S.heirlooms ? "Heirlooms (level 60): " + p.gear.name + "." : "No gear: add your own in the Extra column.";
+  $("gear-line").textContent = S.heirlooms ? "Heirlooms (level 60): " + p.gear.name + ". Slots with no heirloom (head, legs, hands, waist, feet, wrist, " +
+    "neck, back) copy the chest piece's stats, sized for the slot." : "No gear: add your own in the Extra column.";
   const shown = [["Strength", c.str], ["Agility", c.agi], ["Stamina", c.sta], ["Intellect", c.int], ["Spirit", c.spi],
     ["Attack power", c.ap], ["Spell power", c.sp], ["Melee crit", pct(c.crit)], ["Spell crit", pct(c.spellCrit)],
     ["Melee hit", pct(c.hit)], ["Spell hit", pct(c.spellHit)], ["Haste", pct(c.haste)], ["Expertise (dodge cut)", pct(c.expertise)],
-    ["Armor penetration", pct(c.arp)], ["Armor", c.armor], ["Dodge", pct(c.dodge)], ["Parry", pct(c.parry)],
+    ["Armor penetration", pct(c.arp)], ["Armor", c.armor], ["Defense skill bonus", round(c.defense, 1)],
+    ["Dodge", pct(c.dodge)], ["Parry", pct(c.parry)],
     ["Block", pct(c.block)], ["Block value", c.blockValue], ["Weapon", `${round(c.dps, 1)} DPS, ${c.speed} s`]];
   const extra = EXTRA.map(([key, label]) => el("tr", {}, el("td", { class: "name" }, label),
     el("td", {}, input(S.extra[key] ?? "", (v) => { if (v === "") delete S.extra[key]; else S.extra[key] = num(v); }, key))));
