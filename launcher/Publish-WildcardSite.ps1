@@ -7,17 +7,20 @@ or by hand after changing the client (for example after a client update in the m
 
   - launcher.json    realm address, first-install archive link and size, current launcher version
   - manifest.json    every client file with its size, MD5 and modified time (personal folders left out)
-  - WildcardLauncher.zip, WildcardLauncher.ps1, WildcardLauncher.py (Linux), and the site folder (index.html, how-to-play.html, server.html, leaderboards.html, pets.html, changes.html, site.js, style.css, images)
+  - WildcardLauncher.zip, WildcardLauncher.ps1, WildcardLauncher.py (Linux), and the site folder (index.html, how-to-play.html, server.html, leaderboards.html, wiki.html, planner.html, changes.html, site.js, style.css, images)
   - changelog.json   the last week of merged pull requests, by day, then by area (abilities by class, enchants, items,
                      bots, interface, site, server, known issues), for the home page's "What's new" and the Changes
                      page. A PR body line "Changelog: <type>: [<class or area>] <subject> | <what changed>" sets an
                      entry, one per change; Changelog.ps1 has the templates and the corrections file
                      (changelog-notes.txt). "Changelog: skip" leaves the PR out.
   - enchant-tooltips*.json, pet-tooltips.json, racial-tooltips.json, wildcard-tooltips.json and icons\   what each
-                     Mystic Enchant, pet ability, racial, Wildcard ability and talent does, and its icon, for the Mystic
-                     Enchants, Tameable pets, Racials, Abilities and talents, and My build pages: made by tooltips\build_spell_data.py with the server's
+                     Mystic Enchant, pet ability, racial, Wildcard ability and talent does, and its icon, for the wiki
+                     and the Build Planner (wiki-details.json: ranks, costs and cooldowns): made by tooltips\build_spell_data.py with the server's
                      Python, from the server's spell data and the client's archives. If that fails the site keeps the
                      last ones, and the pages still work without them.
+  - wiki-history.json   every dated change on each ability, talent, enchant, race and guide page of the wiki, made by
+                     tooltips\wiki_history.py from the same Changelog lines and the committed older ones
+                     (tooltips\change-archive.jsonl, kept up by Update-ChangeArchive.ps1).
 #>
 param(
     [string] $Client = 'F:\CoAClient',
@@ -160,23 +163,39 @@ catch { $tooltips = "Spell tooltips not refreshed: $($_.Exception.Message)" }
 $changeCount = 0
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 try {
-    # Windows PowerShell hands back a top-level JSON array as ONE object; assigning it directly (no @(), which would
-    # nest it) keeps the array itself, so foreach sees each pull request.
-    $pulls = Invoke-RestMethod -UseBasicParsing -Headers @{ 'User-Agent' = 'wildcard-site' } `
-        -Uri "https://api.github.com/repos/$Repo/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=100"
-    $releases = Invoke-RestMethod -UseBasicParsing -Headers @{ 'User-Agent' = 'wildcard-site' } `
-        -Uri "https://api.github.com/repos/$Repo/releases?per_page=30"
+    $pulls = @(Get-WildcardPulls $Repo (Get-ServerTime).Date.AddDays(-$ChangelogDays - 3))
+    $releases = @(Get-WildcardReleases $Repo)
     $notes = Get-ChangelogNotes (Join-Path $PSScriptRoot 'changelog-notes.txt')
     $releaseFile = Join-Path (Split-Path $PSScriptRoot -Parent) 'server-release.txt'
     $core = ''
     if (Test-Path $releaseFile) {
         $core = [string] (Get-Content $releaseFile | Where-Object { $_ -match '^server-' } | Select-Object -First 1)
     }
-    $changelog = New-WildcardChangelog $pulls $ChangelogDays $notes (Get-Date) $releases $core.Trim()
+    $changelog = New-WildcardChangelog $pulls $ChangelogDays $notes (Get-ServerTime) $releases $core.Trim()
     $changeCount = $changelog.count
     ConvertTo-Json -InputObject $changelog -Depth 10 | Set-Content (Join-Path $Site 'changelog.json') -Encoding UTF8
 }
 catch { $changeCount = -1; $changeError = $_.Exception.Message }
+
+# ---------------------------------------------------------------- the wiki's change histories (a failure keeps the last)
+$recent = Join-Path $env:TEMP 'wildcard-recent-changes.json'
+try {
+    if ($changeCount -lt 0) { throw 'the changelog was not read' }
+    if (-not (Test-Path $python)) { throw "no Python at $python" }
+    # Read further back than the weekly page, in this step of its own, so a failure here never costs the weekly page.
+    $archiveFile = Join-Path $PSScriptRoot 'tooltips\change-archive.jsonl'
+    $pulls = @(Get-WildcardPulls $Repo (Get-HistoryStart $archiveFile))
+    $rows = @(New-WildcardHistory $pulls $notes (Get-ServerTime) $releases $core.Trim())
+    ConvertTo-Json -InputObject $rows -Depth 3 -Compress | Set-Content $recent -Encoding UTF8
+    $arguments = '-I "{0}" --site "{1}" --recent "{2}"' -f (Join-Path $PSScriptRoot 'tooltips\wiki_history.py'), $Site, $recent
+    $run = Start-Process -FilePath $python -ArgumentList $arguments -NoNewWindow -PassThru `
+        -RedirectStandardOutput $tipOut -RedirectStandardError $tipErr
+    $null = $run.Handle
+    if (-not $run.WaitForExit(5 * 60 * 1000)) { $run.Kill(); throw 'it ran for 5 minutes and was stopped' }
+    if ($run.ExitCode -ne 0) { throw ((Get-Content $tipErr -Tail 1) -join ' ') }
+    $history = '{0} Its archive ends {1:d MMM yyyy}.' -f (Get-Content $tipOut -Tail 1), (Get-ChangeArchiveEnd $archiveFile)
+}
+catch { $history = "Wiki history not refreshed: $($_.Exception.Message)" }
 $stage = Join-Path $env:TEMP 'wildcard-launcher'
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Path $stage | Out-Null
@@ -188,3 +207,4 @@ Remove-Item $stage -Recurse -Force
 $changes = if ($changeCount -lt 0) { "changelog not refreshed ($changeError)" } else { "$changeCount change(s) in the last $ChangelogDays days" }
 "Published {0} client files ({1:N1} GB), launcher version {2}, {3}, to {4}." -f $files.Count, (($files | Measure-Object -Property size -Sum).Sum / 1GB), $launcherVersion, $changes, $Site
 $tooltips
+$history

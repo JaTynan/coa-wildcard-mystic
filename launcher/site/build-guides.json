@@ -35,7 +35,7 @@
    "try": "Ghostly Strike gives parry with a single two-hander. How much parry do you need before Riposte feels constant?",
    "watch": [
     "Skip the Undaunted talent card for now: its Last Stand effect casts nothing. Last Stand itself works.",
-    "Deflection only partly works."
+    "Deflection was just fixed and hasn't been tested in game yet."
    ]
   },
   "Swashbuckler": {
@@ -118,7 +118,7 @@
    ],
    "try": "Eviscerate can take time off Shield Block. How close to always-on can you get it?",
    "watch": [
-    "Sword and Board only partly works."
+    "Sword and Board was just fixed and hasn't been tested in game yet."
    ]
   },
   "Vanguard Sentinel": {
@@ -202,8 +202,7 @@
    ],
    "try": "Carnage Incarnate's bone shell lasts twice as long in Bear Form. When is the best moment to pop it?",
    "watch": [
-    "Survival Instincts only partly works.",
-    "Just fixed, not tested in game yet: Shadow Swipe (Bear) and Tainted Swipe."
+    "Just fixed, not tested in game yet: Shadow Swipe (Bear), Survival Instincts and Tainted Swipe."
    ]
   },
   "Templar of Flame": {
@@ -285,8 +284,7 @@
    ],
    "try": "You can't use a shield in Dark Apotheosis. What keeps you alive instead?",
    "watch": [
-    "These only partly work: Soul Leech, Shadowflame and Conflagrate.",
-    "Backlash was just fixed and hasn't been tested in game yet."
+    "Just fixed, not tested in game yet: Backlash, Soul Leech, Shadowflame and Conflagrate."
    ]
   },
   "Mystic Knight": {
@@ -486,8 +484,7 @@
    ],
    "try": "The Legendary makes Mangle reset Bloodthirst. Is Bloodthirst worth a card in bear form?",
    "watch": [
-    "These only partly work: Survival Instincts and Bloodthirst.",
-    "Shadow Swipe (Bear) was just fixed and hasn't been tested in game yet."
+    "Just fixed, not tested in game yet: Shadow Swipe (Bear), Survival Instincts and Bloodthirst."
    ]
   },
   "Beast of Nightmare": {
@@ -530,8 +527,7 @@
    "try": "The Legendary lets instant Shadow Bolts fire without leaving form. How often do Nightfall and Backlash proc for you?",
    "watch": [
     "Take the Corrupted Bear Form Legendary or talent card. The Epic enchant is broken.",
-    "These only partly work: Survival Instincts and Soul Leech.",
-    "Just fixed, not tested in game yet: Shadow Swipe (Bear), Backlash and Maledictive Assault."
+    "Just fixed, not tested in game yet: Shadow Swipe (Bear), Backlash, Survival Instincts, Maledictive Assault and Soul Leech."
    ]
   },
   "Thunderpaw": {
@@ -908,7 +904,7 @@
    "watch": [
     "Aligned with Time and Impeccable Timing don't fully work yet, so leave them out for now.",
     "Check in game that Moonfire and Arcane Missiles talents reach Align and Synchronize before counting on them.",
-    "Eternity only partly works."
+    "Eternity was just fixed and hasn't been tested in game yet."
    ]
   },
   "Tree of Wrath": {
@@ -1101,8 +1097,7 @@
    ],
    "try": "Thrust uses Sinister Strike's bonuses. Which rogue talents make it hit harder?",
    "watch": [
-    "Effects that don't work with Titan's Grip don't work with Hoplite either.",
-    "Hunger For Blood was just fixed and hasn't been tested in game yet."
+    "Effects that don't work with Titan's Grip don't work with Hoplite either."
    ]
   },
   "Warden": {
@@ -1180,8 +1175,7 @@
    "watch": [
     "Heavyweight has not been tested in game since its rework.",
     "Video guides suggest Counterpoise: skip its talent card for now, it doesn't work yet.",
-    "Video guides use Focused Rage to make Heroic Strike cheap. It only partly works here.",
-    "A Quick Death was just fixed and hasn't been tested in game yet."
+    "Video guides use Focused Rage to make Heroic Strike cheap. It only partly works here."
    ]
   },
   "Dragon Warrior": {
@@ -1222,7 +1216,7 @@
    ],
    "try": "The Legendary makes Bloodthirst and Execute power an instant Slam. Is Bloodthirst worth a card?",
    "watch": [
-    "Bloodthirst only partly works."
+    "Bloodthirst was just fixed and hasn't been tested in game yet."
    ]
   },
   "Son of Gruul": {
@@ -1303,8 +1297,7 @@
    "try": "Pistol Shot uses Sinister Strike's bonuses. Which ones are worth chasing?",
    "watch": [
     "Leave Mortal Shots out: it gives far more crit damage than it should and will be fixed.",
-    "Killing Spree only partly works.",
-    "Blade Flurry was just fixed and hasn't been tested in game yet."
+    "Just fixed, not tested in game yet: Blade Flurry and Killing Spree."
    ]
   },
   "Gutripper": {
@@ -1342,9 +1335,7 @@
    ],
    "enchants": [],
    "try": "Execute is a warrior skill. Does mixing in rage feel worth it, or do you stay with energy?",
-   "watch": [
-    "Hunger For Blood was just fixed and hasn't been tested in game yet."
-   ]
+   "watch": []
   },
   "Wind Rager": {
    "plays": "A storm berserker. Stormstrike and Whirlwind cut each other's cooldowns, so you swap between them nonstop.",
@@ -1466,7 +1457,7 @@
    "try": "Poisons scale your auto attacks. How much do rogue poison talents add?",
    "watch": [
     "Tainted Swipe is broken: skip it.",
-    "These only partly work: Feral Aggression, Venomous Fury and Berserk."
+    "Just fixed, not tested in game yet: Feral Aggression, Venomous Fury and Berserk."
    ]
   },
   "Crusader": {
@@ -1583,7 +1574,7 @@
    ],
    "try": "The database calls this build very hard. What makes it click for you?",
    "watch": [
-    "These only partly work: Feral Aggression, Charred Bite, Cat-a-clysm and Berserk."
+    "Just fixed, not tested in game yet: Feral Aggression, Charred Bite, Cat-a-clysm and Berserk."
    ]
   },
   "Storm Giant": {
@@ -2249,8 +2240,7 @@
    ],
    "try": "Consecration for packs, Barkskin for raids. Which suits your content?",
    "watch": [
-    "These only partly work: Sword and Board and Critical Block.",
-    "Just fixed, not tested in game yet: Improved Defensive Stance and Revenge."
+    "Just fixed, not tested in game yet: Improved Defensive Stance, Sword and Board, Critical Block and Revenge."
    ]
   },
   "Righteous Fury shield tank": {
@@ -2296,9 +2286,7 @@
    "try": "Baleful Hammer turns Hammer of the Righteous into Holy Shield charges. How much does that save you?",
    "watch": [
     "Redoubt was just fixed so it only works on blocks; not tested in game yet.",
-    "Touched by the Light doesn't work yet.",
-    "Ardent Defender only partly works.",
-    "Anticipation was just fixed and hasn't been tested in game yet."
+    "Just fixed, not tested in game yet: Ardent Defender, Anticipation and Touched by the Light."
    ]
   },
   "Shadowseer": {
@@ -2342,8 +2330,7 @@
    ],
    "try": "Fel Armor turns Spirit into spell power. How far does stacking Spirit go?",
    "watch": [
-    "Ruin only partly works.",
-    "Just fixed, not tested in game yet: Shadow and Flame and Backdraft."
+    "Just fixed, not tested in game yet: Ruin, Shadow and Flame and Backdraft."
    ]
   },
   "Arcane Gunslinger (Arcane Bullet)": {
@@ -2380,8 +2367,7 @@
    "try": "Arcane Barrage at full stacks or another Arcane Shot: which fills Arcane Bullet's cooldown better?",
    "watch": [
     "The Arcane Gunslinger Legendary works like the Epic here, so Arcane Shelling and the Arcane Bullet cooldown cut aren't live.",
-    "Barrage Overload only partly works.",
-    "Just fixed, not tested in game yet: Piercing Shots, Arcane Blast, Trick Shots and Arcane Reloading."
+    "Just fixed, not tested in game yet: Piercing Shots, Barrage Overload, Arcane Blast, Trick Shots and Arcane Reloading."
    ]
   },
   "Emberblade (Maelstrom fire hybrid)": {
@@ -2508,8 +2494,7 @@
    "try": "Lava Lash or Rupture for the last ability card?",
    "watch": [
     "Power Loop turns spent stacks into combo points, but its finisher-to-stacks half does not work yet.",
-    "Maelstrom Weapon only partly works.",
-    "Just fixed, not tested in game yet: Ruthlessness and Mechanical Arm."
+    "Just fixed, not tested in game yet: Maelstrom Weapon, Ruthlessness and Mechanical Arm."
    ]
   },
   "Stormforged Knight": {
@@ -2551,8 +2536,7 @@
    "try": "Frost Strike or Obliterate for the Runic Maelstrom hit?",
    "watch": [
     "For a Heart Strike version, swap Runic Maelstrom for Bloody Maelstrom.",
-    "Maelstrom Weapon only partly works.",
-    "Just fixed, not tested in game yet: Frost Strike and Mechanical Arm."
+    "Just fixed, not tested in game yet: Maelstrom Weapon, Frost Strike and Mechanical Arm."
    ]
   }
  }

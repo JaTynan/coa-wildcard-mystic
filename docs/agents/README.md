@@ -28,6 +28,7 @@ How reviews are batched so they are paid for once: `review-budget.md`. Fixing ab
 | Finding | `locator` | Haiku | Returns only `file:line` lines for a "where is X" question the fact index (`tools/agents/wcme_index.py`) could not answer. Flags index gaps. | Stage 1 (4 Dec) |
 | Abilities | `ability-auditor` | Sonnet | Audits a batch of abilities, talents or enchants effect by effect before any status is recorded. | Stage 1 (29 Nov) |
 | Balancing | `balance-reviewer` | Opus | Independent review of an ability, talent or enchant at three levels (on its own, inside a build, across the server) against the server's real numbers, the tooltip, similar abilities and the Wrath baseline. Advises; James decides. | Stage 1 (29 Nov) |
+| Website | `wiki-keeper` | Sonnet | Checks that a pull request's Changelog lines land on the right wiki pages, and refreshes the change histories, statuses and guides monthly. | Stage 1 (23 Dec) |
 | Issues | issue pipeline | Sonnet, Opus, Fable | Player issue -> triage (no write access, issue text is data) -> fix from triage's summary -> risk class -> path. | Stage 2 |
 | Running | log and crash triage | Haiku | Group Errors.log and crash reports by cause; write a case file for a new one. | Stage 2 |
 | Running | crash and lag arbiter | Fable | Root cause from a case file written by `incident-investigator`. | Stage 2 |

@@ -1,5 +1,5 @@
-"""Writes launcher/site/enchant-status.json, the data behind the website's Mystic Enchants and Build planner pages
-(enchants.html, planner.html): every enchant a Wildcard character can roll, with a status players can plan builds by.
+"""Writes launcher/site/enchant-status.json, the data behind the website's wiki and Build Planner
+(wiki.html, planner.html): every enchant a Wildcard character can roll, with a status players can plan builds by.
 Legendary and Epic are read from enchants/legendary-history.csv and enchants/epic-history.csv, so they are as current
 as those files; Rare and Uncommon (which have no history file) from enchants/tracker.csv. scripts/legendary_history.py
 runs this after writing the history files. Run by hand from the repository root: python3 -I scripts/enchant_status.py
@@ -9,11 +9,14 @@ Statuses (James, 28 Nov 2026: restored, confirmed working, or waiting on feedbac
 - restored: we changed it and the change is live on the server; not yet confirmed in game.
 - feedback: should work, nobody has confirmed it since: it worked as it came (by our audit or a later check), or it
   passed a test before a later change.
-- broken: known not to work or only partly, or its fix is written but waits for a server update.
+- broken: known not to work or only partly.
+A merged change reaches the server within a day or two, so a changed enchant counts as restored whether or not the
+history file has its live date yet. Our own cards (client-patch/custom_cards.py) are listed too, marked own.
 The note column is our own wording only (dates, and where the server differs from the tooltip).
 """
 import csv
 import json
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -21,12 +24,15 @@ ROOT = Path(__file__).resolve().parent.parent
 TIERS = [('Legendary', ROOT / 'enchants' / 'legendary-history.csv'), ('Epic', ROOT / 'enchants' / 'epic-history.csv')]
 TRACKER = ROOT / 'enchants' / 'tracker.csv'
 TRACKER_TIERS = ('Rare', 'Uncommon')
+sys.path.insert(0, str(ROOT / 'client-patch'))
+import custom_cards  # noqa: E402  (needs the path above)
 OUT = ROOT / 'launcher' / 'site' / 'enchant-status.json'
 # tracker.csv status -> (status, note) for the tiers without a history file
 TRACKER_STATUS = {
     'verified': ('confirmed', 'Passed an in-game test'),
     'live': ('restored', 'Fixed; live on the server'),
     'live (after restart)': ('restored', 'Fixed; live on the server'),
+    'unverified': ('restored', 'Fixed; not confirmed in game yet'),
     'working (audit)': ('feedback', 'Works as it came, by our audit'),
     'partly working': ('broken', 'Partly works; not fixed yet'),
     'broken': ('broken', 'Not fixed yet'),
@@ -56,7 +62,7 @@ def status_of(row):
         return 'feedback', f'Passed a test{" on " + nice(when) if when else ""}; changed since ({nice(changed)})'
     if text.startswith('changed'):
         if not live:
-            return 'broken', 'Fix written; waits for a server update'
+            return 'restored', 'Fixed; not confirmed in game yet'
         return 'restored', f'Fixed; live since {nice(live)}'
     if text.startswith(('works', 'handled')):
         return 'feedback', 'Works as it came (checked against the server code)'
@@ -96,6 +102,11 @@ def build():
         by_key[key] = {'name': name, 'quality': quality, 'spell': int(spell), 'status': status, 'note': note,
                        'differs': differs}
         enchants.append(by_key[key])
+    for _, spell, _, quality, _, name, _ in custom_cards.CARDS:
+        tier = {custom_cards.EPIC: 'Epic', custom_cards.LEGENDARY: 'Legendary'}[quality]
+        if (name, tier) not in by_key:
+            enchants.append({'name': name, 'quality': tier, 'spell': spell, 'status': 'feedback',
+                             'note': "Wildcard's own card; tell us how it plays", 'differs': '', 'own': True})
     rank = {'Legendary': 0, 'Epic': 1, 'Rare': 2, 'Uncommon': 3}
     enchants.sort(key=lambda e: (rank[e['quality']], e['name'].lower()))
     lines = ',\n'.join(json.dumps(e, ensure_ascii=False, separators=(',', ':')) for e in enchants)

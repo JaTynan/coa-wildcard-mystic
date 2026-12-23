@@ -61,7 +61,7 @@
   <header class="page-head">
     <p class="eyebrow">Combat sim</p>
     <h1>Test your build</h1>
-    <p class="lede">Runs the build from <a href="planner.html">My build</a> for five minutes in three fights: one target, a pack,
+    <p class="lede">Runs the build from the <a href="planner.html">Build Planner</a> for five minutes in three fights: one target, a pack,
       and tanking a boss. Every number can be changed, and changes stay in this browser.</p>
   </header>
   <p class="note" id="loading">Loading...</p>
@@ -614,7 +614,7 @@ function drawRows() {
       }));
   });
   $("rows").replaceChildren(el("thead", {}, head), el("tbody", {}, body.length ? body :
-    [el("tr", {}, el("td", { colspan: 25, class: "note" }, "Your build has no abilities yet. Add some on My build."))]));
+    [el("tr", {}, el("td", { colspan: 25, class: "note" }, "Your build has no abilities yet. Add some in the Build Planner."))]));
 }
 
 function drawMods() {

@@ -346,7 +346,7 @@ def main():
     header = header.rstrip().replace('\n## Enchants', '\n' + '\n'.join(review) + '\n\n## Enchants')
     (ROOT / f'enchants/{tier}-notes.md').write_text(header.rstrip() + '\n\n' + '\n'.join(sections), encoding='utf-8')
     print(f'{len(rows)} {tier} copies, {len(sections)} with notes')
-    # The website's Mystic Enchants page (launcher/site/enchants.html) reads both tiers' histories.
+    # The website's wiki (launcher/site/wiki.html) reads both tiers' histories.
     sys.path.insert(0, str(ROOT / 'scripts'))
     import enchant_status
     print(f'{len(enchant_status.build())} enchants on the website page (launcher/site/enchant-status.json)')

@@ -44,6 +44,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wildcard_mpq  # noqa: E402
 import sim_data  # noqa: E402
+import wiki_details  # noqa: E402
 import wildcard_planner as planner  # noqa: E402
 import wildcard_tooltips as tips  # noqa: E402
 
@@ -174,10 +175,13 @@ def wildcard_pool(dbc, server, spells, renderer):
     ability_pool = planner.server_setting(server, "Wildcard.AbilityPool", "all")
     entries = planner.pool(dbc, ability_pool)
     starters, card_quality = planner.cards(dbc, entries)
+    chains = sim_data.rank_chains(dbc)
     out = []
     for entry in entries:
         ranks = [spells.get(spell_id) for spell_id in entry["spells"]]
         top = next((s for s in reversed(ranks) if s), None)
+        if top and not entry["talent"]:  # the rank a level 60 character has, not the one it starts with
+            top = sim_data.rank_at_level(spells, chains.get(entry["spells"][0], entry["spells"])) or top
         # Never rolled: glyphs, and abilities that cost no essence (the death knight runes).
         if not top or top.name.startswith("Glyph of ") or (not entry["talent"] and not entry["cost"]):
             continue
@@ -407,6 +411,11 @@ def main():
     write_json(site / "build-rules.json", dict(common, **build_rules(wildcard, listed, enchants)))
     ranks = {entry["id"]: entry["spells"] for entry in
              planner.pool(dbc, planner.server_setting(server, "Wildcard.AbilityPool", "all"))}
+    try:
+        write_json(site / "wiki-details.json",
+                   dict(common, details=wiki_details.details(dbc, spells, renderer, wildcard["entries"], ranks)))
+    except Exception as error:  # noqa: BLE001 - extra facts on the wiki's pages; keep the rest going
+        print(f"Wiki details not refreshed: {error}")
     try:
         simulated = sim_data.sim_data(dbc, spells, wildcard["entries"], ranks, enchants)
         write_json(site / "sim-data.json", dict(common, **simulated))
