@@ -721,3 +721,32 @@ def sacred_cleansing_purify(client_text):
 
 TEXTS.update({spell: {170: purifying_power_purify} for spell in (31825, 31826)})
 TEXTS.update({spell: {170: sacred_cleansing_purify} for spell in (53551, 53552, 53553, 1153551, 1153552, 1153553)})
+
+# Review batch 145 group A. The four stock Blessings also reach the caster's party; their texts named the target only. The CoA
+# copies reach the target only, as they say.
+
+
+def blessing_reaches_party(client_text):
+    return replace_once(client_text, 'Places a Blessing on the friendly target,',
+                        'Places a Blessing on the friendly target and on your party members within 50 yards of you,')
+
+
+def blessing_of_sanctuary_party(client_text):
+    return replace_once(blessing_reaches_party(client_text),
+                        'when the target blocks, parries, or dodges a melee attack the target will gain',
+                        'anyone with the Blessing who blocks, parries, or dodges a melee attack gains')
+
+
+# Greater Blessing of Kings and the CoA Greater Blessing of Sanctuary reach the whole raid, not one class.
+def greater_blessing_whole_raid(client_text):
+    return replace_once(client_text, ' that share the same class with the target', '')
+
+
+BLESSINGS_FOR_PARTY = (
+    19740, 19834, 19835, 19836, 19837, 19838, 25291, 27140, 48931, 48932,  # Blessing of Might
+    19742, 19850, 19852, 19853, 19854, 25290, 27142, 48935, 48936,  # Blessing of Wisdom
+    20217)  # Blessing of Kings
+
+TEXTS.update({spell: {170: blessing_reaches_party} for spell in BLESSINGS_FOR_PARTY})
+TEXTS.update({20911: {170: blessing_of_sanctuary_party}})
+TEXTS.update({25898: {170: greater_blessing_whole_raid}, 1125899: {170: greater_blessing_whole_raid}})

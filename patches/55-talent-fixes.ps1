@@ -59322,3 +59322,190 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 145 group A (25 Dec 2026). Its sql/enchants file (465) holds the data half.
+# - Turn Evil (10326, CoA 1110326): the stock and CoA spells share the one target you may have.
+# - Divine Guardian (53527, CoA 1153527, Mystic Enchant 1353530): its bonus to the shield also raised Sacred Shield's
+#   6 second limit to 7. The limit keeps the spell's own number.
+# - Avenger's Shield (31935 and 31947, CoA 1131935): ranks learned before level 60 keep their full share of spell power and
+#   attack power, as the text says.
+# - Divine Intervention, Epic (982788): it teaches its run only to those who know Intervene.
+Write-Host "Patch: ability review batch 145 group A (Turn Evil, Divine Guardian, Avenger's Shield, Divine Intervention)"
+& {
+function Edit-B145A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B145A 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    , @(@'
+    if (isCyclone(GetId()) && isCyclone(aura->GetId()))
+        return true;
+'@, @'
+    if (isCyclone(GetId()) && isCyclone(aura->GetId()))
+        return true;
+
+    // Wildcard (patch 55): so do the stock and the CoA Turn Evil (review batch 145).
+    auto const isTurnEvil = [](uint32 id) { return id == 10326 || id == 1110326; };
+    if (isTurnEvil(GetId()) && isTurnEvil(aura->GetId()))
+        return true;
+'@)
+)
+Edit-B145A 'core/src/server/scripts/Spells/spell_paladin.cpp' @(
+    , @(@'
+        std::chrono::seconds cooldown(aurEff->GetAmount());
+        if (AuraEffect const* bonus = caster->GetAuraEffect(SPELL_PALADIN_T8_HOLY_4P_BONUS
+'@, @'
+        // Wildcard (patch 55): the spell's own number; Divine Guardian's shield bonus raised it (review batch 145).
+        std::chrono::seconds cooldown(aurEff->GetSpellInfo()->Effects[aurEff->GetEffIndex()].CalcValue());
+        if (AuraEffect const* bonus = caster->GetAuraEffect(SPELL_PALADIN_T8_HOLY_4P_BONUS
+'@)
+)
+Edit-B145A 'core/src/server/coa/AscensionMysticEnchant.cpp' @(
+    @(@'
+bool WcmeMayTeach(Player const* player, Enchant const& enchant)
+{
+'@, @'
+// Wildcard (patch 55): the Epic Divine Intervention teaches its run only to those who know Intervene (review batch 145).
+bool WcmeIntervene(uint32 spellId)
+{
+    return spellId == 3411 || spellId == 1103411;
+}
+
+bool WcmeMayTeach(Player const* player, Enchant const& enchant)
+{
+    constexpr uint32 divineInterventionEnchant = 982788;
+    if (enchant.Spell == divineInterventionEnchant)
+        return player->HasSpell(3411) || player->HasSpell(1103411);
+'@),
+    @(@'
+!WcmeTalentLockSpells.contains(spellId) && !WcmeTranquilizingShot(spellId)))
+'@, @'
+!WcmeTalentLockSpells.contains(spellId) && !WcmeTranquilizingShot(spellId) &&
+        !WcmeIntervene(spellId)))
+'@)
+)
+Edit-B145A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Avenger's Shield's ranks from before level 60 keep their full spell and attack power share
+// (review batch 145).
+class wcme_b145a_avengers_shield : public GlobalScript
+{
+public:
+    wcme_b145a_avengers_shield() : GlobalScript("wcme_b145a_avengers_shield", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == 31935 || info->Id == 31947 || info->Id == 1131935)
+            info->IgnoreSpellLevelPenalty = true;
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b145a_avengers_shield();
+'@)
+)
+}
+
+# ---- Ability review, batch 145 group B (25 Dec 2026). Its sql/enchants file (465) holds the data half.
+# - Divine Sacrifice (64205, CoA 1164205, Epic Mystic Enchant copy 1514205): the CoA copies never ended early, because
+#   the script took off the stock spell only. Every copy ends at its limit now. The limit counts your party, not the
+#   whole raid, and the last hit cannot pass it. Once you are below 20 percent health nothing more is redirected.
+# - Hand of Salvation (1038, CoA 1101038) with Glyph of Salvation (63225, 118725): 20 percent less damage taken on yourself
+#   only. It did nothing on yourself or raised the damage you took, and protected others you cast it on.
+# - Hand of Freedom (CoA 1101044): usable while sapped or stunned by a fear effect, as the stock spell is.
+Write-Host "Patch: ability review batch 145 group B (Divine Sacrifice, Hand of Salvation, Hand of Freedom)"
+& {
+function Edit-B145B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B145B 'core/src/server/scripts/Spells/spell_paladin.cpp' @(
+    @(@'
+                if (caster->ToPlayer()->GetGroup())
+                    groupSize = caster->ToPlayer()->GetGroup()->GetMembersCount();
+                else
+'@, @'
+                // Wildcard (patch 55): the members of your own party, also in a raid (review batch 145).
+                if (Group const* group = caster->ToPlayer()->GetGroup())
+                {
+                    uint8 const party = caster->ToPlayer()->GetSubGroup();
+                    groupSize = 0;
+                    for (Group::MemberSlot const& member : group->GetMemberSlots())
+                        if (member.group == party)
+                            ++groupSize;
+                }
+                else
+'@),
+    @(@'
+        remainingAmount -= splitAmount;
+        // break when absorbed everything it could, or if the casters hp drops below 20%
+        if (Unit* caster = GetCaster())
+            if (remainingAmount <= 0 || (caster->GetHealthPct() < minHpPct))
+                caster->RemoveAura(SPELL_PALADIN_DIVINE_SACRIFICE);
+'@, @'
+        // Wildcard (patch 55): ends every copy; no share past the limit or below the health limit (review batch 145).
+        Unit* caster = GetCaster();
+        if (!caster || caster->GetHealthPct() < minHpPct)
+            splitAmount = 0;
+        else
+            splitAmount = std::min<uint32>(splitAmount, std::max<int32>(remainingAmount, 0));
+        remainingAmount -= splitAmount;
+        if (remainingAmount <= 0 || !caster || caster->GetHealthPct() < minHpPct)
+            Remove();
+'@),
+    @(@'
+            // Glyph of Salvation
+            if (caster->GetGUID() == GetUnitOwner()->GetGUID())
+                if (AuraEffect const* aurEff = caster->GetAuraEffectOfRankedSpellOrTwin(SPELL_PALADIN_GLYPH_OF_SALVATION, EFFECT_0))
+                    amount -= aurEff->GetAmount();
+'@, @'
+            // Glyph of Salvation
+            // Wildcard (patch 55): the glyphs hold a negative amount, which their spell modifier already added on some
+            // copies and on every target; it counts once and on yourself only (review batch 145).
+            amount = 0;
+            if (caster->GetGUID() == GetUnitOwner()->GetGUID())
+                for (uint32 const glyph : { uint32(SPELL_PALADIN_GLYPH_OF_SALVATION), uint32(118725) })
+                    if (AuraEffect const* aurEff = caster->GetAuraEffect(glyph, EFFECT_0))
+                        amount = std::min(amount, aurEff->GetAmount());
+'@)
+)
+Edit-B145B 'core/src/server/game/Spells/Spell.cpp' @(
+    @(@'
+                if (sSpellMgr->GetSpellTwinSource(m_spellInfo->Id) == 1044)
+                    mask |=
+'@, @'
+                if (sSpellMgr->GetSpellTwinSource(m_spellInfo->Id) == 1044 || m_spellInfo->Id == 1101044) // Wildcard (patch 55)
+                    mask |=
+'@),
+    @(@'
+                                    if (sSpellMgr->GetSpellTwinSource(m_spellInfo->Id) == 1044)
+                                        mask |=
+'@, @'
+                                    if (sSpellMgr->GetSpellTwinSource(m_spellInfo->Id) == 1044 ||
+                                        m_spellInfo->Id == 1101044) // Wildcard (patch 55)
+                                        mask |=
+'@)
+)
+}
