@@ -1,9 +1,16 @@
 -- Mystic Enchants with "if you know X you also learn Y": the same rule as file 481 (24 Dec 2026).
 -- The enchant's spell is taught while the player knows any one of the listed spells, stock or CoA, any rank.
 DELETE FROM `wcme_enchant_need` WHERE `enchant_spell` IN
-    (81299, 81352, 81362, 81363, 81370, 92568, 954322, 954550, 977787, 977807, 977928, 977954, 982206, 982330,
+    (81299, 417700, 979113, 84377, 81352, 81362, 81363, 81370, 92568, 954322, 954550, 977787, 977807, 977928, 977954, 982206, 982330,
     982476, 982650, 982725, 983523, 990287, 997020);
 INSERT INTO `wcme_enchant_need` (`enchant_spell`, `known_spell`) VALUES
+-- Burst of Thorns: Thorns
+(84377, 467), (84377, 782), (84377, 1075), (84377, 8914), (84377, 9756), (84377, 9910), (84377, 26992), (84377, 53307),
+(84377, 1100467), (84377, 1100782), (84377, 1101075), (84377, 1108914), (84377, 1109756), (84377, 1109910), (84377, 1126992), (84377, 1153307),
+-- Poison Bomb: Poison Mastery (its text calls it Poisons)
+(979113, 2842),
+-- Lava Sweep: Lava Lash
+(417700, 60103), (417700, 1160103),
 -- Flame Surge: Incinerate
 (81299, 29722), (81299, 29735), (81299, 29736), (81299, 32231), (81299, 47837), (81299, 47838), (81299, 93830),
 (81299, 300946), (81299, 300947), (81299, 300948), (81299, 300949), (81299, 1129722), (81299, 1129730),
@@ -71,3 +78,9 @@ INSERT INTO `wcme_enchant_need` (`enchant_spell`, `known_spell`) VALUES
 -- Chaos Burn: Chaos Bolt
 (997020, 50796), (997020, 50865), (997020, 50866), (997020, 59170), (997020, 59171), (997020, 59172),
 (997020, 1150796), (997020, 1159170), (997020, 1159171), (997020, 1159172);
+-- Poison Bomb never taught its spell. Lava Sweep's own script teaches it only when the enchant goes on; with this row
+-- learning or forgetting Lava Lash counts at once.
+DELETE FROM `wcme_enchant_teach` WHERE `enchant_spell` IN (979113, 417700);
+INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
+(979113, 979114, 'Poison Bomb teaches Poison Bomb'),
+(417700, 417699, 'Lava Sweep teaches Lava Sweep');

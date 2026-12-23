@@ -63375,7 +63375,8 @@ void Unit::CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 dama
 
 # --- Mystic Enchants that teach a spell only "if you know" another ability ---
 # Table wcme_enchant_need (enchant_spell, known_spell): the enchant's spell is taught while the player knows any of the
-# listed spells; learning or forgetting one gives or takes it at once. It replaces the two checks written out for
+# listed spells; learning or forgetting one gives or takes it at once, also where the enchant turns the ability's button
+# into the new spell. Flame Surge's later ranks follow its first. It replaces the two checks written out for
 # Bloodmage's Beast Shot and the Epic Divine Intervention. Filled by sql/enchants/481. James, 24 Dec 2026.
 Write-Host "Patch: enchants that teach a spell only if you know another ability"
 & {
@@ -63449,6 +63450,79 @@ bool WcmeMayTeach(Player const* player, Enchant const& enchant)
             LoadExtraTeaches();
             WcmeLoadTeachNeeds();
             WcmeLoadTalentLocks();
+'@),
+    @(@'
+        }
+    for (auto const& [spell, stacks] : wanted)
+    {
+        if (idle.contains(spell))
+            continue;
+'@, @'
+        }
+    // Taught by an enchant that may teach it: another enchant that may not does not take it back.
+    std::unordered_set<uint32> mayStay;
+    for (auto const& [spell, stacks] : wanted)
+        if (Enchant const* enchant = idle.contains(spell) ? nullptr : Loaded.FindSpell(spell);
+            enchant && WcmeMayTeach(player, *enchant))
+            mayStay.insert(enchant->Taught.begin(), enchant->Taught.end());
+    for (auto const& [spell, stacks] : wanted)
+    {
+        if (idle.contains(spell))
+            continue;
+'@),
+    @(@'
+                else if (!mayTeach && known)
+                    player->removeSpell(taught, SPEC_MASK_ALL, true);
+            SyncGrants(player, *enchant, true);
+            SyncReplacements(player, state, *enchant, true);
+'@, @'
+                else if (!mayTeach && known && !mayStay.contains(taught))
+                    player->removeSpell(taught, SPEC_MASK_ALL, true);
+            SyncGrants(player, *enchant, true);
+            SyncReplacements(player, state, *enchant, mayTeach);
+'@)
+)) {
+    $anchor = $pair[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+    }
+    $text = $text.Replace($anchor, $pair[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+foreach ($pair in @(
+    @(@'
+// The ranks after the first (1580833), which the core's own enchant teaching gives and takes.
+static constexpr std::array<uint32, 7> SurgeRanks = { 1580835, 1580836, 1580837, 1580838, 1580839, 1580840, 1580841 };
+'@, @'
+// The first rank, which the core's own enchant teaching gives only to those who know Incinerate. The later ranks follow it.
+static constexpr uint32 SurgeFirst = 981301;
+static constexpr std::array<uint32, 7> SurgeRanks = { 1580835, 1580836, 1580837, 1580838, 1580839, 1580840, 1580841 };
+'@),
+    @(@'
+    uint32 const wanted = active ? SurgeRankFor(player) : 0;
+'@, @'
+    uint32 const wanted = active && player->HasSpell(SurgeFirst) ? SurgeRankFor(player) : 0;
+'@),
+    @(@'
+    wcme_b121a_levels() : PlayerScript("wcme_b121a_levels", { PLAYERHOOK_ON_LEVEL_CHANGED }) { }
+'@, @'
+    wcme_b121a_levels() : PlayerScript("wcme_b121a_levels", { PLAYERHOOK_ON_LEVEL_CHANGED, PLAYERHOOK_ON_LEARN_SPELL,
+        PLAYERHOOK_ON_FORGOT_SPELL }) { }
+
+    void OnPlayerLearnSpell(Player* player, uint32 spellId) override
+    {
+        if (spellId == WcmeB121A::SurgeFirst && player->HasAura(WcmeB121A::SurgeEnchant))
+            WcmeB121A::SyncSurgeRank(player, true);
+    }
+
+    void OnPlayerForgotSpell(Player* player, uint32 spellId) override
+    {
+        if (spellId == WcmeB121A::SurgeFirst)
+            WcmeB121A::SyncSurgeRank(player, false);
+    }
 '@)
 )) {
     $anchor = $pair[0].Replace("`r`n", "`n")
