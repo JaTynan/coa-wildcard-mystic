@@ -51016,3 +51016,707 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# --- Ability review batch 121, group A (23 Dec 2026). Its sql/enchants file (441) holds the data half. ---
+#  1. Flame Surge (281730 and 1580833, every rank): the target you aim at no longer uses up one of the ten others, and
+#     the top rank of each has the cap too. The Epic (81299) gives the highest rank your level allows. The lists that
+#     look for Incinerate by name count it, as it uses Incinerate modifiers.
+#  2. Flashpoint (271126): Aimed Explosive Shot counts too; it uses Explosive Shot modifiers.
+#  3. Fleeting Shadow: the Epic (81285) works like the talent; nothing read it.
+#  4. Flowing (273418): Living Lightning and the other Chain Heal copies use up Overflowing, which already raised them.
+#  5. Freezing Strike: the Epic (954106) gives a charge of Fingers of Frost for each Stormstrike hit, at most two, once
+#     every 6 sec, with the final rank of that talent (or Random mode) and without Wind Rager.
+#  6. Frost Lich: the Legendary's debuff (965706) raises Deep Freeze and Ice Lance by its first value on creatures and
+#     by its third on players; both counted on everyone.
+#  7. Frostflame Shock counts as Flame Shock in the lists that look for that name.
+Write-Host "  Ability review batch 121, group A..."
+& {
+function Edit-B121A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B121A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 121 group A (23 Dec 2026).
+namespace WcmeB121A
+{
+static constexpr std::size_t SurgeOthers = 10;
+static constexpr uint32 SurgeEnchant = 81299;
+// The ranks after the first (1580833), which the core's own enchant teaching gives and takes.
+static constexpr std::array<uint32, 7> SurgeRanks = { 1580835, 1580836, 1580837, 1580838, 1580839, 1580840, 1580841 };
+
+static constexpr uint32 FingersOfFrostBuff = 74396;
+static constexpr uint8 FingersCharges = 2;
+static constexpr std::array<uint32, 5> FingersFinalRank = { 44545, 844545, 1144545, 1244545, 973827 }; // or Random mode
+static constexpr std::array<uint32, 2> WindRager = { 978232, 274814 };
+static constexpr Milliseconds FreezingCooldown = 6s;
+static constexpr Milliseconds FreezingSameStrike = 500ms;
+
+static uint32 SurgeRankFor(Player const* player)
+{
+    uint32 best = 0;
+    for (uint32 rank : SurgeRanks)
+        if (SpellInfo const* info = sSpellMgr->GetSpellInfo(rank))
+            if (info->SpellLevel <= player->GetLevel())
+                best = rank;
+    return best;
+}
+
+// Keeps the one later rank the player's level allows beside the taught first rank, or none.
+static void SyncSurgeRank(Player* player, bool active)
+{
+    uint32 const wanted = active ? SurgeRankFor(player) : 0;
+    for (uint32 rank : SurgeRanks)
+        if (rank != wanted && player->HasSpell(rank))
+            player->removeSpell(rank, SPEC_MASK_ALL, true);
+    if (wanted && !player->HasSpell(wanted))
+        player->learnSpell(wanted, true);
+}
+
+template <std::size_t N>
+static bool HasOneOf(Unit const* unit, std::array<uint32, N> const& auras)
+{
+    return std::any_of(auras.begin(), auras.end(), [unit](uint32 id) { return unit->HasAura(id); });
+}
+
+// Stormstrike's hits, and those of the abilities that use its modifiers.
+static bool IsStormstrikeHit(SpellInfo const* spell)
+{
+    if (!spell || spell->SpellFamilyName != SPELLFAMILY_SHAMAN || !spell->SpellName[LOCALE_enUS])
+        return false;
+    std::string_view const name = spell->SpellName[LOCALE_enUS];
+    return name.starts_with("Stormstrike") || name.starts_with("Wind Strike") || name == "Lightning Blade" ||
+        name == "Voltaic Bite";
+}
+}
+
+class spell_wcme_b121a_flame_surge : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b121a_flame_surge);
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        if (Unit* target = GetExplTargetUnit())
+            targets.remove(target);
+        if (targets.size() > WcmeB121A::SurgeOthers)
+            Acore::Containers::RandomResize(targets, WcmeB121A::SurgeOthers);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b121a_flame_surge::FilterTargets, EFFECT_0,
+            TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
+class spell_wcme_b121a_flame_surge_rank : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b121a_flame_surge_rank);
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Player* player = GetTarget()->ToPlayer())
+            WcmeB121A::SyncSurgeRank(player, true);
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Player* player = GetTarget()->ToPlayer())
+            WcmeB121A::SyncSurgeRank(player, false);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b121a_flame_surge_rank::HandleApply, EFFECT_0, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b121a_flame_surge_rank::HandleRemove, EFFECT_0,
+            SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+class wcme_b121a_levels : public PlayerScript
+{
+public:
+    wcme_b121a_levels() : PlayerScript("wcme_b121a_levels", { PLAYERHOOK_ON_LEVEL_CHANGED }) { }
+
+    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override
+    {
+        if (player->HasAura(WcmeB121A::SurgeEnchant))
+            WcmeB121A::SyncSurgeRank(player, true);
+    }
+};
+
+// Freezing Strike (954106): both hands of one Stormstrike count, then the cooldown runs.
+class spell_wcme_b121a_freezing_strike : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b121a_freezing_strike);
+
+    TimePoint _ready{};
+    TimePoint _pairUntil{};
+    bool _firstWasOffHand = false;
+
+    static bool IsOffHand(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetSpellInfo()->HasAttribute(SPELL_ATTR3_REQUIRES_OFF_HAND_WEAPON);
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        Unit const* owner = GetTarget();
+        if (!damage || damage->GetDamage() + damage->GetAbsorb() == 0 ||
+            !WcmeB121A::IsStormstrikeHit(eventInfo.GetSpellInfo()))
+            return false;
+        TimePoint const now = GameTime::Now();
+        if (now < _ready && !(now < _pairUntil && IsOffHand(eventInfo) != _firstWasOffHand))
+            return false;
+        return WcmeB121A::HasOneOf(owner, WcmeB121A::FingersFinalRank) &&
+            !WcmeB121A::HasOneOf(owner, WcmeB121A::WindRager);
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        TimePoint const now = GameTime::Now();
+        if (now >= _ready)
+        {
+            _ready = now + WcmeB121A::FreezingCooldown;
+            _pairUntil = now + WcmeB121A::FreezingSameStrike;
+            _firstWasOffHand = IsOffHand(eventInfo);
+        }
+        else
+            _pairUntil = now;
+
+        Unit* owner = GetTarget();
+        if (Aura* fingers = owner->GetAura(WcmeB121A::FingersOfFrostBuff))
+        {
+            fingers->SetCharges(std::min<uint8>(fingers->GetCharges() + 1, WcmeB121A::FingersCharges));
+            fingers->RefreshDuration();
+            return;
+        }
+        owner->CastSpell(owner, WcmeB121A::FingersOfFrostBuff, true, nullptr, aurEff);
+        if (Aura* fingers = owner->GetAura(WcmeB121A::FingersOfFrostBuff))
+            fingers->SetCharges(1);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b121a_freezing_strike::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b121a_freezing_strike::HandleProc, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b121a_flame_surge);
+    RegisterSpellScript(spell_wcme_b121a_flame_surge_rank);
+    new wcme_b121a_levels();
+    RegisterSpellScript(spell_wcme_b121a_freezing_strike);
+'@)
+)
+
+Edit-B121A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+    // Wildcard (patch 55): the elemental Swipes, such as Fire Swipe (Bear), count as their form's Swipe, whose
+'@, @'
+    // Wildcard (patch 55): Flame Surge uses Incinerate modifiers and Frostflame Shock those of Flame Shock, so they
+    // count as them (review batch 121).
+    if (spell->SpellFamilyName == SPELLFAMILY_WARLOCK && std::strcmp(name, "Incinerate") == 0 &&
+        std::strcmp(spell->SpellName[0], "Flame Surge") == 0)
+        return true;
+    if (spell->SpellFamilyName == SPELLFAMILY_SHAMAN && std::strcmp(name, "Flame Shock") == 0 &&
+        std::strcmp(spell->SpellName[0], "Frostflame Shock") == 0)
+        return true;
+    // Wildcard (patch 55): the elemental Swipes, such as Fire Swipe (Bear), count as their form's Swipe, whose
+'@),
+    @(@'
+        if (caster->HasAura(273420) && info->SpellFamilyName == SPELLFAMILY_SHAMAN && WcmeNamed(info, "Chain Heal"))
+'@, @'
+        // By Chain Heal's class flag, which the buff goes by: Living Lightning has it too (review batch 121).
+        if (caster->HasAura(273420) && info->SpellFamilyName == SPELLFAMILY_SHAMAN &&
+            (info->SpellFamilyFlags[0] & 0x100))
+'@)
+)
+
+Edit-B121A 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    @(@'
+        if (strict && caster && caster->IsPlayer() && !spell->IsTriggered() && caster->HasAura(281687) &&
+'@, @'
+        // 81285: the Epic Fleeting Shadow (review batch 121)
+        if (strict && caster && caster->IsPlayer() && !spell->IsTriggered() &&
+            (caster->HasAura(281687) || caster->HasAura(81285)) &&
+'@),
+    @(@'
+        if (caster && caster->IsPlayer() && caster->HasAura(281687) && spell->GetScriptValue(281687))
+'@, @'
+        if (caster && caster->IsPlayer() && (caster->HasAura(281687) || caster->HasAura(81285)) &&
+            spell->GetScriptValue(281687))
+'@)
+)
+
+Edit-B121A 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    @(@'
+            (name == "Chaos Bolt" || name == "Incinerate" || name == "Searing Pain" || name == "Scorch");
+'@, @'
+            (name == "Chaos Bolt" || name == "Incinerate" || name == "Flame Surge" || name == "Searing Pain" ||
+                name == "Scorch"); // Flame Surge uses Incinerate modifiers (review batch 121)
+'@),
+    @(@'
+            info->SpellFamilyName == SPELLFAMILY_HUNTER && ReconstructionName(info) == "Explosive Shot";
+'@, @'
+            info->SpellFamilyName == SPELLFAMILY_HUNTER && (ReconstructionName(info) == "Explosive Shot" ||
+                ReconstructionName(info) == "Aimed Explosive Shot"); // uses its modifiers (review batch 121)
+'@)
+)
+
+Edit-B121A 'core/src/server/coa/AscensionWildcardNetherPortal.cpp' @(
+    , @(@'
+constexpr std::array<std::string_view, 3> PORTAL_SPELLS = { "Shadow Bolt", "Incinerate", "Soul Fire" };
+'@, @'
+// Flame Surge uses Incinerate modifiers (review batch 121).
+constexpr std::array<std::string_view, 4> PORTAL_SPELLS = { "Shadow Bolt", "Incinerate", "Soul Fire", "Flame Surge" };
+'@)
+)
+
+Edit-B121A 'core/src/server/coa/AscensionWildcardCardRestoration.cpp' @(
+    , @(@'
+            case 277160: return event.GetActor() == owner && cast && (name == "Incinerate" || name == "Chaos Bolt");
+'@, @'
+            case 277160: // Flame Surge uses Incinerate modifiers (review batch 121)
+                return event.GetActor() == owner && cast &&
+                    (name == "Incinerate" || name == "Flame Surge" || name == "Chaos Bolt");
+'@)
+)
+
+Edit-B121A 'core/src/server/coa/AscensionSkillcardProcRules.h' @(
+    , @(@'
+        case 277185: return event.Cast && (named("Incinerate") || named("Soul Fire"));
+'@, @'
+        case 277185: return event.Cast && (named("Incinerate") || named("Flame Surge") || named("Soul Fire"));
+'@)
+)
+
+Edit-B121A 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp' @(
+    , @(@'
+static constexpr std::array<std::string_view, 4> SoulLeechSpells = { "Soul Fire", "Incinerate", "Searing Pain",
+'@, @'
+static constexpr std::array<std::string_view, 5> SoulLeechSpells = { "Soul Fire", "Incinerate", "Flame Surge",
+    "Searing Pain",
+'@)
+)
+
+Edit-B121A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+                return WildcardStampedeMarkCounts(aurEff, caster) && aurEff->IsAffectedOnSpell(spellProto);
+'@, @'
+                return WildcardStampedeMarkCounts(aurEff, caster) && aurEff->IsAffectedOnSpell(spellProto);
+            // Wildcard (patch 55): Bone Chill (965706): one value for creatures, one for players (review batch 121).
+            if (aurEff->GetId() == 965706 && (aurEff->GetMiscValueB() == 1) !=
+                aurEff->GetBase()->GetUnitOwner()->IsCharmedOwnedByPlayerOrPlayer())
+                return false;
+'@)
+)
+}
+
+# --- Ability review batch 121, group B (23 Dec 2026) ---
+#  1. Frozen Chaos: the talent's buff (275616) gains one charge per critical hit instead of all four; the Legendary
+#     (980673) uses its own buffs: 65% more Chaos Bolt damage to monsters, Chaos Keeper, Frozen Embers and Frozen Flames.
+#  2. Fury of the Wind, the Reborn (1590417): no extra hit on top of Windfury Attack's own jumps, and the lone target buff
+#     looks as far as the jump reaches, at enemies you can attack only.
+#  3. Glacial Burst (278145 to 278151) counts as Lava Burst where scripts go by name or list.
+#  4. Glacial Light (285865): every version of Holy Fire on the target counts, not only those of that name. The
+#     Epic's own spell (997221 to 997231) works with Shatter and Fingers of Frost and uses up a charge.
+#  5. Glacial Pact, the Reborn (1569621): the talent's script serves it too, with its own +100% buff.
+Write-Host "  Ability review batch 121, group B..."
+& {
+function Edit-B121B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B121B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+// Frozen Chaos (980673): Frostbolt, Ice Lance, Cone of Cold and Frost Shock critical hits give a charge of Frozen Chaos
+// (275616: next Chaos Bolt has no cooldown and deals more damage; up to 4 charges) and reset Chaos Bolt's cooldown.
+// Casting Conflagrate grants Splintered Chaos (980678) and, if you know Fingers of Frost, Fingers of Frost.
+class spell_wcme_frozen_chaos : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_frozen_chaos);
+
+    static constexpr uint32 FROZEN_CHAOS = 275616;
+    static constexpr uint32 SPLINTERED_CHAOS = 980678;
+    static constexpr uint32 FINGERS_OF_FROST = 44544;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || (eventInfo.GetTypeMask() & PERIODIC_PROC_FLAG_MASK))
+            return false;
+        if (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST)
+            return WcmeNamed(spell, "Conflagrate");
+        return (eventInfo.GetHitMask() & PROC_HIT_CRITICAL) && WcmeNamedAny(spell, { "Frostbolt", "Ice Lance", "Cone of Cold", "Frost Shock" });
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Player* player = owner->ToPlayer();
+        if (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST)
+        {
+            owner->CastSpell(owner, SPLINTERED_CHAOS, true);
+            if (player && (player->HasSpell(44543) || player->HasSpell(44545) || player->HasSpell(1144543) || player->HasSpell(1144545)))
+                owner->CastSpell(owner, FINGERS_OF_FROST, true);
+            return;
+        }
+        if (Aura* charges = owner->GetAura(FROZEN_CHAOS))
+        {
+            if (charges->GetCharges() < 4)
+                charges->ModCharges(1);
+            charges->RefreshDuration();
+        }
+        else
+            owner->CastSpell(owner, FROZEN_CHAOS, true);
+        if (player)
+            for (uint32 bolt : { 50796u, 59170u, 59171u, 59172u, 1150796u, 1159170u, 1159171u, 1159172u })
+                if (player->HasSpellCooldown(bolt))
+                    player->RemoveSpellCooldown(bolt, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_frozen_chaos::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_frozen_chaos::HandleProc);
+    }
+};
+'@, @'
+// Frozen Chaos (980673, review batch 121): Frostbolt, Ice Lance, Cone of Cold and Frost Shock critical hits give one charge
+// of its own buff 980675 (up to 4), reset Chaos Bolt and deal Frozen Flames' fire damage. A Chaos Bolt cast with a charge
+// deals the buff's extra damage to monsters, has no cooldown and gives Chaos Keeper, which the next Soul Fire uses up.
+// Conflagrate gives Splintered Chaos and, if known, Fingers of Frost; Chaos Bolt hits during it give Frozen Embers, used up
+// by the next Chaos Bolt. Every spell with the modifiers of Chaos Bolt or Soul Fire counts as it. The two dummy effects
+// carry the damage bonus from the cast to the hit, for the rules of sql/enchants/441.
+class spell_wcme_frozen_chaos : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_frozen_chaos);
+
+    static constexpr uint32 FROZEN_CHAOS = 980675;
+    static constexpr uint32 CHAOS_BOLT_RESET = 275622;
+    static constexpr uint32 SPLINTERED_CHAOS = 980678;
+    static constexpr uint32 FROZEN_EMBERS = 980685;
+    static constexpr uint32 CHAOS_KEEPER = 980686;
+    static constexpr uint32 FROZEN_FLAMES = 980695;
+    static constexpr uint32 FINGERS_OF_FROST = 44544;
+    static constexpr uint8 MAX_CHARGES = 4;
+
+    static bool IsChaosBolt(SpellInfo const* spell)
+    {
+        return spell->SpellFamilyName == SPELLFAMILY_WARLOCK && (spell->SpellFamilyFlags[1] & 0x20000);
+    }
+
+    static bool IsSoulFire(SpellInfo const* spell)
+    {
+        return spell->SpellFamilyName == SPELLFAMILY_WARLOCK && (spell->SpellFamilyFlags[1] & 0x80);
+    }
+
+    void NoBonusYet(AuraEffect const* /*aurEff*/, int32& amount, bool& canBeRecalculated)
+    {
+        amount = 0;
+        canBeRecalculated = false;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || (eventInfo.GetTypeMask() & PERIODIC_PROC_FLAG_MASK))
+            return false;
+        if (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST)
+            return IsChaosBolt(spell) || IsSoulFire(spell) || WcmeNamed(spell, "Conflagrate");
+        if (IsChaosBolt(spell))
+            return eventInfo.GetDamageInfo() && eventInfo.GetDamageInfo()->GetDamage() && GetTarget()->HasAura(SPLINTERED_CHAOS);
+        return (eventInfo.GetHitMask() & PROC_HIT_CRITICAL) && WcmeNamedAny(spell, { "Frostbolt", "Ice Lance", "Cone of Cold", "Frost Shock" });
+    }
+
+    void SetBonus(uint8 index, int32 amount)
+    {
+        if (AuraEffect* bonus = GetEffect(index))
+            bonus->SetAmount(amount);
+    }
+
+    void CastChaosBolt(Unit* owner)
+    {
+        owner->RemoveAurasDueToSpell(FROZEN_EMBERS);
+        Aura* charges = owner->GetAura(FROZEN_CHAOS);
+        AuraEffect const* extra = charges ? charges->GetEffect(EFFECT_1) : nullptr;
+        SetBonus(EFFECT_1, extra ? extra->GetAmount() : 0);
+        if (!charges)
+            return;
+        charges->ModCharges(-1);
+        owner->CastSpell(owner, CHAOS_BOLT_RESET, true);
+        owner->CastSpell(owner, CHAOS_KEEPER, true);
+    }
+
+    void CastSoulFire(Unit* owner)
+    {
+        AuraEffect const* keeper = owner->GetAuraEffect(CHAOS_KEEPER, EFFECT_0);
+        SetBonus(EFFECT_0, keeper ? keeper->GetAmount() : 0);
+        if (keeper)
+            owner->RemoveAurasDueToSpell(CHAOS_KEEPER);
+    }
+
+    void CastConflagrate(Unit* owner)
+    {
+        owner->CastSpell(owner, SPLINTERED_CHAOS, true);
+        if (Aura* embers = owner->GetAura(FROZEN_EMBERS))
+            embers->RefreshDuration();
+        Player* player = owner->ToPlayer();
+        if (player && (player->HasSpell(44543) || player->HasSpell(44545) || player->HasSpell(1144543) || player->HasSpell(1144545)))
+            owner->CastSpell(owner, FINGERS_OF_FROST, true);
+    }
+
+    void AddEmber(Unit* owner)
+    {
+        owner->CastSpell(owner, FROZEN_EMBERS, true);
+        Aura* embers = owner->GetAura(FROZEN_EMBERS);
+        Aura* splintered = owner->GetAura(SPLINTERED_CHAOS);
+        if (embers && splintered)
+            embers->SetDuration(splintered->GetDuration());
+    }
+
+    void AddCharge(Unit* owner, Unit* target)
+    {
+        if (Aura* charges = owner->GetAura(FROZEN_CHAOS))
+        {
+            if (charges->GetCharges() < MAX_CHARGES)
+                charges->ModCharges(1);
+            charges->RefreshDuration();
+        }
+        else
+        {
+            owner->CastSpell(owner, FROZEN_CHAOS, true);
+            if (Aura* fresh = owner->GetAura(FROZEN_CHAOS))
+                fresh->SetCharges(1);
+        }
+        owner->CastSpell(owner, CHAOS_BOLT_RESET, true);
+        if (target && target->IsAlive())
+            owner->CastSpell(target, FROZEN_FLAMES, true);
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST)
+        {
+            if (IsChaosBolt(spell))
+                CastChaosBolt(owner);
+            else if (IsSoulFire(spell))
+                CastSoulFire(owner);
+            else
+                CastConflagrate(owner);
+        }
+        else if (IsChaosBolt(spell))
+            AddEmber(owner);
+        else
+            AddCharge(owner, eventInfo.GetActionTarget());
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_frozen_chaos::NoBonusYet, EFFECT_0, SPELL_AURA_DUMMY);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_frozen_chaos::NoBonusYet, EFFECT_1, SPELL_AURA_DUMMY);
+        DoCheckProc += AuraCheckProcFn(spell_wcme_frozen_chaos::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_frozen_chaos::HandleProc);
+    }
+};
+
+// Frozen Chaos (275616, the buff of the talent): each critical hit adds one charge, up to the four the buff holds; the core
+// puts all four back every time.
+class spell_wcme_frozen_chaos_charges : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_frozen_chaos_charges);
+
+    uint8 _charges = 0;
+
+    void OneMore(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        _charges = std::min<uint8>(_charges + 1, uint8(GetSpellInfo()->ProcCharges));
+        GetAura()->SetCharges(_charges);
+    }
+
+    void Spent(ProcEventInfo& /*eventInfo*/)
+    {
+        if (_charges)
+            --_charges;
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_frozen_chaos_charges::OneMore, EFFECT_1, SPELL_AURA_ADD_PCT_MODIFIER,
+            AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        OnProc += AuraProcFn(spell_wcme_frozen_chaos_charges::Spent);
+    }
+};
+
+// Glacial Light (997221 to 997231, the Epic's spell) is a priest spell that benefits from Fingers of Frost
+// (AuraEffect::IsAffectedOnSpell), so it also uses up one charge; the buff's own proc row lists mage spells only.
+class spell_wcme_glacial_light : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_glacial_light);
+
+    static constexpr std::array<uint32, 2> FINGERS_OF_FROST = { { 74396, 1174396 } };
+
+    uint32 _fingers = 0;
+
+    void Remember()
+    {
+        for (uint32 id : FINGERS_OF_FROST)
+            if (GetCaster()->HasAura(id))
+                _fingers = id;
+    }
+
+    void Spend()
+    {
+        if (Aura* fingers = _fingers ? GetCaster()->GetAura(_fingers) : nullptr; fingers && fingers->GetCharges())
+            fingers->DropCharge();
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_glacial_light::Remember);
+        AfterCast += SpellCastFn(spell_wcme_glacial_light::Spend);
+    }
+};
+'@),
+    @(@'
+    RegisterSpellScript(spell_wcme_frozen_chaos);
+'@, @'
+    RegisterSpellScript(spell_wcme_frozen_chaos);
+    RegisterSpellScript(spell_wcme_frozen_chaos_charges);
+    RegisterSpellScript(spell_wcme_glacial_light);
+'@),
+    @(@'
+    // Wildcard (patch 55): the elemental Talons, such as Flame Talon, count as Raptor Strike (review batch 111).
+'@, @'
+    // Wildcard (patch 55): Glacial Burst uses the modifiers of Lava Burst, so it counts as it (review batch 121).
+    if (spell->Id >= 278145 && spell->Id <= 278151 && std::strcmp(name, "Lava Burst") == 0)
+        return true;
+    // Wildcard (patch 55): the elemental Talons, such as Flame Talon, count as Raptor Strike (review batch 111).
+'@)
+)
+
+Edit-B121B 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    ,@(@'
+    // Wildcard (patch 55): Worgen Form's periodic haste (1190632) reaches only these three spells (batch 58 group A).
+'@, @'
+    // Wildcard (patch 55): the Epic's Glacial Light, a priest spell, benefits from Shatter and from Fingers of Frost.
+    if (spell->Id >= 997221 && spell->Id <= 997231 &&
+        ((GetAuraType() == SPELL_AURA_OVERRIDE_CLASS_SCRIPTS &&
+            (GetMiscValue() == 849 || GetMiscValue() == 910 || GetMiscValue() == 911)) ||
+        (GetAuraType() == SPELL_AURA_ABILITY_IGNORE_AURASTATE && m_spellInfo->SpellName[LOCALE_enUS] &&
+            std::string_view(m_spellInfo->SpellName[LOCALE_enUS]) == "Fingers of Frost")))
+        return true;
+
+    // Wildcard (patch 55): Worgen Form's periodic haste (1190632) reaches only these three spells (batch 58 group A).
+'@)
+)
+
+Edit-B121B 'core/src/server/coa/AscensionMysticEnchantScripts.cpp' @(
+    @(@'
+constexpr float FURY_OF_THE_WIND_RANGE = 8.0f;
+'@, @'
+constexpr float FURY_OF_THE_WIND_RANGE = 10.0f; // Wildcard (patch 55): the reach of Windfury Attack's jump
+'@),
+    @(@'
+        Acore::AnyUnfriendlyUnitInObjectRangeCheck check(victim, caster, FURY_OF_THE_WIND_RANGE);
+        Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(victim, enemies, check);
+        Cell::VisitObjects(victim, searcher, FURY_OF_THE_WIND_RANGE);
+        enemies.remove(victim);
+        if (enemies.empty())
+            caster->CastSpell(caster, SPELL_FURY_OF_THE_WIND_SELF, true);
+        else
+            caster->CastSpell(victim, SPELL_FURY_OF_THE_WIND_JUMP, true);
+'@, @'
+        Acore::AnyUnfriendlyUnitInObjectRangeCheck check(victim, caster, FURY_OF_THE_WIND_RANGE);
+        Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(victim, enemies, check);
+        Cell::VisitObjects(victim, searcher, FURY_OF_THE_WIND_RANGE);
+        // Wildcard (patch 55): the jumps are Windfury Attack's own (this enchant's first effect), so nothing extra is cast
+        // for them; the buff needs no second enemy that the attack could jump to (review batch 121).
+        enemies.remove_if([caster, victim](Unit* unit) { return unit == victim || !caster->IsValidAttackTarget(unit); });
+        if (enemies.empty())
+            caster->CastSpell(caster, SPELL_FURY_OF_THE_WIND_SELF, true);
+'@)
+)
+
+Edit-B121B 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    @(@'
+            pet->CastSpell(pet, 271942, true, nullptr, effect, owner->GetGUID());
+'@, @'
+            pet->CastSpell(pet, GetId() == 1569621 ? 1569622 : 271942, true, nullptr, effect, owner->GetGUID()); // Reborn: +100%
+'@),
+    @(@'
+    RegisterSpellScript(aura_wildcard_glacial_pact);
+'@, @'
+    RegisterSpellScript(aura_wildcard_glacial_pact);
+    RegisterSpellScriptWithArgs(aura_wildcard_glacial_pact, "spell_wcme_glacial_pact_reborn");
+'@)
+)
+
+Edit-B121B 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    @(@'
+bool InEarthquake(Unit* caster, Unit* target)
+'@, @'
+// Wildcard (patch 55): the owner's own periodic damage with the modifiers of Holy Fire, such as Glacial Fire's.
+bool WcmeOwnHolyFire(Unit const* target, ObjectGuid caster)
+{
+    if (!target)
+        return false;
+    for (AuraEffect const* effect : target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+        if (effect->GetCasterGUID() == caster && effect->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_PRIEST &&
+            (effect->GetSpellInfo()->SpellFamilyFlags[0] & 0x100000))
+            return true;
+    return false;
+}
+
+bool InEarthquake(Unit* caster, Unit* target)
+'@),
+    @(@'
+                NamedAura(target, "Holy Fire", owner->GetGUID());
+'@, @'
+                (NamedAura(target, "Holy Fire", owner->GetGUID()) || WcmeOwnHolyFire(target, owner->GetGUID()));
+'@)
+)
+
+Edit-B121B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    ,@(@'
+static constexpr std::array<uint32, 9> LavaBursts = { { 51505, 51559, 60043, 954954, 954955, 954956, 954957, 1151505,
+    1160043 } };
+'@, @'
+// Glacial Burst (278145 to 278151) counts as Lava Burst (review batch 121).
+static constexpr std::array<uint32, 16> LavaBursts = { { 51505, 51559, 60043, 954954, 954955, 954956, 954957, 1151505,
+    1160043, 278145, 278146, 278147, 278148, 278149, 278150, 278151 } };
+'@)
+)
+}

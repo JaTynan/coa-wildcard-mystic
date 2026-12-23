@@ -355,3 +355,29 @@ TEXTS.update({spell: {170: bone_spear_text} for spell in range(286428, 286434)})
 # Clear Mind's Epic enchant (977761; review batch 117): the text read the lower mana cost from the extra charge (1) and
 # not from its own third effect (10).
 TEXTS[977761] = {170: lambda client_text: replace_once(client_text, '$s1% mana', '$s3% mana')}
+
+# Review batch 121 group A. Flowing's buff said two stacks; the talent asks for three. Frenzyheart Fury's buff stacks up
+# to five times, which its text left out. Frostflame Shock's debuff gave other shares than the spell's own text, which
+# the server now uses.
+
+
+def flowing_three(old, new):
+    return lambda client_text: replace_once(client_text, old, new)
+
+
+TEXTS.update({273419: {170: flowing_three('2 stacks', '3 stacks'), 187: flowing_three('2 stacks', '3 stacks')}})
+
+
+def frenzyheart_stacks(client_text):
+    return replace_once(client_text, 'next 10 seconds.', 'next 10 seconds. Stacks up to 5 times.')
+
+
+TEXTS.update({964994: {170: frenzyheart_stacks}})
+
+
+def frostflame_shares(client_text):
+    client_text = replace_once(client_text, '$SP*0.069', '$SP*0.035')
+    return replace_once(client_text, '$AP*0.0448', '$AP*0.0227')
+
+
+TEXTS.update({spell: {187: frostflame_shares} for spell in (272429, *range(272434, 272442))})
