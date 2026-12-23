@@ -625,26 +625,19 @@ modules\mod_ahbot.conf | AuctionHouseBot.DisabledCustomItemIDs = 22459-22460,230
 # evening the pass runs every 30 seconds: if the beat moves to 30 seconds the bot manager is the cause, if it stays
 # at 20 it is not. Side effect: bots come online and swap in more slowly after you log in. To end the experiment
 # set this back to 20; deleting the line leaves 30 in the config file on the server.
-# Smaller login batches (22 Dec, James: "throttling or staggering"): 45 bot logins finished in one tick, about 42 ms
-# each, so the world froze about 2 s every 40 s for the 10-12 minutes after a player arrived (BotTiming.log and
-# Timing.log, 13-21 Dec). The three lines go together. The login delay is waited again before EVERY batch, so 0. A pass
-# handles 12 bots: 9 to 12 logins every 5 s while bots are arriving. Expect about 0.4-0.5 s every 5 s instead of 2 s
-# every 40 s, all bots on in about 11 minutes (estimates from the code and logs).
-# Side effect until D8: at full count, bots' upkeep turns (revive, refresh and move) fall from 45 per 20 s to 9 per
-# 10 s, and the bots at the front of the list get them first. Watch for dead or stuck bots left lying around.
-# Why not smaller and faster: HeavyRefreshPerTick allows one bot refresh-and-move or rebuild per PASS, so a shorter
-# interval also raises that cap (at full count 3 a minute at 20 s, 6 at 10 s, 30 at 2 s); its cost is not measured.
-# In the first ~7 minutes after a server start the manager runs every half second, so a player who logs in then gets
-# the same small batches back to back for about a minute.
-# Never put RandomBotsPerInterval below 4: the upkeep share rounds to 0, and upkeep stops or runs through every bot.
-# Temporary: patch D8 finishes logins one per tick, then 20 and 60 come back. Undo: 20, 60, 30.
-modules\playerbots.conf | AiPlayerbot.RandomBotUpdateInterval = 10
-modules\playerbots.conf | AiPlayerbot.RandomBotsPerInterval = 12
+# Bot logins one per tick (22 Dec, James: "throttling or staggering"; patch D8, live since build 112, 23 Dec): 45 bot
+# logins finished in one tick, about 42 ms each, so the world froze about 2 s every 40 s for the 10-12 minutes after a
+# player arrived. Now a random bot whose data is loaded waits for its own tick (WildcardLoginsPerTick; 0 = all at once;
+# read at server start and on a playerbots config reload). 23 Dec 11:49 am, 787 bots: no 2 s ticks while they logged in,
+# worst 0.73 s (21 Dec: 3.0 s). The login delay is waited again before EVERY batch, so it stays 0.
+# 24 Dec: the manager's pace is back to 20 s and 60 bots. It ran at 10 and 12 from 23 Dec, which cut the bots' upkeep
+# turns (revive, refresh and move) at full count from 45 per 20 s to 9 per 10 s. A shorter interval also raises the cap
+# of one refresh-and-move or rebuild per pass (HeavyRefreshPerTick). Never put RandomBotsPerInterval below 4: the
+# upkeep share rounds to 0, and upkeep stops or runs through every bot.
+# Undo: 10, 12. If WildcardLoginsPerTick ever goes to 0, use 10 and 12 with it, or the 2 s freezes come every 10 s.
+modules\playerbots.conf | AiPlayerbot.RandomBotUpdateInterval = 20
+modules\playerbots.conf | AiPlayerbot.RandomBotsPerInterval = 60
 modules\playerbots.conf | AiPlayerbot.DisabledWithoutRealPlayerLoginDelay = 0
-# One login per tick (22 Dec, James; patch D8, needs the build with it): a random bot whose data is loaded waits for
-# its own tick, so logins ready together no longer add up. 0 = all at once (before). Read at server start and on a
-# playerbots config reload. Once the build with D8 runs, put RandomBotUpdateInterval 20 and RandomBotsPerInterval 60
-# back (full upkeep pace), not before: without D8 that brings the 2 s freezes back, every 10 s.
 modules\playerbots.conf | AiPlayerbot.WildcardLoginsPerTick = 1
 # E1 result (25 Nov evening, value confirmed live): the 20-second beat weakened and part of it moved to 30 seconds,
 # but the long ticks did not fall (2-second-plus freezes in 26% of player-online records, 15% the evening before).
