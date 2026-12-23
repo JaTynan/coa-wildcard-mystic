@@ -115,7 +115,7 @@ enchant,effect,rule,event,enchant_name,listed,learnable_versions_missing,status
 285495,1,0,cast,Maelstrom Combo,55,1100331 1100403 1100421 1101064 1108004 1151514,to review
 285548,0,0,cast,Shield Finesse,1,1102565,to review
 285611,0,0,cast,Exploit Weakness,8,1156641,to review
-285632,0,0,cast,Prayers of the Penitent,9,1147540,to review
+285632,0,0,cast,Prayers of the Penitent,9,1147540,covered by rule 200 in file 468
 285818,0,0,cast,Synergetic Light,22,1100635 1119750,to review
 285895,0,0,cast,Blades of Blood,9,1100100 1186361,to review
 285895,1,0,cast,Blades of Blood,9,1100100 1186361,to review
@@ -136,7 +136,7 @@ enchant,effect,rule,event,enchant_name,listed,learnable_versions_missing,status
 965261,0,0,cast,Lava Rush,1,1160103,to review
 1100164,0,0,cast,Transference,7,30451,to review
 1180038,0,0,cast,Joint Onslaught,8,2643,to review
-1180090,0,0,cast,Prayer Circle,15,14914 33076,to review
+1180090,0,0,cast,Prayer Circle,15,14914 33076,covered by rule 200 in file 468
 1180130,0,0,cast,Wrathful Exorcism,9,879,to review
 1180160,0,0,cast,Lightning Fangs,1,17364,to review
 1180170,0,0,cast,Dynamic Charge,1,17364,to review
@@ -168,8 +168,8 @@ enchant,effect,rule,event,enchant_name,listed,learnable_versions_missing,status
 1181060,0,0,cast,Marked Detonation,8,1130,to review
 1181060,0,1,damage,Marked Detonation,140,2643 3044 19434 53209 53351 56641 92726 826679 850515 882643 954052 978862 1588893,to review
 1181080,2,0,cast,Heavy Thunder,9,6343,to review
-1181090,0,0,cast,Promise of Renewal,14,139,to review
-1181100,0,0,cast,Lightburst,12,14914,to review
+1181090,0,0,cast,Promise of Renewal,14,139,covered by rule 200 in file 468
+1181100,0,0,cast,Lightburst,12,14914,covered by rule 200 in file 468
 1181110,0,0,cast,Tiger's Instinct,14,33876 62078,to review
 1181120,0,0,cast,Razor Sweep,7,1822,to review
 1181170,0,0,cast,Phantom Stab,1,14278 1464278,to review
@@ -197,7 +197,7 @@ enchant,effect,rule,event,enchant_name,listed,learnable_versions_missing,status
 1570582,0,0,cast,Consecrated Weapon,9,26573,to review
 1571378,1,0,cast,Void Herald: Madness of the Old Gods,1,34433,to review
 1571465,0,0,heal,Blessing of the Divines,230,465 498 633 635 642 853 879 1022 1038 1044 1152 2812 4987 6940 7294 10326 19740 19742 19746 19750 19752 19876 19888 19891 20066 20164 20165 20166 20216 20217 20271 20375 20473 20911 20925 21084 24275 25780 26573 31789 31801 31821 31842 31884 31935 32223 35395 53385 53407 53408 53563 53595 53600 53601 54428 64205 277422 977953 1514205,to review
-1571664,0,0,cast,Holy Ascension,12,14914,to review
+1571664,0,0,cast,Holy Ascension,12,14914,covered by rule 200 in file 468
 1571694,0,0,cast,Branding Zeal,3,20271 53407 53408,to review
 1571727,0,0,cast,Accelerated Ascension,12,585,to review
 1571904,0,0,cast,Heavyweight,19,1464 5308 7384,to review

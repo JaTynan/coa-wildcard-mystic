@@ -797,3 +797,29 @@ def mark_of_the_wild_raid(client_text):
 TEXTS.update({spell: {170: fortitude_raid} for spell in (1243, 1244, 1245, 2791, 10937, 10938, 25389, 48161)})
 TEXTS.update({spell: {170: mark_of_the_wild_raid} for spell in (
     1126, 5232, 6756, 5234, 8907, 9884, 9885, 26990, 48469)})
+
+# Review batch 148 group A. Greater Heal and Binding Heal, CoA ranks: their texts gave 0.958 and 0.48 of bonus healing; the
+# server's bonus rows are 1.611 and 0.8057, the same as the stock spells (James kept 0.8057 for Flash Heal, 21 Dec 2026).
+COA_GREATER_HEAL_RANKS = (1102060, 1110963, 1110964, 1110965, 1125314, 1125210, 1125213, 1148062, 1148063)
+COA_BINDING_HEAL_RANKS = (1132546, 1148119, 1148120)
+
+
+def coa_heal_share(old, new):
+    return lambda client_text: replace_once(client_text, f'$BH*{old}', f'$BH*{new}')
+
+
+TEXTS.update({spell: {170: coa_heal_share('0.958', '1.611')} for spell in COA_GREATER_HEAL_RANKS})
+TEXTS.update({spell: {170: coa_heal_share('0.48', '0.8057')} for spell in COA_BINDING_HEAL_RANKS})
+# The same for the CoA Flash Heal (0.48), Heal (0.815) and Lesser Heal (0.5): the server gives each rank its own share.
+COA_FLASH_HEAL_RANKS = (1102061, 1109472, 1109473, 1109474, 1110915, 1110916, 1110917, 1125233, 1125235, 1148070, 1148071)
+COA_HEAL_SHARES = {1102054: '1.371', 1102055: '1.611', 1106063: '1.611', 1106064: '1.611'}
+COA_LESSER_HEAL_SHARES = {1102050: '0.231', 1102052: '0.431', 1102053: '0.839'}
+TEXTS.update({spell: {170: coa_heal_share('0.48', '0.8057')} for spell in COA_FLASH_HEAL_RANKS})
+TEXTS.update({spell: {170: coa_heal_share('0.815', share)} for spell, share in COA_HEAL_SHARES.items()})
+TEXTS.update({spell: {170: coa_heal_share('0.5', share)} for spell, share in COA_LESSER_HEAL_SHARES.items()})
+
+# Review batch 148 group B. Prayer of Healing, CoA ranks: their texts gave 0.313 of bonus healing; the server's bonus rows are
+# 0.526, the same as the stock spell.
+COA_PRAYER_OF_HEALING_RANKS = (1100596, 1100996, 1110960, 1110961, 1125308, 1125316, 1148072)
+TEXTS.update({spell: {170: lambda client_text: replace_once(client_text, '$BH*0.313', '$BH*0.526')}
+    for spell in COA_PRAYER_OF_HEALING_RANKS})

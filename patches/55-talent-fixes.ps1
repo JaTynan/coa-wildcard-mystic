@@ -59935,3 +59935,213 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 148 group A (25 Dec 2026). Its sql/enchants file (468) holds the data half.
+# - Healing Focus (CoA 1114913, 1115012; 1116181, 1116230, 1116232; Mystic Enchants 1315012, 1316232): the priest one named a
+#   few priest spells only, the shaman one missed Blessed Waves. They protect every Holy healing or damaging spell, and every
+#   Shaman heal, as their texts say.
+# - Greater Heal, Binding Heal, Flash Heal, Heal and Lesser Heal, CoA copies (1102060, 1132546, 1102061, 1102054 and 1102050
+#   chains): ranks learned before level 60 keep the full share of bonus healing their texts give.
+# - Armor of Faith, Epic (84379): when a player dealt the damage its shield (84380) heals for half, not for the 10 in 35 of
+#   the other Epic (282208) whose script it uses.
+Write-Host "Patch: ability review batch 148 group A (Healing Focus, Priest heals, Armor of Faith)"
+& {
+function Edit-B148A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B148A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+        uint32 const heal = CalculatePct(uint32(std::max(aurEff->GetAmount(), 0)),
+            byPlayer ? WcmeW2c13::ArmorOfFaithPlayerPct : WcmeW2c13::ArmorOfFaithPct);
+'@, @'
+        uint32 heal = CalculatePct(uint32(std::max(aurEff->GetAmount(), 0)),
+            byPlayer ? WcmeW2c13::ArmorOfFaithPlayerPct : WcmeW2c13::ArmorOfFaithPct);
+        // Wildcard (patch 55): the shield of the Epic 84379 gives half against players (review batch 148).
+        if (byPlayer && GetId() == 84380)
+            heal = CalculatePct(uint32(std::max(aurEff->GetAmount(), 0)), WcmeW2c13::ArmorOfFaithPct) / 2;
+'@),
+    @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Healing Focus and the CoA Priest heals (review batch 148).
+namespace WcmeB148A
+{
+bool HasDirectHealOrHarm(SpellInfo const* info, bool harm)
+{
+    if (info->HasEffect(SPELL_EFFECT_HEAL) || info->HasEffect(SPELL_EFFECT_HEAL_PCT) ||
+        info->HasAura(SPELL_AURA_PERIODIC_HEAL))
+        return true;
+    return harm && (info->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || info->HasAura(SPELL_AURA_PERIODIC_DAMAGE));
+}
+
+bool HealsOrHarms(SpellInfo const* info, bool harm)
+{
+    if (HasDirectHealOrHarm(info, harm))
+        return true;
+    for (SpellEffectInfo const& effect : info->Effects)
+        if (effect.TriggerSpell)
+            if (SpellInfo const* triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell))
+                if (HasDirectHealOrHarm(triggered, harm))
+                    return true;
+    return false;
+}
+}
+
+class wcme_b148a_priest_heals : public GlobalScript
+{
+public:
+    wcme_b148a_priest_heals() : GlobalScript("wcme_b148a_priest_heals",
+        { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR, GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        switch (info->Id)
+        {
+            case 1102060: case 1110963: case 1110964: case 1110965: case 1125314: case 1125210: case 1125213:
+            case 1148062: case 1148063: case 1132546: case 1148119: case 1148120:
+            // Flash Heal, Heal and Lesser Heal
+            case 1102061: case 1109472: case 1109473: case 1109474: case 1110915: case 1110916: case 1110917:
+            case 1125233: case 1125235: case 1148070: case 1148071: case 1102054: case 1102055: case 1106063:
+            case 1106064: case 1102050: case 1102052: case 1102053:
+                info->IgnoreSpellLevelPenalty = true;
+                break;
+            default:
+                break;
+        }
+    }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (affected || !affect || !check || !mod || mod->op != SPELLMOD_NOT_LOSE_CASTING_TIME)
+            return;
+        switch (affect->Id)
+        {
+            case 1114913: case 1115012: case 1315012:
+                affected = (check->GetSchoolMask() & SPELL_SCHOOL_MASK_HOLY) && WcmeB148A::HealsOrHarms(check, true);
+                break;
+            case 1116181: case 1116230: case 1116232: case 1316232:
+                affected = check->SpellFamilyName == SPELLFAMILY_SHAMAN && WcmeB148A::HealsOrHarms(check, false);
+                break;
+            default:
+                break;
+        }
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b148a_priest_heals();
+'@)
+)
+}
+
+# ---- Ability review, batch 148 group B (25 Dec 2026). Its sql/enchants file (468) holds the data half.
+# - Prayer of Healing, CoA copy (1100596 chain): ranks learned before level 60 keep the full share of bonus healing their
+#   texts give.
+# - Unbound Prayer (Mystic Enchant 1180120): Binding Heal on the target of your Prayer of Mending sets the prayer off: it
+#   heals, uses a charge and jumps, as if the target had been hit.
+Write-Host "Patch: ability review batch 148 group B (Prayer of Healing, Unbound Prayer)"
+& {
+function Edit-B148B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B148B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Prayer of Healing and Unbound Prayer (review batch 148).
+class wcme_b148b_prayer_of_healing : public GlobalScript
+{
+public:
+    wcme_b148b_prayer_of_healing() : GlobalScript("wcme_b148b_prayer_of_healing",
+        { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == 1100596 || info->Id == 1100996 || info->Id == 1110960)
+            info->IgnoreSpellLevelPenalty = true;
+    }
+};
+
+// 1180120: Binding Heal's own target only, not the priest whom it heals as well.
+class spell_wcme_b148b_unbound_prayer : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b148b_unbound_prayer);
+
+    static AuraEffect* Prayer(ProcEventInfo& eventInfo)
+    {
+        Unit* caster = eventInfo.GetActor();
+        Unit* target = eventInfo.GetActionTarget();
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (!caster || !target || !target->IsAlive() || !spell || spell->m_targets.GetUnitTarget() != target)
+            return nullptr;
+        AuraEffect* prayer = target->GetAuraEffect(SPELL_AURA_RAID_PROC_FROM_CHARGE_WITH_VALUE, SPELLFAMILY_PRIEST,
+            0, 0x20, 0, caster->GetGUID());
+        return prayer && prayer->GetBase()->GetCharges() ? prayer : nullptr;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return Prayer(eventInfo) != nullptr;
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        AuraEffect* prayer = Prayer(eventInfo);
+        if (!prayer)
+            return;
+        Unit* target = eventInfo.GetActionTarget();
+        ObjectGuid const caster = eventInfo.GetActor()->GetGUID();
+        uint32 const spellId = prayer->GetId();
+        AuraApplication* application = target->GetAuraApplication(spellId, caster);
+        if (!application)
+            return;
+        Aura* aura = prayer->GetBase();
+        aura->SetCharges(aura->GetCharges() - 1);
+        prayer->HandleProc(application, eventInfo);
+        // The handler sets the charges to 0, so this prayer ends here. One that jumped back onto the same target has its
+        // own charges and stays.
+        if (Aura* left = target->GetAura(spellId, caster))
+            if (!left->GetCharges())
+                left->Remove();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b148b_unbound_prayer::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b148b_unbound_prayer::HandleProc, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b148b_prayer_of_healing();
+    RegisterSpellScript(spell_wcme_b148b_unbound_prayer);
+'@)
+)
+}

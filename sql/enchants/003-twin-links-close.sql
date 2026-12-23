@@ -5,6 +5,8 @@
 -- charges on every crit, since re-applying an aura with charges resets them).
 -- Precision Impact (1180200) no longer links twin 290200 either: the core's bonus table does this enchant's own two
 -- damage bonuses, and the twin is a different effect (a 20% chance to reset Meteor) the text never mentions.
+-- Armor of Faith (84379, 282208) no longer links twin 1582341 (25 Dec 2026): files 271 and 468 do their own texts.
+-- Neither do Mass Killing Spree (283140) and Critical Cycles (283770): file 271 does their own texts.
 -- Spot Weakness (983730) no longer links twin 285387 (24 Dec 2026): file 448 gives the Epic the effects of its own text.
 -- Glyph of Swiftmend (118033) no longer links twin 54824 (25 Dec 2026): it keeps the effect on the target, the twin renews
 -- it; the core does both after the build of batch 136.
@@ -34,13 +36,11 @@
 -- Review batch 118 (23 Dec 2026): Dominant Word: Shield (81472) no longer links the Epic 270561; patch 55 does its own
 -- text (file 438).
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
-(283140, 1583677, 2, 'WCME: Mass Killing Spree uses twin 1583677 (standard, tooltip 0.69 alike)'),
 (118123, 55440, 2, 'WCME: Glyph of Healing Wave uses twin 55440 (scripted, tooltip 0.68 alike)'),
 (81455, 282014, 2, 'WCME: Pious Strikes uses twin 282014 (standard, tooltip 0.68 alike)'),
 (81145, 1588250, 2, 'WCME: Inferno uses twin 1588250 (scripted, tooltip 0.66 alike)'),
 (911166, 283032, 2, 'WCME: Providing for Nature uses twin 283032 (standard, tooltip 0.66 alike)'),
 (979761, 1591090, 2, 'WCME: Focal Point uses twin 1591090 (standard, tooltip 0.47 alike)'),
-(282208, 1582341, 2, 'WCME: Armor of Faith uses twin 1582341 (scripted, tooltip 0.46 alike)'),
 (81522, 282123, 2, 'WCME: Frost Reserve uses twin 282123 (scripted, tooltip 0.45 alike)'),
 (81111, 1579746, 2, 'WCME: Forked Lightning uses twin 1579746 (standard, tooltip 0.45 alike)'),
 (281363, 1579746, 2, 'WCME: Forked Lightning uses twin 1579746 (standard, tooltip 0.43 alike)'),
@@ -67,9 +67,7 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 -- Overflow: this link serves servers older than review batch 89; from then on patch 55 passes over it and does its own text.
 (273415, 1571951, 2, 'WCME: Overflow uses twin 1571951 (standard, tooltip 0.06 alike)'),
 (914156, 1314161, 2, 'WCME: Ruthlessness uses twin 1314161 (standard, tooltip 0.05 alike)'),
-(84379, 1582341, 2, 'WCME: Armor of Faith uses twin 1582341 (scripted, tooltip 0.04 alike)'),
 (965294, 1570523, 2, 'WCME: Ice Barrage uses twin 1570523 (scripted, tooltip 0.03 alike)'),
-(283770, 1585634, 2, 'WCME: Critical Cycles uses twin 1585634 (scripted, tooltip 0.03 alike)'),
 (284205, 979135, 2, 'WCME: Freezing Blood uses twin 979135 (standard, tooltip 0.02 alike)'),
 (86576, 271313, 2, 'WCME: Cryotherapist uses twin 271313 (scripted, tooltip 0.02 alike)'),
 (977782, 1585634, 2, 'WCME: Critical Cycles uses twin 1585634 (scripted, tooltip 0.02 alike)'),
