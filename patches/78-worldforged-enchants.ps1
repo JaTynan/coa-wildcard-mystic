@@ -280,6 +280,11 @@ void Load()
             name = "Aimed Shot";
         else if (id >= 910900 && id <= 911007 && (id - 910900) % 20 < 8)
             name = "Shield Slam";
+        // The elemental Whirlings and Multi-Shots count as Whirlwind and Multi-Shot (review batch 114).
+        else if (id >= 907740 && id <= 907840 && (id - 907740) % 20 == 0)
+            name = "Whirlwind";
+        else if (id >= 910540 && id <= 910647 && (id - 910540) % 20 < 8)
+            name = "Multi-Shot";
         if (auto const itr = abilityByName.find(std::string(name)); itr != abilityByName.end())
         {
             AbilityBySpell[id] = itr->second;
