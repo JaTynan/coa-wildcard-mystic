@@ -1054,3 +1054,21 @@ def amplify_curse_floor(client_text):
 
 TEXTS.update({18288: {170: amplify_curse_floor}, 1118288: {170: amplify_curse_floor, 187: amplify_curse_floor},
     1318288: {170: amplify_curse_floor, 187: amplify_curse_floor}})
+
+# Review batch 158 group A.
+# Everlasting Affliction (stock ranks): Drain Life and Drain Soul refresh Corruption too, although they are not direct
+# damage.
+def everlasting_affliction_drains(client_text):
+    return replace_once(client_text, 'Direct shadow damage has a', 'Direct Shadow damage, Drain Life and Drain Soul each have a')
+
+
+TEXTS.update({spell: {170: everlasting_affliction_drains} for spell in (47201, 47202, 47203)})
+
+# Review batch 158 group B.
+# Malediction, all versions: periodic damage only rolls for a critical strike when something, such as Pandemic, allows it.
+def malediction_needs_periodic_crits(client_text):
+    return client_text + '\n\nCorruption and Unstable Affliction can only critically hit with an effect such as Pandemic.'
+
+
+TEXTS.update({spell: {170: malediction_needs_periodic_crits}
+    for spell in (32477, 32483, 32484, 932477, 1132477, 1132483, 1132484)})

@@ -251,8 +251,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 276361,Temporal Distortion,Epic,201305,needs-code,other placeholder,unverified,review batch 91: review batch 91: stacks end when energy reaches 0 (build),,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 84466,Throw Weapon,Epic,1176106,needs-code,other placeholder,live,"teaches spell 1582693, as its twin does (wcme_enchant_teach)",1591038,006-teach-twins.sql,,
 86438,Tree of Wrath,Legendary,1176316,needs-code,modifier on a placeholder,unverified,"review batch 24 (#346): the Tree of Life talent marker 65139 no longer counts as a second original, so Tree of Wrath replaces Tree of Life in the spellbook; needs the build",,patches/55-talent-fixes.ps1; 429-review-batch110.sql,,review batch 110: the form counts its healing over time discount once and allows every spell that heals allies; needs the build
-81352,Unbounded Drain Life,Epic,1176012,needs-code,other placeholder,live,"teaches spell 1581110, as its twin does (wcme_enchant_teach)",1591032,006-teach-twins.sql,,
-81363,Unbounded Drain Soul,Epic,1176014,needs-code,other placeholder,live,"teaches spell 1581160, as its twin does (wcme_enchant_teach)",1591034,006-teach-twins.sql,,
+81352,Unbounded Drain Life,Epic,1176012,needs-code,other placeholder,unverified,"teaches spell 1581110, as its twin does (wcme_enchant_teach)",1591032,006-teach-twins.sql; 478-review-batch158.sql,,review batch 158: heals 25% less
+81363,Unbounded Drain Soul,Epic,1176014,needs-code,other placeholder,unverified,"teaches spell 1581160, as its twin does (wcme_enchant_teach)",1591034,006-teach-twins.sql; 478-review-batch158.sql,,"review batch 158: spell power share per tick 14.3% (8.93% at rank 1), was 42.9%"
 982748,Bone Spear,Epic,132609,needs-code,proc on a placeholder,partly working,"teaches spell 1588371, as its twin does (wcme_enchant_teach)",1591119,006-teach-twins.sql,2026-11-03,"damage, rage cost and debuff work; no charges"
 986008,Carnage Incarnate,Legendary,1178924,needs-code,proc on a placeholder,unverified,"review batch 73: Swipe with Taste for Blood, Maul and Rend (Carnage) draw Consume Blood; it heals when hit below half health and becomes Carnage Incarnate at 12 stacks; the extra taught spell 1576573 is skipped by the core because the enchant already swaps Rend (needs the build)",1590982,391-review-batch73.sql; 454-review-batch134.sql,,review batch 134: review batch 134: elemental Mauls and Festering Strike count as Maul (needs the build)
 977727,Crimson Champion,Legendary,1178617,needs-code,proc on a placeholder,verified,"teaches spell 1572102, as its twin does (wcme_enchant_teach)",1590926,006-teach-twins.sql,2026-11-03,pass (duel)
@@ -498,7 +498,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1587050,Rush of Blood,Legendary,201283,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1118810,Searing Brand,Epic,200827,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1180640,Searing Flames,Epic,201529,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1318176,Suppression,Rare,1013779,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+1318176,Suppression,Rare,1013779,unsupported,unsupported effect,unverified,,,478-review-batch158.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 158: spell hit only; covers Howl of Terror and Soul Swap"
 274205,Trauma Care,Epic,201046,unsupported,unsupported effect,unverified,review batch 91: one buff charge per Greater Heal,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1181450,Vigilant Vanguard,Epic,202590,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1760200,Wind Lash,Legendary,200925,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -1064,11 +1064,11 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 87336,Hasty Disarm,Uncommon,1176437,missing,,live (after restart),"new spell: cooldown of Disarm, 2 sec",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 87361,Quick Summon Imp,Uncommon,1176439,missing,,live,"new spell, named targets: casting time of Summon Imp, 1%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 87364,Concentrated Summon Imp,Uncommon,1176440,missing,,live,"new spell, named targets: mana cost of Summon Imp, 5%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-87392,Concentrated Drain Life,Uncommon,1176442,missing,,live,"new spell, named targets: mana cost of Drain Life, 5%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-87394,Accurate Drain Life,Uncommon,1176443,missing,,live,"new spell, named targets: hit chance of Drain Life, 4%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-87400,Accrual Drain Life,Uncommon,1176444,missing,,live,"new spell, named targets: damage over time of Drain Life, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-87401,Focused Drain Life,Uncommon,1176445,missing,,live,"new spell, named targets: bonus scaling of Drain Life, 3%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-87404,Hardy Drain Life,Uncommon,1176446,missing,,live,"new spell, named targets: dispel resistance of Drain Life, 7%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
+87392,Concentrated Drain Life,Uncommon,1176442,missing,,unverified,"new spell, named targets: mana cost of Drain Life, 5%",,011-missing-named-targets.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 158: counts every spell that uses Drain Life modifiers
+87394,Accurate Drain Life,Uncommon,1176443,missing,,unverified,"new spell, named targets: hit chance of Drain Life, 4%",,011-missing-named-targets.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 158: counts every spell that uses Drain Life modifiers
+87400,Accrual Drain Life,Uncommon,1176444,missing,,unverified,"new spell, named targets: damage over time of Drain Life, 2%",,011-missing-named-targets.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 158: counts every spell that uses Drain Life modifiers
+87401,Focused Drain Life,Uncommon,1176445,missing,,unverified,"new spell, named targets: bonus scaling of Drain Life, 3%",,011-missing-named-targets.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 158: counts every spell that uses Drain Life modifiers
+87404,Hardy Drain Life,Uncommon,1176446,missing,,unverified,"new spell, named targets: dispel resistance of Drain Life, 7%",,011-missing-named-targets.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 158: counts every spell that uses Drain Life modifiers
 87415,Quick Summon Felhunter,Uncommon,1176448,missing,,live,"new spell, named targets: casting time of Summon Felhunter, 1%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 87418,Concentrated Summon Felhunter,Uncommon,1176449,missing,,live,"new spell, named targets: mana cost of Summon Felhunter, 5%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 87441,Quick Create Soulstone,Uncommon,1176451,missing,,live (after restart),"new spell: casting time of Create Soulstone, 1%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
@@ -1090,8 +1090,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 87634,Accrual Garrote,Uncommon,1176471,missing,,live (after restart),"new spell: damage over time of Garrote, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 87635,Focused Garrote,Uncommon,1176472,missing,,live (after restart),"new spell: bonus scaling of Garrote, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 87652,Concentrated Demon Armor,Uncommon,1176473,missing,,live (after restart),"new spell: mana cost of Demon Armor, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-87678,Concentrated Banish,Uncommon,1176474,missing,,live (after restart),"new spell: mana cost of Banish, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-87690,Hardy Banish,Uncommon,1176475,missing,,live (after restart),"new spell: dispel resistance of Banish, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+87678,Concentrated Banish,Uncommon,1176474,missing,,unverified,"new spell: mana cost of Banish, 5%",,009-missing-modifiers.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 158: changes Banish only
+87690,Hardy Banish,Uncommon,1176475,missing,,unverified,"new spell: dispel resistance of Banish, 7%",,009-missing-modifiers.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 158: changes Banish only
 87701,Quick Summon Succubus,Uncommon,1176477,missing,,live,"new spell, named targets: casting time of Summon Succubus, 1%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 87704,Concentrated Summon Succubus,Uncommon,1176478,missing,,live,"new spell, named targets: mana cost of Summon Succubus, 5%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 87728,Hasty Lightwell,Uncommon,1176479,missing,,live,"new spell, named targets: cooldown of Lightwell, 9 sec",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
@@ -1205,8 +1205,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 88901,Brutal Slam,Uncommon,1176605,missing,,unverified,review batch 83: also counts for the six elemental Slams (401),,401-review-batch83.sql; patches/55-talent-fixes.ps1,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 88902,Accurate Slam,Uncommon,1176606,missing,,unverified,review batch 83: also counts for the six elemental Slams (401),,401-review-batch83.sql; patches/55-talent-fixes.ps1,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 88909,Focused Slam,Uncommon,1176607,missing,,live,"new spell, named targets: bonus multiplier of Slam, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-88926,Concentrated Curse of the Elements,Uncommon,1176608,missing,,live (after restart),"new spell: mana cost of Curse of the Elements, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-88938,Hardy Curse of the Elements,Uncommon,1176609,missing,,live (after restart),"new spell: dispel resistance of Curse of the Elements, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+88926,Concentrated Curse of the Elements,Uncommon,1176608,missing,,unverified,"new spell: mana cost of Curse of the Elements, 5%",,009-missing-modifiers.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 158: changes this curse only
+88938,Hardy Curse of the Elements,Uncommon,1176609,missing,,unverified,"new spell: dispel resistance of Curse of the Elements, 7%",,009-missing-modifiers.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 158: changes this curse only
 88967,Powerful Mongoose Bite,Uncommon,1176610,missing,,live,"new spell, named targets: damage of Mongoose Bite, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 88973,Critical Mongoose Bite,Uncommon,1176612,missing,,live,"new spell, named targets: critical strike chance of Mongoose Bite, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 88977,Hasty Mongoose Bite,Uncommon,1176613,missing,,live,"new spell, named targets: cooldown of Mongoose Bite, 0.15 sec",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
@@ -1405,9 +1405,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 91266,Hasty Feign Death,Uncommon,1177369,missing,,live (after restart),"new spell: cooldown of Feign Death, 1.5 sec",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 91268,Concentrated Feign Death,Uncommon,1177370,missing,,live (after restart),"new spell: mana cost of Feign Death, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 91294,Concentrated Healing Stream Totem,Uncommon,1177387,missing,,live (after restart),"new spell: mana cost of Healing Stream Totem, 16%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-91317,Quick Howl of Terror,Uncommon,1177400,missing,,live (after restart),"new spell: casting time of Howl of Terror, 1%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-91320,Concentrated Howl of Terror,Uncommon,1177401,missing,,live (after restart),"new spell: mana cost of Howl of Terror, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-91332,Hardy Howl of Terror,Uncommon,1177411,missing,,live (after restart),"new spell: dispel resistance of Howl of Terror, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+91317,Quick Howl of Terror,Uncommon,1177400,missing,,unverified,"new spell: casting time of Howl of Terror, 1%",,009-missing-modifiers.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 158: changes this spell only
+91320,Concentrated Howl of Terror,Uncommon,1177401,missing,,unverified,"new spell: mana cost of Howl of Terror, 5%",,009-missing-modifiers.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 158: changes this spell only
+91332,Hardy Howl of Terror,Uncommon,1177411,missing,,unverified,"new spell: dispel resistance of Howl of Terror, 7%",,009-missing-modifiers.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 158: changes this spell only
 91346,Concentrated Bear Form,Uncommon,1177420,missing,,live (after restart),"new spell: mana cost of Bear Form, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 91395,Quick Conjure Water,Uncommon,1177449,missing,,live,"new spell, named targets: casting time of Conjure Water, 15%",,011-missing-named-targets.sql,2026-11-03,"pass: Conjure Water cast 2.97 to 2.524 sec, exactly 15% (3 Nov); proves the named-target (wcme_spellaffect_dbc) route"
 91398,Concentrated Conjure Water,Uncommon,1177451,missing,,live,"new spell, named targets: mana cost of Conjure Water, 13%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
@@ -1476,9 +1476,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 92025,Accurate Ravage,Uncommon,1177555,missing,,live (after restart),"new spell: hit chance of Ravage, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 92032,Focused Ravage,Uncommon,1177556,missing,,live (after restart),"new spell: bonus scaling of Ravage, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 92038,Powerful Death Coil,Uncommon,1177557,missing,,live (after restart),"new spell: damage of Death Coil, 10%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-92043,Critical Death Coil,Uncommon,1177559,missing,,live (after restart),"new spell: critical strike chance of Death Coil, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+92043,Critical Death Coil,Uncommon,1177559,missing,,unverified,"new spell: critical strike chance of Death Coil, 2%",,009-missing-modifiers.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 158: works on every rank (needs the build)
 92049,Concentrated Death Coil,Uncommon,1177560,missing,,live (after restart),"new spell: mana cost of Death Coil, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-92050,Brutal Death Coil,Uncommon,1177561,missing,,live (after restart),"new spell: critical strike damage of Death Coil, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+92050,Brutal Death Coil,Uncommon,1177561,missing,,unverified,"new spell: critical strike damage of Death Coil, 2%",,009-missing-modifiers.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 158: works on every rank (needs the build)
 92051,Accurate Death Coil,Uncommon,1177562,missing,,live (after restart),"new spell: hit chance of Death Coil, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 92058,Focused Death Coil,Uncommon,1177563,missing,,live (after restart),"new spell: bonus scaling of Death Coil, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 92061,Hardy Death Coil,Uncommon,1177564,missing,,live (after restart),"new spell: dispel resistance of Death Coil, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
@@ -1692,7 +1692,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 94344,Accurate Conflagrate,Uncommon,1177802,missing,,live (after restart),"new spell: hit chance of Conflagrate, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 94350,Accrual Conflagrate,Uncommon,1177803,missing,,live (after restart),"new spell: damage over time of Conflagrate, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 94351,Focused Conflagrate,Uncommon,1177804,missing,,live (after restart),"new spell: bonus scaling of Conflagrate, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-94366,Hasty Dark Pact,Uncommon,1177805,missing,,live (after restart),"new spell: cooldown of Dark Pact, 0.4 sec",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+94366,Hasty Dark Pact,Uncommon,1177805,missing,,unverified,"new spell: cooldown of Dark Pact, 0.4 sec",,009-missing-modifiers.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 158: changes Dark Pact only
 94392,Hasty Berserker Rage,Uncommon,1177806,missing,,live (after restart),"new spell: cooldown of Berserker Rage, 3 sec",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 94406,Hardy Berserker Rage,Uncommon,1177807,missing,,live (after restart),"new spell: dispel resistance of Berserker Rage, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 94417,Quick Ritual of Doom,Uncommon,1177809,missing,,live,"new spell, named targets: casting time of Ritual of Doom, 1%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
@@ -2142,8 +2142,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 918427,Aggression,Rare,1175769,standard,,working (audit),,,,,
 1361331,Aggression,Rare,1013977,standard,,working (audit),,,,,
 275090,Agile Coordination,Uncommon,201146,scripted,,unverified,"review batch 23: 5% per combo point on every finisher, pet gets 15% of your Agility as attack power; needs the build",,342-review-batch23.sql; patches/55-talent-fixes.ps1,,
-1180470,Agonizing Coil,Epic,201454,standard,,working (audit),,,,,
-277904,Agonizing Coil,Epic,202405,standard,,working (audit),,,,,
+1180470,Agonizing Coil,Epic,201454,standard,,unverified,,,478-review-batch158.sql,,"review batch 158: no horror, own rank of Curse of Agony (needs the build)"
+277904,Agonizing Coil,Epic,202405,standard,,unverified,,,478-review-batch158.sql,,review batch 158: CoA Death Coil and the Unbounded drains count
 1398248,Aimed Shot,Rare,200154,teaches-ok,,working (audit),,,,,
 1398218,Air Ascendance,Legendary,200118,teaches-ok,,working (audit),,,,,
 850210,Air Strike,Epic,405206,teaches-ok,,working (audit),,,,,
@@ -2607,7 +2607,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982115,Dark Duality,Rare,1178881,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: was dead, bonus rule added (review batch 148, file 468)"
 81512,Dark Flames,Rare,1176062,standard,,working (audit),,,,,
 1180280,Dark Focus,Epic,201463,standard,,working (audit),,,,,
-1180950,Dark Harvest,Epic,201576,standard,,working (audit),,,,,
+1180950,Dark Harvest,Epic,201576,standard,,unverified,,,478-review-batch158.sql,,"review batch 158: raises the next Drain Life (needs the build), 3 stacks for a kill"
 92421,Dark Iron Land Mine,Epic,131057,teaches-ok,,working (audit),,,,,
 852333,Dark Iron Land Mine,Rare,404793,teaches-ok,,working (audit),,,,,
 902162,Dark Justicar,Epic,200025,standard,,working (audit),,,,,
@@ -2799,7 +2799,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 782010,Demonic Shuriken Toss,Rare,455419,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781926,Demonic Siegebreaker,Rare,455377,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781946,Demonic Sinister Strike,Rare,455387,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-1576077,Demonic Siphon,Epic,200763,standard,,working (audit),,,,,
+1576077,Demonic Siphon,Epic,200763,standard,,unverified,,,478-review-batch158.sql,,review batch 158: counts Unbounded Drain Life
 781916,Demonic Slam,Rare,455373,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782022,Demonic Smite,Rare,455425,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782052,Demonic Soul Fire,Rare,455440,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -3263,7 +3263,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81224,Envenomed,Epic,1175975,standard,,working (audit),,,,,
 1580395,Envenomed,Epic,201092,standard,,working (audit),,,,,
 850076,Envenomed Weapons,Epic,405099,teaches-ok,,working (audit),,,,,
-965494,Eradication,Rare,1178524,standard,,working (audit),,,,,
+965494,Eradication,Rare,1178524,standard,,unverified,,,478-review-batch158.sql,,"review batch 158: all haste, both versions"
 978753,Erupting Void,Epic,1178717,standard,,working (audit),,,,,
 954653,Eruption,Epic,132135,standard,,working (audit),,,,,
 271576,Eruption,Epic,200750,standard,,working (audit),,,,,
@@ -4621,7 +4621,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 274526,Knight of the Eclipse,Epic,201082,standard,,unverified,"review batch 47: the buff (274522) is used by the next Wrath, Starfire or Starsurge and deals 20% more per stack to monsters",,365-review-batch47.sql; 439-review-batch119.sql,,review batch 119: now counts the strikes that replace Sinister Strike
 1163070,Laceration,Epic,202595,scripted,,working (audit),,,,,
 1567772,Languish,Epic,1013604,scripted,,unverified,,,435-review-batch115.sql,,review batch 115: Astral Flare and Astral Plasma count as Starfire and Starsurge
-978755,Languish,Epic,1178718,standard,,working (audit),,,,,
+978755,Languish,Epic,1178718,standard,,unverified,,,478-review-batch158.sql,,"review batch 158: drains energy and rage, slows on a dispel (needs the build)"
 1567770,Lava Burn,Epic,201487,scripted,,working (audit),,,,,
 951480,Lava Flows,Rare,1175888,standard,,working (audit),,,,,
 273560,Lava Freeze,Epic,200968,scripted,,working (audit),,,,,
@@ -5553,7 +5553,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 278725,Solar Fury,Epic,202544,standard,,unverified,"review batch 54: the CoA Starfire and Starsurge also grant it (after a restart); with the build Starfire and Starsurge in Lunar Eclipse add one charge (up to 5), and a Wrath (either version) in Solar Eclipse uses one for 50% more damage and 1 sec off Eclipse Blast",,372-review-batch54.sql; patches/55-talent-fixes.ps1; 435-review-batch115.sql,,review batch 115: Astral Flare and Astral Plasma count as Starfire and Starsurge
 850161,Solar Nova,Epic,405018,teaches-ok,,unverified,"review batch 54: teaches Solar Nova; it scales with spell power and attack power, and with the build always crits Undead and Demons",,372-review-batch54.sql; patches/55-talent-fixes.ps1,,
 852238,Solar Strike,Rare,404698,teaches-ok,,unverified,"review batch 54: teaches Solar Strike; with the build spell power and attack power add 4.725% each per combo point instead of full spell power (big cut for spell power builds, as the text says)",,372-review-batch54.sql; patches/55-talent-fixes.ps1,,
-1180480,Soul Erosion,Legendary,201460,standard,,working (audit),,,,,
+1180480,Soul Erosion,Legendary,201460,standard,,unverified,,,478-review-batch158.sql,,review batch 158: raises the damage and holds the three debuffs (needs the build)
 930293,Soul Leech,Rare,1175823,standard,,working (audit),,,,,
 963574,Soul Warding,Rare,1175918,standard,,working (audit),,,,,
 81168,Soul of The Warden,Legendary,1175955,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: its Fan of Knives lacked the off-hand throw
@@ -5867,7 +5867,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1591061,Sunfire,Legendary,200353,teaches-ok,,working (audit),,,,,
 852354,Sunfire,Rare,404814,teaches-ok,,working (audit),,,,,
 84701,Sunrider,Epic,1176223,standard,,working (audit),,,,,
-918174,Suppression,Rare,1175766,standard,,working (audit),,,,,
+918174,Suppression,Rare,1175766,standard,,unverified,,,478-review-batch158.sql,,"review batch 158: covers Howl of Terror, Soul Swap and the CoA Curse of Tongues; no longer Health Funnel, Life Tap or Dark Pact"
 919290,Surefooted,Rare,1175779,standard,,unverified,,,459-review-batch139.sql,,review batch 139: 4% on slows and roots
 1324283,Surefooted,Rare,1013842,standard,,working (audit),,,,,
 1567756,Surging Eclipse,Epic,1013610,standard,,working (audit),,,,,
