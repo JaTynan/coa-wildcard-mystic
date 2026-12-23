@@ -55849,3 +55849,486 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 136 group B (25 Dec 2026). Its sql/enchants file (456) holds the data half.
+# - Nature's Rejuvenation (33886 to 33888): its text counts every Nature heal over time, but only druid spells got the
+#   bonus. Other classes' (Riptide, Mend Pet) count now. The CoA talent, Empowered Rejuvenation (1133886 to 1133890), names
+#   no school, so any heal over time counts for it. Neither raises damage any more (Poison Rain shares Tranquility's flag).
+# - Swiftmend, CoA copy (1118562): heals from your own Rejuvenation or Regrowth only and leaves it on the target, as its
+#   text says. The stock one (18562) is unchanged: anyone's effect, used up.
+# - Glyph of Swiftmend (54824) refreshes your own Rejuvenation and Regrowth, any rank and copy; it named two rank 1 spells.
+#   The other glyph (118033) only stops the effect from being used up.
+# - Everliving (415012): the stacks (415013) raise Swiftmend's heal and are spent by it; at full stacks the effect stays and
+#   Swiftmend is ready again at once. Everliving, Reborn (1583698): the stacks (2414049) are spent by Swiftmend and only
+#   build up while Swiftmend is ready; they never ran out, so Swiftmend had no cooldown.
+# - Glyph of Regrowth (54743, 118006): only your own Regrowth counts, not another player's.
+# - Bonus rules for healing (Nature's Synthesis, Earthen Grace, Glyph of Surge of Light, Desperation): the core names the
+#   healer first for a direct heal and the healed player first for a heal tick, so on direct heals the rules looked at the
+#   wrong player. They now know which is which.
+# - Flourishing Nature (1180150): a tick of your Rejuvenation that triggers your Revitalize talent makes the target flourish
+#   (1180153, 6 sec); Regrowth on it renews your heals over time there and puts your Rejuvenation on two group members near it.
+# - Natural Synergy (954038): Regrowth's ticks can be critical on the target of your Earth Shield, asked at each tick.
+# - Healing Garden (81403; helper 986195): it lengthens your own heals over time only, never another player's.
+# - Druid tier 8 four-piece (64760): the instant heal (64801) is what its text says; it was a whole tick, spell power
+#   included, and then spell power and healing bonuses once more.
+Write-Host "Patch: ability review batch 136 group B (Nature's Rejuvenation, Swiftmend, its glyphs and Everliving, Glyph of Regrowth)"
+& {
+function Edit-B136B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B136B 'core/src/server/game/Entities/Player/Player.cpp' @(
+    , @(@'
+    return spellInfo->IsAffectedBySpellMod(mod);
+'@, @'
+    // Wildcard (patch 55): Nature's Rejuvenation and Empowered Rejuvenation raise healing, not Poison Rain (batch 136).
+    if (mod->op == SPELLMOD_BONUS_MULTIPLIER && spellInfo->SpellFamilyName == SPELLFAMILY_DRUID &&
+        ((mod->spellId >= 33886 && mod->spellId <= 33890) || (mod->spellId >= 1133886 && mod->spellId <= 1133890)) &&
+        spellInfo->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE))
+        return false;
+
+    return spellInfo->IsAffectedBySpellMod(mod);
+'@)
+)
+
+Edit-B136B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @(@'
+uint32 Unit::SpellHealingBonusDone(Unit* victim
+'@, @'
+// Wildcard (patch 55): Nature's Rejuvenation (stock: Nature heals over time) and Empowered Rejuvenation (CoA: any heal over
+// time) for the heals that the talent's own class mask does not reach (review batch 136).
+static float WcmeRejuvenationTalentPct(Player const* player, SpellInfo const* heal)
+{
+    if (!heal->HasAura(SPELL_AURA_PERIODIC_HEAL))
+        return 0.0f;
+    auto const talentPct = [player, heal](std::initializer_list<uint32> ranks)
+    {
+        for (uint32 rank : ranks)
+            if (AuraApplication const* talent = player->GetAuraApplication(rank);
+                talent && talent->GetBase()->GetId() == rank)
+            {
+                AuraEffect const* effect = talent->GetBase()->GetEffect(EFFECT_0);
+                return effect && !effect->IsAffectedOnSpell(heal) ? float(effect->GetAmount()) : 0.0f;
+            }
+        return 0.0f;
+    };
+    float pct = talentPct({ 1133890, 1133889, 1133888, 1133887, 1133886 });
+    if (heal->GetSchoolMask() & SPELL_SCHOOL_MASK_NATURE)
+        pct += talentPct({ 33890, 33889, 33888, 33887, 33886 });
+    return pct;
+}
+
+uint32 Unit::SpellHealingBonusDone(Unit* victim
+'@),
+    @(@'
+        float factorMod = CalculateLevelPenalty(spellProto) * stack;
+        if (Player* modOwner = GetSpellModOwner())
+        {
+            coeff *= 100.0f;
+'@, @'
+        float factorMod = CalculateLevelPenalty(spellProto) * stack;
+        if (Player* modOwner = GetSpellModOwner())
+        {
+            coeff *= 100.0f + (damagetype == DOT ? WcmeRejuvenationTalentPct(modOwner, spellProto) : 0.0f);
+'@),
+    @(@'
+                                if (GetAuraEffect(SPELL_AURA_PERIODIC_HEAL, SPELLFAMILY_DRUID, 0x40, 0, 0))
+'@, @'
+                                // Wildcard (patch 55): your own Regrowth (review batch 136).
+                                if (GetAuraEffect(SPELL_AURA_PERIODIC_HEAL, SPELLFAMILY_DRUID, 0x40, 0, 0, caster->GetGUID()))
+'@),
+    @(@'
+                    if (victim->GetAuraEffect(SPELL_AURA_PERIODIC_HEAL, SPELLFAMILY_DRUID, 0x40, 0, 0))
+'@, @'
+                    // Wildcard (patch 55): your own Regrowth (review batch 136).
+                    if (victim && victim->GetAuraEffect(SPELL_AURA_PERIODIC_HEAL, SPELLFAMILY_DRUID, 0x40, 0, 0, GetGUID()))
+'@)
+)
+
+Edit-B136B 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    , @(@'
+                    if (caster->GetAuraEffectDummy(64760))
+                    {
+                        uint32 damage = GetEffect(0)->GetAmount();
+                        damage = target->SpellHealingBonusTaken(caster, GetSpellInfo(), damage, DOT);
+
+                        int32 basepoints0 = damage;
+                        caster->CastCustomSpell(target, 64801, &basepoints0, nullptr, nullptr, true, nullptr, GetEffect(0));
+                    }
+'@, @'
+                    // Wildcard (patch 55): the heal's own value and share; bonuses were added twice (review batch 136).
+                    if (caster->GetAuraEffectDummy(64760))
+                        caster->CastSpell(target, 64801, true, nullptr, GetEffect(0));
+'@)
+)
+
+Edit-B136B 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    @(@'
+void AuraEffect::HandlePeriodicHealAurasTick(Unit* target, Unit* caster) const
+{
+'@, @'
+// Wildcard (patch 55): Natural Synergy (954038), Regrowth's ticks on the target of your Earth Shield can be critical. Asked at
+// each tick, because Earth Shield can come and go while Regrowth runs (review batch 136).
+static float WcmeNaturalSynergyTickCrit(Unit* caster, Unit* target, SpellInfo const* info)
+{
+    if (info->SpellFamilyName != SPELLFAMILY_DRUID || !(info->SpellFamilyFlags[0] & 0x40) || !caster)
+        return 0.0f;
+    Player* player = caster->GetSpellModOwner();
+    if (!player || !player->HasAura(954038) ||
+        !target->GetAuraEffect(SPELL_AURA_DUMMY, SPELLFAMILY_SHAMAN, 0, 0x400, 0, player->GetGUID()))
+        return 0.0f;
+    float const chance = player->SpellDoneCritChance(nullptr, info, info->GetSchoolMask(), BASE_ATTACK, true);
+    return target->SpellTakenCritChance(caster, info, info->GetSchoolMask(), chance, BASE_ATTACK, true);
+}
+
+void AuraEffect::HandlePeriodicHealAurasTick(Unit* target, Unit* caster) const
+{
+'@),
+    @(@'
+    if ((crit = roll_chance_f(GetCritChance())))
+        damage = Unit::SpellCriticalHealingBonus(caster, GetSpellInfo(), damage, target);
+'@, @'
+    if ((crit = roll_chance_f(std::max(GetCritChance(), WcmeNaturalSynergyTickCrit(caster, target, GetSpellInfo())))))
+        damage = Unit::SpellCriticalHealingBonus(caster, GetSpellInfo(), damage, target);
+'@)
+)
+
+Edit-B136B 'core/src/server/scripts/Spells/spell_druid.cpp' @(
+    , @(@'
+            case POWER_RUNIC_POWER:
+                spellId = SPELL_DRUID_REVITALIZE_ENERGIZE_RP;
+                break;
+            default:
+                return;
+        }
+
+        eventInfo.GetActor()->CastSpell(target, spellId, true, nullptr, aurEff);
+'@, @'
+            case POWER_RUNIC_POWER:
+                spellId = SPELL_DRUID_REVITALIZE_ENERGIZE_RP;
+                break;
+            default:
+                return;
+        }
+
+        eventInfo.GetActor()->CastSpell(target, spellId, true, nullptr, aurEff);
+        // Wildcard (patch 55): Flourishing Nature, from a tick of Rejuvenation (review batch 136).
+        if (SpellInfo const* heal = eventInfo.GetSpellInfo(); heal && (heal->SpellFamilyFlags[0] & 0x10) &&
+            GetTarget()->HasAura(1180150))
+            GetTarget()->CastSpell(target, 1180153, true);
+'@)
+)
+
+Edit-B136B 'core/src/server/coa/AscensionTalentDataProcs.cpp' @(
+    , @(@'
+        GetTarget()->CastSpell(target, SPELL_REVITALIZE_ENERGIZE, true, nullptr, effect);
+'@, @'
+        GetTarget()->CastSpell(target, SPELL_REVITALIZE_ENERGIZE, true, nullptr, effect);
+        // Wildcard (patch 55): Flourishing Nature, from a tick of Rejuvenation (review batch 136).
+        if (SpellInfo const* heal = event.GetSpellInfo(); heal && (heal->SpellFamilyFlags[0] & DRUID_REJUVENATION) &&
+            GetTarget()->HasAura(1180150))
+            GetTarget()->CastSpell(target, 1180153, true);
+'@)
+)
+
+Edit-B136B 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    @(@'
+    if (!aura && m_spellInfo->Id != 270663 && m_spellInfo->Id != 1589948) // Wildcard (patch 55, batch 125): own Rupture only
+'@, @'
+    // Wildcard (patch 55): your own only: Rupture (270663, 1589948, batch 125) and Healing Garden (986195, batch 136).
+    if (!aura && m_spellInfo->Id != 270663 && m_spellInfo->Id != 1589948 && m_spellInfo->Id != 986195)
+'@),
+    @(@'
+            if (forcedTargetAura)
+                targetAura = forcedTargetAura;
+
+            if (!targetAura)
+            {
+'@, @'
+            // Wildcard (patch 55): the CoA Swiftmend (1118562) heals from your own effect only and does not use it up
+            // (review batch 136).
+            bool const ownEffectOnly = m_spellInfo->Id == 1118562;
+            if (forcedTargetAura || ownEffectOnly)
+                targetAura = forcedTargetAura;
+            if (!targetAura && ownEffectOnly)
+                return;
+
+            if (!targetAura)
+            {
+'@),
+    @(@'
+            // Glyph of Swiftmend
+            if (!caster->HasAura(54824))
+'@, @'
+            // Wildcard (patch 55): Everliving, 3% per stack; at full stacks nothing is used up (review batch 136).
+            bool everlivingFull = false;
+            if (Aura const* everliving = caster->GetAura(415013))
+            {
+                if (AuraEffect const* bonus = everliving->GetEffect(EFFECT_2))
+                    AddPct(addhealth, bonus->GetAmount());
+                everlivingFull = everliving->GetStackAmount() >= everliving->GetSpellInfo()->StackAmount;
+            }
+
+            // Glyph of Swiftmend
+            if (!ownEffectOnly && !everlivingFull && !caster->HasAura(54824) && !caster->HasAura(118033))
+'@)
+)
+
+Edit-B136B 'core/src/server/coa/AscensionMysticEnchantBonus.cpp' @(
+    @(@'
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo) override
+    {
+        if (spellInfo &&
+'@, @'
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo) override
+    {
+        _lastTick = { target, attacker, spellInfo, &damage };
+        if (spellInfo &&
+'@),
+    @(@'
+    void ModifyHealReceived(Unit* target, Unit* healer, uint32& heal, SpellInfo const* spellInfo) override
+    {
+        Scale(heal, BonusPct(BonusKind::Healing, healer, target, spellInfo) +
+            BonusPct(BonusKind::HealingTaken, target, healer, spellInfo));
+    }
+};
+'@, @'
+    // Wildcard (patch 55): the core passes (healer, target) for a direct heal and (target, healer) for a heal tick; a
+    // tick is announced above first, with the same units and heal variable (review batch 136).
+    void ModifyHealReceived(Unit* first, Unit* second, uint32& heal, SpellInfo const* spellInfo) override
+    {
+        bool const tick = _lastTick.Amount == &heal && _lastTick.Spell == spellInfo && _lastTick.Target == first &&
+            _lastTick.Healer == second;
+        _lastTick = {};
+        Unit* healer = tick ? second : first;
+        Unit* target = tick ? first : second;
+        Scale(heal, BonusPct(BonusKind::Healing, healer, target, spellInfo) +
+            BonusPct(BonusKind::HealingTaken, target, healer, spellInfo));
+    }
+
+private:
+    struct Tick
+    {
+        Unit const* Target = nullptr;
+        Unit const* Healer = nullptr;
+        SpellInfo const* Spell = nullptr;
+        uint32 const* Amount = nullptr;
+    };
+    static thread_local Tick _lastTick;
+};
+thread_local AscensionMysticEnchantBonusUnit::Tick AscensionMysticEnchantBonusUnit::_lastTick;
+'@)
+)
+
+Edit-B136B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 136 group B (25 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB136B
+{
+static constexpr uint32 Swiftmend = 18562;
+static constexpr uint32 SwiftmendCoA = 1118562;
+static constexpr uint32 Everliving = 415013;
+static constexpr uint32 EverlivingReborn = 2414049;
+static constexpr uint32 SwiftmendSources = 0x50;
+
+// Your Rejuvenations and Regrowths on the target, any rank and copy.
+std::vector<Aura*> OwnSources(Unit const* target, ObjectGuid caster)
+{
+    std::vector<Aura*> sources;
+    for (AuraEffect const* effect : target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_HEAL))
+        if (effect->GetCasterGUID() == caster && effect->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_DRUID &&
+            (effect->GetSpellInfo()->SpellFamilyFlags[0] & SwiftmendSources))
+            sources.push_back(effect->GetBase());
+    return sources;
+}
+}
+
+class spell_wcme_b136b_swiftmend : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b136b_swiftmend);
+
+    SpellCastResult CheckOwnSource()
+    {
+        Unit* target = GetExplTargetUnit();
+        if (GetSpellInfo()->Id != WcmeB136B::SwiftmendCoA || !target)
+            return SPELL_CAST_OK;
+        return WcmeB136B::OwnSources(target, GetCaster()->GetGUID()).empty() ? SPELL_FAILED_TARGET_AURASTATE :
+            SPELL_CAST_OK;
+    }
+
+    void RememberStacks()
+    {
+        Aura const* everliving = GetCaster()->GetAura(WcmeB136B::Everliving);
+        _full = everliving && everliving->GetStackAmount() >= everliving->GetSpellInfo()->StackAmount;
+    }
+
+    void SpendStacks()
+    {
+        Unit* caster = GetCaster();
+        caster->RemoveAurasDueToSpell(WcmeB136B::Everliving);
+        caster->RemoveAurasDueToSpell(WcmeB136B::EverlivingReborn);
+        if (_full)
+            if (Player* player = caster->ToPlayer())
+                player->RemoveSpellCooldown(GetSpellInfo()->Id, true);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_b136b_swiftmend::CheckOwnSource);
+        BeforeCast += SpellCastFn(spell_wcme_b136b_swiftmend::RememberStacks);
+        AfterCast += SpellCastFn(spell_wcme_b136b_swiftmend::SpendStacks);
+    }
+
+    bool _full = false;
+};
+
+class spell_wcme_b136b_glyph_of_swiftmend : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b136b_glyph_of_swiftmend);
+
+    void Refresh(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* target = eventInfo.GetActionTarget();
+        if (!target)
+            return;
+        for (Aura* source : WcmeB136B::OwnSources(target, GetTarget()->GetGUID()))
+            source->RefreshDuration();
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b136b_glyph_of_swiftmend::Refresh, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b136b_everliving_window : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b136b_everliving_window);
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        Player const* player = GetTarget()->ToPlayer();
+        return player && !player->HasSpellCooldown(WcmeB136B::Swiftmend) &&
+            !player->HasSpellCooldown(WcmeB136B::SwiftmendCoA);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b136b_everliving_window::CheckProc);
+    }
+};
+
+// Flourishing Nature (1180150): Regrowth on a target that flourishes.
+class spell_wcme_b136b_flourishing_nature : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b136b_flourishing_nature);
+
+    static constexpr uint32 Flourish = 1180153;
+    static constexpr uint32 RejuvenationFlag = 0x10;
+    static constexpr float Range = 30.0f;
+    static constexpr std::size_t Allies = 2;
+
+    static uint32 KnownRejuvenation(Player const* player)
+    {
+        for (uint32 first : { 1100774u, 774u })
+        {
+            uint32 best = 0;
+            for (SpellInfo const* rank = sSpellMgr->GetSpellInfo(first); rank; rank = rank->GetNextRankSpell())
+                if (player->HasSpell(rank->Id))
+                    best = rank->Id;
+            if (best)
+                return best;
+        }
+        return 0;
+    }
+
+    static bool HasRejuvenation(Unit const* unit, ObjectGuid caster)
+    {
+        return unit->GetAuraEffect(SPELL_AURA_PERIODIC_HEAL, SPELLFAMILY_DRUID, RejuvenationFlag, 0, 0, caster);
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit const* target = eventInfo.GetActionTarget();
+        return GetTarget()->IsPlayer() && target && target->HasAura(Flourish, GetTarget()->GetGUID());
+    }
+
+    void Spread(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Player* player = GetTarget()->ToPlayer();
+        Unit* target = eventInfo.GetActionTarget();
+        if (!player || !target)
+            return;
+
+        uint32 rejuvenation = 0;
+        for (AuraEffect const* effect : target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_HEAL))
+            if (effect->GetCasterGUID() == player->GetGUID() &&
+                effect->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_DRUID)
+            {
+                effect->GetBase()->RefreshDuration();
+                if (effect->GetSpellInfo()->SpellFamilyFlags[0] & RejuvenationFlag)
+                    rejuvenation = effect->GetId();
+            }
+        if (!rejuvenation)
+            rejuvenation = KnownRejuvenation(player);
+        if (!rejuvenation)
+            return;
+
+        std::vector<Unit*> allies;
+        auto const consider = [&allies, player, target](Player* ally)
+        {
+            if (ally && ally != target && ally->IsAlive() && ally->IsInMap(target) &&
+                ally->IsWithinDistInMap(target, Range) && player->IsValidAssistTarget(ally))
+                allies.push_back(ally);
+        };
+        if (Group* group = player->GetGroup())
+        {
+            for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
+                consider(ref->GetSource());
+        }
+        else
+            consider(player);
+        std::sort(allies.begin(), allies.end(), [player](Unit const* left, Unit const* right)
+        {
+            bool const leftHas = HasRejuvenation(left, player->GetGUID());
+            bool const rightHas = HasRejuvenation(right, player->GetGUID());
+            return leftHas != rightHas ? rightHas : left->GetHealthPct() < right->GetHealthPct();
+        });
+        if (allies.size() > Allies)
+            allies.resize(Allies);
+        for (Unit* ally : allies)
+            player->CastSpell(ally, rejuvenation, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b136b_flourishing_nature::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b136b_flourishing_nature::Spread, EFFECT_1,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b136b_flourishing_nature);
+    RegisterSpellScript(spell_wcme_b136b_swiftmend);
+    RegisterSpellScript(spell_wcme_b136b_glyph_of_swiftmend);
+    RegisterSpellScript(spell_wcme_b136b_everliving_window);
+'@)
+)
+}

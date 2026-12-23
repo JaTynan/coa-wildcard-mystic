@@ -76,7 +76,6 @@ file,spell,name,scroll item,test type,commands,expected,result
 343,282093,Frugal Disposition,201681,script,.aura 282093; Lesser Healing Wave a full-health ally then a hurt one,75% of the overheal returns as a heal over time; the next Lesser Healing Wave crits; Healing Wave does nothing,
 003,118123,Glyph of Healing Wave,202637,twin,.aura 118123; .list auras shows 55440; .lookup spell id 118123 for the tooltip,does what the (twin) tooltip says,
 003,118055,Glyph of Starfire,202613,twin,.aura 118055; .list auras shows 54845; .lookup spell id 118055 for the tooltip,does what the (twin) tooltip says,
-003,118033,Glyph of Swiftmend,202603,twin,.aura 118033; .list auras shows 54824; .lookup spell id 118033 for the tooltip,does what the (twin) tooltip says,
 003,852412,Hammerstorm,404872,twin,.aura 852412; .list auras shows 984307; .lookup spell id 852412 for the tooltip,does what the (twin) tooltip says,
 003,272427,Ice Barrage,200841,own (batch 27),.aura 272427; no twin aura any more; see the review batch 27 PR test steps,does what its own tooltip says (twin link removed in review batch 27),
 003,965294,Ice Barrage,1178482,twin,.aura 965294; .list auras shows 1570523; .lookup spell id 965294 for the tooltip,does what the (twin) tooltip says,

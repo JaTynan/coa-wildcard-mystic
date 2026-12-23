@@ -6,6 +6,8 @@
 -- Precision Impact (1180200) no longer links twin 290200 either: the core's bonus table does this enchant's own two
 -- damage bonuses, and the twin is a different effect (a 20% chance to reset Meteor) the text never mentions.
 -- Spot Weakness (983730) no longer links twin 285387 (24 Dec 2026): file 448 gives the Epic the effects of its own text.
+-- Glyph of Swiftmend (118033) no longer links twin 54824 (25 Dec 2026): it keeps the effect on the target, the twin renews
+-- it; the core does both after the build of batch 136.
 -- Shadow Siphon (852174) no longer links twin 1180660: the core teaches its own spell (Shadow Siphon 913222, a Death
 -- Strike that heals 5% per disease), which it now scripts, so players had both. Frost Shot (851989) no longer links twin
 -- 982145 (22 Dec 2026): it teaches its own Frost Shot (903060), which works. Cauterize (850093) and Hammerstorm (852412)
@@ -37,7 +39,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (81455, 282014, 2, 'WCME: Pious Strikes uses twin 282014 (standard, tooltip 0.68 alike)'),
 (81145, 1588250, 2, 'WCME: Inferno uses twin 1588250 (scripted, tooltip 0.66 alike)'),
 (911166, 283032, 2, 'WCME: Providing for Nature uses twin 283032 (standard, tooltip 0.66 alike)'),
-(118033, 54824, 2, 'WCME: Glyph of Swiftmend uses twin 54824 (standard, tooltip 0.62 alike)'),
 (979761, 1591090, 2, 'WCME: Focal Point uses twin 1591090 (standard, tooltip 0.47 alike)'),
 (282208, 1582341, 2, 'WCME: Armor of Faith uses twin 1582341 (scripted, tooltip 0.46 alike)'),
 (81522, 282123, 2, 'WCME: Frost Reserve uses twin 282123 (scripted, tooltip 0.45 alike)'),

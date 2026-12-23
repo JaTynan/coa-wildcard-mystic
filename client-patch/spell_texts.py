@@ -545,3 +545,28 @@ def coa_shred_text(number):
 
 COA_SHRED_FIXED = {1105221: 54, 1106800: 72, 1108992: 99, 1109829: 144, 1109830: 180, 1127001: 236}
 TEXTS.update({spell: {170: coa_shred_text(number)} for spell, number in COA_SHRED_FIXED.items()})
+
+# Review batch 136 group A. The 15 CoA Healing Touch ranks gave 96% of bonus healing at every rank. The core's rows on them
+# (spell_bonus_data) and the client's own spell data say 23.1%, 59%, 104.2%, 161.1%, then 161%; the server keeps those, and
+# ranks 1 to 3 also lose the core's penalty for spells learned before level 20 (71.25%, 45% and 22.5% of their share).
+COA_HEALING_TOUCH_SHARES = {1105185: '0.0664', 1105186: '0.3245', 1105187: '0.8076', 1105188: '1.611'}
+COA_HEALING_TOUCH_SHARES.update({spell: '1.61' for spell in (
+    1105189, 1106778, 1108903, 1109758, 1109888, 1109889, 1125297, 1126978, 1126979, 1148377, 1148378)})
+
+
+def coa_healing_touch_share(share):
+    return lambda client_text: replace_once(client_text, '$BH*0.96', f'$BH*{share}')
+
+
+TEXTS.update({spell: {170: coa_healing_touch_share(share)} for spell, share in COA_HEALING_TOUCH_SHARES.items()})
+
+# Review batch 136 group B. Regrowth, CoA ranks 1 and 2 (1108936, 1108938): the direct heal gains 32% of bonus healing, less the
+# core's penalty for spells learned before level 20 (70% and 92.5% are left).
+COA_REGROWTH_SHARES = {1108936: '0.224', 1108938: '0.296'}
+
+
+def coa_regrowth_share(share):
+    return lambda client_text: replace_once(client_text, '$BH*0.32', f'$BH*{share}')
+
+
+TEXTS.update({spell: {170: coa_regrowth_share(share)} for spell, share in COA_REGROWTH_SHARES.items()})
