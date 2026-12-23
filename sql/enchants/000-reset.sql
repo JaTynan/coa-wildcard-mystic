@@ -202,8 +202,8 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
     'Focused Fire (enchant 1135030): all damage +2% while your pet is out');
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
--- 426, 428, 429, 431, 434, 435 and 436), listed in wcme_owned as core_script.
-DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'aura_wildcard_vindication',
+-- 426, 428, 429, 431, 434, 435, 436 and 437), listed in wcme_owned as core_script.
+DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
     'spell_warr_execute', 'spell_warr_bloodthirst', 'aura_ascension_ancient_war', 'aura_ascension_backtrack',
@@ -226,6 +226,18 @@ DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'c
     'spell_wildcard_cauterizing_heal', 'aura_wildcard_cauterizing_hot',
     'spell_ascension_mystic_atonement_heal',
     'spell_warr_overpower') AND `o`.`id` = `s`.`spell_id`;
+-- Core rows that file 437 changes (Conservation: heals that restore health; Crimson Ward: the 5 second limit on parries
+-- alone; Consecrated Zeal 1584023: its proc row and script), put back as the core ships them.
+UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 281632 AND `effect` = 0 AND `rule` = 0;
+UPDATE `coa_mystic_enchant_proc` SET `cooldown_ms` = 5000 WHERE `enchant_spell` = 288950 AND `effect` = 0 AND
+    `rule` = 0;
+UPDATE `coa_mystic_enchant_proc` SET `chance` = 100 WHERE `enchant_spell` = 288950 AND `effect` = 0 AND `rule` = 1;
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(1584023, 0, 10, 0x20, 0x0, 0x0, 0x40000, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0);
+INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(1584023, 'spell_ascension_mystic_consecrated_zeal');
 -- Core bindings the delete above also takes (file 355 binds Feral Swiftness's scripts to more forms), put back.
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (5487, 'spell_dru_feral_swiftness'),
     (9634, 'spell_dru_feral_swiftness'), (1100768, 'spell_ascension_reborn_feral_swiftness');

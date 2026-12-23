@@ -349,7 +349,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 92384,Atal'ai Totem,Epic,131055,needs-code,transform,unverified,"teaches spell 1583072, as its twin does (wcme_enchant_teach)",1591040,006-teach-twins.sql; 435-review-batch115.sql,2026-11-03,pass; review batch 115: attack speed and Searing Totem effects apply to its totem
 979088,Black Widow Strike,Epic,132263,needs-code,transform,unverified,"teaches spell 286387, as its twin does (wcme_enchant_teach)",852436,006-teach-twins.sql; 435-review-batch115.sql,2026-11-03,pass; review batch 115: its poison deals damage and both hits gain power
 954235,Chaos Meteor,Epic,1178446,needs-code,transform,partly working,"teaches spell 1584421, as its twin does (wcme_enchant_teach)",1591081,006-teach-twins.sql,2026-11-03,"damage and cast work; no meteor visual, only the ground marker"
-983590,Cleric's Light,Epic,100147,needs-code,transform,live,"teaches spell 285309, as its twin does (wcme_enchant_teach)",852409,006-teach-twins.sql,,
+983590,Cleric's Light,Epic,100147,needs-code,transform,unverified,own effect; no longer linked to its twin,,437-review-batch117.sql,,review batch 117: does its own text; no longer teaches the twin's spell
 997076,Curse of the Swamp Witch,Epic,132720,needs-code,transform,verified,"teaches spell 1590319, as its twin does (wcme_enchant_teach)",1591135,006-teach-twins.sql,2026-11-03,pass
 814183,Death Mark,Epic,1178408,needs-code,transform,verified,"teaches spell 283169, as its twin does (wcme_enchant_teach)",852344,006-teach-twins.sql,2026-11-03,pass
 954081,Deconstruction,Epic,1178439,needs-code,transform,live,teaches working Deconstruct (954082) instead (transform),,008-teach-namesakes.sql,,
@@ -2314,7 +2314,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965274,Blaze Ward,Epic,1178473,standard,,working (audit),,,,,
 852348,Blazing Barrier,Rare,404808,teaches-ok,,working (audit),,,,,
 852165,Blazing Bloodstrike,Rare,404625,teaches-ok,,working (audit),,,,,
-1181400,Blazing Flame,Legendary,202594,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast
+1181400,Blazing Flame,Legendary,202594,standard,,unverified,,,435-review-batch115.sql; 437-review-batch117.sql,,review batch 115: Arctis counts as Pyroblast; review batch 117: answers Controlled Blast and the stock spells
 850159,Blazing Flourish,Epic,405101,teaches-ok,,working (audit),,,,,
 852112,Blazing Multi-Shot,Rare,404572,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Multi-Shot; hits 3 enemies with the build (batch 114)
 852130,Blazing Shield Slam,Rare,404590,teaches-ok,,working (audit),,,,,
@@ -2475,11 +2475,11 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850100,Clasp of Infinity,Epic,405115,teaches-ok,,working (audit),,,,,
 81217,Cleanse In Flames,Epic,1175970,standard,,working (audit),,,,,
 271210,Cleansing Flames of the Apostate,Epic,200709,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast
-977761,Clear Mind,Epic,1178621,standard,,working (audit),,,,,
-1585573,Clear Mind,Epic,201241,standard,,working (audit),,,,,
+977761,Clear Mind,Epic,1178621,standard,,unverified,,,437-review-batch117.sql,,review batch 117: tooltip shows the real 10%
+1585573,Clear Mind,Epic,201241,standard,,unverified,,,437-review-batch117.sql,,review batch 117: works with the stock Elemental Clearcasting
 283753,Clear Mind,Epic,202116,standard,,working (audit),,,,,
 1181050,Cleaving Slam,Epic,201585,standard,,unverified,,,430-review-batch111.sql,,review batch 111: counts the elemental Cleaves too
-852409,Cleric's Light,Rare,404869,teaches-ok,,working (audit),,,,,
+852409,Cleric's Light,Rare,404869,teaches-ok,,unverified,,,437-review-batch117.sql,,review batch 117: taught heal takes spell power and attack power
 913706,Close Quarters Combat,Rare,1175687,standard,,working (audit),,,,,
 1313807,Close Quarters Combat,Rare,1013659,standard,,working (audit),,,,,
 81154,Cloudburst,Epic,1175947,standard,,working (audit),,,,,
@@ -2491,15 +2491,15 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 274176,Cold Dark Thoughts,Epic,201041,standard,,working (audit),,,,,
 84577,Cold Logic,Rare,1176160,standard,,working (audit),,,,,
 84540,Cold Rage,Rare,1176123,standard,,working (audit),,,,,
-982085,Cold Seeking Missiles,Uncommon,1178851,standard,,working (audit),,,,,
+982085,Cold Seeking Missiles,Uncommon,1178851,standard,,unverified,,,437-review-batch117.sql,,review batch 117: Water Bolt and Hydricles count too
 850045,Cold Sever,Rare,203477,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mortal Strike; flat damage in full with the build (batch 114)
 982037,Cold Storm,Rare,1178807,standard,,working (audit),,,,,
 955091,Cold as Ice,Rare,1175906,standard,,working (audit),,,,,
 277522,Coldstrike Marksmanship,Epic,202409,standard,,working (audit),,,,,
-81468,Collective Conscious,Epic,1176047,standard,,working (audit),,,,,
+81468,Collective Conscious,Epic,1176047,standard,,unverified,,,437-review-batch117.sql,,review batch 117: works; was dead without a proc row
 1186362,Colossus Smash,Legendary,1300145,teaches-ok,,working (audit),,,,,
 1134973,Combat Mastery,Legendary,1013882,standard,,working (audit),,,,,
-977941,Combat Medic,Epic,1178660,standard,,working (audit),,,,,
+977941,Combat Medic,Epic,1178660,standard,,unverified,,,437-review-batch117.sql,,review batch 117: works with the build
 1180380,Combat Proficiency,Epic,201447,standard,,working (audit),,,,,
 1398157,Combat Readiness,Artifact,200047,teaches-ok,,unverified,"review batch 59: teaches 1436378, which now gains a Combat Insight stack from each harmful hit and ends after 10 sec unattacked; needs the build",,377-review-batch59.sql; patches/55-talent-fixes.ps1,,
 1590263,Combat Rhythm,Epic,201019,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters
@@ -2519,21 +2519,21 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 272058,Conductor,Epic,200787,scripted,,working (audit),,,,,
 965295,Consecrated Strikes,Legendary,1178483,teaches-ok,,working (audit),,,,,
 299926,Consecrated Target,Epic,404155,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots
-1570582,Consecrated Weapon,Epic,201277,standard,,working (audit),,,,,
+1570582,Consecrated Weapon,Epic,201277,standard,,unverified,,,437-review-batch117.sql,,review batch 117: also answers the stock Consecrations and Emanating Light
 852216,Consecrated Weapon,Rare,404676,teaches-ok,,working (audit),,,,,
-1584023,Consecrated Zeal,Epic,200961,scripted,,working (audit),,,,,
+1584023,Consecrated Zeal,Epic,200961,scripted,,unverified,,,437-review-batch117.sql,,"review batch 117: one ground per Consecration, owner only; Emanating Light counts"
 982099,Consecrating Cleaves,Rare,1178865,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: Cleave damage part works now, did nothing before"
-81253,Conservation,Epic,1175981,standard,,working (audit),,,,,
-281632,Conservation,Epic,201948,standard,,working (audit),,,,,
+81253,Conservation,Epic,1175981,standard,,unverified,,,437-review-batch117.sql,,"review batch 117: had no trigger, now works"
+281632,Conservation,Epic,201948,standard,,unverified,,,437-review-batch117.sql,,review batch 117: needs a heal that restores health
 414080,Consumed by Fire,Legendary,1178400,standard,,working (audit),,,,,
 81519,Consuming Flames,Epic,1176066,standard,,unverified,"Fire crit penalty 5% and Ignite damage over time +15% (spell row rebuilt, wcme_spellaffect_dbc on CoA Ignite; stock Ignite in code, patch 55 code batch 15)",,276-wave2-data-15-spells.sql,,"the 2026-11 audit said working; the row actually had a 12% penalty and no Ignite part"
 930060,Contagion,Rare,1175821,standard,,working (audit),,,,,
 81185,Contagious,Epic,1175959,standard,,working (audit),,,,,
 977788,Continued Power,Epic,1178630,standard,,working (audit),,,,,
-977724,Controlled Blast,Epic,1178615,standard,,working (audit),,,,,
+977724,Controlled Blast,Epic,1178615,standard,,unverified,,,437-review-batch117.sql,,review batch 117: no knock back (build)
 852351,Controlled Blast,Rare,404811,teaches-ok,,working (audit),,,,,
-270423,Controlled Burn,Epic,201416,standard,,working (audit),,,,,
-81407,Controlled Burn,Legendary,1176027,standard,,working (audit),,,,,
+270423,Controlled Burn,Epic,201416,standard,,unverified,,,437-review-batch117.sql,,review batch 117: the other Chaos Bolts lengthen Immolate; needs the build
+81407,Controlled Burn,Legendary,1176027,standard,,unverified,,,437-review-batch117.sql,,"review batch 117: Immolate damage and duration, Heating Up! for all Fire, refresh for all ranks (build); spells that use Chaos Bolt, Scorch or Searing Pain modifiers count (build)"
 272765,Controlled Chaos,Epic,200881,standard,,unverified,"review batch 53: fired on every harmful spell hit, instant ones too; with the build only spells with a cast time (not Chaos Bolt) take 2 sec off Chaos Bolt, once per cast",,371-review-batch53.sql; patches/55-talent-fixes.ps1,,
 84575,Controlled Design,Rare,1176158,standard,,working (audit),,,,,
 977763,Controlled Explosion,Epic,1178623,standard,,working (audit),,,,,
@@ -2553,7 +2553,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 281492,Corrupted Blade,Epic,201932,scripted,,working (audit),,,,,
 982043,Corrupted Bomb,Rare,1178813,standard,,working (audit),,,,,
 285943,Corrupted Shiv,Uncommon,201837,scripted,,working (audit),,,,,
-997285,Corrupted Shiv,Epic,132723,standard,,working (audit),,,,,
+997285,Corrupted Shiv,Epic,132723,standard,,unverified,,,437-review-batch117.sql,,"review batch 117: had no trigger, now works"
 982132,Corrupted Wounds,Rare,1178896,standard,,working (audit),,,,,
 978733,Cosmic Reprisal,Epic,1178712,standard,,working (audit),,,,,
 982064,Counterattack,Rare,1178833,standard,,working (audit),,,,,
@@ -2564,9 +2564,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81437,Coward's Bane,Epic,1176036,standard,,unverified,proc rows + facing-away check (review batch 41),,359-review-batch41.sql,,
 281983,Coward's Bane,Epic,202001,standard,,unverified,proc rows + facing-away check (review batch 41),,359-review-batch41.sql,,
 1180740,Crackling Flames,Epic,201541,standard,,working (audit),,,,,
-965319,Crackling Thunder,Epic,1178495,standard,,working (audit),,,,,
-1585080,Crackling Thunder,Epic,201225,standard,,working (audit),,,,,
-283571,Crackling Thunder,Epic,202098,standard,,working (audit),,,,,
+965319,Crackling Thunder,Epic,1178495,standard,,unverified,,,437-review-batch117.sql,,"review batch 117: had no working trigger, now works"
+1585080,Crackling Thunder,Epic,201225,standard,,unverified,,,437-review-batch117.sql,,"review batch 117: answers the stock Thunder Clap, attack power, extra threat"
+283571,Crackling Thunder,Epic,202098,standard,,unverified,,,437-review-batch117.sql,,review batch 117: extra threat
 270927,Crazy Cultist,Epic,201625,standard,,working (audit),,,,,
 84529,Crazy Cultist,Legendary,1176116,standard,,working (audit),,,,,
 1568195,Crazy Cultist,Legendary,200887,standard,,working (audit),,,,,
@@ -3494,7 +3494,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 978208,Fingers of Death,Legendary,1178678,standard,,unverified,review batch 63: Fingers of Death now comes with Fingers of Frost only through spell_wcme_b63b_fingers_of_frost for holders of this enchant (the talent no longer grants it to everyone); none from the talent between the restart and the build,,381-review-batch63.sql; patches/55-talent-fixes.ps1,,
 944543,Fingers of Frost,Rare,1175868,standard,,working (audit),,,,,
 271317,Fingers of Light,Epic,200721,standard,,working (audit),,,,,
-278093,Fire Arsenal,Epic,202413,scripted,,working (audit),,,,,
+278093,Fire Arsenal,Epic,202413,scripted,,unverified,,,437-review-batch117.sql,,review batch 117: answers Controlled Blast
 1583447,Fire Attunement,Epic,200951,standard,,working (audit),,,,,
 84665,Fire Bug,Epic,1176205,standard,,working (audit),,,,,
 1583491,Fire Fire Fireball,Epic,201182,scripted,,working (audit),,,,,
@@ -4572,7 +4572,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 270362,Infecting Strikes,Uncommon,201409,standard,,working (audit),,,,,
 1588250,Inferno,Epic,201072,scripted,,working (audit),,,,,
 850213,Inferno Barrier,Epic,405210,teaches-ok,,unverified,"review batch 35: teaches Inferno Barrier, which now burns attackers on any direct hit plus 0.1 Spirit; needs the build",,354-review-batch35.sql; patches/55-talent-fixes.ps1,,
-270426,Infinite Burn,Epic,201414,standard,,working (audit),,,,,
+270426,Infinite Burn,Epic,201414,standard,,unverified,,,437-review-batch117.sql,,"review batch 117: Pure Chaos Bolt, Chaos Burn, Scorched Earth and Perilous Pain count; needs the build"
 979046,Infused Energy,Epic,132245,standard,,working (audit),,,,,
 1585312,Infused Gems,Epic,201235,scripted,,working (audit),,,,,
 965499,Infused Gems,Epic,1178525,standard,,working (audit),,,,,

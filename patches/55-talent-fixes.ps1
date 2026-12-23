@@ -49017,3 +49017,416 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 117 group A (23 Dec 2026). Its sql/enchants file (437) holds the data half.
+# - Clean Pass (277485): the bleed's full damage means all of its ticks, not only those still to come. Its hit now also
+#   takes what each tick would have taken: the target's damage taken bonuses and Bullseye!'s doubling (272132). The
+#   Zandalari Glaive (a Glaive Toss by its class flag) consumes the bleed too.
+# - Cleric's Light, Epic enchant 983590: only its own Cleric's Light (983591) sets it off, and Guiding Heal comes only
+#   with rank 3 of Holy Guidance.
+# - Collective Conscious (282029, Epic 81468): the mana also reaches a Hero whose form or stance hides the mana bar, and
+#   only a Tranquility sets off the Epic.
+# - Combat Medic, Epic enchant 977941: every bandage tick raises the later ticks on that patient by 10%.
+Write-Host "Patch: ability review batch 117 group A (Clean Pass, Cleric's Light, Collective Conscious, Combat Medic)"
+& {
+function Edit-B117A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B117A 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    @(@'
+            NameOf(info).starts_with("Glaive Toss") && damage && damage->GetDamage() &&
+'@, @'
+            // Wildcard (patch 55): the flag of Glaive Toss, which the Zandalari Glaive shares (review batch 117)
+            (NameOf(info).starts_with("Glaive Toss") ||
+                (info->SpellFamilyName == SPELLFAMILY_HUNTER && (info->SpellFamilyFlags[2] & 0x1000000))) &&
+            damage && damage->GetDamage() &&
+'@),
+    @(@'
+        int64 const ticks = std::max<int64>(0, int64(bleed->GetTotalTicks()) - bleed->GetTickNumber());
+        int64 const remaining = std::min<int64>(int64(std::max(bleed->GetAmount(), 0)) * ticks,
+            std::numeric_limits<int32>::max());
+        int64 const boosted = remaining * (100 + int64(effect->GetAmount())) / 100;
+'@, @'
+        // Wildcard (patch 55): the whole bleed, each tick as it would have hit (review batch 117). The helper 277486
+        // takes no bonuses of its own, so Bullseye! and the target's damage taken bonuses are added here.
+        constexpr uint32 bullseyeAura = 272132;
+        int64 const ticks = std::max<int64>(0, bleed->GetTotalTicks());
+        uint32 tick = uint32(std::max(bleed->GetAmount(), 0));
+        if (AuraEffect const* bullseye = owner->GetAuraEffect(bullseyeAura, EFFECT_1))
+            if (bullseye->GetId() == bullseyeAura && bullseye->GetAmount() > 0)
+                tick += CalculatePct(tick, bullseye->GetAmount());
+        tick = target->SpellDamageBonusTaken(owner, bleed->GetSpellInfo(), tick, DOT);
+        int64 const full = std::min<int64>(int64(tick) * ticks, std::numeric_limits<int32>::max());
+        int64 const boosted = full * (100 + int64(effect->GetAmount())) / 100;
+'@),
+    @(@'
+        if (!target || !healer || !healer->IsPlayer() || !info || info->Mechanic != MECHANIC_BANDAGE ||
+            !healer->HasAura(283949))
+            return;
+        if (Aura* stack = target->GetAura(283951, healer->GetGUID()))
+        {
+            int32 const amount = stack->GetSpellInfo()->Effects[EFFECT_1].CalcValue(healer);
+            AddPct(heal, amount * stack->GetStackAmount());
+        }
+'@, @'
+        if (!target || !healer || !healer->IsPlayer() || !info || info->Mechanic != MECHANIC_BANDAGE)
+            return;
+        // Wildcard (patch 55): the talent's stacks and those of the Epic enchant 977941 (review batch 117)
+        int32 bonus = 0;
+        for (auto const& [medic, stacks] : { std::pair<uint32, uint32>{ 283949, 283951 }, { 977941, 977942 } })
+            if (healer->HasAura(medic))
+                if (Aura* stack = target->GetAura(stacks, healer->GetGUID()))
+                    bonus += stack->GetSpellInfo()->Effects[EFFECT_1].CalcValue(healer) * stack->GetStackAmount();
+        if (bonus > 0)
+            AddPct(heal, bonus);
+'@),
+    @(@'
+        if (info->Id == 283951 && info->Effects[EFFECT_1].IsAura(SPELL_AURA_ADD_PCT_MODIFIER))
+'@, @'
+        if ((info->Id == 283951 || info->Id == 977942) && info->Effects[EFFECT_1].IsAura(SPELL_AURA_ADD_PCT_MODIFIER))
+'@),
+    @(@'
+        if (caster && target && caster->IsPlayer() && caster->HasAura(283949))
+            target->RemoveAurasDueToSpell(283951, caster->GetGUID());
+'@, @'
+        if (caster && target && caster->IsPlayer() && caster->HasAura(283949))
+            target->RemoveAurasDueToSpell(283951, caster->GetGUID());
+        // Wildcard (patch 55): the Epic enchant's own stacks (review batch 117)
+        if (caster && target && caster->IsPlayer() && caster->HasAura(977941))
+            target->RemoveAurasDueToSpell(977942, caster->GetGUID());
+'@)
+)
+
+Edit-B117A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @(@'
+    if (unitTarget->IsPlayer() && !unitTarget->HasActivePowerType(POWER_MANA) &&
+        !m_spellInfo->HasAttribute(SPELL_ATTR7_ONLY_IN_SPELLBOOK_UNTIL_LEARNED))
+        return;
+'@, @'
+    if (unitTarget->IsPlayer() && !unitTarget->HasActivePowerType(POWER_MANA) &&
+        !m_spellInfo->HasAttribute(SPELL_ATTR7_ONLY_IN_SPELLBOOK_UNTIL_LEARNED) &&
+        // Wildcard (patch 55): Collective Conscious' mana, for a Hero in every form and stance (review batch 117)
+        !((m_spellInfo->Id == 282030 || m_spellInfo->Id == 81469) && unitTarget->getClass() == CLASS_HERO))
+        return;
+'@)
+)
+
+Edit-B117A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+class spell_wcme_b64a_benediction_party : public SpellScript
+'@, @'
+// Wildcard (patch 55): three Epic enchants of review batch 117 group A. Its sql/enchants rows bind the scripts.
+namespace WcmeB117A
+{
+static constexpr uint32 EpicClericsLight = 983591;
+static constexpr uint32 HolyGuidanceRank3 = 31839;
+static constexpr uint32 EpicMedicStack = 977942;
+}
+
+class spell_wcme_b117a_clerics_light : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b117a_clerics_light);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && spell->Id == WcmeB117A::EpicClericsLight && eventInfo.GetHealInfo();
+    }
+
+    void NeedCapstone(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        if (!GetTarget()->HasAura(WcmeB117A::HolyGuidanceRank3))
+            PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b117a_clerics_light::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b117a_clerics_light::NeedCapstone, EFFECT_1,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b117a_collective_conscious : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b117a_collective_conscious);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && spell->SpellName[LOCALE_enUS] && eventInfo.GetHealInfo() &&
+            std::string_view(spell->SpellName[LOCALE_enUS]) == "Tranquility";
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b117a_collective_conscious::CheckProc);
+    }
+};
+
+class spell_wcme_b117a_combat_medic : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b117a_combat_medic);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB117A::EpicMedicStack });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && spell->Mechanic == MECHANIC_BANDAGE && eventInfo.GetHealInfo() && eventInfo.GetActionTarget();
+    }
+
+    void StackOnPatient(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        GetTarget()->AddAura(WcmeB117A::EpicMedicStack, eventInfo.GetActionTarget());
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b117a_combat_medic::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b117a_combat_medic::StackOnPatient, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b64a_benediction_party : public SpellScript
+'@),
+    @(@'
+    new wcme_b64a_hooks();
+'@, @'
+    new wcme_b64a_hooks();
+    RegisterSpellScript(spell_wcme_b117a_clerics_light);
+    RegisterSpellScript(spell_wcme_b117a_collective_conscious);
+    RegisterSpellScript(spell_wcme_b117a_combat_medic);
+'@)
+)
+}
+
+# Ability review batch 117, group B (23 Dec 2026).
+# - Consecrated Weapon (200819 to 200827): melee abilities of every class deal the Holy damage, not only paladin ones,
+#   and the hand that carries the imbue counts, so an off-hand imbue answers off-hand swings at that weapon's speed.
+# - Controlled Blast (977724, 283713): Blast Wave no longer knocks back, as their text says.
+# - Controlled Burn (81407): Chaos Bolt refreshes every rank and copy of Immolate, not only rank 1; the spells that use
+#   Chaos Bolt, Scorch or Searing Pain modifiers count as those, for 270423 and Infinite Burn (270426) too.
+# - Corrupted Shiv (997285): applies Corruption only when its owner has learned it.
+# - Consecrated Zeal (1584023): its holy ground (1584024) helps only its owner; the talent (283251) counts Emanating
+#   Light, whose damage is named Consecration (Emanate).
+Write-Host 'Ability review batch 117 group B'
+& {
+function Edit-B117B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B117B 'core/src/server/coa/AscensionWildcardConsecratedWeapon.cpp' @(
+    @(@'
+#include "ScriptMgr.h"
+'@, @'
+#include "Item.h"
+#include "Player.h"
+#include "ScriptMgr.h"
+'@),
+    @(@'
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+'@, @'
+    // Wildcard (patch 55): the hand that carries the imbue (review batch 117).
+    WeaponAttackType ImbuedHand() const
+    {
+        Player const* player = GetTarget()->ToPlayer();
+        ObjectGuid const itemGuid = GetAura()->GetCastItemGUID();
+        if (!player || !itemGuid)
+            return BASE_ATTACK;
+        Item const* item = player->GetItemByGuid(itemGuid);
+        return item && item->IsEquipped() ? Player::GetAttackBySlot(item->GetSlot()) : MAX_ATTACK;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+'@),
+    @(@'
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell)
+            return damage->GetAttackType() == BASE_ATTACK;
+        return spell->SpellFamilyName == SPELLFAMILY_PALADIN;
+'@, @'
+        // Wildcard (patch 55): melee abilities of every class count, with the imbued hand (review batch 117).
+        switch (ImbuedHand())
+        {
+            case BASE_ATTACK:
+                return (eventInfo.GetTypeMask() & PROC_FLAG_DONE_MAINHAND_ATTACK) != 0;
+            case OFF_ATTACK:
+                return (eventInfo.GetTypeMask() & PROC_FLAG_DONE_OFFHAND_ATTACK) != 0;
+            default:
+                return false;
+        }
+'@),
+    @(@'
+caster->GetAttackTime(BASE_ATTACK) / 1000.0f;
+'@, @'
+caster->GetAttackTime(ImbuedHand() == OFF_ATTACK ? OFF_ATTACK : BASE_ATTACK) /
+            1000.0f;
+'@)
+)
+
+Edit-B117B 'core/src/server/scripts/Spells/spell_mage.cpp' @(
+    , @(@'
+        if (GetCaster()->HasAuraOrTwin(SPELL_MAGE_GLYPH_OF_BLAST_WAVE))
+'@, @'
+        // Wildcard (patch 55): so do the Controlled Blast enchants (review batch 117).
+        if (GetCaster()->HasAuraOrTwin(SPELL_MAGE_GLYPH_OF_BLAST_WAVE) || GetCaster()->HasAura(977724) ||
+            GetCaster()->HasAura(283713))
+'@)
+)
+
+Edit-B117B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+    static constexpr uint32 IMMOLATE_REFRESH = 981407;
+'@, @'
+    static constexpr uint32 IMMOLATE_FLAG = 0x4;
+
+    // Wildcard (patch 55): the class flags also name the spells that use those modifiers, such as Pure Chaos Bolt,
+    // Chaos Burn, Chaos Meteor, Scorched Earth and Perilous Pain (review batch 117).
+    static bool IsChaosBolt(SpellInfo const* spell)
+    {
+        return WcmeNamed(spell, "Chaos Bolt") ||
+            (spell->SpellFamilyName == SPELLFAMILY_WARLOCK && (spell->SpellFamilyFlags[1] & 0x20000));
+    }
+
+    static bool IsScorch(SpellInfo const* spell)
+    {
+        return WcmeNamed(spell, "Scorch") || (spell->SpellFamilyName == SPELLFAMILY_MAGE &&
+            (spell->SpellFamilyFlags[0] & 0x10) && spell->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE));
+    }
+
+    static bool IsSearingPain(SpellInfo const* spell)
+    {
+        return WcmeNamed(spell, "Searing Pain") ||
+            (spell->SpellFamilyName == SPELLFAMILY_WARLOCK && (spell->SpellFamilyFlags[0] & 0x100));
+    }
+'@),
+    @(@'
+            if (WcmeNamedAny(spell, { "Chaos Bolt", "Incinerate", "Searing Pain", "Scorch" }))
+                owner->CastSpell(owner, CONTROLLED_BURN, true);
+'@, @'
+            if (IsChaosBolt(spell) || WcmeNamed(spell, "Incinerate") || IsSearingPain(spell) || IsScorch(spell))
+                owner->CastSpell(owner, CONTROLLED_BURN, true);
+'@),
+    @(@'
+        else if (WcmeNamed(spell, "Scorch") && WcmeHasAnyAuraFrom(target, owner, { 17962, 17964,
+'@, @'
+        else if (IsScorch(spell) && WcmeHasAnyAuraFrom(target, owner, { 17962, 17964,
+'@),
+    @(@'
+        if (WcmeNamed(spell, "Chaos Bolt"))
+            owner->CastSpell(target, IMMOLATE_REFRESH, true);
+'@, @'
+        if (IsChaosBolt(spell))
+        {
+            // Wildcard (patch 55): every rank and copy, Elemental Immolate too, not only rank 1 (review batch 117)
+            for (AuraEffect const* periodic : target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+                if (periodic->GetCasterGUID() == owner->GetGUID() &&
+                    periodic->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_WARLOCK &&
+                    (periodic->GetSpellInfo()->SpellFamilyFlags[0] & IMMOLATE_FLAG))
+                    periodic->GetBase()->RefreshDuration();
+        }
+'@)
+)
+
+Edit-B117B 'core/src/server/coa/AscensionSkillcardProcRules.h' @(
+    , @(@'
+        case 283251: return event.Damage && named("Consecration");
+'@, @'
+        // Wildcard (patch 55): Emanating Light uses Consecration's modifiers (review batch 117).
+        case 283251: return event.Damage && (named("Consecration") || named("Consecration (Emanate)"));
+'@)
+)
+
+Edit-B117B 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    , @(@'
+        std::string_view const name = ReconstructionName(info);
+        bool const periodic = event.GetTypeMask() & PROC_FLAG_DONE_PERIODIC;
+        if (GetId() == 270423)
+            return (!periodic && name == "Chaos Bolt") ||
+'@, @'
+        std::string_view const name = ReconstructionName(info);
+        bool const periodic = event.GetTypeMask() & PROC_FLAG_DONE_PERIODIC;
+        // Wildcard (patch 55): the class flags also name the spells that use those modifiers, such as Pure Chaos Bolt,
+        // Chaos Burn, Scorched Earth and Perilous Pain (review batch 117).
+        bool const warlock = info->SpellFamilyName == SPELLFAMILY_WARLOCK;
+        bool const chaosBolt = name == "Chaos Bolt" || (warlock && (info->SpellFamilyFlags[1] & 0x20000));
+        if (!periodic && GetId() == 270426 && (chaosBolt || (warlock && (info->SpellFamilyFlags[0] & 0x100)) ||
+            (info->SpellFamilyName == SPELLFAMILY_MAGE && (info->SpellFamilyFlags[0] & 0x10))))
+            return true;
+        if (GetId() == 270423)
+            return (!periodic && chaosBolt) ||
+'@)
+)
+
+Edit-B117B 'core/src/server/coa/AscensionMysticEnchantScripts.cpp' @(
+    , @(@'
+        if (Unit* target = eventInfo.GetActionTarget(); target && target != caster)
+            caster->CastSpell(target, CorruptionRank(caster), true);
+'@, @'
+        // Wildcard (patch 55): the Epic Corrupted Shiv (997285) asks for a learned Corruption (review batch 117).
+        uint32 const corruption = CorruptionRank(caster);
+        if (GetId() == 997285 && (!caster->ToPlayer() || !caster->ToPlayer()->HasSpell(corruption)))
+            return;
+        if (Unit* target = eventInfo.GetActionTarget(); target && target != caster)
+            caster->CastSpell(target, corruption, true);
+'@)
+)
+
+Edit-B117B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 117 group B (23 Dec 2026). Its sql/enchants rows bind the script.
+namespace WcmeB117B
+{
+// Consecrated Zeal (1584024): the holy ground helps only the player who made it.
+class spell_wcme_b117b_consecrated_zeal_ground : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b117b_consecrated_zeal_ground);
+
+    bool IsOwner(Unit* target)
+    {
+        return target && target->GetGUID() == GetCasterGUID();
+    }
+
+    void Register() override
+    {
+        DoCheckAreaTarget += AuraCheckAreaTargetFn(spell_wcme_b117b_consecrated_zeal_ground::IsOwner);
+    }
+};
+}
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(WcmeB117B::spell_wcme_b117b_consecrated_zeal_ground);
+'@)
+)
+}

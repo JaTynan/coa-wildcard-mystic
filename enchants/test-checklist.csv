@@ -161,7 +161,6 @@ file,spell,name,scroll item,test type,commands,expected,result
 006,852264,Carnage Incarnate,404724,teach,".aura 852264, open your spellbook (once per family: .additem 404724 and use the altar instead)",the taught spell is in your spellbook and works,
 006,997020,Chaos Burn,132673,teach,".aura 997020, open your spellbook (once per family: .additem 132673 and use the altar instead)",the taught spell is in your spellbook and works,pass
 006,954235,Chaos Meteor,1178446,teach,".aura 954235, open your spellbook (once per family: .additem 1178446 and use the altar instead)",the taught spell is in your spellbook and works,"damage and cast work; no meteor visual, only the ground marker"
-006,983590,Cleric's Light,100147,teach,".aura 983590, open your spellbook (once per family: .additem 100147 and use the altar instead)",the taught spell is in your spellbook and works,
 006,1573649,Cremation,1013982,teach,".aura 1573649, open your spellbook (once per family: .additem 1013982 and use the altar instead)",the taught spell is in your spellbook and works,pass (with Living Bomb)
 006,977727,Crimson Champion,1178617,teach,".aura 977727, open your spellbook (once per family: .additem 1178617 and use the altar instead)",the taught spell is in your spellbook and works,pass (duel)
 006,997076,Curse of the Swamp Witch,132720,teach,".aura 997076, open your spellbook (once per family: .additem 132720 and use the altar instead)",the taught spell is in your spellbook and works,pass

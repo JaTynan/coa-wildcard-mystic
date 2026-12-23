@@ -351,3 +351,7 @@ def bone_spear_text(client_text):
 
 
 TEXTS.update({spell: {170: bone_spear_text} for spell in range(286428, 286434)})
+
+# Clear Mind's Epic enchant (977761; review batch 117): the text read the lower mana cost from the extra charge (1) and
+# not from its own third effect (10).
+TEXTS[977761] = {170: lambda client_text: replace_once(client_text, '$s1% mana', '$s3% mana')}

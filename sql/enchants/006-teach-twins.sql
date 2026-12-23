@@ -10,6 +10,7 @@
 -- Nor does Locust Shot (851992) teach its twin's 1569208 (22 Dec 2026): its own Locust Shot (903092) works.
 -- Nor does the Legendary Astral Storm (832617) teach its twin's 1569011 (23 Dec 2026): it turns Thunderstorm into its own
 -- Astral Storm (832616), sql 435.
+-- Nor does the Epic Cleric's Light (983590) teach its twin's 285309 (23 Dec 2026): its own (983591) works, sql 437.
 INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
 (983165, 1589093, 'Absolute Zero teaches Absolute Zero, as twin 1591127 does'),
 (982545, 1587933, 'Arcanist''s Explosion teaches Arcanist''s Explosion, as twin 1591112 does'),
@@ -21,7 +22,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (84377, 1582316, 'Burst of Thorns teaches Burst of Thorns, as twin 1591036 does'),
 (997020, 1590292, 'Chaos Burn teaches Chaos Burn, as twin 1591152 does'),
 (954235, 1584421, 'Chaos Meteor teaches Chaos Meteor, as twin 1591081 does'),
-(983590, 285309, 'Cleric''s Light teaches Cleric''s Light, as twin 852409 does'),
 (997076, 1590319, 'Curse of the Swamp Witch teaches Curse of the Swamp Witch, as twin 1591135 does'),
 (814183, 283169, 'Death Mark teaches Death Mark, as twin 852344 does'),
 (977940, 1586069, 'Demonic Mind teaches Demonic Mind, as twin 1591064 does'),
