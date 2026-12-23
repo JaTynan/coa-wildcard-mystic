@@ -6,6 +6,7 @@
 -- (272031), which works (file 409), so players had two.
 -- Carnage Incarnate (852264) no longer teaches its twin's spell 1576573 (3 Dec 2026, taught-spell doubles option 1):
 -- its own Carnage Incarnate (276203) now does its whole tooltip (patch 55, sql 217).
+-- Nor does Chosen of Elune (1398174) teach its twin's 278075 (23 Dec 2026): its own spell 2110051 works (review batch 116).
 -- Nor does Locust Shot (851992) teach its twin's 1569208 (22 Dec 2026): its own Locust Shot (903092) works.
 -- Nor does the Legendary Astral Storm (832617) teach its twin's 1569011 (23 Dec 2026): it turns Thunderstorm into its own
 -- Astral Storm (832616), sql 435.
@@ -89,7 +90,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (977928, 273955, 'Stormhammer teaches Stormhammer, as twin 852224 does'),
 (965245, 1570042, 'Time Warp teaches Time Warp, as twin 1590918 does'),
 (965337, 1571219, 'Warcry teaches Warcry, as twin 1590923 does'),
-(1398174, 278075, 'Chosen of Elune teaches Chosen of Elune, as twin 852305 does'),
 (1573649, 278067, 'Cremation teaches Cremation, as twin 852304 does'),
 (1180002, 277847, 'Shadow Blades teaches Shadow Blades, as twin 852294 does'),
 (977967, 911800, 'Shadow Counter teaches Shadow Counter, as twin 852138 does'),

@@ -93,6 +93,8 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 (-1147258, 0, 5, 0x00000000, 0x00800000, 0, 0, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0);
 -- Core binding that the batch 77 file removes (stock Mocking Blow's no damage on taunt-immune targets).
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (694, 'spell_warr_mocking_blow');
+-- Review batch 116 takes this core binding off Celestial Fury's burst (its bonus counted twice), put back here.
+INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (285541, 'spell_wildcard_skillcard_damage');
 -- Rows we add inside the core's group 1088 (review batch 78 group B: Battle Shout and Blessing of Might with the other
 -- Strength and Agility buffs).
 DELETE FROM `spell_group` WHERE `id` = 1088 AND `spell_id` IN (-1002, -1003, 6673, 19740, 25782);
@@ -180,6 +182,8 @@ UPDATE `coa_mystic_enchant_proc` SET `conditions` = '', `consume_aura` = '' WHER
 UPDATE `coa_mystic_enchant_proc` SET `requires_aura` = '' WHERE `enchant_spell` = 273891 AND `effect` = 1 AND `rule` = 0;
 -- The core's Pack Alpha (1579878) rule (file 346 limits it to targets that are not players), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 1579878 AND `effect` = 0 AND `rule` = 0;
+-- Charged Tides, Reborn copy (review batch 116).
+UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 1589331 AND `effect` = 0 AND `rule` = 0;
 -- The core's Blink and you'll miss it! rule (batch 39 group B counts every school, creatures only), as the core
 -- ships it.
 UPDATE `coa_mystic_enchant_proc` SET `school_mask` = 126, `conditions` = '' WHERE `enchant_spell` = 272185 AND
@@ -198,7 +202,7 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
     'Focused Fire (enchant 1135030): all damage +2% while your pet is out');
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
--- 426, 428, 429, 431, 434 and 435), listed in wcme_owned as core_script.
+-- 426, 428, 429, 431, 434, 435 and 436), listed in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',

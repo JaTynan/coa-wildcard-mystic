@@ -275,8 +275,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 851995,Burning Slam,Rare,404455,teaches-needs-code,teaches a broken spell,unverified,review batch 83: teaches its own Burning Slam (903120) only; 903244 teach removed (008),,401-review-batch83.sql; patches/55-talent-fixes.ps1,,
 850138,Caltrops,Epic,405047,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
 852264,Carnage Incarnate,Rare,404724,teaches-needs-code,teaches a broken spell,unverified,"teach of 1576573 removed (006, option 1); bear-form doubling scripted in patch 55 wave 1 B (needs the build), damage split among targets in file 317",1590982,006-teach-twins.sql,,
-850098,Champion of the Sun,Epic,405087,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
-1398174,Chosen of Elune,Legendary,200066,teaches-needs-code,teaches a broken spell,live,"teaches spell 278075, as its twin does (wcme_enchant_teach)",852305,006-teach-twins.sql,,
+850098,Champion of the Sun,Epic,405087,teaches-needs-code,teaches a broken spell,unverified,,,436-review-batch116.sql,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing; review batch 116: the spell it teaches works; the old note calls it broken"
+1398174,Chosen of Elune,Legendary,200066,teaches-needs-code,teaches a broken spell,unverified,own effect; no longer linked to its twin,,436-review-batch116.sql,,review batch 116: does its own effects; no longer teaches its twin's spell; the addon shows its own text
 852310,Conduit,Rare,404770,teaches-needs-code,teaches a broken spell,unverified,"review batch 34: teaches Conduit rank 1 278408 only (the core's own teach), which now eats Lightning Shield and lasts longer per charge on every rank and scales with spell power and attack power (278407 teach row removed from file 008); needs the build",,008-teach-namesakes.sql; 353-review-batch34.sql; patches/55-talent-fixes.ps1,,
 1573649,Cremation,Legendary,1013982,teaches-needs-code,teaches a broken spell,unverified,review batch 87: the taught Cremation takes the Reborn spells too,852304,405-review-batch87.sql; patches/55-talent-fixes.ps1,,not tested since review batch 87
 852455,Death Tap,Rare,404915,teaches-needs-code,teaches a broken spell,unverified,"patch C3: script on 288800, 10% max health for a Death Rune; needs the build (audit 12 Dec 2026)",,patches/C3-dk-enchant-fixes.ps1,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; the taught spell is now scripted by patch C3"
@@ -2397,8 +2397,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982024,Breaking Waves,Rare,1178795,standard,,working (audit),,,,,
 850119,Breath of Neltharion,Epic,405118,teaches-ok,,working (audit),,,,,
 852459,Breath of Sindragosa,Rare,404919,teaches-ok,,working (audit),,,,,
-978708,Bright Lights,Epic,1178703,standard,,working (audit),,,,,
-283993,Bright Lights,Epic,202136,standard,,working (audit),,,,,
+978708,Bright Lights,Epic,1178703,standard,,unverified,,,436-review-batch116.sql,,"review batch 116: had no trigger; now has rule, proc row and script"
+283993,Bright Lights,Epic,202136,standard,,unverified,,,436-review-batch116.sql,,review batch 116: second version of Holy Fire added
 852169,Brilliant Bloodstrike,Rare,404629,teaches-ok,,working (audit),,,,,
 982032,Broil,Rare,1178803,standard,,working (audit),,,,,
 1180980,Brutal Execution,Epic,201579,standard,,working (audit),,,,,
@@ -2426,13 +2426,13 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1334484,Careful Aim,Rare,1013868,standard,,working (audit),,,,,
 1590982,Carnage Incarnate,Legendary,200262,teaches-ok,,working (audit),,,,,
 852265,Carnage Rend,Rare,404725,teaches-ok,,working (audit),,,,,
-92574,Carrion Swarm,Epic,132715,teaches-ok,,working (audit),,,,,
-852338,Carrion Swarm,Rare,404798,teaches-ok,,working (audit),,,,,
+92574,Carrion Swarm,Epic,132715,teaches-ok,,unverified,,,436-review-batch116.sql,,review batch 116: same
+852338,Carrion Swarm,Rare,404798,teaches-ok,,unverified,,,436-review-batch116.sql,,"review batch 116: teaches Carrion Swarm, now with its spell and attack power share"
 852233,Cat-a-clysm,Rare,404693,teaches-ok,,working (audit),,,,,
 917778,Cataclysm,Rare,1175756,standard,,unverified,review batch 74: Its damage bonus now also counts for Inferno's impact (22703); the mask only had an unused Inferno spell,,392-review-batch74.sql,,
 1317780,Cataclysm,Rare,1013767,standard,,working (audit),,,,,
 1180500,Cataclysmic Burst,Legendary,201459,standard,,working (audit),,,,,
-1578857,Cataclysmic Sundering,Epic,201413,standard,,working (audit),,,,,
+1578857,Cataclysmic Sundering,Epic,201413,standard,,unverified,,,436-review-batch116.sql,,"review batch 116: the cooldown cut, instant Lava Burst and no stun need the build"
 934462,Catlike Reflexes,Rare,1175852,standard,,working (audit),,,,,
 84725,Caustic,Epic,1176235,standard,,working (audit),,,,,
 1181410,Cauterize,Artifact,202588,standard,,working (audit),,,,,
@@ -2455,8 +2455,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982126,Chaotic Scream,Rare,1178891,standard,,working (audit),,,,,
 278155,Charged Ice,Epic,202441,standard,,working (audit),,,,,
 283374,Charged Thunder,Uncommon,201715,standard,,working (audit),,,,,
-983500,Charged Tides,Epic,134865,standard,,working (audit),,,,,
-1589331,Charged Tides,Epic,201311,standard,,working (audit),,,,,
+983500,Charged Tides,Epic,134865,standard,,unverified,,,436-review-batch116.sql,,"review batch 116: did nothing before; rules and proc row added, Spirit requirement needs the build"
+1589331,Charged Tides,Epic,201311,standard,,unverified,,,436-review-batch116.sql,,"review batch 116: stacks are used up, monsters only, original spells count"
 81310,Charged Up,Epic,1176005,standard,,working (audit),,,,,
 852235,Charred Bite,Rare,404695,teaches-ok,,working (audit),,,,,
 1589486,Chasin' the Rush,Legendary,201002,scripted,,working (audit),,,,,
@@ -2467,7 +2467,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982058,Chimera Crawlies,Rare,1178827,standard,,working (audit),,,,,
 852305,Chosen of Elune,Rare,404765,teaches-ok,,working (audit),,,,,
 851986,Cinder Strike,Rare,404446,teaches-ok,,working (audit),,,,,
-850101,Circle of Fire,Epic,405116,teaches-ok,,working (audit),,,,,
+850101,Circle of Fire,Epic,405116,teaches-ok,,unverified,,,436-review-batch116.sql,,"review batch 116: one hit per enemy, with its power share"
 1568799,Circle of Life,Epic,200479,standard,,working (audit),,,,,
 852200,Circle of Life,Rare,404660,teaches-ok,,working (audit),,,,,
 850155,Circle of Valor,Epic,405082,teaches-ok,,working (audit),,,,,
