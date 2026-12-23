@@ -136,6 +136,5 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 1583492,Fire Fire Fireball (counter),0x15550,0,0x0,0,100,"replaced 23 Dec (file 440): a plain counter now; restored by 000-reset",
 283635,Fired Up (buff),0x15510,100,0x11110,100,100,"replaced 23 Dec (file 440): used up by the next direct Fire cast; restored by 000-reset",
 53817,Maelstrom Weapon (buff),0x0,0,0x0,0,100,"replaced 24 Dec (file 445): Lava Burst and every other spell it speeds up use it up; restored by 000-reset",
-271051,Martial Crescendo,0x50110,100,0x51150,100,100,"replaced 24 Dec (file 445): strikes through a second spell and triggered magic count; restored by 000-reset",
-271020,Tools of War,0x50110,100,0x51150,100,100,"replaced 24 Dec (file 449): wand and class-less magic damage clears the stacks; restored by 000-reset",
-277588,Thousand Cuts,0x51114,100,0x51154,100,100,"replaced 24 Dec (file 449): Physical versions of Hurricane count; restored by 000-reset",
+63611,Blood Presence (heal),0x0,0,0x0,0,100,"replaced 24 Dec (file 450): heals on every target, not only those worth experience or honor; restored by 000-reset",
+284460,Tribal Rage,0x51114,100,0x11014,100,100,"replaced 24 Dec (file 450): ranged critical hits no longer extend it; restored by 000-reset",

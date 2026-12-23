@@ -209,7 +209,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 978758,Focused Burst,Epic,1178719,needs-code,modifier on a placeholder,live,"teaches spell 1586444, as its twin does (wcme_enchant_teach)",1591066,006-teach-twins.sql,,
 954326,Forbidden Technique,Legendary,1178451,needs-code,modifier on a placeholder,live,own design scripted (spell_wcme_forbidden_technique; no longer teaches twin spell 271981),,041-kits-3.sql,,
 92249,Frosty Charge,Epic,131041,needs-code,modifier on a placeholder,live,action: Charge also deals Frosty Charge damage,,007-enchant-actions.sql (part 1),,
-81467,Guardians of the Grove,Legendary,1176046,needs-code,modifier on a placeholder,live,action: Swiftmend takes 6 sec off Force of Nature,,007-enchant-actions.sql (part 1),,
+81467,Guardians of the Grove,Legendary,1176046,needs-code,modifier on a placeholder,unverified,action: Swiftmend takes 6 sec off Force of Nature,,007-enchant-actions.sql (part 1); 450-review-batch130.sql,,review batch 130: Swiftmend shortens Call Fungarians too
 982650,Herod's Legacy,Epic,132595,needs-code,modifier on a placeholder,live,"teaches spell 1588110, as its twin does (wcme_enchant_teach)",1591099,006-teach-twins.sql,,
 92568,Hour of Judgement,Epic,132714,needs-code,modifier on a placeholder,live,"teaches spell 1583252, as its twin does (wcme_enchant_teach)",1591046,006-teach-twins.sql,,
 997242,Hydra's Venom,Epic,132701,needs-code,modifier on a placeholder,live,"teaches spell 1590575, as its twin does (wcme_enchant_teach)",1591162,006-teach-twins.sql,,
@@ -387,7 +387,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997120,Vampiric Bite,Epic,134854,needs-code,transform,live,"teaches spell 1590429, as its twin does (wcme_enchant_teach)",1591138,006-teach-twins.sql,,
 997168,Veil of Shadows,Epic,132690,needs-code,transform,live,"teaches spell 1590499, as its twin does (wcme_enchant_teach)",1591107,006-teach-twins.sql,,
 982490,Winterfall Firebreath,Epic,132435,needs-code,transform,live,"teaches spell 1587697, as its twin does (wcme_enchant_teach)",1591077,006-teach-twins.sql,,
-997294,Zulian Guardian,Epic,132706,needs-code,transform,live,"teaches spell 1590635, as its twin does (wcme_enchant_teach)",1591144,006-teach-twins.sql,,
+997294,Zulian Guardian,Epic,132706,needs-code,transform,unverified,"teaches spell 1590635, as its twin does (wcme_enchant_teach)",1591144,006-teach-twins.sql; 450-review-batch130.sql,,review batch 130: review batch 130: guardians prowl and scale like Feral Spirit wolves (needs the build); haste only with Pack Alpha
 1591156,Black Widow Strike,Epic,554405,unsupported,unsupported effect,live,teaches working Black Widow Strike (1590873) instead (transform),,008-teach-namesakes.sql,,
 1590905,Lava Sweep,Legendary,200174,unsupported,unsupported effect,live,teaches working Lava Sweep (1568910) instead (transform),,008-teach-namesakes.sql,,
 1361222,Armored to the Teeth,Rare,1013976,needs-code,leftover,unverified,,,patch 55,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 106: fixed, awaiting an in-game test"
@@ -2450,7 +2450,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982152,Chained in Fear,Rare,1178915,standard,,working (audit),,,,,
 986000,Champion of Justice,Legendary,1178922,teaches-ok,,working (audit),,,,,
 852448,Champion's Spear,Rare,404908,teaches-ok,,working (audit),,,,,
-979792,Channeled Rage,Epic,1178764,standard,,working (audit),,,,,
+979792,Channeled Rage,Epic,1178764,standard,,unverified,,,450-review-batch130.sql,,"review batch 130: was dead, all parts work now"
 1581729,Chaos Manifesting,Epic,201136,scripted,,working (audit),,,,,
 982126,Chaotic Scream,Rare,1178891,standard,,working (audit),,,,,
 278155,Charged Ice,Epic,202441,standard,,working (audit),,,,,
@@ -5511,7 +5511,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 284468,Shieldsmasher,Epic,202178,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters
 997123,Shieldwall Soldier,Epic,134864,teaches-ok,,working (audit),,,,,
 1122816,Shifting Bark,Epic,200836,standard,,working (audit),,,,,
-1398187,Shimmer,Artifact,200083,teaches-ok,,working (audit),,,,,
+1398187,Shimmer,Artifact,200083,teaches-ok,,unverified,,,450-review-batch130.sql,,"review batch 130: Shimmer it teaches is refused while channeling, as its text says"
 1180600,Shock Tactics,Epic,201516,standard,,working (audit),,,,,
 982013,Shock and Swarm,Rare,1178784,standard,,working (audit),,,,,
 982034,Shocking Cold,Rare,1178804,standard,,working (audit),,,,,
@@ -6177,7 +6177,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1585375,Unstable Void,Epic,201364,standard,,working (audit),,,,,
 99453,Unyielding Faith,Rare,1175659,standard,,working (audit),,,,,
 1325836,Unyielding Faith,Rare,1013845,standard,,working (audit),,,,,
-979730,Upper Hand,Epic,1178737,standard,,working (audit),,,,,
+979730,Upper Hand,Epic,1178737,standard,,unverified,,,450-review-batch130.sql,,"review batch 130: Frost and Snake Trap count, more Rogue abilities get the critical strike"
 284301,Upper Hand,Uncommon,202160,standard,,working (audit),,,,,
 965224,Urgent Touch,Rare,1178464,standard,,working (audit),,,,,
 278460,Ursine Frenzy,Epic,202515,standard,,unverified,review batch 57: CoA Thrash ranks count (live); with the build Mangle (Bear) adds stacks without extending the buff,,375-review-batch57.sql; patches/55-talent-fixes.ps1,,
@@ -6212,7 +6212,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1326016,Vindication,Rare,1013848,standard,,working (audit),,,,,
 850211,Viper's Bite,Epic,405208,teaches-ok,,unverified,review batch 57: with the build the taught spell's strikes add their bleed and poison bonus strikes,,375-review-batch57.sql; patches/55-talent-fixes.ps1,,
 288985,Virulent Dominion,Uncommon,202935,standard,,working (audit),,,,,
-1100800,Viscera,Epic,11880,standard,,working (audit),,,,,
+1100800,Viscera,Epic,11880,standard,,unverified,,,450-review-batch130.sql,,"review batch 130: Thrash (Bear) counts, every Mangle (Bear) is reset"
 277944,Viscera,Epic,202443,standard,,working (audit),,,,,
 931122,Vitality,Rare,1175830,standard,,working (audit),,,,,
 850158,Voice of Bwonsamdi,Epic,405100,teaches-ok,,working (audit),,,,,
@@ -6238,7 +6238,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 272919,Wacky Wizardry,Epic,200899,standard,,unverified,review batch 53: did nothing; with the build offensive Mage casts have a 25% chance to cast a random known Mage spell free,,371-review-batch53.sql; patches/55-talent-fixes.ps1,,
 965442,Wacky Wizardry,Legendary,1178519,standard,,working (audit),,,,,
 1571306,Wacky Wizardry,Legendary,200585,standard,,working (audit),,,,,
-978738,Waking Nightmare,Epic,1178713,standard,,working (audit),,,,,
+978738,Waking Nightmare,Epic,1178713,standard,,unverified,,,450-review-batch130.sql,,"review batch 130: was dead, works now"
 81295,Wanding,Epic,1175996,standard,,working (audit),,,,,
 1580792,Wanding,Epic,201100,standard,,working (audit),,,,,
 281718,Wanding,Epic,201956,standard,,working (audit),,,,,
@@ -6264,7 +6264,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852105,Whirling Storm,Rare,404565,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Off hand follows the main hand; counts as Whirlwind (batch 114)
 272950,Whispers of the Old Gods,Epic,200900,standard,,working (audit),,,,,
 979019,Widowmaker,Epic,201254,scripted,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 448-review-batch128.sql,,review batch 111: counts the elemental Talons too; review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots; review batch 128: Shredding Shot counts
-977828,Wild Aggression,Epic,1178638,standard,,working (audit),,,,,
+977828,Wild Aggression,Epic,1178638,standard,,unverified,,,450-review-batch130.sql,,"review batch 130: review batch 130: had no rule; energy from Mongoose Bite and Savage Blade, buff at full energy (needs the build)"
 283806,Wild Aggression,Epic,202120,standard,,working (audit),,,,,
 1571016,Wild Felfire,Epic,200572,standard,,working (audit),,,,,
 272762,Wild Felfire,Epic,202937,standard,,working (audit),,,,,
@@ -6417,7 +6417,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 781318,Wizard's Whirlwind,Rare,455134,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781312,Wizard's Wing Clip,Rare,455131,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781466,Wizard's Wrath,Rare,455207,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-1567626,Words of Healing,Epic,200860,standard,,working (audit),,,,,
+1567626,Words of Healing,Epic,200860,standard,,unverified,,,450-review-batch130.sql,,"review batch 130: review batch 130: every Borrowed Time counts, Penance damage gains the crit, Flash Heal cuts Penance by 1 sec"
 270526,Words of Healing,Epic,201423,standard,,working (audit),,,,,
 81470,Words of Healing,Legendary,1176048,standard,,working (audit),,,,,
 1567650,Words of Time,Epic,200861,standard,,working (audit),,,,,
@@ -6438,7 +6438,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979769,Zephyr,Epic,1178757,standard,,working (audit),,,,,
 1587220,Zephyr,Epic,201394,standard,,working (audit),,,,,
 284414,Zephyr,Epic,202291,standard,,working (audit),,,,,
-852428,Zulian Guardian,Rare,404888,teaches-ok,,working (audit),,,,,
+852428,Zulian Guardian,Rare,404888,teaches-ok,,unverified,,,450-review-batch130.sql,,review batch 130: review batch 130: guardians prowl and scale like Feral Spirit wolves (needs the build); haste only with Pack Alpha
 1398229,Petrification Totem,Artifact,403541,teaches-ok,,unverified,"review batch 60: teaches Petrification Totem (2306046), whose totem now slows enemies within 8 yards until the petrify (live after a restart)",,378-review-batch60.sql,,
 1398225,Demoralizing Banner,Artifact,403538,teaches-ok,,unverified,"review batch 60: teaches Demoralizing Banner (2305062); no longer stacks with the other banner (live after a restart); with the build you can Intervene to it",,378-review-batch60.sql; patches/55-talent-fixes.ps1,,
 1359089,Improved Spell Reflection,,,,,unverified,,,425-review-batch106.sql,review batch 106: works (untested),
