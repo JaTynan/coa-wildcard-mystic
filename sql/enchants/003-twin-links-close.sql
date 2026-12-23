@@ -28,6 +28,8 @@
 -- does its own text with Tactical Mastery's new Stagger (file 349).
 -- Review batch 115 (23 Dec 2026): Battlemage (81258) no longer links twin 270272 (mage casts that empower warrior
 -- abilities); patch 55 does its own text (file 435).
+-- Review batch 118 (23 Dec 2026): Dominant Word: Shield (81472) no longer links the Epic 270561; patch 55 does its own
+-- text (file 438).
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
 (283140, 1583677, 2, 'WCME: Mass Killing Spree uses twin 1583677 (standard, tooltip 0.69 alike)'),
 (118123, 55440, 2, 'WCME: Glyph of Healing Wave uses twin 55440 (scripted, tooltip 0.68 alike)'),
@@ -35,7 +37,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (81145, 1588250, 2, 'WCME: Inferno uses twin 1588250 (scripted, tooltip 0.66 alike)'),
 (911166, 283032, 2, 'WCME: Providing for Nature uses twin 283032 (standard, tooltip 0.66 alike)'),
 (118033, 54824, 2, 'WCME: Glyph of Swiftmend uses twin 54824 (standard, tooltip 0.62 alike)'),
-(81472, 270561, 2, 'WCME: Dominant Word: Shield uses twin 270561 (standard, tooltip 0.51 alike)'),
 (979761, 1591090, 2, 'WCME: Focal Point uses twin 1591090 (standard, tooltip 0.47 alike)'),
 (282208, 1582341, 2, 'WCME: Armor of Faith uses twin 1582341 (scripted, tooltip 0.46 alike)'),
 (81522, 282123, 2, 'WCME: Frost Reserve uses twin 282123 (scripted, tooltip 0.45 alike)'),

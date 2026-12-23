@@ -49430,3 +49430,328 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 118 group A (23 Dec 2026; CODE-NEW rows). Bound in the batch's sql/enchants rows.
+# - Daring Escape (289263): every ranged attack misses while it lasts. The core capped the miss chance at 60%, so four
+#   in ten still hit. The same holds for the other auras that take 100% or more off ranged hit chance, such as
+#   Deterrence. Spells that always hit still do.
+# - Dark Reclamation (281471) and Soul Void (277143): the renamed Drain Soul versions (Unbounded Drain Soul, and Drain
+#   Soul as Malefic Grasp, Soulblaze or the older Unbounded enchant change it) count as Drain Soul.
+# - Dark Transfusion (274210, 274215-274222; helper 274212): the combo point goes to one enemy within 30 yards, your
+#   target first, then the one that holds your combo points, then the nearest (spell_wcme_transfusion_combo). It went to
+#   each enemy within 10 yards in turn, which could wipe the points on your target. The Dark Surgeon's version (978640)
+#   uses the same order. Rank 1 keeps its full share of spell power. Holy Hammer Nova (285739) counts both versions.
+Write-Host "Patch: ability review batch 118 group A (Daring Escape, Dark Reclamation, Dark Transfusion)"
+& {
+function Edit-B118A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B118A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+float Unit::MeleeSpellMissChance(Unit const* victim, WeaponAttackType attType, int32 skillDiff, uint32 spellId) const
+{
+'@, @'
+float Unit::MeleeSpellMissChance(Unit const* victim, WeaponAttackType attType, int32 skillDiff, uint32 spellId) const
+{
+    // Wildcard (patch 55): Daring Escape and Deterrence make every ranged attack miss, past the 60% limit below
+    // (review batch 118).
+    if (attType == RANGED_ATTACK && victim->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_RANGED_HIT_CHANCE) <= -100)
+        return 101.0f;
+
+'@)
+)
+
+Edit-B118A 'core/src/server/coa/AscensionSkillcardProcRules.h' @(
+    @(@'
+    auto const named = [&event](std::string_view name) { return event.Name == name; };
+'@, @'
+    auto const named = [&event](std::string_view name) { return event.Name == name; };
+    // Wildcard (patch 55): the renamed Drain Soul versions use its modifiers and count as it (review batch 118).
+    bool const drainSoul = named("Drain Soul") || named("Unbounded Drain Soul") ||
+        event.Name.substr(0, 12) == "Drain Soul (";
+'@),
+    @(@'
+        case 281471: return (event.Damage && named("Drain Soul")) || (event.Cast && named("Life Tap"));
+'@, @'
+        case 281471: return (event.Damage && drainSoul) || (event.Cast && named("Life Tap"));
+'@),
+    @(@'
+        case 285739: return event.Cast && named("Holy Nova");
+'@, @'
+        // Wildcard (patch 55): Dark Transfusion uses Holy Nova's modifiers (review batch 118).
+        case 285739:
+            return event.Cast && (named("Holy Nova") || named("Dark Transfusion") ||
+                named("Holy Nova (Dark Transfusion)"));
+'@),
+    @(@'
+        case 277143: return event.Damage && named("Drain Soul") && event.Qualified;
+'@, @'
+        case 277143: return event.Damage && drainSoul && event.Qualified;
+'@)
+)
+
+Edit-B118A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+// Dark Transfusion (978640, Holy Nova for a Dark Surgeon): 3 charges, one back every 8 sec, as its tooltip says (the
+'@, @'
+// Wildcard (patch 55): the enemy within 30 yards that gets Dark Transfusion's combo point: your target, else the one
+// that holds your combo points, else the nearest (review batch 118).
+Unit* WcmeTransfusionComboTarget(Unit* caster)
+{
+    auto const usable = [caster](Unit* enemy)
+    {
+        return enemy && enemy->IsAlive() && caster->IsValidAttackTarget(enemy) &&
+            caster->IsWithinDistInMap(enemy, 30.0f);
+    };
+    if (Player* player = caster->ToPlayer())
+        if (Unit* selected = player->GetSelectedUnit(); usable(selected))
+            return selected;
+    if (Unit* current = caster->GetComboTarget(); usable(current))
+        return current;
+    std::list<Unit*> enemies = WcmeEnemiesNear(caster, caster, 30.0f, 1);
+    return enemies.empty() ? nullptr : enemies.front();
+}
+
+// Wildcard (patch 55): Dark Transfusion's helper (274212): 10 energy from its own data and one combo point on one
+// enemy; its data gave the point to each enemy within 10 yards in turn (review batch 118).
+class spell_wcme_transfusion_combo : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_transfusion_combo);
+
+    static constexpr uint32 FIRST_RANK = 274210;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        // the first rank is learned at level 14, where the core cuts spell power although the tooltip gives all of it
+        if (SpellInfo const* first = sSpellMgr->GetSpellInfo(FIRST_RANK))
+            const_cast<SpellInfo*>(first)->IgnoreSpellLevelPenalty = true;
+        return true;
+    }
+
+    void ClearTargets(std::list<WorldObject*>& targets)
+    {
+        targets.clear();
+    }
+
+    void HandleAfterCast()
+    {
+        Unit* caster = GetCaster();
+        if (Unit* target = WcmeTransfusionComboTarget(caster))
+            caster->AddComboPoints(target, 1);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_transfusion_combo::ClearTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
+        AfterCast += SpellCastFn(spell_wcme_transfusion_combo::HandleAfterCast);
+    }
+};
+
+// Dark Transfusion (978640, Holy Nova for a Dark Surgeon): 3 charges, one back every 8 sec, as its tooltip says (the
+'@),
+    @(@'
+        caster->EnergizeBySpell(caster, GetSpellInfo()->Id, 10, POWER_ENERGY);
+        Unit* target = nullptr;
+        if (Player* player = caster->ToPlayer())
+            target = player->GetSelectedUnit();
+        if (!target || !caster->IsValidAttackTarget(target) || !caster->IsWithinDistInMap(target, 30.0f))
+        {
+            std::list<Unit*> enemies = WcmeEnemiesNear(caster, caster, 30.0f, 1);
+            target = enemies.empty() ? nullptr : enemies.front();
+        }
+        if (target)
+            caster->AddComboPoints(target, 1);
+'@, @'
+        caster->EnergizeBySpell(caster, GetSpellInfo()->Id, 10, POWER_ENERGY);
+        if (Unit* target = WcmeTransfusionComboTarget(caster))
+            caster->AddComboPoints(target, 1);
+'@),
+    @(@'
+    RegisterSpellScript(spell_wcme_dark_transfusion);
+'@, @'
+    RegisterSpellScript(spell_wcme_dark_transfusion);
+    RegisterSpellScript(spell_wcme_transfusion_combo);
+'@)
+)
+}
+
+# ------------------------------------------------------------------------------------------------------------------
+# Ability review batch 118, group B (23 Dec 2026). Data: sql/enchants/438 and 145.
+# - Dominant Word: Shield (270561) and Prophetic Focus (270632) matched Smite, Holy Fire and Penance by name, so Icy
+#   Penance, Glacial Fire, Glacial Light, Righteous Flames and the other copies never counted. They go by class flags
+#   now; every Penance copy shares the 2 sec limit.
+# - Dominant Word: Shield, the Legendary (81472): its own effect. Power Word: Shield on a target below 75% health adds a
+#   5 sec shield (881472) of 250% of the normal absorb and takes 1 sec off the cooldown; Rapture gives twice the mana.
+# - Destabilize Time (281110): casting it again kept the slow at one stack; it keeps the stacks now.
+# - Demonic Mind (283942, 978704, 1586069): ends in a stance, a form or with another Mind, as Twisted Mind does.
+# ------------------------------------------------------------------------------------------------------------------
+Write-Host 'Ability review batch 118 group B: Dominant Word: Shield, Destabilize Time, Demonic Mind'
+& {
+function Edit-B118B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B118B 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    @(@'
+    TimePoint _penanceReady{};
+    bool Validate(SpellInfo const*) override { return ValidateSpellInfo({270633, 270634}); }
+'@, @'
+    TimePoint _penanceReady{};
+
+    // Wildcard (patch 55): the class flags name every copy (Icy Penance, Glacial Fire, ...), review batch 118
+    static bool IsPenance(SpellInfo const* info)
+    {
+        return ReconstructionName(info) == "Penance" ||
+            (info->SpellFamilyName == SPELLFAMILY_PRIEST && (info->SpellFamilyFlags[1] & 0x8000));
+    }
+
+    static bool IsSmiteOrHolyFire(SpellInfo const* info)
+    {
+        std::string_view const name = ReconstructionName(info);
+        return name == "Smite" || name == "Holy Fire" ||
+            (info->SpellFamilyName == SPELLFAMILY_PRIEST && (info->SpellFamilyFlags[0] & (0x80 | 0x100000)));
+    }
+
+    bool Validate(SpellInfo const*) override { return ValidateSpellInfo({270633, 270634}); }
+'@),
+    @(@'
+        std::string_view const name = ReconstructionName(info);
+        return name == "Smite" || name == "Holy Fire" || (name == "Penance" && GameTime::Now() >= _penanceReady);
+'@, @'
+        return IsSmiteOrHolyFire(info) || (IsPenance(info) && GameTime::Now() >= _penanceReady);
+'@),
+    @(@'
+        if (ReconstructionName(event.GetSpellInfo()) == "Penance")
+            _penanceReady = GameTime::Now() + Milliseconds(2000);
+'@, @'
+        if (IsPenance(event.GetSpellInfo()))
+            _penanceReady = GameTime::Now() + Milliseconds(2000);
+'@)
+)
+
+Edit-B118B 'core/src/server/scripts/Spells/spell_priest.cpp' @(
+    , @(@'
+            GetCaster()->RemoveAurasDueToSpell(270634);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_pri_power_word_shield::ConsumeDominantShield);
+'@, @'
+            GetCaster()->RemoveAurasDueToSpell(270634);
+    }
+
+    // Wildcard (patch 55): Dominant Word: Shield, the Legendary (81472), review batch 118. The low health bonus of the
+    // Epic (270561, 75%) is taken out first: it is not part of the normal absorb.
+    void AddDominantWordShield()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || !target->HealthBelowPct(75) || !caster->HasAura(81472))
+            return;
+        Aura* shield = GetHitAura();
+        AuraEffect const* absorb = shield ? shield->GetEffect(EFFECT_0) : nullptr;
+        if (!absorb)
+            return;
+
+        float normal = float(absorb->GetAmount());
+        if (caster->HasAura(270561))
+            normal /= 1.75f;
+        int32 const extra = int32(normal * 2.5f);
+        if (extra > 0)
+        {
+            caster->CastCustomSpell(target, 881472, &extra, nullptr, nullptr, true);
+            if (AuraEffect* added = target->GetAuraEffect(881472, EFFECT_0, caster->GetGUID()))
+                added->SetAmount(extra); // absorb bonuses are in the normal value already
+        }
+
+        if (Player* player = caster->ToPlayer())
+            for (auto const& cooldown : player->GetSpellCooldownMap())
+            {
+                SpellInfo const* info = sSpellMgr->GetSpellInfo(cooldown.first);
+                if (info && info->SpellFamilyName == SPELLFAMILY_PRIEST && (info->SpellFamilyFlags[0] & 0x1))
+                    player->ModifySpellCooldown(cooldown.first, -1000);
+            }
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_pri_power_word_shield::AddDominantWordShield);
+        AfterHit += SpellHitFn(spell_pri_power_word_shield::ConsumeDominantShield);
+'@)
+)
+
+Edit-B118B 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    , @(@'
+                            if (caster->HasAura(270563))
+                                basepoints0 *= 2;
+'@, @'
+                            // Wildcard (patch 55): and Dominant Word: Shield, the Legendary (81472), review batch 118
+                            basepoints0 *= 1 + int32(caster->HasAura(270563)) + int32(caster->HasAura(81472));
+'@)
+)
+
+Edit-B118B 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    , @(@'
+        target->RemoveAurasDueToSpell(281111, GetCasterGUID());
+        Cast(caster, target, 281111, effect);
+        if (Aura* slow = target->GetAura(281111, GetCasterGUID()))
+        {
+'@, @'
+        // Wildcard (patch 55): a new cast keeps the stacks (review batch 118)
+        Aura const* old = target->GetAura(281111, GetCasterGUID());
+        uint8 const stacks = old ? old->GetStackAmount() : 1;
+        target->RemoveAurasDueToSpell(281111, GetCasterGUID());
+        Cast(caster, target, 281111, effect);
+        if (Aura* slow = target->GetAura(281111, GetCasterGUID()))
+        {
+            if (stacks > 1)
+                slow->SetStackAmount(stacks);
+'@)
+)
+
+Edit-B118B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+static constexpr std::array<uint32, 3> TwistedMinds = { 284448, 978703, 1587342 };
+'@, @'
+static constexpr std::array<uint32, 3> TwistedMinds = { 284448, 978703, 1587342 };
+static constexpr std::array<uint32, 3> DemonicMinds = { 283942, 978704, 1586069 }; // review batch 118
+'@),
+    @(@'
+        for (uint32 mind : WcmeB91B::TwistedMinds)
+            unit->RemoveAurasDueToSpell(mind);
+    }
+'@, @'
+        for (uint32 mind : WcmeB91B::TwistedMinds)
+            unit->RemoveAurasDueToSpell(mind);
+        // Demonic Mind keeps the same rule (review batch 118)
+        for (uint32 mind : WcmeB91B::DemonicMinds)
+            if (mind != aura->GetId())
+                unit->RemoveAurasDueToSpell(mind);
+        if (WcmeB91B::IsOneOf(WcmeB91B::DemonicMinds, aura->GetId()))
+            for (uint32 mind : WcmeB91B::OtherMinds)
+                if (mind != aura->GetId())
+                    unit->RemoveAurasDueToSpell(mind);
+    }
+'@)
+)
+}
