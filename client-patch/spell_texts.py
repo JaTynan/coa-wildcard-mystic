@@ -344,3 +344,10 @@ BLACK_WIDOW_EPIC_TEXT = ('Strikes the target for ${($PL-1)*4.375+$m1+($SP*0.325)
                          'It also takes $965696s1% more damage from you. Lasts $d.')
 BLACK_WIDOW_EPIC_BUFF = 'Takes Nature damage every 3 sec and $965696s1% more damage from the caster.'
 TEXTS[979087] = {170: BLACK_WIDOW_EPIC_TEXT, 187: BLACK_WIDOW_EPIC_BUFF}
+
+# Bone Spear, ranks 2 to 7 (review batch 116): the text read its tick time from another spell; the spear ticks every 3 sec.
+def bone_spear_text(client_text):
+    return replace_once(client_text, '$284892t1', '$t2')
+
+
+TEXTS.update({spell: {170: bone_spear_text} for spell in range(286428, 286434)})

@@ -48611,3 +48611,409 @@ class spell_wcme_b115b_battlemage : public AuraScript
 '@)
 )
 }
+
+# Ability review batch 116, group A (23 Dec 2026).
+# - Bloody Business (277162, enchant 1693402): the elemental Mangles count as Mangle.
+# - Build: Oil-Spill Pylon (289010, enchant 850182): the pylon removed itself at once because no Tinker owned it; it
+#   now stays for a Hero. Its Fire bonus also counts for the caster's Fire auto attacks.
+# - Bomb Toss (281270 to 281277): ranged attack power; low ranks keep their full share of power.
+# - Bone Spear (284890, 286428 to 286433): ignores resistances; low ranks keep their full share of power.
+# - Burning Desire (103085): no longer raises Boomer's explosion, which borrows Hellfire's class flag.
+# - Calculated Ambush (914079) and other Ambush modifiers: Syndicate Sniper Shot counts as Ambush, as its text says.
+# - Buy Time (280841): reaches allies in the caster's raid, not only the own party.
+Write-Host 'Ability review batch 116 group A'
+& {
+function Edit-B116A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B116A 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    , @(@'
+            (name == "Mangle" || name == "Mangle (Bear)" || name == "Mangle (Cat)");
+'@, @'
+            // Wildcard (patch 55): the elemental Mangles, such as Flame Mangle (Cat), count too (review batch 116)
+            (name == "Mangle" || name.ends_with("Mangle (Bear)") || name.ends_with("Mangle (Cat)"));
+'@)
+)
+
+Edit-B116A 'core/src/server/coa/AscensionTinkerSummons.cpp' @(
+    , @(@'
+        if (!player && summoner && me->GetEntry() == 226312 && me->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 289170)
+            player = summoner->ToPlayer();
+'@, @'
+        if (!player && summoner && me->GetEntry() == 226312 && me->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 289170)
+            player = summoner->ToPlayer();
+        // Wildcard (patch 55): a Hero's Build: Oil-Spill Pylon (289011) (review batch 116).
+        if (!player && summoner && me->GetEntry() == 51204 && me->GetUInt32Value(UNIT_CREATED_BY_SPELL) == 289011)
+            player = summoner->ToPlayer();
+'@)
+)
+
+Edit-B116A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+            if (aurEff->GetId() == 270356 || aurEff->GetId() == 81401)
+                return attacker && attacker->GetGUID() == aurEff->GetCasterGUID();
+'@, @'
+            if (aurEff->GetId() == 270356 || aurEff->GetId() == 81401)
+                return attacker && attacker->GetGUID() == aurEff->GetCasterGUID();
+            // Wildcard (patch 55): so does Build: Oil-Spill Pylon's Fire bonus (review batch 116).
+            if (aurEff->GetId() == 289011)
+                return attacker && attacker->GetGUID() == aurEff->GetCasterGUID();
+'@)
+)
+
+Edit-B116A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 116 group A (23 Dec 2026). Its sql/enchants rows bind the script.
+namespace WcmeB116A
+{
+static constexpr uint32 BurningDesire = 103085;
+static constexpr uint32 BuyTimeAllies = 280841;
+static constexpr uint32 AmbushFlag = 0x200;
+
+constexpr bool IsBombToss(uint32 id) { return id >= 281270 && id <= 281277; }
+constexpr bool IsBoneSpear(uint32 id) { return id == 284890 || (id >= 286428 && id <= 286433); }
+constexpr bool IsBoomerBlast(uint32 id) { return id == 281370 || id == 81115; }
+constexpr bool IsSyndicateSniperShot(uint32 id) { return id == 284989 || (id >= 284997 && id <= 285005); }
+}
+
+class wcme_b116a_spell_data : public GlobalScript
+{
+public:
+    wcme_b116a_spell_data() : GlobalScript("wcme_b116a_spell_data",
+        { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR, GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (WcmeB116A::IsBombToss(info->Id))
+        {
+            info->UseRangedAttackPowerForDamage = true;
+            info->IgnoreSpellLevelPenalty = true;
+        }
+        else if (WcmeB116A::IsBoneSpear(info->Id))
+        {
+            info->AttributesEx4 |= SPELL_ATTR4_NO_CAST_LOG; // this core's "ignores resistances"
+            info->IgnoreSpellLevelPenalty = true;
+        }
+        else if (info->Id == WcmeB116A::BuyTimeAllies)
+        {
+            for (SpellEffectInfo& effect : info->Effects)
+                if (effect.Effect)
+                    effect.TargetB = SpellImplicitTargetInfo(TARGET_UNIT_DEST_AREA_ALLY);
+        }
+    }
+
+    void OnSpellModFamilyMask(SpellInfo const* affectSpell, SpellInfo const* checkSpell, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (!affectSpell || !checkSpell || !mod)
+            return;
+        if (affected)
+        {
+            if (mod->spellId == WcmeB116A::BurningDesire && WcmeB116A::IsBoomerBlast(checkSpell->Id))
+                affected = false;
+        }
+        else if (WcmeB116A::IsSyndicateSniperShot(checkSpell->Id) &&
+            affectSpell->SpellFamilyName == SPELLFAMILY_ROGUE && (mod->mask[0] & WcmeB116A::AmbushFlag))
+            affected = true;
+    }
+};
+
+// Buy Time: the stasis for allies takes the caster's party and raid with their pets, not strangers nearby.
+class spell_wcme_b116a_buy_time_allies : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b116a_buy_time_allies);
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        Unit* caster = GetCaster();
+        targets.remove_if([caster](WorldObject* target)
+        {
+            Unit* unit = target->ToUnit();
+            return !caster || !unit || !caster->IsInRaidWith(unit);
+        });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b116a_buy_time_allies::FilterTargets,
+            EFFECT_ALL, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b116a_spell_data();
+    RegisterSpellScript(spell_wcme_b116a_buy_time_allies);
+'@)
+)
+}
+
+# ---- Ability review, batch 116 group B (23 Dec 2026). Its sql/enchants file (436) holds the data half and the bindings.
+# - Carrion Swarm (282993, 92575, 1583273; every rank): low ranks keep their full share of spell and attack power, as the
+#   text names one share for all.
+# - Cataclysmic Sundering, Reborn copy (1578857): when Sundering (or Ground Slam, which uses its modifiers) damages a
+#   creature, its cooldown is 15 sec shorter, once per cast, and the next Lava Burst is instant. Creatures are no longer stunned.
+# - Celestial Fury (285537): critical hits of Eclipse Blast give a stack too, as for its Epic enchant.
+# - Chaos Rush (280350 to 280352): the dash (280353) goes the way you run, as the Felsworn one does. It keeps roots.
+# - Charged Tides (285240): a strike of Lightning Rod gives a stack, and so do the spells that take the place of Lightning
+#   Bolt and Chain Lightning. The Epic enchant (983500) asks for the healing path or Spirit as primary stat, as its text does.
+# - Chasing the Flames (274465): cuts Immolation Trap and Explosive Trap, every copy. By class flag it missed the Reborn
+#   Explosive Trap and also cut Barbed Snare, Monster Trap and Dark Iron Land Mine.
+Write-Host "Patch: ability review batch 116 group B (Sundering, Chaos Rush, Charged Tides, Chasing the Flames, Carrion Swarm)"
+& {
+function Edit-B116B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B116B 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    , @(@'
+            result.Qualified = result.Name == "Wrath" && result.Critical &&
+'@, @'
+            // Wildcard (patch 55): Eclipse Blast uses Wrath's modifiers (review batch 116).
+            result.Qualified = (result.Name == "Wrath" || result.Name == "Eclipse Blast") && result.Critical &&
+'@)
+)
+
+Edit-B116B 'core/src/server/coa/AscensionSkillcardProcRules.h' @(
+    @(@'
+        case 285537: return direct && event.Critical && named("Wrath") && event.Qualified;
+'@, @'
+        // Wildcard (patch 55): Eclipse Blast uses Wrath's modifiers (review batch 116).
+        case 285537:
+            return direct && event.Critical && (named("Wrath") || named("Eclipse Blast")) && event.Qualified;
+'@),
+    @(@'
+            return (event.Cast && (named("Lightning Bolt") || named("Chain Lightning"))) ||
+                (event.Damage && named("Lightning Rod"));
+'@, @'
+            // Wildcard (patch 55): so do the spells that take their place (review batch 116). A strike of Lightning Rod is
+            // a free Lightning Bolt: its scripts give the stack.
+            return event.Cast && (named("Lightning Bolt") || named("Chain Lightning") || named("Lava Beam") ||
+                named("Energy Bolt") || named("Fulmination") || named("Desolate Wind Bolt") || named("Thunder Bolt"));
+'@)
+)
+
+Edit-B116B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+        if (struck && bolt && struck->IsAlive() && struck->HasAura(ROD, owner->GetGUID()))
+            owner->CastSpell(struck, bolt, TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS));
+'@, @'
+        if (struck && bolt && struck->IsAlive() && struck->HasAura(ROD, owner->GetGUID()))
+        {
+            owner->CastSpell(struck, bolt, TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS));
+            if (owner->HasAura(285240))
+                owner->CastSpell(owner, 285241, true); // Charged Tides counts Lightning Rod (review batch 116)
+        }
+'@),
+    @(@'
+// Tree of Wrath, the form (86435): while in it the kit's Lightning Bolt modifier (986438: instant, 6 sec cooldown) is
+'@, @'
+// Charged Tides (983500): asks for the healing path or Spirit as primary stat. Its stacks come from
+// coa_mystic_enchant_proc (review batch 116).
+class spell_wcme_b116b_charged_tides : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b116b_charged_tides);
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return WcmePrimaryStatMet(GetTarget(), 84867, STAT_SPIRIT);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b116b_charged_tides::CheckProc);
+    }
+};
+
+// Tree of Wrath, the form (86435): while in it the kit's Lightning Bolt modifier (986438: instant, 6 sec cooldown) is
+'@),
+    @(@'
+    RegisterSpellScript(spell_wcme_tree_of_wrath_form);
+'@, @'
+    RegisterSpellScript(spell_wcme_tree_of_wrath_form);
+    RegisterSpellScript(spell_wcme_b116b_charged_tides);
+'@)
+)
+
+Edit-B116B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+        if (bolt && rod && rod->IsAlive() && owner->IsValidAttackTarget(rod) && owner->IsWithinDistInMap(rod, 40.0f))
+            owner->CastSpell(rod, bolt, true);
+'@, @'
+        if (bolt && rod && rod->IsAlive() && owner->IsValidAttackTarget(rod) && owner->IsWithinDistInMap(rod, 40.0f))
+        {
+            owner->CastSpell(rod, bolt, true);
+            if (owner->HasAura(285240))
+                owner->CastSpell(owner, 285241, true); // Charged Tides counts Lightning Rod (review batch 116)
+        }
+'@),
+    @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 116 group B (23 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB116B
+{
+static constexpr uint32 SunderingEnchant = 1578857;
+static constexpr uint32 InstantLavaBurst = 1578867;
+static constexpr int32 SunderingCooldownCut = -15000;
+static constexpr std::array<uint32, 17> CarrionSwarm = { {
+    282993, 286086, 286087, 286088, 286089, 286090, 286091, 286092,
+    92575, 93938, 93939, 93940, 93941, 93942, 93943, 93944, 1583273 } };
+
+static std::string_view NameOf(SpellInfo const* info)
+{
+    return info->SpellName[0] ? std::string_view(info->SpellName[0]) : std::string_view();
+}
+
+static bool IsSundering(SpellInfo const* info)
+{
+    return info->SpellFamilyName == SPELLFAMILY_SHAMAN && (NameOf(info) == "Sundering" || NameOf(info) == "Ground Slam");
+}
+
+static bool IsFireTrap(SpellInfo const* info)
+{
+    std::string_view const name = NameOf(info);
+    return info->SpellFamilyName == SPELLFAMILY_HUNTER &&
+        (name.ends_with("Immolation Trap") || name.ends_with("Explosive Trap"));
+}
+
+static void ChangeCooldowns(Player* player, bool (*wanted)(SpellInfo const*), int32 change)
+{
+    std::vector<uint32> cooling;
+    for (auto const& [id, cooldown] : player->GetSpellCooldownMap())
+        if (SpellInfo const* info = sSpellMgr->GetSpellInfo(id))
+            if (wanted(info))
+                cooling.push_back(id);
+    for (uint32 id : cooling)
+        player->ModifySpellCooldown(id, change);
+}
+}
+
+// Carrion Swarm: one share of spell and attack power for every rank.
+class wcme_b116b_spell_data : public GlobalScript
+{
+public:
+    wcme_b116b_spell_data() : GlobalScript("wcme_b116b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (std::find(WcmeB116B::CarrionSwarm.begin(), WcmeB116B::CarrionSwarm.end(), info->Id) !=
+            WcmeB116B::CarrionSwarm.end())
+            info->IgnoreSpellLevelPenalty = true;
+    }
+};
+
+// Sundering and Ground Slam with the Reborn Cataclysmic Sundering (1578857): no stun on creatures; damage to one makes the
+// next Lava Burst instant and cuts the cooldown, once per cast.
+class spell_wcme_b116b_sundering : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b116b_sundering);
+
+    bool _rewarded = false;
+
+    bool Load() override
+    {
+        return GetCaster()->IsPlayer();
+    }
+
+    void HandleHit()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetHitUnit();
+        if (!player || !target || target->IsCharmedOwnedByPlayerOrPlayer() || !player->HasAura(WcmeB116B::SunderingEnchant))
+            return;
+        if (GetSpellInfo()->HasAura(SPELL_AURA_MOD_STUN))
+            PreventHitAura();
+        if (_rewarded || GetHitDamage() <= 0)
+            return;
+        _rewarded = true;
+        WcmeB116B::ChangeCooldowns(player, &WcmeB116B::IsSundering, WcmeB116B::SunderingCooldownCut);
+        player->CastSpell(player, WcmeB116B::InstantLavaBurst, true);
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_wcme_b116b_sundering::HandleHit);
+    }
+};
+
+// Chaos Rush's dash (280353): the way the player runs; straight ahead when standing still.
+class spell_wcme_b116b_chaos_rush : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b116b_chaos_rush);
+
+    void Aim(SpellDestination& destination)
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player)
+            return;
+        float const forward = player->HasUnitMovementFlag(MOVEMENTFLAG_BACKWARD) ? -1.0f
+            : player->HasUnitMovementFlag(MOVEMENTFLAG_FORWARD) ? 1.0f : 0.0f;
+        float const strafe = player->HasUnitMovementFlag(MOVEMENTFLAG_STRAFE_LEFT) ? 1.0f
+            : player->HasUnitMovementFlag(MOVEMENTFLAG_STRAFE_RIGHT) ? -1.0f : 0.0f;
+        float const distance = GetSpellInfo()->Effects[EFFECT_0].CalcRadius(player);
+        if ((forward == 0.0f && strafe == 0.0f) || distance <= 0.0f)
+            return;
+        Position position = player->GetPosition();
+        player->MovePositionToFirstCollision(position, distance, std::atan2(strafe, forward));
+        destination.Relocate(position);
+    }
+
+    void Register() override
+    {
+        OnDestinationTargetSelect += SpellDestinationTargetSelectFn(spell_wcme_b116b_chaos_rush::Aim, EFFECT_0,
+            TARGET_DEST_CASTER_FRONT);
+    }
+};
+
+// Chasing the Flames' cut (274472): Immolation Trap and Explosive Trap, every copy and launcher, and no other trap.
+class spell_wcme_b116b_fire_traps : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b116b_fire_traps);
+
+    void Cut(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        if (Player* player = GetHitUnit() ? GetHitUnit()->ToPlayer() : nullptr)
+            WcmeB116B::ChangeCooldowns(player, &WcmeB116B::IsFireTrap, GetEffectValue());
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b116b_fire_traps::Cut, EFFECT_0,
+            SPELL_EFFECT_ASCENSION_MODIFY_FAMILY_COOLDOWN);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b116b_spell_data();
+    RegisterSpellScript(spell_wcme_b116b_sundering);
+    RegisterSpellScript(spell_wcme_b116b_chaos_rush);
+    RegisterSpellScript(spell_wcme_b116b_fire_traps);
+'@)
+)
+}
