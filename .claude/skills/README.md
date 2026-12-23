@@ -1,6 +1,6 @@
 # Wildcard skill library: start here
 
-Seventeen skills for working on James's Wildcard server (`JaTynan/coa-wildcard-mystic`). Each lives in
+Eighteen skills for working on James's Wildcard server (`JaTynan/coa-wildcard-mystic`). Each lives in
 `.claude/skills/NAME/SKILL.md`, with longer material in its `references/` folder and tools in `scripts/`.
 Since 4 Dec 2026 each `SKILL.md` is a short front page with an index; each section is its own file in
 `references/sections/` (read only the one you need). Sizes are kept by `tools/agents/budget_check.py`.
@@ -58,6 +58,7 @@ commits adding `.claude/agents/` and `docs/agents/`). `origin/main` was `d3e030f
 | Know when a merged change goes live; patch night; restart; roll back; find a file on the VM | `wildcard-run-and-operate` | |
 | Decide whether something is proven; run the checks before a PR | `wildcard-validation-and-qa` | |
 | Write a commit message, PR text, doc or CHANGES.md row; check public-repo rules | `wildcard-docs-and-publishing` | |
+| Write `Changelog:` lines, change a wiki guide, correct or refresh the change histories | `wildcard-wiki-and-changelog` | the `wiki-keeper` agent |
 | Launcher, download site, sign-up, status pages, addons, client patch, Report Bug relay | `wildcard-client-and-web` | |
 | Look up an AzerothCore, CoA or bot term, table, hook or GM command | `azerothcore-coa-reference` | its `references/glossary.md` |
 | Prove a cause or justify a number before changing anything | `wildcard-analysis-and-method` | |
@@ -164,6 +165,7 @@ Generated from each skill's own description; change the description, then run
 | `wildcard-run-and-operate` | Run the server on the Windows VM - patch night, start, install, restore, rollback runbooks, VM file map, when a merged change goes live. Use for "did it update last night", "when is my change live", "where is that file". | 9 |
 | `wildcard-settings-and-flags` | Every setting - server-settings.txt format, the settings kit, settings-report.txt warnings, and a catalogue of each option the patches add. Use for "add or change a setting", "what does this setting do", "why did it reset". | 11 |
 | `wildcard-validation-and-qa` | What counts as proven - evidence ladder, pre-merge check scripts, per-layer test steps, tested inventory, how to add a check. Use for "has this been tested", before a PR, or when recording an in-game test result. | 15 |
+| `wildcard-wiki-and-changelog` | Keep the website's wiki and its dated change histories right - Changelog lines, names that match no page, wiki guides, status files, the archive. Use when writing Changelog lines, changing a player-facing system, or refreshing the wiki. | 0 |
 <!-- end generated -->
 
 ## Keeping this page right

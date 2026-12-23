@@ -2,8 +2,15 @@
 -- While the enchant is active the player knows that spell, as with the twin.
 -- Shadow Crash (273458) was removed in review 2026-11-18: the core already does its own effect (AscensionShadowfuryShadowCrash),
 -- and the twin's spell (1572039) is a different ability the enchant's text never mentions.
+-- Water Nova (852210) no longer teaches its twin's 1569734 (22 Dec 2026): the core already teaches its own Water Nova
+-- (272031), which works (file 409), so players had two.
 -- Carnage Incarnate (852264) no longer teaches its twin's spell 1576573 (3 Dec 2026, taught-spell doubles option 1):
 -- its own Carnage Incarnate (276203) now does its whole tooltip (patch 55, sql 217).
+-- Nor does Chosen of Elune (1398174) teach its twin's 278075 (23 Dec 2026): its own spell 2110051 works (review batch 116).
+-- Nor does Locust Shot (851992) teach its twin's 1569208 (22 Dec 2026): its own Locust Shot (903092) works.
+-- Nor does the Legendary Astral Storm (832617) teach its twin's 1569011 (23 Dec 2026): it turns Thunderstorm into its own
+-- Astral Storm (832616), sql 435.
+-- Nor does the Epic Cleric's Light (983590) teach its twin's 285309 (23 Dec 2026): its own (983591) works, sql 437.
 INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
 (983165, 1589093, 'Absolute Zero teaches Absolute Zero, as twin 1591127 does'),
 (982545, 1587933, 'Arcanist''s Explosion teaches Arcanist''s Explosion, as twin 1591112 does'),
@@ -15,7 +22,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (84377, 1582316, 'Burst of Thorns teaches Burst of Thorns, as twin 1591036 does'),
 (997020, 1590292, 'Chaos Burn teaches Chaos Burn, as twin 1591152 does'),
 (954235, 1584421, 'Chaos Meteor teaches Chaos Meteor, as twin 1591081 does'),
-(983590, 285309, 'Cleric''s Light teaches Cleric''s Light, as twin 852409 does'),
 (997076, 1590319, 'Curse of the Swamp Witch teaches Curse of the Swamp Witch, as twin 1591135 does'),
 (814183, 283169, 'Death Mark teaches Death Mark, as twin 852344 does'),
 (977940, 1586069, 'Demonic Mind teaches Demonic Mind, as twin 1591064 does'),
@@ -38,7 +44,7 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (84388, 1582467, 'Holy Retribution teaches Holy Retribution, as twin 1591094 does'),
 (92568, 1583252, 'Hour of Judgement teaches Hour of Judgement, as twin 1591046 does'),
 (997242, 1590575, 'Hydra''s Venom teaches Hydra''s Venom, as twin 1591162 does'),
-(982725, 1588304, 'Hydricles teaches Hydricles, as twin 1591117 does'),
+(982725, 982726, 'Hydricles teaches the Hydricles its card shows (review batch 48; was twin 1591117''s 1588304)'),
 (81286, 1580666, 'Ice Age teaches Ice Age, as twin 1591018 does'),
 (977899, 1585895, 'Into Darkness teaches Into Darkness, as twin 1591062 does'),
 (982710, 1588270, 'Ironsand teaches Ironsand, as twin 1591116 does'),
@@ -76,9 +82,7 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (997168, 1590499, 'Veil of Shadows teaches Veil of Shadows, as twin 1591107 does'),
 (982490, 1587697, 'Winterfall Firebreath teaches Winterfall Firebreath, as twin 1591077 does'),
 (997294, 1590635, 'Zulian Guardian teaches Zulian Guardian, as twin 1591144 does'),
-(832617, 1569011, 'Astral Storm teaches Astral Storm, as twin 1590906 does'),
 (978724, 1574754, 'Bulwark teaches Bulwark, as twin 1590962 does'),
-(986008, 1576573, 'Carnage Incarnate teaches Carnage Incarnate, as twin 1590982 does'),
 (977727, 1572102, 'Crimson Champion teaches Crimson Champion, as twin 1590926 does'),
 (84806, 1568346, 'Fel Strike teaches Fel Strike, as twin 1590951 does'),
 (81190, 1567159, 'Holy Supernova teaches Holy Supernova, as twin 1590947 does'),
@@ -86,12 +90,9 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (977928, 273955, 'Stormhammer teaches Stormhammer, as twin 852224 does'),
 (965245, 1570042, 'Time Warp teaches Time Warp, as twin 1590918 does'),
 (965337, 1571219, 'Warcry teaches Warcry, as twin 1590923 does'),
-(1398174, 278075, 'Chosen of Elune teaches Chosen of Elune, as twin 852305 does'),
 (1573649, 278067, 'Cremation teaches Cremation, as twin 852304 does'),
 (1180002, 277847, 'Shadow Blades teaches Shadow Blades, as twin 852294 does'),
 (977967, 911800, 'Shadow Counter teaches Shadow Counter, as twin 852138 does'),
-(851992, 1569208, 'Locust Shot teaches Locust Shot, as twin 1590908 does'),
 (852414, 997010, 'Quick Draw teaches Quick Draw, as twin 997009 does'),
 (852370, 1587522, 'Saber Slash teaches Saber Slash, as twin 1591073 does'),
-(852225, 911800, 'Shadow Counter teaches Shadow Counter, as twin 852138 does'),
-(852210, 1569734, 'Water Nova teaches Water Nova, as twin 1590915 does');
+(852225, 911800, 'Shadow Counter teaches Shadow Counter, as twin 852138 does');

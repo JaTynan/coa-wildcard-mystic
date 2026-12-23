@@ -1,7 +1,8 @@
 # Wildcard server: standing instructions for every session
 
-Read `docs/agents/operating-model.md` first, then the open GitHub issue labelled `handoff` (where the last session
-stopped: `gh api 'repos/JaTynan/coa-wildcard-mystic/issues?labels=handoff'`). What James has already decided:
+Read `docs/agents/problem-solving.md` (James's method for any problem) and `docs/agents/operating-model.md`
+first, then the open GitHub issue labelled `handoff` (where the last session stopped:
+`gh api 'repos/JaTynan/coa-wildcard-mystic/issues?labels=handoff'`). What James has already decided:
 `docs/agents/decisions.md` and `docs/balance/rulebook.md`; nothing else repeats those. In short:
 
 - James sets strategy, gives game direction and merges. You lead delivery, incidents and change control without
@@ -26,6 +27,7 @@ stopped: `gh api 'repos/JaTynan/coa-wildcard-mystic/issues?labels=handoff'`). Wh
   `work-verifier` run at the end. Keep pull requests small; never hand an agent the whole ledger or patch 55.
 - Write to James in plain English, one question per reply, bad news first.
 - Public repository: no secrets, no client data (.mpq, .dbc, .blp), no verbatim tooltip text.
+- `Changelog:` lines, wiki guides: `wildcard-wiki-and-changelog` skill, `wiki-keeper` agent.
 - Website changes (`launcher/site/`, the sign-up page) follow `docs/website-guidelines.md`: colour roles, layout,
   accessibility, caching and the changelog format.
 

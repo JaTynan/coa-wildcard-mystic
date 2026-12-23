@@ -15,7 +15,7 @@ own Start button applies none of this.
 | Settings | `server-settings/server-settings.txt` | Next run, at the restart. Normally 4:00 am. | Removing a line does not undo it. See the settings rollback runbook. |
 | SQL fixes | `sql/enchants/*.sql` | Next run, just before the world starts | All files run again every start, in name order, after `000-reset.sql`. |
 | Our addons | `addon/<folder>` | Copied to `F:\CoAClient\Interface\AddOns` at the start of the next run | Players get them when their launcher next syncs. See `wildcard-client-and-web`. |
-| Third-party addons | `addon/third-party-addons.txt` | Next run, only when a pinned commit changed or a folder is missing | |
+| Third-party addons | `addon/third-party-addons.txt` | Next run, only when a pinned commit changed, a folder is missing, or an `off` addon's .toc lacks `DefaultState: disabled` | |
 | Site and launcher | `launcher/` | Next run, published after the world is up | Only if `F:\wildcard-site` exists. |
 | Sign-up and status service | `signup/` | Start of the next run. The task is stopped, the files replaced, the task started | Does not wait for the restart. |
 | Patch-night scripts | `patch-night/`, `server-settings/*.ps1` | **The same run that downloads them. There is no night of grace.** | The run copies the new scripts over the live ones and, when `PatchNight.ps1` itself changed, re-runs itself as the new copy at once (`PatchNight.ps1:742-754`, since `0a04f12`). The only guard is a parse check: if any downloaded `.ps1` does not parse, all the old copies are kept (`:326-335`). The script's own log line says "used from the next run"; that wording is stale, the code does not wait. So a merged `patch-night/` change (hard stop 5) runs unattended at the next 3:30 am. |

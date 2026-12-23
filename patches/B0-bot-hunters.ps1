@@ -9,8 +9,10 @@
 # LevelRange levels and MaxDistance yards, of the other faction or facing a free-for-all player) are sent towards the
 # player with SQUID's own "go grind" travel. Every 30 s for HuntMinutes, a hunter still travelling, or wandering more
 # than 60 yards from the player, is sent to the player's new position. Then the player is left alone for
-# CooldownMinutes. Hunters roam and fight whoever they meet, by the usual rules. Players get no warning. A hunter that
-# cannot reach a player who stands still is moved there by SQUID's own stuck recovery after about 90 s.
+# CooldownMinutes. Hunters roam and fight whoever they meet, by the usual rules. Players get no warning. Players on
+# a challenge that a death can end are left out (D9-bots-near-players.ps1). A hunter that
+# cannot reach a player who stands still is moved there by SQUID's own stuck recovery after about 90 s, unless
+# WildcardNearbyBots is on (D9-bots-near-players.ps1): then it picks something else to do.
 # Battlegrounds: up to BgBrawlersPerTeam player-hunter bots of each team (lowest character ids first) leave the
 # objective while an enemy player they can see is within BgBrawlRange yards and go for them; with no one in reach, with
 # no path to them, and while carrying a flag, they play the objective as before.

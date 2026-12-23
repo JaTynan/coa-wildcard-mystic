@@ -55,6 +55,12 @@ PRESERVATION_BUFF = ('Heals from the priest who gave it are 20% more likely to b
 DEADLY_BREW_TEXT = ('Applying Instant, Deadly, Wound or Mind-Numbing Poison has a $h% chance to also apply Crippling '
                     'Poison, at most once a second.')
 
+# Beacon of Light, CoA copy 1153563 (the copy a Hero gets): its helper 1153651 now copies 25% of each heal, as the
+# rulebook sets for every Beacon (by 6 Dec 2026), while the client text read the spell's own 100. Our own words.
+BEACON_COPY_TEXT = ('Makes the target a Beacon of Light for party and raid members within 60 yards. Your direct heals on '
+                    'party or raid members also heal the Beacon for 25% of the amount healed. Only one target can be '
+                    'your Beacon at a time. Lasts $d.')
+
 # Flamekeeper 281376 (and Mystic Enchant copy 1579788) and Battle Cultist: Firebrand 281515 (copy 1580177): only melee
 # ability crits set them off, not auto attacks. James, 7 Dec 2026: keep it that way and say so in the tooltip.
 FLAMEKEEPER_TEXT = 'Critical strikes with your melee abilities refresh your Fireball and Pyroblast effects on the target.'
@@ -92,6 +98,39 @@ FLARE_STRIKE_TEXT = (FLARE_STRIKE_BASE + '\n\n@ext:Volley modifiers also apply t
 FLARE_STRIKE_COPY_TEXT = (FLARE_STRIKE_BASE + '\n\n@ext:Volley modifiers also apply to it. It deals double damage to '
                           'the target of your Hunter\'s Mark.:ext@')
 
+# Power Word: Shield, the 14 stock ranks (17 to 48066). The tooltip gave 21% of spell power; the core's shield script
+# (spell_pri_power_word_shield_aura) adds 80.68% of bonus healing, and James kept that (rulebook, by 6 Dec 2026), so
+# Flash Heal, the 11 stock ranks (2061 to 48071). The tooltip gave 15.9% of bonus healing; the core's bonus row is
+# 0.8057, and James kept that (21 Dec 2026), so the tooltip gives 0.8057 (attack power share 0.072 as before).
+FLASH_HEAL_RANKS = (2061, 9472, 9473, 9474, 10915, 10916, 10917, 25233, 25235, 48070, 48071)
+FLASH_HEAL_TEXT = ('Restores ${$m1+0.8057*$BH+0.072*$AP} to ${$M1+0.8057*$BH+0.072*$AP} health to a friendly '
+                   'target.')
+
+# the tooltip gives 0.8068. The CoA ranks (1100017 chain) show only their base amount and keep their text.
+POWER_WORD_SHIELD_RANKS = (17, 592, 600, 3747, 6065, 6066, 10898, 10899, 10900, 10901, 25217, 25218, 48065, 48066)
+POWER_WORD_SHIELD_TEXT = ('Shields a friendly target for $d, absorbing ${$m1+0.8068*$BH} damage. Damage taken while '
+                          'the shield holds does not interrupt spellcasting. A shielded target cannot be shielded '
+                          'again for $6788d.')
+
+# Tranquility, the 8 stock ranks (740 to 48447). The tooltip gave 20% of spell power per pulse; the core's bonus row on the
+# pulse spells is 0.538 of bonus healing. James kept that number (22 Dec 2026), so the tooltip gives 0.538
+# (attack power share 0.004 as before, sql/enchants/410-review-batch92.sql). (rank, its pulse spell)
+TRANQUILITY_RANKS = ((740, 44203), (741, 44209), (8918, 44205), (9862, 44206), (9863, 44207), (26983, 44208),
+                     (48446, 48444), (48447, 48445))
+
+
+def tranquility_text(pulse):
+    return (f'Heals party and raid members within 30 yards for ${{${pulse}m1+0.538*$BH+0.004*$AP}} every $t2 sec for '
+            f'$d. You must channel to keep it up.')
+
+
+# Steady Shot, the 8 stock ranks (56641 to 57309). Its shot also adds 10% of ranged attack power (the core's bonus row on
+# 56641 and 34120 to 49052), which no rank's text named. The number stays and the tooltip names it (22 Dec 2026).
+STEADY_SHOT_RANKS = (56641, 34120, 49051, 49052, 57306, 57307, 57308, 57309)
+STEADY_SHOT_TEXT = ('Takes careful aim and deals $s3% weapon damage plus ${$m1+$RAP*0.1}. A slowed target takes $s2 more '
+                    'damage.')
+
+
 # Disease pull rework (patches/C2-disease-pull-rework.ps1), James, 12 Dec 2026: Pestilence (50842) spreads every disease
 # and Glyph of Scourge Strike (stock 58642, Mystic Enchant 118595) extends every disease. Each line is added after the
 # client's own text, which stays as it is.
@@ -105,6 +144,35 @@ def glyph_of_scourge_strike_text(client_text):
     return client_text + '\n\nWorks on all your diseases on the target, not only Blood Plague and Frost Fever.'
 
 
+# Hailstorm 281800-281808 (sql/enchants/402-review-batch84.sql). Its description counts 4 hits, but it lasts 12 sec and
+# hits every 1.5 sec, so 8; its debuff showed an unused number instead of the hit. Fire Storm 281840-281846: its
+# description is right, but its debuff showed twice the damage of a hit. Only those pieces of the client's texts change.
+HAILSTORM_HITS = {281800 + rank: 281809 + rank for rank in range(9)}
+FIRE_STORM_RANKS = range(281840, 281847)
+
+
+def replace_once(client_text, old, new):
+    assert client_text.count(old) == 1, f'the client text no longer has {old!r} once'
+    return client_text.replace(old, new)
+
+
+def hailstorm_text(client_text):
+    return replace_once(client_text, ')*4}', ')*8}')
+
+
+def hailstorm_debuff(hit):
+    return lambda client_text: replace_once(client_text, '$s2', f'${{${hit}m1+$SP*0.10725+$AP*0.0697125}}')
+
+
+def fire_storm_debuff(client_text):
+    return replace_once(client_text, '$s2', '${$m2/2}')
+
+
+# Borrowed Time's rank 1 buff 59887 (sql/enchants/420-review-batch101.sql): the talent says 4% spell haste and the buff
+# gives it, but the client's own row for the buff still holds 9.
+BORROWED_TIME_BUFF = 'Your next spell with a cast time has 4% spell haste.'
+
+
 TEXTS = {
     273023: {170: CREATION_TEXT},
     **{spell: {170: COUNTERATTACK_TEXT} for spell in (19306, 19308, 20909, 20910, 27067, 48998, 48999)},
@@ -113,6 +181,7 @@ TEXTS = {
     276259: {170: PRESERVATION_TEXT, 187: PRESERVATION_BUFF},
     51625: {170: DEADLY_BREW_TEXT},
     51626: {170: DEADLY_BREW_TEXT},
+    1153563: {170: BEACON_COPY_TEXT},
     281376: {170: FLAMEKEEPER_TEXT},
     1579788: {170: FLAMEKEEPER_TEXT},
     281515: {170: FIREBRAND_TEXT},
@@ -120,8 +189,304 @@ TEXTS = {
     20165: {170: SEAL_OF_LIGHT_TEXT},
     1576264: {170: CORRUPTED_MAELSTROM_TEXT},
     417801: {170: FLARE_STRIKE_COPY_TEXT},
+    59887: {170: BORROWED_TIME_BUFF, 187: BORROWED_TIME_BUFF},
 }
 TEXTS.update({bomb: {170: frost_bomb_text(explosion, wave, level)} for bomb, explosion, wave, level in FROST_BOMB_RANKS})
 TEXTS.update({spell: {170: FLARE_STRIKE_TEXT} for spell in range(283151, 283156)})
 TEXTS[50842] = {170: pestilence_text}
 TEXTS.update({spell: {170: glyph_of_scourge_strike_text} for spell in (58642, 118595)})
+TEXTS.update({spell: {170: POWER_WORD_SHIELD_TEXT} for spell in POWER_WORD_SHIELD_RANKS})
+TEXTS.update({spell: {170: FLASH_HEAL_TEXT} for spell in FLASH_HEAL_RANKS})
+TEXTS.update({spell: {170: tranquility_text(pulse)} for spell, pulse in TRANQUILITY_RANKS})
+TEXTS.update({spell: {170: STEADY_SHOT_TEXT} for spell in STEADY_SHOT_RANKS})
+TEXTS.update({spell: {170: hailstorm_text, 187: hailstorm_debuff(hit)} for spell, hit in HAILSTORM_HITS.items()})
+TEXTS.update({spell: {187: fire_storm_debuff} for spell in FIRE_STORM_RANKS})
+
+# Blizzard ranks 8 and 9 (42939, 42940; review batch 103): the description took the damage per wave from rank 1's wave.
+BLIZZARD_WAVES = {42939: 42937, 42940: 42938}
+
+
+def blizzard_text(wave):
+    return lambda client_text: replace_once(client_text, '$42208m1', f'${wave}m1')
+
+
+TEXTS.update({spell: {170: blizzard_text(wave)} for spell, wave in BLIZZARD_WAVES.items()})
+# Tame Dragonkin's Mystic Enchant copy (1441634; review batch 103): it read the armor loss from the client's own 91634,
+# which still says 100; both copies take 10% on the server (sql/enchants/422-review-batch103.sql).
+TEXTS[1441634] = {170: lambda client_text: replace_once(client_text, '$91634s3%', '10%')}
+
+# Seed of Corruption, every rank (review batch 104): the damage that sets it off is 0 in the client data; the numbers are
+# the core's own (AscensionHeroWarlock.cpp).
+SEED_LIMITS = {27243: 515, 27251: 654, 27252: 846, 27253: 1044, 47835: 1296, 47836: 1518}
+
+
+def seed_text(limit):
+    return lambda client_text: replace_once(client_text, '$s2 total damage', f'{limit} total damage')
+
+
+# The buff text of ranks 2 to 4 also named the explosion of rank 1.
+SEED_EXPLOSIONS = {27251: 27292, 27252: 27293, 27253: 27294}
+
+
+def seed_buff(spell, limit):
+    explosion = SEED_EXPLOSIONS.get(spell, 27285)
+    return lambda client_text: seed_text(limit)(client_text).replace('$27285', f'${explosion}')
+
+
+TEXTS.update({spell: {170: seed_text(limit), 187: seed_buff(spell, limit)} for spell, limit in SEED_LIMITS.items()})
+
+# Kill Shot, every rank (review batch 108): like Steady Shot, the shot also adds ranged attack power (40%), and its 200%
+# weapon damage doubles the flat part too; the client's text showed the flat part once and no attack power.
+KILL_SHOT_RANKS = (53351, 61005, 61006, 954968, 954969, 954970, 954971)
+KILL_SHOT_TEXT = ('A finishing shot for $s2% weapon damage plus ${$m1*2+$RAP*0.4}. Only works on enemies with 20% health '
+                  'or less.')
+TEXTS.update({spell: {170: KILL_SHOT_TEXT} for spell in KILL_SHOT_RANKS})
+
+# Reign of Dread, every rank (review batch 109): each of its three hits deals the shown amount, one every 0.83 sec.
+REIGN_OF_DREAD_RANKS = (288912, 288915, 288917, 288919, 288921, 288923, 288925)
+
+
+def reign_of_dread_text(client_text):
+    return replace_once(client_text, 'damage over 2 sec', 'damage every 0.83 sec for $d')
+
+
+TEXTS.update({spell: {170: reign_of_dread_text} for spell in REIGN_OF_DREAD_RANKS})
+
+# Shred, Backstab and the elemental copies of Shred (review batch 112): the strike multiplies its flat damage by its weapon
+# percentage too, as in the original game, while the client's text showed the flat part once.
+SHREDS = (5221, 5222, 6800, 8992, 9829, 9830, 27001, 27002, 48571, 48572) + tuple(
+    first + rank for first in range(904240, 904341, 20) for rank in range(10))
+BACKSTABS = (53, 2589, 2590, 2591, 8721, 11279, 11280, 11281, 25300, 26863, 48656, 48657)
+
+
+def shred_text(client_text):
+    return replace_once(client_text, 'plus $s1', 'plus ${$m1*$m3/100}')
+
+
+def backstab_text(client_text):
+    return replace_once(client_text, 'plus $m1', 'plus ${$m1*$m2/100}')
+
+
+TEXTS.update({spell: {170: shred_text} for spell in SHREDS})
+TEXTS.update({spell: {170: backstab_text} for spell in BACKSTABS})
+
+# The elemental Revenges and Shadow Counter (review batch 113): one sentence of each text called the ability by another
+# name; it says the ability's own name now.
+REVENGE_NAMES = {910780: ('Burning Vengeance', 'Flame Revenge'), 910800: ('Icy Vengeance', 'Rime Revenge'),
+                 910820: ('Storming Vengeance', 'Storm Revenge'), 910840: ('Dark Vengeance', 'Dusk Revenge'),
+                 910860: ('Righteous Vengeance', 'Dawn Revenge'), 910880: ('Arcane Vengeance', 'Aether Revenge')}
+
+
+def own_name(old, new):
+    return lambda client_text: replace_once(client_text, old, new)
+
+
+TEXTS.update({first + rank: {170: own_name(*names)} for first, names in REVENGE_NAMES.items() for rank in range(9)})
+TEXTS.update({spell: {170: own_name('Void Counter', 'Shadow Counter')} for spell in range(911800, 911807)})
+
+# The six elemental Multi-Shots, ranks 2 to 8 (review batch 114): the shot's flat damage is added too, at its weapon
+# percentage, while the client's text named the weapon damage only. Rank 1 has no flat damage.
+ELEMENTAL_MULTI_SHOTS = tuple(first + rank for first in range(910540, 910641, 20) for rank in range(1, 8))
+
+
+def elemental_multi_shot_text(client_text):
+    return replace_once(client_text, '$s2% weapon damage', '$s2% weapon damage plus ${$m1*$m2/100}')
+
+
+TEXTS.update({spell: {170: elemental_multi_shot_text} for spell in ELEMENTAL_MULTI_SHOTS})
+
+# Astral Storm, every version (review batch 115): it knocks the target back, which its text left out. The Reborn copy's
+# highest hit named other shares than its lowest, and the Legendary's copy named no share of spell or attack power.
+ASTRAL_STORM_RANKS = (271626, 271638, 271639, 271640, 271636, 271637)
+ASTRAL_STORM_POWER = '+$SP*0.1677+$AP*0.109005'
+
+
+def astral_storm_text(client_text):
+    return replace_once(client_text, 'damage to the target.', 'damage to the target and knocking it back.')
+
+
+def astral_storm_reborn_text(client_text):
+    text = replace_once(client_text, '*64+$M1', '*58+$M1')
+    return astral_storm_text(replace_once(text, '($AP*0.07)}', '($AP*0.7)}'))
+
+
+def astral_storm_legendary_text(client_text):
+    return replace_once(client_text, '$s1 ', f'${{$m1{ASTRAL_STORM_POWER}}} to ${{$M1{ASTRAL_STORM_POWER}}} ')
+
+
+TEXTS.update({spell: {170: astral_storm_text} for spell in ASTRAL_STORM_RANKS})
+TEXTS[1569011] = {170: astral_storm_reborn_text}
+TEXTS[832616] = {170: astral_storm_legendary_text}
+
+# Black Widow Strike (review batch 115): the strike's text took the poison's flat damage from its own second effect,
+# which holds none; it is in each rank's poison spell. The buff named smaller shares than the text. (rank -> poison)
+BLACK_WIDOW_STRIKES = {286387: 286389, 286442: 287853, 286443: 287854, 286444: 287855, 286445: 287856, 286446: 287857,
+                       286447: 287858}
+
+
+def black_widow_text(poison):
+    return lambda client_text: replace_once(client_text, '$PL*2+$m2', f'$PL*2+${poison}m1')
+
+
+def black_widow_buff(poison):
+    school = 'Plague' if poison == 286389 else 'Nature'
+    return f'Takes ${{($PL*2+${poison}m1)+($SP*0.13)+($RAP*0.13)}} {school} damage every $/1000;t2 seconds.'
+
+
+TEXTS.update({spell: {170: black_widow_text(poison), 187: black_widow_buff(poison)}
+              for spell, poison in BLACK_WIDOW_STRIKES.items()})
+
+# The Epic's version: the debuff is 965696, 6% from everything you do, and the hits take a share of power.
+BLACK_WIDOW_EPIC_TEXT = ('Strikes the target for ${($PL-1)*4.375+$m1+($SP*0.325)+($RAP*0.65)} to '
+                         '${($PL-1)*4.375+$M1+($SP*0.325)+($RAP*0.65)} Physical damage and poisons it for '
+                         '${($PL-1)*2+$979084m1+($SP*0.13)+($RAP*0.13)} to '
+                         '${($PL-1)*2+$979084M1+($SP*0.13)+($RAP*0.13)} Nature damage every 3 sec. '
+                         'It also takes $965696s1% more damage from you. Lasts $d.')
+BLACK_WIDOW_EPIC_BUFF = 'Takes Nature damage every 3 sec and $965696s1% more damage from the caster.'
+TEXTS[979087] = {170: BLACK_WIDOW_EPIC_TEXT, 187: BLACK_WIDOW_EPIC_BUFF}
+
+# Bone Spear, ranks 2 to 7 (review batch 116): the text read its tick time from another spell; the spear ticks every 3 sec.
+def bone_spear_text(client_text):
+    return replace_once(client_text, '$284892t1', '$t2')
+
+
+TEXTS.update({spell: {170: bone_spear_text} for spell in range(286428, 286434)})
+
+# Clear Mind's Epic enchant (977761; review batch 117): the text read the lower mana cost from the extra charge (1) and
+# not from its own third effect (10).
+TEXTS[977761] = {170: lambda client_text: replace_once(client_text, '$s1% mana', '$s3% mana')}
+
+# Review batch 121 group A. Flowing's buff said two stacks; the talent asks for three. Frenzyheart Fury's buff stacks up
+# to five times, which its text left out. Frostflame Shock's debuff gave other shares than the spell's own text, which
+# the server now uses.
+
+
+def flowing_three(old, new):
+    return lambda client_text: replace_once(client_text, old, new)
+
+
+TEXTS.update({273419: {170: flowing_three('2 stacks', '3 stacks'), 187: flowing_three('2 stacks', '3 stacks')}})
+
+
+def frenzyheart_stacks(client_text):
+    return replace_once(client_text, 'next 10 seconds.', 'next 10 seconds. Stacks up to 5 times.')
+
+
+TEXTS.update({964994: {170: frenzyheart_stacks}})
+
+
+def frostflame_shares(client_text):
+    client_text = replace_once(client_text, '$SP*0.069', '$SP*0.035')
+    return replace_once(client_text, '$AP*0.0448', '$AP*0.0227')
+
+
+TEXTS.update({spell: {187: frostflame_shares} for spell in (272429, *range(272434, 272442))})
+
+# Heretic of Gul'dan, Reborn enchant (review batch 122): the client's text read an empty value and showed 0 sec; the
+# server cuts 2 sec.
+TEXTS.update({1577316: {170: lambda client_text: replace_once(client_text, '$/1000;1577323S1', '2')}})
+
+# Jagged Reinforcement (280400; review batch 123): the server raises the whole critical damage by 4%, as a meta gem does, not
+# only the bonus part of a critical strike.
+TEXTS.update({280400: {170: lambda client_text: replace_once(client_text, 'critical damage bonus', 'critical damage')}})
+
+# Ironsand, Reborn ranks (review batch 124): the card quoted the bleed of the other version of the spell; it now quotes
+# the bleed these ranks put on the enemy.
+
+
+def ironsand_bleed(old, new):
+    return lambda client_text: replace_once(client_text, f'@s:{old}:0@', f'@s:{new}:0@')
+
+
+TEXTS.update({spell: {170: ironsand_bleed(old, new)} for spell, old, new in (
+    (1588270, 284840, 1588276), (1588272, 284845, 1588281), (1588273, 284846, 1588282),
+    (1588274, 284847, 1588283), (1588275, 284848, 1588284))})
+
+# Psychic Influence (review batch 126): the talent's debuff also raises Devouring Plague, which its text left out.
+TEXTS.update({284093: {column: (lambda client_text: replace_once(
+    client_text, 'Pain and', 'Pain, Devouring Plague and')) for column in (170, 187)}})
+
+# Review batch 127. Refilling the Well, Epic enchant (1582124): the client's text read an empty value and showed 0 seconds;
+# the server cuts 2. Renewed Through Absolution, Epic enchant (1571422): its formula had an unmatched bracket and a level
+# factor the server does not have; it shows the base heal plus 70% of spell power, as the server heals.
+TEXTS.update({1582124: {170: lambda client_text: replace_once(client_text, '$/1000;1582125S1', '2')}})
+TEXTS.update({1571422: {170: lambda client_text: replace_once(
+    client_text, '${$1571424m1*$<scalingbp>)+($SP*0.7}', '${$1571424m1+($SP*0.7)}')}})
+
+# Storm of Darkness (299006; review batch 128): the buff text named 3 sec, the talent takes 4 sec off per target.
+# Surging Shadows (998830): the buff text quoted the wrong field of the buff; it raises the chance by 40% of itself.
+TEXTS.update({
+    299006: {187: lambda client_text: replace_once(client_text, 'by 3 sec', 'by 4 sec')},
+    998830: {187: lambda client_text: replace_once(
+        client_text, 'can grant +$998831h percentage points of Lightning Overload chance for',
+        'has a $h% chance to increase your Lightning Overload chance by $998831s1% for')}})
+
+# Testament of Fortitude's buff (review batch 129): it read an empty value and named maximum health; each tick heals 5% of
+# base health, as the spell's own text says.
+
+
+def testament_buff(client_text):
+    return replace_once(client_text, '${$w1}% maximum health', '$280371s1% of your base health')
+
+
+TEXTS.update({280370: {187: testament_buff}})
+
+# Review batch 130 group B. Blood Tap's text leaves out the rage it gives (10, runic power until the server turned it into
+# rage). The CoA Blood Presence's buff read the stock spells' numbers instead of its own.
+
+
+def blood_tap_rage(client_text):
+    return client_text.rstrip() + ' Also generates 10 Rage.'
+
+
+def coa_blood_presence_buff(client_text):
+    client_text = replace_once(client_text, '$48266s1', '$1148266s1')
+    return replace_once(client_text, '$50371s1', '$1150371s1')
+
+
+TEXTS.update({spell: {170: blood_tap_rage} for spell in (45529, 1145529)})
+TEXTS.update({1148266: {187: coa_blood_presence_buff}})
+
+# Review batch 131 group B. Improved Icy Talons: the stock buff line promised allies ranged haste, but they get melee haste
+# only, as the spell's own text says. The CoA copy's text said haste for your own 5%; it is melee and ranged haste, as the
+# stock text says.
+
+
+def icy_talons_ally_buff(client_text):
+    return replace_once(client_text, 'melee and range haste', 'melee haste')
+
+
+def icy_talons_own_haste(client_text):
+    return replace_once(client_text, 'your haste by', 'your melee and ranged haste by')
+
+
+TEXTS.update({55610: {187: icy_talons_ally_buff}, 1155610: {170: icy_talons_own_haste}})
+
+# Review batch 132 group A. Anti-Magic Shell's rage was given as a fifth of the damage absorbed; the server gives 1 rage per
+# 50 absorbed (its number counts tenths of a point). The CoA copy speaks of runic power, which a Hero gets as rage. The CoA
+# Runic Power Mastery raises both maximums.
+
+
+def anti_magic_shell_rage(client_text):
+    return replace_once(client_text, '20% of the absorbed damage by Anti-Magic Shell is granted as additional rage.',
+                        'You gain 1 rage for every 50 damage it absorbs.')
+
+
+def coa_anti_magic_shell_rage(client_text):
+    return replace_once(client_text, 'additional runic power.', '1 rage for every 50 damage absorbed.')
+
+
+def runic_power_and_rage(client_text):
+    return replace_once(client_text, 'maximum Runic Power', 'maximum Runic Power and rage')
+
+
+TEXTS.update({48707: {170: anti_magic_shell_rage}, 1148707: {170: coa_anti_magic_shell_rage}})
+TEXTS.update({spell: {170: runic_power_and_rage} for spell in (1149455, 1150147)})
+
+
+# Bone Shield loses at most one bone every 2 seconds, as in the original game; the text did not say so.
+def bone_shield_pace(client_text):
+    return replace_once(client_text, 'consumes 1 bone.', 'consumes 1 bone, at most one every 2 sec.')
+
+
+TEXTS.update({spell: {170: bone_shield_pace} for spell in (49222, 1149222)})

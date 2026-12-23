@@ -197,6 +197,13 @@ jobs:
           ref: 906eb2a45f5b3b815a281977005371193517eb32
           path: core/modules/mod-ollama-chat
 
+      - name: Area loot (mod-aoe-loot, pinned; settings in aoe-loot/)
+        uses: actions/checkout@v7
+        with:
+          repository: azerothcore/mod-aoe-loot
+          ref: 957f9a1a686141d96c8b55e9431bfe2a0fb26e46
+          path: core/modules/mod-aoe-loot
+
       - name: Apply our patch scripts (patches/*.ps1, in name order; see CHANGES.md)
         shell: pwsh
         run: |
@@ -292,6 +299,10 @@ jobs:
         shell: pwsh
         working-directory: core
         run: |
+          # AscensionAdventurerCache.cpp outgrew the 65,279-section object limit (C1128, build #109, 21 December); the
+          # core passes /bigobj only to Debug builds, so give it to every compile through MSVC's CL variable. Windows
+          # 10 as the target (_WIN32_WINNT) ends Boost.Asio's "assuming Windows 7" notice; the server VM runs Windows 10+.
+          $env:CL = '/bigobj /D_WIN32_WINNT=0x0A00'
           cmake --build build --target worldserver -j 4
           if ($LASTEXITCODE) { throw 'Build failed.' }
 
@@ -323,6 +334,7 @@ jobs:
             "SQUID bots:      Zyth45/mod-playerbots ${{ needs.check.outputs.squid_tag }} ${{ needs.check.outputs.squid_sha }} (CoA patch: ${{ needs.check.outputs.squid_patch_sha256 }})"
             "Dungeon Clear:   Zyth45/mod-dungeon-clear ${{ needs.check.outputs.dungeon_sha }} (CoA patch: ${{ needs.check.outputs.dungeon_patch_sha256 }})"
             "AI chat:         DustinHendrickson/mod-ollama-chat 906eb2a45f5b3b815a281977005371193517eb32"
+            "Area loot:       azerothcore/mod-aoe-loot 957f9a1a686141d96c8b55e9431bfe2a0fb26e46"
             "Patches:         $((Get-ChildItem _mine/patches -Filter *.patch | ForEach-Object Name) -join ', ')"
             "This repository: ${{ github.repository }} ${{ github.sha }}"
             "Built:           $([DateTime]::UtcNow.ToString('u'))"

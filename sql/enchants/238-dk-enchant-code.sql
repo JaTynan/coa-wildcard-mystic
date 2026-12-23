@@ -5,8 +5,8 @@
 --    which has your active Gargoyle (creature 27829, from every Summon Gargoyle rank) cast Gargoyle's Wrath (288946)
 --    at the target. Its cooldown and cost changes are its own data and already worked.
 -- 2. Gravebound Assault (288983): Scourge Strike already marks the target (288984, a core rule; audit ledger row
---    43129), but the mark's own aura names no spells and is matched to the death knight, so it did nothing. The extra
---    Gargoyle damage on marked targets (and on Gargoyle's Wrath) is wcme_gravebound_gargoyle; no rows needed here.
+--    43129). The mark's own aura already doubles Gargoyle's Wrath (cast for the death knight); the Gargoyle's own
+--    melee and Gargoyle Strike on marked targets are wcme_gravebound_gargoyle (file 345 notes); no rows needed here.
 -- 3. Accelerated Decay (custom card 9990008, spell 9990073): a Scourge Strike hit runs spell_wcme_accelerated_decay.
 -- Safe to run again: 000-reset removes owned spell_proc rows and spell_wcme_ script names.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 288945), ('spell_proc', 9990073);

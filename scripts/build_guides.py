@@ -1,4 +1,4 @@
-"""Writes launcher/site/build-guides.json, the short guides shown under the example builds on the website's My build
+"""Writes launcher/site/build-guides.json, the short guides shown under the example builds on the website's Build Planner
 page (planner.html), from the guide files in docs/build-guides/ (one Markdown file per build, written by name).
 
 Website guides are guidelines, not full builds (James, 10 Dec 2026): a playstyle line, stat priority, suggested

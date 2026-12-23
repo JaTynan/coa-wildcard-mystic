@@ -90,3 +90,58 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 51130,Killing Machine (talent),0x10 (from spell data),PPM 8,0x10,PPM 8,0,"replaced 12 Dec (file 314): core row sets no spell phase, which the melee-ability flag needs, so it never procced; ours phase 2 (hit), same rate; 000-reset restores the core row",
 283397,Demonic Synergy (talent),0x55550,0 (spell data 100),0x15550,0 (spell data 100),100,"replaced 16 Dec (file 328): core row also fired on periodic crits; the text says direct damage spells; 000-reset restores the core row",
 62606,Savage Defense (shield),spell data 0x2a8,1 charge,spell data 0x2a8,3 charges,100,"replaced 16 Dec (file 328): the text gives 3 hits; same flags and hit mask; 000-reset restores the core row",
+24905,Moonkin Form (Passive),spell data 0x11400 crits only,PPM 15,spell data 0x11400 normal or crit,0 (spell data 33),33,"replaced 21 Dec (file 379): the text gives a 33% chance on direct damage spells, not crits; the core single-target script stays; 000-reset restores the core row",
+-48539,Revitalize (talent; every rank),0x44000 any family,100,0x44000 druid Rejuvenation/Healing Touch/Regrowth/Wild Growth/Efflorescence,100,5/10/15,"replaced 21 Dec (file 379): same outcome as the core row (its script filters the same five heals and rolls once); ours names them so other heals never reach the script; 000-reset restores the core row (as pending migration 20261003_30 leaves it)","spell_proc (-48539,0,0,0,0,0,0x44000,2,2,0,0,0,0,100,0,0)"
+-56342,Lock and Load (talent; every rank),0x240100 any trap or Black Arrow,33/66/100,0x240100 with Black Arrow's flag 0x40 added,100,33/66/100,"replaced 22 Dec (file 417): Chance 100 because the core script rolls the rank's own chance (it was rolled twice); Cooldown 0 because the 15 sec marker aura times it (it was 22 sec); restored by 000-reset","spell_proc (-56342,0,9,0x18,0x8000000,0x24000,0,0,6,0,2,0,0,0,22000,0)"
+-47580,Pain and Suffering (talent; every rank),0x10000 priest Mind Blast/Mind Flay/Mind Sear,0,0x11000 any Shadow spell; rule list: Mind Blast and Shadow channels,0,33/66/100,"replaced 22 Dec (file 421): the text names every Shadow channeled spell; same chance; restored by 000-reset","spell_proc (-47580,0,6,0x2000,0x100000,0x40,0x10000,0,2,0,0,0,0,0,0,0)"
+-34497,Thrill of the Hunt (talent; every rank),spell data 0x100 shots without Multi-Shot,0,spell data 0x100 with Multi-Shot's flag 0x1000 added,0,33/66/100,"replaced 22 Dec (file 421): the text says every direct damage shot; same chance; a half second cooldown so that Multi-Shot pays once until the build (the new script lifts it); restored by 000-reset","spell_proc (-34497,0,9,0x60800,0x800001,0x201,0,1,2,2,0,0,0,0,0,0)"
+60089,Faerie Fire (Feral) strike (spell_bonus_data),,,,,,"replaced 21 Dec (file 379): core gave 15% of attack power; ours 18%, as the text says","spell_bonus_data (60089,0,0,0.15,0,'Druid - Faerie Fire (feral),\n damage')"
+1160089,Faerie Fire (Feral) CoA strike (spell_bonus_data),,,,,,"replaced 21 Dec (file 379): core gave 5% of attack power; ours 15%, as the CoA text says","spell_bonus_data (1160089,0,0,0.05,0,'Warcraft Reborn Druid - Faerie Fire (Feral)')"
+46910,Furious Attacks,0x14,0,0x14,0,0,reviewed: same 5.5 procs a minute; melee abilities count too (batch 79),
+46911,Furious Attacks,0x14,0,0x14,0,0,reviewed: same 7.5 procs a minute; melee abilities count too (batch 79),
+12322,Unbridled Wrath,0x4,0,0x14,0,0,reviewed: same 3 procs a minute; melee abilities count too (batch 80); no doubling,
+12999,Unbridled Wrath,0x4,0,0x14,0,0,reviewed: same 6 procs a minute; melee abilities count too (batch 80); no doubling,
+1112322,Unbridled Wrath,0x4,0,0x14,0,0,reviewed: same 3 procs a minute; melee abilities count too (batch 80); no doubling,
+1112999,Unbridled Wrath,0x4,0,0x14,0,0,reviewed: same 6 procs a minute; melee abilities count too (batch 80); no doubling,
+-50880,Icy Talons (talent; every rank),0x0,0,0x11010,0,100,"replaced 22 Dec (file 413): the talent's own flags (0x1010) miss Frost Fever, a magic spell (0x10000); same chance, family mask and phase; restored by 000-reset","spell_proc (-50880,0,15,0,67108864,0,0,0,2,0,2,0,0,0,0,0)"
+20185,Judgement of Light,0,0,0x88,0,0,reviewed: same 15 procs a minute; auto attacks and auto shots only (batch 100); no doubling,
+53380,Righteous Vengeance,0,0,0,0,100,reviewed: chance same; every class's direct critical strikes (batch 100); no doubling,
+20375,Seal of Command,0,0,0x400010,0,100,reviewed: chance same; main hand swings and Paladin melee abilities (batch 100); no doubling,
+31801,Seal of Vengeance,0,100,0x400010,100,100,reviewed: chance same; main hand swings and Paladin melee abilities (batch 100); no doubling,
+-64127,Body and Soul,0x0,0,0x5400,0,,"replaced 22 Dec (file 420): Abolish Disease's and Leap of Faith's class flags added to the masks, flags for both ranks and Leap of Faith; the script picks the spells; no doubling; restored by 000-reset",
+54646,Focus Magic,0x0,0,0x0,0,100,replaced 22 Dec (file 422): critical heals of the target count too (type mask 3); no doubling; restored by 000-reset,
+-44445,Hot Streak,0x0,0,0x11110,100,33,"replaced 22 Dec (file 422): direct Fire (and Arctis) of any class, no item casts; chance 100 because the script rolls the rank's chance; restored by 000-reset",
+-11119,Ignite,0x0,0,0x11110,100,100,"replaced 22 Dec (file 422): direct Fire crits of any class, no periodic crits, no item casts; no doubling; restored by 000-reset",
+-29074,Master of Elements,0x0,0,0x0,0,100,"replaced 22 Dec (file 422): school and class limits removed, damage only; flags still the spell's own; the script picks the spells; no doubling; restored by 000-reset",
+-27243,Seed of Corruption,0,0,0xA22A8,0,100,"replaced 22 Dec (file 423): the core row and the client data of ranks 1 to 5 name no proc flags, so only rank 6 detonated from damage; ours names every kind of damage taken; restored by 000-reset",
+-18213,Improved Drain Soul,0x2,0,0x2,0,101,"replaced 22 Dec (file 423): same proc, only for kills worth experience or honor; no doubling; restored by 000-reset",
+-63156,Decimation,0x0,0,0x11110,0,100,replaced 22 Dec (file 423): direct damage of every Fire or Shadow spell instead of three Warlock spells; the hidden Fire damage effect is off; no doubling; restored by 000-reset,
+53646,Demonic Pact (pet passive),0x0,0,0x11110,0,0,replaced 22 Dec (file 423): chance same (the talent adds 100); the pet's auto attacks no longer count; no doubling; restored by 000-reset,
+-47230,Fel Synergy,0x0,0,0x51150,0,,"replaced 22 Dec (file 423): chance same (50 and 100 per rank); every school but Physical, melee abilities added; no doubling; restored by 000-reset",
+-974,Earth Shield,0x0,0,0x0,0,100,"replaced 22 Dec (file 424): only the cooldown, 3 sec instead of 3.5; no doubling; restored by 000-reset",
+-30881,Nature's Guardian,0x0,0,0x222a8,0,100,"replaced 22 Dec (file 424): no periodic damage, triggered hits count; no doubling; restored by 000-reset",
+-29723,Sudden Death,0x0,0,0x154,4/8/12,0,"replaced 22 Dec (file 425): row and client data both have chance 0, so it never went off; ours are rows 29723, 29725 and 29724 with 4, 8 and 12 percent; restored by 000-reset","-29723,0,4,0,0,0,0,1,2,0,0,0,0,0,0,0"
+-29834,Second Wind,0x0,0,0x2AAA8,0,100,"replaced 22 Dec (file 425): same proc without damage ticks, which rank 2 counted; restored by 000-reset","-29834,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0"
+52437,Sudden Death (buff),0x10,0,0x10,0,101,"replaced 22 Dec (file 425): spent when Execute is cast, not after it, so its own hit can grant a new one; restored by 000-reset","52437,1,4,536870912,0,0,16,0,4,0,0,0,0,0,0,0"
+828574,Power Surge (rank 1),0x10000,0,0x11110,0,33,"replaced 22 Dec (file 426): direct hits of a magic school of every damage class, no Physical hits, no item casts; no doubling; restored by 000-reset",
+828575,Power Surge (rank 2),0x10000,0,0x11110,0,66,replaced 22 Dec (file 426): as rank 1; restored by 000-reset,
+828576,Power Surge (rank 3),0x10000,0,0x11110,0,100,replaced 22 Dec (file 426): as rank 1; restored by 000-reset,
+835583,Spell Power (rank 5 capstone),0x10000,0,0x11110,0,100,"replaced 22 Dec (file 426): direct critical hits of a magic school of every damage class, no item casts; the 30 second cooldown is the core's; restored by 000-reset",
+34493,Resourcefulness,0x50100,0,0x50100,0,100,"replaced 23 Dec (file 435): triggered casts count too; restored by 000-reset",
+282105,Bloodstained Recklessness,0x2,100,0x2,100,100,"replaced 23 Dec (file 435): no longer needs a kill that gives experience; restored by 000-reset",
+1584023,Consecrated Zeal (Epic),0x40000,100,0x15550,0,100,"replaced 23 Dec (file 437): our own rules (rule 253) decide what sets it off; restored by 000-reset",
+275235,Double Down,0x10,100,0x110,100,100,"replaced 23 Dec (file 439): ranged abilities with the same effect count too; restored by 000-reset",
+1583491,Fire Fire Fireball (Epic),0x15550,0,0x15400,100,100,"replaced 23 Dec (file 440): counts each Fireball cast once; restored by 000-reset",
+283064,Fire Fire Fireball,0x10000,100,0x15400,100,100,"replaced 23 Dec (file 440): heals such as Cauterizing Fire count; restored by 000-reset",
+1583492,Fire Fire Fireball (counter),0x15550,0,0x0,0,100,"replaced 23 Dec (file 440): a plain counter now; restored by 000-reset",
+283635,Fired Up (buff),0x15510,100,0x11110,100,100,"replaced 23 Dec (file 440): used up by the next direct Fire cast; restored by 000-reset",
+53817,Maelstrom Weapon (buff),0x0,0,0x0,0,100,"replaced 24 Dec (file 445): Lava Burst and every other spell it speeds up use it up; restored by 000-reset",
+63611,Blood Presence (heal),0x0,0,0x0,0,100,"replaced 24 Dec (file 450): heals on every target, not only those worth experience or honor; restored by 000-reset",
+50421,Scent of Blood (buff),0x0,0,0x14,100,100,"replaced 24 Dec (file 451): melee abilities that hit count, not only auto attacks; restored by 000-reset",
+1150421,Scent of Blood (buff, CoA copy),0x0,0,0x14,100,100,"replaced 24 Dec (file 451): melee abilities that hit count, not only auto attacks; restored by 000-reset",
+-49200,Acclimation,0x0,0,0x0,0,10,"replaced 24 Dec (file 451): harmful spells without direct damage count too; restored by 000-reset",
+-1149200,Acclimation (CoA copy),0x0,0,0x0,0,10,"replaced 24 Dec (file 451): as 49200; restored by 000-reset",
+-49149,Chill of the Grave,0x0,0,0x0,0,100,"replaced 24 Dec (file 451): once per use of Howling Blast, not per enemy; restored by 000-reset",
+-1149149,Chill of the Grave (CoA copy),0x0,0,0x0,0,100,"replaced 24 Dec (file 451): as 49149; restored by 000-reset",
+-49223,Dirge (ranks 1-2),0x0,0,0x0,0,100,"replaced 24 Dec (file 452): Obliterate no longer counts, as the text names three strikes; restored by 000-reset",
+-1149223,Dirge CoA copy (ranks 1-2),0x0,0,0x0,0,100,"replaced 24 Dec (file 452): Obliterate no longer counts, as the text names three strikes; restored by 000-reset",

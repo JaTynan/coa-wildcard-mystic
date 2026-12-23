@@ -169,3 +169,79 @@ SUDDEN_DOOM_AND_BLIGHT = {49018: {PROC_CHANCE: 7}, 49529: {PROC_CHANCE: 14}, 495
                           49194: {EFFECT_BASE_POINTS: 119}}
 assert not set(SUDDEN_DOOM_AND_BLIGHT) & set(VALUES), 'Sudden Doom or Unholy Blight already has values in VALUES'
 VALUES.update(SUDDEN_DOOM_AND_BLIGHT)
+
+# Not a race kit: Forbidden Ritual ranks 8 to 10 (280077-280079) ask for a Cultist Insanity marker (680601) as their
+# caster aura state, which no Hero has, so the client greys them out. The server clears it at load (patches/55, batch
+# 45 group E, wcme_b45e_spell_data); the client needs the same, or it refuses the cast before asking the server.
+CASTER_AURA_STATE = 20
+FORBIDDEN_RITUAL_TOP_RANKS = {spell: {CASTER_AURA_STATE: 0} for spell in (280077, 280078, 280079)}
+assert not set(FORBIDDEN_RITUAL_TOP_RANKS) & set(VALUES), 'a Forbidden Ritual rank already has values in VALUES'
+VALUES.update(FORBIDDEN_RITUAL_TOP_RANKS)
+
+# Not a race kit: the Throw every Hero learns (2764) is a classless spell, so the client never applied Throwing
+# Specialization's range (Rogue family, class mask word 0 0x1) to it and refused a throw past 30 yards. It gets the
+# family and class mask the CoA Throw (1102764) already carries. The server keeps 2764 classless and adds the range in
+# patches/55-talent-fixes.ps1 (batch 66 group A, wcme_b66a_throw_range); the client only needs it for its own range
+# check and tooltip.
+FAMILY, FAMILY_FLAGS_0 = 208, 209
+THROW = {2764: {FAMILY: 8, FAMILY_FLAGS_0: 0x1}}
+assert not set(THROW) & set(VALUES), 'Throw already has values in VALUES'
+VALUES.update(THROW)
+
+# Not a race kit: the CoA Ritual of Doom (1118540) lacks the class flag (mask word 2, 0x100000) that Nemesis's cooldown
+# cut looks for on the stock ritual, so the client would show the full 30 minutes and refuse an earlier cast. The server
+# has the same row in the batch 73 sql/enchants file.
+FAMILY_FLAGS_2 = 211
+RITUAL_OF_DOOM = {1118540: {FAMILY_FLAGS_2: 0x100040}}
+assert not set(RITUAL_OF_DOOM) & set(VALUES), 'Ritual of Doom already has values in VALUES'
+VALUES.update(RITUAL_OF_DOOM)
+
+# Not a race kit: the CoA Shadowburn (1117877 chain), the Shadowburn a Mystic Enchant teaches (1467877 chain) and the CoA
+# Soul Fire (1106353 chain) ask for a Soul Shard item (1106265) the server does not have, so the client refuses the cast
+# before asking the server. The stock Hero versions ask for none; now these do not either (the server side is batch 76
+# in sql/enchants).
+REAGENT_1, REAGENT_COUNT_1 = 52, 60
+NO_SHARD_COST = {spell: {REAGENT_1: 0, REAGENT_COUNT_1: 0} for spell in [
+    1117877, 1118867, 1118868, 1118869, 1118870, 1118871, 1127263, 1130546, 1147826, 1147827,
+    1467877, 1468867, 1468868, 1468869, 1468870, 1468871, 1477263, 1480546, 1497826, 1497827,
+    1106353, 1117924, 1106265, 1130545, 1147824, 1147825]}
+assert not set(NO_SHARD_COST) & set(VALUES), 'a Shadowburn or Soul Fire rank already has values in VALUES'
+VALUES.update(NO_SHARD_COST)
+
+# Not a race kit: Shield Mastery, Critical Block, Damage Shield and Improved Spell Reflection carried a Defensive Stance
+# requirement their texts do not name, so the tooltip could ask for it. The server works in every stance (batch 82 in
+# sql/enchants and patch 55), as the CoA copies do.
+STANCES = 12
+SHIELD_TALENTS = {spell: {STANCES: 0} for spell in (29598, 29599, 47294, 47295, 47296, 58872, 58874, 59088, 59089)}
+assert not set(SHIELD_TALENTS) & set(VALUES), 'a shield talent already has values in VALUES'
+VALUES.update(SHIELD_TALENTS)
+
+# Not a race kit: Burning Resolve asked for Dark Apotheosis, which its text does not. The server works in every form
+# (sql/enchants/423-review-batch104.sql).
+BURNING_RESOLVE = {spell: {STANCES: 0} for spell in (901314, 901315, 901316)}
+assert not set(BURNING_RESOLVE) & set(VALUES), 'a Burning Resolve rank already has values in VALUES'
+VALUES.update(BURNING_RESOLVE)
+
+# Not a race kit: the Lightning Overload enchant (930675) adds 3 points to the talent's chance, not 15% of it
+# (sql/enchants/424-review-batch105.sql). Aura 107 is a flat modifier.
+EFFECT_AURA = 95
+assert 930675 not in VALUES
+VALUES[930675] = {EFFECT_AURA: 107, EFFECT_BASE_POINTS: 2}
+
+# Not a race kit: Power Surge asked for Mana-forged Barrier, which its text does not. The server works in every form
+# (sql/enchants/426-review-batch107.sql).
+POWER_SURGE = {spell: {STANCES: 0} for spell in (828574, 828575, 828576, 828577)}
+assert not set(POWER_SURGE) & set(VALUES), 'a Power Surge spell already has values in VALUES'
+VALUES.update(POWER_SURGE)
+
+# Not a race kit: Sacred Duty asked for Righteous Fury, which its text does not. The server works at all times
+# (sql/enchants/427-review-batch108.sql).
+SACRED_DUTY = {spell: {STANCES: 0} for spell in (31848, 31849, 831849)}
+assert not set(SACRED_DUTY) & set(VALUES), 'a Sacred Duty rank already has values in VALUES'
+VALUES.update(SACRED_DUTY)
+
+# Not a race kit: Shimmer (760216) keeps the other Blinks on cooldown for 8 seconds, as its text says, not 15
+# (sql/enchants/450-review-batch130.sql).
+SHIMMER = {760216: {CATEGORY_RECOVERY_TIME: 8000}}
+assert not set(SHIMMER) & set(VALUES), 'Shimmer already has values in VALUES'
+VALUES.update(SHIMMER)

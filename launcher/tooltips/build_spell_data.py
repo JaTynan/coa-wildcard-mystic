@@ -18,6 +18,8 @@ Writes, into the site folder:
                 ability, a way to tame a pet), the enchant caps and each enchant's quality, copies allowed and whether
                 it is a rare worldforged one, and the picks that come in more than one form (an ability, a talent or
                 an enchant with the same name)
+  sim-data.json the numbers the combat sim page (sim.html) builds its rotation from: each pool entry's rank spells
+                at level 60, every listed enchant, the spells they trigger, and the level 60 rating table (sim_data.py)
   wildcard-tooltips.json
                 the Wildcard ability and talent pool and the starting choices, as the
                 world server reads them (wildcard_planner.py), each entry with its tooltip (a talent: one per rank)
@@ -41,6 +43,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wildcard_mpq  # noqa: E402
+import sim_data  # noqa: E402
+import wiki_details  # noqa: E402
 import wildcard_planner as planner  # noqa: E402
 import wildcard_tooltips as tips  # noqa: E402
 
@@ -171,10 +175,13 @@ def wildcard_pool(dbc, server, spells, renderer):
     ability_pool = planner.server_setting(server, "Wildcard.AbilityPool", "all")
     entries = planner.pool(dbc, ability_pool)
     starters, card_quality = planner.cards(dbc, entries)
+    chains = sim_data.rank_chains(dbc)
     out = []
     for entry in entries:
         ranks = [spells.get(spell_id) for spell_id in entry["spells"]]
         top = next((s for s in reversed(ranks) if s), None)
+        if top and not entry["talent"]:  # the rank a level 60 character has, not the one it starts with
+            top = sim_data.rank_at_level(spells, chains.get(entry["spells"][0], entry["spells"])) or top
         # Never rolled: glyphs, and abilities that cost no essence (the death knight runes).
         if not top or top.name.startswith("Glyph of ") or (not entry["talent"] and not entry["cost"]):
             continue
@@ -402,9 +409,22 @@ def main():
     write_json(site / "racial-tooltips.json", dict(common, races=races))
     write_json(site / "wildcard-tooltips.json", dict(common, **wildcard))
     write_json(site / "build-rules.json", dict(common, **build_rules(wildcard, listed, enchants)))
+    ranks = {entry["id"]: entry["spells"] for entry in
+             planner.pool(dbc, planner.server_setting(server, "Wildcard.AbilityPool", "all"))}
+    try:
+        write_json(site / "wiki-details.json",
+                   dict(common, details=wiki_details.details(dbc, spells, renderer, wildcard["entries"], ranks)))
+    except Exception as error:  # noqa: BLE001 - extra facts on the wiki's pages; keep the rest going
+        print(f"Wiki details not refreshed: {error}")
+    try:
+        simulated = sim_data.sim_data(dbc, spells, wildcard["entries"], ranks, enchants)
+        write_json(site / "sim-data.json", dict(common, **simulated))
+    except Exception as error:  # noqa: BLE001 - the sim page is optional; keep the tooltips publish going
+        print(f"Combat sim data not refreshed: {error}")
+        simulated = {"spells": {}}
     no_icon = sum(1 for t in every_tip if not t["icon"])
     print(f"Spell tooltips: {len(enchants)} enchants, {len(pets)} pet abilities, {len(racial_tips)} racials, "
-          f"{len(pool_tips)} Wildcard abilities and talents, "
+          f"{len(pool_tips)} Wildcard abilities and talents, {len(simulated['spells'])} sim spells, "
           f"from {spell_source or 'the server'}'s Spell.dbc, {renderer.unknown} number(s) not "
           f"worked out, {len(present)} icons ({written} read now, {no_icon} tooltip(s) without one"
           f"{f', {unreadable} unreadable' if unreadable else ''}), {time.time() - started:.0f} s.")

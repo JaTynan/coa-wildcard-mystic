@@ -34,9 +34,8 @@
 -- 18. Improved Blessing of Might (40641): Shared Might (920042, 920043) now scales with the caster's level, 0.3 a level. Rank 2 should give
 --     0.6: its helpers (1190073, 1190074) exist and its trigger fields name them, but the script casts the rank 1 helpers (code).
 -- 19. Vengeance, paladin (40642): rank 3's buff (20053) loses the undescribed second effect (rulebook: the tooltip wins).
--- 20. Blessed Weapons (40652): same-effect group 2190005 with the named all-damage talents: only the highest applies. The group lists
---     Enhanced Weapon Mastery, Unending Fury, Blood Gorged (first rank only; the server takes chains by their first rank), Blood Presence and
---     the Answered Prayers Holy companions. The CoA twins are not in it.
+-- 20. Blessed Weapons (40652): no rows any more. This file used to put it in a highest-only group (2190005) with the other all-damage
+--     talents; James, 22 Dec: all-damage talents stack, as he first ruled. The deletes below clear the old group.
 -- 21. Anticipation (40683): the no-stack group is already in file 292 (batch 22, PR 500); this file only removes the unmentioned block value
 --     effect of ranks 1 and 2 of the paladin talent (file 296).
 -- 22. Healing Grace (40698): Flame Shock joins the dispel resist mask of all three ranks (file 296). Other shaman damage over time spells
@@ -47,7 +46,7 @@
 --     (1190075-1190079) that reaches Wild Imp Firebolt. NOT done: the Wild Imp's own crit on other casts (it only has Firebolt).
 -- 25. Shadow and Flame (40723): rank 2 gets the Hand of Gul'dan bit of ranks 1 and 3; all three ranks also scale Beam of Hatred
 --     (SpellAffect row, operation 24, same value) (file 296).
--- Safe to run again: 000-reset removes every owned spell_bonus_data row, every WCME: link, the two spell groups and puts the core's
+-- Safe to run again: 000-reset removes every owned spell_bonus_data row, every WCME: link, our spell groups and puts the core's
 -- Counterattack rows back. Core rows replaced: Counterattack (6 rows). Not tested in game: unverified.
 
 
@@ -104,19 +103,8 @@ INSERT INTO `spell_group` (`id`, `spell_id`) VALUES
 (2190004, 918156),
 (2190004, 918157),
 (2190004, 918158),
-(2190004, 918159),
-(2190005, 20196),
-(2190005, 29082),
-(2190005, 56927),
-(2190005, 48266),
-(2190005, 50096),
-(2190005, 918160),
-(2190005, 918161),
-(2190005, 918162),
-(2190005, 918168),
-(2190005, 918169);
+(2190004, 918159);
 
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190004, 2190005);
 INSERT INTO `spell_group_stack_rules` (`group_id`, `stack_rule`, `description`) VALUES
-(2190004, 3, 'Healing talents: only the highest applies'),
-(2190005, 3, 'All-damage talents: only the highest applies');
+(2190004, 3, 'Healing talents: only the highest applies');

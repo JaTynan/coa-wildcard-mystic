@@ -39,7 +39,7 @@ spell,verdict,assumptions,sources,decisions,tooltip_review
 965313,"handled (PvE by its data, PvP part by patch 65)",,,,
 1180220,,Fixed through its proc spell 1180221 (016-dead-triggers.sql).,,,
 1571327,,Fixed through its summon spell 1571328 (script shared with 965445).,,,
-81448,"changed, awaiting in-game test (through its shot 81449, #171)","Fixed through its transformed shot, Explosive Shot (Aimed) 81449: the two extra blasts 1 sec apart are scripted (020-quick-legendaries.sql part 2, #171); the 20% damage-taken part is its data.",,,
+81448,"changed, awaiting in-game test (through its shot 81449, #171)","Fixed through its transformed shot, Explosive Shot (Aimed) 81449: the two extra blasts 1 sec apart are scripted (020-quick-legendaries.sql part 2, #171); from review batch 98 (file 417 and patch 55) each blast hits once, not twice, and the 20% damage-taken part covers Explosive Shot too.",,,
 991030,works (checked in #171),Its spread is already coded in Hand of the Adorned.,,,
 977928,works (checked in #171),"Its flagged modifier is 0%, so nothing is missing.",,,
 990130,,"Imp crits: 1 sec off Hand of Gul'dan and 3% of your demon's mana, at most once a second (tooltip numbers), through the client's own pet aura 990131. The tooltip's ""deteriorate over time"" gives no rate, so it is taken to be the imps' summon duration.","Ascension builder tooltip (area-52 archive, 14 Jun 2026); our client spell data (Spell.dbc) (990131 ""Demonic Persistence pet aura"")",2026-11-17 James: fix every known gap.,

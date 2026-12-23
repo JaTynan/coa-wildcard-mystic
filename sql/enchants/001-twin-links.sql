@@ -24,9 +24,7 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (272524, 1570700, 2, 'WCME: Shadow Visions uses twin 1570700 (standard)'),
 (979755, 284368, 2, 'WCME: Transference of Guilt uses twin 284368 (standard)'),
 (84524, 1582736, 2, 'WCME: Counterpoise uses twin 1582736 (standard)'),
-(979202, 1180300, 2, 'WCME: Glimmer of Light uses twin 1180300 (standard)'),
 (118009, 54754, 2, 'WCME: Glyph of Rejuvenation uses twin 54754 (scripted)'),
 (81473, 1581729, 2, 'WCME: Chaos Manifesting uses twin 1581729 (scripted)'),
 (118475, 56841, 2, 'WCME: Glyph of Arcane Shot uses twin 56841 (scripted)'),
-(285174, 1589159, 2, 'WCME: Elemental Equilibrium uses twin 1589159 (scripted)'),
-(1570995, 272730, 2, 'WCME: Demonic Reoccurence uses twin 272730 (standard)');
+(285174, 1589159, 2, 'WCME: Elemental Equilibrium uses twin 1589159 (scripted)');

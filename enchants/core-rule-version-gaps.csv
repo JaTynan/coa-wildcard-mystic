@@ -2,7 +2,7 @@ enchant,effect,rule,event,enchant_name,listed,learnable_versions_missing,status
 63092,0,0,cast,Glyph of Arcane Barrage,3,44425,to review
 118070,0,0,cast,Glyph of Seal of Command,3,1120271 1153407 1153408,to review
 118515,0,0,cast,Glyph of Revenge,9,1106572,to review
-118604,0,0,cast,Glyph of Rune Strike,1,1156815,to review
+118604,0,0,cast,Glyph of Rune Strike,1,1156815,covered by rule 200 in file 452
 118700,0,0,cast,Glyph of Arcane Barrage,5,1144425,to review
 270272,0,0,cast,Battlemage,8,1130451,to review
 270272,1,0,cast,Battlemage,16,1100133,to review
@@ -91,7 +91,7 @@ enchant,effect,rule,event,enchant_name,listed,learnable_versions_missing,status
 282227,0,0,cast,Repartee,8,1101966,to review
 282315,0,0,cast,Death or Glory,1,1112975 1462975,to review
 283374,0,0,cast,Charged Thunder,1,1117364,to review
-283499,0,0,cast,Whirling Bladestorm,1,1146924,to review
+283499,0,0,cast,Whirling Bladestorm,1,1146924,covered by aura links in 376-review-batch58.sql
 283515,1,0,cast,Battering Ram,10,1101464,to review
 283609,1,0,cast,Darting Shadows,3,1101856,to review
 283696,0,0,cast,Avatar of Lightning,1,1116166,to review

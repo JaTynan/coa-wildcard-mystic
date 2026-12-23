@@ -242,7 +242,74 @@ void Load()
         SpellInfo const* spell = sSpellMgr->GetSpellInfo(id);
         if (!spell || !spell->SpellName[0])
             continue;
-        std::string_view const name = spell->SpellName[0];
+        std::string_view name = spell->SpellName[0];
+        // The elemental Swipes, such as Fire Swipe (Bear), count as their form's Swipe (review batch 110). The class flags
+        // keep out the enchants whose own name ends that way.
+        if (std::size_t const swipe = name.find(" Swipe ("); swipe != std::string_view::npos &&
+            spell->SpellFamilyName == SPELLFAMILY_DRUID && spell->SpellFamilyFlags)
+            name.remove_prefix(swipe + 1);
+        // The elemental Rakes, such as Frost Rake (review batch 111).
+        else if (name.ends_with(" Rake") && spell->SpellFamilyName == SPELLFAMILY_DRUID &&
+            (spell->SpellFamilyFlags[0] & 0x1000))
+            name = "Rake";
+        // The elemental Kill Shots, such as Icesinger Shot, and Overpowers, such as Frostchaser (review batch 112).
+        else if (name.ends_with("singer Shot") && spell->SpellFamilyName == SPELLFAMILY_HUNTER &&
+            (spell->SpellFamilyFlags[1] & 0x800000))
+            name = "Kill Shot";
+        else if (name.ends_with("chaser") && spell->SpellFamilyName == SPELLFAMILY_WARRIOR &&
+            (spell->SpellFamilyFlags[0] & 0x4))
+            name = "Overpower";
+        // The elemental pierces count as Backstab and the elemental shreds as Shred (review batch 112).
+        else if (id >= 913342 && id <= 913413)
+            name = "Backstab";
+        else if (id >= 904240 && id <= 904349)
+            name = "Shred";
+        // The elemental Counters count as Counterattack, the elemental Revenges as Revenge and the elemental Ripostes as
+        // Riposte (review batch 113).
+        else if (id >= 911740 && id <= 911846)
+            name = "Counterattack";
+        else if (id >= 910780 && id <= 910888)
+            name = "Revenge";
+        else if (id >= 910420 && id <= 910520)
+            name = "Riposte";
+        // The elemental rips, Aimed Shots and Shield Slams, such as Boltripper, Arcane Bullet and Mystic Shield Slam
+        // (review batch 113).
+        else if (id >= 904000 && id <= 904110 && (id - 904000) % 20 < 11)
+            name = "Rip";
+        else if (id >= 904720 && id <= 904828 && (id - 904720) % 20 < 9)
+            name = "Aimed Shot";
+        else if (id >= 910900 && id <= 911007 && (id - 910900) % 20 < 8)
+            name = "Shield Slam";
+        // The elemental Whirlings and Multi-Shots count as Whirlwind and Multi-Shot (review batch 114).
+        else if (id >= 907740 && id <= 907840 && (id - 907740) % 20 == 0)
+            name = "Whirlwind";
+        else if (id >= 910540 && id <= 910647 && (id - 910540) % 20 < 8)
+            name = "Multi-Shot";
+        // Arctis is a Pyroblast, Astral Flare a Starfire, Astral Plasma a Starsurge (review batch 115).
+        else if (name == "Arctis" && spell->SpellFamilyName == SPELLFAMILY_MAGE)
+            name = "Pyroblast";
+        else if (name == "Astral Flare" && spell->SpellFamilyName == SPELLFAMILY_DRUID)
+            name = "Starfire";
+        else if (name == "Astral Plasma" && spell->SpellFamilyName == SPELLFAMILY_DRUID)
+            name = "Starsurge";
+        // Flame Surge uses Incinerate modifiers and Frostflame Shock those of Flame Shock (review batch 121).
+        else if (name == "Flame Surge" && spell->SpellFamilyName == SPELLFAMILY_WARLOCK)
+            name = "Incinerate";
+        else if (name == "Frostflame Shock" && spell->SpellFamilyName == SPELLFAMILY_SHAMAN)
+            name = "Flame Shock";
+        // Both Scorched Earths use the modifiers of Scorch and the Rotting Breaths those of Dragon's Breath (batch 127).
+        else if (spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[0] & 0x10) &&
+            (name == "Scorched Earth" || name == "Scorch (Scorched Earth)"))
+            name = "Scorch";
+        else if (name == "Rotting Breath" && spell->SpellFamilyName == SPELLFAMILY_MAGE &&
+            (spell->SpellFamilyFlags[0] & 0x800000))
+            name = "Dragon's Breath";
+        // Shadow Smash, Warbreaker and Crashing Shadows use the modifiers of Colossus Smash (review batch 128).
+        else if (spell->SpellFamilyName == SPELLFAMILY_WARRIOR && (spell->SpellFamilyFlags[2] & 0x800000))
+            name = "Colossus Smash";
+        // Glacial Burst counts as Lava Burst (review batch 121).
+        else if (id >= 278145 && id <= 278151)
+            name = "Lava Burst";
         if (auto const itr = abilityByName.find(std::string(name)); itr != abilityByName.end())
         {
             AbilityBySpell[id] = itr->second;

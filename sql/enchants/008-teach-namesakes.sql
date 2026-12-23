@@ -2,7 +2,20 @@
 -- into one, now teach a working spell of the same name instead. A transform adds the new ability next to the old
 -- one rather than replacing it.
 -- Dragon Charge (852206) and Lava Sweep (852201) no longer teach a namesake (3 Dec 2026, taught-spell doubles option
--- 1): their own spells (271897, 271579) now do their whole tooltips (patch 55, sql 217).
+-- 1): their own spells (271897, 271579) now do their whole tooltips (patch 55, sql 217). Nor does Warbreaker (852368,
+-- 21 Dec 2026): 982208 was a movement speed buff, and its own Warbreaker (284476) works since sql 375. Nor do Fire Storm
+-- (852322, 1591031), Hailstorm (852320, 1591029), Frost Bomb (852207) and Icy Penance (852199), 22 Dec 2026: what they
+-- got was the hidden hit of the real spell, castable by itself; the real spells they teach work (sql 178 and 402). Nor do the two
+-- Feral Frenzy enchants (852440, 1180240; 22 Dec 2026): 290242 and 1180242 are the single claw their own Feral Frenzy
+-- (290241, 1180241) casts five times, and it came as a second button with no cooldown.
+-- Nor do Arcane, Shadow, Burning and Brilliant Slam (851993 to 851995, 852013; 22 Dec 2026): 903242 to 903247 are the
+-- hidden strikes their own Slams cast, and those Slams work.
+-- Nor does Wave of Despair (852345, 22 Dec 2026): 901047 is only the hidden damage part of an older copy, and its own
+-- Wave of Despair (283182) works.
+-- Nor does Focus Magic (1398255, 22 Dec 2026): 1154648 is only the hidden bonus of the caster, and its own Focus Magic
+-- (1504646) works since sql 422.
+-- Nor does Healing Rain (1398222, 22 Dec 2026): 2304833 is only the hidden heal of one tick, and its own Healing Rain
+-- (2304861) works.
 INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
 (983635, 983636, 'Aftershock: teaches working Tectonic Shockwave 983636 (transform)'),
 (954081, 954082, 'Deconstruction: teaches working Deconstruct 954082 (transform)'),
@@ -10,45 +23,26 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (997121, 997476, 'Devastating Pound: teaches working Devastating Pound 997476 (transform)'),
 (997220, 997221, 'Glacial Light: teaches working Glacial Light 997221 (transform)'),
 (1180520, 1180522, 'Power Word: Barrier: teaches working Power Word: Barrier 1180522 (teaches, instead of broken 1180523)'),
-(979237, 979234, 'Beacon of Virtue: teaches working Beacon of Virtue 979234 (teaches, instead of broken 979232)'),
+-- Beacon of Virtue (979237, 852290) teaches no namesake (22 Dec 2026): 979234 and 277682 are the hidden beacon buffs, and
+-- its own abilities (979232, 277680) work.
 (850090, 280262, 'Divine Charge: teaches working Divine Charge 280262 (teaches, instead of broken 280260)'),
 (850143, 280791, 'Entropic Singularity: teaches working Entropic Singularity 280791 (teaches, instead of broken 280790)'),
-(1591031, 1581084, 'Fire Storm: teaches working Fire Storm 1581084 (teaches, instead of broken 1581077)'),
-(1591029, 1581018, 'Hailstorm: teaches working Hailstorm 1581018 (teaches, instead of broken 1581009)'),
-(850136, 280736, 'Incarnation of Chaos: teaches working Incarnation of Chaos 280736 (teaches, instead of broken 280735)'),
 (1591030, 1581052, 'Rain of Arrows: teaches working Rain of Arrows 1581052 (teaches, instead of broken 1581046)'),
 (850145, 280822, 'Waves of Time: teaches working Waves of Time 280822 (teaches, instead of broken 280820)'),
 (1398215, 2304815, 'Bloodbath: teaches working Bloodbath 2304815 (teaches, instead of broken 2304814)'),
 (1398164, 886, 'Enslave Demon: teaches working Enslave Demon 886 (teaches, instead of broken 1100896)'),
-(1180240, 1180242, 'Feral Frenzy: teaches working Feral Frenzy 1180242 (teaches, instead of broken 1180241)'),
 (954262, 954270, 'Frost Bomb: teaches working Frost Bomb 954270 (teaches, instead of broken 954263)'),
 (1590912, 1569559, 'Frost Bomb: teaches working Frost Bomb 1569559 (teaches, instead of broken 1569556)'),
-(1398222, 2304833, 'Healing Rain: teaches working Healing Rain 2304833 (teaches, instead of broken 2304861)'),
 (1569697, 954360, 'Hydromancer: Water Bolt: teaches working Water Bolt 954360 (teaches, instead of broken 1569703)'),
 (1398220, 2304837, 'Raging Blow: teaches working Raging Blow 2304837 (teaches, instead of broken 2304878)'),
 (1398163, 91634, 'Tame Dragonkin: teaches working Tame Dragonkin 91634 (teaches, instead of broken 1441634)'),
 (1398162, 91606, 'Tether Elemental: teaches working Tether Elemental 91606 (teaches, instead of broken 1441606)'),
-(851993, 903242, 'Arcane Slam: teaches working Arcane Slam 903242 (teaches, instead of broken 903100)'),
-(852290, 277682, 'Beacon of Virtue: teaches working Beacon of Virtue 277682 (teaches, instead of broken 277680)'),
 (852219, 966753, 'Bloom: teaches working Bloom 966753 (teaches, instead of broken 273348)'),
-(852013, 903247, 'Brilliant Slam: teaches working Brilliant Slam 903247 (teaches, instead of broken 907906)'),
-(851995, 903244, 'Burning Slam: teaches working Burning Slam 903244 (teaches, instead of broken 903120)'),
-(852310, 278407, 'Conduit: teaches working Conduit 278407 (teaches, instead of broken 278408)'),
 (852452, 275448, 'Divine Missiles: teaches working Divine Missiles 275448 (teaches, instead of broken 275434)'),
-(852440, 290242, 'Feral Frenzy: teaches working Feral Frenzy 290242 (teaches, instead of broken 290241)'),
-(852322, 281847, 'Fire Storm: teaches working Fire Storm 281847 (teaches, instead of broken 281840)'),
-(1398255, 1154648, 'Focus Magic: teaches working Focus Magic 1154648 (teaches, instead of broken 1504646)'),
-(852207, 271949, 'Frost Bomb: teaches working Frost Bomb 271949 (teaches, instead of broken 271936)'),
 (852218, 272958, 'Grasp of Darkness: teaches working Grasp of Darkness 272958 (teaches, instead of broken 272954)'),
-(852320, 281809, 'Hailstorm: teaches working Hailstorm 281809 (teaches, instead of broken 281800)'),
-(852239, 978656, 'Ice Shock: teaches working Ice Shock 978656 (teaches, instead of broken 274680)'),
-(852199, 271324, 'Icy Penance: teaches working Icy Penance 271324 (teaches, instead of broken 271341)'),
 (852243, 275051, 'Lightning Blade: teaches working Lightning Blade 275051 (teaches, instead of broken 275047)'),
 (852321, 281829, 'Rain of Arrows: teaches working Rain of Arrows 281829 (teaches, instead of broken 281823)'),
-(851994, 903243, 'Shadow Slam: teaches working Shadow Slam 903243 (teaches, instead of broken 903110)'),
 (852402, 983049, 'Stone Shard: teaches working Stone Shard 983049 (teaches, instead of broken 285085)'),
 (1398256, 1155166, 'Tidal Force: teaches working Tidal Force 1155166 (teaches, instead of broken 1505198)'),
-(852368, 982208, 'Warbreaker: teaches working Warbreaker 982208 (teaches, instead of broken 284476)'),
-(852345, 901047, 'Wave of Despair: teaches working Wave of Despair 901047 (teaches, instead of broken 283182)'),
 (1591156, 1590873, 'Black Widow Strike: teaches working Black Widow Strike 1590873 (transform)'),
 (1590905, 1568910, 'Lava Sweep: teaches working Lava Sweep 1568910 (transform)');

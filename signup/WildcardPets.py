@@ -1,4 +1,4 @@
-"""Tameable pets for the website's Pets page (launcher/site/pets.html, through /api/pets on the sign-up server).
+"""Tameable pets for the wiki's pet pages (launcher/site/wiki.html, through /api/pets on the sign-up server).
 
 Everything comes from the live server, so the page follows patches and client updates by itself:
   the families, their category and their abilities from the server's DBC files (CreatureFamily, SkillLine,

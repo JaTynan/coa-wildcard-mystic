@@ -219,6 +219,14 @@ function StopWorld {
     Log 'World server stopped (MySQL and the auth server keep running).'
 }
 
+function StartsSwitchedOn([string] $toc) {
+    # An addon marked "off" in third-party-addons.txt whose installed .toc would still load it for a character that
+    # has never ticked or unticked it (no DefaultState: disabled line, and not LoadOnDemand).
+    try { $text = [IO.File]::ReadAllText($toc) } catch { return $false }
+    return ($text -notmatch '(?im)^##\s*LoadOnDemand:\s*1\s*$') -and
+        ($text -notmatch '(?im)^##\s*DefaultState:\s*disabled\s*$')
+}
+
 function ParsesCleanly([string] $path) {
     $tokens = $null; $errors = $null
     [void] [System.Management.Automation.Language.Parser]::ParseFile($path, [ref] $tokens, [ref] $errors)
@@ -301,9 +309,19 @@ function FetchRepo {
                 Copy-Item $addon.FullName $addons -Recurse -Force
                 Log "Updated the $($addon.Name) addon in $addons."
             }
+            # Addon folders renamed in the repo (WildcardQuietLogin became !WildcardQuietLogin on 19 Dec 2026 so it
+            # loads first); the old copy would load as a second addon.
+            foreach ($retired in @('WildcardQuietLogin')) {
+                $old = Join-Path $addons $retired
+                if (Test-Path -LiteralPath $old) {
+                    try { Remove-Item -LiteralPath $old -Recurse -Force; Log "Removed the retired $retired addon from $addons." }
+                    catch { Log "Could not remove the retired $retired addon from ${addons}: $($_.Exception.Message)" 'WARN' }
+                }
+            }
         }
         # Third-party addons for everyone (addon\third-party-addons.txt), each pinned to a commit of its own GitHub
-        # repository, downloaded only when its pin changes or a folder is missing; only the listed folders are copied.
+        # repository, downloaded only when its pin changes, a folder is missing or an "off" addon's .toc would load it;
+        # only the listed folders are copied.
         $thirdParty = Join-Path $repoRoot 'addon\third-party-addons.txt'
         if ((Test-Path $addons) -and (Test-Path $thirdParty)) {
             $pinsFile = Join-Path $here 'third-party-addons.json'
@@ -319,7 +337,11 @@ function FetchRepo {
                 $folders = @($parts[2] -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
                 $targets = @($folders | ForEach-Object { ($_ -split '=')[0].Trim() })
                 $missing = @($targets | Where-Object { -not (Test-Path (Join-Path $addons $_)) })
-                if ($pins[$source] -eq $commit -and $missing.Count -eq 0) { continue }
+                $off = $parts.Count -ge 4 -and $parts[3] -eq 'off'
+                # An addon installed before its "off" marker was read (or by an older copy of this script) is
+                # installed again, so it gets its DefaultState line.
+                $switchedOn = @(if ($off) { $targets | Where-Object { StartsSwitchedOn (Join-Path $addons "$_\$_.toc") } })
+                if ($pins[$source] -eq $commit -and $missing.Count -eq 0 -and $switchedOn.Count -eq 0) { continue }
                 try {
                     $name = ($source -split '/')[-1]
                     $addonZip = Join-Path $work "addon-$name.zip"
@@ -333,6 +355,14 @@ function FetchRepo {
                         $from = if ($folder -match '=\s*\.\s*$') { $root } else { Join-Path $root $target }
                         if (-not (Test-Path (Join-Path $from "$target.toc"))) { throw "no $target.toc in $source" }
                         $to = Join-Path $addons $target
+                        if ($off) {
+                            $toc = Join-Path $from "$target.toc"
+                            $tocText = [IO.File]::ReadAllText($toc)
+                            if ($tocText -notmatch '(?im)^##\s*LoadOnDemand:\s*1\s*$') {
+                                $tocText = $tocText -replace '(?im)^##\s*DefaultState:.*\r?\n?', ''
+                                [IO.File]::WriteAllText($toc, "## DefaultState: disabled`r`n" + $tocText)
+                            }
+                        }
                         if (Test-Path $to) { Remove-Item $to -Recurse -Force }
                         Copy-Item $from $to -Recurse -Force
                     }
@@ -384,6 +414,13 @@ function FetchRepo {
         if (Test-Path $chat) {
             if (Test-Path $localChat) { Remove-Item $localChat -Recurse -Force }
             Copy-Item $chat $localChat -Recurse -Force
+        }
+        # Area loot (mod-aoe-loot): its config template.
+        $aoeLoot = Join-Path $repoRoot 'aoe-loot'
+        $localAoeLoot = Join-Path $here 'aoe-loot'
+        if (Test-Path $aoeLoot) {
+            if (Test-Path $localAoeLoot) { Remove-Item $localAoeLoot -Recurse -Force }
+            Copy-Item $aoeLoot $localAoeLoot -Recurse -Force
         }
         # The friends' sign-up page; restart it so it runs the new copy (once Register-WildcardSignup has set it up).
         $signup = Join-Path $repoRoot 'signup'
@@ -452,6 +489,22 @@ function ApplyCharacterData {
     foreach ($file in $files) {
         $result = Invoke-Quiet $mysql @("--defaults-file=`"$ini`"", "--database=$db", '--batch') (Get-Content $file.FullName -Raw) 5
         if ($result.Code) { Log "Characters-database file $($file.Name) failed: $($result.Text)" 'WARN' } else { Log "Applied characters-database file $($file.Name) to $db." }
+    }
+}
+
+function PrepareAoeLoot {
+    # mod-aoe-loot (in builds from 17 Dec on) reads its settings on every loot window and logs an error for each one
+    # missing, so its config must exist. Keeps the template current and creates the config from it if there is none,
+    # without the module's login line; server-settings.txt then sets this server's values from the next start.
+    $dist = Join-Path $here 'aoe-loot\mod_aoe_loot.conf.dist'
+    $modules = Join-Path $configs 'modules'
+    if (-not ((Test-Path $dist) -and (Test-Path $modules))) { return }
+    Copy-Item $dist $modules -Force
+    $conf = Join-Path $modules 'mod_aoe_loot.conf'
+    if (-not (Test-Path $conf)) {
+        $lines = @(Get-Content $dist) -replace '^\s*AOELoot\.Message\s*=.*', 'AOELoot.Message = 0'
+        [IO.File]::WriteAllLines($conf, [string[]] $lines)
+        Log 'Created mod_aoe_loot.conf from its template, login message off.'
     }
 }
 
@@ -956,7 +1009,7 @@ function StartAndCheck([string] $expected) {
     # Database first, so the Wildcard bot names can be checked before the world starts and creates bots.
     $db = Launcher 'start-mysql' '' 10
     if (-not (OnActiveRealm)) { return $false }
-    if ($db.Code) { Log "start-mysql reported a problem: $($db.Text)" 'WARN' } else { EnsureWildcardBotNames; ApplyEnchantFixes; ApplyCharacterData; PrepareOllamaChat; SkipUnusedAuctionItems; RepriceAuctionsWhenPricesChange; EnsureCharacterSpellIndexes; AllowCrossFactionFriends; RunGameplayTests }
+    if ($db.Code) { Log "start-mysql reported a problem: $($db.Text)" 'WARN' } else { EnsureWildcardBotNames; ApplyEnchantFixes; ApplyCharacterData; PrepareOllamaChat; PrepareAoeLoot; SkipUnusedAuctionItems; RepriceAuctionsWhenPricesChange; EnsureCharacterSpellIndexes; AllowCrossFactionFriends; RunGameplayTests }
     # From here: the gameplay tests above can take minutes, and the checks below time the world's own start.
     $started = Get-Date
     PointBugReportsAtWildcard

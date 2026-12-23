@@ -11,7 +11,7 @@ issue, which did not record their dates. Decisions that are not about balance: `
 | 29 Nov 2026 | Aim of the ability and talent review: bring the popular builds into line with each other in power. | All abilities and talents |
 | 29 Nov 2026 | Band: within 35% of the comparison is in line; beyond 35% is an outlier. | Every review |
 | 29 Nov 2026 | Balance is judged separately for solo play, group PvE and PvP, against both our example builds and the Wrath builds. | Every review |
-| by 6 Dec 2026 | All-damage talents stack with each other. | Talents |
+| by 6 Dec 2026, confirmed 22 Dec 2026 | All-damage talents stack with each other; no highest-only group for them, whatever the random-mode sentence in their text says. | Talents |
 | by 6 Dec 2026 | The tooltip wins. Losing a free bonus the tooltip does not promise is fine. | Every fix |
 | by 6 Dec 2026 | Beacon copies 25%. Medicinal Sting is single-target. Savage Blade throws the melee weapon. Power Word: Shield keeps 0.8068. | Those abilities |
 | by 6 Dec 2026 | Hero path bonus is 5% (placeholder). | Hero paths |
@@ -38,3 +38,7 @@ issue, which did not record their dates. Decisions that are not about balance: `
 | 14 Dec 2026 | The Legendary Arcane Gunslinger's Agility clause: its Missile Barrage missiles add 25% of each hit as Physical damage (the tooltip gives no number). | Arcane Gunslinger (#576, #577) |
 | 15 Dec 2026 | Devour Mind keeps 1x base, 0.1 SP and 0.065 AP per tick, though its tooltip formula reads 3x; the balance pass sets it. | Devour Mind (#578) |
 | 16 Dec 2026 | One With The Light's Holy strike (275359) takes 25% of spell power per hit (the tooltip promises Holy power scaling with no number; James asked for a sensible call, balance-reviewer range 0.25-0.30). | One With The Light (#580) |
+| 22 Dec 2026 | Rapture returns its tooltip's 1.5, 2 and 2.5% of maximum mana per broken shield, not 14.5, 20 and 25.5%. | Rapture (file 411) |
+| 23 Dec 2026 | The Wild Imps of Hand of Gul'dan take a normal pet's share: each Firebolt adds 10.7% of your spell power (71.4% of a pet's 15%), not 71.4%. | Hand of Gul'dan, ability and Mystic Enchant (file 432) |
+| 22 Dec 2026 | Tranquility keeps 0.538 of bonus healing per pulse (its tooltip read 0.2); the tooltip is corrected in `spell_texts.py`. | Tranquility (batch 92) |
+| 21 Dec 2026 | Flash Heal keeps 0.8057 of bonus healing (its tooltip read about 0.159); the tooltip is corrected in `spell_texts.py`. | Flash Heal (#681) |
