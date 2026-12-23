@@ -52,7 +52,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (852412, 984307, 2, 'WCME: Hammerstorm uses twin 984307 (standard, tooltip 0.33 alike)'),
 (81497, 270631, 2, 'WCME: Atonement uses twin 270631 (scripted, tooltip 0.33 alike)'),
 (274209, 1573136, 2, 'WCME: Dark Surgeon uses twin 1573136 (standard, tooltip 0.28 alike)'),
-(954359, 272057, 2, 'WCME: Hydromancer uses twin 272057 (standard, tooltip 0.28 alike)'),
 (977711, 1585375, 2, 'WCME: Unstable Void uses twin 1585375 (standard, tooltip 0.22 alike)'),
 (978226, 274526, 2, 'WCME: Knight of the Eclipse uses twin 274526 (standard, tooltip 0.21 alike)'),
 (1328332, 911189, 2, 'WCME: Frost Warding uses twin 911189 (standard, tooltip 0.20 alike)'),

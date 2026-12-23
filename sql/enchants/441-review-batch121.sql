@@ -77,7 +77,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (954106, 0, 0, 0, 0, 0, 349520, 1, 2, 0, 2, 0, 0, 100, 0, 0);
 
 DELETE FROM `coa_mystic_enchant_proc` WHERE `rule` = 249 AND `enchant_spell` IN
-    (270426, 273418, 274681, 276506, 277150, 277175, 277930, 283349, 285707, 965504, 977961, 1180110, 1180500, 1180600, 1180740, 1181370, 1577316, 1583583);
+    (270426, 273418, 274681, 276506, 277150, 277175, 277930, 283349, 965504, 977961, 1180110, 1180500, 1180600, 1180740, 1181370, 1577316, 1583583);
 INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `spells`, `event`, `school_mask`, `chance`,
     `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`,
     `chance_per_combo`, `comment`) VALUES
@@ -92,10 +92,6 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `spell
 (277150, 0, 249, '281730 281741 281740 281732 281733 281734 281735 281736 281737 281738 1580833 1580835 1580836 '
     '1580837 1580838 1580839 1580840 1580841',
     'cast', 0, 100, 0, '', '', 'stacks:277151=0', '', '', 0, 0,
-    'WCME: Flame Surge counts as Incinerate'),
-(285707, 0, 249, '281730 281741 281740 281732 281733 281734 281735 281736 281737 281738 1580833 1580835 1580836 '
-    '1580837 1580838 1580839 1580840 1580841',
-    'hit', 0, 100, 0, '', '', '', '', '', 0, 0,
     'WCME: Flame Surge counts as Incinerate'),
 (1180110, 0, 249, '281730 281741 281740 281732 281733 281734 281735 281736 281737 281738 1580833 1580835 1580836 '
     '1580837 1580838 1580839 1580840 1580841',
