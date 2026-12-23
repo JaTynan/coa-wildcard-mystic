@@ -26,6 +26,7 @@ foreach ($anchor in @($include, $register, $loader, $chance)) {
 #   Gathering (Mining, Herbalism, Skinning, Fishing; Jewelcrafting for prospecting, Inscription for milling): the
 #     materials from each node, skin, catch, prospect or mill rise in step to Mastery.GatherYieldMax (3x) at max level.
 #     Players (not bots) on the High Risk ruleset multiply that by Mastery.HighRiskYield (1 = off), at any skill.
+#     A gameobject counts only as a herb or mining node (its lock needs that skill) or a fishing pool, not a chest.
 #   Crafting (Blacksmithing, Leatherworking, Tailoring, Engineering): earns Mastery, which raises the bonus-stat
 #     chances on gear made with that profession (see "Crafted gear bonus curve" below).
 # Crafted gear bonus curve: gear made from a profession recipe loses its random "of the ..." affix and instead rolls
@@ -308,7 +309,7 @@ namespace WcmeMastery
     }
 
     // The profession a gathering loot belongs to, from where it came and what it holds (0 = none).
-    uint32 GatherSkill(Loot const& loot, LootStore const& store)
+    uint32 GatherSkill(Loot const& loot, LootStore const& store, Player* owner)
     {
         if (&store == &LootTemplates_Skinning)
             return SKILL_SKINNING;
@@ -320,6 +321,17 @@ namespace WcmeMastery
             return SKILL_INSCRIPTION;
         if (&store != &LootTemplates_Gameobject)
             return 0;
+        if (GameObject const* go = owner ? ObjectAccessor::GetGameObject(*owner, loot.sourceWorldObjectGUID) : nullptr)
+        {
+            if (go->GetGoType() == GAMEOBJECT_TYPE_FISHINGHOLE)
+                return SKILL_FISHING;
+            if (LockEntry const* lock = sLockStore.LookupEntry(go->GetGOInfo()->GetLockId()))
+                for (uint8 i = 0; i < MAX_LOCK_CASE; ++i)
+                    if (lock->Type[i] == LOCK_KEY_SKILL &&
+                        (lock->Index[i] == LOCKTYPE_HERBALISM || lock->Index[i] == LOCKTYPE_MINING))
+                        return SkillByLockType(LockType(lock->Index[i]));
+            return 0;
+        }
         for (LootItem const& entry : loot.items)
             if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(entry.itemid))
             {
@@ -353,7 +365,7 @@ public:
     {
         if (!loot || !owner || !WcmeMastery::Enabled())
             return;
-        uint32 const skill = WcmeMastery::GatherSkill(*loot, store);
+        uint32 const skill = WcmeMastery::GatherSkill(*loot, store, owner);
         if (!skill)
             return;
         float const yield = WcmeMastery::GatherYield(owner, skill);
