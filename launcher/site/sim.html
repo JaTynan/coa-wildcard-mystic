@@ -123,7 +123,8 @@
           cooldown, whichever is longer. "Next swing" abilities (Heroic Strike, Cleave) replace an auto attack, at most
           one per swing, without using the global cooldown. Dual wielding adds 19% miss to auto attacks and the off-hand hits for
           half; Titan's Grip (assumed learned) takes 10% off weapon damage. Ranged attacks use the ranged slot; wands deal magic
-          damage with no armor or attack power. Stances, forms, presences and other lasting buffs with no
+          damage with no armor or attack power, and only between casts (Auto Shot pauses
+          only for cast times). One stance or form, one presence, one paladin aura and one aspect count at a time. Stances, forms, presences and other lasting buffs with no
           duration are on for the whole fight (one form at a time: the highest in the order), with their passive effects. Abilities whose damage the server scripts (Slam, Execute) start
           switched off: type their damage into Rotation and they switch on. Haste shortens cast times and spell global cooldowns (never below 1 second).</li>
         <li>Damage per hit = (weapon part + base + coefficient &times; spell power) &times; bonuses &times; chance to land &times;
@@ -151,23 +152,23 @@ const RACES = { Human: [0, 0, 0, 0, 0], Orc: [3, -3, 1, -3, 2], Dwarf: [5, -4, 1
 const BASE = { str: 65, agi: 60, sta: 70, int: 100, spi: 110 };
 const PATHS = {
   Strength: { flat: { str: 34 }, apFrom: "str",
-    gear: { name: "full Valor (plate) set in every armor slot, two Swift Hand of Justice, two Dread Pirate Rings",
+    gear: { name: "full Valor (plate) shoulders and chest (other armor slots estimated), two Swift Hand of Justice, two Dread Pirate Rings",
       str: 61, sta: 69, critR: 65, armor: 3038, hasteR: 15, hitR: 7 },
     weapons: { twoH: {"name": "Bloodied Arcanite Reaper", "str": 10, "sta": 14, "critR": 10, "dps": 42, "speed": 3.8, "twoHand": true}, oneH: {"name": "Venerable Dal'Rend's Sacred Charge", "ap": 10, "sta": 7, "critR": 5, "dps": 32, "speed": 2.8, "twoHand": false}, ranged: {"name": "Upgraded Dwarven Hand Cannon", "ap": 5, "critR": 5, "dps": 30, "speed": 2.9, "twoHand": false} } },
   Agility: { flat: { agi: 34 }, apFrom: "agi",
-    gear: { name: "full Shadowcraft (leather) set in every armor slot, two Swift Hand of Justice, two Dread Pirate Rings",
+    gear: { name: "full Shadowcraft (leather) shoulders and chest (other armor slots estimated), two Swift Hand of Justice, two Dread Pirate Rings",
       ap: 110, hitR: 59, sta: 84, armor: 1088, hasteR: 15, critR: 13 },
     weapons: { twoH: {"name": "Repurposed Lava Dredger", "agi": 10, "arpR": 6, "sta": 14, "ap": 13, "dps": 42, "speed": 2.9, "twoHand": true}, oneH: {"name": "Balanced Heartseeker", "ap": 13, "agi": 4, "hitR": 3, "dps": 32, "speed": 1.7, "twoHand": false}, ranged: {"name": "Charmed Ancient Bone Bow", "ap": 9, "critR": 3, "hitR": 3, "dps": 30, "speed": 2.8, "twoHand": false} } },
   Intelligence: { flat: { int: 79, spi: 40 }, spMult: 2,
-    gear: { name: "full Dreadmist (cloth) set in every armor slot, two Discerning Eye of the Beast, two Dread Pirate Rings",
+    gear: { name: "full Dreadmist (cloth) shoulders and chest (other armor slots estimated), two Discerning Eye of the Beast, two Dread Pirate Rings",
       sp: 79, sta: 49, int: 40, spi: 53, armor: 610, critR: 13, hitR: 7 },
     weapons: { twoH: {"name": "Dignified Headmaster's Charge", "sta": 13, "int": 11, "critR": 9, "sp": 48, "dps": 26, "speed": 2.9, "twoHand": true}, oneH: {"name": "The Blessed Hammer of Grace", "sta": 6, "sp": 48, "dps": 23, "speed": 2.7, "twoHand": false}, ranged: "wand" } },
   Healing: { flat: { int: 79, spi: 41 },
-    gear: { name: "full Ironfeather (leather) set in every armor slot, two Discerning Eye of the Beast, two Dread Pirate Rings",
+    gear: { name: "full Ironfeather (leather) shoulders and chest (other armor slots estimated), two Discerning Eye of the Beast, two Dread Pirate Rings",
       sp: 79, sta: 49, int: 40, spi: 53, armor: 1088, critR: 13, hitR: 7 },
     weapons: { twoH: {"name": "Grand Staff of Jordan", "sta": 14, "hitR": 10, "sp": 48, "dps": 26, "speed": 3.7, "twoHand": true}, oneH: {"name": "Devout Aurastone Hammer", "sta": 5, "int": 7, "sp": 48, "dps": 23, "speed": 2.7, "twoHand": false}, ranged: "wand" } },
   Duality: { flat: {}, apFrom: "best", spMult: 1.75, crossCrit: true,
-    gear: { name: "full Herod/Deathdealer (mail) set in every armor slot, two Swift Hand of Justice, two Dread Pirate Rings",
+    gear: { name: "full Herod/Deathdealer (mail) shoulders and chest (other armor slots estimated), two Swift Hand of Justice, two Dread Pirate Rings",
       ap: 106, agi: 53, sta: 62, int: 35, armor: 2308, hasteR: 15, critR: 13, hitR: 7 },
     weapons: { twoH: {"name": "Reforged Truesilver Champion", "str": 13, "sta": 9, "hitR": 7, "dps": 42, "speed": 3.6, "twoHand": true}, oneH: {"name": "Venerable Mass of McGowan", "agi": 5, "ap": 6, "sta": 7, "critR": 3, "dps": 32, "speed": 2.8, "twoHand": false}, ranged: {"name": "Charmed Ancient Bone Bow", "ap": 9, "critR": 3, "hitR": 3, "dps": 30, "speed": 2.8, "twoHand": false} } },
 };
@@ -314,7 +315,9 @@ function rowFromSpell(sid) {
   else if (s.t) r.targets = Math.max(r.targets, s.t);
   if (r.channel) { r.cast = r.dur; r.dur = 0; }
   const lasting = r.tick || r.buff || r.dr || r.dodgeUp || r.parryUp || r.blockUp || r.absorb || r.auras.length;
-  r.always = !s.p && (s.fm !== undefined || (!s.du && !r.base && !r.wpct && !r.tick && !!lasting));
+  r.always = !s.p && !s.du && !r.base && !r.wpct && !r.tick && (s.fm !== undefined || !!lasting);
+  r.group = !r.always ? null : /Presence$/.test(s.n) ? "presence" : s.fm !== undefined ? "form"
+    : /^Aspect of/.test(s.n) ? "aspect" : s.f[0] === 10 && /Aura$/.test(s.n) ? "aura" : null;
   if (!lasting || r.always) r.dur = 0;
   if (r.base || r.wpct) r.refresh = r.dur;
   r.base = round(r.base, 1);
@@ -473,7 +476,7 @@ function fight(rows, c, sc) {
     casts[i] = Math.min(swingsLeft, Math.floor(dur / times[i].cd));
     swingsLeft -= casts[i];
   });
-  let t = 0, guard = 0;
+  let t = 0, guard = 0, busy = 0, castBusy = 0;
   while (t < dur - 1e-6 && guard++ < 20000) {
     let pick = -1, next = Infinity;
     rows.forEach((r, i) => {
@@ -485,6 +488,7 @@ function fight(rows, c, sc) {
     if (pick < 0) { t = Math.min(dur, Math.max(next, t + 0.01)); continue; }
     const r = rows[pick], tm = times[pick];
     casts[pick]++;
+    busy += Math.min(tm.use, dur - t); castBusy += Math.min(tm.cast, dur - t);
     ready[pick] = t + tm.cd;
     if (r.dur > 0) {
       const start = Math.min(dur, t + tm.cast), end = Math.min(dur, start + r.dur);
@@ -493,7 +497,7 @@ function fight(rows, c, sc) {
     }
     t += tm.use;
   }
-  return { casts, up: up.map((u) => Math.min(u, dur)), times };
+  return { casts, up: up.map((u) => Math.min(u, dur)), times, busy, castBusy };
 }
 
 function damage(rows, res, c, sc) {
@@ -532,9 +536,11 @@ function damage(rows, res, c, sc) {
   const rangedAuto = S.auto === "ranged" && c.rDps;
   if (sc.auto && rangedAuto && c.wand) {
     const land = 1 - Math.max(0, sc.spellMiss / 100 - c.spellHit), crit = Math.min(1, c.spellCrit);
-    auto = dur * (1 + c.haste) / c.rSpeed * c.rDps * c.rSpeed * land * (1 + crit * 0.5 * (1 + c.critDamage)) * buff;
+    auto = Math.max(0, dur - res.busy) * (1 + c.haste) / c.rSpeed * c.rDps * c.rSpeed * land *
+      (1 + crit * 0.5 * (1 + c.critDamage)) * buff;
   } else if (sc.auto && rangedAuto) {
-    auto = dur * (1 + c.haste) / c.rSpeed * (c.rDps * c.rSpeed + c.ap / 14 * c.rSpeed) * table(sc.miss / 100, 0, false) *
+    auto = Math.max(0, dur - res.castBusy) * (1 + c.haste) / c.rSpeed * (c.rDps * c.rSpeed + c.ap / 14 * c.rSpeed) *
+      table(sc.miss / 100, 0, false) *
       physical * buff;
   } else if (sc.auto && c.dps) {
     const dualMiss = c.ohDps ? 0.19 : 0;
@@ -594,11 +600,11 @@ function run() {
   const results = SCEN.map((name, k) => {
     const sc = {};
     for (const [key, , defaults] of SCEN_FIELDS) sc[key] = num((S.scen[key] || [])[k] ?? defaults[k]);
-    let form = null;
+    const taken = new Set();
     const active = eff.filter((r) => onIn(r, k)).filter((r) => {
-      if (r.form === undefined) return true;
-      if (form !== null) return false;
-      form = r.form; return true;
+      if (!r.group) return true;
+      if (taken.has(r.group)) return false;
+      taken.add(r.group); return true;
     });
     let c = character(found.stats, []);
     let res = fight(active, c, sc);
@@ -663,7 +669,8 @@ function drawResults() {
 function drawStats() {
   const c = model.results[0].c;
   const p = PATHS[S.path] || PATHS.Strength;
-  $("gear-line").textContent = S.heirlooms ? "Heirlooms (level 60): " + p.gear.name + ". Weapons: " + (c.weaponText || "none") + ". Slots with no heirloom (head, legs, hands, waist, feet, wrist, " +
+  $("gear-line").textContent = S.heirlooms ? "Heirlooms (level 60): " + p.gear.name + ". Weapons: " + (c.weaponText || "none") +
+    " (the shield, off-hand items and wand are level 60 dungeon blues: there are no heirloom ones). Slots with no heirloom (head, legs, hands, waist, feet, wrist, " +
     "neck, back) copy the chest piece's stats, sized for the slot." : "No gear: add your own in the Extra column.";
   const shown = [["Strength", c.str], ["Agility", c.agi], ["Stamina", c.sta], ["Intellect", c.int], ["Spirit", c.spi],
     ["Attack power", c.ap], ["Spell power", c.sp], ["Melee crit", pct(c.crit)], ["Spell crit", pct(c.spellCrit)],
