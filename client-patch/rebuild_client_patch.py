@@ -7,6 +7,8 @@ racials_off_gcd.py with every option the current client patch uses:
 
   Spell.dbc                      from the current patch-ZZW.MPQ (it carries the enchant spells build_client_patch.py
                                  added; racials_off_gcd.py rebuilds the rest of it from that, the same every time)
+  --original-texts               every spell's words, from the client's own Spell.dbc (and the Area 52 one the added
+                                 enchant spells came from), never from our last patch: our edits would be made twice
   --icons                        the icons already in the current patch-ZZW.MPQ (ours: rend_icons.py, regen_icons.py)
   SpellIcon.dbc, --charges,      the client's own copies: the newest copy in any archive other than patch-ZZW.MPQ
   --visuals, --cards, --families, (MysticEnchant.dbc, Item.dbc, SpellCharges.dbc, SpellChargesCategory.dbc,
@@ -44,7 +46,7 @@ CLIENT_TABLES = ['SpellIcon', 'SpellCharges', 'SpellChargesCategory', 'SpellVisu
 def client_file(archives, name):
     """The client's own copy of a file, from the first archive (other than our patch) that has it, or None."""
     for path in archives:
-        if path.name.lower() == PATCH.lower():
+        if path.name.lower().startswith('patch-zzw'):  # ours, or a copy of it someone kept beside it
             continue
         try:
             archive = wildcard_mpq.Archive(path)
@@ -67,6 +69,14 @@ def client_copy(archives, name):
     if data is not None:
         return data
     raise SystemExit(f'No archive other than {PATCH} has DBFilesClient\\{name}.dbc')
+
+
+def area52_spells(client):
+    """The Spell.dbc of the client's Area 52 folder, where build_client_patch.py took the enchant spells from, or None."""
+    for path in sorted((Path(client) / 'Data').glob('*/*')):
+        if path.parent.name.lower() == 'area-52' and path.name.lower() == 'patch-d.mpq':
+            return client_file([path], 'DBFilesClient\\Spell.dbc')
+    return None
 
 
 def listing(archive):
@@ -96,6 +106,7 @@ def main():
             raise SystemExit(f'{PATCH} has no Spell.dbc')
         (work / 'base-Spell.dbc').write_bytes(spell)
         old_spells = struct.unpack_from('<I', spell, 4)[0]
+        del spell  # 200 MB the builder below needs more than this script does
         for name in old_files:
             if name.lower().startswith('interface\\icons\\') and name.lower().endswith('.blp'):
                 (work / 'icons' / name.rsplit('\\', 1)[-1]).write_bytes(current.read(name))
@@ -105,6 +116,14 @@ def main():
         for table in CLIENT_TABLES:
             (work / f'base-{table}.dbc').write_bytes(client_copy(archives, table + '.dbc'))
 
+        originals = [work / 'original-Spell.dbc']
+        originals[0].write_bytes(client_copy(archives, 'Spell.dbc'))
+        added = area52_spells(args.client)
+        if added is not None:
+            originals.append(work / 'original-area52-Spell.dbc')
+            originals[1].write_bytes(added)
+        del added
+
         new_path = work / PATCH
         command = [sys.executable, str(HERE / 'racials_off_gcd.py'), str(work / 'base-Spell.dbc'),
                    str(work / 'base-SpellIcon.dbc'), str(new_path),
@@ -113,12 +132,15 @@ def main():
                    '--visuals', str(work / 'base-SpellVisual.dbc'), str(work / 'base-SpellVisualKit.dbc'),
                    '--cards', str(work / 'base-MysticEnchant.dbc'), str(work / 'base-Item.dbc'),
                    '--families', str(work / 'base-CreatureFamily.dbc'),
-                   '--item-addon', str(work / 'base-ItemAddon.dbc')]
+                   '--item-addon', str(work / 'base-ItemAddon.dbc'),
+                   '--original-texts', *map(str, originals)]
         # The builder imports its neighbours (dbc, mpqwrite, custom_spells ...) from its own folder; the scratch folder
         # it runs in holds only the DBC files this script wrote.
         run = subprocess.run(command, cwd=work, capture_output=True, text=True, timeout=30 * 60)
         if run.returncode != 0:
             raise SystemExit('racials_off_gcd.py failed: ' + (run.stderr or run.stdout).strip().splitlines()[-1])
+
+        skipped = ''.join(f' WARNING: {line}.' for line in run.stdout.splitlines() if 'text edit(s) skipped' in line)
 
         ui_files, ui_notes = bug_report_ui.files(lambda name: client_file(archives, name))
         for note in ui_notes:
@@ -164,7 +186,7 @@ def main():
         built.close()
         shutil.copyfile(new_path, args.out)
         print(f'Client patch rebuilt: {new_spells} spells, {len(custom_cards.CARDS)} custom cards, '
-              f'{len(new_files)} files, {os.path.getsize(args.out) / 1048576:.1f} MB.')
+              f'{len(new_files)} files, {os.path.getsize(args.out) / 1048576:.1f} MB.{skipped}')
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
