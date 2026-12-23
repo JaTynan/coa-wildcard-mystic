@@ -750,3 +750,30 @@ BLESSINGS_FOR_PARTY = (
 TEXTS.update({spell: {170: blessing_reaches_party} for spell in BLESSINGS_FOR_PARTY})
 TEXTS.update({20911: {170: blessing_of_sanctuary_party}})
 TEXTS.update({25898: {170: greater_blessing_whole_raid}, 1125899: {170: greater_blessing_whole_raid}})
+
+# Review batch 146 group B. Three stock texts left out what the server keeps on purpose.
+
+
+# Retribution Aura: the damage has always taken a share of the caster's spell power (0.025, counted when the aura goes up
+# and again on the hit).
+def retribution_aura_spell_power(client_text):
+    return replace_once(client_text, 'Holy damage to any', "Holy damage, plus 5% of the caster's spell power, to any")
+
+
+# Pursuit of Justice, stock ranks: mounted speed counts as well, as the CoA ranks say.
+def pursuit_of_justice_mounted(client_text):
+    return replace_once(client_text, 'increases your movement speed by',
+                        'increases your movement speed and mounted speed, flying included, by')
+
+
+# Divine Spirit, stock ranks: it reaches the caster's raid (patches/A0-raid-wide-buffs.ps1).
+def divine_spirit_raid(client_text):
+    return replace_once(client_text, 'infuses the target, increasing their Spirit',
+                        'infuses the target and your party and raid members within 50 yards of you, '
+                        'increasing their Spirit')
+
+
+TEXTS.update({spell: {170: retribution_aura_spell_power} for spell in (
+    7294, 10298, 10299, 10300, 10301, 27150, 54043, 1107294, 1110298, 1110299, 1110300, 1110301, 1127150, 1154043)})
+TEXTS.update({26022: {170: pursuit_of_justice_mounted}, 26023: {170: pursuit_of_justice_mounted}})
+TEXTS.update({spell: {170: divine_spirit_raid} for spell in (14752, 14818, 14819, 27841, 25312, 48073)})
