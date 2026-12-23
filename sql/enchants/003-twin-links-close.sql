@@ -26,6 +26,8 @@
 -- (file 348).
 -- Review batch 30 (18 Dec 2026): En Garde! (277049) no longer links twin 1578501 (a Mocking Blow parry buff); patch 55
 -- does its own text with Tactical Mastery's new Stagger (file 349).
+-- Review batch 115 (23 Dec 2026): Battlemage (81258) no longer links twin 270272 (mage casts that empower warrior
+-- abilities); patch 55 does its own text (file 435).
 INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
 (283140, 1583677, 2, 'WCME: Mass Killing Spree uses twin 1583677 (standard, tooltip 0.69 alike)'),
 (118123, 55440, 2, 'WCME: Glyph of Healing Wave uses twin 55440 (scripted, tooltip 0.68 alike)'),
@@ -50,7 +52,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (81497, 270631, 2, 'WCME: Atonement uses twin 270631 (scripted, tooltip 0.33 alike)'),
 (274209, 1573136, 2, 'WCME: Dark Surgeon uses twin 1573136 (standard, tooltip 0.28 alike)'),
 (954359, 272057, 2, 'WCME: Hydromancer uses twin 272057 (standard, tooltip 0.28 alike)'),
-(81258, 270272, 2, 'WCME: Battlemage uses twin 270272 (standard, tooltip 0.23 alike)'),
 (977711, 1585375, 2, 'WCME: Unstable Void uses twin 1585375 (standard, tooltip 0.22 alike)'),
 (978226, 274526, 2, 'WCME: Knight of the Eclipse uses twin 274526 (standard, tooltip 0.21 alike)'),
 (1328332, 911189, 2, 'WCME: Frost Warding uses twin 911189 (standard, tooltip 0.20 alike)'),

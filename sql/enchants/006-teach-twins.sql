@@ -7,6 +7,8 @@
 -- Carnage Incarnate (852264) no longer teaches its twin's spell 1576573 (3 Dec 2026, taught-spell doubles option 1):
 -- its own Carnage Incarnate (276203) now does its whole tooltip (patch 55, sql 217).
 -- Nor does Locust Shot (851992) teach its twin's 1569208 (22 Dec 2026): its own Locust Shot (903092) works.
+-- Nor does the Legendary Astral Storm (832617) teach its twin's 1569011 (23 Dec 2026): it turns Thunderstorm into its own
+-- Astral Storm (832616), sql 435.
 INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
 (983165, 1589093, 'Absolute Zero teaches Absolute Zero, as twin 1591127 does'),
 (982545, 1587933, 'Arcanist''s Explosion teaches Arcanist''s Explosion, as twin 1591112 does'),
@@ -79,7 +81,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (997168, 1590499, 'Veil of Shadows teaches Veil of Shadows, as twin 1591107 does'),
 (982490, 1587697, 'Winterfall Firebreath teaches Winterfall Firebreath, as twin 1591077 does'),
 (997294, 1590635, 'Zulian Guardian teaches Zulian Guardian, as twin 1591144 does'),
-(832617, 1569011, 'Astral Storm teaches Astral Storm, as twin 1590906 does'),
 (978724, 1574754, 'Bulwark teaches Bulwark, as twin 1590962 does'),
 (977727, 1572102, 'Crimson Champion teaches Crimson Champion, as twin 1590926 does'),
 (84806, 1568346, 'Fel Strike teaches Fel Strike, as twin 1590951 does'),

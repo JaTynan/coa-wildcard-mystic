@@ -127,3 +127,5 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 828575,Power Surge (rank 2),0x10000,0,0x11110,0,66,replaced 22 Dec (file 426): as rank 1; restored by 000-reset,
 828576,Power Surge (rank 3),0x10000,0,0x11110,0,100,replaced 22 Dec (file 426): as rank 1; restored by 000-reset,
 835583,Spell Power (rank 5 capstone),0x10000,0,0x11110,0,100,"replaced 22 Dec (file 426): direct critical hits of a magic school of every damage class, no item casts; the 30 second cooldown is the core's; restored by 000-reset",
+34493,Resourcefulness,0x50100,0,0x50100,0,100,"replaced 23 Dec (file 435): triggered casts count too; restored by 000-reset",
+282105,Bloodstained Recklessness,0x2,100,0x2,100,100,"replaced 23 Dec (file 435): no longer needs a kill that gives experience; restored by 000-reset",
