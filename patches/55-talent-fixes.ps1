@@ -54031,3 +54031,326 @@ Edit-B128B 'core/src/server/coa/AscensionWarcraftRebornShaman.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 129 group A (24 Dec 2026). Its sql/enchants file (449) holds the data half.
+# - Sword and Thunder, Epic enchant (979777): Sword and Board (every rank and copy) gives its holder the free Thunder Clap
+#   and resets Thunder Clap (284436), instead of resetting Shield Slam, as the text says.
+# - Symbiotic Serendipity, Epic enchant (983504): Chain Heal, Living Lightning and Healing Rain use up Serendipity, so its
+#   shorter cast time and lower cost apply to them too. Off while the player has Transcendental Embrace, as the text says.
+# - Syndicate Sniper Shot (284989, 284997-285005, 1588673-1588682): it ends Stealth when it is fired, also on a miss or after
+#   Vanish; the percentage applies to the weapon damage and the flat damage is added once, as the text says (it was
+#   multiplied too, so this goes down). The shot counts as Ambush, whose modifiers it uses, where a script looks for
+#   Ambush: the name checks, Gloaming Embrace's mark, Elemental Dagger's burst, Shadow of Death and Fleeting Shadow, and it
+#   uses up Rush of Blood.
+Write-Host "Patch: ability review batch 129 group A (Surging Tonic to Thief of Fate)"
+& {
+function Edit-B129A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B129A 'core/src/server/scripts/Spells/spell_warrior.cpp' @(
+    , @(@'
+        Unit* caster = GetTarget();
+        if (caster->IsPlayer())
+            caster->ToPlayer()->RemoveCategoryCooldown(1209); // Shield Slam category
+'@, @'
+        Unit* caster = GetTarget();
+        // Wildcard (patch 55): Sword and Thunder (Epic) turns it into a free, ready Thunder Clap (review batch 129).
+        if (caster->HasAura(979777))
+        {
+            PreventDefaultAction();
+            caster->CastSpell(caster, 284436, true);
+            return;
+        }
+        if (caster->IsPlayer())
+            caster->ToPlayer()->RemoveCategoryCooldown(1209); // Shield Slam category
+'@)
+)
+Edit-B129A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @(@'
+    // Wildcard (patch 55): Glacial Burst uses the modifiers of Lava Burst, so it counts as it (review batch 121).
+'@, @'
+    // Wildcard (patch 55): Syndicate Sniper Shot uses the modifiers of Ambush, so it counts as it (review batch 129).
+    if ((spell->Id == 284989 || (spell->Id >= 284997 && spell->Id <= 285005) ||
+        (spell->Id >= 1588673 && spell->Id <= 1588682)) && std::strcmp(name, "Ambush") == 0)
+        return true;
+    // Wildcard (patch 55): Glacial Burst uses the modifiers of Lava Burst, so it counts as it (review batch 121).
+'@)
+)
+Edit-B129A 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    , @(@'
+            caster->HasStealthAura() && info->SpellFamilyName == SPELLFAMILY_ROGUE &&
+            (name == "Garrote" || name == "Cheap Shot" || name == "Ambush"))
+'@, @'
+            caster->HasStealthAura() && (name == "Syndicate Sniper Shot" ||
+            (info->SpellFamilyName == SPELLFAMILY_ROGUE &&
+            (name == "Garrote" || name == "Cheap Shot" || name == "Ambush"))))
+'@)
+)
+Edit-B129A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+    { 278070, 278074, 0.0f, 1.0f },
+'@, @'
+    { 278070, 278074, 0.0f, 1.0f },
+    // Syndicate Sniper Shot (review batch 129)
+    { 284989, 284989, 0.0f, 1.0f },
+    { 284997, 285005, 0.0f, 1.0f },
+    { 1588673, 1588682, 0.0f, 1.0f },
+'@),
+    @(@'
+static constexpr std::array<uint32, 52> MarkConsumers = { {
+'@, @'
+static constexpr std::array<uint32, 72> MarkConsumers = { {
+    // Syndicate Sniper Shot counts as Ambush (review batch 129)
+    284989, 284997, 284998, 284999, 285000, 285001, 285002, 285003, 285004, 285005,
+    1588673, 1588674, 1588675, 1588676, 1588677, 1588678, 1588679, 1588680, 1588681, 1588682,
+'@),
+    @(@'
+static constexpr std::array<uint32, 44> BackstabAmbush = { {
+'@, @'
+static constexpr std::array<uint32, 64> BackstabAmbush = { {
+    // Syndicate Sniper Shot counts as Ambush (review batch 129)
+    284989, 284997, 284998, 284999, 285000, 285001, 285002, 285003, 285004, 285005,
+    1588673, 1588674, 1588675, 1588676, 1588677, 1588678, 1588679, 1588680, 1588681, 1588682,
+'@),
+    @(@'
+class spell_wcme_b50p_potion_toss : public SpellScript
+'@, @'
+// Wildcard (patch 55): ability review batch 129 group A (24 Dec 2026). Its sql/enchants rows bind the script.
+namespace WcmeB129A
+{
+static constexpr uint32 EpicSerendipity = 983504;
+static constexpr uint32 RushOfBlood = 284355;
+static constexpr uint32 AmbushFlag = 0x200;
+static constexpr std::array<uint32, 3> TranscendentalEmbrace = { { 283192, 911127, 1583831 } };
+
+constexpr bool IsSerendipity(uint32 id)
+{
+    return id == 63731 || id == 63734 || id == 63735 || id == 1163731 || id == 1163734 || id == 1163735;
+}
+
+constexpr bool IsSniperShot(uint32 id)
+{
+    return id == 284989 || (id >= 284997 && id <= 285005) || (id >= 1588673 && id <= 1588682);
+}
+
+constexpr bool SpendsSerendipity(uint32 id)
+{
+    switch (id)
+    {
+        case 1064: case 10622: case 10623: case 25422: case 25423: case 55458: case 55459:
+        case 1101064: case 1110622: case 1110623: case 1125422: case 1125423: case 1155458: case 1155459:
+        case 254133:
+            return true;
+        default:
+            return (id >= 86441 && id <= 86448) || id == 271153 || (id >= 271155 && id <= 271161) ||
+                (id >= 954861 && id <= 954867) || (id >= 1954861 && id <= 1954867) || (id >= 2304861 && id <= 2304867);
+    }
+}
+}
+
+class wcme_b129a_spell_mods : public GlobalScript
+{
+public:
+    wcme_b129a_spell_mods() : GlobalScript("wcme_b129a_spell_mods", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* /*affectSpell*/, SpellInfo const* checkSpell, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (affected || !mod || !checkSpell || !WcmeB129A::IsSerendipity(mod->spellId) ||
+            (mod->op != SPELLMOD_CASTING_TIME && mod->op != SPELLMOD_COST) ||
+            !WcmeB129A::SpendsSerendipity(checkSpell->Id))
+            return;
+        Unit const* owner = mod->ownerAura ? mod->ownerAura->GetUnitOwner() : nullptr;
+        if (!owner || !owner->HasAura(WcmeB129A::EpicSerendipity))
+            return;
+        affected = std::none_of(WcmeB129A::TranscendentalEmbrace.begin(), WcmeB129A::TranscendentalEmbrace.end(),
+            [owner](uint32 id) { return owner->HasAura(id); });
+    }
+};
+
+class spell_wcme_b129a_syndicate_sniper_shot : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b129a_syndicate_sniper_shot);
+
+    void EndStealth()
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        if ((GetSpellInfo()->SpellFamilyFlags[0] & WcmeB129A::AmbushFlag) && !GetSpell()->IsTriggered())
+            caster->RemoveAurasDueToSpell(WcmeB129A::RushOfBlood);
+        caster->RemoveAurasByType(SPELL_AURA_MOD_STEALTH);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b129a_syndicate_sniper_shot::EndStealth);
+    }
+};
+
+class spell_wcme_b50p_potion_toss : public SpellScript
+'@),
+    @(@'
+        bool const opener = (spell->SpellFamilyName == SPELLFAMILY_ROGUE && WcmeB90B::Named(spell, "Ambush")) ||
+'@, @'
+        bool const opener = WcmeB129A::IsSniperShot(spell->Id) ||
+            (spell->SpellFamilyName == SPELLFAMILY_ROGUE && WcmeB90B::Named(spell, "Ambush")) ||
+'@),
+    @(@'
+    RegisterSpellScript(spell_wcme_b50p_potion_toss);
+'@, @'
+    new wcme_b129a_spell_mods();
+    RegisterSpellScript(spell_wcme_b129a_syndicate_sniper_shot);
+    RegisterSpellScript(spell_wcme_b50p_potion_toss);
+'@)
+)
+}
+
+# ---- Ability review, batch 129 group B (24 Dec 2026). Its sql/enchants file (449) holds the data half.
+# - Thousand Cuts (277588): the direct half of its buff (277589) had no class mask, so the client's SpellAffect list
+#   limited it to Kingsbane: Instant Poison, Rake's first hit and the like gained nothing. It uses the mask of the other
+#   half now, and Kingsbane, Envenom and Poison Nova count as poison damage.
+# - Tools of War (271020, Legendary 84750) and Martial Crescendo, which share the scripts: a wand's magic shots clear the
+#   stacks (the file lets them through); Auto Shot is no ability and gives none.
+# - Thunder Swarm (271671): the extra tick is a real tick of your own Insect Swarm, not a fixed amount.
+# - Thunder and Lightning, Epic (954218): 3% more Thunder Clap and Shockwave damage per Lightning Shield orb. Nothing did it.
+Write-Host "Patch: ability review batch 129 group B (Thousand Cuts to Tranquil Circle)"
+& {
+function Edit-B129B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B129B 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    @(@'
+                (check->GetAllEffectsMechanicMask() & (uint64(1) << MECHANIC_BLEED));
+'@, @'
+                (check->GetAllEffectsMechanicMask() & (uint64(1) << MECHANIC_BLEED)) ||
+                // Wildcard (patch 55): poison damage without the poison dispel type (review batch 129)
+                NameOf(check) == "Kingsbane" || NameOf(check) == "Envenom" || NameOf(check) == "Poison Nova";
+'@),
+    @(@'
+            direct.MiscValue = SPELLMOD_DAMAGE;
+'@, @'
+            direct.MiscValue = SPELLMOD_DAMAGE;
+            // Wildcard (patch 55): without a mask the client's SpellAffect list limits it to Kingsbane (review batch 129)
+            direct.SpellClassMask = info->Effects[EFFECT_0].SpellClassMask;
+'@)
+)
+
+Edit-B129B 'core/src/server/coa/AscensionWildcardPhysical.cpp' @(
+    , @(@'
+        if (eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC)
+            return;
+'@, @'
+        // Wildcard (patch 55): Auto Shot is no ability; wand shots only get here to clear the stacks (review batch 129)
+        if (eventInfo.GetTypeMask() & (PROC_FLAG_DONE_PERIODIC | PROC_FLAG_DONE_RANGED_AUTO_ATTACK))
+            return;
+'@)
+)
+
+Edit-B129B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @(@'
+        if (!spell || (eventInfo.GetTypeMask() & PERIODIC_PROC_FLAG_MASK) ||
+            spell->HasAttribute(SPELL_ATTR0_ON_NEXT_SWING) || spell->HasAttribute(SPELL_ATTR0_ON_NEXT_SWING_NO_DAMAGE))
+'@, @'
+        // Wildcard (patch 55): Auto Shot is no ability (review batch 129)
+        if (!spell || (eventInfo.GetTypeMask() & (PERIODIC_PROC_FLAG_MASK | PROC_FLAG_DONE_RANGED_AUTO_ATTACK)) ||
+            spell->HasAttribute(SPELL_ATTR0_ON_NEXT_SWING) || spell->HasAttribute(SPELL_ATTR0_ON_NEXT_SWING_NO_DAMAGE))
+'@)
+)
+
+Edit-B129B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+class spell_wcme_b38a_improved_moonfire : public AuraScript
+'@, @'
+// Wildcard (patch 55): Thunder Swarm (271672) dealt a fixed amount. It makes your own Insect Swarm on the target tick once
+// more, so rank, spell power and every bonus of that swarm count (review batch 129).
+class spell_wcme_thunder_swarm : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_thunder_swarm);
+
+    void ExtraTick()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetExplTargetUnit();
+        if (!caster || !target || !target->IsAlive())
+            return;
+        AuraEffect const* swarm = nullptr;
+        for (AuraEffect const* dot : target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+            if (dot->GetCasterGUID() == caster->GetGUID() && dot->GetId() != GetSpellInfo()->Id &&
+                dot->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_DRUID &&
+                (dot->GetSpellInfo()->SpellFamilyFlags[0] & 0x200000) && (!swarm || dot->GetAmount() > swarm->GetAmount()))
+                swarm = dot;
+        if (!swarm)
+            return;
+        if (AuraApplication* application = swarm->GetBase()->GetApplicationOfTarget(target->GetGUID()))
+            swarm->PeriodicTick(application, caster);
+    }
+
+    void DropFixedDamage()
+    {
+        PreventHitAura();
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_thunder_swarm::ExtraTick);
+        OnHit += SpellHitFn(spell_wcme_thunder_swarm::DropFixedDamage);
+    }
+};
+
+// Wildcard (patch 55): Thunder and Lightning, Epic enchant (954218): each orb of your Lightning Shield raises the damage
+// of Thunder Clap and Shockwave (review batch 129).
+class wcme_thunder_and_lightning : public UnitScript
+{
+public:
+    wcme_thunder_and_lightning() : UnitScript("wcme_thunder_and_lightning", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* /*target*/, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (!attacker || !spellInfo || damage <= 0 || spellInfo->SpellFamilyName != SPELLFAMILY_WARRIOR ||
+            !((spellInfo->SpellFamilyFlags[0] & 0x80) || (spellInfo->SpellFamilyFlags[1] & 0x8000)) || !attacker->IsPlayer())
+            return;
+        AuraEffect const* perOrb = attacker->GetAuraEffect(954218, EFFECT_1);
+        if (!perOrb)
+            return;
+        int32 orbs = 0;
+        for (AuraEffect const* shield : attacker->GetAuraEffectsByType(SPELL_AURA_PROC_TRIGGER_SPELL))
+            if (shield->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_SHAMAN &&
+                (shield->GetSpellInfo()->SpellFamilyFlags[0] & 0x400))
+                orbs = std::max<int32>(orbs, shield->GetBase()->GetCharges());
+        if (orbs > 0)
+            AddPct(damage, perOrb->GetAmount() * orbs);
+    }
+};
+
+class spell_wcme_b38a_improved_moonfire : public AuraScript
+'@),
+    @(@'
+    RegisterSpellScript(spell_wcme_b38a_improved_moonfire);
+'@, @'
+    RegisterSpellScript(spell_wcme_thunder_swarm);
+    new wcme_thunder_and_lightning();
+    RegisterSpellScript(spell_wcme_b38a_improved_moonfire);
+'@)
+)
+}

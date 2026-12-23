@@ -420,3 +420,13 @@ TEXTS.update({
     998830: {187: lambda client_text: replace_once(
         client_text, 'can grant +$998831h percentage points of Lightning Overload chance for',
         'has a $h% chance to increase your Lightning Overload chance by $998831s1% for')}})
+
+# Testament of Fortitude's buff (review batch 129): it read an empty value and named maximum health; each tick heals 5% of
+# base health, as the spell's own text says.
+
+
+def testament_buff(client_text):
+    return replace_once(client_text, '${$w1}% maximum health', '$280371s1% of your base health')
+
+
+TEXTS.update({280370: {187: testament_buff}})
