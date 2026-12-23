@@ -4,10 +4,14 @@
 our own spells (custom_spells.py) and our rows added to the client's SpellIcon.dbc (custom_spells.ICONS).
 
 Usage: python3 racials_off_gcd.py <Spell.dbc from the current patch-ZZW.MPQ> <the client's SpellIcon.dbc> [output.MPQ]
+       --original-texts <the client's own Spell.dbc> [<the Area 52 one>]
        [--icons <folder>] [--charges <the client's SpellCharges.dbc> <the client's SpellChargesCategory.dbc>]
        [--cards <the client's MysticEnchant.dbc> <the client's Item.dbc>] [--families <the client's CreatureFamily.dbc>]
        [--item-addon <the client's ItemAddon.dbc>]
 
+--original-texts (required, and last) names the client's own Spell.dbc files: patch-T.MPQ's, then area-52's
+patch-D.MPQ's. Every spell's words come from them, so the edits in spell_texts.py start from the client's text and not
+from what the last rebuild wrote, where they would be made a second time.
 --icons adds every .blp in the folder as Interface\\Icons\\<name>.blp (rend_icons.py makes the Elemental Rend ones).
 --charges adds custom_spells.CHARGE_CATEGORIES and CHARGE_LINKS to the client's spell charge tables (Dark Transfusion).
 --cards adds custom_cards.CARDS to the client's MysticEnchant.dbc and their scrolls to its Item.dbc (both extracted from
@@ -24,8 +28,9 @@ import sys
 # The server's Python does not put a script's own folder on its search path (the first automatic rebuild, 29 Nov,
 # failed with "No module named 'dbc'"), so add it, as rebuild_client_patch.py does.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dbc import Dbc, write_dbc
+from dbc import Dbc, OriginalTexts, write_dbc
 from mpqwrite import write_mpq
+import racials
 import custom_spells
 from racials import OFF_GCD, cooldowns, movable, off_gcd, text, values
 from forms_qol import usable_in_forms, usable_in_metamorphosis, usable_while_mounted
@@ -75,12 +80,29 @@ if '--visuals' in args:
     import visuals
     visual_files = visuals.build(args[at + 1], args[at + 2])
     del args[at:at + 3]
+if '--original-texts' not in args[:-1]:
+    raise SystemExit("--original-texts <the client's own Spell.dbc> is needed: our edits start from the client's words")
+at = args.index('--original-texts')
+originals = OriginalTexts(args[at + 1:])
+del args[at:]
+unknown = [spell for spell, cols in racials.TEXTS.items() if any(callable(new) for new in cols.values())
+           and originals.string(spell, 170) is None]
+if unknown:
+    raise SystemExit(f'no original text for spells whose text we edit: {unknown[:10]}')
+
+
+def client_text(spell, col):
+    """The client's own words, or the current patch's for a spell only the patch has."""
+    words = originals.string(spell, col)
+    return spells.string(spells.rows[spell][col]) if words is None else words
+
+
 spells = Dbc(args[0])
 rows = [custom_spells.with_icon(usable_in_metamorphosis(usable_while_mounted(usable_in_forms(values(movable(cooldowns(
     off_gcd(spells.rows[spell])))))), spells.rows)) for spell in sorted(spells.rows) if spell not in custom_spells.SPELLS]
 rows += [custom_spells.row(spell, spells.fields) for spell in sorted(custom_spells.SPELLS)]  # our buff icons
 write_dbc('Spell.dbc', rows, spells.fields, lambda rec, col: custom_spells.string_of(rec[0], col)
-          if rec[0] in custom_spells.SPELLS else text(rec[0], col, spells.string(spells.rows[rec[0]][col])))
+          if rec[0] in custom_spells.SPELLS else text(rec[0], col, client_text(rec[0], col)))
 icon_rows, icon_string = custom_spells.icon_dbc(Dbc(args[1]))
 write_dbc('SpellIcon.dbc', icon_rows, 2, icon_string, string_cols={1})
 write_mpq(args[2] if len(args) > 2 else 'patch-ZZW.MPQ', [('DBFilesClient\\Spell.dbc', open('Spell.dbc', 'rb').read()),
