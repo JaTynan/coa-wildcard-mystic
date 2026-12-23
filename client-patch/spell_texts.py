@@ -608,3 +608,24 @@ def taunt_shared_cooldown(client_text):
 
 TEXTS.update({spell: {170: taunt_own_cooldown} for spell in (355, 62124, 275588, 277420)})
 TEXTS.update({spell: {170: taunt_shared_cooldown} for spell in (6795, 990235)})
+
+# Review batch 139 group B. Every Hunter trap said that only one trap can be active. The server keeps one trap of each kind,
+# as the original game does: one frost trap, one fire trap and one creature trap can lie side by side.
+
+
+def one_trap_of_its_kind(kind):
+    return lambda client_text: replace_once(client_text, 'Only one trap can be active at a time',
+                                            f'Only one {kind} can be active at a time')
+
+
+FROST_TRAPS = (1499, 14310, 14311, 13809, 60192, 60202, 60210, 271849, 860192, 1101499, 1114310, 1114311, 1113809,
+               1160192, 1160202, 1160210, 1569395, 601499, 613809)
+FIRE_TRAPS = (13795, 14302, 14303, 14304, 14305, 27023, 49055, 49056, 13797, 14298, 14299, 14300, 14301, 27024, 49053,
+              49054, 13813, 14316, 14317, 27025, 49066, 49067, 13812, 14314, 14315, 27026, 49064, 49065, 613795, 613813)
+CREATURE_TRAPS = (34600, 1134600, 634600, 92376, 285854, 1590527)
+
+TEXTS.update({spell: {170: one_trap_of_its_kind('Freezing, Frost or Barbed Snare Trap (Freezing Arrow included)')}
+              for spell in FROST_TRAPS})
+TEXTS.update({copy: {170: one_trap_of_its_kind('Immolation or Explosive Trap')}
+              for spell in FIRE_TRAPS for copy in ((spell, spell + 1100000) if spell < 100000 else (spell,))})
+TEXTS.update({spell: {170: one_trap_of_its_kind('Snake or Maggot Trap')} for spell in CREATURE_TRAPS})
