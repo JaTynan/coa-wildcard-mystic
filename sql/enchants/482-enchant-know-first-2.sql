@@ -1,12 +1,14 @@
 -- Mystic Enchants with "if you know X you also learn Y": the same rule as file 481 (24 Dec 2026).
 -- The enchant's spell is taught while the player knows any one of the listed spells, stock or CoA, any rank.
 DELETE FROM `wcme_enchant_need` WHERE `enchant_spell` IN
-    (81299, 417700, 979113, 84377, 81352, 81362, 81363, 81370, 92568, 954322, 954550, 977787, 977807, 977928, 977954, 982206, 982330,
+    (81299, 417700, 979113, 84377, 81352, 81362, 81363, 81370, 92568, 954322, 954550, 977787, 977807, 977928, 977954,
+    982206, 982330,
     982476, 982650, 982725, 983523, 990287, 997020);
 INSERT INTO `wcme_enchant_need` (`enchant_spell`, `known_spell`) VALUES
 -- Burst of Thorns: Thorns
 (84377, 467), (84377, 782), (84377, 1075), (84377, 8914), (84377, 9756), (84377, 9910), (84377, 26992), (84377, 53307),
-(84377, 1100467), (84377, 1100782), (84377, 1101075), (84377, 1108914), (84377, 1109756), (84377, 1109910), (84377, 1126992), (84377, 1153307),
+(84377, 1100467), (84377, 1100782), (84377, 1101075), (84377, 1108914), (84377, 1109756), (84377, 1109910), (84377,
+1126992), (84377, 1153307),
 -- Poison Bomb: Poison Mastery (its text calls it Poisons)
 (979113, 2842),
 -- Lava Sweep: Lava Lash
