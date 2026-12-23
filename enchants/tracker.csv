@@ -484,7 +484,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 990020,Harbinger of Pestilence,Legendary,1178944,needs-code,transform,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81337,Rain of Arrows,Epic,1176010,needs-code,transform,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 982592,Wraith,Epic,132585,needs-code,transform,unverified,"review batch 20: teaches 982593 (wcme_enchant_teach), heal on end, per-point scaling, Ghastly Wraith +10% hooked; needs the build",,338-review-batch20.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1312840,Arcane Focus,Rare,1013643,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+1312840,Arcane Focus,Rare,1013643,unsupported,unsupported effect,unverified,,,460-review-batch140.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 140: review batch 140: gave nothing, now 3% hit and 3% cheaper Arcane spells"
 1580923,Charged Up,Epic,201107,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 277082,Electrical Discharge,Epic,201363,unsupported,unsupported effect,unverified,,,439-review-batch119.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 119: elemental Mangles added; stray bonus removed"
 1568152,Explosive Charge,Legendary,200698,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -2176,8 +2176,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979100,Arc Aim Concentration,Epic,132264,standard,,unverified,,,457-review-batch137.sql,,"review batch 137: review batch 137: Arcane Shot sets off Clearcasting, Arcane spells raise the next Arcane Shot, Arcane Aiming"
 284901,Arcane Arrows,Epic,202189,scripted,,unverified,review batch 85: Arcane Missiles ranks 1 and 2 give arrows too,,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
 852051,Arcane Bullet,Rare,404511,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; 20% ranged attack power added after the build
-1181140,Arcane Cascade,Epic,201595,standard,,working (audit),,,,,
-1312577,Arcane Concentration,Rare,1013624,standard,,working (audit),,,,,
+1181140,Arcane Cascade,Epic,201595,standard,,unverified,,,460-review-batch140.sql,,review batch 140: review batch 140: Arcane Explosion sets off the charge; Temporal and Divine Blast place it too; spreading needs the build
+1312577,Arcane Concentration,Rare,1013624,standard,,unverified,,,460-review-batch140.sql,,review batch 140: review batch 140: goes off from damage only; Clearcasting is used up by one spell
 1181430,Arcane Conduit,Epic,202592,standard,,working (audit),,,,,
 977882,Arcane Displacement,Epic,1178645,standard,,working (audit),,,,,
 1180630,Arcane Dominance,Epic,201528,standard,,working (audit),,,,,
@@ -2189,17 +2189,17 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81265,Arcane Infusion,Epic,1175986,standard,,unverified,,,457-review-batch137.sql,,review batch 137: review batch 137: Arcane Shot only
 1134962,Arcane Mastery,Legendary,1013874,standard,,working (audit),,,,,
 1318464,Arcane Meditation,Rare,1013785,standard,,working (audit),,,,,
-281905,Arcane Motes,Epic,201981,scripted,,live (after restart),core rule: other ability version added,,170-core-rule-versions.sql,,
-81389,Arcane Motes,Epic,1176017,standard,,working (audit),,,,,
+281905,Arcane Motes,Epic,201981,scripted,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 460-review-batch140.sql,,"review batch 140: review batch 140: Divine Barrage, Divine and Shadow Missiles count too"
+81389,Arcane Motes,Epic,1176017,standard,,unverified,,,460-review-batch140.sql,,"review batch 140: review batch 140: gives Arcane Motes, from Divine and Shadow Missiles too"
 1398224,Arcane Orb,Legendary,200126,teaches-ok,,unverified,review batch 58: the taught Arcane Orb (2305032) scales and halves repeat hits; needs the build; numbers are outlier A,,376-review-batch58.sql; patches/55-talent-fixes.ps1,,
-1582905,Arcane Power Well,Rare,201173,standard,,unverified,,,435-review-batch115.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too"
+1582905,Arcane Power Well,Rare,201173,standard,,unverified,,,435-review-batch115.sql; 460-review-batch140.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too; review batch 140: review batch 140: every damaging Arcane spell counts, free cast is used up"
 274588,Arcane Reloading,Epic,201084,standard,,unverified,review batch 85: Arcane Missiles ranks 1 and 2 cut Aimed Shot's cooldown too,,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
 274593,Arcane Shelling,Epic,201090,standard,,working (audit),,,,,
 911252,Arcane Shielding,Rare,1175670,standard,,working (audit),,,,,
 1312605,Arcane Shielding,Rare,1013627,standard,,working (audit),,,,,
 852072,Arcane Slash,Rare,404532,teaches-ok,,working (audit),,,,,
-1316770,Arcane Stability,Rare,1013739,standard,,working (audit),,,,,
-1312592,Arcane Subtlety,Rare,1013625,standard,,working (audit),,,,,
+1316770,Arcane Stability,Rare,1013739,standard,,unverified,,,460-review-batch140.sql,,review batch 140: The pushback cut now covers every Arcane spell of every class.
+1312592,Arcane Subtlety,Rare,1013625,standard,,unverified,,,460-review-batch140.sql,,review batch 140: The protection from dispels now covers helpful and damage over time spells of every class.
 852152,Arcane Swipe (Bear),Rare,404612,teaches-ok,,working (audit),,,,,
 852151,Arcane Swipe (Cat),Rare,404611,teaches-ok,,working (audit),,,,,
 282080,Arcane Synergy,Epic,201676,standard,,working (audit),,,,,
@@ -2208,7 +2208,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997055,Arcane Thunder Seer,Legendary,132678,standard,,working (audit),,,,,
 299030,Arcane Vanguard,Epic,404180,standard,,unverified,,,435-review-batch115.sql,,review batch 115: can set off Arcanist's Explosion (needs the build)
 852385,Arcanist's Explosion,Rare,404845,teaches-ok,,unverified,,,435-review-batch115.sql,,"review batch 115: spell power 20%, attack power 13%; counts as Arcane Explosion"
-1582863,Arctic Power Well,Rare,201171,standard,,unverified,,,435-review-batch115.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too"
+1582863,Arctic Power Well,Rare,201171,standard,,unverified,,,435-review-batch115.sql; 460-review-batch140.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too; review batch 140: review batch 140: every damaging Frost spell counts, free cast is used up"
 1316758,Arctic Reach,Rare,1013737,standard,,working (audit),,,,,
 299920,Arctic Stalker,Epic,404154,standard,,unverified,,,433-review-batch113.sql; 435-review-batch115.sql,,review batch 113: now counts the elemental Aimed Shots; review batch 115: replacement versions of Aimed Shot and Steady Shot count too
 852275,Arctis,Rare,404735,teaches-ok,,unverified,,,435-review-batch115.sql,,"review batch 115: spell power 46%, attack power 29.9%; counts as Pyroblast"
@@ -2328,9 +2328,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965476,Blessing of the Divines,Legendary,1178522,standard,,working (audit),,,,,
 282040,Blind Rage,Uncommon,202011,standard,,working (audit),,,,,
 852270,Blind Revenge,Rare,404730,teaches-ok,,unverified,,,435-review-batch115.sql,,review batch 115: taught Blind Revenge scales by combo points (needs the build); Revenge enchants count it
-100009,Blink,Uncommon,1178250,standard,,working (audit),,,,,
+100009,Blink,Uncommon,1178250,standard,,unverified,,,460-review-batch140.sql,,"review batch 140: It teaches Blink while equipped. Before, it did nothing useful."
 272185,Blink and you'll miss it!,Epic,200806,standard,,working (audit),,,,,
-1567110,Blink of the Warden,Epic,200718,standard,,working (audit),,,,,
+1567110,Blink of the Warden,Epic,200718,standard,,unverified,,,460-review-batch140.sql,,review batch 140: It now works with every Blink; the image takes one spell and you get two Arcane Blast charges.
 982135,Blood Advantage,Rare,1178899,standard,,working (audit),,,,,
 852276,Blood Arrow,Rare,404736,teaches-ok,,working (audit),,,,,
 274421,Blood Bane,Epic,201065,standard,,working (audit),,,,,
@@ -2581,7 +2581,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1585634,Critical Cycles,Epic,201044,scripted,,working (audit),,,,,
 92021,Critical Ravage,Uncommon,1177553,standard,,working (audit),,,,,
 277609,Critical Serration,Epic,202391,scripted,,working (audit),,,,,
-982061,Cruel Play,Rare,1178830,standard,,working (audit),,,,,
+982061,Cruel Play,Rare,1178830,standard,,unverified,,,460-review-batch140.sql,,review batch 140: review batch 140: damage bonus against your Wing Clip works
 1312856,Cruelty,Rare,1013645,standard,,working (audit),,,,,
 931866,Crusade,Rare,1175840,standard,,working (audit),,,,,
 1331868,Crusade,Rare,1013865,standard,,working (audit),,,,,
@@ -2868,7 +2868,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982788,Divine Intervention,Epic,132614,teaches-ok,,working (audit),,,,,
 272884,Divine Judgement,Epic,200897,standard,,working (audit),,,,,
 1567749,Divine Order,Epic,1013609,standard,,working (audit),,,,,
-275432,Divine Prophet,Epic,201196,standard,,unverified,review batch 85: Arcane Missiles ranks 1 and 2 give the buff too,,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
+275432,Divine Prophet,Epic,201196,standard,,unverified,review batch 85: Arcane Missiles ranks 1 and 2 give the buff too,,403-review-batch85.sql; patches/55-talent-fixes.ps1; 460-review-batch140.sql,,"review batch 140: review batch 140: Divine Barrage, Temporal and Divine Blast, Divine and Shadow Missiles count too"
 947562,Divine Providence,Rare,1175877,standard,,working (audit),,,,,
 965421,Divine Purpose,Legendary,1178518,standard,,working (audit),,,,,
 1180910,Divine Reprieve,Epic,201569,standard,,working (audit),,,,,
@@ -3365,7 +3365,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979732,Fiery Escape,Epic,1178738,standard,,unverified,,,440-review-batch120.sql,,"review batch 120: duration cut in percent, works together with the talent"
 284307,Fiery Escape,Uncommon,202161,standard,,working (audit),,,,,
 982693,Fiery Heroic Leap,Epic,132601,standard,,working (audit),,,,,
-1582821,Fiery Power Well,Rare,201169,standard,,unverified,,,435-review-batch115.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too"
+1582821,Fiery Power Well,Rare,201169,standard,,unverified,,,435-review-batch115.sql; 460-review-batch140.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too; review batch 140: review batch 140: every damaging Fire spell counts, free cast is used up"
 781102,Fighter's Aimed Shot,Rare,455055,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781058,Fighter's Ambush,Rare,455033,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781218,Fighter's Arcane Barrage,Rare,455112,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -3802,8 +3802,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 56813,Glyph of Ambush,Rare,554139,standard,,working (audit),,,,,
 118429,Glyph of Ambush,Uncommon,202785,standard,,working (audit),,,,,
 118577,Glyph of Anti-Magic Shell,Uncommon,202834,standard,,working (audit),,,,,
-63092,Glyph of Arcane Barrage,Rare,554223,standard,,working (audit),,,,,
-118700,Glyph of Arcane Barrage,Uncommon,202876,standard,,working (audit),,,,,
+63092,Glyph of Arcane Barrage,Rare,554223,standard,,unverified,,,460-review-batch140.sql,,review batch 140: review batch 140: every Arcane Barrage counts; missing mana needs the build
+118700,Glyph of Arcane Barrage,Uncommon,202876,standard,,unverified,,,460-review-batch140.sql,,review batch 140: review batch 140: every Arcane Barrage counts; missing mana needs the build
 62210,Glyph of Arcane Blast,Rare,554207,standard,,working (audit),,,,,
 56360,Glyph of Arcane Explosion,Rare,554100,standard,,working (audit),,,,,
 118300,Glyph of Arcane Explosion,Uncommon,202745,standard,,working (audit),,,,,
@@ -4343,7 +4343,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1581566,Higher Power,Epic,201126,scripted,,working (audit),,,,,
 81444,Higher Power,Epic,1176038,standard,,unverified,,,442-review-batch122.sql,,"review batch 122: 15% raises the whole Greater Heal, not its flat part only (file 442)"
 281994,Higher Power,Epic,202003,standard,,working (audit),,,,,
-982018,Hip Fire,Rare,1178789,standard,,working (audit),,,,,
+982018,Hip Fire,Rare,1178789,standard,,unverified,,,460-review-batch140.sql,,review batch 140: review batch 140: damage bonus against your Wing Clip works
 274231,Hippocratic Oath,Epic,201043,standard,,working (audit),,,,,
 850186,Hoarfrost,Epic,405130,teaches-ok,,working (audit),,,,,
 273252,Holy Ascension,Epic,200929,standard,,unverified,proc row needs phase 2 to fire on Holy Fire ticks (re-read 14 Dec 2026); Ascended part needs the build,,212-wave1a-data-fixes.sql,,
@@ -4720,7 +4720,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 285495,Maelstrom Combo,Rare,202942,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: review batch 125: Reborn, copied and mage spells, Living Lightning, Lava Burst and other spells that use up five stacks count; heals give points (build)"
 997197,Maggot Trap,Epic,132698,teaches-ok,,unverified,"review batch 49: teaches 92376, which uses the same trap object 80163 and maggots 80473/80474 (now made; idle until the build, then they fight)",,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 852423,Maggot Trap,Rare,404883,teaches-ok,,unverified,"review batch 49: the trap object 80163 and the maggots 80473/80474 now exist (made only if free); maggots stand idle until the build, then fight with Deadly Poison for 15 sec",,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
-1312606,Magic Attunement,Rare,1013628,standard,,working (audit),,,,,
+1312606,Magic Attunement,Rare,1013628,standard,,unverified,,,460-review-batch140.sql,,review batch 140: Amplify Magic now goes from 5% to 7% too; it went down to 3% before. 6 yards more range for Arcane spells of every class.
 852117,Magic Multi-Shot,Rare,404577,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Multi-Shot; hits 3 enemies with the build (batch 114)
 277515,Magical Ammunition,Epic,202370,standard,,working (audit),,,,,
 932477,Malediction,Rare,1175843,standard,,working (audit),,,,,
@@ -5064,7 +5064,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180260,Posthaste,Artifact,201029,scripted,,working (audit),,,,,
 852190,Potion Toss,Rare,404650,teaches-ok,,unverified,review batch 50: teaches Potion Toss; text healing and attack power shares on every rank (HoT lower than before); with the build combo point in combat and the stronger of Holy or Nature healing power,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 965322,Power Overwhelming,Epic,1178496,standard,,working (audit),,,,,
-1585102,Power Overwhelming,Epic,201226,standard,,unverified,review batch 85: Arcane Missiles ranks 1 and 2 count too,,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
+1585102,Power Overwhelming,Epic,201226,standard,,unverified,review batch 85: Arcane Missiles ranks 1 and 2 count too,,403-review-batch85.sql; patches/55-talent-fixes.ps1; 460-review-batch140.sql,,"review batch 140: review batch 140: Divine Barrage, Temporal and Divine Blast, Divine and Shadow Missiles count too; also cuts the stock Arcane Power and Presence of Mind; review batch 140: Takes 1 second off the stock Arcane Power and Presence of Mind too; it knew the CoA ones only."
 1180250,Power Slam,Epic,201382,standard,,working (audit),,,,,
 1180230,Power Through,Epic,200674,standard,,unverified,,,433-review-batch113.sql,,review batch 113: now counts the elemental Aimed Shots
 84547,Power Through Prayer,Rare,1176130,standard,,working (audit),,,,,
@@ -5330,7 +5330,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982105,Repenting Storm,Rare,1178871,standard,,working (audit),,,,,
 965229,Reproachful Revenge,Uncommon,1178465,standard,,working (audit),,,,,
 850163,Resonance Rune,Epic,405069,teaches-ok,,working (audit),,,,,
-1572875,Resonant Barrage,Epic,200650,standard,,working (audit),,,,,
+1572875,Resonant Barrage,Epic,200650,standard,,unverified,,,460-review-batch140.sql,,"review batch 140: review batch 140: every Arcane Barrage counts, buff used up; extra charge needs the build"
 934491,Resourcefulness,Rare,1175856,standard,,unverified,,,459-review-batch139.sql,,review batch 139: covers Carve; Fury of the Eagle with the build; Disengage no longer cheaper
 1134978,Restoration Mastery,Legendary,1013886,standard,,working (audit),,,,,
 1134982,Restoration Mastery,Legendary,1013889,standard,,working (audit),,,,,
@@ -5373,7 +5373,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982133,Rot the Blood,Rare,1178897,standard,,working (audit),,,,,
 852332,Rotting Breath,Rare,404792,teaches-ok,,working (audit),,,,,
 1359741,Ruin,Rare,1013974,standard,,working (audit),,,,,
-1180009,Rune of Power,Legendary,200727,teaches-ok,,working (audit),,,,,
+1180009,Rune of Power,Legendary,200727,teaches-ok,,unverified,,,460-review-batch140.sql,,"review batch 140: Rune of Power no longer stacks with Arcane Power, as its text says."
 278250,Rune-etched Bullets,Epic,202455,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 448-review-batch128.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 128: Shredding Shot counts
 288940,Runeblade Reflection,Uncommon,404433,standard,,working (audit),,,,,
 288845,Runeforged Verdict,Uncommon,404430,standard,,unverified,"review batch 52: only Judgements on a target with your Frost Fever or Blood Plague grant the buff, which one Frost Strike, Heart Strike or Obliterate uses up; with the build the Judgement extends those diseases by 2 sec, at most 6 sec past normal",,370-review-batch52.sql; patches/55-talent-fixes.ps1,,
@@ -5543,9 +5543,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 930892,Sleight of Hand,Rare,1175827,standard,,working (audit),,,,,
 1330893,Sleight of Hand,Rare,1013864,standard,,working (audit),,,,,
 852227,Slice and Ice,Rare,404687,teaches-ok,,working (audit),,,,,
-982038,Slow Barrage,Rare,1178808,standard,,working (audit),,,,,
+982038,Slow Barrage,Rare,1178808,standard,,unverified,,,460-review-batch140.sql,,review batch 140: review batch 140: damage bonus works
 982035,Slow Cooker,Rare,1178805,standard,,working (audit),,,,,
-982019,Slow to Down,Rare,1178790,standard,,working (audit),,,,,
+982019,Slow to Down,Rare,1178790,standard,,unverified,,,460-review-batch140.sql,,review batch 140: review batch 140: damage bonus against your Wing Clip works
 850206,Snapseed,Epic,405202,teaches-ok,,working (audit),,,,,
 970161,Snow Storm,Uncommon,1178557,standard,,working (audit),,,,,
 852031,Snowshred,Rare,404491,teaches-ok,,working (audit),,,,,
@@ -5572,7 +5572,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 911242,Spell Impact,Rare,1175668,standard,,working (audit),,,,,
 1312469,Spell Impact,Rare,1013619,standard,,working (audit),,,,,
 978233,Spell Shredder,Legendary,1178698,standard,,working (audit),,,,,
-270804,Spell Slinger,Epic,200923,standard,,working (audit),,,,,
+270804,Spell Slinger,Epic,200923,standard,,unverified,,,460-review-batch140.sql,,review batch 140: review batch 140: Arcane Burst goes off when Clearcasting is used up; needs the build
 927900,Spell Warding,Rare,1175812,standard,,working (audit),,,,,
 1327904,Spell Warding,Rare,1013852,standard,,working (audit),,,,,
 852078,Spellbound Cleave,Rare,404538,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
@@ -5613,7 +5613,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850123,Starshatter,Epic,405120,teaches-ok,,working (audit),,,,,
 965561,Static Shock,Rare,1178532,standard,,working (audit),,,,,
 982136,Stay Down,Rare,1178900,standard,,working (audit),,,,,
-1583513,Stay Frosty,Epic,201494,scripted,,unverified,,,435-review-batch115.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too"
+1583513,Stay Frosty,Epic,201494,scripted,,unverified,,,435-review-batch115.sql; 460-review-batch140.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too; review batch 140: review batch 140: every damaging spell counts, stock talent too; Deep Freeze's charge needs the build"
 283073,Stay Frosty,Epic,201877,scripted,,unverified,"review batch 90: Auto Shot counts, used up by Fingers of Frost",,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 414032,Stay Frosty,Epic,1178399,standard,,working (audit),,,,,
 96267,Steady Arcane Blast,Uncommon,1177982,standard,,working (audit),,,,,
@@ -5622,7 +5622,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 88428,Steady Chain Heal,Uncommon,1176555,standard,,working (audit),,,,,
 86684,Steady Chain Lightning,Uncommon,1176367,standard,,working (audit),,,,,
 99129,Steady Chaos Bolt,Uncommon,1178197,standard,,working (audit),,,,,
-87048,Steady Conjure Food,Uncommon,1176395,standard,,working (audit),,,,,
+87048,Steady Conjure Food,Uncommon,1176395,standard,,unverified,,,460-review-batch140.sql,,"review batch 140: It protects Conjure Food only, as its text says."
 87804,Steady Conjure Mana Gem,Uncommon,1176484,standard,,working (audit),,,,,
 91394,Steady Conjure Water,Uncommon,1177448,standard,,working (audit),,,,,
 91837,Steady Create Firestone,Uncommon,1177533,standard,,working (audit),,,,,

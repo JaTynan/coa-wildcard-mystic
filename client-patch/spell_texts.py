@@ -629,3 +629,23 @@ TEXTS.update({spell: {170: one_trap_of_its_kind('Freezing, Frost or Barbed Snare
 TEXTS.update({copy: {170: one_trap_of_its_kind('Immolation or Explosive Trap')}
               for spell in FIRE_TRAPS for copy in ((spell, spell + 1100000) if spell < 100000 else (spell,))})
 TEXTS.update({spell: {170: one_trap_of_its_kind('Snake or Maggot Trap')} for spell in CREATURE_TRAPS})
+
+# Review batch 140 group A. The CoA Clearcasting pays for the next spell with a mana cost, heals included, as the talent's
+# own text says; the Mystic Enchant and the buff spoke of a damage spell.
+
+
+def clearcasting_any_spell(client_text):
+    return replace_once(client_text, 'next damage spell', 'next spell')
+
+
+TEXTS.update({1312577: {170: clearcasting_any_spell}, 1112536: {170: clearcasting_any_spell, 187: clearcasting_any_spell}})
+
+# Review batch 140 group B. Arcane Intellect also reaches the caster's party; its text named the target only.
+
+
+def arcane_intellect_party(client_text):
+    return replace_once(client_text, "Increases the target's Intellect",
+                        "Increases the Intellect of the target and of your party members within 50 yards of you")
+
+
+TEXTS.update({spell: {170: arcane_intellect_party} for spell in (1459, 1460, 1461, 10156, 10157, 27126, 42995)})

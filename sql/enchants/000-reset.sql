@@ -47,6 +47,15 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
     `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (281528, 0, 0, 0x0, 0x0, 0x0, 0x15550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0);
+-- Core proc rows that file 460 replaces (Arcane Concentration -11213 and -1111213, Clearcasting 12536 and 1112536), with
+-- the core's values.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-11213, 0, 3, 0x0, 0x0, 0x0, 0x0, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
+(-1111213, 0, 3, 0x0, 0x0, 0x0, 0x0, 0x1, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0),
+(12536, 0, 3, 0x20C21AF7, 0x29040, 0x0, 0x0, 0x0, 0x1, 0x0, 0xC, 0, 0, 0, 0, 0),
+(1112536, 0, 3, 0x20C21AF7, 0x29040, 0x0, 0x0, 0x0, 0x1, 0x0, 0xC, 0, 0, 0, 0, 0);
 -- Core proc rows that file 444 replaces (Hydromancer 272057 and its Doused 272029), with the core's values.
 INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
@@ -315,7 +324,7 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
 -- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455,
--- 456, 457, 458 and 459), listed in wcme_owned as core_script.
+-- 456, 457, 458, 459 and 460), listed in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'spell_dru_predatory_strikes', 'spell_hun_glyph_of_arcane_shot', 'spell_ascension_reborn_proc_trigger_spell', 'aura_wildcard_waking_nightmare', 'spell_dk_death_coil', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
@@ -342,6 +351,10 @@ DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'c
 -- Core rule that file 454 changes (Earthen Power Well: one roll per cast), put back as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `event` = 'direct_damage', `trigger_spells` = ''
     WHERE `enchant_spell` = 1582842 AND `effect` = 0 AND `rule` = 0;
+-- Core rules that file 460 changes (Fiery, Arctic and Arcane Power Well, Stay Frosty: one roll per cast), put back as the core
+-- ships them.
+UPDATE `coa_mystic_enchant_proc` SET `event` = 'direct_damage', `trigger_spells` = ''
+    WHERE `enchant_spell` IN (1582821, 1582863, 1582905, 1583513) AND `effect` = 0 AND `rule` = 0;
 -- Core rows that file 437 changes (Conservation: heals that restore health; Crimson Ward: the 5 second limit on parries
 -- alone; Consecrated Zeal 1584023: its proc row and script), put back as the core ships them.
 UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 281632 AND `effect` = 0 AND `rule` = 0;
@@ -855,3 +868,7 @@ INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap
 (1126980, 0.3, 0.1878, 0, 0, 'Druid - Regrowth'),
 (1148442, 0.3, 0.1878, 0, 0, 'Druid - Regrowth'),
 (1148443, 0.3, 0.1878, 0, 0, 'Druid - Regrowth');
+
+-- Spell group we add (file 460: Arcane Power and the Mystic Enchant Rune of Power do not stack), id 2191520.
+DELETE FROM `spell_group` WHERE `id` IN (2191520);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2191520);

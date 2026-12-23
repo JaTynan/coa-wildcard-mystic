@@ -314,6 +314,14 @@ void Load()
         // The enchants say Mangle; the spells are Mangle (Bear), Mangle (Cat) and their elemental copies (review batch 134).
         else if (spell->SpellFamilyName == SPELLFAMILY_DRUID && (spell->SpellFamilyFlags[1] & 0x440))
             name = "Mangle";
+        // Arcanist's Explosion, Starburst and Temporal Rift use the modifiers of Arcane Explosion, and Divine Barrage those
+        // of Arcane Barrage (review batch 140).
+        else if (spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[0] & 0x1000) &&
+            (name == "Arcanist's Explosion" || name == "Starburst" || name == "Temporal Rift"))
+            name = "Arcane Explosion";
+        else if (name == "Divine Barrage" && spell->SpellFamilyName == SPELLFAMILY_MAGE &&
+            (spell->SpellFamilyFlags[1] & 0x8000))
+            name = "Arcane Barrage";
         // Glacial Burst counts as Lava Burst (review batch 121).
         else if (id >= 278145 && id <= 278151)
             name = "Lava Burst";
