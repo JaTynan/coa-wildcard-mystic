@@ -53367,3 +53367,266 @@ class spell_wcme_psychic_influence_sear : public SpellScript
 '@)
 )
 }
+
+# ---- Ability review, batch 127 group A (24 Dec 2026). Its sql/enchants file (447) holds the data half.
+# - Refilling the Well (282128; Epics 81525, 1582124): heals by the Lightwell itself are cast in the priest's name and
+#   cut its own cooldown. They no longer count. The Epic 1582124 gives the well 5 more heals, as its text says.
+# - Rapid Bloodthirst, Epic enchant (1572460): 15% less damage to players. It uses Ascension's "against players"
+#   modifier kind (36), which wcme_kit_target_mods applies for the ids it lists.
+# - Renewed Through Absolution, Epic enchant (1571422): only the Weakened Soul of the CoA Power Word: Shield was shortened;
+#   the stock one (6788) and the third version (1585529) are now too.
+Write-Host "Patch: ability review batch 127 group A (Refilling the Well, Rapid Bloodthirst, Renewed Through Absolution)"
+& {
+function Edit-B127A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B127A 'core/src/server/coa/AscensionSummonedEffects.cpp' @(
+    , @(@'
+                charges = LIGHTWELL_CHARGES;
+'@, @'
+                // Wildcard (patch 55): Refilling the Well, Epic enchant (1582124): 5 more heals (review batch 127).
+                charges = LIGHTWELL_CHARGES + (owner->HasAura(1582124) ? 5 : 0);
+'@)
+)
+Edit-B127A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @(@'
+                    id == 276548) &&
+'@, @'
+                    id == 276548 || id == 1572460) && // 1572460: Rapid Bloodthirst, Epic (review batch 127)
+'@)
+)
+Edit-B127A 'core/src/server/coa/AscensionMysticEnchantScripts.cpp' @(
+    @(@'
+    SPELL_WEAKENED_SOUL                    = 1106788,
+    SPELL_ATONEMENT_SINGLE_HEAL            = 1567779,
+'@, @'
+    SPELL_ATONEMENT_SINGLE_HEAL            = 1567779,
+'@),
+    @(@'
+        if (Aura* weakenedSoul = target->GetAura(SPELL_WEAKENED_SOUL))
+        {
+            int32 const duration = weakenedSoul->GetDuration() - 3000;
+'@, @'
+        // Wildcard (patch 55): of every version of Power Word: Shield. GetAura also answers with a copy of the
+        // spell asked for, which must not be shortened twice (review batch 127).
+        for (uint32 id : { 6788u, 1106788u, 1585529u })
+        {
+            Aura* weakenedSoul = target->GetAura(id);
+            if (!weakenedSoul || weakenedSoul->GetId() != id)
+                continue;
+            int32 const duration = weakenedSoul->GetDuration() - 3000;
+'@)
+)
+Edit-B127A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Refilling the Well (282128, 81525, 1582124): the Lightwell's own heals (960123, 1160123) are
+// cast in its owner's name but are not the owner's healing spells (review batch 127).
+class spell_wcme_b127a_refilling_the_well : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b127a_refilling_the_well);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && spell->Id != 960123 && spell->Id != 1160123;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b127a_refilling_the_well::CheckProc);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+'@),
+    @(@'
+    RegisterSpellScript(spell_wcme_guise);
+'@, @'
+    RegisterSpellScript(spell_wcme_guise);
+    RegisterSpellScript(spell_wcme_b127a_refilling_the_well);
+'@)
+)
+}
+
+# Ability review batch 127, group B (C++ half of sql/enchants/447-*.sql)
+# - Rotting Breath (37282; Epic 92412) and Scorched Earth (37728; Epic 81225): the Epics showed the first rank of their
+#   replacement at every level, and nothing in place of the Reborn Dragon's Breath and Scorch. Now the rank that fits the
+#   player's level is shown for both versions, and it moves up on level up.
+# - Rotting Breath: the 8% more Physical damage of the two CoA debuffs (92416, 1583108) counts for the caster's own auto
+#   attacks too.
+# - Savage Wounds (37426): the mark raises its caster's bleeds of every class.
+# - Scorched Earth uses Scorch's modifiers, so Flame On! and the other checks by name count it as Scorch.
+Write-Host "Patch: ability review batch 127 group B (Rotting Breath, Scorched Earth, Savage Wounds)"
+& {
+function Edit-B127B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B127B 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+, @(@'
+    if (m_spellInfo->Id == 282341 && GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER)
+'@, @'
+    // So does the mark of Savage Wounds (review batch 127).
+    if ((m_spellInfo->Id == 282341 || m_spellInfo->Id == 283913) &&
+        GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER)
+'@)
+)
+
+Edit-B127B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+, @(@'
+            // Wildcard (patch 55): so does Plague Bearer's Rabies.
+'@, @'
+            // Wildcard (patch 55): so do the debuffs of the CoA Rotting Breaths, for the caster's own swings (batch 127).
+            if (aurEff->GetId() == 92416 || aurEff->GetId() == 1583108)
+                return attacker && attacker->GetGUID() == aurEff->GetCasterGUID();
+            // Wildcard (patch 55): so does Plague Bearer's Rabies.
+'@)
+)
+
+Edit-B127B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+, @(@'
+    // Stone Shard counts as Earth Shock (patch 33). Every copy has Earth Shock's shared 6 sec cooldown from
+'@, @'
+    // Wildcard (patch 55): both Scorched Earths use the modifiers of Scorch, so they count as it (review batch 127).
+    if (spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[0] & 0x10) &&
+        std::strcmp(name, "Scorch") == 0 && (std::strcmp(spell->SpellName[0], "Scorched Earth") == 0 ||
+            std::strcmp(spell->SpellName[0], "Scorch (Scorched Earth)") == 0))
+        return true;
+    // Stone Shard counts as Earth Shock (patch 33). Every copy has Earth Shock's shared 6 sec cooldown from
+'@)
+)
+
+Edit-B127B 'core/src/server/coa/AscensionMysticEnchant.cpp' @(
+@(@'
+void SyncReplacements(Player* player, State& state, Enchant const& enchant, bool active)
+{
+    for (auto const& [original, replacement] : Replacements(enchant))
+    {
+'@, @'
+// Wildcard (patch 55): the Epic Rotting Breath and Scorched Earth name the first rank of their replacement only. Their
+// ranks fit the player's level, and the Reborn version of the original is replaced too (review batch 127).
+constexpr uint32 WCME_ROTTING_BREATH = 92405;
+constexpr uint32 WCME_SCORCHED_EARTH = 81226;
+constexpr uint32 WCME_REBORN_OFFSET = 1100000;
+
+bool WcmeRankedReplacement(uint32 replacement)
+{
+    return replacement == WCME_ROTTING_BREATH || replacement == WCME_SCORCHED_EARTH;
+}
+
+uint32 WcmeReplacementRank(Player const* player, uint32 replacement)
+{
+    uint32 fitting = replacement;
+    if (WcmeRankedReplacement(replacement))
+        for (SpellInfo const* rank = sSpellMgr->GetSpellInfo(replacement); rank; rank = rank->GetNextRankSpell())
+            if (rank->SpellLevel <= player->GetLevel())
+                fitting = rank->Id;
+    return fitting;
+}
+
+void WcmeSyncRankedReplacement(Player* player, State& state, uint32 original, uint32 replacement, bool active)
+{
+    uint32 const wanted = active ? WcmeReplacementRank(player, replacement) : 0;
+    std::vector<uint32> originals;
+    for (uint32 first : { original, original + WCME_REBORN_OFFSET })
+        for (SpellInfo const* rank = sSpellMgr->GetSpellInfo(first); rank; rank = rank->GetNextRankSpell())
+            originals.push_back(rank->Id);
+    for (uint32 rank : originals)
+        if (uint32 const shown = player->GetTemporarySpellReplacement(rank);
+            shown != wanted && sSpellMgr->GetFirstSpellInChain(shown) == replacement)
+            player->SetTemporarySpellReplacement(rank, 0);
+    // Before the fitting rank is learned: removing a rank removes the ranks above it too.
+    std::vector<uint32> outgrown;
+    for (uint32 learned : state.LearnedReplacements)
+        if (learned != wanted && sSpellMgr->GetFirstSpellInChain(learned) == replacement)
+            outgrown.push_back(learned);
+    for (uint32 learned : outgrown)
+    {
+        state.LearnedReplacements.erase(learned);
+        player->removeSpell(learned, SPEC_MASK_ALL, true);
+    }
+    if (!wanted)
+        return;
+    if (!player->HasSpell(wanted))
+    {
+        player->learnSpell(wanted, true);
+        state.LearnedReplacements.insert(wanted);
+    }
+    for (uint32 rank : originals)
+        if (player->HasActiveSpell(rank) && player->GetTemporarySpellReplacement(rank) != wanted)
+            player->SetTemporarySpellReplacement(rank, wanted);
+}
+
+void SyncReplacements(Player* player, State& state, Enchant const& enchant, bool active)
+{
+    for (auto const& [original, replacement] : Replacements(enchant))
+    {
+        if (WcmeRankedReplacement(replacement))
+        {
+            WcmeSyncRankedReplacement(player, state, original, replacement, active);
+            continue;
+        }
+'@),
+@(@'
+        PLAYERHOOK_ON_LOGOUT, PLAYERHOOK_ON_UPDATE, PLAYERHOOK_ON_DELETE_FROM_DB, PLAYERHOOK_ON_LEARN_SPELL,
+'@, @'
+        PLAYERHOOK_ON_LOGOUT, PLAYERHOOK_ON_UPDATE, PLAYERHOOK_ON_DELETE_FROM_DB, PLAYERHOOK_ON_LEARN_SPELL,
+        PLAYERHOOK_ON_LEVEL_CHANGED,
+'@),
+@(@'
+    void OnPlayerLearnSpell(Player* player, uint32 spellId) override
+    {
+        State* state = Ready ? Find(player) : nullptr;
+'@, @'
+    // Wildcard (patch 55): a ranked replacement moves up with the player's level (review batch 127).
+    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override
+    {
+        State* state = Ready ? Find(player) : nullptr;
+        if (!state)
+            return;
+        for (uint32 spell : state->Active())
+            if (Enchant const* enchant = !spell || !state->Auras.contains(spell) || state->WcmeIdle.contains(spell) ?
+                nullptr : Loaded.FindSpell(spell))
+                for (auto const& [original, replacement] : Replacements(*enchant))
+                    if (WcmeRankedReplacement(replacement))
+                        WcmeSyncRankedReplacement(player, *state, original, replacement, true);
+    }
+
+    void OnPlayerLearnSpell(Player* player, uint32 spellId) override
+    {
+        State* state = Ready ? Find(player) : nullptr;
+'@),
+@(@'
+                    if (sSpellMgr->GetFirstSpellInChain(original) == chain && spellId != replacement)
+                        player->SetTemporarySpellReplacement(spellId, replacement);
+'@, @'
+                    if ((sSpellMgr->GetFirstSpellInChain(original) == chain ||
+                        (WcmeRankedReplacement(replacement) && original + WCME_REBORN_OFFSET == chain)) &&
+                        spellId != replacement)
+                        player->SetTemporarySpellReplacement(spellId, WcmeReplacementRank(player, replacement));
+'@)
+)
+}
