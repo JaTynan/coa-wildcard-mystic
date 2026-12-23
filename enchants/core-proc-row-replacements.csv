@@ -143,3 +143,5 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -1149200,Acclimation (CoA copy),0x0,0,0x0,0,10,"replaced 24 Dec (file 451): as 49200; restored by 000-reset",
 -49149,Chill of the Grave,0x0,0,0x0,0,100,"replaced 24 Dec (file 451): once per use of Howling Blast, not per enemy; restored by 000-reset",
 -1149149,Chill of the Grave (CoA copy),0x0,0,0x0,0,100,"replaced 24 Dec (file 451): as 49149; restored by 000-reset",
+-49223,Dirge (ranks 1-2),0x0,0,0x0,0,100,"replaced 24 Dec (file 452): Obliterate no longer counts, as the text names three strikes; restored by 000-reset",
+-1149223,Dirge CoA copy (ranks 1-2),0x0,0,0x0,0,100,"replaced 24 Dec (file 452): Obliterate no longer counts, as the text names three strikes; restored by 000-reset",

@@ -54910,3 +54910,191 @@ Edit-B131B 'core/src/server/game/Spells/SpellEffects.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 132 group A (24 Dec 2026). Its sql/enchants file (452) holds the data half.
+# - Lichborne (49039, CoA 1149039): undead for as long as it lasts, whatever form you are in. It used a form of its own
+#   for that, which ended stock Frost Presence, warrior stances and every other form. That form is now only taken when you
+#   are in none.
+# - Rime: also readies the CoA Howling Blast ranks. They share a cooldown with the stock ones, which alone were cleared.
+# - Toughness: slows that carry no mechanic in their data (many creature spells) and Dazed count as slowing effects.
+# - Anti-Magic Shell and Anti-Magic Zone: never absorb more than what is left of their limit.
+# - Anti-Magic Zone: its limit is the 10000 plus twice your attack power of its text. You, not the zone, are the caster of
+#   its aura, so the script found no owner and left the limit at 75 damage.
+Write-Host "Patch: ability review batch 132 group A (Lichborne to Bone Shield)"
+& {
+function Edit-B132A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B132A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @(@'
+        if (getClass() == 17 && HasAura(804345))
+'@, @'
+        // Wildcard (patch 55): Lichborne makes you undead in any form, stance or presence (review batch 132).
+        if (HasAuraType(SPELL_AURA_MECHANIC_IMMUNITY) && (HasAura(49039) || HasAura(1149039)))
+            return CREATURE_TYPE_UNDEAD;
+        if (getClass() == 17 && HasAura(804345))
+'@),
+    @(@'
+        uint64 mechanic = spellProto->GetSpellMechanicMaskByEffectMask(effectMask);
+'@, @'
+        uint64 mechanic = spellProto->GetSpellMechanicMaskByEffectMask(effectMask);
+        // Wildcard (patch 55): a slow without a mechanic, or a daze, is a movement slowing effect too (Toughness; review
+        // batch 132).
+        if (!(mechanic & ~(1ULL << MECHANIC_DAZE)) && target->HasAuraType(SPELL_AURA_MECHANIC_DURATION_MOD))
+            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+                if ((effectMask & (1 << i)) && spellProto->Effects[i].ApplyAuraName == SPELL_AURA_MOD_DECREASE_SPEED)
+                    mechanic |= 1ULL << MECHANIC_SNARE;
+'@)
+)
+Edit-B132A 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    , @(@'
+                    else if (caster)
+                        caster->AddAura(*itr, target);
+'@, @'
+                    // Wildcard (patch 55): Lichborne's undead form does not end the form, stance or presence you are in
+                    // (review batch 132).
+                    else if ((*itr == 50397 || *itr == 1150397) && target->GetShapeshiftForm() != FORM_NONE)
+                        continue;
+                    else if (caster)
+                        caster->AddAura(*itr, target);
+'@)
+)
+Edit-B132A 'core/src/server/scripts/Spells/spell_dk.cpp' @(
+    @(@'
+        // Reset cooldown of Howling Blast (all ranks)
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(SPELL_DK_HOWLING_BLAST_R1);
+        while (spellInfo)
+        {
+            player->RemoveSpellCooldown(spellInfo->Id, true);
+            spellInfo = spellInfo->GetNextRankSpell();
+        }
+'@, @'
+        // Reset cooldown of Howling Blast (all ranks)
+        // Wildcard (patch 55): the CoA ranks (1149184) share the cooldown and are readied too (review batch 132).
+        for (uint32 firstRank : { uint32(SPELL_DK_HOWLING_BLAST_R1), 1149184u })
+        {
+            SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(firstRank);
+            while (spellInfo)
+            {
+                player->RemoveSpellCooldown(spellInfo->Id, true);
+                spellInfo = spellInfo->GetNextRankSpell();
+            }
+        }
+'@),
+    @(@'
+        absorbAmount = std::min(CalculatePct(dmgInfo.GetDamage(), absorbPct), GetTarget()->CountPctFromMaxHealth(hpPct));
+'@, @'
+        // Wildcard (patch 55): absorbAmount comes in as what is left of the limit (review batch 132).
+        absorbAmount = std::min<uint32>(CalculatePct(dmgInfo.GetDamage(), absorbPct), absorbAmount);
+'@),
+    @(@'
+        Unit* owner = GetCaster()->GetOwner();
+        if (!owner)
+        {
+            return;
+        }
+
+        amount = talentSpell
+'@.TrimEnd("`n"), @'
+        // Wildcard (patch 55): the zone casts this in its owner's name, so the caster is that player (review batch 132).
+        Unit* owner = GetCaster();
+        if (owner && !owner->IsPlayer())
+            owner = owner->GetOwner();
+        if (!owner)
+        {
+            return;
+        }
+
+        amount = talentSpell
+'@.TrimEnd("`n")),
+    @(@'
+        absorbAmount = CalculatePct(dmgInfo.GetDamage(), absorbPct);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_anti_magic_zone::CalculateAmount
+'@.TrimEnd("`n"), @'
+        // Wildcard (patch 55): absorbAmount comes in as what is left of the zone's limit (review batch 132).
+        absorbAmount = std::min<uint32>(CalculatePct(dmgInfo.GetDamage(), absorbPct), absorbAmount);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_anti_magic_zone::CalculateAmount
+'@.TrimEnd("`n"))
+)
+}
+
+# ---- Ability review, batch 132 group B (24 Dec 2026). Its sql/enchants file (452) holds the data half.
+# - Night of the Dead, CoA talent (1155620, 1155623): your pet takes 45% or 90% less damage from creature area attacks, as
+#   its text says; nothing read that number. Most pets already have 90% of their own, and the two do not multiply: the
+#   larger one counts.
+# - Night of the Dead, either talent: the Ebon Gargoyle's own 90% was overwritten with the talent's third number, which is
+#   1 or 2 on the stock talent (its damage bonus) and 45 on rank 1 of the CoA one. It keeps its 90%, as the ghoul does
+#   since patch 38.
+Write-Host "Patch: ability review batch 132 group B (Night of the Dead's pet protection)"
+& {
+function Edit-B132B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B132B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+    if (npcCaster)
+        damage = int32(float(damage) * GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_CREATURE_AOE_DAMAGE_AVOIDANCE, schoolMask));
+
+    return damage;
+'@, @'
+    if (npcCaster)
+    {
+        float taken = GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_CREATURE_AOE_DAMAGE_AVOIDANCE, schoolMask);
+        // Wildcard (patch 55): Night of the Dead (CoA talent) protects your pet; the larger cut counts (review batch 132).
+        if (Player const* owner = IsPlayer() || !GetOwnerGUID().IsPlayer() ? nullptr : ObjectAccessor::GetPlayer(*this, GetOwnerGUID()))
+            for (uint32 talent : { 1155623u, 1155620u })
+                if (owner->HasAura(talent))
+                {
+                    if (owner->GetPetGUID() == GetGUID())
+                        if (SpellInfo const* info = sSpellMgr->GetSpellInfo(talent))
+                            taken = std::min(taken, 1.0f - info->Effects[EFFECT_2].CalcValue() / 100.0f);
+                    break;
+                }
+        damage = int32(float(damage) * taken);
+    }
+
+    return damage;
+'@)
+)
+Edit-B132B 'core/src/server/scripts/Pet/pet_dk.cpp' @(
+    , @(@'
+        // Xinef: Night of the Dead avoidance
+        if (Aura* aur = me->GetAura(SPELL_DK_NIGHT_OF_THE_DEAD))
+            if (AuraEffect* aurEff = owner->GetAuraEffect(SPELL_AURA_ADD_FLAT_MODIFIER, SPELLFAMILY_DEATHKNIGHT, 2718, 0))
+                if (aur->GetEffect(0))
+                    aur->GetEffect(0)->SetAmount(-aurEff->GetSpellInfo()->Effects[EFFECT_2].CalcValue());
+
+'@, @'
+        // Wildcard (patch 55): the gargoyle keeps the 90% of its own aura (62137), with or without the talent (review batch 132).
+
+'@)
+)
+}
