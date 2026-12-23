@@ -52757,3 +52757,401 @@ Edit-B124B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 125 group A (24 Dec 2026). Its sql/enchants file (445) holds the data half.
+# - Maelstrom Combo (285495) and every rule that gives combo points when a spell is cast: a heal or a spell on yourself
+#   aimed the points at the friendly target, where they are lost. They now go to your combo target, else the enemy you
+#   have selected, else the one you are fighting.
+# - Lich's Calling (277471): the 8 charges belong to the Frost damage over time of the player who put it there.
+# - Light of Life (271490): the time it adds to Renew also ticks, up to Renew's normal length.
+# - Lightning Discharge: the Epic (954035) had no code at all. Copies of Lightning Bolt, Chain Lightning and Lightning
+#   Shield (class flags) count like the originals, and a triggered bolt no longer ends the charge of the one being cast.
+# - Low Tide: the Epic and Legendary (81404) also counts on the Reborn Riptides, which lack the effect it raises;
+#   the Reborn Low Tide (1567426) gets its critical chance and spreads Riptide only from an ally who carries yours.
+# - Thousand Cuts (277588): damage from the spells that replace or copy Hurricane counts (Localized Storm and others).
+Write-Host "Patch: ability review batch 125 group A (Lich Form to Malignant Jinx)"
+& {
+function Edit-B125A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B125A 'core/src/server/coa/AscensionMysticEnchantProcs.cpp' @(
+    , @(@'
+            target = spell->m_targets.GetUnitTarget();
+        if (!target || (trigger->IsPositive() && !caster->IsFriendlyTo(target) && !TargetsEnemy(trigger)))
+            target = caster;
+        PreventDefaultAction();
+'@, @'
+            target = spell->m_targets.GetUnitTarget();
+        // Wildcard (patch 55): combo points from a heal go to the enemy you fight, not the ally (review batch 125)
+        if (trigger->HasEffect(SPELL_EFFECT_ADD_COMBO_POINTS) && TargetsEnemy(trigger) &&
+            (!target || !caster->IsValidAttackTarget(target)))
+        {
+            target = nullptr;
+            Player const* player = caster->ToPlayer();
+            for (Unit* enemy : { caster->GetComboTarget(), player ? player->GetSelectedUnit() : nullptr,
+                caster->GetVictim() })
+                if (!target && enemy && enemy->IsAlive() && caster->IsValidAttackTarget(enemy))
+                    target = enemy;
+        }
+        if (!target || (trigger->IsPositive() && !caster->IsFriendlyTo(target) && !TargetsEnemy(trigger)))
+            target = caster;
+        PreventDefaultAction();
+'@)
+)
+
+Edit-B125A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+// Wildcard (patch 55): Guise (289350). The data gives each tick's combo point to the caster, where no finisher can use
+'@, @'
+// Wildcard (patch 55): Lich's Calling (277471) raises only its owner's Frost damage over time, so only that uses up its
+// charges (review batch 125).
+class spell_wcme_lichs_calling_target : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_lichs_calling_target);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetActor() && eventInfo.GetActor()->GetGUID() == GetCasterGUID();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_lichs_calling_target::CheckProc);
+    }
+};
+
+// Wildcard (patch 55): Guise (289350). The data gives each tick's combo point to the caster, where no finisher can use
+'@),
+    @(@'
+    RegisterSpellScript(spell_wcme_guise);
+'@, @'
+    RegisterSpellScript(spell_wcme_guise);
+    RegisterSpellScript(spell_wcme_lichs_calling_target);
+'@)
+)
+
+Edit-B125A 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    , @(@'
+                renew->SetDuration(std::min(renew->GetMaxDuration(), renew->GetDuration() + GetEffectValue()));
+'@, @'
+                // Wildcard (patch 55): the added time ticks too, up to Renew's normal length (review batch 125)
+                renew->ExtendDuration(std::min(GetEffectValue(), renew->GetNormalMaxDuration() - renew->GetDuration()));
+'@)
+)
+
+Edit-B125A 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    @(@'
+bool LightningCastWindow(Unit* owner)
+{
+    if (!owner || !owner->HasAura(283317) || !NamedAura(owner, "Lightning Shield"))
+        return false;
+    Spell* cast = owner->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+    return cast && !cast->IsTriggered() && cast->GetCastTime() > 0 &&
+        (NameOf(cast->GetSpellInfo()) == "Lightning Bolt" || NameOf(cast->GetSpellInfo()) == "Chain Lightning");
+}
+'@, @'
+// Wildcard (patch 55): Lightning Discharge (283317, Epic 954035) counts the copies of Lightning Bolt, Chain Lightning
+// and Lightning Shield by their class flags as well as by name (review batch 125).
+bool HasLightningDischarge(Unit const* owner)
+{
+    return owner && (owner->HasAura(283317) || owner->HasAura(954035));
+}
+
+bool IsLightningCast(SpellInfo const* info)
+{
+    return info && ((info->SpellFamilyName == SPELLFAMILY_SHAMAN && (info->SpellFamilyFlags[0] & 0x3)) ||
+        NameOf(info) == "Lightning Bolt" || NameOf(info) == "Chain Lightning");
+}
+
+bool IsLightningShield(SpellInfo const* info)
+{
+    return info && ((info->SpellFamilyName == SPELLFAMILY_SHAMAN && (info->SpellFamilyFlags[0] & 0x400)) ||
+        NameOf(info) == "Lightning Shield");
+}
+
+bool HasLightningShield(Unit* owner)
+{
+    for (auto const& [id, application] : owner->GetAppliedAuras())
+        if (IsLightningShield(application->GetBase()->GetSpellInfo()))
+            return true;
+    return false;
+}
+
+bool LightningCastWindow(Unit* owner)
+{
+    if (!HasLightningDischarge(owner) || !HasLightningShield(owner))
+        return false;
+    Spell* cast = owner->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+    return cast && !cast->IsTriggered() && cast->GetCastTime() > 0 && IsLightningCast(cast->GetSpellInfo());
+}
+'@),
+    @(@'
+        if (aura->GetId() == 283317 || NameOf(aura->GetSpellInfo()) == "Lightning Shield")
+'@, @'
+        if (aura->GetId() == 283317 || aura->GetId() == 954035 || IsLightningShield(aura->GetSpellInfo()))
+'@),
+    @(@'
+        if (caster && caster->IsPlayer() && caster->HasAura(283317) && !caster->HasAura(283320) &&
+            NamedAura(caster, "Lightning Shield") && !spell->IsTriggered() && spell->GetCastTime() > 0 &&
+            (NameOf(info) == "Lightning Bolt" || NameOf(info) == "Chain Lightning"))
+'@, @'
+        if (caster && caster->IsPlayer() && HasLightningDischarge(caster) && !caster->HasAura(283320) &&
+            !spell->IsTriggered() && spell->GetCastTime() > 0 && IsLightningCast(info) && HasLightningShield(caster))
+'@),
+    @(@'
+    void OnSpellCastCancel(Spell*, Unit* caster, SpellInfo const* info, bool) override
+    {
+        if (caster && (NameOf(info) == "Lightning Bolt" || NameOf(info) == "Chain Lightning"))
+'@, @'
+    void OnSpellCastCancel(Spell* spell, Unit* caster, SpellInfo const* info, bool) override
+    {
+        if (caster && !spell->IsTriggered() && IsLightningCast(info))
+'@),
+    @(@'
+    void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* info, bool) override
+    {
+        if (caster && (NameOf(info) == "Lightning Bolt" || NameOf(info) == "Chain Lightning"))
+'@, @'
+    void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* info, bool) override
+    {
+        if (caster && !spell->IsTriggered() && IsLightningCast(info))
+'@)
+)
+
+Edit-B125A 'core/src/server/coa/AscensionSkillcardProcRules.h' @(
+    , @(@'
+        case 277588: return event.Damage && named("Hurricane");
+'@, @'
+        // Wildcard (patch 55): Thousand Cuts, also what Hurricane turns into and its copies (review batch 125).
+        case 277588:
+            return event.Damage && (named("Hurricane") || named("Localized Storm") ||
+                named("Hurricane (Localized Storm)") || named("Flash Hurricane") || named("Hurricane Strike") ||
+                named("Hurricane Strike (Off-Hand)") || named("Knifestorm") || named("Knifestorm Effect") ||
+                named("Infest"));
+'@)
+)
+
+Edit-B125A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+        if (AuraEffect const* lowTide = caster->GetAuraEffect(270391, EFFECT_0))
+            crit_chance += lowTide->GetAmount();
+'@, @'
+        if (AuraEffect const* lowTide = caster->GetAuraEffect(270391, EFFECT_0))
+            crit_chance += lowTide->GetAmount();
+
+    // Wildcard (patch 55): Low Tide, the Reborn enchant (1567426: every heal) and the Epic and Legendary (81404: Nature
+    // heals, through Riptide's third effect, which the Reborn Riptides do not have) (review batch 125).
+    if (caster && spellProto->IsPositive() && (caster->HasAura(1567426) || caster->HasAura(81404)) &&
+        (spellProto->HasEffect(SPELL_EFFECT_HEAL) || spellProto->HasAura(SPELL_AURA_PERIODIC_HEAL)))
+        if (AuraEffect const* riptide = GetAuraEffect(SPELL_AURA_PERIODIC_HEAL, SPELLFAMILY_SHAMAN, 0, 0, 0x10,
+            caster->GetGUID()))
+        {
+            if (AuraEffect const* reborn = caster->GetAuraEffect(1567426, EFFECT_0))
+                crit_chance += reborn->GetAmount();
+            if (AuraEffect const* epic = caster->GetAuraEffect(81404, EFFECT_1); epic &&
+                (schoolMask & SPELL_SCHOOL_MASK_NATURE) &&
+                !riptide->GetSpellInfo()->HasAura(SPELL_AURA_ASCENSION_MOD_CRIT_CHANCE_AGAINST_TARGET))
+                crit_chance += epic->GetAmount();
+        }
+'@)
+)
+
+Edit-B125A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @(@'
+        return heal && heal->GetHeal() > 0 && (eventInfo.GetHitMask() & PROC_HIT_CRITICAL) && eventInfo.GetActionTarget() &&
+            WcmeNamed(eventInfo.GetSpellInfo(), "Healing Wave");
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Player* player = GetTarget()->ToPlayer();
+        Unit* healed = eventInfo.GetActionTarget();
+        if (!player)
+            return;
+        uint32 riptide = 0;
+'@, @'
+        if (!heal || !heal->GetHeal() || !(eventInfo.GetHitMask() & PROC_HIT_CRITICAL) || !eventInfo.GetActionTarget() ||
+            !WcmeNamed(eventInfo.GetSpellInfo(), "Healing Wave"))
+            return false;
+        // Wildcard (patch 55): the Reborn Low Tide spreads only from an ally with your Riptide (review batch 125)
+        return GetId() != 1567426 || eventInfo.GetActionTarget()->GetAuraEffect(SPELL_AURA_PERIODIC_HEAL,
+            SPELLFAMILY_SHAMAN, 0, 0, 0x10, GetTarget()->GetGUID());
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Player* player = GetTarget()->ToPlayer();
+        Unit* healed = eventInfo.GetActionTarget();
+        if (!player)
+            return;
+        uint32 riptide = 0;
+'@)
+)
+}
+
+# ---- Ability review, batch 125 group B (24 Dec 2026). Its sql/enchants file (445) holds the data half.
+# - Martial Crescendo and Tools of War, talents (271051, 271020) and Legendary enchants (84752, 84750): an ability counts once
+#   by its name, so the main hand and off-hand strikes, the ranks and the versions of one ability give one stack together.
+# - Methodical Approach, Epic (986046): its lower damage against players is modifier kind 36, which the core drops.
+# - Master's Meatshield (275965): the spells with Drain Life's class flag heal the pet too, not only those with its name.
+# - Molten Outburst (283471, 1584711): every version of Earthquake counts as standing in one.
+# - Methodical Approach, Reborn (1589948): it lengthens your own Rupture only, never that of another player.
+Write-Host "Patch: ability review batch 125 group B (Martial Crescendo, Master's Meatshield, Methodical Approach, Molten Outburst)"
+& {
+function Edit-B125B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B125B 'core/src/server/coa/AscensionWildcardPhysical.cpp' @(
+    @(@'
+#include <unordered_set>
+
+namespace
+{
+'@, @'
+#include <algorithm>
+#include <string_view>
+#include <unordered_set>
+
+namespace
+{
+// Wildcard (patch 55): one ability is one name, whatever its rank, version or hand (review batch 125).
+std::string_view WcmeAbilityName(SpellInfo const* spell)
+{
+    std::string_view name = spell->SpellName[0] ? spell->SpellName[0] : "";
+    for (std::string_view hand : { " - (Off", " - Off", " (Off", " - (Main", " - Main", " (Main" })
+        if (std::size_t const cut = name.find(hand); cut != std::string_view::npos)
+            return name.substr(0, cut);
+    return name;
+}
+
+'@),
+    @(@'
+        if (!_used.insert(sSpellMgr->GetFirstSpellInChain(eventInfo.GetSpellInfo()->Id)).second)
+'@, @'
+        if (!_used.insert(WcmeAbilityName(eventInfo.GetSpellInfo())).second)
+'@),
+    @(@'
+    std::unordered_set<uint32> _used;
+};
+}
+'@, @'
+    std::unordered_set<std::string_view> _used;
+};
+
+// Wildcard (patch 55): the Epic Methodical Approach (986046) lowers what Ambush, and the shots that use its modifiers, deal
+// to players and their pets. The aura holds the number as modifier kind 36, which the core drops (review batch 125).
+class wcme_methodical_approach_pvp : public UnitScript
+{
+public:
+    wcme_methodical_approach_pvp() : UnitScript("wcme_methodical_approach_pvp", true, { UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
+    {
+        if (!target || !attacker || !spellInfo || damage <= 0 || target == attacker || !attacker->IsPlayer() ||
+            spellInfo->SpellFamilyName != SPELLFAMILY_ROGUE || !(spellInfo->SpellFamilyFlags[0] & 0x200) ||
+            !target->GetCharmerOrOwnerPlayerOrPlayerItself())
+            return;
+        if (AuraEffect const* cut = attacker->GetAuraEffect(986046, EFFECT_2))
+            damage = std::max<int32>(1, int32(int64(damage) * (100 + cut->GetAmount()) / 100));
+    }
+};
+}
+'@),
+    @(@'
+    RegisterSpellScript(aura_wildcard_unique_physical_ability);
+'@, @'
+    RegisterSpellScript(aura_wildcard_unique_physical_ability);
+    new wcme_methodical_approach_pvp();
+'@)
+)
+
+Edit-B125B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+uint32 WcmeFirstRank(SpellInfo const* spell)
+{
+    SpellInfo const* first = spell->GetFirstRankSpell();
+    return first ? first->Id : spell->Id;
+}
+'@, @'
+// Wildcard (patch 55): one ability is one name, whatever its rank, version or hand (review batch 125).
+std::string_view WcmeAbilityName(SpellInfo const* spell)
+{
+    std::string_view name = spell->SpellName[0] ? spell->SpellName[0] : "";
+    for (std::string_view hand : { " - (Off", " - Off", " (Off", " - (Main", " - Main", " (Main" })
+        if (std::size_t const cut = name.find(hand); cut != std::string_view::npos)
+            return name.substr(0, cut);
+    return name;
+}
+'@),
+    @(@'
+#include <mutex>
+#include <unordered_map>
+'@, @'
+#include <mutex>
+#include <string_view>
+#include <unordered_map>
+'@),
+    @(@'
+    PrepareAuraScript(spell_wcme_unique_physical_stacks);
+
+    std::unordered_set<uint32> _used;
+'@, @'
+    PrepareAuraScript(spell_wcme_unique_physical_stacks);
+
+    std::unordered_set<std::string_view> _used;
+'@),
+    @(@'
+        if (!_used.insert(WcmeFirstRank(spell)).second)
+'@, @'
+        if (!_used.insert(WcmeAbilityName(spell)).second)
+'@)
+)
+
+Edit-B125B 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    @(@'
+    for (uint32 id : {954524u, 954570u, 954571u, 954572u, 954573u, 954574u, 954575u, 983441u})
+'@, @'
+    // Wildcard (patch 55): and the versions of the enchants and of Classless (review batch 125)
+    for (uint32 id : {954524u, 954570u, 954571u, 954572u, 954573u, 954574u, 954575u, 983441u, 1954524u, 1954570u, 1954571u,
+        1954572u, 1954573u, 1954574u, 1954575u, 2304570u, 2304571u, 2304572u, 2304573u, 2304574u, 2304575u, 1588470u,
+        284613u, 284927u})
+'@),
+    @(@'
+            NameOf(info) != "Drain Life" || !info->HasAura(SPELL_AURA_PERIODIC_LEECH))
+'@, @'
+            // Wildcard (patch 55): and the spells with Drain Life's class flag, by any name (review batch 125)
+            (NameOf(info) != "Drain Life" && !(info->SpellFamilyFlags[0] & 0x8)) ||
+            !info->HasAura(SPELL_AURA_PERIODIC_LEECH))
+'@)
+)
+
+Edit-B125B 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @(@'
+    if (!aura && m_spellInfo->Id != 270663)
+'@, @'
+    if (!aura && m_spellInfo->Id != 270663 && m_spellInfo->Id != 1589948) // Wildcard (patch 55, batch 125): own Rupture only
+'@)
+)
+}

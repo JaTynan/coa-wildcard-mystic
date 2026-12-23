@@ -213,6 +213,8 @@ UPDATE `coa_mystic_enchant_proc` SET `requires_aura` = '' WHERE `enchant_spell` 
 UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 1579878 AND `effect` = 0 AND `rule` = 0;
 -- Charged Tides, Reborn copy (review batch 116).
 UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 1589331 AND `effect` = 0 AND `rule` = 0;
+-- The core's Forked Lightning rule (review batch 125 turns it off next to the Epic Lightning Strikes Twice), as shipped.
+UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 1579746 AND `effect` = 0 AND `rule` = 0;
 -- The core's Blink and you'll miss it! rule (batch 39 group B counts every school, creatures only), as the core
 -- ships it.
 UPDATE `coa_mystic_enchant_proc` SET `school_mask` = 126, `conditions` = '' WHERE `enchant_spell` = 272185 AND
@@ -241,7 +243,7 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
     'Focused Fire (enchant 1135030): all damage +2% while your pet is out');
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
--- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441 and 444), listed in wcme_owned as core_script.
+-- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444 and 445), listed in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
@@ -553,6 +555,8 @@ INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap
 (27067,0,0,0.2,0,'Hunter - Counterattack'),
 (48998,0,0,0.2,0,'Hunter - Counterattack'),
 (48999,0,0,0.2,0,'Hunter - Counterattack');
+-- Members file 445 adds to the core's cast time debuff group 1096 (Mass Slow).
+DELETE FROM `spell_group` WHERE `id` = 1096 AND `spell_id` IN (281627, 1580437);
 -- Spell groups we add (file 295: healing talents that do not stack), id 2190004; 2190005 was the all-damage group.
 DELETE FROM `spell_group` WHERE `id` IN (2190004, 2190005);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190004, 2190005);
@@ -591,6 +595,11 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
     `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (-20500, 0, 4, 0x10000000, 0x0, 0x0, 0x0, 0x0, 0x2, 0x0, 0x0, 0, 0, 0, 0, 0);
+-- The core's Maelstrom Weapon row (file 445 lets every spell the buff speeds up use it up), as the core ships it.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(53817, 0, 11, 451, 32768, 0, 0, 0, 1, 0, 8, 0, 0, 0, 0, 0);
 -- Spell group we add (file 378: the two Demoralizing Banner auras do not stack), id 2190275.
 DELETE FROM `spell_group` WHERE `id` IN (2190275);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190275);
@@ -715,3 +724,8 @@ UPDATE `creature_template` SET `name` = 'Hand of Gul''dan', `unit_class` = 1, `f
     `HealthModifier` = 1 WHERE `entry` = 855352;
 UPDATE `creature_template_model` SET `CreatureDisplayID` = 11686 WHERE `CreatureID` = 855352 AND `Idx` = 0;
 DELETE FROM `wcme_owned`;
+-- Core proc row that file 445 replaces (Martial Crescendo 271051), put back as the core ships it.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`,
+    `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`,
+    `Chance`, `Cooldown`, `Charges`) VALUES
+(271051, 0, 0, 0, 0, 0, 327952, 1, 2, 0, 0, 0, 0, 100, 0, 0);
