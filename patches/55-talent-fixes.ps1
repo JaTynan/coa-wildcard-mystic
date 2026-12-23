@@ -63497,7 +63497,7 @@ foreach ($pair in @(
 // The ranks after the first (1580833), which the core's own enchant teaching gives and takes.
 static constexpr std::array<uint32, 7> SurgeRanks = { 1580835, 1580836, 1580837, 1580838, 1580839, 1580840, 1580841 };
 '@, @'
-// The first rank, which the core's own enchant teaching gives only to those who know Incinerate. The later ranks follow it.
+// The first rank, which the core gives only to those who know Incinerate. The later ranks follow it.
 static constexpr uint32 SurgeFirst = 981301;
 static constexpr std::array<uint32, 7> SurgeRanks = { 1580835, 1580836, 1580837, 1580838, 1580839, 1580840, 1580841 };
 '@),
