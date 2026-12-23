@@ -58695,3 +58695,496 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 143 group A (25 Dec 2026). Its sql/enchants file (463) holds the data half.
+# - Frost Channeling: lowers mana costs only, reaches Frostfire Bolt, and the Rare Mystic Enchant (911160) keeps to Mage
+#   spells. The final rank's mana (812520) was lost in Cat, Bear and other forms and stances.
+# - Shatter (Mystic Enchant 979763, buff 979764): its critical strike damage part.
+# - Biting Frost (Mystic Enchant 1181020): Frostbite uses the buff up and gives mana.
+# - Glacial Spike (Mystic Enchant 979117): freezes enemies that are not in combat.
+# - Ice Age (Mystic Enchant 81286): the end of Ice Block sets off Frost Nova.
+# - Freezing Blood (Mystic Enchant 979135): casting Cold Blood casts its Frostbolt, using it up gives the buff.
+# - Battlemage (Mystic Enchant 270272): Water Bolt counts as Frostbolt.
+# - Magic Attunement (CoA talent 1111247, 1112606): its range counts for the Arcane damage spells of every class.
+Write-Host "Patch: ability review batch 143 group A (Frost Channeling and Frost Mystic Enchants)"
+& {
+function Edit-B143A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B143A 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    @(@'
+int32 SpellInfo::CalcPowerCost(Unit const* caster, SpellSchoolMask schoolMask, Spell* spell) const
+{
+'@, @'
+// Wildcard (patch 55): Frost Channeling lowers mana costs only, counts for a spell of two schools when either is Frost,
+// and the Rare Mystic Enchant (911160) is for Mage spells (review batch 143).
+namespace WcmeB143A
+{
+    float FrostChannelingCorrection(Unit const* caster, SpellInfo const* spell, SpellSchoolMask schoolMask, uint32 school)
+    {
+        float correction = 0.0f;
+        for (AuraEffect const* effect : caster->GetAuraEffectsByType(SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT))
+        {
+            switch (effect->GetId())
+            {
+                case 11160: case 12518: case 12519: case 1111160: case 1112518: case 1112519: case 1312519: case 911160:
+                    break;
+                default:
+                    continue;
+            }
+            uint32 const schools = uint32(effect->GetMiscValue());
+            bool const counted = (schools & (uint32(1) << school)) != 0;
+            bool const wanted = spell->PowerType == POWER_MANA && (schools & uint32(schoolMask)) != 0 &&
+                (effect->GetId() != 911160 || spell->SpellFamilyName == SPELLFAMILY_MAGE);
+            if (counted != wanted)
+                correction += (wanted ? 1.0f : -1.0f) * float(effect->GetAmount()) / 100.0f;
+        }
+        return correction;
+    }
+}
+
+int32 SpellInfo::CalcPowerCost(Unit const* caster, SpellSchoolMask schoolMask, Spell* spell) const
+{
+'@),
+    @(@'
+    powerCost = int32(powerCost * (1.0f + powerCostMultiplier));
+'@, @'
+    if (caster->IsPlayer())
+        powerCostMultiplier += WcmeB143A::FrostChannelingCorrection(caster, this, schoolMask, uint32(school));
+    powerCost = int32(powerCost * (1.0f + powerCostMultiplier));
+'@)
+)
+
+Edit-B143A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @(@'
+    if (unitTarget->IsPlayer() && !unitTarget->CanReceivePowerFromSpell(power) && !m_spellInfo->HasAttribute(SPELL_ATTR7_ONLY_IN_SPELLBOOK_UNTIL_LEARNED))
+'@, @'
+    if (unitTarget->IsPlayer() && !unitTarget->CanReceivePowerFromSpell(power) && !m_spellInfo->HasAttribute(SPELL_ATTR7_ONLY_IN_SPELLBOOK_UNTIL_LEARNED)
+        // Wildcard (patch 55): Frost Channeling's mana for a kill, in every form and stance (review batch 143)
+        && !(m_spellInfo->Id == 812520 && unitTarget->getClass() == CLASS_HERO))
+'@)
+)
+
+Edit-B143A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+                    AddPct(crit_bonus, mortalShots->GetAmount());
+'@, @'
+                    AddPct(crit_bonus, mortalShots->GetAmount());
+
+        // Wildcard (patch 55): Shatter (979764), critical strike damage of the spells it helps (review batch 143).
+        if (AuraEffect const* shatter = caster->GetAuraEffect(979764, EFFECT_0); shatter && shatter->IsAffectedOnSpell(spellProto))
+            if (AuraEffect const* bonus = caster->GetAuraEffect(979764, victim && victim->IsPlayer() ? EFFECT_2 : EFFECT_1))
+                AddPct(crit_bonus, bonus->GetAmount());
+'@)
+)
+
+Edit-B143A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 143 group A. Its sql/enchants rows bind the scripts.
+namespace WcmeB143A
+{
+constexpr uint32 BitingFrost = 1181020;
+constexpr uint32 BitingFrostBuff = 1181021;
+constexpr uint32 BitingFrostMana = 1181022;
+constexpr uint32 BitingFrostManaPct = 20;
+constexpr uint32 BitingFrostWaitMs = 5000;
+constexpr uint32 GlacialSpike = 979117;
+constexpr uint32 IceAge = 81286;
+constexpr uint32 FreezingBlood = 979135;
+constexpr uint32 FreezingBloodBuff = 979163;
+constexpr uint32 FreezingBloodStrike = 284213;
+constexpr uint32 FreezingBloodFrostbolt = 979182;
+constexpr uint32 ColdBloodCoA = 1114177;
+constexpr int32 FreezingBloodSpellCrit = 4;
+
+bool DealsDamage(SpellInfo const* spell, bool triggered = true)
+{
+    for (SpellEffectInfo const& effect : spell->GetEffects())
+    {
+        switch (effect.Effect)
+        {
+            case SPELL_EFFECT_SCHOOL_DAMAGE:
+            case SPELL_EFFECT_WEAPON_DAMAGE:
+            case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+            case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+            case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+            case SPELL_EFFECT_HEALTH_LEECH:
+                return true;
+            default:
+                break;
+        }
+        switch (effect.ApplyAuraName)
+        {
+            case SPELL_AURA_PERIODIC_DAMAGE:
+            case SPELL_AURA_PERIODIC_LEECH:
+            case SPELL_AURA_PERIODIC_DAMAGE_PERCENT:
+                return true;
+            default:
+                break;
+        }
+        bool const casts = effect.Effect == SPELL_EFFECT_TRIGGER_MISSILE || effect.Effect == SPELL_EFFECT_TRIGGER_SPELL ||
+            effect.ApplyAuraName == SPELL_AURA_PERIODIC_TRIGGER_SPELL;
+        if (SpellInfo const* next = casts && triggered ? sSpellMgr->GetSpellInfo(effect.TriggerSpell) : nullptr;
+            next && DealsDamage(next, false))
+            return true;
+    }
+    return false;
+}
+
+bool IsRangedArcaneDamage(SpellInfo const* spell)
+{
+    return (spell->GetSchoolMask() & SPELL_SCHOOL_MASK_ARCANE) && spell->RangeEntry &&
+        !(spell->RangeEntry->Flags & SPELL_RANGE_MELEE) &&
+        (spell->RangeEntry->RangeMax[0] > 0.0f || spell->RangeEntry->RangeMax[1] > 0.0f) && DealsDamage(spell);
+}
+}
+
+// 1111247, 1112606 - Magic Attunement (CoA); its helpers only tell the game client which class flags reach further.
+class wcme_b143a_magic_attunement : public GlobalScript
+{
+public:
+    wcme_b143a_magic_attunement() : GlobalScript("wcme_b143a_magic_attunement", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (!affect || !check || !mod || mod->op != SPELLMOD_RANGE)
+            return;
+        if (affect->Id >= 1194621 && affect->Id <= 1194628)
+            affected = false;
+        else if (!affected && (affect->Id == 1111247 || affect->Id == 1112606))
+            affected = WcmeB143A::IsRangedArcaneDamage(check);
+    }
+};
+
+// 979135 - Freezing Blood: the extra Frost damage of its own buff is no spell or ability of yours
+class spell_wcme_b143a_freezing_blood : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b143a_freezing_blood);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && spell->Id != WcmeB143A::FreezingBloodStrike;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b143a_freezing_blood::CheckProc);
+    }
+};
+
+// 14177, 1114177 - Cold Blood: Freezing Blood casts its Frostbolt, if you know Frostbolt
+class spell_wcme_b143a_cold_blood_cast : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b143a_cold_blood_cast);
+
+    void CastFrostbolt()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        if (!player || !player->HasAura(WcmeB143A::FreezingBlood) ||
+            !WcmeB115B::HighestKnownMageSpell(player, "Frostbolt"))
+            return;
+        Unit* enemy = player->GetSelectedUnit();
+        if (!enemy || !player->IsValidAttackTarget(enemy))
+            enemy = player->GetVictim();
+        if (!enemy || !enemy->IsAlive() || !player->IsValidAttackTarget(enemy))
+            return;
+        if (player->CastSpell(enemy, WcmeB143A::FreezingBloodFrostbolt, true) == SPELL_CAST_OK)
+            player->RemoveAurasByType(SPELL_AURA_MOD_STEALTH);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b143a_cold_blood_cast::CastFrostbolt);
+    }
+};
+
+// 14177, 1114177 - Cold Blood used up: Freezing Blood's buff. The stock Cold Blood's own buff already carries the spell
+// critical strike chance (the client's modifier of 979135 on 530920), so the CoA one gets it here.
+class spell_wcme_b143a_cold_blood_spent : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b143a_cold_blood_spent);
+
+    void Spent(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        AuraRemoveMode const mode = GetTargetApplication()->GetRemoveMode();
+        Player* player = GetTarget()->ToPlayer();
+        if ((mode != AURA_REMOVE_BY_DEFAULT && mode != AURA_REMOVE_BY_EXPIRE) || !player ||
+            player->GetSession()->PlayerLogout() || !player->HasAura(WcmeB143A::FreezingBlood))
+            return;
+        int32 const crit = GetId() == WcmeB143A::ColdBloodCoA ? WcmeB143A::FreezingBloodSpellCrit : 0;
+        player->CastCustomSpell(player, WcmeB143A::FreezingBloodBuff, nullptr, &crit, nullptr, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b143a_cold_blood_spent::Spent, EFFECT_0,
+            SPELL_AURA_ADD_FLAT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 12494, 1112494 - Frostbite: Biting Frost
+class spell_wcme_b143a_frostbite : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b143a_frostbite);
+
+    void HandleApply(AuraEffect const* /*effect*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        Player* player = caster ? caster->ToPlayer() : nullptr;
+        if (!player || !player->IsAlive() || !player->HasAura(WcmeB143A::BitingFrost))
+            return;
+        player->m_Events.AddEventAtOffset([player]()
+        {
+            player->RemoveAurasDueToSpell(WcmeB143A::BitingFrostBuff);
+        }, 1ms);
+        if (player->HasSpellCooldown(WcmeB143A::BitingFrostMana))
+            return;
+        player->AddSpellCooldown(WcmeB143A::BitingFrostMana, 0, WcmeB143A::BitingFrostWaitMs);
+        player->EnergizeBySpell(player, WcmeB143A::BitingFrostMana,
+            CalculatePct(player->GetCreateMana(), WcmeB143A::BitingFrostManaPct), POWER_MANA);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b143a_frostbite::HandleApply, EFFECT_0, SPELL_AURA_MOD_ROOT,
+            AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+    }
+};
+
+// 284177 to 284186, 979122 to 979129, 1586648 to 1586655 - Glacial Spike: Frostbite on enemies out of combat
+class spell_wcme_b143a_glacial_spike : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b143a_glacial_spike);
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        _calm.clear();
+        if (!GetCaster()->HasAura(WcmeB143A::GlacialSpike))
+            return;
+        for (WorldObject* object : targets)
+            if (Unit* unit = object->ToUnit(); unit && !unit->IsInCombat())
+                _calm.insert(unit->GetGUID());
+    }
+
+    void HandleAfterHit()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || !target->IsAlive() || !_calm.erase(target->GetGUID()))
+            return;
+        if (caster->HasAura(12497))
+            caster->CastSpell(target, 12494, true);
+        else if (caster->HasAura(1112497) || caster->HasAura(1312497))
+            caster->CastSpell(target, 1112494, true);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b143a_glacial_spike::FilterTargets, EFFECT_0,
+            TARGET_UNIT_DEST_AREA_ENEMY);
+        AfterHit += SpellHitFn(spell_wcme_b143a_glacial_spike::HandleAfterHit);
+    }
+
+    std::set<ObjectGuid> _calm;
+};
+
+// 45438, 1145438 - Ice Block: Ice Age
+class spell_wcme_b143a_ice_age : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b143a_ice_age);
+
+    void HandleRemove(AuraEffect const* /*effect*/, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        if (!player || !player->IsAlive() || GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_DEATH ||
+            !player->HasAura(WcmeB143A::IceAge))
+            return;
+        player->m_Events.AddEventAtOffset([player]()
+        {
+            if (!player->IsInWorld() || !player->IsAlive())
+                return;
+            if (uint32 const nova = WcmeB115B::HighestKnownMageSpell(player, "Frost Nova"))
+                player->CastSpell(player, nova, true);
+        }, 1ms);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b143a_ice_age::HandleRemove, EFFECT_0, SPELL_AURA_MOD_STUN,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b143a_frostbite);
+    RegisterSpellScript(spell_wcme_b143a_glacial_spike);
+    RegisterSpellScript(spell_wcme_b143a_ice_age);
+    RegisterSpellScript(spell_wcme_b143a_freezing_blood);
+    RegisterSpellScript(spell_wcme_b143a_cold_blood_cast);
+    RegisterSpellScript(spell_wcme_b143a_cold_blood_spent);
+    new wcme_b143a_magic_attunement();
+'@)
+)
+
+Edit-B143A 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    , @(@'
+        if (name == "Frostbolt" || name == "Hydricles") return 270278;
+'@, @'
+        if (name == "Frostbolt" || name == "Hydricles" || name == "Water Bolt") return 270278;
+'@)
+)
+}
+
+# ---- Ability review, batch 143 group B (25 Dec 2026). Its sql/enchants file (463) holds the data half.
+# - Glyph of Icy Veins (56374, 118337): it removed helpful haste too, such as Power Infusion; now only slowing effects go.
+# - Icy Slaughter (Mystic Enchant 1180760): Deep Freeze also deals its damage to monsters that can be stunned. Those that
+#   can't be stunned already took it (spell_hero_mage_deep_freeze, WcmeB63B::StunOrStrike). Its Icy Veins bonus stays while
+#   another Icy Veins is up (Arngrim's Greeting gives a short one): the last of the linked auras ends it, not the first.
+# - Hoarfrost (Mystic Enchant 92260): each pulse applies Winter's Chill if you know the talent's last rank.
+# - Winter's Chill, stock ranks: Frozen Orb's hits do not apply it, as the text says. Other triggered hits do.
+Write-Host "Patch: ability review batch 143 group B (Glyph of Icy Veins, Icy Slaughter, Hoarfrost, Winter's Chill)"
+& {
+function Edit-B143B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B143B 'core/src/server/scripts/Spells/spell_mage.cpp' @(
+    , @(@'
+        // Remove attack speed slows and haste reducting auras
+        target->RemoveAurasByType(SPELL_AURA_HASTE_SPELLS);
+'@, @'
+        // Remove attack speed slows and haste reducting auras
+        // Wildcard (patch 55): harmful ones only, Power Infusion and the like stay (review batch 143).
+        target->RemoveAurasByType(SPELL_AURA_HASTE_SPELLS, ObjectGuid::Empty, nullptr, true, false);
+        target->RemoveAurasByType(SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK, ObjectGuid::Empty, nullptr, true, false);
+'@)
+)
+Edit-B143B 'core/src/server/coa/AscensionMysticEnchantProcs.cpp' @(
+    , @(@'
+        for (AuraLink const& link : itr->second)
+            unit->RemoveAurasDueToSpell(link.Grant);
+    }
+'@, @'
+        uint32 const removed = application->GetBase()->GetId();
+        for (AuraLink const& link : itr->second)
+        {
+            // Wildcard (patch 55): another aura that gives the same bonus keeps it up (review batch 143).
+            bool const held = std::any_of(Links.begin(), Links.end(), [&](auto const& entry)
+            {
+                return entry.first != removed && unit->GetAuraApplication(entry.first) &&
+                    std::any_of(entry.second.begin(), entry.second.end(), [&link](AuraLink const& other)
+                    { return other.Enchant == link.Enchant && other.Grant == link.Grant; });
+            });
+            if (!held)
+                unit->RemoveAurasDueToSpell(link.Grant);
+        }
+    }
+'@)
+)
+Edit-B143B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Icy Slaughter, Hoarfrost and Winter's Chill (review batch 143).
+namespace WcmeB143B
+{
+constexpr uint32 IcySlaughter = 1180760;
+constexpr uint32 WintersChillLastRank = 28593;
+}
+
+class spell_wcme_b143b_icy_slaughter : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b143b_icy_slaughter);
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Creature* target = GetHitCreature();
+        if (!caster || !target || !caster->HasAura(WcmeB143B::IcySlaughter) || target->IsControlledByPlayer())
+            return;
+        // A creature that can't be stunned takes the damage from Deep Freeze's own script.
+        if (target->HasMechanicTemplateImmunity(1ULL << MECHANIC_STUN))
+            return;
+        if (uint32 const strike = WcmeB63B::ImmuneStrikeOf(GetSpellInfo()->Id))
+            caster->CastSpell(target, strike, true);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b143b_icy_slaughter::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+class spell_wcme_b143b_hoarfrost : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b143b_hoarfrost);
+
+    void HandleAfterHit()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || !target->IsAlive())
+            return;
+        // GetAura finds the CoA rank as well, which has its own debuff.
+        if (Aura const* talent = caster->GetAura(WcmeB143B::WintersChillLastRank))
+            caster->CastSpell(target, talent->GetSpellInfo()->Effects[EFFECT_0].TriggerSpell, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b143b_hoarfrost::HandleAfterHit);
+    }
+};
+
+// 11180, 28592, 28593 - Winter's Chill: the stock text leaves out Frozen Orb
+class spell_wcme_b143b_winters_chill : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b143b_winters_chill);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && std::find(WcmeB53B::FrozenOrbPulses.begin(), WcmeB53B::FrozenOrbPulses.end(), spell->Id) ==
+            WcmeB53B::FrozenOrbPulses.end();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b143b_winters_chill::CheckProc);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b143b_icy_slaughter);
+    RegisterSpellScript(spell_wcme_b143b_hoarfrost);
+    RegisterSpellScript(spell_wcme_b143b_winters_chill);
+'@)
+)
+}
