@@ -31,7 +31,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 285174,Elemental Equilibrium,Epic,202198,needs-code,modifier on a placeholder,unverified,review batch 88: own 10% buff for 14 sec; multi-school spells count for each element,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 84579,Faithful Flex,Epic,1176162,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 81417,Field Surgeon,Epic,1176030,needs-code,modifier on a placeholder,unverified,review batch 88: own 3% healing and own buff; no longer borrows the talent,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
-978220,Fire Watch,Legendary,1178688,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",274470,004-twin-links-dedup.sql,,
+978220,Fire Watch,Legendary,1178688,needs-code,modifier on a placeholder,unverified,"linked to working twin, own duplicate effect removed (spell_dbc)",274470,004-twin-links-dedup.sql; 443-review-batch123.sql,,review batch 123: Explosive Trap damage grants it too
 84635,Frigid Darkness,Epic,1176190,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 81522,Frost Reserve,Epic,1176069,needs-code,modifier on a placeholder,unverified,"review batch 26: own code, 2% per Water Shield charge; twin link to 282123 removed; needs the build",,345-review-batch26.sql; patches/55-talent-fixes.ps1,,
 980673,Frozen Chaos,Legendary,1178770,needs-code,modifier on a placeholder,unverified,linked to working twin,275614,003-twin-links-close.sql; 441-review-batch121.sql,,"review batch 121: own buffs 980675, 980685, 980686 and 980695 by script; Chaos Bolt 20% less against players"
@@ -686,7 +686,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 954646,Spreading Roots,Epic,132133,needs-code,other placeholder,unverified,"review batch 19: Mass Entanglement enchant spread gated on 954646, once; needs the build",,337-review-batch19.sql; patches/55-talent-fixes.ps1,,
 283456,Spreading Roots,Epic,202086,needs-code,other placeholder,broken,,,,,
 84378,Suffocating Roots,Epic,1176090,needs-code,other placeholder,broken,,,,,
-1591096,Trap Launcher,Artifact,200396,needs-code,other placeholder,broken,,,,,
+1591096,Trap Launcher,Artifact,200396,needs-code,other placeholder,unverified,,,443-review-batch123.sql,,"review batch 123: review batch 123: already works, teaches both Reborn launchers; not tested in game"
 84471,Twilight,Epic,1176107,needs-code,other placeholder,broken,,,,,
 979779,Twisted Mind,Epic,1178762,needs-code,other placeholder,unverified,review batch 91: its Twisted Mind now has the healing penalty; one Mind or form at a time,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 81362,Unbounded Drain Mana,Epic,1176013,needs-code,other placeholder,unverified,,,053-epics-7.sql; patches/55-talent-fixes.ps1,,review batch 104: teaches 81383 (file 053); with the build it also drains a Hero in a form or stance
@@ -1623,11 +1623,11 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 93635,Quick Polymorph,Uncommon,1177723,missing,,live (after restart),"new spell: casting time of Polymorph, 1%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 93638,Concentrated Polymorph,Uncommon,1177724,missing,,live (after restart),"new spell: mana cost of Polymorph, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 93650,Hardy Polymorph,Uncommon,1177725,missing,,live (after restart),"new spell: dispel resistance of Polymorph, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-93767,Hasty Immolation Trap,Uncommon,1177726,missing,,live,"new spell, named targets: cooldown of Immolation Trap, 1.5 sec",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-93769,Concentrated Immolation Trap,Uncommon,1177727,missing,,live,"new spell, named targets: mana cost of Immolation Trap, 5%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
+93767,Hasty Immolation Trap,Uncommon,1177726,missing,,unverified,"new spell, named targets: cooldown of Immolation Trap, 1.5 sec",,011-missing-named-targets.sql; 443-review-batch123.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 123: also counts launched traps
+93769,Concentrated Immolation Trap,Uncommon,1177727,missing,,unverified,"new spell, named targets: mana cost of Immolation Trap, 5%",,011-missing-named-targets.sql; 443-review-batch123.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 123: also counts launched traps
 93795,Concentrated Frost Trap,Uncommon,1177729,missing,,live,"new spell, named targets: mana cost of Frost Trap, 5%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-93819,Hasty Explosive Trap,Uncommon,1177730,missing,,live,"new spell, named targets: cooldown of Explosive Trap, 5%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-93821,Concentrated Explosive Trap,Uncommon,1177731,missing,,live,"new spell, named targets: mana cost of Explosive Trap, 5%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
+93819,Hasty Explosive Trap,Uncommon,1177730,missing,,unverified,"new spell, named targets: cooldown of Explosive Trap, 5%",,011-missing-named-targets.sql; 443-review-batch123.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 123: also counts launched traps
+93821,Concentrated Explosive Trap,Uncommon,1177731,missing,,unverified,"new spell, named targets: mana cost of Explosive Trap, 5%",,011-missing-named-targets.sql; 443-review-batch123.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 123: also counts launched traps
 93888,Powerful Ghostly Strike,Uncommon,1177732,missing,,live (after restart),"new spell: damage of Ghostly Strike, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 93893,Critical Ghostly Strike,Uncommon,1177734,missing,,live (after restart),"new spell: critical strike chance of Ghostly Strike, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 93897,Hasty Ghostly Strike,Uncommon,1177735,missing,,live (after restart),"new spell: cooldown of Ghostly Strike, 1 sec",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
@@ -3506,8 +3506,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852075,Fire Slash,Rare,404535,teaches-ok,,working (audit),,,,,
 852142,Fire Swipe (Bear),Rare,404602,teaches-ok,,working (audit),,,,,
 852141,Fire Swipe (Cat),Rare,404601,teaches-ok,,working (audit),,,,,
-1573558,Fire Watch,Epic,200675,standard,,working (audit),,,,,
-274470,Fire Watch,Epic,201074,standard,,working (audit),,,,,
+1573558,Fire Watch,Epic,200675,standard,,unverified,,,443-review-batch123.sql,,"review batch 123: trap gives the buff, 10% Fire damage on the four melee abilities, trap reset on a kill"
+274470,Fire Watch,Epic,201074,standard,,unverified,,,443-review-batch123.sql,,review batch 123: Explosive Trap damage grants it too
 947266,Fire and Brimstone,Rare,1175873,needs-code,,unverified,review batch 30: class script 47266 had no reader (now served in Unit.cpp); the enchant raises the talent only for Incinerate/Searing Pain/Soul Fire/Chaos Bolt (spell_wcme_b30b_fire_and_brimstone_enchant); needs the build,,patches/55-talent-fixes.ps1,,
 965401,Fired Up,Epic,1178514,standard,,unverified,,,440-review-batch120.sql,,review batch 120: triggers now
 1585270,Fired Up,Epic,201231,standard,,unverified,,,435-review-batch115.sql; 440-review-batch120.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too; review batch 120: counts all Fire spells"
@@ -4977,7 +4977,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180440,Nether Portal,Legendary,201456,teaches-ok,,working (audit),,,,,
 852441,Nether Portal,Rare,404901,teaches-ok,,working (audit),,,,,
 850184,Netherstrike,Epic,405005,teaches-ok,,working (audit),,,,,
-81214,New Moon,Epic,1175967,standard,,working (audit),,,,,
+81214,New Moon,Epic,1175967,standard,,unverified,,,443-review-batch123.sql,,"review batch 123: was dead (no proc flags, no script); restored in batch 123, needs the build"
 918094,Nightfall,Rare,1175764,standard,,working (audit),,,,,
 271401,Nightmare Mauling,Epic,200728,scripted,,unverified,review batch 49: with the build Swipe (Bear) heals you for 15% of its damage to each target with your Corruption,,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 852335,Nightmare Roots,Rare,404795,teaches-ok,,working (audit),,,,,
@@ -5319,7 +5319,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 914179,Relentless Strikes,Rare,1175706,standard,,working (audit),,,,,
 1314148,Remorseless Attacks,Rare,1013679,standard,,unverified,review batch 29: no longer triggers while the Remorseless Attacks talent is held (spell_wcme_b29a_remorseless_enchant); needs the build,,348-review-batch29.sql; patches/55-talent-fixes.ps1,,
 273891,Remorseless Execution,Epic,201633,scripted,,unverified,"review batch 90: needs Remorseless Attacks or Random mode, as its text says",,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
-964993,Renewed Energy,Rare,1175880,standard,,working (audit),,,,,
+964993,Renewed Energy,Rare,1175880,standard,,unverified,,,443-review-batch123.sql,,review batch 123: mana in every form; no stacking with Benediction; needs the build
 1571422,Renewed Through Absolution,Epic,200592,standard,,working (audit),,,,,
 277720,Renewing Light,Epic,202379,standard,,working (audit),,,,,
 84383,Repartee,Epic,1176094,standard,,working (audit),,,,,
@@ -6131,7 +6131,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979210,Trick Shots,Epic,132387,standard,,working (audit),,,,,
 1586808,Trick Shots,Epic,201275,standard,,working (audit),,,,,
 284269,Trick Shots,Epic,202158,standard,,working (audit),,,,,
-1579811,Trisolaris,Epic,200916,standard,,working (audit),,,,,
+1579811,Trisolaris,Epic,200916,standard,,unverified,,,443-review-batch123.sql,,"review batch 123: Living Bomb half was missing; written in batch 123, needs the build"
 281379,Trisolaris,Uncommon,202450,standard,,working (audit),,,,,
 982870,Troll Sweat,Epic,132626,standard,,broken,"held in review batch 56: the reward for enough sweat is unspecified in every copy, and the live stacks come from every melee special, not from killing a player; James to define the reward or retire it",,,,
 277493,Tundra Tracker,Uncommon,202408,standard,,unverified,review batch 56: shots never added stacks; with the build hunter shots add 1 (Steady Shot 3) without refreshing and 9 stacks grant Fingers of Frost if known,,374-review-batch56.sql; patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the elemental Aimed Shots after the build
@@ -6252,7 +6252,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852438,Water Ascendance,Rare,404898,teaches-ok,,unverified,"review batch 57: cast while moving and 40% slow (live after restart); with the build it applies your Riptide to 4 group players",,375-review-batch57.sql; patches/55-talent-fixes.ps1,,
 982968,Water Geyser,Epic,132636,standard,,working (audit),,,,,
 965269,Water Shield Mastery,Rare,1178472,standard,,working (audit),,,,,
-850104,Weighted Reinforcement,Epic,405074,teaches-ok,,working (audit),,,,,
+850104,Weighted Reinforcement,Epic,405074,teaches-ok,,unverified,,,443-review-batch123.sql,,review batch 123: raises ranged attack power too
 852043,Wendigo Bite,Rare,404503,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mongoose Bite (batch 114)
 852100,Whirling Aether,Rare,404560,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Off hand follows the main hand; counts as Whirlwind (batch 114)
 955112,Whirling Bladestorm,Epic,1234936,standard,,unverified,review batch 58: aura link gives its speed buff (955116 at its text's 30%); with the build each player hit is knocked up once per Bladestorm,,376-review-batch58.sql; patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the six Blades; knock-up needs build
