@@ -3,19 +3,27 @@
 // event, the changelog). A page names itself with <body data-page="...">.
 const Wildcard = (() => {
   const STATUS = "https://join.jtlab.cc/api/status";
-  const PAGES = [
+  // The navigation (James, 23 Dec): pages grouped by what they are for. A row is a link [id, href, label], or a menu
+  // [label, [links]].
+  const NAV = [
     ["home", "./", "Home"],
     ["how-to-play", "how-to-play.html", "How to play"],
-    ["addons", "addons.html", "Addons"],
-    ["server", "server.html", "Server"],
-    ["leaderboards", "leaderboards.html", "Leaderboards"],
-    ["racials", "racials.html", "Racials"],
-    ["pets", "pets.html", "Tameable pets"],
-    ["wildcard", "wildcard.html", "Abilities and talents"],
-    ["enchants", "enchants.html", "Mystic Enchants"],
-    ["planner", "planner.html", "My build"],
-    ["sim", "sim.html", "Combat sim"],
-    ["changes", "changes.html", "Changes"],
+    ["Server info", [
+      ["server", "server.html", "Status and settings"],
+      ["leaderboards", "leaderboards.html", "Leaderboards"],
+      ["changes", "changes.html", "Changes"],
+      ["addons", "addons.html", "Addons"],
+    ]],
+    ["Wiki", [
+      ["wildcard", "wildcard.html", "Abilities and talents"],
+      ["enchants", "enchants.html", "Mystic Enchants"],
+      ["racials", "racials.html", "Racials"],
+      ["pets", "pets.html", "Tameable pets"],
+    ]],
+    ["Tools", [
+      ["planner", "planner.html", "Build Planner"],
+      ["sim", "sim.html", "Combat sim"],
+    ]],
   ];
 
   function el(tag, attrs = {}, ...children) {
@@ -31,14 +39,51 @@ const Wildcard = (() => {
     return node;
   }
 
+  // A menu opens on a click or a tap, and closes on Escape, on a click elsewhere and when another one opens. The group
+  // holding the current page is marked even while closed.
+  function navigation(page) {
+    const link = ([id, href, label]) => el("a", { href, "aria-current": id === page ? "page" : null }, label);
+    const menus = [];
+    const close = (except) => menus.forEach((m) => { if (m !== except) toggle(m, false); });
+    const toggle = (m, open) => {
+      m.button.setAttribute("aria-expanded", String(open));
+      m.panel.hidden = !open;
+    };
+    const nav = el("nav", { class: "site-nav", "aria-label": "Site" }, NAV.map((row) => {
+      if (!Array.isArray(row[1])) return link(row);
+      const [label, links] = row;
+      const id = "menu-" + label.toLowerCase().replace(/\W+/g, "-");
+      const menu = {
+        button: el("button", { type: "button", "aria-expanded": "false", "aria-controls": id,
+          class: links.some((l) => l[0] === page) ? "current" : null }, label),
+        panel: el("div", { class: "menu", id, hidden: true }, links.map(link)),
+      };
+      menus.push(menu);
+      menu.button.addEventListener("click", () => {
+        const open = menu.panel.hidden;
+        close(menu);
+        toggle(menu, open);
+      });
+      return el("div", { class: "nav-group" }, menu.button, menu.panel);
+    }));
+    nav.addEventListener("keydown", (e) => {
+      const open = menus.find((m) => !m.panel.hidden);
+      if (e.key !== "Escape" || !open) return;
+      close();
+      open.button.focus();
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".nav-group")) close(); });
+    nav.addEventListener("focusout", (e) => { if (e.relatedTarget && !nav.contains(e.relatedTarget)) close(); });
+    return nav;
+  }
+
   // Header and footer. Each page builds its header from an inline script right after <body>, before any content is
   // drawn (4 Dec: built on DOMContentLoaded, the page first drew without it, then the header arrived and pushed the
   // title and everything else down, a jiggle and a flash on every load). The footer waits for the whole page.
   function header() {
     if (document.querySelector(".site-header")) return;
     const page = document.body.dataset.page;
-    const nav = el("nav", { class: "site-nav", "aria-label": "Site" },
-      PAGES.map(([id, href, label]) => el("a", { href, "aria-current": id === page ? "page" : null }, label)));
+    const nav = navigation(page);
     const pill = el("a", { class: "pill", id: "live", href: "server.html", title: "Server status" },
       el("span", { class: "dot" }), "Checking...");
     const header = el("header", { class: "site-header" },
@@ -349,7 +394,7 @@ const Wildcard = (() => {
   // abilities and talents it is lucky enough to roll. Beside the build is a planning list with no limit: whatever a
   // player likes goes there first, and anything that would go past a limit lands there instead of being refused
   // (James, 5 Dec: find what you like, then make your build). Pages add and remove picks here; the bar at the top of each page
-  // shows what is chosen and what is left, and planner.html ("My build") is the overview. build-rules.json (made on
+  // shows what is chosen and what is left, and planner.html (the Build Planner) is the overview. build-rules.json (made on
   // the server each night) says what each entry is, the enchant caps and each enchant's quality.
   const BUILD_KEY = "wildcard-build";
   const QUALITY_NAMES = ["Uncommon", "Rare", "Epic", "Legendary"];
@@ -623,7 +668,7 @@ const Wildcard = (() => {
       }
       bar.textContent = "";
       bar.append(el("div", { class: "build-head" }, el("b", {}, "Your build" + (b.name ? ": " + b.name : "")),
-        el("a", { href: "planner.html", class: "build-link" }, "See my build →")), items, message);
+        el("a", { href: "planner.html", class: "build-link" }, "Open the Build Planner →")), items, message);
     }
     bar.say = (text, info = false) => {
       message.textContent = text;

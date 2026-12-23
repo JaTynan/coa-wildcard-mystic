@@ -34,6 +34,9 @@ Every colour comes from the names in `:root` in `style.css`. Don't put hex value
   `--radius-sm`. No one-off pixel values.
 - A page's own `<style>` holds only rules for things that exist on that page alone. Anything two pages share goes in
   `style.css`.
+- The navigation has five entries (James, 23 Dec 2026): Home, How to play, and three menus grouped by what a page is
+  for: Server info, Wiki and Tools. A new page goes into one of the menus (`NAV` in `site.js`), never as a new
+  top-level link.
 - Phones: check the page at 375 px wide. Nothing should scroll sideways, and grids drop to one column (reuse the existing
   `@media` breakpoints, mostly 900, 860, 720, 620 and 520 px).
 
@@ -91,7 +94,7 @@ grouped by area, a short plain description of each change.
   in `--blue`.
 - Area heading colours: New `--sunset`, Known issues `--bad`, Server and Website `--muted`, the rest `--gold`.
 
-## Example build guides (My build page)
+## Example build guides (Build Planner page)
 
 James's decision (10 Dec 2026): the example builds on the website are guidelines, not full builds, so players have room
 to experiment and own the build. The bots' builds stay separate and prescriptive (`scripts/bot_builds.py`).

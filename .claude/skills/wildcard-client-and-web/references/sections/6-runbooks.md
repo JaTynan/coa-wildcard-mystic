@@ -65,8 +65,9 @@ Changes the public site: **classify with wildcard-change-control first; James me
 
 1. Create `launcher/site/<name>.html` with `<body data-page="<id>">`, `<link rel="stylesheet" href="style.css">`
    and `<script src="site.js"></script>` (copy `changes.html`, the smallest page).
-2. Add `["<id>", "<name>.html", "<Menu text>"]` to `PAGES` in `launcher/site/site.js`.
-3. Add the same link to the sign-up page's own menu (the `<nav class="top">` line in `PAGE` in
+2. Add `["<id>", "<name>.html", "<Menu text>"]` to `NAV` in `launcher/site/site.js`, inside the menu it belongs to
+   (Server info, Wiki or Tools). Lists of abilities, enchants, races or pets go in the wiki, not on a new page.
+3. Only for a page a newcomer needs before signing up: add the link to the sign-up page's own, shorter menu (the `<nav class="top">` line in `PAGE` in
    `signup/WildcardSignup.py`), which does not use `site.js`. **This file is hard stop 4** (it reads the secrets
    file and holds the account-creation and relay code): the PR is HIGH whatever its size, and waits for James.
 4. Put server-provided text on the page with `el(...)` / `textContent`, never `innerHTML`.

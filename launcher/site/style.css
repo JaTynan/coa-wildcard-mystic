@@ -46,13 +46,21 @@ a:hover { color: var(--bright); }
          letter-spacing: .5px; font-size: 18px; white-space: nowrap; }
 .brand .mark { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--on-accent);
                background: linear-gradient(135deg, #dcbcf8, #a87be0); font-size: 16px; font-weight: 900; }
-/* The links wrap onto a second line when they do not fit (29 Nov: with ten pages the last ones had scrolled out of
-   sight behind the status pill, with no sign that they were there). */
+/* Five entries, three of them menus that open under their button (site.js, James 23 Dec). They wrap when they do not
+   fit, so nothing scrolls out of sight. */
 .site-nav { display: flex; flex-wrap: wrap; gap: 2px 4px; flex: 1 1 auto; min-width: 0; }
-.site-nav a { color: var(--muted); text-decoration: none; font-size: 15px; padding: 8px 12px; border-radius: var(--radius-sm);
-              white-space: nowrap; }
-.site-nav a:hover { color: var(--text); background: var(--panel-2); }
-.site-nav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+.site-nav a, .site-nav button { color: var(--muted); text-decoration: none; font: inherit; font-size: 15px; line-height: 24px;
+              padding: 10px 12px; border: 0; background: none; border-radius: var(--radius-sm); white-space: nowrap; cursor: pointer; }
+.site-nav a:hover, .site-nav button:hover, .site-nav button[aria-expanded="true"] { color: var(--text); background: var(--panel-2); }
+.site-nav a[aria-current="page"], .site-nav button.current { color: var(--accent); background: var(--accent-soft); }
+.nav-group { position: relative; }
+.nav-group > button::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 1px 3px 8px;
+              border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.nav-group > button[aria-expanded="true"]::after { margin-bottom: -1px; transform: rotate(225deg); }
+.menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 11; min-width: 210px; padding: 6px; display: grid;
+        gap: 2px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius);
+        box-shadow: 0 12px 32px rgba(8, 5, 18, .6); }
+.menu[hidden] { display: none; }
 .pill { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); white-space: nowrap;
         background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
         text-decoration: none; }
@@ -60,12 +68,22 @@ a:hover { color: var(--bright); }
 /* Room for "Online · 12 playing" from the start, so the links do not move when the status arrives. */
 .site-header .pill { flex: 0 0 auto; min-width: 11.5em; justify-content: center; }
 @media (max-width: 860px) {
-  /* On a phone the wrapped links take several lines, so the header scrolls away with the page instead of sticking. */
-  .site-header { position: static; }
+  /* On a phone the header scrolls away with the page instead of sticking, and an open menu takes the full width under
+     the row of buttons, so it never runs off the side. */
+  .site-header { position: relative; }  /* not static: an open menu must stay above the page (z-index) */
   .site-header .inner { flex-wrap: wrap; padding-top: 10px; padding-bottom: 6px; gap: 6px 14px; }
-  .site-nav { order: 3; flex-basis: 100%; margin: 0 -8px; }
+  .site-nav { order: 3; flex-basis: 100%; margin: 0 -8px; position: relative; }
+  .site-nav { gap: 2px 0; }
+  .site-nav a, .site-nav button { padding: 10px 8px; font-size: 14px; }
+  .nav-group > button::after { margin-left: 5px; }
+  .menu a { padding: 10px 12px; font-size: 15px; }
+  .nav-group { position: static; }
+  .menu { right: 0; }
   .site-header .pill { margin-left: auto; }
 }
+
+/* The Wildcard mark is a home link too; without Home the rest fits on one line. */
+@media (max-width: 480px) { .site-nav > a[href="./"] { display: none; } }
 
 /* Site footer */
 .site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
@@ -269,7 +287,7 @@ button.pick.chosen { background: transparent; color: var(--good); border-color: 
 button.pick.chosen:hover::after { content: " (remove)"; font-weight: 400; color: var(--muted); }
 button.pick.quiet { background: transparent; color: var(--accent); }
 @media (max-width: 720px) {
-  /* On a phone the bar shows only what this page is about; the rest is on My build. */
+  /* On a phone the bar shows only what this page is about; the rest is on the Build Planner. */
   .build-bar { padding: 8px 12px; top: calc(var(--header-h, 0px) + 4px); }
   .build-item:not(.main) { display: none; }
   .build-item.main { font-size: 15px; }
