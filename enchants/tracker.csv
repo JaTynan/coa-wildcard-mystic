@@ -39,7 +39,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81513,Frugal Disposition,Epic,1176063,needs-code,modifier on a placeholder,unverified,"review batch 24: own script, half of Lesser Healing Wave overheal as a heal over time and a guaranteed crit after a Lesser Healing Wave that does not overheal; twin link removed; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1,,
 118657,Glyph of Arcane Blast,Uncommon,202862,needs-code,modifier on a placeholder,live,linked to working twin,62210,001-twin-links.sql,,
 118475,Glyph of Arcane Shot,Uncommon,202802,needs-code,modifier on a placeholder,unverified,own effect; no longer linked to its twin,,457-review-batch137.sql,,"review batch 137: review batch 137: own effect, no longer the stock glyph's"
-118390,Glyph of Backstab,Uncommon,202770,needs-code,modifier on a placeholder,live,linked to working twin,56800,001-twin-links.sql,,
+118390,Glyph of Backstab,Uncommon,202770,needs-code,modifier on a placeholder,unverified,own effect; no longer linked to its twin,,471-review-batch151.sql,,"review batch 151: batch 151: own effect, no longer linked to 56800; limit 6 sec"
 118773,Glyph of Earth Shield,Uncommon,202901,needs-code,modifier on a placeholder,live,linked to working twin,63279,001-twin-links.sql,,
 118285,Glyph of Felguard,Uncommon,202740,needs-code,modifier on a placeholder,live,linked to working twin,56246,001-twin-links.sql,,
 118252,Glyph of Immolate,Uncommon,202729,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",56228,004-twin-links-dedup.sql,,
@@ -405,7 +405,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1134969,Discipline Mastery,Legendary,1013879,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81116,Eldritch Knight,Legendary,1175936,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 990200,Elemental Lord,Legendary,100191,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1180750,Energy Surge,Epic,201542,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+1180750,Energy Surge,Epic,201542,needs-code,modifier on a placeholder,unverified,,,471-review-batch151.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 151: old partly working entry was out of date: all three parts are in place by code reading since file 053; seen in review batch 151"
 954128,Freedom by Death,Epic,1178442,needs-code,modifier on a placeholder,unverified,review batch 89: buff now comes from the backlash tick (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 283360,Freedom by Death,Uncommon,201713,needs-code,modifier on a placeholder,unverified,review batch 89: buff now comes from the backlash tick (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1134961,Frost Mastery,Legendary,1013873,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -457,7 +457,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 990055,Snowblind,Legendary,1178946,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81398,Soul Siphoner,Epic,1176020,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 902137,Zandalari Windreaver,Legendary,200014,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1589466,Adrenaline Junkie,Epic,201385,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+1589466,Adrenaline Junkie,Epic,201385,needs-code,proc on a placeholder,unverified,,,471-review-batch151.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 151: old partly working entry was out of date: working by code reading since file 048 (20% per combo point, 12 sec off Adrenaline Rush, no global cooldown); seen in review batch 151"
 951554,Blessing of the Eternals,Rare,1175891,needs-code,proc on a placeholder,unverified,,,55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 105: fixed (patch 55)"
 954634,Blinding Dispersion,Epic,132104,needs-code,proc on a placeholder,unverified,review batch 87: one nova per Dispersion instead of up to three,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 983070,Blood for the Blood God,Legendary,132646,needs-code,proc on a placeholder,unverified,,,430-review-batch111.sql; 455-review-batch135.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 111: reaches the elemental Rakes too; review batch 135: review batch 135: Bathe in Blood raises every bleed, CoA copies included"
@@ -696,7 +696,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997113,Warden of Demonreach,Legendary,132687,needs-code,other placeholder,broken,,,,,
 978202,White Walker,Legendary,1178673,needs-code,other placeholder,unverified,,,444-review-batch124.sql,,review batch 124: Howl of Winter stacks now raise Deep Freeze
 982476,You're a Solid Crate,Epic,132433,needs-code,other placeholder,broken,,,,,
-285279,Adrenaline Junkie,Uncommon,202281,needs-code,proc on a placeholder,broken,,,,,
+285279,Adrenaline Junkie,Uncommon,202281,needs-code,proc on a placeholder,unverified,,,471-review-batch151.sql,,"review batch 151: old broken entry was out of date: working by code reading since file 329 (4% per combo point, 6 sec off Adrenaline Rush); seen in review batch 151"
 299160,Aegis Overdrive,Epic,404171,needs-code,proc on a placeholder,unverified,"patch C9: explosions on Mana Shield cast, end and 20% avoidance (scripted since #178) now need Mana-forged Barrier; needs the build (12 Dec 2026)",,patches/C9-aegis-overdrive-barrier.ps1,,
 1590974,Blood-Soaked Mutilation,Epic,201048,needs-code,proc on a placeholder,broken,,,,,
 979106,Cobra Combo,Epic,132273,needs-code,proc on a placeholder,unverified,review batch 87: guardian ghouls and enslaved creatures count,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
@@ -713,7 +713,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 275014,Eclipse Bomber,Epic,201130,needs-code,proc on a placeholder,unverified,review batch 88: Spells that use the four spells' modifiers count,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 281315,Elemental Surge of Light,Epic,201652,needs-code,proc on a placeholder,broken,,,,,
 283405,Enraging Finale,Epic,201717,needs-code,proc on a placeholder,broken,,,,,
-984165,Fel Corruption,Legendary,200020,needs-code,proc on a placeholder,broken,,,,,
+984165,Fel Corruption,Legendary,200020,needs-code,proc on a placeholder,unverified,,,471-review-batch151.sql,,review batch 151: batch 151: needs a two-handed weapon (build)
 1347231,Fel Synergy,Rare,1013913,needs-code,proc on a placeholder,unverified,,,423-review-batch104.sql,,"review batch 104: fixed, awaiting an in-game test"
 1324866,Feral Swiftness,Rare,1013843,needs-code,proc on a placeholder,unverified,"review batch 36: CoA Feral Swiftness script now bound to the stock forms too, dodge passives no-stack group 2190014, dodge only in Cat/Bear/Dire Bear; needs the build",,355-review-batch36.sql; patches/55-talent-fixes.ps1,,
 84382,Fire and Ice,Epic,1176093,needs-code,proc on a placeholder,broken,,,,,
@@ -2119,7 +2119,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1333172,Absolution,Rare,1013867,standard,,unverified,,,466-review-batch146.sql,,review batch 146: batch 146: stock Abolish Disease too
 1571727,Accelerated Ascension,Epic,200605,standard,,unverified,,,434-review-batch114.sql,,"review batch 114: stock Smite, Holy Fire and Guardian Spirit count too"
 273255,Accelerated Ascension,Epic,200928,standard,,working (audit),,,,,
-979753,Ace up your Sleeve,Epic,1178748,standard,,working (audit),,,,,
+979753,Ace up your Sleeve,Epic,1178748,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: batch 151: was dead; dodge and parry, CoA Gouge at once, stock Gouge with the build"
 84745,Adumbral Conjurer,Epic,1176245,standard,,working (audit),,,,,
 964980,Aegis,Uncommon,1175750,standard,,working (audit),,,,,
 1181440,Aegis of the Martyr,Artifact,202589,teaches-ok,,working (audit),,,,,
@@ -2388,7 +2388,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982141,Bound to the Storm,Rare,1178904,standard,,working (audit),,,,,
 278343,Boundless Salvation,Epic,202507,standard,,working (audit),,,,,
 965336,Bountiful Gift,Epic,1178500,standard,,working (audit),,,,,
-982131,Brain Breaker,Rare,1178895,standard,,working (audit),,,,,
+982131,Brain Breaker,Rare,1178895,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: batch 151: was dead, bonus rule"
 944546,Brain Freeze,Rare,1175869,standard,,working (audit),,,,,
 1316840,Brambles,Rare,1013744,standard,,unverified,review batch 92: treants daze during Barkskin; Thorns bonus counts once after the next build,,410-review-batch92.sql; patches/55-talent-fixes.ps1,,
 1590832,Brand of the Pyromaniac,Epic,201373,standard,,unverified,,,461-review-batch141.sql,,"review batch 141: Two Pyroblasts use it up; the stock Combustion starts it; direct Fire damage takes 2 seconds off Combustion and Cremation, at most once a second."
@@ -2460,7 +2460,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81310,Charged Up,Epic,1176005,standard,,unverified,,,459-review-batch139.sql,,"review batch 139: review batch 139: refreshes your Explosive Shot, every rank with the build"
 852235,Charred Bite,Rare,404695,teaches-ok,,working (audit),,,,,
 1589486,Chasin' the Rush,Legendary,201002,scripted,,working (audit),,,,,
-983553,Chasin' the Rush,Epic,100088,standard,,working (audit),,,,,
+983553,Chasin' the Rush,Epic,100088,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: batch 151: 3% per combo point for rogue and druid finishers, 15% attack speed during Adrenaline Rush"
 274465,Chasing the Flames,Epic,201077,standard,,working (audit),,,,,
 84546,Chiaroscuro,Rare,1176129,standard,,working (audit),,,,,
 944566,Chilled to the Bone,Rare,1175870,standard,,working (audit),,,,,
@@ -3590,7 +3590,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 919621,Frenzy,Rare,1175793,standard,,working (audit),,,,,
 964994,Frenzyheart Fury,Uncommon,1175902,standard,,working (audit),,,,,
 84681,Frigid Crusader,Epic,1176213,standard,,working (audit),,,,,
-1251714,From the Shadows,Epic,201113,standard,,working (audit),,,,,
+1251714,From the Shadows,Epic,201113,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: batch 151: 30% damage to creatures, stock Shadow Dance"
 84541,From the Shadows,Rare,1176124,standard,,working (audit),,,,,
 911160,Frost Channeling,Rare,1175665,standard,,unverified,,,463-review-batch143.sql,,review batch 143: Mage Frost spells only (until the build: Frost spells of every class)
 1312519,Frost Channeling,Rare,1013622,standard,,unverified,,,463-review-batch143.sql,,review batch 143: reaches every spell school
@@ -3816,7 +3816,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118083,Glyph of Avenger's Shield,Uncommon,202623,standard,,unverified,,,465-review-batch145.sql,,"review batch 145: review batch 145: damage half works, 150% against creatures and 50% in PvP"
 54938,Glyph of Avenging Wrath,Rare,554035,standard,,working (audit),,,,,
 118102,Glyph of Avenging Wrath,Uncommon,202630,standard,,working (audit),,,,,
-56800,Glyph of Backstab,Rare,554126,scripted,,working (audit),,,,,
+56800,Glyph of Backstab,Rare,554126,scripted,,unverified,,,471-review-batch151.sql,,review batch 151: batch 151: 2 sec per Backstab (was 0); limit 8 sec with the build
 58365,Glyph of Barbaric Insults,Rare,554170,standard,,working (audit),,,,,
 118519,Glyph of Barbaric Insults,Uncommon,202815,standard,,working (audit),,,,,
 63057,Glyph of Barkskin,Rare,554214,scripted,,working (audit),,,,,
@@ -4304,8 +4304,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1582447,Hastened Feint,Rare,200941,standard,,working (audit),,,,,
 283227,Hastened Strikes,Epic,201702,scripted,,unverified,"review batch 27: melee abilities too, both Sweeping Strikes, Critical Swings while up, primary target kept; needs the build",,346-review-batch27.sql; patches/55-talent-fixes.ps1,,
 1319500,Hawk Eye,Rare,1013809,standard,,working (audit),,,,,
-997173,Hazardous Escape,Epic,132691,standard,,working (audit),,,,,
-1590509,Hazardous Escape,Epic,201329,standard,,working (audit),,,,,
+997173,Hazardous Escape,Epic,132691,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: never started; trail and cooldown cut work, stealth check needs the build"
+1590509,Hazardous Escape,Epic,201329,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: follows the stock Sprint too, cuts the cooldown, 5% attack power instead of 100% spell power; stealth check needs the build"
 1315012,Healing Focus,Rare,1013696,standard,,unverified,,,468-review-batch148.sql,,review batch 148: review batch 148: every Holy healing or damaging spell; needs the build
 1316232,Healing Focus,Rare,1013724,standard,,unverified,,,468-review-batch148.sql,,review batch 148: review batch 148: every Shaman heal; needs the build
 81403,Healing Garden,Epic,1176023,standard,,unverified,,,456-review-batch136.sql,,review batch 136: review batch 136: was dead; Chain Heal and Lesser Healing Wave add 1 sec to your three heals over time
@@ -4394,7 +4394,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 272057,Hydromancer,Epic,200786,standard,,working (audit),,,,,
 1569785,Hydromancer: Conductor,Epic,200896,standard,,working (audit),,,,,
 1569696,Hydromancer: Water Nova,Epic,201474,scripted,,working (audit),,,,,
-277612,I'm a Fan of Knives,Epic,202389,standard,,working (audit),,,,,
+277612,I'm a Fan of Knives,Epic,202389,standard,,unverified,,,471-review-batch151.sql,,review batch 151: batch 151: one charge per throw
 852317,Ice Age,Rare,404777,teaches-ok,,working (audit),,,,,
 1570523,Ice Barrage,Legendary,200547,scripted,,working (audit),,,,,
 931670,Ice Floes,Rare,1175835,standard,,working (audit),,,,,
@@ -4591,7 +4591,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 917106,Intensity,Rare,1175754,standard,,working (audit),,,,,
 1317108,Intensity,Rare,1013761,standard,,working (audit),,,,,
 1318136,Intensity,Rare,1013778,standard,,working (audit),,,,,
-982582,Interrogator's Immolation,Epic,132583,standard,,working (audit),,,,,
+982582,Interrogator's Immolation,Epic,132583,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: batch 151: was dead, proc rules added for Backstab, Mutilate and Conflagrate"
 852355,Into Darkness,Rare,404815,teaches-ok,,unverified,review batch 48: removes invulnerabilities when used; the stealth buff absorbs all periodic damage with the build,,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
 953252,Invigoration,Rare,1175900,standard,,working (audit),,,,,
 1312960,Iron Will,Rare,1013651,standard,,working (audit),,,,,
@@ -4602,7 +4602,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84735,Jack of All Trades,Epic,1176240,standard,,working (audit),,,,,
 285707,Jadefire Affliction,Uncommon,201829,standard,,unverified,,,444-review-batch124.sql,,review batch 124: review batch 124: needs Everlasting Affliction or Random mode; more spells count
 850102,Jagged Reinforcement,Epic,405072,teaches-ok,,working (audit),,,,,
-982130,Jam and Slam,Rare,1178894,standard,,working (audit),,,,,
+982130,Jam and Slam,Rare,1178894,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: batch 151: was dead, bonus rule"
 852232,Javelin,Rare,404692,teaches-ok,,working (audit),,,,,
 1180038,Joint Onslaught,Epic,200979,scripted,,unverified,,,458-review-batch138.sql,,"review batch 138: review batch 138: stock Multi-Shot, Aimed Shot half, pet buffs"
 84447,"Judge, Jury, Executioner",Epic,1176099,standard,,unverified,,,444-review-batch124.sql,,review batch 124: review batch 124: combo points and armor bonus work
@@ -4973,7 +4973,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 782966,Necrotic Wrath,Rare,455807,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 278010,Neltharion's Legacy,Epic,201255,teaches-ok,,working (audit),,,,,
 963117,Nemesis,Rare,1175915,standard,,working (audit),,,,,
-965343,Nerves of Steel,Rare,1178502,standard,,working (audit),,,,,
+965343,Nerves of Steel,Rare,1178502,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: its shield was used up by 4 damage; now 4% per copy while stunned or feared, adding up needs the build"
 1180440,Nether Portal,Legendary,201456,teaches-ok,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: the portal stays; copies of its spells count (build)
 852441,Nether Portal,Rare,404901,teaches-ok,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: copies of its spells count (build)
 850184,Netherstrike,Epic,405005,teaches-ok,,working (audit),,,,,
@@ -5039,7 +5039,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 299974,Pestilent Reprisal,Epic,404164,standard,,unverified,review batch 50: CoA Obliterates grant the buff too (rule 200); with the build the next Counterattack uses it for 20% more per disease of yours,,368-review-batch50.sql; patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: the elemental Counters use the buff
 274318,Phalanx Strike,Epic,201055,standard,,unverified,,,439-review-batch119.sql; 449-review-batch129.sql,,review batch 119: now counts the strikes that replace Sinister Strike; review batch 129: review batch 129: counts Syndicate Sniper Shot as Ambush
 852447,Phalanx Thrust,Rare,404907,teaches-ok,,working (audit),,,,,
-1181170,Phantom Stab,Epic,201602,standard,,working (audit),,,,,
+1181170,Phantom Stab,Epic,201602,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: batch 151: both Ghostly Strikes, cooldown part and use of the buff"
 850117,Phoenix Egg,Epic,405057,teaches-ok,,working (audit),,,,,
 982965,Piercing Cleaver,Epic,132635,teaches-ok,,working (audit),,,,,
 852399,Piercing Cleaver,Rare,404859,teaches-ok,,working (audit),,,,,
@@ -5360,7 +5360,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 288832,Rimebound Shadow,Uncommon,404426,standard,,working (audit),,,,,
 982005,Rip Shot,Rare,1178776,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 982055,Riperate,Rare,1178824,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
-1398240,Riposte,Rare,200144,teaches-ok,,working (audit),,,,,
+1398240,Riposte,Rare,200144,teaches-ok,,unverified,,,471-review-batch151.sql,,"review batch 151: its Riposte opens after a parry only, not a dodge or block; needs the build"
 274819,Rising Winds,Epic,201105,standard,,unverified,review batch 51: Windfury Attack +50% vs monsters; every Stormstrike copy opens the Whirlwind window; with the build only Whirlwind grants Rising Winds and the next Windfury skips its cooldown,,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
 285120,Rising Wrath,Uncommon,202248,standard,,unverified,,,447-review-batch127.sql,,review batch 127: review batch 127: Eclipse Blast counts as Wrath
 1556000,Roar of Dread,Epic,201330,standard,,working (audit),,,,,
@@ -5382,7 +5382,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 288821,Runic Maelstrom,Uncommon,404423,standard,,unverified,,,445-review-batch125.sql; 447-review-batch127.sql,,review batch 125: Lava Burst and other spells that use up five stacks count; Fuego and Arctis count with the mage buff; review batch 127: review batch 127: all versions of Maelstrom Weapon and its spells count
 979751,Rush of Blood,Epic,1178747,standard,,working (audit),,,,,
 284354,Rush of Blood,Epic,202168,standard,,unverified,,,470-review-batch150.sql,,review batch 150: the CoA Ambush uses up the buff too
-983556,Rushed Judgement,Epic,100078,standard,,working (audit),,,,,
+983556,Rushed Judgement,Epic,100078,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: batch 151: Judgement bonus below 50 energy, Seal bonus during Adrenaline Rush, 30% chance only below 50 energy, two-handed weapon needed; all with the build"
 1314161,Ruthlessness,Rare,1013680,standard,,working (audit),,,,,
 998810,Sacred Conduction,Epic,404182,standard,,unverified,review batch 52: the stacks raise only Lightning Bolt and Chain Lightning, Lightning Overload copies included (after a restart); with the build new stacks no longer refresh the duration,,370-review-batch52.sql; patches/55-talent-fixes.ps1,,
 931848,Sacred Duty,Rare,1175839,standard,,working (audit),,,,,
@@ -5516,7 +5516,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982013,Shock and Swarm,Rare,1178784,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 982034,Shocking Cold,Rare,1178804,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 982121,Shocking Consumption,Rare,1178886,standard,,working (audit),,,,,
-983560,Shocking Rush,Epic,100086,standard,,working (audit),,,,,
+983560,Shocking Rush,Epic,100086,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: batch 151: enhancement bonus during Adrenaline Rush, Shock uses 3 stacks"
 982148,Shocking Shiv,Rare,1178911,standard,,working (audit),,,,,
 982146,Shocking Wrath,Rare,1178909,standard,,working (audit),,,,,
 274591,Shot Weaving,Epic,201085,standard,,live (after restart),core rule: other ability version added; action table on buff 274592: each missile fires Gunslinger's Barrage,,170-core-rule-versions.sql; 174-showcase-good-fortune-shot-weaving.sql,,
@@ -5562,7 +5562,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 273597,Southpaw Strike,Epic,200973,standard,,unverified,"review batch 54: the CoA Rend, Execute, Overpower, Mortal Strike and Bloodthirst now trigger it too (after a restart); with the build Southpaw doubles its off-hand bonus while Single-Minded Fury is in effect",,431-review-batch112.sql,,review batch 112: counts the elemental Overpowers
 979724,Sparing No Rod,Rare,1178733,standard,,working (audit),,,,,
 1586786,Spark of Hope,Epic,201393,standard,,working (audit),,,,,
-84445,Spartan Kick,Epic,1176098,standard,,working (audit),,,,,
+84445,Spartan Kick,Epic,1176098,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: had no trigger; Kick knocks players back in the named stances, once per 20 sec"
 850139,Spectral Warden,Epic,405076,teaches-ok,,unverified,"review batch 35: teaches Spectral Warden, which now summons its guardian (100481) and shields for 1.5x Stamina; needs the build",,patches/55-talent-fixes.ps1,,
 850175,Speed Rune,Epic,405112,teaches-ok,,working (audit),,,,,
 975903,Speedy Aspect of the Cheetah,Uncommon,1178598,standard,,working (audit),,,,,
@@ -5612,7 +5612,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1316818,Starlight Wrath,Rare,1013740,standard,,working (audit),,,,,
 850123,Starshatter,Epic,405120,teaches-ok,,working (audit),,,,,
 965561,Static Shock,Rare,1178532,standard,,working (audit),,,,,
-982136,Stay Down,Rare,1178900,standard,,working (audit),,,,,
+982136,Stay Down,Rare,1178900,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: batch 151: was dead, bonus rule"
 1583513,Stay Frosty,Epic,201494,scripted,,unverified,,,435-review-batch115.sql; 460-review-batch140.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too; review batch 140: review batch 140: every damaging spell counts, stock talent too; Deep Freeze's charge needs the build"
 283073,Stay Frosty,Epic,201877,scripted,,unverified,"review batch 90: Auto Shot counts, used up by Fingers of Frost",,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 414032,Stay Frosty,Epic,1178399,standard,,working (audit),,,,,
@@ -6063,7 +6063,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 285747,Thundarian’s Fury,Uncommon,201830,scripted,,unverified,,,449-review-batch129.sql,,review batch 129: spells that use Thunder Clap modifiers count (file 449)
 852286,Thunder Hide,Rare,404746,teaches-ok,,working (audit),,,,,
 276707,Thunder Seer,Epic,201347,standard,,unverified,"review batch 55: every projectile got +40% for the whole buff; now each projectile uses a charge, and with the build each Lightning Bolt or Chain Lightning hit adds one charge up to 25",,373-review-batch55.sql; patches/55-talent-fixes.ps1,,
-978236,Thunder Slam,Legendary,1178701,standard,,working (audit),,,,,
+978236,Thunder Slam,Legendary,1178701,standard,,unverified,,,471-review-batch151.sql,,review batch 151: batch 151: needs a two-handed weapon (build)
 852244,Thunder Slam,Rare,404704,teaches-ok,,working (audit),,,,,
 275061,Thunder Stomp,Epic,201134,standard,,unverified,,,449-review-batch129.sql,,review batch 129: Reborn Slam and Stormstrike and the spells that use their modifiers count (file 449)
 271671,Thunder Swarm,Uncommon,200759,standard,,unverified,,,449-review-batch129.sql,,"review batch 129: the extra tick is a real tick of your own Insect Swarm (file 449, needs build)"

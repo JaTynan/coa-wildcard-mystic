@@ -7,7 +7,6 @@ file,spell,name,scroll item,test type,commands,expected,result
 406,285174,Elemental Equilibrium,202198,data,".aura 285174; .list auras; hit a dummy with a Fire, a Frost and a Nature spell within 10 sec","1589159 is not there; before the build the buff is 8% for 10 sec, after it 10% for 14 sec",
 364,979202,Glimmer of Light,200736,script,".aura 979202; Holy Shock heal an ally (not your Beacon target): Glimmer 979201 on them; heal them again",up to 3 Glimmers; heals on them share 15% (30% for Flash of Light),
 001,118657,Glyph of Arcane Blast,202862,twin,.aura 118657; .list auras shows 62210; .lookup spell id 118657 for the tooltip,does what the (twin) tooltip says,
-001,118390,Glyph of Backstab,202770,twin,.aura 118390; .list auras shows 56800; .lookup spell id 118390 for the tooltip,does what the (twin) tooltip says,
 001,118678,Glyph of Barkskin,202868,twin,.aura 118678; .list auras shows 63057; .lookup spell id 118678 for the tooltip,does what the (twin) tooltip says,
 001,118239,Glyph of Corruption,202726,twin,.aura 118239; .list auras shows 56218; .lookup spell id 118239 for the tooltip,does what the (twin) tooltip says,
 001,118180,Glyph of Dispel Magic,202658,twin,.aura 118180; .list auras shows 55677; .lookup spell id 118180 for the tooltip,does what the (twin) tooltip says,
