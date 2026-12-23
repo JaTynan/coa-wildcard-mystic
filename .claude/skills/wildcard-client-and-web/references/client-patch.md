@@ -55,9 +55,10 @@ update changes `patch-T.MPQ`, or when the tracker gains enchants). `racials_off_
 already have and is the only one that adds icons, charges and visuals. It takes every spell's words from the client's
 own `Spell.dbc` (`--original-texts`, last on the command line), so an edit in `spell_texts.py` is made once however
 often it runs. Until 24 Dec 2026 it edited its own last result: word changes failed on the second night and added lines
-piled up (9 copies of the Pestilence line). `tests/client-patch/test_rebuild_twice.py` guards it.
-An edit that no longer fits after a CoA client update is left out, and the "Client patch rebuilt" line of
-`patch-night.log` has a WARNING naming the spells: reword those edits. Note that a patch built by
+piled up (8 copies of the Pestilence line). `tests/client-patch/test_rebuild_twice.py` guards it.
+A word change that no longer fits after a CoA client update is left out, and the "Client patch rebuilt" line of
+`patch-night.log` has a WARNING naming the spells, that night only: reword those edits. More than 10 stop the rebuild
+and the old patch stays. Whole texts of ours and added lines have no such check. Note that a patch built by
 `build_client_patch.py` alone has no `SpellIcon.dbc`, so run `racials_off_gcd.py` on its output to get the icon
 rows back.
 

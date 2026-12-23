@@ -85,6 +85,7 @@ if '--original-texts' not in args[:-1]:
 at = args.index('--original-texts')
 originals = OriginalTexts(args[at + 1:])
 del args[at:]
+MOST_SKIPPED = 10  # more than this is the wrong Spell.dbc or a big client update: keep the patch in use
 skipped = set()
 
 
@@ -110,6 +111,9 @@ rows = [custom_spells.with_icon(usable_in_metamorphosis(usable_while_mounted(usa
 rows += [custom_spells.row(spell, spells.fields) for spell in sorted(custom_spells.SPELLS)]  # our buff icons
 write_dbc('Spell.dbc', rows, spells.fields, lambda rec, col: custom_spells.string_of(rec[0], col)
           if rec[0] in custom_spells.SPELLS else spell_text(rec[0], col))
+if len(skipped) > MOST_SKIPPED:
+    raise SystemExit(f'{len(skipped)} text edits no longer fit the client words, too many to leave out: '
+                     f'{", ".join(map(str, sorted(skipped)[:10]))} ...')
 icon_rows, icon_string = custom_spells.icon_dbc(Dbc(args[1]))
 write_dbc('SpellIcon.dbc', icon_rows, 2, icon_string, string_cols={1})
 write_mpq(args[2] if len(args) > 2 else 'patch-ZZW.MPQ', [('DBFilesClient\\Spell.dbc', open('Spell.dbc', 'rb').read()),

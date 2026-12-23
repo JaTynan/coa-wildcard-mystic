@@ -85,6 +85,17 @@ class RebuildTwice(unittest.TestCase):
         self.assertEqual(built.string(REPLACED, DESCRIPTION), "Deals six hits.")
         self.assertEqual(built.string(EXTENDED, DESCRIPTION), "Spreads. Our line.")
 
+    def test_too_many_misfits_keep_the_patch_in_use(self):
+        many = range(9100, 9111)
+        (self.builders / "spell_texts.py").write_text(TEXTS + f"\nTEXTS.update({{spell: {{170: once}} for spell in {many!r}}})\n", "utf-8")
+        words = {REPLACED: "Deals four hits.", EXTENDED: "Spreads.", **{spell: "Reworded." for spell in many}}
+        spell_dbc(self.folder / "client.dbc", words)
+        spell_dbc(self.folder / "patch.dbc", words)
+        run = self.rebuild("client.dbc")
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("11 text edits no longer fit", run.stderr)
+        self.assertFalse((self.folder / "out.MPQ").exists())
+
     def test_the_area_52_spells_are_found_in_their_own_folder(self):
         self.assertIsNone(area52_spells(self.folder))
         folder = self.folder / "Data" / "area-52"
