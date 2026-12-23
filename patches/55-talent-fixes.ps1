@@ -57045,3 +57045,354 @@ bool WcmeMarkIdleDirty(State& state, uint32 spellId)
 '@)
 )
 }
+
+# ---- Ability review, batch 139 group A (25 Dec 2026). Its sql/enchants file (459) holds the data half.
+# - Feign Death (5384, 605384): raid bosses see through it, as its text says; the CoA copy and Death Draught do not say so. Only 3 raid bosses carried the core's flag for that. Such a
+#   boss no longer resets when nobody else is fighting it; its threat on you is still wiped, so it turns to someone else.
+# - Hunter vs. Wild (CoA talent 1156339 to 1156341): the pet also gains 10/20/30% of your Stamina as attack power.
+# - Master Tactician (both talents): any ranged ability counts, not only the ones with a Hunter class flag. Pistol Shot is
+#   named in its text and never counted.
+# - Grounded Bite: an Earthbind Totem's slow counts as yours. The totem is the caster, so the enchant never saw it.
+# - Charged Up: Mongoose Bite and Counterattack refresh every rank and copy of your Explosive Shot on the target, not only
+#   rank 1, and not while you have Fire Watch.
+# - Deadly Focus: a Counterattack made while its buff is up does not root the target, not even for the moment it still did.
+# - Stalker's Mark: Carve above rank 1 has no class flag, so the enchant missed it.
+Write-Host "Patch: ability review batch 139 group A (feign death, hunter survival talents)"
+& {
+function Edit-B139A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B139A 'core/src/server/game/Entities/Creature/Creature.h' @(
+    ,@(@'
+    [[nodiscard]] bool CanIgnoreFeignDeath() const { return HasFlagsExtra(CREATURE_FLAG_EXTRA_IGNORE_FEIGN_DEATH); }
+'@, @'
+    [[nodiscard]] bool CanIgnoreFeignDeath() const { return HasFlagsExtra(CREATURE_FLAG_EXTRA_IGNORE_FEIGN_DEATH); }
+    // Wildcard (patch 55): raid bosses see through a player's Feign Death (review batch 139).
+    [[nodiscard]] bool WcmeSeesThroughFeign(Unit const* player) const;
+'@)
+)
+Edit-B139A 'core/src/server/game/Entities/Creature/Creature.cpp' @(
+    @(@'
+bool Creature::IsDungeonBoss() const
+{
+'@, @'
+// Wildcard (patch 55): review batch 139. A boss outside five-player dungeons is a raid boss.
+// Only the feigns whose text says so are seen through: 5384 and 605384.
+bool Creature::WcmeSeesThroughFeign(Unit const* player) const
+{
+    if (CanIgnoreFeignDeath())
+        return true;
+    Map const* map = FindMap();
+    if (!map || map->IsNonRaidDungeon() || IsPet() || !(isWorldBoss() || IsDungeonBoss()))
+        return false;
+    for (AuraEffect const* feign : player->GetAuraEffectsByType(SPELL_AURA_FEIGN_DEATH))
+        if (feign->GetId() == 5384 || feign->GetId() == 605384)
+            return true;
+    return false;
+}
+
+bool Creature::IsDungeonBoss() const
+{
+'@),
+    @(@'
+        if (CanIgnoreFeignDeath() && target->HasUnitFlag2(UNIT_FLAG2_FEIGN_DEATH))
+'@, @'
+        if ((target->IsPlayer() ? WcmeSeesThroughFeign(target) : CanIgnoreFeignDeath()) &&
+            target->HasUnitFlag2(UNIT_FLAG2_FEIGN_DEATH))
+'@),
+    @(@'
+    if (victim->HasUnitFlag2(UNIT_FLAG2_FEIGN_DEATH) && !CanIgnoreFeignDeath())
+'@, @'
+    if (victim->HasUnitFlag2(UNIT_FLAG2_FEIGN_DEATH) &&
+        !(victim->IsPlayer() ? WcmeSeesThroughFeign(victim) : CanIgnoreFeignDeath()))
+'@)
+)
+Edit-B139A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    @(@'
+        if (target->GetInstanceScript() && target->GetInstanceScript()->IsEncounterInProgress())
+        {
+'@, @'
+        // Wildcard (patch 55): a raid boss sees through it, so a player it fights stays in combat (review batch 139).
+        bool seenThrough = false;
+        if (target->IsPlayer())
+            for (auto const& pair : target->GetThreatMgr().GetThreatenedByMeList())
+                if (Creature const* foe = pair.second->GetOwner()->ToCreature())
+                    seenThrough = seenThrough || foe->WcmeSeesThroughFeign(target);
+
+        if (seenThrough || (target->GetInstanceScript() && target->GetInstanceScript()->IsEncounterInProgress()))
+        {
+'@),
+    @(@'
+void AuraEffect::HandleAuraModAttackPowerOfStatPercent(AuraApplication const* aurApp, uint8 mode, bool apply) const
+{
+    HandleAuraModAttackPowerOfArmor(aurApp, mode, apply);
+'@, @'
+void AuraEffect::HandleAuraModAttackPowerOfStatPercent(AuraApplication const* aurApp, uint8 mode, bool apply) const
+{
+    HandleAuraModAttackPowerOfArmor(aurApp, mode, apply);
+
+    // Wildcard (patch 55): Hunter vs. Wild, CoA talent, gives the pet a share too (review batch 139).
+    if (GetId() >= 1156339 && GetId() <= 1156341 &&
+        (mode & (AURA_EFFECT_HANDLE_CHANGE_AMOUNT_MASK | AURA_EFFECT_HANDLE_STAT)))
+        if (Player* player = aurApp->GetTarget()->ToPlayer())
+            if (Pet* pet = player->GetPet())
+                pet->UpdateAttackPowerAndDamage(false);
+'@),
+    @(@'
+    // Wildcard (patch 55): Worgen Form's periodic haste (1190632) reaches only these three spells (batch 58 group A).
+'@, @'
+    // Wildcard (patch 55): Stalker's Mark names Carve, whose later ranks have no class flag (review batch 139).
+    if (m_spellInfo->Id == 1180890 && spell->Id >= 1101501 && spell->Id <= 1101507)
+        return true;
+
+    // Wildcard (patch 55): Worgen Form's periodic haste (1190632) reaches only these three spells (batch 58 group A).
+'@)
+)
+Edit-B139A 'core/src/server/game/Entities/Unit/StatSystem.cpp' @(
+    @(@'
+        if (HasAuraTypeWithMiscvalue(SPELL_AURA_MOD_ATTACK_POWER_OF_STAT_PERCENT, stat))
+            UpdateAttackPowerAndDamage(false);
+'@, @'
+        if (HasAuraTypeWithMiscvalue(SPELL_AURA_MOD_ATTACK_POWER_OF_STAT_PERCENT, stat))
+        {
+            UpdateAttackPowerAndDamage(false);
+            // Wildcard (patch 55): Hunter vs. Wild's pet share follows your Stamina (review batch 139).
+            if (stat == STAT_STAMINA)
+                if (Pet* pet = GetPet())
+                    pet->UpdateAttackPowerAndDamage(false);
+        }
+'@),
+    @(@'
+    // Glyph of Felguard: the Felguard's total attack power +20%
+'@, @'
+    // Wildcard (patch 55): Hunter vs. Wild, CoA talent: the pet gains part of its owner's Stamina (review batch 139).
+    if (IsPet())
+        if (Unit* owner = GetOwner(); owner && owner->IsPlayer())
+            for (uint32 talent : { 1156341u, 1156340u, 1156339u })
+                if (AuraEffect const* share = owner->GetAuraEffect(talent, EFFECT_0))
+                {
+                    attPowerMod += CalculatePct(owner->GetStat(STAT_STAMINA), share->GetAmount());
+                    break;
+                }
+
+    // Glyph of Felguard: the Felguard's total attack power +20%
+'@)
+)
+Edit-B139A 'core/src/server/game/Spells/SpellMgr.cpp' @(
+    ,@(@'
+    LOG_INFO("server.loading", "Generating spell proc data from SpellMap...");
+'@, @'
+    // Wildcard (patch 55): Master Tactician counts every ranged attack and ability; spell_wcme_b139a_master_tactician
+    // sorts out what is one (review batch 139).
+    for (uint32 tactician : { 34506u, 34507u, 34508u, 1134506u, 1134507u, 1134508u })
+        if (SpellInfo const* talent = GetSpellInfo(tactician))
+        {
+            SpellProcEntry entry{};
+            entry.ProcFlags = PROC_FLAG_DONE_RANGED_AUTO_ATTACK | PROC_FLAG_DONE_SPELL_RANGED_DMG_CLASS;
+            entry.SpellTypeMask = PROC_SPELL_TYPE_MASK_ALL;
+            entry.SpellPhaseMask = PROC_SPELL_PHASE_HIT;
+            entry.Chance = float(talent->ProcChance);
+            entry.Cooldown = Milliseconds::zero();
+            mSpellProcMap[tactician] = entry;
+        }
+
+    LOG_INFO("server.loading", "Generating spell proc data from SpellMap...");
+'@)
+)
+Edit-B139A 'core/src/server/coa/AscensionMysticEnchantBonus.cpp' @(
+    ,@(@'
+            if (source != unit && EffectOwner(source)->GetGUID() == caster)
+'@, @'
+            // A totem's aura is its owner's (Grounded Bite: Earthbind Totem, review batch 139).
+            if ((source != unit && EffectOwner(source)->GetGUID() == caster) ||
+                (source->IsTotem() && source->GetOwnerGUID() == caster))
+'@)
+)
+Edit-B139A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 139 group A (25 Dec 2026).
+// Master Tactician (34506 to 34508, CoA 1134506 to 1134508): any ranged attack, or a Hunter spell its data names.
+class spell_wcme_b139a_master_tactician : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b139a_master_tactician);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        if (eventInfo.GetTypeMask() & PROC_FLAG_DONE_RANGED_AUTO_ATTACK)
+            return true;
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && (spell->HasAttribute(SPELL_ATTR0_USES_RANGED_SLOT) ||
+            (spell->SpellFamilyName == SPELLFAMILY_HUNTER &&
+                (spell->SpellFamilyFlags & GetSpellInfo()->Effects[EFFECT_0].SpellClassMask)));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b139a_master_tactician::CheckProc);
+    }
+};
+
+// Charged Up (81310): your own Explosive Shot on the target starts over, whatever its rank or copy.
+class spell_wcme_b139a_charged_up : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b139a_charged_up);
+
+    static constexpr uint32 FireWatch = 1573558;
+    static constexpr uint32 ExplosiveShotFlag = 0x80000000;
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        if (!target || owner->HasAura(FireWatch))
+            return;
+        for (auto const& [id, application] : target->GetAppliedAuras())
+        {
+            Aura* aura = application->GetBase();
+            SpellInfo const* spell = aura->GetSpellInfo();
+            if (aura->GetCasterGUID() == owner->GetGUID() && spell->SpellFamilyName == SPELLFAMILY_HUNTER &&
+                (spell->SpellFamilyFlags[1] & ExplosiveShotFlag) && aura->GetDuration() > 0)
+                aura->RefreshDuration();
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b139a_charged_up::HandleProc, EFFECT_0, SPELL_AURA_ANY);
+    }
+};
+
+// Counterattack, every copy: no root while Deadly Focus (1119174) enables it. Its data only cut the root to a moment, which
+// still stopped the target and counted for diminishing returns.
+class spell_wcme_b139a_counterattack : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b139a_counterattack);
+
+    static constexpr uint32 DeadlyFocusReady = 1119174;
+
+    void SkipRoot(WorldObject*& target)
+    {
+        if (GetCaster()->HasAura(DeadlyFocusReady))
+            target = nullptr;
+    }
+
+    void Register() override
+    {
+        OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_wcme_b139a_counterattack::SkipRoot, EFFECT_1,
+            TARGET_UNIT_TARGET_ENEMY);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+'@),
+    @(@'
+    new world_pvp_kill_xp();
+'@, @'
+    new world_pvp_kill_xp();
+    RegisterSpellScript(spell_wcme_b139a_master_tactician);
+    RegisterSpellScript(spell_wcme_b139a_charged_up);
+    RegisterSpellScript(spell_wcme_b139a_counterattack);
+'@)
+)
+}
+
+# ---- Ability review, batch 139 group B (25 Dec 2026). Its sql/enchants file (459) holds the data half.
+# - Resourcefulness (34491 to 34493, CoA 1134491 to 1134493, Mystic Enchant 934491): the lower mana cost counts for Fury of
+#   the Eagle (277595) and every rank of Carve (1101500 to 1101507) too. They are Hunter melee abilities without a class
+#   flag the talent could name.
+# - Surefooted and Survivalist: a root or a disarm that names no mechanic in its data kept its full length (batch 132 did the
+#   same for slows). Your own roots, such as those of a channelled whirlwind, and spells that also stun are left alone.
+# - Mystic Enchants Track Beasts and Track Humanoids (970130, 970131): they are always on, so they are no form of tracking
+#   that another one replaces. A dropped tracking spell leaves the dots of another that shows the same creatures.
+Write-Host "Patch: ability review batch 139 group B (Resourcefulness, Surefooted, Survivalist, Track Beasts enchant)"
+& {
+function Edit-B139B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B139B 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    @(@'
+    if (mod->targetSpellId && mod->targetSpellId != Id)
+        return false;
+'@, @'
+    if (mod->targetSpellId && mod->targetSpellId != Id)
+        return false;
+
+    // Wildcard (patch 55): Resourcefulness, Hunter melee abilities without a class flag (review batch 139).
+    if (mod->op == SPELLMOD_COST && (Id == 277595 || (Id >= 1101500 && Id <= 1101507)))
+        switch (mod->spellId)
+        {
+            case 34491: case 34492: case 34493:
+            case 934491:
+            case 1134491: case 1134492: case 1134493:
+                return true;
+            default:
+                break;
+        }
+'@),
+    @(@'
+                    if (Id == 30645) // Gas Cloud Tracking
+'@, @'
+                    // Wildcard (patch 55): the always-on tracking of Mystic Enchants 970130 and 970131 (review batch 139).
+                    if (Id == 30645 || Id == 970130 || Id == 970131) // Gas Cloud Tracking
+'@)
+)
+Edit-B139B 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(@'
+    if (apply)
+        target->SetFlag(PLAYER_TRACK_CREATURES, uint32(1) << (GetMiscValue() - 1));
+    else
+'@, @'
+    if (apply)
+        target->SetFlag(PLAYER_TRACK_CREATURES, uint32(1) << (GetMiscValue() - 1));
+    // Wildcard (patch 55): another tracking aura may still show these creatures (review batch 139).
+    else if (!target->HasAuraTypeWithMiscvalue(SPELL_AURA_TRACK_CREATURES, GetMiscValue()))
+'@)
+)
+Edit-B139B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+                    mechanic |= 1ULL << MECHANIC_SNARE;
+'@, @'
+                    mechanic |= 1ULL << MECHANIC_SNARE;
+        // Wildcard (patch 55): the same for a root or a disarm (Surefooted, Survivalist; review batch 139).
+        if (this != target && !(mechanic & ~((1ULL << MECHANIC_DAZE) | (1ULL << MECHANIC_SNARE) |
+                (1ULL << MECHANIC_SILENCE) | (1ULL << MECHANIC_FREEZE))) &&
+            (target->HasAuraType(SPELL_AURA_MECHANIC_DURATION_MOD) ||
+                target->HasAuraType(SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK)) &&
+            !spellProto->HasAura(SPELL_AURA_MOD_STUN))
+            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+            {
+                if (!(effectMask & (1 << i)))
+                    continue;
+                if (spellProto->Effects[i].ApplyAuraName == SPELL_AURA_MOD_ROOT)
+                    mechanic |= 1ULL << MECHANIC_ROOT;
+                else if (spellProto->Effects[i].ApplyAuraName == SPELL_AURA_MOD_DISARM)
+                    mechanic |= 1ULL << MECHANIC_DISARM;
+            }
+'@)
+)
+}

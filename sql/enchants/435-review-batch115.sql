@@ -433,7 +433,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (81302, 0, 0, 0, 0, 0, 69632, 0, 4, 0, 0, 0, 0, 100, 0, 0),
 (81258, 0, 0, 0, 0, 0, 87312, 0, 4, 0, 0, 0, 0, 100, 4000, 0),
 (282105, 0, 0, 0, 0, 0, 2, 7, 2, 0, 2, 0, 0, 100, 1000, 0),
-(34493, 0, 9, 0, 64, 147456, 327936, 1, 2, 0, 2, 0, 0, 0, 1000, 0);
+(34493, 0, 9, 0, 134217792, 147456, 327936, 1, 2, 0, 2, 0, 0, 0, 1000, 0);
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'aura_wildcard_blaze' AND `spell_id` IN (81302);
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_sha_thunderstorm' AND `spell_id` IN (271630, 1569012, 832621);

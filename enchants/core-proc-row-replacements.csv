@@ -153,3 +153,6 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -1135100,Concussive Barrage,0x0,0,0x0,0,100,"replaced 25 Dec (file 458): reason in that file; restored by 000-reset",
 -35100,Concussive Barrage,0x100,0,0x0,0,100,"replaced 25 Dec (file 458): reason in that file; restored by 000-reset",
 35102,Concussive Barrage,0x51154,100,0x100,100,100,"replaced 25 Dec (file 458): reason in that file; restored by 000-reset",
+-1134500,Expose Weakness,0x0,0,0x55554,0,100,"replaced 25 Dec (file 459): reason in that file; restored by 000-reset",
+-1119184,Entrapment,0x0,0,0x200000,0,100,"replaced 25 Dec (file 459): reason in that file; restored by 000-reset",
+-34500,Expose Weakness,0x0,0,0x55554,0,100,"replaced 25 Dec (file 459): reason in that file; restored by 000-reset",

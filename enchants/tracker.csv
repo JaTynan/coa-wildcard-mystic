@@ -642,7 +642,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 283979,Deter and Punish,Epic,202134,needs-code,other placeholder,unverified,review batch 88: Strikes back at parried attacks too,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 983523,Downpour,Epic,100183,needs-code,other placeholder,broken,,,,,
 986234,Edge of Fury,Legendary,134892,needs-code,other placeholder,unverified,"review batch 84: the six elemental sprees (Frost Spree and the others) count as Killing Spree for it, with the next build",,402-review-batch84.sql; patches/55-talent-fixes.ps1,,
-1319388,Entrapment,Rare,1013801,needs-code,other placeholder,broken,,,,,
+1319388,Entrapment,Rare,1013801,needs-code,other placeholder,unverified,,,459-review-batch139.sql,,review batch 139: review batch 139: roots enemies caught by Frost Trap and Snake Trap
 1349377,Feral Charge,Rare,1013987,needs-code,other placeholder,broken,,,,,
 81255,Final Shield,Epic,1175982,needs-code,other placeholder,broken,,,,,
 281638,Final Shield,Epic,201949,needs-code,other placeholder,broken,,,,,
@@ -2172,7 +2172,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1312753,Anticipation,Rare,1013636,standard,,working (audit),,,,,
 1316272,Anticipation,Rare,1013726,standard,,working (audit),,,,,
 1320100,Anticipation,Rare,1013821,standard,,working (audit),,,,,
-1163072,Apex Predator,Epic,202596,standard,,working (audit),,,,,
+1163072,Apex Predator,Epic,202596,standard,,unverified,,,459-review-batch139.sql,,"review batch 139: review batch 139: three free Raptor Strikes, not 8 seconds of them"
 979100,Arc Aim Concentration,Epic,132264,standard,,unverified,,,457-review-batch137.sql,,"review batch 137: review batch 137: Arcane Shot sets off Clearcasting, Arcane spells raise the next Arcane Shot, Arcane Aiming"
 284901,Arcane Arrows,Epic,202189,scripted,,unverified,review batch 85: Arcane Missiles ranks 1 and 2 give arrows too,,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
 852051,Arcane Bullet,Rare,404511,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; 20% ranged attack power added after the build
@@ -2337,7 +2337,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982014,Blood Bugs,Rare,1178785,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: damage part works now, did nothing before"
 1316492,Blood Craze,Rare,1013733,standard,,working (audit),,,,,
 1398197,Blood Horror,Artifact,200093,teaches-ok,,unverified,"review batch 60: teaches Blood Horror (2304516 chain, Metamorphosis form), which now drains and horrifies enemies that hit you while channelling and is immune to stuns, silences and interrupts (live after a restart); rank 5 drains with its own spell",,378-review-batch60.sql,,
-285068,Blood Hunting,Uncommon,202257,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql; 448-review-batch128.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike; review batch 128: Shredding Shot counts
+285068,Blood Hunting,Uncommon,202257,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql; 448-review-batch128.sql; 459-review-batch139.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike; review batch 128: Shredding Shot counts; review batch 139: review batch 139: counts Mongoose Bite rank 2
 982011,Blood Moon,Rare,1178782,standard,,unverified,,,455-review-batch135.sql,,review batch 135: review batch 135: 4% more Shred damage against your Moonfire
 982053,Blood Pounce,Rare,1178822,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 84472,Blood Rain,Epic,1176108,standard,,working (audit),,,,,
@@ -2457,7 +2457,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 283374,Charged Thunder,Uncommon,201715,standard,,working (audit),,,,,
 983500,Charged Tides,Epic,134865,standard,,unverified,,,436-review-batch116.sql,,"review batch 116: did nothing before; rules and proc row added, Spirit requirement needs the build"
 1589331,Charged Tides,Epic,201311,standard,,unverified,,,436-review-batch116.sql,,"review batch 116: stacks are used up, monsters only, original spells count"
-81310,Charged Up,Epic,1176005,standard,,working (audit),,,,,
+81310,Charged Up,Epic,1176005,standard,,unverified,,,459-review-batch139.sql,,"review batch 139: review batch 139: refreshes your Explosive Shot, every rank with the build"
 852235,Charred Bite,Rare,404695,teaches-ok,,working (audit),,,,,
 1589486,Chasin' the Rush,Legendary,201002,scripted,,working (audit),,,,,
 983553,Chasin' the Rush,Epic,100088,standard,,working (audit),,,,,
@@ -2502,7 +2502,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977941,Combat Medic,Epic,1178660,standard,,unverified,,,437-review-batch117.sql,,review batch 117: works with the build
 1180380,Combat Proficiency,Epic,201447,standard,,working (audit),,,,,
 1398157,Combat Readiness,Artifact,200047,teaches-ok,,unverified,"review batch 59: teaches 1436378, which now gains a Combat Insight stack from each harmful hit and ends after 10 sec unattacked; needs the build",,377-review-batch59.sql; patches/55-talent-fixes.ps1,,
-1590263,Combat Rhythm,Epic,201019,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters
+1590263,Combat Rhythm,Epic,201019,standard,,unverified,,,433-review-batch113.sql; 459-review-batch139.sql,,review batch 113: counts the elemental Counters; review batch 139: review batch 139: counts Mongoose Bite rank 2
 954003,Combusting Shots,Epic,1178429,standard,,working (audit),,,,,
 283302,Combusting Shots,Epic,201710,standard,,working (audit),,,,,
 1312861,Commanding Presence,Rare,1013646,standard,,working (audit),,,,,
@@ -2643,7 +2643,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1584972,Deadly Aim,Epic,201222,standard,,unverified,,,458-review-batch138.sql,,"review batch 138: review batch 138: resets all copies, one shot"
 283547,Deadly Aim,Epic,202095,standard,,working (audit),,,,,
 272353,Deadly Bite,Epic,200834,standard,,unverified,,,433-review-batch113.sql; 438-review-batch118.sql,,"review batch 113: counts the elemental Counters; needs build; review batch 118: Legendary Savage Blade and triggered hits count, needs a test"
-1570482,Deadly Instinct,Epic,200543,scripted,,working (audit),,,,,
+1570482,Deadly Instinct,Epic,200543,scripted,,unverified,,,459-review-batch139.sql,,review batch 139: review batch 139: bonus used up by 3 abilities
 272362,Deadly Instinct,Epic,200832,scripted,,unverified,"review batch 25: buff 272361 damage bonus via bonus rules (core ignores its spellmods), charges spent by Counterattack/Mongoose Bite; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
 283483,Deadly Leap,Epic,202090,standard,,working (audit),,,,,
 852344,Death Mark,Rare,404804,teaches-ok,,unverified,,,438-review-batch118.sql,,review batch 118: no longer breaks the target's stealth
@@ -3354,8 +3354,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965301,Festering Wound,Legendary,1178486,standard,,unverified,,,440-review-batch120.sql,,"review batch 120: energy on crits only, Envenom debuff and Dispatch poison added"
 1570737,Festering Wound,Legendary,200556,standard,,unverified,,,440-review-batch120.sql,,review batch 120: Envenom bonus above 5 stacks added; needs the build
 979786,Fetch Me Their Bones!,Epic,1178763,standard,,unverified,,,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Talons too; review batch 113: counts the elemental Counters
-1587364,Fetch Me Their Bones!,Epic,201293,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql; 448-review-batch128.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike; review batch 128: Shredding Shot counts
-284454,Fetch Me Their Bones!,Epic,202177,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql; 448-review-batch128.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike; review batch 128: Shredding Shot counts
+1587364,Fetch Me Their Bones!,Epic,201293,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql; 448-review-batch128.sql; 459-review-batch139.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike; review batch 128: Shredding Shot counts; review batch 139: review batch 139: counts Mongoose Bite rank 2
+284454,Fetch Me Their Bones!,Epic,202177,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql; 448-review-batch128.sql; 459-review-batch139.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike; review batch 128: Shredding Shot counts; review batch 139: review batch 139: counts Mongoose Bite rank 2
 84709,Fey-born,Epic,1176227,standard,,working (audit),,,,,
 281949,Field Surgeon,Uncommon,201673,scripted,,unverified,review batch 88: only heals that restore health count,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 852323,Field Surgery,Rare,404783,teaches-ok,,working (audit),,,,,
@@ -3577,7 +3577,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 953315,Fragmented Glacier,Uncommon,1178428,standard,,working (audit),,,,,
 982087,Freeze and Blast,Rare,1178853,standard,,working (audit),,,,,
 84576,Freeze in Darkness,Rare,1176159,standard,,working (audit),,,,,
-982077,Freezer Burn,Rare,1178846,standard,,working (audit),,,,,
+982077,Freezer Burn,Rare,1178846,standard,,unverified,,,459-review-batch139.sql,,review batch 139: review batch 139: bonus against Frost Trap targets works
 979135,Freezing Blood,Epic,132315,standard,,working (audit),,,,,
 852166,Freezing Bloodstrike,Rare,404626,teaches-ok,,working (audit),,,,,
 954106,Freezing Strike,Epic,1178440,standard,,unverified,,,441-review-batch121.sql,,review batch 121: Frostbrand bonus live at the next start; Fingers of Frost charges need the build
@@ -4252,7 +4252,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850151,Green Salve,Epic,405025,teaches-ok,,unverified,"review batch 36: teaches Green Salve, whose closing heal now jumps to the most injured party member; needs the build",,355-review-batch36.sql; patches/55-talent-fixes.ps1,,
 1318219,Grim Reach,Rare,1013782,standard,,working (audit),,,,,
 852262,Ground Slam,Rare,404722,teaches-ok,,working (audit),,,,,
-982142,Grounded Bite,Rare,1178905,standard,,working (audit),,,,,
+982142,Grounded Bite,Rare,1178905,standard,,unverified,,,459-review-batch139.sql,,review batch 139: review batch 139: bonus against Earthbind targets works
 84707,Grove Corruptor,Epic,1176226,standard,,working (audit),,,,,
 850177,Grove Guardian,Epic,405060,teaches-ok,,working (audit),,,,,
 276886,Grove Medicine,Uncommon,202306,standard,,working (audit),,,,,
@@ -4751,7 +4751,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 918767,Master Conjuror,Rare,1178419,standard,,working (audit),,,,,
 934485,Master Marksman,Rare,1175855,standard,,working (audit),,,,,
 1318710,Master Summoner,Rare,1013792,standard,,working (audit),,,,,
-934506,Master Tactician,Rare,1175859,standard,,working (audit),,,,,
+934506,Master Tactician,Rare,1175859,standard,,unverified,,,459-review-batch139.sql,,review batch 139: review batch 139: reaches the CoA talent
 1586195,Master of Arms,Epic,201261,standard,,working (audit),,,,,
 284000,Master of Arms,Epic,202137,standard,,unverified,,,431-review-batch112.sql,,review batch 112: counts the elemental Overpowers
 913958,Master of Deception,Rare,1175693,standard,,working (audit),,,,,
@@ -4793,7 +4793,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 911094,Molten Shields,Rare,1175660,standard,,working (audit),,,,,
 1363351,Molten Skin,Rare,1013979,standard,,working (audit),,,,,
 901006,Momentum,Epic,1234944,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: review batch 125: Grappling Hook now gives its buff, with damage over time"
-982210,Mongoose Fury,Epic,134885,standard,,working (audit),,,,,
+982210,Mongoose Fury,Epic,134885,standard,,unverified,,,459-review-batch139.sql,,review batch 139: review batch 139: Execute criticals reset Raptor Strike; needs the last rank of Sudden Death
 284482,Mongoose Fury,Epic,201750,standard,,working (audit),,,,,
 100236,Moon Guard,Uncommon,1178255,standard,,working (audit),,,,,
 100250,Moon Guard,Uncommon,1178256,standard,,working (audit),,,,,
@@ -5331,7 +5331,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965229,Reproachful Revenge,Uncommon,1178465,standard,,working (audit),,,,,
 850163,Resonance Rune,Epic,405069,teaches-ok,,working (audit),,,,,
 1572875,Resonant Barrage,Epic,200650,standard,,working (audit),,,,,
-934491,Resourcefulness,Rare,1175856,standard,,working (audit),,,,,
+934491,Resourcefulness,Rare,1175856,standard,,unverified,,,459-review-batch139.sql,,review batch 139: covers Carve; Fury of the Eagle with the build; Disengage no longer cheaper
 1134978,Restoration Mastery,Legendary,1013886,standard,,working (audit),,,,,
 1134982,Restoration Mastery,Legendary,1013889,standard,,working (audit),,,,,
 979771,Restorative Medicine,Epic,1178758,standard,,unverified,,,455-review-batch135.sql,,review batch 135: review batch 135: Wild Growth puts Rejuvenation on targets with your Abolish Poison (needs build)
@@ -5601,7 +5601,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979723,Stab in the Dark,Rare,1178732,standard,,working (audit),,,,,
 852349,Staggering Shout,Rare,404809,teaches-ok,,working (audit),,,,,
 277490,Stalker of the Frozen Wastes,Epic,202440,standard,,working (audit),,,,,
-1180890,Stalker's Mark,Epic,201568,standard,,working (audit),,,,,
+1180890,Stalker's Mark,Epic,201568,standard,,unverified,,,459-review-batch139.sql,,review batch 139: review batch 139: no longer raises Raptor Strike; Carve above rank 1 needs the build
 1180059,Stampede,Legendary,201000,teaches-ok,,working (audit),,,,,
 852451,Stampede,Rare,404911,teaches-ok,,unverified,"review batch 54: teaches Stampede; the herd was live (patch 28), and with the build Longevity shortens its cooldown",,patches/55-talent-fixes.ps1,,
 1398193,Stampeding Roar,Artifact,200089,teaches-ok,,working (audit),,,,,
@@ -5868,7 +5868,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852354,Sunfire,Rare,404814,teaches-ok,,working (audit),,,,,
 84701,Sunrider,Epic,1176223,standard,,working (audit),,,,,
 918174,Suppression,Rare,1175766,standard,,working (audit),,,,,
-919290,Surefooted,Rare,1175779,standard,,working (audit),,,,,
+919290,Surefooted,Rare,1175779,standard,,unverified,,,459-review-batch139.sql,,review batch 139: 4% on slows and roots
 1324283,Surefooted,Rare,1013842,standard,,working (audit),,,,,
 1567756,Surging Eclipse,Epic,1013610,standard,,working (audit),,,,,
 998830,Surging Shadows,Epic,404184,standard,,working (audit),,,,,
@@ -5879,7 +5879,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850204,Survival Potion,Epic,405200,teaches-ok,,working (audit),,,,,
 919286,Survival Tactics,Rare,1175778,standard,,working (audit),,,,,
 1319287,Survival Tactics,Rare,1013799,standard,,working (audit),,,,,
-919257,Survivalist,Rare,1175777,standard,,working (audit),,,,,
+919257,Survivalist,Rare,1175777,standard,,unverified,,,459-review-batch139.sql,,review batch 139: Stamina only
 1319259,Survivalist,Rare,1013798,standard,,working (audit),,,,,
 84572,Sustained Destruction,Rare,1176155,standard,,working (audit),,,,,
 84560,Sustained Growth,Rare,1176143,standard,,working (audit),,,,,
@@ -6111,8 +6111,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1320147,Toughness,Rare,1013825,standard,,working (audit),,,,,
 274426,Toxic Strikes,Epic,201069,standard,,working (audit),,,,,
 850129,Tracer Augmentation,Epic,405092,teaches-ok,,unverified,"review batch 35: teaches Tracer Augmentation, which now enchants the ranged weapon and adds Fire damage to ranged auto hits; needs the build",,354-review-batch35.sql; patches/55-talent-fixes.ps1,,
-970130,Track Beasts,Rare,1178554,standard,,working (audit),,,,,
-970131,Track Humanoids,Rare,1178555,standard,,working (audit),,,,,
+970130,Track Beasts,Rare,1178554,standard,,unverified,,,459-review-batch139.sql,,review batch 139: stays on beside other tracking (build)
+970131,Track Humanoids,Rare,1178555,standard,,unverified,,,459-review-batch139.sql,,review batch 139: stays on beside other tracking (build)
 924968,Tranquil Spirit,Rare,1175810,standard,,working (audit),,,,,
 1324972,Tranquil Spirit,Rare,1013844,standard,,working (audit),,,,,
 911127,Transcendental Embrace,Epic,1178411,standard,,working (audit),,,,,
@@ -6125,7 +6125,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852292,Trap Launcher: Immolation Trap,Rare,404752,teaches-ok,,working (audit),,,,,
 919376,Trap Mastery,Rare,1175781,standard,,working (audit),,,,,
 1363458,Trap Mastery,Rare,1013980,standard,,working (audit),,,,,
-982075,Trapsicle,Rare,1178844,standard,,working (audit),,,,,
+982075,Trapsicle,Rare,1178844,standard,,unverified,,,459-review-batch139.sql,,review batch 139: review batch 139: bonus against Frost Trap targets works
 270497,Treant Cultivation,Uncommon,201422,standard,,working (audit),,,,,
 852195,Tree of Wrath,Rare,404655,teaches-ok,,working (audit),,,,,
 979210,Trick Shots,Epic,132387,standard,,working (audit),,,,,
@@ -6199,7 +6199,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852252,Venomous Fury,Rare,404712,teaches-ok,,unverified,review batch 57: with the build the flat spell power share goes and per combo point SP+AP share and extra energy conversion come,,375-review-batch57.sql; patches/55-talent-fixes.ps1,,
 274418,Venomous Wound,Epic,201067,standard,,unverified,review batch 57: with the build the debuff ends after 3 Instant Poison hits and any bleed counts,,431-review-batch112.sql,,review batch 112: counts the elemental Overpowers
 1586130,Verdant Insight,Epic,201545,standard,,working (audit),,,,,
-979711,Versatile Power,Uncommon,1178722,standard,,working (audit),,,,,
+979711,Versatile Power,Uncommon,1178722,standard,,unverified,,,459-review-batch139.sql,,review batch 139: review batch 139: reaches the CoA Expose Weakness buff
 1180650,Victorious,Epic,201530,standard,,working (audit),,,,,
 270694,Victorious Charge,Epic,201611,standard,,working (audit),,,,,
 1574692,Victorious Stand,Epic,200714,standard,,working (audit),,,,,
@@ -6443,4 +6443,4 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1398225,Demoralizing Banner,Artifact,403538,teaches-ok,,unverified,"review batch 60: teaches Demoralizing Banner (2305062); no longer stacks with the other banner (live after a restart); with the build you can Intervene to it",,378-review-batch60.sql; patches/55-talent-fixes.ps1,,
 1359089,Improved Spell Reflection,,,,,unverified,,,425-review-batch106.sql,review batch 106: works (untested),
 1398182,Flourish,,,,,unverified,,,427-review-batch108.sql,review batch 108: awaiting in-game test,
-1588872,Blood Hunting,,,,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql; 448-review-batch128.sql,review batch 112: unverified; review batch 112: counts the elemental Kill Shots,review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike; review batch 128: Shredding Shot counts
+1588872,Blood Hunting,,,,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql; 448-review-batch128.sql; 459-review-batch139.sql,review batch 112: unverified; review batch 112: counts the elemental Kill Shots,review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike; review batch 128: Shredding Shot counts; review batch 139: review batch 139: counts Mongoose Bite rank 2
