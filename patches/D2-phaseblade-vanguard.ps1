@@ -40,8 +40,8 @@
 #   it is on (reworked after James's test, 18 Dec). Twin Strikes: 30 sec, off the global cooldown, 10 sec less per
 #   broken ward; leap at an enemy within 10 yards, and your next landed melee attack or ability is followed at once by a
 #   strike with each weapon (9990106, 9990092). Phase Swap interrupts only what a normal interrupt could, moves only
-#   free-moving creatures (not players, bosses, pets, totems, triggers, rooted or stunned creatures, or grip-immune
-#   ones), hits the target with a small Arcane blast (9990104) and taunts only that target for 3 sec (9990105).
+#   free-moving creatures (not players, bosses, pets, totems, triggers, rooted or stunned creatures, creatures that never
+#   move, training dummies, or grip-immune ones), hits the target with a small Arcane blast (9990104) and taunts only that target for 3 sec (9990105).
 #   Disrupting Pulse (James 19 Dec: one long cooldown, 3 min, no charges): every enemy within 10 yards of the target
 #   takes the small Arcane blast and gets 3 Phase Mark stacks, then every enemy within 40 yards carrying your mark has
 #   5% less chance to hit per stack (25% at 5, 10% on a boss) for 6 sec (9990098).
@@ -879,7 +879,16 @@ class spell_wcme_phase_swap : public SpellScript
         return creature && !WcmeVanguard::IsBoss(enemy) && !creature->IsTotem() && !creature->IsTrigger()
             && !creature->IsPet() && !creature->GetOwnerGUID() && !creature->GetCharmerGUID() && !creature->GetTransport() && !creature->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED)
             && !creature->HasAuraType(SPELL_AURA_MOD_ROOT) && !creature->GetVehicle() && !creature->GetVehicleKit()
-            && !creature->IsInFlight() && !creature->m_spellImmune[IMMUNITY_MECHANIC].count(MECHANIC_GRIP);
+            && !creature->IsInFlight() && !creature->m_spellImmune[IMMUNITY_MECHANIC].count(MECHANIC_GRIP)
+            && !creature->IsRooted() && !IsDummy(creature);
+    }
+
+    static bool IsDummy(Creature* creature)
+    {
+        std::string const& script = creature->GetScriptName();
+        return script == "npc_training_dummy" || script == "npc_target_dummy"
+            || creature->GetName().find("Dummy") != std::string::npos
+            || creature->GetName().find("Simulator") != std::string::npos;
     }
 
     void Register() override
