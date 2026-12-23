@@ -47096,3 +47096,166 @@ bool WcmeNamed(SpellInfo const* spell, char const* name)
 '@)
 )
 }
+
+# ---- Ability review, batch 112 group A (22 Dec 2026). Its sql/enchants file (431) holds the data half.
+# - The elemental pierces (Flamepierce, Icepierce, Stormpierce, Shadowpierce, Dawnpierce, Aetherpierce) count as
+#   Backstab and the elemental shreds (Aethershred, Duskshred, Lightshred, Flameshred, Snowshred, Stormshred) as Shred
+#   in the enchant scripts that look for the exact name: the Epic Elemental Assassin (978229) and its blades, Blind Rage
+#   and Edge of Fury (986237), Predator's Wrath (977803).
+# - Elemental Daggers (274687): a pierce also sets off the burst of the three daggers.
+Write-Host "Patch: ability review batch 112 group A (elemental pierces and shreds count as Backstab and Shred)"
+& {
+function Edit-B112A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B112A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @(@'
+bool WcmeNamed(SpellInfo const* spell, char const* name)
+{
+    if (!spell || !spell->SpellName[0])
+        return false;
+'@, @'
+bool WcmeNamed(SpellInfo const* spell, char const* name)
+{
+    if (!spell || !spell->SpellName[0])
+        return false;
+    // Wildcard (patch 55): the elemental pierces (913342-913413) and shreds (904240-904349) use the modifiers of
+    // Backstab and Shred, so they count as them (review batch 112).
+    if (spell->Id >= 913342 && spell->Id <= 913413 && std::strcmp(name, "Backstab") == 0)
+        return true;
+    if (spell->Id >= 904240 && spell->Id <= 904349 && std::strcmp(name, "Shred") == 0)
+        return true;
+'@)
+)
+
+Edit-B112A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+            damage->GetDamage() + damage->GetAbsorb() > 0 && WcmeB47I::Listed(WcmeB47I::BackstabAmbush, spell->Id) &&
+'@, @'
+            damage->GetDamage() + damage->GetAbsorb() > 0 &&
+            (WcmeB47I::Listed(WcmeB47I::BackstabAmbush, spell->Id) ||
+                (spell->Id >= 913342 && spell->Id <= 913413)) && // the elemental pierces (review batch 112)
+'@)
+)
+}
+
+# ---- Ability review, batch 112 group B (22 Dec 2026). Its sql/enchants file (431) holds the data half.
+# - Icesinger, Boltsinger, Shadesinger, Dawnsinger and Aethersinger Shot (138019 to 138023; every rank): the flat damage
+#   counts twice, after the weapon percentage, as their text says and as Flamesinger Shot does since batch 44 (it
+#   counted 1.5 times).
+# - All six elemental Kill Shots set off Pyroshot's Fiery Shrapnel (284162). For Unrelenting Wrath (965288) they count
+#   as Kill Shot: they send the pet in, and Frenzy Shot resets their cooldown.
+# - The six elemental Overpowers (Manachaser, Voidchaser, Dawnchaser, Flamechaser, Frostchaser, Stormchaser; 50081 to
+#   50086) give Heavyweight's second stack (273378) and can cause Venomous Wound (274418), like Overpower.
+Write-Host "Patch: ability review batch 112 group B (elemental Kill Shots and Overpowers)"
+& {
+function Edit-B112B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B112B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+        static std::unordered_set<uint32> const doubleStack = { 7384, 1107384, 5308,
+'@, @'
+        // 907620 to 907720: the elemental Overpowers (review batch 112)
+        static std::unordered_set<uint32> const doubleStack = { 7384, 1107384,
+            907620, 907640, 907660, 907680, 907700, 907720, 5308,
+'@),
+    @(@'
+    { 910660, 910666, 0.0f, 2.0f }
+};
+'@, @'
+    { 910660, 910666, 0.0f, 2.0f },
+    // the other elemental Kill Shots (review batch 112)
+    { 910680, 910686, 0.0f, 2.0f },
+    { 910700, 910706, 0.0f, 2.0f },
+    { 910720, 910726, 0.0f, 2.0f },
+    { 910740, 910746, 0.0f, 2.0f },
+    { 910760, 910766, 0.0f, 2.0f }
+};
+'@),
+    @(@'
+static constexpr float RadianceHealPower = 0.2f;
+'@, @'
+// Wildcard (patch 55): the elemental Kill Shots, 910660 (Flamesinger Shot) to 910766 (Aethersinger Shot), seven ranks
+// each (review batch 112).
+constexpr bool IsElementalKillShot(uint32 id)
+{
+    return id >= 910660 && id <= 910766 && (id - 910660) % 20 < 7;
+}
+static constexpr float RadianceHealPower = 0.2f;
+'@),
+    @(@'
+                (!imbued && WcmeB51Q::IsOneOf(WcmeB51Q::ChimeraAndKillShots, shot->Id))))
+'@, @'
+                (!imbued && (WcmeB51Q::IsOneOf(WcmeB51Q::ChimeraAndKillShots, shot->Id) ||
+                    WcmeB51Q::IsElementalKillShot(shot->Id)))))
+'@),
+    @(@'
+static constexpr std::array<uint32, 79> VenomousWoundStrikes = { {
+'@, @'
+static constexpr std::array<uint32, 85> VenomousWoundStrikes = { {
+    907620, 907640, 907660, 907680, 907700, 907720, // the elemental Overpowers (review batch 112)
+'@)
+)
+
+Edit-B112B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+constexpr std::array<uint32, 8> FRENZY_SHOT_RANKS = {
+'@, @'
+// Wildcard (patch 55): the elemental Kill Shots, Flamesinger to Aethersinger Shot, seven ranks each (review batch 112)
+constexpr std::array<uint32, 6> ELEMENTAL_KILL_SHOTS = { 910660, 910680, 910700, 910720, 910740, 910760 };
+constexpr uint32 ELEMENTAL_KILL_SHOT_RANKS = 7;
+
+constexpr bool WcmeIsElementalKillShot(uint32 id)
+{
+    for (uint32 first : ELEMENTAL_KILL_SHOTS)
+        if (id >= first && id < first + ELEMENTAL_KILL_SHOT_RANKS)
+            return true;
+    return false;
+}
+constexpr std::array<uint32, 8> FRENZY_SHOT_RANKS = {
+'@),
+    @(@'
+        if (WcmeNamed(spell, "Kill Shot"))
+'@, @'
+        if (WcmeNamed(spell, "Kill Shot") || (spell && WcmeIsElementalKillShot(spell->Id)))
+'@),
+    @(@'
+            if (Player* player = owner->ToPlayer(); player && target && target->HealthBelowPct(20))
+                for (uint32 rank : KILL_SHOT_RANKS)
+                    if (player->HasSpellCooldown(rank))
+                        player->RemoveSpellCooldown(rank, true);
+'@, @'
+            if (Player* player = owner->ToPlayer(); player && target && target->HealthBelowPct(20))
+            {
+                for (uint32 rank : KILL_SHOT_RANKS)
+                    if (player->HasSpellCooldown(rank))
+                        player->RemoveSpellCooldown(rank, true);
+                for (uint32 first : ELEMENTAL_KILL_SHOTS)
+                    for (uint32 rank = first; rank < first + ELEMENTAL_KILL_SHOT_RANKS; ++rank)
+                        if (player->HasSpellCooldown(rank))
+                            player->RemoveSpellCooldown(rank, true);
+            }
+'@)
+)
+}

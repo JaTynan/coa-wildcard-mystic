@@ -252,6 +252,18 @@ void Load()
         else if (name.ends_with(" Rake") && spell->SpellFamilyName == SPELLFAMILY_DRUID &&
             (spell->SpellFamilyFlags[0] & 0x1000))
             name = "Rake";
+        // The elemental Kill Shots, such as Icesinger Shot, and Overpowers, such as Frostchaser (review batch 112).
+        else if (name.ends_with("singer Shot") && spell->SpellFamilyName == SPELLFAMILY_HUNTER &&
+            (spell->SpellFamilyFlags[1] & 0x800000))
+            name = "Kill Shot";
+        else if (name.ends_with("chaser") && spell->SpellFamilyName == SPELLFAMILY_WARRIOR &&
+            (spell->SpellFamilyFlags[0] & 0x4))
+            name = "Overpower";
+        // The elemental pierces count as Backstab and the elemental shreds as Shred (review batch 112).
+        else if (id >= 913342 && id <= 913413)
+            name = "Backstab";
+        else if (id >= 904240 && id <= 904349)
+            name = "Shred";
         if (auto const itr = abilityByName.find(std::string(name)); itr != abilityByName.end())
         {
             AbilityBySpell[id] = itr->second;

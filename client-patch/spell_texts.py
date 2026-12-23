@@ -251,3 +251,21 @@ def reign_of_dread_text(client_text):
 
 
 TEXTS.update({spell: {170: reign_of_dread_text} for spell in REIGN_OF_DREAD_RANKS})
+
+# Shred, Backstab and the elemental copies of Shred (review batch 112): the strike multiplies its flat damage by its weapon
+# percentage too, as in the original game, while the client's text showed the flat part once.
+SHREDS = (5221, 5222, 6800, 8992, 9829, 9830, 27001, 27002, 48571, 48572) + tuple(
+    first + rank for first in range(904240, 904341, 20) for rank in range(10))
+BACKSTABS = (53, 2589, 2590, 2591, 8721, 11279, 11280, 11281, 25300, 26863, 48656, 48657)
+
+
+def shred_text(client_text):
+    return replace_once(client_text, 'plus $s1', 'plus ${$m1*$m3/100}')
+
+
+def backstab_text(client_text):
+    return replace_once(client_text, 'plus $m1', 'plus ${$m1*$m2/100}')
+
+
+TEXTS.update({spell: {170: shred_text} for spell in SHREDS})
+TEXTS.update({spell: {170: backstab_text} for spell in BACKSTABS})
