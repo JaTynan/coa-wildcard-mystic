@@ -62545,3 +62545,497 @@ Edit-B157B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 158 group A (25 Dec 2026). Its sql/enchants file (478) binds the scripts below.
+# - Drain Soul: the bonus below 25% health is decided at every tick, not once when the channel starts, for every copy and
+#   caster. The stock ranks deal three times (not four) to players, as their text says. Darkmaster keeps its three times.
+#   A target that dies while a CoA rank drains it gives a Soul Shard only if it gives experience or honor.
+# - Soul Erosion (1180480): the next Drain Soul deals 300% more damage (500% more below 25% health, in place of Drain
+#   Soul's own bonus there), and Haunt, Unstable Affliction and Shadow Embrace stand still on a drained target.
+# - Drain Life: Dark Harvest (1180951) raises the next Drain Life by 5% per stack and is spent by it.
+# - Curse of Weakness: the stock curse and shouts lower all attack power, the CoA ones melee attack power. The core only
+#   compared auras of one kind, so a weaker one could replace a stronger one.
+# - Languish (978755): Curse of Weakness and Curse of Exhaustion drain a player's energy and rage; a dispelled Curse of
+#   Exhaustion slows.
+# - Curse of the Elements: its resistance loss no longer adds up between a stock and a CoA copy (or Veil of Shadows).
+# - Death Coil: it can critically hit on every rank, which Critical and Brutal Death Coil need. Only stock rank 6 could.
+#   With Agonizing Coil (1180470) it no longer causes horror, and it applies your own rank of Curse of Agony.
+Write-Host "Patch: ability review batch 158 group A (Drain Soul, Drain Life, Death Coil, Warlock curses)"
+& {
+function Edit-B158A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B158A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @(@'
+            // Drain Soul - increased damage for targets under 25 % HP
+            if (spellProto->SpellFamilyFlags[0] & 0x00004000)
+                if (!victim->HealthAbovePct(25))
+                    DoneTotalMod *= 4;
+'@, @'
+            // Wildcard (patch 55): Drain Soul's bonus below 25% health is decided at every tick, in
+            // wcme_kit_damage_hooks (review batch 158).
+'@),
+    @(@'
+            if (!IsHighestExclusiveAuraEffect(aura->GetSpellInfo(), aurEff->GetAuraType(), aurEff->GetAmount(), aura->GetEffectMask(), removeOtherAuraApplications))
+                return false;
+
+    return true;
+'@, @'
+        {
+            if (!IsHighestExclusiveAuraEffect(aura->GetSpellInfo(), aurEff->GetAuraType(), aurEff->GetAmount(), aura->GetEffectMask(), removeOtherAuraApplications))
+                return false;
+            // Wildcard (patch 55): attack power and melee attack power debuffs are compared too: Curse of Weakness and
+            // the demoralizing shouts use the one or the other (review batch 158).
+            AuraType const type = aurEff->GetAuraType();
+            if (aurEff->GetAmount() < 0 &&
+                (type == SPELL_AURA_MOD_ATTACK_POWER || type == SPELL_AURA_ASCENSION_MOD_ATTACK_POWER_FLAT) &&
+                !IsHighestExclusiveAuraEffect(aura->GetSpellInfo(), type == SPELL_AURA_MOD_ATTACK_POWER ?
+                    SPELL_AURA_ASCENSION_MOD_ATTACK_POWER_FLAT : SPELL_AURA_MOD_ATTACK_POWER, aurEff->GetAmount(),
+                    aura->GetEffectMask(), removeOtherAuraApplications))
+                return false;
+        }
+
+    return true;
+'@)
+)
+Edit-B158A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(@'
+    if (GetMiscValue() == SPELL_SCHOOL_MASK_NORMAL)
+    {
+        // Keep area-aura sources active, but apply only the strongest grouped armor contribution.
+        // On removal, the same delta restores the next strongest remaining source.
+        int32 groupAmount = target->GetHighestExclusiveSameEffectSpellGroupValue(this, GetAuraType(),
+            true, SPELL_SCHOOL_MASK_NORMAL);
+'@, @'
+    // Wildcard (patch 55): and only the strongest Curse of the Elements or Veil of Shadows (review batch 158).
+    bool const elementsCurse = GetSpellInfo()->SpellFamilyName == SPELLFAMILY_WARLOCK &&
+        (GetSpellInfo()->SpellFamilyFlags[1] & 0x200);
+    if (GetMiscValue() == SPELL_SCHOOL_MASK_NORMAL || elementsCurse)
+    {
+        // Keep area-aura sources active, but apply only the strongest grouped armor contribution.
+        // On removal, the same delta restores the next strongest remaining source.
+        int32 groupAmount = target->GetHighestExclusiveSameEffectSpellGroupValue(this, GetAuraType(),
+            true, GetMiscValue());
+'@)
+)
+Edit-B158A 'core/src/server/game/Spells/SpellInfoCorrections.cpp' @(
+    , @(@'
+        6789,  // Warlock - Death Coil (Rank 1)
+        17925, // Warlock - Death Coil (Rank 2)
+        17926, // Warlock - Death Coil (Rank 3)
+        27223, // Warlock - Death Coil (Rank 4)
+        47859, // Warlock - Death Coil (Rank 5)
+        71838, // Drain Life - Bryntroll Normal
+'@, @'
+        1106789, // Wildcard (patch 55): the CoA Death Coil can crit, as the stock one does (review batch 158)
+        1117925,
+        1117926,
+        1127223,
+        1147859,
+        1147860
+        }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx2 &= ~SPELL_ATTR2_CANT_CRIT;
+    });
+
+    ApplySpellFix({
+        71838, // Drain Life - Bryntroll Normal
+'@)
+)
+Edit-B158A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+// - Darkmaster (983180): Drain Soul's own bonus below 25% health (4 times, in the core) is cut to 3 times; Drain Life
+//   ticks can critically hit
+'@, @'
+// - Drain Soul: its bonus below 25% health, at every tick (review batch 158). 4 times; 3 times with Darkmaster (983180),
+//   and for the stock ranks against players. Soul Erosion's channel (1180487): 4 times, 6 below 25% health.
+// - Darkmaster: Drain Life ticks can critically hit
+'@),
+    @(@'
+    wcme_kit_damage_hooks() : UnitScript("wcme_kit_damage_hooks", true, { UNITHOOK_ON_AFTER_AURA_EFFECT_CALCULATE_AMOUNT,
+        UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK, UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    void OnAfterAuraEffectCalculateAmount(AuraEffect const* effect, Unit* caster, int32& amount) override
+    {
+        if (!caster || effect->GetAuraType() != SPELL_AURA_PERIODIC_DAMAGE || !WcmeIsDrainSoul(effect->GetSpellInfo()) ||
+            !caster->HasAura(983180))
+            return;
+        Unit* target = effect->GetBase()->GetUnitOwner();
+        if (target && !target->HealthAbovePct(25))
+            amount = amount * 3 / 4;
+    }
+'@, @'
+    wcme_kit_damage_hooks() : UnitScript("wcme_kit_damage_hooks", true, { UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK,
+        UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+
+    static uint32 DrainSoulTimes(Unit const* target, Unit const* attacker, SpellInfo const* spellInfo)
+    {
+        bool const low = !target->HealthAbovePct(25);
+        if (attacker->HasAura(1180487))
+            return low ? 6 : 4;
+        if (!low)
+            return 1;
+        bool const stockOnPlayer = target->IsPlayer() && spellInfo->GetFirstRankSpell()->Id == 1120;
+        return stockOnPlayer || attacker->HasAura(983180) ? 3 : 4;
+    }
+'@),
+    @(@'
+        if (WcmeIsDrainLife(spellInfo) && attacker->HasAura(983180))
+        {
+            SpellSchoolMask const school
+'@, @'
+        if (WcmeIsDrainSoul(spellInfo))
+        {
+            damage *= DrainSoulTimes(target, attacker, spellInfo);
+            return;
+        }
+        if (WcmeIsDrainLife(spellInfo) && attacker->HasAura(983180))
+        {
+            SpellSchoolMask const school
+'@)
+)
+Edit-B158A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 158 group A (Warlock Affliction).
+namespace WcmeB158A
+{
+static constexpr uint32 SoulErosion = 1180480;
+static constexpr uint32 SoulErosionReady = 1180481;
+static constexpr uint32 SoulErosionChannel = 1180487;
+static constexpr uint32 DarkHarvestStacks = 1180951;
+static constexpr uint32 Languish = 978755;
+static constexpr uint32 LanguishDrain = 978756;
+static constexpr uint32 LanguishSlow = 1195521;
+static constexpr uint32 AgonizingCoil = 1180470;
+
+// Haunt, Unstable Affliction and Shadow Embrace.
+bool KeptBySoulErosion(SpellInfo const* spell)
+{
+    return spell->SpellFamilyName == SPELLFAMILY_WARLOCK && ((spell->SpellFamilyFlags[1] & (0x40000 | 0x100)) ||
+        (spell->SpellName[0] && !std::strcmp(spell->SpellName[0], "Shadow Embrace")));
+}
+
+void MoveDurations(Unit* target, ObjectGuid caster, int32 ms)
+{
+    for (auto const& [id, application] : target->GetAppliedAuras())
+    {
+        Aura* aura = application->GetBase();
+        if (aura->GetCasterGUID() != caster || aura->GetDuration() <= 0 || !KeptBySoulErosion(aura->GetSpellInfo()))
+            continue;
+        aura->SetDuration(std::max(1, aura->GetDuration() + ms));
+        // The tick count is limited by the aura's own length, so an extended one starts counting again.
+        if (ms > 0)
+            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+                if (AuraEffect* effect = aura->GetEffect(i))
+                    effect->ResetPeriodic();
+    }
+}
+
+// The rank of Curse of Agony you know, stock or CoA, else the CoA rank for your level.
+uint32 AgonyRank(Unit const* caster)
+{
+    Player const* player = caster->ToPlayer();
+    uint32 byLevel = 1100980;
+    uint32 known = 0;
+    uint32 knownLevel = 0;
+    for (uint32 first : { 980u, 1100980u })
+        for (uint32 rank = first; rank; rank = sSpellMgr->GetNextSpellInChain(rank))
+        {
+            SpellInfo const* info = sSpellMgr->GetSpellInfo(rank);
+            if (!info)
+                continue;
+            if (player && player->HasSpell(rank) && info->SpellLevel >= knownLevel)
+            {
+                known = rank;
+                knownLevel = info->SpellLevel;
+            }
+            if (first == 1100980 && info->SpellLevel <= caster->GetLevel())
+                byLevel = rank;
+        }
+    return known ? known : byLevel;
+}
+}
+
+// Every Drain Soul: Soul Erosion's channel and its standing debuffs, and no Soul Shard from a worthless kill.
+class spell_wcme_b158a_drain_soul : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b158a_drain_soul);
+
+    bool _keeps = false;
+
+    void HandleApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        if (caster->HasAura(WcmeB158A::SoulErosionReady))
+        {
+            int32 const length = GetDuration() + 500;
+            caster->m_Events.AddEventAtOffset([caster, length]()
+            {
+                caster->RemoveAurasDueToSpell(WcmeB158A::SoulErosionReady);
+                if (Aura* channel = caster->AddAura(WcmeB158A::SoulErosionChannel, caster))
+                    channel->SetDuration(length);
+            }, 1ms);
+        }
+        else
+            caster->RemoveAurasDueToSpell(WcmeB158A::SoulErosionChannel);
+        _keeps = caster->HasAura(WcmeB158A::SoulErosion);
+        if (_keeps)
+            WcmeB158A::MoveDurations(GetTarget(), caster->GetGUID(), aurEff->GetAmplitude());
+    }
+
+    void HandleTick(AuraEffect const* aurEff)
+    {
+        if (_keeps)
+            WcmeB158A::MoveDurations(GetTarget(), GetCasterGUID(), aurEff->GetAmplitude());
+    }
+
+    // The part of the last tick that did not pass is taken back.
+    void HandleRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+    {
+        if (_keeps)
+            WcmeB158A::MoveDurations(GetTarget(), GetCasterGUID(), -aurEff->GetPeriodicTimer());
+    }
+
+    void HandleShard(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player || !player->isHonorOrXPTarget(GetTarget()))
+            PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b158a_drain_soul::HandleApply, EFFECT_ALL,
+            SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b158a_drain_soul::HandleTick, EFFECT_ALL,
+            SPELL_AURA_PERIODIC_DAMAGE);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b158a_drain_soul::HandleRemove, EFFECT_ALL,
+            SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+        OnEffectRemove += AuraEffectRemoveFn(spell_wcme_b158a_drain_soul::HandleShard, EFFECT_ALL,
+            SPELL_AURA_CHANNEL_DEATH_ITEM, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Every Drain Life: Dark Harvest's stacks raise the whole channel and are spent when it starts.
+class spell_wcme_b158a_drain_life : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b158a_drain_life);
+
+    int32 _harvest = -1;
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        if (_harvest < 0)
+        {
+            Unit* caster = GetCaster();
+            AuraEffect const* stacks = caster ? caster->GetAuraEffect(WcmeB158A::DarkHarvestStacks, EFFECT_0) : nullptr;
+            _harvest = stacks ? stacks->GetAmount() : 0;
+        }
+        AddPct(amount, _harvest);
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        // One moment later, so that every target of Unbounded Drain Life counts the same stacks.
+        if (caster && _harvest > 0)
+            caster->m_Events.AddEventAtOffset([caster]()
+            {
+                caster->RemoveAurasDueToSpell(WcmeB158A::DarkHarvestStacks);
+            }, 1ms);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_b158a_drain_life::CalcAmount, EFFECT_0,
+            SPELL_AURA_PERIODIC_LEECH);
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b158a_drain_life::HandleApply, EFFECT_0,
+            SPELL_AURA_PERIODIC_LEECH, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Languish: Curse of Weakness and Curse of Exhaustion on a player.
+class spell_wcme_b158a_languish_curse : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b158a_languish_curse);
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        if (caster && GetTarget()->IsPlayer() && caster->HasAura(WcmeB158A::Languish))
+            caster->AddAura(WcmeB158A::LanguishDrain, GetTarget());
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        if (!target->IsPlayer())
+            return;
+        target->RemoveAurasDueToSpell(WcmeB158A::LanguishDrain, GetCasterGUID());
+        Unit* caster = GetCaster();
+        if (caster && (GetSpellInfo()->SpellFamilyFlags[0] & 0x400000) && caster->HasAura(WcmeB158A::Languish) &&
+            GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_ENEMY_SPELL)
+            caster->CastSpell(target, WcmeB158A::LanguishSlow, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b158a_languish_curse::HandleApply, EFFECT_0, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b158a_languish_curse::HandleRemove, EFFECT_0, SPELL_AURA_ANY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 978756: a tenth of the most energy and rage the target can hold.
+class spell_wcme_b158a_languish_drain : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b158a_languish_drain);
+
+    void HandleTick(AuraEffect const* /*aurEff*/)
+    {
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        for (Powers power : { POWER_ENERGY, POWER_RAGE })
+            if (int32 const tenth = int32(target->GetMaxPower(power) / 10))
+                target->ModifyPower(power, -tenth);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b158a_languish_drain::HandleTick, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+// Death Coil with Agonizing Coil: no horror (its only aura).
+class spell_wcme_b158a_death_coil : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b158a_death_coil);
+
+    void HandleHorror(SpellEffIndex /*effIndex*/)
+    {
+        if (GetCaster()->HasAura(WcmeB158A::AgonizingCoil))
+            PreventHitAura();
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b158a_death_coil::HandleHorror, EFFECT_1, SPELL_EFFECT_APPLY_AURA);
+    }
+};
+
+// Agonizing Coil: its rules decide when; the curse is your own rank instead of the first.
+class spell_wcme_b158a_agonizing_coil : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b158a_agonizing_coil);
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* target = eventInfo.GetActionTarget();
+        if (target && target != GetTarget() && target->IsAlive())
+            GetTarget()->CastSpell(target, WcmeB158A::AgonyRank(GetTarget()), true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b158a_agonizing_coil::HandleProc, EFFECT_2,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b158a_drain_soul);
+    RegisterSpellScript(spell_wcme_b158a_drain_life);
+    RegisterSpellScript(spell_wcme_b158a_languish_curse);
+    RegisterSpellScript(spell_wcme_b158a_languish_drain);
+    RegisterSpellScript(spell_wcme_b158a_death_coil);
+    RegisterSpellScript(spell_wcme_b158a_agonizing_coil);
+'@)
+)
+}
+
+# ---- Ability review, batch 158 group B (25 Dec 2026). Its sql/enchants file (478) holds the data half.
+# - Improved Felhunter: rank 1 of the CoA talent (1154037) returned 8 percent of the Felhunter's mana per Shadow Bite,
+#   the share of rank 2. Each rank gives its own number now, and a stock and a CoA talent both count.
+# - Banish (710, CoA 1100710): the stock and CoA versions share the one target you may have, and any rank or version
+#   you cast on a target you banished ends that Banish.
+Write-Host "Patch: ability review batch 158 group B (Improved Felhunter, Banish)"
+& {
+function Edit-B158B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B158B 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @(@'
+                                if (AuraEffect* aurEff = owner->GetAuraEffect(SPELL_AURA_ADD_FLAT_MODIFIER, SPELLFAMILY_WARLOCK, 214, 0))
+                                {
+                                    int32 bp0 = aurEff->GetId() == 54037 ? 4 : 8;
+                                    m_caster->CastCustomSpell(m_caster, 54425, &bp0, nullptr, nullptr, true);
+                                }
+'@, @'
+                                // Wildcard (patch 55): Improved Felhunter by rank, stock and CoA (review batch 158).
+                                int32 bp0 = 0;
+                                for (AuraEffect const* mod : owner->GetAuraEffectsByType(SPELL_AURA_ADD_FLAT_MODIFIER))
+                                {
+                                    if (mod->GetId() == 54037 || mod->GetId() == 1154037)
+                                        bp0 += 4;
+                                    else if (mod->GetId() == 54038 || mod->GetId() == 1154038)
+                                        bp0 += 8;
+                                }
+                                if (bp0)
+                                    m_caster->CastCustomSpell(m_caster, 54425, &bp0, nullptr, nullptr, true);
+'@)
+)
+Edit-B158B 'core/src/server/scripts/Spells/spell_warlock.cpp' @(
+    , @(@'
+            if (Aura* banishAura = target->GetAura(GetSpellInfo()->Id, GetCaster()->GetGUID()))
+            {
+                banishAura->Remove();
+            }
+'@, @'
+            // Wildcard (patch 55): any rank, stock or CoA (review batch 158)
+            for (uint32 banish : { 710u, 18647u, 1100710u, 1118647u })
+                if (Aura* banishAura = target->GetAura(banish, GetCaster()->GetGUID()))
+                    banishAura->Remove();
+'@)
+)
+Edit-B158B 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    , @(@'
+    SpellSpecificType spec = GetSpellInfo()->GetSpellSpecific();
+    // spell with single target specific types
+'@, @'
+    // Wildcard (patch 55): so do the stock and the CoA Banish (review batch 158).
+    auto const isBanish = [](uint32 id) { return id == 710 || id == 18647 || id == 1100710 || id == 1118647; };
+    if (isBanish(GetId()) && isBanish(aura->GetId()))
+        return true;
+
+    SpellSpecificType spec = GetSpellInfo()->GetSpellSpecific();
+    // spell with single target specific types
+'@)
+)
+}
