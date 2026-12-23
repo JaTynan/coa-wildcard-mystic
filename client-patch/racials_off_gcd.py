@@ -85,16 +85,23 @@ if '--original-texts' not in args[:-1]:
 at = args.index('--original-texts')
 originals = OriginalTexts(args[at + 1:])
 del args[at:]
-unknown = [spell for spell, cols in racials.TEXTS.items() if any(callable(new) for new in cols.values())
-           and originals.string(spell, 170) is None]
-if unknown:
-    raise SystemExit(f'no original text for spells whose text we edit: {unknown[:10]}')
+skipped = set()
 
 
-def client_text(spell, col):
-    """The client's own words, or the current patch's for a spell only the patch has."""
+def spell_text(spell, col):
+    """The spell's text with our edit. An edit that no longer fits the client's words (a CoA client update reworded or
+    dropped the spell) is left out and named at the end, so it can't stop the rest of the patch."""
     words = originals.string(spell, col)
-    return spells.string(spells.rows[spell][col]) if words is None else words
+    if words is None:  # only the patch has it: its words may already be edited
+        words = spells.string(spells.rows[spell][col])
+        if callable(racials.TEXTS.get(spell, {}).get(col)):
+            skipped.add(spell)
+            return words
+    try:
+        return text(spell, col, words)
+    except AssertionError:
+        skipped.add(spell)
+        return words
 
 
 spells = Dbc(args[0])
@@ -102,10 +109,12 @@ rows = [custom_spells.with_icon(usable_in_metamorphosis(usable_while_mounted(usa
     off_gcd(spells.rows[spell])))))), spells.rows)) for spell in sorted(spells.rows) if spell not in custom_spells.SPELLS]
 rows += [custom_spells.row(spell, spells.fields) for spell in sorted(custom_spells.SPELLS)]  # our buff icons
 write_dbc('Spell.dbc', rows, spells.fields, lambda rec, col: custom_spells.string_of(rec[0], col)
-          if rec[0] in custom_spells.SPELLS else text(rec[0], col, client_text(rec[0], col)))
+          if rec[0] in custom_spells.SPELLS else spell_text(rec[0], col))
 icon_rows, icon_string = custom_spells.icon_dbc(Dbc(args[1]))
 write_dbc('SpellIcon.dbc', icon_rows, 2, icon_string, string_cols={1})
 write_mpq(args[2] if len(args) > 2 else 'patch-ZZW.MPQ', [('DBFilesClient\\Spell.dbc', open('Spell.dbc', 'rb').read()),
                                                        ('DBFilesClient\\SpellIcon.dbc', open('SpellIcon.dbc', 'rb').read())]
           + charge_files + card_files + addon_files + visual_files + family_files + icon_files)
 print(f'{sum(1 for s in OFF_GCD if s in spells.rows)} racials off the global cooldown; {len(rows)} spells in all.')
+if skipped:
+    print(f'{len(skipped)} text edit(s) skipped, the client words no longer fit: {", ".join(map(str, sorted(skipped)))}')

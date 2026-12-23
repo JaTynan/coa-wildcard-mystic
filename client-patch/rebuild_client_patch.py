@@ -46,7 +46,7 @@ CLIENT_TABLES = ['SpellIcon', 'SpellCharges', 'SpellChargesCategory', 'SpellVisu
 def client_file(archives, name):
     """The client's own copy of a file, from the first archive (other than our patch) that has it, or None."""
     for path in archives:
-        if path.name.lower() == PATCH.lower():
+        if path.name.lower().startswith('patch-zzw'):  # ours, or a copy of it someone kept beside it
             continue
         try:
             archive = wildcard_mpq.Archive(path)
@@ -140,6 +140,8 @@ def main():
         if run.returncode != 0:
             raise SystemExit('racials_off_gcd.py failed: ' + (run.stderr or run.stdout).strip().splitlines()[-1])
 
+        skipped = ''.join(f' WARNING: {line}.' for line in run.stdout.splitlines() if 'text edit(s) skipped' in line)
+
         ui_files, ui_notes = bug_report_ui.files(lambda name: client_file(archives, name))
         for note in ui_notes:
             print('Bug report window: ' + note)
@@ -184,7 +186,7 @@ def main():
         built.close()
         shutil.copyfile(new_path, args.out)
         print(f'Client patch rebuilt: {new_spells} spells, {len(custom_cards.CARDS)} custom cards, '
-              f'{len(new_files)} files, {os.path.getsize(args.out) / 1048576:.1f} MB.')
+              f'{len(new_files)} files, {os.path.getsize(args.out) / 1048576:.1f} MB.{skipped}')
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

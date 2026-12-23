@@ -75,10 +75,15 @@ class RebuildTwice(unittest.TestCase):
     def test_it_refuses_to_run_without_the_clients_words(self):
         self.assertIn("--original-texts", self.rebuild().stderr)
 
-    def test_an_edit_of_a_spell_the_client_lacks_is_named(self):
-        run = self.rebuild("area52.dbc")
-        self.assertNotEqual(run.returncode, 0)
-        self.assertIn(str(REPLACED), run.stderr)
+    def test_a_reworded_spell_loses_only_its_own_edit(self):
+        spell_dbc(self.folder / "client.dbc", {REPLACED: "Deals six hits.", EXTENDED: "Spreads.", PLAIN: "Plain."})
+        for _ in range(2):
+            run = self.rebuild("client.dbc", "area52.dbc")
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertIn(f"1 text edit(s) skipped, the client words no longer fit: {REPLACED}", run.stdout)
+        built = OriginalTexts([self.folder / "patch.dbc"])
+        self.assertEqual(built.string(REPLACED, DESCRIPTION), "Deals six hits.")
+        self.assertEqual(built.string(EXTENDED, DESCRIPTION), "Spreads. Our line.")
 
     def test_the_area_52_spells_are_found_in_their_own_folder(self):
         self.assertIsNone(area52_spells(self.folder))
