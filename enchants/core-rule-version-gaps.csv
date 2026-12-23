@@ -2,7 +2,7 @@ enchant,effect,rule,event,enchant_name,listed,learnable_versions_missing,status
 63092,0,0,cast,Glyph of Arcane Barrage,3,44425,to review
 118070,0,0,cast,Glyph of Seal of Command,3,1120271 1153407 1153408,to review
 118515,0,0,cast,Glyph of Revenge,9,1106572,to review
-118604,0,0,cast,Glyph of Rune Strike,1,1156815,to review
+118604,0,0,cast,Glyph of Rune Strike,1,1156815,covered by rule 200 in file 452
 118700,0,0,cast,Glyph of Arcane Barrage,5,1144425,to review
 270272,0,0,cast,Battlemage,8,1130451,to review
 270272,1,0,cast,Battlemage,16,1100133,to review

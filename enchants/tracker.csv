@@ -4113,7 +4113,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118027,Glyph of Rip,Uncommon,202601,standard,,working (audit),,,,,
 63273,Glyph of Riptide,Rare,554248,standard,,working (audit),,,,,
 118770,Glyph of Riptide,Uncommon,202900,standard,,working (audit),,,,,
-118604,Glyph of Rune Strike,Uncommon,202844,standard,,working (audit),,,,,
+118604,Glyph of Rune Strike,Uncommon,202844,standard,,unverified,,,452-review-batch132.sql,,review batch 132: review batch 132: its damage reduction also counts the CoA Rune Strike
 118632,Glyph of Rune Tap,Uncommon,202853,standard,,working (audit),,,,,
 56801,Glyph of Rupture,Rare,554127,standard,,working (audit),,,,,
 118393,Glyph of Rupture,Uncommon,202771,standard,,working (audit),,,,,

@@ -461,3 +461,32 @@ def icy_talons_own_haste(client_text):
 
 
 TEXTS.update({55610: {187: icy_talons_ally_buff}, 1155610: {170: icy_talons_own_haste}})
+
+# Review batch 132 group A. Anti-Magic Shell's rage was given as a fifth of the damage absorbed; the server gives 1 rage per
+# 50 absorbed (its number counts tenths of a point). The CoA copy speaks of runic power, which a Hero gets as rage. The CoA
+# Runic Power Mastery raises both maximums.
+
+
+def anti_magic_shell_rage(client_text):
+    return replace_once(client_text, '20% of the absorbed damage by Anti-Magic Shell is granted as additional rage.',
+                        'You gain 1 rage for every 50 damage it absorbs.')
+
+
+def coa_anti_magic_shell_rage(client_text):
+    return replace_once(client_text, 'additional runic power.', '1 rage for every 50 damage absorbed.')
+
+
+def runic_power_and_rage(client_text):
+    return replace_once(client_text, 'maximum Runic Power', 'maximum Runic Power and rage')
+
+
+TEXTS.update({48707: {170: anti_magic_shell_rage}, 1148707: {170: coa_anti_magic_shell_rage}})
+TEXTS.update({spell: {170: runic_power_and_rage} for spell in (1149455, 1150147)})
+
+
+# Bone Shield loses at most one bone every 2 seconds, as in the original game; the text did not say so.
+def bone_shield_pace(client_text):
+    return replace_once(client_text, 'consumes 1 bone.', 'consumes 1 bone, at most one every 2 sec.')
+
+
+TEXTS.update({spell: {170: bone_shield_pace} for spell in (49222, 1149222)})
