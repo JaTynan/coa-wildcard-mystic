@@ -5,7 +5,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 283200,Scorched Ground,Epic,202062,needs-code,other placeholder,unverified,review batch 90: casts your known Flamestrike (next build),911162,408-review-batch90.sql; patches/55-talent-fixes.ps1,,not tested since review batch 90
 81508,Arcane Synergy,Epic,1176060,needs-code,leftover,live,"linked to working twin, own duplicate effect removed (spell_dbc)",282080,004-twin-links-dedup.sql,,
 81497,Atonement,Legendary,1176054,needs-code,leftover,live,linked to working twin,270631,003-twin-links-close.sql,,
-965311,Endless Agony ,Legendary,1178491,needs-code,leftover,live,"linked to working twin, own duplicate effect removed (spell_dbc)",272691,004-twin-links-dedup.sql,,
+965311,Endless Agony ,Legendary,1178491,needs-code,leftover,unverified,own effect; no longer linked to its twin,,439-review-batch119.sql,,review batch 119: own effect instead of the Epic's
 978709,Master of Arms,Epic,1178704,needs-code,leftover,unverified,review batch 32: own effect (978710 stacks when the Strength of Arms follow-up procs); twin link removed; needs the build,,351-review-batch32.sql; patches/55-talent-fixes.ps1,,
 1585291,Sacred Unity,Epic,201232,needs-code,leftover,live,"linked to working twin, own duplicate effect removed (spell_dbc)",965411,004-twin-links-dedup.sql,,
 978227,Arcane Gunslinger,Legendary,1178692,needs-code,modifier on a placeholder,unverified,"twin 274586 for Arcane Shot; Auto Shot buff (2 s) and Arcane Shelling from file 318; Shelling bonus and the Agility clause (Physical 25%, James 14 Dec) by patch 55 review batch 3; needs the build",274586,004-twin-links-dedup.sql; 318-review-batch3-coefficients.sql; patches/55-talent-fixes.ps1,,
@@ -356,7 +356,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997082,Desolate Wind Bolt,Epic,132680,needs-code,transform,live,teaches working Desolate Wind Bolt (997083) instead (transform),,008-teach-namesakes.sql,,
 997121,Devastating Pound,Epic,134871,needs-code,transform,live,teaches working Devastating Pound (997476) instead (transform),,008-teach-namesakes.sql,,
 983120,Devour Mind,Epic,132649,needs-code,transform,partly working,"teaches spell 1589063, as its twin does (wcme_enchant_teach)",1591126,006-teach-twins.sql,2026-11-03,channel damage and healing work; The Devourer buff does not; tooltip numbers broken
-986280,Exorcist's Slash,Epic,100082,needs-code,transform,live,"teaches spell 1590228, as its twin does (wcme_enchant_teach)",1591134,006-teach-twins.sql,,
+986280,Exorcist's Slash,Epic,100082,needs-code,transform,unverified,"teaches spell 1590228, as its twin does (wcme_enchant_teach)",1591134,006-teach-twins.sql; 439-review-batch119.sql,,review batch 119: Heroic Strike swap removed; Exorcist's Fury and bonuses with the build
 92425,Faerie Blink,Epic,131059,needs-code,transform,live,"teaches spell 1583151, as its twin does (wcme_enchant_teach)",1591043,006-teach-twins.sql,,
 982536,Firefall,Epic,132693,needs-code,transform,unverified,"review batch 31: the taught spell drops its stars at every rank and ends on form change, loss of control or mount (cancel needs the build)",1591111,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
 417800,Flare Strike,Epic,132083,needs-code,transform,live,"teaches spell 1583722, as its twin does (wcme_enchant_teach)",1591051,006-teach-twins.sql,,
@@ -486,7 +486,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982592,Wraith,Epic,132585,needs-code,transform,unverified,"review batch 20: teaches 982593 (wcme_enchant_teach), heal on end, per-point scaling, Ghastly Wraith +10% hooked; needs the build",,338-review-batch20.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1312840,Arcane Focus,Rare,1013643,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1580923,Charged Up,Epic,201107,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-277082,Electrical Discharge,Epic,201363,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+277082,Electrical Discharge,Epic,201363,unsupported,unsupported effect,unverified,,,439-review-batch119.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 119: elemental Mangles added; stray bonus removed"
 1568152,Explosive Charge,Legendary,200698,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81380,Fist of Reckoning,Epic,1176016,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1134994,Fury Mastery,Legendary,1013897,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -2283,7 +2283,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180510,Beastmaster's Gambit,Epic,201468,scripted,,working (audit),,,,,
 920101,Benediction,Rare,1175795,standard,,working (audit),,,,,
 1320105,Benediction,Rare,1013822,standard,,working (audit),,,,,
-81251,Benevolent Crusader,Legendary,1175980,standard,,working (audit),,,,,
+81251,Benevolent Crusader,Legendary,1175980,standard,,unverified,,,439-review-batch119.sql,,review batch 119: counts Exorcist's Slash (build)
 84663,Bible Belter,Epic,1176204,standard,,working (audit),,,,,
 278016,Big Flaming Grimfire,Epic,404415,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast (needs the build)
 852371,Big Game Shot,Rare,404831,teaches-ok,,working (audit),,,,,
@@ -2550,7 +2550,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850217,Corrupt Mind,Epic,405215,teaches-ok,,working (audit),,,,,
 271403,Corrupted Bear Form,Epic,200723,standard,,working (audit),,,,,
 99634,Corrupted Bear Form,Legendary,1178229,standard,,working (audit),,,,,
-281492,Corrupted Blade,Epic,201932,scripted,,working (audit),,,,,
+281492,Corrupted Blade,Epic,201932,scripted,,unverified,,,439-review-batch119.sql,,review batch 119: now counts the strikes that replace Sinister Strike
 982043,Corrupted Bomb,Rare,1178813,standard,,working (audit),,,,,
 285943,Corrupted Shiv,Uncommon,201837,scripted,,working (audit),,,,,
 997285,Corrupted Shiv,Epic,132723,standard,,unverified,,,437-review-batch117.sql,,"review batch 117: had no trigger, now works"
@@ -2668,7 +2668,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 285753,Defense of Thundarian,Epic,404152,standard,,unverified,,,438-review-batch118.sql,,review batch 118: counts off hand and Stormstrike copies
 1143163,Defense of the Turtle,Artifact,1013908,teaches-ok,,working (audit),,,,,
 975910,Defensive Shadow Dance,Uncommon,1178604,standard,,working (audit),,,,,
-276633,Defias Tactics,Epic,201639,standard,,working (audit),,,,,
+276633,Defias Tactics,Epic,201639,standard,,unverified,,,439-review-batch119.sql,,review batch 119: now counts the strikes that replace Sinister Strike
 919295,Deflection,Rare,1175780,standard,,working (audit),,,,,
 1313854,Deflection,Rare,1013662,standard,,working (audit),,,,,
 1316466,Deflection,Rare,1013732,standard,,working (audit),,,,,
@@ -2886,8 +2886,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 271596,Doomhammer's Fury,Epic,200751,standard,,working (audit),,,,,
 982834,Doppelganger,Epic,132622,standard,,working (audit),,,,,
 1588513,Doppelganger,Rare,201304,standard,,working (audit),,,,,
-275235,Double Down,Epic,201155,standard,,working (audit),,,,,
-978742,Double Down,Legendary,1178714,standard,,working (audit),,,,,
+275235,Double Down,Epic,201155,standard,,unverified,,,439-review-batch119.sql,,"review batch 119: off-hand hit per strike, narrower mask"
+978742,Double Down,Legendary,1178714,standard,,unverified,,,439-review-batch119.sql,,"review batch 119: all strikes, rules for players"
 979719,Double the Pain,Rare,1178728,standard,,working (audit),,,,,
 782302,Draconic Aimed Shot,Rare,455535,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782258,Draconic Ambush,Rare,455513,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -2967,7 +2967,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 782436,Draconic Living Bomb,Rare,455601,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 783365,Draconic Mangle,Rare,200035,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782274,Draconic Maul,Rare,455521,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-271908,Draconic Might,Epic,202249,standard,,working (audit),,,,,
+271908,Draconic Might,Epic,202249,standard,,unverified,,,439-review-batch119.sql,,review batch 119: Feral Charge and other charge copies added
 782388,Draconic Mind Blast,Rare,455578,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782392,Draconic Mind Flay,Rare,455580,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782210,Draconic Mongoose Bite,Rare,455490,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -3216,7 +3216,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1328998,Elemental Warding,Rare,1013854,standard,,working (audit),,,,,
 916266,Elemental Weapons,Rare,1175734,standard,,working (audit),,,,,
 1329080,Elemental Weapons,Rare,1013857,standard,,working (audit),,,,,
-966105,Elune's Blessing,Uncommon,1178545,standard,,working (audit),,,,,
+966105,Elune's Blessing,Uncommon,1178545,standard,,unverified,,,439-review-batch119.sql,,review batch 119: more druid heals over time count
 103095,Elune's Fury,Epic,1178394,standard,,working (audit),,,,,
 1583363,Elune's Fury,Epic,201178,standard,,working (audit),,,,,
 283026,Elune's Fury,Epic,202053,standard,,working (audit),,,,,
@@ -3228,15 +3228,15 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997288,Emerald Visage,Epic,132705,teaches-ok,,working (audit),,,,,
 1332383,Empowered Corruption,Rare,1013866,standard,,working (audit),,,,,
 947220,Empowered Imp,Rare,1175872,standard,,working (audit),,,,,
-275361,Empowered Light,Epic,201177,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots
+275361,Empowered Light,Epic,201177,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 439-review-batch119.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 119: counts Exorcist's Slash
 84697,Empyreal Arcanist,Epic,1176221,standard,,working (audit),,,,,
 1578501,En Garde!,Epic,200828,standard,,working (audit),,,,,
 274083,Encroaching Storm,Epic,201026,standard,,working (audit),,,,,
 982111,End Game,Rare,1178877,standard,,working (audit),,,,,
 850132,Endbringer,Epic,405035,teaches-ok,,working (audit),,,,,
 272693,Endless Agonizer,Epic,200874,standard,,unverified,review batch 43: Shadow casts and Mind Flay ticks extend your Curse of Agony by 1 s (cap 12 s); needs the build,,361-review-batch43.sql; patches/55-talent-fixes.ps1,,
-272691,Endless Agony,Epic,200873,standard,,working (audit),,,,,
-1570908,Endless Agony,Legendary,200568,standard,,working (audit),,,,,
+272691,Endless Agony,Epic,200873,standard,,unverified,,,439-review-batch119.sql,,"review batch 119: direct damage trigger, 10% for both curses, build-up"
+1570908,Endless Agony,Legendary,200568,standard,,unverified,,,439-review-batch119.sql,,review batch 119: Drain Life and spreading added
 1577339,Endless Flames,Epic,200802,standard,,working (audit),,,,,
 276545,Endless Flames,Epic,201336,standard,,working (audit),,,,,
 285478,Endless Flurry,Epic,201769,standard,,working (audit),,,,,
@@ -3247,14 +3247,14 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 919585,Endurance Training,Rare,1175791,standard,,working (audit),,,,,
 1319587,Endurance Training,Rare,1013815,standard,,unverified,"review batch 62: raises the health passive of tamed demons, undead, elementals and dragonkin through patch 23 (was beast only); needs the build",,patches/23-pet-scripts-all-kinds.ps1,,
 1584825,Enduring Aegis,Legendary,201056,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 433-review-batch113.sql,,review batch 113: now counts the elemental Shield Slams
-819236,Energizing Prayer,Epic,1178409,standard,,working (audit),,,,,
-1583762,Energizing Prayer,Epic,201185,standard,,working (audit),,,,,
+819236,Energizing Prayer,Epic,1178409,standard,,unverified,,,439-review-batch119.sql,,review batch 119: did nothing before; 20% mana now
+1583762,Energizing Prayer,Epic,201185,standard,,unverified,,,439-review-batch119.sql,,review batch 119: needs a heal to full health; cooldown half reaches every Desperate Prayer
 975904,Energizing Seal of Wisdom,Uncommon,1178599,standard,,working (audit),,,,,
 975902,Energizing Thunderstorm,Uncommon,1178597,standard,,working (audit),,,,,
 852463,Energy Bolt,Rare,202947,teaches-ok,,working (audit),,,,,
 84675,Enforcer,Epic,1176210,standard,,working (audit),,,,,
 272141,Engaging Shots,Epic,200794,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots
-277863,Enhanced Marksmanship,Epic,202448,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots
+277863,Enhanced Marksmanship,Epic,202448,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 439-review-batch119.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 119: counts every ranged weapon attack
 1134983,Enhancement Mastery,Legendary,1013890,standard,,working (audit),,,,,
 1352456,Enhancing Totems,Rare,1013946,standard,,working (audit),,,,,
 1313048,Enrage,Rare,1013656,standard,,working (audit),,,,,
@@ -3268,7 +3268,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 954653,Eruption,Epic,132135,standard,,working (audit),,,,,
 271576,Eruption,Epic,200750,standard,,working (audit),,,,,
 1180450,Eternal Torment,Epic,201452,standard,,working (audit),,,,,
-970937,Eternal Water,Epic,1178559,standard,,working (audit),,,,,
+970937,Eternal Water,Epic,1178559,standard,,unverified,,,439-review-batch119.sql,,review batch 119: haste from Waterbolt added
 283678,Eternal Water,Uncommon,201879,standard,,working (audit),,,,,
 984380,Ethereal Echostrike,Epic,200026,standard,,working (audit),,,,,
 286325,Ethereal Echostrike,Epic,202267,standard,,working (audit),,,,,
@@ -3277,9 +3277,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977917,Ethereal Tricks,Epic,1178653,standard,,working (audit),,,,,
 283917,Ethereal Tricks,Epic,202128,standard,,working (audit),,,,,
 84553,Etiolation,Rare,1176136,standard,,working (audit),,,,,
-81501,Evergreen,Epic,1176056,standard,,working (audit),,,,,
-282057,Evergreen,Epic,202015,standard,,working (audit),,,,,
-281571,Everlasting Fire,Epic,201664,standard,,working (audit),,,,,
+81501,Evergreen,Epic,1176056,standard,,unverified,,,439-review-batch119.sql,,review batch 119: did nothing before
+282057,Evergreen,Epic,202015,standard,,unverified,,,439-review-batch119.sql,,review batch 119: renews your own Lifebloom at any rank (build)
+281571,Everlasting Fire,Epic,201664,standard,,unverified,,,439-review-batch119.sql,,review batch 119: counts Exorcist's Slash (build)
 81306,Everlasting Summons,Epic,1176004,standard,,working (audit),,,,,
 415012,Everliving,Epic,1178405,standard,,working (audit),,,,,
 1583698,Everliving,Epic,201184,standard,,working (audit),,,,,
@@ -3289,7 +3289,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1554916,Execution Verdict,Epic,201563,standard,,working (audit),,,,,
 915286,Exhausting Leech,Epic,1178418,standard,,working (audit),,,,,
 982044,Exorcise the Living,Rare,1178814,standard,,working (audit),,,,,
-299960,Exorcist's Bite,Epic,404161,standard,,working (audit),,,,,
+299960,Exorcist's Bite,Epic,404161,standard,,unverified,,,439-review-batch119.sql,,review batch 119: counts Exorcist's Slash
 852413,Exorcist's Slash,Rare,404873,teaches-ok,,working (audit),,,,,
 274468,Exploding Storm,Epic,201073,standard,,working (audit),,,,,
 285611,Exploit Weakness,Uncommon,201826,standard,,working (audit),,,,,
@@ -3566,7 +3566,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1591090,Focal Point,Epic,200388,standard,,working (audit),,,,,
 1353622,Focused Aim,Rare,1013952,standard,,working (audit),,,,,
 852359,Focused Burst,Rare,404819,teaches-ok,,working (audit),,,,,
-275103,Focused Hunt,Epic,201144,standard,,unverified,,,430-review-batch111.sql,,review batch 111: counts the elemental Rakes too
+275103,Focused Hunt,Epic,201144,standard,,unverified,,,430-review-batch111.sql; 439-review-batch119.sql,,review batch 111: counts the elemental Rakes too; review batch 119: now counts the strikes that replace Sinister Strike
 277722,Focused Prayer,Uncommon,202378,standard,,working (audit),,,,,
 850078,Forbidden Ritual,Epic,405040,teaches-ok,,working (audit),,,,,
 852208,Forbidden Technique,Rare,404668,teaches-ok,,working (audit),,,,,
@@ -4618,7 +4618,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 984687,Kingsbane,Epic,200642,teaches-ok,,working (audit),,,,,
 1591097,Kingsbane,Legendary,200397,teaches-ok,,working (audit),,,,,
 852288,Kingsbane,Rare,404748,teaches-ok,,working (audit),,,,,
-274526,Knight of the Eclipse,Epic,201082,standard,,unverified,"review batch 47: the buff (274522) is used by the next Wrath, Starfire or Starsurge and deals 20% more per stack to monsters",,365-review-batch47.sql,,
+274526,Knight of the Eclipse,Epic,201082,standard,,unverified,"review batch 47: the buff (274522) is used by the next Wrath, Starfire or Starsurge and deals 20% more per stack to monsters",,365-review-batch47.sql; 439-review-batch119.sql,,review batch 119: now counts the strikes that replace Sinister Strike
 1163070,Laceration,Epic,202595,scripted,,working (audit),,,,,
 1567772,Languish,Epic,1013604,scripted,,unverified,,,435-review-batch115.sql,,review batch 115: Astral Flare and Astral Plasma count as Starfire and Starsurge
 978755,Languish,Epic,1178718,standard,,working (audit),,,,,
@@ -4758,7 +4758,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1313971,Master of Deception,Rare,1013668,standard,,working (audit),,,,,
 929074,Master of Elements,Rare,1175814,standard,,working (audit),,,,,
 277475,Master of Kunai,Epic,202320,standard,,partly working,"core rule: other ability version added; patch 55 + sql 175: Kunai stacks, consumption, CDR; sql 182: Glaive Toss +2 targets (companion 277480)",,170-core-rule-versions.sql; 175-talent-code-showcase-1.sql; 182-showcase-divine-concord-kunai.sql,,code part needs the build with patch 55 showcase batch 1; Kunai on Glaive Toss needs batch 6
-275491,Master of Shadows,Epic,201200,standard,,live (after restart),core rule: other ability version added,,170-core-rule-versions.sql,,
+275491,Master of Shadows,Epic,201200,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 439-review-batch119.sql,,review batch 119: now counts the strikes that replace Sinister Strike
 980046,Master of Shadows,Legendary,1178766,standard,,unverified,,,"patches/55-talent-fixes.ps1, 429-review-batch110.sql",,"review batch 110: fixed, awaiting an in-game test"
 103040,Masterful Slavery,Rare,1178391,standard,,working (audit),,,,,
 1572975,Mastery of Lightning,Epic,201481,standard,,working (audit),,,,,
@@ -5020,7 +5020,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 277190,Pack Enhancement,Epic,202309,standard,,unverified,review batch 50: with the build Frostbrand and Windfury Attack grant their Commands and Feral Spirit spends every Command as wolf buff stacks,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 984612,Pack Leader,Epic,200625,standard,,unverified,"review batch 33: had no rule, proc data or binding (did nothing); now rules 200/201 (Maelstrom Weapon spends, Twilight Maelstrom), proc row, binding and the healing companion link 277750",,352-review-batch33.sql,,
 277566,Pack Leader,Epic,202314,standard,,working (audit),,,,,
-275089,Pack Tactics,Epic,201138,standard,,unverified,,,430-review-batch111.sql,,review batch 111: counts the elemental Rakes too
+275089,Pack Tactics,Epic,201138,standard,,unverified,,,430-review-batch111.sql; 439-review-batch119.sql,,review batch 111: counts the elemental Rakes too; review batch 119: now counts the strikes that replace Sinister Strike
 982117,Pain and Punishment,Rare,1178882,standard,,working (audit),,,,,
 273748,Paragon of Light,Epic,200990,standard,,working (audit),,,,,
 1319560,Pathfinding,Rare,1013812,standard,,working (audit),,,,,
@@ -5035,9 +5035,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84731,Permafrost,Epic,1176238,standard,,working (audit),,,,,
 1312571,Permafrost,Rare,1013623,standard,,working (audit),,,,,
 299968,Permafrost Wound,Epic,404163,standard,,unverified,,,430-review-batch111.sql,,review batch 111: counts the elemental Talons too
-81182,Pestilence,Epic,1175958,standard,,unverified,review batch 93: had no trigger; now fires on Sinister Strike,,412-review-batch93.sql,,
+81182,Pestilence,Epic,1175958,standard,,unverified,review batch 93: had no trigger; now fires on Sinister Strike,,412-review-batch93.sql; 439-review-batch119.sql,,review batch 119: now counts the strikes that replace Sinister Strike
 299974,Pestilent Reprisal,Epic,404164,standard,,unverified,review batch 50: CoA Obliterates grant the buff too (rule 200); with the build the next Counterattack uses it for 20% more per disease of yours,,368-review-batch50.sql; patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: the elemental Counters use the buff
-274318,Phalanx Strike,Epic,201055,standard,,working (audit),,,,,
+274318,Phalanx Strike,Epic,201055,standard,,unverified,,,439-review-batch119.sql,,review batch 119: now counts the strikes that replace Sinister Strike
 852447,Phalanx Thrust,Rare,404907,teaches-ok,,working (audit),,,,,
 1181170,Phantom Stab,Epic,201602,standard,,working (audit),,,,,
 850117,Phoenix Egg,Epic,405057,teaches-ok,,working (audit),,,,,
@@ -6138,8 +6138,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84717,Tundra Walker,Epic,1176231,standard,,working (audit),,,,,
 81218,Turning Tides,Epic,1175971,standard,,working (audit),,,,,
 998840,Twilight Eruption,Epic,404185,standard,,working (audit),,,,,
-273752,Twilight Paragon,Epic,200991,standard,,working (audit),,,,,
-977824,Twilight Paragon,Legendary,1178637,standard,,working (audit),,,,,
+273752,Twilight Paragon,Epic,200991,standard,,unverified,,,439-review-batch119.sql,,review batch 119: counts Exorcist's Slash and the Reborn Exorcism
+977824,Twilight Paragon,Legendary,1178637,standard,,unverified,,,439-review-batch119.sql,,review batch 119: counts Exorcist's Slash (build)
 1572527,Twilight Paragon,Legendary,200776,standard,,working (audit),,,,,
 1180780,Twilight Reaper,Epic,201544,standard,,working (audit),,,,,
 852342,Twilight Shock,Rare,404802,teaches-ok,,working (audit),,,,,

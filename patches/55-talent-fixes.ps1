@@ -49755,3 +49755,563 @@ static constexpr std::array<uint32, 3> DemonicMinds = { 283942, 978704, 1586069 
 '@)
 )
 }
+
+# ---- Ability review, batch 119 group A (23 Dec 2026). Its sql/enchants file (439) holds the data half.
+# - Double Down (275235): the off-hand hit now matches the strike you used. Eclipse Strike, Thrust and the six
+#   elemental Strikes have an off-hand strike of their own for each rank; every one gave the plain Sinister Strike hit.
+# - Eclipse Strike (274514, 274533 to 274543): 44% of the weapon with a two-hander (it stayed at 65%), and its flat
+#   damage counts in full (65% of it did). Its off-hand strikes follow the same rule.
+# - Eclipse Strike, Thrust and the elemental Strikes count as Sinister Strike for Master of Shadows, White Walker,
+#   Swashbuckling Duelist, Tides of Battle and the card behind 278135.
+# - Electrical Discharge (277082): the six elemental Mangles of the bear set it off too.
+# - Endless Agony (272691, 965311, 1570908): Curse of Agony's build-up is 25% stronger; Endless Agonizer (990027)
+#   lengthens Curse of Agony; Drain Life brings Curse of Doom closer; the stacks spread when the cursed target dies.
+Write-Host "Patch: ability review batch 119 group A (Double Down, Eclipse Strike, Electrical Discharge, Endless Agony)"
+& {
+function Edit-B119A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B119A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    @(@'
+        bool const wcmeStrikeCopy = (wcmeId >= 903000 && wcmeId <= 903059) || (wcmeId >= 907894 && wcmeId <= 907905);
+'@, @'
+        // Their off-hand strikes (Double Down, review batch 119): 908000 to 908059 and 908080 to 908091.
+        bool const wcmeStrikeCopy = (wcmeId >= 903000 && wcmeId <= 903059) || (wcmeId >= 907894 && wcmeId <= 907905) ||
+            (wcmeId >= 908000 && wcmeId <= 908059) || (wcmeId >= 908080 && wcmeId <= 908091);
+        // Eclipse Strike and its off-hand strikes: 44% of the weapon instead of 65% with a two-hander (batch 119).
+        bool const wcmeEclipse = wcmeId == 274514 || (wcmeId >= 274533 && wcmeId <= 274543) ||
+            (wcmeId >= 908160 && wcmeId <= 908171);
+'@),
+    @(@'
+        else if (wcmeListed(wcmeHemorrhage) || wcmeSpikeCopy)
+'@, @'
+        else if (wcmeEclipse)
+        {
+            if (wcmeTwoHander)
+                wcmeWeaponOnlyPct = 4400.0f / 65.0f;
+        }
+        else if (wcmeListed(wcmeHemorrhage) || wcmeSpikeCopy)
+'@)
+)
+
+Edit-B119A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(@'
+                        info->SpellName[LOCALE_enUS] &&
+                        std::string_view(info->SpellName[LOCALE_enUS]) == "Mangle (Bear)";
+'@, @'
+                        info->SpellName[LOCALE_enUS] &&
+                        // Wildcard (patch 55): the elemental ones too, such as Storm Mangle (Bear) (review batch 119)
+                        std::string_view(info->SpellName[LOCALE_enUS]).ends_with("Mangle (Bear)");
+'@)
+)
+
+Edit-B119A 'core/src/server/coa/AscensionWildcardCardRestoration.cpp' @(
+    @(@'
+namespace
+{
+std::string_view CardName(SpellInfo const* info)
+'@, @'
+namespace WcmeB119A { bool IsSinisterStrikeCopy(uint32 id); } // AscensionAdventurerCache.cpp
+
+namespace
+{
+std::string_view CardName(SpellInfo const* info)
+'@),
+    @(@'
+            case 278135:
+                return event.GetActor() == owner && cast && !owner->HasAura(278139) &&
+'@, @'
+            case 278135:
+                // Wildcard (patch 55): the strikes that use Sinister Strike's modifiers (review batch 119)
+                if (event.GetActor() == owner && cast && !owner->HasAura(278139) && info &&
+                    WcmeB119A::IsSinisterStrikeCopy(info->Id))
+                    return CardAura(target, "Insect Swarm", owner->GetGUID()) != nullptr;
+                return event.GetActor() == owner && cast && !owner->HasAura(278139) &&
+'@)
+)
+
+Edit-B119A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+#include <unordered_set>
+#include <vector>
+
+namespace
+{
+'@, @'
+#include <unordered_set>
+#include <vector>
+
+namespace WcmeB119A { bool IsSinisterStrikeCopy(uint32 id); } // AscensionAdventurerCache.cpp
+
+namespace
+{
+'@),
+    @(@'
+        return WcmeNamedAny(spell, { "Sinister Strike", "Eviscerate", "Garrote", "Rupture", "Crimson Tempest" });
+'@, @'
+        return WcmeNamedAny(spell, { "Sinister Strike", "Eviscerate", "Garrote", "Rupture", "Crimson Tempest" }) ||
+            WcmeB119A::IsSinisterStrikeCopy(spell->Id);
+'@),
+    @(@'
+        if ((eventInfo.GetHitMask() & PROC_HIT_CRITICAL) && WcmeNamedAny(spell, { "Sinister Strike", "Gloomblade" }))
+'@, @'
+        if ((eventInfo.GetHitMask() & PROC_HIT_CRITICAL) &&
+            (WcmeNamedAny(spell, { "Sinister Strike", "Gloomblade" }) || WcmeB119A::IsSinisterStrikeCopy(spell->Id)))
+'@),
+    @(@'
+        bool const strike = WcmeNamedAny(spell, { "Sinister Strike", "Eviscerate" }) && spell->SpellFamilyName == SPELLFAMILY_ROGUE;
+'@, @'
+        bool const strike = spell && spell->SpellFamilyName == SPELLFAMILY_ROGUE &&
+            (WcmeNamedAny(spell, { "Sinister Strike", "Eviscerate" }) || WcmeB119A::IsSinisterStrikeCopy(spell->Id));
+'@)
+)
+
+Edit-B119A 'core/src/server/scripts/Spells/spell_warlock.cpp' @(
+    @(@'
+#include "AreaDefines.h"
+#include "Pet.h"
+'@, @'
+#include "AreaDefines.h"
+#include "CellImpl.h"
+#include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
+#include "Pet.h"
+'@),
+    @(@'
+    PrepareAuraScript(spell_warl_curse_of_agony);
+
+'@, @'
+    PrepareAuraScript(spell_warl_curse_of_agony);
+
+    // Wildcard (patch 55): Endless Agony, review batch 119. 272691 (Epic) and 965311 (Legendary) make the build-up 25%
+    // stronger: what each later tick gains over the first ones. 1570908 (Legendary) spreads its stacks (1570909) to
+    // enemies within 10 yards when the cursed target dies; this curse goes before the stacks, as auras end by id.
+    static constexpr uint32 EndlessAgonySpread = 1570908;
+    static constexpr uint32 EndlessAgonyStacks = 1570909;
+
+    int32 BuiltUp(int32 amount) const
+    {
+        Unit const* caster = GetCaster();
+        if (!caster)
+            return amount;
+        int32 const bonus = (caster->HasAura(272691) ? 25 : 0) + (caster->HasAura(965311) ? 25 : 0);
+        int32 const start = int32(_tick_amount) / 2;
+        return amount + (amount - start) * bonus / 100;
+    }
+
+    void SpreadOnDeath(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_DEATH)
+            return;
+        Unit* caster = GetCaster();
+        Unit* dead = GetTarget();
+        if (!caster || !caster->IsAlive() || !caster->HasAura(EndlessAgonySpread))
+            return;
+        Aura const* agony = dead->GetAura(EndlessAgonyStacks, caster->GetGUID());
+        if (!agony)
+            return;
+        uint8 const stacks = agony->GetStackAmount();
+        std::list<Unit*> enemies;
+        Acore::AnyUnfriendlyUnitInObjectRangeCheck check(dead, caster, 10.0f);
+        Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(dead, enemies, check);
+        Cell::VisitObjects(dead, searcher, 10.0f);
+        for (Unit* enemy : enemies)
+        {
+            if (enemy == dead || !enemy->IsAlive() || !caster->IsValidAttackTarget(enemy))
+                continue;
+            caster->CastSpell(enemy, EndlessAgonyStacks, true);
+            if (Aura* copy = enemy->GetAura(EndlessAgonyStacks, caster->GetGUID()))
+                if (copy->GetStackAmount() < stacks)
+                    copy->SetStackAmount(stacks);
+        }
+    }
+
+'@),
+    @(@'
+                aurEff->SetAmount(_tick_amount);
+                break;
+            // 9..12 ticks, 3/2 from normal tick damage
+'@, @'
+                aurEff->SetAmount(BuiltUp(_tick_amount));
+                break;
+            // 9..12 ticks, 3/2 from normal tick damage
+'@),
+    @(@'
+                aurEff->SetAmount((_tick_amount + 1) * 3 / 2); // +1 prevent 0.5 damage possible lost at 1..4 ticks
+'@, @'
+                aurEff->SetAmount(BuiltUp((_tick_amount + 1) * 3 / 2)); // +1 prevent 0.5 damage possible lost at 1..4 ticks
+'@),
+    @(@'
+                aurEff->SetAmount(_tick_amount * 2);
+'@, @'
+                aurEff->SetAmount(BuiltUp(_tick_amount * 2));
+'@),
+    @(@'
+        OnEffectUpdatePeriodic += AuraEffectUpdatePeriodicFn(spell_warl_curse_of_agony::HandleEffectPeriodicUpdate, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+'@, @'
+        OnEffectUpdatePeriodic += AuraEffectUpdatePeriodicFn(spell_warl_curse_of_agony::HandleEffectPeriodicUpdate, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_warl_curse_of_agony::SpreadOnDeath, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+'@)
+)
+
+Edit-B119A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+        return WcmeW2b01::Named(eventInfo.GetSpellInfo(), "Sinister Strike") && WcmeW2b01::Swashbuckling(eventInfo.GetActor());
+'@, @'
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && (WcmeW2b01::Named(spell, "Sinister Strike") || WcmeB119A::IsSinisterStrikeCopy(spell->Id)) &&
+            WcmeW2b01::Swashbuckling(eventInfo.GetActor());
+'@),
+    @(@'
+    return spell->SpellName[0] && std::string_view(spell->SpellName[0]) == "Sinister Strike";
+'@, @'
+    return (spell->SpellName[0] && std::string_view(spell->SpellName[0]) == "Sinister Strike") ||
+        WcmeB119A::IsSinisterStrikeCopy(spell->Id); // review batch 119
+'@),
+    @(@'
+#include <map>
+#include <mutex>
+#include "AllBattlegroundScript.h"
+'@, @'
+// Wildcard (patch 55): the strikes that replace Sinister Strike and use its modifiers (review batch 119): Eclipse Strike,
+// Thrust and the Aether, Void, Cinder, Rime, Volt and Dawn Strikes, twelve ranks each. Pistol Shot is not one of them.
+namespace WcmeB119A
+{
+bool IsSinisterStrikeCopy(uint32 id)
+{
+    return id == 274514 || (id >= 274533 && id <= 274543) || id == 274269 || (id >= 274304 && id <= 274314) ||
+        (id >= 903000 && id <= 903059) || (id >= 907894 && id <= 907905);
+}
+}
+
+#include <map>
+#include <mutex>
+#include "AllBattlegroundScript.h"
+'@),
+    @(@'
+// Wildcard (patch 55): ability review batch 83 group B (22 Dec 2026): the hidden strikes of the six elemental Slams.
+'@, @'
+// Wildcard (patch 55): ability review batch 119 group A (23 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB119A
+{
+// The off-hand strike that belongs to a strike's rank; the plain Sinister Strike one for every other spell.
+uint32 OffHandStrike(uint32 id)
+{
+    if (id >= 903000 && id <= 903059)
+        return id + 5000;
+    if (id >= 907894 && id <= 907905)
+        return id - 907894 + 908080;
+    if (id == 274514)
+        return 908160;
+    if (id >= 274533 && id <= 274543)
+        return id - 274533 + 908161;
+    if (id == 274269)
+        return 908180;
+    if (id >= 274304 && id <= 274314)
+        return id - 274304 + 908181;
+    return 275238;
+}
+}
+
+// Eclipse Strike: its flat damage is added after the 65% of the weapon.
+class wcme_b119a_spell_data : public GlobalScript
+{
+public:
+    wcme_b119a_spell_data() : GlobalScript("wcme_b119a_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == 274514 || (info->Id >= 274533 && info->Id <= 274543))
+            info->AscensionFlatAfterWeaponPercent = true;
+    }
+};
+
+// Double Down (275235): the off-hand strike of the ability used. Those strikes can set off procs themselves, so an
+// off-hand strike never counts.
+class spell_wcme_b119a_double_down : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b119a_double_down);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && !spell->HasAttribute(SPELL_ATTR3_REQUIRES_OFF_HAND_WEAPON) && eventInfo.GetActionTarget();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(eventInfo.GetActionTarget(),
+            WcmeB119A::OffHandStrike(eventInfo.GetSpellInfo()->Id), true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b119a_double_down::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b119a_double_down::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// Endless Agonizer (990027, from the Legendary Endless Agony): a Shadow spell cast on a target lengthens your Curse of
+// Agony there by 0.9 sec, each Mind Flay hit by 0.4 sec (the values of its helpers 990148 and 990028).
+class spell_wcme_b119a_endless_agonizer : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b119a_endless_agonizer);
+
+    static constexpr int32 CastMs = 900;
+    static constexpr int32 MindFlayMs = 400;
+
+    static bool IsMindFlay(SpellInfo const* spell)
+    {
+        return spell->SpellFamilyName == SPELLFAMILY_PRIEST && spell->SpellName[LOCALE_enUS] &&
+            std::string_view(spell->SpellName[LOCALE_enUS]) == "Mind Flay";
+    }
+
+    // A proc of the cast itself names no target; the spell's own target is the one.
+    static Unit* TargetOf(ProcEventInfo& eventInfo)
+    {
+        if (Unit* target = eventInfo.GetActionTarget())
+            return target;
+        Spell const* cast = eventInfo.GetProcSpell();
+        return cast ? cast->m_targets.GetUnitTarget() : nullptr;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit const* target = TargetOf(eventInfo);
+        if (!spell || !target || target == GetTarget())
+            return false;
+        if (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST)
+        {
+            Spell const* cast = eventInfo.GetProcSpell();
+            return cast && !cast->IsTriggered() && !IsMindFlay(spell);
+        }
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        return damage && damage->GetDamage() + damage->GetAbsorb() > 0 && IsMindFlay(spell);
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit const* target = TargetOf(eventInfo);
+        if (!target)
+            return;
+        int32 const extra = eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST ? CastMs : MindFlayMs;
+        for (auto const& [id, application] : target->GetAppliedAuras())
+        {
+            Aura* aura = application->GetBase();
+            SpellInfo const* info = aura->GetSpellInfo();
+            if (aura->GetCasterGUID() != GetTarget()->GetGUID() || aura->GetDuration() <= 0 ||
+                info->SpellFamilyName != SPELLFAMILY_WARLOCK || !(info->SpellFamilyFlags[0] & 0x400) ||
+                !info->HasAura(SPELL_AURA_PERIODIC_DAMAGE))
+                continue;
+            aura->SetMaxDuration(aura->GetMaxDuration() + extra);
+            aura->SetDuration(aura->GetDuration() + extra);
+            break;
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b119a_endless_agonizer::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b119a_endless_agonizer::HandleProc);
+    }
+};
+
+// Endless Agony (1570908): Drain Life damage casts 1570912, which brings your Curse of Doom on the target 3 sec closer
+// to its end and cuts the cooldown of every rank as much. The curse's one tick moves with it, so it still goes off.
+class spell_wcme_b119a_agony_doom : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b119a_agony_doom);
+
+    static constexpr int32 CutMs = 3000;
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+        if (Player* player = caster->ToPlayer())
+            for (uint32 doom : { 603u, 30910u, 47867u, 1100603u, 1130910u, 1147867u })
+                if (player->HasSpellCooldown(doom))
+                    player->ModifySpellCooldown(doom, -CutMs);
+        for (auto const& [id, application] : target->GetAppliedAuras())
+        {
+            Aura* aura = application->GetBase();
+            SpellInfo const* info = aura->GetSpellInfo();
+            if (aura->GetCasterGUID() != caster->GetGUID() || info->SpellFamilyName != SPELLFAMILY_WARLOCK ||
+                !(info->SpellFamilyFlags[1] & 0x2))
+                continue;
+            AuraEffect* doom = aura->GetEffect(EFFECT_0);
+            if (!doom || doom->GetAuraType() != SPELL_AURA_PERIODIC_DAMAGE)
+                continue;
+            int32 const cut = std::min({ CutMs, aura->GetDuration() - 1, doom->GetPeriodicTimer() - 1 });
+            if (cut > 0)
+            {
+                aura->SetDuration(aura->GetDuration() - cut);
+                doom->SetPeriodicTimer(doom->GetPeriodicTimer() - cut);
+            }
+            break;
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b119a_agony_doom::HandleHit, EFFECT_1, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// Wildcard (patch 55): ability review batch 83 group B (22 Dec 2026): the hidden strikes of the six elemental Slams.
+'@),
+    @(@'
+    RegisterSpellScript(spell_wcme_harbinger_bile);
+'@, @'
+    RegisterSpellScript(spell_wcme_harbinger_bile);
+    new wcme_b119a_spell_data();
+    RegisterSpellScript(spell_wcme_b119a_double_down);
+    RegisterSpellScript(spell_wcme_b119a_endless_agonizer);
+    RegisterSpellScript(spell_wcme_b119a_agony_doom);
+'@)
+)
+}
+
+# --- Ability review batch 119, group B (23 Dec 2026) ---
+#  1. Evergreen (282058, and 986196 of the Epic enchant): the refresh takes the caster's own Lifebloom, any rank or
+#     copy. The core renews rank 1 (33763) only, and whichever caster's it finds first.
+#  2. Exorcist's Slash (1590228): the hit gives Exorcist's Fury (1590230) and one of three boons, at random with equal
+#     chances. The data asks for that through effect 184, which this core does not have.
+#  3. Exorcist's Slash counts as Exorcism for the Epic Twilight Paragon, Benevolent Crusader and Everlasting Fire.
+Write-Host "  Ability review batch 119, group B..."
+& {
+function Edit-B119B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B119B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+            case 879: case 1100879:
+'@, @'
+            case 879: case 1100879:
+            // Wildcard (patch 55): Exorcist's Slash replaces Exorcism (review batch 119).
+            case 285566: case 986281: case 1590228:
+'@),
+    @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): review batch 119, group B. Evergreen's refresh (282058, 986196) renews the caster's own
+// Lifebloom, whatever its rank or copy.
+class spell_wcme_b119b_evergreen_refresh : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b119b_evergreen_refresh);
+
+    static constexpr uint32 LIFEBLOOM_FLAG = 0x10;
+
+    void HandleRefresh(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target)
+            return;
+        for (AuraEffect* effect : target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_HEAL))
+        {
+            SpellInfo const* spell = effect->GetSpellInfo();
+            if (spell->SpellFamilyName == SPELLFAMILY_DRUID && (spell->SpellFamilyFlags[1] & LIFEBLOOM_FLAG) &&
+                effect->GetCasterGUID() == caster->GetGUID())
+                effect->GetBase()->RefreshDuration();
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b119b_evergreen_refresh::HandleRefresh, EFFECT_0,
+            SPELL_EFFECT_ASCENSION_REFRESH_AURA);
+    }
+};
+
+// Wildcard (patch 55): review batch 119, group B. Exorcist's Slash (1590228): a hit gives Exorcist's Fury and one boon:
+// Divine Storm or the Judgements 5 sec sooner, or a Crusader Strike.
+class spell_wcme_b119b_exorcists_slash : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b119b_exorcists_slash);
+
+    static constexpr uint32 FURY = 1590230;
+    static constexpr uint32 CRUSADER_STRIKE = 986283;
+    static constexpr uint32 DIVINE_STORM = 986284;
+    static constexpr uint32 JUDGEMENTS = 986285;
+
+    void HandleHit(SpellEffIndex /*effIndex*/)
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player)
+            return;
+        player->CastSpell(player, FURY, true);
+        switch (urand(0, 2))
+        {
+            case 0:
+                player->CastSpell(player, DIVINE_STORM, true);
+                break;
+            case 1:
+                player->CastSpell(player, JUDGEMENTS, true);
+                break;
+            default:
+                player->CastSpell(player, CRUSADER_STRIKE, true);
+                // The copies without charges are made ready instead.
+                for (uint32 id : { 35395u, 1135395u, 1135402u, 1135403u, 1135404u, 1135405u, 1135406u })
+                    if (player->HasSpellCooldown(id))
+                        player->RemoveSpellCooldown(id, true);
+                break;
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b119b_exorcists_slash::HandleHit, EFFECT_0,
+            SPELL_EFFECT_WEAPON_PERCENT_DAMAGE);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b119b_evergreen_refresh);
+    RegisterSpellScript(spell_wcme_b119b_exorcists_slash);
+'@)
+)
+
+Edit-B119B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+            if (!WcmeNamed(spell, "Exorcism"))
+'@, @'
+            // Wildcard (patch 55): Exorcist's Slash replaces Exorcism (review batch 119).
+            if (!WcmeNamedAny(spell, { "Exorcism", "Exorcist's Slash" }))
+'@),
+    @(@'
+{ "Smite", "Holy Fire", "Penance", "Exorcism" }))
+'@, @'
+{ "Smite", "Holy Fire", "Penance", "Exorcism",
+                    "Exorcist's Slash" }))
+'@)
+)
+}

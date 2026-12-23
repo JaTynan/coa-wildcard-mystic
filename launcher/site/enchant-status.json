@@ -4619,7 +4619,7 @@
 {"name":"Divine Efficiency","quality":"Uncommon","spell":283555,"status":"feedback","note":"Works as it came, by our audit","differs":""},
 {"name":"Druid of the Flame","quality":"Uncommon","spell":274346,"status":"feedback","note":"Works as it came, by our audit","differs":""},
 {"name":"Elemental Boon","quality":"Uncommon","spell":965240,"status":"feedback","note":"Works as it came, by our audit","differs":""},
-{"name":"Elune's Blessing","quality":"Uncommon","spell":966105,"status":"feedback","note":"Works as it came, by our audit","differs":""},
+{"name":"Elune's Blessing","quality":"Uncommon","spell":966105,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},
 {"name":"Energizing Seal of Wisdom","quality":"Uncommon","spell":975904,"status":"feedback","note":"Works as it came, by our audit","differs":""},
 {"name":"Energizing Thunderstorm","quality":"Uncommon","spell":975902,"status":"feedback","note":"Works as it came, by our audit","differs":""},
 {"name":"Eternal Water","quality":"Uncommon","spell":283678,"status":"feedback","note":"Works as it came, by our audit","differs":""},
