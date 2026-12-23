@@ -40,7 +40,7 @@ from a scratch folder outside the repository so client data cannot be committed 
 | Script | Usage | Inputs from the local client | Output |
 |---|---|---|---|
 | `build_client_patch.py` | `python3 build_client_patch.py <wildcard Spell.dbc> <area-52 Spell.dbc> <tracker.csv> [output.MPQ]` | `DBFilesClient\Spell.dbc` extracted from `Data\patch-T.MPQ` and from `Data\area-52\patch-D.MPQ`; `enchants/tracker.csv` from this repo (its `spell` column) | `patch-ZZW.MPQ` holding `Spell.dbc` only: the Wildcard list, plus every tracker enchant spell it lacks copied from the Area 52 list, plus our own spells, with racial changes and our icons applied. Prints `Added N enchant spells; M spells in all.` |
-| `racials_off_gcd.py` | `python3 racials_off_gcd.py <Spell.dbc from the current patch-ZZW.MPQ> <client SpellIcon.dbc> [output.MPQ] [--icons <folder>] [--charges <client SpellCharges.dbc> <client SpellChargesCategory.dbc>] [--visuals <client SpellVisual.dbc> <client SpellVisualKit.dbc>]` | the `Spell.dbc` inside the current `patch-ZZW.MPQ`; the client's `SpellIcon.dbc`; optionally a folder of `.blp` icons, the two charge tables, the two visual tables (the script's own usage text omits `--visuals`; the code at lines 44-48 handles it, and `visuals.py` says the visual tables are in `patch-S.MPQ`) | a rebuilt `patch-ZZW.MPQ` with `Spell.dbc` and `SpellIcon.dbc`, plus the optional tables and `Interface\Icons\<name>.blp` files. Applies, in order: off the global cooldown, cooldowns, castable while moving, changed values, our icons, changed texts, our spells. Prints `N racials off the global cooldown; M spells in all.` |
+| `racials_off_gcd.py` | `python3 racials_off_gcd.py <Spell.dbc from the current patch-ZZW.MPQ> <client SpellIcon.dbc> [output.MPQ] --original-texts <the client's own Spell.dbc> [<Area 52 Spell.dbc>] [--icons <folder>] [--charges <client SpellCharges.dbc> <client SpellChargesCategory.dbc>] [--visuals <client SpellVisual.dbc> <client SpellVisualKit.dbc>]` | the `Spell.dbc` inside the current `patch-ZZW.MPQ`; the client's `SpellIcon.dbc`; optionally a folder of `.blp` icons, the two charge tables, the two visual tables (the script's own usage text omits `--visuals`; the code at lines 44-48 handles it, and `visuals.py` says the visual tables are in `patch-S.MPQ`) | a rebuilt `patch-ZZW.MPQ` with `Spell.dbc` and `SpellIcon.dbc`, plus the optional tables and `Interface\Icons\<name>.blp` files. Applies, in order: off the global cooldown, cooldowns, castable while moving, changed values, our icons, changed texts, our spells. Prints `N racials off the global cooldown; M spells in all.` |
 | `custom_spells.py` | `python3 custom_spells.py > sql/enchants/150-custom-spells.sql` (its usage line names a `<Spell.dbc>` argument, but the code does not read one) | none | prints the SQL for the server's copy of our spells: `spell_dbc` rows, `spell_proc` rows, `spell_script_names` rows, and their `wcme_owned` entries |
 | `rend_icons.py` | `python3 rend_icons.py <Ability_Gouge.blp> <output folder>` | that icon from the client's `Data\patch-I.MPQ`; needs the Pillow package (`PIL`), not standard library | `wcme_rend_frost.blp`, `wcme_rend_fire.blp`, `wcme_rend_nature.blp` |
 | `regen_icons.py` | `python3 regen_icons.py <Spell_Nature_Regenerate.blp> <output folder>` | that icon from `Data\patch-I.MPQ`; needs Pillow | `wcme_regen_cooldown.blp` |
@@ -52,7 +52,13 @@ with a separate MPQ tool; which one was used is not recorded in the repository (
 
 Which builder to use: `build_client_patch.py` builds from the client's two original lists (use it after a CoA client
 update changes `patch-T.MPQ`, or when the tracker gains enchants). `racials_off_gcd.py` rebuilds from the patch you
-already have and is the only one that adds icons, charges and visuals. Note that a patch built by
+already have and is the only one that adds icons, charges and visuals. It takes every spell's words from the client's
+own `Spell.dbc` (`--original-texts`, last on the command line), so an edit in `spell_texts.py` is made once however
+often it runs. Until 24 Dec 2026 it edited its own last result: word changes failed on the second night and added lines
+piled up (8 copies of the Pestilence line). `tests/client-patch/test_rebuild_twice.py` guards it.
+A word change that no longer fits after a CoA client update is left out, and the "Client patch rebuilt" line of
+`patch-night.log` has a WARNING naming the spells, that night only: reword those edits. More than 10 stop the rebuild
+and the old patch stays. Whole texts of ours and added lines have no such check. Note that a patch built by
 `build_client_patch.py` alone has no `SpellIcon.dbc`, so run `racials_off_gcd.py` on its output to get the icon
 rows back.
 

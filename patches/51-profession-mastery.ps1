@@ -17,7 +17,10 @@ $chance = @'
         uint32 const bonuses = urand(1, 100) <= sConfigMgr->GetOption<uint32>("BonusStats.SecondStatPercent", 25) ? 2 : 1;
 '@
 $chance = $chance.Replace("`r`n", "`n")
-foreach ($anchor in @($include, $register, $loader, $chance)) {
+$socketShare = "        uint32 const socketShare = sConfigMgr->GetOption<uint32>(`"BonusStats.SocketSharePercent`", 33);`n"
+$budget = "        float const budget = float(level) * sConfigMgr->GetOption<float>(`"BonusStats.PointsPerItemLevel`", 0.25f);`n"
+$jitter = "budget * Weight(stat) * frand(0.8f, 1.2f)"
+foreach ($anchor in @($include, $register, $loader, $chance, $socketShare, $budget, $jitter)) {
     if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed (or 40/48 did not run): AscensionAdventurerCache.cpp has no single: $($anchor.Trim().Split("`n")[0])" }
 }
 # Once a profession's skill reaches Mastery.StartSkill (300), every gather or craft with it earns a Mastery point, even
@@ -34,6 +37,11 @@ foreach ($anchor in @($include, $register, $loader, $chance)) {
 # chance3 [chance4 chance5]" points (the chance of at least 1 to 5 bonuses, in percent), straight lines between them. From the last point up, Mastery in that profession moves the
 # chances to BonusStats.CraftMasteryChances at Mastery.MaxLevel. An empty curve keeps the old rule (ChancePercent and
 # SecondStatPercent, times Mastery.CraftRollMax). Gear created by other spells keeps the old rule too.
+# Crafted bonus size: with BonusStats.CraftBonusSharePercent above 0, each curve bonus on crafted gear is that share
+# of the item's own stats (counted in rating-equivalents with the patch 48 stat weights), with no +-20% jitter and no
+# gem socket, so 5 bonuses at 4 add +20% (about +11% on average at Mastery 50; at least 1 point each, so low-level
+# gear still shows its bonuses). Gear with no stats of its own (all DPS or armour) gets the item-level size times
+# share/25 (a bonus used to be about a quarter of an item's stats). 0 = item-level size for all.
 # Level-ups are announced to the player; .mastery lists every Mastery; the WildcardMastery addon shows it in the Skills
 # tab and profession windows (sent as addon whispers). Bots never earn it.
 $class = @'
@@ -501,6 +509,9 @@ $text = $text.Replace($include, $include + "#include `"ChatCommand.h`"`n#include
 $text = $text.Replace($chance, @'
         // Crafted gear: the skill curve and Profession Mastery (patches/51-profession-mastery.ps1) set the chances.
         uint32 bonuses = 0;
+        bool craftShare = false;
+        float craftBudget = 0.0f;
+        float craftFallback = 1.0f;
         if (int32 const curved = source == 1 ? WcmeMastery::CraftedBonuses(player, item->GetEntry()) : -1; curved >= 0)
         {
             if (item->GetItemRandomPropertyId())
@@ -514,6 +525,20 @@ $text = $text.Replace($chance, @'
             if (!curved)
                 return;
             bonuses = uint32(curved);
+            float const share = sConfigMgr->GetOption<float>("BonusStats.CraftBonusSharePercent", 0.0f);
+            if (share > 0.0f)
+            {
+                float own = 0.0f;
+                for (uint8 i = 0; i < proto->StatsCount && i < MAX_ITEM_PROTO_STATS; ++i)
+                    if (proto->ItemStat[i].ItemStatValue > 0 && proto->ItemStat[i].ItemStatType != ITEM_MOD_MANA &&
+                        proto->ItemStat[i].ItemStatType != ITEM_MOD_HEALTH &&
+                        proto->ItemStat[i].ItemStatType != ITEM_MOD_SPELL_HEALING_DONE &&
+                        proto->ItemStat[i].ItemStatType != ITEM_MOD_SPELL_DAMAGE_DONE)
+                        own += float(proto->ItemStat[i].ItemStatValue) / Weight(proto->ItemStat[i].ItemStatType);
+                craftShare = true;
+                craftBudget = own * share / 100.0f;
+                craftFallback = share / 25.0f;
+            }
         }
         else
         {
@@ -523,6 +548,9 @@ $text = $text.Replace($chance, @'
             bonuses = frand(0.0f, 100.0f) < float(sConfigMgr->GetOption<uint32>("BonusStats.SecondStatPercent", 25)) * boost ? 2 : 1;
         }
 '@.Replace("`r`n", "`n"))
+$text = $text.Replace($socketShare, $socketShare.Replace("socketShare = s", "socketShare = craftShare ? 0u : s"))
+$text = $text.Replace($budget, $budget.Replace("budget = f", "budget = craftShare && craftBudget > 0.0f ? craftBudget : (craftShare ? craftFallback : 1.0f) * f"))
+$text = $text.Replace($jitter, "(craftShare ? std::max(1.0f, budget * Weight(stat)) : budget * Weight(stat) * frand(0.8f, 1.2f))")
 $text = $text.Replace($loader, $class.Replace("`r`n", "`n") + $loader)
 $text = $text.Replace($register, $register + "    new wcme_mastery_gathering();`n    new wcme_mastery_player();`n    new wcme_mastery_world();`n    new wcme_mastery_command();`n")
 Set-Content $file $text -NoNewline

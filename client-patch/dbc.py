@@ -19,6 +19,29 @@ class Dbc:
         return self.strings[offset:self.strings.index(b'\0', offset)].decode('utf-8', 'replace')
 
 
+class OriginalTexts:
+    """The client's own words, from its Spell.dbc files as shipped: the first file that has a spell wins. It reads one
+    string at a time, so a second 200 MB table costs its bytes and no more."""
+    def __init__(self, paths):
+        self.tables = []
+        for path in paths:
+            with open(path, 'rb') as fh:
+                data = fh.read()
+            _, count, _, size, _ = struct.unpack_from('<4s4I', data, 0)
+            rows = {struct.unpack_from('<I', data, at)[0]: at for at in range(20, 20 + count * size, size)}
+            self.tables.append((data, rows, 20 + count * size))
+
+    def string(self, spell, col):
+        """The spell's text in that column, or None when no file has the spell."""
+        for data, rows, base in self.tables:
+            if spell in rows:
+                offset, = struct.unpack_from('<I', data, rows[spell] + 4 * col)
+                if not 0 < offset < len(data) - base:
+                    return ''
+                return data[base + offset:data.index(b'\0', base + offset)].decode('utf-8', 'replace')
+        return None
+
+
 STRING_COLS = set(range(136, 204)) - {152, 169, 186, 203}
 
 
