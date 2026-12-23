@@ -203,12 +203,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 299938,Elemental Reload,Epic,404157,needs-code,modifier on a placeholder,live,action: Elemental Blast damage resets Chimera Shot,,007-enchant-actions.sql (part 1),,
 977787,Fancy Footwork,Epic,1178629,needs-code,modifier on a placeholder,live,"teaches spell 1585699, as its twin does (wcme_enchant_teach)",1591059,006-teach-twins.sql,,
 84806,Fel Strike,Legendary,1176249,needs-code,modifier on a placeholder,live,"teaches spell 1568346, as its twin does (wcme_enchant_teach)",1590951,006-teach-twins.sql,,
-92247,Fiery Charge,Epic,131040,needs-code,modifier on a placeholder,broken,action: Charge also deals Fiery Charge damage,,007-enchant-actions.sql (part 1),2026-11-02,"fail: aura stays on but Charge never triggers it, although the rule loads; sister enchants 92249/92250/92252/92438 suspect (2 Nov)"
+92247,Fiery Charge,Epic,131040,needs-code,modifier on a placeholder,unverified,action: Charge also deals Fiery Charge damage,,007-enchant-actions.sql (part 1); 479-review-batch159.sql,2026-11-02,"fail: aura stays on but Charge never triggers it, although the rule loads; sister enchants 92249/92250/92252/92438 suspect (2 Nov); review batch 159: now hits the target of Charge"
 997298,Fire and Fury,Epic,132724,needs-code,modifier on a placeholder,live,"teaches spell 1590642, as its twin does (wcme_enchant_teach)",1591145,006-teach-twins.sql,,
 81299,Flame Surge,Epic,1175999,needs-code,modifier on a placeholder,unverified,"teaches spell 1580833, as its twin does (wcme_enchant_teach)",1591028,006-teach-twins.sql; 441-review-batch121.sql,,review batch 121: gives the rank for your level; needs the build
 978758,Focused Burst,Epic,1178719,needs-code,modifier on a placeholder,live,"teaches spell 1586444, as its twin does (wcme_enchant_teach)",1591066,006-teach-twins.sql,,
 954326,Forbidden Technique,Legendary,1178451,needs-code,modifier on a placeholder,live,own design scripted (spell_wcme_forbidden_technique; no longer teaches twin spell 271981),,041-kits-3.sql,,
-92249,Frosty Charge,Epic,131041,needs-code,modifier on a placeholder,live,action: Charge also deals Frosty Charge damage,,007-enchant-actions.sql (part 1),,
+92249,Frosty Charge,Epic,131041,needs-code,modifier on a placeholder,unverified,action: Charge also deals Frosty Charge damage,,007-enchant-actions.sql (part 1); 479-review-batch159.sql,,review batch 159: now hits the target of Charge
 81467,Guardians of the Grove,Legendary,1176046,needs-code,modifier on a placeholder,unverified,action: Swiftmend takes 6 sec off Force of Nature,,007-enchant-actions.sql (part 1); 450-review-batch130.sql,,review batch 130: Swiftmend shortens Call Fungarians too
 982650,Herod's Legacy,Epic,132595,needs-code,modifier on a placeholder,live,"teaches spell 1588110, as its twin does (wcme_enchant_teach)",1591099,006-teach-twins.sql,,
 92568,Hour of Judgement,Epic,132714,needs-code,modifier on a placeholder,live,"teaches spell 1583252, as its twin does (wcme_enchant_teach)",1591046,006-teach-twins.sql,,
@@ -225,7 +225,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81408,War Mage,Epic,1176028,needs-code,modifier on a placeholder,unverified,action: each Arcane Explosion hit takes 5 sec off Blink (the 15 sec cap is not enforced),,007-enchant-actions.sql (part 1); 435-review-batch115.sql,2026-11-02,pass: each Arcane Explosion hit takes 5 sec off Blink (2 Nov); review batch 115: Arcanist's Explosion hits also cut Blink's cooldown
 965337,Warcry,Legendary,1178501,needs-code,modifier on a placeholder,live,"teaches spell 1571219, as its twin does (wcme_enchant_teach)",1590923,006-teach-twins.sql,,
 901048,Wave of Despair,Epic,1234984,needs-code,modifier on a placeholder,live,"action: crits with Unstable Affliction, Mind Flay or Drain Soul grant Dreading Despair",,007-enchant-actions.sql (part 1),,
-92252,Arcane Charge,Epic,131043,needs-code,other placeholder,live,action: Charge also deals Arcane Charge damage,,007-enchant-actions.sql (part 1),,
+92252,Arcane Charge,Epic,131043,needs-code,other placeholder,unverified,action: Charge also deals Arcane Charge damage,,007-enchant-actions.sql (part 1); 479-review-batch159.sql,,review batch 159: now hits the target of Charge
 283584,Bane of the Wicked,Uncommon,404420,needs-code,other placeholder,unverified,review batch 87: new stacks no longer refresh the debuff's time,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 954322,Blazing Barrier,Epic,1178450,needs-code,other placeholder,live,"teaches spell 1584463, as its twin does (wcme_enchant_teach)",1591055,006-teach-twins.sql,,
 982743,Bone Arrow,Epic,132608,needs-code,other placeholder,verified,"teaches spell 284879, as its twin does (wcme_enchant_teach)",852392,006-teach-twins.sql,2026-11-03,pass: damage and debuff
@@ -244,7 +244,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84410,Psychic Barrage,Epic,1176097,needs-code,other placeholder,live,"teaches spell 1582524, as its twin does (wcme_enchant_teach)",1591084,006-teach-twins.sql,,
 284475,Quick on Your Feet,Epic,201749,needs-code,other placeholder,unverified,"action: Heroic Leap, Colossus Smash or Warbreaker grants Quick on Your Feet",,007-enchant-actions.sql (part 1); 448-review-batch128.sql,,review batch 128: review batch 128: counts Shadow Smash and Warbreaker
 982440,Screams of the Past,Epic,132426,needs-code,other placeholder,live,"teaches spell 284547, as its twin does (wcme_enchant_teach)",852373,006-teach-twins.sql,,
-92250,Shadow Charge,Epic,131042,needs-code,other placeholder,live,action: Charge also deals Shadow Charge damage,,007-enchant-actions.sql (part 1),,
+92250,Shadow Charge,Epic,131042,needs-code,other placeholder,unverified,action: Charge also deals Shadow Charge damage,,007-enchant-actions.sql (part 1); 479-review-batch159.sql,,review batch 159: now hits the target of Charge
 977807,Spirit of the Forest,Epic,1178634,needs-code,other placeholder,live,"teaches spell 1585745, as its twin does (wcme_enchant_teach)",1591060,006-teach-twins.sql,,
 954550,Staggering Shout,Epic,1178456,needs-code,other placeholder,live,"teaches spell 1584504, as its twin does (wcme_enchant_teach)",1591056,006-teach-twins.sql,,
 979137,Starburst Barrage,Epic,132329,needs-code,other placeholder,verified,"action: Starfire, Starsurge or Arcane Barrage grants Starburst Barrage",,007-enchant-actions.sql (part 1),2026-11-02,"pass: Starfire grants Starburst Barrage, stacks to 4 (2 Nov)"
@@ -860,7 +860,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850086,Shoulder The Burden,Epic,405108,teaches-needs-code,teaches a broken spell,unverified,"teaches 280215, which moves half the ally's threat since review batch 19; needs the build",,337-review-batch19.sql; patches/55-talent-fixes.ps1,,
 1398223,Siegebreaker,Artifact,200125,teaches-needs-code,teaches a broken spell,unverified,"teaches Siegebreaker (2304876): 8 yd cone, knockback flight hits touched enemies since review batch 21; needs the build",,339-review-batch21.sql; patches/55-talent-fixes.ps1,,
 1398189,Smoke Bomb,Artifact,200085,teaches-needs-code,teaches a broken spell,unverified,"review batch 59: teaches 2304501, whose cloud now stops its caster's enemies aiming single-target spells into or out of it; needs the build",,377-review-batch59.sql; patches/55-talent-fixes.ps1,,
-1398159,Soul Harvest,Legendary,200049,teaches-needs-code,teaches a broken spell,unverified,teaches Soul Harvest 1436395 (scripted since file 191); review batch 21 adds the no-stack group with 86395,,191; 339-review-batch21.sql,,
+1398159,Soul Harvest,Legendary,200049,teaches-needs-code,teaches a broken spell,unverified,teaches Soul Harvest 1436395 (scripted since file 191); review batch 21 adds the no-stack group with 86395,,191; 339-review-batch21.sql; 479-review-batch159.sql,,review batch 159: the taught Soul Harvest (1436395) no longer asks for a missing Soul Shard; needs the client patch
 1398246,Soul Link,Epic,200152,teaches-needs-code,teaches a broken spell,unverified,,,423-review-batch104.sql; patches/55-talent-fixes.ps1,,"review batch 104: fixed, awaiting an in-game test"
 852093,Storm Breaker,Rare,404553,teaches-needs-code,teaches a broken spell,unverified,review batch 83: teaches the ability; two-handed weapons now deal 80% as the text says,,401-review-batch83.sql; patches/55-talent-fixes.ps1,,
 850073,Storm Mangle,Rare,200967,teaches-needs-code,teaches a broken spell,unverified,review batch 83: teaches the ability; its bleed debuff no longer stacks with Mangle or Trauma,,401-review-batch83.sql; patches/55-talent-fixes.ps1,,
@@ -1071,8 +1071,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 87404,Hardy Drain Life,Uncommon,1176446,missing,,unverified,"new spell, named targets: dispel resistance of Drain Life, 7%",,011-missing-named-targets.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 158: counts every spell that uses Drain Life modifiers
 87415,Quick Summon Felhunter,Uncommon,1176448,missing,,live,"new spell, named targets: casting time of Summon Felhunter, 1%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 87418,Concentrated Summon Felhunter,Uncommon,1176449,missing,,live,"new spell, named targets: mana cost of Summon Felhunter, 5%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-87441,Quick Create Soulstone,Uncommon,1176451,missing,,live (after restart),"new spell: casting time of Create Soulstone, 1%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-87444,Concentrated Create Soulstone,Uncommon,1176452,missing,,live (after restart),"new spell: mana cost of Create Soulstone, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+87441,Quick Create Soulstone,Uncommon,1176451,missing,,unverified,"new spell: casting time of Create Soulstone, 1%",,009-missing-modifiers.sql; 479-review-batch159.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 159: targets named: Create Soulstone only
+87444,Concentrated Create Soulstone,Uncommon,1176452,missing,,unverified,"new spell: mana cost of Create Soulstone, 5%",,009-missing-modifiers.sql; 479-review-batch159.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 159: targets named: Create Soulstone only
 87485,Powerful Shadow Bolt,Uncommon,1176453,missing,,live (after restart),"new spell: damage of Shadow Bolt, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 87490,Critical Shadow Bolt,Uncommon,1176455,missing,,live (after restart),"new spell: critical strike chance of Shadow Bolt, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 87493,Quick Shadow Bolt,Uncommon,1176457,missing,,live (after restart),"new spell: casting time of Shadow Bolt, 1%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
@@ -1080,7 +1080,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 87497,Brutal Shadow Bolt,Uncommon,1176459,missing,,live (after restart),"new spell: critical strike damage of Shadow Bolt, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 87498,Accurate Shadow Bolt,Uncommon,1176460,missing,,live (after restart),"new spell: hit chance of Shadow Bolt, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 87505,Focused Shadow Bolt,Uncommon,1176461,missing,,live (after restart),"new spell: bonus scaling of Shadow Bolt, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-87522,Concentrated Demon Skin,Uncommon,1176462,missing,,live (after restart),"new spell: mana cost of Demon Skin, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+87522,Concentrated Demon Skin,Uncommon,1176462,missing,,unverified,"new spell: mana cost of Demon Skin, 5%",,009-missing-modifiers.sql; 479-review-batch159.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 159: armor spells only
 87545,Quick Summon Voidwalker,Uncommon,1176464,missing,,live,"new spell, named targets: casting time of Summon Voidwalker, 1%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 87548,Concentrated Summon Voidwalker,Uncommon,1176465,missing,,live,"new spell, named targets: mana cost of Summon Voidwalker, 5%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 87574,Concentrated Ritual of Summoning,Uncommon,1176466,missing,,live,"new spell, named targets: mana cost of Ritual of Summoning, 5%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
@@ -1089,7 +1089,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 87628,Accurate Garrote,Uncommon,1176470,missing,,live (after restart),"new spell: hit chance of Garrote, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 87634,Accrual Garrote,Uncommon,1176471,missing,,live (after restart),"new spell: damage over time of Garrote, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 87635,Focused Garrote,Uncommon,1176472,missing,,live (after restart),"new spell: bonus scaling of Garrote, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-87652,Concentrated Demon Armor,Uncommon,1176473,missing,,live (after restart),"new spell: mana cost of Demon Armor, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+87652,Concentrated Demon Armor,Uncommon,1176473,missing,,unverified,"new spell: mana cost of Demon Armor, 5%",,009-missing-modifiers.sql; 479-review-batch159.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 159: armor spells only
 87678,Concentrated Banish,Uncommon,1176474,missing,,unverified,"new spell: mana cost of Banish, 5%",,009-missing-modifiers.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 158: changes Banish only
 87690,Hardy Banish,Uncommon,1176475,missing,,unverified,"new spell: dispel resistance of Banish, 7%",,009-missing-modifiers.sql; 478-review-batch158.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 158: changes Banish only
 87701,Quick Summon Succubus,Uncommon,1176477,missing,,live,"new spell, named targets: casting time of Summon Succubus, 1%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
@@ -1297,8 +1297,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 89917,Accurate Fire Blast,Uncommon,1176713,missing,,live (after restart),"new spell: hit chance of Fire Blast, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 89924,Focused Fire Blast,Uncommon,1176714,missing,,live (after restart),"new spell: bonus scaling of Fire Blast, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 89941,Concentrated Counterspell,Uncommon,1176715,missing,,live (after restart),"new spell: mana cost of Counterspell, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-89964,Quick Create Spellstone,Uncommon,1176717,missing,,live (after restart),"new spell: casting time of Create Spellstone, 1%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-89967,Concentrated Create Spellstone,Uncommon,1176718,missing,,live (after restart),"new spell: mana cost of Create Spellstone, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+89964,Quick Create Spellstone,Uncommon,1176717,missing,,unverified,"new spell: casting time of Create Spellstone, 1%",,009-missing-modifiers.sql; 479-review-batch159.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 159: targets named: Create Spellstone only
+89967,Concentrated Create Spellstone,Uncommon,1176718,missing,,unverified,"new spell: mana cost of Create Spellstone, 5%",,009-missing-modifiers.sql; 479-review-batch159.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 159: targets named: Create Spellstone only
 90046,Concentrated Earthbind Totem,Uncommon,1176749,missing,,unverified,"new spell: mana cost of Earthbind Totem, 16%",,009-missing-modifiers.sql; 473-review-batch153.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 153: Only Earthbind Totem gets cheaper
 90095,Quick Hibernate,Uncommon,1176771,missing,,live (after restart),"new spell: casting time of Hibernate, 1%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 90098,Concentrated Hibernate,Uncommon,1176772,missing,,live (after restart),"new spell: mana cost of Hibernate, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
@@ -1457,8 +1457,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 91816,Brutal Soul Fire,Uncommon,1177530,missing,,live (after restart),"new spell: critical strike damage of Soul Fire, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 91817,Accurate Soul Fire,Uncommon,1177531,missing,,live (after restart),"new spell: hit chance of Soul Fire, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 91824,Focused Soul Fire,Uncommon,1177532,missing,,live (after restart),"new spell: bonus scaling of Soul Fire, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-91838,Quick Create Firestone,Uncommon,1177534,missing,,live (after restart),"new spell: casting time of Create Firestone, 1%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-91841,Concentrated Create Firestone,Uncommon,1177535,missing,,live (after restart),"new spell: mana cost of Create Firestone, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+91838,Quick Create Firestone,Uncommon,1177534,missing,,unverified,"new spell: casting time of Create Firestone, 1%",,009-missing-modifiers.sql; 479-review-batch159.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 159: targets named: Create Firestone only
+91841,Concentrated Create Firestone,Uncommon,1177535,missing,,unverified,"new spell: mana cost of Create Firestone, 5%",,009-missing-modifiers.sql; 479-review-batch159.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 159: targets named: Create Firestone only
 91867,Concentrated Sentry Totem,Uncommon,1177536,missing,,live,"new spell, named targets: mana cost of Sentry Totem, 16%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 91908,Powerful Revenge,Uncommon,1177538,missing,,unverified,"new spell, named targets: damage of Revenge, 2%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: counts the elemental Revenges
 91913,Critical Revenge,Uncommon,1177540,missing,,unverified,"new spell, named targets: critical strike chance of Revenge, 2%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: counts the elemental Revenges
@@ -2669,13 +2669,13 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1143163,Defense of the Turtle,Artifact,1013908,teaches-ok,,working (audit),,,,,
 975910,Defensive Shadow Dance,Uncommon,1178604,standard,,working (audit),,,,,
 276633,Defias Tactics,Epic,201639,standard,,unverified,,,439-review-batch119.sql,,review batch 119: now counts the strikes that replace Sinister Strike
-919295,Deflection,Rare,1175780,standard,,working (audit),,,,,
-1313854,Deflection,Rare,1013662,standard,,working (audit),,,,,
-1316466,Deflection,Rare,1013732,standard,,working (audit),,,,,
-1319298,Deflection,Rare,1013800,standard,,working (audit),,,,,
-1320064,Deflection,Rare,1013820,standard,,working (audit),,,,,
+919295,Deflection,Rare,1175780,standard,,unverified,,,479-review-batch159.sql,,review batch 159: batch 159: does not add up with other Deflection talents or enchants
+1313854,Deflection,Rare,1013662,standard,,unverified,,,479-review-batch159.sql,,review batch 159: batch 159: does not add up with other Deflection talents or enchants
+1316466,Deflection,Rare,1013732,standard,,unverified,,,479-review-batch159.sql,,review batch 159: batch 159: does not add up with other Deflection talents or enchants
+1319298,Deflection,Rare,1013800,standard,,unverified,,,479-review-batch159.sql,,review batch 159: batch 159: does not add up with other Deflection talents or enchants
+1320064,Deflection,Rare,1013820,standard,,unverified,,,479-review-batch159.sql,,review batch 159: batch 159: does not add up with other Deflection talents or enchants
 273786,Demolisher,Epic,201638,scripted,,unverified,"review batch 22: spell_wcme_b22c_demolisher, crit stacking and 6-stack spend; needs the build",,340-review-batch22.sql; patches/55-talent-fixes.ps1,,
-1330145,Demonic Aegis,Rare,1013863,standard,,working (audit),,,,,
+1330145,Demonic Aegis,Rare,1013863,standard,,unverified,,,479-review-batch159.sql,,review batch 159: reaches CoA Demon Skin; Summoner's Armor's bonus to the pet (701531) is not changed
 782002,Demonic Aimed Shot,Rare,455415,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781958,Demonic Ambush,Rare,455393,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782118,Demonic Arcane Barrage,Rare,455472,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -2772,13 +2772,13 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1577291,Demonic Persistence,Epic,200800,standard,,working (audit),,,,,
 276506,Demonic Persistence,Epic,201334,standard,,working (audit),,,,,
 990130,Demonic Persistence,Legendary,132667,standard,,working (audit),,,,,
-1318127,Demonic Power,Rare,1013777,standard,,working (audit),,,,,
+1318127,Demonic Power,Rare,1013777,standard,,unverified,,,479-review-batch159.sql,,"review batch 159: Wild Imps cast faster too, with the next build"
 782044,Demonic Pyroblast,Rare,455436,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781928,Demonic Raging Blow,Rare,455378,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781970,Demonic Rake,Rare,455399,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782126,Demonic Rend,Rare,455476,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 272730,Demonic Reoccurence,Epic,200876,standard,,working (audit),,,,,
-930319,Demonic Resilience,Rare,1175824,standard,,working (audit),,,,,
+930319,Demonic Resilience,Rare,1175824,standard,,unverified,,,479-review-batch159.sql,,review batch 159: reaches enslaved demons too (build)
 781938,Demonic Revenge,Rare,455383,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782132,Demonic Rip,Rare,455479,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781950,Demonic Riposte,Rare,455389,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -4087,8 +4087,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 63073,Glyph of Quick Shot,Rare,200076,standard,,working (audit),,,,,
 118642,Glyph of Raise Dead,Uncommon,202856,standard,,working (audit),,,,,
 54821,Glyph of Rake,Rare,554011,scripted,,working (audit),,,,,
-58355,Glyph of Rapid Charge,Rare,554166,standard,,working (audit),,,,,
-118504,Glyph of Rapid Charge,Uncommon,202811,standard,,working (audit),,,,,
+58355,Glyph of Rapid Charge,Rare,554166,standard,,unverified,,,479-review-batch159.sql,,review batch 159: every version of Charge; only kills that give experience or honor
+118504,Glyph of Rapid Charge,Uncommon,202811,standard,,unverified,,,479-review-batch159.sql,,review batch 159: every version of Charge; only kills that give experience or honor
 56828,Glyph of Rapid Fire,Rare,554147,standard,,working (audit),,,,,
 118454,Glyph of Rapid Fire,Uncommon,202793,standard,,working (audit),,,,,
 71013,Glyph of Rapid Rejuvenation,Rare,554277,standard,,working (audit),,,,,
@@ -4339,7 +4339,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 949395,Heroic Entrance,Epic,132097,standard,,working (audit),,,,,
 1398360,Heroic Leap,Artifact,1300144,teaches-ok,,working (audit),,,,,
 1567800,Heroic Rush,Epic,202577,standard,,working (audit),,,,,
-982025,High Speed Chase,Rare,1178796,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Intercept against targets with your Concussive Shot
+982025,High Speed Chase,Rare,1178796,standard,,unverified,,,458-review-batch138.sql; 479-review-batch159.sql,,review batch 138: review batch 138: raises Intercept against targets with your Concussive Shot; review batch 159: the CoA Intercept counts too
 1581566,Higher Power,Epic,201126,scripted,,working (audit),,,,,
 81444,Higher Power,Epic,1176038,standard,,unverified,,,442-review-batch122.sql,,"review batch 122: 15% raises the whole Greater Heal, not its flat part only (file 442)"
 281994,Higher Power,Epic,202003,standard,,working (audit),,,,,
@@ -5060,7 +5060,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852406,Poison Nova,Rare,404866,teaches-ok,,unverified,review batch 50: teaches Poison Nova 285202; with the build each combo point adds 4.2% of attack power plus Nature spell power,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 852380,Poison Rain,Rare,404840,teaches-ok,,working (audit),,,,,
 982122,Poisonous Plague,Rare,1178887,standard,,working (audit),,,,,
-912700,Poleaxe Specialization,Rare,1175685,standard,,working (audit),,,,,
+912700,Poleaxe Specialization,Rare,1175685,standard,,unverified,,,479-review-batch159.sql,,"review batch 159: critical damage only for hits with Axes and Polearms, with the next build"
 1180260,Posthaste,Artifact,201029,scripted,,working (audit),,,,,
 852190,Potion Toss,Rare,404650,teaches-ok,,unverified,review batch 50: teaches Potion Toss; text healing and attack power shares on every rank (HoT lower than before); with the build combo point in combat and the stronger of Holy or Nature healing power,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 965322,Power Overwhelming,Epic,1178496,standard,,working (audit),,,,,
@@ -6429,7 +6429,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 284744,Wrath of the Plague,Uncommon,201824,standard,,working (audit),,,,,
 1180130,Wrathful Exorcism,Epic,200551,standard,,unverified,,,466-review-batch146.sql,,review batch 146: batch 146: stock Exorcism counts; one Hammer uses the buff
 273637,Wrathful Strikes,Epic,201648,standard,,unverified,review batch 58: the next Wrath is instant with 40% more and uses the buff; with the build it can be cast in Cat Form,,376-review-batch58.sql; patches/55-talent-fixes.ps1,,
-966126,Wrecking Crew,Rare,1178546,standard,,working (audit),,,,,
+966126,Wrecking Crew,Rare,1178546,standard,,unverified,,,479-review-batch159.sql,,review batch 159: strengthens rank 1 and the CoA ranks too
 852039,Wyrm Bite,Rare,404499,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mongoose Bite (batch 114)
 852303,Zandalari Glaive,Rare,404763,teaches-ok,,working (audit),,,,,
 270896,Zany Zealot,Epic,201624,standard,,unverified,review batch 53: did nothing; with the build offensive Priest casts have a 25% chance to cast a random known Priest spell free,,371-review-batch53.sql; patches/55-talent-fixes.ps1,,

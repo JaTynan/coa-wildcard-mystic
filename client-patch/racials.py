@@ -208,6 +208,18 @@ NO_SHARD_COST = {spell: {REAGENT_1: 0, REAGENT_COUNT_1: 0} for spell in [
 assert not set(NO_SHARD_COST) & set(VALUES), 'a Shadowburn or Soul Fire rank already has values in VALUES'
 VALUES.update(NO_SHARD_COST)
 
+# The same for the CoA Create Firestone, Create Spellstone, Create Soulstone and Summon Felguard, the Soul Harvest a
+# Mystic Enchant teaches (1436395), and the CoA Summon Voidwalker, Succubus and Felhunter, Create Healthstone, Ritual of
+# Summoning and Soulshatter (sql/enchants/479-review-batch159.sql).
+NO_SHARD_STONES = {spell: {REAGENT_1: 0, REAGENT_COUNT_1: 0} for spell in [
+    1106366, 1117951, 1117952, 1117953, 1127250, 1160219, 1160220,
+    1102362, 1117727, 1117728, 1128172, 1147886, 1147888,
+    1100693, 1120752, 1120755, 1120756, 1120757, 1127238, 1147884, 1130146,
+    1436395, 1100697, 1100712, 1100691, 1100698, 1129858,
+    1106201, 1106202, 1105699, 1111729, 1111730, 1127230, 1147871, 1147878]}
+assert not set(NO_SHARD_STONES) & set(VALUES), 'a spell freed from the Soul Shard already has values in VALUES'
+VALUES.update(NO_SHARD_STONES)
+
 # Not a race kit: Shield Mastery, Critical Block, Damage Shield and Improved Spell Reflection carried a Defensive Stance
 # requirement their texts do not name, so the tooltip could ask for it. The server works in every stance (batch 82 in
 # sql/enchants and patch 55), as the CoA copies do.

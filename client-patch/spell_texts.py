@@ -1072,3 +1072,35 @@ def malediction_needs_periodic_crits(client_text):
 
 TEXTS.update({spell: {170: malediction_needs_periodic_crits}
     for spell in (32477, 32483, 32484, 932477, 1132477, 1132483, 1132484)})
+
+# Review batch 159 group A. The CoA Create Firestone and Create Spellstone make the stock stones, which last 2 hours; a
+# Firestone raises every spell's damage. The texts read the numbers of the stock stones' buffs.
+COA_FIRESTONES = {1106366: 55146, 1117951: 55147, 1117952: 55148, 1117953: 55149, 1127250: 55150, 1160219: 54718,
+                  1160220: 55151}
+COA_SPELLSTONES = {1102362: 55172, 1117727: 55176, 1117728: 55180, 1128172: 55189, 1147886: 55191, 1147888: 55195}
+
+
+def coa_stone_text(kind, percent, rating, buff):
+    return (f'While on your weapon, this stone raises the damage of your {kind} by {percent} and your spell {rating} '
+            f'rating by ${buff}s3. It lasts 2 hours, and only one Firestone or Spellstone can work at a time.')
+
+
+TEXTS.update({spell: {170: coa_stone_text('spells', '1%', 'critical strike', buff)}
+    for spell, buff in COA_FIRESTONES.items()})
+TEXTS.update({spell: {170: coa_stone_text('damage over time spells', f'${buff}s1%', 'haste', buff)}
+    for spell, buff in COA_SPELLSTONES.items()})
+
+# Review batch 159 group B.
+# Wrecking Crew: the buff of rank 1 and of the CoA ranks (1157520) raises all damage, as the talent says; its own text named
+# Physical damage.
+# CoA Improved Immolate rank 3 also lets Conflagrate's damage over time crit.
+def wrecking_crew_buff(client_text):
+    return replace_once(client_text, 'Physical damage increased', 'All damage increased')
+
+
+def improved_immolate_conflagrate(client_text):
+    return client_text.rstrip() + " The damage over time of your Conflagrate can critically hit."
+
+
+TEXTS[1157520] = {187: wrecking_crew_buff}
+TEXTS[1117834] = {170: improved_immolate_conflagrate}

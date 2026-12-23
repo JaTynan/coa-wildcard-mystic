@@ -6,7 +6,8 @@
 -- highest parry bonus. It lists each chain's first rank (13713, 16462, 20060, chained by Talent.dbc) and the ranks
 -- the talent table leaves out of the chains (16465, 16466, 20063; 20064 has no effects). The rogue talent's Ghostly
 -- Strike and Riposte damage and the paladin talent's Holy damage proc are other effects and stay whole. Data only:
--- no build; needs a server start.
+-- no build; needs a server start. The five Deflection Mystic Enchants (919295, 1313854, 1316466, 1319298, 1320064)
+-- joined it in review batch 159: a talent of one class and an enchant of another added up.
 --
 -- Throwing Specialization (CoA ranks 1105952, 1151679): their Deadly Throw interrupt now rolls its chance per combo
 -- point. The binding needs the build; before it the interrupt keeps its flat 10% / 20% chance (the script is absent
@@ -25,10 +26,15 @@ INSERT INTO `spell_group` (`id`, `spell_id`) VALUES
 (2190318, 16465),
 (2190318, 16466),
 (2190318, 20060),
-(2190318, 20063);
+(2190318, 20063),
+(2190318, 919295),
+(2190318, 1313854),
+(2190318, 1316466),
+(2190318, 1319298),
+(2190318, 1320064);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` = 2190318;
 INSERT INTO `spell_group_stack_rules` (`group_id`, `stack_rule`, `description`) VALUES
-(2190318, 3, 'Deflection talents (rogue, warrior, paladin): parry does not stack');
+(2190318, 3, 'Deflection talents and Mystic Enchants: parry does not stack');
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_b66a_coa_throwing_interrupt';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
