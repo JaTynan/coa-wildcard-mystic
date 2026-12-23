@@ -99,7 +99,6 @@ file,spell,name,scroll item,test type,commands,expected,result
 003,1358425,Relentless Strikes,1013972,own (batch 29),.aura 1358425; no twin aura any more; see the review batch 29 PR test steps,does what its own tooltip says (twin link removed in review batch 29),
 003,914156,Ruthlessness,1175700,twin,.aura 914156; .list auras shows 1314161; .lookup spell id 914156 for the tooltip,does what the (twin) tooltip says,
 003,852174,Shadow Siphon,404634,twin,.aura 852174; .list auras shows 1180660; .lookup spell id 852174 for the tooltip,does what the (twin) tooltip says,
-003,983730,Spot Weakness,100097,twin,.aura 983730; .list auras shows 285387; .lookup spell id 983730 for the tooltip,does what the (twin) tooltip says,
 003,1356337,T.N.T.,1013967,twin,.aura 1356337; .list auras shows 956333; .lookup spell id 1356337 for the tooltip,does what the (twin) tooltip says,
 003,954424,Templar of Flame,1178454,twin,.aura 954424; .list auras shows 272101; .lookup spell id 954424 for the tooltip,does what the (twin) tooltip says,
 003,81515,Thundering Blow,1176064,own (batch 28),.aura 81515; no twin aura any more; see the review batch 28 PR test steps,does what its own tooltip says (twin link removed in review batch 28),

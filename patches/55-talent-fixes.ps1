@@ -53630,3 +53630,404 @@ void SyncReplacements(Player* player, State& state, Enchant const& enchant, bool
 '@)
 )
 }
+
+# ---- Ability review, batch 128 group A (24 Dec 2026). Its sql/enchants file (448) holds the data half.
+# - Shadow Smash (286298, 286395 to 286399; Reborn 1590845; Crashing Shadows 984147): its debuff has no class mask, so
+#   the 5% reached warrior spells only. It now raises all of the caster's Shadow and Physical damage, swings included.
+#   The Reborn Colossus Smash (1186361) has the same kind of debuff (15%, every school) and had the same fault.
+#   Shadow Smash and Warbreaker use Colossus Smash modifiers, so enchant scripts that look for its name count them.
+# - Shrouded in Shrapnel (285780; Epic 997122): Stagger's own script deals its damage without a proc, so the cooldown cut
+#   never happened. The Stagger tick now cuts it itself: 4 sec for the talent, 2 sec for the Epic, both with both.
+# - Skull Crusher (281352), Spartan Smash (274268): the abilities that use the modifiers of Slam, Shield Slam and
+#   Siegebreaker count as them. Skull Crusher's cut counts once per Slam. Flurry of Spears keeps Skewered until it ends.
+# - Shaken (281701): every version of Fear and Mass Hysteria counts, by class flag.
+Write-Host "Patch: ability review batch 128 group A (Shadow Smash, Shrouded in Shrapnel, Skull Crusher, Spartan Smash, Shaken, Blades of Blood)"
+& {
+function Edit-B128A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B128A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(@'
+    // Wildcard (patch 55): Improved Devouring Plague raises all the caster's damage, every class's spells included.
+'@, @'
+    // Wildcard (patch 55): Shadow Smash's and Crashing Shadows' debuffs raise all of the caster's Shadow and Physical
+    // damage, and the Reborn Colossus Smash's (1186361) all of it, every class's spells included; they carry Colossus
+    // Smash's class flag (review batch 128).
+    if (GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER &&
+        m_spellInfo->SpellFamilyName == SPELLFAMILY_WARRIOR && (m_spellInfo->SpellFamilyFlags[2] & 0x800000))
+        return true;
+    // Wildcard (patch 55): Improved Devouring Plague raises all the caster's damage, every class's spells included.
+'@)
+)
+Edit-B128A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+            // Wildcard (patch 55): so does Build: Oil-Spill Pylon's Fire bonus (review batch 116).
+'@, @'
+            // Wildcard (patch 55): so do Shadow Smash's, Crashing Shadows' and the Reborn Colossus Smash's (batch 128).
+            if (aurEff->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_WARRIOR &&
+                (aurEff->GetSpellInfo()->SpellFamilyFlags[2] & 0x800000))
+                return attacker && attacker->GetGUID() == aurEff->GetCasterGUID();
+            // Wildcard (patch 55): so does Build: Oil-Spill Pylon's Fire bonus (review batch 116).
+'@)
+)
+Edit-B128A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @(@'
+    // Wildcard (patch 55): Flame Surge uses Incinerate modifiers and Frostflame Shock those of Flame Shock, so they
+'@, @'
+    // Wildcard (patch 55): Shadow Smash, Warbreaker and Crashing Shadows use the modifiers of Colossus Smash, so they
+    // count as it (review batch 128).
+    if (spell->SpellFamilyName == SPELLFAMILY_WARRIOR && (spell->SpellFamilyFlags[2] & 0x800000) &&
+        std::strcmp(name, "Colossus Smash") == 0)
+        return true;
+    // Wildcard (patch 55): Flame Surge uses Incinerate modifiers and Frostflame Shock those of Flame Shock, so they
+'@)
+)
+Edit-B128A 'core/src/server/coa/AscensionWildcardCardRestoration.cpp' @(
+    , @(@'
+            case 281701: return event.GetActor() == owner && cast && target && name == "Fear";
+'@, @'
+            case 281701:
+                // Wildcard (patch 55): Mass Hysteria and the Fears of the enchants carry Fear's class flag (batch 128).
+                return event.GetActor() == owner && cast && target && info &&
+                    info->SpellFamilyName == SPELLFAMILY_WARLOCK && (info->SpellFamilyFlags[1] & 0x400);
+'@)
+)
+Edit-B128A 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp' @(
+    @(@'
+class spell_wcme_b30a_stagger_damage : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b30a_stagger_damage);
+
+'@, @'
+class spell_wcme_b30a_stagger_damage : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b30a_stagger_damage);
+
+    // Wildcard (patch 55): Shrouded in Shrapnel (285780; Epic 997122): Stagger damage takes time off Colossus Smash and
+    // the abilities that use its modifiers (review batch 128).
+    static void ShroudedInShrapnel(Player* player)
+    {
+        int32 const cut = (player->HasAura(285780) ? 4000 : 0) + (player->HasAura(997122) ? 2000 : 0);
+        if (!cut)
+            return;
+        std::vector<uint32> smashes;
+        for (auto const& [id, cooldown] : player->GetSpellCooldownMap())
+            if (SpellInfo const* info = sSpellMgr->GetSpellInfo(id); info &&
+                info->SpellFamilyName == SPELLFAMILY_WARRIOR && (info->SpellFamilyFlags[2] & 0x800000))
+                smashes.push_back(id);
+        for (uint32 id : smashes)
+        {
+            if (player->GetSpellCooldownDelay(id) <= uint32(cut))
+                player->RemoveSpellCooldown(id, true);
+            else
+                player->ModifySpellCooldown(id, -cut);
+        }
+    }
+
+'@),
+    @(@'
+        Unit::DealDamage(target, target, damage, nullptr, NODAMAGE, SPELL_SCHOOL_MASK_NORMAL, GetSpellInfo(), false);
+'@, @'
+        if (Player* player = target->ToPlayer())
+            ShroudedInShrapnel(player);
+        Unit::DealDamage(target, target, damage, nullptr, NODAMAGE, SPELL_SCHOOL_MASK_NORMAL, GetSpellInfo(), false);
+'@)
+)
+Edit-B128A 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    @(@'
+        return "Shield Slam";
+    return info && info->SpellName[LOCALE_enUS] ? info->SpellName[LOCALE_enUS] : "";
+'@, @'
+        return "Shield Slam";
+    std::string_view const name = info && info->SpellName[LOCALE_enUS] ? info->SpellName[LOCALE_enUS] : "";
+    // Wildcard (patch 55): warrior abilities count as the one whose modifiers they use: Shadow Smash and Warbreaker as
+    // Colossus Smash, Phalanx Thrust and Flurry of Spears as Siegebreaker, Shield Strike as Shield Slam, and Loa's
+    // Assault, Thunder Slam and the elemental Slams as Slam, without the off-hand hits (review batch 128).
+    if (info && info->SpellFamilyName == SPELLFAMILY_WARRIOR)
+    {
+        if (info->SpellFamilyFlags[2] & 0x800000)
+            return "Colossus Smash";
+        if (info->SpellFamilyFlags[2] & 0x1000000)
+            return "Siegebreaker";
+        if ((info->SpellFamilyFlags[1] & 0x200) && name == "Shield Strike")
+            return "Shield Slam";
+        if ((info->SpellFamilyFlags[0] & 0x200000) && (name == "Loa's Assault" || name.ends_with(" Slam")))
+            return "Slam";
+    }
+    return name;
+'@),
+    @(@'
+            case 285780:
+                if (NameOf(event.GetSpellInfo()) == "Stagger")
+'@, @'
+            case 281352:
+                // Wildcard (patch 55): Skull Crusher counts once per Slam, however many targets it hits (batch 128).
+                if (GameTime::Now() >= _fireReady)
+                {
+                    _fireReady = GameTime::Now() + Milliseconds(300);
+                    Cast(owner, target, helper, effect);
+                }
+                break;
+            case 285780:
+                if (NameOf(event.GetSpellInfo()) == "Stagger")
+'@),
+    @(@'
+                        target->RemoveAurasDueToSpell(274315, owner->GetGUID());
+'@, @'
+                        // Wildcard (patch 55): every strike of one Flurry of Spears (901200) gets the bonus, so
+                        // Skewered ends with the Flurry (review batch 128).
+                        Aura* skewered = target->GetAura(274315, owner->GetGUID());
+                        Aura const* flurry = event.GetSpellInfo()->Id == 901201 ? owner->GetAura(901200) : nullptr;
+                        if (skewered && flurry && flurry->GetDuration() > 0)
+                            skewered->SetDuration(std::min(skewered->GetDuration(), flurry->GetDuration() + 100));
+                        else
+                            target->RemoveAurasDueToSpell(274315, owner->GetGUID());
+'@)
+)
+# - Blades of Blood, Epic (84449) and Reborn (1590568) enchants: their buffs (84450, 5 sec; 1590569, 6 sec) had nothing
+#   that acted on them. The talent's Whirlwind script serves them too; the Reborn one is used up by one Whirlwind, or
+#   lasts for one Bladestorm. Rend goes on every enemy hit, those behind the player too. The
+#   Bladestorm half is a script of its own, so the old build keeps ignoring its binding.
+Edit-B128A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+class spell_wcme_blades_of_blood_whirlwind : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_blades_of_blood_whirlwind);
+
+    static constexpr uint32 BLADES_OF_BLOOD_BUFF = 285899;
+
+    bool _empowered = false;
+
+    void HandleBeforeCast()
+    {
+        Unit* caster = GetCaster();
+        _empowered = caster && caster->HasAura(BLADES_OF_BLOOD_BUFF);
+        if (!_empowered)
+            return;
+'@, @'
+// The Epic enchant's buff (84450) does the same for 5 sec. The Reborn enchant's (1590569) puts Rend on the targets of the
+// next Whirlwind or Bladestorm and adds no targets (review batch 128).
+namespace WcmeB128A
+{
+constexpr uint32 NEXT_WHIRLWIND_RENDS = 1590569;
+
+uint32 BestKnownRend(Player const* player)
+{
+    static constexpr std::array<uint32, 20> rend = { 772, 6546, 6547, 6548, 11572, 11573, 11574, 25208, 46845, 47465,
+        1100772, 1106546, 1106547, 1106548, 1111572, 1111573, 1111574, 1125208, 1146845, 1147465 };
+    uint32 best = 0;
+    uint32 bestLevel = 0;
+    for (uint32 spellId : rend)
+        if (player->HasSpell(spellId))
+            if (SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId))
+                if (!best || info->SpellLevel >= bestLevel)
+                {
+                    best = spellId;
+                    bestLevel = info->SpellLevel;
+                }
+    return best;
+}
+
+// A cast of Rend needs the target in front and in reach, but Whirlwind hits all around: a refused one puts the bleed on
+// directly, with the same damage.
+void ApplyRend(Player* player, Unit* target, uint32 rend)
+{
+    if (player->CastSpell(target, rend, true) == SPELL_CAST_OK || !target->IsAlive() ||
+        !player->IsValidAttackTarget(target) || (target->IsCreature() && target->ToCreature()->IsEvadingAttacks()))
+        return;
+    player->AddAura(rend, target);
+}
+}
+
+class spell_wcme_blades_of_blood_bladestorm : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_blades_of_blood_bladestorm);
+
+    bool _rends = false;
+
+    void HandleBeforeCast()
+    {
+        Unit* caster = GetCaster();
+        Aura* buff = caster ? caster->GetAura(WcmeB128A::NEXT_WHIRLWIND_RENDS) : nullptr;
+        if (!buff)
+            return;
+        _rends = true;
+        for (uint32 bladestorm : { 46924u, 1146924u })
+            if (Aura const* aura = caster->GetAura(bladestorm))
+                if (aura->GetDuration() > 0)
+                {
+                    buff->SetDuration(aura->GetDuration());
+                    break;
+                }
+    }
+
+    void HandleAfterHit()
+    {
+        Player* player = _rends && GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        Unit* target = GetHitUnit();
+        if (!player || !target || !target->IsAlive())
+            return;
+        uint32 const known = WcmeB128A::BestKnownRend(player);
+        uint32 const rend = known ? known : 1100772;
+        if (!target->HasAura(rend, player->GetGUID()))
+            WcmeB128A::ApplyRend(player, target, rend);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_blades_of_blood_bladestorm::HandleBeforeCast);
+        AfterHit += SpellHitFn(spell_wcme_blades_of_blood_bladestorm::HandleAfterHit);
+    }
+};
+
+class spell_wcme_blades_of_blood_whirlwind : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_blades_of_blood_whirlwind);
+
+    static constexpr uint32 BLADES_OF_BLOOD_BUFF = 285899;
+    static constexpr uint32 EPIC_BUFF = 84450;
+
+    bool _empowered = false;
+    bool _rendsNext = false;
+
+    static bool IsMainHand(uint32 id) { return id == 1680 || id == 1101680 || WcmeB114A::IsWhirling(id); }
+
+    void HandleBeforeCast()
+    {
+        Unit* caster = GetCaster();
+        _empowered = caster && (caster->HasAura(BLADES_OF_BLOOD_BUFF) || caster->HasAura(EPIC_BUFF));
+        if (caster && IsMainHand(GetSpellInfo()->Id) && caster->HasAura(WcmeB128A::NEXT_WHIRLWIND_RENDS))
+        {
+            _rendsNext = true;
+            caster->RemoveAurasDueToSpell(WcmeB128A::NEXT_WHIRLWIND_RENDS);
+        }
+        if (!_empowered)
+            return;
+'@),
+    @(@'
+        static std::unordered_set<uint32> const mainHand = { 1680, 1101680 };
+        if (!_empowered || (!mainHand.contains(GetSpellInfo()->Id) && !WcmeB114A::IsWhirling(GetSpellInfo()->Id)))
+            return;
+'@, @'
+        if ((!_empowered && !_rendsNext) || !IsMainHand(GetSpellInfo()->Id))
+            return;
+'@),
+    @(@'
+        static constexpr std::array<uint32, 20> rend = { 772, 6546, 6547, 6548, 11572, 11573, 11574, 25208, 46845,
+            47465, 1100772, 1106546, 1106547, 1106548, 1111572, 1111573, 1111574, 1125208, 1146845, 1147465 };
+        uint32 best = 0;
+        uint32 bestLevel = 0;
+        for (uint32 spellId : rend)
+            if (player->HasSpell(spellId))
+                if (SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId))
+                    if (!best || info->SpellLevel >= bestLevel)
+                    {
+                        best = spellId;
+                        bestLevel = info->SpellLevel;
+                    }
+        if (best)
+            player->CastSpell(target, best, true);
+'@, @'
+        uint32 best = WcmeB128A::BestKnownRend(player);
+        if (!best && _rendsNext)
+            best = 1100772;
+        if (best)
+            WcmeB128A::ApplyRend(player, target, best);
+'@),
+    @(@'
+    RegisterSpellScript(spell_wcme_blades_of_blood_whirlwind);
+'@, @'
+    RegisterSpellScript(spell_wcme_blades_of_blood_whirlwind);
+    RegisterSpellScript(spell_wcme_blades_of_blood_bladestorm);
+'@)
+)
+}
+
+# ---- Ability review, batch 128 group B (24 Dec 2026). Its sql/enchants file (448) holds the data half.
+# - Splintered Chaos (275618; the Legendary Frozen Chaos has 980678 and Frozen Embers 980685): the extra jump targets also
+#   reached the damage over time that Chaos Burn puts on each target, so it jumped again from every one of them. Only
+#   Chaos Burn itself jumps now.
+# - Surging Shadows (998831): the Reborn Lightning Overload rolls its rank's doubled chance (34, 66, 100%) and then 50%.
+#   At rank 3 the first roll is full already, so the 40% was lost. The second roll now makes up for it,
+#   and counts the Conductor stacks of the Legendary Hydromancer (990111, batch 124 group A): 25 points each.
+Write-Host "Patch: ability review batch 128 group B (Splintered Chaos, Surging Shadows)"
+& {
+function Edit-B128B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B128B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+// Wildcard: two Shuriken Toss talents, checked when a player casts Shuriken Toss (before its spell modifiers and their
+'@, @'
+// Wildcard (patch 55): Splintered Chaos (275618) and the Legendary Frozen Chaos (980678 and its Frozen Embers 980685) let
+// Chaos Burn jump to more targets. The damage over time it puts on each of them shares its class flag and must not jump
+// again, whatever gives the jumps (review batch 128).
+class wcme_splintered_chaos_targets : public GlobalScript
+{
+public:
+    wcme_splintered_chaos_targets() : GlobalScript("wcme_splintered_chaos_targets",
+        { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* /*affectSpell*/, SpellInfo const* checkSpell, SpellModifier const* mod,
+        bool& affected) override
+    {
+        static std::unordered_set<uint32> const chaosBurnDots = { 285619, 285629, 285630, 285631, 1590293 };
+        if (affected && mod && mod->op == SPELLMOD_JUMP_TARGETS && checkSpell && chaosBurnDots.contains(checkSpell->Id))
+            affected = false;
+    }
+};
+
+// Wildcard: two Shuriken Toss talents, checked when a player casts Shuriken Toss (before its spell modifiers and their
+'@),
+    @(@'
+    new wcme_master_of_kunai_targets();
+'@, @'
+    new wcme_master_of_kunai_targets();
+    new wcme_splintered_chaos_targets();
+'@)
+)
+
+Edit-B128B 'core/src/server/coa/AscensionWarcraftRebornShaman.cpp' @(
+    , @(@'
+        return spellInfo && eventInfo.GetActionTarget() && eventInfo.GetDamageInfo() && GetTarget()->IsPlayer() &&
+            (spellInfo->SpellFamilyFlags[0] & (SHAMAN_LIGHTNING_BOLT | SHAMAN_CHAIN_LIGHTNING)) &&
+            roll_chance_i(LIGHTNING_OVERLOAD_PCT);
+'@, @'
+        if (!spellInfo || !eventInfo.GetActionTarget() || !eventInfo.GetDamageInfo() || !GetTarget()->IsPlayer() ||
+            !(spellInfo->SpellFamilyFlags[0] & (SHAMAN_LIGHTNING_BOLT | SHAMAN_CHAIN_LIGHTNING)))
+            return false;
+        // Wildcard (patch 55): the core rolls the rank's own chance (34, 66 or 100%, at most 100) before this and the real
+        // chance is half of it. Two buffs raise that first chance: Surging Shadows (998831) by 40% of it, Hydromancer's
+        // Conductor (990111) by 125% per stack, where it should add 25 points to the real one. This roll makes both rolls
+        // together give the real chance, also where the first is full already (review batches 124 and 128).
+        float const ownChance = float(GetSpellInfo()->ProcChance);
+        float rolledChance = ownChance;
+        if (Player* modOwner = GetTarget()->GetSpellModOwner())
+            modOwner->ApplySpellMod(GetId(), SPELLMOD_CHANCE_OF_SUCCESS, rolledChance);
+        float const conductor = float(GetTarget()->GetAuraCount(990111));
+        float const withoutConductor = rolledChance - ownChance * 1.25f * conductor;
+        float const wanted = withoutConductor * float(LIGHTNING_OVERLOAD_PCT) / 100.0f + 25.0f * conductor;
+        return rolledChance > 0.0f && roll_chance_f(100.0f * wanted / std::min(rolledChance, 100.0f));
+'@)
+)
+}

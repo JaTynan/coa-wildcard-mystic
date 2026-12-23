@@ -304,6 +304,9 @@ void Load()
         else if (name == "Rotting Breath" && spell->SpellFamilyName == SPELLFAMILY_MAGE &&
             (spell->SpellFamilyFlags[0] & 0x800000))
             name = "Dragon's Breath";
+        // Shadow Smash, Warbreaker and Crashing Shadows use the modifiers of Colossus Smash (review batch 128).
+        else if (spell->SpellFamilyName == SPELLFAMILY_WARRIOR && (spell->SpellFamilyFlags[2] & 0x800000))
+            name = "Colossus Smash";
         // Glacial Burst counts as Lava Burst (review batch 121).
         else if (id >= 278145 && id <= 278151)
             name = "Lava Burst";
