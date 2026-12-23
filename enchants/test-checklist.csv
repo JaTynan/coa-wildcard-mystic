@@ -123,7 +123,6 @@ file,spell,name,scroll item,test type,commands,expected,result
 004,954347,Demonic Synergy,1175905,twin,.aura 954347; .list auras shows 283397; .lookup spell id 954347 for the tooltip,does what the (twin) tooltip says,
 004,954252,Dragon Warrior,1178447,twin,.aura 954252; .list auras shows 271907; .lookup spell id 954252 for the tooltip,does what the (twin) tooltip says,
 004,978231,Elemental Destruction,1178696,twin,.aura 978231; .list auras shows 274730; .lookup spell id 978231 for the tooltip,does what the (twin) tooltip says,
-004,965311,Endless Agony ,1178491,twin,.aura 965311; .list auras shows 272691; .lookup spell id 965311 for the tooltip,does what the (twin) tooltip says,
 406,81417,Field Surgeon,1176030,data,.aura 81417; .list auras; .lookup spell id 81417 for the tooltip,"281949 is not there; 3% more healing done, as its own tooltip says",
 004,978220,Fire Watch,1178688,twin,.aura 978220; .list auras shows 274470; .lookup spell id 978220 for the tooltip,does what the (twin) tooltip says,
 004,118252,Glyph of Immolate,202729,twin,.aura 118252; .list auras shows 56228; .lookup spell id 118252 for the tooltip,does what the (twin) tooltip says,

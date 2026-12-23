@@ -130,3 +130,4 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 34493,Resourcefulness,0x50100,0,0x50100,0,100,"replaced 23 Dec (file 435): triggered casts count too; restored by 000-reset",
 282105,Bloodstained Recklessness,0x2,100,0x2,100,100,"replaced 23 Dec (file 435): no longer needs a kill that gives experience; restored by 000-reset",
 1584023,Consecrated Zeal (Epic),0x40000,100,0x15550,0,100,"replaced 23 Dec (file 437): our own rules (rule 253) decide what sets it off; restored by 000-reset",
+275235,Double Down,0x10,100,0x110,100,100,"replaced 23 Dec (file 439): ranged abilities with the same effect count too; restored by 000-reset",
