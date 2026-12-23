@@ -5042,7 +5042,7 @@
 {"name":"Glyph of Windfury Weapon","quality":"Uncommon","spell":118138,"status":"feedback","note":"Works as it came, by our audit","differs":""},
 {"name":"Glyph of Wyvern Sting","quality":"Uncommon","spell":118489,"status":"feedback","note":"Works as it came, by our audit","differs":""},
 {"name":"Good Fortune","quality":"Uncommon","spell":284012,"status":"restored","note":"Fixed; live on the server","differs":""},
-{"name":"Graceful Stride","quality":"Uncommon","spell":979714,"status":"feedback","note":"Works as it came, by our audit","differs":""},
+{"name":"Graceful Stride","quality":"Uncommon","spell":979714,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},
 {"name":"Grave Ammunition","quality":"Uncommon","spell":288840,"status":"feedback","note":"Works as it came, by our audit","differs":""},
 {"name":"Gravebound Assault","quality":"Uncommon","spell":288983,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},
 {"name":"Group Think","quality":"Uncommon","spell":282009,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},
