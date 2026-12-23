@@ -430,3 +430,19 @@ def testament_buff(client_text):
 
 
 TEXTS.update({280370: {187: testament_buff}})
+
+# Review batch 130 group B. Blood Tap's text leaves out the rage it gives (10, runic power until the server turned it into
+# rage). The CoA Blood Presence's buff read the stock spells' numbers instead of its own.
+
+
+def blood_tap_rage(client_text):
+    return client_text.rstrip() + ' Also generates 10 Rage.'
+
+
+def coa_blood_presence_buff(client_text):
+    client_text = replace_once(client_text, '$48266s1', '$1148266s1')
+    return replace_once(client_text, '$50371s1', '$1150371s1')
+
+
+TEXTS.update({spell: {170: blood_tap_rage} for spell in (45529, 1145529)})
+TEXTS.update({1148266: {187: coa_blood_presence_buff}})

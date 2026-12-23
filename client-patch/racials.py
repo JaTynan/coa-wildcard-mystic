@@ -239,3 +239,9 @@ VALUES.update(POWER_SURGE)
 SACRED_DUTY = {spell: {STANCES: 0} for spell in (31848, 31849, 831849)}
 assert not set(SACRED_DUTY) & set(VALUES), 'a Sacred Duty rank already has values in VALUES'
 VALUES.update(SACRED_DUTY)
+
+# Not a race kit: Shimmer (760216) keeps the other Blinks on cooldown for 8 seconds, as its text says, not 15
+# (sql/enchants/450-review-batch130.sql).
+SHIMMER = {760216: {CATEGORY_RECOVERY_TIME: 8000}}
+assert not set(SHIMMER) & set(VALUES), 'Shimmer already has values in VALUES'
+VALUES.update(SHIMMER)

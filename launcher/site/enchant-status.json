@@ -3957,7 +3957,7 @@
 {"name":"Wrecking Crew","quality":"Rare","spell":966126,"status":"feedback","note":"Works as it came, by our audit","differs":""},
 {"name":"Wyrm Bite","quality":"Rare","spell":852039,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},
 {"name":"Zandalari Glaive","quality":"Rare","spell":852303,"status":"feedback","note":"Works as it came, by our audit","differs":""},
-{"name":"Zulian Guardian","quality":"Rare","spell":852428,"status":"feedback","note":"Works as it came, by our audit","differs":""},
+{"name":"Zulian Guardian","quality":"Rare","spell":852428,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},
 {"name":"Abjurer's Ward: Arcane","quality":"Uncommon","spell":284711,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},
 {"name":"Abjurer's Ward: Fire","quality":"Uncommon","spell":284716,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},
 {"name":"Abjurer's Ward: Frost","quality":"Uncommon","spell":284752,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},

@@ -54354,3 +54354,412 @@ class spell_wcme_b38a_improved_moonfire : public AuraScript
 '@)
 )
 }
+
+# ---- Ability review, batch 130 group A (24 Dec 2026). Its sql/enchants file (450) holds the data half.
+# - Unchained Blink (275204, Epic 978728, Reborn 1574803): "usable while casting" gives the cast flags of a triggered
+#   spell, so nothing that watches for a Blink cast saw it (Unchained's slow, Improved Blink and others). It counts as a
+#   real cast now. It can't be used while channeling, and the Epic one slows by itself. Shimmer (760216, 2110216) is
+#   refused while channeling too, as its text says.
+# - Unseen Assassin (277450): the global cooldown modifier for Deadly Throw and Shuriken Toss stays a real one, so the
+#   client shows the shorter global cooldown too. The Reborn enchant (1578960) opens its window, for Shuriken Toss.
+# - Upper Hand (284302, Epic 979731): the class mask missed Envenom, Deadly Throw, Fan of Knives, Gloomblade and others.
+#   The main hand hit of Mutilate leaves the charge to the off hand hit, so both can use it.
+# - Waking Nightmare: the enchants (978738, 1586329) put their own debuff on the healer: fears last 50% and 30% longer.
+# - Viscera: Pulverize counts and uses up the stacks of Thrash (Bear) too.
+Write-Host "Patch: ability review batch 130 group A (Treant Cultivation to War Golem)"
+& {
+function Edit-B130A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B130A 'core/src/server/game/Spells/Spell.cpp' @(
+    , @(@'
+        _triggeredCastFlags = TriggerCastFlags(uint32(_triggeredCastFlags) | TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_CAST_DIRECTLY);
+'@, @'
+        _triggeredCastFlags = TriggerCastFlags(uint32(_triggeredCastFlags) | TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_CAST_DIRECTLY);
+    // Wildcard (patch 55): Unchained Blink is a deliberate cast of Blink for procs and scripts (review batch 130).
+    if (info->SpellFamilyName == SPELLFAMILY_MAGE && (info->SpellFamilyFlags[0] & 0x10000) &&
+        info->HasAttribute(SPELL_ATTR4_ALLOW_CAST_WHILE_CASTING) && !(uint32(triggerFlags) & uint32(TRIGGERED_FULL_MASK)))
+        _triggeredCastFlags = TriggerCastFlags(uint32(_triggeredCastFlags) | uint32(TRIGGERED_COUNTS_AS_CAST));
+'@)
+)
+Edit-B130A 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    @(@'
+            Cast(caster, event.GetActor(), 284043, effect);
+'@, @'
+            // Wildcard (patch 55): the enchants' own debuffs too, 978740 and 1586331 (review batch 130).
+            Cast(caster, event.GetActor(), effect->GetSpellInfo()->Effects[EFFECT_0].TriggerSpell, effect);
+'@),
+    @(@'
+        if (unit && aura && unit->IsPlayer() && unit->HasAura(277450) && NameOf(aura->GetSpellInfo()) == "Shadow Dance")
+            unit->CastSpell(unit, 277451, true);
+'@, @'
+        // Wildcard (patch 55): the Reborn enchant (1578960) opens a window of its own, 1587635 (review batch 130).
+        if (!unit || !aura || !unit->IsPlayer())
+            return;
+        bool const card = unit->HasAura(277450);
+        bool const enchant = unit->HasAura(1578960);
+        if ((!card && !enchant) || NameOf(aura->GetSpellInfo()) != "Shadow Dance")
+            return;
+        if (card)
+            unit->CastSpell(unit, 277451, true);
+        if (enchant)
+            unit->CastSpell(unit, 1587635, true);
+'@),
+    @(@'
+            unit->RemoveAurasDueToSpell(277451);
+'@, @'
+            unit->RemoveAurasDueToSpell(277451);
+        if (aura->GetId() == 1578960) // Wildcard (patch 55): review batch 130
+            unit->RemoveAurasDueToSpell(1587635);
+'@),
+    @(@'
+        if (!unit->IsAlive() || !unit->IsInWorld() || mode == AURA_REMOVE_BY_DEATH || !unit->HasAura(277450) ||
+            !aura->GetSpellInfo()->HasAura(SPELL_AURA_MOD_STEALTH))
+            return;
+'@, @'
+        if (!unit->IsAlive() || !unit->IsInWorld() || mode == AURA_REMOVE_BY_DEATH ||
+            !aura->GetSpellInfo()->HasAura(SPELL_AURA_MOD_STEALTH))
+            return;
+        // Wildcard (patch 55): the Reborn enchant too (review batch 130).
+        bool const card = unit->HasAura(277450);
+        bool const enchant = unit->HasAura(1578960);
+        if (!card && !enchant)
+            return;
+'@),
+    @(@'
+                return;
+        unit->CastSpell(unit, 277451, true);
+    }
+'@, @'
+                return;
+        if (card)
+            unit->CastSpell(unit, 277451, true);
+        if (enchant)
+            unit->CastSpell(unit, 1587635, true);
+    }
+'@),
+    @(@'
+            (name.starts_with("Glaive Toss") || name.starts_with("Deadly Throw") || name.starts_with("Shuriken Toss")))
+            duration = 500;
+'@, @'
+            (name.starts_with("Glaive Toss") || name.starts_with("Deadly Throw") || name.starts_with("Shuriken Toss")))
+            duration = 500;
+        // Wildcard (patch 55): the Reborn enchant's window is for Shuriken Toss only (review batch 130).
+        if (caster && caster->IsPlayer() && name.starts_with("Shuriken Toss") && caster->HasAura(1587635))
+            duration = 500;
+'@),
+    @(@'
+        if (AuraEffect const* nightmare = aura->GetUnitOwner()->GetAuraEffect(284043, EFFECT_0))
+            duration = int32(std::min<int64>(int64(duration) * (100 + std::max<int64>(0, int64(nightmare->GetAmount()) - 100)) / 100,
+                std::numeric_limits<int32>::max()));
+'@, @'
+        // Wildcard (patch 55): the enchants' debuffs too, 978740 (50%) and 1586331 (30%); the largest counts (batch 130).
+        int64 longer = 0;
+        for (uint32 id : { 284043u, 978740u, 1586331u })
+            if (AuraEffect const* nightmare = aura->GetUnitOwner()->GetAuraEffect(id, EFFECT_0))
+                longer = std::max<int64>(longer, int64(nightmare->GetAmount()) - 100);
+        if (longer > 0)
+            duration = int32(std::min<int64>(int64(duration) * (100 + longer) / 100, std::numeric_limits<int32>::max()));
+'@),
+    @(@'
+                NameOf(check) == "Kingsbane" || NameOf(check) == "Envenom" || NameOf(check) == "Poison Nova";
+    }
+'@, @'
+                NameOf(check) == "Kingsbane" || NameOf(check) == "Envenom" || NameOf(check) == "Poison Nova";
+        // Wildcard (patch 55): Upper Hand, every Rogue ability that deals direct damage: those on the global cooldown and
+        // by flag the hits of Fan of Knives, Kingsbane, Titanic Strike and others; 282273 is Spartan Kick (batch 130).
+        if ((affect->Id == 284302 || affect->Id == 979731) && !affected &&
+            check->SpellFamilyName == SPELLFAMILY_ROGUE)
+            affected = (check->StartRecoveryCategory == 133 ||
+                (check->SpellFamilyFlags & flag96(0, 0x40000, 0x10910800)) || check->Id == 282273) &&
+                (check->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || check->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE) ||
+                check->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL) ||
+                check->HasEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE) ||
+                check->HasEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG));
+    }
+'@),
+    @(@'
+            for (uint8 index : {EFFECT_0, EFFECT_1, EFFECT_2})
+                info->Effects[index].ApplyAuraName = SPELL_AURA_DUMMY;
+'@, @'
+            // Wildcard (patch 55): effect 0 stays: it tells the client of the shorter global cooldown (batch 130).
+            for (uint8 index : {EFFECT_1, EFFECT_2})
+                info->Effects[index].ApplyAuraName = SPELL_AURA_DUMMY;
+'@)
+)
+Edit-B130A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+static constexpr std::array<uint32, 23> PulverizeBleeds = { { 33745, 300933, 300934, 300935, 300936, 300937, 300938,
+'@, @'
+static constexpr std::array<uint32, 38> PulverizeBleeds = { {
+    // Thrash (Bear), review batch 130.
+    291026, 291027, 291028, 291029, 291030, 291031, 291041, 291056, 852443, 901149, 901150, 901151, 901152, 901153, 901154,
+    33745, 300933, 300934, 300935, 300936, 300937, 300938,
+'@),
+    @(@'
+class spell_wcme_b50p_generosity : public AuraScript
+'@, @'
+// Unchained Blink (275204, 978728, 1574803) and Shimmer (760216, 2110216): not while channeling. The Epic one (978728)
+// also slows enemies near you, as the Unchained passive (275203) does for every Blink (review batch 130).
+class spell_wcme_unchained_blink : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_unchained_blink);
+
+    static constexpr uint32 EpicBlink = 978728;
+    static constexpr uint32 Unchained = 275203;
+    static constexpr uint32 ArcaneChains = 275205;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ ArcaneChains });
+    }
+
+    SpellCastResult CheckChannel()
+    {
+        return GetCaster()->GetCurrentSpell(CURRENT_CHANNELED_SPELL) ? SPELL_FAILED_SPELL_IN_PROGRESS : SPELL_CAST_OK;
+    }
+
+    void Slow()
+    {
+        Unit* caster = GetCaster();
+        if (GetSpellInfo()->Id == EpicBlink && !caster->HasAura(Unchained))
+            caster->CastSpell(caster, ArcaneChains, true);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_wcme_unchained_blink::CheckChannel);
+        AfterCast += SpellCastFn(spell_wcme_unchained_blink::Slow);
+    }
+};
+
+// Upper Hand (284302, Epic 979731): the main hand hit of Mutilate keeps the charge for the off hand hit (batch 130).
+class spell_wcme_upper_hand : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_upper_hand);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* hit = eventInfo.GetSpellInfo();
+        return hit && !(hit->SpellFamilyName == SPELLFAMILY_ROGUE && (hit->SpellFamilyFlags[1] & 0x2));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_upper_hand::CheckProc);
+    }
+};
+
+class spell_wcme_b50p_generosity : public AuraScript
+'@),
+    @(@'
+    RegisterSpellScript(spell_wcme_b50p_generosity);
+'@, @'
+    RegisterSpellScript(spell_wcme_unchained_blink);
+    RegisterSpellScript(spell_wcme_upper_hand);
+    RegisterSpellScript(spell_wcme_b50p_generosity);
+'@)
+)
+}
+
+# ---- Ability review, batch 130 group B (24 Dec 2026). Its sql/enchants file (450) holds the data half.
+# - Wild Aggression (Epic enchant 977828): when its 40 energy (977830) fills the bar, the damage buff (977829) follows.
+# - Words of Healing (270526, Reborn 81470): the crit bonus reaches every direct heal while Borrowed Time is up. The
+#   helper buffs (270527, 81471) only cover Priest spells, and the code that covers the rest stood down once they were up.
+# - Zulian Guardian (285959, 997295, 1590635): the guardians (350001) get the strength of Feral Spirit wolves, prowl
+#   until they strike or are hit, and Pack Alpha shortens their cooldown as it does Feral Spirit's.
+# - Blood Presence: the CoA copy (1148266) never healed; it now heals for the 4% its text reads from 1150371. The CoA
+#   presences count as presences, so only one is active at a time.
+# - Blood Tap: the CoA copy (1145529) did not ready a Blood Rune.
+Write-Host "Patch: ability review batch 130 group B (Wild Aggression to Blood Tap)"
+& {
+function Edit-B130B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B130B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+class spell_wcme_b50p_generosity : public AuraScript
+'@, @'
+// Wildcard (patch 55): Wild Aggression, Epic enchant: energy that fills the bar also grants the buff (review batch 130).
+class spell_wcme_wild_aggression_energy : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_wild_aggression_energy);
+
+    static constexpr uint32 DamageBuff = 977829;
+
+    void GrantBuff()
+    {
+        Unit* owner = GetHitUnit();
+        if (owner && owner->GetPower(POWER_ENERGY) >= owner->GetMaxPower(POWER_ENERGY))
+            owner->CastSpell(owner, DamageBuff, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_wild_aggression_energy::GrantBuff);
+    }
+};
+
+class spell_wcme_b50p_generosity : public AuraScript
+'@),
+    @(@'
+    RegisterSpellScript(spell_wcme_b50p_generosity);
+'@, @'
+    RegisterSpellScript(spell_wcme_wild_aggression_energy);
+    RegisterSpellScript(spell_wcme_b50p_generosity);
+'@)
+)
+Edit-B130B 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    , @(@'
+        if (!caster || !caster->IsPlayer() || !caster->HasAura(270526) || caster->HasAura(270527) ||
+            !(info->HasEffect(SPELL_EFFECT_HEAL) || info->HasEffect(SPELL_EFFECT_HEAL_PCT) ||
+                info->HasEffect(SPELL_EFFECT_HEAL_MAX_HEALTH)))
+            return;
+        for (auto const& [id, application] : caster->GetAppliedAuras())
+        {
+            SpellInfo const* buff = application->GetBase()->GetSpellInfo();
+            if (NameOf(buff) == "Borrowed Time" && buff->HasAura(SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK))
+            {
+                if (SpellInfo const* helper = sSpellMgr->GetSpellInfo(270527))
+                    chance += helper->Effects[EFFECT_0].CalcValue(caster);
+                return;
+            }
+        }
+'@, @'
+        if (!caster || !caster->IsPlayer() ||
+            !(info->HasEffect(SPELL_EFFECT_HEAL) || info->HasEffect(SPELL_EFFECT_HEAL_PCT) ||
+                info->HasEffect(SPELL_EFFECT_HEAL_MAX_HEALTH)))
+            return;
+        // Wildcard (patch 55): the helper buff only covers the heals in its class mask; the rest get the bonus here. The
+        // Reborn copy (81470) too (review batch 130).
+        float bonus = 0.0f;
+        for (auto const& [talent, buffId] : { std::pair<uint32, uint32>{ 270526, 270527 },
+                std::pair<uint32, uint32>{ 81470, 81471 } })
+        {
+            if (!caster->HasAura(talent))
+                continue;
+            AuraEffect const* active = caster->GetAuraEffect(buffId, EFFECT_0);
+            if (active && active->IsAffectedOnSpell(info))
+                continue;
+            if (SpellInfo const* helper = sSpellMgr->GetSpellInfo(buffId))
+                bonus += helper->Effects[EFFECT_0].CalcValue(caster);
+        }
+        if (bonus <= 0.0f)
+            return;
+        for (auto const& [id, application] : caster->GetAppliedAuras())
+        {
+            SpellInfo const* buff = application->GetBase()->GetSpellInfo();
+            if (NameOf(buff) == "Borrowed Time" && buff->HasAura(SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK))
+            {
+                chance += bonus;
+                return;
+            }
+        }
+'@)
+)
+Edit-B130B 'core/src/server/coa/AscensionMysticEnchantMechanics.cpp' @(
+    @(@'
+    for (uint32 spirit : { FeralSpirit, CoaFeralSpirit })
+'@, @'
+    // Zulian Guardian (285959, 997295, 1590635) uses Feral Spirit's modifiers (review batch 130).
+    for (uint32 spirit : { FeralSpirit, CoaFeralSpirit, 285959u, 997295u, 1590635u })
+'@),
+    @(@'
+        if (player && player->GetSpellCooldownDelay(WcmeB27B::FeralSpirit))
+            ModifyAscensionCooldown(player, WcmeB27B::FeralSpirit, GetEffectValue(), false);
+'@, @'
+        if (!player)
+            return;
+        // Zulian Guardian too (review batch 130).
+        for (uint32 spirit : { WcmeB27B::FeralSpirit, 285959u, 997295u, 1590635u })
+            if (player->GetSpellCooldownDelay(spirit))
+                ModifyAscensionCooldown(player, spirit, GetEffectValue(), false);
+'@)
+)
+Edit-B130B 'core/src/server/coa/AscensionSummonedEffects.h' @(
+    @(@'
+    Timed(285959, 350001, Behaviour::Attack, 0, 0),
+'@, @'
+    Timed(285959, 350001, Behaviour::Attack, 0, 0, 1193870), // Wildcard: patch 55, Zulian Guardians prowl
+'@),
+    @(@'
+    Timed(997295, 350001, Behaviour::Attack, 0, 0),
+'@, @'
+    Timed(997295, 350001, Behaviour::Attack, 0, 0, 1193870), // Wildcard: patch 55
+'@),
+    @(@'
+    Timed(1590635, 350001, Behaviour::Attack, 0, 0),
+'@, @'
+    Timed(1590635, 350001, Behaviour::Attack, 0, 0, 1193870), // Wildcard: patch 55
+'@)
+)
+Edit-B130B 'core/src/server/game/Entities/Pet/Pet.cpp' @(
+    @(@'
+                    case NPC_FERAL_SPIRIT:
+'@, @'
+                    case NPC_FERAL_SPIRIT:
+                    case 350001: // Wildcard (patch 55): Zulian Guardian, no Spirit Hunt (review batch 130)
+'@),
+    @(@'
+                            AddAura(SPELL_FERAL_SPIRIT_SPIRIT_HUNT, this);
+'@, @'
+                            if (GetEntry() == NPC_FERAL_SPIRIT)
+                                AddAura(SPELL_FERAL_SPIRIT_SPIRIT_HUNT, this);
+'@)
+)
+Edit-B130B 'core/src/server/scripts/Spells/spell_dk.cpp' @(
+    , @(@'
+            target->CastSpell(target, SPELL_DK_IMPROVED_BLOOD_PRESENCE_TRIGGERED, true);
+        else if (AuraEffect const* impAurEff = target->GetAuraEffectOfRankedSpell(SPELL_DK_IMPROVED_BLOOD_PRESENCE_R1, EFFECT_0))
+'@, @'
+            target->CastSpell(target, SPELL_DK_IMPROVED_BLOOD_PRESENCE_TRIGGERED, true);
+        else if (GetId() == 1148266) // Wildcard (patch 55): the CoA copy heals for 1150371's amount (review batch 130)
+        {
+            if (SpellInfo const* heal = sSpellMgr->GetSpellInfo(1150371))
+                target->CastCustomSpell(SPELL_DK_IMPROVED_BLOOD_PRESENCE_TRIGGERED, ImprovedBloodPresenceAmountMod(),
+                    heal->Effects[EFFECT_0].CalcValue(), target, true, nullptr, aurEff);
+        }
+        else if (AuraEffect const* impAurEff = target->GetAuraEffectOfRankedSpell(SPELL_DK_IMPROVED_BLOOD_PRESENCE_R1, EFFECT_0))
+'@)
+)
+Edit-B130B 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    , @(@'
+            if (Id == 48266 || Id == 48263 || Id == 48265)
+'@, @'
+            // Wildcard (patch 55): the CoA copies are presences too (review batch 130).
+            if (Id == 48266 || Id == 48263 || Id == 48265 || Id == 1148266 || Id == 1148263 || Id == 1148265)
+'@)
+)
+Edit-B130B 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    @(@'
+            if (m_spellInfo->Id == 45529)
+'@, @'
+            if (m_spellInfo->Id == 45529 || m_spellInfo->Id == 1145529) // Wildcard (patch 55): CoA Blood Tap too
+'@),
+    @(@'
+    if (m_spellInfo->Id == 45529 && count > 0)
+'@, @'
+    if ((m_spellInfo->Id == 45529 || m_spellInfo->Id == 1145529) && count > 0)
+'@)
+)
+}
