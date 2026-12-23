@@ -520,3 +520,28 @@ TEXTS.update({spell: {170: moonfire_four_ticks} for spell in (8924, 8925, 8926, 
                                                               26988, 48462, 48463)})
 TEXTS.update({spell: {187: moonkin_presence_spell_haste} for spell in (50170, 50171, 50172)})
 TEXTS.update({1335364: {170: natures_majesty_starsurge}})
+
+# Review batch 135 group A. Pounce's bleed takes 3% of attack power per tick over six ticks, which no text showed, and the
+# stock ranks 2 to 5 printed rank 1's bleed.
+def pounce_bleed(shown, bleed):
+    def fix(client_text):
+        fixed = replace_once(client_text, f'${shown}o1', f'${{${bleed}m1*6+$AP*0.18}}')
+        return fixed if shown == bleed else replace_once(fixed, f'${shown}d', f'${bleed}d')
+    return fix
+
+
+TEXTS.update({spell: {170: pounce_bleed(9007, bleed)} for spell, bleed in (
+    (9005, 9007), (9823, 9824), (9827, 9826), (27006, 27007), (49803, 49804))})
+TEXTS.update({spell: {170: pounce_bleed(bleed, bleed)} for spell, bleed in (
+    (1109005, 1109007), (1109823, 1109824), (1109827, 1109826), (1127006, 1127007), (1149803, 1149804))})
+
+# Shred, the CoA ranks 1 to 6 (review batch 135): a fixed number stood for the flat part; it is worked out from the rank's own
+# data now, as on the ranks above and the stock ones, so it matches what the strike adds.
+
+
+def coa_shred_text(number):
+    return lambda client_text: replace_once(client_text, f'damage plus {number} to', 'damage plus ${$m1*$m3/100} to')
+
+
+COA_SHRED_FIXED = {1105221: 54, 1106800: 72, 1108992: 99, 1109829: 144, 1109830: 180, 1127001: 236}
+TEXTS.update({spell: {170: coa_shred_text(number)} for spell, number in COA_SHRED_FIXED.items()})
