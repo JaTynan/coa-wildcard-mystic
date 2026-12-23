@@ -21,6 +21,7 @@ PASSIVE, CHANNELED, NEXT_SWING = 0x40, 0x44, 0x404
 
 ENEMY_AREA = {7, 8, 15, 16, 24, 54, 104}
 ALLY_AREA = {20, 30, 31, 33, 34, 37, 56, 59, 61}
+ENEMY_TARGET = 6
 DIRECT = {2: "dmg", 10: "heal"}
 WEAPON = {58: "wpn", 121: "wpnNorm", 17: "wpn"}
 PERIODIC = {3: "dot", 8: "hot", 53: "dot"}
@@ -29,6 +30,14 @@ PROC_AURAS = {42, 4}
 STAT_AURAS = {13, 22, 29, 47, 49, 51, 52, 54, 55, 57, 65, 69, 71, 79, 87, 99, 101, 137, 138, 142, 150, 158, 163, 166,
               189, 192, 216, 240, 280, 290}
 MODIFIER_AURAS = {107: "flat", 108: "pct"}
+SHAPESHIFT = 36
+# SpellShapeshiftForm.dbc's passive spells per form, which the core casts while the form is on.
+FORM_PASSIVES = {1: [3025], 2: [34123], 5: [1178, 21178], 8: [9635, 21178], 11: [61261], 17: [21156], 18: [7376],
+                 19: [7381], 28: [49868], 31: [24905]}
+# Dummy effects our server scripts turn into a cast (AscensionFreepick.cpp spell_ascension_ghostly_strike).
+SCRIPTED_TRIGGERS = {14278: 965819}
+# Ghostly Strike's buff: effect 1 dodge with a one-hand weapon, effect 2 parry with a two-hander, same amount.
+HAND_CHOICE = {965819: (1, 2)}
 
 # gtCombatRatings.dbc rows (CombatRating enum) and the stat tables the core reads for a level 60 Hero (class 10).
 RATINGS = {"defense": 1, "dodge": 2, "parry": 3, "block": 4, "hit": 5, "spellHit": 7, "crit": 8, "spellCrit": 10,
@@ -122,16 +131,28 @@ def mechanics(spell, casts):
                 item = {"k": "proc", "s": spell.row[tips.C_TRIGGER + i]}
             elif aura == 23 and spell.row[tips.C_TRIGGER + i]:
                 item = {"k": "tick", "s": spell.row[tips.C_TRIGGER + i], "a": spell.row[tips.C_AMPLITUDE + i]}
+        if item is None and effect == 3 and spell.id in SCRIPTED_TRIGGERS:
+            item = {"k": "trig", "s": SCRIPTED_TRIGGERS[spell.id]}
+        if item is None and aura == SHAPESHIFT and effect in (6, 35):
+            record["fm"] = spell.col(tips.C_MISC + i)
+            record["fp"] = FORM_PASSIVES.get(record["fm"], [])
         if item is None:
             item = {"k": "other", "x": effect, "a": aura}
         if is_area(spell, i, ENEMY_AREA):
             item["aoe"] = 1
+        if item["k"] == "aura" and is_area(spell, i, ENEMY_AREA | {ENEMY_TARGET}):
+            item["foe"] = 1
         if is_area(spell, i, ALLY_AREA):
             item["group"] = 1
         chain = spell.row[tips.C_CHAIN + i]
         if chain > 1:
             item["chain"] = chain
         record["e"].append(item)
+    if spell.id in HAND_CHOICE:
+        one, two = HAND_CHOICE[spell.id]
+        amount = value(spell, one)
+        record["e"][one] = {"k": "aura", "a": 49, "v": amount, "m": 0, "hand": 1}
+        record["e"][two] = {"k": "aura", "a": 47, "v": amount, "m": 0, "hand": 2}
     return record
 
 
@@ -167,6 +188,8 @@ def sim_data(dbc, spells, wildcard_entries, pool_ranks, enchant_ids):
             for item in record["e"]:
                 if item["k"] in ("trig", "proc", "tick") and item["s"]:
                     add(spells.get(item["s"]), depth + 1)
+            for passive in record.get("fp", []):
+                add(spells.get(passive), depth + 1)
 
     for entry in wildcard_entries:
         ids = pool_ranks.get(entry["id"], [])
