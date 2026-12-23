@@ -47259,3 +47259,260 @@ constexpr std::array<uint32, 8> FRENZY_SHOT_RANKS = {
 '@)
 )
 }
+
+# ---- Ability review, batch 113 group A (23 Dec 2026). Its sql/enchants file (433) holds the data half.
+# - The elemental Counters (Flame, Frost, Storm, Shadow, Dawn and Aether Counter, 911740 to 911846) count as
+#   Counterattack and the elemental Ripostes (Flaming to Mystic Riposte, 910420 to 910520) as Riposte in the enchant
+#   scripts that look for the exact name: Deadly Bite (272353 and its Epic), Ol' Bloodsurge (983600), Deadly Instinct
+#   (272361, which spends its charges on them), Demolisher (977864). Twin Fangs (277785) and Point of No Escape (953298)
+#   count the Counters too.
+# - Controlled Aggression (1181300): the elemental Revenges (910780 to 910888) count as Revenge. They are not added to
+#   WcmeNamed, because Edge of Fury replaces the abilities named Revenge with Blind Revenge.
+# - The six Blades (Blades of Flame to Blades of Magic, 913432 to 913449) count as Bladestorm for Whirling Bladestorm's
+#   knock-up. For Sweeping Strikes their whirls are limited like Bladestorm's: one extra hit per whirl, not per target.
+Write-Host "Patch: ability review batch 113 group A (elemental Counters, Revenges, Ripostes and the Blades)"
+& {
+function Edit-B113A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B113A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+    if (spell->Id >= 904240 && spell->Id <= 904349 && std::strcmp(name, "Shred") == 0)
+        return true;
+'@, @'
+    if (spell->Id >= 904240 && spell->Id <= 904349 && std::strcmp(name, "Shred") == 0)
+        return true;
+    // Wildcard (patch 55): the elemental Counters (911740-911846) and Ripostes (910420-910520) use the modifiers of
+    // Counterattack and Riposte, so they count as them (review batch 113).
+    if (spell->Id >= 911740 && spell->Id <= 911846 && std::strcmp(name, "Counterattack") == 0)
+        return true;
+    if (spell->Id >= 910420 && spell->Id <= 910520 && std::strcmp(name, "Riposte") == 0)
+        return true;
+'@),
+    @(@'
+            if (WcmeNamedAny(spellInfo, { "Devastate", "Revenge" }) && attacker->ToPlayer())
+'@, @'
+            // 910780 to 910888: the elemental Revenges (review batch 113)
+            if ((WcmeNamedAny(spellInfo, { "Devastate", "Revenge" }) ||
+                (spellInfo && spellInfo->Id >= 910780 && spellInfo->Id <= 910888)) && attacker->ToPlayer())
+'@)
+)
+
+Edit-B113A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(@'
+                    (info->SpellFamilyFlags[2] & 0x10000);
+'@, @'
+                    (info->SpellFamilyFlags[2] & 0x10000) ||
+                    (info->SpellFamilyFlags[1] & 0x80000); // the elemental Counters (review batch 113)
+'@)
+)
+
+Edit-B113A 'core/src/server/coa/AscensionWarcraftRebornConditions.cpp' @(
+    , @(@'
+        if (aura->GetCasterGUID() == hunter->GetGUID() && info->SpellFamilyName == SPELLFAMILY_HUNTER &&
+            info->SpellName[0] && std::find(PointOfNoEscapeEnchantHolds.begin(), PointOfNoEscapeEnchantHolds.end(),
+            std::string_view(info->SpellName[0])) != PointOfNoEscapeEnchantHolds.end())
+            return true;
+'@, @'
+        // 911740 to 911846: the elemental Counters hold like Counterattack (review batch 113)
+        if (aura->GetCasterGUID() == hunter->GetGUID() && info->SpellFamilyName == SPELLFAMILY_HUNTER &&
+            ((info->Id >= 911740 && info->Id <= 911846) || (info->SpellName[0] &&
+            std::find(PointOfNoEscapeEnchantHolds.begin(), PointOfNoEscapeEnchantHolds.end(),
+            std::string_view(info->SpellName[0])) != PointOfNoEscapeEnchantHolds.end())))
+            return true;
+'@)
+)
+
+Edit-B113A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+static constexpr std::array<uint32, 5> Bladestorms = { { 46924, 1146924, 1246924, 760336, 760342 } };
+'@, @'
+// 913432 to 913447: Blades of Flame, Frost, Lightning, Shadow, Light and Magic (review batch 113)
+static constexpr std::array<uint32, 11> Bladestorms = { { 46924, 1146924, 1246924, 760336, 760342, 913432, 913435,
+    913438, 913441, 913444, 913447 } };
+'@)
+)
+
+Edit-B113A 'core/src/server/scripts/Spells/spell_warrior.cpp' @(
+    @(@'
+class spell_warr_sweeping_strikes : public AuraScript
+'@, @'
+// Wildcard (patch 55): the main hand whirls of the six Blades (913433, 913436 to 913448) count as Bladestorm's for
+// Sweeping Strikes (review batch 113).
+static uint32 WcmeSweepingSource(uint32 spellId)
+{
+    if (spellId >= 913433 && spellId <= 913448 && (spellId - 913433) % 3 == 0)
+        return SPELL_WARRIOR_WHIRLWIND_MAIN;
+    return sSpellMgr->GetSpellTwinSource(spellId);
+}
+
+class spell_warr_sweeping_strikes : public AuraScript
+'@),
+    @(@'
+            switch (sSpellMgr->GetSpellTwinSource(spellInfo->Id))
+'@, @'
+            switch (WcmeSweepingSource(spellInfo->Id))
+'@),
+    @(@'
+                if (spellInfo && sSpellMgr->GetSpellTwinSource(spellInfo->Id) == SPELL_WARRIOR_WHIRLWIND_MAIN)
+'@, @'
+                if (spellInfo && WcmeSweepingSource(spellInfo->Id) == SPELL_WARRIOR_WHIRLWIND_MAIN)
+'@)
+)
+}
+
+# --- Ability review batch 113, group B (23 Dec 2026): the elemental Shield Slams and Aimed Shots -------------------
+# With sql/enchants/433. Arcane Bullet, Frostbound Shot and Stormbound Shot add 20% of ranged attack power, as their
+# text says and as Voidbound and Lightbound Shot do. The six elemental Shield Slams (910900 to 911007: Blazing, Glacial,
+# Tempest, Umbral, Lightbound, Mystic) count as Shield Slam for Crimson Defender, Shield Finesse, Relentless, Controlled
+# Aggression and Spartan Smash. The six elemental Aimed Shots (904720 to 904828: Arcane Bullet, Voidbound, Lightbound,
+# Flamebound, Frostbound, Stormbound Shot) count as Aimed Shot for Fiery Shrapnel, Tundra Tracker, Wild Wrath and Savage
+# Momentum. The enchants that replace a button (Hoplite, Compound Power) still replace only the original ability.
+Write-Host '== Ability review batch 113, group B: elemental Shield Slams and Aimed Shots'
+& {
+function Edit-B113B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B113B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+namespace WcmeB31A
+{
+'@, @'
+// Wildcard (patch 55): the elemental Shield Slams (eight ranks each) and Aimed Shots (nine) (review batch 113).
+namespace WcmeB113B
+{
+constexpr bool IsElementalShieldSlam(uint32 id)
+{
+    return id >= 910900 && id <= 911007 && (id - 910900) % 20 < 8;
+}
+
+constexpr bool IsElementalAimedShot(uint32 id)
+{
+    return id >= 904720 && id <= 904828 && (id - 904720) % 20 < 9;
+}
+}
+namespace WcmeB31A
+{
+'@),
+    @(@'
+    if (name == "Shield Slam" || name == "Shield of Righteousness")
+'@, @'
+    if (name == "Shield Slam" || name == "Shield of Righteousness" || WcmeB113B::IsElementalShieldSlam(info->Id))
+'@),
+    @(@'
+    { 904760, 904768, 0.2f, 1.0f },
+'@, @'
+    { 904760, 904768, 0.2f, 1.0f },
+    // Arcane Bullet, Frostbound Shot and Stormbound Shot (review batch 113)
+    { 904720, 904728, 0.2f, 1.0f },
+    { 904800, 904808, 0.2f, 1.0f },
+    { 904820, 904828, 0.2f, 1.0f },
+'@),
+    @(@'
+            !(WcmeB51Q::IsOneOf(WcmeB51Q::AimedShots, shot->Id) ||
+'@, @'
+            !(WcmeB51Q::IsOneOf(WcmeB51Q::AimedShots, shot->Id) || WcmeB113B::IsElementalAimedShot(shot->Id) ||
+'@),
+    @(@'
+    std::string_view const name = spell->SpellName[LOCALE_enUS];
+    return name.find("Shot") != std::string_view::npos && name.find("Shots") == std::string_view::npos &&
+        name != "Auto Shot";
+'@, @'
+    if (WcmeB113B::IsElementalAimedShot(spell->Id))
+        return true;
+    std::string_view const name = spell->SpellName[LOCALE_enUS];
+    return name.find("Shot") != std::string_view::npos && name.find("Shots") == std::string_view::npos &&
+        name != "Auto Shot";
+'@),
+    @(@'
+        if (!sure && (!WcmeB58A::IsHunterShotOrSting(name) || !roll_chance_i(WcmeB58A::EpicShotChance)))
+'@, @'
+        bool const counts = WcmeB58A::IsHunterShotOrSting(name) || WcmeB113B::IsElementalAimedShot(spell->Id);
+        if (!sure && (!counts || !roll_chance_i(WcmeB58A::EpicShotChance)))
+'@),
+    @(@'
+    return info->SpellFamilyName == SPELLFAMILY_WARRIOR && (info->SpellFamilyFlags[word] & flag) && spellName &&
+        name == spellName;
+'@, @'
+    return info->SpellFamilyName == SPELLFAMILY_WARRIOR && (info->SpellFamilyFlags[word] & flag) && spellName &&
+        (name == spellName || (name == "Shield Slam" && WcmeB113B::IsElementalShieldSlam(info->Id)));
+'@)
+)
+
+Edit-B113B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+bool WcmeNamed(SpellInfo const* spell, char const* name)
+{
+    if (!spell || !spell->SpellName[0])
+        return false;
+'@, @'
+// Wildcard (patch 55): the elemental Shield Slams (eight ranks each) and Aimed Shots (nine) (review batch 113).
+constexpr bool WcmeIsElementalShieldSlam(uint32 id)
+{
+    return id >= 910900 && id <= 911007 && (id - 910900) % 20 < 8;
+}
+
+constexpr bool WcmeIsElementalAimedShot(uint32 id)
+{
+    return id >= 904720 && id <= 904828 && (id - 904720) % 20 < 9;
+}
+
+bool WcmeNamed(SpellInfo const* spell, char const* name)
+{
+    if (!spell || !spell->SpellName[0])
+        return false;
+    // They count as Shield Slam and Aimed Shot, whose modifiers they use.
+    if (WcmeIsElementalShieldSlam(spell->Id) && std::strcmp(name, "Shield Slam") == 0)
+        return true;
+    if (WcmeIsElementalAimedShot(spell->Id) && std::strcmp(name, "Aimed Shot") == 0)
+        return true;
+'@),
+    @(@'
+                if (spell->SpellFamilyName == family && !spell->IsPassive() && WcmeNamed(spell, originalName) &&
+                    !WcmeB24B::OnlyTeaches(spell))
+                    originals.push_back(spellId);
+    for (uint32 original : originals)
+        if (inChain(
+'@, @'
+                if (spell->SpellFamilyName == family && !spell->IsPassive() && WcmeNamed(spell, originalName) &&
+                    !WcmeIsElementalShieldSlam(spellId) && !WcmeIsElementalAimedShot(spellId) &&
+                    !WcmeB24B::OnlyTeaches(spell))
+                    originals.push_back(spellId);
+    for (uint32 original : originals)
+        if (inChain(
+'@)
+)
+
+Edit-B113B 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    , @(@'
+std::string_view NameOf(SpellInfo const* info)
+{
+'@, @'
+std::string_view NameOf(SpellInfo const* info)
+{
+    // Wildcard (patch 55): the elemental Shield Slams count as Shield Slam (review batch 113).
+    if (info && info->Id >= 910900 && info->Id <= 911007 && (info->Id - 910900) % 20 < 8)
+        return "Shield Slam";
+'@)
+)
+}
