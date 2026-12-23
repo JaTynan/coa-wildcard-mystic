@@ -13,13 +13,19 @@ Metamorphosis (form 22) lets a Hero cast any Fire or Shadow damage spell (its to
 patches/55-talent-fixes.ps1, batch 72 group B, SpellInfo::CheckShapeshift). Ascension marks its own such spells with the
 form's stance bit plus "also outside shapeshift"; usable_in_metamorphosis gives the same mark to every other spell the
 server rule lets through.
+
+Gathering from the saddle (James, 23 Dec 2026): herb gathering, mining, woodcutting and skinning get the "usable while
+mounted" mark, so the client no longer gets off the mount first (server side: patches/E1-mounted-gathering.ps1).
 """
 
 NOT_SHAPESHIFTED = 0x00010000  # Attributes (column 4)
 ATTRIBUTES = 4
 EFFECTS = (71, 72, 73)
 AURAS = (95, 96, 97)
+MISC_VALUES = (110, 111, 112)
 OPEN_LOCK, SKINNING = 33, 95
+USABLE_WHILE_MOUNTED = 0x01000000  # Attributes
+GATHERING_LOCKS = {2, 3, 24}  # herbalism, mining, woodcutting
 EQUIPPED_ITEM_CLASS, WEAPON = 68, 2
 FAMILY, DEATH_KNIGHT = 208, 15
 WEAPON_DAMAGE = {17, 31, 58, 121}  # weapon damage effects
@@ -116,6 +122,16 @@ def usable_in_forms(row):
         return row
     row = list(row)
     row[ATTRIBUTES] &= ~NOT_SHAPESHIFTED
+    return tuple(row)
+
+
+def usable_while_mounted(row):
+    """The row with the "usable while mounted" mark, for herb gathering, mining, woodcutting and skinning."""
+    if not any(row[effect] == SKINNING or (row[effect] == OPEN_LOCK and row[misc] in GATHERING_LOCKS)
+               for effect, misc in zip(EFFECTS, MISC_VALUES)):
+        return row
+    row = list(row)
+    row[ATTRIBUTES] |= USABLE_WHILE_MOUNTED
     return tuple(row)
 
 

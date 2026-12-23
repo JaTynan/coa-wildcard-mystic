@@ -271,7 +271,9 @@
    "topics": [
     "Level scaling",
     "Destiny Weaver",
-    "Scaling"
+    "Scaling",
+    "Gathering mode",
+    "Mounted gathering"
    ],
    "body": [
     {
@@ -367,6 +369,35 @@
       [
        "World bosses, pets and friendly characters stay as they are."
       ]
+     ]
+    },
+    {
+     "h2": "Gathering mode"
+    },
+    {
+     "p": [
+      "Track herbs, minerals, fish or trees and the open world goes back to its usual levels for you, so low-level enemies mostly leave you alone. A message tells you when it switches. Stop tracking to have enemies scale again."
+     ]
+    },
+    {
+     "ul": [
+      [
+       "It never changes in the middle of a fight."
+      ],
+      [
+       "Low-level enemies give little or no experience while it is on. Gear that drops outdoors stays at its usual level until 5 minutes after your last kill."
+      ],
+      [
+       "In a party, the leader's tracking counts for everyone."
+      ],
+      [
+       "Dungeons and quests don't change."
+      ]
+     ]
+    },
+    {
+     "p": [
+      "You can also gather and skin from your mount, or in druid forms. Enemies can't daze you while you do, or for 10 seconds after."
      ]
     },
     {
