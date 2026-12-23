@@ -134,7 +134,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118239,Glyph of Corruption,Uncommon,202726,needs-code,proc on a placeholder,live,linked to working twin,56218,001-twin-links.sql,,
 118123,Glyph of Healing Wave,Uncommon,202637,needs-code,proc on a placeholder,live,linked to working twin,55440,003-twin-links-close.sql,,
 118009,Glyph of Rejuvenation,Uncommon,403539,needs-code,proc on a placeholder,live,linked to working twin,54754,001-twin-links.sql,,
-56842,Glyph of Trueshot Aura,Rare,554155,needs-code,proc on a placeholder,live,linked to working twin,118478,001-twin-links.sql,,
+56842,Glyph of Trueshot Aura,Rare,554155,needs-code,proc on a placeholder,unverified,own effect; no longer linked to its twin,,458-review-batch138.sql,,"review batch 138: review batch 138: own effect only, no twin"
 977925,Growing Corruption,Epic,1178655,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",283922,004-twin-links-dedup.sql,,
 965294,Ice Barrage,Legendary,1178482,needs-code,proc on a placeholder,live,linked to working twin,1570523,003-twin-links-close.sql,,
 81145,Inferno,Epic,1175945,needs-code,proc on a placeholder,live,linked to working twin,1588250,003-twin-links-close.sql,,tooltip shows twin text (checked 2026-10-31); behaviour not tested yet
@@ -2356,7 +2356,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 288960,Bloodletter's Rhythm,Uncommon,404436,standard,,unverified,,,451-review-batch131.sql,,"review batch 131: review batch 131: the free strike covers every rank and the CoA copies, with the next build"
 977994,Bloodletting,Epic,1178670,standard,,working (audit),,,,,
 283986,Bloodletting,Epic,202135,standard,,unverified,review batch 87: anyone's Rend or Rupture on the target counts,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
-983035,Bloodmage's Beast Shot,Epic,132639,teaches-ok,,working (audit),,,,,
+983035,Bloodmage's Beast Shot,Epic,132639,teaches-ok,,unverified,,,458-review-batch138.sql,,"review batch 138: review batch 138: cooldown cut works, shot needs Tranquilizing Shot"
 1180400,Bloodshed,Epic,201441,standard,,working (audit),,,,,
 1585249,Bloodthirsty,Epic,201230,standard,,working (audit),,,,,
 284252,Bloody Maelstrom,Epic,202156,scripted,,unverified,,,445-review-batch125.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others"
@@ -2394,7 +2394,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1590832,Brand of the Pyromaniac,Epic,201373,standard,,working (audit),,,,,
 286259,Brand of the Pyromaniac,Epic,202264,standard,,working (audit),,,,,
 1571694,Branding Zeal,Epic,200607,standard,,working (audit),,,,,
-982024,Breaking Waves,Rare,1178795,standard,,working (audit),,,,,
+982024,Breaking Waves,Rare,1178795,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Shockwave against targets with your Concussive Shot
 850119,Breath of Neltharion,Epic,405118,teaches-ok,,working (audit),,,,,
 852459,Breath of Sindragosa,Rare,404919,teaches-ok,,working (audit),,,,,
 978708,Bright Lights,Epic,1178703,standard,,unverified,,,436-review-batch116.sql,,"review batch 116: had no trigger; now has rule, proc row and script"
@@ -2512,8 +2512,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 916035,Concussion,Rare,1175720,standard,,working (audit),,,,,
 1316108,Concussion,Rare,1013711,standard,,working (audit),,,,,
 935100,Concussive Barrage,Rare,1175862,standard,,working (audit),,,,,
-982065,Concussive Curse,Rare,1178834,standard,,working (audit),,,,,
-1181070,Concussive Trauma,Epic,201589,standard,,working (audit),,,,,
+982065,Concussive Curse,Rare,1178834,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Curse of Agony against targets with your Concussive Shot
+1181070,Concussive Trauma,Epic,201589,standard,,unverified,,,458-review-batch138.sql,,"review batch 138: review batch 138: the target takes 12% more, close range slow and cooldown part added (part needs the build)"
 998820,Conductive Affliction,Epic,404183,standard,,working (audit),,,,,
 299932,Conductive Venom,Epic,404156,standard,,working (audit),,,,,
 272058,Conductor,Epic,200787,scripted,,working (audit),,,,,
@@ -2556,7 +2556,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997285,Corrupted Shiv,Epic,132723,standard,,unverified,,,437-review-batch117.sql,,"review batch 117: had no trigger, now works"
 982132,Corrupted Wounds,Rare,1178896,standard,,working (audit),,,,,
 978733,Cosmic Reprisal,Epic,1178712,standard,,working (audit),,,,,
-982064,Counterattack,Rare,1178833,standard,,working (audit),,,,,
+982064,Counterattack,Rare,1178833,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Counterattack against targets with your Concussive Shot
 1582736,Counterpoise,Epic,201388,standard,,unverified,"review batch 25: bound to spell_wcme_b25b_counterpoise (haste above 50% rage, crit below), own hidden triggers suppressed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
 84691,Counterproductive,Epic,1176218,standard,,working (audit),,,,,
 965215,Courage of Elune,Uncommon,1178463,standard,,working (audit),,,,,
@@ -2640,7 +2640,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852017,Dawnripper,Rare,404477,teaches-ok,,unverified,review batch 31: the taught Rip copy now scales with AP and spell power per combo point; needs the build,,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
 852122,Dawnsinger Shot,Rare,404582,teaches-ok,,working (audit),,,,,
 965290,Deadly Aim,Epic,1178479,standard,,working (audit),,,,,
-1584972,Deadly Aim,Epic,201222,standard,,working (audit),,,,,
+1584972,Deadly Aim,Epic,201222,standard,,unverified,,,458-review-batch138.sql,,"review batch 138: review batch 138: resets all copies, one shot"
 283547,Deadly Aim,Epic,202095,standard,,working (audit),,,,,
 272353,Deadly Bite,Epic,200834,standard,,unverified,,,433-review-batch113.sql; 438-review-batch118.sql,,"review batch 113: counts the elemental Counters; needs build; review batch 118: Legendary Savage Blade and triggered hits count, needs a test"
 1570482,Deadly Instinct,Epic,200543,scripted,,working (audit),,,,,
@@ -2857,7 +2857,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852396,Divine Dash,Rare,404856,teaches-ok,,unverified,,,438-review-batch118.sql,,review batch 118: heal grows with spell power
 283555,Divine Efficiency,Uncommon,202286,standard,,working (audit),,,,,
 299956,Divine Ferocity,Epic,404160,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters
-982069,Divine Flare,Rare,1178838,standard,,working (audit),,,,,
+982069,Divine Flare,Rare,1178838,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Divine Storm against targets in your Flare
 411500,Divine Fury,Rare,132082,standard,,working (audit),,,,,
 1318535,Divine Fury,Rare,1013786,standard,,working (audit),,,,,
 1353530,Divine Guardian,Rare,1013951,standard,,working (audit),,,,,
@@ -3069,8 +3069,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 986090,Echoing Power,Epic,1178932,standard,,working (audit),,,,,
 852302,Eclipse Blast,Rare,404762,teaches-ok,,working (audit),,,,,
 852237,Eclipse Strike,Rare,404697,teaches-ok,,working (audit),,,,,
-919416,Efficiency,Rare,1175783,standard,,working (audit),,,,,
-1319420,Efficiency,Rare,1013803,standard,,working (audit),,,,,
+919416,Efficiency,Rare,1175783,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: counts every Shot and Sting
+1319420,Efficiency,Rare,1013803,standard,,unverified,,,458-review-batch138.sql,,"review batch 138: review batch 138: also counts Combo Shot, Charged Shot, Fireshot and Binding Shot"
 1186386,Efflorescence,Legendary,1300147,teaches-ok,,working (audit),,,,,
 852191,Eldritch Weapon,Rare,404651,teaches-ok,,working (audit),,,,,
 852192,Eldritch Wrath,Rare,404652,teaches-ok,,working (audit),,,,,
@@ -3564,7 +3564,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852158,Flurry of Magic,Rare,404618,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; the off-hand throw was missing
 852156,Flurry of Shadow,Rare,404616,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; the off-hand throw was missing
 1591090,Focal Point,Epic,200388,standard,,working (audit),,,,,
-1353622,Focused Aim,Rare,1013952,standard,,working (audit),,,,,
+1353622,Focused Aim,Rare,1013952,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: spell hit too
 852359,Focused Burst,Rare,404819,teaches-ok,,working (audit),,,,,
 275103,Focused Hunt,Epic,201144,standard,,unverified,,,430-review-batch111.sql; 439-review-batch119.sql; 449-review-batch129.sql,,review batch 111: counts the elemental Rakes too; review batch 119: now counts the strikes that replace Sinister Strike; review batch 129: review batch 129: counts Syndicate Sniper Shot as Ambush
 277722,Focused Prayer,Uncommon,202378,standard,,working (audit),,,,,
@@ -4196,7 +4196,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 63280,Glyph of Totem of Wrath,Rare,554250,scripted,,working (audit),,,,,
 63256,Glyph of Tricks of the Trade,Rare,554243,standard,,working (audit),,,,,
 118755,Glyph of Tricks of the Trade,Uncommon,202894,standard,,working (audit),,,,,
-118478,Glyph of Trueshot Aura,Uncommon,202803,standard,,working (audit),,,,,
+118478,Glyph of Trueshot Aura,Uncommon,202803,standard,,unverified,,,458-review-batch138.sql,,"review batch 138: review batch 138: works while Trueshot Aura is known, not only while it is on"
 54931,Glyph of Turn Evil,Rare,554030,standard,,working (audit),,,,,
 118086,Glyph of Turn Evil,Uncommon,202624,standard,,working (audit),,,,,
 1162135,Glyph of Typhoon,Rare,201495,standard,,working (audit),,,,,
@@ -4274,7 +4274,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1320175,Guardian's Favor,Rare,1013826,standard,,working (audit),,,,,
 978719,Guerilla Tactics,Epic,1178708,standard,,working (audit),,,,,
 284026,Guerilla Tactics,Epic,202303,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters
-954077,Guerilla Trapper,Legendary,1178438,teaches-ok,,working (audit),,,,,
+954077,Guerilla Trapper,Legendary,1178438,teaches-ok,,unverified,,,458-review-batch138.sql,,"review batch 138: review batch 138: trap object, rope pull, conditional stun"
 965207,Guile of Elune,Uncommon,1178461,standard,,unverified,review batch 36: its buff 965208 and rank 2's 965210 no longer stack (spell group 2190013),,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Rakes too; review batch 113: now counts the elemental Rips
 850208,Guise,Epic,405204,teaches-ok,,working (audit),,,,,
 1578703,Gul'dan's Chosen,Epic,201410,standard,,unverified,,,442-review-batch122.sql,,review batch 122: counts every Chaos Bolt; with the build its buff keeps Backdraft
@@ -4339,7 +4339,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 949395,Heroic Entrance,Epic,132097,standard,,working (audit),,,,,
 1398360,Heroic Leap,Artifact,1300144,teaches-ok,,working (audit),,,,,
 1567800,Heroic Rush,Epic,202577,standard,,working (audit),,,,,
-982025,High Speed Chase,Rare,1178796,standard,,working (audit),,,,,
+982025,High Speed Chase,Rare,1178796,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Intercept against targets with your Concussive Shot
 1581566,Higher Power,Epic,201126,scripted,,working (audit),,,,,
 81444,Higher Power,Epic,1176038,standard,,unverified,,,442-review-batch122.sql,,"review batch 122: 15% raises the whole Greater Heal, not its flat part only (file 442)"
 281994,Higher Power,Epic,202003,standard,,working (audit),,,,,
@@ -4604,16 +4604,16 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850102,Jagged Reinforcement,Epic,405072,teaches-ok,,working (audit),,,,,
 982130,Jam and Slam,Rare,1178894,standard,,working (audit),,,,,
 852232,Javelin,Rare,404692,teaches-ok,,working (audit),,,,,
-1180038,Joint Onslaught,Epic,200979,scripted,,working (audit),,,,,
+1180038,Joint Onslaught,Epic,200979,scripted,,unverified,,,458-review-batch138.sql,,"review batch 138: review batch 138: stock Multi-Shot, Aimed Shot half, pet buffs"
 84447,"Judge, Jury, Executioner",Epic,1176099,standard,,unverified,,,444-review-batch124.sql,,review batch 124: review batch 124: combo points and armor bonus work
 299990,Judged Infection,Epic,404170,standard,,working (audit),,,,,
 299952,Judged Retaliation,Epic,404159,standard,,working (audit),,,,,
-982068,Judged in Light,Rare,1178837,standard,,working (audit),,,,,
+982068,Judged in Light,Rare,1178837,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Penance against targets in your Flare
 278518,Judgement of Mercy,Epic,202517,standard,,unverified,"review batch 48: other-school direct heals roll too; marker's unpromised +100% hit removed (spell_dbc copy); next Judgement heals up to 5 allies near the target, not with Seal of Fervor (needs the build)",,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
 850085,Judgement of The Three Hammers,Epic,405085,teaches-ok,,unverified,,,444-review-batch124.sql,,"review batch 124: review batch 124: part hits of abilities count, Auto Shot and wands do not; full spell power needs the build"
 852445,Keg Smash,Rare,404905,teaches-ok,,unverified,,,444-review-batch124.sql,,"review batch 124: review batch 124: slows attacks only, no target limit"
 103045,Kilrogg's Expertise,Rare,1178392,standard,,working (audit),,,,,
-1591684,Kindle for the Fire,Epic,201476,standard,,unverified,,,448-review-batch128.sql,,review batch 128: Shredding Shot counts
+1591684,Kindle for the Fire,Epic,201476,standard,,unverified,,,448-review-batch128.sql; 458-review-batch138.sql,,review batch 128: Shredding Shot counts; review batch 138: review batch 138: Physical abilities of every class
 1575126,Kindling,Epic,201556,standard,,working (audit),,,,,
 984687,Kingsbane,Epic,200642,teaches-ok,,working (audit),,,,,
 1591097,Kingsbane,Legendary,200397,teaches-ok,,working (audit),,,,,
@@ -4667,7 +4667,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852047,Light Talon,Rare,404507,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
 1180840,Light and Shadow,Epic,201565,standard,,working (audit),,,,,
 1571662,Light at the End of the Tunnel,Epic,1013903,standard,,working (audit),,,,,
-982066,Light em Up,Rare,1178835,standard,,working (audit),,,,,
+982066,Light em Up,Rare,1178835,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Multi-Shot against targets in your Flare
 852358,Light of Justice,Rare,404818,teaches-ok,,working (audit),,,,,
 271489,Light of Life,Epic,200738,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: the time added to Renew ticks (build)
 1591146,Light of the Guardian,Legendary,201164,teaches-ok,,unverified,"review batch 48: 1590660's absorb adds 52% spell power, its damage 60% spell power and 40% more threat, its damage reduction creatures only (absorb and reduction need the build)",,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
@@ -4727,13 +4727,13 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850183,Malediction,Epic,405001,teaches-ok,,unverified,"review batch 49: DoT takes 10% SP and 6.5% AP per tick; with the build its 20% covers only the next 5 direct spell hits from you, your pets or guardians",,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 271400,Maledictive Assault,Epic,200734,standard,,live (after restart),aura link: companion 271399 while Nightfall or Backlash is up,,172-showcase-sundering-maledictive.sql,,
 1314142,Malice,Rare,1013678,standard,,working (audit),,,,,
-982026,Malicious Shot,Rare,1178797,standard,,working (audit),,,,,
+982026,Malicious Shot,Rare,1178797,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Sinister Strike against targets with your Concussive Shot
 81303,Mana Leech,Epic,1176003,standard,,working (audit),,,,,
 281766,Mana Leech,Epic,201974,standard,,working (audit),,,,,
 852182,Mana Spike,Rare,404642,teaches-ok,,working (audit),,,,,
 852094,Manachaser,Rare,404554,teaches-ok,,working (audit),,,,,
 852015,Manaripper,Rare,404475,teaches-ok,,unverified,review batch 31: the taught Rip copy now scales with AP and spell power per combo point; needs the build,,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
-1181060,Marked Detonation,Epic,201586,scripted,,unverified,,,448-review-batch128.sql,,review batch 128: Shredding Shot counts
+1181060,Marked Detonation,Epic,201586,scripted,,unverified,,,448-review-batch128.sql; 458-review-batch138.sql,,review batch 128: Shredding Shot counts; review batch 138: review batch 138: stock Hunter's Marks and shots count
 953241,Marked for Death,Rare,1175899,standard,,working (audit),,,,,
 1134985,Marksmanship Mastery,Legendary,1013891,standard,,working (audit),,,,,
 271051,Martial Crescendo,Epic,201631,standard,,working (audit),,,,,
@@ -5595,7 +5595,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850169,Spore,Epic,405026,teaches-ok,,unverified,"review batch 36: teaches Spore, which now drops its Mushroom and scales; needs the build",,355-review-batch36.sql; patches/55-talent-fixes.ps1,,
 1589721,Spot Weakness,Epic,201040,standard,,unverified,,,448-review-batch128.sql,,"review batch 128: trigger, cooldown, one Kill Shot and the damage cut (file 448)"
 285387,Spot Weakness,Epic,201865,standard,,working (audit),,,,,
-982020,Spray and Pray,Rare,1178791,standard,,working (audit),,,,,
+982020,Spray and Pray,Rare,1178791,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: bonus against Wing Clip targets works
 270358,Spreading Plague,Uncommon,201408,standard,,working (audit),,,,,
 270395,Spreading Tides,Epic,201412,standard,,unverified,"review batch 54: with the build a critical Healing Wave with effective healing on your Riptide target (stock or CoA Riptide) casts that Riptide on the lowest-health party member or pet within 15 yards, the healed one included",,372-review-batch54.sql; patches/55-talent-fixes.ps1,,
 979723,Stab in the Dark,Rare,1178732,standard,,working (audit),,,,,
@@ -6129,7 +6129,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 270497,Treant Cultivation,Uncommon,201422,standard,,working (audit),,,,,
 852195,Tree of Wrath,Rare,404655,teaches-ok,,working (audit),,,,,
 979210,Trick Shots,Epic,132387,standard,,working (audit),,,,,
-1586808,Trick Shots,Epic,201275,standard,,working (audit),,,,,
+1586808,Trick Shots,Epic,201275,standard,,unverified,,,458-review-batch138.sql,,"review batch 138: review batch 138: one shot, 20% less per bounce"
 284269,Trick Shots,Epic,202158,standard,,working (audit),,,,,
 1579811,Trisolaris,Epic,200916,standard,,unverified,,,443-review-batch123.sql,,"review batch 123: Living Bomb half was missing; written in batch 123, needs the build"
 281379,Trisolaris,Uncommon,202450,standard,,working (audit),,,,,

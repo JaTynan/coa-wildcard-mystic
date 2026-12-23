@@ -22,7 +22,6 @@ file,spell,name,scroll item,test type,commands,expected,result
 001,118009,Glyph of Rejuvenation,403539,twin,.aura 118009; .list auras shows 54754; .lookup spell id 118009 for the tooltip,does what the (twin) tooltip says,
 001,118791,Glyph of Shadowflame,202907,twin,.aura 118791; .list auras shows 63310; .lookup spell id 118791 for the tooltip,does what the (twin) tooltip says,
 001,118024,Glyph of Shred,202600,twin,.aura 118024; .list auras shows 54815; .lookup spell id 118024 for the tooltip,does what the (twin) tooltip says,
-001,56842,Glyph of Trueshot Aura,554155,twin,.aura 56842; .list auras shows 118478; .lookup spell id 56842 for the tooltip,does what the (twin) tooltip says,
 001,118288,Glyph of Voidwalker,202741,twin,.aura 118288; .list auras shows 56247; .lookup spell id 118288 for the tooltip,does what the (twin) tooltip says,
 001,979755,Transference of Guilt,1178749,twin,.aura 979755; .list auras shows 284368; .lookup spell id 979755 for the tooltip,does what the (twin) tooltip says,
 002,84655,Calculated Demolition,1176200,school pair,".aura 84655, damage with each of the two schools",each school gives the other school's damage buff (stacks),

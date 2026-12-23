@@ -587,3 +587,24 @@ def aspect_of_the_fox_exclusive(client_text):
 
 
 TEXTS.update({spell: {170: aspect_of_the_fox_exclusive} for spell in (1143166, 1143164)})
+
+# Review batch 138 group A. These taunts promised a shared cooldown with other taunts and Distracting Shot. Distracting Shot
+# shares none. Taunt, Hand of Reckoning and two of the Dark Apotheosis taunts have 8 seconds of their own, so the sentence goes.
+# Growl and the third one (990235) do share a cooldown, with the spells of category 82, so they name those.
+
+
+def taunt_own_cooldown(client_text):
+    start = client_text.index('Shares a cooldown with')
+    end = client_text.index('.', start) + 1
+    rest = client_text[end:].lstrip(' ')
+    return client_text[:start].rstrip() + (' ' if rest and not rest[0].isspace() else '') + rest
+
+
+def taunt_shared_cooldown(client_text):
+    return replace_once(client_text, 'Shares a cooldown with other single target taunt abilities and Distracting Shot.',
+                        'Shares a cooldown with some other taunt and threat abilities: the reworked Taunt, Growl, '
+                        'Dark Command, Fade and Feint.')
+
+
+TEXTS.update({spell: {170: taunt_own_cooldown} for spell in (355, 62124, 275588, 277420)})
+TEXTS.update({spell: {170: taunt_shared_cooldown} for spell in (6795, 990235)})

@@ -138,6 +138,15 @@ DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190445);
 -- Spell group we add (file 403: Master Shapeshifter's enchant, one 4% per spell), id 2190510.
 DELETE FROM `spell_group` WHERE `id` IN (2190510);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2190510);
+-- Core proc rows and binding that file 458 replaces (Concussive Barrage 35100 and 35102, CoA 1135100), with the core's
+-- values.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-1135100, 0, 9, 0x1000, 0, 0x1, 0, 0x0, 0x2, 0, 0x0, 0, 0, 0, 0, 0),
+(-35100, 0, 9, 0x1000, 0, 0x1, 0x100, 0x1, 0x2, 0, 0x0, 0, 0, 0, 0, 0),
+(35102, 0, 0, 0, 0, 0, 332116, 0x7, 0x2, 0, 0x2, 0, 0, 100, 0, 0);
+INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (35102, 'aura_wildcard_skillcard_proc');
 -- Core binding that file 314 removes (Vendetta rank 2, also covered by the core's all-ranks row).
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (50154, 'spell_dk_vendetta');
 -- Core binding that file 453 removes (the CoA Eclipse's second script), put back.
@@ -296,7 +305,7 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
 -- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455,
--- 456 and 457), listed in wcme_owned as core_script.
+-- 456, 457 and 458), listed in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'spell_dru_predatory_strikes', 'spell_hun_glyph_of_arcane_shot', 'aura_wildcard_waking_nightmare', 'spell_dk_death_coil', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
