@@ -50,7 +50,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118055,Glyph of Starfire,Uncommon,202613,needs-code,modifier on a placeholder,live,linked to working twin,54845,003-twin-links-close.sql,,
 118288,Glyph of Voidwalker,Uncommon,202741,needs-code,modifier on a placeholder,live,linked to working twin,56247,001-twin-links.sql,,
 977745,Harnessed Energy,Epic,1178619,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",283730,004-twin-links-dedup.sql,,
-983065,Hellish Pursuit,Epic,132645,needs-code,modifier on a placeholder,live,linked to twin; twin given proc settings (spell_proc): fires when Hellfire deals damage ; own duplicate effect removed,285100,005-twin-procs.sql,,
+983065,Hellish Pursuit,Epic,132645,needs-code,modifier on a placeholder,unverified,own effect; no longer linked to its twin,,442-review-batch122.sql,,"review batch 122: no longer linked to 285100; Fire pulses while Burning Rush is up, 20.5 sec off per pulse that hits (file 442)"
 272427,Ice Barrage,Epic,200841,needs-code,modifier on a placeholder,unverified,"review batch 27: own Icicle script (Cone of Cold, Deep Freeze damage, Frostbolt, Frostfire Bolt, Ray of Frost; Ice Lance launches them); twin link 1570523 removed; needs the build",,003-twin-links-close.sql; 346-review-batch27.sql; patches/55-talent-fixes.ps1,,
 84659,Icy Conjuror,Epic,1176202,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 84617,Immoral Rites,Epic,1176181,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
@@ -2533,7 +2533,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977724,Controlled Blast,Epic,1178615,standard,,unverified,,,437-review-batch117.sql,,review batch 117: no knock back (build)
 852351,Controlled Blast,Rare,404811,teaches-ok,,working (audit),,,,,
 270423,Controlled Burn,Epic,201416,standard,,unverified,,,437-review-batch117.sql,,review batch 117: the other Chaos Bolts lengthen Immolate; needs the build
-81407,Controlled Burn,Legendary,1176027,standard,,unverified,,,437-review-batch117.sql,,"review batch 117: Immolate damage and duration, Heating Up! for all Fire, refresh for all ranks (build); spells that use Chaos Bolt, Scorch or Searing Pain modifiers count (build)"
+81407,Controlled Burn,Legendary,1176027,standard,,unverified,,,437-review-batch117.sql; 442-review-batch122.sql,,"review batch 117: Immolate damage and duration, Heating Up! for all Fire, refresh for all ranks (build); spells that use Chaos Bolt, Scorch or Searing Pain modifiers count (build); review batch 122: the mark counts Fire damage of every class (file 442)"
 272765,Controlled Chaos,Epic,200881,standard,,unverified,"review batch 53: fired on every harmful spell hit, instant ones too; with the build only spells with a cast time (not Chaos Bolt) take 2 sec off Chaos Bolt, once per cast",,371-review-batch53.sql; patches/55-talent-fixes.ps1,,
 84575,Controlled Design,Rare,1176158,standard,,working (audit),,,,,
 977763,Controlled Explosion,Epic,1178623,standard,,working (audit),,,,,
@@ -4241,7 +4241,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850114,Grace of Alexstrasza,Epic,405046,teaches-ok,,working (audit),,,,,
 954050,Graceful Prayer,Epic,1178434,standard,,working (audit),,,,,
 1180930,Graceful Resurgence,Epic,201572,standard,,working (audit),,,,,
-979714,Graceful Stride,Uncommon,1178725,standard,,working (audit),,,,,
+979714,Graceful Stride,Uncommon,1178725,standard,,unverified,,,442-review-batch122.sql,,review batch 122: also works with the Reborn Nature's Grace buff 1116886
 852273,Grape Shot,Rare,404733,teaches-ok,,working (audit),,,,,
 850140,Grasp of Zek'voz,Epic,405002,teaches-ok,,working (audit),,,,,
 852350,Grasping Roots,Rare,404810,teaches-ok,,working (audit),,,,,
@@ -4277,8 +4277,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 954077,Guerilla Trapper,Legendary,1178438,teaches-ok,,working (audit),,,,,
 965207,Guile of Elune,Uncommon,1178461,standard,,unverified,review batch 36: its buff 965208 and rank 2's 965210 no longer stack (spell group 2190013),,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Rakes too; review batch 113: now counts the elemental Rips
 850208,Guise,Epic,405204,teaches-ok,,working (audit),,,,,
-1578703,Gul'dan's Chosen,Epic,201410,standard,,working (audit),,,,,
-277150,Gul'dan's Chosen,Epic,202376,standard,,live (after restart),core rule: other ability version added,,170-core-rule-versions.sql; 256-shadow-bolt-variant-procs.sql (Shadow Waste Bolt),,
+1578703,Gul'dan's Chosen,Epic,201410,standard,,unverified,,,442-review-batch122.sql,,review batch 122: counts every Chaos Bolt; with the build its buff keeps Backdraft
+277150,Gul'dan's Chosen,Epic,202376,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 256-shadow-bolt-variant-procs.sql (Shadow Waste Bolt); 442-review-batch122.sql,,"review batch 122: Mayhem, Devil's Ignition, Chaos Burn and the other Chaos Bolts count"
 983135,Gurubashi Berserker,Legendary,132650,standard,,working (audit),,,,,
 852258,Gurubashi Rage,Rare,404718,teaches-ok,,working (audit),,,,,
 275921,Gurubashi Tactics,Epic,201243,standard,,working (audit),,,,,
@@ -4318,7 +4318,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180570,Healing Tide,Epic,201513,standard,,working (audit),,,,,
 929206,Healing Way,Rare,1175816,standard,,working (audit),,,,,
 850216,Heartchill,Epic,405214,teaches-ok,,working (audit),,,,,
-1567541,Heating Up!,Epic,200857,standard,,working (audit),,,,,
+1567541,Heating Up!,Epic,200857,standard,,unverified,,,442-review-batch122.sql,,review batch 122: the mark counts Fire damage of every class (file 442)
 270428,Heating Up!,Epic,201420,standard,,working (audit),,,,,
 285377,Heavy Arms,Uncommon,201765,standard,,working (audit),,,,,
 1181080,Heavy Thunder,Epic,201590,scripted,,working (audit),,,,,
@@ -4328,20 +4328,20 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 930894,Heightened Senses,Rare,1175828,standard,,working (audit),,,,,
 997098,Hell Scream,Epic,132684,teaches-ok,,working (audit),,,,,
 852417,Hell Scream,Rare,404877,teaches-ok,,working (audit),,,,,
-850135,Hellfire Form,Epic,405065,teaches-ok,,working (audit),,,,,
+850135,Hellfire Form,Epic,405065,teaches-ok,,unverified,,,442-review-batch122.sql,,"review batch 122: the spell it teaches shows a demon, not a pig (file 442)"
 850176,Hemal Excision,Epic,405113,teaches-ok,,working (audit),,,,,
 982007,Hemorrhaging Claws,Rare,1178778,standard,,working (audit),,,,,
-979768,Here Comes The Big One,Epic,1178756,standard,,working (audit),,,,,
-1587198,Here Comes The Big One,Epic,201291,standard,,working (audit),,,,,
+979768,Here Comes The Big One,Epic,1178756,standard,,unverified,,,442-review-batch122.sql,,"review batch 122: had no rule or proc settings; every fourth Bloodthirst deals 150% more, 100% on players with the build (file 442)"
+1587198,Here Comes The Big One,Epic,201291,standard,,unverified,,,442-review-batch122.sql,,review batch 122: the stock Bloodthirst and the elemental thirsts count too (file 442)
 284407,Here Comes The Big One,Epic,202174,standard,,working (audit),,,,,
-1577316,Heretic of Gul'dan,Epic,200801,standard,,working (audit),,,,,
+1577316,Heretic of Gul'dan,Epic,200801,standard,,unverified,,,442-review-batch122.sql,,review batch 122: counts the stock spells and copies and cuts both versions of Hand of Gul'dan (file 442)
 276516,Heretic of Gul'dan,Epic,201335,standard,,working (audit),,,,,
 949395,Heroic Entrance,Epic,132097,standard,,working (audit),,,,,
 1398360,Heroic Leap,Artifact,1300144,teaches-ok,,working (audit),,,,,
 1567800,Heroic Rush,Epic,202577,standard,,working (audit),,,,,
 982025,High Speed Chase,Rare,1178796,standard,,working (audit),,,,,
 1581566,Higher Power,Epic,201126,scripted,,working (audit),,,,,
-81444,Higher Power,Epic,1176038,standard,,working (audit),,,,,
+81444,Higher Power,Epic,1176038,standard,,unverified,,,442-review-batch122.sql,,"review batch 122: 15% raises the whole Greater Heal, not its flat part only (file 442)"
 281994,Higher Power,Epic,202003,standard,,working (audit),,,,,
 982018,Hip Fire,Rare,1178789,standard,,working (audit),,,,,
 274231,Hippocratic Oath,Epic,201043,standard,,working (audit),,,,,
@@ -4828,7 +4828,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1316835,Natural Shapeshifter,Rare,1013743,standard,,working (audit),,,,,
 954038,Natural Synergy,Epic,1178432,standard,,working (audit),,,,,
 283325,Natural Synergy,Epic,201655,standard,,working (audit),,,,,
-417804,Natural Zeal,Epic,1234934,standard,,working (audit),,,,,
+417804,Natural Zeal,Epic,1234934,standard,,unverified,,,442-review-batch122.sql,,"review batch 122: had no rule or proc settings; now has its cooldown cuts, stacks and both buffs (file 442)"
 283157,Natural Zeal,Epic,201700,standard,,working (audit),,,,,
 1317073,Naturalist,Rare,1013760,standard,,working (audit),,,,,
 1180800,Nature's Abundance,Epic,201518,standard,,working (audit),,,,,

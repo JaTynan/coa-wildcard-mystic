@@ -142,7 +142,6 @@ file,spell,name,scroll item,test type,commands,expected,result
 405,281347,By Fire Be Purged,201657,data,.aura 281347; .list auras; put a magic buff on an enemy; Fire Nova next to it,"1579665 is not there; the enemy loses one magic buff, once every 20 sec",
 405,81100,By Fire Be Purged,1175928,data,.aura 81100; .list auras; put a magic buff on an enemy; Fire Nova next to it,"1579665 is not there; the enemy loses one magic buff, once every 30 sec; Fire Nova also has 10% more critical chance",
 005,118126,Glyph of Mana Tide,202638,twin,.aura 118126; .list auras shows 55441; .lookup spell id 118126 for the tooltip,Mana Tide Totem is cast sets it off,
-005,983065,Hellish Pursuit,132645,twin,.aura 983065; .list auras shows 285100; .lookup spell id 983065 for the tooltip,Hellfire deals damage sets it off,
 005,954641,Scattered Burst,132131,twin,.aura 954641; .list auras shows 1584647; .lookup spell id 954641 for the tooltip,Scatter Shot hits sets it off,
 005,283449,Scattered Burst,202085,twin,.aura 283449; .list auras shows 1584647; .lookup spell id 283449 for the tooltip,Scatter Shot hits sets it off,
 239,276308,Violent Combo,201292,proc,.aura 276308; use Eviscerate about 10 times on a target dummy,About 1 in 5 finishers adds 2 combo points to the target; Shield Slam no longer sets it off,unverified: twin path replaced by wave 2 data batch 03

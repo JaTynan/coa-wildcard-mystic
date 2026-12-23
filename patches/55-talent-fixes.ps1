@@ -51720,3 +51720,207 @@ static constexpr std::array<uint32, 16> LavaBursts = { { 51505, 51559, 60043, 95
 '@)
 )
 }
+
+# ---- Ability review, batch 122 group A (23 Dec 2026). Its sql/enchants file (442) holds the data half.
+# - Grasping Curse (283238): Shadow Waste Bolt, which uses Shadow Bolt's modifiers, applies the slow too.
+# - Gravity Bomb (280425): its explosion (280431) takes its attack power share from ranged attack power, as its text says.
+# - Guise (289350): its combo points went on yourself. They go on your enemy: your combo target, else the enemy you have
+#   selected, else the one you fight. A tick that finds none is kept and paid with the next one.
+# - Gul'dan's Chosen: the buff of the Epic enchant (1578704) keeps Backdraft (not Molten Core), as its text says.
+# - Gurubashi Rage (275915): each Rage! it gives adds one use, up to two; casting the buff again put them back to one.
+#   Its critical strike chance is for melee: ranged attacks no longer get it (the Reborn copy 1575922 has the same text).
+# - Hail of Arrows (277966, 278070 to 278074): the flat damage is added after the 65% weapon damage, not cut by it.
+Write-Host "Patch: ability review batch 122 group A (Grasping Curse to Hail of Arrows)"
+& {
+function Edit-B122A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B122A 'core/src/server/coa/AscensionSkillcardProcRules.h' @(
+    , @(@'
+        case 283238: return direct && named("Shadow Bolt");
+'@, @'
+        // Wildcard (patch 55): Shadow Waste Bolt counts as Shadow Bolt (review batch 122).
+        case 283238: return direct && (named("Shadow Bolt") || named("Shadow Waste Bolt"));
+'@)
+)
+
+Edit-B122A 'core/src/server/game/Entities/Player/Player.cpp' @(
+    , @(@'
+            return effect->GetAuraType() == SPELL_AURA_MOD_CRIT_PCT || CheckAttackFitToAuraRequirement(attackType, effect);
+'@, @'
+            // Wildcard (patch 55): Gurubashi Rage raises melee critical strikes only (review batch 122).
+            if (attackType == RANGED_ATTACK && (effect->GetId() == 275915 || effect->GetId() == 1575922))
+                return false;
+            return effect->GetAuraType() == SPELL_AURA_MOD_CRIT_PCT || CheckAttackFitToAuraRequirement(attackType, effect);
+'@)
+)
+
+Edit-B122A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+        return !GetTarget()->HasAura(277151);
+'@, @'
+        // The Epic enchant's buff (1578704) keeps Backdraft only (review batch 122).
+        char const* name = GetSpellInfo()->SpellName[0];
+        return !GetTarget()->HasAura(277151) &&
+            !(name && std::strcmp(name, "Backdraft") == 0 && GetTarget()->HasAura(1578704));
+'@),
+    @(@'
+        if (info->Id == 289146 || (info->Id >= 289330 && info->Id <= 289336))
+'@, @'
+        // 280431: the explosion of Gravity Bomb (review batch 122)
+        if (info->Id == 289146 || (info->Id >= 289330 && info->Id <= 289336) || info->Id == 280431)
+'@),
+    @(@'
+    { 904780, 904788, 0.0f, 1.0f },
+'@, @'
+    { 904780, 904788, 0.0f, 1.0f },
+    // Hail of Arrows, each shot (review batch 122)
+    { 277966, 277966, 0.0f, 1.0f },
+    { 278070, 278074, 0.0f, 1.0f },
+'@),
+    @(@'
+class spell_wcme_b50p_generosity : public AuraScript
+'@, @'
+// Wildcard (patch 55): Guise (289350). The data gives each tick's combo point to the caster, where no finisher can use
+// it (review batch 122).
+class spell_wcme_guise : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_guise);
+
+    uint8 _owed = 0;
+
+    void AwardComboPoint(AuraEffect const* /*aurEff*/)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Player* player = owner->ToPlayer();
+        ++_owed;
+        for (Unit* enemy : { owner->GetComboTarget(), player ? player->GetSelectedUnit() : nullptr, owner->GetVictim() })
+            if (WcmeB50P::IsComboEnemy(owner, enemy))
+            {
+                owner->AddComboPoints(enemy, int8(_owed));
+                _owed = 0;
+                return;
+            }
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_guise::AwardComboPoint, EFFECT_0,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+// Wildcard (patch 55): Gurubashi Rage (275915) grants a use of Rage! (954881) every 5 sec. Casting the buff again puts
+// its uses back to none counted, which allows one Raging Blow, so the use is added here (review batch 122).
+class spell_wcme_gurubashi_rage : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_gurubashi_rage);
+
+    static constexpr uint32 Rage = 954881;
+    static constexpr uint8 MaxUses = 2;
+
+    void GrantUse(AuraEffect const* /*aurEff*/)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Aura* rage = owner->GetAura(Rage);
+        if (!rage)
+        {
+            rage = owner->AddAura(Rage, owner);
+            if (rage)
+                rage->SetCharges(1);
+            return;
+        }
+        uint8 const uses = std::max<uint8>(rage->GetCharges(), 1);
+        if (uses < MaxUses)
+            rage->SetCharges(uses + 1);
+        rage->RefreshDuration();
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_gurubashi_rage::GrantUse, EFFECT_2,
+            SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
+class spell_wcme_b50p_generosity : public AuraScript
+'@),
+    @(@'
+    RegisterSpellScript(spell_wcme_b50p_generosity);
+'@, @'
+    RegisterSpellScript(spell_wcme_guise);
+    RegisterSpellScript(spell_wcme_gurubashi_rage);
+    RegisterSpellScript(spell_wcme_b50p_generosity);
+'@)
+)
+}
+
+# ---- Ability review, batch 122 group B (23 Dec 2026). Its sql/enchants file (442) holds the data half.
+# - Here Comes The Big One (284407; Epic 979768): the empowered Bloodthirst deals 100% more damage to players, not the
+#   200% (284409) or 150% (414001) it deals to everything else, as the text says. Damage modifiers multiply, so taking the
+#   larger bonus out by its ratio leaves every other bonus alone.
+# - Hellish Pursuit (285100): Hellfire also burns you, and that tick cut Burning Rush's cooldown too, even with no enemy
+#   near. Only damage to others counts now. Hoarfrost and Ironsand, which two Epic enchants turn Hellfire into, count, and
+#   so does the Reborn Hellfire, whose hits on enemies are spells named Hellfire Effect.
+Write-Host "Patch: ability review batch 122 group B (Halt to Higher Power)"
+& {
+function Edit-B122B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B122B 'core/src/server/coa/AscensionSkillcardProcRules.h' @(
+    , @(@'
+        case 285100: return event.Damage && named("Hellfire");
+'@, @'
+        // Wildcard (patch 55): Hellish Pursuit, damage to others by Hellfire or what it turns into (review batch 122).
+        case 285100: return event.Damage && event.Qualified;
+'@)
+)
+Edit-B122B 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    , @(@'
+        case 278510: result.Qualified = false; break;
+'@, @'
+        case 278510: result.Qualified = false; break;
+        // Wildcard (patch 55): Hellish Pursuit: your own burn does not count (review batch 122).
+        case 285100:
+            result.Qualified = target && target != owner && (result.Name == "Hellfire" ||
+                result.Name == "Hellfire Effect" || result.Name == "Hoarfrost" || result.Name == "Hoarfrost Effect" ||
+                result.Name == "Ironsand");
+            break;
+'@)
+)
+Edit-B122B 'core/src/server/scripts/Spells/spell_warrior.cpp' @(
+    , @(@'
+            // Wildcard (patch 55): Desperation, Epic enchant (81503): up to 33% more damage by missing health.
+'@, @'
+            // Wildcard (patch 55): The Big One (284409, Epic 414001) gives 100% on players (review batch 122).
+            if (target->IsCharmedOwnedByPlayerOrPlayer())
+                for (uint32 bigOne : { 284409u, 414001u })
+                    if (AuraEffect const* bonus = GetCaster()->GetAuraEffect(bigOne, EFFECT_1))
+                        if (bonus->GetAmount() > 100)
+                            damage = int32(float(damage) * 200.0f / (100.0f + bonus->GetAmount()));
+            // Wildcard (patch 55): Desperation, Epic enchant (81503): up to 33% more damage by missing health.
+'@)
+)
+}

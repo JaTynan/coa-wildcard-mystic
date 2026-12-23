@@ -381,3 +381,7 @@ def frostflame_shares(client_text):
 
 
 TEXTS.update({spell: {187: frostflame_shares} for spell in (272429, *range(272434, 272442))})
+
+# Heretic of Gul'dan, Reborn enchant (review batch 122): the client's text read an empty value and showed 0 sec; the
+# server cuts 2 sec.
+TEXTS.update({1577316: {170: lambda client_text: replace_once(client_text, '$/1000;1577323S1', '2')}})
