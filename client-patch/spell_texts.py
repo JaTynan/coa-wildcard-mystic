@@ -570,3 +570,20 @@ def coa_regrowth_share(share):
 
 
 TEXTS.update({spell: {170: coa_regrowth_share(share)} for spell, share in COA_REGROWTH_SHARES.items()})
+
+# Review batch 137 group A. The buff Aspect of the Beast puts on your pet spoke of 5%; it gives the spell's own number, 10%.
+
+
+def aspect_of_the_beast_pet_buff(client_text):
+    return replace_once(client_text, '5%', '$s2%')
+
+
+TEXTS.update({61669: {187: aspect_of_the_beast_pet_buff}})
+
+
+# Aspect of the Fox ends your other aspect, as every aspect does; its text and the enchant's did not say so.
+def aspect_of_the_fox_exclusive(client_text):
+    return client_text.rstrip() + '\r\n\r\nCounts as an aspect: only one of your aspects can be active at a time.'
+
+
+TEXTS.update({spell: {170: aspect_of_the_fox_exclusive} for spell in (1143166, 1143164)})

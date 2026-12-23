@@ -38,7 +38,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84629,Frozen Crusade,Epic,1176187,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 81513,Frugal Disposition,Epic,1176063,needs-code,modifier on a placeholder,unverified,"review batch 24: own script, half of Lesser Healing Wave overheal as a heal over time and a guaranteed crit after a Lesser Healing Wave that does not overheal; twin link removed; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1,,
 118657,Glyph of Arcane Blast,Uncommon,202862,needs-code,modifier on a placeholder,live,linked to working twin,62210,001-twin-links.sql,,
-118475,Glyph of Arcane Shot,Uncommon,202802,needs-code,modifier on a placeholder,live,linked to working twin,56841,001-twin-links.sql,,
+118475,Glyph of Arcane Shot,Uncommon,202802,needs-code,modifier on a placeholder,unverified,own effect; no longer linked to its twin,,457-review-batch137.sql,,"review batch 137: review batch 137: own effect, no longer the stock glyph's"
 118390,Glyph of Backstab,Uncommon,202770,needs-code,modifier on a placeholder,live,linked to working twin,56800,001-twin-links.sql,,
 118773,Glyph of Earth Shield,Uncommon,202901,needs-code,modifier on a placeholder,live,linked to working twin,63279,001-twin-links.sql,,
 118285,Glyph of Felguard,Uncommon,202740,needs-code,modifier on a placeholder,live,linked to working twin,56246,001-twin-links.sql,,
@@ -2173,7 +2173,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1316272,Anticipation,Rare,1013726,standard,,working (audit),,,,,
 1320100,Anticipation,Rare,1013821,standard,,working (audit),,,,,
 1163072,Apex Predator,Epic,202596,standard,,working (audit),,,,,
-979100,Arc Aim Concentration,Epic,132264,standard,,working (audit),,,,,
+979100,Arc Aim Concentration,Epic,132264,standard,,unverified,,,457-review-batch137.sql,,"review batch 137: review batch 137: Arcane Shot sets off Clearcasting, Arcane spells raise the next Arcane Shot, Arcane Aiming"
 284901,Arcane Arrows,Epic,202189,scripted,,unverified,review batch 85: Arcane Missiles ranks 1 and 2 give arrows too,,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
 852051,Arcane Bullet,Rare,404511,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; 20% ranged attack power added after the build
 1181140,Arcane Cascade,Epic,201595,standard,,working (audit),,,,,
@@ -2186,7 +2186,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 101278,Arcane Fulmination,Uncommon,1178385,standard,,working (audit),,,,,
 274586,Arcane Gunslinger,Epic,201087,standard,,live (after restart),core rule: other ability version added; aura link 300028 while buff; Missile Barrage ends buff; extra Barrage target on every rank,,170-core-rule-versions.sql; 175-talent-code-showcase-1.sql; 216-wave1-general-spells.sql,,
 281654,Arcane Infusion,Epic,201952,scripted,,unverified,review batch 25: core rule also counts CoA Arcane Shot (stack condition); third shot gives Missile Barrage (rule 200); data only,,344-review-batch25.sql,,
-81265,Arcane Infusion,Epic,1175986,standard,,working (audit),,,,,
+81265,Arcane Infusion,Epic,1175986,standard,,unverified,,,457-review-batch137.sql,,review batch 137: review batch 137: Arcane Shot only
 1134962,Arcane Mastery,Legendary,1013874,standard,,working (audit),,,,,
 1318464,Arcane Meditation,Rare,1013785,standard,,working (audit),,,,,
 281905,Arcane Motes,Epic,201981,scripted,,live (after restart),core rule: other ability version added,,170-core-rule-versions.sql,,
@@ -2227,7 +2227,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1181370,Ascending Flames,Epic,202566,standard,,working (audit),,,,,
 909017,Ashen Overload,Rare,132084,standard,,working (audit),,,,,
 1353265,Aspect Mastery,Rare,1013949,standard,,unverified,"review batch 62: also cuts Aspect of the Viper's restored healing penalty to -30% (the penalty follows the damage penalty); needs the build",,380-review-batch62.sql; patches/55-talent-fixes.ps1,,
-1143164,Aspect of the Fox,Legendary,1013909,teaches-ok,,working (audit),,,,,
+1143164,Aspect of the Fox,Legendary,1013909,teaches-ok,,unverified,,,457-review-batch137.sql,,review batch 137: Aspect of the Fox is now exclusive with the other aspects; needs the build
 947507,Aspiration,Rare,1175875,standard,,working (audit),,,,,
 1587055,Assassin's Rush,Epic,201086,standard,,working (audit),,,,,
 1134972,Assassination Mastery,Legendary,1013881,standard,,working (audit),,,,,
@@ -2279,8 +2279,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852300,Beam of Hatred,Rare,404760,teaches-ok,,working (audit),,,,,
 81126,Bear Attack,Epic,1175940,standard,,working (audit),,,,,
 281383,Bear Attack,Epic,201918,standard,,working (audit),,,,,
-1134987,Beast Mastery,Legendary,1013893,standard,,working (audit),,,,,
-1180510,Beastmaster's Gambit,Epic,201468,scripted,,working (audit),,,,,
+1134987,Beast Mastery,Legendary,1013893,standard,,unverified,,,457-review-batch137.sql,,review batch 137: reaches pets that are not beasts; needs the build
+1180510,Beastmaster's Gambit,Epic,201468,scripted,,unverified,,,457-review-batch137.sql,,review batch 137: review batch 137: both Arcane Shots; Barbed Shot 984828 needs the build
 920101,Benediction,Rare,1175795,standard,,working (audit),,,,,
 1320105,Benediction,Rare,1013822,standard,,working (audit),,,,,
 81251,Benevolent Crusader,Legendary,1175980,standard,,unverified,,,439-review-batch119.sql,,review batch 119: counts Exorcist's Slash (build)
@@ -2433,7 +2433,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1317780,Cataclysm,Rare,1013767,standard,,working (audit),,,,,
 1180500,Cataclysmic Burst,Legendary,201459,standard,,working (audit),,,,,
 1578857,Cataclysmic Sundering,Epic,201413,standard,,unverified,,,436-review-batch116.sql,,"review batch 116: the cooldown cut, instant Lava Burst and no stun need the build"
-934462,Catlike Reflexes,Rare,1175852,standard,,working (audit),,,,,
+934462,Catlike Reflexes,Rare,1175852,standard,,unverified,,,457-review-batch137.sql,,review batch 137: 1% dodge per stack (was 2%); pets that are not beasts need the build
 84725,Caustic,Epic,1176235,standard,,working (audit),,,,,
 1181410,Cauterize,Artifact,202588,standard,,working (audit),,,,,
 852197,Cauterizing Fire,Rare,404657,teaches-ok,,working (audit),,,,,
@@ -4701,7 +4701,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180970,Long Arm of the Law,Epic,201578,standard,,working (audit),,,,,
 84567,Long Coalescence,Rare,1176150,standard,,working (audit),,,,,
 84562,Long Shadows,Rare,1176145,standard,,working (audit),,,,,
-953262,Longevity,Rare,1175901,standard,,working (audit),,,,,
+953262,Longevity,Rare,1175901,standard,,unverified,,,457-review-batch137.sql,,review batch 137: review batch 137: shortens the abilities of every permanent pet (build)
 1567426,Low Tide,Epic,200851,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: did nothing; critical chance and Riptide spread (build)
 270391,Low Tide,Epic,201411,standard,,working (audit),,,,,
 81404,Low Tide,Legendary,1176024,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: critical chance also with the Reborn Riptides (build)
@@ -4991,7 +4991,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982763,Oil Dipped Arrows,Epic,132611,teaches-ok,,working (audit),,,,,
 1316864,Omen of Clarity,Rare,1013747,standard,,working (audit),,,,,
 1590210,Omen of Fatality,Epic,201368,standard,,unverified,,,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Rakes too; review batch 113: now counts the elemental Rips
-84368,On the Hunt,Epic,1176084,standard,,working (audit),,,,,
+84368,On the Hunt,Epic,1176084,standard,,unverified,,,457-review-batch137.sql,,review batch 137: review batch 137: Mend Pet now gives the pet its damage buff
 81292,One With The Hunt,Epic,1175995,standard,,working (audit),,,,,
 275358,One With The Light,Epic,201176,standard,,working (audit),,,,,
 979748,One With The Light,Legendary,1178745,standard,,working (audit),,,,,
@@ -5301,7 +5301,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852374,Razorlash,Rare,404834,teaches-ok,,working (audit),,,,,
 852257,Razzashi Talon,Rare,404717,teaches-ok,,unverified,"review batch 51: teaches Razzashi Talon; with the build 5% more per bleed of yours on the target (max 50%), no Mutilate poison bonus",,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
 103010,Reaching Recovery,Rare,1178387,standard,,working (audit),,,,,
-982009,"Ready, Burn and Shoot",Rare,1178780,standard,,working (audit),,,,,
+982009,"Ready, Burn and Shoot",Rare,1178780,standard,,unverified,,,457-review-batch137.sql,,review batch 137: review batch 137: works now
 278400,Reaping Gallows,Epic,202504,standard,,unverified,was broken (class script value read by nothing); review batch 18 reads it for Execute; needs the build,,patches/55-talent-fixes.ps1,,
 850165,Reave,Epic,405000,teaches-ok,,working (audit),,,,,
 81516,Recklessness,Epic,1176065,standard,,unverified,"review batch 68: movement speed now rides on 986821, which Recklessness applies (after a restart); a kill during Recklessness adds 3 sec to it, once every 3 sec (proc row; script needs the build)",,386-review-batch68.sql; patches/55-talent-fixes.ps1,,
@@ -6053,7 +6053,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84693,Thermal Trauma,Epic,1176219,standard,,working (audit),,,,,
 916929,Thick Hide,Rare,1175744,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: cloth and leather items only (needs the build)
 1316931,Thick Hide,Rare,1013750,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: cloth and leather items only (needs the build)
-1319612,Thick Hide,Rare,1013817,standard,,working (audit),,,,,
+1319612,Thick Hide,Rare,1013817,standard,,unverified,,,457-review-batch137.sql,,review batch 137: review batch 137: armour for tamed pets of every kind (build)
 852324,Thief of Fate,Rare,404784,teaches-ok,,working (audit),,,,,
 982016,Thirst Quencher,Rare,1178787,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: damage part works now, did nothing before"
 852443,Thrash (Bear),Rare,404903,teaches-ok,,working (audit),,,,,
@@ -6169,7 +6169,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1318773,Unholy Power,Rare,1013795,standard,,working (audit),,,,,
 919616,Unleashed Fury,Rare,1175792,standard,,unverified,"review batch 62: pet damage part also reaches treant and mechanical pets (other kinds already through patch 22), only while Wildcard.PetTalentsAllKinds is 1; needs the build",,patches/55-talent-fixes.ps1,,
 1319620,Unleashed Fury,Rare,1013818,standard,,unverified,"review batch 62: pet damage part now reaches every pet kind, not only beasts, only while Wildcard.PetTalentsAllKinds is 1; needs the build",,patches/55-talent-fixes.ps1,,
-965288,Unrelenting Wrath,Legendary,1178478,standard,,unverified,,,patches/55-talent-fixes.ps1,,review batch 112: counts the elemental Kill Shots; needs the build
+965288,Unrelenting Wrath,Legendary,1178478,standard,,unverified,,,patches/55-talent-fixes.ps1; 457-review-batch137.sql,,"review batch 112: counts the elemental Kill Shots; needs the build; review batch 137: covers the CoA Bestial Wrath: duration live, known-spell check needs the build"
 852213,Unrelenting Wrath,Rare,404673,teaches-ok,,working (audit),,,,,
 850082,Unstable Chronoglass,Epic,405041,teaches-ok,,unverified,"review batch 57: the taught spell's glass now exists and draws the next 3 harmful spells cast at you (data, live after a restart)",,375-review-batch57.sql,,
 979715,Unstable Evocation,Epic,1178726,standard,,working (audit),,,,,

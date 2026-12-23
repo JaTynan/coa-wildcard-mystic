@@ -56332,3 +56332,478 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 137 group A (25 Dec 2026). Its sql/enchants file (457) holds the data half.
+# - Bestial Wrath: the CoA copy (1119574) only kept the pet from being stunned; it now gives the same full control immunity
+#   as the stock spell. Both copies also free the pet from control effects that were on it already, because their text says
+#   nothing stops the pet while it is enraged. Blood Hunting, Bloodmage's Beast Shot and Barbed Wrath shorten the CoA copy's
+#   cooldown too, and Unrelenting Wrath accepts either copy as "Bestial Wrath known".
+# - Aspect of the Beast: a pet called, revived or tamed while the aspect is up gets its share. Only a pet that was already
+#   out when you cast it did.
+# - Catlike Reflexes: every permanent pet gains the dodge. Only beasts carry the passive the talent raises, so the others get
+#   a hidden one (1194260, 0 until the talent raises it).
+# - Beast Mastery (Mystic Enchant 1134987): every permanent pet gains the damage and critical chance; a pet without the beast
+#   passives gets them from helper 1194261. Both follow Wildcard.PetTalentsAllKinds, as patch 22.
+# - A freshly tamed pet had no owner yet when its passives and your pet talents were put on it, so they gave nothing until it
+#   was called again. Both are repeated once it is yours.
+# - Aspect of the Fox (1143166) counts as an aspect: only one can be active, as the other aspects' texts say.
+Write-Host "Patch: ability review batch 137 group A (hunter aspects, Bestial Wrath, pet talents)"
+& {
+function Edit-B137A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B137A 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    @(@'
+                    case 19574: // Bestial Wrath
+                    case 42292: // PvP trinket
+'@, @'
+                    case 19574: // Bestial Wrath
+                    case 1119574: // Wildcard (patch 55): Bestial Wrath, CoA copy (review batch 137)
+                    case 42292: // PvP trinket
+'@),
+    @(@'
+                if (SpellFamilyFlags.HasFlag(0x00380000, 0x00440000, 0x00001010))
+'@, @'
+                // Wildcard (patch 55): Aspect of the Fox (1143166) has no class flag of its own (review batch 137).
+                if (SpellFamilyFlags.HasFlag(0x00380000, 0x00440000, 0x00001010) || Id == 1143166)
+'@)
+)
+Edit-B137A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    @(@'
+    ModifyAscensionCooldown(player, effect.MiscValue, damage, effect.MiscValueB != 0);
+'@, @'
+    ModifyAscensionCooldown(player, effect.MiscValue, damage, effect.MiscValueB != 0);
+    // Wildcard (patch 55): what shortens Bestial Wrath shortens its CoA copy too (review batch 137).
+    if (effect.MiscValue == 19574)
+        ModifyAscensionCooldown(player, 1119574, damage, effect.MiscValueB != 0);
+'@),
+    @(@'
+void Spell::EffectTameCreature(SpellEffIndex /*effIndex*/)
+'@, @'
+// Wildcard (patch 55): a tame's passives and its owner's pet auras are put on before it has its owner, so they are worked out
+// again once it has (review batch 137).
+static void WcmeSettleTame(Pet* pet)
+{
+    for (auto const& [id, application] : pet->GetAppliedAuras())
+        if (Aura* aura = application->GetBase(); aura->IsPassive() && aura->GetCasterGUID() == pet->GetGUID())
+            aura->RecalculateAmountOfEffects();
+    pet->CastPetAuras(true);
+}
+
+void Spell::EffectTameCreature(SpellEffIndex /*effIndex*/)
+'@),
+    @(@'
+    m_caster->SetMinion(pet, true);
+
+    pet->InitTalentForLevel();
+'@, @'
+    m_caster->SetMinion(pet, true);
+
+    pet->InitTalentForLevel();
+    WcmeSettleTame(pet);
+'@),
+    @(@'
+    unitTarget->SetMinion(pet, true);
+
+    pet->InitTalentForLevel();
+'@, @'
+    unitTarget->SetMinion(pet, true);
+
+    pet->InitTalentForLevel();
+    WcmeSettleTame(pet);
+'@)
+)
+Edit-B137A 'core/src/server/game/Entities/Pet/Pet.cpp' @(
+    @(@'
+#include "CharmInfo.h"
+#include "Common.h"
+'@, @'
+#include "CharmInfo.h"
+#include "Common.h"
+#include "Config.h"
+'@),
+    @(@'
+void Pet::CastPetAuras(bool current)
+{
+'@, @'
+// Wildcard (patch 55): your permanent pet's share of Aspect of the Beast, Catlike Reflexes and the Beast Mastery enchant, given
+// whenever a pet comes out, is revived or is tamed (review batch 137).
+static void WcmeSharePetAuras(Player* owner, Pet* pet)
+{
+    if (!pet->IsAlive() || pet->GetOwnerGUID() != owner->GetGUID())
+        return;
+    if (owner->HasAura(1113161))
+        owner->AddAura(1161669, pet);
+    else if (owner->HasAura(13161))
+        owner->AddAura(61669, pet);
+
+    static bool const allKinds = sConfigMgr->GetOption<bool>("Wildcard.PetTalentsAllKinds", true);
+    if (!allKinds)
+        return;
+    constexpr uint32 beastDodgePassive = 34667;
+    constexpr uint32 beastDamagePassive = 8875;
+    constexpr uint32 petDodge = 1194260;
+    constexpr uint32 beastMasteryEnchant = 1134987;
+    constexpr uint32 beastMasteryPet = 1194261;
+    if (!pet->HasAura(beastDodgePassive) && !pet->HasAura(petDodge))
+        pet->AddAura(petDodge, pet);
+    if (owner->HasAura(beastMasteryEnchant) && !pet->HasAura(beastDamagePassive) && !pet->HasAura(beastMasteryPet))
+        pet->AddAura(beastMasteryPet, pet);
+}
+
+void Pet::CastPetAuras(bool current)
+{
+'@),
+    @(@'
+            owner->RemovePetAura(pa);
+        else
+            CastPetAura(pa);
+    }
+'@, @'
+            owner->RemovePetAura(pa);
+        else
+            CastPetAura(pa);
+    }
+    WcmeSharePetAuras(owner->ToPlayer(), this);
+'@)
+)
+Edit-B137A 'core/src/server/scripts/Spells/spell_hunter.cpp' @(
+    , @(@'
+        return SPELL_CAST_OK;
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_hun_bestial_wrath::CheckCast);
+'@, @'
+        return SPELL_CAST_OK;
+    }
+
+    // Wildcard (patch 55): nothing stops the enraged pet, so control already on it ends (review batch 137).
+    void FreePet()
+    {
+        if (Unit* pet = GetHitUnit())
+            pet->RemoveAurasWithMechanic(IMMUNE_TO_MOVEMENT_IMPAIRMENT_AND_LOSS_CONTROL_MASK, AURA_REMOVE_BY_DEFAULT,
+                GetSpellInfo()->Id);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_hun_bestial_wrath::FreePet);
+        OnCheckCast += SpellCheckCastFn(spell_hun_bestial_wrath::CheckCast);
+'@)
+)
+Edit-B137A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @(@'
+player && !player->HasSpell(19574))
+'@, @'
+player && !player->HasSpell(19574) &&
+                !player->HasSpell(1119574))
+'@)
+)
+Edit-B137A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Beast Mastery (Mystic Enchant 1134987) reaches the pet that is out when it is put on or taken off; any
+// later pet gets its share in Pet::CastPetAuras (review batch 137 group A). Bound in sql/enchants/457.
+class spell_wcme_b137a_beast_mastery : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b137a_beast_mastery);
+
+    static constexpr uint32 PetShare = 1194261;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ PetShare });
+    }
+
+    void Give(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Player* player = GetTarget()->ToPlayer())
+            if (Pet* pet = player->GetPet())
+                pet->CastPetAuras(true);
+    }
+
+    void TakeBack(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Player* player = GetTarget()->ToPlayer())
+            if (Pet* pet = player->GetPet())
+                pet->RemoveAurasDueToSpell(PetShare);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b137a_beast_mastery::Give, EFFECT_0, SPELL_AURA_ADD_FLAT_MODIFIER,
+            AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b137a_beast_mastery::TakeBack, EFFECT_0,
+            SPELL_AURA_ADD_FLAT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+'@),
+    @(@'
+    new world_pvp_kill_xp();
+'@, @'
+    new world_pvp_kill_xp();
+    RegisterSpellScript(spell_wcme_b137a_beast_mastery);
+'@)
+)
+}
+
+# ---- Ability review, batch 137 group B (25 Dec 2026). Its sql/enchants file (457) holds the data half.
+# - The Beast Within: the CoA Bestial Wrath (1119574) sets it off too; the CoA talent gives its own version (1134471) instead
+#   of the stock one; Unrelenting Wrath sets off the lesser version (984416), which has no control immunity; and the stock
+#   version now also stops roots, charms, sleep and freezes, because its text says nothing stops you.
+# - Unrelenting Wrath (Mystic Enchant 965289): Bloodshed counted only a talent copy nobody can get as The Beast Within known.
+# - Longevity: every permanent pet's special abilities come back sooner, not only a beast's (Wildcard.PetTalentsAllKinds).
+# - Thick Hide: the armour of tamed demons, undead, elementals and dragonkin (same setting).
+# - Arc Aim Concentration (Epic 979100): a Clearcasting used up gives its own Arcane Aiming (979102: three hunter shots, each
+#   with an Arcane arrow 979103 and 3% mana 979099), through the script of the talent Arcane Aiming.
+# - Beastmaster's Gambit: the wound opens on the other Barbed Shot (984828) too.
+Write-Host "Patch: ability review batch 137 group B (The Beast Within, Longevity, Thick Hide, Beastmaster's Gambit, Arc Aim)"
+& {
+function Edit-B137B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B137B 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    , @(@'
+                case 19574: // Bestial Wrath
+                    // The Beast Within cast on owner if talent present
+                    if (Unit* owner = target->GetOwner())
+                    {
+                        // Search talent
+                        if (owner->HasAura(34692))
+                        {
+                            if (apply)
+                                owner->CastSpell(owner, 34471, true, 0, GetEffect(0));
+                            else
+                                owner->RemoveAurasDueToSpell(34471);
+                        }
+                    }
+                    break;
+'@, @'
+                case 19574: // Bestial Wrath
+                case 1119574: // Wildcard (patch 55): the CoA copy; each talent gives its own version (review batch 137)
+                    // The Beast Within cast on owner if talent present
+                    if (Unit* owner = target->GetOwner())
+                    {
+                        if (apply)
+                        {
+                            // HasAura(34692) also finds the CoA talent, so the stock one is looked up by its exact id.
+                            auto const& known = owner->GetAppliedAuras();
+                            uint32 rage = 0;
+                            if (known.find(34692) != known.end() || known.find(834692) != known.end())
+                                rage = 34471;
+                            else if (known.find(1134692) != known.end())
+                                rage = 1134471;
+                            if (rage)
+                            {
+                                owner->RemoveAurasDueToSpell(984416);
+                                owner->CastSpell(owner, rage, true, 0, GetEffect(0));
+                            }
+                        }
+                        else
+                        {
+                            owner->RemoveAurasDueToSpell(34471);
+                            owner->RemoveAurasDueToSpell(1134471);
+                            // Unrelenting Wrath still up on the pet: its lesser version takes over.
+                            if (target->IsAlive() && (owner->HasAura(34692) || owner->HasAura(834692)))
+                                for (uint32 wrath : { 272318, 965289, 984913, 1570349 })
+                                    if (AuraEffect const* effect = target->GetAuraEffect(wrath, EFFECT_0))
+                                    {
+                                        owner->CastSpell(owner, 984416, true, nullptr, effect);
+                                        break;
+                                    }
+                        }
+                    }
+                    break;
+                // Wildcard (patch 55): Unrelenting Wrath sets off the lesser Beast Within, without control immunity, unless
+                // Bestial Wrath's own is up (review batch 137).
+                case 272318:
+                case 965289:
+                case 984913:
+                case 1570349:
+                    if (Unit* owner = target->GetOwner())
+                    {
+                        if (!apply)
+                            owner->RemoveAurasDueToSpell(984416);
+                        else if ((owner->HasAura(34692) || owner->HasAura(834692)) && !owner->HasAura(34471) &&
+                            !owner->HasAura(1134471))
+                            owner->CastSpell(owner, 984416, true, nullptr, GetEffect(0));
+                    }
+                    break;
+'@)
+)
+Edit-B137B 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    @(@'
+            case SPELL_AURA_MECHANIC_IMMUNITY_MASK:
+            {
+                switch (miscVal)
+'@, @'
+            case SPELL_AURA_MECHANIC_IMMUNITY_MASK:
+            {
+                // Wildcard (patch 55): nothing stops you during The Beast Within; its mask lacks roots, charms, sleep and
+                // freezes (review batch 137).
+                if (Id == 34471)
+                    mechanicImmunityMask |= IMMUNE_TO_MOVEMENT_IMPAIRMENT_AND_LOSS_CONTROL_MASK;
+                switch (miscVal)
+'@),
+    @(@'
+                    case 34471: // The Beast Within
+'@, @'
+                    case 34471: // The Beast Within
+                    case 1134471: // Wildcard (patch 55): The Beast Within, CoA copy (review batch 137)
+'@)
+)
+Edit-B137B 'core/src/server/game/Spells/SpellInfoCorrections.cpp' @(
+    , @(@'
+        34471   // The Beast Within
+        }, [](SpellInfo* spellInfo)
+'@, @'
+        34471,  // The Beast Within
+        1134471 // Wildcard (patch 55): The Beast Within, CoA copy (review batch 137)
+        }, [](SpellInfo* spellInfo)
+'@)
+)
+Edit-B137B 'core/src/server/game/Entities/Creature/Creature.cpp' @(
+    @(@'
+#include "Common.h"
+'@, @'
+#include "Common.h"
+#include "Config.h"
+'@),
+    @(@'
+void Creature::AddSpellCooldown(uint32 spell_id, uint32 /*itemid*/, uint32 end_time, bool /*needSendToClient*/, bool /*forceSendToSpectator*/)
+'@, @'
+// Wildcard (patch 55): Longevity shortens the special abilities of every permanent pet; its class mask only names the beasts'
+// (review batch 137). Returns the change in percent, 0 for an ability the talent already reaches by itself.
+static int32 WcmeLongevityPct(Creature* creature, Player* owner, SpellInfo const* spellInfo)
+{
+    if (!creature->IsPet() || !creature->ToPet()->IsPermanentPetFor(owner))
+        return 0;
+    static bool const enabled = sConfigMgr->GetOption<bool>("Wildcard.PetTalentsAllKinds", true);
+    if (!enabled)
+        return 0;
+    int32 pct = 0;
+    for (AuraEffect const* effect : owner->GetAuraEffectsByType(SPELL_AURA_ADD_PCT_MODIFIER))
+        switch (effect->GetId())
+        {
+            case 53262: case 53263: case 53264:
+            case 953262:
+            case 1153262: case 1153263: case 1153264:
+                if (effect->GetEffIndex() == EFFECT_0 && !effect->IsAffectedOnSpell(spellInfo))
+                    pct += effect->GetAmount();
+                break;
+            default:
+                break;
+        }
+    return std::max(pct, -100);
+}
+
+void Creature::AddSpellCooldown(uint32 spell_id, uint32 /*itemid*/, uint32 end_time, bool /*needSendToClient*/, bool /*forceSendToSpectator*/)
+'@),
+    @(@'
+        modOwner->ApplySpellMod(spellInfo->Id, SPELLMOD_COOLDOWN, categorycooldown);
+'@, @'
+        modOwner->ApplySpellMod(spellInfo->Id, SPELLMOD_COOLDOWN, categorycooldown);
+        if (spellcooldown || categorycooldown)
+            if (int32 const longevity = WcmeLongevityPct(this, modOwner, spellInfo))
+            {
+                spellcooldown = CalculatePct(spellcooldown, 100 + longevity);
+                categorycooldown = CalculatePct(categorycooldown, 100 + longevity);
+            }
+'@)
+)
+Edit-B137B 'core/src/server/coa/AscensionProfessionSpellAffect.cpp' @(
+    , @(@'
+                    {80247, 80265, 106932, 109380}}};
+'@, @'
+                    {80247, 80265, 106932, 109380}},
+                // Wildcard (patch 55): Thick Hide, armour: passive 02 of the tamed kinds (review batch 137)
+                {{19609, 19610, 19612, 1119609, 1119610, 1119612, 1319612}, flag96(0x4000000, 0, 0),
+                    {80246, 80264, 93545, 93597, 93676, 104489, 106931, 109379, 282943, 1583109}}};
+'@)
+)
+Edit-B137B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+        if (GetId() == 34471)
+'@, @'
+        if (GetId() == 34471 || GetId() == 1134471)
+'@),
+    @(@'
+(player->HasSpell(834692) || player->HasAura(834692)))
+'@, @'
+(player->HasSpell(834692) || player->HasAura(834692) ||
+                player->HasAura(34692)))   // Wildcard (patch 55): the talents players can take (review batch 137)
+'@),
+    @(@'
+            !target->HasAura(2304587, player->GetGUID()) || !pet->IsValidAttackTarget(target))
+'@, @'
+            // Wildcard (patch 55): either Barbed Shot (review batch 137)
+            (!target->HasAura(2304587, player->GetGUID()) && !target->HasAura(984828, player->GetGUID())) ||
+            !pet->IsValidAttackTarget(target))
+'@),
+    @(@'
+        return spell && spell->Id != ARC_AIM && spell->SpellFamilyName == SPELLFAMILY_HUNTER &&
+'@, @'
+        return spell && spell->Id != ArcAim() && spell->SpellFamilyName == SPELLFAMILY_HUNTER &&
+'@),
+    @(@'
+    static constexpr uint32 ARC_AIM = 284143;
+    static constexpr uint32 ARC_AIM_MANA = 284142;
+'@, @'
+    // Wildcard (patch 55): Arc Aim Concentration's buff (979102) has its own arrow and mana (review batch 137).
+    uint32 ArcAim() const { return GetId() == 979102 ? 979103 : 284143; }
+    uint32 ArcAimMana() const { return GetId() == 979102 ? 979099 : 284142; }
+'@),
+    @(@'
+        SpellInfo const* arcAim = sSpellMgr->GetSpellInfo(ARC_AIM);
+'@, @'
+        SpellInfo const* arcAim = sSpellMgr->GetSpellInfo(ArcAim());
+'@),
+    @(@'
+            hunter->CastCustomSpell(target, ARC_AIM, &bp, nullptr, nullptr, true);
+'@, @'
+            hunter->CastCustomSpell(target, ArcAim(), &bp, nullptr, nullptr, true);
+'@),
+    @(@'
+        hunter->CastSpell(hunter, ARC_AIM_MANA, true);
+'@, @'
+        hunter->CastSpell(hunter, ArcAimMana(), true);
+'@),
+    @(@'
+        if (unit->HasAura(284138) && ArcaneAimingClearcasting(info) && ClearcastingUsedUp(aurApp, mode))
+            unit->m_Events.AddEventAtOffset([unit]() { unit->CastSpell(unit, 284140, true); }, 1ms);
+'@, @'
+        if (unit->HasAura(284138) && ArcaneAimingClearcasting(info) && ClearcastingUsedUp(aurApp, mode))
+            unit->m_Events.AddEventAtOffset([unit]() { unit->CastSpell(unit, 284140, true); }, 1ms);
+        // Wildcard (patch 55): Arc Aim Concentration gives its own Arcane Aiming (review batch 137).
+        if (unit->HasAura(979100) && ArcaneAimingClearcasting(info) && ClearcastingUsedUp(aurApp, mode))
+            unit->m_Events.AddEventAtOffset([unit]() { unit->CastSpell(unit, 979102, true); }, 1ms);
+'@)
+)
+}
