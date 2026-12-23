@@ -655,7 +655,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 56249,Glyph of Felhunter,Rare,554098,needs-code,other placeholder,broken,,,,,
 118294,Glyph of Felhunter,Uncommon,202743,needs-code,other placeholder,broken,,,,,
 63271,Glyph of Feral Spirit,Rare,554247,needs-code,other placeholder,broken,,,,,
-118767,Glyph of Feral Spirit,Uncommon,202899,needs-code,other placeholder,broken,,,,,
+118767,Glyph of Feral Spirit,Uncommon,202899,needs-code,other placeholder,unverified,,,475-review-batch155.sql,,review batch 155: linked to the working twin 63271
 1100163,Glyph of Mending Images,Rare,203050,needs-code,other placeholder,broken,,,,,
 118704,Glyph of Mirror Image,Uncommon,202877,needs-code,other placeholder,unverified,,,patches/55-talent-fixes.ps1,,review batch 103: gives the fourth image with the build
 1162971,Glyph of Nourish,Rare,554211,needs-code,other placeholder,broken,,,,,
@@ -2248,7 +2248,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1398251,Aura Mastery,Rare,200157,teaches-ok,,unverified,,,463-review-batch143.sql,,review batch 143: review batch 143: the taught copy gives the Silence and Interrupt immunity
 299120,Authority,Epic,9200839,standard,,working (audit),,,,,
 1398158,Avatar,Artifact,200048,teaches-ok,,working (audit),,,,,
-81158,Avatar of Earth,Epic,1175950,standard,,working (audit),,,,,
+81158,Avatar of Earth,Epic,1175950,standard,,unverified,,,475-review-batch155.sql,,review batch 155: damage cut added on the elemental (needs the build)
 81157,Avatar of Fire,Epic,1175949,standard,,unverified,,,474-review-batch154.sql,,review batch 154: 30 percent damage cut added
 977712,Avatar of Lightning,Epic,1178610,standard,,unverified,"review batch 34: never fired; proc row and the core aura_wildcard_avatar_lightning binding added",,353-review-batch34.sql,,
 283696,Avatar of Lightning,Epic,202305,standard,,working (audit),,,,,
@@ -3256,7 +3256,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 272141,Engaging Shots,Epic,200794,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 448-review-batch128.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 128: Shredding Shot counts
 277863,Enhanced Marksmanship,Epic,202448,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 439-review-batch119.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 119: counts every ranged weapon attack
 1134983,Enhancement Mastery,Legendary,1013890,standard,,working (audit),,,,,
-1352456,Enhancing Totems,Rare,1013946,standard,,working (audit),,,,,
+1352456,Enhancing Totems,Rare,1013946,standard,,unverified,,,475-review-batch155.sql,,review batch 155: unlisted 15% on Water Bolt removed; totem bonus unchanged
 1313048,Enrage,Rare,1013656,standard,,working (audit),,,,,
 982002,Entangled Storm,Rare,1178773,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 852297,Entropy,Rare,404757,teaches-ok,,working (audit),,,,,
@@ -3556,7 +3556,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 283964,Flow of Life,Epic,202132,standard,,working (audit),,,,,
 1586133,Flow of Life,Legendary,201256,standard,,working (audit),,,,,
 273418,Flowing,Epic,200954,standard,,working (audit),,,,,
-1316284,Flurry,Rare,1013727,standard,,working (audit),,,,,
+1316284,Flurry,Rare,1013727,standard,,unverified,,,475-review-batch155.sql,,review batch 155: review batch 155: goes off on critical strikes only (went off on every hit)
 852153,Flurry of Fire,Rare,404613,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; the off-hand throw was missing
 852154,Flurry of Ice,Rare,404614,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; the off-hand throw was missing
 852157,Flurry of Light,Rare,404617,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; the off-hand throw was missing
@@ -4679,7 +4679,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997100,Lightning Cloud,Epic,132685,teaches-ok,,unverified,,,474-review-batch154.sql,,review batch 154: spell and attack power shares as in the text
 954035,Lightning Discharge,Epic,1178431,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: had no code; works like the talent (build)
 271665,Lightning Eclipses,Uncommon,200757,scripted,,unverified,,,473-review-batch153.sql,,review batch 153: CoA Lightning Bolt and Chain Lightning count
-1180160,Lightning Fangs,Epic,200922,scripted,,working (audit),,,,,
+1180160,Lightning Fangs,Epic,200922,scripted,,unverified,,,475-review-batch155.sql,,review batch 155: buff could not land on the wolves; both Stormstrikes count; stock wolves need the build
 930675,Lightning Overload,Rare,1175825,standard,,unverified,,,424-review-batch105.sql,,review batch 105: 3 points at every rank
 919181,Lightning Reflexes,Rare,1175776,standard,,working (audit),,,,,
 1313789,Lightning Reflexes,Rare,1013657,standard,,working (audit),,,,,
@@ -5581,7 +5581,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850055,Spellwave,Rare,203487,teaches-ok,,working (audit),,,,,
 982950,Spiderbite,Epic,132634,standard,,working (audit),,,,,
 850103,Spiked Reinforcement,Epic,405073,teaches-ok,,working (audit),,,,,
-965488,Spirit Dash,Epic,1178523,standard,,working (audit),,,,,
+965488,Spirit Dash,Epic,1178523,standard,,unverified,,,475-review-batch155.sql,,"review batch 155: review batch 155: only Ghost Wolf sets it off, 20 sec cooldown"
 271323,Spirit Frost,Epic,200717,standard,,working (audit),,,,,
 1181420,Spirit Link Totem,Artifact,202576,teaches-ok,,working (audit),,,,,
 1315336,Spirit Tap,Rare,1013707,standard,,working (audit),,,,,

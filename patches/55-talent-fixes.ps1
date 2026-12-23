@@ -61924,3 +61924,166 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 155 group A (25 Dec 2026). Its sql/enchants file (475) holds the data half.
+# - Avatar of Earth (Epic enchant 81158): the Greater Earth Elemental of its holder deals 30% less damage, as the text
+#   says; only the shorter cooldown worked. The cut is helper aura 1195340, put on the elemental when it is summoned.
+# - Feral Spirit: the CoA wolves (1129264) get Spirit Hunt, the heal for half their damage, like the stock wolves
+#   (29264); the check named the stock wolves only.
+# - Lightning Fangs (Epic enchant 1180160): charges the stock wolves too.
+# - Enhancing Totems: its bonuses follow the level as soon as one is gained, not from the next login.
+Write-Host "Patch: ability review batch 155 group A (Avatar of Earth, Feral Spirit, Lightning Fangs, Enhancing Totems)"
+& {
+function Edit-B155A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B155A 'core/src/server/game/Entities/Pet/Pet.cpp' @(
+    @(@'
+                            AddAura(SPELL_EARTH_ELEMENTAL_SCALING_04, this);
+'@, @'
+                            AddAura(SPELL_EARTH_ELEMENTAL_SCALING_04, this);
+                            // Wildcard (patch 55): Avatar of Earth, 30% less damage (review batch 155).
+                            if (owner->HasAura(81158))
+                                AddAura(1195340, this);
+'@),
+    @(@'
+                            if (GetEntry() == NPC_FERAL_SPIRIT)
+'@, @'
+                            // Wildcard (patch 55): the CoA wolves (1129264) too (review batch 155).
+                            if (GetStockPetEntry(GetEntry()) == NPC_FERAL_SPIRIT)
+'@)
+)
+Edit-B155A 'core/src/server/coa/AscensionMysticEnchantScripts.cpp' @(
+    , @(@'
+        GetTarget()->GetAllMinionsByEntry(wolves, NPC_FERAL_SPIRIT_WOLF);
+'@, @'
+        GetTarget()->GetAllMinionsByEntry(wolves, NPC_FERAL_SPIRIT_WOLF);
+        // Wildcard (patch 55): the wolves of the stock Feral Spirit too (review batch 155).
+        GetTarget()->GetAllMinionsByEntry(wolves, 29264);
+'@)
+)
+Edit-B155A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Enhancing Totems follows the level at once (review batch 155 group A).
+class wcme_b155a_levels : public PlayerScript
+{
+public:
+    wcme_b155a_levels() : PlayerScript("wcme_b155a_levels", { PLAYERHOOK_ON_LEVEL_CHANGED }) { }
+
+    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override
+    {
+        for (uint32 rank : { 16259u, 16295u, 52456u })
+            if (Aura* totems = player->GetAura(rank))
+                totems->RecalculateAmountOfEffects();
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b155a_levels();
+'@)
+)
+}
+
+# ---- Ability review, batch 155 group B (25 Dec 2026). Its sql/enchants file (475) holds the data half.
+# - Improved Stormstrike (stock 63375, CoA 1163375): the mana comes in every form and stance of a Hero, also while the
+#   power bar shows rage or energy; the core dropped it then.
+# - Improved Shields on Earth Shield: the spell power part of the heal took the first Improved Shields it found, also the
+#   Mystic Enchant (916261) whose text names Lightning and Water Shield only, which could hide the talent's 15 percent.
+#   Now every version whose class flags name Earth Shield counts, like the part without spell power.
+# - Flametongue Totem and Arcane Intellect give the same two bonuses, and both texts say they do not stack with similar
+#   effects. The totem (group 1045) joins the core's group 1125 of Arcane Intellect, Fel Intelligence and the like: only
+#   the highest Intellect and the highest spell power count. Totem of Wrath (group 1046) has the same bonuses and the
+#   same wording, and joins too. Done here and not in data, because it needs the next fix.
+# - Two buffs for one stat that do not stack: when the stronger one came second, the core took off the stronger amount
+#   instead of the weaker one, so it added nothing, and the stat stayed too low after both had ended.
+Write-Host "Patch: ability review batch 155 group B (Flametongue Totem, Totem of Wrath, Improved Stormstrike, Improved Shields)"
+& {
+function Edit-B155B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B155B 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @(@'
+            m_spellInfo->Id == 67545 || m_spellInfo->Id == 1167545 || m_spellInfo->Id == 1180861) &&
+'@, @'
+            m_spellInfo->Id == 67545 || m_spellInfo->Id == 1167545 || m_spellInfo->Id == 1180861 ||
+            // Improved Stormstrike (review batch 155)
+            m_spellInfo->Id == 63375 || m_spellInfo->Id == 1163375) &&
+'@)
+)
+Edit-B155B 'core/src/server/scripts/Spells/spell_shaman.cpp' @(
+    , @(@'
+            if ((baseAmount = amount - baseAmount))
+                if (AuraEffect* aurEff = caster->GetAuraEffect(SPELL_AURA_ADD_PCT_MODIFIER, SPELLFAMILY_SHAMAN, 19, EFFECT_1))
+                {
+                    ApplyPct(baseAmount, aurEff->GetAmount());
+                    amount += baseAmount;
+                }
+'@, @'
+            // Wildcard (patch 55): every version whose class flags name Earth Shield (review batch 155)
+            if ((baseAmount = amount - baseAmount))
+            {
+                constexpr uint32 EarthShieldFlag1 = 0x400;
+                int32 shieldsPct = 0;
+                for (AuraEffect const* shields : caster->GetAuraEffectsByType(SPELL_AURA_ADD_PCT_MODIFIER))
+                {
+                    SpellInfo const* info = shields->GetSpellInfo();
+                    if (info->SpellIconID == 19 && info->SpellFamilyName == SPELLFAMILY_SHAMAN &&
+                        shields->GetEffIndex() == EFFECT_1 &&
+                        (info->Effects[EFFECT_1].SpellClassMask[1] & EarthShieldFlag1))
+                        shieldsPct += shields->GetAmount();
+                }
+                amount += CalculatePct(baseAmount, shieldsPct);
+            }
+'@)
+)
+Edit-B155B 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(@'
+                target->HandleStatFlatModifier(UnitMods(UNIT_MOD_STAT_START + i), TOTAL_VALUE, float(GetAmount()), !apply);
+'@, @'
+                // Wildcard (patch 55): the weaker buff's amount, not this one's (review batch 155)
+                target->HandleStatFlatModifier(UnitMods(UNIT_MOD_STAT_START + i), TOTAL_VALUE, float(spellGroupVal), !apply);
+'@)
+)
+Edit-B155B 'core/src/server/game/Spells/SpellMgr.cpp' @(
+    @(@'
+    for (auto itr = mSpellGroupSpell.begin(); itr!= mSpellGroupSpell.end();)
+'@, @'
+    // Wildcard (patch 55): Flametongue Totem (1045) and Totem of Wrath (1046) count with Arcane Intellect and Fel
+    // Intelligence (review batch 155)
+    for (uint32 const totemGroup : { 1045u, 1046u })
+        if (groups.contains(1125) && groups.contains(totemGroup))
+            mSpellGroupSpell.emplace(SpellGroup(1125), -int32(totemGroup));
+
+    for (auto itr = mSpellGroupSpell.begin(); itr!= mSpellGroupSpell.end();)
+'@),
+    @(@'
+            case 2000184: auraTypes = { SPELL_AURA_MOD_DAMAGE_PERCENT_DONE }; break;
+'@, @'
+            case 2000184: auraTypes = { SPELL_AURA_MOD_DAMAGE_PERCENT_DONE }; break;
+            // Wildcard (patch 55): Intellect and spell power (review batch 155)
+            case 1125: auraTypes = { SPELL_AURA_MOD_STAT, SPELL_AURA_ASCENSION_MOD_SPELL_POWER_FLAT }; break;
+'@)
+)
+}
