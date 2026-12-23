@@ -628,9 +628,10 @@ modules\mod_ahbot.conf | AuctionHouseBot.DisabledCustomItemIDs = 22459-22460,230
 # Bot logins one per tick (22 Dec, James: "throttling or staggering"; patch D8, live since build 112, 23 Dec): 45 bot
 # logins finished in one tick, about 42 ms each, so the world froze about 2 s every 40 s for the 10-12 minutes after a
 # player arrived. Now a random bot whose data is loaded waits for its own tick (WildcardLoginsPerTick; 0 = all at once;
-# read at server start and on a playerbots config reload). 23 Dec 11:49 am, 787 bots: no 2 s ticks while they logged in,
-# worst 0.73 s (21 Dec: 3.0 s). The login delay is waited again before EVERY batch, so it stays 0.
-# 24 Dec: the manager's pace is back to 20 s and 60 bots. It ran at 10 and 12 from 23 Dec, which cut the bots' upkeep
+# read at server start and on a playerbots config reload). 23 Dec 11:49 am, 787 bots, at the 10 and 12 below: no
+# 2 s ticks while they logged in, worst 0.73 s (21 Dec: 3.0 s). The login delay is waited again before EVERY batch, so it stays 0.
+# PR 788: the manager's pace is back to 20 s and 60 bots (not seen live with D8 yet: check Timing.log for 2 s ticks and
+# BotTiming.log for "has not finished logging in"). It ran at 10 and 12 from 23 Dec, which cut the bots' upkeep
 # turns (revive, refresh and move) at full count from 45 per 20 s to 9 per 10 s. A shorter interval also raises the cap
 # of one refresh-and-move or rebuild per pass (HeavyRefreshPerTick). Never put RandomBotsPerInterval below 4: the
 # upkeep share rounds to 0, and upkeep stops or runs through every bot.
