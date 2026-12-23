@@ -4974,7 +4974,7 @@
 {"name":"Glyph of Revenge","quality":"Uncommon","spell":118515,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},
 {"name":"Glyph of Rip","quality":"Uncommon","spell":118027,"status":"feedback","note":"Works as it came, by our audit","differs":""},
 {"name":"Glyph of Riptide","quality":"Uncommon","spell":118770,"status":"feedback","note":"Works as it came, by our audit","differs":""},
-{"name":"Glyph of Rune Strike","quality":"Uncommon","spell":118604,"status":"feedback","note":"Works as it came, by our audit","differs":""},
+{"name":"Glyph of Rune Strike","quality":"Uncommon","spell":118604,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},
 {"name":"Glyph of Rune Tap","quality":"Uncommon","spell":118632,"status":"feedback","note":"Works as it came, by our audit","differs":""},
 {"name":"Glyph of Rupture","quality":"Uncommon","spell":118393,"status":"feedback","note":"Works as it came, by our audit","differs":""},
 {"name":"Glyph of Salvation","quality":"Uncommon","spell":118725,"status":"feedback","note":"Works as it came, by our audit","differs":""},
