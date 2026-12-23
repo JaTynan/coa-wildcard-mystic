@@ -123,10 +123,11 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 -- Light's Beacon, CoA copy (1567799, helper of Beacon of Light 1567798): the same row as 53651. It had no row.
 (1567799, 0, 0, 0, 0, 0, 32768, 2, 0, 0, 258, 0, 0, 0, 0, 0),
 -- Missile Barrage's Fire and Frost companions (file 142's rows, which fired on each target hit): on the cast instead,
--- the rest unchanged; the action table still picks Fire or Frost and rolls 7 / 14 / 20%.
-(854480, 0, 0, 0, 0, 0, 69904, 1, 1, 0, 0, 0, 0, 100, 0, 0),
-(854481, 0, 0, 0, 0, 0, 69904, 1, 1, 0, 0, 0, 0, 100, 0, 0),
-(854482, 0, 0, 0, 0, 0, 69904, 1, 1, 0, 0, 0, 0, 100, 0, 0),
+-- the rest unchanged; the action table still picks Fire or Frost. The 7 / 14 / 20% is
+-- rolled here, where Archmage (271707) can add its 10% (review batch 115).
+(854480, 0, 0, 0, 0, 0, 69904, 1, 1, 0, 0, 0, 0, 7, 0, 0),
+(854481, 0, 0, 0, 0, 0, 69904, 1, 1, 0, 0, 0, 0, 14, 0, 0),
+(854482, 0, 0, 0, 0, 0, 69904, 1, 1, 0, 0, 0, 0, 20, 0, 0),
 -- Gloomblade's caster aura: melee abilities done, on hit, with damage; the action rule below checks the target.
 (760188, 0, 0, 0, 0, 0, 16, 1, 2, 0, 0, 0, 0, 100, 0, 0);
 

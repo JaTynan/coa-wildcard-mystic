@@ -47916,3 +47916,698 @@ Edit-B114B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
 '@)
 )
 }
+
+# Ability review batch 115, group 115A (23 Dec 2026).
+# - Arctis, Astral Flare, Astral Plasma, Arcanist's Explosion: they are Pyroblast, Starfire, Starsurge and Arcane
+#   Explosion under another name, with the same class flags, so everything that asks for one of those four by name now
+#   takes them too (WcmeNamed, Grimfire, Pyrolysis, Cremation, Natural Selection, Waning Moon, Touch of Elune, Arcane
+#   Vanguard). WcmeSyncSwap still replaces only the real ones.
+# - Arcane Thunder (276693): Missile Barrage from any other source is taken away again, and the CoA Lightning Bolt ranks
+#   turn into Thunder Bolt too.
+# - Archmage (271707): the CoA Missile Barrage halved the 10% for its half-chance spells; they get all of it.
+# - Arugal's Blink (285930, Epic 997270, 1590604): fired from the cast of any Blink once the client has landed, in
+#   place of the old name check.
+# - Astral Reconstitution (280225): its mana (280226) arrives in every form and stance.
+Write-Host 'Ability review batch 115, group 115A'
+& {
+function Edit-B115A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B115A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+bool WcmeNamed(SpellInfo const* spell, char const* name)
+{
+'@, @'
+// Wildcard (patch 55): abilities that are a base ability under another name, with its class flags: Arctis is a
+// Pyroblast, Astral Flare a Starfire, Astral Plasma a Starsurge, Arcanist's Explosion an Arcane Explosion (batch 115).
+char const* WcmeStandsFor(SpellInfo const* spell)
+{
+    char const* own = spell->SpellName[0];
+    if (!own || own[0] != 'A')
+        return nullptr;
+    if (spell->SpellFamilyName == SPELLFAMILY_MAGE)
+    {
+        if ((spell->SpellFamilyFlags[0] & 0x400000) && std::strcmp(own, "Arctis") == 0)
+            return "Pyroblast";
+        if ((spell->SpellFamilyFlags[0] & 0x1000) && std::strcmp(own, "Arcanist's Explosion") == 0)
+            return "Arcane Explosion";
+    }
+    else if (spell->SpellFamilyName == SPELLFAMILY_DRUID)
+    {
+        if ((spell->SpellFamilyFlags[0] & 0x4) && std::strcmp(own, "Astral Flare") == 0)
+            return "Starfire";
+        if ((spell->SpellFamilyFlags[2] & 0x80000) && std::strcmp(own, "Astral Plasma") == 0)
+            return "Starsurge";
+    }
+    return nullptr;
+}
+
+bool WcmeNamed(SpellInfo const* spell, char const* name)
+{
+'@),
+    @(@'
+    if (std::strcmp(spell->SpellName[0], name) == 0)
+        return true;
+    // Wildcard (patch 55): the elemental Swipes
+'@, @'
+    if (std::strcmp(spell->SpellName[0], name) == 0)
+        return true;
+    if (char const* standsFor = WcmeStandsFor(spell); standsFor && std::strcmp(standsFor, name) == 0)
+        return true;
+    // Wildcard (patch 55): the elemental Swipes
+'@),
+    @(@'
+                if (spell->SpellFamilyName == family && !spell->IsPassive() && WcmeNamed(spell, originalName) &&
+'@, @'
+                if (spell->SpellFamilyName == family && !spell->IsPassive() && WcmeNamed(spell, originalName) &&
+                    !WcmeStandsFor(spell) &&
+'@),
+    @(@'
+// Epic batch 5, spell side:
+'@, @'
+// Wildcard (patch 55): Arugal's Blink (285930, its Epic 997270 and the copy 1590604), review batch 115. The volley
+// leaves from the arrival point. The Epic does nothing while another enchant with a similar Blink effect is worn.
+namespace WcmeB115A
+{
+static uint32 ArugalVolley(Unit const* caster)
+{
+    if (caster->HasAura(285930))
+        return 285932;
+    if (caster->HasAura(1590604))
+        return 1590606;
+    if (caster->HasAura(997270) && !WcmeHasAnyAura(caster, { 281939, 285076, 983043, 1588914 }))
+        return 997272;
+    return 0;
+}
+
+static void VolleyOnLanding(Player* player, uint32 volley, uint32 checksLeft)
+{
+    if (!player->IsAlive() || !player->IsInWorld())
+        return;
+    if (checksLeft && player->IsBeingTeleportedNear())
+        player->m_Events.AddEventAtOffset([player, volley, checksLeft]()
+        {
+            VolleyOnLanding(player, volley, checksLeft - 1);
+        }, 50ms);
+    else
+        player->CastSpell(player, volley, true);
+}
+}
+
+// Epic batch 5, spell side:
+'@),
+    @(@'
+        if (player && WcmeB91B::IsBlink(info) && caster->HasAura(281939))
+'@, @'
+        if (player && WcmeB91B::IsBlink(info))
+            if (uint32 const volley = WcmeB115A::ArugalVolley(caster))
+                player->m_Events.AddEventAtOffset([player, volley]()
+                {
+                    WcmeB115A::VolleyOnLanding(player, volley, WcmeB91B::LandingChecks);
+                }, 100ms);
+
+        if (player && WcmeB91B::IsBlink(info) && caster->HasAura(281939))
+'@)
+)
+
+Edit-B115A 'core/src/server/coa/AscensionSkillcardProcRules.h' @(
+    , @(@'
+        case 285930: return event.Cast && named("Blink");
+'@, @'
+        // Wildcard (patch 55): Arugal's Blink fires from WcmeB115A, for every Blink and after the landing (batch 115).
+        case 285930: return false;
+'@)
+)
+
+Edit-B115A 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    @(@'
+class wildcard_arcane_thunder_channel : public UnitScript
+{
+public:
+'@, @'
+// Wildcard (patch 55): review batch 115.
+namespace WcmeB115A
+{
+static constexpr uint32 ArcaneThunder = 276693;
+static constexpr uint32 ThunderBoltWindow = 276695;
+static constexpr uint32 ThunderBolt = 276711;
+static constexpr uint32 CoaLightningBolt = 1100403;
+
+// The window's own aura turns the stock Lightning Bolt ranks; the CoA ranks are turned here.
+static void TurnCoaLightningBolts(Unit* unit, bool active)
+{
+    Player* player = unit->ToPlayer();
+    if (!player)
+        return;
+    for (SpellInfo const* rank = sSpellMgr->GetSpellInfo(CoaLightningBolt); rank; rank = rank->GetNextRankSpell())
+    {
+        uint32 const bolt = sSpellMgr->GetSpellWithRank(ThunderBolt, rank->GetRank());
+        uint32 const shown = player->GetTemporarySpellReplacement(rank->Id);
+        if (active)
+        {
+            if (bolt && shown == rank->Id && player->HasSpell(rank->Id))
+                player->SetTemporarySpellReplacement(rank->Id, bolt);
+        }
+        // The window's aura is already off here, so Thunder Bolt is no longer a known spell and the rank reads as
+        // itself although it is still turned. Only a rank that something else has turned since is left alone.
+        else if (shown == rank->Id || shown == bolt)
+            player->SetTemporarySpellReplacement(rank->Id, 0);
+    }
+}
+}
+class wildcard_arcane_thunder_channel : public UnitScript
+{
+public:
+'@),
+    @(@'
+    void OnAuraApply(Unit*, Aura* aura) override
+    {
+        if (ReconstructionName(aura->GetSpellInfo()) != "Arcane Missiles" ||
+'@, @'
+    void OnAuraApply(Unit* unit, Aura* aura) override
+    {
+        // Wildcard (patch 55): no Missile Barrage from any source with Arcane Thunder (batch 115). Taken away a moment
+        // later and as a cancel, so that nothing counts it as used.
+        if (unit && unit->IsPlayer() && !aura->GetSpellInfo()->IsPassive() && aura->GetDuration() > 0 &&
+            ReconstructionName(aura->GetSpellInfo()) == "Missile Barrage" && unit->HasAura(WcmeB115A::ArcaneThunder))
+        {
+            uint32 const barrage = aura->GetId();
+            unit->m_Events.AddEventAtOffset([unit, barrage]()
+            {
+                unit->RemoveAurasDueToSpell(barrage, ObjectGuid::Empty, 0, AURA_REMOVE_BY_CANCEL);
+            }, 1ms);
+            return;
+        }
+        if (ReconstructionName(aura->GetSpellInfo()) != "Arcane Missiles" ||
+'@),
+    @(@'
+                replacement->SetMaxDuration(aura->GetDuration());
+                replacement->SetDuration(aura->GetDuration());
+            }
+        }
+    }
+    void OnAuraRemove(Unit* target, AuraApplication* application, AuraRemoveMode) override
+    {
+        Aura* aura = application->GetBase();
+        if (aura->GetId() == 276693)
+'@, @'
+                replacement->SetMaxDuration(aura->GetDuration());
+                replacement->SetDuration(aura->GetDuration());
+                WcmeB115A::TurnCoaLightningBolts(caster, true);
+            }
+        }
+    }
+    void OnAuraRemove(Unit* target, AuraApplication* application, AuraRemoveMode) override
+    {
+        Aura* aura = application->GetBase();
+        if (aura->GetId() == WcmeB115A::ThunderBoltWindow)
+            WcmeB115A::TurnCoaLightningBolts(target, false);
+        else if (aura->GetId() == 276693)
+'@),
+    @(@'
+        if (ReconstructionName(info) == "Pyroblast")
+            caster->CastSpell(caster, 278017, true);
+'@, @'
+        // Wildcard (patch 55): Arctis is a Pyroblast (batch 115)
+        if (ReconstructionName(info) == "Pyroblast" ||
+            (info->SpellFamilyName == SPELLFAMILY_MAGE && ReconstructionName(info) == "Arctis"))
+            caster->CastSpell(caster, 278017, true);
+'@),
+    @(@'
+            event.GetActionTarget() && ReconstructionName(event.GetSpellInfo()) == "Pyroblast";
+'@, @'
+            event.GetActionTarget() && (ReconstructionName(event.GetSpellInfo()) == "Pyroblast" ||
+                // Wildcard (patch 55): Arctis is a Pyroblast (batch 115)
+                ReconstructionName(event.GetSpellInfo()) == "Arctis");
+'@)
+)
+
+Edit-B115A 'core/src/server/coa/AscensionWildcardCremation.cpp' @(
+    , @(@'
+    return name == "Fireball" || name == "Pyroblast" || name == "Living Bomb";
+'@, @'
+    // Arctis is a Pyroblast (batch 115).
+    return name == "Fireball" || name == "Pyroblast" || name == "Living Bomb" || name == "Arctis";
+'@)
+)
+
+Edit-B115A 'core/src/server/coa/AscensionWildcardCardRestoration.cpp' @(
+    , @(@'
+                    (name == "Sinister Strike" || name == "Wrath" || name == "Starfire" || name == "Starsurge") &&
+'@, @'
+                    (name == "Sinister Strike" || name == "Wrath" || name == "Starfire" || name == "Starsurge" ||
+                        // Wildcard (patch 55): the Astral versions of Starfire and Starsurge (batch 115)
+                        name == "Astral Flare" || name == "Astral Plasma") &&
+'@)
+)
+
+Edit-B115A 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    , @(@'
+            affected = NameOf(check) == "Arcane Blast" || NameOf(check) == "Starfire";
+'@, @'
+            affected = NameOf(check) == "Arcane Blast" || NameOf(check) == "Starfire" ||
+                NameOf(check) == "Astral Flare"; // Wildcard (patch 55): a Starfire (batch 115)
+'@)
+)
+
+Edit-B115A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+static constexpr std::array<char const*, 3> TouchOfEluneSpells = { "Wrath", "Starfire", "Starsurge" };
+'@, @'
+static constexpr std::array<char const*, 5> TouchOfEluneSpells = { "Wrath", "Starfire", "Starsurge",
+    "Astral Flare", "Astral Plasma" }; // the Astral versions of Starfire and Starsurge (review batch 115)
+'@),
+    @(@'
+static constexpr std::array<uint32, 2> ArcaneExplosionFirstRanks = { 1449, 1101449 };
+'@, @'
+// the last two are Arcanist's Explosion (review batch 115)
+static constexpr std::array<uint32, 4> ArcaneExplosionFirstRanks = { 1449, 1101449, 284697, 1587933 };
+'@)
+)
+
+Edit-B115A 'core/src/server/scripts/Spells/spell_mage.cpp' @(
+    , @(@'
+                return (spellInfo->SpellFamilyFlags[0] & 0x20000000) || roll_chance_i(50);
+'@, @'
+            {
+                if (spellInfo->SpellFamilyFlags[0] & 0x20000000)
+                    return true;
+                // Only the talent's own chance is halved: a bonus such as Archmage's 10% counts in full (batch 115).
+                float const own = float(GetSpellInfo()->ProcChance);
+                float full = own;
+                if (Player* player = GetTarget()->ToPlayer())
+                    player->ApplySpellMod(GetId(), SPELLMOD_CHANCE_OF_SUCCESS, full);
+                return full > 0.0f && roll_chance_f(100.0f * (full - own / 2.0f) / full);
+            }
+'@)
+)
+
+Edit-B115A 'core/src/server/game/Entities/Player/Player.cpp' @(
+    , @(@'
+            if (HasStoredActiveSpell(rank->Id) && requested->GetRank() <= rank->GetRank())
+                return true;
+'@, @'
+            // Wildcard (patch 55): knowing the CoA copy of a rank counts as knowing the rank (batch 115)
+            if ((HasStoredActiveSpell(rank->Id) || HasStoredActiveSpell(GetAscensionSpellCopy(rank->Id))) &&
+                requested->GetRank() <= rank->GetRank())
+                return true;
+'@)
+)
+
+Edit-B115A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @(@'
+            && m_spellInfo->Id != 47755 && m_spellInfo->Id != 1147755 // Wildcard (patch 55): Rapture
+'@, @'
+            && m_spellInfo->Id != 47755 && m_spellInfo->Id != 1147755 // Wildcard (patch 55): Rapture
+            // Wildcard (patch 55): Astral Reconstitution's mana, for a Hero in every form and stance (review batch 115)
+            && !(m_spellInfo->Id == 280226 && unitTarget->getClass() == CLASS_HERO)
+'@)
+)
+}
+
+# ---- Ability review, batch 115 group B (23 Dec 2026). Its sql/enchants file (435) holds the data half.
+# - Astral Storm: Lightning Mastery's rank 3 and Astral Realm, which name Thunderstorm, count it too; Glyph of
+#   Thunderstorm's Mystic Enchant (118654) stops the knock back as the glyph does.
+# - Atal'ai Totem: its attacks follow the cast time modifiers Searing Totem's do; Searing Rage, Totem Master: Fire and
+#   Totemic Bond count it (it stands in the air slot).
+# - Battlemage (270272): Cauterizing Fire counts as Fireball, Temporal Blast and Divine Blast as Arcane Blast, Hydricles
+#   as Frostbolt. Battlemage (81258, Legendary): its own effect, warrior abilities set off Arcane Barrage, Fire Blast or
+#   Ice Lance.
+# - Black Widow Strike: ranged attack power; its poison counts as Black Arrow's damage for Lock and Load, Trap Mastery
+#   and Wailing Arrow.
+# - Blaze (81302, Epic): spreads through its own spell, which leaves Elemental Immolate out and cannot crit.
+# - Blind Revenge, every version: attack and spell power by combo points, in place of all the spell power at any count.
+Write-Host "Patch: ability review batch 115 group B (Astral Storm, Atal'ai Totem, Battlemage, Black Widow Strike, Blaze, Blind Revenge)"
+& {
+function Edit-B115B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B115B 'core/src/server/coa/AscensionSkillcardProcRules.h' @(
+    , @(@'
+                named("Thunderstorm"));
+'@, @'
+                named("Thunderstorm") || named("Astral Storm")); // Wildcard (patch 55): review batch 115
+'@)
+)
+
+Edit-B115B 'core/src/server/scripts/Spells/spell_shaman.cpp' @(
+    , @(@'
+        if (GetCaster()->HasAuraOrTwin(SPELL_SHAMAN_GLYPH_OF_THUNDERSTORM))
+'@, @'
+        // Wildcard (patch 55): 118654 is the glyph's Mystic Enchant (review batch 115).
+        if (GetCaster()->HasAuraOrTwin(SPELL_SHAMAN_GLYPH_OF_THUNDERSTORM) || GetCaster()->HasAura(118654))
+'@)
+)
+
+Edit-B115B 'core/src/server/scripts/Spells/spell_hunter.cpp' @(
+    , @(@'
+        if (!(eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC))
+            return false;
+
+        return roll_chance_i(aurEff->GetAmount());
+'@, @'
+        // Wildcard (patch 55): Black Widow Strike's poison (286389, 287853 to 287858, 979084, 1590874) uses Black
+        // Arrow's modifiers, and each of its ticks is a hit of its own (review batch 115).
+        SpellInfo const* tick = eventInfo.GetSpellInfo();
+        bool const widowPoison = tick && (tick->Id == 286389 || (tick->Id >= 287853 && tick->Id <= 287858) ||
+            tick->Id == 979084 || tick->Id == 1590874) && (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_HIT);
+        if (!(eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC) && !widowPoison)
+            return false;
+
+        return roll_chance_i(aurEff->GetAmount());
+'@)
+)
+
+Edit-B115B 'core/src/server/coa/AscensionSummonedEffects.cpp' @(
+    , @(@'
+        if (row->Milliseconds)
+            events.ScheduleEvent(EVENT_ACT, Milliseconds(row->Milliseconds));
+'@, @'
+        if (row->Milliseconds)
+        {
+            // Wildcard (patch 55): cast time modifiers of the payload speed the attacks up (review batch 115).
+            int32 interval = int32(row->Milliseconds);
+            if (Player* modOwner = payload ? owner->GetSpellModOwner() : nullptr)
+                modOwner->ApplySpellMod(payload->Id, SPELLMOD_CASTING_TIME, interval);
+            events.ScheduleEvent(EVENT_ACT, Milliseconds(std::max<int32>(interval, 500)));
+        }
+'@)
+)
+
+Edit-B115B 'core/src/server/coa/AscensionWarcraftRebornShaman.cpp' @(
+    , @(@'
+        Creature* totem = target->GetMap()->GetCreature(target->m_SummonSlot[SUMMON_SLOT_TOTEM_FIRE]);
+        if (rank != TOTEMIC_BOND.end()
+'@, @'
+        Creature* totem = target->GetMap()->GetCreature(target->m_SummonSlot[SUMMON_SLOT_TOTEM_FIRE]);
+        // Wildcard (patch 55): Atal'ai Totem uses Searing Totem's modifiers in the air slot (review batch 115).
+        if (!totem || totem->GetUInt32Value(UNIT_CREATED_BY_SPELL) != spellInfo->Id)
+            totem = target->GetMap()->GetCreature(target->m_SummonSlot[SUMMON_SLOT_TOTEM_AIR]);
+        if (rank != TOTEMIC_BOND.end()
+'@)
+)
+
+Edit-B115B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @(@'
+    static void TotemMaster(Player* player)
+    {
+        Creature* totem = player->GetMap()->GetCreature(player->m_SummonSlot[SUMMON_SLOT_TOTEM_FIRE]);
+        if (!totem)
+            return;
+'@, @'
+    static void TotemMaster(Player* player)
+    {
+        TotemMasterSlot(player, SUMMON_SLOT_TOTEM_FIRE);
+        TotemMasterSlot(player, SUMMON_SLOT_TOTEM_AIR);
+    }
+
+    static void TotemMasterSlot(Player* player, uint8 slot)
+    {
+        Creature* totem = player->GetMap()->GetCreature(player->m_SummonSlot[slot]);
+        // Wildcard (patch 55): in the air slot only Atal'ai Totem, which uses Searing Totem's modifiers (batch 115)
+        if (!totem || (slot == SUMMON_SLOT_TOTEM_AIR && (totem->GetEntry() < 80475 || totem->GetEntry() > 80484)))
+            return;
+'@)
+)
+
+Edit-B115B 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    @(@'
+        if (name == "Arcane Blast") return 270276;
+        if (name == "Fireball") return 270277;
+        if (name == "Frostbolt") return 270278;
+'@, @'
+        // Wildcard (patch 55): and the spells that use their modifiers (review batch 115)
+        if (name == "Arcane Blast" || name == "Temporal Blast" || name == "Divine Blast") return 270276;
+        if (name == "Fireball" || name == "Cauterizing Fire") return 270277;
+        if (name == "Frostbolt" || name == "Hydricles") return 270278;
+'@),
+    @(@'
+    bool Validate(SpellInfo const*) override { return ValidateSpellInfo({281750}); }
+'@, @'
+    bool Validate(SpellInfo const*) override { return ValidateSpellInfo({281750, 9931299}); }
+'@),
+    @(@'
+        GetTarget()->CastSpell(event.GetProcSpell()->m_targets.GetUnitTarget(), 281750, true, nullptr, effect);
+'@, @'
+        // Wildcard (patch 55): the Epic's own spell (81302) leaves Elemental Immolate out (review batch 115).
+        GetTarget()->CastSpell(event.GetProcSpell()->m_targets.GetUnitTarget(), GetId() == 81302 ? 9931299 : 281750,
+            true, nullptr, effect);
+'@),
+    @(@'
+        if (info->Id == 281750)
+            info->AttributesEx2 |= SPELL_ATTR2_CANT_CRIT;
+'@, @'
+        if (info->Id == 281750 || info->Id == 9931299)
+            info->AttributesEx2 |= SPELL_ATTR2_CANT_CRIT;
+'@)
+)
+
+Edit-B115B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+        return WcmeB39A2::DirectHitOn(eventInfo, GetTarget(), "Thunderstorm");
+'@, @'
+        // Wildcard (patch 55): Astral Storm uses Thunderstorm's modifiers (review batch 115).
+        return WcmeB39A2::DirectHitOn(eventInfo, GetTarget(), "Thunderstorm") ||
+            WcmeB39A2::DirectHitOn(eventInfo, GetTarget(), "Astral Storm");
+'@),
+    @(@'
+static constexpr std::array<uint32, 20> SearingTotems = { { 3599, 6363, 6364, 6365, 10437, 10438, 25533, 58699, 58703,
+    58704, 1103599, 1106363, 1106364, 1106365, 1110437, 1110438, 1125533, 1158699, 1158703, 1158704 } };
+'@, @'
+// The second half: Atal'ai Totem, which uses Searing Totem's modifiers (review batch 115).
+static constexpr std::array<uint32, 50> SearingTotems = { { 3599, 6363, 6364, 6365, 10437, 10438, 25533, 58699, 58703,
+    58704, 1103599, 1106363, 1106364, 1106365, 1110437, 1110438, 1125533, 1158699, 1158703, 1158704,
+    282905, 282907, 282908, 282909, 282910, 282911, 282912, 282913, 282914, 282915,
+    92385, 92386, 92387, 92388, 92389, 92390, 92391, 92392, 92393, 92394,
+    1583072, 1583073, 1583074, 1583075, 1583076, 1583077, 1583078, 1583079, 1583080, 1583081 } };
+'@),
+    @(@'
+static constexpr std::array<uint32, 15> BlackArrows = { { 3674, 3675, 63668, 63669, 63670, 63671, 63672, 1103674,
+    1163668, 1163669, 1163670, 1163671, 1163672, 1203674, 1590876 } };
+'@, @'
+static constexpr std::array<uint32, 15> BlackArrows = { { 3674, 3675, 63668, 63669, 63670, 63671, 63672, 1103674,
+    1163668, 1163669, 1163670, 1163671, 1163672, 1203674, 1590876 } };
+// Black Widow Strike's poison: each tick is a hit of its own and counts as Black Arrow's (review batch 115).
+static constexpr std::array<uint32, 9> WidowPoisons = { { 286389, 287853, 287854, 287855, 287856, 287857, 287858,
+    979084, 1590874 } };
+'@),
+    @(@'
+        if (int32 const mark = WcmeB57B::WailingMark(target, attacker, spellInfo))
+            AddPct(damage, mark);
+    }
+'@, @'
+        if (int32 const mark = WcmeB57B::WailingMark(target, attacker, spellInfo))
+            AddPct(damage, mark);
+        if (spellInfo && WcmeB57B::IsOneOf(WcmeB57B::WidowPoisons, spellInfo->Id) &&
+            attacker->ToPlayer()->HasSpell(WcmeB57B::WailingArrow))
+            attacker->m_Events.AddEventAtOffset([attacker]()
+            {
+                if (attacker->IsAlive())
+                    attacker->CastSpell(attacker, WcmeB57B::WailingFury, true);
+            }, 0ms);
+    }
+'@),
+    @(@'
+// Wildcard (patch 55): ability review batch 86 group A (22 Dec 2026). Its sql/enchants rows bind the script.
+'@, @'
+// Wildcard (patch 55): ability review batch 115 group B (23 Dec 2026). Its sql/enchants rows bind the scripts.
+namespace WcmeB115B
+{
+struct BlindRevengeShare
+{
+    uint32 First;
+    uint32 Last;
+    float Flat;           // share of attack and spell power at any combo points
+    float PerPoint;       // for each combo point
+    float PerPointSquare; // for each combo point squared
+    float LevelPerPoint;  // damage for each level and combo point; 0 keeps the spell's own points
+};
+
+static constexpr std::array<BlindRevengeShare, 5> BlindRevenges = { {
+    { 276394, 276394, 0.0f, 0.065f, 0.0f, 0.0f },
+    { 276415, 276420, 0.0f, 0.0525f, 0.0f, 0.0f },
+    { 986240, 986240, 0.07f, 0.0f, 0.03f, 0.37f },
+    { 986339, 986346, 0.07f, 0.0f, 0.03f, 0.37f },
+    { 1577033, 1577033, 0.0864f, 0.0f, 0.0374f, 2.8f }
+} };
+
+// Trap Mastery's ranks and its enchant: the periodic damage of the traps and Black Arrow, in their second effect.
+static constexpr std::array<uint32, 4> TrapMasteries = { { 19376, 63457, 63458, 919376 } };
+
+BlindRevengeShare const* ShareOf(uint32 id)
+{
+    for (BlindRevengeShare const& share : BlindRevenges)
+        if (id >= share.First && id <= share.Last)
+            return &share;
+    return nullptr;
+}
+
+bool IsWidowStrike(uint32 id)
+{
+    return id == 286387 || (id >= 286442 && id <= 286447) || id == 979087 || id == 1590873;
+}
+
+uint32 HighestKnownMageSpell(Player const* player, std::string_view name)
+{
+    SpellInfo const* best = nullptr;
+    for (auto const& [id, known] : player->GetSpellMap())
+    {
+        if (known->State == PLAYERSPELL_REMOVED || !known->Active)
+            continue;
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(id);
+        if (info && !info->IsPassive() && info->SpellFamilyName == SPELLFAMILY_MAGE && info->SpellName[LOCALE_enUS] &&
+            name == info->SpellName[LOCALE_enUS] && (!best || info->SpellLevel > best->SpellLevel))
+            best = info;
+    }
+    return best ? best->Id : 0;
+}
+}
+
+class wcme_b115b_spell_data : public GlobalScript
+{
+public:
+    wcme_b115b_spell_data() : GlobalScript("wcme_b115b_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (WcmeB115B::IsWidowStrike(info->Id))
+            info->UseRangedAttackPowerForDamage = true;
+        else if (WcmeB115B::BlindRevengeShare const* share = WcmeB115B::ShareOf(info->Id))
+        {
+            info->Effects[EFFECT_0].BonusMultiplier = 0.0f;
+            if (share->LevelPerPoint > 0.0f)
+                info->Effects[EFFECT_0].PointsPerComboPoint = 0.0f;
+        }
+    }
+};
+
+// Blind Revenge: attack and spell power, and in two versions the level, by the combo points spent.
+class spell_wcme_b115b_blind_revenge : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b115b_blind_revenge);
+
+    void AddComboScaling(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        WcmeB115B::BlindRevengeShare const* share = WcmeB115B::ShareOf(GetSpellInfo()->Id);
+        if (!caster || !share)
+            return;
+        float const points = float(caster->GetComboPoints());
+        float const portion = share->Flat + share->PerPoint * points + share->PerPointSquare * points * points;
+        float spellPortion = portion * 100.0f;
+        if (Player* modOwner = caster->GetSpellModOwner())
+            modOwner->ApplySpellMod(GetSpellInfo()->Id, SPELLMOD_BONUS_MULTIPLIER, spellPortion);
+        float const extra = portion * caster->GetTotalAttackPowerValue(BASE_ATTACK) +
+            spellPortion / 100.0f * WcmeB19E::HighestSpellPower(caster) +
+            share->LevelPerPoint * float(caster->GetLevel()) * points;
+        if (extra > 0.0f)
+            SetEffectValue(GetEffectValue() + int32(extra));
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b115b_blind_revenge::AddComboScaling, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// Black Widow Strike's poison: Trap Mastery raises Black Arrow's periodic damage; the poison's ticks are direct hits.
+class spell_wcme_b115b_widow_poison : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b115b_widow_poison);
+
+    void AddTrapMastery()
+    {
+        int32 bonus = 0;
+        for (uint32 mastery : WcmeB115B::TrapMasteries)
+            if (AuraEffect const* effect = GetCaster()->GetAuraEffect(mastery, EFFECT_1))
+                bonus += effect->GetAmount();
+        if (bonus > 0 && GetHitDamage() > 0)
+            SetHitDamage(int32(int64(GetHitDamage()) * (100 + bonus) / 100));
+    }
+
+    void Register() override { OnHit += SpellHitFn(spell_wcme_b115b_widow_poison::AddTrapMastery); }
+};
+
+// Battlemage (81258): warrior abilities set off Arcane Barrage, Fire Blast or Ice Lance, one of those known at random;
+// abilities that replace the next swing do not. Its spell_proc row holds the 4 sec cooldown.
+class spell_wcme_b115b_battlemage : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b115b_battlemage);
+
+    ObjectGuid _enemy;
+    uint32 _spell = 0;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Player* owner = GetTarget()->ToPlayer();
+        Spell const* cast = eventInfo.GetProcSpell();
+        SpellInfo const* info = eventInfo.GetSpellInfo();
+        if (!owner || eventInfo.GetActor() != owner || !cast || cast->IsTriggered() || !info || info->IsPassive() ||
+            info->SpellFamilyName != SPELLFAMILY_WARRIOR || info->HasAttribute(SPELL_ATTR0_ON_NEXT_SWING) ||
+            info->HasAttribute(SPELL_ATTR0_ON_NEXT_SWING_NO_DAMAGE))
+            return false;
+        Unit* enemy = cast->m_targets.GetUnitTarget();
+        if (!enemy || !enemy->IsAlive() || !owner->IsValidAttackTarget(enemy))
+            enemy = owner->GetVictim();
+        if (!enemy || !enemy->IsAlive() || !owner->IsValidAttackTarget(enemy) || !owner->IsWithinLOSInMap(enemy))
+            return false;
+        std::vector<uint32> known;
+        for (std::string_view name : { std::string_view("Arcane Barrage"), std::string_view("Fire Blast"),
+            std::string_view("Ice Lance") })
+            if (uint32 const id = WcmeB115B::HighestKnownMageSpell(owner, name))
+                known.push_back(id);
+        if (known.empty())
+            return false;
+        _enemy = enemy->GetGUID();
+        _spell = Acore::Containers::SelectRandomContainerElement(known);
+        return true;
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        if (Unit* enemy = ObjectAccessor::GetUnit(*GetTarget(), _enemy))
+            GetTarget()->CastSpell(enemy, _spell, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b115b_battlemage::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_b115b_battlemage::HandleProc);
+    }
+};
+
+// Wildcard (patch 55): ability review batch 86 group A (22 Dec 2026). Its sql/enchants rows bind the script.
+'@),
+    @(@'
+    RegisterSpellScript(spell_wcme_authority_consume);
+'@, @'
+    RegisterSpellScript(spell_wcme_authority_consume);
+    new wcme_b115b_spell_data();
+    RegisterSpellScript(spell_wcme_b115b_blind_revenge);
+    RegisterSpellScript(spell_wcme_b115b_widow_poison);
+    RegisterSpellScript(spell_wcme_b115b_battlemage);
+'@)
+)
+}

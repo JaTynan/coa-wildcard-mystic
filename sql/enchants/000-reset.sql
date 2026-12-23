@@ -48,6 +48,12 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
     `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (44543, 0, 3, 0x00100220, 0x00001000, 0, 0, 0x0, 0x1, 0x0, 0x2, 0, 0, 7, 0, 0),
 (44545, 0, 3, 0x00100220, 0x00001000, 0, 0, 0x0, 0x1, 0x0, 0x2, 0, 0, 15, 0, 0);
+-- Core proc rows that file 435 replaces (Resourcefulness 34493, Bloodstained Recklessness 282105), with the core's values.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(34493, 0, 9, 0, 0x40, 0x24000, 0x50100, 1, 2, 0, 0, 0, 0, 0, 1000, 0),
+(282105, 0, 0, 0, 0, 0, 2, 7, 2, 0, 3, 0, 0, 100, 1000, 0);
 -- Spell group rows we add to core group 1058 (batch 65 group B: Master Poisoner's crit debuffs 45176 and 1145176
 -- join the core's same-effect group; the core's own 21183, 1121183 and 30708 rows stay).
 DELETE FROM `spell_group` WHERE `id` = 1058 AND `spell_id` IN (45176, 1145176);
@@ -182,6 +188,8 @@ UPDATE `coa_mystic_enchant_proc` SET `school_mask` = 126, `conditions` = '' WHER
 DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%';
 -- The core's Precision Impact (1180200) Fireball and Pyroblast rule (file 343 adds the Meteor burns), as the core ships it.
 UPDATE `coa_mystic_enchant_bonus` SET `target_aura` = '83360 355160 403030 955183 1002155 1002241 2112727 2119010 2119384 2123444 2123449 2125760 2129037 2135103 2135371 2157444 2157449' WHERE `enchant_spell` = 1180200 AND `effect` = 1 AND `rule` = 0;
+-- The core's Precision Impact (1180200) Meteor and Scorch rule (file 435 adds the Arctis burns), as the core ships it.
+UPDATE `coa_mystic_enchant_bonus` SET `target_aura` = '133 143 145 3140 8400 8401 8402 10148 10149 10150 10151 10578 11366 12505 12522 12523 12524 12525 12526 13438 15662 16412 16413 16415 17273 17274 18082 18105 18108 18199 18796 18809 20228 20793 21159 23411 24611 25306 27070 27132 31263 33938 33975 36277 38535 38692 40877 41484 42832 42833 42834 42890 42891 49512 61909 64698 69583 70282 70409 70516 71153 80625 80648 92239 92687 98401 100115 150470 350018 350019 350097 355423 377821 434345 688000 688001 688002 688003 762350 800070 800971 801080 900939 992696 992933 993084 993091 993931 999133 1100133 1100143 1100145 1103140 1108400 1108401 1108402 1110148 1110149 1110150 1110151 1111366 1112505 1112522 1112523 1112524 1112525 1112526 1113438 1115662 1116412 1116413 1116415 1117273 1117274 1118082 1118105 1118108 1118199 1118796 1118809 1120228 1121159 1121162 1123411 1125306 1127070 1127132 1131263 1133938 1133975 1136277 1138535 1138692 1142832 1142833 1142834 1142890 1142891 1149512 1211366 1403640 1461366 1462505 1462522 1462523 1462524 1462525 1462526 1468809 1477132 1483938 1492890 1492891 1567753 2100165 2101004 2101005 2101006 2101007 2101217 2102184 2102185 2102186 2102187 2102834 2102835 2102836 2102837 2107200 2107201 2107202 2107203 2122741 2122742 2122743 2122744 2122780 2122781 2122782 2122783 2125008 2125009 2125010 2125011 2125626 2125627 2125628 2125629 2126100 2126101 2126102 2126103 2126104 2126105 2126106 2126107 2126583 2126584 2126585 2126586 2130125 2135018 2135019 2135020 2135021 2135346 2135347 2135348 2135349 2135440 2135441 2135442 2135443 2135444 2135445 2135446 2135447 2140132 2140133 2140134 2140135 2141870 2141871 2141872 2141873 2142660 2142661 2142662 2142663 2147244 2156741 2156742 2156743 2156744 2156780 2156781 2156782 2156783 10008401' WHERE `enchant_spell` = 1180200 AND `effect` = 0 AND `rule` = 0;
 -- The core's Focused Fire enchant (1335030) damage rule, as the core ships it (file 416 removes it).
 INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`, `kind`, `spells`, `school_mask`,
     `use_mask`, `self_aura`, `target_aura`, `count_aura`, `count_mechanic`, `conditions`, `amount`, `multiplier`,
@@ -190,8 +198,8 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
     'Focused Fire (enchant 1135030): all damage +2% while your pet is out');
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
--- 426, 428, 429, 431 and 434), listed in wcme_owned as core_script.
-DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_vindication',
+-- 426, 428, 429, 431, 434 and 435), listed in wcme_owned as core_script.
+DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
     'spell_warr_execute', 'spell_warr_bloodthirst', 'aura_ascension_ancient_war', 'aura_ascension_backtrack',

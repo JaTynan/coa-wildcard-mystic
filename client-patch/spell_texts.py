@@ -294,3 +294,53 @@ def elemental_multi_shot_text(client_text):
 
 
 TEXTS.update({spell: {170: elemental_multi_shot_text} for spell in ELEMENTAL_MULTI_SHOTS})
+
+# Astral Storm, every version (review batch 115): it knocks the target back, which its text left out. The Reborn copy's
+# highest hit named other shares than its lowest, and the Legendary's copy named no share of spell or attack power.
+ASTRAL_STORM_RANKS = (271626, 271638, 271639, 271640, 271636, 271637)
+ASTRAL_STORM_POWER = '+$SP*0.1677+$AP*0.109005'
+
+
+def astral_storm_text(client_text):
+    return replace_once(client_text, 'damage to the target.', 'damage to the target and knocking it back.')
+
+
+def astral_storm_reborn_text(client_text):
+    text = replace_once(client_text, '*64+$M1', '*58+$M1')
+    return astral_storm_text(replace_once(text, '($AP*0.07)}', '($AP*0.7)}'))
+
+
+def astral_storm_legendary_text(client_text):
+    return replace_once(client_text, '$s1 ', f'${{$m1{ASTRAL_STORM_POWER}}} to ${{$M1{ASTRAL_STORM_POWER}}} ')
+
+
+TEXTS.update({spell: {170: astral_storm_text} for spell in ASTRAL_STORM_RANKS})
+TEXTS[1569011] = {170: astral_storm_reborn_text}
+TEXTS[832616] = {170: astral_storm_legendary_text}
+
+# Black Widow Strike (review batch 115): the strike's text took the poison's flat damage from its own second effect,
+# which holds none; it is in each rank's poison spell. The buff named smaller shares than the text. (rank -> poison)
+BLACK_WIDOW_STRIKES = {286387: 286389, 286442: 287853, 286443: 287854, 286444: 287855, 286445: 287856, 286446: 287857,
+                       286447: 287858}
+
+
+def black_widow_text(poison):
+    return lambda client_text: replace_once(client_text, '$PL*2+$m2', f'$PL*2+${poison}m1')
+
+
+def black_widow_buff(poison):
+    school = 'Plague' if poison == 286389 else 'Nature'
+    return f'Takes ${{($PL*2+${poison}m1)+($SP*0.13)+($RAP*0.13)}} {school} damage every $/1000;t2 seconds.'
+
+
+TEXTS.update({spell: {170: black_widow_text(poison), 187: black_widow_buff(poison)}
+              for spell, poison in BLACK_WIDOW_STRIKES.items()})
+
+# The Epic's version: the debuff is 965696, 6% from everything you do, and the hits take a share of power.
+BLACK_WIDOW_EPIC_TEXT = ('Strikes the target for ${($PL-1)*4.375+$m1+($SP*0.325)+($RAP*0.65)} to '
+                         '${($PL-1)*4.375+$M1+($SP*0.325)+($RAP*0.65)} Physical damage and poisons it for '
+                         '${($PL-1)*2+$979084m1+($SP*0.13)+($RAP*0.13)} to '
+                         '${($PL-1)*2+$979084M1+($SP*0.13)+($RAP*0.13)} Nature damage every 3 sec. '
+                         'It also takes $965696s1% more damage from you. Lasts $d.')
+BLACK_WIDOW_EPIC_BUFF = 'Takes Nature damage every 3 sec and $965696s1% more damage from the caster.'
+TEXTS[979087] = {170: BLACK_WIDOW_EPIC_TEXT, 187: BLACK_WIDOW_EPIC_BUFF}

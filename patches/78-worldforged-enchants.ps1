@@ -285,6 +285,13 @@ void Load()
             name = "Whirlwind";
         else if (id >= 910540 && id <= 910647 && (id - 910540) % 20 < 8)
             name = "Multi-Shot";
+        // Arctis is a Pyroblast, Astral Flare a Starfire, Astral Plasma a Starsurge (review batch 115).
+        else if (name == "Arctis" && spell->SpellFamilyName == SPELLFAMILY_MAGE)
+            name = "Pyroblast";
+        else if (name == "Astral Flare" && spell->SpellFamilyName == SPELLFAMILY_DRUID)
+            name = "Starfire";
+        else if (name == "Astral Plasma" && spell->SpellFamilyName == SPELLFAMILY_DRUID)
+            name = "Starsurge";
         if (auto const itr = abilityByName.find(std::string(name)); itr != abilityByName.end())
         {
             AbilityBySpell[id] = itr->second;

@@ -19,6 +19,7 @@
 --   Missile Barrage (3 ranks): Fire or Frost direct damage has 7 / 14 / 20%, and Align 14 / 28 / 40%, to grant Missile
 --     Barrage (44401, the core's own buff). Arcane spells keep the core's own Missile Barrage rule. Align is a Druid
 --     spell, listed by id so no other Druid spell sets it off.
+--     The chance is on the proc row, where Archmage (271707) can add its 10% (review batch 115).
 --   Deflection (3 ranks): using Riposte has 33 / 66 / 100% to take 3 sec off Ghostly Strike.
 --   Stalker of the Frozen Wastes: ranged Hunter abilities have 40% to take 8 sec off Frozen Orb.
 --   Fatal Vanguard: +35% critical strike chance and damage on Execute (the companion), and a critical Execute takes
@@ -60,12 +61,12 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (12359, 0, 0, 0, 0, 0, 87312, 0, 1, 0, 0, 0, 0, 100, 0, 0),
 (812355, 0, 0, 0, 0, 0, 87312, 0, 1, 0, 0, 0, 0, 100, 0, 0),
 (812356, 0, 0, 0, 0, 0, 87312, 0, 1, 0, 0, 0, 0, 100, 0, 0),
-(854480, 0, 0, 0, 0, 0, 69904, 1, 2, 0, 0, 0, 0, 100, 0, 0),
-(854481, 0, 0, 0, 0, 0, 69904, 1, 2, 0, 0, 0, 0, 100, 0, 0),
-(854482, 0, 0, 0, 0, 0, 69904, 1, 2, 0, 0, 0, 0, 100, 0, 0),
-(854492, 0, 0, 0, 0, 0, 87312, 0, 1, 0, 0, 0, 0, 100, 0, 0),
-(854493, 0, 0, 0, 0, 0, 87312, 0, 1, 0, 0, 0, 0, 100, 0, 0),
-(854494, 0, 0, 0, 0, 0, 87312, 0, 1, 0, 0, 0, 0, 100, 0, 0),
+(854480, 0, 0, 0, 0, 0, 69904, 1, 2, 0, 0, 0, 0, 7, 0, 0),
+(854481, 0, 0, 0, 0, 0, 69904, 1, 2, 0, 0, 0, 0, 14, 0, 0),
+(854482, 0, 0, 0, 0, 0, 69904, 1, 2, 0, 0, 0, 0, 20, 0, 0),
+(854492, 0, 0, 0, 0, 0, 87312, 0, 1, 0, 0, 0, 0, 14, 0, 0),
+(854493, 0, 0, 0, 0, 0, 87312, 0, 1, 0, 0, 0, 0, 28, 0, 0),
+(854494, 0, 0, 0, 0, 0, 87312, 0, 1, 0, 0, 0, 0, 40, 0, 0),
 (965835, 0, 0, 0, 0, 0, 87312, 0, 1, 0, 0, 0, 0, 100, 0, 0),
 (965836, 0, 0, 0, 0, 0, 87312, 0, 1, 0, 0, 0, 0, 100, 0, 0),
 (965837, 0, 0, 0, 0, 0, 87312, 0, 1, 0, 0, 0, 0, 100, 0, 0),
@@ -77,12 +78,12 @@ INSERT INTO `wcme_enchant_action` (`enchant_spell`, `rule`, `spells`, `school_ma
 (12359, 0, '101466 101469 500135 760040 760042 760156 760157 760158 760159 760160 760161 760168 760169 760170 760171 760172 760173 993009 993012 1760040 1760042 1760157 1760158 1760159 1760160 1760161 1760168 1760169 1760170 1760171 1760172 1760173 2110040 2110042 2110156 2110157 2110158 2110159 2110160 2110161 2110168 2110169 2110170 2110171 2110172 2110173', 0, '', '', 33, 0, 'cast_self', '64343', 0, 'Impact rank 1: casting Meteor has a 33% chance to make the next Fire Blast stun'),
 (812355, 0, '101466 101469 500135 760040 760042 760156 760157 760158 760159 760160 760161 760168 760169 760170 760171 760172 760173 993009 993012 1760040 1760042 1760157 1760158 1760159 1760160 1760161 1760168 1760169 1760170 1760171 1760172 1760173 2110040 2110042 2110156 2110157 2110158 2110159 2110160 2110161 2110168 2110169 2110170 2110171 2110172 2110173', 0, '', '', 66, 0, 'cast_self', '64343', 0, 'Impact rank 2: casting Meteor has a 66% chance to make the next Fire Blast stun'),
 (812356, 0, '101466 101469 500135 760040 760042 760156 760157 760158 760159 760160 760161 760168 760169 760170 760171 760172 760173 993009 993012 1760040 1760042 1760157 1760158 1760159 1760160 1760161 1760168 1760169 1760170 1760171 1760172 1760173 2110040 2110042 2110156 2110157 2110158 2110159 2110160 2110161 2110168 2110169 2110170 2110171 2110172 2110173', 0, '', '', 100, 0, 'cast_self', '64343', 0, 'Impact rank 3: casting Meteor has a 100% chance to make the next Fire Blast stun'),
-(854480, 0, '', 20, '', '', 7, 0, 'cast_self', '44401', 0, 'Missile Barrage rank 1: Fire or Frost direct damage has a 7% chance to grant Missile Barrage'),
-(854481, 0, '', 20, '', '', 14, 0, 'cast_self', '44401', 0, 'Missile Barrage rank 2: Fire or Frost direct damage has a 14% chance to grant Missile Barrage'),
-(854482, 0, '', 20, '', '', 20, 0, 'cast_self', '44401', 0, 'Missile Barrage rank 3: Fire or Frost direct damage has a 20% chance to grant Missile Barrage'),
-(854492, 0, '276343 986160 986163 1122343 1576837', 0, '', '', 14, 0, 'cast_self', '44401', 0, 'Missile Barrage rank 1: Align has a 14% chance to grant Missile Barrage'),
-(854493, 0, '276343 986160 986163 1122343 1576837', 0, '', '', 28, 0, 'cast_self', '44401', 0, 'Missile Barrage rank 2: Align has a 28% chance to grant Missile Barrage'),
-(854494, 0, '276343 986160 986163 1122343 1576837', 0, '', '', 40, 0, 'cast_self', '44401', 0, 'Missile Barrage rank 3: Align has a 40% chance to grant Missile Barrage'),
+(854480, 0, '', 20, '', '', 100, 0, 'cast_self', '44401', 0, 'Missile Barrage rank 1: Fire or Frost direct damage has a 7% chance to grant Missile Barrage'),
+(854481, 0, '', 20, '', '', 100, 0, 'cast_self', '44401', 0, 'Missile Barrage rank 2: Fire or Frost direct damage has a 14% chance to grant Missile Barrage'),
+(854482, 0, '', 20, '', '', 100, 0, 'cast_self', '44401', 0, 'Missile Barrage rank 3: Fire or Frost direct damage has a 20% chance to grant Missile Barrage'),
+(854492, 0, '276343 986160 986163 1122343 1576837', 0, '', '', 100, 0, 'cast_self', '44401', 0, 'Missile Barrage rank 1: Align has a 14% chance to grant Missile Barrage'),
+(854493, 0, '276343 986160 986163 1122343 1576837', 0, '', '', 100, 0, 'cast_self', '44401', 0, 'Missile Barrage rank 2: Align has a 28% chance to grant Missile Barrage'),
+(854494, 0, '276343 986160 986163 1122343 1576837', 0, '', '', 100, 0, 'cast_self', '44401', 0, 'Missile Barrage rank 3: Align has a 40% chance to grant Missile Barrage'),
 (965835, 0, '14251 34097 34099 41392 41393 1114251 1134097 1134099 1141392 1141393 1214251 1398240 1464251', 0, '', '', 33, 0, 'reduce_cooldown', '14278 865819 965819 980664 982165 1114278 1214278 1398241 1464278', 3000, 'Deflection rank 1: Riposte has a 33% chance to take 3 sec off Ghostly Strike'),
 (965836, 0, '14251 34097 34099 41392 41393 1114251 1134097 1134099 1141392 1141393 1214251 1398240 1464251', 0, '', '', 66, 0, 'reduce_cooldown', '14278 865819 965819 980664 982165 1114278 1214278 1398241 1464278', 3000, 'Deflection rank 2: Riposte has a 66% chance to take 3 sec off Ghostly Strike'),
 (965837, 0, '14251 34097 34099 41392 41393 1114251 1134097 1134099 1141392 1141393 1214251 1398240 1464251', 0, '', '', 100, 0, 'reduce_cooldown', '14278 865819 965819 980664 982165 1114278 1214278 1398241 1464278', 3000, 'Deflection rank 3: Riposte has a 100% chance to take 3 sec off Ghostly Strike'),

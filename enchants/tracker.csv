@@ -64,7 +64,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 273415,Overflow,Epic,200953,needs-code,modifier on a placeholder,unverified,"review batch 89: own text (extra ally healed for 30%), no longer the twin",1571951,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 977710,Overflow,Legendary,1178608,needs-code,modifier on a placeholder,live,own design scripted (spell_wcme_overflow; no longer linked to twin 1571951),,032-overflow.sql,,
 281402,Pack Alpha,Epic,201920,needs-code,modifier on a placeholder,unverified,review batch 27: Feral Spirit haste for holders only (stock and CoA); Stormstrike/Lava Lash extend it 1 sec and cut Feral Spirit 3 sec; twin link 1579878 removed; needs the build,,003-twin-links-close.sql; 346-review-batch27.sql; patches/55-talent-fixes.ps1,,
-1180200,Precision Impact,Epic,200725,needs-code,modifier on a placeholder,unverified,"review batch 24: its Fireball/Pyroblast bonus now sees the Meteor burns, and the burn ticks get the Meteor bonus; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1,,
+1180200,Precision Impact,Epic,200725,needs-code,modifier on a placeholder,unverified,"review batch 24: its Fireball/Pyroblast bonus now sees the Meteor burns, and the burn ticks get the Meteor bonus; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1; 435-review-batch115.sql,,"review batch 115: Arctis counts as Pyroblast, its hit and its burn"
 84585,Prepare for Shatter,Epic,1176165,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 84653,Prepared Ritual,Epic,1176199,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 916187,Restorative Totems,Rare,1175729,needs-code,modifier on a placeholder,unverified,works by itself; twin link removed,,424-review-batch105.sql,,review batch 105: fixed (file 424; sum with the talent in patch 55)
@@ -87,7 +87,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84621,Winter Solstice,Epic,1176183,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 982760,Arcane Arrows,Epic,132610,needs-code,other placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",284901,004-twin-links-dedup.sql,,
 84379,Armor of Faith,Epic,1176091,needs-code,other placeholder,live,linked to working twin,1582341,003-twin-links-close.sql,,
-81258,Battlemage,Legendary,1175983,needs-code,other placeholder,live,linked to working twin,270272,003-twin-links-close.sql,,
+81258,Battlemage,Legendary,1175983,needs-code,other placeholder,unverified,own effect; no longer linked to its twin,,435-review-batch115.sql,,review batch 115: own effect in place of twin 270272's (needs the build)
 965354,Blazing Determination,Epic,1178504,needs-code,other placeholder,live,linked to working twin,1585225,003-twin-links-close.sql,,
 977906,Blood and Guts,Legendary,1178650,needs-code,other placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",273885,004-twin-links-dedup.sql,,
 274209,Dark Surgeon,Epic,201045,needs-code,other placeholder,unverified,review batch 25: finishers apply Surgical Treatment per combo point; wrong twin link removed; needs the build,,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
@@ -105,7 +105,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118126,Glyph of Mana Tide,Uncommon,202638,needs-code,other placeholder,live,linked to twin; twin given proc settings (spell_proc): fires when Mana Tide Totem is cast,55441,005-twin-procs.sql,,
 118791,Glyph of Shadowflame,Uncommon,202907,needs-code,other placeholder,live,linked to working twin,63310,001-twin-links.sql,,
 118033,Glyph of Swiftmend,Uncommon,202603,needs-code,other placeholder,live,linked to working twin,54824,003-twin-links-close.sql,,
-978226,Knight of the Eclipse,Legendary,1178691,needs-code,other placeholder,live,linked to working twin,274526,003-twin-links-close.sql,,
+978226,Knight of the Eclipse,Legendary,1178691,needs-code,other placeholder,unverified,linked to working twin,274526,003-twin-links-close.sql; 435-review-batch115.sql,,review batch 115: Astral Flare and Astral Plasma get the bonus against monsters
 282353,Lunar Spirits,Epic,201876,needs-code,other placeholder,unverified,review batch 27: Arcane Missiles on a target with your Moonfire puts 282358 on up to 5 enemies within 10 yd (tooltip coefficients); twin link 84535 removed; needs the build,,004-twin-links-dedup.sql; 346-review-batch27.sql; patches/55-talent-fixes.ps1,,
 81455,Pious Strikes,Epic,1176043,needs-code,other placeholder,live,linked to working twin,282014,003-twin-links-close.sql,,
 911166,Providing for Nature,Epic,1178414,needs-code,other placeholder,unverified,"linked to working twin; review batch 50: the twin 283032 now grants Nature's Grace only from Entangling Roots, Mass Entanglement, Nature's Grasp or Hypnosis (needs its final rank or Random mode); needs the build",283032,003-twin-links-close.sql; 368-review-batch50.sql; patches/55-talent-fixes.ps1,,
@@ -114,7 +114,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 282208,Armor of Faith,Epic,202030,needs-code,proc on a placeholder,live,linked to working twin,1582341,003-twin-links-close.sql,,
 986038,Blade Vortex,Epic,1178928,needs-code,proc on a placeholder,unverified,"review batch 25: own script (any Blade Flurry, 20% per combo point, vortex at the target, auto-attack cooldown cut, halved haste), twin link removed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
 285477,Blade Vortex,Epic,201768,needs-code,proc on a placeholder,unverified,"review batch 25: own script (any Blade Flurry, 20% per combo point), twin link removed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
-81477,Blind Rage,Epic,1176051,needs-code,proc on a placeholder,live,"linked to twin; twin given proc settings (spell_proc): fires when an attack misses, is dodged or parried",282040,005-twin-procs.sql,,
+81477,Blind Rage,Epic,1176051,needs-code,proc on a placeholder,unverified,own effect; no longer linked to its twin,,435-review-batch115.sql,,review batch 115: rage each second only while disoriented
 81100,By Fire Be Purged,Epic,1175928,needs-code,proc on a placeholder,unverified,"review batch 87: own purge, 10% critical chance and 30 sec wait; every enemy hit with the build",,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 81473,Chaos Manifesting,Epic,1176050,needs-code,proc on a placeholder,unverified,review batch 87: Empowerment lasts its own text's 8 sec; Pure Chaos Bolt counts,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 282035,Chaos Manifesting,Epic,202010,needs-code,proc on a placeholder,unverified,review batch 87: Empowerment lasts its own text's 8 sec; Pure Chaos Bolt counts,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
@@ -222,7 +222,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 983739,Thermal Void,Legendary,1234941,needs-code,modifier on a placeholder,live,action: Ice Barrier grants Clad in Frost (the Snowstorm is not done),,007-enchant-actions.sql,,
 965245,Time Warp,Legendary,1178468,needs-code,modifier on a placeholder,live,"teaches spell 1570042, as its twin does (wcme_enchant_teach)",1590918,006-teach-twins.sql,,
 273713,Traumatic Wounds,Uncommon,200988,needs-code,modifier on a placeholder,unverified,action: Rake ticks restore energy,,430-review-batch111.sql,,"review batch 111: awaiting in-game test: Rake lasts longer too, and the elemental Rakes count"
-81408,War Mage,Epic,1176028,needs-code,modifier on a placeholder,verified,action: each Arcane Explosion hit takes 5 sec off Blink (the 15 sec cap is not enforced),,007-enchant-actions.sql (part 1),2026-11-02,pass: each Arcane Explosion hit takes 5 sec off Blink (2 Nov)
+81408,War Mage,Epic,1176028,needs-code,modifier on a placeholder,unverified,action: each Arcane Explosion hit takes 5 sec off Blink (the 15 sec cap is not enforced),,007-enchant-actions.sql (part 1); 435-review-batch115.sql,2026-11-02,pass: each Arcane Explosion hit takes 5 sec off Blink (2 Nov); review batch 115: Arcanist's Explosion hits also cut Blink's cooldown
 965337,Warcry,Legendary,1178501,needs-code,modifier on a placeholder,live,"teaches spell 1571219, as its twin does (wcme_enchant_teach)",1590923,006-teach-twins.sql,,
 901048,Wave of Despair,Epic,1234984,needs-code,modifier on a placeholder,live,"action: crits with Unstable Affliction, Mind Flay or Drain Soul grant Dreading Despair",,007-enchant-actions.sql (part 1),,
 92252,Arcane Charge,Epic,131043,needs-code,other placeholder,live,action: Charge also deals Arcane Charge damage,,007-enchant-actions.sql (part 1),,
@@ -265,7 +265,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 983640,Steel Wind,Epic,100080,needs-code,proc on a placeholder,live,"teaches spell 1589621, as its twin does (wcme_enchant_teach)",1591132,006-teach-twins.sql,,
 982890,Syndicate Sniper Shot,Epic,132628,needs-code,proc on a placeholder,live,"teaches spell 1588673, as its twin does (wcme_enchant_teach)",1591100,006-teach-twins.sql,,
 851993,Arcane Slam,Rare,404453,teaches-needs-code,teaches a broken spell,unverified,review batch 83: teaches its own Arcane Slam (903100) only; 903242 teach removed (008),,401-review-batch83.sql; patches/55-talent-fixes.ps1,,
-850088,Astral Reconstitution,Epic,405080,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
+850088,Astral Reconstitution,Epic,405080,teaches-needs-code,teaches a broken spell,unverified,,,435-review-batch115.sql,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing; review batch 115: the ability works; its mana now also arrives in forms and stances (needs the build)"
 979237,Beacon of Virtue,Epic,200731,teaches-needs-code,teaches a broken spell,unverified,review batch 87: its Beacon of Virtue works; teaches only that ability,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 852290,Beacon of Virtue,Rare,404750,teaches-needs-code,teaches a broken spell,unverified,"review batch 87: copied heals are 25%, no extra spell power; teaches only the ability",,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 1133071,Binding Shot,Artifact,201018,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
@@ -344,10 +344,10 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850099,Xorothian Sigil,Epic,405045,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
 983165,Absolute Zero,Epic,132651,needs-code,transform,verified,"teaches spell 1589093, as its twin does (wcme_enchant_teach)",1591127,006-teach-twins.sql,2026-11-02,pass: spell taught and works (2 Nov)
 983635,Aftershock,Epic,100090,needs-code,transform,verified,teaches working Tectonic Shockwave (983636) instead (transform),,008-teach-namesakes.sql,2026-11-02,pass: Tectonic Shockwave taught and works (2 Nov)
-982545,Arcanist's Explosion,Epic,132580,needs-code,transform,verified,"teaches spell 1587933, as its twin does (wcme_enchant_teach)",1591112,006-teach-twins.sql,2026-11-03,pass
-832617,Astral Storm,Legendary,1178410,needs-code,transform,verified,"teaches spell 1569011, as its twin does (wcme_enchant_teach)",1590906,006-teach-twins.sql,2026-11-03,works; tooltip numbers broken. Enemies hit out of combat vanish briefly and return with Astral Realm (likely its design)
-92384,Atal'ai Totem,Epic,131055,needs-code,transform,verified,"teaches spell 1583072, as its twin does (wcme_enchant_teach)",1591040,006-teach-twins.sql,2026-11-03,pass
-979088,Black Widow Strike,Epic,132263,needs-code,transform,verified,"teaches spell 286387, as its twin does (wcme_enchant_teach)",852436,006-teach-twins.sql,2026-11-03,pass
+982545,Arcanist's Explosion,Epic,132580,needs-code,transform,unverified,"teaches spell 1587933, as its twin does (wcme_enchant_teach)",1591112,006-teach-twins.sql; 435-review-batch115.sql,2026-11-03,"pass; review batch 115: spell power 12.28%, attack power 8%; counts as Arcane Explosion"
+832617,Astral Storm,Legendary,1178410,needs-code,transform,unverified,"teaches spell 1569011, as its twin does (wcme_enchant_teach)",1590906,006-teach-twins.sql; 435-review-batch115.sql,2026-11-03,works; tooltip numbers broken. Enemies hit out of combat vanish briefly and return with Astral Realm (likely its design); review batch 115: its Astral Storm gains spell and attack power; no longer teaches the twin's spell
+92384,Atal'ai Totem,Epic,131055,needs-code,transform,unverified,"teaches spell 1583072, as its twin does (wcme_enchant_teach)",1591040,006-teach-twins.sql; 435-review-batch115.sql,2026-11-03,pass; review batch 115: attack speed and Searing Totem effects apply to its totem
+979088,Black Widow Strike,Epic,132263,needs-code,transform,unverified,"teaches spell 286387, as its twin does (wcme_enchant_teach)",852436,006-teach-twins.sql; 435-review-batch115.sql,2026-11-03,pass; review batch 115: its poison deals damage and both hits gain power
 954235,Chaos Meteor,Epic,1178446,needs-code,transform,partly working,"teaches spell 1584421, as its twin does (wcme_enchant_teach)",1591081,006-teach-twins.sql,2026-11-03,"damage and cast work; no meteor visual, only the ground marker"
 983590,Cleric's Light,Epic,100147,needs-code,transform,live,"teaches spell 285309, as its twin does (wcme_enchant_teach)",852409,006-teach-twins.sql,,
 997076,Curse of the Swamp Witch,Epic,132720,needs-code,transform,verified,"teaches spell 1590319, as its twin does (wcme_enchant_teach)",1591135,006-teach-twins.sql,2026-11-03,pass
@@ -729,7 +729,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81140,Lightning Mastery,Epic,1175944,needs-code,proc on a placeholder,unverified,review batch 89: Lightning Overload hits count,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 1356344,Lock and Load,Rare,1013968,needs-code,proc on a placeholder,unverified,"review batch 98: own chances, 100% on traps, 6% on trap and Black Arrow damage, 22 sec; no ammo with the build",,417-review-batch98.sql; patches/55-talent-fixes.ps1,,
 1348412,Master Shapeshifter,Rare,1013915,needs-code,proc on a placeholder,unverified,"review batch 85: Moonkin Form now raises all spell damage, Cat Form also spell crit",,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
-1180590,Moon's Wrath,Epic,201515,needs-code,proc on a placeholder,broken,,,,,
+1180590,Moon's Wrath,Epic,201515,needs-code,proc on a placeholder,unverified,,,435-review-batch115.sql,,review batch 115: Astral Plasma counts as Starsurge
 983600,Ol' Bloodsurge,Epic,134890,needs-code,proc on a placeholder,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters; needs build
 281411,Overload Mastery,Epic,201922,needs-code,proc on a placeholder,unverified,review batch 89: Lightning Overload hits count,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 983475,Party Recuperation,Epic,134867,needs-code,proc on a placeholder,broken,,,,,
@@ -2192,7 +2192,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 281905,Arcane Motes,Epic,201981,scripted,,live (after restart),core rule: other ability version added,,170-core-rule-versions.sql,,
 81389,Arcane Motes,Epic,1176017,standard,,working (audit),,,,,
 1398224,Arcane Orb,Legendary,200126,teaches-ok,,unverified,review batch 58: the taught Arcane Orb (2305032) scales and halves repeat hits; needs the build; numbers are outlier A,,376-review-batch58.sql; patches/55-talent-fixes.ps1,,
-1582905,Arcane Power Well,Rare,201173,standard,,working (audit),,,,,
+1582905,Arcane Power Well,Rare,201173,standard,,unverified,,,435-review-batch115.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too"
 274588,Arcane Reloading,Epic,201084,standard,,unverified,review batch 85: Arcane Missiles ranks 1 and 2 cut Aimed Shot's cooldown too,,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
 274593,Arcane Shelling,Epic,201090,standard,,working (audit),,,,,
 911252,Arcane Shielding,Rare,1175670,standard,,working (audit),,,,,
@@ -2204,25 +2204,25 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852151,Arcane Swipe (Cat),Rare,404611,teaches-ok,,working (audit),,,,,
 282080,Arcane Synergy,Epic,201676,standard,,working (audit),,,,,
 982003,Arcane Tear,Rare,1178774,standard,,working (audit),,,,,
-276693,Arcane Thunder,Epic,201346,standard,,working (audit),,,,,
+276693,Arcane Thunder,Epic,201346,standard,,unverified,,,435-review-batch115.sql,,"review batch 115: Missile Barrage from every source blocked, CoA Lightning Bolt becomes Thunder Bolt (needs the build)"
 997055,Arcane Thunder Seer,Legendary,132678,standard,,working (audit),,,,,
-299030,Arcane Vanguard,Epic,404180,standard,,working (audit),,,,,
-852385,Arcanist's Explosion,Rare,404845,teaches-ok,,working (audit),,,,,
-1582863,Arctic Power Well,Rare,201171,standard,,working (audit),,,,,
+299030,Arcane Vanguard,Epic,404180,standard,,unverified,,,435-review-batch115.sql,,review batch 115: can set off Arcanist's Explosion (needs the build)
+852385,Arcanist's Explosion,Rare,404845,teaches-ok,,unverified,,,435-review-batch115.sql,,"review batch 115: spell power 20%, attack power 13%; counts as Arcane Explosion"
+1582863,Arctic Power Well,Rare,201171,standard,,unverified,,,435-review-batch115.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too"
 1316758,Arctic Reach,Rare,1013737,standard,,working (audit),,,,,
-299920,Arctic Stalker,Epic,404154,standard,,unverified,,,433-review-batch113.sql,,review batch 113: now counts the elemental Aimed Shots
-852275,Arctis,Rare,404735,teaches-ok,,working (audit),,,,,
+299920,Arctic Stalker,Epic,404154,standard,,unverified,,,433-review-batch113.sql; 435-review-batch115.sql,,review batch 113: now counts the elemental Aimed Shots; review batch 115: replacement versions of Aimed Shot and Steady Shot count too
+852275,Arctis,Rare,404735,teaches-ok,,unverified,,,435-review-batch115.sql,,"review batch 115: spell power 46%, attack power 29.9%; counts as Pyroblast"
 1582341,Armor of Faith,Legendary,201156,scripted,,working (audit),,,,,
 1589832,Armor of Wrath,Epic,201032,standard,,working (audit),,,,,
 285445,Armor of Wrath,Uncommon,201838,standard,,working (audit),,,,,
 1134995,Arms Mastery,Legendary,1013898,standard,,working (audit),,,,,
-850126,Arrow of the Goddess,Epic,405009,teaches-ok,,working (audit),,,,,
+850126,Arrow of the Goddess,Epic,405009,teaches-ok,,unverified,,,435-review-batch115.sql,,"review batch 115: hits in a line, not a cone"
 81276,Arrows of Fire,Epic,1175990,standard,,working (audit),,,,,
 852316,Arrows of Fire,Rare,404776,teaches-ok,,working (audit),,,,,
 81273,Arrows of Frost,Epic,1175989,standard,,working (audit),,,,,
 852315,Arrows of Frost,Rare,404775,teaches-ok,,working (audit),,,,,
 850149,Arterial Bind,Epic,405125,teaches-ok,,working (audit),,,,,
-997270,Arugal's Blink,Epic,132703,standard,,working (audit),,,,,
+997270,Arugal's Blink,Epic,132703,standard,,unverified,,,435-review-batch115.sql,,review batch 115: did nothing; now fires a Shadow Bolt volley where Blink lands (needs the build)
 275795,Arugal's Tainted Arcanum,Epic,201215,standard,,unverified,review batch 85: Arcane Missiles ranks 1 and 2 apply Tainted too,,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
 1181370,Ascending Flames,Epic,202566,standard,,working (audit),,,,,
 909017,Ashen Overload,Rare,132084,standard,,working (audit),,,,,
@@ -2234,14 +2234,14 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 272809,Assuaging Shadows,Epic,200882,standard,,working (audit),,,,,
 965334,Assuaging Shadows,Legendary,1178499,standard,,working (audit),,,,,
 1571129,Assuaging Shadows,Legendary,200577,standard,,working (audit),,,,,
-1180540,Astral Alignment,Epic,201498,standard,,working (audit),,,,,
+1180540,Astral Alignment,Epic,201498,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Astral Flare and Astral Plasma count as Starfire and Starsurge
 982074,Astral Burns,Rare,1178843,standard,,working (audit),,,,,
-852241,Astral Flare,Rare,404701,teaches-ok,,working (audit),,,,,
-852242,Astral Plasma,Rare,404702,teaches-ok,,working (audit),,,,,
-852202,Astral Storm,Rare,404662,teaches-ok,,working (audit),,,,,
+852241,Astral Flare,Rare,404701,teaches-ok,,unverified,,,435-review-batch115.sql,,"review batch 115: spell power 32.5%, attack power 21%; counts as Starfire"
+852242,Astral Plasma,Rare,404702,teaches-ok,,unverified,,,435-review-batch115.sql,,"review batch 115: spell power 36%, attack power 23.4% (it had none); counts as Starsurge"
+852202,Astral Storm,Rare,404662,teaches-ok,,unverified,,,435-review-batch115.sql,,review batch 115: the taught Astral Storm gains spell and attack power
 81479,Astral Tempest,Legendary,1176052,standard,,working (audit),,,,,
 1567810,Astral Winds,Epic,202587,standard,,working (audit),,,,,
-852331,Atal'ai Totem,Rare,404791,teaches-ok,,working (audit),,,,,
+852331,Atal'ai Totem,Rare,404791,teaches-ok,,unverified,,,435-review-batch115.sql,,review batch 115: attack speed and Searing Totem effects apply to the taught totem
 84561,Athletic Icing,Rare,1176144,standard,,working (audit),,,,,
 270631,Atonement,Epic,201435,scripted,,working (audit),,,,,
 1567777,Atonement,Legendary,200869,scripted,,working (audit),,,,,
@@ -2274,7 +2274,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 281515,Battle Cultist: Firebrand,Epic,201874,standard,,working (audit),,,,,
 272854,Battle Fatigue,Epic,200893,standard,,working (audit),,,,,
 270704,Battle Fervor,Epic,201612,standard,,working (audit),,,,,
-270272,Battlemage,Epic,201399,standard,,working (audit),,,,,
+270272,Battlemage,Epic,201399,standard,,unverified,,,435-review-batch115.sql,,"review batch 115: also counts Temporal Blast, Divine Blast, Cauterizing Fire and Hydricles (needs the build)"
 982101,Be Still and Die,Rare,1178867,standard,,working (audit),,,,,
 852300,Beam of Hatred,Rare,404760,teaches-ok,,working (audit),,,,,
 81126,Bear Attack,Epic,1175940,standard,,working (audit),,,,,
@@ -2285,7 +2285,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1320105,Benediction,Rare,1013822,standard,,working (audit),,,,,
 81251,Benevolent Crusader,Legendary,1175980,standard,,working (audit),,,,,
 84663,Bible Belter,Epic,1176204,standard,,working (audit),,,,,
-278016,Big Flaming Grimfire,Epic,404415,standard,,working (audit),,,,,
+278016,Big Flaming Grimfire,Epic,404415,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast (needs the build)
 852371,Big Game Shot,Rare,404831,teaches-ok,,working (audit),,,,,
 1181020,Biting Frost,Epic,201583,standard,,working (audit),,,,,
 276007,Bitter Cold,Epic,201211,standard,,working (audit),,,,,
@@ -2294,7 +2294,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84555,Black Ice,Rare,1176138,standard,,working (audit),,,,,
 288838,Black Ice Arsenal,Uncommon,404428,standard,,working (audit),,,,,
 84557,Black Magics,Rare,1176140,standard,,working (audit),,,,,
-852436,Black Widow Strike,Rare,404896,teaches-ok,,working (audit),,,,,
+852436,Black Widow Strike,Rare,404896,teaches-ok,,unverified,,,435-review-batch115.sql,,review batch 115: taught Black Widow Strike has its level and power damage
 931124,Blade Twisting,Rare,1175831,standard,,working (audit),,,,,
 1589904,Blade Vortex,Epic,201005,scripted,,working (audit),,,,,
 273318,Blademaster,Epic,200938,standard,,working (audit),,,,,
@@ -2310,11 +2310,11 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850059,Blades of Shadow,Rare,203491,teaches-ok,,working (audit),,,,,
 84685,Blasphemy,Epic,1176215,standard,,working (audit),,,,,
 982040,Blast of Cold,Rare,1178810,standard,,working (audit),,,,,
-81302,Blaze,Epic,1176002,standard,,working (audit),,,,,
+81302,Blaze,Epic,1176002,standard,,unverified,,,435-review-batch115.sql,,review batch 115: goes off on your own Fire Blast only; spread cannot crit
 965274,Blaze Ward,Epic,1178473,standard,,working (audit),,,,,
 852348,Blazing Barrier,Rare,404808,teaches-ok,,working (audit),,,,,
 852165,Blazing Bloodstrike,Rare,404625,teaches-ok,,working (audit),,,,,
-1181400,Blazing Flame,Legendary,202594,standard,,working (audit),,,,,
+1181400,Blazing Flame,Legendary,202594,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast
 850159,Blazing Flourish,Epic,405101,teaches-ok,,working (audit),,,,,
 852112,Blazing Multi-Shot,Rare,404572,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Multi-Shot; hits 3 enemies with the build (batch 114)
 852130,Blazing Shield Slam,Rare,404590,teaches-ok,,working (audit),,,,,
@@ -2327,7 +2327,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1571465,Blessing of the Divines,Legendary,200593,scripted,,working (audit),,,,,
 965476,Blessing of the Divines,Legendary,1178522,standard,,working (audit),,,,,
 282040,Blind Rage,Uncommon,202011,standard,,working (audit),,,,,
-852270,Blind Revenge,Rare,404730,teaches-ok,,working (audit),,,,,
+852270,Blind Revenge,Rare,404730,teaches-ok,,unverified,,,435-review-batch115.sql,,review batch 115: taught Blind Revenge scales by combo points (needs the build); Revenge enchants count it
 100009,Blink,Uncommon,1178250,standard,,working (audit),,,,,
 272185,Blink and you'll miss it!,Epic,200806,standard,,working (audit),,,,,
 1567110,Blink of the Warden,Epic,200718,standard,,working (audit),,,,,
@@ -2337,7 +2337,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982014,Blood Bugs,Rare,1178785,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: damage part works now, did nothing before"
 1316492,Blood Craze,Rare,1013733,standard,,working (audit),,,,,
 1398197,Blood Horror,Artifact,200093,teaches-ok,,unverified,"review batch 60: teaches Blood Horror (2304516 chain, Metamorphosis form), which now drains and horrifies enemies that hit you while channelling and is immune to stuns, silences and interrupts (live after a restart); rank 5 drains with its own spell",,378-review-batch60.sql,,
-285068,Blood Hunting,Uncommon,202257,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots
+285068,Blood Hunting,Uncommon,202257,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike
 982011,Blood Moon,Rare,1178782,standard,,working (audit),,,,,
 982053,Blood Pounce,Rare,1178822,standard,,working (audit),,,,,
 84472,Blood Rain,Epic,1176108,standard,,working (audit),,,,,
@@ -2441,7 +2441,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 916850,Celestial Focus,Rare,1175740,standard,,working (audit),,,,,
 1316924,Celestial Focus,Rare,1013749,standard,,working (audit),,,,,
 986118,Celestial Fury,Epic,132664,standard,,unverified,review batch 73: Wrath under Nature's Grace gives a stack; an Arcane hit deals the area damage and spends one,,391-review-batch73.sql,,
-1181330,Celestial Power,Legendary,202556,standard,,working (audit),,,,,
+1181330,Celestial Power,Legendary,202556,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Astral Flare counts as Starfire
 1574868,Celestial Replenishment,Epic,200722,scripted,,working (audit),,,,,
 979758,Centered,Epic,1178751,standard,,working (audit),,,,,
 1587114,Centered,Epic,201288,standard,,working (audit),,,,,
@@ -2474,7 +2474,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1590223,Clarity of the Mind,Epic,201016,standard,,working (audit),,,,,
 850100,Clasp of Infinity,Epic,405115,teaches-ok,,working (audit),,,,,
 81217,Cleanse In Flames,Epic,1175970,standard,,working (audit),,,,,
-271210,Cleansing Flames of the Apostate,Epic,200709,standard,,working (audit),,,,,
+271210,Cleansing Flames of the Apostate,Epic,200709,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast
 977761,Clear Mind,Epic,1178621,standard,,working (audit),,,,,
 1585573,Clear Mind,Epic,201241,standard,,working (audit),,,,,
 283753,Clear Mind,Epic,202116,standard,,working (audit),,,,,
@@ -2621,7 +2621,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 990006,Darkened Touch,Epic,1235069,standard,,working (audit),,,,,
 915308,Darkness,Rare,1175718,standard,,working (audit),,,,,
 1315310,Darkness,Rare,1013700,standard,,working (audit),,,,,
-299982,Darkwing Volley,Epic,404166,standard,,working (audit),,,,,
+299982,Darkwing Volley,Epic,404166,standard,,unverified,,,435-review-batch115.sql,,review batch 115: counts Black Widow Strike
 965346,Darting Shadows,Epic,1178503,standard,,unverified,review batch 87: fires after Vanish now; 50% speed as its text says,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 283609,Darting Shadows,Uncommon,202102,standard,,unverified,review batch 87: Reborn Vanish counts; unlisted Rogue cost cut removed,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 852139,Dawn Counter,Rare,404599,teaches-ok,,working (audit),,,,,
@@ -3197,7 +3197,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 783112,Element-bound Wing Clip,Rare,455851,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 783266,Element-bound Wrath,Rare,455927,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 979118,Elemental Anomaly,Epic,132304,standard,,working (audit),,,,,
-284190,Elemental Anomaly,Epic,202154,standard,,working (audit),,,,,
+284190,Elemental Anomaly,Epic,202154,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast
 274673,Elemental Assassin,Epic,201095,standard,,unverified,review batch 47: the Shock buff is used up by the Shock it empowers; 80% per stack against players; needs the build for the PvP part,,365-review-batch47.sql; patches/55-talent-fixes.ps1,,
 1398213,Elemental Blast,Epic,201488,teaches-ok,,unverified,,,424-review-batch105.sql,,review batch 105: the taught copy has its buff script
 965240,Elemental Boon,Uncommon,1178467,standard,,working (audit),,,,,
@@ -3354,8 +3354,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965301,Festering Wound,Legendary,1178486,standard,,working (audit),,,,,
 1570737,Festering Wound,Legendary,200556,standard,,working (audit),,,,,
 979786,Fetch Me Their Bones!,Epic,1178763,standard,,unverified,,,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Talons too; review batch 113: counts the elemental Counters
-1587364,Fetch Me Their Bones!,Epic,201293,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots
-284454,Fetch Me Their Bones!,Epic,202177,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots
+1587364,Fetch Me Their Bones!,Epic,201293,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike
+284454,Fetch Me Their Bones!,Epic,202177,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike
 84709,Fey-born,Epic,1176227,standard,,working (audit),,,,,
 281949,Field Surgeon,Uncommon,201673,scripted,,unverified,review batch 88: only heals that restore health count,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 852323,Field Surgery,Rare,404783,teaches-ok,,working (audit),,,,,
@@ -3365,7 +3365,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979732,Fiery Escape,Epic,1178738,standard,,working (audit),,,,,
 284307,Fiery Escape,Uncommon,202161,standard,,working (audit),,,,,
 982693,Fiery Heroic Leap,Epic,132601,standard,,working (audit),,,,,
-1582821,Fiery Power Well,Rare,201169,standard,,working (audit),,,,,
+1582821,Fiery Power Well,Rare,201169,standard,,unverified,,,435-review-batch115.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too"
 781102,Fighter's Aimed Shot,Rare,455055,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781058,Fighter's Ambush,Rare,455033,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781218,Fighter's Arcane Barrage,Rare,455112,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -3510,7 +3510,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 274470,Fire Watch,Epic,201074,standard,,working (audit),,,,,
 947266,Fire and Brimstone,Rare,1175873,needs-code,,unverified,review batch 30: class script 47266 had no reader (now served in Unit.cpp); the enchant raises the talent only for Incinerate/Searing Pain/Soul Fire/Chaos Bolt (spell_wcme_b30b_fire_and_brimstone_enchant); needs the build,,patches/55-talent-fixes.ps1,,
 965401,Fired Up,Epic,1178514,standard,,working (audit),,,,,
-1585270,Fired Up,Epic,201231,standard,,working (audit),,,,,
+1585270,Fired Up,Epic,201231,standard,,unverified,,,435-review-batch115.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too"
 852384,Firefall,Rare,404844,teaches-ok,,unverified,"review batch 31: the taught spell drops its stars at every rank and ends on form change, loss of control or mount (cancel needs the build)",,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
 982046,Fires of Vengeance,Rare,1178815,standard,,working (audit),,,,,
 850116,Firestorm,Epic,405064,teaches-ok,,working (audit),,,,,
@@ -3643,7 +3643,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982029,Fuel for the Fire,Rare,1178800,standard,,working (audit),,,,,
 852301,Fulmination,Rare,404761,teaches-ok,,working (audit),,,,,
 982149,Furious Shadowburn,Rare,1178912,standard,,working (audit),,,,,
-299022,Furnace Rhythm,Epic,404179,standard,,working (audit),,,,,
+299022,Furnace Rhythm,Epic,404179,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast
 1181280,Fury Unleashed,Legendary,200145,standard,,working (audit),,,,,
 852289,Fury of the Eagle,Rare,404749,teaches-ok,,working (audit),,,,,
 278660,Fury of the King,Epic,202940,standard,,unverified,,,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Rakes too; review batch 113: now counts the elemental Rips
@@ -4108,7 +4108,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 58356,Glyph of Resonating Power,Rare,554167,standard,,working (audit),,,,,
 118508,Glyph of Resonating Power,Uncommon,202812,standard,,working (audit),,,,,
 58364,Glyph of Revenge,Rare,554169,standard,,working (audit),,,,,
-118515,Glyph of Revenge,Uncommon,202814,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Revenges
+118515,Glyph of Revenge,Uncommon,202814,standard,,unverified,,,433-review-batch113.sql; 435-review-batch115.sql,,review batch 113: counts the elemental Revenges; review batch 115: counts Blind Revenge
 54818,Glyph of Rip,Rare,554010,standard,,working (audit),,,,,
 118027,Glyph of Rip,Uncommon,202601,standard,,working (audit),,,,,
 63273,Glyph of Riptide,Rare,554248,standard,,working (audit),,,,,
@@ -4192,7 +4192,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 63270,Glyph of Thunder,Rare,554246,standard,,working (audit),,,,,
 118764,Glyph of Thunder,Uncommon,202898,standard,,working (audit),,,,,
 62132,Glyph of Thunderstorm,Rare,554854,standard,,working (audit),,,,,
-118654,Glyph of Thunderstorm,Uncommon,202861,standard,,working (audit),,,,,
+118654,Glyph of Thunderstorm,Uncommon,202861,standard,,unverified,,,435-review-batch115.sql,,review batch 115: stops Astral Storm's knock back (needs the build)
 63280,Glyph of Totem of Wrath,Rare,554250,scripted,,working (audit),,,,,
 63256,Glyph of Tricks of the Trade,Rare,554243,standard,,working (audit),,,,,
 118755,Glyph of Tricks of the Trade,Uncommon,202894,standard,,working (audit),,,,,
@@ -4620,7 +4620,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852288,Kingsbane,Rare,404748,teaches-ok,,working (audit),,,,,
 274526,Knight of the Eclipse,Epic,201082,standard,,unverified,"review batch 47: the buff (274522) is used by the next Wrath, Starfire or Starsurge and deals 20% more per stack to monsters",,365-review-batch47.sql,,
 1163070,Laceration,Epic,202595,scripted,,working (audit),,,,,
-1567772,Languish,Epic,1013604,scripted,,working (audit),,,,,
+1567772,Languish,Epic,1013604,scripted,,unverified,,,435-review-batch115.sql,,review batch 115: Astral Flare and Astral Plasma count as Starfire and Starsurge
 978755,Languish,Epic,1178718,standard,,working (audit),,,,,
 1567770,Lava Burn,Epic,201487,scripted,,working (audit),,,,,
 951480,Lava Flows,Rare,1175888,standard,,working (audit),,,,,
@@ -5082,7 +5082,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 913705,Precision,Rare,1175686,standard,,working (audit),,,,,
 1313845,Precision,Rare,1013660,standard,,working (audit),,,,,
 1329440,Precision,Rare,1013860,standard,,working (audit),,,,,
-290200,Precision Impact,Epic,202420,scripted,,unverified,"review batch 24: every Fireball, Pyroblast and Meteor copy rolls the reset, which also resets CoA Meteor 2110040 and 500135; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1,,
+290200,Precision Impact,Epic,202420,scripted,,unverified,"review batch 24: every Fireball, Pyroblast and Meteor copy rolls the reset, which also resets CoA Meteor 2110040 and 500135; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1; 435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast
 273639,Predator's Focus,Epic,200977,standard,,working (audit),,,,,
 979713,Predator's Protection,Rare,1178724,standard,,working (audit),,,,,
 273638,Predator's Wrath,Epic,201649,standard,,unverified,"review batch 50: with the build druid Cat Form abilities (not Wrath) add the Nature strike while the buff lasts, half on area hits",,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
@@ -5267,9 +5267,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1181030,Pyroclastic Surprise,Epic,201584,standard,,working (audit),,,,,
 850150,Pyroclysm,Epic,405126,teaches-ok,,working (audit),,,,,
 982048,Pyrolate,Rare,1178817,standard,,working (audit),,,,,
-271544,Pyrolysis,Uncommon,200741,standard,,working (audit),,,,,
-979109,Pyroshot,Epic,132276,standard,,unverified,review batch 51: had no rule; every Pyroblast copy grants 979110; with the build Aimed Shot adds its Fire hit (takes Mortal Shots) and sets off your Living Bomb without removing it,,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
-284161,Pyroshot,Epic,202153,standard,,unverified,"review batch 51: Fiery Shrapnel charges only used by Aimed, Chimera and Kill Shot; with the build they set off your Living Bomb without removing it; CoA Pyroblast copies grant it too",,patches/55-talent-fixes.ps1,,review batch 112: counts the elemental Kill Shots; needs the build
+271544,Pyrolysis,Uncommon,200741,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast (needs the build)
+979109,Pyroshot,Epic,132276,standard,,unverified,review batch 51: had no rule; every Pyroblast copy grants 979110; with the build Aimed Shot adds its Fire hit (takes Mortal Shots) and sets off your Living Bomb without removing it,,369-review-batch51.sql; patches/55-talent-fixes.ps1; 435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast
+284161,Pyroshot,Epic,202153,standard,,unverified,"review batch 51: Fiery Shrapnel charges only used by Aimed, Chimera and Kill Shot; with the build they set off your Living Bomb without removing it; CoA Pyroblast copies grant it too",,patches/55-talent-fixes.ps1; 435-review-batch115.sql,,review batch 112: counts the elemental Kill Shots; needs the build; review batch 115: Arctis counts as Pyroblast
 982050,Pyrothermia,Rare,1178819,standard,,working (audit),,,,,
 850153,Quake,Epic,405011,teaches-ok,,working (audit),,,,,
 81313,Quick Burn,Epic,1176006,standard,,working (audit),,,,,
@@ -5285,7 +5285,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 285839,Raincaller,Epic,202445,standard,,working (audit),,,,,
 982017,Rake and Break,Rare,1178788,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: damage part works now, did nothing before"
 982059,Raking Rend,Rare,1178828,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: damage part works now, did nothing before"
-1570088,Rapid Blinking,Epic,200697,standard,,working (audit),,,,,
+1570088,Rapid Blinking,Epic,200697,standard,,unverified,,,435-review-batch115.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too"
 982095,Rapid Burn,Rare,1178861,standard,,working (audit),,,,,
 934948,Rapid Killing,Rare,1175860,standard,,working (audit),,,,,
 1334949,Rapid Killing,Rare,1013870,standard,,working (audit),,,,,
@@ -5340,12 +5340,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180560,Resurgent Waves,Epic,201511,scripted,,working (audit),,,,,
 982108,Retaliatory Justice,Rare,1178874,standard,,working (audit),,,,,
 1134991,Retribution Mastery,Legendary,1013896,standard,,working (audit),,,,,
-1180680,Revengeful Block,Epic,201532,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Revenges
+1180680,Revengeful Block,Epic,201532,standard,,unverified,,,433-review-batch113.sql; 435-review-batch115.sql,,review batch 113: counts the elemental Revenges; review batch 115: counts Blind Revenge
 299130,Revengeful Sentinel,Epic,9200840,standard,,unverified,,,433-review-batch113.sql,,review batch 113: now counts the elemental Shield Slams
 1316116,Reverberation,Rare,1013713,standard,,working (audit),,,,,
 850141,Reverse Magic,Epic,405077,teaches-ok,,working (audit),,,,,
 948539,Revitalize,Rare,1175885,standard,,live (after restart),"review batch 61: had only a generated proc row that took any periodic effect of yours; now only your Rejuvenation, Wild Growth and Efflorescence ticks (5%), restoring 1% mana, 8 energy and 4 rage",,379-review-batch61.sql,,
-1556004,Revitalizing Revenge,Epic,201324,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Revenges
+1556004,Revitalizing Revenge,Epic,201324,standard,,unverified,,,433-review-batch113.sql; 435-review-batch115.sql,,review batch 113: counts the elemental Revenges; review batch 115: counts Blind Revenge
 982662,Righteous Abjuration,Epic,132596,standard,,working (audit),,,,,
 284782,Righteous Abjuration,Uncommon,202185,standard,,working (audit),,,,,
 965412,Righteous Fire,Uncommon,1178516,standard,,working (audit),,,,,
@@ -5550,7 +5550,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 970161,Snow Storm,Uncommon,1178557,standard,,working (audit),,,,,
 852031,Snowshred,Rare,404491,teaches-ok,,working (audit),,,,,
 1398202,Solar Beam,Artifact,200100,teaches-ok,,unverified,,,427-review-batch108.sql,,review batch 108: awaiting in-game test
-278725,Solar Fury,Epic,202544,standard,,unverified,"review batch 54: the CoA Starfire and Starsurge also grant it (after a restart); with the build Starfire and Starsurge in Lunar Eclipse add one charge (up to 5), and a Wrath (either version) in Solar Eclipse uses one for 50% more damage and 1 sec off Eclipse Blast",,372-review-batch54.sql; patches/55-talent-fixes.ps1,,
+278725,Solar Fury,Epic,202544,standard,,unverified,"review batch 54: the CoA Starfire and Starsurge also grant it (after a restart); with the build Starfire and Starsurge in Lunar Eclipse add one charge (up to 5), and a Wrath (either version) in Solar Eclipse uses one for 50% more damage and 1 sec off Eclipse Blast",,372-review-batch54.sql; patches/55-talent-fixes.ps1; 435-review-batch115.sql,,review batch 115: Astral Flare and Astral Plasma count as Starfire and Starsurge
 850161,Solar Nova,Epic,405018,teaches-ok,,unverified,"review batch 54: teaches Solar Nova; it scales with spell power and attack power, and with the build always crits Undead and Demons",,372-review-batch54.sql; patches/55-talent-fixes.ps1,,
 852238,Solar Strike,Rare,404698,teaches-ok,,unverified,"review batch 54: teaches Solar Strike; with the build spell power and attack power add 4.725% each per combo point instead of full spell power (big cut for spell power builds, as the text says)",,372-review-batch54.sql; patches/55-talent-fixes.ps1,,
 1180480,Soul Erosion,Legendary,201460,standard,,working (audit),,,,,
@@ -5608,12 +5608,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982051,Star Gazer,Rare,1178820,standard,,working (audit),,,,,
 852363,Starburst,Rare,404823,teaches-ok,,working (audit),,,,,
 850197,Starcall,Epic,405017,teaches-ok,,unverified,"review batch 36: teaches Starcall, which now adds half the block value; needs the build",,355-review-batch36.sql; patches/55-talent-fixes.ps1,,
-1181320,Starcaller's Momentum,Epic,202553,standard,,working (audit),,,,,
+1181320,Starcaller's Momentum,Epic,202553,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Astral Flare counts as Starfire
 1316818,Starlight Wrath,Rare,1013740,standard,,working (audit),,,,,
 850123,Starshatter,Epic,405120,teaches-ok,,working (audit),,,,,
 965561,Static Shock,Rare,1178532,standard,,working (audit),,,,,
 982136,Stay Down,Rare,1178900,standard,,working (audit),,,,,
-1583513,Stay Frosty,Epic,201494,scripted,,working (audit),,,,,
+1583513,Stay Frosty,Epic,201494,scripted,,unverified,,,435-review-batch115.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too"
 283073,Stay Frosty,Epic,201877,scripted,,unverified,"review batch 90: Auto Shot counts, used up by Fingers of Frost",,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 414032,Stay Frosty,Epic,1178399,standard,,working (audit),,,,,
 96267,Steady Arcane Blast,Uncommon,1177982,standard,,working (audit),,,,,
@@ -5689,8 +5689,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 97724,Steady Vampiric Touch,Uncommon,1178122,standard,,working (audit),,,,,
 90978,Steady Wrath,Uncommon,1177189,standard,,working (audit),,,,,
 291022,Steed of Glory,Epic,202434,standard,,unverified,"review batch 54: Divine Steed grants immunity to roots and snares (after a restart); with the build each enemy ridden past adds 0.5 sec to the next Avenging Wrath, up to 10 sec, without pulling it",,372-review-batch54.sql; patches/55-talent-fixes.ps1,,
-278130,Stellar Amplification,Epic,202417,standard,,unverified,"review batch 55: the Starsurge mark did nothing; with the build your next 5 Balance damage-over-time ticks on the target deal 45% more",,373-review-batch55.sql; patches/55-talent-fixes.ps1,,
-1181310,Stellar Convergence,Epic,202552,standard,,working (audit),,,,,
+278130,Stellar Amplification,Epic,202417,standard,,unverified,review batch 55: the Starsurge mark did nothing; with the build your next 5 Balance damage-over-time ticks on the target deal 45% more,,373-review-batch55.sql; patches/55-talent-fixes.ps1; 435-review-batch115.sql,,review batch 115: Astral Plasma counts as Starsurge
+1181310,Stellar Convergence,Epic,202552,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Astral Plasma counts as Starsurge
 982039,Still Shadow,Rare,1178809,standard,,working (audit),,,,,
 982022,Stinging Storm,Rare,1178793,standard,,working (audit),,,,,
 982012,Stinging Swarm,Rare,1178783,standard,,working (audit),,,,,
@@ -5895,8 +5895,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 984616,Swirling Maelstrom,Epic,200490,standard,,working (audit),"action table: Lava Lash and Stormstrike, 33%; ; patch 55 batch 2: 5-stack Maelstrom Weapon spend gives a stack",,171-dead-procs-showcase.sql; ,,code part needs the build with patch 55 showcase batch 2
 912281,Sword Specialization,Rare,1175672,standard,,working (audit),,,,,
 979777,Sword and Thunder,Epic,1178760,standard,,working (audit),,,,,
-1587301,Sword and Thunder,Epic,201395,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Revenges
-284435,Sword and Thunder,Epic,202292,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 433-review-batch113.sql,,review batch 113: counts the elemental Revenges
+1587301,Sword and Thunder,Epic,201395,standard,,unverified,,,433-review-batch113.sql; 435-review-batch115.sql,,review batch 113: counts the elemental Revenges; review batch 115: counts Blind Revenge
+284435,Sword and Thunder,Epic,202292,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 433-review-batch113.sql; 435-review-batch115.sql,,review batch 113: counts the elemental Revenges; review batch 115: counts Blind Revenge
 1590816,Sword of Vengeance,Epic,201371,standard,,working (audit),,,,,
 1180790,Symbiotic Nature,Epic,201546,standard,,working (audit),,,,,
 983504,Symbiotic Serendipity,Epic,134866,standard,,working (audit),,,,,
@@ -6443,4 +6443,4 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1398225,Demoralizing Banner,Artifact,403538,teaches-ok,,unverified,"review batch 60: teaches Demoralizing Banner (2305062); no longer stacks with the other banner (live after a restart); with the build you can Intervene to it",,378-review-batch60.sql; patches/55-talent-fixes.ps1,,
 1359089,Improved Spell Reflection,,,,,unverified,,,425-review-batch106.sql,review batch 106: works (untested),
 1398182,Flourish,,,,,unverified,,,427-review-batch108.sql,review batch 108: awaiting in-game test,
-1588872,Blood Hunting,,,,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,review batch 112: unverified; review batch 112: counts the elemental Kill Shots,review batch 113: now counts the elemental Aimed Shots
+1588872,Blood Hunting,,,,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql,review batch 112: unverified; review batch 112: counts the elemental Kill Shots,review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike
