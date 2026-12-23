@@ -24,7 +24,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 955076,Deadly Leap,Epic,1234935,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",283483,004-twin-links-dedup.sql,,
 81503,Desperation,Epic,1176057,needs-code,modifier on a placeholder,unverified,Bloodthirst +33% x missing health fraction (own code; twin link to 1581832 removed); needs the build,,334-review-batch15-finish.sql; patches/55-talent-fixes.ps1,,
 978234,Disciple of the Tides,Legendary,1178699,needs-code,modifier on a placeholder,live,own design scripted (spell_wcme_tidal_disciple; no longer linked to twin 274918),,040-kits-2.sql,,
-81472,Dominant Word: Shield,Legendary,1176049,needs-code,modifier on a placeholder,live,linked to working twin,270561,003-twin-links-close.sql,,
+81472,Dominant Word: Shield,Legendary,1176049,needs-code,modifier on a placeholder,unverified,own effect; no longer linked to its twin,,438-review-batch118.sql,,"review batch 118: own effect, twin link removed; needs the build"
 954252,Dragon Warrior,Legendary,1178447,needs-code,modifier on a placeholder,live,own design scripted (spell_wcme_dragon_warrior; no longer linked to twin 271907),,038-core-handlers-and-visuals.sql,,
 978229,Elemental Assassin,Legendary,1178694,needs-code,modifier on a placeholder,unverified,"works on its own, twin link removed; review batch 47: empowered Shock adds 80% against players; needs the build",,004-twin-links-dedup.sql; patches/55-talent-fixes.ps1,,
 983228,Elemental Equilibrium,Epic,132654,needs-code,modifier on a placeholder,unverified,"review batch 88: own 10% buff, 16 sec limit",1589159,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
@@ -231,7 +231,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982743,Bone Arrow,Epic,132608,needs-code,other placeholder,verified,"teaches spell 284879, as its twin does (wcme_enchant_teach)",852392,006-teach-twins.sql,2026-11-03,pass: damage and debuff
 271778,Built up Thirst,Epic,200765,needs-code,other placeholder,live,action: finishing moves grant Built up Thirst,,007-enchant-actions.sql (part 1),,
 84377,Burst of Thorns,Epic,1176089,needs-code,other placeholder,broken,"teaches spell 1582316, as its twin does (wcme_enchant_teach)",1591036,006-teach-twins.sql,2026-11-03,"buff icon and tooltip only: no armour, mana regen or procs when hit (3 Nov)"
-977940,Demonic Mind,Epic,1178659,needs-code,other placeholder,live (after restart),"teaches spell 1586069, as its twin does (wcme_enchant_teach); Demonic Wounds proc via action table",1591064,006-teach-twins.sql; 171-dead-procs-showcase.sql,2026-11-03,crit buff works; the proc on enemies did not fire
+977940,Demonic Mind,Epic,1178659,needs-code,other placeholder,unverified,"teaches spell 1586069, as its twin does (wcme_enchant_teach); Demonic Wounds proc via action table",1591064,006-teach-twins.sql; 171-dead-procs-showcase.sql; 438-review-batch118.sql,2026-11-03,"crit buff works; the proc on enemies did not fire; review batch 118: healing cut added; not with stances, forms or other Minds"
 1181190,Electric Surge,Epic,201604,needs-code,other placeholder,live,action: Lightning Bolt or Chain Lightning triggers Flurry (the extra charges are not done),,007-enchant-actions.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 271997,Forbidden Dance,Epic,200780,needs-code,other placeholder,live,action: Forbidden Technique grants Forbidden Dance,,007-enchant-actions.sql (part 1),,
 977939,Frozen Mind,Epic,1178658,needs-code,other placeholder,live,"teaches spell 1586047, as its twin does (wcme_enchant_teach)",1591063,006-teach-twins.sql,,
@@ -351,7 +351,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 954235,Chaos Meteor,Epic,1178446,needs-code,transform,partly working,"teaches spell 1584421, as its twin does (wcme_enchant_teach)",1591081,006-teach-twins.sql,2026-11-03,"damage and cast work; no meteor visual, only the ground marker"
 983590,Cleric's Light,Epic,100147,needs-code,transform,unverified,own effect; no longer linked to its twin,,437-review-batch117.sql,,review batch 117: does its own text; no longer teaches the twin's spell
 997076,Curse of the Swamp Witch,Epic,132720,needs-code,transform,verified,"teaches spell 1590319, as its twin does (wcme_enchant_teach)",1591135,006-teach-twins.sql,2026-11-03,pass
-814183,Death Mark,Epic,1178408,needs-code,transform,verified,"teaches spell 283169, as its twin does (wcme_enchant_teach)",852344,006-teach-twins.sql,2026-11-03,pass
+814183,Death Mark,Epic,1178408,needs-code,transform,unverified,"teaches spell 283169, as its twin does (wcme_enchant_teach)",852344,006-teach-twins.sql; 438-review-batch118.sql,2026-11-03,pass; review batch 118: no longer breaks the target's stealth
 954081,Deconstruction,Epic,1178439,needs-code,transform,live,teaches working Deconstruct (954082) instead (transform),,008-teach-namesakes.sql,,
 997082,Desolate Wind Bolt,Epic,132680,needs-code,transform,live,teaches working Desolate Wind Bolt (997083) instead (transform),,008-teach-namesakes.sql,,
 997121,Devastating Pound,Epic,134871,needs-code,transform,live,teaches working Devastating Pound (997476) instead (transform),,008-teach-namesakes.sql,,
@@ -1654,7 +1654,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 94004,Brutal Lightning Bolt,Uncommon,1177760,missing,,live,"new spell, named targets: critical strike damage of Lightning Bolt, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 94005,Accurate Lightning Bolt,Uncommon,1177761,missing,,live,"new spell, named targets: hit chance of Lightning Bolt, 4%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 94012,Focused Lightning Bolt,Uncommon,1177762,missing,,live,"new spell, named targets: bonus scaling of Lightning Bolt, 3%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-94018,Powerful Holy Nova,Uncommon,1177763,missing,,live,"new spell, named targets: damage of Holy Nova, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
+94018,Powerful Holy Nova,Uncommon,1177763,missing,,unverified,"new spell, named targets: damage of Holy Nova, 2%",,011-missing-named-targets.sql; 438-review-batch118.sql,,"spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 118: also raises Dark Transfusion, needs a test"
 94023,Critical Holy Nova,Uncommon,1177765,missing,,live,"new spell, named targets: critical strike chance of Holy Nova, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 94029,Concentrated Holy Nova,Uncommon,1177766,missing,,live,"new spell, named targets: mana cost of Holy Nova, 5%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 94030,Brutal Holy Nova,Uncommon,1177767,missing,,live,"new spell, named targets: critical strike damage of Holy Nova, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
@@ -2275,7 +2275,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 272854,Battle Fatigue,Epic,200893,standard,,working (audit),,,,,
 270704,Battle Fervor,Epic,201612,standard,,working (audit),,,,,
 270272,Battlemage,Epic,201399,standard,,unverified,,,435-review-batch115.sql,,"review batch 115: also counts Temporal Blast, Divine Blast, Cauterizing Fire and Hydricles (needs the build)"
-982101,Be Still and Die,Rare,1178867,standard,,working (audit),,,,,
+982101,Be Still and Die,Rare,1178867,standard,,unverified,,,438-review-batch118.sql,,"review batch 118: Execute bonus works, needs a test"
 852300,Beam of Hatred,Rare,404760,teaches-ok,,working (audit),,,,,
 81126,Bear Attack,Epic,1175940,standard,,working (audit),,,,,
 281383,Bear Attack,Epic,201918,standard,,working (audit),,,,,
@@ -2642,11 +2642,11 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965290,Deadly Aim,Epic,1178479,standard,,working (audit),,,,,
 1584972,Deadly Aim,Epic,201222,standard,,working (audit),,,,,
 283547,Deadly Aim,Epic,202095,standard,,working (audit),,,,,
-272353,Deadly Bite,Epic,200834,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters; needs build
+272353,Deadly Bite,Epic,200834,standard,,unverified,,,433-review-batch113.sql; 438-review-batch118.sql,,"review batch 113: counts the elemental Counters; needs build; review batch 118: Legendary Savage Blade and triggered hits count, needs a test"
 1570482,Deadly Instinct,Epic,200543,scripted,,working (audit),,,,,
 272362,Deadly Instinct,Epic,200832,scripted,,unverified,"review batch 25: buff 272361 damage bonus via bonus rules (core ignores its spellmods), charges spent by Counterattack/Mongoose Bite; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
 283483,Deadly Leap,Epic,202090,standard,,working (audit),,,,,
-852344,Death Mark,Rare,404804,teaches-ok,,working (audit),,,,,
+852344,Death Mark,Rare,404804,teaches-ok,,unverified,,,438-review-batch118.sql,,review batch 118: no longer breaks the target's stealth
 982106,Death Sentence,Rare,1178872,standard,,working (audit),,,,,
 982127,Death Strangle,Rare,1178892,standard,,working (audit),,,,,
 84455,Death or Glory,Epic,1176103,standard,,unverified,"review batch 34: had no rule, proc data or binding (did nothing); now rule 200 on effects 0 and 2 for every Last Stand copy, proc row and binding",,353-review-batch34.sql,,
@@ -2663,9 +2663,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84551,Dedicated Destruction,Rare,1176134,standard,,working (audit),,,,,
 982008,Deep Cuts,Rare,1178779,standard,,working (audit),,,,,
 1312867,Deep Wounds,Rare,1013647,standard,,unverified,"review batch 67: the bleed can now crit with a single two-handed weapon for holders of this enchant too (CalcPeriodicCritChance rule); class mask Warrior, so not offered to Heroes; needs the build",,patches/55-talent-fixes.ps1,,
-997119,Defense of Thundarian,Epic,134870,standard,,working (audit),,,,,
+997119,Defense of Thundarian,Epic,134870,standard,,unverified,,,438-review-batch118.sql,,review batch 118: now works in full
 1590423,Defense of Thundarian,Epic,201831,standard,,working (audit),,,,,
-285753,Defense of Thundarian,Epic,404152,standard,,working (audit),,,,,
+285753,Defense of Thundarian,Epic,404152,standard,,unverified,,,438-review-batch118.sql,,review batch 118: counts off hand and Stormstrike copies
 1143163,Defense of the Turtle,Artifact,1013908,teaches-ok,,working (audit),,,,,
 975910,Defensive Shadow Dance,Uncommon,1178604,standard,,working (audit),,,,,
 276633,Defias Tactics,Epic,201639,standard,,working (audit),,,,,
@@ -2688,7 +2688,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 781924,Demonic Bloodthirst,Rare,455376,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 918706,Demonic Brutality,Rare,1175772,standard,,working (audit),,,,,
 1318707,Demonic Brutality,Rare,1013791,standard,,working (audit),,,,,
-954649,Demonic Burst,Epic,132134,standard,,working (audit),,,,,
+954649,Demonic Burst,Epic,132134,standard,,unverified,,,438-review-batch118.sql,,review batch 118: now works
 782070,Demonic Chain Lightning,Rare,455449,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782058,Demonic Chaos Bolt,Rare,455443,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782006,Demonic Chimera Shot,Rare,455417,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -2760,7 +2760,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 782136,Demonic Living Bomb,Rare,455481,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 783363,Demonic Mangle,Rare,200034,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781974,Demonic Maul,Rare,455401,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-852357,Demonic Mind,Rare,404817,teaches-ok,,working (audit),,,,,
+852357,Demonic Mind,Rare,404817,teaches-ok,,unverified,,,438-review-batch118.sql,,"review batch 118: not with stances, forms or other Minds"
 782088,Demonic Mind Blast,Rare,455458,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782092,Demonic Mind Flay,Rare,455460,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781910,Demonic Mongoose Bite,Rare,455370,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -2825,7 +2825,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1568216,Deranged Druid,Legendary,200888,standard,,working (audit),,,,,
 410402,Desecration,Rare,132078,standard,,working (audit),,,,,
 1581832,Desperation,Epic,201142,standard,,working (audit),,,,,
-850171,Destabilize Time,Epic,405128,teaches-ok,,working (audit),,,,,
+850171,Destabilize Time,Epic,405128,teaches-ok,,unverified,,,438-review-batch118.sql,,review batch 118: recast keeps the stacks
 1134964,Destruction Mastery,Legendary,1013875,standard,,working (audit),,,,,
 1317918,Destructive Reach,Rare,1013773,standard,,working (audit),,,,,
 1571793,Devastating Blademaster,Epic,201432,standard,,working (audit),,,,,
@@ -2854,7 +2854,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852454,Divine Barrage,Rare,404914,teaches-ok,,working (audit),,,,,
 852453,Divine Blast,Rare,404913,teaches-ok,,working (audit),,,,,
 271483,Divine Circle,Epic,200739,scripted,,unverified,review batch 88: the Reborn Circle of Healing uses the buff up too,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
-852396,Divine Dash,Rare,404856,teaches-ok,,working (audit),,,,,
+852396,Divine Dash,Rare,404856,teaches-ok,,unverified,,,438-review-batch118.sql,,review batch 118: heal grows with spell power
 283555,Divine Efficiency,Uncommon,202286,standard,,working (audit),,,,,
 299956,Divine Ferocity,Epic,404160,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters
 982069,Divine Flare,Rare,1178838,standard,,working (audit),,,,,
@@ -2872,7 +2872,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 947562,Divine Providence,Rare,1175877,standard,,working (audit),,,,,
 965421,Divine Purpose,Legendary,1178518,standard,,working (audit),,,,,
 1180910,Divine Reprieve,Epic,201569,standard,,working (audit),,,,,
-277920,Divine Reset,Epic,202402,standard,,working (audit),,,,,
+277920,Divine Reset,Epic,202402,standard,,unverified,,,438-review-batch118.sql,,review batch 118: bonus kept for the next Divine Storm
 1554923,Divine Resurgence,Epic,1013601,standard,,working (audit),,,,,
 1398258,Divine Sacrifice,Epic,200166,teaches-ok,,working (audit),,,,,
 1398178,Divine Star,Legendary,200072,teaches-ok,,working (audit),,,,,
@@ -2880,7 +2880,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1320266,Divine Strength,Rare,1013834,standard,,working (audit),,,,,
 1571260,Divine Symmetry,Epic,200584,standard,,working (audit),,,,,
 1363650,Divinity,Rare,1013981,standard,,unverified,review batch 99: idle while the talent is known (its healing done was added on top); needs the build,,418-review-batch99.sql; patches/55-talent-fixes.ps1,,
-270561,Dominant Word: Shield,Epic,201426,standard,,working (audit),,,,,
+270561,Dominant Word: Shield,Epic,201426,standard,,unverified,,,438-review-batch118.sql,,review batch 118: copies of Penance and Holy Fire count; needs the build
 979721,Don't Make Me Angry,Rare,1178730,standard,,working (audit),,,,,
 1180490,Doomcaller's Wrath,Epic,201455,standard,,working (audit),,,,,
 271596,Doomhammer's Fury,Epic,200751,standard,,working (audit),,,,,
@@ -4288,7 +4288,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84689,Hallowed Flames,Epic,1176217,standard,,working (audit),,,,,
 1398211,Halo,Legendary,200111,teaches-ok,,working (audit),,,,,
 982120,Hammer from the Shadows,Rare,1178885,standard,,working (audit),,,,,
-982102,Hammer of Penance,Rare,1178868,standard,,working (audit),,,,,
+982102,Hammer of Penance,Rare,1178868,standard,,unverified,,,438-review-batch118.sql,,"review batch 118: Penance bonus works, needs a test"
 273953,Hammer of Storms,Epic,201004,scripted,,working (audit),,,,,
 982110,Hammer of the Righteous,Rare,1178876,standard,,working (audit),,,,,
 852282,Hammer the Gap,Rare,404742,teaches-ok,,working (audit),,,,,
@@ -4353,7 +4353,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982079,Holy Breath,Rare,1178848,standard,,working (audit),,,,,
 977933,Holy Chains,Epic,1178657,standard,,working (audit),,,,,
 982103,Holy Expulsion,Rare,1178869,standard,,working (audit),,,,,
-982067,Holy Flare,Rare,1178836,standard,,working (audit),,,,,
+982067,Holy Flare,Rare,1178836,standard,,unverified,,,438-review-batch118.sql,,review batch 118: raises Holy Nova and Dark Transfusion against targets in your Flare
 500196,Holy Guardian,Uncommon,1178948,standard,,working (audit),,,,,
 997117,Holy Hammer Nova,Epic,134853,standard,,working (audit),,,,,
 966051,Holy Harmony,Rare,1178538,standard,,working (audit),,,,,
@@ -5234,7 +5234,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1181090,Promise of Renewal,Epic,201591,standard,,working (audit),,,,,
 275427,Prophet of Wrath,Epic,201190,scripted,,working (audit),,,,,
 979796,Prophet of Wrath,Legendary,1178765,standard,,working (audit),,,,,
-270632,Prophetic Focus,Epic,202381,standard,,working (audit),,,,,
+270632,Prophetic Focus,Epic,202381,standard,,unverified,,,438-review-batch118.sql,,review batch 118: copies of Penance and Holy Fire count; needs the build
 1134989,Protection Mastery,Legendary,1013894,standard,,working (audit),,,,,
 1134996,Protection Mastery,Legendary,1013899,standard,,working (audit),,,,,
 957873,Protector of the Pack,Rare,1175913,standard,,working (audit),,,,,
@@ -5730,7 +5730,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852032,Stormshred,Rare,404492,teaches-ok,,working (audit),,,,,
 84537,Strength in Faith,Rare,1176120,standard,,working (audit),,,,,
 966050,Strengthened Soul,Rare,1178537,standard,,working (audit),,,,,
-982076,Stroll to Boom,Rare,1178845,standard,,working (audit),,,,,
+982076,Stroll to Boom,Rare,1178845,standard,,unverified,,,438-review-batch118.sql,,"review batch 118: Explosive Trap bonus works, needs a test"
 81259,Stupefied,Epic,1175984,standard,,working (audit),,,,,
 281643,Stupefied,Epic,201950,standard,,working (audit),,,,,
 982150,Stygiophobia,Rare,1178913,standard,,working (audit),,,,,
