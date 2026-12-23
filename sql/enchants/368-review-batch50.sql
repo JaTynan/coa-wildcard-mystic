@@ -14,9 +14,9 @@
 --    and use a charge on live too. Every damaging one is bound.
 -- 3. Pestilent Reprisal (talent 14332, 299974; Mystic Enchant 4827): rule 200 lets the CoA Obliterates grant the buff
 --    (299975) too. With the build the next Counterattack (stock and CoA ranks) that hits while it is up uses it and
---    deals its percent more per disease of yours on the target. Assumed: Counterattack only, as the text names it; the
---    separately named Counter variants (Flame, Frost, Storm, Shadow, Dawn and Aether Counter, 911740-911840) are left
---    out.
+--    deals its percent more per disease of yours on the target. The Counters
+--    (Flame, Frost, Storm, Shadow, Dawn and Aether Counter, 911740-911846), which use Counterattack's modifiers, are
+--    bound in file 433 (batch 113).
 -- 4. Plagueblade Technique (talent 43125, 288970; Mystic Enchant 4307): it had no proc row and fired on every melee
 --    ability; now only Plague Strike hits apply Plagueblade (288971). With the build each stack raises the poison and
 --    disease damage you deal to that target by its amount.

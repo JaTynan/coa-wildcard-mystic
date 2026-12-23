@@ -1,7 +1,8 @@
 -- Ability review batch 58 (21 Dec 2026), group A: CODE-NEW rows. Paraphrased; no tooltip text. The scripts named here
 -- come with the next server build (patch 55's batch 58 group A section); until then their bindings are only logged.
 -- 1. Whirling Bladestorm (talent 37371, 283499 and Mystic Enchant 1693202; Mystic Enchant 3544, 955112; the 1584801
---    copy): while any Bladestorm (46924, 1146924, 1246924, 760336, 760342) is up, the holder runs faster (283503,
+--    copy): while any Bladestorm (46924, 1146924, 1246924, 760336, 760342;
+--    the six Blades, 913432 to 913447, since batch 113) is up, the holder runs faster (283503,
 --    955116, 1584805, through aura links; live after a restart): 35%, and 30% for the 3544 copy, as its own text
 --    says (its buff 955116 is copied with that value). The core's rule that cast the knock-up once at the
 --    Bladestorm cast (at the warrior or nobody) is turned off (chance 0). With the build every player a Bladestorm
@@ -47,9 +48,12 @@ UPDATE `coa_mystic_enchant_proc` SET `chance` = 0 WHERE `enchant_spell` = 283053
 
 DELETE FROM `coa_mystic_enchant_aura_link` WHERE `enchant_spell` IN (283499, 955112, 1584801, 273637);
 INSERT INTO `coa_mystic_enchant_aura_link` (`enchant_spell`, `aura`, `grant_spell`, `comment`) VALUES
-(283499, '46924 1146924 1246924 760336 760342', 283503, 'WCME: Whirling Bladestorm, faster while Bladestorm lasts'),
-(955112, '46924 1146924 1246924 760336 760342', 955116, 'WCME: Whirling Bladestorm (3544), faster while Bladestorm lasts'),
-(1584801, '46924 1146924 1246924 760336 760342', 1584805, 'WCME: Whirling Bladestorm (1584801), faster in Bladestorm'),
+(283499, '46924 1146924 1246924 760336 760342 913432 913435 913438 913441 913444 913447',
+    283503, 'WCME: Whirling Bladestorm, faster while Bladestorm lasts'),
+(955112, '46924 1146924 1246924 760336 760342 913432 913435 913438 913441 913444 913447',
+    955116, 'WCME: Whirling Bladestorm (3544), faster while Bladestorm lasts'),
+(1584801, '46924 1146924 1246924 760336 760342 913432 913435 913438 913441 913444 913447',
+    1584805, 'WCME: Whirling Bladestorm (1584801), faster in Bladestorm'),
 (273637, '273632', 273640, 'WCME: Wrathful Strikes, the next Wrath is instant while the buff lasts');
 
 DELETE FROM `spell_dbc` WHERE `ID` IN (283055, 414024, 273632, 273640, 1190631, 1190632, 955116);

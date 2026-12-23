@@ -269,3 +269,17 @@ def backstab_text(client_text):
 
 TEXTS.update({spell: {170: shred_text} for spell in SHREDS})
 TEXTS.update({spell: {170: backstab_text} for spell in BACKSTABS})
+
+# The elemental Revenges and Shadow Counter (review batch 113): one sentence of each text called the ability by another
+# name; it says the ability's own name now.
+REVENGE_NAMES = {910780: ('Burning Vengeance', 'Flame Revenge'), 910800: ('Icy Vengeance', 'Rime Revenge'),
+                 910820: ('Storming Vengeance', 'Storm Revenge'), 910840: ('Dark Vengeance', 'Dusk Revenge'),
+                 910860: ('Righteous Vengeance', 'Dawn Revenge'), 910880: ('Arcane Vengeance', 'Aether Revenge')}
+
+
+def own_name(old, new):
+    return lambda client_text: replace_once(client_text, old, new)
+
+
+TEXTS.update({first + rank: {170: own_name(*names)} for first, names in REVENGE_NAMES.items() for rank in range(9)})
+TEXTS.update({spell: {170: own_name('Void Counter', 'Shadow Counter')} for spell in range(911800, 911807)})

@@ -92,7 +92,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977906,Blood and Guts,Legendary,1178650,needs-code,other placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",273885,004-twin-links-dedup.sql,,
 274209,Dark Surgeon,Epic,201045,needs-code,other placeholder,unverified,review batch 25: finishers apply Surgical Treatment per combo point; wrong twin link removed; needs the build,,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
 965292,Deadly Bite,Legendary,1178480,needs-code,other placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",272353,004-twin-links-dedup.sql,,
-977864,Demolisher,Legendary,1178642,needs-code,other placeholder,live,own design scripted (spell_wcme_demolisher; no longer linked to twin 273786),,029-medium-legendaries-6.sql,,
+977864,Demolisher,Legendary,1178642,needs-code,other placeholder,unverified,own design scripted (spell_wcme_demolisher; no longer linked to twin 273786),,029-medium-legendaries-6.sql; 433-review-batch113.sql,,review batch 113: counts the elemental Ripostes; needs build
 81111,Forked Lightning,Epic,1175934,needs-code,other placeholder,live,linked to working twin,1579746,003-twin-links-close.sql,,
 281363,Forked Lightning,Epic,201916,needs-code,other placeholder,live,linked to working twin,1579746,003-twin-links-close.sql,,
 284205,Freezing Blood,Epic,201742,needs-code,other placeholder,live,linked to working twin,979135,003-twin-links-close.sql,,
@@ -239,7 +239,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977954,Light of Justice,Epic,1234937,needs-code,other placeholder,live,"teaches spell 1586113, as its twin does (wcme_enchant_teach)",1591065,006-teach-twins.sql,,
 979775,Molten Mind,Epic,1178759,needs-code,other placeholder,live,"teaches spell 1587280, as its twin does (wcme_enchant_teach)",1591069,006-teach-twins.sql,,
 990287,Neltharion's Legacy,Epic,201559,needs-code,other placeholder,live,"teaches spell 278005, as its twin does (wcme_enchant_teach)",278010,006-teach-twins.sql,,
-982375,Nesingwary's Big Game Shot,Epic,132420,needs-code,other placeholder,live,action: Aimed Shot on a Hunter's Marked target grants Hunting,,007-enchant-actions.sql (part 1),,
+982375,Nesingwary's Big Game Shot,Epic,132420,needs-code,other placeholder,unverified,action: Aimed Shot on a Hunter's Marked target grants Hunting,,007-enchant-actions.sql (part 1); 433-review-batch113.sql,,review batch 113: now counts the elemental Aimed Shots
 979778,Nimble Mind,Epic,1178761,needs-code,other placeholder,live,"teaches spell 1587322, as its twin does (wcme_enchant_teach)",1591070,006-teach-twins.sql,,
 84410,Psychic Barrage,Epic,1176097,needs-code,other placeholder,live,"teaches spell 1582524, as its twin does (wcme_enchant_teach)",1591084,006-teach-twins.sql,,
 284475,Quick on Your Feet,Epic,201749,needs-code,other placeholder,live,"action: Heroic Leap, Colossus Smash or Warbreaker grants Quick on Your Feet",,007-enchant-actions.sql (part 1),,
@@ -470,7 +470,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977870,Mana Fiend,Legendary,1178643,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 979113,Poison Bomb,Epic,132278,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1316975,Predatory Strikes,Rare,1013755,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-986052,Relentless,Legendary,1178930,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+986052,Relentless,Legendary,1178930,needs-code,proc on a placeholder,unverified,,,433-review-batch113.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 113: counts the elemental Shield Slams after the build"
 288807,Runic Defense,Uncommon,404422,needs-code,proc on a placeholder,unverified,review batch 19: proc row + Death Rune and free Death Strike scripts; needs the build,,337-review-batch19.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81415,Swashbuckler: Shocktrooper,Epic,1176029,needs-code,proc on a placeholder,unverified,review batch 91: works in warrior stances and Stealth (next build),,409-review-batch91.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 912326,Sweeping Swings,Epic,1178416,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -597,7 +597,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1318693,Improved Healthstone,Rare,1013787,needs-code,modifier on a placeholder,unverified,"review batch 69: Create Healthstone and every Soulwell read the enchant as rank 2 (highest warlock dummy aura, icon 284); needs the build",,patches/55-talent-fixes.ps1,,
 918182,Improved Life Tap,Rare,1175767,needs-code,modifier on a placeholder,unverified,,,patches/55-talent-fixes.ps1,,review batch 104: adds 5% per copy to the talent (needs the build)
 1318183,Improved Life Tap,Rare,1013781,needs-code,modifier on a placeholder,unverified,,,patches/55-talent-fixes.ps1,,review batch 104: its 20% is read by Life Tap; mana in every stance with the build
-977915,Instigator,Uncommon,1178651,needs-code,modifier on a placeholder,broken,,,,,
+977915,Instigator,Uncommon,1178651,needs-code,modifier on a placeholder,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Ripostes
 1181340,Iron Guard,Epic,202565,needs-code,modifier on a placeholder,broken,,,,,
 985078,Lightforged Weapon,Rare,1178918,needs-code,modifier on a placeholder,broken,,,,,
 81506,Lingering Death,Epic,1176059,needs-code,modifier on a placeholder,broken,,,,,
@@ -609,7 +609,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1572260,Predator's Wrath: Wrathful Strikes,Legendary,200908,needs-code,modifier on a placeholder,broken,,,,,
 273801,Ready to Demolish!,Epic,200992,needs-code,modifier on a placeholder,unverified,"review batch 22: a full Demolish spend grants the Expose Armor, Counterattack and Mongoose Bite empowerments; needs the build",,340-review-batch22.sql; patches/55-talent-fixes.ps1,,
 81395,Sacred Rites,Rare,1176018,needs-code,modifier on a placeholder,broken,,,,,
-1556008,Savage Momentum,Epic,200950,needs-code,modifier on a placeholder,broken,,,,,
+1556008,Savage Momentum,Epic,200950,needs-code,modifier on a placeholder,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Aimed Shots after the build
 282078,Shadow Word: Helpless Death,Uncommon,404417,needs-code,modifier on a placeholder,broken,,,,,
 985075,Shadowforged Weapon,Rare,1178917,needs-code,modifier on a placeholder,broken,,,,,
 281485,Shooting Stars,Epic,201931,needs-code,modifier on a placeholder,broken,,,,,
@@ -702,7 +702,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979106,Cobra Combo,Epic,132273,needs-code,proc on a placeholder,unverified,review batch 87: guardian ghouls and enslaved creatures count,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 284148,Cobra Combo,Epic,202152,needs-code,proc on a placeholder,unverified,review batch 87: guardian ghouls and enslaved creatures count,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 285859,Consumed By Shadows,Uncommon,202219,needs-code,proc on a placeholder,broken,,,,,
-1181300,Controlled Aggression,Epic,200161,needs-code,proc on a placeholder,broken,,,,,
+1181300,Controlled Aggression,Epic,200161,needs-code,proc on a placeholder,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Revenges; needs build; review batch 113: counts the elemental Shield Slams after the build
 1575124,Critical Time,Epic,200729,needs-code,proc on a placeholder,broken,,,,,
 982806,Curse of Arugal,Legendary,132619,needs-code,proc on a placeholder,broken,,,,,
 977856,Deadly Combo,Epic,1178640,needs-code,proc on a placeholder,broken,,,,,
@@ -730,7 +730,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1356344,Lock and Load,Rare,1013968,needs-code,proc on a placeholder,unverified,"review batch 98: own chances, 100% on traps, 6% on trap and Black Arrow damage, 22 sec; no ammo with the build",,417-review-batch98.sql; patches/55-talent-fixes.ps1,,
 1348412,Master Shapeshifter,Rare,1013915,needs-code,proc on a placeholder,unverified,"review batch 85: Moonkin Form now raises all spell damage, Cat Form also spell crit",,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
 1180590,Moon's Wrath,Epic,201515,needs-code,proc on a placeholder,broken,,,,,
-983600,Ol' Bloodsurge,Epic,134890,needs-code,proc on a placeholder,broken,,,,,
+983600,Ol' Bloodsurge,Epic,134890,needs-code,proc on a placeholder,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters; needs build
 281411,Overload Mastery,Epic,201922,needs-code,proc on a placeholder,unverified,review batch 89: Lightning Overload hits count,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 983475,Party Recuperation,Epic,134867,needs-code,proc on a placeholder,broken,,,,,
 287852,Photosynthesis,Epic,202387,needs-code,proc on a placeholder,unverified,review batch 90: any class's Nature heal over time counts,,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
@@ -1164,9 +1164,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 88432,Concentrated Chain Heal,Uncommon,1176557,missing,,live (after restart),"new spell: mana cost of Chain Heal, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 88441,Focused Chain Heal,Uncommon,1176558,missing,,live (after restart),"new spell: bonus scaling of Chain Heal, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 88458,Concentrated Aquatic Form,Uncommon,1176559,missing,,live (after restart),"new spell: mana cost of Aquatic Form, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-88486,Accurate Rip,Uncommon,1176561,missing,,live,"new spell, named targets: hit chance of Rip, 4%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-88492,Accrual Rip,Uncommon,1176562,missing,,live,"new spell, named targets: damage over time of Rip, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-88493,Focused Rip,Uncommon,1176563,missing,,live,"new spell, named targets: bonus scaling of Rip, 3%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
+88486,Accurate Rip,Uncommon,1176561,missing,,unverified,"new spell, named targets: hit chance of Rip, 4%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: now counts the elemental Rips
+88492,Accrual Rip,Uncommon,1176562,missing,,unverified,"new spell, named targets: damage over time of Rip, 2%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: now counts the elemental Rips
+88493,Focused Rip,Uncommon,1176563,missing,,unverified,"new spell, named targets: bonus scaling of Rip, 3%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: now counts the elemental Rips
 88499,Powerful Claw,Uncommon,1176564,missing,,live (after restart),"new spell: damage of Claw, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 88504,Critical Claw,Uncommon,1176566,missing,,live (after restart),"new spell: critical strike chance of Claw, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 88511,Brutal Claw,Uncommon,1176567,missing,,live (after restart),"new spell: critical strike damage of Claw, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
@@ -1460,12 +1460,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 91838,Quick Create Firestone,Uncommon,1177534,missing,,live (after restart),"new spell: casting time of Create Firestone, 1%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 91841,Concentrated Create Firestone,Uncommon,1177535,missing,,live (after restart),"new spell: mana cost of Create Firestone, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 91867,Concentrated Sentry Totem,Uncommon,1177536,missing,,live,"new spell, named targets: mana cost of Sentry Totem, 16%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-91908,Powerful Revenge,Uncommon,1177538,missing,,live,"new spell, named targets: damage of Revenge, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-91913,Critical Revenge,Uncommon,1177540,missing,,live,"new spell, named targets: critical strike chance of Revenge, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-91917,Hasty Revenge,Uncommon,1177541,missing,,live,"new spell, named targets: cooldown of Revenge, 0.33 sec",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-91920,Brutal Revenge,Uncommon,1177542,missing,,live,"new spell, named targets: critical strike damage of Revenge, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-91921,Accurate Revenge,Uncommon,1177543,missing,,live,"new spell, named targets: hit chance of Revenge, 4%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-91928,Focused Revenge,Uncommon,1177544,missing,,live,"new spell, named targets: bonus scaling of Revenge, 3%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
+91908,Powerful Revenge,Uncommon,1177538,missing,,unverified,"new spell, named targets: damage of Revenge, 2%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: counts the elemental Revenges
+91913,Critical Revenge,Uncommon,1177540,missing,,unverified,"new spell, named targets: critical strike chance of Revenge, 2%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: counts the elemental Revenges
+91917,Hasty Revenge,Uncommon,1177541,missing,,unverified,"new spell, named targets: cooldown of Revenge, 0.33 sec",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: counts the elemental Revenges
+91920,Brutal Revenge,Uncommon,1177542,missing,,unverified,"new spell, named targets: critical strike damage of Revenge, 2%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: counts the elemental Revenges
+91921,Accurate Revenge,Uncommon,1177543,missing,,unverified,"new spell, named targets: hit chance of Revenge, 4%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: counts the elemental Revenges
+91928,Focused Revenge,Uncommon,1177544,missing,,unverified,"new spell, named targets: bonus scaling of Revenge, 3%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: counts the elemental Revenges
 91960,Powerful Eviscerate,Uncommon,1177545,missing,,live,"new spell, named targets: damage of Eviscerate, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 91965,Critical Eviscerate,Uncommon,1177547,missing,,live,"new spell, named targets: critical strike chance of Eviscerate, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 91972,Brutal Eviscerate,Uncommon,1177548,missing,,live,"new spell, named targets: critical strike damage of Eviscerate, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
@@ -1768,12 +1768,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 95540,Accurate Bloodthirst,Uncommon,1177889,missing,,live,"new spell, named targets: hit chance of Bloodthirst, 4%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 95547,Focused Bloodthirst,Uncommon,1177890,missing,,live,"new spell, named targets: bonus scaling of Bloodthirst, 3%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 95562,Hasty Spell Reflection,Uncommon,1177891,missing,,live (after restart),"new spell: cooldown of Spell Reflection, 0.5 sec",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-95579,Powerful Shield Slam,Uncommon,1177892,missing,,live,"new spell, named targets: damage of Shield Slam, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-95584,Critical Shield Slam,Uncommon,1177894,missing,,live,"new spell, named targets: critical strike chance of Shield Slam, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-95588,Hasty Shield Slam,Uncommon,1177895,missing,,live,"new spell, named targets: cooldown of Shield Slam, 0.33 sec",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-95591,Brutal Shield Slam,Uncommon,1177896,missing,,live,"new spell, named targets: critical strike damage of Shield Slam, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-95592,Accurate Shield Slam,Uncommon,1177897,missing,,live,"new spell, named targets: hit chance of Shield Slam, 4%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-95599,Focused Shield Slam,Uncommon,1177898,missing,,live,"new spell, named targets: bonus scaling of Shield Slam, 3%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
+95579,Powerful Shield Slam,Uncommon,1177892,missing,,unverified,"new spell, named targets: damage of Shield Slam, 2%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: now counts the elemental Shield Slams
+95584,Critical Shield Slam,Uncommon,1177894,missing,,unverified,"new spell, named targets: critical strike chance of Shield Slam, 2%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: now counts the elemental Shield Slams
+95588,Hasty Shield Slam,Uncommon,1177895,missing,,unverified,"new spell, named targets: cooldown of Shield Slam, 0.33 sec",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: now counts the elemental Shield Slams
+95591,Brutal Shield Slam,Uncommon,1177896,missing,,unverified,"new spell, named targets: critical strike damage of Shield Slam, 2%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: now counts the elemental Shield Slams
+95592,Accurate Shield Slam,Uncommon,1177897,missing,,unverified,"new spell, named targets: hit chance of Shield Slam, 4%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: now counts the elemental Shield Slams
+95599,Focused Shield Slam,Uncommon,1177898,missing,,unverified,"new spell, named targets: bonus scaling of Shield Slam, 3%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: now counts the elemental Shield Slams
 95605,Powerful Hammer of Wrath,Uncommon,1177899,missing,,live (after restart),"new spell: damage of Hammer of Wrath, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 95610,Critical Hammer of Wrath,Uncommon,1177901,missing,,live (after restart),"new spell: critical strike chance of Hammer of Wrath, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 95614,Hasty Hammer of Wrath,Uncommon,1177902,missing,,live (after restart),"new spell: cooldown of Hammer of Wrath, 0.33 sec",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
@@ -1797,13 +1797,13 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 95851,Brutal Deadly Throw,Uncommon,1177921,missing,,live (after restart),"new spell: critical strike damage of Deadly Throw, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 95852,Accurate Deadly Throw,Uncommon,1177922,missing,,live (after restart),"new spell: hit chance of Deadly Throw, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 95859,Focused Deadly Throw,Uncommon,1177923,missing,,live (after restart),"new spell: bonus scaling of Deadly Throw, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-95865,Powerful Aimed Shot,Uncommon,1177924,missing,,live,"new spell, named targets: damage of Aimed Shot, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-95870,Critical Aimed Shot,Uncommon,1177926,missing,,live,"new spell, named targets: critical strike chance of Aimed Shot, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-95874,Hasty Aimed Shot,Uncommon,1177927,missing,,live,"new spell, named targets: cooldown of Aimed Shot, 0.5 sec",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-95876,Concentrated Aimed Shot,Uncommon,1177928,missing,,live,"new spell, named targets: mana cost of Aimed Shot, 5%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-95877,Brutal Aimed Shot,Uncommon,1177929,missing,,live,"new spell, named targets: critical strike damage of Aimed Shot, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-95878,Accurate Aimed Shot,Uncommon,1177930,missing,,live,"new spell, named targets: hit chance of Aimed Shot, 4%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-95885,Focused Aimed Shot,Uncommon,1177931,missing,,live,"new spell, named targets: bonus scaling of Aimed Shot, 3%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
+95865,Powerful Aimed Shot,Uncommon,1177924,missing,,unverified,"new spell, named targets: damage of Aimed Shot, 2%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: now counts the elemental Aimed Shots
+95870,Critical Aimed Shot,Uncommon,1177926,missing,,unverified,"new spell, named targets: critical strike chance of Aimed Shot, 2%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: now counts the elemental Aimed Shots
+95874,Hasty Aimed Shot,Uncommon,1177927,missing,,unverified,"new spell, named targets: cooldown of Aimed Shot, 0.5 sec",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: now counts the elemental Aimed Shots
+95876,Concentrated Aimed Shot,Uncommon,1177928,missing,,unverified,"new spell, named targets: mana cost of Aimed Shot, 5%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: now counts the elemental Aimed Shots
+95877,Brutal Aimed Shot,Uncommon,1177929,missing,,unverified,"new spell, named targets: critical strike damage of Aimed Shot, 2%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: now counts the elemental Aimed Shots
+95878,Accurate Aimed Shot,Uncommon,1177930,missing,,unverified,"new spell, named targets: hit chance of Aimed Shot, 4%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: now counts the elemental Aimed Shots
+95885,Focused Aimed Shot,Uncommon,1177931,missing,,unverified,"new spell, named targets: bonus scaling of Aimed Shot, 3%",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: now counts the elemental Aimed Shots
 95929,Quick Seed of Corruption,Uncommon,1177934,missing,,live (after restart),"new spell: casting time of Seed of Corruption, 1%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 95932,Concentrated Seed of Corruption,Uncommon,1177935,missing,,live (after restart),"new spell: mana cost of Seed of Corruption, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 95934,Accurate Seed of Corruption,Uncommon,1177936,missing,,live (after restart),"new spell: hit chance of Seed of Corruption, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
@@ -1998,7 +1998,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 98131,Hardy Focused Will,Uncommon,1178158,missing,,live,"new spell, named targets: dispel resistance of Focused Will, 7%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 98145,Concentrated Ice Block,Uncommon,1178159,missing,,live (after restart),"new spell: mana cost of Ice Block, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 98157,Hardy Ice Block,Uncommon,1178160,missing,,live (after restart),"new spell: dispel resistance of Ice Block, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-98273,Hasty Bladestorm,Uncommon,1178161,missing,,live,"new spell, named targets: cooldown of Bladestorm, 4.5 sec",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
+98273,Hasty Bladestorm,Uncommon,1178161,missing,,unverified,"new spell, named targets: cooldown of Bladestorm, 4.5 sec",,011-missing-named-targets.sql; 433-review-batch113.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 113: counts the six Blades
 98290,Powerful Shockwave,Uncommon,1178162,missing,,live,"new spell, named targets: damage of Shockwave, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 98295,Critical Shockwave,Uncommon,1178164,missing,,live,"new spell, named targets: critical strike chance of Shockwave, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 98302,Brutal Shockwave,Uncommon,1178166,missing,,live,"new spell, named targets: critical strike damage of Shockwave, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
@@ -2110,7 +2110,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 99812,Accurate Dispel Magic,Uncommon,1244943,missing,,live (after restart),"new spell: hit chance of Dispel Magic, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 1180430,A New Dawn,Epic,201051,standard,,unverified,"review batch 59: the buff Light of Dawn leaves (1180431) adds 20% to your next Flash of Light, Holy Light or Holy Shock heal on that ally and is used up by it; needs the build",,377-review-batch59.sql; patches/55-talent-fixes.ps1,,
 965317,A Quick Death,Epic,1178494,standard,,working (audit),,,,,
-1585059,A Quick Death,Epic,201224,standard,,working (audit),,,,,
+1585059,A Quick Death,Epic,201224,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the six Blades and the stock Bladestorm
 982143,A Wave of Ice and Fire,Rare,1178906,standard,,working (audit),,,,,
 84805,Abiding Fel Energy,Legendary,1176248,standard,,working (audit),,,,,
 982665,Absolute Hellfire,Epic,132597,standard,,working (audit),,,,,
@@ -2123,9 +2123,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84745,Adumbral Conjurer,Epic,1176245,standard,,working (audit),,,,,
 964980,Aegis,Uncommon,1175750,standard,,working (audit),,,,,
 1181440,Aegis of the Martyr,Artifact,202589,teaches-ok,,working (audit),,,,,
-852140,Aether Counter,Rare,404600,teaches-ok,,working (audit),,,,,
+852140,Aether Counter,Rare,404600,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: damage scaling corrected
 852021,Aether Rake,Rare,404481,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
-852129,Aether Revenge,Rare,404589,teaches-ok,,working (audit),,,,,
+852129,Aether Revenge,Rare,404589,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: damage scaling corrected
 850049,Aether Sever,Rare,203481,teaches-ok,,working (audit),,,,,
 852084,Aether Smash,Rare,404544,teaches-ok,,working (audit),,,,,
 851984,Aether Strike,Rare,404444,teaches-ok,,working (audit),,,,,
@@ -2175,7 +2175,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1163072,Apex Predator,Epic,202596,standard,,working (audit),,,,,
 979100,Arc Aim Concentration,Epic,132264,standard,,working (audit),,,,,
 284901,Arcane Arrows,Epic,202189,scripted,,unverified,review batch 85: Arcane Missiles ranks 1 and 2 give arrows too,,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
-852051,Arcane Bullet,Rare,404511,teaches-ok,,working (audit),,,,,
+852051,Arcane Bullet,Rare,404511,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; 20% ranged attack power added after the build
 1181140,Arcane Cascade,Epic,201595,standard,,working (audit),,,,,
 1312577,Arcane Concentration,Rare,1013624,standard,,working (audit),,,,,
 1181430,Arcane Conduit,Epic,202592,standard,,working (audit),,,,,
@@ -2210,7 +2210,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852385,Arcanist's Explosion,Rare,404845,teaches-ok,,working (audit),,,,,
 1582863,Arctic Power Well,Rare,201171,standard,,working (audit),,,,,
 1316758,Arctic Reach,Rare,1013737,standard,,working (audit),,,,,
-299920,Arctic Stalker,Epic,404154,standard,,working (audit),,,,,
+299920,Arctic Stalker,Epic,404154,standard,,unverified,,,433-review-batch113.sql,,review batch 113: now counts the elemental Aimed Shots
 852275,Arctis,Rare,404735,teaches-ok,,working (audit),,,,,
 1582341,Armor of Faith,Legendary,201156,scripted,,working (audit),,,,,
 1589832,Armor of Wrath,Epic,201032,standard,,working (audit),,,,,
@@ -2337,7 +2337,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982014,Blood Bugs,Rare,1178785,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: damage part works now, did nothing before"
 1316492,Blood Craze,Rare,1013733,standard,,working (audit),,,,,
 1398197,Blood Horror,Artifact,200093,teaches-ok,,unverified,"review batch 60: teaches Blood Horror (2304516 chain, Metamorphosis form), which now drains and horrifies enemies that hit you while channelling and is immune to stuns, silences and interrupts (live after a restart); rank 5 drains with its own spell",,378-review-batch60.sql,,
-285068,Blood Hunting,Uncommon,202257,standard,,unverified,,,431-review-batch112.sql,,review batch 112: counts the elemental Kill Shots
+285068,Blood Hunting,Uncommon,202257,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots
 982011,Blood Moon,Rare,1178782,standard,,working (audit),,,,,
 982053,Blood Pounce,Rare,1178822,standard,,working (audit),,,,,
 84472,Blood Rain,Epic,1176108,standard,,working (audit),,,,,
@@ -2346,7 +2346,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1351633,Blood Spatter,Rare,1013943,standard,,working (audit),,,,,
 982056,Blood Sport,Rare,1178825,standard,,working (audit),,,,,
 1570417,Blood Tracker: Chaining Glaives,Epic,200949,standard,,working (audit),,,,,
-1570395,Blood Tracker: Deadly Bite,Legendary,200544,standard,,working (audit),,,,,
+1570395,Blood Tracker: Deadly Bite,Legendary,200544,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters
 1398217,Blood Tracker: Glaive Toss,Epic,200117,teaches-ok,,working (audit),,,,,
 978219,Blood Venom,Legendary,1178687,standard,,working (audit),,,,,
 274438,Blood Venom,Uncommon,202297,standard,,working (audit),,,,,
@@ -2369,7 +2369,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 283508,Blunt Force Trauma,Epic,201906,standard,,working (audit),,,,,
 965379,Body and Soul,Rare,1178510,standard,,working (audit),,,,,
 982086,Bolt and Brand,Rare,1178852,standard,,working (audit),,,,,
-852020,Boltripper,Rare,404480,teaches-ok,,working (audit),,,,,
+852020,Boltripper,Rare,404480,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; attack power and spell power scaling added
 852120,Boltsinger Shot,Rare,404580,teaches-ok,,working (audit),,,,,
 850179,Bomb Toss,Epic,405020,teaches-ok,,working (audit),,,,,
 852392,Bone Arrow,Rare,404852,teaches-ok,,working (audit),,,,,
@@ -2502,7 +2502,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977941,Combat Medic,Epic,1178660,standard,,working (audit),,,,,
 1180380,Combat Proficiency,Epic,201447,standard,,working (audit),,,,,
 1398157,Combat Readiness,Artifact,200047,teaches-ok,,unverified,"review batch 59: teaches 1436378, which now gains a Combat Insight stack from each harmful hit and ends after 10 sec unattacked; needs the build",,377-review-batch59.sql; patches/55-talent-fixes.ps1,,
-1590263,Combat Rhythm,Epic,201019,standard,,working (audit),,,,,
+1590263,Combat Rhythm,Epic,201019,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters
 954003,Combusting Shots,Epic,1178429,standard,,working (audit),,,,,
 283302,Combusting Shots,Epic,201710,standard,,working (audit),,,,,
 1312861,Commanding Presence,Rare,1013646,standard,,working (audit),,,,,
@@ -2518,7 +2518,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 299932,Conductive Venom,Epic,404156,standard,,working (audit),,,,,
 272058,Conductor,Epic,200787,scripted,,working (audit),,,,,
 965295,Consecrated Strikes,Legendary,1178483,teaches-ok,,working (audit),,,,,
-299926,Consecrated Target,Epic,404155,standard,,unverified,,,431-review-batch112.sql,,review batch 112: counts the elemental Kill Shots
+299926,Consecrated Target,Epic,404155,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots
 1570582,Consecrated Weapon,Epic,201277,standard,,working (audit),,,,,
 852216,Consecrated Weapon,Rare,404676,teaches-ok,,working (audit),,,,,
 1584023,Consecrated Zeal,Epic,200961,scripted,,working (audit),,,,,
@@ -2642,7 +2642,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965290,Deadly Aim,Epic,1178479,standard,,working (audit),,,,,
 1584972,Deadly Aim,Epic,201222,standard,,working (audit),,,,,
 283547,Deadly Aim,Epic,202095,standard,,working (audit),,,,,
-272353,Deadly Bite,Epic,200834,standard,,working (audit),,,,,
+272353,Deadly Bite,Epic,200834,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters; needs build
 1570482,Deadly Instinct,Epic,200543,scripted,,working (audit),,,,,
 272362,Deadly Instinct,Epic,200832,scripted,,unverified,"review batch 25: buff 272361 damage bonus via bonus rules (core ignores its spellmods), charges spent by Counterattack/Mongoose Bite; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
 283483,Deadly Leap,Epic,202090,standard,,working (audit),,,,,
@@ -2856,7 +2856,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 271483,Divine Circle,Epic,200739,scripted,,unverified,review batch 88: the Reborn Circle of Healing uses the buff up too,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 852396,Divine Dash,Rare,404856,teaches-ok,,working (audit),,,,,
 283555,Divine Efficiency,Uncommon,202286,standard,,working (audit),,,,,
-299956,Divine Ferocity,Epic,404160,standard,,working (audit),,,,,
+299956,Divine Ferocity,Epic,404160,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters
 982069,Divine Flare,Rare,1178838,standard,,working (audit),,,,,
 411500,Divine Fury,Rare,132082,standard,,working (audit),,,,,
 1318535,Divine Fury,Rare,1013786,standard,,working (audit),,,,,
@@ -3228,7 +3228,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997288,Emerald Visage,Epic,132705,teaches-ok,,working (audit),,,,,
 1332383,Empowered Corruption,Rare,1013866,standard,,working (audit),,,,,
 947220,Empowered Imp,Rare,1175872,standard,,working (audit),,,,,
-275361,Empowered Light,Epic,201177,standard,,unverified,,,431-review-batch112.sql,,review batch 112: counts the elemental Kill Shots
+275361,Empowered Light,Epic,201177,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots
 84697,Empyreal Arcanist,Epic,1176221,standard,,working (audit),,,,,
 1578501,En Garde!,Epic,200828,standard,,working (audit),,,,,
 274083,Encroaching Storm,Epic,201026,standard,,working (audit),,,,,
@@ -3246,15 +3246,15 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1313872,Endurance,Rare,1013666,standard,,working (audit),,,,,
 919585,Endurance Training,Rare,1175791,standard,,working (audit),,,,,
 1319587,Endurance Training,Rare,1013815,standard,,unverified,"review batch 62: raises the health passive of tamed demons, undead, elementals and dragonkin through patch 23 (was beast only); needs the build",,patches/23-pet-scripts-all-kinds.ps1,,
-1584825,Enduring Aegis,Legendary,201056,standard,,live (after restart),core rule: other ability version added,,170-core-rule-versions.sql,,
+1584825,Enduring Aegis,Legendary,201056,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 433-review-batch113.sql,,review batch 113: now counts the elemental Shield Slams
 819236,Energizing Prayer,Epic,1178409,standard,,working (audit),,,,,
 1583762,Energizing Prayer,Epic,201185,standard,,working (audit),,,,,
 975904,Energizing Seal of Wisdom,Uncommon,1178599,standard,,working (audit),,,,,
 975902,Energizing Thunderstorm,Uncommon,1178597,standard,,working (audit),,,,,
 852463,Energy Bolt,Rare,202947,teaches-ok,,working (audit),,,,,
 84675,Enforcer,Epic,1176210,standard,,working (audit),,,,,
-272141,Engaging Shots,Epic,200794,standard,,unverified,,,431-review-batch112.sql,,review batch 112: counts the elemental Kill Shots
-277863,Enhanced Marksmanship,Epic,202448,standard,,unverified,,,431-review-batch112.sql,,review batch 112: counts the elemental Kill Shots
+272141,Engaging Shots,Epic,200794,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots
+277863,Enhanced Marksmanship,Epic,202448,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots
 1134983,Enhancement Mastery,Legendary,1013890,standard,,working (audit),,,,,
 1352456,Enhancing Totems,Rare,1013946,standard,,working (audit),,,,,
 1313048,Enrage,Rare,1013656,standard,,working (audit),,,,,
@@ -3317,7 +3317,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850083,Falcon's Call,Epic,405042,teaches-ok,,working (audit),,,,,
 982028,Fan the Flames,Rare,1178799,standard,,working (audit),,,,,
 931879,Fanaticism,Rare,1175841,standard,,working (audit),,,,,
-278665,Fangs of Ashamane,Epic,202941,standard,,unverified,,,430-review-batch111.sql,,review batch 111: counts the elemental Rakes too
+278665,Fangs of Ashamane,Epic,202941,standard,,unverified,,,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Rakes too; review batch 113: now counts the elemental Rips
 1181150,Fatal Counter,Epic,201596,standard,,working (audit),,,,,
 289193,Faultline Fury,Rare,202946,standard,,unverified,"review batch 53: did nothing; Lava Lash now grants Seismic Pressure; with the build Sundering uses the stacks for +100% per stack against monsters and leaves Seismic Vulnerability, +100% Lava Lash damage against them for 12 sec",,371-review-batch53.sql; patches/55-talent-fixes.ps1,,
 273922,Favour of the Spirit,Epic,201003,standard,,working (audit),,,,,
@@ -3353,9 +3353,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 272553,Festering Wound,Epic,200850,standard,,working (audit),,,,,
 965301,Festering Wound,Legendary,1178486,standard,,working (audit),,,,,
 1570737,Festering Wound,Legendary,200556,standard,,working (audit),,,,,
-979786,Fetch Me Their Bones!,Epic,1178763,standard,,unverified,,,430-review-batch111.sql,,review batch 111: counts the elemental Talons too
-1587364,Fetch Me Their Bones!,Epic,201293,standard,,unverified,,,431-review-batch112.sql,,review batch 112: counts the elemental Kill Shots
-284454,Fetch Me Their Bones!,Epic,202177,standard,,unverified,,,431-review-batch112.sql,,review batch 112: counts the elemental Kill Shots
+979786,Fetch Me Their Bones!,Epic,1178763,standard,,unverified,,,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Talons too; review batch 113: counts the elemental Counters
+1587364,Fetch Me Their Bones!,Epic,201293,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots
+284454,Fetch Me Their Bones!,Epic,202177,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots
 84709,Fey-born,Epic,1176227,standard,,working (audit),,,,,
 281949,Field Surgeon,Uncommon,201673,scripted,,unverified,review batch 88: only heals that restore health count,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 852323,Field Surgery,Rare,404783,teaches-ok,,working (audit),,,,,
@@ -3557,12 +3557,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1586133,Flow of Life,Legendary,201256,standard,,working (audit),,,,,
 273418,Flowing,Epic,200954,standard,,working (audit),,,,,
 1316284,Flurry,Rare,1013727,standard,,working (audit),,,,,
-852153,Flurry of Fire,Rare,404613,teaches-ok,,working (audit),,,,,
-852154,Flurry of Ice,Rare,404614,teaches-ok,,working (audit),,,,,
-852157,Flurry of Light,Rare,404617,teaches-ok,,working (audit),,,,,
-852155,Flurry of Lightning,Rare,404615,teaches-ok,,working (audit),,,,,
-852158,Flurry of Magic,Rare,404618,teaches-ok,,working (audit),,,,,
-852156,Flurry of Shadow,Rare,404616,teaches-ok,,working (audit),,,,,
+852153,Flurry of Fire,Rare,404613,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; the off-hand throw was missing
+852154,Flurry of Ice,Rare,404614,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; the off-hand throw was missing
+852157,Flurry of Light,Rare,404617,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; the off-hand throw was missing
+852155,Flurry of Lightning,Rare,404615,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; the off-hand throw was missing
+852158,Flurry of Magic,Rare,404618,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; the off-hand throw was missing
+852156,Flurry of Shadow,Rare,404616,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; the off-hand throw was missing
 1591090,Focal Point,Epic,200388,standard,,working (audit),,,,,
 1353622,Focused Aim,Rare,1013952,standard,,working (audit),,,,,
 852359,Focused Burst,Rare,404819,teaches-ok,,working (audit),,,,,
@@ -3594,7 +3594,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84541,From the Shadows,Rare,1176124,standard,,working (audit),,,,,
 911160,Frost Channeling,Rare,1175665,standard,,working (audit),,,,,
 1312519,Frost Channeling,Rare,1013622,standard,,working (audit),,,,,
-852136,Frost Counter,Rare,404596,teaches-ok,,working (audit),,,,,
+852136,Frost Counter,Rare,404596,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: damage scaling corrected
 273191,Frost Lich,Epic,201645,standard,,working (audit),,,,,
 965504,Frost Lich,Legendary,1178530,standard,,working (audit),,,,,
 852037,Frost Maul,Rare,404497,teaches-ok,,working (audit),,,,,
@@ -3613,7 +3613,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84719,Frostbite,Epic,1176232,standard,,working (audit),,,,,
 1312497,Frostbite,Rare,1013621,standard,,working (audit),,,,,
 852082,Frostbound Cleave,Rare,404542,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
-852055,Frostbound Shot,Rare,404515,teaches-ok,,working (audit),,,,,
+852055,Frostbound Shot,Rare,404515,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; 20% ranged attack power added after the build
 852098,Frostchaser,Rare,404558,teaches-ok,,working (audit),,,,,
 852383,Frostfall,Rare,404843,teaches-ok,,unverified,"review batch 31: the taught spell drops its stars at every rank and ends on form change, loss of control or mount (cancel needs the build)",,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
 851980,Frostfang Bite,Rare,404440,teaches-ok,,working (audit),,,,,
@@ -3646,7 +3646,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 299022,Furnace Rhythm,Epic,404179,standard,,working (audit),,,,,
 1181280,Fury Unleashed,Legendary,200145,standard,,working (audit),,,,,
 852289,Fury of the Eagle,Rare,404749,teaches-ok,,working (audit),,,,,
-278660,Fury of the King,Epic,202940,standard,,unverified,,,430-review-batch111.sql,,review batch 111: counts the elemental Rakes too
+278660,Fury of the King,Epic,202940,standard,,unverified,,,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Rakes too; review batch 113: now counts the elemental Rips
 1590417,Fury of the Wind,Epic,201027,standard,,working (audit),,,,,
 948488,Gale Winds,Rare,1175882,standard,,working (audit),,,,,
 84375,Garden of Growth,Epic,1176088,standard,,unverified,"review batch 46: had no proc row; Healing Touch crits stack, at full stacks your seeds in range bloom; needs the build",,364-review-batch46.sql; patches/55-talent-fixes.ps1,,
@@ -4108,7 +4108,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 58356,Glyph of Resonating Power,Rare,554167,standard,,working (audit),,,,,
 118508,Glyph of Resonating Power,Uncommon,202812,standard,,working (audit),,,,,
 58364,Glyph of Revenge,Rare,554169,standard,,working (audit),,,,,
-118515,Glyph of Revenge,Uncommon,202814,standard,,working (audit),,,,,
+118515,Glyph of Revenge,Uncommon,202814,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Revenges
 54818,Glyph of Rip,Rare,554010,standard,,working (audit),,,,,
 118027,Glyph of Rip,Uncommon,202601,standard,,working (audit),,,,,
 63273,Glyph of Riptide,Rare,554248,standard,,working (audit),,,,,
@@ -4256,7 +4256,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84707,Grove Corruptor,Epic,1176226,standard,,working (audit),,,,,
 850177,Grove Guardian,Epic,405060,teaches-ok,,working (audit),,,,,
 276886,Grove Medicine,Uncommon,202306,standard,,working (audit),,,,,
-276890,Grove Ranger,Epic,201358,standard,,unverified,Wild Growth extra targets per stack added by patch 55 review batch 4 (core script had a fixed limit); needs the build,,431-review-batch112.sql,,review batch 112: counts the elemental Kill Shots
+276890,Grove Ranger,Epic,201358,standard,,unverified,Wild Growth extra targets per stack added by patch 55 review batch 4 (core script had a fixed limit); needs the build,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots
 997124,Grove Ranger,Legendary,134878,teaches-ok,,working (audit),,,,,
 276896,Grove Ranger's Agility,Epic,201357,standard,,working (audit),,,,,
 852308,Grove Shot,Rare,404768,teaches-ok,,working (audit),,,,,
@@ -4273,9 +4273,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 920174,Guardian's Favor,Rare,1175798,standard,,working (audit),,,,,
 1320175,Guardian's Favor,Rare,1013826,standard,,working (audit),,,,,
 978719,Guerilla Tactics,Epic,1178708,standard,,working (audit),,,,,
-284026,Guerilla Tactics,Epic,202303,standard,,working (audit),,,,,
+284026,Guerilla Tactics,Epic,202303,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters
 954077,Guerilla Trapper,Legendary,1178438,teaches-ok,,working (audit),,,,,
-965207,Guile of Elune,Uncommon,1178461,standard,,unverified,review batch 36: its buff 965208 and rank 2's 965210 no longer stack (spell group 2190013),,430-review-batch111.sql,,review batch 111: counts the elemental Rakes too
+965207,Guile of Elune,Uncommon,1178461,standard,,unverified,review batch 36: its buff 965208 and rank 2's 965210 no longer stack (spell group 2190013),,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Rakes too; review batch 113: now counts the elemental Rips
 850208,Guise,Epic,405204,teaches-ok,,working (audit),,,,,
 1578703,Gul'dan's Chosen,Epic,201410,standard,,working (audit),,,,,
 277150,Gul'dan's Chosen,Epic,202376,standard,,live (after restart),core rule: other ability version added,,170-core-rule-versions.sql; 256-shadow-bolt-variant-procs.sql (Shadow Waste Bolt),,
@@ -4816,7 +4816,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852170,Mystic Bloodstrike,Rare,404630,teaches-ok,,working (audit),,,,,
 852033,Mystic Maul,Rare,404493,teaches-ok,,working (audit),,,,,
 852111,Mystic Riposte,Rare,404571,teaches-ok,,working (audit),,,,,
-852134,Mystic Shield Slam,Rare,404594,teaches-ok,,working (audit),,,,,
+852134,Mystic Shield Slam,Rare,404594,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; extra threat added
 852045,Mystic Talon,Rare,404505,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
 299984,Mystical Pursuit,Epic,404167,standard,,unverified,review batch 49: Arcane Missiles ranks 1 and 2 grant charges too (rule 200); with the build a charge makes an off-hand auto attack trigger Seal of Arcane Wrath and uses the charge,,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 84741,Natural Aberrator,Epic,1176243,standard,,working (audit),,,,,
@@ -4990,7 +4990,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852394,Oil Dipped Arrow,Rare,404854,teaches-ok,,working (audit),,,,,
 982763,Oil Dipped Arrows,Epic,132611,teaches-ok,,working (audit),,,,,
 1316864,Omen of Clarity,Rare,1013747,standard,,working (audit),,,,,
-1590210,Omen of Fatality,Epic,201368,standard,,unverified,,,430-review-batch111.sql,,review batch 111: counts the elemental Rakes too
+1590210,Omen of Fatality,Epic,201368,standard,,unverified,,,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Rakes too; review batch 113: now counts the elemental Rips
 84368,On the Hunt,Epic,1176084,standard,,working (audit),,,,,
 81292,One With The Hunt,Epic,1175995,standard,,working (audit),,,,,
 275358,One With The Light,Epic,201176,standard,,working (audit),,,,,
@@ -5036,7 +5036,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1312571,Permafrost,Rare,1013623,standard,,working (audit),,,,,
 299968,Permafrost Wound,Epic,404163,standard,,unverified,,,430-review-batch111.sql,,review batch 111: counts the elemental Talons too
 81182,Pestilence,Epic,1175958,standard,,unverified,review batch 93: had no trigger; now fires on Sinister Strike,,412-review-batch93.sql,,
-299974,Pestilent Reprisal,Epic,404164,standard,,unverified,review batch 50: CoA Obliterates grant the buff too (rule 200); with the build the next Counterattack uses it for 20% more per disease of yours,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
+299974,Pestilent Reprisal,Epic,404164,standard,,unverified,review batch 50: CoA Obliterates grant the buff too (rule 200); with the build the next Counterattack uses it for 20% more per disease of yours,,368-review-batch50.sql; patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: the elemental Counters use the buff
 274318,Phalanx Strike,Epic,201055,standard,,working (audit),,,,,
 852447,Phalanx Thrust,Rare,404907,teaches-ok,,working (audit),,,,,
 1181170,Phantom Stab,Epic,201602,standard,,working (audit),,,,,
@@ -5053,7 +5053,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81399,Plague Bearer,Legendary,1176021,standard,,unverified,review batch 90: its Rabies too,,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 982125,Plague Spikes,Rare,1178890,standard,,working (audit),,,,,
 288970,Plagueblade Technique,Uncommon,404437,standard,,unverified,review batch 50: only Plague Strike applies Plagueblade (spell_proc); with the build each stack raises your poison and disease damage on the target,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
-953298,Point of No Escape,Rare,1175903,standard,,unverified,"review batch 20: its own clause (damage on targets held by your traps, Black Arrow, Counterattack, Concussive Shot) now coded; needs the build",,patches/55-talent-fixes.ps1,,
+953298,Point of No Escape,Rare,1175903,standard,,unverified,"review batch 20: its own clause (damage on targets held by your traps, Black Arrow, Counterattack, Concussive Shot) now coded; needs the build",,patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the elemental Counters; needs build
 850105,Poised Reinforcement,Epic,405075,teaches-ok,,working (audit),,,,,
 284168,Poison Bomb Combo,Uncommon,201739,standard,,working (audit),,,,,
 983280,Poison Nova,Epic,132659,teaches-ok,,unverified,review batch 50: teaches Poison Nova 983281; its per point attack power and spell power share is the core's script (live); no change,,,,
@@ -5066,7 +5066,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965322,Power Overwhelming,Epic,1178496,standard,,working (audit),,,,,
 1585102,Power Overwhelming,Epic,201226,standard,,unverified,review batch 85: Arcane Missiles ranks 1 and 2 count too,,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
 1180250,Power Slam,Epic,201382,standard,,working (audit),,,,,
-1180230,Power Through,Epic,200674,standard,,working (audit),,,,,
+1180230,Power Through,Epic,200674,standard,,unverified,,,433-review-batch113.sql,,review batch 113: now counts the elemental Aimed Shots
 84547,Power Through Prayer,Rare,1176130,standard,,working (audit),,,,,
 979742,Power of Generosity,Epic,1178744,standard,,unverified,"review batch 50: Power Infusion on any friendly target, you included, grants it (own text); script bound with the build",,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 1586988,Power of Generosity,Epic,201282,standard,,working (audit),,,,,
@@ -5137,7 +5137,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 781736,Primal Fireball,Rare,455312,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781760,Primal Flame Shock,Rare,455324,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781738,Primal Flamestrike,Rare,455313,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-1584951,Primal Frenzy,Epic,201219,scripted,,unverified,,,430-review-batch111.sql,,review batch 111: counts the elemental Rakes too
+1584951,Primal Frenzy,Epic,201219,scripted,,unverified,,,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Rakes too; review batch 113: now counts the elemental Rips
 965285,Primal Frenzy,Epic,1178477,standard,,working (audit),,,,,
 781778,Primal Frost Nova,Rare,455333,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781784,Primal Frost Shock,Rare,455336,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -5249,8 +5249,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852253,Puncture,Rare,404713,teaches-ok,,working (audit),,,,,
 913733,Puncturing Wounds,Rare,1175690,standard,,working (audit),,,,,
 1313866,Puncturing Wounds,Rare,1013664,standard,,working (audit),,,,,
-977894,Punisher,Epic,1178646,standard,,unverified,"review batch 51: had no proc row or rule; Riposte now gives players (and their pets) Unrelenting Assault once per 20 sec, needs Unrelenting Assault's final rank or Random mode",,369-review-batch51.sql,,
-283883,Punisher,Epic,201880,standard,,unverified,"review batch 51: Unrelenting Assault from Riposte only on players and their pets, the interrupt only on others (core rules' conditions)",,369-review-batch51.sql,,
+977894,Punisher,Epic,1178646,standard,,unverified,"review batch 51: had no proc row or rule; Riposte now gives players (and their pets) Unrelenting Assault once per 20 sec, needs Unrelenting Assault's final rank or Random mode",,369-review-batch51.sql; 433-review-batch113.sql,,review batch 113: counts the elemental Ripostes
+283883,Punisher,Epic,201880,standard,,unverified,"review batch 51: Unrelenting Assault from Riposte only on players and their pets, the interrupt only on others (core rules' conditions)",,369-review-batch51.sql; 433-review-batch113.sql,,review batch 113: counts the elemental Ripostes
 1572035,Pure Shadow,Epic,200620,standard,,working (audit),,,,,
 273453,Pure Shadow,Epic,200962,standard,,live (after restart),core rule: CoA copies and Shadow Waste Bolt added,,256-shadow-bolt-variant-procs.sql,,
 977713,Pure Shadow,Legendary,1178611,standard,,live (after restart),"proc row + rule: never stacked (Shadow Bolt, Shadowburn, SW: Death, Shadow Waste Bolt)",,256-shadow-bolt-variant-procs.sql,,
@@ -5290,7 +5290,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 934948,Rapid Killing,Rare,1175860,standard,,working (audit),,,,,
 1334949,Rapid Killing,Rare,1013870,standard,,working (audit),,,,,
 1587176,Rapid Shatter,Epic,201290,standard,,working (audit),,,,,
-284484,Raptor's Fury,Uncommon,201754,standard,,working (audit),,,,,
+284484,Raptor's Fury,Uncommon,201754,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters
 260313,Ravager,Epic,200657,teaches-ok,,working (audit),,,,,
 1143179,Ravager,Legendary,201386,teaches-ok,,working (audit),,,,,
 977817,Razor Claws,Legendary,1178636,standard,,working (audit),,,,,
@@ -5340,12 +5340,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180560,Resurgent Waves,Epic,201511,scripted,,working (audit),,,,,
 982108,Retaliatory Justice,Rare,1178874,standard,,working (audit),,,,,
 1134991,Retribution Mastery,Legendary,1013896,standard,,working (audit),,,,,
-1180680,Revengeful Block,Epic,201532,standard,,working (audit),,,,,
-299130,Revengeful Sentinel,Epic,9200840,standard,,working (audit),,,,,
+1180680,Revengeful Block,Epic,201532,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Revenges
+299130,Revengeful Sentinel,Epic,9200840,standard,,unverified,,,433-review-batch113.sql,,review batch 113: now counts the elemental Shield Slams
 1316116,Reverberation,Rare,1013713,standard,,working (audit),,,,,
 850141,Reverse Magic,Epic,405077,teaches-ok,,working (audit),,,,,
 948539,Revitalize,Rare,1175885,standard,,live (after restart),"review batch 61: had only a generated proc row that took any periodic effect of yours; now only your Rejuvenation, Wild Growth and Efflorescence ticks (5%), restoring 1% mana, 8 energy and 4 rage",,379-review-batch61.sql,,
-1556004,Revitalizing Revenge,Epic,201324,standard,,working (audit),,,,,
+1556004,Revitalizing Revenge,Epic,201324,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Revenges
 982662,Righteous Abjuration,Epic,132596,standard,,working (audit),,,,,
 284782,Righteous Abjuration,Uncommon,202185,standard,,working (audit),,,,,
 965412,Righteous Fire,Uncommon,1178516,standard,,working (audit),,,,,
@@ -5374,7 +5374,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852332,Rotting Breath,Rare,404792,teaches-ok,,working (audit),,,,,
 1359741,Ruin,Rare,1013974,standard,,working (audit),,,,,
 1180009,Rune of Power,Legendary,200727,teaches-ok,,working (audit),,,,,
-278250,Rune-etched Bullets,Epic,202455,standard,,unverified,,,431-review-batch112.sql,,review batch 112: counts the elemental Kill Shots
+278250,Rune-etched Bullets,Epic,202455,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots
 288940,Runeblade Reflection,Uncommon,404433,standard,,working (audit),,,,,
 288845,Runeforged Verdict,Uncommon,404430,standard,,unverified,"review batch 52: only Judgements on a target with your Frost Fever or Blood Plague grant the buff, which one Frost Strike, Heart Strike or Obliterate uses up; with the build the Judgement extends those diseases by 2 sec, at most 6 sec past normal",,370-review-batch52.sql; patches/55-talent-fixes.ps1,,
 288975,Runic Contagion,Rare,404438,standard,,working (audit),,,,,
@@ -5492,9 +5492,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1181000,Shattered Renewal,Epic,201581,scripted,,working (audit),,,,,
 1691129,Shattering Execution,Epic,201031,scripted,,working (audit),,,,,
 288979,Shattering Rime,Uncommon,202933,standard,,working (audit),,,,,
-986125,Shield Finesse,Epic,132665,standard,,unverified,"review batch 69: wcme_b69a_hooks: Shield Wall resets Shield Block, Shield Block resets Shield Slam, Shield Slam casts 986126 (+12% Critical Block, read by batch 68's Critical Block code); needs the build",,patches/55-talent-fixes.ps1,,
-1590179,Shield Finesse,Epic,201014,standard,,unverified,review batch 69: the armour bonus now counts the equipped shield only (it raised all item armour by 30%); Shield Wall now resets Shield Block; needs the build,,patches/55-talent-fixes.ps1,,
-285548,Shield Finesse,Uncommon,201820,standard,,live (after restart),core rule: other ability version added,,170-core-rule-versions.sql,,
+986125,Shield Finesse,Epic,132665,standard,,unverified,"review batch 69: wcme_b69a_hooks: Shield Wall resets Shield Block, Shield Block resets Shield Slam, Shield Slam casts 986126 (+12% Critical Block, read by batch 68's Critical Block code); needs the build",,patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the elemental Shield Slams after the build
+1590179,Shield Finesse,Epic,201014,standard,,unverified,review batch 69: the armour bonus now counts the equipped shield only (it raised all item armour by 30%); Shield Wall now resets Shield Block; needs the build,,patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the elemental Shield Slams after the build
+285548,Shield Finesse,Uncommon,201820,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 433-review-batch113.sql,,review batch 113: counts the elemental Shield Slams after the build
 1556002,Shield Master's Resolve,Epic,201380,scripted,,working (audit),,,,,
 929598,Shield Mastery,Rare,1175817,standard,,working (audit),,,,,
 1329599,Shield Mastery,Rare,1013862,standard,,working (audit),,,,,
@@ -5503,12 +5503,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852230,Shield Strike,Rare,404690,teaches-ok,,working (audit),,,,,
 81406,Shield of Wrath,Epic,1176026,standard,,working (audit),,,,,
 1581319,Shield of Wrath,Epic,201117,standard,,working (audit),,,,,
-982670,Shield of the Emperor,Epic,132598,standard,,working (audit),,,,,
-284794,Shield of the Emperor,Epic,202188,standard,,working (audit),,,,,
+982670,Shield of the Emperor,Epic,132598,standard,,unverified,,,433-review-batch113.sql,,review batch 113: now counts the elemental Shield Slams
+284794,Shield of the Emperor,Epic,202188,standard,,unverified,,,433-review-batch113.sql,,review batch 113: now counts the elemental Shield Slams
 852420,Shielded Slash,Rare,404880,teaches-ok,,working (audit),,,,,
 270565,Shields of Dominance,Epic,201427,standard,,working (audit),,,,,
 982201,Shieldsmasher,Epic,132398,standard,,working (audit),,,,,
-284468,Shieldsmasher,Epic,202178,standard,,working (audit),,,,,
+284468,Shieldsmasher,Epic,202178,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters
 997123,Shieldwall Soldier,Epic,134864,teaches-ok,,working (audit),,,,,
 1122816,Shifting Bark,Epic,200836,standard,,working (audit),,,,,
 1398187,Shimmer,Artifact,200083,teaches-ok,,working (audit),,,,,
@@ -5538,7 +5538,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979119,Sinister Transfusion,Epic,132307,standard,,working (audit),,,,,
 284198,Sinister Transfusion,Epic,202155,standard,,working (audit),,,,,
 81101,Skull Crusher,Epic,1175929,standard,,working (audit),,,,,
-1579706,Skull Crusher,Epic,201064,standard,,working (audit),,,,,
+1579706,Skull Crusher,Epic,201064,standard,,unverified,,,433-review-batch113.sql,,review batch 113: cooldown cut reaches every Bladestorm
 951708,Slaughter from the Shadows,Rare,1175895,standard,,working (audit),,,,,
 930892,Sleight of Hand,Rare,1175827,standard,,working (audit),,,,,
 1330893,Sleight of Hand,Rare,1013864,standard,,working (audit),,,,,
@@ -5556,7 +5556,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180480,Soul Erosion,Legendary,201460,standard,,working (audit),,,,,
 930293,Soul Leech,Rare,1175823,standard,,working (audit),,,,,
 963574,Soul Warding,Rare,1175918,standard,,working (audit),,,,,
-81168,Soul of The Warden,Legendary,1175955,teaches-ok,,working (audit),,,,,
+81168,Soul of The Warden,Legendary,1175955,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: its Fan of Knives lacked the off-hand throw
 982092,Soul of the Pyro,Rare,1178858,standard,,working (audit),,,,,
 81161,Soulbender,Epic,1175953,standard,,unverified,"review batch 54: did nothing; with the build Drain Soul and Life Tap build Soul Energy, and Shadowburn spends it to heal the party, raise healing done and cut its cooldown (talent copy 281467 also offered as enchant 1693370)",,372-review-batch54.sql; patches/55-talent-fixes.ps1,,
 273597,Southpaw Strike,Epic,200973,standard,,unverified,"review batch 54: the CoA Rend, Execute, Overpower, Mortal Strike and Bloodthirst now trigger it too (after a restart); with the build Southpaw doubles its off-hand bonus while Single-Minded Fury is in effect",,431-review-batch112.sql,,review batch 112: counts the elemental Overpowers
@@ -5719,12 +5719,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977991,Stormborn,Legendary,1178669,standard,,working (audit),,,,,
 852083,Stormbound Cleave,Rare,404543,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
 1181360,Stormbound Instinct,Legendary,200141,standard,,working (audit),,,,,
-852056,Stormbound Shot,Rare,404516,teaches-ok,,working (audit),,,,,
+852056,Stormbound Shot,Rare,404516,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches Stormbound Shot; 20% ranged attack power added after the build
 965500,Stormbringer,Legendary,1178526,standard,,working (audit),,,,,
 852099,Stormchaser,Rare,404559,teaches-ok,,working (audit),,,,,
 277607,Stormforged Edge,Epic,202388,standard,,working (audit),,,,,
-982875,Stormgarde,Epic,132627,standard,,working (audit),,,,,
-284979,Stormgarde,Epic,202194,standard,,working (audit),,,,,
+982875,Stormgarde,Epic,132627,standard,,unverified,,,433-review-batch113.sql,,review batch 113: now counts the elemental Shield Slams
+284979,Stormgarde,Epic,202194,standard,,unverified,,,433-review-batch113.sql,,review batch 113: now counts the elemental Shield Slams
 852224,Stormhammer,Rare,404684,teaches-ok,,working (audit),,,,,
 852185,Stormpierce,Rare,404645,teaches-ok,,working (audit),,,,,
 852032,Stormshred,Rare,404492,teaches-ok,,working (audit),,,,,
@@ -5769,7 +5769,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 100959,Subtle Envenom,Uncommon,1178360,standard,,working (audit),,,,,
 100764,Subtle Eviscerate,Uncommon,1178318,standard,,working (audit),,,,,
 100555,Subtle Exorcism,Uncommon,1178285,standard,,working (audit),,,,,
-101047,Subtle Fan of Knives,Uncommon,1178374,standard,,working (audit),,,,,
+101047,Subtle Fan of Knives,Uncommon,1178374,standard,,unverified,,,433-review-batch113.sql,,review batch 113: covers the Flurries' off-hand throws
 100894,Subtle Ferocious Bite,Uncommon,1178342,standard,,working (audit),,,,,
 100678,Subtle Fire Blast,Uncommon,1178300,standard,,working (audit),,,,,
 100474,Subtle Fireball,Uncommon,1178270,standard,,working (audit),,,,,
@@ -5895,8 +5895,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 984616,Swirling Maelstrom,Epic,200490,standard,,working (audit),"action table: Lava Lash and Stormstrike, 33%; ; patch 55 batch 2: 5-stack Maelstrom Weapon spend gives a stack",,171-dead-procs-showcase.sql; ,,code part needs the build with patch 55 showcase batch 2
 912281,Sword Specialization,Rare,1175672,standard,,working (audit),,,,,
 979777,Sword and Thunder,Epic,1178760,standard,,working (audit),,,,,
-1587301,Sword and Thunder,Epic,201395,standard,,working (audit),,,,,
-284435,Sword and Thunder,Epic,202292,standard,,live (after restart),core rule: other ability version added,,170-core-rule-versions.sql,,
+1587301,Sword and Thunder,Epic,201395,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Revenges
+284435,Sword and Thunder,Epic,202292,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 433-review-batch113.sql,,review batch 113: counts the elemental Revenges
 1590816,Sword of Vengeance,Epic,201371,standard,,working (audit),,,,,
 1180790,Symbiotic Nature,Epic,201546,standard,,working (audit),,,,,
 983504,Symbiotic Serendipity,Epic,134866,standard,,working (audit),,,,,
@@ -6134,7 +6134,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1579811,Trisolaris,Epic,200916,standard,,working (audit),,,,,
 281379,Trisolaris,Uncommon,202450,standard,,working (audit),,,,,
 982870,Troll Sweat,Epic,132626,standard,,broken,"held in review batch 56: the reward for enough sweat is unspecified in every copy, and the live stacks come from every melee special, not from killing a player; James to define the reward or retire it",,,,
-277493,Tundra Tracker,Uncommon,202408,standard,,unverified,"review batch 56: shots never added stacks; with the build hunter shots add 1 (Steady Shot 3) without refreshing and 9 stacks grant Fingers of Frost if known",,374-review-batch56.sql; patches/55-talent-fixes.ps1,,
+277493,Tundra Tracker,Uncommon,202408,standard,,unverified,review batch 56: shots never added stacks; with the build hunter shots add 1 (Steady Shot 3) without refreshing and 9 stacks grant Fingers of Frost if known,,374-review-batch56.sql; patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the elemental Aimed Shots after the build
 84717,Tundra Walker,Epic,1176231,standard,,working (audit),,,,,
 81218,Turning Tides,Epic,1175971,standard,,working (audit),,,,,
 998840,Twilight Eruption,Epic,404185,standard,,working (audit),,,,,
@@ -6255,22 +6255,22 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850104,Weighted Reinforcement,Epic,405074,teaches-ok,,working (audit),,,,,
 852043,Wendigo Bite,Rare,404503,teaches-ok,,working (audit),,,,,
 852100,Whirling Aether,Rare,404560,teaches-ok,,working (audit),,,,,
-955112,Whirling Bladestorm,Epic,1234936,standard,,unverified,review batch 58: aura link gives its speed buff (955116 at its text's 30%); with the build each player hit is knocked up once per Bladestorm,,376-review-batch58.sql; patches/55-talent-fixes.ps1,,
-283499,Whirling Bladestorm,Epic,202091,standard,,unverified,review batch 58: aura link gives the Bladestorm speed buff; with the build each player hit is knocked up once per Bladestorm,,376-review-batch58.sql; patches/55-talent-fixes.ps1,,
+955112,Whirling Bladestorm,Epic,1234936,standard,,unverified,review batch 58: aura link gives its speed buff (955116 at its text's 30%); with the build each player hit is knocked up once per Bladestorm,,376-review-batch58.sql; patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the six Blades; knock-up needs build
+283499,Whirling Bladestorm,Epic,202091,standard,,unverified,review batch 58: aura link gives the Bladestorm speed buff; with the build each player hit is knocked up once per Bladestorm,,376-review-batch58.sql; patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the six Blades; knock-up needs build
 852103,Whirling Flames,Rare,404563,teaches-ok,,working (audit),,,,,
 852104,Whirling Ice,Rare,404564,teaches-ok,,working (audit),,,,,
 852102,Whirling Light,Rare,404562,teaches-ok,,working (audit),,,,,
 852101,Whirling Shadows,Rare,404561,teaches-ok,,working (audit),,,,,
 852105,Whirling Storm,Rare,404565,teaches-ok,,working (audit),,,,,
 272950,Whispers of the Old Gods,Epic,200900,standard,,working (audit),,,,,
-979019,Widowmaker,Epic,201254,scripted,,unverified,,,431-review-batch112.sql,,review batch 111: counts the elemental Talons too; review batch 112: counts the elemental Kill Shots
+979019,Widowmaker,Epic,201254,scripted,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Talons too; review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots
 977828,Wild Aggression,Epic,1178638,standard,,working (audit),,,,,
 283806,Wild Aggression,Epic,202120,standard,,working (audit),,,,,
 1571016,Wild Felfire,Epic,200572,standard,,working (audit),,,,,
 272762,Wild Felfire,Epic,202937,standard,,working (audit),,,,,
 965315,Wild Felfire,Legendary,1178493,standard,,working (audit),,,,,
 953215,Wild Quiver,Rare,1175896,standard,,working (audit),,,,,
-414023,Wild Wrath,Epic,1178397,standard,,unverified,review batch 58: Wrath-only buff with its crit and one charge; with the build Steady/Chimera (and half of other Shots and Stings) grant it and Wrath restores mana and at 3 stacks refreshes and resets,,376-review-batch58.sql; patches/55-talent-fixes.ps1,,
+414023,Wild Wrath,Epic,1178397,standard,,unverified,review batch 58: Wrath-only buff with its crit and one charge; with the build Steady/Chimera (and half of other Shots and Stings) grant it and Wrath restores mana and at 3 stacks refreshes and resets,,376-review-batch58.sql; patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the elemental Aimed Shots after the build
 283053,Wild Wrath,Epic,202056,standard,,unverified,review batch 58: the next Wrath uses the stacks and ranged shots no longer reset Chimera Shot; with the build 3 stacks refresh Insect Swarm and reset Chimera Shot,,376-review-batch58.sql; patches/55-talent-fixes.ps1,,
 278470,Wildclaw,Epic,202513,standard,,working (audit),,,,,
 84548,Wildfire,Rare,1176131,standard,,working (audit),,,,,
@@ -6443,4 +6443,4 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1398225,Demoralizing Banner,Artifact,403538,teaches-ok,,unverified,"review batch 60: teaches Demoralizing Banner (2305062); no longer stacks with the other banner (live after a restart); with the build you can Intervene to it",,378-review-batch60.sql; patches/55-talent-fixes.ps1,,
 1359089,Improved Spell Reflection,,,,,unverified,,,425-review-batch106.sql,review batch 106: works (untested),
 1398182,Flourish,,,,,unverified,,,427-review-batch108.sql,review batch 108: awaiting in-game test,
-1588872,Blood Hunting,,,,,unverified,,,431-review-batch112.sql,review batch 112: unverified; review batch 112: counts the elemental Kill Shots,
+1588872,Blood Hunting,,,,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,review batch 112: unverified; review batch 112: counts the elemental Kill Shots,review batch 113: now counts the elemental Aimed Shots

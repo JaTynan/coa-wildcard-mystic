@@ -264,6 +264,22 @@ void Load()
             name = "Backstab";
         else if (id >= 904240 && id <= 904349)
             name = "Shred";
+        // The elemental Counters count as Counterattack, the elemental Revenges as Revenge and the elemental Ripostes as
+        // Riposte (review batch 113).
+        else if (id >= 911740 && id <= 911846)
+            name = "Counterattack";
+        else if (id >= 910780 && id <= 910888)
+            name = "Revenge";
+        else if (id >= 910420 && id <= 910520)
+            name = "Riposte";
+        // The elemental rips, Aimed Shots and Shield Slams, such as Boltripper, Arcane Bullet and Mystic Shield Slam
+        // (review batch 113).
+        else if (id >= 904000 && id <= 904110 && (id - 904000) % 20 < 11)
+            name = "Rip";
+        else if (id >= 904720 && id <= 904828 && (id - 904720) % 20 < 9)
+            name = "Aimed Shot";
+        else if (id >= 910900 && id <= 911007 && (id - 910900) % 20 < 8)
+            name = "Shield Slam";
         if (auto const itr = abilityByName.find(std::string(name)); itr != abilityByName.end())
         {
             AbilityBySpell[id] = itr->second;
