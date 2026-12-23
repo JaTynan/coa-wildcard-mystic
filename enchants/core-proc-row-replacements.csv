@@ -174,3 +174,6 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -1111180,Winter's Chill,0x10000,0,0x11110,0,33,"replaced 25 Dec (file 463): reason in that file; restored by 000-reset",
 20121,Conviction,0x10000,0,0x10110,0,100,"replaced 25 Dec (file 466): reason in that file; restored by 000-reset",
 1554925,Crusader of the Light,0x15554,0,0x14,0,100,"replaced 25 Dec (file 466): reason in that file; restored by 000-reset",
+-45234,Focused Will,0x0,0,0x0,0,100,"replaced 25 Dec (file 467): reason in that file; restored by 000-reset",
+-1145234,Focused Will,0x0,0,0x0,0,100,"replaced 25 Dec (file 467): reason in that file; restored by 000-reset",
+-1114531,Martyrdom,0x0,0,0x0,0,100,"replaced 25 Dec (file 467): reason in that file; restored by 000-reset",

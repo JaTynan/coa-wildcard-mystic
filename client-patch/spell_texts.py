@@ -640,12 +640,12 @@ def clearcasting_any_spell(client_text):
 
 TEXTS.update({1312577: {170: clearcasting_any_spell}, 1112536: {170: clearcasting_any_spell, 187: clearcasting_any_spell}})
 
-# Review batch 140 group B. Arcane Intellect also reaches the caster's party; its text named the target only.
+# Review batch 140 group B. Arcane Intellect also reaches the caster's party and raid; its text named the target only.
 
 
 def arcane_intellect_party(client_text):
     return replace_once(client_text, "Increases the target's Intellect",
-                        "Increases the Intellect of the target and of your party members within 50 yards of you")
+                        "Increases the Intellect of the target and of your party and raid members within 50 yards of you")
 
 
 TEXTS.update({spell: {170: arcane_intellect_party} for spell in (1459, 1460, 1461, 10156, 10157, 27126, 42995)})
@@ -777,3 +777,23 @@ TEXTS.update({spell: {170: retribution_aura_spell_power} for spell in (
     7294, 10298, 10299, 10300, 10301, 27150, 54043, 1107294, 1110298, 1110299, 1110300, 1110301, 1127150, 1154043)})
 TEXTS.update({26022: {170: pursuit_of_justice_mounted}, 26023: {170: pursuit_of_justice_mounted}})
 TEXTS.update({spell: {170: divine_spirit_raid} for spell in (14752, 14818, 14819, 27841, 25312, 48073)})
+
+# Review batch 147 group B. Power Word: Fortitude and Mark of the Wild also reach the caster's party and raid
+# (patches/A0-raid-wide-buffs.ps1); their texts named the target only. The CoA copies reach the target only, as they say.
+
+
+def fortitude_raid(client_text):
+    return replace_once(client_text, 'infuses the target, increasing their Stamina',
+                        'infuses the target and your party and raid members within 50 yards of you, '
+                        'increasing their Stamina')
+
+
+def mark_of_the_wild_raid(client_text):
+    return replace_once(client_text, "Increases the friendly target's armor by",
+                        'Increases the armor of the friendly target and of your party and raid members within 50 yards '
+                        'of you by')
+
+
+TEXTS.update({spell: {170: fortitude_raid} for spell in (1243, 1244, 1245, 2791, 10937, 10938, 25389, 48161)})
+TEXTS.update({spell: {170: mark_of_the_wild_raid} for spell in (
+    1126, 5232, 6756, 5234, 8907, 9884, 9885, 26990, 48469)})
