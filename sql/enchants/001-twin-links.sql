@@ -26,5 +26,4 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (84524, 1582736, 2, 'WCME: Counterpoise uses twin 1582736 (standard)'),
 (118009, 54754, 2, 'WCME: Glyph of Rejuvenation uses twin 54754 (scripted)'),
 (81473, 1581729, 2, 'WCME: Chaos Manifesting uses twin 1581729 (scripted)'),
-(118475, 56841, 2, 'WCME: Glyph of Arcane Shot uses twin 56841 (scripted)'),
 (285174, 1589159, 2, 'WCME: Elemental Equilibrium uses twin 1589159 (scripted)');

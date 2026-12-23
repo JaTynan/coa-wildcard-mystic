@@ -17,7 +17,7 @@ local PET = {
 	L2 = "Wildcard: makes your Raise Dead ghoul a permanent pet; the Strength bonus then comes from whichever permanent pet you have out.",
 	L3 = "Wildcard: raises the share of your stats that any permanent pet takes, not only the ghoul's (an enslaved or charmed creature gets the attack power part).",
 	L4 = "Wildcard: sacrifices your own undead first (the Raise Dead ghoul); with none nearby it takes any pet of yours, which dies.",
-	L5 = "Wildcard: the Bestial Wrath and Intimidation cooldowns are shortened whatever pet you have; the pet-ability part only shortens beast abilities.",
+	L5 = "Wildcard: the Bestial Wrath and Intimidation cooldowns are shortened whatever pet you have, and so are the special abilities of any permanent pet.",
 	L6 = "Wildcard: the herd is a temporary summon; the mark and the Bestial Wrath bonus work with any permanent pet, or a creature you have enslaved or charmed.",
 	L7 = "Wildcard: works on any permanent pet that uses mana (warlock demons, the water elemental, mana-using tames); focus and energy pets gain nothing.",
 	L8 = "Wildcard: works on any permanent pet: tamed pets of every kind, warlock demons, the Master of Ghouls ghoul and the permanent water elemental.",
@@ -34,19 +34,23 @@ for _, id in ipairs({ 288830, 852460 }) do WildcardEnchantsTooltipNotes[id] = Wi
 -- Agile Coordination
 for _, id in ipairs({ 275090 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L9 end
 -- Aspect of the Beast
-for _, id in ipairs({ 13161 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L8 end
+for _, id in ipairs({ 13161, 1113161 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L8 end
 -- Barbed Shot
 for _, id in ipairs({ 984828 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L9 end
 -- Beast Mastery
-for _, id in ipairs({ 53270 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L10 end
+for _, id in ipairs({ 53270, 1153270 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L10 end
+-- Beast Mastery (Mystic Enchant)
+for _, id in ipairs({ 1134987 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L8 end
 -- Beastmaster's Gambit
 for _, id in ipairs({ 1180510 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L8 end
 -- Bestial Discipline
 for _, id in ipairs({ 19590, 19592 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L10 end
 -- Bestial Wrath
-for _, id in ipairs({ 19574 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L8 end
+for _, id in ipairs({ 19574, 1119574 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L8 end
 -- Call Stabled Pet
-for _, id in ipairs({ 62757 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L10 end
+for _, id in ipairs({ 62757, 1162757 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L10 end
+-- Catlike Reflexes
+for _, id in ipairs({ 34462, 34464, 34465, 934462, 1134462, 1134464, 1134465 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L8 end
 -- Cobra Combo
 for _, id in ipairs({ 284148, 979106 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L8 end
 -- Crimson Claws
@@ -102,7 +106,7 @@ for _, id in ipairs({ 56314, 56315, 56316, 56317, 56318 }) do WildcardEnchantsTo
 -- Lone Wolf
 for _, id in ipairs({ 52783, 52785 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L1 end
 -- Longevity
-for _, id in ipairs({ 53262, 53263, 53264, 953262 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L5 end
+for _, id in ipairs({ 53262, 53263, 53264, 953262, 1153262, 1153263, 1153264 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L5 end
 -- Mana Feed
 for _, id in ipairs({ 30326, 830326 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L7 end
 -- Master Demonologist
@@ -141,6 +145,8 @@ for _, id in ipairs({ 290060, 852451 }) do WildcardEnchantsTooltipNotes[id] = Wi
 for _, id in ipairs({ 970087 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L11 end
 -- Tesla Coil Collar
 for _, id in ipairs({ 286285 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L9 end
+-- Thick Hide
+for _, id in ipairs({ 19609, 19610, 19612, 1119609, 1119610, 1119612, 1319612 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L10 end
 -- Unholy Frenzy
 for _, id in ipairs({ 91232 }) do WildcardEnchantsTooltipNotes[id] = WildcardEnchantsTooltipNotes[id] or PET.L9 end
 -- Unholy Power
