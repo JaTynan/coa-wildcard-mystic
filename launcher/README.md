@@ -24,8 +24,8 @@ password; the client itself stays on the VM and the seedbox.
   changed files are read again.
 - **Tooltips and icons** (`tooltips/build_spell_data.py`, run by the publisher with the server's own Python) write
   `enchant-tooltips.json` (Legendary and Epic), `enchant-tooltips-rare.json`, `enchant-tooltips-uncommon.json`,
-  `pet-tooltips.json`, `racial-tooltips.json`, `wildcard-tooltips.json` and `icons\*.png` into the site for the
-  Mystic Enchants, Tameable pets, Racials, Abilities and talents, and Build Planner pages: what each enchant, pet
+  `pet-tooltips.json`, `racial-tooltips.json`, `wildcard-tooltips.json`, `wiki-details.json` and `icons\*.png` into the
+  site for the wiki and the Build Planner: what each enchant, pet
   ability, racial, Wildcard ability and talent does, worked out from the client's own spell data (our client patch's
   copy) as the game shows it, and its icon read from the client's archives. `tooltips/wildcard_planner.py` reads the
   Wildcard pool and the starting choices from the server's DBC files exactly as the
@@ -36,6 +36,10 @@ password; the client itself stays on the VM and the seedbox.
   stock racials, in our own words: update it with `docs/race-kits.md`. Nothing from the client is in this repository; it is all made on
   the VM. Icons are only read again when a client archive changes. If it fails, the publisher's second log line
   says why and the site keeps its last files.
+- **The wiki** (`site/wiki.html`): one page per ability, talent, enchant, race, pet family and guide. Its change
+  histories (`wiki-history.json`) are made each night by `tooltips/wiki_history.py` from the pull requests' Changelog
+  lines and `tooltips/change-archive.jsonl`; its guides come from `docs/wiki/`. How to keep it right: the
+  `wildcard-wiki-and-changelog` skill.
 - **Serving** (`Setup-WildcardSite.ps1`, once, as administrator) turns on Windows' web server (IIS) on port 8088:
   the site folder at `/`, `F:\CoAClient` at `/client/`, personal folders blocked, no directory listings, and a
   firewall rule that only lets the Servers network (where the tunnel runs) in.

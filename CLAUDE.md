@@ -27,6 +27,7 @@ first, then the open GitHub issue labelled `handoff` (where the last session sto
   `work-verifier` run at the end. Keep pull requests small; never hand an agent the whole ledger or patch 55.
 - Write to James in plain English, one question per reply, bad news first.
 - Public repository: no secrets, no client data (.mpq, .dbc, .blp), no verbatim tooltip text.
+- `Changelog:` lines, wiki guides: `wildcard-wiki-and-changelog` skill, `wiki-keeper` agent.
 - Website changes (`launcher/site/`, the sign-up page) follow `docs/website-guidelines.md`: colour roles, layout,
   accessibility, caching and the changelog format.
 

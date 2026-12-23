@@ -94,6 +94,21 @@ grouped by area, a short plain description of each change.
   in `--blue`.
 - Area heading colours: New `--sunset`, Known issues `--bad`, Server and Website `--muted`, the rest `--gold`.
 
+## The wiki
+
+James's decision (23 Dec 2026): the Build Planner is where players search and pick; the wiki is where they read. It
+replaced the Abilities and talents, Mystic Enchants, Racials and Tameable pets pages, whose old links still work.
+
+- Every ability, talent, Mystic Enchant, race, pet family and guide has its own page and link
+  (`wiki.html#ability/<id>-<name>`). Ids come from the game data, so a link survives a rename.
+- An ability, talent, enchant, race or guide page always shows its dated change history, and how often it changed. The
+  history is the Changelog lines of merged pull requests, matched by name, so a line must name its ability exactly.
+- Every ability, talent and enchant shows one of the four statuses; `docs/wiki/mystic-enchants.md` tells players what
+  they mean. "Confirmed working" needs an in-game test.
+- Guides are written in `docs/wiki/` in our own words (rules in its README). A change to how a system works updates
+  its guide in the same pull request.
+- How to do all of this: the `wildcard-wiki-and-changelog` skill.
+
 ## Example build guides (Build Planner page)
 
 James's decision (10 Dec 2026): the example builds on the website are guidelines, not full builds, so players have room

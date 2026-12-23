@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
+<title>Wiki</title>
+<meta name="description" content="Every ability, talent, Mystic Enchant, race and pet on Wildcard, how each has changed, and guides to how the server works.">
+<link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
+<style>
+  /* Wiki only */
+  main { padding-top: var(--space-5); }
+  .wiki { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+  .wiki-nav { position: sticky; top: calc(var(--header-h, 61px) + var(--space-4)); display: grid; gap: 2px; }
+  .wiki-nav a { display: flex; justify-content: space-between; align-items: center; min-height: 36px; padding: 0 var(--space-3);
+                color: var(--muted); text-decoration: none; font-size: 15px; border-radius: var(--radius-sm); }
+  .wiki-nav a:hover { color: var(--text); background: var(--panel-2); }
+  .wiki-nav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+  .wiki-nav .label { margin: var(--space-4) 0 var(--space-1) var(--space-3); }
+  .view { min-height: 70vh; }
+  .view:focus { outline: none; }
+  .search { display: flex; gap: var(--space-2); margin: 0 0 var(--space-5); }
+  .search input { margin: 0; font-size: 17px; padding: 11px 14px; min-width: 0; }
+  .crumbs { font-size: 14px; color: var(--muted); margin: 0 0 var(--space-3); }
+  .crumbs a { display: inline-block; padding: 6px 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--space-4); margin: 0 0 var(--space-6); }
+  .tile { display: block; color: var(--text); text-decoration: none; padding: var(--space-4); background: var(--panel);
+          border: 1px solid var(--line); border-radius: var(--radius); }
+  .tile:hover { border-color: var(--accent-line); color: var(--text); }
+  .tile b { display: block; color: var(--accent); }
+  .tile span { color: var(--muted); font-size: 14px; }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-3); }
+  .filters input, .filters select { font: inherit; font-size: 15px; color: var(--text); background: var(--field); margin: 0;
+          border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 8px 10px; min-height: 44px; width: auto; }
+  .filters input { flex: 1 1 220px; }
+  .wiki-rows { list-style: none; margin: 0; padding: 0; }
+  .wiki-rows li { margin: 0; border-top: 1px solid var(--line); }
+  .wiki-rows a { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 0 var(--space-3); align-items: center;
+            padding: var(--space-2); color: var(--text); text-decoration: none; min-height: 56px; }
+  .wiki-rows a:hover { background: var(--panel-2); }
+  .wiki-rows b { color: var(--accent); }
+  .wiki-rows .sub { color: var(--muted); font-size: 14px; }
+  .wiki-rows .side { text-align: right; font-size: 13px; color: var(--muted); }
+  .badge { display: inline-block; white-space: nowrap; font-size: 13px; font-weight: 700; border-radius: 6px; padding: 1px 8px;
+           border: 1px solid currentColor; }
+  .badge.confirmed { color: var(--good); } .badge.restored { color: var(--gold); }
+  .badge.feedback { color: var(--muted); } .badge.broken { color: var(--bad); }
+  .legendary { color: #ff9f40; } .epic { color: #c9a0ff; } .rare { color: #4da3ff; } .uncommon { color: #5fd35f; }
+  .title { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; margin: 0 0 var(--space-4); }
+  .title > div:not(.picks) { flex: 1 1 0; min-width: 0; }
+  .title h1 { margin: 0; font-size: 30px; }
+  .title .sub { color: var(--muted); }
+  .entity { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto 1fr; gap: var(--space-5); align-items: start; margin: 0 0 var(--space-5); }
+  .entity > aside { grid-column: 2; grid-row: 1 / span 2; }
+  .entity > div { min-width: 0; }
+  .entity .tip-card { max-width: none; }
+  .ranks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin: 0 0 var(--space-3); color: var(--muted); font-size: 14px; }
+  .ranks button { min-width: 36px; min-height: 36px; font: inherit; font-size: 14px; color: var(--text); background: var(--field);
+                  border: 1px solid var(--line-strong); border-radius: var(--radius-sm); cursor: pointer; }
+  .ranks button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+  .facts { margin: 0; }
+  .facts dt { color: var(--gold); font-size: 13px; font-weight: 700; }
+  .facts dd { margin: 0 0 var(--space-3); }
+  .picks { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .picks button.pick { min-height: 44px; }
+  .said { min-height: 24px; font-size: 14px; color: var(--muted); margin: var(--space-2) 0 0; }
+  .block { margin: 0 0 var(--space-6); }
+  .block > h2 { font-size: 21px; margin: 0 0 var(--space-2); }
+  .history { margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+  .history > li { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: var(--space-4); padding: var(--space-3) 0; margin: 0;
+                  border-top: 1px solid var(--line); }
+  .history time { color: var(--gold); font-weight: 700; font-size: 14px; }
+  .history time span { display: block; color: var(--muted); font-weight: 400; }
+  .history ul { margin: 0; padding: 0; list-style: none; }
+  .links { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .links a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 4px 12px 4px 6px; font-size: 14px;
+             text-decoration: none; background: var(--field); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+  .links a:hover { border-color: var(--accent-line); }
+  .links small { color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: var(--space-4); align-items: start; }
+  .cards .tip-card { max-width: none; }
+  .guide { max-width: 760px; }
+  .guide h2 { margin: var(--space-6) 0 var(--space-2); }
+  .scroll { overflow-x: auto; }
+  .guide table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .guide th, .guide td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .guide th { color: var(--gold); font-size: 14px; }
+  dl.rules { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
+  dl.rules dt { font-weight: 700; } dl.rules dd { margin: 0; }
+  @media (max-width: 900px) {
+    .wiki { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+    .wiki-nav { position: static; display: flex; flex-wrap: wrap; gap: 2px; }
+    .wiki-nav a { padding: 0 8px; font-size: 14px; }
+    .wiki-nav .label, .wiki-nav .guide-link { display: none; }
+    .entity { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .entity > aside { grid-column: 1; grid-row: auto; }
+  }
+  @media (max-width: 520px) {
+    .wiki-rows a { grid-template-columns: 36px minmax(0, 1fr); }
+    .wiki-rows .side { grid-column: 2; text-align: left; }
+    .title .picks { flex-basis: 100%; }
+    .history > li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .history time span { display: inline; margin-left: 8px; }
+    dl.rules { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body data-page="wiki">
+<script>Wildcard.header();</script>
+<main>
+  <div class="wiki">
+    <nav class="wiki-nav" id="wiki-nav" aria-label="Wiki"></nav>
+    <div class="view" id="view" tabindex="-1"><p class="note">Loading...</p></div>
+  </div>
+</main>
+<script>
+// The wiki: one page per ability, talent, Mystic Enchant, race, pet family and guide. The part after # says which, so
+// each has its own link and the data files load once: wiki.html#ability/42073-cat-form. Data: the nightly tooltip
+// files (launcher/tooltips/build_spell_data.py), wiki-history.json (wiki_history.py), ability-status.json and
+// enchant-status.json, and wiki-articles.json (docs/wiki/). A part whose file is missing says so; the rest works.
+const { el, icon, tipCard, build: B } = Wildcard;
+const $ = (id) => document.getElementById(id);
+const view = $("view");
+const PETS_API = "https://join.jtlab.cc/api/pets";
+const STATUS = { confirmed: "Confirmed working", restored: "Restored", feedback: "Waiting on feedback", broken: "Not working yet" };
+const STATUS_TEXT = {
+  confirmed: "Tested in game, and not changed since.",
+  restored: "We fixed or rebuilt it. Nobody has confirmed it in game yet.",
+  feedback: "It should work by our checks. Nobody has confirmed it in game yet.",
+  broken: "Known not to work, or only partly.",
+};
+const QUALITIES = ["Legendary", "Epic", "Rare", "Uncommon"];
+const ENCHANT_FILES = ["enchant-tooltips.json", "enchant-tooltips-rare.json", "enchant-tooltips-uncommon.json"];
+const SECTIONS = [["abilities", "Abilities"], ["talents", "Talents"], ["enchants", "Mystic Enchants"], ["races", "Races"],
+                  ["pets", "Pets"], ["guides", "Guides"]];
+const RECORDS_BEGIN = "2026-10-30";
+const PAGE = 150;
+
+const className = (name) => (name === "DeathKnight" ? "Death Knight" : name);
+const slug = (name) => name.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const plural = (n, one, many = one + "s") => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+const today = () => new Date().toLocaleDateString("en-CA");  // yyyy-mm-dd in the reader's own time zone
+function day(iso, short = false) {
+  return new Date(iso + "T00:00:00").toLocaleDateString("en-AU", { day: "numeric", month: short ? "short" : "long", year: short ? undefined : "numeric" });
+}
+function textOf(tip) {
+  const parts = [tip.name, ...(tip.req || [])];
+  for (const line of tip.lines || []) for (const [text] of line) parts.push(text);
+  for (const sub of tip.subs || []) parts.push(textOf(sub));
+  return parts.join(" ");
+}
+
+// ---- Data. Each loader runs once and resolves to its data, or to null when the file is not there. ----
+const once = (load) => { let promise = null; return () => (promise = promise || load().catch(() => null)); };
+const file = (name) => Wildcard.tooltips(name);
+const getHistory = once(() => file("wiki-history.json"));
+const getRules = once(() => B.rules());
+const getArticles = once(async () => (await file("wiki-articles.json")).articles);
+const getDetails = once(async () => (await file("wiki-details.json")).details);
+const getRaces = once(async () => (await file("racial-tooltips.json")).races);
+const getPets = once(async () => {
+  const [reply, tips] = await Promise.all([fetch(PETS_API, { cache: "no-store" }), file("pet-tooltips.json").catch(() => ({}))]);
+  if (!reply.ok) throw new Error(reply.status);
+  return Object.assign(await reply.json(), { tips: tips.tooltips || {} });
+});
+const getEntries = once(async () => {
+  const [data, states] = await Promise.all([file("wildcard-tooltips.json"), file("ability-status.json").catch(() => ({ statuses: {} }))]);
+  const list = data.entries.map((e) => ({ kind: e.talent ? "talent" : "ability", id: e.id, name: e.name, tip: e.tip, entry: e,
+    level: Math.max(e.level, e.talent ? data.talentStart : 1), status: states.statuses[e.id] || "",
+    sub: className(e.class) + (e.tab && e.tab !== e.class ? " · " + e.tab : "") }));
+  return { list: byName(list), byId: new Map(list.map((x) => [x.id, x])), data };
+});
+const getEnchants = once(async () => {
+  const [states, ...files] = await Promise.all([file("enchant-status.json"), ...ENCHANT_FILES.map((f) => file(f).catch(() => ({})))]);
+  const tips = Object.assign({}, ...files.map((f) => f.tooltips || {}));
+  const sources = Object.assign({}, ...files.map((f) => f.sources || {}));
+  const list = states.enchants.map((e) => ({ kind: "enchant", id: e.spell, name: e.name, tip: tips[e.spell], enchant: e,
+    quality: e.quality, status: e.status, sub: e.quality + (e.own ? " · made for Wildcard" : "") }));
+  return { list: byName(list), byId: new Map(list.map((x) => [x.id, x])), sources };
+});
+function byName(list) {
+  for (const x of list) x.search = (x.name + " " + x.sub + " " + (x.tip ? textOf(x.tip) : "")).toLowerCase();
+  return list.sort((a, b) => a.name.localeCompare(b.name));
+}
+const HISTORY_OF = { ability: "entries", talent: "entries", enchant: "enchants", race: "races", guide: "guides" };
+// The changes on one page, newest first.
+function changesOf(history, kind, id) {
+  if (!history || !HISTORY_OF[kind]) return [];
+  return ((history[HISTORY_OF[kind]] || {})[id] || []).map((i) => history.changes[i]).reverse();
+}
+const hrefOf = (x) => `#${x.kind}/${x.id}-${slug(x.name)}`;
+
+// ---- Pieces ----
+const badge = (status) => (STATUS[status] ? el("span", { class: "badge " + status, title: STATUS_TEXT[status] }, STATUS[status]) : null);
+const unavailable = (what) => el("p", { class: "note" }, `${what} can't be shown right now. Try again in a minute.`);
+function crumbs(...steps) {
+  return el("p", { class: "crumbs" }, el("a", { href: "#" }, "Wiki"), steps.map(([href, label]) => [" / ", href ? el("a", { href }, label) : label]));
+}
+
+function rows(list, history, limit, all) {
+  const shown = list.slice(0, limit);
+  const box = el("ul", { class: "wiki-rows" }, shown.map((x) => {
+    const changes = changesOf(history, x.kind, x.id);
+    return el("li", {}, el("a", { href: hrefOf(x) }, icon(x.tip && x.tip.icon, 36),
+      el("div", {}, el("b", {}, x.name), el("div", { class: "sub" }, (all ? { ability: "Ability · ", talent: "Talent · ", enchant: "Mystic Enchant · " }[x.kind] : "") + x.sub)),
+      el("div", { class: "side" }, badge(x.status),
+        el("div", {}, changes.length ? `${plural(changes.length, "change")}, last ${day(changes[0].date, true)}` : ""))));
+  }));
+  return box;
+}
+
+// A list with its count and a button for the rest.
+function listing(list, history, what, all = false) {
+  let limit = PAGE;
+  const box = el("div");
+  const draw = () => {
+    box.textContent = "";
+    box.append(el("p", { class: "note", role: "status" }, list.length ? plural(list.length, what[0], what[1]) : "Nothing matches."), rows(list, history, limit, all));
+    if (list.length > limit) {
+      const more = el("button", { type: "button", class: "button quiet" }, `Show ${Math.min(PAGE, list.length - limit)} more`);
+      more.onclick = () => { limit += PAGE; draw(); };
+      box.append(more);
+    }
+  };
+  draw();
+  return box;
+}
+
+const wordsIn = (text) => text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+// Name matches first (exact, then starting with it, then containing it), then matches in the text.
+function matching(list, text) {
+  const words = wordsIn(text);
+  if (!words.length) return list;
+  const typed = words.join(" ");
+  const score = (x) => { const n = x.name.toLowerCase();
+    return n === typed ? 0 : n.startsWith(typed) ? 1 : words.every((w) => n.includes(w)) ? 2 : 3; };
+  return list.filter((x) => words.every((w) => x.search.includes(w))).map((x) => [score(x), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+}
+
+function historyBlock(history, kind, id, name) {
+  const block = el("section", { class: "block" }, el("h2", {}, "Change history"));
+  if (!history) { block.append(unavailable("The change history")); return block; }
+  const changes = changesOf(history, kind, id);
+  if (!changes.length) {
+    block.append(el("p", { class: "note" }, `No changes since our records began on ${day(RECORDS_BEGIN)}.`));
+    return block;
+  }
+  const now = today();
+  const live = changes.filter((c) => c.date <= now);
+  block.append(el("p", { class: "note" }, live.length ? `Changed ${live.length === 1 ? "once" : live.length + " times"} since our records began on ${day(RECORDS_BEGIN)}. ` +
+    `Last changed ${day(live[0].date)}.` : "Its first change is on the way."));
+  const days = new Map();
+  for (const c of changes) days.set(c.date, [...(days.get(c.date) || []), c]);
+  block.append(el("ol", { class: "history" }, [...days].map(([date, list]) => el("li", {},
+    el("time", { datetime: date }, day(date), date > now ? el("span", {}, "Expected") : null),
+    el("ul", {}, list.map((c) => {
+      const same = !c.subject || c.subject.toLowerCase() === name.toLowerCase();
+      const change = c.after ? { stat: c.stat, before: c.before, after: c.after } : null;
+      const subject = same ? (change || c.detail ? "" : c.subject) : c.subject;
+      return Wildcard.changeItem({ type: c.type, subject, detail: c.detail || "", note: c.note || "", change });
+    }))))));
+  return block;
+}
+
+// The build buttons of an ability, talent or enchant page, with one line that says what happened.
+function pickBlock(x, rules) {
+  const box = el("div");
+  const ops = B.ops;
+  const PLACE = { starter: "Starting ability", card: "Card", lucky: "Lucky roll" };
+  const draw = (message) => {
+    const b = B.load();
+    const picks = el("div", { class: "picks" });
+    const said = el("p", { class: "said", role: "status" });
+    const act = (label, op, quiet, chosen) => {
+      const node = B.button(!!chosen, label);
+      node.textContent = label;
+      if (quiet) node.classList.add("quiet");
+      node.onclick = () => { let text = ""; B.change({ say: (t) => { text = t; } }, op); draw(text || "Saved to your build."); };
+      picks.append(node);
+    };
+    if (x.kind === "enchant") {
+      const have = b.enchants.filter((s) => s === x.id).length;
+      const limit = ((rules.enchants || {})[x.id] || [0, 1])[1];
+      if (have < limit) act(have ? `Add another (${have} of ${limit})` : "Add to my build", (y) => ops.addEnchant(y, rules, x.id));
+      if (have) act("✓ In your build: take out", (y) => ops.removeEnchant(y, x.id), false, true);
+      else if (b.planEnchants.includes(x.id)) act("✓ Planning: take off", (y) => ops.removeEnchant(y, x.id), true);
+      else act("Plan it", (y) => ops.planEnchant(y, x.id), true);
+    } else {
+      const place = ops.placeOf(b, x.id);
+      const next = ops.nextPlace(b, rules, x.id);
+      const rank = (x.tip.ranks || []).length || 1;
+      if (place && place !== "plan") act(`✓ ${PLACE[place]}: take out`, (y) => ops.removeEntry(y, x.id), false, true);
+      else {
+        if (next !== "plan") act("Add as " + PLACE[next].toLowerCase(), (y) => ops.add(y, rules, x.id, next, rank));
+        if (place === "plan") act("✓ Planning: take off", (y) => ops.removeEntry(y, x.id), true);
+        else act("Plan it", (y) => ops.add(y, rules, x.id, "plan"), true);
+      }
+    }
+    said.append(message || "", message ? " " : "", el("a", { href: "planner.html" }, "Open the Build Planner"));
+    const at = box.contains(document.activeElement);
+    box.replaceChildren(picks, said);
+    if (at) picks.querySelector("button").focus();
+  };
+  draw("");
+  return box;
+}
+
+function factList(facts) {
+  return el("dl", { class: "facts" }, facts.filter(([, value]) => value).map(([term, value]) => [el("dt", {}, term), el("dd", {}, value)]));
+}
+function linkList(title, note, list) {
+  if (!list.length) return null;
+  const KIND = { ability: "ability", talent: "talent" };
+  return el("section", { class: "block" }, el("h2", {}, title), note ? el("p", { class: "note" }, note) : null,
+    el("div", { class: "links" }, list.map((x) => el("a", { href: hrefOf(x) }, icon(x.tip && x.tip.icon, 24), x.name,
+      el("small", { class: x.quality ? x.quality.toLowerCase() : null }, x.quality ? x.quality + " enchant" : KIND[x.kind])))));
+}
+
+// Abilities, talents and enchants whose tooltip names this one, and the ones this tooltip names.
+function related(x, everything) {
+  if (!x.tip) return [];
+  const whole = (name) => new RegExp("(?<![\\w'])" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\w'])");
+  const mine = textOf(x.tip);
+  const here = whole(x.name);
+  const seen = new Set([x.name]);
+  const out = [];
+  for (const y of everything) {
+    if (!y.tip || seen.has(y.name) || y.name.length < 4) continue;
+    if ((y.body = y.body || textOf(y.tip)).includes(x.name) && here.test(y.body) || mine.includes(y.name) && whole(y.name).test(mine)) {
+      seen.add(y.name);
+      out.push(y);
+    }
+  }
+  return out;
+}
+
+// ---- Pages. Each returns the page's title and its nodes. ----
+async function overview() {
+  const [entries, enchants, articles, history] = await Promise.all([getEntries(), getEnchants(), getArticles(), getHistory()]);
+  const count = (list, kind) => (list ? list.list.filter((x) => x.kind === kind).length : 0);
+  const amounts = { abilities: count(entries, "ability"), talents: count(entries, "talent"), enchants: count(enchants, "enchant") };
+  const about = { abilities: "What each one does at every rank", talents: "From every class, and made for Wildcard",
+    enchants: "Status, limits and where to find them", races: "Signature passives and changed racials",
+    pets: "Families, their abilities and where to tame one", guides: "How the server works" };
+  const nodes = [el("h1", {}, "Wiki"),
+    el("p", { class: "lede" }, "Look up any ability, talent, Mystic Enchant, race or pet, and see how it has changed over time. The guides explain how the server works."),
+    searchForm(""),
+    el("div", { class: "tiles" }, SECTIONS.map(([id, label]) => el("a", { class: "tile", href: "#" + id }, el("b", {}, label),
+      el("span", {}, (amounts[id] ? amounts[id].toLocaleString() + " pages. " : "") + about[id]))))];
+  if (articles) nodes.push(el("section", { class: "block" }, el("h2", {}, "Guides"), guideTiles(articles)));
+  if (history && entries && enchants) {
+    const now = today();
+    const recent = [...entries.list, ...enchants.list].map((x) => [changesOf(history, x.kind, x.id).filter((c) => c.date <= now), x])
+      .filter(([c]) => c.length && c[0].subject).sort((a, b) => b[0][0].date.localeCompare(a[0][0].date) || b[0].length - a[0].length).slice(0, 8);
+    nodes.push(el("section", { class: "block" }, el("h2", {}, "Recently changed"), rows(recent.map(([, x]) => x), history, 8, true),
+      el("p", { class: "note" }, el("a", { href: "changes.html" }, "All changes from the last week"))));
+  }
+  return ["Wiki", nodes];
+}
+function guideTiles(articles) {
+  return el("div", { class: "tiles" }, articles.map((a) => el("a", { class: "tile", href: "#guide/" + a.slug }, el("b", {}, a.title), el("span", {}, a.summary))));
+}
+function searchForm(text) {
+  const input = el("input", { type: "search", id: "wiki-search", value: text || null, placeholder: "Search every ability, talent, enchant and guide", "aria-label": "Search the wiki" });
+  const form = el("form", { class: "search", role: "search" }, input, el("button", { class: "button" }, "Search"));
+  form.onsubmit = (event) => { event.preventDefault(); if (input.value.trim()) location.hash = "search/" + encodeURIComponent(input.value.trim()); };
+  return form;
+}
+
+async function searchPage(text) {
+  const [entries, enchants, races, articles, history] = await Promise.all([getEntries(), getEnchants(), getRaces(), getArticles(), getHistory()]);
+  const words = wordsIn(text);
+  const has = (hay) => words.every((w) => hay.toLowerCase().includes(w));
+  const guides = (articles || []).filter((a) => has(a.title + " " + a.summary + " " + a.topics.join(" ")));
+  const found = (races || []).filter((r) => has(r.race + " " + r.racials.map((t) => t.name).join(" ")));
+  const list = matching([...(entries ? entries.list : []), ...(enchants ? enchants.list : [])], text);
+  return [`Search: ${text}`, [crumbs(["", "Search"]), searchForm(text),
+    guides.length ? guideTiles(guides) : null,
+    found.length ? el("div", { class: "tiles" }, found.map((r) => el("a", { class: "tile", href: "#race/" + slug(r.race) }, el("b", {}, r.race), el("span", {}, "Race")))) : null,
+    entries || enchants ? listing(list, history, ["ability, talent or enchant", "abilities, talents and enchants"], true) : unavailable("The search")]];
+}
+
+// The filters of a list live in the page while you move between its entries, so going back finds them as they were.
+const kept = {};
+async function listPage(section) {
+  const enchantList = section === "enchants";
+  const [source, history] = await Promise.all([enchantList ? getEnchants() : getEntries(), getHistory()]);
+  const label = SECTIONS.find(([id]) => id === section)[1];
+  if (!source) return [label, [crumbs(["", label]), el("h1", {}, label), unavailable("This list")]];
+  const kind = { abilities: "ability", talents: "talent", enchants: "enchant" }[section];
+  const all = source.list.filter((x) => x.kind === kind);
+  const f = kept[section] = kept[section] || { text: "", group: "", status: "", sort: "name" };
+  const groups = enchantList ? QUALITIES : [...new Set(all.map((x) => x.entry.class))].sort((a, b) => (a === "General") - (b === "General") || a.localeCompare(b));
+  const select = (key, name, options) => {
+    const node = el("select", { "aria-label": name }, options.map(([value, text]) => el("option", { value, selected: f[key] === value }, text)));
+    node.onchange = () => { f[key] = node.value; draw(); };
+    return node;
+  };
+  const search = el("input", { type: "search", placeholder: "Filter by name or what it does", "aria-label": "Filter", value: f.text || null });
+  search.oninput = () => { f.text = search.value; draw(); };
+  const results = el("div");
+  function draw() {
+    let list = all.filter((x) => (!f.group || (enchantList ? x.quality : x.entry.class) === f.group) && (!f.status || x.status === f.status) &&
+      (!f.starter || x.entry.starter));
+    if (f.sort !== "name") {
+      const changes = new Map(list.map((x) => [x, changesOf(history, x.kind, x.id)]));
+      const last = (x) => (changes.get(x)[0] || { date: "" }).date;
+      list = list.filter((x) => changes.get(x).length).sort((a, b) => (f.sort === "most" ? changes.get(b).length - changes.get(a).length : 0) || last(b).localeCompare(last(a)));
+    }
+    results.replaceChildren(listing(matching(list, f.text), history, { ability: ["ability", "abilities"], talent: ["talent"], enchant: ["enchant"] }[kind]));
+  }
+  draw();
+  return [label, [crumbs(["", label]), el("h1", {}, label),
+    el("div", { class: "filters" }, search,
+      select("group", enchantList ? "Quality" : "Class", [["", enchantList ? "Every quality" : "Every class"], ...groups.map((g) => [g, className(g)])]),
+      select("status", "Status", [["", "Any status"], ...Object.entries(STATUS)]),
+      section === "abilities" ? select("starter", "Starting abilities", [["", "Any ability"], ["1", "Can be a starting ability"]]) : null,
+      history ? select("sort", "Order", [["name", "By name"], ["recent", "Changed most recently"], ["most", "Changed most often"]]) : null),
+    results]];
+}
+
+// ranks: one list of tooltip lines for each rank; levels: the level each is learned at, for an ability's.
+function rankedCard(x, extra, ranks, levels) {
+  const tip = ranks.length ? Object.assign({}, x.tip, { ranks }) : x.tip;
+  const box = el("div");
+  const draw = (rank) => {
+    const pick = ranks.length > 1 ? el("div", { class: "ranks", role: "group", "aria-label": "Rank" }, "Rank", ranks.map((_, i) => {
+      const node = el("button", { type: "button", "aria-pressed": String(i + 1 === rank), title: levels ? "From level " + levels[i] : null }, i + 1);
+      node.onclick = () => { draw(i + 1); box.querySelectorAll(".ranks button")[i].focus(); };
+      return node;
+    })) : null;
+    box.replaceChildren(...[pick, tipCard(tip, Object.assign({ name: x.name, rank, facts: levels ? ["From level " + levels[rank - 1]] : [] }, extra))].filter(Boolean));
+  };
+  draw(ranks.length);
+  return box;
+}
+
+async function entityPage(kind, id) {
+  const enchantPage = kind === "enchant";
+  const [entries, enchants, history, rules, details] = await Promise.all([getEntries(), getEnchants(), getHistory(), getRules(),
+    kind === "ability" ? getDetails() : null]);
+  const source = enchantPage ? enchants : entries;
+  const [section, label] = SECTIONS[{ ability: 0, talent: 1, enchant: 2 }[kind]];
+  if (!source) return [label, [crumbs(["#" + section, label]), unavailable("This page")]];
+  const x = source.byId.get(id);
+  if (!x || x.kind !== kind) return notFound();
+  const changes = changesOf(history, kind, id).filter((c) => c.date <= today());
+  const e = x.entry, m = x.enchant;
+  const more = (details && details[id]) || { facts: {} };
+  const ranks = more.ranks ? more.ranks.map(([, lines]) => lines) : (x.tip && x.tip.ranks) || [];
+  const levels = more.ranks ? more.ranks.map(([level]) => Math.max(level, 1)) : null;
+  const state = x.status ? [badge(x.status), el("div", { class: "note" }, m && m.note ? m.note + "." : STATUS_TEXT[x.status])] : null;
+  const facts = enchantPage ? [
+    ["Status", state], ["Quality", el("span", { class: x.quality.toLowerCase() }, x.quality)],
+    ["Copies", x.tip ? (x.tip.limit === 1 ? "One per character" : `Up to ${x.tip.limit} per character`) : ""],
+    ["Where it comes from", (x.tip && enchants.sources[x.tip.source]) || "Mystic Scrolls, from enemies above level 10 and dungeon bosses"],
+    ["Differs from its tooltip", m.differs],
+  ] : [
+    ["Status", state], ["Class", className(e.class) + (e.tab && e.tab !== e.class ? ", " + e.tab : "")],
+    ["Can come up from", "Level " + x.level], ["Ranks", ranks.length > 1 ? String(ranks.length) : ""],
+    ["Cast time", more.facts.cast], ["Cost", more.facts.cost], ["Cooldown", more.facts.cooldown], ["Range", more.facts.range], ["School", more.facts.school],
+    ["Skill card", e.card ? el("span", { class: e.card.toLowerCase() }, e.card) : ""],
+    ["Starting ability", e.starter ? "Yes, with a starter card" : ""],
+  ];
+  facts.push(["Last changed", changes.length ? day(changes[0].date) : ""]);
+  const everything = [...(entries ? entries.list : []), ...(enchants ? enchants.list : [])];
+  const forms = everything.filter((y) => y !== x && y.name.toLowerCase() === x.name.toLowerCase());
+  const others = related(x, everything);
+  const limit = 24;
+  return [x.name, [crumbs(["#" + section, label], ["", x.name]),
+    el("div", { class: "title" }, icon(x.tip && x.tip.icon, 56), el("div", {}, el("h1", {}, x.name),
+      el("div", { class: "sub" }, `${{ ability: "Ability", talent: "Talent", enchant: "Mystic Enchant" }[kind]} · ${x.sub}`))),
+    el("div", { class: "entity" },
+      el("div", {}, x.tip ? rankedCard(x, enchantPage ? { quality: x.quality.toLowerCase(), qualityLabel: x.quality + " Mystic Enchant" } : {}, ranks, levels) : unavailable("Its tooltip"),
+        x.tip ? el("p", { class: "note" }, "Numbers are for a level 60 character.") : null),
+      el("aside", { class: "card" }, factList(facts), rules && (x.tip || enchantPage) ? pickBlock(x, rules) : null),
+      el("div", {}, historyBlock(history, kind, id, x.name), linkList("Other forms", "The same name as another kind of pick.", forms))),
+    linkList("Works with", others.length > limit ? `The first ${limit} of ${others.length} that name it in their tooltip, or that its tooltip names.`
+      : "They name it in their tooltip, or its tooltip names them.", others.slice(0, limit)),
+    el("p", { class: "note" }, "Does it behave differently in game? Use ", el("b", {}, "Report Bug"), " there and name it.")]];
+}
+
+async function racesPage() {
+  const races = await getRaces();
+  if (!races) return ["Races", [crumbs(["", "Races"]), el("h1", {}, "Races"), unavailable("The races")]];
+  return ["Races", [crumbs(["", "Races"]), el("h1", {}, "Races"),
+    el("p", { class: "lede" }, "Every race has one signature passive made for Wildcard, and some racials work differently here."),
+    ["Alliance", "Horde"].map((faction) => el("section", { class: "block" }, el("h2", {}, faction), el("div", { class: "tiles" },
+      races.filter((r) => r.faction === faction).map((r) => el("a", { class: "tile", href: "#race/" + slug(r.race) }, icon(r.icon, 36), el("b", {}, r.race),
+        el("span", {}, (r.racials.find((t) => t.kind === "new") || { name: "" }).name))))))]];
+}
+async function racePage(id) {
+  const [races, history] = await Promise.all([getRaces(), getHistory()]);
+  if (!races) return ["Races", [crumbs(["#races", "Races"]), unavailable("This race")]];
+  const race = races.find((r) => slug(r.race) === id);
+  if (!race) return notFound();
+  const label = (t) => (t.kind === "new" ? "Signature passive, made for Wildcard" : (t.kind === "changed" ? "Changed on Wildcard" : "") + (t.passive ? (t.kind ? ", passive" : "Passive") : ""));
+  const pick = el("div", { class: "picks" });
+  const draw = () => {
+    const chosen = B.load().race === race.race;
+    const node = B.button(chosen);
+    node.textContent = chosen ? "✓ Your build's race" : "Choose for my build";
+    node.onclick = () => { B.change(null, (b) => { b.race = chosen ? "" : race.race; return ""; }); draw(); pick.querySelector("button").focus(); };
+    pick.replaceChildren(node);
+  };
+  draw();
+  const group = (title, list) => (list.length ? el("section", { class: "block" }, el("h2", {}, title), el("div", { class: "cards" },
+    list.map((t) => tipCard(t, { qualityLabel: label(t), subsLabel: "Buffs it shows" })))) : null);
+  return [race.race, [crumbs(["#races", "Races"], ["", race.race]),
+    el("div", { class: "title" }, icon(race.icon, 56), el("div", {}, el("h1", {}, race.race), el("div", { class: "sub" }, race.faction)), pick),
+    group("What Wildcard changed", race.racials.filter((t) => t.kind)), group("As in the original game", race.racials.filter((t) => !t.kind)),
+    el("p", { class: "note" }, "In game, type ", el("code", {}, ".racial"), " to see what your signature passive is doing. Numbers are for a level 60 character."),
+    historyBlock(history, "race", race.race, race.race)]];
+}
+
+const TREES = { Ferocity: "Ferocity pets hit hard.", Tenacity: "Tenacity pets take hits, and can tank for you.", Cunning: "Cunning pets bring tricks and control." };
+async function petsPage() {
+  const pets = await getPets();
+  if (!pets) return ["Pets", [crumbs(["", "Pets"]), el("h1", {}, "Pets"), unavailable("The pet list")]];
+  const f = kept.pets = kept.pets || { text: "" };
+  const search = el("input", { type: "search", placeholder: "Filter by family, ability, talent tree or creature", "aria-label": "Filter", value: f.text || null });
+  const results = el("div");
+  const draw = () => {
+    const words = wordsIn(f.text);
+    const list = pets.families.filter((p) => p.example && words.every((w) => [p.name, p.category, p.tree || "", ...p.abilities.map((a) => a.name), p.example.name, p.example.where].join(" ").toLowerCase().includes(w)));
+    results.replaceChildren(...pets.categories.map((c) => [c, list.filter((p) => p.category === c)]).filter(([, l]) => l.length).map(([c, l]) =>
+      el("section", { class: "block" }, el("h2", {}, c), el("div", { class: "tiles" }, l.map((p) => el("a", { class: "tile", href: `#pet/${p.id}-${slug(p.name)}` },
+        el("b", {}, p.name), el("span", {}, [p.tree, p.abilities.map((a) => a.name).join(", ")].filter(Boolean).join(" · "))))))));
+    if (!list.length) results.append(el("p", { class: "note" }, "Nothing matches."));
+  };
+  search.oninput = () => { f.text = search.value; draw(); };
+  draw();
+  return ["Pets", [crumbs(["", "Pets"]), el("h1", {}, "Pets"),
+    el("p", { class: "lede" }, "Every pet family you can tame: beasts, undead, demons, elementals, dragonkin and mechanicals."), el("div", { class: "filters" }, search), results]];
+}
+async function petPage(id) {
+  const [pets, rules] = await Promise.all([getPets(), getRules()]);
+  if (!pets) return ["Pets", [crumbs(["#pets", "Pets"]), unavailable("This pet")]];
+  const p = pets.families.find((x) => x.id === id);
+  if (!p) return notFound();
+  const tame = rules && rules.tames[p.category];
+  const pick = el("div");
+  const draw = (message) => {
+    const b = B.load();
+    const chosen = b.family === p.id && B.ops.has(b, tame);
+    const node = B.button(chosen);
+    node.textContent = chosen ? "✓ Your build's pet" : "Choose for my build";
+    node.onclick = () => {
+      let text = "";
+      B.change({ say: (t) => { text = t; } }, (x) => {
+        if (chosen) { x.family = 0; x.familyName = ""; return B.ops.removeEntry(x, tame); }
+        const reason = B.ops.has(x, tame) ? "" : B.ops.add(x, rules, tame);
+        if (!reason) { x.family = p.id; x.familyName = p.name; }
+        return reason;
+      });
+      draw(text || "Saved to your build.");
+      pick.querySelector("button").focus();
+    };
+    pick.replaceChildren(el("div", { class: "picks" }, node), el("p", { class: "said", role: "status" }, message));
+  };
+  if (tame && p.tameable) draw("");
+  const e = p.example;
+  return [p.name, [crumbs(["#pets", "Pets"], ["", p.name]),
+    el("div", { class: "title" }, el("div", {}, el("h1", {}, p.name), el("div", { class: "sub" }, p.category + " pet family"))),
+    el("div", { class: "entity" },
+      el("section", {}, el("h2", {}, "Abilities"), p.abilities.length ? el("div", { class: "cards" }, p.abilities.map((a) =>
+        tipCard(pets.tips[a.name] || { name: a.name, lines: a.text ? [[[a.text, ""]]] : [] }, { qualityLabel: a.passive ? "Passive" : "" }))) : el("p", { class: "note" }, "None listed.")),
+      el("aside", { class: "card" }, factList([
+        ["Talent tree", p.tree ? `${p.tree}. ${TREES[p.tree] || ""}` : "None"],
+        ["One you can tame", e ? `${e.name}, level ${e.level}${e.elite ? ", elite" : ""}${e.exotic ? ", exotic" : ""}` : "None out in the world"],
+        ["Where", e ? e.where : ""], ["Kinds you can tame", p.tameable ? String(p.tameable) : ""]]), pick))]];
+}
+
+function inlineNodes(parts) {
+  return parts.map((p) => (typeof p === "string" ? p : p.b ? el("strong", {}, inlineNodes(p.b)) : p.code ? el("code", {}, p.code)
+    : el("a", { href: p.href }, inlineNodes(p.text))));
+}
+async function guidePage(id) {
+  const [articles, history] = await Promise.all([getArticles(), getHistory()]);
+  if (!articles) return ["Guides", [crumbs(["#guides", "Guides"]), unavailable("This guide")]];
+  const a = articles.find((x) => x.slug === id);
+  if (!a) return notFound();
+  const entries = a.body.some((b) => b.block === "build-rules") ? await getEntries() : null;
+  const body = a.body.map((b) => {
+    if (b.h2) return el("h2", {}, b.h2);
+    if (b.p) return el("p", {}, inlineNodes(b.p));
+    if (b.block) return buildRulesList(entries);
+    if (b.table) return el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, b.table[0].map((c) => el("th", {}, inlineNodes(c))))),
+      el("tbody", {}, b.table.slice(1).map((r) => el("tr", {}, r.map((c) => el("td", {}, inlineNodes(c))))))));
+    return el(b.ol ? "ol" : "ul", {}, (b.ol || b.ul).map((item) => el("li", {}, inlineNodes(item))));
+  });
+  return [a.title, [crumbs(["#guides", "Guides"], ["", a.title]),
+    el("article", { class: "guide" }, el("h1", {}, a.title), el("p", { class: "lede" }, a.summary), body,
+      el("p", { class: "note" }, `Checked against the server on ${day(a.updated)}.`)),
+    changesOf(history, "guide", a.slug).length ? historyBlock(history, "guide", a.slug, a.title) : null]];
+}
+// The card and roll limits, from the server's own data.
+function buildRulesList(entries) {
+  if (!entries) return unavailable("The card limits");
+  const { data } = entries, slots = B.slots;
+  const weights = Object.entries(data.cardWeights || {});
+  const total = weights.reduce((sum, [, w]) => sum + w, 0);
+  const items = [
+    ["Starting abilities", `You choose ${slots.starting} with starter cards, which every new character has. ${data.entries.filter((e) => e.starter).length} abilities can be one.`],
+    ["Ability cards", `${slots.abilityCards} more abilities you choose with skill cards: three normal and three golden.`],
+    ["Talent cards", `${slots.talentCards} talents you choose with skill cards: three normal and three golden.`],
+    ["Lucky rolls", "Everything else comes from rolls as you level. Nothing comes up before the level on its page."],
+    ["Pets", "One way to tame a pet: Tame Beast, Dominate Undead, Enslave Demon, Tether Elemental or Tame Dragonkin."],
+    ["Finding cards", `Any enemy that gives experience can drop a normal card, ${data.cardDropPerMille / 10}% of the time` +
+      (total ? ` (${weights.map(([q, w]) => `${q} ${Math.round(w * 100 / total)}%`).join(", ")})` : "") + ". Golden cards come from card packs and Darkmoon tickets."],
+  ];
+  return el("dl", { class: "rules" }, items.map(([term, text]) => [el("dt", {}, term), el("dd", {}, text)]));
+}
+async function guidesPage() {
+  const articles = await getArticles();
+  return ["Guides", [crumbs(["", "Guides"]), el("h1", {}, "Guides"), articles ? guideTiles(articles) : unavailable("The guides"),
+    el("p", { class: "note" }, "New here? Start with ", el("a", { href: "how-to-play.html" }, "How to play"), ". Live rates are on the ", el("a", { href: "server.html" }, "server page"), ".")]];
+}
+function notFound() {
+  return ["Not found", [crumbs(["", "Not found"]), el("h1", {}, "No page here"), el("p", {}, "The link may be old. Search for the name instead."), searchForm("")]];
+}
+
+// ---- Navigation ----
+const ROUTES = { abilities: () => listPage("abilities"), talents: () => listPage("talents"), enchants: () => listPage("enchants"), races: racesPage,
+  pets: petsPage, guides: guidesPage, race: racePage, guide: guidePage, search: searchPage, pet: (id) => petPage(parseInt(id, 10)),
+  ability: (id) => entityPage("ability", parseInt(id, 10)), talent: (id) => entityPage("talent", parseInt(id, 10)),
+  enchant: (id) => entityPage("enchant", parseInt(id, 10)) };
+const SECTION_OF = { ability: "abilities", talent: "talents", enchant: "enchants", race: "races", pet: "pets", guide: "guides" };
+function sidebar(route, id, articles) {
+  const link = (href, label, current, cls) => el("a", { href, class: cls, "aria-current": current ? "page" : null }, label);
+  $("wiki-nav").replaceChildren(link("#", "Overview", !route), ...SECTIONS.map(([key, label]) => link("#" + key, label, route === key || SECTION_OF[route] === key)),
+    el("p", { class: "label" }, "Guides"), ...(articles || []).map((a) => link("#guide/" + a.slug, a.title, route === "guide" && id === a.slug, "guide-link")));
+}
+let turn = 0;
+const scrolls = new Map();  // where you were on each list, for the Back button
+let shown = null;
+async function show(first) {
+  const mine = ++turn;
+  if (shown !== null) scrolls.set(shown, scrollY);
+  const [route, ...rest] = location.hash.slice(1).split("/");
+  let id = rest.join("/");
+  try { id = decodeURIComponent(id); } catch (error) { /* a broken link: keep it as typed */ }
+  getArticles().then((articles) => { if (mine === turn) sidebar(route, id, articles); });
+  const page = route ? (Object.hasOwn(ROUTES, route) ? ROUTES[route] : notFound) : overview;
+  const [title, nodes] = await page(id);
+  if (mine !== turn) return;
+  document.title = title === "Wiki" ? "Wiki" : title + " · Wiki";
+  view.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
+  const back = moved ? 0 : scrolls.get(location.hash) || 0;
+  shown = location.hash;
+  if (!first) { view.focus({ preventScroll: true }); scrollTo({ top: back, behavior: "instant" }); }
+  moved = false;
+}
+let moved = false;  // true after a click on a link, false when the browser went back or forward
+document.addEventListener("click", (event) => { if (event.target.closest("a[href]")) moved = true; });
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+window.addEventListener("hashchange", () => show(false));
+sidebar(location.hash.slice(1).split("/")[0], "", null);
+show(true);
+</script>
+</body>
+</html>

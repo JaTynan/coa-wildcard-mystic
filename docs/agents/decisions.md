@@ -19,6 +19,7 @@ its date; a decision that has its own page keeps it and gets one pointer row her
 | 10 Dec 2026 | Website example builds are guidelines, not full builds (stats, starting abilities, key talents, a few picks to explore, known problems), so players can experiment and own the build. Bot builds stay separate and prescriptive. One standard at-a-glance format for every build. | `docs/website-guidelines.md`, "Example build guides" |
 | 9 Dec 2026 | Agent usage: no new fix batch is started once James's weekly or session usage reaches 80%; the batch in progress is finished. James reported the weekly reset on 9 Dec, so the 6 Dec week's 10-entry cap no longer applies. | |
 | 17 Dec 2026 | Ability and talent fixes ship complete: no clause of a tooltip is left broken for a later PR, and no balance call is made on an ability that is still partly broken. A gap a review finds is closed in the same PR before merge (or the entry waits); only a real design fork goes to James. | #606 |
+| 23 Dec 2026 | The website has a wiki with a page for every ability, talent, enchant, race and pet, each with its dated change history, plus guides to the server's systems. The Build Planner (was My build) is the search and build page; the separate list pages are gone. Navigation is grouped by what a page is for. | `docs/website-guidelines.md`, "The wiki" |
 
 Balance rulings (what an ability should do, bands, build power): `docs/balance/rulebook.md`.
 Rows marked "by 6 Dec 2026" were moved from the handoff issue, which did not record their dates.

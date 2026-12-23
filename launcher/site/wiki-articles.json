@@ -1,0 +1,1207 @@
+{
+ "articles": [
+  {
+   "slug": "how-wildcard-works",
+   "title": "How Wildcard works",
+   "summary": "No fixed classes: how you get abilities and talents, what you choose and what you roll.",
+   "order": 10,
+   "updated": "2026-12-23",
+   "topics": [
+    "Rerolls",
+    "Talent rolls",
+    "Wildcard rolls",
+    "Skill cards",
+    "Scroll of Fortune",
+    "Scrolls of Fortune",
+    "Case of Fortune"
+   ],
+   "body": [
+    {
+     "p": [
+      "A Wildcard character has no class. Everyone plays the same Hero, and your kit is built from the abilities and talents of every classic class, plus hundreds made for Wildcard. Part of it you choose, and part of it is luck."
+     ]
+    },
+    {
+     "h2": "What you choose and what you roll"
+    },
+    {
+     "block": "build-rules"
+    },
+    {
+     "h2": "How rolls work"
+    },
+    {
+     "ul": [
+      [
+       "You gain rolls as you level. Each one gives you an ability or a talent from the whole pool."
+      ],
+      [
+       "Rolls lean towards your build. A bit more than half of them favour picks that work with what you already have, and the rest are open to anything. No single talent can take over your odds."
+      ],
+      [
+       "If you have a permanent pet, talents for pets come up more often."
+      ],
+      [
+       "A talent arrives at a random rank, with the better of two draws kept."
+      ]
+     ]
+    },
+    {
+     "h2": "Swapping what you don't want"
+    },
+    {
+     "ul": [
+      [
+       "A ",
+       {
+        "b": [
+         "Scroll of Fortune"
+        ]
+       },
+       " takes away one ability or talent and rolls another."
+      ],
+      [
+       "What you reroll can't come straight back. It stays out until you have rerolled 30 more of the same kind."
+      ],
+      [
+       "Every 10 talent rerolls also raise one of your talents by a rank."
+      ]
+     ]
+    },
+    {
+     "h2": "Things every Hero shares"
+    },
+    {
+     "ul": [
+      [
+       "Class training is free at the trainer."
+      ],
+      [
+       "You can use any ability in the pool, whatever class it came from. If a tooltip says it works with an ability, it works for you."
+      ],
+      [
+       "Your stat path decides which stat gives you power. Pick the one that suits most of your abilities."
+      ]
+     ]
+    },
+    {
+     "p": [
+      "Plan a character in the ",
+      {
+       "href": "planner.html",
+       "text": [
+        "Build Planner"
+       ]
+      },
+      ", or read up on single ",
+      {
+       "href": "#abilities",
+       "text": [
+        "abilities"
+       ]
+      },
+      " and ",
+      {
+       "href": "#talents",
+       "text": [
+        "talents"
+       ]
+      },
+      " here."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "mystic-enchants",
+   "title": "Mystic Enchants",
+   "summary": "What they are, where they drop, how many you can use and what the status labels mean.",
+   "order": 15,
+   "updated": "2026-12-23",
+   "topics": [
+    "Mystic Scroll",
+    "Mystic Scrolls",
+    "Mystic Enchants",
+    "Mystic Extract",
+    "Worldforged enchants",
+    "Mystic altars"
+   ],
+   "body": [
+    {
+     "p": [
+      "A Mystic Enchant is a passive bonus that changes how your abilities work. Two characters with the same abilities can play very differently because of their enchants."
+     ]
+    },
+    {
+     "h2": "Your slots"
+    },
+    {
+     "p": [
+      "A character has 17 enchant slots. One can hold a Legendary, up to three can hold Epics, and the rest hold Rare and Uncommon enchants. No more than three can be rare worldforged enchants. Some enchants can be used more than once, and their page says how often."
+     ]
+    },
+    {
+     "h2": "Finding them"
+    },
+    {
+     "ul": [
+      [
+       "Enemies from level 11 drop an ",
+       {
+        "b": [
+         "Unidentified Mystic Scroll"
+        ]
+       },
+       " about once in 25 kills. Use it to see which enchant it is."
+      ],
+      [
+       "Dungeon and raid bosses drop at least one, and one more for every 10 levels they have."
+      ],
+      [
+       {
+        "b": [
+         "Worldforged"
+        ]
+       },
+       " enchants drop from their own kind of enemy above level 10, about once in 100 kills, and only for an ability you know."
+      ]
+     ]
+    },
+    {
+     "h2": "Learning and applying"
+    },
+    {
+     "ul": [
+      [
+       "Learning an enchant for your collection costs one ",
+       {
+        "b": [
+         "Mystic Extract"
+        ]
+       },
+       ". You get one for every hour you play."
+      ],
+      [
+       "Apply enchants in the Mystic Enchant tab of Character Advancement. The cost is small and grows with quality."
+      ],
+      [
+       "Many enchants only do something when you have the ability they improve."
+      ]
+     ]
+    },
+    {
+     "h2": "What the status labels mean"
+    },
+    {
+     "p": [
+      "Many enchants and abilities needed repairs to work here. Each page in this wiki carries one of these labels:"
+     ]
+    },
+    {
+     "table": [
+      [
+       [
+        "Label"
+       ],
+       [
+        "Meaning"
+       ]
+      ],
+      [
+       [
+        "Confirmed working"
+       ],
+       [
+        "Tested in game, and not changed since."
+       ]
+      ],
+      [
+       [
+        "Restored"
+       ],
+       [
+        "We fixed or rebuilt it. Nobody has confirmed it in game yet."
+       ]
+      ],
+      [
+       [
+        "Waiting on feedback"
+       ],
+       [
+        "It should work by our checks, but nobody has confirmed it."
+       ]
+      ],
+      [
+       [
+        "Not working yet"
+       ],
+       [
+        "Known not to work, or only partly."
+       ]
+      ]
+     ]
+    },
+    {
+     "p": [
+      "If something doesn't do what its page says, use ",
+      {
+       "b": [
+        "Report Bug"
+       ]
+      },
+      " in game and name it."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "level-scaling",
+   "title": "Level scaling",
+   "summary": "What changes when the open world scales to your level, and how to turn it on or off.",
+   "order": 20,
+   "updated": "2026-12-23",
+   "topics": [
+    "Level scaling",
+    "Destiny Weaver",
+    "Scaling"
+   ],
+   "body": [
+    {
+     "p": [
+      "Each character chooses whether the world scales to its level. You pick when you make the character, and you can change it later at a ",
+      {
+       "b": [
+        "Destiny Weaver"
+       ]
+      },
+      ". Scaling is on unless you turn it off."
+     ]
+    },
+    {
+     "h2": "On or off"
+    },
+    {
+     "table": [
+      [
+       [],
+       [
+        "Scaling on"
+       ],
+       [
+        "Scaling off"
+       ]
+      ],
+      [
+       [
+        "Creatures in the open world"
+       ],
+       [
+        "Never more than 4 levels below you"
+       ],
+       [
+        "Their usual level"
+       ]
+      ],
+      [
+       [
+        "Creatures above your level"
+       ],
+       [
+        "Unchanged"
+       ],
+       [
+        "Unchanged"
+       ]
+      ],
+      [
+       [
+        "Old zones"
+       ],
+       [
+        "Still a fight, and still worth experience"
+       ],
+       [
+        "Easy, with little or no experience"
+       ]
+      ],
+      [
+       [
+        "Quests"
+       ],
+       [
+        "Rewards follow your level"
+       ],
+       [
+        "Rewards as usual"
+       ]
+      ]
+     ]
+    },
+    {
+     "p": [
+      "Scaling only ever raises a creature. It never makes a hard one easier."
+     ]
+    },
+    {
+     "h2": "Where it applies"
+    },
+    {
+     "ul": [
+      [
+       "The open world in the Eastern Kingdoms and Kalimdor."
+      ],
+      [
+       "Classic dungeons stand at your level within the dungeon's range."
+      ],
+      [
+       "Raids, battlegrounds and arenas, and Heroic or Mythic dungeons, never scale this way."
+      ],
+      [
+       "World bosses, pets and friendly characters stay as they are."
+      ]
+     ]
+    },
+    {
+     "h2": "Playing with others"
+    },
+    {
+     "p": [
+      "Each player sees their own version of a creature, so a level 20 and a level 50 can fight the same wolf. Each sees it at a level that suits them."
+     ]
+    },
+    {
+     "h2": "When it switches itself off"
+    },
+    {
+     "ul": [
+      [
+       "With ",
+       {
+        "b": [
+         "High Risk"
+        ]
+       },
+       " or ",
+       {
+        "b": [
+         "War Mode"
+        ]
+       },
+       " on, the open world doesn't scale for you."
+      ],
+      [
+       "The ",
+       {
+        "href": "#guide/challenge-modes",
+        "text": [
+         "challenges"
+        ]
+       },
+       " Overwhelming Odds and Inn-Sane don't allow it."
+      ]
+     ]
+    },
+    {
+     "h2": "Which to pick"
+    },
+    {
+     "p": [
+      "Leave it on if you want to quest anywhere, or play with friends of other levels. Turn it off if you like the classic feel, where low zones become easy and high zones stay dangerous. The Destiny Weaver can also turn off bonus experience if you want a slower trip."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "challenge-modes",
+   "title": "Challenge modes",
+   "summary": "Ironman, Hardcore, Nightmare and the rest: their rules, and what happens if you fail.",
+   "order": 30,
+   "updated": "2026-12-23",
+   "topics": [
+    "Challenge",
+    "Challenges",
+    "Ironman",
+    "Hardcore",
+    "Nightmare"
+   ],
+   "body": [
+    {
+     "p": [
+      "Challenges are optional rules you level under, for rewards and bragging rights. Most begin at level 1. Each one shows its rules, lives and rewards before you start."
+     ]
+    },
+    {
+     "h2": "The three main ones"
+    },
+    {
+     "table": [
+      [
+       [
+        "Challenge"
+       ],
+       [
+        "Lives"
+       ],
+       [
+        "Grouping"
+       ],
+       [
+        "Manastorm"
+       ]
+      ],
+      [
+       [
+        "Ironman"
+       ],
+       [
+        "1"
+       ],
+       [
+        "Alone only"
+       ],
+       [
+        "No"
+       ]
+      ],
+      [
+       [
+        "Hardcore"
+       ],
+       [
+        "1"
+       ],
+       [
+        "With others on the same challenge"
+       ],
+       [
+        "No"
+       ]
+      ],
+      [
+       [
+        "Nightmare"
+       ],
+       [
+        "5, 3 or 1 by tier"
+       ],
+       [
+        "With others on the same challenge"
+       ],
+       [
+        "Check its rules in game"
+       ]
+      ]
+     ]
+    },
+    {
+     "p": [
+      "All three also close the auction house, the guild bank, and the finder for dungeons, battlegrounds and arenas. Ironman and Hardcore have no mail either. You can only trade with players on the same challenge."
+     ]
+    },
+    {
+     "h2": "Harder versions"
+    },
+    {
+     "p": [
+      "Each has variants with an extra twist. Some examples:"
+     ]
+    },
+    {
+     "ul": [
+      [
+       {
+        "b": [
+         "Resolute"
+        ]
+       },
+       ": normal experience, with no bonus rate."
+      ],
+      [
+       {
+        "b": [
+         "High-Risk"
+        ]
+       },
+       ": other players can attack you."
+      ],
+      [
+       {
+        "b": [
+         "Nudist"
+        ]
+       },
+       ": no armour."
+      ],
+      [
+       {
+        "b": [
+         "Duo"
+        ]
+       },
+       " and ",
+       {
+        "b": [
+         "Trio"
+        ]
+       },
+       ": a fixed group, all the way."
+      ],
+      [
+       {
+        "b": [
+         "True Survival"
+        ]
+       },
+       ": you need to eat, drink and rest."
+      ],
+      [
+       {
+        "b": [
+         "Overwhelming Odds"
+        ]
+       },
+       " and ",
+       {
+        "b": [
+         "Inn-Sane"
+        ]
+       },
+       ": ",
+       {
+        "href": "#guide/level-scaling",
+        "text": [
+         "level scaling"
+        ]
+       },
+       " stays off."
+      ]
+     ]
+    },
+    {
+     "p": [
+      "There are also many small challenges with a single rule, such as no talents or no touching the floor."
+     ]
+    },
+    {
+     "h2": "Starting, stopping and failing"
+    },
+    {
+     "ul": [
+      [
+       "You can cancel for free until something happens: no progress, no deaths, no broken rules."
+      ],
+      [
+       "After that, cancelling counts as failing."
+      ],
+      [
+       {
+        "b": [
+         "Failing is permanent."
+        ]
+       },
+       " A character that has failed one challenge can't start another. Make a new character to try again."
+      ],
+      [
+       "Reach the level cap with the goals met, and it completes by itself. Rewards come by mail."
+      ],
+      [
+       "The realm hears about completed challenges, and about deaths from level 10."
+      ]
+     ]
+    },
+    {
+     "h2": "Bots and challenges"
+    },
+    {
+     "p": [
+      "If a death can end your run, bots that hunt players leave you alone, and the server doesn't bring enemy bots to you. One you meet by chance can still attack you."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "manastorm",
+   "title": "Manastorm",
+   "summary": "An endless run of floors built from dungeon rooms, for one player or a group.",
+   "order": 40,
+   "updated": "2026-12-23",
+   "topics": [
+    "Manastorm",
+    "Treasure Keeper",
+    "Manastorm caches"
+   ],
+   "body": [
+    {
+     "p": [
+      "Manastorm is an endless dungeon. Each floor is a room or wing from a classic dungeon. You clear its goal, move on, and the next floor is a little harder. Go as deep as you can."
+     ]
+    },
+    {
+     "h2": "Getting in"
+    },
+    {
+     "ul": [
+      [
+       "You need to be level 10, and so does everyone in your group."
+      ],
+      [
+       "Go alone, with friends, or with ",
+       {
+        "href": "#guide/bots",
+        "text": [
+         "bots"
+        ]
+       },
+       ". Alliance and Horde can go together."
+      ],
+      [
+       "Ironman and Hardcore characters can't enter."
+      ]
+     ]
+    },
+    {
+     "h2": "On a floor"
+    },
+    {
+     "ul": [
+      [
+       "Your group shares five resurrections a floor. Bots that died get back up when the floor ends."
+      ],
+      [
+       "Everyone gets a Manastorm potion with three charges."
+      ],
+      [
+       "From about level 50, floors can have extra effects that make fights harder."
+      ],
+      [
+       "Class books work here, and your bots learn from them if they are close."
+      ]
+     ]
+    },
+    {
+     "h2": "Experience in a group"
+    },
+    {
+     "p": [
+      "Kills aren't split. Each member gets the full amount, times a bonus for the size of the group:"
+     ]
+    },
+    {
+     "table": [
+      [
+       [
+        "Group"
+       ],
+       [
+        "Each member gets"
+       ]
+      ],
+      [
+       [
+        "2 players"
+       ],
+       [
+        "1.8 times"
+       ]
+      ],
+      [
+       [
+        "3 players"
+       ],
+       [
+        "2.6 times"
+       ]
+      ],
+      [
+       [
+        "4 players"
+       ],
+       [
+        "3.3 times"
+       ]
+      ],
+      [
+       [
+        "5 or more"
+       ],
+       [
+        "4 times"
+       ]
+      ]
+     ]
+    },
+    {
+     "p": [
+      "Bots in your group count too."
+     ]
+    },
+    {
+     "h2": "Rewards"
+    },
+    {
+     "ul": [
+      [
+       "Clearing floors gives ",
+       {
+        "b": [
+         "caches"
+        ]
+       },
+       ". They open straight into your bags, or your mailbox if your bags are full."
+      ],
+      [
+       "At the level cap you can earn five regular caches a week. Caches earned while levelling don't count towards that, nor do first clears or Treasure Keepers."
+      ],
+      [
+       "A ",
+       {
+        "b": [
+         "Treasure Keeper"
+        ]
+       },
+       " pays out as soon as it dies: two extra caches for everyone in the run."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "bots",
+   "title": "How bots work",
+   "summary": "Who the bots are, what they do around you, and how to play with them.",
+   "order": 50,
+   "updated": "2026-12-23",
+   "topics": [
+    "Bots",
+    "Bot",
+    "Dungeon Clear",
+    "Mercenary"
+   ],
+   "body": [
+    {
+     "p": [
+      "Bots are characters run by the server. About 800 are online at a time, each with a build of its own."
+     ]
+    },
+    {
+     "h2": "What they do"
+    },
+    {
+     "p": [
+      "Every bot has a main goal and a second one. The goals decide how it spends its time:"
+     ]
+    },
+    {
+     "table": [
+      [
+       [
+        "Main goal"
+       ],
+       [
+        "Share of bots"
+       ]
+      ],
+      [
+       [
+        "Levelling"
+       ],
+       [
+        "30%"
+       ]
+      ],
+      [
+       [
+        "Social and city life"
+       ],
+       [
+        "20%"
+       ]
+      ],
+      [
+       [
+        "Questing"
+       ],
+       [
+        "15%"
+       ]
+      ],
+      [
+       [
+        "Battlegrounds"
+       ],
+       [
+        "15%"
+       ]
+      ],
+      [
+       [
+        "Hunting players"
+       ],
+       [
+        "10%"
+       ]
+      ],
+      [
+       [
+        "Crafting and trading"
+       ],
+       [
+        "10%"
+       ]
+      ]
+     ]
+    },
+    {
+     "p": [
+      "Bots visit cities, and many are kept close to where players are, so the world around you isn't empty. Bots far from everyone may sleep to save the server work."
+     ]
+    },
+    {
+     "h2": "When you meet one"
+    },
+    {
+     "ul": [
+      [
+       "Many passing bots stop to give you a buff."
+      ],
+      [
+       "A bot near your level may heal you or help in a fight, and now and then asks you to group. That happens at most once an hour."
+      ],
+      [
+       "Bots answer emotes, and some of their chat is written by AI."
+      ]
+     ]
+    },
+    {
+     "h2": "Bots that hunt players"
+    },
+    {
+     "p": [
+      "Hunters only go after players who can be attacked: those with High Risk or War Mode on, from level 10. Expect about two an hour. They don't hunt characters on a ",
+      {
+       "href": "#guide/challenge-modes",
+       "text": [
+        "challenge"
+       ]
+      },
+      " that a death would end."
+     ]
+    },
+    {
+     "h2": "Playing in a group with bots"
+    },
+    {
+     "ul": [
+      [
+       "Invite a bot like any player. It follows you and fights with its own build."
+      ],
+      [
+       "In a five player dungeon with a bot as tank, ",
+       {
+        "b": [
+         "Dungeon Clear"
+        ]
+       },
+       " starts by itself, and the bot leads the way."
+      ],
+      [
+       "Type these in party chat to steer it: ",
+       {
+        "code": "dc off"
+       },
+       ", ",
+       {
+        "code": "dc on"
+       },
+       ", ",
+       {
+        "code": "dc pause"
+       },
+       " and ",
+       {
+        "code": "dc skip"
+       },
+       "."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "experience-and-events",
+   "title": "Experience and weekly events",
+   "summary": "How fast you level, what gives the most experience, and what changes each week.",
+   "order": 60,
+   "updated": "2026-12-23",
+   "topics": [
+    "Experience",
+    "XP",
+    "Rested XP",
+    "Weekly events",
+    "Weekend",
+    "Group XP"
+   ],
+   "body": [
+    {
+     "p": [
+      "The level cap is 60, and you level about three times as fast as in the original game. The ",
+      {
+       "href": "server.html#settings",
+       "text": [
+        "server page"
+       ]
+      },
+      " shows the current rates."
+     ]
+    },
+    {
+     "h2": "Where experience comes from"
+    },
+    {
+     "ul": [
+      [
+       {
+        "b": [
+         "Quests"
+        ]
+       },
+       " give an extra half on top of the usual rate."
+      ],
+      [
+       {
+        "b": [
+         "Exploring"
+        ]
+       },
+       " gives a lot. Walk into places you haven't seen."
+      ],
+      [
+       {
+        "b": [
+         "Gathering"
+        ]
+       },
+       " ore, herbs, skins and fish gives a slice of a level each time."
+      ],
+      [
+       {
+        "b": [
+         "Killing players"
+        ]
+       },
+       " in the open world gives about 6% of a level."
+      ],
+      [
+       {
+        "b": [
+         "Dungeons and raids"
+        ]
+       },
+       " don't split experience. Each member gets full experience times a bonus, from 1.7 for two players up to 3 for five."
+      ],
+      [
+       {
+        "b": [
+         {
+          "href": "#guide/manastorm",
+          "text": [
+           "Manastorm"
+          ]
+         }
+        ]
+       },
+       " pays an even larger group bonus."
+      ],
+      [
+       {
+        "b": [
+         "Recruit-a-Friend"
+        ]
+       },
+       " gives linked friends triple experience while they play together."
+      ],
+      [
+       {
+        "b": [
+         "Rested"
+        ]
+       },
+       " experience builds up while you are away, to as much as 10 levels."
+      ]
+     ]
+    },
+    {
+     "p": [
+      "Professions gain skill three times as fast, and reputation comes twice as fast."
+     ]
+    },
+    {
+     "h2": "Weekly events"
+    },
+    {
+     "p": [
+      "A new event starts every Friday and runs for the week. They take turns:"
+     ]
+    },
+    {
+     "table": [
+      [
+       [
+        "Event"
+       ],
+       [
+        "What it boosts"
+       ]
+      ],
+      [
+       [
+        "Shanks-giving"
+       ],
+       [
+        "Fighting players"
+       ]
+      ],
+      [
+       [
+        "Craftageddon"
+       ],
+       [
+        "Professions"
+       ]
+      ],
+      [
+       [
+        "The Questathlon"
+       ],
+       [
+        "Quests"
+       ]
+      ],
+      [
+       [
+        "Pull-a-palooza"
+       ],
+       [
+        "Dungeons"
+       ]
+      ]
+     ]
+    },
+    {
+     "p": [
+      "The ",
+      {
+       "href": "./",
+       "text": [
+        "home page"
+       ]
+      },
+      " shows this week's event and what is next."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "prestige",
+   "title": "Prestige",
+   "summary": "Start again from level 1 with faster levelling and a Legendary enchant of your choice.",
+   "order": 70,
+   "updated": "2026-12-23",
+   "topics": [
+    "Prestige",
+    "Prestigious Cache"
+   ],
+   "body": [
+    {
+     "p": [
+      "At level 60 you can prestige: go back to level 1, keep your belongings, and build a new character with a head start. Talk to ",
+      {
+       "b": [
+        "Chromie"
+       ]
+      },
+      " to begin."
+     ]
+    },
+    {
+     "h2": "What you keep and lose"
+    },
+    {
+     "table": [
+      [
+       [
+        "You keep"
+       ],
+       [
+        "You lose"
+       ]
+      ],
+      [
+       [
+        "Items and gold"
+       ],
+       [
+        "Your level"
+       ]
+      ],
+      [
+       [
+        "Reputation and professions"
+       ],
+       [
+        "The build in your active specialization"
+       ]
+      ],
+      [
+       [
+        "Mounts and currencies"
+       ],
+       [
+        "Skill cards and stat path in that build"
+       ]
+      ],
+      [
+       [
+        "Builds in your other specializations"
+       ],
+       [
+        "Unused Scrolls and Cases of Fortune, and Bonus Manastorm Caches"
+       ]
+      ]
+     ]
+    },
+    {
+     "p": [
+      "Use up your scrolls, cases and bonus caches before you prestige. You can't switch specialization until you are back at 60."
+     ]
+    },
+    {
+     "h2": "What you get"
+    },
+    {
+     "ul": [
+      [
+       "Experience at five times the normal rate while you level back up, instead of three."
+      ],
+      [
+       "A ",
+       {
+        "b": [
+         "Prestigious Cache"
+        ]
+       },
+       " that lets you choose a Legendary Mystic Enchant. If you closed the choice, type ",
+       {
+        "code": ".legendary"
+       },
+       " to open it again."
+      ],
+      [
+       "Your blocked rerolls are cleared, so anything can come up again."
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -323,7 +323,7 @@ PAGE = """<!doctype html>
 </head>
 <body>
 <main>
-  <nav class="top"><a href="https://wildcard.jtlab.cc/">Home</a><a href="https://wildcard.jtlab.cc/how-to-play.html">How to play</a><a href="https://wildcard.jtlab.cc/server.html">Server</a><a href="https://wildcard.jtlab.cc/leaderboards.html">Leaderboards</a><a href="https://wildcard.jtlab.cc/racials.html">Racials</a><a href="https://wildcard.jtlab.cc/pets.html">Tameable pets</a><a href="https://wildcard.jtlab.cc/wildcard.html">Abilities and talents</a><a href="https://wildcard.jtlab.cc/enchants.html">Mystic Enchants</a><a href="https://wildcard.jtlab.cc/planner.html">Build Planner</a><a href="https://wildcard.jtlab.cc/sim.html">Combat sim</a><a href="https://wildcard.jtlab.cc/changes.html">Changes</a><a href="/" aria-current="page">Create an account</a></nav>
+  <nav class="top"><a href="https://wildcard.jtlab.cc/">Home</a><a href="https://wildcard.jtlab.cc/how-to-play.html">How to play</a><a href="https://wildcard.jtlab.cc/server.html">Server info</a><a href="https://wildcard.jtlab.cc/wiki.html">Wiki</a><a href="https://wildcard.jtlab.cc/planner.html">Build Planner</a><a href="https://wildcard.jtlab.cc/changes.html">Changes</a><a href="/" aria-current="page">Create an account</a></nav>
   <h1>Create an account</h1>
   <p class="tag">Make your game account. You need the invite code James gave you.</p>
   <form id="join" class="panel" autocomplete="off">
@@ -429,7 +429,7 @@ def handler_for(options):
                     self.send(500, json.dumps({"message": "Status unavailable"}), "application/json", public=True)
                 return
             if self.path.split("?")[0] == "/api/pets":
-                # The website's Tameable pets page (launcher/site/pets.html), built from the live server.
+                # The website's wiki's pet pages (launcher/site/wiki.html), built from the live server.
                 try:
                     body = json.dumps(WildcardPets.pets(options))
                     self.send(200, body, "application/json", public=True)

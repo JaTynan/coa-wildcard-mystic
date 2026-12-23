@@ -155,6 +155,8 @@ Notes:
   The site does the highlighting: the name in bold, numbers in blue, a balance change's new value highlighted with
   an arrow and the old value muted. So put the ability's exact name first, keep numbers as digits with their unit
   (`30%`, `8 sec`), and write no Markdown or colour codes in the line.
+- The same lines are the dated change history on the wiki's pages, matched by name. Check them before opening the PR:
+  `python3 -I launcher/tooltips/wiki_history.py --lines <description file>` (skill `wildcard-wiki-and-changelog`).
 - Keep the description free of anything private: it is public the moment the PR is opened.
 - James merges. A description never authorises a merge.
 
