@@ -56807,3 +56807,241 @@ Edit-B137B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 138 group A (25 Dec 2026). Its sql/enchants file (458) holds the data half.
+# - Concussive Shot (5116, 1105116): the Mystic Enchant Concussive Trauma (1181070) makes the target take 12% more damage
+#   from your ranged and melee abilities. Its debuff (1194320) carries the hunter family, so that Improved Concussive Shot
+#   lengthens it, and counted for hunter spells only. It counts for melee and ranged abilities of every class now; Auto
+#   Shot, wands and other auto attacks are no abilities.
+Write-Host "Patch: ability review batch 138 group A (Concussive Trauma's damage bonus)"
+& {
+function Edit-B138A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B138A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(@'
+    // Wildcard (patch 55): the Mystic Enchant Thunderstruck names Thunder Clap; Storm Smash (92806 to 92814) and
+'@, @'
+    // Wildcard (patch 55): Concussive Trauma's debuff raises its caster's melee and ranged abilities, every class's
+    // (review batch 138).
+    if (m_spellInfo->Id == 1194320 && GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER)
+        return (spell->DmgClass == SPELL_DAMAGE_CLASS_MELEE || spell->DmgClass == SPELL_DAMAGE_CLASS_RANGED) &&
+            spell->Id != 75 && !spell->IsAutoRepeatRangedSpell();
+    // Wildcard (patch 55): the Mystic Enchant Thunderstruck names Thunder Clap; Storm Smash (92806 to 92814) and
+'@)
+)
+}
+
+# ---- Ability review, batch 138 group B (25 Dec 2026). Its sql/enchants file (458) holds the data half.
+# - Ranged Weapon Specialization, CoA talent (1119507 to 1119509): it raised every spell and melee ability while a bow,
+#   gun or crossbow was worn. It counts for ranged attacks only, as its text says.
+# - Guerilla Trapper (954077): the rope that pulls an enemy player, and the trap's stun only for an enemy under your
+#   Concussive Shot.
+# - Bloodmage's Beast Shot (983035): teaches Beast Shot only while you know Tranquilizing Shot (19801, 1119801), as its text
+#   says; learning or forgetting that shot gives or takes it at once.
+Write-Host "Patch: ability review batch 138 group B (Ranged Weapon Specialization, Guerilla Trapper, Beast Shot)"
+& {
+function Edit-B138B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B138B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @(@'
+        if (!spellProto->ValidateAttribute6SpellDamageMods(this, aurEff, damagetype == DOT))
+            return false;
+
+        if (aurEff->GetMiscValue() & spellProto->GetSchoolMask())
+
+'@, @'
+        if (!spellProto->ValidateAttribute6SpellDamageMods(this, aurEff, damagetype == DOT))
+            return false;
+
+        // Wildcard (patch 55): Ranged Weapon Specialization (CoA) is for ranged attacks only (review batch 138).
+        if (aurEff->GetId() >= 1119507 && aurEff->GetId() <= 1119509 && spellProto->DmgClass != SPELL_DAMAGE_CLASS_RANGED)
+            return false;
+
+        if (aurEff->GetMiscValue() & spellProto->GetSchoolMask())
+
+'@),
+    @(@'
+            if (!spellProto || (spellProto->ValidateAttribute6SpellDamageMods(this, aurEff, false)))
+            {
+                if (WcmeTwoHandedAllDamage(aurEff->GetId()) && WcmeIsWeaponStrike(spellProto) &&
+'@, @'
+            // Wildcard (patch 55): Ranged Weapon Specialization (CoA) is for ranged attacks only (review batch 138).
+            if (aurEff->GetId() >= 1119507 && aurEff->GetId() <= 1119509 && attType != RANGED_ATTACK)
+                return false;
+            if (!spellProto || (spellProto->ValidateAttribute6SpellDamageMods(this, aurEff, false)))
+            {
+                if (WcmeTwoHandedAllDamage(aurEff->GetId()) && WcmeIsWeaponStrike(spellProto) &&
+'@)
+)
+Edit-B138B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Guerilla Trapper (Legendary 954077): your Concussive Shot ties a rope (271854, 2 seconds) to an enemy player, at most
+// once every 12 seconds (954243). When the rope runs out and nothing blocks the sight, it pulls the player to you with
+// the core's Death Grip pull (49560). Review batch 138.
+class spell_wcme_b138b_guerilla_rope : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b138b_guerilla_rope);
+
+    static constexpr uint32 ROPE = 271854;
+    static constexpr uint32 ROPE_COOLDOWN = 954243;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ ROPE, ROPE_COOLDOWN });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* target = eventInfo.GetActionTarget();
+        return target && target->IsPlayer() && target != GetTarget() && !GetTarget()->HasAura(ROPE_COOLDOWN);
+    }
+
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* hunter = GetTarget();
+        hunter->AddAura(ROPE_COOLDOWN, hunter);
+        hunter->CastSpell(eventInfo.GetActionTarget(), ROPE, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b138b_guerilla_rope::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b138b_guerilla_rope::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+class spell_wcme_b138b_rope_pull : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b138b_rope_pull);
+
+    static constexpr uint32 DEATH_GRIP_PULL = 49560;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ DEATH_GRIP_PULL });
+    }
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE)
+            return;
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (caster && caster != target && caster->IsAlive() && target->IsAlive() && caster->IsInMap(target) &&
+            caster->IsWithinLOSInMap(target) && caster->IsValidAttackTarget(target))
+            caster->CastSpell(target, DEATH_GRIP_PULL, true);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b138b_rope_pull::AfterRemove, EFFECT_0, SPELL_AURA_DUMMY,
+            AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// Barbed Snare (860210): the trap stuns only an enemy under the trapper's own Concussive Shot, with Guerilla Trapper.
+class spell_wcme_b138b_snare_stun : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b138b_snare_stun);
+
+    void HandleStun(SpellEffIndex effIndex)
+    {
+        Unit* target = GetHitUnit();
+        Unit* owner = GetCaster()->GetCharmerOrOwnerPlayerOrPlayerItself();
+        if (!owner || !target || !owner->HasAura(954077) ||
+            !(target->HasAura(5116, owner->GetGUID()) || target->HasAura(1105116, owner->GetGUID())))
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b138b_snare_stun::HandleStun, EFFECT_2, SPELL_EFFECT_TRIGGER_SPELL);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b138b_guerilla_rope);
+    RegisterSpellScript(spell_wcme_b138b_rope_pull);
+    RegisterSpellScript(spell_wcme_b138b_snare_stun);
+'@)
+)
+Edit-B138B 'core/src/server/coa/AscensionMysticEnchant.cpp' @(
+    @(@'
+bool WcmeMarkIdleDirty(State& state, uint32 spellId)
+{
+    if (state.WcmeIdleDirty || (spellId && !WcmeTalentLockSpells.contains(spellId)))
+        return false;
+'@, @'
+// Wildcard (patch 55): Bloodmage's Beast Shot teaches its shot only to those who know Tranquilizing Shot (review batch 138).
+bool WcmeTranquilizingShot(uint32 spellId)
+{
+    return spellId == 19801 || spellId == 1119801;
+}
+
+bool WcmeMayTeach(Player const* player, Enchant const& enchant)
+{
+    constexpr uint32 beastShotEnchant = 983035;
+    return enchant.Spell != beastShotEnchant || player->HasSpell(19801) || player->HasSpell(1119801);
+}
+
+bool WcmeMarkIdleDirty(State& state, uint32 spellId)
+{
+    if (state.WcmeIdleDirty || (spellId && !WcmeTalentLockSpells.contains(spellId) && !WcmeTranquilizingShot(spellId)))
+        return false;
+'@),
+    @(@'
+            for (uint32 taught : enchant->Taught)
+                if (!player->HasSpell(taught))
+                    player->learnSpell(taught, true);
+            SyncGrants(player, *enchant, true);
+'@, @'
+            bool const mayTeach = WcmeMayTeach(player, *enchant);
+            for (uint32 taught : enchant->Taught)
+                if (bool const known = player->HasSpell(taught); mayTeach && !known)
+                    player->learnSpell(taught, true);
+                else if (!mayTeach && known)
+                    player->removeSpell(taught, SPEC_MASK_ALL, true);
+            SyncGrants(player, *enchant, true);
+'@),
+    @(@'
+        if (!enchant)
+            return;
+        for (uint32 taught : enchant->Taught)
+            if (!player->HasSpell(taught))
+                player->learnSpell(taught, true);
+'@, @'
+        if (!enchant || !WcmeMayTeach(player, *enchant))
+            return;
+        for (uint32 taught : enchant->Taught)
+            if (!player->HasSpell(taught))
+                player->learnSpell(taught, true);
+'@)
+)
+}

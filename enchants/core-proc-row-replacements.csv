@@ -150,3 +150,6 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -33881,Natural Perfection,0x0,0,0x0,0,100,"replaced 25 Dec (file 456): reason in that file; restored by 000-reset",
 -1133881,Natural Perfection,0x0,0,0x0,0,100,"replaced 25 Dec (file 456): reason in that file; restored by 000-reset",
 56364,Glyph of Remove Curse,0x0,0,0x15550,0,100,"replaced 25 Dec (file 456): reason in that file; restored by 000-reset",
+-1135100,Concussive Barrage,0x0,0,0x0,0,100,"replaced 25 Dec (file 458): reason in that file; restored by 000-reset",
+-35100,Concussive Barrage,0x100,0,0x0,0,100,"replaced 25 Dec (file 458): reason in that file; restored by 000-reset",
+35102,Concussive Barrage,0x51154,100,0x100,100,100,"replaced 25 Dec (file 458): reason in that file; restored by 000-reset",
