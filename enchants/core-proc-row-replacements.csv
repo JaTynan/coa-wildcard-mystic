@@ -182,3 +182,5 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -1133142,Blessed Resilience,0x0,0,0x0,0,100,"replaced 25 Dec (file 468): reason in that file; restored by 000-reset",
 -1141635,Prayer of Mending,0x0,0,0xaa2a8,100,100,"replaced 25 Dec (file 468): reason in that file; restored by 000-reset",
 1180830,Radiant Star,0x40000,0,0x55550,0,100,"replaced 25 Dec (file 468): reason in that file; restored by 000-reset",
+-15337,Improved Spirit Tap,0x0,0,0x10000,0,100,"replaced 25 Dec (file 469): reason in that file; restored by 000-reset",
+1315316,Improved Mind Blast,0x55550,0,0x55550,100,100,"replaced 25 Dec (file 469): reason in that file; restored by 000-reset",

@@ -823,3 +823,23 @@ TEXTS.update({spell: {170: coa_heal_share('0.5', share)} for spell, share in COA
 COA_PRAYER_OF_HEALING_RANKS = (1100596, 1100996, 1110960, 1110961, 1125308, 1125316, 1148072)
 TEXTS.update({spell: {170: lambda client_text: replace_once(client_text, '$BH*0.313', '$BH*0.526')}
     for spell in COA_PRAYER_OF_HEALING_RANKS})
+
+# Review batch 149 group B. Shadow Protection, stock ranks: patch A0 already gives it to your group, as it does the other
+# long buffs. Shadowform, stock: it also lowers threat (49868), and its buff text named a damage cut of 0%.
+def shadow_protection_group_text(client_text):
+    return replace_once(client_text, "Increases the target's resistance to Shadow spells",
+                        'Increases the Shadow resistance of the target and of your party and raid members within 50 yards '
+                        'of you')
+
+
+def shadowform_threat_text(client_text):
+    return replace_once(client_text, 'increasing your Shadow damage by $s2%',
+                        'increasing your Shadow damage by $s2% and lowering the threat you cause by 30%')
+
+
+def shadowform_buff_text(client_text):
+    return replace_once(client_text, ' and reduces all damage taken by $s3%', ' and threat caused lowered by 30%')
+
+
+TEXTS.update({spell: {170: shadow_protection_group_text} for spell in (976, 10957, 10958, 25433, 48169)})
+TEXTS[15473] = {170: shadowform_threat_text, 187: shadowform_buff_text}
