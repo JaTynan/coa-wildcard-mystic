@@ -50315,3 +50315,704 @@ Edit-B119B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
 '@)
 )
 }
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Wildcard: ability review batch 120 group A (23 Dec 2026). Data: 440-review-batch120.sql.
+# - Faith in the Elements (998800) and every other ability that lengthens a damage over time effect through effect 198:
+#   the added time now deals damage. Only the time left was raised, so the effect stopped ticking at its old end.
+# - New Moon (281542), Controlled Burn (270423) and Natural Selection (278135) lengthen the effect with their own code;
+#   they use the same new function, Aura::ExtendDuration.
+# - That function keeps the normal longest duration aside: Aura::RefreshDuration goes back to it, so extending and then
+#   refreshing an effect (Rend, Rake, Immolate, Insect Swarm) does not make it longer and longer.
+# - Faithful Light (270662): the Reborn Beacon of Light (1153563) pulses, so its longest duration grows as well.
+# - Effects with a limit of their own (the glyphs of Shred, Starfire and Backstab, Holy Concentration) add their time as
+#   limited time, counted apart, so time added by other abilities no longer uses up that limit. Backstab's glyph now
+#   gives ticks too.
+# - Effect 177 (Everlasting Fire, Locust Cascade, Flourishing Tranquility, Healing Garden, Perforation and others) and
+#   the Elemental's Regalia bonus, Devour Mind and Twilight Eruption use the same function: the added time ticks.
+# - Exsanguinate (Epic, 954638): 20% instead of 30% against players, taken when the bleed is applied, as the 30% is.
+# ---------------------------------------------------------------------------------------------------------------------
+Write-Host "Patch: ability review batch 120 group A (Exsanguinate, Faith in the Elements, Faithful Light)"
+& {
+function Edit-B120A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B120A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    @(@'
+        if (damage <= 1)
+            aura->RefreshDuration();
+        else
+            aura->SetDuration(int32(std::min<int64>(std::numeric_limits<int32>::max(),
+                int64(aura->GetDuration()) + damage)));
+'@, @'
+        if (damage <= 1)
+            aura->RefreshDuration();
+        else
+            aura->ExtendDuration(damage); // Wildcard (patch 55, batch 120): the added time ticks too
+'@),
+    @(@'
+            aura->Remove();
+        else
+            aura->SetDuration(duration);
+    }
+'@, @'
+            aura->Remove();
+        // Cleanse In Flames (81217) says it cannot go past the longest duration.
+        else if (m_spellInfo->Id == 954102)
+            aura->SetDuration(std::min(duration, aura->GetMaxDuration()));
+        else if (damage > 0)
+            aura->ExtendDuration(damage); // Wildcard (patch 55, batch 120): the added time ticks too
+        else
+            aura->SetDuration(duration);
+    }
+'@)
+)
+
+Edit-B120A 'core/src/server/game/Spells/Auras/SpellAuras.h' @(
+    @(@'
+    void SetMaxDuration(int32 duration) { m_maxDuration = duration; }
+'@, @'
+    void SetMaxDuration(int32 duration) { m_maxDuration = duration; m_wcmeNormalDuration = m_wcmeLimitedTime = 0; }
+    // Wildcard (patch 55, batch 120): lengthens a running aura, with ticks for the added time. The next refresh goes
+    // back to the longest duration it had before. Effects that may add only so much pass limited = true and compare
+    // GetLimitedTime() with what they may add, so time added by other effects does not count.
+    void ExtendDuration(int32 added, bool limited = false);
+    int32 GetNormalMaxDuration() const { return m_wcmeNormalDuration ? m_wcmeNormalDuration : m_maxDuration; }
+    int32 GetLimitedTime() const { return m_wcmeLimitedTime; }
+'@),
+    @(@'
+// Max aura duration
+'@, @'
+// Max aura duration
+    int32 m_wcmeNormalDuration = 0;                     // Wildcard: the one before ExtendDuration, 0 if never extended
+    int32 m_wcmeLimitedTime = 0;                        // Wildcard: the part of the added time that has a limit
+'@)
+)
+
+Edit-B120A 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    @(@'
+void Aura::RefreshDuration(bool withMods)
+{
+'@, @'
+void Aura::ExtendDuration(int32 added, bool limited)
+{
+    if (added <= 0 || m_maxDuration <= 0 || m_duration <= 0)
+        return;
+    int32 const normal = GetNormalMaxDuration();
+    int32 const limitedTime = m_wcmeLimitedTime + (limited ? added : 0);
+    int64 constexpr longest = std::numeric_limits<int32>::max();
+    SetMaxDuration(int32(std::min<int64>(longest, int64(m_maxDuration) + added)));
+    m_wcmeNormalDuration = normal;
+    m_wcmeLimitedTime = limitedTime;
+    SetDuration(int32(std::min<int64>(longest, int64(m_duration) + added)));
+}
+
+void Aura::RefreshDuration(bool withMods)
+{
+'@),
+    @(@'
+    else
+        SetDuration(GetMaxDuration());
+
+    if ((m_spellInfo->ManaPerSecond
+'@, @'
+    else
+    {
+        if (m_wcmeNormalDuration)
+            SetMaxDuration(m_wcmeNormalDuration);
+        SetDuration(GetMaxDuration());
+    }
+
+    if ((m_spellInfo->ManaPerSecond
+'@),
+    @(@'
+    m_maxDuration = CalcMaxDuration();
+    RefreshDuration();
+'@, @'
+    SetMaxDuration(CalcMaxDuration());
+    RefreshDuration();
+'@),
+    @(@'
+    m_maxDuration = CalcMaxDuration();
+    if ((caster && caster->HasDurationShorteningPeriodicHaste(m_spellInfo))
+'@, @'
+    SetMaxDuration(CalcMaxDuration());
+    if ((caster && caster->HasDurationShorteningPeriodicHaste(m_spellInfo))
+'@)
+)
+
+Edit-B120A 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    , @(@'
+        if (extension > 0)
+            moonfire->SetDuration(int32(std::min<int64>(int64(moonfire->GetDuration()) + extension,
+                std::numeric_limits<int32>::max())));
+'@, @'
+        moonfire->ExtendDuration(extension); // Wildcard (patch 55, batch 120): the added time ticks too
+'@)
+)
+
+Edit-B120A 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    , @(@'
+                    immolate->SetDuration(int32(std::min<int64>(std::numeric_limits<int32>::max(),
+                        int64(immolate->GetDuration()) + extension)));
+'@, @'
+                    immolate->ExtendDuration(extension); // Wildcard (patch 55, batch 120): the added time ticks too
+'@)
+)
+
+Edit-B120A 'core/src/server/coa/AscensionWildcardCardRestoration.cpp' @(
+    , @(@'
+                        swarm->SetMaxDuration(int32(std::min<int64>(int64(swarm->GetMaxDuration()) + extension,
+                            std::numeric_limits<int32>::max())));
+                        swarm->SetDuration(int32(std::min<int64>(int64(swarm->GetDuration()) + extension,
+                            std::numeric_limits<int32>::max())));
+'@, @'
+                        swarm->ExtendDuration(extension); // and a refresh goes back to the normal duration (batch 120)
+'@)
+)
+
+Edit-B120A 'core/src/server/scripts/Spells/spell_druid.cpp' @(
+    @(@'
+                uint32 countMin = aura->GetMaxDuration();
+                uint32 countMax = aura->GetSpellInfo()->GetMaxDuration() + 9000;
+'@, @'
+                // Wildcard (patch 55, batch 120): time added by other effects does not use up the glyph's
+                uint32 countMin = aura->GetNormalMaxDuration() + aura->GetLimitedTime();
+                uint32 countMax = aura->GetSpellInfo()->GetMaxDuration() + 9000;
+'@),
+    @(@'
+                    aura->SetDuration(uint32(aura->GetDuration() + 3000));
+                    aura->SetMaxDuration(countMin + 3000);
+'@, @'
+                    aura->ExtendDuration(3000, true);
+'@),
+    @(@'
+            uint32 countMin = rip->GetBase()->GetMaxDuration();
+'@, @'
+            // Wildcard (patch 55, batch 120): without the time other effects added, which does not use up the glyph's
+            uint32 countMin = rip->GetBase()->GetNormalMaxDuration() + rip->GetBase()->GetLimitedTime();
+'@),
+    @(@'
+                rip->GetBase()->SetDuration(rip->GetBase()->GetDuration() + aurEff->GetAmount() * IN_MILLISECONDS);
+                rip->GetBase()->SetMaxDuration(countMin + aurEff->GetAmount() * IN_MILLISECONDS);
+'@, @'
+                rip->GetBase()->ExtendDuration(aurEff->GetAmount() * IN_MILLISECONDS, true);
+'@)
+)
+
+Edit-B120A 'core/src/server/scripts/Spells/spell_rogue.cpp' @(
+    , @(@'
+                // Check if we can extend (max 5 seconds extension per glyph)
+                if ((rupture->GetApplyTime() + rupture->GetMaxDuration() / 1000 + 5) > (GameTime::GetGameTime().count() + rupture->GetDuration() / 1000))
+                {
+                    rupture->SetDuration(rupture->GetDuration() + aurEff->GetAmount() * IN_MILLISECONDS);
+                }
+'@, @'
+                // Wildcard (patch 55, batch 120): three times 2 seconds as before, counted without the time other
+                // effects added, and the added time ticks too
+                if (rupture->GetLimitedTime() < 5 * IN_MILLISECONDS)
+                    rupture->ExtendDuration(aurEff->GetAmount() * IN_MILLISECONDS, true);
+'@)
+)
+
+Edit-B120A 'core/src/server/scripts/Spells/spell_shaman.cpp' @(
+    , @(@'
+        int32 maxDuration = flameShockAura->GetMaxDuration();
+        int32 newDuration = flameShockAura->GetDuration() + aurEff->GetAmount() * IN_MILLISECONDS;
+
+        flameShockAura->SetDuration(newDuration);
+        // is it blizzlike to change max duration for FS?
+        if (newDuration > maxDuration)
+            flameShockAura->SetMaxDuration(newDuration);
+'@, @'
+        flameShockAura->ExtendDuration(aurEff->GetAmount() * IN_MILLISECONDS); // Wildcard (patch 55, batch 120)
+'@)
+)
+
+Edit-B120A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+                int32 const add = std::min(step, base + base / 2 - aura->GetMaxDuration());
+                if (add <= 0)
+                    continue;
+                aura->SetMaxDuration(aura->GetMaxDuration() + add);
+                aura->SetDuration(aura->GetDuration() + add);
+'@, @'
+                int32 const add = std::min(step, base + base / 2 - aura->GetNormalMaxDuration() -
+                    aura->GetLimitedTime());
+                if (add <= 0)
+                    continue;
+                aura->ExtendDuration(add, true); // time added by other effects does not count (batch 120)
+'@),
+    @(@'
+                Aura* aura = effect->GetBase();
+                int32 const duration = aura->GetDuration() + GetEffectValue();
+                if (duration > aura->GetMaxDuration())
+                    aura->SetMaxDuration(duration);
+                aura->SetDuration(duration);
+                break;
+'@, @'
+                effect->GetBase()->ExtendDuration(GetEffectValue()); // with ticks for all of it (batch 120)
+                break;
+'@),
+    @(@'
+            int32 const duration = int32(std::min<int64>(INT32_MAX, int64(aura->GetDuration()) + ms));
+            if (duration > aura->GetMaxDuration())
+                aura->SetMaxDuration(duration);
+            aura->SetDuration(duration);
+'@, @'
+            aura->ExtendDuration(ms); // with ticks for all of it (batch 120)
+'@)
+)
+
+Edit-B120A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @(@'
+float Unit::SpellPctDamageModsDone(Unit* victim, SpellInfo const* spellProto, DamageEffectType damagetype)
+{
+'@, @'
+// Wildcard (patch 55): the Epic Exsanguinate (954638) gives 20% against players, 30% against monsters; its 30% is part of
+// Hunger for Blood's second (periodic) and third (direct) effect (review batch 120).
+static float WcmeExsanguinateOnPlayers(Unit const* attacker, Unit const* victim, SpellInfo const* spell, bool periodic)
+{
+    if (spell->SpellFamilyName != SPELLFAMILY_ROGUE || !attacker->HasAura(954638) ||
+        (victim->IsCreature() && !victim->IsControlledByPlayer()))
+        return 1.0f;
+    AuraEffect const* hunger = attacker->GetAuraEffect(63848, periodic ? EFFECT_1 : EFFECT_2);
+    if (!hunger || hunger->GetAmount() < 30 || !hunger->IsAffectedOnSpell(spell))
+        return 1.0f;
+    return float(90 + hunger->GetAmount()) / float(100 + hunger->GetAmount());
+}
+
+float Unit::SpellPctDamageModsDone(Unit* victim, SpellInfo const* spellProto, DamageEffectType damagetype)
+{
+'@),
+    @(@'
+    if (AuraEffect const* drums = GetAuraEffect(570759, EFFECT_0))
+        AddPct(DoneTotalMod, drums->GetAmount());
+
+    // Stone Skin:
+'@, @'
+    if (AuraEffect const* drums = GetAuraEffect(570759, EFFECT_0))
+        AddPct(DoneTotalMod, drums->GetAmount());
+
+    DoneTotalMod *= WcmeExsanguinateOnPlayers(this, victim, spellProto, damagetype == DOT);
+
+    // Stone Skin:
+'@)
+)
+}
+
+# --- Ability review batch 120, group B (23 Dec 2026) ---
+#  1. Fire Fire Fireball (283064) and its Epic enchants (414029, 1583491): one script for the three, each with its own
+#     stacks. Cauterizing Fire counts (in combat), on an ally the extra wave heals, 414029 also counts out of combat, and
+#     1583491 fires one extra Fireball of the cast's rank after three Fireballs. The stacks go with the talent.
+#  2. Fired Up's buffs (283635, 965402, 1585271): used up by the next Fire cast that deals direct damage, or by a
+#     triggered direct Fire crit, never by the spell that gave the buff.
+#  3. Felstorm (276053): melee abilities of any school count, and every Chaos Bolt copy on cooldown comes back sooner.
+#     The Mystic Enchant rules learn the condition melee_ability for it.
+#  4. Festering Wound: the Dispatch poison (985331) is copied to nearby enemies with your Rupture or Crimson Tempest;
+#     1570737 raises Envenom by 5% for each Deadly Poison stack above 5; the Epic's debuffs count for Nature swings.
+Write-Host "  Ability review batch 120, group B..."
+& {
+function Edit-B120B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B120B 'core/src/server/coa/AscensionHeroFireFireFireball.cpp' @(
+    @(@'
+#include "SpellAuraEffects.h"
+#include "SpellScript.h"
+'@, @'
+#include "SpellAuraEffects.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
+#include "SpellScript.h"
+#include <algorithm>
+#include <array>
+'@),
+    @(@'
+enum FireFireFireballSpells : uint32
+{
+    FireFireFireballStack = 283066,
+    CarbonBuildup = 283068,
+    FireFireFireballWave = 283069,
+    FireFireFireballConsume = 283077
+};
+
+constexpr uint8 FireballsBeforePayoff = 2;
+constexpr uint8 FireballsPerWave = 3;
+'@, @'
+// Wildcard (patch 55): the talent and its two Epic enchants (review batch 120).
+struct FireballVariant
+{
+    uint32 Enchant;
+    uint32 Stack;
+    uint32 Buildup;     // 0: the next Fireball pays off without a slower cast
+    uint32 Wave;        // 0: one extra Fireball of the cast's rank
+    uint32 HealWave;
+    uint8 Needed;
+    bool CombatOnly;    // else only Cauterizing Fire needs combat
+};
+
+constexpr std::array<FireballVariant, 3> FireballVariants = { {
+    { 283064, 283066, 283068, 283069, 283070, 2, true },
+    { 414029, 414030, 414031, 414034, 300193, 2, false },
+    { 1583491, 1583492, 0, 0, 0, 3, true }
+} };
+
+constexpr uint8 FireballsPerWave = 3;
+constexpr uint32 ExtraFireballFirst = 1583495;
+constexpr uint32 ExtraFireballLast = 1583510;
+
+uint32 ExtraFireballFor(SpellInfo const* fireball)
+{
+    uint32 best = ExtraFireballFirst;
+    for (uint32 id = ExtraFireballFirst; id <= ExtraFireballLast; ++id)
+        if (SpellInfo const* extra = sSpellMgr->GetSpellInfo(id); extra && extra->SpellLevel <= fireball->SpellLevel)
+            best = id;
+    uint32 const sameRank = ExtraFireballFirst + std::max<uint32>(1, fireball->GetRank()) - 1;
+    if (sameRank <= ExtraFireballLast)
+        if (SpellInfo const* extra = sSpellMgr->GetSpellInfo(sameRank);
+            extra && extra->SpellLevel == fireball->SpellLevel)
+            return sameRank;
+    return best;
+}
+'@),
+    @(@'
+    bool Validate(SpellInfo const*) override
+    {
+        return ValidateSpellInfo({FireFireFireballStack, CarbonBuildup, FireFireFireballWave, FireFireFireballConsume});
+    }
+'@, @'
+    FireballVariant const* _variant = nullptr;
+
+    bool Load() override
+    {
+        for (FireballVariant const& variant : FireballVariants)
+            if (variant.Enchant == GetId())
+                _variant = &variant;
+        return _variant != nullptr;
+    }
+'@),
+    @(@'
+        return owner && owner->IsInCombat() && eventInfo.GetActor() == owner && spell &&
+            spell->GetSpellInfo()->Id != FireFireFireballWave;
+    }
+'@, @'
+        if (!owner || eventInfo.GetActor() != owner || !spell || spell->IsTriggered())
+            return false;
+        SpellInfo const* fireball = spell->GetSpellInfo();
+        if (fireball->SpellFamilyName != SPELLFAMILY_MAGE || !(fireball->SpellFamilyFlags[0] & 0x1))
+            return false;
+        // Cauterizing Fire's cast has no damage class; it counts in combat only.
+        return owner->IsInCombat() ||
+            (!_variant->CombatOnly && fireball->DmgClass != SPELL_DAMAGE_CLASS_NONE);
+    }
+'@),
+    @(@'
+        Unit* owner = GetTarget();
+        if (owner->HasAura(CarbonBuildup))
+        {
+            if (Unit* target = eventInfo.GetProcSpell()->m_targets.GetUnitTarget())
+                for (uint8 i = 0; i < FireballsPerWave; ++i)
+                    owner->CastSpell(target, FireFireFireballWave, true);
+            owner->CastSpell(owner, FireFireFireballConsume, true);
+            return;
+        }
+
+        owner->CastSpell(owner, FireFireFireballStack, true);
+        if (Aura const* stacks = owner->GetAura(FireFireFireballStack))
+            if (stacks->GetStackAmount() >= FireballsBeforePayoff)
+                owner->CastSpell(owner, CarbonBuildup, true);
+    }
+'@, @'
+        Unit* owner = GetTarget();
+        if (_variant->Buildup ? owner->HasAura(_variant->Buildup) : StacksOf(owner) >= _variant->Needed)
+        {
+            RemoveStacks(owner);
+            if (Unit* target = eventInfo.GetProcSpell()->m_targets.GetUnitTarget())
+                Release(owner, target, eventInfo.GetProcSpell()->GetSpellInfo());
+            return;
+        }
+
+        owner->CastSpell(owner, _variant->Stack, true);
+        if (_variant->Buildup && StacksOf(owner) >= _variant->Needed)
+            owner->CastSpell(owner, _variant->Buildup, true);
+    }
+
+    uint8 StacksOf(Unit const* owner) const
+    {
+        Aura const* stacks = owner->GetAura(_variant->Stack);
+        return stacks ? stacks->GetStackAmount() : 0;
+    }
+
+    void RemoveStacks(Unit* owner) const
+    {
+        owner->RemoveAurasDueToSpell(_variant->Stack);
+        if (_variant->Buildup)
+            owner->RemoveAurasDueToSpell(_variant->Buildup);
+    }
+
+    void Release(Unit* owner, Unit* target, SpellInfo const* fireball) const
+    {
+        if (!_variant->Wave)
+        {
+            bool const cauterizing = fireball->DmgClass == SPELL_DAMAGE_CLASS_NONE;
+            owner->CastSpell(target, cauterizing ? fireball->Id : ExtraFireballFor(fireball), true);
+            return;
+        }
+        uint32 const wave = owner->IsFriendlyTo(target) ? _variant->HealWave : _variant->Wave;
+        for (uint8 i = 0; i < FireballsPerWave; ++i)
+            owner->CastSpell(target, wave, true);
+    }
+
+    void Forget(AuraEffect const*, AuraEffectHandleModes)
+    {
+        RemoveStacks(GetTarget());
+    }
+'@),
+    @(@'
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+'@, @'
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+        AfterEffectRemove += AuraEffectRemoveFn(aura_hero_fire_fire_fireball::Forget, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL, AURA_EFFECT_HANDLE_REAL);
+    }
+'@)
+)
+
+Edit-B120B 'core/src/server/coa/AscensionMysticEnchantProcs.cpp' @(
+    @(@'
+        TargetNotPlayer,
+        Critical
+    };
+'@, @'
+        TargetNotPlayer,
+        Critical,
+        MeleeAbility
+    };
+'@),
+    @(@'
+    if (text == "critical")
+    {
+'@, @'
+    // Wildcard (patch 55): Felstorm counts melee abilities of every school (review batch 120).
+    if (text == "melee_ability")
+    {
+        condition.What = Condition::Kind::MeleeAbility;
+        return condition;
+    }
+    if (text == "critical")
+    {
+'@),
+    @(@'
+        case Condition::Kind::Critical:
+            return eventInfo.GetHitMask() & PROC_HIT_CRITICAL;
+'@, @'
+        case Condition::Kind::Critical:
+            return eventInfo.GetHitMask() & PROC_HIT_CRITICAL;
+        case Condition::Kind::MeleeAbility:
+            return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->DmgClass == SPELL_DAMAGE_CLASS_MELEE;
+'@)
+)
+
+Edit-B120B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+            // Wildcard (patch 55): so does Plague Bearer's Rabies.
+'@, @'
+            // Wildcard (patch 55): so does Festering Wound's debuff, for the caster's own Nature swings (batch 120).
+            if (aurEff->GetId() == 272554 || aurEff->GetId() == 1570738)
+                return attacker && attacker->GetGUID() == aurEff->GetCasterGUID();
+            // Wildcard (patch 55): so does Plague Bearer's Rabies.
+'@)
+)
+
+Edit-B120B 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    @(@'
+                                    uint32 doses = aurEff->GetBase()->GetStackAmount();
+'@, @'
+                                    uint32 doses = aurEff->GetBase()->GetStackAmount();
+                                    uint32 const appliedDoses = doses;
+'@),
+    @(@'
+                                        damage += int32(player->GetTotalAttackPowerValue(BASE_ATTACK) * 0.09f * combo);
+'@, @'
+                                        damage += int32(player->GetTotalAttackPowerValue(BASE_ATTACK) * 0.09f * combo);
+                                    // Wildcard (patch 55): the Legendary Festering Wound (1570737) adds 5% for each
+                                    // Deadly Poison stack above 5 on the target (review batch 120).
+                                    if (appliedDoses > 5 && player->HasAura(1570737))
+                                        AddPct(damage, int32(appliedDoses - 5) * 5);
+'@)
+)
+
+Edit-B120B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 120 group B (23 Dec 2026). sql/enchants file 440 binds the scripts.
+namespace WcmeB120B
+{
+constexpr uint32 FelstormCut = 276072;
+constexpr uint32 ChaosBoltFlag1 = 0x20000;
+constexpr uint32 DispatchPoisonCopy = 985335;
+constexpr float DispatchPoisonYards = 10.0f;
+constexpr uint32 RuptureFlag0 = 0x100000;
+constexpr uint32 CrimsonTempestFlag2 = 0x20000000;
+
+static bool DealsDirectDamage(SpellInfo const* spell)
+{
+    for (SpellEffectInfo const& effect : spell->Effects)
+        switch (effect.Effect)
+        {
+            case SPELL_EFFECT_SCHOOL_DAMAGE:
+            case SPELL_EFFECT_HEALTH_LEECH:
+            case SPELL_EFFECT_WEAPON_DAMAGE:
+            case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+            case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+            case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+                return true;
+            default:
+                break;
+        }
+    return false;
+}
+
+static bool HasOwnRuptureOrTempest(Unit const* enemy, ObjectGuid caster)
+{
+    for (AuraEffect const* effect : enemy->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+        if (SpellInfo const* spell = effect->GetSpellInfo(); effect->GetCasterGUID() == caster &&
+            spell->SpellFamilyName == SPELLFAMILY_ROGUE && ((spell->SpellFamilyFlags[0] & RuptureFlag0) ||
+            (spell->SpellFamilyFlags[2] & CrimsonTempestFlag2)))
+            return true;
+    return false;
+}
+}
+
+// Fired Up's buffs (283635, 965402, 1585271). A crit is rolled when the spell is launched, so a cast of yours that
+// deals direct Fire damage has used the buff once it is cast. A triggered hit uses it when it crits, except in the
+// moment the buff was gained.
+class spell_wcme_b120b_fired_up : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b120b_fired_up);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        if (!spell || !WcmeB120B::DealsDirectDamage(spell->GetSpellInfo()))
+            return false;
+        if (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST)
+            return !spell->IsTriggered();
+        return spell->IsTriggered() && (eventInfo.GetHitMask() & PROC_HIT_CRITICAL) &&
+            GetAura()->GetDuration() < GetAura()->GetMaxDuration();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b120b_fired_up::CheckProc);
+    }
+};
+
+// Felstorm (276053): a melee ability takes 3 sec (276072) off every Chaos Bolt of the player that is on cooldown.
+class spell_wcme_b120b_felstorm : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b120b_felstorm);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB120B::FelstormCut });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return spell && spell->DmgClass == SPELL_DAMAGE_CLASS_MELEE;
+    }
+
+    void CutChaosBolt(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Player* player = GetTarget()->ToPlayer();
+        if (!player)
+            return;
+        std::set<uint32> chains;
+        for (auto const& [id, cooldown] : player->GetSpellCooldownMap())
+            if (SpellInfo const* spell = sSpellMgr->GetSpellInfo(id); spell &&
+                spell->SpellFamilyName == SPELLFAMILY_WARLOCK &&
+                (spell->SpellFamilyFlags[1] & WcmeB120B::ChaosBoltFlag1) && player->HasSpellCooldown(id))
+                chains.insert(sSpellMgr->GetFirstSpellInChain(id));
+        int32 const cut = sSpellMgr->AssertSpellInfo(WcmeB120B::FelstormCut)->Effects[EFFECT_0].CalcValue(player);
+        for (uint32 first : chains)
+            ModifyAscensionCooldown(player, first, cut, false);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b120b_felstorm::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b120b_felstorm::CutChaosBolt, EFFECT_0,
+            SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// The Legendary Festering Wound's Dispatch poison (985331): each tick also hits the caster's other enemies within
+// 10 yards that have the caster's Rupture or Crimson Tempest.
+class spell_wcme_b120b_dispatch_poison : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b120b_dispatch_poison);
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ WcmeB120B::DispatchPoisonCopy });
+    }
+
+    void CopyTick(AuraEffect const* aurEff)
+    {
+        Unit* caster = GetCaster();
+        Unit* poisoned = GetTarget();
+        int32 amount = aurEff->GetAmount();
+        if (!caster || amount <= 0)
+            return;
+        std::list<Unit*> enemies;
+        Acore::AnyUnfriendlyUnitInObjectRangeCheck check(poisoned, caster, WcmeB120B::DispatchPoisonYards);
+        Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(poisoned, enemies, check);
+        Cell::VisitObjects(poisoned, searcher, WcmeB120B::DispatchPoisonYards);
+        for (Unit* enemy : enemies)
+            if (enemy != poisoned && WcmeB120B::HasOwnRuptureOrTempest(enemy, caster->GetGUID()) &&
+                caster->IsValidAttackTarget(enemy))
+                caster->CastCustomSpell(enemy, WcmeB120B::DispatchPoisonCopy, &amount, nullptr, nullptr, true);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_wcme_b120b_dispatch_poison::CopyTick, EFFECT_0,
+            SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b120b_fired_up);
+    RegisterSpellScript(spell_wcme_b120b_felstorm);
+    RegisterSpellScript(spell_wcme_b120b_dispatch_poison);
+'@)
+)
+}

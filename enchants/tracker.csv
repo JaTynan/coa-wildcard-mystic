@@ -1118,11 +1118,11 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 87962,Hasty Disengage,Uncommon,1176503,missing,,live (after restart),"new spell: cooldown of Disengage, 0.75 sec",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 87964,Concentrated Disengage,Uncommon,1176504,missing,,live (after restart),"new spell: mana cost of Disengage, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 87990,Concentrated Travel Form,Uncommon,1176505,missing,,live (after restart),"new spell: mana cost of Travel Form, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-88005,Powerful Cleave,Uncommon,1176506,missing,,unverified,"new spell, named targets: damage of Cleave, 2%",,430-review-batch111.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 111: reaches the elemental Cleaves too
-88010,Critical Cleave,Uncommon,1176508,missing,,unverified,"new spell, named targets: critical strike chance of Cleave, 2%",,430-review-batch111.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 111: reaches the elemental Cleaves too
-88017,Brutal Cleave,Uncommon,1176509,missing,,unverified,"new spell, named targets: critical strike damage of Cleave, 2%",,430-review-batch111.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 111: reaches the elemental Cleaves too
-88018,Accurate Cleave,Uncommon,1176510,missing,,unverified,"new spell, named targets: hit chance of Cleave, 4%",,430-review-batch111.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 111: reaches the elemental Cleaves too
-88025,Focused Cleave,Uncommon,1176511,missing,,unverified,"new spell, named targets: bonus scaling of Cleave, 3%",,430-review-batch111.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 111: reaches the elemental Cleaves too
+88005,Powerful Cleave,Uncommon,1176506,missing,,unverified,"new spell, named targets: damage of Cleave, 2%",,430-review-batch111.sql; 440-review-batch120.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 111: reaches the elemental Cleaves too; review batch 120: also works on Fel Cleave
+88010,Critical Cleave,Uncommon,1176508,missing,,unverified,"new spell, named targets: critical strike chance of Cleave, 2%",,430-review-batch111.sql; 440-review-batch120.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 111: reaches the elemental Cleaves too; review batch 120: also works on Fel Cleave
+88017,Brutal Cleave,Uncommon,1176509,missing,,unverified,"new spell, named targets: critical strike damage of Cleave, 2%",,430-review-batch111.sql; 440-review-batch120.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 111: reaches the elemental Cleaves too; review batch 120: also works on Fel Cleave
+88018,Accurate Cleave,Uncommon,1176510,missing,,unverified,"new spell, named targets: hit chance of Cleave, 4%",,430-review-batch111.sql; 440-review-batch120.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 111: reaches the elemental Cleaves too; review batch 120: also works on Fel Cleave
+88025,Focused Cleave,Uncommon,1176511,missing,,unverified,"new spell, named targets: bonus scaling of Cleave, 3%",,430-review-batch111.sql; 440-review-batch120.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 111: reaches the elemental Cleaves too; review batch 120: also works on Fel Cleave
 88042,Concentrated Hammer of Justice,Uncommon,1176512,missing,,live (after restart),"new spell: mana cost of Hammer of Justice, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 88054,Hardy Hammer of Justice,Uncommon,1176513,missing,,live (after restart),"new spell: dispel resistance of Hammer of Justice, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 88066,Hasty Shield Wall,Uncommon,1176514,missing,,live (after restart),"new spell: cooldown of Shield Wall, 5 sec",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
@@ -3292,7 +3292,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 299960,Exorcist's Bite,Epic,404161,standard,,unverified,,,439-review-batch119.sql,,review batch 119: counts Exorcist's Slash
 852413,Exorcist's Slash,Rare,404873,teaches-ok,,working (audit),,,,,
 274468,Exploding Storm,Epic,201073,standard,,working (audit),,,,,
-285611,Exploit Weakness,Uncommon,201826,standard,,working (audit),,,,,
+285611,Exploit Weakness,Uncommon,201826,standard,,unverified,,,440-review-batch120.sql,,review batch 120: more Steady Shots trigger it; the buff is used up by one ability
 852236,Explosive Charges,Rare,404696,teaches-ok,,working (audit),,,,,
 983043,Explosive Entrance,Epic,132640,standard,,working (audit),,,,,
 272090,Explosive Retribution,Uncommon,200790,standard,,working (audit),,,,,
@@ -3301,18 +3301,18 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 926174,Expunge,Epic,1178420,standard,,working (audit),,,,,
 283244,Expunge,Epic,202068,standard,,working (audit),,,,,
 1584001,Expunge,Legendary,201191,standard,,working (audit),,,,,
-954638,Exsanguinate,Epic,132109,standard,,working (audit),,,,,
-283439,Exsanguinate,Epic,202083,standard,,working (audit),,,,,
+954638,Exsanguinate,Epic,132109,standard,,unverified,,,440-review-batch120.sql,,"review batch 120: 30% against monsters, 20% against players; Crimson Tempest first hit and Reborn Hunger for Blood added"
+283439,Exsanguinate,Epic,202083,standard,,unverified,,,440-review-batch120.sql,,review batch 120: Crimson Tempest first hit and the Reborn Hunger for Blood added
 84565,Extended Connection,Rare,1176148,standard,,working (audit),,,,,
 850134,Extraction,Epic,405048,teaches-ok,,working (audit),,,,,
 1329065,Eye of the Storm,Rare,1013855,standard,,working (audit),,,,,
 852334,Faerie Blink,Rare,404794,teaches-ok,,working (audit),,,,,
 1180190,Faerie's Favor,Epic,200785,standard,,working (audit),,,,,
-977720,Faith Rekindled,Epic,1178613,standard,,working (audit),,,,,
-1585419,Faith Rekindled,Epic,201237,standard,,working (audit),,,,,
-998800,Faith in the Elements,Epic,404181,standard,,working (audit),,,,,
+977720,Faith Rekindled,Epic,1178613,standard,,unverified,,,440-review-batch120.sql,,review batch 120: had no trigger; now gives Faith on each Renew heal
+1585419,Faith Rekindled,Epic,201237,standard,,unverified,,,440-review-batch120.sql,,review batch 120: its buff now raises healing taken
+998800,Faith in the Elements,Epic,404181,standard,,unverified,,,440-review-batch120.sql,,review batch 120: the 2 seconds added to Flame Shock deal damage
 84558,Faithful Cardio,Rare,1176141,standard,,working (audit),,,,,
-270662,Faithful Light,Uncommon,201442,standard,,working (audit),,,,,
+270662,Faithful Light,Uncommon,201442,standard,,unverified,,,440-review-batch120.sql,,review batch 120: the time added to the Reborn Beacon of Light passes on heals
 289370,Falcon Diving,Rare,405207,standard,,working (audit),,,,,
 850083,Falcon's Call,Epic,405042,teaches-ok,,working (audit),,,,,
 982028,Fan the Flames,Rare,1178799,standard,,working (audit),,,,,
@@ -3324,7 +3324,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81266,Fearing Fire,Uncommon,1175987,standard,,working (audit),,,,,
 1154364,Feeding the Abyss,Legendary,200824,standard,,working (audit),,,,,
 84559,Feel the Burn,Rare,1176142,standard,,working (audit),,,,,
-852259,Fel Cleave,Rare,404719,teaches-ok,,working (audit),,,,,
+852259,Fel Cleave,Rare,404719,teaches-ok,,unverified,,,440-review-batch120.sql,,review batch 120: hidden flat damage removed from the ability it teaches
 917783,Fel Concentration,Rare,1175757,standard,,working (audit),,,,,
 1317785,Fel Concentration,Rare,1013768,standard,,working (audit),,,,,
 276068,Fel Core,Epic,201258,standard,,unverified,"review batch 73: With Molten Core up, a Chaos Bolt now spends one Molten Core charge instead of two.",,391-review-batch73.sql,,
@@ -3334,7 +3334,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 984100,Fel Shock,Epic,1234971,standard,,working (audit),,,,,
 1318744,Fel Vitality,Rare,1013793,standard,,working (audit),,,,,
 101086,Felborne,Legendary,1178382,standard,,working (audit),,,,,
-276053,Felstorm,Uncommon,201262,standard,,working (audit),,,,,
+276053,Felstorm,Uncommon,201262,standard,,unverified,,,440-review-batch120.sql,,"review batch 120: melee abilities of any school, every Chaos Bolt copy; needs the build"
 916858,Feral Aggression,Rare,1175741,standard,,working (audit),,,,,
 1316862,Feral Aggression,Rare,1013746,standard,,working (audit),,,,,
 84671,Feral Gnasher,Epic,1176208,standard,,working (audit),,,,,
@@ -3343,16 +3343,16 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1134976,Feral Mastery,Legendary,1013884,standard,,working (audit),,,,,
 982783,Feral Quake,Epic,132613,standard,,working (audit),,,,,
 965370,Feral Resilience,Rare,1178507,standard,,working (audit),,,,,
-273706,Feral Savagery,Epic,200982,standard,,working (audit),,,,,
+273706,Feral Savagery,Epic,200982,standard,,unverified,,,440-review-batch120.sql,,review batch 120: buff is Physical only
 983115,Feral Shadow Charge,Epic,132648,standard,,working (audit),,,,,
 1180810,Ferocious Clarity,Epic,201552,standard,,working (audit),,,,,
 934455,Ferocious Inspiration,Rare,1175851,standard,,working (audit),,,,,
 916934,Ferocity,Rare,1175745,standard,,working (audit),,,,,
 1316938,Ferocity,Rare,1013751,standard,,working (audit),,,,,
 1319602,Ferocity,Rare,1013816,standard,,unverified,"review batch 62: reaches every pet kind the stock talent reaches through patch 22 (was beast only), and a summoned ghoul or demon without a crit passive (helper 1190711); needs the build",,380-review-batch62.sql; patches/22-pet-talents-all-kinds.ps1; patches/55-talent-fixes.ps1,,
-272553,Festering Wound,Epic,200850,standard,,working (audit),,,,,
-965301,Festering Wound,Legendary,1178486,standard,,working (audit),,,,,
-1570737,Festering Wound,Legendary,200556,standard,,working (audit),,,,,
+272553,Festering Wound,Epic,200850,standard,,unverified,,,440-review-batch120.sql,,review batch 120: debuff counts for all Nature damage
+965301,Festering Wound,Legendary,1178486,standard,,unverified,,,440-review-batch120.sql,,"review batch 120: energy on crits only, Envenom debuff and Dispatch poison added"
+1570737,Festering Wound,Legendary,200556,standard,,unverified,,,440-review-batch120.sql,,review batch 120: Envenom bonus above 5 stacks added; needs the build
 979786,Fetch Me Their Bones!,Epic,1178763,standard,,unverified,,,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Talons too; review batch 113: counts the elemental Counters
 1587364,Fetch Me Their Bones!,Epic,201293,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike
 284454,Fetch Me Their Bones!,Epic,202177,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike
@@ -3362,7 +3362,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 944397,Fierce Mind,Rare,1175867,standard,,working (audit),,,,,
 1590668,Fierce Vengeance,Epic,201333,standard,,working (audit),,,,,
 982539,Fiery Bash,Epic,132576,standard,,working (audit),,,,,
-979732,Fiery Escape,Epic,1178738,standard,,working (audit),,,,,
+979732,Fiery Escape,Epic,1178738,standard,,unverified,,,440-review-batch120.sql,,"review batch 120: duration cut in percent, works together with the talent"
 284307,Fiery Escape,Uncommon,202161,standard,,working (audit),,,,,
 982693,Fiery Heroic Leap,Epic,132601,standard,,working (audit),,,,,
 1582821,Fiery Power Well,Rare,201169,standard,,unverified,,,435-review-batch115.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too"
@@ -3493,13 +3493,13 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 931234,Find Weakness,Rare,1175833,standard,,working (audit),,,,,
 978208,Fingers of Death,Legendary,1178678,standard,,unverified,review batch 63: Fingers of Death now comes with Fingers of Frost only through spell_wcme_b63b_fingers_of_frost for holders of this enchant (the talent no longer grants it to everyone); none from the talent between the restart and the build,,381-review-batch63.sql; patches/55-talent-fixes.ps1,,
 944543,Fingers of Frost,Rare,1175868,standard,,working (audit),,,,,
-271317,Fingers of Light,Epic,200721,standard,,working (audit),,,,,
+271317,Fingers of Light,Epic,200721,standard,,unverified,,,440-review-batch120.sql,,review batch 120: stacks used up by Reborn Fingers of Frost
 278093,Fire Arsenal,Epic,202413,scripted,,unverified,,,437-review-batch117.sql,,review batch 117: answers Controlled Blast
 1583447,Fire Attunement,Epic,200951,standard,,working (audit),,,,,
 84665,Fire Bug,Epic,1176205,standard,,working (audit),,,,,
-1583491,Fire Fire Fireball,Epic,201182,scripted,,working (audit),,,,,
-414029,Fire Fire Fireball,Epic,1178398,standard,,working (audit),,,,,
-283064,Fire Fire Fireball,Epic,202057,standard,,working (audit),,,,,
+1583491,Fire Fire Fireball,Epic,201182,scripted,,unverified,,,440-review-batch120.sql,,review batch 120: extra Fireball works; needs the build
+414029,Fire Fire Fireball,Epic,1178398,standard,,unverified,,,440-review-batch120.sql,,review batch 120: slower cast and wave work; own numbers need the build
+283064,Fire Fire Fireball,Epic,202057,standard,,unverified,,,440-review-batch120.sql,,review batch 120: counts Cauterizing Fire
 1134960,Fire Mastery,Legendary,1013872,standard,,working (audit),,,,,
 982070,Fire Moon,Rare,1178839,standard,,working (audit),,,,,
 84569,Fire Season,Rare,1176152,standard,,working (audit),,,,,
@@ -3509,17 +3509,17 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1573558,Fire Watch,Epic,200675,standard,,working (audit),,,,,
 274470,Fire Watch,Epic,201074,standard,,working (audit),,,,,
 947266,Fire and Brimstone,Rare,1175873,needs-code,,unverified,review batch 30: class script 47266 had no reader (now served in Unit.cpp); the enchant raises the talent only for Incinerate/Searing Pain/Soul Fire/Chaos Bolt (spell_wcme_b30b_fire_and_brimstone_enchant); needs the build,,patches/55-talent-fixes.ps1,,
-965401,Fired Up,Epic,1178514,standard,,working (audit),,,,,
-1585270,Fired Up,Epic,201231,standard,,unverified,,,435-review-batch115.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too"
+965401,Fired Up,Epic,1178514,standard,,unverified,,,440-review-batch120.sql,,review batch 120: triggers now
+1585270,Fired Up,Epic,201231,standard,,unverified,,,435-review-batch115.sql; 440-review-batch120.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too; review batch 120: counts all Fire spells"
 852384,Firefall,Rare,404844,teaches-ok,,unverified,"review batch 31: the taught spell drops its stars at every rank and ends on form change, loss of control or mount (cancel needs the build)",,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
 982046,Fires of Vengeance,Rare,1178815,standard,,working (audit),,,,,
 850116,Firestorm,Epic,405064,teaches-ok,,working (audit),,,,,
-901144,First to the Fight,Epic,200659,standard,,working (audit),,,,,
-291060,First to the Fight,Epic,202503,standard,,working (audit),,,,,
+901144,First to the Fight,Epic,200659,standard,,unverified,,,440-review-batch120.sql,,review batch 120: covers the Reborn Shield Block
+291060,First to the Fight,Epic,202503,standard,,unverified,,,440-review-batch120.sql,,review batch 120: covers the Reborn Shield Block
 982098,Flagellation,Rare,1178864,standard,,working (audit),,,,,
 1180860,Flame Alignment,Epic,201534,standard,,working (audit),,,,,
 84687,Flame Blood,Epic,1176216,standard,,working (audit),,,,,
-276550,Flame Born,Epic,201341,standard,,working (audit),,,,,
+276550,Flame Born,Epic,201341,standard,,unverified,,,440-review-batch120.sql,,review batch 120: buff used up by Conflagrate only; Corruption copies count
 852135,Flame Counter,Rare,404595,teaches-ok,,working (audit),,,,,
 852036,Flame Maul,Rare,404496,teaches-ok,,working (audit),,,,,
 1570502,Flame On!,Epic,200903,standard,,working (audit),,,,,
@@ -3989,7 +3989,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 56217,Glyph of Howl of Terror,Rare,554080,standard,,working (audit),,,,,
 118236,Glyph of Howl of Terror,Uncommon,202674,standard,,working (audit),,,,,
 118827,Glyph of Howling Blast,Uncommon,202922,standard,,working (audit),,,,,
-63249,Glyph of Hunger For Blood,Rare,554239,standard,,working (audit),,,,,
+63249,Glyph of Hunger For Blood,Rare,554239,standard,,unverified,,,440-review-batch120.sql,,review batch 120: raises only the damage bonus of Hunger for Blood
 118746,Glyph of Hunger For Blood,Uncommon,202891,standard,,working (audit),,,,,
 118815,Glyph of Hungering Cold,Uncommon,202917,standard,,working (audit),,,,,
 56829,Glyph of Hunter's Mark,Rare,554148,standard,,working (audit),,,,,
