@@ -35,6 +35,7 @@ ones the repository owns outright, so the files after it rebuild exactly what th
 | `wcme_backup_spell_proc` | Same as `spell_proc` | Same, for `spell_proc`. | Nobody | n/a |
 | `wcme_owned` | `tbl` VARCHAR(32), `id` INT; key (`tbl`, `id`) | The ownership ledger for rows we add to **core** tables that have no comment column to mark. `tbl` is one of `spell_dbc`, `spell_proc`, `aura_link`. Each SQL file inserts the IDs it is about to write; the next start's reset deletes those rows from the core table, then empties the ledger. | `000-reset.sql` only | Every start |
 | `wcme_enchant_teach` | `enchant_spell`, `taught_spell`, `comment`; key `enchant_spell` | An extra spell an enchant teaches while it is active, on top of what the client data says. One taught spell per enchant. | `LoadExtraTeaches` in `patches/mystic-enchants-wildcard.patch` | Start-up; needs the patched build |
+| `wcme_enchant_need` | `enchant_spell`, `known_spell`; key both | An enchant with rows teaches its spell only while the player knows one of the listed spells ("if you know X" texts). List every rank, stock and CoA. | `WcmeLoadTeachNeeds`, `patches/55-talent-fixes.ps1` | Start-up; needs the patched build |
 | `wcme_enchant_override` | `enchant_spell`, `roll` (0 or 1), `comment`; key `enchant_spell` | Forces an enchant into (1) or out of (0) scroll rolls, bypassing the missing/dud checks. For enchants that work through C++ the dud filter cannot see, and for ones found broken in testing. | `LoadRollOverrides`, same patch | Start-up; needs the patched build |
 | `wcme_proc_target_cooldown` | `spell_id`, `target_cooldown_ms`, `shared_cooldown_ms` (default 100), `comment` | Spells whose procs use a cooldown per target plus a short shared one, instead of their `spell_proc` cooldown. | `patches/63-enchant-target-cooldowns.ps1` | Read once, at the first proc after a start |
 | `wcme_enchant_action` | `enchant_spell`, `rule`, `spells`, `school_mask`, `target_aura`, `requires_aura`, `chance`, `cooldown_ms`, `action`, `action_spells`, `amount`, `comment`; key (`enchant_spell`, `rule`) | The action table: what an enchant does when its aura procs. `action` is one of `reduce_cooldown`, `reduce_cooldown_pct`, `reset_cooldown`, `cast_target`, `cast_self`. ID lists are space-separated text. | `spell_wcme_enchant_action` (`patches/mystic-enchants-actions.patch`) | Start-up; needs the patched build |
@@ -49,7 +50,7 @@ What the reset removes at each start (`sql/enchants/000-reset.sql`, 37 lines):
 | `spell_proc` | Ours | `SpellId` listed in `wcme_owned` with `tbl = 'spell_proc'` |
 | `spell_script_names` | Ours | `ScriptName LIKE 'spell\_wcme\_%'` |
 | `coa_mystic_enchant_aura_link` | Ours | `enchant_spell` listed in `wcme_owned` with `tbl = 'aura_link'` |
-| `wcme_enchant_teach`, `wcme_enchant_override`, `wcme_proc_target_cooldown`, `wcme_enchant_action`, `wcme_spellaffect_dbc`, `wcme_owned` | All rows | Whole table emptied |
+| `wcme_enchant_teach`, `wcme_enchant_need`, `wcme_enchant_override`, `wcme_proc_target_cooldown`, `wcme_enchant_action`, `wcme_spellaffect_dbc`, `wcme_owned` | All rows | Whole table emptied |
 
 Consequences you must respect when writing or reviewing SQL:
 

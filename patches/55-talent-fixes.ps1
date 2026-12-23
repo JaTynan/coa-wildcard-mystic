@@ -63372,3 +63372,170 @@ void Unit::CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 dama
 '@)
 )
 }
+
+# --- Mystic Enchants that teach a spell only "if you know" another ability ---
+# Table wcme_enchant_need (enchant_spell, known_spell): the enchant's spell is taught while the player knows any of the
+# listed spells; learning or forgetting one gives or takes it at once, also where the enchant turns the ability's button
+# into the new spell. Flame Surge's later ranks follow its first. It replaces the two checks written out for
+# Bloodmage's Beast Shot and the Epic Divine Intervention. Filled by sql/enchants/481. James, 24 Dec 2026.
+Write-Host "Patch: enchants that teach a spell only if you know another ability"
+& {
+$file = 'core/src/server/coa/AscensionMysticEnchant.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+foreach ($pair in @(
+    @(@'
+// Wildcard (patch 55): Bloodmage's Beast Shot teaches its shot only to those who know Tranquilizing Shot (review batch 138).
+bool WcmeTranquilizingShot(uint32 spellId)
+{
+    return spellId == 19801 || spellId == 1119801;
+}
+
+// Wildcard (patch 55): the Epic Divine Intervention teaches its run only to those who know Intervene (review batch 145).
+bool WcmeIntervene(uint32 spellId)
+{
+    return spellId == 3411 || spellId == 1103411;
+}
+
+bool WcmeMayTeach(Player const* player, Enchant const& enchant)
+{
+    constexpr uint32 divineInterventionEnchant = 982788;
+    if (enchant.Spell == divineInterventionEnchant)
+        return player->HasSpell(3411) || player->HasSpell(1103411);
+    constexpr uint32 beastShotEnchant = 983035;
+    return enchant.Spell != beastShotEnchant || player->HasSpell(19801) || player->HasSpell(1119801);
+}
+'@, @'
+// Wildcard (patch 55): wcme_enchant_need (enchant_spell, known_spell). An enchant with rows teaches its spell only while
+// the player knows one of them, as its "if you know" text says. Read at every startup.
+std::unordered_map<uint32, std::vector<uint32>> WcmeTeachNeeds;
+std::unordered_set<uint32> WcmeTeachNeedSpells;
+
+bool WorldTableExists(char const* table);
+
+void WcmeLoadTeachNeeds()
+{
+    WcmeTeachNeeds.clear();
+    WcmeTeachNeedSpells.clear();
+    if (!WorldTableExists("wcme_enchant_need"))
+        return;
+    if (QueryResult result = WorldDatabase.Query("SELECT enchant_spell, known_spell FROM wcme_enchant_need"))
+        do
+        {
+            Field* fields = result->Fetch();
+            uint32 const known = fields[1].Get<uint32>();
+            WcmeTeachNeeds[fields[0].Get<uint32>()].push_back(known);
+            WcmeTeachNeedSpells.insert(known);
+        } while (result->NextRow());
+    LOG_INFO("coa", "Mystic enchants that teach their spell only beside a known ability: {}", WcmeTeachNeeds.size());
+}
+
+bool WcmeMayTeach(Player const* player, Enchant const& enchant)
+{
+    auto const itr = WcmeTeachNeeds.find(enchant.Spell);
+    return itr == WcmeTeachNeeds.end() || std::any_of(itr->second.begin(), itr->second.end(),
+        [player](uint32 known) { return player->HasSpell(known); });
+}
+'@),
+    @(@'
+!WcmeTalentLockSpells.contains(spellId) && !WcmeTranquilizingShot(spellId) &&
+        !WcmeIntervene(spellId)))
+'@, @'
+!WcmeTalentLockSpells.contains(spellId) &&
+        !WcmeTeachNeedSpells.contains(spellId)))
+'@),
+    @(@'
+            LoadExtraTeaches();
+            WcmeLoadTalentLocks();
+'@, @'
+            LoadExtraTeaches();
+            WcmeLoadTeachNeeds();
+            WcmeLoadTalentLocks();
+'@),
+    @(@'
+        }
+    for (auto const& [spell, stacks] : wanted)
+    {
+        if (idle.contains(spell))
+            continue;
+'@, @'
+        }
+    // Taught by an enchant that may teach it: another enchant that may not does not take it back.
+    std::unordered_set<uint32> mayStay;
+    for (auto const& [spell, stacks] : wanted)
+        if (Enchant const* enchant = idle.contains(spell) ? nullptr : Loaded.FindSpell(spell);
+            enchant && WcmeMayTeach(player, *enchant))
+            mayStay.insert(enchant->Taught.begin(), enchant->Taught.end());
+    for (auto const& [spell, stacks] : wanted)
+    {
+        if (idle.contains(spell))
+            continue;
+'@),
+    @(@'
+                else if (!mayTeach && known)
+                    player->removeSpell(taught, SPEC_MASK_ALL, true);
+            SyncGrants(player, *enchant, true);
+            SyncReplacements(player, state, *enchant, true);
+'@, @'
+                else if (!mayTeach && known && !mayStay.contains(taught))
+                    player->removeSpell(taught, SPEC_MASK_ALL, true);
+            SyncGrants(player, *enchant, true);
+            SyncReplacements(player, state, *enchant, mayTeach);
+'@)
+    , @(@'
+            else if (!active && player->GetTemporarySpellReplacement(rank->Id) == replacement)
+'@, @'
+            else if (!active && (!player->HasActiveSpell(rank->Id) ||
+                player->GetTemporarySpellReplacement(rank->Id) == replacement))
+'@)
+)) {
+    $anchor = $pair[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+    }
+    $text = $text.Replace($anchor, $pair[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+foreach ($pair in @(
+    @(@'
+// The ranks after the first (1580833), which the core's own enchant teaching gives and takes.
+static constexpr std::array<uint32, 7> SurgeRanks = { 1580835, 1580836, 1580837, 1580838, 1580839, 1580840, 1580841 };
+'@, @'
+// The first rank, which the core gives only to those who know Incinerate. The later ranks follow it.
+static constexpr uint32 SurgeFirst = 981301;
+static constexpr std::array<uint32, 7> SurgeRanks = { 1580835, 1580836, 1580837, 1580838, 1580839, 1580840, 1580841 };
+'@),
+    @(@'
+    uint32 const wanted = active ? SurgeRankFor(player) : 0;
+'@, @'
+    uint32 const wanted = active && player->HasSpell(SurgeFirst) ? SurgeRankFor(player) : 0;
+'@),
+    @(@'
+    wcme_b121a_levels() : PlayerScript("wcme_b121a_levels", { PLAYERHOOK_ON_LEVEL_CHANGED }) { }
+'@, @'
+    wcme_b121a_levels() : PlayerScript("wcme_b121a_levels", { PLAYERHOOK_ON_LEVEL_CHANGED, PLAYERHOOK_ON_LEARN_SPELL,
+        PLAYERHOOK_ON_FORGOT_SPELL }) { }
+
+    void OnPlayerLearnSpell(Player* player, uint32 spellId) override
+    {
+        if (spellId == WcmeB121A::SurgeFirst && player->HasAura(WcmeB121A::SurgeEnchant))
+            WcmeB121A::SyncSurgeRank(player, true);
+    }
+
+    void OnPlayerForgotSpell(Player* player, uint32 spellId) override
+    {
+        if (spellId == WcmeB121A::SurgeFirst)
+            WcmeB121A::SyncSurgeRank(player, false);
+    }
+'@)
+)) {
+    $anchor = $pair[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+    }
+    $text = $text.Replace($anchor, $pair[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}

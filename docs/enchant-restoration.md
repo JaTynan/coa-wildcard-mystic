@@ -62,6 +62,8 @@ tracker. Quick types first: `twin` and `teach` take seconds each (`.aura`, then 
   percentage changes. There is no cheap scripted fix for it.
 - Taught spells are read from the client's Spell.dbc, not from `spell_dbc`, so SQL alone cannot add a "teaches".
   The patched server reads extra ones from `wcme_enchant_teach` (file 006: 95 enchants whose twin teaches a spell).
+- An enchant whose text says "if you know X" needs its rows in `wcme_enchant_need` (enchant_spell, known_spell; every
+  rank, stock and CoA), or it teaches its spell to everyone.
 - Triggered spells (Living Bomb's explosion, Fire Nova's damage, Hellfire's ticks) only set off a proc when the
   `spell_proc` row allows it (`AttributesMask` 2).
 - `wcme_enchant_override` (enchant_spell, roll) forces an enchant into (1) or out of (0) the scroll rolls. Use it for

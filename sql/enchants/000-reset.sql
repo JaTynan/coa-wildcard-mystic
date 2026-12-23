@@ -269,6 +269,9 @@ CREATE TABLE IF NOT EXISTS `wcme_enchant_teach` (`enchant_spell` INT UNSIGNED NO
     `comment` VARCHAR(255) NOT NULL DEFAULT '', PRIMARY KEY (`enchant_spell`));
 CREATE TABLE IF NOT EXISTS `wcme_enchant_override` (`enchant_spell` INT UNSIGNED NOT NULL, `roll` TINYINT UNSIGNED NOT NULL,
     `comment` VARCHAR(255) NOT NULL DEFAULT '', PRIMARY KEY (`enchant_spell`));
+CREATE TABLE IF NOT EXISTS `wcme_enchant_need` (`enchant_spell` INT UNSIGNED NOT NULL, `known_spell` INT UNSIGNED NOT NULL,
+    PRIMARY KEY (`enchant_spell`, `known_spell`));
+DELETE FROM `wcme_enchant_need`;
 DELETE FROM `wcme_enchant_teach`;
 DELETE FROM `wcme_enchant_override`;
 -- Read by the patched world server (patch 63-enchant-target-cooldowns): spells whose procs have a cooldown per target
