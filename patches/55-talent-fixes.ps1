@@ -59188,3 +59188,137 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 144 group A (25 Dec 2026). Its sql/enchants file (464) holds the data half.
+# - Consecration (26573, CoA 1126573): ranks learned at a low level keep their full spell power share, as written. The Epic
+#   Emanating Light (926573) gives the rank that fits your level and swaps the CoA Consecration too.
+# - Divine Favor (20216): the critical strike covers any next Holy spell a Hero knows, the extra healing any Holy heal.
+#   Exorcist's Slash, a weapon attack it never made critical, does not use it up any more.
+# - Divine Illumination (31842): its critical chance is for every Holy heal, and not for the damage of Holy Shock or Arcing Light. The CoA one (1131842) lowers mana costs only.
+# - Divine Order (Mystic Enchant 1567749): Illumination gives 10 percent more mana.
+Write-Host "Patch: ability review batch 144 group A (Consecration, Divine Favor, Divine Illumination)"
+& {
+function Edit-B144A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B144A 'core/src/server/coa/AscensionMysticEnchant.cpp' @(
+    @(@'
+constexpr uint32 WCME_SCORCHED_EARTH = 81226;
+'@, @'
+constexpr uint32 WCME_SCORCHED_EARTH = 81226;
+constexpr uint32 WCME_EMANATING_CONSECRATION = 926574; // Emanating Light (review batch 144)
+'@),
+    @(@'
+    return replacement == WCME_ROTTING_BREATH || replacement == WCME_SCORCHED_EARTH;
+'@, @'
+    return replacement == WCME_ROTTING_BREATH || replacement == WCME_SCORCHED_EARTH ||
+        replacement == WCME_EMANATING_CONSECRATION;
+'@)
+)
+Edit-B144A 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    , @(@'
+            powerCostMultiplier -= float(clearcasting->GetAmount()) / 100.0f;
+'@, @'
+            powerCostMultiplier -= float(clearcasting->GetAmount()) / 100.0f;
+    // Wildcard (patch 55): so does the CoA Divine Illumination (review batch 144).
+    if (PowerType != POWER_MANA && caster->IsPlayer())
+        if (AuraEffect const* illumination = caster->GetAuraEffect(1131842, EFFECT_0); illumination &&
+            illumination->GetAuraType() == SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT &&
+            (illumination->GetMiscValue() & (1 << school)))
+            powerCostMultiplier -= float(illumination->GetAmount()) / 100.0f;
+'@)
+)
+Edit-B144A 'core/src/server/scripts/Spells/spell_paladin.cpp' @(
+    , @(@'
+                int32 bp = CalculatePct(baseCost, aurEff->GetSpellInfo()->Effects[EFFECT_1].CalcValue());
+'@, @'
+                int32 bp = CalculatePct(baseCost, aurEff->GetSpellInfo()->Effects[EFFECT_1].CalcValue());
+                if (target->HasAura(1567749)) // Wildcard (patch 55): Divine Order (review batch 144)
+                    AddPct(bp, 10);
+'@)
+)
+Edit-B144A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Consecration's low ranks, Divine Favor and Divine Illumination (review batch 144).
+namespace WcmeB144A
+{
+constexpr uint32 DivineFavor = 20216;
+constexpr uint32 DivineIllumination = 31842;
+constexpr uint32 ConsecrationFlag = 0x20;
+
+bool IsHolyHeal(SpellInfo const* spell)
+{
+    return (spell->SchoolMask & SPELL_SCHOOL_MASK_HOLY) && (spell->HasEffect(SPELL_EFFECT_HEAL) ||
+        spell->HasAura(SPELL_AURA_PERIODIC_HEAL));
+}
+}
+
+class wcme_b144a_holy_paladin : public GlobalScript
+{
+public:
+    wcme_b144a_holy_paladin() : GlobalScript("wcme_b144a_holy_paladin",
+        { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR, GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        // Its second effect only kept Exorcist's Slash from being critical and let it use the charge up.
+        if (info->Id == WcmeB144A::DivineFavor)
+        {
+            info->Effects[EFFECT_1].Effect = 0;
+            info->Effects[EFFECT_1].ApplyAuraName = SPELL_AURA_NONE;
+        }
+        else if (info->SpellFamilyName == SPELLFAMILY_PALADIN &&
+            (info->SpellFamilyFlags[0] & WcmeB144A::ConsecrationFlag) &&
+            (info->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || info->HasAura(SPELL_AURA_PERIODIC_DAMAGE)))
+            info->IgnoreSpellLevelPenalty = true;
+    }
+
+    void OnSpellModFamilyMask(SpellInfo const* affectSpell, SpellInfo const* checkSpell, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (!affectSpell || !checkSpell || !mod)
+            return;
+        if (affectSpell->Id == WcmeB144A::DivineIllumination)
+        {
+            if (mod->op == SPELLMOD_CRITICAL_CHANCE)
+                affected = WcmeB144A::IsHolyHeal(checkSpell) ||
+                    (affected && !checkSpell->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE));
+            return;
+        }
+        if (affectSpell->Id != WcmeB144A::DivineFavor)
+            return;
+        if (affected)
+        {
+            affected = checkSpell->DmgClass != SPELL_DAMAGE_CLASS_MELEE;
+            return;
+        }
+        bool const heals = checkSpell->HasEffect(SPELL_EFFECT_HEAL);
+        if (!(checkSpell->SchoolMask & SPELL_SCHOOL_MASK_HOLY) || checkSpell->DmgClass != SPELL_DAMAGE_CLASS_MAGIC ||
+            !(mod->op == SPELLMOD_CRITICAL_CHANCE ? heals || checkSpell->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) :
+                mod->op == SPELLMOD_DAMAGE && heals))
+            return;
+        Unit* owner = mod->ownerAura ? mod->ownerAura->GetUnitOwner() : nullptr;
+        Player* player = owner ? owner->ToPlayer() : nullptr;
+        affected = player && player->HasSpell(checkSpell->Id);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b144a_holy_paladin();
+'@)
+)
+}

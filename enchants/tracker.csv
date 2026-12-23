@@ -7,7 +7,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81497,Atonement,Legendary,1176054,needs-code,leftover,live,linked to working twin,270631,003-twin-links-close.sql,,
 965311,Endless Agony ,Legendary,1178491,needs-code,leftover,unverified,own effect; no longer linked to its twin,,439-review-batch119.sql,,review batch 119: own effect instead of the Epic's
 978709,Master of Arms,Epic,1178704,needs-code,leftover,unverified,review batch 32: own effect (978710 stacks when the Strength of Arms follow-up procs); twin link removed; needs the build,,351-review-batch32.sql; patches/55-talent-fixes.ps1,,
-1585291,Sacred Unity,Epic,201232,needs-code,leftover,live,"linked to working twin, own duplicate effect removed (spell_dbc)",965411,004-twin-links-dedup.sql,,
+1585291,Sacred Unity,Epic,201232,needs-code,leftover,unverified,own effect; no longer linked to its twin,,464-review-batch144.sql,,"review batch 144: own effects back: bond and 10 sec longer Beacon, your Beacon target only; no longer linked to twin 965411"
 978227,Arcane Gunslinger,Legendary,1178692,needs-code,modifier on a placeholder,unverified,"twin 274586 for Arcane Shot; Auto Shot buff (2 s) and Arcane Shelling from file 318; Shelling bonus and the Agility clause (Physical 25%, James 14 Dec) by patch 55 review batch 3; needs the build",274586,004-twin-links-dedup.sql; 318-review-batch3-coefficients.sql; patches/55-talent-fixes.ps1,,
 84459,Battle Fervor,Legendary,1176104,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",270704,004-twin-links-dedup.sql,,"held in review batch 32: its own Battle Fervor text (Victory Rush +500% via 983855, Anger Management halving, Battle Charge cooldown) is not built; see ledger 36431"
 979172,Bloody Maelstrom,Epic,132383,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",284252,004-twin-links-dedup.sql,,
@@ -608,7 +608,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81188,Pestilent Opportunist,Epic,1175961,needs-code,modifier on a placeholder,broken,,,,,
 1572260,Predator's Wrath: Wrathful Strikes,Legendary,200908,needs-code,modifier on a placeholder,broken,,,,,
 273801,Ready to Demolish!,Epic,200992,needs-code,modifier on a placeholder,unverified,"review batch 22: a full Demolish spend grants the Expose Armor, Counterattack and Mongoose Bite empowerments; needs the build",,340-review-batch22.sql; patches/55-talent-fixes.ps1,,
-81395,Sacred Rites,Rare,1176018,needs-code,modifier on a placeholder,broken,,,,,
+81395,Sacred Rites,Rare,1176018,needs-code,modifier on a placeholder,unverified,,,464-review-batch144.sql,,review batch 144: 2% Holy damage in your Consecration
 1556008,Savage Momentum,Epic,200950,needs-code,modifier on a placeholder,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Aimed Shots after the build
 282078,Shadow Word: Helpless Death,Uncommon,404417,needs-code,modifier on a placeholder,broken,,,,,
 985075,Shadowforged Weapon,Rare,1178917,needs-code,modifier on a placeholder,broken,,,,,
@@ -892,7 +892,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84366,Demonic Rage,Epic,1176083,needs-code,transform,broken,,,,,
 81248,Druid of Rot: Call Fungarians,Epic,1175978,needs-code,transform,broken,,,,,
 983480,Ebbing Tides,Epic,134872,needs-code,transform,unverified,review batch 43: Healing Stream Totem swap already live (core Replacements); totem pulse stacks applied by the owner and read for heals; 983481 cooldown 60 s; needs the build,,361-review-batch43.sql; patches/55-talent-fixes.ps1,,
-926573,Emanating Light,Epic,1178421,needs-code,transform,broken,,,,,
+926573,Emanating Light,Epic,1178421,needs-code,transform,unverified,,,464-review-batch144.sql,,review batch 144: buff from the hits; fitting rank and CoA spell with the build
 983048,Fingers of Stone,Epic,132641,needs-code,transform,broken,,,,,
 281968,Glacial Companion,Epic,201996,needs-code,transform,broken,,,,,
 997102,Jadefire Corruption,Epic,132686,needs-code,transform,unverified,review batch 85: ranks 2-10 scale with spell power,,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
@@ -2522,7 +2522,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1570582,Consecrated Weapon,Epic,201277,standard,,unverified,,,437-review-batch117.sql,,review batch 117: also answers the stock Consecrations and Emanating Light
 852216,Consecrated Weapon,Rare,404676,teaches-ok,,working (audit),,,,,
 1584023,Consecrated Zeal,Epic,200961,scripted,,unverified,,,437-review-batch117.sql,,"review batch 117: one ground per Consecration, owner only; Emanating Light counts"
-982099,Consecrating Cleaves,Rare,1178865,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: Cleave damage part works now, did nothing before"
+982099,Consecrating Cleaves,Rare,1178865,standard,,unverified,,,430-review-batch111.sql; 464-review-batch144.sql,,"review batch 111: Cleave damage part works now, did nothing before; review batch 144: counts the Consecration that follows you too"
 81253,Conservation,Epic,1175981,standard,,unverified,,,437-review-batch117.sql,,"review batch 117: had no trigger, now works"
 281632,Conservation,Epic,201948,standard,,unverified,,,437-review-batch117.sql,,review batch 117: needs a heal that restores health
 414080,Consumed by Fire,Legendary,1178400,standard,,working (audit),,,,,
@@ -2867,11 +2867,11 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1320261,Divine Intellect,Rare,1013833,standard,,working (audit),,,,,
 982788,Divine Intervention,Epic,132614,teaches-ok,,working (audit),,,,,
 272884,Divine Judgement,Epic,200897,standard,,working (audit),,,,,
-1567749,Divine Order,Epic,1013609,standard,,working (audit),,,,,
+1567749,Divine Order,Epic,1013609,standard,,unverified,,,464-review-batch144.sql,,review batch 144: 20% critical chance with both versions; 10% more Illumination mana needs the build
 275432,Divine Prophet,Epic,201196,standard,,unverified,review batch 85: Arcane Missiles ranks 1 and 2 give the buff too,,403-review-batch85.sql; patches/55-talent-fixes.ps1; 460-review-batch140.sql,,"review batch 140: review batch 140: Divine Barrage, Temporal and Divine Blast, Divine and Shadow Missiles count too"
 947562,Divine Providence,Rare,1175877,standard,,working (audit),,,,,
 965421,Divine Purpose,Legendary,1178518,standard,,working (audit),,,,,
-1180910,Divine Reprieve,Epic,201569,standard,,working (audit),,,,,
+1180910,Divine Reprieve,Epic,201569,standard,,unverified,,,464-review-batch144.sql,,review batch 144: critical chance with the stock Divine Plea
 277920,Divine Reset,Epic,202402,standard,,unverified,,,438-review-batch118.sql,,review batch 118: bonus kept for the next Divine Storm
 1554923,Divine Resurgence,Epic,1013601,standard,,working (audit),,,,,
 1398258,Divine Sacrifice,Epic,200166,teaches-ok,,working (audit),,,,,
@@ -3516,7 +3516,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850116,Firestorm,Epic,405064,teaches-ok,,working (audit),,,,,
 901144,First to the Fight,Epic,200659,standard,,unverified,,,440-review-batch120.sql,,review batch 120: covers the Reborn Shield Block
 291060,First to the Fight,Epic,202503,standard,,unverified,,,440-review-batch120.sql,,review batch 120: covers the Reborn Shield Block
-982098,Flagellation,Rare,1178864,standard,,working (audit),,,,,
+982098,Flagellation,Rare,1178864,standard,,unverified,,,464-review-batch144.sql,,review batch 144: 7% Searing Pain damage in your Consecration
 1180860,Flame Alignment,Epic,201534,standard,,unverified,,,462-review-batch142.sql,,"review batch 142: stock Fire Blast counts; shield, Cauterize half and mana in forms need the build"
 84687,Flame Blood,Epic,1176216,standard,,working (audit),,,,,
 276550,Flame Born,Epic,201341,standard,,unverified,,,440-review-batch120.sql,,review batch 120: buff used up by Conflagrate only; Corruption copies count
@@ -3657,7 +3657,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 957810,Genesis,Rare,1175911,standard,,working (audit),,,,,
 1357814,Genesis,Rare,1013970,standard,,working (audit),,,,,
 852040,Ghoul Bite,Rare,404500,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: 29.25% of spell power and attack power; counts as Mongoose Bite (batch 114)
-1277670,Gift of Light,Legendary,200110,standard,,working (audit),,,,,
+1277670,Gift of Light,Legendary,200110,standard,,unverified,,,464-review-batch144.sql,,review batch 144: the extra 0.25 seconds counts for every Light's Grace
 917104,Gift of Nature,Rare,1175753,standard,,working (audit),,,,,
 782602,Gigantic Aimed Shot,Rare,455655,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782558,Gigantic Ambush,Rare,455633,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -4311,8 +4311,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81403,Healing Garden,Epic,1176023,standard,,unverified,,,456-review-batch136.sql,,review batch 136: review batch 136: was dead; Chain Heal and Lesser Healing Wave add 1 sec to your three heals over time
 281921,Healing Garden,Epic,201984,standard,,working (audit),,,,,
 1329191,Healing Grace,Rare,1013859,standard,,working (audit),,,,,
-920237,Healing Light,Rare,1175802,standard,,working (audit),,,,,
-1320239,Healing Light,Rare,1013830,standard,,working (audit),,,,,
+920237,Healing Light,Rare,1175802,standard,,unverified,,,464-review-batch144.sql,,review batch 144: only the listed spells
+1320239,Healing Light,Rare,1013830,standard,,unverified,,,464-review-batch144.sql,,review batch 144: Holy Shock damage too
 914911,Healing Prayers,Rare,1175713,standard,,working (audit),,,,,
 966069,Healing Shields,Rare,1178542,standard,,working (audit),,,,,
 1180570,Healing Tide,Epic,201513,standard,,working (audit),,,,,
@@ -4499,7 +4499,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1325957,Improved Judgements,Rare,1013846,standard,,working (audit),,,,,
 914174,Improved Kidney Shot,Rare,1175705,standard,,working (audit),,,,,
 920234,Improved Lay on Hands,Rare,1175801,standard,,working (audit),,,,,
-1320235,Improved Lay on Hands,Rare,1013829,standard,,working (audit),,,,,
+1320235,Improved Lay on Hands,Rare,1013829,standard,,unverified,,,464-review-batch144.sql,,review batch 144: only Lay on Hands gives the protection
 1314772,Improved Mana Burn,Rare,1013688,standard,,working (audit),,,,,
 948489,Improved Mangle,Rare,1175883,standard,,working (audit),,,,,
 1317051,Improved Mark of the Wild,Rare,1013757,standard,,working (audit),,,,,
@@ -4640,7 +4640,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 975815,Lengthy Bloodrage,Uncommon,1178586,standard,,working (audit),,,,,
 975816,Lengthy Borrowed Time,Uncommon,1178587,standard,,working (audit),,,,,
 975817,Lengthy Death Wish,Uncommon,1178588,standard,,working (audit),,,,,
-975818,Lengthy Divine Illumination,Uncommon,1178589,standard,,working (audit),,,,,
+975818,Lengthy Divine Illumination,Uncommon,1178589,standard,,unverified,,,464-review-batch144.sql,,"review batch 144: both versions 2 sec longer, Divine Plea unchanged"
 975801,Lengthy Enrage,Uncommon,1178573,standard,,working (audit),,,,,
 977984,Lengthy Fear,Uncommon,1178667,standard,,working (audit),,,,,
 975807,Lengthy Garrote Silence,Uncommon,1178578,standard,,working (audit),,,,,
@@ -4984,7 +4984,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852366,Nimble Mind,Rare,404826,teaches-ok,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: not in stances or forms, one Mind at a time (part build)"
 1180730,No Remorse,Epic,201539,standard,,working (audit),,,,,
 81093,Northern Winds,Epic,1175925,standard,,working (audit),,,,,
-982097,Not on Holy Ground,Rare,1178863,standard,,working (audit),,,,,
+982097,Not on Holy Ground,Rare,1178863,standard,,unverified,,,464-review-batch144.sql,,review batch 144: 7% Corruption damage in your Consecration
 970155,Nurtured Embers,Uncommon,1178556,standard,,working (audit),,,,,
 933872,Nurturing Instinct,Rare,1175850,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: 5% a stack as the text says (was 7%)
 852394,Oil Dipped Arrow,Rare,404854,teaches-ok,,working (audit),,,,,
@@ -5353,7 +5353,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852116,Righteous Multi-Shot,Rare,404576,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Multi-Shot; hits 3 enemies with the build (batch 114)
 289309,Righteous Opportunity,Epic,404175,standard,,unverified,,,447-review-batch127.sql,,review batch 127: review batch 127: its buff is used up by Hammer of Wrath
 270326,Righteous Radiance,Epic,201403,standard,,unverified,"review batch 51: +1 sec Holy Fire live (core rule); with the build direct Fire spells build Righteous Radiance, the next Holy Fire (or Glacial Light) spends it, at 5 stacks hits 5 more enemies and ignites each",,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
-1180710,Righteous Verdict,Epic,201540,standard,,working (audit),,,,,
+1180710,Righteous Verdict,Epic,201540,standard,,unverified,,,464-review-batch144.sql,,review batch 144: stock Judgements; one Holy Light uses it up
 965502,Righteous Zealot,Legendary,1178528,standard,,working (audit),,,,,
 852125,Rime Revenge,Rare,404585,teaches-ok,,working (audit),,,,,
 851987,Rime Strike,Rare,404447,teaches-ok,,working (audit),,,,,
@@ -5387,10 +5387,10 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 998810,Sacred Conduction,Epic,404182,standard,,unverified,review batch 52: the stacks raise only Lightning Bolt and Chain Lightning, Lightning Overload copies included (after a restart); with the build new stacks no longer refresh the duration,,370-review-batch52.sql; patches/55-talent-fixes.ps1,,
 931848,Sacred Duty,Rare,1175839,standard,,working (audit),,,,,
 1180370,Sacred Light,Epic,201437,standard,,working (audit),,,,,
-965411,Sacred Unity,Epic,1178515,standard,,working (audit),,,,,
+965411,Sacred Unity,Epic,1178515,standard,,unverified,,,464-review-batch144.sql,,review batch 144: the bond is for players only now
 852042,Salamander Bite,Rare,404502,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mongoose Bite (batch 114)
-920359,Sanctified Light,Rare,1175806,standard,,working (audit),,,,,
-982100,Sanctified Shadows,Rare,1178866,standard,,working (audit),,,,,
+920359,Sanctified Light,Rare,1175806,standard,,unverified,,,464-review-batch144.sql,,review batch 144: only critical chance
+982100,Sanctified Shadows,Rare,1178866,standard,,unverified,,,464-review-batch144.sql,,review batch 144: 4% Shadow Bolt damage in your Consecration
 932043,Sanctity of Battle,Rare,1175842,standard,,working (audit),,,,,
 1335397,Sanctity of Battle,Rare,1013902,standard,,working (audit),,,,,
 288930,Sanguine Pressure,Uncommon,404431,standard,,working (audit),,,,,
@@ -5904,7 +5904,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852269,Synchronize,Rare,404729,teaches-ok,,working (audit),,,,,
 852398,Syndicate Sniper Shot,Rare,404858,teaches-ok,,unverified,,,449-review-batch129.sql,,review batch 129: review batch 129: the shot gives 2 combo points and ends Stealth; damage order needs the build
 285818,Synergetic Light,Epic,202444,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 449-review-batch129.sql,,"review batch 129: review batch 129: both versions of Holy Shock; Unholy Light, Light of the Guardian and Cleric's Light count"
-1180310,Synergistic Light,Epic,201438,standard,,working (audit),,,,,
+1180310,Synergistic Light,Epic,201438,standard,,unverified,,,464-review-batch144.sql,,review batch 144: both versions; flat 15%; used up; Holy Shock 1 sec sooner
 956333,T.N.T.,Rare,1175908,standard,,working (audit),,,,,
 81160,TIMBERRR,Epic,1175952,standard,,working (audit),,,,,
 1580025,TIMBERRR,Epic,201080,standard,,working (audit),,,,,

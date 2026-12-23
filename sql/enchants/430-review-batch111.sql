@@ -353,12 +353,13 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
     'WCME: Cleaving Slam (enchant 1358005), the six elemental Cleaves count as Cleave');
 
 DELETE FROM `coa_mystic_enchant_bonus` WHERE `enchant_spell` IN (982099, 1180620) AND `effect` = 0 AND `rule` = 230;
+-- 1194682 marks a target of the Consecration that follows you (file 464).
 INSERT INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`, `kind`, `spells`, `school_mask`, `use_mask`,
     `self_aura`, `target_aura`, `count_aura`, `count_mechanic`, `conditions`, `amount`, `multiplier`, `comment`) VALUES
 (982099, 0, 230, 'damage', '', 0, 1,
     '',
     '20116 20922 20923 20924 26573 26620 26621 27173 48818 48819 84759 270768 920116 920922 920923 920924 '
-    '1120116 1120922 1120923 1120924 1126573 1127173 1148818 1148819 1148839 1568016',
+    '1120116 1120922 1120923 1120924 1126573 1127173 1148818 1148819 1148839 1568016 1194682',
     '', 0, '', 0, 1,
     'WCME: Consecrating Cleaves (Mystic Enchant 3994): Cleave deals more in your Consecration'),
 (1180620, 0, 230, 'damage', '', 0, 1,

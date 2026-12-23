@@ -690,3 +690,34 @@ def molten_armor_own_damage(stock, coa):
 TEXTS.update({1130482: {187: molten_armor_own_damage(34913, 1134913)},
               1143045: {187: molten_armor_own_damage(43043, 1143043)},
               1143046: {187: molten_armor_own_damage(43044, 1143044)}})
+
+# Review batch 144 group A. The CoA Holy Light and Flash of Light said 100% and 60% of bonus healing. The core's rows and the
+# client's own spell data say 48.1%, 79.6%, 130%, then 166% for Holy Light and 100% for Flash of Light; the server keeps
+# those. Holy Light ranks 1 to 3 also lose the core's penalty for spells learned before level 20 (71.25%, 52.5% and 22.5%).
+COA_HOLY_LIGHT_SHARES = {1100635: '0.1383', 1100639: '0.3781', 1100647: '1.0075'}
+COA_HOLY_LIGHT_SHARES.update({spell: '1.66' for spell in (
+    1101026, 1101042, 1103472, 1110328, 1110329, 1125292, 1127135, 1127136, 1148781, 1148782)})
+
+
+def coa_holy_light_share(share):
+    return lambda client_text: replace_once(client_text, '$BH*1}', f'$BH*{share}}}')
+
+
+TEXTS.update({spell: {170: coa_holy_light_share(share)} for spell, share in COA_HOLY_LIGHT_SHARES.items()})
+TEXTS.update({spell: {170: lambda client_text: replace_once(client_text, '$BH*0.6', '$BH*1')} for spell in (
+    1119750, 1119939, 1119940, 1119941, 1119942, 1119943, 1127137, 1148784, 1148785)})
+
+# Review batch 144 group B. Purify shares Cleanse's spell flag: Purifying Power makes it cheaper and Sacred Cleansing works
+# from it, but these texts named Cleanse only.
+
+
+def purifying_power_purify(client_text):
+    return replace_once(client_text, 'Cleanse, Holy Wrath', 'Cleanse, Purify, Holy Wrath')
+
+
+def sacred_cleansing_purify(client_text):
+    return replace_once(client_text, 'Your Cleanse spell has a', 'Your Cleanse and Purify spells have a')
+
+
+TEXTS.update({spell: {170: purifying_power_purify} for spell in (31825, 31826)})
+TEXTS.update({spell: {170: sacred_cleansing_purify} for spell in (53551, 53552, 53553, 1153551, 1153552, 1153553)})
