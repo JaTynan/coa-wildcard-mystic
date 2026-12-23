@@ -459,6 +459,9 @@ worldserver.conf | Mastery.MaxLevel = 50
 worldserver.conf | Mastery.FirstLevelPoints = 10
 worldserver.conf | Mastery.Growth = 0.1
 worldserver.conf | Mastery.GatherYieldMax = 3
+# High Risk players gather 10% more (James 23 Dec): multiplies the Mastery yield, so Mastery 50 gives 3.3x. 1 = off.
+# Needs the build with the patch.
+worldserver.conf | Mastery.HighRiskYield = 1.1
 worldserver.conf | Mastery.CraftRollMax = 2
 # Crafted gear bonus curve (James 13-14 Dec): gear made from a profession recipe gets no random affix and rolls
 # bonuses from the crafter's skill in that profession instead of the flat 1 in 4. Each point is "skill, chance of at least 1 to 5 bonuses" in percent,

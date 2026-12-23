@@ -25,6 +25,7 @@ foreach ($anchor in @($include, $register, $loader, $chance)) {
 # L x Growth (0.1)) points, about 1,700 in all. Saved per character in wcme_profession_mastery.
 #   Gathering (Mining, Herbalism, Skinning, Fishing; Jewelcrafting for prospecting, Inscription for milling): the
 #     materials from each node, skin, catch, prospect or mill rise in step to Mastery.GatherYieldMax (3x) at max level.
+#     Players (not bots) on the High Risk ruleset multiply that by Mastery.HighRiskYield (1 = off), at any skill.
 #   Crafting (Blacksmithing, Leatherworking, Tailoring, Engineering): earns Mastery, which raises the bonus-stat
 #     chances on gear made with that profession (see "Crafted gear bonus curve" below).
 # Crafted gear bonus curve: gear made from a profession recipe loses its random "of the ..." affix and instead rolls
@@ -124,7 +125,12 @@ namespace WcmeMastery
 
     float GatherYield(Player* player, uint32 skill)
     {
-        return Enabled() ? Scale(Level(player, skill), sConfigMgr->GetOption<float>("Mastery.GatherYieldMax", 3.0f)) : 1.0f;
+        if (!Enabled())
+            return 1.0f;
+        float const mastery = Scale(Level(player, skill), sConfigMgr->GetOption<float>("Mastery.GatherYieldMax", 3.0f));
+        bool const highRisk = player->GetSession() && !player->GetSession()->IsBot() &&
+            AscensionRulesets::Has(player, AscensionRulesets::Ruleset::HighRisk);
+        return highRisk ? mastery * std::max(1.0f, sConfigMgr->GetOption<float>("Mastery.HighRiskYield", 1.0f)) : mastery;
     }
 
     float CraftBoost(Player* player)
@@ -479,7 +485,7 @@ public:
 };
 
 '@
-$text = $text.Replace($include, $include + "#include `"ChatCommand.h`"`n#include `"CommandScript.h`"`n#include `"DBCStores.h`"`n#include `"MiscScript.h`"`n#include `"WorldPacket.h`"`n#include `"WorldScript.h`"`n#include <utility>`n#include <cmath>`n#include <string>`n#include <unordered_map>`n#include `"SpellInfo.h`"`n#include `"SpellMgr.h`"`n#include <sstream>`n`nnamespace WcmeMastery { float CraftBoost(Player* player); int32 CraftedBonuses(Player* player, uint32 itemId); } // defined below`n")
+$text = $text.Replace($include, $include + "#include `"ChatCommand.h`"`n#include `"CommandScript.h`"`n#include `"DBCStores.h`"`n#include `"MiscScript.h`"`n#include `"WorldPacket.h`"`n#include `"WorldScript.h`"`n#include <utility>`n#include <cmath>`n#include <string>`n#include <unordered_map>`n#include `"SpellInfo.h`"`n#include `"SpellMgr.h`"`n#include `"AscensionRulesets.h`"`n#include <sstream>`n`nnamespace WcmeMastery { float CraftBoost(Player* player); int32 CraftedBonuses(Player* player, uint32 itemId); } // defined below`n")
 $text = $text.Replace($chance, @'
         // Crafted gear: the skill curve and Profession Mastery (patches/51-profession-mastery.ps1) set the chances.
         uint32 bonuses = 0;
