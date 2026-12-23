@@ -80,6 +80,10 @@
         <label>Race<br><select id="race"></select></label>
         <label>Path<br><select id="path"></select></label>
         <label class="inline"><input type="checkbox" id="heirlooms"> Full heirloom set for this Path</label>
+        <label>Weapons<br><select id="hands"></select></label>
+        <label>Ranged slot<br><select id="ranged"></select></label>
+        <label>Auto attacks with<br><select id="auto"><option value="melee">Melee weapons</option>
+          <option value="ranged">Ranged slot (Auto Shot or Shoot)</option></select></label>
       </div>
       <p class="note" id="gear-line"></p>
       <div class="scroll"><table id="stats"></table></div>
@@ -117,7 +121,9 @@
       <ul>
         <li>Each fight steps through casts: the highest ready row is cast, and time moves on by its cast time or global
           cooldown, whichever is longer. "Next swing" abilities (Heroic Strike, Cleave) replace an auto attack, at most
-          one per swing, without using the global cooldown. Stances, forms, presences and other lasting buffs with no
+          one per swing, without using the global cooldown. Dual wielding adds 19% miss to auto attacks and the off-hand hits for
+          half; Titan's Grip (assumed learned) takes 10% off weapon damage. Ranged attacks use the ranged slot; wands deal magic
+          damage with no armor or attack power. Stances, forms, presences and other lasting buffs with no
           duration are on for the whole fight (one form at a time: the highest in the order), with their passive effects. Abilities whose damage the server scripts (Slam, Execute) start
           switched off: type their damage into Rotation and they switch on. Haste shortens cast times and spell global cooldowns (never below 1 second).</li>
         <li>Damage per hit = (weapon part + base + coefficient &times; spell power) &times; bonuses &times; chance to land &times;
@@ -145,21 +151,49 @@ const RACES = { Human: [0, 0, 0, 0, 0], Orc: [3, -3, 1, -3, 2], Dwarf: [5, -4, 1
 const BASE = { str: 65, agi: 60, sta: 70, int: 100, spi: 110 };
 const PATHS = {
   Strength: { flat: { str: 34 }, apFrom: "str",
-    gear: { name: "full Valor (plate) set in every armor slot, Bloodied Arcanite Reaper, two Swift Hand of Justice, two Dread Pirate Rings",
-      str: 70, sta: 84, critR: 74, armor: 3038, hasteR: 15, hitR: 7, dps: 42, speed: 3.8, twoHand: true } },
+    gear: { name: "full Valor (plate) set in every armor slot, two Swift Hand of Justice, two Dread Pirate Rings",
+      str: 61, sta: 69, critR: 65, armor: 3038, hasteR: 15, hitR: 7 },
+    weapons: { twoH: {"name": "Bloodied Arcanite Reaper", "str": 10, "sta": 14, "critR": 10, "dps": 42, "speed": 3.8, "twoHand": true}, oneH: {"name": "Venerable Dal'Rend's Sacred Charge", "ap": 10, "sta": 7, "critR": 5, "dps": 32, "speed": 2.8, "twoHand": false}, ranged: {"name": "Upgraded Dwarven Hand Cannon", "ap": 5, "critR": 5, "dps": 30, "speed": 2.9, "twoHand": false} } },
   Agility: { flat: { agi: 34 }, apFrom: "agi",
-    gear: { name: "full Shadowcraft (leather) set in every armor slot, Repurposed Lava Dredger, two Swift Hand of Justice, two Dread Pirate Rings",
-      ap: 123, hitR: 59, sta: 99, armor: 1088, agi: 10, arpR: 6, hasteR: 15, critR: 13, dps: 42, speed: 2.9, twoHand: true } },
+    gear: { name: "full Shadowcraft (leather) set in every armor slot, two Swift Hand of Justice, two Dread Pirate Rings",
+      ap: 110, hitR: 59, sta: 84, armor: 1088, hasteR: 15, critR: 13 },
+    weapons: { twoH: {"name": "Repurposed Lava Dredger", "agi": 10, "arpR": 6, "sta": 14, "ap": 13, "dps": 42, "speed": 2.9, "twoHand": true}, oneH: {"name": "Balanced Heartseeker", "ap": 13, "agi": 4, "hitR": 3, "dps": 32, "speed": 1.7, "twoHand": false}, ranged: {"name": "Charmed Ancient Bone Bow", "ap": 9, "critR": 3, "hitR": 3, "dps": 30, "speed": 2.8, "twoHand": false} } },
   Intelligence: { flat: { int: 79, spi: 40 }, spMult: 2,
-    gear: { name: "full Dreadmist (cloth) set in every armor slot, Dignified Headmaster's Charge, two Discerning Eye of the Beast, two Dread Pirate Rings",
-      sp: 127, sta: 62, int: 51, spi: 53, armor: 610, critR: 21, hitR: 7, dps: 26, speed: 2.9, twoHand: true } },
+    gear: { name: "full Dreadmist (cloth) set in every armor slot, two Discerning Eye of the Beast, two Dread Pirate Rings",
+      sp: 79, sta: 49, int: 40, spi: 53, armor: 610, critR: 13, hitR: 7 },
+    weapons: { twoH: {"name": "Dignified Headmaster's Charge", "sta": 13, "int": 11, "critR": 9, "sp": 48, "dps": 26, "speed": 2.9, "twoHand": true}, oneH: {"name": "The Blessed Hammer of Grace", "sta": 6, "sp": 48, "dps": 23, "speed": 2.7, "twoHand": false}, ranged: "wand" } },
   Healing: { flat: { int: 79, spi: 41 },
-    gear: { name: "full Ironfeather (leather) set in every armor slot, Devout Aurastone Hammer, two Discerning Eye of the Beast, two Dread Pirate Rings",
-      sp: 127, sta: 53, int: 47, spi: 53, armor: 1088, critR: 13, hitR: 7, dps: 23, speed: 2.7, twoHand: false } },
+    gear: { name: "full Ironfeather (leather) set in every armor slot, two Discerning Eye of the Beast, two Dread Pirate Rings",
+      sp: 79, sta: 49, int: 40, spi: 53, armor: 1088, critR: 13, hitR: 7 },
+    weapons: { twoH: {"name": "Grand Staff of Jordan", "sta": 14, "hitR": 10, "sp": 48, "dps": 26, "speed": 3.7, "twoHand": true}, oneH: {"name": "Devout Aurastone Hammer", "sta": 5, "int": 7, "sp": 48, "dps": 23, "speed": 2.7, "twoHand": false}, ranged: "wand" } },
   Duality: { flat: {}, apFrom: "best", spMult: 1.75, crossCrit: true,
-    gear: { name: "full Herod/Deathdealer (mail) set in every armor slot, Venerable Dal'Rend's Sacred Charge, two Swift Hand of Justice, two Dread Pirate Rings",
-      ap: 115, agi: 53, sta: 69, int: 35, armor: 2308, critR: 18, hasteR: 15, hitR: 7, dps: 32, speed: 2.8, twoHand: false } },
+    gear: { name: "full Herod/Deathdealer (mail) set in every armor slot, two Swift Hand of Justice, two Dread Pirate Rings",
+      ap: 106, agi: 53, sta: 62, int: 35, armor: 2308, hasteR: 15, critR: 13, hitR: 7 },
+    weapons: { twoH: {"name": "Reforged Truesilver Champion", "str": 13, "sta": 9, "hitR": 7, "dps": 42, "speed": 3.6, "twoHand": true}, oneH: {"name": "Venerable Mass of McGowan", "agi": 5, "ap": 6, "sta": 7, "critR": 3, "dps": 32, "speed": 2.8, "twoHand": false}, ranged: {"name": "Charmed Ancient Bone Bow", "ap": 9, "critR": 3, "hitR": 3, "dps": 30, "speed": 2.8, "twoHand": false} } },
 };
+const SHIELD = { name: "Draconian Deflector (shield)", armor: 2153, blockValue: 40, sta: 7, defR: 15 };
+const HELD = { name: "Tome of Knowledge (off-hand)", str: 8, agi: 8, sta: 8, int: 8, spi: 8 };
+const HELD_CASTER = { name: "Hellfire Tome (off-hand)", sp: 25 };
+const WAND = { name: "Bonecreeper Stylus (wand)", int: 4, dps: 62.6, speed: 1.9, wand: true };
+const HANDS = { "2h": "Two-hander", dw: "Dual wield (two one-handers)", tg: "Titan's Grip (two two-handers)",
+  shield: "One-hander and shield", held: "One-hander and off-hand item" };
+const DEFAULT_HANDS = { Strength: "2h", Agility: "2h", Intelligence: "2h", Healing: "held", Duality: "2h" };
+const GEAR_KEYS = ["str", "agi", "sta", "int", "spi", "ap", "sp", "critR", "hitR", "hasteR", "expR", "arpR", "armor", "blockValue",
+  "defR", "dodgeR", "parryR", "blockR"];
+function loadout() {
+  const p = PATHS[S.path] || PATHS.Strength;
+  const hands = HANDS[S.hands] ? S.hands : DEFAULT_HANDS[S.path] || "2h";
+  const W = p.weapons;
+  const rangedKind = S.ranged === "none" || S.ranged === "wand" || S.ranged === "ranged" ? S.ranged
+    : W.ranged === "wand" ? "wand" : "ranged";
+  if (!S.heirlooms) return { hands, rangedKind, pieces: [], main: null, off: null, ranged: null };
+  const main = hands === "2h" || hands === "tg" ? W.twoH : W.oneH;
+  const off = hands === "tg" ? W.twoH : hands === "dw" ? W.oneH : null;
+  const caster = S.path === "Intelligence" || S.path === "Healing";
+  const side = hands === "shield" ? SHIELD : hands === "held" ? (caster ? HELD_CASTER : HELD) : null;
+  const ranged = rangedKind === "wand" ? WAND : rangedKind === "ranged" && W.ranged !== "wand" ? W.ranged : null;
+  return { hands, rangedKind, pieces: [main, off, side, ranged].filter(Boolean), main, off, ranged };
+}
 const EXTRA = [["str", "Strength"], ["agi", "Agility"], ["sta", "Stamina"], ["int", "Intellect"], ["spi", "Spirit"],
   ["ap", "Attack power"], ["sp", "Spell power"], ["critR", "Crit rating"], ["hitR", "Hit rating"], ["hasteR", "Haste rating"],
   ["expR", "Expertise rating"], ["arpR", "Armor penetration rating"], ["armor", "Armor"], ["defR", "Defense rating"],
@@ -210,7 +244,8 @@ function load() {
   } catch (error) { return fresh(); }
 }
 function fresh() {
-  return { race: "", path: "Strength", heirlooms: true, extra: {}, rows: {}, order: [], mods: {}, custom: [], scen: {} };
+  return { race: "", path: "Strength", heirlooms: true, hands: "", ranged: "", auto: "melee", extra: {}, rows: {}, order: [],
+    mods: {}, custom: [], scen: {} };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (error) { /* private browsing */ } }
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
@@ -245,7 +280,7 @@ function rowFromSpell(sid) {
     dur: s.du / 1000, refresh: 0, targets: 1, wpct: 0, wpnFlat: 0, norm: false, base: 0, coSp: 0, coAp: 0, tick: 0,
     tickCo: 0, every: 0, buff: 0, dr: 0, dodgeUp: 0, parryUp: 0, blockUp: 0, absorb: 0, channel: !!s.ch, swing: !!s.sw,
     auras: [], aoe: false, form: s.fm, always: false };
-  const twoHand = !S.heirlooms || (PATHS[S.path] || PATHS.Strength).gear.twoHand !== false;
+  const twoHand = !S.heirlooms || loadout().hands === "2h";
   const take = (rec, depth) => {
     for (const e of rec.e) {
       if (e.aoe) r.aoe = true;
@@ -315,10 +350,16 @@ function character(statAuras, rowBuffs) {
   const x = S.extra;
   const c = {};
   const keys = ["str", "agi", "sta", "int", "spi"];
-  keys.forEach((k, i) => { c[k] = BASE[k] + race[i] + (p.flat[k] || 0) + num(g[k]) + num(x[k]); });
-  for (const k of ["ap", "sp", "critR", "hitR", "hasteR", "expR", "arpR", "armor", "blockValue", "defR", "dodgeR", "parryR",
-    "blockR"]) c[k] = num(g[k]) + num(x[k]);
-  c.dps = num(x.dps) || num(g.dps) || 0; c.speed = num(x.speed) || num(g.speed) || 2.6; c.twoHand = g.twoHand !== false;
+  const kit = loadout();
+  const fromGear = (k) => num(g[k]) + kit.pieces.reduce((sum, item) => sum + num(item[k]), 0);
+  keys.forEach((k, i) => { c[k] = BASE[k] + race[i] + (p.flat[k] || 0) + fromGear(k) + num(x[k]); });
+  for (const k of GEAR_KEYS.slice(5)) c[k] = fromGear(k) + num(x[k]);
+  c.hands = kit.hands; c.twoHand = kit.hands === "2h" || kit.hands === "tg"; c.shield = kit.hands === "shield";
+  c.dps = num(x.dps) || num(kit.main && kit.main.dps); c.speed = num(x.speed) || num(kit.main && kit.main.speed) || 2.6;
+  c.ohDps = kit.off ? kit.off.dps : 0; c.ohSpeed = kit.off ? kit.off.speed : 0;
+  c.rDps = kit.ranged ? kit.ranged.dps : 0; c.rSpeed = kit.ranged ? kit.ranged.speed : 0; c.wand = !!(kit.ranged && kit.ranged.wand);
+  c.weaponText = [kit.main && kit.main.name, kit.off && kit.off.name, kit.pieces.find((q) => q === SHIELD || q === HELD ||
+    q === HELD_CASTER), kit.ranged && kit.ranged.name].filter(Boolean).map((q) => (typeof q === "string" ? q : q.name)).join(", ");
   const add = { crit: 0, spellCrit: 0, haste: 0, spellHaste: 0, hit: 0, spellHit: 0, exp: 0, arp: 0, dmgPct: 0, taken: 0,
     dodge: 0, parry: 0, block: 0, apPct: 0, armorPct: 0, critDamage: 0, statPct: [0, 0, 0, 0, 0], blockValuePct: 0 };
   const apply = (a, weight) => {
@@ -366,7 +407,7 @@ function character(statAuras, rowBuffs) {
   const fromDefense = c.defense * 0.0004;
   c.dodge = 0.05 + num(x.dodge) / 100 + add.dodge / 100 + per(c.dodgeR, "dodge") + fromDefense;
   c.parry = 0.05 + num(x.parry) / 100 + add.parry / 100 + per(c.parryR, "parry") + fromDefense;
-  const block = num(x.block) / 100 + add.block / 100 + per(c.blockR, "block");
+  const block = (c.shield ? 0.05 : 0) + num(x.block) / 100 + add.block / 100 + per(c.blockR, "block");
   c.block = block > 0 ? block + fromDefense : 0;
   c.missed = 0.05 + fromDefense;
   c.blockValue *= 1 + add.blockValuePct / 100;
@@ -425,7 +466,7 @@ function fight(rows, c, sc) {
   });
   const ready = rows.map(() => 0), until = rows.map(() => 0), up = rows.map(() => 0), casts = rows.map(() => 0);
   const swingTime = c.speed / (1 + c.haste);
-  let swingsLeft = c.dps ? Math.floor(dur / swingTime) : 0;
+  let swingsLeft = c.dps && !(S.auto === "ranged" && c.rDps) ? Math.floor(dur / swingTime) : 0;
   rows.forEach((r, i) => { if (r.always) { up[i] = dur; casts[i] = 1; } });
   rows.forEach((r, i) => {
     if (!r.swing || r.always) return;
@@ -461,6 +502,7 @@ function damage(rows, res, c, sc) {
   const physical = 1 - armorReduction(effArmor, 60);
   const buff = 1 + rows.reduce((sum, r, i) => sum + r.buff / 100 * res.up[i] / dur, 0) + c.dmgPct;
   const wpnAvg = c.dps * c.speed;
+  const grip = c.hands === "tg" ? 0.9 : 1;
   const out = rows.map((r, i) => {
     const melee = r.d === 2 || r.d === 3;
     const land = melee ? 1 - Math.max(0, sc.miss / 100 - c.hit) - (r.d === 2 ? Math.max(0, sc.dodge / 100 - c.expertise) : 0)
@@ -470,7 +512,9 @@ function damage(rows, res, c, sc) {
     const avgCrit = 1 + critChance * (critMult - 1);
     const armor = r.school === 1 ? physical : 1;
     const targets = Math.max(1, Math.min(sc.targets, r.targets));
-    const weapon = r.wpct ? (wpnAvg + c.ap / 14 * (r.norm ? (c.twoHand ? 3.3 : 2.4) : c.speed)) * r.wpct / 100 : 0;
+    const bow = r.d === 3 && c.rDps && !c.wand;
+    const weapon = !r.wpct ? 0 : bow ? (c.rDps * c.rSpeed + c.ap / 14 * (r.norm ? 2.8 : c.rSpeed)) * r.wpct / 100
+      : (wpnAvg + c.ap / 14 * (r.norm ? (c.twoHand ? 3.3 : 2.4) : c.speed)) * r.wpct / 100 * grip;
     const hit = (weapon + r.base + (r.coSp * c.sp) * r.coMult + r.coAp * c.ap) * r.mult * land * avgCrit * armor * targets;
     const tick = (r.tick + r.tickCo * c.sp * r.coMult) * r.dotMult * land * avgCrit * armor * targets;
     const channelTicks = r.channel && r.every ? r.cast / r.every : 0;
@@ -480,13 +524,29 @@ function damage(rows, res, c, sc) {
       absorb: res.casts[i] * r.absorb };
   });
   let auto = 0;
-  if (sc.auto && c.dps) {
+  const table = (missChance, glance, dodgeOn) => {
+    const miss = Math.max(0, missChance - c.hit), dodge = dodgeOn ? Math.max(0, sc.dodge / 100 - c.expertise) : 0;
+    const crit = Math.max(0, Math.min(c.crit - sc.critSupp / 100, 1 - miss - dodge - glance));
+    return (1 - miss - dodge - glance - crit) + glance * 0.75 + crit * (1 + (2 - 1) * (1 + c.critDamage));
+  };
+  const rangedAuto = S.auto === "ranged" && c.rDps;
+  if (sc.auto && rangedAuto && c.wand) {
+    const land = 1 - Math.max(0, sc.spellMiss / 100 - c.spellHit), crit = Math.min(1, c.spellCrit);
+    auto = dur * (1 + c.haste) / c.rSpeed * c.rDps * c.rSpeed * land * (1 + crit * 0.5 * (1 + c.critDamage)) * buff;
+  } else if (sc.auto && rangedAuto) {
+    auto = dur * (1 + c.haste) / c.rSpeed * (c.rDps * c.rSpeed + c.ap / 14 * c.rSpeed) * table(sc.miss / 100, 0, false) *
+      physical * buff;
+  } else if (sc.auto && c.dps) {
+    const dualMiss = c.ohDps ? 0.19 : 0;
     const swings = dur * (1 + c.haste) / c.speed;
-    const miss = Math.max(0, sc.miss / 100 - c.hit), dodge = Math.max(0, sc.dodge / 100 - c.expertise);
-    const glance = sc.glance / 100, crit = Math.max(0, Math.min(c.crit - sc.critSupp / 100, 1 - miss - dodge - glance));
-    const mult = (1 - miss - dodge - glance - crit) + glance * 0.75 + crit * (1 + (2 - 1) * (1 + c.critDamage));
     const replaced = rows.reduce((n, r, i) => n + (r.swing ? res.casts[i] : 0), 0);
-    auto = Math.max(0, swings - replaced) * (wpnAvg + c.ap / 14 * c.speed) * mult * physical * buff;
+    const glance = sc.glance / 100;
+    auto = Math.max(0, swings - replaced) * (wpnAvg + c.ap / 14 * c.speed) * table(sc.miss / 100 + dualMiss, glance, true) *
+      physical * buff * grip;
+    if (c.ohDps) {
+      auto += dur * (1 + c.haste) / c.ohSpeed * (c.ohDps * c.ohSpeed + c.ap / 14 * c.ohSpeed) * 0.5 *
+        table(sc.miss / 100 + dualMiss, glance, true) * physical * buff * grip;
+    }
   }
   return { rows: out, auto, physical };
 }
@@ -603,14 +663,14 @@ function drawResults() {
 function drawStats() {
   const c = model.results[0].c;
   const p = PATHS[S.path] || PATHS.Strength;
-  $("gear-line").textContent = S.heirlooms ? "Heirlooms (level 60): " + p.gear.name + ". Slots with no heirloom (head, legs, hands, waist, feet, wrist, " +
+  $("gear-line").textContent = S.heirlooms ? "Heirlooms (level 60): " + p.gear.name + ". Weapons: " + (c.weaponText || "none") + ". Slots with no heirloom (head, legs, hands, waist, feet, wrist, " +
     "neck, back) copy the chest piece's stats, sized for the slot." : "No gear: add your own in the Extra column.";
   const shown = [["Strength", c.str], ["Agility", c.agi], ["Stamina", c.sta], ["Intellect", c.int], ["Spirit", c.spi],
     ["Attack power", c.ap], ["Spell power", c.sp], ["Melee crit", pct(c.crit)], ["Spell crit", pct(c.spellCrit)],
     ["Melee hit", pct(c.hit)], ["Spell hit", pct(c.spellHit)], ["Haste", pct(c.haste)], ["Expertise (dodge cut)", pct(c.expertise)],
     ["Armor penetration", pct(c.arp)], ["Armor", c.armor], ["Defense skill bonus", round(c.defense, 1)],
     ["Dodge", pct(c.dodge)], ["Parry", pct(c.parry)],
-    ["Block", pct(c.block)], ["Block value", c.blockValue], ["Weapon", `${round(c.dps, 1)} DPS, ${c.speed} s`]];
+    ["Block", pct(c.block)], ["Block value", c.blockValue], ["Weapons", c.weaponText || `${round(c.dps, 1)} DPS, ${c.speed} s`]];
   const extra = EXTRA.map(([key, label]) => el("tr", {}, el("td", { class: "name" }, label),
     el("td", {}, input(S.extra[key] ?? "", (v) => { if (v === "") delete S.extra[key]; else S.extra[key] = num(v); }, key))));
   $("stats").replaceChildren(
@@ -714,11 +774,24 @@ async function start() {
   if (!S.race) S.race = $("race").value;
   $("path").replaceChildren(...Object.keys(PATHS).map((p) => el("option", { value: p, selected: p === S.path || null }, "Path of " + p)));
   $("heirlooms").checked = S.heirlooms;
+  const weaponPicks = () => {
+    const kit = loadout();
+    $("hands").replaceChildren(...Object.entries(HANDS).map(([k, l]) => el("option", { value: k, selected: k === kit.hands || null }, l)));
+    const W = (PATHS[S.path] || PATHS.Strength).weapons;
+    const rangedOptions = [["none", "Nothing"], ["wand", WAND.name]];
+    if (W.ranged !== "wand") rangedOptions.splice(1, 0, ["ranged", W.ranged.name]);
+    $("ranged").replaceChildren(...rangedOptions.map(([k, l]) => el("option", { value: k, selected: k === kit.rangedKind || null }, l)));
+    $("auto").value = S.auto === "ranged" ? "ranged" : "melee";
+  };
+  weaponPicks();
+  $("hands").addEventListener("change", () => { S.hands = $("hands").value; save(); draw(); });
+  $("ranged").addEventListener("change", () => { S.ranged = $("ranged").value; save(); draw(); });
+  $("auto").addEventListener("change", () => { S.auto = $("auto").value; save(); draw(); });
   $("race").addEventListener("change", () => { S.race = $("race").value; save(); draw(); });
-  $("path").addEventListener("change", () => { S.path = $("path").value; save(); draw(); });
+  $("path").addEventListener("change", () => { S.path = $("path").value; S.hands = ""; S.ranged = ""; save(); weaponPicks(); draw(); });
   $("heirlooms").addEventListener("change", () => { S.heirlooms = $("heirlooms").checked; save(); draw(); });
   $("add-custom").addEventListener("click", () => { S.custom.push({ stat: "damage", to: "All", v: 0 }); save(); draw(); });
-  $("reset").addEventListener("click", () => { S = Object.assign(fresh(), { race: S.race, path: S.path }); save(); draw(); });
+  $("reset").addEventListener("click", () => { S = Object.assign(fresh(), { race: S.race, path: S.path }); save(); weaponPicks(); draw(); });
   window.addEventListener("storage", (event) => { if (event.key === "wildcard-build" && !shared) { B = Wildcard.build.load(); draw(); } });
   $("loading").hidden = true;
   $("sim").hidden = false;
