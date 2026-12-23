@@ -1686,7 +1686,7 @@
 {"name":"Careful Aim","quality":"Rare","spell":934482,"status":"feedback","note":"Works as it came, by our audit","differs":""},
 {"name":"Carnage Incarnate","quality":"Rare","spell":852264,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},
 {"name":"Carnage Rend","quality":"Rare","spell":852265,"status":"feedback","note":"Works as it came, by our audit","differs":""},
-{"name":"Carrion Swarm","quality":"Rare","spell":852338,"status":"feedback","note":"Works as it came, by our audit","differs":""},
+{"name":"Carrion Swarm","quality":"Rare","spell":852338,"status":"restored","note":"Fixed; not confirmed in game yet","differs":""},
 {"name":"Cat-a-clysm","quality":"Rare","spell":852233,"status":"feedback","note":"Works as it came, by our audit","differs":""},
 {"name":"Cataclysm","quality":"Rare","spell":917778,"status":"feedback","note":"Works as it came, by our audit","differs":""},
 {"name":"Cataclysmic Power","quality":"Rare","spell":289461,"status":"broken","note":"Not fixed yet","differs":""},
