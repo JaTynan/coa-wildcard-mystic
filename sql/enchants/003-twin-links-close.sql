@@ -58,7 +58,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (1355340, 955339, 2, 'WCME: Torment the Weak uses twin 955339 (standard, tooltip 0.15 alike)'),
 (954424, 272101, 2, 'WCME: Templar of Flame uses twin 272101 (standard, tooltip 0.13 alike)'),
 (965354, 1585225, 2, 'WCME: Blazing Determination uses twin 1585225 (standard, tooltip 0.12 alike)'),
-(916187, 1316206, 2, 'WCME: Restorative Totems uses twin 1316206 (standard, tooltip 0.12 alike)'),
 (272816, 1571172, 2, 'WCME: Shadow of Death uses twin 1571172 (scripted, tooltip 0.12 alike)'),
 (1318095, 918094, 2, 'WCME: Nightfall uses twin 918094 (standard, tooltip 0.11 alike)'),
 (978232, 274814, 2, 'WCME: Wind Rager uses twin 274814 (standard, tooltip 0.07 alike)'),

@@ -45122,3 +45122,622 @@ Edit-B104B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
     , @($splitOld, $splitNew)
 )
 }
+
+# ---- Ability review, batch 105 group A (22 Dec 2026; Shaman). Data in sql/enchants/424-review-batch105.sql.
+# - Lightning Overload (40729; 30675, 30678, 30679): one roll for each cast, on its main target (Chain Lightning rolled
+#   a third of the chance on every target it jumped to), three times the chance on a critical hit, and the free copy
+#   (45284, 45297) does exactly half: the caster's and the target's bonuses are in the first hit already, PvP Power
+#   included, and nothing is rolled on top. The Reborn ranks keep their own script and chance. Spells that
+#   only share the family flags (Storm Surge, Tempest and others) no longer set it off.
+# - Earthen Power (40943; 51523, 51524): the roll to remove slows is made once, when Earthbind Totem is used, not on
+#   each pulse.
+# - Lava Lash (41029; 60103): the Flametongue bonus needs the enchant on the off-hand weapon, as with the other Lashes.
+# - Flame Ascendance (41282): in the form from the Mystic Enchant (1398169, 2110000) Chain Lightning shows and works as
+#   Lava Beam, and Flame Shock finishes the cooldown of every rank of it.
+Write-Host "Patch: ability review batch 105 A (Lightning Overload, Earthen Power, Lava Lash, Flame Ascendance)"
+& {
+function Edit-B105A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B105A 'core/src/server/scripts/Spells/spell_shaman.cpp' @(
+    @(@'
+    void HandleEffectPeriodic(AuraEffect const* /*aurEff*/)
+    {
+        if (!GetCaster())
+            return;
+        if (Player* owner = GetCaster()->GetCharmerOrOwnerPlayerOrPlayerItself())
+            if (AuraEffect* aur = owner->GetDummyAuraEffect(SPELLFAMILY_SHAMAN, 2289, 0))
+                if (roll_chance_i(aur->GetBaseAmount()))
+                    GetTarget()->CastSpell((Unit*)nullptr, SPELL_SHAMAN_TOTEM_EARTHEN_POWER, true);
+    }
+
+'@, ''),
+    @(@'
+        // Storm, Earth and Fire
+        if (AuraEffect* aurEff = owner->GetAuraEffectOfRankedSpellOrTwin(SPELL_SHAMAN_STORM_EARTH_AND_FIRE, EFFECT_1))
+'@, @'
+        // Wildcard (patch 55): Earthen Power rolls once, when the totem is used, not on each pulse (review batch 105).
+        if (AuraEffect* aur = owner->GetDummyAuraEffect(SPELLFAMILY_SHAMAN, 2289, 0))
+            if (roll_chance_i(aur->GetBaseAmount()))
+                GetTarget()->CastSpell((Unit*)nullptr, SPELL_SHAMAN_TOTEM_EARTHEN_POWER, true);
+        // Storm, Earth and Fire
+        if (AuraEffect* aurEff = owner->GetAuraEffectOfRankedSpellOrTwin(SPELL_SHAMAN_STORM_EARTH_AND_FIRE, EFFECT_1))
+'@),
+    @(@'
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_sha_earthbind_totem::HandleEffectPeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+
+'@, ''),
+    @(@'
+                // Damage is increased by 25% if your off-hand weapon is enchanted with Flametongue.
+                if (caster->GetAuraEffect(SPELL_AURA_DUMMY, SPELLFAMILY_SHAMAN, 0x200000, 0, 0))
+'@, @'
+                // Damage is increased by 25% if your off-hand weapon is enchanted with Flametongue.
+                // Wildcard (patch 55): the main hand's enchant does not count (review batch 105).
+                if (WcmeB24A::OffHandImbuedWith(caster, flag96(0x200000, 0, 0)))
+'@),
+    @(@'
+// -30675 - Lightning Overload
+class spell_sha_lightning_overload : public AuraScript
+'@, @'
+// Wildcard (patch 55): the spells that Lightning Overload can repeat: Lightning Bolt, Chain Lightning and the spells
+// that take their place. Others only share the family flags (review batch 105).
+namespace WcmeB105A
+{
+static constexpr std::array<std::string_view, 7> Overloading = { { "Lightning Bolt", "Chain Lightning", "Lava Beam",
+    "Energy Bolt", "Fulmination", "Desolate Wind Bolt", "Thunder Bolt" } };
+
+static bool CanOverload(SpellInfo const* spellInfo)
+{
+    return spellInfo->SpellFamilyName == SPELLFAMILY_SHAMAN && (spellInfo->SpellFamilyFlags[0] & 0x3) &&
+        spellInfo->SpellName[0] && std::find(Overloading.begin(), Overloading.end(),
+        std::string_view(spellInfo->SpellName[0])) != Overloading.end();
+}
+}
+
+// -30675 - Lightning Overload
+class spell_sha_lightning_overload : public AuraScript
+'@),
+    @(@'
+        // Check for Lightning Bolt or Chain Lightning
+        if ((procSpell->SpellFamilyFlags[0] & 0x3) == 0)
+            return false;
+
+        // Chain Lightning only procs 1/3 of the time
+        if (procSpell->SpellFamilyFlags[0] & 0x2)
+            return roll_chance_i(33);
+
+        return true;
+'@, @'
+        // Wildcard (patch 55): one roll for each cast, on its main target, three times as likely on a critical hit. The
+        // rank's chance is rolled here, SpellMgr::LoadSpellProcs sets the row to 100 (review batch 105).
+        if (!WcmeB105A::CanOverload(procSpell))
+            return false;
+        if (Spell const* spell = eventInfo.GetProcSpell())
+            if (Unit const* mainTarget = spell->m_targets.GetUnitTarget())
+                if (mainTarget != eventInfo.GetActionTarget())
+                    return false;
+
+        float chance = float(GetSpellInfo()->ProcChance);
+        if (Player* modOwner = GetTarget()->GetSpellModOwner())
+            modOwner->ApplySpellMod(GetId(), SPELLMOD_CHANCE_OF_SUCCESS, chance);
+        if (eventInfo.GetHitMask() & PROC_HIT_CRITICAL)
+            chance *= 3.0f;
+        return roll_chance_f(chance);
+'@),
+    @(@'
+        int32 damage = damageInfo->GetDamage();
+        // Half damage for critical hits
+        if (eventInfo.GetHitMask() & PROC_EX_CRITICAL_HIT)
+            damage /= 2;
+        // Half damage overall
+        damage /= 2;
+
+'@, @'
+        // Wildcard (patch 55): half of the hit without its critical bonus, absorbed and resisted damage included. The
+        // free copy takes no bonus of its own (Unit::SpellDamageBonusDone, SpellInfoCorrections) and rolls its own
+        // critical hit (review batch 105).
+        float hit = float(damageInfo->GetDamage()) + float(damageInfo->GetAbsorb()) + float(damageInfo->GetResist());
+        if (eventInfo.GetHitMask() & PROC_HIT_CRITICAL)
+            if (uint32 const critical = Unit::SpellCriticalDamageBonus(GetTarget(), procSpell, 10000, target))
+                hit *= 10000.0f / float(critical);
+        int32 const damage = int32(hit / 2.0f);
+        if (damage <= 0)
+            return;
+
+'@)
+)
+
+Edit-B105A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+    // Some spells don't benefit from done mods
+    if (spellProto->HasAttribute(SPELL_ATTR3_IGNORE_CASTER_MODIFIERS))
+        return pdamage;
+
+    // For totems get damage bonus from owner
+    if (IsCreature())
+    {
+        if (IsTotem())
+        {
+            if (Unit* owner = GetOwner())
+                return owner->SpellDamageBonusDone(
+'@, @'
+    // Some spells don't benefit from done mods
+    if (spellProto->HasAttribute(SPELL_ATTR3_IGNORE_CASTER_MODIFIERS))
+        return pdamage;
+
+    // Wildcard (patch 55): Lightning Overload's copies deal half of a hit that holds these bonuses already (review
+    // batch 105).
+    if (spellProto->Id == 45284 || spellProto->Id == 45297)
+        return pdamage;
+
+    // For totems get damage bonus from owner
+    if (IsCreature())
+    {
+        if (IsTotem())
+        {
+            if (Unit* owner = GetOwner())
+                return owner->SpellDamageBonusDone(
+'@)
+)
+
+Edit-B105A 'core/src/server/game/Spells/SpellInfoCorrections.cpp' @(
+    , @(@'
+    ApplySpellFix({ 45297, 45284 }, [](SpellInfo* spellInfo)
+    {
+'@, @'
+    ApplySpellFix({ 45297, 45284 }, [](SpellInfo* spellInfo)
+    {
+        // Wildcard (patch 55): the amount is half of a finished hit, nothing is added to it (review batch 105).
+        spellInfo->Effects[EFFECT_0].RealPointsPerLevel = 0.0f;
+        spellInfo->Effects[EFFECT_0].DieSides = 1;
+        spellInfo->AscensionInheritsResolvedAmount = true;
+        spellInfo->AscensionInheritsPowerScaling = true;
+'@)
+)
+
+Edit-B105A 'core/src/server/game/Spells/SpellMgr.cpp' @(
+    , @(@'
+    LOG_INFO("server.loading", "Generating spell proc data from SpellMap...");
+'@, @'
+    // Wildcard (patch 55): spell_sha_lightning_overload rolls Lightning Overload's chance itself, as a critical hit
+    // triples it (review batch 105).
+    for (uint32 overload : { 30675u, 30678u, 30679u })
+        if (auto const entry = mSpellProcMap.find(overload); entry != mSpellProcMap.end())
+            entry->second.Chance = 100.0f;
+
+    LOG_INFO("server.loading", "Generating spell proc data from SpellMap...");
+'@)
+)
+
+Edit-B105A 'core/src/server/coa/AscensionPvpPower.cpp' @(
+    , @(@'
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& amount, SpellInfo const*) override
+    {
+        if (amount > 0)
+'@, @'
+    void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& amount, SpellInfo const* spell) override
+    {
+        // Wildcard (patch 55): a copy of a finished hit, as Lightning Overload's, holds PvP Power already (review batch
+        // 105).
+        if (amount > 0 && (!spell || !spell->AscensionInheritsPowerScaling))
+'@)
+)
+
+Edit-B105A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+// Lava Beam (2110123, 2110124). Lava Burst's critical chance above 100% is added to its critical damage (in
+// wcme_kit6_hooks).
+'@, @'
+// Lava Beam. Lava Burst's critical chance above 100% is added to its critical damage (in wcme_kit6_hooks).
+'@),
+    @(@'
+        WcmeCutCooldownByName(owner, "Lava Burst", 600000);
+        if (Player* player = owner->ToPlayer())
+            for (uint32 beam : { 2110123u, 2110124u })
+                player->RemoveSpellCooldown(beam, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_flame_ascendance::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_flame_ascendance::HandleProc);
+    }
+};
+'@, @'
+        WcmeCutCooldownByName(owner, "Lava Burst", 600000);
+        WcmeCutCooldownByName(owner, "Lava Beam", 600000);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_flame_ascendance::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_flame_ascendance::HandleProc);
+    }
+};
+
+// Wildcard (patch 55): the form that Flame Ascendance (1398169) teaches (2110000). Its data names the Reborn Chain
+// Lightning, so a Hero's own is shown as Lava Beam here while the form lasts (review batch 105).
+class spell_wcme_b105a_flame_ascendance_form : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b105a_flame_ascendance_form);
+
+    static constexpr uint32 LAVA_BEAM = 2110123;
+
+    void Sync(bool active) { WcmeSyncSwap(GetTarget(), "Chain Lightning", SPELLFAMILY_SHAMAN, LAVA_BEAM, active); }
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) { Sync(true); }
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) { Sync(false); }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b105a_flame_ascendance_form::HandleApply, EFFECT_0,
+            SPELL_AURA_TRANSFORM, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b105a_flame_ascendance_form::HandleRemove, EFFECT_0,
+            SPELL_AURA_TRANSFORM, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+'@),
+    @(@'
+    RegisterSpellScript(spell_wcme_flame_ascendance);
+'@, @'
+    RegisterSpellScript(spell_wcme_flame_ascendance);
+    RegisterSpellScript(spell_wcme_b105a_flame_ascendance_form);
+'@)
+)
+}
+
+# ---- Ability review, batch 105 group B (22 Dec 2026; Shaman, Restoration). Data in sql/enchants/424-review-batch105.sql.
+# - Blessing of the Eternals (40947; 51554, 51555): the Earthliving bonus starts at half health, not at 35%. The Mystic
+#   Enchant (951554) adds its own chance at 35% health.
+# - Earth Shield (40738; 974 and ranks): a heal every 3 sec, 25% more when a monster hits, and its glyph counts once.
+# - Healing Rain (42023; 954861 and ranks): party and raid members only. The one from the Mystic Enchant 1398222 (2304861)
+#   gives mana with every tick, and Riptide on a target inside it heals everyone in the rain.
+# - Improved Water Shield (40477; 16180, 16196, 16198): every direct Nature heal counts, critical or not. The Mystic
+#   Enchant (1316198) uses the same script. Water Shield's mana arrives in every form and stance.
+# - Nature's Guardian (40739; 30884): the hit is not counted twice, the heal has its base amount, no threat change.
+# - Restorative Totems (40480): the talent and its Mystic Enchant (916187) add up on Healing Stream Totem.
+# - Improved Earth Shield (40946; 851561): one more stack of Tidal Waves on top of those you have.
+Write-Host ("Patch: ability review batch 105 B (Blessing of the Eternals, Earth Shield, Healing Rain," +
+    " Improved Water Shield, Nature's Guardian, Restorative Totems, Improved Earth Shield)")
+& {
+function Edit-B105B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B105B 'core/src/server/scripts/Spells/spell_shaman.cpp' @(
+    @(@'
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo&  /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastCustomSpell(SPELL_SHAMAN_EARTH_SHIELD_HEAL, SPELLVALUE_BASE_POINT0, aurEff->GetAmount(), GetTarget(), true, nullptr, aurEff, GetCasterGUID());
+        GetTarget()->AddSpellCooldown(SPELL_SHAMAN_EARTH_SHIELD_HEAL, 0, 3500);
+    }
+'@, @'
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        // Wildcard (patch 55): 25% more when a monster hits, and a heal every 3 sec (review batch 105).
+        int32 heal = aurEff->GetAmount();
+        Unit* attacker = eventInfo.GetActor();
+        if (attacker && !attacker->GetCharmerOrOwnerPlayerOrPlayerItself())
+            AddPct(heal, 25);
+        GetTarget()->CastCustomSpell(SPELL_SHAMAN_EARTH_SHIELD_HEAL, SPELLVALUE_BASE_POINT0, heal, GetTarget(), true,
+            nullptr, aurEff, GetCasterGUID());
+        GetTarget()->AddSpellCooldown(SPELL_SHAMAN_EARTH_SHIELD_HEAL, 0, 3000);
+    }
+'@),
+    @(@'
+            if (eventInfo.GetProcTarget()->HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT))
+            {
+                chance += aurEff->GetAmount();
+            }
+        }
+'@, @'
+            // Wildcard (patch 55): at or under half health (review batch 105).
+            if (!eventInfo.GetProcTarget()->HealthAbovePct(50))
+            {
+                chance += aurEff->GetAmount();
+            }
+        }
+
+        // Wildcard (patch 55): the Mystic Enchant adds its own chance at or under 35% health (review batch 105).
+        if (AuraEffect const* enchant = caster->GetAuraEffect(951554, EFFECT_1, caster->GetGUID()))
+            if (!eventInfo.GetProcTarget()->HealthAbovePct(35))
+                chance += enchant->GetAmount();
+'@),
+    @(@'
+        if (Unit* target = eventInfo.GetActionTarget())
+            if (target->HealthBelowPctDamaged(healthpct, damageInfo->GetDamage()))
+                return true;
+
+        return false;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        Unit* target = eventInfo.GetActionTarget();
+'@, @'
+        // Wildcard (patch 55): the damage is off the health by now, so it is not counted again (review batch 105).
+        if (Unit* target = eventInfo.GetActionTarget())
+            if (target->IsAlive() && target->HealthBelowPct(healthpct))
+                return true;
+
+        return false;
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        Unit* target = eventInfo.GetActionTarget();
+        // Wildcard (patch 55): a rank without a share of health heals for the heal's own amount and leaves threat alone
+        // (review batch 105).
+        if (aurEff->GetAmount() <= 0)
+        {
+            target->CastSpell(target, SPELL_SHAMAN_NATURE_GUARDIAN, true, nullptr, aurEff);
+            return;
+        }
+'@),
+    @(@'
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        SpellInfo const* earthShield = eventInfo.GetSpellInfo();
+        if (!earthShield)
+            return;
+
+        AuraEffect* earthShieldEffect = eventInfo.GetActionTarget()->GetAuraEffect(earthShield->Id, EFFECT_0, eventInfo.GetActor()->GetGUID());
+        if (!earthShieldEffect)
+            return;
+
+        int32 amount = earthShieldEffect->GetAmount();
+        AddPct(amount, aurEff->GetAmount());
+        earthShieldEffect->SetAmount(amount);
+    }
+'@, @'
+    // Wildcard (patch 55): spell_sha_earth_shield::CalculateAmount adds the glyph already; this added it a second time
+    // (review batch 105).
+    void HandleProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+    }
+'@),
+    @(@'
+        // If we're here, we've already passed initial aura roll
+        // So just chance based on 100%
+
+        // Default chance for Healing Wave and Riptide
+'@, @'
+        // Wildcard (patch 55): the aura's chance is the one of a critical Healing Wave. Other Nature heals have half of
+        // it, and heals that are not critical half again (review batch 105).
+        if (GetId() == 16180 || GetId() == 16196 || GetId() == 16198)
+        {
+            float share = 100.0f;
+            if (spellInfo->SpellFamilyName != SPELLFAMILY_SHAMAN || !(spellInfo->SpellFamilyFlags[0] & 0x00000040))
+                share /= 2.0f;
+            if (!(eventInfo.GetHitMask() & PROC_HIT_CRITICAL))
+                share /= 2.0f;
+            return roll_chance_f(share);
+        }
+
+        // If we're here, we've already passed initial aura roll
+        // So just chance based on 100%
+
+        // Default chance for Healing Wave and Riptide
+'@),
+    @(@'
+        else if (spellInfo->SpellFamilyFlags[0] & 0x00000100)
+            chance = 30;
+
+        if (!roll_chance_i(chance))
+'@, @'
+        else if (spellInfo->SpellFamilyFlags[0] & 0x00000100)
+            chance = GetId() == 1316198 ? 40 : 30; // Wildcard (patch 55): the Mystic Enchant (review batch 105)
+
+        if (!roll_chance_i(chance))
+'@)
+)
+
+$generate = "    LOG_INFO(`"server.loading`", `"Generating spell proc data from SpellMap...`");`n"
+Edit-B105B 'core/src/server/game/Spells/SpellMgr.cpp' @(
+    , @($generate, (@'
+    // Wildcard (patch 55): Improved Water Shield counts every direct Nature heal that you cast, critical or not;
+    // spell_sha_imp_water_shield splits the chance (review batch 105).
+    for (uint32 waterShield : { 16180u, 16196u, 16198u })
+    {
+        auto const entry = mSpellProcMap.find(waterShield);
+        if (entry == mSpellProcMap.end())
+            continue;
+        entry->second.SchoolMask = SPELL_SCHOOL_MASK_NATURE;
+        entry->second.SpellFamilyName = 0;
+        entry->second.SpellFamilyMask = flag96();
+        entry->second.ProcFlags = PROC_FLAG_DONE_SPELL_MAGIC_DMG_CLASS_POS | PROC_FLAG_DONE_SPELL_NONE_DMG_CLASS_POS;
+        entry->second.SpellTypeMask = PROC_SPELL_TYPE_HEAL;
+        entry->second.SpellPhaseMask = PROC_SPELL_PHASE_HIT;
+        entry->second.HitMask = PROC_HIT_NORMAL | PROC_HIT_CRITICAL;
+        entry->second.AttributesMask = 0;
+    }
+
+
+'@ + $generate))
+)
+
+$rapture = "            && m_spellInfo->Id != 47755 && m_spellInfo->Id != 1147755 // Wildcard (patch 55): Rapture`n"
+Edit-B105B 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @($rapture, (
+        "            // Wildcard (patch 55): Water Shield's mana, for a Hero in every form and stance (review batch 105)`n" +
+        "            && !(m_spellInfo->SpellFamilyName == SPELLFAMILY_SHAMAN && unitTarget->getClass() == CLASS_HERO &&`n" +
+        "                power == POWER_MANA && (m_spellInfo->SpellFamilyFlags[1] & 0x20))`n" + $rapture))
+)
+
+Edit-B105B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+                if (AuraEffect* aurEff = GetDummyAuraEffect(SPELLFAMILY_SHAMAN, 338, 1))
+                    AddPct(DoneTotalMod, aurEff->GetAmount());
+'@, @'
+                // Wildcard (patch 55): the talent and its Mystic Enchants add up (review batch 105).
+                int32 restorative = 0;
+                for (AuraEffect const* effect : GetAuraEffectsByType(SPELL_AURA_DUMMY))
+                    if (effect->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_SHAMAN &&
+                        effect->GetSpellInfo()->SpellIconID == 338 && effect->GetEffIndex() == EFFECT_1)
+                        restorative += effect->GetAmount();
+                AddPct(DoneTotalMod, restorative);
+'@)
+)
+
+Edit-B105B 'core/src/server/coa/AscensionHeroShaman.cpp' @(
+    @(@'
+    TidalWavesFinalRank         = 51564,
+'@, @'
+    TidalWavesFinalRank         = 51564,
+    TidalWavesBuff              = 53390,
+'@),
+    @(@'
+        shaman->CastSpell(shaman, ImprovedEarthShieldTidal, true);
+'@, @'
+        // Wildcard (patch 55): one stack more than you have, never fewer (review batch 105).
+        Aura const* held = shaman->GetAura(TidalWavesBuff);
+        uint32 const stacks = held ? held->GetCharges() : 0;
+        shaman->CastSpell(shaman, ImprovedEarthShieldTidal, true);
+        if (Aura* waves = shaman->GetAura(TidalWavesBuff))
+        {
+            uint8 const wanted = uint8(std::min<uint32>(stacks + 1,
+                std::max<uint32>(waves->GetSpellInfo()->StackAmount, 1)));
+            waves->SetStackAmount(wanted);
+            waves->SetCharges(wanted);
+        }
+'@)
+)
+
+Edit-B105B 'core/src/server/coa/AscensionSummonedEffects.cpp' @(
+    @(@'
+struct npc_ascension_summoned_effect : public ScriptedAI
+{
+'@, @'
+// Wildcard (patch 55): Healing Rain (review batch 105).
+namespace WcmeB105B
+{
+constexpr uint32 RainCreature = 840037;
+constexpr uint32 EnchantRainCreature = 2304861;
+constexpr uint32 EnchantRainFirstRank = 2304861;
+constexpr uint32 EnchantRainMana = 1180563;
+constexpr uint32 Rainburst = 1954860;
+constexpr float RainRadius = 10.0f;
+constexpr float RainSearch = 100.0f;
+
+bool IsRain(Unit const* unit)
+{
+    Summon const* row = unit ? RowOf(unit) : nullptr;
+    return row && (row->Creature == RainCreature || row->Creature == EnchantRainCreature);
+}
+
+// Given directly, so it arrives in every form and stance.
+void GiveRainMana(Unit* owner)
+{
+    SpellInfo const* mana = sSpellMgr->GetSpellInfo(EnchantRainMana);
+    if (!mana || !owner->IsAlive())
+        return;
+    uint32 const gain = CalculatePct(owner->GetCreateMana(), mana->Effects[EFFECT_0].CalcValue());
+    if (gain)
+        owner->EnergizeBySpell(owner, EnchantRainMana, gain, POWER_MANA);
+}
+}
+
+struct npc_ascension_summoned_effect : public ScriptedAI
+{
+'@),
+    @(@'
+        CastAt(anchor, row->Extra, owner, aurEff);
+        if (!SlowsOnHit(row->Creature))
+'@, @'
+        CastAt(anchor, row->Extra, owner, aurEff);
+        if (row->Creature == WcmeB105B::EnchantRainCreature)
+            WcmeB105B::GiveRainMana(owner);
+        if (!SlowsOnHit(row->Creature))
+'@),
+    @(@'
+    void Filter(std::list<WorldObject*>& targets)
+    {
+        targets.remove_if(IsAnchor);
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_ascension_summoned_effect_ally_area::Filter,
+            EFFECT_ALL, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+'@, @'
+    void Filter(std::list<WorldObject*>& targets)
+    {
+        targets.remove_if(IsAnchor);
+        // Wildcard (patch 55): Healing Rain heals the party and raid only (review batch 105).
+        if (!WcmeB105B::IsRain(GetCaster()))
+            return;
+        Unit* owner = GetOriginalCaster();
+        targets.remove_if([owner](WorldObject* target)
+        {
+            Unit const* unit = target->ToUnit();
+            return !unit || unit->IsTotem() || !owner || !owner->IsInRaidWith(unit);
+        });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_ascension_summoned_effect_ally_area::Filter,
+            EFFECT_ALL, TARGET_UNIT_DEST_AREA_ALLY);
+    }
+};
+
+// Wildcard (patch 55): Riptide on a target inside the Healing Rain of the Mystic Enchant 1398222 heals everyone in it
+// (review batch 105).
+class spell_wcme_b105b_rainburst : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b105b_rainburst);
+
+    void Burst()
+    {
+        Unit* shaman = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || !shaman->IsPlayer() || !shaman->ToPlayer()->HasSpell(WcmeB105B::EnchantRainFirstRank))
+            return;
+        Creature* rain = OwnedCreature(shaman, WcmeB105B::EnchantRainCreature, WcmeB105B::RainSearch);
+        if (rain && rain->IsWithinDistInMap(target, WcmeB105B::RainRadius))
+            CastAt(rain, WcmeB105B::Rainburst, shaman);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b105b_rainburst::Burst);
+    }
+};
+'@),
+    @(@'
+    RegisterSpellScript(spell_ascension_summoned_effect_ally_area);
+'@, @'
+    RegisterSpellScript(spell_ascension_summoned_effect_ally_area);
+    RegisterSpellScript(spell_wcme_b105b_rainburst);
+'@)
+)
+}

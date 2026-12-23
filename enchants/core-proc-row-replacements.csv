@@ -118,3 +118,5 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -63156,Decimation,0x0,0,0x11110,0,100,replaced 22 Dec (file 423): direct damage of every Fire or Shadow spell instead of three Warlock spells; the hidden Fire damage effect is off; no doubling; restored by 000-reset,
 53646,Demonic Pact (pet passive),0x0,0,0x11110,0,0,replaced 22 Dec (file 423): chance same (the talent adds 100); the pet's auto attacks no longer count; no doubling; restored by 000-reset,
 -47230,Fel Synergy,0x0,0,0x51150,0,,"replaced 22 Dec (file 423): chance same (50 and 100 per rank); every school but Physical, melee abilities added; no doubling; restored by 000-reset",
+-974,Earth Shield,0x0,0,0x0,0,100,"replaced 22 Dec (file 424): only the cooldown, 3 sec instead of 3.5; no doubling; restored by 000-reset",
+-30881,Nature's Guardian,0x0,0,0x222a8,0,100,"replaced 22 Dec (file 424): no periodic damage, triggered hits count; no doubling; restored by 000-reset",

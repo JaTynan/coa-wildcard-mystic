@@ -14,6 +14,8 @@
 -- Wave of Despair (283182) works.
 -- Nor does Focus Magic (1398255, 22 Dec 2026): 1154648 is only the hidden bonus of the caster, and its own Focus Magic
 -- (1504646) works since sql 422.
+-- Nor does Healing Rain (1398222, 22 Dec 2026): 2304833 is only the hidden heal of one tick, and its own Healing Rain
+-- (2304861) works.
 INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
 (983635, 983636, 'Aftershock: teaches working Tectonic Shockwave 983636 (transform)'),
 (954081, 954082, 'Deconstruction: teaches working Deconstruct 954082 (transform)'),
@@ -31,7 +33,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (1398164, 886, 'Enslave Demon: teaches working Enslave Demon 886 (teaches, instead of broken 1100896)'),
 (954262, 954270, 'Frost Bomb: teaches working Frost Bomb 954270 (teaches, instead of broken 954263)'),
 (1590912, 1569559, 'Frost Bomb: teaches working Frost Bomb 1569559 (teaches, instead of broken 1569556)'),
-(1398222, 2304833, 'Healing Rain: teaches working Healing Rain 2304833 (teaches, instead of broken 2304861)'),
 (1569697, 954360, 'Hydromancer: Water Bolt: teaches working Water Bolt 954360 (teaches, instead of broken 1569703)'),
 (1398220, 2304837, 'Raging Blow: teaches working Raging Blow 2304837 (teaches, instead of broken 2304878)'),
 (1398163, 91634, 'Tame Dragonkin: teaches working Tame Dragonkin 91634 (teaches, instead of broken 1441634)'),
