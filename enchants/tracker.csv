@@ -2115,8 +2115,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84805,Abiding Fel Energy,Legendary,1176248,standard,,working (audit),,,,,
 982665,Absolute Hellfire,Epic,132597,standard,,working (audit),,,,,
 852404,Absolute Zero,Rare,404864,teaches-ok,,working (audit),,,,,
-933167,Absolution,Rare,1175844,standard,,working (audit),,,,,
-1333172,Absolution,Rare,1013867,standard,,working (audit),,,,,
+933167,Absolution,Rare,1175844,standard,,unverified,,,466-review-batch146.sql,,review batch 146: batch 146: stock Abolish Disease too
+1333172,Absolution,Rare,1013867,standard,,unverified,,,466-review-batch146.sql,,review batch 146: batch 146: stock Abolish Disease too
 1571727,Accelerated Ascension,Epic,200605,standard,,unverified,,,434-review-batch114.sql,,"review batch 114: stock Smite, Holy Fire and Guardian Spirit count too"
 273255,Accelerated Ascension,Epic,200928,standard,,working (audit),,,,,
 979753,Ace up your Sleeve,Epic,1178748,standard,,working (audit),,,,,
@@ -2213,7 +2213,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 299920,Arctic Stalker,Epic,404154,standard,,unverified,,,433-review-batch113.sql; 435-review-batch115.sql,,review batch 113: now counts the elemental Aimed Shots; review batch 115: replacement versions of Aimed Shot and Steady Shot count too
 852275,Arctis,Rare,404735,teaches-ok,,unverified,,,435-review-batch115.sql,,"review batch 115: spell power 46%, attack power 29.9%; counts as Pyroblast"
 1582341,Armor of Faith,Legendary,201156,scripted,,working (audit),,,,,
-1589832,Armor of Wrath,Epic,201032,standard,,working (audit),,,,,
+1589832,Armor of Wrath,Epic,201032,standard,,unverified,,,466-review-batch146.sql,,review batch 146: batch 146: stock Hammer and Holy Wrath count
 285445,Armor of Wrath,Uncommon,201838,standard,,working (audit),,,,,
 1134995,Arms Mastery,Legendary,1013898,standard,,working (audit),,,,,
 850126,Arrow of the Goddess,Epic,405009,teaches-ok,,unverified,,,435-review-batch115.sql,,"review batch 115: hits in a line, not a cone"
@@ -2255,8 +2255,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982073,Bake and Broil,Rare,1178842,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: works now, did nothing before: more Rain of Fire damage on targets with your Explosive Trap or Immolation Trap"
 1134979,Balance Mastery,Legendary,1013887,standard,,working (audit),,,,,
 933592,Balance of Power,Rare,1175847,standard,,working (audit),,,,,
-965329,Baleful Hammer,Epic,1178497,standard,,working (audit),,,,,
-1585146,Baleful Hammer,Epic,200976,standard,,working (audit),,,,,
+965329,Baleful Hammer,Epic,1178497,standard,,unverified,,,466-review-batch146.sql,,review batch 146: Holy Shield +1 sec; Hammer of the Righteous only
+1585146,Baleful Hammer,Epic,200976,standard,,unverified,,,466-review-batch146.sql,,"review batch 146: 15% armor and 4 charges, both versions"
 1317792,Bane,Rare,1013769,standard,,working (audit),,,,,
 982390,Banshee's Wail,Epic,132421,teaches-ok,,working (audit),,,,,
 1398205,Barbed Shot,Legendary,201472,teaches-ok,,working (audit),,,,,
@@ -2393,7 +2393,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1316840,Brambles,Rare,1013744,standard,,unverified,review batch 92: treants daze during Barkskin; Thorns bonus counts once after the next build,,410-review-batch92.sql; patches/55-talent-fixes.ps1,,
 1590832,Brand of the Pyromaniac,Epic,201373,standard,,unverified,,,461-review-batch141.sql,,"review batch 141: Two Pyroblasts use it up; the stock Combustion starts it; direct Fire damage takes 2 seconds off Combustion and Cremation, at most once a second."
 286259,Brand of the Pyromaniac,Epic,202264,standard,,working (audit),,,,,
-1571694,Branding Zeal,Epic,200607,standard,,working (audit),,,,,
+1571694,Branding Zeal,Epic,200607,standard,,unverified,,,466-review-batch146.sql,,"review batch 146: batch 146: stock Judgements count, 15% on the judgement too; seal strikes need the build"
 982024,Breaking Waves,Rare,1178795,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Shockwave against targets with your Concussive Shot
 850119,Breath of Neltharion,Epic,405118,teaches-ok,,working (audit),,,,,
 852459,Breath of Sindragosa,Rare,404919,teaches-ok,,working (audit),,,,,
@@ -2473,7 +2473,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850155,Circle of Valor,Epic,405082,teaches-ok,,working (audit),,,,,
 1590223,Clarity of the Mind,Epic,201016,standard,,working (audit),,,,,
 850100,Clasp of Infinity,Epic,405115,teaches-ok,,working (audit),,,,,
-81217,Cleanse In Flames,Epic,1175970,standard,,working (audit),,,,,
+81217,Cleanse In Flames,Epic,1175970,standard,,unverified,,,466-review-batch146.sql,,"review batch 146: batch 146: adds 3 sec to Holy Fire, 8% damage; own Holy Fire only with the build"
 271210,Cleansing Flames of the Apostate,Epic,200709,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast
 977761,Clear Mind,Epic,1178621,standard,,unverified,,,437-review-batch117.sql,,review batch 117: tooltip shows the real 10%
 1585573,Clear Mind,Epic,201241,standard,,unverified,,,437-review-batch117.sql,,review batch 117: works with the stock Elemental Clearcasting
@@ -2586,7 +2586,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 931866,Crusade,Rare,1175840,standard,,working (audit),,,,,
 1331868,Crusade,Rare,1013865,standard,,working (audit),,,,,
 852311,Crusade Against all Evil,Rare,404771,teaches-ok,,working (audit),,,,,
-1554925,Crusader of the Light,Epic,1013602,standard,,working (audit),,,,,
+1554925,Crusader of the Light,Epic,1013602,standard,,unverified,,,466-review-batch146.sql,,"review batch 146: every melee ability, 2 stacks in Avenging Wrath, stock cooldown"
 852431,Crusader's Hammer,Rare,404891,teaches-ok,,working (audit),,,,,
 983670,Crusader's Judgement,Epic,1234956,standard,,working (audit),,,,,
 1180700,Crusader's Judgement,Epic,201537,standard,,working (audit),,,,,
@@ -3286,7 +3286,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 966055,Everliving Spirit,Uncommon,1178540,standard,,working (audit),,,,,
 953308,Evoker,Legendary,1178427,standard,,working (audit),,,,,
 1398216,Execution Sentence,Legendary,200116,teaches-ok,,unverified,"review batch 99: final burst, 20% of your damage stored and released, half Judgement cooldown on the target; needs the build",,418-review-batch99.sql; patches/55-talent-fixes.ps1,,
-1554916,Execution Verdict,Epic,201563,standard,,working (audit),,,,,
+1554916,Execution Verdict,Epic,201563,standard,,unverified,,,466-review-batch146.sql,,review batch 146: batch 146: stock spells count; Templar's Verdict part live
 915286,Exhausting Leech,Epic,1178418,standard,,working (audit),,,,,
 982044,Exorcise the Living,Rare,1178814,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 299960,Exorcist's Bite,Epic,404161,standard,,unverified,,,439-review-batch119.sql,,review batch 119: counts Exorcist's Slash
@@ -3956,7 +3956,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118417,Glyph of Gouge,Uncommon,202781,standard,,working (audit),,,,,
 54923,Glyph of Hammer of Justice,Rare,554022,standard,,working (audit),,,,,
 118064,Glyph of Hammer of Justice,Uncommon,202617,standard,,working (audit),,,,,
-54926,Glyph of Hammer of Wrath,Rare,554025,standard,,working (audit),,,,,
+54926,Glyph of Hammer of Wrath,Rare,554025,standard,,unverified,,,466-review-batch146.sql,,review batch 146: batch 146: doubled below 20% health with the build
 118074,Glyph of Hammer of Wrath,Uncommon,202620,standard,,working (audit),,,,,
 63219,Glyph of Hammer of the Righteous,Rare,554227,standard,,working (audit),,,,,
 118710,Glyph of Hammer of the Righteous,Uncommon,202879,standard,,working (audit),,,,,
@@ -4287,7 +4287,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982144,Hale Hath No Fury,Rare,1178907,standard,,working (audit),,,,,
 84689,Hallowed Flames,Epic,1176217,standard,,working (audit),,,,,
 1398211,Halo,Legendary,200111,teaches-ok,,working (audit),,,,,
-982120,Hammer from the Shadows,Rare,1178885,standard,,working (audit),,,,,
+982120,Hammer from the Shadows,Rare,1178885,standard,,unverified,,,466-review-batch146.sql,,review batch 146: batch 146: Hammer damage on your Shadow Word: Pain
 982102,Hammer of Penance,Rare,1178868,standard,,unverified,,,438-review-batch118.sql,,"review batch 118: Penance bonus works, needs a test"
 273953,Hammer of Storms,Epic,201004,scripted,,working (audit),,,,,
 982110,Hammer of the Righteous,Rare,1178876,standard,,unverified,,,465-review-batch145.sql,,"review batch 145: review batch 145: was dead, bonus rule added"
@@ -5235,7 +5235,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 275427,Prophet of Wrath,Epic,201190,scripted,,working (audit),,,,,
 979796,Prophet of Wrath,Legendary,1178765,standard,,working (audit),,,,,
 270632,Prophetic Focus,Epic,202381,standard,,unverified,,,438-review-batch118.sql,,review batch 118: copies of Penance and Holy Fire count; needs the build
-1134989,Protection Mastery,Legendary,1013894,standard,,working (audit),,,,,
+1134989,Protection Mastery,Legendary,1013894,standard,,unverified,,,466-review-batch146.sql,,review batch 146: 12% more threat
 1134996,Protection Mastery,Legendary,1013899,standard,,working (audit),,,,,
 957873,Protector of the Pack,Rare,1175913,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: no longer touches Hypnosis, reaches the CoA talent"
 283032,Providing for Nature,Uncommon,202065,standard,,unverified,"review batch 50: no longer fires on every hit; with the build Entangling Roots, Mass Entanglement, Nature's Grasp or Hypnosis grant Nature's Grace (needs its final rank or Random mode)",,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
@@ -5258,7 +5258,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84543,Purgatory,Rare,1176126,standard,,working (audit),,,,,
 84508,Purification By Light,Legendary,1176110,standard,,working (audit),,,,,
 931825,Purifying Power,Rare,1175837,standard,,working (audit),,,,,
-1326023,Pursuit of Justice,Rare,1013849,standard,,working (audit),,,,,
+1326023,Pursuit of Justice,Rare,1013849,standard,,unverified,,,466-review-batch146.sql,,review batch 146: batch 146: flying mounts too
 1567750,Pushing the Limit,Epic,1013608,standard,,working (audit),,,,,
 850200,Pyro Tonic,Epic,405104,teaches-ok,,working (audit),,,,,
 1398236,Pyroblast,Rare,200140,teaches-ok,,unverified,,,422-review-batch103.sql,,review batch 103: burn now gains spell power
@@ -5416,7 +5416,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 299978,Scourging Instinct,Epic,404165,standard,,unverified,,,430-review-batch111.sql,,review batch 111: counts the elemental Talons too
 852373,Screams of the Past,Rare,404833,teaches-ok,,working (audit),,,,,
 852211,Seal of Fervor,Rare,404671,teaches-ok,,working (audit),,,,,
-982112,Sealed in Flames,Rare,1178878,standard,,working (audit),,,,,
+982112,Sealed in Flames,Rare,1178878,standard,,unverified,,,466-review-batch146.sql,,review batch 146: batch 146: seal and Hammer damage on your Holy Fire
 920224,Seals of the Pure,Rare,1175800,standard,,working (audit),,,,,
 1320332,Seals of the Pure,Rare,1013835,standard,,working (audit),,,,,
 850215,Searing Brand,Epic,405212,teaches-ok,,unverified,"review batch 52: teaches Searing Brand; every rank scales with spell power, and with the build dispelling it burns the dispeller",,370-review-batch52.sql; patches/55-talent-fixes.ps1,,
@@ -5695,7 +5695,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982022,Stinging Storm,Rare,1178793,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 982012,Stinging Swarm,Rare,1178783,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 931844,Stoicism,Rare,1175838,standard,,working (audit),,,,,
-1353519,Stoicism,Rare,1013950,standard,,working (audit),,,,,
+1353519,Stoicism,Rare,1013950,standard,,unverified,,,466-review-batch146.sql,,review batch 146: dispel resistance on spells of every class
 1567850,Stonebark,Artifact,202578,teaches-ok,,working (audit),,,,,
 982000,"Stop, Drop and Burn",Rare,1178771,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 982088,"Stop, Lock and Shock It",Rare,1178854,standard,,unverified,,,463-review-batch143.sql,,review batch 143: works now: more Shockwave damage on targets with your Frost Nova
@@ -5887,7 +5887,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 954632,Swift Avenger,Epic,132103,standard,,unverified,,,465-review-batch145.sql,,review batch 145: review batch 145: movement speed for each target hit
 1584544,Swift Avenger,Epic,201202,standard,,working (audit),,,,,
 283422,Swift Avenger,Epic,202080,standard,,working (audit),,,,,
-1180290,Swift Execution,Epic,200726,standard,,working (audit),,,,,
+1180290,Swift Execution,Epic,200726,standard,,unverified,,,466-review-batch146.sql,,review batch 146: Judgement bonus; stock Avenging Wrath and Execution Sentence
 1590048,Swift Favor,Epic,201012,standard,,working (audit),,,,,
 285504,Swift Favor,Uncommon,201818,standard,,unverified,"review batch 55: was 2 sec on every direct Holy heal; with the build 1 sec on each and 2 sec more when it heals something",,373-review-batch55.sql; patches/55-talent-fixes.ps1,,
 81027,Swift Justice,Epic,1175920,standard,,working (audit),,,,,
@@ -6427,7 +6427,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1181250,Wraithweaver: Echoing Shadows,Epic,200158,standard,,working (audit),,,,,
 990016,Wrath of the Plague,Epic,1178943,standard,,working (audit),,,,,
 284744,Wrath of the Plague,Uncommon,201824,standard,,working (audit),,,,,
-1180130,Wrathful Exorcism,Epic,200551,standard,,working (audit),,,,,
+1180130,Wrathful Exorcism,Epic,200551,standard,,unverified,,,466-review-batch146.sql,,review batch 146: batch 146: stock Exorcism counts; one Hammer uses the buff
 273637,Wrathful Strikes,Epic,201648,standard,,unverified,review batch 58: the next Wrath is instant with 40% more and uses the buff; with the build it can be cast in Cat Form,,376-review-batch58.sql; patches/55-talent-fixes.ps1,,
 966126,Wrecking Crew,Rare,1178546,standard,,working (audit),,,,,
 852039,Wyrm Bite,Rare,404499,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mongoose Bite (batch 114)

@@ -59509,3 +59509,176 @@ Edit-B145B 'core/src/server/game/Spells/Spell.cpp' @(
 '@)
 )
 }
+
+# Ability review batch 146 group A (25 Dec 2026; sql/enchants/466-review-batch146.sql).
+# Stoicism (40781): the dispel resistance went by a class mask. Paladin helpful spells and damage over time effects
+#   without a class flag were left out, and the CoA ranks and the Mystic Enchant name helpful spells and damage over
+#   time effects without a class. What the mask already covers is not counted twice.
+Write-Host "Patch: ability review batch 146 group A (Stoicism)"
+& {
+function Edit-B146A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B146A 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    , @(@'
+        AuraApplication const* application = auraTarget ? GetApplicationOfTarget(auraTarget->GetGUID()) : nullptr;
+'@, @'
+        // Wildcard (patch 55): Stoicism also covers what its class mask misses: the stock ranks every helpful Paladin
+        // spell and damage over time effect, the CoA ranks and the Mystic Enchant those of any
+        // class (review batch 146).
+        Player* const stoic = caster->GetSpellModOwner();
+        SpellInfo const* const stoicInfo = GetSpellInfo();
+        if (stoic && (stoicInfo->IsPositive() || HasEffectType(SPELL_AURA_PERIODIC_DAMAGE) ||
+            HasEffectType(SPELL_AURA_PERIODIC_LEECH) || HasEffectType(SPELL_AURA_PERIODIC_DAMAGE_PERCENT)))
+            for (AuraEffect const* effect : stoic->GetAuraEffectsByType(SPELL_AURA_ADD_FLAT_MODIFIER))
+            {
+                if (effect->GetMiscValue() != SPELLMOD_RESIST_DISPEL_CHANCE || effect->IsAffectedOnSpell(stoicInfo))
+                    continue;
+                switch (effect->GetId())
+                {
+                    case 31844: case 31845: case 53519:
+                        if (stoicInfo->SpellFamilyName == SPELLFAMILY_PALADIN)
+                            resistChance += effect->GetAmount();
+                        break;
+                    case 1131844: case 1131845: case 1153519: case 1353519:
+                        resistChance += effect->GetAmount();
+                        break;
+                    default:
+                        break;
+                }
+            }
+        AuraApplication const* application = auraTarget ? GetApplicationOfTarget(auraTarget->GetGUID()) : nullptr;
+'@)
+)
+}
+
+# Ability review batch 146, group B (25 Dec 2026). Data side: sql/enchants/466-review-batch146.sql.
+# - Glyph of Hammer of Wrath (54926): its larger critical strikes count double on targets below 20% health.
+# - Cleanse In Flames (81217): lengthens your own Holy Fire only, and never past its longest duration, for the two added
+#   helpers (1194830, 1194831) too.
+# - Branding Zeal (1571694): while its buff (1571699) is up, damage from Exorcism, Holy Shock, Hammer of Wrath and Holy
+#   Wrath sets off your Seal of Righteousness, with the seal's own damage formula.
+Write-Host "Patch 55: ability review batch 146 group B (Glyph of Hammer of Wrath, Cleanse In Flames, Branding Zeal)"
+& {
+function Edit-B146B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B146B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+                    damage = crit_bonus + damage;
+'@, @'
+                    // Wildcard (patch 55): Glyph of Hammer of Wrath counts double below 20% health (review batch 146).
+                    if (spellInfo->SpellFamilyName == SPELLFAMILY_PALADIN && (spellInfo->SpellFamilyFlags[1] & 0x80) &&
+                        victim->HasAuraState(AURA_STATE_HEALTHLESS_20_PERCENT))
+                        if (AuraEffect const* glyph = GetAuraEffect(54926, EFFECT_1))
+                            AddPct(crit_bonus, 100.0f * glyph->GetAmount() / (100.0f + glyph->GetAmount()));
+
+                    damage = crit_bonus + damage;
+'@)
+)
+Edit-B146B 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    @(@'
+    if (!aura && m_spellInfo->Id != 270663 && m_spellInfo->Id != 1589948 && m_spellInfo->Id != 986195)
+'@, @'
+    // Wildcard (patch 55): Cleanse In Flames (81217) lengthens your own Holy Fire only (review batch 146).
+    bool const cleanseInFlames = m_spellInfo->Id == 954102 || m_spellInfo->Id == 1194830 || m_spellInfo->Id == 1194831;
+    if (!aura && !cleanseInFlames &&
+        m_spellInfo->Id != 270663 && m_spellInfo->Id != 1589948 && m_spellInfo->Id != 986195)
+'@),
+    @(@'
+        else if (m_spellInfo->Id == 954102)
+'@, @'
+        else if (cleanseInFlames)
+'@)
+)
+Edit-B146B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Branding Zeal's buff (1571699): Exorcism, Holy Shock, Hammer of Wrath and Holy Wrath set off the
+// Seal of Righteousness that is up, with the formula of spell_pal_seal_of_righteousness (review batch 146).
+class spell_wcme_b146b_branding_zeal : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b146b_branding_zeal);
+
+    static constexpr uint32 SealDamage = 25742;
+
+    static uint32 ActiveSeal(Unit const* paladin)
+    {
+        // The CoA seals first: HasAura of a stock id finds the CoA copy too.
+        for (uint32 seal : { 1121084, 21084, 1120154, 20154 })
+            if (paladin->HasAura(seal))
+                return seal;
+        return 0;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        Unit const* target = eventInfo.GetProcTarget();
+        if (!damageInfo || !damageInfo->GetDamage() || !target || !target->IsAlive() || target == GetTarget())
+            return false;
+        uint32 const seal = ActiveSeal(GetTarget());
+        if (!seal)
+            return false;
+        // Exorcist's Slash is a weapon attack: a seal that answers those already struck with it.
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        SpellProcEntry const* own = sSpellMgr->GetSpellProcEntry(seal);
+        return !spell || spell->DmgClass != SPELL_DAMAGE_CLASS_MELEE || !own ||
+            !(own->ProcFlags & PROC_FLAG_DONE_SPELL_MELEE_DMG_CLASS);
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* paladin = GetTarget();
+        Unit* target = eventInfo.GetProcTarget();
+        uint32 const seal = ActiveSeal(paladin);
+        if (!seal || !target)
+            return;
+        bool const wildcardSeal = seal == 21084;
+        float const attackPower = paladin->GetTotalAttackPowerValue(BASE_ATTACK);
+        int32 holy = paladin->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY) +
+            target->SpellBaseDamageBonusTaken(SPELL_SCHOOL_MASK_HOLY);
+        if (AuraEffect const* libram = paladin->GetDummyAuraEffect(SPELLFAMILY_PALADIN, 2025, EFFECT_0))
+            holy += libram->GetAmount();
+        float const perSecond = attackPower * (wildcardSeal ? 0.0085f : 0.022f) + holy * (wildcardSeal ? 0.072f : 0.044f);
+        int32 const damage = std::max<int32>(0, int32(perSecond * paladin->GetAttackTime(BASE_ATTACK) / 1000)) +
+            (wildcardSeal ? 1 : 0);
+        paladin->CastCustomSpell(sSpellMgr->GetSpellTwinFor(SealDamage, seal), SPELLVALUE_BASE_POINT0, damage, target,
+            true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b146b_branding_zeal::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_b146b_branding_zeal::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b146b_branding_zeal);
+'@)
+)
+}
