@@ -62395,3 +62395,153 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 157 group A (25 Dec 2026). Its sql/enchants file (477) holds the data half.
+# - Reincarnation (Improved Reincarnation needs it): a Hero who knows only the CoA version (1120608) was never offered
+#   it, because the core finds that version through its twin list, which is empty on this realm.
+# - Mana Tide Totem: the CoA totem had 5 health for the same reason; both have 10 percent of the caster's. Its pulses also
+#   restore the mana of a Hero whose bar shows rage or energy, such as in a form.
+Write-Host "Patch: ability review batch 157 group A (Reincarnation, Mana Tide Totem)"
+& {
+function Edit-B157A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B157A 'core/src/server/game/Entities/Player/Player.cpp' @(
+    , @(@'
+    std::vector<uint32> const reincarnation = sSpellMgr->GetSpellAndRelatives(20608);
+'@, @'
+    // Wildcard (patch 55): the CoA version too; it uses the same resurrection, 21169 (review batch 157).
+    std::vector<uint32> reincarnation = sSpellMgr->GetSpellAndRelatives(20608);
+    reincarnation.push_back(1120608);
+'@)
+)
+Edit-B157A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    @(@'
+                        if (sSpellMgr->GetSpellTwinSource(m_spellInfo->Id) == 16190)
+'@, @'
+                        // Wildcard (patch 55): the CoA totem too (review batch 157).
+                        if (sSpellMgr->GetSpellTwinSource(m_spellInfo->Id) == 16190 || m_spellInfo->Id == 1116190)
+'@),
+    @(@'
+            && m_spellInfo->Id != 47755 && m_spellInfo->Id != 1147755 // Wildcard (patch 55): Rapture
+'@, @'
+            && m_spellInfo->Id != 47755 && m_spellInfo->Id != 1147755 // Wildcard (patch 55): Rapture
+            // Wildcard (patch 55): Mana Tide Totem's mana, for a Hero in every form and stance (review batch 157)
+            && !((m_spellInfo->Id == 39609 || m_spellInfo->Id == 1139609) && unitTarget->getClass() == CLASS_HERO)
+'@)
+)
+Edit-B157A 'core/src/server/scripts/Spells/spell_shaman.cpp' @(
+    , @(@'
+                if (unitTarget->HasActivePowerType(POWER_MANA))
+'@, @'
+                // Wildcard (patch 55): a Hero has mana in every form and stance (review batch 157).
+                if (unitTarget->HasActivePowerType(POWER_MANA) || unitTarget->getClass() == CLASS_HERO)
+'@)
+)
+}
+
+# ---- Ability review, batch 157 group B (25 Dec 2026). Its sql/enchants file (477) holds the data half.
+# - Totemic Recall: the mana (39104) also reaches a Hero whose bar shows rage or energy, such as in a form, where the
+#   text says the spell can be used. The core dropped it.
+# - Water Elemental Totem: the Greater Water Elemental casts Water Bolt (37054) every 3 sec, as the Greater Air Elemental
+#   casts Lightning Bolt (James, 7 Dec 2026). It only hit in melee.
+# - Water Shield: the charge of Resurgent Waves (1180562) named the CoA shield (1152127) only. It reaches the stock one
+#   too, and never takes the shield above the charges it can hold. Its 5% base mana (1180561) also comes on a rage or
+#   energy bar.
+# - Summons that attack your target (the Greater Water and Air Elementals and others): when it died they only looked for
+#   the target of your auto attack. They now also take the enemy you have selected, if you fight it.
+# - Mystic Enchant Darkened Touch (990006): using up Mind Shock makes your next Mind Flay shorter (990007).
+Write-Host "Patch: ability review batch 157 group B (Totemic Recall, Water Elemental Totem, Water Shield, Darkened Touch)"
+& {
+function Edit-B157B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B157B 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    @(@'
+        !((m_spellInfo->Id == 282030 || m_spellInfo->Id == 81469 || m_spellInfo->Id == 964992 ||
+'@, @'
+        // and that of Resurgent Waves (1180561; review batch 157)
+        !((m_spellInfo->Id == 282030 || m_spellInfo->Id == 81469 || m_spellInfo->Id == 964992 ||
+            m_spellInfo->Id == 1180561 ||
+'@),
+    @(@'
+            && m_spellInfo->Id != 63654 && m_spellInfo->Id != 1163654)
+'@, @'
+            // Wildcard (patch 55): Totemic Recall's mana, for a Hero in every form and stance (review batch 157)
+            && !(m_spellInfo->Id == 39104 && unitTarget->getClass() == CLASS_HERO)
+            && m_spellInfo->Id != 63654 && m_spellInfo->Id != 1163654)
+'@),
+    @(@'
+        aura = target->GetAuraOfRankedSpell(effect.MiscValue);
+    if (!aura)
+        return;
+
+    int32 const charges = int32(aura->GetCharges()) + effect.BasePoints;
+'@, @'
+        aura = target->GetAuraOfRankedSpell(effect.MiscValue);
+    // Wildcard (patch 55): Resurgent Waves names the CoA Water Shield; the stock one counts too (review batch 157).
+    bool const waterShield = effect.MiscValue == 1152127;
+    if (!aura && waterShield)
+        aura = target->GetAuraOfRankedSpell(52127, target->GetGUID());
+    if (!aura)
+        return;
+
+    int32 charges = int32(aura->GetCharges()) + effect.BasePoints;
+    if (waterShield)
+    {
+        // Resurgent Waves (1180560) adds 2 to what the shield can hold.
+        int32 const most = int32(aura->CalcMaxCharges(aura->GetCaster())) + (target->HasAura(1180560) ? 2 : 0);
+        charges = std::min(charges, std::max(most, int32(aura->GetCharges())));
+    }
+'@)
+)
+Edit-B157B 'core/src/server/coa/AscensionSummonedEffects.h' @(
+    , @(@'
+    Timed(32986, 300182, Behaviour::Attack, 0, 0),
+'@, @'
+    Timed(32986, 300182, Behaviour::Attack, 37054, 3000), // Wildcard: patch 55 (review batch 157)
+'@)
+)
+Edit-B157B 'core/src/server/coa/AscensionSummonedEffects.cpp' @(
+    , @(@'
+            victim = owner->GetVictim();
+            targetGuid = victim ? victim->GetGUID() : ObjectGuid::Empty;
+'@, @'
+            victim = owner->GetVictim();
+            // Wildcard (patch 55): without an auto attack, the enemy the player has selected and fights (review batch 157)
+            if (Player const* player = victim ? nullptr : owner->ToPlayer())
+                if (Unit* selected = player->GetSelectedUnit(); selected && selected->IsAlive() &&
+                    me->IsValidAttackTarget(selected) && owner->IsInCombatWith(selected))
+                    victim = selected;
+            targetGuid = victim ? victim->GetGUID() : ObjectGuid::Empty;
+'@)
+)
+Edit-B157B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+        owner->m_Events.AddEventAtOffset([owner]() { owner->RemoveAurasDueToSpell(WcmeB49M::MindShock); }, 0ms);
+'@, @'
+        owner->m_Events.AddEventAtOffset([owner]() { owner->RemoveAurasDueToSpell(WcmeB49M::MindShock); }, 0ms);
+        // Wildcard (patch 55): Darkened Touch (990006): the next Mind Flay is shorter (review batch 157).
+        if (owner->HasAura(990006))
+            owner->CastSpell(owner, 990007, true);
+'@)
+)
+}

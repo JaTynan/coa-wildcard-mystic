@@ -1048,12 +1048,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 87153,Quick Prayer of Healing,Uncommon,1176415,missing,,live (after restart),"new spell: casting time of Prayer of Healing, 1%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 87156,Concentrated Prayer of Healing,Uncommon,1176416,missing,,live (after restart),"new spell: mana cost of Prayer of Healing, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 87165,Focused Prayer of Healing,Uncommon,1176417,missing,,live (after restart),"new spell: bonus scaling of Prayer of Healing, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-87180,Hasty Curse of Doom,Uncommon,1176419,missing,,live (after restart),"new spell: cooldown of Curse of Doom, 3 sec",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-87182,Concentrated Curse of Doom,Uncommon,1176420,missing,,live (after restart),"new spell: mana cost of Curse of Doom, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-87184,Accurate Curse of Doom,Uncommon,1176421,missing,,live (after restart),"new spell: hit chance of Curse of Doom, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-87190,Accrual Curse of Doom,Uncommon,1176422,missing,,live (after restart),"new spell: damage over time of Curse of Doom, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-87191,Focused Curse of Doom,Uncommon,1176423,missing,,live (after restart),"new spell: bonus scaling of Curse of Doom, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-87194,Hardy Curse of Doom,Uncommon,1176424,missing,,live (after restart),"new spell: dispel resistance of Curse of Doom, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+87180,Hasty Curse of Doom,Uncommon,1176419,missing,,unverified,"new spell: cooldown of Curse of Doom, 3 sec",,009-missing-modifiers.sql; 477-review-batch157.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 157: class flag corrected: Curse of Doom only
+87182,Concentrated Curse of Doom,Uncommon,1176420,missing,,unverified,"new spell: mana cost of Curse of Doom, 5%",,009-missing-modifiers.sql; 477-review-batch157.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 157: class flag corrected: Curse of Doom only
+87184,Accurate Curse of Doom,Uncommon,1176421,missing,,unverified,"new spell: hit chance of Curse of Doom, 4%",,009-missing-modifiers.sql; 477-review-batch157.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 157: class flag corrected: Curse of Doom only
+87190,Accrual Curse of Doom,Uncommon,1176422,missing,,unverified,"new spell: damage over time of Curse of Doom, 2%",,009-missing-modifiers.sql; 477-review-batch157.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 157: class flag corrected: Curse of Doom only
+87191,Focused Curse of Doom,Uncommon,1176423,missing,,unverified,"new spell: bonus scaling of Curse of Doom, 3%",,009-missing-modifiers.sql; 477-review-batch157.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 157: class flag corrected: Curse of Doom only
+87194,Hardy Curse of Doom,Uncommon,1176424,missing,,unverified,"new spell: dispel resistance of Curse of Doom, 7%",,009-missing-modifiers.sql; 477-review-batch157.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 157: class flag corrected: Curse of Doom only
 87208,Concentrated Dampen Magic,Uncommon,1176425,missing,,live (after restart),"new spell: mana cost of Dampen Magic, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 87220,Hardy Dampen Magic,Uncommon,1176426,missing,,live (after restart),"new spell: dispel resistance of Dampen Magic, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 87283,Quick Holy Light,Uncommon,1176432,missing,,live,"new spell, named targets: casting time of Holy Light, 1%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
@@ -1231,8 +1231,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 89144,Focused Whirlwind,Uncommon,1176635,missing,,live,"new spell, named targets: bonus scaling of Whirlwind, 3%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 89161,Concentrated Levitate,Uncommon,1176636,missing,,live (after restart),"new spell: mana cost of Levitate, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 89173,Hardy Levitate,Uncommon,1176637,missing,,live (after restart),"new spell: dispel resistance of Levitate, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-89187,Concentrated Curse of Tongues,Uncommon,1176638,missing,,live (after restart),"new spell: mana cost of Curse of Tongues, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-89199,Hardy Curse of Tongues,Uncommon,1176639,missing,,live (after restart),"new spell: dispel resistance of Curse of Tongues, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+89187,Concentrated Curse of Tongues,Uncommon,1176638,missing,,unverified,"new spell: mana cost of Curse of Tongues, 5%",,009-missing-modifiers.sql; 477-review-batch157.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 157: class flag corrected: Curse of Tongues only
+89199,Hardy Curse of Tongues,Uncommon,1176639,missing,,unverified,"new spell: dispel resistance of Curse of Tongues, 7%",,009-missing-modifiers.sql; 477-review-batch157.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 157: class flag corrected: Curse of Tongues only
 89202,Powerful Hamstring,Uncommon,1176640,missing,,live (after restart),"new spell: damage of Hamstring, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 89207,Critical Hamstring,Uncommon,1176642,missing,,live (after restart),"new spell: critical strike chance of Hamstring, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 89215,Accurate Hamstring,Uncommon,1176643,missing,,live (after restart),"new spell: hit chance of Hamstring, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
@@ -1781,7 +1781,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 95617,Brutal Hammer of Wrath,Uncommon,1177904,missing,,live (after restart),"new spell: critical strike damage of Hammer of Wrath, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 95618,Accurate Hammer of Wrath,Uncommon,1177905,missing,,live (after restart),"new spell: hit chance of Hammer of Wrath, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 95625,Focused Hammer of Wrath,Uncommon,1177906,missing,,live (after restart),"new spell: bonus scaling of Hammer of Wrath, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-95654,Hardy Water Shield,Uncommon,1177907,missing,,live (after restart),"new spell: dispel resistance of Water Shield, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+95654,Hardy Water Shield,Uncommon,1177907,missing,,unverified,"new spell: dispel resistance of Water Shield, 7%",,009-missing-modifiers.sql; 477-review-batch157.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 157: class flag corrected: Water Shield only
 95668,Concentrated Moonkin Form,Uncommon,1177908,missing,,live (after restart),"new spell: mana cost of Moonkin Form, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 95732,Hardy Righteous Fury,Uncommon,1177909,missing,,live (after restart),"new spell: dispel resistance of Righteous Fury, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 95746,Concentrated Greater Blessing of Might,Uncommon,1177910,missing,,live (after restart),"new spell: mana cost of Greater Blessing of Might, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
@@ -2618,7 +2618,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982118,Dark Torment,Rare,1178883,standard,,unverified,,,469-review-batch149.sql,,review batch 149: was dead: Black Arrow +6% per stack
 852229,Dark Transfusion,Rare,404689,teaches-ok,,working (audit),,,,,
 274178,Dark Winter,Epic,201035,standard,,working (audit),,,,,
-990006,Darkened Touch,Epic,1235069,standard,,working (audit),,,,,
+990006,Darkened Touch,Epic,1235069,standard,,unverified,,,477-review-batch157.sql,,review batch 157: damage and Mind Shock from Mind Flay on a target with your Curse of Agony; shorter Mind Flay with the build
 915308,Darkness,Rare,1175718,standard,,working (audit),,,,,
 1315310,Darkness,Rare,1013700,standard,,working (audit),,,,,
 299982,Darkwing Volley,Epic,404166,standard,,unverified,,,435-review-batch115.sql,,review batch 115: counts Black Widow Strike
@@ -2882,7 +2882,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1363650,Divinity,Rare,1013981,standard,,unverified,review batch 99: idle while the talent is known (its healing done was added on top); needs the build,,418-review-batch99.sql; patches/55-talent-fixes.ps1,,
 270561,Dominant Word: Shield,Epic,201426,standard,,unverified,,,438-review-batch118.sql,,review batch 118: copies of Penance and Holy Fire count; needs the build
 979721,Don't Make Me Angry,Rare,1178730,standard,,working (audit),,,,,
-1180490,Doomcaller's Wrath,Epic,201455,standard,,working (audit),,,,,
+1180490,Doomcaller's Wrath,Epic,201455,standard,,unverified,,,477-review-batch157.sql,,review batch 157: stock Curse of Doom ranks added
 271596,Doomhammer's Fury,Epic,200751,standard,,working (audit),,,,,
 982834,Doppelganger,Epic,132622,standard,,working (audit),,,,,
 1588513,Doppelganger,Rare,201304,standard,,working (audit),,,,,
@@ -3210,7 +3210,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1316164,Elemental Focus,Rare,1013716,standard,,unverified,,,474-review-batch154.sql,,review batch 154: needs a critical strike now
 1360188,Elemental Fury,Rare,1013975,standard,,working (audit),,,,,
 277175,Elemental Fusion,Epic,202311,standard,,unverified,"review batch 47: CoA Shock ranks, +5% per stack vs monsters; per-Shock 10 sec timers with the build",,365-review-batch47.sql; patches/55-talent-fixes.ps1,,
-1181210,Elemental Harmony,Epic,201606,standard,,working (audit),,,,,
+1181210,Elemental Harmony,Epic,201606,standard,,unverified,,,477-review-batch157.sql,,review batch 157: any heal that brings a hurt ally to full health counts; 3 charges
 1134981,Elemental Mastery,Legendary,1013888,standard,,working (audit),,,,,
 1181200,Elemental Momentum,Epic,201605,standard,,unverified,,,474-review-batch154.sql,,review batch 154: Lightning Bolt critical strike chance linked
 1328998,Elemental Warding,Rare,1013854,standard,,working (audit),,,,,
@@ -4316,7 +4316,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 914911,Healing Prayers,Rare,1175713,standard,,working (audit),,,,,
 966069,Healing Shields,Rare,1178542,standard,,working (audit),,,,,
 1180570,Healing Tide,Epic,201513,standard,,unverified,,,476-review-batch156.sql,,"review batch 156: Both totem versions, spell power on the pulse; doubled healing and the 20 sec cooldown after the build"
-929206,Healing Way,Rare,1175816,standard,,working (audit),,,,,
+929206,Healing Way,Rare,1175816,standard,,unverified,,,477-review-batch157.sql,,"review batch 157: raises only the heals it names, by 2 percent"
 850216,Heartchill,Epic,405214,teaches-ok,,working (audit),,,,,
 1567541,Heating Up!,Epic,200857,standard,,unverified,,,442-review-batch122.sql,,review batch 122: the mark counts Fire damage of every class (file 442)
 270428,Heating Up!,Epic,201420,standard,,working (audit),,,,,
@@ -5337,7 +5337,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979771,Restorative Medicine,Epic,1178758,standard,,unverified,,,455-review-batch135.sql,,review batch 135: review batch 135: Wild Growth puts Rejuvenation on targets with your Abolish Poison (needs build)
 980052,Restorative Shadows,Rare,1178767,standard,,working (audit),,,,,
 1316206,Restorative Totems,Rare,1013718,standard,,unverified,,,424-review-batch105.sql,,review batch 105: fixed (file 424)
-1180560,Resurgent Waves,Epic,201511,scripted,,working (audit),,,,,
+1180560,Resurgent Waves,Epic,201511,scripted,,unverified,,,477-review-batch157.sql,,"review batch 157: charge reaches the stock Water Shield, capped; mana in every form (needs the build)"
 982108,Retaliatory Justice,Rare,1178874,standard,,working (audit),,,,,
 1134991,Retribution Mastery,Legendary,1013896,standard,,working (audit),,,,,
 1180680,Revengeful Block,Epic,201532,standard,,unverified,,,433-review-batch113.sql; 435-review-batch115.sql,,review batch 113: counts the elemental Revenges; review batch 115: counts Blind Revenge
@@ -5755,7 +5755,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 100477,Subtle Corruption,Uncommon,1178271,standard,,working (audit),,,,,
 100987,Subtle Crusader Strike,Uncommon,1178367,standard,,working (audit),,,,,
 100560,Subtle Curse of Agony,Uncommon,1178286,standard,,working (audit),,,,,
-100507,Subtle Curse of Doom,Uncommon,1178278,standard,,working (audit),,,,,
+100507,Subtle Curse of Doom,Uncommon,1178278,standard,,unverified,,,477-review-batch157.sql,,review batch 157: class flag corrected: Curse of Doom only
 100913,Subtle Deadly Throw,Uncommon,1178347,standard,,working (audit),,,,,
 100767,Subtle Death Coil,Uncommon,1178320,standard,,working (audit),,,,,
 100883,Subtle Devastate,Uncommon,1178341,standard,,working (audit),,,,,
@@ -5934,7 +5934,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 86471,Taunting Corruption,Uncommon,1176322,standard,,working (audit),,,,,
 97771,Taunting Crusader Strike,Uncommon,1178130,standard,,working (audit),,,,,
 88215,Taunting Curse of Agony,Uncommon,1176533,standard,,working (audit),,,,,
-87173,Taunting Curse of Doom,Uncommon,1176418,standard,,working (audit),,,,,
+87173,Taunting Curse of Doom,Uncommon,1176418,standard,,unverified,,,477-review-batch157.sql,,review batch 157: class flag corrected: Curse of Doom only
 95841,Taunting Deadly Throw,Uncommon,1177919,standard,,working (audit),,,,,
 92040,Taunting Death Coil,Uncommon,1177558,standard,,working (audit),,,,,
 95061,Taunting Devastate,Uncommon,1177844,standard,,working (audit),,,,,
@@ -6074,8 +6074,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1316305,Thundering Strikes,Rare,1013730,standard,,working (audit),,,,,
 852044,Thunderlizard Bite,Rare,404504,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mongoose Bite (batch 114)
 850052,Thunderwave,Rare,203484,teaches-ok,,working (audit),,,,,
-916179,Tidal Focus,Rare,1175727,standard,,working (audit),,,,,
-1316217,Tidal Focus,Rare,1013720,standard,,working (audit),,,,,
+916179,Tidal Focus,Rare,1175727,standard,,unverified,,,477-review-batch157.sql,,review batch 157: Downpour counts too
+1316217,Tidal Focus,Rare,1013720,standard,,unverified,,,477-review-batch157.sql,,review batch 157: Downpour counts too
 916194,Tidal Mastery,Rare,1175730,standard,,working (audit),,,,,
 1316221,Tidal Mastery,Rare,1013721,standard,,working (audit),,,,,
 954074,Tidecaller,Legendary,1178437,standard,,working (audit),,,,,
@@ -6083,7 +6083,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 271820,Tidecaller's Grace,Epic,200771,standard,,unverified,"review batch 55: nothing raised periodic heals; with the build each stack of your Tidecaller's Boon on the target adds 30% to your periodic heals on it (needs the Boon)",,373-review-batch55.sql; patches/55-talent-fixes.ps1,,
 978744,Tides of Battle,Epic,1178715,standard,,unverified,"review batch 56: Ebb came from every melee ability; with the build Sinister Strike grants Ebb at 90% energy or more and Flow below, never both, and Ebb drains energy",,374-review-batch56.sql; patches/55-talent-fixes.ps1,,
 284048,Tides of Battle,Epic,202145,standard,,unverified,"review batch 56: Ebb came from every melee ability; with the build Sinister Strike grants Ebb at 90% energy or more and Flow below, never both, and Ebb drains energy",,374-review-batch56.sql; patches/55-talent-fixes.ps1,,
-1180920,Tides of Restoration,Epic,201571,standard,,working (audit),,,,,
+1180920,Tides of Restoration,Epic,201571,standard,,unverified,,,477-review-batch157.sql,,review batch 157: stock Lesser Healing Wave and Chain Heal count; one Healing Wave uses the buff up
 984376,Tidewaters,Epic,200027,standard,,working (audit),,,,,
 286316,Tidewaters,Epic,202266,standard,,working (audit),,,,,
 1181110,Tiger's Instinct,Epic,201598,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: stock and elemental Claw, Mangle (Cat), Swipe (Cat) and all Tiger's Fury versions count"

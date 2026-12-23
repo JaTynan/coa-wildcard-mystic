@@ -999,3 +999,58 @@ def healing_stream_rank_heal(heal_spell):
 
 
 TEXTS.update({spell: {170: healing_stream_rank_heal(heal)} for spell, heal in HEALING_STREAM_RANK_HEAL.items()})
+
+# Review batch 157 group A. The CoA Healing Wave and Lesser Healing Wave gave 96% and 48% of bonus healing at every rank. The
+# core's rows and the client's own spell data say 23.1%, 51%, 94%, 149.1%, then 161.1%, and 80.7%; the server keeps those.
+# Healing Wave ranks 1 to 4 also lose the core's penalty for spells learned before level 20 (71.25%, 52.5%, 30% and 7.5%).
+COA_HEALING_WAVE_SHARES = {1100331: '0.0664', 1100332: '0.2423', 1100547: '0.658', 1100913: '1.379'}
+COA_HEALING_WAVE_SHARES.update({spell: '1.611' for spell in (
+    1100939, 1100959, 1108005, 1110395, 1110396, 1125357, 1125391, 1125396, 1149272, 1149273)})
+COA_LESSER_HEALING_WAVE_SHARES = {1108004: '0.807', 1108008: '0.807', 1108010: '0.807'}
+COA_LESSER_HEALING_WAVE_SHARES.update({spell: '0.8057' for spell in (
+    1110466, 1110467, 1110468, 1125420, 1149275, 1149276)})
+
+
+def healing_wave_share(old, new):
+    return lambda client_text: replace_once(client_text, f'$BH*{old}', f'$BH*{new}')
+
+
+TEXTS.update({spell: {170: healing_wave_share('0.96', share)} for spell, share in COA_HEALING_WAVE_SHARES.items()})
+TEXTS.update({spell: {170: healing_wave_share('0.48', share)} for spell, share in COA_LESSER_HEALING_WAVE_SHARES.items()})
+
+# The CoA Chain Heal and Riptide: the same fault. Their first heal gets 134.28% (text 80%) and 40.2% (text 23.8%).
+TEXTS.update({spell: {170: healing_wave_share('0.8', '1.3428')} for spell in (
+    1101064, 1110622, 1110623, 1125422, 1125423, 1155458, 1155459)})
+TEXTS.update({spell: {170: healing_wave_share('0.238', '0.402')} for spell in (1161295, 1161299, 1161300, 1161301)})
+
+# Mana Spring Totem, both versions: the text took its range (30 yards) from an unused spell; the buff itself reaches 50
+# yards, like the other totem buffs.
+MANA_SPRING_RANGES = {5675: (52031, 5677), 10495: (52033, 10491), 10496: (52034, 10493), 10497: (52035, 10494),
+                      25570: (52036, 25569), 58771: (58778, 58775), 58773: (58779, 58776), 58774: (58780, 58777)}
+MANA_SPRING_RANGES.update({totem + 1100000: (old + 1100000, new + 1100000)
+                           for totem, (old, new) in tuple(MANA_SPRING_RANGES.items())})
+
+
+def mana_spring_range(old, new):
+    return lambda client_text: replace_once(client_text, f'${old}a1', f'${new}a1')
+
+
+TEXTS.update({totem: {170: mana_spring_range(old, new)} for totem, (old, new) in MANA_SPRING_RANGES.items()})
+
+
+# Mana Tide Totem, the CoA version: its pulse gives 6% (7% with the glyph); the text read the stock pulse, 5%.
+def coa_mana_tide_share(client_text):
+    return replace_once(client_text, '$<mana>%', '$?s55441[${$1116191m1+1}][${$1116191m1}]%')
+
+
+TEXTS[1116190] = {170: coa_mana_tide_share}
+
+# Review batch 157 group B.
+# Amplify Curse, all versions: the game keeps every global cooldown at 1 sec or more, so Curse of Weakness (stock, 1 sec)
+# gains nothing.
+def amplify_curse_floor(client_text):
+    return replace_once(client_text, '}.1 sec.', '}.1 sec, down to 1 sec at the lowest.')
+
+
+TEXTS.update({18288: {170: amplify_curse_floor}, 1118288: {170: amplify_curse_floor, 187: amplify_curse_floor},
+    1318288: {170: amplify_curse_floor, 187: amplify_curse_floor}})
