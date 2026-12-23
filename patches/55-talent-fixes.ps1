@@ -57396,3 +57396,440 @@ Edit-B139B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 140 group A (25 Dec 2026). Its sql/enchants file (460) holds the data half.
+# - Clearcasting (Arcane Concentration): one spell uses it up now (file 460). A spell already being cast when it comes was
+#   paid for, so it no longer uses it. The CoA one names mana only: energy and rage costs stay as they are under it.
+#   Spell Slinger's burst waited for a charge that is already gone when it looks; it goes off when the last one is used.
+# - A buff that makes the next spell free (both Clearcastings, Infused Arcane Shot's, the three Power Wells) makes it free
+#   while something else raises costs too. The percentages add up, so Arcane Power left 20% to pay and kept the charge.
+#   A Power Well's buff is used up only by a spell that it paid for.
+# - Stay Frosty (Mystic Enchant 1583513): Deep Freeze gives one charge of Fingers of Frost.
+# - Wing Clip, CoA copy: it only slows; its hit needs a Savagery enchant, as its text says.
+# - Wyvern Sting, CoA copy: its text has no 6 second limit on players, so only the general limit of 10 seconds counts.
+# - Amplify Magic: usable in every form, Tree of Wrath included.
+# - Arcane Focus: the stock talent's penetration grows with your level at once, not at the next login.
+# - Glyph of Arcane Barrage: restores 5% of your missing mana; it gave 5% of your maximum mana.
+# - Resonant Barrage: the Arcane Blast it helps gives one more charge for each stack.
+# - Arcane Cascade: Arcane Blast on a target with your Arcane Charge puts it on enemies near that target too.
+Write-Host "Patch: ability review batch 140 group A (Clearcasting, Wing Clip, Wyvern Sting, Amplify Magic, Arcane Barrage enchants)"
+& {
+function Edit-B140A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B140A 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    @(@'
+    // Wildcard (patch 55): Combat Readiness's text makes it usable in any form.
+'@, @'
+    // Wildcard (patch 55): Amplify Magic's text makes it usable in any form (review batch 140).
+    if (Id == 1008)
+        return SPELL_CAST_OK;
+    // Wildcard (patch 55): Combat Readiness's text makes it usable in any form.
+'@),
+    @(@'
+    float powerCostMultiplier = caster->GetFloatValue(static_cast<uint16>(UNIT_FIELD_POWER_COST_MULTIPLIER) + school);
+'@, @'
+    float powerCostMultiplier = caster->GetFloatValue(static_cast<uint16>(UNIT_FIELD_POWER_COST_MULTIPLIER) + school);
+    // Wildcard (patch 55): the CoA Clearcasting pays for mana only (review batch 140).
+    if (PowerType != POWER_MANA && caster->IsPlayer())
+        if (AuraEffect const* clearcasting = caster->GetAuraEffect(1112536, EFFECT_0); clearcasting &&
+            clearcasting->GetAuraType() == SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT &&
+            (clearcasting->GetMiscValue() & (1 << school)))
+            powerCostMultiplier -= float(clearcasting->GetAmount()) / 100.0f;
+'@),
+    @(@'
+    powerCost = int32(powerCost * (1.0f + powerCostMultiplier));
+'@, @'
+    // Wildcard (patch 55): what one of these buffs pays for is free, whatever else raises costs (review batch 140).
+    if (caster->IsPlayer())
+        for (AuraEffect const* pays : caster->GetAuraEffectsByType(SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT))
+            switch (pays->GetId())
+            {
+                case 1112536:
+                    if (PowerType != POWER_MANA)
+                        break;
+                    [[fallthrough]];
+                case 12536: case 1586519: case 1582822: case 1582864: case 1582906:
+                    if (pays->GetMiscValue() & (1 << school))
+                        return 0;
+                    break;
+                default:
+                    break;
+            }
+    powerCost = int32(powerCost * (1.0f + powerCostMultiplier));
+'@)
+)
+Edit-B140A 'core/src/server/game/Spells/SpellMgr.cpp' @(
+    , @(@'
+                // Wyvern Sting
+                if (spellproto->SpellFamilyFlags[1] & 0x1000)
+'@, @'
+                // Wyvern Sting
+                // Wildcard (patch 55): the CoA ranks have no limit of their own in their text (review batch 140).
+                if ((spellproto->SpellFamilyFlags[1] & 0x1000) && !(spellproto->Id >= 1100000 && spellproto->Id < 1200000))
+'@)
+)
+Edit-B140A 'core/src/server/scripts/Spells/spell_mage.cpp' @(
+    @(@'
+            if (GetTarget()->HasAura(SPELL_MAGE_MISSILE_BARRAGE_PROC))
+                return false;
+
+        return true;
+'@, @'
+            if (GetTarget()->HasAura(SPELL_MAGE_MISSILE_BARRAGE_PROC))
+                return false;
+
+        // Wildcard (patch 55): a spell that was paid for does not use up Clearcasting (review batch 140).
+        if (Spell const* spell = eventInfo.GetProcSpell(); spell && spell->GetPowerCost() > 0)
+            return false;
+
+        return true;
+'@),
+    @(@'
+        if (!owner || !owner->IsPlayer() || !owner->HasAura(270804) || GetAura()->GetCharges() != 1)
+'@, @'
+        // Wildcard (patch 55): the charge is already taken when this runs (review batch 140).
+        if (!owner || !owner->IsPlayer() || !owner->HasAura(270804) || GetAura()->GetCharges() > 0)
+'@)
+)
+Edit-B140A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Wing Clip, Arcane Focus and the enchants of Arcane Barrage and Arcane Explosion (review batch 140).
+namespace WcmeB140A
+{
+    constexpr uint32 Savagery[] = { 1583468, 283045, 414020 };
+    constexpr uint32 ArcaneFocusRanks[] = { 26806, 26807, 26808 };
+    constexpr float ChargeSpreadYards = 5.0f;
+}
+
+// Wing Clip, CoA copy (1102974): a slow alone; the hit comes from a Savagery enchant.
+class spell_wcme_b140a_wing_clip : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b140a_wing_clip);
+
+    void HandleDamage(SpellEffIndex effIndex)
+    {
+        for (uint32 enchant : WcmeB140A::Savagery)
+            if (GetCaster()->HasAura(enchant))
+                return;
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b140a_wing_clip::HandleDamage, EFFECT_1,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// Glyph of Arcane Barrage (1155383): a share of the missing mana.
+class spell_wcme_b140a_missing_mana : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b140a_missing_mana);
+
+    void HandleEnergize(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* target = GetHitUnit();
+        if (!target || !target->IsAlive())
+            return;
+        uint32 const maximum = target->GetMaxPower(POWER_MANA);
+        uint32 const current = target->GetPower(POWER_MANA);
+        if (current >= maximum)
+            return;
+        if (uint32 const gain = CalculatePct(maximum - current, GetEffectValue()))
+            GetCaster()->EnergizeBySpell(target, GetSpellInfo()->Id, gain, POWER_MANA);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_b140a_missing_mana::HandleEnergize, EFFECT_0,
+            SPELL_EFFECT_ENERGIZE_PCT);
+    }
+};
+
+// Resonant Barrage (1572846): the Arcane Blast that uses it up gives one more of its own charges for each stack.
+class spell_wcme_b140a_resonant_barrage : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b140a_resonant_barrage);
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* blast = eventInfo.GetSpellInfo();
+        if (!blast || blast->SpellFamilyName != SPELLFAMILY_MAGE || !(blast->SpellFamilyFlags[0] & 0x20000000))
+            return;
+        Unit* owner = GetTarget();
+        uint8 const stacks = GetStackAmount();
+        for (SpellEffectInfo const& effect : blast->Effects)
+        {
+            SpellInfo const* charge = effect.TriggerSpell ? sSpellMgr->GetSpellInfo(effect.TriggerSpell) : nullptr;
+            if (!charge || charge->SpellFamilyName != SPELLFAMILY_MAGE || !(charge->SpellFamilyFlags[2] & 0xC))
+                continue;
+            for (uint8 i = 0; i < stacks; ++i)
+                owner->CastSpell(owner, charge->Id, true);
+            return;
+        }
+    }
+
+    void Register() override
+    {
+        OnProc += AuraProcFn(spell_wcme_b140a_resonant_barrage::HandleProc);
+    }
+};
+
+// Arcane Cascade (1181141): another Arcane Blast on a target with your Arcane Charge puts it on the fighting enemies
+// near that target.
+class spell_wcme_b140a_arcane_charge : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b140a_arcane_charge);
+
+    void HandleReapply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetTarget();
+        if (!caster)
+            return;
+        std::list<Unit*> enemies;
+        Acore::AnyUnfriendlyUnitInObjectRangeCheck check(target, caster, WcmeB140A::ChargeSpreadYards);
+        Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(target, enemies, check);
+        Cell::VisitObjects(target, searcher, WcmeB140A::ChargeSpreadYards);
+        for (Unit* enemy : enemies)
+            if (enemy != target && enemy->IsInCombat() && !enemy->HasAura(GetId(), caster->GetGUID()) &&
+                caster->IsValidAttackTarget(enemy))
+                caster->CastSpell(enemy, GetId(), true);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b140a_arcane_charge::HandleReapply, EFFECT_0,
+            SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAPPLY);
+    }
+};
+
+// The free cast of a Power Well (1582822, 1582864, 1582906) and of Infused Arcane Shot (1586519): a spell that was paid
+// for does not use it up.
+class spell_wcme_b140a_free_cast : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b140a_free_cast);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        return spell && spell->GetPowerCost() <= 0;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b140a_free_cast::CheckProc);
+    }
+};
+
+// Stay Frosty (1583513): casting Deep Freeze gives one charge of Fingers of Frost. Added without a cast, so that it does
+// not take the stacks away as the talent's own trigger does.
+class spell_wcme_b140a_stay_frosty : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b140a_stay_frosty);
+
+    static constexpr uint32 Fingers = 74396;
+    static constexpr uint8 MaxCharges = 2;
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST) || !spell ||
+            spell->SpellFamilyName != SPELLFAMILY_MAGE || !spell->SpellName[LOCALE_enUS] ||
+            std::string_view(spell->SpellName[LOCALE_enUS]) != "Deep Freeze")
+            return;
+        Unit* owner = GetTarget();
+        if (Aura* fingers = owner->GetAura(Fingers))
+        {
+            fingers->SetCharges(std::min<uint8>(fingers->GetCharges() + 1, MaxCharges));
+            fingers->RefreshDuration();
+        }
+        else if (Aura* fresh = owner->AddAura(Fingers, owner))
+            fresh->SetCharges(1);
+    }
+
+    void Register() override
+    {
+        OnProc += AuraProcFn(spell_wcme_b140a_stay_frosty::HandleProc);
+    }
+};
+
+// Arcane Focus (stock): its penetration follows the level at once.
+class wcme_b140a_levels : public PlayerScript
+{
+public:
+    wcme_b140a_levels() : PlayerScript("wcme_b140a_levels", { PLAYERHOOK_ON_LEVEL_CHANGED }) { }
+
+    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override
+    {
+        for (uint32 rank : WcmeB140A::ArcaneFocusRanks)
+            if (Aura* focus = player->GetAura(rank))
+                focus->RecalculateAmountOfEffects();
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b140a_wing_clip);
+    RegisterSpellScript(spell_wcme_b140a_missing_mana);
+    RegisterSpellScript(spell_wcme_b140a_resonant_barrage);
+    RegisterSpellScript(spell_wcme_b140a_arcane_charge);
+    RegisterSpellScript(spell_wcme_b140a_free_cast);
+    RegisterSpellScript(spell_wcme_b140a_stay_frosty);
+    new wcme_b140a_levels();
+'@)
+)
+}
+
+# ---- Ability review, batch 140 group B (25 Dec 2026). Its sql/enchants file (460) holds the data half.
+# - Arcane Power (12042): its 20% higher cost is for mana, as its text says. It also raised the rage, energy and runic power
+#   cost of magic abilities, which a Hero can hold next to it.
+# - Arcane Stability: the mana cost cut (stock 11237, 12463) reaches every Arcane mage spell; file 460 widens the class mask,
+#   and the spells without a class flag of their own (Arcane Ward, Ritual of Refreshment) are named here. The Reborn talent
+#   (1111237 and its ranks) and the Mystic Enchant (1316770) name any Arcane spell for their pushback, of every class.
+# - Arcane Subtlety: the protection from dispels went by one class flag, which Arcane Brilliance, Invisibility, Alter Time,
+#   Blazing Barrier, Frost Bomb and others do not have. Stock (11210, 12592): helpful mage spells and mage damage over
+#   time; the Reborn talent (1111210, 1112592) and the Mystic Enchant (1312592) name no class, so every class counts.
+# - Magic Attunement (Mystic Enchant 1312606): its 6 yards more range name "Arcane spells" of no class, but went by mage
+#   class flags. Every ranged Arcane spell gets it. The helpers of file 460 (1194472 to 1194476) tell the game client, so
+#   they add nothing here themselves.
+# - Dampen Magic (604): usable in the Tree of Wrath form too, as its text allows any shapeshift.
+# - Blink of the Warden (1567110): the mirror image looks like you.
+Write-Host "Patch: ability review batch 140 group B (Arcane Power, Arcane Stability, Arcane Subtlety, Magic Attunement, Blink of the Warden)"
+& {
+function Edit-B140B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B140B 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    @(@'
+    // Wildcard (patch 55): Mycelial Ring's tooltip makes every rank usable in any form.
+'@, @'
+    // Wildcard (patch 55): Dampen Magic's text makes it usable in any form (review batch 140).
+    if (Id == 604)
+        return SPELL_CAST_OK;
+    // Wildcard (patch 55): Mycelial Ring's tooltip makes every rank usable in any form.
+'@),
+    @(@'
+    float powerCostMultiplier = caster->GetFloatValue(static_cast<uint16>(UNIT_FIELD_POWER_COST_MULTIPLIER) + school);
+'@, @'
+    float powerCostMultiplier = caster->GetFloatValue(static_cast<uint16>(UNIT_FIELD_POWER_COST_MULTIPLIER) + school);
+    // Wildcard (patch 55): Arcane Power raises mana costs only (review batch 140).
+    if (PowerType != POWER_MANA && caster->IsPlayer())
+        if (AuraEffect const* arcanePower = caster->GetAuraEffect(12042, EFFECT_1); arcanePower &&
+            arcanePower->GetAuraType() == SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT &&
+            (arcanePower->GetMiscValue() & (1 << school)))
+            powerCostMultiplier -= float(arcanePower->GetAmount()) / 100.0f;
+'@)
+)
+Edit-B140B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+#include "PassiveAI.h"
+// Wildcard (patch 55): Arcane Stability and Arcane Subtlety reach what their texts name (review batch 140).
+namespace WcmeB140B
+{
+bool IsArcaneSpell(SpellInfo const* spell)
+{
+    return (spell->GetSchoolMask() & SPELL_SCHOOL_MASK_ARCANE) != 0;
+}
+
+bool IsHelpfulOrDot(SpellInfo const* spell)
+{
+    return spell->IsPositive() || spell->HasAura(SPELL_AURA_PERIODIC_DAMAGE) ||
+        spell->HasAura(SPELL_AURA_PERIODIC_DAMAGE_PERCENT) || spell->HasAura(SPELL_AURA_PERIODIC_LEECH);
+}
+
+bool HasRange(SpellInfo const* spell)
+{
+    return spell->RangeEntry && !(spell->RangeEntry->Flags & SPELL_RANGE_MELEE) &&
+        (spell->RangeEntry->RangeMax[0] > 0.0f || spell->RangeEntry->RangeMax[1] > 0.0f);
+}
+}
+
+class wcme_b140b_arcane_talents : public GlobalScript
+{
+public:
+    wcme_b140b_arcane_talents() : GlobalScript("wcme_b140b_arcane_talents", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (!affect || !check || !mod)
+            return;
+        if (mod->op == SPELLMOD_RANGE)
+        {
+            // Magic Attunement (1312606); its helpers only tell the game client which class flags reach further.
+            if (affect->Id >= 1194472 && affect->Id <= 1194476)
+                affected = false;
+            else if (!affected && affect->Id == 1312606)
+                affected = WcmeB140B::IsArcaneSpell(check) && WcmeB140B::HasRange(check);
+            return;
+        }
+        if (affected)
+            return;
+        bool const mage = check->SpellFamilyName == SPELLFAMILY_MAGE;
+        if (mod->op == SPELLMOD_COST)
+        {
+            if (mage && (affect->Id == 11237 || affect->Id == 12463))
+                affected = WcmeB140B::IsArcaneSpell(check);
+        }
+        else if (mod->op == SPELLMOD_NOT_LOSE_CASTING_TIME)
+        {
+            if (affect->Id == 1111237 || affect->Id == 1112463 || affect->Id == 1112464 || affect->Id == 1316770)
+                affected = WcmeB140B::IsArcaneSpell(check);
+        }
+        else if (mod->op == SPELLMOD_RESIST_DISPEL_CHANCE)
+        {
+            if ((mage && (affect->Id == 11210 || affect->Id == 12592)) || affect->Id == 1111210 ||
+                affect->Id == 1112592 || affect->Id == 1312592)
+                affected = WcmeB140B::IsHelpfulOrDot(check);
+        }
+    }
+};
+
+// Blink of the Warden's mirror image takes its owner's looks; its two auras (file 460) hold it in place and draw the spell.
+struct npc_wcme_b140b_warden_image : public NullCreatureAI
+{
+    npc_wcme_b140b_warden_image(Creature* creature) : NullCreatureAI(creature) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        if (Unit* owner = summoner ? summoner->ToUnit() : nullptr)
+            owner->CastSpell(me, 45204, true);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b140b_arcane_talents();
+    RegisterCreatureAI(npc_wcme_b140b_warden_image);
+'@)
+)
+}
