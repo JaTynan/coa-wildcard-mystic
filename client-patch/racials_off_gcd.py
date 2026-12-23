@@ -33,7 +33,7 @@ from mpqwrite import write_mpq
 import racials
 import custom_spells
 from racials import OFF_GCD, cooldowns, movable, off_gcd, text, values
-from forms_qol import usable_in_forms, usable_in_metamorphosis, usable_while_mounted
+from forms_qol import usable_in_forms, usable_in_metamorphosis, usable_in_shadow_dance, usable_while_mounted
 
 args = sys.argv[1:]
 icon_files = []
@@ -106,8 +106,9 @@ def spell_text(spell, col):
 
 
 spells = Dbc(args[0])
-rows = [custom_spells.with_icon(usable_in_metamorphosis(usable_while_mounted(usable_in_forms(values(movable(cooldowns(
-    off_gcd(spells.rows[spell])))))), spells.rows)) for spell in sorted(spells.rows) if spell not in custom_spells.SPELLS]
+rows = [custom_spells.with_icon(usable_in_metamorphosis(usable_in_shadow_dance(usable_while_mounted(usable_in_forms(
+    values(movable(cooldowns(off_gcd(spells.rows[spell]))))))), spells.rows)) for spell in sorted(spells.rows)
+    if spell not in custom_spells.SPELLS]
 rows += [custom_spells.row(spell, spells.fields) for spell in sorted(custom_spells.SPELLS)]  # our buff icons
 write_dbc('Spell.dbc', rows, spells.fields, lambda rec, col: custom_spells.string_of(rec[0], col)
           if rec[0] in custom_spells.SPELLS else spell_text(rec[0], col))

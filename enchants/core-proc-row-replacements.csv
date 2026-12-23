@@ -193,3 +193,4 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 1151698,Honor Among Thieves,0x0,33,0x55550,33,33,"replaced 25 Dec (file 472): reason in that file; restored by 000-reset",
 1151700,Honor Among Thieves,0x0,66,0x55550,66,66,"replaced 25 Dec (file 472): reason in that file; restored by 000-reset",
 1151701,Honor Among Thieves,0x0,100,0x55550,100,100,"replaced 25 Dec (file 472): reason in that file; restored by 000-reset",
+-51708,Slaughter from the Shadows,0x10110,0,0x11110,0,100,"replaced 25 Dec (file 473): reason in that file; restored by 000-reset",
