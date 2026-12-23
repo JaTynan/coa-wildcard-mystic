@@ -16,6 +16,8 @@
 -- (1504646) works since sql 422.
 -- Nor does Healing Rain (1398222, 22 Dec 2026): 2304833 is only the hidden heal of one tick, and its own Healing Rain
 -- (2304861) works.
+-- Nor does the Legendary Frost Bomb (954262, 25 Dec 2026): 954270 is only the hidden explosion, with no cooldown, and its own
+-- Frost Bomb (954263) works since sql 462.
 INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
 (983635, 983636, 'Aftershock: teaches working Tectonic Shockwave 983636 (transform)'),
 (954081, 954082, 'Deconstruction: teaches working Deconstruct 954082 (transform)'),
@@ -31,7 +33,6 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 (850145, 280822, 'Waves of Time: teaches working Waves of Time 280822 (teaches, instead of broken 280820)'),
 (1398215, 2304815, 'Bloodbath: teaches working Bloodbath 2304815 (teaches, instead of broken 2304814)'),
 (1398164, 886, 'Enslave Demon: teaches working Enslave Demon 886 (teaches, instead of broken 1100896)'),
-(954262, 954270, 'Frost Bomb: teaches working Frost Bomb 954270 (teaches, instead of broken 954263)'),
 (1590912, 1569559, 'Frost Bomb: teaches working Frost Bomb 1569559 (teaches, instead of broken 1569556)'),
 (1569697, 954360, 'Hydromancer: Water Bolt: teaches working Water Bolt 954360 (teaches, instead of broken 1569703)'),
 (1398220, 2304837, 'Raging Blow: teaches working Raging Blow 2304837 (teaches, instead of broken 2304878)'),

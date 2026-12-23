@@ -294,7 +294,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852322,Fire Storm,Rare,404782,teaches-needs-code,teaches a broken spell,unverified,"review batch 84: the hidden hit spell the enchant also gave is gone; it teaches only the real spell. Data only (402, 008).",,402-review-batch84.sql; patches/55-talent-fixes.ps1,,
 92580,Flesh Hook,Epic,132717,teaches-needs-code,teaches a broken spell,unverified,"review batch 45: now teaches its own Flesh Hook 92583 (0.2 AP/SP, refuses players with the build)",,363-review-batch45.sql; patches/55-talent-fixes.ps1,,
 1398255,Focus Magic,Rare,200163,teaches-needs-code,teaches a broken spell,unverified,teaches its own spell again; file 008 line removed,,422-review-batch103.sql,,"review batch 103: teaches its own Focus Magic (1504646), which now has its script and proc row (live after a restart)"
-954262,Frost Bomb,Legendary,1178448,teaches-needs-code,teaches a broken spell,live,teaches working Frost Bomb (954270) instead (teaches),,008-teach-namesakes.sql,,
+954262,Frost Bomb,Legendary,1178448,teaches-needs-code,teaches a broken spell,unverified,teaches working Frost Bomb (954270) instead (teaches),,008-teach-namesakes.sql; 462-review-batch142.sql,,"review batch 142: review batch 142: teaches its own Frost Bomb 954263 with explosion, waves and cooldown; Frozen Haste, Frozen Waters, Fingers of Frost and the damage of your level need the build"
 1590912,Frost Bomb,Legendary,200181,teaches-needs-code,teaches a broken spell,live,teaches working Frost Bomb (1569559) instead (teaches),,008-teach-namesakes.sql,,
 852207,Frost Bomb,Rare,404667,teaches-needs-code,teaches a broken spell,unverified,review batch 84: the hidden hit spell the enchant also gave is gone; it teaches only the real spell. Data only (008).,,402-review-batch84.sql; patches/55-talent-fixes.ps1,,
 852218,Grasp of Darkness,Rare,404678,teaches-needs-code,teaches a broken spell,unverified,"review batch 26: teaches only Grasp of Darkness 272954 (Forbidden Power per tentacle, coefficients); needs the build",,345-review-batch26.sql,,
@@ -559,7 +559,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118824,Glyph of Disease,Uncommon,202920,needs-code,modifier on a placeholder,working (audit),core enchant twin of 63334 plus the file 237 link (audit 12 Dec 2026),,,,
 56246,Glyph of Felguard,Rare,554095,needs-code,modifier on a placeholder,broken,,,,,
 56369,Glyph of Fire Blast,Rare,554107,needs-code,modifier on a placeholder,broken,,,,,
-118322,Glyph of Fire Blast,Uncommon,202752,needs-code,modifier on a placeholder,broken,,,,,
+118322,Glyph of Fire Blast,Uncommon,202752,needs-code,modifier on a placeholder,unverified,,,462-review-batch142.sql,,"review batch 142: linked to 56369, which the core reads"
 56845,Glyph of Freezing Trap,Rare,554156,needs-code,modifier on a placeholder,broken,,,,,
 118482,Glyph of Freezing Trap,Uncommon,202804,needs-code,modifier on a placeholder,broken,,,,,
 63231,Glyph of Guardian Spirit,Rare,554234,needs-code,modifier on a placeholder,broken,,,,,
@@ -2209,7 +2209,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 299030,Arcane Vanguard,Epic,404180,standard,,unverified,,,435-review-batch115.sql,,review batch 115: can set off Arcanist's Explosion (needs the build)
 852385,Arcanist's Explosion,Rare,404845,teaches-ok,,unverified,,,435-review-batch115.sql,,"review batch 115: spell power 20%, attack power 13%; counts as Arcane Explosion"
 1582863,Arctic Power Well,Rare,201171,standard,,unverified,,,435-review-batch115.sql; 460-review-batch140.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too; review batch 140: review batch 140: every damaging Frost spell counts, free cast is used up"
-1316758,Arctic Reach,Rare,1013737,standard,,working (audit),,,,,
+1316758,Arctic Reach,Rare,1013737,standard,,unverified,,,462-review-batch142.sql,,review batch 142: kept to the four spells it names
 299920,Arctic Stalker,Epic,404154,standard,,unverified,,,433-review-batch113.sql; 435-review-batch115.sql,,review batch 113: now counts the elemental Aimed Shots; review batch 115: replacement versions of Aimed Shot and Steady Shot count too
 852275,Arctis,Rare,404735,teaches-ok,,unverified,,,435-review-batch115.sql,,"review batch 115: spell power 46%, attack power 29.9%; counts as Pyroblast"
 1582341,Armor of Faith,Legendary,201156,scripted,,working (audit),,,,,
@@ -2446,7 +2446,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979758,Centered,Epic,1178751,standard,,working (audit),,,,,
 1587114,Centered,Epic,201288,standard,,working (audit),,,,,
 284380,Centered,Epic,202171,standard,,working (audit),,,,,
-982080,Chained Dragon,Rare,1178849,standard,,working (audit),,,,,
+982080,Chained Dragon,Rare,1178849,standard,,unverified,,,462-review-batch142.sql,,review batch 142: did nothing before; works now
 982152,Chained in Fear,Rare,1178915,standard,,working (audit),,,,,
 986000,Champion of Justice,Legendary,1178922,teaches-ok,,working (audit),,,,,
 852448,Champion's Spear,Rare,404908,teaches-ok,,working (audit),,,,,
@@ -2494,7 +2494,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982085,Cold Seeking Missiles,Uncommon,1178851,standard,,unverified,,,437-review-batch117.sql,,review batch 117: Water Bolt and Hydricles count too
 850045,Cold Sever,Rare,203477,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mortal Strike; flat damage in full with the build (batch 114)
 982037,Cold Storm,Rare,1178807,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
-955091,Cold as Ice,Rare,1175906,standard,,working (audit),,,,,
+955091,Cold as Ice,Rare,1175906,standard,,unverified,,,462-review-batch142.sql,,review batch 142: Frost Bomb no longer included
 277522,Coldstrike Marksmanship,Epic,202409,standard,,working (audit),,,,,
 81468,Collective Conscious,Epic,1176047,standard,,unverified,,,437-review-batch117.sql,,review batch 117: works; was dead without a proc row
 1186362,Colossus Smash,Legendary,1300145,teaches-ok,,working (audit),,,,,
@@ -2823,7 +2823,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 270958,Deranged Druid,Epic,201626,standard,,working (audit),,,,,
 84531,Deranged Druid,Legendary,1176117,standard,,working (audit),,,,,
 1568216,Deranged Druid,Legendary,200888,standard,,working (audit),,,,,
-410402,Desecration,Rare,132078,standard,,working (audit),,,,,
+410402,Desecration,Rare,132078,standard,,unverified,,,462-review-batch142.sql,,review batch 142: did nothing before; works now
 1581832,Desperation,Epic,201142,standard,,unverified,,,456-review-batch136.sql,,review batch 136: review batch 136: direct heals named the wrong player to the rule; fixed (needs the build)
 850171,Destabilize Time,Epic,405128,teaches-ok,,unverified,,,438-review-batch118.sql,,review batch 118: recast keeps the stacks
 1134964,Destruction Mastery,Legendary,1013875,standard,,working (audit),,,,,
@@ -3517,12 +3517,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 901144,First to the Fight,Epic,200659,standard,,unverified,,,440-review-batch120.sql,,review batch 120: covers the Reborn Shield Block
 291060,First to the Fight,Epic,202503,standard,,unverified,,,440-review-batch120.sql,,review batch 120: covers the Reborn Shield Block
 982098,Flagellation,Rare,1178864,standard,,working (audit),,,,,
-1180860,Flame Alignment,Epic,201534,standard,,working (audit),,,,,
+1180860,Flame Alignment,Epic,201534,standard,,unverified,,,462-review-batch142.sql,,"review batch 142: stock Fire Blast counts; shield, Cauterize half and mana in forms need the build"
 84687,Flame Blood,Epic,1176216,standard,,working (audit),,,,,
 276550,Flame Born,Epic,201341,standard,,unverified,,,440-review-batch120.sql,,review batch 120: buff used up by Conflagrate only; Corruption copies count
 852135,Flame Counter,Rare,404595,teaches-ok,,working (audit),,,,,
 852036,Flame Maul,Rare,404496,teaches-ok,,working (audit),,,,,
-1570502,Flame On!,Epic,200903,standard,,working (audit),,,,,
+1570502,Flame On!,Epic,200903,standard,,unverified,,,462-review-batch142.sql,,"review batch 142: Pyroblast and Frostfire Bolt count, Flamestrike does not; one Fire Blast uses it up"
 272396,Flame On!,Epic,201644,standard,,working (audit),,,,,
 965293,Flame On!,Legendary,1178481,standard,,unverified,,,447-review-batch127.sql,,review batch 127: review batch 127: Scorched Earth counts (build)
 852024,Flame Rake,Rare,404484,teaches-ok,,working (audit),,,,,
@@ -3575,7 +3575,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979736,Foul Play,Epic,1178741,standard,,working (audit),,,,,
 850187,Fracture,Epic,405014,teaches-ok,,working (audit),,,,,
 953315,Fragmented Glacier,Uncommon,1178428,standard,,working (audit),,,,,
-982087,Freeze and Blast,Rare,1178853,standard,,working (audit),,,,,
+982087,Freeze and Blast,Rare,1178853,standard,,unverified,,,462-review-batch142.sql,,review batch 142: works now: more Arcane Blast damage on targets with your Cone of Cold
 84576,Freeze in Darkness,Rare,1176159,standard,,working (audit),,,,,
 982077,Freezer Burn,Rare,1178846,standard,,unverified,,,459-review-batch139.sql,,review batch 139: review batch 139: bonus against Frost Trap targets works
 979135,Freezing Blood,Epic,132315,standard,,working (audit),,,,,
@@ -4350,7 +4350,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965858,Holy Ascension,Legendary,1178533,standard,,working (audit),,,,,
 1571664,Holy Ascension,Legendary,200606,standard,,working (audit),,,,,
 982114,Holy Avenger,Rare,1178880,standard,,working (audit),,,,,
-982079,Holy Breath,Rare,1178848,standard,,working (audit),,,,,
+982079,Holy Breath,Rare,1178848,standard,,unverified,,,462-review-batch142.sql,,review batch 142: did nothing before; works now
 977933,Holy Chains,Epic,1178657,standard,,unverified,,,444-review-batch124.sql,,review batch 124: was dead; fires on Holy Fire hits
 982103,Holy Expulsion,Rare,1178869,standard,,working (audit),,,,,
 982067,Holy Flare,Rare,1178836,standard,,unverified,,,438-review-batch118.sql,,review batch 118: raises Holy Nova and Dark Transfusion against targets in your Flare
@@ -4378,7 +4378,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1554908,Holy Templar,Legendary,201560,scripted,,working (audit),,,,,
 850201,Holy Water Tonic,Epic,405105,teaches-ok,,working (audit),,,,,
 1180050,Holy Word: Chastise,Artifact,200784,teaches-ok,,working (audit),,,,,
-909019,Honed Ice,Rare,132085,standard,,working (audit),,,,,
+909019,Honed Ice,Rare,132085,standard,,unverified,,,462-review-batch142.sql,,review batch 142: works now: buff when Cone of Cold deals damage
 979701,Honor Among Thieves,Rare,1178721,standard,,working (audit),,,,,
 84538,Hot Headed,Rare,1176121,standard,,working (audit),,,,,
 852337,Hour of Judgement,Rare,404797,teaches-ok,,working (audit),,,,,
@@ -5262,7 +5262,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1567750,Pushing the Limit,Epic,1013608,standard,,working (audit),,,,,
 850200,Pyro Tonic,Epic,405104,teaches-ok,,working (audit),,,,,
 1398236,Pyroblast,Rare,200140,teaches-ok,,unverified,,,422-review-batch103.sql,,review batch 103: burn now gains spell power
-982078,Pyrobreath,Rare,1178847,standard,,working (audit),,,,,
+982078,Pyrobreath,Rare,1178847,standard,,unverified,,,462-review-batch142.sql,,review batch 142: did nothing before; works now
 918073,Pyroclasm,Rare,1175763,standard,,unverified,review batch 75: Its bonus also reaches the buffs of the CoA copy of Pyroclasm.,,393-review-batch75.sql,,
 1181030,Pyroclastic Surprise,Epic,201584,standard,,working (audit),,,,,
 850150,Pyroclysm,Epic,405126,teaches-ok,,working (audit),,,,,
@@ -5286,7 +5286,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982017,Rake and Break,Rare,1178788,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: damage part works now, did nothing before"
 982059,Raking Rend,Rare,1178828,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: damage part works now, did nothing before"
 1570088,Rapid Blinking,Epic,200697,standard,,unverified,,,435-review-batch115.sql; 447-review-batch127.sql,,"review batch 115: Arctis, Astral Flare, Astral Plasma and Arcanist's Explosion count too; review batch 127: review batch 127: Scorched Earth and spells of every class with a cast time count; cuts every Blink; review batch 127: creatures only, as its text says"
-982095,Rapid Burn,Rare,1178861,standard,,working (audit),,,,,
+982095,Rapid Burn,Rare,1178861,standard,,unverified,,,462-review-batch142.sql,,review batch 142: works now: more Scorch damage on targets with your Ignite
 934948,Rapid Killing,Rare,1175860,standard,,working (audit),,,,,
 1334949,Rapid Killing,Rare,1013870,standard,,working (audit),,,,,
 1587176,Rapid Shatter,Epic,201290,standard,,working (audit),,,,,
@@ -6000,7 +6000,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 91910,Taunting Revenge,Uncommon,1177539,standard,,working (audit),,,,,
 88475,Taunting Rip,Uncommon,1176560,standard,,unverified,,,455-review-batch135.sql,,review batch 135: review batch 135: no longer raises Ferocious Bite's threat
 89542,Taunting Rupture,Uncommon,1176670,standard,,working (audit),,,,,
-90375,Taunting Scorch,Uncommon,1176826,standard,,working (audit),,,,,
+90375,Taunting Scorch,Uncommon,1176826,standard,,unverified,,,462-review-batch142.sql,,review batch 142: reaches Scorch only
 91467,Taunting Searing Pain,Uncommon,1177484,standard,,working (audit),,,,,
 95919,Taunting Seed of Corruption,Uncommon,1177932,standard,,working (audit),,,,,
 89646,Taunting Serpent Sting,Uncommon,1176677,standard,,working (audit),,,,,
@@ -6095,7 +6095,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 954067,Titanic Mutilate,Legendary,1178436,teaches-ok,,unverified,"review batch 56: the 954064 chain now uses up Cold Blood (live after restart); with the build +20% against bleeding targets instead of poisoned",,374-review-batch56.sql; patches/55-talent-fixes.ps1,,
 852204,Titanic Mutilate,Rare,404664,teaches-ok,,unverified,"review batch 56: Cold Blood now used up (live after restart); with the build +20% against bleeding targets instead of poisoned",,374-review-batch56.sql; patches/55-talent-fixes.ps1,,
 852221,Titanic Strike,Rare,404681,teaches-ok,,working (audit),,,,,
-982081,Too Hot to Touch,Rare,1178850,standard,,working (audit),,,,,
+982081,Too Hot to Touch,Rare,1178850,standard,,unverified,,,462-review-batch142.sql,,review batch 142: did nothing before; works now
 271020,Tools of War,Epic,201630,standard,,unverified,,,449-review-batch129.sql,,review batch 129: all magic damage clears the stacks (file 449)
 84750,Tools of War,Legendary,1176246,standard,,unverified,,,445-review-batch125.sql; 449-review-batch129.sql,,"review batch 125: review batch 125: one ability counts once by name, main hand and off-hand together (build); review batch 129: wand shots clear the stacks (file 017)"
 84451,Tooth and Nail,Epic,1176101,standard,,working (audit),,,,,
@@ -6422,7 +6422,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81470,Words of Healing,Legendary,1176048,standard,,working (audit),,,,,
 1567650,Words of Time,Epic,200861,standard,,working (audit),,,,,
 911108,World in Flames,Rare,1175663,standard,,working (audit),,,,,
-1312350,World in Flames,Rare,1013615,standard,,working (audit),,,,,
+1312350,World in Flames,Rare,1013615,standard,,unverified,,,462-review-batch142.sql,,review batch 142: also Living Bomb's burn and Arcane Resonance
 850094,Worthy Sacrifice,Epic,405068,teaches-ok,,working (audit),,,,,
 1181250,Wraithweaver: Echoing Shadows,Epic,200158,standard,,working (audit),,,,,
 990016,Wrath of the Plague,Epic,1178943,standard,,working (audit),,,,,

@@ -31,7 +31,7 @@ enchant,name,quality,core_teaches,own_spell_state,we_teach,status
 852414,Quick Draw,Rare,285612,data only,997010,queued (option 1)
 852440,Feral Frenzy,Rare,290241,data only,290242,done (review batch 84)
 852452,Divine Missiles,Rare,275434,data only,275448,queued (option 1)
-954262,Frost Bomb,Legendary,954263,data only,954270,queued (option 1)
+954262,Frost Bomb,Legendary,954263,data only,954270,done 2026-12-25 (option 1: own spell works through sql 462, our teach removed; untested)
 977967,Shadow Counter,Legendary,800324,data only,911800,queued (option 1)
 979237,Beacon of Virtue,Epic,979232,needs code,979234,done 2026-12-22 (option 1: own spell works, our teach removed; untested)
 986000,Champion of Justice,Legendary,985993,data only,985957,queued (option 1)

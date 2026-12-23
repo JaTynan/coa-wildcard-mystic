@@ -53,6 +53,13 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 -- Core binding that file 461 removes (CoA Blazing Speed 1131641), as the core ships it.
 INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-1131641, 'spell_mage_blazing_speed');
+-- Core bindings that file 462 removes (CoA Empowered Fire -1131656, and the second copy of the CoA Fire Ward's script), as
+-- the core ships them.
+INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-1131656, 'spell_mage_empowered_fire'), (1100543, 'spell_mage_fire_frost_ward'),
+(1108457, 'spell_mage_fire_frost_ward'), (1108458, 'spell_mage_fire_frost_ward'),
+(1110223, 'spell_mage_fire_frost_ward'), (1110225, 'spell_mage_fire_frost_ward'),
+(1127128, 'spell_mage_fire_frost_ward'), (1143010, 'spell_mage_fire_frost_ward');
 -- Core proc row that file 353 replaces (Inducing Trauma 281528), with the core's values.
 INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
@@ -342,7 +349,7 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
 -- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455,
--- 456, 457, 458, 459, 460 and 461), listed in wcme_owned as core_script.
+-- 456, 457, 458, 459, 460, 461 and 462), listed in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'spell_dru_predatory_strikes', 'spell_hun_glyph_of_arcane_shot', 'spell_ascension_reborn_proc_trigger_spell', 'aura_hero_mage_power_surge_mana_shield', 'spell_mage_magic_absorption', 'aura_wildcard_waking_nightmare', 'spell_dk_death_coil', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
@@ -890,3 +897,10 @@ INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap
 -- Spell group we add (file 460: Arcane Power and the Mystic Enchant Rune of Power do not stack), id 2191520.
 DELETE FROM `spell_group` WHERE `id` IN (2191520);
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2191520);
+
+-- Core proc rows that file 462 replaces (Playing with Fire 31638 and 31639), put back as the core ships them.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(31638, 0, 0, 0, 0, 0, 65792, 1, 2, 0, 0, 0, 0, 0, 0, 0),
+(31639, 0, 0, 0, 0, 0, 65792, 1, 2, 0, 0, 0, 0, 0, 0, 0);
