@@ -63039,3 +63039,336 @@ Edit-B158B 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 159 group A (25 Dec 2026). Its sql/enchants file (479) holds the data half.
+# - Create Firestone and Create Spellstone: the stones last 2 hours, as their texts say, not the default 1 hour. A
+#   stone takes an older Firestone or Spellstone off the other weapon: only one works at a time.
+# - Spellstone: its 2% reaches every damage over time spell, of any class. The class mask named Warlock spells only and
+#   the client's own list of other classes' spells is not read beside a mask. Heals over time do not count.
+# - Demonic Resilience: enslaved demons take less damage too. The talent changes the summoned demons' passive 35697;
+#   tamed demons (Enslave Demon 890) and temporarily enslaved ones (1098 chain) never had it.
+Write-Host "Patch: ability review batch 159 group A (Firestone, Spellstone, Demonic Resilience)"
+& {
+function Edit-B159A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B159A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    @(@'
+void Spell::EffectEnchantItemTmp(SpellEffIndex effIndex)
+{
+'@, @'
+// Wildcard (patch 55): Firestone and Spellstone enchantments (review batch 159).
+static bool WcmeIsWarlockStone(uint32 enchantId)
+{
+    return enchantId == 3597 || (enchantId >= 3609 && enchantId <= 3620);
+}
+
+// Wildcard (patch 55): only one Warlock stone works at a time, so a new one takes the old one off the other weapon.
+static void WcmeRemoveOtherWarlockStone(Item* stoned)
+{
+    Player* owner = stoned->GetOwner();
+    if (!owner)
+        return;
+    for (uint8 slot : { EQUIPMENT_SLOT_MAINHAND, EQUIPMENT_SLOT_OFFHAND })
+    {
+        Item* weapon = owner->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+        if (!weapon || weapon == stoned || !WcmeIsWarlockStone(weapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT)))
+            continue;
+        owner->ApplyEnchantment(weapon, TEMP_ENCHANTMENT_SLOT, false);
+        weapon->ClearEnchantment(TEMP_ENCHANTMENT_SLOT);
+    }
+}
+
+void Spell::EffectEnchantItemTmp(SpellEffIndex effIndex)
+{
+'@),
+    @(@'
+    if (std::ranges::find(wcmeTwoHourImbues, m_spellInfo->Id) != wcmeTwoHourImbues.end())
+        duration = 7200; // Wildcard (patch 55): 2 hours
+'@, @'
+    if (std::ranges::find(wcmeTwoHourImbues, m_spellInfo->Id) != wcmeTwoHourImbues.end())
+        duration = 7200; // Wildcard (patch 55): 2 hours
+    else if (WcmeIsWarlockStone(enchant_id)) // Wildcard (patch 55): 2 hours, one stone at a time (review batch 159)
+    {
+        duration = 7200;
+        WcmeRemoveOtherWarlockStone(itemTarget);
+    }
+'@)
+)
+Edit-B159A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 159 group A.
+namespace WcmeB159A
+{
+static constexpr uint32 DemonDamageTaken = 35697; // the summoned demons' passive that Demonic Resilience changes
+
+bool IsSpellstone(uint32 spellId)
+{
+    switch (spellId)
+    {
+        case 55172:
+        case 55176:
+        case 55180:
+        case 55189:
+        case 55191:
+        case 55195:
+            return true;
+        default:
+            return false;
+    }
+}
+
+// The amount is set here: a freshly tamed or an enslaved demon does not count as the player's own for spell modifiers.
+bool GiveDemonicResilience(Unit* demon, Player* owner)
+{
+    if (demon->HasAura(DemonDamageTaken))
+        return false;
+    Aura* passive = demon->AddAura(DemonDamageTaken, demon);
+    if (!passive)
+        return false;
+    int32 amount = 0;
+    owner->ApplySpellMod(DemonDamageTaken, SPELLMOD_ALL_EFFECTS, amount);
+    if (AuraEffect* damageTaken = passive->GetEffect(EFFECT_0))
+        damageTaken->ChangeAmount(amount);
+    return true;
+}
+}
+
+// Spellstone: 2% more damage from every damage over time spell. Its class mask names Warlock spells only.
+class wcme_b159a_spell_mods : public GlobalScript
+{
+public:
+    wcme_b159a_spell_mods() : GlobalScript("wcme_b159a_spell_mods", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (affected || !mod || mod->op != SPELLMOD_DOT || !affect || !check)
+            return;
+        if (WcmeB159A::IsSpellstone(affect->Id))
+            affected = !check->IsPositive();
+    }
+};
+
+// Demonic Resilience: a tamed demon (Enslave Demon) gets the passive summoned demons have; the talent then changes it.
+class wcme_b159a_tamed_demon : public PetScript
+{
+public:
+    wcme_b159a_tamed_demon() : PetScript("wcme_b159a_tamed_demon", { PETHOOK_ON_PET_ADD_TO_WORLD }) { }
+
+    void OnPetAddToWorld(Pet* pet) override
+    {
+        if (pet->getPetType() != HUNTER_PET || pet->GetCreatureType() != CREATURE_TYPE_DEMON)
+            return;
+        if (Player* owner = pet->GetOwner())
+            WcmeB159A::GiveDemonicResilience(pet, owner);
+    }
+};
+
+// Temporary Enslaved Demon (1098 chain, CoA 1101098 chain): Demonic Resilience while the demon is held.
+class spell_wcme_b159a_enslaved_demon : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b159a_enslaved_demon);
+
+    void Enslaved(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        if (Player* owner = caster ? caster->ToPlayer() : nullptr)
+            _given = WcmeB159A::GiveDemonicResilience(GetTarget(), owner);
+    }
+
+    void Freed(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (_given)
+            GetTarget()->RemoveAurasDueToSpell(WcmeB159A::DemonDamageTaken);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b159a_enslaved_demon::Enslaved, EFFECT_0,
+            SPELL_AURA_MOD_CHARM, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b159a_enslaved_demon::Freed, EFFECT_0,
+            SPELL_AURA_MOD_CHARM, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    bool _given = false;
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b159a_spell_mods();
+    new wcme_b159a_tamed_demon();
+    RegisterSpellScript(spell_wcme_b159a_enslaved_demon);
+'@)
+)
+}
+
+# ---- Ability review, batch 159 group B (25 Dec 2026). Its sql/enchants file (479) holds the data half.
+# - Demonic Power: the Wild Imps threw a Firebolt every 2 sec whatever its cast time was, so the talent's shorter cast did
+#   nothing for them. The time between their Firebolts follows the cast time now.
+# - Charge (CoA): its old script also handed out the stock Juggernaut buff, always and on top of the talent's own proc row,
+#   which already gives each version of the talent its own buff at its own chance. The script only gives the rage now.
+# - Poleaxe Specialization: the stock talent asks for an Axe or Polearm in the main hand and then raises the critical chance
+#   of both hands; an axe in the off hand alone no longer counts. The CoA talent and the Mystic Enchant raise the
+#   critical damage of hits with an Axe or Polearm only, as their texts say; critical bleed ticks go by the main hand.
+Write-Host "Patch: ability review batch 159 group B (Demonic Power, Charge, Poleaxe Specialization)"
+& {
+function Edit-B159B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B159B 'core/src/server/coa/AscensionSummonedEffects.cpp' @(
+    , @(@'
+        events.ScheduleEvent(EVENT_ACT, Milliseconds(row->Milliseconds ? row->Milliseconds : 1000));
+'@, @'
+        int32 interval = int32(row->Milliseconds ? row->Milliseconds : 1000);
+        // Wildcard (patch 55): the Wild Imps' Firebolts follow their cast time (Demonic Power, review batch 159).
+        if (row->Payload == 413110 || row->Payload == 1413110)
+            if (Player* modOwner = owner->GetSpellModOwner())
+                modOwner->ApplySpellMod(row->Payload, SPELLMOD_CASTING_TIME, interval);
+        events.ScheduleEvent(EVENT_ACT, Milliseconds(std::max<int32>(interval, 500)));
+'@)
+)
+Edit-B159B 'core/src/server/scripts/Spells/spell_warrior.cpp' @(
+    @(@'
+                SPELL_WARRIOR_JUGGERNAUT_CRIT_BONUS_TALENT,
+                SPELL_WARRIOR_JUGGERNAUT_CRIT_BONUS_BUFF,
+                SPELL_WARRIOR_CHARGE
+'@, @'
+                SPELL_WARRIOR_CHARGE
+'@),
+    @(@'
+        caster->CastCustomSpell(caster, SPELL_WARRIOR_CHARGE, &chargeBasePoints0, nullptr, nullptr, true);
+
+        // Juggernaut crit bonus
+        if (caster->HasAura(SPELL_WARRIOR_JUGGERNAUT_CRIT_BONUS_TALENT))
+            caster->CastSpell(caster, SPELL_WARRIOR_JUGGERNAUT_CRIT_BONUS_BUFF, true);
+'@, @'
+        // Wildcard (patch 55): Juggernaut's buff comes from the talent's own proc row (review batch 159).
+        caster->CastCustomSpell(caster, SPELL_WARRIOR_CHARGE, &chargeBasePoints0, nullptr, nullptr, true);
+'@)
+)
+Edit-B159B 'core/src/server/game/Entities/Player/Player.cpp' @(
+    @(@'
+bool Player::CheckAttackFitToAuraRequirement(WeaponAttackType attackType, AuraEffect const* aurEff) const
+{
+    SpellInfo const* spellInfo = aurEff->GetSpellInfo();
+    if (spellInfo->EquippedItemClass == -1)
+        return true;
+'@, @'
+// Wildcard (patch 55): the stock Poleaxe Specialization looks at the main hand weapon only (review batch 159).
+static bool WcmeNeedsMainHandWeapon(uint32 spellId)
+{
+    return spellId == 12700 || spellId == 12781 || (spellId >= 12783 && spellId <= 12785);
+}
+
+bool Player::CheckAttackFitToAuraRequirement(WeaponAttackType attackType, AuraEffect const* aurEff) const
+{
+    SpellInfo const* spellInfo = aurEff->GetSpellInfo();
+    if (spellInfo->EquippedItemClass == -1)
+        return true;
+
+    // Wildcard (patch 55): its aura is only there with a fitting main hand weapon, and then serves both hands.
+    if (WcmeNeedsMainHandWeapon(spellInfo->Id))
+        return attackType != RANGED_ATTACK;
+'@),
+    @(@'
+    switch (spellInfo->EquippedItemClass)
+    {
+        case ITEM_CLASS_WEAPON:
+            {
+                for (uint8 i = EQUIPMENT_SLOT_MAINHAND; i < EQUIPMENT_SLOT_TABARD; ++i)
+'@, @'
+    switch (spellInfo->EquippedItemClass)
+    {
+        case ITEM_CLASS_WEAPON:
+            {
+                // Wildcard (patch 55): Poleaxe Specialization (review batch 159).
+                if (WcmeNeedsMainHandWeapon(spellInfo->Id))
+                {
+                    Item const* weapon = GetUseableItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+                    return weapon && weapon != ignoreItem && weapon->IsFitToSpellRequirements(spellInfo);
+                }
+
+                for (uint8 i = EQUIPMENT_SLOT_MAINHAND; i < EQUIPMENT_SLOT_TABARD; ++i)
+'@)
+)
+Edit-B159B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @(@'
+void Unit::CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 damage, SpellInfo const* spellInfo, WeaponAttackType attackType, bool crit)
+{
+'@, @'
+// Wildcard (patch 55): the CoA Poleaxe Specialization and its Mystic Enchant raise the critical damage of hits with an
+// Axe or Polearm, not that of the weapon in the other hand (review batch 159).
+static bool WcmeCritDamageFitsWeapon(Unit const* attacker, AuraEffect const* effect, WeaponAttackType attackType)
+{
+    switch (effect->GetId())
+    {
+        case 912700:
+        case 1112700:
+        case 1112781:
+        case 1112783:
+        case 1112784:
+        case 1112785:
+            return attacker->CheckAttackFitToAuraRequirement(attackType, effect);
+        default:
+            return true;
+    }
+}
+
+void Unit::CalculateSpellDamageTaken(SpellNonMeleeDamage* damageInfo, int32 damage, SpellInfo const* spellInfo, WeaponAttackType attackType, bool crit)
+{
+'@),
+    @(@'
+                    crit_mod += GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, spellInfo->GetSchoolMask());
+'@, @'
+                    crit_mod += GetTotalAuraModifier(SPELL_AURA_MOD_CRIT_DAMAGE_BONUS,
+                        [this, spellInfo, attackType](AuraEffect const* effect)
+                        {
+                            return (effect->GetMiscValue() & spellInfo->GetSchoolMask()) &&
+                                WcmeCritDamageFitsWeapon(this, effect, attackType);
+                        });
+'@),
+    @(@'
+                        mod += (GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, damageInfo->damages[i].damageSchoolMask) - 1.0f) * 100;
+'@, @'
+                        mod += (GetTotalAuraMultiplier(SPELL_AURA_MOD_CRIT_DAMAGE_BONUS,
+                            [this, damageInfo, i](AuraEffect const* effect)
+                            {
+                                return (effect->GetMiscValue() & damageInfo->damages[i].damageSchoolMask) &&
+                                    WcmeCritDamageFitsWeapon(this, effect, damageInfo->attackType);
+                            }) - 1.0f) * 100;
+'@),
+    @(@'
+        crit_mod += caster->GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, spellProto->GetSchoolMask());
+'@, @'
+        // Wildcard (patch 55): bleeds and other effects without a weapon hit go by the main hand (review batch 159).
+        crit_mod += caster->GetTotalAuraModifier(SPELL_AURA_MOD_CRIT_DAMAGE_BONUS,
+            [caster, spellProto](AuraEffect const* effect)
+            {
+                return (effect->GetMiscValue() & spellProto->GetSchoolMask()) &&
+                    WcmeCritDamageFitsWeapon(caster, effect, BASE_ATTACK);
+            });
+'@)
+)
+}

@@ -205,3 +205,4 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -1116176,Ancestral Healing,0x0,0,0x0,0,100,"replaced 25 Dec (file 476): reason in that file; restored by 000-reset",
 -1151940,Earthliving Weapon (Passive),0x0,0,0x0,0,100,"replaced 25 Dec (file 476): reason in that file; restored by 000-reset",
 -47201,Everlasting Affliction,0x0,0,0x0,0,100,"replaced 25 Dec (file 478): reason in that file; restored by 000-reset",
+-1146867,Wrecking Crew,0x0,0,0x0,0,100,"replaced 25 Dec (file 479): reason in that file; restored by 000-reset",
