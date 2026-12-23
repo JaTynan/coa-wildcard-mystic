@@ -55294,3 +55294,327 @@ Edit-B133B 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
 '@)
 )
 }
+
+# Ability review batch 134, group A: Starfall to Challenging Roar (Druid). Data: sql/enchants/454-review-batch134.sql.
+# - Starfall: the Glyph of Starfall (54828, 118042) says the stars only hit enemies in combat; nothing in the core did that.
+#   With the glyph, both the stars and their splash skip enemies that are not in combat.
+# - Bash: the core casts the lock on creature spellcasting (32747) after the stun has ended the cast, so there was no spell
+#   left to lock. The script casts it just before the stun; the core's later cast then finds nothing to do.
+# - Bash and Thrash (986028): Bash gives Enrage for 6 seconds without its cooldown and, when it stops a cast, cuts its own
+#   cooldown to 14 seconds and lets Mangle (Bear) hit 2 more enemies; nothing of it against players.
+# - Bash and Thrash (1589878): the extra threat of Bash goes to the enemy.
+# - Earthen Power Well (1582842): its free cast (1582843) is used up only by a spell it paid for, and what it pays for is free
+#   even while something else raises costs, as for its three sisters (review batch 140).
+Write-Host "Patch: ability review batch 134 group A (Bash, Bash and Thrash, Glyph of Starfall, Earthen Power Well)"
+& {
+function Edit-B134A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B134A 'core/src/server/scripts/Spells/spell_druid.cpp' @(
+    @(@'
+// -50294 - Starfall
+class spell_dru_starfall_aoe : public SpellScript
+'@, @'
+// Wildcard (patch 55): with the Glyph of Starfall the stars only hit enemies in combat (review batch 134).
+static void WcmeStarfallGlyphFilter(Unit* caster, std::list<WorldObject*>& targets)
+{
+    if (!caster || !(caster->HasAura(54828) || caster->HasAura(118042)))
+        return;
+    targets.remove_if([](WorldObject* target)
+    {
+        Unit* unit = target ? target->ToUnit() : nullptr;
+        return !unit || !unit->IsInCombat();
+    });
+}
+
+// -50294 - Starfall
+class spell_dru_starfall_aoe : public SpellScript
+'@),
+    @(@'
+    PrepareSpellScript(spell_dru_starfall_aoe);
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+'@, @'
+    PrepareSpellScript(spell_dru_starfall_aoe);
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        WcmeStarfallGlyphFilter(GetCaster(), targets);
+'@),
+    @(@'
+        // Take 2 random targets from remaining within line of sight targets
+'@, @'
+        WcmeStarfallGlyphFilter(caster, targets);
+
+        // Take 2 random targets from remaining within line of sight targets
+'@)
+)
+
+Edit-B134A 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    , @(@'
+    if (uint32(PowerType) < 32)
+        for (AuraEffect const* effect : caster->GetAuraEffectsByType(SPELL_AURA_ASCENSION_MOD_POWER_COST_PCT))
+'@, @'
+    // Wildcard (patch 55): what Earthen Power Well pays for is free, whatever else raises costs (review batch 134).
+    if (caster->IsPlayer())
+        if (AuraEffect const* pays = caster->GetAuraEffect(1582843, EFFECT_0); pays && (pays->GetMiscValue() & (1 << school)))
+            return 0;
+
+    if (uint32(PowerType) < 32)
+        for (AuraEffect const* effect : caster->GetAuraEffectsByType(SPELL_AURA_ASCENSION_MOD_POWER_COST_PCT))
+'@)
+)
+
+Edit-B134A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Bash and the two Bash and Thrash Mystic Enchants (review batch 134).
+namespace WcmeB134A
+{
+    constexpr uint32 Interrupt = 32747;
+    constexpr uint32 Enrage = 5229;
+    constexpr uint32 BashAndThrash = 986028;
+    constexpr uint32 BashAndThrashMangle = 986029;
+    constexpr uint32 BashAndThrashReborn = 1589878;
+    constexpr uint32 BashAndThrashRebornThreat = 1589879;
+    constexpr int32 EnrageMs = 6 * IN_MILLISECONDS;
+    constexpr uint32 InterruptCooldownMs = 14 * IN_MILLISECONDS;
+
+    bool IsCasting(Unit const* unit)
+    {
+        return unit->IsNonMeleeSpellCast(false, false, true);
+    }
+
+    void GiveEnrage(Unit* caster, uint32 bash)
+    {
+        uint32 const enrage = sSpellMgr->GetSpellTwinFor(Enrage, bash);
+        Aura const* running = caster->GetAura(enrage);
+        int32 const left = running ? running->GetDuration() : 0;
+        caster->CastSpell(caster, enrage, true);
+        if (Aura* aura = caster->GetAura(enrage))
+            aura->SetDuration(std::max(left, EnrageMs));
+    }
+
+    void ShortenBash(Player* player, SpellInfo const* bash)
+    {
+        for (SpellInfo const* rank = bash->GetFirstRankSpell(); rank; rank = rank->GetNextRankSpell())
+        {
+            uint32 const left = player->GetSpellCooldownDelay(rank->Id);
+            if (left > InterruptCooldownMs)
+                player->ModifySpellCooldown(rank->Id, int32(InterruptCooldownMs) - int32(left));
+        }
+    }
+}
+
+class spell_wcme_b134a_bash : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b134a_bash);
+
+    void LockBeforeStun(SpellMissInfo missInfo)
+    {
+        Unit* target = GetHitUnit();
+        if (!target || !target->IsCreature() || (missInfo != SPELL_MISS_NONE && missInfo != SPELL_MISS_IMMUNE))
+            return;
+        if (!WcmeB134A::IsCasting(target))
+            return;
+        _wasCasting = true;
+        GetCaster()->CastSpell(target, sSpellMgr->GetSpellTwinFor(WcmeB134A::Interrupt, GetSpellInfo()->Id), true);
+    }
+
+    void HandleAfterCast()
+    {
+        Player* player = GetCaster()->ToPlayer();
+        Unit* target = GetExplTargetUnit();
+        if (!player || !target)
+            return;
+        if (player->HasAura(WcmeB134A::BashAndThrashReborn))
+            player->CastSpell(target, WcmeB134A::BashAndThrashRebornThreat, true);
+        if (target->IsCharmedOwnedByPlayerOrPlayer() || !player->HasAura(WcmeB134A::BashAndThrash))
+            return;
+        WcmeB134A::GiveEnrage(player, GetSpellInfo()->Id);
+        if (!_wasCasting || WcmeB134A::IsCasting(target))
+            return;
+        player->CastSpell(player, WcmeB134A::BashAndThrashMangle, true);
+        WcmeB134A::ShortenBash(player, GetSpellInfo());
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_wcme_b134a_bash::LockBeforeStun);
+        AfterCast += SpellCastFn(spell_wcme_b134a_bash::HandleAfterCast);
+    }
+
+    bool _wasCasting = false;
+};
+
+// 986028: the Bash script does all of it, because only that knows whether a cast was stopped.
+class spell_wcme_b134a_bash_thrash : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b134a_bash_thrash);
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        return false;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b134a_bash_thrash::CheckProc);
+    }
+};
+
+// Earthen Power Well's free cast (1582843): a spell that was paid for does not use it up.
+class spell_wcme_b134a_free_cast : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b134a_free_cast);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Spell const* spell = eventInfo.GetProcSpell();
+        return spell && spell->GetPowerCost() <= 0;
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_b134a_free_cast::CheckProc);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b134a_free_cast);
+    RegisterSpellScript(spell_wcme_b134a_bash);
+    RegisterSpellScript(spell_wcme_b134a_bash_thrash);
+'@)
+)
+}
+
+Write-Host "Patch: ability review batch 134 group B (Elder Hide copies, Ferocity, Maim, Maul enchants)"
+& {
+function Edit-B134B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+# Thick Hide's CoA ranks and enchants raise the armour of cloth and leather items only, as Elder Hide does.
+Edit-B134B 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    , @(@'
+        (_spellInfo->Id >= 16929 && _spellInfo->Id <= 16931) ||
+'@, @'
+        (_spellInfo->Id >= 16929 && _spellInfo->Id <= 16931) ||
+        (_spellInfo->Id >= 1116929 && _spellInfo->Id <= 1116931) || _spellInfo->Id == 916929 ||
+        _spellInfo->Id == 1316931 ||
+'@)
+)
+Edit-B134B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+        if (WcmeB73A::Named(info, "Maul"))
+'@, @'
+        if (WcmeB73A::Named(info, "Maul") || (info->SpellFamilyName == SPELLFAMILY_DRUID &&
+            (info->SpellFamilyFlags[0] & 0x800)))
+'@),
+    @(@'
+class wcme_b63b_hooks : public GlobalScript
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 134 group B. Ferocity's rage cut also matched Frenzied Swipe, which costs
+// energy, on top of its energy cut, so five ranks made that spell free.
+class wcme_b134b_hooks : public GlobalScript
+{
+public:
+    wcme_b134b_hooks() : GlobalScript("wcme_b134b_hooks", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affectSpell, SpellInfo const* checkSpell, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (!affected || !affectSpell || !checkSpell || !mod || mod->op != SPELLMOD_COST ||
+            checkSpell->PowerType == POWER_RAGE || !(mod->mask[0] & 0x800))
+            return;
+        uint32 const id = affectSpell->Id;
+        if ((id >= 16934 && id <= 16938) || (id >= 1116934 && id <= 1116938) || id == 916934 || id == 1316938)
+            affected = false;
+    }
+};
+
+class wcme_b63b_hooks : public GlobalScript
+{
+'@),
+    @(@'
+    new wcme_b63b_hooks();
+'@, @'
+    new wcme_b63b_hooks();
+    new wcme_b134b_hooks();
+'@)
+)
+# Corrupted Bear Form knew only the plain names: the elemental Mauls, Mangles (Bear) and Swipes (Bear) count by class flag.
+Edit-B134B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+            WcmeDealtDamage(eventInfo) && WcmeNamedAny(spell, { "Maul", "Mangle (Bear)", "Swipe (Bear)" });
+'@, @'
+            WcmeDealtDamage(eventInfo) && (WcmeNamedAny(spell, { "Maul", "Mangle (Bear)", "Swipe (Bear)" }) ||
+            (spell->SpellFamilyName == SPELLFAMILY_DRUID &&
+                ((spell->SpellFamilyFlags[0] & 0x800) || (spell->SpellFamilyFlags[1] & 0x100040))));
+'@),
+    @(@'
+        if (WcmeNamed(spell, "Swipe (Bear)"))
+'@, @'
+        if (WcmeNamed(spell, "Swipe (Bear)") ||
+            (spell->SpellFamilyName == SPELLFAMILY_DRUID && (spell->SpellFamilyFlags[1] & 0x100000)))
+'@)
+)
+# Maim: the core casts the 3 second lock on creature spellcasting (32747) after the stun has ended the cast, so no spell was
+# left to lock. This script casts it just before the stun, as the one for Bash does (group A); the core's later cast then
+# finds nothing to do.
+Edit-B134B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Maim locks a creature's spell school before its stun ends the cast (review batch 134).
+class spell_wcme_b134b_maim : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b134b_maim);
+
+    static constexpr uint32 Interrupt = 32747;
+
+    void LockBeforeStun(SpellMissInfo missInfo)
+    {
+        Unit* target = GetHitUnit();
+        if (!target || !target->IsCreature() || (missInfo != SPELL_MISS_NONE && missInfo != SPELL_MISS_IMMUNE) ||
+            !target->IsNonMeleeSpellCast(false, false, true))
+            return;
+        GetCaster()->CastSpell(target, sSpellMgr->GetSpellTwinFor(Interrupt, GetSpellInfo()->Id), true);
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_wcme_b134b_maim::LockBeforeStun);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b134b_maim);
+'@)
+)
+}
