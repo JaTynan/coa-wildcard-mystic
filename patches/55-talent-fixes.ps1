@@ -63539,3 +63539,39 @@ static constexpr std::array<uint32, 7> SurgeRanks = { 1580835, 1580836, 1580837,
 }
 Set-Content $file $text -NoNewline
 }
+
+# --- Lava Sweep (417700): the enchant teaching gives the spell, by table (sql/enchants/482) ---
+# The script gave it on its own when the enchant went on, also for a Lava Lash known only in the other talent group.
+Write-Host "Patch: Lava Sweep is taught by the enchant tables"
+& {
+$file = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+$text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+foreach ($pair in @(
+    @(@'
+    void Sync(bool keep)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        WcmeSyncTaughtRank(GetTarget(), TAUGHT, keep && player && Knows(player, "Lava Lash"));
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) { Sync(true); }
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) { Sync(false); }
+'@, @'
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        WcmeSyncTaughtRank(GetTarget(), TAUGHT, false);
+    }
+'@),
+    @(@'
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_lava_sweep::HandleApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+
+'@, '')
+)) {
+    $anchor = $pair[0].Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+        throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+    }
+    $text = $text.Replace($anchor, $pair[1].Replace("`r`n", "`n"))
+}
+Set-Content $file $text -NoNewline
+}
