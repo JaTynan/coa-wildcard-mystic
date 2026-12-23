@@ -2781,4 +2781,4 @@ audit,919572,Improved Mend Pet,1175790,probably already works,.aura 919572; chec
 480,93777,Accurate Lava Burst,,data,".aura 93777; cast Lava Burst, then Earth Shock at a dummy",Only Lava Burst gains 4% hit chance (character sheet and combat log); other Shaman spells do not.,
 480,86974,Concentrated Abolish Disease,,data,.aura 86974; .learn 552; .learn 1100552,Both versions of Abolish Disease cost 5% less mana; Power Word: Shield costs the same as before.,
 480,975711,Powerful Wyvern Sting,,data,.aura 975711; use Wyvern Sting and wait for the poison after the sleep,The poison deals more damage; Serpent Sting deals the same as before.,
-481,977831,Sunfire,,code,unlearn Moonfire (all ranks); .aura 977831; .learn 8921; .unlearn 8921,"Sunfire is not in the spellbook without Moonfire, appears when Moonfire is learned and goes when it is forgotten.",
+481,977831,Sunfire,,code,without Moonfire: put Sunfire on at the enchant altar; .learn 8921; .unlearn 8921,"Sunfire is not in the spellbook without Moonfire, appears when Moonfire is learned and goes when it is forgotten.",
