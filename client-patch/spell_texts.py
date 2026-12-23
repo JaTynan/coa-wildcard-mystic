@@ -389,3 +389,15 @@ TEXTS.update({1577316: {170: lambda client_text: replace_once(client_text, '$/10
 # Jagged Reinforcement (280400; review batch 123): the server raises the whole critical damage by 4%, as a meta gem does, not
 # only the bonus part of a critical strike.
 TEXTS.update({280400: {170: lambda client_text: replace_once(client_text, 'critical damage bonus', 'critical damage')}})
+
+# Ironsand, Reborn ranks (review batch 124): the card quoted the bleed of the other version of the spell; it now quotes
+# the bleed these ranks put on the enemy.
+
+
+def ironsand_bleed(old, new):
+    return lambda client_text: replace_once(client_text, f'@s:{old}:0@', f'@s:{new}:0@')
+
+
+TEXTS.update({spell: {170: ironsand_bleed(old, new)} for spell, old, new in (
+    (1588270, 284840, 1588276), (1588272, 284845, 1588281), (1588273, 284846, 1588282),
+    (1588274, 284847, 1588283), (1588275, 284848, 1588284))})

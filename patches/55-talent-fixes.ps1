@@ -52326,3 +52326,434 @@ Edit-B123B 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 124 group A (24 Dec 2026). Its sql/enchants file (444) holds the data half.
+# - Holy Chains (283927), Holy Hammer Nova (285739), Howl of Winter (274125): the talents looked for Holy Fire, Holy Nova
+#   and Cone of Cold by name, so the versions that use their modifiers did nothing. The class flags of the three abilities
+#   (and for Holy Nova the names that carry them) count now.
+# - Inevitable Decimation (277160): the versions of Incinerate and Chaos Bolt (Devil's Ignition, Chaos Burn, Pure Chaos
+#   Bolt, Chaos Meteor) count as casts, and Mayhem, which uses Soul Fire's modifiers, gets the shorter global cooldown.
+# - Hydra's Sting, Epic (997238): a Multi-Shot hit puts your best known Serpent Sting on a target that has none of yours.
+# - In For the Kill, Epic (965332): its refresh leaves Hell Scream alone.
+# - Impending Doom, Reborn (1585845): each hit adds 3 charges, up to 9.
+# - Hydromancer, Legendary (954359): its own effect (Water Bolt at the rank for your level, Water Nova, Conductor, Charged
+#   Ice, Electrocute). The Reborn Lightning Overload counts Conductor in batch 128 group B's section.
+Write-Host "Patch: ability review batch 124 group A (Holy Chains, Holy Hammer Nova, Howl of Winter, Hydra's Sting, Hydromancer, Impending Doom, In For the Kill, Inevitable Decimation)"
+& {
+function Edit-B124A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B124A 'core/src/server/coa/AscensionSkillcardProcRules.h' @(
+    @(@'
+        case 283927: return direct && named("Holy Fire");
+'@, @'
+        // Wildcard (patch 55): so do the versions with Holy Fire's class flag (review batch 124).
+        case 283927: return direct && (named("Holy Fire") || event.Qualified);
+'@),
+    @(@'
+                named("Holy Nova (Dark Transfusion)"));
+'@, @'
+                named("Holy Nova (Dark Transfusion)") || event.Qualified); // its other versions: review batch 124
+'@),
+    @(@'
+        case 274125: return event.Cast && named("Cone of Cold");
+'@, @'
+        // Wildcard (patch 55): so do the versions with Cone of Cold's class flag (review batch 124).
+        case 274125: return event.Cast && (named("Cone of Cold") || event.Qualified);
+'@)
+)
+
+Edit-B124A 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    , @(@'
+        case 277143: result.Qualified = target && !target->HasAura(277145, owner->GetGUID()); break;
+'@, @'
+        case 277143: result.Qualified = target && !target->HasAura(277145, owner->GetGUID()); break;
+        // Wildcard (patch 55): Holy Chains, Holy Hammer Nova and Howl of Winter count the versions that use the
+        // modifiers of Holy Fire, Holy Nova and Cone of Cold (review batch 124).
+        case 283927:
+            result.Qualified = info && info->SpellFamilyName == SPELLFAMILY_PRIEST &&
+                (info->SpellFamilyFlags[0] & 0x100000);
+            break;
+        case 285739:
+            result.Qualified = info && info->SpellFamilyName == SPELLFAMILY_PRIEST &&
+                (info->SpellFamilyFlags[0] & 0x400000) && (result.Name.starts_with("Holy Nova (") ||
+                result.Name == "Holy Supernova" || result.Name == "Holy Retribution");
+            break;
+        case 274125:
+            result.Qualified = info && info->SpellFamilyName == SPELLFAMILY_MAGE &&
+                (info->SpellFamilyFlags[0] & 0x200);
+            break;
+'@)
+)
+
+Edit-B124A 'core/src/server/coa/AscensionWildcardCardRestoration.cpp' @(
+    @(@'
+                    (name == "Incinerate" || name == "Flame Surge" || name == "Chaos Bolt");
+'@, @'
+                    (name == "Incinerate" || name == "Flame Surge" || name == "Chaos Bolt" ||
+                    // Wildcard (patch 55): the other versions of both, by class flag (review batch 124).
+                    (info && info->SpellFamilyName == SPELLFAMILY_WARLOCK && (info->SpellFamilyFlags[1] & 0x20040)));
+'@),
+    @(@'
+        if (CardName(spell->GetSpellInfo()) == "Soul Fire")
+'@, @'
+        // Wildcard (patch 55): Mayhem uses Soul Fire's modifiers (review batch 124).
+        SpellInfo const* info = spell->GetSpellInfo();
+        if (CardName(info) == "Soul Fire" ||
+            (info->SpellFamilyName == SPELLFAMILY_WARLOCK && (info->SpellFamilyFlags[1] & 0x80)))
+'@)
+)
+
+Edit-B124A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+// Grove Shot (985601) and Grover's Touch (985610): their heals add 26% of your ranged attack power, as described.
+'@, @'
+// Wildcard (patch 55): Hydra's Sting, Epic (997238): a Multi-Shot hit casts 1193480 on the target, which puts your best
+// known Serpent Sting on it unless it already has one of yours (review batch 124).
+class spell_wcme_hydras_sting : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_hydras_sting);
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || !target->IsAlive() ||
+            target->GetAuraEffect(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_HUNTER, 0x4000, 0, 0, caster->GetGUID()))
+            return;
+        uint32 sting = WcmeKnownByName(caster, "Serpent Sting", SPELLFAMILY_HUNTER);
+        if (!sting)
+            sting = WcmeKnownByName(caster, "Medicinal Sting", SPELLFAMILY_HUNTER);
+        if (sting)
+        {
+            // The sting needs its target in front and not too close; Multi-Shot's other targets may be neither, so a
+            // refused one goes on directly.
+            SpellInfo const* info = sSpellMgr->GetSpellInfo(sting);
+            if (caster->CastSpell(target, sting, true) != SPELL_CAST_OK && info && !info->IsPositive() &&
+                target->IsAlive() && caster->IsValidAttackTarget(target) &&
+                !(target->IsCreature() && target->ToCreature()->IsEvadingAttacks()))
+                caster->AddAura(sting, target);
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_hydras_sting::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// Wildcard (patch 55): In For the Kill, Epic (965333, from 965332): refreshes your Rend and the bleeds that use its
+// modifiers, but not Hell Scream, which shares the class flag (review batch 124).
+class spell_wcme_in_for_the_kill : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_in_for_the_kill);
+
+    void HandleRefresh(SpellEffIndex effIndex)
+    {
+        PreventHitDefaultEffect(effIndex);
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+        for (AuraEffect* bleed : target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+        {
+            SpellInfo const* info = bleed->GetSpellInfo();
+            if (bleed->GetCasterGUID() == GetCaster()->GetGUID() && info->SpellFamilyName == SPELLFAMILY_WARRIOR &&
+                (info->SpellFamilyFlags[0] & 0x20) && !WcmeNamed(info, "Hell Scream"))
+                bleed->GetBase()->RefreshDuration();
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_wcme_in_for_the_kill::HandleRefresh, EFFECT_0, SPELL_EFFECT_ANY);
+    }
+};
+
+// Wildcard (patch 55): Impending Doom, Reborn (1585846): a cast sets the 3 charges of its proc row; the ones already on
+// the target are added back, up to 9 (review batch 124).
+class spell_wcme_impending_doom : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_impending_doom);
+
+    static constexpr int32 PER_HIT = 3;
+    static constexpr int32 MOST = 9;
+    int32 _held = 0;
+
+    Aura* Doom()
+    {
+        Unit* target = GetHitUnit();
+        return target ? target->GetAura(GetSpellInfo()->Id, GetCaster()->GetGUID()) : nullptr;
+    }
+
+    void Remember(SpellMissInfo /*missInfo*/)
+    {
+        Aura const* doom = Doom();
+        _held = doom ? doom->GetCharges() : 0;
+    }
+
+    void AddCharges()
+    {
+        if (Aura* doom = Doom())
+            doom->SetCharges(uint8(std::min(_held + PER_HIT, MOST)));
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_wcme_impending_doom::Remember);
+        AfterHit += SpellHitFn(spell_wcme_impending_doom::AddCharges);
+    }
+};
+
+// Wildcard (patch 55): Hydromancer, Legendary (954359; review batch 124). Frostbolt shows as Water Bolt (954360-954375) at
+// the rank for your level and Water Nova (954381) is taught. Water Bolt hits give 1 stack of Conductor (954383), its
+// critical hits and casting Water Nova 2; the hidden 990111 carries the Lightning Overload chance. The next Lightning Bolt
+// or Chain Lightning spends both: 954383 at its cast, 990111 once it has finished, after Lightning Overload rolled. Spending Fingers of Frost grants Charged Ice
+// (954442). Lightning Bolt and Chain Lightning damage on a target you Doused (954376) causes Electrocute, which
+// incapacitates the same target once every 6 sec, and Chain Lightning damage takes 1 sec off Water Nova (954419).
+class spell_wcme_hydromancer : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_hydromancer);
+
+public:
+    static constexpr uint32 ENCHANT = 954359;
+
+    static void Sync(Unit* owner, bool active)
+    {
+        static constexpr std::array<uint32, 16> WATER_BOLT = { 954360, 954361, 954362, 954363, 954364, 954365, 954366,
+            954367, 954368, 954369, 954370, 954371, 954372, 954373, 954374, 954375 };
+        static constexpr std::array<uint32, 1> TAUGHT = { WATER_NOVA };
+        WcmeSyncSwapRanked(owner, "Frostbolt", SPELLFAMILY_MAGE, WATER_BOLT, active);
+        WcmeSyncTaughtRank(owner, TAUGHT, active);
+        if (!active)
+            for (uint32 buff : { CONDUCTOR, OVERLOAD_CHANCE, CHARGED_ICE })
+                owner->RemoveAurasDueToSpell(buff);
+    }
+
+private:
+    static constexpr uint32 WATER_NOVA = 954381;
+    static constexpr uint32 WATER_NOVA_COOLDOWN = 954419;
+    static constexpr uint32 CONDUCTOR = 954383;
+    static constexpr uint32 OVERLOAD_CHANCE = 990111;
+    static constexpr uint32 CHARGED_ICE = 954442;
+    static constexpr uint32 DOUSED = 954376;
+    static constexpr uint32 ELECTROCUTE = 954385;
+    static constexpr uint32 INCAPACITATE = 954387;
+    static constexpr uint32 INCAPACITATE_LOCK = 954388; // 30 sec long, put on by 954387
+    static constexpr int32 INCAPACITATE_EVERY = 6 * IN_MILLISECONDS;
+    static constexpr uint32 DOUSED_BY_OTHER_ENCHANT = 1569697; // its own script causes Electrocute already
+
+    // The core would swap Frostbolt for rank 1 of Water Bolt whatever your level; Sync does it by rank.
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        const_cast<SpellInfo*>(spellInfo)->Effects[EFFECT_0].MiscValue = 0;
+        return ValidateSpellInfo({ WATER_NOVA, CONDUCTOR, OVERLOAD_CHANCE, CHARGED_ICE, ELECTROCUTE, INCAPACITATE });
+    }
+
+    static bool SpendsFingers(Unit* owner, SpellInfo const* spell)
+    {
+        if (!WcmeHasAnyAura(owner, { 74396, 1174396 }))
+            return false;
+        // The class mask of the buffs' own proc rows; Glacial Light spends a charge in its script.
+        return WcmeNamed(spell, "Glacial Light") || (spell->SpellFamilyName == SPELLFAMILY_MAGE && !spell->IsChanneled() &&
+            ((spell->SpellFamilyFlags[0] & 0x28E212F7) || (spell->SpellFamilyFlags[1] & 0x119048)));
+    }
+
+    // Lightning Bolt, Chain Lightning, the spells that take their place, and their Lightning Overload copies.
+    static bool IsLightning(SpellInfo const* spell)
+    {
+        if (spell->SpellFamilyName != SPELLFAMILY_SHAMAN || !(spell->SpellFamilyFlags[0] & 0x3) || !spell->SpellName[0])
+            return false;
+        std::string_view const name = spell->SpellName[0];
+        for (std::string_view known : { "Lightning Bolt", "Chain Lightning", "Lava Beam", "Energy Bolt", "Fulmination",
+            "Desolate Wind Bolt", "Thunder Bolt" })
+            if (name.starts_with(known))
+                return true;
+        return false;
+    }
+
+    static void AddConductor(Unit* owner, uint8 stacks)
+    {
+        for (uint8 i = 0; i < stacks; ++i)
+        {
+            WcmeAddStackOn(owner, owner, CONDUCTOR);
+            WcmeAddStackOn(owner, owner, OVERLOAD_CHANCE);
+        }
+    }
+
+    static void Electrocute(Unit* owner, Unit* target)
+    {
+        if (SpellInfo const* shock = sSpellMgr->GetSpellInfo(ELECTROCUTE))
+        {
+            SpellEffectInfo const& effect = shock->Effects[EFFECT_0];
+            WcmeExtraDamage(owner, target, shock, int64(float(effect.CalcValue(owner)) + effect.RealPointsPerLevel +
+                0.144f * WcmeSpellPower(owner) + 0.094f * WcmeAttackPower(owner)));
+        }
+        if (!target->IsAlive())
+            return;
+        if (Aura const* lock = target->GetAura(INCAPACITATE_LOCK, owner->GetGUID()))
+            if (lock->GetMaxDuration() - lock->GetDuration() < INCAPACITATE_EVERY)
+                return;
+        owner->CastSpell(target, INCAPACITATE, true);
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) { Sync(GetTarget(), true); }
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) { Sync(GetTarget(), false); }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || (eventInfo.GetTypeMask() & PERIODIC_PROC_FLAG_MASK))
+            return false;
+        if (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST)
+            return spell->Id == WATER_NOVA || SpendsFingers(GetTarget(), spell);
+        Unit const* target = eventInfo.GetActionTarget();
+        return target && target != GetTarget() && WcmeDealtDamage(eventInfo) &&
+            ((spell->SpellFamilyName == SPELLFAMILY_MAGE && WcmeNamed(spell, "Water Bolt")) || IsLightning(spell));
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST)
+        {
+            if (spell->Id == WATER_NOVA)
+                AddConductor(owner, 2);
+            else
+                owner->CastSpell(owner, CHARGED_ICE, true);
+            return;
+        }
+        if (spell->SpellFamilyName == SPELLFAMILY_MAGE)
+        {
+            AddConductor(owner, (eventInfo.GetHitMask() & PROC_HIT_CRITICAL) ? 2 : 1);
+            return;
+        }
+        if (spell->SpellFamilyFlags[0] & 0x2)
+            owner->CastSpell(owner, WATER_NOVA_COOLDOWN, true);
+        Unit* target = eventInfo.GetActionTarget();
+        if (target->HasAura(DOUSED, owner->GetGUID()) && !owner->HasAura(DOUSED_BY_OTHER_ENCHANT))
+            Electrocute(owner, target);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_hydromancer::HandleApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_hydromancer::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        DoCheckProc += AuraCheckProcFn(spell_wcme_hydromancer::CheckProc);
+        OnProc += AuraProcFn(spell_wcme_hydromancer::HandleProc);
+    }
+};
+
+// Keeps the Water Bolt rank right when you level or learn or lose a Frostbolt while the enchant is on.
+class wcme_b124a_hydromancer_sync : public PlayerScript
+{
+public:
+    wcme_b124a_hydromancer_sync() : PlayerScript("wcme_b124a_hydromancer_sync",
+        { PLAYERHOOK_ON_LEVEL_CHANGED, PLAYERHOOK_ON_LEARN_SPELL, PLAYERHOOK_ON_FORGOT_SPELL }) { }
+
+    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override
+    {
+        if (player->HasAura(spell_wcme_hydromancer::ENCHANT))
+            spell_wcme_hydromancer::Sync(player, true);
+    }
+
+    void OnPlayerLearnSpell(Player* player, uint32 spellId) override { FrostboltChanged(player, spellId); }
+    void OnPlayerForgotSpell(Player* player, uint32 spellId) override { FrostboltChanged(player, spellId); }
+
+private:
+    static void FrostboltChanged(Player* player, uint32 spellId)
+    {
+        if (player->HasAura(spell_wcme_hydromancer::ENCHANT) && WcmeNamed(sSpellMgr->GetSpellInfo(spellId), "Frostbolt"))
+            spell_wcme_hydromancer::Sync(player, true);
+    }
+};
+
+// Grove Shot (985601) and Grover's Touch (985610): their heals add 26% of your ranged attack power, as described.
+'@),
+    @(@'
+    new wcme_b109b_compound_power_sync();
+'@, @'
+    new wcme_b109b_compound_power_sync();
+    RegisterSpellScript(spell_wcme_hydras_sting);
+    RegisterSpellScript(spell_wcme_in_for_the_kill);
+    RegisterSpellScript(spell_wcme_impending_doom);
+    RegisterSpellScript(spell_wcme_hydromancer);
+    new wcme_b124a_hydromancer_sync();
+'@)
+)
+}
+
+# ---- Ability review, batch 124 group B (24 Dec 2026). Its sql/enchants file (444) holds the data half.
+# - Infinite Burn (270426): Devil's Ignition and Echoed Incinerate use Incinerate's modifiers, Chaos Burn uses Chaos Bolt's
+#   but only ticks, and the elemental kinds of Immolate and Shadowflame have their own names. None of them counted. They do
+#   now, by class mask. A tick of Chaos Burn gives the buff, as Chaos Bolt does, and leaves the cooldown cut to Immolate.
+# - Judgement of The Three Hammers (280212): Physical damage reads only the spell power of your gear, not that of buffs.
+#   The hammers read it as the CoA class copy (520468) does.
+Write-Host "Patch: ability review batch 124 group B (Infecting Strikes to Lesser Frozen Light)"
+& {
+function Edit-B124B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B124B 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    @(@'
+        return periodic ? ((name == "Immolate" || name == "Shadowflame") && GameTime::Now() >= _ready) :
+'@, @'
+        // Wildcard (patch 55): Infinite Burn also counts what uses Incinerate's modifiers, Chaos Bolt's periodic kin
+        // and the elemental kinds of Immolate and Shadowflame (review batch 124).
+        if (periodic && chaosBolt)
+            return true;
+        if (!periodic && warlock && (info->SpellFamilyFlags[1] & 0x40))
+            return true;
+        if (periodic && warlock && ((info->SpellFamilyFlags[0] & 0x4) || (info->SpellFamilyFlags[2] & 0x2)))
+            return GameTime::Now() >= _ready;
+        return periodic ? ((name == "Immolate" || name == "Shadowflame") && GameTime::Now() >= _ready) :
+'@),
+    @(@'
+        bool const periodic = event.GetTypeMask() & PROC_FLAG_DONE_PERIODIC;
+        if (GetId() == 270426)
+        {
+            if (periodic)
+'@, @'
+        bool const periodic = event.GetTypeMask() & PROC_FLAG_DONE_PERIODIC;
+        if (GetId() == 270426)
+        {
+            // Wildcard (patch 55): a tick of Chaos Burn gives the buff, as Chaos Bolt does (review batch 124).
+            SpellInfo const* info = event.GetSpellInfo();
+            bool const chaosTick = info && info->SpellFamilyName == SPELLFAMILY_WARLOCK &&
+                (info->SpellFamilyFlags[1] & 0x20000);
+            if (periodic && !chaosTick)
+'@)
+)
+Edit-B124B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+    if (spellProto->Id == 803140 && spellProto->SpellFamilyName == 37 &&
+'@, @'
+    // Wildcard (patch 55): Judgement of The Three Hammers reads spell power as its class copy does (review batch 124).
+    constexpr uint32 WildcardJudgementDamage = 280212;
+    if (spellProto->Id == WildcardJudgementDamage)
+        spellPowerSchool = SPELL_SCHOOL_MASK_NATURE;
+    if (spellProto->Id == 803140 && spellProto->SpellFamilyName == 37 &&
+'@)
+)
+}
