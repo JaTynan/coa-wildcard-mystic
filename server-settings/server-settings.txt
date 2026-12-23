@@ -914,7 +914,7 @@ worldserver.conf | Logger.time.update = 4,Console Server Timing
 # the world update split into the map phase and the world thread's own work, and the busiest maps with their time
 # per pass. Measuring only, for the continent-split decision. Read at start. 0 = off.
 worldserver.conf | MapTiming.IntervalMs = 60000
-# Shadow layer prototype (16 Dec, James; patches/D4-shadow-layer-prototype.ps1). Off until a test night. When on,
+# Shadow layer prototype (16 Dec, James; patches/E2-shadow-layer-prototype.ps1). Off until a test night. When on,
 # bots far from every real player run in a shadow copy of each listed continent (its own map job, so another core)
 # and come into the real map, same place, out of view, once a real player is within SwapInRange yards (or a group
 # member is); they go back once none is within SwapOutRange (at least SwapInRange + 50). Checked every CheckMs; at
@@ -923,8 +923,8 @@ worldserver.conf | MapTiming.IntervalMs = 60000
 # All read at start. Undo: Enable = 0 and restart.
 worldserver.conf | Wildcard.ShadowLayer.Enable = 0
 worldserver.conf | Wildcard.ShadowLayer.Maps = 0
-worldserver.conf | Wildcard.ShadowLayer.SwapInRange = 250
-worldserver.conf | Wildcard.ShadowLayer.SwapOutRange = 350
+worldserver.conf | Wildcard.ShadowLayer.SwapInRange = 550
+worldserver.conf | Wildcard.ShadowLayer.SwapOutRange = 650
 worldserver.conf | Wildcard.ShadowLayer.CheckMs = 1000
 worldserver.conf | Wildcard.ShadowLayer.SwapsPerCheck = 10
 worldserver.conf | Wildcard.ShadowLayer.SwapsInPerCheck = 30

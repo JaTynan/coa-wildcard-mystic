@@ -19,8 +19,11 @@
 # moves back at the next check, even dead or in combat, unless it is on a flight or boat). Crow's Cache
 # spawns in the real map only. Once a minute Timing.log (logger time.update) gets one "Shadow layer:" line per map.
 #
+# Swap ranges sit past the nearby-bots ring (D9, 500 yd), and D9 counts and brings only real-map bots, so bots it
+# brings near a player stay in the real map.
+#
 # Off by default: Wildcard.ShadowLayer.Enable = 0 (read once at start). Needs C1-map-timing-log.ps1 first (its
-# include line in MapMgr.cpp is part of an anchor). Run by the build from the workspace root. Listed in CHANGES.md.
+# include line in MapMgr.cpp is part of an anchor) and D9-bots-near-players.ps1 (edits its code). Run by the build from the workspace root. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
@@ -35,7 +38,7 @@ $header = @'
 #ifndef WCME_SHADOW_LAYER_H
 #define WCME_SHADOW_LAYER_H
 
-// Wildcard (patch D4): settings of the shadow copies of continents, read once at start.
+// Wildcard (patch E2): settings of the shadow copies of continents, read once at start.
 
 #include "Config.h"
 #include <algorithm>
@@ -49,8 +52,8 @@ struct WcmeShadowLayerConfig
 {
     bool enabled = false;
     std::set<uint32_t> maps;
-    float swapInRange = 250.0f;
-    float swapOutRange = 350.0f;
+    float swapInRange = 550.0f;
+    float swapOutRange = 650.0f;
     uint32_t checkMs = 1000;
     uint32_t swapsPerCheck = 10;
     uint32_t swapsInPerCheck = 30;
@@ -77,8 +80,8 @@ private:
             if (end != item.c_str())
                 config.maps.insert(uint32_t(id));
         }
-        config.swapInRange = sConfigMgr->GetOption<float>("Wildcard.ShadowLayer.SwapInRange", 250.0f);
-        config.swapOutRange = (std::max)(sConfigMgr->GetOption<float>("Wildcard.ShadowLayer.SwapOutRange", 350.0f),
+        config.swapInRange = sConfigMgr->GetOption<float>("Wildcard.ShadowLayer.SwapInRange", 550.0f);
+        config.swapOutRange = (std::max)(sConfigMgr->GetOption<float>("Wildcard.ShadowLayer.SwapOutRange", 650.0f),
                                          config.swapInRange + 50.0f);
         config.checkMs = (std::max)(sConfigMgr->GetOption<uint32_t>("Wildcard.ShadowLayer.CheckMs", 1000), 100u);
         config.swapsPerCheck = (std::max)(sConfigMgr->GetOption<uint32_t>("Wildcard.ShadowLayer.SwapsPerCheck", 10), 1u);
@@ -99,7 +102,7 @@ Edit-Core $mapH @'
     bool IsScriptedPrivateInstance() const;
 '@ @'
     bool IsScriptedPrivateInstance() const;
-    // Wildcard (patch D4): a shadow copy of a continent, for bots far from every real player.
+    // Wildcard (patch E2): a shadow copy of a continent, for bots far from every real player.
     bool IsWcmeShadowLayer() const { return _wcmeShadowLayer; }
     void SetWcmeShadowLayer() { _wcmeShadowLayer = true; }
 '@ 'the IsScriptedPrivateInstance declaration in Map'
@@ -138,7 +141,7 @@ Edit-Core $mgrH @'
     Map* FindMap(uint32 mapId, uint32 instanceId) const;
 '@ @'
     Map* FindMap(uint32 mapId, uint32 instanceId) const;
-    // Wildcard (patch D4): the shadow copy of a continent, or nullptr. Created on the world thread at the first
+    // Wildcard (patch E2): the shadow copy of a continent, or nullptr. Created on the world thread at the first
     // update and never changed after, so map threads may read it.
     Map* FindWcmeShadowMap(uint32 mapId) const;
 '@ 'the FindMap declaration in MapMgr'
@@ -166,7 +169,7 @@ Edit-Core $mgr @'
 
     if (m && m->Instanceable())
 '@ @'
-    // Wildcard (patch D4): a bot the swap check placed in the shadow layer enters the continent's shadow copy.
+    // Wildcard (patch E2): a bot the swap check placed in the shadow layer enters the continent's shadow copy.
     if (entry && player && !entry->Instanceable() && player->WcmeInShadowLayer && !player->WcmeKeepInRealMap &&
         player->GetScriptedPrivateMapId() != id && player->GetSession() && player->GetSession()->IsBot() &&
         !player->GetGroup())
@@ -326,7 +329,7 @@ Edit-Core $playerH @'
     explicit Player(WorldSession* session);
 '@ @'
     explicit Player(WorldSession* session);
-    // Wildcard (patch D4): a bot the swap check placed in the shadow layer enters a continent's shadow copy; a bot
+    // Wildcard (patch E2): a bot the swap check placed in the shadow layer enters a continent's shadow copy; a bot
     // CoA World has borrowed for an event stays in the real map.
     bool WcmeInShadowLayer = false;
     bool WcmeKeepInRealMap = false;
@@ -364,7 +367,7 @@ void AddSC_AscensionAdventurerCache()
 #include <utility>
 #include <vector>
 
-// Wildcard (patch D4): once a second, bots near a real player (or grouped with one, or with a bot that is) move to
+// Wildcard (patch E2): once a second, bots near a real player (or grouped with one, or with a bot that is) move to
 // the real map; bots far from every real player move to the shadow copy. Same place, out of view.
 class wcme_shadow_layer_swaps : public WorldScript
 {
@@ -571,7 +574,7 @@ Edit-Squid $borrow @'
 '@ @'
             g_borrowed[owner].push_back(borrowed);
             g_borrowedSet.insert(borrowed.guid);
-            bot->WcmeKeepInRealMap = true;  // Wildcard (patch D4)
+            bot->WcmeKeepInRealMap = true;  // Wildcard (patch E2)
 '@ 'the borrow in SendOne'
 Edit-Squid $borrow @'
             g_borrowedSet.erase(b.guid);
@@ -580,7 +583,7 @@ Edit-Squid $borrow @'
             g_borrowedSet.erase(b.guid);
             Player* bot = ObjectAccessor::FindPlayer(b.guid);
             if (bot)
-                bot->WcmeKeepInRealMap = false;  // Wildcard (patch D4)
+                bot->WcmeKeepInRealMap = false;  // Wildcard (patch E2)
 '@ 'the release in ReleaseBots'
 Edit-Squid $borrow @'
         g_borrowedSet.erase(guid);
@@ -588,6 +591,33 @@ Edit-Squid $borrow @'
 '@ @'
         g_borrowedSet.erase(guid);
         if (Player* forgotten = ObjectAccessor::FindPlayer(guid))
-            forgotten->WcmeKeepInRealMap = false;  // Wildcard (patch D4)
+            forgotten->WcmeKeepInRealMap = false;  // Wildcard (patch E2)
         if (itr->second.empty())
 '@ 'the release in ForgetBot'
+
+
+# 7. Nearby bots (D9-bots-near-players.ps1) count only bots in the player's own map, not those in the shadow copy, and
+#    a bot it brings from the shadow copy arrives in the real map in one move.
+$nearby = 'core/modules/mod-playerbots/src/Ai/Coa/World/WildcardNearbyBots.h'
+if (-not (Test-Path $nearby)) { throw "D9-bots-near-players.ps1 did not run: $nearby is missing" }
+Edit-Squid $nearby @'
+                if (bot && bot->IsInWorld() && bot->GetMapId() == player->GetMapId() &&
+                    (!player->GetGroup() || bot->GetGroup() != player->GetGroup()) &&
+'@ @'
+                if (bot && bot->IsInWorld() && bot->GetMapId() == player->GetMapId() &&
+                    bot->FindMap() == player->FindMap() &&
+                    (!player->GetGroup() || bot->GetGroup() != player->GetGroup()) &&
+'@ 'the bot count in CountInRange'
+Edit-Squid $nearby @'
+            if (!bot->TeleportTo(mapId, at.x, at.y, ground + 0.1f, facing))
+                return false;
+'@ @'
+            bool const fromShadow = bot->WcmeInShadowLayer;
+            bot->WcmeInShadowLayer = false;  // Wildcard (patch E2)
+            if (!bot->TeleportTo(mapId, at.x, at.y, ground + 0.1f, facing, 0, nullptr,
+                                 bot->FindMap() && bot->FindMap()->IsWcmeShadowLayer() && bot->GetMapId() == mapId))
+            {
+                bot->WcmeInShadowLayer = fromShadow;
+                return false;
+            }
+'@ 'the teleport in Move'
