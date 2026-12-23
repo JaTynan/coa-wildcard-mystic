@@ -162,7 +162,7 @@ enchant,effect,rule,event,enchant_name,listed,learnable_versions_missing,status
 1180820,0,0,cast,Hunting Frenzy,1,34026,to review
 1180860,0,0,cast,Flame Alignment,11,2136,to review
 1180870,0,0,cast,Frozen Conduit,16,116,to review
-1180920,0,0,cast,Tides of Restoration,16,1064 8004,to review
+1180920,0,0,cast,Tides of Restoration,16,1064 8004,covered by rule 200 in file 477
 1180940,0,0,cast,Sudden Aftermath,49,348,to review
 1180960,0,0,cast,Righteous Light,2,53600,to review
 1181060,0,0,cast,Marked Detonation,8,1130,to review
@@ -173,7 +173,7 @@ enchant,effect,rule,event,enchant_name,listed,learnable_versions_missing,status
 1181110,0,0,cast,Tiger's Instinct,14,33876 62078,to review
 1181120,0,0,cast,Razor Sweep,7,1822,to review
 1181170,0,0,cast,Phantom Stab,1,14278 1464278,to review
-1181210,0,0,heal,Elemental Harmony,304,131 324 331 370 403 421 526 546 556 974 1064 1535 2008 2062 2484 2645 2825 2894 3599 3738 5394 5675 5730 8004 8017 8024 8033 8042 8050 8056 8071 8075 8143 8170 8177 8181 8184 8190 8227 8232 8512 10595 16166 16188 16190 17364 30706 30823 36936 51490 51505 51514 51533 51730 51886 52127 55198 57994 60103 61295 417699 954520 1505198,to review
+1181210,0,0,heal,Elemental Harmony,304,131 324 331 370 403 421 526 546 556 974 1064 1535 2008 2062 2484 2645 2825 2894 3599 3738 5394 5675 5730 8004 8017 8024 8033 8042 8050 8056 8071 8075 8143 8170 8177 8181 8184 8190 8227 8232 8512 10595 16166 16188 16190 17364 30706 30823 36936 51490 51505 51514 51533 51730 51886 52127 55198 57994 60103 61295 417699 954520 1505198,covered by rule 200 in file 477
 1181250,0,0,cast,Wraithweaver: Echoing Shadows,35,8092,covered by the core script for Echoing Shadows (class flag)
 1181250,0,1,cast,Wraithweaver: Echoing Shadows,92,589 2944 34914,covered by rule 200 in file 469
 1181280,0,0,cast,Fury Unleashed,6,5217,to review
