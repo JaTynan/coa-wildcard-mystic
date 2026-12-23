@@ -918,3 +918,19 @@ def devastation_melee_and_ranged(client_text):
 TEXTS.update({spell: {170: devastation_melee_and_ranged} for spell in (1130160, 1129179, 1129180, 1329180)})
 TEXTS.update({spell: {170: devastation_melee_and_ranged, 187: devastation_melee_and_ranged}
               for spell in (1130165, 1129177, 1129178)})
+
+# Review batch 154 group B.
+# Stoneclaw (Mystic Enchant 1590422): the sum in its text and buff text does not come out as the number it stands for, and
+# the bonus is there while Earthen Guardian is active.
+
+
+def stoneclaw_armour(client_text):
+    text = replace_once(client_text, '${$10000-$m1} armor you have', '301 armor you have')
+    return replace_once(text, 'Increases your attack power', 'While Earthen Guardian is active, increases your attack power')
+
+
+def stoneclaw_armour_buff(client_text):
+    return replace_once(client_text, 'per $s1 armor', 'per 301 armor')
+
+
+TEXTS.update({1590422: {170: stoneclaw_armour, 187: stoneclaw_armour_buff}})
