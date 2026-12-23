@@ -46017,3 +46017,230 @@ class spell_wcme_b106b_recuperate_kill : public AuraScript
 '@)
 )
 }
+
+# ---- Ability review, batch 107 group A (22 Dec 2026; Warrior). Data in sql/enchants/426-review-batch107.sql.
+# - Ravager (11604; 293180, 293217 to 293220): only rank 1 was known to the summon table, so the other ranks showed no
+#   weapon. The main hand hits every time now, also with a one-handed weapon and no second weapon, and a one-handed
+#   weapon in the off hand hits as well, as in the spell's own data (the core let it hit in place of the main hand).
+# - Skull Banner (41946; 954514, and 2304514 from the Mystic Enchant 1398196): its caster can Intervene to it, the same
+#   way as to Demoralizing Banner (batch 60). The two versions share their Fatigued mark and buff: one bonus per player.
+# - Thunderstruck (Mystic Enchant 979727): 3% of spell power against players, 5% against the rest; not for Storm Smash
+#   and Thunder Blast, which share Thunder Clap's class flag but do not use its modifiers.
+Write-Host "Patch: ability review batch 107 A (Ravager, Skull Banner, Thunderstruck enchant)"
+& {
+function Edit-B107A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B107A 'core/src/server/coa/AscensionSummonedEffects.h' @(
+    , @(@'
+    Timed(293180, 840082, Behaviour::Ravager, 293181, 1000, 293182),
+'@, @'
+    Timed(293180, 840082, Behaviour::Ravager, 293181, 1000, 293182),
+    // Wildcard (patch 55): Ravager ranks 2 to 5 (review batch 107).
+    Timed(293217, 840082, Behaviour::Ravager, 293183, 1000, 293193),
+    Timed(293218, 840082, Behaviour::Ravager, 293184, 1000, 293194),
+    Timed(293219, 840082, Behaviour::Ravager, 293185, 1000, 293195),
+    Timed(293220, 840082, Behaviour::Ravager, 293186, 1000, 293196),
+'@)
+)
+
+Edit-B107A 'core/src/server/coa/AscensionSummonedEffects.cpp' @(
+    @(@'
+            static constexpr std::array<uint32, 2> InterveneBanners = { { 105938, 2305062 } };
+'@, @'
+            // Wildcard (patch 55): 105927 and 2304514 are Skull Banner (review batch 107).
+            static constexpr std::array<uint32, 4> InterveneBanners = { { 105938, 2305062, 105927, 2304514 } };
+'@),
+    @(@'
+        Item const* main = player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+        Item const* off = player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+        uint32 const payload = main && main->GetTemplate()->InventoryType == INVTYPE_2HWEAPON && !off ?
+            row->Payload : off && off->GetTemplate()->Class == ITEM_CLASS_WEAPON ? row->Extra : 0;
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(row->SummonSpell);
+        if (payload && info)
+            for (Unit* enemy : EnemiesNear(me, owner, info->Effects[EFFECT_0].CalcRadius(owner)))
+                player->CastSpell(enemy, payload, true);
+'@, @'
+        // Wildcard (patch 55): the main hand always hits, a one-handed weapon in the off hand hits as well (review
+        // batch 107).
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(row->SummonSpell);
+        SpellInfo const* offHandHit = sSpellMgr->GetSpellInfo(row->Extra);
+        if (!info || !offHandHit)
+            return;
+        Item const* off = player->GetWeaponForAttack(OFF_ATTACK, true);
+        bool const dualWield = off && off->IsFitToSpellRequirements(offHandHit);
+        for (Unit* enemy : EnemiesNear(me, owner, info->Effects[EFFECT_0].CalcRadius(owner)))
+        {
+            player->CastSpell(enemy, row->Payload, true);
+            if (dualWield && enemy->IsAlive())
+                player->CastSpell(enemy, row->Extra, true);
+        }
+'@),
+    @(@'
+        uint32 const fatigue = Fatigue();
+        targets.remove_if([this, fatigue](WorldObject* target)
+        {
+            Unit* unit = target->ToUnit();
+            return !unit || IsAnchor(unit) || (fatigue && unit->HasAura(fatigue)) || unit->HasAura(GetSpellInfo()->Id);
+        });
+'@, @'
+        // Wildcard (patch 55): the ability and the Mystic Enchant's version share Fatigued and the buff, so nobody
+        // benefits twice (review batch 107).
+        static constexpr std::array<uint32, 4> SkullBannerMarks = { { 954568, 2304568, 954515, 2304515 } };
+        targets.remove_if([](WorldObject* target)
+        {
+            Unit* unit = target->ToUnit();
+            return !unit || IsAnchor(unit) || std::any_of(SkullBannerMarks.begin(), SkullBannerMarks.end(),
+                [unit](uint32 mark) { return unit->HasAura(mark); });
+        });
+'@),
+    @(@'
+        if (m_scriptSpellId == 293180)
+            OnEffectHit
+'@.TrimEnd("`r", "`n"), @'
+        // Wildcard (patch 55): every rank of Ravager (review batch 107).
+        AscensionSummonedEffects::Summon const* ravager = Find(m_scriptSpellId, 840082);
+        if (ravager && ravager->Kind == Behaviour::Ravager)
+            OnEffectHit
+'@.TrimEnd("`r", "`n"))
+)
+
+Edit-B107A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @(@'
+// Wildcard (patch 55): Demoralizing Banner lets its owner Intervene to it while it stays non-attackable.
+'@, @'
+// Wildcard (patch 55): Demoralizing Banner and Skull Banner (105927, 2304514; review batch 107) let their owner
+// Intervene to them while they stay non-attackable.
+'@),
+    @(@'
+        (target->GetEntry() == 105938 || target->GetEntry() == 2305062);
+'@, @'
+        (target->GetEntry() == 105938 || target->GetEntry() == 2305062 || target->GetEntry() == 105927 ||
+        target->GetEntry() == 2304514);
+'@),
+    @(@'
+    // Default calculation
+    coeff += GetSpellPowerCoefficientFlatBonus(spellProto);
+'@, @'
+    // Default calculation
+    coeff += GetSpellPowerCoefficientFlatBonus(spellProto);
+    // Wildcard (patch 55): the Mystic Enchant Thunderstruck gives Thunder Clap 5% of spell power for each copy, but 3%
+    // against players (review batch 107).
+    if (victim->IsPlayer() && spellProto->SpellFamilyName == SPELLFAMILY_WARRIOR)
+        if (AuraEffect const* thunderstruck = GetAuraEffect(979727, EFFECT_0))
+            if (thunderstruck->IsAffectedOnSpell(spellProto))
+                coeff -= 0.02f * float(thunderstruck->GetBase()->GetStackAmount());
+'@)
+)
+
+Edit-B107A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(@'
+    // Check family name and EffectClassMask
+    if (!spell->IsAffected(
+'@.TrimEnd("`r", "`n"), @'
+    // Wildcard (patch 55): the Mystic Enchant Thunderstruck names Thunder Clap; Storm Smash (92806 to 92814) and
+    // Thunder Blast (278220) share its class flag but do not use its modifiers (review batch 107).
+    if (m_spellInfo->Id == 979727 && m_effIndex == EFFECT_0 &&
+        ((spell->Id >= 92806 && spell->Id <= 92814) || spell->Id == 278220))
+        return false;
+
+    // Check family name and EffectClassMask
+    if (!spell->IsAffected(
+'@.TrimEnd("`r", "`n"))
+)
+}
+
+# ---- Ability review, batch 107 group B (22 Dec 2026). Its sql/enchants file (426-review-batch107.sql) holds the data half.
+# - Power Surge (41118; 828577): casting Mana Shield again while it is still up spends the stacks on the new shield too.
+# - Cloudburst Totem (41283; 760009, and 2110009 from the Mystic Enchant 1398170): the core passes (healer, target) for
+#   a direct heal and (target, healer) for a heal tick. The totem read both as a tick, so your direct heals on other
+#   people were not stored, and theirs on you were.
+Write-Host "Patch: ability review batch 107 group B (Power Surge, Cloudburst Totem)"
+& {
+function Edit-B107B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+$surgeOld = @'
+        AfterEffectApply += AuraEffectApplyFn(aura_hero_mage_power_surge_mana_shield::AfterApply, EFFECT_0,
+            SPELL_AURA_MANA_SHIELD, AURA_EFFECT_HANDLE_REAL);
+'@
+$surgeNew = @'
+        // Wildcard (patch 55): a Mana Shield cast again while it is still up counts too (review batch 107).
+        AfterEffectApply += AuraEffectApplyFn(aura_hero_mage_power_surge_mana_shield::AfterApply, EFFECT_0,
+            SPELL_AURA_MANA_SHIELD, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+'@
+Edit-B107B 'core/src/server/coa/AscensionHeroMage.cpp' @(, @($surgeOld, $surgeNew))
+
+$hooksOld = @'
+    AscensionCloudburstStorage() : UnitScript("AscensionCloudburstStorage", true, { UNITHOOK_MODIFY_HEAL_RECEIVED }) { }
+
+    void ModifyHealReceived(Unit*, Unit* healer, uint32& heal, SpellInfo const* spellInfo) override
+    {
+        if (!healer || !spellInfo || !heal || !(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_NATURE))
+            return;
+'@
+$hooksNew = @'
+    AscensionCloudburstStorage() : UnitScript("AscensionCloudburstStorage", true,
+        { UNITHOOK_MODIFY_HEAL_RECEIVED, UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK }) { }
+
+    // Wildcard (patch 55): the core passes (healer, target) for a direct heal and (target, healer) for a heal tick; a
+    // tick is announced here first, with the same units and heal variable (review batch 107).
+    void ModifyPeriodicDamageAurasTick(Unit* target, Unit* healer, uint32& amount, SpellInfo const* spellInfo) override
+    {
+        _lastTick = { target, healer, spellInfo, &amount };
+    }
+
+    void ModifyHealReceived(Unit* first, Unit* second, uint32& heal, SpellInfo const* spellInfo) override
+    {
+        bool const tick = _lastTick.Amount == &heal && _lastTick.Spell == spellInfo && _lastTick.Target == first &&
+            _lastTick.Healer == second;
+        _lastTick = {};
+        Unit* healer = tick ? second : first;
+        if (!healer || !spellInfo || !heal || !(spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_NATURE))
+            return;
+'@
+$storeOld = @'
+                stored->ChangeAmount(stored->GetAmount() + int32(CalculatePct(heal, row.Extra)), false);
+        }
+    }
+};
+'@
+$storeNew = @'
+                stored->ChangeAmount(stored->GetAmount() + int32(CalculatePct(heal, row.Extra)), false);
+        }
+    }
+
+private:
+    struct Tick
+    {
+        Unit const* Target = nullptr;
+        Unit const* Healer = nullptr;
+        SpellInfo const* Spell = nullptr;
+        uint32 const* Amount = nullptr;
+    };
+    static thread_local Tick _lastTick;
+};
+thread_local AscensionCloudburstStorage::Tick AscensionCloudburstStorage::_lastTick;
+'@
+Edit-B107B 'core/src/server/coa/AscensionSummonedEffects.cpp' @(@($hooksOld, $hooksNew), @($storeOld, $storeNew))
+}

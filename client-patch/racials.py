@@ -227,3 +227,9 @@ VALUES.update(BURNING_RESOLVE)
 EFFECT_AURA = 95
 assert 930675 not in VALUES
 VALUES[930675] = {EFFECT_AURA: 107, EFFECT_BASE_POINTS: 2}
+
+# Not a race kit: Power Surge asked for Mana-forged Barrier, which its text does not. The server works in every form
+# (sql/enchants/426-review-batch107.sql).
+POWER_SURGE = {spell: {STANCES: 0} for spell in (828574, 828575, 828576, 828577)}
+assert not set(POWER_SURGE) & set(VALUES), 'a Power Surge spell already has values in VALUES'
+VALUES.update(POWER_SURGE)

@@ -123,3 +123,7 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -29723,Sudden Death,0x0,0,0x154,4/8/12,0,"replaced 22 Dec (file 425): row and client data both have chance 0, so it never went off; ours are rows 29723, 29725 and 29724 with 4, 8 and 12 percent; restored by 000-reset","-29723,0,4,0,0,0,0,1,2,0,0,0,0,0,0,0"
 -29834,Second Wind,0x0,0,0x2AAA8,0,100,"replaced 22 Dec (file 425): same proc without damage ticks, which rank 2 counted; restored by 000-reset","-29834,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0"
 52437,Sudden Death (buff),0x10,0,0x10,0,101,"replaced 22 Dec (file 425): spent when Execute is cast, not after it, so its own hit can grant a new one; restored by 000-reset","52437,1,4,536870912,0,0,16,0,4,0,0,0,0,0,0,0"
+828574,Power Surge (rank 1),0x10000,0,0x11110,0,33,"replaced 22 Dec (file 426): direct hits of a magic school of every damage class, no Physical hits, no item casts; no doubling; restored by 000-reset",
+828575,Power Surge (rank 2),0x10000,0,0x11110,0,66,replaced 22 Dec (file 426): as rank 1; restored by 000-reset,
+828576,Power Surge (rank 3),0x10000,0,0x11110,0,100,replaced 22 Dec (file 426): as rank 1; restored by 000-reset,
+835583,Spell Power (rank 5 capstone),0x10000,0,0x11110,0,100,"replaced 22 Dec (file 426): direct critical hits of a magic school of every damage class, no item casts; the 30 second cooldown is the core's; restored by 000-reset",
