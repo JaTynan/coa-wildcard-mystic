@@ -46726,3 +46726,311 @@ public:
 '@)
 )
 }
+
+# ---- Ability review, batch 110 group A (22 Dec 2026). Data in the batch's sql/enchants file.
+# - Cryotherapist (36463, 271313): Icy Penance and Deep Freeze healed like a single bolt. Their damage spells carry other
+#   class flags than the ones the script tested. Icy Penance now heals three allies, Deep Freeze five.
+# - Master of Shadows (the Legendary 980046): the extra Shadow hit was missing from Garrote's, Rupture's and Crimson
+#   Tempest's bleed ticks, was never a critical strike and ignored damage bonuses, and Shadow Bolt with Nightfall gave
+#   nothing. It is now a real spell cast (980050 critical, 990248 not), twice and critical for a Nightfall Shadow Bolt.
+# - Natural Selection (37048, 278135): Insect Swarm stayed longer but did no damage in the added time, because the core
+#   stops the ticks at the number that fits the maximum duration. The maximum now grows with it.
+# - Sunfire (37416, 283815 to 283827): the hit and the burn each chose their own random
+#   enemies and could reach six. It is now the target and the same four others for both.
+Write-Host "Patch: ability review batch 110 group A (Cryotherapist, Master of Shadows, Natural Selection, Sunfire)"
+& {
+function Edit-B110A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B110A 'core/src/server/coa/AscensionMysticEnchantScripts.cpp' @(
+    , @(@'
+        if (spell->SpellFamilyName == SPELLFAMILY_MAGE && (spell->SpellFamilyFlags[1] & MAGE_DEEP_FREEZE_FLAG1))
+            heal = SPELL_CRYOTHERAPIST_DEEP_FREEZE;
+        else if (spell->SpellFamilyName == SPELLFAMILY_PRIEST && (spell->SpellFamilyFlags[1] & PRIEST_ICY_PENANCE_FLAG1))
+            heal = SPELL_CRYOTHERAPIST_ICY_PENANCE;
+'@, @'
+        // Wildcard (patch 55): the damage spells of these two carry flags of their own (review batch 110).
+        constexpr uint32 deepFreezeDamageFlag2 = 0x20;
+        constexpr uint32 icyPenanceDamageFlag1 = 0x8000;
+        if (spell->SpellFamilyName == SPELLFAMILY_MAGE && ((spell->SpellFamilyFlags[1] & MAGE_DEEP_FREEZE_FLAG1) ||
+            (spell->SpellFamilyFlags[2] & deepFreezeDamageFlag2)))
+            heal = SPELL_CRYOTHERAPIST_DEEP_FREEZE;
+        else if (spell->SpellFamilyName == SPELLFAMILY_PRIEST &&
+            (spell->SpellFamilyFlags[1] & (PRIEST_ICY_PENANCE_FLAG1 | icyPenanceDamageFlag1)))
+            heal = SPELL_CRYOTHERAPIST_ICY_PENANCE;
+'@)
+)
+
+Edit-B110A 'core/src/server/coa/AscensionWildcardCardRestoration.cpp' @(
+    , @(@'
+                        swarm->SetDuration(int32(std::min<int64>(int64(swarm->GetDuration()) + extension,
+'@, @'
+                        // Wildcard (patch 55): the number of ticks comes from the maximum duration, so that
+                        // grows too, or the added time does no damage (review batch 110).
+                        swarm->SetMaxDuration(int32(std::min<int64>(int64(swarm->GetMaxDuration()) + extension,
+                            std::numeric_limits<int32>::max())));
+                        swarm->SetDuration(int32(std::min<int64>(int64(swarm->GetDuration()) + extension,
+'@)
+)
+
+Edit-B110A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+// also deal 49 + 11.5% SP + 11.5% AP Shadow damage (Dark Intent, 980050). Sinister Strike and Gloomblade critical
+'@, @'
+// also deal 49 + 11.5% SP + 11.5% AP Shadow damage (Dark Intent: 980050 critical, 990248 not; coefficients in
+// spell_bonus_data), bleed ticks included. A Shadow Bolt made instant by Nightfall deals it twice, both critical
+// (Wildcard, patch 55, review batch 110). Sinister Strike and Gloomblade critical
+'@),
+    @(@'
+    static constexpr uint32 SHADOW_HIT = 980050;
+    static constexpr uint32 APPRENTICE = 980048;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        Unit* target = eventInfo.GetActionTarget();
+        return spell && spell->Id != SHADOW_HIT && target && target != GetTarget() && !(eventInfo.GetTypeMask() & PERIODIC_PROC_FLAG_MASK) &&
+            WcmeNamedAny(spell, { "Sinister Strike", "Eviscerate", "Garrote", "Rupture", "Crimson Tempest", "Gloomblade" });
+    }
+'@, @'
+    static constexpr uint32 SHADOW_CRIT = 980050;
+    static constexpr uint32 SHADOW_HIT = 990248;
+    static constexpr uint32 APPRENTICE = 980048;
+
+    bool _nightfall = false;
+
+    static Unit* Victim(ProcEventInfo& eventInfo)
+    {
+        if (Unit* target = eventInfo.GetActionTarget())
+            return target;
+        Spell const* cast = eventInfo.GetProcSpell();
+        return cast ? cast->m_targets.GetUnitTarget() : nullptr;
+    }
+
+    static bool UsesShadowTrance(ProcEventInfo& eventInfo)
+    {
+        Spell const* cast = eventInfo.GetProcSpell();
+        if (!cast || !(eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST))
+            return false;
+        // Looked up on the caster first: an expired aura can still be in this list, as a pointer to freed memory.
+        for (uint32 id : { 17941u, 1117941u })
+            if (Aura* trance = eventInfo.GetActor()->GetAura(id))
+                if (cast->m_appliedMods.count(trance))
+                    return true;
+        return false;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        _nightfall = false;
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell || spell->Id == SHADOW_HIT || spell->Id == SHADOW_CRIT)
+            return false;
+        Unit* target = Victim(eventInfo);
+        if (!target || target == GetTarget())
+            return false;
+        // At the cast only Nightfall's Shadow Bolt counts: a finisher can still miss or be dodged.
+        if (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST)
+            return _nightfall = WcmeNamed(spell, "Shadow Bolt") && UsesShadowTrance(eventInfo);
+        if (eventInfo.GetTypeMask() & PERIODIC_PROC_FLAG_MASK)
+            return WcmeDealtDamage(eventInfo) && WcmeNamedAny(spell, { "Garrote", "Rupture", "Crimson Tempest" });
+        if (WcmeNamed(spell, "Gloomblade"))
+            return spell->HasEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG);
+        return WcmeNamedAny(spell, { "Sinister Strike", "Eviscerate", "Garrote", "Rupture", "Crimson Tempest" });
+    }
+'@),
+    @(@'
+        Unit* target = eventInfo.GetActionTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (WcmeNamedAny(spell, { "Eviscerate", "Rupture" }))
+            if (Aura* apprentice
+'@, @'
+        Unit* target = Victim(eventInfo);
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (_nightfall)
+        {
+            _nightfall = false;
+            for (uint8 hit = 0; hit < 2; ++hit)
+                owner->CastSpell(target, SHADOW_CRIT, true);
+            return;
+        }
+        bool const tick = eventInfo.GetTypeMask() & PERIODIC_PROC_FLAG_MASK;
+        if (!tick && WcmeNamedAny(spell, { "Eviscerate", "Rupture" }))
+            if (Aura* apprentice
+'@),
+    @(@'
+        if (SpellInfo const* shadow = sSpellMgr->GetSpellInfo(SHADOW_HIT))
+            WcmeExtraDamage(owner, target, shadow, int64(49 + 0.115f * WcmeSpellPower(owner) + 0.115f * WcmeAttackPower(owner)));
+'@, @'
+        owner->CastSpell(target, (eventInfo.GetHitMask() & PROC_HIT_CRITICAL) ? SHADOW_CRIT : SHADOW_HIT, true);
+'@)
+)
+
+$sunfire = @'
+// Wildcard (patch 55): Sunfire hits and burns its target and the same four enemies near it (review batch 110).
+class spell_wcme_b110a_sunfire : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b110a_sunfire);
+
+    std::list<WorldObject*> _others;
+    bool _chosen = false;
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        if (!_chosen)
+        {
+            _chosen = true;
+            _others = targets;
+            if (Unit* target = GetExplTargetUnit())
+                _others.remove(target);
+            uint32 const others = std::max<uint32>(GetSpellInfo()->MaxAffectedTargets, 1) - 1;
+            if (_others.size() > others)
+                Acore::Containers::RandomResize(_others, others);
+        }
+        targets = _others;
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b110a_sunfire::FilterTargets, EFFECT_ALL,
+            TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
+
+'@
+$adder = "void AddSC_AscensionAdventurerCache()`n{`n"
+Edit-B110A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+        if (spell && spell->GetSpellInfo()->Id == 275496)
+'@, @'
+        // 980050: the same hit of the Legendary Master of Shadows (review batch 110)
+        if (spell && (spell->GetSpellInfo()->Id == 275496 || spell->GetSpellInfo()->Id == 980050))
+'@),
+    @($adder, ($sunfire + $adder + "    RegisterSpellScript(spell_wcme_b110a_sunfire);`n"))
+)
+}
+
+# ---- Ability review, batch 110 group B (22 Dec 2026). Its sql/enchants file (429) holds the data half.
+# - Tree of Wrath (36454; 271151): healing spells that work through a helper spell, a totem or a script (Tranquility,
+#   Penance, Holy Shock, Earth Shield and others) can be cast in the form; only spells with a heal of their own could.
+#   The form that the Mystic Enchant (86438) gives (86435) took the healing over time discount twice; it counts once.
+# - The elemental Swipes (Fire Swipe (Bear), Fire Swipe (Cat) and so on) count as Swipe for Corrupted Bear Form (99634),
+#   Saber Fangs (984696) and Carnage Incarnate (986008), which looked for the exact name.
+Write-Host "Patch: ability review batch 110 group B (Tree of Wrath, elemental Swipes)"
+& {
+function Edit-B110B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B110B 'core/src/server/game/Spells/SpellInfo.cpp' @(
+    @(@'
+SpellCastResult SpellInfo::CheckShapeshift(uint32 form) const
+{
+'@, @'
+// Wildcard (patch 55): healing spells whose heal comes from a helper spell, a totem or a script, for Tree of Wrath
+// (review batch 110).
+namespace WcmeB110B
+{
+    constexpr std::array<std::string_view, 51> HealsThroughHelper = {
+        "Arterial Bind", "Beacon of Light", "Beacon of Shadow", "Beacon of Virtue", "Blessed Waves", "Bloom",
+        "Cauterizing Fire", "Circle of Life", "Circle of Valor", "Cloudburst Totem", "Cloudburst Totem - Release",
+        "Dark Transfusion", "Divine Dash", "Divine Hymn", "Divine Star", "Earth Shield", "Ebbing Tides Totem",
+        "Efflorescence", "Execution Sentence", "Gaze of C'Thun", "Grove Guardian", "Guardian Spirit", "Halo",
+        "Halo (Circle of Life)", "Healing Rain", "Healing Stream Totem", "Holy Nova",
+        "Holy Nova (Benevolent Crusader)", "Holy Nova (Dark Transfusion)", "Holy Nova (Holy Retribution)",
+        "Holy Retribution", "Holy Shock", "Holy Supernova", "Ignis Ultimatus", "Lesser Penance", "Light's Hammer",
+        "Lightwell", "Mending Tide", "My Greatest Invention!", "Penance", "Phoenix Egg",
+        "Prayer of Mending", "Prayer of Preservation", "Radiance", "Restore Mind", "Roaring Pyre", "Shadow Mend",
+        "Synchronize", "Time-bind", "Tranquility", "Tyr's Deliverance" };
+
+    // The Mystic Enchant's run to an ally that pulses with healing; the Paladin's own Divine Intervention heals nobody.
+    constexpr uint32 DivineIntervention = 982792;
+
+    bool IsHeal(uint32 id, std::string_view name)
+    {
+        return id == DivineIntervention || std::find(HealsThroughHelper.begin(), HealsThroughHelper.end(), name) !=
+            HealsThroughHelper.end();
+    }
+}
+
+SpellCastResult SpellInfo::CheckShapeshift(uint32 form) const
+{
+'@),
+    @(@'
+            name == "Lightning Bolt" || name == "Chain Lightning")
+            return SPELL_CAST_OK;
+'@, @'
+            name == "Lightning Bolt" || name == "Chain Lightning" || WcmeB110B::IsHeal(Id, name))
+            return SPELL_CAST_OK;
+'@)
+)
+
+Edit-B110B 'core/src/server/coa/AscensionWildcardReconstruction.cpp' @(
+    , @(@'
+        if (Unit* owner = GetUnitOwner(); owner && owner->HasAura(271151))
+            amount = 0;
+'@, @'
+        // Wildcard (patch 55): the Mystic Enchant's form brings its own discount too (review batch 110).
+        if (Unit* owner = GetUnitOwner(); owner && (owner->HasAura(271151) || owner->HasAura(86435)))
+            amount = 0;
+'@)
+)
+
+Edit-B110B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    , @(@'
+    if (std::strcmp(spell->SpellName[0], name) == 0)
+        return true;
+    // Stone Shard counts as Earth Shock
+'@, @'
+    if (std::strcmp(spell->SpellName[0], name) == 0)
+        return true;
+    // Wildcard (patch 55): the elemental Swipes, such as Fire Swipe (Bear), count as their form's Swipe, whose
+    // modifiers they use (review batch 110).
+    if (std::strncmp(name, "Swipe (", 7) == 0 && spell->SpellFamilyName == SPELLFAMILY_DRUID)
+        return std::string_view(spell->SpellName[0]).ends_with(std::string(" ") + name);
+    // Stone Shard counts as Earth Shock
+'@)
+)
+
+Edit-B110B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+static void DrawBlood(Unit* owner)
+{
+    owner->CastSpell(owner, ConsumeBlood, true);
+'@, @'
+// Wildcard (patch 55): Swipe (Bear) and its elemental copies, such as Fire Swipe (Bear) (review batch 110).
+static bool IsBearSwipe(SpellInfo const* info)
+{
+    char const* const own = info->SpellName[LOCALE_enUS];
+    return own && std::string_view(own).ends_with("Swipe (Bear)");
+}
+
+static void DrawBlood(Unit* owner)
+{
+    owner->CastSpell(owner, ConsumeBlood, true);
+'@),
+    @('        return WcmeB73A::Named(info, "Swipe (Bear)") &&', '        return WcmeB73A::IsBearSwipe(info) &&'),
+    @('        if (WcmeB73A::Named(eventInfo.GetSpellInfo(), "Swipe (Bear)"))',
+        '        if (WcmeB73A::IsBearSwipe(eventInfo.GetSpellInfo()))')
+)
+}
