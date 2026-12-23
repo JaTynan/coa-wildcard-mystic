@@ -4295,7 +4295,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 984307,Hammerstorm,Epic,1234973,standard,,working (audit),,,,,
 1591108,Hammerstorm,Legendary,200410,teaches-ok,,working (audit),,,,,
 965505,Harbinger of Flame,Legendary,1178531,standard,,working (audit),,,,,
-276427,Harbinger of Plague,Epic,201318,standard,,live (after restart),core rule: other ability version added,,170-core-rule-versions.sql,,
+276427,Harbinger of Plague,Epic,201318,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 453-review-batch133.sql,,review batch 133: review batch 133: CoA Blood Plague and Frost Fever and Insect Swarm (Plague) get the disease bonus
 283156,Harmonized Zeal,Epic,202285,standard,,working (audit),,,,,
 283730,Harnessed Energy,Epic,202113,scripted,,unverified,review batch 27: Arcane Blast adds one charge instead of its debuff; charges spent by other Arcane spells; needs the build,,346-review-batch27.sql; patches/55-talent-fixes.ps1,,
 979712,Harsh Winds,Rare,1178723,standard,,working (audit),,,,,
@@ -4842,7 +4842,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 916880,Nature's Grace,Rare,1175742,standard,,working (audit),,,,,
 1361346,Nature's Grace,Rare,1013978,standard,,working (audit),,,,,
 935363,Nature's Majesty,Rare,1175864,standard,,working (audit),,,,,
-1335364,Nature's Majesty,Rare,1013901,standard,,working (audit),,,,,
+1335364,Nature's Majesty,Rare,1013901,standard,,working (audit),,,453-review-batch133.sql,,"review batch 133: review batch 133: works; text now names Starsurge, as the talent does"
 1316820,Nature's Reach,Rare,1013741,standard,,working (audit),,,,,
 1357865,Nature's Splendor,Rare,1013971,standard,,working (audit),,,,,
 1418500,Nature's Synthesis,Epic,1013600,standard,,working (audit),,,,,

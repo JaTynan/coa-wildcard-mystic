@@ -34,6 +34,8 @@
 --    helper 282082 is bound to spell_wcme_b27a_lunar_synergy_extend: 0.5 sec more Lunar Eclipse and 0.25 sec more
 --    Owlkin Frenzy (the core's effect set Owlkin Frenzy to 0.25 sec). A new rule adds the two Arcane Missiles ranks the
 --    core's rule leaves out (7268, 7271).
+--    Review batch 133: Eclipse (-48516) lists its proc flags, so direct Arcane and Nature damage from melee and ranged
+--    abilities counts as well as from spells.
 -- Until the build with patch 55's batch 27 group A section, the binding names do not exist: the core logs them at
 -- start; Harnessed Energy then gives no buff at all (the rule is off here) and Arcane Blast keeps its debuff, Hastened
 -- Strikes cuts no cooldown, Ice Barrage and Lunar Spirits do nothing, and Eclipse takes no Arcane Missiles damage
@@ -55,7 +57,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (283227, 0, 0, 0x0, 0x0, 0x0, 0x14, 0x1, 0x2, 0x0, 0x0, 2, 0, 100, 1000, 0),
 (272427, 16, 0, 0x0, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0),
 (282353, 64, 3, 0x200000, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0),
-(-48516, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x2, 0x0, 0x2, 0, 0, 0, 0, 0),
+(-48516, 0, 0, 0x0, 0x0, 0x0, 0x11110, 0x1, 0x2, 0x0, 0x2, 0, 0, 0, 0, 0),
 (-1148516, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x2, 0x0, 0x2, 0, 0, 0, 0, 0);
 
 UPDATE `coa_mystic_enchant_proc` SET `chance` = 0 WHERE `enchant_spell` = 283730 AND `effect` = 2 AND `rule` = 0;

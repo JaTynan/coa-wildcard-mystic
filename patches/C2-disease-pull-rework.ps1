@@ -10,7 +10,7 @@
 #   damage-over-time aura the caster has on the main target (dispel type Disease with a periodic damage or leech
 #   effect, such as Plague Swarm or Lichplague; Unholy Blight is not a disease in the data; never bleeds or Magic
 #   DoTs) is copied to each nearby enemy that lacks it, at the same tick amount, with a fresh duration. Player-controlled casters only. Setting Wildcard.PestilenceSpreadsAllDiseases.
-#   Pestilence still spreads only the stock Blood Plague and Frost Fever, as before; copies under other ids are skipped.
+#   Blood Plague and Frost Fever spread under the id they have, the CoA and glyph copies included (review batch 133).
 # - Glyph of Scourge Strike extends all diseases (compatibility): the glyph's +3 s per Scourge Strike, up to 9 s (plus
 #   Epidemic) over the normal duration, now covers every disease damage-over-time aura of the caster's on the target,
 #   each once, not only Blood Plague and Frost Fever. Setting Wildcard.GlyphOfScourgeStrikeAllDiseases. Its Mystic
@@ -115,14 +115,16 @@ $anchor = @'
         }
 '@
 $replacement = @'
-            // Frost Fever
-            if (target->GetAura(SPELL_DK_FROST_FEVER, caster->GetGUID()))
-                caster->CastSpell(hitUnit, SPELL_DK_FROST_FEVER, true);
+            // Frost Fever, under the id it has (the CoA copy stays the CoA copy)
+            Aura const* fever = target->GetAura(SPELL_DK_FROST_FEVER, caster->GetGUID());
+            if (fever)
+                caster->CastSpell(hitUnit, fever->GetId(), true);
 
             // Wildcard (patch C2): every other disease of the caster's on the target spreads too
             static bool const spreadsAll = sConfigMgr->GetOption<bool>("Wildcard.PestilenceSpreadsAllDiseases", true);
             if (spreadsAll && caster->IsControlledByPlayer())
             {
+                Aura const* plague = target->GetAuraOfRankedSpell(SPELL_DK_BLOOD_PLAGUE, caster->GetGUID());
                 std::vector<Aura const*> diseases;
                 for (auto const& [auraId, aurApp] : target->GetAppliedAuras())
                 {
@@ -130,7 +132,9 @@ $replacement = @'
                     SpellInfo const* diseaseInfo = disease->GetSpellInfo();
                     if (disease->GetCasterGUID() != caster->GetGUID() || !IsWildcardDiseaseDot(diseaseInfo))
                         continue;
-                    if (IsWildcardPlagueOrFever(diseaseInfo))
+                    // the two spread above; another copy of them only where the enemy has none of that name
+                    if (IsWildcardPlagueOrFever(diseaseInfo) && (disease == plague || disease == fever ||
+                        HasWildcardDiseaseNamed(hitUnit, caster, diseaseInfo)))
                         continue;
                     if (hitUnit->GetAura(auraId, caster->GetGUID()))
                         continue;

@@ -55098,3 +55098,199 @@ Edit-B132B 'core/src/server/scripts/Pet/pet_dk.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 133 group A (25 Dec 2026). Its sql/enchants file (453) holds the data half.
+# - Cyclone (33786, CoA copy 1133786): one enemy at a time also when you know both copies (they counted as two different
+#   spells). Totems and Anti-Magic Shell keep the CoA copy out as they do the stock one.
+# - Virulence (48962, CoA copy 1148962, and their ranks): the harder-to-cure part covered Blood Plague and Frost Fever only.
+#   Every damage over time disease you cast has it now (Devouring Plague, Plague Swarm, Lichplague and the others).
+# - Unholy Presence (48265, CoA copy 1148265): the shorter global cooldown reaches the death knight abilities without class
+#   flags too (Soul Reaper, Breath of Sindragosa, Corpse Explosion and others). Improved Unholy Presence's faster runes work
+#   with the CoA presence.
+# - Eclipse, CoA copy (1148516): any Starfire or Wrath damage can start it, as its text says, not only critical hits.
+# - Plague Strike: the Blood Plague of the low ranks (55078, 61951, 61952) lost most of its attack and spell power share to
+#   the low-level spell penalty. Its text gives the full share.
+Write-Host "Patch: ability review batch 133 group A (Cyclone, Virulence, Unholy Presence, CoA Eclipse, Blood Plague)"
+& {
+function Edit-B133A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B133A 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    @(@'
+    SpellSpecificType spec = GetSpellInfo()->GetSpellSpecific();
+    // spell with single target specific types
+'@, @'
+    // Wildcard (patch 55): the stock and the CoA Cyclone share the one target you may have (review batch 133).
+    auto const isCyclone = [](uint32 id) { return id == 33786 || id == 1133786; };
+    if (isCyclone(GetId()) && isCyclone(aura->GetId()))
+        return true;
+
+    SpellSpecificType spec = GetSpellInfo()->GetSpellSpecific();
+    // spell with single target specific types
+'@),
+    @(@'
+            modOwner->ApplySpellMod(GetId(), SPELLMOD_RESIST_DISPEL_CHANCE, resistChance);
+'@, @'
+        {
+            modOwner->ApplySpellMod(GetId(), SPELLMOD_RESIST_DISPEL_CHANCE, resistChance);
+            // Wildcard (patch 55): Virulence covers every damage over time disease; its own class flag names only Blood
+            // Plague and Frost Fever (review batch 133).
+            SpellInfo const* info = GetSpellInfo();
+            if (info->Dispel == DISPEL_DISEASE &&
+                !(info->SpellFamilyName == SPELLFAMILY_DEATHKNIGHT && (info->SpellFamilyFlags[2] & 0x2)) &&
+                (HasEffectType(SPELL_AURA_PERIODIC_DAMAGE) || HasEffectType(SPELL_AURA_PERIODIC_LEECH) ||
+                    HasEffectType(SPELL_AURA_PERIODIC_DAMAGE_PERCENT)))
+                for (uint32 virulence : { 48962u, 49567u, 49568u, 1148962u, 1149567u, 1149568u })
+                    for (AuraEffect const* effect : modOwner->GetAuraEffectsByType(SPELL_AURA_ADD_FLAT_MODIFIER))
+                        if (effect->GetId() == virulence && effect->GetMiscValue() == SPELLMOD_RESIST_DISPEL_CHANCE)
+                            resistChance += effect->GetAmount();
+        }
+'@)
+)
+Edit-B133A 'core/src/server/game/Entities/Totem/Totem.cpp' @(
+    , @(@'
+    if (spellInfo->Id == SPELL_CYCLONE)
+'@, @'
+    if (spellInfo->Id == SPELL_CYCLONE || spellInfo->Id == 1133786) // Wildcard (patch 55): and its CoA copy (batch 133)
+'@)
+)
+Edit-B133A 'core/src/server/scripts/Spells/spell_dk.cpp' @(
+    @(@'
+        target->ApplySpellImmune(GetId(), IMMUNITY_ID, 33786, true); // cyclone
+'@, @'
+        target->ApplySpellImmune(GetId(), IMMUNITY_ID, 33786, true); // cyclone
+        target->ApplySpellImmune(GetId(), IMMUNITY_ID, 1133786, true); // Wildcard (patch 55): CoA copy (batch 133)
+'@),
+    @(@'
+        target->ApplySpellImmune(GetId(), IMMUNITY_ID, 33786, false); // cyclone
+'@, @'
+        target->ApplySpellImmune(GetId(), IMMUNITY_ID, 33786, false); // cyclone
+        target->ApplySpellImmune(GetId(), IMMUNITY_ID, 1133786, false); // Wildcard (patch 55): CoA copy (batch 133)
+'@),
+    @(@'
+            if (GetId() == SPELL_DK_UNHOLY_PRESENCE)
+            {
+                // Not listed as any effect, only base points set
+'@, @'
+            if (GetId() == SPELL_DK_UNHOLY_PRESENCE || GetId() == 1148265) // Wildcard (patch 55): CoA copy (batch 133)
+            {
+                // Not listed as any effect, only base points set
+'@)
+)
+Edit-B133A 'core/src/server/coa/AscensionWarcraftRebornDruid.cpp' @(
+    , @(@'
+        // triggered spells through for Lunar Synergy; Wrath and Starfire keep both filters here.
+        return procSpell && procSpell->SpellFamilyName == SPELLFAMILY_DRUID &&
+            (procSpell->SpellFamilyFlags[0] & spellFlag) && (eventInfo.GetHitMask() & PROC_HIT_CRITICAL) &&
+'@, @'
+        // triggered spells through for Lunar Synergy; Wrath and Starfire keep the family filter here. Any damage counts,
+        // as the text says, not only critical hits (review batch 133).
+        return procSpell && procSpell->SpellFamilyName == SPELLFAMILY_DRUID &&
+            (procSpell->SpellFamilyFlags[0] & spellFlag) &&
+'@)
+)
+Edit-B133A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+// Eclipse Strike: its flat damage is added after the 65% of the weapon.
+class wcme_b119a_spell_data : public GlobalScript
+'@, @'
+// Wildcard (patch 55): Blood Plague's low ranks keep their full attack and spell power share, and Unholy Presence shortens
+// the global cooldown of the death knight abilities without class flags too (review batch 133).
+class wcme_b133a_spell_data : public GlobalScript
+{
+public:
+    wcme_b133a_spell_data() : GlobalScript("wcme_b133a_spell_data",
+        { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR, GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (info->Id == 55078 || (info->Id >= 61951 && info->Id <= 61961))
+            info->IgnoreSpellLevelPenalty = true;
+    }
+
+    void OnSpellModFamilyMask(SpellInfo const* /*affectSpell*/, SpellInfo const* checkSpell, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (affected || mod->op != SPELLMOD_GLOBAL_COOLDOWN || (mod->spellId != 48265 && mod->spellId != 1148265))
+            return;
+        affected = checkSpell->SpellFamilyName == SPELLFAMILY_DEATHKNIGHT;
+    }
+};
+
+// Eclipse Strike: its flat damage is added after the 65% of the weapon.
+class wcme_b119a_spell_data : public GlobalScript
+'@),
+    @(@'
+    new wcme_b119a_spell_data();
+'@, @'
+    new wcme_b119a_spell_data();
+    new wcme_b133a_spell_data();
+'@)
+)
+}
+
+# ---- Ability review, batch 133 group B (25 Dec 2026). Its sql/enchants file (453) holds the data half.
+# - Entangling Roots (339 and its ranks): the text says 8 sec on players, the core allowed 10. The CoA ranks (1100339...)
+#   name no player limit and keep the core's 10.
+# - Hibernate (2637, CoA 1102637): only one target at a time, also for a Hero who knows both copies. They have separate
+#   rank chains, so each kept its own target.
+Write-Host "Patch: ability review batch 133 group B (Entangling Roots on players, one Hibernate at a time)"
+& {
+function Edit-B133B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B133B 'core/src/server/game/Spells/SpellMgr.cpp' @(
+    , @(@'
+    // Explicit diminishing duration
+    switch (spellproto->SpellFamilyName)
+'@, @'
+    // Wildcard (patch 55): Entangling Roots states 8 sec against players (review batch 133); the CoA ranks (1100339...)
+    // state no player limit.
+    if (spellproto->GetFirstRankSpell()->Id == 339)
+        return 8 * IN_MILLISECONDS;
+
+    // Explicit diminishing duration
+    switch (spellproto->SpellFamilyName)
+'@)
+)
+Edit-B133B 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    , @(@'
+    // Same spell?
+    if (GetSpellInfo()->IsRankOf(aura->GetSpellInfo()))
+        return true;
+'@, @'
+    // Same spell?
+    if (GetSpellInfo()->IsRankOf(aura->GetSpellInfo()))
+        return true;
+
+    // Wildcard (patch 55): the stock and CoA Hibernate share their one target (review batch 133).
+    auto const isHibernate = [](SpellInfo const* info)
+    {
+        uint32 const firstRank = info->GetFirstRankSpell()->Id;
+        return firstRank == 2637 || firstRank == 1102637;
+    };
+    if (isHibernate(GetSpellInfo()) && isHibernate(aura->GetSpellInfo()))
+        return true;
+'@)
+)
+}
