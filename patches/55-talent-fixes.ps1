@@ -62087,3 +62087,311 @@ Edit-B155B 'core/src/server/game/Spells/SpellMgr.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 156 group A (25 Dec 2026). Its sql/enchants file (476) holds the data half.
+# - Stormstrike (stock 17364, CoA 1117364): the bonus to your next four Nature hits counts for every class's Nature
+#   spells. It knew shaman spells only (the CoA version a few of them), yet any Nature hit used up a charge.
+# - Unleashed Rage: its helper auras (965657 to 965659, more damage during Shamanistic Rage) hang on a raid-wide aura, so
+#   allies in range got them too. They stay with the talent's owner now.
+# - Shamanistic Rage (30824, 1130824): the mana comes on a Hero's rage or energy bar too; the core dropped it there.
+# - Mystic Enchant Stormborn (1572909): its burst (1572910) is shared when it hits more than three enemies, and its base
+#   damage follows your level as the text says.
+# - Mystic Enchants Leader of the Elements (277165, 1578806): the damage bonus on your Greater Elementals takes the number
+#   of stacks you hold, also on an elemental that you call later, and the bolts of the Air and Water Elemental, which
+#   count as their owner's, gain it too.
+Write-Host "Patch: ability review batch 156 group A (Stormstrike, Unleashed Rage, Shamanistic Rage, Stormborn, Leader of the Elements)"
+& {
+function Edit-B156A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B156A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(@'
+    if (m_spellInfo->Id == 272516 && GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER)
+        return true;
+'@, @'
+    if (m_spellInfo->Id == 272516 && GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER)
+        return true;
+    // Wildcard (patch 55): Stormstrike raises all of its caster's Nature damage, every class's (review batch 156).
+    if ((m_spellInfo->Id == 17364 || m_spellInfo->Id == 1117364) && GetAuraType() == SPELL_AURA_MOD_DAMAGE_FROM_CASTER)
+        return (spell->GetSchoolMask() & SPELL_SCHOOL_MASK_NATURE) != 0;
+'@)
+)
+Edit-B156A 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    , @(@'
+                    else if ((*itr == 50397 || *itr == 1150397) && target->GetShapeshiftForm() != FORM_NONE)
+                        continue;
+'@, @'
+                    else if ((*itr == 50397 || *itr == 1150397) && target->GetShapeshiftForm() != FORM_NONE)
+                        continue;
+                    // Wildcard (patch 55): Unleashed Rage's Shamanistic Rage damage is its owner's, not the raid's
+                    // (review batch 156).
+                    else if (*itr >= 965657 && *itr <= 965659 && target != caster)
+                        continue;
+'@)
+)
+Edit-B156A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @(@'
+            && !(m_spellInfo->Id == 280226 && unitTarget->getClass() == CLASS_HERO)
+'@, @'
+            && !(m_spellInfo->Id == 280226 && unitTarget->getClass() == CLASS_HERO)
+            // Wildcard (patch 55): and Shamanistic Rage's (review batch 156)
+            && !((m_spellInfo->Id == 30824 || m_spellInfo->Id == 1130824) && unitTarget->getClass() == CLASS_HERO)
+'@)
+)
+Edit-B156A 'core/src/server/coa/AscensionMysticEnchantProcs.cpp' @(
+    , @(@'
+        else if (!minion->HasAura(listener.Aura))
+            minion->AddAura(listener.Aura, minion);
+'@, @'
+        else if (!minion->HasAura(listener.Aura))
+        {
+            Aura* added = minion->AddAura(listener.Aura, minion);
+            // Wildcard (patch 55): Leader of the Elements: a new elemental gets as many stacks as you hold (review batch 156).
+            if (added && (listener.Aura == 277169 || listener.Aura == 1578810))
+                if (Aura const* held = owner->GetAura(listener.Enchant))
+                    added->SetStackAmount(held->GetStackAmount());
+        }
+'@)
+)
+Edit-B156A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): 1572910 - the burst of the Mystic Enchant Stormborn (1572909; review batch 156). Its base damage
+// follows the text's level curve; past three enemies the damage of three is shared among all of them.
+class spell_wcme_b156a_stormborn : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b156a_stormborn);
+
+    static constexpr std::size_t FullDamageTargets = 3;
+
+    void CountTargets(std::list<WorldObject*>& targets)
+    {
+        _targets = targets.size();
+    }
+
+    void ScaleBase(SpellEffIndex /*effIndex*/)
+    {
+        float const level = GetCaster()->GetLevel();
+        float const curve = 0.0267291844f + 0.0048541098f * level + 0.00018595978f * level * level;
+        SetEffectValue(int32(float(GetEffectValue()) * curve));
+    }
+
+    void ShareDamage()
+    {
+        if (_targets > FullDamageTargets)
+            SetHitDamage(int32(int64(GetHitDamage()) * int64(FullDamageTargets) / int64(_targets)));
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_b156a_stormborn::CountTargets, EFFECT_0,
+            TARGET_UNIT_DEST_AREA_ENEMY);
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_b156a_stormborn::ScaleBase, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnHit += SpellHitFn(spell_wcme_b156a_stormborn::ShareDamage);
+    }
+
+    std::size_t _targets = 0;
+};
+
+// Wildcard (patch 55): the Mystic Enchants Leader of the Elements (277165, 1578806; review batch 156). Their buffs on you
+// (277170, 1578811) give your Greater Elementals as many stacks of the damage bonus (277169, 1578810).
+class spell_wcme_b156a_leader_of_the_elements : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b156a_leader_of_the_elements);
+
+    void ShareStacks(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        uint32 const bonus = GetId() == 1578811 ? 1578810 : 277169;
+        Unit* owner = GetTarget();
+        for (uint32 const entry : { 15352u, 1115352u, 15438u, 1115438u, 300182u, 300183u })
+        {
+            std::list<Creature*> elementals;
+            owner->GetAllMinionsByEntry(elementals, entry);
+            for (Creature* elemental : elementals)
+            {
+                Aura* aura = elemental->GetAura(bonus);
+                if (!aura && elemental->IsAlive())
+                    aura = elemental->AddAura(bonus, elemental);
+                if (!aura)
+                    continue;
+                aura->SetStackAmount(GetStackAmount());
+                aura->RefreshDuration();
+            }
+        }
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_wcme_b156a_leader_of_the_elements::ShareStacks, EFFECT_0,
+            SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+    }
+};
+
+// The Greater Air and Water Elementals cast their bolts for their owner, so the bonus they carry has to be added here.
+class spell_wcme_b156a_elemental_bolt : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b156a_elemental_bolt);
+
+    void RaiseDamage()
+    {
+        Unit const* elemental = GetCaster();
+        if (!elemental || elemental->IsPlayer() || GetOriginalCaster() == elemental || GetHitDamage() <= 0)
+            return;
+        int32 bonusPct = 0;
+        for (uint32 const bonus : { 277169u, 1578810u })
+            if (AuraEffect const* effect = elemental->GetAuraEffect(bonus, EFFECT_0))
+                bonusPct += effect->GetAmount();
+        if (bonusPct <= 0)
+            return;
+        int32 damage = GetHitDamage();
+        SetHitDamage(AddPct(damage, bonusPct));
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_wcme_b156a_elemental_bolt::RaiseDamage);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b156a_stormborn);
+    RegisterSpellScript(spell_wcme_b156a_leader_of_the_elements);
+    RegisterSpellScript(spell_wcme_b156a_elemental_bolt);
+'@)
+)
+}
+
+# ---- Ability review, batch 156 group B (25 Dec 2026). Its sql/enchants file (476) holds the data half.
+# - Focused Mind (30864, CoA 1130864): shortens any silence or interrupt. A few (Heartchill, Meltdown, Flesh Hook,
+#   Burrow
+#   Bolt, some silences) carry no mechanic, so they lasted their full time. The other talents that shorten silences and
+#   interrupts (Improved Concentration Aura) gain the same.
+# - Flourishing Tranquility (277710): lengthens your own heals over time; when you had none on a player, it lengthened
+#   somebody else's.
+# - Healing Tide (1180570): gives Healing Stream Totem its 20 sec cooldown. The core only changes a cooldown that a
+#   spell
+#   already has, and this totem has none. Its doubled healing for 20 sec works too.
+Write-Host "Patch: ability review batch 156 group B (Focused Mind, Flourishing Tranquility, Healing Tide)"
+& {
+function Edit-B156B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B156B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+        uint64 mechanic = spellProto->GetSpellMechanicMaskByEffectMask(effectMask);
+'@, @'
+        uint64 mechanic = spellProto->GetSpellMechanicMaskByEffectMask(effectMask);
+        // Wildcard (patch 55): a silence without a mechanic, or an interrupt's lockout, counts as one (Focused Mind;
+        // review batch 156).
+        if (target->HasAuraType(SPELL_AURA_MECHANIC_DURATION_MOD) ||
+            target->HasAuraType(SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK))
+            for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+            {
+                if (effectMask == (1u << i) && spellProto->Effects[i].Effect == SPELL_EFFECT_INTERRUPT_CAST)
+                    mechanic |= 1ULL << MECHANIC_INTERRUPT;
+                else if (!mechanic && (effectMask & (1u << i)) &&
+                    spellProto->Effects[i].ApplyAuraName == SPELL_AURA_MOD_SILENCE)
+                    mechanic |= 1ULL << MECHANIC_SILENCE;
+            }
+'@)
+)
+Edit-B156B 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @(@'
+        m_spellInfo->Id != 270663 && m_spellInfo->Id != 1589948 && m_spellInfo->Id != 986195)
+'@, @'
+        m_spellInfo->Id != 270663 && m_spellInfo->Id != 1589948 && m_spellInfo->Id != 986195 &&
+        // Flourishing Tranquility (277710) and its second half (review batch 156)
+        m_spellInfo->Id != 277711 && m_spellInfo->Id != 1190060)
+'@)
+)
+Edit-B156B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Healing Tide (1180570) gives Healing Stream Totem a 20 sec cooldown on every rank and version
+// you
+// know (review batch 156). The totem has no cooldown of its own, so the core skips the enchant's modifier.
+class wcme_b156b_healing_tide : public PlayerScript
+{
+public:
+    wcme_b156b_healing_tide() : PlayerScript("wcme_b156b_healing_tide",
+        { PLAYERHOOK_ON_SPELL_COOLDOWN_CALCULATED }) { }
+
+    void OnPlayerSpellCooldownCalculated(Player* player, SpellInfo const* spellInfo, Spell* /*spell*/,
+        uint32 recovery) override
+    {
+        if (recovery || spellInfo->SpellFamilyName != SPELLFAMILY_SHAMAN ||
+            !(spellInfo->SpellFamilyFlags[2] & HealingStreamTotemFlag))
+            return;
+        AuraEffect const* tide = player->GetAuraEffect(HealingTide, EFFECT_0);
+        if (!tide || tide->GetAmount() <= 0)
+            return;
+        uint32 const cooldown = uint32(tide->GetAmount());
+        for (uint32 const firstRank : { 5394u, 1105394u })
+            for (uint32 rank = firstRank; rank; rank = sSpellMgr->GetNextSpellInChain(rank))
+            {
+                if (!player->HasSpell(rank))
+                    continue;
+                player->AddSpellCooldown(rank, 0, cooldown, true);
+                WorldPacket data;
+                player->BuildCooldownPacket(data, SPELL_COOLDOWN_FLAG_NONE, rank, cooldown);
+                player->SendDirectMessage(&data);
+            }
+    }
+
+private:
+    static constexpr uint32 HealingTide = 1180570;
+    static constexpr uint32 HealingStreamTotemFlag = 0x10000;
+};
+
+// Wildcard (patch 55): Healing Tide doubles the totem's healing while 1180571 is on its owner. The totem is the healer,
+// so the enchant bonus table does not see the player (review batch 156).
+class spell_wcme_b156b_healing_tide_heal : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b156b_healing_tide_heal);
+
+    static constexpr uint32 HealingTideActive = 1180571;
+
+    void DoubleHeal()
+    {
+        Unit const* owner = GetCaster() ? GetCaster()->GetOwner() : nullptr;
+        if (owner && owner->HasAura(HealingTideActive))
+            SetHitHeal(GetHitHeal() * 2);
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_wcme_b156b_healing_tide_heal::DoubleHeal);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b156b_healing_tide();
+    RegisterSpellScript(spell_wcme_b156b_healing_tide_heal);
+'@)
+)
+}

@@ -199,3 +199,8 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -16256,Flurry,0x0,0,0x0,0,100,"replaced 25 Dec (file 475): reason in that file; restored by 000-reset",
 -1116256,Flurry,0x0,0,0x0,0,100,"replaced 25 Dec (file 475): reason in that file; restored by 000-reset",
 -16259,Enhancing Totems,0x4400,0,0x4400,0,100,"replaced 25 Dec (file 475): reason in that file; restored by 000-reset",
+30823,Shamanistic Rage,0x0,0,0x154,0,0,"replaced 25 Dec (file 476): reason in that file; restored by 000-reset",
+1130823,Shamanistic Rage,0x0,0,0x0,0,0,"replaced 25 Dec (file 476): reason in that file; restored by 000-reset",
+-16176,Ancestral Healing,0x0,0,0x0,0,100,"replaced 25 Dec (file 476): reason in that file; restored by 000-reset",
+-1116176,Ancestral Healing,0x0,0,0x0,0,100,"replaced 25 Dec (file 476): reason in that file; restored by 000-reset",
+-1151940,Earthliving Weapon (Passive),0x0,0,0x0,0,100,"replaced 25 Dec (file 476): reason in that file; restored by 000-reset",
