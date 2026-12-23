@@ -81,6 +81,12 @@ private:
                 config.maps.insert(uint32_t(id));
         }
         config.swapInRange = sConfigMgr->GetOption<float>("Wildcard.ShadowLayer.SwapInRange", 550.0f);
+        if (sConfigMgr->GetOption<uint32_t>("AiPlayerbot.WildcardNearbyBots", 0, false) > 0)
+        {
+            uint32_t const nearbyRange = std::clamp<uint32_t>(
+                sConfigMgr->GetOption<uint32_t>("AiPlayerbot.WildcardNearbyBots.Range", 500, false), 250, 600);
+            config.swapInRange = (std::max)(config.swapInRange, float(nearbyRange) + 50.0f);
+        }
         config.swapOutRange = (std::max)(sConfigMgr->GetOption<float>("Wildcard.ShadowLayer.SwapOutRange", 650.0f),
                                          config.swapInRange + 50.0f);
         config.checkMs = (std::max)(sConfigMgr->GetOption<uint32_t>("Wildcard.ShadowLayer.CheckMs", 1000), 100u);
