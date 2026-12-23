@@ -47516,3 +47516,403 @@ std::string_view NameOf(SpellInfo const* info)
 '@)
 )
 }
+
+# ---- Ability review, batch 114 group A (23 Dec 2026). Its sql/enchants file (434) holds the data half.
+# The elemental copies of Whirlwind (Whirling Aether, ...), Multi-Shot, Mongoose Bite (the Bites) and Mortal Strike (the
+# Severs) carry the originals' class flags, but code that asks for the original's id or name passed them over.
+# - Whirlings: the off hand hits the enemies the main hand hit (batch 81's script); Blades of Blood puts Rend on them;
+#   Rising Winds counts them.
+# - Multi-Shots, the stock one included: the damage effect had 5 chain targets and the text's own effect 3. Now 3.
+# - Severs: the flat damage is added in full after the weapon percentage, as the text gives it.
+# - All: they count as the original wherever a script asks for its name, except in the swaps that replace a spell in the
+#   spellbook (WcmeSyncSwap), which keep to the original.
+Write-Host "Patch: ability review batch 114 group A (elemental Whirlings, Multi-Shots, Bites and Severs)"
+& {
+function Edit-B114A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B114A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+// Wildcard: Blades of Blood (talent 285895).
+'@, @'
+// Wildcard (patch 55): ability review batch 114 group A: the elemental copies, by id. Each family has six elements.
+namespace WcmeB114A
+{
+constexpr bool IsWhirling(uint32 id)
+{
+    return id >= 907740 && id <= 907840 && (id - 907740) % 20 == 0;
+}
+
+constexpr bool IsMultiShot(uint32 id)
+{
+    return id >= 910540 && id <= 910647 && (id - 910540) % 20 < 8;
+}
+
+constexpr bool IsBite(uint32 id)
+{
+    return id >= 904480 && id <= 904586 && (id - 904480) % 20 < 7;
+}
+
+constexpr bool IsSever(uint32 id)
+{
+    return id >= 913252 && id <= 913305;
+}
+}
+
+// Wildcard: Blades of Blood (talent 285895).
+'@),
+@(@'
+        if (!_empowered || !mainHand.contains(GetSpellInfo()->Id))
+
+'@, @'
+        if (!_empowered || (!mainHand.contains(GetSpellInfo()->Id) && !WcmeB114A::IsWhirling(GetSpellInfo()->Id)))
+
+'@),
+@(@'
+        return WcmeW2b01::Named(eventInfo.GetSpellInfo(), "Mongoose Bite") && WcmeW2b01::Swashbuckling(eventInfo.GetActor());
+
+'@, @'
+        SpellInfo const* bite = eventInfo.GetSpellInfo();
+        return bite && (WcmeB114A::IsBite(bite->Id) || WcmeW2b01::Named(bite, "Mongoose Bite")) &&
+            WcmeW2b01::Swashbuckling(eventInfo.GetActor());
+
+'@),
+@(@'
+        return spell && eventInfo.GetActor() == GetTarget() && WcmeB51R::IsOneOf(WcmeB51R::Whirlwinds, spell->Id);
+
+'@, @'
+        return spell && eventInfo.GetActor() == GetTarget() &&
+            (WcmeB51R::IsOneOf(WcmeB51R::Whirlwinds, spell->Id) || WcmeB114A::IsWhirling(spell->Id));
+
+'@),
+@(@'
+            !WcmeB57A::IsOneOf(WcmeB57A::VenomousWoundStrikes, spell->Id) ||
+
+'@, @'
+            !(WcmeB57A::IsOneOf(WcmeB57A::VenomousWoundStrikes, spell->Id) || WcmeB114A::IsSever(spell->Id)) ||
+
+'@),
+@(@'
+        if (!spell || !spell->SpellName[LOCALE_enUS])
+            return false;
+        std::string_view const name = spell->SpellName[LOCALE_enUS];
+        return std::find(WcmeB62B::KillerInstinctOpeners
+'@, @'
+        if (!spell || !spell->SpellName[LOCALE_enUS])
+            return false;
+        if (WcmeB114A::IsBite(spell->Id))
+            return true;
+        std::string_view const name = spell->SpellName[LOCALE_enUS];
+        return std::find(WcmeB62B::KillerInstinctOpeners
+'@),
+@(@'
+        if (id != WcmeB81A::Whirlwind && id != WcmeB81A::RebornWhirlwind)
+
+'@, @'
+        if (id != WcmeB81A::Whirlwind && id != WcmeB81A::RebornWhirlwind && !WcmeB114A::IsWhirling(id))
+
+'@),
+@(@'
+void AddSC_AscensionAdventurerCache()
+{
+
+'@, @'
+// Wildcard (patch 55): ability review batch 114 group A: spell data of the Severs and of every Multi-Shot.
+class wcme_b114a_spell_data : public GlobalScript
+{
+public:
+    wcme_b114a_spell_data() : GlobalScript("wcme_b114a_spell_data", { GLOBALHOOK_ON_LOAD_SPELL_CUSTOM_ATTR }) { }
+
+    void OnLoadSpellCustomAttr(SpellInfo* info) override
+    {
+        if (WcmeB114A::IsSever(info->Id))
+        {
+            info->AscensionFlatAfterWeaponPercent = true;
+            return;
+        }
+        static constexpr std::array<uint32, 8> stockMultiShots = { { 2643, 14288, 14289, 14290, 25294, 27021, 49047,
+            49048 } };
+        if (WcmeB114A::IsMultiShot(info->Id) ||
+            std::find(stockMultiShots.begin(), stockMultiShots.end(), info->Id) != stockMultiShots.end())
+            info->Effects[EFFECT_1].ChainTarget = info->Effects[EFFECT_0].ChainTarget;
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+
+'@),
+@(@'
+    new world_pvp_kill_xp();
+
+'@, @'
+    new world_pvp_kill_xp();
+    new wcme_b114a_spell_data();
+
+'@)
+)
+Edit-B114A 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+    // Wildcard (patch 55): the elemental Talons, such as Flame Talon, count as Raptor Strike (review batch 111).
+
+'@, @'
+    // Wildcard (patch 55): the elemental Whirlings, Multi-Shots, Bites and Severs too (review batch 114).
+    if (char const* original = WcmeB114AOriginal(spell->Id))
+        if (std::strcmp(name, original) == 0)
+            return true;
+    // Wildcard (patch 55): the elemental Talons, such as Flame Talon, count as Raptor Strike (review batch 111).
+
+'@),
+@(@'
+bool WcmeNamed(SpellInfo const* spell, char const* name)
+{
+
+'@, @'
+// Wildcard (patch 55): the ability an elemental copy uses the modifiers of, by id (review batch 114); else null.
+char const* WcmeB114AOriginal(uint32 id)
+{
+    if (id >= 907740 && id <= 907840 && (id - 907740) % 20 == 0)
+        return "Whirlwind";
+    if (id >= 910540 && id <= 910647 && (id - 910540) % 20 < 8)
+        return "Multi-Shot";
+    if (id >= 904480 && id <= 904586 && (id - 904480) % 20 < 7)
+        return "Mongoose Bite";
+    if (id >= 913252 && id <= 913305)
+        return "Mortal Strike";
+    return nullptr;
+}
+
+bool WcmeNamed(SpellInfo const* spell, char const* name)
+{
+
+'@),
+@(@'
+                if (spell->SpellFamilyName == family && !spell->IsPassive() && WcmeNamed(spell, originalName) &&
+
+'@, @'
+                if (spell->SpellFamilyName == family && !spell->IsPassive() && WcmeNamed(spell, originalName) &&
+                    !WcmeB114AOriginal(spellId) &&   // a swap replaces the original only, not an elemental copy
+
+'@)
+)
+Edit-B114A 'core/src/server/coa/AscensionSkillcardProcRules.h' @(
+    , @(@'
+        case 35102: return direct && (named("Chimera Shot") || named("Multi-Shot"));
+
+'@, @'
+        case 35102:
+            return direct && (named("Chimera Shot") || named("Multi-Shot") || event.Name.ends_with(" Multi-Shot"));
+
+'@)
+)
+Edit-B114A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(@'
+                return name == "Raptor Strike" || name == "Mongoose Bite" || name == "Counterattack" ||
+
+'@, @'
+                // The elemental Bites (904480 to 904586) use Mongoose Bite's modifiers (review batch 114).
+                bool const bite = info->Id >= 904480 && info->Id <= 904586 && (info->Id - 904480) % 20 < 7;
+                return bite || name == "Raptor Strike" || name == "Mongoose Bite" || name == "Counterattack" ||
+
+'@)
+)
+}
+
+# ---- Ability review, batch 114 group B (23 Dec 2026). Its sql/enchants file (434) holds the data half.
+# - Ambidextrous (273595): it read only the Ascension Single-Minded Fury talent (988256). It now needs either talent
+#   (988256 or the Reborn 1988256) at work, that is with fitting weapons in both hands (988258, 1988257); Southpaw
+#   Strike's own blow does not set it off, and it waits while the Legendary's Southpaw (977773) is up too.
+# - Ambidextrous (977771, Legendary): Rend never counted, as it deals no direct damage; the casts of Bloodthirst,
+#   Execute and Rend, copies with their class flags included, now set off the off-hand strike. Every off-hand hit counts
+#   while Single-Minded Fury is at work, its own extra strikes included, not only auto attacks. Dominant and Southpaw
+#   can't be up together. Southpaw gives 30% against players, not 60%.
+# - Ancient Curse (289120 to 289124, 289138): the damage bonus also counts for the caster's Shadow swings and shots of
+#   a Shadow wand.
+# - Arcane Reprisal (299986): Divine Barrage, which uses Arcane Barrage's modifiers, counts as Arcane Barrage.
+Write-Host "Patch: ability review batch 114 group B (Ambidextrous, Ancient Curse, Arcane Reprisal)"
+& {
+function Edit-B114B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B114B 'core/src/server/coa/AscensionSkillcardProcRules.h' @(
+    , @(@'
+        case 299986: return direct && named("Arcane Barrage");
+'@, @'
+        // Wildcard (patch 55): Divine Barrage uses Arcane Barrage's modifiers (review batch 114).
+        case 299986: return direct && (named("Arcane Barrage") || named("Divine Barrage"));
+'@)
+)
+
+Edit-B114B 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    , @(@'
+            result.Qualified = owner->HasAura(988256) && !owner->HasAura(273600);
+'@, @'
+            // Wildcard (patch 55): 988258 and 1988257 are on while either Single-Minded Fury has fitting weapons; 273600
+            // and 977773 are Southpaw, 273599 and 977775 the Southpaw Strikes (review batch 114).
+            result.Qualified = result.Offhand && (owner->HasAura(988258) || owner->HasAura(1988257)) &&
+                !owner->HasAura(273600) && !owner->HasAura(977773) &&
+                !(info && (info->Id == 273599 || info->Id == 977775));
+'@)
+)
+
+Edit-B114B 'core/src/server/coa/WcmeEnchantScripts.cpp' @(
+    @(@'
+// Ambidextrous (977771): with Single-Minded Fury, off-hand auto attacks trigger Dominant Strike (main hand);
+// Bloodthirst, Execute and Rend trigger Southpaw Strike (off hand). Each has its own 16 sec cooldown.
+'@, @'
+// Ambidextrous (977771): with Single-Minded Fury at work, off-hand hits trigger Dominant Strike (main hand); casts of
+// Bloodthirst, Execute and Rend trigger Southpaw Strike (off hand). Each has its own 16 sec cooldown, and Dominant and
+// Southpaw are never up together, those of the Ambidextrous (273595) and Southpaw Strike (273597) talents included.
+'@),
+    @(@'
+    static constexpr uint32 SOUTHPAW_STRIKE = 977775;
+    static constexpr Seconds COOLDOWN{16};
+    TimePoint _mainReady{};
+    TimePoint _offReady{};
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* target = eventInfo.GetActionTarget();
+        return target && target != GetTarget() && WcmeDealtDamage(eventInfo);
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Unit* target = eventInfo.GetActionTarget();
+        TimePoint const now = GameTime::Now();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell)
+        {
+            if (eventInfo.GetDamageInfo()->GetAttackType() == OFF_ATTACK && WcmeHasAnyAura(owner, { 988256, 1988256 }) &&
+                now >= _mainReady)
+            {
+                _mainReady = now + COOLDOWN;
+                owner->CastSpell(target, DOMINANT_STRIKE, true);
+            }
+            return;
+        }
+        if (WcmeNamedAny(spell, { "Bloodthirst", "Execute", "Rend" }) && now >= _offReady)
+        {
+            _offReady = now + COOLDOWN;
+            owner->CastSpell(target, SOUTHPAW_STRIKE, true);
+        }
+    }
+'@, @'
+    static constexpr uint32 SOUTHPAW_STRIKE = 977775;
+    static constexpr uint32 SOUTHPAW_STRIKE_TALENT = 273599;
+    static constexpr Seconds COOLDOWN{16};
+    TimePoint _mainReady{};
+    TimePoint _offReady{};
+
+    static bool IsCast(ProcEventInfo& eventInfo)
+    {
+        return (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST) != 0;
+    }
+
+    static bool IsBloodthirstExecuteOrRend(SpellInfo const* spell)
+    {
+        // Class flags: Execute and Rend, then Bloodthirst; the copies that use their modifiers carry them too.
+        return WcmeNamedAny(spell, { "Bloodthirst", "Execute", "Rend" }) ||
+            (spell && spell->SpellFamilyName == SPELLFAMILY_WARRIOR &&
+                (spell->SpellFamilyFlags & flag96(0x20000020, 0x400, 0)));
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        TimePoint const now = GameTime::Now();
+        if (IsCast(eventInfo))
+        {
+            Spell const* cast = eventInfo.GetProcSpell();
+            return cast && !cast->IsTriggered() && now >= _offReady &&
+                IsBloodthirstExecuteOrRend(eventInfo.GetSpellInfo()) && !WcmeHasAnyAura(owner, { 977772, 273598 });
+        }
+        Unit* target = eventInfo.GetActionTarget();
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        return target && target != owner && now >= _mainReady && WcmeDealtDamage(eventInfo) &&
+            eventInfo.GetDamageInfo()->GetAttackType() == OFF_ATTACK &&
+            !(spell && (spell->Id == SOUTHPAW_STRIKE || spell->Id == SOUTHPAW_STRIKE_TALENT)) &&
+            WcmeHasAnyAura(owner, { 988258, 1988257 }) && !WcmeHasAnyAura(owner, { 977773, 273600 });
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        if (!IsCast(eventInfo))
+        {
+            _mainReady = GameTime::Now() + COOLDOWN;
+            owner->CastSpell(eventInfo.GetActionTarget(), DOMINANT_STRIKE, true);
+            return;
+        }
+        Unit* target = eventInfo.GetProcSpell()->m_targets.GetUnitTarget();
+        if (!target || target == owner)
+            target = owner->GetVictim(); // the Rend copies that hit an area have no target of their own
+        if (!target)
+            return;
+        _offReady = GameTime::Now() + COOLDOWN;
+        owner->CastSpell(target, SOUTHPAW_STRIKE, true);
+    }
+'@)
+)
+
+Edit-B114B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @(@'
+    // mods for SPELL_SCHOOL_MASK_NORMAL are already factored in base melee damage calculation
+'@, @'
+    // Wildcard (patch 55): the Legendary Ambidextrous' Southpaw (977773) gives 30% off-hand damage against players; its
+    // full amount is in the weapon damage already (review batch 114).
+    if (attType == OFF_ATTACK && victim->IsPlayer())
+        if (AuraEffect const* southpaw = GetAuraEffect(977773, EFFECT_0); southpaw && southpaw->GetAmount() > 30)
+            DoneTotalMod *= 130.0f / float(100 + southpaw->GetAmount());
+
+    // mods for SPELL_SCHOOL_MASK_NORMAL are already factored in base melee damage calculation
+'@),
+    @(@'
+            // Wildcard (patch 55): Holy Fire's debuff (Divine Fury) counts for the caster's auto attacks too.
+            switch (aurEff->GetId())
+            {
+'@, @'
+            // Wildcard (patch 55): Holy Fire's debuff (Divine Fury) counts for the caster's auto attacks too, and so
+            // does Ancient Curse (289120 to 289138) for Shadow ones (review batch 114).
+            switch (aurEff->GetId())
+            {
+                case 289120: case 289121: case 289122: case 289123: case 289124: case 289138:
+'@),
+    @(@'
+        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_FROM_CASTER, [attacker, spellProto](AuraEffect const* aurEff)
+        {
+            if (WildcardIsStampedeMark(aurEff)) // Wildcard: patch 28
+                return WildcardStampedeMarkCounts(aurEff, attacker) && aurEff->IsAffectedOnSpell(spellProto);
+'@, @'
+        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_FROM_CASTER, [attacker, spellProto, damageSchoolMask](AuraEffect const* aurEff)
+        {
+            if (WildcardIsStampedeMark(aurEff)) // Wildcard: patch 28
+                return WildcardStampedeMarkCounts(aurEff, attacker) && aurEff->IsAffectedOnSpell(spellProto);
+            // Wildcard (patch 55): Ancient Curse goes by the school of the hit: a wand's shot spell names no Shadow.
+            if (aurEff->GetId() >= 289120 && aurEff->GetId() <= 289138)
+                return attacker->GetGUID() == aurEff->GetCasterGUID() && (aurEff->GetMiscValue() & damageSchoolMask);
+'@)
+)
+}

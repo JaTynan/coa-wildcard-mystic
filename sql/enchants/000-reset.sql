@@ -157,6 +157,9 @@ UPDATE `coa_mystic_enchant_proc` SET `chance_per_combo` = 0 WHERE `enchant_spell
 -- The core's Arcane Infusion rule (file 344 adds the CoA Arcane Shot ranks and a stack condition), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `spells` = '3044 14281 14282 14283 14284 14285 14286 14287 27019 49044 49045',
     `conditions` = '' WHERE `enchant_spell` = 281654 AND `effect` = 0 AND `rule` = 0;
+-- The core's Magical Ammunition rule (file 434 makes it the elemental Multi-Shots' rule), as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `school_mask` = 126, `spells` = '', `requires_aura` = '', `consume_aura` = ''
+    WHERE `enchant_spell` = 277515 AND `effect` = 0 AND `rule` = 0;
 -- The core's Frost Reserve Water Shield rule (file 345 sets its chance to 0), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `chance` = 100 WHERE `enchant_spell` = 282123 AND `effect` = 1 AND `rule` = 0;
 -- The core's Harnessed Energy rule (file 346 sets its chance to 0), as the core ships it.
@@ -187,7 +190,7 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
     'Focused Fire (enchant 1135030): all damage +2% while your pet is out');
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
--- 426, 428, 429 and 431), listed in wcme_owned as core_script.
+-- 426, 428, 429, 431 and 434), listed in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
@@ -279,6 +282,8 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
 UPDATE `coa_mystic_enchant_proc` SET `spells` = '116 205 837 7322 8406 8407 8408 10179 10180 10181 25304 27071 27072 38697 42841 42842', `conditions` = '', `consume_aura` = '', `trigger_spells` = '' WHERE `enchant_spell` = 277465 AND `effect` = 0 AND `rule` = 0;
 UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 275962 AND `effect` = 0 AND `rule` = 0;
 UPDATE `coa_mystic_enchant_proc` SET `conditions` = '', `chance` = 100 WHERE `enchant_spell` = 275798 AND `effect` = 0 AND `rule` = 0;
+-- Core rule that file 434 changes (Afflicted Soul: Ruptured Soul uses up the owner's stacks), put back as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `consume_aura` = '' WHERE `enchant_spell` = 275968 AND `effect` = 1 AND `rule` = 0;
 -- Core proc row that file 364 replaces (Gathering Dread, also spell damage taken), put back as the core ships it.
 REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,

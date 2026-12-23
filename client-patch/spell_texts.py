@@ -283,3 +283,14 @@ def own_name(old, new):
 
 TEXTS.update({first + rank: {170: own_name(*names)} for first, names in REVENGE_NAMES.items() for rank in range(9)})
 TEXTS.update({spell: {170: own_name('Void Counter', 'Shadow Counter')} for spell in range(911800, 911807)})
+
+# The six elemental Multi-Shots, ranks 2 to 8 (review batch 114): the shot's flat damage is added too, at its weapon
+# percentage, while the client's text named the weapon damage only. Rank 1 has no flat damage.
+ELEMENTAL_MULTI_SHOTS = tuple(first + rank for first in range(910540, 910641, 20) for rank in range(1, 8))
+
+
+def elemental_multi_shot_text(client_text):
+    return replace_once(client_text, '$s2% weapon damage', '$s2% weapon damage plus ${$m1*$m2/100}')
+
+
+TEXTS.update({spell: {170: elemental_multi_shot_text} for spell in ELEMENTAL_MULTI_SHOTS})

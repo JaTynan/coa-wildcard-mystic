@@ -760,12 +760,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 954057,Weapon Command,Epic,1178435,needs-code,proc on a placeholder,unverified,review batch 92: Physical abilities that need no weapon now gain the 10% too,,410-review-batch92.sql; patches/55-talent-fixes.ps1,,
 283338,Weapon Command,Epic,202075,needs-code,proc on a placeholder,unverified,review batch 92: Physical abilities that need no weapon now gain the 10% too,,410-review-batch92.sql; patches/55-talent-fixes.ps1,,
 852460,Abomination's Limb,Rare,404920,teaches-needs-code,teaches a broken spell,unverified,"script spell_wcme_abominations_limb (patch 29, file 199); needs the build (audit 12 Dec 2026)",,,,
-850142,Abyssal Ward,Epic,405029,teaches-needs-code,teaches a broken spell,broken,,,,,
+850142,Abyssal Ward,Epic,405029,teaches-needs-code,teaches a broken spell,unverified,,,434-review-batch114.sql,,review batch 114: the taught Abyssal Ward loses stacks to direct attacks only
 850068,Aether Mangle,Rare,200704,teaches-needs-code,teaches a broken spell,broken,,,,,
 852063,Aether Rupture,Rare,404523,teaches-needs-code,teaches a broken spell,unverified,"teaches the Rupture copy, which scales with attack and spell power per combo point since review batch 23; needs the build",,342-review-batch23.sql; patches/55-talent-fixes.ps1,,
 852176,Aether Siphon,Rare,404636,teaches-needs-code,teaches a broken spell,unverified,"review batch 83: teaches the ability; disease heal live, own off-hand hit and Bloodletter's Rhythm with the next build",,401-review-batch83.sql; patches/55-talent-fixes.ps1,,
 850067,Aether Spree,Rare,203499,teaches-needs-code,teaches a broken spell,broken,,,,,
-850096,Apotheosis,Epic,405071,teaches-needs-code,teaches a broken spell,broken,,,,,
+850096,Apotheosis,Epic,405071,teaches-needs-code,teaches a broken spell,unverified,,,434-review-batch114.sql,,review batch 114: the taught Apotheosis heals for exactly 100% of the damage
 852164,Arcane Execution,Rare,404624,teaches-needs-code,teaches a broken spell,broken,,,,,
 852057,Arcane Finish,Rare,404517,teaches-needs-code,teaches a broken spell,unverified,"teaches the Eviscerate copy, which scales with attack and spell power per combo point since review batch 23; needs the build",,342-review-batch23.sql; patches/55-talent-fixes.ps1,,
 1182049,Astral Plane,Artifact,200109,teaches-needs-code,teaches a broken spell,unverified,"review batch 69: the taught Astral Plane 1182050 loses one of its 5 stacks every 3 sec (effect 176 removals that rolled 0 now take a stack), so the 30% fades as the text says; needs the build",,patches/55-talent-fixes.ps1,,
@@ -2117,7 +2117,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852404,Absolute Zero,Rare,404864,teaches-ok,,working (audit),,,,,
 933167,Absolution,Rare,1175844,standard,,working (audit),,,,,
 1333172,Absolution,Rare,1013867,standard,,working (audit),,,,,
-1571727,Accelerated Ascension,Epic,200605,standard,,working (audit),,,,,
+1571727,Accelerated Ascension,Epic,200605,standard,,unverified,,,434-review-batch114.sql,,"review batch 114: stock Smite, Holy Fire and Guardian Spirit count too"
 273255,Accelerated Ascension,Epic,200928,standard,,working (audit),,,,,
 979753,Ace up your Sleeve,Epic,1178748,standard,,working (audit),,,,,
 84745,Adumbral Conjurer,Epic,1176245,standard,,working (audit),,,,,
@@ -2126,17 +2126,17 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852140,Aether Counter,Rare,404600,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: damage scaling corrected
 852021,Aether Rake,Rare,404481,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
 852129,Aether Revenge,Rare,404589,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: damage scaling corrected
-850049,Aether Sever,Rare,203481,teaches-ok,,working (audit),,,,,
+850049,Aether Sever,Rare,203481,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mortal Strike; flat damage in full with the build (batch 114)
 852084,Aether Smash,Rare,404544,teaches-ok,,working (audit),,,,,
 851984,Aether Strike,Rare,404444,teaches-ok,,working (audit),,,,,
 852188,Aetherpierce,Rare,404648,teaches-ok,,working (audit),,,,,
 852027,Aethershred,Rare,404487,teaches-ok,,working (audit),,,,,
 852123,Aethersinger Shot,Rare,404583,teaches-ok,,working (audit),,,,,
-275968,Afflicted Soul,Epic,201250,standard,,working (audit),,,,,
+275968,Afflicted Soul,Epic,201250,standard,,unverified,,,434-review-batch114.sql,,review batch 114: all Drain Soul versions count; Ruptured Soul covers all periodic Shadow damage
 1134967,Affliction Mastery,Legendary,1013877,standard,,working (audit),,,,,
 1571640,Afterkindling,Rare,1013906,standard,,working (audit),,,,,
 1318120,Aftermath,Rare,1013776,standard,,working (audit),,,,,
-81510,Against All Odds,Epic,1176061,standard,,working (audit),,,,,
+81510,Against All Odds,Epic,1176061,standard,,unverified,,,434-review-batch114.sql,,review batch 114: did nothing before; now works in Berserker Stance
 282087,Against All Odds,Uncommon,202018,standard,,working (audit),,,,,
 1554922,Agent of Chaos,Epic,1013985,standard,,working (audit),,,,,
 918427,Aggression,Rare,1175769,standard,,working (audit),,,,,
@@ -2153,9 +2153,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84544,All That Is Good,Rare,1176127,standard,,working (audit),,,,,
 1398160,Alter Time,Artifact,200050,teaches-ok,,unverified,review batch 58: the taught Alter Time (1436397) returns on recast and restores health mana and own timed buffs except absorbs; needs the build,,376-review-batch58.sql; patches/55-talent-fixes.ps1,,
 84512,Amal'thazad's Curse,Legendary,1176112,standard,,working (audit),,,,,
-977771,Ambidextrous,Legendary,1178625,standard,,working (audit),,,,,
-1572215,Ambidextrous,Legendary,200626,standard,,working (audit),,,,,
-273595,Ambidextrous,Uncommon,200970,standard,,working (audit),,,,,
+977771,Ambidextrous,Legendary,1178625,standard,,unverified,,,434-review-batch114.sql,,"review batch 114: Rend counts, 30% against players, no overlap (needs the build)"
+1572215,Ambidextrous,Legendary,200626,standard,,unverified,,,434-review-batch114.sql,,review batch 114: elemental Slashes count
+273595,Ambidextrous,Uncommon,200970,standard,,unverified,,,434-review-batch114.sql,,review batch 114: both Single-Minded Fury talents; no overlap with Southpaw
 286308,Ambush Predator,Epic,202265,scripted,,unverified,"review batch 85: elemental Shreds, Rakes and Rips trigger it too (next build)",,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
 984252,Ambush Predator,Epic,200023,standard,,unverified,"review batch 85: Shred always triggers it, Rake and Rip 10%, elemental ones too; one Ravage per buff; 30% less to players with the build",,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
 1590850,Ambush Predator,Epic,201374,standard,,working (audit),,,,,
@@ -2164,7 +2164,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 951556,Ancestral Awakening,Rare,1175892,standard,,working (audit),,,,,
 1316240,Ancestral Healing,Rare,1013725,standard,,working (audit),,,,,
 1317489,Ancestral Knowledge,Rare,1013766,standard,,working (audit),,,,,
-850189,Ancient Curse,Epic,405006,teaches-ok,,working (audit),,,,,
+850189,Ancient Curse,Epic,405006,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: the taught Ancient Curse takes 50% of spell power at every rank
 1398176,Angelic Feather,Artifact,200070,teaches-ok,,unverified,,,427-review-batch108.sql,,review batch 108: awaiting in-game test
 912296,Anger Management,Rare,1175679,standard,,working (audit),,,,,
 1312296,Anger Management,Rare,1013613,standard,,working (audit),,,,,
@@ -2316,7 +2316,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852165,Blazing Bloodstrike,Rare,404625,teaches-ok,,working (audit),,,,,
 1181400,Blazing Flame,Legendary,202594,standard,,working (audit),,,,,
 850159,Blazing Flourish,Epic,405101,teaches-ok,,working (audit),,,,,
-852112,Blazing Multi-Shot,Rare,404572,teaches-ok,,working (audit),,,,,
+852112,Blazing Multi-Shot,Rare,404572,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Multi-Shot; hits 3 enemies with the build (batch 114)
 852130,Blazing Shield Slam,Rare,404590,teaches-ok,,working (audit),,,,,
 931641,Blazing Speed,Rare,1175834,standard,,working (audit),,,,,
 1180360,Bleeding Edge,Epic,201450,standard,,working (audit),,,,,
@@ -2492,7 +2492,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84577,Cold Logic,Rare,1176160,standard,,working (audit),,,,,
 84540,Cold Rage,Rare,1176123,standard,,working (audit),,,,,
 982085,Cold Seeking Missiles,Uncommon,1178851,standard,,working (audit),,,,,
-850045,Cold Sever,Rare,203477,teaches-ok,,working (audit),,,,,
+850045,Cold Sever,Rare,203477,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mortal Strike; flat damage in full with the build (batch 114)
 982037,Cold Storm,Rare,1178807,standard,,working (audit),,,,,
 955091,Cold as Ice,Rare,1175906,standard,,working (audit),,,,,
 277522,Coldstrike Marksmanship,Epic,202409,standard,,working (audit),,,,,
@@ -2627,7 +2627,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852139,Dawn Counter,Rare,404599,teaches-ok,,working (audit),,,,,
 852023,Dawn Rake,Rare,404483,teaches-ok,,working (audit),,,,,
 852128,Dawn Revenge,Rare,404588,teaches-ok,,working (audit),,,,,
-850048,Dawn Sever,Rare,203480,teaches-ok,,working (audit),,,,,
+850048,Dawn Sever,Rare,203480,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mortal Strike; flat damage in full with the build (batch 114)
 852086,Dawn Smash,Rare,404546,teaches-ok,,working (audit),,,,,
 852181,Dawn Spike,Rare,404641,teaches-ok,,working (audit),,,,,
 852012,Dawn Strike,Rare,404472,teaches-ok,,working (audit),,,,,
@@ -3022,7 +3022,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1569490,Dragon Warrior,Epic,200507,standard,,working (audit),,,,,
 271907,Dragon Warrior,Epic,200774,standard,,working (audit),,,,,
 982049,Dragon's Blast,Rare,1178818,standard,,working (audit),,,,,
-852041,Dragonhawk Bite,Rare,404501,teaches-ok,,working (audit),,,,,
+852041,Dragonhawk Bite,Rare,404501,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mongoose Bite (batch 114)
 852293,Drakhacrisp,Rare,404753,teaches-ok,,working (audit),,,,,
 1180473,Dread Communion,Epic,200822,standard,,working (audit),,,,,
 983532,Dreadnaught,Epic,132400,standard,,working (audit),,,,,
@@ -3527,7 +3527,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965293,Flame On!,Legendary,1178481,standard,,working (audit),,,,,
 852024,Flame Rake,Rare,404484,teaches-ok,,working (audit),,,,,
 852124,Flame Revenge,Rare,404584,teaches-ok,,working (audit),,,,,
-850044,Flame Sever,Rare,203476,teaches-ok,,working (audit),,,,,
+850044,Flame Sever,Rare,203476,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mortal Strike; flat damage in full with the build (batch 114)
 852177,Flame Spike,Rare,404637,teaches-ok,,working (audit),,,,,
 852319,Flame Surge,Rare,404779,teaches-ok,,working (audit),,,,,
 852048,Flame Talon,Rare,404508,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
@@ -3656,7 +3656,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850164,Gaze of C'Thun,Epic,405004,teaches-ok,,working (audit),,,,,
 957810,Genesis,Rare,1175911,standard,,working (audit),,,,,
 1357814,Genesis,Rare,1013970,standard,,working (audit),,,,,
-852040,Ghoul Bite,Rare,404500,teaches-ok,,working (audit),,,,,
+852040,Ghoul Bite,Rare,404500,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: 29.25% of spell power and attack power; counts as Mongoose Bite (batch 114)
 1277670,Gift of Light,Legendary,200110,standard,,working (audit),,,,,
 917104,Gift of Nature,Rare,1175753,standard,,working (audit),,,,,
 782602,Gigantic Aimed Shot,Rare,455655,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -3785,7 +3785,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 782666,Gigantic Wrath,Rare,455687,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 852307,Glacial Burst,Rare,404767,teaches-ok,,working (audit),,,,,
 1579022,Glacial Cascade,Epic,200735,standard,,working (audit),,,,,
-852113,Glacial Multi-Shot,Rare,404573,teaches-ok,,working (audit),,,,,
+852113,Glacial Multi-Shot,Rare,404573,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Multi-Shot; hits 3 enemies with the build (batch 114)
 271941,Glacial Pact,Epic,200775,standard,,working (audit),,,,,
 850147,Glacial Rune,Epic,405123,teaches-ok,,working (audit),,,,,
 852131,Glacial Shield Slam,Rare,404591,teaches-ok,,working (audit),,,,,
@@ -4721,7 +4721,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997197,Maggot Trap,Epic,132698,teaches-ok,,unverified,"review batch 49: teaches 92376, which uses the same trap object 80163 and maggots 80473/80474 (now made; idle until the build, then they fight)",,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 852423,Maggot Trap,Rare,404883,teaches-ok,,unverified,"review batch 49: the trap object 80163 and the maggots 80473/80474 now exist (made only if free); maggots stand idle until the build, then fight with Deadly Poison for 15 sec",,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 1312606,Magic Attunement,Rare,1013628,standard,,working (audit),,,,,
-852117,Magic Multi-Shot,Rare,404577,teaches-ok,,working (audit),,,,,
+852117,Magic Multi-Shot,Rare,404577,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Multi-Shot; hits 3 enemies with the build (batch 114)
 277515,Magical Ammunition,Epic,202370,standard,,working (audit),,,,,
 932477,Malediction,Rare,1175843,standard,,working (audit),,,,,
 850183,Malediction,Epic,405001,teaches-ok,,unverified,"review batch 49: DoT takes 10% SP and 6.5% AP per tick; with the build its 20% covers only the next 5 direct spell hits from you, your pets or guardians",,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
@@ -5350,7 +5350,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 284782,Righteous Abjuration,Uncommon,202185,standard,,working (audit),,,,,
 965412,Righteous Fire,Uncommon,1178516,standard,,working (audit),,,,,
 1180960,Righteous Light,Epic,201577,standard,,working (audit),,,,,
-852116,Righteous Multi-Shot,Rare,404576,teaches-ok,,working (audit),,,,,
+852116,Righteous Multi-Shot,Rare,404576,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Multi-Shot; hits 3 enemies with the build (batch 114)
 289309,Righteous Opportunity,Epic,404175,standard,,working (audit),,,,,
 270326,Righteous Radiance,Epic,201403,standard,,unverified,"review batch 51: +1 sec Holy Fire live (core rule); with the build direct Fire spells build Righteous Radiance, the next Holy Fire (or Glacial Light) spends it, at 5 stacks hits 5 more enemies and ignites each",,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
 1180710,Righteous Verdict,Epic,201540,standard,,working (audit),,,,,
@@ -5388,7 +5388,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 931848,Sacred Duty,Rare,1175839,standard,,working (audit),,,,,
 1180370,Sacred Light,Epic,201437,standard,,working (audit),,,,,
 965411,Sacred Unity,Epic,1178515,standard,,working (audit),,,,,
-852042,Salamander Bite,Rare,404502,teaches-ok,,working (audit),,,,,
+852042,Salamander Bite,Rare,404502,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mongoose Bite (batch 114)
 920359,Sanctified Light,Rare,1175806,standard,,working (audit),,,,,
 982100,Sanctified Shadows,Rare,1178866,standard,,working (audit),,,,,
 932043,Sanctity of Battle,Rare,1175842,standard,,working (audit),,,,,
@@ -5463,7 +5463,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852189,Shadow Mend,Rare,404649,teaches-ok,,working (audit),,,,,
 1317323,Shadow Reach,Rare,1013765,standard,,working (audit),,,,,
 1180670,Shadow Reserves,Epic,201533,standard,,working (audit),,,,,
-850047,Shadow Sever,Rare,203479,teaches-ok,,working (audit),,,,,
+850047,Shadow Sever,Rare,203479,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mortal Strike; flat damage in full with the build (batch 114)
 1180660,Shadow Siphon,Epic,201531,standard,,working (audit),,,,,
 852073,Shadow Slash,Rare,404533,teaches-ok,,working (audit),,,,,
 852433,Shadow Smash,Rare,404893,teaches-ok,,working (audit),,,,,
@@ -5702,10 +5702,10 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1590930,Storm Bolt,Legendary,200203,teaches-ok,,working (audit),,,,,
 852137,Storm Counter,Rare,404597,teaches-ok,,working (audit),,,,,
 852038,Storm Maul,Rare,404498,teaches-ok,,working (audit),,,,,
-852114,Storm Multi-Shot,Rare,404574,teaches-ok,,working (audit),,,,,
+852114,Storm Multi-Shot,Rare,404574,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Multi-Shot; hits 3 enemies with the build (batch 114)
 852026,Storm Rake,Rare,404486,teaches-ok,,working (audit),,,,,
 852126,Storm Revenge,Rare,404586,teaches-ok,,working (audit),,,,,
-850046,Storm Sever,Rare,203478,teaches-ok,,working (audit),,,,,
+850046,Storm Sever,Rare,203478,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mortal Strike; flat damage in full with the build (batch 114)
 851997,Storm Slam,Rare,404457,teaches-ok,,working (audit),,,,,
 852285,Storm Smash,Rare,404745,teaches-ok,,working (audit),,,,,
 852146,Storm Swipe (Bear),Rare,404606,teaches-ok,,working (audit),,,,,
@@ -6072,7 +6072,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1581997,Thundering Blow,Epic,201047,scripted,,unverified,"review batch 28: script cuts the cast Shockwave-family spell and its cooldown category (5 sec per cast, each enemy once); its own proc row (AttributesMask 0) still never procs from stock Shockwave's triggered halves; warrior only (class mask 1); needs the build",,patches/55-talent-fixes.ps1,,
 852108,Thundering Riposte,Rare,404568,teaches-ok,,working (audit),,,,,
 1316305,Thundering Strikes,Rare,1013730,standard,,working (audit),,,,,
-852044,Thunderlizard Bite,Rare,404504,teaches-ok,,working (audit),,,,,
+852044,Thunderlizard Bite,Rare,404504,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mongoose Bite (batch 114)
 850052,Thunderwave,Rare,203484,teaches-ok,,working (audit),,,,,
 916179,Tidal Focus,Rare,1175727,standard,,working (audit),,,,,
 1316217,Tidal Focus,Rare,1013720,standard,,working (audit),,,,,
@@ -6220,7 +6220,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1590924,Void Herald: Grasp of Darkness,Epic,200195,teaches-ok,,working (audit),,,,,
 1571378,Void Herald: Madness of the Old Gods,Epic,200895,scripted,,working (audit),,,,,
 1571327,Void Herald: Whispers of the Old Gods,Legendary,200586,standard,,working (audit),,,,,
-852115,Void Multi-Shot,Rare,404575,teaches-ok,,working (audit),,,,,
+852115,Void Multi-Shot,Rare,404575,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Multi-Shot; hits 3 enemies with the build (batch 114)
 851985,Void Strike,Rare,404445,teaches-ok,,working (audit),,,,,
 92556,Void Zone,Epic,132713,teaches-ok,,working (audit),,,,,
 84723,Void-touched,Epic,1176234,standard,,working (audit),,,,,
@@ -6253,15 +6253,15 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982968,Water Geyser,Epic,132636,standard,,working (audit),,,,,
 965269,Water Shield Mastery,Rare,1178472,standard,,working (audit),,,,,
 850104,Weighted Reinforcement,Epic,405074,teaches-ok,,working (audit),,,,,
-852043,Wendigo Bite,Rare,404503,teaches-ok,,working (audit),,,,,
-852100,Whirling Aether,Rare,404560,teaches-ok,,working (audit),,,,,
+852043,Wendigo Bite,Rare,404503,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mongoose Bite (batch 114)
+852100,Whirling Aether,Rare,404560,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Off hand follows the main hand; counts as Whirlwind (batch 114)
 955112,Whirling Bladestorm,Epic,1234936,standard,,unverified,review batch 58: aura link gives its speed buff (955116 at its text's 30%); with the build each player hit is knocked up once per Bladestorm,,376-review-batch58.sql; patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the six Blades; knock-up needs build
 283499,Whirling Bladestorm,Epic,202091,standard,,unverified,review batch 58: aura link gives the Bladestorm speed buff; with the build each player hit is knocked up once per Bladestorm,,376-review-batch58.sql; patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the six Blades; knock-up needs build
-852103,Whirling Flames,Rare,404563,teaches-ok,,working (audit),,,,,
-852104,Whirling Ice,Rare,404564,teaches-ok,,working (audit),,,,,
-852102,Whirling Light,Rare,404562,teaches-ok,,working (audit),,,,,
-852101,Whirling Shadows,Rare,404561,teaches-ok,,working (audit),,,,,
-852105,Whirling Storm,Rare,404565,teaches-ok,,working (audit),,,,,
+852103,Whirling Flames,Rare,404563,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Off hand follows the main hand; counts as Whirlwind (batch 114)
+852104,Whirling Ice,Rare,404564,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Off hand follows the main hand; counts as Whirlwind (batch 114)
+852102,Whirling Light,Rare,404562,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Off hand follows the main hand; counts as Whirlwind (batch 114)
+852101,Whirling Shadows,Rare,404561,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Off hand follows the main hand; counts as Whirlwind (batch 114)
+852105,Whirling Storm,Rare,404565,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Off hand follows the main hand; counts as Whirlwind (batch 114)
 272950,Whispers of the Old Gods,Epic,200900,standard,,working (audit),,,,,
 979019,Widowmaker,Epic,201254,scripted,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Talons too; review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots
 977828,Wild Aggression,Epic,1178638,standard,,working (audit),,,,,
@@ -6430,7 +6430,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180130,Wrathful Exorcism,Epic,200551,standard,,working (audit),,,,,
 273637,Wrathful Strikes,Epic,201648,standard,,unverified,review batch 58: the next Wrath is instant with 40% more and uses the buff; with the build it can be cast in Cat Form,,376-review-batch58.sql; patches/55-talent-fixes.ps1,,
 966126,Wrecking Crew,Rare,1178546,standard,,working (audit),,,,,
-852039,Wyrm Bite,Rare,404499,teaches-ok,,working (audit),,,,,
+852039,Wyrm Bite,Rare,404499,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mongoose Bite (batch 114)
 852303,Zandalari Glaive,Rare,404763,teaches-ok,,working (audit),,,,,
 270896,Zany Zealot,Epic,201624,standard,,unverified,review batch 53: did nothing; with the build offensive Priest casts have a 25% chance to cast a random known Priest spell free,,371-review-batch53.sql; patches/55-talent-fixes.ps1,,
 84527,Zany Zealot,Legendary,1176115,standard,,working (audit),,,,,
