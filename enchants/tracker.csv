@@ -1,5 +1,5 @@
 spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,notes
-283565,A Quick Death,Epic,202097,needs-code,leftover,unverified,own haste stack from Execute or Kill Shot (action table); twin path replaced by #410,,431-review-batch112.sql,"not tested since #410 (the 2026-10-31 pass was through twin 965317, whose link #410 removed)",review batch 112: counts the elemental Kill Shots
+283565,A Quick Death,Epic,202097,needs-code,leftover,unverified,own haste stack from Execute or Kill Shot (action table); twin path replaced by #410,,431-review-batch112.sql; 448-review-batch128.sql,"not tested since #410 (the 2026-10-31 pass was through twin 965317, whose link #410 removed)",review batch 112: counts the elemental Kill Shots; review batch 128: Shredding Shot counts
 84589,Big Brain Big Muscles,Epic,1176167,needs-code,modifier on a placeholder,verified,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,"2026-10-31 pass: both buffs (Surging from Physical, Growing from Moonfire)",
 118331,Glyph of Ice Block,Uncommon,202755,needs-code,modifier on a placeholder,verified,linked to working twin,56372,001-twin-links.sql,2026-10-31 pass: Ice Block resets Frost Nova,
 283200,Scorched Ground,Epic,202062,needs-code,other placeholder,unverified,review batch 90: casts your known Flamestrike (next build),911162,408-review-batch90.sql; patches/55-talent-fixes.ps1,,not tested since review batch 90
@@ -34,7 +34,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 978220,Fire Watch,Legendary,1178688,needs-code,modifier on a placeholder,unverified,"linked to working twin, own duplicate effect removed (spell_dbc)",274470,004-twin-links-dedup.sql; 443-review-batch123.sql,,review batch 123: Explosive Trap damage grants it too
 84635,Frigid Darkness,Epic,1176190,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 81522,Frost Reserve,Epic,1176069,needs-code,modifier on a placeholder,unverified,"review batch 26: own code, 2% per Water Shield charge; twin link to 282123 removed; needs the build",,345-review-batch26.sql; patches/55-talent-fixes.ps1,,
-980673,Frozen Chaos,Legendary,1178770,needs-code,modifier on a placeholder,unverified,linked to working twin,275614,003-twin-links-close.sql; 441-review-batch121.sql,,"review batch 121: own buffs 980675, 980685, 980686 and 980695 by script; Chaos Bolt 20% less against players"
+980673,Frozen Chaos,Legendary,1178770,needs-code,modifier on a placeholder,unverified,linked to working twin,275614,003-twin-links-close.sql; 441-review-batch121.sql; 448-review-batch128.sql,,"review batch 121: own buffs 980675, 980685, 980686 and 980695 by script; Chaos Bolt 20% less against players; review batch 128: review batch 128: Chaos Burn's damage over time no longer jumps with Frozen Embers (build)"
 84629,Frozen Crusade,Epic,1176187,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 81513,Frugal Disposition,Epic,1176063,needs-code,modifier on a placeholder,unverified,"review batch 24: own script, half of Lesser Healing Wave overheal as a heal over time and a guaranteed crit after a Lesser Healing Wave that does not overheal; twin link removed; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1,,
 118657,Glyph of Arcane Blast,Uncommon,202862,needs-code,modifier on a placeholder,live,linked to working twin,62210,001-twin-links.sql,,
@@ -150,7 +150,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 283559,Sinister Flurry,Epic,202096,needs-code,proc on a placeholder,unverified,"review batch 90: own numbers, 50% and 130%",965303,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 1585038,Sinister Flurry,Legendary,201223,needs-code,proc on a placeholder,unverified,review batch 90: own numbers and energy,965303,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 965503,Spell Slinger,Legendary,1178529,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",270804,004-twin-links-dedup.sql,,
-983730,Spot Weakness,Epic,100097,needs-code,proc on a placeholder,live,linked to working twin,285387,003-twin-links-close.sql,,
+983730,Spot Weakness,Epic,100097,needs-code,proc on a placeholder,unverified,own effect; no longer linked to its twin,,448-review-batch128.sql,,review batch 128: own effect instead of the twin link (file 448)
 84510,Unbounded Spell Slinger,Legendary,1176111,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",1568060,004-twin-links-dedup.sql,,
 977711,Unstable Void,Epic,1178609,needs-code,proc on a placeholder,live,linked to working twin,1585375,003-twin-links-close.sql,,
 276308,Violent Combo,Uncommon,201292,needs-code,proc on a placeholder,unverified,"20% chance on Rogue and Druid finishing moves to give 2 combo points (spell_proc + action table); Shield Slam twin path replaced by wave 2 data batch 03",,239-wave2-data-03.sql,,
@@ -242,7 +242,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982375,Nesingwary's Big Game Shot,Epic,132420,needs-code,other placeholder,unverified,action: Aimed Shot on a Hunter's Marked target grants Hunting,,007-enchant-actions.sql (part 1); 433-review-batch113.sql,,review batch 113: now counts the elemental Aimed Shots
 979778,Nimble Mind,Epic,1178761,needs-code,other placeholder,unverified,"teaches spell 1587322, as its twin does (wcme_enchant_teach)",1591070,006-teach-twins.sql; 446-review-batch126.sql,,"review batch 126: review batch 126: not in stances or forms, one Mind at a time (part build)"
 84410,Psychic Barrage,Epic,1176097,needs-code,other placeholder,live,"teaches spell 1582524, as its twin does (wcme_enchant_teach)",1591084,006-teach-twins.sql,,
-284475,Quick on Your Feet,Epic,201749,needs-code,other placeholder,live,"action: Heroic Leap, Colossus Smash or Warbreaker grants Quick on Your Feet",,007-enchant-actions.sql (part 1),,
+284475,Quick on Your Feet,Epic,201749,needs-code,other placeholder,unverified,"action: Heroic Leap, Colossus Smash or Warbreaker grants Quick on Your Feet",,007-enchant-actions.sql (part 1); 448-review-batch128.sql,,review batch 128: review batch 128: counts Shadow Smash and Warbreaker
 982440,Screams of the Past,Epic,132426,needs-code,other placeholder,live,"teaches spell 284547, as its twin does (wcme_enchant_teach)",852373,006-teach-twins.sql,,
 92250,Shadow Charge,Epic,131042,needs-code,other placeholder,live,action: Charge also deals Shadow Charge damage,,007-enchant-actions.sql (part 1),,
 977807,Spirit of the Forest,Epic,1178634,needs-code,other placeholder,live,"teaches spell 1585745, as its twin does (wcme_enchant_teach)",1591060,006-teach-twins.sql,,
@@ -324,7 +324,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852225,Shadow Counter,Rare,404685,teaches-needs-code,teaches a broken spell,live,"teaches spell 911800, as its twin does (wcme_enchant_teach)",852138,006-teach-twins.sql,,
 852256,Shadow Missiles,Rare,404716,teaches-needs-code,teaches a broken spell,broken,,,,2026-11-03,taught spell only plays the cast animation (an effect piece); taken out of 008 (3 Nov)
 851994,Shadow Slam,Rare,404454,teaches-needs-code,teaches a broken spell,unverified,review batch 83: teaches its own Shadow Slam (903110) only; 903243 teach removed (008),,401-review-batch83.sql; patches/55-talent-fixes.ps1,,not tested since review batch 83
-850087,Shadowcrawl,Epic,405031,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
+850087,Shadowcrawl,Epic,405031,teaches-needs-code,teaches a broken spell,unverified,,,448-review-batch128.sql,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing; review batch 128: review batch 128: already works, teaches Shadowcrawl 280220; not tested in game"
 850207,Snatch,Epic,405203,teaches-needs-code,teaches a broken spell,broken,,,,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing"
 852457,Soul Reaper,Rare,404917,teaches-needs-code,teaches a broken spell,broken,,,,2026-11-03,"taught spell is only the buff piece (15% melee range and cast speed, no tooltip); taken out of 008 (3 Nov)"
 852402,Stone Shard,Rare,404862,teaches-needs-code,teaches a broken spell,live,teaches working Stone Shard (983049) instead (teaches),,008-teach-namesakes.sql,,
@@ -2299,9 +2299,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1589904,Blade Vortex,Epic,201005,scripted,,working (audit),,,,,
 273318,Blademaster,Epic,200938,standard,,working (audit),,,,,
 965862,Blademaster,Legendary,1178534,standard,,working (audit),,,,,
-84449,Blades of Blood,Epic,1176100,standard,,working (audit),,,,,
-1590568,Blades of Blood,Epic,201160,standard,,working (audit),,,,,
-285895,Blades of Blood,Epic,202034,standard,,partly working,core rule: other ability version added; patch 55 batch 2: Whirlwind +5 targets and Rend,,170-core-rule-versions.sql; 177-talent-code-showcase-2.sql,,code part needs the build with patch 55 showcase batch 2
+84449,Blades of Blood,Epic,1176100,standard,,unverified,,,448-review-batch128.sql,,review batch 128: Charge or Colossus Smash gives the buff; Whirlwind +5 targets and Rend (needs the build)
+1590568,Blades of Blood,Epic,201160,standard,,unverified,,,448-review-batch128.sql,,review batch 128: next Whirlwind or Bladestorm applies Rend (needs the build)
+285895,Blades of Blood,Epic,202034,standard,,unverified,core rule: other ability version added; patch 55 batch 2: Whirlwind +5 targets and Rend,,170-core-rule-versions.sql; 177-talent-code-showcase-2.sql; 448-review-batch128.sql,,code part needs the build with patch 55 showcase batch 2; review batch 128: review batch 128: counts Shadow Smash and Warbreaker; Rend also on enemies behind you (needs the build)
 850056,Blades of Flame,Rare,203488,teaches-ok,,working (audit),,,,,
 850057,Blades of Frost,Rare,203489,teaches-ok,,working (audit),,,,,
 850060,Blades of Light,Rare,203492,teaches-ok,,working (audit),,,,,
@@ -2337,7 +2337,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982014,Blood Bugs,Rare,1178785,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: damage part works now, did nothing before"
 1316492,Blood Craze,Rare,1013733,standard,,working (audit),,,,,
 1398197,Blood Horror,Artifact,200093,teaches-ok,,unverified,"review batch 60: teaches Blood Horror (2304516 chain, Metamorphosis form), which now drains and horrifies enemies that hit you while channelling and is immune to stuns, silences and interrupts (live after a restart); rank 5 drains with its own spell",,378-review-batch60.sql,,
-285068,Blood Hunting,Uncommon,202257,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike
+285068,Blood Hunting,Uncommon,202257,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql; 448-review-batch128.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike; review batch 128: Shredding Shot counts
 982011,Blood Moon,Rare,1178782,standard,,working (audit),,,,,
 982053,Blood Pounce,Rare,1178822,standard,,working (audit),,,,,
 84472,Blood Rain,Epic,1176108,standard,,working (audit),,,,,
@@ -2518,7 +2518,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 299932,Conductive Venom,Epic,404156,standard,,working (audit),,,,,
 272058,Conductor,Epic,200787,scripted,,working (audit),,,,,
 965295,Consecrated Strikes,Legendary,1178483,teaches-ok,,working (audit),,,,,
-299926,Consecrated Target,Epic,404155,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots
+299926,Consecrated Target,Epic,404155,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 448-review-batch128.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 128: Shredding Shot counts
 1570582,Consecrated Weapon,Epic,201277,standard,,unverified,,,437-review-batch117.sql,,review batch 117: also answers the stock Consecrations and Emanating Light
 852216,Consecrated Weapon,Rare,404676,teaches-ok,,working (audit),,,,,
 1584023,Consecrated Zeal,Epic,200961,scripted,,unverified,,,437-review-batch117.sql,,"review batch 117: one ground per Consecration, owner only; Emanating Light counts"
@@ -2693,7 +2693,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 782058,Demonic Chaos Bolt,Rare,455443,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782006,Demonic Chimera Shot,Rare,455417,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781968,Demonic Claw,Rare,455398,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-781936,Demonic Colossus Smash,Rare,455382,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
+781936,Demonic Colossus Smash,Rare,455382,standard,,unverified,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1; 448-review-batch128.sql,,review batch 128: review batch 128: counts Shadow Smash and Warbreaker (needs build)
 781998,Demonic Concussive Shot,Rare,455413,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782076,Demonic Cone of Cold,Rare,455452,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782056,Demonic Conflagrate,Rare,455442,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -2904,7 +2904,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 782358,Draconic Chaos Bolt,Rare,455563,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782306,Draconic Chimera Shot,Rare,455537,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782268,Draconic Claw,Rare,455518,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-782236,Draconic Colossus Smash,Rare,455502,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
+782236,Draconic Colossus Smash,Rare,455502,standard,,unverified,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1; 448-review-batch128.sql,,review batch 128: review batch 128: counts Shadow Smash and Warbreaker (needs build)
 782298,Draconic Concussive Shot,Rare,455533,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782376,Draconic Cone of Cold,Rare,455572,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782356,Draconic Conflagrate,Rare,455562,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -3088,7 +3088,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 783258,Element-bound Chaos Bolt,Rare,455923,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 783206,Element-bound Chimera Shot,Rare,455897,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 783168,Element-bound Claw,Rare,455878,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-783136,Element-bound Colossus Smash,Rare,455862,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
+783136,Element-bound Colossus Smash,Rare,455862,standard,,unverified,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1; 448-review-batch128.sql,,review batch 128: review batch 128: counts Shadow Smash and Warbreaker (needs build)
 783198,Element-bound Concussive Shot,Rare,455893,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 783276,Element-bound Cone of Cold,Rare,455932,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 783256,Element-bound Conflagrate,Rare,455922,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -3228,7 +3228,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997288,Emerald Visage,Epic,132705,teaches-ok,,working (audit),,,,,
 1332383,Empowered Corruption,Rare,1013866,standard,,working (audit),,,,,
 947220,Empowered Imp,Rare,1175872,standard,,working (audit),,,,,
-275361,Empowered Light,Epic,201177,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 439-review-batch119.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 119: counts Exorcist's Slash
+275361,Empowered Light,Epic,201177,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 439-review-batch119.sql; 448-review-batch128.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 119: counts Exorcist's Slash; review batch 128: Shredding Shot counts
 84697,Empyreal Arcanist,Epic,1176221,standard,,working (audit),,,,,
 1578501,En Garde!,Epic,200828,standard,,working (audit),,,,,
 274083,Encroaching Storm,Epic,201026,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others"
@@ -3253,7 +3253,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 975902,Energizing Thunderstorm,Uncommon,1178597,standard,,working (audit),,,,,
 852463,Energy Bolt,Rare,202947,teaches-ok,,working (audit),,,,,
 84675,Enforcer,Epic,1176210,standard,,working (audit),,,,,
-272141,Engaging Shots,Epic,200794,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots
+272141,Engaging Shots,Epic,200794,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 448-review-batch128.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 128: Shredding Shot counts
 277863,Enhanced Marksmanship,Epic,202448,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 439-review-batch119.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 119: counts every ranged weapon attack
 1134983,Enhancement Mastery,Legendary,1013890,standard,,working (audit),,,,,
 1352456,Enhancing Totems,Rare,1013946,standard,,working (audit),,,,,
@@ -3354,8 +3354,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965301,Festering Wound,Legendary,1178486,standard,,unverified,,,440-review-batch120.sql,,"review batch 120: energy on crits only, Envenom debuff and Dispatch poison added"
 1570737,Festering Wound,Legendary,200556,standard,,unverified,,,440-review-batch120.sql,,review batch 120: Envenom bonus above 5 stacks added; needs the build
 979786,Fetch Me Their Bones!,Epic,1178763,standard,,unverified,,,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Talons too; review batch 113: counts the elemental Counters
-1587364,Fetch Me Their Bones!,Epic,201293,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike
-284454,Fetch Me Their Bones!,Epic,202177,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike
+1587364,Fetch Me Their Bones!,Epic,201293,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql; 448-review-batch128.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike; review batch 128: Shredding Shot counts
+284454,Fetch Me Their Bones!,Epic,202177,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql; 448-review-batch128.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike; review batch 128: Shredding Shot counts
 84709,Fey-born,Epic,1176227,standard,,working (audit),,,,,
 281949,Field Surgeon,Uncommon,201673,scripted,,unverified,review batch 88: only heals that restore health count,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 852323,Field Surgery,Rare,404783,teaches-ok,,working (audit),,,,,
@@ -3380,7 +3380,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 781158,Fighter's Chaos Bolt,Rare,455083,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781106,Fighter's Chimera Shot,Rare,455057,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781068,Fighter's Claw,Rare,455038,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-781036,Fighter's Colossus Smash,Rare,455022,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
+781036,Fighter's Colossus Smash,Rare,455022,standard,,unverified,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1; 448-review-batch128.sql,,review batch 128: review batch 128: counts Shadow Smash and Warbreaker (needs build)
 781098,Fighter's Concussive Shot,Rare,455053,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781176,Fighter's Cone of Cold,Rare,455092,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781156,Fighter's Conflagrate,Rare,455082,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -3673,7 +3673,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 782658,Gigantic Chaos Bolt,Rare,455683,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782606,Gigantic Chimera Shot,Rare,455657,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782568,Gigantic Claw,Rare,455638,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-782536,Gigantic Colossus Smash,Rare,455622,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
+782536,Gigantic Colossus Smash,Rare,455622,standard,,unverified,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1; 448-review-batch128.sql,,review batch 128: review batch 128: counts Shadow Smash and Warbreaker (needs build)
 782598,Gigantic Concussive Shot,Rare,455653,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782676,Gigantic Cone of Cold,Rare,455692,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782656,Gigantic Conflagrate,Rare,455682,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -4256,7 +4256,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84707,Grove Corruptor,Epic,1176226,standard,,working (audit),,,,,
 850177,Grove Guardian,Epic,405060,teaches-ok,,working (audit),,,,,
 276886,Grove Medicine,Uncommon,202306,standard,,working (audit),,,,,
-276890,Grove Ranger,Epic,201358,standard,,unverified,Wild Growth extra targets per stack added by patch 55 review batch 4 (core script had a fixed limit); needs the build,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots
+276890,Grove Ranger,Epic,201358,standard,,unverified,Wild Growth extra targets per stack added by patch 55 review batch 4 (core script had a fixed limit); needs the build,,431-review-batch112.sql; 433-review-batch113.sql; 448-review-batch128.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 128: Shredding Shot counts
 997124,Grove Ranger,Legendary,134878,teaches-ok,,working (audit),,,,,
 276896,Grove Ranger's Agility,Epic,201357,standard,,working (audit),,,,,
 852308,Grove Shot,Rare,404768,teaches-ok,,working (audit),,,,,
@@ -4279,7 +4279,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850208,Guise,Epic,405204,teaches-ok,,working (audit),,,,,
 1578703,Gul'dan's Chosen,Epic,201410,standard,,unverified,,,442-review-batch122.sql,,review batch 122: counts every Chaos Bolt; with the build its buff keeps Backdraft
 277150,Gul'dan's Chosen,Epic,202376,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 256-shadow-bolt-variant-procs.sql (Shadow Waste Bolt); 442-review-batch122.sql,,"review batch 122: Mayhem, Devil's Ignition, Chaos Burn and the other Chaos Bolts count"
-983135,Gurubashi Berserker,Legendary,132650,standard,,working (audit),,,,,
+983135,Gurubashi Berserker,Legendary,132650,standard,,unverified,,,448-review-batch128.sql,,review batch 128: review batch 128: counts Shadow Smash and Warbreaker (needs build)
 852258,Gurubashi Rage,Rare,404718,teaches-ok,,working (audit),,,,,
 275921,Gurubashi Tactics,Epic,201243,standard,,working (audit),,,,,
 913960,Hack and Slash,Rare,1175694,standard,,working (audit),,,,,
@@ -4613,7 +4613,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850085,Judgement of The Three Hammers,Epic,405085,teaches-ok,,unverified,,,444-review-batch124.sql,,"review batch 124: review batch 124: part hits of abilities count, Auto Shot and wands do not; full spell power needs the build"
 852445,Keg Smash,Rare,404905,teaches-ok,,unverified,,,444-review-batch124.sql,,"review batch 124: review batch 124: slows attacks only, no target limit"
 103045,Kilrogg's Expertise,Rare,1178392,standard,,working (audit),,,,,
-1591684,Kindle for the Fire,Epic,201476,standard,,working (audit),,,,,
+1591684,Kindle for the Fire,Epic,201476,standard,,unverified,,,448-review-batch128.sql,,review batch 128: Shredding Shot counts
 1575126,Kindling,Epic,201556,standard,,working (audit),,,,,
 984687,Kingsbane,Epic,200642,teaches-ok,,working (audit),,,,,
 1591097,Kingsbane,Legendary,200397,teaches-ok,,working (audit),,,,,
@@ -4733,7 +4733,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852182,Mana Spike,Rare,404642,teaches-ok,,working (audit),,,,,
 852094,Manachaser,Rare,404554,teaches-ok,,working (audit),,,,,
 852015,Manaripper,Rare,404475,teaches-ok,,unverified,review batch 31: the taught Rip copy now scales with AP and spell power per combo point; needs the build,,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
-1181060,Marked Detonation,Epic,201586,scripted,,working (audit),,,,,
+1181060,Marked Detonation,Epic,201586,scripted,,unverified,,,448-review-batch128.sql,,review batch 128: Shredding Shot counts
 953241,Marked for Death,Rare,1175899,standard,,working (audit),,,,,
 1134985,Marksmanship Mastery,Legendary,1013891,standard,,working (audit),,,,,
 271051,Martial Crescendo,Epic,201631,standard,,working (audit),,,,,
@@ -4861,7 +4861,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 782958,Necrotic Chaos Bolt,Rare,455803,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782906,Necrotic Chimera Shot,Rare,455777,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782868,Necrotic Claw,Rare,455758,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-782836,Necrotic Colossus Smash,Rare,455742,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
+782836,Necrotic Colossus Smash,Rare,455742,standard,,unverified,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1; 448-review-batch128.sql,,review batch 128: review batch 128: counts Shadow Smash and Warbreaker (needs build)
 782898,Necrotic Concussive Shot,Rare,455773,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782976,Necrotic Cone of Cold,Rare,455812,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782956,Necrotic Conflagrate,Rare,455802,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -4999,8 +4999,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 911165,One with the Forest,Epic,1178413,standard,,working (audit),,,,,
 1583876,One with the Forest,Epic,201052,standard,,working (audit),,,,,
 283209,One with the Forest,Epic,201878,standard,,working (audit),,,,,
-1575880,Onslaught,Epic,201398,standard,,working (audit),,,,,
-275913,Onslaught,Epic,202298,standard,,working (audit),,,,,
+1575880,Onslaught,Epic,201398,standard,,unverified,,,448-review-batch128.sql,,review batch 128: review batch 128: counts Shadow Smash and Warbreaker
+275913,Onslaught,Epic,202298,standard,,unverified,,,448-review-batch128.sql,,review batch 128: review batch 128: counts Shadow Smash and Warbreaker
 982060,Open Veins,Rare,1178829,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: damage part works now, did nothing before"
 982015,Open the Wound,Rare,1178786,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: damage part works now, did nothing before"
 914057,Opportunity,Rare,1175696,standard,,working (audit),,,,,
@@ -5105,7 +5105,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 781758,Primal Chaos Bolt,Rare,455323,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781706,Primal Chimera Shot,Rare,455297,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781668,Primal Claw,Rare,455278,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-781636,Primal Colossus Smash,Rare,455262,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
+781636,Primal Colossus Smash,Rare,455262,standard,,unverified,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1; 448-review-batch128.sql,,review batch 128: review batch 128: counts Shadow Smash and Warbreaker (needs build)
 781698,Primal Concussive Shot,Rare,455293,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781776,Primal Cone of Cold,Rare,455332,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781756,Primal Conflagrate,Rare,455322,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -5290,7 +5290,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 934948,Rapid Killing,Rare,1175860,standard,,working (audit),,,,,
 1334949,Rapid Killing,Rare,1013870,standard,,working (audit),,,,,
 1587176,Rapid Shatter,Epic,201290,standard,,working (audit),,,,,
-284484,Raptor's Fury,Uncommon,201754,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters
+284484,Raptor's Fury,Uncommon,201754,standard,,unverified,,,433-review-batch113.sql; 448-review-batch128.sql,,review batch 113: counts the elemental Counters; review batch 128: review batch 128: counts Shadow Smash and Warbreaker
 260313,Ravager,Epic,200657,teaches-ok,,working (audit),,,,,
 1143179,Ravager,Legendary,201386,teaches-ok,,working (audit),,,,,
 977817,Razor Claws,Legendary,1178636,standard,,working (audit),,,,,
@@ -5374,7 +5374,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852332,Rotting Breath,Rare,404792,teaches-ok,,working (audit),,,,,
 1359741,Ruin,Rare,1013974,standard,,working (audit),,,,,
 1180009,Rune of Power,Legendary,200727,teaches-ok,,working (audit),,,,,
-278250,Rune-etched Bullets,Epic,202455,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots
+278250,Rune-etched Bullets,Epic,202455,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 448-review-batch128.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 128: Shredding Shot counts
 288940,Runeblade Reflection,Uncommon,404433,standard,,working (audit),,,,,
 288845,Runeforged Verdict,Uncommon,404430,standard,,unverified,"review batch 52: only Judgements on a target with your Frost Fever or Blood Plague grant the buff, which one Frost Strike, Heart Strike or Obliterate uses up; with the build the Judgement extends those diseases by 2 sec, at most 6 sec past normal",,370-review-batch52.sql; patches/55-talent-fixes.ps1,,
 288975,Runic Contagion,Rare,404438,standard,,working (audit),,,,,
@@ -5501,8 +5501,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 912298,Shield Specialization,Rare,1175680,standard,,unverified,"review batch 82: rage on a block, dodge or parry (own proc row), no longer on ordinary hits",,400-review-batch82.sql,,
 1312727,Shield Specialization,Rare,1013635,standard,,unverified,"review batch 82: rage on a block, dodge or parry (own proc row), no longer on ordinary hits",,400-review-batch82.sql,,
 852230,Shield Strike,Rare,404690,teaches-ok,,working (audit),,,,,
-81406,Shield of Wrath,Epic,1176026,standard,,working (audit),,,,,
-1581319,Shield of Wrath,Epic,201117,standard,,working (audit),,,,,
+81406,Shield of Wrath,Epic,1176026,standard,,unverified,,,448-review-batch128.sql,,review batch 128: review batch 128: no silence from Shield of the Templar
+1581319,Shield of Wrath,Epic,201117,standard,,unverified,,,448-review-batch128.sql,,review batch 128: review batch 128: grants Holy Shield
 982670,Shield of the Emperor,Epic,132598,standard,,unverified,,,433-review-batch113.sql,,review batch 113: now counts the elemental Shield Slams
 284794,Shield of the Emperor,Epic,202188,standard,,unverified,,,433-review-batch113.sql,,review batch 113: now counts the elemental Shield Slams
 852420,Shielded Slash,Rare,404880,teaches-ok,,working (audit),,,,,
@@ -5525,7 +5525,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852401,Shredding Shot,Rare,404861,teaches-ok,,working (audit),,,,,
 977739,Shroud of Concealment,Epic,1178618,standard,,unverified,"review batch 53: never fired; with the build a damaging cast-time spell from Stealth keeps you stealthed for 1 sec from the cast start (Mage spells)",,371-review-batch53.sql; patches/55-talent-fixes.ps1,,
 285009,Shroud of Concealment,Uncommon,202112,standard,,unverified,"review batch 53: never fired; with the build a damaging cast-time spell from Stealth keeps you stealthed until 1 sec after the cast, cancel or interrupt",,371-review-batch53.sql; patches/55-talent-fixes.ps1,,
-997122,Shrouded in Shrapnel,Epic,134855,standard,,working (audit),,,,,
+997122,Shrouded in Shrapnel,Epic,134855,standard,,unverified,,,448-review-batch128.sql,,review batch 128: review batch 128: armor works; Stagger half needs the build
 997276,Silence in the Library,Epic,132704,teaches-ok,,working (audit),,,,,
 852426,Silence in the Library,Rare,404886,teaches-ok,,working (audit),,,,,
 1314785,Silent Resolve,Rare,1013692,standard,,working (audit),,,,,
@@ -5537,8 +5537,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982137,Sinister Throw,Rare,1178901,standard,,working (audit),,,,,
 979119,Sinister Transfusion,Epic,132307,standard,,working (audit),,,,,
 284198,Sinister Transfusion,Epic,202155,standard,,working (audit),,,,,
-81101,Skull Crusher,Epic,1175929,standard,,working (audit),,,,,
-1579706,Skull Crusher,Epic,201064,standard,,unverified,,,433-review-batch113.sql,,review batch 113: cooldown cut reaches every Bladestorm
+81101,Skull Crusher,Epic,1175929,standard,,unverified,,,448-review-batch128.sql,,review batch 128: review batch 128: debuff and Death Wish cut work
+1579706,Skull Crusher,Epic,201064,standard,,unverified,,,433-review-batch113.sql; 448-review-batch128.sql,,review batch 113: cooldown cut reaches every Bladestorm; review batch 128: review batch 128: every Slam and every Death Wish
 951708,Slaughter from the Shadows,Rare,1175895,standard,,working (audit),,,,,
 930892,Sleight of Hand,Rare,1175827,standard,,working (audit),,,,,
 1330893,Sleight of Hand,Rare,1013864,standard,,working (audit),,,,,
@@ -5593,7 +5593,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1318221,Spiritwalker's Grace,Artifact,200933,teaches-ok,,working (audit),,,,,
 275617,Splintered Chaos,Epic,201209,standard,,working (audit),,,,,
 850169,Spore,Epic,405026,teaches-ok,,unverified,"review batch 36: teaches Spore, which now drops its Mushroom and scales; needs the build",,355-review-batch36.sql; patches/55-talent-fixes.ps1,,
-1589721,Spot Weakness,Epic,201040,standard,,working (audit),,,,,
+1589721,Spot Weakness,Epic,201040,standard,,unverified,,,448-review-batch128.sql,,"review batch 128: trigger, cooldown, one Kill Shot and the damage cut (file 448)"
 285387,Spot Weakness,Epic,201865,standard,,working (audit),,,,,
 982020,Spray and Pray,Rare,1178791,standard,,working (audit),,,,,
 270358,Spreading Plague,Uncommon,201408,standard,,working (audit),,,,,
@@ -5731,8 +5731,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84537,Strength in Faith,Rare,1176120,standard,,working (audit),,,,,
 966050,Strengthened Soul,Rare,1178537,standard,,working (audit),,,,,
 982076,Stroll to Boom,Rare,1178845,standard,,unverified,,,438-review-batch118.sql,,"review batch 118: Explosive Trap bonus works, needs a test"
-81259,Stupefied,Epic,1175984,standard,,working (audit),,,,,
-281643,Stupefied,Epic,201950,standard,,working (audit),,,,,
+81259,Stupefied,Epic,1175984,standard,,unverified,,,448-review-batch128.sql,,"review batch 128: rule, proc row and the talent's effect (file 448)"
+281643,Stupefied,Epic,201950,standard,,unverified,,,448-review-batch128.sql,,review batch 128: no longer stacks with similar effects (file 448)
 982150,Stygiophobia,Rare,1178913,standard,,working (audit),,,,,
 100914,Subtle Aimed Shot,Uncommon,1178348,standard,,working (audit),,,,,
 100800,Subtle Ambush,Uncommon,1178327,standard,,working (audit),,,,,
@@ -6263,7 +6263,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852101,Whirling Shadows,Rare,404561,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Off hand follows the main hand; counts as Whirlwind (batch 114)
 852105,Whirling Storm,Rare,404565,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Off hand follows the main hand; counts as Whirlwind (batch 114)
 272950,Whispers of the Old Gods,Epic,200900,standard,,working (audit),,,,,
-979019,Widowmaker,Epic,201254,scripted,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Talons too; review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots
+979019,Widowmaker,Epic,201254,scripted,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 448-review-batch128.sql,,review batch 111: counts the elemental Talons too; review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots; review batch 128: Shredding Shot counts
 977828,Wild Aggression,Epic,1178638,standard,,working (audit),,,,,
 283806,Wild Aggression,Epic,202120,standard,,working (audit),,,,,
 1571016,Wild Felfire,Epic,200572,standard,,working (audit),,,,,
@@ -6306,7 +6306,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 781458,Wizard's Chaos Bolt,Rare,455203,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781406,Wizard's Chimera Shot,Rare,455177,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781368,Wizard's Claw,Rare,455158,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-781336,Wizard's Colossus Smash,Rare,455142,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
+781336,Wizard's Colossus Smash,Rare,455142,standard,,unverified,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1; 448-review-batch128.sql,,review batch 128: review batch 128: counts Shadow Smash and Warbreaker (needs build)
 781398,Wizard's Concussive Shot,Rare,455173,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781476,Wizard's Cone of Cold,Rare,455212,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781456,Wizard's Conflagrate,Rare,455202,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -6443,4 +6443,4 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1398225,Demoralizing Banner,Artifact,403538,teaches-ok,,unverified,"review batch 60: teaches Demoralizing Banner (2305062); no longer stacks with the other banner (live after a restart); with the build you can Intervene to it",,378-review-batch60.sql; patches/55-talent-fixes.ps1,,
 1359089,Improved Spell Reflection,,,,,unverified,,,425-review-batch106.sql,review batch 106: works (untested),
 1398182,Flourish,,,,,unverified,,,427-review-batch108.sql,review batch 108: awaiting in-game test,
-1588872,Blood Hunting,,,,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql,review batch 112: unverified; review batch 112: counts the elemental Kill Shots,review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike
+1588872,Blood Hunting,,,,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 435-review-batch115.sql; 448-review-batch128.sql,review batch 112: unverified; review batch 112: counts the elemental Kill Shots,review batch 113: now counts the elemental Aimed Shots; review batch 115: counts Black Widow Strike; review batch 128: Shredding Shot counts

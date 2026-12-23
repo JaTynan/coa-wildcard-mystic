@@ -412,3 +412,11 @@ TEXTS.update({284093: {column: (lambda client_text: replace_once(
 TEXTS.update({1582124: {170: lambda client_text: replace_once(client_text, '$/1000;1582125S1', '2')}})
 TEXTS.update({1571422: {170: lambda client_text: replace_once(
     client_text, '${$1571424m1*$<scalingbp>)+($SP*0.7}', '${$1571424m1+($SP*0.7)}')}})
+
+# Storm of Darkness (299006; review batch 128): the buff text named 3 sec, the talent takes 4 sec off per target.
+# Surging Shadows (998830): the buff text quoted the wrong field of the buff; it raises the chance by 40% of itself.
+TEXTS.update({
+    299006: {187: lambda client_text: replace_once(client_text, 'by 3 sec', 'by 4 sec')},
+    998830: {187: lambda client_text: replace_once(
+        client_text, 'can grant +$998831h percentage points of Lightning Overload chance for',
+        'has a $h% chance to increase your Lightning Overload chance by $998831s1% for')}})

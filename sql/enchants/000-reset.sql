@@ -68,6 +68,10 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 -- Spell group rows we add to core group 1058 (batch 65 group B: Master Poisoner's crit debuffs 45176 and 1145176
 -- join the core's same-effect group; the core's own 21183, 1121183 and 30708 rows stay).
 DELETE FROM `spell_group` WHERE `id` = 1058 AND `spell_id` IN (45176, 1145176);
+-- The same group: Skull Crusher's Crushed Skull (batch 128 group A).
+DELETE FROM `spell_group` WHERE `id` = 1058 AND `spell_id` = 179;
+-- Stupefied and its Epic share the group for slower casting (file 448).
+DELETE FROM `spell_group` WHERE `id` = 1096 AND `spell_id` IN (81260, 281644);
 -- Spell group rows we add to core groups 1030 and 1031 (batch 83 group A: the elemental Mangles' bleed debuffs join the
 -- core's Mangle rows, which stay).
 DELETE FROM `spell_group` WHERE `id` IN (1030, 1031) AND `spell_id` BETWEEN 939020 AND 939340;
@@ -250,7 +254,7 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
     'Focused Fire (enchant 1135030): all damage +2% while your pet is out');
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
--- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444, 445, 446 and 447), listed in wcme_owned as core_script.
+-- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444, 445, 446, 447 and 448), listed in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
