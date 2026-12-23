@@ -51924,3 +51924,405 @@ Edit-B122B 'core/src/server/scripts/Spells/spell_warrior.cpp' @(
 '@)
 )
 }
+
+# ---- Ability review, batch 123 group A (24 Dec 2026). Its sql/enchants file (443) holds the data half.
+# - New Moon (281542): it counted instant bow shots (the core gives each half a second) and missed damaging spells that
+#   hurt through a helper spell (Slam, Astral Flare, Loa's Assault), and channels. It counts damaging spells with a cast
+#   time of their own, and channels; the time goes to your Moonfire on each enemy the spell is aimed at or strikes.
+# - Every spell that uses Moonfire's modifiers (Sunfire, Lunar Aspiration and others, one class flag) counts as Moonfire
+#   for New Moon and Waning Moon (281543).
+# - Waning Moon's buff (281547, and 760198 of the Epic New Moon): Divine Blast and Temporal Blast count as Arcane Blast;
+#   the Starcaller spell that is also named Astral Flare no longer uses it up.
+# - New Moon, Epic enchant (81214): nothing of it worked. A script does all of it: 3 sec and a stack of Waxing Moon
+#   (983846) from a hit by a spell with a cast time, the explosion (983848) of the next Moonfire at 5 stacks, and Waning
+#   Moon from ticks.
+# - Trisolaris, Epic enchant (1579811): direct Fire damage can set off your Living Bomb on the enemy and keep it.
+# - Renewed Energy (964993) does not add to Benediction (the larger of the two counts), and the mana of both also
+#   reaches a Hero whose bar shows rage or energy.
+Write-Host "Patch: ability review batch 123 group A (New Moon to Holy Guardian)"
+& {
+function Edit-B123A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B123A 'core/src/server/coa/AscensionSkillcardProcRules.h' @(
+    , @(@'
+        case 281543: return event.Damage && event.Periodic && named("Moonfire");
+'@, @'
+        // Wildcard (patch 55): Waning Moon, Moonfire and what uses its modifiers (review batch 123).
+        case 281543: return event.Damage && event.Periodic && event.Qualified;
+'@)
+)
+
+Edit-B123A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @(@'
+        !((m_spellInfo->Id == 282030 || m_spellInfo->Id == 81469) && unitTarget->getClass() == CLASS_HERO))
+'@, @'
+        // and that of Renewed Energy (964992) and Benediction (411113 to 411117; review batch 123)
+        !((m_spellInfo->Id == 282030 || m_spellInfo->Id == 81469 || m_spellInfo->Id == 964992 ||
+            (m_spellInfo->Id >= 411113 && m_spellInfo->Id <= 411117)) && unitTarget->getClass() == CLASS_HERO))
+'@)
+)
+
+Edit-B123A 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    @(@'
+#include "AllSpellScript.h"
+#include "DynamicObject.h"
+#include "GameTime.h"
+'@, @'
+#include "AllSpellScript.h"
+#include "CellImpl.h"
+#include "DynamicObject.h"
+#include "GameTime.h"
+#include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
+'@),
+    @(@'
+// Wildcard (patch 55): the owner's own periodic damage with the modifiers of Holy Fire, such as Glacial Fire's.
+'@, @'
+// Wildcard (patch 55): New Moon and Waning Moon, talents and Epic enchant (review batch 123).
+namespace WcmeB123A
+{
+bool IsMoonfire(SpellInfo const* info)
+{
+    return info && info->SpellFamilyName == SPELLFAMILY_DRUID && (info->SpellFamilyFlags[0] & 0x2) &&
+        info->HasAura(SPELL_AURA_PERIODIC_DAMAGE);
+}
+
+bool HasOwnMoonfire(Unit const* target, ObjectGuid caster)
+{
+    for (AuraEffect const* effect : target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+        if (effect->GetCasterGUID() == caster && IsMoonfire(effect->GetSpellInfo()))
+            return true;
+    return false;
+}
+
+void ExtendMoonfire(Unit* target, ObjectGuid caster, int32 added)
+{
+    for (AuraEffect const* effect : target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+        if (effect->GetCasterGUID() == caster && IsMoonfire(effect->GetSpellInfo()))
+            effect->GetBase()->ExtendDuration(added);
+}
+
+// Arcane Blast and Starfire, by the class flags that every spell with their modifiers carries.
+bool IsArcaneBlastOrStarfire(SpellInfo const* info)
+{
+    return (info->SpellFamilyName == SPELLFAMILY_MAGE && (info->SpellFamilyFlags[0] & 0x20000000)) ||
+        (info->SpellFamilyName == SPELLFAMILY_DRUID && (info->SpellFamilyFlags[0] & 0x4));
+}
+
+// A cast time of the spell itself: the core adds half a second to every instant shot.
+bool HasCastTime(Spell const* spell)
+{
+    SpellInfo const* info = spell->GetSpellInfo();
+    return spell->GetCastTime() > 0 && info->CastTimeEntry && info->CastTimeEntry->CastTime > 0;
+}
+
+bool DealsDamage(SpellInfo const* info, uint8 depth = 0)
+{
+    if (!info)
+        return false;
+    for (SpellEffectInfo const& effect : info->Effects)
+    {
+        bool follow = false;
+        switch (effect.Effect)
+        {
+            case SPELL_EFFECT_SCHOOL_DAMAGE:
+            case SPELL_EFFECT_HEALTH_LEECH:
+            case SPELL_EFFECT_POWER_BURN:
+            case SPELL_EFFECT_WEAPON_DAMAGE:
+            case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+            case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+            case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+                return true;
+            case SPELL_EFFECT_TRIGGER_MISSILE:
+            case SPELL_EFFECT_TRIGGER_SPELL:
+            case SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE:
+            case SPELL_EFFECT_TRIGGER_MISSILE_SPELL_WITH_VALUE:
+            case SPELL_EFFECT_TRIGGER_SPELL_2:
+                follow = true;
+                break;
+            default:
+                follow = effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL) || effect.IsAura(SPELL_AURA_DUMMY) ||
+                    effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE);
+                break;
+        }
+        if (effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE) || effect.IsAura(SPELL_AURA_PERIODIC_LEECH) ||
+            effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE_PERCENT))
+            return true;
+        if (follow && effect.TriggerSpell && depth < 2 &&
+            DealsDamage(sSpellMgr->GetSpellInfo(effect.TriggerSpell), depth + 1))
+            return true;
+    }
+    if (depth)
+        return false;
+    std::string_view const name = NameOf(info); // these deal their damage from a script
+    return name == "Slam" || name == "Penance" ||
+        name == "Explosive Shot" || name == "Aimed Explosive Shot";
+}
+
+// New Moon (281542): the enemy the spell is aimed at, those it strikes, or those in the area it leaves on the ground.
+void NewMoon(Spell* spell, Unit* caster, int32 added)
+{
+    std::set<Unit*> targets;
+    if (Unit* aimed = spell->m_targets.GetUnitTarget())
+        targets.insert(aimed);
+    for (TargetInfo const& hit : *spell->GetUniqueTargetInfo())
+        if (Unit* struck = ObjectAccessor::GetUnit(*caster, hit.targetGUID))
+            targets.insert(struck);
+    if (DynamicObject* area = caster->GetDynObject(spell->GetSpellInfo()->Id))
+    {
+        std::list<Unit*> inside;
+        Acore::AnyUnfriendlyUnitInObjectRangeCheck check(area, caster, area->GetRadius());
+        Acore::UnitListSearcher<Acore::AnyUnfriendlyUnitInObjectRangeCheck> searcher(area, inside, check);
+        Cell::VisitObjects(area, searcher, area->GetRadius());
+        targets.insert(inside.begin(), inside.end());
+    }
+    for (Unit* target : targets)
+        ExtendMoonfire(target, caster->GetGUID(), added);
+}
+}
+
+// Wildcard (patch 55): the owner's own periodic damage with the modifiers of Holy Fire, such as Glacial Fire's.
+'@),
+    @(@'
+        case 283949: result.Qualified = info && info->Mechanic == MECHANIC_BANDAGE; break;
+'@, @'
+        case 283949: result.Qualified = info && info->Mechanic == MECHANIC_BANDAGE; break;
+        case 281543: result.Qualified = WcmeB123A::IsMoonfire(info); break; // Wildcard (patch 55): review batch 123
+'@),
+    @(@'
+            case 283949:
+                if (target)
+                    owner->AddAura(283951, target);
+                break;
+'@, @'
+            case 283949:
+                if (target)
+                    owner->AddAura(283951, target);
+                break;
+            // Wildcard (patch 55): Renewed Energy does not add to Benediction, which also gives base mana for a kill:
+            // it only makes up what Benediction gives less (review batch 123).
+            case 964993:
+            {
+                SpellInfo const* restore = sSpellMgr->GetSpellInfo(helper);
+                int32 share = restore ? restore->Effects[EFFECT_0].CalcValue(owner) : 0;
+                if (AuraEffect const* benediction = owner->GetAuraEffectOfRankedSpell(20101, EFFECT_1))
+                    if (SpellInfo const* similar = sSpellMgr->GetSpellInfo(
+                        benediction->GetSpellInfo()->Effects[EFFECT_1].TriggerSpell))
+                        share -= similar->Effects[EFFECT_0].CalcValue(owner);
+                if (share > 0)
+                    owner->CastCustomSpell(helper, SPELLVALUE_BASE_POINT0, share, owner, true, nullptr, effect);
+                break;
+            }
+'@),
+    @(@'
+        if (!caster || !caster->IsPlayer() || !caster->HasAura(281542) || spell->IsTriggered() ||
+            spell->GetCastTime() <= 0)
+            return;
+        bool const damaging = info->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) ||
+            info->HasEffect(SPELL_EFFECT_HEALTH_LEECH) || info->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE) ||
+            info->HasEffect(SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL) ||
+            info->HasEffect(SPELL_EFFECT_NORMALIZED_WEAPON_DMG) ||
+            info->HasEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE) ||
+            info->HasAura(SPELL_AURA_PERIODIC_DAMAGE) || info->HasAura(SPELL_AURA_PERIODIC_LEECH);
+        if (!damaging)
+            return;
+        Unit* target = spell->m_targets.GetUnitTarget();
+        Aura* moonfire = NamedAura(target, "Moonfire", caster->GetGUID());
+        SpellInfo const* helper = sSpellMgr->GetSpellInfo(281546);
+        if (!moonfire || moonfire->GetDuration() < 0 || !helper)
+            return;
+        int32 const extension = helper->Effects[EFFECT_0].CalcValue(caster);
+        moonfire->ExtendDuration(extension); // Wildcard (patch 55, batch 120): the added time ticks too
+'@, @'
+        // Wildcard (patch 55): New Moon, see WcmeB123A (review batch 123).
+        if (!caster || !caster->IsPlayer() || !caster->HasAura(281542) || spell->IsTriggered() ||
+            !(info->IsChanneled() || WcmeB123A::HasCastTime(spell)) || !WcmeB123A::DealsDamage(info))
+            return;
+        if (SpellInfo const* helper = sSpellMgr->GetSpellInfo(281546))
+            WcmeB123A::NewMoon(spell, caster, helper->Effects[EFFECT_0].CalcValue(caster));
+'@),
+    @(@'
+        if (affect->Id == 281547)
+            affected = NameOf(check) == "Arcane Blast" || NameOf(check) == "Starfire" ||
+                NameOf(check) == "Astral Flare"; // Wildcard (patch 55): a Starfire (batch 115)
+'@, @'
+        // Wildcard (patch 55): Waning Moon, the talent's and the Epic New Moon's (review batch 123).
+        if (affect->Id == 281547 || affect->Id == 760198)
+            affected = WcmeB123A::IsArcaneBlastOrStarfire(check);
+'@),
+    @(@'
+class spell_wildcard_bandage_reset : public SpellScript
+'@, @'
+// Wildcard (patch 55): New Moon, Epic enchant (81214; review batch 123).
+class spell_wcme_new_moon_epic : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_new_moon_epic);
+
+    static constexpr uint32 Extension = 986191;
+    static constexpr uint32 WaxingMoon = 983846;
+    static constexpr uint32 Explosion = 983848;
+    static constexpr uint32 WaningMoon = 760198;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ Extension, WaxingMoon, Explosion, WaningMoon });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit* owner = GetTarget();
+        Unit* enemy = eventInfo.GetActionTarget();
+        if (!enemy || enemy == owner || eventInfo.GetActor() != owner)
+            return false;
+        if (eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC)
+            return WcmeB123A::IsMoonfire(eventInfo.GetSpellInfo()) && eventInfo.GetDamageInfo() &&
+                eventInfo.GetDamageInfo()->GetDamage();
+        if (WcmeB123A::IsMoonfire(eventInfo.GetSpellInfo()))
+        {
+            Aura const* waxing = enemy->GetAura(WaxingMoon, owner->GetGUID());
+            return waxing && waxing->GetStackAmount() >= waxing->GetSpellInfo()->StackAmount;
+        }
+        Spell const* spell = eventInfo.GetProcSpell();
+        return spell && !spell->IsTriggered() && WcmeB123A::HasCastTime(spell) &&
+            WcmeB123A::HasOwnMoonfire(enemy, owner->GetGUID());
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* owner = GetTarget();
+        Unit* enemy = eventInfo.GetActionTarget();
+        if (eventInfo.GetTypeMask() & PROC_FLAG_DONE_PERIODIC)
+            owner->CastSpell(owner, WaningMoon, true, nullptr, aurEff);
+        else if (WcmeB123A::IsMoonfire(eventInfo.GetSpellInfo()))
+        {
+            enemy->RemoveAurasDueToSpell(WaxingMoon, owner->GetGUID());
+            owner->CastSpell(enemy, Explosion, true, nullptr, aurEff);
+        }
+        else
+        {
+            WcmeB123A::ExtendMoonfire(enemy, owner->GetGUID(),
+                sSpellMgr->AssertSpellInfo(Extension)->Effects[EFFECT_0].CalcValue(owner));
+            owner->CastSpell(enemy, WaxingMoon, true, nullptr, aurEff);
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_new_moon_epic::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_new_moon_epic::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// Wildcard (patch 55): Trisolaris, Epic enchant (1579811): direct Fire damage sets off the owner's Living Bomb on that
+// enemy, which stays. The proc row holds the chance and the Fire school (review batch 123).
+class spell_wcme_trisolaris_epic : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_trisolaris_epic);
+
+    static uint32 ExplosionOf(Unit const* enemy, ObjectGuid owner)
+    {
+        for (AuraEffect const* effect : enemy->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+            if (effect->GetCasterGUID() == owner && NameOf(effect->GetSpellInfo()) == "Living Bomb")
+                if (AuraEffect const* explosion = effect->GetBase()->GetEffect(EFFECT_1))
+                    return uint32(explosion->GetAmount());
+        return 0;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        Unit const* enemy = eventInfo.GetActionTarget();
+        DamageInfo const* damage = eventInfo.GetDamageInfo();
+        return enemy && damage && damage->GetDamage() && eventInfo.GetSpellInfo() &&
+            NameOf(eventInfo.GetSpellInfo()) != "Living Bomb" && ExplosionOf(enemy, GetTarget()->GetGUID());
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        if (uint32 const explosion = ExplosionOf(eventInfo.GetActionTarget(), GetTarget()->GetGUID()))
+            GetTarget()->CastSpell(eventInfo.GetActionTarget(), explosion, true, nullptr, aurEff);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_trisolaris_epic::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_trisolaris_epic::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+class spell_wildcard_bandage_reset : public SpellScript
+'@),
+    @(@'
+    RegisterSpellScript(aura_wildcard_waking_nightmare);
+'@, @'
+    RegisterSpellScript(aura_wildcard_waking_nightmare);
+    RegisterSpellScript(spell_wcme_new_moon_epic);
+    RegisterSpellScript(spell_wcme_trisolaris_epic);
+'@)
+)
+}
+
+# ---- Ability review, batch 123 group B (24 Dec 2026). Its sql/enchants file (443) holds the data half.
+# - Shapeshifter's Aim (281712): the elemental Mangles use Mangle's modifiers but have their own names, so they never gave
+#   the buff. Any Mangle counts now, by its class mask.
+# - Shapeshifter's Fangs (281710): every ranged Hunter ability but Auto Shot gave it: stings, Volley, Black Arrow and more.
+#   Only shots count now: those Shapeshifter's Aim (281713) lists, or named a shot.
+Write-Host "Patch: ability review batch 123 group B (Shapeshift Specialist to Weighted Reinforcement)"
+& {
+function Edit-B123B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B123B 'core/src/server/coa/AscensionSkillcardProcRules.h' @(
+    , @(@'
+        case 281712: return event.Cast && (named("Mangle (Cat)") || named("Mangle (Bear)") || named("Mangle"));
+'@, @'
+        // Wildcard (patch 55): Shapeshifter's Aim: the elemental Mangles count too (review batch 123).
+        case 281712:
+            return event.Cast && (event.Qualified || named("Mangle (Cat)") || named("Mangle (Bear)") ||
+                named("Mangle"));
+'@)
+)
+Edit-B123B 'core/src/server/coa/AscensionWildcardSkillcards.cpp' @(
+    , @(@'
+        case 277143: result.Qualified = target && !target->HasAura(277145, owner->GetGUID()); break;
+'@, @'
+        case 277143: result.Qualified = target && !target->HasAura(277145, owner->GetGUID()); break;
+        // Wildcard (patch 55): Shapeshifter's Aim: 0x40 is Mangle (Bear), 0x400 Mangle (Cat) (review batch 123).
+        case 281712:
+            result.Qualified = info && info->SpellFamilyName == SPELLFAMILY_DRUID &&
+                (info->SpellFamilyFlags[1] & 0x440) != 0;
+            break;
+        // Wildcard (patch 55): Shapeshifter's Fangs: stings, Volley and the like are no shots (review batch 123).
+        case 281710:
+            if (result.HunterShot && result.Name.find("Shot") == std::string_view::npos &&
+                result.Name.find("shot") == std::string_view::npos)
+            {
+                SpellInfo const* shots = sSpellMgr->GetSpellInfo(281713);
+                result.HunterShot = shots && (info->SpellFamilyFlags & shots->Effects[EFFECT_0].SpellClassMask);
+            }
+            break;
+'@)
+)
+}
