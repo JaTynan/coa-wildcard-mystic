@@ -446,3 +446,18 @@ def coa_blood_presence_buff(client_text):
 
 TEXTS.update({spell: {170: blood_tap_rage} for spell in (45529, 1145529)})
 TEXTS.update({1148266: {187: coa_blood_presence_buff}})
+
+# Review batch 131 group B. Improved Icy Talons: the stock buff line promised allies ranged haste, but they get melee haste
+# only, as the spell's own text says. The CoA copy's text said haste for your own 5%; it is melee and ranged haste, as the
+# stock text says.
+
+
+def icy_talons_ally_buff(client_text):
+    return replace_once(client_text, 'melee and range haste', 'melee haste')
+
+
+def icy_talons_own_haste(client_text):
+    return replace_once(client_text, 'your haste by', 'your melee and ranged haste by')
+
+
+TEXTS.update({55610: {187: icy_talons_ally_buff}, 1155610: {170: icy_talons_own_haste}})
