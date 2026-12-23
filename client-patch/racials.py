@@ -233,3 +233,9 @@ VALUES[930675] = {EFFECT_AURA: 107, EFFECT_BASE_POINTS: 2}
 POWER_SURGE = {spell: {STANCES: 0} for spell in (828574, 828575, 828576, 828577)}
 assert not set(POWER_SURGE) & set(VALUES), 'a Power Surge spell already has values in VALUES'
 VALUES.update(POWER_SURGE)
+
+# Not a race kit: Sacred Duty asked for Righteous Fury, which its text does not. The server works at all times
+# (sql/enchants/427-review-batch108.sql).
+SACRED_DUTY = {spell: {STANCES: 0} for spell in (31848, 31849, 831849)}
+assert not set(SACRED_DUTY) & set(VALUES), 'a Sacred Duty rank already has values in VALUES'
+VALUES.update(SACRED_DUTY)

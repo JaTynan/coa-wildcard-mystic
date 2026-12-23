@@ -234,3 +234,10 @@ def seed_buff(spell, limit):
 
 
 TEXTS.update({spell: {170: seed_text(limit), 187: seed_buff(spell, limit)} for spell, limit in SEED_LIMITS.items()})
+
+# Kill Shot, every rank (review batch 108): like Steady Shot, the shot also adds ranged attack power (40%), and its 200%
+# weapon damage doubles the flat part too; the client's text showed the flat part once and no attack power.
+KILL_SHOT_RANKS = (53351, 61005, 61006, 954968, 954969, 954970, 954971)
+KILL_SHOT_TEXT = ('A finishing shot for $s2% weapon damage plus ${$m1*2+$RAP*0.4}. Only works on enemies with 20% health '
+                  'or less.')
+TEXTS.update({spell: {170: KILL_SHOT_TEXT} for spell in KILL_SHOT_RANKS})
