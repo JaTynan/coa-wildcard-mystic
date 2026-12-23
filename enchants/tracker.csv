@@ -93,7 +93,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 274209,Dark Surgeon,Epic,201045,needs-code,other placeholder,unverified,review batch 25: finishers apply Surgical Treatment per combo point; wrong twin link removed; needs the build,,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
 965292,Deadly Bite,Legendary,1178480,needs-code,other placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",272353,004-twin-links-dedup.sql,,
 977864,Demolisher,Legendary,1178642,needs-code,other placeholder,unverified,own design scripted (spell_wcme_demolisher; no longer linked to twin 273786),,029-medium-legendaries-6.sql; 433-review-batch113.sql,,review batch 113: counts the elemental Ripostes; needs build
-81111,Forked Lightning,Epic,1175934,needs-code,other placeholder,live,linked to working twin,1579746,003-twin-links-close.sql,,
+81111,Forked Lightning,Epic,1175934,needs-code,other placeholder,unverified,linked to working twin,1579746,003-twin-links-close.sql; 445-review-batch125.sql,,review batch 125: no forks beside any version of Lightning Strikes Twice
 281363,Forked Lightning,Epic,201916,needs-code,other placeholder,live,linked to working twin,1579746,003-twin-links-close.sql,,
 284205,Freezing Blood,Epic,201742,needs-code,other placeholder,live,linked to working twin,979135,003-twin-links-close.sql,,
 979202,Glimmer of Light,Epic,200736,needs-code,other placeholder,unverified,"review batch 46: own text built (Holy Shock heals plant up to 3 Glimmers 979201, not on your Beacon targets; your heals on them share 15%, 30% for Flash of Light); twin link to 1180300 removed; needs the build",,364-review-batch46.sql; patches/55-talent-fixes.ps1,,
@@ -373,7 +373,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 999637,Light of the Guardian,Epic,132711,needs-code,transform,unverified,"review batch 48: transforms Holy Light into 999635 (the core skips the teach row); usable after a dodge, parry or block, 70% of healing as high-threat split damage; needs the build",1591146,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
 997152,Lunar Aspiration,Epic,132689,needs-code,transform,live,"teaches spell 1590472, as its twin does (wcme_enchant_teach)",1591139,006-teach-twins.sql,,
 81287,Mass Hysteria,Epic,1175994,needs-code,transform,live,"teaches spell 1580708, as its twin does (wcme_enchant_teach)",1591019,006-teach-twins.sql,,
-81250,Mass Slow,Epic,1175979,needs-code,transform,live,"teaches spell 1580437, as its twin does (wcme_enchant_teach)",1591027,006-teach-twins.sql,,
+81250,Mass Slow,Epic,1175979,needs-code,transform,unverified,"teaches spell 1580437, as its twin does (wcme_enchant_teach)",1591027,006-teach-twins.sql; 445-review-batch125.sql,,review batch 125: review batch 125: the casting time increase does not add up with Slow and the like
 982695,Megafrost,Epic,132602,needs-code,transform,live,"teaches spell 1588225, as its twin does (wcme_enchant_teach)",1591115,006-teach-twins.sql,,
 901131,Payback,Epic,200658,needs-code,transform,live,"teaches spell 291042, as its twin does (wcme_enchant_teach)",852446,006-teach-twins.sql,,
 81235,Perilous Pain,Epic,1175977,needs-code,transform,live,"teaches spell 286372, as its twin does (wcme_enchant_teach)",852435,006-teach-twins.sql,,
@@ -828,7 +828,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852069,Mana Lash,Rare,404529,teaches-needs-code,teaches a broken spell,unverified,"teaches Mana Lash, which gets its bonus with Windfury on the off-hand since review batch 24; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1,,
 851998,Manareaver,Rare,404458,teaches-needs-code,teaches a broken spell,broken,,,,,
 850111,March of the Dead,Epic,405096,teaches-needs-code,teaches a broken spell,broken,,,,,
-850084,Masochistic Rage,Epic,405049,teaches-needs-code,teaches a broken spell,broken,,,,,
+850084,Masochistic Rage,Epic,405049,teaches-needs-code,teaches a broken spell,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: the health cost of the spell it teaches ignores your own armor
 850209,Med Pack,Epic,405205,teaches-needs-code,teaches a broken spell,unverified,review batch 85: taught spell's heal scales with spell power,,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
 850124,Moonwell,Epic,405081,teaches-needs-code,teaches a broken spell,broken,,,,,
 850181,My Greatest Invention!,Epic,405093,teaches-needs-code,teaches a broken spell,broken,,,,,
@@ -2359,7 +2359,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 983035,Bloodmage's Beast Shot,Epic,132639,teaches-ok,,working (audit),,,,,
 1180400,Bloodshed,Epic,201441,standard,,working (audit),,,,,
 1585249,Bloodthirsty,Epic,201230,standard,,working (audit),,,,,
-284252,Bloody Maelstrom,Epic,202156,scripted,,working (audit),,,,,
+284252,Bloody Maelstrom,Epic,202156,scripted,,unverified,,,445-review-batch125.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others"
 272214,Blooming Growth,Epic,200818,standard,,live (after restart),script: critical Regrowth spreads its heal over time to 3 party members (patch 55),,179-talent-code-showcase-3.sql,,needs the build with patch 55 batch 3; before it the proc fired on every helpful spell with a 6-per-tick placeholder heal
 965280,Blooming Growth,Legendary,1178474,standard,,working (audit),,,,,
 1570130,Blooming Power,Epic,200529,standard,,working (audit),,,,,
@@ -3231,7 +3231,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 275361,Empowered Light,Epic,201177,standard,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 439-review-batch119.sql,,review batch 112: counts the elemental Kill Shots; review batch 113: now counts the elemental Aimed Shots; review batch 119: counts Exorcist's Slash
 84697,Empyreal Arcanist,Epic,1176221,standard,,working (audit),,,,,
 1578501,En Garde!,Epic,200828,standard,,working (audit),,,,,
-274083,Encroaching Storm,Epic,201026,standard,,working (audit),,,,,
+274083,Encroaching Storm,Epic,201026,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others"
 982111,End Game,Rare,1178877,standard,,working (audit),,,,,
 850132,Endbringer,Epic,405035,teaches-ok,,working (audit),,,,,
 272693,Endless Agonizer,Epic,200874,standard,,unverified,review batch 43: Shadow casts and Mind Flay ticks extend your Curse of Agony by 1 s (cap 12 s); needs the build,,361-review-batch43.sql; patches/55-talent-fixes.ps1,,
@@ -4659,7 +4659,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1319431,Lethal Shots,Rare,1013805,standard,,working (audit),,,,,
 1314137,Lethality,Rare,1013677,standard,,working (audit),,,,,
 850113,Lich Form,Epic,405037,teaches-ok,,working (audit),,,,,
-277470,Lich's Calling,Epic,202319,standard,,working (audit),,,,,
+277470,Lich's Calling,Epic,202319,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: Cone of Cold variants count; charges are the owner's (build)
 850146,Lifeblood,Epic,405028,teaches-ok,,working (audit),,,,,
 852035,Light Maul,Rare,404495,teaches-ok,,working (audit),,,,,
 852150,Light Swipe (Bear),Rare,404610,teaches-ok,,working (audit),,,,,
@@ -4669,7 +4669,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1571662,Light at the End of the Tunnel,Epic,1013903,standard,,working (audit),,,,,
 982066,Light em Up,Rare,1178835,standard,,working (audit),,,,,
 852358,Light of Justice,Rare,404818,teaches-ok,,working (audit),,,,,
-271489,Light of Life,Epic,200738,standard,,working (audit),,,,,
+271489,Light of Life,Epic,200738,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: the time added to Renew ticks (build)
 1591146,Light of the Guardian,Legendary,201164,teaches-ok,,unverified,"review batch 48: 1590660's absorb adds 52% spell power, its damage 60% spell power and 40% more threat, its damage reduction creatures only (absorb and reduction need the build)",,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
 852429,Light of the Guardian,Rare,404889,teaches-ok,,unverified,"review batch 48: usable after a dodge, parry or block; effective healing dealt as split damage within 8 yd; text coefficients (needs the build except the coefficient)",,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
 1398210,Light's Hammer,Artifact,201159,teaches-ok,,unverified,,,427-review-batch108.sql,,review batch 108: the taught hammer lasts 10 seconds and pulses every 2.5 seconds
@@ -4677,7 +4677,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852053,Lightbound Shot,Rare,404513,teaches-ok,,working (audit),,,,,
 1181100,Lightburst,Epic,201592,standard,,working (audit),,,,,
 997100,Lightning Cloud,Epic,132685,teaches-ok,,working (audit),,,,,
-954035,Lightning Discharge,Epic,1178431,standard,,working (audit),,,,,
+954035,Lightning Discharge,Epic,1178431,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: had no code; works like the talent (build)
 271665,Lightning Eclipses,Uncommon,200757,scripted,,working (audit),,,,,
 1180160,Lightning Fangs,Epic,200922,scripted,,working (audit),,,,,
 930675,Lightning Overload,Rare,1175825,standard,,unverified,,,424-review-batch105.sql,,review batch 105: 3 points at every rank
@@ -4686,7 +4686,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 271175,Lightning Rod,Epic,200711,standard,,unverified,review batch 48: rod on one target; critical Nature heals strike it with Lightning Bolt; Living Lightning crits add Living Lightning Rod charges (needs the build),,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
 982001,Lightning Rod,Rare,1178772,standard,,unverified,review batch 48: Lightning Bolt deals 5% more to targets with your Entangling Roots (bonus rule),,366-review-batch48.sql,,
 852077,Lightning Slash,Rare,404537,teaches-ok,,working (audit),,,,,
-81091,Lightning Strikes Twice,Epic,1175923,standard,,working (audit),,,,,
+81091,Lightning Strikes Twice,Epic,1175923,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: 45% damage cut works; Forked Lightning off
 1579580,Lightning Strikes Twice,Epic,201479,standard,,working (audit),,,,,
 281324,Lightning Strikes Twice,Epic,201910,standard,,working (audit),,,,,
 81136,Lights Out,Epic,1175942,standard,,working (audit),,,,,
@@ -4702,9 +4702,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84567,Long Coalescence,Rare,1176150,standard,,working (audit),,,,,
 84562,Long Shadows,Rare,1176145,standard,,working (audit),,,,,
 953262,Longevity,Rare,1175901,standard,,working (audit),,,,,
-1567426,Low Tide,Epic,200851,standard,,working (audit),,,,,
+1567426,Low Tide,Epic,200851,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: did nothing; critical chance and Riptide spread (build)
 270391,Low Tide,Epic,201411,standard,,working (audit),,,,,
-81404,Low Tide,Legendary,1176024,standard,,working (audit),,,,,
+81404,Low Tide,Legendary,1176024,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: critical chance also with the Reborn Riptides (build)
 978218,Lucifur,Legendary,1178686,standard,,working (audit),,,,,
 852421,Lunar Aspiration,Rare,404881,teaches-ok,,working (audit),,,,,
 282355,Lunar Explosion,Epic,202300,standard,,working (audit),,,,,
@@ -4717,7 +4717,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 913800,Mace Specialization,Rare,1175692,standard,,working (audit),,,,,
 850091,Macro-Gravity Zone,Epic,405043,teaches-ok,,unverified,review batch 49: teaches Macro-Gravity Zone; with the build a sixth Macro-Gravity stack stuns the target (the stun's data clears the stacks and gives 30 sec immunity),,patches/55-talent-fixes.ps1,,
 982096,Mad Bomber,Rare,1178862,standard,,working (audit),,,,,
-285495,Maelstrom Combo,Rare,202942,standard,,working (audit),,,,,
+285495,Maelstrom Combo,Rare,202942,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: review batch 125: Reborn, copied and mage spells, Living Lightning, Lava Burst and other spells that use up five stacks count; heals give points (build)"
 997197,Maggot Trap,Epic,132698,teaches-ok,,unverified,"review batch 49: teaches 92376, which uses the same trap object 80163 and maggots 80473/80474 (now made; idle until the build, then they fight)",,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 852423,Maggot Trap,Rare,404883,teaches-ok,,unverified,"review batch 49: the trap object 80163 and the maggots 80473/80474 now exist (made only if free); maggots stand idle until the build, then fight with Deadly Poison for 15 sec",,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 1312606,Magic Attunement,Rare,1013628,standard,,working (audit),,,,,
@@ -4737,14 +4737,14 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 953241,Marked for Death,Rare,1175899,standard,,working (audit),,,,,
 1134985,Marksmanship Mastery,Legendary,1013891,standard,,working (audit),,,,,
 271051,Martial Crescendo,Epic,201631,standard,,working (audit),,,,,
-84752,Martial Crescendo,Legendary,1176247,standard,,working (audit),,,,,
+84752,Martial Crescendo,Legendary,1176247,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: review batch 125: one ability counts once by name, main hand and off-hand together (build)"
 1314774,Martyrdom,Rare,1013689,standard,,working (audit),,,,,
 1398192,Mass Entanglement,Artifact,200088,teaches-ok,,working (audit),,,,,
 850107,Mass Grave,Epic,405117,teaches-ok,,working (audit),,,,,
 852318,Mass Hysteria,Rare,404778,teaches-ok,,working (audit),,,,,
 1398175,Mass Invisibility,Artifact,200067,teaches-ok,,working (audit),,,,,
 852375,Mass Razorlash,Rare,404835,teaches-ok,,working (audit),,,,,
-852314,Mass Slow,Rare,404774,teaches-ok,,working (audit),,,,,
+852314,Mass Slow,Rare,404774,teaches-ok,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: the casting time increase does not add up with Slow and the like
 415001,Massacre,Epic,1178404,standard,,unverified,was broken (no stacks from Killing Spree strikes); review batch 18 adds stacks and the kill cooldown cut; needs the build,,336-review-batch18.sql; patches/55-talent-fixes.ps1,,
 1583657,Massacre,Epic,200955,standard,,working (audit),,,,,
 281555,Master Assassin,Uncommon,202253,standard,,unverified,review batch 49: CoA Shadow Dance gives the bleed bonus too (rule 200); with the build Garrote in Shadow Dance also puts its bleed and silence on up to 3 nearby enemies,,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
@@ -4776,8 +4776,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1314781,Mental Agility,Rare,1013691,standard,,working (audit),,,,,
 84563,Mental Gymnastics,Rare,1176146,standard,,working (audit),,,,,
 1398172,Meteor,Legendary,200064,teaches-ok,,working (audit),,,,,
-986046,Methodical Approach,Epic,1178929,standard,,working (audit),,,,,
-1589946,Methodical Approach,Epic,201320,standard,,working (audit),,,,,
+986046,Methodical Approach,Epic,1178929,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: 6% less Ambush damage against players (build)
+1589946,Methodical Approach,Epic,201320,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: Eviscerate adds 8 sec to Rupture and uses the buff up
 285485,Methodical Approach,Epic,202208,standard,,working (audit),,,,,
 274642,Midnight Flames,Epic,201093,standard,,working (audit),,,,,
 914910,Mind Melt,Rare,1175712,standard,,working (audit),,,,,
@@ -4789,10 +4789,10 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965307,Molten Earth,Legendary,1178489,standard,,working (audit),,,,,
 931679,Molten Fury,Rare,1175836,needs-code,,unverified,review batch 28: class script 37325 had no reader (now served in Unit.cpp); needs the build,,patches/55-talent-fixes.ps1,,
 852365,Molten Mind,Rare,404825,teaches-ok,,working (audit),,,,,
-1584711,Molten Outburst,Epic,201485,standard,,working (audit),,,,,
+1584711,Molten Outburst,Epic,201485,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: the eruption gains 20% of spell power
 911094,Molten Shields,Rare,1175660,standard,,working (audit),,,,,
 1363351,Molten Skin,Rare,1013979,standard,,working (audit),,,,,
-901006,Momentum,Epic,1234944,standard,,working (audit),,,,,
+901006,Momentum,Epic,1234944,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: review batch 125: Grappling Hook now gives its buff, with damage over time"
 982210,Mongoose Fury,Epic,134885,standard,,working (audit),,,,,
 284482,Mongoose Fury,Epic,201750,standard,,working (audit),,,,,
 100236,Moon Guard,Uncommon,1178255,standard,,working (audit),,,,,
@@ -4804,11 +4804,11 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 919485,Mortal Shots,Rare,1175788,standard,,working (audit),,,,,
 1319490,Mortal Shots,Rare,1013808,standard,,working (audit),,,,,
 982138,Mortal Throw,Rare,1178902,standard,,working (audit),,,,,
-84464,Mortal Wounds,Epic,1176105,standard,,working (audit),,,,,
-282322,Mortal Wounds,Epic,202037,standard,,working (audit),,,,,
+84464,Mortal Wounds,Epic,1176105,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: Mortal Strike now slows by 25% for 4 sec
+282322,Mortal Wounds,Epic,202037,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: Hateful Strike and Demolishing Strike slow too
 850172,Mountain Fury,Epic,405061,teaches-ok,,working (audit),,,,,
 84549,Mpemba Effect,Rare,1176132,standard,,working (audit),,,,,
-970114,Multi-Multi-Shot,Uncommon,1178553,standard,,working (audit),,,,,
+970114,Multi-Multi-Shot,Uncommon,1178553,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: the Focused Bursts of the enchants also fire 3 more
 1180880,Murder Rush,Epic,201567,standard,,working (audit),,,,,
 982052,Murderous Roots,Rare,1178821,standard,,working (audit),,,,,
 850109,Mutation,Epic,405033,teaches-ok,,working (audit),,,,,
@@ -5018,8 +5018,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982365,PROJECT: L.T.C,Epic,132419,standard,,working (audit),,,,,
 1579878,Pack Alpha,Epic,201489,standard,,unverified,review batch 27: 5 sec cut now also reaches stock Feral Spirit; rule needs a target that is not a player; no longer a twin of 281402/81139; needs the build,,346-review-batch27.sql; patches/55-talent-fixes.ps1,,
 277190,Pack Enhancement,Epic,202309,standard,,unverified,review batch 50: with the build Frostbrand and Windfury Attack grant their Commands and Feral Spirit spends every Command as wolf buff stacks,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
-984612,Pack Leader,Epic,200625,standard,,unverified,"review batch 33: had no rule, proc data or binding (did nothing); now rules 200/201 (Maelstrom Weapon spends, Twilight Maelstrom), proc row, binding and the healing companion link 277750",,352-review-batch33.sql,,
-277566,Pack Leader,Epic,202314,standard,,working (audit),,,,,
+984612,Pack Leader,Epic,200625,standard,,unverified,"review batch 33: had no rule, proc data or binding (did nothing); now rules 200/201 (Maelstrom Weapon spends, Twilight Maelstrom), proc row, binding and the healing companion link 277750",,352-review-batch33.sql; 445-review-batch125.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others"
+277566,Pack Leader,Epic,202314,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others"
 275089,Pack Tactics,Epic,201138,standard,,unverified,,,430-review-batch111.sql; 439-review-batch119.sql,,review batch 111: counts the elemental Rakes too; review batch 119: now counts the strikes that replace Sinister Strike
 982117,Pain and Punishment,Rare,1178882,standard,,working (audit),,,,,
 273748,Paragon of Light,Epic,200990,standard,,working (audit),,,,,
@@ -5225,7 +5225,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84667,Primalist,Epic,1176206,standard,,working (audit),,,,,
 1577487,Primordial Aftershocks,Epic,200807,standard,,working (audit),,,,,
 276600,Primordial Aftershocks,Epic,201343,standard,,working (audit),,,,,
-273488,Primordial Fury,Epic,200964,standard,,working (audit),,,,,
+273488,Primordial Fury,Epic,200964,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others"
 977717,Primordial Fury,Legendary,1178612,standard,,working (audit),,,,,
 850196,Primordial Pulse,Epic,405015,teaches-ok,,unverified,review batch 50: teaches Primordial Pulse; the pulse takes 20% SP; with the build it damages up to the 5 enemies nearest the rune centre,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 81504,Prison Tactics,Epic,1176058,standard,,working (audit),,,,,
@@ -5379,7 +5379,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 288845,Runeforged Verdict,Uncommon,404430,standard,,unverified,"review batch 52: only Judgements on a target with your Frost Fever or Blood Plague grant the buff, which one Frost Strike, Heart Strike or Obliterate uses up; with the build the Judgement extends those diseases by 2 sec, at most 6 sec past normal",,370-review-batch52.sql; patches/55-talent-fixes.ps1,,
 288975,Runic Contagion,Rare,404438,standard,,working (audit),,,,,
 850160,Runic Hurricane,Epic,405070,teaches-ok,,working (audit),,,,,
-288821,Runic Maelstrom,Uncommon,404423,standard,,working (audit),,,,,
+288821,Runic Maelstrom,Uncommon,404423,standard,,unverified,,,445-review-batch125.sql,,review batch 125: Lava Burst and other spells that use up five stacks count; Fuego and Arctis count with the mage buff
 979751,Rush of Blood,Epic,1178747,standard,,working (audit),,,,,
 284354,Rush of Blood,Epic,202168,standard,,working (audit),,,,,
 983556,Rushed Judgement,Epic,100078,standard,,working (audit),,,,,
@@ -6097,7 +6097,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852221,Titanic Strike,Rare,404681,teaches-ok,,working (audit),,,,,
 982081,Too Hot to Touch,Rare,1178850,standard,,working (audit),,,,,
 271020,Tools of War,Epic,201630,standard,,working (audit),,,,,
-84750,Tools of War,Legendary,1176246,standard,,working (audit),,,,,
+84750,Tools of War,Legendary,1176246,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: review batch 125: one ability counts once by name, main hand and off-hand together (build)"
 84451,Tooth and Nail,Epic,1176101,standard,,working (audit),,,,,
 955339,Torment the Weak,Rare,1175907,standard,,working (audit),,,,,
 285267,Torrential Riptide,Uncommon,201762,scripted,,unverified,review batch 91: review batch 91: Riptide now cuts Downpour's cooldown by 1 sec per stack; overheals give no stack with the build,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
