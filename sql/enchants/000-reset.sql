@@ -269,6 +269,10 @@ CREATE TABLE IF NOT EXISTS `wcme_spell_companion` (`ability_spell` INT UNSIGNED 
 DELETE FROM `wcme_spell_companion`;
 DELETE FROM `spell_script_names` WHERE `ScriptName` LIKE 'spell\_wcme\_%';
 DELETE `l` FROM `coa_mystic_enchant_aura_link` `l` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'aura_link' AND `o`.`id` = `l`.`enchant_spell`;
+-- Core link that file 463 replaces (Icy Slaughter 1180760: every Icy Veins counts), with the core's values.
+INSERT IGNORE INTO `coa_mystic_enchant_aura_link` (`enchant_spell`, `aura`, `grant_spell`, `comment`) VALUES
+(1180760, '1112472 1212472', 1180762,
+    'Icy Slaughter (enchant 1691163): under Icy Veins, Cone of Cold and Deep Freeze cost no mana and deal 20% more');
 -- Core link that file 450 replaces (Words of Healing 1567626: stock Borrowed Time counts too), with the core's values.
 INSERT IGNORE INTO `coa_mystic_enchant_aura_link` (`enchant_spell`, `aura`, `grant_spell`, `comment`) VALUES
 (1567626, '1159887 1159888 1159889 1159890 1159891 1259887 1259888 1259889 1259890 1259891 1576968', 1567627,
@@ -349,8 +353,8 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
 -- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455,
--- 456, 457, 458, 459, 460, 461 and 462), listed in wcme_owned as core_script.
-DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'spell_dru_predatory_strikes', 'spell_hun_glyph_of_arcane_shot', 'spell_ascension_reborn_proc_trigger_spell', 'aura_hero_mage_power_surge_mana_shield', 'spell_mage_magic_absorption', 'aura_wildcard_waking_nightmare', 'spell_dk_death_coil', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
+-- 456, 457, 458, 459, 460, 461, 462 and 463), listed in wcme_owned as core_script.
+DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'spell_pal_aura_mastery', 'spell_dru_predatory_strikes', 'spell_hun_glyph_of_arcane_shot', 'spell_ascension_reborn_proc_trigger_spell', 'aura_hero_mage_power_surge_mana_shield', 'spell_mage_magic_absorption', 'aura_wildcard_waking_nightmare', 'spell_dk_death_coil', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
     'spell_warr_execute', 'spell_warr_bloodthirst', 'aura_ascension_ancient_war', 'aura_ascension_backtrack',
@@ -904,3 +908,33 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
     `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (31638, 0, 0, 0, 0, 0, 65792, 1, 2, 0, 0, 0, 0, 0, 0, 0),
 (31639, 0, 0, 0, 0, 0, 65792, 1, 2, 0, 0, 0, 0, 0, 0, 0);
+
+-- Core rows that file 463 removes or replaces (Frostbite, Frost Channeling, the CoA Frost Ward's second script and the
+-- rule of Glacial Cascade), put back as the core ships them.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(11071, 16, 0, 0, 0, 0, 65536, 1, 2, 0, 0, 0, 0, 0, 0, 0),
+(12496, 16, 0, 0, 0, 0, 65536, 1, 2, 0, 0, 0, 0, 0, 0, 0),
+(12497, 16, 0, 0, 0, 0, 65536, 1, 2, 0, 0, 0, 0, 0, 0, 0),
+(12519, 16, 0, 0, 0, 0, 327680, 1, 2, 0, 0, 0, 0, 0, 0, 0);
+INSERT IGNORE INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(1106143, 'spell_mage_fire_frost_ward'),
+(1108461, 'spell_mage_fire_frost_ward'),
+(1108462, 'spell_mage_fire_frost_ward'),
+(1110177, 'spell_mage_fire_frost_ward'),
+(1128609, 'spell_mage_fire_frost_ward'),
+(1132796, 'spell_mage_fire_frost_ward'),
+(1143012, 'spell_mage_fire_frost_ward');
+UPDATE `coa_mystic_enchant_proc` SET `spells` = '1100116 1100205 1100837 1107322 1108406 1108407 1108408 1110179 1110180 1110181 1125304 1127071 1127072 1138697 1142841 1142842', `requires_aura` = '', `consume_aura` = '', `trigger_spells` = ''
+    WHERE `enchant_spell` = 1579022 AND `effect` = 0 AND `rule` = 0;
+
+-- Core proc rows that file 463 replaces (Winter's Chill, chains -11180 and -1111180), put back as the core ships them.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-11180, 16, 3, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 0, 0),
+(-1111180, 16, 3, 0, 0, 0, 0, 0, 2, 3, 0, 0, 0, 0, 0, 0);
+
+-- Spells that file 463 adds to the core's haste group 1122 (Icy Veins and similar cast speed buffs).
+DELETE FROM `spell_group` WHERE `id` = 1122 AND `spell_id` IN (12472, 997193, 64701, 965719);

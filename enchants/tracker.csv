@@ -100,7 +100,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118180,Glyph of Dispel Magic,Uncommon,202658,needs-code,other placeholder,live,linked to working twin,55677,001-twin-links.sql,,
 118837,Glyph of Eternal Water,Uncommon,202925,needs-code,other placeholder,live,linked to working twin,70937,001-twin-links.sql,,
 118098,Glyph of Holy Light,Uncommon,202629,needs-code,other placeholder,live,linked to working twin,54937,001-twin-links.sql,,
-118337,Glyph of Icy Veins,Uncommon,202757,needs-code,other placeholder,live,linked to working twin,56374,001-twin-links.sql,,
+118337,Glyph of Icy Veins,Uncommon,202757,needs-code,other placeholder,unverified,linked to working twin,56374,001-twin-links.sql; 463-review-batch143.sql,,review batch 143: review batch 143: keeps helpful haste (needs the build)
 118051,Glyph of Innervate,Uncommon,202612,needs-code,other placeholder,live,linked to working twin,54832,001-twin-links.sql,,
 118126,Glyph of Mana Tide,Uncommon,202638,needs-code,other placeholder,live,linked to twin; twin given proc settings (spell_proc): fires when Mana Tide Totem is cast,55441,005-twin-procs.sql,,
 118791,Glyph of Shadowflame,Uncommon,202907,needs-code,other placeholder,live,linked to working twin,63310,001-twin-links.sql,,
@@ -362,12 +362,12 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 417800,Flare Strike,Epic,132083,needs-code,transform,live,"teaches spell 1583722, as its twin does (wcme_enchant_teach)",1591051,006-teach-twins.sql,,
 982535,Frostfall,Epic,132692,needs-code,transform,unverified,"review batch 31: the taught spell drops its stars at every rank and ends on form change, loss of control or mount (cancel needs the build)",1591110,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
 997220,Glacial Light,Epic,132699,needs-code,transform,unverified,teaches working Glacial Light (997221) instead (transform),,008-teach-namesakes.sql; 441-review-batch121.sql,,"review batch 121: only swapped Holy Fire; Icy Veins cut and weaker healing live at the next start, Shatter and Fingers of Frost need the build"
-979117,Glacial Spike,Epic,132293,needs-code,transform,live,"teaches spell 284177, as its twin does (wcme_enchant_teach)",852362,006-teach-twins.sql,,
+979117,Glacial Spike,Epic,132293,needs-code,transform,unverified,"teaches spell 284177, as its twin does (wcme_enchant_teach)",852362,006-teach-twins.sql; 463-review-batch143.sql,,review batch 143: freezes enemies out of combat
 955101,Grasping Roots,Epic,1234933,needs-code,transform,live,"teaches spell 1584779, as its twin does (wcme_enchant_teach)",1591057,006-teach-twins.sql,,
-92260,Hoarfrost,Epic,131044,needs-code,transform,live,"teaches spell 1583018, as its twin does (wcme_enchant_teach)",1591039,006-teach-twins.sql,,
+92260,Hoarfrost,Epic,131044,needs-code,transform,unverified,"teaches spell 1583018, as its twin does (wcme_enchant_teach)",1591039,006-teach-twins.sql; 463-review-batch143.sql,,review batch 143: review batch 143: applies Winter's Chill (needs the build)
 84388,Holy Retribution,Epic,1176095,needs-code,transform,live,"teaches spell 1582467, as its twin does (wcme_enchant_teach)",1591094,006-teach-twins.sql,,
 81190,Holy Supernova,Legendary,1175963,needs-code,transform,live,"teaches spell 1567159, as its twin does (wcme_enchant_teach)",1590947,006-teach-twins.sql,,
-81286,Ice Age,Epic,1175993,needs-code,transform,live,"teaches spell 1580666, as its twin does (wcme_enchant_teach)",1591018,006-teach-twins.sql,,
+81286,Ice Age,Epic,1175993,needs-code,transform,unverified,"teaches spell 1580666, as its twin does (wcme_enchant_teach)",1591018,006-teach-twins.sql; 463-review-batch143.sql,,review batch 143: the end of Ice Block sets off Frost Nova
 977899,Into Darkness,Epic,1178648,needs-code,transform,unverified,"review batch 48: transforms Vanish into 926889 (the core skips the teach row); removes invulnerabilities, periodic damage absorbed, not reset by Preparation, not usable in High Risk (the last three need the build)",1591062,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
 982710,Ironsand,Epic,132606,needs-code,transform,unverified,"teaches spell 1588270, as its twin does (wcme_enchant_teach)",1591116,006-teach-twins.sql; 444-review-batch124.sql,,"review batch 124: review batch 124: no burn or debuff on you, right bleed in the tooltip"
 999637,Light of the Guardian,Epic,132711,needs-code,transform,unverified,"review batch 48: transforms Holy Light into 999635 (the core skips the teach row); usable after a dodge, parry or block, 70% of healing as high-threat split damage; needs the build",1591146,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
@@ -2235,7 +2235,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965334,Assuaging Shadows,Legendary,1178499,standard,,working (audit),,,,,
 1571129,Assuaging Shadows,Legendary,200577,standard,,working (audit),,,,,
 1180540,Astral Alignment,Epic,201498,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Astral Flare and Astral Plasma count as Starfire and Starsurge
-982074,Astral Burns,Rare,1178843,standard,,working (audit),,,,,
+982074,Astral Burns,Rare,1178843,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: works now, did nothing before: more Starfall damage on targets with your Explosive Trap or Immolation Trap"
 852241,Astral Flare,Rare,404701,teaches-ok,,unverified,,,435-review-batch115.sql,,"review batch 115: spell power 32.5%, attack power 21%; counts as Starfire"
 852242,Astral Plasma,Rare,404702,teaches-ok,,unverified,,,435-review-batch115.sql,,"review batch 115: spell power 36%, attack power 23.4% (it had none); counts as Starsurge"
 852202,Astral Storm,Rare,404662,teaches-ok,,unverified,,,435-review-batch115.sql,,review batch 115: the taught Astral Storm gains spell and attack power
@@ -2245,14 +2245,14 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84561,Athletic Icing,Rare,1176144,standard,,working (audit),,,,,
 270631,Atonement,Epic,201435,scripted,,working (audit),,,,,
 1567777,Atonement,Legendary,200869,scripted,,working (audit),,,,,
-1398251,Aura Mastery,Rare,200157,teaches-ok,,working (audit),,,,,
+1398251,Aura Mastery,Rare,200157,teaches-ok,,unverified,,,463-review-batch143.sql,,review batch 143: review batch 143: the taught copy gives the Silence and Interrupt immunity
 299120,Authority,Epic,9200839,standard,,working (audit),,,,,
 1398158,Avatar,Artifact,200048,teaches-ok,,working (audit),,,,,
 81158,Avatar of Earth,Epic,1175950,standard,,working (audit),,,,,
 81157,Avatar of Fire,Epic,1175949,standard,,working (audit),,,,,
 977712,Avatar of Lightning,Epic,1178610,standard,,unverified,"review batch 34: never fired; proc row and the core aura_wildcard_avatar_lightning binding added",,353-review-batch34.sql,,
 283696,Avatar of Lightning,Epic,202305,standard,,working (audit),,,,,
-982073,Bake and Broil,Rare,1178842,standard,,working (audit),,,,,
+982073,Bake and Broil,Rare,1178842,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: works now, did nothing before: more Rain of Fire damage on targets with your Explosive Trap or Immolation Trap"
 1134979,Balance Mastery,Legendary,1013887,standard,,working (audit),,,,,
 933592,Balance of Power,Rare,1175847,standard,,working (audit),,,,,
 965329,Baleful Hammer,Epic,1178497,standard,,working (audit),,,,,
@@ -2274,7 +2274,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 281515,Battle Cultist: Firebrand,Epic,201874,standard,,working (audit),,,,,
 272854,Battle Fatigue,Epic,200893,standard,,working (audit),,,,,
 270704,Battle Fervor,Epic,201612,standard,,working (audit),,,,,
-270272,Battlemage,Epic,201399,standard,,unverified,,,435-review-batch115.sql,,"review batch 115: also counts Temporal Blast, Divine Blast, Cauterizing Fire and Hydricles (needs the build)"
+270272,Battlemage,Epic,201399,standard,,unverified,,,435-review-batch115.sql; 463-review-batch143.sql,,"review batch 115: also counts Temporal Blast, Divine Blast, Cauterizing Fire and Hydricles (needs the build); review batch 143: counts Water Bolt too (needs the build)"
 982101,Be Still and Die,Rare,1178867,standard,,unverified,,,438-review-batch118.sql,,"review batch 118: Execute bonus works, needs a test"
 852300,Beam of Hatred,Rare,404760,teaches-ok,,working (audit),,,,,
 81126,Bear Attack,Epic,1175940,standard,,working (audit),,,,,
@@ -2287,7 +2287,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84663,Bible Belter,Epic,1176204,standard,,working (audit),,,,,
 278016,Big Flaming Grimfire,Epic,404415,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast (needs the build)
 852371,Big Game Shot,Rare,404831,teaches-ok,,working (audit),,,,,
-1181020,Biting Frost,Epic,201583,standard,,working (audit),,,,,
+1181020,Biting Frost,Epic,201583,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: stock talent, mana and end of the buff"
 276007,Bitter Cold,Epic,201211,standard,,working (audit),,,,,
 982119,Black Blood,Rare,1178884,standard,,working (audit),,,,,
 84727,Black Flames,Epic,1176236,standard,,working (audit),,,,,
@@ -2368,7 +2368,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 958872,Blunt Force Trauma,Epic,1175914,standard,,working (audit),,,,,
 283508,Blunt Force Trauma,Epic,201906,standard,,working (audit),,,,,
 965379,Body and Soul,Rare,1178510,standard,,working (audit),,,,,
-982086,Bolt and Brand,Rare,1178852,standard,,working (audit),,,,,
+982086,Bolt and Brand,Rare,1178852,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: review batch 143: works now, did nothing before"
 852020,Boltripper,Rare,404480,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; attack power and spell power scaling added
 852120,Boltsinger Shot,Rare,404580,teaches-ok,,working (audit),,,,,
 850179,Bomb Toss,Epic,405020,teaches-ok,,working (audit),,,,,
@@ -3578,7 +3578,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982087,Freeze and Blast,Rare,1178853,standard,,unverified,,,462-review-batch142.sql,,review batch 142: works now: more Arcane Blast damage on targets with your Cone of Cold
 84576,Freeze in Darkness,Rare,1176159,standard,,working (audit),,,,,
 982077,Freezer Burn,Rare,1178846,standard,,unverified,,,459-review-batch139.sql,,review batch 139: review batch 139: bonus against Frost Trap targets works
-979135,Freezing Blood,Epic,132315,standard,,working (audit),,,,,
+979135,Freezing Blood,Epic,132315,standard,,unverified,,,463-review-batch143.sql,,review batch 143: Cold Blood's cooldown cut works; its Frostbolt and buff need the build
 852166,Freezing Bloodstrike,Rare,404626,teaches-ok,,working (audit),,,,,
 954106,Freezing Strike,Epic,1178440,standard,,unverified,,,441-review-batch121.sql,,review batch 121: Frostbrand bonus live at the next start; Fingers of Frost charges need the build
 283349,Freezing Strike,Epic,201840,standard,,working (audit),,,,,
@@ -3592,8 +3592,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84681,Frigid Crusader,Epic,1176213,standard,,working (audit),,,,,
 1251714,From the Shadows,Epic,201113,standard,,working (audit),,,,,
 84541,From the Shadows,Rare,1176124,standard,,working (audit),,,,,
-911160,Frost Channeling,Rare,1175665,standard,,working (audit),,,,,
-1312519,Frost Channeling,Rare,1013622,standard,,working (audit),,,,,
+911160,Frost Channeling,Rare,1175665,standard,,unverified,,,463-review-batch143.sql,,review batch 143: Mage Frost spells only (until the build: Frost spells of every class)
+1312519,Frost Channeling,Rare,1013622,standard,,unverified,,,463-review-batch143.sql,,review batch 143: reaches every spell school
 852136,Frost Counter,Rare,404596,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: damage scaling corrected
 273191,Frost Lich,Epic,201645,standard,,working (audit),,,,,
 965504,Frost Lich,Legendary,1178530,standard,,unverified,,,441-review-batch121.sql,,review batch 121: bolt scales and Fingers of Frost needs its talent at the next start; the 50% and 20% split needs the build
@@ -3610,7 +3610,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852049,Frost Talon,Rare,404509,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
 911189,Frost Warding,Rare,1175667,needs-code,,unverified,review batch 28: the added negate chance never counted (now read with modifiers); needs the build,,patches/55-talent-fixes.ps1,,
 850137,Frost Wyrm,Epic,405038,teaches-ok,,working (audit),,,,,
-84719,Frostbite,Epic,1176232,standard,,working (audit),,,,,
+84719,Frostbite,Epic,1176232,standard,,unverified,,,463-review-batch143.sql,,review batch 143: works now: free Shadow ability
 1312497,Frostbite,Rare,1013621,standard,,working (audit),,,,,
 852082,Frostbound Cleave,Rare,404542,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
 852055,Frostbound Shot,Rare,404515,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches it; 20% ranged attack power added after the build
@@ -3624,8 +3624,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 277465,Frosty Frost Frostbolt,Epic,202318,standard,,working (audit),,,,,
 274122,Frozen Blade,Epic,201030,standard,,working (audit),,,,,
 275614,Frozen Chaos,Epic,201205,standard,,working (audit),,,,,
-1180870,Frozen Conduit,Epic,201566,standard,,working (audit),,,,,
-982090,Frozen Conduit,Rare,1178856,standard,,working (audit),,,,,
+1180870,Frozen Conduit,Epic,201566,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: stock Frostbolt, shorter channel, used up by Blizzard"
+982090,Frozen Conduit,Rare,1178856,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: works now, did nothing before: more Lightning Bolt damage on targets with your Deep Freeze"
 84545,Frozen Faith,Rare,1176128,standard,,working (audit),,,,,
 1582381,Frozen Flesh,Epic,201158,scripted,,unverified,"review batch 26: mark proc rows + own script (Shattered Flesh twice), Deep Freeze damage gives Brain Freeze (rule 200); needs the build",,345-review-batch26.sql; patches/55-talent-fixes.ps1,,
 282218,Frozen Flesh,Epic,202032,scripted,,unverified,"review batch 26: mark proc rows + own script: the marker's Fire hits cast Thawed Flesh and Fire and Ice, 3 times; needs the build",,345-review-batch26.sql; patches/55-talent-fixes.ps1,,
@@ -3784,7 +3784,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 782512,Gigantic Wing Clip,Rare,455611,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782666,Gigantic Wrath,Rare,455687,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 852307,Glacial Burst,Rare,404767,teaches-ok,,working (audit),,,,,
-1579022,Glacial Cascade,Epic,200735,standard,,working (audit),,,,,
+1579022,Glacial Cascade,Epic,200735,standard,,unverified,,,463-review-batch143.sql,,review batch 143: every third Frostbolt hits 3 more
 852113,Glacial Multi-Shot,Rare,404573,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Multi-Shot; hits 3 enemies with the build (batch 114)
 271941,Glacial Pact,Epic,200775,standard,,working (audit),,,,,
 850147,Glacial Rune,Epic,405123,teaches-ok,,working (audit),,,,,
@@ -3945,7 +3945,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 56847,Glyph of Frost Trap,Rare,554158,standard,,working (audit),,,,,
 118486,Glyph of Frost Trap,Uncommon,202805,standard,,working (audit),,,,,
 56370,Glyph of Frostbolt,Rare,554108,standard,,working (audit),,,,,
-118325,Glyph of Frostbolt,Uncommon,202753,standard,,working (audit),,,,,
+118325,Glyph of Frostbolt,Uncommon,202753,standard,,unverified,,,463-review-batch143.sql,,review batch 143: CoA Frostbolt too
 61205,Glyph of Frostfire,Rare,554205,standard,,working (audit),,,,,
 118645,Glyph of Frostfire,Uncommon,202857,standard,,working (audit),,,,,
 56812,Glyph of Garrote,Rare,554138,standard,,working (audit),,,,,
@@ -4003,7 +4003,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 63095,Glyph of Ice Barrier,Rare,554225,standard,,working (audit),,,,,
 56372,Glyph of Ice Block,Rare,554110,scripted,,working (audit),,,,,
 118586,Glyph of Icy Touch,Uncommon,202838,standard,,working (audit),,,,,
-56374,Glyph of Icy Veins,Rare,554112,scripted,,working (audit),,,,,
+56374,Glyph of Icy Veins,Rare,554112,scripted,,unverified,,,463-review-batch143.sql,,review batch 143: review batch 143: keeps helpful haste (needs the build)
 56228,Glyph of Immolate,Rare,554084,standard,,working (audit),,,,,
 56846,Glyph of Immolation Trap,Rare,554157,standard,,working (audit),,,,,
 56248,Glyph of Imp,Rare,554097,standard,,working (audit),,,,,
@@ -4229,7 +4229,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118501,Glyph of the Beast,Uncommon,202810,standard,,working (audit),,,,,
 56856,Glyph of the Hawk,Rare,554163,standard,,working (audit),,,,,
 118498,Glyph of the Hawk,Uncommon,202809,standard,,working (audit),,,,,
-982091,Gnomish Snow Blower,Rare,1178857,standard,,working (audit),,,,,
+982091,Gnomish Snow Blower,Rare,1178857,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: works now, did nothing before: more Explosive Shot damage on targets with your Deep Freeze"
 934950,Go for the Throat,Rare,1175861,standard,,working (audit),,,,,
 1334954,Go for the Throat,Rare,1013871,standard,,working (audit),,,,,
 1585173,Going For the Kill,Epic,201227,standard,,working (audit),,,,,
@@ -4409,11 +4409,11 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84721,Icy Magics,Epic,1176233,standard,,working (audit),,,,,
 299100,Icy Onslaught,Epic,9200838,standard,,working (audit),,,,,
 84713,Icy Seraph,Epic,1176229,standard,,working (audit),,,,,
-1180760,Icy Slaughter,Epic,201543,standard,,working (audit),,,,,
-1398238,Icy Veins,Rare,200142,teaches-ok,,working (audit),,,,,
+1180760,Icy Slaughter,Epic,201543,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: review batch 143: every Icy Veins counts, Deep Freeze is free; its damage to stunnable monsters needs the build"
+1398238,Icy Veins,Rare,200142,teaches-ok,,unverified,,,463-review-batch143.sql,,review batch 143: review batch 143: taught Icy Veins protects every spell from pushback
 850115,Ignis Ultimatus,Epic,405063,teaches-ok,,working (audit),,,,,
 982093,Ignite Faith,Rare,1178859,standard,,working (audit),,,,,
-982094,Ignite and Spite,Rare,1178860,standard,,working (audit),,,,,
+982094,Ignite and Spite,Rare,1178860,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: works now, did nothing before: more Revenge damage on targets with your Ignite"
 977964,Illuminated Judgement,Epic,1178664,standard,,unverified,"review batch 47: Infusion of Light grants the empowered Judgement (one charge, 30% vs players); the grant needs the build",,365-review-batch47.sql; patches/55-talent-fixes.ps1,,
 283971,Illuminated Judgement,Epic,202133,standard,,unverified,"review batch 47: Infusion of Light grants the empowered Judgement (one charge, +100% vs monsters, +30% vs players); the grant needs the build",,365-review-batch47.sql; patches/55-talent-fixes.ps1,,
 84733,Illusionist,Epic,1176239,standard,,working (audit),,,,,
@@ -4716,7 +4716,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982057,Lycan Bite,Rare,1178826,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 913800,Mace Specialization,Rare,1175692,standard,,working (audit),,,,,
 850091,Macro-Gravity Zone,Epic,405043,teaches-ok,,unverified,review batch 49: teaches Macro-Gravity Zone; with the build a sixth Macro-Gravity stack stuns the target (the stun's data clears the stacks and gives 30 sec immunity),,patches/55-talent-fixes.ps1,,
-982096,Mad Bomber,Rare,1178862,standard,,working (audit),,,,,
+982096,Mad Bomber,Rare,1178862,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: works now, did nothing before: more Whirlwind damage on targets with your Living Bomb"
 285495,Maelstrom Combo,Rare,202942,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: review batch 125: Reborn, copied and mage spells, Living Lightning, Lava Burst and other spells that use up five stacks count; heals give points (build)"
 997197,Maggot Trap,Epic,132698,teaches-ok,,unverified,"review batch 49: teaches 92376, which uses the same trap object 80163 and maggots 80473/80474 (now made; idle until the build, then they fight)",,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 852423,Maggot Trap,Rare,404883,teaches-ok,,unverified,"review batch 49: the trap object 80163 and the maggots 80473/80474 now exist (made only if free); maggots stand idle until the build, then fight with Deadly Poison for 15 sec",,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
@@ -5486,9 +5486,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1343338,Shamanistic Focus,Rare,1013911,standard,,working (audit),,,,,
 84542,Sharp Mind,Rare,1176125,standard,,working (audit),,,,,
 272360,Sharpened Blade,Epic,200835,standard,,working (audit),,,,,
-979763,Shatter,Epic,1178754,standard,,working (audit),,,,,
+979763,Shatter,Epic,1178754,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: from Frostbolt only, with critical strike damage"
 1312983,Shatter,Rare,1013653,standard,,working (audit),,,,,
-982089,Shatter the Frozen,Rare,1178855,standard,,working (audit),,,,,
+982089,Shatter the Frozen,Rare,1178855,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: works now, did nothing before: more Shattering Throw damage on targets with your Deep Freeze"
 1181000,Shattered Renewal,Epic,201581,scripted,,working (audit),,,,,
 1691129,Shattering Execution,Epic,201031,scripted,,working (audit),,,,,
 288979,Shattering Rime,Uncommon,202933,standard,,working (audit),,,,,
@@ -5557,7 +5557,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 930293,Soul Leech,Rare,1175823,standard,,working (audit),,,,,
 963574,Soul Warding,Rare,1175918,standard,,working (audit),,,,,
 81168,Soul of The Warden,Legendary,1175955,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: its Fan of Knives lacked the off-hand throw
-982092,Soul of the Pyro,Rare,1178858,standard,,working (audit),,,,,
+982092,Soul of the Pyro,Rare,1178858,standard,,unverified,,,463-review-batch143.sql,,"review batch 143: works now, did nothing before: more Soul Fire damage on targets with your Pyroblast"
 81161,Soulbender,Epic,1175953,standard,,unverified,"review batch 54: did nothing; with the build Drain Soul and Life Tap build Soul Energy, and Shadowburn spends it to heal the party, raise healing done and cut its cooldown (talent copy 281467 also offered as enchant 1693370)",,372-review-batch54.sql; patches/55-talent-fixes.ps1,,
 273597,Southpaw Strike,Epic,200973,standard,,unverified,"review batch 54: the CoA Rend, Execute, Overpower, Mortal Strike and Bloodthirst now trigger it too (after a restart); with the build Southpaw doubles its off-hand bonus while Single-Minded Fury is in effect",,431-review-batch112.sql,,review batch 112: counts the elemental Overpowers
 979724,Sparing No Rod,Rare,1178733,standard,,working (audit),,,,,
@@ -5698,7 +5698,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1353519,Stoicism,Rare,1013950,standard,,working (audit),,,,,
 1567850,Stonebark,Artifact,202578,teaches-ok,,working (audit),,,,,
 982000,"Stop, Drop and Burn",Rare,1178771,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
-982088,"Stop, Lock and Shock It",Rare,1178854,standard,,working (audit),,,,,
+982088,"Stop, Lock and Shock It",Rare,1178854,standard,,unverified,,,463-review-batch143.sql,,review batch 143: works now: more Shockwave damage on targets with your Frost Nova
 1590930,Storm Bolt,Legendary,200203,teaches-ok,,working (audit),,,,,
 852137,Storm Counter,Rare,404597,teaches-ok,,working (audit),,,,,
 852038,Storm Maul,Rare,404498,teaches-ok,,working (audit),,,,,
@@ -6049,7 +6049,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979741,The Bad Shepherd,Epic,1178743,standard,,working (audit),,,,,
 982505,The Shattering,Epic,132439,standard,,working (audit),,,,,
 284612,The Shattering,Epic,202180,standard,,working (audit),,,,,
-84372,Thermal Shock,Epic,1176086,standard,,working (audit),,,,,
+84372,Thermal Shock,Epic,1176086,standard,,unverified,,,463-review-batch143.sql,,review batch 143: works now
 84693,Thermal Trauma,Epic,1176219,standard,,working (audit),,,,,
 916929,Thick Hide,Rare,1175744,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: cloth and leather items only (needs the build)
 1316931,Thick Hide,Rare,1013750,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: cloth and leather items only (needs the build)
