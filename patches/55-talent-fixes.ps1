@@ -61376,3 +61376,166 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 153 group A (25 Dec 2026). Its sql/enchants file (473) holds the data half.
+# - Sap: the stock and the CoA Sap share the one target you may have, as their text says.
+# - Waylay: Syndicate Sniper Shot counts as Ambush. The stock shot has no Rogue class flag and the CoA talent listens to
+#   melee abilities only, so the shot's own script gives the debuff there.
+# - Shadowstep, CoA version: its bonus sits in two buffs. An ability without a class flag (Poison Nova) uses up one of them,
+#   and the other stayed for the next ability. Both go together now.
+Write-Host "Patch: ability review batch 153 group A (Sap, Waylay, Shadowstep)"
+& {
+function Edit-B153A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B153A 'core/src/server/game/Spells/Auras/SpellAuras.cpp' @(
+    , @(@'
+    // Wildcard (patch 55): so do the stock and the CoA Turn Evil (review batch 145).
+'@, @'
+    // Wildcard (patch 55): the stock and the CoA Sap share their one target (review batch 153).
+    auto const isSap = [](SpellInfo const* info)
+    {
+        uint32 const firstRank = info->GetFirstRankSpell()->Id;
+        return firstRank == 6770 || firstRank == 1106770;
+    };
+    if (isSap(GetSpellInfo()) && isSap(aura->GetSpellInfo()))
+        return true;
+
+    // Wildcard (patch 55): so do the stock and the CoA Turn Evil (review batch 145).
+'@)
+)
+Edit-B153A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+        AfterCast += SpellCastFn(spell_wcme_b129a_syndicate_sniper_shot::EndStealth);
+    }
+'@, @'
+        AfterCast += SpellCastFn(spell_wcme_b129a_syndicate_sniper_shot::EndStealth);
+        AfterHit += SpellHitFn(spell_wcme_b129a_syndicate_sniper_shot::Waylay);
+    }
+
+    // The shot counts as Ambush for Waylay (review batch 153). The stock talent sees the CoA shot by itself.
+    // HasAura on a stock id also finds the CoA rank, so the CoA ranks are asked first.
+    void Waylay()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || GetHitDamage() <= 0 || !target->IsAlive())
+            return;
+        bool const stockShot = GetSpellInfo()->SpellFamilyName != SPELLFAMILY_ROGUE;
+        int32 chance = 0;
+        uint32 debuff = 1151693;
+        if (caster->HasAura(1151696))
+            chance = 100;
+        else if (caster->HasAura(1151692))
+            chance = 50;
+        else if (stockShot)
+        {
+            debuff = 51693;
+            chance = caster->HasAura(51696) ? 100 : caster->HasAura(51692) ? 50 : 0;
+        }
+        if (chance && roll_chance_i(chance))
+            caster->CastSpell(target, debuff, true);
+    }
+'@)
+)
+Edit-B153A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): the CoA Shadowstep's second buff (1144373). The ability that uses it up ends the first one (1136563)
+// too, which does not know abilities without a class flag. Half a second later, so that both hits of Mutilate keep their
+// bonus (review batch 153 group A).
+class spell_wcme_b153a_shadowstep_bonus : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b153a_shadowstep_bonus);
+
+    static constexpr uint32 FirstBuff = 1136563;
+    static constexpr Milliseconds Delay = 500ms;
+
+    void EndFirstBuff(ProcEventInfo& /*eventInfo*/)
+    {
+        Unit* owner = GetTarget();
+        owner->m_Events.AddEventAtOffset([owner]() { owner->RemoveAurasDueToSpell(FirstBuff); }, Delay);
+    }
+
+    void Register() override
+    {
+        AfterProc += AuraProcFn(spell_wcme_b153a_shadowstep_bonus::EndFirstBuff);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b153a_shadowstep_bonus);
+'@)
+)
+}
+
+# ---- Ability review, batch 153 group B (25 Dec 2026). Its sql/enchants file (473) holds the data half.
+# - Ragefire Nova (enchant 852397) says it uses Fire Nova's modifiers; its hit (284959) has no class flags, so whatever
+#   changes Fire Nova's hit is made to reach it here. A data flag would let the hits set off By Fire Be Purged.
+# - Crackling Flames (enchant 1180740): its helper shortens the CoA Fire Nova only; the stock Fire Nova is shortened too.
+Write-Host "Patch: ability review batch 153 group B (Ragefire Nova, Crackling Flames)"
+& {
+function Edit-B153B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B153B 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @(@'
+    if (effect.MiscValue == 19574)
+        ModifyAscensionCooldown(player, 1119574, damage, effect.MiscValueB != 0);
+'@, @'
+    if (effect.MiscValue == 19574)
+        ModifyAscensionCooldown(player, 1119574, damage, effect.MiscValueB != 0);
+    // Wildcard (patch 55): Crackling Flames shortens the stock Fire Nova like the CoA one (review batch 153).
+    if (m_spellInfo->Id == 1180741)
+        ModifyAscensionCooldown(player, 1535, damage, effect.MiscValueB != 0);
+'@)
+)
+Edit-B153B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Ragefire Nova's hit takes every modifier of Fire Nova's hit (review batch 153).
+class wcme_b153b_spell_mods : public GlobalScript
+{
+public:
+    wcme_b153b_spell_mods() : GlobalScript("wcme_b153b_spell_mods", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* mod,
+        bool& affected) override
+    {
+        static constexpr uint32 RagefireHit = 284959;
+        static constexpr uint32 FireNovaHitFlag = 0x40000;
+        if (affected || !affect || !check || !mod || check->Id != RagefireHit)
+            return;
+        affected = affect->SpellFamilyName == SPELLFAMILY_SHAMAN && (mod->mask[1] & FireNovaHitFlag);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b153b_spell_mods();
+'@)
+)
+}

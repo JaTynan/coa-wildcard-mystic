@@ -877,3 +877,44 @@ TEXTS.update({1181170: {170: phantom_stab}, 983556: {170: rushed_judgement}})
 # Review batch 152 group A: no text changes.
 
 # Review batch 152 group B: no text changes.
+
+# Review batch 153 group A.
+# Shadowstep, stock: its hidden buff (44373) also raises the next Rogue strike, which the text left out.
+# Slaughter from the Shadows, stock: the Shadow Dance cut comes at most once a second.
+# Vanish, stock ranks 2 and 3: they share no cooldown with Invisibility (the client's own categories differ).
+# Waylay's debuff, stock: the attack time number was the movement number.
+
+
+def shadowstep_bonus_text(client_text):
+    return replace_once(client_text, 'for $36554d.', 'for $36554d. Your next Rogue strike within 10 sec deals 20% more '
+                        'damage and causes 50% less threat.')
+
+
+def slaughter_limit_text(client_text):
+    return replace_once(client_text, '$/1000;851710S1 seconds', '$/1000;851710S1 second, at most once every second')
+
+
+def vanish_cooldown_text(client_text):
+    return replace_once(client_text, ' Shares a cooldown with Invisibility.', '')
+
+
+def waylay_debuff_text(client_text):
+    return replace_once(client_text, 'increased by $s2%', 'increased by $s1%, movement speed reduced by $s2%')
+
+
+TEXTS[36554] = {170: shadowstep_bonus_text}
+TEXTS.update({spell: {170: slaughter_limit_text} for spell in (51708, 51709, 51710)})
+TEXTS.update({spell: {170: vanish_cooldown_text} for spell in (1857, 26889)})
+TEXTS[51693] = {187: waylay_debuff_text}
+
+# Review batch 153 group B.
+# Elemental Devastation, CoA ranks, the crossover enchant and their buffs: the bonus counts for ranged attacks too.
+
+
+def devastation_melee_and_ranged(client_text):
+    return replace_once(client_text, 'with melee attacks', 'with melee and ranged attacks')
+
+
+TEXTS.update({spell: {170: devastation_melee_and_ranged} for spell in (1130160, 1129179, 1129180, 1329180)})
+TEXTS.update({spell: {170: devastation_melee_and_ranged, 187: devastation_melee_and_ranged}
+              for spell in (1130165, 1129177, 1129178)})

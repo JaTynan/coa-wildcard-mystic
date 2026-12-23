@@ -1299,7 +1299,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 89941,Concentrated Counterspell,Uncommon,1176715,missing,,live (after restart),"new spell: mana cost of Counterspell, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 89964,Quick Create Spellstone,Uncommon,1176717,missing,,live (after restart),"new spell: casting time of Create Spellstone, 1%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 89967,Concentrated Create Spellstone,Uncommon,1176718,missing,,live (after restart),"new spell: mana cost of Create Spellstone, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-90046,Concentrated Earthbind Totem,Uncommon,1176749,missing,,live (after restart),"new spell: mana cost of Earthbind Totem, 16%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+90046,Concentrated Earthbind Totem,Uncommon,1176749,missing,,unverified,"new spell: mana cost of Earthbind Totem, 16%",,009-missing-modifiers.sql; 473-review-batch153.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 153: Only Earthbind Totem gets cheaper
 90095,Quick Hibernate,Uncommon,1176771,missing,,live (after restart),"new spell: casting time of Hibernate, 1%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 90098,Concentrated Hibernate,Uncommon,1176772,missing,,live (after restart),"new spell: mana cost of Hibernate, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 90110,Hardy Hibernate,Uncommon,1176773,missing,,live (after restart),"new spell: dispel resistance of Hibernate, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
@@ -2417,7 +2417,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 914079,Calculated Ambush,Uncommon,1175698,standard,,working (audit),,,,,
 84568,Calculating Spirit,Rare,1176151,standard,,working (audit),,,,,
 916038,Call of Flame,Rare,1175721,standard,,working (audit),,,,,
-1316161,Call of Flame,Rare,1013715,standard,,working (audit),,,,,
+1316161,Call of Flame,Rare,1013715,standard,,unverified,,,473-review-batch153.sql,,review batch 153: Molten Earth's burning ground counts
 916041,Call of Thunder,Rare,1175723,standard,,working (audit),,,,,
 1314063,Camouflage,Rare,1013670,standard,,working (audit),,,,,
 975907,Camouflage,Uncommon,1178602,standard,,working (audit),,,,,
@@ -2509,8 +2509,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 275317,Compound Power,Epic,201175,standard,,working (audit),,,,,
 852247,Compound Shot,Rare,404707,teaches-ok,,working (audit),,,,,
 275319,Compound Speed,Epic,201634,standard,,working (audit),,,,,
-916035,Concussion,Rare,1175720,standard,,working (audit),,,,,
-1316108,Concussion,Rare,1013711,standard,,working (audit),,,,,
+916035,Concussion,Rare,1175720,standard,,unverified,,,473-review-batch153.sql,,review batch 153: Ice Shock and Lightning Cloud damage over time count
+1316108,Concussion,Rare,1013711,standard,,unverified,,,473-review-batch153.sql,,review batch 153: Ice Shock and Lightning Cloud damage over time count
 935100,Concussive Barrage,Rare,1175862,standard,,working (audit),,,,,
 982065,Concussive Curse,Rare,1178834,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Curse of Agony against targets with your Concussive Shot
 1181070,Concussive Trauma,Epic,201589,standard,,unverified,,,458-review-batch138.sql,,"review batch 138: review batch 138: the target takes 12% more, close range slow and cooldown part added (part needs the build)"
@@ -2563,7 +2563,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 978711,Covering Crown,Epic,1178705,standard,,working (audit),,,,,
 81437,Coward's Bane,Epic,1176036,standard,,unverified,proc rows + facing-away check (review batch 41),,359-review-batch41.sql,,
 281983,Coward's Bane,Epic,202001,standard,,unverified,proc rows + facing-away check (review batch 41),,359-review-batch41.sql,,
-1180740,Crackling Flames,Epic,201541,standard,,working (audit),,,,,
+1180740,Crackling Flames,Epic,201541,standard,,unverified,,,473-review-batch153.sql,,"review batch 153: Stock spells, Ice Shock, Frostflame Shock, Frost Blast and Stone Shard count; one Fire Nova uses the bonus up; stock Fire Nova shortened with the build"
 965319,Crackling Thunder,Epic,1178495,standard,,unverified,,,437-review-batch117.sql,,"review batch 117: had no working trigger, now works"
 1585080,Crackling Thunder,Epic,201225,standard,,unverified,,,437-review-batch117.sql,,"review batch 117: answers the stock Thunder Clap, attack power, extra threat"
 283571,Crackling Thunder,Epic,202098,standard,,unverified,,,437-review-batch117.sql,,review batch 117: extra threat
@@ -2622,8 +2622,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 915308,Darkness,Rare,1175718,standard,,working (audit),,,,,
 1315310,Darkness,Rare,1013700,standard,,working (audit),,,,,
 299982,Darkwing Volley,Epic,404166,standard,,unverified,,,435-review-batch115.sql,,review batch 115: counts Black Widow Strike
-965346,Darting Shadows,Epic,1178503,standard,,unverified,review batch 87: fires after Vanish now; 50% speed as its text says,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
-283609,Darting Shadows,Uncommon,202102,standard,,unverified,review batch 87: Reborn Vanish counts; unlisted Rogue cost cut removed,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
+965346,Darting Shadows,Epic,1178503,standard,,unverified,review batch 87: fires after Vanish now; 50% speed as its text says,,405-review-batch87.sql; patches/55-talent-fixes.ps1; 473-review-batch153.sql,,review batch 153: review batch 153: Into Darkness counts as Vanish
+283609,Darting Shadows,Uncommon,202102,standard,,unverified,review batch 87: Reborn Vanish counts; unlisted Rogue cost cut removed,,405-review-batch87.sql; patches/55-talent-fixes.ps1; 473-review-batch153.sql,,review batch 153: review batch 153: Into Darkness counts as Vanish
 852139,Dawn Counter,Rare,404599,teaches-ok,,working (audit),,,,,
 852023,Dawn Rake,Rare,404483,teaches-ok,,working (audit),,,,,
 852128,Dawn Revenge,Rare,404588,teaches-ok,,working (audit),,,,,
@@ -3203,8 +3203,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965240,Elemental Boon,Uncommon,1178467,standard,,working (audit),,,,,
 274681,Elemental Daggers,Epic,201096,standard,,unverified,"review batch 47: each Shock grants its own dagger (main-hand dagger), dagger bonuses vs monsters and players, all-three burst on Backstab/Ambush; burst needs the build",,365-review-batch47.sql; patches/55-talent-fixes.ps1,,
 274730,Elemental Destruction,Epic,201103,standard,,working (audit),,,,,
-929179,Elemental Devastation,Rare,1175815,standard,,working (audit),,,,,
-1329180,Elemental Devastation,Rare,1013858,standard,,working (audit),,,,,
+929179,Elemental Devastation,Rare,1175815,standard,,unverified,,,473-review-batch153.sql,,review batch 153: Raises the CoA talent's bonus too
+1329180,Elemental Devastation,Rare,1013858,standard,,unverified,,,473-review-batch153.sql,,review batch 153: Direct spell crits give the bonus
 276602,Elemental Domination,Epic,201342,standard,,working (audit),,,,,
 1589159,Elemental Equilibrium,Epic,201477,scripted,,working (audit),,,,,
 1316164,Elemental Focus,Rare,1013716,standard,,working (audit),,,,,
@@ -4678,7 +4678,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1181100,Lightburst,Epic,201592,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: stock Holy Fire added, buff used up by one Holy Nova (review batch 148, file 468)"
 997100,Lightning Cloud,Epic,132685,teaches-ok,,working (audit),,,,,
 954035,Lightning Discharge,Epic,1178431,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: had no code; works like the talent (build)
-271665,Lightning Eclipses,Uncommon,200757,scripted,,working (audit),,,,,
+271665,Lightning Eclipses,Uncommon,200757,scripted,,unverified,,,473-review-batch153.sql,,review batch 153: CoA Lightning Bolt and Chain Lightning count
 1180160,Lightning Fangs,Epic,200922,scripted,,working (audit),,,,,
 930675,Lightning Overload,Rare,1175825,standard,,unverified,,,424-review-batch105.sql,,review batch 105: 3 points at every rank
 919181,Lightning Reflexes,Rare,1175776,standard,,working (audit),,,,,
@@ -5512,7 +5512,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997123,Shieldwall Soldier,Epic,134864,teaches-ok,,working (audit),,,,,
 1122816,Shifting Bark,Epic,200836,standard,,working (audit),,,,,
 1398187,Shimmer,Artifact,200083,teaches-ok,,unverified,,,450-review-batch130.sql,,"review batch 130: Shimmer it teaches is refused while channeling, as its text says"
-1180600,Shock Tactics,Epic,201516,standard,,working (audit),,,,,
+1180600,Shock Tactics,Epic,201516,standard,,unverified,,,473-review-batch153.sql,,"review batch 153: Stock shocks, Ice Shock, Frostflame Shock, Frost Blast and Stone Shard count"
 982013,Shock and Swarm,Rare,1178784,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 982034,Shocking Cold,Rare,1178804,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 982121,Shocking Consumption,Rare,1178886,standard,,working (audit),,,,,
@@ -5943,7 +5943,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 96470,Taunting Dragon's Breath,Uncommon,1178004,standard,,working (audit),,,,,
 87383,Taunting Drain Life,Uncommon,1176441,standard,,working (audit),,,,,
 88553,Taunting Drain Soul,Uncommon,1176573,standard,,working (audit),,,,,
-99804,Taunting Earth Shock,Uncommon,1177594,standard,,working (audit),,,,,
+99804,Taunting Earth Shock,Uncommon,1177594,standard,,unverified,,,473-review-batch153.sql,,review batch 153: Only Earth Shock's threat goes up
 86549,Taunting Entangling Roots,Uncommon,1176339,standard,,working (audit),,,,,
 97042,Taunting Envenom,Uncommon,1178061,standard,,working (audit),,,,,
 91962,Taunting Eviscerate,Uncommon,1177546,standard,,working (audit),,,,,
@@ -5989,7 +5989,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84024,Taunting Mind Flay,Uncommon,1176073,standard,,working (audit),,,,,
 88970,Taunting Mongoose Bite,Uncommon,1176611,standard,,working (audit),,,,,
 92924,Taunting Moonfire,Uncommon,1177657,standard,,working (audit),,,,,
-1093497,Taunting Mortal Strike,Uncommon,1177711,standard,,working (audit),,,,,
+1093497,Taunting Mortal Strike,Uncommon,1177711,standard,,unverified,,,473-review-batch153.sql,,review batch 153: Only Mortal Strike's threat goes up
 90115,Taunting Multi-Shot,Uncommon,1176775,standard,,working (audit),,,,,
 92248,Taunting Overpower,Uncommon,1177580,standard,,unverified,,,431-review-batch112.sql,,review batch 112: counts the elemental Overpowers
 93263,Taunting Pyroblast,Uncommon,1177696,standard,,working (audit),,,,,

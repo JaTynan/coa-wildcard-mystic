@@ -160,3 +160,16 @@ def usable_in_metamorphosis(row, spells):
     row[STANCES[0]] |= METAMORPHOSIS_STANCE
     row[ATTRIBUTES_EX2] |= ALSO_OUTSIDE_SHAPESHIFT
     return tuple(row)
+
+
+COA_PICK_POCKET, CLASS_FLAGS, PICK_POCKET_FLAG = 1100921, 209, 0x80000000
+
+
+def usable_in_shadow_dance(row):
+    """The row with the stock Pick Pocket's class flag, for the CoA Pick Pocket: Shadow Dance finds the abilities it
+    allows by that flag (review batch 153; the server side is sql/enchants/473-review-batch153.sql)."""
+    if row[0] != COA_PICK_POCKET:
+        return row
+    row = list(row)
+    row[CLASS_FLAGS] |= PICK_POCKET_FLAG
+    return tuple(row)

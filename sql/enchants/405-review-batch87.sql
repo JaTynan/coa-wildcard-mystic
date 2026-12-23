@@ -43,7 +43,8 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    adds its owner's spell and attack power (spell_wcme_b87b_cloud_of_rot). The melee half is code only (patch 55).
 -- 3. Chaos Manifesting (37218, 282035; Mystic Enchant 81473): the Empowerment lasts the text's 8 sec (81474 Fire, 81476
 --    Shadow) instead of the 10 sec of the copy both were linked to, and Pure Chaos Bolt grants it too.
--- 4. Darting Shadows (37389, 283609; Mystic Enchant 965346): Reborn Vanish (1101856 and ranks) sets it off too, and a
+-- 4. Darting Shadows (37389, 283609; Mystic Enchant 965346): Into Darkness (283896, 926889), which is a Vanish, counts
+--    since review batch 153. Reborn Vanish (1101856 and ranks) sets it off too, and a
 --    leftover effect that cut the cost of every Rogue ability by 20% is gone (no text mentions it). The enchant
 --    never fired: it gets a proc row and a rule, and the 50% speed of its text (965347 gave 70%).
 -- Cobra Combo (37458) and Cremation (37038) are code only. Coagulation (37363), Dancer in the Dark (37236), Corrupted
@@ -90,9 +91,9 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
     '50796 50865 50866 59170 59171 59172 1150796 1159170 1159171 1159172 272774 272777 272778 272779 '
     '944811 944812 944813 944814 1571080 1571082 1571083 1571084',
     100, 0, '', '', '', '', '81474 81476', 0, 0, 'WCME: Chaos Manifesting: Chaos Bolt grants an 8 sec Empowerment'),
-(283609, 1, 200, 'cast', 0, '1101856 1101857 1126889', 100, 0, '', '', '', '', '', 0, 0,
+(283609, 1, 200, 'cast', 0, '1101856 1101857 1126889 283896 926889', 100, 0, '', '', '', '', '', 0, 0,
     'WCME: Darting Shadows: the Reborn Vanish counts too'),
-(965346, 1, 200, 'cast', 0, '1856 1857 26889 1101856 1101857 1126889', 100, 0, '', '', '', '', '', 0, 0,
+(965346, 1, 200, 'cast', 0, '1856 1857 26889 1101856 1101857 1126889 283896 926889', 100, 0, '', '', '', '', '', 0, 0,
     'WCME: Darting Shadows (enchant 3594): speed after Vanish');
 
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (282035, 81473, 965346) AND
