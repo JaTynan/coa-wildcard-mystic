@@ -55618,3 +55618,234 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ===== Ability review batch 135, group A (25 Dec 2026): Predatory Strikes' Mystic Enchant, Rip =====
+Write-Host "Patch: ability review batch 135 group A (Predatory Strikes' Mystic Enchant, Rip)"
+& {
+function Edit-B135A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B135A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+        SpellSchoolMask magic = SpellSchoolMask(GetSpellInfo()->GetSchoolMask() & ~SPELL_SCHOOL_MASK_NORMAL);
+        if (!magic)
+            magic = GetSpellInfo()->GetSchoolMask();
+        float const power = caster->GetTotalAttackPowerValue(BASE_ATTACK) +
+            float(std::max(0, caster->SpellBaseDamageBonusDone(magic)));
+'@, @'
+        SpellSchoolMask const magic = SpellSchoolMask(GetSpellInfo()->GetSchoolMask() & ~SPELL_SCHOOL_MASK_NORMAL);
+        int32 spellPower = 0;
+        if (magic)
+            spellPower = std::max(0, caster->SpellBaseDamageBonusDone(magic));
+        else
+            for (uint32 school = SPELL_SCHOOL_HOLY; school < MAX_SPELL_SCHOOL; ++school)
+                spellPower = std::max(spellPower, caster->SpellBaseDamageBonusDone(SpellSchoolMask(1 << school)));
+        float const power = caster->GetTotalAttackPowerValue(BASE_ATTACK) + float(spellPower);
+'@),
+    @(@'
+// Feral Aggression (16858-16860): attack power is worked out again when the talent's aura comes or goes.
+'@, @'
+// Wildcard (patch 55): the core gives the attack power of Predatory Strikes' CoA ranks and Mystic Enchant to druids only.
+// A Hero gets it here: a share of the level and of the attack power on the main hand weapon (review batch 135).
+namespace WcmeB135A
+{
+static constexpr std::array<uint32, 4> PredatoryStrikes = { 1116972, 1116974, 1116975, 1316975 };
+
+static int32 WeaponAttackPower(Player const* player)
+{
+    Item const* weapon = player->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+    ItemTemplate const* proto = weapon ? weapon->GetTemplate() : nullptr;
+    if (!proto)
+        return 0;
+    int32 power = proto->getFeralBonus();
+    for (uint32 i = 0; i < std::min<uint32>(proto->StatsCount, MAX_ITEM_PROTO_STATS); ++i)
+        if (proto->ItemStat[i].ItemStatType == ITEM_MOD_ATTACK_POWER)
+            power += proto->ItemStat[i].ItemStatValue;
+    for (auto const& spell : proto->Spells)
+    {
+        if (spell.SpellId <= 0 || spell.SpellTrigger != ITEM_SPELLTRIGGER_ON_EQUIP)
+            continue;
+        if (SpellInfo const* info = sSpellMgr->GetSpellInfo(spell.SpellId))
+            for (SpellEffectInfo const& effect : info->Effects)
+                if (effect.ApplyAuraName == SPELL_AURA_MOD_ATTACK_POWER)
+                    power += effect.CalcValue();
+    }
+    return power;
+}
+
+static float PredatoryStrikesAttackPower(Player const* player, float level)
+{
+    if (player->getClass() != CLASS_HERO || !WcmeB22D::InCatOrBearForm(player))
+        return 0.0f;
+    int32 levelPct = 0;
+    int32 weaponPct = 0;
+    for (uint32 id : PredatoryStrikes)
+    {
+        if (AuraEffect const* effect = player->GetAuraEffect(id, EFFECT_0))
+            levelPct = std::max(levelPct, effect->GetAmount());
+        if (AuraEffect const* effect = player->GetAuraEffect(id, EFFECT_1))
+            weaponPct = std::max(weaponPct, effect->GetAmount());
+    }
+    if (!levelPct && !weaponPct)
+        return 0.0f;
+    return level * float(levelPct) / 100.0f + float(WeaponAttackPower(player)) * float(weaponPct) / 100.0f;
+}
+}
+
+class wcme_b135a_predatory_strikes : public PlayerScript
+{
+public:
+    wcme_b135a_predatory_strikes() : PlayerScript("wcme_b135a_predatory_strikes",
+        { PLAYERHOOK_ON_AFTER_UPDATE_ATTACK_POWER_AND_DAMAGE }) { }
+
+    void OnPlayerAfterUpdateAttackPowerAndDamage(Player* player, float& level, float& /*baseAttPower*/,
+        float& attPowerMod, float& /*attPowerMultiplier*/, bool ranged) override
+    {
+        if (player && !ranged)
+            attPowerMod += WcmeB135A::PredatoryStrikesAttackPower(player, level);
+    }
+};
+
+// Feral Aggression (16858-16860): attack power is worked out again when the talent's aura comes or goes.
+'@),
+    @(@'
+    new wcme_b22d_feral_aggression();
+'@, @'
+    new wcme_b22d_feral_aggression();
+    new wcme_b135a_predatory_strikes();
+'@)
+)
+}
+
+# Ability review batch 135, group B: Savage Fury to Cure Poison (Druid). Data: sql/enchants/455-review-batch135.sql.
+# - Travel Form (every form shares this code; most form texts say the same): shifting frees you from movement impairing effects,
+#   but the core goes by the snare and root mark in the spell data, and many of the newer slows and roots have none. A slow
+#   or root without that mark now ends too, if another player or a player's pet, totem or guardian put it on you. Dazes,
+#   creatures' slows and roots, and those that come with a stun, silence, pacify or other crowd control stay as they are.
+# - Abolish Poison: the Mystic Enchant Restorative Medicine (979771) did nothing. Wild Growth now puts your highest known
+#   Rejuvenation on each target it hits that has your Abolish Poison.
+Write-Host "Patch: ability review batch 135 group B (Travel Form's slows and roots, Restorative Medicine)"
+& {
+function Edit-B135B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+
+Edit-B135B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @(@'
+void Unit::RemoveAurasByShapeShift()
+{
+'@, @'
+namespace WcmeB135B
+{
+    // Wildcard (patch 55): a player's slow or root that carries no snare or root mark; the player's pets, totems and
+    // guardians count too (review batch 135).
+    static bool IsUnmarkedPlayerSlow(Unit const* unit, AuraApplication const* application)
+    {
+        Aura const* aura = application->GetBase();
+        SpellInfo const* info = aura->GetSpellInfo();
+        ObjectGuid const caster = aura->GetCasterGUID();
+        if (application->IsPositive() || caster == unit->GetGUID() || info->HasAttribute(SPELL_ATTR0_CU_AURA_CC) ||
+            info->HasAura(SPELL_AURA_MOD_SILENCE) || info->HasAura(SPELL_AURA_MOD_PACIFY) ||
+            info->HasAura(SPELL_AURA_MOD_PACIFY_SILENCE) ||
+            (info->GetAllEffectsMechanicMask() & ((1ULL << MECHANIC_DAZE) | (1ULL << MECHANIC_SNARE) | (1ULL << MECHANIC_ROOT))))
+            return false;
+        bool impairs = false;
+        for (uint8 i = 0; i < MAX_SPELL_EFFECTS && !impairs; ++i)
+            if (application->HasEffect(i))
+                if (AuraEffect const* effect = aura->GetEffect(i))
+                    impairs = effect->GetAuraType() == SPELL_AURA_MOD_ROOT ||
+                        (effect->GetAuraType() == SPELL_AURA_MOD_DECREASE_SPEED && effect->GetAmount() < 0);
+        if (!impairs || caster.IsPlayer() || caster.IsPet())
+            return impairs;
+        Unit const* source = aura->GetCaster();
+        return source && source->GetCharmerOrOwnerPlayerOrPlayerItself();
+    }
+}
+void Unit::RemoveAurasByShapeShift()
+{
+'@),
+    @(@'
+            !WcmeB48K::HeldByRootLock(this, aura))
+        {
+            RemoveAura(iter);
+            continue;
+        }
+'@, @'
+            !WcmeB48K::HeldByRootLock(this, aura))
+        {
+            RemoveAura(iter);
+            continue;
+        }
+        if (WcmeB135B::IsUnmarkedPlayerSlow(this, iter->second))
+        {
+            RemoveAura(iter);
+            continue;
+        }
+'@)
+)
+Edit-B135B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Restorative Medicine (979771, Mystic Enchant): your Wild Growth puts your highest known Rejuvenation on targets with your
+// Abolish Poison. No Abolish Curse exists to learn (review batch 135).
+class spell_wcme_b135b_restorative_medicine : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b135b_restorative_medicine);
+
+    static uint32 HighestKnownRejuvenation(Player const* player)
+    {
+        uint32 known = 0;
+        uint32 level = 0;
+        for (uint32 first : { 774u, 1100774u })
+            for (SpellInfo const* rank = sSpellMgr->GetSpellInfo(first); rank; rank = rank->GetNextRankSpell())
+                if (rank->SpellLevel >= level && player->HasSpell(rank->Id))
+                {
+                    known = rank->Id;
+                    level = rank->SpellLevel;
+                }
+        return known;
+    }
+
+    void HandleAfterHit()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        Unit* target = GetHitUnit();
+        if (!player || !target || !player->HasAura(979771) || !target->IsAlive() ||
+            !(target->HasAura(2893, player->GetGUID()) || target->HasAura(1102893, player->GetGUID())))
+            return;
+        if (uint32 const rejuvenation = HighestKnownRejuvenation(player))
+            player->CastSpell(target, rejuvenation, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b135b_restorative_medicine::HandleAfterHit);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b135b_restorative_medicine);
+'@)
+)
+}
