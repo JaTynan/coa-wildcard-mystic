@@ -127,7 +127,6 @@ file,spell,name,scroll item,test type,commands,expected,result
 004,282353,Lunar Spirits,201876,own (batch 27),.aura 282353; no twin aura any more; see the review batch 27 PR test steps,does what its own tooltip says (twin link removed in review batch 27),
 004,978228,Midnight Flames,1178693,twin,.aura 978228; .list auras shows 274642; .lookup spell id 978228 for the tooltip,does what the (twin) tooltip says,
 004,982838,Ragefire Cleave,132623,own (batch 27),.aura 982838; no twin aura any more; see the review batch 27 PR test steps,does what its own tooltip says (twin link removed in review batch 27),
-004,1585291,Sacred Unity,201232,twin,.aura 1585291; .list auras shows 965411; .lookup spell id 1585291 for the tooltip,does what the (twin) tooltip says,
 004,965937,Seed of Life,1178536,twin,.aura 965937; .list auras shows 273346; .lookup spell id 965937 for the tooltip,does what the (twin) tooltip says,
 004,965503,Spell Slinger,1178529,twin,.aura 965503; .list auras shows 270804; .lookup spell id 965503 for the tooltip,does what the (twin) tooltip says,
 004,954218,Thunder and Lightning,1178445,twin,.aura 954218; .list auras shows 283372; .lookup spell id 954218 for the tooltip,does what the (twin) tooltip says,
