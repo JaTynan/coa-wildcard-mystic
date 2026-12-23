@@ -10,6 +10,8 @@
 -- Spot Weakness (983730) no longer links twin 285387 (24 Dec 2026): file 448 gives the Epic the effects of its own text.
 -- Glyph of Swiftmend (118033) no longer links twin 54824 (25 Dec 2026): it keeps the effect on the target, the twin renews
 -- it; the core does both after the build of batch 136.
+-- Initiative (913976) no longer links twin 1313980 (25 Dec 2026): the twin's chance is 100%, its own text says 33%; file
+-- 472 gives it that effect.
 -- Shadow Siphon (852174) no longer links twin 1180660: the core teaches its own spell (Shadow Siphon 913222, a Death
 -- Strike that heals 5% per disease), which it now scripts, so players had both. Frost Shot (851989) no longer links twin
 -- 982145 (22 Dec 2026): it teaches its own Frost Shot (903060), which works. Cauterize (850093) and Hammerstorm (852412)
@@ -45,7 +47,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (81111, 1579746, 2, 'WCME: Forked Lightning uses twin 1579746 (standard, tooltip 0.45 alike)'),
 (281363, 1579746, 2, 'WCME: Forked Lightning uses twin 1579746 (standard, tooltip 0.43 alike)'),
 (983228, 1589159, 2, 'WCME: Elemental Equilibrium uses twin 1589159 (scripted, tooltip 0.43 alike)'),
-(913976, 1313980, 2, 'WCME: Initiative uses twin 1313980 (standard, tooltip 0.39 alike)'),
 (986075, 1590006, 2, 'WCME: Power Loop uses twin 1590006 (standard, tooltip 0.38 alike)'),
 (978709, 284000, 2, 'WCME: Master of Arms uses twin 284000 (standard, tooltip 0.36 alike)'),
 (1356337, 956333, 2, 'WCME: T.N.T. uses twin 956333 (standard, tooltip 0.35 alike)'),

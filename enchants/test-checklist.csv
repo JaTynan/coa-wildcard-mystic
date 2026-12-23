@@ -74,7 +74,6 @@ file,spell,name,scroll item,test type,commands,expected,result
 003,272427,Ice Barrage,200841,own (batch 27),.aura 272427; no twin aura any more; see the review batch 27 PR test steps,does what its own tooltip says (twin link removed in review batch 27),
 003,965294,Ice Barrage,1178482,twin,.aura 965294; .list auras shows 1570523; .lookup spell id 965294 for the tooltip,does what the (twin) tooltip says,
 003,81145,Inferno,1175945,twin,.aura 81145; .list auras shows 1588250; .lookup spell id 81145 for the tooltip,does what the (twin) tooltip says,
-003,913976,Initiative,1175695,twin,.aura 913976; .list auras shows 1313980; .lookup spell id 913976 for the tooltip,does what the (twin) tooltip says,
 003,978226,Knight of the Eclipse,1178691,twin,.aura 978226; .list auras shows 274526; .lookup spell id 978226 for the tooltip,does what the (twin) tooltip says,
 003,978709,Master of Arms,1178704,twin,.aura 978709; .list auras shows 284000; .lookup spell id 978709 for the tooltip,does what the (twin) tooltip says,
 003,272282,Nature's Fervor,200829,own (batch 27),.aura 272282; no twin aura any more; see the review batch 27 PR test steps,does what its own tooltip says (twin link removed in review batch 27),

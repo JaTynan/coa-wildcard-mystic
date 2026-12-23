@@ -138,7 +138,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977925,Growing Corruption,Epic,1178655,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",283922,004-twin-links-dedup.sql,,
 965294,Ice Barrage,Legendary,1178482,needs-code,proc on a placeholder,live,linked to working twin,1570523,003-twin-links-close.sql,,
 81145,Inferno,Epic,1175945,needs-code,proc on a placeholder,live,linked to working twin,1588250,003-twin-links-close.sql,,tooltip shows twin text (checked 2026-10-31); behaviour not tested yet
-913976,Initiative,Rare,1175695,needs-code,proc on a placeholder,live,linked to working twin,1313980,003-twin-links-close.sql,,
+913976,Initiative,Rare,1175695,needs-code,proc on a placeholder,unverified,own effect; no longer linked to its twin,,472-review-batch152.sql,,"review batch 152: review batch 152: own effect at 33%, no longer the twin's 100%"
 272282,Nature's Fervor,Epic,200829,needs-code,proc on a placeholder,unverified,"review batch 27: Lacerate at full stacks gives the buff; next Mangle (Bear) cuts armor, Faerie Fire (Feral) gives you 10% less physical damage taken, next Lacerate empowered; wrong twin link 1570238 removed; needs the build",,003-twin-links-close.sql; 346-review-batch27.sql; patches/55-talent-fixes.ps1,,
 1318095,Nightfall,Rare,1013775,needs-code,proc on a placeholder,live,linked to working twin,918094,003-twin-links-close.sql,,
 81139,Pack Alpha,Epic,1175943,needs-code,proc on a placeholder,unverified,review batch 27: as talent 281402 with 1.5 sec and 5 sec (a holder of both gets these only); twin link 1579878 removed; needs the build,,003-twin-links-close.sql; 346-review-batch27.sql; patches/55-talent-fixes.ps1,,
@@ -2839,8 +2839,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982123,Devouring Life,Rare,1178888,standard,,working (audit),,,,,
 966052,Direct Command,Epic,1178539,standard,,working (audit),,,,,
 283666,Direct Command,Epic,202108,standard,,working (audit),,,,,
-914076,Dirty Tricks,Rare,1175697,standard,,working (audit),,,,,
-1314094,Dirty Tricks,Rare,1013675,standard,,working (audit),,,,,
+914076,Dirty Tricks,Rare,1175697,standard,,unverified,,,472-review-batch152.sql,,review batch 152: also reaches Pocket Sand and the Lights Out debuff
+1314094,Dirty Tricks,Rare,1013675,standard,,unverified,,,472-review-batch152.sql,,review batch 152: also reaches Pocket Sand and the Lights Out debuff
 272320,Disciple of Rexxar,Uncommon,200830,standard,,working (audit),,,,,
 274918,Disciple of the Tides,Epic,201122,scripted,,unverified,review batch 88: Direct critical heals only; Icy Penance uses it,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 982530,Disease Cloud,Epic,132574,teaches-ok,,working (audit),,,,,
@@ -4379,7 +4379,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850201,Holy Water Tonic,Epic,405105,teaches-ok,,working (audit),,,,,
 1180050,Holy Word: Chastise,Artifact,200784,teaches-ok,,working (audit),,,,,
 909019,Honed Ice,Rare,132085,standard,,unverified,,,462-review-batch142.sql,,review batch 142: works now: buff when Cone of Cold deals damage
-979701,Honor Among Thieves,Rare,1178721,standard,,working (audit),,,,,
+979701,Honor Among Thieves,Rare,1178721,standard,,unverified,,,472-review-batch152.sql,,review batch 152: review batch 152: full 0.5 sec per copy; reaches the CoA talent with the build
 84538,Hot Headed,Rare,1176121,standard,,working (audit),,,,,
 852337,Hour of Judgement,Rare,404797,teaches-ok,,working (audit),,,,,
 284207,Howling Blood,Uncommon,201740,standard,,unverified,"review batch 47: only Frost Strike, Howling Blast and Icy Touch cut Cold Blood (once per cast); CoA Cold Blood and the Deathchill cut need the build",,365-review-batch47.sql; patches/55-talent-fixes.ps1,,
@@ -4689,7 +4689,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81091,Lightning Strikes Twice,Epic,1175923,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: 45% damage cut works; Forked Lightning off
 1579580,Lightning Strikes Twice,Epic,201479,standard,,working (audit),,,,,
 281324,Lightning Strikes Twice,Epic,201910,standard,,working (audit),,,,,
-81136,Lights Out,Epic,1175942,standard,,working (audit),,,,,
+81136,Lights Out,Epic,1175942,standard,,unverified,,,472-review-batch152.sql,,review batch 152: did nothing; with the build Blind puts the 95% miss debuff on the target for 3 sec
 852029,Lightshred,Rare,404489,teaches-ok,,working (audit),,,,,
 850054,Lightwave,Rare,203486,teaches-ok,,working (audit),,,,,
 970263,Lingering Shadows,Rare,1178558,standard,,working (audit),,,,,
@@ -5087,7 +5087,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979713,Predator's Protection,Rare,1178724,standard,,working (audit),,,,,
 273638,Predator's Wrath,Epic,201649,standard,,unverified,"review batch 50: with the build druid Cat Form abilities (not Wrath) add the Nature strike while the buff lasts, half on area hits",,368-review-batch50.sql; patches/55-talent-fixes.ps1; 454-review-batch134.sql,,review batch 134: review batch 134: CoA Wrath counts too
 977802,Predator's Wrath,Legendary,1178631,standard,,working (audit),,,,,
-1589018,Predator's Wrath: Combo,Epic,201356,standard,,working (audit),,,,,
+1589018,Predator's Wrath: Combo,Epic,201356,standard,,unverified,,,472-review-batch152.sql,,"review batch 152: review batch 152: combo points go to the enemy (went to the caster), critical bonus for one ability"
 1572306,Predator's Wrath: Focus,Epic,200630,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: stock Wrath counts too
 933859,Predatory Instincts,Rare,1175849,standard,,working (audit),,,,,
 84564,Preserve the Light,Rare,1176147,standard,,working (audit),,,,,

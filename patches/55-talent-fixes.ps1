@@ -61050,3 +61050,329 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 152 group A (25 Dec 2026). Its sql/enchants file (472) holds the data half.
+# - Surprise Attacks: every rogue finishing move (stock) or every finishing move (CoA) can no longer be dodged. The
+#   class flags left out Dispatch, Crimson Tempest and Saber Slash (stock) and every flagless finisher (both).
+# - Cloak of Shadows: a bleed on you stopped the removal of the harmful effects listed after it. The CoA version never
+#   ran that removal on this realm (it loads no spell twins); it gave a full magic immunity instead, which left Physical
+#   poisons and the like in place. It now removes them and resists every spell, as its text says (the usual 1% chance
+#   to be hit does not apply).
+# - Disarm Trap: the CoA version disarms a trap, also in battlegrounds, like the stock one.
+# - Lights Out (Mystic Enchant): each Blind that lands now puts its debuff on the target. Blind never sets off procs
+#   (its client data forbids it), so a script on both Blinds does it. The target misses 95% of its attacks and spells;
+#   the general limits made that 60% for attacks and 99% for spells.
+Write-Host "Patch: ability review batch 152 group A (Surprise Attacks, Cloak of Shadows, Disarm Trap, Lights Out)"
+& {
+function Edit-B152A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B152A 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(@'
+    // Wildcard (patch 55): the Epic's Glacial Light, a priest spell, benefits from Shatter and from Fingers of Frost.
+'@, @'
+    // Wildcard (patch 55): Surprise Attacks covers every rogue finishing move, the CoA one every finishing move
+    // (review batch 152).
+    if (GetAuraType() == SPELL_AURA_IGNORE_COMBAT_RESULT && spell->NeedsComboPoints() &&
+        (m_spellInfo->Id == 1132601 || (m_spellInfo->Id == 32601 &&
+            (spell->SpellFamilyName == SPELLFAMILY_ROGUE || spell->SpellFamilyName == SPELLFAMILY_GENERIC))))
+        return true;
+
+    // Wildcard (patch 55): the Epic's Glacial Light, a priest spell, benefits from Shatter and from Fingers of Frost.
+'@)
+)
+Edit-B152A 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    @(@'
+    if (HitChance < 100)
+        HitChance = 100;
+    else if (HitChance > 10000)
+'@, @'
+    if (HitChance < 100)
+    {
+        // Wildcard (patch 55): the CoA Cloak of Shadows resists every spell; Lights Out leaves 5% (review batch 152).
+        if ((schoolMask & SPELL_SCHOOL_MASK_MAGIC) && victim->HasAura(1131224))
+            return SPELL_MISS_RESIST;
+        HitChance = HasAura(81137) ? 500 : 100;
+    }
+    else if (HitChance > 10000)
+'@),
+    @(@'
+    if (missChance > 60.0f)
+        return 60.0f;
+    return missChance;
+'@, @'
+    if (missChance > 60.0f)
+        return HasAura(81137) ? 95.0f : 60.0f; // Wildcard (patch 55): Lights Out (review batch 152)
+    return missChance;
+'@)
+)
+Edit-B152A 'core/src/server/game/Spells/Spell.cpp' @(
+    , @(@'
+                    if (m_spellInfo->Id != 1842 || (m_targets.GetGOTarget() &&
+'@, @'
+                    // Wildcard (patch 55): the CoA Disarm Trap too (review batch 152).
+                    if ((m_spellInfo->Id != 1842 && m_spellInfo->Id != 1101842) || (m_targets.GetGOTarget() &&
+'@)
+)
+Edit-B152A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    @(@'
+        else if (sSpellMgr->GetSpellTwinSource(m_spellInfo->Id) == 1842 &&
+'@, @'
+        // Wildcard (patch 55): the CoA Disarm Trap too (review batch 152).
+        else if ((sSpellMgr->GetSpellTwinSource(m_spellInfo->Id) == 1842 || m_spellInfo->Id == 1101842) &&
+'@),
+    @(@'
+        uint32 const cloakOfShadows = sSpellMgr->GetSpellTwinSource(triggered_spell_id);
+'@, @'
+        // Wildcard (patch 55): the CoA Cloak of Shadows' removal too (review batch 152).
+        uint32 const cloakOfShadows = triggered_spell_id == 1135729 ? 35729 :
+            sSpellMgr->GetSpellTwinSource(triggered_spell_id);
+'@),
+    @(@'
+                        if (spell->GetAllEffectsMechanicMask() & (1ULL << MECHANIC_BLEED))
+                            return;
+'@, @'
+                        // Wildcard (patch 55): it is kept, the effects after it still go (review batch 152).
+                        if (spell->GetAllEffectsMechanicMask() & (1ULL << MECHANIC_BLEED))
+                        {
+                            ++iter;
+                            continue;
+                        }
+'@)
+)
+Edit-B152A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): the Mystic Enchant Lights Out (81136) answers each Blind that lands (review batch 152). Blind
+// cannot set off procs, so the spell itself does it.
+class spell_wcme_b152a_lights_out : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b152a_lights_out);
+
+    static constexpr uint32 LightsOut = 81136;
+    static constexpr uint32 LightsOutDebuff = 81137;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ LightsOutDebuff });
+    }
+
+    void Confuse()
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (caster && target && target != caster && caster->HasAura(LightsOut))
+            caster->CastSpell(target, LightsOutDebuff, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_b152a_lights_out::Confuse);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b152a_lights_out);
+'@)
+)
+}
+
+# ---- Ability review, batch 152 group B (25 Dec 2026). Its sql/enchants file (472) holds the data half.
+# - Honor Among Thieves: the combo point went to the rogue (the client data targets the caster), where no attack on an
+#   enemy can use it, and took away the points on the enemy. It goes to your target; the stock talent falls back to
+#   the enemy that holds your points, then to the one you fight. The CoA talent uses its own 1 sec lockout (1151699).
+#   The Mystic Enchant shortens either lockout, to 0.5 sec at the least. Critical ticks count: they come in the hit
+#   phase, which is added to the talent's rows when they are loaded, not in the table, so that it cannot go live
+#   without the check that keeps direct hits from counting twice.
+# - Enveloping Shadows: its text says it does not stack with other cuts to area damage taken, and so does the text of
+#   the stock Predatory Instincts and Covering Crown. The larger cut counts; every other cut still multiplies.
+# - Initiative: a stock Syndicate Sniper Shot (hunter family) counts as Ambush for effects that trigger from Ambush.
+# - Filthy Tricks: Shadow Counter uses Shadowstep modifiers, so it gets the shorter cooldown (a script, as the client
+#   does not know that it belongs to Shadowstep).
+Write-Host "Patch: ability review batch 152 group B (Honor Among Thieves, Enveloping Shadows, Initiative, Filthy Tricks)"
+& {
+function Edit-B152B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B152B 'core/src/server/scripts/Spells/spell_rogue.cpp' @(
+    @(@'
+    bool CheckProc(ProcEventInfo& /*eventInfo*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster || caster->HasAura(SPELL_ROGUE_HONOR_AMONG_THIEVES_TRIGGERED))
+            return false;
+'@, @'
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        // Wildcard (patch 55): a spell counts once, when it is finished; a tick, which has no spell of its own, only
+        // comes as a hit (review batch 152).
+        if ((eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_HIT) && eventInfo.GetProcSpell())
+            return false;
+
+        Unit* caster = GetCaster();
+        if (!caster || caster->HasAura(SPELL_ROGUE_HONOR_AMONG_THIEVES_TRIGGERED) || caster->HasAura(1151699))
+            return false;
+'@),
+    @(@'
+    void HandleEffectApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+
+        if (Player* player = caster->ToPlayer())
+            player->CastSpell(static_cast<Unit*>(nullptr), SPELL_ROGUE_HONOR_AMONG_THIEVES_TRIGGERED, true);
+    }
+'@, @'
+    // Wildcard (patch 55): the combo point goes to an enemy, not to the rogue; the CoA talent, which names your current
+    // target, has its own shorter lockout (review batch 152).
+    static constexpr uint32 CoaProc = 1152916;
+    static constexpr uint32 CoaTriggered = 1151699;
+    static constexpr int32 ShortestLockout = 500;
+    static constexpr float ComboRange = 100.0f;
+
+    void HandleEffectApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* caster = GetCaster();
+        Player* player = caster ? caster->ToPlayer() : nullptr;
+        if (!player)
+            return;
+
+        bool const coa = GetId() == CoaProc;
+        Unit* enemy = nullptr;
+        for (Unit* unit : { player->GetSelectedUnit(), coa ? nullptr : player->GetComboTarget(),
+            coa ? nullptr : player->GetVictim() })
+            if (unit && unit != player && unit->IsAlive() && player->IsWithinDistInMap(unit, ComboRange) &&
+                player->IsValidAttackTarget(unit))
+            {
+                enemy = unit;
+                break;
+            }
+        if (!enemy)
+            return;
+
+        uint32 const triggered = coa ? CoaTriggered : uint32(SPELL_ROGUE_HONOR_AMONG_THIEVES_TRIGGERED);
+        player->CastSpell(enemy, triggered, true);
+        if (Aura* lockout = player->GetAura(triggered); lockout && lockout->GetDuration() < ShortestLockout)
+        {
+            lockout->SetMaxDuration(ShortestLockout);
+            lockout->SetDuration(ShortestLockout);
+        }
+    }
+'@)
+)
+Edit-B152B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+    damage = int32(float(damage) * GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, schoolMask));
+'@, @'
+    // Wildcard (patch 55): the stock Enveloping Shadows and Predatory Instincts and Covering Crown do not stack with
+    // similar effects, as their texts say: the larger cut counts (review batch 152).
+    auto const standsAlone = [](uint32 id)
+    {
+        return (id >= 31211 && id <= 31213) || id == 33859 || id == 33866 || id == 33867 ||
+            id == 284007 || id == 978712 || id == 1586219;
+    };
+    float areaTaken = GetTotalAuraMultiplier(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE,
+        [schoolMask, standsAlone](AuraEffect const* effect)
+        {
+            return (effect->GetMiscValue() & schoolMask) && !standsAlone(effect->GetId());
+        });
+    if (int32 const alone = GetMaxNegativeAuraModifier(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE,
+        [schoolMask, standsAlone](AuraEffect const* effect)
+        {
+            return (effect->GetMiscValue() & schoolMask) && standsAlone(effect->GetId());
+        }))
+    {
+        float const aloneTaken = float(100 + alone) / 100.0f;
+        areaTaken = areaTaken > 1.0f ? areaTaken * aloneTaken : std::min(areaTaken, aloneTaken);
+    }
+    damage = int32(float(damage) * areaTaken);
+'@)
+)
+Edit-B152B 'core/src/server/game/Spells/SpellMgr.cpp' @(
+    , @(@'
+        baseProcEntry.SpellPhaseMask     = fields[8].Get<uint32>();
+'@, @'
+        baseProcEntry.SpellPhaseMask     = fields[8].Get<uint32>();
+        // Wildcard (patch 55): Honor Among Thieves counts critical ticks too, which come in the hit phase. Its script
+        // turns away the direct hits; set here so that the one never runs without the other (review batch 152).
+        for (int32 thieves : { 51698, 51700, 51701, 1151698, 1151700, 1151701 })
+            if (spellId == thieves)
+                baseProcEntry.SpellPhaseMask |= PROC_SPELL_PHASE_HIT;
+'@)
+)
+Edit-B152B 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @(
+    , @(@'
+    // Wildcard (patch 55): Stalker's Mark names Carve, whose later ranks have no class flag (review batch 139).
+'@, @'
+    // Wildcard (patch 55): the stock Syndicate Sniper Shot, a hunter spell, uses the modifiers of Ambush, so Initiative
+    // and the like trigger from it (review batch 152).
+    if (GetAuraType() == SPELL_AURA_ADD_TARGET_TRIGGER && m_spellInfo->SpellFamilyName == SPELLFAMILY_ROGUE &&
+        (m_spellInfo->Effects[GetEffIndex()].SpellClassMask[0] & 0x200) &&
+        (spell->Id == 284989 || (spell->Id >= 284997 && spell->Id <= 285005)))
+        return true;
+
+    // Wildcard (patch 55): Stalker's Mark names Carve, whose later ranks have no class flag (review batch 139).
+'@)
+)
+Edit-B152B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): Shadow Counter (273990) uses Shadowstep modifiers: Filthy Tricks shortens its cooldown. The client
+// does not count it as a rogue ability, so the cut is sent to it after the cast (review batch 152 group B).
+class spell_wcme_b152b_shadow_counter_cooldown : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_b152b_shadow_counter_cooldown);
+
+    static constexpr uint32 ShadowstepFlag = 0x200; // second word
+
+    void ShortenCooldown()
+    {
+        Player* player = GetCaster() ? GetCaster()->ToPlayer() : nullptr;
+        if (!player || GetSpell()->IsTriggered())
+            return;
+        int32 change = 0;
+        for (AuraEffect const* effect : player->GetAuraEffectsByType(SPELL_AURA_ADD_FLAT_MODIFIER))
+            if (effect->GetMiscValue() == SPELLMOD_COOLDOWN &&
+                effect->GetSpellInfo()->SpellFamilyName == SPELLFAMILY_ROGUE &&
+                (effect->GetSpellInfo()->Effects[effect->GetEffIndex()].SpellClassMask[1] & ShadowstepFlag))
+                change += effect->GetAmount();
+        if (change < 0)
+            player->ModifySpellCooldown(GetSpellInfo()->Id, change);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_wcme_b152b_shadow_counter_cooldown::ShortenCooldown);
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    RegisterSpellScript(spell_wcme_b152b_shadow_counter_cooldown);
+'@)
+)
+}
