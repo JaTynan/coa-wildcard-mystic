@@ -293,8 +293,8 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
     'Focused Fire (enchant 1135030): all damage +2% while your pet is out');
 -- Bindings to the core's own scripts that we add (files 173, 178, 198, 209, 210, 212, 219, 241, 254, 314, 330, 331,
 -- 332, 333, 334, 337, 338, 340, 342, 345, 346, 347, 352, 353, 379, 406, 416, 417, 418, 420, 421, 422, 423, 424, 425,
--- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454 and
--- 455), listed in wcme_owned as core_script.
+-- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455 and
+-- 456), listed in wcme_owned as core_script.
 DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'spell_dru_predatory_strikes', 'aura_wildcard_waking_nightmare', 'spell_dk_death_coil', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
@@ -432,6 +432,9 @@ UPDATE `coa_mystic_enchant_proc` SET `chance` = 100 WHERE `enchant_spell` = 2834
 UPDATE `coa_mystic_enchant_proc` SET `chance` = 100 WHERE `enchant_spell` = 283053 AND `effect` = 1 AND `rule` = 0;
 -- Core rule rows that file 446 narrows (Natural Penance, Nature's Flow: direct critical heals), put back as the core ships them.
 UPDATE `coa_mystic_enchant_proc` SET `event` = 'critical_heal', `school_mask` = 8, `spells` = '', `conditions` = '' WHERE `enchant_spell` IN (274947, 285219) AND `effect` = 0 AND `rule` = 0;
+-- Core rule rows that file 456 narrows (Blooming Power: Nature's Grace only if known), put back as the core ships them.
+UPDATE `coa_mystic_enchant_proc` SET `requires_aura` = '' WHERE `enchant_spell` IN (272216, 1570130) AND `effect` = 1 AND
+    `rule` = 0;
 -- Core rule row that file 406 narrows (Field Surgeon: heals that restore health), put back as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 281949 AND `effect` = 1 AND `rule` = 0;
 -- Core proc rows that file 346 replaces (Hastened Strikes, auto attacks only; Eclipse, as the core's talent data
@@ -680,6 +683,12 @@ INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap
     `comments`) VALUES
 (60089,0,0,0.15,0,'Druid - Faerie Fire (feral),\n damage'),
 (1160089,0,0,0.05,0,'Warcraft Reborn Druid - Faerie Fire (Feral)');
+-- Core proc rows that file 456 replaces (Natural Perfection chains -33881 and -1133881), with the core's values.
+REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-33881, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x0, 0x2, 0x0, 0, 0, 0, 0, 0),
+(-1133881, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x0, 0x2, 0x0, 0, 0, 0, 0, 0);
 -- Core rows that file 417 replaces (Lock and Load chain -56342; Explosive Shot's damage 53352), put back as the core
 -- ships them.
 REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
@@ -807,3 +816,21 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
     `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (-1157878, 0, 0, 0, 0, 0, 0, 1, 0, 16, 0, 0, 0, 0, 0, 0),
 (-57878, 0, 0, 0, 0, 0, 0, 1, 0, 16, 0, 0, 0, 0, 0, 0);
+-- Core rows that file 456 replaces (Glyph of Remove Curse 56364; the CoA Regrowths), put back as the core ships them.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(56364, 0, 3, 0, 16777216, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0);
+INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(1108936, 0.3, 0.1878, 0, 0, 'Druid - Regrowth'),
+(1108938, 0.3, 0.1878, 0, 0, 'Druid - Regrowth'),
+(1108939, 0.3, 0.1878, 0, 0, 'Druid - Regrowth'),
+(1108940, 0.3, 0.1878, 0, 0, 'Druid - Regrowth'),
+(1108941, 0.3, 0.1878, 0, 0, 'Druid - Regrowth'),
+(1109750, 0.3, 0.1878, 0, 0, 'Druid - Regrowth'),
+(1109856, 0.3, 0.1878, 0, 0, 'Druid - Regrowth'),
+(1109857, 0.3, 0.1878, 0, 0, 'Druid - Regrowth'),
+(1109858, 0.3, 0.1878, 0, 0, 'Druid - Regrowth'),
+(1126980, 0.3, 0.1878, 0, 0, 'Druid - Regrowth'),
+(1148442, 0.3, 0.1878, 0, 0, 'Druid - Regrowth'),
+(1148443, 0.3, 0.1878, 0, 0, 'Druid - Regrowth');

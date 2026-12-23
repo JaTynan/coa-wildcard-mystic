@@ -104,7 +104,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118051,Glyph of Innervate,Uncommon,202612,needs-code,other placeholder,live,linked to working twin,54832,001-twin-links.sql,,
 118126,Glyph of Mana Tide,Uncommon,202638,needs-code,other placeholder,live,linked to twin; twin given proc settings (spell_proc): fires when Mana Tide Totem is cast,55441,005-twin-procs.sql,,
 118791,Glyph of Shadowflame,Uncommon,202907,needs-code,other placeholder,live,linked to working twin,63310,001-twin-links.sql,,
-118033,Glyph of Swiftmend,Uncommon,202603,needs-code,other placeholder,live,linked to working twin,54824,003-twin-links-close.sql,,
+118033,Glyph of Swiftmend,Uncommon,202603,needs-code,other placeholder,live,own effect; no longer linked to its twin,,456-review-batch136.sql,,
 978226,Knight of the Eclipse,Legendary,1178691,needs-code,other placeholder,unverified,linked to working twin,274526,003-twin-links-close.sql; 435-review-batch115.sql,,review batch 115: Astral Flare and Astral Plasma get the bonus against monsters
 282353,Lunar Spirits,Epic,201876,needs-code,other placeholder,unverified,review batch 27: Arcane Missiles on a target with your Moonfire puts 282358 on up to 5 enemies within 10 yd (tooltip coefficients); twin link 84535 removed; needs the build,,004-twin-links-dedup.sql; 346-review-batch27.sql; patches/55-talent-fixes.ps1,,
 81455,Pious Strikes,Epic,1176043,needs-code,other placeholder,live,linked to working twin,282014,003-twin-links-close.sql,,
@@ -463,7 +463,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 983070,Blood for the Blood God,Legendary,132646,needs-code,proc on a placeholder,unverified,,,430-review-batch111.sql; 455-review-batch135.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 111: reaches the elemental Rakes too; review batch 135: review batch 135: Bathe in Blood raises every bleed, CoA copies included"
 275398,Critical Time,Rare,202939,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1556015,Esoteric Power,Epic,200724,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1317061,Furor,Rare,1013758,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+1317061,Furor,Rare,1013758,needs-code,proc on a placeholder,working (audit),,,456-review-batch136.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 136: review batch 136: checked, works"
 979765,Hot Hands,Legendary,1178755,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1319573,Improved Mend Pet,Rare,1013813,needs-code,proc on a placeholder,unverified,review batch 97: cleanses the pet too (50% per Mend Pet tick),,416-review-batch97.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1329444,Magic Absorption,Rare,1013861,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -579,7 +579,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118230,Glyph of Smite,Uncommon,202672,needs-code,modifier on a placeholder,broken,,,,,
 56250,Glyph of Succubus,Rare,554099,needs-code,modifier on a placeholder,broken,,,,,
 118297,Glyph of Succubus,Uncommon,202744,needs-code,modifier on a placeholder,broken,,,,,
-1571663,Glyph of Surge of Light,Rare,1013904,needs-code,modifier on a placeholder,broken,,,,,
+1571663,Glyph of Surge of Light,Rare,1013904,needs-code,modifier on a placeholder,unverified,,,456-review-batch136.sql,,review batch 136: review batch 136: Flash Heal bonus reached only heals on yourself; fixed (needs the build)
 56247,Glyph of Voidwalker,Rare,554096,needs-code,modifier on a placeholder,broken,,,,,
 81453,Group Think,Epic,1176042,needs-code,modifier on a placeholder,unverified,review batch 89: Raise Dead ghoul counts too (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 282009,Group Think,Uncommon,202006,needs-code,modifier on a placeholder,unverified,review batch 89: Raise Dead ghoul counts too (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
@@ -717,7 +717,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1347231,Fel Synergy,Rare,1013913,needs-code,proc on a placeholder,unverified,,,423-review-batch104.sql,,"review batch 104: fixed, awaiting an in-game test"
 1324866,Feral Swiftness,Rare,1013843,needs-code,proc on a placeholder,unverified,"review batch 36: CoA Feral Swiftness script now bound to the stock forms too, dodge passives no-stack group 2190014, dodge only in Cat/Bear/Dire Bear; needs the build",,355-review-batch36.sql; patches/55-talent-fixes.ps1,,
 84382,Fire and Ice,Epic,1176093,needs-code,proc on a placeholder,broken,,,,,
-1180150,Flourishing Nature,Epic,200798,needs-code,proc on a placeholder,broken,,,,,
+1180150,Flourishing Nature,Epic,200798,needs-code,proc on a placeholder,unverified,,,456-review-batch136.sql,,review batch 136: review batch 136: was dead; C++ (needs the build)
 1335030,Focused Fire,Rare,1013900,needs-code,proc on a placeholder,unverified,"review batch 97: 2% damage once, not twice; idle while the talent is known",,416-review-batch97.sql,,
 58367,Glyph of Execution,Rare,554172,needs-code,proc on a placeholder,broken,,,,,
 118525,Glyph of Execution,Uncommon,202817,needs-code,proc on a placeholder,broken,,,,,
@@ -1313,7 +1313,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 90147,Quick Ghost Wolf,Uncommon,1176783,missing,,live (after restart),"new spell: casting time of Ghost Wolf, 1%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 90150,Concentrated Ghost Wolf,Uncommon,1176784,missing,,live (after restart),"new spell: mana cost of Ghost Wolf, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 90174,Hasty Bloodrage,Uncommon,1176785,missing,,live (after restart),"new spell: cooldown of Bloodrage, 3 sec",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-90202,Concentrated Remove Curse,Uncommon,1176786,missing,,live (after restart),"new spell: mana cost of Remove Curse, 5%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
+90202,Concentrated Remove Curse,Uncommon,1176786,missing,,unverified,"new spell: mana cost of Remove Curse, 5%",,009-missing-modifiers.sql; 456-review-batch136.sql,,"spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; review batch 136: review batch 136: names 475, 1100475, 2782 and 1102782 (its class mask was in the wrong column)"
 90217,Powerful Holy Wrath,Uncommon,1176787,missing,,live,"new spell, named targets: damage of Holy Wrath, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 90222,Critical Holy Wrath,Uncommon,1176789,missing,,live,"new spell, named targets: critical strike chance of Holy Wrath, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 90226,Hasty Holy Wrath,Uncommon,1176790,missing,,live,"new spell, named targets: cooldown of Holy Wrath, 1.5 sec",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
@@ -2362,8 +2362,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 284252,Bloody Maelstrom,Epic,202156,scripted,,unverified,,,445-review-batch125.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others"
 272214,Blooming Growth,Epic,200818,standard,,live (after restart),script: critical Regrowth spreads its heal over time to 3 party members (patch 55),,179-talent-code-showcase-3.sql,,needs the build with patch 55 batch 3; before it the proc fired on every helpful spell with a 6-per-tick placeholder heal
 965280,Blooming Growth,Legendary,1178474,standard,,working (audit),,,,,
-1570130,Blooming Power,Epic,200529,standard,,working (audit),,,,,
-272216,Blooming Power,Uncommon,200814,standard,,working (audit),,,,,
+1570130,Blooming Power,Epic,200529,standard,,unverified,,,456-review-batch136.sql,,review batch 136: review batch 136: Blooming Power: stock Swiftmend added; Nature's Grace only if known
+272216,Blooming Power,Uncommon,200814,standard,,unverified,,,456-review-batch136.sql,,review batch 136: review batch 136: Blooming Power: CoA Swiftmend added; Nature's Grace only if known
 852279,Blooming Shot,Rare,404739,teaches-ok,,working (audit),,,,,
 958872,Blunt Force Trauma,Epic,1175914,standard,,working (audit),,,,,
 283508,Blunt Force Trauma,Epic,201906,standard,,working (audit),,,,,
@@ -2824,7 +2824,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84531,Deranged Druid,Legendary,1176117,standard,,working (audit),,,,,
 1568216,Deranged Druid,Legendary,200888,standard,,working (audit),,,,,
 410402,Desecration,Rare,132078,standard,,working (audit),,,,,
-1581832,Desperation,Epic,201142,standard,,working (audit),,,,,
+1581832,Desperation,Epic,201142,standard,,unverified,,,456-review-batch136.sql,,review batch 136: review batch 136: direct heals named the wrong player to the rule; fixed (needs the build)
 850171,Destabilize Time,Epic,405128,teaches-ok,,unverified,,,438-review-batch118.sql,,review batch 118: recast keeps the stacks
 1134964,Destruction Mastery,Legendary,1013875,standard,,working (audit),,,,,
 1317918,Destructive Reach,Rare,1013773,standard,,working (audit),,,,,
@@ -3054,7 +3054,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 916043,Earth's Grasp,Rare,1175724,standard,,working (audit),,,,,
 1316130,Earth's Grasp,Rare,1013714,standard,,working (audit),,,,,
 852388,Earthborer Acid,Rare,404848,teaches-ok,,working (audit),,,,,
-1180410,Earthen Grace,Epic,201473,standard,,working (audit),,,,,
+1180410,Earthen Grace,Epic,201473,standard,,unverified,,,456-review-batch136.sql,,review batch 136: review batch 136: direct heals named the wrong player to the rule; fixed (needs the build)
 1134980,Earthen Guardian Mastery,Legendary,200130,standard,,working (audit),,,,,
 1582842,Earthen Power Well,Rare,201170,standard,,unverified,,,454-review-batch134.sql,,"review batch 134: review batch 134: every damaging Nature cast counts, one roll per cast; the free cast pays for one spell"
 1182002,Earthen Spike,Epic,200097,standard,,working (audit),,,,,
@@ -3281,8 +3281,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 282057,Evergreen,Epic,202015,standard,,unverified,,,439-review-batch119.sql,,review batch 119: renews your own Lifebloom at any rank (build)
 281571,Everlasting Fire,Epic,201664,standard,,unverified,,,439-review-batch119.sql,,review batch 119: counts Exorcist's Slash (build)
 81306,Everlasting Summons,Epic,1176004,standard,,working (audit),,,,,
-415012,Everliving,Epic,1178405,standard,,working (audit),,,,,
-1583698,Everliving,Epic,201184,standard,,working (audit),,,,,
+415012,Everliving,Epic,1178405,standard,,unverified,,,456-review-batch136.sql,,"review batch 136: Everliving: was dead; stacks by rule, use by C++ (batch 136, needs the build)"
+1583698,Everliving,Epic,201184,standard,,unverified,,,456-review-batch136.sql,,"review batch 136: Everliving: any heal; stacks only while Swiftmend is ready and spent by it (batch 136, needs the build)"
 966055,Everliving Spirit,Uncommon,1178540,standard,,working (audit),,,,,
 953308,Evoker,Legendary,1178427,standard,,working (audit),,,,,
 1398216,Execution Sentence,Legendary,200116,teaches-ok,,unverified,"review batch 99: final burst, 20% of your damage stored and released, half Judgement cooldown on the target; needs the build",,418-review-batch99.sql; patches/55-talent-fixes.ps1,,
@@ -4308,7 +4308,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1590509,Hazardous Escape,Epic,201329,standard,,working (audit),,,,,
 1315012,Healing Focus,Rare,1013696,standard,,working (audit),,,,,
 1316232,Healing Focus,Rare,1013724,standard,,working (audit),,,,,
-81403,Healing Garden,Epic,1176023,standard,,working (audit),,,,,
+81403,Healing Garden,Epic,1176023,standard,,unverified,,,456-review-batch136.sql,,review batch 136: review batch 136: was dead; Chain Heal and Lesser Healing Wave add 1 sec to your three heals over time
 281921,Healing Garden,Epic,201984,standard,,working (audit),,,,,
 1329191,Healing Grace,Rare,1013859,standard,,working (audit),,,,,
 920237,Healing Light,Rare,1175802,standard,,working (audit),,,,,
@@ -4825,8 +4825,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1570716,Natural Energy,Epic,200557,standard,,working (audit),,,,,
 274947,Natural Penance,Epic,201121,standard,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: direct heals only; every Penance is shortened
 916833,Natural Shapeshifter,Rare,1175738,standard,,working (audit),,,,,
-1316835,Natural Shapeshifter,Rare,1013743,standard,,working (audit),,,,,
-954038,Natural Synergy,Epic,1178432,standard,,working (audit),,,,,
+1316835,Natural Shapeshifter,Rare,1013743,standard,,unverified,,,456-review-batch136.sql,,review batch 136: no longer runs out after 6 sec; Aquatic Form too
+954038,Natural Synergy,Epic,1178432,standard,,unverified,,,456-review-batch136.sql,,review batch 136: review batch 136: was dead; stacks from shaman heals; critical Regrowth ticks on your Earth Shield target need the build
 283325,Natural Synergy,Epic,201655,standard,,working (audit),,,,,
 417804,Natural Zeal,Epic,1234934,standard,,unverified,,,442-review-batch122.sql; 446-review-batch126.sql,,"review batch 122: had no rule or proc settings; now has its cooldown cuts, stacks and both buffs (file 442); review batch 126: review batch 126: also works with the Reborn druid Nature's Swiftness (1117116)"
 283157,Natural Zeal,Epic,201700,standard,,working (audit),,,,,
@@ -4845,7 +4845,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1335364,Nature's Majesty,Rare,1013901,standard,,working (audit),,,453-review-batch133.sql,,"review batch 133: review batch 133: works; text now names Starsurge, as the talent does"
 1316820,Nature's Reach,Rare,1013741,standard,,working (audit),,,,,
 1357865,Nature's Splendor,Rare,1013971,standard,,working (audit),,,,,
-1418500,Nature's Synthesis,Epic,1013600,standard,,working (audit),,,,,
+1418500,Nature's Synthesis,Epic,1013600,standard,,unverified,,,456-review-batch136.sql,,review batch 136: review batch 136: direct heals named the wrong player to the rule; fixed (needs the build)
 418500,Nature's Synthesis,Rare,1178407,standard,,working (audit),,,,,
 782902,Necrotic Aimed Shot,Rare,455775,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782858,Necrotic Ambush,Rare,455753,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
@@ -5311,7 +5311,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81525,Refilling the Well,Epic,1176070,standard,,unverified,,,447-review-batch127.sql,,"review batch 127: review batch 127: did nothing, now cuts Lightwell by 3 sec"
 1582124,Refilling the Well,Epic,201148,standard,,unverified,,,447-review-batch127.sql,,"review batch 127: review batch 127: counts all direct Holy heals, both Lightwells; 5 more heals with the build"
 282128,Refilling the Well,Uncommon,202022,standard,,unverified,,,447-review-batch127.sql,,"review batch 127: review batch 127: cuts the CoA Lightwell too, once per heal"
-277620,Rejuvenating Swiftness,Epic,202110,standard,,working (audit),,,,,
+277620,Rejuvenating Swiftness,Epic,202110,standard,,unverified,,,456-review-batch136.sql,,review batch 136: Rejuvenating Swiftness: CoA Swiftmend added (batch 136)
 1180620,Relentless Fury,Epic,201524,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: Heroic Strike and Cleave damage part works now, did nothing before"
 81465,Relentless Laceration,Epic,1176044,standard,,unverified,review batch 51: extra Lacerate stacks live; with the build the bleed is hastened by melee haste instead of spell haste,,patches/55-talent-fixes.ps1,,
 1581667,Relentless Laceration,Epic,201133,standard,,unverified,review batch 51: not offered to Heroes (class mask 1024); left alone,,,,
@@ -5898,7 +5898,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1587301,Sword and Thunder,Epic,201395,standard,,unverified,,,433-review-batch113.sql; 435-review-batch115.sql; 449-review-batch129.sql,,review batch 113: counts the elemental Revenges; review batch 115: counts Blind Revenge; review batch 129: review batch 129: counts abilities that use Devastate or Revenge modifiers; one free Thunder Clap
 284435,Sword and Thunder,Epic,202292,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 433-review-batch113.sql; 435-review-batch115.sql; 449-review-batch129.sql,,review batch 113: counts the elemental Revenges; review batch 115: counts Blind Revenge; review batch 129: review batch 129: counts abilities that use Devastate or Revenge modifiers; one free Thunder Clap
 1590816,Sword of Vengeance,Epic,201371,standard,,working (audit),,,,,
-1180790,Symbiotic Nature,Epic,201546,standard,,working (audit),,,,,
+1180790,Symbiotic Nature,Epic,201546,standard,,unverified,,,456-review-batch136.sql,,"review batch 136: review batch 136: was dead; 20% each way by bonus rules, direct heal needs the build"
 983504,Symbiotic Serendipity,Epic,134866,standard,,unverified,,,449-review-batch129.sql,,review batch 129: review batch 129: works (Chain Heal and Healing Rain discount needs the build)
 285248,Symbiotic Serendipity,Rare,201761,standard,,working (audit),,,,,
 852269,Synchronize,Rare,404729,teaches-ok,,working (audit),,,,,

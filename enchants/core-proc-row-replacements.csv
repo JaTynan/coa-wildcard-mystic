@@ -147,3 +147,6 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -1149223,Dirge CoA copy (ranks 1-2),0x0,0,0x0,0,100,"replaced 24 Dec (file 452): Obliterate no longer counts, as the text names three strikes; restored by 000-reset",
 -1157878,Natural Reaction,0x0,0,0x0,0,100,"replaced 25 Dec (file 454): reason in that file; restored by 000-reset",
 -57878,Natural Reaction,0x0,0,0x0,0,100,"replaced 25 Dec (file 454): reason in that file; restored by 000-reset",
+-33881,Natural Perfection,0x0,0,0x0,0,100,"replaced 25 Dec (file 456): reason in that file; restored by 000-reset",
+-1133881,Natural Perfection,0x0,0,0x0,0,100,"replaced 25 Dec (file 456): reason in that file; restored by 000-reset",
+56364,Glyph of Remove Curse,0x0,0,0x15550,0,100,"replaced 25 Dec (file 456): reason in that file; restored by 000-reset",
