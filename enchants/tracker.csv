@@ -2575,7 +2575,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 275093,Crimson Claws,Epic,201147,standard,,working (audit),,,,,
 273531,Crimson Defense,Epic,200965,standard,,unverified,block-only row + stack spender (review batch 41),,359-review-batch41.sql,,
 1572131,Crimson Defense,Legendary,200623,standard,,working (audit),,,,,
-1398214,Crimson Hunger,Legendary,200114,standard,,working (audit),,,,,
+1398214,Crimson Hunger,Legendary,200114,standard,,unverified,,,470-review-batch150.sql,,review batch 150: Wound Poison ranks 2 to 7 set it off too
 288950,Crimson Ward,Uncommon,404435,standard,,working (audit),,,,,
 850205,Crippling Shot,Epic,405201,teaches-ok,,working (audit),,,,,
 1585634,Critical Cycles,Epic,201044,scripted,,working (audit),,,,,
@@ -3490,7 +3490,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 781018,Fighter's Whirlwind,Rare,455014,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781012,Fighter's Wing Clip,Rare,455011,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781166,Fighter's Wrath,Rare,455087,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
-931234,Find Weakness,Rare,1175833,standard,,working (audit),,,,,
+931234,Find Weakness,Rare,1175833,standard,,unverified,,,470-review-batch150.sql,,"review batch 150: all rogue abilities, periodic part 2%"
 978208,Fingers of Death,Legendary,1178678,standard,,unverified,review batch 63: Fingers of Death now comes with Fingers of Frost only through spell_wcme_b63b_fingers_of_frost for holders of this enchant (the talent no longer grants it to everyone); none from the talent between the restart and the build,,381-review-batch63.sql; patches/55-talent-fixes.ps1,,
 944543,Fingers of Frost,Rare,1175868,standard,,working (audit),,,,,
 271317,Fingers of Light,Epic,200721,standard,,unverified,,,440-review-batch120.sql,,review batch 120: stacks used up by Reborn Fingers of Frost
@@ -4465,7 +4465,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1320140,Improved Devotion Aura,Rare,1013824,standard,,unverified,review batch 64: healing bonus now through 1163514 under any of your paladin auras (was only under the CoA Devotion Aura); idle while the talent is known; needs the build,,382-review-batch64.sql; patches/55-talent-fixes.ps1,,
 963625,Improved Devouring Plague,Rare,1178458,standard,,working (audit),,,,,
 914162,Improved Eviscerate,Rare,1175701,standard,,working (audit),,,,,
-1314164,Improved Eviscerate,Rare,1013681,standard,,working (audit),,,,,
+1314164,Improved Eviscerate,Rare,1013681,standard,,unverified,,,470-review-batch150.sql,,review batch 150: Disembowel gains the 20% too
 920502,Improved Execute,Rare,1175809,standard,,working (audit),,,,,
 1320503,Improved Execute,Rare,1013840,standard,,working (audit),,,,,
 914168,Improved Expose Armor,Rare,1175703,standard,,working (audit),,,,,
@@ -4510,8 +4510,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 935446,Improved Mortal Strike,Rare,1175865,standard,,working (audit),,,,,
 912290,Improved Overpower,Rare,1175678,standard,,working (audit),,,,,
 1312963,Improved Overpower,Rare,1013652,standard,,working (audit),,,,,
-914113,Improved Poisons,Rare,1175699,standard,,working (audit),,,,,
-1314117,Improved Poisons,Rare,1013676,standard,,working (audit),,,,,
+914113,Improved Poisons,Rare,1175699,standard,,unverified,,,470-review-batch150.sql,,review batch 150: the Instant Poison half works with the CoA Instant Poison
+1314117,Improved Poisons,Rare,1013676,standard,,unverified,,,470-review-batch150.sql,,review batch 150: the Instant Poison half works with the CoA Instant Poison
 1314767,Improved Power Word: Fortitude,Rare,1013685,standard,,working (audit),,,,,
 914748,Improved Power Word: Shield,Rare,1175709,standard,,working (audit),,,,,
 1314769,Improved Power Word: Shield,Rare,1013686,standard,,working (audit),,,,,
@@ -4726,7 +4726,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 932477,Malediction,Rare,1175843,standard,,working (audit),,,,,
 850183,Malediction,Epic,405001,teaches-ok,,unverified,"review batch 49: DoT takes 10% SP and 6.5% AP per tick; with the build its 20% covers only the next 5 direct spell hits from you, your pets or guardians",,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 271400,Maledictive Assault,Epic,200734,standard,,live (after restart),aura link: companion 271399 while Nightfall or Backlash is up,,172-showcase-sundering-maledictive.sql,,
-1314142,Malice,Rare,1013678,standard,,working (audit),,,,,
+1314142,Malice,Rare,1013678,standard,,unverified,,,470-review-batch150.sql,,review batch 150: spell critical strike chance too
 982026,Malicious Shot,Rare,1178797,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Sinister Strike against targets with your Concussive Shot
 81303,Mana Leech,Epic,1176003,standard,,working (audit),,,,,
 281766,Mana Leech,Epic,201974,standard,,working (audit),,,,,
@@ -4822,7 +4822,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84741,Natural Aberrator,Epic,1176243,standard,,working (audit),,,,,
 84539,Natural Born Fighter,Rare,1176122,standard,,working (audit),,,,,
 101279,Natural Disaster,Uncommon,1178386,standard,,working (audit),,,,,
-1570716,Natural Energy,Epic,200557,standard,,working (audit),,,,,
+1570716,Natural Energy,Epic,200557,standard,,unverified,,,470-review-batch150.sql,,review batch 150: the stock Envenom counts too
 274947,Natural Penance,Epic,201121,standard,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: direct heals only; every Penance is shortened
 916833,Natural Shapeshifter,Rare,1175738,standard,,working (audit),,,,,
 1316835,Natural Shapeshifter,Rare,1013743,standard,,unverified,,,456-review-batch136.sql,,review batch 136: no longer runs out after 6 sec; Aquatic Form too
@@ -5381,7 +5381,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850160,Runic Hurricane,Epic,405070,teaches-ok,,working (audit),,,,,
 288821,Runic Maelstrom,Uncommon,404423,standard,,unverified,,,445-review-batch125.sql; 447-review-batch127.sql,,review batch 125: Lava Burst and other spells that use up five stacks count; Fuego and Arctis count with the mage buff; review batch 127: review batch 127: all versions of Maelstrom Weapon and its spells count
 979751,Rush of Blood,Epic,1178747,standard,,working (audit),,,,,
-284354,Rush of Blood,Epic,202168,standard,,working (audit),,,,,
+284354,Rush of Blood,Epic,202168,standard,,unverified,,,470-review-batch150.sql,,review batch 150: the CoA Ambush uses up the buff too
 983556,Rushed Judgement,Epic,100078,standard,,working (audit),,,,,
 1314161,Ruthlessness,Rare,1013680,standard,,working (audit),,,,,
 998810,Sacred Conduction,Epic,404182,standard,,unverified,review batch 52: the stacks raise only Lightning Bolt and Chain Lightning, Lightning Overload copies included (after a restart); with the build new stacks no longer refresh the duration,,370-review-batch52.sql; patches/55-talent-fixes.ps1,,
@@ -6207,8 +6207,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 914983,Vigor,Rare,1175715,standard,,working (audit),,,,,
 1314983,Vigor,Rare,1013694,standard,,working (audit),,,,,
 84711,Viking,Epic,1176228,standard,,working (audit),,,,,
-916513,Vile Poisons,Rare,1175735,standard,,working (audit),,,,,
-1316515,Vile Poisons,Rare,1013735,standard,,working (audit),,,,,
+916513,Vile Poisons,Rare,1175735,standard,,unverified,,,470-review-batch150.sql,,"review batch 150: Kingsbane, Poison Nova, Poison Bomb, Viper Poison and Cobra Venom count"
+1316515,Vile Poisons,Rare,1013735,standard,,unverified,,,470-review-batch150.sql,,"review batch 150: Poison Nova, Poison Bomb, Viper Poison and Cobra Venom count"
 1326016,Vindication,Rare,1013848,standard,,working (audit),,,,,
 850211,Viper's Bite,Epic,405208,teaches-ok,,unverified,review batch 57: with the build the taught spell's strikes add their bleed and poison bonus strikes,,375-review-batch57.sql; patches/55-talent-fixes.ps1,,
 288985,Virulent Dominion,Uncommon,202935,standard,,working (audit),,,,,

@@ -843,3 +843,16 @@ def shadowform_buff_text(client_text):
 
 TEXTS.update({spell: {170: shadow_protection_group_text} for spell in (976, 10957, 10958, 25433, 48169)})
 TEXTS[15473] = {170: shadowform_threat_text, 187: shadowform_buff_text}
+
+# Review batch 150 group A.
+# CoA Ambush: its damage bonus is multiplied by its 319 percent weapon damage, the text multiplied it by 2.75.
+
+
+def coa_ambush_bonus(client_text):
+    return replace_once(client_text, '${$m1*2.75}', '${$m1*3.19}')
+
+
+TEXTS.update({spell: {170: coa_ambush_bonus} for spell in (
+    1108676, 1108724, 1108725, 1111267, 1111268, 1111269, 1127441, 1148689, 1148690, 1148691)})
+
+# Review batch 150 group B: no text changes.

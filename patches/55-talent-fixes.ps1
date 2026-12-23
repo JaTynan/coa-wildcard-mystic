@@ -60471,3 +60471,271 @@ void AddSC_AscensionAdventurerCache()
 '@)
 )
 }
+
+# ---- Ability review, batch 150 group A (25 Dec 2026). Its sql/enchants file (470) holds the data half.
+# - Void-touched Mind: rank 3's bonus also works with the CoA Void Eruption, whose buff is 2110185. Its 3% per Mind Flay
+#   tick (833216) was a spell modifier, which only counts when a spell is cast; it now raises every priest Shadow tick
+#   while it lasts, like Void Eruption's own 20%, so 833216 is a plain counter from here on.
+# - Envenom: the attack and spell power share follows the Deadly Poison doses it finds, as its text lists them, and not
+#   the combo points spent.
+Write-Host "Patch: ability review batch 150 group A (Void-touched Mind, Envenom)"
+& {
+function Edit-B150A([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B150A 'core/src/server/coa/AscensionHeroPriest.cpp' @(
+    @(@'
+    VoidEruptionBuff      = 760185,
+'@, @'
+    VoidEruptionBuff      = 760185,
+    VoidEruptionCoaBuff   = 2110185, // Wildcard (patch 55): review batch 150
+'@),
+    @(@'
+        if (!spellInfo || !GetTarget()->HasAura(VoidEruptionBuff))
+            return false;
+'@, @'
+        // Wildcard (patch 55): the CoA Void Eruption counts too (review batch 150).
+        if (!spellInfo || (!GetTarget()->HasAura(VoidEruptionBuff) && !GetTarget()->HasAura(VoidEruptionCoaBuff)))
+            return false;
+'@),
+    @(@'
+        GetTarget()->RemoveAurasDueToSpell(VoidTouchedStack);
+    }
+'@, @'
+        if (!GetTarget()->HasAura(VoidEruptionCoaBuff))
+            GetTarget()->RemoveAurasDueToSpell(VoidTouchedStack);
+    }
+'@),
+    @(@'
+void ApplyAscensionHeroPriestContracts(SpellInfo* spellInfo)
+{
+'@, @'
+// Wildcard (patch 55): the CoA Void Eruption's buff ends the Mind Flay stacks too (review batch 150).
+class spell_wcme_b150a_void_touched_end : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_b150a_void_touched_end);
+
+    void AfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (!GetTarget()->HasAura(VoidEruptionBuff))
+            GetTarget()->RemoveAurasDueToSpell(VoidTouchedStack);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_wcme_b150a_void_touched_end::AfterRemove, EFFECT_0,
+            SPELL_AURA_ANY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+void ApplyAscensionHeroPriestContracts(SpellInfo* spellInfo)
+{
+    // Wildcard (patch 55): a counter only, read at every tick (patch 55's batch 59 group A hook; review batch 150).
+    if (spellInfo->Id == VoidTouchedStack)
+        spellInfo->Effects[EFFECT_0].ApplyAuraName = SPELL_AURA_DUMMY;
+'@),
+    @(@'
+    RegisterSpellScript(aura_hero_priest_void_eruption_buff);
+'@, @'
+    RegisterSpellScript(aura_hero_priest_void_eruption_buff);
+    RegisterSpellScript(spell_wcme_b150a_void_touched_end);
+'@)
+)
+Edit-B150A 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    @(@'
+static constexpr uint32 VoidPower = 760185;
+'@, @'
+static constexpr uint32 VoidPower = 760185;
+static constexpr uint32 VoidTouchedStacks = 833216;
+'@),
+    @(@'
+        if (AuraEffect const* power = attacker->GetAuraEffect(WcmeB59A::VoidPower, EFFECT_2, attacker->GetGUID()))
+            if (power->GetAmount() > 0)
+                damage = uint32(std::min<int64>(UINT32_MAX, int64(damage) * (100 + power->GetAmount()) / 100));
+'@, @'
+        int32 bonusPct = 0;
+        if (AuraEffect const* power = attacker->GetAuraEffect(WcmeB59A::VoidPower, EFFECT_2, attacker->GetGUID()))
+            bonusPct = std::max(0, power->GetAmount());
+        // Void-touched Mind adds its 3% per Mind Flay tick to that (review batch 150).
+        if (AuraEffect const* stacks = attacker->GetAuraEffect(WcmeB59A::VoidTouchedStacks, EFFECT_0,
+            attacker->GetGUID()))
+            bonusPct += std::max(0, stacks->GetAmount());
+        if (bonusPct)
+            damage = uint32(std::min<int64>(UINT32_MAX, int64(damage) * (100 + bonusPct) / 100));
+'@)
+)
+Edit-B150A 'core/src/server/game/Spells/SpellEffects.cpp' @(
+    , @(@'
+                                    if (m_spellInfo->HasComboPointPowerBonus(effIndex))
+                                        damage += m_spellInfo->GetComboPointPowerBonus(m_caster, effIndex, combo);
+                                    else
+                                        damage += int32(player->GetTotalAttackPowerValue(BASE_ATTACK) * 0.09f * combo);
+'@, @'
+                                    // Wildcard (patch 55): by dose, as the text lists it (review batch 150).
+                                    if (m_spellInfo->HasComboPointPowerBonus(effIndex))
+                                        damage += m_spellInfo->GetComboPointPowerBonus(m_caster, effIndex, doses);
+                                    else
+                                        damage += int32(player->GetTotalAttackPowerValue(BASE_ATTACK) * 0.09f * doses);
+'@)
+)
+}
+
+# ---- Ability review, batch 150 group B (25 Dec 2026). Its sql/enchants file (470) holds the data half.
+# - Turn the Tables: its crit bonus reaches every harmful ability that awards combo points, of any class. The class
+#   flags left out Kingsbane, Gloomblade and every other class's (cat Mangle, Serpent Strike and others by name).
+# - Quick Recovery: the refund reaches every rogue finishing move (stock) or every finishing move (CoA).
+# - Vile Poisons: Poison Nova, the Poison Bomb burst, Viper Poison and Cobra Venom count; they carry no usable class flag.
+# - CoA Shiv always applies the off-hand poison and that poison cannot crit, like the stock Shiv. The CoA Instant
+#   and Wound Poisons no longer land on every hit (file 470), so this is needed.
+Write-Host "Patch: ability review batch 150 group B (Turn the Tables, Quick Recovery, Vile Poisons, Shiv)"
+& {
+function Edit-B150B([string]$file, [array]$pairs) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    foreach ($pair in $pairs) {
+        $anchor = $pair[0].Replace("`r`n", "`n")
+        $replacement = $pair[1].Replace("`r`n", "`n")
+        if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) {
+            throw "Core changed: $file has no single: $($anchor.Trim().Split("`n")[0])"
+        }
+        $text = $text.Replace($anchor, $replacement)
+    }
+    Set-Content $file $text -NoNewline
+}
+Edit-B150B 'core/src/server/game/Entities/Player/Player.cpp' @(
+    , @(@'
+            if (FindCurrentSpellBySpellId(5938) && e_slot == TEMP_ENCHANTMENT_SLOT)
+'@, @'
+            // Wildcard (patch 55): the CoA Shiv too (review batch 150).
+            if ((FindCurrentSpellBySpellId(5938) || FindCurrentSpellBySpellId(1105938)) &&
+                e_slot == TEMP_ENCHANTMENT_SLOT)
+'@)
+)
+Edit-B150B 'core/src/server/game/Entities/Unit/Unit.cpp' @(
+    , @(@'
+                            if (caster->FindCurrentSpellBySpellId(5938))
+'@, @'
+                            // Wildcard (patch 55): the CoA Shiv too (review batch 150).
+                            if (caster->FindCurrentSpellBySpellId(5938) || caster->FindCurrentSpellBySpellId(1105938))
+'@)
+)
+Edit-B150B 'core/src/server/coa/AscensionAdventurerCache.cpp' @(
+    , @(@'
+void AddSC_AscensionAdventurerCache()
+{
+'@, @'
+// Wildcard (patch 55): ability review batch 150 group B. Class flags miss these spells, so they are named here.
+namespace WcmeB150B
+{
+static constexpr std::array<uint32, 16> PoisonHits = { { 285202, 285204, 285205, 285206, 285209, 285210, 285211,
+    285212, 285215, 285216, 1589204, 284166, 979672, 283245, 965958, 1584002 } };
+static constexpr uint32 FeralFrenzyFlag = 0x4000000;
+static constexpr uint32 MangleCatFlag = 0x400;
+// First ranks whose point comes from a linked spell or a script: Serpent Strike, Lunar Aspiration, Dark Transfusion.
+static constexpr std::array<uint32, 4> ScriptedComboMoves = { { 275655, 285802, 978640, 1590472 } };
+
+bool IsPoison(uint32 spellId)
+{
+    return std::find(PoisonHits.begin(), PoisonHits.end(), spellId) != PoisonHits.end();
+}
+
+bool IsVilePoisons(uint32 spellId)
+{
+    switch (spellId)
+    {
+        case 16513:
+        case 16514:
+        case 16515:
+        case 1116513:
+        case 1116514:
+        case 1116515:
+        case 916513:
+        case 1316515:
+            return true;
+        default:
+            return false;
+    }
+}
+
+bool IsTurnTheTables(uint32 spellId)
+{
+    return spellId == 52910 || spellId == 52914 || spellId == 52915 || spellId == 1152910 || spellId == 1152914 ||
+        spellId == 1152915;
+}
+
+// Awards combo points itself, through the spell it triggers, in code (cat Mangle by its class flag, as
+// Spell::EffectWeaponDmg does), or is the damage half of one that does.
+bool IsComboMove(SpellInfo const* spell)
+{
+    if (spell->IsPositive())
+        return false;
+    if (spell->HasEffect(SPELL_EFFECT_ADD_COMBO_POINTS))
+        return true;
+    if (spell->SpellFamilyName == SPELLFAMILY_DRUID && ((spell->SpellFamilyFlags[2] & FeralFrenzyFlag) ||
+        (spell->SpellFamilyFlags[1] & MangleCatFlag)))
+        return true;
+    if (std::find(ScriptedComboMoves.begin(), ScriptedComboMoves.end(), spell->GetFirstRankSpell()->Id) !=
+        ScriptedComboMoves.end())
+        return true;
+    if (spell->Id == 909053 || spell->Id == 909054) // Nightmare Chimera
+        return true;
+    for (SpellEffectInfo const& effect : spell->GetEffects())
+    {
+        if (effect.Effect != SPELL_EFFECT_TRIGGER_SPELL || !effect.TriggerSpell)
+            continue;
+        SpellInfo const* triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell);
+        if (triggered && triggered->HasEffect(SPELL_EFFECT_ADD_COMBO_POINTS))
+            return true;
+    }
+    return false;
+}
+}
+
+class wcme_b150b_spell_mods : public GlobalScript
+{
+public:
+    wcme_b150b_spell_mods() : GlobalScript("wcme_b150b_spell_mods", { GLOBALHOOK_ON_SPELL_MOD_FAMILY_MASK }) { }
+
+    void OnSpellModFamilyMask(SpellInfo const* affect, SpellInfo const* check, SpellModifier const* mod,
+        bool& affected) override
+    {
+        if (affected || !affect || !check || !mod)
+            return;
+        switch (mod->op)
+        {
+            case SPELLMOD_CRITICAL_CHANCE:
+                if (WcmeB150B::IsTurnTheTables(affect->Id))
+                    affected = WcmeB150B::IsComboMove(check);
+                break;
+            case SPELLMOD_SPELL_COST_REFUND_ON_FAIL:
+                if (affect->Id == 31244 || affect->Id == 31245)
+                    affected = check->SpellFamilyName == SPELLFAMILY_ROGUE && check->NeedsComboPoints();
+                else if (affect->Id == 1131244 || affect->Id == 1131245)
+                    affected = check->NeedsComboPoints();
+                break;
+            case SPELLMOD_DAMAGE:
+            case SPELLMOD_DOT:
+            case SPELLMOD_RESIST_DISPEL_CHANCE:
+                if (WcmeB150B::IsPoison(check->Id))
+                    affected = WcmeB150B::IsVilePoisons(affect->Id);
+                break;
+            default:
+                break;
+        }
+    }
+};
+
+void AddSC_AscensionAdventurerCache()
+{
+    new wcme_b150b_spell_mods();
+'@)
+)
+}
