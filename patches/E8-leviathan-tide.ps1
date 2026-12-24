@@ -200,6 +200,7 @@ namespace WcmeTide
     uint64 NextRise = 0;
     uint64 NextSettings = 0;
     uint64 ClearAt = 0;
+    uint64 RisenAt = 0;
     bool Warned = false;
     uint32 NextCoast = 0;
     uint32 RisenCoast = 0;
@@ -272,6 +273,15 @@ namespace WcmeTide
                 ClearAt = 0;
             }
         }
+        else
+            ClearAt = 0;
+        if (RisenAt && Risen.load(std::memory_order_relaxed) && now >= RisenAt + DurationMs() + 2 * WarningMs)
+        {
+            LOG_ERROR("scripts", "WcmeTide: Tidewrath never finished; releasing its bots");
+            ReleaseAll();
+            Risen.store(false, std::memory_order_relaxed);
+            RisenAt = 0;
+        }
         if (!Enabled())
             return;
         if (!NextRise)
@@ -294,6 +304,7 @@ namespace WcmeTide
             return;
         RisenCoast = NextCoast;
         NextCoast = (NextCoast + 1) % 2;
+        RisenAt = now;
         Rise(coast);
     }
 
@@ -372,6 +383,7 @@ public:
             uint32 humans = 0;
             uint32 called = 0;
             uint8 level = 1;
+            uint32 const wanted = WcmeTide::Bots();
             WcmeTide::Clear();
             WcmeTide::Zone.store(coast.zone, std::memory_order_relaxed);
             for (auto const& reference : map->GetPlayers())
@@ -388,7 +400,7 @@ public:
                     }
                     continue;
                 }
-                if (totems.empty() || called >= WcmeTide::Bots() || player->GetZoneId() != coast.zone ||
+                if (totems.empty() || called >= wanted || player->GetZoneId() != coast.zone ||
                     !player->IsWithinDist(me, WcmeTide::CallReach) || player->IsInCombat() || player->GetGroup() ||
                     !player->HasSkill(SKILL_FISHING))
                     continue;
@@ -421,7 +433,7 @@ public:
             }
             me->SetHealth(std::max<uint32>(1, uint32(uint64(me->GetMaxHealth()) * fury / furyMax)));
             uint32 const left = fury * 100 / furyMax;
-            if (left <= announced - 25)
+            if (announced >= 25 && left <= announced - 25)
             {
                 announced = left / 25 * 25;
                 me->Yell(Acore::StringFormat("My Fury ebbs... ({} fish left)", fury), LANG_UNIVERSAL);
@@ -587,8 +599,15 @@ bool AnswerTide(Player* bot, PlayerbotAI* botAI)
             WcmeTide::Answered(bot->GetGUID().GetRawValue(), true);
             return true;
         case WcmeTide::Order::Stay:
-            if (!bot->IsInCombat() && bot->IsAlive() && bot->GetMapId() == map &&
-                (bot->IsInWater() || bot->GetExactDist2d(spot) > 6.0f))
+            if (!bot->IsAlive() || bot->GetMapId() != map)
+            {
+                WcmeTide::Answered(bot->GetGUID().GetRawValue(), false);
+                botAI->ChangeStrategy("-master fishing", BOT_STATE_NON_COMBAT);
+                botAI->rpgInfo.ChangeToIdle();
+                return false;
+            }
+            if (!bot->IsInCombat() && !bot->IsBeingTeleported() && bot->GetExactDist2d(spot) > 12.0f &&
+                urand(0, 19) == 0)
                 bot->NearTeleportTo(spot.GetPositionX(), spot.GetPositionY(), spot.GetPositionZ(),
                     spot.GetOrientation());
             botAI->rpgInfo.ChangeToRest();
