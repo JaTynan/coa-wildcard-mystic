@@ -59,6 +59,8 @@ ITEMS = [
     44327, 44328, 44329, 44330, 44331, 44332, 44836, 44837, 44838, 44839, 44840, 44939, 44953, 45621, 45932, 46376,
     46377, 46378, 46379, 46691, 100583, 100597, 100598, 100599, 100601, 100602, 100603, 100604, 100605, 100606,
     100607, 100608, 100609, 339073, 354079, 354149, 354287, 354290, 354311, 515542, 663003, 716756, 734932, 813931,
+    # the sashimi and quick bites (sashimi.py): file 489 makes their copies, once it has made the items
+    9311011, 9311012, 9311013, 9311014, 9311015, 9311016, 9311017, 9311018, 9311019,
 ]
 
 # Every enchant an Enchanting recipe puts on an item.
@@ -124,19 +126,25 @@ def sql():
            '-- INSERT IGNORE leaves an item that already has the number alone (the server then skips that copy).',
            "INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) SELECT 'item_template', `item` FROM `wcme_quality_item`;",
            "INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) SELECT 'item_dbc', `item` FROM `wcme_quality_item`;",
-           'DROP TEMPORARY TABLE IF EXISTS `wcme_quality_copy`;',
-           'CREATE TEMPORARY TABLE `wcme_quality_copy` AS SELECT `q`.`item` AS `copy_entry`, '
-           '`q`.`tier` AS `copy_tier`, `i`.* FROM `item_template` `i` '
-           'JOIN `wcme_quality_item` `q` ON `q`.`base` = `i`.`entry`;',
-           'UPDATE `wcme_quality_copy` SET `entry` = `copy_entry`, `Quality` = GREATEST(`Quality`, `copy_tier` + 1), '
-           '`description` = ELT(`copy_tier`, ' + ', '.join(f"'{description(t)}'" for t in range(1, 5)) + ');',
-           'ALTER TABLE `wcme_quality_copy` DROP COLUMN `copy_entry`, DROP COLUMN `copy_tier`;',
-           'INSERT IGNORE INTO `item_template` SELECT * FROM `wcme_quality_copy`;',
-           'INSERT IGNORE INTO `item_dbc` (`ID`, `ClassID`, `SubclassID`, `Sound_Override_Subclassid`, `Material`, '
-           '`DisplayInfoID`, `InventoryType`, `SheatheType`) SELECT `entry`, `class`, `subclass`, '
-           '`SoundOverrideSubclass`, `Material`, `displayid`, `InventoryType`, `sheath` FROM `wcme_quality_copy`;',
-           'DROP TEMPORARY TABLE IF EXISTS `wcme_quality_copy`;']
+           ] + copy_lines()
     return '\n'.join(out) + '\n'
+
+
+def copy_lines(bases=None):
+    """SQL that makes the item copies of the listed bases (all of them by default) from item_template."""
+    only = f' AND `q`.`base` IN ({", ".join(map(str, bases))})' if bases else ''
+    return ['DROP TEMPORARY TABLE IF EXISTS `wcme_quality_copy`;',
+            'CREATE TEMPORARY TABLE `wcme_quality_copy` AS SELECT `q`.`item` AS `copy_entry`, '
+            '`q`.`tier` AS `copy_tier`, `i`.* FROM `item_template` `i` '
+            f'JOIN `wcme_quality_item` `q` ON `q`.`base` = `i`.`entry`{only};',
+            'UPDATE `wcme_quality_copy` SET `entry` = `copy_entry`, `Quality` = GREATEST(`Quality`, `copy_tier` + 1), '
+            '`description` = ELT(`copy_tier`, ' + ', '.join(f"'{description(t)}'" for t in range(1, 5)) + ');',
+            'ALTER TABLE `wcme_quality_copy` DROP COLUMN `copy_entry`, DROP COLUMN `copy_tier`;',
+            'INSERT IGNORE INTO `item_template` SELECT * FROM `wcme_quality_copy`;',
+            'INSERT IGNORE INTO `item_dbc` (`ID`, `ClassID`, `SubclassID`, `Sound_Override_Subclassid`, `Material`, '
+            '`DisplayInfoID`, `InventoryType`, `SheatheType`) SELECT `entry`, `class`, `subclass`, '
+            '`SoundOverrideSubclass`, `Material`, `displayid`, `InventoryType`, `sheath` FROM `wcme_quality_copy`;',
+            'DROP TEMPORARY TABLE IF EXISTS `wcme_quality_copy`;']
 
 
 def _read(data, fields):
