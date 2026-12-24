@@ -23,6 +23,9 @@ ANGLERS_BOUNTY = 9990111           # Angler's Bounty: the city buff a master tro
 SEAFARER = 9990112                 # Seafarer's Cloak, on equip: faster swimming and water breathing
 MASTER_ANGLER = 9990113            # Mark of the Master Angler, on use: attack power and spell damage for 20 sec
 MASTER_ANGLER_HEALING = 9990114    # hidden, cast with it: the healing half of its spell power
+ZONE_LURE = 9990115                # a zone lure, on use: +50 fishing for 10 min in its own zone (angler_tackle.py)
+TOSS_BAIT = 9990116                # a zone bait, on use: raises a fish school in open water nearby
+PREPARE_BAIT = 9990117             # spellbook: 5 of the zone's common fish into its bait
 PHASE_MARK = 9990109              # Phaseblade's mark: the enemy deals 3% less damage per stack until popped (James 19 Dec)
 MARK_BURST = 9990110              # popping a Phase Mark: Arcane damage from attack or spell power (the server sets it)
 BARRIER_LOOK = 9990108            # hidden: the Barrier's shield look, moved off the stance (Vanguard's ward wears it instead)
@@ -855,6 +858,16 @@ SPELLS[MASTER_ANGLER] = ('Master Angler',
                                                (MOD_DAMAGE_DONE, 70, MAGIC_SCHOOLS)], {4: 0, 40: LASTS_20_SEC})
 SPELLS[MASTER_ANGLER_HEALING] = ('Master Angler', 'Healing done increased by 70.', '', ICON_BROKEN_REEL, 0,
                                  [(MOD_HEALING_DONE, 70, 0)], {4: HIDDEN, 40: LASTS_20_SEC})
+MOD_SKILL, SKILL_FISHING, LASTS_10_MIN, EFFECT_DUMMY, ICON_BAIT = 30, 356, 6, 3, 287
+SPELLS[ZONE_LURE] = ('Zone Lure',
+                     'Increases your fishing skill by 50 for 10 min, only in the zone the lure was made for.',
+                     'Fishing skill increased by 50 in this zone.',
+                     ICON_FISHING, 0, [(MOD_SKILL, 50, SKILL_FISHING)], {4: 0, 40: LASTS_10_MIN})
+SPELLS[TOSS_BAIT] = ('Toss Bait',
+                     'Toss the bait into open water within 20 yards to raise a fish school for 3 min or 5 catches.',
+                     '', ICON_BAIT, 0, [(0, 0, 0)], {4: 0, 40: 0, 71: EFFECT_DUMMY})
+SPELLS[PREPARE_BAIT] = ('Prepare Bait', "Combine 5 of this zone's common fish into its bait.", '',
+                        ICON_BAIT, 0, [(0, 0, 0)], {4: 0, 40: 0, 71: EFFECT_DUMMY})
 
 # Spell charge categories the client shows for spells whose charges the server changes:
 # category -> (maximum, recovery ms), and spell -> category (SpellChargesCategory.dbc / SpellCharges.dbc).
@@ -904,6 +917,9 @@ SCRIPTS = {
     TWIN_STRIKES: 'spell_wcme_twin_strikes',  # patches/D2-phaseblade-vanguard.ps1
     PHASE_SWAP: 'spell_wcme_phase_swap',  # patches/D2-phaseblade-vanguard.ps1
     DISRUPTING_PULSE: 'spell_wcme_disrupting_pulse',  # patches/D2-phaseblade-vanguard.ps1
+    ZONE_LURE: 'spell_wcme_zone_lure',  # patches/E7-angler-tackle.ps1
+    TOSS_BAIT: 'spell_wcme_toss_bait',  # patches/E7-angler-tackle.ps1
+    PREPARE_BAIT: 'spell_wcme_prepare_bait',  # patches/E7-angler-tackle.ps1
     20578: 'spell_wcme_cannibalize',  # Cannibalize's channel: Grave Feast charges and Gorged (patches/72-racial-grave-defiance.ps1)
 }
 

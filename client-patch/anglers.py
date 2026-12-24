@@ -66,7 +66,7 @@ LOOKS = {
     MARK: (4, 0, 1, 16111, 12, 0),     # trinket, Nat Pagle's Broken Reel's look
 }
 
-# item, the rank it needs (zone lures and recipes come with fishing pieces 4 and 6)
+# item, the rank it needs (the zone lures are in angler_tackle.py; recipes come with fishing piece 6)
 WARES = [
     (6533, FRIENDLY),    # Aquadynamic Fish Attractor
     (6367, FRIENDLY),    # Big Iron Fishing Pole
@@ -162,8 +162,9 @@ def _signed(v):
     return struct.unpack('<i', struct.pack('<I', v & 0xFFFFFFFF))[0]
 
 
-def _item_update(new, base, name, line, quality, item_level, required_level, price, stats, spells):
-    item_class, subclass, material, display, inventory, sheath = LOOKS[new]
+def _item_update(new, base, name, line, quality, item_level, required_level, price, stats, spells, looks=None,
+                 changes=None, where=None):
+    item_class, subclass, material, display, inventory, sheath = looks or LOOKS[new]
     sets = [f'`entry` = {new}', f'`class` = {item_class}', f'`subclass` = {subclass}', '`SoundOverrideSubclass` = -1',
             f'`Material` = {material}', f'`displayid` = {display}', f'`InventoryType` = {inventory}',
             f'`sheath` = {sheath}',
@@ -180,11 +181,14 @@ def _item_update(new, base, name, line, quality, item_level, required_level, pri
         kind, value = stats[i] if i < len(stats) else (0, 0)
         sets += [f'`stat_type{i + 1}` = {kind}', f'`stat_value{i + 1}` = {value}']
     for i in range(5):
-        spell, trigger, cooldown = spells[i] if i < len(spells) else (0, 0, -1)
-        sets += [f'`spellid_{i + 1}` = {spell}', f'`spelltrigger_{i + 1}` = {trigger}', f'`spellcharges_{i + 1}` = 0',
+        spell, trigger, cooldown, *charges = spells[i] if i < len(spells) else (0, 0, -1)
+        sets += [f'`spellid_{i + 1}` = {spell}', f'`spelltrigger_{i + 1}` = {trigger}',
+                 f'`spellcharges_{i + 1}` = {charges[0] if charges else 0}',
                  f'`spellppmRate_{i + 1}` = 0', f'`spellcooldown_{i + 1}` = {cooldown}', f'`spellcategory_{i + 1}` = 0',
                  f'`spellcategorycooldown_{i + 1}` = -1']
-    return f'UPDATE `wcme_angler_item` SET {", ".join(sets)} WHERE `entry` = {base};'
+    for column, value in (changes or {}).items():
+        sets = [f'`{column}` = {value}' if part.startswith(f'`{column}` = ') else part for part in sets]
+    return f'UPDATE `wcme_angler_item` SET {", ".join(sets)} WHERE `entry` = {base if where is None else where};'
 
 
 def sql():
