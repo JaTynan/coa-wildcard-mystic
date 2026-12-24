@@ -732,6 +732,11 @@ CREATE TABLE IF NOT EXISTS `wcme_backup_achievement_reward` AS SELECT * FROM `ac
 INSERT IGNORE INTO `achievement_reward` SELECT * FROM `wcme_backup_achievement_reward`;
 UPDATE `achievement_reward` `r` JOIN `wcme_backup_achievement_reward` `b` ON `b`.`ID` = `r`.`ID`
     SET `r`.`TitleA` = `b`.`TitleA`, `r`.`TitleH` = `b`.`TitleH`;
+-- The zone lures and baits (file 487, written by client-patch/angler_tackle.py), read by the patched world server at
+-- start-up (patches/E7-angler-tackle.ps1).
+CREATE TABLE IF NOT EXISTS `wcme_angler_tackle` (`item` INT UNSIGNED NOT NULL PRIMARY KEY,
+    `kind` TINYINT UNSIGNED NOT NULL, `zone` INT UNSIGNED NOT NULL, `fish` INT UNSIGNED NOT NULL);
+DELETE FROM `wcme_angler_tackle`;
 -- Extra SpellAffect rows (modifier -> named target spell), loaded into the server's SpellAffect data by the build
 -- with patch mystic-enchants-spellaffect-sql. A row here REPLACES the SpellAffect.dbc row with the same ID,
 -- and the client data already uses some IDs from 900000 up (901388-901397, scattered ones between 912000 and 938443, 975170-975176,
@@ -749,6 +754,7 @@ DELETE `c` FROM `creature_template_model` `c` JOIN `wcme_owned` `o` ON `o`.`tbl`
 DELETE `c` FROM `creature_template_spell` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creature_template' AND `o`.`id` = `c`.`CreatureID`;
 DELETE `c` FROM `creature_template_addon` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creature_template' AND `o`.`id` = `c`.`entry`;
 DELETE `c` FROM `creature_template` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creature_template' AND `o`.`id` = `c`.`entry`;
+DELETE `g` FROM `gameobject_template_addon` `g` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'gameobject_template' AND `o`.`id` = `g`.`entry`;
 DELETE `g` FROM `gameobject_template` `g` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'gameobject_template' AND `o`.`id` = `g`.`entry`;
 -- Threat rows we add (files 212, 215 and 221), listed in wcme_owned as spell_threat.
 DELETE `t` FROM `spell_threat` `t` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_threat' AND `o`.`id` = `t`.`entry`;

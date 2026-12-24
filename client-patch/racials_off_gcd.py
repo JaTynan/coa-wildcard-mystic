@@ -68,9 +68,11 @@ if '--cards' in args:
     import quality_tiers
     import trophy_fish
     import anglers
+    import angler_tackle
     mystic, items = custom_cards.client_dbcs(open(args[at + 1], 'rb').read(), open(args[at + 2], 'rb').read())
+    items = anglers.client_item(trophy_fish.client_item(quality_tiers.client_item(items)))
     card_files = [('DBFilesClient\\MysticEnchant.dbc', mystic),
-                  ('DBFilesClient\\Item.dbc', anglers.client_item(trophy_fish.client_item(quality_tiers.client_item(items))))]
+                  ('DBFilesClient\\Item.dbc', angler_tackle.client_item(items))]
     del args[at:at + 3]
 addon_files = []
 if '--item-addon' in args:
@@ -79,9 +81,10 @@ if '--item-addon' in args:
     import quality_tiers
     import trophy_fish
     import anglers
+    import angler_tackle
     addon = custom_cards.client_item_addon(open(args[at + 1], 'rb').read())
-    addon_files = [('DBFilesClient\\ItemAddon.dbc',
-                    anglers.client_item_addon(trophy_fish.client_item_addon(quality_tiers.client_item_addon(addon))))]
+    addon = anglers.client_item_addon(trophy_fish.client_item_addon(quality_tiers.client_item_addon(addon)))
+    addon_files = [('DBFilesClient\\ItemAddon.dbc', angler_tackle.client_item_addon(addon))]
     del args[at:at + 2]
 enchant_files = []
 if '--enchants' in args:
