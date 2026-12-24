@@ -697,6 +697,15 @@ CREATE TABLE IF NOT EXISTS `wcme_mystic_enchant` (`id` INT UNSIGNED NOT NULL, `s
 DELETE FROM `wcme_mystic_enchant`;
 DELETE `i` FROM `item_template` `i` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'item_template' AND `o`.`id` = `i`.`entry`;
 DELETE `i` FROM `item_dbc` `i` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'item_dbc' AND `o`.`id` = `i`.`ID`;
+-- Quality tier copies of crafted consumables and enchants (file 483, written by client-patch/quality_tiers.py), read
+-- by the patched world server at start-up (patches/E3-quality-tiers.ps1); the item copies are listed in wcme_owned
+-- with the scrolls above.
+CREATE TABLE IF NOT EXISTS `wcme_quality_item` (`item` INT UNSIGNED NOT NULL, `base` INT UNSIGNED NOT NULL,
+    `tier` TINYINT UNSIGNED NOT NULL, PRIMARY KEY (`item`));
+CREATE TABLE IF NOT EXISTS `wcme_quality_enchant` (`enchant` INT UNSIGNED NOT NULL, `base` INT UNSIGNED NOT NULL,
+    `tier` TINYINT UNSIGNED NOT NULL, PRIMARY KEY (`enchant`));
+DELETE FROM `wcme_quality_item`;
+DELETE FROM `wcme_quality_enchant`;
 -- Extra SpellAffect rows (modifier -> named target spell), loaded into the server's SpellAffect data by the build
 -- with patch mystic-enchants-spellaffect-sql. A row here REPLACES the SpellAffect.dbc row with the same ID,
 -- and the client data already uses some IDs from 900000 up (901388-901397, scattered ones between 912000 and 938443, 975170-975176,

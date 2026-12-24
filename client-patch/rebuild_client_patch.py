@@ -12,7 +12,8 @@ racials_off_gcd.py with every option the current client patch uses:
   --icons                        the icons already in the current patch-ZZW.MPQ (ours: rend_icons.py, regen_icons.py)
   SpellIcon.dbc, --charges,      the client's own copies: the newest copy in any archive other than patch-ZZW.MPQ
   --visuals, --cards, --families, (MysticEnchant.dbc, Item.dbc, SpellCharges.dbc, SpellChargesCategory.dbc,
-  --item-addon                    SpellVisual.dbc, SpellVisualKit.dbc, CreatureFamily.dbc, ItemAddon.dbc)
+  --item-addon, --enchants        SpellVisual.dbc, SpellVisualKit.dbc, CreatureFamily.dbc, ItemAddon.dbc,
+                                  SpellItemEnchantment.dbc)
 
 Then it checks the result reads back: every file the old patch had is still there, Spell.dbc has at least as many
 spells, every card in custom_cards.py is in MysticEnchant.dbc, and every scroll of theirs has a tagged ItemAddon.dbc
@@ -35,12 +36,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import mpqread as wildcard_mpq  # noqa: E402
 import custom_cards  # noqa: E402
+import quality_tiers  # noqa: E402
 import bug_report_ui  # noqa: E402
 from mpqwrite import write_mpq  # noqa: E402
 
 PATCH = 'patch-ZZW.MPQ'
 CLIENT_TABLES = ['SpellIcon', 'SpellCharges', 'SpellChargesCategory', 'SpellVisual', 'SpellVisualKit', 'MysticEnchant',
-                 'Item', 'CreatureFamily', 'ItemAddon']
+                 'Item', 'CreatureFamily', 'ItemAddon', 'SpellItemEnchantment']
 
 
 def client_file(archives, name):
@@ -133,6 +135,7 @@ def main():
                    '--cards', str(work / 'base-MysticEnchant.dbc'), str(work / 'base-Item.dbc'),
                    '--families', str(work / 'base-CreatureFamily.dbc'),
                    '--item-addon', str(work / 'base-ItemAddon.dbc'),
+                   '--enchants', str(work / 'base-SpellItemEnchantment.dbc'),
                    '--original-texts', *map(str, originals)]
         # The builder imports its neighbours (dbc, mpqwrite, custom_spells ...) from its own folder; the scratch folder
         # it runs in holds only the DBC files this script wrote.
@@ -183,6 +186,14 @@ def main():
         untagged = [name for item, _, _, name in custom_cards.addon_scrolls() if item not in tagged]
         if untagged:
             raise SystemExit('The new ItemAddon.dbc has no scroll row for: ' + ', '.join(untagged))
+        addon_items = {struct.unpack_from('<I', addon, 20 + i * size + 4)[0] for i in range(count)}
+        if not addon_items & {copy for copy, _, _ in quality_tiers.item_copies()}:
+            raise SystemExit('The new ItemAddon.dbc has no quality tier copies')
+        enchants = built.read('DBFilesClient\\SpellItemEnchantment.dbc')
+        count, fields, size = struct.unpack_from('<3I', enchants, 4)
+        have = {struct.unpack_from('<I', enchants, 20 + i * size)[0] for i in range(count)}
+        if not have & {copy for copy, _, _ in quality_tiers.enchant_copies()}:
+            raise SystemExit('The new SpellItemEnchantment.dbc has no quality tier copies')
         built.close()
         shutil.copyfile(new_path, args.out)
         print(f'Client patch rebuilt: {new_spells} spells, {len(custom_cards.CARDS)} custom cards, '

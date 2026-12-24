@@ -7,7 +7,7 @@ Usage: python3 racials_off_gcd.py <Spell.dbc from the current patch-ZZW.MPQ> <th
        --original-texts <the client's own Spell.dbc> [<the Area 52 one>]
        [--icons <folder>] [--charges <the client's SpellCharges.dbc> <the client's SpellChargesCategory.dbc>]
        [--cards <the client's MysticEnchant.dbc> <the client's Item.dbc>] [--families <the client's CreatureFamily.dbc>]
-       [--item-addon <the client's ItemAddon.dbc>]
+       [--item-addon <the client's ItemAddon.dbc>] [--enchants <the client's SpellItemEnchantment.dbc>]
 
 --original-texts (required, and last) names the client's own Spell.dbc files: patch-T.MPQ's, then area-52's
 patch-D.MPQ's. Every spell's words come from them, so the edits in spell_texts.py start from the client's text and not
@@ -17,6 +17,8 @@ from what the last rebuild wrote, where they would be made a second time.
 --cards adds custom_cards.CARDS to the client's MysticEnchant.dbc and their scrolls to its Item.dbc (both extracted from
 the client: DBFilesClient\\MysticEnchant.dbc and DBFilesClient\\Item.dbc, as the client sees them).
 --item-addon adds the client's ItemAddon.dbc with a scroll row for each custom card's scroll (custom_cards.py).
+--cards and --item-addon also add the quality tier item copies (quality_tiers.py); --enchants adds the client's
+SpellItemEnchantment.dbc with the quality tier enchant copies.
 --families adds the client's CreatureFamily.dbc with a pet talent tree for every tamed family (pet_families.py).
 
 The result is the client's own data and is not published: copy it into the client's Data folder
@@ -59,14 +61,25 @@ card_files = []
 if '--cards' in args:
     at = args.index('--cards')
     import custom_cards
+    import quality_tiers
     mystic, items = custom_cards.client_dbcs(open(args[at + 1], 'rb').read(), open(args[at + 2], 'rb').read())
-    card_files = [('DBFilesClient\\MysticEnchant.dbc', mystic), ('DBFilesClient\\Item.dbc', items)]
+    card_files = [('DBFilesClient\\MysticEnchant.dbc', mystic),
+                  ('DBFilesClient\\Item.dbc', quality_tiers.client_item(items))]
     del args[at:at + 3]
 addon_files = []
 if '--item-addon' in args:
     at = args.index('--item-addon')
     import custom_cards
-    addon_files = [('DBFilesClient\\ItemAddon.dbc', custom_cards.client_item_addon(open(args[at + 1], 'rb').read()))]
+    import quality_tiers
+    addon = custom_cards.client_item_addon(open(args[at + 1], 'rb').read())
+    addon_files = [('DBFilesClient\\ItemAddon.dbc', quality_tiers.client_item_addon(addon))]
+    del args[at:at + 2]
+enchant_files = []
+if '--enchants' in args:
+    at = args.index('--enchants')
+    import quality_tiers
+    enchant_files = [('DBFilesClient\\SpellItemEnchantment.dbc',
+                      quality_tiers.client_enchant(open(args[at + 1], 'rb').read()))]
     del args[at:at + 2]
 family_files = []
 if '--families' in args:
@@ -119,7 +132,7 @@ icon_rows, icon_string = custom_spells.icon_dbc(Dbc(args[1]))
 write_dbc('SpellIcon.dbc', icon_rows, 2, icon_string, string_cols={1})
 write_mpq(args[2] if len(args) > 2 else 'patch-ZZW.MPQ', [('DBFilesClient\\Spell.dbc', open('Spell.dbc', 'rb').read()),
                                                        ('DBFilesClient\\SpellIcon.dbc', open('SpellIcon.dbc', 'rb').read())]
-          + charge_files + card_files + addon_files + visual_files + family_files + icon_files)
+          + charge_files + card_files + addon_files + enchant_files + visual_files + family_files + icon_files)
 print(f'{sum(1 for s in OFF_GCD if s in spells.rows)} racials off the global cooldown; {len(rows)} spells in all.')
 if skipped:
     print(f'{len(skipped)} text edit(s) skipped, the client words no longer fit: {", ".join(map(str, sorted(skipped)))}')
