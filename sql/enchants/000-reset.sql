@@ -712,6 +712,15 @@ CREATE TABLE IF NOT EXISTS `wcme_trophy_fish` (`item` INT UNSIGNED NOT NULL, `zo
     `kind` TINYINT UNSIGNED NOT NULL, `condition` TINYINT UNSIGNED NOT NULL, `gate` SMALLINT UNSIGNED NOT NULL,
     PRIMARY KEY (`item`));
 DELETE FROM `wcme_trophy_fish`;
+-- Nat Pagle's Anglers (file 485, written by client-patch/anglers.py): the faction and its template, listed in
+-- wcme_owned as faction_dbc and factiontemplate_dbc; the Quartermaster's spawns (creature), wares and their rank
+-- conditions; the creature and items go with the owned creatures and items here.
+DELETE `f` FROM `faction_dbc` `f` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'faction_dbc' AND `o`.`id` = `f`.`ID`;
+DELETE `f` FROM `factiontemplate_dbc` `f` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'factiontemplate_dbc' AND `o`.`id` = `f`.`ID`;
+DELETE `c` FROM `creature` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creature' AND `o`.`id` = `c`.`guid`;
+DELETE `v` FROM `npc_vendor` `v` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creature_template' AND `o`.`id` = `v`.`entry`;
+DELETE `c` FROM `conditions` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creature_template' AND `o`.`id` = `c`.`SourceGroup`
+    AND `c`.`SourceTypeOrReferenceId` = 23;
 -- Extra SpellAffect rows (modifier -> named target spell), loaded into the server's SpellAffect data by the build
 -- with patch mystic-enchants-spellaffect-sql. A row here REPLACES the SpellAffect.dbc row with the same ID,
 -- and the client data already uses some IDs from 900000 up (901388-901397, scattered ones between 912000 and 938443, 975170-975176,

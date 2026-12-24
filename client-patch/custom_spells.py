@@ -19,6 +19,10 @@ RADIANT = 9990008
 BARRIER_SHIELD = 9990009
 BARRIER_PENALTY = 9990010
 BARRIER_MINDSET = 9990011
+ANGLERS_BOUNTY = 9990111           # Angler's Bounty: the city buff a master trophy hand-in gives (anglers.py)
+SEAFARER = 9990112                 # Seafarer's Cloak, on equip: faster swimming and water breathing
+MASTER_ANGLER = 9990113            # Mark of the Master Angler, on use: attack power and spell damage for 20 sec
+MASTER_ANGLER_HEALING = 9990114    # hidden, cast with it: the healing half of its spell power
 PHASE_MARK = 9990109              # Phaseblade's mark: the enemy deals 3% less damage per stack until popped (James 19 Dec)
 MARK_BURST = 9990110              # popping a Phase Mark: Arcane damage from attack or spell power (the server sets it)
 BARRIER_LOOK = 9990108            # hidden: the Barrier's shield look, moved off the stance (Vanguard's ward wears it instead)
@@ -831,6 +835,24 @@ for _card, _slot, _toll in ((SECOND_COMPANION, 'first', SECOND_COMPANION_TOLL), 
 for _spell, _schools in RESONANCE_PENALTY.items():
     SPELLS[_spell] = ('Resonance', 'Damage with the other elements reduced by 30%.', '', 4828, 0,
                       [(MOD_DAMAGE_PERCENT_DONE, -30, _schools)], {4: HIDDEN})
+
+MOD_XP_PCT, XP_FROM_EVERYTHING, ALL_STATS = 200, 15, 0xFFFFFFFF  # XP misc: kills 1, quests 2, professions 4, battlegrounds 8
+LASTS_1_HOUR, ICON_FISHING, ICON_BROKEN_REEL = 42, 580, 133
+SPELLS[ANGLERS_BOUNTY] = ('Angler\'s Bounty',
+                          'A master trophy was handed in to the Anglers in this city: 5% more experience and 3% more of '
+                          'all stats for 1 hour. Lost on death.',
+                          '5% more experience, 3% more of all stats.',
+                          ICON_FISHING, 0, [(MOD_XP_PCT, 5, XP_FROM_EVERYTHING), (MOD_TOTAL_STAT_PERCENTAGE, 3, ALL_STATS)],
+                          {4: 0, 40: LASTS_1_HOUR})
+SPELLS[SEAFARER] = ('Seafarer\'s Stride', 'Swimming speed increased by 60%, and you can breathe under water.', '',
+                    ICON_FISHING, 0, [(MOD_INCREASE_SWIM_SPEED, 60, 0), (WATER_BREATHING, 1, 0)], {4: PASSIVE})
+SPELLS[MASTER_ANGLER] = ('Master Angler',
+                         'Increases attack power by 120 and spell power by 70 for 20 sec.',
+                         'Attack power increased by 120, spell power by 70.',
+                         ICON_BROKEN_REEL, 0, [(MOD_ATTACK_POWER, 120, 0), (MOD_RANGED_ATTACK_POWER, 120, 0),
+                                               (MOD_DAMAGE_DONE, 70, MAGIC_SCHOOLS)], {4: 0, 40: LASTS_20_SEC})
+SPELLS[MASTER_ANGLER_HEALING] = ('Master Angler', 'Healing done increased by 70.', '', ICON_BROKEN_REEL, 0,
+                                 [(MOD_HEALING_DONE, 70, 0)], {4: HIDDEN, 40: LASTS_20_SEC})
 
 # Spell charge categories the client shows for spells whose charges the server changes:
 # category -> (maximum, recovery ms), and spell -> category (SpellChargesCategory.dbc / SpellCharges.dbc).
