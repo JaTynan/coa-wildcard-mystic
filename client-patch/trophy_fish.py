@@ -9,7 +9,8 @@ Kalimdor, one list written to the server and to the client patch.
     quality and line from ItemAddon.dbc).
 
 Kinds: 0 the zone trophy (any cast), 1 the conditional trophy (night, rain or snow, or the zone's own lure, patch E7),
-2 the master trophy (effective fishing skill at the zone's gate). Item ids follow from the order of ZONES: only ever add to the end.
+2 the master trophy (effective fishing skill at the zone's gate). Item ids follow from the order of ZONES: only ever
+add to the end.
 """
 import struct
 
