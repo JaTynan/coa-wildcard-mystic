@@ -27,6 +27,9 @@ ZONE_LURE = 9990115                # a zone lure, on use: +50 fishing for 10 min
 TOSS_BAIT = 9990116                # a zone bait, on use: raises a fish school in open water nearby
 PREPARE_BAIT = 9990117             # spellbook: 5 of the zone's common fish into its bait
 STORMCALLER_LURE = 9990118         # Stormcaller's Lure, on use: +50 fishing for 10 min anywhere (leviathan_tide.py)
+QUICK_BITES = range(9990119, 9990124)  # the quick bites' food (sashimi.py): the cooked fish's health over 10 sec
+SASHIMI = range(9990124, 9990128)      # the sashimi's Well Fed: 1.5 times the cooked dish's buff for 15 min
+SASHIMI_CRAFTS = range(9990128, 9990137)  # Cooking, no fire: the 9 recipes, in sashimi.RECIPES order
 PHASE_MARK = 9990109              # Phaseblade's mark: the enemy deals 3% less damage per stack until popped (James 19 Dec)
 MARK_BURST = 9990110              # popping a Phase Mark: Arcane damage from attack or spell power (the server sets it)
 BARRIER_LOOK = 9990108            # hidden: the Barrier's shield look, moved off the stance (Vanguard's ward wears it instead)
@@ -872,6 +875,46 @@ SPELLS[STORMCALLER_LURE] = ('Stormcaller\'s Lure', 'Increases your fishing skill
                             {4: 0, 40: LASTS_10_MIN})
 SPELLS[PREPARE_BAIT] = ('Prepare Bait', "Combine 5 of this zone's common fish into its bait.", '',
                         ICON_BAIT, 0, [(0, 0, 0)], {4: 0, 40: 0, 71: EFFECT_DUMMY})
+
+# The quick bites eat like the cooked fish (the stock Food spells 433, 434, 1127, 1129 and 1131: seated, broken by
+# damage, the food cooldown), only the same health comes in 10 sec: amount per 5 sec, then the stock spell's level.
+FOOD_CATEGORY, FOOD_FLAGS, NOT_SEATED_OR_DAMAGED, MOD_REGEN = 11, 402653440, 262272, 84
+ICON_FOOD, VISUAL_EATING = 358, 51
+for _spell, (_name, _per_5_sec, _stock_seconds, _level) in zip(QUICK_BITES, [
+        ('Mackerel Bites', 17, 18, 5), ('Mud Snapper Bites', 58, 21, 15), ('Rockscale Bites', 162, 27, 35),
+        ('Yellowtail Bites', 232, 30, 45), ('Salmon Bites', 358, 30, 55)]):
+    _amount = round(_per_5_sec * _stock_seconds / 10)
+    SPELLS[_spell] = ('Food', f'Restores {2 * _amount} health over 10 sec. Stay seated to keep eating.', '',
+                      ICON_FOOD, 0, [(MOD_REGEN, _amount, 0)],
+                      {1: FOOD_CATEGORY, 4: FOOD_FLAGS, 30: 60000, 31: 1, 32: NOT_SEATED_OR_DAMAGED, 35: 101,
+                       38: _level, 40: LASTS_10_SEC, 101: ONE, 131: VISUAL_EATING, 135: 50, 230: ONE})
+# The sashimi's buffs are in the core's Well Fed group (file 489 adds them), so they replace food buffs. Each is 1.5
+# times the cooked dish's stock buff (18191 Stamina +10, 18194 mana 10 per 5 sec, 18222 health 6 per 5 sec, 18192
+# Agility +10), with that buff's icon. Not in combat, like food.
+WELL_FED_FLAGS, NOT_IN_COMBAT, LASTS_15_MIN = 0x28000000, 0x10000000, 347
+MOD_STAT, MOD_POWER_REGEN, PERIODIC_HEAL = 29, 85, 8
+for _spell, (_text, _aura_text, _icon, _effect, _extra) in zip(SASHIMI, [
+        ('Increases Stamina by 15 for 15 min.', 'Stamina increased by 15.', 1612, (MOD_STAT, 15, STAT_STAMINA), {}),
+        ('Restores 15 mana every 5 sec for 15 min.', 'Regenerating 15 mana every 5 seconds.', 338,
+         (MOD_POWER_REGEN, 15, 0), {5: 1024}),
+        ('Restores 9 health every 5 sec for 15 min.', 'Regenerating 9 health every 5 seconds.', 299,
+         (PERIODIC_HEAL, 9, 0), {98: 5000}),
+        ('Increases Agility by 15 for 15 min.', 'Agility increased by 15.', 1613, (MOD_STAT, 15, STAT_AGILITY), {})]):
+    SPELLS[_spell] = ('Well Fed', _text, _aura_text, _icon, 0, [_effect],
+                      {4: WELL_FED_FLAGS | NOT_IN_COMBAT, 38: 55, 40: LASTS_15_MIN, **_extra})
+# The sashimi recipes: Cooking crafts like the stock ones (Slitherskin Mackerel, 7752) without the cooking fire.
+# (name, raw fish, the item it makes; sashimi.py makes the items and recipes)
+SASHIMI_RECIPES = [('Mackerel Bites', 6303, 9311011), ('Mud Snapper Bites', 6289, 9311012),
+                   ('Rockscale Bites', 6362, 9311013), ('Yellowtail Bites', 4603, 9311014),
+                   ('Salmon Bites', 13889, 9311015), ('Mightfish Sashimi', 13754, 9311016),
+                   ('Nightfin Sashimi', 13759, 9311017), ('Sunscale Sashimi', 13760, 9311018),
+                   ('Squid Sashimi', 13755, 9311019)]
+CREATE_ITEM, CRAFT_FLAGS, CRAFT_FLAGS_EX, CASTS_3_SEC, CRAFT_INTERRUPTS, VISUAL_COOKING, ICON_COOKING = \
+    24, 65568, 1024, 5, 15, 3881, 140
+for _spell, (_name, _fish, _item) in zip(SASHIMI_CRAFTS, SASHIMI_RECIPES):
+    SPELLS[_spell] = (_name, '', '', ICON_COOKING, 0, [(0, 1, 0)],
+                      {4: CRAFT_FLAGS, 5: CRAFT_FLAGS_EX, 28: CASTS_3_SEC, 31: CRAFT_INTERRUPTS, 35: 101, 40: 0,
+                       52: _fish, 60: 1, 71: CREATE_ITEM, 95: 0, 107: _item, 131: VISUAL_COOKING})
 
 # Spell charge categories the client shows for spells whose charges the server changes:
 # category -> (maximum, recovery ms), and spell -> category (SpellChargesCategory.dbc / SpellCharges.dbc).

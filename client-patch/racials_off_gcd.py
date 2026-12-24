@@ -9,7 +9,7 @@ Usage: python3 racials_off_gcd.py <Spell.dbc from the current patch-ZZW.MPQ> <th
        [--cards <the client's MysticEnchant.dbc> <the client's Item.dbc>] [--families <the client's CreatureFamily.dbc>]
        [--item-addon <the client's ItemAddon.dbc>] [--enchants <the client's SpellItemEnchantment.dbc>]
        [--factions <the client's Faction.dbc> <the client's FactionTemplate.dbc>]
-       [--titles <the client's CharTitles.dbc>]
+       [--titles <the client's CharTitles.dbc>] [--skill-abilities <the client's SkillLineAbility.dbc>]
 
 --original-texts (required, and last) names the client's own Spell.dbc files: patch-T.MPQ's, then area-52's
 patch-D.MPQ's. Every spell's words come from them, so the edits in spell_texts.py start from the client's text and not
@@ -23,6 +23,7 @@ the client: DBFilesClient\\MysticEnchant.dbc and DBFilesClient\\Item.dbc, as the
 (trophy_fish.py) and the Anglers' reward items (anglers.py); --enchants adds the client's SpellItemEnchantment.dbc with the quality tier enchant copies.
 --factions adds the client's Faction.dbc and FactionTemplate.dbc with Nat Pagle's Anglers (anglers.py).
 --titles adds the client's CharTitles.dbc with the fish journal's titles (angler_journal.py).
+--skill-abilities adds the client's SkillLineAbility.dbc with the sashimi recipes' Cooking rows (sashimi.py).
 --families adds the client's CreatureFamily.dbc with a pet talent tree for every tamed family (pet_families.py).
 
 The result is the client's own data and is not published: copy it into the client's Data folder
@@ -70,10 +71,12 @@ if '--cards' in args:
     import anglers
     import angler_tackle
     import leviathan_tide
+    import sashimi
     mystic, items = custom_cards.client_dbcs(open(args[at + 1], 'rb').read(), open(args[at + 2], 'rb').read())
     items = anglers.client_item(trophy_fish.client_item(quality_tiers.client_item(items)))
     card_files = [('DBFilesClient\\MysticEnchant.dbc', mystic),
-                  ('DBFilesClient\\Item.dbc', leviathan_tide.client_item(angler_tackle.client_item(items)))]
+                  ('DBFilesClient\\Item.dbc',
+                   sashimi.client_item(leviathan_tide.client_item(angler_tackle.client_item(items))))]
     del args[at:at + 3]
 addon_files = []
 if '--item-addon' in args:
@@ -84,10 +87,11 @@ if '--item-addon' in args:
     import anglers
     import angler_tackle
     import leviathan_tide
+    import sashimi
     addon = custom_cards.client_item_addon(open(args[at + 1], 'rb').read())
     addon = anglers.client_item_addon(trophy_fish.client_item_addon(quality_tiers.client_item_addon(addon)))
-    addon_files = [('DBFilesClient\\ItemAddon.dbc',
-                    leviathan_tide.client_item_addon(angler_tackle.client_item_addon(addon)))]
+    addon = leviathan_tide.client_item_addon(angler_tackle.client_item_addon(addon))
+    addon_files = [('DBFilesClient\\ItemAddon.dbc', sashimi.client_item_addon(addon))]
     del args[at:at + 2]
 enchant_files = []
 if '--enchants' in args:
@@ -110,6 +114,13 @@ if '--titles' in args:
     import angler_journal
     title_files = [('DBFilesClient\\CharTitles.dbc',
                     angler_journal.client_char_titles(open(args[at + 1], 'rb').read()))]
+    del args[at:at + 2]
+skill_files = []
+if '--skill-abilities' in args:
+    at = args.index('--skill-abilities')
+    import sashimi
+    skill_files = [('DBFilesClient\\SkillLineAbility.dbc',
+                    sashimi.client_skill_line_ability(open(args[at + 1], 'rb').read()))]
     del args[at:at + 2]
 family_files = []
 if '--families' in args:
@@ -163,7 +174,7 @@ write_dbc('SpellIcon.dbc', icon_rows, 2, icon_string, string_cols={1})
 write_mpq(args[2] if len(args) > 2 else 'patch-ZZW.MPQ', [('DBFilesClient\\Spell.dbc', open('Spell.dbc', 'rb').read()),
                                                        ('DBFilesClient\\SpellIcon.dbc', open('SpellIcon.dbc', 'rb').read())]
           + charge_files + card_files + addon_files + enchant_files + faction_files
-          + title_files + visual_files + family_files + icon_files)
+          + title_files + skill_files + visual_files + family_files + icon_files)
 print(f'{sum(1 for s in OFF_GCD if s in spells.rows)} racials off the global cooldown; {len(rows)} spells in all.')
 if skipped:
     print(f'{len(skipped)} text edit(s) skipped, the client words no longer fit: {", ".join(map(str, sorted(skipped)))}')

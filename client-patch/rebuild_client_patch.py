@@ -13,7 +13,8 @@ racials_off_gcd.py with every option the current client patch uses:
   SpellIcon.dbc, --charges,      the client's own copies: the newest copy in any archive other than patch-ZZW.MPQ
   --visuals, --cards, --families, (MysticEnchant.dbc, Item.dbc, SpellCharges.dbc, SpellChargesCategory.dbc,
   --item-addon, --enchants,       SpellVisual.dbc, SpellVisualKit.dbc, CreatureFamily.dbc, ItemAddon.dbc,
-  --factions, --titles            SpellItemEnchantment.dbc, Faction.dbc, FactionTemplate.dbc, CharTitles.dbc)
+  --factions, --titles,           SpellItemEnchantment.dbc, Faction.dbc, FactionTemplate.dbc, CharTitles.dbc,
+  --skill-abilities               SkillLineAbility.dbc)
 
 Then it checks the result reads back: every file the old patch had is still there, Spell.dbc has at least as many
 spells, every card in custom_cards.py is in MysticEnchant.dbc, and every scroll of theirs has a tagged ItemAddon.dbc
@@ -42,13 +43,14 @@ import anglers  # noqa: E402
 import angler_journal  # noqa: E402
 import angler_tackle  # noqa: E402
 import leviathan_tide  # noqa: E402
+import sashimi  # noqa: E402
 import bug_report_ui  # noqa: E402
 from mpqwrite import write_mpq  # noqa: E402
 
 PATCH = 'patch-ZZW.MPQ'
 CLIENT_TABLES = ['SpellIcon', 'SpellCharges', 'SpellChargesCategory', 'SpellVisual', 'SpellVisualKit', 'MysticEnchant',
                  'Item', 'CreatureFamily', 'ItemAddon', 'SpellItemEnchantment',
-                 'Faction', 'FactionTemplate', 'CharTitles']
+                 'Faction', 'FactionTemplate', 'CharTitles', 'SkillLineAbility']
 
 
 def client_file(archives, name):
@@ -144,6 +146,7 @@ def main():
                    '--enchants', str(work / 'base-SpellItemEnchantment.dbc'),
                    '--factions', str(work / 'base-Faction.dbc'), str(work / 'base-FactionTemplate.dbc'),
                    '--titles', str(work / 'base-CharTitles.dbc'),
+                   '--skill-abilities', str(work / 'base-SkillLineAbility.dbc'),
                    '--original-texts', *map(str, originals)]
         # The builder imports its neighbours (dbc, mpqwrite, custom_spells ...) from its own folder; the scratch folder
         # it runs in holds only the DBC files this script wrote.
@@ -205,6 +208,13 @@ def main():
             raise SystemExit('The new ItemAddon.dbc lacks the zone lures and baits')
         if leviathan_tide.STORMCALLER_LURE not in addon_items:
             raise SystemExit("The new ItemAddon.dbc lacks Stormcaller's Lure")
+        if not addon_items >= {entry for row in sashimi.recipes() for entry in row[:2]}:
+            raise SystemExit('The new ItemAddon.dbc lacks the sashimi and their recipes')
+        abilities = built.read('DBFilesClient\\SkillLineAbility.dbc')
+        count, fields, size = struct.unpack_from('<3I', abilities, 4)
+        have = {struct.unpack_from('<I', abilities, 20 + i * size)[0] for i in range(count)}
+        if not have >= {row[0] for row in sashimi.skill_line_ability_rows()}:
+            raise SystemExit("The new SkillLineAbility.dbc lacks the sashimi recipes' Cooking rows")
         factions = built.read('DBFilesClient\\Faction.dbc')
         count, fields, size = struct.unpack_from('<3I', factions, 4)
         if anglers.FACTION not in {struct.unpack_from('<I', factions, 20 + i * size)[0] for i in range(count)}:
