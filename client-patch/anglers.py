@@ -175,7 +175,7 @@ def _item_update(new, base, name, line, quality, item_level, required_level, pri
             '`RequiredReputationFaction` = 0', '`RequiredReputationRank` = 0', '`maxcount` = 1', '`stackable` = 1',
             '`bonding` = 1', '`RandomProperty` = 0', '`RandomSuffix` = 0', '`itemset` = 0', '`startquest` = 0',
             '`ScriptName` = \'\'', '`duration` = 0', '`ItemLimitCategory` = 0', '`HolidayId` = 0',
-            '`ScalingStatDistribution` = 0', '`ScalingStatValue` = 0']
+            '`BagFamily` = 0', '`ScalingStatDistribution` = 0', '`ScalingStatValue` = 0']
     for i in range(10):
         kind, value = stats[i] if i < len(stats) else (0, 0)
         sets += [f'`stat_type{i + 1}` = {kind}', f'`stat_value{i + 1}` = {value}']

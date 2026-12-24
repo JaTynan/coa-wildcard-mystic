@@ -8,8 +8,8 @@
 #   150 conditional, 400 master trophy each);
 # - Angler's Bounty: a hand-in with a master trophy makes the Quartermaster yell the catcher's name and fish, and
 #   everyone alive in that capital gets Angler's Bounty (5% more experience, 3% more of all stats, 1 hour, lost on
-#   death). Each capital can call it once every Fishing.CityBuffCooldownMinutes (30); a hand-in during the cooldown
-#   still gives reputation.
+#   death; bots don't get it). Each capital can call it once every Fishing.CityBuffCooldownMinutes (30); during the
+#   cooldown the other trophies still go in for reputation and the master trophies stay in the bags for later.
 # Bots earn nothing. Fishing.Trophies.Enable (0 = off) turns the hand-in and first catches off; the wares stay.
 # Run by the build from the workspace root, after E4-trophy-fish.ps1 (same file). Throws if an anchor is gone. Listed
 # in CHANGES.md. Needs the client patch.
@@ -77,6 +77,8 @@ namespace WcmeAnglers
             do
                 Kinds[result->Fetch()[0].Get<uint32>()] = result->Fetch()[1].Get<uint8>();
             while (result->NextRow());
+        if (!sFactionStore.LookupEntry(Faction))
+            LOG_ERROR("server.loading", "Nat Pagle's Anglers: faction {} is missing (sql/enchants/485)", Faction);
     }
 
     bool Earns(Player* player)
@@ -86,7 +88,7 @@ namespace WcmeAnglers
 
     void Discover(Player* player, uint32 item)
     {
-        if (!Earns(player) || !Kinds.count(item))
+        if (!Kinds.count(item) || !Earns(player))
             return;
         uint32 const guid = player->GetGUID().GetCounter();
         std::size_t caught = 0;
@@ -114,37 +116,39 @@ namespace WcmeAnglers
         });
     }
 
-    void CallBounty(Player* player, Creature* quartermaster, uint32 master)
+    uint32 BountyWait(uint32 zone)
     {
-        uint32 const zone = quartermaster->GetZoneId();
         uint32 const now = uint32(GameTime::GetGameTime().count());
         uint32 const cooldown =
             60 * uint32(std::max(0, sConfigMgr->GetOption<int32>("Fishing.CityBuffCooldownMinutes", 30)));
+        std::lock_guard<std::mutex> guard(Lock);
+        auto const last = BountyAt.find(zone);
+        return last != BountyAt.end() && now < last->second + cooldown ? last->second + cooldown - now : 0;
+    }
+
+    void CallBounty(Player* player, Creature* quartermaster, uint32 master)
+    {
+        uint32 const zone = quartermaster->GetZoneId();
         {
             std::lock_guard<std::mutex> guard(Lock);
-            auto const last = BountyAt.find(zone);
-            if (last != BountyAt.end() && now < last->second + cooldown)
-            {
-                ChatHandler(player->GetSession()).SendSysMessage(Acore::StringFormat(
-                    "|cff66ccffAngler's Bounty|r was called in {} {} min ago; it can be called again in {} min.",
-                    CityName(zone), (now - last->second) / 60, (last->second + cooldown - now + 59) / 60));
-                return;
-            }
-            BountyAt[zone] = now;
+            BountyAt[zone] = uint32(GameTime::GetGameTime().count());
         }
         ItemTemplate const* proto = sObjectMgr->GetItemTemplate(master);
         quartermaster->Yell(Acore::StringFormat("{} has landed {}! Angler's Bounty for everyone in {}!",
             player->GetName(), proto ? proto->Name1 : "a master trophy", CityName(zone)), LANG_UNIVERSAL);
         quartermaster->GetMap()->DoForAllPlayers([zone](Player* target)
         {
-            if (target->IsAlive() && target->GetZoneId() == zone)
+            if (target->IsAlive() && target->GetZoneId() == zone && target->GetSession() &&
+                !target->GetSession()->IsBot())
                 target->CastSpell(target, BountySpell, true);
         });
     }
 
     void HandIn(Player* player, Creature* quartermaster)
     {
+        uint32 const wait = BountyWait(quartermaster->GetZoneId());
         uint32 count = 0;
+        uint32 kept = 0;
         int32 reputation = 0;
         uint32 master = 0;
         for (auto const& [item, kind] : Kinds)
@@ -152,15 +156,25 @@ namespace WcmeAnglers
             uint32 const have = player->GetItemCount(item, false);
             if (!have)
                 continue;
+            if (kind == WcmeTrophy::Master && wait)
+            {
+                kept += have;
+                continue;
+            }
             player->DestroyItemCount(item, have, true);
             count += have;
             reputation += int32(have) * HandInReputation(kind);
             if (kind == WcmeTrophy::Master && !master)
                 master = item;
         }
+        if (kept)
+            ChatHandler(player->GetSession()).SendSysMessage(Acore::StringFormat(
+                "|cff66ccffAngler's Bounty|r can be called again in {} in {} min: keep your {} master trophy fish "
+                "until then.", CityName(quartermaster->GetZoneId()), (wait + 59) / 60, kept));
         if (!count)
         {
-            ChatHandler(player->GetSession()).SendSysMessage("You have no trophy fish with you.");
+            if (!kept)
+                ChatHandler(player->GetSession()).SendSysMessage("You have no trophy fish with you.");
             return;
         }
         Reward(player, reputation);
