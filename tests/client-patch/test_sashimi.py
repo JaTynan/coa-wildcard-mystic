@@ -30,6 +30,7 @@ class Sashimi(unittest.TestCase):
             self.assertEqual(row[40], custom_spells.LASTS_15_MIN)
         for spell in custom_spells.SASHIMI:
             self.assertIn(f'(1001, {spell})', sashimi.sql())
+            self.assertIn(f'`spellid_1` = {spell}, `spellcategory_1` = 0', sashimi.sql())
 
     def test_crafts_need_no_fire_and_make_their_item(self):
         for entry, _, craft, food, _, fish, *_ in sashimi.recipes():

@@ -208,8 +208,15 @@ def main():
             raise SystemExit('The new ItemAddon.dbc lacks the zone lures and baits')
         if leviathan_tide.STORMCALLER_LURE not in addon_items:
             raise SystemExit("The new ItemAddon.dbc lacks Stormcaller's Lure")
-        if not addon_items >= {entry for row in sashimi.recipes() for entry in row[:2]}:
-            raise SystemExit('The new ItemAddon.dbc lacks the sashimi and their recipes')
+        sashimi_items = {entry for row in sashimi.recipes() for entry in row[:2]}
+        sashimi_items |= {copy for copy, base, _ in quality_tiers.item_copies()
+                          if base in {row[0] for row in sashimi.recipes()}}
+        if not addon_items >= sashimi_items:
+            raise SystemExit('The new ItemAddon.dbc lacks the sashimi, their recipes or tier copies')
+        items = built.read('DBFilesClient\\Item.dbc')
+        count, fields, size = struct.unpack_from('<3I', items, 4)
+        if not {struct.unpack_from('<I', items, 20 + i * size)[0] for i in range(count)} >= sashimi_items:
+            raise SystemExit('The new Item.dbc lacks the sashimi, their recipes or tier copies')
         abilities = built.read('DBFilesClient\\SkillLineAbility.dbc')
         count, fields, size = struct.unpack_from('<3I', abilities, 4)
         have = {struct.unpack_from('<I', abilities, 20 + i * size)[0] for i in range(count)}

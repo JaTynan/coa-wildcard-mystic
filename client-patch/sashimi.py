@@ -133,9 +133,12 @@ def sql():
            '-- recipes: copies of Recipe: Slitherskin Mackerel that teach the craft.',
            'DROP TEMPORARY TABLE IF EXISTS `wcme_sashimi_item`;',
            'CREATE TEMPORARY TABLE `wcme_sashimi_item` SELECT * FROM `item_template` WHERE 0;']
+    # The sashimi leave the food category: bots stock up on food by it and would sit eating them for no health.
     for entry, recipe, craft, food, name, fish, dish, skill, line, _, _, _, price in made:
-        out += _copy(entry, dish, [f'`name` = {_quote(name)}', f'`description` = {_quote(line)}',
-                                   f'`spellid_1` = {food}'])
+        sets = [f'`name` = {_quote(name)}', f'`description` = {_quote(line)}', f'`spellid_1` = {food}']
+        if food in custom_spells.SASHIMI:
+            sets += ['`spellcategory_1` = 0', '`spellcategorycooldown_1` = -1']
+        out += _copy(entry, dish, sets)
         out += _copy(recipe, RECIPE_BASE, [f'`name` = {_quote("Recipe: " + name)}',
                                            f'`description` = {_quote("Teaches you how to prepare " + name + ".")}',
                                            f'`RequiredSkillRank` = {skill}', f'`spellid_2` = {craft}',
