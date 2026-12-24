@@ -6,7 +6,7 @@
 # - the board: the Angler Quartermaster's menu lists his bounties above his own choices;
 # - the Tackle Box (spell 9990137): 3 baits of a random zone 50%, a zone lure you don't have 25%, 5 Aquadynamic Fish
 #   Attractors 15%, a sashimi recipe you don't know 6%, the Magical Crawdad 3%, the Riding Turtle 1%. A roll with
-#   nothing left to give (every lure, every recipe) gives the baits;
+#   nothing left to give (every lure, every recipe, the pet or mount already learned) gives the baits;
 # - a won Leviathan Tide gives every player with 50 points 1 Tackle Box, 2 from 150 points, 3 from 250.
 # Fishing.Trophies.Enable (0 = off) stops the count with the rest. Run by the build from the workspace root, after
 # E8-leviathan-tide.ps1 (same file). Throws if an anchor is gone. Listed in CHANGES.md. Needs the client patch (the
@@ -71,7 +71,7 @@ $boxes = @'
                         line += " Tackle Boxes lost: your bags are full.";
                 }
 '@
-Edit-Core $cache $spoils ($boxes + $spoils) 'the Tidewrath Spoils roll (E8)'
+Edit-Core $cache $spoils ($boxes + "`n" + $spoils) 'the Tidewrath Spoils roll (E8)'
 
 $bounty = @'
 namespace WcmeBounty
@@ -149,11 +149,11 @@ namespace WcmeBounty
         return items;
     }
 
-    bool Unknown(Player* player, uint32 recipe)
+    bool Unknown(Player* player, uint32 teacher)
     {
-        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(recipe);
+        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(teacher);
         return proto && proto->Spells[1].SpellId && !player->HasSpell(proto->Spells[1].SpellId) &&
-            !player->HasItemCount(recipe, 1, true);
+            !player->HasItemCount(teacher, 1, true);
     }
 
     std::pair<uint32, uint32> Roll(Player* player)
@@ -176,9 +176,9 @@ namespace WcmeBounty
                 recipes.push_back(recipe);
             item = Pick(recipes, [player](uint32 recipe) { return Unknown(player, recipe); });
         }
-        else if (roll > 96 && roll <= 99)
+        else if (roll > 96 && roll <= 99 && Unknown(player, MagicalCrawdad))
             item = MagicalCrawdad;
-        else if (roll > 99)
+        else if (roll > 99 && Unknown(player, RidingTurtle))
             item = RidingTurtle;
         if (!item || !sObjectMgr->GetItemTemplate(item))
         {

@@ -30,7 +30,8 @@ STALKER = 18814             # the core's invisible stalker
 CATCHES, CONDITION_CATCHES = 10, 5
 REPUTATION = 250
 DAILY = 0x1000 | 0x80       # daily, like the stock fishing dailies (11665)
-REPEATABLE_TYPE = 2
+ENABLED_TYPE = 2
+REPEATABLE = 1              # quest_template_addon.SpecialFlags: a daily must say so, or the core complains at start
 
 # Fishing bracket -> (lowest level, highest level, gold in copper): each player sees one bracket's bounties.
 BRACKETS = {'start': (1, 19, 3000), 55: (20, 29, 10000), 130: (30, 39, 20000), 205: (40, 49, 35000),
@@ -111,7 +112,7 @@ def client_item_addon(item_addon):
 
 def _quest_row(quest, bracket, title, objective, description, credit, item, count):
     low, _, money = BRACKETS[bracket]
-    values = {'ID': quest, 'QuestType': REPEATABLE_TYPE, 'QuestLevel': -1, 'MinLevel': low, 'RewardMoney': money,
+    values = {'ID': quest, 'QuestType': ENABLED_TYPE, 'QuestLevel': -1, 'MinLevel': low, 'RewardMoney': money,
               'Flags': DAILY, 'RewardItem1': TACKLE_BOX, 'RewardAmount1': 1, 'RewardFactionID1': anglers.FACTION,
               'RewardFactionOverride1': REPUTATION * 100, 'LogTitle': _quote(title),
               'LogDescription': _quote(objective), 'QuestDescription': _quote(description),
@@ -171,8 +172,8 @@ def sql():
             ',\n'.join('(' + ', '.join(str(row.get(c, "''" if c.startswith(('Objective', 'Log', 'Quest')) else 0))
                                        for c in columns) + ')' for row in rows) + ';',
             f'DELETE FROM `quest_template_addon` WHERE `ID` IN ({ids});',
-            'INSERT INTO `quest_template_addon` (`ID`, `MaxLevel`) VALUES',
-            ',\n'.join(f'({quest}, {BRACKETS[bracket][1]})' for quest, _, bracket, *_ in made) + ';',
+            'INSERT INTO `quest_template_addon` (`ID`, `MaxLevel`, `SpecialFlags`) VALUES',
+            ',\n'.join(f'({quest}, {BRACKETS[bracket][1]}, {REPEATABLE})' for quest, _, bracket, *_ in made) + ';',
             f'DELETE FROM `creature_queststarter` WHERE `quest` IN ({ids});',
             'INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES',
             ',\n'.join(f'({anglers.QUARTERMASTER}, {quest})' for quest, *_ in made) + ';',
