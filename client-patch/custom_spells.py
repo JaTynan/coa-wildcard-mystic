@@ -836,13 +836,15 @@ for _spell, _schools in RESONANCE_PENALTY.items():
     SPELLS[_spell] = ('Resonance', 'Damage with the other elements reduced by 30%.', '', 4828, 0,
                       [(MOD_DAMAGE_PERCENT_DONE, -30, _schools)], {4: HIDDEN})
 
-MOD_XP_PCT, XP_FROM_EVERYTHING, ALL_STATS = 200, 15, 0xFFFFFFFF  # XP misc: kills 1, quests 2, professions 4, battlegrounds 8
+MOD_XP_PCT, XP_FROM_EVERYTHING, MOD_XP_QUEST_PCT = 200, 15, 291  # XP_PCT misc: kills 1, professions 4, BGs 8
+ALL_STATS = 0xFFFFFFFF  # quest XP reads only MOD_XP_QUEST_PCT
 LASTS_1_HOUR, ICON_FISHING, ICON_BROKEN_REEL = 42, 580, 133
 SPELLS[ANGLERS_BOUNTY] = ('Angler\'s Bounty',
-                          'A master trophy was handed in to the Anglers in this city: 5% more experience and 3% more of '
-                          'all stats for 1 hour. Lost on death.',
+                          'A master trophy was handed in to the Anglers in this city: 5% more experience and 3% '
+                          'more of all stats for 1 hour. Lost on death.',
                           '5% more experience, 3% more of all stats.',
-                          ICON_FISHING, 0, [(MOD_XP_PCT, 5, XP_FROM_EVERYTHING), (MOD_TOTAL_STAT_PERCENTAGE, 3, ALL_STATS)],
+                          ICON_FISHING, 0, [(MOD_XP_PCT, 5, XP_FROM_EVERYTHING), (MOD_XP_QUEST_PCT, 5, 0),
+                                        (MOD_TOTAL_STAT_PERCENTAGE, 3, ALL_STATS)],
                           {4: 0, 40: LASTS_1_HOUR})
 SPELLS[SEAFARER] = ('Seafarer\'s Stride', 'Swimming speed increased by 60%, and you can breathe under water.', '',
                     ICON_FISHING, 0, [(MOD_INCREASE_SWIM_SPEED, 60, 0), (WATER_BREATHING, 1, 0)], {4: PASSIVE})
