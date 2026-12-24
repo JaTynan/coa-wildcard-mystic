@@ -42,7 +42,7 @@ INSERT INTO `wcme_trophy_fish` (`item`, `zone`, `kind`, `condition`, `gate`) VAL
 (9310038, 33, 1, 1, 0),
 (9310039, 33, 2, 0, 325),
 (9310040, 8, 0, 0, 0),
-(9310041, 8, 1, 2, 0),
+(9310041, 8, 1, 1, 0),
 (9310042, 8, 2, 0, 325),
 (9310043, 47, 0, 0, 0),
 (9310044, 47, 1, 1, 0),
@@ -69,7 +69,7 @@ INSERT INTO `wcme_trophy_fish` (`item`, `zone`, `kind`, `condition`, `gate`) VAL
 (9310065, 141, 1, 1, 0),
 (9310066, 141, 2, 0, 175),
 (9310067, 17, 0, 0, 0),
-(9310068, 17, 1, 2, 0),
+(9310068, 17, 1, 3, 0),
 (9310069, 17, 2, 0, 175),
 (9310070, 148, 0, 0, 0),
 (9310071, 148, 1, 1, 0),
@@ -78,7 +78,7 @@ INSERT INTO `wcme_trophy_fish` (`item`, `zone`, `kind`, `condition`, `gate`) VAL
 (9310074, 331, 1, 1, 0),
 (9310075, 331, 2, 0, 250),
 (9310076, 406, 0, 0, 0),
-(9310077, 406, 1, 2, 0),
+(9310077, 406, 1, 1, 0),
 (9310078, 406, 2, 0, 250),
 (9310079, 15, 0, 0, 0),
 (9310080, 15, 1, 2, 0),
@@ -90,7 +90,7 @@ INSERT INTO `wcme_trophy_fish` (`item`, `zone`, `kind`, `condition`, `gate`) VAL
 (9310086, 405, 1, 1, 0),
 (9310087, 405, 2, 0, 325),
 (9310088, 16, 0, 0, 0),
-(9310089, 16, 1, 2, 0),
+(9310089, 16, 1, 3, 0),
 (9310090, 16, 2, 0, 375),
 (9310091, 357, 0, 0, 0),
 (9310092, 357, 1, 3, 0),
@@ -160,7 +160,7 @@ INSERT INTO `wcme_trophy_copy` (`item`, `base`, `quality`, `name`, `line`) VALUE
 (9310038, 4603, 3, 'Jaguero Moonray', 'Trophy fish of Stranglethorn Vale. Bites only at night.'),
 (9310039, 13889, 4, 'Gurubashi Swordfish', 'Trophy fish of Stranglethorn Vale. Bites only for 325 fishing or more.'),
 (9310040, 13758, 2, 'Stonard Bogfish', 'Trophy fish of Swamp of Sorrows.'),
-(9310041, 13754, 3, 'Misty Reed Lantern Eel', 'Trophy fish of Swamp of Sorrows. Bites only in rain or snow.'),
+(9310041, 13754, 3, 'Misty Reed Lantern Eel', 'Trophy fish of Swamp of Sorrows. Bites only at night.'),
 (9310042, 13756, 4, 'Atal''ai Serpentfish', 'Trophy fish of Swamp of Sorrows. Bites only for 325 fishing or more.'),
 (9310043, 13760, 2, 'Aerie Peak Salmon', 'Trophy fish of The Hinterlands.'),
 (9310044, 6358, 3, 'Seradane Glowfin', 'Trophy fish of The Hinterlands. Bites only at night.'),
@@ -187,7 +187,7 @@ INSERT INTO `wcme_trophy_copy` (`item`, `base`, `quality`, `name`, `line`) VALUE
 (9310065, 6291, 3, 'Starbreeze Silverfin', 'Trophy fish of Teldrassil. Bites only at night.'),
 (9310066, 6303, 4, 'Elder Glimmerjaw', 'Trophy fish of Teldrassil. Bites only for 175 fishing or more.'),
 (9310067, 6289, 2, 'Ratchet Grouper', 'Trophy fish of The Barrens.'),
-(9310068, 6362, 3, 'Lushwater Oasis Gar', 'Trophy fish of The Barrens. Bites only in rain or snow.'),
+(9310068, 6362, 3, 'Lushwater Oasis Gar', 'Trophy fish of The Barrens. Bites only on a lure.'),
 (9310069, 8365, 4, 'The Northwatch Brute', 'Trophy fish of The Barrens. Bites only for 175 fishing or more.'),
 (9310070, 4603, 2, 'Auberdine Herring', 'Trophy fish of Darkshore.'),
 (9310071, 13889, 3, 'Moonshrine Glowfin', 'Trophy fish of Darkshore. Bites only at night.'),
@@ -196,7 +196,7 @@ INSERT INTO `wcme_trophy_copy` (`item`, `base`, `quality`, `name`, `line`) VALUE
 (9310074, 13756, 3, 'Mystral Lake Spiritfin', 'Trophy fish of Ashenvale. Bites only at night.'),
 (9310075, 13760, 4, 'Silverwing Sturgeon', 'Trophy fish of Ashenvale. Bites only for 250 fishing or more.'),
 (9310076, 6358, 2, 'Sun Rock Trout', 'Trophy fish of Stonetalon Mountains.'),
-(9310077, 6359, 3, 'Windshear Rainbow Char', 'Trophy fish of Stonetalon Mountains. Bites only in rain or snow.'),
+(9310077, 6359, 3, 'Windshear Rainbow Char', 'Trophy fish of Stonetalon Mountains. Bites only at night.'),
 (9310078, 13422, 4, 'Mirkfallon Monster', 'Trophy fish of Stonetalon Mountains. Bites only for 250 fishing or more.'),
 (9310079, 6317, 2, 'Brackenwall Bogeel', 'Trophy fish of Dustwallow Marsh.'),
 (9310080, 21071, 3, 'Tidefury Lightning Eel', 'Trophy fish of Dustwallow Marsh. Bites only in rain or snow.'),
@@ -208,7 +208,7 @@ INSERT INTO `wcme_trophy_copy` (`item`, `base`, `quality`, `name`, `line`) VALUE
 (9310086, 4603, 3, 'Sar''theris Ghostfin', 'Trophy fish of Desolace. Bites only at night.'),
 (9310087, 13889, 4, 'Desolace Deepjaw', 'Trophy fish of Desolace. Bites only for 325 fishing or more.'),
 (9310088, 13758, 2, 'Talrendis Snapper', 'Trophy fish of Azshara.'),
-(9310089, 13754, 3, 'Bay of Storms Thunderfin', 'Trophy fish of Azshara. Bites only in rain or snow.'),
+(9310089, 13754, 3, 'Bay of Storms Thunderfin', 'Trophy fish of Azshara. Bites only on a lure.'),
 (9310090, 13756, 4, 'The Highborne Leviathan', 'Trophy fish of Azshara. Bites only for 375 fishing or more.'),
 (9310091, 13760, 2, 'Feathermoon Ahi', 'Trophy fish of Feralas.'),
 (9310092, 6358, 3, 'Twin Colossals Sunfin', 'Trophy fish of Feralas. Bites only on a lure.'),
@@ -233,7 +233,7 @@ INSERT INTO `wcme_trophy_copy` (`item`, `base`, `quality`, `name`, `line`) VALUE
 (9310111, 6317, 4, 'The Qiraji Leviathan', 'Trophy fish of Silithus. Bites only for 425 fishing or more.');
 DROP TEMPORARY TABLE IF EXISTS `wcme_trophy_item`;
 CREATE TEMPORARY TABLE `wcme_trophy_item` AS SELECT `c`.`item` AS `copy_entry`, `c`.`quality` AS `copy_quality`, `c`.`name` AS `copy_name`, `c`.`line` AS `copy_line`, `i`.* FROM `item_template` `i` JOIN `wcme_trophy_copy` `c` ON `c`.`base` = `i`.`entry`;
-UPDATE `wcme_trophy_item` SET `entry` = `copy_entry`, `Quality` = `copy_quality`, `name` = `copy_name`, `description` = `copy_line`, `SellPrice` = 50 * POW(4, `copy_quality` - 1);
+UPDATE `wcme_trophy_item` SET `entry` = `copy_entry`, `Quality` = `copy_quality`, `name` = `copy_name`, `description` = `copy_line`, `SellPrice` = 50 * POW(4, `copy_quality` - 1), `stackable` = 1, `spellid_1` = 0, `spelltrigger_1` = 0, `spellid_2` = 0, `spelltrigger_2` = 0, `spellid_3` = 0, `spelltrigger_3` = 0, `spellid_4` = 0, `spelltrigger_4` = 0, `spellid_5` = 0, `spelltrigger_5` = 0;
 ALTER TABLE `wcme_trophy_item` DROP COLUMN `copy_entry`, DROP COLUMN `copy_quality`, DROP COLUMN `copy_name`, DROP COLUMN `copy_line`;
 INSERT IGNORE INTO `item_template` SELECT * FROM `wcme_trophy_item`;
 INSERT IGNORE INTO `item_dbc` (`ID`, `ClassID`, `SubclassID`, `Sound_Override_Subclassid`, `Material`, `DisplayInfoID`, `InventoryType`, `SheatheType`) SELECT `entry`, `class`, `subclass`, `SoundOverrideSubclass`, `Material`, `displayid`, `InventoryType`, `sheath` FROM `wcme_trophy_item`;

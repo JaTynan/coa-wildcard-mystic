@@ -6,7 +6,8 @@
 #   zone's weather), or with a lure on the fishing pole, as its row says (zone lures replace "any lure" in piece 4);
 # - the master trophy, the third value (0.5%), only when the character's fishing skill with gear, lures and buffs
 #   reaches the zone's gate (175, 250, 325, 375 or 425 by the zone's fishing level).
-# At most one trophy a catch, the rarest first. Zone familiarity: each catch that is not junk counts for the zone; the
+# At most one trophy a catch, the rarest first; a failed (junk) cast rolls none. Trophies don't stack, so no yield or
+# weekend bonus turns one into several, and they can't be eaten. Zone familiarity: each catch that is not junk counts for the zone; the
 # counts of Fishing.FamiliarityRanks (50 150 400 1000) make the ranks Visitor, Regular, Local and Native, and the
 # trophy chances rise in step to Fishing.FamiliarityMax (3x) at the last rank. A rank-up says so in chat. Counts are
 # saved per character in wcme_fishing_familiarity. Bots neither roll trophies nor earn familiarity.
@@ -157,9 +158,9 @@ namespace WcmeTrophy
     }
 
     // A catch in the zone: counts toward familiarity (unless it is all junk) and may add a trophy to the loot.
-    void Catch(Loot* loot, Player* player)
+    void Catch(Loot* loot, Player* player, uint16 lootMode)
     {
-        if (!Enabled() || !player->GetSession() || player->GetSession()->IsBot())
+        if (!Enabled() || (lootMode & LOOT_MODE_JUNK_FISH) || !player->GetSession() || player->GetSession()->IsBot())
             return;
         bool const junk = std::none_of(loot->items.begin(), loot->items.end(), [](LootItem const& entry)
         {
@@ -175,8 +176,8 @@ namespace WcmeTrophy
             std::lock_guard<std::mutex> guard(Lock);
             catches = ++Catches[guid][zone];
         }
-        CharacterDatabase.Execute("REPLACE INTO wcme_fishing_familiarity (guid, zone, catches) VALUES ({}, {}, {})",
-            guid, zone, catches);
+        CharacterDatabase.Execute("INSERT INTO wcme_fishing_familiarity (guid, zone, catches) VALUES ({}, {}, 1) "
+            "ON DUPLICATE KEY UPDATE catches = catches + 1", guid, zone);
         auto const found = ByZone.find(zone);
         if (found == ByZone.end())
             return;
@@ -205,10 +206,10 @@ public:
     wcme_trophy_fishing() : MiscScript("wcme_trophy_fishing", {MISCHOOK_ON_AFTER_LOOT_TEMPLATE_PROCESS}) { }
 
     void OnAfterLootTemplateProcess(Loot* loot, LootTemplate const* /*tab*/, LootStore const& store, Player* owner,
-        bool /*personal*/, bool /*noEmptyError*/, uint16 /*lootMode*/) override
+        bool /*personal*/, bool /*noEmptyError*/, uint16 lootMode) override
     {
         if (loot && owner && WcmeMastery::GatherSkill(*loot, store, owner) == SKILL_FISHING)
-            WcmeTrophy::Catch(loot, owner);
+            WcmeTrophy::Catch(loot, owner, lootMode);
     }
 };
 
@@ -219,7 +220,7 @@ public:
 
     void OnPlayerLogin(Player* player) override
     {
-        if (!WcmeTrophy::Enabled() || !player->GetSession() || player->GetSession()->IsBot())
+        if (!player->GetSession() || player->GetSession()->IsBot())
             return;
         std::unordered_map<uint32, uint32> loaded;
         if (QueryResult result = CharacterDatabase.Query("SELECT zone, catches FROM wcme_fishing_familiarity WHERE guid = {}",

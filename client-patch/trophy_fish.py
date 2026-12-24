@@ -24,7 +24,8 @@ BASES = [6291, 6303, 6289, 6362, 8365, 4603, 13889, 13758, 13754, 13756, 13760, 
 ITEM_ADDON_FIELDS = 48
 ITEM_ADDON_NAME, ITEM_ADDON_DESCRIPTION, ITEM_ADDON_QUALITY = 2, 19, 36
 
-# (zone id, zone, fishing bracket, zone trophy, conditional trophy, its condition, master trophy)
+# (zone id, zone, fishing bracket, zone trophy, conditional trophy, its condition, master trophy). A rain trophy only
+# where the zone has weather (game_weather): Swamp of Sorrows, The Barrens, Stonetalon and Azshara have none.
 ZONES = [
     (1, 'Dun Morogh', 'start', 'Frostgill Trout', 'Glimmerscale Char', NIGHT, 'King Bristlefin'),
     (12, 'Elwynn Forest', 'start', 'Goldshire Perch', 'Crystal Lake Moonfish', NIGHT, 'Old Bramblejaw'),
@@ -39,7 +40,7 @@ ZONES = [
     (36, 'Alterac Mountains', 130, 'Snowmelt Trout', 'Lordamere Iceback', WET, 'Old Silverscale'),
     (45, 'Arathi Highlands', 130, 'Refuge Pointe Perch', 'Thandol Span Eel', NIGHT, 'Stromgarde Kingfish'),
     (33, 'Stranglethorn Vale', 130, 'Booty Bay Barracuda', 'Jaguero Moonray', NIGHT, 'Gurubashi Swordfish'),
-    (8, 'Swamp of Sorrows', 130, 'Stonard Bogfish', 'Misty Reed Lantern Eel', WET, "Atal'ai Serpentfish"),
+    (8, 'Swamp of Sorrows', 130, 'Stonard Bogfish', 'Misty Reed Lantern Eel', NIGHT, "Atal'ai Serpentfish"),
     (47, 'The Hinterlands', 205, 'Aerie Peak Salmon', 'Seradane Glowfin', NIGHT, "Jintha'Alor Gulper"),
     (28, 'Western Plaguelands', 205, 'Andorhal Bonefish', 'Darrowmere Wraithfin', NIGHT, 'The Plaguefin Patriarch'),
     (41, 'Deadwind Pass', 330, 'Karazhan Shadowcarp', "Ariden's Spectral Eel", NIGHT, 'The Watcher Below'),
@@ -48,14 +49,14 @@ ZONES = [
     (14, 'Durotar', 'start', 'Razor Hill Snapper', 'Echo Isles Tidefin', NIGHT, "The Sen'jin Marauder"),
     (215, 'Mulgore', 'start', 'Bloodhoof Minnow', 'Red Rocks Spiritfish', WET, 'Old Thunderhorn Catfish'),
     (141, 'Teldrassil', 'start', 'Dolanaar Moonminnow', 'Starbreeze Silverfin', NIGHT, 'Elder Glimmerjaw'),
-    (17, 'The Barrens', 'start', 'Ratchet Grouper', 'Lushwater Oasis Gar', WET, 'The Northwatch Brute'),
+    (17, 'The Barrens', 'start', 'Ratchet Grouper', 'Lushwater Oasis Gar', LURE, 'The Northwatch Brute'),
     (148, 'Darkshore', 'start', 'Auberdine Herring', 'Moonshrine Glowfin', NIGHT, "The Mist's Edge Tyrant"),
     (331, 'Ashenvale', 55, 'Astranaar Perch', 'Mystral Lake Spiritfin', NIGHT, 'Silverwing Sturgeon'),
-    (406, 'Stonetalon Mountains', 55, 'Sun Rock Trout', 'Windshear Rainbow Char', WET, 'Mirkfallon Monster'),
+    (406, 'Stonetalon Mountains', 55, 'Sun Rock Trout', 'Windshear Rainbow Char', NIGHT, 'Mirkfallon Monster'),
     (15, 'Dustwallow Marsh', 130, 'Brackenwall Bogeel', 'Tidefury Lightning Eel', WET, 'Theramore Grand Marlin'),
     (400, 'Thousand Needles', 130, 'Freewind Cliffjumper', 'Shimmering Flats Salt Gar', LURE, 'The Needlerock Pike'),
     (405, 'Desolace', 130, 'Shadowprey Bonefish', "Sar'theris Ghostfin", NIGHT, 'Desolace Deepjaw'),
-    (16, 'Azshara', 205, 'Talrendis Snapper', 'Bay of Storms Thunderfin', WET, 'The Highborne Leviathan'),
+    (16, 'Azshara', 205, 'Talrendis Snapper', 'Bay of Storms Thunderfin', LURE, 'The Highborne Leviathan'),
     (357, 'Feralas', 205, 'Feathermoon Ahi', 'Twin Colossals Sunfin', LURE, 'Sardor Isle Swordfish'),
     (361, 'Felwood', 205, 'Bloodvenom Lamprey', 'Jadefire Glowgill', NIGHT, 'The Irontree Corruptor'),
     (440, 'Tanaris', 205, 'Gadgetzan Sandfish', 'Lost Rigger Cove Pearlfin', LURE, 'Steamwheedle Marlin'),
@@ -109,7 +110,9 @@ def sql():
            '`copy_quality`, `c`.`name` AS `copy_name`, `c`.`line` AS `copy_line`, `i`.* FROM `item_template` `i` '
            'JOIN `wcme_trophy_copy` `c` ON `c`.`base` = `i`.`entry`;',
            'UPDATE `wcme_trophy_item` SET `entry` = `copy_entry`, `Quality` = `copy_quality`, `name` = `copy_name`, '
-           '`description` = `copy_line`, `SellPrice` = 50 * POW(4, `copy_quality` - 1);',
+           '`description` = `copy_line`, `SellPrice` = 50 * POW(4, `copy_quality` - 1), `stackable` = 1, '
+           '`spellid_1` = 0, `spelltrigger_1` = 0, `spellid_2` = 0, `spelltrigger_2` = 0, `spellid_3` = 0, '
+           '`spelltrigger_3` = 0, `spellid_4` = 0, `spelltrigger_4` = 0, `spellid_5` = 0, `spelltrigger_5` = 0;',
            'ALTER TABLE `wcme_trophy_item` DROP COLUMN `copy_entry`, DROP COLUMN `copy_quality`, '
            'DROP COLUMN `copy_name`, DROP COLUMN `copy_line`;',
            'INSERT IGNORE INTO `item_template` SELECT * FROM `wcme_trophy_item`;',
