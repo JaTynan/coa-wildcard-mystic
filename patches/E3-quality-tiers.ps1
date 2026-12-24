@@ -11,7 +11,8 @@
 #   resistance and stat amounts are scaled in the copy, and an equip, proc or use spell keeps its spell and proc rate
 #   but casts (and triggers) with its numbers raised. A proc enchant copy uses its base enchant's proc data.
 # - Not changed: enchants from a scroll (vellum) go on at the scroll's own (base) tier; quests and recipes that ask for
-#   a base item do not take a copy; the client's spell tooltip shows the base number (the item says its tier).
+#   a base item do not take a copy; the client's spell tooltip shows the base number (the item says its tier); feasts
+#   have no tiers; a tier buff cast on a low-level target is not ranked down to its level.
 # Quality.Enabled (0 = no new tiers are crafted; existing copies keep working). Run by the build from the workspace
 # root, after 51-profession-mastery.ps1. Throws if an anchor is gone. Listed in CHANGES.md. Needs the client patch.
 $ErrorActionPreference = 'Stop'
@@ -153,6 +154,8 @@ namespace WcmeQuality
             case SPELL_AURA_PERIODIC_DUMMY:
             case SPELL_AURA_PERIODIC_TRIGGER_SPELL:
             case SPELL_AURA_PROC_TRIGGER_SPELL:
+            case SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE:
+            case SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE:
             case SPELL_AURA_MOD_SHAPESHIFT:
             case SPELL_AURA_TRANSFORM:
             case SPELL_AURA_MOUNTED:
@@ -170,8 +173,10 @@ namespace WcmeQuality
         }
     }
 
-    // Raises the spell's effect numbers by its tier: the value with the usual one-point die (base points + 1) is
-    // scaled as a whole, so "+5" at 10% shows and gives "+6" (see quality_tiers.py).
+    // Raises the spell's effect numbers by its tier, around the middle of the random range: with the usual one-point
+    // die the value (base points + 1) is scaled as a whole, so "+5" at 10% shows and gives "+6" (see quality_tiers.py);
+    // a wide range (a 2700-4500 heal) moves up by the tier's share of its average. A trigger "with value" passes its
+    // already raised amount on, so those auras are not raised twice.
     inline void ApplyCastTier(SpellInfo const* spell, int32* basePoints, Item const* castItem,
         AuraEffect const* triggeredByAura)
     {
@@ -185,7 +190,7 @@ namespace WcmeQuality
             SpellEffectInfo const& effect = spell->Effects[i];
             if (!basePoints[i] || !ScalesWithTier(effect))
                 continue;
-            int32 const die = effect.DieSides == 1 ? 1 : 0;
+            int32 const die = effect.DieSides <= 1 ? effect.DieSides : (effect.DieSides + 1) / 2;
             basePoints[i] = Scaled(basePoints[i] + die, tier) - die;
         }
     }
@@ -231,7 +236,7 @@ namespace WcmeQuality
                 Items[item] = {base, tier};
                 ItemTiers[base][tier - 1] = item;
             } while (result->NextRow());
-        if (QueryResult result = WorldDatabase.Query("SELECT `enchant`, `base`, `tier` FROM `wcme_quality_enchant`"))
+        if (QueryResult result = WorldDatabase.Query("SELECT `enchant`, `base`, `tier` FROM `wcme_quality_enchant` ORDER BY `enchant` DESC"))
             do
             {
                 Field* fields = result->Fetch();
@@ -325,7 +330,15 @@ $player = 'core/src/server/game/Entities/Player/Player.cpp'
 Edit-Core $player "#include `"Player.h`"`n" "#include `"Player.h`"`n#include `"WcmeQuality.h`"`n" 'the Player.h include'
 Edit-Core $player "            SpellEnchantProcEntry const* entry = sSpellMgr->GetSpellEnchantProcEvent(enchant_id);`n" "            SpellEnchantProcEntry const* entry = sSpellMgr->GetSpellEnchantProcEvent(WcmeQuality::BaseEnchant(enchant_id));`n" 'the enchant proc lookup in CastItemCombatSpell'
 
-# 5. Patch 51: Alchemy, Cooking, First Aid and Enchanting earn Mastery and pick the tier on the gear curve.
+# 5. Patch 48's bonus stats pick from the store's own stat enchants, never a tier copy.
+Edit-Core $cache @'
+                if (!entry || entry->type[0] != ITEM_ENCHANTMENT_TYPE_STAT || entry->type[1] || entry->type[2] ||
+'@ @'
+                if (!entry || WcmeQuality::Enchants.count(id) || entry->type[0] != ITEM_ENCHANTMENT_TYPE_STAT ||
+                    entry->type[1] || entry->type[2] ||
+'@ 'the stat enchant table in WcmeBonusStats (patch 48)'
+
+# 6. Patch 51: Alchemy, Cooking, First Aid and Enchanting earn Mastery and pick the tier on the gear curve.
 $cache = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 Edit-Core $cache "#include `"AscensionAdventurerCachePolicy.h`"`n" "#include `"AscensionAdventurerCachePolicy.h`"`n#include `"WcmeQuality.h`"`n" 'the AscensionAdventurerCachePolicy.h include'
 Edit-Core $cache @'
