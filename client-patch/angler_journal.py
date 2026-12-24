@@ -66,10 +66,13 @@ def sql():
            "-- The titles reuse the client's 16 ReuseN rows and 22 Northrend and Outland raid titles, which keep",
            "-- their bits in the server's own CharTitles.dbc; the one new row (the free bit 191) is in",
            '-- chartitles_dbc. Safe to run again: 000-reset empties wcme_angler_title and removes that row first.',
-           'INSERT INTO `wcme_angler_title` (`zone`, `continent`, `title`) VALUES',
-           ',\n'.join([f'({zone}, 0, {title})' for title, zone, _ in rows[:len(ZONES)]] +
-                      [f'({zone}, 1, {title})' for title, zone, _ in rows[len(ZONES):]] +
-                      [f'({BOTH}, 1, {SALTY})']) + ';',
+           'INSERT INTO `wcme_angler_title` (`zone`, `continent`, `title`, `name`) VALUES',
+           ',\n'.join([f'({zone}, 0, {title}, {_quote(text)})' for title, zone, text in rows[:len(ZONES)]] +
+                      [f'({zone}, 1, {title}, {_quote(text)})' for title, zone, text in rows[len(ZONES):]] +
+                      [f"({BOTH}, 1, {SALTY}, 'Salty %s')"]) + ';',
+           "-- Stock achievements still name the reused raid titles; a login would grant an angler title from one.",
+           *[f'UPDATE `achievement_reward` SET `{column}` = 0 WHERE `{column}` IN\n    ({", ".join(map(str, RAID))});'
+             for column in ('TitleA', 'TitleH')],
            f"INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('chartitles_dbc', {NEW_TITLE});",
            f'DELETE FROM `chartitles_dbc` WHERE `ID` = {NEW_TITLE};',
            'INSERT INTO `chartitles_dbc` VALUES ('

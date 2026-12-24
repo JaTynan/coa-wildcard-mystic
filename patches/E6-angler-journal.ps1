@@ -6,8 +6,9 @@
 #   "Salty". The titles come from wcme_angler_title (client-patch/angler_journal.py, sql/enchants/486-angler-titles.sql)
 #   and are granted the moment the last fish is looted, with a chat line; a login grants any that were missed;
 # - the WildcardAngler addon's data, an addon whisper to the player: "WCAJ", "B", then "C:<item>,..." (trophies and
-#   legends caught), "F:<zone>=<catches>,..." (familiarity), "K:<fishing skill with gear>" and "E". The addon asks with
-#   "WCAJ", "REQ"; the server also sends it at login and after each new catch;
+#   legends caught), "F:<zone>=<catches>,..." (familiarity), "R:<familiarity rank thresholds>",
+#   "K:<fishing skill with gear>" and "E". The addon asks with "WCAJ", "REQ"; the server also sends it at login
+#   and after each new catch;
 # - .angler, the same journal in chat for players without the addon.
 # Bots earn no titles. Fishing.Trophies.Enable (0 = off) turns this off with the rest. Run by the build from the
 # workspace root, after E5-anglers.ps1 (same file). Throws if an anchor is gone. Listed in CHANGES.md. Needs the client
@@ -31,9 +32,10 @@ namespace WcmeJournal
     enum Continent : uint32 { EasternKingdoms = 0, Kalimdor = 1, Both = 2 };
     uint32 const Legends[] = { 34484, 34486 };
 
-    std::map<uint32, std::vector<uint32>> ZoneItems; // zone -> its trophies, commonest first
-    std::unordered_map<uint32, uint32> ZoneTitles; // zone -> title
-    std::unordered_map<uint32, uint32> ContinentTitles; // continent -> title
+    std::map<uint32, std::vector<uint32>> ZoneItems;
+    std::unordered_map<uint32, uint32> ZoneTitles;
+    std::unordered_map<uint32, uint32> ContinentTitles;
+    std::unordered_map<uint32, std::string> TitleNames;
 
     bool IsLegend(uint32 item)
     {
@@ -57,11 +59,13 @@ namespace WcmeJournal
         ZoneItems.clear();
         ZoneTitles.clear();
         ContinentTitles.clear();
+        TitleNames.clear();
         if (QueryResult result = WorldDatabase.Query("SELECT `item`, `zone` FROM `wcme_trophy_fish` ORDER BY `item`"))
             do
                 ZoneItems[result->Fetch()[1].Get<uint32>()].push_back(result->Fetch()[0].Get<uint32>());
             while (result->NextRow());
-        if (QueryResult result = WorldDatabase.Query("SELECT `zone`, `continent`, `title` FROM `wcme_angler_title`"))
+        if (QueryResult result = WorldDatabase.Query(
+            "SELECT `zone`, `continent`, `title`, `name` FROM `wcme_angler_title`"))
             do
             {
                 Field* fields = result->Fetch();
@@ -69,6 +73,7 @@ namespace WcmeJournal
                     continue;
                 auto& titles = fields[1].Get<uint8>() ? ContinentTitles : ZoneTitles;
                 titles[fields[0].Get<uint32>()] = fields[2].Get<uint32>();
+                TitleNames[fields[2].Get<uint32>()] = fields[3].Get<std::string>();
             } while (result->NextRow());
         LOG_INFO("server.loading", ">> Loaded {} angler zone titles and {} continent titles", ZoneTitles.size(),
             ContinentTitles.size());
@@ -94,7 +99,9 @@ namespace WcmeJournal
         if (!entry || player->HasTitle(entry))
             return;
         player->SetTitle(entry);
-        std::string name = entry->nameMale[player->GetSession()->GetSessionDbcLocale()];
+        auto const known = TitleNames.find(title);
+        std::string name = known != TitleNames.end() ? known->second
+            : std::string(entry->nameMale[player->GetSession()->GetSessionDbcLocale()]);
         if (std::size_t const at = name.find("%s"); at != std::string::npos)
             name.replace(at, 2, player->GetName());
         ChatHandler(player->GetSession()).SendSysMessage(Acore::StringFormat("|cff66ccffNew title:|r {}", name));
@@ -110,14 +117,15 @@ namespace WcmeJournal
         {
             bool const complete = Complete(caught, zone);
             done[ContinentOf(zone)] = done[ContinentOf(zone)] && complete;
-            if (complete && ZoneTitles.count(zone))
-                Grant(player, ZoneTitles[zone]);
+            if (auto const title = ZoneTitles.find(zone); complete && title != ZoneTitles.end())
+                Grant(player, title->second);
         }
         for (uint32 continent : { EasternKingdoms, Kalimdor })
-            if (done[continent] && ContinentTitles.count(continent))
-                Grant(player, ContinentTitles[continent]);
-        if (done[EasternKingdoms] && done[Kalimdor] && ContinentTitles.count(Both))
-            Grant(player, ContinentTitles[Both]);
+            if (auto const title = ContinentTitles.find(continent); done[continent] && title != ContinentTitles.end())
+                Grant(player, title->second);
+        if (auto const title = ContinentTitles.find(Both); done[EasternKingdoms] && done[Kalimdor]
+            && title != ContinentTitles.end())
+            Grant(player, title->second);
     }
 
     void Whisper(Player* player, std::string const& body)
@@ -161,6 +169,10 @@ namespace WcmeJournal
         Whisper(player, "B");
         SendList(player, "C", caught);
         SendList(player, "F", familiarity);
+        std::vector<std::string> ranks;
+        for (uint32 rank : WcmeTrophy::Ranks())
+            ranks.push_back(std::to_string(rank));
+        SendList(player, "R", ranks);
         Whisper(player, Acore::StringFormat("K:{}", player->GetSkillValue(SKILL_FISHING)));
         Whisper(player, "E");
     }

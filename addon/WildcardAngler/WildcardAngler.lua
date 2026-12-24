@@ -1,32 +1,34 @@
 -- Wildcard Angler: the fish journal. Data.lua (generated) lists every zone's trophies; the server whispers what this
 -- character has caught as addon messages with prefix "WCAJ": "B", then "C:<item>,...", "F:<zone>=<catches>,...",
--- "K:<fishing skill with gear>" and "E". The addon asks with "REQ" after loading. Without the server part, the
--- journal shows every trophy as not caught.
+-- "R:<rank thresholds>,...", "K:<fishing skill with gear>" and "E". The addon asks with "REQ" after loading.
+-- Without the server part, the journal shows every trophy as not caught.
 
 local PREFIX = "WCAJ"
 local GOLD, GREEN, GREY, BLUE = "|cffffd100", "|cff40ff40", "|cff808080", "|cff66ccff"
-local RANKS = { { 0, "Stranger" }, { 50, "Visitor" }, { 150, "Regular" }, { 400, "Local" }, { 1000, "Native" } }
+local RANK_NAMES = { "Stranger", "Visitor", "Regular", "Local", "Native" }
+local thresholds = { 0, 50, 150, 400, 1000 }
 local ROWS = 19
 
 local caught, familiarity, skill = {}, {}, 0
 local incoming
 
 local function RankName(catches)
-	local name = RANKS[1][2]
-	for _, rank in ipairs(RANKS) do
-		if catches >= rank[1] then name = rank[2] end
+	local name = RANK_NAMES[1]
+	for index, threshold in ipairs(thresholds) do
+		if catches >= threshold and RANK_NAMES[index] then name = RANK_NAMES[index] end
 	end
 	return name
 end
 
 local function Parse(message)
 	if message == "B" then
-		incoming = { caught = {}, familiarity = {}, skill = 0 }
+		incoming = { caught = {}, familiarity = {}, skill = 0, thresholds = { 0 } }
 		return false
 	end
 	if not incoming then return false end
 	if message == "E" then
 		caught, familiarity, skill = incoming.caught, incoming.familiarity, incoming.skill
+		if #incoming.thresholds > 1 then thresholds = incoming.thresholds end
 		incoming = nil
 		return true
 	end
@@ -35,6 +37,8 @@ local function Parse(message)
 		for item in body:gmatch("%d+") do incoming.caught[tonumber(item)] = true end
 	elseif tag == "F" then
 		for zone, catches in body:gmatch("(%d+)=(%d+)") do incoming.familiarity[tonumber(zone)] = tonumber(catches) end
+	elseif tag == "R" then
+		for threshold in body:gmatch("%d+") do table.insert(incoming.thresholds, tonumber(threshold)) end
 	elseif tag == "K" then
 		incoming.skill = tonumber(body) or 0
 	end
