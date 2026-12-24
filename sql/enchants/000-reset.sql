@@ -742,6 +742,21 @@ DELETE FROM `wcme_angler_tackle`;
 DELETE `s` FROM `skilllineability_dbc` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'skilllineability_dbc'
     AND `o`.`id` = `s`.`ID`;
 DELETE FROM `spell_group` WHERE `id` = 1001 AND `spell_id` BETWEEN 9990124 AND 9990127;
+-- The Anglers' daily bounties (file 490, written by client-patch/angler_bounty.py): quests listed in wcme_owned as
+-- quest_template, their pools as pool_template, and the catches they count, read by the patched world server
+-- (patches/E9-angler-bounty.ps1); the credit creatures and the Tackle Box go with the owned creatures and items here.
+CREATE TABLE IF NOT EXISTS `wcme_angler_bounty` (`credit` INT UNSIGNED NOT NULL PRIMARY KEY,
+    `zone` INT UNSIGNED NOT NULL, `condition` TINYINT UNSIGNED NOT NULL);
+DELETE FROM `wcme_angler_bounty`;
+DELETE `q` FROM `quest_template_addon` `q` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'quest_template'
+    AND `o`.`id` = `q`.`ID`;
+DELETE `q` FROM `creature_queststarter` `q` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'quest_template'
+    AND `o`.`id` = `q`.`quest`;
+DELETE `q` FROM `creature_questender` `q` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'quest_template'
+    AND `o`.`id` = `q`.`quest`;
+DELETE `p` FROM `pool_quest` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'quest_template' AND `o`.`id` = `p`.`entry`;
+DELETE `p` FROM `pool_template` `p` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'pool_template' AND `o`.`id` = `p`.`entry`;
+DELETE `q` FROM `quest_template` `q` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'quest_template' AND `o`.`id` = `q`.`ID`;
 -- Extra SpellAffect rows (modifier -> named target spell), loaded into the server's SpellAffect data by the build
 -- with patch mystic-enchants-spellaffect-sql. A row here REPLACES the SpellAffect.dbc row with the same ID,
 -- and the client data already uses some IDs from 900000 up (901388-901397, scattered ones between 912000 and 938443, 975170-975176,

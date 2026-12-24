@@ -28,7 +28,7 @@ FACTION_TEMPLATE_FIELDS = 14
 QUARTERMASTER = 9760001   # creature_template entry
 QUARTERMASTER_BASE = 3497  # Kilxx, a goblin fisherman: the copy keeps his look and stats
 QUARTERMASTER_SCRIPT = 'wcme_angler_quartermaster'
-NPC_FLAGS = 1 | 128       # gossip, vendor
+NPC_FLAGS = 1 | 2 | 128   # gossip, quest giver (the daily bounties, angler_bounty.py), vendor
 LEVEL = 60
 
 # guid, map, zone, the capital, and the fishing trainer the Quartermaster stands beside (that trainer's spawn)

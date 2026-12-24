@@ -20,7 +20,7 @@ DELETE FROM `wcme_new_creature` WHERE `id` IN (SELECT `entry` FROM `creature_tem
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) SELECT 'creature_template', `id` FROM `wcme_new_creature`;
 DROP TEMPORARY TABLE IF EXISTS `wcme_angler_creature`;
 CREATE TEMPORARY TABLE `wcme_angler_creature` SELECT * FROM `creature_template` WHERE `entry` = 3497 AND 9760001 IN (SELECT `id` FROM `wcme_new_creature`);
-UPDATE `wcme_angler_creature` SET `entry` = 9760001, `name` = 'Angler Quartermaster', `subname` = 'Nat Pagle''s Anglers', `IconName` = NULL, `gossip_menu_id` = 0, `minlevel` = 60, `maxlevel` = 60, `faction` = 2600, `npcflag` = 129, `unit_flags` = 0, `lootid` = 0, `pickpocketloot` = 0, `skinloot` = 0, `mingold` = 0, `maxgold` = 0, `AIName` = '', `ScriptName` = 'wcme_angler_quartermaster';
+UPDATE `wcme_angler_creature` SET `entry` = 9760001, `name` = 'Angler Quartermaster', `subname` = 'Nat Pagle''s Anglers', `IconName` = NULL, `gossip_menu_id` = 0, `minlevel` = 60, `maxlevel` = 60, `faction` = 2600, `npcflag` = 131, `unit_flags` = 0, `lootid` = 0, `pickpocketloot` = 0, `skinloot` = 0, `mingold` = 0, `maxgold` = 0, `AIName` = '', `ScriptName` = 'wcme_angler_quartermaster';
 INSERT IGNORE INTO `creature_template` SELECT * FROM `wcme_angler_creature`;
 INSERT IGNORE INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`) SELECT 9760001, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild` FROM `creature_template_model` WHERE `CreatureID` = 3497 AND 9760001 IN (SELECT `id` FROM `wcme_new_creature`);
 DROP TEMPORARY TABLE IF EXISTS `wcme_angler_creature`;

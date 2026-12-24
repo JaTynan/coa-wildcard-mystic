@@ -72,11 +72,13 @@ if '--cards' in args:
     import angler_tackle
     import leviathan_tide
     import sashimi
+    import angler_bounty
     mystic, items = custom_cards.client_dbcs(open(args[at + 1], 'rb').read(), open(args[at + 2], 'rb').read())
     items = anglers.client_item(trophy_fish.client_item(quality_tiers.client_item(items)))
     card_files = [('DBFilesClient\\MysticEnchant.dbc', mystic),
                   ('DBFilesClient\\Item.dbc',
-                   sashimi.client_item(leviathan_tide.client_item(angler_tackle.client_item(items))))]
+                   angler_bounty.client_item(
+                       sashimi.client_item(leviathan_tide.client_item(angler_tackle.client_item(items)))))]
     del args[at:at + 3]
 addon_files = []
 if '--item-addon' in args:
@@ -88,10 +90,12 @@ if '--item-addon' in args:
     import angler_tackle
     import leviathan_tide
     import sashimi
+    import angler_bounty
     addon = custom_cards.client_item_addon(open(args[at + 1], 'rb').read())
     addon = anglers.client_item_addon(trophy_fish.client_item_addon(quality_tiers.client_item_addon(addon)))
     addon = leviathan_tide.client_item_addon(angler_tackle.client_item_addon(addon))
-    addon_files = [('DBFilesClient\\ItemAddon.dbc', sashimi.client_item_addon(addon))]
+    addon = sashimi.client_item_addon(addon)
+    addon_files = [('DBFilesClient\\ItemAddon.dbc', angler_bounty.client_item_addon(addon))]
     del args[at:at + 2]
 enchant_files = []
 if '--enchants' in args:
