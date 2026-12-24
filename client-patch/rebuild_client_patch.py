@@ -13,7 +13,7 @@ racials_off_gcd.py with every option the current client patch uses:
   SpellIcon.dbc, --charges,      the client's own copies: the newest copy in any archive other than patch-ZZW.MPQ
   --visuals, --cards, --families, (MysticEnchant.dbc, Item.dbc, SpellCharges.dbc, SpellChargesCategory.dbc,
   --item-addon, --enchants,       SpellVisual.dbc, SpellVisualKit.dbc, CreatureFamily.dbc, ItemAddon.dbc,
-  --factions                      SpellItemEnchantment.dbc, Faction.dbc, FactionTemplate.dbc)
+  --factions, --titles            SpellItemEnchantment.dbc, Faction.dbc, FactionTemplate.dbc, CharTitles.dbc)
 
 Then it checks the result reads back: every file the old patch had is still there, Spell.dbc has at least as many
 spells, every card in custom_cards.py is in MysticEnchant.dbc, and every scroll of theirs has a tagged ItemAddon.dbc
@@ -39,13 +39,14 @@ import custom_cards  # noqa: E402
 import quality_tiers  # noqa: E402
 import trophy_fish  # noqa: E402
 import anglers  # noqa: E402
+import angler_journal  # noqa: E402
 import bug_report_ui  # noqa: E402
 from mpqwrite import write_mpq  # noqa: E402
 
 PATCH = 'patch-ZZW.MPQ'
 CLIENT_TABLES = ['SpellIcon', 'SpellCharges', 'SpellChargesCategory', 'SpellVisual', 'SpellVisualKit', 'MysticEnchant',
                  'Item', 'CreatureFamily', 'ItemAddon', 'SpellItemEnchantment',
-                 'Faction', 'FactionTemplate']
+                 'Faction', 'FactionTemplate', 'CharTitles']
 
 
 def client_file(archives, name):
@@ -140,6 +141,7 @@ def main():
                    '--item-addon', str(work / 'base-ItemAddon.dbc'),
                    '--enchants', str(work / 'base-SpellItemEnchantment.dbc'),
                    '--factions', str(work / 'base-Faction.dbc'), str(work / 'base-FactionTemplate.dbc'),
+                   '--titles', str(work / 'base-CharTitles.dbc'),
                    '--original-texts', *map(str, originals)]
         # The builder imports its neighbours (dbc, mpqwrite, custom_spells ...) from its own folder; the scratch folder
         # it runs in holds only the DBC files this script wrote.
@@ -201,6 +203,10 @@ def main():
         count, fields, size = struct.unpack_from('<3I', factions, 4)
         if anglers.FACTION not in {struct.unpack_from('<I', factions, 20 + i * size)[0] for i in range(count)}:
             raise SystemExit("The new Faction.dbc lacks Nat Pagle's Anglers")
+        titles = built.read('DBFilesClient\\CharTitles.dbc')
+        count, fields, size = struct.unpack_from('<3I', titles, 4)
+        if angler_journal.NEW_TITLE not in {struct.unpack_from('<I', titles, 20 + i * size)[0] for i in range(count)}:
+            raise SystemExit("The new CharTitles.dbc lacks the fish journal's titles")
         enchants = built.read('DBFilesClient\\SpellItemEnchantment.dbc')
         count, fields, size = struct.unpack_from('<3I', enchants, 4)
         have = {struct.unpack_from('<I', enchants, 20 + i * size)[0] for i in range(count)}

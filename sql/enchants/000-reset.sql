@@ -721,6 +721,12 @@ DELETE `c` FROM `creature` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creature' A
 DELETE `v` FROM `npc_vendor` `v` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creature_template' AND `o`.`id` = `v`.`entry`;
 DELETE `c` FROM `conditions` `c` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'creature_template' AND `o`.`id` = `c`.`SourceGroup`
     AND `c`.`SourceTypeOrReferenceId` = 23;
+-- The fish journal's titles (file 486, written by client-patch/angler_journal.py), read by the patched world server
+-- at start-up (patches/E6-angler-journal.ps1); its one new title row is listed in wcme_owned as chartitles_dbc.
+CREATE TABLE IF NOT EXISTS `wcme_angler_title` (`zone` INT UNSIGNED NOT NULL, `continent` TINYINT UNSIGNED NOT NULL,
+    `title` INT UNSIGNED NOT NULL, PRIMARY KEY (`zone`, `continent`));
+DELETE FROM `wcme_angler_title`;
+DELETE `t` FROM `chartitles_dbc` `t` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'chartitles_dbc' AND `o`.`id` = `t`.`ID`;
 -- Extra SpellAffect rows (modifier -> named target spell), loaded into the server's SpellAffect data by the build
 -- with patch mystic-enchants-spellaffect-sql. A row here REPLACES the SpellAffect.dbc row with the same ID,
 -- and the client data already uses some IDs from 900000 up (901388-901397, scattered ones between 912000 and 938443, 975170-975176,

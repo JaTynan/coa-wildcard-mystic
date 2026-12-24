@@ -1,0 +1,6 @@
+## Interface: 30300
+## Title: Wildcard Angler
+## Notes: The fish journal: every zone's trophy fish, your familiarity there and the titles they grant. /angler. Needs the Wildcard server.
+## Version: 1.0
+Data.lua
+WildcardAngler.lua

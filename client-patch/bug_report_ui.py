@@ -25,7 +25,8 @@ SEARCH = 'https://github.com/JaTynan/coa-wildcard-mystic/issues?q='
 UPSTREAM = 'https://github.com/jealous-sound/azerothcore-wotlk-coa/issues/'
 FOLDER = 'Interface\\AddOns\\Ascension_HelpUI\\BugReport\\'
 STAMP = '@WILDCARD_PATCH_BUILT@'
-ADDONS = ('WildcardEnchants', 'WildcardMastery', 'WildcardCards', 'WildcardCombatLogFix', 'CoABotUI', 'SquidBotsLite')
+ADDONS = ('WildcardEnchants', 'WildcardMastery', 'WildcardAngler', 'WildcardCards',
+          'WildcardCombatLogFix', 'CoABotUI', 'SquidBotsLite')
 
 REPORT_HELPERS = """local function WildcardDefaultPriority(dropdown)
 \tdropdown.selectedValue = Enum.BugReport.Priority.Medium
