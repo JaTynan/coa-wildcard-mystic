@@ -30,6 +30,7 @@ STORMCALLER_LURE = 9990118         # Stormcaller's Lure, on use: +50 fishing for
 QUICK_BITES = range(9990119, 9990124)  # the quick bites' food (sashimi.py): the cooked fish's health over 10 sec
 SASHIMI = range(9990124, 9990128)      # the sashimi's Well Fed: 1.5 times the cooked dish's buff for 15 min
 SASHIMI_CRAFTS = range(9990128, 9990137)  # Cooking, no fire: the 9 recipes, in sashimi.RECIPES order
+TACKLE_BOX = 9990137               # Tackle Box, on use: the server rolls what is inside (angler_bounty.py)
 PHASE_MARK = 9990109              # Phaseblade's mark: the enemy deals 3% less damage per stack until popped (James 19 Dec)
 MARK_BURST = 9990110              # popping a Phase Mark: Arcane damage from attack or spell power (the server sets it)
 BARRIER_LOOK = 9990108            # hidden: the Barrier's shield look, moved off the stance (Vanguard's ward wears it instead)
@@ -916,6 +917,8 @@ for _spell, (_name, _fish, _item) in zip(SASHIMI_CRAFTS, SASHIMI_RECIPES):
     SPELLS[_spell] = (_name, '', '', ICON_COOKING, 0, [(0, 1, 0)],
                       {4: CRAFT_FLAGS, 5: CRAFT_FLAGS_EX, 28: CASTS_3_SEC, 31: CRAFT_INTERRUPTS, 35: 101, 40: 0,
                        52: _fish, 60: 1, 71: CREATE_ITEM, 95: 0, 107: _item, 131: VISUAL_COOKING})
+SPELLS[TACKLE_BOX] = ('Open Tackle Box', 'Open the box to see what the Anglers packed.', '', ICON_FISHING, 0,
+                      [(0, 0, 0)], {4: 0, 40: 0, 71: EFFECT_DUMMY})
 
 # Spell charge categories the client shows for spells whose charges the server changes:
 # category -> (maximum, recovery ms), and spell -> category (SpellChargesCategory.dbc / SpellCharges.dbc).
@@ -968,6 +971,7 @@ SCRIPTS = {
     ZONE_LURE: 'spell_wcme_zone_lure',  # patches/E7-angler-tackle.ps1
     TOSS_BAIT: 'spell_wcme_toss_bait',  # patches/E7-angler-tackle.ps1
     PREPARE_BAIT: 'spell_wcme_prepare_bait',  # patches/E7-angler-tackle.ps1
+    TACKLE_BOX: 'spell_wcme_tackle_box',  # patches/E9-angler-bounty.ps1
     20578: 'spell_wcme_cannibalize',  # Cannibalize's channel: Grave Feast charges and Gorged (patches/72-racial-grave-defiance.ps1)
 }
 

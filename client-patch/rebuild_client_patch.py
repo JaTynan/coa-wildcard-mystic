@@ -44,6 +44,7 @@ import angler_journal  # noqa: E402
 import angler_tackle  # noqa: E402
 import leviathan_tide  # noqa: E402
 import sashimi  # noqa: E402
+import angler_bounty  # noqa: E402
 import bug_report_ui  # noqa: E402
 from mpqwrite import write_mpq  # noqa: E402
 
@@ -222,6 +223,8 @@ def main():
         have = {struct.unpack_from('<I', abilities, 20 + i * size)[0] for i in range(count)}
         if not have >= {row[0] for row in sashimi.skill_line_ability_rows()}:
             raise SystemExit("The new SkillLineAbility.dbc lacks the sashimi recipes' Cooking rows")
+        if angler_bounty.TACKLE_BOX not in addon_items:
+            raise SystemExit('The new ItemAddon.dbc lacks the Tackle Box')
         factions = built.read('DBFilesClient\\Faction.dbc')
         count, fields, size = struct.unpack_from('<3I', factions, 4)
         if anglers.FACTION not in {struct.unpack_from('<I', factions, 20 + i * size)[0] for i in range(count)}:
