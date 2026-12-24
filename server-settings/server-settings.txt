@@ -493,6 +493,12 @@ worldserver.conf | Fishing.FamiliarityMax = 3
 worldserver.conf | Fishing.FirstCatchReputation = 250
 worldserver.conf | Fishing.HandInReputation = 75 150 400
 worldserver.conf | Fishing.CityBuffCooldownMinutes = 30
+# The Leviathan Tide (patch E8, fishing spec piece 5, lite): Tidewrath rises every 2 hours off Booty Bay or Ratchet,
+# in turn, for 10 minutes; up to 15 random bots in the zone come to fish its pools.
+worldserver.conf | Fishing.Event.Enable = 1
+worldserver.conf | Fishing.Event.IntervalMinutes = 120
+worldserver.conf | Fishing.Event.DurationMinutes = 10
+worldserver.conf | Fishing.Event.Bots = 15
 # Manastorm caches never roll (0): the perfect copy comes from bosses, quests, crafting and other caches.
 worldserver.conf | BonusStats.ManastormCaches = 0
 # Same rate for everyone: Dynamic XP adds nothing and players cannot pick their own (.xp)

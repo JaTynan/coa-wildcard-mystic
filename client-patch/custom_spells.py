@@ -26,6 +26,7 @@ MASTER_ANGLER_HEALING = 9990114    # hidden, cast with it: the healing half of i
 ZONE_LURE = 9990115                # a zone lure, on use: +50 fishing for 10 min in its own zone (angler_tackle.py)
 TOSS_BAIT = 9990116                # a zone bait, on use: raises a fish school in open water nearby
 PREPARE_BAIT = 9990117             # spellbook: 5 of the zone's common fish into its bait
+STORMCALLER_LURE = 9990118         # Stormcaller's Lure, on use: +50 fishing for 10 min anywhere (leviathan_tide.py)
 PHASE_MARK = 9990109              # Phaseblade's mark: the enemy deals 3% less damage per stack until popped (James 19 Dec)
 MARK_BURST = 9990110              # popping a Phase Mark: Arcane damage from attack or spell power (the server sets it)
 BARRIER_LOOK = 9990108            # hidden: the Barrier's shield look, moved off the stance (Vanguard's ward wears it instead)
@@ -866,6 +867,9 @@ SPELLS[ZONE_LURE] = ('Zone Lure',
 SPELLS[TOSS_BAIT] = ('Toss Bait',
                      'Toss the bait into open water within 20 yards to raise a fish school for 3 min or 5 catches.',
                      '', ICON_BAIT, 0, [(0, 0, 0)], {4: 0, 40: 0, 71: EFFECT_DUMMY})
+SPELLS[STORMCALLER_LURE] = ('Stormcaller\'s Lure', 'Increases your fishing skill by 50 for 10 min.',
+                            'Fishing skill increased by 50.', ICON_FISHING, 0, [(MOD_SKILL, 50, SKILL_FISHING)],
+                            {4: 0, 40: LASTS_10_MIN})
 SPELLS[PREPARE_BAIT] = ('Prepare Bait', "Combine 5 of this zone's common fish into its bait.", '',
                         ICON_BAIT, 0, [(0, 0, 0)], {4: 0, 40: 0, 71: EFFECT_DUMMY})
 

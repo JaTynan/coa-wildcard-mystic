@@ -41,6 +41,7 @@ import trophy_fish  # noqa: E402
 import anglers  # noqa: E402
 import angler_journal  # noqa: E402
 import angler_tackle  # noqa: E402
+import leviathan_tide  # noqa: E402
 import bug_report_ui  # noqa: E402
 from mpqwrite import write_mpq  # noqa: E402
 
@@ -202,6 +203,8 @@ def main():
             raise SystemExit("The new ItemAddon.dbc lacks the Anglers' reward items")
         if not addon_items >= {item for item, *_ in angler_tackle.tackle()}:
             raise SystemExit('The new ItemAddon.dbc lacks the zone lures and baits')
+        if leviathan_tide.STORMCALLER_LURE not in addon_items:
+            raise SystemExit("The new ItemAddon.dbc lacks Stormcaller's Lure")
         factions = built.read('DBFilesClient\\Faction.dbc')
         count, fields, size = struct.unpack_from('<3I', factions, 4)
         if anglers.FACTION not in {struct.unpack_from('<I', factions, 20 + i * size)[0] for i in range(count)}:
