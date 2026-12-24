@@ -37,6 +37,7 @@ sys.path.insert(0, str(HERE))
 import mpqread as wildcard_mpq  # noqa: E402
 import custom_cards  # noqa: E402
 import quality_tiers  # noqa: E402
+import trophy_fish  # noqa: E402
 import bug_report_ui  # noqa: E402
 from mpqwrite import write_mpq  # noqa: E402
 
@@ -189,6 +190,8 @@ def main():
         addon_items = {struct.unpack_from('<I', addon, 20 + i * size + 4)[0] for i in range(count)}
         if not addon_items & {copy for copy, _, _ in quality_tiers.item_copies()}:
             raise SystemExit('The new ItemAddon.dbc has no quality tier copies')
+        if not addon_items & {trophy for trophy, *_ in trophy_fish.trophies()}:
+            raise SystemExit('The new ItemAddon.dbc has no trophy fish')
         enchants = built.read('DBFilesClient\\SpellItemEnchantment.dbc')
         count, fields, size = struct.unpack_from('<3I', enchants, 4)
         have = {struct.unpack_from('<I', enchants, 20 + i * size)[0] for i in range(count)}

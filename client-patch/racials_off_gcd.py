@@ -17,8 +17,8 @@ from what the last rebuild wrote, where they would be made a second time.
 --cards adds custom_cards.CARDS to the client's MysticEnchant.dbc and their scrolls to its Item.dbc (both extracted from
 the client: DBFilesClient\\MysticEnchant.dbc and DBFilesClient\\Item.dbc, as the client sees them).
 --item-addon adds the client's ItemAddon.dbc with a scroll row for each custom card's scroll (custom_cards.py).
---cards and --item-addon also add the quality tier item copies (quality_tiers.py); --enchants adds the client's
-SpellItemEnchantment.dbc with the quality tier enchant copies.
+--cards and --item-addon also add the quality tier item copies (quality_tiers.py) and the trophy fish
+(trophy_fish.py); --enchants adds the client's SpellItemEnchantment.dbc with the quality tier enchant copies.
 --families adds the client's CreatureFamily.dbc with a pet talent tree for every tamed family (pet_families.py).
 
 The result is the client's own data and is not published: copy it into the client's Data folder
@@ -62,17 +62,20 @@ if '--cards' in args:
     at = args.index('--cards')
     import custom_cards
     import quality_tiers
+    import trophy_fish
     mystic, items = custom_cards.client_dbcs(open(args[at + 1], 'rb').read(), open(args[at + 2], 'rb').read())
     card_files = [('DBFilesClient\\MysticEnchant.dbc', mystic),
-                  ('DBFilesClient\\Item.dbc', quality_tiers.client_item(items))]
+                  ('DBFilesClient\\Item.dbc', trophy_fish.client_item(quality_tiers.client_item(items)))]
     del args[at:at + 3]
 addon_files = []
 if '--item-addon' in args:
     at = args.index('--item-addon')
     import custom_cards
     import quality_tiers
+    import trophy_fish
     addon = custom_cards.client_item_addon(open(args[at + 1], 'rb').read())
-    addon_files = [('DBFilesClient\\ItemAddon.dbc', quality_tiers.client_item_addon(addon))]
+    addon_files = [('DBFilesClient\\ItemAddon.dbc',
+                    trophy_fish.client_item_addon(quality_tiers.client_item_addon(addon)))]
     del args[at:at + 2]
 enchant_files = []
 if '--enchants' in args:

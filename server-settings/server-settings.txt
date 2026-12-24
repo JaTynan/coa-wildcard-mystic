@@ -480,6 +480,14 @@ worldserver.conf | BonusStats.CraftBonusSharePercent = 4
 # in percent; the client patch shows 5 10 15 20, so change it only together with client-patch/quality_tiers.py.
 worldserver.conf | Quality.Enabled = 1
 worldserver.conf | Quality.TierPercents = 5 10 15 20
+# Trophy fish and zone familiarity (patch E4, James 24 Dec): 3 trophies per fishing zone of Eastern Kingdoms and
+# Kalimdor. Chances per catch in percent: zone trophy, conditional trophy (night, rain or snow, or a lure), master
+# trophy (fishing skill with gear at the zone's gate). Catches in a zone make its familiarity ranks; the chances rise in
+# step to FamiliarityMax at the last rank.
+worldserver.conf | Fishing.Trophies.Enable = 1
+worldserver.conf | Fishing.TrophyChances = 1 1 0.5
+worldserver.conf | Fishing.FamiliarityRanks = 50 150 400 1000
+worldserver.conf | Fishing.FamiliarityMax = 3
 # Manastorm caches never roll (0): the perfect copy comes from bosses, quests, crafting and other caches.
 worldserver.conf | BonusStats.ManastormCaches = 0
 # Same rate for everyone: Dynamic XP adds nothing and players cannot pick their own (.xp)
