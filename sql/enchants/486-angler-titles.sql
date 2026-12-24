@@ -51,6 +51,7 @@ UPDATE `achievement_reward` SET `TitleA` = 0 WHERE `TitleA` IN
     (120, 121, 128, 129, 131, 139, 140, 158, 159, 160, 161, 163, 164, 165, 166, 170, 171, 172, 173, 174, 175, 176);
 UPDATE `achievement_reward` SET `TitleH` = 0 WHERE `TitleH` IN
     (120, 121, 128, 129, 131, 139, 140, 158, 159, 160, 161, 163, 164, 165, 166, 170, 171, 172, 173, 174, 175, 176);
+DELETE FROM `achievement_reward` WHERE `TitleA` = 0 AND `TitleH` = 0 AND `ItemID` = 0 AND `Sender` = 0 AND `MailTemplateID` = 0;
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('chartitles_dbc', 236);
 DELETE FROM `chartitles_dbc` WHERE `ID` = 236;
 INSERT INTO `chartitles_dbc` VALUES (236, 0, '%s, Angler of Dun Morogh', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 16712190, '%s, Angler of Dun Morogh', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 16712190, 191);

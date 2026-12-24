@@ -73,6 +73,8 @@ def sql():
            "-- Stock achievements still name the reused raid titles; a login would grant an angler title from one.",
            *[f'UPDATE `achievement_reward` SET `{column}` = 0 WHERE `{column}` IN\n    ({", ".join(map(str, RAID))});'
              for column in ('TitleA', 'TitleH')],
+           'DELETE FROM `achievement_reward` WHERE `TitleA` = 0 AND `TitleH` = 0 AND `ItemID` = 0 AND `Sender` = 0'
+           ' AND `MailTemplateID` = 0;',
            f"INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('chartitles_dbc', {NEW_TITLE});",
            f'DELETE FROM `chartitles_dbc` WHERE `ID` = {NEW_TITLE};',
            'INSERT INTO `chartitles_dbc` VALUES ('

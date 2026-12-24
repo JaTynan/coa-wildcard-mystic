@@ -113,13 +113,17 @@ namespace WcmeJournal
             return;
         std::unordered_set<uint32> const caught = CaughtBy(player);
         bool done[2] = { true, true };
+        bool any[2] = { false, false };
         for (auto const& [zone, items] : ZoneItems)
         {
             bool const complete = Complete(caught, zone);
+            any[ContinentOf(zone)] = true;
             done[ContinentOf(zone)] = done[ContinentOf(zone)] && complete;
             if (auto const title = ZoneTitles.find(zone); complete && title != ZoneTitles.end())
                 Grant(player, title->second);
         }
+        done[EasternKingdoms] = done[EasternKingdoms] && any[EasternKingdoms];
+        done[Kalimdor] = done[Kalimdor] && any[Kalimdor];
         for (uint32 continent : { EasternKingdoms, Kalimdor })
             if (auto const title = ContinentTitles.find(continent); done[continent] && title != ContinentTitles.end())
                 Grant(player, title->second);

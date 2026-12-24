@@ -728,7 +728,8 @@ CREATE TABLE IF NOT EXISTS `wcme_angler_title` (`zone` INT UNSIGNED NOT NULL, `c
 DELETE FROM `wcme_angler_title`;
 DELETE `t` FROM `chartitles_dbc` `t` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'chartitles_dbc' AND `o`.`id` = `t`.`ID`;
 -- Stock achievement title rewards that file 486 clears (the reused raid titles), put back from a one-off backup.
-CREATE TABLE IF NOT EXISTS `wcme_backup_achievement_reward` AS SELECT `ID`, `TitleA`, `TitleH` FROM `achievement_reward`;
+CREATE TABLE IF NOT EXISTS `wcme_backup_achievement_reward` AS SELECT * FROM `achievement_reward`;
+INSERT IGNORE INTO `achievement_reward` SELECT * FROM `wcme_backup_achievement_reward`;
 UPDATE `achievement_reward` `r` JOIN `wcme_backup_achievement_reward` `b` ON `b`.`ID` = `r`.`ID`
     SET `r`.`TitleA` = `b`.`TitleA`, `r`.`TitleH` = `b`.`TitleH`;
 -- Extra SpellAffect rows (modifier -> named target spell), loaded into the server's SpellAffect data by the build
