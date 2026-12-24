@@ -8,8 +8,8 @@ Kalimdor, one list written to the server and to the client patch.
   - the client: racials_off_gcd.py adds the items to Item.dbc and ItemAddon.dbc (the client takes an item's name,
     quality and line from ItemAddon.dbc).
 
-Kinds: 0 the zone trophy (any cast), 1 the conditional trophy (night, rain or snow, or a lure on the pole), 2 the master
-trophy (effective fishing skill at the zone's gate). Item ids follow from the order of ZONES: only ever add to the end.
+Kinds: 0 the zone trophy (any cast), 1 the conditional trophy (night, rain or snow, or the zone's own lure, patch E7),
+2 the master trophy (effective fishing skill at the zone's gate). Item ids follow from the order of ZONES: only ever add to the end.
 """
 import struct
 

@@ -2,8 +2,8 @@
 # client-patch/angler_tackle.py (sql/enchants/487-angler-tackle.sql, table wcme_angler_tackle); this patch adds:
 # - zone lures: using one (spell 9990115) gives +50 fishing for 10 min, only in its own zone; it can't be used
 #   elsewhere and ends on leaving the zone. A zone's "lure" trophies now need its own lure, not any pole lure;
-# - Prepare Bait (spell 9990117), taught at login to every character with Fishing: 5 of the zone's common fish
-#   become that zone's bait;
+# - Prepare Bait (spell 9990117), taught at login to every character: in a trophy zone, 5 of its common fish
+#   become its bait;
 # - bait (spell 9990116, 10 min cooldown): used within 20 yards of open water in its zone, it raises a fish school
 #   for 3 min or 5 catches: Teeming (60%, every catch gives 2 fish), Glimmering (30%, trophy chances x2) or
 #   Ancient (10%, master trophy chance x3). Anyone fishing within 25 yards of it gets the bonus.
@@ -34,7 +34,7 @@ namespace WcmeTackle
 namespace WcmeTrophy
 {
 '@
-Edit-Core $cache "namespace WcmeTrophy`n{`n" $declarations 'the WcmeTrophy namespace (E4)'
+Edit-Core $cache "namespace WcmeTrophy`n{`n" ($declarations + "`n") 'the WcmeTrophy namespace (E4)'
 
 $poleLure = @'
     bool Lured(Player* player)
@@ -59,7 +59,7 @@ $junk = @'
         uint32 const zone = player->GetZoneId();
         uint32 const guid = player->GetGUID().GetCounter();
 '@
-Edit-Core $cache $junk ($junk + "        uint8 const school = WcmeTackle::Fished(loot, player);`n") 'the junk check in WcmeTrophy::Catch (E4)'
+Edit-Core $cache $junk ($junk + "`n        uint8 const school = WcmeTackle::Fished(loot, player);`n") 'the junk check in WcmeTrophy::Catch (E4)'
 Edit-Core $cache "roll_chance_f(Chance(trophy.kind) * multiplier)" "roll_chance_f(Chance(trophy.kind) * multiplier * WcmeTackle::Bonus(school, trophy.kind))" 'the trophy roll in WcmeTrophy::Catch (E4)'
 
 $tackle = @'
@@ -117,18 +117,28 @@ namespace WcmeTackle
         return found != zones.end() && found->second == player->GetZoneId();
     }
 
+    uint32 LureOf(Player* player, Aura const* aura)
+    {
+        if (uint32 const entry = aura->GetCastItemEntry())
+            return entry;
+        Item const* lure = player->GetItemByGuid(aura->GetCastItemGUID());
+        return lure ? lure->GetEntry() : 0;
+    }
+
     bool Lured(Player* player)
     {
         Aura const* aura = player->GetAura(ZoneLure);
-        return aura && InZone(LureZone, aura->GetCastItemEntry(), player);
+        return aura && InZone(LureZone, LureOf(player, aura), player);
     }
 
     GameObject* SchoolNear(Player* player)
     {
+        GameObject* nearest = nullptr;
         for (uint32 entry : Schools)
             if (GameObject* school = player->FindNearestGameObject(entry, SchoolReach, true))
-                return school;
-        return nullptr;
+                if (!nearest || player->GetDistance(school) < player->GetDistance(nearest))
+                    nearest = school;
+        return nearest;
     }
 
     uint8 Fished(Loot* loot, Player* player)
@@ -296,8 +306,7 @@ public:
 
     void OnPlayerLogin(Player* player) override
     {
-        if (WcmeAnglers::Earns(player) && player->HasSkill(SKILL_FISHING) &&
-            !player->HasSpell(WcmeTackle::PrepareBait))
+        if (WcmeAnglers::Earns(player) && !player->HasSpell(WcmeTackle::PrepareBait))
             player->learnSpell(WcmeTackle::PrepareBait);
     }
 
@@ -306,7 +315,7 @@ public:
         Aura const* aura = player->GetAura(WcmeTackle::ZoneLure);
         if (!aura)
             return;
-        auto const found = WcmeTackle::LureZone.find(aura->GetCastItemEntry());
+        auto const found = WcmeTackle::LureZone.find(WcmeTackle::LureOf(player, aura));
         if (found == WcmeTackle::LureZone.end() || found->second != newZone)
             player->RemoveAurasDueToSpell(WcmeTackle::ZoneLure);
     }
