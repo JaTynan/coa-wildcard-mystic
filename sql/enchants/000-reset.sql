@@ -739,7 +739,8 @@ CREATE TABLE IF NOT EXISTS `wcme_angler_tackle` (`item` INT UNSIGNED NOT NULL PR
 DELETE FROM `wcme_angler_tackle`;
 -- Sashimi (file 489, written by client-patch/sashimi.py): the recipes' Cooking rows, listed in wcme_owned as
 -- skilllineability_dbc, and the sashimi buffs in the core's Well Fed group; the items go with the owned items here.
-DELETE `s` FROM `skilllineability_dbc` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'skilllineability_dbc' AND `o`.`id` = `s`.`ID`;
+DELETE `s` FROM `skilllineability_dbc` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'skilllineability_dbc'
+    AND `o`.`id` = `s`.`ID`;
 DELETE FROM `spell_group` WHERE `id` = 1001 AND `spell_id` BETWEEN 9990124 AND 9990127;
 -- Extra SpellAffect rows (modifier -> named target spell), loaded into the server's SpellAffect data by the build
 -- with patch mystic-enchants-spellaffect-sql. A row here REPLACES the SpellAffect.dbc row with the same ID,

@@ -20,7 +20,8 @@ LEARNING = 483              # the stock "learn from a recipe item" spell
 LEARN_SPELL_TRIGGER = 6
 RECIPE_BASE = 6326          # Recipe: Slitherskin Mackerel: the recipes' look, kind and Cooking requirement
 SKILL_LINE_ABILITY_FIELDS = 14
-SKILL_LINE_ABILITY_START = 9990001  # free in the client's SkillLineAbility.dbc (its highest is 760423)
+SKILL_LINE_ABILITY_START = 760424  # just past the client's highest SkillLineAbility.dbc id (760423): the server and
+                                   # client size their tables by the highest id
 
 # (cooked dish the item copies, Cooking skill, its line, the stock craft's yellow and grey skill, rank, recipe price)
 DISHES = [(787, 1, 'Quick to eat.', 45, 85, anglers.FRIENDLY, 10000),

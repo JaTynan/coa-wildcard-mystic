@@ -878,13 +878,14 @@ SPELLS[PREPARE_BAIT] = ('Prepare Bait', "Combine 5 of this zone's common fish in
 
 # The quick bites eat like the cooked fish (the stock Food spells 433, 434, 1127, 1129 and 1131: seated, broken by
 # damage, the food cooldown), only the same health comes in 10 sec: amount per 5 sec, then the stock spell's level.
+# The server heals 2/5 of the amount, rounded down, every 2 sec: the text says what that adds up to.
 FOOD_CATEGORY, FOOD_FLAGS, NOT_SEATED_OR_DAMAGED, MOD_REGEN = 11, 402653440, 262272, 84
 ICON_FOOD, VISUAL_EATING = 358, 51
 for _spell, (_name, _per_5_sec, _stock_seconds, _level) in zip(QUICK_BITES, [
         ('Mackerel Bites', 17, 18, 5), ('Mud Snapper Bites', 58, 21, 15), ('Rockscale Bites', 162, 27, 35),
         ('Yellowtail Bites', 232, 30, 45), ('Salmon Bites', 358, 30, 55)]):
     _amount = round(_per_5_sec * _stock_seconds / 10)
-    SPELLS[_spell] = ('Food', f'Restores {2 * _amount} health over 10 sec. Stay seated to keep eating.', '',
+    SPELLS[_spell] = ('Food', f'Restores {5 * (2 * _amount // 5)} health over 10 sec. Stay seated to keep eating.', '',
                       ICON_FOOD, 0, [(MOD_REGEN, _amount, 0)],
                       {1: FOOD_CATEGORY, 4: FOOD_FLAGS, 30: 60000, 31: 1, 32: NOT_SEATED_OR_DAMAGED, 35: 101,
                        38: _level, 40: LASTS_10_SEC, 101: ONE, 131: VISUAL_EATING, 135: 50, 230: ONE})

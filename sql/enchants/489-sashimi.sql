@@ -3,20 +3,20 @@
 -- Item.dbc and SkillLineAbility.dbc and the core's world SQL. Safe to run again: 000-reset removes the
 -- owned items, Cooking rows and Well Fed group rows first, and the vendor rows with the Quartermaster.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('item_template', 9311011), ('item_dbc', 9311011), ('item_template', 9311012), ('item_dbc', 9311012), ('item_template', 9311013), ('item_dbc', 9311013), ('item_template', 9311014), ('item_dbc', 9311014), ('item_template', 9311015), ('item_dbc', 9311015), ('item_template', 9311016), ('item_dbc', 9311016), ('item_template', 9311017), ('item_dbc', 9311017), ('item_template', 9311018), ('item_dbc', 9311018), ('item_template', 9311019), ('item_dbc', 9311019), ('item_template', 9311021), ('item_dbc', 9311021), ('item_template', 9311022), ('item_dbc', 9311022), ('item_template', 9311023), ('item_dbc', 9311023), ('item_template', 9311024), ('item_dbc', 9311024), ('item_template', 9311025), ('item_dbc', 9311025), ('item_template', 9311026), ('item_dbc', 9311026), ('item_template', 9311027), ('item_dbc', 9311027), ('item_template', 9311028), ('item_dbc', 9311028), ('item_template', 9311029), ('item_dbc', 9311029),
-('skilllineability_dbc', 9990001), ('skilllineability_dbc', 9990002), ('skilllineability_dbc', 9990003), ('skilllineability_dbc', 9990004), ('skilllineability_dbc', 9990005), ('skilllineability_dbc', 9990006), ('skilllineability_dbc', 9990007), ('skilllineability_dbc', 9990008), ('skilllineability_dbc', 9990009);
+('skilllineability_dbc', 760424), ('skilllineability_dbc', 760425), ('skilllineability_dbc', 760426), ('skilllineability_dbc', 760427), ('skilllineability_dbc', 760428), ('skilllineability_dbc', 760429), ('skilllineability_dbc', 760430), ('skilllineability_dbc', 760431), ('skilllineability_dbc', 760432);
 
 -- The recipes' Cooking rows: listed in the Cooking window, they raise Cooking and roll a tier.
-DELETE FROM `skilllineability_dbc` WHERE `ID` IN (9990001, 9990002, 9990003, 9990004, 9990005, 9990006, 9990007, 9990008, 9990009);
+DELETE FROM `skilllineability_dbc` WHERE `ID` IN (760424, 760425, 760426, 760427, 760428, 760429, 760430, 760431, 760432);
 INSERT INTO `skilllineability_dbc` (`ID`, `SkillLine`, `Spell`, `RaceMask`, `ClassMask`, `ExcludeRace`, `ExcludeClass`, `MinSkillLineRank`, `SupercededBySpell`, `AcquireMethod`, `TrivialSkillLineRankHigh`, `TrivialSkillLineRankLow`, `CharacterPoints_1`, `CharacterPoints_2`) VALUES
-(9990001, 185, 9990128, 0, 0, 0, 0, 1, 0, 0, 85, 45, 0, 0),
-(9990002, 185, 9990129, 0, 0, 0, 0, 1, 0, 0, 130, 90, 0, 0),
-(9990003, 185, 9990130, 0, 0, 0, 0, 1, 0, 0, 230, 190, 0, 0),
-(9990004, 185, 9990131, 0, 0, 0, 0, 1, 0, 0, 275, 250, 0, 0),
-(9990005, 185, 9990132, 0, 0, 0, 0, 1, 0, 0, 325, 300, 0, 0),
-(9990006, 185, 9990133, 0, 0, 0, 0, 1, 0, 0, 325, 300, 0, 0),
-(9990007, 185, 9990134, 0, 0, 0, 0, 1, 0, 0, 295, 275, 0, 0),
-(9990008, 185, 9990135, 0, 0, 0, 0, 1, 0, 0, 295, 275, 0, 0),
-(9990009, 185, 9990136, 0, 0, 0, 0, 1, 0, 0, 290, 265, 0, 0);
+(760424, 185, 9990128, 0, 0, 0, 0, 1, 0, 0, 85, 45, 0, 0),
+(760425, 185, 9990129, 0, 0, 0, 0, 1, 0, 0, 130, 90, 0, 0),
+(760426, 185, 9990130, 0, 0, 0, 0, 1, 0, 0, 230, 190, 0, 0),
+(760427, 185, 9990131, 0, 0, 0, 0, 1, 0, 0, 275, 250, 0, 0),
+(760428, 185, 9990132, 0, 0, 0, 0, 1, 0, 0, 325, 300, 0, 0),
+(760429, 185, 9990133, 0, 0, 0, 0, 1, 0, 0, 325, 300, 0, 0),
+(760430, 185, 9990134, 0, 0, 0, 0, 1, 0, 0, 295, 275, 0, 0),
+(760431, 185, 9990135, 0, 0, 0, 0, 1, 0, 0, 295, 275, 0, 0),
+(760432, 185, 9990136, 0, 0, 0, 0, 1, 0, 0, 290, 265, 0, 0);
 
 -- The sashimi's buffs share the core's Well Fed group (1001): one food buff at a time.
 DELETE FROM `spell_group` WHERE `id` = 1001 AND `spell_id` IN (9990124, 9990125, 9990126, 9990127);
