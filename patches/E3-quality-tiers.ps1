@@ -330,6 +330,7 @@ $player = 'core/src/server/game/Entities/Player/Player.cpp'
 Edit-Core $player "#include `"Player.h`"`n" "#include `"Player.h`"`n#include `"WcmeQuality.h`"`n" 'the Player.h include'
 Edit-Core $player "            SpellEnchantProcEntry const* entry = sSpellMgr->GetSpellEnchantProcEvent(enchant_id);`n" "            SpellEnchantProcEntry const* entry = sSpellMgr->GetSpellEnchantProcEvent(WcmeQuality::BaseEnchant(enchant_id));`n" 'the enchant proc lookup in CastItemCombatSpell'
 
+$cache = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 # 5. Patch 48's bonus stats pick from the store's own stat enchants, never a tier copy.
 Edit-Core $cache @'
                 if (!entry || entry->type[0] != ITEM_ENCHANTMENT_TYPE_STAT || entry->type[1] || entry->type[2] ||
@@ -339,7 +340,6 @@ Edit-Core $cache @'
 '@ 'the stat enchant table in WcmeBonusStats (patch 48)'
 
 # 6. Patch 51: Alchemy, Cooking, First Aid and Enchanting earn Mastery and pick the tier on the gear curve.
-$cache = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 Edit-Core $cache "#include `"AscensionAdventurerCachePolicy.h`"`n" "#include `"AscensionAdventurerCachePolicy.h`"`n#include `"WcmeQuality.h`"`n" 'the AscensionAdventurerCachePolicy.h include'
 Edit-Core $cache @'
     bool CraftsGear(uint32 skill)
