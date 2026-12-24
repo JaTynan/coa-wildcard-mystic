@@ -19,7 +19,8 @@ TIDEWRATH_SCRIPT = 'wcme_tidewrath'
 LEVEL = 60
 MONSTER = 14
 ELITE = 1
-NOT_ATTACKABLE = 0x2 | 0x100   # UNIT_FLAG_NON_ATTACKABLE, UNIT_FLAG_IMMUNE_TO_PC: the server lifts both for the kill
+NOT_ATTACKABLE = 0x2 | 0x100 | 0x200   # non attackable, immune to players and NPCs: the server lifts the first two
+                                       # for the kill
 STORM_POOL, TETHER_TOTEM = 9770011, 9770012
 OBJECTS = [(STORM_POOL, 'Storm Pool', 6435), (TETHER_TOTEM, 'Tether Totem', 731)]
 GENERIC, NOT_SELECTABLE = 5, 0x10

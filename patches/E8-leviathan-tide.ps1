@@ -4,9 +4,10 @@
 # It raises 4 storm pools where the stock pools are and a tether totem on the shore beside each:
 # - every catch within 25 yards of a storm pool cuts Tidewrath's Fury (its health bar) by 1 fish, plus 1 for each 100
 #   fishing skill over 150, up to 3. The Fury is 40 fish for each person there when it rose;
-# - a Storm Wave every 60 sec (warned 5 sec before) knocks everyone within 60 yards who is not at a totem into the
+# - a Storm Wave every 60 sec (warned 5 sec before) knocks everyone within 100 yards who is not at a totem into the
 #   sea; standing at one scores;
-# - when the Fury is spent, Tidewrath is stunned for 30 sec and can be attacked. Killed: every player with 50 points
+# - when the Fury is spent, Tidewrath (at the level of the highest player there, 5000 health per player) is stunned
+#   for 30 sec and can be attacked. Killed: every player with 50 points
 #   (fish and waves) gets 300 to 600 Anglers reputation by points and a 10% chance of Stormcaller's Lure. After
 #   Fishing.Event.DurationMinutes (10) it sinks, and only the reputation is given.
 # Up to Fishing.Event.Bots (15) random bots in the zone with Fishing are sent to the totems to fish (the playerbots
@@ -50,6 +51,16 @@ namespace WcmeTide
     inline std::mutex CallLock;
     inline std::unordered_map<uint64, Call> Calls;
     inline std::atomic<uint32> Pending{0};
+    inline std::atomic<uint32> Zone{0};
+    inline std::atomic<bool> Risen{false};
+
+    inline bool Concerns(uint32 zone)
+    {
+        if (!Pending.load(std::memory_order_relaxed))
+            return false;
+        uint32 const active = Zone.load(std::memory_order_relaxed);
+        return !active || active == zone;
+    }
 
     inline void Summon(uint64 bot, uint32 map, Position const& spot)
     {
@@ -58,11 +69,41 @@ namespace WcmeTide
         Pending.store(uint32(Calls.size()), std::memory_order_relaxed);
     }
 
+    inline void Clear()
+    {
+        std::lock_guard<std::mutex> guard(CallLock);
+        Calls.clear();
+        Pending.store(0, std::memory_order_relaxed);
+    }
+
     inline void ReleaseAll()
     {
         std::lock_guard<std::mutex> guard(CallLock);
-        for (auto& [bot, call] : Calls)
-            call.released = true;
+        for (auto it = Calls.begin(); it != Calls.end();)
+        {
+            if (!it->second.started)
+                it = Calls.erase(it);
+            else
+            {
+                it->second.released = true;
+                ++it;
+            }
+        }
+        Pending.store(uint32(Calls.size()), std::memory_order_relaxed);
+        Zone.store(0, std::memory_order_relaxed);
+    }
+
+    inline void Answered(uint64 bot, bool came)
+    {
+        std::lock_guard<std::mutex> guard(CallLock);
+        auto const found = Calls.find(bot);
+        if (found == Calls.end())
+            return;
+        if (came && !found->second.released)
+            found->second.started = true;
+        else
+            Calls.erase(found);
+        Pending.store(uint32(Calls.size()), std::memory_order_relaxed);
     }
 
     inline Order Next(uint64 bot, Position& spot, uint32& map)
@@ -78,12 +119,9 @@ namespace WcmeTide
             Pending.store(uint32(Calls.size()), std::memory_order_relaxed);
             return started ? Order::Leave : Order::None;
         }
-        if (found->second.started)
-            return Order::Stay;
-        found->second.started = true;
         spot = found->second.spot;
         map = found->second.map;
-        return Order::Go;
+        return found->second.started ? Order::Stay : Order::Go;
     }
 
     void Catch(Player* player, uint16 lootMode);
@@ -127,8 +165,11 @@ namespace WcmeTide
     uint32 const LureChance = 10;
     float const PoolReach = 25.0f;
     float const TotemReach = 5.0f;
-    float const WaveReach = 60.0f;
-    float const CrowdReach = 80.0f;
+    float const WaveReach = 100.0f;
+    float const CrowdReach = 100.0f;
+    float const CallReach = 150.0f;
+    float const SpotSlack = 6.0f;
+    uint64 const ReleaseMs = MINUTE * IN_MILLISECONDS;
 
     struct Capital
     {
@@ -157,22 +198,25 @@ namespace WcmeTide
     };
 
     uint64 NextRise = 0;
+    uint64 NextSettings = 0;
+    uint64 ClearAt = 0;
     bool Warned = false;
     uint32 NextCoast = 0;
     uint32 RisenCoast = 0;
+    std::atomic<bool> On{false};
 
-    bool Enabled() { return sConfigMgr->GetOption<bool>("Fishing.Event.Enable", false); }
-
-    uint64 IntervalMs()
-    {
-        return uint64(std::max(15u, sConfigMgr->GetOption<uint32>("Fishing.Event.IntervalMinutes", 120))) * MINUTE *
-            IN_MILLISECONDS;
-    }
+    bool Enabled() { return On.load(std::memory_order_relaxed); }
 
     uint32 DurationMs()
     {
         return std::clamp(sConfigMgr->GetOption<uint32>("Fishing.Event.DurationMinutes", 10), 1u, 60u) * MINUTE *
             IN_MILLISECONDS;
+    }
+
+    uint64 IntervalMs()
+    {
+        uint32 const minutes = std::max(15u, sConfigMgr->GetOption<uint32>("Fishing.Event.IntervalMinutes", 120));
+        return std::max<uint64>(uint64(minutes) * MINUTE * IN_MILLISECONDS, DurationMs() + WarningMs);
     }
 
     uint32 Bots() { return std::min(sConfigMgr->GetOption<uint32>("Fishing.Event.Bots", 15), 40u); }
@@ -212,9 +256,24 @@ namespace WcmeTide
 
     void Tick()
     {
+        uint64 const now = GameTime::GetGameTimeMS().count();
+        if (now >= NextSettings)
+        {
+            NextSettings = now + MINUTE * IN_MILLISECONDS;
+            On.store(sConfigMgr->GetOption<bool>("Fishing.Event.Enable", false), std::memory_order_relaxed);
+        }
+        if (!Risen.load(std::memory_order_relaxed) && Pending.load(std::memory_order_relaxed) && !Zone.load())
+        {
+            if (!ClearAt)
+                ClearAt = now + ReleaseMs;
+            else if (now >= ClearAt)
+            {
+                Clear();
+                ClearAt = 0;
+            }
+        }
         if (!Enabled())
             return;
-        uint64 const now = GameTime::GetGameTimeMS().count();
         if (!NextRise)
         {
             NextRise = now + IntervalMs();
@@ -231,6 +290,8 @@ namespace WcmeTide
             return;
         NextRise = now + IntervalMs();
         Warned = false;
+        if (Risen.load(std::memory_order_relaxed))
+            return;
         RisenCoast = NextCoast;
         NextCoast = (NextCoast + 1) % 2;
         Rise(coast);
@@ -277,6 +338,7 @@ public:
         uint32 fury = 0;
         uint32 furyMax = 0;
         uint32 announced = 100;
+        uint32 durationMs = 0;
         std::vector<Position> totems;
         std::unordered_map<ObjectGuid, uint32> points;
 
@@ -292,6 +354,8 @@ public:
         void Start()
         {
             started = true;
+            durationMs = WcmeTide::DurationMs();
+            WcmeTide::Risen.store(true, std::memory_order_relaxed);
             WcmeTide::Coast const& coast = WcmeTide::Coasts[WcmeTide::RisenCoast];
             Map* map = me->GetMap();
             for (Position const& pool : coast.pools)
@@ -305,13 +369,11 @@ public:
                     shore.GetPositionZ(), shore.GetOrientation(), 0.0f, 0.0f, 0.0f, 0.0f, 0, false);
                 totems.push_back(shore);
             }
-            uint32 people = 0;
+            uint32 humans = 0;
             uint32 called = 0;
-            {
-                std::lock_guard<std::mutex> guard(WcmeTide::CallLock);
-                WcmeTide::Calls.clear();
-                WcmeTide::Pending.store(0, std::memory_order_relaxed);
-            }
+            uint8 level = 1;
+            WcmeTide::Clear();
+            WcmeTide::Zone.store(coast.zone, std::memory_order_relaxed);
             for (auto const& reference : map->GetPlayers())
             {
                 Player* player = reference.GetSource();
@@ -320,22 +382,26 @@ public:
                 if (!player->GetSession()->IsBot())
                 {
                     if (player->IsWithinDist(me, WcmeTide::CrowdReach))
-                        ++people;
+                    {
+                        ++humans;
+                        level = std::max(level, player->GetLevel());
+                    }
                     continue;
                 }
                 if (totems.empty() || called >= WcmeTide::Bots() || player->GetZoneId() != coast.zone ||
-                    player->IsInCombat() || player->GetGroup() || !player->HasSkill(SKILL_FISHING))
+                    !player->IsWithinDist(me, WcmeTide::CallReach) || player->IsInCombat() || player->GetGroup() ||
+                    !player->HasSkill(SKILL_FISHING))
                     continue;
                 Position spot = totems[called % totems.size()];
                 spot.RelocateOffset({ 1.5f * std::cos(float(called)), 1.5f * std::sin(float(called)), 0.0f, 0.0f });
                 WcmeTide::Summon(player->GetGUID().GetRawValue(), map->GetId(), spot);
                 ++called;
-                ++people;
             }
-            people = std::max(1u, people);
-            furyMax = WcmeTide::FishPerPerson * people;
+            humans = std::max(1u, humans);
+            furyMax = WcmeTide::FishPerPerson * (humans + called);
             fury = furyMax;
-            me->SetMaxHealth(WcmeTide::KillHealthPerPerson * people);
+            me->SetLevel(level);
+            me->SetMaxHealth(WcmeTide::KillHealthPerPerson * humans);
             me->SetFullHealth();
             me->Yell(Acore::StringFormat("The sea is mine! ({} fish break my Fury)", furyMax), LANG_UNIVERSAL);
         }
@@ -369,7 +435,8 @@ public:
             me->RemoveUnitFlag(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_IMMUNE_TO_PC);
             me->SetFullHealth();
             me->SetControlled(true, UNIT_STATE_STUNNED);
-            me->TextEmote("Tidewrath's Fury is spent! It is stunned: attack it now!", nullptr, true);
+            me->Talk("Tidewrath's Fury is spent! It is stunned: attack it now!", CHAT_MSG_RAID_BOSS_EMOTE,
+                LANG_UNIVERSAL, WcmeTide::CallReach, nullptr);
         }
 
         void Wave()
@@ -377,8 +444,8 @@ public:
             for (auto const& reference : me->GetMap()->GetPlayers())
             {
                 Player* player = reference.GetSource();
-                if (!player || !player->IsAlive() || player->IsGameMaster() || !player->IsWithinDist(me,
-                    WcmeTide::WaveReach))
+                if (!player || !player->IsAlive() || player->IsGameMaster() || player->GetTransport() ||
+                    player->IsInFlight() || player->GetVehicle() || !player->IsWithinDist(me, WcmeTide::WaveReach))
                     continue;
                 bool const sheltered = std::any_of(totems.begin(), totems.end(), [player](Position const& totem)
                     { return player->GetExactDist2d(totem) <= WcmeTide::TotemReach; });
@@ -399,6 +466,7 @@ public:
                 return;
             finished = true;
             WcmeTide::ReleaseAll();
+            WcmeTide::Risen.store(false, std::memory_order_relaxed);
             for (auto const& [guid, score] : points)
             {
                 Player* player = ObjectAccessor::GetPlayer(*me, guid);
@@ -408,7 +476,8 @@ public:
                 WcmeAnglers::Reward(player, reputation);
                 std::string line = Acore::StringFormat("|cff66ccffLeviathan Tide:|r {} points, {} Anglers reputation.",
                     score, reputation);
-                if (won && roll_chance_i(WcmeTide::LureChance))
+                if (won && !player->HasItemCount(WcmeTide::StormcallerLure, 1, true) &&
+                    roll_chance_i(WcmeTide::LureChance))
                 {
                     if (player->AddItem(WcmeTide::StormcallerLure, 1))
                         line += " Tidewrath Spoils: Stormcaller's Lure!";
@@ -433,7 +502,7 @@ public:
             if (finished)
                 return;
             elapsed += diff;
-            if (elapsed >= WcmeTide::DurationMs())
+            if (elapsed >= durationMs)
             {
                 me->Yell("You are too slow. The sea keeps its own.", LANG_UNIVERSAL);
                 Finish(false);
@@ -450,7 +519,8 @@ public:
             if (!waveWarned && waveIn <= WcmeTide::WaveWarningMs)
             {
                 waveWarned = true;
-                me->TextEmote("Tidewrath rears up! Get to a tether totem!", nullptr, true);
+                me->Talk("Tidewrath rears up! Get to a tether totem!", CHAT_MSG_RAID_BOSS_EMOTE, LANG_UNIVERSAL,
+                    WcmeTide::CallReach, nullptr);
             }
             if (waveIn > diff)
             {
@@ -505,13 +575,22 @@ bool AnswerTide(Player* bot, PlayerbotAI* botAI)
     switch (WcmeTide::Next(bot->GetGUID().GetRawValue(), spot, map))
     {
         case WcmeTide::Order::Go:
-            if (bot->GetMapId() != map || bot->IsInCombat() || !bot->IsAlive())
+            if (bot->GetMapId() != map || bot->IsInCombat() || !bot->IsAlive() || !IsRandom(bot) ||
+                botAI->HasGameClientMaster())
+            {
+                WcmeTide::Answered(bot->GetGUID().GetRawValue(), false);
                 return false;
+            }
             bot->NearTeleportTo(spot.GetPositionX(), spot.GetPositionY(), spot.GetPositionZ(), spot.GetOrientation());
             botAI->rpgInfo.ChangeToRest();
             botAI->ChangeStrategy("+master fishing", BOT_STATE_NON_COMBAT);
+            WcmeTide::Answered(bot->GetGUID().GetRawValue(), true);
             return true;
         case WcmeTide::Order::Stay:
+            if (!bot->IsInCombat() && bot->IsAlive() && bot->GetMapId() == map &&
+                (bot->IsInWater() || bot->GetExactDist2d(spot) > 6.0f))
+                bot->NearTeleportTo(spot.GetPositionX(), spot.GetPositionY(), spot.GetPositionZ(),
+                    spot.GetOrientation());
             botAI->rpgInfo.ChangeToRest();
             return true;
         case WcmeTide::Order::Leave:
@@ -526,9 +605,9 @@ bool AnswerTide(Player* bot, PlayerbotAI* botAI)
 void OnBotUpdate(Player* bot, PlayerbotAI* botAI, uint32 diff)
 {
 '@
-Edit-Core $live "void OnBotUpdate(Player* bot, PlayerbotAI* botAI, uint32 diff)`n{`n" $answer 'OnBotUpdate in CoaLive'
+Edit-Core $live "void OnBotUpdate(Player* bot, PlayerbotAI* botAI, uint32 diff)`n{`n" ($answer + "`n") 'OnBotUpdate in CoaLive'
 $sheath = @'
             bot->SetSheath(SheathState(wanted));
     }
 '@
-Edit-Core $live $sheath ($sheath + "    if (WcmeTide::Pending.load(std::memory_order_relaxed) && AnswerTide(bot, botAI))`n        return;`n") 'the sheath step of OnBotUpdate in CoaLive'
+Edit-Core $live $sheath ($sheath + "`n    if (WcmeTide::Concerns(bot->GetZoneId()) && AnswerTide(bot, botAI))`n        return;`n") 'the sheath step of OnBotUpdate in CoaLive'

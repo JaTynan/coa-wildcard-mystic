@@ -11,7 +11,7 @@ DELETE FROM `wcme_new_creature` WHERE `id` IN (SELECT `entry` FROM `creature_tem
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) SELECT 'creature_template', `id` FROM `wcme_new_creature`;
 DROP TEMPORARY TABLE IF EXISTS `wcme_tide_creature`;
 CREATE TEMPORARY TABLE `wcme_tide_creature` SELECT * FROM `creature_template` WHERE `entry` = 90 AND 9760011 IN (SELECT `id` FROM `wcme_new_creature`);
-UPDATE `wcme_tide_creature` SET `entry` = 9760011, `name` = 'Tidewrath', `subname` = 'The Leviathan Tide', `minlevel` = 60, `maxlevel` = 60, `faction` = 14, `rank` = 1, `unit_flags` = 258, `lootid` = 0, `pickpocketloot` = 0, `skinloot` = 0, `mingold` = 0, `maxgold` = 0, `AIName` = '', `RegenHealth` = 0, `ScriptName` = 'wcme_tidewrath';
+UPDATE `wcme_tide_creature` SET `entry` = 9760011, `name` = 'Tidewrath', `subname` = 'The Leviathan Tide', `minlevel` = 60, `maxlevel` = 60, `faction` = 14, `rank` = 1, `unit_flags` = 770, `lootid` = 0, `pickpocketloot` = 0, `skinloot` = 0, `mingold` = 0, `maxgold` = 0, `AIName` = '', `RegenHealth` = 0, `ScriptName` = 'wcme_tidewrath';
 INSERT IGNORE INTO `creature_template` SELECT * FROM `wcme_tide_creature`;
 INSERT IGNORE INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`) SELECT 9760011, `Idx`, `CreatureDisplayID`, 2 * `DisplayScale`, `Probability`, `VerifiedBuild` FROM `creature_template_model` WHERE `CreatureID` = 90 AND 9760011 IN (SELECT `id` FROM `wcme_new_creature`);
 DROP TEMPORARY TABLE IF EXISTS `wcme_tide_creature`;
