@@ -475,6 +475,11 @@ worldserver.conf | BonusStats.CraftMasteryChances = "100 100 50 25 5"
 # roll no gem socket. Gear with no stats of its own gets the item-level size cut to 4/25. 0 = the item-level size for
 # all. Needs the build with the patch.
 worldserver.conf | BonusStats.CraftBonusSharePercent = 4
+# Quality tiers (patch E3, James 20-24 Dec): Alchemy, Cooking, First Aid and Enchanting crafts come out Uncommon, Rare,
+# Epic or Legendary on the crafted gear curve above (tier N = the chance of N bonuses). Each tier is this much stronger,
+# in percent; the client patch shows 5 10 15 20, so change it only together with client-patch/quality_tiers.py.
+worldserver.conf | Quality.Enabled = 1
+worldserver.conf | Quality.TierPercents = 5 10 15 20
 # Manastorm caches never roll (0): the perfect copy comes from bosses, quests, crafting and other caches.
 worldserver.conf | BonusStats.ManastormCaches = 0
 # Same rate for everyone: Dynamic XP adds nothing and players cannot pick their own (.xp)
