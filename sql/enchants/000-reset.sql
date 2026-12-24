@@ -706,6 +706,12 @@ CREATE TABLE IF NOT EXISTS `wcme_quality_enchant` (`enchant` INT UNSIGNED NOT NU
     `tier` TINYINT UNSIGNED NOT NULL, PRIMARY KEY (`enchant`));
 DELETE FROM `wcme_quality_item`;
 DELETE FROM `wcme_quality_enchant`;
+-- Trophy fish (file 484, written by client-patch/trophy_fish.py), rolled by the patched world server on every catch
+-- (patches/E4-trophy-fish.ps1); the trophy items are listed in wcme_owned with the scrolls above.
+CREATE TABLE IF NOT EXISTS `wcme_trophy_fish` (`item` INT UNSIGNED NOT NULL, `zone` INT UNSIGNED NOT NULL,
+    `kind` TINYINT UNSIGNED NOT NULL, `condition` TINYINT UNSIGNED NOT NULL, `gate` SMALLINT UNSIGNED NOT NULL,
+    PRIMARY KEY (`item`));
+DELETE FROM `wcme_trophy_fish`;
 -- Extra SpellAffect rows (modifier -> named target spell), loaded into the server's SpellAffect data by the build
 -- with patch mystic-enchants-spellaffect-sql. A row here REPLACES the SpellAffect.dbc row with the same ID,
 -- and the client data already uses some IDs from 900000 up (901388-901397, scattered ones between 912000 and 938443, 975170-975176,
