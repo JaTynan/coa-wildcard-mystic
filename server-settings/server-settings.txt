@@ -488,6 +488,11 @@ worldserver.conf | Fishing.Trophies.Enable = 1
 worldserver.conf | Fishing.TrophyChances = 1 1 0.5
 worldserver.conf | Fishing.FamiliarityRanks = 50 150 400 1000
 worldserver.conf | Fishing.FamiliarityMax = 3
+# Nat Pagle's Anglers (patch E5): reputation for the first catch of each trophy, and for each trophy handed in (zone,
+# conditional, master); a master trophy hand-in calls Angler's Bounty in that capital at most once per cooldown.
+worldserver.conf | Fishing.FirstCatchReputation = 250
+worldserver.conf | Fishing.HandInReputation = 75 150 400
+worldserver.conf | Fishing.CityBuffCooldownMinutes = 30
 # Manastorm caches never roll (0): the perfect copy comes from bosses, quests, crafting and other caches.
 worldserver.conf | BonusStats.ManastormCaches = 0
 # Same rate for everyone: Dynamic XP adds nothing and players cannot pick their own (.xp)
