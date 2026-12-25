@@ -66,9 +66,7 @@ Give paper numbers at level 60 with stated assumptions (a named, typical gear le
 per use, per second of cast or global cooldown, per point of resource, and sustained over a 3-minute fight
 including cooldown and proc uptime. For a proc: chance x triggers per minute, capped by its cooldown. For a
 passive: the percentage it adds to the abilities it affects. Then the ratio to each comparable and to the
-baseline. Band (James, 25 Dec): within 30% on average across the build's fights is in line;
-beyond that is an outlier, too strong or too weak. A strong situation is fine, and area damage may grow with the
-number of enemies (rulebook). Also check what numbers
+baseline. Band (James, 29 Nov): within 35% is in line; beyond 35% is an outlier, too strong or too weak. Also check what numbers
 miss: no cost, no cooldown, scaling that grows without limit, effects that ignore diminishing returns, control
 with no counter.
 
