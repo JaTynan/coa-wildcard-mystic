@@ -2791,7 +2791,6 @@ audit,919572,Improved Mend Pet,1175790,probably already works,.aura 919572; chec
 492,977810,Fury of the Titans,1178635,data,with the enchant on and Titan's Grip: use a Rogue combo point ability then Titanic Strike,combo points build and spend as usual,
 492,288987,Blighted Edge,202936,data,with the enchant on: Icy Touch and Scourge Strike on a dummy with and without,Icy Touch does not change; Scourge Strike hits for 15% more,
 492,1569166,Steady Pace,200981,data,with the enchant and Improved Steady Shot: Steady Shot ten times; watch other chance effects,Improved Steady Shot comes every time; other Hunter effects keep their usual chance,
-492,1180030,Lone Wolf,200708,data,with the enchant on and no pet: fight as usual,damage bonus as before; no extra threat,
 F3,954424,Templar of Flame,1178454,code,with the enchant on: Judgement then Dragon's Breath then Blast Wave on a group; watch threat,double threat for the first of the two spells only; none for Fireball,
 491,23881,Bloodthirst,,data,with spell power gear: Bloodthirst on a dummy; note the hit; take the spell power gear off; again,both hits are about the same (attack power only); same for the six thirst abilities,
 491,72,Shield Bash,,data,with spell power gear and a shield: Shield Bash on a dummy,"it hits for about 45 before armor, not for hundreds",

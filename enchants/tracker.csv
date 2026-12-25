@@ -423,7 +423,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 919572,Improved Mend Pet,Rare,1175790,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 84374,Indomitable,Epic,1176087,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 954044,Locust Ranger,Legendary,1178433,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1180030,Lone Wolf,Epic,200708,needs-code,modifier on a placeholder,partly working,the stray threat on every Hunter spell is off (file 492),,492-enchant-class-slips.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+1180030,Lone Wolf,Epic,200708,needs-code,modifier on a placeholder,partly working,stray threat data that did nothing in play is off (file 492),,492-enchant-class-slips.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1574368,Mastery of the Tide,Epic,200700,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81418,Mystic Companion,Epic,1176031,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901326,Naturally Unthreatening,Rare,1275812,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"

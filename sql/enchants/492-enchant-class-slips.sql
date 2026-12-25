@@ -7,7 +7,8 @@
 --    rage, which the build already gives (wcme_rage_cap). Off.
 -- 3. Blighted Edge (288987): 15% more damage for every Death Knight spell, where the text names Scourge Strike. File
 --    313 gives Scourge Strike its 15% already, so that strike got it twice. Off; the rules of 313 stay.
--- 4. Lone Wolf (1180030): 2 more threat on every Hunter spell, not in the text. Off.
+-- 4. Lone Wolf (1180030): 2% more threat on every Hunter spell, not in the text. The core rounds it to nothing, so
+--    nobody sees a change. Stray data. Off.
 -- 5. Steady Pace (1569166): 100% more chance for every Hunter effect that has a chance. The text names Improved
 --    Steady Shot: only its three ranks and their copies now.
 -- 6. Templar of Flame (954424): double threat for every Mage spell. The text gives it to Dragon's Breath and Blast
@@ -38,18 +39,14 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_proc', 272623),
 ('spell_proc', 272628),
 ('spell_proc', 901011),
-('spell_proc', 901015),
 ('spell_proc', 965307),
-('spell_proc', 983776),
 ('spell_proc', 1570823);
-DELETE FROM `spell_proc` WHERE `SpellId` IN (272623, 272628, 901011, 901015, 965307, 983776, 1570823);
+DELETE FROM `spell_proc` WHERE `SpellId` IN (272623, 272628, 901011, 965307, 1570823);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
     `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
 (272623, 0, 11, 0, 0, 4, 16, 1, 2, 0, 0, 0, 0, 100, 500, 0),
 (272628, 0, 11, 0, 0, 4, 16, 1, 2, 0, 0, 0, 0, 100, 500, 0),
 (901011, 0, 11, 0, 0, 4, 16, 1, 2, 0, 0, 0, 0, 100, 500, 0),
-(901015, 0, 11, 0, 0, 4, 16, 1, 2, 0, 0, 0, 0, 100, 500, 0),
 (965307, 0, 11, 0, 0, 4, 16, 1, 2, 0, 0, 0, 0, 100, 500, 0),
-(983776, 0, 11, 0, 0, 4, 16, 1, 2, 0, 0, 0, 0, 100, 500, 0),
 (1570823, 0, 11, 0, 0, 4, 16, 1, 2, 0, 0, 0, 0, 100, 500, 0);

@@ -5,7 +5,8 @@
 --    enemy (James's rule: all your diseases count). Counted: Blood Plague and Frost Fever with their Hero/CoA copies,
 --    Plague Swarm (276431, 276443-276449, 1577100) and Lichplague itself, every rank. The rule moved to file 336
 --    (review batch 18), which also lists the enchant in its own spells so every Hero who knows Lichplague gets it.
--- 2. Blighted Edge (288987): effect 0 (+15% Scourge Strike) had an empty class mask and matched nothing; effect 1
+-- 2. Blighted Edge (288987): effect 0 (+15% Scourge Strike) had an empty class mask (it matched every Death Knight
+--    spell; file 492 switches that off); effect 1
 --    (+25% Shadow damage against your Unholy Blight) was a dummy. Scourge Strike's physical hit, every rank and copy,
 --    gets effect 0; its Shadow part (70890, 1170890) is made from that hit, so it rises with it, and gets effect 1 on a
 --    target with your Unholy Blight (50536, 1150536).
