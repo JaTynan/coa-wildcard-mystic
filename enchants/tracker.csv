@@ -439,8 +439,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 272814,Swift Shadows,Epic,200883,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901227,Threatening Presence,Uncommon,200645,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 979727,Thunderstruck,Rare,1178736,needs-code,modifier on a placeholder,unverified,,,426-review-batch107.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 107: fixed, awaiting an in-game test"
-81445,Totem Master: Fire,Epic,1176039,needs-code,modifier on a placeholder,unverified,,,474-review-batch154.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 154: Magma Totem costs more now; the other Fire Totems with the next build"
-1581586,Totem Master: Fire,Epic,201482,needs-code,modifier on a placeholder,unverified,,,474-review-batch154.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 154: cheaper Flametongue, Frost Resistance and Totem of Wrath with the next build"
+81445,Totem Master: Fire,Epic,1176039,needs-code,modifier on a placeholder,unverified,,,474-review-batch154.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 154: Magma Totem costs more now; the other Fire Totems with the next build; fault sweep 26 Dec: cost no longer reaches the Water and Air Elemental Totems"
+1581586,Totem Master: Fire,Epic,201482,needs-code,modifier on a placeholder,unverified,,,474-review-batch154.sql; 495-fault-sweep-enchants.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 154: cheaper Flametongue, Frost Resistance and Totem of Wrath with the next build; fault sweep 26 Dec: cost no longer reaches the Water and Air Elemental Totems"
 288945,Unholy Commander,Uncommon,404434,needs-code,modifier on a placeholder,unverified,proc row in file 238 and Gargoyle script; needs the build (audit 12 Dec 2026),,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901330,Unthreatening Personality,Rare,1275808,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901323,Unthreatening Presence,Rare,1275815,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -2331,7 +2331,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 100009,Blink,Uncommon,1178250,standard,,unverified,,,460-review-batch140.sql,,"review batch 140: It teaches Blink while equipped. Before, it did nothing useful."
 272185,Blink and you'll miss it!,Epic,200806,standard,,working (audit),,,,,
 1567110,Blink of the Warden,Epic,200718,standard,,unverified,,,460-review-batch140.sql,,review batch 140: It now works with every Blink; the image takes one spell and you get two Arcane Blast charges.
-982135,Blood Advantage,Rare,1178899,standard,,working (audit),,,,,
+982135,Blood Advantage,Rare,1178899,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 852276,Blood Arrow,Rare,404736,teaches-ok,,working (audit),,,,,
 274421,Blood Bane,Epic,201065,standard,,working (audit),,,,,
 982014,Blood Bugs,Rare,1178785,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: damage part works now, did nothing before"
@@ -2447,7 +2447,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1587114,Centered,Epic,201288,standard,,working (audit),,,,,
 284380,Centered,Epic,202171,standard,,working (audit),,,,,
 982080,Chained Dragon,Rare,1178849,standard,,unverified,,,462-review-batch142.sql,,review batch 142: did nothing before; works now
-982152,Chained in Fear,Rare,1178915,standard,,working (audit),,,,,
+982152,Chained in Fear,Rare,1178915,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 986000,Champion of Justice,Legendary,1178922,teaches-ok,,unverified,25 Dec: no level damage on top of the finished amount (patch F9),,patches/F9-level-added-twice.ps1,,
 852448,Champion's Spear,Rare,404908,teaches-ok,,working (audit),,,,,
 979792,Channeled Rage,Epic,1178764,standard,,unverified,,,450-review-batch130.sql,,"review batch 130: was dead, all parts work now"
@@ -2546,7 +2546,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1320121,Conviction,Rare,1013823,standard,,working (audit),,,,,
 982031,Cool Down,Rare,1178802,standard,,unverified,"read by the Brain Freeze damage hook in patch 55 wave 1 D (Frostbolt +2% on your Fireball DoT target); needs the build",,patches/55-talent-fixes.ps1,,
 965417,Copious Power,Rare,1178517,standard,,working (audit),,,,,
-982128,Cord and Knife,Rare,1178893,standard,,working (audit),,,,,
+982128,Cord and Knife,Rare,1178893,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 850217,Corrupt Mind,Epic,405215,teaches-ok,,working (audit),,,,,
 271403,Corrupted Bear Form,Epic,200723,standard,,working (audit),,,,,
 99634,Corrupted Bear Form,Legendary,1178229,standard,,unverified,,,454-review-batch134.sql,,"review batch 134: review batch 134: elemental Mauls, Mangles and Swipes (Bear) and Festering Strike count (needs the build)"
@@ -2554,7 +2554,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982043,Corrupted Bomb,Rare,1178813,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 285943,Corrupted Shiv,Uncommon,201837,scripted,,working (audit),,,,,
 997285,Corrupted Shiv,Epic,132723,standard,,unverified,,,437-review-batch117.sql,,"review batch 117: had no trigger, now works"
-982132,Corrupted Wounds,Rare,1178896,standard,,working (audit),,,,,
+982132,Corrupted Wounds,Rare,1178896,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 978733,Cosmic Reprisal,Epic,1178712,standard,,working (audit),,,,,
 982064,Counterattack,Rare,1178833,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Counterattack against targets with your Concussive Shot
 1582736,Counterpoise,Epic,201388,standard,,unverified,"review batch 25: bound to spell_wcme_b25b_counterpoise (haste above 50% rage, crit below), own hidden triggers suppressed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
@@ -2647,8 +2647,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 272362,Deadly Instinct,Epic,200832,scripted,,unverified,"review batch 25: buff 272361 damage bonus via bonus rules (core ignores its spellmods), charges spent by Counterattack/Mongoose Bite; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
 283483,Deadly Leap,Epic,202090,standard,,working (audit),,,,,
 852344,Death Mark,Rare,404804,teaches-ok,,unverified,,,438-review-batch118.sql,,review batch 118: no longer breaks the target's stealth
-982106,Death Sentence,Rare,1178872,standard,,working (audit),,,,,
-982127,Death Strangle,Rare,1178892,standard,,working (audit),,,,,
+982106,Death Sentence,Rare,1178872,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
+982127,Death Strangle,Rare,1178892,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 84455,Death or Glory,Epic,1176103,standard,,unverified,"review batch 34: had no rule, proc data or binding (did nothing); now rule 200 on effects 0 and 2 for every Last Stand copy, proc row and binding",,353-review-batch34.sql,,
 282315,Death or Glory,Epic,201689,standard,,working (audit),,,,,
 852458,Death's Advance,Rare,404918,teaches-ok,,working (audit),,,,,
@@ -2836,7 +2836,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852403,Devour Mind,Rare,404863,teaches-ok,,working (audit),,,,,
 81211,Devouring,Epic,1175964,standard,,working (audit),,,,,
 281521,Devouring,Epic,201937,standard,,working (audit),,,,,
-982123,Devouring Life,Rare,1178888,standard,,working (audit),,,,,
+982123,Devouring Life,Rare,1178888,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 966052,Direct Command,Epic,1178539,standard,,working (audit),,,,,
 283666,Direct Command,Epic,202108,standard,,working (audit),,,,,
 914076,Dirty Tricks,Rare,1175697,standard,,unverified,,,472-review-batch152.sql,,review batch 152: also reaches Pocket Sand and the Lights Out debuff
@@ -3058,7 +3058,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1134980,Earthen Guardian Mastery,Legendary,200130,standard,,working (audit),,,,,
 1582842,Earthen Power Well,Rare,201170,standard,,unverified,,,454-review-batch134.sql,,"review batch 134: review batch 134: every damaging Nature cast counts, one roll per cast; the free cast pays for one spell"
 1182002,Earthen Spike,Epic,200097,standard,,working (audit),,,,,
-982147,Earthen Sting,Rare,1178910,standard,,working (audit),,,,,
+982147,Earthen Sting,Rare,1178910,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 1398203,Earthquake,Artifact,201492,teaches-ok,,unverified,"review batch 60: teaches Earthquake (2304570 chain); stun 3 sec and clears its own Trembling now; with the build it stuns only at 3 stacks, once per 10 sec",,378-review-batch60.sql; patches/55-talent-fixes.ps1,,
 852407,Ebbing Tides Totem,Rare,404867,teaches-ok,,working (audit),,,,,
 984060,Ebon Dawn,Epic,1234970,standard,,working (audit),,,,,
@@ -3642,7 +3642,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84571,Fuel for Shadows,Rare,1176154,standard,,working (audit),,,,,
 982029,Fuel for the Fire,Rare,1178800,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 852301,Fulmination,Rare,404761,teaches-ok,,working (audit),,,,,
-982149,Furious Shadowburn,Rare,1178912,standard,,working (audit),,,,,
+982149,Furious Shadowburn,Rare,1178912,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 299022,Furnace Rhythm,Epic,404179,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Arctis counts as Pyroblast
 1181280,Fury Unleashed,Legendary,200145,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: stock Tiger's Fury, Rip time and cooldown parts work now"
 852289,Fury of the Eagle,Rare,404749,teaches-ok,,working (audit),,,,,
@@ -4005,7 +4005,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118586,Glyph of Icy Touch,Uncommon,202838,standard,,working (audit),,,,,
 56374,Glyph of Icy Veins,Rare,554112,scripted,,unverified,,,463-review-batch143.sql,,review batch 143: review batch 143: keeps helpful haste (needs the build)
 56228,Glyph of Immolate,Rare,554084,standard,,working (audit),,,,,
-56846,Glyph of Immolation Trap,Rare,554157,standard,,working (audit),,,,,
+56846,Glyph of Immolation Trap,Rare,554157,standard,,unverified,,,495-fault-sweep-enchants.sql,,fault sweep 26 Dec: starts from the trap burning an enemy; Auto Shot bonus now deals damage
 56248,Glyph of Imp,Rare,554097,standard,,working (audit),,,,,
 118291,Glyph of Imp,Uncommon,202742,standard,,working (audit),,,,,
 1590891,Glyph of Impact,Rare,554608,scripted,,working (audit),,,,,
@@ -4352,7 +4352,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982114,Holy Avenger,Rare,1178880,standard,,unverified,,,465-review-batch145.sql,,"review batch 145: review batch 145: was dead, bonus rule added"
 982079,Holy Breath,Rare,1178848,standard,,unverified,,,462-review-batch142.sql,,review batch 142: did nothing before; works now
 977933,Holy Chains,Epic,1178657,standard,,unverified,,,444-review-batch124.sql,,review batch 124: was dead; fires on Holy Fire hits
-982103,Holy Expulsion,Rare,1178869,standard,,working (audit),,,,,
+982103,Holy Expulsion,Rare,1178869,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 982067,Holy Flare,Rare,1178836,standard,,unverified,,,438-review-batch118.sql,,review batch 118: raises Holy Nova and Dark Transfusion against targets in your Flare
 500196,Holy Guardian,Uncommon,1178948,standard,,working (audit),,,,,
 997117,Holy Hammer Nova,Epic,134853,standard,,unverified,,,444-review-batch124.sql,,review batch 124: was dead; all three parts work
@@ -4426,7 +4426,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977878,Impending Doom,Epic,1178644,standard,,unverified,,,444-review-batch124.sql,,review batch 124: was dead; works from data
 1585845,Impending Doom,Epic,201249,standard,,unverified,,,444-review-batch124.sql,,review batch 124: charges are spent; adding up needs the build
 283848,Impending Doom,Epic,202123,standard,,working (audit),,,,,
-982139,Impending Evisceration,Rare,1178903,standard,,working (audit),,,,,
+982139,Impending Evisceration,Rare,1178903,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 84556,Impenetrable Cold,Rare,1176139,standard,,working (audit),,,,,
 1314080,Improved Ambush,Rare,1013674,standard,,working (audit),,,,,
 919454,Improved Arcane Shot,Rare,1175785,standard,,working (audit),,,,,
@@ -4436,7 +4436,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1319551,Improved Aspect of the Monkey,Rare,1013810,standard,,working (audit),,,,,
 935104,Improved Barrage,Rare,1175863,standard,,working (audit),,,,,
 965385,Improved Beacon of Light,Rare,1178511,standard,,working (audit),,,,,
-920500,Improved Berserker Rage,Rare,1175808,standard,,working (audit),,,,,
+920500,Improved Berserker Rage,Rare,1175808,standard,,unverified,,,495-fault-sweep-enchants.sql,,fault sweep 26 Dec: rage only from Berserker Rage
 929759,Improved Berserker Stance,Rare,1178422,standard,,working (audit),,,,,
 1320045,Improved Blessing of Might,Rare,1013819,standard,,working (audit),,,,,
 1320245,Improved Blessing of Wisdom,Rare,1013831,standard,,working (audit),,,,,
@@ -4588,8 +4588,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84554,Intelligent Design,Rare,1176137,standard,,working (audit),,,,,
 1180720,Intense Focus,Epic,201538,standard,,unverified,,,467-review-batch147.sql,,"review batch 147: review batch 147: stock heals, shields and Inner Focus count"
 946908,Intensify Rage,Rare,1175871,standard,,working (audit),,,,,
-917106,Intensity,Rare,1175754,standard,,working (audit),,,,,
-1317108,Intensity,Rare,1013761,standard,,working (audit),,,,,
+917106,Intensity,Rare,1175754,standard,,unverified,,,495-fault-sweep-enchants.sql,,fault sweep 26 Dec: rage only from Enrage
+1317108,Intensity,Rare,1013761,standard,,unverified,,,495-fault-sweep-enchants.sql,,fault sweep 26 Dec: rage only from Enrage
 1318136,Intensity,Rare,1013778,standard,,working (audit),,,,,
 982582,Interrogator's Immolation,Epic,132583,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: batch 151: was dead, proc rules added for Backstab, Mutilate and Conflagrate"
 852355,Into Darkness,Rare,404815,teaches-ok,,unverified,review batch 48: removes invulnerabilities when used; the stealth buff absorbs all periodic damage with the build,,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
@@ -4666,7 +4666,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852149,Light Swipe (Cat),Rare,404609,teaches-ok,,working (audit),,,,,
 852047,Light Talon,Rare,404507,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
 1180840,Light and Shadow,Epic,201565,standard,,unverified,,,469-review-batch149.sql,,review batch 149: Smite critical strike part was dead
-1571662,Light at the End of the Tunnel,Epic,1013903,standard,,working (audit),,,,,
+1571662,Light at the End of the Tunnel,Epic,1013903,standard,,unverified,,,495-fault-sweep-enchants.sql,,fault sweep 26 Dec: haste only from a used up Surge of Light
 982066,Light em Up,Rare,1178835,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Multi-Shot against targets in your Flare
 852358,Light of Justice,Rare,404818,teaches-ok,,working (audit),,,,,
 271489,Light of Life,Epic,200738,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: the time added to Renew ticks (build)
@@ -4749,7 +4749,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1583657,Massacre,Epic,200955,standard,,working (audit),,,,,
 281555,Master Assassin,Uncommon,202253,standard,,unverified,review batch 49: CoA Shadow Dance gives the bleed bonus too (rule 200); with the build Garrote in Shadow Dance also puts its bleed and silence on up to 3 nearby enemies,,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 918767,Master Conjuror,Rare,1178419,standard,,working (audit),,,,,
-934485,Master Marksman,Rare,1175855,standard,,working (audit),,,,,
+934485,Master Marksman,Rare,1175855,standard,,unverified,,,495-fault-sweep-enchants.sql,,fault sweep 26 Dec: crit only for the three named shots
 1318710,Master Summoner,Rare,1013792,standard,,working (audit),,,,,
 934506,Master Tactician,Rare,1175859,standard,,unverified,,,459-review-batch139.sql,,review batch 139: review batch 139: reaches the CoA talent
 1586195,Master of Arms,Epic,201261,standard,,working (audit),,,,,
@@ -4781,7 +4781,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 285485,Methodical Approach,Epic,202208,standard,,working (audit),,,,,
 274642,Midnight Flames,Epic,201093,standard,,working (audit),,,,,
 914910,Mind Melt,Rare,1175712,standard,,working (audit),,,,,
-982134,Mind Rupture,Rare,1178898,standard,,working (audit),,,,,
+982134,Mind Rupture,Rare,1178898,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 977859,Mindburn,Epic,1178641,standard,,working (audit),,,,,
 944404,Missile Barrage,Rare,1175919,standard,,working (audit),,,,,
 1180340,Molten Ammo,Epic,201469,standard,,working (audit),,,,,
@@ -4803,7 +4803,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982010,Moonlight Fire,Rare,1178781,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 919485,Mortal Shots,Rare,1175788,standard,,working (audit),,,,,
 1319490,Mortal Shots,Rare,1013808,standard,,working (audit),,,,,
-982138,Mortal Throw,Rare,1178902,standard,,working (audit),,,,,
+982138,Mortal Throw,Rare,1178902,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 84464,Mortal Wounds,Epic,1176105,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: Mortal Strike now slows by 25% for 4 sec
 282322,Mortal Wounds,Epic,202037,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: Hateful Strike and Demolishing Strike slow too
 850172,Mountain Fury,Epic,405061,teaches-ok,,working (audit),,,,,
@@ -5013,7 +5013,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 275045,Overloaded Blade,Epic,202938,standard,,working (audit),,,,,
 81122,Overloaded Froststorm,Legendary,1175939,standard,,working (audit),review 25 Dec: the storm no longer adds stacks to itself; 2 stacks against players; endless storms on packs (needs the build),,patches/F2-self-feeding-enchants.ps1,,
 982063,Oversting,Rare,1178832,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
-982151,Overwhelm Trauma,Rare,1178914,standard,,working (audit),,,,,
+982151,Overwhelm Trauma,Rare,1178914,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 1572351,Overwhelming Rage,Epic,200631,standard,,working (audit),,,,,
 982365,PROJECT: L.T.C,Epic,132419,standard,,working (audit),,,,,
 1579878,Pack Alpha,Epic,201489,standard,,unverified,review batch 27: 5 sec cut now also reaches stock Feral Spirit; rule needs a target that is not a player; no longer a twin of 281402/81139; needs the build,,346-review-batch27.sql; patches/55-talent-fixes.ps1,,
@@ -5051,7 +5051,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852272,Pistol Shot,Rare,404732,teaches-ok,,working (audit),,,,,
 270354,Plague Bearer,Epic,201407,scripted,,unverified,"review batch 90: Rabies raises all your damage, not only druid spells",,408-review-batch90.sql; patches/55-talent-fixes.ps1; 454-review-batch134.sql,,review batch 134: review batch 134: elemental Mangles (Bear) count too
 81399,Plague Bearer,Legendary,1176021,standard,,unverified,review batch 90: its Rabies too,,408-review-batch90.sql; patches/55-talent-fixes.ps1; 454-review-batch134.sql,,review batch 134: review batch 134: elemental Mangles (Bear) count too
-982125,Plague Spikes,Rare,1178890,standard,,working (audit),,,,,
+982125,Plague Spikes,Rare,1178890,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 288970,Plagueblade Technique,Uncommon,404437,standard,,unverified,review batch 50: only Plague Strike applies Plagueblade (spell_proc); with the build each stack raises your poison and disease damage on the target,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 953298,Point of No Escape,Rare,1175903,standard,,unverified,"review batch 20: its own clause (damage on targets held by your traps, Black Arrow, Counterattack, Concussive Shot) now coded; needs the build",,patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the elemental Counters; needs build
 850105,Poised Reinforcement,Epic,405075,teaches-ok,,working (audit),,,,,
@@ -5059,7 +5059,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 983280,Poison Nova,Epic,132659,teaches-ok,,unverified,review batch 50: teaches Poison Nova 983281; its per point attack power and spell power share is the core's script (live); no change,,,,
 852406,Poison Nova,Rare,404866,teaches-ok,,unverified,review batch 50: teaches Poison Nova 285202; with the build each combo point adds 4.2% of attack power plus Nature spell power,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 852380,Poison Rain,Rare,404840,teaches-ok,,working (audit),,,,,
-982122,Poisonous Plague,Rare,1178887,standard,,working (audit),,,,,
+982122,Poisonous Plague,Rare,1178887,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 912700,Poleaxe Specialization,Rare,1175685,standard,,unverified,,,479-review-batch159.sql,,"review batch 159: critical damage only for hits with Axes and Polearms, with the next build"
 1180260,Posthaste,Artifact,201029,scripted,,working (audit),,,,,
 852190,Potion Toss,Rare,404650,teaches-ok,,unverified,review batch 50: teaches Potion Toss; text healing and attack power shares on every rank (HoT lower than before); with the build combo point in combat and the stronger of Holy or Nature healing power,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
@@ -5259,7 +5259,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84508,Purification By Light,Legendary,1176110,standard,,working (audit),,,,,
 931825,Purifying Power,Rare,1175837,standard,,working (audit),,,,,
 1326023,Pursuit of Justice,Rare,1013849,standard,,unverified,,,466-review-batch146.sql,,review batch 146: batch 146: flying mounts too
-1567750,Pushing the Limit,Epic,1013608,standard,,working (audit),,,,,
+1567750,Pushing the Limit,Epic,1013608,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: haste only from a used up Brain Freeze, Hot Streak or Missile Barrage"
 850200,Pyro Tonic,Epic,405104,teaches-ok,,working (audit),,,,,
 1398236,Pyroblast,Rare,200140,teaches-ok,,unverified,,,422-review-batch103.sql,,review batch 103: burn now gains spell power
 982078,Pyrobreath,Rare,1178847,standard,,unverified,,,462-review-batch142.sql,,review batch 142: did nothing before; works now
@@ -5327,7 +5327,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 282227,Repartee,Uncommon,202277,standard,,unverified,,,447-review-batch127.sql,,review batch 127: review batch 127: the CoA Feint and Fancy Footwork ready Riposte too
 979290,Repentant Reconciliation,Epic,132388,standard,,working (audit),,,,,
 284277,Repentant Reconciliation,Epic,202159,standard,,working (audit),,,,,
-982105,Repenting Storm,Rare,1178871,standard,,working (audit),,,,,
+982105,Repenting Storm,Rare,1178871,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 965229,Reproachful Revenge,Uncommon,1178465,standard,,working (audit),,,,,
 850163,Resonance Rune,Epic,405069,teaches-ok,,working (audit),,,,,
 1572875,Resonant Barrage,Epic,200650,standard,,unverified,,,460-review-batch140.sql,,"review batch 140: review batch 140: every Arcane Barrage counts, buff used up; extra charge needs the build"
@@ -5338,7 +5338,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 980052,Restorative Shadows,Rare,1178767,standard,,working (audit),,,,,
 1316206,Restorative Totems,Rare,1013718,standard,,unverified,,,424-review-batch105.sql,,review batch 105: fixed (file 424)
 1180560,Resurgent Waves,Epic,201511,scripted,,unverified,,,477-review-batch157.sql,,"review batch 157: charge reaches the stock Water Shield, capped; mana in every form (needs the build)"
-982108,Retaliatory Justice,Rare,1178874,standard,,working (audit),,,,,
+982108,Retaliatory Justice,Rare,1178874,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 1134991,Retribution Mastery,Legendary,1013896,standard,,working (audit),,,,,
 1180680,Revengeful Block,Epic,201532,standard,,unverified,,,433-review-batch113.sql; 435-review-batch115.sql,,review batch 113: counts the elemental Revenges; review batch 115: counts Blind Revenge
 299130,Revengeful Sentinel,Epic,9200840,standard,,unverified,,,433-review-batch113.sql,,review batch 113: now counts the elemental Shield Slams
@@ -5515,10 +5515,10 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180600,Shock Tactics,Epic,201516,standard,,unverified,,,473-review-batch153.sql; 474-review-batch154.sql,,"review batch 153: Stock shocks, Ice Shock, Frostflame Shock, Frost Blast and Stone Shard count; review batch 154: Lightning Bolt uses up the buff"
 982013,Shock and Swarm,Rare,1178784,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 982034,Shocking Cold,Rare,1178804,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
-982121,Shocking Consumption,Rare,1178886,standard,,working (audit),,,,,
+982121,Shocking Consumption,Rare,1178886,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 983560,Shocking Rush,Epic,100086,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: batch 151: enhancement bonus during Adrenaline Rush, Shock uses 3 stacks"
-982148,Shocking Shiv,Rare,1178911,standard,,working (audit),,,,,
-982146,Shocking Wrath,Rare,1178909,standard,,working (audit),,,,,
+982148,Shocking Shiv,Rare,1178911,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
+982146,Shocking Wrath,Rare,1178909,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 274591,Shot Weaving,Epic,201085,standard,,live (after restart),core rule: other ability version added; action table on buff 274592: each missile fires Gunslinger's Barrage,,170-core-rule-versions.sql; 174-showcase-good-fortune-shot-weaving.sql,,
 916966,Shredding Attacks,Rare,1175748,standard,,working (audit),,,,,
 1316968,Shredding Attacks,Rare,1013754,standard,,working (audit),,,,,
@@ -5533,8 +5533,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 931216,Sinister Calling,Rare,1175832,standard,,working (audit),,,,,
 1180390,Sinister Finisher,Epic,201448,standard,,working (audit),,,,,
 965303,Sinister Flurry,Epic,1178487,standard,,working (audit),,,,,
-982124,Sinister Plague,Rare,1178889,standard,,working (audit),,,,,
-982137,Sinister Throw,Rare,1178901,standard,,working (audit),,,,,
+982124,Sinister Plague,Rare,1178889,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
+982137,Sinister Throw,Rare,1178901,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 979119,Sinister Transfusion,Epic,132307,standard,,unverified,,,449-review-batch129.sql,,review batch 129: review batch 129: counts Syndicate Sniper Shot as Ambush
 284198,Sinister Transfusion,Epic,202155,standard,,unverified,,,449-review-batch129.sql,,review batch 129: review batch 129: counts Syndicate Sniper Shot as Ambush
 81101,Skull Crusher,Epic,1175929,standard,,unverified,,,448-review-batch128.sql,,review batch 128: review batch 128: debuff and Death Wish cut work
@@ -5733,7 +5733,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982076,Stroll to Boom,Rare,1178845,standard,,unverified,,,438-review-batch118.sql,,"review batch 118: Explosive Trap bonus works, needs a test"
 81259,Stupefied,Epic,1175984,standard,,unverified,,,448-review-batch128.sql,,"review batch 128: rule, proc row and the talent's effect (file 448)"
 281643,Stupefied,Epic,201950,standard,,unverified,,,448-review-batch128.sql,,review batch 128: no longer stacks with similar effects (file 448)
-982150,Stygiophobia,Rare,1178913,standard,,working (audit),,,,,
+982150,Stygiophobia,Rare,1178913,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 100914,Subtle Aimed Shot,Uncommon,1178348,standard,,working (audit),,,,,
 100800,Subtle Ambush,Uncommon,1178327,standard,,working (audit),,,,,
 100995,Subtle Arcane Barrage,Uncommon,1178368,standard,,working (audit),,,,,
@@ -5856,7 +5856,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 100698,Subtle Wing Clip,Uncommon,1178307,standard,,working (audit),,,,,
 100726,Subtle Wrath,Uncommon,1178310,standard,,working (audit),,,,,
 1317120,Subtlety,Rare,1013763,standard,,working (audit),,,,,
-1134974,Subtlety Mastery,Legendary,1013883,standard,,working (audit),,,,,
+1134974,Subtlety Mastery,Legendary,1013883,standard,,unverified,,,495-fault-sweep-enchants.sql,,fault sweep 26 Dec: no longer reaches Sinister Strike
 1180940,Sudden Aftermath,Epic,201573,standard,,working (audit),,,,,
 929723,Sudden Death,Rare,1175819,standard,,unverified,,,patches/55-talent-fixes.ps1; 425-review-batch106.sql,,review batch 106: did nothing; shortens the new 6 second internal cooldown with the build
 852336,Summon Void Zone,Rare,404796,teaches-ok,,working (audit),,,,,
@@ -6266,7 +6266,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979019,Widowmaker,Epic,201254,scripted,,unverified,,,431-review-batch112.sql; 433-review-batch113.sql; 448-review-batch128.sql,,review batch 111: counts the elemental Talons too; review batch 112: counts the elemental Kill Shots; review batch 113: counts the elemental Counters; review batch 113: now counts the elemental Aimed Shots; review batch 128: Shredding Shot counts
 977828,Wild Aggression,Epic,1178638,standard,,unverified,,,450-review-batch130.sql,,"review batch 130: review batch 130: had no rule; energy from Mongoose Bite and Savage Blade, buff at full energy (needs the build)"
 283806,Wild Aggression,Epic,202120,standard,,working (audit),,,,,
-1571016,Wild Felfire,Epic,200572,standard,,working (audit),,,,,
+1571016,Wild Felfire,Epic,200572,standard,,unverified,,,495-fault-sweep-enchants.sql,,fault sweep 26 Dec: only Chaos Bolt sets off the rain (was every damaging spell)
 272762,Wild Felfire,Epic,202937,standard,,working (audit),,,,,
 965315,Wild Felfire,Legendary,1178493,standard,,working (audit),,,,,
 953215,Wild Quiver,Rare,1175896,standard,,working (audit),,,,,
