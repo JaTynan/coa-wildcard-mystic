@@ -94,6 +94,15 @@
       "ratio_to": "melee",
       "min": 0.2,
       "max": 0.3
+    },
+    {
+      "action": "assert",
+      "label": "the Paw never hits the bear",
+      "actor": "bear",
+      "metric": "spell_damage_total",
+      "spell": 271411,
+      "target": "bear",
+      "equals": 0
     }
   ]
 }
