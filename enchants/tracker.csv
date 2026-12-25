@@ -4769,7 +4769,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1314777,Meditation,Rare,1013690,standard,,working (audit),,,,,
 852389,Megafrost,Rare,404849,teaches-ok,,working (audit),,,,,
 285427,Melting Core,Epic,202274,standard,,working (audit),,,,,
-272657,Mending Tide,Epic,200870,standard,,unverified,review batch 49: Mending Tides heal takes the text's SP and AP share; with the build each pulse heals its holder and the 5 nearest allies,,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
+272657,Mending Tide,Epic,200870,standard,,unverified,"review batch 49: Mending Tides heal takes the text's SP and AP share; with the build each pulse heals its holder and the 5 nearest allies; 25 Dec: heals for 60% less (James, patch F5)",,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 965309,Mending Tide,Legendary,1178490,standard,,unverified,review batch 49: CoA Chain Heal ranks keep Riptide too; with the build any learnable Improved Chain Heal rank arms the next Chain Heal (Mastery of the Tides on the shaman),,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
 1570865,Mending Tide,Legendary,200565,standard,,working (audit),,,,,
 914520,Mental Agility,Rare,1175707,standard,,unverified,,,467-review-batch147.sql,,"review batch 147: review batch 147: every instant Priest spell, with the build"
