@@ -6,7 +6,8 @@
 # Overloaded Froststorm also gives 2 stacks against players now, as its text says and as Astral Tempest did.
 # Sweeping Swings (912326): the extra strike on a lone target (26654) has no Warrior family, so it was taken for a new
 # melee ability and struck again, with no end while Sweeping Strikes lasts: 6,653 strikes in one 2 minute fight. It now
-# counts as Sweeping Strikes, which also gives it the 25% less damage against players its text asks for.
+# counts as Sweeping Strikes, and so do the two area strikes our name test missed (12723 and 997604): none of them
+# strikes again, and all three deal the 25% less against players that the text asks for.
 # No setting. Run by the build from the workspace root, after mystic-enchants-scripts.patch. Throws if an anchor is
 # gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -37,5 +38,5 @@ Edit-Core 'core/src/server/coa/WcmeEnchantScripts.cpp' `
 
 Edit-Core 'core/src/server/coa/WcmeEnchantScripts.cpp' `
     '        if (IsSweeping(spellInfo))' `
-    '        if (IsSweeping(spellInfo) || spellInfo->Id == 26654)' `
+    '        if (IsSweeping(spellInfo) || spellInfo->Id == 26654 || spellInfo->Id == 12723 || spellInfo->Id == 997604)' `
     'the extra strike in wcme_epic_batch3_hooks'
