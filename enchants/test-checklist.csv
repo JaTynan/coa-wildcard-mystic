@@ -2811,3 +2811,8 @@ F7,965309,Mending Tide,1178490,code,with the Mending Tide talent and the Legenda
 493,979748,One With The Light,1178745,standard,with the Legendary on: use Divine Storm on three or more target dummies and read the combat log,"one Holy burst for each Divine Storm, one hit on each dummy",
 F8,965476,Blessing of the Divines,1178522,code,with the Legendary on: heal a group for a minute and read the combat log,"at most one blessing a second, and a Circle of Healing from it does not bring another",
 F9,850193,Build: Spider Bomb,405023,code,with the ability known at level 60: send ten Spider Bombs at one target dummy,the hits are close to each other instead of up to 310 apart (before resists and crits),
+G1,284260,Wind Slam,202157,code,with a Windfury weapon and the talent on: hit a target dummy until the Wind Slam buff shows and use Shield Slam twice,one extra slam from the first Shield Slam and the buff goes; the second does nothing extra,
+G1,1579022,Glacial Cascade,200735,code,with the enchant on: cast nine Frostbolts at a target dummy with three more beside it,"the third, sixth and ninth hit more dummies, the others only one",
+G1,277465,Frosty Frost Frostbolt,202318,code,with the enchant on: cast nine Frostbolts at a target dummy,"the third, sixth and ninth hit harder, the others do not",
+G1,1181120,Razor Sweep,201593,code,with the enchant on: use Rake and then Claw twice on two target dummies,only the first Claw sweeps,
+G1,954190,Holy Surge,1234938,code,with the enchant on: use Holy Shock on a target dummy and read the buffs,"one Surge of Light for the Holy Shock, not a new one for each later hit inside 10 seconds",
