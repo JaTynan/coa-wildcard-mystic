@@ -5906,7 +5906,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 285818,Synergetic Light,Epic,202444,standard,,unverified,core rule: other ability version added,,170-core-rule-versions.sql; 449-review-batch129.sql,,"review batch 129: review batch 129: both versions of Holy Shock; Unholy Light, Light of the Guardian and Cleric's Light count"
 1180310,Synergistic Light,Epic,201438,standard,,unverified,,,464-review-batch144.sql,,review batch 144: both versions; flat 15%; used up; Holy Shock 1 sec sooner
 956333,T.N.T.,Rare,1175908,standard,,working (audit),,,,,
-81160,TIMBERRR,Epic,1175952,standard,,working (audit),,,,,
+81160,TIMBERRR,Epic,1175952,standard,,unverified,"25 Dec: treants and Fungarians deal 20% less damage, 40% less to players, as the text says; needs the build",,patches/G0-timberrr-treant-damage.ps1,,
 1580025,TIMBERRR,Epic,201080,standard,,working (audit),,,,,
 281462,TIMBERRR,Epic,201929,standard,,working (audit),,,,,
 948483,Tainted Swipe,Epic,1178425,standard,,working (audit),,,,,
@@ -6277,8 +6277,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 965211,Will of Elune,Uncommon,1178462,standard,,working (audit),,,,,
 278650,Will of Pa'ku,Epic,202529,standard,,working (audit),,,,,
 274814,Wind Rager,Epic,201104,standard,,working (audit),,,,,
-979187,Wind Slam,Epic,132385,standard,,working (audit),,,,,
-284260,Wind Slam,Epic,202157,standard,,working (audit),,,,,
+979187,Wind Slam,Epic,132385,standard,,unverified,"25 Dec: the buff is used up by the next Slam, Judgement, Shield Slam or Shield of Righteousness (every ability set it off); 10% Windfury chance always on",,494-wind-slam.sql,,
+284260,Wind Slam,Epic,202157,standard,,partly working,"25 Dec: its buff (284261) is not used up, seen in the code: a rule that names its own spell skips that step",,,,
 1398194,Windwalk Totem,Artifact,200090,teaches-ok,,working (audit),,,,,
 1580539,Wingman,Epic,201097,scripted,,unverified,review batch 92: now works with the normal Challenging Shout (1161),,410-review-batch92.sql; patches/55-talent-fixes.ps1,,
 281660,Wingman,Epic,201953,scripted,,working (audit),,,,,

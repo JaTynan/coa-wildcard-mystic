@@ -1,0 +1,259 @@
+{
+  "schema": 1,
+  "name": "Wind Slam is used up by the next Slam or Shield Slam (file 494)",
+  "contract": "The Wind Slam buff (979188, from the Epic 979187) makes the next Slam hit the enemies near you (979185) once, without the slow, and is used up. A second Slam does nothing extra. A Shield Slam uses the buff for the slam that also slows (979189).",
+  "timeout_ms": 60000,
+  "players": [
+    {
+      "id": "warrior",
+      "race": 1,
+      "class": 1,
+      "level": 60,
+      "spell_hit_rating": 10000,
+      "melee_hit_rating": 10000,
+      "expertise_rating": 10000
+    }
+  ],
+  "creatures": [
+    {
+      "id": "enemy1",
+      "owner": "warrior",
+      "entry": 36,
+      "level": 60,
+      "health": 10000000,
+      "distance": 2
+    },
+    {
+      "id": "enemy2",
+      "owner": "warrior",
+      "entry": 36,
+      "level": 60,
+      "health": 10000000,
+      "distance": 2
+    }
+  ],
+  "steps": [
+    {
+      "action": "wait",
+      "ms": 5000
+    },
+    {
+      "action": "learn",
+      "actor": "warrior",
+      "spell": 1464
+    },
+    {
+      "action": "learn",
+      "actor": "warrior",
+      "spell": 979187
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: enchant active",
+      "actor": "warrior",
+      "metric": "aura",
+      "spell": 979187,
+      "equals": 1,
+      "within_ms": 2000
+    },
+    {
+      "action": "set_aura",
+      "actor": "warrior",
+      "spell": 979188,
+      "stacks": 1
+    },
+    {
+      "action": "set_power",
+      "actor": "warrior",
+      "power": 1,
+      "value": 1000
+    },
+    {
+      "action": "cast",
+      "actor": "warrior",
+      "spell": 1464,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 3500
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: first Slam hit",
+      "actor": "warrior",
+      "metric": "spell_damage_count",
+      "spell": 50783,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "the buffed Slam slams both enemies",
+      "actor": "warrior",
+      "metric": "spell_damage_count",
+      "spell": 979185,
+      "equals": 2
+    },
+    {
+      "action": "assert",
+      "label": "no slow from a Slam",
+      "actor": "warrior",
+      "metric": "spell_damage_count",
+      "spell": 979189,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "the buff is used up",
+      "actor": "warrior",
+      "metric": "aura",
+      "spell": 979188,
+      "equals": 0
+    },
+    {
+      "action": "set_power",
+      "actor": "warrior",
+      "power": 1,
+      "value": 1000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "warrior",
+      "spell": 1464
+    },
+    {
+      "action": "cast",
+      "actor": "warrior",
+      "spell": 1464,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 3500
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: second Slam hit",
+      "actor": "warrior",
+      "metric": "spell_damage_count",
+      "spell": 50783,
+      "equals": 2
+    },
+    {
+      "action": "assert",
+      "label": "the next Slam has no extra slam",
+      "actor": "warrior",
+      "metric": "spell_damage_count",
+      "spell": 979185,
+      "equals": 2
+    },
+    {
+      "action": "add_item",
+      "actor": "warrior",
+      "item": 25
+    },
+    {
+      "action": "add_item",
+      "actor": "warrior",
+      "item": 2362
+    },
+    {
+      "action": "wait",
+      "ms": 8000
+    },
+    {
+      "action": "equip",
+      "actor": "warrior",
+      "item": 25,
+      "slot": 15
+    },
+    {
+      "action": "wait",
+      "ms": 2000
+    },
+    {
+      "action": "equip",
+      "actor": "warrior",
+      "item": 2362,
+      "slot": 16
+    },
+    {
+      "action": "wait",
+      "ms": 2000
+    },
+    {
+      "action": "learn",
+      "actor": "warrior",
+      "spell": 71
+    },
+    {
+      "action": "cast",
+      "actor": "warrior",
+      "spell": 71,
+      "target": "warrior"
+    },
+    {
+      "action": "wait",
+      "ms": 2000
+    },
+    {
+      "action": "learn",
+      "actor": "warrior",
+      "spell": 23922
+    },
+    {
+      "action": "set_aura",
+      "actor": "warrior",
+      "spell": 979188,
+      "stacks": 1
+    },
+    {
+      "action": "set_power",
+      "actor": "warrior",
+      "power": 1,
+      "value": 1000
+    },
+    {
+      "action": "cast",
+      "actor": "warrior",
+      "spell": 23922,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 2500
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: Shield Slam hit",
+      "actor": "warrior",
+      "metric": "spell_damage_count",
+      "spell": 23922,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "a buffed Shield Slam casts the slam that slows",
+      "actor": "warrior",
+      "metric": "spell_damage_count",
+      "spell": 979189,
+      "equals": 2
+    },
+    {
+      "action": "assert",
+      "label": "the slow is on the enemy",
+      "actor": "enemy1",
+      "metric": "aura",
+      "spell": 979189,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Shield Slam uses the buff up",
+      "actor": "warrior",
+      "metric": "aura",
+      "spell": 979188,
+      "equals": 0
+    }
+  ]
+}
