@@ -225,6 +225,11 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 (283635, 4, 0, 0x0, 0x0, 0x0, 0x15510, 0x7, 0x4, 0x0, 0x0, 0, 0, 100, 0, 1),
 (1583491, 0, 0, 0x0, 0x0, 0x0, 0x15550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0),
 (1583492, 0, 0, 0x0, 0x0, 0x0, 0x15550, 0x0, 0x3, 0x0, 0x2, 0, 0, 0, 0, 0);
+-- Core proc row that file 491 replaces (Deep Wounds, every rank), with the core's values.
+INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
+    `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(-12834, 0, 0, 0, 0, 0, 0, 0x1, 0x2, 0x2, 0x0, 0, 0, 0, 0, 0);
 -- Core proc rows that file 444 replaces (Judgement of The Three Hammers 280210, the Epic Insatiable 1587135), with the
 -- core's values.
 INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
