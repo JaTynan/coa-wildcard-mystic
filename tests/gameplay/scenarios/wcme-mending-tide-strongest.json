@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "Only the strongest Mending Tide heals (patch F7)",
-  "contract": "With the Mending Tide talent (272657) alone, Riptide starts the talent's Mending Tides (heal 272661). With the Legendary Mending Tide (965309) as well, only the Legendary's heal (944826) runs.",
+  "contract": "With the Mending Tide talent (272657) and the Reborn enchant (1570865), Riptide starts both Mending Tides (heals 272661 and 1570867). With the Legendary Mending Tide (965309) as well, only the Legendary's heal (944826) runs.",
   "timeout_ms": 60000,
   "players": [
     {
@@ -31,6 +31,11 @@
       "spell": 272657
     },
     {
+      "action": "learn",
+      "actor": "shaman",
+      "spell": 1570865
+    },
+    {
       "action": "cast",
       "actor": "shaman",
       "spell": 61295,
@@ -56,6 +61,23 @@
       "spell": 272661,
       "target": "shaman",
       "save_as": "talent"
+    },
+    {
+      "action": "assert",
+      "label": "the Reborn enchant heals on its own",
+      "actor": "shaman",
+      "metric": "spell_heal_count",
+      "spell": 1570867,
+      "target": "shaman",
+      "min": 2
+    },
+    {
+      "action": "snapshot",
+      "actor": "shaman",
+      "metric": "spell_heal_count",
+      "spell": 1570867,
+      "target": "shaman",
+      "save_as": "reborn"
     },
     {
       "action": "learn",
@@ -103,6 +125,16 @@
       "spell": 272661,
       "target": "shaman",
       "relative_to": "talent",
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "the Reborn enchant rests",
+      "actor": "shaman",
+      "metric": "spell_heal_count",
+      "spell": 1570867,
+      "target": "shaman",
+      "relative_to": "reborn",
       "equals": 0
     }
   ]

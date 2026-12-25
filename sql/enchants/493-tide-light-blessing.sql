@@ -7,7 +7,7 @@
 -- 3. Blessing of the Divines (Legendary 965476): its 35% was rolled for every ally every heal touched, ticks of other
 --    talents included: about two blessings a second in a group. One a second at most now, as the Epic version's text has
 --    (file 173). The text names the limit (client-patch/spell_texts.py). With the build (patch F8) its own Circle of
---    Healing no longer sets it off either. Its trigger row moves here from file 018.
+--    Healing no longer sets it off either. The trigger row here replaces file 018's.
 -- Safe to run again. Replayed in the sim, not tested in game.
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (272657, 1570865) AND `ScriptName` = 'spell_wcme_mending_tide_weaker';
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES

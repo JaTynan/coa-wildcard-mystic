@@ -2,8 +2,10 @@
 # our scripts have worked out in full, and the core still added the spell's own growth per level to it. At level 60:
 # - Unleashed Fuego and Unleashed Arctis (302048, 302049; Warden of Demonreach): 427 on top of 20% of the hit.
 # - Ice Prism Shatter (990057; Snowblind): 236 on top of your Cone of Cold damage.
-# - Spider Bomb Explosion (801982; Spider Bomb Factory and Build: Spider Bomb): 220 on top of the text's amount. The Tinker
-#   class casts it by its own numbers, so only our cast is corrected.
+# - Spider Bomb Explosion (801982; Build: Spider Bomb and Spider Bomb Factory): it grew by the level of the bomb, and a bomb
+#   gets a random level from 1 to 80, so each one added 0 to 310. Build: Spider Bomb adds nothing now, its rank names the
+#   base; the Factory's bombs take the explosion's own amount for the player's level (249 at level 60). The Tinker class
+#   casts it by its own numbers, so only our cast is corrected.
 # - Crusader's Justice (985974): 118 on top of the text's heal, and a roll of up to 24.
 # - Blessing of Creation (965479; Blessing of the Divines): 70 mana on top of 5 a level.
 # - Eternity's healing wave (986173; Steward of Eternity): 86, already counted in the wave.
@@ -47,7 +49,7 @@ Edit-Core 'core/src/server/coa/AscensionAdventurerCache.cpp' @'
 '@ @'
         int32 const none = explosion->Effects[EFFECT_0].CalcBaseValue(0);
         int32 const added = explosion->Effects[EFFECT_0].CalcValue(me, &none); // the bomb's level, added again by the cast
-        int32 const amount = (_base ? _base : explosion->Effects[EFFECT_0].CalcValue()) - added + // 29 with the roll, or the Build rank's
+        int32 const amount = (_base ? _base : explosion->Effects[EFFECT_0].CalcValue(player)) - added + // the player's level, or the Build rank's base
 '@ 'the Spider Bomb damage'
 
 Edit-Core 'core/src/server/coa/AscensionAdventurerCache.cpp' @'

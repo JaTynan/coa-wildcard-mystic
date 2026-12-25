@@ -2403,7 +2403,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982032,Broil,Rare,1178803,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 1180980,Brutal Execution,Epic,201579,standard,,working (audit),,,,,
 850182,Build: Oil-Spill Pylon,Epic,405091,teaches-ok,,working (audit),,,,,
-850195,Build: Spider Bomb Factory,Epic,405095,teaches-ok,,unverified,25 Dec: no level damage on top of the finished amount (patch F9),,patches/F9-level-added-twice.ps1,,
+850195,Build: Spider Bomb Factory,Epic,405095,teaches-ok,,unverified,"25 Dec: bombs hit by the player's level, not a random one (patch F9)",,patches/F9-level-added-twice.ps1,,
 272133,Bullseye!,Epic,200793,standard,,working (audit),,,,,
 1590962,Bulwark,Legendary,200240,teaches-ok,,working (audit),,,,,
 852245,Bulwark,Rare,404705,teaches-ok,,working (audit),,,,,
