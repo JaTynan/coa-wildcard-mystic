@@ -1,7 +1,7 @@
 -- Wind Slam (Epic 979187, 25 Dec 2026, found by the combat sim). Paraphrased.
 -- A Windfury hit grants a buff (979188) that your next Slam, Judgement, Shield Slam or Shield of Righteousness uses up to
--- hit the enemies around you. The core has no rule for that buff: every weapon ability set the slam off, for the whole
--- 45 seconds the buff lasts, and nothing used it up. Now, as the talent's buff is meant to work (284261, files 249 and 433):
+-- hit the enemies around you. The core has no rule for that buff: every weapon ability set the slam off, for the
+-- 6 seconds the buff lasts (each Windfury hit renews it), and nothing used it up. Now, as the talent's buff is meant to work (284261, files 249 and 433):
 -- 1. Shield Slam or Shield of Righteousness uses it up and casts the slam that also slows attacks (979189).
 -- 2. Slam or a Judgement (all their versions) uses it up and casts the slam without the slow (979185).
 -- 3. The 10% more chance for Windfury comes with the enchant itself, as its text has it. It was on the buff's second
