@@ -9,7 +9,7 @@ issue, which did not record their dates. Decisions that are not about balance: `
 |---|---|---|
 | 28 Nov 2026 | Example builds are a guide: a core set that is required, with room left for players to explore. | The example builds on the website |
 | 29 Nov 2026 | Aim of the ability and talent review: bring the popular builds into line with each other in power. | All abilities and talents |
-| 29 Nov 2026 | Band: within 35% of the comparison is in line; beyond 35% is an outlier. | Every review |
+| 29 Nov 2026 | Band: within 35% of the comparison is in line; beyond 35% is an outlier. Replaced on 25 Dec 2026 by the 30% on average rule below. | Every review |
 | 29 Nov 2026 | Balance is judged separately for solo play, group PvE and PvP, against both our example builds and the Wrath builds. | Every review |
 | by 6 Dec 2026, confirmed 22 Dec 2026 | All-damage talents stack with each other; no highest-only group for them, whatever the random-mode sentence in their text says. | Talents |
 | by 6 Dec 2026 | The tooltip wins. Losing a free bonus the tooltip does not promise is fine. | Every fix |
@@ -42,3 +42,4 @@ issue, which did not record their dates. Decisions that are not about balance: `
 | 23 Dec 2026 | The Wild Imps of Hand of Gul'dan take a normal pet's share: each Firebolt adds 10.7% of your spell power (71.4% of a pet's 15%), not 71.4%. | Hand of Gul'dan, ability and Mystic Enchant (file 432) |
 | 22 Dec 2026 | Tranquility keeps 0.538 of bonus healing per pulse (its tooltip read 0.2); the tooltip is corrected in `spell_texts.py`. | Tranquility (batch 92) |
 | 21 Dec 2026 | Flash Heal keeps 0.8057 of bonus healing (its tooltip read about 0.159); the tooltip is corrected in `spell_texts.py`. | Flash Heal (#681) |
+| 25 Dec 2026 | Band: a build should be within 30% of its role on average across its fights. Being much stronger in one situation is fine. Area damage may grow with the number of enemies, about 100% for each: 3 enemies 300%, 100 enemies 10,000%. | Every review, build power |
