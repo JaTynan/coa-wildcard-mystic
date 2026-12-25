@@ -2838,5 +2838,5 @@ G1,954190,Holy Surge,1234938,code,with the enchant on: use Holy Shock on a targe
 497,414494,Dusk Till Dawn,1178402,build,"5 Shadow Bolts, then Shadowburn at a pack","2 sec cast, 5 targets, the stacks go and Corruption lands on each",
 497,81279,Dark Arrow,1175991,build,Auto Shot weak enemies,10% of shots mark; a marked enemy that dies raises a skeleton,
 497,84374,Indomitable,1176087,build,Last Stand in Defensive Stance with Tactical Mastery 3/3,40% of hits staggered instead of 30%,
-497,90497,Focused Viper Sting,1176905,data,Viper Sting on an enemy with much mana,drains 3% more,
+497,90497,Focused Viper Sting,1176905,build,Viper Sting on an enemy with much mana,drains 3% more,
 497,,"Bone Arrow, Stone Shard, Ray of Frost, Fel Strike",,data,hit a dummy with and without gear,damage follows spell power and attack power,

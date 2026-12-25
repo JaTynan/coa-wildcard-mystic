@@ -5,6 +5,8 @@
 #   the number, which nothing read); half as much from players, like the rest of Stagger.
 # - Dark Arrow (81279): an enemy that dies with its mark (9931034) raises a Summoned Skeleton for you, for 30 sec, as
 #   Cursed Arrows does. The creature its own summon names was never in the database.
+# - Viper Sting drains whole points of mana, so a small bonus (Accrual 2%, Focused 3%, on 1% of the target's mana) rounded
+#   to nothing below about 5,000 mana. The fraction now carries over to the next tick.
 # No setting. Run by the build from the workspace root, after G2. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -15,7 +17,7 @@ function Edit-Core($file, $anchor, $replacement, $what) {
     Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
 }
 
-Write-Host "Patch: confirmed faults (Dusk Till Dawn, Indomitable, Dark Arrow)"
+Write-Host "Patch: confirmed faults (Dusk Till Dawn, Indomitable, Dark Arrow, Viper Sting)"
 
 $cache = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 
@@ -117,3 +119,21 @@ static constexpr uint32 IndomitableEnchant = 84374;
 static constexpr uint32 IndomitableStagger = 884374;
 static constexpr std::array<uint32, 3> LastStand = { 12976, 1112976, 1362976 };
 '@ 'the Stagger numbers'
+
+Edit-Core $cache @'
+        int32 extra = int32(fullDrain - baseDrain);
+        if (power == POWER_MANA && extra > 0)
+'@ @'
+        _drainFraction += fullDrain - baseDrain;
+        int32 extra = int32(_drainFraction);
+        _drainFraction -= float(extra);
+        if (power == POWER_MANA && extra > 0)
+'@ 'the Viper Sting extra drain'
+
+Edit-Core $cache @'
+    PrepareAuraScript(spell_wcme_b62b_viper_sting);
+'@ @'
+    PrepareAuraScript(spell_wcme_b62b_viper_sting);
+
+    float _drainFraction = 0.0f;
+'@ 'the Viper Sting script'

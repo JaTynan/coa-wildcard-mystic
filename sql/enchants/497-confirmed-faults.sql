@@ -17,7 +17,8 @@
 -- 6. Dusk Till Dawn (414494): Shadowburn hits up to 5 targets, and your damaging spells with a cast time give the stacks
 --    (414497), as for the talent (283093, file 361). At 5 stacks patch G3 spends them and adds Corruption.
 -- 7. Dark Arrow (81279): 10% of ranged auto attacks mark the target (9931034); patch G3 raises the skeleton.
--- Until the build, the scripts of 6 and 7 are missing: the Dusk Till Dawn stacks stay, and a marked enemy raises nothing.
+-- Until the build, the scripts of 6 and 7 are missing: each Shadowburn hit casts rank 1 Corruption and the stacks stay, a
+-- marked enemy raises nothing, and the drain of 5 rounds to nothing below about 5,000 mana.
 -- Data only; read at server start. Safe to run again. Replayed on the test server, not tested in game.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
     ('spell_bonus_data', 285085), ('spell_bonus_data', 1588938), ('spell_bonus_data', 285446),
