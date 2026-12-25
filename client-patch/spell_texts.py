@@ -235,6 +235,13 @@ def seed_buff(spell, limit):
 
 TEXTS.update({spell: {170: seed_text(limit), 187: seed_buff(spell, limit)} for spell, limit in SEED_LIMITS.items()})
 
+# Mending Tide's aura (James, 25 Dec 2026): the heal is 40% of its original number (patches/F5-mending-tide-cut.ps1).
+# The buff's own text left out the level and the power shares; it names them now.
+MENDING_TIDE_HEAL = '(($PL-19)*3.16+$272661m1)+($BH*0.02413)+($AP*0.005)'
+MENDING_TIDE_CUT = f'${{({MENDING_TIDE_HEAL})*0.4}}'
+TEXTS[272658] = {170: lambda client_text: replace_once(client_text, f'${{{MENDING_TIDE_HEAL}}}', MENDING_TIDE_CUT),
+                 187: lambda client_text: replace_once(client_text, '$272661s1', MENDING_TIDE_CUT)}
+
 # Kill Shot, every rank (review batch 108): like Steady Shot, the shot also adds ranged attack power (40%), and its 200%
 # weapon damage doubles the flat part too; the client's text showed the flat part once and no attack power.
 KILL_SHOT_RANKS = (53351, 61005, 61006, 954968, 954969, 954970, 954971)

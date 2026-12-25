@@ -99,7 +99,8 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 --    to 3 more enemies within 10 yards of its target (enemies immune to the bleed are skipped), and those extra
 --    Garrotes give no combo points.
 -- 2. Mending Tide (talent 36577, 272657; Mystic Enchant 1692593): the Mending Tides heal (272661) takes the text's
---    0.02413 of spell power and 0.005 of attack power. With the build each pulse heals its holder and the 5 allies
+--    0.02413 of spell power and 0.005 of attack power, cut by 60% on 25 Dec 2026 with patch F5 (0.009652 and 0.002,
+--    James's balance call). With the build each pulse heals its holder and the 5 allies
 --    nearest to it. The Epic copy (965309): with the build any Improved Chain Heal rank a Hero can learn arms the next
 --    Chain Heal, and the CoA Chain Heal ranks now keep Riptide as the stock ones do (existing script
 --    spell_wcme_chain_heal_keep_riptide, file 026).
@@ -126,7 +127,7 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_bonus_data', 272661
 
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (272661, 293550, 293551, 293552, 293553, 293554, 293555);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(272661, 0.02413, 0, 0.005, 0, 'Mending Tide: Mending Tides heal, the text''s spell and attack power share'),
+(272661, 0.009652, 0, 0.002, 0, 'Mending Tide: Mending Tides heal, 40% of the original spell and attack power share'),
 (293550, 0.35, 0, 0, 0, 'Mycelial Ring rank 1: mushroom explosion'),
 (293551, 0.35, 0, 0, 0, 'Mycelial Ring rank 2: mushroom explosion'),
 (293552, 0.35, 0, 0, 0, 'Mycelial Ring rank 3: mushroom explosion'),
