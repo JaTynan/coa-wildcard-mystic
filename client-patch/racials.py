@@ -5,6 +5,8 @@ Most racials are already off it. These were not: Will of the Forsaken and Gift o
 the global cooldown ran, and Cannibalize started one. Every copy of each (CoA keeps several) is listed.
 """
 
+import tuning
+
 OFF_GCD = [
     7744, 667803, 807744, 807745, 1107744,  # Will of the Forsaken
     20577, 1120577,  # Cannibalize
@@ -125,11 +127,13 @@ def text(spell, col, default):
     """A stock spell's text: ours from TEXTS if listed (a function of the client's text adds to it), else the
     client's own."""
     ours = TEXTS.get(spell, {}).get(col, default)
-    return ours(default) if callable(ours) else ours
+    ours = ours(default) if callable(ours) else ours
+    return tuning.words(spell, ours) if col == tuning.DESCRIPTION and ours else ours  # balance numbers it spells out
 
 
 def values(row):
-    """The row with its numbers from VALUES, if listed."""
+    """The row with its numbers from VALUES and from the balance list (tuning.py), if listed."""
+    row = tuning.values(row)
     if row[0] not in VALUES:
         return row
     row = list(row)
@@ -257,3 +261,6 @@ VALUES.update(SACRED_DUTY)
 SHIMMER = {760216: {CATEGORY_RECOVERY_TIME: 8000}}
 assert not set(SHIMMER) & set(VALUES), 'Shimmer already has values in VALUES'
 VALUES.update(SHIMMER)
+
+# Seething Flames (84515) ignites at 20% (proc chance, field 35), balance pass 26 Dec 2026.
+VALUES[84515] = {PROC_CHANCE: 20}

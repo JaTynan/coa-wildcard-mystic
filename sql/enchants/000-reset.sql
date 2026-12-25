@@ -1178,3 +1178,11 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 (-1146867, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 0, 0);
 -- Spell that file 479 adds to the core's Enrage group 1104 (the buff of Wrecking Crew rank 1 and of the CoA ranks).
 DELETE FROM `spell_group` WHERE `id` = 1104 AND `spell_id` = 1157520;
+-- Core bonus rows that file 496 replaces, put back as the core ships them, and the balance numbers it lists (patch G2).
+INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(2643, 0, 0, 0.2, 0, 'Hunter - Multi Shot'),
+(56641, 0, 0, 0.1, 0, 'Hunter - Steady Shot');
+CREATE TABLE IF NOT EXISTS `wcme_spell_tuning` (
+    `spell` INT UNSIGNED NOT NULL, `effect` TINYINT UNSIGNED NOT NULL, `points` INT NULL, `roll` INT NULL,
+    `per_level` FLOAT NULL, PRIMARY KEY (`spell`, `effect`));
+DELETE FROM `wcme_spell_tuning`;

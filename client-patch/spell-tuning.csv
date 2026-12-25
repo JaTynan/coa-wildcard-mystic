@@ -1,0 +1,1715 @@
+spell,effect,points,roll,per_level,was,group
+2643,1,185,,,100,Multi-Shot
+11070,0,5,,,3,Talent
+12473,0,10,,,6,Talent
+14288,1,185,,,100,Multi-Shot
+14289,1,185,,,100,Multi-Shot
+14290,1,185,,,100,Multi-Shot
+15275,0,8,,,3,Talent
+15317,0,15,,,6,Talent
+16763,0,15,,,9,Talent
+17810,0,5,,,3,Talent
+17810,1,2,,,1,Talent
+17811,0,10,,,6,Talent
+17811,1,5,,,2,Talent
+17812,0,15,,,9,Talent
+17812,1,7,,,3,Talent
+18827,0,8,,,5,Talent
+18829,0,15,,,10,Talent
+25294,1,185,,,100,Multi-Shot
+27021,1,185,,,100,Multi-Shot
+34120,0,23,,,15,Steady Shot
+34120,2,120,,,80,Steady Shot
+35395,1,108,,,90,Crusader Strike
+45902,1,60,,,40,Blood Strike
+46501,1,60,,,40,Blood Strike
+46502,1,60,,,40,Blood Strike
+46503,1,60,,,40,Blood Strike
+46504,1,60,,,40,Blood Strike
+46505,1,60,,,40,Blood Strike
+46506,1,60,,,40,Blood Strike
+49047,1,185,,,100,Multi-Shot
+49048,0,222,,,120,Multi-Shot
+49051,0,32,,,21,Steady Shot
+49051,2,128,,,85,Steady Shot
+49052,0,47,,,31,Steady Shot
+49052,2,135,,,90,Steady Shot
+49926,1,60,,,40,Blood Strike
+49927,1,60,,,40,Blood Strike
+49928,1,60,,,40,Blood Strike
+49929,1,60,,,40,Blood Strike
+49930,1,60,,,40,Blood Strike
+53563,0,40,,,25,Beacon of Light
+55050,1,65,,,50,Heart Strike
+55103,1,65,,,50,Heart Strike
+55258,1,65,,,50,Heart Strike
+55259,1,65,,,50,Heart Strike
+55260,1,65,,,50,Heart Strike
+55261,1,65,,,50,Heart Strike
+55262,1,65,,,50,Heart Strike
+56333,1,5,,,2,Talent
+56333,2,5,,,2,Talent
+56336,1,10,,,4,Talent
+56336,2,10,,,4,Talent
+56337,1,15,,,6,Talent
+56337,2,15,,,6,Talent
+56641,0,14,,,9,Steady Shot
+56641,2,113,,,75,Steady Shot
+57306,0,68,,,45,Steady Shot
+57306,2,143,,,95,Steady Shot
+57307,0,162,,,108,Steady Shot
+57307,2,150,,,100,Steady Shot
+57308,0,297,,,198,Steady Shot
+57308,2,158,,,105,Steady Shot
+57309,0,378,,,252,Steady Shot
+57309,2,165,,,110,Steady Shot
+60103,0,165,,,100,Lava Lash
+81512,0,6,,,4,Affected targets
+84025,0,4,,,2,Critical
+84027,0,10,,,2,Brutal
+84029,0,4,,,2,Accrual
+84030,0,6,,,3,Focused
+84036,0,4,,,2,Powerful
+86010,0,-400,,,-200,Hasty
+86012,0,-10,,,-5,Concentrated
+86027,0,4,,,2,Powerful
+86032,0,4,,,2,Critical
+86039,0,10,,,2,Brutal
+86047,0,6,,,3,Focused
+86131,0,4,,,2,Powerful
+86136,0,4,,,2,Critical
+86143,0,10,,,2,Brutal
+86151,0,6,,,3,Focused
+86157,0,4,,,2,Powerful
+86162,0,4,,,2,Critical
+86169,0,10,,,2,Brutal
+86177,0,6,,,3,Focused
+86235,0,4,,,2,Powerful
+86240,0,4,,,2,Critical
+86244,0,-1000,,,-500,Hasty
+86246,0,-10,,,-5,Concentrated
+86247,0,10,,,2,Brutal
+86255,0,6,,,3,Focused
+86261,0,4,,,3,Powerful
+86266,0,4,,,2,Critical
+86272,0,-10,,,-5,Concentrated
+86273,0,10,,,2,Brutal
+86281,0,6,,,3,Focused
+86295,0,-3,,,-1,Quick
+86298,0,-10,,,-5,Concentrated
+86324,0,-10,,,-5,Concentrated
+86350,0,-10,,,-5,Concentrated
+86376,0,-10,,,-5,Concentrated
+86391,0,4,,,2,Powerful
+86396,0,4,,,2,Critical
+86399,0,-3,,,-1,Quick
+86402,0,-10,,,-5,Concentrated
+86403,0,10,,,2,Brutal
+86410,0,4,,,2,Accrual
+86411,0,6,,,3,Focused
+86428,0,-10,,,-5,Concentrated
+86437,0,6,,,3,Focused
+86454,0,-10,,,-5,Concentrated
+86463,0,6,,,3,Focused
+86480,0,-10,,,-5,Concentrated
+86488,0,4,,,2,Accrual
+86489,0,6,,,3,Focused
+86495,0,4,,,2,Powerful
+86500,0,4,,,2,Critical
+86503,0,-3,,,-1,Quick
+86506,0,-10,,,-5,Concentrated
+86507,0,10,,,2,Brutal
+86515,0,6,,,3,Focused
+86558,0,-10,,,-5,Concentrated
+86566,0,4,,,2,Accrual
+86567,0,6,,,3,Focused
+86573,0,4,,,2,Powerful
+86578,0,4,,,2,Critical
+86581,0,-3,,,-1,Quick
+86584,0,-10,,,-5,Concentrated
+86585,0,10,,,2,Brutal
+86592,0,4,,,2,Accrual
+86593,0,6,,,3,Focused
+86608,0,-800,,,-400,Hasty
+86636,0,-10,,,-5,Concentrated
+86677,0,4,,,2,Powerful
+86682,0,4,,,2,Critical
+86685,0,-3,,,-1,Quick
+86686,0,-660,,,-330,Hasty
+86688,0,-10,,,-5,Concentrated
+86689,0,10,,,2,Brutal
+86697,0,6,,,3,Focused
+86714,0,-10,,,-5,Concentrated
+86766,0,-10,,,-5,Concentrated
+86818,0,-10,,,-5,Concentrated
+86844,0,-10,,,-5,Concentrated
+86870,0,-10,,,-5,Concentrated
+86896,0,-10,,,-5,Concentrated
+86920,0,-3000,,,-1500,Hasty
+86922,0,-10,,,-5,Concentrated
+86948,0,-10,,,-5,Concentrated
+86974,0,-10,,,-5,Concentrated
+86997,0,-3,,,-1,Quick
+86998,0,-90000,,,-45000,Hasty
+87000,0,-10,,,-5,Concentrated
+87024,0,-3000,,,-1500,Hasty
+87026,0,-10,,,-5,Concentrated
+87052,0,-10,,,-5,Concentrated
+87078,0,-10,,,-5,Concentrated
+87104,0,-10,,,-5,Concentrated
+87112,0,4,,,2,Accrual
+87113,0,6,,,3,Focused
+87119,0,4,,,2,Powerful
+87124,0,4,,,2,Critical
+87127,0,-3,,,-1,Quick
+87130,0,-10,,,-5,Concentrated
+87131,0,10,,,2,Brutal
+87139,0,6,,,3,Focused
+87153,0,-3,,,-1,Quick
+87156,0,-10,,,-5,Concentrated
+87165,0,6,,,3,Focused
+87180,0,-6000,,,-3000,Hasty
+87182,0,-10,,,-5,Concentrated
+87190,0,4,,,2,Accrual
+87191,0,6,,,3,Focused
+87208,0,-10,,,-5,Concentrated
+87283,0,-3,,,-1,Quick
+87286,0,-10,,,-5,Concentrated
+87295,0,6,,,3,Focused
+87312,0,-10,,,-5,Concentrated
+87336,0,-4000,,,-2000,Hasty
+87361,0,-3,,,-1,Quick
+87364,0,-10,,,-5,Concentrated
+87392,0,-10,,,-5,Concentrated
+87400,0,4,,,2,Accrual
+87401,0,6,,,3,Focused
+87415,0,-3,,,-1,Quick
+87418,0,-10,,,-5,Concentrated
+87441,0,-3,,,-1,Quick
+87444,0,-10,,,-5,Concentrated
+87485,0,4,,,2,Powerful
+87490,0,4,,,2,Critical
+87493,0,-3,,,-1,Quick
+87496,0,-10,,,-5,Concentrated
+87497,0,10,,,2,Brutal
+87505,0,6,,,3,Focused
+87522,0,-10,,,-5,Concentrated
+87545,0,-3,,,-1,Quick
+87548,0,-10,,,-5,Concentrated
+87574,0,-10,,,-5,Concentrated
+87600,0,-10,,,-5,Concentrated
+87634,0,4,,,2,Accrual
+87635,0,6,,,3,Focused
+87652,0,-10,,,-5,Concentrated
+87678,0,-10,,,-5,Concentrated
+87701,0,-3,,,-1,Quick
+87704,0,-10,,,-5,Concentrated
+87728,0,-18000,,,-9000,Hasty
+87730,0,-10,,,-5,Concentrated
+87754,0,-80000,,,-40000,Hasty
+87756,0,-10,,,-5,Concentrated
+87791,0,6,,,3,Focused
+87805,0,-3,,,-1,Quick
+87808,0,-10,,,-5,Concentrated
+87834,0,-10,,,-5,Concentrated
+87860,0,-10,,,-5,Concentrated
+87894,0,4,,,2,Accrual
+87895,0,6,,,3,Focused
+87912,0,-10,,,-5,Concentrated
+87921,0,6,,,3,Focused
+87927,0,4,,,2,Powerful
+87932,0,4,,,2,Critical
+87939,0,10,,,2,Brutal
+87947,0,6,,,3,Focused
+87962,0,-1500,,,-750,Hasty
+87964,0,-10,,,-5,Concentrated
+87990,0,-10,,,-5,Concentrated
+88005,0,4,,,2,Powerful
+88010,0,4,,,2,Critical
+88017,0,10,,,2,Brutal
+88025,0,6,,,3,Focused
+88042,0,-10,,,-5,Concentrated
+88066,0,-10000,,,-5000,Hasty
+88083,0,4,,,2,Powerful
+88088,0,4,,,2,Critical
+88091,0,-3,,,-1,Quick
+88092,0,-1500,,,-750,Hasty
+88094,0,-10,,,-5,Concentrated
+88095,0,10,,,2,Brutal
+88103,0,6,,,3,Focused
+88143,0,-3,,,-1,Quick
+88146,0,-10,,,-5,Concentrated
+88155,0,6,,,3,Focused
+88172,0,-10,,,-5,Concentrated
+88198,0,-10,,,-5,Concentrated
+88224,0,-10,,,-5,Concentrated
+88232,0,4,,,2,Accrual
+88233,0,6,,,3,Focused
+88247,0,-3,,,-1,Quick
+88250,0,-10,,,-5,Concentrated
+88273,0,-3,,,-1,Quick
+88276,0,-10,,,-5,Concentrated
+88302,0,-10,,,-5,Concentrated
+88352,0,-18000,,,-9000,Hasty
+88354,0,-10,,,-5,Concentrated
+88378,0,-9000,,,-4500,Hasty
+88380,0,-10,,,-5,Concentrated
+88406,0,-10,,,-5,Concentrated
+88429,0,-3,,,-1,Quick
+88432,0,-10,,,-5,Concentrated
+88441,0,6,,,3,Focused
+88458,0,-10,,,-5,Concentrated
+88492,0,4,,,2,Accrual
+88493,0,6,,,3,Focused
+88499,0,4,,,2,Powerful
+88504,0,4,,,2,Critical
+88511,0,10,,,2,Brutal
+88519,0,6,,,3,Focused
+88533,0,-3,,,-1,Quick
+88536,0,-10,,,-5,Concentrated
+88562,0,-10,,,-5,Concentrated
+88570,0,4,,,2,Accrual
+88571,0,6,,,3,Focused
+88585,0,-3,,,-1,Quick
+88586,0,-60000,,,-30000,Hasty
+88588,0,-10,,,-5,Concentrated
+88614,0,-10,,,-5,Concentrated
+88640,0,-10,,,-5,Concentrated
+88666,0,-10,,,-5,Concentrated
+88716,0,-18000,,,-9000,Hasty
+88744,0,-10,,,-5,Concentrated
+88785,0,4,,,2,Powerful
+88790,0,4,,,2,Critical
+88796,0,-10,,,-5,Concentrated
+88797,0,10,,,2,Brutal
+88805,0,6,,,3,Focused
+88848,0,-10,,,-5,Concentrated
+88872,0,-660,,,-330,Hasty
+88874,0,-10,,,-5,Concentrated
+88894,0,4,,,2,Critical
+88897,0,-3,,,-1,Quick
+88901,0,10,,,2,Brutal
+88909,0,6,,,2,Focused
+88926,0,-10,,,-5,Concentrated
+88967,0,4,,,2,Powerful
+88973,0,4,,,2,Critical
+88977,0,-300,,,-150,Hasty
+88979,0,-10,,,-5,Concentrated
+88980,0,10,,,2,Brutal
+88988,0,6,,,3,Focused
+89005,0,-10,,,-5,Concentrated
+89031,0,-10,,,-5,Concentrated
+89054,0,-3,,,-1,Quick
+89057,0,-10,,,-5,Concentrated
+89081,0,-1000,,,-500,Hasty
+89083,0,-10,,,-5,Concentrated
+89107,0,-2000,,,-1000,Hasty
+89109,0,-10,,,-5,Concentrated
+89124,0,4,,,2,Powerful
+89129,0,4,,,2,Critical
+89133,0,-1000,,,-500,Hasty
+89136,0,10,,,2,Brutal
+89144,0,6,,,3,Focused
+89161,0,-10,,,-5,Concentrated
+89187,0,-10,,,-5,Concentrated
+89202,0,4,,,2,Powerful
+89207,0,4,,,2,Critical
+89222,0,6,,,3,Focused
+89237,0,-10000,,,-5000,Hasty
+89263,0,-1000,,,-500,Hasty
+89280,0,4,,,2,Powerful
+89285,0,4,,,2,Critical
+89292,0,10,,,2,Brutal
+89300,0,6,,,3,Focused
+89332,0,4,,,2,Powerful
+89337,0,4,,,2,Critical
+89344,0,10,,,2,Brutal
+89352,0,6,,,3,Focused
+89367,0,-1000,,,-500,Hasty
+89410,0,4,,,2,Powerful
+89415,0,4,,,2,Critical
+89422,0,10,,,2,Brutal
+89429,0,4,,,2,Accrual
+89430,0,6,,,3,Focused
+89523,0,-12000,,,-6000,Hasty
+89559,0,4,,,2,Accrual
+89560,0,6,,,3,Focused
+89577,0,-10,,,-5,Concentrated
+89603,0,-10,,,-5,Concentrated
+89627,0,-1000,,,-500,Hasty
+89655,0,-10,,,-5,Concentrated
+89663,0,4,,,2,Accrual
+89664,0,6,,,3,Focused
+89678,0,-3,,,-1,Quick
+89681,0,-10,,,-5,Concentrated
+89756,0,-3,,,-1,Quick
+89759,0,-10,,,-5,Concentrated
+89768,0,6,,,3,Focused
+89782,0,-3,,,-1,Quick
+89785,0,-10,,,-5,Concentrated
+89794,0,6,,,3,Focused
+89809,0,-60000,,,-30000,Hasty
+89863,0,-10,,,-5,Concentrated
+89878,0,4,,,2,Powerful
+89883,0,4,,,2,Critical
+89886,0,-3,,,-1,Quick
+89889,0,-10,,,-5,Concentrated
+89890,0,10,,,2,Brutal
+89897,0,4,,,2,Accrual
+89898,0,6,,,3,Focused
+89904,0,4,,,2,Powerful
+89909,0,4,,,2,Critical
+89913,0,-800,,,-400,Hasty
+89915,0,-10,,,-5,Concentrated
+89916,0,10,,,2,Brutal
+89924,0,6,,,3,Focused
+89941,0,-10,,,-5,Concentrated
+89964,0,-3,,,-1,Quick
+89967,0,-10,,,-5,Concentrated
+90095,0,-3,,,-1,Quick
+90098,0,-10,,,-5,Concentrated
+90113,0,4,,,2,Powerful
+90118,0,4,,,2,Critical
+90122,0,-1000,,,-500,Hasty
+90124,0,-10,,,-5,Concentrated
+90125,0,10,,,2,Brutal
+90133,0,6,,,3,Focused
+90147,0,-3,,,-1,Quick
+90150,0,-10,,,-5,Concentrated
+90174,0,-6000,,,-3000,Hasty
+90202,0,-10,,,-5,Concentrated
+90217,0,4,,,2,Powerful
+90222,0,4,,,2,Critical
+90226,0,-3000,,,-1500,Hasty
+90228,0,-10,,,-5,Concentrated
+90229,0,10,,,2,Brutal
+90237,0,6,,,3,Focused
+90254,0,-10,,,-5,Concentrated
+90280,0,-10,,,-5,Concentrated
+90306,0,-10,,,-5,Concentrated
+90321,0,4,,,2,Powerful
+90326,0,4,,,2,Critical
+90329,0,-3,,,-1,Quick
+90332,0,-10,,,-5,Concentrated
+90333,0,10,,,2,Brutal
+90341,0,6,,,3,Focused
+90358,0,-10,,,-5,Concentrated
+90366,0,4,,,2,Accrual
+90367,0,6,,,3,Focused
+90373,0,4,,,2,Powerful
+90378,0,4,,,2,Critical
+90381,0,-3,,,-1,Quick
+90384,0,-10,,,-5,Concentrated
+90385,0,10,,,2,Brutal
+90393,0,6,,,3,Focused
+90399,0,4,,,2,Powerful
+90404,0,4,,,2,Critical
+90408,0,-660,,,-330,Hasty
+90410,0,-10,,,-5,Concentrated
+90411,0,10,,,2,Brutal
+90419,0,6,,,3,Focused
+90436,0,-10,,,-5,Concentrated
+90445,0,6,,,3,Focused
+90486,0,-1500,,,-750,Hasty
+90488,0,-10,,,-5,Concentrated
+90514,0,-10,,,-5,Concentrated
+90529,0,4,,,2,Powerful
+90534,0,4,,,2,Critical
+90538,0,-660,,,-330,Hasty
+90540,0,-10,,,-5,Concentrated
+90541,0,10,,,2,Brutal
+90549,0,6,,,3,Focused
+90564,0,-24000,,,-12000,Hasty
+90566,0,-10,,,-5,Concentrated
+90590,0,-3000,,,-1500,Hasty
+90826,0,-10,,,-5,Concentrated
+90850,0,-1200,,,-600,Hasty
+90852,0,-10,,,-5,Concentrated
+90904,0,-10,,,-5,Concentrated
+90930,0,-10,,,-5,Concentrated
+90971,0,4,,,2,Powerful
+90976,0,4,,,2,Critical
+90979,0,-3,,,-1,Quick
+90982,0,-10,,,-5,Concentrated
+90983,0,10,,,2,Brutal
+90991,0,6,,,3,Focused
+91005,0,-3,,,-1,Quick
+91008,0,-10,,,-5,Concentrated
+91017,0,6,,,3,Focused
+91032,0,-18000,,,-9000,Hasty
+91084,0,-1000,,,-500,Hasty
+91110,0,-3000,,,-1500,Hasty
+91127,0,4,,,2,Powerful
+91132,0,4,,,2,Critical
+91139,0,10,,,2,Brutal
+91147,0,6,,,3,Focused
+91162,0,-6000,,,-3000,Hasty
+91266,0,-3000,,,-1500,Hasty
+91268,0,-10,,,-5,Concentrated
+91317,0,-3,,,-1,Quick
+91320,0,-10,,,-5,Concentrated
+91346,0,-10,,,-5,Concentrated
+91424,0,-10,,,-5,Concentrated
+91432,0,4,,,2,Accrual
+91433,0,6,,,3,Focused
+91465,0,4,,,2,Powerful
+91470,0,4,,,2,Critical
+91473,0,-3,,,-1,Quick
+91476,0,-10,,,-5,Concentrated
+91477,0,10,,,2,Brutal
+91485,0,6,,,3,Focused
+91502,0,-10,,,-5,Concentrated
+91526,0,-3000,,,-1500,Hasty
+91554,0,-10,,,-5,Concentrated
+91577,0,-3,,,-1,Quick
+91580,0,-10,,,-5,Concentrated
+91595,0,4,,,2,Powerful
+91600,0,4,,,2,Critical
+91607,0,10,,,2,Brutal
+91615,0,6,,,3,Focused
+91658,0,-10,,,-5,Concentrated
+91684,0,-10,,,-5,Concentrated
+91707,0,-3,,,-1,Quick
+91710,0,-10,,,-5,Concentrated
+91734,0,-3000,,,-1500,Hasty
+91736,0,-10,,,-5,Concentrated
+91751,0,4,,,2,Powerful
+91760,0,-660,,,-330,Hasty
+91763,0,10,,,2,Brutal
+91771,0,6,,,3,Focused
+91788,0,-10,,,-5,Concentrated
+91804,0,4,,,2,Powerful
+91809,0,4,,,2,Critical
+91812,0,-3,,,-1,Quick
+91815,0,-10,,,-5,Concentrated
+91816,0,10,,,2,Brutal
+91824,0,6,,,3,Focused
+91838,0,-3,,,-1,Quick
+91841,0,-10,,,-5,Concentrated
+91908,0,4,,,2,Powerful
+91913,0,4,,,2,Critical
+91917,0,-660,,,-330,Hasty
+91920,0,10,,,2,Brutal
+91928,0,6,,,3,Focused
+91960,0,4,,,2,Powerful
+91965,0,4,,,2,Critical
+91972,0,10,,,2,Brutal
+91980,0,6,,,3,Focused
+92012,0,4,,,2,Powerful
+92021,0,4,,,2,Critical
+92024,0,10,,,2,Brutal
+92032,0,6,,,3,Focused
+92043,0,4,,,2,Critical
+92049,0,-10,,,-5,Concentrated
+92050,0,10,,,2,Brutal
+92058,0,6,,,3,Focused
+92073,0,-800,,,-400,Hasty
+92090,0,4,,,2,Powerful
+92095,0,4,,,2,Critical
+92102,0,10,,,2,Brutal
+92110,0,6,,,3,Focused
+92125,0,-12000,,,-6000,Hasty
+92127,0,-10,,,-5,Concentrated
+92162,0,6,,,3,Focused
+92205,0,-10,,,-5,Concentrated
+92231,0,-10,,,-5,Concentrated
+92246,0,4,,,2,Powerful
+92251,0,4,,,2,Critical
+92255,0,-660,,,-330,Hasty
+92258,0,10,,,2,Brutal
+92266,0,6,,,3,Focused
+92306,0,-3,,,-1,Quick
+92309,0,-10,,,-5,Concentrated
+92318,0,6,,,3,Focused
+92335,0,-10,,,-5,Concentrated
+92361,0,-10,,,-5,Concentrated
+92411,0,-660,,,-330,Hasty
+92413,0,-10,,,-5,Concentrated
+92414,0,10,,,2,Brutal
+92422,0,6,,,3,Focused
+92428,0,4,,,2,Powerful
+92433,0,4,,,2,Critical
+92437,0,-660,,,-330,Hasty
+92439,0,-10,,,-5,Concentrated
+92440,0,10,,,2,Brutal
+92447,0,4,,,2,Accrual
+92448,0,6,,,3,Focused
+92454,0,4,,,2,Powerful
+92459,0,4,,,2,Critical
+92463,0,-660,,,-330,Hasty
+92465,0,-10,,,-5,Concentrated
+92466,0,10,,,2,Brutal
+92474,0,6,,,3,Focused
+92532,0,4,,,2,Powerful
+92537,0,4,,,2,Critical
+92540,0,-3,,,-1,Quick
+92541,0,-800,,,-400,Hasty
+92543,0,-10,,,-5,Concentrated
+92544,0,10,,,2,Brutal
+92552,0,6,,,3,Focused
+92569,0,-10,,,-5,Concentrated
+92592,0,-3,,,-1,Quick
+92595,0,-10,,,-5,Concentrated
+92671,0,-2000,,,-1000,Hasty
+92803,0,-10,,,-5,Concentrated
+92827,0,-3000,,,-1500,Hasty
+92829,0,-10,,,-5,Concentrated
+92896,0,4,,,2,Powerful
+92901,0,4,,,2,Critical
+92908,0,10,,,2,Brutal
+92916,0,6,,,3,Focused
+92922,0,4,,,2,Powerful
+92927,0,4,,,2,Critical
+92933,0,-10,,,-5,Concentrated
+92934,0,10,,,2,Brutal
+92941,0,4,,,2,Accrual
+92942,0,6,,,3,Focused
+92956,0,-3,,,-1,Quick
+92959,0,-10,,,-5,Concentrated
+92968,0,6,,,3,Focused
+92985,0,-10,,,-5,Concentrated
+93009,0,-1000,,,-500,Hasty
+93061,0,-3,,,-1,Quick
+93064,0,-10,,,-5,Concentrated
+93090,0,-10,,,-5,Concentrated
+93140,0,-12000,,,-6000,Hasty
+93142,0,-10,,,-5,Concentrated
+93165,0,-3,,,-1,Quick
+93168,0,-10,,,-5,Concentrated
+93214,0,4,,,2,Critical
+93218,0,-2000,,,-1000,Hasty
+93220,0,-10,,,-5,Concentrated
+93221,0,10,,,2,Brutal
+93229,0,6,,,3,Focused
+93244,0,-12000,,,-6000,Hasty
+93261,0,4,,,2,Powerful
+93266,0,4,,,2,Critical
+93269,0,-3,,,-1,Quick
+93272,0,-10,,,-5,Concentrated
+93273,0,10,,,2,Brutal
+93280,0,4,,,2,Accrual
+93281,0,6,,,3,Focused
+93426,0,-3000,,,-1500,Hasty
+93428,0,-10,,,-5,Concentrated
+93478,0,-18000,,,-9000,Hasty
+93516,0,6,,,3,Focused
+93531,0,-4500,,,-2250,Hasty
+93557,0,-18000,,,-9000,Hasty
+93559,0,-10,,,-5,Concentrated
+93635,0,-3,,,-1,Quick
+93638,0,-10,,,-5,Concentrated
+93767,0,-3000,,,-1500,Hasty
+93769,0,-10,,,-5,Concentrated
+93770,0,4,,,2,Powerful
+93772,0,4,,,2,Critical
+93774,0,-3,,,-1,Quick
+93775,0,-10,,,-5,Concentrated
+93776,0,10,,,2,Brutal
+93779,0,6,,,3,Focused
+93795,0,-10,,,-5,Concentrated
+93819,0,-10,,,-5,Hasty
+93821,0,-10,,,-5,Concentrated
+93888,0,4,,,3,Powerful
+93893,0,4,,,2,Critical
+93897,0,-2000,,,-1000,Hasty
+93900,0,10,,,2,Brutal
+93908,0,6,,,3,Focused
+93951,0,-10,,,-5,Concentrated
+93966,0,4,,,2,Powerful
+93971,0,4,,,2,Critical
+93974,0,-3,,,-1,Quick
+93975,0,-1000,,,-500,Hasty
+93977,0,-10,,,-5,Concentrated
+93978,0,10,,,2,Brutal
+93985,0,4,,,2,Accrual
+93986,0,6,,,3,Focused
+93992,0,4,,,2,Powerful
+93997,0,4,,,2,Critical
+94000,0,-3,,,-1,Quick
+94003,0,-10,,,-5,Concentrated
+94004,0,10,,,2,Brutal
+94012,0,6,,,3,Focused
+94018,0,4,,,2,Powerful
+94023,0,4,,,2,Critical
+94029,0,-10,,,-5,Concentrated
+94030,0,10,,,2,Brutal
+94038,0,6,,,3,Focused
+94081,0,-10,,,-5,Concentrated
+94107,0,-10,,,-5,Concentrated
+94157,0,-18000,,,-9000,Hasty
+94174,0,4,,,2,Powerful
+94179,0,4,,,2,Critical
+94187,0,10,,,2,Brutal
+94195,0,6,,,3,Focused
+94210,0,-9000,,,-4500,Hasty
+94236,0,-660,,,-330,Hasty
+94264,0,-10,,,-5,Concentrated
+94288,0,-800,,,-400,Hasty
+94290,0,-10,,,-5,Concentrated
+94305,0,4,,,2,Powerful
+94310,0,4,,,2,Critical
+94314,0,-1200,,,-600,Hasty
+94316,0,-10,,,-5,Concentrated
+94317,0,10,,,2,Brutal
+94325,0,6,,,3,Focused
+94331,0,4,,,2,Powerful
+94336,0,4,,,2,Critical
+94340,0,-1000,,,-500,Hasty
+94342,0,-10,,,-5,Concentrated
+94343,0,10,,,2,Brutal
+94350,0,4,,,2,Accrual
+94351,0,6,,,3,Focused
+94366,0,-800,,,-400,Hasty
+94392,0,-6000,,,-3000,Hasty
+94417,0,-3,,,-1,Quick
+94418,0,-180000,,,-90000,Hasty
+94420,0,-10,,,-5,Concentrated
+94444,0,-9000,,,-4500,Hasty
+94446,0,-10,,,-5,Concentrated
+94455,0,6,,,3,Focused
+94498,0,-10,,,-5,Concentrated
+94524,0,-10,,,-5,Concentrated
+94573,0,-3,,,-1,Quick
+94576,0,-10,,,-5,Concentrated
+94585,0,6,,,3,Focused
+94600,0,-800,,,-400,Hasty
+94602,0,-10,,,-5,Concentrated
+94862,0,-10,,,-5,Concentrated
+94886,0,-800,,,-400,Hasty
+94888,0,-10,,,-5,Concentrated
+94896,0,4,,,2,Accrual
+94897,0,6,,,3,Focused
+94981,0,4,,,2,Powerful
+94993,0,10,,,2,Brutal
+95001,0,6,,,3,Focused
+95018,0,-10,,,-5,Concentrated
+95042,0,-10000,,,-5000,Hasty
+95059,0,4,,,2,Powerful
+95064,0,4,,,2,Critical
+95071,0,10,,,2,Brutal
+95079,0,6,,,3,Focused
+95120,0,-1000,,,-500,Hasty
+95122,0,-10,,,-5,Concentrated
+95146,0,-400,,,-200,Hasty
+95148,0,-10,,,-5,Concentrated
+95171,0,-3,,,-1,Quick
+95172,0,-60000,,,-30000,Hasty
+95174,0,-10,,,-5,Concentrated
+95198,0,-800,,,-400,Hasty
+95200,0,-10,,,-5,Concentrated
+95226,0,-10,,,-5,Concentrated
+95276,0,-180000,,,-90000,Hasty
+95304,0,-10,,,-5,Concentrated
+95330,0,-10,,,-5,Concentrated
+95345,0,4,,,2,Powerful
+95350,0,4,,,2,Critical
+95357,0,10,,,2,Brutal
+95365,0,6,,,3,Focused
+95376,0,4,,,2,Critical
+95383,0,10,,,2,Brutal
+95391,0,6,,,3,Focused
+95406,0,-4000,,,-2000,Hasty
+95486,0,-10,,,-5,Concentrated
+95527,0,4,,,2,Powerful
+95532,0,4,,,2,Critical
+95536,0,-400,,,-200,Hasty
+95539,0,10,,,2,Brutal
+95547,0,6,,,3,Focused
+95562,0,-1000,,,-500,Hasty
+95579,0,4,,,2,Powerful
+95584,0,4,,,2,Critical
+95588,0,-660,,,-330,Hasty
+95591,0,10,,,2,Brutal
+95599,0,6,,,3,Focused
+95605,0,4,,,2,Powerful
+95610,0,4,,,2,Critical
+95614,0,-660,,,-330,Hasty
+95616,0,-10,,,-5,Concentrated
+95617,0,10,,,2,Brutal
+95625,0,6,,,3,Focused
+95668,0,-10,,,-5,Concentrated
+95746,0,-10,,,-5,Concentrated
+95772,0,-10,,,-5,Concentrated
+95798,0,-10,,,-5,Concentrated
+95824,0,-10,,,-5,Concentrated
+95839,0,4,,,2,Powerful
+95844,0,4,,,2,Critical
+95851,0,10,,,2,Brutal
+95859,0,6,,,3,Focused
+95865,0,4,,,2,Powerful
+95870,0,4,,,2,Critical
+95874,0,-1000,,,-500,Hasty
+95876,0,-10,,,-5,Concentrated
+95877,0,10,,,2,Brutal
+95885,0,6,,,3,Focused
+95929,0,-3,,,-1,Quick
+95932,0,-10,,,-5,Concentrated
+95940,0,4,,,2,Accrual
+95941,0,6,,,3,Focused
+95958,0,-10,,,-5,Concentrated
+95984,0,-10,,,-5,Concentrated
+96019,0,6,,,3,Focused
+96036,0,-10,,,-5,Concentrated
+96086,0,-18000,,,-9000,Hasty
+96104,0,4,,,2,Powerful
+96109,0,4,,,2,Critical
+96112,0,-3,,,-1,Quick
+96115,0,-10,,,-5,Concentrated
+96116,0,10,,,2,Brutal
+96124,0,6,,,3,Focused
+96167,0,-10,,,-5,Concentrated
+96190,0,-3,,,-1,Quick
+96193,0,-10,,,-5,Concentrated
+96201,0,4,,,2,Accrual
+96202,0,6,,,3,Focused
+96216,0,-3,,,-1,Quick
+96219,0,-10,,,-5,Concentrated
+96234,0,4,,,3,Powerful
+96239,0,4,,,2,Critical
+96245,0,-10,,,-5,Concentrated
+96246,0,10,,,2,Brutal
+96254,0,6,,,3,Focused
+96260,0,4,,,2,Powerful
+96265,0,4,,,2,Critical
+96268,0,-3,,,-1,Quick
+96271,0,-10,,,-5,Concentrated
+96272,0,10,,,2,Brutal
+96280,0,6,,,3,Focused
+96286,0,4,,,2,Powerful
+96291,0,4,,,2,Critical
+96297,0,-10,,,-5,Concentrated
+96298,0,10,,,2,Brutal
+96306,0,6,,,3,Focused
+96323,0,-10,,,-5,Concentrated
+96373,0,-6000,,,-3000,Hasty
+96399,0,-18000,,,-9000,Hasty
+96425,0,-400,,,-200,Hasty
+96427,0,-10,,,-5,Concentrated
+96468,0,4,,,3,Powerful
+96473,0,4,,,2,Critical
+96479,0,-10,,,-5,Concentrated
+96480,0,10,,,2,Brutal
+96488,0,6,,,3,Focused
+96503,0,-18000,,,-9000,Hasty
+96505,0,-10,,,-5,Concentrated
+96529,0,-800,,,-400,Hasty
+96591,0,4,,,2,Accrual
+96592,0,6,,,3,Focused
+96598,0,4,,,2,Powerful
+96603,0,4,,,2,Critical
+96610,0,10,,,2,Brutal
+96618,0,6,,,3,Focused
+96633,0,-9000,,,-4500,Hasty
+96685,0,-9000,,,-4500,Hasty
+96711,0,-18000,,,-9000,Hasty
+96713,0,-10,,,-5,Concentrated
+96754,0,4,,,2,Powerful
+96759,0,4,,,2,Critical
+96763,0,-4000,,,-2000,Hasty
+96765,0,-10,,,-5,Concentrated
+96766,0,10,,,2,Brutal
+96774,0,6,,,3,Focused
+96944,0,-3,,,-1,Quick
+96947,0,-10,,,-5,Concentrated
+96962,0,4,,,2,Powerful
+96967,0,4,,,2,Critical
+96971,0,-1200,,,-600,Hasty
+96973,0,-10,,,-5,Concentrated
+96974,0,10,,,2,Brutal
+96982,0,6,,,3,Focused
+97022,0,-3,,,-1,Quick
+97025,0,-10,,,-5,Concentrated
+97034,0,6,,,3,Focused
+97040,0,4,,,2,Powerful
+97045,0,4,,,2,Critical
+97052,0,10,,,2,Brutal
+97060,0,6,,,3,Focused
+97101,0,-1000,,,-500,Hasty
+97103,0,-10,,,-5,Concentrated
+97181,0,-10,,,-5,Concentrated
+97248,0,4,,,2,Powerful
+97253,0,4,,,2,Critical
+97260,0,10,,,2,Brutal
+97267,0,4,,,2,Accrual
+97268,0,6,,,3,Focused
+97285,0,-10,,,-5,Concentrated
+97294,0,6,,,3,Focused
+97308,0,-3,,,-1,Quick
+97311,0,-10,,,-5,Concentrated
+97335,0,-18000,,,-9000,Hasty
+97337,0,-10,,,-5,Concentrated
+97352,0,4,,,2,Powerful
+97357,0,4,,,2,Critical
+97364,0,10,,,2,Brutal
+97372,0,6,,,3,Focused
+97378,0,4,,,2,Powerful
+97383,0,4,,,2,Critical
+97390,0,10,,,2,Brutal
+97398,0,6,,,3,Focused
+97415,0,-10,,,-5,Concentrated
+97441,0,-10,,,-5,Concentrated
+97465,0,-1000,,,-500,Hasty
+97467,0,-10,,,-5,Concentrated
+97508,0,4,,,2,Powerful
+97520,0,10,,,2,Brutal
+97528,0,6,,,3,Focused
+97543,0,-20000,,,-10000,Hasty
+97587,0,4,,,2,Powerful
+97592,0,4,,,2,Critical
+97598,0,-10,,,-5,Concentrated
+97607,0,6,,,3,Focused
+97700,0,-660,,,-330,Hasty
+97702,0,-10,,,-5,Concentrated
+97711,0,6,,,3,Focused
+97725,0,-3,,,-1,Quick
+97728,0,-10,,,-5,Concentrated
+97736,0,4,,,2,Accrual
+97737,0,6,,,3,Focused
+97769,0,4,,,2,Powerful
+97774,0,4,,,2,Critical
+97780,0,-10,,,-5,Concentrated
+97781,0,10,,,2,Brutal
+97789,0,6,,,3,Focused
+97832,0,-10,,,-5,Concentrated
+97978,0,4,,,2,Powerful
+97983,0,4,,,2,Critical
+97987,0,-300,,,-150,Hasty
+97989,0,-10,,,-5,Concentrated
+97990,0,10,,,2,Brutal
+97998,0,6,,,3,Focused
+98015,0,-10,,,-5,Concentrated
+98023,0,4,,,2,Accrual
+98024,0,6,,,3,Focused
+98065,0,-3000,,,-1500,Hasty
+98067,0,-10,,,-5,Concentrated
+98145,0,-10,,,-5,Concentrated
+98273,0,-9000,,,-4500,Hasty
+98290,0,4,,,2,Powerful
+98295,0,4,,,2,Critical
+98302,0,10,,,2,Brutal
+98310,0,6,,,3,Focused
+98524,0,4,,,2,Powerful
+98529,0,4,,,2,Critical
+98532,0,-3,,,-1,Quick
+98533,0,-800,,,-400,Hasty
+98535,0,-10,,,-5,Concentrated
+98536,0,10,,,2,Brutal
+98544,0,6,,,3,Focused
+98611,0,-660,,,-330,Hasty
+98613,0,-10,,,-5,Concentrated
+98622,0,6,,,3,Focused
+98784,0,4,,,2,Powerful
+98789,0,4,,,2,Critical
+98795,0,-10,,,-5,Concentrated
+98796,0,10,,,2,Brutal
+98804,0,6,,,3,Focused
+99053,0,-18000,,,-9000,Hasty
+99107,0,-10,,,-5,Concentrated
+99122,0,4,,,2,Powerful
+99127,0,4,,,2,Critical
+99130,0,-3,,,-1,Quick
+99131,0,-1200,,,-600,Hasty
+99133,0,-10,,,-5,Concentrated
+99134,0,10,,,2,Brutal
+99142,0,6,,,3,Focused
+99235,0,-12000,,,-6000,Hasty
+99261,0,-6000,,,-3000,Hasty
+99341,0,-10,,,-5,Concentrated
+99434,0,4,,,2,Powerful
+99439,0,4,,,2,Critical
+99443,0,-1000,,,-500,Hasty
+99445,0,-10,,,-5,Concentrated
+99446,0,10,,,2,Brutal
+99456,0,6,,,3,Focused
+99473,0,-10,,,-5,Concentrated
+99497,0,-1000,,,-500,Hasty
+99499,0,-10,,,-5,Concentrated
+99551,0,-10,,,-5,Concentrated
+99566,0,4,,,2,Powerful
+99571,0,4,,,2,Critical
+99575,0,-660,,,-330,Hasty
+99577,0,-10,,,-5,Concentrated
+99578,0,10,,,2,Brutal
+99586,0,6,,,3,Focused
+99675,0,4,,,2,Critical
+99690,0,6,,,3,Focused
+99785,0,-10,,,-5,Concentrated
+99802,0,-10,,,-5,Concentrated
+99803,0,4,,,2,Powerful
+99917,0,-10,,,-5,Concentrated
+99932,0,4,,,2,Powerful
+99937,0,4,,,2,Critical
+99941,0,-4000,,,-2000,Hasty
+99944,0,10,,,2,Brutal
+99952,0,6,,,3,Focused
+99967,0,-10,,,-5,Hasty
+99984,0,4,,,2,Powerful
+99989,0,4,,,2,Critical
+99993,0,-1000,,,-500,Hasty
+99995,0,-10,,,-5,Concentrated
+99996,0,10,,,2,Brutal
+100253,0,4,,,2,Powerful
+100258,0,4,,,2,Critical
+100262,0,-6000,,,-3000,Hasty
+100265,0,10,,,2,Brutal
+100273,0,6,,,3,Focused
+118156,0,15,,,10,Talent
+118279,0,15,,,5,Talent
+118645,0,15,,,5,Talent
+118645,1,7,,,5,Talent
+118852,0,15,,,5,Talent
+272624,1,26,,1.105,51,Molten Earth
+273561,0,165,,,100,Ice Lash
+276811,0,12,,,6,Shadow Shot
+276811,2,100,,,50,Shadow Shot
+276828,0,20,,,10,Shadow Shot
+276828,2,100,,,50,Shadow Shot
+276829,0,28,,,14,Shadow Shot
+276829,2,110,,,55,Shadow Shot
+276830,0,40,,,20,Shadow Shot
+276830,2,120,,,60,Shadow Shot
+276831,0,58,,,29,Shadow Shot
+276831,2,120,,,60,Shadow Shot
+276832,0,140,,,70,Shadow Shot
+276832,2,130,,,65,Shadow Shot
+276833,0,258,,,129,Shadow Shot
+276833,2,140,,,70,Shadow Shot
+276834,0,328,,,164,Shadow Shot
+276834,2,140,,,70,Shadow Shot
+277878,0,50,,,100,Arcane Crusade
+277884,2,75,,,150,Arcane Crusade
+278018,1,15,,,30,Big Flaming Grimfire
+278018,2,15,,,30,Big Flaming Grimfire
+280230,1,39,3,,26,Sever
+280231,1,54,3,,36,Sever
+280232,1,69,3,,46,Sever
+280233,1,90,3,,60,Sever
+280234,1,114,3,,76,Sever
+284217,0,50,,,100,Starburst ramp
+289090,0,90,,,180,Fracture
+289091,0,160,,,320,Fracture
+289092,0,260,,,520,Fracture
+289093,0,380,,,760,Fracture
+289094,0,525,,,1050,Fracture
+289095,0,700,,,1400,Fracture
+782510,2,4,,,2,Worldforged
+782512,2,4,,,2,Worldforged
+782514,2,4,,,2,Worldforged
+782516,2,4,,,2,Worldforged
+782518,2,4,,,2,Worldforged
+782520,2,4,,,2,Worldforged
+782524,2,4,,,2,Worldforged
+782526,2,4,,,2,Worldforged
+782530,2,4,,,2,Worldforged
+782532,2,4,,,2,Worldforged
+782534,2,4,,,2,Worldforged
+782536,2,4,,,2,Worldforged
+782538,2,4,,,2,Worldforged
+782540,2,4,,,2,Worldforged
+782542,2,4,,,2,Worldforged
+782544,2,4,,,2,Worldforged
+782546,2,4,,,2,Worldforged
+782548,2,4,,,2,Worldforged
+782550,2,4,,,2,Worldforged
+782552,2,4,,,2,Worldforged
+782554,2,4,,,2,Worldforged
+782556,2,4,,,2,Worldforged
+782560,2,4,,,2,Worldforged
+782562,2,4,,,2,Worldforged
+782564,2,4,,,2,Worldforged
+782566,2,4,,,2,Worldforged
+782568,2,4,,,2,Worldforged
+782570,2,4,,,2,Worldforged
+782572,2,4,,,2,Worldforged
+782574,2,4,,,2,Worldforged
+782576,2,4,,,2,Worldforged
+782578,2,4,,,2,Worldforged
+782580,2,4,,,2,Worldforged
+782582,2,4,,,2,Worldforged
+782584,2,4,,,2,Worldforged
+782586,2,4,,,2,Worldforged
+782588,2,4,,,2,Worldforged
+782590,2,4,,,2,Worldforged
+782594,2,4,,,2,Worldforged
+782596,2,4,,,2,Worldforged
+782598,2,4,,,2,Worldforged
+782600,2,4,,,2,Worldforged
+782602,2,4,,,2,Worldforged
+782604,2,4,,,2,Worldforged
+782606,2,4,,,2,Worldforged
+782608,2,4,,,2,Worldforged
+782610,2,4,,,2,Worldforged
+782612,2,4,,,2,Worldforged
+782614,2,4,,,2,Worldforged
+782616,2,4,,,2,Worldforged
+782618,2,4,,,2,Worldforged
+782620,2,4,,,2,Worldforged
+782622,2,4,,,2,Worldforged
+782624,2,4,,,2,Worldforged
+782626,2,4,,,2,Worldforged
+782628,2,4,,,2,Worldforged
+782630,2,4,,,2,Worldforged
+782632,2,4,,,2,Worldforged
+782634,2,4,,,2,Worldforged
+782636,2,4,,,2,Worldforged
+782638,2,4,,,2,Worldforged
+782640,2,4,,,2,Worldforged
+782642,2,4,,,2,Worldforged
+782644,2,4,,,2,Worldforged
+782646,2,4,,,2,Worldforged
+782648,2,4,,,2,Worldforged
+782650,2,4,,,2,Worldforged
+782652,2,4,,,2,Worldforged
+782654,2,4,,,2,Worldforged
+782656,2,4,,,2,Worldforged
+782658,2,4,,,2,Worldforged
+782660,2,4,,,2,Worldforged
+782662,2,4,,,2,Worldforged
+782664,2,4,,,2,Worldforged
+782666,2,4,,,2,Worldforged
+782668,2,4,,,2,Worldforged
+782670,2,4,,,2,Worldforged
+782672,2,4,,,2,Worldforged
+782674,2,4,,,2,Worldforged
+782676,2,4,,,2,Worldforged
+782678,2,4,,,2,Worldforged
+782680,2,4,,,2,Worldforged
+782682,2,4,,,2,Worldforged
+782684,2,4,,,2,Worldforged
+782686,2,4,,,2,Worldforged
+782688,2,4,,,2,Worldforged
+782690,2,4,,,2,Worldforged
+782692,2,4,,,2,Worldforged
+782694,2,4,,,2,Worldforged
+782696,2,4,,,2,Worldforged
+782698,2,4,,,2,Worldforged
+782700,2,4,,,2,Worldforged
+782702,2,4,,,2,Worldforged
+782704,2,4,,,2,Worldforged
+782706,2,4,,,2,Worldforged
+782708,2,4,,,2,Worldforged
+782710,2,4,,,2,Worldforged
+782712,2,4,,,2,Worldforged
+782714,2,4,,,2,Worldforged
+782716,2,4,,,2,Worldforged
+782718,2,4,,,2,Worldforged
+782720,2,4,,,2,Worldforged
+782722,2,4,,,2,Worldforged
+782724,2,4,,,2,Worldforged
+782726,2,4,,,2,Worldforged
+782730,2,4,,,2,Worldforged
+782732,2,4,,,2,Worldforged
+782734,2,4,,,2,Worldforged
+782736,2,4,,,2,Worldforged
+782738,2,4,,,2,Worldforged
+782740,2,4,,,2,Worldforged
+782742,2,4,,,2,Worldforged
+782744,2,4,,,2,Worldforged
+782746,2,4,,,2,Worldforged
+782748,2,4,,,2,Worldforged
+782750,2,4,,,2,Worldforged
+782752,2,4,,,2,Worldforged
+782810,2,4,,,2,Worldforged
+782812,2,4,,,2,Worldforged
+782814,2,4,,,2,Worldforged
+782816,2,4,,,2,Worldforged
+782818,2,4,,,2,Worldforged
+782820,2,4,,,2,Worldforged
+782824,2,4,,,2,Worldforged
+782826,2,4,,,2,Worldforged
+782830,2,4,,,2,Worldforged
+782832,2,4,,,2,Worldforged
+782834,2,4,,,2,Worldforged
+782836,2,4,,,2,Worldforged
+782838,2,4,,,2,Worldforged
+782840,2,4,,,2,Worldforged
+782842,2,4,,,2,Worldforged
+782844,2,4,,,2,Worldforged
+782846,2,4,,,2,Worldforged
+782848,2,4,,,2,Worldforged
+782850,2,4,,,2,Worldforged
+782852,2,4,,,2,Worldforged
+782854,2,4,,,2,Worldforged
+782856,2,4,,,2,Worldforged
+782860,2,4,,,2,Worldforged
+782862,2,4,,,2,Worldforged
+782864,2,4,,,2,Worldforged
+782866,2,4,,,2,Worldforged
+782868,2,4,,,2,Worldforged
+782870,2,4,,,2,Worldforged
+782872,2,4,,,2,Worldforged
+782874,2,4,,,2,Worldforged
+782876,2,4,,,2,Worldforged
+782878,2,4,,,2,Worldforged
+782880,2,4,,,2,Worldforged
+782882,2,4,,,2,Worldforged
+782884,2,4,,,2,Worldforged
+782886,2,4,,,2,Worldforged
+782888,2,4,,,2,Worldforged
+782890,2,4,,,2,Worldforged
+782894,2,4,,,2,Worldforged
+782896,2,4,,,2,Worldforged
+782898,2,4,,,2,Worldforged
+782900,2,4,,,2,Worldforged
+782902,2,4,,,2,Worldforged
+782904,2,4,,,2,Worldforged
+782906,2,4,,,2,Worldforged
+782908,2,4,,,2,Worldforged
+782910,2,4,,,2,Worldforged
+782912,2,4,,,2,Worldforged
+782914,2,4,,,2,Worldforged
+782916,2,4,,,2,Worldforged
+782918,2,4,,,2,Worldforged
+782920,2,4,,,2,Worldforged
+782922,2,4,,,2,Worldforged
+782924,2,4,,,2,Worldforged
+782926,2,4,,,2,Worldforged
+782928,2,4,,,2,Worldforged
+782930,2,4,,,2,Worldforged
+782932,2,4,,,2,Worldforged
+782934,2,4,,,2,Worldforged
+782936,2,4,,,2,Worldforged
+782938,2,4,,,2,Worldforged
+782940,2,4,,,2,Worldforged
+782942,2,4,,,2,Worldforged
+782944,2,4,,,2,Worldforged
+782946,2,4,,,2,Worldforged
+782948,2,4,,,2,Worldforged
+782950,2,4,,,2,Worldforged
+782952,2,4,,,2,Worldforged
+782954,2,4,,,2,Worldforged
+782956,2,4,,,2,Worldforged
+782958,2,4,,,2,Worldforged
+782960,2,4,,,2,Worldforged
+782962,2,4,,,2,Worldforged
+782964,2,4,,,2,Worldforged
+782966,2,4,,,2,Worldforged
+782968,2,4,,,2,Worldforged
+782970,2,4,,,2,Worldforged
+782972,2,4,,,2,Worldforged
+782974,2,4,,,2,Worldforged
+782976,2,4,,,2,Worldforged
+782978,2,4,,,2,Worldforged
+782980,2,4,,,2,Worldforged
+782982,2,4,,,2,Worldforged
+782984,2,4,,,2,Worldforged
+782986,2,4,,,2,Worldforged
+782988,2,4,,,2,Worldforged
+782990,2,4,,,2,Worldforged
+782992,2,4,,,2,Worldforged
+782994,2,4,,,2,Worldforged
+782996,2,4,,,2,Worldforged
+782998,2,4,,,2,Worldforged
+783000,2,4,,,2,Worldforged
+783002,2,4,,,2,Worldforged
+783004,2,4,,,2,Worldforged
+783006,2,4,,,2,Worldforged
+783008,2,4,,,2,Worldforged
+783010,2,4,,,2,Worldforged
+783012,2,4,,,2,Worldforged
+783014,2,4,,,2,Worldforged
+783016,2,4,,,2,Worldforged
+783018,2,4,,,2,Worldforged
+783020,2,4,,,2,Worldforged
+783022,2,4,,,2,Worldforged
+783024,2,4,,,2,Worldforged
+783026,2,4,,,2,Worldforged
+783030,2,4,,,2,Worldforged
+783032,2,4,,,2,Worldforged
+783034,2,4,,,2,Worldforged
+783036,2,4,,,2,Worldforged
+783038,2,4,,,2,Worldforged
+783040,2,4,,,2,Worldforged
+783042,2,4,,,2,Worldforged
+783044,2,4,,,2,Worldforged
+783046,2,4,,,2,Worldforged
+783048,2,4,,,2,Worldforged
+783050,2,4,,,2,Worldforged
+783052,2,4,,,2,Worldforged
+783367,2,4,,,2,Worldforged
+783369,2,4,,,2,Worldforged
+783381,2,4,,,2,Worldforged
+783383,2,4,,,2,Worldforged
+903060,0,12,,,6,Frost Shot
+903060,2,100,,,50,Frost Shot
+903061,0,20,,,10,Frost Shot
+903061,2,100,,,50,Frost Shot
+903062,0,28,,,14,Frost Shot
+903062,2,110,,,55,Frost Shot
+903063,0,40,,,20,Frost Shot
+903063,2,120,,,60,Frost Shot
+903064,0,58,,,29,Frost Shot
+903064,2,120,,,60,Frost Shot
+903065,0,140,,,70,Frost Shot
+903065,2,130,,,65,Frost Shot
+903066,0,258,,,129,Frost Shot
+903066,2,140,,,70,Frost Shot
+903067,0,328,,,164,Frost Shot
+903067,2,140,,,70,Frost Shot
+903068,0,12,,,6,Holy Shot
+903068,2,100,,,50,Holy Shot
+903069,0,20,,,10,Holy Shot
+903069,2,100,,,50,Holy Shot
+903070,0,28,,,14,Holy Shot
+903070,2,110,,,55,Holy Shot
+903071,0,40,,,20,Holy Shot
+903071,2,120,,,60,Holy Shot
+903072,0,58,,,29,Holy Shot
+903072,2,120,,,60,Holy Shot
+903073,0,140,,,70,Holy Shot
+903073,2,130,,,65,Holy Shot
+903074,0,258,,,129,Holy Shot
+903074,2,140,,,70,Holy Shot
+903075,0,328,,,164,Holy Shot
+903075,2,140,,,70,Holy Shot
+903076,0,12,,,6,Flare Shot
+903076,2,100,,,50,Flare Shot
+903077,0,20,,,10,Flare Shot
+903077,2,100,,,50,Flare Shot
+903078,0,28,,,14,Flare Shot
+903078,2,110,,,55,Flare Shot
+903079,0,40,,,20,Flare Shot
+903079,2,120,,,60,Flare Shot
+903080,0,58,,,29,Flare Shot
+903080,2,120,,,60,Flare Shot
+903081,0,140,,,70,Flare Shot
+903081,2,130,,,65,Flare Shot
+903082,0,258,,,129,Flare Shot
+903082,2,140,,,70,Flare Shot
+903083,0,328,,,164,Flare Shot
+903083,2,140,,,70,Flare Shot
+903092,0,12,,,6,Locust Shot
+903092,2,100,,,50,Locust Shot
+903093,0,20,,,10,Locust Shot
+903093,2,100,,,50,Locust Shot
+903094,0,28,,,14,Locust Shot
+903094,2,110,,,55,Locust Shot
+903095,0,40,,,20,Locust Shot
+903095,2,120,,,60,Locust Shot
+903096,0,58,,,29,Locust Shot
+903096,2,120,,,60,Locust Shot
+903097,0,140,,,70,Locust Shot
+903097,2,130,,,65,Locust Shot
+903098,0,258,,,129,Locust Shot
+903098,2,140,,,70,Locust Shot
+903099,0,328,,,164,Locust Shot
+903099,2,140,,,70,Locust Shot
+903150,1,72,,,60,Manareaver
+903158,1,72,,,60,Dawnreaver
+903166,1,72,,,60,Duskreaver
+903174,1,72,,,60,Frostreaver
+903242,1,75,,,65,Slam
+903243,1,75,,,65,Slam
+903244,1,75,,,65,Slam
+903245,1,75,,,65,Slam
+903246,1,75,,,65,Slam
+903247,1,75,,,65,Slam
+907080,0,165,,,100,Mana Lash
+907100,0,165,,,100,Void Lash
+907120,0,165,,,100,Light Lash
+907860,1,72,,,60,Flamereaver
+907861,1,72,,,60,Stormreaver
+907862,0,165,,,100,Rime Lash
+907870,0,165,,,100,Lightning Lash
+907916,0,12,,,6,Mystic Shot
+907916,2,100,,,50,Mystic Shot
+907917,0,20,,,10,Mystic Shot
+907917,2,100,,,50,Mystic Shot
+907918,0,28,,,14,Mystic Shot
+907918,2,110,,,55,Mystic Shot
+907919,0,40,,,20,Mystic Shot
+907919,2,120,,,60,Mystic Shot
+907920,0,58,,,29,Mystic Shot
+907920,2,120,,,60,Mystic Shot
+907921,0,140,,,70,Mystic Shot
+907921,2,130,,,65,Mystic Shot
+907922,0,258,,,129,Mystic Shot
+907922,2,140,,,70,Mystic Shot
+907923,0,328,,,164,Mystic Shot
+907923,2,140,,,70,Mystic Shot
+910540,1,143,,,65,Blazing Multi-Shot
+910541,1,143,,,65,Blazing Multi-Shot
+910542,1,143,,,65,Blazing Multi-Shot
+910543,1,143,,,65,Blazing Multi-Shot
+910544,1,143,,,65,Blazing Multi-Shot
+910545,1,143,,,65,Blazing Multi-Shot
+910546,1,143,,,65,Blazing Multi-Shot
+910547,1,143,,,65,Blazing Multi-Shot
+910560,1,143,,,65,Glacial Multi-Shot
+910561,1,143,,,65,Glacial Multi-Shot
+910562,1,143,,,65,Glacial Multi-Shot
+910563,1,143,,,65,Glacial Multi-Shot
+910564,1,143,,,65,Glacial Multi-Shot
+910565,1,143,,,65,Glacial Multi-Shot
+910566,1,143,,,65,Glacial Multi-Shot
+910567,1,143,,,65,Glacial Multi-Shot
+910580,1,143,,,65,Storm Multi-Shot
+910581,1,143,,,65,Storm Multi-Shot
+910582,1,143,,,65,Storm Multi-Shot
+910583,1,143,,,65,Storm Multi-Shot
+910584,1,143,,,65,Storm Multi-Shot
+910585,1,143,,,65,Storm Multi-Shot
+910586,1,143,,,65,Storm Multi-Shot
+910587,1,143,,,65,Storm Multi-Shot
+910600,1,143,,,65,Void Multi-Shot
+910601,1,143,,,65,Void Multi-Shot
+910602,1,143,,,65,Void Multi-Shot
+910603,1,143,,,65,Void Multi-Shot
+910604,1,143,,,65,Void Multi-Shot
+910605,1,143,,,65,Void Multi-Shot
+910606,1,143,,,65,Void Multi-Shot
+910607,1,143,,,65,Void Multi-Shot
+910620,1,143,,,65,Righteous Multi-Shot
+910621,1,143,,,65,Righteous Multi-Shot
+910622,1,143,,,65,Righteous Multi-Shot
+910623,1,143,,,65,Righteous Multi-Shot
+910624,1,143,,,65,Righteous Multi-Shot
+910625,1,143,,,65,Righteous Multi-Shot
+910626,1,143,,,65,Righteous Multi-Shot
+910627,1,143,,,65,Righteous Multi-Shot
+910640,1,143,,,65,Magic Multi-Shot
+910641,1,143,,,65,Magic Multi-Shot
+910642,1,143,,,65,Magic Multi-Shot
+910643,1,143,,,65,Magic Multi-Shot
+910644,1,143,,,65,Magic Multi-Shot
+910645,1,143,,,65,Magic Multi-Shot
+910646,1,143,,,65,Magic Multi-Shot
+910647,1,143,,,65,Magic Multi-Shot
+912281,0,3,,,2,One rank of five
+912700,0,2,,,1,One rank of five
+912700,1,2,,,1,One rank of five
+913120,1,63,,,25,Blazing Bloodstrike
+913121,1,63,,,25,Blazing Bloodstrike
+913122,1,63,,,25,Blazing Bloodstrike
+913123,1,63,,,25,Blazing Bloodstrike
+913124,1,63,,,25,Blazing Bloodstrike
+913125,1,63,,,25,Blazing Bloodstrike
+913126,1,63,,,25,Blazing Bloodstrike
+913127,1,63,,,25,Blazing Bloodstrike
+913128,1,63,,,25,Blazing Bloodstrike
+913129,1,63,,,25,Blazing Bloodstrike
+913130,1,63,,,25,Blazing Bloodstrike
+913131,1,63,,,25,Blazing Bloodstrike
+913132,1,63,,,25,Freezing Bloodstrike
+913133,1,63,,,25,Freezing Bloodstrike
+913134,1,63,,,25,Freezing Bloodstrike
+913135,1,63,,,25,Freezing Bloodstrike
+913136,1,63,,,25,Freezing Bloodstrike
+913137,1,63,,,25,Freezing Bloodstrike
+913138,1,63,,,25,Freezing Bloodstrike
+913139,1,63,,,25,Freezing Bloodstrike
+913140,1,63,,,25,Freezing Bloodstrike
+913141,1,63,,,25,Freezing Bloodstrike
+913142,1,63,,,25,Freezing Bloodstrike
+913143,1,63,,,25,Freezing Bloodstrike
+913144,1,63,,,25,Thundering Bloodstrike
+913145,1,63,,,25,Thundering Bloodstrike
+913146,1,63,,,25,Thundering Bloodstrike
+913147,1,63,,,25,Thundering Bloodstrike
+913148,1,63,,,25,Thundering Bloodstrike
+913149,1,63,,,25,Thundering Bloodstrike
+913150,1,63,,,25,Thundering Bloodstrike
+913151,1,63,,,25,Thundering Bloodstrike
+913152,1,63,,,25,Thundering Bloodstrike
+913153,1,63,,,25,Thundering Bloodstrike
+913154,1,63,,,25,Thundering Bloodstrike
+913155,1,63,,,25,Thundering Bloodstrike
+913156,1,63,,,25,Shadowy Bloodstrike
+913157,1,63,,,25,Shadowy Bloodstrike
+913158,1,63,,,25,Shadowy Bloodstrike
+913159,1,63,,,25,Shadowy Bloodstrike
+913160,1,63,,,25,Shadowy Bloodstrike
+913161,1,63,,,25,Shadowy Bloodstrike
+913162,1,63,,,25,Shadowy Bloodstrike
+913163,1,63,,,25,Shadowy Bloodstrike
+913164,1,63,,,25,Shadowy Bloodstrike
+913165,1,63,,,25,Shadowy Bloodstrike
+913166,1,63,,,25,Shadowy Bloodstrike
+913167,1,63,,,25,Shadowy Bloodstrike
+913168,1,63,,,25,Brilliant Bloodstrike
+913169,1,63,,,25,Brilliant Bloodstrike
+913170,1,63,,,25,Brilliant Bloodstrike
+913171,1,63,,,25,Brilliant Bloodstrike
+913172,1,63,,,25,Brilliant Bloodstrike
+913173,1,63,,,25,Brilliant Bloodstrike
+913174,1,63,,,25,Brilliant Bloodstrike
+913175,1,63,,,25,Brilliant Bloodstrike
+913176,1,63,,,25,Brilliant Bloodstrike
+913177,1,63,,,25,Brilliant Bloodstrike
+913178,1,63,,,25,Brilliant Bloodstrike
+913179,1,63,,,25,Brilliant Bloodstrike
+913180,1,63,,,25,Mystic Bloodstrike
+913181,1,63,,,25,Mystic Bloodstrike
+913182,1,63,,,25,Mystic Bloodstrike
+913183,1,63,,,25,Mystic Bloodstrike
+913184,1,63,,,25,Mystic Bloodstrike
+913185,1,63,,,25,Mystic Bloodstrike
+913186,1,63,,,25,Mystic Bloodstrike
+913187,1,63,,,25,Mystic Bloodstrike
+913188,1,63,,,25,Mystic Bloodstrike
+913189,1,63,,,25,Mystic Bloodstrike
+913190,1,63,,,25,Mystic Bloodstrike
+913191,1,63,,,25,Mystic Bloodstrike
+913192,1,65,,,50,Flame Siphon
+913193,1,65,,,50,Flame Siphon
+913194,1,65,,,50,Flame Siphon
+913195,1,65,,,50,Flame Siphon
+913196,1,65,,,50,Flame Siphon
+913197,1,65,,,50,Flame Siphon
+913198,1,65,,,50,Flame Siphon
+913199,1,65,,,50,Flame Siphon
+913200,1,65,,,50,Flame Siphon
+913201,1,65,,,50,Flame Siphon
+913202,1,65,,,50,Frost Siphon
+913203,1,65,,,50,Frost Siphon
+913204,1,65,,,50,Frost Siphon
+913205,1,65,,,50,Frost Siphon
+913206,1,65,,,50,Frost Siphon
+913207,1,65,,,50,Frost Siphon
+913208,1,65,,,50,Frost Siphon
+913209,1,65,,,50,Frost Siphon
+913210,1,65,,,50,Frost Siphon
+913211,1,65,,,50,Frost Siphon
+913212,1,65,,,50,Storm Siphon
+913213,1,65,,,50,Storm Siphon
+913214,1,65,,,50,Storm Siphon
+913215,1,65,,,50,Storm Siphon
+913216,1,65,,,50,Storm Siphon
+913217,1,65,,,50,Storm Siphon
+913218,1,65,,,50,Storm Siphon
+913219,1,65,,,50,Storm Siphon
+913220,1,65,,,50,Storm Siphon
+913221,1,65,,,50,Storm Siphon
+913222,1,65,,,50,Shadow Siphon
+913223,1,65,,,50,Shadow Siphon
+913224,1,65,,,50,Shadow Siphon
+913225,1,65,,,50,Shadow Siphon
+913226,1,65,,,50,Shadow Siphon
+913227,1,65,,,50,Shadow Siphon
+913228,1,65,,,50,Shadow Siphon
+913229,1,65,,,50,Shadow Siphon
+913230,1,65,,,50,Shadow Siphon
+913231,1,65,,,50,Shadow Siphon
+913232,1,65,,,50,Holy Siphon
+913233,1,65,,,50,Holy Siphon
+913234,1,65,,,50,Holy Siphon
+913235,1,65,,,50,Holy Siphon
+913236,1,65,,,50,Holy Siphon
+913237,1,65,,,50,Holy Siphon
+913238,1,65,,,50,Holy Siphon
+913239,1,65,,,50,Holy Siphon
+913240,1,65,,,50,Holy Siphon
+913241,1,65,,,50,Holy Siphon
+913242,1,65,,,50,Aether Siphon
+913243,1,65,,,50,Aether Siphon
+913244,1,65,,,50,Aether Siphon
+913245,1,65,,,50,Aether Siphon
+913246,1,65,,,50,Aether Siphon
+913247,1,65,,,50,Aether Siphon
+913248,1,65,,,50,Aether Siphon
+913249,1,65,,,50,Aether Siphon
+913250,1,65,,,50,Aether Siphon
+913251,1,65,,,50,Aether Siphon
+913706,0,2,,,1,One rank of five
+913800,0,2,,,1,One rank of five
+913800,1,3,,,2,One rank of five
+914113,0,5,,,3,One rank of five
+914113,1,10,,,6,One rank of five
+914909,0,7,,,4,One rank of five
+914909,1,7,,,4,One rank of five
+915273,0,7,,,4,One rank of five
+916035,0,3,,,2,One rank of five
+916035,1,3,,,2,One rank of five
+916035,2,5,,,3,One rank of five
+916039,0,-5,,,-3,One rank of five
+916173,0,-8,,,-5,One rank of five
+916934,0,-17,,,-10,One rank of five
+916934,1,-2,,,-1,One rank of five
+917074,0,3,,,2,One rank of five
+917104,0,2,,,1,One rank of five
+917104,1,2,,,1,One rank of five
+918427,0,3,,,2,One rank of five
+918769,0,7,,,4,One rank of five
+918769,1,7,,,4,One rank of five
+919181,0,2,,,1,One rank of five
+919426,0,2,,,1,One rank of five
+919485,0,8,,,5,One rank of five
+919552,0,3,,,2,One rank of five
+919552,1,3,,,2,One rank of five
+919585,0,2,,,1,One rank of five
+919585,1,2,,,1,One rank of five
+919616,0,5,,,3,One rank of five
+919616,1,5,,,3,One rank of five
+919616,2,-5000,,,-3000,One rank of five
+920096,0,2,,,1,One rank of five
+920177,0,3,,,2,One rank of five
+920259,0,2,,,1,One rank of five
+920264,0,2,,,1,One rank of five
+924968,0,-7,,,-4,One rank of five
+927900,0,-2,,,-1,One rank of five
+930242,0,3,,,2,One rank of five
+931679,0,6,,,4,Affected targets
+947586,0,3,,,2,One rank of five
+947586,1,3,,,2,One rank of five
+947586,2,3,,,2,One rank of five
+953241,0,6,,,2,Affected targets
+953298,0,6,,,2,Affected targets
+957810,0,3,,,2,One rank of five
+957810,1,2,,,1,One rank of five
+957810,2,2,,,1,One rank of five
+966051,0,6,,,3,Affected targets
+975601,0,-20000,,,-10000,Hasty
+975602,0,-10000,,,-5000,Hasty
+975605,0,-4000,,,-2000,Hasty
+975608,0,-20000,,,-10000,Hasty
+975612,0,-30000,,,-15000,Hasty
+975613,0,-20000,,,-10000,Hasty
+975614,0,-20000,,,-10000,Hasty
+975616,0,-30000,,,-15000,Hasty
+975618,0,-10000,,,-5000,Hasty
+977718,0,255,,,85,Primordial Fury
+980695,0,9,,6.0,3,Frozen Chaos
+982000,0,6,,,5,Affected targets
+982001,0,6,,,5,Affected targets
+982007,0,6,,,5,Affected targets
+982009,0,6,,,5,Affected targets
+982010,0,6,,,5,Affected targets
+982011,0,6,,,4,Affected targets
+982012,0,6,,,5,Affected targets
+982013,0,6,,,4,Affected targets
+982014,0,6,,,4,Affected targets
+982016,0,6,,,5,Affected targets
+982018,0,6,,,5,Affected targets
+982019,0,6,,,3,Affected targets
+982020,0,6,,,5,Affected targets
+982021,0,6,,,5,Affected targets
+982022,0,6,,,5,Affected targets
+982026,0,6,,,4,Affected targets
+982027,0,6,,,5,Affected targets
+982028,0,6,,,5,Affected targets
+982030,0,6,,,5,Affected targets
+982031,0,6,,,2,Affected targets
+982032,0,6,,,5,Affected targets
+982034,0,6,,,3,Affected targets
+982038,0,6,,,5,Affected targets
+982042,0,6,,,5,Affected targets
+982043,0,6,,,3,Affected targets
+982044,0,6,,,5,Affected targets
+982051,0,6,,,5,Affected targets
+982052,0,6,,,5,Affected targets
+982054,0,6,,,4,Affected targets
+982057,0,6,,,5,Affected targets
+982058,0,6,,,5,Affected targets
+982059,0,6,,,5,Affected targets
+982060,0,6,,,5,Affected targets
+982061,0,6,,,3,Affected targets
+982062,0,6,,,4,Affected targets
+982064,0,6,,,5,Affected targets
+982065,0,6,,,5,Affected targets
+982066,0,6,,,5,Affected targets
+982069,0,6,,,5,Affected targets
+982070,0,6,,,5,Affected targets
+982072,0,6,,,5,Affected targets
+982073,0,6,,,4,Affected targets
+982074,0,6,,,5,Affected targets
+982075,0,6,,,5,Affected targets
+982077,0,6,,,5,Affected targets
+982078,0,6,,,5,Affected targets
+982080,0,6,,,5,Affected targets
+982086,0,6,,,5,Affected targets
+982087,0,6,,,5,Affected targets
+982093,0,6,,,5,Affected targets
+982095,0,6,,,4,Affected targets
+982096,0,6,,,5,Affected targets
+982099,0,6,,,3,Affected targets
+982100,0,6,,,4,Affected targets
+982101,0,6,,,4,Affected targets
+982102,0,6,,,5,Affected targets
+982103,0,6,,,5,Affected targets
+982104,0,6,,,5,Affected targets
+982106,0,6,,,3,Affected targets
+982110,0,6,,,4,Affected targets
+982111,0,6,,,4,Affected targets
+982114,0,6,,,5,Affected targets
+982117,0,6,,,4,Affected targets
+982119,0,6,,,5,Affected targets
+982120,0,6,,,4,Affected targets
+982121,0,6,,,3,Affected targets
+982122,0,6,,,4,Affected targets
+982123,0,6,,,5,Affected targets
+982124,0,6,,,4,Affected targets
+982125,0,6,,,4,Affected targets
+982126,0,6,,,3,Affected targets
+982128,0,6,,,4,Affected targets
+982133,0,6,,,5,Affected targets
+982135,0,6,,,5,Affected targets
+982137,0,6,,,3,Affected targets
+982138,0,6,,,4,Affected targets
+982139,0,6,,,5,Affected targets
+982141,0,6,,,4,Affected targets
+982142,0,6,,,3,Affected targets
+982144,0,6,,,5,Affected targets
+982145,0,6,,,5,Affected targets
+982146,0,6,,,4,Affected targets
+982150,0,6,,,5,Affected targets
+982151,0,6,,,4,Affected targets
+983905,0,9,12,2.4,3,Unbounded Deathbringer
+987025,0,-10,,,-5,Hasty
+987026,0,-10,,,-5,Concentrated
+987029,0,6,,,3,Focused
+1093495,0,4,,,2,Powerful
+1093501,0,4,,,2,Critical
+1093505,0,-660,,,-330,Hasty
+1093508,0,10,,,2,Brutal
+1134960,0,8,,,4,Mastery
+1134960,1,8,,,4,Mastery
+1134961,1,10,,,5,Mastery
+1134962,0,8,,,4,Mastery
+1134962,1,16,,,8,Mastery
+1134963,0,20,,,10,Mastery (pet half)
+1134964,0,10,,,5,Mastery
+1134964,1,8,,,4,Mastery
+1134964,2,10,,,5,Mastery
+1134966,0,20,,,10,Mastery (pet half)
+1134966,1,20,,,10,Mastery (pet half)
+1134967,0,12,,,6,Mastery
+1134967,1,8,,,4,Mastery
+1134968,0,10,,,5,Mastery
+1134968,1,-10,,,-5,Mastery
+1134969,0,-10,,,-5,Mastery
+1134969,2,10,,,5,Mastery
+1134970,0,6,,,3,Mastery
+1134970,1,10,,,5,Mastery
+1134973,0,24,,,12,Mastery
+1134974,0,12,,,6,Mastery
+1134974,1,12,,,6,Mastery
+1134976,0,12,,,6,Mastery
+1134976,1,12,,,6,Mastery
+1134976,2,12,,,6,Mastery
+1134977,0,8,,,4,Mastery
+1134977,1,8,,,4,Mastery
+1134977,2,8,,,4,Mastery
+1134978,0,8,,,4,Mastery
+1134978,1,-16,,,-8,Mastery
+1134979,0,10,,,5,Mastery
+1134981,0,10,,,5,Mastery
+1134981,1,-16,,,-8,Mastery
+1134982,0,12,,,6,Mastery
+1134983,0,10,,,5,Mastery
+1134983,1,6,,,3,Mastery
+1134985,0,24,,,12,Mastery
+1134986,0,12,,,6,Mastery
+1134986,1,12,,,6,Mastery
+1134987,0,16,,,8,Mastery
+1134987,1,10,,,5,Mastery
+1134989,0,-6,,,-3,Mastery
+1134989,1,24,,,12,Mastery
+1134990,0,8,,,4,Mastery
+1134990,1,-8,,,-4,Mastery
+1134991,0,8,,,4,Mastery
+1134991,1,8,,,4,Mastery
+1134994,0,12,,,6,Mastery
+1134994,1,6,,,3,Mastery
+1134996,0,24,,,12,Mastery
+1134996,1,-6,,,-3,Mastery
+1572216,0,180,,,60,Ambidextrous

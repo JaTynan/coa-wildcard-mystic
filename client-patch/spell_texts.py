@@ -1123,3 +1123,29 @@ def improved_immolate_conflagrate(client_text):
 
 TEXTS[1157520] = {187: wrecking_crew_buff}
 TEXTS[1117834] = {170: improved_immolate_conflagrate}
+
+# Balance pass, 26 Dec 2026 (James approved the list from the combat sim). Numbers the tooltips spell out themselves; the ones
+# they read from the spell follow spell-tuning.csv (tuning.py). Server side: sql/enchants/496-balance-numbers.sql.
+def swap(old, new):
+    return lambda client_text: replace_once(client_text, old, new)
+
+
+# The elemental Smashes take Thunder Clap's 12% of attack power, on every rank.
+SMASHES = [*range(907380, 907389), *range(907400, 907409), *range(907420, 907429), *range(907440, 907449),
+           *range(907460, 907469), *range(907480, 907489)]
+TEXTS.update({spell: {170: swap('dealing $s1 ', 'dealing ${$m1+$AP*0.12} ')} for spell in SMASHES})
+TEXTS.update({spell: {170: swap('$AP*0.5', '$AP*0.25')} for spell in range(289090, 289096)})  # Fracture
+TEXTS.update({spell: {170: swap('$AP*0.3+$SP*0.3', '$AP*0.45+$SP*0.45')} for spell in range(280230, 280235)})  # Sever
+TEXTS[272624] = {170: swap('0.0935', '0.04675')}  # Molten Earth
+TEXTS[270766] = {170: swap('have a chance', 'have a 15% chance')}  # Purification By Light
+# The worldforged Rare "Power" buffs count double (patches/G2-spell-tuning.ps1).
+for power, edits in {781000: [('Grants 10', 'Grants 20'), ('${1*$PL}', '${2*$PL}')],
+                     781300: [('4% base', '8% base'), ('0.4*1', '0.8*1')],
+                     781600: [('1.7*1', '3.4*1'), ('0.3*1', '0.6*1')],
+                     781900: [('by 2%', 'by 4%')], 782200: [('by 3%', 'by 6%')], 782500: [('by 3%', 'by 6%')],
+                     782800: [('by 2%', 'by 4%')], 783100: [('by 3%', 'by 6%'), ('by 2%', 'by 4%')]}.items():
+    def doubled(client_text, edits=edits):
+        for old, new in edits:
+            client_text = replace_once(client_text, old, new)
+        return client_text
+    TEXTS[power] = {170: doubled}
