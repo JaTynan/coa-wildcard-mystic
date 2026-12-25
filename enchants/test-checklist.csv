@@ -2793,3 +2793,4 @@ audit,919572,Improved Mend Pet,1175790,probably already works,.aura 919572; chec
 491,1588250,Inferno,,data,.learn 284833; Hellfire beside several dummies,with the build the extra explosion (Hellfire Effect) hits for half of the Hellfire hit or a little less; before it a little more,
 491,910300,Flamethirst,,data,with Bloodsurge: use Flamethirst while its buff is up,"the cast is free, the buff goes and Flamethirst has no cooldown",
 491,282063,Desperation,,code,.learn 282063; at low health use Flamethirst on a dummy,"a second strike follows, larger the lower your health",
+491,81503,Desperation,,code,with the Epic enchant on; at low health use Flamethirst on a dummy,"Flamethirst hits harder the lower your health, up to 33%",
