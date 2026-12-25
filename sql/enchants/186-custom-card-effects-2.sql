@@ -11,7 +11,8 @@
 -- cast to grant Missile Barrage if you know the talent; Arcane Explosion a second explosion and a Missile Barrage charge
 -- if you know the talent.
 -- Assumptions: "Sanctity of Battle now also affects Arcane Mage spells" is not required (the card works without the
--- paladin talent); the tooltip's Seal of Arcane Wrath line and the Synchronize note are left out.
+-- paladin talent). The tooltip's Seal of Arcane Wrath line is in file 495. Synchronize keeps its own cooldown: the
+-- scripts name Arcane Missiles only.
 --
 -- Arcanesworn 277850 (Epic). Crusader Strike and Divine Storm use up Missile Barrage to strike with Arcanesworn
 -- (277851, 75% off-hand weapon damage as Arcane to up to 3 enemies) and take 10 sec off Avenging Wrath and 4 sec off
