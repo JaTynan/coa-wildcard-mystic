@@ -1,7 +1,8 @@
 # Mending Tide (talent 36577, 272657, and Mystic Enchant 1692593; 25 Dec 2026): its heal (Mending Tides, 272661) gives
 # 60% less. James's call: the combat sim had Restoration Shaman about 40% above the other healers, a third of its group
 # healing from this talent. The spell and attack power share is cut in sql/enchants/367-review-batch49.sql, the tooltip in
-# client-patch/spell_texts.py. The Legendary enchant 965309 heals with its own spell (944826) and keeps its strength.
+# client-patch/spell_texts.py. The Legendary enchants of the same name, 965309 (heal 944826) and the Reborn 1570865 (heal
+# 1570867), have their own heals and keep their strength.
 # No setting. Run by the build from the workspace root, after 55-talent-fixes.ps1. Throws if an anchor is gone.
 # Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'

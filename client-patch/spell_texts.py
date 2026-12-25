@@ -236,7 +236,7 @@ def seed_buff(spell, limit):
 TEXTS.update({spell: {170: seed_text(limit), 187: seed_buff(spell, limit)} for spell, limit in SEED_LIMITS.items()})
 
 # Mending Tide's aura (James, 25 Dec 2026): the heal is 40% of its original number (patches/F5-mending-tide-cut.ps1).
-# The buff's own text left out the level and the power shares; it shows the same number now.
+# The buff's own text left out the level and the power shares; it names them now.
 MENDING_TIDE_HEAL = '(($PL-19)*3.16+$272661m1)+($BH*0.02413)+($AP*0.005)'
 MENDING_TIDE_CUT = f'${{({MENDING_TIDE_HEAL})*0.4}}'
 TEXTS[272658] = {170: lambda client_text: replace_once(client_text, f'${{{MENDING_TIDE_HEAL}}}', MENDING_TIDE_CUT),
