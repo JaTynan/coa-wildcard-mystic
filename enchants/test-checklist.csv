@@ -2811,3 +2811,5 @@ F7,965309,Mending Tide,1178490,code,with the Mending Tide talent and the Legenda
 493,979748,One With The Light,1178745,standard,with the Legendary on: use Divine Storm on three or more target dummies and read the combat log,"one Holy burst for each Divine Storm, one hit on each dummy",
 F8,965476,Blessing of the Divines,1178522,code,with the Legendary on: heal a group for a minute and read the combat log,"at most one blessing a second, and a Circle of Healing from it does not bring another",
 F9,850193,Build: Spider Bomb,405023,code,with the ability known at level 60: send ten Spider Bombs at one target dummy,the hits are close to each other instead of up to 310 apart (before resists and crits),
+494,979187,Wind Slam,132385,standard,with a Windfury weapon and the enchant on: hit two target dummies until the Wind Slam buff shows and use Slam twice,"one extra slam on both dummies from the first Slam, the buff goes, and the second Slam does nothing extra",
+G0,81160,TIMBERRR,1175952,code,with Force of Nature known: summon treants on a target dummy without and then with the enchant,"six treants instead of three, and each hit is about 20% smaller",

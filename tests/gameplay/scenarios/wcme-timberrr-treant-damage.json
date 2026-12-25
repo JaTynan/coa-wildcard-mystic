@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "name": "TIMBERRR's treants deal 20% less damage (patch G0)",
+  "contract": "With TIMBERRR (Epic, 81160) Call Fungarians summons six Fungarians that deal 20% less damage each: 1.6 times the damage of three without the enchant, not twice.",
+  "timeout_ms": 120000,
+  "players": [
+    {
+      "id": "druid",
+      "race": 4,
+      "class": 11,
+      "level": 60,
+      "spell_hit_rating": 10000,
+      "melee_hit_rating": 10000,
+      "expertise_rating": 10000
+    }
+  ],
+  "creatures": [
+    {
+      "id": "enemy1",
+      "owner": "druid",
+      "entry": 36,
+      "level": 60,
+      "health": 10000000,
+      "distance": 2
+    }
+  ],
+  "steps": [
+    {
+      "action": "wait",
+      "ms": 5000
+    },
+    {
+      "action": "learn",
+      "actor": "druid",
+      "spell": 281618
+    },
+    {
+      "action": "cast",
+      "actor": "druid",
+      "spell": 281618,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: three Fungarians",
+      "actor": "druid",
+      "metric": "owned_creature_count",
+      "equals": 3,
+      "entry": 43286
+    },
+    {
+      "action": "wait",
+      "ms": 33000
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: they are gone",
+      "actor": "druid",
+      "metric": "owned_creature_count",
+      "equals": 0,
+      "entry": 43286
+    },
+    {
+      "action": "snapshot",
+      "actor": "druid",
+      "metric": "owned_creature_damage_total",
+      "save_as": "three",
+      "entry": 43286
+    },
+    {
+      "action": "learn",
+      "actor": "druid",
+      "spell": 81160
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: enchant active",
+      "actor": "druid",
+      "metric": "aura",
+      "spell": 81160,
+      "equals": 1,
+      "within_ms": 2000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "druid",
+      "spell": 281618
+    },
+    {
+      "action": "cast",
+      "actor": "druid",
+      "spell": 281618,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: six Fungarians",
+      "actor": "druid",
+      "metric": "owned_creature_count",
+      "equals": 6,
+      "entry": 43286
+    },
+    {
+      "action": "wait",
+      "ms": 33000
+    },
+    {
+      "action": "assert",
+      "label": "six at 80% deal 1.6 times three",
+      "actor": "druid",
+      "metric": "owned_creature_damage_total",
+      "relative_to": "three",
+      "ratio_to": "three",
+      "min": 1.45,
+      "max": 1.75,
+      "entry": 43286
+    }
+  ]
+}
