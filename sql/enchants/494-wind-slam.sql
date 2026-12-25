@@ -1,7 +1,7 @@
 -- Wind Slam (Epic 979187, 25 Dec 2026, found by the combat sim). Paraphrased.
 -- A Windfury hit grants a buff (979188) that your next Slam, Judgement, Shield Slam or Shield of Righteousness uses up to
 -- hit the enemies around you. The core has no rule for that buff: every weapon ability set the slam off, for the whole
--- 45 seconds the buff lasts, and nothing used it up. Now, as the talent's buff works (284261, files 249 and 433):
+-- 45 seconds the buff lasts, and nothing used it up. Now, as the talent's buff is meant to work (284261, files 249 and 433):
 -- 1. Shield Slam or Shield of Righteousness uses it up and casts the slam that also slows attacks (979189).
 -- 2. Slam or a Judgement (all their versions) uses it up and casts the slam without the slow (979185).
 -- 3. The 10% more chance for Windfury comes with the enchant itself, as its text has it. It was on the buff's second
@@ -28,6 +28,6 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
     100, 0, '', '', '', '979188', '', 0, 0,
     'WCME: Wind Slam (Epic): Shield Slam or Shield of Righteousness uses the buff up: slam and slow'),
 (979188, 1, 200, 'direct_damage', 0,
-    '20187 20467 31804 31898 50782 50783 53726 53733 54158 115020 271905 272096 273533 275048 275052 275053 275054 275055 275056 275057 275058 277551 277857 288850 902139 902231 902232 902233 902234 902235 902236 902237 902238 903242 903243 903244 903245 903246 903247 954260 954426 975096 978826 978992 978993 978994 978995 978996 978997 978998 984296 984764 984765 984766 984767 984768 984769 984770 984771 1120187 1120467 1131804 1131898 1150782 1150783 1153726 1153733 1154158 1569424 1574554 1574555 1574556 1574557 1574558 1574559 1574560 1574561 1579334',
+    '20187 20467 31804 31898 50782 50783 53726 53733 54158 271905 272096 275048 275052 275053 275054 275055 275056 275057 275058 277551 277857 288850 902139 902231 902232 902233 902234 902235 902236 902237 902238 903242 903243 903244 903245 903246 903247 954260 954426 975096 978826 978992 978993 978994 978995 978996 978997 978998 984296 984764 984765 984766 984767 984768 984769 984770 984771 1120187 1120467 1131804 1131898 1150782 1150783 1153726 1153733 1154158 1569424 1574554 1574555 1574556 1574557 1574558 1574559 1574560 1574561 1579334',
     100, 0, '', '', '', '979188', '', 0, 0,
     'WCME: Wind Slam (Epic): Slam or a Judgement uses the buff up: slam without the slow');

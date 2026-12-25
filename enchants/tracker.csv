@@ -6278,7 +6278,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 278650,Will of Pa'ku,Epic,202529,standard,,working (audit),,,,,
 274814,Wind Rager,Epic,201104,standard,,working (audit),,,,,
 979187,Wind Slam,Epic,132385,standard,,unverified,"25 Dec: the buff is used up by the next Slam, Judgement, Shield Slam or Shield of Righteousness (every ability set it off); 10% Windfury chance always on",,494-wind-slam.sql,,
-284260,Wind Slam,Epic,202157,standard,,working (audit),,,,,
+284260,Wind Slam,Epic,202157,standard,,partly working,"25 Dec: its buff (284261) is not used up, seen in the code: a rule that names its own spell skips that step",,,,
 1398194,Windwalk Totem,Artifact,200090,teaches-ok,,working (audit),,,,,
 1580539,Wingman,Epic,201097,scripted,,unverified,review batch 92: now works with the normal Challenging Shout (1161),,410-review-batch92.sql; patches/55-talent-fixes.ps1,,
 281660,Wingman,Epic,201953,scripted,,working (audit),,,,,
