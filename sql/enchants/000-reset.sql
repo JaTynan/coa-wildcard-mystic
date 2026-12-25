@@ -1186,3 +1186,6 @@ CREATE TABLE IF NOT EXISTS `wcme_spell_tuning` (
     `spell` INT UNSIGNED NOT NULL, `effect` TINYINT UNSIGNED NOT NULL, `points` INT NULL, `roll` INT NULL,
     `per_level` FLOAT NULL, PRIMARY KEY (`spell`, `effect`));
 DELETE FROM `wcme_spell_tuning`;
+-- One Missile Barrage at a time (file 496).
+DELETE FROM `spell_group` WHERE `id` = 2191891;
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` = 2191891;

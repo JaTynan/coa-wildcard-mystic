@@ -7,7 +7,7 @@
 #   and 150% against monsters): its missiles now come faster as well.
 # - Arcane Crusade's faster Arcane Missiles work: the enchant's modifiers had the Paladin class, where the same flag is
 #   Hammer of Justice. They are Mage now, and the channel is 25% shorter (the table; 45% before).
-# - A periodic effect never ticks more often than every 100 ms because of modifiers. Two Missile Barrage buffs and any
+# - Modifiers can't take the time between ticks of a periodic effect below 100 ms. Two Missile Barrage buffs and any
 #   percentage took Arcane Missiles below zero, and the world thread then ticked for ever (seen in the sim, 26 Dec).
 # No setting: an empty table changes nothing. Run by the build from the workspace root, after G1. Throws if an anchor is
 # gone. Listed in CHANGES.md.
@@ -88,7 +88,7 @@ Edit-Core 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp' @'
             modOwner->ApplySpellMod(GetId(), SPELLMOD_ACTIVATION_TIME, m_amplitude);
 '@ @'
         // Apply periodic time mod
-        int32 const wcmeLeast = std::min(m_amplitude, 100); // Wildcard: at zero or below, Update() would never end
+        int32 const wcmeLeast = std::min(m_amplitude, 100); // Wildcard: below zero, Update() would never end
         if (modOwner)
             modOwner->ApplySpellMod(GetId(), SPELLMOD_ACTIVATION_TIME, m_amplitude);
         m_amplitude = std::max(m_amplitude, wcmeLeast);

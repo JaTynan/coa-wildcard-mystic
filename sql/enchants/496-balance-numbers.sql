@@ -1844,3 +1844,10 @@ INSERT INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`, `kind
     '1105145 1108416 1108417 1110211 1110212 1125345 1127075 1138699 1138704 1142843 1142846'),
     '', '', 0, '', 30, 1,
     'WCME: Arcane Crusade: Seal of Arcane Wrath while channeling Arcane Missiles, 30% more');
+-- Missile Barrage: one buff at a time. The stock buff (44401) and the CoA copies (1144401, 1244401) added up: together they
+-- took off all of Arcane Missiles' channel, so it ended at once without a missile.
+DELETE FROM `spell_group` WHERE `id` = 2191891;
+INSERT INTO `spell_group` (`id`, `spell_id`) VALUES (2191891, 44401), (2191891, 1144401), (2191891, 1244401);
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` = 2191891;
+INSERT INTO `spell_group_stack_rules` (`group_id`, `stack_rule`, `description`) VALUES
+(2191891, 1, 'WCME: one Missile Barrage at a time');
