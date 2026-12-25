@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "name": "Only the strongest Mending Tide heals (patch F7)",
+  "contract": "With the Mending Tide talent (272657) alone, Riptide starts the talent's Mending Tides (heal 272661). With the Legendary Mending Tide (965309) as well, only the Legendary's heal (944826) runs.",
+  "timeout_ms": 60000,
+  "players": [
+    {
+      "id": "shaman",
+      "race": 1,
+      "class": 7,
+      "level": 60,
+      "spell_hit_rating": 10000,
+      "melee_hit_rating": 10000,
+      "expertise_rating": 10000
+    }
+  ],
+  "creatures": [],
+  "steps": [
+    {
+      "action": "wait",
+      "ms": 5000
+    },
+    {
+      "action": "learn",
+      "actor": "shaman",
+      "spell": 61295
+    },
+    {
+      "action": "learn",
+      "actor": "shaman",
+      "spell": 272657
+    },
+    {
+      "action": "cast",
+      "actor": "shaman",
+      "spell": 61295,
+      "target": "shaman"
+    },
+    {
+      "action": "wait",
+      "ms": 7500
+    },
+    {
+      "action": "assert",
+      "label": "the talent heals on its own",
+      "actor": "shaman",
+      "metric": "spell_heal_count",
+      "spell": 272661,
+      "target": "shaman",
+      "min": 2
+    },
+    {
+      "action": "snapshot",
+      "actor": "shaman",
+      "metric": "spell_heal_count",
+      "spell": 272661,
+      "target": "shaman",
+      "save_as": "talent"
+    },
+    {
+      "action": "learn",
+      "actor": "shaman",
+      "spell": 965309
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: Legendary active",
+      "actor": "shaman",
+      "metric": "aura",
+      "spell": 965309,
+      "equals": 1,
+      "within_ms": 2000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "shaman",
+      "spell": 61295
+    },
+    {
+      "action": "cast",
+      "actor": "shaman",
+      "spell": 61295,
+      "target": "shaman"
+    },
+    {
+      "action": "wait",
+      "ms": 7500
+    },
+    {
+      "action": "assert",
+      "label": "the Legendary heals",
+      "actor": "shaman",
+      "metric": "spell_heal_count",
+      "spell": 944826,
+      "target": "shaman",
+      "min": 2
+    },
+    {
+      "action": "assert",
+      "label": "the talent rests",
+      "actor": "shaman",
+      "metric": "spell_heal_count",
+      "spell": 272661,
+      "target": "shaman",
+      "relative_to": "talent",
+      "equals": 0
+    }
+  ]
+}

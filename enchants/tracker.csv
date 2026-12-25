@@ -2325,7 +2325,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1353661,Blessed Hands,Rare,1013953,standard,,working (audit),,,,,
 1571655,Blessed Vengeance,Rare,1013905,standard,,working (audit),,,,,
 1571465,Blessing of the Divines,Legendary,200593,scripted,,working (audit),,,,,
-965476,Blessing of the Divines,Legendary,1178522,standard,,working (audit),,,,,
+965476,Blessing of the Divines,Legendary,1178522,standard,,unverified,"25 Dec: at most one blessing a second, never from its own Circle of Healing (patch F8)",,493-tide-light-blessing.sql,,
 282040,Blind Rage,Uncommon,202011,standard,,working (audit),,,,,
 852270,Blind Revenge,Rare,404730,teaches-ok,,unverified,,,435-review-batch115.sql,,review batch 115: taught Blind Revenge scales by combo points (needs the build); Revenge enchants count it
 100009,Blink,Uncommon,1178250,standard,,unverified,,,460-review-batch140.sql,,"review batch 140: It teaches Blink while equipped. Before, it did nothing useful."
@@ -4769,9 +4769,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1314777,Meditation,Rare,1013690,standard,,working (audit),,,,,
 852389,Megafrost,Rare,404849,teaches-ok,,working (audit),,,,,
 285427,Melting Core,Epic,202274,standard,,working (audit),,,,,
-272657,Mending Tide,Epic,200870,standard,,unverified,"review batch 49: Mending Tides heal takes the text's SP and AP share; with the build each pulse heals its holder and the 5 nearest allies; 25 Dec: heals for 60% less (James, patch F5)",,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
-965309,Mending Tide,Legendary,1178490,standard,,unverified,review batch 49: CoA Chain Heal ranks keep Riptide too; with the build any learnable Improved Chain Heal rank arms the next Chain Heal (Mastery of the Tides on the shaman),,367-review-batch49.sql; patches/55-talent-fixes.ps1,,
-1570865,Mending Tide,Legendary,200565,standard,,working (audit),,,,,
+272657,Mending Tide,Epic,200870,standard,,unverified,"review batch 49: Mending Tides heal takes the text's SP and AP share; with the build each pulse heals its holder and the 5 nearest allies; 25 Dec: heals for 60% less (James, patch F5); 25 Dec: rests while the Legendary is active (James, patch F7)",,367-review-batch49.sql; patches/55-talent-fixes.ps1; 493-tide-light-blessing.sql,,
+965309,Mending Tide,Legendary,1178490,standard,,unverified,"review batch 49: CoA Chain Heal ranks keep Riptide too; with the build any learnable Improved Chain Heal rank arms the next Chain Heal (Mastery of the Tides on the shaman); 25 Dec: the talent and the Reborn version rest while it is active (James, patch F7)",,367-review-batch49.sql; patches/55-talent-fixes.ps1; 493-tide-light-blessing.sql,,
+1570865,Mending Tide,Legendary,200565,standard,,unverified,"25 Dec: rests while the Legendary 965309 is active (James, patch F7)",,493-tide-light-blessing.sql,,
 914520,Mental Agility,Rare,1175707,standard,,unverified,,,467-review-batch147.sql,,"review batch 147: review batch 147: every instant Priest spell, with the build"
 1314781,Mental Agility,Rare,1013691,standard,,unverified,,,467-review-batch147.sql,,"review batch 147: review batch 147: every instant spell, not only Priest ones"
 84563,Mental Gymnastics,Rare,1176146,standard,,working (audit),,,,,
@@ -4994,7 +4994,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84368,On the Hunt,Epic,1176084,standard,,unverified,,,457-review-batch137.sql,,review batch 137: review batch 137: Mend Pet now gives the pet its damage buff
 81292,One With The Hunt,Epic,1175995,standard,,working (audit),,,,,
 275358,One With The Light,Epic,201176,standard,,working (audit),,,,,
-979748,One With The Light,Legendary,1178745,standard,,working (audit),,,,,
+979748,One With The Light,Legendary,1178745,standard,,unverified,25 Dec: one Holy burst per Divine Storm,,493-tide-light-blessing.sql,,
 1575034,One With The Light,Legendary,201436,standard,,working (audit),,,,,
 911165,One with the Forest,Epic,1178413,standard,,working (audit),,,,,
 1583876,One with the Forest,Epic,201052,standard,,working (audit),,,,,
