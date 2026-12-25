@@ -51,7 +51,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118288,Glyph of Voidwalker,Uncommon,202741,needs-code,modifier on a placeholder,live,linked to working twin,56247,001-twin-links.sql,,
 977745,Harnessed Energy,Epic,1178619,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",283730,004-twin-links-dedup.sql,,
 983065,Hellish Pursuit,Epic,132645,needs-code,modifier on a placeholder,unverified,own effect; no longer linked to its twin,,442-review-batch122.sql,,"review batch 122: no longer linked to 285100; Fire pulses while Burning Rush is up, 20.5 sec off per pulse that hits (file 442)"
-272427,Ice Barrage,Epic,200841,needs-code,modifier on a placeholder,unverified,"review batch 27: own Icicle script (Cone of Cold, Deep Freeze damage, Frostbolt, Frostfire Bolt, Ray of Frost; Ice Lance launches them); twin link 1570523 removed; needs the build",,003-twin-links-close.sql; 346-review-batch27.sql; patches/55-talent-fixes.ps1,,
+272427,Ice Barrage,Epic,200841,needs-code,modifier on a placeholder,unverified,"review batch 27: own Icicle script (Cone of Cold, Deep Freeze damage, Frostbolt, Frostfire Bolt, Ray of Frost; Ice Lance launches them); twin link 1570523 removed; needs the build; 25 Dec: Icicles count the level once (patch F9)",,003-twin-links-close.sql; 346-review-batch27.sql; patches/55-talent-fixes.ps1; patches/F9-level-added-twice.ps1,,
 84659,Icy Conjuror,Epic,1176202,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 84617,Immoral Rites,Epic,1176181,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 965910,Improved Shadow Bolt,Rare,1178535,needs-code,modifier on a placeholder,unverified,review batch 75: gives its own 2% Shadow Bolt damage again; link to 1317803 (10% and a crit debuff its text does not have) removed,1317803,393-review-batch75.sql,,
@@ -136,7 +136,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118009,Glyph of Rejuvenation,Uncommon,403539,needs-code,proc on a placeholder,live,linked to working twin,54754,001-twin-links.sql,,
 56842,Glyph of Trueshot Aura,Rare,554155,needs-code,proc on a placeholder,unverified,own effect; no longer linked to its twin,,458-review-batch138.sql,,"review batch 138: review batch 138: own effect only, no twin"
 977925,Growing Corruption,Epic,1178655,needs-code,proc on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",283922,004-twin-links-dedup.sql,,
-965294,Ice Barrage,Legendary,1178482,needs-code,proc on a placeholder,live,linked to working twin,1570523,003-twin-links-close.sql,,
+965294,Ice Barrage,Legendary,1178482,needs-code,proc on a placeholder,live,linked to working twin; 25 Dec: Icicles count the level once (patch F9),1570523,003-twin-links-close.sql; patches/F9-level-added-twice.ps1,,
 81145,Inferno,Epic,1175945,needs-code,proc on a placeholder,live,linked to working twin; the explosion no longer counts spell power twice (file 491); half of the hit with patch F1 (needs build),1588250,003-twin-links-close.sql,,tooltip shows twin text (checked 2026-10-31); behaviour not tested yet
 913976,Initiative,Rare,1175695,needs-code,proc on a placeholder,unverified,own effect; no longer linked to its twin,,472-review-batch152.sql,,"review batch 152: review batch 152: own effect at 33%, no longer the twin's 100%"
 272282,Nature's Fervor,Epic,200829,needs-code,proc on a placeholder,unverified,"review batch 27: Lacerate at full stacks gives the buff; next Mangle (Bear) cuts armor, Faerie Fire (Feral) gives you 10% less physical damage taken, next Lacerate empowered; wrong twin link 1570238 removed; needs the build",,003-twin-links-close.sql; 346-review-batch27.sql; patches/55-talent-fixes.ps1,,
@@ -422,7 +422,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1318372,Improved Drain Soul,Rare,1013784,needs-code,modifier on a placeholder,unverified,,,423-review-batch104.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 104: mana on the kill and the full threat cut"
 919572,Improved Mend Pet,Rare,1175790,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 84374,Indomitable,Epic,1176087,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-954044,Locust Ranger,Legendary,1178433,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+954044,Locust Ranger,Legendary,1178433,needs-code,modifier on a placeholder,partly working,25 Dec: no level damage on top of the finished amount (patch F9),,patches/F9-level-added-twice.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1180030,Lone Wolf,Epic,200708,needs-code,modifier on a placeholder,partly working,stray threat data that did nothing in play is off (file 492),,492-enchant-class-slips.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1574368,Mastery of the Tide,Epic,200700,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81418,Mystic Companion,Epic,1176031,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -454,7 +454,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81297,Mending Hands,Epic,1175997,needs-code,other placeholder,unverified,review batch 89: allies get the mana too,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 281724,Mending Hands,Epic,201957,needs-code,other placeholder,unverified,review batch 89: allies get the mana too,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 280325,Raging Zephyr,Epic,405114,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-990055,Snowblind,Legendary,1178946,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+990055,Snowblind,Legendary,1178946,needs-code,other placeholder,partly working,25 Dec: no level damage on top of the finished amount (patch F9),,patches/F9-level-added-twice.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81398,Soul Siphoner,Epic,1176020,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 902137,Zandalari Windreaver,Legendary,200014,needs-code,other placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1589466,Adrenaline Junkie,Epic,201385,needs-code,proc on a placeholder,unverified,,,471-review-batch151.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 151: old partly working entry was out of date: working by code reading since file 048 (20% per combo point, 12 sec off Adrenaline Rush, no global cooldown); seen in review batch 151"
@@ -510,7 +510,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 918213,Improved Drain Soul,Rare,1175768,needs-code,leftover,unverified,,,423-review-batch104.sql; patches/55-talent-fixes.ps1,,review batch 104: 7% mana on the kill
 277460,Physics in Practice,Epic,202317,needs-code,leftover,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: already works, Sprint raises Deadly Throw and Shuriken Toss damage; not tested in game"
 100076,Poison Potion,Uncommon,1178252,needs-code,leftover,broken,,,,,
-984696,Saber Fangs,Epic,200643,needs-code,leftover,broken,,,,,
+984696,Saber Fangs,Epic,200643,needs-code,leftover,broken,25 Dec: no level damage on top of the finished amount (patch F9),,patches/F9-level-added-twice.ps1,,
 81102,Social Distancing,Legendary,1175930,needs-code,leftover,broken,,,,,
 81301,Aggravated Burns,Rare,1176001,needs-code,modifier on a placeholder,broken,,,,,
 902185,Apostle of Eredath,Legendary,200638,needs-code,modifier on a placeholder,broken,,,,,
@@ -618,7 +618,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1181290,Soul Restoration,Epic,200153,needs-code,modifier on a placeholder,broken,,,,,
 282213,Soul Restoration,Epic,202031,needs-code,modifier on a placeholder,broken,,,,,
 81186,Spectre,Epic,1175960,needs-code,modifier on a placeholder,unverified,,,461-review-batch141.sql,,"review batch 141: Has worked since the first Epic batch (wcme_epic_batch1_hooks): 10% more periodic damage while stealthed. With the build healing over time is no longer raised. The ""broken"" line was out of date."
-986162,Steward of Eternity,Legendary,134881,needs-code,modifier on a placeholder,broken,,,,,
+986162,Steward of Eternity,Legendary,134881,needs-code,modifier on a placeholder,broken,25 Dec: no level damage on top of the finished amount (patch F9),,patches/F9-level-added-twice.ps1,,
 985092,Stormforged Weapon,Rare,1178921,needs-code,modifier on a placeholder,broken,,,,,
 299180,Tempered by Chaos,Epic,404186,needs-code,modifier on a placeholder,unverified,review batch 91: review batch 91: counts only a Molten Core charge really used up (build),,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 977972,Temporal Shift,Legendary,1178666,needs-code,modifier on a placeholder,broken,,,,,
@@ -693,7 +693,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 902122,Verdant Convergence,Legendary,133381,needs-code,other placeholder,broken,,,,,
 954626,Void Teleportation,Epic,1234982,needs-code,other placeholder,broken,,,,,
 982206,Warbreaker,Epic,132399,needs-code,other placeholder,unverified,,,482-enchant-know-first-2.sql,,teaches its spell only while you know Colossus Smash (24 Dec 2026)
-997113,Warden of Demonreach,Legendary,132687,needs-code,other placeholder,broken,,,,,
+997113,Warden of Demonreach,Legendary,132687,needs-code,other placeholder,broken,25 Dec: no level damage on top of the finished amount (patch F9),,patches/F9-level-added-twice.ps1,,
 978202,White Walker,Legendary,1178673,needs-code,other placeholder,unverified,,,444-review-batch124.sql,,review batch 124: Howl of Winter stacks now raise Deep Freeze
 982476,You're a Solid Crate,Epic,132433,needs-code,other placeholder,unverified,,,482-enchant-know-first-2.sql,,teaches its spell only while you know Stealth (24 Dec 2026)
 285279,Adrenaline Junkie,Uncommon,202281,needs-code,proc on a placeholder,unverified,,,471-review-batch151.sql,,"review batch 151: old broken entry was out of date: working by code reading since file 329 (4% per combo point, 6 sec off Adrenaline Rush); seen in review batch 151"
@@ -774,7 +774,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1398188,Blinding Light,Artifact,200084,teaches-needs-code,teaches a broken spell,broken,,,,,
 852283,Blurred Blade,Rare,404743,teaches-needs-code,teaches a broken spell,broken,,,,,
 850194,Build: Firepot Drone,Epic,405024,teaches-needs-code,teaches a broken spell,unverified,"teaches 289190, which works for a Hero since review batch 15 (+ charges, finish); needs the build and client patch",,332-review-batch15.sql; 334-review-batch15-finish.sql; patches/55-talent-fixes.ps1,,
-850193,Build: Spider Bomb,Epic,405023,teaches-needs-code,teaches a broken spell,broken,,,,,
+850193,Build: Spider Bomb,Epic,405023,teaches-needs-code,teaches a broken spell,broken,25 Dec: no level damage on top of the finished amount (patch F9),,patches/F9-level-added-twice.ps1,,
 852159,Burning Execution,Rare,404619,teaches-needs-code,teaches a broken spell,broken,,,,,
 1398212,Burning Rush,Artifact,200112,teaches-needs-code,teaches a broken spell,broken,held in review batch 21: Fire-while-moving needs a client patch design; the health drain is not built,,,,
 986100,Calibrate Aim,Epic,132663,teaches-needs-code,teaches a broken spell,unverified,review batch 73: a Shot started in the middle third of the channel gives Calibrated; the gauge climbs again (needs the build),,391-review-batch73.sql,,
@@ -2403,7 +2403,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982032,Broil,Rare,1178803,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 1180980,Brutal Execution,Epic,201579,standard,,working (audit),,,,,
 850182,Build: Oil-Spill Pylon,Epic,405091,teaches-ok,,working (audit),,,,,
-850195,Build: Spider Bomb Factory,Epic,405095,teaches-ok,,working (audit),,,,,
+850195,Build: Spider Bomb Factory,Epic,405095,teaches-ok,,unverified,25 Dec: no level damage on top of the finished amount (patch F9),,patches/F9-level-added-twice.ps1,,
 272133,Bullseye!,Epic,200793,standard,,working (audit),,,,,
 1590962,Bulwark,Legendary,200240,teaches-ok,,working (audit),,,,,
 852245,Bulwark,Rare,404705,teaches-ok,,working (audit),,,,,
@@ -2448,7 +2448,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 284380,Centered,Epic,202171,standard,,working (audit),,,,,
 982080,Chained Dragon,Rare,1178849,standard,,unverified,,,462-review-batch142.sql,,review batch 142: did nothing before; works now
 982152,Chained in Fear,Rare,1178915,standard,,working (audit),,,,,
-986000,Champion of Justice,Legendary,1178922,teaches-ok,,working (audit),,,,,
+986000,Champion of Justice,Legendary,1178922,teaches-ok,,unverified,25 Dec: no level damage on top of the finished amount (patch F9),,patches/F9-level-added-twice.ps1,,
 852448,Champion's Spear,Rare,404908,teaches-ok,,working (audit),,,,,
 979792,Channeled Rage,Epic,1178764,standard,,unverified,,,450-review-batch130.sql,,"review batch 130: was dead, all parts work now"
 1581729,Chaos Manifesting,Epic,201136,scripted,,working (audit),,,,,
@@ -3201,7 +3201,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 274673,Elemental Assassin,Epic,201095,standard,,unverified,review batch 47: the Shock buff is used up by the Shock it empowers; 80% per stack against players; needs the build for the PvP part,,365-review-batch47.sql; patches/55-talent-fixes.ps1; 449-review-batch129.sql,,review batch 129: review batch 129: counts Syndicate Sniper Shot as Ambush
 1398213,Elemental Blast,Epic,201488,teaches-ok,,unverified,,,424-review-batch105.sql,,review batch 105: the taught copy has its buff script
 965240,Elemental Boon,Uncommon,1178467,standard,,working (audit),,,,,
-274681,Elemental Daggers,Epic,201096,standard,,unverified,"review batch 47: each Shock grants its own dagger (main-hand dagger), dagger bonuses vs monsters and players, all-three burst on Backstab/Ambush; burst needs the build",,365-review-batch47.sql; patches/55-talent-fixes.ps1,,
+274681,Elemental Daggers,Epic,201096,standard,,unverified,"review batch 47: each Shock grants its own dagger (main-hand dagger), dagger bonuses vs monsters and players, all-three burst on Backstab/Ambush; burst needs the build; 25 Dec: no level damage on top of the finished amount (patch F9)",,365-review-batch47.sql; patches/55-talent-fixes.ps1; patches/F9-level-added-twice.ps1,,
 274730,Elemental Destruction,Epic,201103,standard,,working (audit),,,,,
 929179,Elemental Devastation,Rare,1175815,standard,,unverified,,,473-review-batch153.sql,,review batch 153: Raises the CoA talent's bonus too
 1329180,Elemental Devastation,Rare,1013858,standard,,unverified,,,473-review-batch153.sql,,review batch 153: Direct spell crits give the bonus
@@ -4396,7 +4396,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1569696,Hydromancer: Water Nova,Epic,201474,scripted,,working (audit),,,,,
 277612,I'm a Fan of Knives,Epic,202389,standard,,unverified,,,471-review-batch151.sql,,review batch 151: batch 151: one charge per throw
 852317,Ice Age,Rare,404777,teaches-ok,,working (audit),,,,,
-1570523,Ice Barrage,Legendary,200547,scripted,,working (audit),,,,,
+1570523,Ice Barrage,Legendary,200547,scripted,,unverified,25 Dec: Icicles count the level once (patch F9),,patches/F9-level-added-twice.ps1,,
 931670,Ice Floes,Rare,1175835,standard,,working (audit),,,,,
 1355094,Ice Floes,Rare,1013959,standard,,working (audit),,,,,
 1315047,Ice Shards,Rare,1013699,standard,,working (audit),,,,,
@@ -4571,7 +4571,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 277745,Inevitable Vengeance,Epic,202384,standard,,unverified,review batch 51 (Relentless Laceration's generic rule): with the build its periodic haste uses melee haste for Seal of Vengeance and Seal of Corruption damage over time,,276-wave2-data-15-spells.sql; patches/55-talent-fixes.ps1,,
 270362,Infecting Strikes,Uncommon,201409,standard,,unverified,,,444-review-batch124.sql,,review batch 124: review batch 124: elemental Mauls and Festering Strike infect
 1588250,Inferno,Epic,201072,scripted,,working (audit),review 25 Dec: the explosion no longer adds Hellfire's spell power share a second time; half of the hit with patch F1 (needs build),,491-double-spell-power.sql,,
-850213,Inferno Barrier,Epic,405210,teaches-ok,,unverified,"review batch 35: teaches Inferno Barrier, which now burns attackers on any direct hit plus 0.1 Spirit; needs the build",,354-review-batch35.sql; patches/55-talent-fixes.ps1,,
+850213,Inferno Barrier,Epic,405210,teaches-ok,,unverified,"review batch 35: teaches Inferno Barrier, which now burns attackers on any direct hit plus 0.1 Spirit; needs the build; 25 Dec: no level damage on top of the finished amount (patch F9)",,354-review-batch35.sql; patches/55-talent-fixes.ps1; patches/F9-level-added-twice.ps1,,
 270426,Infinite Burn,Epic,201414,standard,,unverified,,,437-review-batch117.sql; 444-review-batch124.sql,,"review batch 117: Pure Chaos Bolt, Chaos Burn, Scorched Earth and Perilous Pain count; needs the build; review batch 124: review batch 124: more Incinerate, Chaos Bolt and Immolate kin count; needs the build"
 979046,Infused Energy,Epic,132245,standard,,working (audit),,,,,
 1585312,Infused Gems,Epic,201235,scripted,,working (audit),,,,,

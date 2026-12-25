@@ -4,7 +4,8 @@
 # - Ice Prism Shatter (990057; Snowblind): 236 on top of your Cone of Cold damage.
 # - Spider Bomb Explosion (801982; Spider Bomb Factory and Build: Spider Bomb): 220 on top of the text's amount. The Tinker
 #   class casts it by its own numbers, so only our cast is corrected.
-# - Crusader's Justice (985974): 118 on top of the text's heal.
+# - Crusader's Justice (985974): 118 on top of the text's heal, and a roll of up to 24.
+# - Blessing of Creation (965479; Blessing of the Divines): 70 mana on top of 5 a level.
 # - Eternity's healing wave (986173; Steward of Eternity): 86, already counted in the wave.
 # - Toxic Surge (984674): 80. Icicle (830445): 69, already counted. Saber Fangs (984698): 59 a tick, already counted.
 #   Elemental Dagger (274670): 40 on top of its share of the hit. Lucifron's Rage from Inferno Barrier (524623): 14.
@@ -26,9 +27,15 @@ Edit-Core 'core/src/server/game/Spells/SpellInfoCorrections.cpp' @'
     {
 '@ @'
     // Wildcard: cast only with an amount that is already complete, so their level adds nothing.
-    ApplySpellFix({ 274670, 302048, 302049, 830445, 984674, 984698, 985974, 990057 }, [](SpellInfo* spellInfo)
+    ApplySpellFix({ 274670, 302048, 302049, 830445, 965479, 984674, 984698, 985974, 990057 }, [](SpellInfo* spellInfo)
     {
         spellInfo->Effects[EFFECT_0].RealPointsPerLevel = 0.0f;
+    });
+
+    // Wildcard: Crusader's Justice heals for its text's amount, the client's roll of up to 24 is not added.
+    ApplySpellFix({ 985974 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->Effects[EFFECT_0].DieSides = 1;
     });
 
     ApplySpellFix({ 45297, 45284 }, [](SpellInfo* spellInfo)
