@@ -30,15 +30,15 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
     ('spell_bonus_data', 1588346), ('spell_bonus_data', 984514), ('spell_bonus_data', 902187),
     ('spell_bonus_data', 1583721), ('spell_bonus_data', 1584423), ('spell_bonus_data', 1587733),
     ('spell_bonus_data', 1590292), ('spell_bonus_data', 1590293), ('spell_bonus_data', 930451),
-    ('spell_bonus_data', 1567159), ('spell_bonus_data', 1567169), ('spell_bonus_data', 1580666),
-    ('spell_bonus_data', 1590472), ('spell_bonus_data', 1568346), ('spell_bonus_data', 1587697),
+    ('spell_bonus_data', 1567159), ('spell_bonus_data', 1580666), ('spell_bonus_data', 1590472),
+    ('spell_bonus_data', 1568346), ('spell_bonus_data', 1587697),
     ('spell_proc', 84675), ('spell_proc', 84676), ('spell_proc', 414494), ('spell_proc', 414497), ('spell_proc', 81279),
     ('spell_dbc', 84676), ('spell_dbc', 414494);
 
 DELETE FROM `spell_bonus_data` WHERE `entry` IN
     (285085, 1588938, 285446, 1589811, 285149, 1589094, 284879, 284881, 286181, 286182, 286183, 286184, 286185,
     286186, 286187, 982744, 901081, 1588344, 1588346, 984514, 902187, 1583721, 1584423, 1587733, 1590292, 1590293,
-    930451, 1567159, 1567169, 1580666, 1590472, 1568346, 1587697);
+    930451, 1567159, 1580666, 1590472, 1568346, 1587697);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (285085, 0.33, 0, 0.21, 0, 'WCME: Stone Shard'),
 (1588938, 0.345, 0, 0.2242, 0, 'WCME: Stone Shard (CoA)'),
@@ -68,7 +68,6 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (1590293, 0, 0.3, 0, 0.195, 'WCME: Chaos Burn, each 3 sec'),
 (930451, 0.4, 0, 0.26, 0, 'WCME: Temporal Blast (enchant copy)'),
 (1567159, 0.3013, 0, 0.1958, 0, 'WCME: Holy Supernova (CoA)'),
-(1567169, 0.3787, 0, 0.076, 0, 'WCME: Holy Supernova healing (CoA)'),
 (1580666, 0.0965, 0, 0.0627, 0, 'WCME: Ice Age (CoA)'),
 (1590472, 0.18, 0.03, 0.18, 0.03, 'WCME: Lunar Aspiration (CoA)'),
 (1568346, 1.1, 0, 1.1, 0, 'WCME: Fel Strike (CoA)'),
