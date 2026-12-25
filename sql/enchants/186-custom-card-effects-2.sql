@@ -5,14 +5,12 @@
 --
 -- Arcane Crusade 277880 (Legendary). Its own two effects (a placeholder and a stray paladin trigger) become Arcane
 -- Missiles' faster channel: 44% shorter channel and 44% shorter time between missiles (the tooltip's "80% faster",
--- read as speed: 1 / 1.8), so the same missiles land sooner. Its class is Mage for that (26 Dec 2026): as Paladin the
--- same flag was Hammer of Justice, whose stun it shortened, and the missiles were no faster. The scripts add: Arcane Missiles 150% more damage (30%
+-- read as speed: 1 / 1.8), so the same missiles land sooner. The scripts add: Arcane Missiles 150% more damage (30%
 -- against players) and a 12 sec cooldown; Arcane Barrage 100% more damage (30% against players) and a 35% chance per
 -- cast to grant Missile Barrage if you know the talent; Arcane Explosion a second explosion and a Missile Barrage charge
 -- if you know the talent.
 -- Assumptions: "Sanctity of Battle now also affects Arcane Mage spells" is not required (the card works without the
--- paladin talent). The tooltip's Seal of Arcane Wrath line is in file 495. Synchronize keeps its own cooldown: the
--- scripts name Arcane Missiles only.
+-- paladin talent); the tooltip's Seal of Arcane Wrath line and the Synchronize note are left out.
 --
 -- Arcanesworn 277850 (Epic). Crusader Strike and Divine Storm use up Missile Barrage to strike with Arcanesworn
 -- (277851, 75% off-hand weapon damage as Arcane to up to 3 enemies) and take 10 sec off Avenging Wrath and 4 sec off
@@ -28,7 +26,7 @@
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_dbc', 277880);
 DELETE FROM `spell_dbc` WHERE `ID` = 277880;
 INSERT INTO `spell_dbc` VALUES
-(277880, 0, 0, 0, 2147484112, 0, 0, 67108864, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 100, 0, 0, 15, 15, 21, 0, 0, 0, 0, 0, 1, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 6, 0, 1, 1, 1, 0.0, 0.0, 0.0, -45, -45, -1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 108, 108, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 1, 19, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 2048, 0, 0, 2048, 0, 0, 0, 0, 0, 0, 0, 27701, 0, 0, 'Arcane Crusade', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
+(277880, 0, 0, 0, 2147484112, 0, 0, 67108864, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 100, 0, 0, 15, 15, 21, 0, 0, 0, 0, 0, 1, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 6, 0, 1, 1, 1, 0.0, 0.0, 0.0, -45, -45, -1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 108, 108, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 1, 19, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 2048, 0, 0, 2048, 0, 0, 0, 0, 0, 0, 0, 27701, 0, 0, 'Arcane Crusade', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
 INSERT INTO `wcme_enchant_override` (`enchant_spell`, `roll`, `comment`) VALUES
 (275462, 1, 'Arcane Divinity: its spell is a placeholder; spell_wcme_arcane_divinity (patch 55) does the work');
 DELETE FROM `spell_script_names` WHERE `ScriptName` IN ('spell_wcme_arcane_crusade_missiles', 'spell_wcme_arcane_crusade_channel',

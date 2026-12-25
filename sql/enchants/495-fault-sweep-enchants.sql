@@ -17,14 +17,11 @@
 --    Master Marksman (934485): 1% critical strike chance for everything. Now Steady, Aimed and Chimera Shot.
 --    Totem Master: Fire (1581586 here, 81445 in file 474): the flag of Fire Elemental Totem is also on the Water and
 --    Air ones. Patch 55 (batch 154) already finds every Fire totem, so the flag goes.
---    Arcane Crusade (277880) is in file 186; here only its missing clause: Seal of Arcane Wrath's hits gain the same
---    damage as Arcane Missiles (150%, 30% against players) while you channel them.
 -- Data only; read at server start. Safe to run again. Replayed on the test server, not tested in game.
 
 DELETE FROM `coa_mystic_enchant_bonus` WHERE `rule` = 240 AND `enchant_spell` IN
     (982103, 982105, 982106, 982108, 982121, 982122, 982123, 982124, 982125, 982127, 982128, 982132, 982134,
     982135, 982137, 982138, 982139, 982146, 982147, 982148, 982149, 982150, 982151, 982152);
-DELETE FROM `coa_mystic_enchant_bonus` WHERE `rule` IN (240, 241) AND `enchant_spell` = 277880;
 INSERT INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`, `kind`, `spells`, `school_mask`, `use_mask`,
     `self_aura`, `target_aura`, `count_aura`, `count_mechanic`, `conditions`, `amount`, `multiplier`, `comment`) VALUES
 (982103, 0, 240, 'damage', '', 0, 1, '',
@@ -245,19 +242,7 @@ INSERT INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`, `kind
     '5782 6213 6215 81175 81176 81177 81178 81179 81180 81288 81289 81290 200756 200757 281702 ',
     '281703 281704 281705 800804 805782 915782 1105782 1106213 1106215 1580687 1580708 1580709 ',
     '1580710'), '', 0, '', 0, 1,
-    'WCME: Chained in Fear: Chain Lightning on a target with your Fear'),
-(277880, 0, 240, 'damage', '277855 277856 299992 984285 984286', 0, 0,
-    CONCAT(
-    '5143 5144 5145 5146 8416 8417 10211 10212 25345 27075 38699 38704 42843 42846 1105143 1105144 ',
-    '1105145 1108416 1108417 1110211 1110212 1125345 1127075 1138699 1138704 1142843 1142846'),
-    '', '', 0, '', 30, 1,
-    'WCME: Arcane Crusade: Seal of Arcane Wrath while channeling Arcane Missiles, 30% more against everyone'),
-(277880, 0, 241, 'damage', '277855 277856 299992 984285 984286', 0, 0,
-    CONCAT(
-    '5143 5144 5145 5146 8416 8417 10211 10212 25345 27075 38699 38704 42843 42846 1105143 1105144 ',
-    '1105145 1108416 1108417 1110211 1110212 1125345 1127075 1138699 1138704 1142843 1142846'),
-    '', '', 0, 'target_monster', 120, 1,
-    'WCME: Arcane Crusade: Seal of Arcane Wrath while channeling Arcane Missiles, another 120% against monsters');
+    'WCME: Chained in Fear: Chain Lightning on a target with your Fear');
 
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (1571016, 1567750, 1571662, 56846, 1056846)
     AND `ScriptName` = 'spell_ascension_mystic_enchant_proc';
