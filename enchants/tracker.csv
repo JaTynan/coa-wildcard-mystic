@@ -161,7 +161,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852174,Shadow Siphon,Rare,404634,teaches-needs-code,teaches a broken spell,unverified,"review batch 83: teaches the ability; disease heal live, own off-hand hit and Bloodletter's Rhythm with the next build",1180660,401-review-batch83.sql; patches/55-talent-fixes.ps1,,
 978231,Elemental Destruction,Legendary,1178696,needs-code,transform,live,"linked to working twin, own duplicate effect removed (spell_dbc)",274730,004-twin-links-dedup.sql,,
 954359,Hydromancer,Legendary,1178452,needs-code,transform,unverified,own effect; no longer linked to its twin,,444-review-batch124.sql,,"review batch 124: own effect in C++, needs the build; link to the talent removed"
-954424,Templar of Flame,Legendary,1178454,needs-code,transform,live,linked to working twin,272101,003-twin-links-close.sql,,
+954424,Templar of Flame,Legendary,1178454,needs-code,transform,live,"linked to working twin; double threat for Dragon's Breath and Blast Wave only (file 492), and only the next one after a Judgement (patch F3, needs build)",272101,003-twin-links-close.sql; 492-enchant-class-slips.sql; patches/F3-templar-threat.ps1,,
 978727,Unchained,Legendary,1178711,needs-code,transform,unverified,review batch 91: its Unchained Blink now slows,275203,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 271547,Decimation by Pyro,Epic,200742,needs-code,modifier on a placeholder,live (after restart),aura link: Decimation also boosts Pyroblast and Meteor,,007-enchant-actions.sql (part 2),,
 271679,Druidic Storm,Epic,200756,needs-code,modifier on a placeholder,unverified,review batch 88: Bonus only while Nature's Grace is up,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -207,7 +207,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997298,Fire and Fury,Epic,132724,needs-code,modifier on a placeholder,live,"teaches spell 1590642, as its twin does (wcme_enchant_teach)",1591145,006-teach-twins.sql,,
 81299,Flame Surge,Epic,1175999,needs-code,modifier on a placeholder,unverified,"teaches spell 1580833, as its twin does (wcme_enchant_teach)",1591028,006-teach-twins.sql; 441-review-batch121.sql; 482-enchant-know-first-2.sql,,review batch 121: gives the rank for your level; needs the build; teaches its spell only while you know Incinerate (24 Dec 2026)
 978758,Focused Burst,Epic,1178719,needs-code,modifier on a placeholder,live,"teaches spell 1586444, as its twin does (wcme_enchant_teach)",1591066,006-teach-twins.sql,,
-954326,Forbidden Technique,Legendary,1178451,needs-code,modifier on a placeholder,live,own design scripted (spell_wcme_forbidden_technique; no longer teaches twin spell 271981),,041-kits-3.sql,,
+954326,Forbidden Technique,Legendary,1178451,needs-code,modifier on a placeholder,live,own design scripted (spell_wcme_forbidden_technique; no longer teaches twin spell 271981); the stray 150% critical strike chance on every Rogue spell is off (file 492),,041-kits-3.sql; 492-enchant-class-slips.sql,,
 92249,Frosty Charge,Epic,131041,needs-code,modifier on a placeholder,unverified,action: Charge also deals Frosty Charge damage,,007-enchant-actions.sql (part 1); 479-review-batch159.sql,,review batch 159: now hits the target of Charge
 81467,Guardians of the Grove,Legendary,1176046,needs-code,modifier on a placeholder,unverified,action: Swiftmend takes 6 sec off Force of Nature,,007-enchant-actions.sql (part 1); 450-review-batch130.sql,,review batch 130: Swiftmend shortens Call Fungarians too
 982650,Herod's Legacy,Epic,132595,needs-code,modifier on a placeholder,unverified,"teaches spell 1588110, as its twin does (wcme_enchant_teach)",1591099,006-teach-twins.sql; 482-enchant-know-first-2.sql,,teaches its spell only while you know Whirlwind (24 Dec 2026)
@@ -397,7 +397,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180900,Shadow Funnel,Epic,201570,needs-code,leftover,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81422,Adumbral Companion,Epic,1176035,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901329,Arcane Calmness,Rare,1275809,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-288987,Blighted Edge,Uncommon,202936,needs-code,modifier on a placeholder,unverified,"bonus rules in file 313: Scourge Strike +15%, Shadow part +25% against your Unholy Blight (audit 12 Dec 2026)",,313-dk-enchant-bonus-rules.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+288987,Blighted Edge,Uncommon,202936,needs-code,modifier on a placeholder,unverified,"bonus rules in file 313: Scourge Strike +15%, Shadow part +25% against your Unholy Blight (audit 12 Dec 2026); the 15% no longer counts for every Death Knight spell (file 492)",,313-dk-enchant-bonus-rules.sql; 492-enchant-class-slips.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 283428,Blinding Dispersion,Epic,202081,needs-code,modifier on a placeholder,unverified,review batch 87: one nova per Dispersion instead of up to three,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901325,Calming Fire,Rare,1275813,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 966092,Dark Embrace,Rare,1178544,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -409,7 +409,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 954128,Freedom by Death,Epic,1178442,needs-code,modifier on a placeholder,unverified,review batch 89: buff now comes from the backlash tick (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 283360,Freedom by Death,Uncommon,201713,needs-code,modifier on a placeholder,unverified,review batch 89: buff now comes from the backlash tick (next build),,407-review-batch89.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1134961,Frost Mastery,Legendary,1013873,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-977810,Fury of the Titans,Legendary,1178635,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+977810,Fury of the Titans,Legendary,1178635,needs-code,modifier on a placeholder,partly working,"the stray 2,000 on every Rogue spell is off (file 492)",,492-enchant-class-slips.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81420,Glacial Companion,Epic,1176033,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 55684,Glyph of Fade,Rare,554070,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 118203,Glyph of Fade,Uncommon,202666,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -423,7 +423,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 919572,Improved Mend Pet,Rare,1175790,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 84374,Indomitable,Epic,1176087,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 954044,Locust Ranger,Legendary,1178433,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-1180030,Lone Wolf,Epic,200708,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+1180030,Lone Wolf,Epic,200708,needs-code,modifier on a placeholder,partly working,stray threat data that did nothing in play is off (file 492),,492-enchant-class-slips.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1574368,Mastery of the Tide,Epic,200700,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81418,Mystic Companion,Epic,1176031,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901326,Naturally Unthreatening,Rare,1275812,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -4785,8 +4785,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977859,Mindburn,Epic,1178641,standard,,working (audit),,,,,
 944404,Missile Barrage,Rare,1175919,standard,,working (audit),,,,,
 1180340,Molten Ammo,Epic,201469,standard,,working (audit),,,,,
-272623,Molten Earth,Epic,200864,standard,,working (audit),,,,,
-965307,Molten Earth,Legendary,1178489,standard,,working (audit),,,,,
+272623,Molten Earth,Epic,200864,standard,,working (audit),"one pool per Lava Lash or Lava Sweep, not one per enemy (file 492)",,492-enchant-class-slips.sql,,
+965307,Molten Earth,Legendary,1178489,standard,,working (audit),"one pool per Lava Lash or Lava Sweep, not one per enemy (file 492)",,492-enchant-class-slips.sql,,
 931679,Molten Fury,Rare,1175836,needs-code,,unverified,review batch 28: class script 37325 had no reader (now served in Unit.cpp); needs the build,,patches/55-talent-fixes.ps1,,
 852365,Molten Mind,Rare,404825,teaches-ok,,working (audit),,,,,
 1584711,Molten Outburst,Epic,201485,standard,,unverified,,,445-review-batch125.sql,,review batch 125: review batch 125: the eruption gains 20% of spell power
@@ -5659,7 +5659,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 96943,Steady Mass Dispel,Uncommon,1178044,standard,,working (audit),,,,,
 92539,Steady Mind Blast,Uncommon,1177625,standard,,working (audit),,,,,
 84026,Steady Mind Flay,Uncommon,1176075,standard,,working (audit),,,,,
-1569166,Steady Pace,Epic,200981,standard,,working (audit),,,,,
+1569166,Steady Pace,Epic,200981,standard,,working (audit),its chance bonus is for Improved Steady Shot only (file 492),,492-enchant-class-slips.sql,,
 93634,Steady Polymorph,Uncommon,1177722,standard,,working (audit),,,,,
 87152,Steady Prayer of Healing,Uncommon,1176414,standard,,working (audit),,,,,
 93268,Steady Pyroblast,Uncommon,1177698,standard,,working (audit),,,,,
