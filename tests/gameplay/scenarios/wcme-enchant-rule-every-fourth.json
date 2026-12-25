@@ -1,0 +1,310 @@
+{
+  "schema": 1,
+  "name": "A rule on a cast uses its counter up (patch G1)",
+  "contract": "Here Comes The Big One (284407): the fourth Bloodthirst is empowered and uses the counter up, so the count starts again. The rule names no spell of its own, but a cast has no target in this phase, so the script casts for it.",
+  "timeout_ms": 90000,
+  "players": [
+    {
+      "id": "warrior",
+      "race": 1,
+      "class": 1,
+      "level": 60,
+      "spell_hit_rating": 10000,
+      "melee_hit_rating": 10000,
+      "expertise_rating": 10000
+    }
+  ],
+  "creatures": [
+    {
+      "id": "enemy1",
+      "owner": "warrior",
+      "entry": 36,
+      "level": 60,
+      "health": 10000000,
+      "distance": 2
+    }
+  ],
+  "steps": [
+    {
+      "action": "wait",
+      "ms": 5000
+    },
+    {
+      "action": "add_item",
+      "actor": "warrior",
+      "item": 25
+    },
+    {
+      "action": "add_item",
+      "actor": "warrior",
+      "item": 2362
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "equip",
+      "actor": "warrior",
+      "item": 25,
+      "slot": 15
+    },
+    {
+      "action": "learn",
+      "actor": "warrior",
+      "spell": 2458
+    },
+    {
+      "action": "cast",
+      "actor": "warrior",
+      "spell": 2458,
+      "target": "warrior"
+    },
+    {
+      "action": "wait",
+      "ms": 1600
+    },
+    {
+      "action": "learn",
+      "actor": "warrior",
+      "spell": 23881
+    },
+    {
+      "action": "learn",
+      "actor": "warrior",
+      "spell": 284407
+    },
+    {
+      "action": "set_power",
+      "actor": "warrior",
+      "power": 1,
+      "value": 1000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "warrior",
+      "spell": 23881
+    },
+    {
+      "action": "cast",
+      "actor": "warrior",
+      "spell": 23881,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 1600
+    },
+    {
+      "action": "assert",
+      "label": "after Bloodthirst 1 the counter is running",
+      "actor": "warrior",
+      "metric": "aura",
+      "spell": 284408,
+      "equals": 1
+    },
+    {
+      "action": "set_power",
+      "actor": "warrior",
+      "power": 1,
+      "value": 1000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "warrior",
+      "spell": 23881
+    },
+    {
+      "action": "cast",
+      "actor": "warrior",
+      "spell": 23881,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 1600
+    },
+    {
+      "action": "assert",
+      "label": "after Bloodthirst 2 the counter is running",
+      "actor": "warrior",
+      "metric": "aura",
+      "spell": 284408,
+      "equals": 1
+    },
+    {
+      "action": "set_power",
+      "actor": "warrior",
+      "power": 1,
+      "value": 1000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "warrior",
+      "spell": 23881
+    },
+    {
+      "action": "cast",
+      "actor": "warrior",
+      "spell": 23881,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 1600
+    },
+    {
+      "action": "assert",
+      "label": "after Bloodthirst 3 the counter is running",
+      "actor": "warrior",
+      "metric": "aura",
+      "spell": 284408,
+      "equals": 1
+    },
+    {
+      "action": "set_power",
+      "actor": "warrior",
+      "power": 1,
+      "value": 1000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "warrior",
+      "spell": 23881
+    },
+    {
+      "action": "cast",
+      "actor": "warrior",
+      "spell": 23881,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 1600
+    },
+    {
+      "action": "assert",
+      "label": "after Bloodthirst 4 the counter is used up",
+      "actor": "warrior",
+      "metric": "aura",
+      "spell": 284408,
+      "equals": 0
+    },
+    {
+      "action": "set_power",
+      "actor": "warrior",
+      "power": 1,
+      "value": 1000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "warrior",
+      "spell": 23881
+    },
+    {
+      "action": "cast",
+      "actor": "warrior",
+      "spell": 23881,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 1600
+    },
+    {
+      "action": "assert",
+      "label": "after Bloodthirst 5 the counter is running",
+      "actor": "warrior",
+      "metric": "aura",
+      "spell": 284408,
+      "equals": 1
+    },
+    {
+      "action": "set_power",
+      "actor": "warrior",
+      "power": 1,
+      "value": 1000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "warrior",
+      "spell": 23881
+    },
+    {
+      "action": "cast",
+      "actor": "warrior",
+      "spell": 23881,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 1600
+    },
+    {
+      "action": "assert",
+      "label": "after Bloodthirst 6 the counter is running",
+      "actor": "warrior",
+      "metric": "aura",
+      "spell": 284408,
+      "equals": 1
+    },
+    {
+      "action": "set_power",
+      "actor": "warrior",
+      "power": 1,
+      "value": 1000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "warrior",
+      "spell": 23881
+    },
+    {
+      "action": "cast",
+      "actor": "warrior",
+      "spell": 23881,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 1600
+    },
+    {
+      "action": "assert",
+      "label": "after Bloodthirst 7 the counter is running",
+      "actor": "warrior",
+      "metric": "aura",
+      "spell": 284408,
+      "equals": 1
+    },
+    {
+      "action": "set_power",
+      "actor": "warrior",
+      "power": 1,
+      "value": 1000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "warrior",
+      "spell": 23881
+    },
+    {
+      "action": "cast",
+      "actor": "warrior",
+      "spell": 23881,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 1600
+    },
+    {
+      "action": "assert",
+      "label": "after Bloodthirst 8 the counter is used up",
+      "actor": "warrior",
+      "metric": "aura",
+      "spell": 284408,
+      "equals": 0
+    }
+  ]
+}
