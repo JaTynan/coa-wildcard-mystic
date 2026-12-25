@@ -473,7 +473,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 986052,Relentless,Legendary,1178930,needs-code,proc on a placeholder,unverified,,,433-review-batch113.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 113: counts the elemental Shield Slams after the build"
 288807,Runic Defense,Uncommon,404422,needs-code,proc on a placeholder,unverified,review batch 19: proc row + Death Rune and free Death Strike scripts; needs the build,,337-review-batch19.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 81415,Swashbuckler: Shocktrooper,Epic,1176029,needs-code,proc on a placeholder,unverified,review batch 91: works in warrior stances and Stealth (next build),,409-review-batch91.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-912326,Sweeping Swings,Epic,1178416,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+912326,Sweeping Swings,Epic,1178416,needs-code,proc on a placeholder,partly working,review 25 Dec: the extra strike no longer strikes again without end (needs the build),,patches/F2-self-feeding-enchants.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1312677,Tactical Mastery,Rare,1013632,needs-code,proc on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1180019,Bane of Havoc,Legendary,200712,teaches-needs-code,teaches a broken spell,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1398206,Hand of Gul'dan,Legendary,200104,teaches-needs-code,teaches a broken spell,unverified,,,428-review-batch109.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 109: spell power and visible imps live after a restart; 432-wild-imp-pet-share.sql: the imps' Firebolts add 10.7% of spell power, not 71.4%"
@@ -2239,7 +2239,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852241,Astral Flare,Rare,404701,teaches-ok,,unverified,,,435-review-batch115.sql,,"review batch 115: spell power 32.5%, attack power 21%; counts as Starfire"
 852242,Astral Plasma,Rare,404702,teaches-ok,,unverified,,,435-review-batch115.sql,,"review batch 115: spell power 36%, attack power 23.4% (it had none); counts as Starsurge"
 852202,Astral Storm,Rare,404662,teaches-ok,,unverified,,,435-review-batch115.sql,,review batch 115: the taught Astral Storm gains spell and attack power
-81479,Astral Tempest,Legendary,1176052,standard,,working (audit),,,,,
+81479,Astral Tempest,Legendary,1176052,standard,,working (audit),review 25 Dec: the storm no longer adds stacks to itself; endless storms on packs (needs the build),,patches/F2-self-feeding-enchants.ps1,,
 1567810,Astral Winds,Epic,202587,standard,,working (audit),,,,,
 852331,Atal'ai Totem,Rare,404791,teaches-ok,,unverified,,,435-review-batch115.sql,,review batch 115: attack speed and Searing Totem effects apply to the taught totem
 84561,Athletic Icing,Rare,1176144,standard,,working (audit),,,,,
@@ -5011,7 +5011,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180610,Overflowing Light,Epic,201525,scripted,,working (audit),,,,,
 81119,Overheating,Legendary,1175938,standard,,working (audit),,,,,
 275045,Overloaded Blade,Epic,202938,standard,,working (audit),,,,,
-81122,Overloaded Froststorm,Legendary,1175939,standard,,working (audit),,,,,
+81122,Overloaded Froststorm,Legendary,1175939,standard,,working (audit),review 25 Dec: the storm no longer adds stacks to itself; 2 stacks against players; endless storms on packs (needs the build),,patches/F2-self-feeding-enchants.ps1,,
 982063,Oversting,Rare,1178832,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 982151,Overwhelm Trauma,Rare,1178914,standard,,working (audit),,,,,
 1572351,Overwhelming Rage,Epic,200631,standard,,working (audit),,,,,

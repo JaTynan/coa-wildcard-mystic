@@ -2794,3 +2794,7 @@ audit,919572,Improved Mend Pet,1175790,probably already works,.aura 919572; chec
 491,910300,Flamethirst,,data,with Bloodsurge: use Flamethirst while its buff is up,"the cast is free, the buff goes and Flamethirst has no cooldown",
 491,282063,Desperation,,code,.learn 282063; at low health use Flamethirst on a dummy,"a second strike follows, larger the lower your health",
 491,81503,Desperation,,code,with the Epic enchant on; at low health use Flamethirst on a dummy,"Flamethirst hits harder the lower your health, up to 33%",
+F2,81479,Astral Tempest,1176052,code,with the enchant on: fight 5 or more enemies with Nature or Arcane spells (not Starfall) for a minute,a storm comes after 10 casts and ends; no new storm without 10 more casts,
+F2,81122,Overloaded Froststorm,1175939,code,with the enchant on: fight 5 or more enemies with Nature or Frost spells for a minute,a storm comes after 10 casts and ends; no new storm without 10 more casts,
+F2,81122,Overloaded Froststorm,1175939,code,with the enchant on: duel another player and cast one Nature or Frost damage spell,Overloaded shows 2 stacks,
+F2,912326,Sweeping Swings,1178416,code,with the enchant on: use Sweeping Strikes on one enemy with no other within 8 yards; then on one player,each of your hits is repeated once for the same damage and never in a run; Sweeping Strikes damage is 25% less against a player,
