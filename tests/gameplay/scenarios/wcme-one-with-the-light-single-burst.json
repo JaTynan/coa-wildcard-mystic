@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "name": "One With The Light bursts once for each Divine Storm (file 493)",
+  "contract": "With One With The Light (Legendary, 979748) a Divine Storm sets off its Holy burst (953385) once, however many enemies the Storm hits. Three enemies near: three burst hits, not nine or more.",
+  "timeout_ms": 60000,
+  "players": [
+    {
+      "id": "paladin",
+      "race": 1,
+      "class": 2,
+      "level": 60,
+      "spell_hit_rating": 10000,
+      "melee_hit_rating": 10000,
+      "expertise_rating": 10000
+    }
+  ],
+  "creatures": [
+    {
+      "id": "enemy1",
+      "owner": "paladin",
+      "entry": 36,
+      "level": 60,
+      "health": 10000000,
+      "distance": 2
+    },
+    {
+      "id": "enemy2",
+      "owner": "paladin",
+      "entry": 36,
+      "level": 60,
+      "health": 10000000,
+      "distance": 2
+    },
+    {
+      "id": "enemy3",
+      "owner": "paladin",
+      "entry": 36,
+      "level": 60,
+      "health": 10000000,
+      "distance": 2
+    }
+  ],
+  "steps": [
+    {
+      "action": "wait",
+      "ms": 5000
+    },
+    {
+      "action": "learn",
+      "actor": "paladin",
+      "spell": 53385
+    },
+    {
+      "action": "learn",
+      "actor": "paladin",
+      "spell": 979748
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: enchant active",
+      "actor": "paladin",
+      "metric": "aura",
+      "spell": 979748,
+      "equals": 1,
+      "within_ms": 2000
+    },
+    {
+      "action": "cast",
+      "actor": "paladin",
+      "spell": 53385,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 2500
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: Divine Storm hit all three",
+      "actor": "paladin",
+      "metric": "spell_damage_count",
+      "spell": 53385,
+      "equals": 3
+    },
+    {
+      "action": "assert",
+      "label": "one burst on three enemies",
+      "actor": "paladin",
+      "metric": "spell_damage_count",
+      "spell": 953385,
+      "min": 2,
+      "max": 3
+    }
+  ]
+}

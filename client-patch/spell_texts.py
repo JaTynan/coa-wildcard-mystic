@@ -242,6 +242,18 @@ MENDING_TIDE_CUT = f'${{({MENDING_TIDE_HEAL})*0.4}}'
 TEXTS[272658] = {170: lambda client_text: replace_once(client_text, f'${{{MENDING_TIDE_HEAL}}}', MENDING_TIDE_CUT),
                  187: lambda client_text: replace_once(client_text, '$272661s1', MENDING_TIDE_CUT)}
 
+# The Legendary Mending Tide (James, 25 Dec 2026): the talent's and the Reborn enchant's weaker heals rest while it is
+# active (patches/F7-one-mending-tide.ps1).
+TEXTS[965309] = {170: lambda client_text: replace_once(
+    client_text, 'This effect can only be active on one target at a time.',
+    'This effect can only be active on one target at a time and replaces weaker Mending Tides.')}
+
+# Blessing of the Divines, the Legendary (25 Dec 2026): at most one blessing a second, like the Epic version
+# (sql/enchants/493-tide-light-blessing.sql).
+TEXTS[965476] = {170: lambda client_text: replace_once(
+    client_text, 'beneficial effect on you or your allies.',
+    'beneficial effect on you or your allies. This effect can only occur once every 1 sec.')}
+
 # Kill Shot, every rank (review batch 108): like Steady Shot, the shot also adds ranged attack power (40%), and its 200%
 # weapon damage doubles the flat part too; the client's text showed the flat part once and no attack power.
 KILL_SHOT_RANKS = (53351, 61005, 61006, 954968, 954969, 954970, 954971)
