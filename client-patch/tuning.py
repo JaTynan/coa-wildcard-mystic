@@ -1,4 +1,4 @@
-"""Balance numbers (26 Dec 2026). spell-tuning.csv holds one row per spell effect: the points its tooltip shows, its
+"""Balance numbers (26 Dec 2026). tuning_rows.py holds one row per spell effect: the points its tooltip shows, its
 random roll and its growth per level, an empty cell keeping the spell's own, and in `was` the points before. The server
 reads the same rows from `wcme_spell_tuning` (patches/G2-spell-tuning.ps1); `python3 client-patch/tuning.py` prints that
 table's SQL.
@@ -7,28 +7,26 @@ racials.values() puts the numbers in the client's rows, so a tooltip that reads 
 that spells its number out gets the new one from words().
 """
 import csv
-import os
 import re
 import struct
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DIE_SIDES, PER_LEVEL, BASE_POINTS, MISC_VALUE, DESCRIPTION = 74, 77, 80, 110, 170
-COOLDOWN = 11  # the modifier whose points are milliseconds
+import tuning_rows
+
+DIE_SIDES, PER_LEVEL, BASE_POINTS, DESCRIPTION = 74, 77, 80, 170
 
 
-def load(path=os.path.join(HERE, 'spell-tuning.csv')):
-    with open(path, newline='', encoding='utf-8') as handle:
-        rows = list(csv.DictReader(handle))
+def load(table):
     number = lambda cell, kind: kind(cell) if cell else None
     return [(int(row['spell']), int(row['effect']), number(row['points'], int), number(row['roll'], int),
-             number(row['per_level'], float), number(row['was'], int), row['group']) for row in rows]
+             number(row['per_level'], float), number(row['was'], int), row['group'])
+            for row in csv.DictReader(table.splitlines())]
 
 
-ROWS = load()
+ROWS = load(tuning_rows.ROWS)
 BY_SPELL = {}
 for _row in ROWS:
     BY_SPELL.setdefault(_row[0], []).append(_row[1:])
-assert len({row[:2] for row in ROWS}) == len(ROWS), 'an effect is listed twice in spell-tuning.csv'
+assert len({row[:2] for row in ROWS}) == len(ROWS), 'an effect is listed twice in tuning_rows.py'
 
 
 def values(row):
@@ -57,16 +55,21 @@ def amounts(points):
 
 
 def words(spell, text):
-    """The description with each number it spells out replaced. A number it reads from the spell needs nothing."""
+    """The description with each number it spells out replaced, all in one pass, so no new number is taken for an old one.
+    A text that reads its numbers from the spell needs nothing; one that does both has its edit in spell_texts.py."""
     if '$s' in text or '$m' in text:
         return text
+    edits = {}  # start: (end, new words)
     for effect, points, _, _, was, _ in BY_SPELL.get(spell, ()):
         if points is None or not was or abs(was) == abs(points):
             continue
         for (pattern, _), (_, shown) in zip(amounts(was), amounts(points)):
-            text, count = re.subn(pattern, shown, text, count=1)
-            if count:
+            found = next((match for match in re.finditer(pattern, text) if match.start() not in edits), None)
+            if found:
+                edits[found.start()] = found.end(), shown
                 break
+    for start, (end, shown) in sorted(edits.items(), reverse=True):
+        text = text[:start] + shown + text[end:]
     return text
 
 

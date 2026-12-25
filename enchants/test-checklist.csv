@@ -2820,7 +2820,7 @@ G1,1181120,Razor Sweep,201593,code,with the enchant on: use Rake and then Claw t
 G1,1587198,Here Comes The Big One,201291,code,with the enchant on: use Bloodthirst eight times on a target dummy,"the fourth and the eighth hit much harder, the others do not",
 G1,954190,Holy Surge,1234938,code,with the enchant on: use Holy Shock on a target dummy and read the buffs,"one Surge of Light for the Holy Shock, not a new one for each later hit inside 10 seconds",
 G2,86131,Powerful Auto Shot,,code,.aura 86131; read the enchant and hit a dummy with Auto Shot,the text and the damage say 4%,
-G2,277880,Arcane Crusade,,code,with the enchant on: Arcane Missiles and Arcane Barrage on a target dummy,missiles hit 75% harder and Barrage 50% harder than without it,
+G2,277880,Arcane Crusade,,code,with the enchant on: Arcane Missiles and Arcane Barrage on a target dummy,both hit 30% harder than without it, and the missiles come faster,
 G2,781000,Rare worldforged Power buffs,,code,.aura 782510; use Mongoose Bite on a target dummy above 75% health until the Power buff shows; read the buff,the buff is worth twice what it was and its text says so,
 496,270766,Purification By Light,,data,with the talent: 40 weapon abilities on a target dummy,"about 6 set it off, not 13; the text says 15%",
 496,907380,Aether Smash,,data,use it on a target dummy with and without a high attack power item,it gains 12% of the attack power,

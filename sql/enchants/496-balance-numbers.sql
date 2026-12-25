@@ -2,9 +2,10 @@
 -- to 130% of its role on average, no ability under about 70% of a normal one, and no enchant or talent too small to notice.
 -- 1. `wcme_spell_tuning`: one row per spell effect, read at server start by patch G2 (needs the build): the points as the
 --    tooltip shows them, the random roll and the growth per level. NULL keeps the spell's own. The rows are the ones in
---    client-patch/spell-tuning.csv, which gives the client the same numbers; `python3 client-patch/tuning.py` prints them.
+--    client-patch/tuning_rows.py, which gives the client the same numbers; `python3 client-patch/tuning.py` prints them.
 --    Beacon of Light's copy (53563) is among them: 25 to 40%.
---    To change a number, change the CSV and paste what it prints here.
+--    To change a number, change that file and paste what it prints here. To take a change back, put the old number
+--    (`was`) in `points`: the client patch keeps a number that has only lost its row.
 -- 2. Spell power and attack power shares: the six elemental Smashes get Thunder Clap's 12% of attack power on every rank;
 --    Multi-Shot 20 to 37%, Steady Shot 10 to 15%, Sever 30 to 45% of both; Fracture 50 to 25%; Molten Earth half
 --    (0.0935 to 0.04675 a second); the Legendary One With The Light's strike (1575035) gets 25% of spell power, as the
@@ -218,9 +219,8 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (87678, 0, -10, NULL, NULL),
 (87701, 0, -3, NULL, NULL),
 (87704, 0, -10, NULL, NULL),
-(87728, 0, -18000, NULL, NULL),
 (87730, 0, -10, NULL, NULL),
-(87754, 0, -80000, NULL, NULL),
+(87754, 0, -48000, NULL, NULL),
 (87756, 0, -10, NULL, NULL),
 (87791, 0, 6, NULL, NULL),
 (87805, 0, -3, NULL, NULL),
@@ -247,7 +247,7 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (88083, 0, 4, NULL, NULL),
 (88088, 0, 4, NULL, NULL),
 (88091, 0, -3, NULL, NULL),
-(88092, 0, -1500, NULL, NULL),
+(88092, 0, -1000, NULL, NULL),
 (88094, 0, -10, NULL, NULL),
 (88095, 0, 10, NULL, NULL),
 (88103, 0, 6, NULL, NULL),
@@ -290,7 +290,6 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (88614, 0, -10, NULL, NULL),
 (88640, 0, -10, NULL, NULL),
 (88666, 0, -10, NULL, NULL),
-(88716, 0, -18000, NULL, NULL),
 (88744, 0, -10, NULL, NULL),
 (88785, 0, 4, NULL, NULL),
 (88790, 0, 4, NULL, NULL),
@@ -450,7 +449,6 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (91005, 0, -3, NULL, NULL),
 (91008, 0, -10, NULL, NULL),
 (91017, 0, 6, NULL, NULL),
-(91032, 0, -18000, NULL, NULL),
 (91084, 0, -1000, NULL, NULL),
 (91110, 0, -3000, NULL, NULL),
 (91127, 0, 4, NULL, NULL),
@@ -655,7 +653,6 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (94179, 0, 4, NULL, NULL),
 (94187, 0, 10, NULL, NULL),
 (94195, 0, 6, NULL, NULL),
-(94210, 0, -9000, NULL, NULL),
 (94236, 0, -660, NULL, NULL),
 (94264, 0, -10, NULL, NULL),
 (94288, 0, -800, NULL, NULL),
@@ -796,7 +793,6 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (96306, 0, 6, NULL, NULL),
 (96323, 0, -10, NULL, NULL),
 (96373, 0, -6000, NULL, NULL),
-(96399, 0, -18000, NULL, NULL),
 (96425, 0, -400, NULL, NULL),
 (96427, 0, -10, NULL, NULL),
 (96468, 0, 4, NULL, NULL),
@@ -917,7 +913,6 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (98795, 0, -10, NULL, NULL),
 (98796, 0, 10, NULL, NULL),
 (98804, 0, 6, NULL, NULL),
-(99053, 0, -18000, NULL, NULL),
 (99107, 0, -10, NULL, NULL),
 (99122, 0, 4, NULL, NULL),
 (99127, 0, 4, NULL, NULL),
@@ -959,7 +954,7 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (99967, 0, -10, NULL, NULL),
 (99984, 0, 4, NULL, NULL),
 (99989, 0, 4, NULL, NULL),
-(99993, 0, -1000, NULL, NULL),
+(99993, 0, -600, NULL, NULL),
 (99995, 0, -10, NULL, NULL),
 (99996, 0, 10, NULL, NULL),
 (100253, 0, 4, NULL, NULL),
@@ -990,8 +985,11 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (276833, 2, 140, NULL, NULL),
 (276834, 0, 328, NULL, NULL),
 (276834, 2, 140, NULL, NULL),
-(277878, 0, 50, NULL, NULL),
-(277884, 2, 75, NULL, NULL),
+(277878, 0, 30, NULL, NULL),
+(277880, 0, -25, NULL, NULL),
+(277880, 1, -25, NULL, NULL),
+(277883, 2, -33, NULL, NULL),
+(277884, 2, 30, NULL, NULL),
 (278018, 1, 15, NULL, NULL),
 (278018, 2, 15, NULL, NULL),
 (280230, 1, 39, 3, NULL),
@@ -999,7 +997,7 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (280232, 1, 69, 3, NULL),
 (280233, 1, 90, 3, NULL),
 (280234, 1, 114, 3, NULL),
-(284217, 0, 50, NULL, NULL),
+(284217, 0, 10, NULL, NULL),
 (289090, 0, 90, NULL, NULL),
 (289091, 0, 160, NULL, NULL),
 (289092, 0, 260, NULL, NULL),
@@ -1537,11 +1535,13 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (916035, 2, 5, NULL, NULL),
 (916039, 0, -5, NULL, NULL),
 (916173, 0, -8, NULL, NULL),
-(916934, 0, -17, NULL, NULL),
+(916934, 0, -20, NULL, NULL),
 (916934, 1, -2, NULL, NULL),
 (917074, 0, 3, NULL, NULL),
 (917104, 0, 2, NULL, NULL),
 (917104, 1, 2, NULL, NULL),
+(917810, 0, 5, NULL, NULL),
+(917810, 1, 2, NULL, NULL),
 (918427, 0, 3, NULL, NULL),
 (918769, 0, 7, NULL, NULL),
 (918769, 1, 7, NULL, NULL),
@@ -1572,14 +1572,11 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (957810, 1, 2, NULL, NULL),
 (957810, 2, 2, NULL, NULL),
 (966051, 0, 6, NULL, NULL),
-(975601, 0, -20000, NULL, NULL),
+(975601, 0, -12000, NULL, NULL),
 (975602, 0, -10000, NULL, NULL),
 (975605, 0, -4000, NULL, NULL),
-(975608, 0, -20000, NULL, NULL),
-(975612, 0, -30000, NULL, NULL),
-(975613, 0, -20000, NULL, NULL),
-(975614, 0, -20000, NULL, NULL),
-(975616, 0, -30000, NULL, NULL),
+(975608, 0, -12000, NULL, NULL),
+(975613, 0, -12000, NULL, NULL),
 (975618, 0, -10000, NULL, NULL),
 (977718, 0, 255, NULL, NULL),
 (980695, 0, 9, NULL, 6),
@@ -1726,6 +1723,12 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (1134994, 1, 6, NULL, NULL),
 (1134996, 0, 24, NULL, NULL),
 (1134996, 1, -6, NULL, NULL),
+(1194261, 0, 16, NULL, NULL),
+(1194261, 1, 10, NULL, NULL),
+(1315317, 0, 15, NULL, NULL),
+(1318829, 0, 15, NULL, NULL),
+(1356337, 1, 15, NULL, NULL),
+(1356337, 2, 15, NULL, NULL),
 (1572216, 0, 180, NULL, NULL);
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
@@ -1831,3 +1834,5 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 
 UPDATE `spell_proc` SET `Chance` = 15 WHERE `SpellId` = 270766;
 UPDATE `spell_proc` SET `Chance` = 20 WHERE `SpellId` = 84515;
+-- Arcane Crusade's Seal of Arcane Wrath follows its Arcane Missiles: 30% for everyone, no more 120% on top against monsters.
+DELETE FROM `coa_mystic_enchant_bonus` WHERE `rule` = 241 AND `enchant_spell` = 277880;

@@ -1,3 +1,6 @@
+"""The balance numbers: one row per spell effect (tuning.py explains the columns). A Python file, because patch night
+rebuilds the client patch when a .py file here changes."""
+ROWS = """\
 spell,effect,points,roll,per_level,was,group
 2643,1,185,,,100,Multi-Shot
 11070,0,5,,,3,Talent
@@ -204,9 +207,8 @@ spell,effect,points,roll,per_level,was,group
 87678,0,-10,,,-5,Concentrated
 87701,0,-3,,,-1,Quick
 87704,0,-10,,,-5,Concentrated
-87728,0,-18000,,,-9000,Hasty
 87730,0,-10,,,-5,Concentrated
-87754,0,-80000,,,-40000,Hasty
+87754,0,-48000,,,-40000,Hasty
 87756,0,-10,,,-5,Concentrated
 87791,0,6,,,3,Focused
 87805,0,-3,,,-1,Quick
@@ -233,7 +235,7 @@ spell,effect,points,roll,per_level,was,group
 88083,0,4,,,2,Powerful
 88088,0,4,,,2,Critical
 88091,0,-3,,,-1,Quick
-88092,0,-1500,,,-750,Hasty
+88092,0,-1000,,,-750,Hasty
 88094,0,-10,,,-5,Concentrated
 88095,0,10,,,2,Brutal
 88103,0,6,,,3,Focused
@@ -276,7 +278,6 @@ spell,effect,points,roll,per_level,was,group
 88614,0,-10,,,-5,Concentrated
 88640,0,-10,,,-5,Concentrated
 88666,0,-10,,,-5,Concentrated
-88716,0,-18000,,,-9000,Hasty
 88744,0,-10,,,-5,Concentrated
 88785,0,4,,,2,Powerful
 88790,0,4,,,2,Critical
@@ -436,7 +437,6 @@ spell,effect,points,roll,per_level,was,group
 91005,0,-3,,,-1,Quick
 91008,0,-10,,,-5,Concentrated
 91017,0,6,,,3,Focused
-91032,0,-18000,,,-9000,Hasty
 91084,0,-1000,,,-500,Hasty
 91110,0,-3000,,,-1500,Hasty
 91127,0,4,,,2,Powerful
@@ -641,7 +641,6 @@ spell,effect,points,roll,per_level,was,group
 94179,0,4,,,2,Critical
 94187,0,10,,,2,Brutal
 94195,0,6,,,3,Focused
-94210,0,-9000,,,-4500,Hasty
 94236,0,-660,,,-330,Hasty
 94264,0,-10,,,-5,Concentrated
 94288,0,-800,,,-400,Hasty
@@ -782,7 +781,6 @@ spell,effect,points,roll,per_level,was,group
 96306,0,6,,,3,Focused
 96323,0,-10,,,-5,Concentrated
 96373,0,-6000,,,-3000,Hasty
-96399,0,-18000,,,-9000,Hasty
 96425,0,-400,,,-200,Hasty
 96427,0,-10,,,-5,Concentrated
 96468,0,4,,,3,Powerful
@@ -903,7 +901,6 @@ spell,effect,points,roll,per_level,was,group
 98795,0,-10,,,-5,Concentrated
 98796,0,10,,,2,Brutal
 98804,0,6,,,3,Focused
-99053,0,-18000,,,-9000,Hasty
 99107,0,-10,,,-5,Concentrated
 99122,0,4,,,2,Powerful
 99127,0,4,,,2,Critical
@@ -945,7 +942,7 @@ spell,effect,points,roll,per_level,was,group
 99967,0,-10,,,-5,Hasty
 99984,0,4,,,2,Powerful
 99989,0,4,,,2,Critical
-99993,0,-1000,,,-500,Hasty
+99993,0,-600,,,-500,Hasty
 99995,0,-10,,,-5,Concentrated
 99996,0,10,,,2,Brutal
 100253,0,4,,,2,Powerful
@@ -976,8 +973,11 @@ spell,effect,points,roll,per_level,was,group
 276833,2,140,,,70,Shadow Shot
 276834,0,328,,,164,Shadow Shot
 276834,2,140,,,70,Shadow Shot
-277878,0,50,,,100,Arcane Crusade
-277884,2,75,,,150,Arcane Crusade
+277878,0,30,,,100,Arcane Crusade
+277880,0,-25,,,-44,Arcane Crusade
+277880,1,-25,,,-44,Arcane Crusade
+277883,2,-33,,,-80,Arcane Crusade
+277884,2,30,,,150,Arcane Crusade
 278018,1,15,,,30,Big Flaming Grimfire
 278018,2,15,,,30,Big Flaming Grimfire
 280230,1,39,3,,26,Sever
@@ -985,7 +985,7 @@ spell,effect,points,roll,per_level,was,group
 280232,1,69,3,,46,Sever
 280233,1,90,3,,60,Sever
 280234,1,114,3,,76,Sever
-284217,0,50,,,100,Starburst ramp
+284217,0,10,,,100,Starburst ramp
 289090,0,90,,,180,Fracture
 289091,0,160,,,320,Fracture
 289092,0,260,,,520,Fracture
@@ -1523,11 +1523,13 @@ spell,effect,points,roll,per_level,was,group
 916035,2,5,,,3,One rank of five
 916039,0,-5,,,-3,One rank of five
 916173,0,-8,,,-5,One rank of five
-916934,0,-17,,,-10,One rank of five
+916934,0,-20,,,-10,One rank of five
 916934,1,-2,,,-1,One rank of five
 917074,0,3,,,2,One rank of five
 917104,0,2,,,1,One rank of five
 917104,1,2,,,1,One rank of five
+917810,0,5,,,2,Talent
+917810,1,2,,,1,Talent
 918427,0,3,,,2,One rank of five
 918769,0,7,,,4,One rank of five
 918769,1,7,,,4,One rank of five
@@ -1558,14 +1560,11 @@ spell,effect,points,roll,per_level,was,group
 957810,1,2,,,1,One rank of five
 957810,2,2,,,1,One rank of five
 966051,0,6,,,3,Affected targets
-975601,0,-20000,,,-10000,Hasty
+975601,0,-12000,,,-10000,Hasty
 975602,0,-10000,,,-5000,Hasty
 975605,0,-4000,,,-2000,Hasty
-975608,0,-20000,,,-10000,Hasty
-975612,0,-30000,,,-15000,Hasty
-975613,0,-20000,,,-10000,Hasty
-975614,0,-20000,,,-10000,Hasty
-975616,0,-30000,,,-15000,Hasty
+975608,0,-12000,,,-10000,Hasty
+975613,0,-12000,,,-10000,Hasty
 975618,0,-10000,,,-5000,Hasty
 977718,0,255,,,85,Primordial Fury
 980695,0,9,,6.0,3,Frozen Chaos
@@ -1712,4 +1711,11 @@ spell,effect,points,roll,per_level,was,group
 1134994,1,6,,,3,Mastery
 1134996,0,24,,,12,Mastery
 1134996,1,-6,,,-3,Mastery
+1194261,0,16,,,8,Mastery (pet half)
+1194261,1,10,,,5,Mastery (pet half)
+1315317,0,15,,,12,Talent
+1318829,0,15,,,10,Talent
+1356337,1,15,,,6,Talent
+1356337,2,15,,,6,Talent
 1572216,0,180,,,60,Ambidextrous
+"""

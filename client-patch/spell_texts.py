@@ -124,10 +124,10 @@ def tranquility_text(pulse):
             f'$d. You must channel to keep it up.')
 
 
-# Steady Shot, the 8 stock ranks (56641 to 57309). Its shot also adds 10% of ranged attack power (the core's bonus row on
-# 56641 and 34120 to 49052), which no rank's text named. The number stays and the tooltip names it (22 Dec 2026).
+# Steady Shot, the 8 stock ranks (56641 to 57309). Its shot also adds ranged attack power (the bonus row on 56641 and
+# 34120 to 49052), which no rank's text named: the tooltip names it (22 Dec 2026). 10%, 15% since 26 Dec (file 496).
 STEADY_SHOT_RANKS = (56641, 34120, 49051, 49052, 57306, 57307, 57308, 57309)
-STEADY_SHOT_TEXT = ('Takes careful aim and deals $s3% weapon damage plus ${$m1+$RAP*0.1}. A slowed target takes $s2 more '
+STEADY_SHOT_TEXT = ('Takes careful aim and deals $s3% weapon damage plus ${$m1+$RAP*0.15}. A slowed target takes $s2 more '
                     'damage.')
 
 
@@ -1125,7 +1125,7 @@ TEXTS[1157520] = {187: wrecking_crew_buff}
 TEXTS[1117834] = {170: improved_immolate_conflagrate}
 
 # Balance pass, 26 Dec 2026 (James approved the list from the combat sim). Numbers the tooltips spell out themselves; the ones
-# they read from the spell follow spell-tuning.csv (tuning.py). Server side: sql/enchants/496-balance-numbers.sql.
+# they read from the spell follow tuning_rows.py (tuning.py). Server side: sql/enchants/496-balance-numbers.sql.
 def swap(old, new):
     return lambda client_text: replace_once(client_text, old, new)
 
@@ -1137,6 +1137,9 @@ TEXTS.update({spell: {170: swap('dealing $s1 ', 'dealing ${$m1+$AP*0.12} ')} for
 TEXTS.update({spell: {170: swap('$AP*0.5', '$AP*0.25')} for spell in range(289090, 289096)})  # Fracture
 TEXTS.update({spell: {170: swap('$AP*0.3+$SP*0.3', '$AP*0.45+$SP*0.45')} for spell in range(280230, 280235)})  # Sever
 TEXTS[272624] = {170: swap('0.0935', '0.04675')}  # Molten Earth
+TEXTS[957810] = {170: swap('by 1%', 'by 2%')}  # Genesis: its healing
+TEXTS[1134989] = {170: swap('by 3%', 'by 6%')}  # Protection Mastery: its damage taken
+TEXTS[916934] = {170: swap('by 1 Rage', 'by 2 Rage')}  # Ferocity
 TEXTS[270766] = {170: swap('have a chance', 'have a 15% chance')}  # Purification By Light
 # The worldforged Rare "Power" buffs count double (patches/G2-spell-tuning.ps1).
 for power, edits in {781000: [('Grants 10', 'Grants 20'), ('${1*$PL}', '${2*$PL}')],
