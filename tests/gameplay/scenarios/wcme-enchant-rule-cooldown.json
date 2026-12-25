@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "name": "A rule that casts its own spell starts its cooldown (patch G1)",
+  "contract": "Holy Surge (283366): Holy Shock damage grants Surge of Light (33151) at most once every 6 seconds. A second Holy Shock two seconds later grants nothing, one after the cooldown does.",
+  "timeout_ms": 90000,
+  "players": [
+    {
+      "id": "paladin",
+      "race": 1,
+      "class": 2,
+      "level": 60,
+      "spell_hit_rating": 10000,
+      "melee_hit_rating": 10000,
+      "expertise_rating": 10000
+    }
+  ],
+  "creatures": [
+    {
+      "id": "enemy1",
+      "owner": "paladin",
+      "entry": 36,
+      "level": 60,
+      "health": 10000000,
+      "distance": 2
+    }
+  ],
+  "steps": [
+    {
+      "action": "wait",
+      "ms": 5000
+    },
+    {
+      "action": "learn",
+      "actor": "paladin",
+      "spell": 20473
+    },
+    {
+      "action": "learn",
+      "actor": "paladin",
+      "spell": 283366
+    },
+    {
+      "action": "set_power",
+      "actor": "paladin",
+      "power": 0,
+      "value": 1000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "paladin",
+      "spell": 20473
+    },
+    {
+      "action": "cast",
+      "actor": "paladin",
+      "spell": 20473,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 2000
+    },
+    {
+      "action": "assert",
+      "label": "the first Holy Shock grants Surge of Light",
+      "actor": "paladin",
+      "metric": "aura",
+      "spell": 33151,
+      "equals": 1
+    },
+    {
+      "action": "set_aura",
+      "actor": "paladin",
+      "spell": 33151,
+      "stacks": 0
+    },
+    {
+      "action": "set_power",
+      "actor": "paladin",
+      "power": 0,
+      "value": 1000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "paladin",
+      "spell": 20473
+    },
+    {
+      "action": "cast",
+      "actor": "paladin",
+      "spell": 20473,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 2000
+    },
+    {
+      "action": "assert",
+      "label": "no second Surge of Light inside 6 seconds",
+      "actor": "paladin",
+      "metric": "aura",
+      "spell": 33151,
+      "equals": 0
+    },
+    {
+      "action": "wait",
+      "ms": 5000
+    },
+    {
+      "action": "set_power",
+      "actor": "paladin",
+      "power": 0,
+      "value": 1000
+    },
+    {
+      "action": "reset_cooldown",
+      "actor": "paladin",
+      "spell": 20473
+    },
+    {
+      "action": "cast",
+      "actor": "paladin",
+      "spell": 20473,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 2000
+    },
+    {
+      "action": "assert",
+      "label": "Surge of Light again after the cooldown",
+      "actor": "paladin",
+      "metric": "aura",
+      "spell": 33151,
+      "equals": 1
+    }
+  ]
+}

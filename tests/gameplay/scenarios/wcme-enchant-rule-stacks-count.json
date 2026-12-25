@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "name": "Stacks a rule uses up still strengthen its spell (patch G1)",
+  "contract": "Twilight Paragon (273752): Exorcism uses Paragon of Light (273749) up and gives a Paragon of Darkness (273750) that lasts a second longer for each stack. The stacks have to go after the cast, not before it.",
+  "timeout_ms": 90000,
+  "players": [
+    {
+      "id": "paladin",
+      "race": 1,
+      "class": 2,
+      "level": 60,
+      "spell_hit_rating": 10000,
+      "melee_hit_rating": 10000,
+      "expertise_rating": 10000
+    }
+  ],
+  "creatures": [
+    {
+      "id": "enemy1",
+      "owner": "paladin",
+      "entry": 36,
+      "level": 60,
+      "health": 10000000,
+      "distance": 2
+    }
+  ],
+  "steps": [
+    {
+      "action": "wait",
+      "ms": 5000
+    },
+    {
+      "action": "learn",
+      "actor": "paladin",
+      "spell": 879
+    },
+    {
+      "action": "learn",
+      "actor": "paladin",
+      "spell": 273752
+    },
+    {
+      "action": "set_aura",
+      "actor": "paladin",
+      "spell": 273749,
+      "stacks": 8
+    },
+    {
+      "action": "set_power",
+      "actor": "paladin",
+      "power": 0,
+      "value": 1000
+    },
+    {
+      "action": "cast",
+      "actor": "paladin",
+      "spell": 879,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 4500
+    },
+    {
+      "action": "assert",
+      "label": "the stacks are used up",
+      "actor": "paladin",
+      "metric": "aura",
+      "spell": 273749,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "the longer Paragon of Darkness still runs",
+      "actor": "paladin",
+      "metric": "aura",
+      "spell": 273750,
+      "equals": 1
+    }
+  ]
+}

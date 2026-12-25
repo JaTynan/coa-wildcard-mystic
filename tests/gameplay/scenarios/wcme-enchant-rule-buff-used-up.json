@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "name": "A rule that casts its own spell uses its buff up (patch G1)",
+  "contract": "The Wind Slam talent buff (284261) makes the next Shield Slam cast the wind slam (284263) once and is gone afterwards. Its rule names the spell it casts.",
+  "timeout_ms": 90000,
+  "players": [
+    {
+      "id": "warrior",
+      "race": 1,
+      "class": 1,
+      "level": 60,
+      "spell_hit_rating": 10000,
+      "melee_hit_rating": 10000,
+      "expertise_rating": 10000
+    }
+  ],
+  "creatures": [
+    {
+      "id": "enemy1",
+      "owner": "warrior",
+      "entry": 36,
+      "level": 60,
+      "health": 10000000,
+      "distance": 2
+    }
+  ],
+  "steps": [
+    {
+      "action": "wait",
+      "ms": 5000
+    },
+    {
+      "action": "add_item",
+      "actor": "warrior",
+      "item": 25
+    },
+    {
+      "action": "add_item",
+      "actor": "warrior",
+      "item": 2362
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "equip",
+      "actor": "warrior",
+      "item": 25,
+      "slot": 15
+    },
+    {
+      "action": "wait",
+      "ms": 2000
+    },
+    {
+      "action": "equip",
+      "actor": "warrior",
+      "item": 2362,
+      "slot": 16
+    },
+    {
+      "action": "wait",
+      "ms": 2000
+    },
+    {
+      "action": "learn",
+      "actor": "warrior",
+      "spell": 71
+    },
+    {
+      "action": "cast",
+      "actor": "warrior",
+      "spell": 71,
+      "target": "warrior"
+    },
+    {
+      "action": "wait",
+      "ms": 2000
+    },
+    {
+      "action": "learn",
+      "actor": "warrior",
+      "spell": 23922
+    },
+    {
+      "action": "set_aura",
+      "actor": "warrior",
+      "spell": 284261,
+      "stacks": 1
+    },
+    {
+      "action": "set_power",
+      "actor": "warrior",
+      "power": 1,
+      "value": 1000
+    },
+    {
+      "action": "cast",
+      "actor": "warrior",
+      "spell": 23922,
+      "target": "enemy1"
+    },
+    {
+      "action": "wait",
+      "ms": 2500
+    },
+    {
+      "action": "assert",
+      "label": "SETUP: Shield Slam hit",
+      "actor": "warrior",
+      "metric": "spell_damage_count",
+      "spell": 23922,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "the buffed Shield Slam casts the wind slam",
+      "actor": "warrior",
+      "metric": "spell_damage_count",
+      "spell": 284263,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "the buff is used up",
+      "actor": "warrior",
+      "metric": "aura",
+      "spell": 284261,
+      "equals": 0
+    }
+  ]
+}
