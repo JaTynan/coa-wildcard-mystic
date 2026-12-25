@@ -1,8 +1,12 @@
-# Two Legendary enchants that fed themselves on a pack, found by the combat sim (25 Dec 2026): Astral Tempest (81479)
-# and Overloaded Froststorm (81122). Ten stacks of Overloaded call a storm, and the storm's own hits (954049, 954048)
-# are direct Nature damage, so they added stacks and called the next storms. Against 8 enemies one 45 second fight
-# reached 50,328 Astral Tempest hits. The storm's own damage no longer adds stacks; other direct hits still do.
+# Three enchants that fed themselves, found by the combat sim (25 Dec 2026).
+# Astral Tempest (81479) and Overloaded Froststorm (81122): ten stacks of Overloaded call a storm, and the storm's own
+# hits (954049, 954048) are direct Nature damage, so they added stacks and called the next storms. Against 8 enemies
+# one 45 second fight reached 50,328 Astral Tempest hits. The storm's own damage no longer adds stacks; other
+# direct hits still do.
 # Overloaded Froststorm also gives 2 stacks against players now, as its text says and as Astral Tempest did.
+# Sweeping Swings (912326): the extra strike on a lone target (26654) has no Warrior family, so it was taken for a new
+# melee ability and struck again, with no end while Sweeping Strikes lasts: 6,653 strikes in one 2 minute fight. It now
+# counts as Sweeping Strikes, which also gives it the 25% less damage against players its text asks for.
 # No setting. Run by the build from the workspace root, after mystic-enchants-scripts.patch. Throws if an anchor is
 # gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -14,7 +18,7 @@ function Edit-Core($file, $anchor, $replacement, $what) {
     Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
 }
 
-Write-Host "Patch: Astral Tempest and Overloaded Froststorm no longer feed themselves"
+Write-Host "Patch: Astral Tempest, Overloaded Froststorm and Sweeping Swings no longer feed themselves"
 
 Edit-Core 'core/src/server/coa/WcmeEnchantScripts.cpp' @'
         uint32 const schools = SPELL_SCHOOL_MASK_NATURE | (Froststorm() ? SPELL_SCHOOL_MASK_FROST : SPELL_SCHOOL_MASK_ARCANE);
@@ -30,3 +34,8 @@ Edit-Core 'core/src/server/coa/WcmeEnchantScripts.cpp' `
     'uint8 const add = !Froststorm() && target->GetTypeId() == TYPEID_PLAYER ? 2 : 1;' `
     'uint8 const add = target->GetTypeId() == TYPEID_PLAYER ? 2 : 1;' `
     'the stacks against players in spell_wcme_overloaded'
+
+Edit-Core 'core/src/server/coa/WcmeEnchantScripts.cpp' `
+    '        if (IsSweeping(spellInfo))' `
+    '        if (IsSweeping(spellInfo) || spellInfo->Id == 26654)' `
+    'the extra strike in wcme_epic_batch3_hooks'
