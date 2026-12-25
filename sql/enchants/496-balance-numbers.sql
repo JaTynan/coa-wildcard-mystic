@@ -1834,5 +1834,13 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 
 UPDATE `spell_proc` SET `Chance` = 15 WHERE `SpellId` = 270766;
 UPDATE `spell_proc` SET `Chance` = 20 WHERE `SpellId` = 84515;
--- Arcane Crusade's Seal of Arcane Wrath follows its Arcane Missiles: 30% for everyone, no more 120% on top against monsters.
-DELETE FROM `coa_mystic_enchant_bonus` WHERE `rule` = 241 AND `enchant_spell` = 277880;
+-- Arcane Crusade: Seal of Arcane Wrath's hits gain the missiles' 30% while channeling.
+DELETE FROM `coa_mystic_enchant_bonus` WHERE `rule` = 240 AND `enchant_spell` = 277880;
+INSERT INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`, `kind`, `spells`, `school_mask`, `use_mask`,
+    `self_aura`, `target_aura`, `count_aura`, `count_mechanic`, `conditions`, `amount`, `multiplier`, `comment`) VALUES
+(277880, 0, 240, 'damage', '277855 277856 299992 984285 984286', 0, 0,
+    CONCAT(
+    '5143 5144 5145 5146 8416 8417 10211 10212 25345 27075 38699 38704 42843 42846 1105143 1105144 ',
+    '1105145 1108416 1108417 1110211 1110212 1125345 1127075 1138699 1138704 1142843 1142846'),
+    '', '', 0, '', 30, 1,
+    'WCME: Arcane Crusade: Seal of Arcane Wrath while channeling Arcane Missiles, 30% more');
