@@ -1240,3 +1240,20 @@ TEXTS[965858] = {170: swap('reduced by 3 seconds', 'reduced by 1 second')}  # Ho
 TEXTS[965859] = {column: swap('50% (25% to players)', '25%') for column in (170, 187)}
 TEXTS[966252] = {column: swap('increased by 50%', 'increased by 25%') for column in (170, 187)}
 TEXTS[983843] = {187: swap('$s1% ($s2% vs players)', '$983844s1% ($983844s2% vs players)')}  # each enemy hit gives Divine Power
+
+# Three more, James 26 Dec 2026: Wind Rager, Curse of Arugal and Thunder Slam. Shares from sql/enchants/521.
+WIND_STRIKES = [978945, 978946, 978947, *range(979920, 979941)]
+TEXTS.update({spell: {170: swap('0.54*$AP', '0.15*$AP')} for spell in WIND_STRIKES})
+HURRICANE_STRIKES = [983982, 983983, 983984, *range(984046, 984050), *range(984073, 984077), *range(984083, 984087)]
+TEXTS.update({spell: {170: swap_all(('${0.9*', '${(0.25*'), ('+0.9*SP}', '+0.25*$SP}') if spell in
+                                    (983983, *range(984073, 984077)) else ('+0.9*$', '+0.25*$'))}
+              for spell in HURRICANE_STRIKES})
+TORNADO = swap('${(($878939m1)+0.2*$AP)+0.18*$SP}', '${8*(3+$PL*0.5)+0.1*$AP+0.09*$SP}')  # eight hits
+TEXTS[978939] = {column: TORNADO for column in (170, 187)}
+TEXTS[878939] = {column: swap('8*($m1+0.2*$AP)+$m1+0.2*$SP', '8*(3+$PL*0.5)+0.1*$AP+0.09*$SP') for column in (170, 187)}
+# The Reborn tornado reads its own hit, not the one that was cut.
+TEXTS.update({spell: {column: swap('$878939m1', '$1574142m1') for column in (170, 187)} for spell in (1574119, 1574171)})
+# The server counts the levels above 24; written out, so no renderer adds them twice.
+GIFT = ('$982812m1+$982812ppl1+$SP*0.066+$AP*0.066', '2+($PL-24)*0.42+$SP*0.0165+$AP*0.0165')
+TEXTS[982812] = {column: swap(*GIFT) for column in (170, 187)}  # Arugal's Gift
+TEXTS[982811] = {170: swap_all(GIFT, ('Shadow damage over $982812d.', 'Shadow damage every $982812t1 sec for $982812d.'))}
