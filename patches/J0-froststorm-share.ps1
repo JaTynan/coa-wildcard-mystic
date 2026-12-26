@@ -1,6 +1,6 @@
 # Overloaded Mind (954046, from the Mystic Enchant Overloaded Froststorm, 81122) adds the share its own spell row gives
 # as Froststorm damage. The script had 20% written in; James made it 13% (27 Dec), a row in
-# sql/enchants/496-balance-numbers.sql. No setting. Run by the build from the workspace root, after I8. Throws if an
+# sql/enchants/496-balance-numbers.sql. No setting. Run by the build from the workspace root, after I9. Throws if an
 # anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
