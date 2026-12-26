@@ -2296,7 +2296,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84557,Black Magics,Rare,1176140,standard,,working (audit),,,,,
 852436,Black Widow Strike,Rare,404896,teaches-ok,,unverified,,,435-review-batch115.sql,,review batch 115: taught Black Widow Strike has its level and power damage
 931124,Blade Twisting,Rare,1175831,standard,,working (audit),,,,,
-1589904,Blade Vortex,Epic,201005,scripted,,unverified,,,439-review-batch119.sql,,26 Dec: takes 5 sec off Blade Flurry again; from the text
+1589904,Blade Vortex,Epic,201005,scripted,,unverified,,,439-review-batch119.sql,,26 Dec: takes 5 sec off Blade Flurry as before; Endless Flurry no longer borrows its helper; from the text
 273318,Blademaster,Epic,200938,standard,,working (audit),,,,,
 965862,Blademaster,Legendary,1178534,standard,,working (audit),,,,,
 84449,Blades of Blood,Epic,1176100,standard,,unverified,,,448-review-batch128.sql,,review batch 128: Charge or Colossus Smash gives the buff; Whirlwind +5 targets and Rend (needs the build)
