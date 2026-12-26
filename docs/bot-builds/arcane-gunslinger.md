@@ -21,7 +21,7 @@ Empowerment and Trueshot Aura for the raid.
 - **Missile Barrage** (talent): arcane damage often makes the next **Arcane Missiles** free and about a second long.
 - Spending Missile Barrage gives **Barrage Overload**: the next **Arcane Barrage** fires one extra bolt per stack (up to
   six), and those bolts hit hard.
-- **Arcane Gunslinger** (talent): Arcane Barrage hits one more enemy, does 25% more, and can give Missile Barrage back.
+- **Arcane Gunslinger** (talent): Arcane Barrage hits one more enemy, does 10% more, and can give Missile Barrage back.
 - **Lunar Marksmanship** and **Lunar Synergy**: during Lunar Eclipse, Arcane Shot's cooldown is halved; Arcane Missiles
   can start or extend Lunar Eclipse. So Arcane Shot is back by the time the loop comes round.
 - **Arcane Shelling**: Arcane Shot stacks a buff raising Arcane Barrage damage (up to three).
