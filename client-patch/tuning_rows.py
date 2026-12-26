@@ -2032,6 +2032,7 @@ spell,effect,points,roll,per_level,was,group
 987025,0,-10,,,-5,Hasty
 987026,0,-10,,,-5,Concentrated
 987029,0,6,,,3,Focused
+990017,0,3,,0.55,6,Wrath of the Plague
 990022,0,12,,,22,Harbinger of Pestilence
 990201,2,30,,,85,Elemental Lord
 990202,2,30,,,85,Elemental Lord
@@ -2119,4 +2120,7 @@ spell,effect,points,roll,per_level,was,group
 1569571,0,665,,4.258,1036,Frost Bomb
 1572216,0,180,,,60,Ambidextrous
 1585039,0,150,,,75,Extra hit
+977818,0,1,,,2,Razor Claws
+983855,1,145,,,500,Battle Fervor
+990115,0,15,,,55,Razor Claws
 """
