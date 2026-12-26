@@ -12,13 +12,13 @@
 -- Safe to run again. Replayed on the test server, not tested in game.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
-    ('core_script', 81292), ('core_script', 84366), ('core_script', 92568), ('core_script', 280200), ('core_script',
-    884376), ('core_script', 911127), ('core_script', 982365), ('core_script', 983911), ('core_script', 984688),
-    ('core_script', 997009), ('core_script', 997078), ('core_script', 997082), ('core_script', 997102),
-    ('core_script', 997116), ('core_script', 997123), ('core_script', 997168), ('core_script', 997242),
-    ('core_script', 1181330), ('core_script', 1194977), ('core_script', 1194979), ('core_script', 1194980),
-    ('core_script', 1194982), ('core_script', 1194983), ('core_script', 1194984), ('core_script', 1194985),
-    ('core_script', 1194986), ('core_script', 1194989), ('core_script', 1582316), ('spell_bonus_data', 285900),
+    ('core_script', 81292), ('core_script', 84366), ('core_script', 92568), ('core_script', 884376), ('core_script',
+    911127), ('core_script', 982365), ('core_script', 983911), ('core_script', 984688), ('core_script', 997009),
+    ('core_script', 997078), ('core_script', 997082), ('core_script', 997102), ('core_script', 997116),
+    ('core_script', 997123), ('core_script', 997168), ('core_script', 997242), ('core_script', 1181330),
+    ('core_script', 1194977), ('core_script', 1194979), ('core_script', 1194980), ('core_script', 1194982),
+    ('core_script', 1194983), ('core_script', 1194984), ('core_script', 1194985), ('core_script', 1194986),
+    ('core_script', 1194989), ('core_script', 1582316), ('spell_bonus_data', 280202), ('spell_bonus_data', 285900),
     ('spell_bonus_data', 983912), ('spell_bonus_data', 997177), ('spell_dbc', 1194977), ('spell_dbc', 1194978),
     ('spell_dbc', 1194979), ('spell_dbc', 1194980), ('spell_dbc', 1194981), ('spell_dbc', 1194982), ('spell_dbc',
     1194983), ('spell_dbc', 1194984), ('spell_dbc', 1194985), ('spell_dbc', 1194986), ('spell_dbc', 1194988),
@@ -81,7 +81,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (997009, 0, 0, 0x0, 0x0, 0x0, 0x10, 0x7, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0),
 (1194986, 0, 0, 0x0, 0x0, 0x0, 0x55550, 0x7, 0x3, 0x0, 0x2, 0, 0, 100, 0, 0),
 (997123, 0, 0, 0x0, 0x0, 0x0, 0x10, 0x7, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0),
-(280200, 0, 0, 0x0, 0x0, 0x0, 0x2, 0x7, 0x0, 0x0, 0x2, 0, 0, 100, 0, 0),
+(280200, 0, 0, 0x0, 0x0, 0x0, 0x2, 0x7, 0x0, 0x0, 0x2, 0, 0, 100, 1000, 0),
 (911127, 0, 0, 0x0, 0x0, 0x0, 0x15550, 0x7, 0x3, 0x0, 0x2, 0, 0, 100, 0, 0),
 (411127, 0, 11, 0x100, 0x0, 0x0, 0x15510, 0x7, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
 (84366, 0, 0, 0x0, 0x0, 0x0, 0x4400, 0x7, 0x1, 0x0, 0x2, 0, 0, 100, 0, 0),
@@ -92,8 +92,8 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_ascension_mystic_enchant_proc' AND `spell_id` IN
     (997082, 1194977, 997078, 982365, 1194979, 997168, 984688, 1194980, 997242, 983911, 1181330, 1194982, 997116,
-    1194983, 92568, 1194984, 997102, 81292, 1194985, 997009, 1194986, 997123, 280200, 911127, 84366, 1194989,
-    1582316, 884376);
+    1194983, 92568, 1194984, 997102, 81292, 1194985, 997009, 1194986, 997123, 911127, 84366, 1194989, 1582316,
+    884376);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (997082, 'spell_ascension_mystic_enchant_proc'),
 (1194977, 'spell_ascension_mystic_enchant_proc'),
@@ -117,7 +117,6 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (997009, 'spell_ascension_mystic_enchant_proc'),
 (1194986, 'spell_ascension_mystic_enchant_proc'),
 (997123, 'spell_ascension_mystic_enchant_proc'),
-(280200, 'spell_ascension_mystic_enchant_proc'),
 (911127, 'spell_ascension_mystic_enchant_proc'),
 (84366, 'spell_ascension_mystic_enchant_proc'),
 (1194989, 'spell_ascension_mystic_enchant_proc'),
@@ -183,9 +182,9 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1572740, 'spell_wcme_storm_bolt');
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_big_mushroom' AND `spell_id` IN
-    (280201);
+    (280200);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(280201, 'spell_wcme_big_mushroom');
+(280200, 'spell_wcme_big_mushroom');
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_enchant_action' AND `spell_id` IN
     (1194988);
@@ -193,9 +192,9 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1194988, 'spell_wcme_enchant_action');
 
 DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND `enchant_spell` IN
-    (1181330, 1194977, 1194979, 1194980, 1194982, 1194983, 1194984, 1194985, 1194986, 1194989, 1582316, 280200,
-    81292, 84366, 884376, 911127, 92568, 982365, 983911, 984688, 997009, 997078, 997082, 997102, 997116, 997123,
-    997168, 997242);
+    (1181330, 1194977, 1194979, 1194980, 1194982, 1194983, 1194984, 1194985, 1194986, 1194989, 1582316, 81292,
+    84366, 884376, 911127, 92568, 982365, 983911, 984688, 997009, 997078, 997082, 997102, 997116, 997123, 997168,
+    997242);
 INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
     `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`,
     `chance_per_combo`, `comment`) VALUES
@@ -215,8 +214,20 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
     '285647 285652 285653 285654 285655 285656 285657 285658 285659 285660 997078 997079 997730 997731 997732 ',
     '997733 997734 997735 997736 997737 997738 1590326 1590327 1590328 1590329 1590330 1590331 1590332 ',
     '1590333 1590334 1590335'), 100, 0,
-    '51530 1151530 1151532 1251532', '', '', '',
+    '51530', '', 'stacks:1151530=0', '',
     '997081', 0, 0, 'WCME: Mechanical Arm: gives Maelstrom Weapon with the last rank of the talent'),
+(997078, 1, 1, 'hit', 0, CONCAT(
+    '285647 285652 285653 285654 285655 285656 285657 285658 285659 285660 997078 997079 997730 997731 997732 ',
+    '997733 997734 997735 997736 997737 997738 1590326 1590327 1590328 1590329 1590330 1590331 1590332 ',
+    '1590333 1590334 1590335'), 100, 0,
+    '1151532', '', 'stacks:1151530=0', '',
+    '1153817', 0, 0, 'WCME: Mechanical Arm: gives Maelstrom Weapon with the last rank of the talent'),
+(997078, 1, 2, 'hit', 0, CONCAT(
+    '285647 285652 285653 285654 285655 285656 285657 285658 285659 285660 997078 997079 997730 997731 997732 ',
+    '997733 997734 997735 997736 997737 997738 1590326 1590327 1590328 1590329 1590330 1590331 1590332 ',
+    '1590333 1590334 1590335'), 100, 0,
+    '1251532', '', 'stacks:1151530=0', '',
+    '1253817', 0, 0, 'WCME: Mechanical Arm: gives Maelstrom Weapon with the last rank of the talent'),
 (982365, 0, 0, 'direct_damage', 8, '', 100, 0,
     '', '', '', '',
     '', 0, 0, 'WCME: PROJECT L.T.C: damaging Nature spells and abilities give Charged'),
@@ -255,9 +266,9 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
     '', '', 'stacks:285896>=3', '',
     '1194981', 0, 0, 'WCME: Hydra''s Fang: that spends three stacks'),
 (997242, 1, 0, 'critical_damage', 0, CONCAT(
-    '282288 282289 282290 282291 282292 282293 282294 282296 285897 285901 285902 285903 285904 285905 285906 ',
-    '285908 285909 997243 997244 997245 997246 997247 997248 997249 997251 1590575 1590576 1590577 1590578 ',
-    '1590579 1590580 1590581 1590583 1590584'), 100, 0,
+    '282288 282289 282290 282291 282292 282293 282294 282295 282296 282297 285897 285901 285902 285903 285904 ',
+    '285905 285906 285907 285908 285909 997243 997244 997245 997246 997247 997248 997249 997250 997251 997252 ',
+    '1590575 1590576 1590577 1590578 1590579 1590580 1590581 1590582 1590583 1590584'), 100, 0,
     '', '', '', '',
     '', 0, 0, 'WCME: Hydra''s Venom: its critical strikes give Hydra''s Fang'),
 (983911, 0, 0, 'direct_damage', 1, '', 100, 0,
@@ -350,7 +361,7 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
     '2135441 2135442 2135443 2135551 2142198 2142199 2142200 2142201 2142660 2142661 2142662 2142663 2147241 ',
     '2147242 2149554 2149555 2152114 2152115 2156740 2156741 2156742 2156743 2156744 2156780 2156781 2156782 ',
     '2156783 2180072 2572043 8000006 10008401 10009053 10020815 10020823'), 100, 0,
-    '47203 1147203 1247203 1147205', '', '', '',
+    '47203 1147203 1147205 1247205', '', '', '',
     '300063', 0, 0, 'WCME: Jadefire Corruption: Fire spells renew it with the last rank of Everlasting Affliction'),
 (81292, 0, 0, 'direct_damage', 0, CONCAT(
     '33876 33878 33884 33885 33982 33983 33986 33987 48563 48564 48565 48566 302027 302028 302029 302030 ',
@@ -473,12 +484,27 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
     '1148999 1153339 1219306 3001495'), 2.5, 0,
     '1153221', '', '', '',
     '1153220', 0, 0, 'WCME: Quick Draw: half of Improved Steady Shot'),
+(1194986, 1, 6, 'direct_damage', 0, CONCAT(
+    '1495 1496 14269 14270 14271 14279 19306 19308 20909 20910 27067 36916 48998 48999 53339 304263 304265 ',
+    '700036 901003 901004 1101495 1114269 1114270 1114271 1119306 1120909 1120910 1127067 1136916 1148998 ',
+    '1148999 1153339 1219306 3001495'), 7.5, 0,
+    '1253224', '', '', '',
+    '1253220', 0, 0, 'WCME: Quick Draw: half of Improved Steady Shot'),
+(1194986, 1, 7, 'direct_damage', 0, CONCAT(
+    '1495 1496 14269 14270 14271 14279 19306 19308 20909 20910 27067 36916 48998 48999 53339 304263 304265 ',
+    '700036 901003 901004 1101495 1114269 1114270 1114271 1119306 1120909 1120910 1127067 1136916 1148998 ',
+    '1148999 1153339 1219306 3001495'), 5, 0,
+    '1253222', '', '', '',
+    '1253220', 0, 0, 'WCME: Quick Draw: half of Improved Steady Shot'),
+(1194986, 1, 8, 'direct_damage', 0, CONCAT(
+    '1495 1496 14269 14270 14271 14279 19306 19308 20909 20910 27067 36916 48998 48999 53339 304263 304265 ',
+    '700036 901003 901004 1101495 1114269 1114270 1114271 1119306 1120909 1120910 1127067 1136916 1148998 ',
+    '1148999 1153339 1219306 3001495'), 2.5, 0,
+    '1253221', '', '', '',
+    '1253220', 0, 0, 'WCME: Quick Draw: half of Improved Steady Shot'),
 (997123, 1, 0, 'hit', 0, '997487 1590465', 100, 0,
     '', '', '', '',
     '', 0, 0, 'WCME: Shieldwall Soldier: every target hit gives Shielded Soldier'),
-(280200, 0, 0, 'kill', 0, '', 100, 1000,
-    '', '', '', '',
-    '', 0, 0, 'WCME: From Life Comes Death: a kill leaves a Big Mushroom'),
 (911127, 0, 0, 'critical_heal', 0, CONCAT(
     '331 332 547 913 939 959 8004 8005 8006 8008 8010 10395 10396 10466 10467 10468 25357 25391 25396 25420 ',
     '27624 28849 44256 46181 49272 49273 49275 49276 49309 75366 143028 150074 370379 377425 980707 992707 ',
@@ -563,6 +589,10 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 UPDATE `coa_mystic_enchant_proc` SET `conditions` =
     'target_stacks:8921=0 target_stacks:8924=0 target_stacks:8925=0 target_stacks:8926=0 target_stacks:8927=0 target_stacks:8928=0 target_stacks:8929=0 target_stacks:9833=0 target_stacks:9834=0 target_stacks:9835=0 target_stacks:20690=0 target_stacks:21669=0 target_stacks:26987=0 target_stacks:26988=0 target_stacks:48462=0 target_stacks:48463=0 target_stacks:75329=0 target_stacks:254124=0 target_stacks:888921=0 target_stacks:888922=0 target_stacks:888923=0 target_stacks:888924=0 target_stacks:888925=0 target_stacks:888926=0 target_stacks:888927=0 target_stacks:888928=0 target_stacks:888929=0 target_stacks:888930=0 target_stacks:888931=0 target_stacks:888932=0 target_stacks:888933=0 target_stacks:888934=0 target_stacks:1108921=0 target_stacks:1108924=0 target_stacks:1108925=0 target_stacks:1108926=0 target_stacks:1108927=0 target_stacks:1108928=0 target_stacks:1108929=0 target_stacks:1109833=0 target_stacks:1109834=0 target_stacks:1109835=0 target_stacks:1120690=0 target_stacks:1121669=0 target_stacks:1126987=0 target_stacks:1126988=0 target_stacks:1148462=0 target_stacks:1148463=0 target_stacks:1175329=0 target_stacks:1409427=0'
     WHERE `enchant_spell` = 1181330 AND `effect` = 0 AND `rule` = 0;
+
+DELETE FROM `spell_bonus_data` WHERE `entry` = 280202;
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(280202, 0.3, 0, 0.2, 0, 'WCME: Big Mushroom (its own text)');
 
 CREATE TEMPORARY TABLE `wcme_new_creature` (`id` INT NOT NULL PRIMARY KEY);
 INSERT INTO `wcme_new_creature` VALUES (280206);

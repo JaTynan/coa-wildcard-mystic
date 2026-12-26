@@ -2917,7 +2917,7 @@ G7,982695,Megafrost,132602,hook,.aura does not swap: use the scroll at the altar
 520,980056,Dark Apotheosis,134880,hook,scroll at the altar; open the spellbook,Demon Spikes is there and can be cast,
 520,81417,Field Surgeon,1176030,hook,scroll at the altar; open the spellbook,Field Surgery is there and can be cast,
 520,965315,Wild Felfire,1178493,hook,scroll at the altar; cast Pure Chaos Bolt on a shielded player in a duel,"the shield is gone, Mark of Anarchy is on them",
-520,978716,Munitions Expert,1178707,hook,scroll at the altar; use the new ability three times,"Heavy, then High Velocity, then normal munitions",
+520,978716,Munitions Expert,1178707,hook,scroll at the altar; use the new ability three times,"Heavy, High Velocity, then Heavy Munitions again",
 520,81380,Fist of Reckoning,1176016,hook,scroll at the altar; cast Hand of Reckoning,it deals Holy damage and shows its own text,
 520,301000,Circle of Life,100185,hook,scroll at the altar; cast Halo near an ally,the ally has Light of Life,
 520,1181330,Celestial Power,202556,hook,"scroll at the altar; cast Starfire on an enemy with your Moonfire, then on one without",Star's Fury only on the second,

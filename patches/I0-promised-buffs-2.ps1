@@ -168,28 +168,28 @@ class spell_wcme_pure_chaos_bolt : public SpellScript
 };
 
 // From Life Comes Death (280200): a mushroom (280206) stands where the enemy died and explodes after 2 sec (280202).
-class spell_wcme_big_mushroom : public SpellScript
+class spell_wcme_big_mushroom : public AuraScript
 {
-    PrepareSpellScript(spell_wcme_big_mushroom);
+    PrepareAuraScript(spell_wcme_big_mushroom);
 
-    void Grow(SpellEffIndex effIndex)
+    void Grow(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
     {
-        PreventHitDefaultEffect(effIndex);
-        Unit* caster = GetCaster();
-        WorldLocation const* where = GetHitDest();
-        if (!caster || !where)
+        PreventDefaultAction();
+        Unit* killer = GetTarget();
+        Unit* victim = eventInfo.GetProcTarget();
+        if (!victim || victim == killer)
             return;
-        caster->SummonCreature(280206, *where, TEMPSUMMON_TIMED_DESPAWN, 2000);
-        Position spot = where->GetPosition();
-        caster->m_Events.AddEventAtOffset([caster, spot]()
+        Position spot = victim->GetPosition();
+        killer->SummonCreature(280206, spot, TEMPSUMMON_TIMED_DESPAWN, 2000);
+        killer->m_Events.AddEventAtOffset([killer, spot]()
         {
-            caster->CastSpell(spot.GetPositionX(), spot.GetPositionY(), spot.GetPositionZ(), 280202, true);
+            killer->CastSpell(spot.GetPositionX(), spot.GetPositionY(), spot.GetPositionZ(), 280202, true);
         }, 2s);
     }
 
     void Register() override
     {
-        OnEffectHit += SpellEffectFn(spell_wcme_big_mushroom::Grow, EFFECT_0, SPELL_EFFECT_SUMMON);
+        OnEffectProc += AuraEffectProcFn(spell_wcme_big_mushroom::Grow, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
     }
 };
 
@@ -293,3 +293,23 @@ Edit-Core $file @'
 
     // Wildcard (patch 55): Resourcefulness, Hunter melee abilities without a class flag (review batch 139).
 '@ 'the class flag check'
+
+$file = 'core/src/server/game/Spells/SpellInfoCorrections.cpp'
+Edit-Core $file @'
+        // Wildcard (patch H1): the versions that cut Mark of the Wild down to 15 or 30 sec counted from its old 30 min;
+'@ @'
+        // Wildcard (patch I0): the Big Mushroom (280202) explodes where it stands, not around you, and Hydra's Fang
+        // (983912) spends exactly three stacks, not two to six.
+        ApplySpellFix({ 280202 }, [](SpellInfo* spellInfo)
+        {
+            spellInfo->Effects[EFFECT_0].TargetA = SpellImplicitTargetInfo(TARGET_DEST_DEST);
+            spellInfo->Effects[EFFECT_0].TargetB = SpellImplicitTargetInfo(TARGET_UNIT_DEST_AREA_ENEMY);
+            spellInfo->RangeEntry = sSpellRangeStore.LookupEntry(13); // 50000 yd
+        });
+        ApplySpellFix({ 983912 }, [](SpellInfo* spellInfo)
+        {
+            spellInfo->Effects[EFFECT_1].BasePoints = -3;
+            spellInfo->Effects[EFFECT_1].DieSides = 0;
+        });
+        // Wildcard (patch H1): the versions that cut Mark of the Wild down to 15 or 30 sec counted from its old 30 min;
+'@ 'the Mark of the Wild corrections'
