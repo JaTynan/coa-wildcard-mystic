@@ -2525,7 +2525,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982099,Consecrating Cleaves,Rare,1178865,standard,,unverified,,,430-review-batch111.sql; 464-review-batch144.sql,,"review batch 111: Cleave damage part works now, did nothing before; review batch 144: counts the Consecration that follows you too"
 81253,Conservation,Epic,1175981,standard,,unverified,,,437-review-batch117.sql,,"review batch 117: had no trigger, now works"
 281632,Conservation,Epic,201948,standard,,unverified,,,437-review-batch117.sql,,review batch 117: needs a heal that restores health
-414080,Consumed by Fire,Legendary,1178400,standard,,unverified,,,patches/I3-nine-scripted-enchants.ps1; 524-nine-scripted-enchants.sql,,"26 Dec: Backdraft from Immolate, Corruption renewed, charges kept, both buffs 20% stronger; seen on the test server; needs the build"
+414080,Consumed by Fire,Legendary,1178400,standard,,unverified,,,patches/I3-nine-scripted-enchants.ps1; 524-nine-scripted-enchants.sql,,"26 Dec: Backdraft from Immolate, Hot Streak from Soul Fire, Corruption renewed and charges kept seen on the test server, both buffs 20% stronger from the code; needs the build"
 81519,Consuming Flames,Epic,1176066,standard,,unverified,"Fire crit penalty 5% and Ignite damage over time +15% (spell row rebuilt, wcme_spellaffect_dbc on CoA Ignite; stock Ignite in code, patch 55 code batch 15)",,276-wave2-data-15-spells.sql,,"the 2026-11 audit said working; the row actually had a 12% penalty and no Ignite part"
 930060,Contagion,Rare,1175821,standard,,working (audit),,,,,
 81185,Contagious,Epic,1175959,standard,,unverified,,,504-enchant-triggers-code.sql; patch G8,,"26 Dec: nothing set it off; built, seen on the test server (needs build)"
@@ -6078,7 +6078,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1316217,Tidal Focus,Rare,1013720,standard,,unverified,,,477-review-batch157.sql,,review batch 157: Downpour counts too
 916194,Tidal Mastery,Rare,1175730,standard,,working (audit),,,,,
 1316221,Tidal Mastery,Rare,1013721,standard,,working (audit),,,,,
-954074,Tidecaller,Legendary,1178437,standard,,unverified,,,patches/I3-nine-scripted-enchants.ps1; 524-nine-scripted-enchants.sql,,"26 Dec: Boon, cooldown and Tidal Waves parts work; seen on the test server; needs the build"
+954074,Tidecaller,Legendary,1178437,standard,,unverified,,,patches/I3-nine-scripted-enchants.ps1; 524-nine-scripted-enchants.sql,,"26 Dec: Boon and Tidal Waves parts seen on the test server, Healing Rain's shorter cooldown from the code; needs the build"
 271819,Tidecaller's Blessing,Uncommon,200769,standard,,working (audit),,,,,
 271820,Tidecaller's Grace,Epic,200771,standard,,unverified,"review batch 55: nothing raised periodic heals; with the build each stack of your Tidecaller's Boon on the target adds 30% to your periodic heals on it (needs the Boon)",,373-review-batch55.sql; patches/55-talent-fixes.ps1,,
 978744,Tides of Battle,Epic,1178715,standard,,unverified,"review batch 56: Ebb came from every melee ability; with the build Sinister Strike grants Ebb at 90% energy or more and Flow below, never both, and Ebb drains energy",,374-review-batch56.sql; patches/55-talent-fixes.ps1,,
