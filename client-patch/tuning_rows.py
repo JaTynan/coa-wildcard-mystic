@@ -1946,6 +1946,7 @@ spell,effect,points,roll,per_level,was,group
 987025,0,-10,,,-5,Hasty
 987026,0,-10,,,-5,Concentrated
 987029,0,6,,,3,Focused
+990017,0,3,,0.55,6,Wrath of the Plague
 990022,0,12,,,22,Harbinger of Pestilence
 990201,2,30,,,85,Elemental Lord
 990202,2,30,,,85,Elemental Lord

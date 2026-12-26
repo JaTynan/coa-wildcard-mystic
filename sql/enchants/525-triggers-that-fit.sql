@@ -250,7 +250,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 990017;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(990017, 0, 0.05, 0, 0.0325, 'WCME: Wrath of the Plague (the shares of its Uncommon version 284745)');
+(990017, 0, 0.025, 0, 0.01625, 'WCME: Wrath of the Plague (half the shares of its Uncommon version 284745; James, 27 Dec)');
 
 -- The client's rows with the named columns changed (strings blanked but the name).
 DELETE FROM `spell_dbc` WHERE `ID` IN
