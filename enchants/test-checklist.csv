@@ -2840,3 +2840,5 @@ G1,954190,Holy Surge,1234938,code,with the enchant on: use Holy Shock on a targe
 497,84374,Indomitable,1176087,build,Last Stand in Defensive Stance with Tactical Mastery 3/3,40% of hits staggered instead of 30%,
 497,90497,Focused Viper Sting,1176905,build,Viper Sting on an enemy with much mana,drains 3% more,
 497,,"Bone Arrow, Stone Shard, Ray of Frost, Fel Strike",,data,hit a dummy with and without gear,damage follows spell power and attack power,
+498,982870,Troll Sweat,132626,data,".aura 982871 ten times, then kill two enemies of your level within 10 sec","the first kill heals you for 10% of your health, the second does not",
+498,280745,Caltrops,,data,throw Caltrops under a target dummy,many small hits; each rises only a little with gear,

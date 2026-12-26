@@ -6133,7 +6133,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 284269,Trick Shots,Epic,202158,standard,,unverified,25 Dec: the third hit uses the counter up; needs the build,,patches/G1-enchant-buffs-used-up.ps1,,
 1579811,Trisolaris,Epic,200916,standard,,unverified,,,443-review-batch123.sql,,"review batch 123: Living Bomb half was missing; written in batch 123, needs the build"
 281379,Trisolaris,Uncommon,202450,standard,,working (audit),,,,,
-982870,Troll Sweat,Epic,132626,standard,,broken,"held in review batch 56: the reward for enough sweat is unspecified in every copy, and the live stacks come from every melee special, not from killing a player; James to define the reward or retire it",,,,
+982870,Troll Sweat,Epic,132626,standard,,unverified,,,498-troll-sweat-caltrops.sql,,"James 26 Dec: 10 stacks from honorable player kills, then each kill heals for 10% of health (10 sec cooldown); tested on the test server"
 277493,Tundra Tracker,Uncommon,202408,standard,,unverified,review batch 56: shots never added stacks; with the build hunter shots add 1 (Steady Shot 3) without refreshing and 9 stacks grant Fingers of Frost if known,,374-review-batch56.sql; patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the elemental Aimed Shots after the build
 84717,Tundra Walker,Epic,1176231,standard,,working (audit),,,,,
 81218,Turning Tides,Epic,1175971,standard,,working (audit),,,,,
