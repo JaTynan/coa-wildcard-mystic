@@ -1165,3 +1165,21 @@ TEXTS[84675] = {170: swap('have a chance', 'have a 15% chance')}  # Enforcer
 # Viper Sting deals no damage: these raise the mana it drains.
 TEXTS[90496] = {170: 'Your Viper Sting drains 2% more mana.'}
 TEXTS[90497] = {170: 'Your Viper Sting drains 3% more mana.'}
+
+# Troll Sweat's reward and Caltrops' gear share, 26 Dec 2026 (James). Server side: sql/enchants/498-troll-sweat-caltrops.sql.
+def troll_sweat_reward(client_text):
+    client_text = replace_once(client_text, 'Killing a player gives', 'Killing a player who is worth honor gives')
+    return replace_once(client_text, 'Accumulate enough sweat and reap the rewards.',
+                        'With 10 or more stacks, each kill that yields experience or honor heals you for 10% of your '
+                        'health. This can happen once every 10 sec.')
+
+
+TEXTS.update({spell: {170: troll_sweat_reward} for spell in (982870, 284972, 1588582)})
+
+
+def caltrops_strikes(client_text):
+    client_text = replace_once(client_text, '$RAP*.25+$SP*0.12', '$AP*.005+$SP*0.0025')
+    return replace_once(client_text, 'Physical damage and', 'Physical damage twice a second from each trap they touch, and')
+
+
+TEXTS[280745] = {170: caltrops_strikes}
