@@ -1800,6 +1800,7 @@ spell,effect,points,roll,per_level,was,group
 947586,2,3,,,2,One rank of five
 953241,0,6,,,2,Affected targets
 953298,0,6,,,2,Affected targets
+954253,0,30,,,50,Dragon Fury
 954587,1,195,,,150,Frenzy Shot
 954728,1,260,,,200,Frenzy Shot
 954729,1,325,,,250,Frenzy Shot
@@ -1811,6 +1812,8 @@ spell,effect,points,roll,per_level,was,group
 957810,1,2,,,1,One rank of five
 957810,2,2,,,1,One rank of five
 965304,0,100,,,50,Extra hit
+965825,0,25,,,40,Holy Radiance
+965826,0,15,,,25,Holy Radiance
 966051,0,6,,,3,Affected targets
 975601,0,-12000,,,-10000,Hasty
 975602,0,-10000,,,-5000,Hasty
@@ -1818,6 +1821,7 @@ spell,effect,points,roll,per_level,was,group
 975608,0,-12000,,,-10000,Hasty
 975613,0,-12000,,,-10000,Hasty
 975618,0,-10000,,,-5000,Hasty
+977715,2,1,,,4,Pure Shadow
 977718,0,510,,,85,Primordial Fury
 977718,1,4,,,2,Extra hit
 978743,0,82,,2.0,41,Extra hit
@@ -1911,6 +1915,7 @@ spell,effect,points,roll,per_level,was,group
 987025,0,-10,,,-5,Hasty
 987026,0,-10,,,-5,Concentrated
 987029,0,6,,,3,Focused
+990022,0,12,,,22,Harbinger of Pestilence
 1093495,0,4,,,2,Powerful
 1093501,0,4,,,2,Critical
 1093505,0,-660,,,-330,Hasty
@@ -1969,6 +1974,7 @@ spell,effect,points,roll,per_level,was,group
 1194261,0,16,,,8,Mastery (pet half)
 1194261,1,10,,,5,Mastery (pet half)
 1315317,0,15,,,12,Talent
+1317792,1,-1000,,,-2000,Bane
 1318829,0,15,,,10,Talent
 1356337,1,15,,,6,Talent
 1356337,2,15,,,6,Talent
