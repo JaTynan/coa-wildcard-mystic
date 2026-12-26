@@ -3033,3 +3033,7 @@ J6,902122,Verdant Convergence,133381,data,in Solar Eclipse with Lightning Master
 533,37361,Timed Charge,,data,return with Alter Time beside enemies,the burst adds 16% of spell and 10.4% of attack power,
 J3,37508,Big Game Shot,,code,"hit a target above 80% health with and without a piece of gear that has much attack power","the shot grows by 15% of the attack power you added, on top of the weapon's part",
 J3,138232,Phoenix Egg,,code,"place one egg, stand hurt beside it and leave it for a minute; repeat with more healing power",the phoenix heals every 5 sec and each heal grows by 15% of your healing power,
+542,81101,Skull Crusher,1175929,data,"with the enchant and an elemental Slam such as Frozen Slam: use the Slam",it triggers from the elemental Slam as it does from Slam,
+542,284269,Trick Shots,202158,data,"with the enchant and Focused Burst: use Focused Burst several times",Trick Shot stacks build up,
+542,982875,Stormgarde,132627,data,"with Lightning Shield up: use Slam, then Loa's Assault more than 2 sec later",lightning strikes nearby enemies both times,
+542,272762,Wild Felfire,202937,data,with the enchant and Chaos Meteor: use Chaos Meteor on an enemy,you gain Wild Felfire when it lands,
