@@ -3,29 +3,32 @@
 -- 282014), Elemental Anomaly (979118), Bundle of Shurikens (983595), Stormhammer (977928), Continued Power (977788),
 -- Cosmic Reprisal (978733), Glyph of Arcane Blast (118657), Turning Tides (281591), Spirit of the Forest (977807).
 -- With patches/G9-single-faults.ps1: Nature's Synthesis (418500), Critical Cycles (977782), Focal Point (979761), Healing
--- Shields (966069), Lucifur (978218), Moon Guard (92132), Holy Supernova (81190), Devour Mind (983120).
+-- Shields (966069), Lucifur (978218), Moon Guard (92132, 100250), Holy Supernova (81190), Devour Mind (983120).
 -- Until the build with G9 the server leaves the rows with the new conditions out and says so in its log.
 -- Data only; read at server start. Safe to run again. Replayed on the test server, not tested in game.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
-    ('spell_threat', 81191), ('spell_threat', 81192), ('spell_threat', 81193), ('spell_threat', 81194),
-    ('spell_threat', 81195), ('spell_threat', 81196), ('spell_threat', 81197), ('spell_threat', 81198),
-    ('spell_threat', 81199), ('spell_threat', 81201), ('spell_threat', 81202), ('spell_threat', 81203),
-    ('spell_threat', 81204), ('spell_threat', 81205), ('spell_threat', 81206), ('spell_threat', 81207),
-    ('spell_threat', 81208), ('spell_threat', 81209), ('spell_threat', 1567159), ('spell_threat', 1567160),
-    ('spell_threat', 1567161), ('spell_threat', 1567162), ('spell_threat', 1567163), ('spell_threat', 1567164),
-    ('spell_threat', 1567165), ('spell_threat', 1567166), ('spell_threat', 1567167), ('spell_threat', 1567169),
-    ('spell_threat', 1567170), ('spell_threat', 1567171), ('spell_threat', 1567172), ('spell_threat', 1567173),
-    ('spell_threat', 1567174), ('spell_threat', 1567175), ('spell_threat', 1567176), ('spell_threat', 1567177),
-    ('spell_proc', 81190), ('spell_proc', 977928), ('spell_proc', 977931), ('spell_proc', 978218),
-    ('spell_proc', 978417), ('spell_proc', 979118), ('spell_proc', 983120), ('spell_proc', 983595),
-    ('spell_proc', 1194956), ('spell_proc', 1194957), ('spell_proc', 1194960), ('spell_proc', 1194961),
-    ('spell_proc', 1194962), ('spell_dbc', 81190), ('spell_dbc', 965418), ('spell_dbc', 282013),
-    ('spell_dbc', 418500), ('spell_dbc', 977788), ('spell_dbc', 977931), ('spell_dbc', 978218),
-    ('spell_dbc', 978417), ('spell_dbc', 978735), ('spell_dbc', 983589), ('spell_dbc', 983594),
-    ('spell_dbc', 100250), ('spell_dbc', 1585725), ('spell_dbc', 1194954), ('spell_dbc', 1194955),
-    ('spell_dbc', 1194956), ('spell_dbc', 1194957), ('spell_dbc', 1194958), ('spell_dbc', 1194959),
-    ('spell_dbc', 1194960), ('spell_dbc', 1194961), ('spell_dbc', 1194962), ('spell_dbc', 1194963),
-    ('spell_bonus_data', 978544), ('spell_bonus_data', 1585725);
+    ('aura_link', 100250), ('aura_link', 284205), ('aura_link', 977782), ('aura_link', 977807),
+    ('aura_link', 978733), ('core_script', 977928), ('core_script', 978218), ('core_script', 979118),
+    ('core_script', 983595), ('core_script', 1194960), ('spell_threat', 81191), ('spell_threat', 81192),
+    ('spell_threat', 81193), ('spell_threat', 81194), ('spell_threat', 81195), ('spell_threat', 81196),
+    ('spell_threat', 81197), ('spell_threat', 81198), ('spell_threat', 81199), ('spell_threat', 81201),
+    ('spell_threat', 81202), ('spell_threat', 81203), ('spell_threat', 81204), ('spell_threat', 81205),
+    ('spell_threat', 81206), ('spell_threat', 81207), ('spell_threat', 81208), ('spell_threat', 81209),
+    ('spell_threat', 1567159), ('spell_threat', 1567160), ('spell_threat', 1567161), ('spell_threat', 1567162),
+    ('spell_threat', 1567163), ('spell_threat', 1567164), ('spell_threat', 1567165), ('spell_threat', 1567166),
+    ('spell_threat', 1567167), ('spell_threat', 1567169), ('spell_threat', 1567170), ('spell_threat', 1567171),
+    ('spell_threat', 1567172), ('spell_threat', 1567173), ('spell_threat', 1567174), ('spell_threat', 1567175),
+    ('spell_threat', 1567176), ('spell_threat', 1567177), ('spell_threat', 983937), ('spell_proc', 81190),
+    ('spell_proc', 977928), ('spell_proc', 977931), ('spell_proc', 978218), ('spell_proc', 978417),
+    ('spell_proc', 979118), ('spell_proc', 983120), ('spell_proc', 983595), ('spell_proc', 1194956),
+    ('spell_proc', 1194957), ('spell_proc', 1194960), ('spell_proc', 1194961), ('spell_proc', 1194962),
+    ('spell_dbc', 81190), ('spell_dbc', 965418), ('spell_dbc', 282013), ('spell_dbc', 418500),
+    ('spell_dbc', 977788), ('spell_dbc', 977931), ('spell_dbc', 978218), ('spell_dbc', 978417),
+    ('spell_dbc', 978735), ('spell_dbc', 983589), ('spell_dbc', 983594), ('spell_dbc', 100250),
+    ('spell_dbc', 1585725), ('spell_dbc', 1194954), ('spell_dbc', 1194955), ('spell_dbc', 1194956),
+    ('spell_dbc', 1194957), ('spell_dbc', 1194958), ('spell_dbc', 1194959), ('spell_dbc', 1194960),
+    ('spell_dbc', 1194961), ('spell_dbc', 1194962), ('spell_dbc', 1194963), ('spell_bonus_data', 978544),
+    ('spell_bonus_data', 1585725);
 
 DELETE FROM `spell_dbc` WHERE `ID` IN
     (81190, 965418, 282013, 418500, 977788, 977931, 978218, 978417, 978735, 983589, 983594, 100250, 1585725,
@@ -293,9 +296,10 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (978417, 1194962, 2, 'WCME: Lucifur: listener for the ember'),
 (92132, 100250, 2, 'WCME: Moon Guard: health from mana for a Hero');
 
-DELETE FROM `coa_mystic_enchant_aura_link` WHERE `enchant_spell` IN (284205, 977782, 977807, 978733);
+DELETE FROM `coa_mystic_enchant_aura_link` WHERE `enchant_spell` IN (100250, 284205, 977782, 977807, 978733);
 INSERT INTO `coa_mystic_enchant_aura_link` (`enchant_spell`, `aura`, `grant_spell`, `comment`) VALUES
 (284205, '530920', 284210, 'WCME: Freezing Blood: the buff of a Cold Blood that was used up brings its own'),
+(100250, '100250', 92132, 'WCME: Moon Guard, the enchant: Intellect equal to Strength comes with the talent of that name'),
 (977782, '48517 1148517', 1194958, 'WCME: Critical Cycles: Insect Swarm ticks can crit during Solar Eclipse'),
 (977782, '48518 1148518', 1194959, 'WCME: Critical Cycles: Moonfire ticks can crit during Lunar Eclipse'),
 (977807, '977808 1585745', 1194960, 'WCME: Spirit of the Forest: listener for Rejuvenation'),
@@ -375,7 +379,7 @@ INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) 
 DELETE FROM `spell_threat` WHERE `entry` IN
     (81191, 81192, 81193, 81194, 81195, 81196, 81197, 81198, 81199, 81201, 81202, 81203, 81204, 81205, 81206,
     81207, 81208, 81209, 1567159, 1567160, 1567161, 1567162, 1567163, 1567164, 1567165, 1567166, 1567167, 1567169,
-    1567170, 1567171, 1567172, 1567173, 1567174, 1567175, 1567176, 1567177);
+    1567170, 1567171, 1567172, 1567173, 1567174, 1567175, 1567176, 1567177, 983937);
 INSERT INTO `spell_threat` (`entry`, `flatMod`, `pctMod`, `apPctMod`) VALUES
 (81191, 0, 0, 0), (81192, 0, 0, 0), (81193, 0, 0, 0), (81194, 0, 0, 0), (81195, 0, 0, 0), (81196, 0, 0, 0),
 (81197, 0, 0, 0), (81198, 0, 0, 0), (81199, 0, 0, 0), (81201, 0, 0, 0), (81202, 0, 0, 0), (81203, 0, 0, 0),
@@ -383,7 +387,7 @@ INSERT INTO `spell_threat` (`entry`, `flatMod`, `pctMod`, `apPctMod`) VALUES
 (1567159, 0, 0, 0), (1567160, 0, 0, 0), (1567161, 0, 0, 0), (1567162, 0, 0, 0), (1567163, 0, 0, 0),
 (1567164, 0, 0, 0), (1567165, 0, 0, 0), (1567166, 0, 0, 0), (1567167, 0, 0, 0), (1567169, 0, 0, 0),
 (1567170, 0, 0, 0), (1567171, 0, 0, 0), (1567172, 0, 0, 0), (1567173, 0, 0, 0), (1567174, 0, 0, 0),
-(1567175, 0, 0, 0), (1567176, 0, 0, 0), (1567177, 0, 0, 0);
+(1567175, 0, 0, 0), (1567176, 0, 0, 0), (1567177, 0, 0, 0), (983937, 0, 0, 0);
 
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (978544, 1585725);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
