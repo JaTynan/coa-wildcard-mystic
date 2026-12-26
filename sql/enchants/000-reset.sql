@@ -1184,14 +1184,33 @@ INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `Sp
 (-1146867, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 0, 0);
 -- Spell that file 479 adds to the core's Enrage group 1104 (the buff of Wrecking Crew rank 1 and of the CoA ranks).
 DELETE FROM `spell_group` WHERE `id` = 1104 AND `spell_id` = 1157520;
--- Core bonus rows that file 496 replaces, put back as the core ships them, and the balance numbers it lists (patch G2).
+-- Core bonus rows that files 496 and 500 replace, put back as the core ships them, and the balance numbers it lists (patch G2).
 INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (2643, 0, 0, 0.2, 0, 'Hunter - Multi Shot'),
-(56641, 0, 0, 0.1, 0, 'Hunter - Steady Shot');
+(56641, 0, 0, 0.1, 0, 'Hunter - Steady Shot'),
+(3044, 0, 0, 0.15, 0, 'Hunter - Arcane Shot'),
+(14281, 0, 0, 0.15, 0, 'Hunter - Arcane Shot'),
+(14282, 0, 0, 0.15, 0, 'Hunter - Arcane Shot'),
+(14283, 0, 0, 0.15, 0, 'Hunter - Arcane Shot'),
+(14284, 0, 0, 0.15, 0, 'Hunter - Arcane Shot'),
+(14285, 0, 0, 0.15, 0, 'Hunter - Arcane Shot'),
+(14286, 0, 0, 0.15, 0, 'Hunter - Arcane Shot'),
+(14287, 0, 0, 0.15, 0, 'Hunter - Arcane Shot'),
+(27019, 0, 0, 0.15, 0, 'Hunter - Arcane Shot'),
+(49044, 0, 0, 0.15, 0, 'Hunter - Arcane Shot'),
+(49045, 0, 0, 0.15, 0, 'Hunter - Arcane Shot'),
+(34120, 0, 0, 0.1, 0, 'Hunter - Steady Shot'),
+(49051, 0, 0, 0.1, 0, 'Hunter - Steady Shot'),
+(49052, 0, 0, 0.1, 0, 'Hunter - Steady Shot'),
+(276743, 0.46, 0.02, 0.299, 0.013, 'Arctis');
 CREATE TABLE IF NOT EXISTS `wcme_spell_tuning` (
     `spell` INT UNSIGNED NOT NULL, `effect` TINYINT UNSIGNED NOT NULL, `points` INT NULL, `roll` INT NULL,
     `per_level` FLOAT NULL, PRIMARY KEY (`spell`, `effect`));
 DELETE FROM `wcme_spell_tuning`;
+-- The core's numbers that file 500 changes: Languish, Lava Burn and Southpaw Strike.
+UPDATE `coa_mystic_enchant_proc` SET `amount_pct` = 8 WHERE `enchant_spell` = 1567772 AND `effect` = 0;
+UPDATE `coa_mystic_enchant_proc` SET `amount_pct` = 15 WHERE `enchant_spell` = 1567770 AND `effect` = 0;
+UPDATE `coa_mystic_enchant_proc` SET `cooldown_ms` = 16000 WHERE `enchant_spell` = 273597;
 -- One Missile Barrage at a time (file 496).
 DELETE FROM `spell_group` WHERE `id` = 2191891;
 DELETE FROM `spell_group_stack_rules` WHERE `group_id` = 2191891;

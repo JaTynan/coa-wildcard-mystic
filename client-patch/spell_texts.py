@@ -7,6 +7,7 @@ match the spell data. The numbers below are the core's own sums (SpellEffectInfo
 per-level points times levels above the higher of base level and spell level, plus a roll of 1 to the die sides;
 Unit::SpellHealingBonusDone: plus the effect's bonus multiplier times bonus healing).
 """
+import re
 
 # Blessing of Creation 273023: 10 base points, 1.2 mana per level above level 1, plus a roll of 1.
 CREATION_TEXT = 'Grants ${(($PL-1)*1.2)+$m1} mana, $s2 energy, and $/10;s3 rage to you and your party.'
@@ -1141,6 +1142,43 @@ TEXTS[957810] = {170: swap('by 1%', 'by 2%')}  # Genesis: its healing
 TEXTS[1134989] = {170: swap('by 3%', 'by 6%')}  # Protection Mastery: its damage taken
 TEXTS[916934] = {170: swap('by 1 Rage', 'by 2 Rage')}  # Ferocity
 TEXTS[270766] = {170: swap('have a chance', 'have a 15% chance')}  # Purification By Light
+# Round two, 26 Dec 2026: the shares of sql/enchants/500-balance-round-two.sql.
+def swap_all(*edits):
+    """Every edit at once, wherever its old words stand, so no new number is taken for an old one."""
+    def edit(client_text):
+        for old, _ in edits:
+            assert old in client_text, f'{old!r} is not in the client text'
+        new = dict(edits)
+        return re.sub('|'.join(re.escape(old) for old in sorted(new, key=len, reverse=True)),
+                      lambda match: new[match.group()], client_text)
+    return edit
+
+
+ARCANE_SHOTS = [3044, *range(14281, 14288), 27019, 49044, 49045]
+TEXTS.update({spell: {170: swap('$RAP*0.15', '$RAP*0.1875')} for spell in ARCANE_SHOTS})
+TEXTS.update({spell: {170: swap_all(('$SP*0.46', '$SP*0.598'), ('$AP*0.299', '$AP*0.3887'), ('$SP*0.02', '$SP*0.026'),
+                                    ('$AP*0.013', '$AP*0.0169'))} for spell in [276743, *range(276763, 276774)]})  # Arctis
+TEXTS.update({spell: {170: swap_all(('$sps*0.5', '$sps*0.75'), ('$AP*0.2', '$AP*0.3'), ('$sp*0.2', '$sp*0.3'),
+                                    ('$ap*0.1', '$ap*0.15'))} for spell in range(280971, 280980)})  # Gaze of C'Thun
+TEXTS[280970] = {170: swap_all(('$sps*0.625', '$sps*0.9375'), ('$AP*0.25', '$AP*0.375'), ('$sp*0.25', '$sp*0.375'),
+                               ('$ap*0.125', '$ap*0.1875'))}  # its rank 1
+TEXTS.update({spell: {170: swap('($AP+$SP)*0.12', '($AP+$SP)*0.174')}
+              for spell in [284559, *range(286054, 286061)]})  # Razorlash
+TEXTS[284920] = {170: swap_all(('0.20*$AP', '0.26*$AP'), ('0.20*$SP', '0.26*$SP'))}  # Bone Toss
+TEXTS.update({spell: {170: swap_all(('0.14*$AP', '0.182*$AP'), ('0.14*$SP', '0.182*$SP'))}
+              for spell in range(286422, 286428)})
+TEXTS[285309] = {170: swap_all(('*2.25', '*3.375'), ('$BH*0.2660125', '$BH*0.399'), ('$AP*0.12', '$AP*0.18'))}  # Cleric's Light
+TEXTS.update({spell: {170: swap_all(('$SP*0.135', '$SP*0.081'), ('$AP*0.135', '$AP*0.081'))}
+              for spell in [285647, *range(285652, 285661)]})  # Mechanical Arm
+TEXTS.update({spell: {170: swap('$RAP*.3', '$RAP*0.48'), 187: swap('$RAP*.3', '$RAP*0.48')}
+              for spell in range(289330, 289337)})  # Snapseed
+TEXTS[274174] = {170: swap_all(('$SP*0.4285', '$SP*0.857'), ('$AP*0.278525', '$AP*0.55705'))}  # Shadow Lance
+TEXTS[272806] = {170: swap('($PL-60)*9', '($PL-60)*27')}  # Shadow Nova
+TEXTS.update({spell: {170: swap('115%', '$s2%')} for spell in [271781, *range(271785, 271791)]})  # Titanic Mutilate's hits
+TEXTS[282221] = {170: swap_all(('$SP*0.2', '$SP*0.6'), ('$AP*0.2', '$AP*0.6'))}  # Thawed Flesh
+TEXTS.update({spell: {170: swap('for $s1', 'for ${$m1+$BH*0.15}')} for spell in [760106, *range(760134, 760142)]})  # Light of Dawn
+TEXTS[273597] = {170: swap('once every 16 sec', 'once every 8 sec')}  # Southpaw Strike
+TEXTS[984828] = {187: swap('Causes damage', 'Bleeds, growing with your attack power,')}  # Barbed Shot
 # The worldforged Rare "Power" buffs count double (patches/G2-spell-tuning.ps1).
 for power, edits in {781000: [('Grants 10', 'Grants 20'), ('${1*$PL}', '${2*$PL}')],
                      781300: [('4% base', '8% base'), ('0.4*1', '0.8*1')],
