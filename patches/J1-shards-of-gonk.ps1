@@ -175,6 +175,7 @@ Edit-Core $scripts @'
 Edit-Core $scripts '    std::vector<WcmeGonkShard> _shards;
 
     void CalcPeriod' '    WcmeGonkShardList _shards;
+    TimePoint _dropped;
 
     void CalcPeriod' "the shards of Loa's Assault"
 Edit-Core $scripts '        GetTarget()->RemoveAurasDueToSpell(FREE_SLAM);' @'
@@ -212,8 +213,12 @@ Edit-Core $scripts @'
 '@ @'
         PreventDefaultAction();
         PiercingShots(GetTarget(), eventInfo);
-        if (eventInfo.GetSpellInfo()->Id == LOAS_ASSAULT)
+        // One shard for each use: both throws land at the same moment, and either of them can miss.
+        if (TimePoint const now = GameTime::Now(); now != _dropped)
+        {
+            _dropped = now;
             _shards.Drop(GetTarget());
+        }
 '@ "the drop of Loa's Assault"
 Edit-Core $scripts @'
         return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == LOAS_ASSAULT && WcmeDealtDamage(eventInfo);
