@@ -2998,7 +2998,7 @@ G7,982695,Megafrost,132602,hook,.aura does not swap: use the scroll at the altar
 528,986033,Prayer of Preservation,1178927,hook,scroll at the altar; Prayer of Preservation,"each tick heals less than before, as its text says",
 529,280740,Frost Wyrm,,code,.learn 280740; cast it near enemies,A wyrm flies behind you for 30 sec and hits enemies within 10 yards every 2 sec,
 529,272950,Whispers of the Old Gods,,code,.aura 272950; keep Shadow Word: Pain on an enemy,A tentacle appears near it and strikes every 1.5 sec for 16 sec,
-529,280451,Mirage,,code,.learn 280451; cast it; press it again within 5 sec,A copy of you stays behind; you go 20 yards forward; the second press brings you back; then the 3 min cooldown starts,
+529,280451,Mirage,,code,.learn 280451; cast it; press it again within 5 sec,A copy of you stays behind; you go 20 yards forward; the second press brings you back; its 3 min cooldown counts from the first press,
 529,280325,Raging Zephyr,405114,code,.learn 280325; cast it near a pack,A zephyr pulls the enemies to it at 4 and 8 sec,
 529,982748,Bone Spear,132609,code,.aura 982748; cast Bone Spear three times,The third cast is refused until a charge comes back,
 529,42951,Conjure Refreshment,,data,.learn 42951; cast it; eat,20 Conjured Mana Berries that restore health and mana,

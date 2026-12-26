@@ -134,7 +134,7 @@ void AddSC_AscensionSummonedEffects()
 {
 '@ @'
 // Wildcard (patch I8): Mirage (280451) leaves a copy behind, takes you 20 yards forward and lets you return to the copy
-// within 5 sec. Its 3 min cooldown starts once you have returned or the 5 sec are over.
+// within 5 sec. Its 3 min cooldown counts from the first press.
 namespace WcmeI8
 {
 constexpr uint32 Mirage = 280451;

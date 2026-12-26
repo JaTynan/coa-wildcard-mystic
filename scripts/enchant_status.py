@@ -68,6 +68,8 @@ def status_of(row):
         return 'feedback', 'Works as it came (checked against the server code)'
     if text.startswith('unchanged: working'):
         return 'feedback', 'Works as it came, by our audit'
+    if text.startswith(('unchanged: unverified', 'unchanged: live')):
+        return 'restored', 'Fixed; not confirmed in game yet'
     if text.startswith('unchanged: partly'):
         return 'broken', 'Partly works; not fixed yet'
     if text.startswith('unchanged'):

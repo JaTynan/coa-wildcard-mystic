@@ -135,7 +135,8 @@ INSERT INTO `wcme_enchant_action` (`enchant_spell`, `rule`, `spells`, `target_au
     'WCME: Whispers of the Old Gods: Mind Blast takes 5 sec off Grasp of Darkness');
 
 -- Leap of the Old Gods: only Heroic Leap calls the tentacles (one for each enemy it lands on) and gives Madness of the
--- Old Gods. The client's rows name no spell, so every melee ability did it.
+-- Old Gods (272952; the World Drop's own version 965471). The client's rows name no spell, so every melee ability did
+-- it, and two of the three gave a mark without the damage bonus.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
     ('core_script', 284808), ('core_script', 982690), ('core_script', 1588180),
     ('spell_proc', 284808), ('spell_proc', 982690), ('spell_proc', 1588180);
@@ -151,15 +152,19 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (284808, 0, 0, 0, 0, 0, 16, 7, 2, 0, 2, 0, 0, 100, 0, 0),
 (982690, 0, 0, 0, 0, 0, 16, 7, 2, 0, 2, 0, 0, 100, 0, 0),
 (1588180, 0, 0, 0, 0, 0, 16, 7, 2, 0, 2, 0, 0, 100, 0, 0);
+-- Mirage: the threat drop ends with the invisibility.
+DELETE FROM `spell_linked_spell` WHERE `spell_trigger` = -280451 AND `comment` LIKE 'WCME:%';
+INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
+(-280451, -280453, 0, 'WCME: Mirage: the threat drop ends with it');
 DELETE FROM `coa_mystic_enchant_proc` WHERE `enchant_spell` IN (284808, 982690, 1588180) AND `comment` LIKE 'WCME:%';
 INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
     `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`,
     `chance_per_combo`, `comment`) VALUES
 (284808, 0, 0, 'hit', 0, '52174 86359 1186359', 100, 0, '', '', '', '', '', 0, 0, 'WCME: Leap of the Old Gods: Heroic Leap landing'),
 (284808, 1, 0, 'hit', 0, '52174 86359 1186359', 100, 0, '', '', '', '', '', 0, 0, 'WCME: Leap of the Old Gods: Heroic Leap landing'),
-(284808, 2, 0, 'hit', 0, '52174 86359 1186359', 100, 0, '', '', '', '', '', 0, 0, 'WCME: Leap of the Old Gods: Heroic Leap landing'),
+(284808, 2, 0, 'hit', 0, '52174 86359 1186359', 100, 0, '', '', '', '', '272952', 0, 0, 'WCME: Leap of the Old Gods: Heroic Leap landing'),
 (982690, 0, 0, 'hit', 0, '52174 86359 1186359', 100, 0, '', '', '', '', '', 0, 0, 'WCME: Leap of the Old Gods: Heroic Leap landing'),
-(982690, 1, 0, 'hit', 0, '52174 86359 1186359', 100, 0, '', '', '', '', '', 0, 0, 'WCME: Leap of the Old Gods: Heroic Leap landing'),
+(982690, 1, 0, 'hit', 0, '52174 86359 1186359', 100, 0, '', '', '', '', '965471', 0, 0, 'WCME: Leap of the Old Gods: Heroic Leap landing'),
 (1588180, 0, 0, 'hit', 0, '52174 86359 1186359', 100, 0, '', '', '', '', '', 0, 0, 'WCME: Leap of the Old Gods: Heroic Leap landing'),
 (1588180, 1, 0, 'hit', 0, '52174 86359 1186359', 100, 0, '', '', '', '', '', 0, 0, 'WCME: Leap of the Old Gods: Heroic Leap landing'),
 (1588180, 2, 0, 'hit', 0, '52174 86359 1186359', 100, 0, '', '', '', '', '', 0, 0, 'WCME: Leap of the Old Gods: Heroic Leap landing');
