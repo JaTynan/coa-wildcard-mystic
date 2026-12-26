@@ -413,6 +413,7 @@ DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'c
     'spell_warr_execute', 'spell_warr_bloodthirst', 'aura_ascension_ancient_war', 'aura_ascension_backtrack',
     'spell_ascension_tinker_ability', 'spell_ascension_dimensional_divergence',
     'spell_hero_paladin_judgement_unsealed', 'spell_ascension_reborn_saber_slash',
+    'spell_ascension_reborn_tidal_force',
     'aura_ascension_stormcloak', 'spell_dru_survival_instincts', 'spell_rog_rupture',
     'spell_pal_sacred_shield_dummy', 'spell_pal_sacred_shield', 'spell_dru_starfall_dummy', 'spell_dru_starfall_aoe',
     'spell_ascension_wildcard_shadowfall_tick', 'aura_wildcard_missile_barrage_overload',
