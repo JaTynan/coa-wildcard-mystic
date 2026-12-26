@@ -30,7 +30,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 983228,Elemental Equilibrium,Epic,132654,needs-code,modifier on a placeholder,unverified,"review batch 88: own 10% buff, 16 sec limit",1589159,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 285174,Elemental Equilibrium,Epic,202198,needs-code,modifier on a placeholder,unverified,review batch 88: own 10% buff for 14 sec; multi-school spells count for each element,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 84579,Faithful Flex,Epic,1176162,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
-81417,Field Surgeon,Epic,1176030,needs-code,modifier on a placeholder,unverified,review batch 88: own 3% healing and own buff; no longer borrows the talent,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
+81417,Field Surgeon,Epic,1176030,needs-code,modifier on a placeholder,unverified,review batch 88: own 3% healing and own buff; no longer borrows the talent,,406-review-batch88.sql; patches/55-talent-fixes.ps1; 520-promised-buffs-2.sql,,26 Dec: teaches Field Surgery; measured on the test server
 978220,Fire Watch,Legendary,1178688,needs-code,modifier on a placeholder,unverified,"linked to working twin, own duplicate effect removed (spell_dbc)",274470,004-twin-links-dedup.sql; 443-review-batch123.sql,,review batch 123: Explosive Trap damage grants it too
 84635,Frigid Darkness,Epic,1176190,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 81522,Frost Reserve,Epic,1176069,needs-code,modifier on a placeholder,unverified,"review batch 26: own code, 2% per Water Shield charge; twin link to 282123 removed; needs the build",,345-review-batch26.sql; patches/55-talent-fixes.ps1; 499-hidden-enchants.sql,,"26 Dec: effect seen on the test server; scrolls can give it (file 499), not in game"
@@ -118,7 +118,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81100,By Fire Be Purged,Epic,1175928,needs-code,proc on a placeholder,unverified,"review batch 87: own purge, 10% critical chance and 30 sec wait; every enemy hit with the build",,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 81473,Chaos Manifesting,Epic,1176050,needs-code,proc on a placeholder,unverified,review batch 87: Empowerment lasts its own text's 8 sec; Pure Chaos Bolt counts,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 282035,Chaos Manifesting,Epic,202010,needs-code,proc on a placeholder,unverified,review batch 87: Empowerment lasts its own text's 8 sec; Pure Chaos Bolt counts,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
-301000,Circle of Life,Legendary,100185,needs-code,proc on a placeholder,unverified,own effect; no longer linked to its twin,,468-review-batch148.sql,,review batch 148: review batch 148: every rank of its Halo; twin link removed
+301000,Circle of Life,Legendary,100185,needs-code,proc on a placeholder,unverified,own effect; no longer linked to its twin,,468-review-batch148.sql; 520-promised-buffs-2.sql,,review batch 148: review batch 148: every rank of its Halo; twin link removed; 26 Dec: Halo leaves Light of Life; measured on the test server
 979740,Compound Power,Legendary,1178742,needs-code,proc on a placeholder,unverified,linked to working twin,275317,428-review-batch109.sql; patches/55-talent-fixes.ps1 (batch 109 B),,review batch 109: awaiting in-game test
 84524,Counterpoise,Epic,1176114,needs-code,proc on a placeholder,unverified,"review batch 25: own script, haste above 50% rage, crit below; twin link removed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,2026-11-03,3 Nov: no crit or haste seen with the aura; needs a closer look
 282348,Counterpoise,Epic,202284,needs-code,proc on a placeholder,unverified,"review batch 25: own script, haste above 50% rage, crit below; twin link removed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,2026-11-03,3 Nov: no crit or haste seen with the aura; needs a closer look
@@ -211,8 +211,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 92249,Frosty Charge,Epic,131041,needs-code,modifier on a placeholder,unverified,action: Charge also deals Frosty Charge damage,,007-enchant-actions.sql (part 1); 479-review-batch159.sql,,review batch 159: now hits the target of Charge
 81467,Guardians of the Grove,Legendary,1176046,needs-code,modifier on a placeholder,unverified,action: Swiftmend takes 6 sec off Force of Nature,,007-enchant-actions.sql (part 1); 450-review-batch130.sql,,review batch 130: Swiftmend shortens Call Fungarians too
 982650,Herod's Legacy,Epic,132595,needs-code,modifier on a placeholder,unverified,"teaches spell 1588110, as its twin does (wcme_enchant_teach)",1591099,006-teach-twins.sql; 482-enchant-know-first-2.sql,,teaches its spell only while you know Whirlwind (24 Dec 2026)
-92568,Hour of Judgement,Epic,132714,needs-code,modifier on a placeholder,unverified,"teaches spell 1583252, as its twin does (wcme_enchant_teach)",1591046,006-teach-twins.sql; 482-enchant-know-first-2.sql,,teaches its spell only while you know Divine Storm (24 Dec 2026)
-997242,Hydra's Venom,Epic,132701,needs-code,modifier on a placeholder,live,"teaches spell 1590575, as its twin does (wcme_enchant_teach)",1591162,006-teach-twins.sql,,
+92568,Hour of Judgement,Epic,132714,needs-code,modifier on a placeholder,unverified,"teaches spell 1583252, as its twin does (wcme_enchant_teach)",1591046,006-teach-twins.sql; 482-enchant-know-first-2.sql; patches/I0-promised-buffs-2.ps1; 520-promised-buffs-2.sql,,teaches its spell only while you know Divine Storm (24 Dec 2026); 26 Dec: Final Hour lengthens the channel (10 to 14.5 sec at nine stacks) and is used up; its own hammers do not refill it; measured on the test server; needs the build
+997242,Hydra's Venom,Epic,132701,needs-code,modifier on a placeholder,live,"teaches spell 1590575, as its twin does (wcme_enchant_teach)",1591162,006-teach-twins.sql; patches/I0-promised-buffs-2.ps1; 520-promised-buffs-2.sql,,"26 Dec: its damage over time can critically strike and gives Hydra's Fang, spent by melee abilities; measured on the test server; needs the build"
 417700,Lava Sweep,Legendary,1178406,needs-code,modifier on a placeholder,unverified,action: Flame Shock grants Doomhammer's Fury (Lava Sweep and Eruption are not done),,007-enchant-actions.sql; 482-enchant-know-first-2.sql,,learning or forgetting Lava Lash gives or takes Lava Sweep at once (24 Dec 2026)
 956445,Paratrooper,Legendary,1178457,needs-code,modifier on a placeholder,live,"teaches spell 1569955, as its twin does (wcme_enchant_teach)",1590917,006-teach-twins.sql,,
 273458,Shadow Crash,Epic,200963,needs-code,modifier on a placeholder,unverified,"no teach (006 row removed); damage 273455 at the talent tooltip's 0.2 SP / 0.13 AP, shared between targets (215, 14 Dec 2026)",1572059,215-wave1-general-data.sql,,
@@ -353,7 +353,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 997076,Curse of the Swamp Witch,Epic,132720,needs-code,transform,verified,"teaches spell 1590319, as its twin does (wcme_enchant_teach)",1591135,006-teach-twins.sql,2026-11-03,pass
 814183,Death Mark,Epic,1178408,needs-code,transform,unverified,"teaches spell 283169, as its twin does (wcme_enchant_teach)",852344,006-teach-twins.sql; 438-review-batch118.sql,2026-11-03,pass; review batch 118: no longer breaks the target's stealth
 954081,Deconstruction,Epic,1178439,needs-code,transform,live,teaches working Deconstruct (954082) instead (transform),,008-teach-namesakes.sql,,
-997082,Desolate Wind Bolt,Epic,132680,needs-code,transform,unverified,teaches working Desolate Wind Bolt (997083) instead (transform),,008-teach-namesakes.sql; patch G7,,"26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server"
+997082,Desolate Wind Bolt,Epic,132680,needs-code,transform,unverified,teaches working Desolate Wind Bolt (997083) instead (transform),,008-teach-namesakes.sql; patch G7; patches/I0-promised-buffs-2.ps1; 520-promised-buffs-2.sql,,"26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server; 26 Dec: Windfury gives Desolate Winds and a Desolate Dust Devil, the bolt uses the stacks and renews the Dust Devil; measured on the test server; needs the build"
 997121,Devastating Pound,Epic,134871,needs-code,transform,unverified,teaches working Devastating Pound (997476) instead (transform),,008-teach-namesakes.sql; patch G7,,"26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server"
 983120,Devour Mind,Epic,132649,needs-code,transform,unverified,"teaches spell 1589063, as its twin does (wcme_enchant_teach)",1591126,006-teach-twins.sql; 505-single-faults.sql; patch G9,2026-11-03,channel damage and healing work; The Devourer buff does not; tooltip numbers broken; 26 Dec: neither worked before; built; effect measured with and without on the test server (needs the build with G9)
 986280,Exorcist's Slash,Epic,100082,needs-code,transform,unverified,"teaches spell 1590228, as its twin does (wcme_enchant_teach)",1591134,006-teach-twins.sql; 439-review-batch119.sql,,review batch 119: Heroic Strike swap removed; Exorcist's Fury and bonuses with the build
@@ -385,7 +385,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81485,Thief of Fate,Epic,1176053,needs-code,transform,unverified,"teaches spell 1581770, as its twin does (wcme_enchant_teach)",1591092,006-teach-twins.sql; 449-review-batch129.sql,,review batch 129: review batch 129: Ethereal Tricks helps it
 997305,Twilight Shock,Epic,132709,needs-code,transform,unverified,"teaches spell 1583607, as its twin does (wcme_enchant_teach)",1591080,006-teach-twins.sql; patch G7,,"26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server"
 997120,Vampiric Bite,Epic,134854,needs-code,transform,unverified,"teaches spell 1590429, as its twin does (wcme_enchant_teach)",1591138,006-teach-twins.sql; patch G7,,"26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server"
-997168,Veil of Shadows,Epic,132690,needs-code,transform,unverified,"teaches spell 1590499, as its twin does (wcme_enchant_teach)",1591107,006-teach-twins.sql; patch G7,,"26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server"
+997168,Veil of Shadows,Epic,132690,needs-code,transform,unverified,"teaches spell 1590499, as its twin does (wcme_enchant_teach)",1591107,006-teach-twins.sql; patch G7; 520-promised-buffs-2.sql,,"26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server; 26 Dec: Haunt pierces the Veil (Shattered Veil; a 6.7% spell power share chosen here); measured on the test server"
 982490,Winterfall Firebreath,Epic,132435,needs-code,transform,unverified,"teaches spell 1587697, as its twin does (wcme_enchant_teach)",1591077,006-teach-twins.sql; 497-confirmed-faults.sql; patch G7,,"fault sweep 26 Dec: the damage now takes the gear shares of its text; 26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server"
 997294,Zulian Guardian,Epic,132706,needs-code,transform,unverified,"teaches spell 1590635, as its twin does (wcme_enchant_teach)",1591144,006-teach-twins.sql; 450-review-batch130.sql,,review batch 130: review batch 130: guardians prowl and scale like Feral Spirit wolves (needs the build); haste only with Pack Alpha
 1591156,Black Widow Strike,Epic,554405,unsupported,unsupported effect,live,teaches working Black Widow Strike (1590873) instead (transform),,008-teach-namesakes.sql,,
@@ -488,7 +488,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1580923,Charged Up,Epic,201107,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 277082,Electrical Discharge,Epic,201363,unsupported,unsupported effect,unverified,,,439-review-batch119.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 119: elemental Mangles added; stray bonus removed"
 1568152,Explosive Charge,Legendary,200698,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
-81380,Fist of Reckoning,Epic,1176016,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
+81380,Fist of Reckoning,Epic,1176016,unsupported,unsupported effect,unverified,,,520-promised-buffs-2.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; 26 Dec: Hand of Reckoning becomes its own version; measured on the test server"
 1134994,Fury Mastery,Legendary,1013897,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 1584997,Holy Servitude,Epic,200974,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 100024,Increase Spell Dam 15,Uncommon,1178251,unsupported,unsupported effect,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -603,7 +603,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81506,Lingering Death,Epic,1176059,needs-code,modifier on a placeholder,unverified,,,499-hidden-enchants.sql,,"26 Dec: effect seen on the test server; scrolls can give it (file 499), not in game"
 985084,Manaforged Weapon,Rare,1178920,needs-code,modifier on a placeholder,broken,,,,,
 954655,Manawell,Epic,132136,needs-code,modifier on a placeholder,broken,,,,,
-978716,Munitions Expert,Epic,1178707,needs-code,modifier on a placeholder,broken,,,,,
+978716,Munitions Expert,Epic,1178707,needs-code,modifier on a placeholder,unverified,,,patches/I0-promised-buffs-2.ps1; 520-promised-buffs-2.sql,,26 Dec: teaches the ability that changes munitions; measured on the test server; needs the build
 979240,Oracle of the Eclipse,Legendary,1234939,needs-code,modifier on a placeholder,unverified,review batch 101: script spell_wcme_oracle_of_the_eclipse; its Divine Aegis on Healing Wave follows the talent's rules with the next build,,031-oracle-of-the-eclipse.sql; patches/55-talent-fixes.ps1,,
 81188,Pestilent Opportunist,Epic,1175961,needs-code,modifier on a placeholder,unverified,,,499-hidden-enchants.sql,,"26 Dec: effect seen on the test server; scrolls can give it (file 499), not in game"
 1572260,Predator's Wrath: Wrathful Strikes,Legendary,200908,needs-code,modifier on a placeholder,broken,,,,,
@@ -816,7 +816,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852175,Holy Siphon,Rare,404635,teaches-needs-code,teaches a broken spell,unverified,"review batch 83: teaches the ability; disease heal live, own off-hand hit and Bloodletter's Rhythm with the next build",,401-review-batch83.sql; patches/55-talent-fixes.ps1,,
 852220,Ice Lash,Rare,404680,teaches-needs-code,teaches a broken spell,unverified,"teaches Ice Lash, which gets its bonus with Frostbrand on the off-hand since review batch 24; needs the build",,343-review-batch24.sql; patches/55-talent-fixes.ps1,,
 852418,Jadefire Corruption,Rare,404878,teaches-needs-code,teaches a broken spell,unverified,review batch 85: the taught spell's ranks 2-10 scale with spell power,,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
-997260,Knifestorm,Epic,132702,teaches-needs-code,teaches a broken spell,unverified,review batch 85: taught spell: full duration,,403-review-batch85.sql; patches/55-talent-fixes.ps1; 481-enchant-know-first.sql,,teaches its spell only while you know Hurricane (24 Dec 2026)
+997260,Knifestorm,Epic,132702,teaches-needs-code,teaches a broken spell,unverified,review batch 85: taught spell: full duration,,403-review-batch85.sql; patches/55-talent-fixes.ps1; 481-enchant-know-first.sql; 520-promised-buffs-2.sql,,"teaches its spell only while you know Hurricane (24 Dec 2026); 26 Dec: comes with Thousand Cuts, which raises bleeds and poisons; measured on the test server"
 852425,Knifestorm,Rare,404885,teaches-needs-code,teaches a broken spell,unverified,"review batch 85: taught spell: written shares, full duration",,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
 1398259,Leap of Faith,Artifact,1300143,teaches-needs-code,teaches a broken spell,broken,,,,,
 850110,Lichplague,Epic,405008,teaches-needs-code,teaches a broken spell,unverified,bonus rule in file 313: +20% per disease of yours on the target (audit 12 Dec 2026),,313-dk-enchant-bonus-rules.sql,,
@@ -889,13 +889,13 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81448,Aimed Explosive Shot,Legendary,1176041,needs-code,transform,broken,,,,,
 1100170,Arcane Reverberation,Legendary,203055,needs-code,transform,broken,,,,,
 81151,Bountiful Holy Wrath,Epic,1175946,needs-code,transform,unverified,,,patch G7,,"26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server"
-84366,Demonic Rage,Epic,1176083,needs-code,transform,broken,,,,,
-81248,Druid of Rot: Call Fungarians,Epic,1175978,needs-code,transform,broken,,,,,
+84366,Demonic Rage,Epic,1176083,needs-code,transform,unverified,,,520-promised-buffs-2.sql,,"26 Dec: Bloodrage in Metamorphosis, cooldown cut, Pyroclasmic Rage; measured on the test server"
+81248,Druid of Rot: Call Fungarians,Epic,1175978,needs-code,transform,unverified,,,,,26 Dec: transforms Force of Nature (33831 becomes 81249) as its text says on the test server; the old entry was wrong
 983480,Ebbing Tides,Epic,134872,needs-code,transform,unverified,review batch 43: Healing Stream Totem swap already live (core Replacements); totem pulse stacks applied by the owner and read for heals; 983481 cooldown 60 s; needs the build,,361-review-batch43.sql; patches/55-talent-fixes.ps1,,
 926573,Emanating Light,Epic,1178421,needs-code,transform,unverified,,,464-review-batch144.sql,,review batch 144: buff from the hits; fitting rank and CoA spell with the build
 983048,Fingers of Stone,Epic,132641,needs-code,transform,unverified,,,patch G7; 510-promised-buffs.sql,,"26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server; 26 Dec: Frost, Fire and Nature hits give Fingers of Stone 25% of the time, which allows Stone Shard for 6 sec; measured on the test server; needs the build"
 281968,Glacial Companion,Epic,201996,needs-code,transform,broken,,,,,
-997102,Jadefire Corruption,Epic,132686,needs-code,transform,unverified,review batch 85: ranks 2-10 scale with spell power,,403-review-batch85.sql; patches/55-talent-fixes.ps1; patch G7,,"26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server"
+997102,Jadefire Corruption,Epic,132686,needs-code,transform,unverified,review batch 85: ranks 2-10 scale with spell power,,403-review-batch85.sql; patches/55-talent-fixes.ps1; patch G7; patches/I0-promised-buffs-2.ps1; 520-promised-buffs-2.sql,,"26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server; 26 Dec: Fire spells renew it with the last rank of Everlasting Affliction; measured on the test server; needs the build"
 281958,Mystic Companion,Epic,201994,needs-code,transform,unverified,"already covered by file 192 + patch 24 (any permanent pet), first-in-list rule in patch 55 (review batch 22 check)",,192,,
 982400,Serpent Form,Legendary,132424,needs-code,transform,broken,,,,,
 281963,Smoldering Companion,Epic,201995,needs-code,transform,broken,,,,,
@@ -2441,7 +2441,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 916850,Celestial Focus,Rare,1175740,standard,,working (audit),,,,,
 1316924,Celestial Focus,Rare,1013749,standard,,working (audit),,,,,
 986118,Celestial Fury,Epic,132664,standard,,unverified,review batch 73: Wrath under Nature's Grace gives a stack; an Arcane hit deals the area damage and spends one,,391-review-batch73.sql,,
-1181330,Celestial Power,Legendary,202556,standard,,unverified,,,435-review-batch115.sql,,review batch 115: Astral Flare counts as Starfire
+1181330,Celestial Power,Legendary,202556,standard,,unverified,,,435-review-batch115.sql; 520-promised-buffs-2.sql,,"review batch 115: Astral Flare counts as Starfire; 26 Dec: no Star's Fury with your Moonfire up, Wrath gives Nature's Wrath without your Insect Swarm; measured on the test server"
 1574868,Celestial Replenishment,Epic,200722,scripted,,working (audit),,,,,
 979758,Centered,Epic,1178751,standard,,working (audit),,,,,
 1587114,Centered,Epic,201288,standard,,working (audit),,,,,
@@ -2600,7 +2600,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1581811,Cycles of Growth,Epic,201139,standard,,working (audit),,,,,
 913742,DEPRACATED Guarded by the Light,Rare,1178417,standard,,working (audit),,,,,
 954010,Dancing Flames,Epic,1178430,standard,,working (audit),,,,,
-980056,Dark Apotheosis,Legendary,134880,teaches-ok,,working (audit),,,,,
+980056,Dark Apotheosis,Legendary,134880,teaches-ok,,unverified,,,520-promised-buffs-2.sql,,26 Dec: teaches Demon Spikes; measured on the test server
 81279,Dark Arrow,Epic,1175991,standard,,unverified,,,497-confirmed-faults.sql,,fault sweep 26 Dec: nothing set it off; the skeleton needs patch G3
 983220,Dark Domination,Epic,132653,teaches-ok,,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Fel Domination (24 Dec 2026)
 852405,Dark Domination,Rare,404865,teaches-ok,,working (audit),,,,,
@@ -3491,7 +3491,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 781012,Fighter's Wing Clip,Rare,455011,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 781166,Fighter's Wrath,Rare,455087,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 931234,Find Weakness,Rare,1175833,standard,,unverified,,,470-review-batch150.sql,,"review batch 150: all rogue abilities, periodic part 2%"
-978208,Fingers of Death,Legendary,1178678,standard,,unverified,review batch 63: Fingers of Death now comes with Fingers of Frost only through spell_wcme_b63b_fingers_of_frost for holders of this enchant (the talent no longer grants it to everyone); none from the talent between the restart and the build,,381-review-batch63.sql; patches/55-talent-fixes.ps1,,
+978208,Fingers of Death,Legendary,1178678,standard,,unverified,review batch 63: Fingers of Death now comes with Fingers of Frost only through spell_wcme_b63b_fingers_of_frost for holders of this enchant (the talent no longer grants it to everyone); none from the talent between the restart and the build,,381-review-batch63.sql; patches/55-talent-fixes.ps1; patches/I0-promised-buffs-2.ps1; 520-promised-buffs-2.sql,,"26 Dec: Shadow Lance, Touch of Death, Mind Blast! and Fingers of Frost from using it; measured on the test server; needs the build"
 944543,Fingers of Frost,Rare,1175868,standard,,working (audit),,,,,
 271317,Fingers of Light,Epic,200721,standard,,unverified,,,440-review-batch120.sql,,review batch 120: stacks used up by Reborn Fingers of Frost
 278093,Fire Arsenal,Epic,202413,scripted,,unverified,,,437-review-batch117.sql; 447-review-batch127.sql,,review batch 117: answers Controlled Blast; review batch 127: review batch 127: Rotting Breath counts
@@ -4262,8 +4262,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852308,Grove Shot,Rare,404768,teaches-ok,,working (audit),,,,,
 84699,Groveborn,Epic,1176222,standard,,unverified,,,501-cost-enchants.sql,,"26 Dec: nothing set it off, built; free ability seen on the test server"
 283922,Growing Corruption,Epic,202129,scripted,,working (audit),,,,,
-997116,Growing Earth,Epic,134103,standard,,working (audit),,,,,
-285727,Growing Earth,Epic,202275,standard,,unverified,,,508-level-growth.sql,,26 Dec: the heal over time follows its text (file 508); its trigger never goes off yet
+997116,Growing Earth,Epic,134103,standard,,unverified,,,520-promised-buffs-2.sql,,"26 Dec: ticks give stacks, Healing Wave and Healing Touch use them; three add both heals; measured on the test server"
+285727,Growing Earth,Epic,202275,standard,,unverified,,,508-level-growth.sql,,26 Dec: the heal over time follows its text (file 508); its trigger works (seen on the test server 26 Dec)
 84574,Grown in Darkness,Rare,1176157,standard,,unverified,,,501-cost-enchants.sql,,"26 Dec: never lowered a cost, built; right cost on the test server"
 1134977,Guardian Mastery,Legendary,1013885,standard,,working (audit),,,,,
 916258,Guardian Totems,Rare,1175731,standard,,working (audit),,,,,
@@ -4763,7 +4763,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 103040,Masterful Slavery,Rare,1178391,standard,,working (audit),,,,,
 1572975,Mastery of Lightning,Epic,201481,standard,,unverified,,,474-review-batch154.sql,,review batch 154: doubles overload chance on crits and reaches both versions (build)
 852464,Mayhem,Rare,202948,teaches-ok,,working (audit),,,,,
-997078,Mechanical Arm,Epic,132679,teaches-ok,,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Earth Shock (24 Dec 2026)
+997078,Mechanical Arm,Epic,132679,teaches-ok,,unverified,,,481-enchant-know-first.sql; 520-promised-buffs-2.sql,,"teaches its spell only while you know Earth Shock (24 Dec 2026); 26 Dec: gives Loose Circuit, and Maelstrom Weapon with the last rank of the talent; measured on the test server"
 852416,Mechanical Arm,Rare,404876,teaches-ok,,working (audit),,,,,
 852280,Medicinal Sting,Rare,404740,teaches-ok,,working (audit),,,,,
 1314777,Meditation,Rare,1013690,standard,,working (audit),,,,,
@@ -4992,9 +4992,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1316864,Omen of Clarity,Rare,1013747,standard,,working (audit),,,,,
 1590210,Omen of Fatality,Epic,201368,standard,,unverified,,,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Rakes too; review batch 113: now counts the elemental Rips
 84368,On the Hunt,Epic,1176084,standard,,unverified,,,457-review-batch137.sql,,review batch 137: review batch 137: Mend Pet now gives the pet its damage buff
-81292,One With The Hunt,Epic,1175995,standard,,working (audit),,,,,
+81292,One With The Hunt,Epic,1175995,standard,,unverified,,,520-promised-buffs-2.sql,,26 Dec: Mangle and Hunter Shots strengthen each other; measured on the test server (Arcane Shot 64 to 74, Mangle 888 to 1,154)
 275358,One With The Light,Epic,201176,standard,,working (audit),,,,,
-979748,One With The Light,Legendary,1178745,standard,,unverified,25 Dec: one Holy burst per Divine Storm,,493-tide-light-blessing.sql,,
+979748,One With The Light,Legendary,1178745,standard,,unverified,25 Dec: one Holy burst per Divine Storm,,493-tide-light-blessing.sql; 520-promised-buffs-2.sql,,26 Dec: Crusader Strike and Divine Storm give Empowered Light; the Holy Specialization stack has nothing to stack in our data; measured on the test server
 1575034,One With The Light,Legendary,201436,standard,,working (audit),,,,,
 911165,One with the Forest,Epic,1178413,standard,,working (audit),,,,,
 1583876,One with the Forest,Epic,201052,standard,,working (audit),,,,,
@@ -5015,7 +5015,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982063,Oversting,Rare,1178832,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 982151,Overwhelm Trauma,Rare,1178914,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: the bonus never applied, rule added"
 1572351,Overwhelming Rage,Epic,200631,standard,,working (audit),,,,,
-982365,PROJECT: L.T.C,Epic,132419,standard,,working (audit),,,,,
+982365,PROJECT: L.T.C,Epic,132419,standard,,unverified,,,520-promised-buffs-2.sql,,"26 Dec: Nature damage gives Charged, Earth Shock spends five to overcharge the pet; measured on the test server"
 1579878,Pack Alpha,Epic,201489,standard,,unverified,review batch 27: 5 sec cut now also reaches stock Feral Spirit; rule needs a target that is not a player; no longer a twin of 281402/81139; needs the build,,346-review-batch27.sql; patches/55-talent-fixes.ps1,,
 277190,Pack Enhancement,Epic,202309,standard,,unverified,review batch 50: with the build Frostbrand and Windfury Attack grant their Commands and Feral Spirit spends every Command as wolf buff stacks,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 984612,Pack Leader,Epic,200625,standard,,unverified,"review batch 33: had no rule, proc data or binding (did nothing); now rules 200/201 (Maelstrom Weapon spends, Twilight Maelstrom), proc row, binding and the healing companion link 277750",,352-review-batch33.sql; 445-review-batch125.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others"
@@ -5273,7 +5273,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982050,Pyrothermia,Rare,1178819,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 850153,Quake,Epic,405011,teaches-ok,,working (audit),,,,,
 81313,Quick Burn,Epic,1176006,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: was dead, now procs from melee hits"
-997009,Quick Draw,Epic,134891,teaches-ok,,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Steady Shot (24 Dec 2026)
+997009,Quick Draw,Epic,134891,teaches-ok,,unverified,,,481-enchant-know-first.sql; 520-promised-buffs-2.sql,,teaches its spell only while you know Steady Shot (24 Dec 2026); 26 Dec: Mongoose Bite and Counterattack give Draw!; half of Improved Steady Shot; measured on the test server
 1556006,Quickfire Tactics,Epic,200696,standard,,working (audit),,,,,
 850180,Radiance,Epic,405086,teaches-ok,,unverified,review batch 51: teaches Radiance 281280; with the build the pulse heal and damage scale with spell power and attack power,,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
 1180830,Radiant Star,Epic,201553,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: Holy Fire reset added, cut covers every Divine Star (review batch 148, file 468)"
@@ -5509,7 +5509,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 270565,Shields of Dominance,Epic,201427,standard,,working (audit),,,,,
 982201,Shieldsmasher,Epic,132398,standard,,working (audit),,,,,
 284468,Shieldsmasher,Epic,202178,standard,,unverified,,,433-review-batch113.sql,,review batch 113: counts the elemental Counters
-997123,Shieldwall Soldier,Epic,134864,teaches-ok,,working (audit),,,,,
+997123,Shieldwall Soldier,Epic,134864,teaches-ok,,unverified,,,520-promised-buffs-2.sql,,26 Dec: every enemy hit gives Shielded Soldier; measured on the test server
 1122816,Shifting Bark,Epic,200836,standard,,working (audit),,,,,
 1398187,Shimmer,Artifact,200083,teaches-ok,,unverified,,,450-review-batch130.sql,,"review batch 130: Shimmer it teaches is refused while channeling, as its text says"
 1180600,Shock Tactics,Epic,201516,standard,,unverified,,,473-review-batch153.sql; 474-review-batch154.sql,,"review batch 153: Stock shocks, Ice Shock, Frostflame Shock, Frost Blast and Stone Shard count; review batch 154: Lightning Bolt uses up the buff"
@@ -6058,7 +6058,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982016,Thirst Quencher,Rare,1178787,standard,,unverified,,,430-review-batch111.sql,,"review batch 111: damage part works now, did nothing before"
 852443,Thrash (Bear),Rare,404903,teaches-ok,,working (audit),,,,,
 852329,Throw Weapon,Rare,404789,teaches-ok,,working (audit),,,,,
-1180530,Throwing Mastery,Epic,201499,standard,,working (audit),,,,,
+1180530,Throwing Mastery,Epic,201499,standard,,unverified,,,patches/I0-promised-buffs-2.ps1; 520-promised-buffs-2.sql,,"26 Dec: Storm Bolt's shock and shield, two Heroic Throws without a cooldown; measured on the test server; needs the build"
 852231,Thrust,Rare,404691,teaches-ok,,working (audit),,,,,
 285747,Thundarian’s Fury,Uncommon,201830,scripted,,unverified,,,449-review-batch129.sql,,review batch 129: spells that use Thunder Clap modifiers count (file 449)
 852286,Thunder Hide,Rare,404746,teaches-ok,,working (audit),,,,,
@@ -6109,13 +6109,13 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 271940,Touchy Topic,Uncommon,200777,standard,,unverified,review batch 56: did nothing; with the build Water Elemental Freeze damage grants Fingers of Frost,,374-review-batch56.sql; patches/55-talent-fixes.ps1,,
 1316309,Toughness,Rare,1013731,standard,,working (audit),,,,,
 1320147,Toughness,Rare,1013825,standard,,working (audit),,,,,
-274426,Toxic Strikes,Epic,201069,standard,,working (audit),,,,,
+274426,Toxic Strikes,Epic,201069,standard,,unverified,,,520-promised-buffs-2.sql,,"26 Dec: Instant Poison critical strikes give Hydra's Fang; Slam, Overpower and Mortal Strike spend it; every rank of the poison counts; measured on the test server"
 850129,Tracer Augmentation,Epic,405092,teaches-ok,,unverified,"review batch 35: teaches Tracer Augmentation, which now enchants the ranged weapon and adds Fire damage to ranged auto hits; needs the build",,354-review-batch35.sql; patches/55-talent-fixes.ps1,,
 970130,Track Beasts,Rare,1178554,standard,,unverified,,,459-review-batch139.sql,,review batch 139: stays on beside other tracking (build)
 970131,Track Humanoids,Rare,1178555,standard,,unverified,,,459-review-batch139.sql,,review batch 139: stays on beside other tracking (build)
 924968,Tranquil Spirit,Rare,1175810,standard,,working (audit),,,,,
 1324972,Tranquil Spirit,Rare,1013844,standard,,working (audit),,,,,
-911127,Transcendental Embrace,Epic,1178411,standard,,working (audit),,,,,
+911127,Transcendental Embrace,Epic,1178411,standard,,unverified,,,520-promised-buffs-2.sql,,"26 Dec: critical heals give the buff, Chain Heal uses it; measured on the test server"
 283192,Transcendental Embrace,Epic,202061,standard,,working (audit),,,,,
 1583831,Transcendental Embrace,Legendary,201186,standard,,working (audit),,,,,
 1100164,Transference,Epic,203051,standard,,unverified,,,461-review-batch141.sql,,"review batch 141: Teaches a Spellsteal that works on allies too; the stock Arcane Blast, Temporal Blast and Divine Blast build two stacks."
@@ -6268,7 +6268,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 283806,Wild Aggression,Epic,202120,standard,,working (audit),,,,,
 1571016,Wild Felfire,Epic,200572,standard,,unverified,,,495-fault-sweep-enchants.sql,,fault sweep 26 Dec: only Chaos Bolt sets off the rain (was every damaging spell)
 272762,Wild Felfire,Epic,202937,standard,,working (audit),,,,,
-965315,Wild Felfire,Legendary,1178493,standard,,working (audit),,,,,
+965315,Wild Felfire,Legendary,1178493,standard,,unverified,,,patches/I0-promised-buffs-2.ps1; 520-promised-buffs-2.sql,,"26 Dec: teaches its Chaos Bolt, which removes absorbs, leaves Mark of Anarchy and comes back sooner; measured on the test server; the rain is cut by 60% and grows with gear; needs the build and the client patch"
 953215,Wild Quiver,Rare,1175896,standard,,working (audit),,,,,
 414023,Wild Wrath,Epic,1178397,standard,,unverified,review batch 58: Wrath-only buff with its crit and one charge; with the build Steady/Chimera (and half of other Shots and Stings) grant it and Wrath restores mana and at 3 stacks refreshes and resets,,376-review-batch58.sql; patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the elemental Aimed Shots after the build
 283053,Wild Wrath,Epic,202056,standard,,unverified,review batch 58: the next Wrath uses the stacks and ranged shots no longer reset Chimera Shot; with the build 3 stacks refresh Insect Swarm and reset Chimera Shot,,376-review-batch58.sql; patches/55-talent-fixes.ps1,,

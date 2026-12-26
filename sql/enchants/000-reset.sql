@@ -342,6 +342,8 @@ UPDATE `coa_mystic_enchant_proc` SET `chance_per_combo` = 0 WHERE `enchant_spell
 -- The core's Arcane Infusion rule (file 344 adds the CoA Arcane Shot ranks and a stack condition), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `spells` = '3044 14281 14282 14283 14284 14285 14286 14287 27019 49044 49045',
     `conditions` = '' WHERE `enchant_spell` = 281654 AND `effect` = 0 AND `rule` = 0;
+-- The core's Celestial Power rule (file 520: no Star's Fury on targets with your Moonfire), as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 1181330 AND `effect` = 0 AND `rule` = 0;
 -- The core's Magical Ammunition rule (file 434 makes it the elemental Multi-Shots' rule), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `school_mask` = 126, `spells` = '', `requires_aura` = '', `consume_aura` = ''
     WHERE `enchant_spell` = 277515 AND `effect` = 0 AND `rule` = 0;
