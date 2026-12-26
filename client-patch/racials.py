@@ -313,6 +313,7 @@ for _spell, _growth in READS_GROWTH.items():
 # Texts with a rate the server does not use: Mending Tide's heal is cut to 0.4 (tuning_rows.py), Arcane Aiming's shots
 # grow 2.768 a level, and the bleeds of Razorlash and Hell Scream stop growing at level 18.
 TEXTS.setdefault(272661, {})[170] = lambda text: text.replace('$s1', '${(($PL-19)*3.16+$m1)*0.4}')
+TEXTS.setdefault(273092, {})[170] = lambda text: text.replace('$273091ppl1+', '$PL*3+')  # Draining Strikes reads Steal Life
 TEXTS.setdefault(284140, {})[170] = lambda text: text.replace('$PL*1.8+', '$PL*2.768+')
 TEXTS.setdefault(978875, {})[170] = lambda text: text.replace('$978858s1%', '$978874s1%')  # its own number, not solar's
 TEXTS.setdefault(284564, {})[170] = lambda text: text.replace('$PL*2+', '$ppl1+')
