@@ -1,4 +1,4 @@
-# The last abilities that did nothing (27 Dec). The Hero's Frost Wyrm follows you and breathes on the enemies around it,
+# The last abilities that did nothing (27 Dec). The Hero's Frost Wyrm follows you and breathes on what you fight,
 # the Tentacles of the Old Gods (Whispers of the Old Gods, Leap of the Old Gods, Void Herald, Embrace the Void) strike,
 # Mirage leaves a copy, takes you forward and lets you return, the Raging Zephyr of the Mystic Enchant pulls enemies,
 # Bone Spear has 2 charges (one back every 30 sec, the client's own charge category 20) and Envenomed adds its damage to
@@ -21,9 +21,9 @@ Edit-Core 'core/src/server/coa/AscensionSummonedEffects.h' @'
     Ranked(285234, 350004, Behaviour::Aura, 983482, 0),
     // Wildcard (patch I8): Raging Zephyr (Mystic Enchant): its own aura pulls the enemies around it every 4 sec.
     Ranked(280325, 280328, Behaviour::Aura, 280326, 0),
-    // Wildcard (patch I8): the Hero's Frost Wyrm flies behind you and breathes on the enemies around it every 2 sec.
-    { 280740, 280741, Behaviour::Pulse, 0, 280744, 0, 2000, Motion::Follow },
-    // Wildcard (patch I8): Tentacles of the Old Gods strike the nearest enemy every 1.5 sec.
+    // Wildcard (patch I8): the Hero's Frost Wyrm flies behind you and breathes on what you fight every 2 sec.
+    { 280740, 280741, Behaviour::Breath, 0, 280744, 0, 2000, Motion::Follow },
+    // Wildcard (patch I8): Tentacles of the Old Gods strike the nearest enemy you fight every 1.5 sec.
     Timed(272951, 965447, Behaviour::Turret, 1195013, 1500),
     Timed(284809, 965447, Behaviour::Turret, 1195013, 1500),
     Timed(965446, 965446, Behaviour::Turret, 1195013, 1500),
@@ -43,6 +43,16 @@ Edit-Core 'core/src/server/coa/AscensionSummonedEffects.h' @'
     Follow // Wildcard (patch I8): flies behind its owner
 };
 '@ 'the summoned effects motions'
+Edit-Core 'core/src/server/coa/AscensionSummonedEffects.h' @'
+    Return,
+    Ravager
+};
+'@ @'
+    Return,
+    Ravager,
+    Breath // Wildcard (patch I8): the payload lands around the nearest enemy its owner fights
+};
+'@ 'the summoned effects behaviours'
 
 $file = 'core/src/server/coa/AscensionSummonedEffects.cpp'
 Edit-Core $file @'
@@ -59,6 +69,66 @@ Edit-Core $file @'
         else if (row->Path != Motion::Stay)
             Launch(owner);
 '@ 'where a summoned effect is placed'
+Edit-Core $file @'
+            case Behaviour::Pulse:
+            case Behaviour::Turret:
+                events.ScheduleEvent(EVENT_ACT, 0ms);
+'@ @'
+            case Behaviour::Pulse:
+            case Behaviour::Turret:
+            case Behaviour::Breath:
+                events.ScheduleEvent(EVENT_ACT, 0ms);
+'@ 'where a summoned effect starts'
+Edit-Core $file @'
+            case Behaviour::Turret:
+                Turret(owner);
+                break;
+'@ @'
+            case Behaviour::Turret:
+                Turret(owner);
+                break;
+            case Behaviour::Breath:
+                Breath(owner);
+                break;
+'@ 'what a summoned effect does'
+Edit-Core $file @'
+    void Turret(Unit* owner)
+    {
+'@ @'
+    // Wildcard (patch I8): the Frost Wyrm breathes on enemies its owner fights, never on bystanders it flies past.
+    void Breath(Unit* owner)
+    {
+        std::list<Unit*> enemies = EnemiesNear(me, owner, BREATH_REACH);
+        enemies.remove_if([this, owner](Unit* enemy)
+            { return !owner->IsInCombatWith(enemy) || !me->IsWithinLOSInMap(enemy); });
+        if (!enemies.empty())
+        {
+            enemies.sort(Acore::ObjectDistanceOrderPred(me));
+            Unit* target = enemies.front();
+            me->CastSpell(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), row->Payload, true,
+                nullptr, nullptr, ownerGuid);
+        }
+        events.ScheduleEvent(EVENT_ACT, Milliseconds(row->Milliseconds));
+    }
+
+    void Turret(Unit* owner)
+    {
+'@ 'the turret of a summoned effect'
+Edit-Core $file @'
+            enemies.remove_if([this](Unit* enemy) { return !me->IsWithinLOSInMap(enemy); });
+'@ @'
+            // Wildcard (patch I8): the Tentacles of the Old Gods only strike what their owner fights.
+            if (row->Payload == TENTACLE_STRIKE)
+                enemies.remove_if([owner](Unit* enemy) { return !owner->IsInCombatWith(enemy); });
+            enemies.remove_if([this](Unit* enemy) { return !me->IsWithinLOSInMap(enemy); });
+'@ 'the targets of a turret'
+Edit-Core $file @'
+constexpr uint32 PAYLOAD_GRACE_MS = 500;
+'@ @'
+constexpr uint32 PAYLOAD_GRACE_MS = 500;
+constexpr uint32 TENTACLE_STRIKE = 1195013; // Wildcard (patch I8)
+constexpr float BREATH_REACH = 40.0f; // Wildcard (patch I8)
+'@ 'the summoned effects constants'
 Edit-Core $file @'
 void AddSC_AscensionSummonedEffects()
 {
@@ -90,6 +160,9 @@ class spell_wcme_mirage : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         if (!player || !player->HasAura(WcmeI8::MirageReturn))
             return SPELL_CAST_OK;
+        // Bots also ask whether they could cast it. Only a real key press returns.
+        if (GetSpell()->getState() != SPELL_STATE_PREPARING)
+            return SPELL_FAILED_DONT_REPORT;
         if (player->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED))
             return SPELL_FAILED_ROOTED;
         if (Creature* copy = OwnedCreature(player, WcmeI8::MirageCopy, WcmeI8::MirageSearch))
@@ -172,6 +245,24 @@ Edit-Core $file @'
                 continue;
             if (!rule.RequiresAuras.empty() &&
 '@ 'the enchant action check'
+
+Edit-Core 'core/src/server/coa/AscensionAdventurerCache.cpp' @'
+            int32(owner->GetTotalAttackPowerValue(BASE_ATTACK));
+        if (amount <= 0)
+            return false;
+        for (Unit* tentacle : tentacles)
+'@ @'
+            int32(owner->GetTotalAttackPowerValue(BASE_ATTACK));
+        amount = CalculatePct(amount, 20); // Wildcard (patch I8): a fifth, for balance; the tooltip says so too
+        if (amount <= 0)
+            return false;
+        for (Unit* tentacle : tentacles)
+'@ 'the smash of Servant of the Old Gods'
+Edit-Core 'core/src/server/coa/AscensionAdventurerCache.cpp' @'
+        int32 const amount = std::max(0, roll) + int32(owner->GetLevel() * formula.RealPointsPerLevel) +
+'@ @'
+        int32 amount = std::max(0, roll) + int32(owner->GetLevel() * formula.RealPointsPerLevel) +
+'@ 'the amount of Servant of the Old Gods'
 
 Edit-Core 'core/src/server/game/Entities/Unit/Unit.cpp' @'
         switch ((*i)->GetMiscValue())
