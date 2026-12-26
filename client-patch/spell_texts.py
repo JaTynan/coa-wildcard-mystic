@@ -1239,3 +1239,4 @@ TEXTS[984170] = {170: swap_all(('$984171m1+$984171ppl1+0.47*$AP+0.47*$SP', '$PL*
 TEXTS[965858] = {170: swap('reduced by 3 seconds', 'reduced by 1 second')}  # Holy Ascension
 TEXTS[965859] = {column: swap('50% (25% to players)', '25%') for column in (170, 187)}
 TEXTS[966252] = {column: swap('increased by 50%', 'increased by 25%') for column in (170, 187)}
+TEXTS[983843] = {187: swap('$s1% ($s2% vs players)', '$983844s1% ($983844s2% vs players)')}  # each enemy hit gives Divine Power
