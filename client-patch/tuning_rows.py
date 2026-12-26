@@ -984,6 +984,7 @@ spell,effect,points,roll,per_level,was,group
 271795,1,91,,,70,Titanic Mutilate
 271796,1,91,,,70,Titanic Mutilate
 272624,1,26,,1.105,51,Molten Earth
+272806,0,774,186,27.0,258,Extra hit
 273561,0,165,,,100,Ice Lash
 274174,0,348,32,24,174,Extra hit
 274370,0,2,,0.78,1,Extra hit
@@ -1085,7 +1086,6 @@ spell,effect,points,roll,per_level,was,group
 280978,1,530,35,3.7335,353,Gaze of C'Thun
 280979,0,612,42,5.8682,408,Gaze of C'Thun
 280979,1,612,42,4.1078,408,Gaze of C'Thun
-282221,0,1350,153,15.0,450,Extra hit
 283344,0,104,,,65,Deconstruct
 283764,0,81,,,65,Breakers
 283764,2,4,,,3,Breakers
@@ -1668,16 +1668,16 @@ spell,effect,points,roll,per_level,was,group
 913199,1,81,,,50,Flame Siphon
 913200,1,81,,,50,Flame Siphon
 913201,1,81,,,50,Flame Siphon
-913202,1,65,,,50,Frost Siphon
-913203,1,65,,,50,Frost Siphon
-913204,1,65,,,50,Frost Siphon
-913205,1,65,,,50,Frost Siphon
-913206,1,65,,,50,Frost Siphon
-913207,1,65,,,50,Frost Siphon
-913208,1,65,,,50,Frost Siphon
-913209,1,65,,,50,Frost Siphon
-913210,1,65,,,50,Frost Siphon
-913211,1,65,,,50,Frost Siphon
+913202,1,81,,,50,Frost Siphon
+913203,1,81,,,50,Frost Siphon
+913204,1,81,,,50,Frost Siphon
+913205,1,81,,,50,Frost Siphon
+913206,1,81,,,50,Frost Siphon
+913207,1,81,,,50,Frost Siphon
+913208,1,81,,,50,Frost Siphon
+913209,1,81,,,50,Frost Siphon
+913210,1,81,,,50,Frost Siphon
+913211,1,81,,,50,Frost Siphon
 913212,1,81,,,50,Storm Siphon
 913213,1,81,,,50,Storm Siphon
 913214,1,81,,,50,Storm Siphon

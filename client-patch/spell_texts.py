@@ -126,9 +126,10 @@ def tranquility_text(pulse):
 
 
 # Steady Shot, the 8 stock ranks (56641 to 57309). Its shot also adds ranged attack power (the bonus row on 56641 and
-# 34120 to 49052), which no rank's text named: the tooltip names it (22 Dec 2026). 10%, 15% since 26 Dec (file 496).
+# 34120 to 49052), which no rank's text named: the tooltip names it (22 Dec 2026). 10%, 15% and then 18.75% since
+# 26 Dec (file 500).
 STEADY_SHOT_RANKS = (56641, 34120, 49051, 49052, 57306, 57307, 57308, 57309)
-STEADY_SHOT_TEXT = ('Takes careful aim and deals $s3% weapon damage plus ${$m1+$RAP*0.15}. A slowed target takes $s2 more '
+STEADY_SHOT_TEXT = ('Takes careful aim and deals $s3% weapon damage plus ${$m1+$RAP*0.1875}. A slowed target takes $s2 more '
                     'damage.')
 
 
@@ -1172,13 +1173,14 @@ TEXTS.update({spell: {170: swap_all(('$SP*0.135', '$SP*0.081'), ('$AP*0.135', '$
               for spell in [285647, *range(285652, 285661)]})  # Mechanical Arm
 TEXTS.update({spell: {170: swap('$RAP*.3', '$RAP*0.48'), 187: swap('$RAP*.3', '$RAP*0.48')}
               for spell in range(289330, 289337)})  # Snapseed
-TEXTS[274174] = {170: swap_all(('$SP*0.4285', '$SP*0.857'), ('$AP*0.278525', '$AP*0.55705'))}  # Shadow Lance
+TEXTS.update({spell: {170: swap_all(('$SP*0.4285', '$SP*0.857'), ('$AP*0.278525', '$AP*0.55705'))}
+              for spell in [274171, 274174]})  # Shadow Lance and its talent Fingers of Death
 TEXTS[272806] = {170: swap('($PL-60)*9', '($PL-60)*27')}  # Shadow Nova
 TEXTS.update({spell: {170: swap('115%', '$s2%')} for spell in [271781, *range(271785, 271791)]})  # Titanic Mutilate's hits
-TEXTS[282221] = {170: swap_all(('$SP*0.2', '$SP*0.6'), ('$AP*0.2', '$AP*0.6'))}  # Thawed Flesh
 TEXTS.update({spell: {170: swap('for $s1', 'for ${$m1+$BH*0.15}')} for spell in [760106, *range(760134, 760142)]})  # Light of Dawn
 TEXTS[273597] = {170: swap('once every 16 sec', 'once every 8 sec')}  # Southpaw Strike
 TEXTS[984828] = {187: swap('Causes damage', 'Bleeds, growing with your attack power,')}  # Barbed Shot
+TEXTS[2304587] = {187: swap('Causes damage', 'Bleeds, growing with your attack power,')}  # the Legendary's
 # The worldforged Rare "Power" buffs count double (patches/G2-spell-tuning.ps1).
 for power, edits in {781000: [('Grants 10', 'Grants 20'), ('${1*$PL}', '${2*$PL}')],
                      781300: [('4% base', '8% base'), ('0.4*1', '0.8*1')],
