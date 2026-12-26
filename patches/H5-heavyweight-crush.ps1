@@ -1,5 +1,5 @@
 # Heavyweight's Crush, as its text says (26 Dec 2026). The Legendary Heavyweight (977700) crushed on every Warrior
-# attack while at 5 stacks, and an attack gave a stack for each enemy it hit, so in a pack the Crush (977703, 630% weapon
+# attack while at 5 stacks, and an attack gave a stack for each enemy it hit, so in a pack the Crush (977703, weapon
 # damage to everyone in front, always critical) set itself up again at once. Now an attack gives one stack however many
 # enemies it hits, reaching 5 stacks readies one Crush, and only a melee swing (an auto attack, Heroic Strike or Cleave)
 # releases it. A plain auto attack still clears the stacks. The Crush can't crit against
