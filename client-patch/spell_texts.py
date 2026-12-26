@@ -1223,3 +1223,6 @@ def caltrops_strikes(client_text):
 
 
 TEXTS[280745] = {170: caltrops_strikes}
+
+# Abilities that Mystic Enchants hand over, 26 Dec 2026. Server side: sql/enchants/506-abilities-handed-over.sql.
+TEXTS[92490] = {170: swap('dealing $s1 Frost', 'dealing $92279s1 Frost')}  # Totemic Shatter: Frigid Rain
