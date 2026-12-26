@@ -924,7 +924,8 @@ SPELLS[TACKLE_BOX] = ('Open Tackle Box', 'Open the box to see what the Anglers p
 # category -> (maximum, recovery ms), and spell -> category (SpellChargesCategory.dbc / SpellCharges.dbc).
 CHARGE_CATEGORIES = {9001: (3, 8000),  # Dark Transfusion (spell_wcme_dark_transfusion)
                      9003: (3, 10000)}  # Build: Firepot Drone (patch 55 sets the same on the server)
-CHARGE_LINKS = {978640: 9001, 289190: 9003}
+CHARGE_LINKS = {**dict.fromkeys((978640, *range(978920, 978927), 978928), 9001),  # every rank of Dark Transfusion
+                289190: 9003}
 RANKS = {spell: 'Racial Passive' for spell in (BOOK_PLAINSRUNNING, BOOK_BLOODRUSH, BOOK_AMBUSH, BOOK_VOODOO, BOOK_RADIANT,
                                                BOOK_GRAVE_DEFIANCE, BOOK_SPELLSWORD, BOOK_OVERCLOCK,
                                                BOOK_ARCANE_HUNGER, BOOK_PROSPECTOR)}
