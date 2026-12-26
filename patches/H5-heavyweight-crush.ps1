@@ -35,11 +35,13 @@ Edit-Core $file @'
         }
     }
 '@ @'
-        // Wildcard (patch H5): only a swing releases the Crush, and only reaching 5 stacks readies it.
+        // Wildcard (patch H5): only a swing releases the Crush, and only reaching 5 stacks readies it. Never the Cleave
+        // that readied it.
+        Milliseconds const now = GameTime::GetGameTimeMS();
         SpellInfo const* attack = eventInfo.GetSpellInfo();
         bool const swing = !attack || attack->HasAttribute(SPELL_ATTR0_ON_NEXT_SWING) ||
             attack->HasAttribute(SPELL_ATTR0_ON_NEXT_SWING_NO_DAMAGE);
-        if (swing && owner->HasAura(READY))
+        if (swing && now != _readyAt && owner->HasAura(READY))
         {
             owner->RemoveAurasDueToSpell(READY);
             owner->CastSpell(target, CRUSH, true);
@@ -49,11 +51,9 @@ Edit-Core $file @'
             owner->RemoveAurasDueToSpell(HEAVYWEIGHT);
             return;
         }
-        // one stack an attack, however many enemies it hits
-        Milliseconds const now = GameTime::GetGameTimeMS();
-        if (attack->Id == _lastAttack && now == _lastHit)
+        // one stack an attack, however many enemies it hits (Whirlwind's off-hand strike is a spell of its own)
+        if (now == _lastHit)
             return;
-        _lastAttack = attack->Id;
         _lastHit = now;
         if (Aura* full = owner->GetAura(HEAVYWEIGHT); full && full->GetStackAmount() >= 5)
         {
@@ -63,9 +63,12 @@ Edit-Core $file @'
         }
         WcmeAddStacks(owner, HEAVYWEIGHT, 1, 0);
         if (Aura const* stacks = owner->GetAura(HEAVYWEIGHT); stacks && stacks->GetStackAmount() >= 5)
+        {
+            _readyAt = now;
             owner->CastSpell(owner, READY, true);
+        }
     }
 
-    uint32 _lastAttack = 0;
     Milliseconds _lastHit = 0ms;
+    Milliseconds _readyAt = 0ms;
 '@ 'the Crush of Heavyweight'
