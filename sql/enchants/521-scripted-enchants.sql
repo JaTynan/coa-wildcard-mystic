@@ -528,111 +528,111 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 978946;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(978946, 0, 0, 0.54, 0, 'WCME: Wind Strike (its own text)');
+(978946, 0, 0, 0.15, 0, 'WCME: Wind Strike: 0.15 of attack power, was 0.54 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 979927;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(979927, 0, 0, 0.54, 0, 'WCME: Wind Strike (its own text)');
+(979927, 0, 0, 0.15, 0, 'WCME: Wind Strike: 0.15 of attack power, was 0.54 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 979928;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(979928, 0, 0, 0.54, 0, 'WCME: Wind Strike (its own text)');
+(979928, 0, 0, 0.15, 0, 'WCME: Wind Strike: 0.15 of attack power, was 0.54 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 979929;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(979929, 0, 0, 0.54, 0, 'WCME: Wind Strike (its own text)');
+(979929, 0, 0, 0.15, 0, 'WCME: Wind Strike: 0.15 of attack power, was 0.54 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 979930;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(979930, 0, 0, 0.54, 0, 'WCME: Wind Strike (its own text)');
+(979930, 0, 0, 0.15, 0, 'WCME: Wind Strike: 0.15 of attack power, was 0.54 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 979931;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(979931, 0, 0, 0.54, 0, 'WCME: Wind Strike (its own text)');
+(979931, 0, 0, 0.15, 0, 'WCME: Wind Strike: 0.15 of attack power, was 0.54 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 979932;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(979932, 0, 0, 0.54, 0, 'WCME: Wind Strike (its own text)');
+(979932, 0, 0, 0.15, 0, 'WCME: Wind Strike: 0.15 of attack power, was 0.54 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 979933;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(979933, 0, 0, 0.54, 0, 'WCME: Wind Strike (its own text)');
+(979933, 0, 0, 0.15, 0, 'WCME: Wind Strike: 0.15 of attack power, was 0.54 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 978947;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(978947, 0, 0, 0.54, 0, 'WCME: Wind Strike (its own text)');
+(978947, 0, 0, 0.15, 0, 'WCME: Wind Strike: 0.15 of attack power, was 0.54 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 979934;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(979934, 0, 0, 0.54, 0, 'WCME: Wind Strike (its own text)');
+(979934, 0, 0, 0.15, 0, 'WCME: Wind Strike: 0.15 of attack power, was 0.54 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 979935;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(979935, 0, 0, 0.54, 0, 'WCME: Wind Strike (its own text)');
+(979935, 0, 0, 0.15, 0, 'WCME: Wind Strike: 0.15 of attack power, was 0.54 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 979936;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(979936, 0, 0, 0.54, 0, 'WCME: Wind Strike (its own text)');
+(979936, 0, 0, 0.15, 0, 'WCME: Wind Strike: 0.15 of attack power, was 0.54 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 979937;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(979937, 0, 0, 0.54, 0, 'WCME: Wind Strike (its own text)');
+(979937, 0, 0, 0.15, 0, 'WCME: Wind Strike: 0.15 of attack power, was 0.54 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 979938;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(979938, 0, 0, 0.54, 0, 'WCME: Wind Strike (its own text)');
+(979938, 0, 0, 0.15, 0, 'WCME: Wind Strike: 0.15 of attack power, was 0.54 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 979939;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(979939, 0, 0, 0.54, 0, 'WCME: Wind Strike (its own text)');
+(979939, 0, 0, 0.15, 0, 'WCME: Wind Strike: 0.15 of attack power, was 0.54 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 979940;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(979940, 0, 0, 0.54, 0, 'WCME: Wind Strike (its own text)');
+(979940, 0, 0, 0.15, 0, 'WCME: Wind Strike: 0.15 of attack power, was 0.54 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 983983;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(983983, 0.9, 0, 0.9, 0, 'WCME: Hurricane Strike (its own text)');
+(983983, 0.25, 0, 0.25, 0, 'WCME: Hurricane Strike: 0.25 of attack and spell power, was 0.9 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 984073;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(984073, 0.9, 0, 0.9, 0, 'WCME: Hurricane Strike (its own text)');
+(984073, 0.25, 0, 0.25, 0, 'WCME: Hurricane Strike: 0.25 of attack and spell power, was 0.9 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 984074;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(984074, 0.9, 0, 0.9, 0, 'WCME: Hurricane Strike (its own text)');
+(984074, 0.25, 0, 0.25, 0, 'WCME: Hurricane Strike: 0.25 of attack and spell power, was 0.9 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 984075;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(984075, 0.9, 0, 0.9, 0, 'WCME: Hurricane Strike (its own text)');
+(984075, 0.25, 0, 0.25, 0, 'WCME: Hurricane Strike: 0.25 of attack and spell power, was 0.9 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 984076;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(984076, 0.9, 0, 0.9, 0, 'WCME: Hurricane Strike (its own text)');
+(984076, 0.25, 0, 0.25, 0, 'WCME: Hurricane Strike: 0.25 of attack and spell power, was 0.9 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 983984;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(983984, 0.9, 0, 0.9, 0, 'WCME: Hurricane Strike (its own text)');
+(983984, 0.25, 0, 0.25, 0, 'WCME: Hurricane Strike: 0.25 of attack and spell power, was 0.9 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 984083;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(984083, 0.9, 0, 0.9, 0, 'WCME: Hurricane Strike (its own text)');
+(984083, 0.25, 0, 0.25, 0, 'WCME: Hurricane Strike: 0.25 of attack and spell power, was 0.9 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 984084;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(984084, 0.9, 0, 0.9, 0, 'WCME: Hurricane Strike (its own text)');
+(984084, 0.25, 0, 0.25, 0, 'WCME: Hurricane Strike: 0.25 of attack and spell power, was 0.9 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 984085;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(984085, 0.9, 0, 0.9, 0, 'WCME: Hurricane Strike (its own text)');
+(984085, 0.25, 0, 0.25, 0, 'WCME: Hurricane Strike: 0.25 of attack and spell power, was 0.9 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 984086;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(984086, 0.9, 0, 0.9, 0, 'WCME: Hurricane Strike (its own text)');
+(984086, 0.25, 0, 0.25, 0, 'WCME: Hurricane Strike: 0.25 of attack and spell power, was 0.9 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 878939;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(878939, 0.0225, 0, 0.025, 0, 'WCME: Rampant Tornado: its text over eight hits');
+(878939, 0.01125, 0, 0.0125, 0, 'WCME: Rampant Tornado: a tenth of attack power over eight hits, was a fifth (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 978826;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
@@ -700,7 +700,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 982812;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(982812, 0, 0.066, 0, 0.066, 'WCME: Arugal''s Gift (its own text)');
+(982812, 0, 0.0165, 0, 0.0165, 'WCME: Arugal''s Gift: 0.0165 a tick, was 0.066 (James, 26 Dec)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 984433;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES

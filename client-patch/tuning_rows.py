@@ -1409,6 +1409,7 @@ spell,effect,points,roll,per_level,was,group
 783369,2,4,,,2,Worldforged
 783381,2,4,,,2,Worldforged
 783383,2,4,,,2,Worldforged
+878939,0,3,,0.5,3,Wind Rager
 903060,0,15,,,6,Frost Shot
 903060,2,125,,,50,Frost Shot
 903061,0,25,,,10,Frost Shot
@@ -1836,8 +1837,17 @@ spell,effect,points,roll,per_level,was,group
 978633,0,5,,,10,Midnight Flames
 978688,1,10,,,25,Arcane Gunslinger
 978743,0,82,,2.0,41,Extra hit
+978840,1,170,,,201,Thunder Slam
 978872,0,10,,,33,Arcane Gunslinger
+978939,2,15,,,50,Wind Rager
 979103,0,,,3.6,1,Extra hit
+979913,1,187,,,221,Thunder Slam
+979914,1,204,,,241,Thunder Slam
+979915,1,221,,,261,Thunder Slam
+979916,1,238,,,281,Thunder Slam
+979917,1,255,,,301,Thunder Slam
+979918,1,340,,,401,Thunder Slam
+979919,1,340,,,401,Thunder Slam
 980695,0,9,,6.0,3,Frozen Chaos
 982000,0,6,,,5,Affected targets
 982001,0,6,,,5,Affected targets
@@ -1923,6 +1933,9 @@ spell,effect,points,roll,per_level,was,group
 982146,0,6,,,4,Affected targets
 982150,0,6,,,5,Affected targets
 982151,0,6,,,4,Affected targets
+982811,0,4,,,10,Curse of Arugal
+982811,1,4,,,10,Curse of Arugal
+982812,0,2,,0.42,7,Curse of Arugal
 983843,0,25,,,50,Holy Ascension
 983844,0,5,,,10,Holy Ascension
 983905,0,9,12,2.4,3,Unbounded Deathbringer
