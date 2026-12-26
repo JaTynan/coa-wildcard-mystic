@@ -12,7 +12,7 @@ import struct
 
 import tuning_rows
 
-DIE_SIDES, PER_LEVEL, BASE_POINTS, DESCRIPTION = 74, 77, 80, 170
+DIE_SIDES, PER_LEVEL, BASE_POINTS, PER_COMBO, DESCRIPTION = 74, 77, 80, 119, 170
 
 
 def load(table):
@@ -23,6 +23,21 @@ def load(table):
 
 
 ROWS = load(tuning_rows.ROWS)
+# What a combo point adds: (effect, amount). The server's copy is in patches/I9-final-pass-changes.ps1.
+COMBO = {
+    # Compound Shot
+    275320: (2, 64), 275330: (2, 64), 275331: (2, 64), 275332: (2, 64),
+    275333: (2, 64), 275334: (2, 64), 275335: (2, 64),
+    # Deadly Throw
+    26679: (0, 23.37), 26803: (0, 79.95), 26804: (0, 81.18), 26805: (0, 129.15),
+    48673: (0, 174.66), 48674: (0, 275.52),
+    # Mayhem
+    285018: (0, 348.66), 285020: (0, 411.84), 285021: (0, 491.4), 285022: (0, 587.6),
+    285023: (0, 665.6), 285024: (0, 774.8),
+    982941: (0, 348.66), 982942: (0, 411.84), 982943: (0, 491.4), 982944: (0, 587.6),
+    982945: (0, 665.6), 982946: (0, 774.8), 1588745: (0, 348.66), 1588746: (0, 411.84),
+    1588747: (0, 491.4), 1588748: (0, 587.6), 1588749: (0, 665.6), 1588750: (0, 774.8),
+}
 BY_SPELL = {}
 for _row in ROWS:
     BY_SPELL.setdefault(_row[0], []).append(_row[1:])
@@ -31,10 +46,13 @@ assert len({row[:2] for row in ROWS}) == len(ROWS), 'an effect is listed twice i
 
 def values(row):
     """The spell's row with its numbers, as the server sets them."""
-    if row[0] not in BY_SPELL:
+    if row[0] not in BY_SPELL and row[0] not in COMBO:
         return row
     row = list(row)
-    for effect, points, roll, per_level, _, _ in BY_SPELL[row[0]]:
+    if row[0] in COMBO:
+        effect, amount = COMBO[row[0]]
+        row[PER_COMBO + effect] = struct.unpack('<I', struct.pack('<f', amount))[0]
+    for effect, points, roll, per_level, _, _ in BY_SPELL.get(row[0], ()):
         if roll is not None:
             row[DIE_SIDES + effect] = roll
         if points is not None:
