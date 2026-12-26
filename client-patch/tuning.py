@@ -23,7 +23,7 @@ def load(table):
 
 
 ROWS = load(tuning_rows.ROWS)
-# What a combo point adds: (effect, amount). The server's copy is in patches/H6-final-pass-changes.ps1.
+# What a combo point adds: (effect, amount). The server's copy is in patches/I9-final-pass-changes.ps1.
 COMBO = {
     # Compound Shot
     275320: (2, 64), 275330: (2, 64), 275331: (2, 64), 275332: (2, 64),

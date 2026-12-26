@@ -2,7 +2,7 @@
 -- Devil's Ignition 30% less, Shadow Mend 40% more, Potion Toss 80% more, Rocket
 -- Launcher double, Shadow Missiles half as much again. Every one replaces a row of an earlier file (213 to 283), so
 -- without this file those come back. The other numbers are in 496-balance-numbers.sql and
--- patches/H6-final-pass-changes.ps1. Safe to run again. Tried on the test server, not tested in game.
+-- patches/I9-final-pass-changes.ps1. Safe to run again. Tried on the test server, not tested in game.
 
 DELETE FROM `spell_bonus_data` WHERE `entry` IN
     (274357, 276996, 285228, 289146, 275817, 275819, 275820, 275821, 275822, 275823, 275824, 275825, 275826,
@@ -26,7 +26,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (275829, 0.1815, 0, 0.1185, 0, 'WCME: Shadow Missiles missile'),
 (275830, 0.1815, 0, 0.1185, 0, 'WCME: Shadow Missiles missile');
 
--- Explosive Charges: Lava Sweep leaves one charge, on the enemy you aim at (patches/H6-final-pass-changes.ps1).
+-- Explosive Charges: Lava Sweep leaves one charge, on the enemy you aim at (patches/I9-final-pass-changes.ps1).
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_explosive_charges_one' AND `spell_id` = 274473;
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (274473, 'spell_wcme_explosive_charges_one');

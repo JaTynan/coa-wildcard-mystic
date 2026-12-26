@@ -5,7 +5,7 @@
 # 2. Frozen Execution deals 49% of its formula, not 65%. The other elemental Executes keep 65%.
 # 3. What a combo point adds to Compound Shot, Deadly Throw and Mayhem, which the balance table has no column for; the
 #    client's copy of these numbers is in client-patch/tuning.py. Mayhem's gear share for each combo point doubles too, on every copy.
-# No setting. Run by the build from the workspace root, after 55-talent-fixes.ps1 and mystic-enchants-scripts.patch.
+# No setting. Run by the build from the workspace root, after I1-scripted-enchants.ps1.
 # Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -23,7 +23,7 @@ Edit-Core $enchants @'
 // Explosive Charges (978955): when the charge goes off, it also hits the enemies around its target.
 class spell_wcme_explosive_charge : public AuraScript
 '@ @'
-// Explosive Charges (274473, patch H6): Lava Sweep (271579) leaves a charge on the enemy you aim at only.
+// Explosive Charges (274473, patch I9): every Lava Sweep leaves a charge on the enemy you aim at only.
 class spell_wcme_explosive_charges_one : public AuraScript
 {
     PrepareAuraScript(spell_wcme_explosive_charges_one);
@@ -31,8 +31,8 @@ class spell_wcme_explosive_charges_one : public AuraScript
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         Spell const* spell = eventInfo.GetProcSpell();
-        return !spell || spell->GetSpellInfo()->Id != 271579 ||
-            spell->m_targets.GetUnitTarget() == eventInfo.GetActionTarget();
+        Unit const* aimed = spell ? spell->m_targets.GetUnitTarget() : nullptr;
+        return !aimed || aimed == eventInfo.GetActionTarget();
     }
 
     void Register() override
@@ -54,7 +54,7 @@ Edit-Core $enchants @'
 Edit-Core 'core/src/server/scripts/Spells/spell_warrior.cpp' @'
                 bp = CalculatePct(bp, 65);
 '@ @'
-                bp = CalculatePct(bp, damageSpell == 913475 ? 49 : 65); // Frozen Execution (patch H6)
+                bp = CalculatePct(bp, damageSpell == 913475 ? 49 : 65); // Frozen Execution (patch I9)
 '@ 'the share of the elemental Executes'
 
 $abilities = 'core/src/server/coa/AscensionAdventurerCache.cpp'
@@ -68,7 +68,7 @@ Edit-Core $abilities @'
         OnEffectLaunchTarget += SpellEffectFn(spell_wcme_w2c17_mayhem::AddComboScaling, EFFECT_0,
 '@ @'
         if (perPoint > 0.0f)
-            SetEffectValue(GetEffectValue() + int32(perPoint * points * 2)); // doubled by the final balance pass (patch H6)
+            SetEffectValue(GetEffectValue() + int32(perPoint * points * 2)); // doubled by the final balance pass (patch I9)
     }
 
     void Register() override
@@ -81,7 +81,7 @@ Edit-Core $abilities @'
 '@ @'
         if (info->Id == 289146 || (info->Id >= 289330 && info->Id <= 289336) || info->Id == 280431)
             info->UseRangedAttackPowerForDamage = true;
-        // The final balance pass (patch H6): what a combo point adds. The same numbers are in client-patch/tuning.py.
+        // The final balance pass (patch I9): what a combo point adds. The same numbers are in client-patch/tuning.py.
         static std::unordered_map<uint32, std::pair<uint8, float>> const perCombo =
         {
             // Compound Shot

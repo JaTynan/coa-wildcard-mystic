@@ -1310,7 +1310,7 @@ TEXTS.update({spell: {170: swap_all(('$SP*0.15', '$SP*0.21'), ('$RAP*0.15', '$RA
 TEXTS[986409] = {170: swap('by 100% (50% with', 'by 350% (175% with')}  # Frenzied Growth
 
 # The final balance pass (James, 27 Dec 2026): the numbers that the texts spell out. The shares are the ones in
-# sql/enchants/514-final-pass-shares.sql, the rest is in patches/H6-final-pass-changes.ps1.
+# sql/enchants/514-final-pass-shares.sql, the rest is in patches/I9-final-pass-changes.ps1.
 TEXTS.update({spell: {170: swap_all(('causing 65% of', 'causing 49% of'), ('into 65% of', 'into 49% of'))}
               for spell in range(913070, 913080)})  # Frozen Execution
 TEXTS.update({spell: {170: swap_all(('$SP*0.398328', '$SP*0.2788'), ('$AP*0.258888', '$AP*0.1812'))}
