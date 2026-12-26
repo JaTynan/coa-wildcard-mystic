@@ -294,8 +294,8 @@ def token_value(spell, code, index, scaled=True):
         return Lin(spell.spells.radii.get(spell.row[C_RADIUS + i], 0))
     if code in ("r", "R"):
         return Lin(spell.spells.ranges.get(spell.row[C_RANGE], 0))
-    if code in ("t", "T"):
-        return Lin(spell.row[C_AMPLITUDE + i] / 1000)
+    if code in ("t", "T"):  # in ms: the texts divide it themselves ("$d*1000/$t1", "$/1000;t1")
+        return Lin(spell.row[C_AMPLITUDE + i])
     if code in ("o", "O"):
         amplitude = spell.row[C_AMPLITUDE + i]
         ticks = duration_ms(spell) // amplitude if amplitude and duration_ms(spell) > 0 else 0
@@ -325,7 +325,9 @@ def token_text(spell, code, index):
         low, high = abs(effect_min(spell, i) + bonus), abs(effect_max(spell, i) + bonus)
         return str(low) if low == high else f"{min(low, high)} to {max(low, high)}"
     value = token_value(spell, code, index)
-    if code in ("t", "T", "e", "E", "b", "B", "a", "A", "r", "R"):
+    if code in ("t", "T"):
+        return fmt_number(value.c / 1000)
+    if code in ("e", "E", "b", "B", "a", "A", "r", "R"):
         return fmt_number(abs(value.c))
     return fmt_lin(value)
 

@@ -370,12 +370,143 @@ reword(276198, BUFF, ('$276218s2', '${$PL*1.5+$276218m2}'), ('$276218s1', '${$PL
 reword(986009, BUFF, ('$986010s2', '${$PL*1.5+$986010m2}'), ('$986010s1', '${$PL*7+$986010m1}'), ('\n${$PL}', ''))
 reword(284553, BUFF, ('$m3', '$m1'))
 
+# Texts of abilities that a talent or enchant teaches, and of their ranks, compared with the server on 27 Dec 2026.
+# The growth a spell gains per level is $ppl; a level written out counts from the wrong level or uses another rate.
+def reword_ranks(spells, col, *edits):
+    for spell in spells:
+        reword(spell, col, *edits)
+
+
+for _spell, _old in ((1580666, '$PL*2+$m1'), (1587587, '$PL*3+$m1'), (1587588, '$PL*2+$m1'), (1588371, '$PL*6+$m1'),
+                     (1589094, '$PL*3+$m1'), (274232, '$PL*3.575+$274232m1'), (272806, '($PL-60)*27+$m1'),
+                     (1588372, '$PL*2+$m1'), (284892, '$PL*2+$m1'), (1587502, '$PL*4.5+$m1'), (1580397, '$PL*1.25+$m1'),
+                     (1583252, '($PL-30)*2+$m1'), (273455, '$PL*32+$m1'), (285938, '($PL-16)*6+$m2'),
+                     (1590611, '($PL-16)*6+$m2')):
+    reword(_spell, DESCRIPTION, (_old, '$ppl1+$m1'))
+reword(1587587, DESCRIPTION, ('$PL*2+$1587588m1', '$1587588ppl1+$1587588m1'))
+reword(1589093, DESCRIPTION, ('$PL*3+$1589094m1', '$1589094ppl1+$1589094m1'))  # Absolute Zero
+reword(965939, DESCRIPTION, ('$PL*6+$966753m1', '$966753ppl2+$966753m2'))  # Bloom
+reword(1584421, DESCRIPTION, ('$max($PL-60,1)*15+$1584423m1', '$1584423ppl1+$1584423m1'))  # Chaos Meteor
+reword(1572102, DESCRIPTION, ('($PL-40)*2.2+$m2', '$ppl2+$m2'))  # Crimson Champion
+reword(1590319, DESCRIPTION, ('($PL-30)*2.2+$m2', '$ppl2+$m2'))  # Curse of the Swamp Witch
+reword(1583232, DESCRIPTION, ('($PL-30)*1+', '$ppl1+'))  # Hammer from the Heavens
+reword(1583232, BUFF, ('$PL*1+', '$ppl1+'))
+reword(1568346, DESCRIPTION, ('($PL*7+$m1)+1.1$AP)+', '($ppl1+$m1)+1.1*$AP+'))  # Fel Strike
+reword(275047, DESCRIPTION,  # Lightning Blade, 3% more a level from level 20 on
+       ('$275051s2%', '${$min($max($pl-10,10),60-10)*3+$275051m2}%'))
+reword(277945, DESCRIPTION, ('$h%', '$277944h%'))  # Viscera
+
+# Devour Mind: one tick's damage, not three times the base and the shares.
+for _spell, _helper in zip((285133, *range(285135, 285143)), (287860, *range(287861, 287869))):
+    reword(_spell, DESCRIPTION, (f'(${_helper}PL*2+${_helper}m1*3)+($AP*0.065*3)+($SP*0.1*3)',
+                                 f'(${_helper}ppl1+${_helper}m1)+($AP*0.065)+($SP*0.1)'))
+reword_ranks((1589063, *range(1589065, 1589073)), DESCRIPTION,
+             ('($PL*2+$m1*3)+($AP*0.065*3)+($SP*0.1*3)', '($ppl1+$m1)+($AP*0.065)+($SP*0.1)'))
+reword_ranks((1589063, 1589065), BUFF, ('$PL*2+$m1', '$ppl1+$m1'))
+
+# Kingsbane: seven ticks, each with the base damage and the growth of the poison itself.
+for _col in (DESCRIPTION, BUFF):
+    reword(277581, _col, *((('$277581o1+', '($277581ppl1+$277581m1)*7+'),) if _col == DESCRIPTION else
+                           (('($max(($PL-60),0)*10+$m1)+($SP*0.188)+($AP*0.188)',
+                             '($ppl1+$m1)+($SP*0.12)+($AP*0.12)'),)))
+reword(277580, DESCRIPTION, ('${$277581m1+', '${($277581ppl1+$277581m1)*7+'))
+reword(984683, DESCRIPTION, ('($max(($PL-60),0)*10+$m1)+($SP*0.188*7)', '($984684ppl1+$984684m1)*7+($SP*0.188*7)'),
+       ('($max(($PL-60),0)*10+$m1)', '($ppl1+$m1)'))
+reword(984684, DESCRIPTION, ('($max(($PL-60),0)*10+$m1)+($SP*0.188*7)', '($ppl1+$m1)*7+($SP*0.188*7)'),
+       ('($max(($PL-60),0)*10+$m1)', '($984683ppl1+$984683m1)'))
+reword(984684, BUFF, ('$max(($PL-60),0)*10+$m1', '$ppl1+$m1'))
+
+# Bone Spear: its own damage (the texts read an empty effect of the first rank) and the bleed's own growth.
+_spear = '${{($ppl1+${0})+($AP*0.1)+($SP*0.1)}}'
+reword_ranks((983250, *range(983268, 983276)), DESCRIPTION,
+             ('${(0+$983250m2)+($AP*0.1)+($SP*0.1)}', f"{_spear.format('m1')} to {_spear.format('M1')}"))
+_spear = '${{($983250ppl1+$983250{0})+($AP*0.1)+($SP*0.1)}}'
+reword(983247, DESCRIPTION,
+       ('${($PL*6+$983250m2)+($AP*0.1)+($SP*0.1)}', f"{_spear.format('m1')} to {_spear.format('M1')}"),
+       ('$PL*1+$983251m1', '$983251ppl1+$983251m1'))
+reword_ranks((983251, *range(983260, 983268)), DESCRIPTION, ('$PL*1+', '$ppl1+'))
+reword_ranks((983251, *range(983260, 983268)), BUFF, ('$PL*2+', '$ppl1+'))
+
+reword(1590611, DESCRIPTION, ('silencing them for $d', 'silencing them for $1590612d'))
+
+# Damage or healing "over" the duration counts every tick: five for Thrash (Bear) and Savage Barbs, six for Frostflame
+# Shock, four for Disembowel, eight for Earthpulse Agony, eleven for Medicinal Sting (one at once, ten in 15 seconds).
+reword_ranks((*range(291026, 291032), 291041, 291056), DESCRIPTION,
+             ('${$AP*0.0125+$m2+0}', '${($AP*0.0125+$m2+$ppl2)*5}'))
+reword_ranks(range(990171, 990180), DESCRIPTION, ('$ap*0.07)*4}', '$ap*0.07)*6}'))
+reword(92277, DESCRIPTION, ('($92277m1)+($AP*0.15)+($SP*0.15)*5', '(($ppl1+$m1)+($AP*0.15)+($SP*0.15))*5'))
+reword(92277, BUFF, ('($92277m1)+($AP*0.15)+($SP*0.15)*5', '($ppl1+$m1)+($AP*0.15)+($SP*0.15)'),
+       ('every $t1.', 'every $t1 seconds.'))
+reword(92488, DESCRIPTION,  # Totemic Shatter: Savage Barbs
+       ('$92277o1', '${(($92277ppl1+$92277m1)+($AP*0.15)+($SP*0.15))*5}'))
+reword(902129, DESCRIPTION, ('($m1+0+0.125*$AP+0.193*$SP)*7', '($ppl1+$m1+0.125*$AP+0.193*$SP)*8'))
+reword_ranks(range(273872, 273884), DESCRIPTION, (')*5} damage', ')*4} damage'))
+reword_ranks(range(92737, 92749), DESCRIPTION, ('$m1*$d/3', '$m1*11'))
+reword_ranks(range(1586136, 1586143), DESCRIPTION, ('$BH*0.0.085085', '$BH*0.282'))  # Flow of Life
+
+# "X% weapon damage plus Y": where the plain number's effect comes before the percentage's, the server multiplies it as
+# well (Spell::EffectWeaponDmg), as in the game's own texts ($m1*$m2/100). Where it comes after, as for Devastate, the
+# text is right as it stands. Spells whose number is added afterwards (AscensionFlatAfterWeaponPercent in the patches)
+# and the Reborn hunter and rogue shots keep their texts. (effect of the number, effect of the percentage): spells.
+FLAT_TIMES_WEAPON = {
+    (1, 2): (*range(907878, 907883), *range(907886, 907891), *range(903190, 903195), *range(903198, 903203),
+             *range(903206, 903211), *range(903222, 903227), 983072, 983073, 983075, 983076, 983078, 983079, 983081,
+             983082, 1575822, 1575823, 275850, 275851, *range(275853, 275857), 275868, 275869, 275655,
+             *range(275663, 275667), 275675, 986236, *range(986331, 986337), 982891, 1588638),
+    (1, 3): (*range(903000, 903008), *range(903012, 903020), *range(903024, 903032), *range(903036, 903044),
+             *range(903048, 903056), *range(907894, 907902), 19434),
+    (2, 3): (947486,),
+}
+
+
+def flat_times_weapon(flat, percent):
+    def words(text):
+        text, changed = re.subn(rf'\$\d*[sm]{flat}(?!\d)', f'${{$m{flat}*$m{percent}/100}}', text)
+        assert changed == 1, f'{changed} plain numbers in: {text}'
+        return text
+    return words
+
+
+for (_flat, _percent), _spells in FLAT_TIMES_WEAPON.items():
+    for _spell in _spells:
+        assert DESCRIPTION not in TEXTS.get(_spell, {}), f'{_spell} already has a text of ours'
+        TEXTS.setdefault(_spell, {})[DESCRIPTION] = flat_times_weapon(_flat, _percent)
+reword_ranks((*range(20900, 20905), 27065, 49049, 49050, *range(982378, 982383)), DESCRIPTION,
+             ('$RAP*0.20+$m1', '$RAP*0.20+$m1*$m3/100'))  # Aimed Shot, Big Game Shot
+reword_ranks((*range(14288, 14291), 25294, 27021, 49047), DESCRIPTION, ('${$m1+', '${$m1*$m2/100+'))  # Multi-Shot
+reword_ranks(range(284520, 284525), DESCRIPTION, ('($m1)+', '($m1*$m3/100)+'))  # Big Game Shot, the ability
+# Razzashi Talon: each rank's own weapon percentage.
+reword_ranks((983072, 983073, 983075, 983076, 983078, 983079, 983081, 983082, 1575822, 1575823), DESCRIPTION,
+             ('135% weapon damage', '$s2% weapon damage'))
+reword_ranks((275850, 275851, *range(275853, 275857), 275869), DESCRIPTION, ('$275868s2%', '$s2%'))
+# Syndicate Sniper Shot, Reborn: the core scales its number to 275% as it does for the Reborn Ambush.
+reword_ranks(range(1588673, 1588683), DESCRIPTION, ('plus $s1.', 'plus ${$m1*275/$m2}.'))
+
+# Formulas the client can't work out: a missing sign, a doubled point.
+reword_ranks((277020, 277030), DESCRIPTION,  # Blurred Blade lasts as long as Slice and Dice
+             *((f'${{({6 + 3 * _points}+$<glyph>)(100+$<mult>)/100}}', f'${{$d+3*{_points}}}')
+               for _points in range(1, 6)))
+reword(983636, DESCRIPTION, ('${100+0.5*$AP)100+0.5*SP}', '${$m1+0.5*$AP+0.5*$SP}'))  # Tectonic Shockwave
+reword(1590509, DESCRIPTION, ('$AP*0..05', '$AP*0.05'))  # Hazardous Escape
+
+# Texts that read an empty helper: the seconds are in the spell that shortens the cooldown.
+reword(1181310, DESCRIPTION, ('$/1000;1181311s1', '$/1000;2414023s1'))  # Stellar Convergence
+reword(1583657, DESCRIPTION, ('$/1000;1583655s1', '$/1000;2414048s1'))  # Massacre
+reword(1556004, DESCRIPTION, ('$/1000;1556021S1', '$/1000;2414030s1'))  # Revitalizing Revenge
+reword(1569490, DESCRIPTION, ('$1569470m1/-1000', '$2414033m1/-1000'))  # Dragon Warrior
+reword(1578857, DESCRIPTION, ('$/1000;1578866S', '$/1000;2414044s1'))  # Cataclysmic Sundering
+reword(1577445, DESCRIPTION, ('$/1000;S3', '$/1000;1577468s1'))  # Elemental Air
+reword(1571793, DESCRIPTION, ('$1571795s1%', '$1571794s1%'))  # Devastating Blademaster
+for _col in (DESCRIPTION, BUFF):
+    reword(985957, _col, (" and the critical strike chance of |cFFFFFFFFCrusader's Justice|r by $s2%", ''))
+
 # Not a race kit: texts whose number the server changed and the client did not follow: Poison Bomb's strike grows 15 a
 # level from level 1 (sql/enchants/353), Darting Shadows gives 50% speed (405), Heavyweight 4% damage a stack (181),
 # Hellish Pursuit burns until Burning Rush ends (442), Shockwave's two waves stun 4 and 5 seconds (400), Inferno's
 # meteor deals 200 (patches/55), an Empowered Light stack takes 33% and Tame Dragonkin costs 10%
-# armour.
-BASE_LEVEL, SPELL_LEVEL, FIFTEEN = 38, 39, 0x41700000
+# armour. Gloomblade's hit grows past level 34, Bloom's heal 6 a level, Moment of Clarity gives 15% attack speed and
+# Elemental Lava resets Lava Burst at 20% (510). Ice Age and Absolute Zero start 20 and 30 higher at level 10.
+MAX_LEVEL, BASE_LEVEL, SPELL_LEVEL, FIFTEEN = 37, 38, 39, 0x41700000
 SERVER_NUMBERS = {
     284166: {BASE_LEVEL: 0, SPELL_LEVEL: 0, EFFECT_PER_LEVEL: FIFTEEN},
     965347: {EFFECT_BASE_POINTS: 49},
@@ -386,6 +517,12 @@ SERVER_NUMBERS = {
     22703: {EFFECT_BASE_POINTS: 199},
     275362: {EFFECT_BASE_POINTS: -34 & 0xffffffff},
     91634: {EFFECT_BASE_POINTS + 2: -11 & 0xffffffff},
+    760193: {MAX_LEVEL: 0},
+    966753: {EFFECT_PER_LEVEL + 1: 0x40C00000},
+    983563: {EFFECT_BASE_POINTS: 14},
+    990207: {PROC_CHANCE: 20},
+    1580666: {EFFECT_BASE_POINTS: 41},
+    1589094: {EFFECT_BASE_POINTS: 55},
 }
 assert not set(SERVER_NUMBERS) & set(VALUES), 'a spell with the server numbers already has values in VALUES'
 VALUES.update(SERVER_NUMBERS)
