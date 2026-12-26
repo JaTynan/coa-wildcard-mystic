@@ -267,7 +267,8 @@ def duration_ms(spell):
 
 def token_value(spell, code, index, scaled=True):
     """The value of $<code><index> for one spell, as a Lin. scaled: add what the effect gains from the caster's
-    level. A sum that adds the level part itself ($ppl1, an Ascension token) wants the bare value."""
+    level. A sum that adds the level part itself ($ppl1, an Ascension token, or $PL times the growth) wants the bare
+    value."""
     i = max(0, index - 1) if index else 0
     if i > 2:
         raise Unknown("effect index")
@@ -403,7 +404,7 @@ class Renderer:
         """Evaluate ${expr} to a Lin."""
         tokens = []
         pos = 0
-        scaled = "ppl" not in expr
+        scaled = not re.search(r"\$\d*p?pl", expr, re.I)  # $ppl1 or $PL * growth: it adds the level part itself
         while pos < len(expr):
             ch = expr[pos]
             if ch.isspace():

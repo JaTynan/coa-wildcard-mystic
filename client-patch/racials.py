@@ -276,8 +276,12 @@ SPELLED_OUT_GROWTH = {
         276013, 276218, 276473, 276920, 276921, 277181, 281633, 281676, 281696, 281951, 282883, 283283, 283450,
         283472, 283510, 283536, 283572, 283890, 284143, 284295, 284297, 284505, 284553, 284644, 284689,
         284952, 284980, 285079, 285149, 285276, 285309, 285730, 285932, 286387, 286389, 830445, 954258, 954637,
-        272034, 272661, 275761, 984674, 984698, 986043, 997290],
-    1: [273347, 276218, 281669, 282273, 284689, 284803, 285071, 955107, 984447, 997290],
+        272034, 272661, 275761, 984674, 984698, 986043, 997290,
+        81413, 92583, 270355, 272888, 273023, 273025, 273123, 274204, 274478, 276258, 278113,
+        281370, 282013, 282984, 282987, 284938, 285900, 902163, 978855, 979084, 979087, 984433, 984624,
+        986010, 997060, 997487],
+    1: [273347, 276218, 281669, 282273, 284689, 284803, 285071, 955107, 984447, 997290,
+        273123, 282013, 986010],
     2: [284803],
 }
 for _effect, _spells in SPELLED_OUT_GROWTH.items():
@@ -288,10 +292,11 @@ for _effect, _spells in SPELLED_OUT_GROWTH.items():
 # The texts of these spells read the number itself ($s1) and lose the growth with the row, so they spell it out as well:
 # spell: (growth per level, effect).
 READS_GROWTH = {
-    270768: ((1, 1),), 273057: ((1.2, 1),), 273347: ((0.03, 2),), 275705: ((0.18, 1),), 276920: ((1.08, 1),),
+    270768: ((1, 1),), 273057: ((1.2, 1),), 273347: ((0.03, 2),), 275705: ((0.18, 1),), 276920: ((0.72, 1),),
     277181: ((2.5, 1),), 282883: ((2, 1),), 283283: ((0.7, 1),), 283510: ((0.4, 1),), 283536: ((0.3, 1),),
     283572: ((0.3, 1),), 284143: ((2.768, 1),), 284295: ((3, 1),), 284505: ((4.5, 1),), 284644: ((0.8, 1),),
     285071: ((2.1, 2),), 285079: ((4, 1),), 997290: ((2, 1), (5, 2)),
+    81413: ((2.1875, 1),), 273123: ((2.12, 1), (1.137, 2)), 284938: ((1, 1),), 978855: ((3.575, 1),),
 }
 
 
@@ -310,21 +315,61 @@ for _spell, _growth in READS_GROWTH.items():
         assert _col not in TEXTS.get(_spell, {}), f'{_spell} already has a text of ours'
         TEXTS.setdefault(_spell, {})[_col] = spell_out(_growth)
 
-# Texts with a rate the server does not use: Mending Tide's heal is cut to 0.4 (tuning_rows.py), Arcane Aiming's shots
-# grow 2.768 a level, and the bleeds of Razorlash and Hell Scream stop growing at level 18.
-TEXTS.setdefault(272661, {})[170] = lambda text: text.replace('$s1', '${(($PL-19)*3.16+$m1)*0.4}')
-TEXTS.setdefault(273092, {})[170] = lambda text: text.replace('$273091ppl1+', '$PL*3+')  # Draining Strikes reads Steal Life
-TEXTS.setdefault(284140, {})[170] = lambda text: text.replace('$PL*1.8+', '$PL*2.768+')
-TEXTS.setdefault(978875, {})[170] = lambda text: text.replace('$978858s1%', '$978874s1%')  # its own number, not solar's
-TEXTS.setdefault(284564, {})[170] = lambda text: text.replace('$PL*2+', '$ppl1+')
-TEXTS.setdefault(285694, {})[170] = lambda text: text.replace('$PL*1.7+', '$ppl1+')
+
+def reword(spell, col, *edits):
+    """Edits a text of the client, or ours if there is one. An edit whose words are gone leaves the text out of the
+    patch and names the spell (racials_off_gcd.spell_text)."""
+    ours = TEXTS.get(spell, {}).get(col)
+
+    def words(text):
+        text = text if ours is None else ours(text) if callable(ours) else ours
+        for old, new in edits:
+            assert old in text, f'{spell}: the text no longer says {old}'
+            text = text.replace(old, new)
+        return text
+    TEXTS.setdefault(spell, {})[col] = words
+
+
+# Texts with a rate the server does not use, or that count the growth twice in their own way: Mending Tide's heal is cut
+# to 0.4 (tuning_rows.py), Arcane Aiming's shots grow 2.768 a level, and the bleeds of Razorlash and Hell Scream
+# stop growing at level 18.
+DESCRIPTION, BUFF = 170, 187
+for _col in (DESCRIPTION, BUFF):
+    reword(272661, _col, ('$s1', '${(($PL-19)*3.16+$m1)*0.4}'))
+reword(271490, BUFF, ('$<total>', '${(($PL*1+$m1)+($BH*0.12)+($AP*0.024))*3}'))  # Light of Life, three heals
+reword(273089, DESCRIPTION, ('($PL)*0.5+', '($PL)*1.5+'))  # Take Life
+reword(273092, DESCRIPTION, ('$273091ppl1+', '$PL*3+'))  # Draining Strikes reads Steal Life
+reword(284140, DESCRIPTION, ('$PL*1.8+', '$PL*2.768+'))
+reword(978875, DESCRIPTION, ('$978858s1%', '$978874s1%'))  # its own number, not solar's
+reword(284564, DESCRIPTION, ('$PL*2+', '$ppl1+'))
+reword(285694, DESCRIPTION, ('$PL*1.7+', '$ppl1+'))
+reword(92276, DESCRIPTION, ('$PL*10+', '$92276ppl1+'))  # Totemic Shatter
+reword(92279, DESCRIPTION, ('$PL*10+', '$92279ppl1+'))
+reword(270806, DESCRIPTION, ('$PL*2.736+', '$ppl1+'))  # Arcane Burst
+reword(281745, DESCRIPTION, ('$PL-28*4.2+', '$ppl1+'))  # Echoed Incinerate
+reword(1590873, BUFF, ('$PL*2+', '$1590874ppl1+'))  # Black Widow Strike
+reword(1590874, DESCRIPTION, ('$PL*2+', '$ppl1+'))
+reword(954048, DESCRIPTION, ('$m1*$PL*3 ', '$ppl1+$m1 '))  # Overloaded Froststorm, one hit
+reword(282987, DESCRIPTION, ('($PL-10)*2.4+$m1', '($PL-10)*2.4+$M1'), ('($PL-10)*1+$M1', '($PL-10)*2.4+$m1'))
+reword(282987, BUFF, ('$PL*2.4+', '($PL-10)*2.4+'))  # Hammer from the Heavens
+reword(284170, DESCRIPTION,  # Poison Bomb
+       ('$284166m1+15*($PL)+0.3$AP+0.195$SPN', '$284166ppl1+$284166m1+0.3*$AP+0.195*$SPN'))
+reword(273521, DESCRIPTION, ('$273526m1*3', '($273526ppl1+$273526m1)*3'))  # Crimson Defender
+# These read a number whose growth went with the row above.
+reword(270355, DESCRIPTION, ('${$m1+0.05', '${$m1+1.63*($PL-10)+0.05'))
+reword(274478, BUFF, ('$s1', '${($PL-50)*5+$m1}'))
+reword(275705, BUFF, ('$s2', '${$PL*0.18+$m1}'))
+reword(997060, DESCRIPTION, ('$m1+0+', '$m1+3*$PL+'))
+reword(276198, BUFF, ('$276218s2', '${$PL*1.5+$276218m2}'), ('$276218s1', '${$PL*7+$276218m1}'), ('\n${$PL}', ''))
+reword(986009, BUFF, ('$986010s2', '${$PL*1.5+$986010m2}'), ('$986010s1', '${$PL*7+$986010m1}'), ('\n${$PL}', ''))
+reword(284553, BUFF, ('$m3', '$m1'))
 
 # Not a race kit: texts whose number the server changed and the client did not follow: Poison Bomb's strike grows 15 a
 # level from level 1 (sql/enchants/353), Darting Shadows gives 50% speed (405), Heavyweight 4% damage a stack (181),
 # Hellish Pursuit burns until Burning Rush ends (442), Shockwave's two waves stun 4 and 5 seconds (400), Inferno's
-# meteor deals 200 (patches/55), an Empowered Light stack takes 33% Tame Dragonkin costs 10% armour and
-# Carnage Incarnate's blood grows 7 a level (508).
-BASE_LEVEL, SPELL_LEVEL, SEVEN, FIFTEEN = 38, 39, 0x40e00000, 0x41700000
+# meteor deals 200 (patches/55), an Empowered Light stack takes 33% and Tame Dragonkin costs 10%
+# armour.
+BASE_LEVEL, SPELL_LEVEL, FIFTEEN = 38, 39, 0x41700000
 SERVER_NUMBERS = {
     284166: {BASE_LEVEL: 0, SPELL_LEVEL: 0, EFFECT_PER_LEVEL: FIFTEEN},
     965347: {EFFECT_BASE_POINTS: 49},
@@ -335,7 +380,6 @@ SERVER_NUMBERS = {
     22703: {EFFECT_BASE_POINTS: 199},
     275362: {EFFECT_BASE_POINTS: -34 & 0xffffffff},
     91634: {EFFECT_BASE_POINTS + 2: -11 & 0xffffffff},
-    986010: {EFFECT_BASE_POINTS: 8, EFFECT_PER_LEVEL: SEVEN},
 }
 assert not set(SERVER_NUMBERS) & set(VALUES), 'a spell with the server numbers already has values in VALUES'
 VALUES.update(SERVER_NUMBERS)
@@ -345,8 +389,11 @@ VALUES.update(SERVER_NUMBERS)
 FROM_LEVEL_ONE = {
     0: {64801: -1, 270356: -2, 270767: 21, 270768: 2, 272887: 1, 273089: 1, 273091: -2, 275740: 5, 281633: -1,
         281676: 2, 281951: 14, 282883: 2, 283283: 1, 283472: -1, 283510: 0, 283572: 0, 284143: -3, 284297: -1,
-        284505: -4, 284689: 1, 284980: 17, 285276: -3, 954258: 1, 986043: -1, 997290: -1},
-    1: {281669: 3, 282273: 0, 284689: -1, 285071: 10, 984447: 13, 997290: -4},
+        284505: -4, 284689: 1, 284980: 17, 285276: -3, 954258: 1, 986043: -1, 997290: -1, 275705: 7,
+        81413: 15, 272888: -2, 273023: 9, 273123: 10, 274204: 13, 276258: 10,
+        284938: 139, 285900: 0, 984433: -8, 984624: 3, 986010: 1, 997060: -1, 997487: 3},
+    1: {281669: 3, 282273: 0, 284689: -1, 285071: 10, 984447: 13, 997290: -4, 273123: 18, 273347: 1,
+        986010: -2},
 }
 for _effect, _bases in FROM_LEVEL_ONE.items():
     for _spell, _base in _bases.items():
