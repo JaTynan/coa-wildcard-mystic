@@ -4,7 +4,7 @@
 -- In the spell data, Flamestrike and Flameburst cast extra spells with no condition at all:
 --   the stock ranks (2120 and its ranks, Flameburst 283012-283020, and the core's racial Felfire Barrage 15001194)
 --   cast a hook (283010) that casts
---     283021  a +50% speed area for allies      (Fire Walk With Me, enchants 952120 and 283296)
+--     283021  a +50% speed area for allies      (Fire Walk With Me 283296; not 952120, see below)
 --     271203  a heal over time for allies       (Cleansing Flames of the Apostate, enchant 271210, and its buff 271206)
 --     271193  a damage shield for allies        (the buff 271206, Flames of the Apostate)
 --   the other versions (Flamestrike 902120 and its ranks, 972120, 991473, Lesser Flamestrike 402120 and its ranks,
@@ -26,8 +26,8 @@
 -- - The shield needs the Flames of the Apostate buff at any number of stacks (its description says full stacks;
 --   `conditions` cannot count stacks). The heal over time is allowed with the enchant alone or with the buff.
 -- - The other Flames of the Apostate (1568421) gets neither: its description gives Flamestrike no shield or heal.
--- - Fire Walk With Me 952120 says it does not work with Flameburst; the condition is on the speed area, which cannot
---   tell which spell laid it, so a holder gets it from Flameburst too.
+-- - Fire Walk With Me 952120 says it does not work with Flameburst. Both spells' hook casts 283021, which cannot tell
+--   them apart, so 283021 is left to 283296 alone; 952120 gets its area (411155) from our own hook, on Flamestrike only.
 -- Not tested in game: unverified until tested. Test: a character with none of these enchants casts Flamestrike (the
 -- stock one, and the Hero one 1102120) beside an ally: no speed, heal or shield on the ally. With .aura 283296 the
 -- speed area is back; with .aura 271210 the heal over time is back.
@@ -41,7 +41,6 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
   `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`,
   `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
 (17, 0, 283021, 0, 0, 1, 0, 283296, 0, 0, 0, 0, 0, '', 'WCME: Flamestrike +50% speed area only with Fire Walk With Me 283296'),
-(17, 0, 283021, 0, 1, 1, 0, 952120, 0, 0, 0, 0, 0, '', 'WCME: Flamestrike +50% speed area only with Fire Walk With Me 952120'),
 (17, 0, 411155, 0, 0, 1, 0, 283296, 0, 0, 0, 0, 0, '', 'WCME: Flamestrike +50% speed area only with Fire Walk With Me 283296'),
 (17, 0, 411155, 0, 1, 1, 0, 952120, 0, 0, 0, 0, 0, '', 'WCME: Flamestrike +50% speed area only with Fire Walk With Me 952120'),
 (17, 0, 1584167, 0, 0, 1, 0, 1584166, 0, 0, 0, 0, 0, '', 'WCME: Flamestrike +40% speed area only with Fire Walk With Me 1584166'),

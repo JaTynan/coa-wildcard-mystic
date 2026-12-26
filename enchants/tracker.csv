@@ -515,7 +515,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81301,Aggravated Burns,Rare,1176001,needs-code,modifier on a placeholder,broken,,,,,
 902185,Apostle of Eredath,Legendary,200638,needs-code,modifier on a placeholder,broken,,,,,
 272317,Bestial Assault,Epic,200831,needs-code,modifier on a placeholder,unverified,"review batch 87: Glaive Toss, Explosive Shot, Fury of the Eagle and similar now count",,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
-965389,Blood Drinker,Epic,1178512,needs-code,modifier on a placeholder,broken,,,,,
+965389,Blood Drinker,Epic,1178512,needs-code,modifier on a placeholder,unverified,,,patches/G4-crash-and-speed-field.ps1,,"stopped the server until patch G4; heal seen on the test server, not in game; needs the build"
 288804,Blood Shield,Epic,404421,needs-code,modifier on a placeholder,unverified,review batch 87: needs Frost Presence itself; Improved Frost Presence no longer passes for it,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 289461,Cataclysmic Power,Rare,405213,needs-code,modifier on a placeholder,broken,,,,,
 81213,Chilling Blows,Epic,1175966,needs-code,modifier on a placeholder,broken,,,,,
@@ -540,9 +540,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180420,Elemental Torrent,Epic,201467,needs-code,modifier on a placeholder,broken,,,,,
 276362,Eternity,Epic,201306,needs-code,modifier on a placeholder,unverified,"review batch 26: own script on Align/Synchronize/Time-bind: energy to 0 casts the wave, scales by Temporal Distortion; mana pulse is missing mana; needs the build",,345-review-batch26.sql; patches/55-talent-fixes.ps1,,
 1325988,Eye for an Eye,Rare,1013847,needs-code,modifier on a placeholder,unverified,review batch 99: returns 10% of critical hits taken; idle while the talent is known; needs the build,,418-review-batch99.sql; patches/55-talent-fixes.ps1,,
-952120,Fire Walk With Me,Epic,1178426,needs-code,modifier on a placeholder,broken,,,,,
-1584166,Fire Walk With Me,Epic,201195,needs-code,modifier on a placeholder,broken,,,,,
-283296,Fire Walk With Me,Epic,202071,needs-code,modifier on a placeholder,broken,,,,,
+952120,Fire Walk With Me,Epic,1178426,needs-code,modifier on a placeholder,unverified,,,187-flamestrike-free-effects.sql; patches/G4-crash-and-speed-field.ps1,,"its field sped up enemies until patch G4; no longer from Flameburst (file 187); allies only on the test server, not in game; needs the build"
+1584166,Fire Walk With Me,Epic,201195,needs-code,modifier on a placeholder,unverified,,,,,"allies only, 140% speed on the test server (26 Dec), not in game"
+283296,Fire Walk With Me,Epic,202071,needs-code,modifier on a placeholder,unverified,,,patches/G4-crash-and-speed-field.ps1,,"its field sped up enemies until patch G4; allies only on the test server, not in game; needs the build"
 985072,Flameforged Weapon,Rare,1178916,needs-code,modifier on a placeholder,broken,,,,,
 84453,Flash of Adrenaline,Epic,1176102,needs-code,modifier on a placeholder,unverified,review batch 88: reset safe right after a restart,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 282309,Flash of Adrenaline,Epic,202036,needs-code,modifier on a placeholder,unverified,review batch 88: reset safe right after a restart,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
@@ -634,7 +634,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 978235,Astral Bomber,Legendary,1178700,needs-code,other placeholder,broken,,,,,
 978237,Beast and Blade,Legendary,1178702,needs-code,other placeholder,broken,,,,,
 272253,Blessed by the Elune,Epic,200820,needs-code,other placeholder,unverified,review batch 87: uses the rank for your level when you know no Insect Swarm or Moonfire,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
-283624,Blood Drinker,Uncommon,202104,needs-code,other placeholder,unverified,Bloodthirst spends Taste for Blood and heals 25% of AP+SP (patch 55 review batch 15); needs the build,,patches/55-talent-fixes.ps1,,
+283624,Blood Drinker,Uncommon,202104,needs-code,other placeholder,unverified,Bloodthirst spends Taste for Blood and heals 25% of AP+SP (patch 55 review batch 15); needs the build,,patches/55-talent-fixes.ps1; patches/G4-crash-and-speed-field.ps1,,"stopped the server until patch G4; heal seen on the test server, not in game; needs the build"
 276300,Bloody Resets,Uncommon,201302,needs-code,other placeholder,unverified,Hemorrhage/Ghostly Strike hits roll Sword and Board (patch 55 review batch 15); needs the build,,332-review-batch15.sql; patches/55-talent-fixes.ps1,,
 86460,Cauterizing Flames,Legendary,1178682,needs-code,other placeholder,broken,,,,,
 983950,Dawn of the Second Day,Epic,1234957,needs-code,other placeholder,broken,,,,,
