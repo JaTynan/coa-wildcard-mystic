@@ -48,7 +48,11 @@ Edit-Core $file @'
         ApplySpellFix({
             1126, 5232, 6756, 5234, 8907, 9884, 9885, 26990, 48469,
 '@ @'
-        // Wildcard (patch H1): the versions that cut Mark of the Wild down to 15 or 30 sec counted from its old 30 min.
+        // Wildcard (patch H1): the versions that cut Mark of the Wild down to 15 or 30 sec counted from its old 30 min;
+        // the copies of Mark of the Wild they reach last 60 min as well, or nothing would be left of them.
+        if (sSpellDurationStore.LookupEntry(42)) // 60 min
+            ApplySpellFix({ 601126, 1101126, 1105232, 1105234, 1106756, 1108907, 1109884, 1109885, 1126990, 1148469 },
+                [](SpellInfo* spellInfo) { spellInfo->DurationEntry = sSpellDurationStore.LookupEntry(42); });
         ApplySpellFix({ 965336, 283604, 103116 }, [](SpellInfo* spellInfo)
         {
             for (SpellEffectInfo& effect : spellInfo->Effects)
@@ -116,7 +120,8 @@ class spell_wcme_bloodletting : public AuraScript
         return target && target != GetTarget() && target->IsAlive() &&
             target->GetAuraEffect(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_WARRIOR, 0x20, 0, 0,
                 GetTarget()->GetGUID()) &&
-            !WcmeHasAnyAura(GetTarget(), { 852424, 997242, 978233, 852264, 986008, 1590982 });
+            !WcmeHasAnyAura(GetTarget(), { 852424, 997242, 1591162, 978233, 852264, 986008,
+                1590982 });
     }
 
     void Register() override

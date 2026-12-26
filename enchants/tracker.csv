@@ -4197,8 +4197,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 63256,Glyph of Tricks of the Trade,Rare,554243,standard,,working (audit),,,,,
 118755,Glyph of Tricks of the Trade,Uncommon,202894,standard,,working (audit),,,,,
 118478,Glyph of Trueshot Aura,Uncommon,202803,standard,,unverified,,,458-review-batch138.sql,,"review batch 138: review batch 138: works while Trueshot Aura is known, not only while it is on"
-54931,Glyph of Turn Evil,Rare,554030,standard,,working (audit),,,,,
-118086,Glyph of Turn Evil,Uncommon,202624,standard,,working (audit),,,,,
+54931,Glyph of Turn Evil,Rare,554030,standard,,unverified,,,patches/H1-cooldowns-from-enchants.ps1,,26 Dec: Turn Evil gets its 8 sec cooldown; from the same rule; needs the build
+118086,Glyph of Turn Evil,Uncommon,202624,standard,,unverified,,,patches/H1-cooldowns-from-enchants.ps1,,26 Dec: Turn Evil gets its 8 sec cooldown; from the same rule; needs the build
 1162135,Glyph of Typhoon,Rare,201495,standard,,working (audit),,,,,
 118846,Glyph of Typhoon,Uncommon,202928,standard,,working (audit),,,,,
 118589,Glyph of Unbreakable Armor,Uncommon,202839,standard,,working (audit),,,,,

@@ -3,7 +3,8 @@
 -- cooldown of the same enchant; on an older server the script name is unknown and nothing changes.
 -- Bloodletting (977994): its area strike never went off, because its trigger named no event. Rupture sets it off now,
 -- on an enemy with your Rend; the strike puts Rend on everyone it hits. Its conditions are in the same patch.
--- Sacred Light (1180370): the target of your Sacred Shield takes 10% more healing from you; nothing read that share.
+-- Sacred Light (1180370): the target of your Sacred Shield takes 10% more healing from you; nothing read that share. Its
+-- cooldown named only the Reborn copy of Sacred Shield; it reaches the four ranks a hero learns now.
 -- Read at server start. Safe to run again. Replayed on the test server, not tested in game.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
     ('spell_proc', 983675), ('spell_proc', 977994);
@@ -26,3 +27,10 @@ INSERT INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`, `kind
     `self_aura`, `target_aura`, `count_aura`, `count_mechanic`, `conditions`, `amount`, `multiplier`, `comment`) VALUES
 (1180370, 0, 250, 'healing', '', 0, 0, '', '53601 53674 53675 53676 1153601', '', 0, '', 0, 1,
     'WCME: Sacred Light: 10 percent more healing on the target of your Sacred Shield');
+
+DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 1010825 AND 1010828;
+INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES
+(1010825, 1180370, 53601),
+(1010826, 1180370, 53674),
+(1010827, 1180370, 53675),
+(1010828, 1180370, 53676);
