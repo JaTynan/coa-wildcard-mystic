@@ -4323,7 +4323,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 285377,Heavy Arms,Uncommon,201765,standard,,working (audit),,,,,
 1181080,Heavy Thunder,Epic,201590,scripted,,working (audit),,,,,
 273378,Heavyweight,Epic,200947,standard,,unverified,core rule: other ability version added; stack buff rebuilt (sql 181); 2 stacks from Overpower and Execute / Heroic Strike reset / Ready to Strike / aftershock (patch 55),,patches/55-talent-fixes.ps1; 431-review-batch112.sql,,4% Physical damage per stack assumed from the older version 977701; Heroic Strike resets the stacks (James 28 Nov); the script parts need the build with patch 55 batch 5; review batch 112: counts the elemental Overpowers; second stack needs the build
-977700,Heavyweight,Legendary,1178606,standard,,unverified,,,429-review-batch110.sql,,"review batch 110: fixed, awaiting an in-game test"
+977700,Heavyweight,Legendary,1178606,standard,,unverified,,,429-review-batch110.sql; patches/H5-heavyweight-crush.ps1,,"review batch 110: fixed, awaiting an in-game test; 26 Dec: one Crush per 5 stacks and one stack an attack (patch H5, needs a build), fought on the test server, not in game"
 1571904,Heavyweight,Legendary,200611,standard,,working (audit),,,,,
 930894,Heightened Senses,Rare,1175828,standard,,working (audit),,,,,
 997098,Hell Scream,Epic,132684,teaches-ok,,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Intimidating Shout (24 Dec 2026)

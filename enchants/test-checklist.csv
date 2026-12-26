@@ -1375,6 +1375,7 @@ audit,919572,Improved Mend Pet,1175790,probably already works,.aura 919572; chec
 429,283922,Growing Corruption,,data,".aura 283922, cast Seed of Corruption on one of a group of enemies and let it explode",Every enemy hit has Corruption,
 429,276427,Harbinger of Plague,,data,".aura 276427, .learn 45477, put Frost Fever on a dummy and note a tick; cast Wrath until the buff has 5 stacks, then cast Icy Touch again",Frost Fever ticks for 75% more,
 429,977700,Heavyweight (Legendary),,data,".learn 78, note its cost, .aura 977700","The cost of Heroic Strike is halved, and goes back after .unaura 977700",
+429,977700,Heavyweight,1178606,hook,"scroll at the altar; Cleave or Whirlwind at three or more enemies, then Warrior attacks to 5 stacks, then Heroic Strike","each attack adds one stack, one Crush at the first swing after 5 stacks and no other until the stacks have been cleared and rebuilt",
 429,273378,Heavyweight,,data,".aura 273378, use Slam and Overpower","Stacks up to 6, then Ready to Strike",
 429,275491,Master of Shadows,,data,".aura 275491, .aura 275494 three times, use Eviscerate, .list auras until the buff ends",275495 and 275502 end together after 12 seconds,
 429,980046,Master of Shadows (Legendary),,script,"With the build: .aura 980046, use Rupture on a dummy; then .aura 17941 and cast Shadow Bolt",Each bleed tick has a Dark Intent hit; the Shadow Bolt gives two critical ones,

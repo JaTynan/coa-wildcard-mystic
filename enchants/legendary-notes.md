@@ -1835,7 +1835,7 @@ patch or the mechanic when there is a chance.
 
 **What the server does (from the code and SQL comments):**
 
-- Heavyweight (977700): every Warrior attack that deals weapon damage adds a stack of Heavyweight (977701: +4% Physical damage, slower swings, up to 5); a plain auto attack clears them, so Heroic Strike keeps them going. At 5 stacks you are Ready to Strike (977706): your next melee swing also Crushes enemies in front of you (977703, 630% unnormalized weapon damage).
+- Heavyweight (977700): every Warrior attack that deals weapon damage adds one stack of Heavyweight (977701: +4% Physical damage, slower swings, up to 5), however many enemies it hits (patch H5); a plain auto attack clears them, so Heroic Strike keeps them going. Reaching 5 stacks makes you Ready to Strike (977706): your next melee swing (auto attack, Heroic Strike or Cleave) also Crushes enemies in front of you once (977703, 630% unnormalized weapon damage). The next Crush needs five new stacks.
 
 **Testing:** nothing recorded yet
 
