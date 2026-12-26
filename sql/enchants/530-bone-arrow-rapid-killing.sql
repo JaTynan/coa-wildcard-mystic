@@ -39,6 +39,6 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
 (284878, 1, 0, 'periodic_damage', 0, '284881 286181 286182 286183 286184 286185 286186 286187', 20,
     6000, '34949', '', '', '', '35099', 0, 0, 'WCME: Bone Arrow: a bleed tick gives Rapid Killing'),
 (284878, 1, 1, 'periodic_damage', 0, '284881 286181 286182 286183 286184 286185 286186 286187', 20,
-    6000, '1134949', '', '', '', '1135099', 0, 0, 'WCME: Bone Arrow: a bleed tick gives Rapid Killing'),
+    6000, '1134949 1334949', '', '', '', '1135099', 0, 0, 'WCME: Bone Arrow: a bleed tick gives Rapid Killing'),
 (284878, 1, 2, 'periodic_damage', 0, '284881 286181 286182 286183 286184 286185 286186 286187', 20,
     6000, '834949', '', '', '', '835099', 0, 0, 'WCME: Bone Arrow: a bleed tick gives Rapid Killing');

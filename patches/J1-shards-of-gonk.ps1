@@ -24,7 +24,7 @@ std::unordered_map<ObjectGuid, std::vector<WcmeGonkShard>> WcmeGonkShards; // Sh
 '@ @'
 struct WcmeGonkShard { uint32 map; Position spot; TimePoint until; ObjectGuid marker; };
 
-// The Shards of Gonk an owner can walk over: each lies 4 to 7 yards from where its hit landed, for 15 sec.
+// The Shards of Gonk an owner can walk over: each lies 4 to 7 yards from them, for 15 sec.
 class WcmeGonkShardList
 {
 public:
