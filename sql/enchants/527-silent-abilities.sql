@@ -25,12 +25,14 @@ INSERT INTO `spell_dbc` VALUES
 (272096, 0, 0, 0, 2424832, 0, 1073741828, 1107558528, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 80, 1, 0, 27, 0, 0, 0, 0, 0, 6, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 1, 0, 1, 0.0, 0.0, 0.0, 0, 0, -1, 0, 0, 0, 6, 6, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 1000, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21877, 0, 63859, 0, 0, 'Judgement of Fervor', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 10, 8389632, 0, 0, 0, 2, 1, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
 (977763, 0, 0, 0, 2147484112, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 1, 0.0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 1, 1, 0, 0.0, 0.0, 0.0, 9, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 108, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4722, 0, 0, 'Controlled Explosion', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 1.0, 0, 0);
 
--- Controlled Explosion: 10% more for the hit on the main target (its mask cut that hit by 15%). The splash, a
--- share of the hit, is set in C++ (patch I6).
-DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 1010910 AND 1010911;
+-- Controlled Explosion: 10% more for the hit on the main target (its mask cut that hit by 15%). Aimed Explosive
+-- Shot's blasts (84444) included. The splash, a share of the hit, is set in C++ (patch I6). Its row above drops a flat
+-- modifier that only a marker spell used.
+DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 1010910 AND 1010912;
 INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES
 (1010910, 977763, 53352),
-(1010911, 977763, 1153352);
+(1010911, 977763, 1153352),
+(1010912, 977763, 84444);
 
 -- Crimson Champion: the shares its text gives.
 DELETE FROM `spell_bonus_data` WHERE `entry` = 1572102;
@@ -46,3 +48,11 @@ UPDATE `wcme_enchant_action` SET `action` = 'reduce_cooldown', `action_spells` =
     '11426 11427 13031 13032 13033 27134 33405 43038 43039 892273 1111426 1113031 1113032 1113033 1127134 1133405 '
     '1143038 1143039 1187675 1211426 9666672', `amount` = 1000
 WHERE `enchant_spell` = 276006 AND `rule` = 2;
+
+-- Wind Slam (Epic): Seal of Fervor's judgement is a burn now, so it uses the buff up when it lands.
+DELETE FROM `coa_mystic_enchant_proc` WHERE `enchant_spell` = 979188 AND `effect` = 1 AND `rule` = 201;
+INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
+    `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`,
+    `chance_per_combo`, `comment`) VALUES
+(979188, 1, 201, 'hit', 0, '272096', 100, 0, '', '', '', '979188', '', 0, 0,
+    'WCME: Wind Slam (Epic): the Judgement of Fervor uses the buff up: slam without the slow');
