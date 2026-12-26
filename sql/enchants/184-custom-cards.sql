@@ -18,7 +18,12 @@ INSERT INTO `wcme_mystic_enchant` (`id`, `spell`, `item`, `weight`, `quality`, `
 (1725441, 9990084, 9990012, 100.0, 4, 0, 1, 512, 'Twilight Maelstrom: sql/enchants/324-twilight-maelstrom.sql'),
 (1725442, 9990086, 9990013, 100.0, 5, 0, 1, 512, 'Phaseblade Vanguard: patches/D2-phaseblade-vanguard.ps1, sql/enchants/327-phaseblade-vanguard.sql'),
 (1725443, 9990099, 9990014, 100.0, 4, 0, 1, 512, 'Second Companion: patches/D3-stable-companions.ps1'),
-(1725444, 9990100, 9990015, 100.0, 4, 0, 1, 512, 'Third Companion: patches/D3-stable-companions.ps1');
+(1725444, 9990100, 9990015, 100.0, 4, 0, 1, 512, 'Third Companion: patches/D3-stable-companions.ps1'),
+(4073, 982567, 132581, 100.0, 4, 0, 1, 512, 'Abjurer''s Ward: Arcane: sql/enchants/499-hidden-enchants.sql'),
+(4074, 982572, 132582, 100.0, 4, 0, 1, 512, 'Abjurer''s Ward: Fire: sql/enchants/499-hidden-enchants.sql'),
+(4078, 982605, 132586, 100.0, 4, 0, 1, 512, 'Abjurer''s Ward: Frost: sql/enchants/499-hidden-enchants.sql'),
+(4152, 983600, 134890, 100.0, 4, 0, 1, 512, 'Ol'' Bloodsurge: sql/enchants/499-hidden-enchants.sql'),
+(4249, 997217, 134409, 100.0, 4, 0, 1, 512, 'Consumed By Shadows: sql/enchants/499-hidden-enchants.sql');
 -- Each new card's scroll: a copy of a Wildcard scroll of the same quality, renamed. INSERT IGNORE leaves an
 -- item that already has the number alone (the card then rolls as that item: check the number is free).
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('item_template', 9990001), ('item_dbc', 9990001), ('item_template', 9990002), ('item_dbc', 9990002), ('item_template', 9990003), ('item_dbc', 9990003), ('item_template', 9990004), ('item_dbc', 9990004), ('item_template', 9990005), ('item_dbc', 9990005), ('item_template', 9990006), ('item_dbc', 9990006), ('item_template', 9990007), ('item_dbc', 9990007), ('item_template', 9990008), ('item_dbc', 9990008), ('item_template', 9990009), ('item_dbc', 9990009), ('item_template', 9990010), ('item_dbc', 9990010), ('item_template', 9990011), ('item_dbc', 9990011), ('item_template', 9990012), ('item_dbc', 9990012), ('item_template', 9990013), ('item_dbc', 9990013), ('item_template', 9990014), ('item_dbc', 9990014), ('item_template', 9990015), ('item_dbc', 9990015);

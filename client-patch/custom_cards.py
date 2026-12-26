@@ -50,9 +50,17 @@ CARDS = [
     (1725442, 9990086, 9990013, LEGENDARY, WILDCARD, 'Phaseblade Vanguard', 'patches/D2-phaseblade-vanguard.ps1, sql/enchants/327-phaseblade-vanguard.sql'),
     (1725443, 9990099, 9990014, EPIC, WILDCARD, 'Second Companion', 'patches/D3-stable-companions.ps1'),
     (1725444, 9990100, 9990015, EPIC, WILDCARD, 'Third Companion', 'patches/D3-stable-companions.ps1'),
+    # Cards the client marks as found in the world only (Worldforged), so no scroll could give them (James, 26 Dec 2026).
+    (4073, 982567, 132581, EPIC, WILDCARD, "Abjurer's Ward: Arcane", 'sql/enchants/499-hidden-enchants.sql'),
+    (4074, 982572, 132582, EPIC, WILDCARD, "Abjurer's Ward: Fire", 'sql/enchants/499-hidden-enchants.sql'),
+    (4078, 982605, 132586, EPIC, WILDCARD, "Abjurer's Ward: Frost", 'sql/enchants/499-hidden-enchants.sql'),
+    (4152, 983600, 134890, EPIC, WILDCARD, "Ol' Bloodsurge", 'sql/enchants/499-hidden-enchants.sql'),
+    (4249, 997217, 134409, EPIC, WILDCARD, 'Consumed By Shadows', 'sql/enchants/499-hidden-enchants.sql'),
 ]
 WEIGHT = 100.0
-EXISTING_ITEMS = {403833}  # scrolls the client and the server already have; no copy is made
+# Scrolls the client calls "Worldforged Scroll": its ItemAddon.dbc row becomes a normal Mystic Scroll's.
+WORLDFORGED_SCROLLS = {132581, 132582, 132586, 134409, 134890}
+EXISTING_ITEMS = {403833} | WORLDFORGED_SCROLLS  # scrolls the client and the server already have; no copy is made
 # Stock cards whose scroll item the client's Item.dbc types as something else, so the enchant window's scroll list and
 # right-click skip it: item -> (card spell, quality, name). Each becomes a consumable item-enhancement scroll (class 0, subclass 6,
 # material 8) like every other scroll; sql/enchants/307-soul-of-ascension-scroll.sql does the same on the server.
@@ -163,12 +171,13 @@ def client_dbcs(mystic_enchant, item):
 
 def addon_scrolls():
     return ([(item, spell, quality, name) for _, spell, item, quality, name in new_scrolls()] +
-            [(item, spell, quality, name) for item, (spell, quality, name) in SCROLL_TYPE_FIXES.items()])
+            [(item, spell, quality, name) for item, (spell, quality, name) in SCROLL_TYPE_FIXES.items()] +
+            [(item, spell, quality, name) for _, spell, item, quality, _, name, _ in CARDS if item in WORLDFORGED_SCROLLS])
 
 
 def client_item_addon(item_addon):
-    """The client's ItemAddon.dbc (bytes) with a scroll row for each new scroll and each SCROLL_TYPE_FIXES item: a copy
-    of a Wildcard scroll of the same quality, with the card's name and enchant tag."""
+    """The client's ItemAddon.dbc (bytes) with a scroll row for each new scroll, SCROLL_TYPE_FIXES item and worldforged
+    scroll: a copy of a Wildcard scroll of the same quality, with the card's name and enchant tag."""
     _, count, fields, size, strsize = struct.unpack_from('<4s4I', item_addon, 0)
     if fields != ITEM_ADDON_FIELDS or size != fields * 4:
         raise SystemExit(f'ItemAddon.dbc has {fields} fields, expected {ITEM_ADDON_FIELDS}')
