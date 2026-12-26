@@ -1,5 +1,6 @@
 # The Epic Saber Slash (982348) hits as its text says: attack power per combo point, and at 5 points on a target with
-# your Rupture a second hit, a cleave and the Rupture on everyone cleaved. Shield Strike grows with attack power,
+# your Rupture a second hit, a cleave and the Rupture on everyone cleaved. Neither it nor Dispatch uses up the combo
+# points any more, as their texts say. Shield Strike grows with attack power,
 # Elemental Immolation with combo points and Aegis of the Martyr's shield with spell power (27 Dec). The rows are in
 # sql/enchants/528-gear-shares-and-ranks.sql. No setting. Run by the build from the workspace root, after I6. Throws if
 # an anchor is gone. Listed in CHANGES.md.
@@ -21,6 +22,57 @@ Edit-Core $file @'
 };
 '@ @'
         OnEffectHitTarget += SpellEffectFn(spell_ascension_reborn_saber_slash::HandleSpread, EFFECT_1, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// Wildcard (patch I7): Dispatch and the Epic Saber Slash do not use up the combo points, as their texts say. The core
+// clears them for every finishing move, so they are given back when the cast is over.
+class spell_wcme_keeps_combo_points : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_keeps_combo_points);
+
+    ObjectGuid _target;
+    uint8 _points = 0;
+
+    bool _weakened = false;
+
+    // Dispatch on a target below 35% health: the next Eviscerate or Envenom is 20% stronger (the client's own buffs).
+    static uint32 FollowUp(uint32 first)
+    {
+        return first == 2304553 ? 2304554 : first == 954553 ? 954554 : 0;
+    }
+
+    void Remember()
+    {
+        Unit* caster = GetCaster();
+        _points = caster->GetComboPoints();
+        _target = caster->GetComboTargetGUID();
+        Unit const* target = GetExplTargetUnit();
+        _weakened = target && target->HealthBelowPct(35);
+    }
+
+    void HandleHit()
+    {
+        uint32 const buff = FollowUp(GetSpellInfo()->GetFirstRankSpell()->Id);
+        if (buff && _weakened && GetHitUnit() && GetHitUnit() != GetCaster())
+            GetCaster()->CastSpell(GetCaster(), buff, true);
+    }
+
+    void GiveBack()
+    {
+        Unit* caster = GetCaster();
+        if (!_points || caster->GetComboPoints())
+            return;
+        Unit* target = ObjectAccessor::GetUnit(*caster, _target);
+        if (target && target->IsAlive())
+            caster->AddComboPoints(target, int8(_points));
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_wcme_keeps_combo_points::Remember);
+        AfterHit += SpellHitFn(spell_wcme_keeps_combo_points::HandleHit);
+        AfterCast += SpellCastFn(spell_wcme_keeps_combo_points::GiveBack);
     }
 };
 
@@ -118,6 +170,7 @@ Edit-Core $file @'
 '@ @'
     RegisterSpellScript(spell_ascension_reborn_saber_slash);
     RegisterSpellScript(spell_wcme_saber_slash_epic);
+    RegisterSpellScript(spell_wcme_keeps_combo_points);
 '@ 'the Reborn Saber Slash registration'
 
 $file = 'core/src/server/coa/WcmeEnchantScripts.cpp'

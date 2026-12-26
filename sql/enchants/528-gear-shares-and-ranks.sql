@@ -6,6 +6,7 @@
 -- need patches/I7-shares-and-ranks.ps1. Safe to run again. Tried on the test server, not tested in game.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
+    ('spell_pet_auras', 990005), ('spell_proc', 954554), ('spell_proc', 2304554),
     ('spell_bonus_data', 81384), ('spell_bonus_data', 81492), ('spell_bonus_data', 81493), ('spell_bonus_data',
     81494), ('spell_bonus_data', 81495), ('spell_bonus_data', 81496), ('spell_bonus_data', 84511),
     ('spell_bonus_data', 84760), ('spell_bonus_data', 92442), ('spell_bonus_data', 280830), ('spell_bonus_data',
@@ -76,6 +77,18 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_saber_slash_ep
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-982349, 'spell_wcme_saber_slash_epic');
 
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_keeps_combo_points' AND `spell_id` IN
+    (-982349, -2304553, -954553);
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(-982349, 'spell_wcme_keeps_combo_points'),
+(-2304553, 'spell_wcme_keeps_combo_points'),
+(-954553, 'spell_wcme_keeps_combo_points');
+-- Dispatch's low-health buffs are used up by the next Eviscerate or Envenom.
+DELETE FROM `spell_proc` WHERE `SpellId` IN (954554, 2304554);
+INSERT INTO `spell_proc` (`SpellId`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`,
+    `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `AttributesMask`, `Charges`) VALUES
+(954554, 8, 0x20000, 0x9, 0x20000000, 0x10, 0, 1, 0x8, 1),
+(2304554, 8, 0x20000, 0x8, 0, 0x10, 0, 1, 0x8, 1);
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_aegis_of_the_martyr' AND `spell_id` IN
     (1181441);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
