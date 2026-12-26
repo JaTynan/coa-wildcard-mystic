@@ -147,10 +147,10 @@ def glyph_of_scourge_strike_text(client_text):
 
 
 # Hailstorm 281800-281808 (sql/enchants/402-review-batch84.sql). Its description counts 4 hits, but it lasts 12 sec and
-# hits every 1.5 sec, so 8; its debuff showed an unused number instead of the hit. Fire Storm 281840-281846: its
-# description is right, but its debuff showed twice the damage of a hit. Only those pieces of the client's texts change.
+# hits every 1.5 sec, so 8; its debuff showed an unused number instead of the hit. Fire Storm 281840-281846: both texts
+# read a number the hits don't use. Shares from sql/enchants/522-every-rank-counts.sql.
 HAILSTORM_HITS = {281800 + rank: 281809 + rank for rank in range(9)}
-FIRE_STORM_RANKS = range(281840, 281847)
+FIRE_STORM_HITS = {281840 + rank: 281847 + rank for rank in range(7)}
 
 
 def replace_once(client_text, old, new):
@@ -159,15 +159,19 @@ def replace_once(client_text, old, new):
 
 
 def hailstorm_text(client_text):
-    return replace_once(client_text, ')*4}', ')*8}')
+    return replace_once(replace_once(client_text, '$SP*0.10725+$AP*0.0697125', '$SP*0.054+$AP*0.035'), ')*4}', ')*8}')
 
 
 def hailstorm_debuff(hit):
-    return lambda client_text: replace_once(client_text, '$s2', f'${{${hit}m1+$SP*0.10725+$AP*0.0697125}}')
+    return lambda client_text: replace_once(client_text, '$s2', f'${{${hit}m1+$SP*0.054+$AP*0.035}}')
 
 
-def fire_storm_debuff(client_text):
-    return replace_once(client_text, '$s2', '${$m2/2}')
+def fire_storm_text(hit):
+    return lambda client_text: replace_once(client_text, '${$m2*4}', f'${{(${hit}m1+$SP*0.12)*8}}')
+
+
+def fire_storm_debuff(hit):
+    return lambda client_text: replace_once(client_text, '$s2', f'${{${hit}m1+$SP*0.12}}')
 
 
 # Borrowed Time's rank 1 buff 59887 (sql/enchants/420-review-batch101.sql): the talent says 4% spell haste and the buff
@@ -202,7 +206,8 @@ TEXTS.update({spell: {170: FLASH_HEAL_TEXT} for spell in FLASH_HEAL_RANKS})
 TEXTS.update({spell: {170: tranquility_text(pulse)} for spell, pulse in TRANQUILITY_RANKS})
 TEXTS.update({spell: {170: STEADY_SHOT_TEXT} for spell in STEADY_SHOT_RANKS})
 TEXTS.update({spell: {170: hailstorm_text, 187: hailstorm_debuff(hit)} for spell, hit in HAILSTORM_HITS.items()})
-TEXTS.update({spell: {187: fire_storm_debuff} for spell in FIRE_STORM_RANKS})
+TEXTS.update({spell: {170: fire_storm_text(hit), 187: fire_storm_debuff(hit)}
+              for spell, hit in FIRE_STORM_HITS.items()})
 
 # Blizzard ranks 8 and 9 (42939, 42940; review batch 103): the description took the damage per wave from rank 1's wave.
 BLIZZARD_WAVES = {42939: 42937, 42940: 42938}
@@ -1261,3 +1266,29 @@ TEXTS.update({spell: {column: swap('$878939m1', '$1574142m1') for column in (170
 GIFT = ('$982812m1+$982812ppl1+$SP*0.066+$AP*0.066', '2+($PL-24)*0.42+$SP*0.0165+$AP*0.0165')
 TEXTS[982812] = {column: swap(*GIFT) for column in (170, 187)}  # Arugal's Gift
 TEXTS[982811] = {170: swap_all(GIFT, ('Shadow damage over $982812d.', 'Shadow damage every $982812t1 sec for $982812d.'))}
+
+# Warden of Demonreach's barrage: a missile deals 20% of the Fuego or Arctis, the text read its own data's 1%.
+TEXTS.update({spell: {column: swap('each dealing $s1%', 'each dealing 20%') for column in (170, 187)}
+              for spell in (997404, 997405)})
+
+# Fourteen enchant cuts (James, 26 Dec 2026): the parts of the texts that don't follow client-patch/tuning_rows.py.
+# The shares are the ones in sql/enchants/522-every-rank-counts.sql.
+TEXTS[954253] = {170: swap('by 5 seconds', 'by 3 seconds')}  # Dragon Fury
+TEXTS[954289] = {column: swap(' (10% vs players)', '') for column in (170, 187)}  # Draconic Might
+TEXTS.update({spell: {170: swap('*0.864}', '*0.15}')} for spell in (954250, *range(954716, 954721))})  # Dragon Roar
+TEXTS.update({spell: {column: swap(' ($s3% versus players)', '') for column in columns}
+              for spell, columns in {997401: (170, 187), 997403: (170, 187), 984666: (170,)}.items()})
+TEXTS.update({spell: {170: swap('*0.06}', '*0.036}')}
+              for spell in (92584, *range(94064, 94071), 283006, *range(286153, 286160))})  # Venom Belch
+TEXTS[997177] = {170: swap('$s1 Shadow', '${$m1+($SP+$AP)*0.04} to ${$M1+($SP+$AP)*0.04} Shadow'),  # Shattered Veil
+                 187: swap('$S1 Shadow', '${$m1+($SP+$AP)*0.04} to ${$M1+($SP+$AP)*0.04} Shadow')}
+TEXTS.update({spell: {170: swap('*1.05153}', '*0.68}')} for spell in (1569556, *range(1569560, 1569566))})  # Frost Bomb
+TEXTS.update({spell: {170: swap('*0.06375}', '*0.016}'), 187: swap('$285446s1', f'${{${hit}m1+($SP+$AP)*0.016}}')}
+              for spell, hit in {285444: 285446, 285456: 285450, 285457: 285451, 285458: 285452}.items()})  # Hammerstorm
+KNIFE = ('($SP*0.08379)+($AP*0.08379)', '($SP*0.063)+($AP*0.063)')
+TEXTS.update({spell: {170: swap(*KNIFE), 187: swap(f'${hit}s1', f'${{${hit}m1+($SP+$AP)*0.063}}')}
+              for spell, hit in {285915: 285916, 285918: 285922, 285919: 285923, 285920: 285924,
+                                 285921: 285925}.items()})  # Knifestorm
+TEXTS.update({spell: {column: swap(f'${hit}s1', f'${{${hit}m1+$SP*0.09}}') for column in (170, 187)}
+              for spell, hit in {286201: 286207, 286203: 286208, 286204: 286209, 286205: 286210,
+                                 286206: 286213}.items()})  # Localized Storm

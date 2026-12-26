@@ -176,6 +176,12 @@ SUDDEN_DOOM_AND_BLIGHT = {49018: {PROC_CHANCE: 7}, 49529: {PROC_CHANCE: 14}, 495
 assert not set(SUDDEN_DOOM_AND_BLIGHT) & set(VALUES), 'Sudden Doom or Unholy Blight already has values in VALUES'
 VALUES.update(SUDDEN_DOOM_AND_BLIGHT)
 
+# Not a race kit: the Legendary Lava Sweep's spell shares Lava Lash's 6 sec cooldown with Upheaval and the other Lava
+# Sweeps, as the Lava Lash it replaces does (26 Dec 2026; the server side is sql/enchants/522-every-rank-counts.sql).
+LAVA_SWEEP = {spell: {CATEGORY: 3768, CATEGORY_RECOVERY_TIME: 6000} for spell in (1568910, 2568910)}
+assert not set(LAVA_SWEEP) & set(VALUES), 'Lava Sweep already has values in VALUES'
+VALUES.update(LAVA_SWEEP)
+
 # Not a race kit: Forbidden Ritual ranks 8 to 10 (280077-280079) ask for a Cultist Insanity marker (680601) as their
 # caster aura state, which no Hero has, so the client greys them out. The server clears it at load (patches/55, batch
 # 45 group E, wcme_b45e_spell_data); the client needs the same, or it refuses the cast before asking the server.
