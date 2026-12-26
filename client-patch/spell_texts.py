@@ -1178,7 +1178,7 @@ TEXTS.update({spell: {170: troll_sweat_reward} for spell in (982870, 284972, 158
 
 
 def caltrops_strikes(client_text):
-    client_text = replace_once(client_text, '$RAP*.25+$SP*0.12', '$RAP*.005+$SP*0.0025')
+    client_text = replace_once(client_text, '$RAP*.25+$SP*0.12', '$AP*.005+$SP*0.0025')
     return replace_once(client_text, 'Physical damage and', 'Physical damage twice a second from each trap they touch, and')
 
 

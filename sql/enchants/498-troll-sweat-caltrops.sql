@@ -3,7 +3,7 @@
 --    one, and every melee ability gave a stack. Now only killing a player who is worth honor gives one, and from 10 stacks
 --    each kill worth experience or honor heals you for 10% of your health, once every 10 seconds, with the heal of Against
 --    All Odds (282088). Death still takes the stacks. With several versions only one counts stacks and heals.
--- 2. Caltrops (280749): 0.5% of ranged attack power and 0.25% of spell power on each strike. The text named 25% and 12%, but
+-- 2. Caltrops (280749): 0.5% of attack power and 0.25% of spell power on each strike. The text named 25% and 12%, but
 --    its 12 traps strike an enemy that stands still about 200 times a throw, which made some builds 3 to 6 times as strong.
 -- Data only; read at server start. Safe to run again. Replayed on the test server, not tested in game.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
