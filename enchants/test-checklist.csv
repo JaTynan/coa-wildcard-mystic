@@ -3020,3 +3020,4 @@ J2,954806,Burning Rush,,code,one spell for each use (it lasts 6 sec): run while 
 540,275090,Agile Coordination,201146,data,with the talent and a pet out: use Roll the Bones at 5 combo points many times,the pet's buff comes up about one time in four,
 540,270704,Battle Fervor,201612,data,"with the talent: use Battle Charge, then wait 6 sec and use Charge",Battle Fervor (haste and speed) comes up both times,
 J4,53428,Runeforging Mastery,,code,know the Mastery at level 20 or log in with it,eight Rune spells are in your spell book; use one at a runeforge,
+J5,997055,Arcane Thunder Seer,132678,code,"with the Legendary and several enemies close together: channel Arcane Missiles to the end, channel again, then cast Lightning Bolt","Arcane Overload shows for 10 sec; during it missiles fly at up to 5 other enemies, not at your target; the next Lightning Bolt casts in half the time",

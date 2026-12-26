@@ -1,0 +1,146 @@
+# Arcane Thunder Seer (Mystic Enchant 997055): the second half of its text. A full channel of Arcane Missiles gives
+# Arcane Overload for 10 sec (300135 and 300136; it can't be refreshed): the next Lightning Bolt or Chain Lightning
+# casts faster, and each Arcane Missile sends Spellstorm Missiles (997060) at up to 5 enemies near your target. The
+# client's marker 997234 keeps them off the target itself. A Lightning Bolt at a player gives 2 stacks of Thunder Seer.
+# Data: sql/enchants/541-arcane-thunder-seer.sql. No setting. Run by the build from the workspace root, after G8 and the
+# scripts patch. Throws if an anchor is gone. Listed in CHANGES.md.
+$ErrorActionPreference = 'Stop'
+
+function Edit-Core($file, $anchor, $replacement, $what) {
+    $text = (Get-Content $file -Raw) -replace "`r`n", "`n"
+    $anchor = $anchor.Replace("`r`n", "`n")
+    if (([regex]::Matches($text, [regex]::Escape($anchor))).Count -ne 1) { throw "Core changed: $what was not found exactly once in $file" }
+    Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
+}
+
+Write-Host "Patch: Arcane Thunder Seer's Arcane Overload"
+$scripts = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+
+Edit-Core $scripts @'
+        if (!WcmeNamed(eventInfo.GetSpellInfo(), "Arcane Missiles") || !WcmeDealtDamage(eventInfo))
+            return;
+        Aura const* seer = owner->GetAura(THUNDER_SEER);
+'@ @'
+        if (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST)
+        {
+            // Wildcard (patch J5): the next Lightning Bolt or Chain Lightning uses the faster cast up
+            Spell const* cast = eventInfo.GetProcSpell();
+            if (cast && !cast->IsTriggered() && (WcmeNamed(eventInfo.GetSpellInfo(), "Lightning Bolt") ||
+                WcmeNamed(eventInfo.GetSpellInfo(), "Chain Lightning")))
+                owner->RemoveAurasDueToSpell(OVERLOAD_HASTE);
+            return;
+        }
+        if (!WcmeNamed(eventInfo.GetSpellInfo(), "Arcane Missiles") || !WcmeDealtDamage(eventInfo))
+            return;
+        // Wildcard (patch J5): Arcane Overload sends a wave at the enemies around the target, never at itself
+        if (Unit* target = eventInfo.GetActionTarget(); target && owner->HasAura(OVERLOAD))
+        {
+            owner->CastSpell(target, PRIMARY_TARGET, true);
+            owner->CastSpell(target, SPELLSTORM_MISSILES, true);
+        }
+        Aura const* seer = owner->GetAura(THUNDER_SEER);
+'@ "Arcane Thunder Seer's damage rule"
+
+Edit-Core $scripts @'
+    static constexpr uint32 ARCANE_THUNDER = 997056;
+    static constexpr uint32 THUNDER_SEER = 997057;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetSpellInfo() != nullptr;
+'@ @'
+    static constexpr uint32 ARCANE_THUNDER = 997056;
+    static constexpr uint32 THUNDER_SEER = 997057;
+    static constexpr uint32 OVERLOAD = 300135;
+    static constexpr uint32 OVERLOAD_HASTE = 300136;
+    static constexpr uint32 PRIMARY_TARGET = 997234;
+    static constexpr uint32 SPELLSTORM_MISSILES = 997060;
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetSpellInfo() != nullptr;
+'@ "Arcane Thunder Seer's spells"
+
+Edit-Core $scripts @'
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(GetTarget(), THUNDER_SEER, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_arcane_thunder::CheckProc);
+        DoPrepareProc += AuraProcFn(spell_wcme_arcane_thunder::KeepCharge);
+        OnProc += AuraProcFn(spell_wcme_arcane_thunder::HandleProc);
+    }
+};
+'@ @'
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        // Wildcard (patch J5): two stacks when the bolt is aimed at a player
+        Spell const* cast = eventInfo.GetProcSpell();
+        Unit const* enemy = cast ? cast->m_targets.GetUnitTarget() : nullptr;
+        for (uint8 stacks = enemy && enemy->IsPlayer() ? 2 : 1; stacks; --stacks)
+            GetTarget()->CastSpell(GetTarget(), THUNDER_SEER, true);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_arcane_thunder::CheckProc);
+        DoPrepareProc += AuraProcFn(spell_wcme_arcane_thunder::KeepCharge);
+        OnProc += AuraProcFn(spell_wcme_arcane_thunder::HandleProc);
+    }
+};
+
+// Spellstorm Missile (997060, Arcane Thunder Seer): not at the enemy your Arcane Missiles hit (patch J5).
+class spell_wcme_spellstorm_missile : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_spellstorm_missile);
+
+    static constexpr uint32 PRIMARY_TARGET = 997234;
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        ObjectGuid const caster = GetCaster()->GetGUID();
+        targets.remove_if([caster](WorldObject const* object)
+        {
+            Unit const* unit = object->ToUnit();
+            return !unit || unit->HasAura(PRIMARY_TARGET, caster);
+        });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_wcme_spellstorm_missile::FilterTargets,
+            EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+'@ "Arcane Thunder's proc"
+
+Edit-Core $scripts @'
+    RegisterSpellScript(spell_wcme_arcane_thunder);
+'@ @'
+    RegisterSpellScript(spell_wcme_arcane_thunder);
+    RegisterSpellScript(spell_wcme_spellstorm_missile);
+'@ "the registration of Arcane Thunder"
+
+Edit-Core $scripts @'
+        Player* player = caster->ToPlayer();
+        if (mode != AURA_REMOVE_BY_EXPIRE || !caster->HasAura(WcmeG8::ARCANE_DISPLACEMENT) ||
+            player->HasSpellCooldown(WcmeG8::ARCANE_DISPLACEMENT))
+            return;
+'@ @'
+        Player* player = caster->ToPlayer();
+        // Wildcard (patch J5): Arcane Thunder Seer's Arcane Overload, which can't be refreshed
+        if (mode == AURA_REMOVE_BY_EXPIRE && caster->HasAura(997055) && !caster->HasAura(300135))
+            player->m_Events.AddEventAtOffset([player]()
+            {
+                player->CastSpell(player, 300135, true);
+                player->CastSpell(player, 300136, true);
+            }, 1ms);
+        if (mode != AURA_REMOVE_BY_EXPIRE || !caster->HasAura(WcmeG8::ARCANE_DISPLACEMENT) ||
+            player->HasSpellCooldown(WcmeG8::ARCANE_DISPLACEMENT))
+            return;
+'@ "the end of an Arcane Missiles channel"
