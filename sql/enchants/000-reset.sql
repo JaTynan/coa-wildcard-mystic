@@ -305,6 +305,8 @@ DELETE FROM `wcme_enchant_action`;
 CREATE TABLE IF NOT EXISTS `wcme_spell_companion` (`ability_spell` INT UNSIGNED NOT NULL, `passive_spell` INT UNSIGNED NOT NULL,
     `flags` INT UNSIGNED NOT NULL DEFAULT 0, `comment` VARCHAR(255) NOT NULL DEFAULT '', PRIMARY KEY (`ability_spell`, `passive_spell`));
 DELETE FROM `wcme_spell_companion`;
+-- Rank chains we add for enchants' replacement abilities (file 521).
+DELETE FROM `spell_ranks` WHERE `first_spell_id` IN (SELECT `id` FROM `wcme_owned` WHERE `tbl` = 'spell_ranks');
 DELETE FROM `spell_script_names` WHERE `ScriptName` LIKE 'spell\_wcme\_%';
 DELETE `l` FROM `coa_mystic_enchant_aura_link` `l` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'aura_link' AND `o`.`id` = `l`.`enchant_spell`;
 -- Core link that file 463 replaces (Icy Slaughter 1180760: every Icy Veins counts), with the core's values.
@@ -342,6 +344,8 @@ UPDATE `coa_mystic_enchant_proc` SET `chance_per_combo` = 0 WHERE `enchant_spell
 -- The core's Arcane Infusion rule (file 344 adds the CoA Arcane Shot ranks and a stack condition), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `spells` = '3044 14281 14282 14283 14284 14285 14286 14287 27019 49044 49045',
     `conditions` = '' WHERE `enchant_spell` = 281654 AND `effect` = 0 AND `rule` = 0;
+-- The core's Celestial Power rule (file 520: no Star's Fury on targets with your Moonfire), as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `conditions` = '' WHERE `enchant_spell` = 1181330 AND `effect` = 0 AND `rule` = 0;
 -- The core's Magical Ammunition rule (file 434 makes it the elemental Multi-Shots' rule), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `school_mask` = 126, `spells` = '', `requires_aura` = '', `consume_aura` = ''
     WHERE `enchant_spell` = 277515 AND `effect` = 0 AND `rule` = 0;
@@ -410,6 +414,7 @@ DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'c
     'spell_warr_execute', 'spell_warr_bloodthirst', 'aura_ascension_ancient_war', 'aura_ascension_backtrack',
     'spell_ascension_tinker_ability', 'spell_ascension_dimensional_divergence',
     'spell_hero_paladin_judgement_unsealed', 'spell_ascension_reborn_saber_slash',
+    'spell_ascension_reborn_tidal_force',
     'aura_ascension_stormcloak', 'spell_dru_survival_instincts', 'spell_rog_rupture',
     'spell_pal_sacred_shield_dummy', 'spell_pal_sacred_shield', 'spell_dru_starfall_dummy', 'spell_dru_starfall_aoe',
     'spell_ascension_wildcard_shadowfall_tick', 'aura_wildcard_missile_barrage_overload',
