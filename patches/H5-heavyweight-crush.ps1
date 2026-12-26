@@ -76,12 +76,17 @@ Edit-Core $file @'
     Milliseconds _readyAt = 0ms;
 '@ 'the Crush of Heavyweight'
 Edit-Core $file @'
-        if (caster->HasAura(911167) && WcmeNamed(info, "Slam") && WcmeIncapacitatedOrImmobilized(target))
-            chance = 100.0f;
+    wcme_epic_batch3_spells() : AllSpellScript("wcme_epic_batch3_spells", { ALLSPELLHOOK_ON_CRIT_CHANCE, ALLSPELLHOOK_ON_CAST })
+    { }
 '@ @'
-        if (caster->HasAura(911167) && WcmeNamed(info, "Slam") && WcmeIncapacitatedOrImmobilized(target))
-            chance = 100.0f;
-        // Wildcard (patch H5): Heavyweight's Crush always crits, but never against a player.
-        if (info->Id == 977703 && target->IsPlayer())
-            chance = 0.0f;
+    wcme_epic_batch3_spells() : AllSpellScript("wcme_epic_batch3_spells",
+        { ALLSPELLHOOK_ON_CRIT_CHANCE, ALLSPELLHOOK_ON_CAST, ALLSPELLHOOK_ON_CALCULATED_TARGET }) { }
+
+    // Wildcard (patch H5): Heavyweight's Crush always crits, but never against a player. Decided after the roll, because
+    // a sitting target and debuffs on the target add their own critical chance.
+    void OnSpellCalculatedTarget(Spell* spell, Unit* target, TargetInfo& hit) override
+    {
+        if (spell && target && target->IsPlayer() && spell->GetSpellInfo()->Id == 977703)
+            hit.crit = false;
+    }
 '@ 'no critical Crush against players'
