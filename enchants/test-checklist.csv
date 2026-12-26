@@ -2862,7 +2862,7 @@ G4,952120,Fire Walk With Me,1178426,code,"in a group, .aura 952120, cast Flamest
 500,984828,Barbed Shot,,ability,"use Barbed Shot at a dummy with and without spell power gear",the bleed grows with attack power and not with spell power,
 500,954833,Healing Rain,,ability,"cast Healing Rain on yourself with and without healing power gear",each tick grows by 6% of your healing power,
 500,102214,Shining Beacon,,ability,"with the Legendary on, put Beacon of Light on a pet and heal yourself",the pet gets as much healing as you,
-G7,81190,Holy Supernova,1175963,hook,.aura does not swap: use the scroll at the altar; at level 60 look at Holy Nova in the spellbook,"Holy Supernova of the rank for level 60, not rank 1",
+G7,982695,Megafrost,132602,hook,.aura does not swap: use the scroll at the altar; at level 60 look at Frost Nova in the spellbook,"Megafrost of the rank for level 60, not rank 1",
 501,84558,Faithful Cardio,1176141,data,.aura 84558; look at the cost of a Physical and a Holy ability,4% lower,
 501,84663,Bible Belter,1176204,data,.aura 84663; hit a dummy with Physical abilities until the buff shows; use a Holy spell,the Holy spell costs nothing and uses up the buff; Heroic Strike does not set it off,
 502,977991,Stormborn,1178669,data,.aura 977991; Lightning Shield; let a monster hit you,each charge hits 75% harder,

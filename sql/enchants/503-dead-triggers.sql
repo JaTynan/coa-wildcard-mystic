@@ -12,7 +12,7 @@
 -- cast, 20% more critical strike chance while Backdraft is up), and Thermal Void (983739) no
 -- longer waits for an action row that does not exist.
 -- The helpers of Perforation and Turning Tides set the time left instead of adding to it, on rank 1 only: they add now, on
--- every rank. Perforation (never past Garrote's longest time) and Bear Attack (not with a pet) wait for the server build with
+-- every rank. Perforation's longer Garrote (never past its longest time) and Bear Attack (not with a pet) wait for the server build with
 -- patch G8; until then the server leaves their rows out.
 -- Data only; read at server start. Safe to run again. Replayed on the test server, not tested in game.
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
@@ -209,7 +209,7 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 
 DELETE FROM `coa_mystic_enchant_aura_link` WHERE `enchant_spell` = 81215;
 INSERT INTO `coa_mystic_enchant_aura_link` (`enchant_spell`, `aura`, `grant_spell`, `comment`) VALUES
-(81215, '51713', 1194952, 'WCME: Perforation: Garrote reaches 4 targets during Shadow Dance');
+(81215, '51713 1151713 1251713 271999 1569654', 1194952, 'WCME: Perforation: Garrote reaches 4 targets during Shadow Dance');
 
 DELETE FROM `wcme_spellaffect_dbc` WHERE `ModifierSpellID` IN (909017, 1194952);
 INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES

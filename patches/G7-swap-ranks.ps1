@@ -1,6 +1,6 @@
 # Enchants that turn an ability into another version of it name the first rank of that version only, so a level 60 Hero
-# fired rank 1. The 34 listed here (Hoarfrost, Holy Supernova, Megafrost, Perilous Pain...) now have the rank that fits
-# the player's level, as Rotting Breath, Scorched Earth and Emanating Light already had (26 Dec 2026). About 28 more (Dark
+# fired rank 1. The 32 listed here (Hoarfrost, Megafrost, Perilous Pain...) now have the rank that fits
+# the player's level, as Rotting Breath, Scorched Earth and Emanating Light already had (26 Dec 2026). About 30 more (Dark
 # Surgeon, Fel Corruption...) stay as they are until their scripts know every rank.
 # A level gained no longer teaches the version of an ability you don't know.
 # The Reborn version of the original stays replaced for those three only, as before.
@@ -22,10 +22,10 @@ bool WcmeRankedReplacement(uint32 replacement)
 {
 '@.TrimEnd("`r", "`n") @'
 // Wildcard (patch G7): replacements named by the first of several ranks, whose scripts and rows cover every rank.
-constexpr std::array<uint32, 35> WCME_RANKED_REPLACEMENTS =
+constexpr std::array<uint32, 33> WCME_RANKED_REPLACEMENTS =
 { {
-    81191, 81236, 81288, 81328, 81338, 81345, 81353, 81364, 81371, 81487, 84389, 92263, 92385, 417801, 887386,
-    901132, 908922, 978668, 979122, 982207, 982491, 982507, 982546, 982696, 982711, 983049, 983121, 997083, 997103,
+    81236, 81288, 81328, 81338, 81345, 81353, 81364, 81371, 81487, 84389, 92263, 92385, 417801, 887386,
+    901132, 908922, 978668, 979122, 982207, 982491, 982507, 982546, 982696, 982711, 983049, 997083, 997103,
     997154, 997169, 997221, 997306, 997470, 997476
 } };
 
