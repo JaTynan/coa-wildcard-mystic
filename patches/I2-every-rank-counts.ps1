@@ -455,6 +455,43 @@ Edit-Core $file @'
 '@ 'Lava Sweep''s bonus with Flametongue'
 
 Edit-Core $file @'
+// (997429): 3 blows of 225% weapon damage over a second. Mongoose Bite
+'@ @'
+// (997429): 3 blows of weapon damage over a second. Mongoose Bite
+'@ 'the note on Pirate''s Flurry'
+
+Edit-Core $file @'
+damage = int32(int64(damage) * (100 + pvp * stacks) / (100 + pve * stacks));
+'@ @'
+// Wildcard (patch I2): takes out what the buff really adds, so a change of its number needs none here.
+        damage = int32(int64(damage) * (100 + pvp * stacks) / (100 + effect->GetAmount()));
+'@ 'the share taken out against players'
+
+Edit-Core $file @'
+uint32 buff, int32 pve, int32 pvp, int32& damage)
+'@ @'
+uint32 buff, int32 pvp, int32& damage)
+'@ 'the player share''s parameters'
+
+Edit-Core $file @'
+997050, 30, 5, damage);
+'@ @'
+997050, 5, damage);
+'@ 'Gunslinger''s Strike against players'
+
+Edit-Core $file @'
+986138, 25, 15, damage);
+'@ @'
+986138, 15, damage);
+'@ 'Titanic Power against players'
+
+Edit-Core $file @'
+997422, 30, 10, damage);
+'@ @'
+997422, 10, damage);
+'@ 'Arugal''s Fury against players'
+
+Edit-Core $file @'
 owner->CastCustomSpell(FLURRY, SPELLVALUE_BASE_POINT0, 225, victim, true);
 '@ @'
 owner->CastSpell(victim, FLURRY, true);
