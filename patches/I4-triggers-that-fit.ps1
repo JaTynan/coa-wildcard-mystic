@@ -324,3 +324,48 @@ Edit-Core $file @'
         if (GetCharges() < 2)
             aurEff->SetAmount(0);
 '@ 'Savage Barricade''s second hit'
+
+Edit-Core $file @'
+            if (dmgInfo.GetAttacker() && dmgInfo.GetAttacker()->GetCharmerOrOwnerPlayerOrPlayerItself())
+                aurEff->SetAmount(0);
+'@ @'
+            // Wildcard (patch I4): with Savage Barricade it takes two hits from players.
+            bool const byPlayer = dmgInfo.GetAttacker() &&
+                dmgInfo.GetAttacker()->GetCharmerOrOwnerPlayerOrPlayerItself();
+            if (byPlayer && !_playerHit && target->HasAura(1162610))
+                _playerHit = true;
+            else if (byPlayer)
+                aurEff->SetAmount(0);
+'@ 'Savage Barricade''s second hit from a player'
+
+Edit-Core $file @'
+    PrepareAuraScript(spell_dru_savage_defense);
+
+    uint32 absorbPct;
+
+    bool Load() override
+    {
+        absorbPct = GetSpellInfo()->Effects[EFFECT_0].CalcValue(GetCaster());
+        return true;
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        // Set absorbtion amount to unlimited
+'@ @'
+    PrepareAuraScript(spell_dru_savage_defense);
+
+    uint32 absorbPct;
+    bool _playerHit = false;
+
+    bool Load() override
+    {
+        absorbPct = GetSpellInfo()->Effects[EFFECT_0].CalcValue(GetCaster());
+        return true;
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        _playerHit = false;
+        // Set absorbtion amount to unlimited
+'@ 'Savage Defense''s shield'

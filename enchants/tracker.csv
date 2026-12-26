@@ -5396,7 +5396,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 288930,Sanguine Pressure,Uncommon,404431,standard,,working (audit),,,,,
 274423,Sanguine Strikes,Epic,201068,standard,,working (audit),,,,,
 288825,Saronite Phalanx,Uncommon,404424,standard,,unverified,"review batch 52: the buff now reaches Shield Slam and Shield of Righteousness as well as Rune Strike; with the build dodges and blocks also restore a Bone Shield charge, never above its maximum",,370-review-batch52.sql; patches/55-talent-fixes.ps1,,
-1162610,Savage Barricade,Epic,200817,standard,,unverified,,,patches/I4-triggers-that-fit.ps1; 525-triggers-that-fit.sql,,"27 Dec: Savage Defense absorbs two hits, no second shield; seen on the test server; needs the build"
+1162610,Savage Barricade,Epic,200817,standard,,unverified,,,patches/I4-triggers-that-fit.ps1; 525-triggers-that-fit.sql,,"27 Dec: Savage Defense absorbs one hit more, also from players (that part not seen), no second shield; seen on the test server; needs the build"
 852214,Savage Blade,Rare,404674,teaches-ok,,working (audit),,,,,
 1180330,Savage Frenzy,Epic,201429,standard,,working (audit),,,,,
 916998,Savage Fury,Rare,1175749,standard,,working (audit),,,,,
