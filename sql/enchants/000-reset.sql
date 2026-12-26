@@ -702,6 +702,12 @@ CREATE TABLE IF NOT EXISTS `wcme_mystic_enchant` (`id` INT UNSIGNED NOT NULL, `s
 DELETE FROM `wcme_mystic_enchant`;
 DELETE `i` FROM `item_template` `i` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'item_template' AND `o`.`id` = `i`.`entry`;
 DELETE `i` FROM `item_dbc` `i` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'item_dbc' AND `o`.`id` = `i`.`ID`;
+-- Scrolls file 499 added or named, listed in wcme_owned as item_scroll, back to an "Ascension Appearance" placeholder
+-- (never deleted: the server throws away a scroll in a player's bag whose item is gone).
+UPDATE `item_template` `i` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'item_scroll' AND `o`.`id` = `i`.`entry`
+SET `i`.`name` = CONCAT('Ascension Appearance ', `i`.`entry`), `i`.`Quality` = 4, `i`.`Flags` = 0, `i`.`SellPrice` = 0,
+    `i`.`AllowableClass` = -1, `i`.`AllowableRace` = -1, `i`.`ItemLevel` = 1, `i`.`RequiredLevel` = 1,
+    `i`.`stackable` = 1, `i`.`description` = '';
 -- Quality tier copies of crafted consumables and enchants (file 483, written by client-patch/quality_tiers.py), read
 -- by the patched world server at start-up (patches/E3-quality-tiers.ps1); the item copies are listed in wcme_owned
 -- with the scrolls above.

@@ -3853,11 +3853,8 @@ WildcardEnchantsData = {
 	{982536,4,1,512},
 	{982539,4,1,512},
 	{982545,4,1,512},
-	{982567,4,1,512},
-	{982572,4,1,512},
 	{982582,4,1,512},
 	{982592,4,1,512},
-	{982605,4,1,512},
 	{982610,4,1,512},
 	{982650,4,1,512},
 	{982662,4,1,512},
@@ -3919,7 +3916,6 @@ WildcardEnchantsData = {
 	{299160,4,0,512},
 	{983590,4,1,512},
 	{983595,4,1,512},
-	{983600,4,1,512},
 	{983635,4,1,512},
 	{983640,4,1,512},
 	{983650,4,1,512},
@@ -3998,7 +3994,6 @@ WildcardEnchantsData = {
 	{997173,4,1,512},
 	{997188,4,1,512},
 	{997197,4,1,512},
-	{997217,4,1,512},
 	{997220,4,1,512},
 	{997238,4,1,512},
 	{997242,4,1,512},
@@ -6458,4 +6453,9 @@ WildcardEnchantsData = {
 	{9990086,5,0,512},  -- Phaseblade Vanguard (custom_cards.py)
 	{9990099,4,0,512},  -- Second Companion (custom_cards.py)
 	{9990100,4,0,512},  -- Third Companion (custom_cards.py)
+	{982567,4,0,512},  -- Abjurer's Ward: Arcane (custom_cards.py)
+	{982572,4,0,512},  -- Abjurer's Ward: Fire (custom_cards.py)
+	{982605,4,0,512},  -- Abjurer's Ward: Frost (custom_cards.py)
+	{983600,4,0,512},  -- Ol' Bloodsurge (custom_cards.py)
+	{997217,4,0,512},  -- Consumed By Shadows (custom_cards.py)
 }
