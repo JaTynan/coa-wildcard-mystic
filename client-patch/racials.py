@@ -274,9 +274,9 @@ EFFECT_PER_LEVEL = 77
 SPELLED_OUT_GROWTH = {
     0: [64801, 81401, 270356, 270767, 270768, 271490, 272887, 272993, 273057, 273089, 273091, 275705, 275740,
         276013, 276218, 276473, 276920, 276921, 277181, 281633, 281676, 281696, 281951, 282883, 283283, 283450,
-        283472, 283510, 283536, 283572, 283890, 284143, 284295, 284297, 284505, 284553, 284564, 284644, 284689,
-        284952, 284980, 285079, 285149, 285276, 285694, 285730, 285932, 286387, 286389, 830445, 954258, 954637,
-        272034, 984698, 986043, 997290],
+        283472, 283510, 283536, 283572, 283890, 284143, 284295, 284297, 284505, 284553, 284644, 284689,
+        284952, 284980, 285079, 285149, 285276, 285309, 285730, 285932, 286387, 286389, 830445, 954258, 954637,
+        272034, 272661, 275761, 984674, 984698, 986043, 997290],
     1: [273347, 276218, 281669, 282273, 284689, 284803, 285071, 955107, 984447, 997290],
     2: [284803],
 }
@@ -291,7 +291,7 @@ READS_GROWTH = {
     270768: ((1, 1),), 273057: ((1.2, 1),), 273347: ((0.03, 2),), 275705: ((0.18, 1),), 276920: ((1.08, 1),),
     277181: ((2.5, 1),), 282883: ((2, 1),), 283283: ((0.7, 1),), 283510: ((0.4, 1),), 283536: ((0.3, 1),),
     283572: ((0.3, 1),), 284143: ((2.768, 1),), 284295: ((3, 1),), 284505: ((4.5, 1),), 284644: ((0.8, 1),),
-    285071: ((2.31, 2),), 285079: ((4, 1),), 997290: ((2, 1), (5, 2)),
+    285071: ((2.1, 2),), 285079: ((4, 1),), 997290: ((2, 1), (5, 2)),
 }
 
 
@@ -310,11 +310,20 @@ for _spell, _growth in READS_GROWTH.items():
         assert _col not in TEXTS.get(_spell, {}), f'{_spell} already has a text of ours'
         TEXTS.setdefault(_spell, {})[_col] = spell_out(_growth)
 
+# Texts with a rate the server does not use: Mending Tide's heal is cut to 0.4 (tuning_rows.py), Arcane Aiming's shots
+# grow 2.768 a level, and the bleeds of Razorlash and Hell Scream stop growing at level 18.
+TEXTS.setdefault(272661, {})[170] = lambda text: text.replace('$s1', '${(($PL-19)*3.16+$m1)*0.4}')
+TEXTS.setdefault(284140, {})[170] = lambda text: text.replace('$PL*1.8+', '$PL*2.768+')
+TEXTS.setdefault(978875, {})[170] = lambda text: text.replace('$978858s1%', '$978874s1%')  # its own number, not solar's
+TEXTS.setdefault(284564, {})[170] = lambda text: text.replace('$PL*2+', '$ppl1+')
+TEXTS.setdefault(285694, {})[170] = lambda text: text.replace('$PL*1.7+', '$ppl1+')
+
 # Not a race kit: texts whose number the server changed and the client did not follow: Poison Bomb's strike grows 15 a
 # level from level 1 (sql/enchants/353), Darting Shadows gives 50% speed (405), Heavyweight 4% damage a stack (181),
-# Hellish Pursuit burns until Burning Rush ends (442), Shockwave's two waves stun 4 and 5 seconds (400), and
-# Inferno's meteor deals 200 (patches/55).
-BASE_LEVEL, SPELL_LEVEL, FIFTEEN = 38, 39, 0x41700000
+# Hellish Pursuit burns until Burning Rush ends (442), Shockwave's two waves stun 4 and 5 seconds (400), Inferno's
+# meteor deals 200 (patches/55), an Empowered Light stack takes 33% Tame Dragonkin costs 10% armour and
+# Carnage Incarnate's blood grows 7 a level (508).
+BASE_LEVEL, SPELL_LEVEL, SEVEN, FIFTEEN = 38, 39, 0x40e00000, 0x41700000
 SERVER_NUMBERS = {
     284166: {BASE_LEVEL: 0, SPELL_LEVEL: 0, EFFECT_PER_LEVEL: FIFTEEN},
     965347: {EFFECT_BASE_POINTS: 49},
@@ -323,6 +332,21 @@ SERVER_NUMBERS = {
     846968: {DURATION: 35},
     846969: {DURATION: 28},
     22703: {EFFECT_BASE_POINTS: 199},
+    275362: {EFFECT_BASE_POINTS: -34 & 0xffffffff},
+    91634: {EFFECT_BASE_POINTS + 2: -11 & 0xffffffff},
+    986010: {EFFECT_BASE_POINTS: 8, EFFECT_PER_LEVEL: SEVEN},
 }
 assert not set(SERVER_NUMBERS) & set(VALUES), 'a spell with the server numbers already has values in VALUES'
 VALUES.update(SERVER_NUMBERS)
+
+# The spells above that count from level 1 gain one level less than the texts' "level x growth" says: the base takes it
+# off, so text and server agree from level 1 to the cap (spell: base points).
+FROM_LEVEL_ONE = {
+    0: {64801: -1, 270356: -2, 270767: 21, 270768: 2, 272887: 1, 273089: 1, 273091: -2, 275740: 5, 281633: -1,
+        281676: 2, 281951: 14, 282883: 2, 283283: 1, 283472: -1, 283510: 0, 283572: 0, 284143: -3, 284297: -1,
+        284505: -4, 284689: 1, 284980: 17, 285276: -3, 954258: 1, 986043: -1, 997290: -1},
+    1: {281669: 3, 282273: 0, 284689: -1, 285071: 10, 984447: 13, 997290: -4},
+}
+for _effect, _bases in FROM_LEVEL_ONE.items():
+    for _spell, _base in _bases.items():
+        VALUES[_spell][EFFECT_BASE_POINTS + _effect] = _base & 0xffffffff
