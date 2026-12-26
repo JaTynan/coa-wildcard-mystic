@@ -24,16 +24,16 @@ DIVINES_BUFF = 'Healing ${$m1+($BH*0.188)} every 3 sec.'
 # Frost Bomb 271936 and ranks 2-8 271966-271972 (sql/enchants/178-showcase-trace-data.sql). Each rank's tooltip took
 # its damage from the small wave spell its explosion casts on the bomb's target, not from the explosion itself.
 # James, 28 Nov 2026: fix the tooltip. When the bomb ends or is dispelled, its rank's explosion hits enemies within 10
-# yards (base points plus 9.66 per level above the explosion's spell level, plus 42.85% of spell power and 27.8% of
-# attack power from sql 178) and slows them 60% for 6 sec; the wave hits the bomb's target for its own flat amount and
-# the same slow. (bomb, explosion, wave, the explosion's spell level)
-FROST_BOMB_RANKS = [(271936, 271949, 271950, 10), (271966, 271959, 271952, 20), (271967, 271960, 271953, 30),
-                    (271968, 271961, 271954, 40), (271969, 271962, 271955, 50), (271970, 271963, 271956, 60),
-                    (271971, 271964, 271957, 70), (271972, 271965, 271958, 80)]
+# yards (base points plus 9.66 a level for the rank's first eight levels, plus 42.85% of spell power and 27.8% of attack
+# power from sql 178) and slows them 60% for 6 sec; the wave hits the bomb's target for its own flat amount and the same
+# slow. (bomb, explosion, wave)
+FROST_BOMB_RANKS = [(271936, 271949, 271950), (271966, 271959, 271952), (271967, 271960, 271953),
+                    (271968, 271961, 271954), (271969, 271962, 271955), (271970, 271963, 271956),
+                    (271971, 271964, 271957), (271972, 271965, 271958)]
 
 
-def frost_bomb_text(explosion, wave, level):
-    scaling = f'(($PL-{level})*9.66)+($SP*0.4285)+($AP*0.278)'
+def frost_bomb_text(explosion, wave):
+    scaling = f'${explosion}ppl1+($SP*0.4285)+($AP*0.278)'
     return (f'Places a Frost Bomb on the target for $d. When it ends or is dispelled it explodes, dealing '
             f'${{${explosion}m1+{scaling}}} to ${{${explosion}M1+{scaling}}} Frost damage to enemies within 10 yards '
             f'and slowing them by 60% for 6 sec. The bomb\'s target also takes ${wave}s1 Frost damage and the same slow.')
@@ -193,7 +193,7 @@ TEXTS = {
     417801: {170: FLARE_STRIKE_COPY_TEXT},
     59887: {170: BORROWED_TIME_BUFF, 187: BORROWED_TIME_BUFF},
 }
-TEXTS.update({bomb: {170: frost_bomb_text(explosion, wave, level)} for bomb, explosion, wave, level in FROST_BOMB_RANKS})
+TEXTS.update({bomb: {170: frost_bomb_text(explosion, wave)} for bomb, explosion, wave in FROST_BOMB_RANKS})
 TEXTS.update({spell: {170: FLARE_STRIKE_TEXT} for spell in range(283151, 283156)})
 TEXTS[50842] = {170: pestilence_text}
 TEXTS.update({spell: {170: glyph_of_scourge_strike_text} for spell in (58642, 118595)})
