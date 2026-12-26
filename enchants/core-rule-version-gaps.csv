@@ -11,7 +11,7 @@ enchant,effect,rule,event,enchant_name,listed,learnable_versions_missing,status
 270632,0,0,cast,Prophetic Focus,1,1114751 1464751,covered by its script (file 438)
 270632,1,0,cast,Prophetic Focus,1,1114751 1464751,covered by its script (file 438)
 270694,0,0,cast,Victorious Charge,3,1100100,to review
-270704,0,0,cast,Battle Fervor,3,1100100,to review
+270704,0,0,cast,Battle Fervor,3,1100100,covered by rule 200 in file 540
 270706,0,0,cast,Crushing Impact,3,1100100,to review
 271210,0,0,cast,Cleansing Flames of the Apostate,188,1111366 1461366,to review
 271323,0,0,cast,Spirit Frost,30,1100116 1130455 1144614,to review

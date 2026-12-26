@@ -3,7 +3,7 @@
 # no crowd control, and it never kills. While the ability is up you can cast and channel Fire spells on the move. The
 # client already lets most Fire spells be started while moving, and the server decides; client-patch/burning_rush.py
 # opens the others. For those channels the server now refuses a start on the move without Burning Rush, as the client
-# did. No setting. Run by the build from the workspace root, after J1. Throws if an anchor is gone. Listed in CHANGES.md.
+# did. No setting. Run from the workspace root, after J1. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {

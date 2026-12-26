@@ -3016,3 +3016,5 @@ J0,81479,Astral Tempest,1176052,code,with the enchant on: Arcane Missiles; Starf
 J1,902137,Zandalari Windreaver,200014,code,with the enchant on use Loa's Assault from 10 yards; walk over the shard,the shard is visible and gives 10 rage,
 J2,954806,Burning Rush,,code,cast it and run while casting Fireball; then Frostfire Bolt; then Rain of Fire; then the same three without it,5% of your health goes every 2 sec; all three work on the move with it and are refused or stopped without it,
 532,2304806,Burning Rush,200112,code,with the Artifact enchant on: cast it and wait 5 sec,3% of your health goes every second until you cancel it,
+540,270704,Battle Fervor,201612,data,"with the talent: use Battle Charge, then wait 6 sec and use Charge",Battle Fervor (haste and speed) comes up both times,
+J4,53428,Runeforging Mastery,,code,know the Mastery at level 20 or log in with it,eight Rune spells are in your spell book; use one at a runeforge,
