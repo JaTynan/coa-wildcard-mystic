@@ -305,6 +305,8 @@ DELETE FROM `wcme_enchant_action`;
 CREATE TABLE IF NOT EXISTS `wcme_spell_companion` (`ability_spell` INT UNSIGNED NOT NULL, `passive_spell` INT UNSIGNED NOT NULL,
     `flags` INT UNSIGNED NOT NULL DEFAULT 0, `comment` VARCHAR(255) NOT NULL DEFAULT '', PRIMARY KEY (`ability_spell`, `passive_spell`));
 DELETE FROM `wcme_spell_companion`;
+-- Rank chains we add for enchants' replacement abilities (file 521).
+DELETE FROM `spell_ranks` WHERE `first_spell_id` IN (SELECT `id` FROM `wcme_owned` WHERE `tbl` = 'spell_ranks');
 DELETE FROM `spell_script_names` WHERE `ScriptName` LIKE 'spell\_wcme\_%';
 DELETE `l` FROM `coa_mystic_enchant_aura_link` `l` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'aura_link' AND `o`.`id` = `l`.`enchant_spell`;
 -- Core link that file 463 replaces (Icy Slaughter 1180760: every Icy Veins counts), with the core's values.
