@@ -560,6 +560,7 @@ spell,effect,points,roll,per_level,was,group
 92544,0,10,,,2,Brutal
 92552,0,6,,,3,Focused
 92569,0,-10,,,-5,Concentrated
+92584,0,12,4,1.1,20,Venom Belch (Epic)
 92592,0,-3,,,-1,Quick
 92595,0,-10,,,-5,Concentrated
 92671,0,-2000,,,-1000,Hasty
@@ -646,6 +647,13 @@ spell,effect,points,roll,per_level,was,group
 94029,0,-10,,,-5,Concentrated
 94030,0,10,,,2,Brutal
 94038,0,6,,,3,Focused
+94064,0,22,7,1.1,37,Venom Belch (Epic)
+94065,0,32,11,1.1,54,Venom Belch (Epic)
+94066,0,42,14,1.1,71,Venom Belch (Epic)
+94067,0,53,17,1.1,89,Venom Belch (Epic)
+94068,0,63,21,1.1,106,Venom Belch (Epic)
+94069,0,73,25,1.1,123,Venom Belch (Epic)
+94070,0,83,28,1.1,140,Venom Belch (Epic)
 94081,0,-10,,,-5,Concentrated
 94107,0,-10,,,-5,Concentrated
 94157,0,-18000,,,-9000,Hasty
@@ -1062,6 +1070,13 @@ spell,effect,points,roll,per_level,was,group
 278257,0,240,,,150,Zandalari Glaive
 278258,0,240,,,150,Zandalari Glaive
 278259,0,240,,,150,Zandalari Glaive
+278745,0,48,,,120,Templar's Slash
+278748,0,52,,,130,Templar's Slash
+278749,0,60,,,150,Templar's Slash
+278750,0,80,,,200,Templar's Slash
+278751,0,90,,,225,Templar's Slash
+278752,0,120,,,300,Templar's Slash
+278753,0,120,,,300,Templar's Slash
 280230,1,39,3,,26,Sever
 280231,1,54,3,,36,Sever
 280232,1,69,3,,46,Sever
@@ -1087,6 +1102,23 @@ spell,effect,points,roll,per_level,was,group
 280978,1,530,35,3.7335,353,Gaze of C'Thun
 280979,0,612,42,5.8682,408,Gaze of C'Thun
 280979,1,612,42,4.1078,408,Gaze of C'Thun
+281809,0,18,,0.057,36,Hailstorm
+281810,0,32,,0.115,63,Hailstorm
+281811,0,47,,0.115,92,Hailstorm
+281812,0,65,,0.173,128,Hailstorm
+281813,0,85,,0.173,166,Hailstorm
+281814,0,108,,0.23,212,Hailstorm
+281815,0,139,,0.23,273,Hailstorm
+281816,0,178,,0.288,350,Hailstorm
+281817,0,217,,0.345,426,Hailstorm
+281847,0,19,,0.1,31,Fire Storm
+281848,0,43,,0.133,69,Fire Storm
+281849,0,69,,0.167,111,Fire Storm
+281850,0,100,,0.2,161,Fire Storm
+281851,0,110,,0.267,177,Fire Storm
+281852,0,168,,0.533,270,Fire Storm
+281853,0,210,,0.667,338,Fire Storm
+283006,0,,,1.4,,Venom Belch
 283344,0,104,,,65,Deconstruct
 283764,0,81,,,65,Breakers
 283764,2,4,,,3,Breakers
@@ -1118,6 +1150,10 @@ spell,effect,points,roll,per_level,was,group
 284559,0,44,15,3.48,30,Razorlash
 284920,0,16,,,12,Bone Toss
 285309,0,150,,3.375,100,Cleric's Light
+285446,0,17,5,0.25,66,Hammerstorm
+285450,0,19,6,0.25,74,Hammerstorm
+285451,0,22,7,0.25,84,Hammerstorm
+285452,0,24,7,0.25,94,Hammerstorm
 285647,0,45,,,75,Mechanical Arm
 285647,1,17,3,2.07,29,Mechanical Arm
 285652,0,45,,,75,Mechanical Arm
@@ -1138,6 +1174,11 @@ spell,effect,points,roll,per_level,was,group
 285659,1,748,41,3.6,1247,Mechanical Arm
 285660,0,45,,,75,Mechanical Arm
 285660,1,878,49,4.5,1464,Mechanical Arm
+285916,0,153,,,203,Knifestorm
+285922,0,218,,0.213,290,Knifestorm
+285923,0,290,,0.32,386,Knifestorm
+285924,0,445,,0.427,592,Knifestorm
+285925,0,695,,0.533,925,Knifestorm
 286054,0,75,25,3.48,52,Razorlash
 286055,0,109,36,3.48,75,Razorlash
 286056,0,141,46,3.48,97,Razorlash
@@ -1145,6 +1186,18 @@ spell,effect,points,roll,per_level,was,group
 286058,0,206,68,3.48,142,Razorlash
 286059,0,239,80,3.48,165,Razorlash
 286060,0,271,90,3.48,187,Razorlash
+286153,0,15,5,1.4,25,Venom Belch
+286154,0,28,9,1.4,47,Venom Belch
+286155,0,42,14,1.4,70,Venom Belch
+286156,0,55,18,1.4,92,Venom Belch
+286157,0,69,23,1.4,115,Venom Belch
+286158,0,82,27,1.4,137,Venom Belch
+286159,0,96,32,1.4,160,Venom Belch
+286207,0,60,,0.133,112,Localized Storm
+286208,0,86,,0.133,160,Localized Storm
+286209,0,115,,0.2,213,Localized Storm
+286210,0,184,,0.267,341,Localized Storm
+286213,0,275,,0.333,509,Localized Storm
 286298,0,142,,,98,Shadow Smash
 286395,0,142,,,98,Shadow Smash
 286396,0,142,,,98,Shadow Smash
@@ -1171,6 +1224,30 @@ spell,effect,points,roll,per_level,was,group
 289335,0,408,69,2.3067,255,Snapseed
 289336,0,536,88,11.5738,335,Snapseed
 299969,0,270,,12.0,90,Extra hit
+417699,0,41,,,100,Lava Sweep
+417699,1,20,,,50,Lava Sweep
+417699,2,2,,0.15,5,Lava Sweep
+417709,0,43,,,105,Lava Sweep
+417709,1,20,,,50,Lava Sweep
+417709,2,3,1,0.15,8,Lava Sweep
+417710,0,45,,,110,Lava Sweep
+417710,1,24,,,60,Lava Sweep
+417710,2,4,1,0.15,11,Lava Sweep
+417711,0,47,,,115,Lava Sweep
+417711,1,28,,,70,Lava Sweep
+417711,2,5,2,0.15,14,Lava Sweep
+417712,0,49,,,120,Lava Sweep
+417712,1,32,,,80,Lava Sweep
+417712,2,6,2,0.15,17,Lava Sweep
+417713,0,51,,,125,Lava Sweep
+417713,1,36,,,90,Lava Sweep
+417713,2,8,2,0.15,20,Lava Sweep
+417714,0,55,,,135,Lava Sweep
+417714,1,40,,,100,Lava Sweep
+417714,2,9,3,0.15,24,Lava Sweep
+417715,0,55,,,135,Lava Sweep
+417715,1,40,,,100,Lava Sweep
+417715,2,10,3,0.15,27,Lava Sweep
 782510,2,4,,,2,Worldforged
 782512,2,4,,,2,Worldforged
 782514,2,4,,,2,Worldforged
@@ -1802,8 +1879,16 @@ spell,effect,points,roll,per_level,was,group
 947586,2,3,,,2,One rank of five
 953241,0,6,,,2,Affected targets
 953298,0,6,,,2,Affected targets
-954253,0,30,,,50,Dragon Fury
+954250,0,37,12,0.96,147,Dragon Roar
+954253,0,3,,,50,Dragon Fury
+954289,0,5,,,20,Draconic Might
+954289,1,0,,,-8,Draconic Might
 954587,1,195,,,150,Frenzy Shot
+954716,0,46,15,0.96,183,Dragon Roar
+954717,0,55,18,0.96,219,Dragon Roar
+954718,0,64,21,0.96,255,Dragon Roar
+954719,0,73,24,0.96,291,Dragon Roar
+954720,0,73,24,0.96,291,Dragon Roar
 954728,1,260,,,200,Frenzy Shot
 954729,1,325,,,250,Frenzy Shot
 954730,1,390,,,300,Frenzy Shot
@@ -1943,6 +2028,7 @@ spell,effect,points,roll,per_level,was,group
 983993,0,10,,,30,Holy Ascension
 984162,0,10,,,62,Fel Corruption
 984162,1,-15,,,-35,Fel Corruption
+984666,0,5,,,20,Winter's Mantle
 987025,0,-10,,,-5,Hasty
 987026,0,-10,,,-5,Concentrated
 987029,0,6,,,3,Focused
@@ -1954,6 +2040,12 @@ spell,effect,points,roll,per_level,was,group
 990204,0,15,,,30,Elemental Lord
 990204,1,5,,,15,Elemental Lord
 990205,0,-49,,9.2,-99,Elemental Lord
+997050,0,15,,,30,Gunslinger's Strike
+997050,1,30,,,60,Gunslinger's Strike
+997177,0,60,7,0.8,284,Shattered Veil
+997401,0,5,,,20,Winter's Mantle
+997403,0,5,,,20,Gathering Will
+997429,0,50,,,300,Pirate's Flurry
 1093495,0,4,,,2,Powerful
 1093501,0,4,,,2,Critical
 1093505,0,-660,,,-330,Hasty
@@ -2019,6 +2111,13 @@ spell,effect,points,roll,per_level,was,group
 1556015,0,30,,,15,Extra hit
 1567770,0,30,,,15,Extra hit
 1567772,0,16,,,8,Extra hit
+1569559,0,148,,7.935,230,Frost Bomb
+1569566,0,271,,2.226,422,Frost Bomb
+1569567,0,347,,2.516,540,Frost Bomb
+1569568,0,450,,3,701,Frost Bomb
+1569569,0,521,,3.29,812,Frost Bomb
+1569570,0,575,,3.677,896,Frost Bomb
+1569571,0,665,,4.258,1036,Frost Bomb
 1572216,0,180,,,60,Ambidextrous
 1585039,0,150,,,75,Extra hit
 """

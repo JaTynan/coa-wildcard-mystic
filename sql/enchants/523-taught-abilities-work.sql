@@ -108,28 +108,28 @@ INSERT INTO `spell_dbc` VALUES
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 1569559;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(1569559, 1.05153, 0, 0, 0, 'WCME: Frost Bomb explosion (its own text)');
+(1569559, 0.68, 0, 0, 0, 'WCME: Frost Bomb explosion');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 1569566;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(1569566, 1.05153, 0, 0, 0, 'WCME: Frost Bomb explosion (its own text)');
+(1569566, 0.68, 0, 0, 0, 'WCME: Frost Bomb explosion');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 1569567;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(1569567, 1.05153, 0, 0, 0, 'WCME: Frost Bomb explosion (its own text)');
+(1569567, 0.68, 0, 0, 0, 'WCME: Frost Bomb explosion');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 1569568;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(1569568, 1.05153, 0, 0, 0, 'WCME: Frost Bomb explosion (its own text)');
+(1569568, 0.68, 0, 0, 0, 'WCME: Frost Bomb explosion');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 1569569;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(1569569, 1.05153, 0, 0, 0, 'WCME: Frost Bomb explosion (its own text)');
+(1569569, 0.68, 0, 0, 0, 'WCME: Frost Bomb explosion');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 1569570;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(1569570, 1.05153, 0, 0, 0, 'WCME: Frost Bomb explosion (its own text)');
+(1569570, 0.68, 0, 0, 0, 'WCME: Frost Bomb explosion');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 1569571;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(1569571, 1.05153, 0, 0, 0, 'WCME: Frost Bomb explosion (its own text)');
+(1569571, 0.68, 0, 0, 0, 'WCME: Frost Bomb explosion');

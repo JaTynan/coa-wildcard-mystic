@@ -24,16 +24,16 @@ DIVINES_BUFF = 'Healing ${$m1+($BH*0.188)} every 3 sec.'
 # Frost Bomb 271936 and ranks 2-8 271966-271972 (sql/enchants/178-showcase-trace-data.sql). Each rank's tooltip took
 # its damage from the small wave spell its explosion casts on the bomb's target, not from the explosion itself.
 # James, 28 Nov 2026: fix the tooltip. When the bomb ends or is dispelled, its rank's explosion hits enemies within 10
-# yards (base points plus 9.66 per level above the explosion's spell level, plus 42.85% of spell power and 27.8% of
-# attack power from sql 178) and slows them 60% for 6 sec; the wave hits the bomb's target for its own flat amount and
-# the same slow. (bomb, explosion, wave, the explosion's spell level)
-FROST_BOMB_RANKS = [(271936, 271949, 271950, 10), (271966, 271959, 271952, 20), (271967, 271960, 271953, 30),
-                    (271968, 271961, 271954, 40), (271969, 271962, 271955, 50), (271970, 271963, 271956, 60),
-                    (271971, 271964, 271957, 70), (271972, 271965, 271958, 80)]
+# yards (base points plus 9.66 a level for the rank's first eight levels, plus 42.85% of spell power and 27.8% of attack
+# power from sql 178) and slows them 60% for 6 sec; the wave hits the bomb's target for its own flat amount and the same
+# slow. (bomb, explosion, wave)
+FROST_BOMB_RANKS = [(271936, 271949, 271950), (271966, 271959, 271952), (271967, 271960, 271953),
+                    (271968, 271961, 271954), (271969, 271962, 271955), (271970, 271963, 271956),
+                    (271971, 271964, 271957), (271972, 271965, 271958)]
 
 
-def frost_bomb_text(explosion, wave, level):
-    scaling = f'(($PL-{level})*9.66)+($SP*0.4285)+($AP*0.278)'
+def frost_bomb_text(explosion, wave):
+    scaling = f'${explosion}ppl1+($SP*0.4285)+($AP*0.278)'
     return (f'Places a Frost Bomb on the target for $d. When it ends or is dispelled it explodes, dealing '
             f'${{${explosion}m1+{scaling}}} to ${{${explosion}M1+{scaling}}} Frost damage to enemies within 10 yards '
             f'and slowing them by 60% for 6 sec. The bomb\'s target also takes ${wave}s1 Frost damage and the same slow.')
@@ -147,10 +147,10 @@ def glyph_of_scourge_strike_text(client_text):
 
 
 # Hailstorm 281800-281808 (sql/enchants/402-review-batch84.sql). Its description counts 4 hits, but it lasts 12 sec and
-# hits every 1.5 sec, so 8; its debuff showed an unused number instead of the hit. Fire Storm 281840-281846: its
-# description is right, but its debuff showed twice the damage of a hit. Only those pieces of the client's texts change.
+# hits every 1.5 sec, so 8; its debuff showed an unused number instead of the hit. Fire Storm 281840-281846: both texts
+# read a number the hits don't use. Shares from sql/enchants/522-every-rank-counts.sql.
 HAILSTORM_HITS = {281800 + rank: 281809 + rank for rank in range(9)}
-FIRE_STORM_RANKS = range(281840, 281847)
+FIRE_STORM_HITS = {281840 + rank: 281847 + rank for rank in range(7)}
 
 
 def replace_once(client_text, old, new):
@@ -159,15 +159,19 @@ def replace_once(client_text, old, new):
 
 
 def hailstorm_text(client_text):
-    return replace_once(client_text, ')*4}', ')*8}')
+    return replace_once(replace_once(client_text, '$SP*0.10725+$AP*0.0697125', '$SP*0.054+$AP*0.035'), ')*4}', ')*8}')
 
 
 def hailstorm_debuff(hit):
-    return lambda client_text: replace_once(client_text, '$s2', f'${{${hit}m1+$SP*0.10725+$AP*0.0697125}}')
+    return lambda client_text: replace_once(client_text, '$s2', f'${{${hit}m1+$SP*0.054+$AP*0.035}}')
 
 
-def fire_storm_debuff(client_text):
-    return replace_once(client_text, '$s2', '${$m2/2}')
+def fire_storm_text(hit):
+    return lambda client_text: replace_once(client_text, '${$m2*4}', f'${{(${hit}m1+$SP*0.12)*8}}')
+
+
+def fire_storm_debuff(hit):
+    return lambda client_text: replace_once(client_text, '$s2', f'${{${hit}m1+$SP*0.12}}')
 
 
 # Borrowed Time's rank 1 buff 59887 (sql/enchants/420-review-batch101.sql): the talent says 4% spell haste and the buff
@@ -193,7 +197,7 @@ TEXTS = {
     417801: {170: FLARE_STRIKE_COPY_TEXT},
     59887: {170: BORROWED_TIME_BUFF, 187: BORROWED_TIME_BUFF},
 }
-TEXTS.update({bomb: {170: frost_bomb_text(explosion, wave, level)} for bomb, explosion, wave, level in FROST_BOMB_RANKS})
+TEXTS.update({bomb: {170: frost_bomb_text(explosion, wave)} for bomb, explosion, wave in FROST_BOMB_RANKS})
 TEXTS.update({spell: {170: FLARE_STRIKE_TEXT} for spell in range(283151, 283156)})
 TEXTS[50842] = {170: pestilence_text}
 TEXTS.update({spell: {170: glyph_of_scourge_strike_text} for spell in (58642, 118595)})
@@ -202,7 +206,8 @@ TEXTS.update({spell: {170: FLASH_HEAL_TEXT} for spell in FLASH_HEAL_RANKS})
 TEXTS.update({spell: {170: tranquility_text(pulse)} for spell, pulse in TRANQUILITY_RANKS})
 TEXTS.update({spell: {170: STEADY_SHOT_TEXT} for spell in STEADY_SHOT_RANKS})
 TEXTS.update({spell: {170: hailstorm_text, 187: hailstorm_debuff(hit)} for spell, hit in HAILSTORM_HITS.items()})
-TEXTS.update({spell: {187: fire_storm_debuff} for spell in FIRE_STORM_RANKS})
+TEXTS.update({spell: {170: fire_storm_text(hit), 187: fire_storm_debuff(hit)}
+              for spell, hit in FIRE_STORM_HITS.items()})
 
 # Blizzard ranks 8 and 9 (42939, 42940; review batch 103): the description took the damage per wave from rank 1's wave.
 BLIZZARD_WAVES = {42939: 42937, 42940: 42938}
@@ -1261,3 +1266,29 @@ TEXTS.update({spell: {column: swap('$878939m1', '$1574142m1') for column in (170
 GIFT = ('$982812m1+$982812ppl1+$SP*0.066+$AP*0.066', '2+($PL-24)*0.42+$SP*0.0165+$AP*0.0165')
 TEXTS[982812] = {column: swap(*GIFT) for column in (170, 187)}  # Arugal's Gift
 TEXTS[982811] = {170: swap_all(GIFT, ('Shadow damage over $982812d.', 'Shadow damage every $982812t1 sec for $982812d.'))}
+
+# Warden of Demonreach's barrage: a missile deals 20% of the Fuego or Arctis, the text read its own data's 1%.
+TEXTS.update({spell: {column: swap('each dealing $s1%', 'each dealing 20%') for column in (170, 187)}
+              for spell in (997404, 997405)})
+
+# Fourteen enchant cuts (James, 26 Dec 2026): the parts of the texts that don't follow client-patch/tuning_rows.py.
+# The shares are the ones in sql/enchants/522-every-rank-counts.sql.
+TEXTS[954253] = {170: swap('by 5 seconds', 'by 3 seconds')}  # Dragon Fury
+TEXTS[954289] = {column: swap(' (10% vs players)', '') for column in (170, 187)}  # Draconic Might
+TEXTS.update({spell: {170: swap('*0.864}', '*0.15}')} for spell in (954250, *range(954716, 954721))})  # Dragon Roar
+TEXTS.update({spell: {column: swap(' ($s3% versus players)', '') for column in columns}
+              for spell, columns in {997401: (170, 187), 997403: (170, 187), 984666: (170,)}.items()})
+TEXTS.update({spell: {170: swap('*0.06}', '*0.036}')}
+              for spell in (92584, *range(94064, 94071), 283006, *range(286153, 286160))})  # Venom Belch
+TEXTS[997177] = {170: swap('$s1 Shadow', '${$m1+($SP+$AP)*0.04} to ${$M1+($SP+$AP)*0.04} Shadow'),  # Shattered Veil
+                 187: swap('$S1 Shadow', '${$m1+($SP+$AP)*0.04} to ${$M1+($SP+$AP)*0.04} Shadow')}
+TEXTS.update({spell: {170: swap('*1.05153}', '*0.68}')} for spell in (1569556, *range(1569560, 1569566))})  # Frost Bomb
+TEXTS.update({spell: {170: swap('*0.06375}', '*0.016}'), 187: swap('$285446s1', f'${{${hit}m1+($SP+$AP)*0.016}}')}
+              for spell, hit in {285444: 285446, 285456: 285450, 285457: 285451, 285458: 285452}.items()})  # Hammerstorm
+KNIFE = ('($SP*0.08379)+($AP*0.08379)', '($SP*0.063)+($AP*0.063)')
+TEXTS.update({spell: {170: swap(*KNIFE), 187: swap(f'${hit}s1', f'${{${hit}m1+($SP+$AP)*0.063}}')}
+              for spell, hit in {285915: 285916, 285918: 285922, 285919: 285923, 285920: 285924,
+                                 285921: 285925}.items()})  # Knifestorm
+TEXTS.update({spell: {column: swap(f'${hit}s1', f'${{${hit}m1+$SP*0.09}}') for column in (170, 187)}
+              for spell, hit in {286201: 286207, 286203: 286208, 286204: 286209, 286205: 286210,
+                                 286206: 286213}.items()})  # Localized Storm
