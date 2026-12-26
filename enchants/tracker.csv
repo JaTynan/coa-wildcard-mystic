@@ -6128,9 +6128,9 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982075,Trapsicle,Rare,1178844,standard,,unverified,,,459-review-batch139.sql,,review batch 139: review batch 139: bonus against Frost Trap targets works
 270497,Treant Cultivation,Uncommon,201422,standard,,working (audit),,,,,
 852195,Tree of Wrath,Rare,404655,teaches-ok,,working (audit),,,,,
-979210,Trick Shots,Epic,132387,standard,,unverified,25 Dec: the third hit uses the counter up; needs the build,,patches/G1-enchant-buffs-used-up.ps1; 526-own-numbers.sql,,27 Dec: Trick Shot gives 25% more damage against monsters, not with Arcane Bullet or Big Game Shot, and is used up by the shot; seen on the test server
+979210,Trick Shots,Epic,132387,standard,,unverified,25 Dec: the third hit uses the counter up; needs the build,,patches/G1-enchant-buffs-used-up.ps1; patches/I5-own-numbers.ps1; 526-own-numbers.sql,,27 Dec: Trick Shot gives 25% more damage against monsters, not with Arcane Bullet or Big Game Shot, and is used up by the shot; Multi-Shot uses Lock and Load; Reborn shots lose 20% with each bounce; seen on the test server; needs the build
 1586808,Trick Shots,Epic,201275,standard,,unverified,,,458-review-batch138.sql,,"review batch 138: review batch 138: one shot, 20% less per bounce"
-284269,Trick Shots,Epic,202158,standard,,unverified,25 Dec: the third hit uses the counter up; needs the build,,patches/G1-enchant-buffs-used-up.ps1,,
+284269,Trick Shots,Epic,202158,standard,,unverified,25 Dec: the third hit uses the counter up; needs the build,,patches/G1-enchant-buffs-used-up.ps1; 526-own-numbers.sql,,27 Dec: Reborn shots and Kill Shot lose 20% with each bounce; seen on the test server
 1579811,Trisolaris,Epic,200916,standard,,unverified,,,443-review-batch123.sql,,"review batch 123: Living Bomb half was missing; written in batch 123, needs the build"
 281379,Trisolaris,Uncommon,202450,standard,,working (audit),,,,,
 982870,Troll Sweat,Epic,132626,standard,,unverified,,,498-troll-sweat-caltrops.sql,,"James 26 Dec: 10 stacks from honorable player kills, then each kill heals for 10% of health (10 sec cooldown); tested on the test server"

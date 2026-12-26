@@ -1,12 +1,20 @@
 -- Enchants that borrowed the numbers of a namesake, and single faults found while comparing texts (27 Dec 2026):
--- Glyph of Shred, Glyph of Corruption, Glyph of Arcane Blast and T.N.T. keep their own numbers; Taunting and Subtle Victory
--- Rush change its threat; Trick Shot's bonus against monsters counts
--- and is used up, for Aimed and Arcane Shot only. Glyph of Shred needs patches/I5-own-numbers.ps1.
+-- Glyph of Shred, Glyph of Corruption, Glyph of Arcane Blast and T.N.T. keep their own numbers; Taunting and Subtle
+-- Victory Rush change its threat; Trick Shot's bonus against monsters counts
+-- and is used up, for Aimed and Arcane Shot only; Reborn shots and Kill Shot lose 20% with each bounce; Lock and Load
+-- covers Multi-Shot. Glyph of Shred and the last one need patches/I5-own-numbers.ps1.
 -- Safe to run again. Tried on the test server, not tested in game.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
     ('core_script', 118239), ('spell_dbc', 97510), ('spell_dbc', 100977), ('spell_dbc', 118657), ('spell_dbc',
-    979211), ('spell_dbc', 1356337), ('spell_proc', 118024), ('spell_proc', 118239);
+    979211), ('spell_dbc', 1195010), ('spell_dbc', 1195011), ('spell_dbc', 1356337), ('spell_proc', 118024),
+    ('spell_proc', 118239);
+
+DELETE FROM `spell_dbc` WHERE `ID` IN
+    (1195010, 1195011);
+INSERT INTO `spell_dbc` VALUES
+(1195010, 0, 0, 0, 2147484112, 0, 1073741824, 67108864, 0, 0, 33554432, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 100, 0, 0, 50, 50, 21, 0, 0, 0, 0, 0, 1, 0.0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 0, 0, 1, 1, 1, 0.0, 0.0, 0.0, -21, -1, -1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 108, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6022, 0, 0, 'Trick Shots', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0),
+(1195011, 0, 0, 0, 2147484112, 0, 1073741824, 67108864, 0, 0, 33554432, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 100, 0, 0, 50, 50, 21, 0, 0, 0, 0, 0, 1, 0.0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 6, 6, 0, 1, 1, 1, 0.0, 0.0, 0.0, -101, -101, -1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 108, 108, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 11, 14, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6022, 0, 0, 'Lock and Load', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
 
 DELETE FROM `spell_proc` WHERE `SpellId` IN
     (118024, 118239);
@@ -26,10 +34,42 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_warl_glyph_of_corru
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (118239, 'spell_warl_glyph_of_corruption_nightfall');
 
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_trick_shots_lock_and_load' AND `spell_id` IN
+    (56453);
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(56453, 'spell_wcme_trick_shots_lock_and_load');
+
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_trick_shots_multi_shot' AND `spell_id` IN
+    (2643, 14288, 14289, 14290, 25294, 27021, 49047, 49048, 1102643, 1114288, 1114289, 1114290, 1125294, 1127021,
+    1149047, 1149048);
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(2643, 'spell_wcme_trick_shots_multi_shot'),
+(14288, 'spell_wcme_trick_shots_multi_shot'),
+(14289, 'spell_wcme_trick_shots_multi_shot'),
+(14290, 'spell_wcme_trick_shots_multi_shot'),
+(25294, 'spell_wcme_trick_shots_multi_shot'),
+(27021, 'spell_wcme_trick_shots_multi_shot'),
+(49047, 'spell_wcme_trick_shots_multi_shot'),
+(49048, 'spell_wcme_trick_shots_multi_shot'),
+(1102643, 'spell_wcme_trick_shots_multi_shot'),
+(1114288, 'spell_wcme_trick_shots_multi_shot'),
+(1114289, 'spell_wcme_trick_shots_multi_shot'),
+(1114290, 'spell_wcme_trick_shots_multi_shot'),
+(1125294, 'spell_wcme_trick_shots_multi_shot'),
+(1127021, 'spell_wcme_trick_shots_multi_shot'),
+(1149047, 'spell_wcme_trick_shots_multi_shot'),
+(1149048, 'spell_wcme_trick_shots_multi_shot');
+
 DELETE FROM `wcme_against_bonus` WHERE `spell` IN
     (979211);
 INSERT INTO `wcme_against_bonus` (`spell`, `effect`, `spells`, `used_up_ms`, `comment`) VALUES
 (979211, 1, '19434 3044 982764 826679 275320 1103044 1114281 1114282 1114283 1114284 1114285 1114286 1114287 1119434 1120900 1120901 1120902 1120903 1120904 1127019 1127065 1149044 1149045 1149049 1149050', 1200, 'Trick Shot, monsters');
+
+DELETE FROM `spell_linked_spell` WHERE `comment` LIKE 'WCME:%' AND `spell_effect` IN
+    (1195010, 1195010);
+INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
+(979210, 1195010, 2, 'WCME: Trick Shots: Reborn shots and Kill Shot lose 20% with each bounce too'),
+(284269, 1195010, 2, 'WCME: Trick Shots: Reborn shots and Kill Shot lose 20% with each bounce too');
 
 -- The client's rows with the named columns changed (strings blanked but the name).
 DELETE FROM `spell_dbc` WHERE `ID` IN
@@ -52,7 +92,7 @@ DELETE FROM `spell_linked_spell` WHERE `type` = 2 AND (`spell_trigger`, `spell_e
 
 -- Trick Shot does not work with Arcane Bullet or its elemental forms (file 433 added them); the Reborn copies ricochet.
 DELETE FROM `wcme_spellaffect_dbc` WHERE `ModifierSpellID` = 979211;
-DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 1010850 AND 1010870;
+DELETE FROM `wcme_spellaffect_dbc` WHERE `ID` BETWEEN 1010850 AND 1010909;
 INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) VALUES
 (1010850, 118657, 1136035),
 (1010851, 979211, 1103044),
@@ -74,4 +114,43 @@ INSERT INTO `wcme_spellaffect_dbc` (`ID`, `ModifierSpellID`, `AffectedSpellID`) 
 (1010867, 979211, 1149044),
 (1010868, 979211, 1149045),
 (1010869, 979211, 1149049),
-(1010870, 979211, 1149050);
+(1010870, 979211, 1149050),
+(1010871, 1195010, 1103044),
+(1010872, 1195010, 1114281),
+(1010873, 1195010, 1114282),
+(1010874, 1195010, 1114283),
+(1010875, 1195010, 1114284),
+(1010876, 1195010, 1114285),
+(1010877, 1195010, 1114286),
+(1010878, 1195010, 1114287),
+(1010879, 1195010, 1119434),
+(1010880, 1195010, 1120900),
+(1010881, 1195010, 1120901),
+(1010882, 1195010, 1120902),
+(1010883, 1195010, 1120903),
+(1010884, 1195010, 1120904),
+(1010885, 1195010, 1127019),
+(1010886, 1195010, 1127065),
+(1010887, 1195010, 1149044),
+(1010888, 1195010, 1149045),
+(1010889, 1195010, 1149049),
+(1010890, 1195010, 1149050),
+(1010891, 1195010, 20900),
+(1010892, 1195010, 4293984532),
+(1010893, 1195010, 4294913945),
+(1010894, 1195010, 1153351),
+(1010895, 1195010, 1161005),
+(1010896, 1195010, 1161006),
+(1010897, 1195010, 954968),
+(1010898, 1195010, 954969),
+(1010899, 1195010, 954970),
+(1010900, 1195010, 954971),
+(1010901, 1195011, 4294964653),
+(1010902, 1195011, 1102643),
+(1010903, 1195011, 1114288),
+(1010904, 1195011, 1114289),
+(1010905, 1195011, 1114290),
+(1010906, 1195011, 1125294),
+(1010907, 1195011, 1127021),
+(1010908, 1195011, 1149047),
+(1010909, 1195011, 1149048);

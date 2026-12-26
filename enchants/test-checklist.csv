@@ -2972,3 +2972,7 @@ G7,982695,Megafrost,132602,hook,.aura does not swap: use the scroll at the altar
 524,414080,Consumed by Fire,1178400,hook,"scroll at the altar; with the talents Backdraft and Hot Streak cast Immolate, Corruption, Pyroblast and two critical Soul Fires",Backdraft shows; Pyroblast renews Corruption; Hot Streak shows,
 524,1572527,Twilight Paragon,200776,hook,"scroll at the altar; cast Smite until Paragon of Light has 8 stacks, then Shadow Word: Death","the stacks go, Paragon of Darkness shows, and you take 80% less damage yourself",
 524,84515,Seething Flames,1176113,hook,"scroll at the altar; use Arcane Shot four times, then Chimera Shot; duel a second player with Arcane Shot","Flame Shot and Chimeric Fire show, the cooldowns reset; Arcane Shot hits the player for 20 or 30% less",
+526,979210,Trick Shots,132387,hook,"scroll at the altar; Multi-Shot three enemies, then Aimed Shot; later trigger Lock and Load and use Multi-Shot","Aimed Shot bounces and hits harder, once; Multi-Shot under Lock and Load costs no mana and has no cooldown, twice",
+526,97510,Taunting Victory Rush,1178105,hook,scroll at the altar; use Victory Rush on a target dummy with a threat meter,more threat than without the scroll,
+526,100977,Subtle Victory Rush,1178364,hook,scroll at the altar; use Victory Rush on a target dummy with a threat meter,less threat than without the scroll,
+526,276890,Grove Ranger,201358,hook,"scroll at the altar; learn a higher rank of Medicinal Sting, use it near a hurt ally",the heal is bigger than at the first rank,
