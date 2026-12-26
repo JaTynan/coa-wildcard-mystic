@@ -2857,3 +2857,8 @@ G4,952120,Fire Walk With Me,1178426,code,"in a group, .aura 952120, cast Flamest
 499,118033,Glyph of Swiftmend,202603,hook,".aura 118033, use the ability its tooltip names (once: .additem the scroll and use the altar)",what the tooltip says happens,
 499,954646,Spreading Roots,132133,hook,".aura 954646, use the ability its tooltip names (once: .additem the scroll and use the altar)",what the tooltip says happens,
 499,850073,Storm Mangle,200967,hook,".aura 850073, use the ability its tooltip names (once: .additem the scroll and use the altar)",what the tooltip says happens,
+500,1556015,Esoteric Power,200724,proc,".aura 1556015, cast Arcane Blast up to 5 stacks at a dummy",some casts add an Esoteric Power hit of 30% of the Arcane Blast,
+500,273597,Southpaw Strike,200973,proc,".aura 273597 with an off-hand weapon, use Bloodthirst on cooldown",an extra off-hand hit at most once every 8 seconds,
+500,984828,Barbed Shot,,ability,"use Barbed Shot at a dummy with and without spell power gear",the bleed grows with attack power and not with spell power,
+500,954833,Healing Rain,,ability,"cast Healing Rain on yourself with and without healing power gear",each tick grows by 6% of your healing power,
+500,102214,Shining Beacon,,ability,"with the Legendary on, put Beacon of Light on a pet and heal yourself",the pet gets as much healing as you,
