@@ -250,7 +250,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979137,Starburst Barrage,Epic,132329,needs-code,other placeholder,verified,"action: Starfire, Starsurge or Arcane Barrage grants Starburst Barrage",,007-enchant-actions.sql (part 1),2026-11-02,"pass: Starfire grants Starburst Barrage, stacks to 4 (2 Nov)"
 276361,Temporal Distortion,Epic,201305,needs-code,other placeholder,unverified,review batch 91: review batch 91: stacks end when energy reaches 0 (build),,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 84466,Throw Weapon,Epic,1176106,needs-code,other placeholder,live,"teaches spell 1582693, as its twin does (wcme_enchant_teach)",1591038,006-teach-twins.sql,,
-86438,Tree of Wrath,Legendary,1176316,needs-code,modifier on a placeholder,unverified,"review batch 24 (#346): the Tree of Life talent marker 65139 no longer counts as a second original, so Tree of Wrath replaces Tree of Life in the spellbook; needs the build",,patches/55-talent-fixes.ps1; 429-review-batch110.sql,,review batch 110: the form counts its healing over time discount once and allows every spell that heals allies; needs the build
+86438,Tree of Wrath,Legendary,1176316,needs-code,modifier on a placeholder,unverified,"review batch 24 (#346): the Tree of Life talent marker 65139 no longer counts as a second original, so Tree of Wrath replaces Tree of Life in the spellbook; needs the build",,patches/55-talent-fixes.ps1; 429-review-batch110.sql; patches/H1-cooldowns-from-enchants.ps1,,review batch 110: the form counts its healing over time discount once and allows every spell that heals allies; needs the build; 26 Dec: Lightning Bolt gets its 6 sec cooldown in Tree of Wrath; seen on the test server; needs the build
 81352,Unbounded Drain Life,Epic,1176012,needs-code,other placeholder,unverified,"teaches spell 1581110, as its twin does (wcme_enchant_teach)",1591032,006-teach-twins.sql; 478-review-batch158.sql; 482-enchant-know-first-2.sql; patch G7,,"review batch 158: heals 25% less; teaches its spell only while you know Drain Life (24 Dec 2026); 26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server"
 81363,Unbounded Drain Soul,Epic,1176014,needs-code,other placeholder,unverified,"teaches spell 1581160, as its twin does (wcme_enchant_teach)",1591034,006-teach-twins.sql; 478-review-batch158.sql; 482-enchant-know-first-2.sql; patch G7,,"review batch 158: spell power share per tick 14.3% (8.93% at rank 1), was 42.9%; teaches its spell only while you know Drain Soul (24 Dec 2026); 26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server"
 982748,Bone Spear,Epic,132609,needs-code,proc on a placeholder,partly working,"teaches spell 1588371, as its twin does (wcme_enchant_teach)",1591119,006-teach-twins.sql,2026-11-03,"damage, rage cost and debuff work; no charges"
@@ -439,7 +439,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 272814,Swift Shadows,Epic,200883,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901227,Threatening Presence,Uncommon,200645,needs-code,modifier on a placeholder,partly working,,,,,adds threat to spells and shows the increase
 979727,Thunderstruck,Rare,1178736,needs-code,modifier on a placeholder,unverified,,,426-review-batch107.sql; patches/55-talent-fixes.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 107: fixed, awaiting an in-game test"
-81445,Totem Master: Fire,Epic,1176039,needs-code,modifier on a placeholder,unverified,,,474-review-batch154.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 154: Magma Totem costs more now; the other Fire Totems with the next build; fault sweep 26 Dec: cost no longer reaches the Water and Air Elemental Totems"
+81445,Totem Master: Fire,Epic,1176039,needs-code,modifier on a placeholder,unverified,,,474-review-batch154.sql; patches/H1-cooldowns-from-enchants.ps1,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 154: Magma Totem costs more now; the other Fire Totems with the next build; fault sweep 26 Dec: cost no longer reaches the Water and Air Elemental Totems; 26 Dec: Searing and Magma Totem get their 10 sec cooldown; seen on the test server; needs the build"
 1581586,Totem Master: Fire,Epic,201482,needs-code,modifier on a placeholder,unverified,,,474-review-batch154.sql; 495-fault-sweep-enchants.sql,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing; review batch 154: cheaper Flametongue, Frost Resistance and Totem of Wrath with the next build; fault sweep 26 Dec: cost no longer reaches the Water and Air Elemental Totems"
 288945,Unholy Commander,Uncommon,404434,needs-code,modifier on a placeholder,unverified,proc row in file 238 and Gargoyle script; needs the build (audit 12 Dec 2026),,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
 901330,Unthreatening Personality,Rare,1275808,needs-code,modifier on a placeholder,partly working,,,,,"has a real effect besides its placeholder, so it stays in the rolls; check what is missing"
@@ -2354,7 +2354,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 273885,Blood and Guts,Epic,200994,standard,,working (audit),,,,,
 1567773,Blood and Thunder,Epic,1013605,standard,,working (audit),,,,,
 288960,Bloodletter's Rhythm,Uncommon,404436,standard,,unverified,,,451-review-batch131.sql,,"review batch 131: review batch 131: the free strike covers every rank and the CoA copies, with the next build"
-977994,Bloodletting,Epic,1178670,standard,,working (audit),,,,,
+977994,Bloodletting,Epic,1178670,standard,,unverified,,,patches/H1-cooldowns-from-enchants.ps1; 507-cooldowns-from-enchants.sql,,"26 Dec: Rupture gets its 5 sec cooldown and sets off the area strike, which never went off before; seen on the test server; needs the build"
 283986,Bloodletting,Epic,202135,standard,,unverified,review batch 87: anyone's Rend or Rupture on the target counts,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 983035,Bloodmage's Beast Shot,Epic,132639,teaches-ok,,unverified,25 Dec: one cooldown cut a second; needs the build,,458-review-batch138.sql; patches/G1-enchant-buffs-used-up.ps1,,"review batch 138: review batch 138: cooldown cut works, shot needs Tranquilizing Shot"
 1180400,Bloodshed,Epic,201441,standard,,working (audit),,,,,
@@ -2387,7 +2387,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850174,Boulder Dash,Epic,405129,teaches-ok,,unverified,"review batch 35: teaches Boulder Dash 281160, which now grants CC immunity, no attacking, the cast lock and AP/SP damage; needs the build",,354-review-batch35.sql; patches/55-talent-fixes.ps1,,
 982141,Bound to the Storm,Rare,1178904,standard,,unverified,,,474-review-batch154.sql,,review batch 154: damage bonus on Earthbind targets added
 278343,Boundless Salvation,Epic,202507,standard,,working (audit),,,,,
-965336,Bountiful Gift,Epic,1178500,standard,,working (audit),,,,,
+965336,Bountiful Gift,Epic,1178500,standard,,unverified,,,patches/H1-cooldowns-from-enchants.ps1,,26 Dec: Mark of the Wild lasts 30 sec again (it lasted 30.5 min) and gets its 15 sec cooldown; seen on the test server; needs the build
 982131,Brain Breaker,Rare,1178895,standard,,unverified,,,471-review-batch151.sql,,"review batch 151: batch 151: was dead, bonus rule"
 944546,Brain Freeze,Rare,1175869,standard,,working (audit),,,,,
 1316840,Brambles,Rare,1013744,standard,,unverified,review batch 92: treants daze during Barkskin; Thorns bonus counts once after the next build,,410-review-batch92.sql; patches/55-talent-fixes.ps1,,
@@ -4197,8 +4197,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 63256,Glyph of Tricks of the Trade,Rare,554243,standard,,working (audit),,,,,
 118755,Glyph of Tricks of the Trade,Uncommon,202894,standard,,working (audit),,,,,
 118478,Glyph of Trueshot Aura,Uncommon,202803,standard,,unverified,,,458-review-batch138.sql,,"review batch 138: review batch 138: works while Trueshot Aura is known, not only while it is on"
-54931,Glyph of Turn Evil,Rare,554030,standard,,working (audit),,,,,
-118086,Glyph of Turn Evil,Uncommon,202624,standard,,working (audit),,,,,
+54931,Glyph of Turn Evil,Rare,554030,standard,,unverified,,,patches/H1-cooldowns-from-enchants.ps1,,26 Dec: Turn Evil gets its 8 sec cooldown; from the same rule; needs the build
+118086,Glyph of Turn Evil,Uncommon,202624,standard,,unverified,,,patches/H1-cooldowns-from-enchants.ps1,,26 Dec: Turn Evil gets its 8 sec cooldown; from the same rule; needs the build
 1162135,Glyph of Typhoon,Rare,201495,standard,,working (audit),,,,,
 118846,Glyph of Typhoon,Uncommon,202928,standard,,working (audit),,,,,
 118589,Glyph of Unbreakable Armor,Uncommon,202839,standard,,working (audit),,,,,
@@ -4239,7 +4239,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1586239,Good Fortune,Epic,201264,standard,,unverified,,,441-review-batch121.sql,,review batch 121: Renew gives Serendipity; 7% on a spent full Serendipity
 284012,Good Fortune,Uncommon,202141,standard,,live (after restart),core rule: other ability version added; cast link: carrier 284013 casts the buff 284015,,170-core-rule-versions.sql; 174-showcase-good-fortune-shot-weaving.sql,,
 850114,Grace of Alexstrasza,Epic,405046,teaches-ok,,working (audit),,,,,
-954050,Graceful Prayer,Epic,1178434,standard,,working (audit),,,,,
+954050,Graceful Prayer,Epic,1178434,standard,,unverified,,,patches/H1-cooldowns-from-enchants.ps1,,26 Dec: Prayer of Healing gets its 6 sec cooldown; seen on the test server; needs the build
 1180930,Graceful Resurgence,Epic,201572,standard,,working (audit),,,,,
 979714,Graceful Stride,Uncommon,1178725,standard,,unverified,,,442-review-batch122.sql,,review batch 122: also works with the Reborn Nature's Grace buff 1116886
 852273,Grape Shot,Rare,404733,teaches-ok,,working (audit),,,,,
@@ -4315,7 +4315,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1320239,Healing Light,Rare,1013830,standard,,unverified,,,464-review-batch144.sql,,review batch 144: Holy Shock damage too
 914911,Healing Prayers,Rare,1175713,standard,,working (audit),,,,,
 966069,Healing Shields,Rare,1178542,standard,,unverified,,,patch G9; 505-single-faults.sql,,26 Dec: it did nothing before; built; effect measured with and without on the test server (needs the build with G9)
-1180570,Healing Tide,Epic,201513,standard,,unverified,25 Dec: the pulse and the doubled healing at most once per 19.5 seconds; needs the build,,476-review-batch156.sql; patches/G1-enchant-buffs-used-up.ps1,,"review batch 156: Both totem versions, spell power on the pulse; doubled healing and the 20 sec cooldown after the build"
+1180570,Healing Tide,Epic,201513,standard,,unverified,25 Dec: the pulse and the doubled healing at most once per 19.5 seconds; needs the build,,476-review-batch156.sql; patches/G1-enchant-buffs-used-up.ps1; patches/H1-cooldowns-from-enchants.ps1,,"review batch 156: Both totem versions, spell power on the pulse; doubled healing and the 20 sec cooldown after the build; 26 Dec: Healing Stream Totem gets its 20 sec cooldown; seen on the test server; needs the build"
 929206,Healing Way,Rare,1175816,standard,,unverified,,,477-review-batch157.sql,,"review batch 157: raises only the heals it names, by 2 percent"
 850216,Heartchill,Epic,405214,teaches-ok,,working (audit),,,,,
 1567541,Heating Up!,Epic,200857,standard,,unverified,,,442-review-batch122.sql,,review batch 122: the mark counts Fire damage of every class (file 442)
@@ -4728,8 +4728,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 271400,Maledictive Assault,Epic,200734,standard,,live (after restart),aura link: companion 271399 while Nightfall or Backlash is up,,172-showcase-sundering-maledictive.sql,,
 1314142,Malice,Rare,1013678,standard,,unverified,,,470-review-batch150.sql,,review batch 150: spell critical strike chance too
 982026,Malicious Shot,Rare,1178797,standard,,unverified,,,458-review-batch138.sql,,review batch 138: review batch 138: raises Sinister Strike against targets with your Concussive Shot
-81303,Mana Leech,Epic,1176003,standard,,working (audit),,,,,
-281766,Mana Leech,Epic,201974,standard,,working (audit),,,,,
+81303,Mana Leech,Epic,1176003,standard,,unverified,,,patches/H1-cooldowns-from-enchants.ps1,,26 Dec: Mana Burn gets its 8 sec cooldown; seen on the test server; needs the build
+281766,Mana Leech,Epic,201974,standard,,unverified,,,patches/H1-cooldowns-from-enchants.ps1,,26 Dec: Mana Burn gets its 8 sec cooldown; seen on the test server; needs the build
 852182,Mana Spike,Rare,404642,teaches-ok,,working (audit),,,,,
 852094,Manachaser,Rare,404554,teaches-ok,,working (audit),,,,,
 852015,Manaripper,Rare,404475,teaches-ok,,unverified,review batch 31: the taught Rip copy now scales with AP and spell power per combo point; needs the build,,350-review-batch31.sql; patches/55-talent-fixes.ps1,,
@@ -5229,7 +5229,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977717,Primordial Fury,Legendary,1178612,standard,,working (audit),,,,,
 850196,Primordial Pulse,Epic,405015,teaches-ok,,unverified,review batch 50: teaches Primordial Pulse; the pulse takes 20% SP; with the build it damages up to the 5 enemies nearest the rune centre,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 81504,Prison Tactics,Epic,1176058,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: was dead, now procs"
-1581852,Prison Tactics,Epic,201143,standard,,unverified,,,446-review-batch126.sql,,review batch 126: review batch 126: stock Adrenaline Rush lengthened too
+1581852,Prison Tactics,Epic,201143,standard,,unverified,,,446-review-batch126.sql; patches/H1-cooldowns-from-enchants.ps1,,review batch 126: review batch 126: stock Adrenaline Rush lengthened too; 26 Dec: Shiv gets its 8 sec cooldown; seen on the test server; needs the build
 282068,Prison Tactics,Epic,202017,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: Deadly Follow-up, lower cost of Mutilate, Cheap Shot, Kingsbane"
 1181090,Promise of Renewal,Epic,201591,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: stock Renew and the 75% health condition added, buff used up by one direct heal (review batch 148, file 468)"
 275427,Prophet of Wrath,Epic,201190,scripted,,working (audit),,,,,
@@ -5363,7 +5363,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1398240,Riposte,Rare,200144,teaches-ok,,unverified,,,471-review-batch151.sql,,"review batch 151: its Riposte opens after a parry only, not a dodge or block; needs the build"
 274819,Rising Winds,Epic,201105,standard,,unverified,review batch 51: Windfury Attack +50% vs monsters; every Stormstrike copy opens the Whirlwind window; with the build only Whirlwind grants Rising Winds and the next Windfury skips its cooldown,,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
 285120,Rising Wrath,Uncommon,202248,standard,,unverified,,,447-review-batch127.sql,,review batch 127: review batch 127: Eclipse Blast counts as Wrath
-1556000,Roar of Dread,Epic,201330,standard,,working (audit),,,,,
+1556000,Roar of Dread,Epic,201330,standard,,unverified,,,patches/H1-cooldowns-from-enchants.ps1,,26 Dec: Demoralizing Shout gets its 12 sec cooldown; seen on the test server; needs the build
 850118,Roaring Pyre,Epic,405036,teaches-ok,,unverified,"review batch 51: teaches Roaring Pyre; the pyre creature now exists (idle until the build); with the build it heals nearby allies, scaling with Spirit and healing power, and raises Spirit",,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
 850092,Rock Barrier,Epic,405059,teaches-ok,,unverified,review batch 51: teaches Rock Barrier; Geode scales with spell and attack power; with the build armor adds twice your Stamina,,369-review-batch51.sql; patches/55-talent-fixes.ps1,,
 850191,Rocket Launcher,Epic,405021,teaches-ok,,working (audit),,,,,
@@ -5386,7 +5386,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1314161,Ruthlessness,Rare,1013680,standard,,working (audit),,,,,
 998810,Sacred Conduction,Epic,404182,standard,,unverified,review batch 52: the stacks raise only Lightning Bolt and Chain Lightning, Lightning Overload copies included (after a restart); with the build new stacks no longer refresh the duration,,370-review-batch52.sql; patches/55-talent-fixes.ps1,,
 931848,Sacred Duty,Rare,1175839,standard,,working (audit),,,,,
-1180370,Sacred Light,Epic,201437,standard,,working (audit),,,,,
+1180370,Sacred Light,Epic,201437,standard,,unverified,,,patches/H1-cooldowns-from-enchants.ps1; 507-cooldowns-from-enchants.sql,,26 Dec: Sacred Shield gets its 30 sec cooldown and its target takes 10% more healing from you; seen on the test server; needs the build
 965411,Sacred Unity,Epic,1178515,standard,,unverified,,,464-review-batch144.sql,,review batch 144: the bond is for players only now
 852042,Salamander Bite,Rare,404502,teaches-ok,,unverified,,,434-review-batch114.sql,,review batch 114: Counts as Mongoose Bite (batch 114)
 920359,Sanctified Light,Rare,1175806,standard,,unverified,,,464-review-batch144.sql,,review batch 144: only critical chance
@@ -5712,7 +5712,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852145,Storm Swipe (Cat),Rare,404605,teaches-ok,,working (audit),,,,,
 852050,Storm Talon,Rare,404510,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
 299006,Storm of Darkness,Epic,404177,standard,,working (audit),,,,,
-983675,Storm of Swords,Epic,100014,standard,,unverified,,,502-ignored-damage-bonuses.sql,,"26 Dec: the core ignored its damage bonus, rule added; seen on the test server"
+983675,Storm of Swords,Epic,100014,standard,,unverified,,,502-ignored-damage-bonuses.sql; patches/H1-cooldowns-from-enchants.ps1; 507-cooldowns-from-enchants.sql,,"26 Dec: the core ignored its damage bonus, rule added; seen on the test server; 26 Dec: Slam gets its 14 sec cooldown and Whirlwind shortens it; seen on the test server; needs the build"
 951483,"Storm, Earth and Fire",Rare,1175889,standard,,working (audit),,,,,
 1572909,Stormborn,Epic,200652,standard,,unverified,,,476-review-batch156.sql,,"review batch 156: review batch 156: both versions of Shamanistic Rage, 0.2 AP and 0.2 SP, 2 sec cooldown cut; shared past 3 enemies with the build"
 274078,Stormborn,Epic,201022,standard,,working (audit),,,,,
