@@ -2,7 +2,8 @@
 -- Each was checked in the scripts first, and fought on a test server. Every rank has a row.
 -- Too strong before: Disease Cloud (each tick took 100% of spell power, the text says 8% of attack and spell power) and
 -- Earthpulse Agony (its script adds the shares, and the core added 20% of spell power on top: its row is now empty).
--- Other shares than the text: Megafrost, Devour Mind, Frostflame Shock.
+-- Other shares than the text: Megafrost, Devour Mind, Frostflame Shock. Devour Mind's are doubled since (James, 27 Dec:
+-- 20% of spell power and 13% of attack power a tick, with its base numbers in file 496).
 -- No share at all: Blood and Guts, Bloody Maelstrom, Timed Charge, Phoenix Egg.
 -- patches/J3-missing-power-shares.ps1 holds Big Game Shot (a weapon attack, which this table does not reach) and makes
 -- the phoenix of Phoenix Egg heal with its owner's healing power.
@@ -46,15 +47,15 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (1588228, 0.03, 0, 0, 0, 'WCME: Megafrost'),
 (1588229, 0.03, 0, 0, 0, 'WCME: Megafrost'),
 (1588230, 0.03, 0, 0, 0, 'WCME: Megafrost'),
-(1589063, 0, 0.1, 0, 0.065, 'WCME: Devour Mind'),
-(1589065, 0, 0.1, 0, 0.065, 'WCME: Devour Mind'),
-(1589066, 0, 0.1, 0, 0.065, 'WCME: Devour Mind'),
-(1589067, 0, 0.1, 0, 0.065, 'WCME: Devour Mind'),
-(1589068, 0, 0.1, 0, 0.065, 'WCME: Devour Mind'),
-(1589069, 0, 0.1, 0, 0.065, 'WCME: Devour Mind'),
-(1589070, 0, 0.1, 0, 0.065, 'WCME: Devour Mind'),
-(1589071, 0, 0.1, 0, 0.065, 'WCME: Devour Mind'),
-(1589072, 0, 0.1, 0, 0.065, 'WCME: Devour Mind'),
+(1589063, 0, 0.2, 0, 0.13, 'WCME: Devour Mind'),
+(1589065, 0, 0.2, 0, 0.13, 'WCME: Devour Mind'),
+(1589066, 0, 0.2, 0, 0.13, 'WCME: Devour Mind'),
+(1589067, 0, 0.2, 0, 0.13, 'WCME: Devour Mind'),
+(1589068, 0, 0.2, 0, 0.13, 'WCME: Devour Mind'),
+(1589069, 0, 0.2, 0, 0.13, 'WCME: Devour Mind'),
+(1589070, 0, 0.2, 0, 0.13, 'WCME: Devour Mind'),
+(1589071, 0, 0.2, 0, 0.13, 'WCME: Devour Mind'),
+(1589072, 0, 0.2, 0, 0.13, 'WCME: Devour Mind'),
 (990171, 0.165, 0.1, 0.159, 0.07, 'WCME: Frostflame Shock'),
 (990172, 0.165, 0.1, 0.159, 0.07, 'WCME: Frostflame Shock'),
 (990173, 0.165, 0.1, 0.159, 0.07, 'WCME: Frostflame Shock'),

@@ -396,13 +396,16 @@ reword(275047, DESCRIPTION,  # Lightning Blade, 3% more a level from level 20 on
        ('$275051s2%', '${$min($max($pl-10,10),60-10)*3+$275051m2}%'))
 reword(277945, DESCRIPTION, ('$h%', '$277944h%'))  # Viscera
 
-# Devour Mind: one tick's damage, not three times the base and the shares.
+# Devour Mind: one tick's damage, not three times the base and the shares; doubled on 27 Dec (tuning_rows.py).
 for _spell, _helper in zip((285133, *range(285135, 285143)), (287860, *range(287861, 287869))):
     reword(_spell, DESCRIPTION, (f'(${_helper}PL*2+${_helper}m1*3)+($AP*0.065*3)+($SP*0.1*3)',
-                                 f'(${_helper}ppl1+${_helper}m1)+($AP*0.065)+($SP*0.1)'))
+                                 f'(${_helper}ppl1+${_helper}m1)+($AP*0.13)+($SP*0.2)'))
 reword_ranks((1589063, *range(1589065, 1589073)), DESCRIPTION,
-             ('($PL*2+$m1*3)+($AP*0.065*3)+($SP*0.1*3)', '($ppl1+$m1)+($AP*0.065)+($SP*0.1)'))
-reword_ranks((1589063, 1589065), BUFF, ('$PL*2+$m1', '$ppl1+$m1'))
+             ('($PL*2+$m1*3)+($AP*0.065*3)+($SP*0.1*3)', '($ppl1+$m1)+($AP*0.13)+($SP*0.2)'))
+reword_ranks((1589063, 1589065), BUFF, ('($PL*2+$m1)+($AP*0.065)+($SP*0.1)', '($ppl1+$m1)+($AP*0.13)+($SP*0.2)'))
+# The Epic's own version, which Devouring Plague turns into: all three ticks, with their shares.
+reword_ranks((*range(983121, 983130), 991294), DESCRIPTION,
+             ('$S1 Shadow damage over $d', '${(($ppl1+$m1)+($AP*0.13)+($SP*0.2))*3} Shadow damage over $d'))
 
 # Kingsbane: seven ticks, each with the base damage and the growth of the poison itself.
 for _col in (DESCRIPTION, BUFF):

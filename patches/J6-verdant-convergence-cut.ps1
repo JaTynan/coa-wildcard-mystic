@@ -13,9 +13,16 @@ function Edit-Core($file, $anchor, $replacement, $what) {
 
 Write-Host "Patch: Verdant Convergence's cut"
 
-Edit-Core 'core/src/server/coa/WcmeEnchantScripts.cpp' @'
+$scripts = 'core/src/server/coa/WcmeEnchantScripts.cpp'
+Edit-Core $scripts @'
             amount += int32(0.125f * caster->GetTotalAttackPowerValue(BASE_ATTACK) + 0.193f * WcmeSpellPower(caster));
 '@ @'
             // Wildcard (patch J6): 70% less, the balance pass of 27 Dec 2026
             amount += int32(0.0375f * caster->GetTotalAttackPowerValue(BASE_ATTACK) + 0.058f * WcmeSpellPower(caster));
 '@ "Earthpulse Agony's shares"
+
+Edit-Core $scripts @'
+// Earthpulse Agony (902129): each tick adds 12.5% of attack power and 19.3% of spell power, as its tooltip says.
+'@ @'
+// Earthpulse Agony (902129): each tick adds 3.75% of attack power and 5.8% of spell power, as its tooltip says.
+'@ "Earthpulse Agony's description"
