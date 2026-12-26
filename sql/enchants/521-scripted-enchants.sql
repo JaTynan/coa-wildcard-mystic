@@ -74,7 +74,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (983985, 0, 0, 0x0, 0x0, 0x0, 0x110, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0),
 (1194993, 0, 11, 0x0, 0x10, 0x0, 0x10, 0x1, 0x2, 0x2, 0x2, 0, 0, 100, 0, 0),
 (1194995, 0, 0, 0x0, 0x0, 0x0, 0x15510, 0x7, 0x3, 0x0, 0x2, 0, 0, 100, 0, 0),
-(984112, 0, 0, 0x0, 0x0, 0x0, 0x222a8, 0x1, 0x2, 0x0, 0x8, 0, 0, 100, 0, 1),
+(984112, 0, 0, 0x0, 0x0, 0x0, 0x222a8, 0x1, 0x2, 0x0, 0x12, 0, 0, 100, 0, 0),
 (983753, 16, 0, 0x0, 0x0, 0x0, 0x15550, 0x7, 0x1, 0x0, 0x0, 0, 0, 100, 0, 0),
 (983951, 0, 0, 0x0, 0x0, 0x0, 0x15550, 0x7, 0x1, 0x0, 0x0, 0, 0, 100, 0, 0),
 (982813, 0, 0, 0x0, 0x0, 0x0, 0x55550, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0),
@@ -303,12 +303,14 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (274478, 'spell_wcme_explosive_charge_splash');
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_fingers_not_from_frost_blast' AND `spell_id` IN
-    (44543, 44545, 1144543, 1144545);
+    (44543, 44545, 1144543, 1144545, 1244543, 1244545);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (44543, 'spell_wcme_fingers_not_from_frost_blast'),
 (44545, 'spell_wcme_fingers_not_from_frost_blast'),
 (1144543, 'spell_wcme_fingers_not_from_frost_blast'),
-(1144545, 'spell_wcme_fingers_not_from_frost_blast');
+(1144545, 'spell_wcme_fingers_not_from_frost_blast'),
+(1244543, 'spell_wcme_fingers_not_from_frost_blast'),
+(1244545, 'spell_wcme_fingers_not_from_frost_blast');
 
 DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND `enchant_spell` IN
     (1194991, 1194992, 1194995, 1194999, 1195000, 1589925, 978955, 983985, 984421);
@@ -419,7 +421,7 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
     '1232175 1232176 1260103 1578593 1578594'), 100, 200,
     '', '', '', '',
     '446101', 0, 0, 'WCME: Fire Watch: its half for Explosive Trap'),
-(978955, 0, 0, 'direct_damage', 0, '60103 1160103', 100, 1000,
+(978955, 0, 0, 'direct_damage', 0, '60103 1160103 1260103', 100, 1000,
     '', '', '', '',
     '978956', 0, 0, 'WCME: Explosive Charges: Lava Lash leaves an Explosive Charge'),
 (1589925, 0, 246, 'auto_attack', 0, '', 100, 1000,

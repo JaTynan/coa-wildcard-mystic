@@ -138,6 +138,9 @@ class spell_wcme_storm_blade : public AuraScript
         {
             WcmeSyncSwap(owner, "Slam", SPELLFAMILY_WARRIOR, 978826, active);
             WcmeSyncSwap(owner, "Stormstrike", SPELLFAMILY_SHAMAN, 978823, active);
+            // Wind Rager (978232) gets its Wind Strike back.
+            if (!active && owner->HasAura(978232))
+                WcmeSyncSwap(owner, "Stormstrike", SPELLFAMILY_SHAMAN, 978945, true);
         }
         else
             WcmeSyncSwap(owner, "Light of Dawn", SPELLFAMILY_PALADIN, 983952, active);
@@ -170,7 +173,7 @@ class spell_wcme_uses_buff : public SpellScript
     {
         WcmeCutCooldownByName(player, "Ice Barrier", 4 * IN_MILLISECONDS);
         uint8 fingers = 0;
-        for (uint32 id : { 44544, 1144544, 74396, 1174396 })
+        for (uint32 id : { 44544, 1144544, 74396, 1174396, 271943, 997633 })
             if (Aura const* aura = player->GetAura(id))
             {
                 fingers = std::max<uint8>({ fingers, aura->GetCharges(), aura->GetStackAmount() });
@@ -361,7 +364,8 @@ class spell_wcme_fifth_icicle : public AuraScript
     void Applied(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
         Unit* owner = GetTarget();
-        if (WcmeHasAnyAura(owner, { 44546, 44548, 44549, 1144546, 1144548, 1144549 }))
+        if (WcmeHasAnyAura(owner, { 44546, 44548, 44549, 1144546, 1144548, 1144549, 1244546, 1244548,
+            1244549 }))
             owner->CastSpell(owner, WCME_BRAIN_FREEZE_BUFFS[0], true);
     }
 
@@ -378,6 +382,8 @@ class spell_wcme_ice_lash_strike : public SpellScript
     PrepareSpellScript(spell_wcme_ice_lash_strike);
 
     static constexpr uint32 ALWAYS_CRITS = 1194998;
+    static constexpr uint32 ICE_CRASH = 860105;
+    static constexpr int32 ICE_CRASH_AGAINST_PLAYERS = 20;
     static constexpr std::array<uint32, 4> FINGERS = { 74396, 1174396, 271943, 997633 };
 
     void Prepare()
@@ -396,6 +402,8 @@ class spell_wcme_ice_lash_strike : public SpellScript
         Player* player = GetCaster()->ToPlayer();
         if (player && spell_wcme_ice_lash::OffhandFrostbrand(player))
             SetHitDamage(GetHitDamage() + CalculatePct(GetHitDamage(), GetEffectValue()));
+        if (GetHitUnit() && GetHitUnit()->IsPlayer() && GetCaster()->HasAura(ICE_CRASH))
+            SetHitDamage(GetHitDamage() + CalculatePct(GetHitDamage(), ICE_CRASH_AGAINST_PLAYERS));
     }
 
     void Finish()
@@ -573,7 +581,10 @@ uint8 WcmeSeedsOfLife(Unit* unit, ObjectGuid caster)
 void WcmeBloom(Unit* caster, Unit* center, size_t targets)
 {
     std::list<Unit*> seeded = WcmeFriendsNear(caster, center, 40.0f);
-    seeded.remove_if([caster](Unit* unit) { return !WcmeSeedsOfLife(unit, caster->GetGUID()); });
+    seeded.remove_if([caster](Unit* unit)
+    {
+        return !WcmeSeedsOfLife(unit, caster->GetGUID()) || !caster->IsWithinDistInMap(unit, 40.0f);
+    });
     seeded.sort([](Unit* first, Unit* second) { return first->GetHealthPct() < second->GetHealthPct(); });
     if (seeded.size() > targets)
         seeded.resize(targets);
@@ -757,6 +768,11 @@ Edit-Core $file @'
         // weapon part is a share of the weapon's damage, as its text says.
         ApplySpellFix({ 978822 }, [](SpellInfo* spellInfo) { spellInfo->StackAmount = 4; });
         ApplySpellFix({ 984112 }, [](SpellInfo* spellInfo) { spellInfo->StackAmount = 3; });
+        // Lightning Blade's own third effect took every stack of Storm Blade; the script takes one.
+        ApplySpellFix({ 978823, 979073, 979074, 979075, 979076, 979077, 979078, 979079 }, [](SpellInfo* spellInfo)
+        {
+            spellInfo->Effects[EFFECT_2].Effect = 0;
+        });
         ApplySpellFix({ 978826, 978992, 978993, 978994, 978995, 978996, 978997, 978998 }, [](SpellInfo* spellInfo)
         {
             spellInfo->Effects[EFFECT_1].Effect = SPELL_EFFECT_WEAPON_PERCENT_DAMAGE;
