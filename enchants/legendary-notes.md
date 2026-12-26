@@ -81,7 +81,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -95,15 +95,33 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Assumptions:** Its spread is already coded in Hand of the Adorned.
+
+**Testing:** nothing recorded yet
+
+### Affliction Mastery (1134967, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
 ### Aimed Explosive Shot (81448, Legendary)
 
 **Status:** changed, awaiting in-game test (through its shot 81449, #171)
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 417-review-batch98.sql: Aimed Explosive Shot (enchant 81448, shot 81449 to 81452): its 20% bonus missed Explosive Shot itself.
 
 **Assumptions:** Fixed through its transformed shot, Explosive Shot (Aimed) 81449: the two extra blasts 1 sec apart are scripted (020-quick-legendaries.sql part 2, #171); from review batch 98 (file 417 and patch 55) each blast hits once, not twice, and the 20% damage-taken part covers Explosive Shot too.
 
@@ -115,7 +133,17 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Ambidextrous (1572215, Legendary)
+
+**Status:** changed, awaiting in-game test
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -125,8 +153,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -141,7 +168,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -156,11 +183,38 @@ patch or the mechanic when there is a chance.
 
 ### Arcane Gunslinger (978227, Legendary)
 
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 5c1760c | not merged yet | build116 (2026-12-26) | - |
+
+**What the pull requests said:**
+
+- #805: The first review found that the patch reaches more entries than the 29 I had listed. These are all of them. I read their texts: none says that the buff stays. These limits come from our own rules and not from the text: Arcane Gunslinger (2 seconds), Swift Avenger (3), Frozen Haste (1), Brand of the Pyromaniac (1), Healing Tide (19.5), Titan's Fury (12). They now hold as the rules were written.
+- #805: Arcane Gunslinger, Legendary 978227 | Auto Shot's buff, at most once every 2 seconds | 0 |
+- #805: Changelog: fix: [Mystic Enchants] Arcane Gunslinger | With the Legendary, Auto Shot gives its buff at most once every 2 seconds. [With the next server build]
+
+**Testing:** nothing recorded yet
+
+### Arcane Mastery (1134962, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Arcane Orb (1398224, Legendary)
+
 **Status:** changed, awaiting in-game test
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -170,7 +224,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -184,8 +238,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -200,7 +253,12 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 003-twin-links-close.sql: Armor of Faith (84379, 282208) no longer links twin 1582341 (25 Dec 2026): files 271 and 468 do their own texts.
+- 271-wave2-code-13.sql: The Epic texts replace their twins: Armor of Faith no longer links 1582341, Mass Killing Spree no longer links 1583677 (a jump-target change on a spell the stock Killing Spree does not cast) and Critical Cycles no longer links 1585634 (a different design); the twins stay on their own enchants.
 
 **Testing:** nothing recorded yet
 
@@ -210,7 +268,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Assumptions:** Steady Shot already worked while moving through the aspect's own aura. Auto Shot needed a core change (patch 68). If the game client itself refuses Auto Shot while moving, the server cannot fix that; test it in game.
 
@@ -226,11 +284,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-
-**What the pull requests said:**
-
-- #178: Swift Shadows (272814) | Ambush, Deadly Throw or Ravage on your Shadow Marked target finishes Shadowstep's cooldown; the longer Shadowstep was already data | The mark comes from Assuaging Shadows, so this needs both enchants |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -240,16 +294,13 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Assuaging Shadows (965334): Shadow Dance casts Shadow Nova (832712: enemies within 8 yards slowed by 80% for 3 sec) and puts Shadow Mark (832713, 8 sec) with 5 charges (3 on players) on every enemy within 8 yards. Ambush or Ravage on your marked target spends a charge to finish Shadowstep's cooldown, give a stack of Shadow's Embrace (832717, up to 5) and trigger Shadow of Death (986229): 30% of the strike's damage as Shadow to every monster within 8 yards of the target, less when more than 3 are hit. Shadowstep's speed and threat buffs last 2 sec longer. While Shadow's Embrace is up, damaging Rogue and Feral finishing moves take 2 sec off Shadow Dance and restore 10 energy (832718) and deal Last Gasp (832719: 2 + 10% SP + 10% AP Shadow damage per combo point), at most once every 5 sec.
 - 028-medium-legendaries-5.sql: Assuaging Shadows (965334): Shadow Nova and Shadow Marks from Shadow Dance, marks spent by Ambush or Ravage, longer Shadowstep, and Shadow's Embrace finishing-move effects.
-
-**What the pull requests said:**
-
-- #178: Swift Shadows (272814) | Ambush, Deadly Throw or Ravage on your Shadow Marked target finishes Shadowstep's cooldown; the longer Shadowstep was already data | The mark comes from Assuaging Shadows, so this needs both enchants |
+- 261-wave2-data-10.sql: Its cooldown reset needs a Shadow Mark, which only the legendary Assuaging Shadows enchant (965334) applies; neither talent's text promises marks, so the talent pair is left as the tooltips describe. 11.
 
 **Testing:** nothing recorded yet
 
@@ -259,7 +310,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -276,11 +327,12 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Astral Storm (832617): its data procs on every damaging spell (the core builds a proc from the spell's own flags), which would send any target into the Astral Realm. Only Astral Storm hits count now: on a monster they restore 10% of your maximum mana; on a player with your Unrelenting Storm (412000) they send the target and you into the Astral Realm (832618) for 8 sec.
+- 006-teach-twins.sql: Nor does the Legendary Astral Storm (832617) teach its twin's 1569011 (23 Dec 2026): it turns Thunderstorm into its own Astral Storm (832616), sql 435.
 - 037-overflow-stacks-astral-storm.sql: Astral Storm (832617): only Astral Storm hits proc (mana from monsters, the Astral Realm against a player with your Unrelenting Storm) instead of every damaging spell.
 
 **Testing:** works; tooltip numbers broken. Enemies hit out of combat vanish briefly and return with Astral Realm (likely its design) | 2026-11-03
@@ -291,11 +343,11 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
-- Overloaded Froststorm (81122) and Astral Tempest (81479): direct Nature or Frost (Froststorm) / Nature or Arcane (Tempest) damage adds a stack of Overloaded, once per cast however many targets it hits (2 against players, as the tooltips say; the storm's own hits add none). At 10 the stacks are spent on the storm at the target's location, which also grants Overloaded Mind / Astral Power. While Overloaded Mind is up, Nature and Frost spells deal 20% of their damage again as Froststorm.
+- Overloaded Froststorm (81122) and Astral Tempest (81479): direct Nature or Frost (Froststorm) / Nature or Arcane (Tempest) damage adds a stack of Overloaded, once per cast however many targets it hits (2 against players, as the tooltips say). At 10 the stacks are spent on the storm at the target's location, which also grants Overloaded Mind / Astral Power. While Overloaded Mind is up, Nature and Frost spells deal 20% of their damage again as Froststorm.
 
 **Testing:** nothing recorded yet
 
@@ -305,7 +357,17 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Balance Mastery (1134979, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -315,7 +377,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -323,13 +385,33 @@ patch or the mechanic when there is a chance.
 
 **Testing:** nothing recorded yet
 
-### Battle Fervor (84459, Legendary)
+### Barrage Overload (1579308, Legendary)
 
 **Status:** changed, awaiting in-game test
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Battle Fervor (84459, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 1357a3b | not merged yet | none yet | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 351-review-batch32.sql: Held, nothing here: Battle Fervor (talent 270704), because its Legendary copy 84459 (linked to it in file 004) has its own text with parts that cannot be finished in this batch. 1.
+
+**What the pull requests said:**
+
+- #805: Victorious Charge 270694, Battle Fervor 270704 | at most once every 6 seconds | 0, 200 |
+- #805: Changelog: fix: [General] Battle Fervor | Charge gives the buff at most once every 6 seconds. [With the next server build]
 
 **Testing:** nothing recorded yet
 
@@ -339,7 +421,22 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 003-twin-links-close.sql: Review batch 115 (23 Dec 2026): Battlemage (81258) no longer links twin 270272 (mage casts that empower warrior abilities); patch 55 does its own text (file 435).
+
+**Testing:** nothing recorded yet
+
+### Beast Mastery (1134987, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -349,7 +446,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -363,8 +460,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -379,7 +475,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -393,15 +489,29 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-
-**What the pull requests said:**
-
-- #178: Proc rows that changed the core's chance** (`enchants/core-proc-row-replacements.csv`): for six enchants the core runs, our SQL replaced the core's own `spell_proc` row. The core's rule takes its chance from that row (0 = the spell's own chance), so ours at 100% made it fire every time. Soul Erosion (live legendary) empowered Drain Soul on every Unstable Affliction or Curse of Agony tick instead of 8%: ours removed, the core's row restored. Wraithweaver: Shadow Orbs (live legendary) had the same problem: an orb on every damage-over-time tick instead of 20%; the core's row is restored, and our Mind Blast/Shadowy Apparition part moved to a damage hook so the 20% doesn't gate it. Blazing Flame checked: no doubling. Shadow Visions (live legendary): our script added a second Soul Fragment on every Mind Flay tick on top of the core's, so Shadow Visions came twice as fast; ours no longer builds fragments. Overflow: no doubling, but the core only counts the CoA Regrowth and Nourish, so a fill-in now gives stacks for the stock ones. The other four keep the same chance. A later full check against every core proc row (not only the mystic enchant files) found five more: Relentless Reflexes (ours refreshed the buff's duration on every stack, against the text, and hid the core's 4 November script; fixed, core row restored), Blind Rage (core row restored, no change in result), Rush of Blood (both scripts counted Hemorrhages, so the energy came twice; core row restored), Starburst Barrage (the core's filter blocked the Starsurge stack the text names; core row restored plus a Starsurge fill-in), and Hellish Pursuit (core row restored, no change in result). Stormbound Instinct was checked: no doubling.
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Assumptions:** Review 2026-11-18: no doubling. The core's rule and our action row both give Blazing Speed (1181401) on Blast Wave and Dragon's Breath; it doesn't stack, so it is one buff, and ours also covers rank 1 of the stock Blast Wave (11113) and Dragon's Breath (31661), which the core's list misses. The +2 sec per Scorch or Pyroblast (016, 1181404) is ours alone, and the core's effect 177 adds the time as it should.
 
 **Sources:** our client spell data (Spell.dbc); the core
+
+**Testing:** nothing recorded yet
+
+### Blessing of the Divines (1571465, Legendary)
+
+**Status:** changed, awaiting in-game test
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the pull requests said:**
+
+- #805: The fault.** The script uses up a buff and starts a cooldown in a step that runs after the proc. The core skips that step whenever a script casts the spell itself. Ours does that for every rule that names its own spell, and for every rule that starts from a cast, because a cast has no target yet at that moment. Two enchants have a second script that does the same (Demonic Whirl, Blessing of the Divines 1571465).
+- #805: Blessing of the Divines, Epic 273020 | one random blessing, at most once a second | 0 |
+- #805: Blessing of the Divines, Legendary 1571465 | at most one blessing every 5 seconds | second script, see above |
+- #805: Final check: the code, table, scenarios and replays hold; its corrections to the text are in. Demonic Whirl and Blessing of the Divines 1571465 are checked in the code only.
+- #805: Changelog: fix: [Mystic Enchants] Blessing of the Divines | The Epic gives at most one blessing a second. The Legendary for Paladin heals gives at most one every 5 seconds. [With the next server build]
 
 **Testing:** nothing recorded yet
 
@@ -411,11 +521,20 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Blessing of the Divines (965476): Holy or Nature heals have its 35% chance to cast one of its five blessings at random. Titan (+10% health, -20% damage taken) and Time (+5% haste for you and the ally) work from their own spell data. The other three carry level-1 numbers, so (James: base them on level 60 class abilities) they become: Creation: 5 mana per level, 20 energy and 10 rage for you and your party. Mending: Circle of Healing on the ally (up to 5 party or raid members). The Divines: Renew on the ally and up to 4 of the most hurt party or raid members within 30 yards of them. Spell ranks follow your level, and they heal with your own spell power.
+- 493-tide-light-blessing.sql: Blessing of the Divines (Legendary 965476): its 35% was rolled for every ally every heal touched, ticks of other talents included: about two blessings a second in a group.
+
+**What the pull requests said:**
+
+- #805: The fault.** The script uses up a buff and starts a cooldown in a step that runs after the proc. The core skips that step whenever a script casts the spell itself. Ours does that for every rule that names its own spell, and for every rule that starts from a cast, because a cast has no target yet at that moment. Two enchants have a second script that does the same (Demonic Whirl, Blessing of the Divines 1571465).
+- #805: Blessing of the Divines, Epic 273020 | one random blessing, at most once a second | 0 |
+- #805: Blessing of the Divines, Legendary 1571465 | at most one blessing every 5 seconds | second script, see above |
+- #805: Final check: the code, table, scenarios and replays hold; its corrections to the text are in. Demonic Whirl and Blessing of the Divines 1571465 are checked in the code only.
+- #805: Changelog: fix: [Mystic Enchants] Blessing of the Divines | The Epic gives at most one blessing a second. The Legendary for Paladin heals gives at most one every 5 seconds. [With the next server build]
 
 **Testing:** nothing recorded yet
 
@@ -425,65 +544,71 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
 ### Blood Venom (978219, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | a9d8c84 | not merged yet | none yet | - |
 
 **Testing:** nothing recorded yet
 
 ### Blood and Guts (977906, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 5c1760c | not merged yet | build116 (2026-12-26) | - |
+| 2026-12-26 | 42bb674 | not merged yet | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Blood and Guts (977906; its Execute explosion comes from twin 273885 through the core's enchant procs): Mutilate hits on a target bleeding from your Disembowel also deal Mutilating Disembowel (977907). Execute on a Disemboweled target consumes Disembowel (just after the twin's explosion has seen it), and the Remorseless buff the explosion grants is taken away again unless you know Remorseless Attacks.
 - 029-medium-legendaries-6.sql: Blood and Guts (977906): Mutilating Disembowel, Disembowel consumed by Execute, Remorseless only if known.
 
-**What the pull requests said:**
-
-- #178: Blood and Guts (273885) | — | **No doubling**: our 977906 links it on purpose for the core's explosion |
-
 **Testing:** nothing recorded yet
 
 ### Blood for the Blood God (983070, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 5c1760c | not merged yet | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Blood for the Blood God (983070): Eviscerate, Envenom, Dispatch and Deadly Throw have a 20% chance per combo point to add a stack of Bathe in Blood (983095: bleeds and Eviscerate/Dispatch deal more damage, up to 30) for each of your bleeds on the target. With Bathe in Blood up, Hunger for Blood triggers Favour of the Soulflayer (275863). Crimson Tempest's longer duration and Razzashi Talon are data / taught.
+- 239-wave2-data-03.sql: A player who also has Blood for the Blood God (983070) already gets the buff from that enchant's own script, so the rule holds back then (condition stacks:983070=0): one buff, no double hit (James, 6 Dec). 2.
+- 506-abilities-handed-over.sql: With it, what those abilities lacked: Totemic Shatter (92274) breaks the totem and strikes, Festering Strike (81399) spreads Infected Blood and Rabies and builds Blightheart, Ice Shock (978229) grows with combo points, Razzashi Talon (983070) hits harder for each bleed, every rank of Dark Transfusion (978209) has its charges and its bonuses, Ebon Dawn (984060) and its talent build Light and Shadow, Ghostly Blow (983240) shortens Ghostly Strike, and Mass Razorlash, Ebon Dawn and Arcane Bullet take the shares of attack power and spell power in their texts.
 
 **Testing:** nothing recorded yet
 
 ### Bloodbath (1398215, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 3ec534c | not merged yet | none yet | - |
+| 2026-12-26 | 32f8a79 | not merged yet | none yet | - |
+| 2026-12-26 | 8391b2d | not merged yet | none yet | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Bloodbath (2304814, taught by enchant 1398215): for 6 sec your melee abilities make the target bleed for 5 + 5% of your attack power over 5 sec and slow it by 30% (2304815). The data's second trigger (2304816) does not exist and is not used.
 - 029-medium-legendaries-6.sql: Bloodbath (2304814, from 1398215): melee abilities apply its bleed and slow.
+- 522-every-rank-counts.sql: The Bloodbath enchant (1398215) taught the bleed (2304815); it now teaches Bloodbath (2304814). 5.
 
 **Testing:** nothing recorded yet
 
@@ -493,7 +618,21 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Booming Thunder (1570759, Legendary)
+
+**Status:** changed, awaiting in-game test
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 203-booming-thunder.sql: Booming Thunder (Legendary Mystic Enchant 1570759; player report via James, 2 Dec 2026, "Stone Shard not working" with it): Lightning Bolt and Chain Lightning hits stack a buff (1570760) that makes your next Earth Shock hit harder and crit more.
 
 **Testing:** nothing recorded yet
 
@@ -503,11 +642,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-
-**What the pull requests said:**
-
-- #178: Core patch 71: "loses X% less per jump" | The core added X straight onto the jump multiplier (0.8 + 20 = 20.8), so each jump healed or hit about 21 times the last | Read as percentage points (0.8 + 20% = 1.0). Affects Tidal Force (55198, live shaman ability), Overflowing, Transcendental Embrace (1583831), Booming Thunder (965305) and The Water Duke's Stolen Totem. Jump heals/damage from these will be much lower than they are now |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Assumptions:** Its 'Chain Lightning loses 10% less damage per jump' (a flat +10 on the jump multiplier) was added by the core as +10 to the 0.7-ish multiplier, so every jump hit about 10 times harder than the last. Core patch 71 (epic batch 5-7 review, PR #178) reads flat jump-multiplier modifiers as percentage points.
 
@@ -523,7 +658,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -533,7 +668,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -543,27 +678,44 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
 ### Carnage Incarnate (1590982, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | e8f2e9b | not merged yet | build116 (2026-12-26) | - |
+| 2026-12-26 | 9002eb5 | not merged yet | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
 ### Carnage Incarnate (986008, Legendary)
 
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | e8f2e9b | not merged yet | build116 (2026-12-26) | - |
+| 2026-12-26 | 9002eb5 | not merged yet | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 391-review-batch73.sql: Carnage Incarnate (Mystic Enchant 986008): the Consume Blood buff 986021 heals and spends a stack when you are hit below 50% health, once every 10 seconds (proc row and health condition).
+
+**Testing:** nothing recorded yet
+
+### Cataclysmic Burst (1180500, Legendary)
+
 **Status:** changed, awaiting in-game test
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -573,7 +725,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -586,13 +738,26 @@ patch or the mechanic when there is a chance.
 
 **Testing:** nothing recorded yet
 
+### Celestial Power (1181330, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 161b1a4 | not merged yet | none yet | - |
+| 2026-12-26 | a1911f1 | not merged yet | none yet | - |
+| 2026-12-26 | 1be1119 | not merged yet | none yet | - |
+
+**Testing:** nothing recorded yet
+
 ### Champion of Justice (986000, Legendary)
 
 **Status:** changed, awaiting in-game test
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -607,25 +772,27 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 006-teach-twins.sql: Nor does Chosen of Elune (1398174) teach its twin's 278075 (23 Dec 2026): its own spell 2110051 works (review batch 116).
 
 **Testing:** nothing recorded yet
 
 ### Circle of Life (301000, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 6ec355b | not merged yet | none yet | - |
 
 **What the server does (from the code and SQL comments):**
 
 - 015-runaway-procs.sql: Review 2026-11-18: Circle of Life (301000) also gets its own Halo (Circle of Life) cooldown cuts (rules 1 and 2): its twin's core rule only cuts a different Halo (2304803), so nothing did them before.
-
-**What the pull requests said:**
-
-- #178: Twin links that doubled our own scripts** (files 003 and 004, live legendaries): a twin link puts the twin's aura on you and with it the twin's core rules, so where we later scripted the enchant's own text, both ran. Compound Power gave 4 combo points per shot instead of 2; Frozen Chaos jumped to 4 charges on every crit (and counted Frostfire Bolt); Elemental Assassin's next Shock got both +130% and +110%. A further case: Precision Impact linked a twin with the same name but a different effect (a 20% chance to reset Meteor), on top of the core's own handling. Those four links are removed (SQL only, live at the first patch night after this PR merges), and the addon shows their own tooltips. Circle of Life's Halo cooldown cuts were done by nobody (its twin cuts a different Halo) and are now two action rows.
+- 015-runaway-procs.sql: Review batch 148: the cuts reach every rank of that Halo, and 301000 no longer links twin 1568799 (file 004), whose text is another one.
 
 **Assumptions:** Review 2026-11-18: the Halo (Circle of Life) cooldown cuts (4 sec from Flash Heal or Greater Heal, 3 sec from Circle of Healing or Prayer of Mending) were done by nobody: the linked twin 1568799's core rule cuts a different Halo (2304803). Two action rows (015, rules 1 and 2) now do them. The twin link stays (harmless).
 
@@ -635,11 +802,23 @@ patch or the mechanic when there is a chance.
 
 ### Colossus Smash (1186362, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | cfa5f64 | not merged yet | none yet | - |
+| 2026-12-26 | 50e16db | not merged yet | none yet | - |
+
+**Testing:** nothing recorded yet
+
+### Combat Mastery (1134973, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -649,16 +828,12 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Compound Power (979740): successful Steady Shots and Arcane Shots award 2 combo points (the data's own trigger gave 1).
 - 003-twin-links-close.sql: Review 2026-11-18: Frozen Chaos (980673) and Compound Power (979740) no longer link their twins (275614, 275317): our scripts do their own text in full, and the twins' core rules doubled it (two more combo points;
-
-**What the pull requests said:**
-
-- #178: Twin links that doubled our own scripts** (files 003 and 004, live legendaries): a twin link puts the twin's aura on you and with it the twin's core rules, so where we later scripted the enchant's own text, both ran. Compound Power gave 4 combo points per shot instead of 2; Frozen Chaos jumped to 4 charges on every crit (and counted Frostfire Bolt); Elemental Assassin's next Shock got both +130% and +110%. A further case: Precision Impact linked a twin with the same name but a different effect (a 20% chance to reset Meteor), on top of the core's own handling. Those four links are removed (SQL only, live at the first patch night after this PR merges), and the addon shows their own tooltips. Circle of Life's Halo cooldown cuts were done by nobody (its twin cuts a different Halo) and are now two action rows.
 
 **Assumptions:** Review 2026-11-18: our script gives the 2 combo points on each damaging Steady Shot or Arcane Shot; file 003 also linked twin 275317, whose core rules give 2 more, so each shot gave 4. The link is removed (and the addon now shows this enchant's own tooltip).
 
@@ -672,13 +847,22 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Consecrated Strikes (965295): Crusader Strike, Divine Storm and Hammer of the Righteous have a chance to create Consecrated Ground. No proc chance survives in any record; 35% is assumed (James: near-constant uptime with slow weapons, no extra clutter with fast ones).
 - 017-enchant-scripts.sql: Martial Crescendo 84752, Tools of War 84750, Curse of Arugal 982806, Primordial Fury 977717, Ice Lash 977764, Words of Healing 81470, Ambidextrous 977771, Nature's Fervor 965283, Controlled Burn 81407, Eldritch Knight 81116, Disciple of the Tides 274921, Twilight Paragon 977824, Consecrated Strikes 965295, Consecrated Weapon 977848, Titanic Mutilate 954067, Deadly Bite 272353, Hand of the Adorned 986003, Arcane Thunder Seer 997055, Arcane Thunder 997056, Divine Purpose 965421, Benevolent Crusader 81251, Unbounded Spell Slinger 1568060, Evoker 953308.
+
+**Testing:** nothing recorded yet
+
+### Consumed by Fire (414080, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 1357a3b | not merged yet | none yet | - |
 
 **Testing:** nothing recorded yet
 
@@ -688,8 +872,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -704,17 +887,13 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Corrupted Bear Form (99634): in Bear or Dire Bear Form you carry Corrupted Bear (954340: Physical damage done -30%; spell_wcme_corrupted_bear_shape keeps it in step with the form). Melee auto attacks then deal Corrupted Paw (99638): Shadow damage equal to 40% of the hit, with double threat. Maul and Mangle (Bear) have a 30% chance to apply your highest Corruption, if you know it; Swipe (Bear) drains 30% of its damage from each target with your Corruption as Corrupted Hunger (99636), healing you for it. A Shadow Bolt made instant (Nightfall, Backlash) keeps you in the form and hits up to 2 more enemies within 8 yards of the target for half its damage; any other Shadow Bolt cast in the form takes you out of it.
 - Bear Form and Dire Bear Form: gaining the form gives a Corrupted Bear Form (99634) wearer Corrupted Bear (954340), and losing it takes it away.
 - 028-medium-legendaries-5.sql: Corrupted Bear Form (99634): Corrupted Bear in Bear and Dire Bear Form (its form script is bound to the forms), Corrupted Paw on auto attacks, Corruption from Maul and Mangle, Corrupted Hunger from Swipe, instant Shadow Bolts.
-
-**What the pull requests said:**
-
-- #178: Deliberate swaps with a live own effect (to review)** (`enchants/swap-own-effects.csv`): 19 of the 203 enchants whose tooltip the addon replaces with a twin's still have their own proc aura in the data, so they may do their own effect as well as the twin's. Some are deliberate combined designs; each needs a look. Corrupted Bear Form was checked: no overlap (the core's version is a different enchant).
 
 **Testing:** nothing recorded yet
 
@@ -724,7 +903,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -734,27 +913,28 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
 ### Cremation (1573649, Legendary)
 
-**Status:** changed after its last test (2026-11-03), retest needed
+**Status:** tested (see test notes)
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the pull requests said:**
 
-- #178: Taught spells doubled (queued, option 1)** (`enchants/taught-spell-doubles.csv`): the core learns every spell an enchant's own text teaches, so for 55 enchants where our teach table (file 006) teaches a twin's version instead, players know both, often one working and one dead (e.g. Cremation). Each will get its own look in a later batch: once its own spell works, our teach goes.
+- #805: Brand of the Pyromaniac 1590832 | direct Fire damage shortens Combustion and Cremation, at most once a second | 240 |
+- #805: Changelog: fix: [Mystic Enchants] Brand of the Pyromaniac | Direct Fire damage takes 2 seconds off Combustion and Cremation at most once a second. [With the next server build]
 
 **Assumptions:** Review 2026-11-18, queued (option 1): the core teaches this enchant's own Cremation (1573650: 2x the remaining Ignite, Pyroblast and Living Bomb damage over 1573651), but nothing scripts its dummy, so it does nothing; file 006 also teaches the twin's Cremation (278067: 7x Fireball, Pyroblast, Living Bomb or Searing Brand), which the core scripts. Players see both. The core's script is hard-wired to 278067's numbers, so 1573650 needs its own code; once that's done, our teach of 278067 goes.
 
 **Sources:** our client spell data (Spell.dbc); the core
 
-**Testing:** pass (with Living Bomb) | 2026-11-03
+**Testing:** pass (with Living Bomb)
 
 ### Crimson Champion (977727, Legendary)
 
@@ -762,7 +942,9 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | cfa5f64 | not merged yet | none yet | - |
+| 2026-12-26 | 50e16db | not merged yet | none yet | - |
 
 **Testing:** pass (duel) | 2026-11-03
 
@@ -772,7 +954,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -780,29 +962,51 @@ patch or the mechanic when there is a chance.
 
 **Testing:** nothing recorded yet
 
-### Cryotherapist (86576, Legendary)
+### Crimson Hunger (1398214, Legendary)
 
 **Status:** changed, awaiting in-game test
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Cryotherapist (86576, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 384b488 | not merged yet | none yet | - |
 
 **Testing:** nothing recorded yet
 
 ### Curse of Arugal (982806, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 384b488 | not merged yet | none yet | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Curse of Arugal (982806): Cat finishing moves have a 20% chance per combo point to grant Goldrinn's Guile: your next Mind Blast or Vampiric Touch is instant and deals 20% more damage (the builder tooltip's number; the client data has 40%), awards 2 combo points and a stack of Goldrinn's Focus, and spends it. While Goldrinn's Fury is up, Cat ability damage applies a stack of Arugal's Gift. Darkness (no Ascension data survives; James's design): bleed or Shadow periodic damage, and combo point generators in Cat Form, build Darkness, at most one stack every 2.5 sec, up to 5, lasting 15 sec after the last gain. Mind Blast spends it all for 4% more damage per stack (20% at 5, on par with Goldrinn's Guile's 20%; James chose it), as extra Shadow damage.
 - 017-enchant-scripts.sql: Martial Crescendo 84752, Tools of War 84750, Curse of Arugal 982806, Primordial Fury 977717, Ice Lash 977764, Words of Healing 81470, Ambidextrous 977771, Nature's Fervor 965283, Controlled Burn 81407, Eldritch Knight 81116, Disciple of the Tides 274921, Twilight Paragon 977824, Consecrated Strikes 965295, Consecrated Weapon 977848, Titanic Mutilate 954067, Deadly Bite 272353, Hand of the Adorned 986003, Arcane Thunder Seer 997055, Arcane Thunder 997056, Divine Purpose 965421, Benevolent Crusader 81251, Unbounded Spell Slinger 1568060, Evoker 953308.
+
+**Testing:** nothing recorded yet
+
+### Dark Apotheosis (980056, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 161b1a4 | not merged yet | none yet | - |
 
 **Testing:** nothing recorded yet
 
@@ -812,7 +1016,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -827,16 +1031,18 @@ patch or the mechanic when there is a chance.
 
 ### Dark Surgeon (978209, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 5c1760c | not merged yet | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Dark Surgeon (978209): teaches Hippocratic Oath (978430: healing power from 20% of attack power); the core's own replacement turns Holy Nova into Dark Transfusion (978640, spell_wcme_dark_transfusion). Healing taken is 30% lower (Dark Surgeon's Oath, 9990021). Mutilate damage gives a stack of Dark Surgeon (978429, up to 2, with its Circle of Healing bonus 978856). Damaging Rogue finishing moves then have a 10% chance per stack per combo point to spend it on a Lesser Circle of Healing (978855): up to 5 allies within 30 yards (6 with Glyph of Circle of Healing) are healed for 3.575 x level + 9 + 15.6% SP + 7.8% AP, and 1.7875 x level + 9 + 7.8% SP + 3.9% AP more over 3 sec. Damaging finishing moves also have a 20% chance per combo point to give a stack of Trauma Care (979021, up to 2): Flash Heal keeps it, the next Greater Heal spends it.
 - 027-medium-legendaries-4.sql: Dark Surgeon (978209): its own design instead of twin 1573136 (003 no longer links them): Hippocratic Oath, 30% less healing taken (150), Dark Surgeon stacks from Mutilate, Lesser Circle of Healing and Trauma Care from finishing moves (Greater Heal spends Trauma Care).
+- 506-abilities-handed-over.sql: With it, what those abilities lacked: Totemic Shatter (92274) breaks the totem and strikes, Festering Strike (81399) spreads Infected Blood and Rabies and builds Blightheart, Ice Shock (978229) grows with combo points, Razzashi Talon (983070) hits harder for each bleed, every rank of Dark Transfusion (978209) has its charges and its bonuses, Ebon Dawn (984060) and its talent build Light and Shadow, Ghostly Blow (983240) shortens Ghostly Strike, and Mass Razorlash, Ebon Dawn and Arcane Bullet take the shares of attack power and spell power in their texts.
 
 **Testing:** nothing recorded yet
 
@@ -846,7 +1052,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -868,7 +1074,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -884,7 +1090,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -894,7 +1100,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -915,16 +1121,12 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Demolisher (977864): its own design instead of twin 273786 (003 no longer links them). Mortal Strike shows as Demolishing Strike (947486, WcmeSyncSwap: the core does not swap it, the names differ), which puts Demolish on the target (273795: 2% more Physical damage taken from you per stack, 6 stacks). Each of your melee critical strikes on it adds a stack; at 6 stacks Demolish is spent and your next of these abilities is empowered: Expose Armor gives you Demolishing Strikes (954090: 35% armor penetration for 20 sec); Riposte awards 2 more combo points and slows the target's attack speed by 10% more; Mongoose Bite triggers no cooldown and deals as much as a critical strike with 100% more damage (50% against players).
 - 029-medium-legendaries-6.sql: Demolisher (977864): its own design instead of twin 273786 (003 no longer links them).
-
-**What the pull requests said:**
-
-- #178: Demolisher (273786) | — | **No overlap**: ours is the same-named enchant 977864 |
 
 **Testing:** nothing recorded yet
 
@@ -940,20 +1142,13 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-24 | e27f5e7 | #254 Demonic Persistence: imps deteriorate, Incinerate and Mind Blast sacrifice the weakest (#149) | build77 (2026-11-24) | 2026-11-25 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Demonic Persistence (990130): casting Incinerate or Mind Blast sacrifices your Wild Imp with the least health: it explodes for Fire damage around itself (990141) and empowers your summoned demon (990138: +20% damage against creatures, up to 4 stacks, 20 sec). Every second your Wild Imps are given Demonic Persistence's pet aura (990131, passive, from the client data): their critical strikes take 1 sec off Hand of Gul'dan's cooldown and restore 3% mana to your summoned demon, at most once a second (spell_wcme_demonic_persistence_imp). The tooltip's "deteriorate over time" is taken to be the imps' own summon duration; it gives no rate.
 - Demonic Persistence pet aura (990131) on a Wild Imp: its critical strikes (spell_proc: crits only, 1 sec cooldown) take 1 sec off its owner's Hand of Gul'dan and restore 3% of the owner's summoned demon's mana, while the owner has Demonic Persistence (990130).
 - 046-legendary-gaps.sql: Demonic Persistence (990130): its Wild Imps carry the pet aura 990131; their critical strikes take 1 sec off Hand of Gul'dan and restore 3% of your demon's mana, once a second.
-
-**What the pull requests said:**
-
-- #254: Changelog: Demonic Persistence now works: your Wild Imps deteriorate, and Incinerate and Mind Blast sacrifice the weakest one for its stacking bonuses
-- #254: 3. **You gain a stack of Demonic Persistence** (276513, up to 4, 20 seconds): Hand of Gul'dan's imps last 1 second longer per stack. That part is game data, the same mechanism as Master Summoner. **Your demon gains a stack** of +20% damage.
-- #254: 990142 Demonic Persistence** | Ascension's own "damage over time to Wild Imps", made for this talent's Legendary version | **4–5% of max health a second** |
 
 **Assumptions:** Imp crits: 1 sec off Hand of Gul'dan and 3% of your demon's mana, at most once a second (tooltip numbers), through the client's own pet aura 990131. The tooltip's "deteriorate over time" gives no rate, so it is taken to be the imps' summon duration.
 
@@ -969,17 +1164,13 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-23 | 8c657e5 | #252 Demonic Recurrence gives its cooldown cut and tooltip drawbacks (#148) | build77 (2026-11-24) | 2026-11-25 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Demonic Reoccurence (1570995): Metamorphosis' cooldown cut and its smaller armor bonus are the enchant's own data. In exchange, Metamorphosis no longer lowers your chance to be critically hit or the duration of stuns and snares: those parts of the form (54879 / 1154879 and 54817 / 1154817) are removed while you have the enchant, checked every 0.25 sec.
 - 046-legendary-gaps.sql: Demonic Reoccurence (1570995): Metamorphosis no longer lowers critical hit chance taken or stun / snare duration.
-
-**What the pull requests said:**
-
-- #252: The Mystic Enchant of the same name (1570995) is linked to this talent as its "working twin" by an older file. It was getting only the drawback; it now gets the whole talent. Its own tooltip numbers differ slightly (a flat cooldown cut and half the armour), so it is closer than before but not exact. Left for a later enchant review.
+- 360-review-batch42.sql: The Legendary of the same name (1570995) no longer links the talent as its twin (its file 001 row is removed): its own data and script already do its own text (a flat 75 sec cooldown cut, half the armour, no crit or stun cut), and the link stacked the talent's halved cooldown and 90% armour cut on top.
 
 **Assumptions:** The cooldown cut and smaller armor bonus already worked from its data (they target the Wildcard Metamorphosis 1147241). Only the trade-off was missing: the form's crit-taken and stun / snare parts (54879 / 1154879, 54817 / 1154817) are now removed. Your talent test of the epic copy 272730 (issue #148) found it doing nothing; that copy's modifiers name no spell and are not fixed here.
 
@@ -995,7 +1186,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1009,7 +1200,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -1019,7 +1210,17 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Destruction Mastery (1134964, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -1029,7 +1230,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1050,16 +1251,12 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Disciple of the Tides (978234): its own design instead of twin 274918 (004 no longer links it). Chain Heal shows as Blessed Waves (847749, WcmeSyncSwap). Each Blessed Waves bolt (847750, counted on its first target) adds a charge of Tidal Swell (978698, up to 5). Single-target Shaman critical heals take 1 sec off Blessed Waves.
 - 040-kits-2.sql: Disciple of the Tides (978234): its own design instead of twin 274918 (004 no longer overrides or links it): Blessed Waves in place of Chain Heal, Tidal Swell charges, Tidal Shield (978690) in place of Lesser Healing Wave while they last (978698), its absorb shield, and Blessed Waves cooldown from single-target critical heals.
-
-**What the pull requests said:**
-
-- #178: Disciple of the Tides (274918) | — | **No overlap**: the core builds the buff, ours spends it on Penance |
 
 **Assumptions:** Its own design instead of twin 274918 (the twin link was wrong).
 
@@ -1073,7 +1270,8 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1091,8 +1289,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1101,13 +1298,28 @@ patch or the mechanic when there is a chance.
 
 **Testing:** nothing recorded yet
 
-### Dominant Word: Shield (81472, Legendary)
+### Divine Star (1398178, Legendary)
 
 **Status:** changed, awaiting in-game test
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Dominant Word: Shield (81472, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | c1e556e | not merged yet | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 003-twin-links-close.sql: Review batch 118 (23 Dec 2026): Dominant Word: Shield (81472) no longer links the Epic 270561; patch 55 does its own text (file 438).
 
 **Testing:** nothing recorded yet
 
@@ -1117,7 +1329,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -1127,7 +1339,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1142,16 +1354,12 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Dragon Warrior (954252): its own design instead of twin 271907 (004 no longer links them). Bloodthirst and Execute hits give Draconic Slam (954261: the next Slam is instant, the data's own spell mod); that Slam deals 50% more as extra damage and grants a stack of Dragon Fury (954253, up to 3, with its Dragon Fury Visual 954254): each stack takes 5 sec off Dragon Roar and makes it deal 50% more (the data's own mod). Death Wish shows as Dragon Roar (954250) and Intercept as Dragon Charge (954256) (WcmeSyncSwap: the core does not swap them, the names differ). Dragon Roar spends the stacks and stuns (954255) only with 3 of them (spell_wcme_dragon_roar_stun).
 - 038-core-handlers-and-visuals.sql: Dragon Warrior (954252): its own design instead of twin 271907 (004 no longer overrides or links it): Draconic Slam, Dragon Fury stacks with their own visual, and the Dragon Roar stun only at 3 stacks.
-
-**What the pull requests said:**
-
-- #178: Dragon Warrior (271907) | — | **No overlap**: ours is the same-named enchant 954252 |
 
 **Testing:** nothing recorded yet
 
@@ -1161,7 +1369,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -1171,7 +1379,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -1181,12 +1389,13 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Edge of Fury (986234): Heroic Strike shows as Spiteful Strike (986236) and Revenge as Blind Revenge (986240) (WcmeSyncSwap). Blind Rage: 500 maximum rage (wcme_rage_cap), and Backstab hits give 100 rage and make Blind Revenge usable (986237, spell_wcme_blind_revenge). While you have Edge of Fury stacks (986235), Killing Spree hits deal 12% more per stack to monsters (its data's own modifiers use Ascension modifier types our core does not have); spell_wcme_edge_killing_spree spends the stacks when the spree ends.
 - 041-kits-3.sql: Edge of Fury (986234): 500 maximum rage (wcme_rage_cap), Spiteful Strike and Blind Revenge in place of Heroic Strike and Revenge, Backstab rage and Blind Revenge unlock, Edge of Fury stacks, a faster Killing Spree at 5 stacks.
+- 402-review-batch84.sql: The Legendary Edge of Fury (986234) counts them too with the next build; spell_wcme_b84a_edge_elemental_spree then spends its stacks (986235).
 
 **Assumptions:** Killing Spree at 5 stacks only when you know Killing Spree; the data triggered it on every Spiteful Strike.
 
@@ -1200,8 +1409,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1212,11 +1420,12 @@ patch or the mechanic when there is a chance.
 
 ### Elemental Assassin (978229, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 5c1760c | not merged yet | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1224,10 +1433,8 @@ patch or the mechanic when there is a chance.
 - Damage parts of the last legendaries. Explosive Charge (1568152) used to be here; review 2026-11-18 found the core already does it (coa_mystic_enchant_proc rule on every Explosive Shot version, ticks included, run by spell_ascension_mystic_enchant_proc), so ours made its splash happen twice and was removed. - Flame Ascendance (1398169): when Lava Burst's critical chance on the target is above 100% (so it always crits), the excess is added to its critical damage bonus (+1% of the hit per 1% excess). - Harbinger of Pestilence stacks (990022): +22% per stack to diseases and Insect Swarm (Plague) against creatures (its misc 38, which the core ignores). - Hot Hands (979765 / 1575104): a Pyroblast cast with Hot Streak deals 35% more to monsters (the first hit within 5 sec of the cast). - Elemental Assassin (978229): Backstab +33% per unique Elemental Blade (12% against players); with all three blades, Backstab and Stormstrike hits also deal 40% as Elemental Blade damage (985319) to enemies within 5 yards of the target. Echoes of Earth (965977, from Reverberation) +40 and Booming Echoes' buff (863375) +10 while it is on.
 - 004-twin-links-dedup.sql: Review 2026-11-18: Elemental Assassin (978229) no longer links twin 274673; file 046's scripts give its own Backstab buff (978642), and the twin's 274679 doubled the next Shock's bonus.
 - 046-legendary-gaps.sql: Elemental Assassin (978229): Shocks grant the Elemental Blade of their element (978644 / 978646 / 978648), each with its Backstab-from-any-side helper;
-
-**What the pull requests said:**
-
-- #178: Twin links that doubled our own scripts** (files 003 and 004, live legendaries): a twin link puts the twin's aura on you and with it the twin's core rules, so where we later scripted the enchant's own text, both ran. Compound Power gave 4 combo points per shot instead of 2; Frozen Chaos jumped to 4 charges on every crit (and counted Frostfire Bolt); Elemental Assassin's next Shock got both +130% and +110%. A further case: Precision Impact linked a twin with the same name but a different effect (a 20% chance to reset Meteor), on top of the core's own handling. Those four links are removed (SQL only, live at the first patch night after this PR merges), and the addon shows their own tooltips. Circle of Life's Halo cooldown cuts were done by nobody (its twin cuts a different Halo) and are now two action rows.
+- 365-review-batch47.sql: With the build, against players that Shock deals 80% more per stack in place of 130% (wcme_b47i_unit_hooks), and the Legendary copy (978229, Mystic Enchant 3791) adds 80% when its empowered Shock strikes a player. 2.
+- 506-abilities-handed-over.sql: With it, what those abilities lacked: Totemic Shatter (92274) breaks the totem and strikes, Festering Strike (81399) spreads Infected Blood and Rabies and builds Blightheart, Ice Shock (978229) grows with combo points, Razzashi Talon (983070) hits harder for each bleed, every rank of Dark Transfusion (978209) has its charges and its bonuses, Ebon Dawn (984060) and its talent build Light and Shadow, Ghostly Blow (983240) shortens Ghostly Strike, and Mass Razorlash, Ebon Dawn and Arcane Bullet take the shares of attack power and spell power in their texts.
 
 **Assumptions:** Blade per Shock: Flame Shock gives Fire, Frost Shock and Ice Shock give Ice, Earth Shock gives Earth. Backstab +33% per unique blade (the tooltip's number) and 12% against players (taken from the standard Elemental Blade 274678, since this version's player value is level-scaled data we cannot read). The all-three burst (40% within 5 yards) applies to Backstab and Stormstrike. Reverberation's next-Shock bonus becomes 60% and Booming Echoes' school bonus 15%, from the data's +40 / +10. The earlier note that the blades had no spells in our client was wrong: 978644, 978646 and 978648 are there. Review 2026-11-18: file 004 linked twin 274673, whose core rule gives 274679 (+130% to your next Shaman Shock) on Backstab and Ambush, on top of our own Backstab buff 978642 (+110% Flame/Earth Shock, +70% Ice Shock), so the next Shock got both. The link is removed; 004's placeholder (the enchant's own trigger) stays, since our script gives 978642.
 
@@ -1239,29 +1446,37 @@ patch or the mechanic when there is a chance.
 
 ### Elemental Destruction (978231, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | a9d8c84 | not merged yet | none yet | - |
 
 **Testing:** nothing recorded yet
 
 ### Elemental Lord (990200, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | a9d8c84 | not merged yet | none yet | - |
 
 **What the server does (from the code and SQL comments):**
 
-- Elemental Lord (990200): critical damage from Elemental Blast or Lava Burst resets your Shock spells' cooldowns and, with a tethered elemental (your tamed elemental pet), grants one of Elemental Earth, Frost or Fire at random (990201-990203: the matching Shock deals 30% more). Elemental Blast's cooldown removal is data. While you have the enchant, your tethered elemental carries Elemental Air (990208, spell_wcme_elemental_air_watch), checked every second.
+- Elemental Lord (990200): critical damage from Elemental Blast or Lava Burst resets your Shock spells' cooldowns and, with a tethered elemental (your tamed elemental pet), grants one of Elemental Earth, Frost or Fire at random (990201-990203: the matching Shock deals 85% more). Elemental Blast's cooldown removal is data. While you have the enchant, your tethered elemental carries Elemental Air (990208, spell_wcme_elemental_air_watch), checked every second.
 
-**What the pull requests said:**
+**Testing:** nothing recorded yet
 
-- #178: Elemental Lord (276578) | Elemental Blast or Lava Burst gives a random shock empowerment; Earth: aftershocks, Frost: next Lava Burst +55%, Fire: Lava Burst reset | Tethered-elemental extras not done (tooltip flag) |
+### Elemental Mastery (1134981, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -1271,11 +1486,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-
-**What the pull requests said:**
-
-- #178: Refresh-aura effect** (`enchants/core-refresh-aura-review.csv`): 72 spells use the "refresh aura" effect with a time but without its "add" flag, so the core sets the aura's time left to that value instead of adding it, though most are named as extensions (Rip Extend, Endless Agony duration, Permafrost Wound: Extend 999 ms). 13 are reached by Mystic Enchants, e.g. Endless Agonizer, Healing Garden, Turning Tides, Perforation, Blade Vortex, Embracing Shadows. Only Savage Momentum's is fixed so far; the rest are to review.
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -1285,11 +1496,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-
-**What the pull requests said:**
-
-- #178: Refresh-aura effect** (`enchants/core-refresh-aura-review.csv`): 72 spells use the "refresh aura" effect with a time but without its "add" flag, so the core sets the aura's time left to that value instead of adding it, though most are named as extensions (Rip Extend, Endless Agony duration, Permafrost Wound: Extend 999 ms). 13 are reached by Mystic Enchants, e.g. Endless Agonizer, Healing Garden, Turning Tides, Perforation, Blade Vortex, Embracing Shadows. Only Savage Momentum's is fixed so far; the rest are to review.
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -1299,30 +1506,32 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-28 | 48ec048 | #290 Wildcard talents fire from both versions of their trigger ability | none yet | - |
-| 2026-11-28 | 7fd72ed | #290 Wildcard talents fire from both versions of their trigger ability | none yet | - |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - 170-core-rule-versions.sql: Talents: Heavyweight 273378, Demolisher 273786, Arcane Gunslinger 274586, Shot Weaving 274591, Master of Shadows 275491, Harbinger of Plague 276427, Gul'dan's Chosen 277150, Toss and Throw 277455, Master of Kunai 277475, Glimmer of Light 277692, Arcane Motes 281905, Good Fortune 284012, Sword and Thunder 284435, Shield Finesse 285548, Synergetic Light 285818, Blades of Blood 285895, Shadow Infusion 285942, Hunting Frenzy 1180820, Enduring Aegis 1584825.
 
-**What the pull requests said:**
+**Testing:** nothing recorded yet
 
-- #290: Talents: Heavyweight, Demolisher, Arcane Gunslinger, Shot Weaving, Master of Shadows, Harbinger of Plague, Gul'dan's Chosen, Toss and Throw, Master of Kunai, Glimmer of Light, Arcane Motes, Good Fortune, Sword and Thunder, Shield Finesse, Synergetic Light, Blades of Blood, Shadow Infusion, Hunting Frenzy, Enduring Aegis.
+### Enhancement Mastery (1134983, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
 ### Enslave Demon (1398164, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-
-**What the pull requests said:**
-
-- #178: Necromancer's Touch (275963) | Hits from your Dominate Undead / Enslave Demon pet or ghoul stack +5% Drain Life / Drain Soul (up to 10) and +5% next Grave Coil | Reviewed: those pets are tamed in our data, so they never counted before; Grave Coil part added. Drain stacks aren't used up (tooltip flag) |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 320a69c | not merged yet | none yet | - |
 
 **Testing:** nothing recorded yet
 
@@ -1332,12 +1541,27 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Evoker (953308): casting Arcane Missiles with Missile Barrage up (spending it) grants Arcane Evoked (better Brain Freeze chance); casting Fireball with Brain Freeze up grants Fire Evoked (better Missile Barrage chance); either grants Frost Evoked (faster Frostbolt, which then grants Evoker).
 - 017-enchant-scripts.sql: Martial Crescendo 84752, Tools of War 84750, Curse of Arugal 982806, Primordial Fury 977717, Ice Lash 977764, Words of Healing 81470, Ambidextrous 977771, Nature's Fervor 965283, Controlled Burn 81407, Eldritch Knight 81116, Disciple of the Tides 274921, Twilight Paragon 977824, Consecrated Strikes 965295, Consecrated Weapon 977848, Titanic Mutilate 954067, Deadly Bite 272353, Hand of the Adorned 986003, Arcane Thunder Seer 997055, Arcane Thunder 997056, Divine Purpose 965421, Benevolent Crusader 81251, Unbounded Spell Slinger 1568060, Evoker 953308.
+- 213-wave1a-scripts.sql: The old link to Evoker's Mystic Enchant twin 953308 (a different design: +10% chance to both procs) is taken out of 003.
+
+**Testing:** nothing recorded yet
+
+### Execution Sentence (1398216, Legendary)
+
+**Status:** changed, awaiting in-game test
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 418-review-batch99.sql: Execution Sentence (42025), the Legendary Mystic Enchant (1398216, teaches 2304817 and its ranks): only the damage over time worked.
 
 **Testing:** nothing recorded yet
 
@@ -1347,16 +1571,12 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Damage parts of the last legendaries. Explosive Charge (1568152) used to be here; review 2026-11-18 found the core already does it (coa_mystic_enchant_proc rule on every Explosive Shot version, ticks included, run by spell_ascension_mystic_enchant_proc), so ours made its splash happen twice and was removed. - Flame Ascendance (1398169): when Lava Burst's critical chance on the target is above 100% (so it always crits), the excess is added to its critical damage bonus (+1% of the hit per 1% excess). - Harbinger of Pestilence stacks (990022): +22% per stack to diseases and Insect Swarm (Plague) against creatures (its misc 38, which the core ignores). - Hot Hands (979765 / 1575104): a Pyroblast cast with Hot Streak deals 35% more to monsters (the first hit within 5 sec of the cast). - Elemental Assassin (978229): Backstab +33% per unique Elemental Blade (12% against players); with all three blades, Backstab and Stormstrike hits also deal 40% as Elemental Blade damage (985319) to enemies within 5 yards of the target. Echoes of Earth (965977, from Reverberation) +40 and Booming Echoes' buff (863375) +10 while it is on.
 - 045-last-legendaries.sql: Explosive Charge (1568152): was done in the damage hook wcme_last_legendary_hooks; review 2026-11-18 found the core already does it (its own enchant rule), so the hook was removed.
-
-**What the pull requests said:**
-
-- #178: Explosive Charge (1568152) | #177 (live) | core enchant rule. **Resolved in this PR: ours removed**; doubled on the live server until this PR is built and installed |
 
 **Assumptions:** Review 2026-11-18: the core already does this enchant (coa_mystic_enchant_proc rule on every Explosive Shot version, ticks included because its proc row lets triggered spells proc; spell_ascension_mystic_enchant_proc casts Explosive Charge 1568153 with 25% of each hit). Our #177 damage hook did the splash a second time and is removed in #178; until a build with #178 is installed, other enemies take 50% instead of 25%. The earlier note here was wrong twice: Explosive Shot's ticks can proc, and aura 354 does have a handler (the core's enchant script).
 
@@ -1366,22 +1586,32 @@ patch or the mechanic when there is a chance.
 
 **Testing:** nothing recorded yet
 
+### Expunge (1584001, Legendary)
+
+**Status:** changed, awaiting in-game test
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 362-review-batch44.sql: CoA Mystic Enchant 1235925, 1584001): the proc rows make Chimera Shot and Mongoose Bite (Chimera Shot alone for the CoA copy, as its text says) apply Cobra Venom (283245, 965958, CoA 1584002); the client data pointed at Steady Shot.
+
+**Testing:** nothing recorded yet
+
 ### Feeding the Abyss (1154364, Legendary)
 
 **Status:** changed, awaiting in-game test
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Feeding the Abyss (1154364) used to be here (with Abyssal Hunger 9990020 and a script on 1154363); review 2026-11-18 found the core already does the whole enchant (AscensionMysticEnchantScripts: physical hits swallowed at 10% plus Shadow spell crit, stored 10 sec in 1154365, then the next Life Tap casts Abyssal Eruption 1154367), so players had two absorb rolls and two payoffs.
 - 027-medium-legendaries-4.sql: Feeding the Abyss (1154364) was dropped in review 2026-11-18: the core already does the whole enchant (its own absorb, store and Life Tap eruption), so ours ran a second absorb roll and a second payoff.
-
-**What the pull requests said:**
-
-- #178: Feeding the Abyss** (live legendary): the core already does the whole enchant; ours ran a second absorb roll and a second Life Tap payoff. Removed.
 
 **Assumptions:** Review 2026-11-18: the core already does the whole enchant (AscensionMysticEnchantScripts: physical melee and spell hits are swallowed at 10% plus your Shadow spell crit and stored; after 10 sec (1154365) the next Life Tap casts Abyssal Eruption 1154367, its data's damage and heals plus 31% of the stored damage, capped at your max health). Our version (Abyssal Hunger 9990020 and scripts on 1154364 and 1154363) ran its own absorb roll and its own Life Tap payoff on top, so players had about twice the absorb chance and two payoffs. Ours is removed; 9990020 keeps its spell row (the client patch has it) but nothing applies it.
 
@@ -1395,21 +1625,23 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
 ### Fel Corruption (984165, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 5c1760c | not merged yet | build116 (2026-12-26) | - |
+| 2026-12-26 | 42bb674 | not merged yet | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
-- Fel Corruption (984165): teaches Felblade (984168, alongside Bloodthirst, which keeps its own cooldown); the core's replacement turns Cleave into Fel Cleave (984167). Chaos Bolt and Felblade casts add a stack of Corrupted Core (984462, up to 10); with Molten Core known, each stack gives your Corruption ticks a 3% chance to grant Molten Core (71162). While Molten Core is up, Chaos Bolt and Felblade use it too: Molten Core (984181: +15% damage and +10% crit for Chaos Bolt; Felblade gets the +15% against monsters as extra damage) and each such cast spends a Molten Core charge. Fel Cleave and Chaos Bolt casts take 4 sec off Felblade; Fire and Shadow spell casts take 2 sec off Fel Cleave (984180). Fel Cleave grants Fel Infused Flames (984170, 12 sec) if you know Emberstorm at its final rank: your melee ability hits deal 25 (at level 60) + 5% AP + 5% SP Shadowflame damage (984171), and your melee ability casts take 1 sec off Chaos Bolt, Chaos Burn and Chaos Meteor and add a stack of Rising Chaos (984162, up to 3). The Shadowflame damage does not stack with another temporary weapon enchant.
+- Fel Corruption (984165): teaches Felblade (984168, alongside Bloodthirst, which keeps its own cooldown); the core's replacement turns Cleave into Fel Cleave (984167). Chaos Bolt and Felblade casts add a stack of Corrupted Core (984462, up to 10); with Molten Core known, each stack gives your Corruption ticks a 3% chance to grant Molten Core (71162). While Molten Core is up, Chaos Bolt and Felblade use it too: Molten Core (984181: +15% damage and +10% crit for Chaos Bolt; Felblade gets the +15% against monsters as extra damage) and each such cast spends a Molten Core charge. Fel Cleave and Chaos Bolt casts take 4 sec off Felblade; Fire and Shadow spell casts take 2 sec off Fel Cleave (984180). Fel Cleave grants Fel Infused Flames (984170, 12 sec) if you know Emberstorm at its final rank: your melee ability hits deal 265 (at level 60) + 47% AP + 47% SP Shadowflame damage (984171), and your melee ability casts trigger the Emberstorm capstone (411119) and add a stack of Rising Chaos (984162, up to 3). The Shadowflame damage does not stack with another temporary weapon enchant.
 - 036-fel-corruption.sql: Fel Corruption (984165): Corrupted Core and Molten Core for Chaos Bolt and Felblade, cooldown cuts, Fel Infused Flames and Rising Chaos (needs the build with this version of mystic-enchants-scripts.patch).
 
 **Testing:** nothing recorded yet
@@ -1420,7 +1652,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1434,7 +1666,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1448,31 +1680,73 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 008-teach-namesakes.sql: Nor do the two Feral Frenzy enchants (852440, 1180240; 22 Dec 2026): 290242 and 1180242 are the single claw their own Feral Frenzy (290241, 1180241) casts five times, and it came as a second button with no cooldown.
+
+**Testing:** nothing recorded yet
+
+### Feral Mastery (1134976, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Festering Wound (1570737, Legendary)
+
+**Status:** changed, awaiting in-game test
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Festering Wound (965301, Legendary)
+
+**Status:** changed, awaiting in-game test
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
 ### Fingers of Death (978208, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 161b1a4 | not merged yet | none yet | - |
 
-**What the pull requests said:**
+**Testing:** nothing recorded yet
 
-- #178: Aura links that watched talents** (file 007, live): a link grants its spell while you have any watched aura, and four of ours watched the talent as well as its proc buff, so the bonus was permanent for anyone with the talent: Decimation by Pyro (removed, the core does it), Mind Core, Pyroclasmic Shadows and Fingers of Death (watch lists now name the buffs only). SQL only: it goes live at the first patch night after this PR merges, without waiting for a build.
+### Fire Mastery (1134960, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
 ### Fire Watch (978220, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 384b488 | not merged yet | none yet | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1486,7 +1760,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1506,7 +1780,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1520,17 +1794,30 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
 ### Flashpoint Operative (984448, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | a9d8c84 | not merged yet | none yet | - |
+| 2026-12-26 | 1d4992f | not merged yet | none yet | - |
+| 2026-12-26 | 597fca9 | not merged yet | none yet | - |
+
+**Testing:** nothing recorded yet
+
+### Flow of Life (1586133, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 384b488 | not merged yet | none yet | - |
 
 **Testing:** nothing recorded yet
 
@@ -1540,12 +1827,13 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Forbidden Technique (954326): Shadow Dance shows as the Forbidden Technique shot (954327, WcmeSyncSwap; it grants Shadow Dance itself through its data). Each shot that hits grants Forbidden Dance (986233). During the Dance, Ambush costs 30 less energy (954338, the kit's own modifier, kept on you for the Dance) and its hits throw a Dusk Dagger (954330) and add Dusk Shot (901110: Hunter shots +7%, up to 5). Shadow Powers (with a dagger in your main hand): Hunter shots have a 75% chance to throw a Shadow Dagger (954336), take 3 sec (1 vs players) off Forbidden Technique (954339 / 954344) and add Dusk Blade (901111). Ambush deals 6% more per Dusk Blade stack (2% vs players; done here, its data's modifier types are Ascension-only).
 - 041-kits-3.sql: Forbidden Technique (954326): its own shot (954327) in place of Shadow Dance instead of twin 852208's (006 no longer teaches 271981), Forbidden Dance and the teleport back, Dusk Dagger, Dusk Shot, Shadow Powers, Dusk Blade, Forbidden Chants from Meditate.
+- 492-enchant-class-slips.sql: Forbidden Technique (954326): 150% more critical strike chance on every Rogue spell.
 
 **Assumptions:** Ambush cost cut is the kit's own modifier 954338, not a refund.
 
@@ -1557,11 +1845,22 @@ patch or the mechanic when there is a chance.
 
 ### Frost Bomb (1590912, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 320a69c | not merged yet | none yet | - |
+| 2026-12-26 | 1357a3b | not merged yet | none yet | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 008-teach-namesakes.sql: Nor do Rain of Arrows (852321, 1591030), Divine Missiles (852452), Lightning Blade (852243), Waves of Time (850145), Frost Bomb (1590912), Raging Blow (1398220), Power Word: Barrier (1180520) and Tidal Force (1398256), 26 Dec 2026: each got the hidden hit or buff of its ability, free and with no cooldown.
+
+**What the pull requests said:**
+
+- #805: Frozen Haste 1569578 | a Frost Bomb explosion gives haste, at most once a second | 0 |
+- #805: Changelog: fix: [Mystic Enchants] Frozen Haste | A Frost Bomb explosion gives the haste at most once a second. [With the next server build]
 
 **Testing:** nothing recorded yet
 
@@ -1571,7 +1870,16 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 008-teach-namesakes.sql: Nor does the Legendary Frost Bomb (954262, 25 Dec 2026): 954270 is only the hidden explosion, with no cooldown, and its own Frost Bomb (954263) works since sql 462.
+
+**What the pull requests said:**
+
+- #805: Frozen Haste 1569578 | a Frost Bomb explosion gives haste, at most once a second | 0 |
+- #805: Changelog: fix: [Mystic Enchants] Frozen Haste | A Frost Bomb explosion gives the haste at most once a second. [With the next server build]
 
 **Testing:** nothing recorded yet
 
@@ -1581,17 +1889,18 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
 ### Frost Mastery (1134961, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1605,16 +1914,12 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Frozen Chaos (980673): Frostbolt, Ice Lance, Cone of Cold and Frost Shock critical hits give a charge of Frozen Chaos (275616: next Chaos Bolt has no cooldown and deals more damage; up to 4 charges) and reset Chaos Bolt's cooldown. Casting Conflagrate grants Splintered Chaos (980678) and, if you know Fingers of Frost, Fingers of Frost.
 - 003-twin-links-close.sql: Review 2026-11-18: Frozen Chaos (980673) and Compound Power (979740) no longer link their twins (275614, 275317): our scripts do their own text in full, and the twins' core rules doubled it (two more combo points;
-
-**What the pull requests said:**
-
-- #178: Twin links that doubled our own scripts** (files 003 and 004, live legendaries): a twin link puts the twin's aura on you and with it the twin's core rules, so where we later scripted the enchant's own text, both ran. Compound Power gave 4 combo points per shot instead of 2; Frozen Chaos jumped to 4 charges on every crit (and counted Frostfire Bolt); Elemental Assassin's next Shock got both +130% and +110%. A further case: Precision Impact linked a twin with the same name but a different effect (a 20% chance to reset Meteor), on top of the core's own handling. Those four links are removed (SQL only, live at the first patch night after this PR merges), and the addon shows their own tooltips. Circle of Life's Halo cooldown cuts were done by nobody (its twin cuts a different Halo) and are now two action rows.
 
 **Assumptions:** Review 2026-11-18: our script gives one charge of Frozen Chaos per crit (up to 4) and resets Chaos Bolt; file 003 also linked twin 275614, whose core rules cast 275616 again on Frostbolt, Frostfire Bolt, Ice Lance and Cone of Cold crits, which put it back to 4 charges every time (re-applying an aura with charges resets them) and added Frostfire Bolt, which this text doesn't name. The link is removed (and the addon now shows this enchant's own tooltip).
 
@@ -1628,7 +1933,8 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1640,18 +1946,29 @@ patch or the mechanic when there is a chance.
 
 **Testing:** nothing recorded yet
 
+### Fury Unleashed (1181280, Legendary)
+
+**Status:** changed, awaiting in-game test
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
 ### Fury of the Titans (977810, Legendary)
 
 **Status:** changed, awaiting in-game test
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Fury of the Titans (977810): 300 maximum rage (wcme_rage_cap) and Titanic Strike (977813) taught while you know Titan's Grip. During Titanic Fury (977811) melee auto attacks add a combo point (984969). The next direct Warrior ability on the global cooldown after Titanic Strike spends Titanic Power (986138, its +25% per stack is the data's; +15% against players in wcme_kit_damage_hooks) and adds a combo point.
 - 041-kits-3.sql: Fury of the Titans (977810): 300 maximum rage, Titanic Strike taught with Titan's Grip, Titanic Fury only at full rage (and the rage loss after it), combo points from Titanic Fury auto attacks and from spending Titanic Power.
+- 492-enchant-class-slips.sql: Fury of the Titans (977810): 2,000 more on the third effect of every Rogue spell.
 
 **Assumptions:** Titanic Fury only from a full-rage Titanic Strike (the data started it every time); not refreshed; rage emptied when it ends.
 
@@ -1665,7 +1982,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1680,7 +1997,11 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 364-review-batch46.sql: The Epic copy (979202, Mystic Enchant 1591180) stops granting the Legendary paladin copy 1180300 (its twin link is deleted here) and gets its own design: with the build, spell_wcme_b46g_glimmer_epic plants Glimmer of Light (979201, 20 sec) on allies healed by Holy Shock, at most 3 and never on your Beacon of Light targets (every Beacon copy: 53563, 1153563, 1253563, 1567798), and your direct heals on them heal 15% more (30% for Flash of Light).
 
 **Testing:** nothing recorded yet
 
@@ -1690,7 +2011,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1711,18 +2032,22 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Growing Light (81520): Holy Light or Flash of Light healing your Beacon of Light target also heals up to 3 other allies within 8 yards of it for 20% of the heal (270665), puts Growing Light (977990: 10% less physical damage taken for 10 sec) on the Beacon target, extends its Beacon of Light by 30 sec, and gives you a stack of Growing Light (986035, up to 3, 30 sec): your Beacon of Light heals transfer 20% more per stack.
 - 029-medium-legendaries-6.sql: Growing Light (81520): Holy Light and Flash of Light on your Beacon target radiate, extend the Beacon and build Growing Light, which strengthens Beacon heals.
 
-**What the pull requests said:**
+**Testing:** nothing recorded yet
 
-- #178: Growing Light (270661) | Review: the core does it, ours removed; ours now covers only the Beacon versions the core can't see (see version gaps) | **Resolved** |
-- #178: Version gaps** (`enchants/core-version-gaps.csv`, `enchants/core-rule-version-gaps.csv`): this server runs `CoA.ClassModel = "hero"`, and its CharacterAdvancement.dbc lets a character learn either the stock or the CoA version of most abilities (Shadow Bolt 686 or 1100686, Living Bomb 44457 or 1144457). Core enchant code that finds one version (the "twin" lookup, or a missile only the stock rank has) misses the other: Growing Light, Pyroclasmic Ignition and Shadow Crash are now covered by ours running only when the core's test fails; Infinite Burn, Big Flaming Grimfire and Light of Life are to review. Separately, **263 of the core's 585 enchant rules** list spell ids that leave out a learnable version, so that version never sets the enchant off (e.g. Pure Shadow only counts the stock Shadow Bolt). To review as one batch.
-- #178: Batch 5** (`051-epics-5.sql`). It also fixes a core quirk: the heal hook gets its two units as (healer, target) for direct heals but (target, healer) for heal-over-time ticks. The new `WcmeHealParties` puts them in order. Growing Light and Holy Ground (batch 4) and the Align +10% heal (Steward of Eternity) had them the wrong way round, so their direct-heal parts never fired.
+### Guardian Mastery (1134977, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -1732,7 +2057,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1750,17 +2075,32 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 335-review-batch17.sql: Guardians of the Grove (270495, Mystic Enchant 81467) with TIMBERRR (281462): new hidden server-side helper 1190088 (healing done -20%, no time limit) that the C++ puts on each Grove treant when you have TIMBERRR; no client row, it is only ever on the treant.
 
 **Testing:** nothing recorded yet
 
-### Gurubashi Berserker (983135, Legendary)
+### Guerilla Trapper (954077, Legendary)
 
 **Status:** changed, awaiting in-game test
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Gurubashi Berserker (983135, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 384d7b6 | not merged yet | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1774,11 +2114,12 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - 045-last-legendaries.sql: Checked and left as they are (already work from their data or the core): Discipline Mastery (1134969), Fury Mastery (1134994), Hand of Gul'dan (1398206), Guardians of the Grove (1567585) and Predator's Wrath: Wrathful Strikes (1572260); see enchants/legendary-notes.md.
+- 432-wild-imp-pet-share.sql: Hand of Gul'dan's Wild Imps (card 41964 and Mystic Enchant 1398206), 23 Dec 2026.
 
 **Assumptions:** The taught Hand of Gul'dan (2304611) uses effects the core handles (delayed trigger 183, damage, summon of 4 Wild Imps 855352). The enchant's three modifiers name no target spell, so they do nothing; treated as placeholders. Needs an in-game check that the Wild Imps appear.
 
@@ -1792,7 +2133,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -1802,7 +2143,8 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 6ec355b | not merged yet | none yet | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1821,21 +2163,93 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 008-teach-namesakes.sql: Nor does Healing Rain (1398222, 22 Dec 2026): 2304833 is only the hidden heal of one tick, and its own Healing Rain (2304861) works.
+
+**What the pull requests said:**
+
+- #805: Symbiotic Serendipity 983504 | Chain Heal and Healing Rain use Serendipity up | 209 to 212 |
+- #805: Changelog: fix: [Mystic Enchants] Symbiotic Serendipity | Chain Heal and Healing Rain use Serendipity up. [With the next server build]
 
 **Testing:** nothing recorded yet
 
 ### Heavyweight (977700, Legendary)
 
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 64029d7 | not merged yet | none yet | - |
+
+**What the server does (from the code and SQL comments):**
+
+- Heavyweight (977700): every Warrior attack that deals weapon damage adds a stack of Heavyweight (977701: +4% Physical damage, slower swings, up to 5); a plain auto attack clears them, so Heroic Strike keeps them going. At 5 stacks you are Ready to Strike (977706): your next melee swing also Crushes enemies in front of you (977703, 630% unnormalized weapon damage).
+
+**Testing:** nothing recorded yet
+
+### Holy Ascension (1571664, Legendary)
+
 **Status:** changed, awaiting in-game test
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
-**What the server does (from the code and SQL comments):**
+**Testing:** nothing recorded yet
 
-- Heavyweight (977700): every Warrior attack that deals weapon damage adds one stack of Heavyweight (977701: +4% Physical damage, slower swings, up to 5), however many enemies it hits (patch H5); a plain auto attack clears them, so Heroic Strike keeps them going. Reaching 5 stacks makes you Ready to Strike (977706): your next melee swing (auto attack, Heroic Strike or Cleave) also Crushes enemies in front of you once (977703, 450% at level 60, unnormalized weapon damage). The next Crush needs five new stacks. It always crits, except against players.
+### Holy Ascension (965858, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | a9d8c84 | not merged yet | none yet | - |
+| 2026-12-26 | 1d4992f | not merged yet | none yet | - |
+| 2026-12-26 | 384b488 | not merged yet | none yet | - |
+
+**Testing:** nothing recorded yet
+
+### Holy Mastery (1134968, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Holy Mastery (1134990, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Holy Radiance (1571400, Legendary)
+
+**Status:** changed, awaiting in-game test
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Holy Radiance (965473, Legendary)
+
+**Status:** changed, awaiting in-game test
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -1845,17 +2259,23 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
 ### Holy Supernova (81190, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | c128068 | not merged yet | build116 (2026-12-26) | - |
+| 2026-12-26 | 82c5178 | not merged yet | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 505-single-faults.sql: With patches/G9-single-faults.ps1: Nature's Synthesis (418500), Critical Cycles (977782), Focal Point (979761), Healing Shields (966069), Lucifur (978218), Moon Guard (92132, 100250), Holy Supernova (81190), Devour Mind (983120).
 
 **Testing:** nothing recorded yet
 
@@ -1865,16 +2285,12 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Holy Templar (1554908): Templar's Verdict (1554911) and Word of Glory (1554912) are taught. Holy Power (1554910) is gained through the core's own proc rows; here the "3 Holy Power" marker (1554919, which both abilities need) is kept on you only while you have 3 or more, checked every quarter second. spell_wcme_holy_power_spender spends 3.
 - 042-kits-4.sql: Holy Templar (1554908): Templar's Verdict and Word of Glory taught, the "3 Holy Power" marker kept in step with Holy Power, both abilities spend 3 (gaining Holy Power stays with the core's own proc rows for 1554908).
-
-**What the pull requests said:**
-
-- #178: Holy Templar (1554908), Void Herald (1571327) | notes only (checked as working) | proc rules |
 
 **Assumptions:** The 3 Holy Power marker is kept in step with Holy Power every 0.25 sec.
 
@@ -1888,7 +2304,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1907,13 +2323,13 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Hot Hands (979765 / 1575104): Pyroblast counts toward Hot Streak (patches/66-enchant-core-hooks.ps1 and sql 026), and a Pyroblast cast with Hot Streak up costs no mana and, against monsters, deals 35% more (wcme_last_legendary_hooks; players get no bonus). Your spells crit 8% more often on targets with your Living Bomb (Hot Hands mark 9990019, kept as long as the bomb). Fireball or Fire Blast hits on a Living Bomb target add a stack of Living Fire (979848: +8% damage and crit for your next Pyroblast, up to 5), used up by that Pyroblast. Instant Pyroblasts add a stack of Superheated (984658: +3% Fire damage and haste, up to 8) without refreshing its duration.
 - Damage parts of the last legendaries. Explosive Charge (1568152) used to be here; review 2026-11-18 found the core already does it (coa_mystic_enchant_proc rule on every Explosive Shot version, ticks included, run by spell_ascension_mystic_enchant_proc), so ours made its splash happen twice and was removed. - Flame Ascendance (1398169): when Lava Burst's critical chance on the target is above 100% (so it always crits), the excess is added to its critical damage bonus (+1% of the hit per 1% excess). - Harbinger of Pestilence stacks (990022): +22% per stack to diseases and Insect Swarm (Plague) against creatures (its misc 38, which the core ignores). - Hot Hands (979765 / 1575104): a Pyroblast cast with Hot Streak deals 35% more to monsters (the first hit within 5 sec of the cast). - Elemental Assassin (978229): Backstab +33% per unique Elemental Blade (12% against players); with all three blades, Backstab and Stormstrike hits also deal 40% as Elemental Blade damage (985319) to enemies within 5 yards of the target. Echoes of Earth (965977, from Reverberation) +40 and Booming Echoes' buff (863375) +10 while it is on.
-- 026-medium-legendaries-3-extras.sql: Hot Hands (979765 / 1575104): Pyroblast joins Hot Streak's spell mask (the core's Hot Streak script still ignores Pyroblast unless Hot Hands is on you, so nothing changes for anyone else), Living Fire, Superheated, the Living Bomb crit mark and free Hot Streak Pyroblasts.
+- 026-medium-legendaries-3-extras.sql: Hot Hands (979765 / 1575104): Hot Streak's row lets Pyroblast through (file 422; the core's Hot Streak script ignores Pyroblast unless Hot Hands is on you, so nothing changes for anyone else), Living Fire, Superheated, the Living Bomb crit mark and free Hot Streak Pyroblasts.
 
 **Assumptions:** Our Hot Streak gives Pyroblast no damage bonus, so the tooltip's "only 35% against monsters" is applied as +35% against monsters (none against players) to the first Pyroblast hit within 5 sec of a Hot Streak cast.
 
@@ -1931,13 +2347,13 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Hot Hands (979765 / 1575104): Pyroblast counts toward Hot Streak (patches/66-enchant-core-hooks.ps1 and sql 026), and a Pyroblast cast with Hot Streak up costs no mana and, against monsters, deals 35% more (wcme_last_legendary_hooks; players get no bonus). Your spells crit 8% more often on targets with your Living Bomb (Hot Hands mark 9990019, kept as long as the bomb). Fireball or Fire Blast hits on a Living Bomb target add a stack of Living Fire (979848: +8% damage and crit for your next Pyroblast, up to 5), used up by that Pyroblast. Instant Pyroblasts add a stack of Superheated (984658: +3% Fire damage and haste, up to 8) without refreshing its duration.
 - Damage parts of the last legendaries. Explosive Charge (1568152) used to be here; review 2026-11-18 found the core already does it (coa_mystic_enchant_proc rule on every Explosive Shot version, ticks included, run by spell_ascension_mystic_enchant_proc), so ours made its splash happen twice and was removed. - Flame Ascendance (1398169): when Lava Burst's critical chance on the target is above 100% (so it always crits), the excess is added to its critical damage bonus (+1% of the hit per 1% excess). - Harbinger of Pestilence stacks (990022): +22% per stack to diseases and Insect Swarm (Plague) against creatures (its misc 38, which the core ignores). - Hot Hands (979765 / 1575104): a Pyroblast cast with Hot Streak deals 35% more to monsters (the first hit within 5 sec of the cast). - Elemental Assassin (978229): Backstab +33% per unique Elemental Blade (12% against players); with all three blades, Backstab and Stormstrike hits also deal 40% as Elemental Blade damage (985319) to enemies within 5 yards of the target. Echoes of Earth (965977, from Reverberation) +40 and Booming Echoes' buff (863375) +10 while it is on.
-- 026-medium-legendaries-3-extras.sql: Hot Hands (979765 / 1575104): Pyroblast joins Hot Streak's spell mask (the core's Hot Streak script still ignores Pyroblast unless Hot Hands is on you, so nothing changes for anyone else), Living Fire, Superheated, the Living Bomb crit mark and free Hot Streak Pyroblasts.
+- 026-medium-legendaries-3-extras.sql: Hot Hands (979765 / 1575104): Hot Streak's row lets Pyroblast through (file 422; the core's Hot Streak script ignores Pyroblast unless Hot Hands is on you, so nothing changes for anyone else), Living Fire, Superheated, the Living Bomb crit mark and free Hot Streak Pyroblasts.
 
 **Assumptions:** Our Hot Streak gives Pyroblast no damage bonus, so the tooltip's "only 35% against monsters" is applied as +35% against monsters (none against players) to the first Pyroblast hit within 5 sec of a Hot Streak cast.
 
@@ -1955,7 +2371,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -1965,7 +2381,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -1979,28 +2395,34 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 003-twin-links-close.sql: Review batch 27 (18 Dec 2026): Pack Alpha (281402, 81139) no longer links twin 1579878 (Feral Spirit cooldown only, CoA Feral Spirit only), Nature's Fervor (272282) no longer links twin 1570238 (a Thrash enchant of the same name) and Ice Barrage (272427) no longer links twin 1570523 (two Icicle sources, Icicles that never expire, another damage formula): patch 55 does each one's own text (file 346).
+- 346-review-batch27.sql: Ice Barrage (talent 272427, Mystic Enchant 1692579): no longer lent the Legendary twin 1570523 (link removed from file 003; its Icicles came from two spells only, never ran out and hit for a different amount).
 
 **Testing:** nothing recorded yet
 
 ### Ice Barrage (965294, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 384b488 | not merged yet | none yet | - |
 
 **Testing:** nothing recorded yet
 
 ### Ice Lash (977764, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 384b488 | not merged yet | none yet | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2019,11 +2441,12 @@ patch or the mechanic when there is a chance.
 
 ### Knight of the Eclipse (978226, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 384b488 | not merged yet | none yet | - |
 
 **Testing:** nothing recorded yet
 
@@ -2033,7 +2456,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -2043,12 +2466,13 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Lava Sweep (417700): teaches Lava Sweep (417699, two-handed weapons other than staves, from the data) while you know Lava Lash. Lava Sweep deals 50% more to your current target when your main-hand weapon carries Flametongue. Damage from Lava Sweep, Lava Lash or Fire Blast adds a stack of Eruption (417707, up to 3) if you know Sundering. A Pyroblast cast with 3 stacks spends them: Lava Sundering (417696), Lava Sweep's cooldown finished and Sweeper (417705: the next Lava Sweep deals 40% more). Flame Shock casts grant Doomhammer's Fury (417701, with its Fire Blast and Flame Shock part 417708); its own proc stays in 015.
 - 034-lava-sweep.sql: Lava Sweep (417700): teaches Lava Sweep while you know Lava Lash, Flametongue bonus, Eruption and the Pyroblast payoff;
+- 217-wave1-general-scripts.sql: The Lava Sweep script is spell_wcme_lava_sweep_flametongue, not spell_wcme_lava_sweep: that name belongs to the enchant's aura script, bound to 417700 by 034-lava-sweep.sql, and nothing here deletes or rebinds it.
 
 **Testing:** nothing recorded yet
 
@@ -2058,7 +2482,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2073,7 +2497,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2092,7 +2516,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -2102,7 +2526,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2123,11 +2547,26 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Low Tide (81404): a critical Healing Wave on an ally spreads your Riptide (the highest rank you know) to another hurt party or raid member within 20 yards who doesn't have it. The +20% crit on Riptide targets and Riptide's periodic crits are in the spell data.
+
+**Testing:** nothing recorded yet
+
+### Lucifur (978218, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | c128068 | not merged yet | build116 (2026-12-26) | - |
+| 2026-12-26 | 82c5178 | not merged yet | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 505-single-faults.sql: With patches/G9-single-faults.ps1: Nature's Synthesis (418500), Critical Cycles (977782), Focal Point (979761), Healing Shields (966069), Lucifur (978218), Moon Guard (92132, 100250), Holy Supernova (81190), Devour Mind (983120).
 
 **Testing:** nothing recorded yet
 
@@ -2137,7 +2576,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2154,14 +2593,23 @@ patch or the mechanic when there is a chance.
 
 **Testing:** nothing recorded yet
 
+### Marksmanship Mastery (1134985, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
 ### Martial Crescendo (84752, Legendary)
 
 **Status:** changed, awaiting in-game test
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2176,11 +2624,30 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Master of Shadows (980046): Sinister Strike, Eviscerate, Garrote, Rupture, Crimson Tempest and Gloomblade's first hit also deal 49 + 11.5% SP + 11.5% AP Shadow damage (Dark Intent, 980050). Sinister Strike and Gloomblade critical strikes add a stack of Apprentice of Shadows (980048, up to 3); Eviscerate or Rupture at 3 stacks spends them for Master of Shadows (980049: +30% Shadow damage, and 980065: +10% Shadow crit, 10 sec).
+
+**What the pull requests said:**
+
+- #805: Master of Shadows 275491 | a finishing move at 3 stacks uses the stacks up | 0, 200 |
+- #805: Changelog: fix: [General] Master of Shadows | A finishing move at 3 stacks of Apprentice of Shadows uses the stacks up. [With the next server build]
+
+**Testing:** nothing recorded yet
+
+### Mending Tide (1570865, Legendary)
+
+**Status:** changed, awaiting in-game test
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 493-tide-light-blessing.sql: While the Legendary (965309) is active, the talent (272657) and the Reborn enchant (1570865) do not start their own Mending Tides.
 
 **Testing:** nothing recorded yet
 
@@ -2190,22 +2657,40 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Mending Tide (965309): your Riptide heals put Mending Tides (944823) on that ally, one ally at a time. Every 2 sec for 6 sec it heals the ally and up to 5 allies within 8 yards (spell_wcme_mending_tide_pulse) and gives each Mending Chains (944825: +15% healing from Chain Heal for 3 sec). With Improved Chain Heal (30911), each Riptide also makes your next Chain Heal leave Riptide on its first target (spell_wcme_chain_heal_keep_riptide).
 - 025-medium-legendaries-3.sql: Mending Tide (965309): Riptide heals put Mending Tides (944823) on one ally; its pulses heal nearby allies.
+- 493-tide-light-blessing.sql: While the Legendary (965309) is active, the talent (272657) and the Reborn enchant (1570865) do not start their own Mending Tides.
 
 **Testing:** nothing recorded yet
 
 ### Midnight Flames (978228, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | a9d8c84 | not merged yet | none yet | - |
+
+**Testing:** nothing recorded yet
+
+### Molten Earth (965307, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | a9d8c84 | not merged yet | none yet | - |
+| 2026-12-26 | 1d4992f | not merged yet | none yet | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 492-enchant-class-slips.sql: Molten Earth (Legendary 965307, Epic and talent 272623, and copies): the text leaves one pool for each Lava Lash.
 
 **Testing:** nothing recorded yet
 
@@ -2215,7 +2700,11 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 003-twin-links-close.sql: Review batch 27 (18 Dec 2026): Pack Alpha (281402, 81139) no longer links twin 1579878 (Feral Spirit cooldown only, CoA Feral Spirit only), Nature's Fervor (272282) no longer links twin 1570238 (a Thrash enchant of the same name) and Ice Barrage (272427) no longer links twin 1570523 (two Icicle sources, Icicles that never expire, another damage formula): patch 55 does each one's own text (file 346).
 
 **Testing:** nothing recorded yet
 
@@ -2225,8 +2714,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2241,7 +2729,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2256,17 +2744,27 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 320-review-batch5.sql: No version has a coefficient to copy (the Mystic Enchant 979748 gives 1% of Strength, the Paladin enchant 1575034's strike none), so 25% of spell power per hit, the low end of the balance-reviewer's range (0.25-0.30, between Exorcism and Judgement of Righteousness), because the strike hits every enemy around the target up to once a second.
 
 **Testing:** nothing recorded yet
 
 ### One With The Light (979748, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 161b1a4 | not merged yet | none yet | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 320-review-batch5.sql: No version has a coefficient to copy (the Mystic Enchant 979748 gives 1% of Strength, the Paladin enchant 1575034's strike none), so 25% of spell power per hit, the low end of the balance-reviewer's range (0.25-0.30, between Exorcism and Judgement of Righteousness), because the strike hits every enemy around the target up to once a second.
+- 493-tide-light-blessing.sql: One With The Light (Legendary 979748): a Divine Storm also sets off a Holy burst around you (953385).
 
 **Testing:** nothing recorded yet
 
@@ -2276,12 +2774,13 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Oracle of the Eclipse (979240): Holy Light activates Oracle of the Eclipse (Lunar) (979243) and Healing Wave activates Oracle of the Eclipse (Solar) (979242), 15 sec each, each with its own 30 sec cooldown, never both at once. Activating either restores 16% of your missing mana and, in combat, gives 2 stacks of Blessing of the Moon (983518). Solar gives you Light's Grace (31834); during it your Holy Light crits get Ancestral Healing's Ancestral Fortitude (16237) and Ancestral Awakening's heal (52752: 30% to the most injured party member within 40 yards), and with Improved Healing Wave each Holy Light gives Light's Grace again. Lunar gives you Tidal Waves (53390); during it your Healing Wave gets Sanctified Light (+6% critical heal chance), Healing Light (+12% healing) and Divine Aegis (47753: a shield of 30% of a critical heal). Each talent counts only at its final rank. Oracle's Blessing (983668) is taught by the enchant (wcme_enchant_teach) and spends a stack of Blessing of the Moon (spell_wcme_oracles_blessing).
 - 031-oracle-of-the-eclipse.sql: Oracle of the Eclipse (979240): Holy Light and Healing Wave Eclipses with their talent effects, mana and Blessing of the Moon; teaches Oracle's Blessing (983668), which spends Blessing of the Moon (needs the build with this version of mystic-enchants-scripts.patch).
+- 420-review-batch101.sql: Divine Aegis (40899), with Oracle of the Eclipse (979240), and Empowered Renew (40904) are code only (patch 55).
 
 **Testing:** nothing recorded yet
 
@@ -2291,7 +2790,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2301,12 +2800,6 @@ patch or the mechanic when there is a chance.
 - Epic batches 6 and 7, spell side. Not here because the core already does them (review 2026-11-17): Electrical Discharge (277082, hard-coded in AuraEffect::HandleAscensionPercentEventProc), Pious Strikes (1581647) and Holy Servitude (1584997) (both coa_mystic_enchant_proc rules run by spell_ascension_mystic_enchant_proc), Trauma Care (274205, aura_wildcard_trauma_care) and Physics in Practice (277460, in AscensionMysticEnchantScripts). - Saber Fangs (984696): every third Swipe (Cat) hit on an enemy (counter 984697) applies Saber Fangs (984698: a bleed of your level plus 6% of your spell power and attack power every 3 sec), unless it already has yours (it can't be refreshed). Ferocious Bite deals 50% of its damage (984701) as Saber Thrash (984700) to up to 5 other enemies within 8 yards that have your Saber Fangs. - Bestial Assault (272317): each Hunter ability you cast that deals direct damage (not Auto Shot) adds a stack of 272319; at 5 the stacks go and a charge of Unrelenting Wrath comes back. Its own data procs are switched off (051's SQL). - Eternity (276362): an Align, Synchronize or Time-bind cast that leaves you at 0 energy gives Eternity (276347). - Arngrim's Greeting (997188): landing a Heroic Leap (its damage spell 86359) starts its Blizzard (997194: 215 Frost damage every 2 sec for 6 sec, its data) where you land and Icy Veins (997193: +20% casting speed, 6 sec). - Void Teleportation (954626): your (Priest) Void Shift also swaps your position with the target's, as they were when you cast it; skipped if either of you is on a transport, in a vehicle or on a flight path. - Overflowing Cultivation (273422): a Chain Heal cast with Overflowing (273420 from Flowing, or 1571973 from Overflow 1571951; Overflow 977710's own Overflowing 986113 already does this) up also puts Living Seed (48504) on each ally it heals, for 30% of the heal (its own value). - Shadow Word: Gore (983020): teaches Shadow Word: Gore (983021, wcme_enchant_teach); its damage is 8% higher for each other bleed of yours on the target when cast, up to 40%, for its whole duration. - Searing Flames (1180640): your Immolate can only be on one target; a new one takes the last one off. Your pet's Firebolt crit uses up its crit stacks (1180644). - Ol' Bloodsurge (983600): Mongoose Bite, Counterattack, Glaive Toss, Mortal Strike, Execute, Raging Blow, Whirlwind and Bloodthirst hits give Bloodsurge (983604: next Slam instant, free and ignoring armour, its data), at most once every 4 sec. - Lingering Death (81506): Shadow Word: Death's damage is also taken off the next heals the target receives within 3 sec, and for 6 sec enemies within 7 yards of where it hit are slowed by 40% (Earthbind 3600, renewed every sec). - Party Recuperation (983475): Party Recuperate (983478, taught) needs a stack of Bubbling Tankard (983476) and uses one. - Void Teleportation, Eternity and the rest above are cast-time rules; damage and heal rules are on the unit side.
 - 032-overflow.sql: Overflow (977710): its own design instead of twin 1571951 (003 no longer links them): Healing Touch overflow heal, Living Seed and Flowing;
 - 037-overflow-stacks-astral-storm.sql: Overflow (enchant 1571951): its stacks (1571954) are spent by the next Healing Touch for Living Seed and extra ally heals.
-
-**What the pull requests said:**
-
-- #178: Core rule gaps** (`enchants/core-rule-gaps.csv`): nine enchants the core handles where one trigger effect has no core rule, so that effect never fires: Blink and you'll miss it! (272185), Whispers of the Old Gods (272950), Victorious Stand (275132), Ursine Frenzy (278460), Whirling Bladestorm (283499), Searing Brand (1118810), Blades of Blood (1590568), plus Searing Flames and Overflow, which our scripts already cover. Not changed yet; to review.
-- #178: Proc rows that changed the core's chance** (`enchants/core-proc-row-replacements.csv`): for six enchants the core runs, our SQL replaced the core's own `spell_proc` row. The core's rule takes its chance from that row (0 = the spell's own chance), so ours at 100% made it fire every time. Soul Erosion (live legendary) empowered Drain Soul on every Unstable Affliction or Curse of Agony tick instead of 8%: ours removed, the core's row restored. Wraithweaver: Shadow Orbs (live legendary) had the same problem: an orb on every damage-over-time tick instead of 20%; the core's row is restored, and our Mind Blast/Shadowy Apparition part moved to a damage hook so the 20% doesn't gate it. Blazing Flame checked: no doubling. Shadow Visions (live legendary): our script added a second Soul Fragment on every Mind Flay tick on top of the core's, so Shadow Visions came twice as fast; ours no longer builds fragments. Overflow: no doubling, but the core only counts the CoA Regrowth and Nourish, so a fill-in now gives stacks for the stock ones. The other four keep the same chance. A later full check against every core proc row (not only the mystic enchant files) found five more: Relentless Reflexes (ours refreshed the buff's duration on every stack, against the text, and hid the core's 4 November script; fixed, core row restored), Blind Rage (core row restored, no change in result), Rush of Blood (both scripts counted Hemorrhages, so the energy came twice; core row restored), Starburst Barrage (the core's filter blocked the Starsurge stack the text names; core row restored plus a Starsurge fill-in), and Hellish Pursuit (core row restored, no change in result). Stormbound Instinct was checked: no doubling.
-- #178: Overflowing Cultivation (273422) | Chain Heal with Overflowing up applies Living Seed (30%) | Reviewed: also Overflow's Overflowing (1571973). Flowing (273418) may never give Overflowing (no proc flags) |
 
 **Assumptions:** Review 2026-11-18: no doubling. The core's rules give the Overflow stacks (1571954) on Regrowth and Nourish casts; our script on the stacks spends them on the next Healing Touch (Living Seed, extra ally heals), and the core's other helper (1571955) is an inert dummy, so Living Seed is ours alone. Version gap fixed: the core's rules list only the CoA Regrowth and Nourish, so the stock ones (8936 and its ranks, 50464), also learnable here, never gave a stack; wcme_overflow_versions now gives it for those.
 
@@ -2320,19 +2813,13 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Overflow (977710): its own design instead of twin 1571951 (003 no longer links them). Healing Touch also heals the most injured other ally within 12 yards for 50% of the amount healed (954283), always plants Living Seed (48504: 30% of the heal) if you know Living Seed, and gives a stack of Flowing (986112); the third stack becomes Overflowing (986113): the next Chain Heal heals 50% more (the data's own spell mod), plants Living Seed on each target and grants Nature's Grace (16886) if you know it or are in Random mode (973827). Living Seed blooming restores 1% of your base mana, and each Chain Heal target healed takes 1 sec off Tranquility.
 - Epic batches 6 and 7, spell side. Not here because the core already does them (review 2026-11-17): Electrical Discharge (277082, hard-coded in AuraEffect::HandleAscensionPercentEventProc), Pious Strikes (1581647) and Holy Servitude (1584997) (both coa_mystic_enchant_proc rules run by spell_ascension_mystic_enchant_proc), Trauma Care (274205, aura_wildcard_trauma_care) and Physics in Practice (277460, in AscensionMysticEnchantScripts). - Saber Fangs (984696): every third Swipe (Cat) hit on an enemy (counter 984697) applies Saber Fangs (984698: a bleed of your level plus 6% of your spell power and attack power every 3 sec), unless it already has yours (it can't be refreshed). Ferocious Bite deals 50% of its damage (984701) as Saber Thrash (984700) to up to 5 other enemies within 8 yards that have your Saber Fangs. - Bestial Assault (272317): each Hunter ability you cast that deals direct damage (not Auto Shot) adds a stack of 272319; at 5 the stacks go and a charge of Unrelenting Wrath comes back. Its own data procs are switched off (051's SQL). - Eternity (276362): an Align, Synchronize or Time-bind cast that leaves you at 0 energy gives Eternity (276347). - Arngrim's Greeting (997188): landing a Heroic Leap (its damage spell 86359) starts its Blizzard (997194: 215 Frost damage every 2 sec for 6 sec, its data) where you land and Icy Veins (997193: +20% casting speed, 6 sec). - Void Teleportation (954626): your (Priest) Void Shift also swaps your position with the target's, as they were when you cast it; skipped if either of you is on a transport, in a vehicle or on a flight path. - Overflowing Cultivation (273422): a Chain Heal cast with Overflowing (273420 from Flowing, or 1571973 from Overflow 1571951; Overflow 977710's own Overflowing 986113 already does this) up also puts Living Seed (48504) on each ally it heals, for 30% of the heal (its own value). - Shadow Word: Gore (983020): teaches Shadow Word: Gore (983021, wcme_enchant_teach); its damage is 8% higher for each other bleed of yours on the target when cast, up to 40%, for its whole duration. - Searing Flames (1180640): your Immolate can only be on one target; a new one takes the last one off. Your pet's Firebolt crit uses up its crit stacks (1180644). - Ol' Bloodsurge (983600): Mongoose Bite, Counterattack, Glaive Toss, Mortal Strike, Execute, Raging Blow, Whirlwind and Bloodthirst hits give Bloodsurge (983604: next Slam instant, free and ignoring armour, its data), at most once every 4 sec. - Lingering Death (81506): Shadow Word: Death's damage is also taken off the next heals the target receives within 3 sec, and for 6 sec enemies within 7 yards of where it hit are slowed by 40% (Earthbind 3600, renewed every sec). - Party Recuperation (983475): Party Recuperate (983478, taught) needs a stack of Bubbling Tankard (983476) and uses one. - Void Teleportation, Eternity and the rest above are cast-time rules; damage and heal rules are on the unit side.
 - 032-overflow.sql: Overflow (977710): its own design instead of twin 1571951 (003 no longer links them): Healing Touch overflow heal, Living Seed and Flowing;
-
-**What the pull requests said:**
-
-- #178: Core rule gaps** (`enchants/core-rule-gaps.csv`): nine enchants the core handles where one trigger effect has no core rule, so that effect never fires: Blink and you'll miss it! (272185), Whispers of the Old Gods (272950), Victorious Stand (275132), Ursine Frenzy (278460), Whirling Bladestorm (283499), Searing Brand (1118810), Blades of Blood (1590568), plus Searing Flames and Overflow, which our scripts already cover. Not changed yet; to review.
-- #178: Proc rows that changed the core's chance** (`enchants/core-proc-row-replacements.csv`): for six enchants the core runs, our SQL replaced the core's own `spell_proc` row. The core's rule takes its chance from that row (0 = the spell's own chance), so ours at 100% made it fire every time. Soul Erosion (live legendary) empowered Drain Soul on every Unstable Affliction or Curse of Agony tick instead of 8%: ours removed, the core's row restored. Wraithweaver: Shadow Orbs (live legendary) had the same problem: an orb on every damage-over-time tick instead of 20%; the core's row is restored, and our Mind Blast/Shadowy Apparition part moved to a damage hook so the 20% doesn't gate it. Blazing Flame checked: no doubling. Shadow Visions (live legendary): our script added a second Soul Fragment on every Mind Flay tick on top of the core's, so Shadow Visions came twice as fast; ours no longer builds fragments. Overflow: no doubling, but the core only counts the CoA Regrowth and Nourish, so a fill-in now gives stacks for the stock ones. The other four keep the same chance. A later full check against every core proc row (not only the mystic enchant files) found five more: Relentless Reflexes (ours refreshed the buff's duration on every stack, against the text, and hid the core's 4 November script; fixed, core row restored), Blind Rage (core row restored, no change in result), Rush of Blood (both scripts counted Hemorrhages, so the energy came twice; core row restored), Starburst Barrage (the core's filter blocked the Starsurge stack the text names; core row restored plus a Starsurge fill-in), and Hellish Pursuit (core row restored, no change in result). Stormbound Instinct was checked: no doubling.
-- #178: Overflowing Cultivation (273422) | Chain Heal with Overflowing up applies Living Seed (30%) | Reviewed: also Overflow's Overflowing (1571973). Flowing (273418) may never give Overflowing (no proc flags) |
 
 **Testing:** nothing recorded yet
 
@@ -2342,7 +2829,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2356,31 +2843,37 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
-- Overloaded Froststorm (81122) and Astral Tempest (81479): direct Nature or Frost (Froststorm) / Nature or Arcane (Tempest) damage adds a stack of Overloaded, once per cast however many targets it hits (2 against players, as the tooltips say; the storm's own hits add none). At 10 the stacks are spent on the storm at the target's location, which also grants Overloaded Mind / Astral Power. While Overloaded Mind is up, Nature and Frost spells deal 20% of their damage again as Froststorm.
+- Overloaded Froststorm (81122) and Astral Tempest (81479): direct Nature or Frost (Froststorm) / Nature or Arcane (Tempest) damage adds a stack of Overloaded, once per cast however many targets it hits (2 against players, as the tooltips say). At 10 the stacks are spent on the storm at the target's location, which also grants Overloaded Mind / Astral Power. While Overloaded Mind is up, Nature and Frost spells deal 20% of their damage again as Froststorm.
 
 **Testing:** nothing recorded yet
 
 ### Paratrooper (956445, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 1357a3b | not merged yet | none yet | - |
 
 **Testing:** nothing recorded yet
 
 ### Plague Bearer (81399, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 5c1760c | not merged yet | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 506-abilities-handed-over.sql: With it, what those abilities lacked: Totemic Shatter (92274) breaks the totem and strikes, Festering Strike (81399) spreads Infected Blood and Rabies and builds Blightheart, Ice Shock (978229) grows with combo points, Razzashi Talon (983070) hits harder for each bleed, every rank of Dark Transfusion (978209) has its charges and its bonuses, Ebon Dawn (984060) and its talent build Light and Shadow, Ghostly Blow (983240) shortens Ghostly Strike, and Mass Razorlash, Ebon Dawn and Arcane Bullet take the shares of attack power and spell power in their texts.
 
 **Testing:** nothing recorded yet
 
@@ -2390,7 +2883,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2405,7 +2898,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2420,7 +2913,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2438,8 +2931,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2454,11 +2946,46 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Prophet of Wrath (979796): Arcane Blast and Arcane Missiles damage extends Divine Illumination by 0.5 sec, and casting them adds a stack of Divine Wrath (979737: next Smite or Holy Fire +30%, up to 5). Smite and Holy Fire take 6 sec off Divine Illumination's cooldown.
+
+**Testing:** nothing recorded yet
+
+### Protection Mastery (1134989, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Protection Mastery (1134996, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Pure Shadow (977713, Legendary)
+
+**Status:** changed, awaiting in-game test
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 256-shadow-bolt-variant-procs.sql: Pure Shadow, Legendary (977713): its trigger aura had no proc row and no rule, so it never stacked and its Shadow Crash (the core's AscensionShadowfuryShadowCrash.cpp, which needs full stacks) could never fire.
 
 **Testing:** nothing recorded yet
 
@@ -2468,7 +2995,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -2478,17 +3005,24 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 320a69c | not merged yet | none yet | - |
+| 2026-12-26 | 8391b2d | not merged yet | none yet | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 008-teach-namesakes.sql: Nor do Rain of Arrows (852321, 1591030), Divine Missiles (852452), Lightning Blade (852243), Waves of Time (850145), Frost Bomb (1590912), Raging Blow (1398220), Power Word: Barrier (1180520) and Tidal Force (1398256), 26 Dec 2026: each got the hidden hit or buff of its ability, free and with no cooldown.
 
 **Testing:** instant damage works; no attack animation | 2026-11-03
 
 ### Razor Claws (977817, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 1357a3b | not merged yet | none yet | - |
 
 **Testing:** nothing recorded yet
 
@@ -2498,15 +3032,41 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Relentless (986052): Shield Slam awards 2 combo points and Shield Block 5 (on your target), Eviscerate has a 20% chance per combo point to take 2 sec off Shield Block's cooldown, and Hemorrhage has a 30% chance (assumed; the tooltip says "a chance") to trigger Sword and Board (50227). Relentless Eviscerate: Eviscerate also strikes every nearby enemy with your shield for 80% of its damage (986053). The -8% damage taken with Relentless Strikes is data.
 
-**What the pull requests said:**
+**Testing:** nothing recorded yet
 
-- #178: Proc rows that changed the core's chance** (`enchants/core-proc-row-replacements.csv`): for six enchants the core runs, our SQL replaced the core's own `spell_proc` row. The core's rule takes its chance from that row (0 = the spell's own chance), so ours at 100% made it fire every time. Soul Erosion (live legendary) empowered Drain Soul on every Unstable Affliction or Curse of Agony tick instead of 8%: ours removed, the core's row restored. Wraithweaver: Shadow Orbs (live legendary) had the same problem: an orb on every damage-over-time tick instead of 20%; the core's row is restored, and our Mind Blast/Shadowy Apparition part moved to a damage hook so the 20% doesn't gate it. Blazing Flame checked: no doubling. Shadow Visions (live legendary): our script added a second Soul Fragment on every Mind Flay tick on top of the core's, so Shadow Visions came twice as fast; ours no longer builds fragments. Overflow: no doubling, but the core only counts the CoA Regrowth and Nourish, so a fill-in now gives stacks for the stock ones. The other four keep the same chance. A later full check against every core proc row (not only the mystic enchant files) found five more: Relentless Reflexes (ours refreshed the buff's duration on every stack, against the text, and hid the core's 4 November script; fixed, core row restored), Blind Rage (core row restored, no change in result), Rush of Blood (both scripts counted Hemorrhages, so the energy came twice; core row restored), Starburst Barrage (the core's filter blocked the Starsurge stack the text names; core row restored plus a Starsurge fill-in), and Hellish Pursuit (core row restored, no change in result). Stormbound Instinct was checked: no doubling.
+### Restoration Mastery (1134978, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Restoration Mastery (1134982, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Retribution Mastery (1134991, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -2516,7 +3076,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2531,7 +3091,27 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Roll the Bones (1398179, Legendary)
+
+**Status:** changed, awaiting in-game test
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Rune of Power (1180009, Legendary)
+
+**Status:** changed, awaiting in-game test
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -2541,36 +3121,35 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Rush of Blood (1587050) used to be here; review 2026-11-18 found the core has done it since 3 November (spell_ascension_mystic_rush_of_blood, which also takes the free Ambush away when another ability breaks the sequence), so both counted Hemorrhages and the third gave the energy twice.
 
-**What the pull requests said:**
-
-- #178: Proc rows that changed the core's chance** (`enchants/core-proc-row-replacements.csv`): for six enchants the core runs, our SQL replaced the core's own `spell_proc` row. The core's rule takes its chance from that row (0 = the spell's own chance), so ours at 100% made it fire every time. Soul Erosion (live legendary) empowered Drain Soul on every Unstable Affliction or Curse of Agony tick instead of 8%: ours removed, the core's row restored. Wraithweaver: Shadow Orbs (live legendary) had the same problem: an orb on every damage-over-time tick instead of 20%; the core's row is restored, and our Mind Blast/Shadowy Apparition part moved to a damage hook so the 20% doesn't gate it. Blazing Flame checked: no doubling. Shadow Visions (live legendary): our script added a second Soul Fragment on every Mind Flay tick on top of the core's, so Shadow Visions came twice as fast; ours no longer builds fragments. Overflow: no doubling, but the core only counts the CoA Regrowth and Nourish, so a fill-in now gives stacks for the stock ones. The other four keep the same chance. A later full check against every core proc row (not only the mystic enchant files) found five more: Relentless Reflexes (ours refreshed the buff's duration on every stack, against the text, and hid the core's 4 November script; fixed, core row restored), Blind Rage (core row restored, no change in result), Rush of Blood (both scripts counted Hemorrhages, so the energy came twice; core row restored), Starburst Barrage (the core's filter blocked the Starsurge stack the text names; core row restored plus a Starsurge fill-in), and Hellish Pursuit (core row restored, no change in result). Stormbound Instinct was checked: no doubling.
-
 **Testing:** nothing recorded yet
 
 ### Seed of Life (965937, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 384b488 | not merged yet | none yet | - |
 
 **Testing:** nothing recorded yet
 
 ### Seething Flames (84515, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
+| 2026-12-26 | 1357a3b | not merged yet | none yet | - |
+| 2026-12-26 | bca4cac | not merged yet | none yet | - |
 
 **Testing:** nothing recorded yet
 
@@ -2580,11 +3159,11 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
-- Serpent Form (982400): Cat Form shows as Serpent Form (982401), Claw as Serpent Strike (92366-92373), Rake as Puncture (997765-997771), Rip as Serpent Venom (997746-997754) and Ferocious Bite as Venomous Fury, each at your level's rank. In Serpent Form your auto attacks also deal Poisonous Strikes (92374, Instant Poison's modifiers apply), and Serpent Strike hits add its poison buff (92375).
+- Serpent Form (982400): Cat Form shows as Serpent Form (982401), Claw as Serpent Strike (92366-92373), Rake as Puncture (997765-997771), Rip as Serpent Venom (997746-997754) and Ferocious Bite as Venomous Fury, each at your level's rank. In Serpent Form your auto attacks also deal Poisonous Strikes (92374, Instant Poison's modifiers apply), and Serpent Strike hits add its poison buff (92375). The Wildcard Serpent Strike (275655 and its ranks) brings its own copy of that buff (275670), so it does not add this one as well.
 - 043-kits-5.sql: Serpent Form (982400): Serpent Form, Serpent Strike, Puncture, Serpent Venom and Venomous Fury in place of the Cat Form abilities (by level rank), the serpent model, Poisonous Strikes on auto attacks, Serpent Strike's poison buff, combo point scaling for Serpent Venom and Venomous Fury.
 
 **Assumptions:** Serpent model reused from Druid of the Fang (display 4480); Serpent Venom / Venomous Fury per-combo-point values from the client data.
@@ -2599,7 +3178,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -2609,7 +3188,18 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Shadow Mastery (1134970, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -2619,7 +3209,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2628,7 +3218,7 @@ patch or the mechanic when there is a chance.
 
 **What the pull requests said:**
 
-- #178: Proc rows that changed the core's chance** (`enchants/core-proc-row-replacements.csv`): for six enchants the core runs, our SQL replaced the core's own `spell_proc` row. The core's rule takes its chance from that row (0 = the spell's own chance), so ours at 100% made it fire every time. Soul Erosion (live legendary) empowered Drain Soul on every Unstable Affliction or Curse of Agony tick instead of 8%: ours removed, the core's row restored. Wraithweaver: Shadow Orbs (live legendary) had the same problem: an orb on every damage-over-time tick instead of 20%; the core's row is restored, and our Mind Blast/Shadowy Apparition part moved to a damage hook so the 20% doesn't gate it. Blazing Flame checked: no doubling. Shadow Visions (live legendary): our script added a second Soul Fragment on every Mind Flay tick on top of the core's, so Shadow Visions came twice as fast; ours no longer builds fragments. Overflow: no doubling, but the core only counts the CoA Regrowth and Nourish, so a fill-in now gives stacks for the stock ones. The other four keep the same chance. A later full check against every core proc row (not only the mystic enchant files) found five more: Relentless Reflexes (ours refreshed the buff's duration on every stack, against the text, and hid the core's 4 November script; fixed, core row restored), Blind Rage (core row restored, no change in result), Rush of Blood (both scripts counted Hemorrhages, so the energy came twice; core row restored), Starburst Barrage (the core's filter blocked the Starsurge stack the text names; core row restored plus a Starsurge fill-in), and Hellish Pursuit (core row restored, no change in result). Stormbound Instinct was checked: no doubling.
+- #805: Shadow Visions, Epic (1570700): its second script stops all of the enchant's own rules, so by the code its Soul Fragments never come. Seen in the code only.
 
 **Assumptions:** Review 2026-11-18: the Soul Fragments (1570701) and Shadow Visions itself (1570702, at 5+ fragments, which the core then uses up) are the core's own rules, covering every learnable Mind Flay. Our script added a second fragment on every Mind Flay tick, so Shadow Visions came twice as fast; it no longer builds fragments for this enchant. What Shadow Visions does to your next Vampiric Touch, Devouring Plague, Mind Blast and Mind Flay stays ours (the core has no rules for the buff). The other enchant on this script (965299) keeps our fragments (965899), which the core doesn't touch. Shadow Visions (272524) links this enchant, so it gets the same fix.
 
@@ -2642,7 +3232,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2650,7 +3240,7 @@ patch or the mechanic when there is a chance.
 
 **What the pull requests said:**
 
-- #178: Proc rows that changed the core's chance** (`enchants/core-proc-row-replacements.csv`): for six enchants the core runs, our SQL replaced the core's own `spell_proc` row. The core's rule takes its chance from that row (0 = the spell's own chance), so ours at 100% made it fire every time. Soul Erosion (live legendary) empowered Drain Soul on every Unstable Affliction or Curse of Agony tick instead of 8%: ours removed, the core's row restored. Wraithweaver: Shadow Orbs (live legendary) had the same problem: an orb on every damage-over-time tick instead of 20%; the core's row is restored, and our Mind Blast/Shadowy Apparition part moved to a damage hook so the 20% doesn't gate it. Blazing Flame checked: no doubling. Shadow Visions (live legendary): our script added a second Soul Fragment on every Mind Flay tick on top of the core's, so Shadow Visions came twice as fast; ours no longer builds fragments. Overflow: no doubling, but the core only counts the CoA Regrowth and Nourish, so a fill-in now gives stacks for the stock ones. The other four keep the same chance. A later full check against every core proc row (not only the mystic enchant files) found five more: Relentless Reflexes (ours refreshed the buff's duration on every stack, against the text, and hid the core's 4 November script; fixed, core row restored), Blind Rage (core row restored, no change in result), Rush of Blood (both scripts counted Hemorrhages, so the energy came twice; core row restored), Starburst Barrage (the core's filter blocked the Starsurge stack the text names; core row restored plus a Starsurge fill-in), and Hellish Pursuit (core row restored, no change in result). Stormbound Instinct was checked: no doubling.
+- #805: Shadow Visions, Epic (1570700): its second script stops all of the enchant's own rules, so by the code its Soul Fragments never come. Seen in the code only.
 
 **Testing:** nothing recorded yet
 
@@ -2660,7 +3250,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -2670,7 +3260,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2685,7 +3275,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2704,7 +3294,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2725,15 +3315,11 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - 020-quick-legendaries.sql: Soul Erosion (1180480) is the core's own (review 2026-11-18): its rule empowers the next Drain Soul on Unstable Affliction or Curse of Agony damage, at the spell's own 8% chance.
-
-**What the pull requests said:**
-
-- #178: Proc rows that changed the core's chance** (`enchants/core-proc-row-replacements.csv`): for six enchants the core runs, our SQL replaced the core's own `spell_proc` row. The core's rule takes its chance from that row (0 = the spell's own chance), so ours at 100% made it fire every time. Soul Erosion (live legendary) empowered Drain Soul on every Unstable Affliction or Curse of Agony tick instead of 8%: ours removed, the core's row restored. Wraithweaver: Shadow Orbs (live legendary) had the same problem: an orb on every damage-over-time tick instead of 20%; the core's row is restored, and our Mind Blast/Shadowy Apparition part moved to a damage hook so the 20% doesn't gate it. Blazing Flame checked: no doubling. Shadow Visions (live legendary): our script added a second Soul Fragment on every Mind Flay tick on top of the core's, so Shadow Visions came twice as fast; ours no longer builds fragments. Overflow: no doubling, but the core only counts the CoA Regrowth and Nourish, so a fill-in now gives stacks for the stock ones. The other four keep the same chance. A later full check against every core proc row (not only the mystic enchant files) found five more: Relentless Reflexes (ours refreshed the buff's duration on every stack, against the text, and hid the core's 4 November script; fixed, core row restored), Blind Rage (core row restored, no change in result), Rush of Blood (both scripts counted Hemorrhages, so the energy came twice; core row restored), Starburst Barrage (the core's filter blocked the Starsurge stack the text names; core row restored plus a Starsurge fill-in), and Hellish Pursuit (core row restored, no change in result). Stormbound Instinct was checked: no doubling.
 
 **Assumptions:** Review 2026-11-18: the core already does this (its proc rule casts 1180481 on Unstable Affliction or Curse of Agony damage, ticks included, covering every learnable version; its proc row leaves the chance to the spell's own 8%). File 020 replaced the core's proc row with ours at 100%, so the core's rule empowered Drain Soul on every tick, and our own 8% rule ran on top. Ours is removed and the core's proc row is put back exactly as it ships (SQL only).
 
@@ -2747,22 +3333,35 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Soul Harvest (1436395, taught by enchant 1398159): lasts 6 sec plus 3 sec for each enemy within 40 yards afflicted by your Corruption, Curse of Agony or Immolate, up to 24 sec, and your pet gets the same damage bonus for as long.
 - 029-medium-legendaries-6.sql: Soul Harvest (1436395, from 1398159): duration from your afflicted enemies, and the bonus for your pet.
+- 339-review-batch21.sql: Soul Harvest (the Wildcard ability 86395, and the copy 1436395 that Mystic Enchant 1398159 teaches): its text says it does not stack with similar effects, yet a Hero holding both could run both damage bonuses at once.
 
 **Testing:** nothing recorded yet
 
-### Spell Shredder (978233, Legendary)
+### Soul of The Warden (81168, Legendary)
 
 **Status:** changed, awaiting in-game test
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**Testing:** nothing recorded yet
+
+### Spell Shredder (978233, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | e8f2e9b | not merged yet | build116 (2026-12-26) | - |
+| 2026-12-26 | 9002eb5 | not merged yet | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2776,7 +3375,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -2786,7 +3385,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -2796,16 +3395,12 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Steward of Eternity (986162): Moonfire shows as Align (986163), Renew as Time-bind (986164) and Arcane Missiles as Synchronize (986165). Each of them drains energy (Align 5, Time-bind 30, Synchronize 70, the amounts in their data) and triggers Borrowed Time if you know its final rank, and adds Temporal Distortion (986166, up to 20; Align on a Time-bound target adds one more), as the enchant and its class version (276361) say. Synchronize uses Missile Barrage through its data. Your heals on an Aligned target heal 10% more (wcme_kit5_hooks). When one of them empties your energy, the distortion is released: Eternity's healing wave (986173, 13% stronger per stack released) and Eternity (986167) for 2 sec plus 0.6 sec per stack released (its duration as the class version gives it, 276347 and 276373).
 - 043-kits-5.sql: Steward of Eternity (986162): Align, Time-bind and Synchronize, energy drain, Temporal Distortion, Eternity, Time-bind absorbing part of each hit and healing it back as Time-bound, Synchronize healing only Aligned or Time-bound targets and holding Align.
-
-**What the pull requests said:**
-
-- #178: Batch 5** (`051-epics-5.sql`). It also fixes a core quirk: the heal hook gets its two units as (healer, target) for direct heals but (target, healer) for heal-over-time ticks. The new `WcmeHealParties` puts them in order. Growing Light and Holy Ground (batch 4) and the Align +10% heal (Steward of Eternity) had them the wrong way round, so their direct-heal parts never fired.
 
 **Assumptions:** Eternity lasts 2 sec + 0.6 sec per stack (class version 276347 / 276373); Borrowed Time only if you know it. The +10% heal on Aligned targets only worked for heal-over-time ticks until the heal-order fix in epic batch 5 (051, PR #178); direct heals now get it too.
 
@@ -2817,15 +3412,17 @@ patch or the mechanic when there is a chance.
 
 ### Stormborn (977991, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 67b630c | not merged yet | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Stormborn (977991): while Elemental Mastery or Shamanistic Rage is active, Stormstrike also sends a cone of Nature damage (977992) ahead of you. Lightning Shield damage takes 10 sec off Elemental Mastery's cooldown, and Lightning Bolt or Chain Lightning cast with 3 or more Maelstrom Weapon stacks takes 6 more off. (Stormstrike's cooldown cut and Lightning Shield's damage bonus are already in the spell data.)
+- 502-ignored-damage-bonuses.sql: Five enchants give an ability more damage through two modifier kinds the core ignores (against monsters, against players), so the bonus was missing: Titanic Mutilate (954067, Whirlwind), Total Eclipse (965282, Insect Swarm, Moonfire and Starfall), Ward of Light (977900, Divine Storm), Stormborn (977991, Lightning Shield; its text names no target, so it counts for all) and Storm of Swords (983675, Slam).
 
 **Testing:** nothing recorded yet
 
@@ -2835,16 +3432,12 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Stormbound Instinct (1181360): Shocks deal double threat (the data's own spell mod), give a stack of Maelstrom Weapon (53817) if you have the talent, and Stormbound Reflexes (1181363: +20% dodge until the next attack against you). 30% of the damage your Shocks deal also hits every other enemy within 10 yards of the target (1181365). Primal Strike, Lightning Bolt and Chain Lightning make your next Shock trigger no cooldown (2414024, removed by that Shock).
 - 027-medium-legendaries-4.sql: Stormbound Instinct (1181360): Shocks give Maelstrom Weapon and Stormbound Reflexes and splash 30% of their damage;
-
-**What the pull requests said:**
-
-- #178: Proc rows that changed the core's chance** (`enchants/core-proc-row-replacements.csv`): for six enchants the core runs, our SQL replaced the core's own `spell_proc` row. The core's rule takes its chance from that row (0 = the spell's own chance), so ours at 100% made it fire every time. Soul Erosion (live legendary) empowered Drain Soul on every Unstable Affliction or Curse of Agony tick instead of 8%: ours removed, the core's row restored. Wraithweaver: Shadow Orbs (live legendary) had the same problem: an orb on every damage-over-time tick instead of 20%; the core's row is restored, and our Mind Blast/Shadowy Apparition part moved to a damage hook so the 20% doesn't gate it. Blazing Flame checked: no doubling. Shadow Visions (live legendary): our script added a second Soul Fragment on every Mind Flay tick on top of the core's, so Shadow Visions came twice as fast; ours no longer builds fragments. Overflow: no doubling, but the core only counts the CoA Regrowth and Nourish, so a fill-in now gives stacks for the stock ones. The other four keep the same chance. A later full check against every core proc row (not only the mystic enchant files) found five more: Relentless Reflexes (ours refreshed the buff's duration on every stack, against the text, and hid the core's 4 November script; fixed, core row restored), Blind Rage (core row restored, no change in result), Rush of Blood (both scripts counted Hemorrhages, so the energy came twice; core row restored), Starburst Barrage (the core's filter blocked the Starsurge stack the text names; core row restored plus a Starsurge fill-in), and Hellish Pursuit (core row restored, no change in result). Stormbound Instinct was checked: no doubling.
 
 **Assumptions:** Review 2026-11-18: no doubling. The core's rule gives the 'next Shock has no cooldown' aura (2414024, through 1181361) on Lightning Bolt, Chain Lightning and Primal Strike, and ours gives the same aura; it doesn't stack, so it is one aura either way. Everything else (threat, Maelstrom Weapon, Stormbound Reflexes, the 30% splash) is ours only. Our proc row still lets the core's rule see those casts.
 
@@ -2858,7 +3451,11 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 373-review-batch55.sql: The Legendary enchant copy (965500) is its own design (always slows, no numbers in its text) and keeps file 015's row. 3.
 
 **Testing:** nothing recorded yet
 
@@ -2868,9 +3465,40 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | c128068 | not merged yet | build116 (2026-12-26) | - |
+| 2026-12-26 | 82c5178 | not merged yet | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 505-single-faults.sql: Data only: Freezing Blood (284205), Merciless Combat (49024, 49538), Arterial Bind (280850), Pious Strikes (81455, 282014), Elemental Anomaly (979118), Bundle of Shurikens (983595), Stormhammer (977928), Continued Power (977788), Cosmic Reprisal (978733), Glyph of Arcane Blast (118657), Turning Tides (281591), Spirit of the Forest (977807).
 
 **Assumptions:** Its flagged modifier is 0%, so nothing is missing.
+
+**Testing:** nothing recorded yet
+
+### Subtlety Mastery (1134974, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 83db369 | not merged yet | build116 (2026-12-26) | - |
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 495-fault-sweep-enchants.sql: Bonuses that reached too far: Subtlety Mastery (1134974): a shared Rogue flag included Sinister Strike and its copies.
+
+**Testing:** nothing recorded yet
+
+### Survival Mastery (1134986, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-25 | 9f9bc15 | not merged yet | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -2880,7 +3508,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2901,7 +3529,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** pass: call, dismiss, revive | 2026-11-03
 
@@ -2911,11 +3539,12 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Templar of Flame (954424): while Seal of Fervor is active, direct Holy or Fire damage has a 30% chance (the chance its sister enchant Fiery Fervor uses) to grant Fiery Fervor (954431: 8% less damage taken, 10 sec). Judgements open the 6 sec window (272095) in which Flamestrike damage cuts Blast Wave and Dragon's Breath's cooldowns (016 coded that window). The seal transform and the Flamestrike threat bonus are data.
+- 492-enchant-class-slips.sql: Templar of Flame (954424): double threat for every Mage spell.
 
 **Assumptions:** Review 2026-11-18: twin 272101 (linked in 003) also gives 272095 on Judgement through its core rule; ours does too, but it is the same aura refreshed, so nothing doubles, and ours covers Judgement versions the core's list lacks. No change.
 
@@ -2929,7 +3558,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -2950,42 +3579,45 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** pass: raise, revive, dismiss | 2026-11-03
 
 ### Thermal Void (983739, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | cca2a2c | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | e0723d1 | not merged yet | build116 (2026-12-26) | - |
+| 2026-12-26 | 384b488 | not merged yet | none yet | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 503-dead-triggers.sql: Also: Perforation's Garrote reaches 4 targets during Shadow Dance (helper 1194952), Shadow Strikes gives its bonus when Nightfall is used up (helper 1194951), Foul Play's silence ends with Kidney Shot, Ashen Overload's longer duration counts for its own two buffs only (it reached every Shaman effect), Boomer's explosion has the talent's share of spell power and attack power, Unstable Void (977711) gets its own passive in place of another enchant's (no shorter cast, 20% more critical strike chance while Backdraft is up), and Thermal Void (983739) no longer waits for an action row that does not exist.
 
 **Testing:** nothing recorded yet
 
 ### Thunder Slam (978236, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 384b488 | not merged yet | none yet | - |
 
 **Testing:** nothing recorded yet
 
 ### Tidecaller (954074, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-
-**What the pull requests said:**
-
-- #178: Tidecaller's Boon (271813) | Healing Wave +50%, less 4% per Boon stack on the target; adds 3 stacks; your HoT ticks remove one | |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 1357a3b | not merged yet | none yet | - |
 
 **Testing:** nothing recorded yet
 
@@ -2995,7 +3627,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -3006,17 +3638,18 @@ patch or the mechanic when there is a chance.
 
 ### Titanic Mutilate (954067, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 67b630c | not merged yet | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Titanic Mutilate (954067): dealing damage with Whirlwind triggers Bloodrage if you know it, once per Whirlwind; that Enrage does not grant a rage charge (Raging Blow).
 - 017-enchant-scripts.sql: Martial Crescendo 84752, Tools of War 84750, Curse of Arugal 982806, Primordial Fury 977717, Ice Lash 977764, Words of Healing 81470, Ambidextrous 977771, Nature's Fervor 965283, Controlled Burn 81407, Eldritch Knight 81116, Disciple of the Tides 274921, Twilight Paragon 977824, Consecrated Strikes 965295, Consecrated Weapon 977848, Titanic Mutilate 954067, Deadly Bite 272353, Hand of the Adorned 986003, Arcane Thunder Seer 997055, Arcane Thunder 997056, Divine Purpose 965421, Benevolent Crusader 81251, Unbounded Spell Slinger 1568060, Evoker 953308.
+- 502-ignored-damage-bonuses.sql: Five enchants give an ability more damage through two modifier kinds the core ignores (against monsters, against players), so the bonus was missing: Titanic Mutilate (954067, Whirlwind), Total Eclipse (965282, Insect Swarm, Moonfire and Starfall), Ward of Light (977900, Divine Storm), Stormborn (977991, Lightning Shield; its text names no target, so it counts for all) and Storm of Swords (983675, Slam).
 
 **Testing:** nothing recorded yet
 
@@ -3026,13 +3659,26 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Martial Crescendo (84752) and Tools of War (84750): each different direct-damage Physical ability adds a stack (not "on next swing" abilities); no refresh at full stacks; any non-Physical damage removes all stacks.
 - 017-enchant-scripts.sql: Martial Crescendo 84752, Tools of War 84750, Curse of Arugal 982806, Primordial Fury 977717, Ice Lash 977764, Words of Healing 81470, Ambidextrous 977771, Nature's Fervor 965283, Controlled Burn 81407, Eldritch Knight 81116, Disciple of the Tides 274921, Twilight Paragon 977824, Consecrated Strikes 965295, Consecrated Weapon 977848, Titanic Mutilate 954067, Deadly Bite 272353, Hand of the Adorned 986003, Arcane Thunder Seer 997055, Arcane Thunder 997056, Divine Purpose 965421, Benevolent Crusader 81251, Unbounded Spell Slinger 1568060, Evoker 953308.
+
+**Testing:** nothing recorded yet
+
+### Total Eclipse (965282, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 67b630c | not merged yet | build116 (2026-12-26) | - |
+
+**What the server does (from the code and SQL comments):**
+
+- 502-ignored-damage-bonuses.sql: Five enchants give an ability more damage through two modifier kinds the core ignores (against monsters, against players), so the bonus was missing: Titanic Mutilate (954067, Whirlwind), Total Eclipse (965282, Insect Swarm, Moonfire and Starfall), Ward of Light (977900, Divine Storm), Stormborn (977991, Lightning Shield; its text names no target, so it counts for all) and Storm of Swords (983675, Slam).
 
 **Testing:** nothing recorded yet
 
@@ -3042,7 +3688,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -3056,11 +3702,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-
-**What the pull requests said:**
-
-- #178: Core patch 71: "loses X% less per jump" | The core added X straight onto the jump multiplier (0.8 + 20 = 20.8), so each jump healed or hit about 21 times the last | Read as percentage points (0.8 + 20% = 1.0). Affects Tidal Force (55198, live shaman ability), Overflowing, Transcendental Embrace (1583831), Booming Thunder (965305) and The Water Duke's Stolen Totem. Jump heals/damage from these will be much lower than they are now |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Assumptions:** Its Transcendental Embrace buff (1583832) makes the next Chain Heal lose 20% less per jump (a flat +20 on the jump multiplier); the core added 20 to the 0.8 multiplier, so jumps healed about 21 times the last. Fixed by core patch 71 (PR #178).
 
@@ -3076,7 +3718,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -3089,19 +3731,34 @@ patch or the mechanic when there is a chance.
 
 **Testing:** nothing recorded yet
 
+### Twilight Paragon (1572527, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 1357a3b | not merged yet | none yet | - |
+
+**Testing:** nothing recorded yet
+
 ### Twilight Paragon (977824, Legendary)
 
 **Status:** changed, awaiting in-game test
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Twilight Paragon (977824): direct damage with Smite and Holy Fire, and with Penance against creatures, grants Paragon of Light. Casting Exorcism spends every stack: one Twilight Torment on the target per stack, then Paragon of Darkness for 1 sec per stack.
 - 017-enchant-scripts.sql: Martial Crescendo 84752, Tools of War 84750, Curse of Arugal 982806, Primordial Fury 977717, Ice Lash 977764, Words of Healing 81470, Ambidextrous 977771, Nature's Fervor 965283, Controlled Burn 81407, Eldritch Knight 81116, Disciple of the Tides 274921, Twilight Paragon 977824, Consecrated Strikes 965295, Consecrated Weapon 977848, Titanic Mutilate 954067, Deadly Bite 272353, Hand of the Adorned 986003, Arcane Thunder Seer 997055, Arcane Thunder 997056, Divine Purpose 965421, Benevolent Crusader 81251, Unbounded Spell Slinger 1568060, Evoker 953308.
+
+**What the pull requests said:**
+
+- #805: Twilight Paragon 273752 | Exorcism uses Paragon of Light up, and its stacks still count for that hit and the change of form | 0, 246 |
+- #805: Four new scenarios, all pass on the final build. On the old build, the Wind Slam talent's buff stays, Holy Surge ignores its 6 seconds, and Here Comes The Big One never uses its counter up. That one checks the counter only; the replays show the stronger hit (average Bloodthirst 1,645 before, 1,104 now, 950 without the enchant). The fourth, Twilight Paragon's stacks, fails on the first version of this patch, which used stacks up before the cast.
+- #805: Changelog: fix: [General] Twilight Paragon | Exorcism uses Paragon of Light up. Its stacks still count for the damage and the time as a Paragon of Darkness. [With the next server build]
 
 **Testing:** nothing recorded yet
 
@@ -3111,7 +3768,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -3121,7 +3778,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -3131,7 +3788,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -3141,7 +3798,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -3151,16 +3808,12 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Unrelenting Wrath (965288): each damaging Hunter ability cast (shots included) adds a stack of Unrelenting Assault (once per cast); 10 stacks give a charge of Unrelenting Wrath (12 sec, one at a time: the data does not stack it), which lets you cast Unrelenting Wrath (taught while the enchant is active; needs Bestial Wrath known). Sic 'em: Kill Shot sends your pet's next attack in for extra Physical damage. Frenzy Shot lets your next Kill Shot ignore the target's health (10 sec), and resets Kill Shot's cooldown if the target is below 20% health.
 - Unrelenting Wrath (965288), on Bestial Wrath (19574) and The Beast Within (34471): with the enchant active both last 4 sec longer, and The Beast Within taking effect takes 20 sec off Frenzy Shot's cooldown.
-
-**What the pull requests said:**
-
-- #178: Bestial Assault (272317) | Each damaging Hunter cast (not Auto Shot) stacks; 5 stacks give back an Unrelenting Wrath charge | Reviewed: Auto Shot no longer counts. Old every-attack procs switched off |
 
 **Testing:** nothing recorded yet
 
@@ -3170,7 +3823,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -3185,11 +3838,12 @@ patch or the mechanic when there is a chance.
 
 ### Verdant Convergence (902122, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 6ec355b | not merged yet | none yet | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -3208,18 +3862,19 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Void Eruption (2110122, taught by enchant 1398184): also applies Shadow Word: Pain (the rank for your level) to up to 10 enemies within 10 yards of the target.
 - 029-medium-legendaries-6.sql: Void Eruption (2110122, from 1398184): Shadow Word: Pain on up to 10 nearby enemies.
+- 377-review-batch59.sql: The CoA chain 2110122 (the Legendary enchant 1398184, which a Hero can pick) is a different spell: its rank 1 already has its Shadow Word: Pain spread (029's script) and its Void-Touched buff (data); this file binds the same script to its ranks 2110142-2110148 too. 5.
 
 **Testing:** nothing recorded yet
 
 ### Void Herald: Whispers of the Old Gods (1571327, Legendary)
 
-**Status:** unchanged: working (audit)
+**Status:** unchanged: unverified
 
 **Assumptions:** Fixed through its summon spell 1571328 (script shared with 965445).
 
@@ -3231,7 +3886,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -3241,7 +3896,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -3251,7 +3906,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -3261,7 +3916,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -3280,11 +3935,11 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
-**What the pull requests said:**
+**What the server does (from the code and SQL comments):**
 
-- #178: Core rule gaps** (`enchants/core-rule-gaps.csv`): nine enchants the core handles where one trigger effect has no core rule, so that effect never fires: Blink and you'll miss it! (272185), Whispers of the Old Gods (272950), Victorious Stand (275132), Ursine Frenzy (278460), Whirling Bladestorm (283499), Searing Brand (1118810), Blades of Blood (1590568), plus Searing Flames and Overflow, which our scripts already cover. Not changed yet; to review.
+- 323-review-batch8.sql: The Legendary Whispers (965445) keeps its own Madness (965471) through the summon script, which the paired code change limits to Legendary holders.
 
 **Testing:** nothing recorded yet
 
@@ -3294,7 +3949,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -3309,13 +3964,23 @@ patch or the mechanic when there is a chance.
 
 **Testing:** nothing recorded yet
 
+### Wild Felfire (965315, Legendary)
+
+**Status:** changed on an unmerged branch
+
+| Date | Commit | Pull request | First build with it | Installed on the server |
+|---|---|---|---|---|
+| 2026-12-26 | 161b1a4 | not merged yet | none yet | - |
+
+**Testing:** nothing recorded yet
+
 ### Wind Lash (1760200, Legendary)
 
 **Status:** changed, awaiting in-game test
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -3326,11 +3991,13 @@ patch or the mechanic when there is a chance.
 
 ### Wind Rager (978232, Legendary)
 
-**Status:** changed, awaiting in-game test
+**Status:** changed on an unmerged branch
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
+| 2026-12-26 | 384b488 | not merged yet | none yet | - |
+| 2026-12-26 | dd590c6 | not merged yet | none yet | - |
 
 **Testing:** nothing recorded yet
 
@@ -3340,8 +4007,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
-| 2026-11-18 | 2c8f3d7 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -3356,16 +4022,12 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
 - Wraithweaver: Shadow Orbs (1544910). The orbs themselves are the core's: its rule (effect 2) casts 1544912 on 20% of your Shadow Word: Pain, Devouring Plague and Vampiric Touch damage (the spell's own chance, through the core's proc row), and 1544912 adds a Shadow Orb (1544913, up to 3: Mind Blast +10% per orb). Review 2026-11-18: this used to be a proc script with its own proc row at 100%, which made the core's rule give an orb on every tick, with our own 20% on top; the core's row is back. What the core lacks stays here, outside the proc (the 20% chance would gate it): a Mind Blast hit with 3 orbs spends them and sends a Shadowy Apparition (1544915) that reaches the target 1 sec later and deals 320 (at level 60) + 32% SP Shadow damage to every enemy within 5 yards of it.
 - 038-core-handlers-and-visuals.sql: Wraithweaver: Shadow Orbs (1544910): the orbs are the core's own rule (review 2026-11-18: our proc row here was at 100%, so the core gave an orb on every tick; the core's row is put back below).
-
-**What the pull requests said:**
-
-- #178: Proc rows that changed the core's chance** (`enchants/core-proc-row-replacements.csv`): for six enchants the core runs, our SQL replaced the core's own `spell_proc` row. The core's rule takes its chance from that row (0 = the spell's own chance), so ours at 100% made it fire every time. Soul Erosion (live legendary) empowered Drain Soul on every Unstable Affliction or Curse of Agony tick instead of 8%: ours removed, the core's row restored. Wraithweaver: Shadow Orbs (live legendary) had the same problem: an orb on every damage-over-time tick instead of 20%; the core's row is restored, and our Mind Blast/Shadowy Apparition part moved to a damage hook so the 20% doesn't gate it. Blazing Flame checked: no doubling. Shadow Visions (live legendary): our script added a second Soul Fragment on every Mind Flay tick on top of the core's, so Shadow Visions came twice as fast; ours no longer builds fragments. Overflow: no doubling, but the core only counts the CoA Regrowth and Nourish, so a fill-in now gives stacks for the stock ones. The other four keep the same chance. A later full check against every core proc row (not only the mystic enchant files) found five more: Relentless Reflexes (ours refreshed the buff's duration on every stack, against the text, and hid the core's 4 November script; fixed, core row restored), Blind Rage (core row restored, no change in result), Rush of Blood (both scripts counted Hemorrhages, so the energy came twice; core row restored), Starburst Barrage (the core's filter blocked the Starsurge stack the text names; core row restored plus a Starsurge fill-in), and Hellish Pursuit (core row restored, no change in result). Stormbound Instinct was checked: no doubling.
 
 **Assumptions:** Review 2026-11-18: the orbs are the core's own rule (effect 2 casts 1544912 on Shadow Word: Pain, Devouring Plague or Vampiric Touch damage, covering every learnable version; 1544912 adds a Shadow Orb, 1544913, up to 3; the chance is the spell's own 20% through the core's proc row). File 038 replaced the core's proc row with ours at 100%, so the core gave an orb on every tick, and our own 20% roll added more. The core's row is restored and our orb gain removed. The Mind Blast part (3 orbs spent, Shadowy Apparition after 1 sec, 320 at level 60 + 32% SP to enemies within 5 yards) stays ours, now as a damage hook, since a proc script would be gated by that 20% too. Effect 188 on 1544912 is still unhandled by the core; it isn't needed for the orb.
 
@@ -3379,7 +4041,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **What the server does (from the code and SQL comments):**
 
@@ -3398,7 +4060,7 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet
 
@@ -3408,6 +4070,6 @@ patch or the mechanic when there is a chance.
 
 | Date | Commit | Pull request | First build with it | Installed on the server |
 |---|---|---|---|---|
-| 2026-11-18 | 271f5d8 | #178 Epic batches 1-4 and held-back epics: 61 epic enchants | build53 (2026-11-18) | 2026-11-20 |
+| 2026-12-26 | 7f27748 | #805 Enchant buffs are used up and their limits hold (about 50 enchants and talents) | build116 (2026-12-26) | - |
 
 **Testing:** nothing recorded yet

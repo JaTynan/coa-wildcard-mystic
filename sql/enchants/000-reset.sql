@@ -351,6 +351,8 @@ UPDATE `coa_mystic_enchant_proc` SET `school_mask` = 126, `spells` = '', `requir
     WHERE `enchant_spell` = 277515 AND `effect` = 0 AND `rule` = 0;
 -- The core's Frost Reserve Water Shield rule (file 345 sets its chance to 0), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `chance` = 100 WHERE `enchant_spell` = 282123 AND `effect` = 1 AND `rule` = 0;
+-- The core's Celestial Replenishment rule (file 529: when the Eclipse lands), as the core ships it.
+UPDATE `coa_mystic_enchant_proc` SET `event` = 'cast' WHERE `enchant_spell` = 1574868 AND `effect` = 0 AND `rule` = 0;
 -- The core's Harnessed Energy rule (file 346 sets its chance to 0), as the core ships it.
 UPDATE `coa_mystic_enchant_proc` SET `chance` = 100 WHERE `enchant_spell` = 283730 AND `effect` = 2 AND `rule` = 0;
 -- The core's Ragefire Cleave rules (file 346 adds Fireball and Ignite copies, a stack condition and its spending), as
@@ -407,7 +409,7 @@ INSERT IGNORE INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`
 -- 426, 428, 429, 431, 434, 435, 436, 437, 439, 440, 441, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455,
 -- 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478 and
 -- 479), listed in wcme_owned as core_script.
-DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'spell_rog_glyph_of_backstab', 'spell_rog_nerves_of_steel', 'spell_sha_clearcasting', 'spell_sha_elemental_focus', 'spell_pal_aura_mastery', 'spell_pal_improved_lay_of_hands', 'spell_pal_divine_sacrifice', 'spell_pri_improved_spirit_tap', 'spell_wildcard_opener_consume', 'spell_dru_predatory_strikes', 'spell_hun_glyph_of_arcane_shot', 'spell_ascension_reborn_proc_trigger_spell', 'aura_hero_mage_power_surge_mana_shield', 'spell_mage_magic_absorption', 'aura_wildcard_waking_nightmare', 'spell_dk_death_coil', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
+DELETE `s` FROM `spell_script_names` `s` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'core_script' AND `s`.`ScriptName` IN ('spell_ascension_mystic_enchant_proc', 'spell_wcme_mirage', 'aura_wcme_mirage_return', 'spell_hun_rapid_recuperation_trigger', 'spell_hun_lock_and_load', 'spell_hero_warrior_bloodsurge_bloodthirst', 'spell_ascension_witch_hunter_dark_tonic', 'spell_ascension_tinker_augmentation', 'spell_mage_living_bomb', 'aura_ascension_summoned_effect_tick', 'spell_dk_death_pact', 'spell_dk_chains_of_ice', 'spell_wildcard_deconstruct', 'spell_pal_light_s_beacon', 'spell_rog_glyph_of_backstab', 'spell_rog_nerves_of_steel', 'spell_sha_clearcasting', 'spell_sha_elemental_focus', 'spell_pal_aura_mastery', 'spell_pal_improved_lay_of_hands', 'spell_pal_divine_sacrifice', 'spell_pri_improved_spirit_tap', 'spell_wildcard_opener_consume', 'spell_dru_predatory_strikes', 'spell_hun_glyph_of_arcane_shot', 'spell_ascension_reborn_proc_trigger_spell', 'aura_hero_mage_power_surge_mana_shield', 'spell_mage_magic_absorption', 'aura_wildcard_waking_nightmare', 'spell_dk_death_coil', 'aura_wildcard_blaze', 'spell_sha_thunderstorm', 'spell_ascension_mystic_apply_corruption', 'aura_hero_fire_fire_fireball', 'aura_wildcard_fingers_light_consumption', 'spell_ascension_cultist_gaze_of_cthun_jump', 'aura_wildcard_vindication',
     'aura_ascension_wildcard_bloodbath_damage', 'spell_dru_living_seed', 'spell_ascension_wildcard_frost_spree',
     'spell_pri_divine_hymn',
     'spell_warr_deep_wounds_aura', 'spell_rog_setup', 'spell_gen_proc_from_direct_damage',
@@ -994,6 +996,16 @@ REPLACE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus
 UPDATE `creature_template` SET `name` = 'Hand of Gul''dan', `unit_class` = 1, `family` = 0, `type` = 10,
     `HealthModifier` = 1 WHERE `entry` = 855352;
 UPDATE `creature_template_model` SET `CreatureDisplayID` = 11686 WHERE `CreatureID` = 855352 AND `Idx` = 0;
+-- Rows files 497, 498, 501, 503 and 504 add without listing them in wcme_owned (found 27 Dec): the core's rule script on
+-- our enchants, Raging Momentum's script, Boomer's explosion share and the one-cost-cut-at-a-time group.
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_ascension_mystic_enchant_proc' AND `spell_id` IN (
+    81027, 81126, 81215, 81218, 81273, 81276, 81295, 84451, 84472, 284972, 414032, 414494, 909017, 915286, 949395,
+    949396, 954653, 977785, 977859, 979290, 979292, 979750, 979769, 982395, 982870, 982950, 982963, 983115,
+    983520, 986266, 1194951, 1588582);
+DELETE FROM `spell_script_names` WHERE `spell_id` = 983650 AND `ScriptName` = 'aura_wildcard_raging_momentum';
+DELETE FROM `spell_bonus_data` WHERE `entry` = 81115 AND `comments` LIKE 'WCME:%';
+DELETE FROM `spell_group` WHERE `id` = 2191892;
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` = 2191892;
 DELETE FROM `wcme_owned`;
 -- Core proc row that file 445 replaces (Martial Crescendo 271051), put back as the core ships it.
 INSERT IGNORE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`,
