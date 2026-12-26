@@ -1311,6 +1311,7 @@ TEXTS[986409] = {170: swap('by 100% (50% with', 'by 350% (175% with')}  # Frenzi
 
 # Three texts that named the wrong spell or a broken number (sql/enchants/528-gear-shares-and-ranks.sql).
 TEXTS[1579429] = {170: swap('$1570530m1', '$1579430m1')}  # Kingsbane: the damage of its own ticks
+TEXTS[954048] = {170: swap('$AP*0.0434 + $SP*0.0667', '$AP*0.0282 + $SP*0.0434')}  # Overloaded Froststorm, 65%
 TEXTS[954049] = {170: swap('$AP*0.71 + $SP*0.11', '$AP*0.142 + $SP*0.022')}  # Astral Tempest, a fifth
 TEXTS[92442] = {170: swap_all(('0.0.41', '0.041'), ('0.0.12', '0.012'))}  # Fiery Trail
 TEXTS.update({spell: {170: swap('${$m1+0+$SP*0.075+$AP*0.0488}', '${($m1+$SP*0.075+$AP*0.0488)*6}'),

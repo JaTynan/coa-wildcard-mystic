@@ -196,7 +196,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (1579429, 0, 0, 0.24, 0, 'WCME: Kingsbane, the hit'),
 (1579430, 0, 0, 0, 0.12, 'WCME: Kingsbane, a tick'),
 (84760, 0.2, 0, 0.135, 0, 'WCME: Amal''thazad''s Curse'),
-(954048, 0.0667, 0, 0.0434, 0, 'WCME: Overloaded Froststorm'),
+(954048, 0.0434, 0, 0.0282, 0, 'WCME: Overloaded Froststorm'), -- 65% of its text's shares, James 27 Dec 2026
 (954049, 0.022, 0, 0.142, 0, 'WCME: Astral Tempest'), -- a fifth of its text's shares, James 27 Dec 2026
 (1571470, 0.12, 0, 0, 0, 'WCME: Blessing of Radiance'),
 (1571471, 0, 0.036, 0, 0, 'WCME: Blessing of Mending, a tick'),

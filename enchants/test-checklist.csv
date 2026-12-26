@@ -3003,3 +3003,4 @@ G7,982695,Megafrost,132602,hook,.aura does not swap: use the scroll at the altar
 529,982748,Bone Spear,132609,code,.aura 982748; cast Bone Spear three times,The third cast is refused until a charge comes back,
 529,42951,Conjure Refreshment,,data,.learn 42951; cast it; eat,20 Conjured Mana Berries that restore health and mana,
 528,81479,Astral Tempest,1176052,hook,scroll at the altar; Moonfire and Lightning Bolt until the storm comes,"the storm comes on the tenth cast that hits; it deals about a fifth of before, and more with better gear",
+I9,81122,Overloaded Froststorm,1175939,code,with the enchant on: ten Nature or Frost casts; then a Blizzard,the storm comes on the tenth cast and a Blizzard adds one stack; tooltips say 13% extra damage,

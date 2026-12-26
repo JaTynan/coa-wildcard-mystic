@@ -2196,6 +2196,8 @@ spell,effect,points,roll,per_level,was,group
 951632,2,6,,,4,Weak one rank of a talent
 953241,0,6,,,2,Affected targets
 953298,0,6,,,2,Affected targets
+954046,0,13,,,20,Overloaded Froststorm
+954048,0,,,2.99,1,Overloaded Froststorm
 954049,0,,,0.9,1,Astral Tempest
 954250,0,37,12,0.96,147,Dragon Roar
 954253,0,3,,,50,Dragon Fury
