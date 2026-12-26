@@ -67,9 +67,10 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (983604, 0, 4, 0x200000, 0, 0, 87312, 7, 4, 0, 24, 0, 0, 100, 0, 0);
 
 -- Their scrolls. A card whose scroll is not in item_template stays out of every roll, and some scrolls exist only as
--- an "Ascension Appearance" placeholder made from Item.dbc. A missing scroll is added (owned by us only if the
--- number is free) and a placeholder gets the values its siblings have; a scroll that is already right is left alone.
--- 000-reset takes both back. Five are Worldforged cards, which no scroll gives: file 184 switches those on.
+-- an "Ascension Appearance" placeholder made from Item.dbc. A missing scroll is added and a placeholder gets the
+-- values its siblings have; a scroll that is already right is left alone. 000-reset turns ours into placeholders and
+-- never deletes them, because the server throws away a scroll in a player's bag whose item is gone. Five are
+-- Worldforged cards, which no scroll gives: file 184 switches those on.
 DROP TEMPORARY TABLE IF EXISTS `wcme_hidden_scroll`;
 CREATE TEMPORARY TABLE `wcme_hidden_scroll` (`item` INT UNSIGNED NOT NULL PRIMARY KEY, `name` VARCHAR(255) NOT NULL,
     `display` INT UNSIGNED NOT NULL, `quality` TINYINT UNSIGNED NOT NULL, `spell` INT UNSIGNED NOT NULL);
@@ -123,7 +124,7 @@ INSERT INTO `wcme_hidden_scroll` (`item`, `name`, `display`, `quality`, `spell`)
     (1178760, 'Sword and Thunder', 51793, 4, 979777),
     (1234982, 'Void Teleportation', 137346, 4, 954626);
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`)
-SELECT 'item_template', `s`.`item` FROM `wcme_hidden_scroll` `s`
+SELECT 'item_scroll', `s`.`item` FROM `wcme_hidden_scroll` `s`
 LEFT JOIN `item_template` `i` ON `i`.`entry` = `s`.`item` WHERE `i`.`entry` IS NULL;
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`)
 SELECT 'item_scroll', `s`.`item` FROM `wcme_hidden_scroll` `s`
@@ -132,7 +133,7 @@ INSERT IGNORE INTO `item_template` (`entry`, `class`, `subclass`, `SoundOverride
     `Quality`)
 SELECT `item`, 0, 6, -1, `name`, `display`, `quality` FROM `wcme_hidden_scroll`;
 UPDATE `item_template` `i` JOIN `wcme_hidden_scroll` `s` ON `s`.`item` = `i`.`entry`
-JOIN `wcme_owned` `o` ON `o`.`id` = `i`.`entry` AND `o`.`tbl` IN ('item_template', 'item_scroll')
+JOIN `wcme_owned` `o` ON `o`.`id` = `i`.`entry` AND `o`.`tbl` = 'item_scroll'
 SET `i`.`name` = CONCAT('Mystic Scroll: ', `s`.`name`), `i`.`Quality` = `s`.`quality`, `i`.`Flags` = 134217792,
     `i`.`SellPrice` = 1, `i`.`AllowableClass` = 512, `i`.`AllowableRace` = -1, `i`.`ItemLevel` = 60,
     `i`.`RequiredLevel` = 0, `i`.`stackable` = 1, `i`.`description` = CONCAT('@re:', `s`.`spell`, ':0@');

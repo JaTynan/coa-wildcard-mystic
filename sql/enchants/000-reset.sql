@@ -702,7 +702,8 @@ CREATE TABLE IF NOT EXISTS `wcme_mystic_enchant` (`id` INT UNSIGNED NOT NULL, `s
 DELETE FROM `wcme_mystic_enchant`;
 DELETE `i` FROM `item_template` `i` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'item_template' AND `o`.`id` = `i`.`entry`;
 DELETE `i` FROM `item_dbc` `i` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'item_dbc' AND `o`.`id` = `i`.`ID`;
--- Scrolls that were an "Ascension Appearance" placeholder (file 499), listed in wcme_owned as item_scroll, back to it.
+-- Scrolls file 499 added or named, listed in wcme_owned as item_scroll, back to an "Ascension Appearance" placeholder
+-- (never deleted: the server throws away a scroll in a player's bag whose item is gone).
 UPDATE `item_template` `i` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'item_scroll' AND `o`.`id` = `i`.`entry`
 SET `i`.`name` = CONCAT('Ascension Appearance ', `i`.`entry`), `i`.`Quality` = 4, `i`.`Flags` = 0, `i`.`SellPrice` = 0,
     `i`.`AllowableClass` = -1, `i`.`AllowableRace` = -1, `i`.`ItemLevel` = 1, `i`.`RequiredLevel` = 1,
