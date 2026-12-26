@@ -730,7 +730,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1356344,Lock and Load,Rare,1013968,needs-code,proc on a placeholder,unverified,"review batch 98: own chances, 100% on traps, 6% on trap and Black Arrow damage, 22 sec; no ammo with the build",,417-review-batch98.sql; patches/55-talent-fixes.ps1,,
 1348412,Master Shapeshifter,Rare,1013915,needs-code,proc on a placeholder,unverified,"review batch 85: Moonkin Form now raises all spell damage, Cat Form also spell crit",,403-review-batch85.sql; patches/55-talent-fixes.ps1,,
 1180590,Moon's Wrath,Epic,201515,needs-code,proc on a placeholder,unverified,,,435-review-batch115.sql,,review batch 115: Astral Plasma counts as Starsurge
-983600,Ol' Bloodsurge,Epic,134890,needs-code,proc on a placeholder,unverified,,,433-review-batch113.sql; 499-hidden-enchants.sql,,"review batch 113: counts the elemental Counters; needs build; 26 Dec: effect seen on the test server; scrolls can give it (file 499), not in game"
+983600,Ol' Bloodsurge,Epic,134890,needs-code,proc on a placeholder,unverified,,,433-review-batch113.sql; 499-hidden-enchants.sql; patches/G5-ol-bloodsurge-limits.ps1,,"review batch 113: counts the elemental Counters; needs build; 26 Dec: effect seen on the test server; scrolls can give it (file 499), not in game"
 281411,Overload Mastery,Epic,201922,needs-code,proc on a placeholder,unverified,review batch 89: Lightning Overload hits count,,407-review-batch89.sql; patches/55-talent-fixes.ps1,,
 983475,Party Recuperation,Epic,134867,needs-code,proc on a placeholder,broken,,,,,
 287852,Photosynthesis,Epic,202387,needs-code,proc on a placeholder,unverified,review batch 90: any class's Nature heal over time counts,,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
