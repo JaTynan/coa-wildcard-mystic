@@ -3025,6 +3025,7 @@ J6,902122,Verdant Convergence,133381,data,in Solar Eclipse with Lightning Master
 496,902122,Verdant Convergence,133381,data,"scroll at the altar with Starsurge; read Sunburst's text, then cast it at a dummy without spell power gear","at rank 4 (level 60) a hit is about 440 to 490 before critical hits, as the text says (was about 680 to 720)",
 533,965294,Ice Barrage,1178482,data,cast Frostflame Shock with and without a piece of spell power gear,"the hit grows by 16.5%, each tick by 10% of what you added",
 533,983120,Devour Mind,132649,data,channel Devour Mind with and without a piece of spell power gear,each tick grows by 20% of what you added,
+496,852403,Devour Mind,404863,data,".learn 285139; channel it once on a dummy and let the disease run","a tick every 2 sec for up to 28 sec; its number in the buff text matches the tick on a target without resistance",
 533,982695,Megafrost,132602,data,cast Megafrost with and without a piece of spell power gear,the hit grows by 3% of what you added,
 533,36661,Blood and Guts,,data,"Disembowel an enemy below 20% health, then Execute with others beside it",the explosion adds 65% of attack and spell power,
 533,37471,Bloody Maelstrom,,data,use up 5 stacks of Maelstrom Weapon and then Bloodthirst with several enemies near,the blast adds 50% of attack and spell power,

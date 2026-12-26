@@ -406,6 +406,8 @@ reword_ranks((1589063, 1589065), BUFF, ('($PL*2+$m1)+($AP*0.065)+($SP*0.1)', '($
 # The Epic's own version, which Devouring Plague turns into: all three ticks, with their shares.
 reword_ranks((*range(983121, 983130), 991294), DESCRIPTION,
              ('$S1 Shadow damage over $d', '${(($ppl1+$m1)+($AP*0.13)+($SP*0.2))*3} Shadow damage over $d'))
+reword_ranks((*range(287860, 287869), *range(983121, 983130), 991294, *range(1589066, 1589073)), BUFF,
+             ('Causes $s1 damage', 'Causes ${($ppl1+$m1)+($AP*0.13)+($SP*0.2)} damage'))
 
 # Kingsbane: seven ticks, each with the base damage and the growth of the poison itself.
 for _col in (DESCRIPTION, BUFF):
