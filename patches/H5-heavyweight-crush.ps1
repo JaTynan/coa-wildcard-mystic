@@ -2,8 +2,9 @@
 # attack while at 5 stacks, and an attack gave a stack for each enemy it hit, so in a pack the Crush (977703, 630% weapon
 # damage to everyone in front, always critical) set itself up again at once. Now an attack gives one stack however many
 # enemies it hits, reaching 5 stacks readies one Crush, and only a melee swing (an auto attack, Heroic Strike or Cleave)
-# releases it. A plain auto attack still clears the stacks. No setting. Run by the build from the workspace root, after
-# mystic-enchants-scripts.patch and H4. Throws if an anchor is gone. Listed in CHANGES.md.
+# releases it. A plain auto attack still clears the stacks. The Crush can't crit against
+# players. No setting. Run by the build from the workspace root, after mystic-enchants-scripts.patch and H4. Throws if
+# an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
@@ -59,6 +60,8 @@ Edit-Core $file @'
         {
             full->SetStackAmount(5);
             full->RefreshDuration();
+            if (Aura* ready = owner->GetAura(READY))
+                ready->RefreshDuration();
             return;
         }
         WcmeAddStacks(owner, HEAVYWEIGHT, 1, 0);
@@ -72,3 +75,13 @@ Edit-Core $file @'
     Milliseconds _lastHit = 0ms;
     Milliseconds _readyAt = 0ms;
 '@ 'the Crush of Heavyweight'
+Edit-Core $file @'
+        if (caster->HasAura(911167) && WcmeNamed(info, "Slam") && WcmeIncapacitatedOrImmobilized(target))
+            chance = 100.0f;
+'@ @'
+        if (caster->HasAura(911167) && WcmeNamed(info, "Slam") && WcmeIncapacitatedOrImmobilized(target))
+            chance = 100.0f;
+        // Wildcard (patch H5): Heavyweight's Crush always crits, but never against a player.
+        if (info->Id == 977703 && target->IsPlayer())
+            chance = 0.0f;
+'@ 'no critical Crush against players'
