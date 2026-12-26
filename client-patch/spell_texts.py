@@ -1240,3 +1240,7 @@ TEXTS[965858] = {170: swap('reduced by 3 seconds', 'reduced by 1 second')}  # Ho
 TEXTS[965859] = {column: swap('50% (25% to players)', '25%') for column in (170, 187)}
 TEXTS[966252] = {column: swap('increased by 50%', 'increased by 25%') for column in (170, 187)}
 TEXTS[983843] = {187: swap('$s1% ($s2% vs players)', '$983844s1% ($983844s2% vs players)')}  # each enemy hit gives Divine Power
+
+# Heavyweight's Crush, 26 Dec 2026: the tooltip added one level's growth on top of the number (977703,
+# client-patch/tuning_rows.py), which the buff's text and the server don't.
+TEXTS[977706] = {170: swap('${$977703m1+$977703ppl1}%', '$977703s1%')}
