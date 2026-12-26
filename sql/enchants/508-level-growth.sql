@@ -7,7 +7,7 @@
 -- Replayed on the test server, not tested in game.
 DELETE FROM `wcme_spell_tuning` WHERE `spell` IN
     (271912, 271913, 271914, 271915, 271916, 276013, 276218, 276920, 281696, 283890, 284553, 284644, 284803,
-    284952, 285071, 285079, 285149, 285730, 954637, 986010, 1580666, 1584648, 1589094);
+    285071, 285079, 285149, 285730, 954637, 986010, 1580666, 1584648, 1589094);
 INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level`) VALUES
 (271912, 0, 314, NULL, 2.88), -- Dragon Roar
 (271913, 0, 388, NULL, 2.88),
@@ -24,8 +24,7 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (284644, 0, 25, NULL, 0.8), -- Disease Cloud
 (284803, 1, 52, NULL, 1), -- Earthborer Acid
 (284803, 2, 15, NULL, 1),
-(284952, 0, 70, NULL, 2.89), -- Ragefire Cleave
-(285071, 1, 13, NULL, 2.1), -- Shredding Shot
+(285071, 1, 14, NULL, 2.1), -- Shredding Shot
 (285079, 0, 186, NULL, 4), -- Explosive Entrance
 (285149, 0, 56, NULL, 3), -- Absolute Zero
 (285730, 0, 2, NULL, 0.5), -- Earthen Restoration
