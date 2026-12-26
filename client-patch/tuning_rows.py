@@ -70,6 +70,10 @@ spell,effect,points,roll,per_level,was,group
 25242,0,182,,5.2,140,Slam
 25294,0,48,,,40,Multi-Shot
 25294,1,222,,,100,Multi-Shot
+26679,0,11,21,,9,Deadly Throw
+26803,0,23,21,,19,Deadly Throw
+26804,0,48,21,,39,Deadly Throw
+26805,0,73,21,,59,Deadly Throw
 27019,0,341,,,273,Shots
 27021,0,72,,,60,Multi-Shot
 27021,1,222,,,100,Multi-Shot
@@ -93,6 +97,8 @@ spell,effect,points,roll,per_level,was,group
 47475,0,325,,6.24,250,Slam
 47859,0,1005,,6,670,Death Coil
 47860,0,1185,,7.5,790,Death Coil
+48673,0,100,28,,81,Deadly Throw
+48674,0,155,46,,126,Deadly Throw
 49044,0,503,,,402,Shots
 49045,0,615,,,492,Shots
 49047,0,108,,,90,Multi-Shot
@@ -1113,7 +1119,17 @@ spell,effect,points,roll,per_level,was,group
 272806,0,774,186,27.0,258,Extra hit
 273561,0,165,,,100,Ice Lash
 274174,0,348,32,24,174,Extra hit
+274357,0,59,11,0.353,84,Devil's Ignition
 274370,0,2,,0.78,1,Extra hit
+274397,0,156,27,0.588,223,Devil's Ignition
+274398,0,198,32,0.706,283,Devil's Ignition
+274399,0,214,39,1.529,305,Devil's Ignition
+274400,0,251,42,1.646,359,Devil's Ignition
+274401,0,274,46,1.764,392,Devil's Ignition
+274402,0,329,56,2.352,470,Devil's Ignition
+274403,0,76,14,0.353,109,Devil's Ignition
+274404,0,100,18,0.353,143,Devil's Ignition
+274405,0,102,22,0.47,145,Devil's Ignition
 274590,1,10,,,25,Arcane Gunslinger
 274977,0,139,,1.382,87,Astral Flare
 274991,0,218,,1.843,136,Astral Flare
@@ -1125,6 +1141,13 @@ spell,effect,points,roll,per_level,was,group
 274997,0,942,,3.917,589,Astral Flare
 274998,0,954,,4.608,596,Astral Flare
 274999,0,1139,,5.76,712,Astral Flare
+275320,2,120,,,75,Compound Shot
+275330,2,120,,,75,Compound Shot
+275331,2,120,,,75,Compound Shot
+275332,2,120,,,75,Compound Shot
+275333,2,120,,,75,Compound Shot
+275334,2,120,,,75,Compound Shot
+275335,2,120,,,75,Compound Shot
 275655,1,128,,,80,Serpent Strike
 275663,1,128,,,80,Serpent Strike
 275664,1,128,,,80,Serpent Strike
@@ -1134,6 +1157,19 @@ spell,effect,points,roll,per_level,was,group
 275668,1,128,,,80,Serpent Strike
 275669,1,128,,,80,Serpent Strike
 275675,1,128,,,80,Serpent Strike
+275817,0,35,,0.382,23,Shadow Missiles
+275819,0,47,,0.509,31,Shadow Missiles
+275820,0,72,,0.636,48,Shadow Missiles
+275821,0,147,,0.89,98,Shadow Missiles
+275822,0,107,,0.763,71,Shadow Missiles
+275823,0,192,,1.018,128,Shadow Missiles
+275824,0,233,,1.145,155,Shadow Missiles
+275825,0,267,,1.272,178,Shadow Missiles
+275826,0,306,,1.399,204,Shadow Missiles
+275827,0,330,,1.526,220,Shadow Missiles
+275828,0,356,,1.654,237,Shadow Missiles
+275829,0,407,,1.908,271,Shadow Missiles
+275830,0,458,,2.162,305,Shadow Missiles
 276116,0,375,,,150,Upheaval
 276743,0,138,47,1.976,106,Arctis
 276743,1,13,,,10,Arctis
@@ -1175,6 +1211,13 @@ spell,effect,points,roll,per_level,was,group
 276833,2,228,,,70,Shadow Shot
 276834,0,533,,,164,Shadow Shot
 276834,2,228,,,70,Shadow Shot
+276995,0,48,4,0.448,34,Shadow Mend
+276997,0,80,8,0.717,57,Shadow Mend
+276998,0,123,11,1.075,88,Shadow Mend
+276999,0,178,15,1.523,127,Shadow Mend
+277000,0,245,21,2.061,175,Shadow Mend
+277001,0,335,28,2.688,239,Shadow Mend
+277002,0,455,36,3.405,325,Shadow Mend
 277551,1,112,,,70,Loa's Assault
 277552,1,112,,,70,Loa's Assault
 277878,0,30,,,100,Arcane Crusade
@@ -1317,6 +1360,8 @@ spell,effect,points,roll,per_level,was,group
 284917,0,731,,,562,Oil Dipped Arrow
 284918,0,894,,,688,Oil Dipped Arrow
 284920,0,16,,,12,Bone Toss
+285228,0,9,,0.234,5,Potion Toss
+285228,2,45,13,1.44,25,Potion Toss
 285309,0,150,,3.375,100,Cleric's Light
 285446,0,17,5,0.25,66,Hammerstorm
 285450,0,19,6,0.25,74,Hammerstorm
@@ -1378,12 +1423,44 @@ spell,effect,points,roll,per_level,was,group
 286425,0,105,,,81,Bone Toss
 286426,0,137,,,105,Bone Toss
 286427,0,255,,,196,Bone Toss
+286450,0,13,,0.27,7,Potion Toss
+286450,2,68,23,1.62,38,Potion Toss
+286451,0,23,,0.297,13,Potion Toss
+286451,2,126,36,1.8,70,Potion Toss
+286452,0,32,,0.324,18,Potion Toss
+286452,2,185,45,1.98,103,Potion Toss
+286453,0,41,,0.36,23,Potion Toss
+286453,2,238,58,2.16,132,Potion Toss
+286454,0,47,,0.387,26,Potion Toss
+286454,2,270,63,2.34,150,Potion Toss
+286455,0,58,,0.45,32,Potion Toss
+286455,2,335,72,2.7,186,Potion Toss
+286456,0,63,,0.477,35,Potion Toss
+286456,2,367,77,2.88,204,Potion Toss
+286457,0,65,,0.477,36,Potion Toss
+286457,2,387,83,2.88,215,Potion Toss
+286458,0,68,,0.477,38,Potion Toss
+286458,2,407,86,2.88,226,Potion Toss
+286459,0,94,,0.54,52,Potion Toss
+286459,2,556,95,3.24,309,Potion Toss
+286460,0,101,,0.657,56,Potion Toss
+286460,2,603,104,3.96,335,Potion Toss
+286461,0,142,,0.9,79,Potion Toss
+286461,2,851,126,5.4,473,Potion Toss
+286462,0,162,,0.9,90,Potion Toss
+286462,2,961,140,5.4,534,Potion Toss
 289090,0,90,,,180,Fracture
 289091,0,160,,,320,Fracture
 289092,0,260,,,520,Fracture
 289093,0,380,,,760,Fracture
 289094,0,525,,,1050,Fracture
 289095,0,700,,,1400,Fracture
+289140,0,128,12,2,64,Rocket Launcher
+289141,0,174,14,2.5,87,Rocket Launcher
+289142,0,236,20,3,118,Rocket Launcher
+289143,0,330,32,3.5,165,Rocket Launcher
+289144,0,442,48,4,221,Rocket Launcher
+289145,0,590,48,5,295,Rocket Launcher
 289330,0,43,19,0.8267,27,Snapseed
 289331,0,91,22,1.0133,57,Snapseed
 289332,0,149,29,1.24,93,Snapseed
