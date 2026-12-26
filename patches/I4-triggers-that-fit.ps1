@@ -23,7 +23,6 @@ namespace WcmeI4
 {
 static constexpr uint32 LUNAR_SPIRITS_NEAR = 84536;
 static constexpr uint32 CONTROLLED_TYPHOON = 977725;
-static constexpr uint32 CONTROLLED_TYPHOON_UNCOMMON = 283718;
 static constexpr uint32 FRENZIED_SWIPE = 979107;
 static constexpr uint32 SAVAGE_BARRICADE = 1162610;
 static constexpr uint32 CENTERED = 1587114;
@@ -163,14 +162,21 @@ class spell_wcme_centered_chastise : public SpellScript
     }
 };
 
-// 1587116 - Holy Word: Chastise's damage: every enemy it jumps to gives Centered one more charge.
+// 1587116 - Holy Word: Chastise's damage: only monsters take it, and each one it jumps to adds a charge of Centered.
 class spell_wcme_centered_jump : public SpellScript
 {
     PrepareSpellScript(spell_wcme_centered_jump);
 
+    void SparePlayers(SpellEffIndex effIndex)
+    {
+        if (Unit const* target = GetHitUnit(); target && target->IsControlledByPlayer())
+            PreventHitDefaultEffect(effIndex);
+    }
+
     void AddCharge()
     {
-        if (!GetHitUnit() || GetHitUnit() == GetExplTargetUnit())
+        Unit const* target = GetHitUnit();
+        if (!target || target == GetExplTargetUnit() || target->IsControlledByPlayer())
             return;
         Unit* caster = GetCaster();
         caster->m_Events.AddEventAtOffset([caster]()
@@ -182,6 +188,8 @@ class spell_wcme_centered_jump : public SpellScript
 
     void Register() override
     {
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_centered_jump::SparePlayers, EFFECT_0,
+            SPELL_EFFECT_SCHOOL_DAMAGE);
         AfterHit += SpellHitFn(spell_wcme_centered_jump::AddCharge);
     }
 };
@@ -225,8 +233,7 @@ class spell_wcme_controlled_typhoon : public SpellScript
 
     void NoKnockback(SpellEffIndex effIndex)
     {
-        Unit const* caster = GetCaster();
-        if (caster->HasAura(WcmeI4::CONTROLLED_TYPHOON) || caster->HasAura(WcmeI4::CONTROLLED_TYPHOON_UNCOMMON))
+        if (GetCaster()->HasAura(WcmeI4::CONTROLLED_TYPHOON))
             PreventHitDefaultEffect(effIndex);
     }
 
@@ -254,7 +261,7 @@ class spell_wcme_frenzied_swipe_throat : public SpellScript
     }
 };
 
-// 58914 - Kill Command on the pet, with Frenzied Swipe: each use takes 2 sec off its cooldown.
+// 58914, 1158914 - Kill Command on the pet, with Frenzied Swipe: each use takes 2 sec off its cooldown.
 class spell_wcme_frenzied_swipe_command : public AuraScript
 {
     PrepareAuraScript(spell_wcme_frenzied_swipe_command);
@@ -306,3 +313,14 @@ void AddSC_WcmeEnchantScripts()
     RegisterSpellScript(spell_wcme_savage_barricade);
     new wcme_i4_hooks();
 '@ 'the script list'
+
+$file = 'core/src/server/scripts/Spells/spell_druid.cpp'
+Edit-Core $file @'
+        absorbAmount = uint32(CalculatePct(target->GetTotalAttackPowerValue(BASE_ATTACK), absorbPct));
+        aurEff->SetAmount(0);
+'@ @'
+        absorbAmount = uint32(CalculatePct(target->GetTotalAttackPowerValue(BASE_ATTACK), absorbPct));
+        // Wildcard (patch I4): Savage Barricade's extra charge absorbs a hit too.
+        if (GetCharges() < 2)
+            aurEff->SetAmount(0);
+'@ 'Savage Barricade''s second hit'

@@ -3586,7 +3586,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1590237,Frenzied Growth,Epic,201332,standard,,working (audit),,,,,
 285574,Frenzied Growth,Epic,202222,standard,,working (audit),,,,,
 1181160,Frenzied Slashing,Epic,201599,standard,,unverified,25 Dec: at most once per 10 seconds; needs the build,,patches/G1-enchant-buffs-used-up.ps1,,
-979107,Frenzied Swipe,Epic,132275,teaches-ok,,unverified,,,patches/I4-triggers-that-fit.ps1; 525-triggers-that-fit.sql,,27 Dec: Go for the Throat cuts 2 sec; Kill Command's part not seen; seen on the test server; needs the build
+979107,Frenzied Swipe,Epic,132275,teaches-ok,,unverified,,,patches/I4-triggers-that-fit.ps1; 525-triggers-that-fit.sql,,27 Dec: Go for the Throat cuts 2 sec; Kill Command's part (both versions) not seen; seen on the test server; needs the build
 919621,Frenzy,Rare,1175793,standard,,working (audit),,,,,
 964994,Frenzyheart Fury,Uncommon,1175902,standard,,working (audit),,,,,
 84681,Frigid Crusader,Epic,1176213,standard,,unverified,,,501-cost-enchants.sql,,"26 Dec: nothing set it off, built; free ability seen on the test server"
@@ -5396,7 +5396,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 288930,Sanguine Pressure,Uncommon,404431,standard,,working (audit),,,,,
 274423,Sanguine Strikes,Epic,201068,standard,,working (audit),,,,,
 288825,Saronite Phalanx,Uncommon,404424,standard,,unverified,"review batch 52: the buff now reaches Shield Slam and Shield of Righteousness as well as Rune Strike; with the build dodges and blocks also restore a Bone Shield charge, never above its maximum",,370-review-batch52.sql; patches/55-talent-fixes.ps1,,
-1162610,Savage Barricade,Epic,200817,standard,,unverified,,,patches/I4-triggers-that-fit.ps1; 525-triggers-that-fit.sql,,"27 Dec: one more charge on Savage Defense, no second shield; seen on the test server; needs the build"
+1162610,Savage Barricade,Epic,200817,standard,,unverified,,,patches/I4-triggers-that-fit.ps1; 525-triggers-that-fit.sql,,"27 Dec: Savage Defense absorbs two hits, no second shield; seen on the test server; needs the build"
 852214,Savage Blade,Rare,404674,teaches-ok,,working (audit),,,,,
 1180330,Savage Frenzy,Epic,201429,standard,,working (audit),,,,,
 916998,Savage Fury,Rare,1175749,standard,,working (audit),,,,,

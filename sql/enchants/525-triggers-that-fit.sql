@@ -7,16 +7,16 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
     ('core_script', 990016), ('core_script', 1180780), ('core_script', 1186362), ('core_script', 1312867),
     ('core_script', 1313048), ('core_script', 1314071), ('spell_bonus_data', 990017), ('spell_bonus_data', 1117940),
     ('spell_dbc', 284333), ('spell_dbc', 854149), ('spell_dbc', 979741), ('spell_dbc', 1162610), ('spell_dbc',
-    1586965), ('spell_proc', 84535), ('spell_proc', 854149), ('spell_proc', 901025), ('spell_proc', 977725),
-    ('spell_proc', 977727), ('spell_proc', 979164), ('spell_proc', 982968), ('spell_proc', 982969), ('spell_proc',
-    982970), ('spell_proc', 983220), ('spell_proc', 990016), ('spell_proc', 1180780), ('spell_proc', 1186362),
+    1586965), ('spell_proc', 84535), ('spell_proc', 854149), ('spell_proc', 977725), ('spell_proc', 977727),
+    ('spell_proc', 979164), ('spell_proc', 982968), ('spell_proc', 982969), ('spell_proc', 982970), ('spell_proc',
+    983220), ('spell_proc', 990016), ('spell_proc', 1158914), ('spell_proc', 1180780), ('spell_proc', 1186362),
     ('spell_proc', 1312358), ('spell_proc', 1312867), ('spell_proc', 1313002), ('spell_proc', 1313048),
     ('spell_proc', 1314071), ('spell_proc', 1316492), ('spell_proc', 1326016), ('spell_proc', 1334954),
     ('spell_proc', 1361346), ('spell_proc', 1585123), ('spell_proc', 1587114), ('spell_proc', 1587115);
 
 DELETE FROM `spell_proc` WHERE `SpellId` IN
     (1334954, 1313002, 1326016, 1316492, 1312867, 1313048, 1312358, 1361346, 1314071, 1585123, 1587114, 1587115,
-    977727, 84535, 982968, 982969, 982970, 1180780, 977725, 983220, 979164, 854149, 990016, 1186362, 901025);
+    977727, 84535, 982968, 982969, 982970, 1180780, 1158914, 977725, 983220, 979164, 854149, 990016, 1186362);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
     `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
@@ -38,13 +38,13 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (982969, 0, 11, 0x80000003, 0x2000, 0x20000000, 0x222a0, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 1),
 (982970, 0, 3, 0x2e0, 0x100000, 0x2000020, 0x222a0, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 1),
 (1180780, 0, 0, 0x0, 0x0, 0x0, 0x2, 0x0, 0x0, 0x0, 0x2, 0, 0, 100, 0, 0),
+(1158914, 0, 9, 0x0, 0x10000000, 0x0, 0x51110, 0x1, 0x2, 0x0, 0x0, 0, 0, 100, 0, 1),
 (977725, 0, 0, 0x0, 0x0, 0x0, 0x55550, 0x7, 0x1, 0x0, 0x2, 0, 0, 100, 0, 0),
 (983220, 0, 0, 0x0, 0x0, 0x0, 0x15550, 0x7, 0x1, 0x0, 0x0, 0, 0, 0, 0, 0),
 (979164, 0, 0, 0x0, 0x0, 0x0, 0x55550, 0x7, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0),
 (854149, 0, 6, 0x200, 0x0, 0x0, 0x4000, 0x7, 0x1, 0x0, 0x8, 0, 0, 100, 0, 1),
 (990016, 0, 0, 0x0, 0x0, 0x0, 0x55550, 0x7, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0),
-(1186362, 0, 0, 0x0, 0x0, 0x0, 0x55550, 0x7, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0),
-(901025, 1, 0, 0x0, 0x0, 0x0, 0x10, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0);
+(1186362, 0, 0, 0x0, 0x0, 0x0, 0x55550, 0x7, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0);
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_warr_deep_wounds_aura' AND `spell_id` IN
     (1312867);
@@ -133,16 +133,20 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (9930993, 'spell_wcme_twilight_reaper_bolt');
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_frenzied_swipe_throat' AND `spell_id` IN
-    (34952, 34953, 1134953);
+    (34952, 34953, 1134952, 1134953, 1234952, 1234953);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (34952, 'spell_wcme_frenzied_swipe_throat'),
 (34953, 'spell_wcme_frenzied_swipe_throat'),
-(1134953, 'spell_wcme_frenzied_swipe_throat');
+(1134952, 'spell_wcme_frenzied_swipe_throat'),
+(1134953, 'spell_wcme_frenzied_swipe_throat'),
+(1234952, 'spell_wcme_frenzied_swipe_throat'),
+(1234953, 'spell_wcme_frenzied_swipe_throat');
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_frenzied_swipe_command' AND `spell_id` IN
-    (58914);
+    (58914, 1158914);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
-(58914, 'spell_wcme_frenzied_swipe_command');
+(58914, 'spell_wcme_frenzied_swipe_command'),
+(1158914, 'spell_wcme_frenzied_swipe_command');
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_controlled_typhoon' AND `spell_id` IN
     (53227, 61387, 61388, 61390, 61391, 61412, 661391, 820006, 1153227, 1161387, 1161388, 1161390, 1161391, 1261391);
