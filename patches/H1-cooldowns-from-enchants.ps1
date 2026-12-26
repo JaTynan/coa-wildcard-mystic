@@ -23,13 +23,15 @@ Edit-Core $file @'
             sScriptMgr->OnPlayerSpellCooldownCalculated(this, spellInfo, spell, uint32(rec));
 
         // Wildcard (patch H1): an ability without a cooldown gets the one an enchant or talent gives it (Storm of
-        // Swords: Slam, 14 sec), on every rank you know.
-        if (spell && !itemId && !rec && !catrec && !spellInfo->MaxCharges && HasSpell(spellInfo->Id))
+        // Swords: Slam, 14 sec), on every rank you know. The rank cast may be one you don't (a buff on a low-level
+        // friend).
+        if (spell && !itemId && !rec && !catrec && !spellInfo->MaxCharges)
         {
             int32 added = 0;
             ApplySpellMod(spellInfo->Id, SPELLMOD_COOLDOWN, added, spell);
             if (added > 0)
             {
+                bool started = false;
                 for (SpellInfo const* rank = spellInfo->GetFirstRankSpell(); rank; rank = rank->GetNextRankSpell())
                     if (HasSpell(rank->Id))
                     {
@@ -37,8 +39,10 @@ Edit-Core $file @'
                         WorldPacket data;
                         BuildCooldownPacket(data, SPELL_COOLDOWN_FLAG_NONE, rank->Id, uint32(added));
                         SendDirectMessage(&data);
+                        started = true;
                     }
-                return;
+                if (started)
+                    return;
             }
         }
 '@ 'the cooldown an ability gets from an enchant'
@@ -117,6 +121,8 @@ class spell_wcme_bloodletting : public AuraScript
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         Unit* target = eventInfo.GetActionTarget();
+        if (WcmeNamed(eventInfo.GetSpellInfo(), "Razorvine")) // Razorlash's own bleed shares Rupture's class flag
+            return false;
         return target && target != GetTarget() && target->IsAlive() &&
             target->GetAuraEffect(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_WARRIOR, 0x20, 0, 0,
                 GetTarget()->GetGUID()) &&
