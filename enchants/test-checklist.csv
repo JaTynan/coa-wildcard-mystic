@@ -2996,3 +2996,4 @@ G7,982695,Megafrost,132602,hook,.aura does not swap: use the scroll at the altar
 528,965503,Spell Slinger,1178529,hook,scroll at the altar; cast until Clearcasting is used,Arcane Burst hits much harder than before,
 528,1398204,Dispatch,200102,hook,scroll at the altar; Dispatch with and without a spell power item,spell power no longer adds much,
 528,986033,Prayer of Preservation,1178927,hook,scroll at the altar; Prayer of Preservation,"each tick heals less than before, as its text says",
+528,81479,Astral Tempest,1176052,hook,scroll at the altar; Moonfire and Lightning Bolt until the storm comes,"the storm hits for about a fifth of before, and more with better gear",
