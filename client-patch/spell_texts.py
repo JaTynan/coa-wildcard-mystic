@@ -1152,3 +1152,16 @@ for power, edits in {781000: [('Grants 10', 'Grants 20'), ('${1*$PL}', '${2*$PL}
             client_text = replace_once(client_text, old, new)
         return client_text
     TEXTS[power] = {170: doubled}
+
+# Faults the test-server sweep confirmed, 26 Dec 2026. Server side: sql/enchants/497-confirmed-faults.sql.
+# Conduit: ranks 2 to 11 named rank 1's damage.
+TEXTS.update({spell: {col: swap('$278407m1+$278407ppl1', f'${hit}m1+${hit}ppl1') for col in (170, 187)}
+    for spell, hit in zip(range(278597, 278607), range(278482, 278492))})
+# Their text gave every tick the share of the whole channel.
+TEXTS.update({spell: {170: swap('$sp*1.44+$ap*0.93', '$sp*0.144+$ap*0.093')}
+    for spell in (902186, *range(902205, 902210))})  # Beam of Hatred
+TEXTS[984513] = {170: swap('0.7475*$AP+1.15*$SP*5', '0.1495*$AP+0.23*$SP')}  # Ray of Frost
+TEXTS[84675] = {170: swap('have a chance', 'have a 15% chance')}  # Enforcer
+# Viper Sting deals no damage: these raise the mana it drains.
+TEXTS[90496] = {170: 'Your Viper Sting drains 2% more mana.'}
+TEXTS[90497] = {170: 'Your Viper Sting drains 3% more mana.'}
