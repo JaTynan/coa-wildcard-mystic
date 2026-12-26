@@ -31,8 +31,7 @@ constexpr uint32 WcmeDarkParagonLight = 1572528;
 constexpr uint32 WcmeDarkParagonDarkness = 1572531;
 constexpr uint32 WcmeDarkParagonTorment = 1572532;
 
-std::unordered_map<ObjectGuid, uint32> WcmeTormentPct;      // caster: percent of the next Twilight Torment
-std::unordered_map<ObjectGuid, std::vector<WcmeGonkShard>> WcmeLoaShards;
+thread_local uint32 WcmeTormentPct = 0;     // percent added to the Twilight Torment cast right now
 
 void WcmeKeepAura(Unit* owner, uint32 spellId, bool active)
 {
@@ -240,6 +239,7 @@ class spell_wcme_loas_assault : public AuraScript
     static constexpr uint32 FREE_SLAM = 902146;
 
     uint8 _picked = 0;
+    std::vector<WcmeGonkShard> _shards;
 
     void CalcPeriod(AuraEffect const* /*aurEff*/, bool& isPeriodic, int32& amplitude)
     {
@@ -249,19 +249,15 @@ class spell_wcme_loas_assault : public AuraScript
 
     void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
-        WcmeLoaShards.erase(GetTarget()->GetGUID());
         GetTarget()->RemoveAurasDueToSpell(FREE_SLAM);
     }
 
     void HandleTick(AuraEffect const* /*aurEff*/)
     {
         Unit* owner = GetTarget();
-        auto shards = WcmeLoaShards.find(owner->GetGUID());
-        if (shards == WcmeLoaShards.end())
-            return;
         TimePoint const now = GameTime::Now();
         uint8 reached = 0;
-        std::erase_if(shards->second, [&](WcmeGonkShard const& shard)
+        std::erase_if(_shards, [&](WcmeGonkShard const& shard)
         {
             if (now >= shard.until || shard.map != owner->GetMapId())
                 return true;
@@ -270,8 +266,6 @@ class spell_wcme_loas_assault : public AuraScript
             ++reached;
             return true;
         });
-        if (shards->second.empty())
-            WcmeLoaShards.erase(shards);
         for (; reached; --reached)
         {
             owner->CastSpell(owner, GONK_SPEED, true);
@@ -295,7 +289,7 @@ class spell_wcme_loas_assault : public AuraScript
         Unit* owner = GetTarget();
         Position spot = owner->GetPosition();
         owner->MovePositionToFirstCollision(spot, frand(4.0f, 7.0f), frand(0.0f, 2.0f * float(M_PI)));
-        WcmeLoaShards[owner->GetGUID()].push_back({ owner->GetMapId(), spot, GameTime::Now() + 15s });
+        _shards.push_back({ owner->GetMapId(), spot, GameTime::Now() + 15s });
         if (SpellInfo const* visual = sSpellMgr->GetSpellInfo(GONK_VISUAL))
         {
             SpellCastTargets targets;
@@ -686,10 +680,10 @@ class spell_wcme_dark_paragon : public AuraScript
             Aura* light = owner->GetAura(WcmeDarkParagonLight);
             uint8 const stacks = light->GetStackAmount();
             SpellInfo const* info = light->GetSpellInfo();
-            WcmeTormentPct[owner->GetGUID()] = info->Effects[EFFECT_2].CalcValue() * stacks;
+            WcmeTormentPct = info->Effects[EFFECT_2].CalcValue() * stacks;
             owner->RemoveAurasDueToSpell(WcmeDarkParagonLight);
             owner->CastSpell(target, WcmeDarkParagonTorment, true);
-            WcmeTormentPct.erase(owner->GetGUID());
+            WcmeTormentPct = 0;
             owner->CastSpell(owner, WcmeDarkParagonDarkness, true);
             if (Aura* darkness = owner->GetAura(WcmeDarkParagonDarkness))
             {
@@ -738,16 +732,14 @@ class spell_wcme_dark_paragon_torment : public SpellScript
 {
     PrepareSpellScript(spell_wcme_dark_paragon_torment);
 
-    void Raise(SpellEffIndex /*effIndex*/)
+    void Raise()
     {
-        if (auto pct = WcmeTormentPct.find(GetCaster()->GetGUID()); pct != WcmeTormentPct.end())
-            SetHitDamage(GetHitDamage() + int32(CalculatePct(int64(GetHitDamage()), pct->second)));
+        SetHitDamage(GetHitDamage() + int32(CalculatePct(int64(GetHitDamage()), WcmeTormentPct)));
     }
 
     void Register() override
     {
-        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_dark_paragon_torment::Raise, EFFECT_0,
-            SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnHit += SpellHitFn(spell_wcme_dark_paragon_torment::Raise);
     }
 };
 
@@ -834,19 +826,25 @@ class spell_wcme_chimeric_fire_shot : public SpellScript
 {
     PrepareSpellScript(spell_wcme_chimeric_fire_shot);
 
-    void LessOnPlayers(SpellEffIndex /*effIndex*/)
+    uint8 _stacks = 0;      // while the shot is fired; the hit is dealt when it lands
+
+    void Count(SpellEffIndex /*effIndex*/)
     {
-        Aura const* fire = GetCaster()->GetAura(985232);
-        if (!fire || !GetHitUnit() || !GetHitUnit()->IsControlledByPlayer())
-            return;
-        int64 const stacks = fire->GetStackAmount();
-        SetHitDamage(int32(int64(GetHitDamage()) * (100 + 10 * stacks) / (100 + 25 * stacks)));
+        if (Aura const* fire = GetCaster()->GetAura(985232))
+            _stacks = fire->GetStackAmount();
+    }
+
+    void LessOnPlayers()
+    {
+        if (_stacks && GetHitUnit() && GetHitUnit()->IsControlledByPlayer())
+            SetHitDamage(int32(int64(GetHitDamage()) * (100 + 10 * _stacks) / (100 + 25 * _stacks)));
     }
 
     void Register() override
     {
-        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_chimeric_fire_shot::LessOnPlayers, EFFECT_2,
+        OnEffectLaunchTarget += SpellEffectFn(spell_wcme_chimeric_fire_shot::Count, EFFECT_2,
             SPELL_EFFECT_WEAPON_PERCENT_DAMAGE);
+        OnHit += SpellHitFn(spell_wcme_chimeric_fire_shot::LessOnPlayers);
     }
 };
 

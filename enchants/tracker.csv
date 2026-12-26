@@ -6140,7 +6140,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 998840,Twilight Eruption,Epic,404185,standard,,working (audit),,,,,
 273752,Twilight Paragon,Epic,200991,standard,,unverified,"25 Dec: Exorcism uses Paragon of Light up, after its damage and duration have counted the stacks; needs the build",,439-review-batch119.sql; patches/G1-enchant-buffs-used-up.ps1,,review batch 119: counts Exorcist's Slash and the Reborn Exorcism
 977824,Twilight Paragon,Legendary,1178637,standard,,unverified,,,439-review-batch119.sql,,review batch 119: counts Exorcist's Slash (build)
-1572527,Twilight Paragon,Legendary,200776,standard,,unverified,,,patches/I3-nine-scripted-enchants.ps1; 524-nine-scripted-enchants.sql,,26 Dec: Shadow Word: Death uses up Paragon of Light and brings Paragon of Darkness; seen on the test server; needs the build
+1572527,Twilight Paragon,Legendary,200776,standard,,unverified,,,patches/I3-nine-scripted-enchants.ps1; 524-nine-scripted-enchants.sql,,26 Dec: Shadow Word: Death uses up Paragon of Light (Twilight Torment 50% stronger a stack) and brings Paragon of Darkness; seen on the test server; needs the build
 1180780,Twilight Reaper,Epic,201544,standard,,unverified,,,patches/I4-triggers-that-fit.ps1; 525-triggers-that-fit.sql,,27 Dec: Shadow Trance makes Shadow Bolt free and heal; kills give it; seen on the test server; needs the build
 852342,Twilight Shock,Rare,404802,teaches-ok,,working (audit),,,,,
 947586,Twin Disciplines,Rare,1175878,standard,,working (audit),,,,,
