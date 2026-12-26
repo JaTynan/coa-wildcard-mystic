@@ -1,0 +1,105 @@
+-- The last abilities found that did nothing (27 Dec 2026).
+-- 1. Raging Zephyr (280325): its creature 280328 did not exist, so nothing pulled anyone. A copy of the CoA zephyr.
+-- 2. Bone Spear (982748): physical melee abilities have a 15% chance to give a charge back.
+-- 3. Celestial Replenishment (talent 275263, enchant 1574868): an Eclipse is cast by another aura, and such casts have
+--    no cast event, so the mana never came. It listens for the Eclipse landing now.
+-- 4. The Hero's Frost Wyrm (280740), the Tentacles of the Old Gods (Whispers of the Old Gods, Leap of the Old Gods, Void
+--    Herald and the other enchants that call them) and Mirage's copy (280452): their creatures did not exist.
+-- 5. Conjure Refreshment ranks 1 and 2 made empty placeholder items: they are a food and drink for level 40 and 55 now.
+-- 1, 2 and 4 need patches/I8-last-silent-pieces.ps1 (the zephyr's behaviour, Bone Spear's 2 charges, the breath, the strikes); until then the
+-- creatures go away at once and Bone Spear can be used freely, as before. Safe to run again. Tried on the test
+-- server, not tested in game.
+DROP TEMPORARY TABLE IF EXISTS `wcme_new_creature`;
+CREATE TEMPORARY TABLE `wcme_new_creature` (`id` INT NOT NULL PRIMARY KEY, `source` INT NOT NULL, `name` VARCHAR(64) NOT NULL);
+INSERT INTO `wcme_new_creature` VALUES
+(280328, 4078281, 'Raging Zephyr'),
+(280741, 50177, 'Frost Wyrm'),
+(280452, 840000, 'Mirage'),
+(965447, 50272, 'Tentacle of the Old Gods'),
+(965446, 50272, 'Tentacle of the Old Gods'),
+(764719, 50272, 'Tentacle of the Old Gods'),
+(1165447, 50272, 'Tentacle of the Old Gods'),
+(11965447, 50272, 'Tentacle of the Old Gods');
+DELETE FROM `wcme_new_creature` WHERE `id` IN (SELECT `entry` FROM `creature_template`);
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) SELECT 'creature_template', `id` FROM `wcme_new_creature`;
+
+DROP TEMPORARY TABLE IF EXISTS `wcme_tmp_creature`;
+CREATE TEMPORARY TABLE `wcme_tmp_creature` SELECT `n`.`id` AS `new_id`, `n`.`name` AS `new_name`, `t`.*
+    FROM `wcme_new_creature` `n` JOIN `creature_template` `t` ON `t`.`entry` = `n`.`source`;
+UPDATE `wcme_tmp_creature` SET `entry` = `new_id`, `name` = `new_name`, `ScriptName` = 'npc_ascension_summoned_effect';
+ALTER TABLE `wcme_tmp_creature` DROP COLUMN `new_id`, DROP COLUMN `new_name`;
+INSERT IGNORE INTO `creature_template` SELECT * FROM `wcme_tmp_creature`;
+DROP TEMPORARY TABLE `wcme_tmp_creature`;
+
+DROP TEMPORARY TABLE IF EXISTS `wcme_tmp_creature_model`;
+CREATE TEMPORARY TABLE `wcme_tmp_creature_model` SELECT `n`.`id` AS `new_id`, `m`.*
+    FROM `wcme_new_creature` `n` JOIN `creature_template_model` `m` ON `m`.`CreatureID` = `n`.`source`;
+UPDATE `wcme_tmp_creature_model` SET `CreatureID` = `new_id`;
+ALTER TABLE `wcme_tmp_creature_model` DROP COLUMN `new_id`;
+INSERT IGNORE INTO `creature_template_model` SELECT * FROM `wcme_tmp_creature_model`;
+DROP TEMPORARY TABLE `wcme_tmp_creature_model`;
+DROP TEMPORARY TABLE `wcme_new_creature`;
+
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
+    ('core_script', 280325), ('core_script', 982748), ('spell_proc', 982748), ('core_script', 280740),
+    ('core_script', 280451), ('core_script', 280454), ('core_script', 272951), ('core_script', 284809),
+    ('core_script', 965446), ('core_script', 992728), ('core_script', 1588181), ('core_script', 1571328),
+    ('core_script', 3571328);
+DELETE FROM `spell_script_names` WHERE (`spell_id` IN (280325, 280740, 280451, 272951, 284809, 965446,
+    992728, 1588181, 1571328, 3571328) AND `ScriptName` = 'spell_ascension_summoned_effect_summon')
+    OR (`spell_id` = 982748 AND `ScriptName` = 'spell_ascension_mystic_enchant_proc')
+    OR (`spell_id` = 280451 AND `ScriptName` = 'spell_wcme_mirage')
+    OR (`spell_id` = 280454 AND `ScriptName` = 'aura_wcme_mirage_return');
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(280325, 'spell_ascension_summoned_effect_summon'),
+(280740, 'spell_ascension_summoned_effect_summon'),
+(280451, 'spell_ascension_summoned_effect_summon'),
+(280451, 'spell_wcme_mirage'),
+(280454, 'aura_wcme_mirage_return'),
+(272951, 'spell_ascension_summoned_effect_summon'),
+(284809, 'spell_ascension_summoned_effect_summon'),
+(965446, 'spell_ascension_summoned_effect_summon'),
+(992728, 'spell_ascension_summoned_effect_summon'),
+(1588181, 'spell_ascension_summoned_effect_summon'),
+(1571328, 'spell_ascension_summoned_effect_summon'),
+(3571328, 'spell_ascension_summoned_effect_summon'),
+(982748, 'spell_ascension_mystic_enchant_proc');
+
+DELETE FROM `coa_mystic_enchant_proc` WHERE `enchant_spell` = 982748 AND `comment` LIKE 'WCME:%';
+INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
+    `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`,
+    `chance_per_combo`, `comment`) VALUES
+(982748, 1, 0, 'direct_damage', 1, '', 15, 0, '', '', 'melee_ability', '', '1588351', 0, 0,
+    'WCME: Bone Spear: a physical melee ability gives a charge back');
+DELETE FROM `spell_proc` WHERE `SpellId` = 982748;
+INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
+    `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`,
+    `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
+(982748, 0, 0, 0, 0, 0, 16, 1, 2, 0, 0, 0, 0, 100, 0, 0);
+
+UPDATE `coa_mystic_enchant_proc` SET `event` = 'hit' WHERE `enchant_spell` IN (275263, 1574868) AND `effect` = 0
+    AND `rule` = 0;
+
+UPDATE `item_template` `i` JOIN `item_template` `s` ON `s`.`entry` = 43518
+SET `i`.`name` = IF(`i`.`entry` = 8096, 'Conjured Mana Berries', 'Conjured Mana Chips'), `i`.`class` = `s`.`class`,
+    `i`.`subclass` = `s`.`subclass`, `i`.`displayid` = `s`.`displayid`, `i`.`Quality` = `s`.`Quality`,
+    `i`.`Flags` = `s`.`Flags`, `i`.`ItemLevel` = IF(`i`.`entry` = 8096, 45, 65),
+    `i`.`RequiredLevel` = IF(`i`.`entry` = 8096, 40, 55), `i`.`stackable` = `s`.`stackable`,
+    `i`.`spellid_1` = IF(`i`.`entry` = 8096, 44671, 44672), `i`.`spelltrigger_1` = `s`.`spelltrigger_1`,
+    `i`.`spellcharges_1` = `s`.`spellcharges_1`, `i`.`spellcategory_1` = `s`.`spellcategory_1`,
+    `i`.`spellcooldown_1` = `s`.`spellcooldown_1`, `i`.`spellcategorycooldown_1` = `s`.`spellcategorycooldown_1`,
+    `i`.`bonding` = `s`.`bonding`, `i`.`Material` = `s`.`Material`, `i`.`FoodType` = `s`.`FoodType`,
+    `i`.`AllowableClass` = -1, `i`.`AllowableRace` = -1
+WHERE `i`.`entry` IN (8096, 8097);
+
+-- The breath of the Frost Wyrm (the client's own helper of the name, made to deal damage) and the strike of a Tentacle.
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
+    ('spell_dbc', 280744), ('spell_dbc', 1195013), ('spell_bonus_data', 280744), ('spell_bonus_data', 1195013);
+DELETE FROM `spell_dbc` WHERE `ID` IN (280744, 1195013);
+INSERT INTO `spell_dbc` VALUES
+(280744, 0, 0, 0, 150994960, 136, 4, 33554432, 128, 425992, 4096, 33554432, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 524288, 0, 0, 101, 0, 80, 30, 30, 0, 0, 0, 0, 0, 0, 13, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 2, 0, 0, 1, 1, 1, 5.0, 0.0, 0.0, 149, -1, -1, 0, 0, 0, 22, 0, 0, 15, 0, 0, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24695, 0, 50, 'Frost Wyrm Breath', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 1.0, 0.0, 0.0, 0, 0),
+(1195013, 0, 0, 0, 0, 0, 1073741824, 0, 128, 0, 0, 33554432, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 80, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 2, 0, 0, 1, 0, 1, 1.0, 0.0, 0.0, 4, 0, -1, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 646464, 0, 25206, 0, 50, 'Tentacle of C''Thun', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1.0, 0.0, 1.0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 0.0, 0.0, 0.0, 182, 0);
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (280744, 1195013);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(280744, 0.25, 0, 0.16, 0, 'WCME: Frost Wyrm, a breath'),
+(1195013, 0.08, 0, 0.03, 0, 'WCME: Tentacle of the Old Gods, a strike');
