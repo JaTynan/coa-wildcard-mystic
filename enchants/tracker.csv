@@ -2459,7 +2459,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1589331,Charged Tides,Epic,201311,standard,,unverified,,,436-review-batch116.sql,,"review batch 116: stacks are used up, monsters only, original spells count"
 81310,Charged Up,Epic,1176005,standard,,unverified,,,459-review-batch139.sql,,"review batch 139: review batch 139: refreshes your Explosive Shot, every rank with the build"
 852235,Charred Bite,Rare,404695,teaches-ok,,working (audit),,,,,
-1589486,Chasin' the Rush,Legendary,201002,scripted,,working (audit),,,,,
+1589486,Chasin' the Rush,Legendary,201002,scripted,,unverified,,,540-trigger-versions.sql,,"27 Dec: every finishing move counts, not only the rogue's; measured on the test server"
 983553,Chasin' the Rush,Epic,100088,standard,,unverified,,,471-review-batch151.sql; 540-trigger-versions.sql,,"review batch 151: batch 151: 3% per combo point for rogue and druid finishers, 15% attack speed during Adrenaline Rush; 27 Dec: Roll the Bones counts"
 274465,Chasing the Flames,Epic,201077,standard,,working (audit),,,,,
 84546,Chiaroscuro,Rare,1176129,standard,,working (audit),,,,,
