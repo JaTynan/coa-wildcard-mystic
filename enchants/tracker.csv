@@ -776,7 +776,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 850194,Build: Firepot Drone,Epic,405024,teaches-needs-code,teaches a broken spell,unverified,"teaches 289190, which works for a Hero since review batch 15 (+ charges, finish); needs the build and client patch",,332-review-batch15.sql; 334-review-batch15-finish.sql; patches/55-talent-fixes.ps1,,
 850193,Build: Spider Bomb,Epic,405023,teaches-needs-code,teaches a broken spell,working (audit),25 Dec: no level damage on top of the finished amount (patch F9),,patches/F9-level-added-twice.ps1,,"27 Dec: data and code read, no fault found; its effect not seen in a test"
 852159,Burning Execution,Rare,404619,teaches-needs-code,teaches a broken spell,broken,,,,,
-1398212,Burning Rush,Artifact,200112,teaches-needs-code,teaches a broken spell,broken,held in review batch 21: Fire-while-moving needs a client patch design; the health drain is not built,,,,
+1398212,Burning Rush,Artifact,200112,teaches-ok,,unverified,,,patches/J2-burning-rush.ps1; 532-burning-rush.sql,,27 Dec: the ability it teaches (2304806) takes 3% of your maximum health every second; seen on the test server; needs the build
 986100,Calibrate Aim,Epic,132663,teaches-needs-code,teaches a broken spell,unverified,review batch 73: a Shot started in the middle third of the channel gives Calibrated; the gauge climbs again (needs the build),,391-review-batch73.sql,,
 852313,Call Fungarians,Rare,404773,teaches-needs-code,teaches a broken spell,working (audit),,,,,27 Dec: its effect was seen on the test server (sweep of 26 Dec); no fault found
 850125,Celestial Form,Epic,405079,teaches-needs-code,teaches a broken spell,working (audit),,,,,"27 Dec: data and code read, no fault found; its effect not seen in a test"
