@@ -3,27 +3,28 @@
 -- Too strong before: Disease Cloud (each tick took 100% of spell power, the text says 8% of attack and spell power) and
 -- Earthpulse Agony (its script adds the shares, and the core added 20% of spell power on top: its row is now empty).
 -- Other shares than the text: Megafrost, Devour Mind, Frostflame Shock.
--- No share at all: Blood and Guts, Bloody Maelstrom, Timed Charge, Phoenix Egg, Firepot Drone.
--- Big Game Shot is a weapon attack, which this table does not reach: patches/J3-missing-power-shares.ps1.
+-- No share at all: Blood and Guts, Bloody Maelstrom, Timed Charge, Phoenix Egg.
+-- patches/J3-missing-power-shares.ps1 holds Big Game Shot (a weapon attack, which this table does not reach) and makes
+-- the phoenix of Phoenix Egg heal with its owner's healing power.
 -- Safe to run again. Tried on the test server, not tested in game.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
     ('spell_bonus_data', 982532), ('spell_bonus_data', 983198), ('spell_bonus_data', 983199), ('spell_bonus_data',
     983200), ('spell_bonus_data', 983201), ('spell_bonus_data', 983202), ('spell_bonus_data', 983203),
-    ('spell_bonus_data', 273886), ('spell_bonus_data', 280584), ('spell_bonus_data', 954637), ('spell_bonus_data',
-    284255), ('spell_bonus_data', 289191), ('spell_bonus_data', 1588225), ('spell_bonus_data', 1588226),
-    ('spell_bonus_data', 1588227), ('spell_bonus_data', 1588228), ('spell_bonus_data', 1588229), ('spell_bonus_data',
-    1588230), ('spell_bonus_data', 1589063), ('spell_bonus_data', 1589065), ('spell_bonus_data', 1589066),
-    ('spell_bonus_data', 1589067), ('spell_bonus_data', 1589068), ('spell_bonus_data', 1589069), ('spell_bonus_data',
-    1589070), ('spell_bonus_data', 1589071), ('spell_bonus_data', 1589072), ('spell_bonus_data', 990171),
-    ('spell_bonus_data', 990172), ('spell_bonus_data', 990173), ('spell_bonus_data', 990174), ('spell_bonus_data',
-    990175), ('spell_bonus_data', 990176), ('spell_bonus_data', 990177), ('spell_bonus_data', 990178),
-    ('spell_bonus_data', 990179), ('spell_bonus_data', 902129);
+    ('spell_bonus_data', 983204), ('spell_bonus_data', 983205), ('spell_bonus_data', 273886), ('spell_bonus_data',
+    280584), ('spell_bonus_data', 954637), ('spell_bonus_data', 284255), ('spell_bonus_data', 1588225),
+    ('spell_bonus_data', 1588226), ('spell_bonus_data', 1588227), ('spell_bonus_data', 1588228), ('spell_bonus_data',
+    1588229), ('spell_bonus_data', 1588230), ('spell_bonus_data', 1589063), ('spell_bonus_data', 1589065),
+    ('spell_bonus_data', 1589066), ('spell_bonus_data', 1589067), ('spell_bonus_data', 1589068), ('spell_bonus_data',
+    1589069), ('spell_bonus_data', 1589070), ('spell_bonus_data', 1589071), ('spell_bonus_data', 1589072),
+    ('spell_bonus_data', 990171), ('spell_bonus_data', 990172), ('spell_bonus_data', 990173), ('spell_bonus_data',
+    990174), ('spell_bonus_data', 990175), ('spell_bonus_data', 990176), ('spell_bonus_data', 990177),
+    ('spell_bonus_data', 990178), ('spell_bonus_data', 990179), ('spell_bonus_data', 902129);
 
-DELETE FROM `spell_bonus_data` WHERE `entry` IN (982532, 983198, 983199, 983200, 983201, 983202, 983203, 273886,
-    280584, 954637, 284255, 289191, 1588225, 1588226, 1588227, 1588228, 1588229, 1588230, 1589063, 1589065, 1589066,
-    1589067, 1589068, 1589069, 1589070, 1589071, 1589072, 990171, 990172, 990173, 990174, 990175, 990176, 990177,
-    990178, 990179, 902129);
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (982532, 983198, 983199, 983200, 983201, 983202, 983203, 983204,
+    983205, 273886, 280584, 954637, 284255, 1588225, 1588226, 1588227, 1588228, 1588229, 1588230, 1589063, 1589065,
+    1589066, 1589067, 1589068, 1589069, 1589070, 1589071, 1589072, 990171, 990172, 990173, 990174, 990175, 990176,
+    990177, 990178, 990179, 902129);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (982532, 0.08, 0, 0.08, 0, 'WCME: Disease Cloud'),
 (983198, 0.08, 0, 0.08, 0, 'WCME: Disease Cloud'),
@@ -32,11 +33,12 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (983201, 0.08, 0, 0.08, 0, 'WCME: Disease Cloud'),
 (983202, 0.08, 0, 0.08, 0, 'WCME: Disease Cloud'),
 (983203, 0.08, 0, 0.08, 0, 'WCME: Disease Cloud'),
+(983204, 0.08, 0, 0.08, 0, 'WCME: Disease Cloud'),
+(983205, 0.08, 0, 0.08, 0, 'WCME: Disease Cloud'),
 (273886, 0.65, 0, 0.65, 0, 'WCME: Blood and Guts'),
 (280584, 0.15, 0, 0, 0, 'WCME: Phoenix Egg'),
 (954637, 0.16, 0, 0.104, 0, 'WCME: Timed Charge'),
 (284255, 0.5, 0, 0.5, 0, 'WCME: Bloody Maelstrom'),
-(289191, 0.55, 0, 0.175, 0, 'WCME: Firepot Drone'),
 (1588225, 0.03, 0, 0, 0, 'WCME: Megafrost'),
 (1588226, 0.03, 0, 0, 0, 'WCME: Megafrost'),
 (1588227, 0.03, 0, 0, 0, 'WCME: Megafrost'),
