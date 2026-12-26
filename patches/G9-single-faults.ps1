@@ -106,14 +106,13 @@ Edit-Core $file @'
 
 $file = 'core/src/server/coa/AscensionMysticEnchant.cpp'
 Edit-Core $file @'
-constexpr std::array<uint32, 33> WCME_RANKED_REPLACEMENTS =
-{ {
+    return replacement == WCME_ROTTING_BREATH || replacement == WCME_SCORCHED_EARTH ||
+        replacement == WCME_EMANATING_CONSECRATION;
 '@.TrimEnd("`r", "`n") @'
-// Wildcard (patch G9): Holy Supernova (81191) and Devour Mind (983121).
-constexpr std::array<uint32, 35> WCME_RANKED_REPLACEMENTS =
-{ {
-    81191, 983121,
-'@.TrimEnd("`r", "`n") 'the ranked replacements'
+    // Wildcard (patch G9): Holy Supernova and Devour Mind too.
+    return replacement == WCME_ROTTING_BREATH || replacement == WCME_SCORCHED_EARTH ||
+        replacement == WCME_EMANATING_CONSECRATION || replacement == 81191 || replacement == 983121;
+'@.TrimEnd("`r", "`n") 'the replacements of the Reborn versions'
 
 $file = 'core/src/server/scripts/Spells/spell_mage.cpp'
 Edit-Core $file @'
@@ -168,8 +167,13 @@ class spell_wcme_g9_moon_guard : public AuraScript
 
     void FollowMana(AuraEffect const* /*aurEff*/)
     {
-        if (AuraEffect* health = GetEffect(EFFECT_0))
-            health->RecalculateAmount();
+        AuraEffect* bonus = GetEffect(EFFECT_0);
+        Unit* owner = GetUnitOwner();
+        if (!bonus || !owner || !owner->IsAlive() || bonus->GetAmount() == int32(owner->GetMaxPower(POWER_MANA) / 10))
+            return;
+        uint32 const health = owner->GetHealth();
+        bonus->RecalculateAmount();
+        owner->SetHealth(std::min(health, owner->GetMaxHealth()));
     }
 
     void Register() override
@@ -181,10 +185,17 @@ class spell_wcme_g9_moon_guard : public AuraScript
     }
 };
 
-// Holy Supernova (81191, 1567159): the heal of the same level, and for the enchant the cleanse.
+// Holy Supernova (81191, 1567159): the heal of the same level.
 class spell_wcme_g9_holy_supernova : public SpellScript
 {
     PrepareSpellScript(spell_wcme_g9_holy_supernova);
+
+    // 30% less damage to players.
+    void LessToPlayers()
+    {
+        if (Unit const* target = GetHitUnit(); target && target->IsCharmedOwnedByPlayerOrPlayer())
+            SetHitDamage(GetHitDamage() * 7 / 10);
+    }
 
     void HealRaid()
     {
@@ -196,13 +207,29 @@ class spell_wcme_g9_holy_supernova : public SpellScript
                 GetCaster()->CastSpell(GetCaster(), id, true);
                 break;
             }
-        if (enchant)
-            GetCaster()->CastSpell(GetCaster(), 81200, true);
     }
 
     void Register() override
     {
+        OnHit += SpellHitFn(spell_wcme_g9_holy_supernova::LessToPlayers);
         AfterCast += SpellCastFn(spell_wcme_g9_holy_supernova::HealRaid);
+    }
+};
+
+// Holy Supernova's heal (81201 to 81209): one negative effect less on each ally it heals (helper 1194963).
+class spell_wcme_g9_supernova_heal : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_g9_supernova_heal);
+
+    void Cleanse()
+    {
+        if (Unit* ally = GetHitUnit())
+            GetCaster()->CastSpell(ally, 1194963, true);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_wcme_g9_supernova_heal::Cleanse);
     }
 };
 
@@ -235,6 +262,7 @@ Edit-Core $file @'
     RegisterSpellScript(spell_wcme_g9_healing_shields);
     RegisterSpellScript(spell_wcme_g9_moon_guard);
     RegisterSpellScript(spell_wcme_g9_holy_supernova);
+    RegisterSpellScript(spell_wcme_g9_supernova_heal);
     RegisterSpellScript(spell_wcme_g9_mind_flay);
 '@.TrimEnd("`r", "`n") 'the G8 registrations'
 
