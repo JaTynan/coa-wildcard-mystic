@@ -3,6 +3,7 @@
 -- 2. Thunder Hide and Bloodbath: the trigger settings of the first rank for the later ranks.
 -- 3. Living Lightning (86441-86448): the script that sends its strike to an enemy, as the other copies have.
 -- 4. The Bloodbath enchant (1398215) taught the bleed (2304815); it now teaches Bloodbath (2304814).
+-- 5. The gear shares of the abilities James cut on 26 Dec 2026; their points are in file 496.
 -- Rules that name one rank only need no rows here: patches/I2-every-rank-counts.ps1 fills in the others at startup.
 -- Safe to run again. Replayed on the test server, not tested in game.
 
@@ -287,14 +288,85 @@ INSERT INTO `spell_dbc` VALUES
 (1568910, 3768, 0, 0, 327696, 134218240, 1074266112, 0, 0, 0, 33554432, 25165824, 2097152, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 6000, 6000, 0, 0, 0, 0, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 173555, 0, 31, 3, 2, 1, 1, 1, 0.0, 0.0, 0.0, 79, 24, 0, 0, 0, 0, 104, 6, 104, 0, 0, 0, 14, 0, 14, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21889, 0, 4720, 0, 50, 'Lava Sweep', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 4, 133, 1500, 0, 11, 0, 0, 4, 50, 2, 2, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0.0, 0.0, 0.001, 0, 0),
 (2568910, 3768, 0, 0, 327696, 134218240, 1074266112, 0, 0, 0, 33554432, 25165824, 2097152, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 6000, 6000, 0, 0, 0, 0, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 173555, 0, 31, 3, 0, 1, 1, 1, 0.0, 0.0, 0.0, 99, 49, -1, 0, 0, 0, 104, 6, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21889, 0, 4720, 0, 50, 'Lava Sweep', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 16712190, 4, 133, 1500, 0, 11, 0, 0, 4, 50, 2, 2, 0, 1.0, 1.0, 1.0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0.0, 0.0, 0.0, 0, 0);
 
--- The Epic Venom Belch's pool took the default gear share; its text gives 6 percent of attack and spell power a tick.
-DELETE FROM `spell_bonus_data` WHERE `entry` IN (92584, 94064, 94065, 94066, 94067, 94068, 94069, 94070);
+-- Shares of spell and attack power for the abilities James cut on 26 Dec 2026 (points: client-patch/tuning_rows.py; Frost
+-- Bomb's shares are in file 523).
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
+    ('spell_bonus_data', 92584), ('spell_bonus_data', 94064), ('spell_bonus_data', 94065),
+    ('spell_bonus_data', 94066), ('spell_bonus_data', 94067), ('spell_bonus_data', 94068),
+    ('spell_bonus_data', 94069), ('spell_bonus_data', 94070), ('spell_bonus_data', 281809),
+    ('spell_bonus_data', 281810), ('spell_bonus_data', 281811), ('spell_bonus_data', 281812),
+    ('spell_bonus_data', 281813), ('spell_bonus_data', 281814), ('spell_bonus_data', 281815),
+    ('spell_bonus_data', 281816), ('spell_bonus_data', 281817), ('spell_bonus_data', 281847),
+    ('spell_bonus_data', 281848), ('spell_bonus_data', 281849), ('spell_bonus_data', 281850),
+    ('spell_bonus_data', 281851), ('spell_bonus_data', 281852), ('spell_bonus_data', 281853),
+    ('spell_bonus_data', 283006), ('spell_bonus_data', 285446), ('spell_bonus_data', 285450),
+    ('spell_bonus_data', 285451), ('spell_bonus_data', 285452), ('spell_bonus_data', 285916),
+    ('spell_bonus_data', 285922), ('spell_bonus_data', 285923), ('spell_bonus_data', 285924),
+    ('spell_bonus_data', 285925), ('spell_bonus_data', 286153), ('spell_bonus_data', 286154),
+    ('spell_bonus_data', 286155), ('spell_bonus_data', 286156), ('spell_bonus_data', 286157),
+    ('spell_bonus_data', 286158), ('spell_bonus_data', 286159), ('spell_bonus_data', 286207),
+    ('spell_bonus_data', 286208), ('spell_bonus_data', 286209), ('spell_bonus_data', 286210),
+    ('spell_bonus_data', 286213), ('spell_bonus_data', 954250), ('spell_bonus_data', 954716),
+    ('spell_bonus_data', 954717), ('spell_bonus_data', 954718), ('spell_bonus_data', 954719),
+    ('spell_bonus_data', 954720), ('spell_bonus_data', 997177);
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (
+    92584, 94064, 94065, 94066, 94067, 94068, 94069, 94070, 281809, 281810,
+    281811, 281812, 281813, 281814, 281815, 281816, 281817, 281847, 281848, 281849,
+    281850, 281851, 281852, 281853, 283006, 285446, 285450, 285451, 285452, 285916,
+    285922, 285923, 285924, 285925, 286153, 286154, 286155, 286156, 286157, 286158,
+    286159, 286207, 286208, 286209, 286210, 286213, 954250, 954716, 954717, 954718,
+    954719, 954720, 997177);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(92584, 0, 0.06, 0, 0.06, 'WCME: Venom Belch pool tick (its own text)'),
-(94064, 0, 0.06, 0, 0.06, 'WCME: Venom Belch pool tick (its own text)'),
-(94065, 0, 0.06, 0, 0.06, 'WCME: Venom Belch pool tick (its own text)'),
-(94066, 0, 0.06, 0, 0.06, 'WCME: Venom Belch pool tick (its own text)'),
-(94067, 0, 0.06, 0, 0.06, 'WCME: Venom Belch pool tick (its own text)'),
-(94068, 0, 0.06, 0, 0.06, 'WCME: Venom Belch pool tick (its own text)'),
-(94069, 0, 0.06, 0, 0.06, 'WCME: Venom Belch pool tick (its own text)'),
-(94070, 0, 0.06, 0, 0.06, 'WCME: Venom Belch pool tick (its own text)');
+(92584, 0, 0.036, 0, 0.036, 'WCME: Venom Belch'),
+(94064, 0, 0.036, 0, 0.036, 'WCME: Venom Belch'),
+(94065, 0, 0.036, 0, 0.036, 'WCME: Venom Belch'),
+(94066, 0, 0.036, 0, 0.036, 'WCME: Venom Belch'),
+(94067, 0, 0.036, 0, 0.036, 'WCME: Venom Belch'),
+(94068, 0, 0.036, 0, 0.036, 'WCME: Venom Belch'),
+(94069, 0, 0.036, 0, 0.036, 'WCME: Venom Belch'),
+(94070, 0, 0.036, 0, 0.036, 'WCME: Venom Belch'),
+(281809, 0.054, 0, 0.035, 0, 'WCME: Hailstorm'),
+(281810, 0.054, 0, 0.035, 0, 'WCME: Hailstorm'),
+(281811, 0.054, 0, 0.035, 0, 'WCME: Hailstorm'),
+(281812, 0.054, 0, 0.035, 0, 'WCME: Hailstorm'),
+(281813, 0.054, 0, 0.035, 0, 'WCME: Hailstorm'),
+(281814, 0.054, 0, 0.035, 0, 'WCME: Hailstorm'),
+(281815, 0.054, 0, 0.035, 0, 'WCME: Hailstorm'),
+(281816, 0.054, 0, 0.035, 0, 'WCME: Hailstorm'),
+(281817, 0.054, 0, 0.035, 0, 'WCME: Hailstorm'),
+(281847, 0.12, 0, 0, 0, 'WCME: Fire Storm'),
+(281848, 0.12, 0, 0, 0, 'WCME: Fire Storm'),
+(281849, 0.12, 0, 0, 0, 'WCME: Fire Storm'),
+(281850, 0.12, 0, 0, 0, 'WCME: Fire Storm'),
+(281851, 0.12, 0, 0, 0, 'WCME: Fire Storm'),
+(281852, 0.12, 0, 0, 0, 'WCME: Fire Storm'),
+(281853, 0.12, 0, 0, 0, 'WCME: Fire Storm'),
+(283006, 0, 0.036, 0, 0.036, 'WCME: Venom Belch'),
+(285446, 0.016, 0, 0.016, 0, 'WCME: Hammerstorm'),
+(285450, 0.016, 0, 0.016, 0, 'WCME: Hammerstorm'),
+(285451, 0.016, 0, 0.016, 0, 'WCME: Hammerstorm'),
+(285452, 0.016, 0, 0.016, 0, 'WCME: Hammerstorm'),
+(285916, 0.063, 0, 0.063, 0, 'WCME: Knifestorm'),
+(285922, 0.063, 0, 0.063, 0, 'WCME: Knifestorm'),
+(285923, 0.063, 0, 0.063, 0, 'WCME: Knifestorm'),
+(285924, 0.063, 0, 0.063, 0, 'WCME: Knifestorm'),
+(285925, 0.063, 0, 0.063, 0, 'WCME: Knifestorm'),
+(286153, 0, 0.036, 0, 0.036, 'WCME: Venom Belch'),
+(286154, 0, 0.036, 0, 0.036, 'WCME: Venom Belch'),
+(286155, 0, 0.036, 0, 0.036, 'WCME: Venom Belch'),
+(286156, 0, 0.036, 0, 0.036, 'WCME: Venom Belch'),
+(286157, 0, 0.036, 0, 0.036, 'WCME: Venom Belch'),
+(286158, 0, 0.036, 0, 0.036, 'WCME: Venom Belch'),
+(286159, 0, 0.036, 0, 0.036, 'WCME: Venom Belch'),
+(286207, 0.09, 0, 0, 0, 'WCME: Localized Storm'),
+(286208, 0.09, 0, 0, 0, 'WCME: Localized Storm'),
+(286209, 0.09, 0, 0, 0, 'WCME: Localized Storm'),
+(286210, 0.09, 0, 0, 0, 'WCME: Localized Storm'),
+(286213, 0.09, 0, 0, 0, 'WCME: Localized Storm'),
+(954250, 0.15, 0, 0.15, 0, 'WCME: Dragon Roar'),
+(954716, 0.15, 0, 0.15, 0, 'WCME: Dragon Roar'),
+(954717, 0.15, 0, 0.15, 0, 'WCME: Dragon Roar'),
+(954718, 0.15, 0, 0.15, 0, 'WCME: Dragon Roar'),
+(954719, 0.15, 0, 0.15, 0, 'WCME: Dragon Roar'),
+(954720, 0.15, 0, 0.15, 0, 'WCME: Dragon Roar'),
+(997177, 0, 0.04, 0, 0.04, 'WCME: Shattered Veil');

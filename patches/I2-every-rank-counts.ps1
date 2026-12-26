@@ -447,12 +447,24 @@ Edit-Core $file @'
             }
             owner->m_Events.AddEventAtOffset([owner]() { owner->RemoveAurasDueToSpell(SWEEPER); }, 200ms);
 '@ @'
-                // Wildcard (patch I2): each rank says how much more, 50 to 100%.
+                // Wildcard (patch I2): each rank says how much more.
                 WcmeExtraDamage(owner, target, spell, int64(damage->GetDamage() + damage->GetAbsorb()) *
                     spell->Effects[EFFECT_1].CalcValue() / 100);
             }
             owner->m_Events.AddEventAtOffset([owner]() { owner->RemoveAurasDueToSpell(SWEEPER); }, 200ms);
 '@ 'Lava Sweep''s bonus with Flametongue'
+
+Edit-Core $file @'
+owner->CastCustomSpell(FLURRY, SPELLVALUE_BASE_POINT0, 225, victim, true);
+'@ @'
+owner->CastSpell(victim, FLURRY, true);
+'@ 'the damage of Pirate''s Flurry'
+
+Edit-Core $file @'
+WcmeCutCooldownByName(owner, "Dragon Roar", 5000);
+'@ @'
+WcmeCutCooldownByName(owner, "Dragon Roar", 3000);
+'@ 'the time off Dragon Roar'
 
 $file = 'core/src/server/coa/AscensionMysticEnchantProcs.cpp'
 Edit-Core $file @'

@@ -274,7 +274,6 @@ class spell_wcme_loas_assault : public AuraScript
             WcmeLoaShards.erase(shards);
         for (; reached; --reached)
         {
-            owner->EnergizeBySpell(owner, GONK_SPEED, 100, POWER_RAGE);
             owner->CastSpell(owner, GONK_SPEED, true);
             WcmeAddStackOn(owner, owner, ECHO);
             if (++_picked >= 3)
@@ -920,5 +919,8 @@ Edit-Core $file @'
         // Gul'dan's Chosen (414084) lowers Soul Fire against players only; Echo of Windreaver (277553) gives 10% there.
         ApplySpellFix({ 414084 }, [](SpellInfo* spellInfo) { spellInfo->Effects[EFFECT_1].MiscValue = 36; });
         ApplySpellFix({ 277553 }, [](SpellInfo* spellInfo) { spellInfo->Effects[EFFECT_1].BasePoints = -21; });
+        // Paratrooper, all three versions (patch I3): the aura that rules them out, Blazing Wings, was cast on the
+        // hunter as if it were a lockout: a minute of flight and speed, and no second leap while it lasted.
+        ApplySpellFix({ 272136, 985433, 1569955 }, [](SpellInfo* spellInfo) { spellInfo->ExcludeCasterAuraSpell = 0; });
         // Living Lightning (86441-86448, patch I2)
 '@ 'the Living Lightning corrections'
