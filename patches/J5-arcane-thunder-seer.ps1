@@ -2,7 +2,8 @@
 # Arcane Overload for 10 sec (300135 and 300136; it can't be refreshed): the next Lightning Bolt or Chain Lightning
 # casts faster, and each Arcane Missile sends Spellstorm Missiles (997060) at up to 5 enemies near your target. The
 # client's marker 997234 keeps them off the target itself. A bolt at a player gives 2 stacks of Thunder Seer. Arcane
-# Thunder (997056) also raises Chain Lightning, and the next bolt uses it up (it stayed for its whole 8 sec).
+# Thunder (997056) also raises Chain Lightning, and the next bolt uses it up (it stayed for its whole 8 sec). The next
+# Arcane Missiles uses Thunder Seer (997057) up the same way.
 # Data: sql/enchants/541-arcane-thunder-seer.sql. No setting. Run by the build from the workspace root, after G8 and the
 # scripts patch. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -21,6 +22,12 @@ Edit-Core $scripts @'
         if (!WcmeNamed(eventInfo.GetSpellInfo(), "Arcane Missiles") || !WcmeDealtDamage(eventInfo))
             return;
         Aura const* seer = owner->GetAura(THUNDER_SEER);
+        uint8 const grants = 1 + (seer ? seer->GetStackAmount() : 0);
+        for (uint8 i = 0; i < grants; ++i)
+            owner->CastSpell(owner, ARCANE_THUNDER, true);
+    }
+
+    void Register() override
 '@ @'
         if (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST)
         {
@@ -29,6 +36,13 @@ Edit-Core $scripts @'
             if (cast && !cast->IsTriggered() && (WcmeNamed(eventInfo.GetSpellInfo(), "Lightning Bolt") ||
                 WcmeNamed(eventInfo.GetSpellInfo(), "Chain Lightning")))
                 owner->RemoveAurasDueToSpell(OVERLOAD_HASTE);
+            // Your next Arcane Missiles uses Thunder Seer up once it has its shorter channel; its missiles still count it
+            if (cast && !cast->IsTriggered() && WcmeNamed(eventInfo.GetSpellInfo(), "Arcane Missiles"))
+            {
+                _seer = owner->GetAuraCount(THUNDER_SEER);
+                if (_seer)
+                    owner->m_Events.AddEventAtOffset([owner]() { owner->RemoveAurasDueToSpell(THUNDER_SEER); }, 1ms);
+            }
             return;
         }
         if (!WcmeNamed(eventInfo.GetSpellInfo(), "Arcane Missiles") || !WcmeDealtDamage(eventInfo))
@@ -39,7 +53,13 @@ Edit-Core $scripts @'
             owner->AddAura(PRIMARY_TARGET, target);
             owner->CastSpell(target, SPELLSTORM_MISSILES, true);
         }
-        Aura const* seer = owner->GetAura(THUNDER_SEER);
+        for (uint32 i = 0; i <= _seer; ++i)
+            owner->CastSpell(owner, ARCANE_THUNDER, true);
+    }
+
+    uint32 _seer = 0;
+
+    void Register() override
 '@ "Arcane Thunder Seer's damage rule"
 
 Edit-Core $scripts @'
