@@ -1,8 +1,9 @@
 # Every rank of an ability counts for the enchants that change it (26 Dec 2026). Scripts, trigger rules, bonus rules and
 # cooldown rules named many abilities by their first rank only, so those enchants did little once you had a higher one.
 # Rules now fill in the missing ranks when the server starts, scripts ask "is this a rank of that ability", and enchants
-# that teach one ability teach the rank for your level. Also: Dragon Roar uses up Dragon Fury, Bloodbath causes the bleed
-# of its rank, and Living Lightning's strike comes from the healer, not from the healed ally. The script rows are in
+# that teach an ability no trainer has later ranks of teach the rank for your level. Also: Dragon Roar uses up Dragon
+# Fury, Bloodbath causes the bleed of its rank, Living Lightning's strike comes from the healer, Lava Sweep's bonus with
+# Flametongue is that of its rank, and Warden of Demonreach's barrage hits each enemy once. The script rows are in
 # sql/enchants/522-every-rank-counts.sql. No setting. Run by the build from the workspace root, after I1. Throws if an
 # anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -55,12 +56,13 @@ inline std::vector<uint32> WcmeRanksOf(uint32 id)
     return ranks;
 }
 
-// The highest rank a unit of this level can have.
+// The highest rank a unit of this level can have. A talent's ranks all share one level: those stay as named.
 inline uint32 WcmeRankForLevel(uint32 id, uint32 level)
 {
     uint32 best = id;
     for (uint32 rank : WcmeRanksOf(id))
-        if (sSpellMgr->GetSpellInfo(rank)->SpellLevel <= level)
+        if (sSpellMgr->GetSpellInfo(rank)->SpellLevel <= level &&
+            sSpellMgr->GetSpellInfo(rank)->SpellLevel != sSpellMgr->GetSpellInfo(id)->SpellLevel)
             best = rank;
     return best;
 }
@@ -425,6 +427,33 @@ spell->Dispel == DISPEL_DISEASE || spell->Id == 990021;
 spell->Dispel == DISPEL_DISEASE || WcmeIsRankOf(spell, 990021);
 '@ 'Insect Swarm (Plague)'
 
+Edit-Core $file @'
+spell->SpellFamilyName == SPELLFAMILY_PALADIN) || spell->Id == PROMISE[0]);
+'@ @'
+spell->SpellFamilyName == SPELLFAMILY_PALADIN) ||
+                WcmeIsRankOf(spell, PROMISE[0]));
+'@ 'the Crusader''s Promise check'
+
+Edit-Core $file @'
+        if (spell->Id == PROMISE[0])
+        {
+'@ @'
+        if (WcmeIsRankOf(spell, PROMISE[0]))
+        {
+'@ 'the Crusader''s Promise cast'
+
+Edit-Core $file @'
+                WcmeExtraDamage(owner, target, spell, int64(damage->GetDamage() + damage->GetAbsorb()) / 2);
+            }
+            owner->m_Events.AddEventAtOffset([owner]() { owner->RemoveAurasDueToSpell(SWEEPER); }, 200ms);
+'@ @'
+                // Wildcard (patch I2): each rank says how much more, 50 to 100%.
+                WcmeExtraDamage(owner, target, spell, int64(damage->GetDamage() + damage->GetAbsorb()) *
+                    spell->Effects[EFFECT_1].CalcValue() / 100);
+            }
+            owner->m_Events.AddEventAtOffset([owner]() { owner->RemoveAurasDueToSpell(SWEEPER); }, 200ms);
+'@ 'Lava Sweep''s bonus with Flametongue'
+
 $file = 'core/src/server/coa/AscensionMysticEnchantProcs.cpp'
 Edit-Core $file @'
 #include "WorldScript.h"
@@ -523,6 +552,115 @@ Edit-Core $file @'
             { 271153, 271162 },
 '@ 'the strikes of Living Lightning'
 
+$file = 'core/src/server/coa/AscensionWildcard.h'
+Edit-Core $file @'
+bool UnlearnForReroll(Player* player, std::uint32_t entryId);
+}
+'@ @'
+bool UnlearnForReroll(Player* player, std::uint32_t entryId);
+// Wildcard (patch I2): class trainers sell later ranks of this ability.
+bool TrainsHigherRanks(std::uint32_t spellId);
+}
+'@ 'the end of AscensionWildcard.h'
+
+$file = 'core/src/server/coa/AscensionWildcard.cpp'
+Edit-Core $file @'
+bool UnlearnForReroll(Player* player, std::uint32_t entryId)
+{
+'@ @'
+bool TrainsHigherRanks(std::uint32_t spellId)
+{
+    return Loaded.RankLadders.contains(sSpellMgr->GetFirstSpellInChain(spellId));
+}
+
+bool UnlearnForReroll(Player* player, std::uint32_t entryId)
+{
+'@ 'UnlearnForReroll'
+
+$file = 'core/src/server/coa/AscensionMysticEnchant.cpp'
+Edit-Core $file @'
+#include "WorldPacket.h"
+'@ @'
+#include "WcmeSpellRanks.h"
+#include "WorldPacket.h"
+'@ 'the include of WcmeSpellRanks.h'
+
+Edit-Core $file @'
+void SyncAuras(Player* player, State& state)
+{
+'@ @'
+// Wildcard (patch I2): teaches an enchant's ability, or takes it back. Trainers sell later ranks only of abilities that
+// can be rolled; any other is given at the rank for your level, or it would stay at the first rank for good.
+void WcmeSyncTaught(Player* player, uint32 taught, bool teach)
+{
+    SpellInfo const* info = sSpellMgr->GetSpellInfo(taught);
+    uint32 wanted = teach ? taught : 0;
+    if (info && !info->IsPassive() && !AscensionWildcard::TrainsHigherRanks(taught))
+    {
+        if (teach)
+            wanted = WcmeRankForLevel(taught, player->GetLevel());
+        for (uint32 rank : WcmeRanksOf(taught))
+            if (rank != wanted && player->HasSpell(rank))
+                player->removeSpell(rank, SPEC_MASK_ALL, true);
+    }
+    if (!teach && player->HasSpell(taught))
+        player->removeSpell(taught, SPEC_MASK_ALL, true);
+    if (wanted && !player->HasSpell(wanted))
+        player->learnSpell(wanted, true);
+}
+
+void SyncAuras(Player* player, State& state)
+{
+'@ 'SyncAuras'
+
+Edit-Core $file @'
+                for (uint32 taught : enchant->Taught)
+                    player->removeSpell(taught, SPEC_MASK_ALL, true);
+'@ @'
+                for (uint32 taught : enchant->Taught)
+                    WcmeSyncTaught(player, taught, false);
+'@ 'the taught spells taken back'
+
+Edit-Core $file @'
+                if (bool const known = player->HasSpell(taught); mayTeach && !known)
+                    player->learnSpell(taught, true);
+                else if (!mayTeach && known && !mayStay.contains(taught))
+                    player->removeSpell(taught, SPEC_MASK_ALL, true);
+'@ @'
+                if (mayTeach || !mayStay.contains(taught))
+                    WcmeSyncTaught(player, taught, mayTeach);
+'@ 'the taught spells'
+
+Edit-Core $file @'
+            if (Enchant const* enchant = !spell || !state->Auras.contains(spell) || state->WcmeIdle.contains(spell) ?
+                nullptr : Loaded.FindSpell(spell))
+                for (auto const& [original, replacement] : Replacements(*enchant))
+                    if (WcmeRankedReplacement(replacement))
+                        WcmeSyncRankedReplacement(player, *state, original, replacement,
+                            WcmeMayTeach(player, *enchant));
+'@ @'
+            if (Enchant const* enchant = !spell || !state->Auras.contains(spell) || state->WcmeIdle.contains(spell) ?
+                nullptr : Loaded.FindSpell(spell))
+            {
+                if (WcmeMayTeach(player, *enchant))
+                    for (uint32 taught : enchant->Taught)
+                        WcmeSyncTaught(player, taught, true);
+                for (auto const& [original, replacement] : Replacements(*enchant))
+                    if (WcmeRankedReplacement(replacement))
+                        WcmeSyncRankedReplacement(player, *state, original, replacement,
+                            WcmeMayTeach(player, *enchant));
+            }
+'@ 'the ranks at a new level'
+
+Edit-Core $file @'
+        for (uint32 taught : enchant->Taught)
+            if (!player->HasSpell(taught))
+                player->learnSpell(taught, true);
+'@ @'
+        for (uint32 taught : enchant->Taught)
+            WcmeSyncTaught(player, taught, true);
+'@ 'the taught spells of a GM aura'
+
 $file = 'core/src/server/game/Spells/SpellInfoCorrections.cpp'
 Edit-Core $file @'
         // Elemental Lord against players (990276-990278): 30%, as agreed with its cut against monsters.
@@ -532,5 +670,22 @@ Edit-Core $file @'
         {
             spellInfo->Effects[EFFECT_1].Effect = 0;
         });
+
+        // Unleashed Fuego and Arctis (302048, 302049, patch I2) carry a finished share of a hit, one missile an
+        // enemy: the script picks the enemies, so a missile doesn't jump on. The empowered buffs
+        // (997404, 997405) fired them a second time by themselves, beside the enchant's script.
+        ApplySpellFix({ 302048, 302049 }, [](SpellInfo* spellInfo)
+        {
+            spellInfo->Effects[EFFECT_0].DieSides = 0;
+            spellInfo->Effects[EFFECT_0].ChainTarget = 0;
+            spellInfo->AscensionInheritsResolvedAmount = true;
+            spellInfo->AscensionInheritsPowerScaling = true;
+            spellInfo->AttributesEx2 |= SPELL_ATTR2_CANT_CRIT;
+        });
+        ApplySpellFix({ 997404, 997405 }, [](SpellInfo* spellInfo)
+        {
+            spellInfo->Effects[EFFECT_0].ApplyAuraName = SPELL_AURA_DUMMY;
+            spellInfo->Effects[EFFECT_0].TriggerSpell = 0;
+        });
         // Elemental Lord against players (990276-990278): 30%, as agreed with its cut against monsters.
-'@ 'the strikes of Living Lightning'
+'@ 'the strikes of Living Lightning and Unleashed Fuego'

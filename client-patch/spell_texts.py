@@ -1257,3 +1257,7 @@ TEXTS.update({spell: {column: swap('$878939m1', '$1574142m1') for column in (170
 GIFT = ('$982812m1+$982812ppl1+$SP*0.066+$AP*0.066', '2+($PL-24)*0.42+$SP*0.0165+$AP*0.0165')
 TEXTS[982812] = {column: swap(*GIFT) for column in (170, 187)}  # Arugal's Gift
 TEXTS[982811] = {170: swap_all(GIFT, ('Shadow damage over $982812d.', 'Shadow damage every $982812t1 sec for $982812d.'))}
+
+# Warden of Demonreach's barrage: a missile deals 20% of the Fuego or Arctis, the text read its own data's 1%.
+TEXTS.update({spell: {column: swap('each dealing $s1%', 'each dealing 20%') for column in (170, 187)}
+              for spell in (997404, 997405)})

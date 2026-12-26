@@ -273,3 +273,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (86446, 'spell_wcme_living_lightning_fork'),
 (86447, 'spell_wcme_living_lightning_fork'),
 (86448, 'spell_wcme_living_lightning_fork');
+
+DELETE FROM `wcme_enchant_teach` WHERE `enchant_spell` = 1398215;
+INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
+(1398215, 2304814, 'Bloodbath: teaches Bloodbath, not the bleed it causes');
