@@ -32,7 +32,7 @@ INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VA
 -- its own abilities (979232, 277680) work.
 (850090, 280262, 'Divine Charge: teaches working Divine Charge 280262 (teaches, instead of broken 280260)'),
 (850143, 280791, 'Entropic Singularity: teaches working Entropic Singularity 280791 (teaches, instead of broken 280790)'),
-(1398215, 2304815, 'Bloodbath: teaches working Bloodbath 2304815 (teaches, instead of broken 2304814)'),
+(1398215, 2304814, 'Bloodbath: teaches Bloodbath, not the bleed it causes'),
 (1398164, 890, 'Enslave Demon: teaches the entry spell, which brings Summon, Dismiss and Revive Demon'),
 (1569697, 954360, 'Hydromancer: Water Bolt: teaches working Water Bolt 954360 (teaches, instead of broken 1569703)'),
 (1398163, 91634, 'Tame Dragonkin: teaches working Tame Dragonkin 91634 (teaches, instead of broken 1441634)'),

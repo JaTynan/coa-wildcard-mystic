@@ -42,7 +42,7 @@ enchant,name,quality,core_teaches,own_spell_state,we_teach,status
 1398163,Tame Dragonkin,Legendary,1441634,data only,91634,queued (option 1)
 1398164,Enslave Demon,Legendary,1100896,data only,886,done 2026-12-26 (teaches the entry spell 890 beside it; untested in game)
 1398174,Chosen of Elune,Legendary,2110051,data only,278075,queued (option 1)
-1398215,Bloodbath,Legendary,2304814,data only,2304815,queued (option 1)
+1398215,Bloodbath,Legendary,2304814,data only,2304815,"done 2026-12-26 (option 1: own spell works, our teach removed; untested in game)"
 1398220,Raging Blow,Legendary,2304878,data only,2304837,"done 2026-12-26 (option 1: own spell works, our teach removed; untested in game)"
 1398222,Healing Rain,Legendary,2304861,data only,2304861,done (review batch 105)
 1398255,Focus Magic,Rare,1504646,needs code,1504646,done (review batch 103)
