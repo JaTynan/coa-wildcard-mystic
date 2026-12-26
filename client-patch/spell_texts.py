@@ -1309,6 +1309,28 @@ TEXTS.update({spell: {170: swap_all(('$SP*0.15', '$SP*0.21'), ('$RAP*0.15', '$RA
               for spell in range(280425, 280431)})  # Gravity Bomb
 TEXTS[986409] = {170: swap('by 100% (50% with', 'by 350% (175% with')}  # Frenzied Growth
 
+# The final balance pass (James, 27 Dec 2026): the numbers that the texts spell out. The shares are the ones in
+# sql/enchants/514-final-pass-shares.sql, the rest is in patches/I9-final-pass-changes.ps1.
+TEXTS.update({spell: {170: swap_all(('causing 65% of', 'causing 49% of'), ('into 65% of', 'into 49% of'))}
+              for spell in range(913070, 913080)})  # Frozen Execution
+TEXTS.update({spell: {170: swap_all(('$SP*0.398328', '$SP*0.2788'), ('$AP*0.258888', '$AP*0.1812'))}
+              for spell in (274357, *range(274397, 274406))})  # Devil's Ignition
+TEXTS.update({spell: {170: swap('0.064064', '0.0897')} for spell in (276995, *range(276997, 277003))})  # Shadow Mend
+TEXTS.update({spell: {170: swap_all(('$BH*0.13247', '$BH*0.2384'), ('$AP*0.006)', '$AP*0.0108)'),
+                                    ('$BH*0.02586', '$BH*0.0465'), ('$AP*0.06)', '$AP*0.108)'))}
+              for spell in (285228, *range(286450, 286463))})  # Potion Toss
+TEXTS.update({spell: {170: swap_all(('$RAP*0.4', '$RAP*0.8'), ('$spfi*.4', '$spfi*.8'))}
+              for spell in range(289140, 289146)})  # Rocket Launcher
+TEXTS.update({spell: {170: swap_all(('$SP*0.121', '$SP*0.1815'), ('$AP*0.079', '$AP*0.1185'))}
+              for spell in (275796, *range(275805, 275817))})  # Shadow Missiles
+MAYHEM = [('$SP*0.1495)+($AP*0.097175', '$SP*0.299)+($AP*0.19435'), ('$SP*0.299)+($AP*0.19435', '$SP*0.598)+($AP*0.3887'),
+          ('$SP*0.4485)+($AP*0.291525', '$SP*0.897)+($AP*0.58305'), ('$SP*0.598)+($AP*0.3887', '$SP*1.196)+($AP*0.7774'),
+          ('$SP*0.7475)+($AP*0.485875', '$SP*1.495)+($AP*0.97175')]
+TEXTS.update({spell: {170: swap_all(*reversed(MAYHEM))} for spell in (285018, *range(285020, 285025))})  # Mayhem
+# Its two copies also compared themselves with Soul Fire, which no longer holds.
+TEXTS.update({spell: {170: swap_all(*reversed(MAYHEM), (
+    'At 5 combo points, Mayhem deals 30% more damage than Soul Fire and uses its modifiers.',
+    'This uses Soul Fire modifiers.'))} for spell in (*range(982941, 982947), *range(1588745, 1588751))})
 # Three texts that named the wrong spell or a broken number (sql/enchants/528-gear-shares-and-ranks.sql).
 TEXTS[1579429] = {170: swap('$1570530m1', '$1579430m1')}  # Kingsbane: the damage of its own ticks
 TEXTS[954049] = {170: swap('$AP*0.71 + $SP*0.11', '$AP*0.142 + $SP*0.022')}  # Astral Tempest, a fifth
