@@ -2,8 +2,9 @@
 # your Rupture a second hit, a cleave and the Rupture on everyone cleaved. Neither it nor Dispatch uses up the combo
 # points any more, as their texts say. Shield Strike grows with attack power,
 # Elemental Immolation with combo points and Aegis of the Martyr's shield with spell power (27 Dec). The rows are in
-# sql/enchants/528-gear-shares-and-ranks.sql. No setting. Run by the build from the workspace root, after I6. Throws if
-# an anchor is gone. Listed in CHANGES.md.
+# sql/enchants/528-gear-shares-and-ranks.sql. The Overloaded enchants (81122, 81479) count every cast and Titanic
+# Mutilate every Whirlwind: a cast that got the memory of the last one was taken for it. No setting. Run by the build
+# from the workspace root, after I6. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
@@ -278,3 +279,51 @@ Edit-Core $file @'
     RegisterSpellScript(spell_wcme_elemental_immolation);
     RegisterSpellScript(spell_wcme_elemental_immolation_burn);
 '@ 'the Hoplite ability registration'
+
+Edit-Core $file @'
+    Spell const* _lastCast = nullptr;
+
+    bool Froststorm() const { return GetId() == 81122; }
+'@ @'
+    Spell const* _lastCast = nullptr;
+    uint64 _lastCastMoment = 0;
+
+    bool Froststorm() const { return GetId() == 81122; }
+'@ 'the last cast in spell_wcme_overloaded'
+Edit-Core $file @'
+        if (eventInfo.GetProcSpell() && eventInfo.GetProcSpell() == _lastCast)
+            return;
+        _lastCast = eventInfo.GetProcSpell();
+        uint8 const add = target->GetTypeId() == TYPEID_PLAYER ? 2 : 1;
+'@ @'
+        if (Spell const* cast = eventInfo.GetProcSpell())
+        {
+            // Wildcard: a new cast can get the memory of the last one, so the moment has to match too.
+            uint64 const moment = cast->GetDelayStart() ? cast->GetDelayStart() : GameTime::GetGameTimeMS().count();
+            if (cast == _lastCast && moment == _lastCastMoment)
+                return;
+            _lastCast = cast;
+            _lastCastMoment = moment;
+        }
+        uint8 const add = target->GetTypeId() == TYPEID_PLAYER ? 2 : 1;
+'@ 'the once per cast check in spell_wcme_overloaded'
+
+# Titanic Mutilate (954067) had the same check for its Bloodrage per Whirlwind.
+Edit-Core $file @'
+    Spell const* _lastWhirlwind = nullptr;
+'@ @'
+    Spell const* _lastWhirlwind = nullptr;
+    uint64 _lastWhirlwindMoment = 0;
+'@ 'the last Whirlwind in spell_wcme_titanic_mutilate'
+Edit-Core $file @'
+        return eventInfo.GetProcSpell() != _lastWhirlwind;   // one Bloodrage per Whirlwind, not per target hit
+'@ @'
+        return eventInfo.GetProcSpell() != _lastWhirlwind ||   // one Bloodrage per Whirlwind, not per target hit
+            uint64(GameTime::GetGameTimeMS().count()) != _lastWhirlwindMoment;
+'@ 'the once per Whirlwind check in spell_wcme_titanic_mutilate'
+Edit-Core $file @'
+        _lastWhirlwind = eventInfo.GetProcSpell();
+'@ @'
+        _lastWhirlwind = eventInfo.GetProcSpell();
+        _lastWhirlwindMoment = GameTime::GetGameTimeMS().count();
+'@ 'the Whirlwind that counted in spell_wcme_titanic_mutilate'
