@@ -127,9 +127,9 @@ def tranquility_text(pulse):
 
 # Steady Shot, the 8 stock ranks (56641 to 57309). Its shot also adds ranged attack power (the bonus row on 56641 and
 # 34120 to 49052), which no rank's text named: the tooltip names it (22 Dec 2026). 10%, 15% and then 18.75% since
-# 26 Dec (file 500).
+# 26 Dec (file 500), 24.375% since 27 Dec.
 STEADY_SHOT_RANKS = (56641, 34120, 49051, 49052, 57306, 57307, 57308, 57309)
-STEADY_SHOT_TEXT = ('Takes careful aim and deals $s3% weapon damage plus ${$m1+$RAP*0.1875}. A slowed target takes $s2 more '
+STEADY_SHOT_TEXT = ('Takes careful aim and deals $s3% weapon damage plus ${$m1+$RAP*0.24375}. A slowed target takes $s2 more '
                     'damage.')
 
 
@@ -1292,6 +1292,23 @@ TEXTS.update({spell: {170: swap(*KNIFE), 187: swap(f'${hit}s1', f'${{${hit}m1+($
 TEXTS.update({spell: {column: swap(f'${hit}s1', f'${{${hit}m1+$SP*0.09}}') for column in (170, 187)}
               for spell, hit in {286201: 286207, 286203: 286208, 286204: 286209, 286205: 286210,
                                  286206: 286213}.items()})  # Localized Storm
+
+# Weak shots, hits and enchants raised (James, 27 Dec 2026): the shares that the texts spell out. The shares are the
+# ones in sql/enchants/513-weak-shares-raised.sql, the other numbers are in client-patch/tuning_rows.py.
+TEXTS.update({spell: {170: swap_all(('$SP*0.21', '$SP*0.273'), ('$RAP*0.21', '$RAP*0.273'))}
+              for spell in range(284908, 284919)})  # Oil Dipped Arrow
+TEXTS[2643] = {170: swap('$s2% weapon damage', '$s2% weapon damage plus ${$RAP*0.44}')}  # Multi-Shot
+TEXTS.update({spell: {170: swap('plus $s1', 'plus ${$m1+$RAP*0.44}')}
+              for spell in (14288, 14289, 14290, 25294, 27021, 49047, 49048)})
+TEXTS[57755] = {170: swap('$AP*.50', '$AP*1.25')}  # Heroic Throw
+TEXTS.update({spell: {170: swap_all(('0.338*$AP', '0.507*$AP'), ('0.52*$SPS', '0.78*$SPS'))}
+              for spell in (277900, 277913, 277914, 277915)})  # Entropy
+TEXTS.update({spell: {170: swap_all(('$SP*0.325', '$SP*0.52'), ('$AP*0.21', '$AP*0.336'))}
+              for spell in (274977, *range(274991, 275000))})  # Astral Flare
+TEXTS.update({spell: {170: swap_all(('$SP*0.15', '$SP*0.21'), ('$RAP*0.15', '$RAP*0.21'))}
+              for spell in range(280425, 280431)})  # Gravity Bomb
+TEXTS[986409] = {170: swap('by 100% (50% with', 'by 350% (175% with')}  # Frenzied Growth
+
 # Three texts that named the wrong spell or a broken number (sql/enchants/528-gear-shares-and-ranks.sql).
 TEXTS[1579429] = {170: swap('$1570530m1', '$1579430m1')}  # Kingsbane: the damage of its own ticks
 TEXTS[954049] = {170: swap('$AP*0.71 + $SP*0.11', '$AP*0.142 + $SP*0.022')}  # Astral Tempest, a fifth

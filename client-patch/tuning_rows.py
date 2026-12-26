@@ -2,10 +2,26 @@
 rebuilds the client patch when a .py file here changes."""
 ROWS = """\
 spell,effect,points,roll,per_level,was,group
-2643,1,185,,,100,Multi-Shot
+1464,0,12,,1.56,9,Slam
+1465,0,29,,2.6,22,Slam
+1466,0,20,,2.08,15,Slam
+2643,1,222,,,100,Multi-Shot
 3044,0,13,,,10,Shots
+6789,0,366,,3.3,244,Death Coil
+8820,0,42,,3.12,32,Slam
 11070,0,5,,,3,Talent
+11604,0,56,,3.64,43,Slam
+11605,0,103,,4.16,79,Slam
+12289,0,17,,,5,Weak pieces
 12473,0,10,,,6,Talent
+12668,0,34,,,10,Weak pieces
+14162,0,10,,,7,Weak pieces
+14162,1,10,,,7,Weak pieces
+14163,0,20,,,14,Weak pieces
+14163,1,20,,,14,Weak pieces
+14164,0,30,,,20,Weak pieces
+14164,1,30,,,20,Weak pieces
+14278,0,181,,,125,Ghostly Strike
 14281,0,29,,,23,Shots
 14282,0,45,,,36,Shots
 14283,0,81,,,65,Shots
@@ -13,9 +29,12 @@ spell,effect,points,roll,per_level,was,group
 14285,0,156,,,125,Shots
 14286,0,198,,,158,Shots
 14287,0,250,,,200,Shots
-14288,1,185,,,100,Multi-Shot
-14289,1,185,,,100,Multi-Shot
-14290,1,185,,,100,Multi-Shot
+14288,0,12,,,10,Multi-Shot
+14288,1,222,,,100,Multi-Shot
+14289,0,24,,,20,Multi-Shot
+14289,1,222,,,100,Multi-Shot
+14290,0,36,,,30,Multi-Shot
+14290,1,222,,,100,Multi-Shot
 15275,0,8,,,3,Talent
 15317,0,15,,,6,Talent
 16763,0,15,,,9,Talent
@@ -25,14 +44,44 @@ spell,effect,points,roll,per_level,was,group
 17811,1,5,,,2,Talent
 17812,0,15,,,9,Talent
 17812,1,7,,,3,Talent
-18827,0,8,,,5,Talent
-18829,0,15,,,10,Talent
-25294,1,185,,,100,Multi-Shot
+17925,0,478,,3.9,319,Death Coil
+17926,0,600,,4.5,400,Death Coil
+18119,1,6,,,3,Weak pieces
+18120,1,12,,,6,Weak pieces
+18827,0,15,,,5,Talent
+18829,0,30,,,10,Talent
+19434,0,6,,,5,Aimed Shot
+19434,2,195,,,150,Aimed Shot
+19464,0,17,,,7,Weak pieces
+19465,0,34,,,14,Weak pieces
+19466,0,50,,,20,Weak pieces
+20900,0,46,,,35,Aimed Shot
+20900,2,195,,,150,Aimed Shot
+20901,0,72,,,55,Aimed Shot
+20901,2,195,,,150,Aimed Shot
+20902,0,117,,,90,Aimed Shot
+20902,2,195,,,150,Aimed Shot
+20903,0,143,,,110,Aimed Shot
+20903,2,195,,,150,Aimed Shot
+20904,0,195,,,150,Aimed Shot
+20904,2,195,,,150,Aimed Shot
+23695,0,50,,,15,Weak pieces
+25241,0,136,,4.68,105,Slam
+25242,0,182,,5.2,140,Slam
+25294,0,48,,,40,Multi-Shot
+25294,1,222,,,100,Multi-Shot
 27019,0,341,,,273,Shots
-27021,1,185,,,100,Multi-Shot
-34120,0,29,,,15,Steady Shot
-34120,2,150,,,80,Steady Shot
+27021,0,72,,,60,Multi-Shot
+27021,1,222,,,100,Multi-Shot
+27065,0,266,,,205,Aimed Shot
+27065,2,195,,,150,Aimed Shot
+27223,0,778,,5.1,519,Death Coil
+34120,0,38,,,15,Steady Shot
+34120,2,195,,,80,Steady Shot
 35395,1,108,,,90,Crusader Strike
+35446,0,8,,,4,Weak pieces
+35448,0,14,,,7,Weak pieces
+35449,0,20,,,10,Weak pieces
 45902,1,60,,,40,Blood Strike
 46501,1,60,,,40,Blood Strike
 46502,1,60,,,40,Blood Strike
@@ -40,19 +89,36 @@ spell,effect,points,roll,per_level,was,group
 46504,1,60,,,40,Blood Strike
 46505,1,60,,,40,Blood Strike
 46506,1,60,,,40,Blood Strike
+47474,0,286,,5.72,220,Slam
+47475,0,325,,6.24,250,Slam
+47859,0,1005,,6,670,Death Coil
+47860,0,1185,,7.5,790,Death Coil
 49044,0,503,,,402,Shots
 49045,0,615,,,492,Shots
-49047,1,185,,,100,Multi-Shot
-49048,0,222,,,120,Multi-Shot
-49051,0,40,,,21,Steady Shot
-49051,2,160,,,85,Steady Shot
-49052,0,59,,,31,Steady Shot
-49052,2,169,,,90,Steady Shot
+49047,0,108,,,90,Multi-Shot
+49047,1,222,,,100,Multi-Shot
+49048,0,266,,,120,Multi-Shot
+49048,1,120,,,100,Multi-Shot
+49049,0,448,,,345,Aimed Shot
+49049,2,195,,,150,Aimed Shot
+49050,0,530,,,408,Aimed Shot
+49050,2,195,,,150,Aimed Shot
+49051,0,52,,,21,Steady Shot
+49051,2,208,,,85,Steady Shot
+49052,0,77,,,31,Steady Shot
+49052,2,220,,,90,Steady Shot
+49175,0,10,,,5,Weak pieces
 49926,1,60,,,40,Blood Strike
 49927,1,60,,,40,Blood Strike
 49928,1,60,,,40,Blood Strike
 49929,1,60,,,40,Blood Strike
 49930,1,60,,,40,Blood Strike
+50031,0,20,,,10,Weak pieces
+50783,1,130,,,100,Slam
+51456,0,30,,,15,Weak pieces
+53295,0,2,,,1,Weak pieces
+53296,0,4,,,2,Weak pieces
+53297,0,5,,,3,Weak pieces
 53563,0,40,,,25,Beacon of Light
 55050,1,65,,,50,Heart Strike
 55103,1,65,,,50,Heart Strike
@@ -61,29 +127,77 @@ spell,effect,points,roll,per_level,was,group
 55260,1,65,,,50,Heart Strike
 55261,1,65,,,50,Heart Strike
 55262,1,65,,,50,Heart Strike
+56228,1,15,,,10,Weak pieces
 56333,1,5,,,2,Talent
 56333,2,5,,,2,Talent
 56336,1,10,,,4,Talent
 56336,2,10,,,4,Talent
 56337,1,15,,,6,Talent
 56337,2,15,,,6,Talent
-56641,0,18,,,9,Steady Shot
-56641,2,141,,,75,Steady Shot
-57306,0,85,,,45,Steady Shot
-57306,2,179,,,95,Steady Shot
-57307,0,203,,,108,Steady Shot
-57307,2,188,,,100,Steady Shot
-57308,0,371,,,198,Steady Shot
-57308,2,198,,,105,Steady Shot
-57309,0,473,,,252,Steady Shot
-57309,2,206,,,110,Steady Shot
+56641,0,23,,,9,Steady Shot
+56641,2,183,,,75,Steady Shot
+56832,1,50,,,20,Weak pieces
+57306,0,110,,,45,Steady Shot
+57306,2,233,,,95,Steady Shot
+57307,0,264,,,108,Steady Shot
+57307,2,244,,,100,Steady Shot
+57308,0,482,,,198,Steady Shot
+57308,2,257,,,105,Steady Shot
+57309,0,615,,,252,Steady Shot
+57309,2,268,,,110,Steady Shot
+57755,0,30,,,12,Heroic Throw
+58368,0,25,,,10,Weak pieces
 60103,0,165,,,100,Lava Lash
+63249,0,5,,,3,Weak pieces
+81217,0,15,,,8,Weak pieces
 81512,0,6,,,4,Affected targets
 84025,0,4,,,2,Critical
 84027,0,10,,,2,Brutal
 84029,0,4,,,2,Accrual
 84030,0,6,,,3,Focused
 84036,0,4,,,2,Powerful
+84537,0,3,,,1,Weak damage of two schools
+84537,1,3,,,1,Weak damage of two schools
+84538,0,3,,,1,Weak damage of two schools
+84538,1,3,,,1,Weak damage of two schools
+84539,0,3,,,1,Weak damage of two schools
+84539,1,3,,,1,Weak damage of two schools
+84540,0,3,,,1,Weak damage of two schools
+84540,1,3,,,1,Weak damage of two schools
+84541,0,3,,,1,Weak damage of two schools
+84541,1,3,,,1,Weak damage of two schools
+84542,0,3,,,1,Weak damage of two schools
+84542,1,3,,,1,Weak damage of two schools
+84543,0,3,,,1,Weak damage of two schools
+84543,1,3,,,1,Weak damage of two schools
+84544,0,3,,,1,Weak damage of two schools
+84544,1,3,,,1,Weak damage of two schools
+84545,0,3,,,1,Weak damage of two schools
+84545,1,3,,,1,Weak damage of two schools
+84546,0,3,,,1,Weak damage of two schools
+84546,1,3,,,1,Weak damage of two schools
+84547,0,3,,,1,Weak damage of two schools
+84547,1,3,,,1,Weak damage of two schools
+84548,0,3,,,1,Weak damage of two schools
+84548,1,3,,,1,Weak damage of two schools
+84549,0,3,,,1,Weak damage of two schools
+84549,1,3,,,1,Weak damage of two schools
+84550,0,3,,,1,Weak damage of two schools
+84550,1,3,,,1,Weak damage of two schools
+84551,0,3,,,1,Weak damage of two schools
+84551,1,3,,,1,Weak damage of two schools
+84552,0,3,,,1,Weak damage of two schools
+84552,1,3,,,1,Weak damage of two schools
+84553,0,3,,,1,Weak damage of two schools
+84553,1,3,,,1,Weak damage of two schools
+84554,0,3,,,1,Weak damage of two schools
+84554,1,3,,,1,Weak damage of two schools
+84555,0,3,,,1,Weak damage of two schools
+84555,1,3,,,1,Weak damage of two schools
+84556,0,3,,,1,Weak damage of two schools
+84556,1,3,,,1,Weak damage of two schools
+84557,0,3,,,1,Weak damage of two schools
+84557,1,3,,,1,Weak damage of two schools
 86010,0,-400,,,-200,Hasty
 86012,0,-10,,,-5,Concentrated
 86027,0,4,,,2,Powerful
@@ -627,6 +741,7 @@ spell,effect,points,roll,per_level,was,group
 93897,0,-2000,,,-1000,Hasty
 93900,0,10,,,2,Brutal
 93908,0,6,,,3,Focused
+93926,0,195,,,150,Colossus Smash
 93951,0,-10,,,-5,Concentrated
 93966,0,4,,,2,Powerful
 93971,0,4,,,2,Critical
@@ -972,8 +1087,11 @@ spell,effect,points,roll,per_level,was,group
 100273,0,6,,,3,Focused
 102214,0,60,,,75,Beacon
 118156,0,15,,,10,Talent
+118252,1,15,,,10,Weak pieces
 118279,0,15,,,5,Talent
+118463,1,50,,,20,Weak pieces
 118574,0,42,26,5.0,21,Extra hit
+118601,0,40,,,20,Weak pieces
 118645,0,15,,,5,Talent
 118645,1,7,,,5,Talent
 118852,0,15,,,5,Talent
@@ -997,6 +1115,16 @@ spell,effect,points,roll,per_level,was,group
 274174,0,348,32,24,174,Extra hit
 274370,0,2,,0.78,1,Extra hit
 274590,1,10,,,25,Arcane Gunslinger
+274977,0,139,,1.382,87,Astral Flare
+274991,0,218,,1.843,136,Astral Flare
+274992,0,314,,2.304,196,Astral Flare
+274993,0,427,,2.65,267,Astral Flare
+274994,0,558,,3.11,349,Astral Flare
+274995,0,709,,3.456,443,Astral Flare
+274996,0,798,,3.571,499,Astral Flare
+274997,0,942,,3.917,589,Astral Flare
+274998,0,954,,4.608,596,Astral Flare
+274999,0,1139,,5.76,712,Astral Flare
 275655,1,128,,,80,Serpent Strike
 275663,1,128,,,80,Serpent Strike
 275664,1,128,,,80,Serpent Strike
@@ -1031,22 +1159,22 @@ spell,effect,points,roll,per_level,was,group
 276772,1,100,,,77,Arctis
 276773,0,1238,334,7.072,952,Arctis
 276773,1,117,,,90,Arctis
-276811,0,15,,,6,Shadow Shot
-276811,2,125,,,50,Shadow Shot
-276828,0,25,,,10,Shadow Shot
-276828,2,125,,,50,Shadow Shot
-276829,0,35,,,14,Shadow Shot
-276829,2,138,,,55,Shadow Shot
-276830,0,50,,,20,Shadow Shot
-276830,2,150,,,60,Shadow Shot
-276831,0,73,,,29,Shadow Shot
-276831,2,150,,,60,Shadow Shot
-276832,0,175,,,70,Shadow Shot
-276832,2,163,,,65,Shadow Shot
-276833,0,323,,,129,Shadow Shot
-276833,2,175,,,70,Shadow Shot
-276834,0,410,,,164,Shadow Shot
-276834,2,175,,,70,Shadow Shot
+276811,0,20,,,6,Shadow Shot
+276811,2,162,,,50,Shadow Shot
+276828,0,32,,,10,Shadow Shot
+276828,2,162,,,50,Shadow Shot
+276829,0,46,,,14,Shadow Shot
+276829,2,179,,,55,Shadow Shot
+276830,0,65,,,20,Shadow Shot
+276830,2,195,,,60,Shadow Shot
+276831,0,95,,,29,Shadow Shot
+276831,2,195,,,60,Shadow Shot
+276832,0,228,,,70,Shadow Shot
+276832,2,212,,,65,Shadow Shot
+276833,0,420,,,129,Shadow Shot
+276833,2,228,,,70,Shadow Shot
+276834,0,533,,,164,Shadow Shot
+276834,2,228,,,70,Shadow Shot
 277551,1,112,,,70,Loa's Assault
 277552,1,112,,,70,Loa's Assault
 277878,0,30,,,100,Arcane Crusade
@@ -1054,6 +1182,10 @@ spell,effect,points,roll,per_level,was,group
 277880,1,-25,,,-44,Arcane Crusade
 277883,2,-33,,,-80,Arcane Crusade
 277884,2,30,,,150,Arcane Crusade
+277900,0,422,,3.6,281,Entropy
+277913,0,540,,4.2,360,Entropy
+277914,0,812,,5.1,541,Entropy
+277915,0,894,,5.7,596,Entropy
 278018,1,15,,,30,Big Flaming Grimfire
 278018,2,15,,,30,Big Flaming Grimfire
 278061,0,240,,,150,Zandalari Glaive
@@ -1082,6 +1214,12 @@ spell,effect,points,roll,per_level,was,group
 280232,1,69,3,,46,Sever
 280233,1,90,3,,60,Sever
 280234,1,114,3,,76,Sever
+280425,0,85,,2.352,61,Gravity Bomb
+280426,0,118,,2.893,84,Gravity Bomb
+280427,0,155,,3.64,111,Gravity Bomb
+280428,0,202,,4.62,144,Gravity Bomb
+280429,0,244,,5.227,174,Gravity Bomb
+280430,0,290,,5.833,207,Gravity Bomb
 280970,0,32,5,3.0,21,Gaze of C'Thun
 280970,1,32,5,2.1,21,Gaze of C'Thun
 280971,0,57,6,3.45,38,Gaze of C'Thun
@@ -1146,8 +1284,38 @@ spell,effect,points,roll,per_level,was,group
 283869,0,104,,,65,Deconstruct
 283870,0,104,,,65,Deconstruct
 283871,0,104,,,65,Deconstruct
+284079,1,98,,,75,Focused Burst
+284084,1,98,,,75,Focused Burst
 284217,0,10,,,100,Starburst ramp
+284517,2,342,,,263,Big Game Shot
+284520,0,13,,,10,Big Game Shot
+284520,2,358,,,275,Big Game Shot
+284521,0,26,,,20,Big Game Shot
+284521,2,374,,,288,Big Game Shot
+284522,0,39,,,30,Big Game Shot
+284522,2,390,,,300,Big Game Shot
+284523,0,52,,,40,Big Game Shot
+284523,2,422,,,325,Big Game Shot
+284524,0,78,,,60,Big Game Shot
+284524,2,504,,,388,Big Game Shot
+284525,0,104,,,80,Big Game Shot
+284525,2,569,,,438,Big Game Shot
+284526,0,143,,,110,Big Game Shot
+284526,2,650,,,500,Big Game Shot
+284527,0,182,,,140,Big Game Shot
+284527,2,715,,,550,Big Game Shot
 284559,0,44,15,3.48,30,Razorlash
+284908,0,18,,,14,Oil Dipped Arrow
+284909,0,42,,,32,Oil Dipped Arrow
+284910,0,65,,,50,Oil Dipped Arrow
+284911,0,118,,,91,Oil Dipped Arrow
+284912,0,165,,,127,Oil Dipped Arrow
+284913,0,228,,,175,Oil Dipped Arrow
+284914,0,287,,,221,Oil Dipped Arrow
+284915,0,364,,,280,Oil Dipped Arrow
+284916,0,497,,,382,Oil Dipped Arrow
+284917,0,731,,,562,Oil Dipped Arrow
+284918,0,894,,,688,Oil Dipped Arrow
 284920,0,16,,,12,Bone Toss
 285309,0,150,,3.375,100,Cleric's Light
 285446,0,17,5,0.25,66,Hammerstorm
@@ -1224,6 +1392,7 @@ spell,effect,points,roll,per_level,was,group
 289335,0,408,69,2.3067,255,Snapseed
 289336,0,536,88,11.5738,335,Snapseed
 299969,0,270,,12.0,90,Extra hit
+299979,1,100,,,50,Weak pieces
 417699,0,41,,,100,Lava Sweep
 417699,1,20,,,50,Lava Sweep
 417699,2,2,,0.15,5,Lava Sweep
@@ -1487,80 +1656,130 @@ spell,effect,points,roll,per_level,was,group
 783381,2,4,,,2,Worldforged
 783383,2,4,,,2,Worldforged
 878939,0,3,,0.5,3,Wind Rager
-903060,0,15,,,6,Frost Shot
-903060,2,125,,,50,Frost Shot
-903061,0,25,,,10,Frost Shot
-903061,2,125,,,50,Frost Shot
-903062,0,35,,,14,Frost Shot
-903062,2,138,,,55,Frost Shot
-903063,0,50,,,20,Frost Shot
-903063,2,150,,,60,Frost Shot
-903064,0,73,,,29,Frost Shot
-903064,2,150,,,60,Frost Shot
-903065,0,175,,,70,Frost Shot
-903065,2,163,,,65,Frost Shot
-903066,0,323,,,129,Frost Shot
-903066,2,175,,,70,Frost Shot
-903067,0,410,,,164,Frost Shot
-903067,2,175,,,70,Frost Shot
-903068,0,15,,,6,Holy Shot
-903068,2,125,,,50,Holy Shot
-903069,0,25,,,10,Holy Shot
-903069,2,125,,,50,Holy Shot
-903070,0,35,,,14,Holy Shot
-903070,2,138,,,55,Holy Shot
-903071,0,50,,,20,Holy Shot
-903071,2,150,,,60,Holy Shot
-903072,0,73,,,29,Holy Shot
-903072,2,150,,,60,Holy Shot
-903073,0,175,,,70,Holy Shot
-903073,2,163,,,65,Holy Shot
-903074,0,323,,,129,Holy Shot
-903074,2,175,,,70,Holy Shot
-903075,0,410,,,164,Holy Shot
-903075,2,175,,,70,Holy Shot
-903076,0,15,,,6,Flare Shot
-903076,2,125,,,50,Flare Shot
-903077,0,25,,,10,Flare Shot
-903077,2,125,,,50,Flare Shot
-903078,0,35,,,14,Flare Shot
-903078,2,138,,,55,Flare Shot
-903079,0,50,,,20,Flare Shot
-903079,2,150,,,60,Flare Shot
-903080,0,73,,,29,Flare Shot
-903080,2,150,,,60,Flare Shot
-903081,0,175,,,70,Flare Shot
-903081,2,163,,,65,Flare Shot
-903082,0,323,,,129,Flare Shot
-903082,2,175,,,70,Flare Shot
-903083,0,410,,,164,Flare Shot
-903083,2,175,,,70,Flare Shot
-903092,0,15,,,6,Locust Shot
-903092,2,125,,,50,Locust Shot
-903093,0,25,,,10,Locust Shot
-903093,2,125,,,50,Locust Shot
-903094,0,35,,,14,Locust Shot
-903094,2,138,,,55,Locust Shot
-903095,0,50,,,20,Locust Shot
-903095,2,150,,,60,Locust Shot
-903096,0,73,,,29,Locust Shot
-903096,2,150,,,60,Locust Shot
-903097,0,175,,,70,Locust Shot
-903097,2,163,,,65,Locust Shot
-903098,0,323,,,129,Locust Shot
-903098,2,175,,,70,Locust Shot
-903099,0,410,,,164,Locust Shot
-903099,2,175,,,70,Locust Shot
+903060,0,20,,,6,Frost Shot
+903060,2,162,,,50,Frost Shot
+903061,0,32,,,10,Frost Shot
+903061,2,162,,,50,Frost Shot
+903062,0,46,,,14,Frost Shot
+903062,2,179,,,55,Frost Shot
+903063,0,65,,,20,Frost Shot
+903063,2,195,,,60,Frost Shot
+903064,0,95,,,29,Frost Shot
+903064,2,195,,,60,Frost Shot
+903065,0,228,,,70,Frost Shot
+903065,2,212,,,65,Frost Shot
+903066,0,420,,,129,Frost Shot
+903066,2,228,,,70,Frost Shot
+903067,0,533,,,164,Frost Shot
+903067,2,228,,,70,Frost Shot
+903068,0,20,,,6,Holy Shot
+903068,2,162,,,50,Holy Shot
+903069,0,32,,,10,Holy Shot
+903069,2,162,,,50,Holy Shot
+903070,0,46,,,14,Holy Shot
+903070,2,179,,,55,Holy Shot
+903071,0,65,,,20,Holy Shot
+903071,2,195,,,60,Holy Shot
+903072,0,95,,,29,Holy Shot
+903072,2,195,,,60,Holy Shot
+903073,0,228,,,70,Holy Shot
+903073,2,212,,,65,Holy Shot
+903074,0,420,,,129,Holy Shot
+903074,2,228,,,70,Holy Shot
+903075,0,533,,,164,Holy Shot
+903075,2,228,,,70,Holy Shot
+903076,0,20,,,6,Flare Shot
+903076,2,162,,,50,Flare Shot
+903077,0,32,,,10,Flare Shot
+903077,2,162,,,50,Flare Shot
+903078,0,46,,,14,Flare Shot
+903078,2,179,,,55,Flare Shot
+903079,0,65,,,20,Flare Shot
+903079,2,195,,,60,Flare Shot
+903080,0,95,,,29,Flare Shot
+903080,2,195,,,60,Flare Shot
+903081,0,228,,,70,Flare Shot
+903081,2,212,,,65,Flare Shot
+903082,0,420,,,129,Flare Shot
+903082,2,228,,,70,Flare Shot
+903083,0,533,,,164,Flare Shot
+903083,2,228,,,70,Flare Shot
+903092,0,20,,,6,Locust Shot
+903092,2,162,,,50,Locust Shot
+903093,0,32,,,10,Locust Shot
+903093,2,162,,,50,Locust Shot
+903094,0,46,,,14,Locust Shot
+903094,2,179,,,55,Locust Shot
+903095,0,65,,,20,Locust Shot
+903095,2,195,,,60,Locust Shot
+903096,0,95,,,29,Locust Shot
+903096,2,195,,,60,Locust Shot
+903097,0,228,,,70,Locust Shot
+903097,2,212,,,65,Locust Shot
+903098,0,420,,,129,Locust Shot
+903098,2,228,,,70,Locust Shot
+903099,0,533,,,164,Locust Shot
+903099,2,228,,,70,Locust Shot
+903100,0,8,,1.014,6,Arcane Slam
+903101,0,13,,1.352,10,Arcane Slam
+903102,0,18,,1.69,14,Arcane Slam
+903103,0,27,,2.028,21,Arcane Slam
+903104,0,36,,2.366,28,Arcane Slam
+903105,0,66,,2.704,51,Arcane Slam
+903106,0,88,,3.042,68,Arcane Slam
+903107,0,118,,3.38,91,Arcane Slam
+903108,0,186,,3.718,143,Arcane Slam
+903109,0,212,,4.056,163,Arcane Slam
+903110,0,8,,1.014,6,Shadow Slam
+903111,0,13,,1.352,10,Shadow Slam
+903112,0,18,,1.69,14,Shadow Slam
+903113,0,27,,2.028,21,Shadow Slam
+903114,0,36,,2.366,28,Shadow Slam
+903115,0,66,,2.704,51,Shadow Slam
+903116,0,88,,3.042,68,Shadow Slam
+903117,0,118,,3.38,91,Shadow Slam
+903118,0,186,,3.718,143,Shadow Slam
+903119,0,212,,4.056,163,Shadow Slam
+903120,0,8,,1.014,6,Burning Slam
+903121,0,13,,1.352,10,Burning Slam
+903122,0,18,,1.69,14,Burning Slam
+903123,0,27,,2.028,21,Burning Slam
+903124,0,36,,2.366,28,Burning Slam
+903125,0,66,,2.704,51,Burning Slam
+903126,0,88,,3.042,68,Burning Slam
+903127,0,118,,3.38,91,Burning Slam
+903128,0,186,,3.718,143,Burning Slam
+903129,0,212,,4.056,163,Burning Slam
+903130,0,8,,1.014,6,Frozen Slam
+903131,0,13,,1.352,10,Frozen Slam
+903132,0,18,,1.69,14,Frozen Slam
+903133,0,27,,2.028,21,Frozen Slam
+903134,0,36,,2.366,28,Frozen Slam
+903135,0,66,,2.704,51,Frozen Slam
+903136,0,88,,3.042,68,Frozen Slam
+903137,0,118,,3.38,91,Frozen Slam
+903138,0,186,,3.718,143,Frozen Slam
+903139,0,212,,4.056,163,Frozen Slam
+903140,0,8,,1.014,6,Storm Slam
+903141,0,13,,1.352,10,Storm Slam
+903142,0,18,,1.69,14,Storm Slam
+903143,0,27,,2.028,21,Storm Slam
+903144,0,36,,2.366,28,Storm Slam
+903145,0,66,,2.704,51,Storm Slam
+903146,0,88,,3.042,68,Storm Slam
+903147,0,118,,3.38,91,Storm Slam
+903148,0,186,,3.718,143,Storm Slam
+903149,0,212,,4.056,163,Storm Slam
 903150,1,72,,,60,Manareaver
 903158,1,72,,,60,Dawnreaver
 903166,1,72,,,60,Duskreaver
 903174,1,72,,,60,Frostreaver
-903242,1,94,,,65,Slam
-903243,1,94,,,65,Slam
-903244,1,94,,,65,Slam
-903245,1,94,,,65,Slam
-903246,1,94,,,65,Slam
-903247,1,94,,,65,Slam
+903242,1,122,,,65,Slam
+903243,1,122,,,65,Slam
+903244,1,122,,,65,Slam
+903245,1,122,,,65,Slam
+903246,1,122,,,65,Slam
+903247,1,122,,,65,Slam
 907080,0,165,,,100,Mana Lash
 907100,0,165,,,100,Void Lash
 907120,0,165,,,100,Light Lash
@@ -1598,70 +1817,123 @@ spell,effect,points,roll,per_level,was,group
 907861,1,72,,,60,Stormreaver
 907862,0,165,,,100,Rime Lash
 907870,0,165,,,100,Lightning Lash
-907916,0,15,,,6,Mystic Shot
-907916,2,125,,,50,Mystic Shot
-907917,0,25,,,10,Mystic Shot
-907917,2,125,,,50,Mystic Shot
-907918,0,35,,,14,Mystic Shot
-907918,2,138,,,55,Mystic Shot
-907919,0,50,,,20,Mystic Shot
-907919,2,150,,,60,Mystic Shot
-907920,0,73,,,29,Mystic Shot
-907920,2,150,,,60,Mystic Shot
-907921,0,175,,,70,Mystic Shot
-907921,2,163,,,65,Mystic Shot
-907922,0,323,,,129,Mystic Shot
-907922,2,175,,,70,Mystic Shot
-907923,0,410,,,164,Mystic Shot
-907923,2,175,,,70,Mystic Shot
-910540,1,143,,,65,Blazing Multi-Shot
-910541,1,143,,,65,Blazing Multi-Shot
-910542,1,143,,,65,Blazing Multi-Shot
-910543,1,143,,,65,Blazing Multi-Shot
-910544,1,143,,,65,Blazing Multi-Shot
-910545,1,143,,,65,Blazing Multi-Shot
-910546,1,143,,,65,Blazing Multi-Shot
-910547,1,143,,,65,Blazing Multi-Shot
-910560,1,143,,,65,Glacial Multi-Shot
-910561,1,143,,,65,Glacial Multi-Shot
-910562,1,143,,,65,Glacial Multi-Shot
-910563,1,143,,,65,Glacial Multi-Shot
-910564,1,143,,,65,Glacial Multi-Shot
-910565,1,143,,,65,Glacial Multi-Shot
-910566,1,143,,,65,Glacial Multi-Shot
-910567,1,143,,,65,Glacial Multi-Shot
-910580,1,143,,,65,Storm Multi-Shot
-910581,1,143,,,65,Storm Multi-Shot
-910582,1,143,,,65,Storm Multi-Shot
-910583,1,143,,,65,Storm Multi-Shot
-910584,1,143,,,65,Storm Multi-Shot
-910585,1,143,,,65,Storm Multi-Shot
-910586,1,143,,,65,Storm Multi-Shot
-910587,1,143,,,65,Storm Multi-Shot
-910600,1,143,,,65,Void Multi-Shot
-910601,1,143,,,65,Void Multi-Shot
-910602,1,143,,,65,Void Multi-Shot
-910603,1,143,,,65,Void Multi-Shot
-910604,1,143,,,65,Void Multi-Shot
-910605,1,143,,,65,Void Multi-Shot
-910606,1,143,,,65,Void Multi-Shot
-910607,1,143,,,65,Void Multi-Shot
-910620,1,143,,,65,Righteous Multi-Shot
-910621,1,143,,,65,Righteous Multi-Shot
-910622,1,143,,,65,Righteous Multi-Shot
-910623,1,143,,,65,Righteous Multi-Shot
-910624,1,143,,,65,Righteous Multi-Shot
-910625,1,143,,,65,Righteous Multi-Shot
-910626,1,143,,,65,Righteous Multi-Shot
-910627,1,143,,,65,Righteous Multi-Shot
-910640,1,143,,,65,Magic Multi-Shot
-910641,1,143,,,65,Magic Multi-Shot
-910642,1,143,,,65,Magic Multi-Shot
-910643,1,143,,,65,Magic Multi-Shot
-910644,1,143,,,65,Magic Multi-Shot
-910645,1,143,,,65,Magic Multi-Shot
-910646,1,143,,,65,Magic Multi-Shot
-910647,1,143,,,65,Magic Multi-Shot
+907906,0,8,,1.014,6,Brilliant Slam
+907907,0,13,,1.352,10,Brilliant Slam
+907908,0,18,,1.69,14,Brilliant Slam
+907909,0,27,,2.028,21,Brilliant Slam
+907910,0,36,,2.366,28,Brilliant Slam
+907911,0,66,,2.704,51,Brilliant Slam
+907912,0,88,,3.042,68,Brilliant Slam
+907913,0,118,,3.38,91,Brilliant Slam
+907914,0,186,,3.718,143,Brilliant Slam
+907915,0,212,,4.056,163,Brilliant Slam
+907916,0,20,,,6,Mystic Shot
+907916,2,162,,,50,Mystic Shot
+907917,0,32,,,10,Mystic Shot
+907917,2,162,,,50,Mystic Shot
+907918,0,46,,,14,Mystic Shot
+907918,2,179,,,55,Mystic Shot
+907919,0,65,,,20,Mystic Shot
+907919,2,195,,,60,Mystic Shot
+907920,0,95,,,29,Mystic Shot
+907920,2,195,,,60,Mystic Shot
+907921,0,228,,,70,Mystic Shot
+907921,2,212,,,65,Mystic Shot
+907922,0,420,,,129,Mystic Shot
+907922,2,228,,,70,Mystic Shot
+907923,0,533,,,164,Mystic Shot
+907923,2,228,,,70,Mystic Shot
+910540,1,172,,,65,Blazing Multi-Shot
+910541,0,8,,,7,Blazing Multi-Shot
+910541,1,172,,,65,Blazing Multi-Shot
+910542,0,16,,,13,Blazing Multi-Shot
+910542,1,172,,,65,Blazing Multi-Shot
+910543,0,24,,,20,Blazing Multi-Shot
+910543,1,172,,,65,Blazing Multi-Shot
+910544,0,31,,,26,Blazing Multi-Shot
+910544,1,172,,,65,Blazing Multi-Shot
+910545,0,47,,,39,Blazing Multi-Shot
+910545,1,172,,,65,Blazing Multi-Shot
+910546,0,71,,,59,Blazing Multi-Shot
+910546,1,172,,,65,Blazing Multi-Shot
+910547,0,94,,,78,Blazing Multi-Shot
+910547,1,172,,,65,Blazing Multi-Shot
+910560,1,172,,,65,Glacial Multi-Shot
+910561,0,8,,,7,Glacial Multi-Shot
+910561,1,172,,,65,Glacial Multi-Shot
+910562,0,16,,,13,Glacial Multi-Shot
+910562,1,172,,,65,Glacial Multi-Shot
+910563,0,24,,,20,Glacial Multi-Shot
+910563,1,172,,,65,Glacial Multi-Shot
+910564,0,31,,,26,Glacial Multi-Shot
+910564,1,172,,,65,Glacial Multi-Shot
+910565,0,47,,,39,Glacial Multi-Shot
+910565,1,172,,,65,Glacial Multi-Shot
+910566,0,71,,,59,Glacial Multi-Shot
+910566,1,172,,,65,Glacial Multi-Shot
+910567,0,94,,,78,Glacial Multi-Shot
+910567,1,172,,,65,Glacial Multi-Shot
+910580,1,172,,,65,Storm Multi-Shot
+910581,0,8,,,7,Storm Multi-Shot
+910581,1,172,,,65,Storm Multi-Shot
+910582,0,16,,,13,Storm Multi-Shot
+910582,1,172,,,65,Storm Multi-Shot
+910583,0,24,,,20,Storm Multi-Shot
+910583,1,172,,,65,Storm Multi-Shot
+910584,0,31,,,26,Storm Multi-Shot
+910584,1,172,,,65,Storm Multi-Shot
+910585,0,47,,,39,Storm Multi-Shot
+910585,1,172,,,65,Storm Multi-Shot
+910586,0,71,,,59,Storm Multi-Shot
+910586,1,172,,,65,Storm Multi-Shot
+910587,0,94,,,78,Storm Multi-Shot
+910587,1,172,,,65,Storm Multi-Shot
+910600,1,172,,,65,Void Multi-Shot
+910601,0,8,,,7,Void Multi-Shot
+910601,1,172,,,65,Void Multi-Shot
+910602,0,16,,,13,Void Multi-Shot
+910602,1,172,,,65,Void Multi-Shot
+910603,0,24,,,20,Void Multi-Shot
+910603,1,172,,,65,Void Multi-Shot
+910604,0,31,,,26,Void Multi-Shot
+910604,1,172,,,65,Void Multi-Shot
+910605,0,47,,,39,Void Multi-Shot
+910605,1,172,,,65,Void Multi-Shot
+910606,0,71,,,59,Void Multi-Shot
+910606,1,172,,,65,Void Multi-Shot
+910607,0,94,,,78,Void Multi-Shot
+910607,1,172,,,65,Void Multi-Shot
+910620,1,172,,,65,Righteous Multi-Shot
+910621,0,8,,,7,Righteous Multi-Shot
+910621,1,172,,,65,Righteous Multi-Shot
+910622,0,16,,,13,Righteous Multi-Shot
+910622,1,172,,,65,Righteous Multi-Shot
+910623,0,24,,,20,Righteous Multi-Shot
+910623,1,172,,,65,Righteous Multi-Shot
+910624,0,31,,,26,Righteous Multi-Shot
+910624,1,172,,,65,Righteous Multi-Shot
+910625,0,47,,,39,Righteous Multi-Shot
+910625,1,172,,,65,Righteous Multi-Shot
+910626,0,71,,,59,Righteous Multi-Shot
+910626,1,172,,,65,Righteous Multi-Shot
+910627,0,94,,,78,Righteous Multi-Shot
+910627,1,172,,,65,Righteous Multi-Shot
+910640,1,172,,,65,Magic Multi-Shot
+910641,0,8,,,7,Magic Multi-Shot
+910641,1,172,,,65,Magic Multi-Shot
+910642,0,16,,,13,Magic Multi-Shot
+910642,1,172,,,65,Magic Multi-Shot
+910643,0,24,,,20,Magic Multi-Shot
+910643,1,172,,,65,Magic Multi-Shot
+910644,0,31,,,26,Magic Multi-Shot
+910644,1,172,,,65,Magic Multi-Shot
+910645,0,47,,,39,Magic Multi-Shot
+910645,1,172,,,65,Magic Multi-Shot
+910646,0,71,,,59,Magic Multi-Shot
+910646,1,172,,,65,Magic Multi-Shot
+910647,0,94,,,78,Magic Multi-Shot
+910647,1,172,,,65,Magic Multi-Shot
+911242,0,4,,,2,Weak one rank of a talent
 912281,0,3,,,2,One rank of five
 912700,0,2,,,1,One rank of five
 912700,1,2,,,1,One rank of five
@@ -1836,47 +2108,92 @@ spell,effect,points,roll,per_level,was,group
 913706,0,2,,,1,One rank of five
 913800,0,2,,,1,One rank of five
 913800,1,3,,,2,One rank of five
+914057,0,6,,,3,Weak one rank of a talent
+914057,1,6,,,3,Weak one rank of a talent
 914113,0,5,,,3,One rank of five
 914113,1,10,,,6,One rank of five
+914162,0,10,,,3,Weak one rank of a talent
+914162,1,10,,,3,Weak one rank of a talent
+914171,0,10,,,3,Weak one rank of a talent
+914748,0,10,,,3,Weak one rank of a talent
+914908,0,10,,,3,Weak one rank of a talent
 914909,0,7,,,4,One rank of five
 914909,1,7,,,4,One rank of five
-915273,0,7,,,4,One rank of five
-916035,0,3,,,2,One rank of five
-916035,1,3,,,2,One rank of five
+915273,0,10,,,4,One rank of five
+916035,0,6,,,2,One rank of five
+916035,1,6,,,2,One rank of five
 916035,2,5,,,3,One rank of five
+916038,0,10,,,5,Weak one rank of a talent
+916038,1,10,,,3,Weak one rank of a talent
+916038,2,10,,,5,Weak one rank of a talent
 916039,0,-5,,,-3,One rank of five
 916173,0,-8,,,-5,One rank of five
+916261,0,10,,,5,Weak one rank of a talent
+916261,1,10,,,5,Weak one rank of a talent
+916821,0,10,,,4,Weak one rank of a talent
+916821,1,10,,,4,Weak one rank of a talent
+916821,2,10,,,4,Weak one rank of a talent
+916858,1,10,,,4,Weak one rank of a talent
+916896,0,6,,,2,Weak one rank of a talent
+916896,1,6,,,2,Weak one rank of a talent
 916934,0,-20,,,-10,One rank of five
 916934,1,-2,,,-1,One rank of five
+916947,2,10,,,4,Weak one rank of a talent
+916998,0,6,,,2,Weak one rank of a talent
+916998,1,6,,,2,Weak one rank of a talent
 917074,0,3,,,2,One rank of five
 917104,0,2,,,1,One rank of five
 917104,1,2,,,1,One rank of five
-917810,0,5,,,2,Talent
+917778,0,6,,,3,Weak one rank of a talent
+917778,1,6,,,3,Weak one rank of a talent
+917810,0,6,,,2,Talent
 917810,1,2,,,1,Talent
+917815,0,10,,,3,Weak one rank of a talent
+917815,1,10,,,3,Weak one rank of a talent
 918427,0,3,,,2,One rank of five
-918769,0,7,,,4,One rank of five
+918769,0,10,,,4,One rank of five
 918769,1,7,,,4,One rank of five
+918827,0,7,,,3,Weak one rank of a talent
 919181,0,2,,,1,One rank of five
 919426,0,2,,,1,One rank of five
+919454,0,10,,,4,Weak one rank of a talent
+919461,0,6,,,4,Weak one rank of a talent
+919461,1,6,,,4,Weak one rank of a talent
+919464,0,10,,,6,Weak one rank of a talent
+919464,1,10,,,6,Weak one rank of a talent
 919485,0,8,,,5,One rank of five
 919552,0,3,,,2,One rank of five
 919552,1,3,,,2,One rank of five
 919585,0,2,,,1,One rank of five
 919585,1,2,,,1,One rank of five
-919616,0,5,,,3,One rank of five
-919616,1,5,,,3,One rank of five
+919616,0,10,,,3,One rank of five
+919616,1,10,,,3,One rank of five
 919616,2,-5000,,,-3000,One rank of five
 920096,0,2,,,1,One rank of five
 920177,0,3,,,2,One rank of five
+920224,0,6,,,5,Weak one rank of a talent
+920224,1,6,,,5,Weak one rank of a talent
+920237,0,6,,,2,Weak one rank of a talent
 920259,0,2,,,1,One rank of five
 920264,0,2,,,1,One rank of five
 924968,0,-7,,,-4,One rank of five
 927900,0,-2,,,-1,One rank of five
+929206,0,6,,,2,Weak one rank of a talent
+929206,1,6,,,2,Weak one rank of a talent
+929598,0,10,,,2,Weak one rank of a talent
+929598,1,10,,,2,Weak one rank of a talent
+929721,0,10,,,4,Weak one rank of a talent
 930242,0,3,,,2,One rank of five
+930872,0,10,,,2,Weak one rank of a talent
 931679,0,6,,,4,Affected targets
+935446,0,7,,,4,Weak one rank of a talent
+947220,0,10,,,5,Weak one rank of a talent
 947586,0,3,,,2,One rank of five
 947586,1,3,,,2,One rank of five
 947586,2,3,,,2,One rank of five
+948488,0,10,,,5,Weak one rank of a talent
+951632,0,6,,,4,Weak one rank of a talent
+951632,2,6,,,4,Weak one rank of a talent
 953241,0,6,,,2,Affected targets
 953298,0,6,,,2,Affected targets
 954049,0,,,0.9,1,Astral Tempest
@@ -1896,15 +2213,24 @@ spell,effect,points,roll,per_level,was,group
 954731,1,455,,,350,Frenzy Shot
 954732,1,455,,,350,Frenzy Shot
 954733,1,455,,,350,Frenzy Shot
+956333,1,4,,,3,Weak one rank of a talent
+956333,2,4,,,3,Weak one rank of a talent
+956927,0,6,,,3,Weak one rank of a talent
 957810,0,3,,,2,One rank of five
 957810,1,2,,,1,One rank of five
 957810,2,2,,,1,One rank of five
+963370,1,6,,,3,Weak one rank of a talent
+963370,2,6,,,3,Weak one rank of a talent
+963625,0,10,,,3,Weak one rank of a talent
 965304,0,100,,,50,Extra hit
 965316,0,70,15,,174,Wild Felfire
+965365,0,6,,,2,Weak one rank of a talent
 965825,0,25,,,40,Holy Radiance
 965826,0,15,,,25,Holy Radiance
 965858,1,-1000,,,-3000,Holy Ascension
 965860,1,10,,,100,Holy Ascension
+965910,0,10,,,2,Weak one rank of a talent
+965910,1,10,,,2,Weak one rank of a talent
 966051,0,6,,,3,Affected targets
 966252,2,25,,,50,Holy Ascension
 975601,0,-12000,,,-10000,Hasty
@@ -1917,6 +2243,7 @@ spell,effect,points,roll,per_level,was,group
 977715,2,1,,,4,Pure Shadow
 977718,0,510,,,85,Primordial Fury
 977718,1,4,,,2,Extra hit
+977818,0,1,,,2,Razor Claws
 978629,0,5,,,20,Arcane Gunslinger
 978630,0,2,,,3,Midnight Flames
 978630,1,10,,,20,Midnight Flames
@@ -1928,6 +2255,7 @@ spell,effect,points,roll,per_level,was,group
 978872,0,10,,,33,Arcane Gunslinger
 978939,2,15,,,50,Wind Rager
 979103,0,,,3.6,1,Extra hit
+979724,0,10,,,3,Weak against affected targets
 979913,1,187,,,221,Thunder Slam
 979914,1,204,,,241,Thunder Slam
 979915,1,221,,,261,Thunder Slam
@@ -1936,105 +2264,145 @@ spell,effect,points,roll,per_level,was,group
 979918,1,340,,,401,Thunder Slam
 979919,1,340,,,401,Thunder Slam
 980695,0,9,,6.0,3,Frozen Chaos
-982000,0,6,,,5,Affected targets
-982001,0,6,,,5,Affected targets
-982007,0,6,,,5,Affected targets
-982009,0,6,,,5,Affected targets
-982010,0,6,,,5,Affected targets
-982011,0,6,,,4,Affected targets
-982012,0,6,,,5,Affected targets
-982013,0,6,,,4,Affected targets
-982014,0,6,,,4,Affected targets
-982016,0,6,,,5,Affected targets
-982018,0,6,,,5,Affected targets
-982019,0,6,,,3,Affected targets
-982020,0,6,,,5,Affected targets
-982021,0,6,,,5,Affected targets
-982022,0,6,,,5,Affected targets
-982026,0,6,,,4,Affected targets
-982027,0,6,,,5,Affected targets
-982028,0,6,,,5,Affected targets
-982030,0,6,,,5,Affected targets
-982031,0,6,,,2,Affected targets
-982032,0,6,,,5,Affected targets
-982034,0,6,,,3,Affected targets
-982038,0,6,,,5,Affected targets
-982042,0,6,,,5,Affected targets
-982043,0,6,,,3,Affected targets
-982044,0,6,,,5,Affected targets
-982051,0,6,,,5,Affected targets
-982052,0,6,,,5,Affected targets
-982054,0,6,,,4,Affected targets
-982057,0,6,,,5,Affected targets
-982058,0,6,,,5,Affected targets
-982059,0,6,,,5,Affected targets
-982060,0,6,,,5,Affected targets
-982061,0,6,,,3,Affected targets
-982062,0,6,,,4,Affected targets
-982064,0,6,,,5,Affected targets
-982065,0,6,,,5,Affected targets
-982066,0,6,,,5,Affected targets
-982069,0,6,,,5,Affected targets
-982070,0,6,,,5,Affected targets
-982072,0,6,,,5,Affected targets
-982073,0,6,,,4,Affected targets
-982074,0,6,,,5,Affected targets
-982075,0,6,,,5,Affected targets
-982077,0,6,,,5,Affected targets
-982078,0,6,,,5,Affected targets
-982080,0,6,,,5,Affected targets
-982086,0,6,,,5,Affected targets
-982087,0,6,,,5,Affected targets
-982093,0,6,,,5,Affected targets
-982095,0,6,,,4,Affected targets
-982096,0,6,,,5,Affected targets
-982099,0,6,,,3,Affected targets
-982100,0,6,,,4,Affected targets
-982101,0,6,,,4,Affected targets
-982102,0,6,,,5,Affected targets
-982103,0,6,,,5,Affected targets
-982104,0,6,,,5,Affected targets
-982106,0,6,,,3,Affected targets
-982110,0,6,,,4,Affected targets
-982111,0,6,,,4,Affected targets
-982114,0,6,,,5,Affected targets
-982117,0,6,,,4,Affected targets
-982119,0,6,,,5,Affected targets
-982120,0,6,,,4,Affected targets
-982121,0,6,,,3,Affected targets
-982122,0,6,,,4,Affected targets
-982123,0,6,,,5,Affected targets
-982124,0,6,,,4,Affected targets
-982125,0,6,,,4,Affected targets
-982126,0,6,,,3,Affected targets
-982128,0,6,,,4,Affected targets
-982133,0,6,,,5,Affected targets
-982135,0,6,,,5,Affected targets
-982137,0,6,,,3,Affected targets
-982138,0,6,,,4,Affected targets
-982139,0,6,,,5,Affected targets
-982141,0,6,,,4,Affected targets
-982142,0,6,,,3,Affected targets
-982144,0,6,,,5,Affected targets
-982145,0,6,,,5,Affected targets
-982146,0,6,,,4,Affected targets
-982150,0,6,,,5,Affected targets
-982151,0,6,,,4,Affected targets
+982000,0,10,,,5,Affected targets
+982001,0,10,,,5,Affected targets
+982006,0,10,,,8,Weak against affected targets
+982007,0,10,,,5,Affected targets
+982008,0,10,,,7,Weak against affected targets
+982009,0,10,,,5,Affected targets
+982010,0,10,,,5,Affected targets
+982011,0,10,,,4,Affected targets
+982012,0,10,,,5,Affected targets
+982013,0,10,,,4,Affected targets
+982014,0,10,,,4,Affected targets
+982015,0,10,,,8,Weak against affected targets
+982016,0,10,,,5,Affected targets
+982017,0,10,,,7,Weak against affected targets
+982018,0,10,,,5,Affected targets
+982019,0,10,,,3,Affected targets
+982020,0,10,,,5,Affected targets
+982021,0,10,,,5,Affected targets
+982022,0,10,,,5,Affected targets
+982026,0,10,,,4,Affected targets
+982027,0,10,,,5,Affected targets
+982028,0,10,,,5,Affected targets
+982029,0,10,,,7,Weak against affected targets
+982030,0,10,,,5,Affected targets
+982031,0,10,,,2,Affected targets
+982032,0,10,,,5,Affected targets
+982034,0,10,,,3,Affected targets
+982037,0,10,,,6,Weak against affected targets
+982038,0,10,,,5,Affected targets
+982039,0,10,,,6,Weak against affected targets
+982040,0,10,,,6,Weak against affected targets
+982042,0,10,,,5,Affected targets
+982043,0,10,,,3,Affected targets
+982044,0,10,,,5,Affected targets
+982046,0,10,,,7,Weak against affected targets
+982047,0,10,,,6,Weak against affected targets
+982050,0,10,,,7,Weak against affected targets
+982051,0,10,,,5,Affected targets
+982052,0,10,,,5,Affected targets
+982054,0,10,,,4,Affected targets
+982055,0,10,,,6,Weak against affected targets
+982057,0,10,,,5,Affected targets
+982058,0,10,,,5,Affected targets
+982059,0,10,,,5,Affected targets
+982060,0,10,,,5,Affected targets
+982061,0,10,,,3,Affected targets
+982062,0,10,,,4,Affected targets
+982063,0,10,,,7,Weak against affected targets
+982064,0,10,,,5,Affected targets
+982065,0,10,,,5,Affected targets
+982066,0,10,,,5,Affected targets
+982067,0,10,,,8,Weak against affected targets
+982068,0,10,,,6,Weak against affected targets
+982069,0,10,,,5,Affected targets
+982070,0,10,,,5,Affected targets
+982071,0,10,,,8,Weak against affected targets
+982072,0,10,,,5,Affected targets
+982073,0,10,,,4,Affected targets
+982074,0,10,,,5,Affected targets
+982075,0,10,,,5,Affected targets
+982076,0,10,,,7,Weak against affected targets
+982077,0,10,,,5,Affected targets
+982078,0,10,,,5,Affected targets
+982079,0,10,,,7,Weak against affected targets
+982080,0,10,,,5,Affected targets
+982086,0,10,,,5,Affected targets
+982087,0,10,,,5,Affected targets
+982090,0,10,,,7,Weak against affected targets
+982091,0,10,,,6,Weak against affected targets
+982092,0,10,,,8,Weak against affected targets
+982093,0,10,,,5,Affected targets
+982094,0,10,,,7,Weak against affected targets
+982095,0,10,,,4,Affected targets
+982096,0,10,,,5,Affected targets
+982097,0,10,,,7,Weak against affected targets
+982098,0,10,,,7,Weak against affected targets
+982099,0,10,,,3,Affected targets
+982100,0,10,,,4,Affected targets
+982101,0,10,,,4,Affected targets
+982102,0,10,,,5,Affected targets
+982103,0,10,,,5,Affected targets
+982104,0,10,,,5,Affected targets
+982106,0,10,,,3,Affected targets
+982108,0,10,,,8,Weak against affected targets
+982109,0,10,,,7,Weak against affected targets
+982110,0,10,,,4,Affected targets
+982111,0,10,,,4,Affected targets
+982113,0,10,,,5,Weak against affected targets
+982114,0,10,,,5,Affected targets
+982115,0,10,,,7,Weak against affected targets
+982117,0,10,,,4,Affected targets
+982118,0,10,,,6,Weak against affected targets
+982119,0,10,,,5,Affected targets
+982120,0,10,,,4,Affected targets
+982121,0,10,,,3,Affected targets
+982122,0,10,,,4,Affected targets
+982123,0,10,,,5,Affected targets
+982124,0,10,,,4,Affected targets
+982125,0,10,,,4,Affected targets
+982126,0,10,,,3,Affected targets
+982128,0,10,,,4,Affected targets
+982130,0,10,,,8,Weak against affected targets
+982132,1,10,,,1,Weak against affected targets
+982133,0,10,,,5,Affected targets
+982134,0,10,,,6,Weak against affected targets
+982135,0,10,,,5,Affected targets
+982137,0,10,,,3,Affected targets
+982138,0,10,,,4,Affected targets
+982139,0,10,,,5,Affected targets
+982141,0,10,,,4,Affected targets
+982142,0,10,,,3,Affected targets
+982143,0,10,,,8,Weak against affected targets
+982144,0,10,,,5,Affected targets
+982145,0,10,,,5,Affected targets
+982146,0,10,,,4,Affected targets
+982147,0,10,,,6,Weak against affected targets
+982148,0,10,,,7,Weak against affected targets
+982149,0,10,,,7,Weak against affected targets
+982150,0,10,,,5,Affected targets
+982151,0,10,,,4,Affected targets
+982152,0,10,,,6,Weak against affected targets
 982811,0,4,,,10,Curse of Arugal
 982811,1,4,,,10,Curse of Arugal
 982812,0,2,,0.42,7,Curse of Arugal
 983843,0,25,,,50,Holy Ascension
 983844,0,5,,,10,Holy Ascension
+983855,1,145,,,500,Battle Fervor
 983905,0,9,12,2.4,3,Unbounded Deathbringer
 983993,0,10,,,30,Holy Ascension
 984162,0,10,,,62,Fel Corruption
 984162,1,-15,,,-35,Fel Corruption
 984666,0,5,,,20,Winter's Mantle
+986409,1,350,,,100,Weak pieces
 987025,0,-10,,,-5,Hasty
 987026,0,-10,,,-5,Concentrated
 987029,0,6,,,3,Focused
 990017,0,3,,0.55,6,Wrath of the Plague
 990022,0,12,,,22,Harbinger of Pestilence
+990115,0,15,,,55,Razor Claws
 990201,2,30,,,85,Elemental Lord
 990202,2,30,,,85,Elemental Lord
 990203,2,30,,,85,Elemental Lord
@@ -2051,6 +2419,7 @@ spell,effect,points,roll,per_level,was,group
 1093501,0,4,,,2,Critical
 1093505,0,-660,,,-330,Hasty
 1093508,0,10,,,2,Brutal
+1119510,0,25,,,10,Weak pieces
 1134960,0,8,,,4,Mastery
 1134960,1,8,,,4,Mastery
 1134961,1,10,,,5,Mastery
@@ -2102,11 +2471,18 @@ spell,effect,points,roll,per_level,was,group
 1134994,1,6,,,3,Mastery
 1134996,0,24,,,12,Mastery
 1134996,1,-6,,,-3,Mastery
+1180590,0,15,,,8,Weak pieces
+1180660,0,60,,,25,Weak pieces
+1180940,1,20,,,10,Weak pieces
 1194261,0,16,,,8,Mastery (pet half)
 1194261,1,10,,,5,Mastery (pet half)
+1314164,0,30,,,20,Weak pieces
+1314164,1,30,,,20,Weak pieces
 1315317,0,15,,,12,Talent
 1317792,1,-1000,,,-2000,Bane
-1318829,0,15,,,10,Talent
+1318120,1,12,,,6,Weak pieces
+1318829,0,30,,,10,Talent
+1319466,0,50,,,30,Weak pieces
 1356337,1,15,,,6,Talent
 1356337,2,15,,,6,Talent
 1556015,0,30,,,15,Extra hit
@@ -2119,9 +2495,10 @@ spell,effect,points,roll,per_level,was,group
 1569569,0,521,,3.29,812,Frost Bomb
 1569570,0,575,,3.677,896,Frost Bomb
 1569571,0,665,,4.258,1036,Frost Bomb
+1571694,1,30,,,15,Weak pieces
 1572216,0,180,,,60,Ambidextrous
+1573559,0,25,,,10,Weak pieces
 1585039,0,150,,,75,Extra hit
-977818,0,1,,,2,Razor Claws
-983855,1,145,,,500,Battle Fervor
-990115,0,15,,,55,Razor Claws
+1587055,2,20,,,10,Weak pieces
+1590237,1,350,,,100,Weak pieces
 """

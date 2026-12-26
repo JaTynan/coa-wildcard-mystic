@@ -1,0 +1,55 @@
+-- The spell and attack power shares of the weak shots and hits raised with James's list of 27 Dec 2026: Steady Shot,
+-- Oil Dipped Arrow, Multi-Shot (every rank: the earlier raise only reached rank 1), Heroic Throw, Entropy, Death Coil,
+-- Astral Flare and Gravity Bomb. Their other numbers are in 496-balance-numbers.sql (client-patch/tuning_rows.py).
+-- Safe to run again. Tried on the test server, not tested in game.
+
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
+    ('spell_bonus_data', 2643), ('spell_bonus_data', 6789), ('spell_bonus_data', 14288), ('spell_bonus_data', 14289), ('spell_bonus_data', 14290), ('spell_bonus_data', 17925), ('spell_bonus_data', 17926), ('spell_bonus_data', 25294),
+    ('spell_bonus_data', 27021), ('spell_bonus_data', 27223), ('spell_bonus_data', 34120), ('spell_bonus_data', 47859), ('spell_bonus_data', 47860), ('spell_bonus_data', 49047), ('spell_bonus_data', 49048), ('spell_bonus_data', 49051),
+    ('spell_bonus_data', 49052), ('spell_bonus_data', 56641), ('spell_bonus_data', 57755), ('spell_bonus_data', 274977), ('spell_bonus_data', 277900), ('spell_bonus_data', 277913), ('spell_bonus_data', 277914), ('spell_bonus_data', 277915),
+    ('spell_bonus_data', 280431), ('spell_bonus_data', 284908), ('spell_bonus_data', 284909), ('spell_bonus_data', 284910), ('spell_bonus_data', 284911), ('spell_bonus_data', 284912), ('spell_bonus_data', 284913), ('spell_bonus_data', 284914),
+    ('spell_bonus_data', 284915), ('spell_bonus_data', 284916), ('spell_bonus_data', 284917), ('spell_bonus_data', 284918);
+
+DELETE FROM `spell_bonus_data` WHERE `entry` IN
+    (2643, 6789, 14288, 14289, 14290, 17925, 17926, 25294,
+    27021, 27223, 34120, 47859, 47860, 49047, 49048, 49051,
+    49052, 56641, 57755, 274977, 277900, 277913, 277914, 277915,
+    280431, 284908, 284909, 284910, 284911, 284912, 284913, 284914,
+    284915, 284916, 284917, 284918);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(2643, 0, 0, 0.44, 0, 'WCME: Multi-Shot'),
+(6789, 0.321, 0, 0, 0, 'WCME: Death Coil'),
+(14288, 0, 0, 0.44, 0, 'WCME: Multi-Shot'),
+(14289, 0, 0, 0.44, 0, 'WCME: Multi-Shot'),
+(14290, 0, 0, 0.44, 0, 'WCME: Multi-Shot'),
+(17925, 0.321, 0, 0, 0, 'WCME: Death Coil'),
+(17926, 0.321, 0, 0, 0, 'WCME: Death Coil'),
+(25294, 0, 0, 0.44, 0, 'WCME: Multi-Shot'),
+(27021, 0, 0, 0.44, 0, 'WCME: Multi-Shot'),
+(27223, 0.321, 0, 0, 0, 'WCME: Death Coil'),
+(34120, 0, 0, 0.24375, 0, 'WCME: Steady Shot'),
+(47859, 0.321, 0, 0, 0, 'WCME: Death Coil'),
+(47860, 0.321, 0, 0, 0, 'WCME: Death Coil'),
+(49047, 0, 0, 0.44, 0, 'WCME: Multi-Shot'),
+(49048, 0, 0, 0.44, 0, 'WCME: Multi-Shot'),
+(49051, 0, 0, 0.24375, 0, 'WCME: Steady Shot'),
+(49052, 0, 0, 0.24375, 0, 'WCME: Steady Shot'),
+(56641, 0, 0, 0.24375, 0, 'WCME: Steady Shot'),
+(57755, 0, 0, 1.25, 0, 'WCME: Heroic Throw'),
+(274977, 0.52, 0, 0.336, 0, 'WCME: Astral Flare'),
+(277900, 0.78, 0, 0.507, 0, 'WCME: Entropy'),
+(277913, 0.78, 0, 0.507, 0, 'WCME: Entropy'),
+(277914, 0.78, 0, 0.507, 0, 'WCME: Entropy'),
+(277915, 0.78, 0, 0.507, 0, 'WCME: Entropy'),
+(280431, 0.21, 0, 0.21, 0, 'WCME: Gravity Bomb'),
+(284908, 0.273, 0, 0.273, 0, 'WCME: Oil Dipped Arrow'),
+(284909, 0.273, 0, 0.273, 0, 'WCME: Oil Dipped Arrow'),
+(284910, 0.273, 0, 0.273, 0, 'WCME: Oil Dipped Arrow'),
+(284911, 0.273, 0, 0.273, 0, 'WCME: Oil Dipped Arrow'),
+(284912, 0.273, 0, 0.273, 0, 'WCME: Oil Dipped Arrow'),
+(284913, 0.273, 0, 0.273, 0, 'WCME: Oil Dipped Arrow'),
+(284914, 0.273, 0, 0.273, 0, 'WCME: Oil Dipped Arrow'),
+(284915, 0.273, 0, 0.273, 0, 'WCME: Oil Dipped Arrow'),
+(284916, 0.273, 0, 0.273, 0, 'WCME: Oil Dipped Arrow'),
+(284917, 0.273, 0, 0.273, 0, 'WCME: Oil Dipped Arrow'),
+(284918, 0.273, 0, 0.273, 0, 'WCME: Oil Dipped Arrow');
