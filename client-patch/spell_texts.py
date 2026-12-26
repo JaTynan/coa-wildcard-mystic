@@ -1226,3 +1226,16 @@ TEXTS[280745] = {170: caltrops_strikes}
 
 # Abilities that Mystic Enchants hand over, 26 Dec 2026. Server side: sql/enchants/506-abilities-handed-over.sql.
 TEXTS[92490] = {170: swap('dealing $s1 Frost', 'dealing $92279s1 Frost')}  # Totemic Shatter: Frigid Rain
+
+# Two enchant cuts, 26 Dec 2026: the shares of sql/enchants/511-two-enchant-cuts.sql and patch H4.
+TEXTS[978862] = {170: swap_all(('$SP*0.72', '$SP*0.15'), ('$RAP*0.72', '$RAP*0.15'))}  # Arcane Bullet
+TEXTS.update({spell: {170: swap_all(('$SP*0.648', '$SP*0.15'), ('$RAP*0.648', '$RAP*0.15'))}
+              for spell in range(978863, 978871)})
+TEXTS[978624] = {170: swap('${$RAP*0.20+$m1}', '${$978862m1+($SP*0.15)+($RAP*0.15)}')}  # as the enchant shows it
+TEXTS[984170] = {170: swap_all(('$984171m1+$984171ppl1+0.47*$AP+0.47*$SP', '$PL*25/60+0.05*$AP+0.05*$SP'),
+                               ('activate the Emberstorm Capstone,', 'take 1 sec off Chaos Bolt, Chaos Burn and Chaos Meteor,'))}
+
+# Three enchant cuts, 26 Dec 2026: the numbers that the texts spell out. The rest follow client-patch/tuning_rows.py.
+TEXTS[965858] = {170: swap('reduced by 3 seconds', 'reduced by 1 second')}  # Holy Ascension
+TEXTS[965859] = {column: swap('50% (25% to players)', '25%') for column in (170, 187)}
+TEXTS[966252] = {column: swap('increased by 50%', 'increased by 25%') for column in (170, 187)}
