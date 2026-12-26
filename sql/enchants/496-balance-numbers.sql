@@ -2130,7 +2130,10 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (1569570, 0, 575, NULL, 3.677),
 (1569571, 0, 665, NULL, 4.258),
 (1572216, 0, 180, NULL, NULL),
-(1585039, 0, 150, NULL, NULL);
+(1585039, 0, 150, NULL, NULL),
+(977818, 0, 1, NULL, NULL),
+(983855, 1, 145, NULL, NULL),
+(990115, 0, 15, NULL, NULL);
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_bonus_data', 907380), ('spell_bonus_data', 907381), ('spell_bonus_data', 907382),

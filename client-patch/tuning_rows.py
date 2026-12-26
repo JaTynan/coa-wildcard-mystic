@@ -2119,4 +2119,7 @@ spell,effect,points,roll,per_level,was,group
 1569571,0,665,,4.258,1036,Frost Bomb
 1572216,0,180,,,60,Ambidextrous
 1585039,0,150,,,75,Extra hit
+977818,0,1,,,2,Razor Claws
+983855,1,145,,,500,Battle Fervor
+990115,0,15,,,55,Razor Claws
 """
