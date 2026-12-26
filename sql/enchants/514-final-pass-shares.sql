@@ -1,9 +1,10 @@
 -- The spell, healing and attack power shares of the final balance pass (James, 27 Dec 2026: "Build all eleven"):
--- Devil's Ignition 30% less, Shadow Mend 40% more, Potion Toss 80% more, Rocket
--- Launcher double, Shadow Missiles half as much again. Every one replaces a row of an earlier file (213 to 283), so
--- without this file those come back. The other numbers are in 496-balance-numbers.sql and
+-- Devil's Ignition 30% less, Shadow Mend 40% more, Potion Toss 80% more, Rocket Launcher
+-- double, Shadow Missiles half as much again. Every one replaces a row of an earlier file (213 to 283), so without this
+-- file those come back. The other numbers are in 496-balance-numbers.sql and
 -- patches/I9-final-pass-changes.ps1. Safe to run again. Tried on the test server, not tested in game.
 
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_bonus_data', 274357), ('spell_bonus_data', 276996);
 DELETE FROM `spell_bonus_data` WHERE `entry` IN
     (274357, 276996, 285228, 289146, 275817, 275819, 275820, 275821, 275822, 275823, 275824, 275825, 275826,
     275827, 275828, 275829, 275830);
