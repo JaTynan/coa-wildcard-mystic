@@ -1182,8 +1182,6 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (289335, 0, 408, 69, 2.3067),
 (289336, 0, 536, 88, 11.5738),
 (299969, 0, 270, NULL, 12),
-(411127, 0, 5, NULL, NULL),
-(411127, 1, -5, NULL, NULL),
 (782510, 2, 4, NULL, NULL),
 (782512, 2, 4, NULL, NULL),
 (782514, 2, 4, NULL, NULL),

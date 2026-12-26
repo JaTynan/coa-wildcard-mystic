@@ -1170,8 +1170,6 @@ spell,effect,points,roll,per_level,was,group
 289335,0,408,69,2.3067,255,Snapseed
 289336,0,536,88,11.5738,335,Snapseed
 299969,0,270,,12.0,90,Extra hit
-411127,0,5,,,10,Transcendental Embrace
-411127,1,-5,,,-15,Transcendental Embrace
 782510,2,4,,,2,Worldforged
 782512,2,4,,,2,Worldforged
 782514,2,4,,,2,Worldforged
