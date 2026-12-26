@@ -347,7 +347,7 @@ patch or the mechanic when there is a chance.
 
 **What the server does (from the code and SQL comments):**
 
-- Overloaded Froststorm (81122) and Astral Tempest (81479): direct Nature or Frost (Froststorm) / Nature or Arcane (Tempest) damage adds a stack of Overloaded, once per cast however many targets it hits (2 against players, as the tooltips say). At 10 the stacks are spent on the storm at the target's location, which also grants Overloaded Mind / Astral Power. While Overloaded Mind is up, Nature and Frost spells deal 20% of their damage again as Froststorm.
+- Overloaded Froststorm (81122) and Astral Tempest (81479): direct Nature or Frost (Froststorm) / Nature or Arcane (Tempest) damage adds a stack of Overloaded, once per cast however many targets it hits (2 against players, as the tooltips say). At 10 the stacks are spent on the storm at the target's location, which also grants Overloaded Mind / Astral Power. While Overloaded Mind is up, Nature and Frost spells deal 13% of their damage again as Froststorm (20% before 27 Dec).
 
 **Testing:** nothing recorded yet
 
@@ -2847,7 +2847,7 @@ patch or the mechanic when there is a chance.
 
 **What the server does (from the code and SQL comments):**
 
-- Overloaded Froststorm (81122) and Astral Tempest (81479): direct Nature or Frost (Froststorm) / Nature or Arcane (Tempest) damage adds a stack of Overloaded, once per cast however many targets it hits (2 against players, as the tooltips say). At 10 the stacks are spent on the storm at the target's location, which also grants Overloaded Mind / Astral Power. While Overloaded Mind is up, Nature and Frost spells deal 20% of their damage again as Froststorm.
+- Overloaded Froststorm (81122) and Astral Tempest (81479): direct Nature or Frost (Froststorm) / Nature or Arcane (Tempest) damage adds a stack of Overloaded, once per cast however many targets it hits (2 against players, as the tooltips say). At 10 the stacks are spent on the storm at the target's location, which also grants Overloaded Mind / Astral Power. While Overloaded Mind is up, Nature and Frost spells deal 13% of their damage again as Froststorm (20% before 27 Dec).
 
 **Testing:** nothing recorded yet
 
