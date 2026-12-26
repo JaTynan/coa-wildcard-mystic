@@ -66,6 +66,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (990179, 0.165, 0.1, 0.159, 0.07, 'WCME: Frostflame Shock'),
 (902129, 0, 0, 0, 0, 'WCME: Earthpulse Agony: its script adds the shares');
 
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('creature_template', 280581);
 DELETE FROM `creature_template_spell` WHERE `CreatureID` = 280581;
 DELETE FROM `creature_template_addon` WHERE `entry` = 280581;
 INSERT INTO `creature_template_addon` (`entry`, `auras`) VALUES (280581, '280583');
