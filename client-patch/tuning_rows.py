@@ -1821,7 +1821,7 @@ spell,effect,points,roll,per_level,was,group
 975608,0,-12000,,,-10000,Hasty
 975613,0,-12000,,,-10000,Hasty
 975618,0,-10000,,,-5000,Hasty
-977715,2,2,,,4,Pure Shadow
+977715,2,1,,,4,Pure Shadow
 977718,0,510,,,85,Primordial Fury
 977718,1,4,,,2,Extra hit
 978743,0,82,,2.0,41,Extra hit
