@@ -5,6 +5,8 @@ Most racials are already off it. These were not: Will of the Forsaken and Gift o
 the global cooldown ran, and Cannibalize started one. Every copy of each (CoA keeps several) is listed.
 """
 
+import re
+
 import tuning
 
 OFF_GCD = [
@@ -264,3 +266,61 @@ VALUES.update(SHIMMER)
 
 # Seething Flames (84515) ignites at 20% (proc chance, field 35), balance pass 26 Dec 2026.
 VALUES[84515] = {PROC_CHANCE: 20}
+
+# Not a race kit: these spells' texts spell their growth per level out ("level x 2 plus the base"), and the client and
+# the website add the row's own growth on top, so the text showed too much. The client rows carry no growth of their
+# own; the server keeps it. Found by comparing every text with the server's numbers (26 Dec 2026).
+EFFECT_PER_LEVEL = 77
+SPELLED_OUT_GROWTH = {
+    0: [64801, 81401, 270356, 270767, 270768, 271490, 272887, 272993, 273057, 273089, 273091, 275705, 275740,
+        276013, 276218, 276473, 276920, 276921, 277181, 281633, 281676, 281696, 281951, 282883, 283283, 283450,
+        283472, 283510, 283536, 283572, 283890, 284143, 284295, 284297, 284505, 284553, 284564, 284644, 284689,
+        284952, 284980, 285079, 285149, 285276, 285694, 285730, 285932, 286387, 286389, 830445, 954258, 954637,
+        986043, 997290],
+    1: [273347, 276218, 281669, 282273, 284689, 284803, 285071, 955107, 984447, 997290],
+    2: [284803],
+}
+for _effect, _spells in SPELLED_OUT_GROWTH.items():
+    for _spell in _spells:
+        assert EFFECT_PER_LEVEL + _effect not in VALUES.get(_spell, {}), f'{_spell} already has a growth per level'
+        VALUES.setdefault(_spell, {})[EFFECT_PER_LEVEL + _effect] = 0
+
+# The texts of these spells read the number itself ($s1) and lose the growth with the row, so they spell it out as well:
+# spell: (growth per level, effect).
+READS_GROWTH = {
+    270768: ((1, 1),), 273057: ((1.2, 1),), 273347: ((0.03, 2),), 275705: ((0.18, 1),), 276920: ((1.08, 1),),
+    277181: ((2.5, 1),), 282883: ((2, 1),), 283283: ((0.7, 1),), 283510: ((0.4, 1),), 283536: ((0.3, 1),),
+    283572: ((0.3, 1),), 284143: ((2.768, 1),), 284295: ((3, 1),), 284505: ((4.5, 1),), 284644: ((0.8, 1),),
+    285071: ((2.31, 2),), 285079: ((4, 1),), 997290: ((2, 1), (5, 2)),
+}
+
+
+def spell_out(growth):
+    def words(text):
+        if '$PL' in text.upper():
+            return text
+        for per_level, effect in growth:
+            text = re.sub(rf'\$[sm]{effect}(?!\d)', f'${{$PL*{per_level}+$m{effect}}}', text)
+        return text
+    return words
+
+
+for _spell, _growth in READS_GROWTH.items():
+    for _col in (170, 187):  # description, buff text
+        assert _col not in TEXTS.get(_spell, {}), f'{_spell} already has a text of ours'
+        TEXTS.setdefault(_spell, {})[_col] = spell_out(_growth)
+
+# Not a race kit: texts whose number the server changed and the client did not follow: Poison Bomb's strike grows 15 a
+# level from level 1 (sql/enchants/353), Darting Shadows gives 50% speed (405), Heavyweight 4% damage a stack (181),
+# Hellish Pursuit burns until Burning Rush ends (442), and Shockwave's two waves stun 4 and 5 seconds (400).
+BASE_LEVEL, SPELL_LEVEL, FIFTEEN = 38, 39, 0x41700000
+SERVER_NUMBERS = {
+    284166: {BASE_LEVEL: 0, SPELL_LEVEL: 0, EFFECT_PER_LEVEL: FIFTEEN},
+    965347: {EFFECT_BASE_POINTS: 49},
+    273379: {72: 6, 75: 1, 81: 3, 87: 1, EFFECT_AURA: 138, EFFECT_AURA + 1: 79, 111: 1},
+    983066: {DURATION: 21},
+    846968: {DURATION: 35},
+    846969: {DURATION: 28},
+}
+assert not set(SERVER_NUMBERS) & set(VALUES), 'a spell with the server numbers already has values in VALUES'
+VALUES.update(SERVER_NUMBERS)
