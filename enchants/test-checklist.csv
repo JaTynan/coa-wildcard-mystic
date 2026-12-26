@@ -2984,3 +2984,5 @@ G7,982695,Megafrost,132602,hook,.aura does not swap: use the scroll at the altar
 527,276960,Beacon of Shadow,,hook,"after the build: put it on an ally, then Mind Flay",every tick heals the ally,
 527,272087,Seal of Fervor,,hook,judge a dummy with this seal,"a small burn for 3 sec, no big first hit",
 527,282080,Arcane Synergy,201676,hook,"scroll at the altar; Arcane Missiles, then Starfire","a stack for each missile, all used by the Starfire",
+527,276963,Vampire Lord,,hook,after the build: Mind Flay a dummy,two stacks of Vampiric Essence for each tick,
+527,276006,Clad in Frost,,hook,"in Frost Presence cast the Reborn Ice Barrier, then Frostbolts",its cooldown drops 1 sec more with each Frostbolt,

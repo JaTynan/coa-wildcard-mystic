@@ -4179,7 +4179,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 118042,Glyph of Starfall,Uncommon,202606,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: stars and splash only hit enemies in combat (needs build)
 54845,Glyph of Starfire,Rare,554019,standard,,working (audit),,,,,
 56826,Glyph of Steady Shot,Rare,554146,standard,,unverified,,,patches/I6-silent-abilities.ps1,,27 Dec: the 15% also counts for the weapon's part of Steady Shot; needs the build; seen on the test server
-118451,Glyph of Steady Shot,Uncommon,202792,standard,,working (audit),,,,,
+118451,Glyph of Steady Shot,Uncommon,202792,standard,,unverified,,,patches/I6-silent-abilities.ps1,,27 Dec: its 10% also counts for the weapon's part of Steady Shot; needs the build; seen on the test server
 55446,Glyph of Stormstrike,Rare,554048,standard,,unverified,,,476-review-batch156.sql,,review batch 156: review batch 156: works with the stock Stormstrike too
 118141,Glyph of Stormstrike,Uncommon,202644,standard,,unverified,,,476-review-batch156.sql,,review batch 156: review batch 156: works with the CoA Stormstrike too
 118570,Glyph of Strangulate,Uncommon,202832,standard,,working (audit),,,,,
