@@ -109,7 +109,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 282353,Lunar Spirits,Epic,201876,needs-code,other placeholder,unverified,review batch 27: Arcane Missiles on a target with your Moonfire puts 282358 on up to 5 enemies within 10 yd (tooltip coefficients); twin link 84535 removed; needs the build,,004-twin-links-dedup.sql; 346-review-batch27.sql; patches/55-talent-fixes.ps1,,
 81455,Pious Strikes,Epic,1176043,needs-code,other placeholder,unverified,linked to working twin,282014,003-twin-links-close.sql; 465-review-batch145.sql; 505-single-faults.sql,,"review batch 145: review batch 145: through 282014, the CoA spells count too; 26 Dec: the cast failed every time before; built; effect measured with and without on the test server"
 911166,Providing for Nature,Epic,1178414,needs-code,other placeholder,unverified,"linked to working twin; review batch 50: the twin 283032 now grants Nature's Grace only from Entangling Roots, Mass Entanglement, Nature's Grasp or Hypnosis (needs its final rank or Random mode); needs the build",283032,003-twin-links-close.sql; 368-review-batch50.sql; patches/55-talent-fixes.ps1,,
-982838,Ragefire Cleave,Epic,132623,needs-code,other placeholder,unverified,"review batch 27: own rules: Cleave on your Fireball target stacks 982847, 4 stacks spent for 982848; twin link 284950 and placeholder row removed; needs the build",,430-review-batch111.sql; 508-level-growth.sql,,"review batch 111: counts the elemental Cleaves too; 26 Dec: its numbers grow with your level as the text says; measured on the test server, not in game"
+982838,Ragefire Cleave,Epic,132623,needs-code,other placeholder,unverified,"review batch 27: own rules: Cleave on your Fireball target stacks 982847, 4 stacks spent for 982848; twin link 284950 and placeholder row removed; needs the build",,430-review-batch111.sql,,review batch 111: counts the elemental Cleaves too
 979755,Transference of Guilt,Epic,1178749,needs-code,other placeholder,live,linked to working twin,284368,001-twin-links.sql,,
 282208,Armor of Faith,Epic,202030,needs-code,proc on a placeholder,live,own effect; no longer linked to its twin,,468-review-batch148.sql,,
 986038,Blade Vortex,Epic,1178928,needs-code,proc on a placeholder,unverified,"review batch 25: own script (any Blade Flurry, 20% per combo point, vortex at the target, auto-attack cooldown cut, halved haste), twin link removed; needs the build",,344-review-batch25.sql; patches/55-talent-fixes.ps1,,
@@ -2424,7 +2424,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1398198,Capacitor Totem,Artifact,201493,teaches-ok,,unverified,"review batch 59: teaches 2304518, whose blast 2304519 deals four times its damage to stun-immune monsters; needs the build",,377-review-batch59.sql; patches/55-talent-fixes.ps1,,
 934482,Careful Aim,Rare,1175854,standard,,working (audit),,,,,
 1334484,Careful Aim,Rare,1013868,standard,,working (audit),,,,,
-1590982,Carnage Incarnate,Legendary,200262,teaches-ok,,unverified,,,508-level-growth.sql,,"26 Dec: its numbers grow with your level as the text says; measured on the test server, not in game"
+1590982,Carnage Incarnate,Legendary,200262,teaches-ok,,working (audit),,,,,
 852265,Carnage Rend,Rare,404725,teaches-ok,,working (audit),,,,,
 92574,Carrion Swarm,Epic,132715,teaches-ok,,unverified,,,436-review-batch116.sql,,review batch 116: same
 852338,Carrion Swarm,Rare,404798,teaches-ok,,unverified,,,436-review-batch116.sql,,"review batch 116: teaches Carrion Swarm, now with its spell and attack power share"
@@ -2843,7 +2843,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1314094,Dirty Tricks,Rare,1013675,standard,,unverified,,,472-review-batch152.sql,,review batch 152: also reaches Pocket Sand and the Lights Out debuff
 272320,Disciple of Rexxar,Uncommon,200830,standard,,working (audit),,,,,
 274918,Disciple of the Tides,Epic,201122,scripted,,unverified,review batch 88: Direct critical heals only; Icy Penance uses it,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
-982530,Disease Cloud,Epic,132574,teaches-ok,,unverified,,,508-level-growth.sql,,"26 Dec: its numbers grow with your level as the text says; measured on the test server, not in game"
+982530,Disease Cloud,Epic,132574,teaches-ok,,working (audit),,,,,
 852381,Disease Cloud,Rare,404841,teaches-ok,,unverified,,,508-level-growth.sql,,"26 Dec: its numbers grow with your level as the text says; measured on the test server, not in game"
 982054,Disfigure,Rare,1178823,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 1398204,Dispatch,Epic,200102,teaches-ok,,working (audit),,,,,
@@ -3294,7 +3294,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 274468,Exploding Storm,Epic,201073,standard,,working (audit),,,,,
 285611,Exploit Weakness,Uncommon,201826,standard,,unverified,,,440-review-batch120.sql,,review batch 120: more Steady Shots trigger it; the buff is used up by one ability
 852236,Explosive Charges,Rare,404696,teaches-ok,,working (audit),,,,,
-983043,Explosive Entrance,Epic,132640,standard,,unverified,,,461-review-batch141.sql; 508-level-growth.sql,,"review batch 141: Resets every Blast Wave and Controlled Blast.; 26 Dec: its numbers grow with your level as the text says; measured on the test server, not in game"
+983043,Explosive Entrance,Epic,132640,standard,,unverified,,,461-review-batch141.sql,,review batch 141: Resets every Blast Wave and Controlled Blast.
 272090,Explosive Retribution,Uncommon,200790,standard,,working (audit),,,,,
 81159,Exponential Spell Reflections,Epic,1175951,standard,,working (audit),,,,,
 281457,Exponential Spell Reflections,Epic,201928,standard,,working (audit),,,,,
@@ -4262,7 +4262,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852308,Grove Shot,Rare,404768,teaches-ok,,working (audit),,,,,
 84699,Groveborn,Epic,1176222,standard,,unverified,,,501-cost-enchants.sql,,"26 Dec: nothing set it off, built; free ability seen on the test server"
 283922,Growing Corruption,Epic,202129,scripted,,working (audit),,,,,
-997116,Growing Earth,Epic,134103,standard,,unverified,,,508-level-growth.sql,,"26 Dec: its numbers grow with your level as the text says; measured on the test server, not in game"
+997116,Growing Earth,Epic,134103,standard,,working (audit),,,,,
 285727,Growing Earth,Epic,202275,standard,,working (audit),,,,,
 84574,Grown in Darkness,Rare,1176157,standard,,unverified,,,501-cost-enchants.sql,,"26 Dec: never lowered a cost, built; right cost on the test server"
 1134977,Guardian Mastery,Legendary,1013885,standard,,working (audit),,,,,
@@ -4326,8 +4326,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977700,Heavyweight,Legendary,1178606,standard,,unverified,,,429-review-batch110.sql,,"review batch 110: fixed, awaiting an in-game test"
 1571904,Heavyweight,Legendary,200611,standard,,working (audit),,,,,
 930894,Heightened Senses,Rare,1175828,standard,,working (audit),,,,,
-997098,Hell Scream,Epic,132684,teaches-ok,,unverified,,,481-enchant-know-first.sql; 508-level-growth.sql,,"teaches its spell only while you know Intimidating Shout (24 Dec 2026); 26 Dec: its numbers grow with your level as the text says; measured on the test server, not in game"
-852417,Hell Scream,Rare,404877,teaches-ok,,unverified,,,508-level-growth.sql,,"26 Dec: its numbers grow with your level as the text says; measured on the test server, not in game"
+997098,Hell Scream,Epic,132684,teaches-ok,,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Intimidating Shout (24 Dec 2026)
+852417,Hell Scream,Rare,404877,teaches-ok,,working (audit),,,,,
 850135,Hellfire Form,Epic,405065,teaches-ok,,unverified,,,442-review-batch122.sql,,"review batch 122: the spell it teaches shows a demon, not a pig (file 442)"
 850176,Hemal Excision,Epic,405113,teaches-ok,,working (audit),,,,,
 982007,Hemorrhaging Claws,Rare,1178778,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
@@ -4556,7 +4556,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 283597,In For the Kill,Epic,202101,standard,,working (audit),,,,,
 979062,In Sword We Trust,Epic,132257,standard,,working (audit),,,,,
 284118,In Sword We Trust,Epic,201735,standard,,working (audit),,,,,
-977896,In the Zone,Epic,1178647,standard,,unverified,"review batch 48: had no proc row or binding (did nothing); with the build Unfair Advantage damage grants its shield once per 4 sec, tripled during Ghostly Strike (inert proc row until then)",,366-review-batch48.sql; patches/55-talent-fixes.ps1; 508-level-growth.sql,,"26 Dec: its numbers grow with your level as the text says; not measured"
+977896,In the Zone,Epic,1178647,standard,,unverified,"review batch 48: had no proc row or binding (did nothing); with the build Unfair Advantage damage grants its shield once per 4 sec, tripled during Ghostly Strike (inert proc row until then)",,366-review-batch48.sql; patches/55-talent-fixes.ps1,,
 283889,In the Zone,Epic,202125,standard,,unverified,review batch 48: CoA Unfair Advantage hits grant the shield too; shield adds 10% attack power with the build,,366-review-batch48.sql; patches/55-talent-fixes.ps1; 508-level-growth.sql,,"26 Dec: its numbers grow with your level as the text says; not measured"
 1180220,Incarnation: King of the Jungle,Legendary,200867,teaches-ok,,working (audit),,,,,
 290190,Incessant Screams,Epic,202522,standard,,unverified,,,469-review-batch149.sql,,review batch 149: CoA Psychic Scream counts
@@ -4765,7 +4765,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852464,Mayhem,Rare,202948,teaches-ok,,working (audit),,,,,
 997078,Mechanical Arm,Epic,132679,teaches-ok,,unverified,,,481-enchant-know-first.sql,,teaches its spell only while you know Earth Shock (24 Dec 2026)
 852416,Mechanical Arm,Rare,404876,teaches-ok,,working (audit),,,,,
-852280,Medicinal Sting,Rare,404740,teaches-ok,,unverified,,,508-level-growth.sql,,"26 Dec: its numbers grow with your level as the text says; measured on the test server, not in game"
+852280,Medicinal Sting,Rare,404740,teaches-ok,,working (audit),,,,,
 1314777,Meditation,Rare,1013690,standard,,working (audit),,,,,
 852389,Megafrost,Rare,404849,teaches-ok,,working (audit),,,,,
 285427,Melting Core,Epic,202274,standard,,working (audit),,,,,
