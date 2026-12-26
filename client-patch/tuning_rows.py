@@ -1879,6 +1879,7 @@ spell,effect,points,roll,per_level,was,group
 947586,2,3,,,2,One rank of five
 953241,0,6,,,2,Affected targets
 953298,0,6,,,2,Affected targets
+954049,0,,,0.9,1,Astral Tempest
 954250,0,37,12,0.96,147,Dragon Roar
 954253,0,3,,,50,Dragon Fury
 954289,0,5,,,20,Draconic Might

@@ -21,7 +21,8 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
     908923), ('spell_bonus_data', 908924), ('spell_bonus_data', 908925), ('spell_bonus_data', 908926),
     ('spell_bonus_data', 908927), ('spell_bonus_data', 908928), ('spell_bonus_data', 908929), ('spell_bonus_data',
     908930), ('spell_bonus_data', 908931), ('spell_bonus_data', 908932), ('spell_bonus_data', 908933),
-    ('spell_bonus_data', 908934), ('spell_bonus_data', 908935), ('spell_bonus_data', 954048), ('spell_bonus_data', 965509), ('spell_bonus_data', 977847), ('spell_bonus_data', 978618),
+    ('spell_bonus_data', 908934), ('spell_bonus_data', 908935), ('spell_bonus_data', 954048),
+    ('spell_bonus_data', 954049), ('spell_bonus_data', 965509), ('spell_bonus_data', 977847), ('spell_bonus_data', 978618),
     ('spell_bonus_data', 978668), ('spell_bonus_data', 978970), ('spell_bonus_data', 978971), ('spell_bonus_data',
     978972), ('spell_bonus_data', 978973), ('spell_bonus_data', 978975), ('spell_bonus_data', 978976),
     ('spell_bonus_data', 978977), ('spell_bonus_data', 978978), ('spell_bonus_data', 978979), ('spell_bonus_data',
@@ -161,7 +162,7 @@ INSERT INTO `wcme_enchant_swap` (`enchant_spell`, `original`, `replacement`, `co
 -- The gear shares their texts give. Without a row the core added its own share, or none.
 DELETE FROM `spell_bonus_data` WHERE `entry` IN
 (990021, 990290, 990291, 990292, 990293, 990294, 990295, 997765, 997766, 997767, 997768, 997769, 997770, 997771,
- 1579429, 1579430, 84760, 954048, 1571470, 1571471, 983247, 983250, 983268, 983269, 983270, 983271,
+ 1579429, 1579430, 84760, 954048, 954049, 1571470, 1571471, 983247, 983250, 983268, 983269, 983270, 983271,
  983272, 983273, 983274, 983275, 983251, 983260, 983261, 983262, 983263, 983264, 983265, 983266, 983267, 1588372,
  984015, 984016, 984017, 984023, 977847, 1570396, 984019, 984354, 984355, 984356, 984357, 984358, 984359, 984360,
  908922, 908923, 908924, 908925, 908926, 908927, 908928, 908929, 908930, 908931, 908932, 908933, 908934, 908935,
@@ -196,6 +197,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (1579430, 0, 0, 0, 0.12, 'WCME: Kingsbane, a tick'),
 (84760, 0.2, 0, 0.135, 0, 'WCME: Amal''thazad''s Curse'),
 (954048, 0.0667, 0, 0.0434, 0, 'WCME: Overloaded Froststorm'),
+(954049, 0.022, 0, 0.142, 0, 'WCME: Astral Tempest'), -- a fifth of its text's shares, James 27 Dec 2026
 (1571470, 0.12, 0, 0, 0, 'WCME: Blessing of Radiance'),
 (1571471, 0, 0.036, 0, 0, 'WCME: Blessing of Mending, a tick'),
 (983247, 0.1, 0, 0.1, 0, 'WCME: Bone Spear'),
