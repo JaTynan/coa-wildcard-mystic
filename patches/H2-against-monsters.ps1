@@ -80,8 +80,11 @@ public:
                 continue;
             AgainstBonus const& bonus = *itr->second[effect->GetEffIndex()];
             if (bonus.UsedUp > 0ms && AgainstCovers(bonus, effect, spellInfo))
-                caster->m_Events.AddEventAtOffset([caster, id = effect->GetId()]()
-                    { caster->RemoveAurasDueToSpell(id); }, bonus.UsedUp);
+                caster->m_Events.AddEventAtOffset([caster, id = effect->GetId(), held = effect->GetBase()->GetStackAmount()]()
+                {
+                    if (Aura* aura = caster->GetAura(id))
+                        aura->ModStackAmount(-int32(held)); // a stack gained since the cast stays
+                }, bonus.UsedUp);
         }
     }
 };
