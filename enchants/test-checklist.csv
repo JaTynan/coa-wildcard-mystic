@@ -3021,7 +3021,7 @@ J2,954806,Burning Rush,,code,one spell for each use (it lasts 6 sec): run while 
 540,270704,Battle Fervor,201612,data,"with the talent: use Battle Charge, then wait 6 sec and use Charge",Battle Fervor (haste and speed) comes up both times,
 J4,53428,Runeforging Mastery,,code,know the Mastery at level 20 or log in with it,eight Rune spells are in your spell book; use one at a runeforge,
 533,982530,Disease Cloud,132574,data,use Disease Cloud beside a training dummy at level 60 and note the spell power,"each tick is the text's number (8% of attack and spell power on top of its base), not your whole spell power",
-533,902122,Verdant Convergence,133381,data,in Solar Eclipse with Lightning Mastery cast Wrath and read a tick of Earthpulse Agony,each tick adds 12.5% of attack and 19.3% of spell power,
+533,902122,Verdant Convergence,133381,data,in Solar Eclipse with Lightning Mastery cast Wrath and read a tick of Earthpulse Agony,each tick adds 3.75% of attack and 5.8% of spell power,
 533,965294,Ice Barrage,1178482,data,cast Frostflame Shock with and without a piece of spell power gear,"the hit grows by 16.5%, each tick by 10% of what you added",
 533,983120,Devour Mind,132649,data,channel Devour Mind with and without a piece of spell power gear,each tick grows by 10% of what you added,
 533,982695,Megafrost,132602,data,cast Megafrost with and without a piece of spell power gear,the hit grows by 3% of what you added,

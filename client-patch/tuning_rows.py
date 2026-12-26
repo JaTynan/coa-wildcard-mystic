@@ -1470,6 +1470,14 @@ spell,effect,points,roll,per_level,was,group
 289336,0,536,88,11.5738,335,Snapseed
 299969,0,270,,12.0,90,Extra hit
 299979,1,100,,,50,Weak pieces
+301097,0,204,24,1.23,314,Verdant Convergence
+301098,0,296,31,1.49,455,Verdant Convergence
+301099,0,370,39,1.76,569,Verdant Convergence
+301100,0,439,44,2.02,676,Verdant Convergence
+301101,0,1442,171,6.12,2219,Verdant Convergence
+301102,0,350,82,92.6,539,Verdant Convergence
+301103,0,1930,231,6.99,2969,Verdant Convergence
+301104,0,2330,280,8.74,3584,Verdant Convergence
 417699,0,41,,,100,Lava Sweep
 417699,1,20,,,50,Lava Sweep
 417699,2,2,,0.15,5,Lava Sweep
@@ -1733,6 +1741,7 @@ spell,effect,points,roll,per_level,was,group
 783381,2,4,,,2,Worldforged
 783383,2,4,,,2,Worldforged
 878939,0,3,,0.5,3,Wind Rager
+902129,0,19,2,0.69,62,Verdant Convergence
 903060,0,20,,,6,Frost Shot
 903060,2,162,,,50,Frost Shot
 903061,0,32,,,10,Frost Shot

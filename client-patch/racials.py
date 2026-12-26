@@ -439,7 +439,7 @@ reword(92277, BUFF, ('($92277m1)+($AP*0.15)+($SP*0.15)*5', '($ppl1+$m1)+($AP*0.1
        ('every $t1.', 'every $t1 seconds.'))
 reword(92488, DESCRIPTION,  # Totemic Shatter: Savage Barbs
        ('$92277o1', '${(($92277ppl1+$92277m1)+($AP*0.15)+($SP*0.15))*5}'))
-reword(902129, DESCRIPTION, ('($m1+0+0.125*$AP+0.193*$SP)*7', '($ppl1+$m1+0.125*$AP+0.193*$SP)*8'))
+reword(902129, DESCRIPTION, ('($m1+0+0.125*$AP+0.193*$SP)*7', '($ppl1+$m1+0.0375*$AP+0.058*$SP)*8'))
 reword_ranks(range(273872, 273884), DESCRIPTION, (')*5} damage', ')*4} damage'))
 reword_ranks(range(92737, 92749), DESCRIPTION, ('$RAP*0.3+$m1*$d/3', '$RAP*0.33+$m1*11'))
 reword_ranks(range(1586136, 1586143), DESCRIPTION, ('$BH*0.0.085085', '$BH*0.282'))  # Flow of Life
