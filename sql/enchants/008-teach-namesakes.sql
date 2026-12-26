@@ -18,32 +18,27 @@
 -- (2304861) works.
 -- Nor does the Legendary Frost Bomb (954262, 25 Dec 2026): 954270 is only the hidden explosion, with no cooldown, and its own
 -- Frost Bomb (954263) works since sql 462.
+-- Nor do Rain of Arrows (852321, 1591030), Divine Missiles (852452), Lightning Blade (852243), Waves of Time (850145), Frost
+-- Bomb (1590912), Raging Blow (1398220), Power Word: Barrier (1180520) and Tidal Force (1398256), 26 Dec 2026: each got the
+-- hidden hit or buff of its ability, free and with no cooldown. Their own abilities work (sql 523 for the last four and
+-- for the first knockback of Waves of Time).
 INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
 (983635, 983636, 'Aftershock: teaches working Tectonic Shockwave 983636 (transform)'),
 (954081, 954082, 'Deconstruction: teaches working Deconstruct 954082 (transform)'),
 (997082, 997083, 'Desolate Wind Bolt: teaches working Desolate Wind Bolt 997083 (transform)'),
 (997121, 997476, 'Devastating Pound: teaches working Devastating Pound 997476 (transform)'),
 (997220, 997221, 'Glacial Light: teaches working Glacial Light 997221 (transform)'),
-(1180520, 1180522, 'Power Word: Barrier: teaches working Power Word: Barrier 1180522 (teaches, instead of broken 1180523)'),
 -- Beacon of Virtue (979237, 852290) teaches no namesake (22 Dec 2026): 979234 and 277682 are the hidden beacon buffs, and
 -- its own abilities (979232, 277680) work.
 (850090, 280262, 'Divine Charge: teaches working Divine Charge 280262 (teaches, instead of broken 280260)'),
 (850143, 280791, 'Entropic Singularity: teaches working Entropic Singularity 280791 (teaches, instead of broken 280790)'),
-(1591030, 1581052, 'Rain of Arrows: teaches working Rain of Arrows 1581052 (teaches, instead of broken 1581046)'),
-(850145, 280822, 'Waves of Time: teaches working Waves of Time 280822 (teaches, instead of broken 280820)'),
 (1398215, 2304815, 'Bloodbath: teaches working Bloodbath 2304815 (teaches, instead of broken 2304814)'),
-(1398164, 886, 'Enslave Demon: teaches working Enslave Demon 886 (teaches, instead of broken 1100896)'),
-(1590912, 1569559, 'Frost Bomb: teaches working Frost Bomb 1569559 (teaches, instead of broken 1569556)'),
+(1398164, 890, 'Enslave Demon: teaches the entry spell, which brings Summon, Dismiss and Revive Demon'),
 (1569697, 954360, 'Hydromancer: Water Bolt: teaches working Water Bolt 954360 (teaches, instead of broken 1569703)'),
-(1398220, 2304837, 'Raging Blow: teaches working Raging Blow 2304837 (teaches, instead of broken 2304878)'),
 (1398163, 91634, 'Tame Dragonkin: teaches working Tame Dragonkin 91634 (teaches, instead of broken 1441634)'),
 (1398162, 91606, 'Tether Elemental: teaches working Tether Elemental 91606 (teaches, instead of broken 1441606)'),
 (852219, 966753, 'Bloom: teaches working Bloom 966753 (teaches, instead of broken 273348)'),
-(852452, 275448, 'Divine Missiles: teaches working Divine Missiles 275448 (teaches, instead of broken 275434)'),
 (852218, 272958, 'Grasp of Darkness: teaches working Grasp of Darkness 272958 (teaches, instead of broken 272954)'),
-(852243, 275051, 'Lightning Blade: teaches working Lightning Blade 275051 (teaches, instead of broken 275047)'),
-(852321, 281829, 'Rain of Arrows: teaches working Rain of Arrows 281829 (teaches, instead of broken 281823)'),
 (852402, 983049, 'Stone Shard: teaches working Stone Shard 983049 (teaches, instead of broken 285085)'),
-(1398256, 1155166, 'Tidal Force: teaches working Tidal Force 1155166 (teaches, instead of broken 1505198)'),
 (1591156, 1590873, 'Black Widow Strike: teaches working Black Widow Strike 1590873 (transform)'),
 (1590905, 1568910, 'Lava Sweep: teaches working Lava Sweep 1568910 (transform)');

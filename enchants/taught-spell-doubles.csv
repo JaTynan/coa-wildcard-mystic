@@ -2,7 +2,7 @@ enchant,name,quality,core_teaches,own_spell_state,we_teach,status
 850090,Divine Charge,Epic,280260,data only,280262,done (review batch 25)
 850136,Incarnation of Chaos,Epic,280735,data only,280736,done 2026-12-22 (option 1: own spell works through the core, our teach removed; untested)
 850143,Entropic Singularity,Epic,280790,needs code,280791,done (review batch 26)
-850145,Waves of Time,Epic,280820,data only,280822,queued (option 1)
+850145,Waves of Time,Epic,280820,data only,280822,"done 2026-12-26 (option 1: own spell works, our teach removed; untested in game)"
 851992,Locust Shot,Rare,903092,needs code,1569208,done 2026-12-22 (option 1: own spell works, our teach removed; untested)
 851993,Arcane Slam,Rare,903100,core script,903242,done 2026-12-22 (option 1: own spell works, our teach removed; untested)
 851994,Shadow Slam,Rare,903110,core script,903243,done 2026-12-22 (option 1: own spell works, our teach removed; untested)
@@ -17,12 +17,12 @@ enchant,name,quality,core_teaches,own_spell_state,we_teach,status
 852219,Bloom,Rare,273348,needs code,966753,done (review batch 25)
 852225,Shadow Counter,Rare,273990,data only,911800,queued (option 1)
 852239,Ice Shock,Rare,274680,data only,978656,resolved: review batch 24 fixed 274680; the 978656 teach row is gone
-852243,Lightning Blade,Rare,275047,data only,275051,queued (option 1)
+852243,Lightning Blade,Rare,275047,data only,275051,"done 2026-12-26 (option 1: own spell works, our teach removed; untested in game)"
 852264,Carnage Incarnate,Rare,276203,data only,1576573,done 2026-12-03 (option 1: own spell fixed in patch 55, our teach removed; untested)
 852290,Beacon of Virtue,Rare,277680,needs code,277682,done 2026-12-22 (option 1: own spell works, our teach removed; untested)
 852310,Conduit,Rare,278408,needs code,278407,done (review batch 34)
 852320,Hailstorm,Rare,281800,data only,281809,done 2026-12-22 (option 1: own spell works through sql 402, our teach removed; untested)
-852321,Rain of Arrows,Rare,281823,data only,281829,queued (option 1)
+852321,Rain of Arrows,Rare,281823,data only,281829,"done 2026-12-26 (option 1: own spell works, our teach removed; untested in game)"
 852322,Fire Storm,Rare,281840,data only,281847,done 2026-12-22 (option 1: own spell works through sql 402, our teach removed; untested)
 852345,Wave of Despair,Rare,283182,needs code,901047,done 2026-12-22 (option 1: own spell works, our teach removed; untested)
 852368,Warbreaker,Rare,284476,data only,982208,done 2026-12-21 (option 1: own spell fixed in sql 375, our teach removed; untested)
@@ -30,26 +30,26 @@ enchant,name,quality,core_teaches,own_spell_state,we_teach,status
 852402,Stone Shard,Rare,285085,needs code,983049,queued (option 1)
 852414,Quick Draw,Rare,285612,data only,997010,queued (option 1)
 852440,Feral Frenzy,Rare,290241,data only,290242,done (review batch 84)
-852452,Divine Missiles,Rare,275434,data only,275448,queued (option 1)
+852452,Divine Missiles,Rare,275434,data only,275448,"done 2026-12-26 (option 1: own spell works, our teach removed; untested in game)"
 954262,Frost Bomb,Legendary,954263,data only,954270,done 2026-12-25 (option 1: own spell works through sql 462, our teach removed; untested)
 977967,Shadow Counter,Legendary,800324,data only,911800,queued (option 1)
 979237,Beacon of Virtue,Epic,979232,needs code,979234,done 2026-12-22 (option 1: own spell works, our teach removed; untested)
 986000,Champion of Justice,Legendary,985993,data only,985957,queued (option 1)
 1180002,Shadow Blades,Legendary,1180000,data only,277847,queued (option 1)
 1180240,Feral Frenzy,Legendary,1180241,data only,1180242,done (review batch 84)
-1180520,Power Word: Barrier,Artifact,1180523,needs code,1180522,queued (option 1)
+1180520,Power Word: Barrier,Artifact,1180523,needs code,1180522,"done 2026-12-26 (option 1: own spell works, our teach removed; untested in game)"
 1398162,Tether Elemental,Legendary,1441606,data only,91606,"both copies work alike since review batch 105"
 1398163,Tame Dragonkin,Legendary,1441634,data only,91634,queued (option 1)
-1398164,Enslave Demon,Legendary,1100896,data only,886,queued (option 1)
+1398164,Enslave Demon,Legendary,1100896,data only,886,done 2026-12-26 (teaches the entry spell 890 beside it; untested in game)
 1398174,Chosen of Elune,Legendary,2110051,data only,278075,queued (option 1)
 1398215,Bloodbath,Legendary,2304814,data only,2304815,queued (option 1)
-1398220,Raging Blow,Legendary,2304878,data only,2304837,queued (option 1)
+1398220,Raging Blow,Legendary,2304878,data only,2304837,"done 2026-12-26 (option 1: own spell works, our teach removed; untested in game)"
 1398222,Healing Rain,Legendary,2304861,data only,2304861,done (review batch 105)
 1398255,Focus Magic,Rare,1504646,needs code,1504646,done (review batch 103)
-1398256,Tidal Force,Rare,1505198,data only,1155166,queued (option 1)
+1398256,Tidal Force,Rare,1505198,data only,1155166,"done 2026-12-26 (option 1: own spell works, our teach removed; untested in game)"
 1569697,Hydromancer: Water Bolt,Legendary,1569703,data only,954360,queued (option 1)
 1573649,Cremation,Legendary,1573650,needs code,278067,queued (option 1)
-1590912,Frost Bomb,Legendary,1569556,data only,1569559,queued (option 1)
+1590912,Frost Bomb,Legendary,1569556,data only,1569559,"done 2026-12-26 (option 1: own spell works, our teach removed; untested in game)"
 1591029,Hailstorm,Epic,1581009,data only,1581018,done 2026-12-22 (option 1: own spell works through sql 402, our teach removed; untested)
-1591030,Rain of Arrows,Epic,1581046,data only,1581052,queued (option 1)
+1591030,Rain of Arrows,Epic,1581046,data only,1581052,"done 2026-12-26 (option 1: own spell works, our teach removed; untested in game)"
 1591031,Fire Storm,Epic,1581077,data only,1581084,done 2026-12-22 (option 1: own spell works through sql 402, our teach removed; untested)
