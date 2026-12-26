@@ -248,11 +248,6 @@ def effect_max(spell, index):
     return base + die if die > 1 else effect_min(spell, index)
 
 
-def per_level(spell, index):
-    rppl = struct.unpack("<f", struct.pack("<I", spell.row[C_PPL + index]))[0]
-    return rppl * LEVEL
-
-
 def level_bonus(spell, index):
     """What the effect gains from the caster's level, as the server works it out (SpellEffectInfo::CalcValue)."""
     rppl = struct.unpack("<f", struct.pack("<I", spell.row[C_PPL + index]))[0]
@@ -263,7 +258,7 @@ def level_bonus(spell, index):
         level = spell.row[C_MAX_LEVEL]
     elif level < spell.row[C_BASE_LEVEL]:
         level = spell.row[C_BASE_LEVEL]
-    return int((level - spell.row[C_SPELL_LEVEL]) * rppl)
+    return int((level - max(spell.row[C_BASE_LEVEL], spell.row[C_SPELL_LEVEL])) * rppl)
 
 
 def duration_ms(spell):
@@ -272,7 +267,8 @@ def duration_ms(spell):
 
 def token_value(spell, code, index, scaled=True):
     """The value of $<code><index> for one spell, as a Lin. scaled: add what the effect gains from the caster's
-    level. A sum that adds the level part itself ($ppl1, an Ascension token) wants the bare value."""
+    level. A sum that adds the level part itself ($ppl1, an Ascension token, or $PL times the growth) wants the bare
+    value."""
     i = max(0, index - 1) if index else 0
     if i > 2:
         raise Unknown("effect index")
@@ -281,7 +277,7 @@ def token_value(spell, code, index, scaled=True):
     if code in ("M", "S"):
         return Lin(effect_max(spell, i) + (level_bonus(spell, i) if scaled else 0))
     if code == "ppl":
-        return Lin(per_level(spell, i))
+        return Lin(level_bonus(spell, i))
     if code in ("d", "D"):
         return Lin(duration_ms(spell) / 1000)
     if code in ("u", "U"):
@@ -408,7 +404,7 @@ class Renderer:
         """Evaluate ${expr} to a Lin."""
         tokens = []
         pos = 0
-        scaled = "ppl" not in expr
+        scaled = not re.search(r"\$\d*p?pl", expr, re.I)  # $ppl1 or $PL * growth: it adds the level part itself
         while pos < len(expr):
             ch = expr[pos]
             if ch.isspace():
