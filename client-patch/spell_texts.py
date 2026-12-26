@@ -1225,13 +1225,4 @@ def caltrops_strikes(client_text):
 TEXTS[280745] = {170: caltrops_strikes}
 
 # Abilities that Mystic Enchants hand over, 26 Dec 2026. Server side: sql/enchants/506-abilities-handed-over.sql.
-def disembowel_shares(client_text):
-    """The server's share of attack and spell power, the same for every copy of Disembowel."""
-    for points in range(1, 6):
-        client_text = replace_once(client_text, f'$b1*1+0.0176*($AP+$SP)*{points}*{points}',
-                                   f'$b1*{points}+0.0054*($AP+$SP)*{points}*{points}')
-    return client_text
-
-
-TEXTS.update({spell: {170: disembowel_shares} for spell in range(947470, 947482)})  # from Blood and Guts
 TEXTS[92490] = {170: swap('dealing $s1 Frost', 'dealing $92279s1 Frost')}  # Totemic Shatter: Frigid Rain

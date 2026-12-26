@@ -70,17 +70,9 @@ void WcmeLoadSwaps()
                     spell, original, replacement);
                 continue;
             }
-            if (original)
-            {
-                WcmeTableSwaps[spell].emplace_back(original, replacement);
-                WcmeTableReplacements.insert(replacement);
-                ++swaps;
-                continue;
-            }
-            std::vector<uint32>& list = Loaded.Rows[itr->second].Taught;
-            if (std::find(list.begin(), list.end(), replacement) == list.end())
-                list.push_back(replacement);
-            ++taught;
+            WcmeTableSwaps[spell].emplace_back(original, replacement);
+            WcmeTableReplacements.insert(replacement);
+            ++(original ? swaps : taught);
         } while (result->NextRow());
     LOG_INFO("coa", "Mystic enchants given their ability: {} replaced, {} taught", swaps, taught);
 }
@@ -146,8 +138,6 @@ class spell_wcme_totemic_shatter : public SpellScript
 {
     PrepareSpellScript(spell_wcme_totemic_shatter);
 
-    static constexpr float BOLT_RANGE = 20.0f;
-
     static std::pair<uint8, uint32> SlotAndBurst(uint32 id)
     {
         switch (id)
@@ -181,16 +171,8 @@ class spell_wcme_totemic_shatter : public SpellScript
         if (!totem)
             return;
         Unit* caster = GetCaster();
-        uint32 const burst = SlotAndBurst(GetSpellInfo()->Id).second;
         totem->DespawnOrUnsummon();
-        if (burst != 92278)
-        {
-            caster->CastSpell(caster, burst, true);
-            return;
-        }
-        std::list<Unit*> const enemies = WcmeEnemiesNear(caster, caster, BOLT_RANGE, 50);
-        if (!enemies.empty())
-            caster->CastSpell(Acore::Containers::SelectRandomContainerElement(enemies), burst, true);
+        caster->CastSpell(caster, SlotAndBurst(GetSpellInfo()->Id).second, true);
     }
 
     void Register() override
@@ -256,7 +238,7 @@ class spell_wcme_blightheart : public AuraScript
     }
 };
 
-// Wildcard (patch H0): Ice Shock (978643, Frost Shock as a finishing move): the hit adds 12% of attack power and 4% more
+// Wildcard (patch H0): Ice Shock (978643, Frost Shock as a finishing move): the hit adds 12% of attack power and 4%
 // for each combo point, each tick 12% of spell power and 5% more for each point (its spell_bonus_data row is zero).
 class spell_wcme_ice_shock_hit : public SpellScript
 {
@@ -293,7 +275,7 @@ class spell_wcme_ice_shock_tick : public AuraScript
     }
 };
 
-// Wildcard (patch H0): Ebon Dawn (984060) and its talent (285411): casting a Holy spell gives a stack of Light, a Shadow
+// Wildcard (patch H0): Ebon Dawn (984060) and its talent (285411): a Holy spell gives a stack of Light, a Shadow
 // spell a stack of Shadow. Ebon Dawn and Holy Fire use up both: 5 Light give Dusk (Shadow damage), 5 Shadow give Dawn
 // (Holy damage), 5 of both give Twilight.
 class spell_wcme_dusk_and_dawn : public AuraScript
@@ -350,9 +332,45 @@ class spell_wcme_dusk_and_dawn : public AuraScript
     }
 };
 
+// Wildcard (patch H0): Boundless Thunder (92278) starts at a random enemy near you, not at the nearest.
+class spell_wcme_boundless_thunder : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_boundless_thunder);
+
+    static constexpr float BOLT_RANGE = 20.0f;
+
+    void PickRandom(WorldObject*& target)
+    {
+        std::list<Unit*> const enemies = WcmeEnemiesNear(GetCaster(), GetCaster(), BOLT_RANGE, 50);
+        if (!enemies.empty())
+            target = Acore::Containers::SelectRandomContainerElement(enemies);
+    }
+
+    void Register() override
+    {
+        OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_wcme_boundless_thunder::PickRandom, EFFECT_0,
+            TARGET_UNIT_NEARBY_ENEMY);
+    }
+};
+
+// Wildcard (patch H0): the Felblade that Fel Corruption (984165) teaches moves up with the player's level.
+class wcme_fel_corruption_level : public PlayerScript
+{
+public:
+    wcme_fel_corruption_level() : PlayerScript("wcme_fel_corruption_level", { PLAYERHOOK_ON_LEVEL_CHANGED }) { }
+
+    void OnPlayerLevelChanged(Player* player, uint8 /*oldLevel*/) override
+    {
+        if (player->HasAura(984165))
+            WcmeSyncTaughtRank(player, std::array<uint32, 5>{ 984168, 984187, 984188, 984189, 984190 }, true);
+    }
+};
+
 void AddSC_WcmeEnchantScripts()
 {
     RegisterSpellScript(spell_wcme_totemic_shatter);
+    RegisterSpellScript(spell_wcme_boundless_thunder);
+    new wcme_fel_corruption_level();
     RegisterSpellScript(spell_wcme_dusk_and_dawn);
     RegisterSpellScript(spell_wcme_ice_shock_hit);
     RegisterSpellScript(spell_wcme_ice_shock_tick);

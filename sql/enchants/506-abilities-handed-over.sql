@@ -1,5 +1,6 @@
 -- Enchants whose text shows an ability the player never got, and swaps that stayed at the first rank (26 Dec 2026).
--- wcme_enchant_swap: original > 0 = the ability shows as its replacement at the rank for the level; 0 = taught.
+-- wcme_enchant_swap: original > 0 = the ability shows as its replacement, 0 = the ability is taught; both at the rank
+-- that fits the level.
 -- It is read from the build with patches/H0-abilities-handed-over.ps1; older servers ignore it.
 -- With it, what those abilities lacked: Totemic Shatter (92274) breaks the totem and strikes, Festering Strike (81399)
 -- spreads Infected Blood and Rabies and builds Blightheart, Ice Shock (978229) grows with combo points, Razzashi Talon
@@ -11,8 +12,11 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
     ('spell_proc', 983240), ('spell_proc', 984060), ('spell_proc', 985273),
     ('spell_proc', 985274), ('spell_proc', 285411), ('spell_bonus_data', 92276),
     ('spell_bonus_data', 92277), ('spell_bonus_data', 92278), ('spell_bonus_data', 92279),
-    ('spell_bonus_data', 978643), ('spell_bonus_data', 978862), ('spell_bonus_data', 982450),
-    ('spell_bonus_data', 982451), ('spell_bonus_data', 984061);
+    ('spell_bonus_data', 978643), ('spell_bonus_data', 978862), ('spell_bonus_data', 978863),
+    ('spell_bonus_data', 978864), ('spell_bonus_data', 978865), ('spell_bonus_data', 978866),
+    ('spell_bonus_data', 978867), ('spell_bonus_data', 978868), ('spell_bonus_data', 978869),
+    ('spell_bonus_data', 978870), ('spell_bonus_data', 982450), ('spell_bonus_data', 982451),
+    ('spell_bonus_data', 984061);
 
 DELETE FROM `wcme_enchant_swap` WHERE `enchant_spell` IN
     (81399, 92274, 977906, 978209, 978227, 978229, 982375, 982448, 983070, 983240, 984060, 984165);
@@ -22,7 +26,7 @@ INSERT INTO `wcme_enchant_swap` (`enchant_spell`, `original`, `replacement`, `co
 (92274, 0, 92488, 'Totemic Shatter: teaches Totemic Shatter: Savage Barbs'),
 (92274, 0, 92489, 'Totemic Shatter: teaches Totemic Shatter: Boundless Thunder'),
 (92274, 0, 92490, 'Totemic Shatter: teaches Totemic Shatter: Frigid Rain'),
-(977906, 2098, 947470, 'Blood and Guts: Eviscerate becomes Disembowel'),
+(977906, 2098, 273872, 'Blood and Guts: Eviscerate becomes Disembowel'),
 (978209, 15237, 978640, 'Dark Surgeon: Holy Nova becomes Holy Nova (Dark Transfusion)'),
 (978227, 19434, 978862, 'Arcane Gunslinger: Aimed Shot becomes Arcane Bullet'),
 (978229, 8056, 978643, 'Elemental Assassin: Frost Shock becomes Ice Shock'),
@@ -34,12 +38,14 @@ INSERT INTO `wcme_enchant_swap` (`enchant_spell`, `original`, `replacement`, `co
 (984165, 845, 984167, 'Fel Corruption: Cleave becomes Fel Cleave');
 
 DELETE FROM `spell_script_names` WHERE `spell_id` IN
-    (-978643, 84443, 92487, 92488, 92489, 92490, 285411, 978920, 978921, 978922, 978923, 978924, 978925, 978926,
-    978928, 978929, 978930, 978931, 978932, 978933, 978934, 978935, 978936, 983240, 984060, 985273, 985274);
+    (-978643, 84443, 92278, 92487, 92488, 92489, 92490, 285411, 978920, 978921, 978922, 978923, 978924, 978925,
+    978926, 978928, 978929, 978930, 978931, 978932, 978933, 978934, 978935, 978936, 983240, 984060, 985273,
+    985274);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (-978643, 'spell_wcme_ice_shock_hit'),
 (-978643, 'spell_wcme_ice_shock_tick'),
 (84443, 'spell_wcme_festering_strike'),
+(92278, 'spell_wcme_boundless_thunder'),
 (92487, 'spell_wcme_totemic_shatter'),
 (92488, 'spell_wcme_totemic_shatter'),
 (92489, 'spell_wcme_totemic_shatter'),
@@ -95,14 +101,23 @@ INSERT INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`, `kind
     '', '', '', 15, '', 4, 1, 'WCME: Razzashi Talon: 4 percent more for each of your bleeds on the target');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` IN
-    (92276, 92277, 92278, 92279, 978643, 978862, 982450, 982451, 984061);
+    (92276, 92277, 92278, 92279, 978643, 978862, 978863, 978864, 978865, 978866, 978867, 978868, 978869, 978870,
+    982450, 982451, 984061);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (92276, 0.5, 0, 0.5, 0, 'WCME: Totemic Shatter: Magmatic Outburst'),
 (92277, 0, 0.15, 0, 0.15, 'WCME: Totemic Shatter: Savage Barbs'),
 (92278, 0.5, 0, 0.5, 0, 'WCME: Totemic Shatter: Boundless Thunder'),
 (92279, 0.4, 0, 0.4, 0, 'WCME: Totemic Shatter: Frigid Rain'),
 (978643, 0, 0, 0, 0, 'WCME: Ice Shock (its scripts add both shares)'),
-(978862, 0.72, 0, 0.72, 0, 'WCME: Arcane Bullet, ranks 1 to 5'),
+(978862, 0.72, 0, 0.72, 0, 'WCME: Arcane Bullet, rank 1'),
+(978863, 0.648, 0, 0.648, 0, 'WCME: Arcane Bullet, later ranks'),
+(978864, 0.648, 0, 0.648, 0, 'WCME: Arcane Bullet, later ranks'),
+(978865, 0.648, 0, 0.648, 0, 'WCME: Arcane Bullet, later ranks'),
+(978866, 0.648, 0, 0.648, 0, 'WCME: Arcane Bullet, later ranks'),
+(978867, 0.648, 0, 0.648, 0, 'WCME: Arcane Bullet, later ranks'),
+(978868, 0.648, 0, 0.648, 0, 'WCME: Arcane Bullet, later ranks'),
+(978869, 0.648, 0, 0.648, 0, 'WCME: Arcane Bullet, later ranks'),
+(978870, 0.648, 0, 0.648, 0, 'WCME: Arcane Bullet, later ranks'),
 (982450, 0, 0.05, 0, 0.05, 'WCME: Mass Razorlash: Razorvine'),
 (982451, 0.06, 0, 0.06, 0, 'WCME: Mass Razorlash'),
 (984061, 0.15, 0, 0.15, 0, 'WCME: Ebon Dawn');
