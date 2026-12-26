@@ -1241,6 +1241,10 @@ TEXTS[965859] = {column: swap('50% (25% to players)', '25%') for column in (170,
 TEXTS[966252] = {column: swap('increased by 50%', 'increased by 25%') for column in (170, 187)}
 TEXTS[983843] = {187: swap('$s1% ($s2% vs players)', '$983844s1% ($983844s2% vs players)')}  # each enemy hit gives Divine Power
 
+# Heavyweight's Crush, 26 Dec 2026: the tooltip added one level's growth on top of the number (977703,
+# client-patch/tuning_rows.py), which the buff's text and the server don't.
+TEXTS[977706] = {170: swap('${$977703m1+$977703ppl1}%', '$977703s1%')}
+
 # Three more, James 26 Dec 2026: Wind Rager, Curse of Arugal and Thunder Slam. Shares from sql/enchants/521.
 WIND_STRIKES = [978945, 978946, 978947, *range(979920, 979941)]
 TEXTS.update({spell: {170: swap('0.54*$AP', '0.15*$AP')} for spell in WIND_STRIKES})
