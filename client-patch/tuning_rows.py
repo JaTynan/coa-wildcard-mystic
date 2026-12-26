@@ -1812,6 +1812,7 @@ spell,effect,points,roll,per_level,was,group
 957810,1,2,,,1,One rank of five
 957810,2,2,,,1,One rank of five
 965304,0,100,,,50,Extra hit
+965316,0,70,15,,174,Wild Felfire
 965825,0,25,,,40,Holy Radiance
 965826,0,15,,,25,Holy Radiance
 966051,0,6,,,3,Affected targets

@@ -133,6 +133,31 @@ class spell_wcme_hour_of_judgement : public SpellScript
     }
 };
 
+// Final Hour (92568) comes from the abilities you cast, not from Hour of Judgement's own hammers.
+class spell_wcme_final_hour_source : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_final_hour_source);
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spell = eventInfo.GetSpellInfo();
+        if (!spell)
+            return false;
+        switch (spell->Id)
+        {
+            case 92570: case 92572: case 282984: case 282986: case 282987: case 1583232: case 1583252: case 1583253:
+                return false;
+            default:
+                return true;
+        }
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_wcme_final_hour_source::CheckProc);
+    }
+};
+
 // Wild Felfire's Chaos Bolt (300601): removes the target's absorb shields cast by players and leaves Mark of Anarchy.
 class spell_wcme_pure_chaos_bolt : public SpellScript
 {
@@ -263,6 +288,7 @@ void AddSC_WcmeEnchantScripts()
     RegisterSpellScript(spell_wcme_munitions_expert);
     RegisterSpellScript(spell_wcme_storm_bolt);
     RegisterSpellScript(spell_wcme_hour_of_judgement);
+    RegisterSpellScript(spell_wcme_final_hour_source);
     RegisterSpellScript(spell_wcme_pure_chaos_bolt);
     RegisterSpellScript(spell_wcme_big_mushroom);
     RegisterSpellScript(spell_wcme_fingers_of_death_lance);

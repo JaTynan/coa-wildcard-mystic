@@ -2932,3 +2932,6 @@ G7,982695,Megafrost,132602,hook,.aura does not swap: use the scroll at the altar
 520,1180530,Throwing Mastery,201499,hook,"scroll at the altar; Storm Bolt, then Heroic Throw three times","the first two have no cooldown, Storm Shield lasts longer",
 520,911127,Transcendental Embrace,1178411,hook,"scroll at the altar; crit with Healing Wave, then Chain Heal",Transcendental Embrace is used by Chain Heal,
 520,84366,Demonic Rage,1176083,hook,"scroll at the altar; Metamorphosis, Bloodrage, Shadow Cleave, then Shadow Bolt","Demonic Rage, a stronger Shadow Bolt",
+520,1582316,Burst of Thorns,,hook,"cast Burst of Thorns and let several enemies strike you for 20 sec","damage to them once a second at most, Thornscale once every 8 sec",
+520,1587725,Poison Rain,,hook,cast Poison Rain on several enemies,every enemy it hits has Catalyst,
+520,280200,From Life Comes Death,,hook,kill an enemy that stands beside others,"a big mushroom grows at the body and explodes after 2 sec, hurting the others",

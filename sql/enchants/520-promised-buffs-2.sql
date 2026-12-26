@@ -12,24 +12,25 @@
 -- Safe to run again. Replayed on the test server, not tested in game.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
-    ('core_script', 81292), ('core_script', 84366), ('core_script', 92568), ('core_script', 884376), ('core_script',
-    911127), ('core_script', 982365), ('core_script', 983911), ('core_script', 984688), ('core_script', 997009),
-    ('core_script', 997078), ('core_script', 997082), ('core_script', 997102), ('core_script', 997116),
-    ('core_script', 997123), ('core_script', 997168), ('core_script', 997242), ('core_script', 1181330),
-    ('core_script', 1194977), ('core_script', 1194979), ('core_script', 1194980), ('core_script', 1194982),
-    ('core_script', 1194983), ('core_script', 1194984), ('core_script', 1194985), ('core_script', 1194986),
-    ('core_script', 1194989), ('core_script', 1582316), ('spell_bonus_data', 280202), ('spell_bonus_data', 285900),
-    ('spell_bonus_data', 983912), ('spell_bonus_data', 997177), ('spell_dbc', 1194977), ('spell_dbc', 1194978),
-    ('spell_dbc', 1194979), ('spell_dbc', 1194980), ('spell_dbc', 1194981), ('spell_dbc', 1194982), ('spell_dbc',
-    1194983), ('spell_dbc', 1194984), ('spell_dbc', 1194985), ('spell_dbc', 1194986), ('spell_dbc', 1194988),
-    ('spell_dbc', 1194989), ('spell_dbc', 1194990), ('spell_proc', 81292), ('spell_proc', 81294), ('spell_proc',
-    84366), ('spell_proc', 92568), ('spell_proc', 280200), ('spell_proc', 411127), ('spell_proc', 884376),
-    ('spell_proc', 911127), ('spell_proc', 978425), ('spell_proc', 982365), ('spell_proc', 983911), ('spell_proc',
-    984688), ('spell_proc', 990107), ('spell_proc', 997009), ('spell_proc', 997078), ('spell_proc', 997082),
-    ('spell_proc', 997084), ('spell_proc', 997102), ('spell_proc', 997116), ('spell_proc', 997123), ('spell_proc',
-    997168), ('spell_proc', 997242), ('spell_proc', 1194977), ('spell_proc', 1194979), ('spell_proc', 1194980),
-    ('spell_proc', 1194982), ('spell_proc', 1194983), ('spell_proc', 1194984), ('spell_proc', 1194985),
-    ('spell_proc', 1194986), ('spell_proc', 1194988), ('spell_proc', 1194989), ('spell_proc', 1582316);
+    ('core_script', 81292), ('core_script', 84366), ('core_script', 92568), ('core_script', 274426), ('core_script',
+    884376), ('core_script', 911127), ('core_script', 982365), ('core_script', 983911), ('core_script', 984688),
+    ('core_script', 997009), ('core_script', 997078), ('core_script', 997082), ('core_script', 997102),
+    ('core_script', 997116), ('core_script', 997123), ('core_script', 997168), ('core_script', 997242),
+    ('core_script', 1181330), ('core_script', 1194977), ('core_script', 1194979), ('core_script', 1194980),
+    ('core_script', 1194982), ('core_script', 1194983), ('core_script', 1194984), ('core_script', 1194985),
+    ('core_script', 1194986), ('core_script', 1194989), ('core_script', 1582316), ('spell_bonus_data', 280202),
+    ('spell_bonus_data', 285900), ('spell_bonus_data', 965316), ('spell_bonus_data', 983912), ('spell_bonus_data',
+    997177), ('spell_dbc', 1194977), ('spell_dbc', 1194978), ('spell_dbc', 1194979), ('spell_dbc', 1194980),
+    ('spell_dbc', 1194981), ('spell_dbc', 1194982), ('spell_dbc', 1194983), ('spell_dbc', 1194984), ('spell_dbc',
+    1194985), ('spell_dbc', 1194986), ('spell_dbc', 1194988), ('spell_dbc', 1194989), ('spell_dbc', 1194990),
+    ('spell_proc', 81292), ('spell_proc', 81294), ('spell_proc', 84366), ('spell_proc', 92568), ('spell_proc',
+    280200), ('spell_proc', 411127), ('spell_proc', 884376), ('spell_proc', 911127), ('spell_proc', 978425),
+    ('spell_proc', 982365), ('spell_proc', 983911), ('spell_proc', 984688), ('spell_proc', 990107), ('spell_proc',
+    997009), ('spell_proc', 997078), ('spell_proc', 997082), ('spell_proc', 997084), ('spell_proc', 997102),
+    ('spell_proc', 997116), ('spell_proc', 997123), ('spell_proc', 997168), ('spell_proc', 997242), ('spell_proc',
+    1194977), ('spell_proc', 1194979), ('spell_proc', 1194980), ('spell_proc', 1194982), ('spell_proc', 1194983),
+    ('spell_proc', 1194984), ('spell_proc', 1194985), ('spell_proc', 1194986), ('spell_proc', 1194988),
+    ('spell_proc', 1194989), ('spell_proc', 1582316);
 
 DELETE FROM `spell_dbc` WHERE `ID` IN
     (1194977, 1194978, 1194979, 1194980, 1194981, 1194982, 1194983, 1194984, 1194985, 1194986, 1194988, 1194989,
@@ -91,9 +92,9 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (884376, 0, 0, 0x0, 0x0, 0x0, 0x222a8, 0x7, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0);
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_ascension_mystic_enchant_proc' AND `spell_id` IN
-    (997082, 1194977, 997078, 982365, 1194979, 997168, 984688, 1194980, 997242, 983911, 1181330, 1194982, 997116,
-    1194983, 92568, 1194984, 997102, 81292, 1194985, 997009, 1194986, 997123, 911127, 84366, 1194989, 1582316,
-    884376);
+    (997082, 1194977, 997078, 982365, 1194979, 997168, 984688, 274426, 1194980, 997242, 983911, 1181330, 1194982,
+    997116, 1194983, 92568, 1194984, 997102, 81292, 1194985, 997009, 1194986, 997123, 911127, 84366, 1194989,
+    1582316, 884376);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (997082, 'spell_ascension_mystic_enchant_proc'),
 (1194977, 'spell_ascension_mystic_enchant_proc'),
@@ -102,6 +103,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1194979, 'spell_ascension_mystic_enchant_proc'),
 (997168, 'spell_ascension_mystic_enchant_proc'),
 (984688, 'spell_ascension_mystic_enchant_proc'),
+(274426, 'spell_ascension_mystic_enchant_proc'),
 (1194980, 'spell_ascension_mystic_enchant_proc'),
 (997242, 'spell_ascension_mystic_enchant_proc'),
 (983911, 'spell_ascension_mystic_enchant_proc'),
@@ -171,6 +173,11 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1583252, 'spell_wcme_hour_of_judgement'),
 (282984, 'spell_wcme_hour_of_judgement');
 
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_final_hour_source' AND `spell_id` IN
+    (92568);
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(92568, 'spell_wcme_final_hour_source');
+
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_pure_chaos_bolt' AND `spell_id` IN
     (300601);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
@@ -192,9 +199,9 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1194988, 'spell_wcme_enchant_action');
 
 DELETE FROM `coa_mystic_enchant_proc` WHERE `comment` LIKE 'WCME:%' AND `enchant_spell` IN
-    (1181330, 1194977, 1194979, 1194980, 1194982, 1194983, 1194984, 1194985, 1194986, 1194989, 1582316, 81292,
-    84366, 884376, 911127, 92568, 982365, 983911, 984688, 997009, 997078, 997082, 997102, 997116, 997123, 997168,
-    997242);
+    (1181330, 1194977, 1194979, 1194980, 1194982, 1194983, 1194984, 1194985, 1194986, 1194989, 1582316, 274426,
+    81292, 84366, 884376, 911127, 92568, 982365, 983911, 984688, 997009, 997078, 997082, 997102, 997116, 997123,
+    997168, 997242);
 INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event`, `school_mask`, `spells`, `chance`,
     `cooldown_ms`, `requires_aura`, `target_aura`, `conditions`, `consume_aura`, `trigger_spells`, `amount_pct`,
     `chance_per_combo`, `comment`) VALUES
@@ -246,7 +253,14 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
     '1590599'), 100, 0,
     '', '', '', '',
     '984689', 0, 0, 'WCME: Thousand Cuts: Knifestorm damage raises your Poison and Bleed effects'),
-(1194980, 0, 0, 'critical_damage', 0, '8680 1108680', 100, 0,
+(274426, 0, 201, 'damage', 0, CONCAT(
+    '8685 8689 11335 11336 11337 26890 57964 57965 1108685 1108689 1111335 1111336 1111337 1126890 1157964 ',
+    '1157965'), 100, 0,
+    '', '', '', '',
+    '', 0, 0, 'WCME: Toxic Strikes: the higher ranks of Instant Poison grant a stack too'),
+(1194980, 0, 0, 'critical_damage', 0, CONCAT(
+    '8680 8685 8689 11335 11336 11337 26890 57964 57965 1108680 1108685 1108689 1111335 1111336 1111337 ',
+    '1126890 1157964 1157965'), 100, 0,
     '', '', '', '',
     '285896', 0, 0, 'WCME: Toxic Strikes: Instant Poison critical strikes give Hydra''s Fang'),
 (1194980, 1, 0, 'direct_damage', 0, CONCAT(
@@ -323,7 +337,7 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
     '997454', '', '', '997454',
     '', 0, 0, 'WCME: Growing Earth: the heal uses up the stacks'),
 (92568, 1, 0, 'direct_damage', 0, '', 100, 100,
-    '', '', 'stacks:92570=0 stacks:1583252=0 stacks:282984=0', '',
+    '', '', '', '',
     '', 0, 0, 'WCME: Hour of Judgement: damaging Paladin abilities give Final Hour, its own hammers do not'),
 (1194984, 0, 0, 'cast', 0, '', 100, 0,
     '', '', 'cast_time target_not_player', '',
@@ -589,6 +603,10 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 UPDATE `coa_mystic_enchant_proc` SET `conditions` =
     'target_stacks:8921=0 target_stacks:8924=0 target_stacks:8925=0 target_stacks:8926=0 target_stacks:8927=0 target_stacks:8928=0 target_stacks:8929=0 target_stacks:9833=0 target_stacks:9834=0 target_stacks:9835=0 target_stacks:20690=0 target_stacks:21669=0 target_stacks:26987=0 target_stacks:26988=0 target_stacks:48462=0 target_stacks:48463=0 target_stacks:75329=0 target_stacks:254124=0 target_stacks:888921=0 target_stacks:888922=0 target_stacks:888923=0 target_stacks:888924=0 target_stacks:888925=0 target_stacks:888926=0 target_stacks:888927=0 target_stacks:888928=0 target_stacks:888929=0 target_stacks:888930=0 target_stacks:888931=0 target_stacks:888932=0 target_stacks:888933=0 target_stacks:888934=0 target_stacks:1108921=0 target_stacks:1108924=0 target_stacks:1108925=0 target_stacks:1108926=0 target_stacks:1108927=0 target_stacks:1108928=0 target_stacks:1108929=0 target_stacks:1109833=0 target_stacks:1109834=0 target_stacks:1109835=0 target_stacks:1120690=0 target_stacks:1121669=0 target_stacks:1126987=0 target_stacks:1126988=0 target_stacks:1148462=0 target_stacks:1148463=0 target_stacks:1175329=0 target_stacks:1409427=0'
     WHERE `enchant_spell` = 1181330 AND `effect` = 0 AND `rule` = 0;
+
+DELETE FROM `spell_bonus_data` WHERE `entry` = 965316;
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(965316, 0, 0.015, 0, 0.01035, 'WCME: Wild Felfire Rain (its own text)');
 
 DELETE FROM `spell_bonus_data` WHERE `entry` = 280202;
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES

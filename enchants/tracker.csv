@@ -890,7 +890,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1100170,Arcane Reverberation,Legendary,203055,needs-code,transform,broken,,,,,
 81151,Bountiful Holy Wrath,Epic,1175946,needs-code,transform,unverified,,,patch G7,,"26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server"
 84366,Demonic Rage,Epic,1176083,needs-code,transform,unverified,,,520-promised-buffs-2.sql,,"26 Dec: Bloodrage in Metamorphosis, cooldown cut, Pyroclasmic Rage; measured on the test server"
-81248,Druid of Rot: Call Fungarians,Epic,1175978,needs-code,transform,unverified,,,,,26 Dec: transforms Call of the Wild as its text says on the test server; the old entry was wrong
+81248,Druid of Rot: Call Fungarians,Epic,1175978,needs-code,transform,unverified,,,,,26 Dec: transforms Force of Nature (33831 becomes 81249) as its text says on the test server; the old entry was wrong
 983480,Ebbing Tides,Epic,134872,needs-code,transform,unverified,review batch 43: Healing Stream Totem swap already live (core Replacements); totem pulse stacks applied by the owner and read for heals; 983481 cooldown 60 s; needs the build,,361-review-batch43.sql; patches/55-talent-fixes.ps1,,
 926573,Emanating Light,Epic,1178421,needs-code,transform,unverified,,,464-review-batch144.sql,,review batch 144: buff from the hits; fitting rank and CoA spell with the build
 983048,Fingers of Stone,Epic,132641,needs-code,transform,unverified,,,patch G7; 510-promised-buffs.sql,,"26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server; 26 Dec: Frost, Fire and Nature hits give Fingers of Stone 25% of the time, which allows Stone Shard for 6 sec; measured on the test server; needs the build"
@@ -4992,7 +4992,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1316864,Omen of Clarity,Rare,1013747,standard,,working (audit),,,,,
 1590210,Omen of Fatality,Epic,201368,standard,,unverified,,,430-review-batch111.sql; 433-review-batch113.sql,,review batch 111: counts the elemental Rakes too; review batch 113: now counts the elemental Rips
 84368,On the Hunt,Epic,1176084,standard,,unverified,,,457-review-batch137.sql,,review batch 137: review batch 137: Mend Pet now gives the pet its damage buff
-81292,One With The Hunt,Epic,1175995,standard,,unverified,,,520-promised-buffs-2.sql,,26 Dec: Mangle and Hunter Shots strengthen each other; measured on the test server
+81292,One With The Hunt,Epic,1175995,standard,,unverified,,,520-promised-buffs-2.sql,,26 Dec: Mangle and Hunter Shots strengthen each other; measured on the test server (Arcane Shot 64 to 74, Mangle 888 to 1,154)
 275358,One With The Light,Epic,201176,standard,,working (audit),,,,,
 979748,One With The Light,Legendary,1178745,standard,,unverified,25 Dec: one Holy burst per Divine Storm,,493-tide-light-blessing.sql; 520-promised-buffs-2.sql,,26 Dec: Crusader Strike and Divine Storm give Empowered Light; the Holy Specialization stack has nothing to stack in our data; measured on the test server
 1575034,One With The Light,Legendary,201436,standard,,working (audit),,,,,
@@ -6109,7 +6109,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 271940,Touchy Topic,Uncommon,200777,standard,,unverified,review batch 56: did nothing; with the build Water Elemental Freeze damage grants Fingers of Frost,,374-review-batch56.sql; patches/55-talent-fixes.ps1,,
 1316309,Toughness,Rare,1013731,standard,,working (audit),,,,,
 1320147,Toughness,Rare,1013825,standard,,working (audit),,,,,
-274426,Toxic Strikes,Epic,201069,standard,,unverified,,,520-promised-buffs-2.sql,,"26 Dec: Instant Poison critical strikes give Hydra's Fang; Slam, Overpower and Mortal Strike spend it; measured on the test server"
+274426,Toxic Strikes,Epic,201069,standard,,unverified,,,520-promised-buffs-2.sql,,"26 Dec: Instant Poison critical strikes give Hydra's Fang; Slam, Overpower and Mortal Strike spend it; every rank of the poison counts; measured on the test server"
 850129,Tracer Augmentation,Epic,405092,teaches-ok,,unverified,"review batch 35: teaches Tracer Augmentation, which now enchants the ranged weapon and adds Fire damage to ranged auto hits; needs the build",,354-review-batch35.sql; patches/55-talent-fixes.ps1,,
 970130,Track Beasts,Rare,1178554,standard,,unverified,,,459-review-batch139.sql,,review batch 139: stays on beside other tracking (build)
 970131,Track Humanoids,Rare,1178555,standard,,unverified,,,459-review-batch139.sql,,review batch 139: stays on beside other tracking (build)
@@ -6268,7 +6268,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 283806,Wild Aggression,Epic,202120,standard,,working (audit),,,,,
 1571016,Wild Felfire,Epic,200572,standard,,unverified,,,495-fault-sweep-enchants.sql,,fault sweep 26 Dec: only Chaos Bolt sets off the rain (was every damaging spell)
 272762,Wild Felfire,Epic,202937,standard,,working (audit),,,,,
-965315,Wild Felfire,Legendary,1178493,standard,,unverified,,,patches/I0-promised-buffs-2.ps1; 520-promised-buffs-2.sql,,"26 Dec: teaches its Chaos Bolt, which removes absorbs, leaves Mark of Anarchy and comes back sooner; measured on the test server; needs the build"
+965315,Wild Felfire,Legendary,1178493,standard,,unverified,,,patches/I0-promised-buffs-2.ps1; 520-promised-buffs-2.sql,,"26 Dec: teaches its Chaos Bolt, which removes absorbs, leaves Mark of Anarchy and comes back sooner; measured on the test server; the rain is cut by 60% and grows with gear; needs the build and the client patch"
 953215,Wild Quiver,Rare,1175896,standard,,working (audit),,,,,
 414023,Wild Wrath,Epic,1178397,standard,,unverified,review batch 58: Wrath-only buff with its crit and one charge; with the build Steady/Chimera (and half of other Shots and Stings) grant it and Wrath restores mana and at 3 stacks refreshes and resets,,376-review-batch58.sql; patches/55-talent-fixes.ps1; 433-review-batch113.sql,,review batch 113: counts the elemental Aimed Shots after the build
 283053,Wild Wrath,Epic,202056,standard,,unverified,review batch 58: the next Wrath uses the stacks and ranged shots no longer reset Chimera Shot; with the build 3 stacks refresh Insect Swarm and reset Chimera Shot,,376-review-batch58.sql; patches/55-talent-fixes.ps1,,
