@@ -276,7 +276,7 @@ SPELLED_OUT_GROWTH = {
         276013, 276218, 276473, 276920, 276921, 277181, 281633, 281676, 281696, 281951, 282883, 283283, 283450,
         283472, 283510, 283536, 283572, 283890, 284143, 284295, 284297, 284505, 284553, 284564, 284644, 284689,
         284952, 284980, 285079, 285149, 285276, 285694, 285730, 285932, 286387, 286389, 830445, 954258, 954637,
-        986043, 997290],
+        272034, 984698, 986043, 997290],
     1: [273347, 276218, 281669, 282273, 284689, 284803, 285071, 955107, 984447, 997290],
     2: [284803],
 }
@@ -312,7 +312,8 @@ for _spell, _growth in READS_GROWTH.items():
 
 # Not a race kit: texts whose number the server changed and the client did not follow: Poison Bomb's strike grows 15 a
 # level from level 1 (sql/enchants/353), Darting Shadows gives 50% speed (405), Heavyweight 4% damage a stack (181),
-# Hellish Pursuit burns until Burning Rush ends (442), and Shockwave's two waves stun 4 and 5 seconds (400).
+# Hellish Pursuit burns until Burning Rush ends (442), Shockwave's two waves stun 4 and 5 seconds (400), and
+# Inferno's meteor deals 200 (patches/55).
 BASE_LEVEL, SPELL_LEVEL, FIFTEEN = 38, 39, 0x41700000
 SERVER_NUMBERS = {
     284166: {BASE_LEVEL: 0, SPELL_LEVEL: 0, EFFECT_PER_LEVEL: FIFTEEN},
@@ -321,6 +322,7 @@ SERVER_NUMBERS = {
     983066: {DURATION: 21},
     846968: {DURATION: 35},
     846969: {DURATION: 28},
+    22703: {EFFECT_BASE_POINTS: 199},
 }
 assert not set(SERVER_NUMBERS) & set(VALUES), 'a spell with the server numbers already has values in VALUES'
 VALUES.update(SERVER_NUMBERS)
