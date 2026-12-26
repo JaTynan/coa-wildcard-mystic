@@ -169,6 +169,50 @@ DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_chimeric_fire'
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1195008, 'spell_wcme_chimeric_fire');
 
+DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_seething_arcane_shot' AND `spell_id` IN
+    (3044, 14281, 14282, 14283, 14284, 14285, 14286, 14287, 27019, 34829, 35401, 36293, 36609, 36623, 38807, 49044,
+    49045, 51742, 982140, 982184, 1103044, 1114281, 1114282, 1114283, 1114284, 1114285, 1114286, 1114287, 1127019,
+    1134829, 1135401, 1136293, 1136609, 1136623, 1138807, 1149044, 1149045, 1151742);
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(3044, 'spell_wcme_seething_arcane_shot'),
+(14281, 'spell_wcme_seething_arcane_shot'),
+(14282, 'spell_wcme_seething_arcane_shot'),
+(14283, 'spell_wcme_seething_arcane_shot'),
+(14284, 'spell_wcme_seething_arcane_shot'),
+(14285, 'spell_wcme_seething_arcane_shot'),
+(14286, 'spell_wcme_seething_arcane_shot'),
+(14287, 'spell_wcme_seething_arcane_shot'),
+(27019, 'spell_wcme_seething_arcane_shot'),
+(34829, 'spell_wcme_seething_arcane_shot'),
+(35401, 'spell_wcme_seething_arcane_shot'),
+(36293, 'spell_wcme_seething_arcane_shot'),
+(36609, 'spell_wcme_seething_arcane_shot'),
+(36623, 'spell_wcme_seething_arcane_shot'),
+(38807, 'spell_wcme_seething_arcane_shot'),
+(49044, 'spell_wcme_seething_arcane_shot'),
+(49045, 'spell_wcme_seething_arcane_shot'),
+(51742, 'spell_wcme_seething_arcane_shot'),
+(982140, 'spell_wcme_seething_arcane_shot'),
+(982184, 'spell_wcme_seething_arcane_shot'),
+(1103044, 'spell_wcme_seething_arcane_shot'),
+(1114281, 'spell_wcme_seething_arcane_shot'),
+(1114282, 'spell_wcme_seething_arcane_shot'),
+(1114283, 'spell_wcme_seething_arcane_shot'),
+(1114284, 'spell_wcme_seething_arcane_shot'),
+(1114285, 'spell_wcme_seething_arcane_shot'),
+(1114286, 'spell_wcme_seething_arcane_shot'),
+(1114287, 'spell_wcme_seething_arcane_shot'),
+(1127019, 'spell_wcme_seething_arcane_shot'),
+(1134829, 'spell_wcme_seething_arcane_shot'),
+(1135401, 'spell_wcme_seething_arcane_shot'),
+(1136293, 'spell_wcme_seething_arcane_shot'),
+(1136609, 'spell_wcme_seething_arcane_shot'),
+(1136623, 'spell_wcme_seething_arcane_shot'),
+(1138807, 'spell_wcme_seething_arcane_shot'),
+(1149044, 'spell_wcme_seething_arcane_shot'),
+(1149045, 'spell_wcme_seething_arcane_shot'),
+(1151742, 'spell_wcme_seething_arcane_shot');
+
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_wcme_chimeric_fire_shot' AND `spell_id` IN
     (53209, 1153209, 1253209);
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES

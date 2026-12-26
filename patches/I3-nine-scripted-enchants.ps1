@@ -705,7 +705,8 @@ class spell_wcme_dark_paragon : public AuraScript
     }
 };
 
-// 32409 - Shadow Word: Death on yourself: 10% less if it has just used up Paragon of Light
+// 32409 - Shadow Word: Death on yourself: 10% less for each Paragon of Light it has just used up. Paragon of Darkness
+// lasts 1 sec per stack, so its full time tells how many there were.
 class spell_wcme_dark_paragon_backlash : public AuraScript
 {
     PrepareAuraScript(spell_wcme_dark_paragon_backlash);
@@ -715,10 +716,15 @@ class spell_wcme_dark_paragon_backlash : public AuraScript
     void CalcAmount(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
     {
         Unit* owner = GetUnitOwner();
-        Aura const* darkness = owner ? owner->GetAura(WcmeDarkParagonDarkness) : nullptr;
-        if (owner && (owner->HasAura(WcmeDarkParagonLight) ||
-            (darkness && darkness->GetDuration() == darkness->GetMaxDuration())))
-            amount -= CalculatePct(amount, LESS);
+        if (!owner)
+            return;
+        int32 stacks = 0;
+        if (Aura const* light = owner->GetAura(WcmeDarkParagonLight))
+            stacks = light->GetStackAmount();
+        else if (Aura const* darkness = owner->GetAura(WcmeDarkParagonDarkness);
+            darkness && darkness->GetDuration() == darkness->GetMaxDuration())
+            stacks = darkness->GetMaxDuration() / IN_MILLISECONDS;
+        amount -= CalculatePct(amount, LESS * stacks);
     }
 
     void Register() override
@@ -848,6 +854,27 @@ class spell_wcme_chimeric_fire_shot : public SpellScript
     }
 };
 
+// Arcane Shot, every rank: with Seething Flames 30% less damage to players if Intellect is your primary stat, 20% less
+// if Agility is (84866 and 84865 are the paths you choose).
+class spell_wcme_seething_arcane_shot : public SpellScript
+{
+    PrepareSpellScript(spell_wcme_seething_arcane_shot);
+
+    void LessOnPlayers()
+    {
+        Unit* caster = GetCaster();
+        if (!caster->HasAura(84515) || !GetHitUnit() || !GetHitUnit()->IsControlledByPlayer())
+            return;
+        int32 const less = caster->HasSpell(84866) ? 30 : (caster->HasSpell(84865) ? 20 : 0);
+        SetHitDamage(GetHitDamage() - CalculatePct(GetHitDamage(), less));
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_wcme_seething_arcane_shot::LessOnPlayers);
+    }
+};
+
 // 1569556, 1569560-1569565 - Frost Bomb: goes off after 4 sec on a player (sql/enchants/523 and 524)
 class spell_wcme_frost_bomb_on_player : public AuraScript
 {
@@ -889,6 +916,7 @@ void AddSC_WcmeEnchantScripts()
     RegisterSpellScript(spell_wcme_dark_paragon_torment);
     RegisterSpellScript(spell_wcme_chimeric_fire);
     RegisterSpellScript(spell_wcme_chimeric_fire_shot);
+    RegisterSpellScript(spell_wcme_seething_arcane_shot);
     RegisterSpellScript(spell_wcme_frost_bomb_on_player);
     new wcme_i3_heals();
 '@ 'the script list'
