@@ -601,6 +601,22 @@ REPLACE INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFam
 (20164, 0, 0, 0x0, 0x0, 0x0, 0x0, 0x1, 0x2, 0x0, 0x0, 0, 5, 0, 0, 0);
 -- Spell power and attack power coefficients we add (file 178), listed in wcme_owned as spell_bonus_data.
 DELETE `b` FROM `spell_bonus_data` `b` JOIN `wcme_owned` `o` ON `o`.`tbl` = 'spell_bonus_data' AND `o`.`id` = `b`.`entry`;
+-- Core bonus rows that file 513 replaces (Death Coil, Multi-Shot's other ranks, Heroic Throw), put back as the core ships them.
+INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(6789,0.214,0,0,0,'Warlock - Death Coil'),
+(14288,0,0,0.2,0,'Hunter - Multi Shot'),
+(14289,0,0,0.2,0,'Hunter - Multi Shot'),
+(14290,0,0,0.2,0,'Hunter - Multi Shot'),
+(17925,0.214,0,0,0,'Warlock - Death Coil'),
+(17926,0.214,0,0,0,'Warlock - Death Coil'),
+(25294,0,0,0.2,0,'Hunter - Multi Shot'),
+(27021,0,0,0.2,0,'Hunter - Multi Shot'),
+(27223,0.214,0,0,0,'Warlock - Death Coil'),
+(47859,0.214,0,0,0,'Warlock - Death Coil'),
+(47860,0.214,0,0,0,'Warlock - Death Coil'),
+(49047,0,0,0.2,0,'Hunter - Multi Shot'),
+(49048,0,0,0.2,0,'Hunter - Multi Shot'),
+(57755,0,0,0.5,0,'Warrior - Shattering Throw');
 -- Core bonus rows that file 455 replaces (Rake, every rank), put back as the core ships them.
 INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (1822,0,0,0.01,0.06,'Druid - Rake ($AP*0.18 / number of ticks)'),
