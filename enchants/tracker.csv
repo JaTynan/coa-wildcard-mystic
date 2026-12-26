@@ -2846,7 +2846,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982530,Disease Cloud,Epic,132574,teaches-ok,,working (audit),,,,,
 852381,Disease Cloud,Rare,404841,teaches-ok,,unverified,,,508-level-growth.sql,,"26 Dec: its numbers grow with your level as the text says; measured on the test server, not in game"
 982054,Disfigure,Rare,1178823,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
-1398204,Dispatch,Epic,200102,teaches-ok,,unverified,,,528-gear-shares-and-ranks.sql,,"27 Dec: Dispatch takes attack power only, as its text says (it took about 85% of spell power too), and with the build keeps your combo points and strengthens the next Eviscerate or Envenom below 35% health; measured on the test server"
+1398204,Dispatch,Epic,200102,teaches-ok,,unverified,,,528-gear-shares-and-ranks.sql + patches/I7-shares-and-ranks.ps1,,"27 Dec: Dispatch takes attack power only, as its text says (it took about 85% of spell power too), and with the build keeps your combo points and strengthens the next Eviscerate or Envenom below 35% health; measured on the test server"
 975906,Dispersing Blast Wave,Uncommon,1178601,standard,,working (audit),,,,,
 103025,Dispersing Thunderstorm,Rare,1178389,standard,,working (audit),,,,,
 975905,Dispersing Typhoon,Uncommon,1178600,standard,,working (audit),,,,,

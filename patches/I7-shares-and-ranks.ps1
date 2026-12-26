@@ -33,7 +33,7 @@ class spell_wcme_keeps_combo_points : public SpellScript
 
     ObjectGuid _target;
     uint8 _points = 0;
-
+    bool _missed = false;
     bool _weakened = false;
 
     // Dispatch on a target below 35% health: the next Eviscerate or Envenom is 20% stronger (the client's own buffs).
@@ -51,6 +51,12 @@ class spell_wcme_keeps_combo_points : public SpellScript
         _weakened = target && target->HealthBelowPct(35);
     }
 
+    void HandleMiss(SpellMissInfo missInfo)
+    {
+        if (missInfo != SPELL_MISS_NONE && GetHitUnit() && GetHitUnit() == GetExplTargetUnit())
+            _missed = true;
+    }
+
     void HandleHit()
     {
         uint32 const buff = FollowUp(GetSpellInfo()->GetFirstRankSpell()->Id);
@@ -58,10 +64,11 @@ class spell_wcme_keeps_combo_points : public SpellScript
             GetCaster()->CastSpell(GetCaster(), buff, true);
     }
 
+    // The core keeps the points on a miss. After a hit, points gained from talents since then stay on top (at most 5).
     void GiveBack()
     {
         Unit* caster = GetCaster();
-        if (!_points || caster->GetComboPoints())
+        if (!_points || _missed)
             return;
         Unit* target = ObjectAccessor::GetUnit(*caster, _target);
         if (target && target->IsAlive())
@@ -71,6 +78,7 @@ class spell_wcme_keeps_combo_points : public SpellScript
     void Register() override
     {
         BeforeCast += SpellCastFn(spell_wcme_keeps_combo_points::Remember);
+        BeforeHit += BeforeSpellHitFn(spell_wcme_keeps_combo_points::HandleMiss);
         AfterHit += SpellHitFn(spell_wcme_keeps_combo_points::HandleHit);
         AfterCast += SpellCastFn(spell_wcme_keeps_combo_points::GiveBack);
     }
