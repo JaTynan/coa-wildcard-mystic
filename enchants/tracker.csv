@@ -540,7 +540,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1180420,Elemental Torrent,Epic,201467,needs-code,modifier on a placeholder,broken,,,,,
 276362,Eternity,Epic,201306,needs-code,modifier on a placeholder,unverified,"review batch 26: own script on Align/Synchronize/Time-bind: energy to 0 casts the wave, scales by Temporal Distortion; mana pulse is missing mana; needs the build",,345-review-batch26.sql; patches/55-talent-fixes.ps1,,
 1325988,Eye for an Eye,Rare,1013847,needs-code,modifier on a placeholder,unverified,review batch 99: returns 10% of critical hits taken; idle while the talent is known; needs the build,,418-review-batch99.sql; patches/55-talent-fixes.ps1,,
-952120,Fire Walk With Me,Epic,1178426,needs-code,modifier on a placeholder,unverified,,,patches/G4-crash-and-speed-field.ps1,,"its field sped up enemies until patch G4; allies only on the test server, not in game; needs the build"
+952120,Fire Walk With Me,Epic,1178426,needs-code,modifier on a placeholder,unverified,,,187-flamestrike-free-effects.sql; patches/G4-crash-and-speed-field.ps1,,"its field sped up enemies until patch G4; no longer from Flameburst (file 187); allies only on the test server, not in game; needs the build"
 1584166,Fire Walk With Me,Epic,201195,needs-code,modifier on a placeholder,unverified,,,,,"allies only, 140% speed on the test server (26 Dec), not in game"
 283296,Fire Walk With Me,Epic,202071,needs-code,modifier on a placeholder,unverified,,,patches/G4-crash-and-speed-field.ps1,,"its field sped up enemies until patch G4; allies only on the test server, not in game; needs the build"
 985072,Flameforged Weapon,Rare,1178916,needs-code,modifier on a placeholder,broken,,,,,
