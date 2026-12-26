@@ -2518,7 +2518,7 @@ spell,effect,points,roll,per_level,was,group
 991294,0,66,,2,33,Devour Mind
 997050,0,15,,,30,Gunslinger's Strike
 997050,1,30,,,60,Gunslinger's Strike
-997060,0,1,,1.2,3,Arcane Thunder Seer
+997060,0,2,,1.95,3,Arcane Thunder Seer
 997177,0,60,7,0.8,284,Shattered Veil
 997401,0,5,,,20,Winter's Mantle
 997403,0,5,,,20,Gathering Will
