@@ -1235,6 +1235,12 @@ TEXTS[978624] = {170: swap('${$RAP*0.20+$m1}', '${$978862m1+($SP*0.15)+($RAP*0.1
 TEXTS[984170] = {170: swap_all(('$984171m1+$984171ppl1+0.47*$AP+0.47*$SP', '$PL*25/60+0.05*$AP+0.05*$SP'),
                                ('activate the Emberstorm Capstone,', 'take 1 sec off Chaos Bolt, Chaos Burn and Chaos Meteor,'))}
 
+# Three enchant cuts, 26 Dec 2026: the numbers that the texts spell out. The rest follow client-patch/tuning_rows.py.
+TEXTS[965858] = {170: swap('reduced by 3 seconds', 'reduced by 1 second')}  # Holy Ascension
+TEXTS[965859] = {column: swap('50% (25% to players)', '25%') for column in (170, 187)}
+TEXTS[966252] = {column: swap('increased by 50%', 'increased by 25%') for column in (170, 187)}
+TEXTS[983843] = {187: swap('$s1% ($s2% vs players)', '$983844s1% ($983844s2% vs players)')}  # each enemy hit gives Divine Power
+
 # Heavyweight's Crush, 26 Dec 2026: the tooltip added one level's growth on top of the number (977703,
 # client-patch/tuning_rows.py), which the buff's text and the server don't.
 TEXTS[977706] = {170: swap('${$977703m1+$977703ppl1}%', '$977703s1%')}

@@ -1257,7 +1257,7 @@ patch or the mechanic when there is a chance.
 
 **What the server does (from the code and SQL comments):**
 
-- Elemental Lord (990200): critical damage from Elemental Blast or Lava Burst resets your Shock spells' cooldowns and, with a tethered elemental (your tamed elemental pet), grants one of Elemental Earth, Frost or Fire at random (990201-990203: the matching Shock deals 85% more). Elemental Blast's cooldown removal is data. While you have the enchant, your tethered elemental carries Elemental Air (990208, spell_wcme_elemental_air_watch), checked every second.
+- Elemental Lord (990200): critical damage from Elemental Blast or Lava Burst resets your Shock spells' cooldowns and, with a tethered elemental (your tamed elemental pet), grants one of Elemental Earth, Frost or Fire at random (990201-990203: the matching Shock deals 30% more). Elemental Blast's cooldown removal is data. While you have the enchant, your tethered elemental carries Elemental Air (990208, spell_wcme_elemental_air_watch), checked every second.
 
 **What the pull requests said:**
 

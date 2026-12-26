@@ -1815,7 +1815,10 @@ spell,effect,points,roll,per_level,was,group
 965304,0,100,,,50,Extra hit
 965825,0,25,,,40,Holy Radiance
 965826,0,15,,,25,Holy Radiance
+965858,1,-1000,,,-3000,Holy Ascension
+965860,1,10,,,100,Holy Ascension
 966051,0,6,,,3,Affected targets
+966252,2,25,,,50,Holy Ascension
 975601,0,-12000,,,-10000,Hasty
 975602,0,-10000,,,-5000,Hasty
 975605,0,-4000,,,-2000,Hasty
@@ -1827,6 +1830,10 @@ spell,effect,points,roll,per_level,was,group
 977718,0,510,,,85,Primordial Fury
 977718,1,4,,,2,Extra hit
 978629,0,5,,,20,Arcane Gunslinger
+978630,0,2,,,3,Midnight Flames
+978630,1,10,,,20,Midnight Flames
+978630,2,4,,,8,Midnight Flames
+978633,0,5,,,10,Midnight Flames
 978688,1,10,,,25,Arcane Gunslinger
 978743,0,82,,2.0,41,Extra hit
 978872,0,10,,,33,Arcane Gunslinger
@@ -1916,13 +1923,22 @@ spell,effect,points,roll,per_level,was,group
 982146,0,6,,,4,Affected targets
 982150,0,6,,,5,Affected targets
 982151,0,6,,,4,Affected targets
+983843,0,25,,,50,Holy Ascension
+983844,0,5,,,10,Holy Ascension
 983905,0,9,12,2.4,3,Unbounded Deathbringer
+983993,0,10,,,30,Holy Ascension
 984162,0,10,,,62,Fel Corruption
 984162,1,-15,,,-35,Fel Corruption
 987025,0,-10,,,-5,Hasty
 987026,0,-10,,,-5,Concentrated
 987029,0,6,,,3,Focused
 990022,0,12,,,22,Harbinger of Pestilence
+990201,2,30,,,85,Elemental Lord
+990202,2,30,,,85,Elemental Lord
+990203,2,30,,,85,Elemental Lord
+990204,0,15,,,30,Elemental Lord
+990204,1,5,,,15,Elemental Lord
+990205,0,-49,,9.2,-99,Elemental Lord
 1093495,0,4,,,2,Powerful
 1093501,0,4,,,2,Critical
 1093505,0,-660,,,-330,Hasty
