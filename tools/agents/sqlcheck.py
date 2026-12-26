@@ -161,6 +161,8 @@ def main():
         if before_err:
             print(f'000-reset (first): {before_err[:300]}')
         before = srv.snapshot()
+        if not before:
+            raise SystemExit('RESULT FAIL: no table was loaded, so nothing was checked (is `mariadb` really the client?)')
         pass_('run1'); a1 = srv.snapshot()
         pass_('run2'); a2 = srv.snapshot()
         diff = [t for t in a1 if a1[t] != a2.get(t)]
