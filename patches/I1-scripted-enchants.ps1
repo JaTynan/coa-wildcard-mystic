@@ -566,7 +566,8 @@ class spell_wcme_wave_of_despair : public SpellScript
 };
 
 // Seed of Life (965937): Bloom heals the seeded ally who needs it most, then jumps to three more seeded allies at a
-// time until no seed is left within 40 yards. Each Seed of Life makes it heal 40% more, and the seeds are used up.
+// time until no seed is left within 40 yards, and the seeds are used up. The 40% more healing for each seed belongs to
+// the other Seed of Life's own Bloom (273348), not to this one.
 constexpr std::array<uint32, 2> WCME_SEEDS_OF_LIFE = { 273347, 944827 };
 
 uint8 WcmeSeedsOfLife(Unit* unit, ObjectGuid caster)
@@ -620,12 +621,6 @@ class spell_wcme_bloom_heal : public SpellScript
 {
     PrepareSpellScript(spell_wcme_bloom_heal);
 
-    void Strengthen(SpellEffIndex /*effIndex*/)
-    {
-        if (Unit* ally = GetHitUnit())
-            SetHitHeal(GetHitHeal() + CalculatePct(GetHitHeal(), 40 * WcmeSeedsOfLife(ally, GetCaster()->GetGUID())));
-    }
-
     void Jump()
     {
         Unit* caster = GetCaster();
@@ -644,7 +639,6 @@ class spell_wcme_bloom_heal : public SpellScript
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_wcme_bloom_heal::Strengthen, EFFECT_1, SPELL_EFFECT_HEAL);
         AfterHit += SpellHitFn(spell_wcme_bloom_heal::Jump);
     }
 };
