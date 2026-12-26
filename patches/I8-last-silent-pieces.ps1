@@ -152,6 +152,27 @@ void AddSC_AscensionSummonedEffects()
     RegisterSpellScript(aura_wcme_mirage_return);
 '@ 'the summoned effects script loader'
 
+$file = 'core/src/server/coa/WcmeEnchantActions.cpp'
+Edit-Core $file @'
+    std::vector<uint32> TargetAuras;
+'@ @'
+    std::vector<uint32> TargetAuras;
+    bool MonstersOnly = false; // Wildcard (patch I8): target_aura 'monster', never a player or a player's pet
+'@ 'the enchant action rule'
+Edit-Core $file @'
+            rule.TargetAuras = WcmeIds(fields[3].Get<std::string>());
+'@ @'
+            rule.TargetAuras = WcmeIds(fields[3].Get<std::string>());
+            rule.MonstersOnly = fields[3].Get<std::string>() == "monster";
+'@ 'the enchant action loader'
+Edit-Core $file @'
+            if (!rule.RequiresAuras.empty() &&
+'@ @'
+            if (rule.MonstersOnly && (!eventInfo.GetActionTarget() || eventInfo.GetActionTarget()->IsControlledByPlayer()))
+                continue;
+            if (!rule.RequiresAuras.empty() &&
+'@ 'the enchant action check'
+
 Edit-Core 'core/src/server/game/Entities/Unit/Unit.cpp' @'
         switch ((*i)->GetMiscValue())
         {
