@@ -3,7 +3,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84589,Big Brain Big Muscles,Epic,1176167,needs-code,modifier on a placeholder,verified,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,"2026-10-31 pass: both buffs (Surging from Physical, Growing from Moonfire)",
 118331,Glyph of Ice Block,Uncommon,202755,needs-code,modifier on a placeholder,verified,linked to working twin,56372,001-twin-links.sql,2026-10-31 pass: Ice Block resets Frost Nova,
 283200,Scorched Ground,Epic,202062,needs-code,other placeholder,unverified,review batch 90: casts your known Flamestrike (next build),911162,408-review-batch90.sql; patches/55-talent-fixes.ps1,,not tested since review batch 90
-81508,Arcane Synergy,Epic,1176060,needs-code,leftover,live,"linked to working twin, own duplicate effect removed (spell_dbc)",282080,004-twin-links-dedup.sql,,
+81508,Arcane Synergy,Epic,1176060,needs-code,leftover,unverified,"linked to working twin, own duplicate effect removed (spell_dbc)",282080,004-twin-links-dedup.sql; 527-silent-abilities.sql,,"27 Dec: a stack for each missile that hits, through its twin (it was one a cast); seen on the test server"
 81497,Atonement,Legendary,1176054,needs-code,leftover,live,linked to working twin,270631,003-twin-links-close.sql,,
 965311,Endless Agony ,Legendary,1178491,needs-code,leftover,unverified,own effect; no longer linked to its twin,,439-review-batch119.sql,,review batch 119: own effect instead of the Epic's
 978709,Master of Arms,Epic,1178704,needs-code,leftover,unverified,review batch 32: own effect (978710 stacks when the Strength of Arms follow-up procs); twin link removed; needs the build,,351-review-batch32.sql; patches/55-talent-fixes.ps1; 499-hidden-enchants.sql,,"26 Dec: effect seen on the test server; scrolls can give it (file 499), not in game"
@@ -13,7 +13,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 979172,Bloody Maelstrom,Epic,132383,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",284252,004-twin-links-dedup.sql,,
 281347,By Fire Be Purged,Uncommon,201657,needs-code,modifier on a placeholder,unverified,"review batch 87: own purge, no unlisted critical chance; every enemy hit with the build",,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 84655,Calculated Demolition,Epic,1176200,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
-276006,Clad in Frost,Epic,201253,needs-code,modifier on a placeholder,live,,,003-twin-links-close.sql; addon TooltipData.lua,,27 Dec: the addon shows its own text again
+276006,Clad in Frost,Epic,201253,needs-code,modifier on a placeholder,unverified,,,003-twin-links-close.sql; addon TooltipData.lua; 527-silent-abilities.sql,,27 Dec: the addon shows its own text again; 27 Dec: Frost casts also shorten the Reborn Ice Barrier; seen on the test server
 283444,Coagulation,Epic,202084,needs-code,modifier on a placeholder,live,"linked to working twin, own duplicate effect removed (spell_dbc)",954639,004-twin-links-dedup.sql,,
 84623,Coax to Darkness,Epic,1176184,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
 84593,Convert or Burn,Epic,1176169,needs-code,modifier on a placeholder,live,school-pair proc (spell_dbc + spell_proc),,002-school-pairs.sql,,
@@ -255,7 +255,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81363,Unbounded Drain Soul,Epic,1176014,needs-code,other placeholder,unverified,"teaches spell 1581160, as its twin does (wcme_enchant_teach)",1591034,006-teach-twins.sql; 478-review-batch158.sql; 482-enchant-know-first-2.sql; patch G7,,"review batch 158: spell power share per tick 14.3% (8.93% at rank 1), was 42.9%; teaches its spell only while you know Drain Soul (24 Dec 2026); 26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server"
 982748,Bone Spear,Epic,132609,needs-code,proc on a placeholder,partly working,"teaches spell 1588371, as its twin does (wcme_enchant_teach)",1591119,006-teach-twins.sql,2026-11-03,"damage, rage cost and debuff work; no charges"
 986008,Carnage Incarnate,Legendary,1178924,needs-code,proc on a placeholder,unverified,"review batch 73: Swipe with Taste for Blood, Maul and Rend (Carnage) draw Consume Blood; it heals when hit below half health and becomes Carnage Incarnate at 12 stacks; the extra taught spell 1576573 is skipped by the core because the enchant already swaps Rend (needs the build)",1590982,391-review-batch73.sql; 454-review-batch134.sql; 508-level-growth.sql,,"review batch 134: review batch 134: elemental Mauls and Festering Strike count as Maul (needs the build); 26 Dec: its numbers grow with your level as the text says; measured on the test server, not in game"
-977727,Crimson Champion,Legendary,1178617,needs-code,proc on a placeholder,unverified,"teaches spell 1572102, as its twin does (wcme_enchant_teach)",1590926,006-teach-twins.sql; patches/I4-triggers-that-fit.ps1; 525-triggers-that-fit.sql,2026-11-03,"pass (duel); 27 Dec: a charge only on a block, once a second"
+977727,Crimson Champion,Legendary,1178617,needs-code,proc on a placeholder,unverified,"teaches spell 1572102, as its twin does (wcme_enchant_teach)",1590926,006-teach-twins.sql; patches/I4-triggers-that-fit.ps1; 525-triggers-that-fit.sql; 527-silent-abilities.sql,2026-11-03,"pass (duel); 27 Dec: a charge only on a block, once a second; 27 Dec: the burn comes from a block only, once a second, with its gear share; seen on the test server"
 276669,Defias Gunslinger,Epic,201643,needs-code,proc on a placeholder,unverified,review batch 88: Gunslinger's Strike: 50% against monsters; more strikes grant it,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,not tested since review batch 88
 92438,Fel Charge,Legendary,2178951,needs-code,proc on a placeholder,live,action: Charge leaves a Fiery Trail,,007-enchant-actions.sql (part 1),,
 274179,Fingers of Death,Epic,201039,needs-code,proc on a placeholder,live,aura link: gaining Fingers of Frost grants Fingers of Death; action: Ice Lance while Fingers of Death is up grants Touch of Death,,007-enchant-actions.sql (parts 1 and 2),,
@@ -2202,7 +2202,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1312592,Arcane Subtlety,Rare,1013625,standard,,unverified,,,460-review-batch140.sql,,review batch 140: The protection from dispels now covers helpful and damage over time spells of every class.
 852152,Arcane Swipe (Bear),Rare,404612,teaches-ok,,working (audit),,,,,
 852151,Arcane Swipe (Cat),Rare,404611,teaches-ok,,working (audit),,,,,
-282080,Arcane Synergy,Epic,201676,standard,,working (audit),,,,,
+282080,Arcane Synergy,Epic,201676,standard,,unverified,,,527-silent-abilities.sql,,27 Dec: a stack for each missile that hits (it was one a cast); seen on the test server
 982003,Arcane Tear,Rare,1178774,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 276693,Arcane Thunder,Epic,201346,standard,,unverified,,,435-review-batch115.sql,,"review batch 115: Missile Barrage from every source blocked, CoA Lightning Bolt becomes Thunder Bolt (needs the build)"
 997055,Arcane Thunder Seer,Legendary,132678,standard,,working (audit),,,,,
@@ -2536,7 +2536,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 81407,Controlled Burn,Legendary,1176027,standard,,unverified,,,437-review-batch117.sql; 442-review-batch122.sql,,"review batch 117: Immolate damage and duration, Heating Up! for all Fire, refresh for all ranks (build); spells that use Chaos Bolt, Scorch or Searing Pain modifiers count (build); review batch 122: the mark counts Fire damage of every class (file 442)"
 272765,Controlled Chaos,Epic,200881,standard,,unverified,"review batch 53: fired on every harmful spell hit, instant ones too; with the build only spells with a cast time (not Chaos Bolt) take 2 sec off Chaos Bolt, once per cast",,371-review-batch53.sql; patches/55-talent-fixes.ps1,,
 84575,Controlled Design,Rare,1176158,standard,,unverified,,,501-cost-enchants.sql,,"26 Dec: never lowered a cost, built; right cost on the test server"
-977763,Controlled Explosion,Epic,1178623,standard,,working (audit),,,,,
+977763,Controlled Explosion,Epic,1178623,standard,,unverified,,,patches/I6-silent-abilities.ps1; 527-silent-abilities.sql,,"27 Dec: Explosive Shot's main hit gains 10%, the splash loses 15% (the main hit lost 15%); needs the build; seen on the test server"
 84570,Controlled Fever,Rare,1176153,standard,,unverified,,,501-cost-enchants.sql,,"26 Dec: never lowered a cost, built; right cost on the test server"
 977722,Controlled Storm,Epic,1178614,standard,,unverified,,,474-review-batch154.sql,,"review batch 154: was recorded as working but gave no buff; buff added, no knockback with the next build; not tested in game"
 977725,Controlled Typhoon,Epic,1178616,standard,,unverified,,,patches/I4-triggers-that-fit.ps1; 525-triggers-that-fit.sql,,"27 Dec: sends you back, enemies stay; seen on the test server; needs the build"
@@ -4178,8 +4178,8 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 54828,Glyph of Starfall,Rare,554015,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: stars and splash only hit enemies in combat (needs build)
 118042,Glyph of Starfall,Uncommon,202606,standard,,unverified,,,454-review-batch134.sql,,review batch 134: review batch 134: stars and splash only hit enemies in combat (needs build)
 54845,Glyph of Starfire,Rare,554019,standard,,working (audit),,,,,
-56826,Glyph of Steady Shot,Rare,554146,standard,,working (audit),,,,,
-118451,Glyph of Steady Shot,Uncommon,202792,standard,,working (audit),,,,,
+56826,Glyph of Steady Shot,Rare,554146,standard,,unverified,,,patches/I6-silent-abilities.ps1,,27 Dec: the 15% also counts for the weapon's part of Steady Shot; needs the build; seen on the test server
+118451,Glyph of Steady Shot,Uncommon,202792,standard,,unverified,,,patches/I6-silent-abilities.ps1,,27 Dec: its 10% also counts for the weapon's part of Steady Shot; needs the build; seen on the test server
 55446,Glyph of Stormstrike,Rare,554048,standard,,unverified,,,476-review-batch156.sql,,review batch 156: review batch 156: works with the stock Stormstrike too
 118141,Glyph of Stormstrike,Uncommon,202644,standard,,unverified,,,476-review-batch156.sql,,review batch 156: review batch 156: works with the CoA Stormstrike too
 118570,Glyph of Strangulate,Uncommon,202832,standard,,working (audit),,,,,
@@ -6185,7 +6185,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1589853,Ursoc's Rage,Epic,201375,standard,,working (audit),,,,,
 285453,Ursoc's Rage,Epic,202268,standard,,working (audit),,,,,
 1398191,Ursol's Vortex,Artifact,200087,teaches-ok,,unverified,,,427-review-batch108.sql,,review batch 108: awaiting in-game test
-276963,Vampire Lord,Epic,201359,standard,,working (audit),,,,,
+276963,Vampire Lord,Epic,201359,standard,,unverified,,,patches/I6-silent-abilities.ps1,,27 Dec: two stacks for each Mind Flay tick (none before); needs the build; seen on the test server
 852419,Vampiric Bite,Rare,404879,teaches-ok,,working (audit),,,,,
 1180080,Vampiric Death,Epic,200768,scripted,,working (audit),,,,,
 278087,Vampiric Death,Epic,202404,scripted,,working (audit),,,,,
