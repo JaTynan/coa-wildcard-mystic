@@ -3,7 +3,8 @@
 # points any more, as their texts say. Shield Strike grows with attack power,
 # Elemental Immolation with combo points and Aegis of the Martyr's shield with spell power (27 Dec). The rows are in
 # sql/enchants/528-gear-shares-and-ranks.sql. The Overloaded enchants (81122, 81479) count every cast and Titanic
-# Mutilate every Whirlwind: a cast that got the memory of the last one was taken for it. No setting. Run by the build
+# Mutilate every Whirlwind: a cast that got the memory of the last one was taken for it. A channel or ground spell counts
+# once, not with every strike. No setting. Run by the build
 # from the workspace root, after I6. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -287,6 +288,50 @@ Edit-Core $file @'
 '@ @'
     Spell const* _lastCast = nullptr;
     uint64 _lastCastMoment = 0;
+    struct Strikes
+    {
+        uint32 tick = 0;
+        uint64 last = 0;
+        uint64 counted = 0;
+    };
+    std::unordered_map<uint32, Strikes> _strikes;   // by the channel or ground spell they come from
+
+    static bool StrikesOverTime(SpellInfo const* info)
+    {
+        return info && info->GetMaxDuration() > 0 && (info->HasAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL) ||
+            info->HasAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE) || info->HasAura(SPELL_AURA_PERIODIC_DUMMY));
+    }
+
+    // Wildcard: every strike of Blizzard, Hurricane, Starfall or Arcane Missiles is a spell of its own; the cast counts
+    // once, with its first strike.
+    bool IsLaterStrike(Spell const* cast, uint64 now)
+    {
+        SpellInfo const* source = cast->GetTriggeredByAuraSpellInfo();
+        uint32 const tick = StrikesOverTime(source) ? cast->GetTriggeredByAuraTickNumber() : 0;
+        if (!StrikesOverTime(source))
+        {
+            source = nullptr;
+            if (cast->IsTriggered())
+                for (auto const& [id, aura] : GetTarget()->GetOwnedAuras())
+                    if (StrikesOverTime(aura->GetSpellInfo()) &&
+                        !strcmp(aura->GetSpellInfo()->SpellName[0], cast->GetSpellInfo()->SpellName[0]))
+                    {
+                        source = aura->GetSpellInfo();
+                        break;
+                    }
+            if (!source)
+                return false;
+        }
+        uint64 const duration = uint64(source->GetMaxDuration());
+        Strikes& strikes = _strikes[source->Id];
+        bool const later = strikes.last && now - strikes.last < duration && (tick ? tick > strikes.tick ||
+            now - strikes.last < 100 : now - strikes.counted < duration);
+        strikes.tick = tick;
+        strikes.last = now;
+        if (!later)
+            strikes.counted = now;
+        return later;
+    }
 
     bool Froststorm() const { return GetId() == 81122; }
 '@ 'the last cast in spell_wcme_overloaded'
@@ -304,6 +349,8 @@ Edit-Core $file @'
                 return;
             _lastCast = cast;
             _lastCastMoment = moment;
+            if (IsLaterStrike(cast, GameTime::GetGameTimeMS().count()))
+                return;
         }
         uint8 const add = target->GetTypeId() == TYPEID_PLAYER ? 2 : 1;
 '@ 'the once per cast check in spell_wcme_overloaded'
