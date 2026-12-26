@@ -1,7 +1,8 @@
 # Arcane Thunder Seer (Mystic Enchant 997055): the second half of its text. A full channel of Arcane Missiles gives
 # Arcane Overload for 10 sec (300135 and 300136; it can't be refreshed): the next Lightning Bolt or Chain Lightning
 # casts faster, and each Arcane Missile sends Spellstorm Missiles (997060) at up to 5 enemies near your target. The
-# client's marker 997234 keeps them off the target itself. A Lightning Bolt at a player gives 2 stacks of Thunder Seer.
+# client's marker 997234 keeps them off the target itself. A bolt at a player gives 2 stacks of Thunder Seer. Arcane
+# Thunder (997056) also raises Chain Lightning, and the next bolt uses it up (it stayed for its whole 8 sec).
 # Data: sql/enchants/541-arcane-thunder-seer.sql. No setting. Run by the build from the workspace root, after G8 and the
 # scripts patch. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
@@ -35,7 +36,7 @@ Edit-Core $scripts @'
         // Wildcard (patch J5): Arcane Overload sends a wave at the enemies around the target, never at itself
         if (Unit* target = eventInfo.GetActionTarget(); target && owner->HasAura(OVERLOAD))
         {
-            owner->CastSpell(target, PRIMARY_TARGET, true);
+            owner->AddAura(PRIMARY_TARGET, target);
             owner->CastSpell(target, SPELLSTORM_MISSILES, true);
         }
         Aura const* seer = owner->GetAura(THUNDER_SEER);
@@ -62,6 +63,22 @@ Edit-Core $scripts @'
 '@ "Arcane Thunder Seer's spells"
 
 Edit-Core $scripts @'
+// Arcane Thunder (997056, the buff): when Lightning Bolt uses it, you gain Thunder Seer. The buff itself is used up
+// by its own spell modifier, so this proc takes no charge.
+'@ @'
+// Arcane Thunder (997056, the buff): the next Lightning Bolt or Chain Lightning uses it up and gives Thunder Seer. The
+// damage is worked out before this proc, so the bolt keeps the bonus (patch J5).
+'@ "Arcane Thunder's comment"
+
+Edit-Core $scripts @'
+        return WcmeNamed(eventInfo.GetSpellInfo(), "Lightning Bolt") && (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST);
+    }
+
+    void KeepCharge(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+    }
+
     void HandleProc(ProcEventInfo& /*eventInfo*/)
     {
         PreventDefaultAction();
@@ -76,6 +93,15 @@ Edit-Core $scripts @'
     }
 };
 '@ @'
+        return (eventInfo.GetSpellPhaseMask() & PROC_SPELL_PHASE_CAST) &&
+            WcmeNamedAny(eventInfo.GetSpellInfo(), { "Lightning Bolt", "Chain Lightning" });
+    }
+
+    void KeepCharge(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+    }
+
     void HandleProc(ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
@@ -84,6 +110,7 @@ Edit-Core $scripts @'
         Unit const* enemy = cast ? cast->m_targets.GetUnitTarget() : nullptr;
         for (uint8 stacks = enemy && enemy->IsPlayer() ? 2 : 1; stacks; --stacks)
             GetTarget()->CastSpell(GetTarget(), THUNDER_SEER, true);
+        Remove();
     }
 
     void Register() override
@@ -144,3 +171,14 @@ Edit-Core $scripts @'
             player->HasSpellCooldown(WcmeG8::ARCANE_DISPLACEMENT))
             return;
 '@ "the end of an Arcane Missiles channel"
+
+Edit-Core $scripts @'
+        if (affect->Id == 9990018)
+            affected = WcmeNamed(check, "Temporal Blast");
+'@ @'
+        if (affect->Id == 9990018)
+            affected = WcmeNamed(check, "Temporal Blast");
+        // Wildcard (patch J5): Arcane Thunder's own class mask holds Lightning Bolt only
+        if (affect->Id == 997056 && WcmeNamed(check, "Chain Lightning"))
+            affected = true;
+'@ "the spells that a modifier reaches"
