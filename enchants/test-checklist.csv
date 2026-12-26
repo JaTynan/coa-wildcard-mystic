@@ -2866,4 +2866,4 @@ G7,81190,Holy Supernova,1175963,hook,.aura does not swap: use the scroll at the 
 501,84558,Faithful Cardio,1176141,data,.aura 84558; look at the cost of a Physical and a Holy ability,4% lower,
 501,84663,Bible Belter,1176204,data,.aura 84663; hit a dummy with Physical abilities until the buff shows; use a Holy spell,the Holy spell costs nothing and uses up the buff; Heroic Strike does not set it off,
 502,977991,Stormborn,1178669,data,.aura 977991; Lightning Shield; let a monster hit you,each charge hits 75% harder,
-502,979719,Double the Pain,1178728,data,.aura 979719; Searing Pain on a dummy with and without,"a bit more damage, from attack power",
+502,979719,Double the Pain,1178728,data,.aura 979719; Searing Pain on a dummy with and without,20% of attack power more damage per copy,
