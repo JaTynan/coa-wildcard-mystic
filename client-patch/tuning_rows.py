@@ -988,6 +988,7 @@ spell,effect,points,roll,per_level,was,group
 273561,0,165,,,100,Ice Lash
 274174,0,348,32,24,174,Extra hit
 274370,0,2,,0.78,1,Extra hit
+274590,1,10,,,25,Arcane Gunslinger
 275655,1,128,,,80,Serpent Strike
 275663,1,128,,,80,Serpent Strike
 275664,1,128,,,80,Serpent Strike
@@ -1824,7 +1825,10 @@ spell,effect,points,roll,per_level,was,group
 977715,2,1,,,4,Pure Shadow
 977718,0,510,,,85,Primordial Fury
 977718,1,4,,,2,Extra hit
+978629,0,5,,,20,Arcane Gunslinger
+978688,1,10,,,25,Arcane Gunslinger
 978743,0,82,,2.0,41,Extra hit
+978872,0,10,,,33,Arcane Gunslinger
 979103,0,,,3.6,1,Extra hit
 980695,0,9,,6.0,3,Frozen Chaos
 982000,0,6,,,5,Affected targets
@@ -1912,6 +1916,8 @@ spell,effect,points,roll,per_level,was,group
 982150,0,6,,,5,Affected targets
 982151,0,6,,,4,Affected targets
 983905,0,9,12,2.4,3,Unbounded Deathbringer
+984162,0,10,,,62,Fel Corruption
+984162,1,-15,,,-35,Fel Corruption
 987025,0,-10,,,-5,Hasty
 987026,0,-10,,,-5,Concentrated
 987029,0,6,,,3,Focused

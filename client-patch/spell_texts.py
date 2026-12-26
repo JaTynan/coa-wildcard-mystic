@@ -1226,3 +1226,10 @@ TEXTS[280745] = {170: caltrops_strikes}
 
 # Abilities that Mystic Enchants hand over, 26 Dec 2026. Server side: sql/enchants/506-abilities-handed-over.sql.
 TEXTS[92490] = {170: swap('dealing $s1 Frost', 'dealing $92279s1 Frost')}  # Totemic Shatter: Frigid Rain
+
+# Two enchant cuts, 26 Dec 2026: the shares of sql/enchants/511-two-enchant-cuts.sql and patch H4.
+TEXTS[978862] = {170: swap_all(('$SP*0.72', '$SP*0.15'), ('$RAP*0.72', '$RAP*0.15'))}  # Arcane Bullet
+TEXTS.update({spell: {170: swap_all(('$SP*0.648', '$SP*0.15'), ('$RAP*0.648', '$RAP*0.15'))}
+              for spell in range(978863, 978871)})
+TEXTS[984170] = {170: swap_all(('$984171m1+$984171ppl1+0.47*$AP+0.47*$SP', '$PL*25/60+0.05*$AP+0.05*$SP'),
+                               ('activate the Emberstorm Capstone,', 'take 1 sec off the cooldown of Chaos Bolt,'))}
