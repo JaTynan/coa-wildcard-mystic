@@ -2843,3 +2843,5 @@ G1,954190,Holy Surge,1234938,code,with the enchant on: use Holy Shock on a targe
 498,982870,Troll Sweat,132626,data,".aura 982871 ten times, then kill two enemies of your level within 10 sec","the first kill heals you for 10% of your health, the second does not",
 498,280745,Caltrops,,data,throw Caltrops under a target dummy,many small hits; each rises only a little with gear,
 498,982870,Troll Sweat,132626,data,"with a second player: kill them, then hit a dummy with melee abilities; repeat with the talent","one stack for the kill, none for the abilities",
+G4,283624,Blood Drinker,202104,code,"learn Bloodthirst and Taste for Blood, .aura 283624, use Bloodthirst with Taste for Blood active","the server stays up; the combat log shows a Blood Drinker heal",
+G4,283296,Fire Walk With Me,202071,code,"in a group, .aura 283296, cast Flamestrike at a creature, then walk an ally through it","the ally runs faster, the creature does not",
