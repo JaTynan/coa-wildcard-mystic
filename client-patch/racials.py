@@ -441,7 +441,7 @@ reword(92488, DESCRIPTION,  # Totemic Shatter: Savage Barbs
        ('$92277o1', '${(($92277ppl1+$92277m1)+($AP*0.15)+($SP*0.15))*5}'))
 reword(902129, DESCRIPTION, ('($m1+0+0.125*$AP+0.193*$SP)*7', '($ppl1+$m1+0.125*$AP+0.193*$SP)*8'))
 reword_ranks(range(273872, 273884), DESCRIPTION, (')*5} damage', ')*4} damage'))
-reword_ranks(range(92737, 92749), DESCRIPTION, ('$m1*$d/3', '$m1*11'))
+reword_ranks(range(92737, 92749), DESCRIPTION, ('$RAP*0.3+$m1*$d/3', '$RAP*0.33+$m1*11'))
 reword_ranks(range(1586136, 1586143), DESCRIPTION, ('$BH*0.0.085085', '$BH*0.282'))  # Flow of Life
 
 # "X% weapon damage plus Y": where the plain number's effect comes before the percentage's, the server multiplies it as
@@ -452,7 +452,7 @@ FLAT_TIMES_WEAPON = {
     (1, 2): (*range(907878, 907883), *range(907886, 907891), *range(903190, 903195), *range(903198, 903203),
              *range(903206, 903211), *range(903222, 903227), 983072, 983073, 983075, 983076, 983078, 983079, 983081,
              983082, 1575822, 1575823, 275850, 275851, *range(275853, 275857), 275868, 275869, 275655,
-             *range(275663, 275667), 275675, 986236, *range(986331, 986337), 982891, 1588638),
+             *range(275663, 275667), 275675, 986236, *range(986331, 986337), 982891),
     (1, 3): (*range(903000, 903008), *range(903012, 903020), *range(903024, 903032), *range(903036, 903044),
              *range(903048, 903056), *range(907894, 907902), 19434),
     (2, 3): (947486,),
@@ -481,6 +481,23 @@ reword_ranks((983072, 983073, 983075, 983076, 983078, 983079, 983081, 983082, 15
 reword_ranks((275850, 275851, *range(275853, 275857), 275869), DESCRIPTION, ('$275868s2%', '$s2%'))
 # Syndicate Sniper Shot, Reborn: the core scales its number to 275% as it does for the Reborn Ambush.
 reword_ranks(range(1588673, 1588683), DESCRIPTION, ('plus $s1.', 'plus ${$m1*275/$m2}.'))
+reword(1588638, DESCRIPTION, ('plus $s1 ', 'plus ${$m1*2.75} '))
+
+# Shares of attack and spell power as the server's own rows (spell_bonus_data) have them.
+reword(273455, DESCRIPTION, ('($AP*2.275)+($SP*3.5)', '($AP*0.13)+($SP*0.2)'))  # Shadow Crash
+reword(281070, DESCRIPTION, ('$spfi*0.34364', '$spfi*0.3124'))  # Pillar of Flame, the outer ring
+reword(1567159, DESCRIPTION, ('+($AP*0.076)', ''), ('$BH*0.3787', '$BH*0.303'))  # Holy Supernova, the heal
+reword(1585745, DESCRIPTION, ('$SP*0.585', '$SP*0.468'))  # Spirit of the Forest
+reword_ranks(range(272971, 272977), DESCRIPTION, ('$AP*0.975+$SP*1.4', '$AP*0.3+$SP*0.5'))  # Grasp of Darkness
+reword(273487, BUFF, ('($SP*0.11)+($AP*0.07)', '($SP*0.15)+($AP*0.10)'))  # Primordial Fury
+reword(289021, BUFF, ('$SP*0.193333', '$SP*0.1+$AP*0.065'))  # Malediction
+reword(283100, BUFF, ('($SP*0.08)+($AP*0.052)', '($SP*0.017)+($AP*0.01)'))  # Twilight Shock
+reword(281213, BUFF, ('$AP*.25', '$SP*0.1'))  # Grove Guardian
+reword(13549, DESCRIPTION, ('$RAP*0.3+', '$RAP*0.2+'))  # Serpent Sting, rank 2
+reword_ranks((8679, 8680, 8686, 8688, 11338, 11339, 11340, 57967, 57968), DESCRIPTION,
+             ('0.1*$AP', '0.06*$AP'))  # Instant Poison
+reword_ranks((8685, 8689, 11335, 11336, 11337, 57964, 57965), DESCRIPTION, ('0.069*$AP', '0.06*$AP'))
+reword_ranks((2818, 2823, 2824, 11355, 11356, 25351), DESCRIPTION, ('0.03*$AP', '0.015*$AP'))  # Deadly Poison
 
 # Formulas the client can't work out: a missing sign, a doubled point.
 reword_ranks((277020, 277030), DESCRIPTION,  # Blurred Blade lasts as long as Slice and Dice
@@ -497,6 +514,7 @@ reword(1569490, DESCRIPTION, ('$1569470m1/-1000', '$2414033m1/-1000'))  # Dragon
 reword(1578857, DESCRIPTION, ('$/1000;1578866S', '$/1000;2414044s1'))  # Cataclysmic Sundering
 reword(1577445, DESCRIPTION, ('$/1000;S3', '$/1000;1577468s1'))  # Elemental Air
 reword(1571793, DESCRIPTION, ('$1571795s1%', '$1571794s1%'))  # Devastating Blademaster
+reword(760040, BUFF, ('$/1000;760041t2', '$/1000;760042t2'))  # Meteor burns every two seconds
 for _col in (DESCRIPTION, BUFF):
     reword(985957, _col, (" and the critical strike chance of |cFFFFFFFFCrusader's Justice|r by $s2%", ''))
 
