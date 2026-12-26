@@ -11,8 +11,6 @@
 -- Safe to run again. Replayed on the test server, not tested in game.
 DELETE FROM `wcme_against_bonus`;
 INSERT INTO `wcme_against_bonus` (`spell`, `effect`, `spells`, `used_up_ms`, `comment`) VALUES
-(300146, 0, '', 0, 'Astral Strike, monsters'),
-(300146, 1, '', 0, 'Astral Strike, players'),
 (902127, 1, '', 0, 'Druidic Overload, monsters'),
 (902127, 2, '', 0, 'Druidic Overload, players'),
 (979737, 0, '', 0, 'Divine Wrath, monsters'),

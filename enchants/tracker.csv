@@ -631,7 +631,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 281939,War Mage,Epic,201672,needs-code,modifier on a placeholder,unverified,review batch 91: explodes after landing; Unchained and Faerie Blink count,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 284138,Arcane Aiming,Uncommon,201737,needs-code,other placeholder,broken,,,,,
 997188,Arngrim's Greeting,Epic,132697,needs-code,other placeholder,broken,,,,,
-978235,Astral Bomber,Legendary,1178700,needs-code,other placeholder,broken,,,patches/H2-against-monsters.ps1; 509-against-monsters.sql,,26 Dec: Astral Strike adds 50% a stack to the next Astral Plasma; measured on the test server; needs the build
+978235,Astral Bomber,Legendary,1178700,needs-code,other placeholder,broken,,,,,
 978237,Beast and Blade,Legendary,1178702,needs-code,other placeholder,broken,,,,,
 272253,Blessed by the Elune,Epic,200820,needs-code,other placeholder,unverified,review batch 87: uses the rank for your level when you know no Insect Swarm or Moonfire,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 283624,Blood Drinker,Uncommon,202104,needs-code,other placeholder,unverified,Bloodthirst spends Taste for Blood and heals 25% of AP+SP (patch 55 review batch 15); needs the build,,patches/55-talent-fixes.ps1; patches/G4-crash-and-speed-field.ps1,,"stopped the server until patch G4; heal seen on the test server, not in game; needs the build"
