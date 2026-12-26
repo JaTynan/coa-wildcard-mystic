@@ -15,13 +15,12 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
     ('spell_dbc', 1194966), ('spell_dbc', 1194967), ('spell_dbc', 1194968), ('spell_dbc', 1194969), ('spell_dbc',
     1194970), ('spell_dbc', 1194971), ('spell_dbc', 1194972), ('spell_dbc', 1194973), ('spell_dbc', 1194974),
     ('spell_dbc', 1194975), ('spell_proc', 300146), ('spell_proc', 965858), ('spell_proc', 965860), ('spell_proc',
-    966252), ('spell_proc', 978638), ('spell_proc', 983048), ('spell_proc', 983060), ('spell_proc', 983777),
-    ('spell_proc', 983843), ('spell_proc', 984439), ('spell_proc', 984448), ('spell_proc', 990201), ('spell_proc',
-    990202), ('spell_proc', 990203), ('spell_proc', 990206), ('spell_proc', 990207), ('spell_proc', 990210),
-    ('spell_proc', 990270), ('spell_proc', 1194964), ('spell_proc', 1194965), ('spell_proc', 1194966),
-    ('spell_proc', 1194967), ('spell_proc', 1194968), ('spell_proc', 1194969), ('spell_proc', 1194970),
-    ('spell_proc', 1194971), ('spell_proc', 1194972), ('spell_proc', 1194973), ('spell_proc', 1194974),
-    ('spell_proc', 1194975);
+    966252), ('spell_proc', 978638), ('spell_proc', 983048), ('spell_proc', 983777), ('spell_proc', 983843),
+    ('spell_proc', 984439), ('spell_proc', 984448), ('spell_proc', 990201), ('spell_proc', 990202), ('spell_proc',
+    990203), ('spell_proc', 990206), ('spell_proc', 990207), ('spell_proc', 990210), ('spell_proc', 990270),
+    ('spell_proc', 1194964), ('spell_proc', 1194965), ('spell_proc', 1194966), ('spell_proc', 1194967),
+    ('spell_proc', 1194968), ('spell_proc', 1194969), ('spell_proc', 1194970), ('spell_proc', 1194971),
+    ('spell_proc', 1194972), ('spell_proc', 1194973), ('spell_proc', 1194974), ('spell_proc', 1194975);
 
 DELETE FROM `spell_dbc` WHERE `ID` IN
     (1194964, 1194965, 1194966, 1194967, 1194968, 1194969, 1194970, 1194971, 1194972, 1194973, 1194974, 1194975);
@@ -42,7 +41,7 @@ INSERT INTO `spell_dbc` VALUES
 DELETE FROM `spell_proc` WHERE `SpellId` IN
     (1194964, 983777, 1194965, 1194966, 965858, 983843, 966252, 965860, 1194967, 990270, 1194968, 978638, 1194969,
     1194970, 984448, 1194971, 1194972, 984439, 990201, 990202, 990203, 990206, 990207, 990210, 1194973, 1194974,
-    1194975, 983048, 983060, 300146);
+    1194975, 983048, 300146);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`,
     `SpellFamilyMask2`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`,
     `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
@@ -74,7 +73,6 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (1194974, 0, 0, 0x0, 0x0, 0x0, 0x50010, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0),
 (1194975, 0, 0, 0x0, 0x0, 0x0, 0x10, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0),
 (983048, 0, 0, 0x0, 0x0, 0x0, 0x55550, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0),
-(983060, 0, 11, 0x100000, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 1),
 (300146, 0, 7, 0x0, 0x0, 0x80000, 0x10000, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 1);
 
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_ascension_mystic_enchant_proc' AND `spell_id` IN
