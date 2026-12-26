@@ -253,7 +253,7 @@ Edit-Core 'core/src/server/coa/AscensionAdventurerCache.cpp' @'
         for (Unit* tentacle : tentacles)
 '@ @'
             int32(owner->GetTotalAttackPowerValue(BASE_ATTACK));
-        amount = CalculatePct(amount, 20); // Wildcard (patch I8): a fifth, for balance; the tooltip says so too
+        amount = CalculatePct(amount, 40); // Wildcard (patch I8): 40%, for balance; the tooltip says so too
         if (amount <= 0)
             return false;
         for (Unit* tentacle : tentacles)
