@@ -2887,3 +2887,6 @@ G7,982695,Megafrost,132602,hook,.aura does not swap: use the scroll at the altar
 506,984060,Ebon Dawn,1234970,hook,"scroll at the altar; five Smites, then Ebon Dawn","five stacks of Light, then Dusk: 10% more Shadow damage for 6 sec",
 506,983240,Ghostly Blow,132658,hook,"scroll at the altar; Ghostly Strike, then Ghostly Blow, with Deflection",Ghostly Strike comes back sooner,
 506,982375,Nesingwary's Big Game Shot,132420,hook,"scroll at the altar; Aimed Shot on a marked target, then Big Game Shot","Hunting, then a stronger Big Game Shot",
+507,983675,Storm of Swords,100014,hook,"scroll at the altar; Slam, then Whirlwind on several enemies","Slam waits 14 sec, less for each enemy hit",
+507,977994,Bloodletting,1178670,hook,"scroll at the altar; Rend one of three enemies, then Rupture it",all three are struck and get Rend; Rupture waits 5 sec,
+507,1180370,Sacred Light,201437,hook,scroll at the altar; heal a friend before and after Sacred Shield,10% more healing; Sacred Shield waits 30 sec,
