@@ -5,6 +5,8 @@
 # Totemic Shatter, Festering Strike's spread, Blightheart, Ice Shock's combo points and Ebon Dawn's Light and Shadow get
 # scripts, bound in sql/enchants/506. No setting. Run by the build from the workspace root, after G9. Throws if an
 # anchor is gone. Listed in CHANGES.md.
+# Also: Big Game Shot adds its 20% of ranged attack power, Razorvine no longer makes the next Razorlash instant, and the
+# Legendary's Felblade loses 4 sec of its cooldown instead of all of it.
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
@@ -377,3 +379,40 @@ void AddSC_WcmeEnchantScripts()
     RegisterSpellScript(spell_wcme_festering_strike);
     RegisterSpellScript(spell_wcme_blightheart);
 '@ 'the new ability scripts'
+
+
+$file = 'core/src/server/game/Spells/SpellEffects.cpp'
+Edit-Core $file @'
+    bool const isPhysical = (m_spellSchoolMask & SPELL_SCHOOL_MASK_NORMAL);
+    if (isPhysical && (fixed_bonus || spell_bonus))
+'@ @'
+    // Wildcard (patch H0): Big Game Shot of Nesingwary's enchant (982377 and ranks) adds 20% of ranged attack power.
+    if (m_spellInfo->GetFirstRankSpell()->Id == 982377)
+        spell_bonus += int32(m_caster->GetTotalAttackPowerValue(RANGED_ATTACK) * 0.2f);
+
+    bool const isPhysical = (m_spellSchoolMask & SPELL_SCHOOL_MASK_NORMAL);
+    if (isPhysical && (fixed_bonus || spell_bonus))
+'@ 'Big Game Shot: 20% of ranged attack power'
+
+
+$file = 'core/src/server/game/Spells/Auras/SpellAuraEffects.cpp'
+Edit-Core $file @'
+    // Wildcard (patch 55): the Epic's Glacial Light, a priest spell, benefits from Shatter and from Fingers of Frost.
+'@ @'
+    // Wildcard (patch H0): Razorvine, the bleed of Razorlash, has Rupture's class flag but is no finishing move, so it
+    // does not make the next Razorlash instant.
+    if (GetAuraType() == SPELL_AURA_ADD_TARGET_TRIGGER && m_spellInfo->Id == 982448 &&
+        spell->SpellName[LOCALE_enUS] && std::string_view(spell->SpellName[LOCALE_enUS]) == "Razorvine")
+        return false;
+
+    // Wildcard (patch 55): the Epic's Glacial Light, a priest spell, benefits from Shatter and from Fingers of Frost.
+'@ 'Razorvine is no finishing move'
+
+
+$file = 'core/src/server/coa/AscensionAdventurerCache.cpp'
+Edit-Core $file @'
+static constexpr std::array<uint32, 7> Felblades = { 276067, 984168, 984187, 984188, 984189, 984190, 1576328 };
+'@ @'
+// Wildcard (patch H0): not the Felblade of the Legendary Fel Corruption, whose cooldown only drops by 4 sec.
+static constexpr std::array<uint32, 2> Felblades = { 276067, 1576328 };
+'@ 'Felblade: which copies are ready again at once'
