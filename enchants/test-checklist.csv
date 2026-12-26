@@ -2890,3 +2890,6 @@ G7,982695,Megafrost,132602,hook,.aura does not swap: use the scroll at the altar
 507,983675,Storm of Swords,100014,hook,"scroll at the altar; Slam, then Whirlwind on several enemies","Slam waits 14 sec, less for each enemy hit",
 507,977994,Bloodletting,1178670,hook,"scroll at the altar; Rend one of three enemies, then Rupture it",all three are struck and get Rend; Rupture waits 5 sec,
 507,1180370,Sacred Light,201437,hook,scroll at the altar; heal a friend before and after Sacred Shield,10% more healing; Sacred Shield waits 30 sec,
+509,979796,Prophet of Wrath,1178765,hook,"scroll at the altar; cast Arcane Blast three times, then Smite twice at a monster","the first Smite hits for 90% more, the second as usual, and Divine Wrath is gone",
+509,983640,Steel Wind,100080,hook,"scroll at the altar; fight a monster until Winds of Steel has a few stacks, then Steel Wind twice",the first Steel Wind deals 15% more per stack (12% with Titan's Grip) and uses the stacks up,
+509,977717,Primordial Fury,1178612,hook,"scroll at the altar; crit during Shamanistic Rage with 50 rage, then Elemental Blast twice","the first Elemental Blast is faster and hits 20% harder per stack, the second does not",

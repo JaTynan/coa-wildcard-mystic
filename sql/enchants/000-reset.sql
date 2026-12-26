@@ -279,6 +279,11 @@ CREATE TABLE IF NOT EXISTS `wcme_enchant_need` (`enchant_spell` INT UNSIGNED NOT
 CREATE TABLE IF NOT EXISTS `wcme_enchant_swap` (`enchant_spell` INT UNSIGNED NOT NULL, `original` INT UNSIGNED NOT NULL,
     `replacement` INT UNSIGNED NOT NULL, `comment` VARCHAR(255) NOT NULL DEFAULT '',
     PRIMARY KEY (`enchant_spell`, `original`, `replacement`));
+-- Buffs whose "against monsters" and "against players" amounts count (patches/H2-against-monsters.ps1).
+CREATE TABLE IF NOT EXISTS `wcme_against_bonus` (`spell` INT UNSIGNED NOT NULL, `effect` TINYINT UNSIGNED NOT NULL,
+    `spells` VARCHAR(255) NOT NULL DEFAULT '', `used_up_ms` INT UNSIGNED NOT NULL DEFAULT 0,
+    `comment` VARCHAR(255) NOT NULL DEFAULT '', PRIMARY KEY (`spell`, `effect`));
+DELETE FROM `wcme_against_bonus`;
 DELETE FROM `wcme_enchant_swap`;
 DELETE FROM `wcme_enchant_need`;
 DELETE FROM `wcme_enchant_teach`;

@@ -262,7 +262,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982940,Mayhem,Epic,132633,needs-code,proc on a placeholder,live,"teaches spell 1588745, as its twin does (wcme_enchant_teach)",1591101,006-teach-twins.sql,,
 982448,Razorlash,Epic,132431,needs-code,proc on a placeholder,unverified,"teaches spell 1587587, as its twin does (wcme_enchant_teach)",1591024,006-teach-twins.sql; 506-abilities-handed-over.sql; patch H0,,"26 Dec: the ability was never given before; built; right rank at levels 60, 44 and 28 and each effect seen on the test server (needs the build with H0)"
 276302,Relentless Reflexes,Uncommon,201295,needs-code,proc on a placeholder,unverified,review batch 90: no shield or stance needed,,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
-983640,Steel Wind,Epic,100080,needs-code,proc on a placeholder,live,"teaches spell 1589621, as its twin does (wcme_enchant_teach)",1591132,006-teach-twins.sql,,
+983640,Steel Wind,Epic,100080,needs-code,proc on a placeholder,live,"teaches spell 1589621, as its twin does (wcme_enchant_teach)",1591132,006-teach-twins.sql; patches/H2-against-monsters.ps1; 509-against-monsters.sql,,26 Dec: Winds of Steel adds its 15% a stack (12% with Titan's Grip) to the next Steel Wind and is used up by it; auto attacks build it 10% of the time; measured on the test server; needs the build
 982890,Syndicate Sniper Shot,Epic,132628,needs-code,proc on a placeholder,unverified,"teaches spell 1588673, as its twin does (wcme_enchant_teach)",1591100,006-teach-twins.sql; 449-review-batch129.sql,,review batch 129: review batch 129: the shot gives 2 combo points and ends Stealth; damage order needs the build
 851993,Arcane Slam,Rare,404453,teaches-needs-code,teaches a broken spell,unverified,review batch 83: teaches its own Arcane Slam (903100) only; 903242 teach removed (008),,401-review-batch83.sql; patches/55-talent-fixes.ps1,,
 850088,Astral Reconstitution,Epic,405080,teaches-needs-code,teaches a broken spell,unverified,,,435-review-batch115.sql,,"the same-name spell picked in 008 was only a hidden effect or a free uncosted piece of the ability (Divine Steed test, 2 Nov), so it was taken out; needs the broken taught spell itself fixing; review batch 115: the ability works; its mana now also arrives in forms and stances (needs the build)"
@@ -631,7 +631,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 281939,War Mage,Epic,201672,needs-code,modifier on a placeholder,unverified,review batch 91: explodes after landing; Unchained and Faerie Blink count,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 284138,Arcane Aiming,Uncommon,201737,needs-code,other placeholder,broken,,,,,
 997188,Arngrim's Greeting,Epic,132697,needs-code,other placeholder,broken,,,,,
-978235,Astral Bomber,Legendary,1178700,needs-code,other placeholder,broken,,,,,
+978235,Astral Bomber,Legendary,1178700,needs-code,other placeholder,broken,,,patches/H2-against-monsters.ps1; 509-against-monsters.sql,,26 Dec: Astral Strike adds 50% a stack to the next Astral Plasma; measured on the test server; needs the build
 978237,Beast and Blade,Legendary,1178702,needs-code,other placeholder,broken,,,,,
 272253,Blessed by the Elune,Epic,200820,needs-code,other placeholder,unverified,review batch 87: uses the rank for your level when you know no Insect Swarm or Moonfire,,405-review-batch87.sql; patches/55-talent-fixes.ps1,,
 283624,Blood Drinker,Uncommon,202104,needs-code,other placeholder,unverified,Bloodthirst spends Taste for Blood and heals 25% of AP+SP (patch 55 review batch 15); needs the build,,patches/55-talent-fixes.ps1; patches/G4-crash-and-speed-field.ps1,,"stopped the server until patch G4; heal seen on the test server, not in game; needs the build"
@@ -690,7 +690,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 84471,Twilight,Epic,1176107,needs-code,other placeholder,unverified,,,499-hidden-enchants.sql,,"26 Dec: effect seen on the test server; scrolls can give it (file 499), not in game"
 979779,Twisted Mind,Epic,1178762,needs-code,other placeholder,unverified,review batch 91: its Twisted Mind now has the healing penalty; one Mind or form at a time,,409-review-batch91.sql; patches/55-talent-fixes.ps1,,
 81362,Unbounded Drain Mana,Epic,1176013,needs-code,other placeholder,unverified,,,053-epics-7.sql; patches/55-talent-fixes.ps1; 482-enchant-know-first-2.sql,,review batch 104: teaches 81383 (file 053); with the build it also drains a Hero in a form or stance; teaches its spell only while you know Drain Mana (24 Dec 2026)
-902122,Verdant Convergence,Legendary,133381,needs-code,other placeholder,broken,,,,,
+902122,Verdant Convergence,Legendary,133381,needs-code,other placeholder,broken,,,patches/H2-against-monsters.ps1; 509-against-monsters.sql,,26 Dec: Druidic Overload adds 30% to Lightning Bolt and Chain Lightning (5% against players); measured on the test server; needs the build
 954626,Void Teleportation,Epic,1234982,needs-code,other placeholder,unverified,,,499-hidden-enchants.sql,,"26 Dec: effect seen on the test server; scrolls can give it (file 499), not in game"
 982206,Warbreaker,Epic,132399,needs-code,other placeholder,unverified,,,482-enchant-know-first-2.sql; patch G7,,"teaches its spell only while you know Colossus Smash (24 Dec 2026); 26 Dec: gives the rank that fits the level with patch G7 (needs build); right at 60, 40 and 26 on the test server"
 997113,Warden of Demonreach,Legendary,132687,needs-code,other placeholder,broken,25 Dec: no level damage on top of the finished amount (patch F9),,patches/F9-level-added-twice.ps1,,
@@ -713,7 +713,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 275014,Eclipse Bomber,Epic,201130,needs-code,proc on a placeholder,unverified,review batch 88: Spells that use the four spells' modifiers count,,406-review-batch88.sql; patches/55-talent-fixes.ps1,,
 281315,Elemental Surge of Light,Epic,201652,needs-code,proc on a placeholder,broken,,,,,
 283405,Enraging Finale,Epic,201717,needs-code,proc on a placeholder,broken,,,,,
-984165,Fel Corruption,Legendary,200020,needs-code,proc on a placeholder,unverified,,,471-review-batch151.sql; 506-abilities-handed-over.sql; patch H0,,"review batch 151: batch 151: needs a two-handed weapon (build); 26 Dec: ranks follow the level, Fel Cleave takes 4 sec off Felblade; built; right rank at levels 60, 44 and 28 and each effect seen on the test server (needs the build with H0)"
+984165,Fel Corruption,Legendary,200020,needs-code,proc on a placeholder,unverified,,,471-review-batch151.sql; 506-abilities-handed-over.sql; patch H0; patches/H2-against-monsters.ps1; 509-against-monsters.sql,,"review batch 151: batch 151: needs a two-handed weapon (build); 26 Dec: ranks follow the level, Fel Cleave takes 4 sec off Felblade; built; right rank at levels 60, 44 and 28 and each effect seen on the test server (needs the build with H0); 26 Dec: Rising Chaos adds 62% a stack to the next Chaos Bolt against monsters; measured on the test server; needs the build"
 1347231,Fel Synergy,Rare,1013913,needs-code,proc on a placeholder,unverified,,,423-review-batch104.sql,,"review batch 104: fixed, awaiting an in-game test"
 1324866,Feral Swiftness,Rare,1013843,needs-code,proc on a placeholder,unverified,"review batch 36: CoA Feral Swiftness script now bound to the stock forms too, dodge passives no-stack group 2190014, dodge only in Cat/Bear/Dire Bear; needs the build",,355-review-batch36.sql; patches/55-talent-fixes.ps1,,
 84382,Fire and Ice,Epic,1176093,needs-code,proc on a placeholder,broken,,,,,
@@ -5226,14 +5226,14 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1577487,Primordial Aftershocks,Epic,200807,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: the Shocks' cooldown cut works, all Lava Bursts count"
 276600,Primordial Aftershocks,Epic,201343,standard,,working (audit),,,,,
 273488,Primordial Fury,Epic,200964,standard,,unverified,,,445-review-batch125.sql,,"review batch 125: Every spell that uses up five stacks counts: Lava Burst, Energy Bolt, Fulmination, Lava Beam, the Reborn ranks and others"
-977717,Primordial Fury,Legendary,1178612,standard,,working (audit),,,,,
+977717,Primordial Fury,Legendary,1178612,standard,,working (audit),,,patches/H2-against-monsters.ps1; 509-against-monsters.sql,,26 Dec: each stack adds 20% to the next Elemental Blast against monsters and is used up by it; measured on the test server; needs the build
 850196,Primordial Pulse,Epic,405015,teaches-ok,,unverified,review batch 50: teaches Primordial Pulse; the pulse takes 20% SP; with the build it damages up to the 5 enemies nearest the rune centre,,368-review-batch50.sql; patches/55-talent-fixes.ps1,,
 81504,Prison Tactics,Epic,1176058,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: was dead, now procs"
 1581852,Prison Tactics,Epic,201143,standard,,unverified,,,446-review-batch126.sql; patches/H1-cooldowns-from-enchants.ps1,,review batch 126: review batch 126: stock Adrenaline Rush lengthened too; 26 Dec: Shiv gets its 8 sec cooldown; seen on the test server; needs the build
 282068,Prison Tactics,Epic,202017,standard,,unverified,,,446-review-batch126.sql,,"review batch 126: review batch 126: Deadly Follow-up, lower cost of Mutilate, Cheap Shot, Kingsbane"
 1181090,Promise of Renewal,Epic,201591,standard,,unverified,,,468-review-batch148.sql,,"review batch 148: stock Renew and the 75% health condition added, buff used up by one direct heal (review batch 148, file 468)"
 275427,Prophet of Wrath,Epic,201190,scripted,,working (audit),,,,,
-979796,Prophet of Wrath,Legendary,1178765,standard,,working (audit),,,,,
+979796,Prophet of Wrath,Legendary,1178765,standard,,working (audit),,,patches/H2-against-monsters.ps1; 509-against-monsters.sql,,26 Dec: Divine Wrath adds 30% a stack (4% against players) to the next Smite or Holy Fire and is used up by it; measured on the test server; needs the build
 270632,Prophetic Focus,Epic,202381,standard,,unverified,,,438-review-batch118.sql,,review batch 118: copies of Penance and Holy Fire count; needs the build
 1134989,Protection Mastery,Legendary,1013894,standard,,unverified,,,466-review-batch146.sql,,review batch 146: 12% more threat
 1134996,Protection Mastery,Legendary,1013899,standard,,working (audit),,,,,
