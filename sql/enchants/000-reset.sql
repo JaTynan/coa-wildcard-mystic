@@ -1201,8 +1201,7 @@ INSERT IGNORE INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap
 (49045, 0, 0, 0.15, 0, 'Hunter - Arcane Shot'),
 (34120, 0, 0, 0.1, 0, 'Hunter - Steady Shot'),
 (49051, 0, 0, 0.1, 0, 'Hunter - Steady Shot'),
-(49052, 0, 0, 0.1, 0, 'Hunter - Steady Shot'),
-(276743, 0.46, 0.02, 0.299, 0.013, 'Arctis');
+(49052, 0, 0, 0.1, 0, 'Hunter - Steady Shot');
 CREATE TABLE IF NOT EXISTS `wcme_spell_tuning` (
     `spell` INT UNSIGNED NOT NULL, `effect` TINYINT UNSIGNED NOT NULL, `points` INT NULL, `roll` INT NULL,
     `per_level` FLOAT NULL, PRIMARY KEY (`spell`, `effect`));
