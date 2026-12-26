@@ -54,7 +54,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (983843, 0, 6, 0x80, 0x0, 0x0, 0x10000, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 1),
 (966252, 0, 10, 0x0, 0x2, 0x0, 0x10000, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 1),
 (965860, 0, 10, 0x200000, 0x10000, 0x0, 0x14000, 0x3, 0x2, 0x0, 0x2, 0, 0, 100, 0, 1),
-(1194967, 0, 0, 0x0, 0x0, 0x0, 0x15550, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0),
+(1194967, 0, 0, 0x0, 0x0, 0x0, 0x15510, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 0),
 (990270, 0, 3, 0x0, 0x0, 0x2000000, 0x10000, 0x1, 0x2, 0x0, 0x2, 0, 0, 100, 0, 1),
 (1194968, 0, 0, 0x0, 0x0, 0x0, 0x55550, 0x7, 0x3, 0x0, 0x2, 0, 0, 100, 0, 0),
 (978638, 0, 3, 0x400000, 0x0, 0x0, 0x10000, 0x7, 0x1, 0x0, 0x2, 0, 0, 100, 0, 2),
@@ -396,7 +396,7 @@ INSERT INTO `wcme_against_bonus` (`spell`, `effect`, `spells`, `used_up_ms`, `co
 (983843, 0, '', 0, 'Holy Ascension Smite, monsters'),
 (983843, 1, '', 0, 'Holy Ascension Smite, players'),
 (983844, 0, '', 0, 'Divine Power, monsters'),
-(983844, 1, '14914 15261 15262 15263 15264 15265 15266 15267 17140 17141 17142 18165 18167 48134 48135 585 591 598 984 1004 6060 10933 10934 25363 48122 48123', 0, 'Divine Power, players'),
+(983844, 1, '', 0, 'Divine Power, Holy Fire, players'),
 (990270, 1, '', 0, 'Biting Cold, monsters'),
 (978630, 1, '', 2000, 'Shadow Kindling, monsters'),
 (978671, 1, '', 0, 'Elemental Destruction, Conflagrate against players'),
@@ -414,7 +414,7 @@ INSERT INTO `wcme_against_bonus` (`spell`, `effect`, `spells`, `used_up_ms`, `co
 (300146, 1, '', 0, 'Astral Strike, players');
 
 DELETE FROM `coa_mystic_enchant_bonus` WHERE `comment` LIKE 'WCME:%' AND `enchant_spell` IN
-    (965307, 965858, 978228, 978231, 984448) AND `rule` BETWEEN 250 AND 252;
+    (965307, 965858, 978630, 978671, 983844, 983993, 984448) AND `rule` BETWEEN 250 AND 252;
 INSERT INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`, `kind`, `spells`, `school_mask`, `use_mask`,
     `self_aura`, `target_aura`, `count_aura`, `count_mechanic`, `conditions`, `amount`, `multiplier`, `comment`) VALUES
 (965307, 0, 250, 'damage', CONCAT(
@@ -457,31 +457,39 @@ INSERT INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`, `kind
 (965858, 1, 250, 'damage', CONCAT(
     '585 591 598 984 1004 6060 10933 10934 25363 25364 48122 48123 901102 1100585 1100591 1100598 1100984 ',
     '1101004 1106060 1110933 1110934 1125363 1125364 1148122 1148123 1148128 1411434'), 0, 0, '983993', '', '', 0, 'target_monster',
-    30, 1, 'WCME: Holy Ascension: Light of the Ascended, Smite against monsters'),
+    20, 1, 'WCME: Holy Ascension: Light of the Ascended, Smite against monsters (20 more than the 10 for everyone)'),
 (965858, 1, 251, 'damage', CONCAT(
     '585 591 598 984 1004 6060 10933 10934 25363 25364 48122 48123 901102 1100585 1100591 1100598 1100984 ',
     '1101004 1106060 1110933 1110934 1125363 1125364 1148122 1148123 1148128 1411434'), 0, 0, '983993', '', '', 0, '',
-    10, 1, 'WCME: Holy Ascension: Light of the Ascended, Smite against players'),
-(965858, 1, 252, 'crit', CONCAT(
+    10, 1, 'WCME: Holy Ascension: Light of the Ascended, Smite'),
+(983993, 0, 252, 'crit', CONCAT(
     '585 591 598 984 1004 6060 10933 10934 25363 25364 48122 48123 901102 1100585 1100591 1100598 1100984 ',
-    '1101004 1106060 1110933 1110934 1125363 1125364 1148122 1148123 1148128 1411434'), 0, 0, '983993', '', '1133151 1333151', 0, '',
-    100, 1, 'WCME: Holy Ascension: Light of the Ascended lets a Smite with Surge of Light critically strike'),
-(978228, 0, 250, 'damage', CONCAT(
+    '1101004 1106060 1110933 1110934 1125363 1125364 1148122 1148123 1148128 1411434'), 0, 0, '1190080 1133151', '', '', 0, '',
+    100, 1, 'WCME: Holy Ascension: Light of the Ascended lifts the critical strike block of Surge of Light'),
+(983844, 1, 250, 'damage', CONCAT(
+    '585 591 598 984 1004 6060 10933 10934 25363 25364 48122 48123 901102 1100585 1100591 1100598 1100984 ',
+    '1101004 1106060 1110933 1110934 1125363 1125364 1148122 1148123 1148128 1411434'), 0, 0, '', '', '', 0, '',
+    0, 1, 'WCME: Holy Ascension: Divine Power, Smite (players)'),
+(983844, 1, 251, 'damage', CONCAT(
+    '585 591 598 984 1004 6060 10933 10934 25363 25364 48122 48123 901102 1100585 1100591 1100598 1100984 ',
+    '1101004 1106060 1110933 1110934 1125363 1125364 1148122 1148123 1148128 1411434'), 0, 0, '', '', '', 0, 'target_monster',
+    0, -1, 'WCME: Holy Ascension: Divine Power, not on top of the amount against monsters'),
+(978630, 1, 250, 'damage', CONCAT(
     '11366 12505 12522 12523 12524 12525 12526 17273 17274 18809 20228 27132 31263 33938 33975 36277 38535 ',
     '42890 42891 350097 760381 982171 992696 992933 1111366 1112505 1112522 1112523 1112524 1112525 1112526 ',
     '1117273 1117274 1118809 1120228 1127132 1131263 1133938 1133975 1136277 1138535 1142890 1142891 1211366 ',
-    '1461366 1462505 1462522 1462523 1462524 1462525 1462526 1468809 1477132 1483938 1492890 1492891'), 0, 0, '', '', '978630', 0, '',
-    10, 1, 'WCME: Midnight Flames: Shadow Kindling, Pyroblast against players'),
-(978228, 0, 251, 'damage', CONCAT(
+    '1461366 1462505 1462522 1462523 1462524 1462525 1462526 1468809 1477132 1483938 1492890 1492891'), 0, 0, '', '', '', 0, '',
+    0, 0.5, 'WCME: Midnight Flames: Shadow Kindling, Pyroblast at half strength (players)'),
+(978630, 1, 251, 'damage', CONCAT(
     '11366 12505 12522 12523 12524 12525 12526 17273 17274 18809 20228 27132 31263 33938 33975 36277 38535 ',
     '42890 42891 350097 760381 982171 992696 992933 1111366 1112505 1112522 1112523 1112524 1112525 1112526 ',
     '1117273 1117274 1118809 1120228 1127132 1131263 1133938 1133975 1136277 1138535 1142890 1142891 1211366 ',
-    '1461366 1462505 1462522 1462523 1462524 1462525 1462526 1468809 1477132 1483938 1492890 1492891'), 0, 0, '', '', '978630', 0, 'target_monster',
-    -10, 1, 'WCME: Midnight Flames: not against monsters, whose 20% is in wcme_against_bonus'),
-(978231, 0, 250, 'damage', CONCAT(
+    '1461366 1462505 1462522 1462523 1462524 1462525 1462526 1468809 1477132 1483938 1492890 1492891'), 0, 0, '', '', '', 0, 'target_monster',
+    0, -0.5, 'WCME: Midnight Flames: not on top of the amount against monsters'),
+(978671, 0, 250, 'damage', CONCAT(
     '8050 8052 8053 10447 10448 25457 29228 49232 49233 55613 58971 150122 304268 377473 1108050 1108052 ',
-    '1108053 1110447 1110448 1125457 1129228 1149232 1149233 1155613 1158971 1408550 1408553'), 0, 0, '', '', '978671', 0, '',
-    18, 1, 'WCME: Elemental Destruction: Flame Shock grows with each stack'),
+    '1108053 1110447 1110448 1125457 1129228 1149232 1149233 1155613 1158971 1408550 1408553'), 0, 0, '', '', '', 0, '',
+    0, 1, 'WCME: Elemental Destruction: Flame Shock grows with each stack'),
 (984448, 0, 250, 'damage', CONCAT(
     '2136 2137 2138 8412 8413 10197 10199 13339 13340 13341 13342 13374 14145 15574 16144 20623 20679 20795 ',
     '20832 25028 27078 27079 30512 30516 36339 37110 38526 42872 42873 43245 44457 44461 44514 44515 44522 ',
@@ -522,5 +530,6 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (848019, 862388, 2, 'WCME: Time Warp: the way back is open while the mark lasts');
 
 DELETE FROM `wcme_enchant_teach` WHERE `enchant_spell` = 852402;
-INSERT INTO `wcme_enchant_teach` (`enchant_spell`, `taught_spell`, `comment`) VALUES
-(852402, 285085, 'Stone Shard: teaches the Stone Shard its text names; 983049 needs Fingers of Stone');
+DELETE FROM `wcme_enchant_swap` WHERE `enchant_spell` = 852402;
+INSERT INTO `wcme_enchant_swap` (`enchant_spell`, `original`, `replacement`, `comment`) VALUES
+(852402, 0, 285085, 'Stone Shard: teaches the Stone Shard its text names, at the rank for your level');
