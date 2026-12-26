@@ -2490,6 +2490,8 @@ spell,effect,points,roll,per_level,was,group
 990205,0,-49,,9.2,-99,Elemental Lord
 997050,0,15,,,30,Gunslinger's Strike
 997050,1,30,,,60,Gunslinger's Strike
+997056,0,4,,,5,Arcane Thunder Seer
+997060,0,2,,1.65,3,Arcane Thunder Seer
 997177,0,60,7,0.8,284,Shattered Veil
 997401,0,5,,,20,Winter's Mantle
 997403,0,5,,,20,Gathering Will
