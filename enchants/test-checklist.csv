@@ -1929,7 +1929,7 @@ audit,919572,Improved Mend Pet,1175790,probably already works,.aura 919572; chec
 446,284092,Psychic Influence,,data,"talent, channel Unbounded Mind Flay (.learn 281891)",the debuff appears,
 446,1300006,Psychic Influence,,script,.aura 1300006; .learn 281891; channel Unbounded Mind Flay with several enemies in front of you,Every enemy the channel hits keeps the debuff until the channel ends,
 446,977713,Pure Shadow,,data,".aura 977713, cast Shadowfury, then Shadowburn on a monster",Shadowfury's cooldown falls by 1 second,
-446,977713,Pure Shadow,,script,".aura 977713, build three stacks, cast the Reborn Shadowfury (.learn 1130283)",Shadow Crash hits the target area (after the build),
+446,977713,Pure Shadow,,script,".aura 977713, build two stacks, cast the Reborn Shadowfury (.learn 1130283)",Shadow Crash hits the target area (after the build),
 446,1572035,Pure Shadow,,data,".aura 1572035, cast Mind Blast or Shadow Bolt",one stack for each cast,
 446,997299,Pure Shadow,,data,.learn 997299; cast it on a target dummy without Pure Shadow,Only Fire damage and the burning; no Shadow Crash,
 446,271544,Pyrolysis,,script,".aura 271544, put Corruption on a target dummy, wait, hit it with Fuego (.learn 276742)",Corruption is back to its full time,

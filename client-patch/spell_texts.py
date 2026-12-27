@@ -1331,13 +1331,13 @@ TEXTS[92442] = {170: swap_all(('0.0.41', '0.041'), ('0.0.12', '0.012'))}  # Fier
 TEXTS.update({spell: {170: swap('${$m1+0+$SP*0.075+$AP*0.0488}', '${($m1+$SP*0.075+$AP*0.0488)*6}'),
                       187: swap('$s1', '${$m1+$SP*0.075+$AP*0.0488}')}
               for spell in (990021, *range(990290, 990296))})  # Insect Swarm (Plague): all six ticks
+# Pure Shadow: two stacks, for balance (sql/enchants/446-review-batch126.sql).
+TEXTS[977715] = {170: swap('Stacks up to 10 times', 'Stacks up to 2 times')}
 # Bone Arrow: the chance James chose (sql/enchants/530-bone-arrow-rapid-killing.sql).
 TEXTS.update({spell: {170: swap('with a chance to trigger your Rapid Killing', 'with a 20% chance to trigger your Rapid Killing')}
               for spell in (284879, *range(286188, 286195))})
 # Servant of the Old Gods: 40%, for balance (patches/I8-last-silent-pieces.ps1).
 TEXTS[278113] = {170: swap('${$m1+$PL*15+($SP+$AP)}', '${($m1+$PL*15+$SP+$AP)*0.4}')}
-# Pure Shadow: three stacks, for balance (sql/enchants/446-review-batch126.sql).
-TEXTS[977715] = {170: swap('Stacks up to 10 times', 'Stacks up to 3 times')}
 # Two limits James chose (sql/enchants/542-modifier-copies.sql, patches/J7-wave-of-despair-corruption.ps1).
 TEXTS[283922] = {170: swap("Seed of Corruption's explosion applies Corruption to targets it hits.",
                            "Seed of Corruption's explosion applies Corruption to targets it hits. "
