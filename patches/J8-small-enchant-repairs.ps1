@@ -4,7 +4,8 @@
 #    does not announce the loss of a temporary hidden spell, so those abilities, and ranks bought at a trainer, stayed
 #    with the character for good. A rank bought at a trainer brought its Cat and Bear versions only at the next login,
 #    because the core announces no rank that replaces a lower one: now it brings them at once.
-#    An ability rolled in the specialization you change to stays when an enchant that lent it comes off.
+#    An ability of the specialization you change to, or of a build you apply, stays when an enchant that lent it comes
+#    off.
 # 2. Devastating Pound deals 5% more per stack of your Lacerate, as its text says. Data:
 #    sql/enchants/543-devastating-pound.sql.
 # No setting. Run by the build from the workspace root, after patch I4. Throws if an
@@ -169,6 +170,24 @@ Edit-Core 'core/src/server/coa/WcmeEnchantScripts.cpp' @'
 '@ "the registration of spell_wcme_frenzied_swipe_throat"
 
 Edit-Core 'core/src/server/coa/AscensionWildcard.cpp' @'
+bool SwitchSpecialization(Player* player, uint32 spec)
+{
+'@ @'
+// Wildcard (patch J8): what an enchant only lent becomes the character's own, or it would go with the enchant
+void LearnOwnSpell(Player* player, uint32 spellId)
+{
+    PlayerSpellMap const& known = player->GetSpellMap();
+    if (auto const held = known.find(spellId); held != known.end() && held->second->State == PLAYERSPELL_TEMPORARY)
+        player->removeSpell(spellId, SPEC_MASK_ALL, true);
+    if (!player->HasSpell(spellId))
+        player->learnSpell(spellId);
+}
+
+bool SwitchSpecialization(Player* player, uint32 spec)
+{
+'@ "the start of SwitchSpecialization"
+
+Edit-Core 'core/src/server/coa/AscensionWildcard.cpp' @'
     for (auto const& [entryId, spellId] : after)
         if (!player->HasSpell(spellId))
             player->learnSpell(spellId);
@@ -176,14 +195,25 @@ Edit-Core 'core/src/server/coa/AscensionWildcard.cpp' @'
     LoadActionBars(player, spec, released);
 '@ @'
     for (auto const& [entryId, spellId] : after)
-    {
-        // Wildcard (patch J8): what an enchant lent becomes the character's own, or it would go with the enchant
-        PlayerSpellMap const& known = player->GetSpellMap();
-        if (auto const held = known.find(spellId); held != known.end() && held->second->State == PLAYERSPELL_TEMPORARY)
-            player->removeSpell(spellId, SPEC_MASK_ALL, true);
-        if (!player->HasSpell(spellId))
-            player->learnSpell(spellId);
-    }
+        LearnOwnSpell(player, spellId);
 
     LoadActionBars(player, spec, released);
 '@ "the abilities learned on a change of specialization"
+
+Edit-Core 'core/src/server/coa/AscensionWildcard.cpp' @'
+        if (!player->HasSpell(spellId))
+            player->learnSpell(spellId);
+        ++appliedCount;
+'@ @'
+        LearnOwnSpell(player, spellId);
+        ++appliedCount;
+'@ "the abilities of an applied build"
+
+Edit-Core 'core/src/server/coa/AscensionWildcard.cpp' @'
+    for (auto const& [entryId, spellId] : RankSpells(slots, PrimaryStat(player, spec)))
+        if (!player->HasSpell(spellId))
+            player->learnSpell(spellId);
+'@ @'
+    for (auto const& [entryId, spellId] : RankSpells(slots, PrimaryStat(player, spec)))
+        LearnOwnSpell(player, spellId);
+'@ "the abilities of a drafted build"
