@@ -3,7 +3,7 @@
 -- effect is disabled; the scripts do the work in their proc checks) and the maggots stand idle.
 -- 1. Lycan Claws (talent 36812, 275749): it had no proc row and never fired. With the build a hit of a single-target
 --    Cat Form ability, or a tick of Arugal's Gift, has a 12% chance to deal its Shadow strike (275761, 15% of spell
---    power and 7.5% of attack power, doubled in Worgen Form), grant Mind Shock (965738) and take 2 sec off Goldrinn's
+--    power and 15% of attack power, doubled in Worgen Form), grant Mind Shock (965738) and take 2 sec off Goldrinn's
 --    Fury. Mind Shock now resets Mind Blast when gained; the next Mind Blast it makes free deals 30% more, has no
 --    cooldown and uses it up (its old generated proc row is replaced by an inert one). Its Mystic Enchants are not
 --    offered.

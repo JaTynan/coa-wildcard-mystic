@@ -17,7 +17,7 @@
 --    health, 1 armor) below level 66, so at the level cap it lived on its small share of the owner's stamina. Levels
 --    1 to 65 now continue the core's own line from level 66 down (100 health per level).
 -- 4. Avatar of Earth (Epic Mystic Enchant 81158): the 30 percent damage cut on the elemental was missing. Helper
---    1195340 is put on the elemental by server code.
+--    1195340 is put on the elemental by server code. File 496 makes it 10% more damage instead (27 Dec 2026).
 -- 5. Feral Spirit (40945; stock 51533, CoA 1151533): Lightning Fangs (Epic Mystic Enchant 1180160) could never charge
 --    the wolves, because its buff 1180161 asked for an elemental and they are beasts; the stock Stormstrike counts
 --    too. The Uncommon Glyph of Feral Spirit (118767) did nothing; it now brings the working copy 63271 along.

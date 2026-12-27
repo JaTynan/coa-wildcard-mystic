@@ -1,6 +1,7 @@
 -- Three Legendary enchants cut after the full check of every ability, talent and enchant (27 Dec 2026). The other cuts
 -- are in 496-balance-numbers.sql (client-patch/tuning_rows.py) and in the files that own each spell's power shares.
--- 1. Hoplite (978217): Shield Strike, every rank, deals 40% less. Only Hoplite gives Shield Strike.
+-- 1. Hoplite (978217): Shield Strike, every rank, deals 40% less. The learnable
+--    ability of the same name (274264) is another spell and keeps its numbers.
 -- 2. Battle Fervor (84459): Victory Rush and Battle Charge deal 55% less, only while you have the enchant.
 -- 3. Molten Earth (965308, the pool of 965307): 70% less. The spell had no row, so the server used the 24.3% and 8.3% of
 --    spell power in its own data; now 7.3% on impact and 2.5% a tick. Its growth per level is in file 496.

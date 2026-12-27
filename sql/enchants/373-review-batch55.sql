@@ -9,7 +9,7 @@
 --    balance cut of 27 Dec 2026; live after a restart).
 --    Both are rebuilt server side (full copies of our client rows, names only) with the text's base: the bolt 1.2 per
 --    level from level 0 over its own 1-5 (it had 3.2 per level), the ground tick 10 plus 2.2 per level from level 0
---    (it had 3 plus 2 per level over 10).
+--    (it had 3 plus 2 per level over 10). File 496 then lowers both for balance: 0.72 per level, and 6 plus 1.32.
 --    The slow (273060) already needed Electrified Grasp (spell_wcme_electrified_grasp_gate, file 226) and the proc row
 --    (direct damage only) is the core's. The Legendary enchant copy (965500) is its own design (always slows, no
 --    numbers in its text) and keeps file 015's row.
