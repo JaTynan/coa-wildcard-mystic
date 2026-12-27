@@ -55,7 +55,7 @@ class Case(unittest.TestCase):
         plan, results = self.folder(f"n{self.day}", pieces, planned, {key: [values] for key, values in runs.items()})
         options = argparse.Namespace(plan=plan, results=results, state=self.state, tests=self.tests, fights=self.fights, build="",
                                      night=f"2026-12-{self.day:02}", again=None)
-        scope.update(self.state, self.repo, options.night, self.build, self.rows, self.plans)
+        scope.update(self.state, self.repo, f"{options.night} 03:31", self.build, self.rows, self.plans)
         report.judge(options)
         self.doubts = json.loads((self.state / "doubts.json").read_text("utf-8"))
         if again:
@@ -123,16 +123,17 @@ class Nights(Case):
     def test_break_stays_until_it_works_again(self):
         good = {"T11083": {"without 25306 damage": 1500, "with 25306 damage": 1650}}
         bad = {"T11083": {"without 25306 damage": 1500, "with 25306 damage": 1500}}
-        self.night(good)
-        broke = self.night(bad, bad)
+        only = {"T11083": TALENT}
+        self.night(good, pieces=only)
+        broke = self.night(bad, bad, only)
         self.assertTrue(broke["news"])
         self.assertIn("### Stopped working (1)", broke["text"])
-        still = self.night(bad)
+        still = self.night(bad, pieces=only)
         self.assertEqual({}, self.doubts)
         self.assertFalse(still["news"])
         self.assertIn("Still broken from earlier nights", still["text"])
-        self.assertIn("### Working again (1)", self.night(good)["text"])
-        self.assertNotIn("Fire Power", self.night(good)["text"])
+        self.assertIn("### Working again (1)", self.night(good, pieces=only)["text"])
+        self.assertNotIn("Fire Power", self.night(good, pieces=only)["text"])
 
     def test_dice_need_three_nights(self):
         cast, silent = {"T11083": {"fight set off 64343": 2}}, {"T11083": {"fight set off 64343": 0}}
@@ -193,7 +194,7 @@ class Scope(Case):
     READ = {"A25306": {"as is 25306 damage": 1500}, "T11083": {"piece on hero": 1}}
 
     def due(self):
-        notes = scope.update(self.state, self.repo, f"2026-12-{self.day + 1:02}", self.build, self.rows, self.plans)
+        notes = scope.update(self.state, self.repo, f"2026-12-{self.day + 1:02} 03:31", self.build, self.rows, self.plans)
         load = lambda name: report.load(self.state / name, {})  # noqa: E731
         return [[piece["key"] for piece in part] for part in
                 scope.due([FIREBALL, TALENT], lambda piece: piece["ids"], notes, load("seen.json"), load("broken.json"))]
@@ -217,6 +218,28 @@ class Scope(Case):
         self.due()
         self.day += 3
         self.assertEqual([["A25306", "T11083"], []], self.due())
+
+    def test_a_second_run_on_the_same_day_sees_what_changed_in_between(self):
+        self.night(self.READ)
+        self.source("SELECT 25306;")
+        notes = scope.update(self.state, self.repo, "2026-12-01 14:00", self.build, self.rows, self.plans)
+        self.assertTrue(scope.changed([25306], report.load(self.state / "seen.json", {})["A25306"], notes["ours"]))
+
+    def test_the_notes_of_the_first_night_had_dates_only(self):
+        self.night(self.READ)
+        (self.state / "scope.json").unlink()
+        (self.state / "seen.json").write_text(json.dumps({"A25306": "2026-12-01", "T11083": "2026-12-01"}), "utf-8")
+        self.assertEqual([[], []], self.due())
+
+    def test_many_known_breaks_do_not_look_like_a_failed_run(self):
+        pieces = {f"E{n}": {**TALENT, "key": f"E{n}", "spell": n, "ids": [n]} for n in range(5000, 5080)}
+        fine, stop = {key: {"piece on hero": 1} for key in pieces}, dict.fromkeys(list(pieces)[:60])
+        self.night(fine, pieces=pieces)
+        self.night({**fine, **stop}, stop, pieces=pieces)
+        usual = self.night({**fine, **stop}, pieces=pieces)
+        self.assertFalse(usual["news"])
+        self.assertNotIn("gave no result", usual["text"])
+        self.assertIn("gave no result", self.night(dict.fromkeys(pieces), pieces=pieces)["text"])
 
     def test_code_is_tested_again_with_the_next_build(self):
         self.night(self.READ)

@@ -4,8 +4,8 @@ The pieces come from the server's own DBC files, so a new piece is tested withou
 only takes readings (the runner's "snapshot" steps); nothing in it can fail a night by itself. ability_report.py
 compares the readings with earlier nights. See tests/gameplay/README.md, "Nightly ability checks".
 
-  python ability_plan.py --dbc <folder> --state <folder> --out <folder> [--minutes N --repo <repository> --night 2026-12-28
-                         --build <tag> | --again]
+  python ability_plan.py --dbc <folder> --state <folder> --out <folder> [--minutes N --repo <repository> --build <tag>
+                         --night "2026-12-28 03:31" | --again]
 
 With --repo only the pieces that need a test tonight are written (ability_scope.py); without it, all of them.
 

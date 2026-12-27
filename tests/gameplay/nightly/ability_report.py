@@ -228,9 +228,11 @@ def finish(options):
     first = not history
     done, stopped = results(options.results, plan)
     again, again_stopped = results(options.again, plan) if options.again else ({}, {})
-    scope, before = load(state / "scope.json", {"ours": {}}), dict(seen)
+    scope, before = load(state / "scope.json", {"ours": {}, "now": options.night}), dict(seen)
+    now = scope["now"]
     breaks, drifts, explained, mended, followed, unsure = [], [], [], [], [], 0
     moved_abilities, waiting = set(), set()
+    usual = set(ongoing) | {key for key in stopped if key not in history}
 
     def tell(key, found, is_break):
         about = plan["pieces"][key]
@@ -251,7 +253,7 @@ def finish(options):
                 history[key] = {}
                 for label, value in again[key][0].items():
                     remember(history[key], label, value)
-                seen[key] = options.night
+                seen[key] = now
             elif key in stopped and past and key not in again:
                 if key not in ongoing and key in again_stopped:
                     breaks.append(f"**{about['name']}** ({about['kind']}, {about['spell']}): its test can't finish any "
@@ -263,7 +265,7 @@ def finish(options):
                 seen.pop(key, None)
             continue
         tonight = done[key][0]
-        seen[key] = options.night
+        seen[key] = now
         past = history.setdefault(key, {})
         known = ongoing.get(key, {})
         found = changes(tonight, past)
@@ -306,8 +308,11 @@ def finish(options):
         else:
             seen.pop(key, None)
     planned, why = len(plan["pieces"]), plan["why"]
-    # A few pieces may all stop because they are broken. Many that stop, or no answer at all, mean that the run failed.
-    short = (len(done) if planned >= 50 else len(done) + len(stopped)) < planned / 2
+    # Known broken pieces and ones that never could be tested stop every night. When most of the others give no result,
+    # the run itself failed; only on a small night may that be a handful of new breaks.
+    expected = set(plan["pieces"]) - usual
+    answered = expected & (set(done) if len(expected) >= 50 else set(done) | set(stopped))
+    short = len(answered) < len(expected) / 2 or (planned >= 50 and not done)
     names = {**load(state / "names.json", {}),
              **{key: f"**{about['name']}** ({about['kind']}, {about['spell']})" for key, about in plan["pieces"].items()}}
     for key in set(history) - set(plan["all"]):

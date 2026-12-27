@@ -40,7 +40,8 @@ def source_lines(repo):
 
 
 def days(night, count):
-    return (date.fromisoformat(night) + timedelta(count)).isoformat()
+    """The date so many days later. A night is "2026-12-28 03:31", which sorts after its own date."""
+    return (date.fromisoformat(night[:10]) + timedelta(count)).isoformat()
 
 
 def ask(path):
@@ -54,18 +55,27 @@ def ask(path):
 def planned(call=ask):
     """Spell ids in the changed lines of our own open pull requests. Only numbers are taken from them, and requests from
     other people's copies of the repository are left out."""
-    lines = []
+    lines, cut = [], []
     for request in call("pulls?state=open&per_page=100"):
         if ((request["head"].get("repo") or {}).get("full_name") or "").lower() != REPO.lower():
             continue
-        for file in call(f"pulls/{request['number']}/files?per_page=100"):
+        files = call(f"pulls/{request['number']}/files?per_page=100")
+        whole = len(files) < 100
+        for file in files:
             if file["filename"].startswith(tuple(folder + "/" for folder in SOURCES)) and file["filename"].endswith(SUFFIXES):
+                whole = whole and "patch" in file  # GitHub leaves the lines of very large changes out
                 lines += [line[1:] for line in (file.get("patch") or "").split("\n") if line[:1] in "+-"]
+        if not whole:
+            cut.append(f"#{request['number']}")
+    if cut:
+        print(f"open pull requests too large to read in full: {', '.join(cut)}")
     return spell_ids(lines)
 
 
 def update(state, repo, night, build, rows, plans):
-    """Notes tonight what changed, and returns the notes:
+    """Notes tonight what changed, and returns the notes. night is the time the run began, to the minute, so that a second
+    run on the same day still sees what changed in between:
+      now      this run
       ours     {spell id: the night its change was last seen}: named in our changed lines
       data     the same for spells whose data on the server changed, whoever changed it
       planned  the same for our open pull requests
@@ -102,7 +112,7 @@ def update(state, repo, night, build, rows, plans):
         scope["round"] = nights[0] if nights else night
     if night >= days(scope["round"], EVERYTHING) or release.sub("", build) != release.sub("", scope["build"]):
         scope["round"] = night
-    scope["build"] = build
+    scope["build"], scope["now"] = build, night
     for name, keep in (("ours", 60), ("data", 60), ("code", LATE)):
         scope[name] = {spell: seen for spell, seen in scope[name].items() if seen >= days(night, -keep)}
     # The notes first: if this stops half way, the same changes are only noted once more next night.

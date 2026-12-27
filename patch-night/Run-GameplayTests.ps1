@@ -335,8 +335,8 @@ try {
             $planner = @((Join-Path $nightly 'ability_plan.py'), '--server', $Server, '--state', $state) + $login
             $tag = Join-Path $core 'worldserver.patched-release.txt'
             $build = if (Test-Path $tag) { [IO.File]::ReadAllText($tag).Trim() } else { $revision }
-            $tonight = @('--out', $plan, '--minutes', "$room", '--repo', $repository, '--night', $start.ToString('yyyy-MM-dd'),
-                         '--build', $build)
+            $tonight = @('--out', $plan, '--minutes', "$room", '--repo', $repository, '--build', $build,
+                         '--night', $start.ToString('yyyy-MM-dd HH:mm'))
             foreach ($line in Python ($planner + $tonight)) { Say "$line." }
             $lists += Join-Path $plan 'list.txt'
             $checks = $true
