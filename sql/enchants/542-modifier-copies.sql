@@ -3,8 +3,8 @@
 -- this file does it for the other 191 that a Wildcard character can get. It also adds the spells that deal the damage
 -- of a listed ability when another spell sends them (Slam, Stormstrike), which the rules ignored. Each row is a copy
 -- of the enchant's own rule (same effect, event, chance, cooldown and conditions) with a number of its own and the
--- first rank of each missing ability; patch I2 adds the later ranks. No other row is touched, and an effect fires
--- once at most for each event.
+-- first rank of each missing ability; patch I2 adds the later ranks. An effect fires once at most for each event.
+-- Growing Corruption's Corruption from Wave of Despair lasts 6 sec (James): patches/J7-wave-of-despair-corruption.ps1.
 -- Data only, read when the server starts. Safe to run again: 000-reset removes every row of this table whose comment
 -- starts with WCME:.
 
@@ -1071,3 +1071,9 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 
 -- Pestilence saw melee attacks only; Pistol Shot, which uses Sinister Strike's modifiers, is a ranged one.
 UPDATE `spell_proc` SET `ProcFlags` = 0x110 WHERE `SpellId` = 81182;
+
+-- Stormbringer rolled 35% on every enemy of every hit and its grounds piled up: at most once every 0.5 sec (James).
+INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES ('spell_proc', 273056);
+DELETE FROM `spell_proc` WHERE `SpellId` = 273056;
+INSERT INTO `spell_proc` (`SpellId`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `Cooldown`) VALUES
+(273056, 0x10110, 0x1, 0x2, 500);
