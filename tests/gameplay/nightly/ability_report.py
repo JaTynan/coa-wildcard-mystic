@@ -231,7 +231,7 @@ def finish(options):
     scope, before = load(state / "scope.json", {"ours": {}, "now": options.night}), dict(seen)
     now = scope["now"]
     breaks, drifts, explained, mended, followed, unsure = [], [], [], [], [], 0
-    moved_abilities, waiting = set(), set()
+    moved_abilities, waiting, told = set(), set(), set()
     usual = set(ongoing) | {key for key in stopped if key not in history}
 
     def tell(key, found, is_break):
@@ -259,6 +259,7 @@ def finish(options):
                     breaks.append(f"**{about['name']}** ({about['kind']}, {about['spell']}): its test can't finish any "
                                   f"more ({stopped[key]['why']})")
                     ongoing[key] = {"since": options.night, "labels": {}, "text": breaks[-1]}
+                    told.add(key)
                 elif key not in ongoing:
                     waiting.add(key)
             elif key in stopped and past is None:
@@ -286,6 +287,7 @@ def finish(options):
         if sure:
             tell(key, sure, bool(bad))
         if bad:
+            told.add(key)
             ongoing[key] = {"since": options.night, "labels": {**known.get("labels", {}), **sure}, "text": breaks[-1]}
         elif known:
             left = {label: pair for label, pair in known["labels"].items() if label in found}
@@ -328,7 +330,7 @@ def finish(options):
             history[key].pop(label, None)
         if not labels:
             history.pop(key)
-    still = [f"{entry['text']}, since {entry['since']}" for entry in ongoing.values() if entry["since"] != options.night]
+    still = [f"{entry['text']}, since {entry['since']}" for key, entry in ongoing.items() if key not in told]
     tests, missing = [], set()
     if options.tests and options.tests.is_file():
         text = options.tests.read_text("utf-8", "replace")
@@ -352,7 +354,7 @@ def finish(options):
     elif first:
         head.append("This was the first night, so there was nothing to compare with yet.")
     elif planned and not breaks and not drifts and not tests and not waiting and not missing:
-        head.append("Nothing broke, and nothing changed that we did not change ourselves.")
+        head.append(f"Nothing {'new ' if still else ''}broke, and nothing changed that we did not change ourselves.")
     if waiting:
         head.append(f"{len(waiting):,} pieces moved, but there was no time to test them again. They come back next night.")
     if ran < planned:
@@ -363,7 +365,7 @@ def finish(options):
         head.append(f"{why['left']:,} did not fit in tonight's window; they come next night.")
     report = "\n".join(head) + "\n"
     report += section("Stopped working", breaks) + section("Changed, and we did not change it", drifts)
-    report += section("Fight tests that failed", tests) + section("Still broken from earlier nights", still)
+    report += section("Fight tests that failed", tests) + section("Still broken", still)
     report += section("Working again", mended)
     if followed:
         report += f"\n{len(followed)} talents and enchants moved along with an ability that changed.\n"

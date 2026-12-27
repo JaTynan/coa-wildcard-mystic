@@ -88,13 +88,18 @@ Which pieces run on a night (James, 28 Dec 2026: only what we patch or plan to p
 
 - what our changes name: a spell id in a line of `sql/`, `patches/` or `client-patch/` that is new or gone since the
   piece's own last test. An id counts for every piece whose test it can reach: the piece itself in any rank, the
-  abilities it works on, what those trigger, and the spells their texts take numbers from;
+  abilities it works on, what those trigger, and the spells their texts take numbers from. For a changed line without
+  a spell id, the ids in the five lines before and after it count;
 - pieces whose spell data on the server changed, whoever changed it;
 - what the C++ patches of the last 14 days name, once more on the night a new server build is installed;
 - what our open pull requests are about to change, once, so that there is a fresh reading from before;
 - new pieces, broken ones, and ones that moved without time for a second look;
-- everything, seven days after the last such round began, or when a new core release is installed. What does not fit in
+- everything, seven days after the last such round began, when a new core release is installed, or when a `Wildcard.`
+  setting that can matter in a fight changes in `server-settings/server-settings.txt`. What does not fit in
   one night follows on the next.
+
+What this can miss until the weekly round: a changed number deep inside a C++ function with no spell id near it, and
+side effects on pieces that no changed line names.
 
 What each piece gets:
 

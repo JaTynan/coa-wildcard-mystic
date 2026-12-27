@@ -1,5 +1,6 @@
 """python -B -m unittest discover -s tests/gameplay/nightly"""
 import argparse
+import gzip
 import json
 import sys
 import tempfile
@@ -131,9 +132,20 @@ class Nights(Case):
         still = self.night(bad, pieces=only)
         self.assertEqual({}, self.doubts)
         self.assertFalse(still["news"])
-        self.assertIn("Still broken from earlier nights", still["text"])
+        self.assertIn("### Still broken", still["text"])
         self.assertIn("### Working again (1)", self.night(good, pieces=only)["text"])
         self.assertNotIn("Fire Power", self.night(good, pieces=only)["text"])
+
+    def test_a_second_run_on_the_same_day_still_names_the_break(self):
+        good, bad = {"T11083": {"piece on hero": 1}}, {"T11083": {"piece on hero": 0}}
+        only = {"T11083": TALENT}
+        self.night(good, pieces=only)
+        self.night(bad, bad, only)
+        broken = json.loads((self.state / "broken.json").read_text("utf-8"))
+        broken["T11083"]["since"] = "2026-12-03"
+        (self.state / "broken.json").write_text(json.dumps(broken), "utf-8")
+        again = self.night(bad, pieces=only)
+        self.assertIn("Still broken", again["text"])
 
     def test_dice_need_three_nights(self):
         cast, silent = {"T11083": {"fight set off 64343": 2}}, {"T11083": {"fight set off 64343": 0}}
@@ -211,6 +223,43 @@ class Scope(Case):
         self.assertEqual([[], []], self.due())
         self.source("SELECT 1000;\nUPDATE x SET y = 1 WHERE id = 25306;\nSELECT 11083;")
         self.assertEqual([["T11083"], []], self.due())
+
+    def test_a_line_that_another_file_has_too(self):
+        (self.repo / "sql" / "b.sql").write_text("UPDATE x SET y = 0.8 WHERE id = 11083;", "utf-8")
+        self.source("SELECT 1000;")
+        self.night(self.READ)
+        self.source("SELECT 1000;\nUPDATE x SET y = 0.8 WHERE id = 11083;")
+        self.assertEqual([["T11083"], []], self.due())
+
+    def test_a_changed_number_beside_its_spell(self):
+        text = "UPDATE x\nSET y = 0.8\nWHERE id = 11083;" + "\n--" * 9 + "\nSELECT 25306;"
+        self.source(text)
+        self.night(self.READ)
+        self.source(text.replace("0.8", "0.5"))
+        self.assertEqual([["T11083"], []], self.due())
+
+    def test_ranges(self):
+        self.assertEqual({500, 501, 502}, scope.spell_ids(["id BETWEEN 500 AND 502"]) - {503})
+
+    def test_only_a_fight_setting_starts_a_round(self):
+        folder = self.repo / "server-settings"
+        folder.mkdir()
+        lines = "a.conf | Wildcard.Rate = 1\nb.conf | Wildcard.ShadowLayer.Maps = 0\nb.conf | AiPlayerbot.Bots = 600\n"
+        (folder / "server-settings.txt").write_text(lines, "utf-8")
+        self.night(self.READ)
+        (folder / "server-settings.txt").write_text(lines.replace("600", "700").replace("Maps = 0", "Maps = 1"), "utf-8")
+        self.assertEqual([[], []], self.due())
+        (folder / "server-settings.txt").write_text(lines.replace("Rate = 1", "Rate = 2"), "utf-8")
+        self.day += 1
+        self.assertEqual([[], ["A25306", "T11083"]], self.due())
+
+    def test_the_first_night_kept_only_lines(self):
+        self.night(self.READ)
+        (self.state / "files.json.gz").unlink()
+        (self.state / "source.txt.gz").write_bytes(gzip.compress(b"SELECT 1000;"))
+        self.source("SELECT 1000;\nSELECT 11083;")
+        self.assertEqual([["T11083"], []], self.due())
+        self.assertFalse((self.state / "source.txt.gz").exists())
 
     def test_a_change_waits_for_a_night_that_was_skipped(self):
         self.night(self.READ)
