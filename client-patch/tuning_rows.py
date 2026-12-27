@@ -2498,7 +2498,13 @@ spell,effect,points,roll,per_level,was,group
 983844,0,5,,,10,Holy Ascension
 983855,1,145,,,500,Battle Fervor
 983905,0,9,12,2.4,3,Unbounded Deathbringer
+983978,1,50,,,0,Cataclysm
+983979,1,65,,,8,Cataclysm
 983993,0,10,,,30,Holy Ascension
+984015,1,7,,,0,Cataclysm
+984016,1,2,,,0,Cataclysm
+984017,1,17,,,0,Cataclysm
+984023,1,32,,,0,Cataclysm
 984162,0,10,,,62,Fel Corruption
 984162,1,-15,,,-35,Fel Corruption
 984666,0,5,,,20,Winter's Mantle

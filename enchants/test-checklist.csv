@@ -3039,3 +3039,6 @@ J3,138232,Phoenix Egg,,code,"place one egg, stand hurt beside it and leave it fo
 542,272762,Wild Felfire,202937,data,with the enchant and Chaos Meteor: use Chaos Meteor on an enemy,you gain Wild Felfire when it lands,
 J7,283922,Growing Corruption,202129,code,with the talent: use Wave of Despair on a group; then put Corruption on one enemy yourself and use the wave again,every enemy hit has Corruption for 6 sec; the one you cursed yourself keeps its longer one,
 542,273056,Stormbringer,,data,with the talent: hit a large group with an area spell again and again,lightning strikes at most twice a second,
+J8,850073,Storm Mangle,200967,code,"put the enchant on, look at the Cat and Bear abilities in your spellbook, buy the next rank at a trainer, then take the enchant off",the Cat and Bear versions follow the new rank at once and all of them leave with the enchant,
+J8,997121,Devastating Pound,134871,code,"in Bear Form: put 3 Lacerates on an enemy, then use Devastating Pound; do it again on an enemy without Lacerate",about 15% more damage with three stacks,
+496,978218,Lucifur,1178686,data,with the enchant: use Cataclysm on a group at level 60,each enemy burns every second for 8 sec,
