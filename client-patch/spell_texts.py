@@ -1374,5 +1374,11 @@ TEXTS.update({spell: {170: swap_all(('dealing ${($m1)', 'dealing ${($m2+$ppl2)')
 TEXTS[982726] = {170: swap('causing $s1 Frost damage', 'causing $s2 Frost damage')}  # Hydricles
 TEXTS[283449] = {170: swap('$PL*3+$283450m1', '($PL-1)*3+$283450m1')}  # Scattered Burst
 TEXTS[1588893] = {170: swap('$PL*1.5+$1588894m2', '$1588894ppl2+$1588894m2')}  # Shredding Shot
+# Higher ranks that still named shares the server does not use, or another rank's Mushroom.
+TEXTS.update({spell: {170: swap('($SP+$RAP)*1.4', '($SP+$RAP)*0.7')} for spell in range(417812, 417816)})  # Flare Strike
+TEXTS.update({spell: {170: swap('$spfi*0.34364', '$spfi*0.3124')} for spell in range(281071, 281076)})  # Pillar of Flame
+TEXTS.update({spell: {170: swap_all(('$spn*.2+$AP*0.13', '$spn*.12+$AP*0.08'), ('$807153t1', '$281097t1'),
+                                    ('$504543m1', '$281099m1'), ('$spn*.25', '$spn*.2'))}
+              for spell in range(281091, 281097)})  # Spore
 # A helper's text that still named old shares (Divine Missiles, one missile).
 TEXTS.update({spell: {170: swap('$ap*0.0835673+$sp*0.128565', '$ap*0.117+$sp*0.18')} for spell in range(275448, 275461)})
