@@ -1329,6 +1329,10 @@ TEXTS.update({spell: {170: swap_all(('$SP*0.2856', '$SP*0.4284'), ('$AP*0.18564'
               for spell in (274732, *range(274743, 274756))})  # Energy Bolt
 TEXTS.update({spell: {170: swap_all(('$ap*0.078', '$ap*0.117'), ('$sp*0.12', '$sp*0.18'))}
               for spell in range(275434, 275447)})  # Divine Missiles
+# Ranks 4 and 5 named each other's missile; the server fires the right one (sql/enchants/273-wave2-data-14-spells.sql).
+TEXTS.update({spell: {170: swap_all(('$ap*0.078', '$ap*0.117'), ('$sp*0.12', '$sp*0.18'), (f'${old}m1', f'${new}m1'),
+                                    (f'${old}ppl1', f'${new}ppl1'))}
+              for spell, old, new in ((275437, 275451, 275452), (275438, 275452, 275451))})
 TEXTS.update({spell: {170: swap(f'${heal}s1 Radiant', f'${{${heal}m1+$BH*0.6}} to ${{${heal}M1+$BH*0.6}} Radiant')}
               for spell, heal in zip((271205, *range(271213, 271228)),
                                      (271212, *range(271235, 271264, 2)))})  # Cauterizing Fire

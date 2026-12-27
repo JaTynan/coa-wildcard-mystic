@@ -1162,7 +1162,7 @@ spell,effect,points,roll,per_level,was,group
 275333,2,120,,,75,Compound Shot
 275334,2,120,,,75,Compound Shot
 275335,2,120,,,75,Compound Shot
-275448,0,32,,0.382,21,Divine Missiles
+275448,0,23,,0.382,21,Divine Missiles
 275449,0,47,,0.51,31,Divine Missiles
 275450,0,72,,0.637,48,Divine Missiles
 275451,0,147,,0.892,98,Divine Missiles
