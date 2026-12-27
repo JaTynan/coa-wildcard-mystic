@@ -5,6 +5,7 @@
 -- of the enchant's own rule (same effect, event, chance, cooldown and conditions) with a number of its own and the
 -- first rank of each missing ability; patch I2 adds the later ranks. An effect fires once at most for each event.
 -- Growing Corruption's Corruption from Wave of Despair lasts 6 sec (James): patches/J7-wave-of-despair-corruption.ps1.
+-- A server without that patch skips the row (condition patch_j7). The wave of the Epic enchant 901048 counts there too.
 -- Data only, read when the server starts. Safe to run again: 000-reset removes every row of this table whose comment
 -- starts with WCME:.
 
@@ -632,8 +633,8 @@ INSERT INTO `coa_mystic_enchant_proc` (`enchant_spell`, `effect`, `rule`, `event
     100, 0, '', '', '', '', '', 0, 0,
     'WCME: Impending Doom: abilities that use the modifiers of its ability'),
 (283922, 0, 100, 'direct_damage', 0,
-    '283182 283186',
-    100, 0, '', '', '', '', '', 0, 0,
+    '283182 283186 901047 901054',
+    100, 0, '', '', 'patch_j7', '', '', 0, 0,
     'WCME: Growing Corruption: abilities that use the modifiers of its ability'),
 (284000, 0, 100, 'cast', 0,
     '275048 277550 903100 903110 903120 903130 903140 907906 913060 913070 913080 913090 913100 913110',

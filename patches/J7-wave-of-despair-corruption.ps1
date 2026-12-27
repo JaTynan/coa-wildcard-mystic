@@ -1,7 +1,8 @@
-# Growing Corruption (talent 283922) with Wave of Despair (283182, hits with 283186): each wave leaves Corruption on every
-# enemy it hits for 6 sec, and never shortens one that has longer to go. Seed of Corruption keeps the full length
-# (James, 27 Dec: a short one on every enemy instead of a chance). Data: sql/enchants/542-modifier-copies.sql. No
-# setting. Run by the build from the workspace root, after patch 55. Throws if an anchor is gone. Listed in CHANGES.md.
+# Growing Corruption (talent 283922) with Wave of Despair (283182, and 901054 from the Epic 901048; hits 283186 and
+# 901047): each wave leaves Corruption on every enemy it hits for 6 sec, and never shortens one that has longer to go.
+# Seed of Corruption keeps the full length (James, 27 Dec: a short one on every enemy instead of a chance). Data:
+# sql/enchants/542-modifier-copies.sql, with the condition patch_j7. No setting. Run by the build from the workspace
+# root, after patches 55 and G9. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
@@ -23,7 +24,8 @@ Edit-Core 'core/src/server/coa/AscensionMysticEnchantScripts.cpp' @'
             return;
         // Wildcard (patch J7): Growing Corruption's Corruption from Wave of Despair is a short one
         SpellInfo const* source = eventInfo.GetSpellInfo();
-        bool const shortOne = GetId() == 283922 && source && (source->Id == 283182 || source->Id == 283186);
+        bool const shortOne = GetId() == 283922 && source &&
+            (source->Id == 283182 || source->Id == 283186 || source->Id == 901047 || source->Id == 901054);
         if (shortOne)
             if (Aura const* active = target->GetAura(corruption, caster->GetGUID());
                 active && active->GetDuration() >= SHORT_CORRUPTION_MS)
@@ -39,3 +41,10 @@ Edit-Core 'core/src/server/coa/AscensionMysticEnchantScripts.cpp' @'
 
     static constexpr int32 SHORT_CORRUPTION_MS = 6000;
 '@ "the cast of Corruption by an enchant"
+
+# The word that marks the wave's rule: a server without this patch does not know it and skips the rule.
+Edit-Core 'core/src/server/coa/AscensionMysticEnchantProcs.cpp' @'
+    if (text == "no_pet" || text == "patch_g8" || text == "patch_g9")
+'@ @'
+    if (text == "no_pet" || text == "patch_g8" || text == "patch_g9" || text == "patch_j7")
+'@ "the known condition words"
