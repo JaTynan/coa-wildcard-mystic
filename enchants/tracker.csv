@@ -2152,7 +2152,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 276367,Aligned with Time,Uncommon,201650,standard,,working (audit),,,,,
 84544,All That Is Good,Rare,1176127,standard,,working (audit),,,,,
 1398160,Alter Time,Artifact,200050,teaches-ok,,unverified,review batch 58: the taught Alter Time (1436397) returns on recast and restores health mana and own timed buffs except absorbs; needs the build,,376-review-batch58.sql; patches/55-talent-fixes.ps1,,
-84512,Amal'thazad's Curse,Legendary,1176112,standard,,unverified,,,528-gear-shares-and-ranks.sql,,27 Dec: the curse's damage takes the gear share of its text; measured on the test server
+84512,Amal'thazad's Curse,Legendary,1176112,standard,,unverified,,,015-runaway-procs.sql; 528-gear-shares-and-ranks.sql,,27 Dec: the curse's damage takes the gear share of its text; at most once every 4 sec (James); measured on the test server
 977771,Ambidextrous,Legendary,1178625,standard,,unverified,,,434-review-batch114.sql,,"review batch 114: Rend counts, 30% against players, no overlap (needs the build)"
 1572215,Ambidextrous,Legendary,200626,standard,,unverified,,,434-review-batch114.sql,,review batch 114: elemental Slashes count
 273595,Ambidextrous,Uncommon,200970,standard,,unverified,,,434-review-batch114.sql,,review batch 114: both Single-Minded Fury talents; no overlap with Southpaw
@@ -5256,7 +5256,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 977713,Pure Shadow,Legendary,1178611,standard,,unverified,"proc row + rule: never stacked (Shadow Bolt, Shadowburn, SW: Death, Shadow Waste Bolt)",,256-shadow-bolt-variant-procs.sql; 446-review-batch126.sql,,"review batch 126: review batch 126: Shadowburn half, monster bonus, 15 sec; Shadow Crash for Reborn Shadowfury needs the build"
 1181270,Purgation by Light,Epic,200143,scripted,,working (audit),,,,,
 84543,Purgatory,Rare,1176126,standard,,working (audit),,,,,
-84508,Purification By Light,Legendary,1176110,standard,,working (audit),,,,,
+84508,Purification By Light,Legendary,1176110,standard,,unverified,,,015-runaway-procs.sql,,27 Dec: at most once every 2 sec (James)
 931825,Purifying Power,Rare,1175837,standard,,working (audit),,,,,
 1326023,Pursuit of Justice,Rare,1013849,standard,,unverified,,,466-review-batch146.sql,,review batch 146: batch 146: flying mounts too
 1567750,Pushing the Limit,Epic,1013608,standard,,unverified,,,495-fault-sweep-enchants.sql,,"fault sweep 26 Dec: haste only from a used up Brain Freeze, Hot Streak or Missile Barrage"
@@ -5720,7 +5720,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 852083,Stormbound Cleave,Rare,404543,teaches-ok,,unverified,,,430-review-batch111.sql,,review batch 111: awaiting in-game test
 1181360,Stormbound Instinct,Legendary,200141,standard,,working (audit),,,,,
 852056,Stormbound Shot,Rare,404516,teaches-ok,,unverified,,,433-review-batch113.sql,,review batch 113: teaches Stormbound Shot; 20% ranged attack power added after the build
-965500,Stormbringer,Legendary,1178526,standard,,working (audit),,,,,
+965500,Stormbringer,Legendary,1178526,standard,,unverified,,,015-runaway-procs.sql,,27 Dec: at most once every 4 sec (James)
 852099,Stormchaser,Rare,404559,teaches-ok,,working (audit),,,,,
 277607,Stormforged Edge,Epic,202388,standard,,unverified,,,542-modifier-copies.sql,,"27 Dec: also counts Energy Bolt, Fulmination"
 982875,Stormgarde,Epic,132627,standard,,unverified,,,433-review-batch113.sql; 542-modifier-copies.sql,,"review batch 113: now counts the elemental Shield Slams; 27 Dec: also counts Shield Strike, Thunder Slam, Loa's Assault, Arcane Slam, Shadow Slam, Burning Slam and 4 more"
