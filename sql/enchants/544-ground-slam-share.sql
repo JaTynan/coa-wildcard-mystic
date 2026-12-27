@@ -1,7 +1,7 @@
 -- Ground Slam (984201 and its ranks), which the Legendary Son of Gruul (984200) gives in place of Sundering: its text
--- promises 209.475% of attack and spell power on top of its base damage, and the server gave none. It hit for about
--- half of what Sundering does, so the Legendary made a build weaker (27 Dec 2026). Every rank has a row. Compound Shot's
--- share is code (patches/J9-compound-shot-share.ps1). Data only, live from the next patch night. Safe to run again.
+-- promises 209.475% of attack and spell power on top of its base damage, and the server gave none. On a geared hero it
+-- hit for about half of what Sundering does, so the Legendary made a build weaker (27 Dec 2026). Every rank has a row.
+-- Data only, live from the next patch night. Safe to run again.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_bonus_data', 984201),
