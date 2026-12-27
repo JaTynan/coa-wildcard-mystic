@@ -4261,7 +4261,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 276896,Grove Ranger's Agility,Epic,201357,standard,,working (audit),,,,,
 852308,Grove Shot,Rare,404768,teaches-ok,,working (audit),,,,,
 84699,Groveborn,Epic,1176222,standard,,unverified,,,501-cost-enchants.sql,,"26 Dec: nothing set it off, built; free ability seen on the test server"
-283922,Growing Corruption,Epic,202129,scripted,,unverified,,,542-modifier-copies.sql; patches/J7-wave-of-despair-corruption.ps1,,27 Dec: also counts Wave of Despair with a 6 sec Corruption (needs the build)
+283922,Growing Corruption,Epic,202129,scripted,,unverified,,,542-modifier-copies.sql; patches/J7-wave-of-despair-corruption.ps1; patches/J9-seed-corruption-short.ps1,,27 Dec: also counts Wave of Despair; its Corruption lasts 6 sec from both (needs the build)
 997116,Growing Earth,Epic,134103,standard,,unverified,,,520-promised-buffs-2.sql,,"26 Dec: ticks give stacks, Healing Wave and Healing Touch use them; three add both heals; measured on the test server"
 285727,Growing Earth,Epic,202275,standard,,unverified,,,508-level-growth.sql,,26 Dec: the heal over time follows its text (file 508); its trigger works (seen on the test server 26 Dec)
 84574,Grown in Darkness,Rare,1176157,standard,,unverified,,,501-cost-enchants.sql,,"26 Dec: never lowered a cost, built; right cost on the test server"

@@ -3041,6 +3041,7 @@ J3,138232,Phoenix Egg,,code,"place one egg, stand hurt beside it and leave it fo
 542,982875,Stormgarde,132627,data,"with Lightning Shield up: use Slam, then Loa's Assault more than 2 sec later",lightning strikes nearby enemies both times,
 542,272762,Wild Felfire,202937,data,with the enchant and Chaos Meteor: use Chaos Meteor on an enemy,you gain Wild Felfire when it lands,
 J7,283922,Growing Corruption,202129,code,with the talent: use Wave of Despair on a group; then put Corruption on one enemy yourself and use the wave again,every enemy hit has Corruption for 6 sec; the one you cursed yourself keeps its longer one,
+J9,283922,Growing Corruption,202129,code,with the talent: let Seed of Corruption explode on a group; then put Corruption on one enemy yourself and do it again,every enemy hit has Corruption for 6 sec; the one you cursed yourself keeps its longer one,
 542,273056,Stormbringer,,data,with the talent: hit a large group with an area spell again and again,lightning strikes at most twice a second,
 015,965500,Stormbringer,1178526,data,with the Legendary: hit a group again and again,the lightning strikes at most once every 4 sec,
 015,84512,Amal'thazad's Curse,1176112,data,with the Legendary: hit a group again and again,the Malediction comes at most once every 4 sec,
