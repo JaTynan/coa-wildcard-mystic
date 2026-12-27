@@ -102,8 +102,7 @@ function RunBatch([string] $name, [string[]] $lists, [datetime] $until) {
     $ErrorActionPreference = 'Continue'   # taskkill writes to stderr for a child that has just exited
     & taskkill.exe /PID $proc.Id /T /F 2>&1 | Out-Null
     $ErrorActionPreference = 'Stop'
-    StopTestServers
-    StopTestQueries
+    $script:stopped = @(StopTestServers) + @(StopTestQueries)   # said by the caller: output here would join the answer
     return $false
 }
 
@@ -309,13 +308,16 @@ try {
             foreach ($line in Python ($planner + @('--out', $plan, '--minutes', "$room"))) { Say "$line." }
             $lists += Join-Path $plan 'list.txt'
             $checks = $true
-        } catch { Say "no ability checks tonight: $($_.Exception.Message)" }
+        } catch {
+            Say "no ability checks tonight: $($_.Exception.Message)"
+            PostReport 'Reason: they could not be prepared; patch-night.log on the server says why.'
+        }
     }
 
     Say "running $($files.Count) fight test(s) on core $revision until $($deadline.ToString('HH:mm')) at the latest..."
     $firstUntil = if ($checks) { $deadline.AddMinutes(-7) } else { $deadline }
     $finished = RunBatch 'batch' $lists $firstUntil
-    if (-not $finished) { Say "stopped at the time limit ($([int] ((Get-Date) - $start).TotalMinutes) minutes); results are incomplete." }
+    if (-not $finished) { $script:stopped; Say "stopped at the time limit ($([int] ((Get-Date) - $start).TotalMinutes) minutes); results are incomplete." }
     if ($checks) {
         try {
             $report = Join-Path $nightly 'ability_report.py'
@@ -326,7 +328,7 @@ try {
             if ($doubts -and ($deadline - (Get-Date)).TotalMinutes -ge 6) {
                 $second = Join-Path $out 'abilities-again'
                 foreach ($line in Python ($planner + @('--out', $second, '--again'))) { Say "second look: $line." }
-                if (-not (RunBatch 'again' @(Join-Path $second 'list.txt') $deadline.AddMinutes(-1))) { Say 'the second look ran out of time.' }
+                if (-not (RunBatch 'again' @(Join-Path $second 'list.txt') $deadline.AddMinutes(-1))) { $script:stopped; Say 'the second look ran out of time.' }
             }
             $tag = Join-Path $core 'worldserver.patched-release.txt'
             $build = if (Test-Path $tag) { [IO.File]::ReadAllText($tag).Trim() } else { $revision }
@@ -335,7 +337,10 @@ try {
             if (Test-Path $again) { $finish += @('--again', $again) }
             foreach ($line in Python $finish) { Say "abilities: $line." }
             PostReport ''
-        } catch { Say "the ability checks could not be compared: $($_.Exception.Message)" }
+        } catch {
+            Say "the ability checks could not be compared: $($_.Exception.Message)"
+            PostReport 'Reason: the results could not be compared; patch-night.log on the server says why.'
+        }
     }
     StopTestServers
     StopTestQueries
