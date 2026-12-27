@@ -2,10 +2,10 @@
 Gameplay tests after patch night (proposed 25 Nov 2026).
 
 Runs this repository's gameplay scenarios (tests\gameplay\scenarios) and one short check for every ability, talent and
-Mystic Enchant (tests\gameplay\nightly, 28 Dec 2026) in a separate, throwaway world server, using
-the CoA core's own test harness (src\server\coa\CoAGameplayTest.cpp, runner apps\coa-gameplay-test). PatchNight.ps1
-calls it on the scheduled run only, after tonight's SQL fixes and before the live world starts, while no players
-are on (James: none expected from 3:30 to 5:30 am).
+Mystic Enchant that a patch touches, once a week for all of them (tests\gameplay\nightly, 28 Dec 2026), in a separate,
+throwaway world server, using the CoA core's own test harness (src\server\coa\CoAGameplayTest.cpp, runner
+apps\coa-gameplay-test). PatchNight.ps1 calls it on the scheduled run only, after tonight's SQL fixes and before the
+live world starts, while no players are on (James: none expected from 3:30 to 5:30 am).
 
 What it touches:
   - Reads the live world, auth and characters databases, and copies them into new coa_test_<id>_* databases,
@@ -324,7 +324,8 @@ try {
     if (-not $NoAbilityChecks) {
         try {
             # Starting a test server takes about 4 minutes: once for everything, once more for the second look, which
-            # with its report gets 8 minutes in all. Every piece that fits in the rest is tested.
+            # with its report gets 8 minutes in all. The pieces that a patch touches come first; once a week all of them
+            # are due, as many as fit.
             $room = [math]::Floor(($deadline - (Get-Date)).TotalMinutes - 12)
             if ($room -lt 3) { throw "only $room minutes left for them" }
             $world = [regex]::Match($worldText, '(?m)^\s*WorldDatabaseInfo\s*=\s*"([^"]*)"').Groups[1].Value.Split(';')
@@ -332,7 +333,11 @@ try {
             $login = @('--mysql', $mysql, '--login', $ini, '--world', $world[4])
             New-Item -ItemType Directory -Force -Path $state | Out-Null
             $planner = @((Join-Path $nightly 'ability_plan.py'), '--server', $Server, '--state', $state) + $login
-            foreach ($line in Python ($planner + @('--out', $plan, '--minutes', "$room"))) { Say "$line." }
+            $tag = Join-Path $core 'worldserver.patched-release.txt'
+            $build = if (Test-Path $tag) { [IO.File]::ReadAllText($tag).Trim() } else { $revision }
+            $tonight = @('--out', $plan, '--minutes', "$room", '--repo', $repository, '--build', $build,
+                         '--night', $start.ToString('yyyy-MM-dd HH:mm'))
+            foreach ($line in Python ($planner + $tonight)) { Say "$line." }
             $lists += Join-Path $plan 'list.txt'
             $checks = $true
         } catch {
@@ -359,10 +364,8 @@ try {
             }
             CleanUp   # before the comparison: nothing with a login may stay behind if patch night stops this script
             $cleaned = $true
-            $tag = Join-Path $core 'worldserver.patched-release.txt'
-            $build = if (Test-Path $tag) { [IO.File]::ReadAllText($tag).Trim() } else { $revision }
-            $finish = @($report, 'finish') + $common + @('--repo', $repository, '--night', $start.ToString('yyyy-MM-dd'),
-                        '--build', $build, '--tests', (Join-Path $out 'batch-output.txt'))
+            $finish = @($report, 'finish') + $common + @('--night', $start.ToString('yyyy-MM-dd'), '--build', $build,
+                        '--tests', (Join-Path $out 'batch-output.txt'), '--fights', $fightList)
             if (Test-Path $again) { $finish += @('--again', $again) }
             foreach ($line in Python $finish) { Say "abilities: $line." }
             PostReport ''
