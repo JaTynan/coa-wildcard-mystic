@@ -50,7 +50,7 @@ S1 spends about 60 talent points and takes every buff in the game. Wildcard at l
 
 | S1 | Ours | Note |
 |---|---|---|
-| Pure Shadow (Legendary) | Pure Shadow (977713) | Same idea: Shadow Bolt and Shadowburn stack it to 10, then Shadowfury calls Shadow Crash |
+| Pure Shadow (Legendary) | Pure Shadow (977713) | Same idea: Shadow Bolt and Shadowburn stack it to 3, then Shadowfury calls Shadow Crash |
 | Dusk till Dawn (Epic) | Dusk Till Dawn (1583583) | Ours: +10% Shadowburn per stack up to 5; at 3 or more, Shadowburn hits 2 extra targets and applies Corruption. S1's "hits one target three times" is not in our tooltip |
 | Mind Burn (Epic) | Mindburn (977859) | +25% Shadowburn and the Mind Blast reset; needs Darkness rank 3 |
 | Growing Corruption (Epic) | Growing Corruption (283922) | Seed's explosion applies Corruption |
