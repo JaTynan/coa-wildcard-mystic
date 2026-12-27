@@ -1132,7 +1132,7 @@ patch or the mechanic when there is a chance.
 
 ### Demonic Influence (965313, Legendary)
 
-**Status:** handled (PvE by its data, PvP part by patch 65)
+**Status:** repaired 27 Dec 2026 (file 550, patch K1); the pet buff against players is patch 65
 
 **Testing:** nothing recorded yet
 

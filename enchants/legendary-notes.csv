@@ -36,7 +36,7 @@ spell,verdict,assumptions,sources,decisions,tooltip_review
 1567585,handled by the core (checked 2026-11-16),AscensionMysticEnchantMechanics.cpp handles this copy (Treants heal).,our client spell data (Spell.dbc); core release 0.261108.95,,
 1572260,handled by the core (checked 2026-11-16),AscensionMysticEnchantMechanics.cpp handles this copy (Wrath in Cat Form from Predator's Swiftness).,our client spell data (Spell.dbc); core release 0.261108.95,,
 1143164,"changed, awaiting in-game test","Steady Shot already worked while moving through the aspect's own aura. Auto Shot needed a core change (patch 68). If the game client itself refuses Auto Shot while moving, the server cannot fix that; test it in game.",our client spell data (Spell.dbc); core Unit::CanCastSpellWhileMoving,James decided to leave Aspect of the Fox as it is. 2026-11-17 James: fix every known gap. (Earlier decision 2026-11-15: leave it as it is; reversed.),
-965313,"handled (PvE by its data, PvP part by patch 65)",,,,
+965313,"repaired 27 Dec 2026 (file 550, patch K1); the pet buff against players is patch 65",,,,
 1180220,,Fixed through its proc spell 1180221 (016-dead-triggers.sql).,,,
 1571327,,Fixed through its summon spell 1571328 (script shared with 965445).,,,
 81448,"changed, awaiting in-game test (through its shot 81449, #171)","Fixed through its transformed shot, Explosive Shot (Aimed) 81449: the two extra blasts 1 sec apart are scripted (020-quick-legendaries.sql part 2, #171); from review batch 98 (file 417 and patch 55) each blast hits once, not twice, and the 20% damage-taken part covers Explosive Shot too.",,,
