@@ -97,7 +97,7 @@ night, and only what those agree on is reported. Readings that vary by themselve
 are judged only after three nights, and then against the range seen so far. The report has:
 
 - **Stopped working**: it can't be cast or learned, adds nothing, or is gone from the data. It stays on the report until
-  it works again; after 14 nights the new state counts as meant.
+  it works again; after 14 nights the new state counts as meant. A piece that is gone from the data is named once.
 - **Changed, and we did not change it**: none of its spell ids is in a line of `sql/`, `patches/` or `client-patch/`
   that is new or gone since the last run.
 - A count of the pieces that changed because of our own updates. Details are in `report.md` on the server.
@@ -108,7 +108,8 @@ but not cast. Heroes fight one monster; other players, groups and dungeons are n
 
 Where it goes: `gameplay-tests\abilities` on the VM (`report.md`, and the history), lines in `patch-night.log`, and the
 GitHub issue "Nightly ability checks", whose text is always the last night's report. A comment is added only when
-something broke, changed without us, or the run was skipped. It uses the in-game bug reports' token
+there is something to look at: a piece broke or changed without us, a fight test newly fails, pieces moved and there was
+no time to test them again, or the run was skipped or gave few results. It uses the in-game bug reports' token
 (`signup-settings.json`); without one, nothing is posted.
 
 If the window is too short for all of them, as many run as fit at the last measured pace, the longest untested first.

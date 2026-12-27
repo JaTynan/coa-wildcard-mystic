@@ -317,7 +317,8 @@ def scenario(pieces, piece, skip=()):
             test.do("wait", ms=1600)
     test.do("learn", spell=11294)
     for ability in linked:
-        test.do("learn", spell=ability.id)
+        if f"learn {ability.id}" not in skip:
+            test.do("learn", spell=ability.id, label=f"learn {ability.id}")
     test.do("wait", ms=SETTLE)
     if passive:
         test.hero_values("without")

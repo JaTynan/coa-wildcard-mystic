@@ -131,6 +131,20 @@ class Nights(unittest.TestCase):
         self.assertIn("Still broken", self.night({"T11083": None}, {"T11083": None})["text"])
         self.assertIn("Working again", self.night({"T11083": {"piece on hero": 1}})["text"])
 
+    def test_piece_that_stops_without_a_second_look(self):
+        self.night({"T11083": {"piece on hero": 1}, "A25306": {"as is 25306 damage": 1500}})
+        lost = self.night({"T11083": None, "A25306": {"as is 25306 damage": 1500}})
+        self.assertTrue(lost["news"])
+        self.assertNotIn("Nothing broke", lost["text"])
+
+    def test_after_two_weeks_a_break_counts_as_meant(self):
+        fine = {"as is 25306 damage": 1500}
+        self.night({"T11083": {"piece on hero": 1}, "A25306": fine})
+        for _ in range(report.FORGIVEN + 4):
+            last = self.night({"T11083": None, "A25306": fine}, {"T11083": None})
+        self.assertFalse(last["news"])
+        self.assertEqual({}, self.doubts)
+
     def test_piece_that_never_could_be_learned(self):
         self.assertFalse(self.night({"T11083": None, "A25306": {"as is 25306 damage": 1500}})["news"])
         self.assertEqual({"T11083": ["learn piece"]}, json.loads((self.state / "skip.json").read_text("utf-8")))

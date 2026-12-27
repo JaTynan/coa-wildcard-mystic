@@ -224,9 +224,12 @@ def judge(options):
             doubts[key] = sorted(found)
     for key, stop in stopped.items():
         label = failing_label(options.plan, key, stop)
-        if key not in history and label and label not in skip.get(key, []):
+        if key not in history:
+            if not label or label in skip.get(key, []):
+                continue  # it can't be tested, and a second look won't change that
             skip.setdefault(key, []).append(label)  # it never could: test the piece without this reading
-        doubts[key] = [f"stopped: {stop['why']}"]
+        if key not in ongoing:
+            doubts[key] = [f"stopped: {stop['why']}"]
     times = sorted(path.stat().st_mtime for path in options.results.rglob("result.json"))
     if len(times) > 500:
         # Nine tenths of tonight's pace, measured without the runner's start: how many tests the next plan holds.
@@ -272,6 +275,8 @@ def finish(options):
                     breaks.append(f"**{about['name']}** ({about['kind']}, {about['spell']}): its test can't finish any "
                                   f"more ({stopped[key]['why']})")
                     ongoing[key] = {"since": options.night, "labels": {}, "text": breaks[-1]}
+                elif key not in ongoing:
+                    waiting.add(key)
             elif key in stopped and past is None:
                 seen.pop(key, None)
             continue
@@ -323,8 +328,11 @@ def finish(options):
         nights.append(options.night)
     for key in [k for k, entry in ongoing.items() if entry["since"] in nights and
                 len(nights) - 1 - nights.index(entry["since"]) >= FORGIVEN]:
-        for label in ongoing.pop(key)["labels"]:
-            history[key].pop(label, None)  # after this many nights the new state is taken as meant
+        labels = ongoing.pop(key)["labels"]  # after this many nights the new state is taken as meant
+        for label in labels:
+            history[key].pop(label, None)
+        if not labels:
+            history.pop(key)
     still = [f"{entry['text']}, since {entry['since']}" for entry in ongoing.values() if entry["since"] != options.night]
     tests = []
     if options.tests and options.tests.is_file():

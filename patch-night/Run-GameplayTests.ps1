@@ -273,9 +273,9 @@ try {
     $deadline = @($start.AddMinutes($BudgetMinutes), $limit) | Sort-Object | Select-Object -First 1
     if (($deadline - $start).TotalMinutes -lt 15) { Skip "less than 15 minutes left before $NotAfter" }
     $files = @(Get-ChildItem $Scenarios -Filter *.json -File -ErrorAction SilentlyContinue | Sort-Object Name)
-    if (-not $files.Count) { Skip "no scenarios in $Scenarios" }
+    if (-not $files.Count) { Skip 'there are no fight tests' }
     foreach ($needed in $exe, $config, $python, $mysql, $dump, $ini) {
-        if (-not (Test-Path $needed)) { Skip "missing $needed" }
+        if (-not (Test-Path $needed)) { Skip "missing $(Split-Path $needed -Leaf)" }
     }
     if (Get-Process worldserver -ErrorAction SilentlyContinue) { Skip 'a world server is running' }
     $freeGb = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB, 1)
