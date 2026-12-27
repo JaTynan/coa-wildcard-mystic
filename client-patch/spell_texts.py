@@ -1342,3 +1342,8 @@ TEXTS[283922] = {170: swap("Seed of Corruption's explosion applies Corruption to
                            'Wave of Despair does the same, for 6 sec.')}
 TEXTS[273056] = {170: swap('have a chance to unleash lightning,',
                            'have a chance, at most once every 0.5 sec, to unleash lightning,')}
+# Three Legendary enchants that went off on almost every hit (sql/enchants/015-runaway-procs.sql).
+TEXTS[965500] = {field: swap('spells have a chance to strike', 'spells have a chance, at most once every 4 sec, to strike')
+                 for field in (170, 187)}  # Stormbringer
+TEXTS[84512] = {170: swap('have a chance to call forth', 'have a chance, at most once every 4 sec, to call forth')}
+TEXTS[84508] = {170: swap('chance to exorcise your target,', 'chance, at most once every 2 sec, to exorcise your target,')}

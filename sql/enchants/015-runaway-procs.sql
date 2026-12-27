@@ -1,6 +1,8 @@
 -- Runaway procs (deep audit, 2026-11-15): Legendary enchant procs that fired on every hit with no ability filter and
 -- no internal cooldown, because Ascension keeps those rules in its own server database and the spell data has none.
 -- Part 1: spell_proc rows giving the cooldown (and chance) the tooltip states, or 0.1 sec where it states none (so one hit cannot set off a chain); the enchant still triggers its own spells.
+-- For balance (James, 27 Dec): Stormbringer 965500 and Amal'thazad's Curse 84512 once every 4 sec, Purification By Light
+-- 84508 once every 2 sec.
 -- Part 2: spell_proc rows that only let the named ability set the enchant off (one spell family).
 -- Part 3: the named abilities set the enchant off through spell_wcme_enchant_action (several families, or an
 -- extra condition); the enchant's own trigger effects are replaced by the spells each row casts (every listed
@@ -57,10 +59,10 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 (965503, 0, 0, 0, 0, 0, 65808, 1, 2, 0, 0, 0, 0, 33, 6000, 0),
 (84510, 0, 0, 0, 0, 0, 65808, 1, 2, 0, 0, 0, 0, 33, 4000, 0),
 (965504, 0, 0, 0, 0, 0, 65808, 1, 2, 0, 0, 0, 0, 33, 12000, 0),
-(84508, 0, 0, 0, 0, 0, 65808, 1, 2, 0, 0, 0, 0, 33, 100, 0),
-(965500, 0, 0, 0, 0, 0, 65808, 1, 2, 0, 0, 0, 0, 35, 100, 0),
+(84508, 0, 0, 0, 0, 0, 65808, 1, 2, 0, 0, 0, 0, 33, 2000, 0),
+(965500, 0, 0, 0, 0, 0, 65808, 1, 2, 0, 0, 0, 0, 35, 4000, 0),
 (84515, 0, 0, 0, 0, 0, 65808, 1, 2, 0, 0, 0, 0, 33, 100, 0),
-(84512, 0, 0, 0, 0, 0, 65808, 1, 2, 0, 0, 0, 0, 33, 100, 0),
+(84512, 0, 0, 0, 0, 0, 65808, 1, 2, 0, 0, 0, 0, 33, 4000, 0),
 (984448, 0, 9, 0, 2147483648, 576, 65808, 0, 1, 0, 0, 0, 0, 0, 0, 0),
 (1571129, 0, 8, 0, 33554432, 0, 87312, 0, 1, 0, 0, 0, 0, 0, 0, 0),
 (1573136, 0, 0, 0, 0, 0, 69904, 1, 2, 0, 0, 0, 0, 0, 0, 0),
