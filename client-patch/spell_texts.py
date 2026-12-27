@@ -1197,7 +1197,9 @@ TEXTS.update({spell: {col: swap('$278407m1+$278407ppl1', f'${hit}m1+${hit}ppl1')
 # Their text gave every tick the share of the whole channel.
 TEXTS.update({spell: {170: swap('$sp*1.44+$ap*0.93', '$sp*0.144+$ap*0.093')}
     for spell in (902186, *range(902205, 902210))})  # Beam of Hatred
-TEXTS[984513] = {170: swap('0.7475*$AP+1.15*$SP*5', '0.1495*$AP+0.23*$SP')}  # Ray of Frost
+# Ray of Frost: the text read the number of the slow, not of the damage.
+TEXTS[984513] = {170: swap_all(('0.7475*$AP+1.15*$SP*5', '0.1495*$AP+0.23*$SP'),
+                               ('$984514m1+$984514ppl1', '$984514m3+$984514ppl3'))}
 TEXTS[84675] = {170: swap('have a chance', 'have a 15% chance')}  # Enforcer
 # Viper Sting deals no damage: these raise the mana it drains.
 TEXTS[90496] = {170: 'Your Viper Sting drains 2% more mana.'}
@@ -1364,3 +1366,13 @@ TEXTS[965500] = {field: swap('spells have a chance to strike', 'spells have a ch
                  for field in (170, 187)}  # Stormbringer
 TEXTS[84512] = {170: swap('have a chance to call forth', 'have a chance, at most once every 4 sec, to call forth')}
 TEXTS[84508] = {170: swap('chance to exorcise your target,', 'chance, at most once every 2 sec, to exorcise your target,')}
+# Texts that the last comparison with the server found wrong (27 Dec 2026): each read the wrong part of its spell, or
+# counted one level of growth too many.
+TEXTS.update({spell: {170: swap_all(('dealing ${($m1)', 'dealing ${($m2+$ppl2)'),
+                                    ('additional ${($m1)', 'additional ${($1590293m1+$1590293ppl1)'))}
+              for spell in (1590292, 1590294, 1590295, 1590296)})  # Chaos Burn
+TEXTS[982726] = {170: swap('causing $s1 Frost damage', 'causing $s2 Frost damage')}  # Hydricles
+TEXTS[283449] = {170: swap('$PL*3+$283450m1', '($PL-1)*3+$283450m1')}  # Scattered Burst
+TEXTS[1588893] = {170: swap('$PL*1.5+$1588894m2', '$1588894ppl2+$1588894m2')}  # Shredding Shot
+# A helper's text that still named old shares (Divine Missiles, one missile).
+TEXTS.update({spell: {170: swap('$ap*0.0835673+$sp*0.128565', '$ap*0.117+$sp*0.18')} for spell in range(275448, 275461)})
