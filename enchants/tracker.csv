@@ -744,7 +744,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 278530,Say Your Prayers,Epic,202521,needs-code,proc on a placeholder,working (audit),,,,,"27 Dec: works in code; it comes as the talent, its scroll is not rolled"
 1316944,Sharpened Claws,Rare,1013752,needs-code,proc on a placeholder,working (audit),,,455-review-batch135.sql,,"review batch 135: review batch 135: checked, works"
 81181,Shooting Stars,Epic,1175957,needs-code,proc on a placeholder,unverified,,,499-hidden-enchants.sql,,"26 Dec: effect seen on the test server; scrolls can give it (file 499), not in game"
-984200,Son of Gruul,Legendary,200018,needs-code,proc on a placeholder,working (audit),,,,,"27 Dec: data and code read, no fault found; its effect not seen in a test"
+984200,Son of Gruul,Legendary,200018,needs-code,proc on a placeholder,unverified,,,544-ground-slam-share.sql,,"27 Dec: data and code read, no fault found; its effect not seen in a test; 27 Dec: Ground Slam takes the 209% of attack and spell power of its text; it had none and hit for half of Sundering in gear (seen on the test server)"
 983110,Swashbuckler: Bloodsail,Epic,132647,needs-code,proc on a placeholder,working (audit),,,,,"27 Dec: data and code read, no fault found; its effect not seen in a test"
 285111,Swashbuckler: Bloodsail,Epic,202197,needs-code,proc on a placeholder,unverified,review batch 90: every finishing move counts (next build),,408-review-batch90.sql; patches/55-talent-fixes.ps1,,
 997127,Swashbuckler: Bloodsail Captain,Legendary,134877,needs-code,proc on a placeholder,working (audit),,,,,27 Dec: its effect was seen on the test server (sweep of 26 Dec); no fault found
