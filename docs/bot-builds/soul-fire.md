@@ -20,7 +20,7 @@ the Plague Caster.
 - **Destructive Bargain** (talent): destruction spells give damage and haste but raise spell costs with each cast. Mana
   is the build's problem (S1, S2).
 - **Elemental Focus / Elemental Fury**: crits give clearcasting, cutting spell cost; S1 calls them mandatory for mana.
-- **Backdraft**: 30% haste after Shadowburn, Mind Blast or Twilight Shock; S1 says mandatory. When it runs out, cast
+- **Backdraft**: 15% faster casts after Shadowburn, Mind Blast or Twilight Shock; S1 says mandatory. When it runs out, cast
   one of those again.
 - **Gul'dan's Chosen**: a random proc from Soul Fire; for 10 seconds Backdraft and Molten Core are not used up. A burst
   window.
