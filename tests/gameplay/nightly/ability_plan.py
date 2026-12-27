@@ -4,7 +4,10 @@ The pieces come from the server's own DBC files, so a new piece is tested withou
 only takes readings (the runner's "snapshot" steps); nothing in it can fail a night by itself. ability_report.py
 compares the readings with earlier nights. See tests/gameplay/README.md, "Nightly ability checks".
 
-  python ability_plan.py --dbc <folder> --state <folder> --out <folder> [--minutes N] [--again]
+  python ability_plan.py --dbc <folder> --state <folder> --out <folder> [--minutes N --repo <repository> --night 2026-12-28
+                         --build <tag> | --again]
+
+With --repo only the pieces that need a test tonight are written (ability_scope.py); without it, all of them.
 
 The state folder is ability_report.py's: which pieces were tested when, which readings a piece can't give (skip.json)
 and which pieces need a second look tonight (doubts.json).
@@ -20,6 +23,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "launcher" / "tooltips"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ability_scope  # noqa: E402
 import build_spell_data  # noqa: E402
 import sim_data  # noqa: E402
 import wildcard_planner as planner  # noqa: E402
@@ -125,16 +130,19 @@ class Pieces:
         self.casts = sim_data.cast_times(dbc)
         chains = sim_data.rank_chains(dbc)
         self.list, self.abilities, talents = [], [], set()
+        self.ranks = {}  # the spell that is tested -> every rank of it: our files often name another rank
         for entry in planner.pool(dbc):
             if entry["talent"]:
                 spell = entry["spells"][-1]
                 talents.add(spell)
+                self.ranks[spell] = entry["spells"]
                 self.list.append({"key": f"T{spell}", "kind": "talent", "name": entry["name"], "spell": spell})
                 continue
             ranks = chains.get(entry["spells"][0], entry["spells"])
             ranks = ranks if len(ranks) >= len(entry["spells"]) else entry["spells"]
             best = sim_data.rank_at_level(self.spells, ranks)
             if best:
+                self.ranks[best.id] = sorted({*ranks, *entry["spells"]})
                 self.list.append({"key": f"A{best.id}", "kind": "ability", "name": entry["name"], "spell": best.id})
                 self.abilities.append((entry["name"], best))
         for spell, name in enchants(dbc, self.spells, talents).items():
@@ -174,6 +182,31 @@ class Pieces:
             other = spell.row[tips.C_TRIGGER + i]
             if spell.row[tips.C_EFFECT + i] and other and self.spells.get(other) and other not in found:
                 found.append(other)
+        return found
+
+    def partners(self, piece):
+        """The abilities its test uses."""
+        spell = self.spells.get(piece["spell"])
+        passive = bool(spell.row[tips.C_ATTR] & sim_data.PASSIVE) or piece["kind"] != "ability"
+        return passive, self.linked(spell) if passive else [spell]
+
+    def ids(self, piece):
+        """Every spell whose change can show in its test: itself and its partners in every rank, what those trigger, and
+        what their texts take numbers from."""
+        found = set()
+        for spell in [self.spells.get(piece["spell"]), *self.partners(piece)[1]]:
+            found.update([spell.id], self.ranks.get(spell.id, ()), self.triggered(spell),
+                         map(int, re.findall(r"\$(\d{3,8})[a-zA-Z]", spell.description or "")))
+        return found
+
+    def fingerprints(self):
+        """{spell id: a checksum of its numbers}; texts are left out."""
+        found = {}
+        for row in self.spells.dbc.rows():
+            found[str(row[0])] = ability_scope.crc(row[:tips.C_NAME] + row[tips.C_TOOLTIP + 17:])
+        for spell, line in self.spells.rows.items():
+            values = line.split("\t")
+            found[str(spell)] = ability_scope.crc(values[:tips.C_NAME] + values[tips.C_TOOLTIP + 17:])
         return found
 
 
@@ -288,8 +321,7 @@ class Test:
 def scenario(pieces, piece, skip=()):
     """The test, and what ability_report.py needs to put it into words."""
     spell = pieces.spells.get(piece["spell"])
-    passive = bool(spell.row[tips.C_ATTR] & sim_data.PASSIVE) or piece["kind"] != "ability"
-    linked = pieces.linked(spell) if passive else [spell]
+    passive, linked = pieces.partners(piece)
     lead = linked[0] if linked else spell
     kit = weapons(lead)
     if passive and kit == "two-hander":
@@ -348,8 +380,7 @@ def scenario(pieces, piece, skip=()):
     # The runner wants at least one assertion; this one only says that the test got to its end.
     test.do("assert", metric="health", min=0, label="reached the end")
     about = {**piece, "linked": {s.id: s.name for s in linked if s.id != spell.id},
-             "ids": sorted({spell.id, *(s.id for s in linked), *(t for s in [spell, *linked]
-                                                                for t in pieces.triggered(s))})}
+             "ids": sorted(pieces.ids(piece))}
     return about, {
             "schema": 1, "name": f"{piece['key']} {piece['name']}", "timeout_ms": 240000,
             "players": [{"id": "hero", "race": 1, "class": 10, "level": LEVEL, "spell_hit_rating": 5000, "melee_hit_rating": 5000,
@@ -369,18 +400,31 @@ def main():
     parser.add_argument("--world")
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--minutes", type=float, help="as many pieces as fit, the longest untested first")
+    parser.add_argument("--repo", type=Path, help="this repository: test only what its changes call for")
+    parser.add_argument("--night", default="")
+    parser.add_argument("--build", default="", help="the installed server build's tag")
     parser.add_argument("--again", action="store_true", help="only the pieces in doubts.json, three times each")
     options = parser.parse_args()
     pieces = Pieces(options.dbc or build_spell_data.dbc_folder(options.server), spell_table(options.mysql, options.login, options.world) if options.mysql else "")
     skip = load(options.state / "skip.json", {})
-    chosen = pieces.list
+    chosen, why = pieces.list, {"called": 0, "weekly": len(pieces.list)}
     if options.again:
         doubts = load(options.state / "doubts.json", {})
         chosen = [piece for piece in chosen if piece["key"] in doubts]
-    elif options.minutes:
-        most = int(options.minutes * 60 * load(options.state / "rate.json", 5))  # tests a second; 5 until measured
-        seen = load(options.state / "seen.json", {})
-        chosen = sorted(chosen, key=lambda piece: seen.get(piece["key"], ""))[:most]
+    elif options.repo:
+        try:
+            plans = ability_scope.planned()
+        except Exception as error:  # GitHub is a help here, not a need
+            print(f"open pull requests not read: {type(error).__name__}")
+            plans = None
+        scope = ability_scope.update(options.state, options.repo, options.night, options.build, pieces.fingerprints(), plans)
+        called, weekly = ability_scope.due(chosen, pieces.ids, scope, load(options.state / "seen.json", {}),
+                                           load(options.state / "broken.json", {}))
+        chosen = called + weekly
+        why = {"called": len(called), "weekly": len(weekly)}
+    if options.minutes:
+        chosen = chosen[:int(options.minutes * 60 * load(options.state / "rate.json", 5))]  # tests a second; 5 until measured
+        why["left"] = why["called"] + why["weekly"] - len(chosen)
     cases = options.out / "cases"
     cases.mkdir(parents=True)
     index, files = {}, []
@@ -391,9 +435,10 @@ def main():
             path = cases / f"{piece['key']}{'-' + str(copy) if copy else ''}.json"
             path.write_text(json.dumps(test, separators=(",", ":")), "utf-8")
             files.append(str(path.resolve()))
-    (options.out / "index.json").write_text(json.dumps({"all": [p["key"] for p in pieces.list], "pieces": index}), "utf-8")
+    (options.out / "index.json").write_text(json.dumps({"all": [p["key"] for p in pieces.list], "pieces": index, "why": why}), "utf-8")
     (options.out / "list.txt").write_text("\n".join(files) + "\n", "utf-8")
-    print(f"{len(files)} checks written for {len(chosen)} of {len(pieces.list)} pieces")
+    print(f"{len(files)} checks written for {len(chosen)} of {len(pieces.list)} pieces"
+          + ("" if options.again else f" ({why['called']} called for by a change, {why['weekly']} for the weekly round)"))
 
 
 def load(path, default):

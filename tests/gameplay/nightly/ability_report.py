@@ -2,7 +2,8 @@
 
   python ability_report.py judge  --plan <folder> --results <folder> --state <folder>
   python ability_report.py finish --plan <folder> --results <folder> --state <folder> [--again <results folder>]
-                                  --repo <repository> --night 2026-12-28 [--build <tag>] [--tests batch-output.txt]
+                                  --night 2026-12-28 [--build <tag>] [--tests batch-output.txt]
+                                  [--fights fight-tests.txt]
   python ability_report.py post   --state <folder> --settings signup-settings.json [--skipped "why"]
 
 "judge" lists the pieces whose readings moved (doubts.json); they are tested three more times the same night. "finish"
@@ -17,12 +18,14 @@ import sys
 import urllib.request
 from pathlib import Path
 
-NEW, FORGIVEN = 3, 14  # nights seen before a reading that varies by itself is judged; nights a break stays on the report
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ability_scope  # noqa: E402
+
+NEW, FORGIVEN = 3, 14  # tests seen before a reading that varies by itself is judged; nights a break stays on the report
 SHOWN = 25
 ISSUE_TITLE, ISSUE_LABEL = "Nightly ability checks", "nightly checks"
 VARIES = re.compile(r"\(rolled\)|^fight (damage|healing|cooldown started)$")
 COUNTS = re.compile(r"set off|^piece gave|^fight (casts|summoned|aura on \w+)$|^piece on hero$")
-SOURCES = ("sql", "patches", "client-patch")
 
 
 def load(path, default):
@@ -134,27 +137,6 @@ def remember(past, label, value):
     past[label] = [old[0] + 1, value, min(old[2], value), max(old[3], value)] if old else [1, value, value, value]
 
 
-# ---- what we changed ourselves ----------------------------------------------------------------------------------
-
-def source_lines(repo):
-    lines = set()
-    for folder in SOURCES:
-        for path in sorted((Path(repo) / folder).rglob("*")):
-            if path.suffix in (".sql", ".ps1", ".py", ".patch", ".csv", ".json"):
-                lines.update(line.strip() for line in path.read_text("utf-8", "replace").splitlines()
-                             if re.search(r"\d{3}", line))
-    return lines
-
-
-def own_changes(repo, state):
-    """Spell ids in the SQL and patch lines added or taken away since the last run; None on the first run."""
-    path = state / "source.txt.gz"
-    now = source_lines(repo)
-    before = set(gzip.decompress(path.read_bytes()).decode("utf-8").split("\n")) if path.is_file() else None
-    path.write_bytes(gzip.compress("\n".join(sorted(now)).encode("utf-8"), 5))
-    return None if before is None else {int(n) for line in now ^ before for n in re.findall(r"(?<![\d.])\d{3,8}(?![\d.])", line)}
-
-
 # ---- words ------------------------------------------------------------------------------------------------------
 
 def number(value):
@@ -246,7 +228,7 @@ def finish(options):
     first = not history
     done, stopped = results(options.results, plan)
     again, again_stopped = results(options.again, plan) if options.again else ({}, {})
-    ours = own_changes(options.repo, state)
+    scope, before = load(state / "scope.json", {"ours": {}}), dict(seen)
     breaks, drifts, explained, mended, followed, unsure = [], [], [], [], [], 0
     moved_abilities, waiting = set(), set()
 
@@ -258,7 +240,7 @@ def finish(options):
         elif not is_break and under <= moved_abilities:
             followed.append(line(about, found))
             return
-        touched = ours is not None and any(spell in ours for spell in about["ids"])
+        touched = ability_scope.changed(about["ids"], before.get(key, ""), scope["ours"])
         text = line(about, found) if found else ""
         (breaks if is_break else explained if touched else drifts).append(text + (" (we changed this)" if touched and is_break else ""))
 
@@ -318,13 +300,21 @@ def finish(options):
                 past.pop(label)
             remember(past, label, value)
 
+    for key in waiting:  # not judged yet, so not tested yet: it stays due, and what we changed stays remembered
+        if key in before:
+            seen[key] = before[key]
+        else:
+            seen.pop(key, None)
+    planned, why = len(plan["pieces"]), plan["why"]
+    # A few pieces may all stop because they are broken. Many that stop, or no answer at all, mean that the run failed.
+    short = (len(done) if planned >= 50 else len(done) + len(stopped)) < planned / 2
     names = {**load(state / "names.json", {}),
              **{key: f"**{about['name']}** ({about['kind']}, {about['spell']})" for key, about in plan["pieces"].items()}}
     for key in set(history) - set(plan["all"]):
         breaks.append(f"{names.get(key, key)}: it is gone from the server's data")
         history.pop(key), seen.pop(key, None), skip.pop(key, None), ongoing.pop(key, None), names.pop(key, None)
     nights = load(state / "nights.json", [])
-    if options.night not in nights and done:
+    if options.night not in nights and not short:
         nights.append(options.night)
     for key in [k for k, entry in ongoing.items() if entry["since"] in nights and
                 len(nights) - 1 - nights.index(entry["since"]) >= FORGIVEN]:
@@ -334,27 +324,38 @@ def finish(options):
         if not labels:
             history.pop(key)
     still = [f"{entry['text']}, since {entry['since']}" for entry in ongoing.values() if entry["since"] != options.night]
-    tests = []
+    tests, missing = [], set()
     if options.tests and options.tests.is_file():
         text = options.tests.read_text("utf-8", "replace")
         tests = sorted(set(re.findall(r"^FAIL\s+\S*?:?(wcme-[\w-]+)", text, re.M)))
+        if options.fights:  # the runner starts with the longest tests, so a run that is cut off misses the short ones
+            wanted = re.findall(r"(wcme-[\w-]+)\.json", options.fights.read_text("utf-8-sig"))
+            missing = set(wanted) - set(re.findall(r"^(?:PASS|FAIL)\s+\S*?:?(wcme-[\w-]+)", text, re.M))
     ran = len(done)
-    head = [f"Night of {options.night}: {ran:,} of {len(plan['all']):,} abilities, talents and enchants tested"
-            + (f" on server build {options.build}" if options.build else "") + "."]
-    short = ran < len(plan["pieces"]) / 2
+    on = f" on server build {options.build}" if options.build else ""
+    if why["weekly"]:
+        head = [f"Night of {options.night}, weekly round over everything: {ran:,} of {len(plan['all']):,} abilities, "
+                f"talents and enchants tested{on}."]
+    elif planned:
+        head = [f"Night of {options.night}: {ran:,} abilities, talents and enchants tested{on}, the ones that a patch "
+                f"touches or that need another look."]
+    else:
+        head = [f"Night of {options.night}: no patch touched an ability, talent or enchant, so only the fight tests ran{on}."]
     if short:
         head.append("Most of the checks gave no result, so this report says little. The run itself needs a look: "
                     "patch-night.log on the server.")
     elif first:
         head.append("This was the first night, so there was nothing to compare with yet.")
-    elif not breaks and not drifts and not tests and not waiting:
+    elif planned and not breaks and not drifts and not tests and not waiting and not missing:
         head.append("Nothing broke, and nothing changed that we did not change ourselves.")
     if waiting:
         head.append(f"{len(waiting):,} pieces moved, but there was no time to test them again. They come back next night.")
-    if ran < len(plan["pieces"]):
-        head.append(f"{len(plan['pieces']) - ran:,} planned tests did not finish.")
-    if len(plan["pieces"]) < len(plan["all"]):
-        head.append("The rest did not fit in tonight's window; they come first next time.")
+    if ran < planned:
+        head.append(f"{planned - ran:,} planned tests did not finish.")
+    if missing:
+        head.append(f"{len(missing)} fight tests did not finish: {', '.join(sorted(missing))}.")
+    if why.get("left"):
+        head.append(f"{why['left']:,} did not fit in tonight's window; they come next night.")
     report = "\n".join(head) + "\n"
     report += section("Stopped working", breaks) + section("Changed, and we did not change it", drifts)
     report += section("Fight tests that failed", tests) + section("Still broken from earlier nights", still)
@@ -374,7 +375,7 @@ def finish(options):
     save(state / "skip.json", skip)
     save(state / "broken.json", ongoing)
     save(state / "nights.json", nights[-60:])
-    news = bool(short or waiting or breaks or drifts or set(tests) - set(old.get("tests", [])))
+    news = bool(short or waiting or missing or breaks or drifts or set(tests) - set(old.get("tests", [])))
     save(state / "report.json", {"night": options.night, "news": news, "tests": tests, "text": report})
     (state / "report.md").write_text(full, "utf-8")
     print(f"{ran} tested, {len(breaks)} stopped working, {len(drifts)} changed without our doing, "
@@ -433,7 +434,7 @@ def post(options, call=github):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("judge", "finish", "post"))
-    for name in ("plan", "results", "again", "state", "repo", "tests", "settings"):
+    for name in ("plan", "results", "again", "state", "tests", "fights", "settings"):
         parser.add_argument(f"--{name}", type=Path)
     for name in ("night", "build", "skipped"):
         parser.add_argument(f"--{name}", default="")

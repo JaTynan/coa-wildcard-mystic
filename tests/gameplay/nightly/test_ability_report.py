@@ -8,13 +8,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ability_report as report  # noqa: E402
+import ability_scope as scope  # noqa: E402
 
 FIREBALL = {"key": "A25306", "kind": "ability", "name": "Fireball", "spell": 25306, "linked": {}, "ids": [25306]}
 TALENT = {"key": "T11083", "kind": "talent", "name": "Fire Power", "spell": 11083, "linked": {"25306": "Fireball"},
           "ids": [11083, 25306]}
 
 
-class Nights(unittest.TestCase):
+class Case(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -23,15 +24,18 @@ class Nights(unittest.TestCase):
         self.state.mkdir()
         (self.repo / "sql").mkdir(parents=True)
         self.source("SELECT 1000;")
-        self.day = 0
+        self.day, self.build, self.rows, self.plans = 0, "wcme-server-0.1-build1", {"25306": 1}, set()
+        self.tests = self.fights = None
+        self.why = {"called": 0, "weekly": 2}
 
     def source(self, text):
         (self.repo / "sql" / "a.sql").write_text(text, "utf-8")
 
-    def folder(self, name, pieces, runs):
+    def folder(self, name, pieces, planned, runs):
         plan, results = self.root / f"{name}-plan", self.root / f"{name}-results"
         (plan / "cases").mkdir(parents=True)
-        (plan / "index.json").write_text(json.dumps({"all": list(pieces), "pieces": pieces}), "utf-8")
+        (plan / "index.json").write_text(json.dumps({"all": list(pieces), "why": self.why, "pieces": {
+            key: about for key, about in pieces.items() if planned is None or key in planned}}), "utf-8")
         for key, copies in runs.items():
             for i, values in enumerate(copies):
                 steps = [{"action": "snapshot", "label": label, "actual": str(value)}
@@ -43,21 +47,24 @@ class Nights(unittest.TestCase):
                      "status": "failed" if values is None else "passed"}), "utf-8")
         return plan, results
 
-    def night(self, runs, again=None, pieces=None):
+    def night(self, runs, again=None, pieces=None, planned=None):
         """One night; runs = {key: readings}, again = {key: readings of the second look}. Returns the report."""
         self.day += 1
         pieces = pieces or {"A25306": FIREBALL, "T11083": TALENT}
         pieces = {key: about for key, about in pieces.items()}
-        plan, results = self.folder(f"n{self.day}", pieces, {key: [values] for key, values in runs.items()})
-        options = argparse.Namespace(plan=plan, results=results, state=self.state, repo=self.repo, tests=None, build="",
+        plan, results = self.folder(f"n{self.day}", pieces, planned, {key: [values] for key, values in runs.items()})
+        options = argparse.Namespace(plan=plan, results=results, state=self.state, tests=self.tests, fights=self.fights, build="",
                                      night=f"2026-12-{self.day:02}", again=None)
+        scope.update(self.state, self.repo, options.night, self.build, self.rows, self.plans)
         report.judge(options)
         self.doubts = json.loads((self.state / "doubts.json").read_text("utf-8"))
         if again:
-            options.again = self.folder(f"again{self.day}", pieces, {key: [v] * 3 for key, v in again.items()})[1]
+            options.again = self.folder(f"again{self.day}", pieces, planned, {key: [v] * 3 for key, v in again.items()})[1]
         report.finish(options)
         return json.loads((self.state / "report.json").read_text("utf-8"))
 
+
+class Nights(Case):
     def test_quiet_night(self):
         self.assertIn("first night", self.night({"A25306": {"as is 25306 damage": 1500}})["text"])
         quiet = self.night({"A25306": {"as is 25306 damage": 1500}})
@@ -69,6 +76,17 @@ class Nights(unittest.TestCase):
         empty = self.night({})
         self.assertTrue(empty["news"])
         self.assertNotIn("Nothing broke", empty["text"])
+
+    def test_a_fight_test_that_did_not_finish_is_named(self):
+        fine = {"A25306": {"as is 25306 damage": 1500}, "T11083": {"piece on hero": 1}}
+        self.night(fine)
+        self.tests, self.fights = self.root / "output.txt", self.root / "fights.txt"
+        self.tests.write_text("PASS exploratory:wcme-a 1.0\nPASS exploratory:a25306 1.0\n", "utf-8")
+        self.fights.write_text("C:\\x\\wcme-a.json\r\nC:\\x\\wcme-b-c.json\r\n", "utf-8")
+        cut = self.night(fine)
+        self.assertTrue(cut["news"])
+        self.assertIn("1 fight tests did not finish: wcme-b-c.", cut["text"])
+        self.assertNotIn("Nothing broke", cut["text"])
 
     def test_change_needs_the_second_look(self):
         self.night({"A25306": {"as is 25306 damage": 1500}})
@@ -168,6 +186,115 @@ class Nights(unittest.TestCase):
             path.rename(path.with_name("old-" + path.name))
         self.night({"A25306": {"as is 25306 damage": 1500}})
         self.assertEqual(1, len(json.loads((self.state / "nights.json").read_text("utf-8"))))
+
+
+class Scope(Case):
+    """Which pieces are due after a change."""
+    READ = {"A25306": {"as is 25306 damage": 1500}, "T11083": {"piece on hero": 1}}
+
+    def due(self):
+        notes = scope.update(self.state, self.repo, f"2026-12-{self.day + 1:02}", self.build, self.rows, self.plans)
+        load = lambda name: report.load(self.state / name, {})  # noqa: E731
+        return [[piece["key"] for piece in part] for part in
+                scope.due([FIREBALL, TALENT], lambda piece: piece["ids"], notes, load("seen.json"), load("broken.json"))]
+
+    def test_nothing_changed(self):
+        self.night(self.READ)
+        self.assertEqual([[], []], self.due())
+
+    def test_our_change_calls_for_the_piece_and_what_works_on_it(self):
+        self.night(self.READ)
+        self.source("SELECT 1000;\nUPDATE x SET y = 1 WHERE id = 25306;")
+        self.assertEqual([["A25306", "T11083"], []], self.due())
+        self.night(self.READ)
+        self.assertEqual([[], []], self.due())
+        self.source("SELECT 1000;\nUPDATE x SET y = 1 WHERE id = 25306;\nSELECT 11083;")
+        self.assertEqual([["T11083"], []], self.due())
+
+    def test_a_change_waits_for_a_night_that_was_skipped(self):
+        self.night(self.READ)
+        self.source("SELECT 25306;")
+        self.due()
+        self.day += 3
+        self.assertEqual([["A25306", "T11083"], []], self.due())
+
+    def test_code_is_tested_again_with_the_next_build(self):
+        self.night(self.READ)
+        (self.repo / "patches").mkdir()
+        (self.repo / "patches" / "K9.ps1").write_text("case 11083:", "utf-8")
+        self.assertEqual([["T11083"], []], self.due())
+        self.night(self.READ)
+        self.assertEqual([[], []], self.due())
+        self.build = "wcme-server-0.1-build2"
+        self.assertEqual([["T11083"], []], self.due())
+        half = {**self.READ, "T11083": {"piece on hero": 0}}
+        self.assertIn("(we changed this)", self.night(half, {"T11083": half["T11083"]})["text"])
+
+    def test_changed_data_that_we_did_not_name(self):
+        self.night(self.READ)
+        self.rows = {"25306": 2}
+        self.assertEqual([["A25306", "T11083"], []], self.due())
+        weaker = {"A25306": {"as is 25306 damage": 1200}}
+        self.assertIn("did not change it (1)", self.night({**self.READ, **weaker}, weaker)["text"])
+
+    def test_our_change_that_reaches_the_data_later(self):
+        self.night(self.READ)
+        self.source("SELECT 25306;")
+        self.night(self.READ)
+        self.rows = {"25306": 2}
+        weaker = {"A25306": {"as is 25306 damage": 1200}}
+        text = self.night({**self.READ, **weaker}, weaker)["text"]
+        self.assertIn("1 more changed because of our own updates", text)
+
+    def test_an_open_pull_request_calls_once(self):
+        self.night(self.READ)
+        self.plans = {11083}
+        self.assertEqual([["T11083"], []], self.due())
+        self.night(self.READ)
+        self.assertEqual([[], []], self.due())
+
+    def test_weekly_round_and_new_core_release(self):
+        self.night(self.READ)
+        self.day = 6
+        self.assertEqual([[], []], self.due())
+        self.day = 7
+        self.assertEqual([[], ["A25306", "T11083"]], self.due())
+        self.night({"A25306": self.READ["A25306"]})
+        self.assertEqual([[], ["T11083"]], self.due())  # what did not fit comes the night after
+        self.night(self.READ)
+        self.assertEqual([[], []], self.due())
+        self.build = "wcme-server-0.2-build9"
+        self.assertEqual([[], ["A25306", "T11083"]], self.due())
+
+    def test_our_change_is_remembered_until_it_was_tested_again(self):
+        self.night(self.READ)
+        self.source("SELECT 25306;")
+        weaker = {**self.READ, "A25306": {"as is 25306 damage": 1200}}
+        self.assertIn("no time to test", self.night(weaker)["text"])
+        self.assertEqual("A25306", self.due()[0][0])
+        self.assertIn("because of our own updates", self.night(weaker, {"A25306": weaker["A25306"]})["text"])
+
+    def test_broken_pieces_stay_due(self):
+        self.night(self.READ)
+        off = {"T11083": {"piece on hero": 0}}
+        self.night({**self.READ, **off}, off)
+        self.assertEqual([["T11083"], []], self.due())
+
+    def test_a_night_without_changes_is_quiet(self):
+        self.night(self.READ)
+        self.why = {"called": 0, "weekly": 0}
+        quiet = self.night({}, planned=[])
+        self.assertFalse(quiet["news"])
+        self.assertIn("no patch touched an ability", quiet["text"])
+
+    def test_pull_requests_give_numbers_of_our_own_branches_only(self):
+        ours, other = {"repo": {"full_name": scope.REPO}}, {"repo": {"full_name": "someone/copy"}}
+        files = {"pulls/1/files": [{"filename": "sql/a.sql", "patch": "@@ -1,2 +3 @@\n 11111\n+22222\n-33333"},
+                                   {"filename": "docs/a.md", "patch": "+44444"}],
+                 "pulls/2/files": [{"filename": "sql/a.sql", "patch": "+55555"}]}
+        call = lambda path: files.get(path.split("?")[0]) or [  # noqa: E731
+            {"number": 1, "head": ours}, {"number": 2, "head": other}, {"number": 3, "head": {"repo": None}}]
+        self.assertEqual({22222, 33333}, scope.planned(call))
 
 
 class Posting(unittest.TestCase):

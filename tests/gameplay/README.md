@@ -83,6 +83,19 @@ live world is stopped.
 server. Nothing is listed by hand: `ability_plan.py` reads the server's own DBC files and `spell_dbc` table each
 night, so a new piece is tested the night it goes live.
 
+Which pieces run on a night (James, 28 Dec 2026: only what we patch or plan to patch, and everything once a week).
+`ability_scope.py` picks:
+
+- what our changes name: a spell id in a line of `sql/`, `patches/` or `client-patch/` that is new or gone since the
+  piece's own last test. An id counts for every piece whose test it can reach: the piece itself in any rank, the
+  abilities it works on, what those trigger, and the spells their texts take numbers from;
+- pieces whose spell data on the server changed, whoever changed it;
+- what the C++ patches of the last 14 days name, once more on the night a new server build is installed;
+- what our open pull requests are about to change, once, so that there is a fresh reading from before;
+- new pieces, broken ones, and ones that moved without time for a second look;
+- everything, seven days after the last such round began, or when a new core release is installed. What does not fit in
+  one night follows on the next.
+
 What each piece gets:
 
 - An ability is read on a level 60 hero in fitting gear (cost, cast time, duration, cooldown, effect sizes, and its
@@ -92,14 +105,14 @@ What each piece gets:
   hero gains it, together with the hero's own stats. The difference is what the piece adds. Then the first of those
   abilities is cast.
 
-`ability_report.py` compares the readings with earlier nights. A piece that moved is tested three more times the same
+`ability_report.py` compares the readings with the piece's own earlier tests. A piece that moved is tested three more times the same
 night, and only what those agree on is reported. Readings that vary by themselves (dice, procs, damage in the fight)
-are judged only after three nights, and then against the range seen so far. The report has:
+are judged only after three tests of the piece, and then against the range seen so far. The report has:
 
 - **Stopped working**: it can't be cast or learned, adds nothing, or is gone from the data. It stays on the report until
   it works again; after 14 nights the new state counts as meant. A piece that is gone from the data is named once.
 - **Changed, and we did not change it**: none of its spell ids is in a line of `sql/`, `patches/` or `client-patch/`
-  that is new or gone since the last run.
+  that is new or gone since the piece's last test.
 - A count of the pieces that changed because of our own updates. Details are in `report.md` on the server.
 
 A quiet report means that nothing moved. It does not mean that a piece is balanced or matches its tooltip: a fault that
@@ -108,11 +121,12 @@ but not cast. Heroes fight one monster; other players, groups and dungeons are n
 
 Where it goes: `gameplay-tests\abilities` on the VM (`report.md`, and the history), lines in `patch-night.log`, and the
 GitHub issue "Nightly ability checks", whose text is always the last night's report. A comment is added only when
-there is something to look at: a piece broke or changed without us, a fight test newly fails, pieces moved and there was
+there is something to look at: a piece broke or changed without us, a fight test newly fails or did not finish, pieces moved and there was
 no time to test them again, or the run was skipped or gave few results. It uses the in-game bug reports' token
 (`signup-settings.json`); without one, nothing is posted.
 
-If the window is too short for all of them, as many run as fit at the last measured pace, the longest untested first.
+If the window is too short, as many run as fit at the last measured pace: first what a change calls for, then the
+longest untested. The notes on what changed when are in `scope.json`, next to the history.
 `Run-GameplayTests.ps1 -NoAbilityChecks` leaves them out and `-NoPost` keeps the report on the server.
 
 Tests of the comparison itself: `python3 -B -m unittest discover -s tests/gameplay/nightly`.
