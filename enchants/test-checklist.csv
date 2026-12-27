@@ -3019,6 +3019,8 @@ J2,954806,Burning Rush,,code,one spell for each use (it lasts 6 sec): run while 
 540,1589486,Chasin' the Rush,201002,data,"with the Legendary: use Ferocious Bite, Disembowel or Roll the Bones at 5 combo points, about 20 times",Moment of Clarity (energy and attack speed) comes up about one time in five,
 540,275090,Agile Coordination,201146,data,with the talent and a pet out: use Roll the Bones at 5 combo points many times,the pet's buff comes up about one time in four,
 540,270704,Battle Fervor,201612,data,"with the talent: use Battle Charge, then wait 6 sec and use Charge",Battle Fervor (haste and speed) comes up both times,
+544,984200,Son of Gruul,200018,data,"with the enchant: use Ground Slam, then put on more Strength and use it again",it hits harder than Sundering and grows with your attack power,
+J9,979740,Compound Power,1178742,code,"with the enchant: use Compound Shot, then use it again with more ranged attack power",the second one hits harder,
 J4,53428,Runeforging Mastery,,code,know the Mastery at level 20 or log in with it,eight Rune spells are in your spell book; use one at a runeforge,
 J5,997055,Arcane Thunder Seer,132678,code,"with the Legendary and several enemies close together: channel Arcane Missiles to the end, channel again, then cast Lightning Bolt","Arcane Overload shows for 10 sec; during it missiles fly at up to 5 other enemies, not at your target; the next Lightning Bolt casts in half the time; Thunder Seer goes when you start Arcane Missiles",
 533,982530,Disease Cloud,132574,data,use Disease Cloud beside a training dummy at level 60 and note the spell power,"each tick is the text's number (8% of attack and spell power on top of its base), not your whole spell power",
