@@ -23,8 +23,8 @@ CREATE TEMPORARY TABLE `wcme_new_bonus` (`entry` INT UNSIGNED NOT NULL PRIMARY K
     `dot_bonus` FLOAT NOT NULL, `ap_bonus` FLOAT NOT NULL, `ap_dot_bonus` FLOAT NOT NULL, `comments` VARCHAR(255));
 INSERT INTO `wcme_new_bonus` VALUES
 (276067, 0.3575, 0, 0.3575, 0, 'WCME: Felblade'),
-(270767, 0.09, 0, 0.09, 0, 'WCME: Purification By Light exorcism'),
-(270768, 0, 0.05, 0, 0.0325, 'WCME: Purification By Light consecration'),
+(270767, 0.063, 0, 0.063, 0, 'WCME: Purification By Light exorcism'),
+(270768, 0, 0.035, 0, 0.02275, 'WCME: Purification By Light consecration'),
 (271201, 0.375, 0, 0, 0, 'WCME: Cleansing Flames direct heal'),
 (271197, 0.015, 0, 0, 0, 'WCME: Cleansing Flames periodic heal'),
 (272772, 0, 0.007, 0, 0.0046, 'WCME: Wild Felfire rain'),

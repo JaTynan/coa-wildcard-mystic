@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "name": "Empowering Frostbolt rank 3: Frostbolt casts 0.3 sec faster (PR #273)",
-  "contract": "Learning Empowering Frostbolt rank 3 (31684) applies its companion 31711, which cuts Frostbolt's cast time (Mage flag 0x20) by 300 ms. Fireball, which lacks that flag, is unchanged.",
+  "name": "Empowering Frostbolt rank 3: Frostbolt casts 0.15 sec faster (balance cut of 27 Dec 2026)",
+  "contract": "Learning Empowering Frostbolt rank 3 (31684) applies its companion 31711, which cuts Frostbolt's cast time (Mage flag 0x20) by 150 ms. Fireball, which lacks that flag, is unchanged.",
   "timeout_ms": 30000,
   "players": [
     {
@@ -37,12 +37,12 @@
     },
     {
       "action": "assert",
-      "label": "Frostbolt 300 ms faster",
+      "label": "Frostbolt 150 ms faster",
       "actor": "p",
       "metric": "spell_cast_time_ms",
       "spell": 42842,
       "relative_to": "frostbolt",
-      "equals": -300,
+      "equals": -150,
       "within_ms": 2000
     },
     {

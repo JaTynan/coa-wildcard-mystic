@@ -203,7 +203,7 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (93943, 0.129, 0, 0.129, 0, 'WCME: Carrion Swarm'),
 (93944, 0.129, 0, 0.129, 0, 'WCME: Carrion Swarm'),
 (1583273, 0.129, 0, 0.129, 0, 'WCME: Carrion Swarm'),
-(277181, 0, 0.1, 0, 0.065, 'WCME: Cataclysmic Sundering: Burning Ground'),
+(277181, 0, 0.035, 0, 0.02275, 'WCME: Cataclysmic Sundering: Burning Ground'),
 (1578858, 0, 0.0675, 0, 0, 'WCME: Cataclysmic Sundering (Reborn): Burning Ground'),
 (280391, 0.31, 0, 0.15, 0, 'WCME: Circle of Fire');
 

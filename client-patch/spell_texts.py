@@ -1139,7 +1139,6 @@ TEXTS[272624] = {170: swap('0.0935', '0.04675')}  # Molten Earth
 TEXTS[957810] = {170: swap('by 1%', 'by 2%')}  # Genesis: its healing
 TEXTS[1134989] = {170: swap('by 3%', 'by 6%')}  # Protection Mastery: its damage taken
 TEXTS[916934] = {170: swap('by 1 Rage', 'by 2 Rage')}  # Ferocity
-TEXTS[270766] = {170: swap('have a chance', 'have a 15% chance')}  # Purification By Light
 # Round two, 26 Dec 2026: the shares of sql/enchants/500-balance-round-two.sql.
 def swap_all(*edits):
     """Every edit at once, wherever its old words stand, so no new number is taken for an old one."""
@@ -1359,8 +1358,10 @@ TEXTS[278113] = {170: swap('${$m1+$PL*15+($SP+$AP)}', '${($m1+$PL*15+$SP+$AP)*0.
 TEXTS[283922] = {170: swap("Seed of Corruption's explosion applies Corruption to targets it hits.",
                            "Seed of Corruption's explosion and Wave of Despair apply Corruption to targets they hit "
                            'for 6 sec.')}
-TEXTS[273056] = {170: swap('have a chance to unleash lightning,',
-                           'have a chance, at most once every 0.5 sec, to unleash lightning,')}
+TEXTS[273056] = {170: swap_all(
+    ('have a chance to unleash lightning,', 'have a chance, at most once every 0.5 sec, to unleash lightning,'),
+    ('$PL*1.2+', '$PL*0.72+'), ('$SP*0.08', '$SP*0.048'), ('$AP*0.08', '$AP*0.048'), ('$PL*2.2+$m1', '$PL*1.32+6'),
+    ('$SP*0.02', '$SP*0.012'), ('$AP*0.02', '$AP*0.012'))}  # Stormbringer
 # Three Legendary enchants that went off on almost every hit (sql/enchants/015-runaway-procs.sql).
 TEXTS[965500] = {field: swap('spells have a chance to strike', 'spells have a chance, at most once every 4 sec, to strike')
                  for field in (170, 187)}  # Stormbringer
@@ -1382,3 +1383,21 @@ TEXTS.update({spell: {170: swap_all(('$spn*.2+$AP*0.13', '$spn*.12+$AP*0.08'), (
               for spell in range(281091, 281097)})  # Spore
 # A helper's text that still named old shares (Divine Missiles, one missile).
 TEXTS.update({spell: {170: swap('$ap*0.0835673+$sp*0.128565', '$ap*0.117+$sp*0.18')} for spell in range(275448, 275461)})
+# The full check of every piece (27 Dec 2026): cuts whose numbers a text spells out. The numbers themselves are in
+# tuning_rows.py, the shares of spell and attack power beside each spell, the rules in sql/enchants/549-full-check-cuts.sql.
+TEXTS[270766] = {170: swap_all(('have a chance', 'have a 15% chance'), ('$PL*3.5', '$PL*2.45'), ('$SP*0.09', '$SP*0.063'),
+                               ('$AP*0.09', '$AP*0.063'), ('$PL*1+', '$PL*0.7+'), ('$SP*0.05', '$SP*0.035'),
+                               ('$AP*0.0325', '$AP*0.02275'))}  # Purification By Light
+TEXTS[277180] = {170: swap_all(('$PL*2.5', '$PL*0.875'), ('$SP*0.1', '$SP*0.035'),
+                               ('$AP*0.065', '$AP*0.02275'))}  # Cataclysmic Sundering
+TEXTS[284689] = {170: swap_all(('$PL*1.25', '$PL*1.0625'), ('$SP*0.25', '$SP*0.2125'), ('$AP*0.25', '$AP*0.2125'),
+                               ('$PL*0.625', '$PL*0.53125'), ('$SP*0.0625', '$SP*0.053125'),
+                               ('$AP*0.0625', '$AP*0.053125'))}  # Fiery Bash
+TEXTS[84459] = {170: swap('your Victory Rush heals for 50% less.',
+                          'your Victory Rush heals for 50% less, and your Victory Rush and Battle Charge deal 55% less '
+                          'damage.')}  # Battle Fervor
+TEXTS[102214] = {170: swap('100% of initial heal', '65% of initial heal')}  # Shining Beacon
+SHIELD_STRIKES = (978533, *range(978901, 978908))
+TEXTS.update({spell: {170: swap_all(*((f'${{$m2+(0.82*$AP)+(($b2*1)+$AP*0.04*{points})}}',
+                                       f'${{($m2+(0.82*$AP)+(($b2*1)+$AP*0.04*{points}))*0.6}}')
+                                      for points in range(1, 6)))} for spell in SHIELD_STRIKES})  # Hoplite
