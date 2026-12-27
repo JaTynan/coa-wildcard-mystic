@@ -1449,6 +1449,15 @@ spell,effect,points,roll,per_level,was,group
 286461,2,851,126,5.4,473,Potion Toss
 286462,0,162,,0.9,90,Potion Toss
 286462,2,961,140,5.4,534,Potion Toss
+287860,0,38,,,19,Devour Mind
+287861,0,68,,,34,Devour Mind
+287862,0,100,,,50,Devour Mind
+287863,0,136,,,68,Devour Mind
+287864,0,178,,,89,Devour Mind
+287865,0,226,,,113,Devour Mind
+287866,0,272,,,136,Devour Mind
+287867,0,286,,,143,Devour Mind
+287868,0,344,,,172,Devour Mind
 289090,0,90,,,180,Fracture
 289091,0,160,,,320,Fracture
 289092,0,260,,,520,Fracture
@@ -1470,6 +1479,14 @@ spell,effect,points,roll,per_level,was,group
 289336,0,536,88,11.5738,335,Snapseed
 299969,0,270,,12.0,90,Extra hit
 299979,1,100,,,50,Weak pieces
+301097,0,204,24,1.23,314,Verdant Convergence
+301098,0,296,31,1.49,455,Verdant Convergence
+301099,0,370,39,1.76,569,Verdant Convergence
+301100,0,439,44,2.02,676,Verdant Convergence
+301101,0,1442,171,6.12,2219,Verdant Convergence
+301102,0,350,82,92.6,539,Verdant Convergence
+301103,0,1930,231,6.99,2969,Verdant Convergence
+301104,0,2330,280,8.74,3584,Verdant Convergence
 417699,0,41,,,100,Lava Sweep
 417699,1,20,,,50,Lava Sweep
 417699,2,2,,0.15,5,Lava Sweep
@@ -1733,6 +1750,7 @@ spell,effect,points,roll,per_level,was,group
 783381,2,4,,,2,Worldforged
 783383,2,4,,,2,Worldforged
 878939,0,3,,0.5,3,Wind Rager
+902129,0,19,2,0.69,62,Verdant Convergence
 903060,0,20,,,6,Frost Shot
 903060,2,162,,,50,Frost Shot
 903061,0,32,,,10,Frost Shot
@@ -2467,6 +2485,15 @@ spell,effect,points,roll,per_level,was,group
 982811,0,4,,,10,Curse of Arugal
 982811,1,4,,,10,Curse of Arugal
 982812,0,2,,0.42,7,Curse of Arugal
+983121,0,66,,2,33,Devour Mind
+983122,0,118,,,59,Devour Mind
+983123,0,170,,,85,Devour Mind
+983124,0,234,,,117,Devour Mind
+983125,0,306,,,153,Devour Mind
+983126,0,390,,,195,Devour Mind
+983127,0,466,,,233,Devour Mind
+983128,0,490,,,245,Devour Mind
+983129,0,594,,,297,Devour Mind
 983843,0,25,,,50,Holy Ascension
 983844,0,5,,,10,Holy Ascension
 983855,1,145,,,500,Battle Fervor
@@ -2488,6 +2515,7 @@ spell,effect,points,roll,per_level,was,group
 990204,0,15,,,30,Elemental Lord
 990204,1,5,,,15,Elemental Lord
 990205,0,-49,,9.2,-99,Elemental Lord
+991294,0,66,,2,33,Devour Mind
 997050,0,15,,,30,Gunslinger's Strike
 997050,1,30,,,60,Gunslinger's Strike
 997177,0,60,7,0.8,284,Shattered Veil
@@ -2579,5 +2607,14 @@ spell,effect,points,roll,per_level,was,group
 1573559,0,25,,,10,Weak pieces
 1585039,0,150,,,75,Extra hit
 1587055,2,20,,,10,Weak pieces
+1589063,0,66,,4,33,Devour Mind
+1589065,0,118,,2,59,Devour Mind
+1589066,0,170,,4,85,Devour Mind
+1589067,0,234,,4,117,Devour Mind
+1589068,0,306,,4,153,Devour Mind
+1589069,0,390,,4,195,Devour Mind
+1589070,0,466,,4,233,Devour Mind
+1589071,0,490,,4,245,Devour Mind
+1589072,0,594,,4,297,Devour Mind
 1590237,1,350,,,100,Weak pieces
 """

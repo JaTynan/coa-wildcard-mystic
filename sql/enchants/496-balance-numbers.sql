@@ -9,7 +9,9 @@
 -- 2. Spell power and attack power shares: the six elemental Smashes get Thunder Clap's 12% of attack power on every rank;
 --    Multi-Shot 20 to 37%, Steady Shot 10 to 15%, Sever 30 to 45% of both; Fracture 50 to 25%; Molten Earth half
 --    (0.0935 to 0.04675 a second); the Legendary One With The Light's strike (1575035) gets 25% of spell power, as the
---    talent's strike already has.
+--    talent's strike already has. Devour Mind's disease (287860-287868): 20% of spell power and 13% of attack power a
+--    tick, twice what file 212 gives. The Epic's version that replaces Devouring Plague (983121 to 983129, 991294) gets the
+--    same; it had the core's 18.5% of spell power. The shares of the taught version (1589063 and ranks) are in file 533.
 -- 3. Chances: Purification By Light 33 to 15%, Seething Flames 33 to 20%.
 -- Parts 2 and 3 need no build. Safe to run again: 000-reset removes the rows first.
 DELETE FROM `wcme_spell_tuning`;
@@ -1461,6 +1463,15 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (286461, 2, 851, 126, 5.4),
 (286462, 0, 162, NULL, 0.9),
 (286462, 2, 961, 140, 5.4),
+(287860, 0, 38, NULL, NULL),
+(287861, 0, 68, NULL, NULL),
+(287862, 0, 100, NULL, NULL),
+(287863, 0, 136, NULL, NULL),
+(287864, 0, 178, NULL, NULL),
+(287865, 0, 226, NULL, NULL),
+(287866, 0, 272, NULL, NULL),
+(287867, 0, 286, NULL, NULL),
+(287868, 0, 344, NULL, NULL),
 (289090, 0, 90, NULL, NULL),
 (289091, 0, 160, NULL, NULL),
 (289092, 0, 260, NULL, NULL),
@@ -1482,6 +1493,14 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (289336, 0, 536, 88, 11.5738),
 (299969, 0, 270, NULL, 12),
 (299979, 1, 100, NULL, NULL),
+(301097, 0, 204, 24, 1.23),
+(301098, 0, 296, 31, 1.49),
+(301099, 0, 370, 39, 1.76),
+(301100, 0, 439, 44, 2.02),
+(301101, 0, 1442, 171, 6.12),
+(301102, 0, 350, 82, 92.6),
+(301103, 0, 1930, 231, 6.99),
+(301104, 0, 2330, 280, 8.74),
 (417699, 0, 41, NULL, NULL),
 (417699, 1, 20, NULL, NULL),
 (417699, 2, 2, NULL, 0.15),
@@ -1745,6 +1764,7 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (783381, 2, 4, NULL, NULL),
 (783383, 2, 4, NULL, NULL),
 (878939, 0, 3, NULL, 0.5),
+(902129, 0, 19, 2, 0.69),
 (903060, 0, 20, NULL, NULL),
 (903060, 2, 162, NULL, NULL),
 (903061, 0, 32, NULL, NULL),
@@ -2479,6 +2499,15 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (982811, 0, 4, NULL, NULL),
 (982811, 1, 4, NULL, NULL),
 (982812, 0, 2, NULL, 0.42),
+(983121, 0, 66, NULL, 2),
+(983122, 0, 118, NULL, NULL),
+(983123, 0, 170, NULL, NULL),
+(983124, 0, 234, NULL, NULL),
+(983125, 0, 306, NULL, NULL),
+(983126, 0, 390, NULL, NULL),
+(983127, 0, 466, NULL, NULL),
+(983128, 0, 490, NULL, NULL),
+(983129, 0, 594, NULL, NULL),
 (983843, 0, 25, NULL, NULL),
 (983844, 0, 5, NULL, NULL),
 (983855, 1, 145, NULL, NULL),
@@ -2500,6 +2529,7 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (990204, 0, 15, NULL, NULL),
 (990204, 1, 5, NULL, NULL),
 (990205, 0, -49, NULL, 9.2),
+(991294, 0, 66, NULL, 2),
 (997050, 0, 15, NULL, NULL),
 (997050, 1, 30, NULL, NULL),
 (997177, 0, 60, 7, 0.8),
@@ -2591,6 +2621,15 @@ INSERT INTO `wcme_spell_tuning` (`spell`, `effect`, `points`, `roll`, `per_level
 (1573559, 0, 25, NULL, NULL),
 (1585039, 0, 150, NULL, NULL),
 (1587055, 2, 20, NULL, NULL),
+(1589063, 0, 66, NULL, 4),
+(1589065, 0, 118, NULL, 2),
+(1589066, 0, 170, NULL, 4),
+(1589067, 0, 234, NULL, 4),
+(1589068, 0, 306, NULL, 4),
+(1589069, 0, 390, NULL, 4),
+(1589070, 0, 466, NULL, 4),
+(1589071, 0, 490, NULL, 4),
+(1589072, 0, 594, NULL, 4),
 (1590237, 1, 350, NULL, NULL);
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
@@ -2616,13 +2655,22 @@ INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
 ('spell_bonus_data', 289093), ('spell_bonus_data', 289094), ('spell_bonus_data', 289095),
 ('spell_bonus_data', 272624), ('spell_bonus_data', 2643), ('spell_bonus_data', 56641), ('spell_bonus_data', 280230),
 ('spell_bonus_data', 280231), ('spell_bonus_data', 280232), ('spell_bonus_data', 280233),
-('spell_bonus_data', 280234), ('spell_bonus_data', 1575035);
+('spell_bonus_data', 280234), ('spell_bonus_data', 1575035),
+('spell_bonus_data', 287860), ('spell_bonus_data', 287861), ('spell_bonus_data', 287862),
+('spell_bonus_data', 287863), ('spell_bonus_data', 287864), ('spell_bonus_data', 287865),
+('spell_bonus_data', 287866), ('spell_bonus_data', 287867), ('spell_bonus_data', 287868),
+('spell_bonus_data', 983121), ('spell_bonus_data', 983122), ('spell_bonus_data', 983123),
+('spell_bonus_data', 983124), ('spell_bonus_data', 983125), ('spell_bonus_data', 983126),
+('spell_bonus_data', 983127), ('spell_bonus_data', 983128), ('spell_bonus_data', 983129),
+('spell_bonus_data', 991294);
 DELETE FROM `spell_bonus_data` WHERE `entry` IN
 (907380, 907381, 907382, 907383, 907384, 907385, 907386, 907387, 907388, 907400, 907401, 907402, 907403, 907404,
 907405, 907406, 907407, 907408, 907420, 907421, 907422, 907423, 907424, 907425, 907426, 907427, 907428, 907440,
 907441, 907442, 907443, 907444, 907445, 907446, 907447, 907448, 907460, 907461, 907462, 907463, 907464, 907465,
 907466, 907467, 907468, 907480, 907481, 907482, 907483, 907484, 907485, 907486, 907487, 907488, 289090, 289091,
-289092, 289093, 289094, 289095, 272624, 2643, 56641, 280230, 280231, 280232, 280233, 280234, 1575035);
+289092, 289093, 289094, 289095, 272624, 2643, 56641, 280230, 280231, 280232, 280233, 280234, 1575035,
+287860, 287861, 287862, 287863, 287864, 287865, 287866, 287867, 287868,
+983121, 983122, 983123, 983124, 983125, 983126, 983127, 983128, 983129, 991294);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (907380, 0, 0, 0.12, 0, 'WCME: Aether Smash (as Thunder Clap)'),
 (907381, 0, 0, 0.12, 0, 'WCME: Aether Smash (as Thunder Clap)'),
@@ -2692,7 +2740,26 @@ INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`
 (280232, 0.45, 0, 0.45, 0, 'WCME: Sever'),
 (280233, 0.45, 0, 0.45, 0, 'WCME: Sever'),
 (280234, 0.45, 0, 0.45, 0, 'WCME: Sever'),
-(1575035, 0.25, 0, 0, 0, 'WCME: Lightforged Strike (One With The Light)');
+(1575035, 0.25, 0, 0, 0, 'WCME: Lightforged Strike (One With The Light)'),
+(287860, 0, 0.2, 0, 0.13, 'WCME: Devour Mind disease'),
+(287861, 0, 0.2, 0, 0.13, 'WCME: Devour Mind disease'),
+(287862, 0, 0.2, 0, 0.13, 'WCME: Devour Mind disease'),
+(287863, 0, 0.2, 0, 0.13, 'WCME: Devour Mind disease'),
+(287864, 0, 0.2, 0, 0.13, 'WCME: Devour Mind disease'),
+(287865, 0, 0.2, 0, 0.13, 'WCME: Devour Mind disease'),
+(287866, 0, 0.2, 0, 0.13, 'WCME: Devour Mind disease'),
+(287867, 0, 0.2, 0, 0.13, 'WCME: Devour Mind disease'),
+(287868, 0, 0.2, 0, 0.13, 'WCME: Devour Mind disease'),
+(983121, 0, 0.2, 0, 0.13, 'WCME: Devour Mind (from Devouring Plague)'),
+(983122, 0, 0.2, 0, 0.13, 'WCME: Devour Mind (from Devouring Plague)'),
+(983123, 0, 0.2, 0, 0.13, 'WCME: Devour Mind (from Devouring Plague)'),
+(983124, 0, 0.2, 0, 0.13, 'WCME: Devour Mind (from Devouring Plague)'),
+(983125, 0, 0.2, 0, 0.13, 'WCME: Devour Mind (from Devouring Plague)'),
+(983126, 0, 0.2, 0, 0.13, 'WCME: Devour Mind (from Devouring Plague)'),
+(983127, 0, 0.2, 0, 0.13, 'WCME: Devour Mind (from Devouring Plague)'),
+(983128, 0, 0.2, 0, 0.13, 'WCME: Devour Mind (from Devouring Plague)'),
+(983129, 0, 0.2, 0, 0.13, 'WCME: Devour Mind (from Devouring Plague)'),
+(991294, 0, 0.2, 0, 0.13, 'WCME: Devour Mind (from Devouring Plague)');
 
 UPDATE `spell_proc` SET `Chance` = 15 WHERE `SpellId` = 270766;
 UPDATE `spell_proc` SET `Chance` = 20 WHERE `SpellId` = 84515;

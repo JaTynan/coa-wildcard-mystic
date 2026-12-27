@@ -396,13 +396,18 @@ reword(275047, DESCRIPTION,  # Lightning Blade, 3% more a level from level 20 on
        ('$275051s2%', '${$min($max($pl-10,10),60-10)*3+$275051m2}%'))
 reword(277945, DESCRIPTION, ('$h%', '$277944h%'))  # Viscera
 
-# Devour Mind: one tick's damage, not three times the base and the shares.
+# Devour Mind: one tick's damage, not three times the base and the shares; doubled on 27 Dec (tuning_rows.py).
 for _spell, _helper in zip((285133, *range(285135, 285143)), (287860, *range(287861, 287869))):
     reword(_spell, DESCRIPTION, (f'(${_helper}PL*2+${_helper}m1*3)+($AP*0.065*3)+($SP*0.1*3)',
-                                 f'(${_helper}ppl1+${_helper}m1)+($AP*0.065)+($SP*0.1)'))
+                                 f'(${_helper}ppl1+${_helper}m1)+($AP*0.13)+($SP*0.2)'))
 reword_ranks((1589063, *range(1589065, 1589073)), DESCRIPTION,
-             ('($PL*2+$m1*3)+($AP*0.065*3)+($SP*0.1*3)', '($ppl1+$m1)+($AP*0.065)+($SP*0.1)'))
-reword_ranks((1589063, 1589065), BUFF, ('$PL*2+$m1', '$ppl1+$m1'))
+             ('($PL*2+$m1*3)+($AP*0.065*3)+($SP*0.1*3)', '($ppl1+$m1)+($AP*0.13)+($SP*0.2)'))
+reword_ranks((1589063, 1589065), BUFF, ('($PL*2+$m1)+($AP*0.065)+($SP*0.1)', '($ppl1+$m1)+($AP*0.13)+($SP*0.2)'))
+# The Epic's own version, which Devouring Plague turns into: all three ticks, with their shares.
+reword_ranks((*range(983121, 983130), 991294), DESCRIPTION,
+             ('$S1 Shadow damage over $d', '${(($ppl1+$m1)+($AP*0.13)+($SP*0.2))*3} Shadow damage over $d'))
+reword_ranks((*range(287860, 287869), *range(983121, 983130), 991294, *range(1589066, 1589073)), BUFF,
+             ('Causes $s1 damage', 'Causes ${($ppl1+$m1)+($AP*0.13)+($SP*0.2)} damage'))
 
 # Kingsbane: seven ticks, each with the base damage and the growth of the poison itself.
 for _col in (DESCRIPTION, BUFF):
@@ -439,7 +444,7 @@ reword(92277, BUFF, ('($92277m1)+($AP*0.15)+($SP*0.15)*5', '($ppl1+$m1)+($AP*0.1
        ('every $t1.', 'every $t1 seconds.'))
 reword(92488, DESCRIPTION,  # Totemic Shatter: Savage Barbs
        ('$92277o1', '${(($92277ppl1+$92277m1)+($AP*0.15)+($SP*0.15))*5}'))
-reword(902129, DESCRIPTION, ('($m1+0+0.125*$AP+0.193*$SP)*7', '($ppl1+$m1+0.125*$AP+0.193*$SP)*8'))
+reword(902129, DESCRIPTION, ('($m1+0+0.125*$AP+0.193*$SP)*7', '($ppl1+$m1+0.0375*$AP+0.058*$SP)*8'))
 reword_ranks(range(273872, 273884), DESCRIPTION, (')*5} damage', ')*4} damage'))
 reword_ranks(range(92737, 92749), DESCRIPTION, ('$RAP*0.3+$m1*$d/3', '$RAP*0.33+$m1*11'))
 reword_ranks(range(1586136, 1586143), DESCRIPTION, ('$BH*0.0.085085', '$BH*0.282'))  # Flow of Life
