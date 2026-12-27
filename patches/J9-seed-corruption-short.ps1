@@ -1,7 +1,7 @@
 # Growing Corruption (talent 283922): the Corruption that Seed of Corruption's explosion leaves lasts 6 sec as well, on
 # every enemy, as it already does from Wave of Despair (patch J7), and never shortens one that has longer to go (James,
-# 27 Dec, from the final balance pass). The numbers are in docs/balance/rulebook.md. No setting. Run by the build from the workspace
-# root, after patch J7. Throws if an anchor is gone. Listed in CHANGES.md.
+# 27 Dec, from the final balance pass). The numbers are in docs/balance/rulebook.md. No setting. Run by the build from
+# the workspace root, after patch J7. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
