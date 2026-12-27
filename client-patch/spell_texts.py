@@ -1415,4 +1415,4 @@ TEXTS[978715] = {187: swap('chance increased by 7%', 'chance increased by 15%')}
 TEXTS.update({spell: {170: swap_all((')*5} damage', ')*12.5} damage'))} for spell in range(947470, 947482)})
 TEXTS.update({spell: {170: swap_all((')*3} damage', ')*7.5} damage'))} for spell in range(1572620, 1572632)})
 TEXTS[277863] = {170: lambda client_text: client_text.rstrip().replace('chance grant', 'chance to grant') + (
-    ' It also makes your Lava Burst, Chain Lightning and Lightning Bolt deal 200% more damage for 4 sec.')}
+    ' It also makes your Lava Burst, Chain Lightning and Lightning Bolt deal 200% more damage to monsters for 4 sec.')}

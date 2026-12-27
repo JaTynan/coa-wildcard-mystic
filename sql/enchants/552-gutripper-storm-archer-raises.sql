@@ -5,8 +5,8 @@
 -- 2. Enhanced Marksmanship (37231, 277863): the chance goes from 20% to 40%, and the same roll also gives helper
 --    1195022, hidden, 4 sec: Lava Burst, Chain Lightning and Lightning Bolt, with their Lightning Overload
 --    copies and the abilities that use their modifiers (Energy Bolt, Fulmination, Glacial Burst, Storm Surge), deal
---    200% more damage. Each effect of the talent has its own rules, so effect 1 gets a copy of all the rules of
---    effect 0. This file must run after them.
+--    200% more damage to monsters, not to players. Each effect of the talent has its own rules, so effect 1 gets a copy
+--    of all the rules of effect 0. This file must run after them.
 -- Data only, read when the server starts. Safe to run again: 000-reset removes the rows first. Fought on the test
 -- server, not tested in game.
 
@@ -50,5 +50,5 @@ INSERT INTO `coa_mystic_enchant_bonus` (`enchant_spell`, `effect`, `rule`, `kind
     '1145298 1145299 1145300 1145301 1145302 1145303 1149237 1149238 1149239 1149240 1149268 1149269 1149270 ',
     '1149271 1151505 1154843 1157781 1159199 1160009 1160043 1171934 1400921 1401430 1415708 1574059 1574061 ',
     '1574062 1574063 1574064 1574065 1574066 1574067 1574068 1574069 1574070 1574071 1574072 1574073 1590858 ',
-    '1590861'), 0, 0, '1195022', '', '', 0, '', 200, 1,
-    'WCME: Enhanced Marksmanship: 200% more damage for 4 sec');
+    '1590861'), 0, 0, '1195022', '', '', 0, 'target_monster', 200, 1,
+    'WCME: Enhanced Marksmanship: 200% more damage to monsters for 4 sec');
