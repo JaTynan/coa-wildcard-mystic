@@ -72,8 +72,10 @@ class Nights(unittest.TestCase):
 
     def test_change_needs_the_second_look(self):
         self.night({"A25306": {"as is 25306 damage": 1500}})
-        self.assertFalse(self.night({"A25306": {"as is 25306 damage": 1200}})["news"])
+        waiting = self.night({"A25306": {"as is 25306 damage": 1200}})
         self.assertEqual(["A25306"], list(self.doubts))
+        self.assertTrue(waiting["news"])
+        self.assertIn("1 pieces moved, but there was no time to test them again", waiting["text"])
         odd = self.night({"A25306": {"as is 25306 damage": 1200}}, {"A25306": {"as is 25306 damage": 1500}})
         self.assertFalse(odd["news"])
         real = self.night({"A25306": {"as is 25306 damage": 1200}}, {"A25306": {"as is 25306 damage": 1200}})
@@ -138,6 +140,13 @@ class Nights(unittest.TestCase):
         gone = self.night({"A25306": {"as is 25306 damage": 1500}}, pieces={"A25306": FIREBALL})
         self.assertIn("**Fire Power** (talent, 11083): it is gone from the server's data", gone["text"])
 
+    def test_a_break_without_a_second_look_is_not_forgotten(self):
+        good = {"T11083": {"fight casts": 2, "fight damage": 900, "fight refused": 0}}
+        bad = {"T11083": {"fight casts": 0, "fight damage": 0, "fight refused": 12}}
+        self.night(good), self.night(good), self.night(good)
+        self.assertIn("no time to test", self.night(bad)["text"])
+        self.assertIn("### Stopped working (1)", self.night(bad, bad)["text"])
+
     def test_same_night_twice(self):
         self.night({"A25306": {"as is 25306 damage": 1500}})
         self.day -= 1
@@ -154,10 +163,12 @@ class Posting(unittest.TestCase):
         self.state = Path(folder.name)
         self.settings = self.state / "signup-settings.json"
         self.settings.write_text(json.dumps({"githubToken": "secret"}), "utf-8")
-        self.calls, self.issues = [], []
+        self.calls, self.issues, self.one = [], [], {"state": "closed"}
 
     def github(self, settings, method, path, body=None):
         self.calls.append((method, path.split("?")[0]))
+        if path == "issues/9" and method == "GET":
+            return self.one
         return self.issues if method == "GET" else {"number": 9}
 
     def post(self, news=True, skipped=""):
@@ -179,6 +190,12 @@ class Posting(unittest.TestCase):
         self.assertIn(("POST", "issues/9/comments"), self.post(skipped="Reason: disk"))
         self.issues[0]["body"] = "Night of x: the ability checks did not run. Reason: disk"
         self.assertNotIn(("POST", "issues/9/comments"), self.post(skipped="Reason: disk"))
+
+    def test_the_issue_is_found_without_its_label(self):
+        self.post()
+        self.assertEqual("9", (self.state / "issue.json").read_text("utf-8"))
+        self.one = {"title": report.ISSUE_TITLE, "number": 9, "body": "", "state": "open"}
+        self.assertEqual([("GET", "issues/9"), ("PATCH", "issues/9")], self.post(news=False))
 
     def test_nothing_without_a_token(self):
         self.settings.write_text("{}", "utf-8")

@@ -157,6 +157,15 @@ function Prune([string] $folder, [int] $keep) {
         Select-Object -Skip $keep | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 }
 
+function CleanUp {
+    StopTestServers
+    StopTestQueries
+    RemoveCredentials $out
+    Remove-Item (Join-Path $out 'module-source') -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item (Join-Path $out 'config-source') -Recurse -Force -ErrorAction SilentlyContinue   # holds database logins
+    DropLeftoverSchemas
+}
+
 function Runner([string] $short) {
     # The runner must match the harness compiled into the world server, so it comes from the same core commit.
     $commit = (Invoke-RestMethod -Uri "https://api.github.com/repos/$CoreRepo/commits/$short" -Headers $headers -TimeoutSec 60).sha
@@ -295,6 +304,7 @@ try {
     $lists = @($fightList)
     $plan = Join-Path $out 'abilities'
     $checks = $false
+    $cleaned = $false
     if (-not $NoAbilityChecks) {
         try {
             # Starting a test server takes about 4 minutes: once for everything, once more for the second look, which
@@ -302,7 +312,8 @@ try {
             $room = [math]::Floor(($deadline - (Get-Date)).TotalMinutes - 12)
             if ($room -lt 3) { throw "only $room minutes left for them" }
             $world = [regex]::Match($worldText, '(?m)^\s*WorldDatabaseInfo\s*=\s*"([^"]*)"').Groups[1].Value.Split(';')
-            $login = if ($world.Count -ge 5) { @('--mysql', $mysql, '--login', $ini, '--world', $world[4]) } else { @() }
+            if ($world.Count -lt 5) { throw 'worldserver.conf has no WorldDatabaseInfo' }
+            $login = @('--mysql', $mysql, '--login', $ini, '--world', $world[4])
             New-Item -ItemType Directory -Force -Path $state | Out-Null
             $planner = @((Join-Path $nightly 'ability_plan.py'), '--server', $Server, '--state', $state) + $login
             foreach ($line in Python ($planner + @('--out', $plan, '--minutes', "$room"))) { Say "$line." }
@@ -330,6 +341,8 @@ try {
                 foreach ($line in Python ($planner + @('--out', $second, '--again'))) { Say "second look: $line." }
                 if (-not (RunBatch 'again' @(Join-Path $second 'list.txt') $deadline.AddMinutes(-1))) { $script:stopped; Say 'the second look ran out of time.' }
             }
+            CleanUp   # before the comparison: nothing with a login may stay behind if patch night stops this script
+            $cleaned = $true
             $tag = Join-Path $core 'worldserver.patched-release.txt'
             $build = if (Test-Path $tag) { [IO.File]::ReadAllText($tag).Trim() } else { $revision }
             $finish = @($report, 'finish') + $common + @('--repo', $repository, '--night', $start.ToString('yyyy-MM-dd'),
@@ -342,16 +355,13 @@ try {
             PostReport 'Reason: the results could not be compared; patch-night.log on the server says why.'
         }
     }
-    StopTestServers
-    StopTestQueries
-    RemoveCredentials $out
-    Remove-Item (Join-Path $out 'module-source') -Recurse -Force -ErrorAction SilentlyContinue
-    Remove-Item (Join-Path $out 'config-source') -Recurse -Force -ErrorAction SilentlyContinue   # holds database logins
-    DropLeftoverSchemas
+    if (-not $cleaned) { CleanUp }
     # Thousands of small folders with nothing that the state folder doesn't hold; the fight tests' folders stay.
     foreach ($folder in 'abilities', 'abilities-again', 'again') {
         Remove-Item (Join-Path $out $folder) -Recurse -Force -ErrorAction SilentlyContinue
     }
+    Get-ChildItem (Join-Path $out 'batch\servers') -Recurse -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Length -gt 5MB } | Remove-Item -Force -ErrorAction SilentlyContinue
     Get-ChildItem (Join-Path $out 'batch\exploratory') -Directory -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -match '^[AET]\d+$' } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 

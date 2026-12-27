@@ -245,7 +245,7 @@ def finish(options):
     again, again_stopped = results(options.again, plan) if options.again else ({}, {})
     ours = own_changes(options.repo, state)
     breaks, drifts, explained, mended, followed, unsure = [], [], [], [], [], 0
-    moved_abilities = set()
+    moved_abilities, waiting = set(), set()
 
     def tell(key, found, is_break):
         about = plan["pieces"][key]
@@ -284,7 +284,10 @@ def finish(options):
         sure, fluke = {}, set()
         for label in found - set(known.get("labels", {})):
             values = [run[label] for run in repeats if label in run]
-            if len(values) >= 2 and all(moved(label, value, past[label]) for value in values):
+            if len(values) < 2:
+                fluke.add(label)  # not tested again: keep the old range, so that it is noticed again next night
+                waiting.add(key)
+            elif all(moved(label, value, past[label]) for value in values):
                 sure[label] = [past[label][1], tonight[label]]
             elif VARIES.search(label) or COUNTS.search(label):
                 unsure += 1
@@ -336,8 +339,10 @@ def finish(options):
                     "patch-night.log on the server.")
     elif first:
         head.append("This was the first night, so there was nothing to compare with yet.")
-    elif not breaks and not drifts and not tests:
+    elif not breaks and not drifts and not tests and not waiting:
         head.append("Nothing broke, and nothing changed that we did not change ourselves.")
+    if waiting:
+        head.append(f"{len(waiting):,} pieces moved, but there was no time to test them again. They come back next night.")
     if ran < len(plan["pieces"]):
         head.append(f"{len(plan['pieces']) - ran:,} planned tests did not finish.")
     if len(plan["pieces"]) < len(plan["all"]):
@@ -361,7 +366,7 @@ def finish(options):
     save(state / "skip.json", skip)
     save(state / "broken.json", ongoing)
     save(state / "nights.json", nights[-60:])
-    news = bool(short or breaks or drifts or set(tests) - set(old.get("tests", [])))
+    news = bool(short or waiting or breaks or drifts or set(tests) - set(old.get("tests", [])))
     save(state / "report.json", {"night": options.night, "news": news, "tests": tests, "text": report})
     (state / "report.md").write_text(full, "utf-8")
     print(f"{ran} tested, {len(breaks)} stopped working, {len(drifts)} changed without our doing, "
@@ -398,17 +403,22 @@ def post(options, call=github):
     else:
         return
     body = text + earlier + "\n_Written by the server after patch night (tests/gameplay/README.md)._\n"
-    found = [issue for issue in call(settings, "GET", "issues?state=open&per_page=100&labels=" +
-                                     ISSUE_LABEL.replace(" ", "%20")) if issue["title"] == ISSUE_TITLE]
+    known = load(options.state / "issue.json", 0)  # GitHub may drop the label, so the number is what counts
+    found = [call(settings, "GET", f"issues/{known}")] if known else []
+    if not found or found[0].get("state") != "open":
+        found = [issue for issue in call(settings, "GET", "issues?state=open&per_page=100&labels=" +
+                                         ISSUE_LABEL.replace(" ", "%20")) if issue["title"] == ISSUE_TITLE]
     if found:
         call(settings, "PATCH", f"issues/{found[0]['number']}", {"body": body})
         if options.skipped and "the ability checks did not run" in (found[0].get("body") or ""):
             news = False  # one comment for a row of skipped nights
         if news:
             call(settings, "POST", f"issues/{found[0]['number']}/comments", {"body": text})
+        save(options.state / "issue.json", found[0]["number"])
         print(f"posted to issue #{found[0]['number']}" + (" with a comment" if news else ""))
     else:
         issue = call(settings, "POST", "issues", {"title": ISSUE_TITLE, "body": body, "labels": [ISSUE_LABEL]})
+        save(options.state / "issue.json", issue["number"])
         print(f"posted as new issue #{issue['number']}")
 
 
@@ -423,8 +433,10 @@ def main():
     options.state.mkdir(parents=True, exist_ok=True)
     try:
         {"judge": judge, "finish": finish, "post": post}[options.command](options)
-    except OSError as error:
-        sys.exit(f"{options.command} failed: {error}")
+    except Exception as error:
+        if options.command == "post":
+            sys.exit(f"post failed: {type(error).__name__} {getattr(error, 'code', '')}")  # its text could hold the token
+        raise
 
 
 if __name__ == "__main__":
