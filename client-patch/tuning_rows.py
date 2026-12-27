@@ -97,6 +97,9 @@ spell,effect,points,roll,per_level,was,group
 27210,0,304,56,3,243,Searing Pain
 27223,0,778,,5.1,519,Death Coil
 30459,0,338,64,3.5,270,Searing Pain
+31695,0,-50,,,-100,Round four
+31710,0,-100,,,-200,Round four
+31711,0,-150,,,-300,Round four
 34120,0,38,,,15,Steady Shot
 34120,2,195,,,80,Steady Shot
 35395,1,108,,,90,Crusader Strike
@@ -1112,7 +1115,7 @@ spell,effect,points,roll,per_level,was,group
 100262,0,-6000,,,-3000,Hasty
 100265,0,10,,,2,Brutal
 100273,0,6,,,3,Focused
-102214,0,60,,,75,Beacon
+102214,0,25,,,75,Beacon
 118156,0,15,,,10,Talent
 118252,1,15,,,10,Weak pieces
 118279,0,15,,,5,Talent
@@ -1122,6 +1125,8 @@ spell,effect,points,roll,per_level,was,group
 118645,0,15,,,5,Talent
 118645,1,7,,,5,Talent
 118852,0,15,,,5,Talent
+270767,0,18,,2.45,26,Round four
+270768,0,3,,0.7,4,Round four
 271781,1,91,,,70,Titanic Mutilate
 271782,1,91,,,70,Titanic Mutilate
 271785,1,91,,,70,Titanic Mutilate
@@ -1138,6 +1143,8 @@ spell,effect,points,roll,per_level,was,group
 271796,1,91,,,70,Titanic Mutilate
 272624,1,26,,1.105,51,Molten Earth
 272806,0,774,186,27.0,258,Extra hit
+273057,0,,,0.72,,Round four
+273058,0,6,,1.32,10,Round four
 273561,0,165,,,100,Ice Lash
 274174,0,348,32,24,174,Extra hit
 274357,0,59,11,0.353,84,Devil's Ignition
@@ -1266,6 +1273,7 @@ spell,effect,points,roll,per_level,was,group
 277000,0,245,21,2.061,175,Shadow Mend
 277001,0,335,28,2.688,239,Shadow Mend
 277002,0,455,36,3.405,325,Shadow Mend
+277181,0,40,,0.875,115,Round four
 277551,1,112,,,70,Loa's Assault
 277552,1,112,,,70,Loa's Assault
 277878,0,30,,,100,Arcane Crusade
@@ -1277,8 +1285,8 @@ spell,effect,points,roll,per_level,was,group
 277913,0,540,,4.2,360,Entropy
 277914,0,812,,5.1,541,Entropy
 277915,0,894,,5.7,596,Entropy
-278018,1,15,,,30,Big Flaming Grimfire
-278018,2,15,,,30,Big Flaming Grimfire
+278018,1,13,,,30,Big Flaming Grimfire
+278018,2,13,,,30,Big Flaming Grimfire
 278061,0,240,,,150,Zandalari Glaive
 278062,0,240,,,150,Zandalari Glaive
 278242,0,240,,,150,Zandalari Glaive
@@ -1293,6 +1301,8 @@ spell,effect,points,roll,per_level,was,group
 278257,0,240,,,150,Zandalari Glaive
 278258,0,240,,,150,Zandalari Glaive
 278259,0,240,,,150,Zandalari Glaive
+278344,0,-2500,,,-4000,Round four
+278348,0,-3000,,,-5000,Round four
 278745,0,48,,,120,Templar's Slash
 278748,0,52,,,130,Templar's Slash
 278749,0,60,,,150,Templar's Slash
@@ -1331,6 +1341,7 @@ spell,effect,points,roll,per_level,was,group
 280978,1,530,35,3.7335,353,Gaze of C'Thun
 280979,0,612,42,5.8682,408,Gaze of C'Thun
 280979,1,612,42,4.1078,408,Gaze of C'Thun
+281324,1,-15,,,-10,Round four
 281809,0,18,,0.057,36,Hailstorm
 281810,0,32,,0.115,63,Hailstorm
 281811,0,47,,0.115,92,Hailstorm
@@ -1379,6 +1390,9 @@ spell,effect,points,roll,per_level,was,group
 284079,1,98,,,75,Focused Burst
 284084,1,98,,,75,Focused Burst
 284217,0,10,,,100,Starburst ramp
+284313,0,10,,,20,Round four
+284313,1,10,,,20,Round four
+284313,2,10,,,20,Round four
 284517,2,342,,,263,Big Game Shot
 284520,0,13,,,10,Big Game Shot
 284520,2,358,,,275,Big Game Shot
@@ -1397,6 +1411,8 @@ spell,effect,points,roll,per_level,was,group
 284527,0,182,,,140,Big Game Shot
 284527,2,715,,,550,Big Game Shot
 284559,0,44,15,3.48,30,Razorlash
+284689,0,,,1.0625,,Round four
+284689,1,,,0.53125,,Round four
 284908,0,18,,,14,Oil Dipped Arrow
 284909,0,42,,,32,Oil Dipped Arrow
 284910,0,65,,,50,Oil Dipped Arrow
@@ -2390,6 +2406,8 @@ spell,effect,points,roll,per_level,was,group
 963370,2,6,,,3,Weak one rank of a talent
 963625,0,10,,,3,Weak one rank of a talent
 965304,0,100,,,50,Extra hit
+965308,0,,,0.6,,Round four
+965308,1,,,0.9,,Round four
 965316,0,70,15,,174,Wild Felfire
 965365,0,6,,,2,Weak one rank of a talent
 965825,0,25,,,40,Holy Radiance
@@ -2704,6 +2722,8 @@ spell,effect,points,roll,per_level,was,group
 1571694,1,30,,,15,Weak pieces
 1572216,0,180,,,60,Ambidextrous
 1573559,0,25,,,10,Weak pieces
+1576263,0,6,,,45,Round four
+1576264,0,6,,,50,Round four
 1585039,0,150,,,75,Extra hit
 1587055,2,20,,,10,Weak pieces
 1589063,0,66,,4,33,Devour Mind

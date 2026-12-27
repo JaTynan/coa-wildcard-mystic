@@ -4,8 +4,9 @@
 --    278131 (45%, 5 charges) on the Starsurge target; with the build each of that caster's Balance Druid periodic
 --    damage ticks on the target (druid Arcane or Nature periodic damage, not other classes' copies) deals 45% more and
 --    uses one charge.
--- 2. Stormbringer (talent 36605, 273056; Mystic Enchant 1692618): the lightning bolt (273057) gets the text's 8% of
---    spell power and 8% of attack power and the electrified ground (273058) 2% of each per tick (live after a restart).
+-- 2. Stormbringer (talent 36605, 273056; Mystic Enchant 1692618): the lightning bolt (273057) gets the text's 4.8%
+--    of spell power and of attack power and the electrified ground (273058) 1.2% of each per tick (8% and 2% before the
+--    balance cut of 27 Dec 2026; live after a restart).
 --    Both are rebuilt server side (full copies of our client rows, names only) with the text's base: the bolt 1.2 per
 --    level from level 0 over its own 1-5 (it had 3.2 per level), the ground tick 10 plus 2.2 per level from level 0
 --    (it had 3 plus 2 per level over 10).
@@ -40,8 +41,8 @@ INSERT INTO `spell_dbc` VALUES
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (273057, 273058, 289101, 289112, 289113, 289114, 289115, 289116,
     289103, 289175, 289176, 289177, 289178, 289179);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(273057, 0.08, 0, 0.08, 0, 'Stormbringer: lightning bolt, the text''s spell and attack power shares'),
-(273058, 0, 0.02, 0, 0.02, 'Stormbringer: electrified ground tick, the text''s spell and attack power shares'),
+(273057, 0.048, 0, 0.048, 0, 'Stormbringer: lightning bolt, the text''s spell and attack power shares'),
+(273058, 0, 0.012, 0, 0.012, 'Stormbringer: electrified ground tick, the text''s spell and attack power shares'),
 (289101, 0.4, 0, 0.2, 0, 'Sun Down: rank 1 hit, its rank''s spell and attack power shares'),
 (289112, 1.3, 0, 0, 0, 'Sun Down: rank 2 hit, its rank''s spell power share'),
 (289113, 1.3, 0, 0, 0, 'Sun Down: rank 3 hit, its rank''s spell power share'),

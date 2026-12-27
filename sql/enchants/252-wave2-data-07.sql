@@ -243,7 +243,7 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 (286327, 286328, 0, 'WCME: Ethereal Echostrike grants its Riposte buff with the Riposte reset');
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (284689, 1587892, 285037, 286434, 286435, 286436, 286437, 286438, 286439, 286440, 286441, 982966, 983152, 983153, 983154, 983155, 983156, 983157, 983158, 1588796, 285079, 1588917, 285276, 1589446, 285822, 285825, 285826, 285827, 285828, 1590499, 1590501, 1590502, 1590503, 1590504, 901020, 901021, 901022, 901023);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(284689, 0.25, 0.0625, 0.25, 0.0625, 'WCME: Fiery Bash (tooltip: 25% SP and AP, burn 6.25% SP and AP)'),
+(284689, 0.2125, 0.053125, 0.2125, 0.053125, 'WCME: Fiery Bash (tooltip: 21.25% SP and AP, burn 5.3125% SP and AP)'),
 (1587892, 0.2, 0.05, 0.2, 0.05, 'WCME: Fiery Bash (tooltip: 20% SP and AP, burn 5% SP and AP)'),
 (285037, 0.12, 0, 0.12, 0, 'WCME: Piercing Cleaver (tooltip: 12% SP and AP)'),
 (286434, 0.12, 0, 0.12, 0, 'WCME: Piercing Cleaver (tooltip: 12% SP and AP)'),
