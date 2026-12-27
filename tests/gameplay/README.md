@@ -6,9 +6,10 @@ clients, creates throwaway characters, plays out each scenario's steps (learn a 
 target dummy, wait) and checks its assertions (an aura is on, a cooldown is this long, a spell hit this target).
 It is the only way our fixes can become "verified" without someone testing them by hand.
 
-Status, 25 Nov 2026: **written and checked for structure only; not run yet.** PR #278 (open) runs them every night
-on the scheduled patch night, in a throwaway test world server, before the live world starts (James chose this on
-25 Nov: no players are expected from 3:30 to 5:30 am). Until #278 and this folder are both on `main`, nothing runs.
+Status, 28 Dec 2026: they have run on every scheduled patch night since 4 Dec with enough free disk, before the live
+world starts (James chose this: no players are expected from 3:30 to 5:30 am). Nobody was told that some failed each
+night: 4 of 27 on 27 Dec. All four were mistakes in the tests, not in the abilities, and are repaired. The same run
+also checks every ability, talent and Mystic Enchant; see "Nightly ability checks" below.
 
 ## What is here
 
@@ -29,7 +30,7 @@ on the scheduled patch night, in a throwaway test world server, before the live 
 | `wcme-improved-blood-presence-heal-scope` | the capstone heal share is 5 in Blood Presence and held at 2 in Frost Presence | sql 152, PR #274 |
 | `wcme-improved-kick-energy` | a Kick that interrupts a hostile mage's Frostbolt gives 40 energy | sql 152, PR #274 |
 | `wcme-corrupted-bear-paw` | over 20 sec of bear melee, Corrupted Paw deals 20-30% of the melee damage | sql 147, PR #270 |
-| `wcme-fierce-block-multiplier` | 800 Fierce Blows without and 800 with Righteous Fury: blocked about 1.6 times as often (bounds 1.35-1.9) | sql 153, PRs #275 and #279 |
+| `wcme-fierce-block-multiplier` | 800 Fierce Blows without and 800 with Righteous Fury: with it, about 0.74 times as many strikes land (bounds 0.61-0.85); a blocked one is absorbed whole and not counted | sql 153, PRs #275 and #279 |
 | `wcme-shadow-bolt-cast-time-buffs-stock`, `-coa`, `-waste` | Backdraft (stock and CoA), Molten Core 1576331 and Backdraft with Gul'dan's Chosen make stock Shadow Bolt, CoA Shadow Bolt and Shadow Waste Bolt cast faster, calculated and real, for a Hero; a player saw them cast slower (7 Dec). One version per scenario so five real casts fit in a full mana bar | PR #468, split in #469 (reproduction, no fix yet) |
 
 The four `sql 151` rows measure the change itself: they read the value before learning the talent and check the difference
@@ -54,7 +55,7 @@ The core's runner can validate a scenario's structure. From a core checkout at t
 python3 apps/coa-gameplay-test/run.py validate /path/to/coa-wildcard-mystic/tests/gameplay/scenarios/<file>.json
 ```
 
-All five passed this on 25 Nov 2026 (core c3f2fd4). Validation does not prove a scenario will pass, or that it
+Validation does not prove a scenario will pass, or that it
 tests the right thing: only a run does.
 
 ## What a run needs
@@ -75,3 +76,43 @@ Decided by James on 25 Nov 2026: inside the scheduled patch night, after the new
 place and before the live world starts (PR #278, `patch-night/Run-GameplayTests.ps1`). The results go to
 `patch-night.log` and `gameplay-tests\latest.txt` on the VM. A by-hand run of the same script works too, while the
 live world is stopped.
+
+## Nightly ability checks
+
+`nightly/` tests every ability, talent and Mystic Enchant a Hero can get, about 7,700 pieces, in the same test world
+server. Nothing is listed by hand: `ability_plan.py` reads the server's own DBC files and `spell_dbc` table each
+night, so a new piece is tested the night it goes live.
+
+What each piece gets:
+
+- An ability is read on a level 60 hero in fitting gear (cost, cast time, duration, cooldown, effect sizes, and its
+  damage, healing and critical chance with flat spell and attack power), then cast twice in a short fight: whether it
+  can be cast, what it does to health, which auras, creatures and further spells follow.
+- A talent or enchant is read the same way through up to three abilities it names or works on, before and after the
+  hero gains it, together with the hero's own stats. The difference is what the piece adds. Then the first of those
+  abilities is cast.
+
+`ability_report.py` compares the readings with earlier nights. A piece that moved is tested three more times the same
+night, and only what those agree on is reported. Readings that vary by themselves (dice, procs, damage in the fight)
+are judged only after three nights, and then against the range seen so far. The report has:
+
+- **Stopped working**: it can't be cast or learned, adds nothing, or is gone from the data. It stays on the report until
+  it works again; after 14 nights the new state counts as meant. A piece that is gone from the data is named once.
+- **Changed, and we did not change it**: none of its spell ids is in a line of `sql/`, `patches/` or `client-patch/`
+  that is new or gone since the last run.
+- A count of the pieces that changed because of our own updates. Details are in `report.md` on the server.
+
+A quiet report means that nothing moved. It does not mean that a piece is balanced or matches its tooltip: a fault that
+was there on the first night is part of the baseline. Pieces that need a pet, a special target or another buff are read
+but not cast. Heroes fight one monster; other players, groups and dungeons are not covered.
+
+Where it goes: `gameplay-tests\abilities` on the VM (`report.md`, and the history), lines in `patch-night.log`, and the
+GitHub issue "Nightly ability checks", whose text is always the last night's report. A comment is added only when
+there is something to look at: a piece broke or changed without us, a fight test newly fails, pieces moved and there was
+no time to test them again, or the run was skipped or gave few results. It uses the in-game bug reports' token
+(`signup-settings.json`); without one, nothing is posted.
+
+If the window is too short for all of them, as many run as fit at the last measured pace, the longest untested first.
+`Run-GameplayTests.ps1 -NoAbilityChecks` leaves them out and `-NoPost` keeps the report on the server.
+
+Tests of the comparison itself: `python3 -B -m unittest discover -s tests/gameplay/nightly`.

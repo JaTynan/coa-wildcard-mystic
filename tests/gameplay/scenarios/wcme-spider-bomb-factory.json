@@ -54,6 +54,11 @@
       "spell": 133
     },
     {
+      "action": "wait",
+      "label": "Let the global cooldown of the build end",
+      "ms": 1600
+    },
+    {
       "action": "cast",
       "actor": "mage",
       "spell": 133,

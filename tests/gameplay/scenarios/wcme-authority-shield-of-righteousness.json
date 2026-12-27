@@ -55,6 +55,12 @@
       "item": 2362
     },
     {
+      "action": "destroy_item",
+      "label": "Put the starting two-hander away",
+      "actor": "pal",
+      "item": 2361
+    },
+    {
       "action": "equip",
       "label": "Shield in the off hand",
       "actor": "pal",

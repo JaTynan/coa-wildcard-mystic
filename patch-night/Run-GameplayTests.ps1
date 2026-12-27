@@ -1,7 +1,8 @@
 <#
 Gameplay tests after patch night (proposed 25 Nov 2026).
 
-Runs this repository's gameplay scenarios (tests\gameplay\scenarios) in a separate, throwaway world server, using
+Runs this repository's gameplay scenarios (tests\gameplay\scenarios) and one short check for every ability, talent and
+Mystic Enchant (tests\gameplay\nightly, 28 Dec 2026) in a separate, throwaway world server, using
 the CoA core's own test harness (src\server\coa\CoAGameplayTest.cpp, runner apps\coa-gameplay-test). PatchNight.ps1
 calls it on the scheduled run only, after tonight's SQL fixes and before the live world starts, while no players
 are on (James: none expected from 3:30 to 5:30 am).
@@ -16,6 +17,10 @@ What it touches:
     once per revision, into gameplay-tests\runner\<commit>.
   - Writes results to gameplay-tests\results\<date_time> (the newest 14 kept) and a summary to latest.txt.
 
+  - Keeps the readings of earlier nights in gameplay-tests\abilities and compares tonight's with them. Pieces that moved
+    are tested three more times in a second, short run. What broke or changed goes into abilities\report.md and onto the
+    "Nightly ability checks" issue of our GitHub repository, with the token the in-game bug reports use.
+
 It never decides anything: it prints lines for patch-night.log and always exits 0. A time limit (default 40
 minutes, and never past 04:50) stops the test server; clean-up after it takes a few minutes more, and PatchNight.ps1
 stops everything at 45 minutes, so the live start is delayed by 45 minutes at most.
@@ -25,7 +30,9 @@ param(
     [Parameter(Mandatory = $true)] [string] $Scenarios,
     [int] $BudgetMinutes = 40,
     [string] $NotAfter = '04:50',
-    [string] $CoreRepo = 'Corfirean/azerothcore-wotlk-coa'
+    [string] $CoreRepo = 'Corfirean/azerothcore-wotlk-coa',
+    [switch] $NoAbilityChecks,
+    [switch] $NoPost
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -40,6 +47,9 @@ $mysql = Join-Path $Server 'mysql\bin\mysql.exe'
 $dump = Join-Path $Server 'mysql\bin\mysqldump.exe'
 $ini = Join-Path $Server 'mysql\admin-client.ini'
 $root = Join-Path $Server 'gameplay-tests'
+$repository = Split-Path (Split-Path (Split-Path $Scenarios))
+$nightly = Join-Path $repository 'tests\gameplay\nightly'
+$state = Join-Path $root 'abilities'
 $headers = @{ 'User-Agent' = 'coa-patch-night' }
 # The runner and what it imports (run -> world_cache; batch -> catalog, run, verification; workflow is imported by
 # nothing here but kept so the folder matches the core's). Checkers and the core's 4,700 scenarios are not needed:
@@ -48,6 +58,53 @@ $runnerFiles = 'batch.py', 'run.py', 'world_cache.py', 'catalog.py', 'verificati
 $testSchema = '^coa_test_[0-9a-f]{12}_(auth|characters|world|playerbots)$'
 
 function Say([string] $message) { Write-Output "Gameplay tests: $message" }
+
+function Python([string[]] $arguments) {
+    # One of our own scripts: its output, or an error with its last line. A failure here never stops the fight tests.
+    $ErrorActionPreference = 'Continue'
+    $output = @(& $python -B @arguments 2>&1 | ForEach-Object { "$_" } | Where-Object { $_.Trim() })
+    if ($LASTEXITCODE) { throw "$(Split-Path $arguments[0] -Leaf) $($arguments[1]): $($output | Select-Object -Last 1)" }
+    return $output
+}
+
+function PostReport([string] $why) {
+    if ($NoPost -or $NoAbilityChecks) { return }
+    $script = Join-Path $nightly 'ability_report.py'
+    if (-not (Test-Path $python) -or -not (Test-Path $script)) { return }
+    try {
+        $post = @($script, 'post', '--state', $state, '--settings', (Join-Path $PSScriptRoot 'signup-settings.json'),
+                  '--night', (Get-Date -Format 'yyyy-MM-dd'))
+        if ($why) { $post += @('--skipped', $why) }
+        foreach ($line in Python $post) { Say "ability report $line." }
+    } catch { Say "the ability report could not be posted: $($_.Exception.Message)" }
+}
+
+function Skip([string] $why) {
+    Say "skipped: $why."
+    PostReport "Reason: $why."
+    exit 0
+}
+
+function RunBatch([string] $name, [string[]] $lists, [datetime] $until) {
+    # One test world server (a fresh copy of tonight's databases) with the test files named in the lists. True when it
+    # ended by itself before the time limit. Its text goes to <name>-output.txt and <name>-errors.txt.
+    $arguments = @('-B', "`"$(Join-Path $nightly 'run_list.py')`"", "`"$batch`"") +
+        @($lists | ForEach-Object { "`"$_`"" }) +
+        @('--', '--worldserver', "`"$exe`"", '--config', "`"$testConfig`"", '--mysql', "`"$mysql`"", '--mysqldump', "`"$dump`"",
+          '--modules-config-dir', "`"$(Join-Path $out 'module-source')`"", '--output', "`"$(Join-Path $out $name)`"",
+          '--clock', 'simulated', '--jobs', '1', '--fresh-databases', '--external-db-migrations')
+    if (HasClientKeys) { $arguments += @('--database-client-config', "`"$ini`"") }
+    $proc = Start-Process -FilePath $python -ArgumentList $arguments -WorkingDirectory $out -WindowStyle Hidden -PassThru `
+        -RedirectStandardOutput (Join-Path $out "$name-output.txt") -RedirectStandardError (Join-Path $out "$name-errors.txt")
+    $null = $proc.Handle
+    $finished = $proc.WaitForExit([math]::Max(0, [int] ($until - (Get-Date)).TotalMilliseconds))
+    if ($finished) { $script:exitCode = $proc.ExitCode; return $true }
+    $ErrorActionPreference = 'Continue'   # taskkill writes to stderr for a child that has just exited
+    & taskkill.exe /PID $proc.Id /T /F 2>&1 | Out-Null
+    $ErrorActionPreference = 'Stop'
+    $script:stopped = @(StopTestServers) + @(StopTestQueries)   # said by the caller: output here would join the answer
+    return $false
+}
 
 function Sql([string] $query) {
     $ErrorActionPreference = 'Continue'   # mysql writes warnings to stderr; only its exit code counts
@@ -90,14 +147,39 @@ function StopTestServers {
 
 function RemoveCredentials([string] $folder) {
     # The harness writes connection files (passwords) and deletes them itself; after a forced stop they would stay.
-    Get-ChildItem $folder -Recurse -File -Include '*.cnf', '*.conf' -ErrorAction SilentlyContinue | Remove-Item -Force
+    # The .NET calls, because the ability checks leave tens of thousands of files and Get-ChildItem takes minutes.
+    foreach ($pattern in '*.cnf', '*.conf') {
+        foreach ($file in [IO.Directory]::GetFiles($folder, $pattern, 'AllDirectories')) { Remove-Item $file -Force }
+    }
     Get-ChildItem $env:TEMP -Directory -Filter 'coa-gameplay-batch-*' -ErrorAction SilentlyContinue |
         Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+function RemoveBulk([string] $folder) {
+    # The ability checks' thousands of small folders, whose readings are in the state folder by now, and the test
+    # servers' big logs. The fight tests' folders stay. Last of all: it may take a while, and nothing waits for it.
+    $folders = @('abilities', 'abilities-again', 'again' | ForEach-Object { Join-Path $folder $_ })
+    $cases = Join-Path $folder 'batch\exploratory'
+    if (Test-Path $cases) {
+        $folders += @([IO.Directory]::GetDirectories($cases) | Where-Object { (Split-Path $_ -Leaf) -match '^[AET]\d+$' })
+    }
+    foreach ($path in $folders) { try { if ([IO.Directory]::Exists($path)) { [IO.Directory]::Delete($path, $true) } } catch { } }
+    Get-ChildItem (Join-Path $folder 'batch\servers') -Recurse -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Length -gt 5MB } | Remove-Item -Force -ErrorAction SilentlyContinue
 }
 
 function Prune([string] $folder, [int] $keep) {
     Get-ChildItem $folder -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending |
         Select-Object -Skip $keep | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+function CleanUp {
+    StopTestServers
+    StopTestQueries
+    RemoveCredentials $out
+    Remove-Item (Join-Path $out 'module-source') -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item (Join-Path $out 'config-source') -Recurse -Force -ErrorAction SilentlyContinue   # holds database logins
+    DropLeftoverSchemas
 }
 
 function Runner([string] $short) {
@@ -117,14 +199,6 @@ function Runner([string] $short) {
         }
         Set-Content -Path (Join-Path $app 'checks.json') -Value '{"schema": 1, "checks": []}' -Encoding ascii
         Set-Content -Path (Join-Path $app 'clock_policy.json') -Value '{"schema": 1, "exclusive": {}}' -Encoding ascii
-        # The embedded Python ignores the script's own folder (its ._pth file), so this puts it on the path.
-        Set-Content -Path (Join-Path $folder 'launch.py') -Encoding ascii -Value @(
-            'import runpy, sys',
-            'from pathlib import Path',
-            'script = Path(sys.argv[1]).resolve()',
-            'sys.path.insert(0, str(script.parent))',
-            'sys.argv = [str(script)] + sys.argv[2:]',
-            "runpy.run_path(str(script), run_name='__main__')")
         Set-Content -Path (Join-Path $app 'ready.txt') -Value $commit -Encoding ascii
         $script:downloaded = $commit.Substring(0, 12)   # said by the caller: output here would join the return value
     }
@@ -195,25 +269,25 @@ try {
         Remove-Item (Join-Path $_.FullName 'config-source') -Recurse -Force -ErrorAction SilentlyContinue }
     $start = Get-Date
     $limit = [datetime]::ParseExact($NotAfter, 'HH:mm', $null)
-    if ($limit -lt $start) { Say "skipped: it is past $NotAfter."; exit 0 }
+    if ($limit -lt $start) { Skip "it is past $NotAfter" }
     $deadline = @($start.AddMinutes($BudgetMinutes), $limit) | Sort-Object | Select-Object -First 1
-    if (($deadline - $start).TotalMinutes -lt 15) { Say "skipped: less than 15 minutes left before $NotAfter."; exit 0 }
+    if (($deadline - $start).TotalMinutes -lt 15) { Skip "less than 15 minutes left before $NotAfter" }
     $files = @(Get-ChildItem $Scenarios -Filter *.json -File -ErrorAction SilentlyContinue | Sort-Object Name)
-    if (-not $files.Count) { Say "skipped: no scenarios in $Scenarios."; exit 0 }
+    if (-not $files.Count) { Skip 'there are no fight tests' }
     foreach ($needed in $exe, $config, $python, $mysql, $dump, $ini) {
-        if (-not (Test-Path $needed)) { Say "skipped: missing $needed."; exit 0 }
+        if (-not (Test-Path $needed)) { Skip "missing $(Split-Path $needed -Leaf)" }
     }
-    if (Get-Process worldserver -ErrorAction SilentlyContinue) { Say 'skipped: a world server is running.'; exit 0 }
+    if (Get-Process worldserver -ErrorAction SilentlyContinue) { Skip 'a world server is running' }
     $freeGb = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB, 1)
-    if ($freeGb -lt 6) { Say "skipped: only $freeGb GB of memory free (6 needed)."; exit 0 }
+    if ($freeGb -lt 6) { Skip "only $freeGb GB of memory free (6 needed)" }
     $drive = Get-PSDrive ((Resolve-Path $Server).Drive.Name)
     $diskGb = [math]::Round($drive.Free / 1GB, 1)
-    if ($diskGb -lt 10) { Say "skipped: only $diskGb GB free on drive $($drive.Name) (10 needed)."; exit 0 }
+    if ($diskGb -lt 10) { Skip "only $diskGb GB free on drive $($drive.Name) (10 needed)" }
 
     $ErrorActionPreference = 'Continue'
     $version = (& $exe --version 2>&1 | Out-String)
     $ErrorActionPreference = 'Stop'
-    if ($version -notmatch 'rev\.\s+([0-9a-f]{7,40})') { Say 'skipped: cannot read the world server revision.'; exit 0 }
+    if ($version -notmatch 'rev\.\s+([0-9a-f]{7,40})') { Skip 'cannot read the world server revision' }
     $revision = $Matches[1]
     New-Item -ItemType Directory -Force -Path (Join-Path $root 'results') | Out-Null
     $runner = Runner $revision
@@ -241,44 +315,81 @@ try {
     # databases: tonight's SQL changed the world, so a world kept from an earlier night would be stale.
     # External migrations: the live config has Updates.EnableDatabases = 0, so the harness keeps it at 0.
     $batch = Join-Path $runner 'apps\coa-gameplay-test\batch.py'
-    $arguments = @('-B', "`"$(Join-Path $runner 'launch.py')`"", "`"$batch`"",
-                   '--worldserver', "`"$exe`"", '--config', "`"$testConfig`"", '--mysql', "`"$mysql`"", '--mysqldump', "`"$dump`"",
-                   '--modules-config-dir', "`"$(Join-Path $out 'module-source')`"", '--output', "`"$(Join-Path $out 'batch')`"",
-                   '--clock', 'simulated', '--jobs', '1', '--fresh-databases', '--external-db-migrations', '--scenario')
-    $arguments += @($files | ForEach-Object { "`"$($_.FullName)`"" })
-    if (HasClientKeys) { $arguments += @('--database-client-config', "`"$ini`"") }
-
-    Say "running $($files.Count) scenario(s) on core $revision until $($deadline.ToString('HH:mm')) at the latest..."
-    $stdout = Join-Path $out 'batch-output.txt'
-    $proc = Start-Process -FilePath $python -ArgumentList $arguments -WorkingDirectory $out -WindowStyle Hidden -PassThru `
-        -RedirectStandardOutput $stdout -RedirectStandardError (Join-Path $out 'batch-errors.txt')
-    $null = $proc.Handle
-    $waitMs = [math]::Max(0, [int] ($deadline - (Get-Date)).TotalMilliseconds)
-    $finished = $proc.WaitForExit($waitMs)
-    if (-not $finished) {
-        $ErrorActionPreference = 'Continue'   # taskkill writes to stderr for a child that has just exited
-        & taskkill.exe /PID $proc.Id /T /F 2>&1 | Out-Null
-        $ErrorActionPreference = 'Stop'
-        Say "stopped at the time limit ($([int] ((Get-Date) - $start).TotalMinutes) minutes); results are incomplete."
+    $fightList = Join-Path $out 'fight-tests.txt'
+    [IO.File]::WriteAllLines($fightList, [string[]] @($files | ForEach-Object { $_.FullName }))
+    $lists = @($fightList)
+    $plan = Join-Path $out 'abilities'
+    $checks = $false
+    $cleaned = $false
+    if (-not $NoAbilityChecks) {
+        try {
+            # Starting a test server takes about 4 minutes: once for everything, once more for the second look, which
+            # with its report gets 8 minutes in all. Every piece that fits in the rest is tested.
+            $room = [math]::Floor(($deadline - (Get-Date)).TotalMinutes - 12)
+            if ($room -lt 3) { throw "only $room minutes left for them" }
+            $world = [regex]::Match($worldText, '(?m)^\s*WorldDatabaseInfo\s*=\s*"([^"]*)"').Groups[1].Value.Split(';')
+            if ($world.Count -lt 5) { throw 'worldserver.conf has no WorldDatabaseInfo' }
+            $login = @('--mysql', $mysql, '--login', $ini, '--world', $world[4])
+            New-Item -ItemType Directory -Force -Path $state | Out-Null
+            $planner = @((Join-Path $nightly 'ability_plan.py'), '--server', $Server, '--state', $state) + $login
+            foreach ($line in Python ($planner + @('--out', $plan, '--minutes', "$room"))) { Say "$line." }
+            $lists += Join-Path $plan 'list.txt'
+            $checks = $true
+        } catch {
+            Say "no ability checks tonight: $($_.Exception.Message)"
+            PostReport 'Reason: they could not be prepared; patch-night.log on the server says why.'
+        }
     }
-    StopTestServers
-    StopTestQueries
-    RemoveCredentials $out
-    Remove-Item (Join-Path $out 'module-source') -Recurse -Force -ErrorAction SilentlyContinue
-    Remove-Item (Join-Path $out 'config-source') -Recurse -Force -ErrorAction SilentlyContinue   # holds database logins
-    DropLeftoverSchemas
 
-    $lines = @(Get-Content $stdout -ErrorAction SilentlyContinue)
-    $cases = @($lines | Where-Object { $_ -match '^(PASS|FAIL)\s' })
+    Say "running $($files.Count) fight test(s) on core $revision until $($deadline.ToString('HH:mm')) at the latest..."
+    $firstUntil = if ($checks) { $deadline.AddMinutes(-7) } else { $deadline }
+    $finished = RunBatch 'batch' $lists $firstUntil
+    if (-not $finished) { $script:stopped; Say "stopped at the time limit ($([int] ((Get-Date) - $start).TotalMinutes) minutes); results are incomplete." }
+    if ($checks) {
+        try {
+            $report = Join-Path $nightly 'ability_report.py'
+            $common = @('--plan', $plan, '--results', (Join-Path $out 'batch'), '--state', $state)
+            foreach ($line in Python (@($report, 'judge') + $common)) { Say "abilities: $line." }
+            $again = Join-Path $out 'again'
+            $doubts = [IO.File]::ReadAllText((Join-Path $state 'doubts.json')).Trim() -ne '{}'
+            if ($doubts -and ($deadline - (Get-Date)).TotalMinutes -ge 6) {
+                $second = Join-Path $out 'abilities-again'
+                foreach ($line in Python ($planner + @('--out', $second, '--again'))) { Say "second look: $line." }
+                if (-not (RunBatch 'again' @(Join-Path $second 'list.txt') $deadline.AddMinutes(-1))) { $script:stopped; Say 'the second look ran out of time.' }
+            }
+            CleanUp   # before the comparison: nothing with a login may stay behind if patch night stops this script
+            $cleaned = $true
+            $tag = Join-Path $core 'worldserver.patched-release.txt'
+            $build = if (Test-Path $tag) { [IO.File]::ReadAllText($tag).Trim() } else { $revision }
+            $finish = @($report, 'finish') + $common + @('--repo', $repository, '--night', $start.ToString('yyyy-MM-dd'),
+                        '--build', $build, '--tests', (Join-Path $out 'batch-output.txt'))
+            if (Test-Path $again) { $finish += @('--again', $again) }
+            foreach ($line in Python $finish) { Say "abilities: $line." }
+            PostReport ''
+        } catch {
+            Say "the ability checks could not be compared: $($_.Exception.Message)"
+            PostReport 'Reason: the results could not be compared; patch-night.log on the server says why.'
+        }
+    }
+    if (-not $cleaned) { CleanUp }
+    $lines = @(Get-Content (Join-Path $out 'batch-output.txt') -ErrorAction SilentlyContinue)
+    $cases = @($lines | Where-Object { $_ -match '^(PASS|FAIL)\s' -and $_ -notmatch '^(PASS|FAIL)\s+exploratory:[AET]\d+\s' })
     $verdict = @($lines | Where-Object { $_ -match '^GAMEPLAY\s' } | Select-Object -Last 1)
     $minutes = [math]::Round(((Get-Date) - $start).TotalMinutes, 1)
-    $summary = if ($verdict.Count) { $verdict[0] } elseif ($finished) { $why = @(Get-Content (Join-Path $out 'batch-errors.txt') -ErrorAction SilentlyContinue | Where-Object { "$_".Trim() } | Select-Object -Last 1); "the runner ended with code $($proc.ExitCode) and no verdict ($(if ($why.Count) { $why[0] } else { 'no error text' })); see batch-errors.txt" } else { 'no verdict (time limit)' }
+    if ($checks -and $verdict.Count) {
+        # The runner's own verdict counts the ability checks too, and those are judged by their report instead.
+        $passed = @($cases | Where-Object { $_ -match '^PASS\s' }).Count
+        $verdict = @("FIGHT TESTS: $passed of $($files.Count) passed")
+    }
+    $summary = if ($verdict.Count) { $verdict[0] } elseif ($finished) { $why = @(Get-Content (Join-Path $out 'batch-errors.txt') -ErrorAction SilentlyContinue | Where-Object { "$_".Trim() } | Select-Object -Last 1); "the runner ended with code $script:exitCode and no verdict ($(if ($why.Count) { $why[0] } else { 'no error text' })); see batch-errors.txt" } else { 'no verdict (time limit)' }
     foreach ($case in $cases) { Say "  $case" }
     Say "$summary ($minutes min; $out)."
     @("$(Get-Date -Format 'yyyy-MM-dd HH:mm')  $summary ($minutes min)") + $cases + @("Folder: $out") |
         Set-Content -Path (Join-Path $root 'latest.txt') -Encoding utf8
+    RemoveBulk $out
 } catch {
     Say "could not run: $($_.Exception.Message)"
+    PostReport 'Reason: the run failed; patch-night.log on the server says why.'
     try { StopTestServers; StopTestQueries; if ($out) { RemoveCredentials $out } } catch { }
     try { if ($out) { Remove-Item (Join-Path $out 'config-source') -Recurse -Force -ErrorAction SilentlyContinue } } catch { }
     try { DropLeftoverSchemas } catch { }
