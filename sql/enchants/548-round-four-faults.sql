@@ -8,13 +8,17 @@
 -- 8. Guerilla Tactics 978719: its buff 978720 comes and goes with Sniper Training.
 -- 9. Mind over Matter 986065: gave no Defense and took dodge, parry and block away in every stance. Both now come from
 --    helper 1195021, only while Mana-forged Barrier is up.
+-- 10. Not an enchant: the six elemental Executions (913060 to 913119) counted spell power twice, once in the script's
+--     formula and once more in full on their hidden hits 913474 to 913479.
 -- The amounts of the helpers follow the tuning block of file 496 (7, 6 and 6): change both together.
 -- Safe to run again: 000-reset restores the owned rows and empties wcme_spellaffect_dbc. Tried on the test server, not
 -- tested in game.
 
 INSERT IGNORE INTO `wcme_owned` (`tbl`, `id`) VALUES
-    ('aura_link', 978719), ('aura_link', 986065), ('spell_dbc', 986065), ('spell_dbc', 1195017), ('spell_dbc',
-    1195018), ('spell_dbc', 1195019), ('spell_dbc', 1195020), ('spell_dbc', 1195021);
+    ('aura_link', 978719), ('aura_link', 986065), ('spell_bonus_data', 913474), ('spell_bonus_data', 913475),
+    ('spell_bonus_data', 913476), ('spell_bonus_data', 913477), ('spell_bonus_data', 913478), ('spell_bonus_data',
+    913479), ('spell_dbc', 986065), ('spell_dbc', 1195017), ('spell_dbc', 1195018), ('spell_dbc', 1195019),
+    ('spell_dbc', 1195020), ('spell_dbc', 1195021);
 
 DELETE FROM `spell_dbc` WHERE `ID` IN
     (1195017, 1195018, 1195019, 1195020, 1195021, 986065);
@@ -159,3 +163,14 @@ DELETE FROM `coa_mystic_enchant_aura_link` WHERE `enchant_spell` IN (978719, 986
 INSERT INTO `coa_mystic_enchant_aura_link` (`enchant_spell`, `aura`, `grant_spell`, `comment`) VALUES
 (978719, '64418 64419 64420 1164418 1164419 1164420', 978720, 'WCME: Guerilla Tactics comes with Sniper Training'),
 (986065, '701463', 1195021, 'WCME: Mind over Matter: Defense from Intellect, no avoidance, in Mana-forged Barrier');
+
+-- The hidden hits get the whole amount from the Execution's script (patch 55); without a row the core adds 100% of
+-- spell power on top.
+DELETE FROM `spell_bonus_data` WHERE `entry` IN (913474, 913475, 913476, 913477, 913478, 913479);
+INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
+(913474, 0, 0, 0, 0, 'WCME: Burning Execution: the script sets the amount'),
+(913475, 0, 0, 0, 0, 'WCME: Frozen Execution: the script sets the amount'),
+(913476, 0, 0, 0, 0, 'WCME: Storming Execution: the script sets the amount'),
+(913477, 0, 0, 0, 0, 'WCME: Shadowy Execution: the script sets the amount'),
+(913478, 0, 0, 0, 0, 'WCME: Righteous Execution: the script sets the amount'),
+(913479, 0, 0, 0, 0, 'WCME: Arcane Execution: the script sets the amount');
