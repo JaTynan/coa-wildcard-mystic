@@ -1327,6 +1327,7 @@ spell,effect,points,roll,per_level,was,group
 283869,0,104,,,65,Deconstruct
 283870,0,104,,,65,Deconstruct
 283871,0,104,,,65,Deconstruct
+283922,1,10,,,20,Shadowseer
 284079,1,98,,,75,Focused Burst
 284084,1,98,,,75,Focused Burst
 284217,0,10,,,100,Starburst ramp
@@ -2337,6 +2338,7 @@ spell,effect,points,roll,per_level,was,group
 975613,0,-12000,,,-10000,Hasty
 975618,0,-10000,,,-5000,Hasty
 977703,0,225,,7.5,315,Crush
+977714,0,460,4,9.2,1841,Shadowseer
 977715,2,1,,,4,Pure Shadow
 977718,0,510,,,85,Primordial Fury
 977718,1,4,,,2,Extra hit
