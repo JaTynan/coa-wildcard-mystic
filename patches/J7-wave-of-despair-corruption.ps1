@@ -1,6 +1,6 @@
 # Growing Corruption (talent 283922) with Wave of Despair (283182, and 901054 from the Epic 901048; hits 283186 and
 # 901047): each wave leaves Corruption on every enemy it hits for 6 sec, and never shortens one that has longer to go.
-# Seed of Corruption keeps the full length (James, 27 Dec: a short one on every enemy instead of a chance). Data:
+# Seed of Corruption kept the full length until patch J9 (James, 27 Dec: a short one on every enemy instead of a chance). Data:
 # sql/enchants/542-modifier-copies.sql, with the condition patch_j7. No setting. Run by the build from the workspace
 # root, after patches 55 and G9. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
