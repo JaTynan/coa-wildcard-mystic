@@ -72,7 +72,7 @@ PLAYER_BUILDS = [
              'Stats: spell power, then Spirit (Fel Armor, Fierce Mind and Glyph of Shadow turn it into spell power), '
              'Intellect, crit, haste.',
              'Before the pull: Fel Armor, Shadowform, Mark of the Wild. Open with Corruption and three Shadow Bolts.',
-             'Mind Blast whenever it is ready: Backdraft makes the next 3 Shadow Bolts cast 30% faster.',
+             'Mind Blast whenever it is ready: Backdraft makes the next 3 Shadow Bolts cast 15% faster.',
              'Shadowburn on cooldown once Dusk Till Dawn has 3 to 5 stacks: it hits 3 targets and spreads Corruption. '
              'Mindburn then resets Mind Blast, so Mind Blast straight after.',
              'Shadowfury when Pure Shadow has 2 stacks, for Shadow Crash. Packs: Seed of Corruption (Growing '

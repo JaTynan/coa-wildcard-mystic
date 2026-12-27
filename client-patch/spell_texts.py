@@ -1411,3 +1411,8 @@ TEXTS[275462] = {170: swap('causing them to deal Divine damage.',
 TEXTS[275749] = {170: swap('$PL*0.75+($SP+$AP)*0.075', '$PL*1.5+($SP+$AP)*0.15')}  # Lycan Claws
 TEXTS[275761] = {170: swap('$PL*0.75+($SP+$AP)*0.075', '$PL*1.5+($SP+$AP)*0.15')}
 TEXTS[978715] = {187: swap('chance increased by 7%', 'chance increased by 15%')}
+# Two weak builds raised (sql/enchants/552-gutripper-storm-archer-raises.sql). Disembowel's own ranks are in racials.py.
+TEXTS.update({spell: {170: swap_all((')*5} damage', ')*12.5} damage'))} for spell in range(947470, 947482)})
+TEXTS.update({spell: {170: swap_all((')*3} damage', ')*7.5} damage'))} for spell in range(1572620, 1572632)})
+TEXTS[277863] = {170: lambda client_text: client_text.rstrip().replace('chance grant', 'chance to grant') + (
+    ' It also makes your Lava Burst, Chain Lightning and Lightning Bolt deal 200% more damage to monsters for 4 sec.')}

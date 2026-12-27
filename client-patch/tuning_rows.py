@@ -150,6 +150,12 @@ spell,effect,points,roll,per_level,was,group
 53296,0,4,,,2,Weak pieces
 53297,0,5,,,3,Weak pieces
 53563,0,40,,,25,Beacon of Light
+54274,0,-5,,,-10,Whole builds
+54274,1,-5,,,-10,Whole builds
+54276,0,-10,,,-20,Whole builds
+54276,1,-10,,,-20,Whole builds
+54277,0,-15,,,-30,Whole builds
+54277,1,-15,,,-30,Whole builds
 55050,1,65,,,50,Heart Strike
 55103,1,65,,,50,Heart Strike
 55258,1,65,,,50,Heart Strike
@@ -2603,6 +2609,7 @@ spell,effect,points,roll,per_level,was,group
 984162,0,10,,,62,Fel Corruption
 984162,1,-15,,,-35,Fel Corruption
 984666,0,5,,,20,Winter's Mantle
+984926,1,35,,,20,Whole builds
 986409,1,350,,,100,Weak pieces
 987025,0,-10,,,-5,Hasty
 987026,0,-10,,,-5,Concentrated
@@ -2701,12 +2708,24 @@ spell,effect,points,roll,per_level,was,group
 1142859,0,470,86,3.875,376,Scorch
 1147814,0,369,69,5.125,295,Searing Pain
 1147815,0,429,79,6,343,Searing Pain
+1154274,0,-5,,,-10,Whole builds
+1154274,1,-5,,,-10,Whole builds
+1154276,0,-10,,,-20,Whole builds
+1154276,1,-10,,,-20,Whole builds
+1154277,0,-15,,,-30,Whole builds
+1154277,1,-15,,,-30,Whole builds
 1180590,0,15,,,8,Weak pieces
 1180660,0,60,,,25,Weak pieces
 1180940,1,20,,,10,Weak pieces
 1194261,0,16,,,8,Mastery (pet half)
 1194261,1,10,,,5,Mastery (pet half)
 1195340,0,10,,,-30,Round four
+1254274,0,-5,,,-10,Whole builds
+1254274,1,-5,,,-10,Whole builds
+1254276,0,-10,,,-20,Whole builds
+1254276,1,-10,,,-20,Whole builds
+1254277,0,-15,,,-30,Whole builds
+1254277,1,-15,,,-30,Whole builds
 1314164,0,30,,,20,Weak pieces
 1314164,1,30,,,20,Weak pieces
 1315317,0,15,,,12,Talent
