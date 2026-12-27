@@ -147,9 +147,25 @@ function StopTestServers {
 
 function RemoveCredentials([string] $folder) {
     # The harness writes connection files (passwords) and deletes them itself; after a forced stop they would stay.
-    Get-ChildItem $folder -Recurse -File -Include '*.cnf', '*.conf' -ErrorAction SilentlyContinue | Remove-Item -Force
+    # The .NET calls, because the ability checks leave tens of thousands of files and Get-ChildItem takes minutes.
+    foreach ($pattern in '*.cnf', '*.conf') {
+        foreach ($file in [IO.Directory]::GetFiles($folder, $pattern, 'AllDirectories')) { Remove-Item $file -Force }
+    }
     Get-ChildItem $env:TEMP -Directory -Filter 'coa-gameplay-batch-*' -ErrorAction SilentlyContinue |
         Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+function RemoveBulk([string] $folder) {
+    # The ability checks' thousands of small folders, whose readings are in the state folder by now, and the test
+    # servers' big logs. The fight tests' folders stay. Last of all: it may take a while, and nothing waits for it.
+    $folders = @('abilities', 'abilities-again', 'again' | ForEach-Object { Join-Path $folder $_ })
+    $cases = Join-Path $folder 'batch\exploratory'
+    if (Test-Path $cases) {
+        $folders += @([IO.Directory]::GetDirectories($cases) | Where-Object { (Split-Path $_ -Leaf) -match '^[AET]\d+$' })
+    }
+    foreach ($path in $folders) { try { if ([IO.Directory]::Exists($path)) { [IO.Directory]::Delete($path, $true) } } catch { } }
+    Get-ChildItem (Join-Path $folder 'batch\servers') -Recurse -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Length -gt 5MB } | Remove-Item -Force -ErrorAction SilentlyContinue
 }
 
 function Prune([string] $folder, [int] $keep) {
@@ -356,15 +372,6 @@ try {
         }
     }
     if (-not $cleaned) { CleanUp }
-    # Thousands of small folders with nothing that the state folder doesn't hold; the fight tests' folders stay.
-    foreach ($folder in 'abilities', 'abilities-again', 'again') {
-        Remove-Item (Join-Path $out $folder) -Recurse -Force -ErrorAction SilentlyContinue
-    }
-    Get-ChildItem (Join-Path $out 'batch\servers') -Recurse -File -ErrorAction SilentlyContinue |
-        Where-Object { $_.Length -gt 5MB } | Remove-Item -Force -ErrorAction SilentlyContinue
-    Get-ChildItem (Join-Path $out 'batch\exploratory') -Directory -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -match '^[AET]\d+$' } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-
     $lines = @(Get-Content (Join-Path $out 'batch-output.txt') -ErrorAction SilentlyContinue)
     $cases = @($lines | Where-Object { $_ -match '^(PASS|FAIL)\s' -and $_ -notmatch '^(PASS|FAIL)\s+exploratory:[AET]\d+\s' })
     $verdict = @($lines | Where-Object { $_ -match '^GAMEPLAY\s' } | Select-Object -Last 1)
@@ -379,6 +386,7 @@ try {
     Say "$summary ($minutes min; $out)."
     @("$(Get-Date -Format 'yyyy-MM-dd HH:mm')  $summary ($minutes min)") + $cases + @("Folder: $out") |
         Set-Content -Path (Join-Path $root 'latest.txt') -Encoding utf8
+    RemoveBulk $out
 } catch {
     Say "could not run: $($_.Exception.Message)"
     PostReport 'Reason: the run failed; patch-night.log on the server says why.'
