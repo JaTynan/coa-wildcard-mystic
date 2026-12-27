@@ -75,7 +75,7 @@ PLAYER_BUILDS = [
              'Mind Blast whenever it is ready: Backdraft makes the next 3 Shadow Bolts cast 30% faster.',
              'Shadowburn on cooldown once Dusk Till Dawn has 3 to 5 stacks: it hits 3 targets and spreads Corruption. '
              'Mindburn then resets Mind Blast, so Mind Blast straight after.',
-             'Shadowfury when Pure Shadow has 10 stacks, for Shadow Crash. Packs: Seed of Corruption (Growing '
+             'Shadowfury when Pure Shadow has 2 stacks, for Shadow Crash. Packs: Seed of Corruption (Growing '
              'Corruption spreads Corruption), then Shadowburn and Shadowfury.']},
     {'name': 'Arcane Gunslinger (Arcane Bullet)', 'role': 'Ranged', 'by': 'Project Ascension Hub, adapted for Wildcard',
      'core': [40158, 40164, 40309, 42054, 50036, 40857, 40255, 37517, 40613, 40139,

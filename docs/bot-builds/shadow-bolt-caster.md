@@ -50,7 +50,7 @@ S1 spends about 60 talent points and takes every buff in the game. Wildcard at l
 
 | S1 | Ours | Note |
 |---|---|---|
-| Pure Shadow (Legendary) | Pure Shadow (977713) | Same idea: Shadow Bolt and Shadowburn stack it to 10, then Shadowfury calls Shadow Crash |
+| Pure Shadow (Legendary) | Pure Shadow (977713) | Same idea: Shadow Bolt and Shadowburn stack it to 2, then Shadowfury calls Shadow Crash |
 | Dusk till Dawn (Epic) | Dusk Till Dawn (1583583) | Ours: +10% Shadowburn per stack up to 5; at 3 or more, Shadowburn hits 2 extra targets and applies Corruption. S1's "hits one target three times" is not in our tooltip |
 | Mind Burn (Epic) | Mindburn (977859) | +25% Shadowburn and the Mind Blast reset; needs Darkness rank 3 |
 | Growing Corruption (Epic) | Growing Corruption (283922) | Seed's explosion applies Corruption |
@@ -67,7 +67,7 @@ S1 spends about 60 talent points and takes every buff in the game. Wildcard at l
 3. Mind Blast on cooldown: Backdraft speeds up the next 3 Shadow Bolts.
 4. Shadowburn on cooldown once Dusk Till Dawn has at least 3 stacks (5 is best). Mindburn resets Mind Blast, so cast
    it straight after.
-5. Shadowfury when Pure Shadow is at 10 stacks. Shadowburn hits shorten its cooldown.
+5. Shadowfury when Pure Shadow is at 2 stacks. Shadowburn hits shorten its cooldown.
 6. Packs of 3 or more: Seed of Corruption first, then the same loop.
 
 ## 5. Open points
@@ -76,7 +76,7 @@ S1 spends about 60 talent points and takes every buff in the game. Wildcard at l
 |---|---|
 | Ruin is partial: crit damage is lower than the tooltip at ranks 1 to 4, and the capstone's x4 above 75% health is missing (ledger) | Already on the wave 2 list (CODE-NEW) |
 | Shadow and Flame and Backdraft are partial in the ledger, but only for Hand of Gul'dan (rank 2) and Beam of Hatred, which this build does not use | Nothing needed for this build |
-| Does Shadow Crash from Pure Shadow fire? Shadowfury's own hook is turned off in the core, and the enchant is "working" by audit only | Test in game with 10 stacks |
+| Does Shadow Crash from Pure Shadow fire? Shadowfury's own hook is turned off in the core, and the enchant is "working" by audit only | Test in game with 2 stacks |
 | Do Precision and Balance of Power stack with each other? | Test in game (hit chance on the character sheet) |
 | Stat scaling: on build 87 several classes got little from stats (project notes) | Recheck spell power on Shadow Bolt and Shadowburn hits |
 | A bot build for it | Needs a pick table entry in SQUID's `CoaWildcardPicks.cpp`: a `patches/` change, `patch-reviewer` and a build |
