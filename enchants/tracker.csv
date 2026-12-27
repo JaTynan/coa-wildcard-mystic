@@ -925,7 +925,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 86039,Brutal Backstab,Uncommon,1176256,missing,,live,"new spell, named targets: critical strike damage of Backstab, 2%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 86040,Accurate Backstab,Uncommon,1176257,missing,,live,"new spell, named targets: hit chance of Backstab, 4%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
 86047,Focused Backstab,Uncommon,1176258,missing,,live,"new spell, named targets: bonus scaling of Backstab, 3%",,011-missing-named-targets.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ
-86076,Hardy Vindication,Uncommon,1176259,missing,,unverified,"new spell: dispel resistance of Vindication, 7%",,009-missing-modifiers.sql; 548-round-four-faults.sql,,"spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; 27 Dec: its class mask reached no Vindication; both ranks are named now (read from the data, a dispel was not fought), not in game"
+86076,Hardy Vindication,Uncommon,1176259,missing,,unverified,"new spell: dispel resistance of Vindication, 7%",,009-missing-modifiers.sql; 548-round-four-faults.sql,,"spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ; 27 Dec: its class mask reached no Vindication; the debuffs of its ranks are named now (read from the data, a dispel was not fought), not in game"
 86118,Accurate Shield Bash,Uncommon,1176263,missing,,live (after restart),"new spell: hit chance of Shield Bash, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 86131,Powerful Auto Shot,Uncommon,1176265,missing,,live (after restart),"new spell: damage of Auto Shot, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 86136,Critical Auto Shot,Uncommon,1176267,missing,,live (after restart),"new spell: critical strike chance of Auto Shot, 2%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
@@ -1482,7 +1482,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 92051,Accurate Death Coil,Uncommon,1177562,missing,,live (after restart),"new spell: hit chance of Death Coil, 4%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 92058,Focused Death Coil,Uncommon,1177563,missing,,live (after restart),"new spell: bonus scaling of Death Coil, 3%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
 92061,Hardy Death Coil,Uncommon,1177564,missing,,live (after restart),"new spell: dispel resistance of Death Coil, 7%",,009-missing-modifiers.sql,,spell rebuilt from the archived description; client gets the spell from patch-ZZW.MPQ
-92073,Hasty Growl,Uncommon,1177565,missing,,unverified,"new spell, named targets: cooldown of Growl, 0.4 sec",,011-missing-named-targets.sql; 548-round-four-faults.sql,,"spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; 27 Dec: the bear Growl kept its cooldown; now 0.8 sec shorter; seen on the test server, not in game"
+92073,Hasty Growl,Uncommon,1177565,missing,,unverified,"new spell, named targets: cooldown of Growl, 0.4 sec",,011-missing-named-targets.sql; 548-round-four-faults.sql,,"spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; 27 Dec: the bear Growl kept its cooldown, also the one from Bear Form (277420); now 0.8 sec shorter; seen on the test server, not in game"
 92090,Powerful Maul,Uncommon,1177566,missing,,unverified,"new spell, named targets: damage of Maul, 2%",,011-missing-named-targets.sql; 454-review-batch134.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 134: review batch 134: elemental Mauls and Festering Strike count too
 92095,Critical Maul,Uncommon,1177568,missing,,unverified,"new spell, named targets: critical strike chance of Maul, 2%",,011-missing-named-targets.sql; 454-review-batch134.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 134: review batch 134: elemental Mauls and Festering Strike count too
 92102,Brutal Maul,Uncommon,1177569,missing,,unverified,"new spell, named targets: critical strike damage of Maul, 2%",,011-missing-named-targets.sql; 454-review-batch134.sql,,spell rebuilt from the archived description; targets named in wcme_spellaffect_dbc (needs the build); client gets the spell from patch-ZZW.MPQ; review batch 134: review batch 134: elemental Mauls and Festering Strike count too
@@ -2181,7 +2181,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1181430,Arcane Conduit,Epic,202592,standard,,unverified,,,461-review-batch141.sql,,review batch 141: review batch 141: works with every Evocation; ward and immunity need the build
 977882,Arcane Displacement,Epic,1178645,standard,,unverified,,,patch G8,,"26 Dec: nothing set it off; built, seen on the test server (needs build)"
 1180630,Arcane Dominance,Epic,201528,standard,,working (audit),,,,,
-965365,Arcane Empowerment,Rare,1178505,standard,,unverified,,,548-round-four-faults.sql,,"27 Dec: Starfire got nothing; it now gains 6% (858 to 909); seen on the test server, not in game"
+965365,Arcane Empowerment,Rare,1178505,standard,,unverified,,,548-round-four-faults.sql,,"27 Dec: Starfire got nothing; it now gains 6% a copy (858 to 909, 1012 with three); seen on the test server, not in game"
 1354659,Arcane Fortitude,Rare,1013955,standard,,working (audit),,,,,
 101278,Arcane Fulmination,Uncommon,1178385,standard,,working (audit),,,,,
 274586,Arcane Gunslinger,Epic,201087,standard,,live (after restart),core rule: other ability version added; aura link 300028 while buff; Missile Barrage ends buff; extra Barrage target on every rank,,170-core-rule-versions.sql; 175-talent-code-showcase-1.sql; 216-wave1-general-spells.sql; 542-modifier-copies.sql,,"27 Dec: also counts Blooming Shot, Oil Dipped Arrow"
@@ -2342,7 +2342,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 982053,Blood Pounce,Rare,1178822,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 84472,Blood Rain,Epic,1176108,standard,,unverified,,,503-dead-triggers.sql; 542-modifier-copies.sql,,"26 Dec: nothing set it off; built, seen on the test server; 27 Dec: also counts Lightning Blade, Voltaic Bite"
 282340,Blood Rain,Epic,202041,standard,,unverified,,,542-modifier-copies.sql,,"27 Dec: also counts Lightning Blade, Voltaic Bite"
-951632,Blood Spatter,Rare,1175893,standard,,unverified,,,548-round-four-faults.sql,,"27 Dec: Rend got nothing; it now gains 6%; seen on the test server, not in game"
+951632,Blood Spatter,Rare,1175893,standard,,unverified,,,548-round-four-faults.sql,,"27 Dec: Rend got nothing; it now gains 6% a copy, 18% with three; seen on the test server, not in game"
 1351633,Blood Spatter,Rare,1013943,standard,,working (audit),,,,,
 982056,Blood Sport,Rare,1178825,standard,,unverified,,,455-review-batch135.sql,,"review batch 135: review batch 135: works now, did nothing before"
 1570417,Blood Tracker: Chaining Glaives,Epic,200949,standard,,working (audit),,,,,
@@ -2420,7 +2420,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1316161,Call of Flame,Rare,1013715,standard,,unverified,,,473-review-batch153.sql,,review batch 153: Molten Earth's burning ground counts
 916041,Call of Thunder,Rare,1175723,standard,,working (audit),,,,,
 1314063,Camouflage,Rare,1013670,standard,,working (audit),,,,,
-975907,Camouflage,Uncommon,1178602,standard,,unverified,,,548-round-four-faults.sql,,"27 Dec: worked in Stealth only; Prowl is faster too now; seen on the test server, not in game"
+975907,Camouflage,Uncommon,1178602,standard,,unverified,,,548-round-four-faults.sql,,"27 Dec: worked in Stealth only; Prowl is faster too now, 5% a copy; seen on the test server, not in game"
 1398198,Capacitor Totem,Artifact,201493,teaches-ok,,unverified,"review batch 59: teaches 2304518, whose blast 2304519 deals four times its damage to stun-immune monsters; needs the build",,377-review-batch59.sql; patches/55-talent-fixes.ps1,,
 934482,Careful Aim,Rare,1175854,standard,,working (audit),,,,,
 1334484,Careful Aim,Rare,1013868,standard,,working (audit),,,,,
@@ -4495,7 +4495,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 1318696,Improved Imp,Rare,1013788,standard,,working (audit),,,,,
 914747,Improved Inner Fire,Rare,1175708,standard,,unverified,,,467-review-batch147.sql,,"review batch 147: review batch 147: armor only, as written"
 1314771,Improved Inner Fire,Rare,1013687,standard,,working (audit),,,,,
-957849,Improved Insect Swarm,Rare,1175912,standard,,unverified,,,548-round-four-faults.sql,,"27 Dec: did nothing; Nature damage on targets with Insect Swarm and Arcane damage on targets with Moonfire now 2% higher; seen on the test server, not in game"
+957849,Improved Insect Swarm,Rare,1175912,standard,,unverified,,,548-round-four-faults.sql,,"27 Dec: did nothing; Nature damage on targets with Insect Swarm and Arcane damage on targets with Moonfire now 2% higher for each copy; seen on the test server, not in game"
 1325957,Improved Judgements,Rare,1013846,standard,,working (audit),,,,,
 914174,Improved Kidney Shot,Rare,1175705,standard,,working (audit),,,,,
 920234,Improved Lay on Hands,Rare,1175801,standard,,working (audit),,,,,

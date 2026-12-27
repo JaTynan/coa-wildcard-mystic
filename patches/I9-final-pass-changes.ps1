@@ -1,9 +1,9 @@
 # The final balance pass (James, 27 Dec 2026: "Build all eleven"). Its numbers are in sql/enchants/496 and 514; this
-# holds the two parts that sit in code. Frozen Execution's 25% cut is not here any more: file 548 repairs what made it
-# too strong.
+# holds the three parts that sit in code:
 # 1. Explosive Charges (274473): Lava Sweep counts as a Lava Lash and hits everyone in front, so each enemy got a charge
 #    that then hit all of them. Now only the enemy you aim at gets one, as the text says.
-# 2. What a combo point adds to Compound Shot, Deadly Throw and Mayhem, which the balance table has no column for; the
+# 2. Frozen Execution deals 49% of its formula, not 65%. The other elemental Executes keep 65%.
+# 3. What a combo point adds to Compound Shot, Deadly Throw and Mayhem, which the balance table has no column for; the
 #    client's copy of these numbers is in client-patch/tuning.py. Mayhem's gear share for each combo point doubles too, on every copy.
 # No setting. Run by the build from the workspace root, after I1-scripted-enchants.ps1.
 # Throws if an anchor is gone. Listed in CHANGES.md.
@@ -50,6 +50,12 @@ Edit-Core $enchants @'
     RegisterSpellScript(spell_wcme_explosive_charges_one);
     RegisterSpellScript(spell_wcme_explosive_charge);
 '@ 'the Explosive Charges registration'
+
+Edit-Core 'core/src/server/scripts/Spells/spell_warrior.cpp' @'
+                bp = CalculatePct(bp, 65);
+'@ @'
+                bp = CalculatePct(bp, damageSpell == 913475 ? 49 : 65); // Frozen Execution (patch I9)
+'@ 'the share of the elemental Executes'
 
 $abilities = 'core/src/server/coa/AscensionAdventurerCache.cpp'
 Edit-Core $abilities @'
