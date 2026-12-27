@@ -1401,3 +1401,13 @@ SHIELD_STRIKES = (978533, *range(978901, 978908))
 TEXTS.update({spell: {170: swap_all(*((f'${{$m2+(0.82*$AP)+(($b2*1)+$AP*0.04*{points})}}',
                                        f'${{($m2+(0.82*$AP)+(($b2*1)+$AP*0.04*{points}))*0.6}}')
                                       for points in range(1, 6)))} for spell in SHIELD_STRIKES})  # Hoplite
+# Raises from the same check (sql/enchants/551-full-check-raises.sql).
+TEXTS[978703] = {field: swap('${$PL * 1}', '${$PL * 3}') for field in (170, 187)}  # Twisted Mind
+TEXTS[81158] = {170: swap('but deals 30% reduced damage', 'and it deals 10% increased damage'),
+                187: swap('but deals reduced damage', 'and it deals increased damage')}  # Avatar of Earth
+TEXTS[978713] = {170: swap('critical strike chance by 7%', 'critical strike chance by 15%')}  # Good Fortune
+TEXTS[275462] = {170: swap('causing them to deal Divine damage.',
+                           'causing them to deal Divine damage and 12% more damage.')}  # Arcane Divinity
+TEXTS[275749] = {170: swap('$PL*0.75+($SP+$AP)*0.075', '$PL*1.5+($SP+$AP)*0.15')}  # Lycan Claws
+TEXTS[275761] = {170: swap('$PL*0.75+($SP+$AP)*0.075', '$PL*1.5+($SP+$AP)*0.15')}
+TEXTS[978715] = {187: swap('chance increased by 7%', 'chance increased by 15%')}
