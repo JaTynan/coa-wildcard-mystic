@@ -2,7 +2,7 @@
 -- come with the next server build (patch 55's batch 49 group M section). Until then the new proc rows are inert (every
 -- effect is disabled; the scripts do the work in their proc checks) and the maggots stand idle.
 -- 1. Lycan Claws (talent 36812, 275749): it had no proc row and never fired. With the build a hit of a single-target
---    Cat Form ability, or a tick of Arugal's Gift, has a 12% chance to deal its Shadow strike (275761, 7.5% of spell
+--    Cat Form ability, or a tick of Arugal's Gift, has a 12% chance to deal its Shadow strike (275761, 15% of spell
 --    power and 7.5% of attack power, doubled in Worgen Form), grant Mind Shock (965738) and take 2 sec off Goldrinn's
 --    Fury. Mind Shock now resets Mind Blast when gained; the next Mind Blast it makes free deals 30% more, has no
 --    cooldown and uses it up (its old generated proc row is replaced by an inert one). Its Mystic Enchants are not
@@ -42,7 +42,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 
 DELETE FROM `spell_bonus_data` WHERE `entry` IN (275761, 289021);
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
-(275761, 0.075, 0, 0.075, 0, 'Lycan Claws: the text''s spell and attack power share'),
+(275761, 0.15, 0, 0.15, 0, 'Lycan Claws: the text''s spell and attack power share'),
 (289021, 0, 0.1, 0, 0.065, 'Malediction: the text''s spell and attack power share per tick');
 
 CREATE TEMPORARY TABLE `wcme_new_creature` (`id` INT NOT NULL PRIMARY KEY);

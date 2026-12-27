@@ -1212,6 +1212,7 @@ spell,effect,points,roll,per_level,was,group
 275668,1,128,,,80,Serpent Strike
 275669,1,128,,,80,Serpent Strike
 275675,1,128,,,80,Serpent Strike
+275761,0,,,1.5,,Round four
 275817,0,35,,0.382,23,Shadow Missiles
 275819,0,47,,0.509,31,Shadow Missiles
 275820,0,72,,0.636,48,Shadow Missiles
@@ -1544,6 +1545,8 @@ spell,effect,points,roll,per_level,was,group
 287866,0,272,,,136,Devour Mind
 287867,0,286,,,143,Devour Mind
 287868,0,344,,,172,Devour Mind
+288987,0,30,,,15,Round four
+288987,1,50,,,25,Round four
 289090,0,90,,,180,Fracture
 289091,0,160,,,320,Fracture
 289092,0,260,,,520,Fracture
@@ -2436,6 +2439,9 @@ spell,effect,points,roll,per_level,was,group
 978630,2,4,,,8,Midnight Flames
 978633,0,5,,,10,Midnight Flames
 978688,1,10,,,25,Arcane Gunslinger
+978703,0,,,3,,Round four
+978703,1,,,3,,Round four
+978715,0,15,,,7,Round four
 978743,0,82,,2.0,41,Extra hit
 978840,1,170,,,201,Thunder Slam
 978872,0,10,,,33,Arcane Gunslinger
@@ -2700,6 +2706,7 @@ spell,effect,points,roll,per_level,was,group
 1180940,1,20,,,10,Weak pieces
 1194261,0,16,,,8,Mastery (pet half)
 1194261,1,10,,,5,Mastery (pet half)
+1195340,0,10,,,-30,Round four
 1314164,0,30,,,20,Weak pieces
 1314164,1,30,,,20,Weak pieces
 1315317,0,15,,,12,Talent
