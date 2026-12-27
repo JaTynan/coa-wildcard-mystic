@@ -1323,6 +1323,15 @@ TEXTS.update({spell: {170: swap_all(*reversed(MAYHEM))} for spell in (285018, *r
 TEXTS.update({spell: {170: swap_all(*reversed(MAYHEM), (
     'At 5 combo points, Mayhem deals 30% more damage than Soul Fire and uses its modifiers.',
     'This uses Soul Fire modifiers.'))} for spell in (*range(982941, 982947), *range(1588745, 1588751))})
+# Three weak abilities raised (27 Dec 2026): the shares that the texts spell out. The server's are in sql/enchants/272,
+# 275 and 547-cauterizing-fire-heal.sql, the other numbers are in client-patch/tuning_rows.py.
+TEXTS.update({spell: {170: swap_all(('$SP*0.2856', '$SP*0.4284'), ('$AP*0.18564', '$AP*0.27846'))}
+              for spell in (274732, *range(274743, 274756))})  # Energy Bolt
+TEXTS.update({spell: {170: swap_all(('$ap*0.078', '$ap*0.117'), ('$sp*0.12', '$sp*0.18'))}
+              for spell in range(275434, 275447)})  # Divine Missiles
+TEXTS.update({spell: {170: swap(f'${heal}s1 Radiant', f'${{${heal}m1+$BH*0.6}} to ${{${heal}M1+$BH*0.6}} Radiant')}
+              for spell, heal in zip((271205, *range(271213, 271228)),
+                                     (271212, *range(271235, 271264, 2)))})  # Cauterizing Fire
 # Three texts that named the wrong spell or a broken number (sql/enchants/528-gear-shares-and-ranks.sql).
 TEXTS[1579429] = {170: swap('$1570530m1', '$1579430m1')}  # Kingsbane: the damage of its own ticks
 TEXTS[954048] = {170: swap('$AP*0.0434 + $SP*0.0667', '$AP*0.0282 + $SP*0.0434')}  # Overloaded Froststorm, 65%

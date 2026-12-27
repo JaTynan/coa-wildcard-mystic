@@ -5,6 +5,7 @@
 --  1. Fire Watch (36712): the bonus hit 274476 takes 0.31 of spell power and attack power (the shaman copy casts the same spell).
 --  2. Explosive Charges (36713): the splash 274478 takes 0.36 SP and 0.36 AP. The 3 s tick 274477 is not in the tooltip and keeps its data.
 --  3. Energy Bolt (36736): 14 ranks take the tooltip's 0.2856 SP and 0.18564 AP (the data climbed to twice the SP term).
+--     Raised by half on 27 Dec 2026, with the damage in file 496: 0.4284 SP and 0.27846 AP.
 --  4. Overloaded Blade (36760): file 276 gives the damage part of Storm Blade the Stormstrike flag.
 --  5. Puncture (36808): 8 ranks take 0.012 SP and AP (hit) and 0.072 each tick (poison).
 --  6. Ripping Tempest (36819): file 276 puts the Crimson Tempest flag on the two 40% parts.
@@ -101,20 +102,20 @@ DELETE FROM `spell_bonus_data` WHERE `entry` IN (274476, 274478, 274732, 274743,
 INSERT INTO `spell_bonus_data` (`entry`, `direct_bonus`, `dot_bonus`, `ap_bonus`, `ap_dot_bonus`, `comments`) VALUES
 (274476, 0.31, 0, 0.31, 0, 'WCME: Fire Watch bonus hit (tooltip: 0.31 of SP and AP)'),
 (274478, 0.36, 0, 0.36, 0, 'WCME: Explosive Charges splash (tooltip: 0.36 SP, 0.36 AP)'),
-(274732, 0.2856, 0, 0.18564, 0, 'WCME: Energy Bolt (tooltip: 0.2856 SP, 0.18564 AP)'),
-(274743, 0.2856, 0, 0.18564, 0, 'WCME: Energy Bolt (tooltip: 0.2856 SP, 0.18564 AP)'),
-(274744, 0.2856, 0, 0.18564, 0, 'WCME: Energy Bolt (tooltip: 0.2856 SP, 0.18564 AP)'),
-(274745, 0.2856, 0, 0.18564, 0, 'WCME: Energy Bolt (tooltip: 0.2856 SP, 0.18564 AP)'),
-(274746, 0.2856, 0, 0.18564, 0, 'WCME: Energy Bolt (tooltip: 0.2856 SP, 0.18564 AP)'),
-(274747, 0.2856, 0, 0.18564, 0, 'WCME: Energy Bolt (tooltip: 0.2856 SP, 0.18564 AP)'),
-(274748, 0.2856, 0, 0.18564, 0, 'WCME: Energy Bolt (tooltip: 0.2856 SP, 0.18564 AP)'),
-(274749, 0.2856, 0, 0.18564, 0, 'WCME: Energy Bolt (tooltip: 0.2856 SP, 0.18564 AP)'),
-(274750, 0.2856, 0, 0.18564, 0, 'WCME: Energy Bolt (tooltip: 0.2856 SP, 0.18564 AP)'),
-(274751, 0.2856, 0, 0.18564, 0, 'WCME: Energy Bolt (tooltip: 0.2856 SP, 0.18564 AP)'),
-(274752, 0.2856, 0, 0.18564, 0, 'WCME: Energy Bolt (tooltip: 0.2856 SP, 0.18564 AP)'),
-(274753, 0.2856, 0, 0.18564, 0, 'WCME: Energy Bolt (tooltip: 0.2856 SP, 0.18564 AP)'),
-(274754, 0.2856, 0, 0.18564, 0, 'WCME: Energy Bolt (tooltip: 0.2856 SP, 0.18564 AP)'),
-(274755, 0.2856, 0, 0.18564, 0, 'WCME: Energy Bolt (tooltip: 0.2856 SP, 0.18564 AP)'),
+(274732, 0.4284, 0, 0.27846, 0, 'WCME: Energy Bolt (50% more, 27 Dec 2026: 0.4284 SP, 0.27846 AP)'),
+(274743, 0.4284, 0, 0.27846, 0, 'WCME: Energy Bolt (50% more, 27 Dec 2026: 0.4284 SP, 0.27846 AP)'),
+(274744, 0.4284, 0, 0.27846, 0, 'WCME: Energy Bolt (50% more, 27 Dec 2026: 0.4284 SP, 0.27846 AP)'),
+(274745, 0.4284, 0, 0.27846, 0, 'WCME: Energy Bolt (50% more, 27 Dec 2026: 0.4284 SP, 0.27846 AP)'),
+(274746, 0.4284, 0, 0.27846, 0, 'WCME: Energy Bolt (50% more, 27 Dec 2026: 0.4284 SP, 0.27846 AP)'),
+(274747, 0.4284, 0, 0.27846, 0, 'WCME: Energy Bolt (50% more, 27 Dec 2026: 0.4284 SP, 0.27846 AP)'),
+(274748, 0.4284, 0, 0.27846, 0, 'WCME: Energy Bolt (50% more, 27 Dec 2026: 0.4284 SP, 0.27846 AP)'),
+(274749, 0.4284, 0, 0.27846, 0, 'WCME: Energy Bolt (50% more, 27 Dec 2026: 0.4284 SP, 0.27846 AP)'),
+(274750, 0.4284, 0, 0.27846, 0, 'WCME: Energy Bolt (50% more, 27 Dec 2026: 0.4284 SP, 0.27846 AP)'),
+(274751, 0.4284, 0, 0.27846, 0, 'WCME: Energy Bolt (50% more, 27 Dec 2026: 0.4284 SP, 0.27846 AP)'),
+(274752, 0.4284, 0, 0.27846, 0, 'WCME: Energy Bolt (50% more, 27 Dec 2026: 0.4284 SP, 0.27846 AP)'),
+(274753, 0.4284, 0, 0.27846, 0, 'WCME: Energy Bolt (50% more, 27 Dec 2026: 0.4284 SP, 0.27846 AP)'),
+(274754, 0.4284, 0, 0.27846, 0, 'WCME: Energy Bolt (50% more, 27 Dec 2026: 0.4284 SP, 0.27846 AP)'),
+(274755, 0.4284, 0, 0.27846, 0, 'WCME: Energy Bolt (50% more, 27 Dec 2026: 0.4284 SP, 0.27846 AP)'),
 (275662, 0.012, 0.072, 0.012, 0.072, 'WCME: Puncture (tooltip: 0.012 SP and AP direct, 0.072 per 3 s tick)'),
 (275706, 0.012, 0.072, 0.012, 0.072, 'WCME: Puncture (tooltip: 0.012 SP and AP direct, 0.072 per 3 s tick)'),
 (275699, 0.012, 0.072, 0.012, 0.072, 'WCME: Puncture (tooltip: 0.012 SP and AP direct, 0.072 per 3 s tick)'),
