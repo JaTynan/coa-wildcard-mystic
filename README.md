@@ -77,14 +77,16 @@ Results go to `patch-night\patch-night.log` and `patch-night\last-run.txt`. The 
 **Update** button stays manual: click it any time before patch night and the new release is
 picked up. `Run-PatchNight-Now.cmd` runs it straight away, with the window open.
 
-**Gameplay tests (proposed 25 November 2026):** on the scheduled run, before the live world starts,
-`patch-night\Run-GameplayTests.ps1` runs the scenarios in `tests/gameplay/scenarios` in a separate test world server,
+**Gameplay tests:** on the scheduled run, before the live world starts,
+`patch-night\Run-GameplayTests.ps1` runs the scenarios in `tests/gameplay/scenarios`, and a
+short check of every ability, talent and Mystic Enchant (`tests/gameplay/nightly`), in a separate test world server,
 with the CoA core's own test harness: the new build, tonight's SQL, and throwaway copies of the databases
 (`coa_test_*`, dropped afterwards), with bots off. The tests stop after 40 minutes or at 04:50, whichever is first,
 and patch night stops everything at 45 minutes, so the live start is delayed by 45 minutes at most (no players are
 expected between 3:30 and 5:30 am); the Downtime line leaves the test minutes out and names them. It never stops
 the start: results are only written down, as lines in `patch-night.log`, in `gameplay-tests\latest.txt` and in
-`gameplay-tests\results\<date_time>` (the newest 14 kept). A by-hand run and `Start-Server.cmd` skip it.
+`gameplay-tests\results\<date_time>` (the newest 14 kept), and what broke or changed on the GitHub issue "Nightly ability
+checks". A by-hand run and `Start-Server.cmd` skip it.
 
 **SQUID's bots on Wildcard:** the manager switches both bot systems off on Wildcard whenever its
 own Start button is used. `server-settings` turns SQUID's bots on, and `patch-night\Start-Server.cmd`

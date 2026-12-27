@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "Righteous Fury's Fierce Block: Fierce Blows are blocked 1.6 times as often (PRs #275, #279)",
-  "contract": "With Righteous Fury (25780, linked companion 986051: 6000) and a shield, the chance to block a Fierce Blow is multiplied by 1.6 (James, 25 Nov 2026). A dummy casts Tank Dummy Fierce Blow (2180275, one of the 44 Fierce Blow ids) at the paladin 800 times without and 800 times with Righteous Fury; block chance is raised to about 30% by a fixture aura so the change is measurable. Expected ratio of blocked strikes 1.6; the bounds 1.35-1.9 hold for 800 strikes each at about 3 standard deviations, and exclude both no effect (1.0) and the old flat +60 points (about 3).",
+  "contract": "With Righteous Fury (25780, linked companion 986051: 6000) and a shield, the chance to block a Fierce Blow is multiplied by 1.6 (James, 25 Nov 2026). A dummy casts Tank Dummy Fierce Blow (2180275, one of the 44 Fierce Blow ids) at the paladin 800 times without and 800 times with Righteous Fury; block chance is raised to about 30% by a fixture aura so the change is measurable. The shield takes the whole strike, so a blocked one deals no damage: 70% land without and 52% with, a ratio of 0.74. The bounds 0.61-0.85 hold for 800 strikes each at more than 3 standard deviations, and exclude both no effect (1.0) and the old flat +60 points (0.14).",
   "timeout_ms": 600000,
   "location": {
     "map": 0,
@@ -54,6 +54,12 @@
       "item": 2362
     },
     {
+      "action": "destroy_item",
+      "label": "Put the starting two-hander away",
+      "actor": "pal",
+      "item": 2361
+    },
+    {
       "action": "equip",
       "label": "Shield in the off hand",
       "actor": "pal",
@@ -89,11 +95,11 @@
     },
     {
       "action": "assert",
-      "label": "SETUP: block chance in the middle range, so 1.6 times is measurable",
+      "label": "SETUP: block chance about 30%, so 1.6 times is measurable",
       "actor": "pal",
       "metric": "block_chance",
-      "min": 20,
-      "max": 45
+      "min": 28,
+      "max": 32
     },
     {
       "action": "snapshot",
@@ -102,17 +108,7 @@
       "spell": 2180275,
       "caster": "dummy",
       "target": "pal",
-      "blocked": true,
-      "save_as": "plain_blocked"
-    },
-    {
-      "action": "snapshot",
-      "actor": "pal",
-      "metric": "spell_damage_count",
-      "spell": 2180275,
-      "caster": "dummy",
-      "target": "pal",
-      "save_as": "plain_hits"
+      "save_as": "plain_start"
     },
     {
       "action": "cast",
@@ -5000,14 +4996,15 @@
     },
     {
       "action": "assert",
-      "label": "SETUP: enough strikes landed",
+      "label": "SETUP: 60-80% of the strikes land without Righteous Fury, the rest are blocked",
       "actor": "pal",
       "metric": "spell_damage_count",
       "spell": 2180275,
       "caster": "dummy",
       "target": "pal",
-      "relative_to": "plain_hits",
-      "min": 700
+      "relative_to": "plain_start",
+      "min": 480.0,
+      "max": 640.0
     },
     {
       "action": "snapshot",
@@ -5016,21 +5013,8 @@
       "spell": 2180275,
       "caster": "dummy",
       "target": "pal",
-      "blocked": true,
-      "relative_to": "plain_blocked",
+      "relative_to": "plain_start",
       "save_as": "plain"
-    },
-    {
-      "action": "assert",
-      "label": "SETUP: blocks happen without Righteous Fury",
-      "actor": "pal",
-      "metric": "spell_damage_count",
-      "spell": 2180275,
-      "caster": "dummy",
-      "target": "pal",
-      "blocked": true,
-      "relative_to": "plain_blocked",
-      "min": 100
     },
     {
       "action": "learn",
@@ -5059,27 +5043,7 @@
       "spell": 2180275,
       "caster": "dummy",
       "target": "pal",
-      "blocked": true,
       "save_as": "fury_start"
-    },
-    {
-      "action": "snapshot",
-      "actor": "pal",
-      "metric": "spell_damage_count",
-      "spell": 2180275,
-      "caster": "dummy",
-      "target": "pal",
-      "blocked": true,
-      "save_as": "fury_blocked"
-    },
-    {
-      "action": "snapshot",
-      "actor": "pal",
-      "metric": "spell_damage_count",
-      "spell": 2180275,
-      "caster": "dummy",
-      "target": "pal",
-      "save_as": "fury_hits"
     },
     {
       "action": "cast",
@@ -9967,28 +9931,16 @@
     },
     {
       "action": "assert",
-      "label": "SETUP: enough strikes landed",
+      "label": "Fierce Blows blocked about 1.6 times as often: 0.74 of the strikes that landed before still land",
       "actor": "pal",
       "metric": "spell_damage_count",
       "spell": 2180275,
       "caster": "dummy",
       "target": "pal",
-      "relative_to": "fury_hits",
-      "min": 700
-    },
-    {
-      "action": "assert",
-      "label": "Fierce Blows blocked about 1.6 times as often (not 1.0, not the +60 points' ~3)",
-      "actor": "pal",
-      "metric": "spell_damage_count",
-      "spell": 2180275,
-      "caster": "dummy",
-      "target": "pal",
-      "blocked": true,
       "relative_to": "fury_start",
       "ratio_to": "plain",
-      "min": 1.35,
-      "max": 1.9
+      "min": 0.61,
+      "max": 0.85
     }
   ]
 }
