@@ -98,7 +98,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 284205,Freezing Blood,Epic,201742,needs-code,other placeholder,unverified,,,003-twin-links-close.sql; 505-single-faults.sql; addon TooltipData.lua,,26 Dec: it never came before; built; effect measured with and without on the test server; 27 Dec: the addon shows its own text again
 979202,Glimmer of Light,Epic,200736,needs-code,other placeholder,unverified,"review batch 46: own text built (Holy Shock heals plant up to 3 Glimmers 979201, not on your Beacon targets; your heals on them share 15%, 30% for Flash of Light); twin link to 1180300 removed; needs the build",,364-review-batch46.sql; patches/55-talent-fixes.ps1,,
 118180,Glyph of Dispel Magic,Uncommon,202658,needs-code,other placeholder,live,linked to working twin,55677,001-twin-links.sql,,
-118837,Glyph of Eternal Water,Uncommon,202925,needs-code,other placeholder,live,linked to working twin,70937,001-twin-links.sql; patches/K1-war-mage-enchant.ps1,,"27 Dec: the lasting elemental came with its Waterbolt switched off; it is on now (needs the next server build); seen on the test server, not in game"
+118837,Glyph of Eternal Water,Uncommon,202925,needs-code,other placeholder,live,linked to working twin,70937,001-twin-links.sql; patches/K1-war-mage-enchant.ps1,,"27 Dec: the lasting elemental came with its Waterbolt switched off; it is on now (needs the next server build; summon an older one again once); seen on the test server, not in game"
 118098,Glyph of Holy Light,Uncommon,202629,needs-code,other placeholder,live,linked to working twin,54937,001-twin-links.sql,,
 118337,Glyph of Icy Veins,Uncommon,202757,needs-code,other placeholder,unverified,linked to working twin,56374,001-twin-links.sql; 463-review-batch143.sql,,review batch 143: review batch 143: keeps helpful haste (needs the build)
 118051,Glyph of Innervate,Uncommon,202612,needs-code,other placeholder,live,linked to working twin,54832,001-twin-links.sql,,
@@ -2749,7 +2749,7 @@ spell,name,quality,scroll item,audit,family,status,fix,twin,fix file,tested,note
 782054,Demonic Incinerate,Rare,455441,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 1570974,Demonic Influence,Epic,200570,standard,,working (audit),,,,,
 272728,Demonic Influence,Epic,200875,standard,,working (audit),,,,,
-965313,Demonic Influence,Legendary,1178492,standard,,unverified,,,550-war-mage-demonic-influence.sql,,"27 Dec: the pet buff never came and Metamorphosis lost 10 points of damage against monsters too; both repaired, and the drawbacks the text names now apply; seen on the test server, not in game"
+965313,Demonic Influence,Legendary,1178492,standard,,unverified,,,550-war-mage-demonic-influence.sql; patches/K1-war-mage-enchant.ps1,,"27 Dec: the pet buff never came and Metamorphosis lost 10 points of damage against monsters too; both repaired (data); the drawbacks the text names come with the next server build (patch K1); seen on the test server, not in game"
 782140,Demonic Insect Swarm,Rare,455483,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782016,Demonic Judgement,Rare,455422,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,
 782004,Demonic Kill Shot,Rare,455416,standard,,live,worldforged trigger and Power buff (C++),,patches/78-worldforged-enchants.ps1,,

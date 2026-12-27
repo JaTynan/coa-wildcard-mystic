@@ -6,6 +6,8 @@
 # sql/enchants/550-war-mage-demonic-influence.sql takes away the cut that every Arcane Explosion gave.
 # Glyph of Eternal Water: the lasting Water Elemental comes with its Waterbolt switched on. The core switched on the
 # Waterbolt of the 45 second one (31707), which the lasting one (37994) does not have; its own is 72898.
+# Demonic Influence (965313): the parts of Metamorphosis that its text takes away, the same with or without the talent
+# Demonic Reoccurence: 90% armor at most, no shorter stuns and snares, no lower chance to be critically hit.
 # No setting. Run by the build from the workspace root, after patch 55. Throws if an anchor is gone. Listed in CHANGES.md.
 $ErrorActionPreference = 'Stop'
 
@@ -16,7 +18,7 @@ function Edit-Core($file, $anchor, $replacement, $what) {
     Set-Content $file $text.Replace($anchor, $replacement.Replace("`r`n", "`n")) -NoNewline
 }
 
-Write-Host "Patch: War Mage, the enchant; the lasting Water Elemental casts Waterbolt"
+Write-Host "Patch: War Mage, the enchant; Demonic Influence's drawbacks; the lasting Water Elemental casts Waterbolt"
 
 $enchants = 'core/src/server/coa/WcmeEnchantScripts.cpp'
 Edit-Core $enchants @'
@@ -48,6 +50,46 @@ Edit-Core $enchants @'
 '@ @'
 !WcmeHasAnyAura(caster, { 281939, 81408, 285076, 983043, 1588914 })
 '@ "the enchants Arugal's Blink stands back for"
+
+Edit-Core $enchants @'
+void AddSC_WcmeEnchantScripts()
+{
+'@ @'
+// Demonic Influence (965313, patch K1), bound to Metamorphosis and its always-on parts (54817 stuns and snares, 54879
+// critical hits): works on the final amounts, so a talent with the same drawbacks does not take them away twice.
+class spell_wcme_demonic_influence_form : public AuraScript
+{
+    PrepareAuraScript(spell_wcme_demonic_influence_form);
+
+    void TakeAway(AuraEffect const* aurEff, int32& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit* owner = GetUnitOwner();
+        if (!owner || !owner->HasAura(965313))
+            return;
+        switch (aurEff->GetAuraType())
+        {
+            case SPELL_AURA_MOD_BASE_RESISTANCE_PCT:
+                amount = std::min(amount, 90);
+                break;
+            case SPELL_AURA_MECHANIC_DURATION_MOD:
+            case SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_CHANCE:
+                amount = std::max(amount, 0);
+                break;
+            default:
+                break;
+        }
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_wcme_demonic_influence_form::TakeAway, EFFECT_ALL, SPELL_AURA_ANY);
+    }
+};
+
+void AddSC_WcmeEnchantScripts()
+{
+    RegisterSpellScript(spell_wcme_demonic_influence_form);
+'@ 'the registration of the enchant scripts'
 
 Edit-Core 'core/src/server/scripts/Spells/spell_mage.cpp' @'
                 SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(31707);
