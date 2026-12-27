@@ -206,4 +206,4 @@ spell,name,core_flags,core_chance,our_flags,our_chance,spell_chance,status,core_
 -1151940,Earthliving Weapon (Passive),0x0,0,0x0,0,100,"replaced 25 Dec (file 476): reason in that file; restored by 000-reset",
 -47201,Everlasting Affliction,0x0,0,0x0,0,100,"replaced 25 Dec (file 478): reason in that file; restored by 000-reset",
 -1146867,Wrecking Crew,0x0,0,0x0,0,100,"replaced 25 Dec (file 479): reason in that file; restored by 000-reset",
-273056,Stormbringer,0x10110,0,0x10110,0,35,"reviewed: same row plus a limit of one proc per 0.5 sec (James, 27 Dec; file 542)","000-reset puts it back"
+273056,Stormbringer,0x10110,0,0x10110,0,35,"replaced 27 Dec (file 542): the core's row plus at most one proc per 0.5 sec (James); restored by 000-reset",
