@@ -6,9 +6,17 @@ spell,effect,points,roll,per_level,was,group
 1465,0,29,,2.6,22,Slam
 1466,0,20,,2.08,15,Slam
 2643,1,222,,,100,Multi-Shot
+2948,0,66,16,1.125,53,Scorch
 3044,0,13,,,10,Shots
+5676,0,38,10,0.875,30,Searing Pain
 6789,0,366,,3.3,244,Death Coil
+8444,0,96,21,1.375,77,Scorch
+8445,0,125,26,1.625,100,Scorch
+8446,0,166,34,1.875,133,Scorch
 8820,0,42,,3.12,32,Slam
+10205,0,202,39,2.125,162,Scorch
+10206,0,250,50,2.375,200,Scorch
+10207,0,291,54,2.625,233,Scorch
 11070,0,5,,,3,Talent
 11604,0,56,,3.64,43,Slam
 11605,0,103,,4.16,79,Slam
@@ -44,6 +52,11 @@ spell,effect,points,roll,per_level,was,group
 17811,1,5,,,2,Talent
 17812,0,15,,,9,Talent
 17812,1,7,,,3,Talent
+17919,0,74,16,6.25,59,Searing Pain
+17920,0,108,24,5,86,Searing Pain
+17921,0,152,31,1.875,122,Searing Pain
+17922,0,198,39,2.125,158,Searing Pain
+17923,0,255,46,2.5,204,Searing Pain
 17925,0,478,,3.9,319,Death Coil
 17926,0,600,,4.5,400,Death Coil
 18119,1,6,,,3,Weak pieces
@@ -79,13 +92,19 @@ spell,effect,points,roll,per_level,was,group
 27021,1,222,,,100,Multi-Shot
 27065,0,266,,,205,Aimed Shot
 27065,2,195,,,150,Aimed Shot
+27073,0,336,61,2.875,269,Scorch
+27074,0,381,71,3.125,305,Scorch
+27210,0,304,56,3,243,Searing Pain
 27223,0,778,,5.1,519,Death Coil
+30459,0,338,64,3.5,270,Searing Pain
 34120,0,38,,,15,Steady Shot
 34120,2,195,,,80,Steady Shot
 35395,1,108,,,90,Crusader Strike
 35446,0,8,,,4,Weak pieces
 35448,0,14,,,7,Weak pieces
 35449,0,20,,,10,Weak pieces
+42858,0,401,74,3.25,321,Scorch
+42859,0,470,86,3.875,376,Scorch
 45902,1,60,,,40,Blood Strike
 46501,1,60,,,40,Blood Strike
 46502,1,60,,,40,Blood Strike
@@ -95,6 +114,8 @@ spell,effect,points,roll,per_level,was,group
 46506,1,60,,,40,Blood Strike
 47474,0,286,,5.72,220,Slam
 47475,0,325,,6.24,250,Slam
+47814,0,369,69,5.125,295,Searing Pain
+47815,0,429,79,6,343,Searing Pain
 47859,0,1005,,6,670,Death Coil
 47860,0,1185,,7.5,790,Death Coil
 48673,0,100,28,,81,Deadly Throw
@@ -1412,6 +1433,27 @@ spell,effect,points,roll,per_level,was,group
 286210,0,184,,0.267,341,Localized Storm
 286213,0,275,,0.333,509,Localized Storm
 286298,0,142,,,98,Shadow Smash
+286356,0,62,15,1.125,50,Scorched Earth
+286357,0,91,20,1.375,73,Scorched Earth
+286358,0,119,24,1.625,95,Scorched Earth
+286359,0,158,31,1.875,126,Scorched Earth
+286360,0,191,36,2.125,153,Scorched Earth
+286361,0,238,48,2.375,190,Scorched Earth
+286362,0,276,50,2.625,221,Scorched Earth
+286363,0,319,58,2.875,255,Scorched Earth
+286364,0,361,68,3.125,289,Scorched Earth
+286365,0,381,70,3.25,305,Scorched Earth
+286366,0,446,81,3.875,357,Scorched Earth
+286372,0,35,9,0.875,28,Perilous Pain
+286373,0,70,15,6.25,56,Perilous Pain
+286374,0,104,22,5,83,Perilous Pain
+286375,0,144,29,1.875,115,Perilous Pain
+286376,0,188,36,2.125,150,Perilous Pain
+286377,0,241,44,2.5,193,Perilous Pain
+286378,0,288,52,3,230,Perilous Pain
+286379,0,320,60,3.5,256,Perilous Pain
+286380,0,350,65,5.125,280,Perilous Pain
+286381,0,406,74,6,325,Perilous Pain
 286395,0,142,,,98,Shadow Smash
 286396,0,142,,,98,Shadow Smash
 286397,0,142,,,98,Shadow Smash
@@ -2533,7 +2575,24 @@ spell,effect,points,roll,per_level,was,group
 1093501,0,4,,,2,Critical
 1093505,0,-660,,,-330,Hasty
 1093508,0,10,,,2,Brutal
+1102948,0,66,16,2.825,53,Scorch
+1105676,0,34,9,1.988,27,Searing Pain
+1108444,0,96,21,3.513,77,Scorch
+1108445,0,125,26,3.812,100,Scorch
+1108446,0,166,34,4.112,133,Scorch
+1110205,0,202,39,2.125,162,Scorch
+1110206,0,250,50,2.375,200,Scorch
+1110207,0,291,54,2.625,233,Scorch
+1117919,0,74,16,2.825,59,Searing Pain
+1117920,0,108,24,3.3,86,Searing Pain
+1117921,0,152,31,3.475,122,Searing Pain
+1117922,0,198,39,2.125,158,Searing Pain
+1117923,0,255,46,2.5,204,Searing Pain
 1119510,0,25,,,10,Weak pieces
+1127073,0,336,61,2.875,269,Scorch
+1127074,0,381,71,3.125,305,Scorch
+1127210,0,304,56,3,243,Searing Pain
+1130459,0,338,64,3.5,270,Searing Pain
 1134960,0,8,,,4,Mastery
 1134960,1,8,,,4,Mastery
 1134961,1,10,,,5,Mastery
@@ -2585,6 +2644,10 @@ spell,effect,points,roll,per_level,was,group
 1134994,1,6,,,3,Mastery
 1134996,0,24,,,12,Mastery
 1134996,1,-6,,,-3,Mastery
+1142858,0,401,74,3.25,321,Scorch
+1142859,0,470,86,3.875,376,Scorch
+1147814,0,369,69,5.125,295,Searing Pain
+1147815,0,429,79,6,343,Searing Pain
 1180590,0,15,,,8,Weak pieces
 1180660,0,60,,,25,Weak pieces
 1180940,1,20,,,10,Weak pieces
