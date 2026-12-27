@@ -436,7 +436,7 @@ reword_ranks((983251, *range(983260, 983268)), BUFF, ('$PL*2+', '$ppl1+'))
 reword(1590611, DESCRIPTION, ('silencing them for $d', 'silencing them for $1590612d'))
 
 # Damage or healing "over" the duration counts every tick: five for Thrash (Bear) and Savage Barbs, six for Frostflame
-# Shock, four for Disembowel, eight for Earthpulse Agony, eleven for Medicinal Sting (one at once, ten in 15 seconds).
+# Shock, eight for Earthpulse Agony, eleven for Medicinal Sting (one at once, ten in 15 seconds).
 reword_ranks((*range(291026, 291032), 291041, 291056), DESCRIPTION,
              ('${$AP*0.0125+$m2+0}', '${($AP*0.0125+$m2+$ppl2)*5}'))
 reword_ranks(range(990171, 990180), DESCRIPTION, ('$ap*0.07)*4}', '$ap*0.07)*6}'))
@@ -446,7 +446,7 @@ reword(92277, BUFF, ('($92277m1)+($AP*0.15)+($SP*0.15)*5', '($ppl1+$m1)+($AP*0.1
 reword(92488, DESCRIPTION,  # Totemic Shatter: Savage Barbs
        ('$92277o1', '${(($92277ppl1+$92277m1)+($AP*0.15)+($SP*0.15))*5}'))
 reword(902129, DESCRIPTION, ('($m1+0+0.125*$AP+0.193*$SP)*7', '($ppl1+$m1+0.0375*$AP+0.058*$SP)*8'))
-reword_ranks(range(273872, 273884), DESCRIPTION, (')*5} damage', ')*4} damage'))
+reword_ranks(range(273872, 273884), DESCRIPTION, (')*5} damage', ')*10} damage'))  # four ticks, 150% more (file 552)
 reword_ranks(range(92737, 92749), DESCRIPTION, ('$RAP*0.3+$m1*$d/3', '$RAP*0.33+$m1*11'))
 reword_ranks(range(1586136, 1586143), DESCRIPTION, ('$BH*0.0.085085', '$BH*0.282'))  # Flow of Life
 
@@ -545,6 +545,7 @@ SERVER_NUMBERS = {
     966753: {EFFECT_PER_LEVEL + 1: 0x40C00000},
     983563: {EFFECT_BASE_POINTS: 14},
     990207: {PROC_CHANCE: 20},
+    277863: {PROC_CHANCE: 40},  # Enhanced Marksmanship (file 552)
     1580666: {EFFECT_BASE_POINTS: 41},
     1589094: {EFFECT_BASE_POINTS: 55},
 }
