@@ -566,3 +566,23 @@ FROM_LEVEL_ONE = {
 for _effect, _bases in FROM_LEVEL_ONE.items():
     for _spell, _base in _bases.items():
         VALUES[_spell][EFFECT_BASE_POINTS + _effect] = _base & 0xffffffff
+
+# "Requires" lines the game adds by itself from the client's row, where the server dropped the rule because the text never
+# stated it (sql/enchants/273, 301, 314, 406, 408, 439 and 454): the client's row follows. Mark of Blood is the one you
+# cast; the client itself refused it outside Frost Presence.
+FORMS, ITEM_CLASS, ITEM_KINDS, NO_ITEM = 12, 68, 69, 0xffffffff
+NO_LONGER_REQUIRED = {spell: {FORMS: 0} for spell in (
+    293200,  # Eternal Inferno
+    277990, 277991,  # Fatal Vanguard
+    33872, 33873,  # Nurturing Instinct
+    49027, 49542, 49543,  # Bloodworms
+    49145, 49495, 49497,  # Spell Deflection
+    49005,  # Mark of Blood
+)}
+NO_LONGER_REQUIRED.update({spell: {FORMS: 0, ITEM_CLASS: NO_ITEM, ITEM_KINDS: 0} for spell in (276302, 276306)})  # Relentless Reflexes
+# Two-Handed Weapon Specialization counts staves too on the server; the line left them out.
+TWO_HANDED_WITH_STAVES = {spell: {ITEM_KINDS: 0x562} for spell in (
+    12163, 12711, 12712, 20111, 20112, 20113, 55107, 55108, 1312712)}
+for _rows in (NO_LONGER_REQUIRED, TWO_HANDED_WITH_STAVES):
+    for _spell, _columns in _rows.items():
+        VALUES[_spell] = {**VALUES.get(_spell, {}), **_columns}

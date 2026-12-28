@@ -28,6 +28,22 @@ C_EFFECT, C_DIE, C_PPL, C_BASE, C_RADIUS, C_AURA, C_AMPLITUDE, C_MULTIPLE = 71, 
 C_CHAIN, C_MISC, C_TRIGGER, C_COMBO = 104, 110, 116, 119
 C_ICON, C_NAME, C_RANK, C_DESC, C_TOOLTIP, C_MAX_TARGETS, C_MAX_TARGET_LEVEL = 133, 136, 153, 170, 187, 212, 207
 C_DMG_MULT, C_VARIABLES = 216, 232
+C_ATTR2, C_FORMS, C_FORMS_HIGH, C_TARGETS, C_ITEM_CLASS, C_ITEM_KINDS = 6, 12, 13, 16, 68, 69
+
+# What the game client adds to a tooltip by itself as "Requires ...", although the description does not say it: the
+# stances and forms a spell works in, and the weapon or shield it needs. The client leaves the forms out when the spell
+# also works outside every form, and the weapon when the spell is cast on an item (a poison, a stone).
+ATTR2_ALSO_WITHOUT_FORM, TARGET_ITEM = 0x80000, 0x10
+UNNAMED_FORMS = {1: "Cat Form"}  # the one player form without a name in SpellShapeshiftForm.dbc
+ITEM_WEAPON, ITEM_ARMOR = 2, 4
+ITEM_KINDS = {
+    ITEM_WEAPON: ("One-Handed Axes", "Two-Handed Axes", "Bows", "Guns", "One-Handed Maces", "Two-Handed Maces", "Polearms",
+                  "One-Handed Swords", "Two-Handed Swords", "", "Staves", "", "", "Fist Weapons", "Miscellaneous", "Daggers",
+                  "Thrown", "Spears", "Crossbows", "Wands", "Fishing Poles"),
+    ITEM_ARMOR: ("Miscellaneous", "Cloth", "Leather", "Mail", "Plate", "", "Shields"),
+}
+ITEM_GROUPS = {(ITEM_WEAPON, 0x2A5F3): "Melee Weapon", (ITEM_WEAPON, 0xA091): "One-Handed Melee Weapon",
+               (ITEM_WEAPON, 0x562): "Two-Handed Melee Weapon", (ITEM_WEAPON, 0x4000C): "Ranged Weapon"}
 FLOATS = {C_MULTIPLE, C_MULTIPLE + 1, C_MULTIPLE + 2, C_COMBO, C_COMBO + 1, C_COMBO + 2,
           C_DMG_MULT, C_DMG_MULT + 1, C_DMG_MULT + 2}
 SIGNED = set(range(C_BASE, C_BASE + 3)) | set(range(C_DIE, C_DIE + 3))
@@ -132,6 +148,8 @@ class Spells:
         self.icons = {r[0]: icons.text(r[1]) for r in icons.rows()}
         variables = DBC(folder / "SpellDescriptionVariables.dbc")
         self.variables = {r[0]: _parse_variables(variables.text(r[1])) for r in variables.rows()}
+        forms = DBC(folder / "SpellShapeshiftForm.dbc")
+        self.forms = {**{r[0]: forms.text(r[2]) for r in forms.rows() if forms.text(r[2])}, **UNNAMED_FORMS}
 
     def get(self, spell_id):
         if spell_id not in self._cache:
@@ -139,6 +157,26 @@ class Spells:
             self._cache[spell_id] = Spell(spell_id, struct.unpack_from(f"<{self.dbc.fields}I", self.dbc.data, at), self) \
                 if at is not None else None
         return self._cache[spell_id]
+
+
+def any_of(names):
+    """One of these is enough: "A", "A or B", "A, B or C"."""
+    names = list(dict.fromkeys(names))
+    return " or ".join([", ".join(names[:-1]), names[-1]]) if len(names) > 1 else "".join(names)
+
+
+def client_requirements(row, form_names):
+    """The "Requires ..." lines the game client adds from a spell's own data: its forms, then its weapon or shield."""
+    lines = []
+    forms = row[C_FORMS] | row[C_FORMS_HIGH] << 32
+    if forms and not row[C_ATTR2] & ATTR2_ALSO_WITHOUT_FORM:
+        names = [form_names[form] for form in range(1, 65) if forms >> (form - 1) & 1 and form in form_names]
+        lines.append(any_of(names))
+    item_class, kinds = row[C_ITEM_CLASS], row[C_ITEM_KINDS]
+    if item_class in ITEM_KINDS and not row[C_TARGETS] & TARGET_ITEM:
+        lines.append(ITEM_GROUPS.get((item_class, kinds)) or any_of(
+            [name for bit, name in enumerate(ITEM_KINDS[item_class]) if name and kinds >> bit & 1]))
+    return [line for line in lines if line]
 
 
 def _parse_variables(text):
@@ -600,6 +638,7 @@ class Renderer:
         except Unknown as why:
             filled = self._miss(why)
         result["lines"] = _segments(filled)
+        req += [line for line in client_requirements(spell.row, self.spells.forms) if line not in req]
         if req:
             result["req"] = req
         if unlock:

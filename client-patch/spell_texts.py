@@ -1411,6 +1411,22 @@ TEXTS[275462] = {170: swap('causing them to deal Divine damage.',
 TEXTS[275749] = {170: swap('$PL*0.75+($SP+$AP)*0.075', '$PL*1.5+($SP+$AP)*0.15')}  # Lycan Claws
 TEXTS[275761] = {170: swap('$PL*0.75+($SP+$AP)*0.075', '$PL*1.5+($SP+$AP)*0.15')}
 TEXTS[978715] = {187: swap('chance increased by 7%', 'chance increased by 15%')}
+# What these need to work, in words: the game adds its own "Requires" line to a talent, but a Mystic Enchant is shown by
+# its scroll, which quotes the description alone. The rules are the server's own (stances and shield or dagger in its data).
+def also_says(sentence):
+    """The sentence as a last line, before any tooltip the text embeds."""
+    def edit(client_text):
+        body, embed, rest = client_text.partition('@s:')
+        return body.rstrip() + '\r\n\r\n' + sentence + ('\r\n' + embed + rest if embed else '')
+    return edit
+
+
+TEXTS[276007] = {170: also_says('Works only in Frost Presence or Mana-Forged Barrier.')}  # Bitter Cold
+TEXTS[276308] = {170: also_says('Works only in Defensive Stance, Righteous Fury, Frost Presence, Mana-Forged Barrier or '
+                                'Dark Apotheosis.')}  # Violent Combo
+TEXTS[274318] = {170: also_says('Requires a shield.')}  # Phalanx Strike
+TEXTS[274681] = {170: also_says('Requires a dagger.')}  # Elemental Daggers
+
 # Two weak builds raised (sql/enchants/552-gutripper-storm-archer-raises.sql). Disembowel's own ranks are in racials.py.
 TEXTS.update({spell: {170: swap_all((')*5} damage', ')*12.5} damage'))} for spell in range(947470, 947482)})
 TEXTS.update({spell: {170: swap_all((')*3} damage', ')*7.5} damage'))} for spell in range(1572620, 1572632)})
