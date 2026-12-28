@@ -135,12 +135,10 @@ void WcmeOnItemDependentAurasApplied(Player* player)
 }
 '@ 'the item-dependent auras put back (patch 55)'
 Edit-Core $cache @'
-#include "AscensionAdventurerCachePolicy.h"
-
+#include "AscensionCacheRewards.h"
 '@ @'
-#include "AscensionAdventurerCachePolicy.h"
+#include "AscensionCacheRewards.h"
 #include "AscensionMysticEnchant.h"
-
 '@ 'the includes'
 Edit-Core 'core/src/server/coa/AscensionMysticEnchant.h' @'
 uint32 ClearActivePreset(Player* player);
