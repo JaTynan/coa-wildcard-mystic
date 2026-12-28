@@ -122,12 +122,17 @@
       "item": 202382
     },
     {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 132082
+    },
+    {
       "action": "client_packet",
       "actor": "hero",
       "opcode": 1552,
       "fields": [
         {
-          "u32": 3
+          "u32": 4
         },
         {
           "u32": 0
@@ -155,6 +160,15 @@
         },
         {
           "item_slot": 202382
+        },
+        {
+          "u32": 3
+        },
+        {
+          "item_bag": 132082
+        },
+        {
+          "item_slot": 132082
         }
       ]
     },
@@ -184,6 +198,14 @@
       "actor": "hero",
       "metric": "aura",
       "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Bare hands, just applied: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
       "equals": 1
     },
     {
@@ -221,6 +243,14 @@
       "equals": 1
     },
     {
+      "action": "assert",
+      "label": "Mace: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
       "action": "equip",
       "actor": "hero",
       "item": 2129,
@@ -255,6 +285,14 @@
       "equals": 1
     },
     {
+      "action": "assert",
+      "label": "Mace and shield: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
       "action": "unequip",
       "actor": "hero",
       "item": 2129
@@ -285,6 +323,14 @@
       "actor": "hero",
       "metric": "aura",
       "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Shield off: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
       "equals": 1
     },
     {
@@ -322,6 +368,14 @@
       "equals": 1
     },
     {
+      "action": "assert",
+      "label": "Shield on again: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
       "action": "equip",
       "actor": "hero",
       "item": 2092,
@@ -353,6 +407,14 @@
       "actor": "hero",
       "metric": "aura",
       "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Dagger instead of the mace: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
       "equals": 1
     },
     {
@@ -390,6 +452,14 @@
       "equals": 1
     },
     {
+      "action": "assert",
+      "label": "Weapon and shield disarmed: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
       "action": "set_aura",
       "actor": "hero",
       "spell": 676,
@@ -421,6 +491,14 @@
       "actor": "hero",
       "metric": "aura",
       "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Disarm ended: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
       "equals": 1
     },
     {
@@ -458,6 +536,14 @@
       "equals": 1
     },
     {
+      "action": "assert",
+      "label": "Mace again: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
       "action": "cast",
       "actor": "hero",
       "spell": 2457,
@@ -492,6 +578,14 @@
       "equals": 1
     },
     {
+      "action": "assert",
+      "label": "Battle Stance entered: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
       "action": "relog",
       "actor": "hero"
     },
@@ -521,6 +615,14 @@
       "actor": "hero",
       "metric": "aura",
       "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Logged in again: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
       "equals": 1
     },
     {
@@ -559,6 +661,14 @@
       "actor": "hero",
       "metric": "aura",
       "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Bare hands again: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
       "equals": 1
     }
   ]

@@ -1,0 +1,305 @@
+{
+  "schema": 1,
+  "name": "Replaced Mystic Enchants stay off (patch K3)",
+  "contract": "Replacing a shield and a dagger enchant together with the enchant that teaches the form the hero stands in switches all of them off, although the shield and the dagger stay on.",
+  "timeout_ms": 120000,
+  "players": [
+    {
+      "id": "hero",
+      "race": 1,
+      "class": 10,
+      "level": 60,
+      "allow_regeneration": true
+    }
+  ],
+  "steps": [
+    {
+      "action": "wait",
+      "ms": 5000
+    },
+    {
+      "action": "set_skill",
+      "actor": "hero",
+      "skill": 43,
+      "value": 300,
+      "maximum": 300
+    },
+    {
+      "action": "set_skill",
+      "actor": "hero",
+      "skill": 44,
+      "value": 300,
+      "maximum": 300
+    },
+    {
+      "action": "set_skill",
+      "actor": "hero",
+      "skill": 54,
+      "value": 300,
+      "maximum": 300
+    },
+    {
+      "action": "set_skill",
+      "actor": "hero",
+      "skill": 55,
+      "value": 300,
+      "maximum": 300
+    },
+    {
+      "action": "set_skill",
+      "actor": "hero",
+      "skill": 95,
+      "value": 300,
+      "maximum": 300
+    },
+    {
+      "action": "set_skill",
+      "actor": "hero",
+      "skill": 173,
+      "value": 300,
+      "maximum": 300
+    },
+    {
+      "action": "set_skill",
+      "actor": "hero",
+      "skill": 433,
+      "value": 300,
+      "maximum": 300
+    },
+    {
+      "action": "learn",
+      "actor": "hero",
+      "spell": 48263
+    },
+    {
+      "action": "learn",
+      "actor": "hero",
+      "spell": 2457
+    },
+    {
+      "action": "learn",
+      "actor": "hero",
+      "spell": 71
+    },
+    {
+      "action": "learn",
+      "actor": "hero",
+      "spell": 2458
+    },
+    {
+      "action": "learn",
+      "actor": "hero",
+      "spell": 768
+    },
+    {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 2092
+    },
+    {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 2129
+    },
+    {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 134880
+    },
+    {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 201055
+    },
+    {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 201096
+    },
+    {
+      "action": "client_packet",
+      "actor": "hero",
+      "opcode": 1552,
+      "fields": [
+        {
+          "u32": 3
+        },
+        {
+          "u32": 0
+        },
+        {
+          "item_bag": 134880
+        },
+        {
+          "item_slot": 134880
+        },
+        {
+          "u32": 1
+        },
+        {
+          "item_bag": 201055
+        },
+        {
+          "item_slot": 201055
+        },
+        {
+          "u32": 2
+        },
+        {
+          "item_bag": 201096
+        },
+        {
+          "item_slot": 201096
+        }
+      ]
+    },
+    {
+      "action": "wait",
+      "ms": 1000
+    },
+    {
+      "action": "equip",
+      "actor": "hero",
+      "item": 2092,
+      "slot": 15
+    },
+    {
+      "action": "equip",
+      "actor": "hero",
+      "item": 2129,
+      "slot": 16
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "set_power",
+      "actor": "hero",
+      "power": 0,
+      "value": 1000
+    },
+    {
+      "action": "cast",
+      "actor": "hero",
+      "spell": 990224,
+      "target": "hero"
+    },
+    {
+      "action": "wait",
+      "ms": 2000
+    },
+    {
+      "action": "assert",
+      "label": "the hero stands in Dark Apotheosis",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 990224,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Worn: Phalanx Strike is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274318,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Worn: Elemental Daggers is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274681,
+      "equals": 1
+    },
+    {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 201211
+    },
+    {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 201292
+    },
+    {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 202382
+    },
+    {
+      "action": "client_packet",
+      "actor": "hero",
+      "opcode": 1552,
+      "fields": [
+        {
+          "u32": 3
+        },
+        {
+          "u32": 0
+        },
+        {
+          "item_bag": 201211
+        },
+        {
+          "item_slot": 201211
+        },
+        {
+          "u32": 1
+        },
+        {
+          "item_bag": 201292
+        },
+        {
+          "item_slot": 201292
+        },
+        {
+          "u32": 2
+        },
+        {
+          "item_bag": 202382
+        },
+        {
+          "item_slot": 202382
+        }
+      ]
+    },
+    {
+      "action": "wait",
+      "ms": 1000
+    },
+    {
+      "action": "assert",
+      "label": "the form left with its enchant",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 990224,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "Replaced: Phalanx Strike is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274318,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "Replaced: Elemental Daggers is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274681,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "Replaced by: Glimmer of Light is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 277692,
+      "equals": 1
+    }
+  ]
+}

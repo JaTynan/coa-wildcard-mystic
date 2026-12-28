@@ -7,8 +7,10 @@
 # puts a fitting item on, gets it back after a disarm, or has it repaired. Switching off stays with the core. An
 # enchant that may also work without a form (Glimmer of Light, Transferred Intelligence) is never lost, so nothing
 # changes for it.
-# No setting, no data. Run by the build from the workspace root, after patches 55 and I2. Throws if an anchor is gone.
-# Listed in CHANGES.md. Test: tests/gameplay/scenarios/wcme-enchants-follow-stance.json and wcme-enchants-follow-gear.json.
+# Divine Fury and Frozen Power went off whenever any item came off: their data asks for item class 0 (consumables),
+# which nobody can wear, and names no item. The core now reads that as no rule, as it does -1.
+# No setting, no data. Run by the build from the workspace root, after patch 55. Throws if an anchor is gone.
+# Listed in CHANGES.md. Tests: tests/gameplay/scenarios/wcme-enchants-*.json.
 $ErrorActionPreference = 'Stop'
 
 function Edit-Core($file, $anchor, $replacement, $what) {
@@ -52,8 +54,11 @@ void WcmeSyncEnchantAura(Player* player, uint32 spell, uint32 stacks)
 }
 
 // The core has just switched off what the last stance or item carried: switch on what fits now.
+// Not while SyncAuras is at work, whose lists are half old and half new when a form ends with the enchant that taught it.
 void WcmeRestoreAuras(Player* player, State const& state)
 {
+    if (state.WcmeSyncing)
+        return;
     for (auto const& [spell, stacks] : state.Auras)
         if (!state.WcmeIdle.contains(spell))
             if (SpellInfo const* info = sSpellMgr->GetSpellInfo(spell); info && (info->Stances ||
@@ -63,7 +68,21 @@ void WcmeRestoreAuras(Player* player, State const& state)
 
 void SyncAuras(Player* player, State& state)
 {
+    state.WcmeSyncing = true;
 '@ 'the Mystic Enchant aura sync'
+Edit-Core $enchants @'
+    state.WcmeSynced = true;
+'@ @'
+    state.WcmeSynced = true;
+    state.WcmeSyncing = false;
+    WcmeRestoreAuras(player, state);
+'@ 'the end of the Mystic Enchant aura sync'
+Edit-Core $enchants @'
+    bool WcmeIdleDirty = false;
+'@ @'
+    bool WcmeIdleDirty = false;
+    bool WcmeSyncing = false; // patch K3
+'@ 'the Mystic Enchant state'
 Edit-Core $enchants @'
         Aura* aura = player->GetAura(spell);
         if (!aura)
@@ -131,3 +150,15 @@ uint32 ClearActivePreset(Player* player);
 // Wildcard (patch K3): switches worn enchants on again whose weapon or shield is back.
 void WcmeGearChanged(Player* player);
 '@ 'the Mystic Enchant functions other files may call'
+
+Edit-Core 'core/src/server/game/Entities/Player/Player.cpp' @'
+    if (spellInfo->EquippedItemClass < 0)
+        return true;
+
+    // scan other equipped items for same requirements (mostly 2 daggers/etc)
+'@ @'
+    if (spellInfo->EquippedItemClass <= ITEM_CLASS_CONSUMABLE) // Wildcard (patch K3): 0 is no rule either
+        return true;
+
+    // scan other equipped items for same requirements (mostly 2 daggers/etc)
+'@ 'the item rule of an ability'
