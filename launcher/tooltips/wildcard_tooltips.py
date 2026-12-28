@@ -34,7 +34,7 @@ C_ATTR2, C_FORMS, C_FORMS_HIGH, C_TARGETS, C_ITEM_CLASS, C_ITEM_KINDS = 6, 12, 1
 # stances and forms a spell works in, and the weapon or shield it needs. The client leaves the forms out when the spell
 # also works outside every form, and the weapon when the spell is cast on an item (a poison, a stone).
 ATTR2_ALSO_WITHOUT_FORM, TARGET_ITEM = 0x80000, 0x10
-UNNAMED_FORMS = {1: "Cat Form"}  # the one player form without a name in SpellShapeshiftForm.dbc
+UNNAMED_FORMS = {1: "Cat Form"}  # its name sits at text offset 0, which DBC.text reads as none
 ITEM_WEAPON, ITEM_ARMOR = 2, 4
 ITEM_KINDS = {
     ITEM_WEAPON: ("One-Handed Axes", "Two-Handed Axes", "Bows", "Guns", "One-Handed Maces", "Two-Handed Maces", "Polearms",
