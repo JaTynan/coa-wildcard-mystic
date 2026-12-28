@@ -178,7 +178,7 @@
     },
     {
       "action": "assert",
-      "label": "Bare hands, just applied: Phalanx Strike is off",
+      "label": "No shield or dagger, just applied: Phalanx Strike is off",
       "actor": "hero",
       "metric": "aura",
       "spell": 274318,
@@ -186,7 +186,7 @@
     },
     {
       "action": "assert",
-      "label": "Bare hands, just applied: Elemental Daggers is off",
+      "label": "No shield or dagger, just applied: Elemental Daggers is off",
       "actor": "hero",
       "metric": "aura",
       "spell": 274681,
@@ -194,7 +194,7 @@
     },
     {
       "action": "assert",
-      "label": "Bare hands, just applied: Glimmer of Light is on",
+      "label": "No shield or dagger, just applied: Glimmer of Light is on",
       "actor": "hero",
       "metric": "aura",
       "spell": 277692,
@@ -202,7 +202,7 @@
     },
     {
       "action": "assert",
-      "label": "Bare hands, just applied: Divine Fury is on",
+      "label": "No shield or dagger, just applied: Divine Fury is on",
       "actor": "hero",
       "metric": "aura",
       "spell": 411500,
@@ -641,7 +641,7 @@
     },
     {
       "action": "assert",
-      "label": "Bare hands again: Phalanx Strike is off",
+      "label": "No shield or dagger again: Phalanx Strike is off",
       "actor": "hero",
       "metric": "aura",
       "spell": 274318,
@@ -649,7 +649,7 @@
     },
     {
       "action": "assert",
-      "label": "Bare hands again: Elemental Daggers is off",
+      "label": "No shield or dagger again: Elemental Daggers is off",
       "actor": "hero",
       "metric": "aura",
       "spell": 274681,
@@ -657,7 +657,7 @@
     },
     {
       "action": "assert",
-      "label": "Bare hands again: Glimmer of Light is on",
+      "label": "No shield or dagger again: Glimmer of Light is on",
       "actor": "hero",
       "metric": "aura",
       "spell": 277692,
@@ -665,7 +665,7 @@
     },
     {
       "action": "assert",
-      "label": "Bare hands again: Divine Fury is on",
+      "label": "No shield or dagger again: Divine Fury is on",
       "actor": "hero",
       "metric": "aura",
       "spell": 411500,
