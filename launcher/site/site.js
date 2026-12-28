@@ -335,6 +335,7 @@ const Wildcard = (() => {
     for (const sub of tip.subs || []) {
       card.append(el("div", { class: extra.subsLabel ? "tip-embed flat" : "tip-embed" },
         el("div", { class: "tip-head small" }, icon(sub.icon, 22), el("div", { class: "tip-name" }, sub.name)),
+        ...(sub.req || []).map((name) => el("div", { class: "tip-req" }, "Requires " + name)),
         el("div", { class: "tip-body" }, tipLines(sub.lines || []))));
     }
     if (tip.change) card.append(el("div", { class: "tip-change" }, el("b", {}, "Changed on Wildcard: "), tip.change));
