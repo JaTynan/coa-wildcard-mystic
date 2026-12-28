@@ -1416,3 +1416,14 @@ TEXTS.update({spell: {170: swap_all((')*5} damage', ')*12.5} damage'))} for spel
 TEXTS.update({spell: {170: swap_all((')*3} damage', ')*7.5} damage'))} for spell in range(1572620, 1572632)})
 TEXTS[277863] = {170: lambda client_text: client_text.rstrip().replace('chance grant', 'chance to grant') + (
     ' It also makes your Lava Burst, Chain Lightning and Lightning Bolt deal 200% more damage to monsters for 4 sec.')}
+# Tactical Mastery, every rank (James, 28 Dec 2026: say clearly where it can be used). The old first line, "Requires a
+# Single Two-Handed or One-Handed Weapon", named no stance and read as if two one-handers did not count. The stagger
+# alone stops with Titan's Grip, Touched by the Light and the Spirit path (patches/K2-tactical-mastery-shield.ps1).
+# Gladiator Stance (1180851) shares Defensive Stance's form and says so in its own text, hence no "only" here.
+TACTICAL_MASTERY_WHERE = ('Works in |cffFFFFFFDefensive Stance, Righteous Fury or Frost Presence|r, with a two-handed '
+                          'weapon, one one-handed weapon or two one-handed weapons. Gives nothing while you have a '
+                          '|cffFFFFFFshield|r equipped.')
+TEXTS.update({spell: {170: swap_all(
+    ('Requires a |cffFFFFFFSingle Two-Handed or One-Handed Weapon|r.', TACTICAL_MASTERY_WHERE),
+    ("Does not work with Titan's Grip", "The stagger does not work with Titan's Grip"))}
+              for spell in (12295, 12676, 12677)})
