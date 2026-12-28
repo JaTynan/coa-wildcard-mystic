@@ -3089,3 +3089,5 @@ J9,283922,Growing Corruption,202129,code,with the talent: let Seed of Corruption
 548,91098,Hardy Prowl,1177265,data,let a second player dispel Prowl a few times,it resists some of the dispels,
 548,86076,Hardy Vindication,1176259,data,let a second player dispel Vindication from a target a few times,it resists some of the dispels,
 548,913070,Frozen Execution,,data,use each of the six elemental Executions on a dummy below 20% health,all hit for clearly less than before; Frozen Execution no longer stands out,
+553,12677,Tactical Mastery,,build,in Defensive Stance take off a shield and put it back on while a dummy or monster hits you; watch armor on the character sheet,armor jumps up without the shield and falls back with it; no Stagger debuff builds up with the shield,
+553,12677,Tactical Mastery,,build,Frost Presence with a two-hander then with two one-handers; then Battle Stance,the armor and the Stagger debuff work in Frost Presence and are gone in Battle Stance,
