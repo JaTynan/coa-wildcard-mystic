@@ -1419,7 +1419,8 @@ TEXTS[277863] = {170: lambda client_text: client_text.rstrip().replace('chance g
 # Tactical Mastery, every rank (James, 28 Dec 2026: say clearly where it can be used). The old first line, "Requires a
 # Single Two-Handed or One-Handed Weapon", named no stance and read as if two one-handers did not count. The stagger
 # alone stops with Titan's Grip, Touched by the Light and the Spirit path (patches/K2-tactical-mastery-shield.ps1).
-TACTICAL_MASTERY_WHERE = ('Works only in |cffFFFFFFDefensive Stance, Righteous Fury or Frost Presence|r, with a two-handed '
+# Gladiator Stance (1180851) shares Defensive Stance's form and says so in its own text, hence no "only" here.
+TACTICAL_MASTERY_WHERE = ('Works in |cffFFFFFFDefensive Stance, Righteous Fury or Frost Presence|r, with a two-handed '
                           'weapon, one one-handed weapon or two one-handed weapons. Gives nothing while you have a '
                           '|cffFFFFFFshield|r equipped.')
 TEXTS.update({spell: {170: swap_all(
