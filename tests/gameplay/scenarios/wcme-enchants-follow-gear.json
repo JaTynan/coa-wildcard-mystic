@@ -1,0 +1,675 @@
+{
+  "schema": 1,
+  "name": "Mystic Enchants with a weapon or shield rule follow the gear (patch K3)",
+  "contract": "An enchant whose card names a weapon or a shield works whenever the hero has that item equipped, also when it is put back on, and not without it. An enchant without the rule stays on throughout.",
+  "timeout_ms": 120000,
+  "players": [
+    {
+      "id": "hero",
+      "race": 1,
+      "class": 10,
+      "level": 60,
+      "allow_regeneration": true
+    }
+  ],
+  "steps": [
+    {
+      "action": "wait",
+      "ms": 5000
+    },
+    {
+      "action": "set_skill",
+      "actor": "hero",
+      "skill": 43,
+      "value": 300,
+      "maximum": 300
+    },
+    {
+      "action": "set_skill",
+      "actor": "hero",
+      "skill": 44,
+      "value": 300,
+      "maximum": 300
+    },
+    {
+      "action": "set_skill",
+      "actor": "hero",
+      "skill": 54,
+      "value": 300,
+      "maximum": 300
+    },
+    {
+      "action": "set_skill",
+      "actor": "hero",
+      "skill": 55,
+      "value": 300,
+      "maximum": 300
+    },
+    {
+      "action": "set_skill",
+      "actor": "hero",
+      "skill": 95,
+      "value": 300,
+      "maximum": 300
+    },
+    {
+      "action": "set_skill",
+      "actor": "hero",
+      "skill": 173,
+      "value": 300,
+      "maximum": 300
+    },
+    {
+      "action": "set_skill",
+      "actor": "hero",
+      "skill": 433,
+      "value": 300,
+      "maximum": 300
+    },
+    {
+      "action": "learn",
+      "actor": "hero",
+      "spell": 48263
+    },
+    {
+      "action": "learn",
+      "actor": "hero",
+      "spell": 2457
+    },
+    {
+      "action": "learn",
+      "actor": "hero",
+      "spell": 71
+    },
+    {
+      "action": "learn",
+      "actor": "hero",
+      "spell": 2458
+    },
+    {
+      "action": "learn",
+      "actor": "hero",
+      "spell": 768
+    },
+    {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 36
+    },
+    {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 2092
+    },
+    {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 2129
+    },
+    {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 201055
+    },
+    {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 201096
+    },
+    {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 202382
+    },
+    {
+      "action": "add_item",
+      "actor": "hero",
+      "item": 132082
+    },
+    {
+      "action": "client_packet",
+      "actor": "hero",
+      "opcode": 1552,
+      "fields": [
+        {
+          "u32": 4
+        },
+        {
+          "u32": 0
+        },
+        {
+          "item_bag": 201055
+        },
+        {
+          "item_slot": 201055
+        },
+        {
+          "u32": 1
+        },
+        {
+          "item_bag": 201096
+        },
+        {
+          "item_slot": 201096
+        },
+        {
+          "u32": 2
+        },
+        {
+          "item_bag": 202382
+        },
+        {
+          "item_slot": 202382
+        },
+        {
+          "u32": 3
+        },
+        {
+          "item_bag": 132082
+        },
+        {
+          "item_slot": 132082
+        }
+      ]
+    },
+    {
+      "action": "wait",
+      "ms": 1000
+    },
+    {
+      "action": "assert",
+      "label": "No shield or dagger, just applied: Phalanx Strike is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274318,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "No shield or dagger, just applied: Elemental Daggers is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274681,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "No shield or dagger, just applied: Glimmer of Light is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "No shield or dagger, just applied: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
+      "action": "equip",
+      "actor": "hero",
+      "item": 36,
+      "slot": 15
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "assert",
+      "label": "Mace: Phalanx Strike is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274318,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "Mace: Elemental Daggers is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274681,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "Mace: Glimmer of Light is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Mace: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
+      "action": "equip",
+      "actor": "hero",
+      "item": 2129,
+      "slot": 16
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "assert",
+      "label": "Mace and shield: Phalanx Strike is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274318,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Mace and shield: Elemental Daggers is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274681,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "Mace and shield: Glimmer of Light is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Mace and shield: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
+      "action": "unequip",
+      "actor": "hero",
+      "item": 2129
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "assert",
+      "label": "Shield off: Phalanx Strike is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274318,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "Shield off: Elemental Daggers is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274681,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "Shield off: Glimmer of Light is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Shield off: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
+      "action": "equip",
+      "actor": "hero",
+      "item": 2129,
+      "slot": 16
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "assert",
+      "label": "Shield on again: Phalanx Strike is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274318,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Shield on again: Elemental Daggers is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274681,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "Shield on again: Glimmer of Light is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Shield on again: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
+      "action": "equip",
+      "actor": "hero",
+      "item": 2092,
+      "slot": 15
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "assert",
+      "label": "Dagger instead of the mace: Phalanx Strike is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274318,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Dagger instead of the mace: Elemental Daggers is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274681,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Dagger instead of the mace: Glimmer of Light is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Dagger instead of the mace: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
+      "action": "set_aura",
+      "actor": "hero",
+      "spell": 676,
+      "stacks": 1
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "assert",
+      "label": "Weapon and shield disarmed: Phalanx Strike is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274318,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "Weapon and shield disarmed: Elemental Daggers is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274681,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "Weapon and shield disarmed: Glimmer of Light is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Weapon and shield disarmed: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
+      "action": "set_aura",
+      "actor": "hero",
+      "spell": 676,
+      "stacks": 0
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "assert",
+      "label": "Disarm ended: Phalanx Strike is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274318,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Disarm ended: Elemental Daggers is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274681,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Disarm ended: Glimmer of Light is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Disarm ended: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
+      "action": "equip",
+      "actor": "hero",
+      "item": 36,
+      "slot": 15
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "assert",
+      "label": "Mace again: Phalanx Strike is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274318,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Mace again: Elemental Daggers is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274681,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "Mace again: Glimmer of Light is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Mace again: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
+      "action": "cast",
+      "actor": "hero",
+      "spell": 2457,
+      "target": "hero"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "assert",
+      "label": "Battle Stance entered: Phalanx Strike is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274318,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Battle Stance entered: Elemental Daggers is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274681,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "Battle Stance entered: Glimmer of Light is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Battle Stance entered: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
+      "action": "relog",
+      "actor": "hero"
+    },
+    {
+      "action": "wait",
+      "ms": 3000
+    },
+    {
+      "action": "assert",
+      "label": "Logged in again: Phalanx Strike is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274318,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Logged in again: Elemental Daggers is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274681,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "Logged in again: Glimmer of Light is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "Logged in again: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    },
+    {
+      "action": "unequip",
+      "actor": "hero",
+      "item": 36
+    },
+    {
+      "action": "unequip",
+      "actor": "hero",
+      "item": 2129
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "assert",
+      "label": "No shield or dagger again: Phalanx Strike is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274318,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "No shield or dagger again: Elemental Daggers is off",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 274681,
+      "equals": 0
+    },
+    {
+      "action": "assert",
+      "label": "No shield or dagger again: Glimmer of Light is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 277692,
+      "equals": 1
+    },
+    {
+      "action": "assert",
+      "label": "No shield or dagger again: Divine Fury is on",
+      "actor": "hero",
+      "metric": "aura",
+      "spell": 411500,
+      "equals": 1
+    }
+  ]
+}

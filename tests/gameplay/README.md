@@ -32,6 +32,9 @@ also checks every ability, talent and Mystic Enchant; see "Nightly ability check
 | `wcme-corrupted-bear-paw` | over 20 sec of bear melee, Corrupted Paw deals 20-30% of the melee damage | sql 147, PR #270 |
 | `wcme-fierce-block-multiplier` | 800 Fierce Blows without and 800 with Righteous Fury: with it, about 0.74 times as many strikes land (bounds 0.61-0.85); a blocked one is absorbed whole and not counted | sql 153, PRs #275 and #279 |
 | `wcme-shadow-bolt-cast-time-buffs-stock`, `-coa`, `-waste` | Backdraft (stock and CoA), Molten Core 1576331 and Backdraft with Gul'dan's Chosen make stock Shadow Bolt, CoA Shadow Bolt and Shadow Waste Bolt cast faster, calculated and real, for a Hero; a player saw them cast slower (7 Dec). One version per scenario so five real casts fit in a full mana bar | PR #468, split in #469 (reproduction, no fix yet) |
+| `wcme-enchants-follow-stance` | Bitter Cold and Violent Combo, applied from their scrolls, are on in their stances only, each time the stance is entered, under Stealth and after logging in again; Glimmer of Light never goes off | patch K3 |
+| `wcme-enchants-follow-gear` | Phalanx Strike is on only with a shield, Elemental Daggers only with a dagger, also after the item went off and on, a disarm and a new login; Divine Fury and Glimmer of Light never go off | patch K3 |
+| `wcme-enchants-stay-off` | a shield and a dagger enchant replaced together with the enchant that taught the current form stay off | patch K3 |
 
 The four `sql 151` rows measure the change itself: they read the value before learning the talent and check the difference
 after, so they do not depend on the exact base numbers in our data. Each also checks one similar spell that must not
